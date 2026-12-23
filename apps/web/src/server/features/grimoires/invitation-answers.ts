@@ -4,7 +4,11 @@
 // accepts that one quest invitation.
 
 import { and, eq, gt, type SQL, sql } from "drizzle-orm";
-import type { GrimoireId, UserId } from "@/domain/shared/ids.ts";
+import {
+  GRIMOIRE_ID,
+  type GrimoireId,
+  type UserId,
+} from "@/domain/shared/ids.ts";
 import {
   hashToken,
   TOKEN_FORMAT,
@@ -29,7 +33,6 @@ import {
   accountWrite,
   writeTransaction,
 } from "@/server/shared/db/write-transaction.ts";
-import { parseGrimoireId } from "@/shared/text/ids.ts";
 
 type InvitationAnswer = "accept" | "decline";
 type AnswerOutcome = "accepted" | "declined" | "missing";
@@ -179,7 +182,7 @@ async function acceptInvitationLink(
       };
     },
   );
-  const questId = parseGrimoireId(accepted?.questId ?? "");
+  const questId = GRIMOIRE_ID.safeParse(accepted?.questId).data;
   if (signInLink !== undefined) {
     return { kind: "sign-in-link", link: signInLink };
   }
@@ -189,7 +192,7 @@ async function acceptInvitationLink(
   if (accepted?.ready !== true) {
     return { kind: "needs-name" };
   }
-  const life = parseGrimoireId(accepted.lifeId ?? "");
+  const life = GRIMOIRE_ID.safeParse(accepted.lifeId).data;
   expireReads({
     accounts: [inviteeId],
     quests: [questId, life].filter((id) => id !== undefined),

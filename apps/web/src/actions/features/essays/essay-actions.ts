@@ -12,6 +12,7 @@ import {
   type ParagraphResult,
 } from "@/domain/features/essays/paragraph.ts";
 import type { NoteSaveResult } from "@/domain/features/notes/plain-note.ts";
+import { TIDY_NOTE } from "@/domain/features/notes/plain-note.ts";
 import { PASSAGE_ID } from "@/domain/features/passages/passage.ts";
 import { GRIMOIRE_ID } from "@/domain/shared/ids.ts";
 import { requireUser } from "@/server/features/accounts/current-user.ts";
@@ -21,14 +22,13 @@ import {
   removeEssay,
 } from "@/server/features/essays/essay-writes.ts";
 import { saveParagraph } from "@/server/features/essays/paragraph-writes.ts";
-import { tidyNote } from "@/shared/text/notes/plain-note.ts";
 import { grimoirePath } from "@/util/features/grimoires/grimoire-path.ts";
 
 const ADDRESS = z.object({ questId: GRIMOIRE_ID, essayId: PASSAGE_ID });
 const REQUEST = ADDRESS.extend({ change: OUTLINE_CHANGE });
 const NOTE_WRITE = ADDRESS.extend({
   id: z.uuid().optional(),
-  text: z.string().transform(tidyNote).pipe(z.string().max(NOTE_MAX)),
+  text: TIDY_NOTE.pipe(z.string().max(NOTE_MAX)),
 });
 
 async function changeOutlineAction(

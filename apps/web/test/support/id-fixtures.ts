@@ -7,8 +7,12 @@ import {
   PASSAGE_ID,
   type PassageId,
 } from "@/domain/features/passages/passage.ts";
-import type { GrimoireId, UserId } from "@/domain/shared/ids.ts";
-import { parseGrimoireId, parseUserId } from "@/shared/text/ids.ts";
+import {
+  GRIMOIRE_ID,
+  type GrimoireId,
+  USER_ID,
+  type UserId,
+} from "@/domain/shared/ids.ts";
 
 // Makes the id that value names, by default a new random UUID; throws,
 // naming the fixture and the value, if it names none.
@@ -30,11 +34,11 @@ function idFixture<Id>(
 
 const userIdFixture: IdFixture<UserId> = idFixture(
   "userIdFixture",
-  parseUserId,
+  (value) => USER_ID.safeParse(value).data,
 );
 const grimoireIdFixture: IdFixture<GrimoireId> = idFixture(
   "questIdFixture",
-  parseGrimoireId,
+  (value) => GRIMOIRE_ID.safeParse(value).data,
 );
 
 const passageIdFixture: IdFixture<PassageId> = idFixture(

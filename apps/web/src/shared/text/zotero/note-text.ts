@@ -2,7 +2,7 @@
 // as HTML. Drudgery's Downfall writes plain text as one paragraph a line, and
 // lets someone edit a note here only while it is still that plain: a note
 // with any other formatting shows as its text, to edit in Zotero.
-import { tidyNote } from "@/shared/text/notes/plain-note.ts";
+import { TIDY_NOTE } from "@/domain/features/notes/plain-note.ts";
 import { decoded } from "@/shared/text/zotero/works-cited.ts";
 
 // Zotero's wrapper around a note it saved: a div naming its note schema.
@@ -29,7 +29,7 @@ function escaped(text: string): string {
 
 // The HTML Drudgery's Downfall writes for a note's text: a paragraph a line.
 function noteHtml(text: string): string {
-  return tidyNote(text)
+  return TIDY_NOTE.parse(text)
     .split("\n")
     .map((line) => `<p>${escaped(line)}</p>`)
     .join("");
@@ -46,7 +46,7 @@ function noteFromHtml(html: string): {
       const { text = "" } = match.groups ?? {};
       return decoded(text);
     });
-    return { text: tidyNote(lines.join("\n")), plain: true };
+    return { text: TIDY_NOTE.parse(lines.join("\n")), plain: true };
   }
   const text = decoded(
     inner
@@ -54,7 +54,7 @@ function noteFromHtml(html: string): {
       .replace(BLOCK_END, "\n")
       .replace(ANY_TAG, ""),
   );
-  return { text: tidyNote(text), plain: false };
+  return { text: TIDY_NOTE.parse(text), plain: false };
 }
 
 export { noteFromHtml, noteHtml };

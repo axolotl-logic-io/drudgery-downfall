@@ -105,7 +105,7 @@ export default {
     // The lower layers, which the browser and the server both load.
     onlyFrom("copy", ["copy", "rules", ...RULE_SOURCES, "shared/format"]),
     onlyFrom("data", ["constants", "data", "domain"]),
-    onlyFrom("domain", ["constants", "domain", "shared/text"]),
+    onlyFrom("domain", ["constants", "domain"]),
     onlyFrom("rules", ["constants", "data", "domain", "rules", "util"]),
     onlyFrom("util", ["constants", "domain", "util"]),
     onlyFrom("constants", ["constants", "domain"]),

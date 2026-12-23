@@ -15,7 +15,11 @@ import {
 } from "@/domain/features/passages/passage.ts";
 import type { Task, TaskId } from "@/domain/features/passages/task.ts";
 import type { Tally } from "@/domain/features/tallies/tally.ts";
-import type { GrimoireId, UserId } from "@/domain/shared/ids.ts";
+import {
+  GRIMOIRE_ID,
+  type GrimoireId,
+  type UserId,
+} from "@/domain/shared/ids.ts";
 import {
   MAX_MATCHES,
   readSearchRows,
@@ -30,7 +34,6 @@ import { TALLY_TOTAL_DAYS } from "@/server/features/tallies/tally-reads.ts";
 import { keepReadToday } from "@/server/shared/db/grimoire-read-cache.ts";
 import { withAppErrors } from "@/server/shared/errors/to-app-error.ts";
 import { isResting, secondsToRest } from "@/shared/rules/grimoires/resting.ts";
-import { parseGrimoireId } from "@/shared/text/ids.ts";
 
 // What a search found, and the invitations that the page shows above it.
 interface GrimoireSearchPage extends GrimoireSearch {
@@ -132,7 +135,7 @@ function foundGrimoires(
 ): FoundGrimoire[] {
   const grimoires = new Map<GrimoireId, FoundGrimoire>();
   for (const row of rows) {
-    const id = parseGrimoireId(row.quest?.id ?? "");
+    const id = GRIMOIRE_ID.safeParse(row.quest?.id).data;
     if (row.quest === null || id === undefined) {
       continue;
     }

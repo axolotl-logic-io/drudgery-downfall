@@ -5,7 +5,7 @@ import { expect, type Locator, type Page } from "@playwright/test";
 import { GRIMOIRE_OVERVIEW_COPY } from "@/copy/features/grimoires/grimoire-overview.ts";
 import { NEW_GRIMOIRE_COPY } from "@/copy/features/grimoires/grimoires.ts";
 import { PASSAGES_COPY } from "@/copy/features/passages/passages.ts";
-import { parseGrimoireId } from "@/shared/text/ids.ts";
+import { GRIMOIRE_ID } from "@/domain/shared/ids.ts";
 import { test } from "../support/playwright/fixtures.ts";
 import { logIn } from "../support/playwright/log-in.ts";
 import { named } from "../support/stable/named.ts";
@@ -62,9 +62,9 @@ test.describe("use_case_new_grimoire", () => {
 
     await expect(taskRow(page, "Add a task")).toBeVisible();
 
-    const questId = parseGrimoireId(
-      new URL(page.url()).pathname.split("/").at(-1) ?? "",
-    );
+    const questId = GRIMOIRE_ID.safeParse(
+      new URL(page.url()).pathname.split("/").at(-1),
+    ).data;
     requireTestCondition(questId !== undefined, "The quest did not open");
     const passages = await readPassages(account.id, questId);
     expect(passages.map(({ name, type }) => [name, type])).toStrictEqual([

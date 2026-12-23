@@ -12,7 +12,7 @@ import {
   INVITATIONS_PER_HOUR,
 } from "@/constants/features/grimoires/grimoires.ts";
 import { SIGN_IN_LINK_PATH } from "@/constants/shared/routes.ts";
-import type { GrimoireId, UserId } from "@/domain/shared/ids.ts";
+import { type GrimoireId, USER_ID, type UserId } from "@/domain/shared/ids.ts";
 import {
   hashToken,
   newToken,
@@ -38,7 +38,6 @@ import { sendEmail } from "@/server/shared/email/send-email.ts";
 import { logEmailFailure } from "@/server/shared/errors/error-log.ts";
 import { displayName } from "@/shared/rules/accounts/display-name.ts";
 import { normalizeEmail } from "@/shared/text/accounts/email.ts";
-import { parseUserId } from "@/shared/text/ids.ts";
 
 const MS_PER_DAY = 86_400_000;
 
@@ -226,7 +225,7 @@ async function inviteToGrimoire(
   if (saved.inQuest) {
     return { kind: "in-quest" };
   }
-  const inviteeId = parseUserId(saved.inviteeId ?? "");
+  const inviteeId = USER_ID.safeParse(saved.inviteeId).data;
   if (inviteeId === undefined) {
     return { kind: "limited" };
   }

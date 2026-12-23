@@ -1,7 +1,11 @@
 import { and, eq } from "drizzle-orm";
 import type { Grimoire } from "@/domain/features/grimoires/grimoire.ts";
 import type { GrimoireStatus } from "@/domain/features/grimoires/grimoire-status.ts";
-import type { GrimoireId, UserId } from "@/domain/shared/ids.ts";
+import {
+  GRIMOIRE_ID,
+  type GrimoireId,
+  type UserId,
+} from "@/domain/shared/ids.ts";
 import {
   SHARING_COLUMNS,
   type SharingRow,
@@ -12,7 +16,6 @@ import { grimoireOpenTo } from "@/server/shared/db/owner-scope.ts";
 import { keepRead } from "@/server/shared/db/read-cache.ts";
 import { quests } from "@/server/shared/db/tables/grimoires.ts";
 import { withAppErrors } from "@/server/shared/errors/to-app-error.ts";
-import { parseGrimoireId } from "@/shared/text/ids.ts";
 
 interface GrimoireRow {
   readonly id: string;
@@ -47,7 +50,7 @@ function toGrimoires(
   rows: readonly (GrimoireRow & SharingRow)[],
 ): Grimoire[] {
   return rows.flatMap((row) => {
-    const questId = parseGrimoireId(row.id);
+    const questId = GRIMOIRE_ID.safeParse(row.id).data;
     if (questId === undefined) {
       return [];
     }
@@ -71,7 +74,7 @@ async function getGrimoire(
   user: UserId,
   id: string,
 ): Promise<Grimoire | undefined> {
-  const questId = parseGrimoireId(id);
+  const questId = GRIMOIRE_ID.safeParse(id).data;
   if (questId === undefined) {
     return undefined;
   }

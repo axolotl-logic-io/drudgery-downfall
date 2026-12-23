@@ -5,19 +5,21 @@
 // defaults. Only the browser imports this module.
 
 import { DEFAULT_DURATIONS } from "@/constants/features/timer/timer.ts";
-import type { TimerDurations } from "@/domain/features/timer/schedule.ts";
+import {
+  DURATIONS,
+  type TimerDurations,
+} from "@/domain/features/timer/schedule.ts";
 import { useBrowserPreference } from "@/hooks/shared/use-browser-preference.ts";
 import {
   createBrowserPreferences,
   parsePreferenceJson,
 } from "@/shared/browser/browser-preferences.ts";
-import { parseTimerDurations } from "@/shared/text/timer/schedule.ts";
 
 const KEY = "timer:durations";
 
 const preferences = createBrowserPreferences(
   (stored) =>
-    parseTimerDurations(parsePreferenceJson(stored)) ?? DEFAULT_DURATIONS,
+    DURATIONS.safeParse(parsePreferenceJson(stored)).data ?? DEFAULT_DURATIONS,
   "silent",
   "sessionStorage",
 );

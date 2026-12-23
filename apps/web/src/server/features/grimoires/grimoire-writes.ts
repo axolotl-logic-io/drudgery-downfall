@@ -35,7 +35,6 @@ import { expireReads } from "@/server/shared/db/read-cache.ts";
 import { quests } from "@/server/shared/db/tables/grimoires.ts";
 import { writeTransaction } from "@/server/shared/db/write-transaction.ts";
 import { withAppErrors } from "@/server/shared/errors/to-app-error.ts";
-import { parseGrimoireId } from "@/shared/text/ids.ts";
 
 const UUID_HASH =
   /^(?<first>[\da-f]{8})(?<second>[\da-f]{4}).(?<version>[\da-f]{3}).(?<variant>[\da-f]{3})(?<last>[\da-f]{12}).*$/u;
@@ -144,7 +143,7 @@ async function ensureLife(owner: UserId): Promise<void> {
       .with(account, ...lifeParts(tx, "account"))
       .select({ id: sql<string>`id` })
       .from(sql`life`);
-    return parseGrimoireId(life?.id ?? "");
+    return GRIMOIRE_ID.safeParse(life?.id).data;
   });
   if (made !== undefined) {
     expireReads({ accounts: [owner], quests: [made] });

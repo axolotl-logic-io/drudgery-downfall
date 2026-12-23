@@ -5,13 +5,12 @@ import { eq } from "drizzle-orm";
 import { describe, expect, test } from "vitest";
 import { EMPTY_TIMER } from "@/constants/features/timer/timer.ts";
 import type { CurrentTimer } from "@/domain/features/timer/current-timer.ts";
+import { USER_ID } from "@/domain/shared/ids.ts";
 import { readCurrentTimer } from "@/server/features/timer/current-timer-reads.ts";
 import { startCurrentTimer } from "@/server/features/timer/current-timer-writes.ts";
 import { getDb } from "@/server/shared/db/client.ts";
 import { accountTimers } from "@/server/shared/db/tables/account-timers.ts";
 import { users } from "@/server/shared/db/tables/users.ts";
-import { parseUserId } from "@/shared/text/ids.ts";
-import { requireTestCondition } from "../../support/test-condition.ts";
 import {
   lockAccount,
   writeWhileHeld,
@@ -136,8 +135,7 @@ describe("starting a timer", () => {
   });
 
   test("saves nothing for an account that is gone, or that goes meanwhile", async () => {
-    const missing = parseUserId(crypto.randomUUID());
-    requireTestCondition(missing !== undefined, "The id is not a UUID");
+    const missing = USER_ID.parse(crypto.randomUUID());
     const { id } = await testUser();
 
     await expect(

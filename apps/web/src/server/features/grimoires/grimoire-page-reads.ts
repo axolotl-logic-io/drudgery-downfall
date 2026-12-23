@@ -11,7 +11,11 @@ import type { Passage } from "@/domain/features/passages/passage.ts";
 import type { Task } from "@/domain/features/passages/task.ts";
 import type { TallyGrimoire } from "@/domain/features/tallies/tally.ts";
 import type { ZoteroPassage } from "@/domain/features/zotero/zotero-passage.ts";
-import type { GrimoireId, UserId } from "@/domain/shared/ids.ts";
+import {
+  GRIMOIRE_ID,
+  type GrimoireId,
+  type UserId,
+} from "@/domain/shared/ids.ts";
 import {
   type EssayContent,
   essayContentColumn,
@@ -59,7 +63,6 @@ import { quests } from "@/server/shared/db/tables/grimoires.ts";
 import { passages } from "@/server/shared/db/tables/passages.ts";
 import { users } from "@/server/shared/db/tables/users.ts";
 import { withAppErrors } from "@/server/shared/errors/to-app-error.ts";
-import { parseGrimoireId } from "@/shared/text/ids.ts";
 
 type GrimoireSection =
   | {
@@ -228,7 +231,7 @@ async function readGrimoirePage(
   id: string,
   view: GrimoireView,
 ): Promise<GrimoirePage | undefined> {
-  const grimoire = parseGrimoireId(id);
+  const grimoire = GRIMOIRE_ID.safeParse(id).data;
   if (grimoire === undefined) {
     return undefined;
   }

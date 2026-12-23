@@ -3,6 +3,7 @@
 import { eq, sql } from "drizzle-orm";
 import { describe, expect, test } from "vitest";
 import { MAX_HEALTH } from "@/data/features/health/health.ts";
+import { USER_ID } from "@/domain/shared/ids.ts";
 import { saveTimeZone } from "@/server/features/accounts/users-writes.ts";
 import { replayFrom } from "@/server/features/health/activity-replay.ts";
 import { readActivityNow } from "@/server/features/health/health-reads.ts";
@@ -13,10 +14,8 @@ import { events } from "@/server/shared/db/tables/events.ts";
 import { grimoireMembers } from "@/server/shared/db/tables/grimoire-members.ts";
 import { tasks } from "@/server/shared/db/tables/passages.ts";
 import { users } from "@/server/shared/db/tables/users.ts";
-import { parseUserId } from "@/shared/text/ids.ts";
 import { GLUTTON } from "../../support/fights-test-kit.ts";
 import { addMember } from "../../support/grimoires/grimoire-members-test-kit.ts";
-import { requireTestCondition } from "../../support/test-condition.ts";
 import { checkOffAt } from "../../support/test-database/check-off-test-kit.ts";
 import { testData } from "../../support/test-database/data-test-kit.ts";
 import {
@@ -128,8 +127,7 @@ describe("the facts of a user's activity", () => {
   });
 
   test("says when the account doesn't exist", async () => {
-    const missing = parseUserId(crypto.randomUUID());
-    requireTestCondition(missing !== undefined, "The id is not a UUID");
+    const missing = USER_ID.parse(crypto.randomUUID());
     const replay = await replayFrom(getDb(), missing, {
       clock: databaseInstant(NOW),
     });

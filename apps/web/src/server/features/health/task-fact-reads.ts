@@ -4,7 +4,7 @@ import { CADENCES } from "@/constants/features/streaks/streaks.ts";
 import type { WatchedTask } from "@/domain/features/health/health.ts";
 import { PASSAGE_ID } from "@/domain/features/passages/passage.ts";
 import type { Cadence } from "@/domain/features/streaks/streaks.ts";
-import type { UserId } from "@/domain/shared/ids.ts";
+import { GRIMOIRE_ID, type UserId } from "@/domain/shared/ids.ts";
 import { ANY_OPEN_GRIMOIRE } from "@/server/features/health/account-fact-reads.ts";
 import {
   checkedOffOnDate,
@@ -14,7 +14,6 @@ import { JSON_INSTANT, jsonRows } from "@/server/shared/db/one-statement.ts";
 import { events } from "@/server/shared/db/tables/events.ts";
 import { grimoireMembers } from "@/server/shared/db/tables/grimoire-members.ts";
 import { passages, tasks } from "@/server/shared/db/tables/passages.ts";
-import { parseGrimoireId } from "@/shared/text/ids.ts";
 
 // The longest period, a month, can start this many days before it ends, so
 // check-offs this long before a user's health began can still save a
@@ -90,7 +89,7 @@ function watchedTasksOf(
   rows: z.infer<typeof TASK_ROWS>,
 ): readonly WatchedTask[] {
   return rows.flatMap((row) => {
-    const questId = parseGrimoireId(row.questId);
+    const questId = GRIMOIRE_ID.safeParse(row.questId).data;
     const list = PASSAGE_ID.safeParse(row.list).data;
     if (questId === undefined || list === undefined) {
       return [];

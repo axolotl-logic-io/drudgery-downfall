@@ -3,12 +3,15 @@ import { z } from "zod";
 import { CADENCES } from "@/constants/features/streaks/streaks.ts";
 import { EVENT_KIND } from "@/domain/features/experience/experience.ts";
 import type { RecordedEvent } from "@/domain/features/health/health.ts";
-import type { GrimoireId, UserId } from "@/domain/shared/ids.ts";
+import {
+  GRIMOIRE_ID,
+  type GrimoireId,
+  type UserId,
+} from "@/domain/shared/ids.ts";
 import type { AccountFacts } from "@/server/features/health/account-fact-reads.ts";
 import { JSON_INSTANT, jsonRows } from "@/server/shared/db/one-statement.ts";
 import { eventOwnedBy } from "@/server/shared/db/owner-scope.ts";
 import { events, sharedHealing } from "@/server/shared/db/tables/events.ts";
-import { parseGrimoireId } from "@/shared/text/ids.ts";
 
 interface EventFacts {
   readonly events: readonly RecordedEvent[];
@@ -64,7 +67,7 @@ function eventFactsOf(
       continue;
     }
     const { id, cadence, gainedAt, recordedAt } = row;
-    const questId = parseGrimoireId(row.questId ?? "");
+    const questId = GRIMOIRE_ID.safeParse(row.questId).data;
     if (questId !== undefined) {
       questIds.push(questId);
     }
@@ -78,7 +81,7 @@ function eventFactsOf(
       scope = row.earnedQuestId;
       source = row.earnedSource;
     }
-    const scopeId = parseGrimoireId(scope ?? "");
+    const scopeId = GRIMOIRE_ID.safeParse(scope).data;
     let questTimeZone: string | undefined;
     if (scopeId !== undefined) {
       questTimeZone = open.get(scopeId);

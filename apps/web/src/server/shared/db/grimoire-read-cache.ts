@@ -6,7 +6,11 @@
 // is kept until the next midnight of the quests it reads
 // (src/server/shared/db/grimoire-today.ts).
 import { eq, inArray, or, type SQL, type SQLWrapper, sql } from "drizzle-orm";
-import type { GrimoireId, UserId } from "@/domain/shared/ids.ts";
+import {
+  GRIMOIRE_ID,
+  type GrimoireId,
+  type UserId,
+} from "@/domain/shared/ids.ts";
 import { getDb } from "@/server/shared/db/client.ts";
 import {
   grimoireOpenTo,
@@ -15,7 +19,6 @@ import {
 import { expireReads, keepRead } from "@/server/shared/db/read-cache.ts";
 import { quests } from "@/server/shared/db/tables/grimoires.ts";
 import { zoteroNotes } from "@/server/shared/db/tables/zotero.ts";
-import { parseGrimoireId } from "@/shared/text/ids.ts";
 
 // Seconds from an instant to the next midnight in a time zone, at least one.
 // Midnight becomes an instant before the subtraction, because a day when the
@@ -30,7 +33,7 @@ interface OpenGrimoire {
 }
 
 function grimoireIds(rows: readonly { readonly id: string }[]): GrimoireId[] {
-  return rows.flatMap(({ id }) => parseGrimoireId(id) ?? []);
+  return rows.flatMap(({ id }) => GRIMOIRE_ID.safeParse(id).data ?? []);
 }
 
 function soonestMidnight(open: readonly OpenGrimoire[]): number | undefined {
@@ -82,7 +85,7 @@ function accountGrimoireIds(user: UserId): SQL<string[]> {
 function expireAccountReads(user: UserId, ids: readonly string[] = []): void {
   expireReads({
     accounts: [user],
-    quests: ids.flatMap((id) => parseGrimoireId(id) ?? []),
+    quests: ids.flatMap((id) => GRIMOIRE_ID.safeParse(id).data ?? []),
   });
 }
 

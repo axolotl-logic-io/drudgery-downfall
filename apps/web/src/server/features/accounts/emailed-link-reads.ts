@@ -1,7 +1,7 @@
 // Whose emailed link a token is, for continuing from it.
 
 import { and, eq, gt, sql } from "drizzle-orm";
-import type { UserId } from "@/domain/shared/ids.ts";
+import { USER_ID, type UserId } from "@/domain/shared/ids.ts";
 import {
   signInLinkAddress,
   signInLinkIdentifier,
@@ -15,7 +15,6 @@ import type { Transaction } from "@/server/shared/db/client.ts";
 import { grimoireInvitations } from "@/server/shared/db/tables/grimoire-members.ts";
 import { verifications } from "@/server/shared/db/tables/sessions.ts";
 import { users } from "@/server/shared/db/tables/users.ts";
-import { parseUserId } from "@/shared/text/ids.ts";
 
 // The unexpired links that hold a token: at most one of the two.
 interface EmailedLink {
@@ -77,7 +76,7 @@ async function findEmailedLink(
   if (signInLinkAddress(found?.value ?? "") !== undefined) {
     signInLink = { needsName: found?.accountState !== "signed_up" };
   }
-  return { inviteeId: parseUserId(found?.inviteeId ?? ""), signInLink };
+  return { inviteeId: USER_ID.safeParse(found?.inviteeId).data, signInLink };
 }
 
 export { findEmailedLink };

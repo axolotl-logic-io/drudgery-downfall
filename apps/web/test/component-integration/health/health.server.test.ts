@@ -5,6 +5,7 @@ import { describe, expect, test } from "vitest";
 import { NO_EVENTS } from "@/constants/features/experience/experience.ts";
 import { EVENT_KIND_WEIGHTS } from "@/data/features/experience/experience.ts";
 import { HEALING, MAX_HEALTH } from "@/data/features/health/health.ts";
+import { USER_ID } from "@/domain/shared/ids.ts";
 import { changeFight } from "@/server/features/fights/fight-writes.ts";
 import { changeGrimoireStatus } from "@/server/features/grimoires/grimoire-writes.ts";
 import { readActivityNow } from "@/server/features/health/health-reads.ts";
@@ -13,7 +14,6 @@ import { getDb } from "@/server/shared/db/client.ts";
 import { grimoireMembers } from "@/server/shared/db/tables/grimoire-members.ts";
 import { tasks } from "@/server/shared/db/tables/passages.ts";
 import { users } from "@/server/shared/db/tables/users.ts";
-import { parseUserId } from "@/shared/text/ids.ts";
 import { addDays } from "@/util/shared/local-date.ts";
 import { GLUTTON, GNOME } from "../../support/fights-test-kit.ts";
 import { addMember } from "../../support/grimoires/grimoire-members-test-kit.ts";
@@ -264,8 +264,7 @@ describe("use_case_health", () => {
   });
 
   test("an account that no longer exists reads as a new one, at the instant asked for", async () => {
-    const missing = parseUserId(crypto.randomUUID());
-    requireTestCondition(missing !== undefined, "The id is not a UUID");
+    const missing = USER_ID.parse(crypto.randomUUID());
 
     await expect(readActivity(missing, NOW)).resolves.toMatchObject({
       health: MAX_HEALTH,

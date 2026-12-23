@@ -11,10 +11,9 @@ import {
   PASSAGE_ID,
   type Passage,
 } from "@/domain/features/passages/passage.ts";
-import type { UserId } from "@/domain/shared/ids.ts";
+import { USER_ID } from "@/domain/shared/ids.ts";
 import type { GrimoireSection } from "@/server/features/grimoires/grimoire-page-reads.ts";
 import { quests } from "@/server/shared/db/tables/grimoires.ts";
-import { parseUserId } from "@/shared/text/ids.ts";
 import { grimoireIdFixture } from "../../support/id-fixtures.ts";
 
 const MORNINGS_ID = grimoireIdFixture("006b3300-e390-4fc8-b13c-5ff46ebf9400");
@@ -83,16 +82,7 @@ function openMornings(section: GrimoireSection): void {
   reads.readGrimoirePage.mockResolvedValue({ grimoire: MORNINGS, section });
 }
 
-const USER = parseUserId("00000000-0000-4000-8000-000000000001");
-
-function signedIn(): { readonly id: UserId } {
-  if (USER === undefined) {
-    throw new Error("Invalid fixture user");
-  }
-  return { id: USER };
-}
-
-const MEMBER = signedIn();
+const MEMBER = { id: USER_ID.parse("00000000-0000-4000-8000-000000000001") };
 const HOME = { label: "Home", href: "/" };
 const GRIMOIRES = { label: "Grimoires", href: "/grimoires" };
 // Every Timer page: the page, a global timer link, a link that names no
@@ -170,10 +160,14 @@ describe("header breadcrumbs", () => {
         GRIMOIRES,
         { label: "Mornings", overview: grimoire },
       ]);
-      expect(reads.readGrimoirePage).toHaveBeenCalledWith(USER, MORNINGS_ID, {
-        section: "overview",
-        citing: false,
-      });
+      expect(reads.readGrimoirePage).toHaveBeenCalledWith(
+        MEMBER.id,
+        MORNINGS_ID,
+        {
+          section: "overview",
+          citing: false,
+        },
+      );
     },
   );
 
@@ -205,10 +199,14 @@ describe("header breadcrumbs", () => {
         { label: "Mornings", href: `/grimoires/${MORNINGS_ID}` },
         { label: passage.name },
       ]);
-      expect(reads.readGrimoirePage).toHaveBeenCalledWith(USER, MORNINGS_ID, {
-        section: passage.id,
-        citing: false,
-      });
+      expect(reads.readGrimoirePage).toHaveBeenCalledWith(
+        MEMBER.id,
+        MORNINGS_ID,
+        {
+          section: passage.id,
+          citing: false,
+        },
+      );
     },
   );
 
@@ -303,7 +301,7 @@ describe("header breadcrumbs", () => {
     );
 
     expect(trails).toStrictEqual(trails.map(() => []));
-    expect(reads.readGrimoirePage).toHaveBeenCalledWith(USER, "foreign", {
+    expect(reads.readGrimoirePage).toHaveBeenCalledWith(MEMBER.id, "foreign", {
       section: "overview",
       citing: false,
     });

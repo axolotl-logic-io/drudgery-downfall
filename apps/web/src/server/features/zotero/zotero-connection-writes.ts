@@ -5,7 +5,7 @@
 // what pages read is a ZoteroConnection, which holds no key.
 
 import { and, eq, lte, or, type SQL, sql } from "drizzle-orm";
-import type { UserId } from "@/domain/shared/ids.ts";
+import { GRIMOIRE_ID, type UserId } from "@/domain/shared/ids.ts";
 import type { ZoteroAccess } from "@/server/features/zotero/api/zotero-oauth.ts";
 import {
   openZoteroSecret,
@@ -28,7 +28,6 @@ import {
   zoteroPassages,
 } from "@/server/shared/db/tables/zotero.ts";
 import { writeTransaction } from "@/server/shared/db/write-transaction.ts";
-import { parseGrimoireId } from "@/shared/text/ids.ts";
 
 // How long a user has to approve access on Zotero's site.
 const AUTHORIZATION_LIFETIME: SQL = sql`interval '1 hour'`;
@@ -244,7 +243,9 @@ async function endConnection(
 function expireConnection(owner: UserId, { quests }: EndedConnection): void {
   expireReads({
     accounts: [owner],
-    quests: quests.flatMap((questId) => parseGrimoireId(questId) ?? []),
+    quests: quests.flatMap(
+      (questId) => GRIMOIRE_ID.safeParse(questId).data ?? [],
+    ),
   });
 }
 

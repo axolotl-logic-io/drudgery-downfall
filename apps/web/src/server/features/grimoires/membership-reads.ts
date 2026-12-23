@@ -11,7 +11,12 @@ import type {
   GrimoirePeople,
   GrimoirePerson,
 } from "@/domain/features/grimoires/membership.ts";
-import type { GrimoireId, UserId } from "@/domain/shared/ids.ts";
+import {
+  GRIMOIRE_ID,
+  type GrimoireId,
+  USER_ID,
+  type UserId,
+} from "@/domain/shared/ids.ts";
 import {
   hashToken,
   TOKEN_FORMAT,
@@ -31,7 +36,6 @@ import { quests } from "@/server/shared/db/tables/grimoires.ts";
 import { users } from "@/server/shared/db/tables/users.ts";
 import { withAppErrors } from "@/server/shared/errors/to-app-error.ts";
 import { displayName } from "@/shared/rules/accounts/display-name.ts";
-import { parseGrimoireId, parseUserId } from "@/shared/text/ids.ts";
 
 // The inviter, joined beside the invitee when a query reads both.
 const inviters = alias(users, "inviters");
@@ -41,7 +45,7 @@ function person(row: {
   readonly name: string | null;
   readonly email: string;
 }): GrimoirePerson | undefined {
-  const id = parseUserId(row.id);
+  const id = USER_ID.safeParse(row.id).data;
   if (id === undefined) {
     return undefined;
   }
@@ -139,7 +143,7 @@ function toGrimoirePeople(column: unknown): GrimoirePeople | undefined {
       return [{ ...found, joinedAt: row.joinedAt }];
     }),
     invited: invited.flatMap((row) => {
-      const id = parseUserId(row.id);
+      const id = USER_ID.safeParse(row.id).data;
       if (id === undefined) {
         return [];
       }
@@ -181,8 +185,8 @@ async function readInvitationLink(
         ),
       ),
   );
-  const questId = parseGrimoireId(row?.questId ?? "");
-  const inviteeId = parseUserId(row?.inviteeId ?? "");
+  const questId = GRIMOIRE_ID.safeParse(row?.questId).data;
+  const inviteeId = USER_ID.safeParse(row?.inviteeId).data;
   if (row === undefined || questId === undefined || inviteeId === undefined) {
     return undefined;
   }

@@ -3,13 +3,11 @@
 import { asc, eq } from "drizzle-orm";
 import { describe, expect, test } from "vitest";
 import { FIGHT_ID, type FightId } from "@/domain/features/fights/fight.ts";
-import type { UserId } from "@/domain/shared/ids.ts";
+import { USER_ID, type UserId } from "@/domain/shared/ids.ts";
 import { changeFight } from "@/server/features/fights/fight-writes.ts";
 import { getDb } from "@/server/shared/db/client.ts";
 import { fightRecords } from "@/server/shared/db/tables/fights.ts";
-import { parseUserId } from "@/shared/text/ids.ts";
 import { GNOME } from "../../support/fights-test-kit.ts";
-import { requireTestCondition } from "../../support/test-condition.ts";
 import { testDatabaseTime } from "../../support/test-database/clock-test-kit.ts";
 import { seedFight } from "../../support/test-database/fight-test-kit.ts";
 import {
@@ -110,8 +108,7 @@ describe("saving a fight change", () => {
   });
 
   test("an account that no longer exists starts nothing", async () => {
-    const missing = parseUserId(crypto.randomUUID());
-    requireTestCondition(missing !== undefined, "The id is not a UUID");
+    const missing = USER_ID.parse(crypto.randomUUID());
 
     await expect(changeFight(missing, START)).resolves.toBe("unavailable");
   });

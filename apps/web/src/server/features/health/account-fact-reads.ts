@@ -6,7 +6,11 @@ import {
   type Event,
   type EventCounts,
 } from "@/domain/features/experience/experience.ts";
-import type { GrimoireId, UserId } from "@/domain/shared/ids.ts";
+import {
+  GRIMOIRE_ID,
+  type GrimoireId,
+  type UserId,
+} from "@/domain/shared/ids.ts";
 import { databaseInstant } from "@/server/shared/db/database-clock.ts";
 import { dateInTimeZone } from "@/server/shared/db/grimoire-today.ts";
 import { JSON_INSTANT, jsonRows } from "@/server/shared/db/one-statement.ts";
@@ -18,7 +22,6 @@ import { events } from "@/server/shared/db/tables/events.ts";
 import { quests } from "@/server/shared/db/tables/grimoires.ts";
 import { passages } from "@/server/shared/db/tables/passages.ts";
 import { users } from "@/server/shared/db/tables/users.ts";
-import { parseGrimoireId } from "@/shared/text/ids.ts";
 
 // Every quest open to a user, by id, with its owner's time zone.
 type OpenGrimoires = ReadonlyMap<GrimoireId, string>;
@@ -143,7 +146,7 @@ function accountFactsOf({
     ...account,
     open: new Map(
       open.flatMap(({ id, timeZone }) => {
-        const questId = parseGrimoireId(id);
+        const questId = GRIMOIRE_ID.safeParse(id).data;
         if (questId === undefined) {
           return [];
         }

@@ -2,8 +2,8 @@
 // build users from the users table this way.
 
 import type { AccountState, User } from "@/domain/features/accounts/user.ts";
+import { USER_ID } from "@/domain/shared/ids.ts";
 import type { users } from "@/server/shared/db/tables/users.ts";
-import { parseUserId } from "@/shared/text/ids.ts";
 
 // The columns a user is made from.
 type UserRow = Pick<
@@ -31,7 +31,7 @@ function toUser(row: UserRow | undefined): User | undefined {
   if (row === undefined) {
     return undefined;
   }
-  const id = parseUserId(row.id);
+  const id = USER_ID.safeParse(row.id).data;
   if (id === undefined) {
     return undefined;
   }

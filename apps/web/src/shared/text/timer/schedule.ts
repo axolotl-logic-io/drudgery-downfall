@@ -1,8 +1,6 @@
 import { GLOBAL_START_MS } from "@/constants/features/timer/timer.ts";
 import {
-  DURATIONS,
   SCHEDULE,
-  type TimerDurations,
   type TimerSchedule,
 } from "@/domain/features/timer/schedule.ts";
 
@@ -41,10 +39,4 @@ function parseGlobalTimerSchedule(
   return undefined;
 }
 
-// Durations as a request or storage holds them, or undefined unless both
-// are lengths a timer can run.
-function parseTimerDurations(value: unknown): TimerDurations | undefined {
-  return DURATIONS.safeParse(value).data;
-}
-
-export { parseGlobalTimerSchedule, parseTimerDurations, parseTimerSchedule };
+export { parseGlobalTimerSchedule, parseTimerSchedule };

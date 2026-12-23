@@ -9,6 +9,7 @@ import {
   SCHEDULE_REQUEST,
   type TodayPassage,
 } from "@/domain/features/schedules/passage-schedule.ts";
+import { GRIMOIRE_ID } from "@/domain/shared/ids.ts";
 import { ANY_OPEN_GRIMOIRE } from "@/server/features/health/account-fact-reads.ts";
 import { jsonRows } from "@/server/shared/db/one-statement.ts";
 import {
@@ -16,7 +17,6 @@ import {
   passages,
 } from "@/server/shared/db/tables/passages.ts";
 import { byStartTime } from "@/shared/rules/schedules/schedule-hours.ts";
-import { parseGrimoireId } from "@/shared/text/ids.ts";
 
 type ScheduledPassage = Omit<TodayPassage, "hours" | "tasks"> & {
   readonly id: string;
@@ -75,7 +75,7 @@ function scheduledPassagesOf(
         endMinute,
         color,
       }).data;
-      const questId = parseGrimoireId(passage.questId);
+      const questId = GRIMOIRE_ID.safeParse(passage.questId).data;
       const type = PASSAGE_KIND.safeParse(passage.type).data;
       if (
         schedule === undefined ||

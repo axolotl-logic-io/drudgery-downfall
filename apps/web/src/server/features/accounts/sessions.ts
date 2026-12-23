@@ -10,12 +10,11 @@ import { isAPIError } from "better-auth/api";
 import { parseSetCookieHeader, toCookieOptions } from "better-auth/cookies";
 import { cookies } from "next/headers";
 import type { User } from "@/domain/features/accounts/user.ts";
-import type { UserId } from "@/domain/shared/ids.ts";
+import { USER_ID, type UserId } from "@/domain/shared/ids.ts";
 import { auth } from "@/server/features/accounts/better-auth.ts";
 import { SESSION_COOKIE_NAME } from "@/server/features/accounts/session-cookie.ts";
 import { toUser } from "@/server/features/accounts/user-rows.ts";
 import { toAppError } from "@/server/shared/errors/to-app-error.ts";
-import { parseUserId } from "@/shared/text/ids.ts";
 
 // A cookie as Next's `cookies().set` takes it.
 interface SessionCookie {
@@ -98,7 +97,7 @@ async function signInWithLink(token: string): Promise<UserId | undefined> {
       returnHeaders: true,
     });
     await applyCookies(headers);
-    return parseUserId(response.user.id);
+    return USER_ID.safeParse(response.user.id).data;
   } catch (error) {
     // Verification answers a link it can't use with a redirect.
     if (isAPIError(error)) {

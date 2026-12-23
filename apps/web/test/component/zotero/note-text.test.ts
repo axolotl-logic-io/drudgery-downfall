@@ -1,12 +1,12 @@
 // A Zotero note's text: tidying what someone types, writing it as the
 // plain HTML Zotero keeps, and reading Zotero's HTML back as text.
 import { describe, expect, test } from "vitest";
-import { tidyNote } from "@/shared/text/notes/plain-note.ts";
+import { TIDY_NOTE } from "@/domain/features/notes/plain-note.ts";
 import { noteFromHtml, noteHtml } from "@/shared/text/zotero/note-text.ts";
 
-describe(tidyNote, () => {
+describe("a tidied note", () => {
   test("trims, ends lines the same way and keeps at most one blank line", () => {
-    expect(tidyNote("  First  \r\nsecond \n\n\n\nthird  ")).toBe(
+    expect(TIDY_NOTE.parse("  First  \r\nsecond \n\n\n\nthird  ")).toBe(
       "First\nsecond\n\nthird",
     );
   });
