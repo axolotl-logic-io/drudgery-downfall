@@ -3,7 +3,7 @@ import {
   CIRCLE_STEP,
   CIRCLE_TITLES,
   EVENT_KIND_WEIGHTS,
-} from "@/data/experience.ts";
+} from "@/data/features/experience/experience.ts";
 import type {
   CircleTitle,
   CircleTitleStart,

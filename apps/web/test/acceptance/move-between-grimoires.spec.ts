@@ -4,7 +4,7 @@ import { EDITABLE_LIST_COPY } from "@/copy/editable-list.ts";
 import { GRIMOIRE_OVERVIEW_COPY } from "@/copy/grimoire-overview.ts";
 import { PASSAGES_COPY } from "@/copy/passages.ts";
 import { SITE_COPY } from "@/copy/site.ts";
-import { STARTING_TASKS_NAME } from "@/data/grimoire-templates.ts";
+import { STARTING_TASKS_NAME } from "@/data/features/grimoires/grimoire-templates.ts";
 import type { User } from "@/domain/accounts/user.ts";
 import { writePassageContents } from "@/server/db/features/passages/task-writes.ts";
 import { test as base } from "../support/playwright/fixtures.ts";

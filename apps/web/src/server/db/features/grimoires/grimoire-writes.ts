@@ -9,7 +9,7 @@ import type { WithSubquery } from "drizzle-orm/subquery";
 import {
   GRIMOIRE_TEMPLATES,
   LIFE_STARTING_PASSAGES,
-} from "@/data/grimoire-templates.ts";
+} from "@/data/features/grimoires/grimoire-templates.ts";
 import type { Grimoire } from "@/domain/grimoires/grimoire.ts";
 import type { GrimoireName } from "@/domain/grimoires/grimoire-name.ts";
 import type { GrimoireStatus } from "@/domain/grimoires/grimoire-status.ts";

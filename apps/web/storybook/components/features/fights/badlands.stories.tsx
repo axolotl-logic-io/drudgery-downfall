@@ -1,7 +1,7 @@
 import { Badlands } from "@/components/features/fights/badlands.tsx";
 import { STREAKS_ID } from "@/components/features/home/streaks-id.ts";
 import { FIGHTS_COPY } from "@/copy/fights.ts";
-import { MONSTERS } from "@/data/monsters.ts";
+import { MONSTERS } from "@/data/features/fights/monsters.ts";
 import type { BestiaryRow } from "@/domain/fights/bestiary.ts";
 import { FIGHT_ID } from "@/domain/fights/fight.ts";
 import type { Monster, MonsterId } from "@/domain/fights/monsters.ts";

@@ -1,5 +1,5 @@
 import { MonsterArt } from "@/components/features/fights/monster-art.tsx";
-import { MONSTERS } from "@/data/monsters.ts";
+import { MONSTERS } from "@/data/features/fights/monsters.ts";
 import preview from "../../../../.storybook/preview.tsx";
 
 // A monster's drawing, which a name or a feedback icon labels.

@@ -1,5 +1,5 @@
 import { describe, expect, test } from "vitest";
-import { HEALING, MAX_HEALTH } from "@/data/health.ts";
+import { HEALING, MAX_HEALTH } from "@/data/features/health/health.ts";
 import { GLUTTON } from "../../support/fights-test-kit.ts";
 import {
   checkOff,

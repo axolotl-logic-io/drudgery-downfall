@@ -3,7 +3,7 @@ import { Icon } from "@/components/ui/icon.tsx";
 import { Heading } from "@/components/ui/typography.tsx";
 import { formatCount } from "@/copy/count.ts";
 import { EXPERIENCE_COPY } from "@/copy/experience.ts";
-import { EVENT_KIND_WEIGHTS } from "@/data/experience.ts";
+import { EVENT_KIND_WEIGHTS } from "@/data/features/experience/experience.ts";
 import type {
   Event,
   EventStanding,

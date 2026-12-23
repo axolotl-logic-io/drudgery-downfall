@@ -2,7 +2,7 @@
 
 import { eq, sql } from "drizzle-orm";
 import { describe, expect, test } from "vitest";
-import { MAX_HEALTH } from "@/data/health.ts";
+import { MAX_HEALTH } from "@/data/features/health/health.ts";
 import { saveTimeZone } from "@/server/db/features/accounts/users-writes.ts";
 import { replayFrom } from "@/server/db/features/health/activity-replay.ts";
 import { readActivityNow } from "@/server/db/features/health/health-reads.ts";

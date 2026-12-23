@@ -9,7 +9,7 @@ import {
   BADGE_MASK,
   MONSTER_MASK,
 } from "@/components/features/fights/monster-art-classes.ts";
-import { MONSTERS } from "@/data/monsters.ts";
+import { MONSTERS } from "@/data/features/fights/monsters.ts";
 
 const FILES: readonly string[] = Object.keys(
   import.meta.glob("/public/monsters/*", { query: "?url", import: "default" }),

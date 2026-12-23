@@ -9,7 +9,7 @@ import {
 import { Icon } from "@/components/ui/icon.tsx";
 import { formatCount } from "@/copy/count.ts";
 import { HEALTH_COPY } from "@/copy/health.ts";
-import { MAX_HEALTH } from "@/data/health.ts";
+import { MAX_HEALTH } from "@/data/features/health/health.ts";
 import type { Experience } from "@/domain/experience/experience.ts";
 
 // The user's health and experience as two bars with labels and values.

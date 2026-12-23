@@ -2,7 +2,7 @@
 // Missed periods replay at their original times. A late
 // check-off counts inside its period, with healing at the time it was made.
 
-import { MAX_HEALTH } from "@/data/health.ts";
+import { MAX_HEALTH } from "@/data/features/health/health.ts";
 import type { EventCounts } from "@/domain/experience/experience.ts";
 import type {
   FeedbackTotals,

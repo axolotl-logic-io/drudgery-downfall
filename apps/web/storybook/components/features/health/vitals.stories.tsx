@@ -1,5 +1,5 @@
 import { Vitals } from "@/components/features/health/vitals.tsx";
-import { MAX_HEALTH } from "@/data/health.ts";
+import { MAX_HEALTH } from "@/data/features/health/health.ts";
 import { NO_EVENTS } from "@/shared/constants/experience.ts";
 import { experienceOf } from "@/shared/rules/experience/experience.ts";
 import preview from "../../../../.storybook/preview.tsx";

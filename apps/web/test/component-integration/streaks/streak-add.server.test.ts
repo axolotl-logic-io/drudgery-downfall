@@ -1,5 +1,5 @@
 import { describe, expect, test } from "vitest";
-import { LEGACY_LIFE_TASKS_NAME } from "@/data/grimoire-templates.ts";
+import { LEGACY_LIFE_TASKS_NAME } from "@/data/features/grimoires/grimoire-templates.ts";
 import type { User } from "@/domain/accounts/user.ts";
 import type { GrimoireId } from "@/domain/ids.ts";
 import type { PassageId } from "@/domain/passages/passage.ts";

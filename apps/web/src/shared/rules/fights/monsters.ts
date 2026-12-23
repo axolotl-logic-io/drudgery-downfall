@@ -2,7 +2,7 @@ import {
   DAMAGE_BY_WEAKNESS,
   MONSTERS,
   SHORTFALL_WORDS_PER_DAMAGE,
-} from "@/data/monsters.ts";
+} from "@/data/features/fights/monsters.ts";
 import type {
   DamageKinds,
   Monster,

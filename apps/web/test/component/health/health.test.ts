@@ -1,5 +1,5 @@
 import { describe, expect, test } from "vitest";
-import { MAX_HEALTH } from "@/data/health.ts";
+import { MAX_HEALTH } from "@/data/features/health/health.ts";
 import type { GrimoireRef } from "@/domain/fights/fight.ts";
 import { GLUTTON } from "../../support/fights-test-kit.ts";
 import {

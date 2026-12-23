@@ -3,7 +3,7 @@ import { expect, type Locator, type Page } from "@playwright/test";
 import { FIGHTS_COPY } from "@/copy/fights.ts";
 import { HOME_COPY } from "@/copy/home.ts";
 import { PROFILE_COPY } from "@/copy/profile.ts";
-import { MONSTERS } from "@/data/monsters.ts";
+import { MONSTERS } from "@/data/features/fights/monsters.ts";
 import {
   addDays,
   localDate,

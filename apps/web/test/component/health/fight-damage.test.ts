@@ -1,6 +1,6 @@
 import { describe, expect, test } from "vitest";
 import { fightView } from "@/components/features/fights/fight-view.ts";
-import { HEALING, MAX_HEALTH } from "@/data/health.ts";
+import { HEALING, MAX_HEALTH } from "@/data/features/health/health.ts";
 import {
   fixtureMonster,
   GLUTTON,

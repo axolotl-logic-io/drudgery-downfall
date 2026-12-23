@@ -1,6 +1,6 @@
 // Puts everything that happened to a user into one order, and replays it.
 
-import { EVENT_KIND_WEIGHTS } from "@/data/experience.ts";
+import { EVENT_KIND_WEIGHTS } from "@/data/features/experience/experience.ts";
 import type { ActivityFacts, RecordedEvent } from "@/domain/health/health.ts";
 import type { LocalDate } from "@/domain/streaks/streaks.ts";
 import {

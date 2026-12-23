@@ -3,7 +3,7 @@
 import { describe, expect, test } from "vitest";
 import { readBadlands } from "@/components/features/fights/badlands-reads.ts";
 import type { BadlandsView } from "@/components/features/fights/badlands-view.ts";
-import { EVENT_KIND_WEIGHTS } from "@/data/experience.ts";
+import { EVENT_KIND_WEIGHTS } from "@/data/features/experience/experience.ts";
 import type { Cadence } from "@/domain/streaks/streaks.ts";
 import { saveParagraph } from "@/server/db/features/essays/paragraph-writes.ts";
 import { changeFight } from "@/server/db/features/fights/fight-writes.ts";

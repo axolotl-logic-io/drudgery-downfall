@@ -7,7 +7,7 @@ import {
   MonsterMedallion,
   UnlockCircle,
 } from "@/components/features/fights/monster-details.tsx";
-import { MONSTERS } from "@/data/monsters.ts";
+import { MONSTERS } from "@/data/features/fights/monsters.ts";
 import preview from "../../../../.storybook/preview.tsx";
 
 const meta = preview.meta({

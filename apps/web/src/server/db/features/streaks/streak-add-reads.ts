@@ -5,7 +5,7 @@ import { z } from "zod";
 import {
   LEGACY_LIFE_TASKS_NAME,
   STARTING_TASKS_NAME,
-} from "@/data/grimoire-templates.ts";
+} from "@/data/features/grimoires/grimoire-templates.ts";
 import { GRIMOIRE_ID, type UserId } from "@/domain/ids.ts";
 import { PASSAGE_ID, type PassageId } from "@/domain/passages/passage.ts";
 import type { StreakTaskPassages } from "@/domain/streaks/streak-task-passages.ts";

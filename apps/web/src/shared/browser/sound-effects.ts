@@ -4,7 +4,7 @@
 // the browser refuses to play, or that fails to load, changes nothing else.
 // Only the browser imports this module's players.
 import { z } from "zod";
-import { EVENT_KIND_WEIGHTS } from "@/data/experience.ts";
+import { EVENT_KIND_WEIGHTS } from "@/data/features/experience/experience.ts";
 import type { SoundKind } from "@/domain/sounds/sound-kinds.ts";
 import {
   createBrowserPreferences,

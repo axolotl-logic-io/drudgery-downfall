@@ -1,8 +1,11 @@
 // One player's fights as they replay: what their work does to a monster,
 // what it does to their health, and how each fight ends.
 
-import { EVENT_KIND_WEIGHTS, WORDS_PER_EXPERIENCE } from "@/data/experience.ts";
-import { HEALING, MAX_HEALTH } from "@/data/health.ts";
+import {
+  EVENT_KIND_WEIGHTS,
+  WORDS_PER_EXPERIENCE,
+} from "@/data/features/experience/experience.ts";
+import { HEALING, MAX_HEALTH } from "@/data/features/health/health.ts";
 import type {
   Fight,
   FightInProgress,

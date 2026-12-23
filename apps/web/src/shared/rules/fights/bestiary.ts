@@ -1,4 +1,4 @@
-import { MASTERY_SLAYINGS, MONSTERS } from "@/data/monsters.ts";
+import { MASTERY_SLAYINGS, MONSTERS } from "@/data/features/fights/monsters.ts";
 import type { Bestiary, BestiaryRecord } from "@/domain/fights/bestiary.ts";
 import type { Monster, MonsterId } from "@/domain/fights/monsters.ts";
 import { localDate } from "@/shared/rules/streaks/streaks.ts";

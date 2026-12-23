@@ -8,7 +8,7 @@ import { Heading, TextLink } from "@/components/ui/typography.tsx";
 import { FIGHTS_COPY } from "@/copy/fights.ts";
 import { HOME_COPY } from "@/copy/home.ts";
 import { PROFILE_COPY } from "@/copy/profile.ts";
-import { MASTERY_SLAYINGS } from "@/data/monsters.ts";
+import { MASTERY_SLAYINGS } from "@/data/features/fights/monsters.ts";
 import type {
   Bestiary,
   BestiaryRecord,

@@ -2,8 +2,8 @@
 
 import { eq } from "drizzle-orm";
 import { describe, expect, test } from "vitest";
-import { EVENT_KIND_WEIGHTS } from "@/data/experience.ts";
-import { HEALING, MAX_HEALTH } from "@/data/health.ts";
+import { EVENT_KIND_WEIGHTS } from "@/data/features/experience/experience.ts";
+import { HEALING, MAX_HEALTH } from "@/data/features/health/health.ts";
 import { changeFight } from "@/server/db/features/fights/fight-writes.ts";
 import { changeGrimoireStatus } from "@/server/db/features/grimoires/grimoire-writes.ts";
 import { readActivityNow } from "@/server/db/features/health/health-reads.ts";

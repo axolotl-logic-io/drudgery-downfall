@@ -28,7 +28,7 @@ import { GRIMOIRES_COPY, NEW_GRIMOIRE_COPY } from "@/copy/grimoires.ts";
 import {
   DEFAULT_GRIMOIRE_TEMPLATE,
   GRIMOIRE_TEMPLATES,
-} from "@/data/grimoire-templates.ts";
+} from "@/data/features/grimoires/grimoire-templates.ts";
 import type { GrimoireTemplateId } from "@/domain/grimoires/grimoire-template.ts";
 import {
   GRIMOIRE_NAME_MAX_LENGTH,
