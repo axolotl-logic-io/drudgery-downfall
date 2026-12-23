@@ -147,7 +147,7 @@ function OutlineDialog({
             name="destination"
             defaultValue={mode.node.parentId ?? ""}
             options={[
-              { value: "", label: COPY.root },
+              { value: "", label: COPY.noSection },
               ...sections
                 .filter(({ id }) => !excluded.has(id))
                 .map(({ id }) => ({ value: id, label: path.get(id) ?? "" })),

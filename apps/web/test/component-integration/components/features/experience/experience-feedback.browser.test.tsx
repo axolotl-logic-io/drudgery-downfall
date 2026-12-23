@@ -11,7 +11,10 @@ import type {
   MonsterDamage,
   MonsterSlayings,
 } from "@/domain/features/experience/feedback-totals.ts";
-import { experienceOf } from "@/rules/features/experience/experience.ts";
+import {
+  experienceOf,
+  titleOf,
+} from "@/rules/features/experience/experience.ts";
 import { GLUTTON } from "../../../../support/fights-test-kit.ts";
 import {
   boxOfNow,
@@ -46,6 +49,7 @@ const BEFORE = experienceOf({
   slaying: 0,
 });
 const AFTER = experienceOf({ ...BEFORE.counts, "checking-off": 1 });
+const NEXT_CIRCLE = experienceOf({ ...BEFORE.counts, "checking-off": 40 });
 
 async function frame(
   experience: Experience,
@@ -101,7 +105,7 @@ describe("experience feedback", () => {
     expect(status.element()).toBeEmptyDOMElement();
 
     await screen.rerender(await frame(AFTER, "Grimoire overview"));
-    const message = status.getByText("+3 experience");
+    const message = status.getByText("+3 experience.");
 
     await expect.element(message).toBeInViewport({ ratio: 1 });
 
@@ -117,5 +121,31 @@ describe("experience feedback", () => {
     await screen.rerender(await frame(BEFORE));
 
     expect(status.element()).toBeEmptyDOMElement();
+  });
+
+  test("a notice of several gains reads as separate sentences", {
+    tags: ["feedback-recovery"],
+  }, async () => {
+    const gains = { healing: 2, damage: 3, slayings: 1 };
+    signInAs(SIGNED_IN_USER);
+    const screen = await render(await frame(BEFORE));
+    await screen.rerender(await frame(NEXT_CIRCLE, "Tasks", gains));
+
+    await expect
+      .element(page.getByRole(...named("status", EXPERIENCE_COPY.heading)))
+      .toHaveTextContent(
+        [
+          EXPERIENCE_COPY.worth(NEXT_CIRCLE.experience - BEFORE.experience),
+          EXPERIENCE_COPY.circleReached(
+            NEXT_CIRCLE.circle,
+            titleOf(NEXT_CIRCLE.circle),
+          ),
+          EXPERIENCE_COPY.healthRestored(gains.healing),
+          EXPERIENCE_COPY.damageDealt(gains.damage),
+          EXPERIENCE_COPY.slew(GLUTTON.name),
+        ]
+          .map((message) => `${message}.`)
+          .join(" "),
+      );
   });
 });

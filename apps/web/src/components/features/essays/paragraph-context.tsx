@@ -91,7 +91,7 @@ function ContextParagraph({
   function select(): void {
     onOpen(paragraph);
   }
-  const section = paragraph.section ?? COPY.root;
+  const section = paragraph.section ?? COPY.noSection;
   const label =
     position === undefined ? section : COPY.contextSection(position, section);
   return (

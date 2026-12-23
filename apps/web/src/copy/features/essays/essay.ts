@@ -169,7 +169,7 @@ const ESSAY_COPY = Object.freeze({
   down: "Move down",
   moveTo: "Move to section",
   destination: "Destination",
-  root: "Essay root",
+  noSection: "No section",
   rename: "Rename",
   insertAfter: "Insert paragraph after",
   insertParagraphInside: "Insert paragraph inside",
