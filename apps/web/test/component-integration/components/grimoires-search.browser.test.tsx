@@ -93,3 +93,10 @@ test("clearing a search opened from a link waits for the grimoires", async () =>
     .element(page.getByRole(...named("heading", GRIMOIRES_PAGE_COPY.all)))
     .toBeVisible();
 });
+
+test("without grimoires, a notice takes the place of the table", async () => {
+  await render(<Grimoires {...BROWSING} query="" />);
+
+  await expect.element(page.getByText(GRIMOIRES_PAGE_COPY.none)).toBeVisible();
+  await expect.element(page.getByRole("table")).not.toBeInTheDocument();
+});

@@ -6,8 +6,11 @@ import {
   inviteToGrimoireAction,
   removeFromGrimoireAction,
 } from "@/actions/features/grimoires/membership-actions.ts";
+import GrimoiresPage from "@/app/grimoires/page.tsx";
+import HomePage from "@/app/page.tsx";
 import { GrimoireMembers } from "@/components/features/grimoires/grimoire-members.tsx";
 import { PendingGrimoires } from "@/components/features/grimoires/pending-grimoires.tsx";
+import { GRIMOIRES_PATH, HOME_PATH } from "@/constants/shared/routes.ts";
 import {
   GRIMOIRE_MEMBERS_COPY,
   PENDING_COPY,
@@ -21,8 +24,15 @@ import type {
 import { grimoireIdFixture, userIdFixture } from "../../support/id-fixtures.ts";
 import { boxOfNow, settled } from "../../support/stable/browser.ts";
 import { named } from "../../support/stable/named.ts";
+import { NO_PARAMS } from "../app/phone-page-test-kit.tsx";
+import { SIGNED_IN_USER, signInAs } from "../auth/current-user-test-kit.ts";
+import { replace } from "./router-test-kit.ts";
 
 vi.mock(import("next/navigation"), () => import("./router-test-kit.ts"));
+vi.mock(
+  import("@/server/features/accounts/current-user.ts"),
+  () => import("../auth/current-user-test-kit.ts"),
+);
 const REMOVE_OWNER = /remove morgan/iu;
 const INVITED_BY_MORGAN = /Morgan invited you/u;
 
@@ -54,6 +64,16 @@ const GRIMOIRE_B: PendingGrimoire = {
 };
 
 const GRIMOIRE_ID = grimoireIdFixture();
+const GRIMOIRE_NAME = "Fox quest";
+// The pages that a member who leaves could arrive on, by address.
+const ARRIVALS = new Map<string, () => Promise<JSX.Element>>([
+  [HOME_PATH, HomePage],
+  [
+    GRIMOIRES_PATH,
+    (): Promise<JSX.Element> =>
+      GrimoiresPage({ params: NO_PARAMS, searchParams: NO_PARAMS }),
+  ],
+]);
 const invite = vi.mocked(inviteToGrimoireAction);
 const remove = vi.mocked(removeFromGrimoireAction);
 
@@ -62,9 +82,26 @@ function members(viewer = OWNER.id): JSX.Element {
     <GrimoireMembers
       viewer={viewer}
       people={PEOPLE}
-      quest={{ id: GRIMOIRE_ID, name: "Fox quest" }}
+      quest={{ id: GRIMOIRE_ID, name: GRIMOIRE_NAME }}
     />
   );
+}
+
+// Leaves the grimoire and returns the page that the router then opens.
+async function leaveGrimoire(): Promise<JSX.Element> {
+  const opened = Promise.withResolvers<string>();
+  replace.mockImplementationOnce(opened.resolve);
+  await page.getByRole(...named("button", GRIMOIRE_MEMBERS_COPY.leave)).click();
+  await page
+    .getByRole(...named("alertdialog", GRIMOIRE_MEMBERS_COPY.leave))
+    .getByRole(...named("button", GRIMOIRE_MEMBERS_COPY.leaveConfirmButton))
+    .click();
+  const href = await opened.promise;
+  const arrival = ARRIVALS.get(href);
+  if (arrival === undefined) {
+    throw new Error(`Add the page at ${href} to ARRIVALS`);
+  }
+  return await arrival();
 }
 
 type AnswerInvitation = (request: {
@@ -159,6 +196,25 @@ describe("quest members", () => {
         questId: GRIMOIRE_ID,
         email: "ash@example.test",
       });
+    });
+  });
+
+  describe("a member who leaves", () => {
+    test("arrives on a page that says which grimoire they left", {
+      tags: ["feedback-recovery"],
+    }, async () => {
+      signInAs(SIGNED_IN_USER);
+      const { rerender } = await render(members(MEMBER.id));
+
+      await rerender(await leaveGrimoire());
+
+      await expect
+        .element(
+          page
+            .getByRole("status")
+            .filter({ hasText: GRIMOIRE_MEMBERS_COPY.left(GRIMOIRE_NAME) }),
+        )
+        .toBeVisible();
     });
   });
 
