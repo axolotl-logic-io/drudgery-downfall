@@ -16,12 +16,7 @@ import { PASSAGE_FIELDS } from "@/server/features/passages/passage-reads.ts";
 import { getDb } from "@/server/shared/db/client.ts";
 import { grimoireOpenTo } from "@/server/shared/db/owner-scope.ts";
 import { keepRead } from "@/server/shared/db/read-cache.ts";
-import {
-  type Row,
-  readRows,
-  readStatement,
-  readWhen,
-} from "@/server/shared/db/read-rows.ts";
+import { type Row, readRows, readWhen } from "@/server/shared/db/read-rows.ts";
 import { quests } from "@/server/shared/db/tables/grimoires.ts";
 import { passages } from "@/server/shared/db/tables/passages.ts";
 import { withAppErrors } from "@/server/shared/errors/to-app-error.ts";
@@ -61,24 +56,23 @@ const LISTS: SQL<readonly Passage[]> = readRows(PASSAGE_FIELDS, (select) =>
     .orderBy(asc(passages.position)),
 );
 
+const NEWEST_FIRST = [desc(quests.createdAt), asc(quests.id)] as const;
+
 // Every quest open to the user, whatever its status, newest first, with the
 // lists of those that are Active or the current one. toMoveChoices gives the
 // choices.
 function movesColumn(
   user: UserId,
-  current?: GrimoireId,
+  current: GrimoireId,
 ): SQL<readonly MoveRow[]> {
-  const offered =
-    current === undefined
-      ? IS_ACTIVE
-      : sql`${IS_ACTIVE} or ${quests.id} = ${current}`;
+  const offered = sql`${IS_ACTIVE} or ${quests.id} = ${current}`;
   return readRows(
     { ...MOVE_FIELDS, passages: readWhen(offered, LISTS) },
     (select) =>
       select
         .from(quests)
         .where(grimoireOpenTo(user))
-        .orderBy(desc(quests.createdAt), asc(quests.id)),
+        .orderBy(...NEWEST_FIRST),
   );
 }
 
@@ -103,15 +97,12 @@ async function readActiveGrimoires(
 ): Promise<readonly MoveGrimoire[]> {
   "use cache";
   return await withAppErrors("readActiveGrimoires", async () => {
-    const rows = await readStatement(
-      getDb(),
-      { moves: movesColumn(user) },
-      (columns) => sql`select ${columns}`,
-    );
-    const { choices, open } = toMoveChoices(
-      user,
-      rows.flatMap(({ moves }) => moves),
-    );
+    const rows = await getDb()
+      .select({ ...MOVE_FIELDS, passages: readWhen(IS_ACTIVE, LISTS) })
+      .from(quests)
+      .where(grimoireOpenTo(user))
+      .orderBy(...NEWEST_FIRST);
+    const { choices, open } = toMoveChoices(user, rows);
     keepRead(user, open);
     return choices;
   });

@@ -150,7 +150,9 @@ async function readStatement<F extends Fields>(
   return rows.map((row) => decodeRow(fields, row));
 }
 
+export type { Fields, NamedSelect };
 export {
+  decodeField,
   orNull,
   type Row,
   readObject,
@@ -158,4 +160,5 @@ export {
   readRowsSql,
   readStatement,
   readWhen,
+  selectNamed,
 };

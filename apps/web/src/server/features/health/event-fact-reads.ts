@@ -1,12 +1,14 @@
-import { type SQL, sql } from "drizzle-orm";
+import { and, eq, getTableColumns, gte, type SQL, sql } from "drizzle-orm";
+import { QueryBuilder } from "drizzle-orm/pg-core";
 import type { RecordedEvent } from "@/domain/features/health/health.ts";
 import type { GrimoireId, UserId } from "@/domain/shared/ids.ts";
 import {
   type AccountFacts,
   recordedKind,
 } from "@/server/features/health/account-fact-reads.ts";
+import { ME } from "@/server/features/health/account-parts.ts";
 import { eventOwnedBy } from "@/server/shared/db/owner-scope.ts";
-import { type Row, readRowsSql } from "@/server/shared/db/read-rows.ts";
+import { type Row, readRows } from "@/server/shared/db/read-rows.ts";
 import { events, sharedHealing } from "@/server/shared/db/tables/events.ts";
 
 interface EventFacts {
@@ -32,20 +34,30 @@ const EVENT_FIELDS = {
 
 type EventRow = Row<typeof EVENT_FIELDS>;
 
-// The user's events and healing they received from shared check-offs.
+// The user's events and healing they received from shared check-offs, since
+// their health began. The two are read apart, so each uses its own index, and
+// together take the name of the events table, which EVENT_FIELDS reads.
 function eventsColumn(user: UserId): SQL<readonly EventRow[]> {
-  const isRecent = sql`${events.recordedAt} >= (select since from me)`;
-  return readRowsSql(
-    EVENT_FIELDS,
-    (columns) => sql`select ${columns} from (
-      select ${events}.*, false as received
-      from ${events} where ${eventOwnedBy(user)} and ${isRecent}
-      union all
-      select ${events}.*, true as received
-      from ${sharedHealing} join ${events} on ${events.id} = ${sharedHealing.eventId}
-      where ${sharedHealing.userId} = ${user} and ${isRecent}
-    ) ${events}
-    order by ${events.gainedAt}, ${events.id}`,
+  const isRecent = gte(events.recordedAt, ME.only.since);
+  const own = new QueryBuilder()
+    .select({
+      ...getTableColumns(events),
+      received: sql<boolean>`false`.as("received"),
+    })
+    .from(events)
+    .where(and(eventOwnedBy(user), isRecent));
+  const shared = new QueryBuilder()
+    .select({
+      ...getTableColumns(events),
+      received: sql<boolean>`true`.as("received"),
+    })
+    .from(sharedHealing)
+    .innerJoin(events, eq(events.id, sharedHealing.eventId))
+    .where(and(eq(sharedHealing.userId, user), isRecent));
+  return readRows(EVENT_FIELDS, (select) =>
+    select
+      .from(own.unionAll(shared).as("events"))
+      .orderBy(events.gainedAt, events.id),
   );
 }
 

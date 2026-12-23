@@ -1,4 +1,5 @@
-import { sql } from "drizzle-orm";
+import { and, eq, gte, ne, sql } from "drizzle-orm";
+import { QueryBuilder } from "drizzle-orm/pg-core";
 import type { User } from "@/domain/features/accounts/user.ts";
 import type {
   FollowedTimer,
@@ -7,10 +8,14 @@ import type {
 } from "@/domain/features/timer/sprints.ts";
 import type { GrimoireId, UserId } from "@/domain/shared/ids.ts";
 import { getDb } from "@/server/shared/db/client.ts";
-import { databaseInstant } from "@/server/shared/db/database-clock.ts";
 import { grimoireOpenTo } from "@/server/shared/db/owner-scope.ts";
 import { keepRead } from "@/server/shared/db/read-cache.ts";
-import { readRowsSql, readStatement } from "@/server/shared/db/read-rows.ts";
+import { readRows } from "@/server/shared/db/read-rows.ts";
+import {
+  isAnyOf,
+  type StatementPart,
+  statementPart,
+} from "@/server/shared/db/statement-part.ts";
 import { essayWordChanges } from "@/server/shared/db/tables/essays.ts";
 import { quests } from "@/server/shared/db/tables/grimoires.ts";
 import { passages } from "@/server/shared/db/tables/passages.ts";
@@ -38,14 +43,26 @@ interface SprintChanges {
   readonly changes: readonly SaveDelta[];
 }
 
-const OPEN_FIELDS = {
-  id: sql`id`.mapWith(quests.id),
-  timeZone: sql`time_zone`.mapWith(users.timeZone),
-} as const;
+const QUEST_FIELDS = { id: quests.id, timeZone: users.timeZone } as const;
+
+const QUESTS: StatementPart<typeof QUEST_FIELDS> = statementPart(
+  "open_quest",
+  QUEST_FIELDS,
+);
+
+const ESSAY_FIELDS = { id: passages.id } as const;
+
+const ESSAYS: StatementPart<typeof ESSAY_FIELDS> = statementPart(
+  "essay",
+  ESSAY_FIELDS,
+);
 
 const CHANGE_FIELDS = {
   at: essayWordChanges.at,
-  words: sql`sum(words_after - words_before)::text`.mapWith(Number),
+  words:
+    sql`sum(${essayWordChanges.wordsAfter} - ${essayWordChanges.wordsBefore})::text`.mapWith(
+      Number,
+    ),
 } as const;
 
 // The user's saves since an instant in the essays of one quest, or of every
@@ -56,37 +73,50 @@ async function readSprintChanges(
   since: number,
 ): Promise<SprintChanges> {
   "use cache";
-  const isChosen =
-    questId === undefined ? sql`` : sql`and ${quests.id} = ${questId}`;
-  const [read] = await readStatement(
-    getDb(),
-    {
-      quests: readRowsSql(
-        OPEN_FIELDS,
-        (columns) => sql`select ${columns} from open_quest`,
+  const isChosen = questId && eq(quests.id, questId);
+  const query = new QueryBuilder();
+  const questIds = query.select({ id: QUESTS.columns.id }).from(QUESTS.table);
+  const essayIds = query.select({ id: ESSAYS.columns.id }).from(ESSAYS.table);
+  const [read] = await getDb()
+    .with(
+      QUESTS.as((select) =>
+        select
+          .from(quests)
+          .innerJoin(users, eq(users.id, quests.userId))
+          .where(and(grimoireOpenTo(user), isChosen)),
       ),
-      hasEssays: sql<boolean>`exists(select from essay)`,
-      changes: readRowsSql(
-        CHANGE_FIELDS,
-        (columns) => sql`select ${columns}
-        from ${essayWordChanges}
-        where user_id = ${user} and kind = 'save' and words_before <> words_after
-          and at >= ${databaseInstant(new Date(since))}
-          and essay_id = any(array(select id from essay))
-        group by at order by at`,
+      ESSAYS.as((select) =>
+        select
+          .from(passages)
+          .where(
+            and(
+              isAnyOf(passages.questId, questIds),
+              eq(passages.type, "essay"),
+            ),
+          ),
       ),
-    },
-    (columns) => sql`
-    with open_quest as materialized (
-      select ${quests.id}, ${users.timeZone}
-      from ${quests} join ${users} on ${users.id} = ${quests.userId}
-      where ${grimoireOpenTo(user)} ${isChosen}
-    ), essay as materialized (
-      select id from ${passages}
-      where quest_id = any(array(select id from open_quest)) and type = 'essay'
     )
-    select ${columns}`,
-  );
+    .select({
+      quests: readRows(QUESTS.columns, (select) => select.from(QUESTS.table)),
+      hasEssays: sql<boolean>`exists ${essayIds}`,
+      changes: readRows(CHANGE_FIELDS, (select) =>
+        select
+          .from(essayWordChanges)
+          .where(
+            and(
+              eq(essayWordChanges.userId, user),
+              eq(essayWordChanges.kind, "save"),
+              ne(essayWordChanges.wordsBefore, essayWordChanges.wordsAfter),
+              gte(essayWordChanges.at, new Date(since)),
+              isAnyOf(essayWordChanges.essayId, essayIds),
+            ),
+          )
+          .groupBy(essayWordChanges.at)
+          .orderBy(essayWordChanges.at),
+      ),
+    })
+    // One row without columns, so the read answers even with no open quest.
+    .from(sql`(select) as one`);
   if (read === undefined) {
     throw new Error("The sprints' saves came back empty");
   }

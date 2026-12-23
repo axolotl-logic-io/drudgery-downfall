@@ -1,8 +1,8 @@
 // What the Grimoires page shows without a search, in one statement: each
 // grimoire open to the user, their pins with each pinned grimoire's folio, and
 // their invitations.
-import { and, desc, eq, not, type SQL, sql } from "drizzle-orm";
-import { alias } from "drizzle-orm/pg-core";
+import { and, desc, eq, isNotNull, not, type SQL, sql } from "drizzle-orm";
+import { alias, QueryBuilder } from "drizzle-orm/pg-core";
 import type { GrimoireEntry } from "@/domain/features/grimoires/grimoire-entry.ts";
 import type { GrimoirePin } from "@/domain/features/grimoires/grimoire-pin.ts";
 import type { PendingGrimoire } from "@/domain/features/grimoires/membership.ts";
@@ -45,6 +45,7 @@ import {
   passageOpenTo,
   taskOpenTo,
 } from "@/server/shared/db/owner-scope.ts";
+import { readWhen } from "@/server/shared/db/read-rows.ts";
 import { grimoirePins } from "@/server/shared/db/tables/grimoire-pins.ts";
 import { quests } from "@/server/shared/db/tables/grimoires.ts";
 import { passages, tasks } from "@/server/shared/db/tables/passages.ts";
@@ -115,16 +116,19 @@ function countPassages(user: UserId): SQL<number> {
 }
 
 // A pin's own choice of passages, without those that have left the grimoire.
-const SHOWN_PASSAGE_IDS: SQL<PassageId[] | null> =
-  sql`case when ${grimoirePins.shownPassageIds} is not null then
-  to_json(array(
-    select selected.id
-    from unnest(${grimoirePins.shownPassageIds}) with ordinality as selected(id, position)
-    join ${passages} on ${passages.id} = selected.id
-    where ${passages.questId} = ${grimoirePins.questId}
-    order by selected.position
-  ))
-end`;
+const SHOWN_PASSAGE_IDS: SQL<PassageId[] | null> = readWhen(
+  isNotNull(grimoirePins.shownPassageIds),
+  sql<PassageId[]>`to_json(array(${new QueryBuilder()
+    .select({ id: passages.id })
+    .from(passages)
+    .innerJoin(
+      sql`unnest(${grimoirePins.shownPassageIds}) with ordinality as selected(id, position)`,
+      eq(passages.id, sql`selected.id`),
+    )
+    .where(eq(passages.questId, grimoirePins.questId))
+    .orderBy(sql`selected.position`)
+    .getSQL()}))`,
+);
 
 // The rows start from the reader, so a user with no open quest still gets one
 // row, with their invitations. Closed and Deleted grimoires keep their saved

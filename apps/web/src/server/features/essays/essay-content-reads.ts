@@ -8,6 +8,7 @@ import {
   getTableColumns,
   isNotNull,
   isNull,
+  max,
   type SQL,
   sql,
 } from "drizzle-orm";
@@ -107,11 +108,8 @@ const NOTES: SQL<readonly EssayNote[]> = readRows(ESSAY_NOTE_FIELDS, (select) =>
 // Ordered by the changes' ids, which are bigint and so stay out of the JSON.
 function editedColumn(user: UserId): SQL<readonly NodeId[]> {
   const { nodeId, id } = essayWordChanges;
-  const latest = new QueryBuilder()
-    .select({
-      node: sql`${nodeId}`.as("node"),
-      last: sql`max(${id})`.as("last"),
-    })
+  const latestFirst = new QueryBuilder()
+    .select({ nodeId })
     .from(essayWordChanges)
     .where(
       and(
@@ -121,10 +119,9 @@ function editedColumn(user: UserId): SQL<readonly NodeId[]> {
         isNotNull(nodeId),
       ),
     )
-    .groupBy(nodeId);
-  return sql<
-    readonly NodeId[]
-  >`(select coalesce(json_agg(node order by last desc), '[]') from ${latest} saved)`;
+    .groupBy(nodeId)
+    .orderBy(desc(max(id)));
+  return sql`to_json(array(${latestFirst.getSQL()}))`;
 }
 
 // The words each day added, by the grimoire's days. The ledger is the source

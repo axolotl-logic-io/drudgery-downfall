@@ -12,13 +12,16 @@ import {
   fightsOf,
 } from "@/server/features/fights/fight-reads.ts";
 import {
-  ACCOUNT_FIELDS,
+  ACTIVE_ESSAYS_COLUMN,
   accountFactsOf,
-  accountParts,
   countsColumn,
   OPEN_COLUMN,
-  type ReplayMoment,
 } from "@/server/features/health/account-fact-reads.ts";
+import {
+  accountParts,
+  ME,
+  type ReplayMoment,
+} from "@/server/features/health/account-parts.ts";
 import {
   eventFactsOf,
   eventsColumn,
@@ -33,7 +36,6 @@ import {
   wordsColumn,
 } from "@/server/features/health/word-fact-reads.ts";
 import type { Database } from "@/server/shared/db/client.ts";
-import { readObject, readStatement } from "@/server/shared/db/read-rows.ts";
 import { addDays, localDate, startOfDate } from "@/util/shared/local-date.ts";
 
 const MILLISECONDS_PER_SECOND = 1000;
@@ -50,33 +52,40 @@ interface ReplayRead extends ActivityReplay {
 }
 
 // The user's activity at a moment, on the caller's connection, with one more
-// column beside its facts, which may read the statement's open_quest part.
+// column beside its facts, which may read the statement's OPEN_GRIMOIRES.
 async function replayWith<T>(
-  db: Pick<Database, "execute">,
+  db: Pick<Database, "with">,
   user: UserId,
   moment: ReplayMoment,
   more: SQL<T>,
 ): Promise<{ readonly replay: ReplayRead; readonly more: T }> {
-  const [row] = await readStatement(
-    db,
-    {
-      account: readObject(ACCOUNT_FIELDS),
+  const [row] = await db
+    .with(
+      ...accountParts(user, moment),
+      ...CHECK_OFF_DAY_PARTS,
+      ...WORD_GAIN_PARTS,
+    )
+    .select({
+      account: ME.columns,
       counts: countsColumn(user),
       open: OPEN_COLUMN,
+      activeEssays: ACTIVE_ESSAYS_COLUMN,
       fights: fightsColumn(user),
       events: eventsColumn(user),
       tasks: tasksColumn(user),
       words: wordsColumn(user),
       more,
-    },
-    (columns) => sql`
-      with ${accountParts(user, moment)}, ${CHECK_OFF_DAY_PARTS}, ${WORD_GAIN_PARTS}
-      select ${columns} from me`,
-  );
+    })
+    .from(ME.table);
   if (row === undefined) {
     throw new Error("The activity's facts came back empty");
   }
-  const account = accountFactsOf(row.account, row.counts, row.open);
+  const account = accountFactsOf(
+    row.account,
+    row.counts,
+    row.open,
+    row.activeEssays,
+  );
   const { now, found, open } = account;
   const fights = fightsOf(row.fights, now);
   const { questIds, ...recorded } = eventFactsOf(row.events, account);
@@ -109,7 +118,7 @@ async function replayWith<T>(
 
 // The user's activity alone.
 async function replayFrom(
-  db: Pick<Database, "execute">,
+  db: Pick<Database, "with">,
   user: UserId,
   moment: ReplayMoment,
 ): Promise<ReplayRead> {

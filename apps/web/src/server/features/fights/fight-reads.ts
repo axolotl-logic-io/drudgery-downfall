@@ -4,6 +4,7 @@ import { and, eq, gte, isNull, lte, type SQL, sql } from "drizzle-orm";
 import type { Fight } from "@/domain/features/fights/fight.ts";
 import type { UserId } from "@/domain/shared/ids.ts";
 import { monsterById } from "@/rules/features/fights/monsters.ts";
+import { ME } from "@/server/features/health/account-parts.ts";
 import { type Row, readRows } from "@/server/shared/db/read-rows.ts";
 import { fightRecords } from "@/server/shared/db/tables/fights.ts";
 
@@ -27,8 +28,8 @@ function fightsColumn(user: UserId): SQL<readonly FightRow[]> {
         and(
           eq(fightRecords.userId, user),
           isNull(fightRecords.deadline),
-          gte(fightRecords.startedAt, sql`(select since from me)`),
-          lte(fightRecords.startedAt, sql`(select now from me)`),
+          gte(fightRecords.startedAt, ME.only.since),
+          lte(fightRecords.startedAt, ME.only.now),
         ),
       )
       .orderBy(fightRecords.startedAt, fightRecords.id),

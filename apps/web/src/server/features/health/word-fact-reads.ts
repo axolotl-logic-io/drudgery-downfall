@@ -1,60 +1,148 @@
-import { type SQL, sql } from "drizzle-orm";
+import {
+  and,
+  eq,
+  gt,
+  lte,
+  type SQL,
+  sql,
+  type WithSubquery,
+} from "drizzle-orm";
+import { QueryBuilder } from "drizzle-orm/pg-core";
 import type { EssayWords } from "@/domain/features/health/health.ts";
 import type { UserId } from "@/domain/shared/ids.ts";
-import { ANY_OPEN_GRIMOIRE } from "@/server/features/health/account-fact-reads.ts";
+import { ME } from "@/server/features/health/account-parts.ts";
 import { dateInTimeZone } from "@/server/shared/db/grimoire-today.ts";
-import { readRowsSql } from "@/server/shared/db/read-rows.ts";
+import {
+  inOpenGrimoire,
+  OPEN_GRIMOIRES,
+} from "@/server/shared/db/open-grimoires.ts";
+import { readRows } from "@/server/shared/db/read-rows.ts";
+import {
+  isAnyOf,
+  type StatementPart,
+  statementPart,
+} from "@/server/shared/db/statement-part.ts";
 import { essayWordChanges } from "@/server/shared/db/tables/essays.ts";
 import { passages } from "@/server/shared/db/tables/passages.ts";
 
-// Group paragraph changes into whole saves before measuring each essay's
-// quest-day high. Other writers' changes affect the high for the essay.
-const WORD_GAIN_PARTS: SQL = sql`
-  changes as (
-    select w.*, q.status = 'active' as active,
-           ${dateInTimeZone(sql`w.at`, sql`q.time_zone`)} as day,
-           count(*) filter (where w.ends_change) over (
-             partition by w.essay_id order by w.id rows between unbounded preceding and 1 preceding
-           ) as change
-    from ${essayWordChanges} w
-    join ${passages} l on l.id = w.essay_id
-    join open_quest q on q.id = l.quest_id
-    where w.at <= (select now from me)
-      and w.essay_id = any(array(
-        select id from ${passages} where quest_id = ${ANY_OPEN_GRIMOIRE} and type = 'essay'
-      ))
-  ), whole as (
-    select max(id) as id, essay_id as essay, user_id, at, active, day, kind,
-           sum(words_after - words_before) as delta
-    from changes
-    group by essay_id, change, user_id, at, active, day, kind
-    having bool_or(ends_change)
-  ), totals as (
-    select *, sum(delta) over (partition by essay, day order by id) as total
-    from whole
-  ), gains as (
-    select *, total - greatest(0, max(total) over (
-      partition by essay, day order by id rows between unbounded preceding and 1 preceding
-    )) as words
-    from totals
-  )`;
+const QUEST: typeof OPEN_GRIMOIRES.columns = OPEN_GRIMOIRES.columns;
+
+// Each paragraph's change, with its quest's day. The paragraphs that one save
+// changed share a change number.
+const CHANGE_FIELDS = {
+  id: essayWordChanges.id,
+  essay: essayWordChanges.essayId,
+  userId: essayWordChanges.userId,
+  at: essayWordChanges.at,
+  kind: essayWordChanges.kind,
+  endsChange: essayWordChanges.endsChange,
+  delta: sql`${essayWordChanges.wordsAfter} - ${essayWordChanges.wordsBefore}`,
+  active: sql<boolean>`${QUEST.status} = 'active'`,
+  day: dateInTimeZone(sql`${essayWordChanges.at}`, QUEST.timeZone),
+  change: sql`count(*) filter (where ${essayWordChanges.endsChange}) over (
+    partition by ${essayWordChanges.essayId} order by ${essayWordChanges.id}
+    rows between unbounded preceding and 1 preceding
+  )`,
+} as const;
+
+const CHANGES: StatementPart<typeof CHANGE_FIELDS> = statementPart(
+  "changes",
+  CHANGE_FIELDS,
+);
+
+// Each whole save, and its essay's running total for the day.
+const CHANGE: typeof CHANGES.columns = CHANGES.columns;
+const SAVE_FIELDS = {
+  ...CHANGE,
+  id: sql`max(${CHANGE.id})`,
+  endsChange: sql<boolean>`bool_or(${CHANGE.endsChange})`,
+  delta: sql`sum(${CHANGE.delta})`,
+  total: sql`sum(sum(${CHANGE.delta})) over (
+    partition by ${CHANGE.essay}, ${CHANGE.day} order by max(${CHANGE.id})
+  )`,
+} as const;
+
+const SAVES: StatementPart<typeof SAVE_FIELDS> = statementPart(
+  "saves",
+  SAVE_FIELDS,
+);
+
+// The words each save added above its essay's highest total that day. Other
+// writers' changes affect the high for the essay.
+const SAVE: typeof SAVES.columns = SAVES.columns;
+const GAIN_FIELDS = {
+  ...SAVE,
+  words: sql`${SAVE.total} - greatest(0, max(${SAVE.total}) over (
+    partition by ${SAVE.essay}, ${SAVE.day} order by ${SAVE.id}
+    rows between unbounded preceding and 1 preceding
+  ))`,
+} as const;
+
+const GAINS: StatementPart<typeof GAIN_FIELDS> = statementPart(
+  "gains",
+  GAIN_FIELDS,
+);
+
+const WORD_GAIN_PARTS: readonly WithSubquery[] = [
+  CHANGES.as((select) =>
+    select
+      .from(essayWordChanges)
+      .innerJoin(passages, eq(passages.id, essayWordChanges.essayId))
+      .innerJoin(OPEN_GRIMOIRES.table, eq(passages.questId, QUEST.id))
+      .where(
+        and(
+          lte(essayWordChanges.at, ME.only.now),
+          isAnyOf(
+            essayWordChanges.essayId,
+            new QueryBuilder()
+              .select({ id: passages.id })
+              .from(passages)
+              .where(
+                and(
+                  inOpenGrimoire(passages.questId),
+                  eq(passages.type, "essay"),
+                ),
+              ),
+          ),
+        ),
+      ),
+  ),
+  SAVES.as((select) =>
+    select
+      .from(CHANGES.table)
+      .groupBy(
+        CHANGE.essay,
+        CHANGE.change,
+        CHANGE.userId,
+        CHANGE.at,
+        CHANGE.active,
+        CHANGE.day,
+        CHANGE.kind,
+      )
+      .having(SAVE_FIELDS.endsChange),
+  ),
+  GAINS.as((select) => select.from(SAVES.table)),
+];
 
 // One save of an essay and the words it gained. active is whether the
 // essay's quest is.
 const WORD_FIELDS = {
-  essay: sql`gains.essay`.mapWith(passages.id),
-  at: sql`gains.at`.mapWith(essayWordChanges.at),
-  words: sql`gains.words::text`.mapWith(Number),
-  active: sql<boolean>`gains.active`,
+  essay: GAINS.columns.essay,
+  at: GAINS.columns.at,
+  words: sql`${GAINS.columns.words}::text`.mapWith(Number),
+  active: GAINS.columns.active,
 } as const;
 
 // The user's saves that gained words, in essays of quests open to them.
 function wordsColumn(user: UserId): SQL<readonly EssayWords[]> {
-  return readRowsSql(
-    WORD_FIELDS,
-    (columns) => sql`select ${columns} from gains
-    where user_id = ${user} and kind = 'save' and delta > 0 and gains.words > 0
-    order by gains.id`,
+  const { id, userId, kind, delta, words } = GAINS.columns;
+  return readRows(WORD_FIELDS, (select) =>
+    select
+      .from(GAINS.table)
+      .where(
+        and(eq(userId, user), eq(kind, "save"), gt(delta, 0), gt(words, 0)),
+      )
+      .orderBy(id),
   );
 }
 

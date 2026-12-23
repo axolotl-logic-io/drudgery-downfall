@@ -2,10 +2,15 @@
 // statement (src/server/features/home/home-reads.ts). The schedules come
 // from the read that every page's header makes, and todayPassages joins the
 // two (src/components/features/schedules/today-passages.ts).
-import { type SQL, sql } from "drizzle-orm";
-import { ANY_ACTIVE_GRIMOIRE } from "@/server/features/home/home-parts.ts";
+import { and, eq, type SQL, sql } from "drizzle-orm";
+import { QueryBuilder } from "drizzle-orm/pg-core";
 import { checkedOffOnDate } from "@/server/shared/db/grimoire-today.ts";
-import { type Row, readRowsSql } from "@/server/shared/db/read-rows.ts";
+import {
+  inActiveGrimoire,
+  OPEN_GRIMOIRES,
+} from "@/server/shared/db/open-grimoires.ts";
+import { type Row, readRows } from "@/server/shared/db/read-rows.ts";
+import { isAnyOf } from "@/server/shared/db/statement-part.ts";
 import {
   passageSchedules,
   passages,
@@ -17,26 +22,36 @@ const TODAY_TASK_FIELDS = {
   id: tasks.id,
   text: tasks.text,
   listId: tasks.listId,
-  checkedOff: checkedOffOnDate(sql`q.today`),
+  checkedOff: checkedOffOnDate(OPEN_GRIMOIRES.columns.today),
 } as const;
 
 type TodayTask = Row<typeof TODAY_TASK_FIELDS>;
 
-// The tasks of the task passages scheduled on the user's weekday, in order.
-const TODAY_TASKS_COLUMN: SQL<readonly TodayTask[]> = readRowsSql(
-  TODAY_TASK_FIELDS,
-  (columns) => sql`select ${columns}
-  from ${tasks}
-  join open_quest q on q.id = ${tasks.questId}
-  where ${tasks.listId} = any(array(
-    select ${passageSchedules.listId}
-    from ${passageSchedules}
-    join ${passages} on ${passages.id} = ${passageSchedules.listId}
-    where ${passages.questId} = ${ANY_ACTIVE_GRIMOIRE} and ${passages.type} = 'task'
-      and extract(dow from (select today from me)) = any(${passageSchedules.days})
-  ))
-  order by ${tasks.position}, ${tasks.id}`,
-);
+// The tasks of the task passages scheduled on the weekday of the user's date,
+// in order.
+function todayTasksColumn(today: SQL<string>): SQL<readonly TodayTask[]> {
+  const scheduled = new QueryBuilder()
+    .select({ id: passageSchedules.listId })
+    .from(passageSchedules)
+    .innerJoin(passages, eq(passages.id, passageSchedules.listId))
+    .where(
+      and(
+        inActiveGrimoire(passages.questId),
+        eq(passages.type, "task"),
+        sql`extract(dow from ${today}) = any(${passageSchedules.days})`,
+      ),
+    );
+  return readRows(TODAY_TASK_FIELDS, (select) =>
+    select
+      .from(tasks)
+      .innerJoin(
+        OPEN_GRIMOIRES.table,
+        eq(tasks.questId, OPEN_GRIMOIRES.columns.id),
+      )
+      .where(isAnyOf(tasks.listId, scheduled))
+      .orderBy(tasks.position, tasks.id),
+  );
+}
 
 export type { TodayTask };
-export { TODAY_TASKS_COLUMN };
+export { todayTasksColumn };

@@ -2,17 +2,17 @@
 // pinned widgets, the streaks of their recurring tasks and where a new one can
 // go, and the tasks of the passages scheduled today. One statement reads it
 // all.
-import { sql } from "drizzle-orm";
+import { eq, min, sql } from "drizzle-orm";
+import { QueryBuilder } from "drizzle-orm/pg-core";
 import type { HomePin } from "@/domain/features/home/home-pins.ts";
 import type { StreakGrimoire } from "@/domain/features/streaks/streak-grimoire.ts";
 import type { StreakTaskPassages } from "@/domain/features/streaks/streak-task-passages.ts";
 import type { GrimoireId, UserId } from "@/domain/shared/ids.ts";
 import type { LocalDate } from "@/domain/shared/local-date.ts";
-import { homeParts } from "@/server/features/home/home-parts.ts";
 import { homePins } from "@/server/features/home/home-pins.ts";
 import {
-  TODAY_TASKS_COLUMN,
   type TodayTask,
+  todayTasksColumn,
 } from "@/server/features/home/today-tasks.ts";
 import {
   lastAddedColumn,
@@ -26,8 +26,15 @@ import {
 } from "@/server/features/streaks/streak-reads.ts";
 import { getDb } from "@/server/shared/db/client.ts";
 import { databaseInstant } from "@/server/shared/db/database-clock.ts";
+import { secondsToMidnight } from "@/server/shared/db/grimoire-read-cache.ts";
+import { dateInTimeZone } from "@/server/shared/db/grimoire-today.ts";
+import {
+  CLOCK,
+  clock,
+  OPEN_GRIMOIRES,
+  openGrimoires,
+} from "@/server/shared/db/open-grimoires.ts";
 import { keepRead } from "@/server/shared/db/read-cache.ts";
-import { readStatement } from "@/server/shared/db/read-rows.ts";
 import { users } from "@/server/shared/db/tables/users.ts";
 import { withAppErrors } from "@/server/shared/errors/to-app-error.ts";
 
@@ -41,6 +48,19 @@ interface Home {
   readonly todayTasks: readonly TodayTask[];
 }
 
+const OPEN_IDS = new QueryBuilder()
+  .select({ id: OPEN_GRIMOIRES.columns.id })
+  .from(OPEN_GRIMOIRES.table);
+
+// The seconds to the first midnight of the grimoires open to the user.
+const SOONEST_MIDNIGHT = new QueryBuilder()
+  .select({
+    seconds: min(
+      secondsToMidnight(CLOCK.only.now, OPEN_GRIMOIRES.columns.timeZone),
+    ),
+  })
+  .from(OPEN_GRIMOIRES.table);
+
 // Home for the user, whose own day is timeZone's, at an instant, now unless
 // given. Kept until the first midnight of the user or of an owner whose
 // grimoire is open to them, and until a write to any of those grimoires, the
@@ -52,25 +72,25 @@ async function readHome(
 ): Promise<Home> {
   "use cache";
   return await withAppErrors("readHome", async () => {
-    const [row] = await readStatement(
-      getDb(),
-      {
-        today: sql<LocalDate>`me.today::text`,
-        secondsLeft: sql<number>`least(me.seconds_left, (select min(seconds_left) from open_quest))`,
-        questIds: sql<
-          readonly GrimoireId[]
-        >`array(select id::text from open_quest)`,
-        pins: sql`(select ${users.homePins} from ${users} where ${users.id} = ${user})`,
+    const zone = sql`${timeZone}::text`;
+    const today = dateInTimeZone(CLOCK.only.now, zone);
+    const [row] = await getDb()
+      .with(clock(databaseInstant(at)), openGrimoires(user))
+      .select({
+        today: sql<LocalDate>`${today}::text`,
+        secondsLeft: sql<number>`least(${secondsToMidnight(CLOCK.only.now, zone)}, ${SOONEST_MIDNIGHT})`,
+        questIds: sql<readonly GrimoireId[]>`array(${OPEN_IDS})`,
+        pins: sql`${new QueryBuilder()
+          .select({ pins: users.homePins })
+          .from(users)
+          .where(eq(users.id, user))}`,
         recurring: RECURRING_COLUMN,
         checkOffs: checkOffsColumn(user),
         taskPassages: TASK_PASSAGES_COLUMN,
         lastAdded: lastAddedColumn(user),
-        todayTasks: TODAY_TASKS_COLUMN,
-      },
-      (columns) => sql`
-        with ${homeParts(user, timeZone, databaseInstant(at))}
-        select ${columns} from me`,
-    );
+        todayTasks: todayTasksColumn(today),
+      })
+      .from(CLOCK.table);
     if (row === undefined) {
       throw new Error("Home's read came back empty");
     }

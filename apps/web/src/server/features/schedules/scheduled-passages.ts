@@ -2,27 +2,31 @@
 // of the read that every page's header makes
 // (src/server/features/site/shell-reads.ts).
 
-import { type SQL, sql } from "drizzle-orm";
-import { ANY_OPEN_GRIMOIRE } from "@/server/features/health/account-fact-reads.ts";
+import { eq, type SQL } from "drizzle-orm";
+import { QueryBuilder } from "drizzle-orm/pg-core";
 import { PASSAGE_SCHEDULE_FIELDS } from "@/server/features/schedules/passage-schedule-reads.ts";
-import { type Row, readRowsSql } from "@/server/shared/db/read-rows.ts";
-import { quests } from "@/server/shared/db/tables/grimoires.ts";
+import {
+  inActiveGrimoire,
+  OPEN_GRIMOIRES,
+} from "@/server/shared/db/open-grimoires.ts";
+import { type Row, readRows } from "@/server/shared/db/read-rows.ts";
+import { isAnyOf } from "@/server/shared/db/statement-part.ts";
 import {
   passageSchedules,
   passages,
 } from "@/server/shared/db/tables/passages.ts";
-import { users } from "@/server/shared/db/tables/users.ts";
 
-// q is the statement's open_quest part.
+const QUEST: typeof OPEN_GRIMOIRES.columns = OPEN_GRIMOIRES.columns;
+
 const SCHEDULED_PASSAGE_FIELDS = {
   ...PASSAGE_SCHEDULE_FIELDS,
   listId: passageSchedules.listId,
   name: passages.name,
   type: passages.type,
-  questId: sql`q.id`.mapWith(quests.id),
-  grimoire: sql`q.name`.mapWith(quests.name),
+  questId: QUEST.id,
+  grimoire: QUEST.name,
   // A task's check-off lasts by the day of its grimoire's owner.
-  ownerTimeZone: sql`q.time_zone`.mapWith(users.timeZone),
+  ownerTimeZone: QUEST.timeZone,
 } as const;
 
 type ScheduledPassage = Omit<Row<typeof SCHEDULED_PASSAGE_FIELDS>, "days"> & {
@@ -31,20 +35,30 @@ type ScheduledPassage = Omit<Row<typeof SCHEDULED_PASSAGE_FIELDS>, "days"> & {
 
 // Every schedule, in the order of its day. Schedules that start together keep
 // the order of their grimoires and passages.
-const SCHEDULES_COLUMN: SQL<readonly ScheduledPassage[]> = readRowsSql(
+const SCHEDULES_COLUMN: SQL<readonly ScheduledPassage[]> = readRows(
   SCHEDULED_PASSAGE_FIELDS,
-  (columns) => sql`
-    select ${columns}
-    from ${passageSchedules}
-    join ${passages} on ${passages.id} = ${passageSchedules.listId}
-    join open_quest q on q.id = ${passages.questId}
-    where q.status = 'active' and ${passageSchedules.listId} = any(array(
-      select id from ${passages} where quest_id = ${ANY_OPEN_GRIMOIRE}
-    ))
-    order by ${passageSchedules.startMinute}, q.created_at, q.id,
-             ${passages.position}, ${passageSchedules.createdAt},
-             ${passageSchedules.id}
-  `,
+  (select) =>
+    select
+      .from(passageSchedules)
+      .innerJoin(passages, eq(passages.id, passageSchedules.listId))
+      .innerJoin(OPEN_GRIMOIRES.table, eq(passages.questId, QUEST.id))
+      .where(
+        isAnyOf(
+          passageSchedules.listId,
+          new QueryBuilder()
+            .select({ id: passages.id })
+            .from(passages)
+            .where(inActiveGrimoire(passages.questId)),
+        ),
+      )
+      .orderBy(
+        passageSchedules.startMinute,
+        QUEST.createdAt,
+        QUEST.id,
+        passages.position,
+        passageSchedules.createdAt,
+        passageSchedules.id,
+      ),
 );
 
 export type { ScheduledPassage };

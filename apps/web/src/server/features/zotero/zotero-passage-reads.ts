@@ -2,6 +2,7 @@
 // references with their checkmarks. zotero-passage-writes.ts names the files
 // with the writes that change them.
 import { and, eq, type SQL, sql } from "drizzle-orm";
+import { QueryBuilder } from "drizzle-orm/pg-core";
 import type { Passage } from "@/domain/features/passages/passage.ts";
 import {
   SYNC_RESULT,
@@ -68,13 +69,17 @@ function zoteroColumn(user: UserId): SQL<ZoteroRow | null> {
       .orderBy(zoteroReferences.position, zoteroReferences.id),
   );
   const list = readObject({ ...ZOTERO_FIELDS, references });
-  return orNull(
-    sql`(select ${list} from ${zoteroPassages} where ${and(
-      eq(zoteroPassages.listId, passages.id),
-      eq(zoteroPassages.questId, passages.questId),
-      zoteroPassageOpenTo(user),
-    )})`.mapWith(list.decoder),
-  );
+  const found = new QueryBuilder()
+    .select({ list })
+    .from(zoteroPassages)
+    .where(
+      and(
+        eq(zoteroPassages.listId, passages.id),
+        eq(zoteroPassages.questId, passages.questId),
+        zoteroPassageOpenTo(user),
+      ),
+    );
+  return orNull(sql`${found}`.mapWith(list.decoder));
 }
 
 function toZoteroPassage(

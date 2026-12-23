@@ -1,6 +1,7 @@
 // Home's destinations for a recurring task, in grimoire and passage order, as
 // columns of Home's statement (src/server/features/home/home-reads.ts).
-import { type SQL, sql } from "drizzle-orm";
+import { and, desc, eq, type SQL, sql } from "drizzle-orm";
+import { QueryBuilder } from "drizzle-orm/pg-core";
 import type { PassageId } from "@/domain/features/passages/passage.ts";
 import type {
   StreakTaskPassage,
@@ -8,28 +9,38 @@ import type {
 } from "@/domain/features/streaks/streak-task-passages.ts";
 import type { Cadence } from "@/domain/features/streaks/streaks.ts";
 import type { UserId } from "@/domain/shared/ids.ts";
-import { ANY_ACTIVE_GRIMOIRE } from "@/server/features/home/home-parts.ts";
+import {
+  inActiveGrimoire,
+  OPEN_GRIMOIRES,
+} from "@/server/shared/db/open-grimoires.ts";
 import { eventOwnedBy, taskOpenTo } from "@/server/shared/db/owner-scope.ts";
-import { type Row, readRowsSql } from "@/server/shared/db/read-rows.ts";
+import { type Row, readRows } from "@/server/shared/db/read-rows.ts";
 import { events } from "@/server/shared/db/tables/events.ts";
-import { quests } from "@/server/shared/db/tables/grimoires.ts";
 import { passages, tasks } from "@/server/shared/db/tables/passages.ts";
 
 const TASK_PASSAGE_FIELDS = {
-  questId: sql`q.id`.mapWith(quests.id),
-  grimoireName: sql`q.name`.mapWith(quests.name),
+  questId: OPEN_GRIMOIRES.columns.id,
+  grimoireName: OPEN_GRIMOIRES.columns.name,
   id: passages.id,
   name: passages.name,
 } as const;
 
 // All task lists in Active quests open to the user.
-const TASK_PASSAGES_COLUMN: SQL<readonly StreakTaskPassage[]> = readRowsSql(
+const TASK_PASSAGES_COLUMN: SQL<readonly StreakTaskPassage[]> = readRows(
   TASK_PASSAGE_FIELDS,
-  (columns) => sql`select ${columns}
-  from ${passages}
-  join open_quest q on q.id = ${passages.questId}
-  where ${passages.questId} = ${ANY_ACTIVE_GRIMOIRE} and ${passages.type} = 'task'
-  order by q.created_at, q.id, ${passages.position}`,
+  (select) =>
+    select
+      .from(passages)
+      .innerJoin(
+        OPEN_GRIMOIRES.table,
+        eq(passages.questId, OPEN_GRIMOIRES.columns.id),
+      )
+      .where(and(inActiveGrimoire(passages.questId), eq(passages.type, "task")))
+      .orderBy(
+        OPEN_GRIMOIRES.columns.createdAt,
+        OPEN_GRIMOIRES.columns.id,
+        passages.position,
+      ),
 );
 
 const LAST_ADDED_FIELDS = {
@@ -43,16 +54,24 @@ type LastAdded = Row<typeof LAST_ADDED_FIELDS>;
 // The adding event identifies who added a task, including in shared quests.
 // A task that moved counts toward its current list.
 function lastAddedColumn(user: UserId): SQL<readonly LastAdded[]> {
-  return readRowsSql(
-    LAST_ADDED_FIELDS,
-    (columns) => sql`select distinct on (${tasks.cadence}) ${columns}
-    from ${tasks}
-    join ${events} on ${events.source} = ${tasks.id}::text
-      and ${events.questId} = ${tasks.questId}
-      and ${events.event} = 'adding' and ${eventOwnedBy(user)}
-    where ${tasks.recurring} and ${taskOpenTo(user)}
-    order by ${tasks.cadence}, ${events.recordedAt} desc, ${tasks.id} desc`,
-  );
+  const lastAdded = new QueryBuilder()
+    .selectDistinctOn([tasks.cadence], LAST_ADDED_FIELDS)
+    .from(tasks)
+    .innerJoin(
+      events,
+      and(
+        eq(events.source, sql`${tasks.id}::text`),
+        eq(events.questId, tasks.questId),
+        eq(events.event, "adding"),
+        eventOwnedBy(user),
+      ),
+    )
+    .where(and(tasks.recurring, taskOpenTo(user)))
+    .orderBy(tasks.cadence, desc(events.recordedAt), desc(tasks.id))
+    .as("last_added");
+  // A select from one table names its columns without their table, so the same
+  // fields read them from last_added.
+  return readRows(LAST_ADDED_FIELDS, (select) => select.from(lastAdded));
 }
 
 // The task lists and each cadence's default: the list the user last added to,

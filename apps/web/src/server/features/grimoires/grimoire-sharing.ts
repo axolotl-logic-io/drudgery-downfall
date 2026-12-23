@@ -3,7 +3,8 @@
 // quest to continue and the Quick Add choice show it, since a private
 // quest and a multi-user one often have the same name.
 
-import { sql } from "drizzle-orm";
+import { eq, sql } from "drizzle-orm";
+import { QueryBuilder } from "drizzle-orm/pg-core";
 import type { GrimoireSharing } from "@/domain/features/grimoires/membership.ts";
 import type { UserId } from "@/domain/shared/ids.ts";
 import type { Row } from "@/server/shared/db/read-rows.ts";
@@ -11,13 +12,19 @@ import { grimoireMembers } from "@/server/shared/db/tables/grimoire-members.ts";
 import { quests } from "@/server/shared/db/tables/grimoires.ts";
 import { users } from "@/server/shared/db/tables/users.ts";
 
+const query = new QueryBuilder();
+
 // The columns sharingOf reads, selected with a quest's own.
 const SHARING_COLUMNS = {
   ownerId: quests.userId,
-  ownerName: sql<
-    string | null
-  >`(select coalesce(${users.name}, ${users.email}) from ${users} where ${users.id} = ${quests.userId})`,
-  hasMembers: sql<boolean>`exists (select 1 from ${grimoireMembers} where ${grimoireMembers.questId} = ${quests.id})`,
+  ownerName: sql<string | null>`${query
+    .select({ name: sql`coalesce(${users.name}, ${users.email})` })
+    .from(users)
+    .where(eq(users.id, quests.userId))}`,
+  hasMembers: sql<boolean>`exists ${query
+    .select({ questId: grimoireMembers.questId })
+    .from(grimoireMembers)
+    .where(eq(grimoireMembers.questId, quests.id))}`,
 } as const;
 type SharingRow = Row<typeof SHARING_COLUMNS>;
 
