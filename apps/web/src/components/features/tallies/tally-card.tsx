@@ -5,6 +5,10 @@ import { Button } from "@/components/base/button.tsx";
 import { mergeClasses } from "@/components/base/merge-classes.ts";
 import { Stack } from "@/components/base/stack.tsx";
 import {
+  dayOfMonth,
+  weekdayOf,
+} from "@/components/features/home/calendar-days.ts";
+import {
   formatAmount,
   plainAmount,
 } from "@/components/features/tallies/amount.ts";
@@ -14,7 +18,6 @@ import { TALLY_DAYS } from "@/constants/features/tallies/tallies.ts";
 import { TALLIES_COPY } from "@/copy/features/tallies/tallies.ts";
 import type { Tally, TallyChanges } from "@/domain/features/tallies/tally.ts";
 import type { LocalDate } from "@/domain/shared/local-date.ts";
-import { dayOfMonth, weekdayOf } from "@/shared/format/calendar-days.ts";
 
 // How many heights a day's bar can have, past none.
 const BAR_LEVELS = 8;

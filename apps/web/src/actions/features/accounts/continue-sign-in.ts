@@ -10,9 +10,9 @@ import {
 import { LINK_PAGE_COPY } from "@/copy/features/accounts/login.ts";
 import type { ContinueSignInState } from "@/domain/features/accounts/continue-sign-in-state.ts";
 import { authenticateEmailedLink } from "@/server/features/accounts/authenticate-emailed-link.ts";
-import { systemNow } from "@/shared/clock.ts";
-import { localPath } from "@/shared/paths/local-path.ts";
+import { localPath } from "@/server/features/accounts/local-path.ts";
 import { grimoirePath } from "@/util/features/grimoires/grimoire-path.ts";
+import { systemNow } from "@/util/shared/clock.ts";
 
 // A missing or non-text token reads as an empty one, which no link holds.
 const TOKEN_FIELD = z.string().catch("");

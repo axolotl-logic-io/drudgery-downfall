@@ -10,6 +10,12 @@ import { FieldHint } from "@/components/base/field-hint.tsx";
 import { FormDialog } from "@/components/base/form-dialog.tsx";
 import { Icon } from "@/components/base/icon.tsx";
 import { Stack } from "@/components/base/stack.tsx";
+import {
+  parseTimerTheme,
+  TIMER_THEME_PARAM,
+  themeAttributes,
+} from "@/components/features/appearance/theme-choice.ts";
+import { THEMES, type Theme } from "@/components/features/appearance/themes.ts";
 import { TIMER_STAGE_CLASSES } from "@/components/features/timer/timer-classes.ts";
 import { TimerFace } from "@/components/features/timer/timer-display.tsx";
 import { THEME_COPY } from "@/copy/features/appearance/theme.ts";
@@ -19,12 +25,6 @@ import type { UserId } from "@/domain/shared/ids.ts";
 import { useThemeChoice } from "@/hooks/features/appearance/use-theme-choice.ts";
 import { useCopyUrl } from "@/hooks/features/timer/use-copy-url.ts";
 import { useIsHydrated } from "@/hooks/shared/use-hydrated.ts";
-import {
-  parseTimerTheme,
-  TIMER_THEME_PARAM,
-  themeAttributes,
-} from "@/shared/themes/theme-choice.ts";
-import { THEMES, type Theme } from "@/shared/themes/themes.ts";
 import { timerPhaseAt } from "@/util/features/timer/schedule.ts";
 import { sharedTimerPath } from "@/util/features/timer/shared-timer-path.ts";
 

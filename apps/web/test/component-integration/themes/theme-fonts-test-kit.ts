@@ -3,15 +3,15 @@ import { settled } from "../../support/stable/browser.ts";
 
 // For the browser tests (*.browser.test.tsx): every theme's fonts, which
 // next/font/local (theme-fonts.ts) sets up on the site but which can't run
-// under Vitest. installThemeFonts loads each src/shared/themes/fonts/<family>/
-// woff2 as a FontFace and sets --typeface-<family> on <html> to it, the
-// variable theme-fonts.ts gives that family, so a new font needs no edit
-// here. A theme's font token that names a variable no font defines is left
-// empty, and fails fontsLoaded.
+// under Vitest. installThemeFonts loads each
+// src/components/features/appearance/fonts/<family>/ woff2 as a FontFace and
+// sets --typeface-<family> on <html> to it, the variable theme-fonts.ts gives
+// that family, so a new font needs no edit here. A theme's font token that
+// names a variable no font defines is left empty, and fails fontsLoaded.
 
 // Each font's URL, by its path under this folder.
 const FONT_URLS = import.meta.glob<string>("./fonts/*/*.woff2", {
-  base: "/src/shared/themes",
+  base: "/src/components/features/appearance",
   query: "?url",
   import: "default",
   eager: true,

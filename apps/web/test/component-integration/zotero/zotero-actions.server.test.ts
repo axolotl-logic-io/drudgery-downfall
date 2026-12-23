@@ -11,8 +11,8 @@ import {
 } from "@/actions/features/zotero/zotero-setup-actions.ts";
 import { ZOTERO_COPY } from "@/copy/features/zotero/zotero.ts";
 import { getDb } from "@/server/shared/db/client.ts";
-import { userMessage } from "@/shared/errors/app-error.ts";
 import { grimoirePath } from "@/util/features/grimoires/grimoire-path.ts";
+import { userMessage } from "@/util/shared/app-error.ts";
 import { testUser } from "../../support/test-database/user-test-kit.ts";
 import {
   type ZoteroGrimoire,

@@ -2,6 +2,7 @@
 
 import { type JSX, useCallback, useOptimistic, useState } from "react";
 import { syncZoteroPassageAction } from "@/actions/features/zotero/zotero-actions.ts";
+import { reportAsyncEventFailure } from "@/components/base/async-event.ts";
 import { Button } from "@/components/base/button.tsx";
 import { FieldHint } from "@/components/base/field-hint.tsx";
 import { Notice } from "@/components/base/form-message.tsx";
@@ -23,7 +24,6 @@ import { ZOTERO_COPY } from "@/copy/features/zotero/zotero.ts";
 import type { ZoteroPassage } from "@/domain/features/zotero/zotero-passage.ts";
 import type { GrimoireId } from "@/domain/shared/ids.ts";
 import { useRequest } from "@/hooks/shared/use-request.ts";
-import { reportAsyncEventFailure } from "@/shared/browser/async-event.ts";
 import { ReconnectForm } from "./reconnect-form.tsx";
 import { ZoteroFilterMenu } from "./zotero-filters.tsx";
 import { ZoteroReferences } from "./zotero-references.tsx";

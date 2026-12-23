@@ -3,7 +3,7 @@ import { HOME_PATH } from "@/constants/shared/routes.ts";
 import type { User } from "@/domain/features/accounts/user.ts";
 import type { Clock } from "@/domain/shared/clock.ts";
 import { requestSignInLink } from "@/server/features/accounts/sign-in-links.ts";
-import { systemNow } from "@/shared/clock.ts";
+import { systemNow } from "@/util/shared/clock.ts";
 import {
   emailsTo,
   type OutboxEmail,

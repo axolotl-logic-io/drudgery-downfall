@@ -6,7 +6,7 @@
 // that an actions/ module declares a Server Action.
 
 const LAYERS =
-  "^src/(actions|app|components|constants|copy|data|domain|hooks|rules|server|shared|util)/";
+  "^src/(actions|app|components|constants|copy|data|domain|hooks|rules|server|util)/";
 // The categories whose modules live in features/<feature>/ or shared/.
 const SPLIT = "actions|constants|copy|data|domain|hooks|rules|server|util";
 const SPLIT_CATEGORY = `^src/(${SPLIT})/`;
@@ -21,7 +21,9 @@ const ERROR_ENTRY = "/(global-)?error[.]tsx$";
 
 // The modules that build the paths of Next.js routes.
 const PATH_MODULE = "^src/util/features/.*-path[.]ts$";
-const BROWSER_CODE = "^src/(hooks|shared/browser)/";
+// Hooks, and the plain modules that only the browser can run.
+const BROWSER_CODE =
+  "^src/(hooks/|components/base/async-event[.]|components/features/sounds/sound-effects[.])";
 const FEATURE_READS = "^src/server/features/.*-reads[.]ts$";
 const STORAGE = "(^|node_modules/)(@types/)?(pg|drizzle-orm)(/|$)";
 const UI_FRAMEWORK = "(^|node_modules/)(@types/)?(react|react-dom|next)(/|$)";
@@ -57,7 +59,7 @@ function misplaced(name, comment, paths) {
 }
 
 const LAYER_COMMENT =
-  "Move this module into app/, actions/, components/, constants/, copy/, data/, domain/, hooks/, rules/, server/, shared/, or util/.";
+  "Move this module into app/, actions/, components/, constants/, copy/, data/, domain/, hooks/, rules/, server/, or util/.";
 const SPLIT_COMMENT =
   "Move this module into its category's features/<feature>/ folder, or into shared/ when no feature owns it.";
 const COMPONENT_COMMENT =
@@ -102,44 +104,19 @@ export default {
     },
 
     // The lower layers, which the browser and the server both load.
-    onlyFrom("copy", [
-      "constants",
-      "copy",
-      "data",
-      "domain",
-      "rules",
-      "shared/format",
-    ]),
+    onlyFrom("copy", ["constants", "copy", "data", "domain", "rules"]),
     onlyFrom("data", ["constants", "data", "domain"]),
     onlyFrom("domain", ["constants", "domain"]),
     onlyFrom("rules", ["constants", "data", "domain", "rules", "util"]),
     onlyFrom("util", ["constants", "domain", "util"]),
     onlyFrom("constants", ["constants", "domain"]),
-    onlyFrom("shared", [
-      "constants",
-      "copy",
-      "data",
-      "domain",
-      "rules",
-      "shared",
-      "util",
-    ]),
     {
-      name: "shared-without-browser-helpers",
-      comment:
-        "Keep browser helpers out of shared modules that the server can load.",
-      severity: "error",
-      from: { path: "^src/shared/", pathNot: "^src/shared/browser/" },
-      to: { path: "^src/shared/browser/" },
-    },
-    {
-      // Themes load Next.js fonts.
       name: "lower-layers-without-frameworks",
       comment: "Keep React and Next.js out of this module.",
       severity: "error",
       from: {
-        path: "^src/(constants|data|domain|rules|shared|util)/",
-        pathNot: ["^src/shared/themes/", PATH_MODULE],
+        path: "^src/(constants|data|domain|rules|util)/",
+        pathNot: PATH_MODULE,
       },
       to: { path: UI_FRAMEWORK },
     },
@@ -155,14 +132,14 @@ export default {
       name: "lower-layers-without-server-packages",
       comment: "This module must be safe in the browser and on the server.",
       severity: "error",
-      from: { path: "^src/(constants|copy|data|domain|rules|shared|util)/" },
+      from: { path: "^src/(constants|copy|data|domain|rules|util)/" },
       to: { path: [STORAGE, SERVER_PACKAGE] },
     },
     {
       name: "lower-layers-without-node",
       comment: "This module must be safe in the browser and on the server.",
       severity: "error",
-      from: { path: "^src/(constants|copy|data|domain|rules|shared|util)/" },
+      from: { path: "^src/(constants|copy|data|domain|rules|util)/" },
       to: { dependencyTypes: ["core"] },
     },
 
@@ -297,7 +274,7 @@ export default {
       // Zotero completes its OAuth handshake with a browser redirect.
       name: "rendering-without-writes",
       comment:
-        "Rendering cannot import server writes. Rendering can import current-user.ts and the modules named *-reads.ts. Submit writes through an action. Name a route handler that writes in this rule.",
+        "Rendering cannot import server writes. Rendering can import current-user.ts, local-path.ts, and the modules named *-reads.ts. Submit writes through an action. Name a route handler that writes in this rule.",
       severity: "error",
       from: {
         path: "^src/(app|components)/",
@@ -307,7 +284,7 @@ export default {
         path: "^src/server/features/",
         pathNot: [
           "-reads[.]ts$",
-          "^src/server/features/accounts/current-user[.]ts$",
+          "^src/server/features/accounts/(current-user|local-path)[.]ts$",
         ],
       },
     },

@@ -9,6 +9,7 @@ import {
   useState,
 } from "react";
 import { saveEssayNoteAction } from "@/actions/features/essays/essay-actions.ts";
+import { reportAsyncEventFailure } from "@/components/base/async-event.ts";
 import { Button } from "@/components/base/button.tsx";
 import { LocalTime } from "@/components/base/local-time.tsx";
 import { NoteEditor } from "@/components/features/notes/note-editor.tsx";
@@ -23,7 +24,6 @@ import type { EssayAddress } from "@/domain/features/essays/essay-address.ts";
 import type { EssayNote } from "@/domain/features/essays/essay-note.ts";
 import type { NoteSaveResult } from "@/domain/features/notes/plain-note.ts";
 import { useRequest } from "@/hooks/shared/use-request.ts";
-import { reportAsyncEventFailure } from "@/shared/browser/async-event.ts";
 
 const COPY: typeof ESSAY_COPY.notes = ESSAY_COPY.notes;
 

@@ -2,12 +2,13 @@
 // outside the site's pages. The manifest (src/app/manifest.ts) and the root
 // layout's metadata read them.
 
-// The page backgrounds of Ivory Vellum (src/shared/themes/ivory-vellum.css) and
-// Espresso Leather (src/shared/themes/espresso-leather.css), as rgb() because not
-// every browser reads oklch() in a manifest or a theme-color meta tag. The
-// light one is behind the splash screen and colours the browser's bar in
-// light mode; the dark one colours it in dark mode. web-app.test.ts checks
-// they match the themes.
+// The page backgrounds of Ivory Vellum
+// (src/components/features/appearance/ivory-vellum.css) and Espresso Leather
+// (src/components/features/appearance/espresso-leather.css), as rgb() because
+// not every browser reads oklch() in a manifest or a theme-color meta tag. The
+// light one is behind the splash screen and colours the browser's bar in light
+// mode; the dark one colours it in dark mode. web-app.test.ts checks they match
+// the themes.
 const APP_COLORS = {
   lightBackground: "rgb(246, 229, 194)",
   darkBackground: "rgb(36, 24, 17)",

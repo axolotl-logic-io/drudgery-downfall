@@ -13,7 +13,7 @@ import {
   vi,
 } from "vitest";
 import { requestSignInLinkAction } from "@/actions/features/accounts/request-sign-in-link.ts";
-import { userMessage } from "@/shared/errors/app-error.ts";
+import { userMessage } from "@/util/shared/app-error.ts";
 import { spyOnErrorLog } from "../../errors/error-log-spy.ts";
 import {
   restoreStorage,

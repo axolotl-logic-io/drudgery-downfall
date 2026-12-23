@@ -1,7 +1,7 @@
 // The metadata and viewport every root layout exports.
 import type { Metadata, Viewport } from "next";
+import { APP_COLORS, APP_ICONS } from "@/components/features/site/web-app.ts";
 import { SITE_COPY } from "@/copy/shared/site.ts";
-import { APP_COLORS, APP_ICONS } from "@/shared/themes/web-app.ts";
 
 // Next links the web app manifest (manifest.ts) itself. Safari on an
 // iPhone reads the Home Screen icon and the app's title from these tags.

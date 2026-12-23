@@ -1,7 +1,10 @@
 import type { Metadata, Viewport } from "next";
 import type { JSX } from "react";
 import { SignedInHeader } from "@/components/features/site/signed-in-header.tsx";
-import { SITE_METADATA, SITE_VIEWPORT } from "@/shared/themes/site-metadata.ts";
+import {
+  SITE_METADATA,
+  SITE_VIEWPORT,
+} from "@/components/features/site/site-metadata.ts";
 import RootLayout from "./layout.tsx";
 import NotFound from "./not-found.tsx";
 

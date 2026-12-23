@@ -7,6 +7,7 @@ import {
   useCallback,
 } from "react";
 import { MenuAction } from "@/components/base/actions-menu.tsx";
+import { reportAsyncEventFailure } from "@/components/base/async-event.ts";
 import { Button } from "@/components/base/button.tsx";
 import { Icon } from "@/components/base/icon.tsx";
 import { SearchHighlight } from "@/components/base/search-highlight.tsx";
@@ -26,7 +27,6 @@ import type { Passage } from "@/domain/features/passages/passage.ts";
 import type { Task, TaskChange } from "@/domain/features/passages/task.ts";
 import type { ItemMove } from "@/hooks/features/passages/use-item-move.ts";
 import type { TallyOf } from "@/hooks/features/tallies/use-tally-cards.ts";
-import { reportAsyncEventFailure } from "@/shared/browser/async-event.ts";
 
 type RunChange = (change: TaskChange) => Promise<boolean>;
 

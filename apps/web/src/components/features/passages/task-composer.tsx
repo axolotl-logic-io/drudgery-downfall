@@ -10,6 +10,7 @@ import {
   useRef,
   useState,
 } from "react";
+import { reportAsyncEventFailure } from "@/components/base/async-event.ts";
 import { Button } from "@/components/base/button.tsx";
 import { TextField } from "@/components/base/field.tsx";
 import { Alert } from "@/components/base/form-message.tsx";
@@ -22,7 +23,6 @@ import type {
   TaskDraft,
 } from "@/components/features/passages/task-draft.ts";
 import type { Cadence } from "@/domain/features/streaks/streaks.ts";
-import { reportAsyncEventFailure } from "@/shared/browser/async-event.ts";
 
 interface ComposerProps {
   readonly field: Pick<

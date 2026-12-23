@@ -8,6 +8,7 @@ import {
   useRef,
   useState,
 } from "react";
+import { reportAsyncEventFailure } from "@/components/base/async-event.ts";
 import type { SelectField } from "@/components/base/field.tsx";
 import type {
   MoveGrimoire,
@@ -18,7 +19,6 @@ import type { Task } from "@/domain/features/passages/task.ts";
 import type { GrimoireId } from "@/domain/shared/ids.ts";
 import type { PassageChanges } from "@/hooks/features/passages/use-passage-changes.ts";
 import { usePassageDestination } from "@/hooks/features/passages/use-passage-destination.ts";
-import { reportAsyncEventFailure } from "@/shared/browser/async-event.ts";
 
 interface ItemMove {
   readonly show: (item: Task, opener: HTMLElement | null) => void;

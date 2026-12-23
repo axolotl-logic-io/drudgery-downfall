@@ -2,8 +2,8 @@
 
 import type { JSX } from "react";
 import { mergeClasses } from "@/components/base/merge-classes.ts";
+import { formatTime, type TimeDetail } from "@/components/base/time-format.ts";
 import { useIsHydrated } from "@/hooks/shared/use-hydrated.ts";
-import { formatTime, type TimeDetail } from "@/shared/format/time-format.ts";
 
 // The zone of the time the server renders, the same on every server.
 const SERVER_TIME_ZONE = "UTC";

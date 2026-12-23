@@ -8,7 +8,7 @@ import {
   THEMES,
   type Theme,
   type TimerFaceKind,
-} from "@/shared/themes/themes.ts";
+} from "@/components/features/appearance/themes.ts";
 import { sharedTimerAccount } from "@/util/features/timer/shared-timer-path.ts";
 
 const COOKIE_NAME = "theme";

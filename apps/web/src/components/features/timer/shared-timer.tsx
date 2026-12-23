@@ -2,6 +2,7 @@
 
 import { type JSX, useCallback, useState } from "react";
 import { Notice } from "@/components/base/form-message.tsx";
+import type { Theme } from "@/components/features/appearance/themes.ts";
 import { TimerLinkTheme } from "@/components/features/appearance/timer-link-theme.tsx";
 import { TimerDisplay } from "@/components/features/timer/timer-display.tsx";
 import { TimerLayout } from "@/components/features/timer/timer-layout.tsx";
@@ -14,7 +15,6 @@ import {
 import type { UserId } from "@/domain/shared/ids.ts";
 import { useAccountTimer } from "@/hooks/features/timer/use-account-timer.ts";
 import { useTimerSync } from "@/hooks/features/timer/use-timer-sync.ts";
-import type { Theme } from "@/shared/themes/themes.ts";
 
 const SHARED_SCHEDULE = SCHEDULE.nullable();
 

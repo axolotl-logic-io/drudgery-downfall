@@ -1,4 +1,5 @@
 import type { JSX } from "react";
+import type { SearchParameters } from "@/components/features/grimoires/grimoire-destination.ts";
 import { grimoireOverviewBreadcrumb } from "@/components/features/grimoires/grimoire-overview-breadcrumb.tsx";
 import { PassageSettings } from "@/components/features/passages/passage-settings.tsx";
 import type { Breadcrumb } from "@/components/features/site/breadcrumb.ts";
@@ -12,7 +13,6 @@ import { SignedInHeader } from "@/components/features/site/signed-in-header.tsx"
 import { TrailBand } from "@/components/features/site/trail-band.tsx";
 import { GRIMOIRES_SEGMENT } from "@/constants/shared/routes.ts";
 import { currentUser } from "@/server/features/accounts/current-user.ts";
-import type { SearchParameters } from "@/shared/paths/grimoire-destination.ts";
 
 // A signed-out visitor gets the trail of a page anyone may open,
 // such as a timer link.

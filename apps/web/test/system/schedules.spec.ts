@@ -1,4 +1,5 @@
 import { expect } from "@playwright/test";
+import { hoursLabel } from "@/components/features/schedules/clock-times.ts";
 import {
   EVERY_DAY,
   LAST_CLOCK_MINUTE,
@@ -17,7 +18,6 @@ import { saveTimeZone } from "@/server/features/accounts/users-writes.ts";
 import { savePassage } from "@/server/features/passages/passage-writes.ts";
 import { writePassageContents } from "@/server/features/passages/task-writes.ts";
 import { savePassageSchedule } from "@/server/features/schedules/schedule-writes.ts";
-import { hoursLabel } from "@/shared/format/clock-times.ts";
 import { grimoirePath } from "@/util/features/grimoires/grimoire-path.ts";
 import { test } from "../support/playwright/fixtures.ts";
 import { logIn } from "../support/playwright/log-in.ts";

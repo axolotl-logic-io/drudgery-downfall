@@ -1,6 +1,6 @@
 import { fn } from "storybook/test";
 import { PageError } from "@/components/features/site/page-error.tsx";
-import { AppError } from "@/shared/errors/app-error.ts";
+import { AppError } from "@/util/shared/app-error.ts";
 import preview from "../../../../.storybook/preview.tsx";
 
 const meta = preview.meta({

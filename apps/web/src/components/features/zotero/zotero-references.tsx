@@ -10,6 +10,7 @@ import {
   useState,
 } from "react";
 import { changeZoteroReferenceAction } from "@/actions/features/zotero/zotero-actions.ts";
+import { reportAsyncEventFailure } from "@/components/base/async-event.ts";
 import { Button } from "@/components/base/button.tsx";
 import { FormStatus } from "@/components/base/form-message.tsx";
 import { ReorderableList } from "@/components/base/reorderable-list.tsx";
@@ -24,7 +25,6 @@ import type { ReferenceChange } from "@/domain/features/zotero/zotero.ts";
 import type { ZoteroReference } from "@/domain/features/zotero/zotero-passage.ts";
 import type { GrimoireId } from "@/domain/shared/ids.ts";
 import { useRequest } from "@/hooks/shared/use-request.ts";
-import { reportAsyncEventFailure } from "@/shared/browser/async-event.ts";
 import { REFERENCE_LIST, WORKS_COLUMNS } from "./reference-classes.ts";
 import { ReferenceRow } from "./reference-row.tsx";
 import {

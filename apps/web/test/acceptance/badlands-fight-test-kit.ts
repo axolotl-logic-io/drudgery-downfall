@@ -1,5 +1,6 @@
 import type { Locator, Page } from "@playwright/test";
 import { eq } from "drizzle-orm";
+import { periodName } from "@/components/features/home/calendar-days.ts";
 import { HOME_COPY } from "@/copy/features/home/home.ts";
 import type { User } from "@/domain/features/accounts/user.ts";
 import type { Grimoire } from "@/domain/features/grimoires/grimoire.ts";
@@ -10,7 +11,6 @@ import type { LocalDate } from "@/domain/shared/local-date.ts";
 import { saveTimeZone } from "@/server/features/accounts/users-writes.ts";
 import { getDb } from "@/server/shared/db/client.ts";
 import { tasks } from "@/server/shared/db/tables/passages.ts";
-import { periodName } from "@/shared/format/calendar-days.ts";
 import { addDays, localDate, startOfDate } from "@/util/shared/local-date.ts";
 import { GLUTTON } from "../support/fights-test-kit.ts";
 import { named } from "../support/stable/named.ts";

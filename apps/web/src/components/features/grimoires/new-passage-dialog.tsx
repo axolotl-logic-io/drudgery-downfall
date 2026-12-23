@@ -11,6 +11,7 @@ import {
   useTransition,
 } from "react";
 import { savePassageAction } from "@/actions/features/passages/passage-actions.ts";
+import { reportAsyncEventFailure } from "@/components/base/async-event.ts";
 import { Button } from "@/components/base/button.tsx";
 import { DialogCancel } from "@/components/base/dialog-actions.tsx";
 import {
@@ -29,7 +30,6 @@ import { PASSAGES_COPY } from "@/copy/features/passages/passages.ts";
 import type { PassageKind } from "@/domain/features/passages/passage.ts";
 import type { GrimoireId } from "@/domain/shared/ids.ts";
 import { useNotification } from "@/hooks/shared/use-notification.ts";
-import { reportAsyncEventFailure } from "@/shared/browser/async-event.ts";
 import { grimoirePath } from "@/util/features/grimoires/grimoire-path.ts";
 
 const COPY: typeof GRIMOIRE_OVERVIEW_COPY.newPassage =

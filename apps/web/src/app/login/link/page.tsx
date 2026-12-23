@@ -11,10 +11,10 @@ import { GRIMOIRES_PATH, SIGN_IN_PATH } from "@/constants/shared/routes.ts";
 import { LINK_PAGE_COPY } from "@/copy/features/accounts/login.ts";
 import { INVITATION_LINK_COPY } from "@/copy/features/grimoires/grimoire-members.ts";
 import { currentUser } from "@/server/features/accounts/current-user.ts";
+import { localPath } from "@/server/features/accounts/local-path.ts";
 import { readSignInLink } from "@/server/features/accounts/sign-in-link-reads.ts";
 import { readInvitationLink } from "@/server/features/grimoires/membership-reads.ts";
-import { systemNow } from "@/shared/clock.ts";
-import { localPath } from "@/shared/paths/local-path.ts";
+import { systemNow } from "@/util/shared/clock.ts";
 
 // The token a link gives once; a repeated or missing one reads as empty,
 // which no link holds.

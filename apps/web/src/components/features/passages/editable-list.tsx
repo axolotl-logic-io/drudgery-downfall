@@ -2,6 +2,7 @@
 
 import { type JSX, type ReactNode, useCallback, useRef, useState } from "react";
 import { ActionsMenu, MenuAction } from "@/components/base/actions-menu.tsx";
+import { reportAsyncEventFailure } from "@/components/base/async-event.ts";
 import { Button } from "@/components/base/button.tsx";
 import { mergeClasses } from "@/components/base/merge-classes.ts";
 import { ReorderHandle } from "@/components/base/reorder-handle.tsx";
@@ -14,7 +15,6 @@ import type {
 } from "@/components/features/passages/editable-list-contract.ts";
 import { SplitDialog } from "@/components/features/passages/split-dialog.tsx";
 import { EDITABLE_LIST_COPY } from "@/copy/features/passages/editable-list.ts";
-import { reportAsyncEventFailure } from "@/shared/browser/async-event.ts";
 
 function EditableListRow({
   id,

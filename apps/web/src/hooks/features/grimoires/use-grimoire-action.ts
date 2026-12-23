@@ -5,6 +5,7 @@ import {
   useRef,
   useState,
 } from "react";
+import { reportAsyncEventFailure } from "@/components/base/async-event.ts";
 import { PASSAGES_COPY } from "@/copy/features/passages/passages.ts";
 import type {
   GrimoireActionResult,
@@ -12,7 +13,6 @@ import type {
 } from "@/domain/features/grimoires/grimoire-action.ts";
 import { useNotification } from "@/hooks/shared/use-notification.ts";
 import { usePanelLocation } from "@/hooks/shared/use-panel-location.ts";
-import { reportAsyncEventFailure } from "@/shared/browser/async-event.ts";
 
 interface Outcome<Saved extends SavedGrimoireAction = SavedGrimoireAction> {
   readonly show?: (() => void) | undefined;

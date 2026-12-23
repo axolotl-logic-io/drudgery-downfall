@@ -1,10 +1,10 @@
 import { doesEntryMatch } from "@/components/features/zotero/entry-search.ts";
+import { romanNumeral } from "@/components/features/zotero/roman-numeral.ts";
 import type {
   ReferenceChange,
   ZoteroReferenceId,
 } from "@/domain/features/zotero/zotero.ts";
 import type { ZoteroReference } from "@/domain/features/zotero/zotero-passage.ts";
-import { romanNumeral } from "@/shared/format/roman-numeral.ts";
 
 // What one person's view of a Zotero List passage leaves out. The
 // filters are that page's own: other people in the quest and Zotero never

@@ -2,9 +2,9 @@
 // boundaries and after long gaps, the countdown's format, and which link
 // values name a schedule.
 import { describe, expect, test } from "vitest";
+import { formatRemaining } from "@/components/features/timer/countdown.ts";
 import { LONGEST_MINUTES } from "@/constants/features/timer/timer.ts";
 import type { TimerSchedule } from "@/domain/features/timer/schedule.ts";
-import { formatRemaining } from "@/shared/format/countdown.ts";
 import {
   msUntilNextSecond,
   sprintStartMs,

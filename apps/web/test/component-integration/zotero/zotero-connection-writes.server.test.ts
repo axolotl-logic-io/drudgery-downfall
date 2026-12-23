@@ -13,7 +13,7 @@ import {
   zoteroAuthorizations,
   zoteroConnections,
 } from "@/server/shared/db/tables/zotero.ts";
-import { AppError } from "@/shared/errors/app-error.ts";
+import { AppError } from "@/util/shared/app-error.ts";
 import { requireTestCondition } from "../../support/test-condition.ts";
 import { testUser } from "../../support/test-database/user-test-kit.ts";
 

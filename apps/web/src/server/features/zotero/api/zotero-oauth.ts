@@ -18,7 +18,7 @@ import {
   readZoteroClientIfSet,
   readZoteroOrigins,
 } from "@/server/shared/env.ts";
-import { systemNow } from "@/shared/clock.ts";
+import { systemNow } from "@/util/shared/clock.ts";
 
 // What RFC 3986 reserves beyond encodeURIComponent's escapes.
 const UNRESERVED_EXTRA = /[!'()*]/gu;

@@ -13,8 +13,11 @@ import type { JSX } from "react";
 import { beforeAll, beforeEach, describe, expect, test, vi } from "vitest";
 import { page } from "vitest/browser";
 import { render } from "vitest-browser-react";
+import {
+  DEFAULT_THEME,
+  type Theme,
+} from "@/components/features/appearance/themes.ts";
 import { TIMER_COPY } from "@/copy/features/timer/timer.ts";
-import { DEFAULT_THEME, type Theme } from "@/shared/themes/themes.ts";
 import {
   boxOfNow,
   MINIMUM_TARGET_PX,

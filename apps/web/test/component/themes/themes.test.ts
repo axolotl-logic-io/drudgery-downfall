@@ -3,8 +3,8 @@ import {
   THEME_ATTRIBUTE,
   TIMER_FACE_ATTRIBUTE,
   themeAttributes,
-} from "@/shared/themes/theme-choice.ts";
-import { findTheme } from "@/shared/themes/themes.ts";
+} from "@/components/features/appearance/theme-choice.ts";
+import { findTheme } from "@/components/features/appearance/themes.ts";
 
 describe("use_case_choose_theme", () => {
   test.for([

@@ -1,13 +1,13 @@
 "use client";
 
 import { useCallback, useLayoutEffect, useOptimistic, useRef } from "react";
+import { reportAsyncEventFailure } from "@/components/base/async-event.ts";
 import type {
   PinChange,
   PinEdge,
 } from "@/domain/features/passages/passage-pin-layout.ts";
 import type { PinActionResult } from "@/domain/shared/pins.ts";
 import { useRequest } from "@/hooks/shared/use-request.ts";
-import { reportAsyncEventFailure } from "@/shared/browser/async-event.ts";
 
 interface PinSaver<Id extends string, Pin, Change> {
   readonly pins: readonly Pin[];

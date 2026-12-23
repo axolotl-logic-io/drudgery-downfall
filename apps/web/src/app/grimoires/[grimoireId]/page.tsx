@@ -6,6 +6,10 @@ import { Stack } from "@/components/base/stack.tsx";
 import { EssayPage } from "@/components/features/essays/essay-page.tsx";
 import { ExportPage } from "@/components/features/essays/export-page.tsx";
 import { ParagraphEditor } from "@/components/features/essays/paragraph-editor.tsx";
+import {
+  type GrimoireDestination,
+  grimoireDestination,
+} from "@/components/features/grimoires/grimoire-destination.ts";
 import { GrimoireOverview } from "@/components/features/grimoires/grimoire-folio.tsx";
 import { GrimoireMembers } from "@/components/features/grimoires/grimoire-members.tsx";
 import { GrimoirePanel } from "@/components/features/grimoires/grimoire-panel.tsx";
@@ -34,12 +38,8 @@ import {
   readGrimoirePage,
 } from "@/server/features/grimoires/grimoire-page-reads.ts";
 import { readZoteroSetup } from "@/server/features/zotero/zotero-connection-reads.ts";
-import { userMessage } from "@/shared/errors/app-error.ts";
-import {
-  type GrimoireDestination,
-  grimoireDestination,
-} from "@/shared/paths/grimoire-destination.ts";
 import { grimoirePath } from "@/util/features/grimoires/grimoire-path.ts";
+import { userMessage } from "@/util/shared/app-error.ts";
 
 // What Zotero answered when it sent the owner back to setup or a list.
 const ZOTERO_OUTCOME = z.enum(["connected", "failed"]);

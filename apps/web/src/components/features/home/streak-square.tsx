@@ -4,6 +4,7 @@ import { type ComponentProps, type JSX, useCallback } from "react";
 import { Button } from "@/components/base/button.tsx";
 import { CheckSquare } from "@/components/base/check-square.tsx";
 import { Icon } from "@/components/base/icon.tsx";
+import { periodName } from "@/components/features/home/calendar-days.ts";
 import { HOME_COPY } from "@/copy/features/home/home.ts";
 import type {
   Cadence,
@@ -12,7 +13,6 @@ import type {
 } from "@/domain/features/streaks/streaks.ts";
 import type { GrimoireId } from "@/domain/shared/ids.ts";
 import type { LocalDate } from "@/domain/shared/local-date.ts";
-import { periodName } from "@/shared/format/calendar-days.ts";
 
 // The marks a square can be checked or unchecked on: every period up to the
 // quest's current one, before the task was added too.

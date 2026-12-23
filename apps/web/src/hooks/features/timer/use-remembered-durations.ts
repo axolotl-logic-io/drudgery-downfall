@@ -9,11 +9,11 @@ import {
   DURATIONS,
   type TimerDurations,
 } from "@/domain/features/timer/schedule.ts";
-import { useBrowserPreference } from "@/hooks/shared/use-browser-preference.ts";
 import {
   createBrowserPreferences,
   parsePreferenceJson,
-} from "@/shared/browser/browser-preferences.ts";
+} from "@/hooks/shared/browser-preferences.ts";
+import { useBrowserPreference } from "@/hooks/shared/use-browser-preference.ts";
 
 const KEY = "timer:durations";
 

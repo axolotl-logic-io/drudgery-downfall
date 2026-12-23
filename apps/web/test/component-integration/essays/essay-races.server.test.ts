@@ -16,8 +16,8 @@ import {
 } from "@/server/shared/db/tables/essays.ts";
 import { grimoireMembers } from "@/server/shared/db/tables/grimoire-members.ts";
 import { quests } from "@/server/shared/db/tables/grimoires.ts";
-import { userMessage } from "@/shared/errors/app-error.ts";
 import { citationMarker } from "@/util/features/essays/citation-marker.ts";
+import { userMessage } from "@/util/shared/app-error.ts";
 import { requireTestCondition } from "../../support/test-condition.ts";
 import { readExperience } from "../../support/test-database/experience-test-kit.ts";
 import { writeWhileHeld } from "../../support/test-database/lock-test-kit.ts";

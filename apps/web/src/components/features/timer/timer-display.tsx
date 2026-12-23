@@ -5,6 +5,17 @@ import { Notice } from "@/components/base/form-message.tsx";
 import { ProgressArc } from "@/components/base/progress-arc.tsx";
 import { Stack } from "@/components/base/stack.tsx";
 import { Heading } from "@/components/base/typography.tsx";
+import {
+  readAppliedTheme,
+  subscribeToThemeChoice,
+} from "@/components/features/appearance/theme-choice.ts";
+import {
+  DEFAULT_THEME,
+  findTheme,
+  THEME_TIMER_FACES,
+  type Theme,
+} from "@/components/features/appearance/themes.ts";
+import { formatRemaining } from "@/components/features/timer/countdown.ts";
 import { TIMER_STAGE_CLASSES } from "@/components/features/timer/timer-classes.ts";
 import { TimerDial } from "@/components/features/timer/timer-dial.tsx";
 import { TimerHourglass } from "@/components/features/timer/timer-hourglass.tsx";
@@ -23,19 +34,8 @@ import {
 } from "@/hooks/features/timer/use-sprint-words.ts";
 import { useTimerNow } from "@/hooks/features/timer/use-timer-now.ts";
 import { useTimerSounds } from "@/hooks/features/timer/use-timer-sounds.ts";
-import { systemNowMs } from "@/shared/clock.ts";
-import { formatRemaining } from "@/shared/format/countdown.ts";
-import {
-  readAppliedTheme,
-  subscribeToThemeChoice,
-} from "@/shared/themes/theme-choice.ts";
-import {
-  DEFAULT_THEME,
-  findTheme,
-  THEME_TIMER_FACES,
-  type Theme,
-} from "@/shared/themes/themes.ts";
 import { isSameSchedule } from "@/util/features/timer/sprints.ts";
+import { systemNowMs } from "@/util/shared/clock.ts";
 
 // The ring's centre in the face's view. Each theme sets the ring's radius
 // and stroke in CSS; this radius is the contract's default.

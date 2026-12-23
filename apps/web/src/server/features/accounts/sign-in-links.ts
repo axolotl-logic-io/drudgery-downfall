@@ -15,7 +15,7 @@ import {
 import { withholdEmail } from "@/server/shared/email/withheld-email.ts";
 import { logEmailFailure } from "@/server/shared/errors/error-log.ts";
 import { toAppError } from "@/server/shared/errors/to-app-error.ts";
-import { systemNow } from "@/shared/clock.ts";
+import { systemNow } from "@/util/shared/clock.ts";
 
 interface SignInLinkRequest {
   readonly email: string;

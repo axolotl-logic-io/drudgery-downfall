@@ -6,6 +6,7 @@ import {
   discardZoteroChangesAction,
   removeZoteroPassageAction,
 } from "@/actions/features/zotero/zotero-actions.ts";
+import { reportAsyncEventFailure } from "@/components/base/async-event.ts";
 import { Button } from "@/components/base/button.tsx";
 import { ConfirmDialog } from "@/components/base/confirm-dialog.tsx";
 import type {
@@ -18,7 +19,6 @@ import { ZOTERO_COPY } from "@/copy/features/zotero/zotero.ts";
 import type { EssayAddress } from "@/domain/features/essays/essay-address.ts";
 import { useNotification } from "@/hooks/shared/use-notification.ts";
 import { useRequest } from "@/hooks/shared/use-request.ts";
-import { reportAsyncEventFailure } from "@/shared/browser/async-event.ts";
 
 const ZOTERO: typeof ZOTERO_COPY.settings = ZOTERO_COPY.settings;
 

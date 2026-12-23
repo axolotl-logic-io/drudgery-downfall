@@ -15,6 +15,7 @@ import {
   AddBoxField,
   AddBoxRow,
 } from "@/components/base/add-box.tsx";
+import { reportAsyncEventFailure } from "@/components/base/async-event.ts";
 import { Button } from "@/components/base/button.tsx";
 import { CadenceMenu } from "@/components/features/passages/cadence-menu.tsx";
 import type { EditorOptions } from "@/components/features/passages/editable-list-contract.ts";
@@ -33,7 +34,6 @@ import {
   useEntry,
 } from "@/hooks/features/passages/use-entry.ts";
 import type { PassageChanges } from "@/hooks/features/passages/use-passage-changes.ts";
-import { reportAsyncEventFailure } from "@/shared/browser/async-event.ts";
 
 type TaskGroup = (
   items: readonly Task[],

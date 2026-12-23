@@ -6,6 +6,7 @@
 
 import { GRIMOIRES_PATH } from "@/constants/shared/routes.ts";
 import type { UserId } from "@/domain/shared/ids.ts";
+import { localPath } from "@/server/features/accounts/local-path.ts";
 import {
   deleteKey,
   finishAuthorization,
@@ -20,7 +21,6 @@ import {
   takeZoteroConnection,
 } from "@/server/features/zotero/zotero-connection-writes.ts";
 import { readZoteroClientIfSet } from "@/server/shared/env.ts";
-import { localPath } from "@/shared/paths/local-path.ts";
 
 // The path Zotero sends the user back to.
 const CALLBACK_PATH = "/api/zotero/callback";

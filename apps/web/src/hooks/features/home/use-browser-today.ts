@@ -5,7 +5,7 @@
 import { useSyncExternalStore } from "react";
 import type { Clock } from "@/domain/shared/clock.ts";
 import type { LocalDate } from "@/domain/shared/local-date.ts";
-import { systemNow } from "@/shared/clock.ts";
+import { systemNow } from "@/util/shared/clock.ts";
 import { localDate } from "@/util/shared/local-date.ts";
 
 function subscribeToNothing(): () => void {

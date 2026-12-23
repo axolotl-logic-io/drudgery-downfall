@@ -1,4 +1,4 @@
-import { AppError } from "@/shared/errors/app-error.ts";
+import { AppError } from "@/util/shared/app-error.ts";
 
 // Runs a Server Action's work, and answers with refused, given the message,
 // when it throws an AppError. Anything else it throws passes through,

@@ -10,6 +10,7 @@ import {
   useRef,
   useState,
 } from "react";
+import { reportAsyncEventFailure } from "@/components/base/async-event.ts";
 import { Button } from "@/components/base/button.tsx";
 import { Notice } from "@/components/base/form-message.tsx";
 import { PageWorkspace } from "@/components/base/page-workspace.tsx";
@@ -27,7 +28,6 @@ import { ExportPreview } from "@/components/features/essays/export-preview.tsx";
 import { ESSAY_COPY as COPY } from "@/copy/features/essays/essay.ts";
 import type { EssayExport } from "@/domain/features/essays/essay-export.ts";
 import { useNotification } from "@/hooks/shared/use-notification.ts";
-import { reportAsyncEventFailure } from "@/shared/browser/async-event.ts";
 
 const FORMATS: readonly ExportFormat[] = ["rich", "plain", "markdown", "word"];
 const DOWNLOAD_URL_LIFETIME_MS = 1000;

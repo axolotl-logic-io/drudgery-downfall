@@ -16,6 +16,7 @@ import {
 import { Button } from "@/components/base/button.tsx";
 import { Alert } from "@/components/base/form-message.tsx";
 import { SectionLabel } from "@/components/base/section-label.tsx";
+import { hoursLabel } from "@/components/features/schedules/clock-times.ts";
 import { ScheduleForm } from "@/components/features/schedules/schedule-form.tsx";
 import { PASSAGES_COPY } from "@/copy/features/passages/passages.ts";
 import { SCHEDULES_COPY as COPY } from "@/copy/features/schedules/schedules.ts";
@@ -25,7 +26,6 @@ import type {
 } from "@/domain/features/schedules/passage-schedule.ts";
 import type { GrimoireId } from "@/domain/shared/ids.ts";
 import { useNotification } from "@/hooks/shared/use-notification.ts";
-import { hoursLabel } from "@/shared/format/clock-times.ts";
 
 // The passage whose schedules these are.
 interface PassageAddress {

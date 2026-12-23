@@ -10,7 +10,7 @@ import type { UserId } from "@/domain/shared/ids.ts";
 import { readGrimoireIndex } from "@/server/features/grimoires/grimoire-index-reads.ts";
 import { searchGrimoires } from "@/server/features/grimoires/grimoire-search-reads.ts";
 import { daysQuiet, isResting } from "@/server/features/grimoires/resting.ts";
-import { systemNow } from "@/shared/clock.ts";
+import { systemNow } from "@/util/shared/clock.ts";
 
 const DAYS_IN_WEEK = 7;
 const RELATIVE = new Intl.RelativeTimeFormat("en", { numeric: "auto" });

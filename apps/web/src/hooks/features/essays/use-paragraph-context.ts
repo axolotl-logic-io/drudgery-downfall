@@ -5,7 +5,7 @@ import type {
   ParagraphEditorView,
   ParagraphView,
 } from "@/domain/features/essays/paragraph.ts";
-import { createBrowserPreferences } from "@/shared/browser/browser-preferences.ts";
+import { createBrowserPreferences } from "@/hooks/shared/browser-preferences.ts";
 
 const CONTEXT_MODE = z.enum(["none", "before", "after", "both", "all"]);
 type ContextMode = z.infer<typeof CONTEXT_MODE>;

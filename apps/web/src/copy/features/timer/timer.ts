@@ -3,8 +3,8 @@
 
 import { MINUTES_PER_HOUR } from "@/constants/shared/time.ts";
 import { formatCount } from "@/copy/shared/count.ts";
+import { signedWords } from "@/copy/shared/signed-words.ts";
 import { pageTitle } from "@/copy/shared/site.ts";
-import { signedWords } from "@/shared/format/signed-words.ts";
 
 // A duration in minutes as an option names it, with its hours when it is
 // whole hours.

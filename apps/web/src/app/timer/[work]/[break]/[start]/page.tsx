@@ -1,5 +1,9 @@
 import type { Metadata } from "next";
 import type { JSX } from "react";
+import {
+  parseTimerTheme,
+  TIMER_THEME_PARAM,
+} from "@/components/features/appearance/theme-choice.ts";
 import { TimerLinkTheme } from "@/components/features/appearance/timer-link-theme.tsx";
 import {
   InvalidTimer,
@@ -9,10 +13,6 @@ import { TimerLayout } from "@/components/features/timer/timer-layout.tsx";
 import { TimerSidePanel } from "@/components/features/timer/timer-side-panel.tsx";
 import { TIMER_MODE_PARAM } from "@/constants/features/timer/timer.ts";
 import { TIMER_COPY } from "@/copy/features/timer/timer.ts";
-import {
-  parseTimerTheme,
-  TIMER_THEME_PARAM,
-} from "@/shared/themes/theme-choice.ts";
 import {
   isTimerFocus,
   parseGlobalTimerSchedule,

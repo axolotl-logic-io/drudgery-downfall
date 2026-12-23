@@ -1,6 +1,7 @@
 "use client";
 
 import { type JSX, useCallback } from "react";
+import { reportAsyncEventFailure } from "@/components/base/async-event.ts";
 import { Button } from "@/components/base/button.tsx";
 import { NativeSelectField } from "@/components/base/field.tsx";
 import { PanelLabel, PanelRows } from "@/components/base/panel-section.tsx";
@@ -17,8 +18,7 @@ import {
   usePanelSchedule,
 } from "@/hooks/features/timer/use-panel-schedule.ts";
 import { useTimerDurationFields } from "@/hooks/features/timer/use-timer-duration-fields.ts";
-import { reportAsyncEventFailure } from "@/shared/browser/async-event.ts";
-import { systemNowMs } from "@/shared/clock.ts";
+import { systemNowMs } from "@/util/shared/clock.ts";
 
 // Work and break lengths, and a button that starts a schedule of them now.
 function TimerSettings({

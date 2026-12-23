@@ -12,7 +12,7 @@ import {
   type EmailMessage,
   emailSender,
 } from "@/server/shared/email/email-message.ts";
-import { systemNow } from "@/shared/clock.ts";
+import { systemNow } from "@/util/shared/clock.ts";
 
 // The file in the outbox that names each entry once it is in place, one per
 // line. The tests watch it to learn of each new entry

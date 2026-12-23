@@ -41,7 +41,7 @@ import {
 } from "@/server/features/zotero/zotero-sync-send.ts";
 import { finishZoteroSync } from "@/server/features/zotero/zotero-sync-writes.ts";
 import type { SyncedReference } from "@/server/features/zotero/zotero-synced-values.ts";
-import { systemNow } from "@/shared/clock.ts";
+import { systemNow } from "@/util/shared/clock.ts";
 
 // The connection with its key, once it is to the Zotero account given, if
 // one is: SyncStoppedError when there is none, or it is to another account

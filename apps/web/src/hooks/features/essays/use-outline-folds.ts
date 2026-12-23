@@ -5,11 +5,11 @@ import {
   type NodeId,
   type OutlineNode,
 } from "@/domain/features/essays/outline.ts";
-import { useIsHydrated } from "@/hooks/shared/use-hydrated.ts";
 import {
   createBrowserPreferences,
   parsePreferenceJson,
-} from "@/shared/browser/browser-preferences.ts";
+} from "@/hooks/shared/browser-preferences.ts";
+import { useIsHydrated } from "@/hooks/shared/use-hydrated.ts";
 
 const NO_FOLDS: ReadonlySet<string> = new Set<string>();
 

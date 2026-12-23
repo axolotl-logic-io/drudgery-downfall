@@ -5,6 +5,7 @@ import {
   changeGrimoirePinAction,
   setGrimoirePinPassagesAction,
 } from "@/actions/features/grimoires/grimoire-pin-actions.ts";
+import { reportAsyncEventFailure } from "@/components/base/async-event.ts";
 import { Button } from "@/components/base/button.tsx";
 import { FolioSection } from "@/components/base/folio-section.tsx";
 import { Notice } from "@/components/base/form-message.tsx";
@@ -26,7 +27,6 @@ import type { PassageId } from "@/domain/features/passages/passage.ts";
 import type { PinChange } from "@/domain/features/passages/passage-pin-layout.ts";
 import type { GrimoireId } from "@/domain/shared/ids.ts";
 import { usePinSaver } from "@/hooks/features/pins/use-pin-saver.ts";
-import { reportAsyncEventFailure } from "@/shared/browser/async-event.ts";
 import { grimoirePath } from "@/util/features/grimoires/grimoire-path.ts";
 import {
   pinRows,

@@ -11,7 +11,7 @@ import {
   isUnrecognisedCaseName,
   readAppErrorCase,
   userMessage,
-} from "@/shared/errors/app-error.ts";
+} from "@/util/shared/app-error.ts";
 
 // The trail band's heading names the page wherever there is a band, and it
 // stays in the header when the page fails. Nothing changes it while the

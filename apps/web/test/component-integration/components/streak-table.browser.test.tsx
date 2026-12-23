@@ -3,11 +3,11 @@ import { page } from "vitest/browser";
 import { render } from "vitest-browser-react";
 import { changeTaskAction } from "@/actions/features/passages/task-actions.ts";
 import { markTaskPeriodAction } from "@/actions/features/streaks/streak-actions.ts";
+import { periodName } from "@/components/features/home/calendar-days.ts";
 import { StreakTable } from "@/components/features/home/streak-table.tsx";
 import { HOME_COPY } from "@/copy/features/home/home.ts";
 import { PASSAGES_COPY } from "@/copy/features/passages/passages.ts";
 import type { StreakTaskPassages } from "@/domain/features/streaks/streak-task-passages.ts";
-import { periodName } from "@/shared/format/calendar-days.ts";
 import { named } from "../../support/stable/named.ts";
 import {
   SKETCH,

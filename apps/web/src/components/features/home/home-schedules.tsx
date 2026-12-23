@@ -2,9 +2,16 @@
 
 import Link from "next/link";
 import { type JSX, useCallback, useId, useOptimistic } from "react";
+import { reportAsyncEventFailure } from "@/components/base/async-event.ts";
 import { Stack } from "@/components/base/stack.tsx";
 import { TaskCheck } from "@/components/base/task-check.tsx";
+import {
+  dayOfMonth,
+  longMonthOf,
+  longWeekdayOf,
+} from "@/components/features/home/calendar-days.ts";
 import { withCheck } from "@/components/features/passages/with-check.ts";
+import { hoursLabel } from "@/components/features/schedules/clock-times.ts";
 import { HOME_COPY } from "@/copy/features/home/home.ts";
 import { PASSAGES_COPY } from "@/copy/features/passages/passages.ts";
 import { PASSAGE_ID } from "@/domain/features/passages/passage.ts";
@@ -15,13 +22,6 @@ import type {
 } from "@/domain/features/schedules/passage-schedule.ts";
 import type { GrimoireId } from "@/domain/shared/ids.ts";
 import { usePassageChangeAction } from "@/hooks/features/passages/use-passage-changes.ts";
-import { reportAsyncEventFailure } from "@/shared/browser/async-event.ts";
-import {
-  dayOfMonth,
-  longMonthOf,
-  longWeekdayOf,
-} from "@/shared/format/calendar-days.ts";
-import { hoursLabel } from "@/shared/format/clock-times.ts";
 import { grimoirePath } from "@/util/features/grimoires/grimoire-path.ts";
 
 // The task of a scheduled passage, with the passage it sits in.

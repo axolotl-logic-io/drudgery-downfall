@@ -7,11 +7,11 @@ import { z } from "zod";
 import { SOUND_KINDS } from "@/constants/features/sounds/sounds.ts";
 import { EVENT_KIND_WEIGHTS } from "@/data/features/experience/experience.ts";
 import type { SoundKind } from "@/domain/features/sounds/sound-kinds.ts";
-import { circleAt } from "@/rules/features/experience/experience.ts";
 import {
   createBrowserPreferences,
   parsePreferenceJson,
-} from "@/shared/browser/browser-preferences.ts";
+} from "@/hooks/shared/browser-preferences.ts";
+import { circleAt } from "@/rules/features/experience/experience.ts";
 
 const FULL_CHIME_EXPERIENCE = 9;
 

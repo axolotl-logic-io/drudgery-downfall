@@ -1,5 +1,6 @@
 import type { Locator, Page } from "@playwright/test";
 import { eq } from "drizzle-orm";
+import { periodName } from "@/components/features/home/calendar-days.ts";
 import { NEW_GRIMOIRE_COPY } from "@/copy/features/grimoires/grimoires.ts";
 import { HOME_COPY } from "@/copy/features/home/home.ts";
 import { QUICK_ADD_COPY } from "@/copy/features/quick-add/quick-add.ts";
@@ -10,7 +11,6 @@ import { savePassage } from "@/server/features/passages/passage-writes.ts";
 import { writePassageContents } from "@/server/features/passages/task-writes.ts";
 import { getDb } from "@/server/shared/db/client.ts";
 import { tasks } from "@/server/shared/db/tables/passages.ts";
-import { periodName } from "@/shared/format/calendar-days.ts";
 import { localDate } from "@/util/shared/local-date.ts";
 import { quickAdd } from "../parts/quick-add/playwright.ts";
 import { timerPanel } from "../parts/timer-panel/playwright.ts";

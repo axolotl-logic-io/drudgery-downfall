@@ -1,6 +1,7 @@
 "use client";
 
 import { type JSX, type SubmitEvent, useCallback, useState } from "react";
+import { reportAsyncEventFailure } from "@/components/base/async-event.ts";
 import { Button } from "@/components/base/button.tsx";
 import {
   DialogActions,
@@ -21,7 +22,6 @@ import {
   FEWEST_PARTS,
   useSplitParts,
 } from "@/hooks/features/passages/use-split-parts.ts";
-import { reportAsyncEventFailure } from "@/shared/browser/async-event.ts";
 
 // What the open dialog needs to know about the list item and its list.
 interface SplitSubject {

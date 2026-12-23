@@ -2,15 +2,15 @@
 
 import { type JSX, type ReactNode, useCallback } from "react";
 import { disconnectZoteroAction } from "@/actions/features/zotero/zotero-setup-actions.ts";
+import { reportAsyncEventFailure } from "@/components/base/async-event.ts";
 import { Button } from "@/components/base/button.tsx";
 import { ConfirmDialog } from "@/components/base/confirm-dialog.tsx";
 import { Stack } from "@/components/base/stack.tsx";
 import { Heading } from "@/components/base/typography.tsx";
+import { romanNumeral } from "@/components/features/zotero/roman-numeral.ts";
 import { PASSAGES_COPY } from "@/copy/features/passages/passages.ts";
 import { ZOTERO_COPY } from "@/copy/features/zotero/zotero.ts";
 import { useRequest } from "@/hooks/shared/use-request.ts";
-import { reportAsyncEventFailure } from "@/shared/browser/async-event.ts";
-import { romanNumeral } from "@/shared/format/roman-numeral.ts";
 
 const COPY: typeof ZOTERO_COPY.setup = ZOTERO_COPY.setup;
 const STEPS: typeof ZOTERO_COPY.setup.steps = ZOTERO_COPY.setup.steps;

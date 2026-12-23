@@ -13,6 +13,10 @@ import {
 import { FormStatus } from "@/components/base/form-message.tsx";
 import { Icon } from "@/components/base/icon.tsx";
 import { MonsterArt } from "@/components/features/fights/monster-art.tsx";
+import {
+  experienceSound,
+  playSound,
+} from "@/components/features/sounds/sound-effects.ts";
 import { EXPERIENCE_COPY } from "@/copy/features/experience/experience.ts";
 import type {
   FeedbackTotals,
@@ -21,7 +25,6 @@ import type {
 } from "@/domain/features/experience/feedback-totals.ts";
 import type { UserId } from "@/domain/shared/ids.ts";
 import { circleAt, titleOf } from "@/rules/features/experience/experience.ts";
-import { experienceSound, playSound } from "@/shared/browser/sound-effects.ts";
 
 interface ExperienceSnapshot extends FeedbackTotals {
   readonly user: UserId;

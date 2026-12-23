@@ -11,7 +11,7 @@ import { linkOrigin } from "@/server/features/accounts/emailed-link.ts";
 import { answerInvitation } from "@/server/features/grimoires/invitation-answers.ts";
 import { inviteToGrimoire } from "@/server/features/grimoires/invitation-writes.ts";
 import { removeFromGrimoire } from "@/server/features/grimoires/membership-writes.ts";
-import { systemNow } from "@/shared/clock.ts";
+import { systemNow } from "@/util/shared/clock.ts";
 
 const ANSWER_REQUEST = z.object({ questId: GRIMOIRE_ID, accept: z.boolean() });
 

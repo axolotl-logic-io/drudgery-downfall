@@ -10,7 +10,7 @@ import {
 } from "@/server/features/schedules/schedule-hours.ts";
 import type { ScheduledPassage } from "@/server/features/schedules/scheduled-passages.ts";
 import { readShell } from "@/server/features/site/shell-reads.ts";
-import { systemNow } from "@/shared/clock.ts";
+import { systemNow } from "@/util/shared/clock.ts";
 
 // The schedules of the passages in the user's Active grimoires, in the
 // order of their day, from the read that every page's header makes.

@@ -11,10 +11,10 @@ import { mergeClasses } from "@/components/base/merge-classes.ts";
 import { ORNAMENT_MASK } from "@/components/base/ornament-classes.ts";
 import { PanelLabel } from "@/components/base/panel-section.tsx";
 import { chooseTheme } from "@/components/features/appearance/choose-theme.ts";
+import { THEME_SWATCHES } from "@/components/features/appearance/theme-choice.ts";
 import { THEME_COPY } from "@/copy/features/appearance/theme.ts";
 import { useThemeChoice } from "@/hooks/features/appearance/use-theme-choice.ts";
 import { useSettling } from "@/hooks/shared/use-hydrated.ts";
-import { THEME_SWATCHES } from "@/shared/themes/theme-choice.ts";
 
 function chooseThemeOf(event: ChangeEvent<HTMLInputElement>): void {
   chooseTheme(event.currentTarget.value);

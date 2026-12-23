@@ -4,11 +4,11 @@ import { buttonAppearance } from "@/components/base/button-appearance.ts";
 import { mergeClasses } from "@/components/base/merge-classes.ts";
 import { Heading } from "@/components/base/typography.tsx";
 import { EssayGoalProgress } from "@/components/features/essays/essay-goal-progress.tsx";
+import { longWeekdayOf } from "@/components/features/home/calendar-days.ts";
 import { ESSAY_COPY } from "@/copy/features/essays/essay.ts";
+import { signedWords } from "@/copy/shared/signed-words.ts";
 import type { EssayAddress } from "@/domain/features/essays/essay-address.ts";
 import type { EssayToolsView } from "@/domain/features/essays/essay-words.ts";
-import { longWeekdayOf } from "@/shared/format/calendar-days.ts";
-import { signedWords } from "@/shared/format/signed-words.ts";
 import { essayExportPath } from "@/util/features/essays/essay-path.ts";
 
 const DAY_CELL = "border-line/50 border-b px-2 py-1.5";

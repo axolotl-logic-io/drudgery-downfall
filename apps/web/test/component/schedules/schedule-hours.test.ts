@@ -3,6 +3,7 @@ import {
   clockMinutes,
   clockTime,
 } from "@/components/features/schedules/clock-time.ts";
+import { hoursLabel } from "@/components/features/schedules/clock-times.ts";
 import { LAST_CLOCK_MINUTE } from "@/constants/features/schedules/schedules.ts";
 import type { ScheduleHours } from "@/domain/features/schedules/schedule-hours.ts";
 import {
@@ -10,7 +11,6 @@ import {
   isActiveAt,
   weekTimeIn,
 } from "@/server/features/schedules/schedule-hours.ts";
-import { hoursLabel } from "@/shared/format/clock-times.ts";
 
 const SUNDAY = 0;
 const MONDAY = 1;

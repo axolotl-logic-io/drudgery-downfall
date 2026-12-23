@@ -2,24 +2,27 @@ import type { Metadata, Viewport } from "next";
 import { cookies, headers } from "next/headers";
 import type { JSX, ReactNode } from "react";
 import { mergeClasses } from "@/components/base/merge-classes.ts";
-import { ExperienceFeedback } from "@/components/features/experience/experience-feedback.tsx";
-import { HeaderPanel } from "@/components/features/site/header-panel-control.tsx";
-import { HydrationMark } from "@/components/features/site/hydration-mark.tsx";
-import { NotificationProvider } from "@/components/features/site/notification.tsx";
-import { PageFrame } from "@/components/features/site/page-frame.tsx";
-import { CurrentTimerProvider } from "@/components/features/timer/current-timer-provider.tsx";
-import { PAGE_ADDRESS_HEADER } from "@/constants/shared/routes.ts";
-import { currentUser } from "@/server/features/accounts/current-user.ts";
-import { readCurrentTimer } from "@/server/features/timer/current-timer-reads.ts";
-import { SITE_METADATA, SITE_VIEWPORT } from "@/shared/themes/site-metadata.ts";
 import {
   parseThemeCookie,
   THEME_COOKIE_NAME,
   themeAttributes,
   timerThemeOverride,
-} from "@/shared/themes/theme-choice.ts";
-import { THEME_FONT_VARIABLES } from "@/shared/themes/theme-fonts.ts";
-import type { Theme } from "@/shared/themes/themes.ts";
+} from "@/components/features/appearance/theme-choice.ts";
+import { THEME_FONT_VARIABLES } from "@/components/features/appearance/theme-fonts.ts";
+import type { Theme } from "@/components/features/appearance/themes.ts";
+import { ExperienceFeedback } from "@/components/features/experience/experience-feedback.tsx";
+import { HeaderPanel } from "@/components/features/site/header-panel-control.tsx";
+import { HydrationMark } from "@/components/features/site/hydration-mark.tsx";
+import { NotificationProvider } from "@/components/features/site/notification.tsx";
+import { PageFrame } from "@/components/features/site/page-frame.tsx";
+import {
+  SITE_METADATA,
+  SITE_VIEWPORT,
+} from "@/components/features/site/site-metadata.ts";
+import { CurrentTimerProvider } from "@/components/features/timer/current-timer-provider.tsx";
+import { PAGE_ADDRESS_HEADER } from "@/constants/shared/routes.ts";
+import { currentUser } from "@/server/features/accounts/current-user.ts";
+import { readCurrentTimer } from "@/server/features/timer/current-timer-reads.ts";
 import "./globals.css";
 
 // The theme to render in this browser's page.

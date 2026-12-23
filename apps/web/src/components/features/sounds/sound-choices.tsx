@@ -3,10 +3,10 @@
 import type { ChangeEvent, JSX } from "react";
 import { SettingChoice } from "@/components/base/setting-choice.tsx";
 import { Stack } from "@/components/base/stack.tsx";
+import { chooseSound } from "@/components/features/sounds/sound-effects.ts";
 import { SOUND_KINDS } from "@/constants/features/sounds/sounds.ts";
 import { SOUNDS_COPY } from "@/copy/features/sounds/sounds.ts";
 import { useSoundChoices } from "@/hooks/features/sounds/use-sound-choices.ts";
-import { chooseSound } from "@/shared/browser/sound-effects.ts";
 
 function chooseSoundOf(event: ChangeEvent<HTMLInputElement>): void {
   chooseSound(event.currentTarget.name, event.currentTarget.checked);

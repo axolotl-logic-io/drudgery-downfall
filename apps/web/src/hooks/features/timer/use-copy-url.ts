@@ -1,9 +1,9 @@
 "use client";
 
 import { useCallback, useRef } from "react";
+import { reportAsyncEventFailure } from "@/components/base/async-event.ts";
 import { TIMER_COPY } from "@/copy/features/timer/timer.ts";
 import { useNotification } from "@/hooks/shared/use-notification.ts";
-import { reportAsyncEventFailure } from "@/shared/browser/async-event.ts";
 
 // Copies url to the clipboard, then says in a notice whether it worked.
 // failed is the notice for a clipboard that refuses. A later copy, or

@@ -7,7 +7,7 @@ import {
   databaseErrorCase,
   databaseErrorSource,
 } from "@/server/shared/errors/neon-errors.ts";
-import { AppError } from "@/shared/errors/app-error.ts";
+import { AppError } from "@/util/shared/app-error.ts";
 
 // How many links of an error's cause chain are searched for Next's
 // control-flow errors.

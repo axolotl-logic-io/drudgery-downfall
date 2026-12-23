@@ -1,6 +1,6 @@
 import type { MetadataRoute } from "next";
+import { APP_COLORS, APP_ICONS } from "@/components/features/site/web-app.ts";
 import { SITE_COPY } from "@/copy/shared/site.ts";
-import { APP_COLORS, APP_ICONS } from "@/shared/themes/web-app.ts";
 
 // The PNG icon a phone shows for the app at its size.
 function pngIcon(

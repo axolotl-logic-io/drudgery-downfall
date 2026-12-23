@@ -1,4 +1,8 @@
 import type { Route } from "next";
+import {
+  grimoireDestination,
+  type SearchParameters,
+} from "@/components/features/grimoires/grimoire-destination.ts";
 import type { Breadcrumb } from "@/components/features/site/breadcrumb.ts";
 import {
   GRIMOIRES_PATH,
@@ -17,10 +21,6 @@ import type { EssayAddress } from "@/domain/features/essays/essay-address.ts";
 import type { Grimoire } from "@/domain/features/grimoires/grimoire.ts";
 import type { UserId } from "@/domain/shared/ids.ts";
 import { readGrimoirePage } from "@/server/features/grimoires/grimoire-page-reads.ts";
-import {
-  grimoireDestination,
-  type SearchParameters,
-} from "@/shared/paths/grimoire-destination.ts";
 import { grimoirePath } from "@/util/features/grimoires/grimoire-path.ts";
 
 interface HeaderBreadcrumb extends Breadcrumb {

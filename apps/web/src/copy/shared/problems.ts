@@ -1,5 +1,5 @@
 // The text of the error and not-found pages. Specific error messages live
-// in src/shared/errors/app-error.ts.
+// in src/util/shared/app-error.ts.
 export const PROBLEMS_COPY = {
   errorHeading: "Something went wrong",
   // The error page's message for a failure it doesn't recognise, under the
@@ -8,7 +8,7 @@ export const PROBLEMS_COPY = {
   retry: "Try again",
   notFoundHeading: "Not found",
   // Any page that isn't found; a missing grimoire has the
-  // not-found case's own message (src/shared/errors/app-error.ts).
+  // not-found case's own message (src/util/shared/app-error.ts).
   pageNotFound:
     "That page can't be found. The link may be wrong, or it may have been deleted.",
 } as const;
