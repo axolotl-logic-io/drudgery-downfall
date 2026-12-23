@@ -16,11 +16,14 @@ import {
   DialogActions,
   DialogCancel,
 } from "@/components/base/dialog-actions.tsx";
-import { TextField } from "@/components/base/field.tsx";
 import { FormDialog } from "@/components/base/form-dialog.tsx";
 import { Alert } from "@/components/base/form-message.tsx";
 import { Stack } from "@/components/base/stack.tsx";
-import { GRIMOIRE_NAME_MAX } from "@/constants/features/grimoires/grimoires.ts";
+import { GrimoireNameField } from "@/components/features/grimoires/grimoire-name-field.tsx";
+import {
+  grimoireNameInput,
+  refuseGrimoireName,
+} from "@/components/features/grimoires/grimoire-name-input.ts";
 import { GRIMOIRE_STATUS_COPY } from "@/copy/features/grimoires/grimoire-status.ts";
 import { GRIMOIRE_COPY } from "@/copy/features/grimoires/grimoires.ts";
 import { PASSAGES_COPY } from "@/copy/features/passages/passages.ts";
@@ -113,6 +116,11 @@ function GrimoireSettings({
     if (pending) {
       return;
     }
+    const refusedName = refuseGrimoireName(event.currentTarget);
+    if (refusedName !== undefined) {
+      setProblem(refusedName);
+      return;
+    }
     const form = new FormData(event.currentTarget);
     reportAsyncEventFailure(
       request(async (): Promise<ActionResult> => {
@@ -127,7 +135,7 @@ function GrimoireSettings({
     );
   }
   const selectTitle = useCallback((popup: HTMLDivElement): boolean => {
-    const field = popup.querySelector<HTMLInputElement>("[name=name]");
+    const field = grimoireNameInput(popup);
     field?.focus();
     field?.select();
     return field === null;
@@ -187,11 +195,9 @@ function GrimoireSettings({
       >
         <form className="grid gap-3" noValidate={true} onSubmit={saveTitle}>
           <input type="hidden" name="grimoireId" value={id} />
-          <TextField
+          <GrimoireNameField
             label={GRIMOIRE_COPY.titleLabel}
-            name="name"
             defaultValue={name}
-            maxLength={GRIMOIRE_NAME_MAX}
             error={problem}
             readOnly={pending}
           />

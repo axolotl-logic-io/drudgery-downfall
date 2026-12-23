@@ -6,14 +6,16 @@ import { useNotification } from "@/hooks/shared/use-notification.ts";
 import { usePanelLocation } from "@/hooks/shared/use-panel-location.ts";
 
 // Says, on the page that opens after a passage moves or is removed, that it
-// worked.
+// worked. On a grimoire just started, focuses New passage, the next step.
 function PassageArrival(): null {
   const location = usePanelLocation();
   const notify = useNotification();
   useEffect(() => {
-    const message = takeArrival(location);
-    if (message !== undefined) {
-      notify(message, { focus: true });
+    const arrival = takeArrival(location);
+    if (arrival?.kind === "message") {
+      notify(arrival.message, { focus: true });
+    } else if (arrival?.kind === "started") {
+      document.querySelector<HTMLElement>("[data-new-passage]")?.focus();
     }
   }, [location, notify]);
   return null;

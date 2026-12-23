@@ -41,6 +41,12 @@ function chosenGrimoire(
   return grimoires[0]?.id ?? "";
 }
 
+// Focus opens on the text to add. A dialog with nothing to fill in opens as
+// other dialogs do, on its first control.
+function textField(popup: HTMLElement): HTMLElement | true {
+  return popup.querySelector<HTMLElement>("[name=text]") ?? true;
+}
+
 type QuickAddReply =
   | {
       readonly kind: "ready";
@@ -154,6 +160,7 @@ function QuickAdd({
         trigger={null}
         open={typeof state === "object" && state.open}
         onOpenChange={closeDialog}
+        initialFocus={textField}
         finalFocus={restoreFocus}
       >
         {ready && grimoires === 0 && (

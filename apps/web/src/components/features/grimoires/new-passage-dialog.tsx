@@ -276,7 +276,13 @@ function NewPassageDialog({
       open={open}
       onOpenChange={changeOpen}
       trigger={
-        <Button variant="chip" size="sm" icon="plus" data-add={true}>
+        <Button
+          variant="chip"
+          size="sm"
+          icon="plus"
+          data-add={true}
+          data-new-passage=""
+        >
           {GRIMOIRE_OVERVIEW_COPY.allPassages.newPassage}
         </Button>
       }
