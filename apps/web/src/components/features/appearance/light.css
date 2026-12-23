@@ -1,0 +1,49 @@
+/* Parchment, the light theme: sepia ink on parchment. The dark theme leaves
+   out a token where it takes its shared default, so no value here may reach a
+   page that shows the dark theme. */
+@layer light {
+  :root,
+  [data-theme] {
+    @variant light-theme {
+      color-scheme: light;
+      --background: rgb(246 229 194);
+      --surface: rgb(251 237 205);
+      --navigation-surface: rgb(251 237 205);
+      --trail-surface: rgb(251 237 205);
+      --sidebar-surface: rgb(251 237 205);
+      --secondary-surface: rgb(243 224 184);
+      --field: rgb(255 248 230);
+      --foreground: rgb(52 32 18);
+      --muted: rgb(98 68 40);
+      --line: rgb(134 96 50);
+      --primary: rgb(92 55 22);
+      --on-primary: rgb(255 244 220);
+      --schedule-color-0: rgb(128 34 38);
+      --schedule-color-1: rgb(35 91 60);
+      --schedule-on-color-1: rgb(245 250 232);
+      --schedule-color-2: rgb(123 77 17);
+      --accent: rgb(122 71 16);
+      --on-accent: rgb(255 246 226);
+      --danger: rgb(128 26 36);
+      --on-danger: rgb(255 244 225);
+      --action-fill: rgb(128 80 20);
+      --on-action: rgb(255 246 226);
+      --action-paper: var(--field);
+      --focus: rgb(115 65 18);
+      --shadow: rgb(70 43 19);
+      --experience-ink: rgb(120 80 0);
+      --heal-ink: rgb(40 97 70);
+      --header-ink: rgb(49 30 16);
+      --header-gold: rgb(201 160 72);
+      --rubric: rgb(150 50 32);
+      --ornament-accent-ink: rgb(171 126 47);
+      --page-decoration: url("/textures/parchment.webp");
+      /* Keep translucent paper in sRGB for the theme colour contract. */
+      --card-paper: color-mix(in srgb, var(--field) 55%, transparent);
+
+      --body-font: var(--typeface-nunito);
+      --label-ink: var(--rubric);
+      --frame-radius: 2px;
+    }
+  }
+}

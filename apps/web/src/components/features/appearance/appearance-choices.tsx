@@ -57,7 +57,7 @@ function listenForTooltipEscape(): () => void {
   };
 }
 
-// Three fixed texture swatches, applied at once and remembered in this browser.
+// Two fixed texture swatches, applied at once and remembered in this browser.
 function AppearanceChoices({
   settings = false,
 }: {
@@ -74,7 +74,7 @@ function AppearanceChoices({
       <PanelLabel as="legend">{THEME_COPY.label}</PanelLabel>
       <div
         className={mergeClasses(
-          "grid max-w-md grid-cols-3 gap-3 pt-10",
+          "grid max-w-md grid-cols-2 gap-3 pt-10",
           !settings && "mx-2",
         )}
       >

@@ -49,6 +49,11 @@ const CLASS_MAP =
 // Biome reads a stylesheet on its own, so it sees neither the layer an
 // imported file declares nor a class that a component applies by name.
 const STYLE_SUPPRESSIONS: readonly Suppression[] = [
+  {
+    path: GLOBAL_STYLES,
+    rule: LAYERS,
+    reason: "Tailwind registers custom variants at the top level.",
+  },
   { path: GLOBAL_STYLES, rule: LAYERS, reason: UTILITIES },
   {
     path: GLOBAL_STYLES,

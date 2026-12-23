@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 16" width="32" height="16">
+  <title>Divider centre, with stubs that meet the divider's rules</title>
+  <path d="M0 8h10M22 8h10" fill="none" stroke="#000" stroke-width=".9"/>
+  <circle cx="16" cy="8" r="5.5" fill="none" stroke="#000" stroke-width=".9"/>
+</svg>

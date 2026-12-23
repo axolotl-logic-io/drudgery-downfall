@@ -16,7 +16,6 @@ import type { TimerSchedule } from "@/domain/features/timer/schedule.ts";
 import type { UserId } from "@/domain/shared/ids.ts";
 import { TimerContext } from "@/hooks/features/timer/use-account-timer.ts";
 import { userIdFixture } from "../id-fixtures.ts";
-import { filledFraction, hasDashedArc } from "../progress-arc-test-kit.ts";
 import { boxOfNow } from "../stable/browser.ts";
 import { named } from "../stable/named.ts";
 
@@ -131,8 +130,9 @@ interface Sand {
   readonly bottom: SVGGraphicsElement;
 }
 
-// The hourglass's sand, if the appearance shows an hourglass.
-function shownSand(stage: Element = timerStage()): Sand | undefined {
+// The hourglass's sand, which every running timer draws.
+function shownSand(): Sand {
+  const stage = timerStage();
   const top = stage.querySelector("[data-sand-top]");
   const bottom = stage.querySelector("[data-sand-bottom]");
   if (
@@ -142,7 +142,9 @@ function shownSand(stage: Element = timerStage()): Sand | undefined {
     top.ownerSVGElement === null ||
     !isDrawn(top.ownerSVGElement)
   ) {
-    return undefined;
+    throw new Error(
+      "The timer shows no hourglass's sand (data-sand-top and data-sand-bottom)",
+    );
   }
   return { top, bottom };
 }
@@ -175,19 +177,10 @@ function bowlHeight(top: SVGGraphicsElement): number {
 }
 
 // The fraction of the period the illustration shows as passed: how much of
-// the top bowl has drained, or how much of the dial's arc is filled.
+// the top bowl has drained.
 function progressShown(): number {
-  const shown = shownSand();
-  if (shown !== undefined) {
-    return 1 - sandHeight(shown.top) / bowlHeight(shown.top);
-  }
-  const stage = timerStage();
-  if (hasDashedArc(stage)) {
-    return filledFraction(stage, "The timer's dial");
-  }
-  throw new Error(
-    "The timer shows neither an hourglass's sand (data-sand-top) nor a dial's dashed arc",
-  );
+  const { top } = shownSand();
+  return 1 - sandHeight(top) / bowlHeight(top);
 }
 
 export {

@@ -86,15 +86,12 @@ async function openLink(
 
 describe("a timer link that names no timer", () => {
   test.each(LINKS)("$link keeps its theme", async (link) => {
-    await openLink(link, { theme: "espresso-leather" });
+    await openLink(link, { theme: "dark" });
 
     await expect
       .element(page.getByRole(...named("heading", TIMER_COPY.invalidHeading)))
       .toBeVisible();
-    expect(document.documentElement).toHaveAttribute(
-      THEME_ATTRIBUTE,
-      "espresso-leather",
-    );
+    expect(document.documentElement).toHaveAttribute(THEME_ATTRIBUTE, "dark");
     await expect
       .element(
         page
@@ -106,7 +103,7 @@ describe("a timer link that names no timer", () => {
 
   // The Focus Timer hides the header, so the page has the one Timer panel.
   test.each(LINKS)("$link keeps the Focus Timer", async (link) => {
-    await openLink(link, { theme: "espresso-leather", mode: "focus" });
+    await openLink(link, { theme: "dark", mode: "focus" });
 
     await expect.element(page.getByRole("banner")).not.toBeInTheDocument();
     await expect

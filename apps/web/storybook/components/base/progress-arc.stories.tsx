@@ -10,13 +10,13 @@ export const Arc = meta.story({
   render: () => (
     <svg aria-hidden="true" className="size-24" viewBox="0 0 40 40">
       <ProgressArc
-        arcClassName="stroke-primary"
         centre={20}
         fraction={0.62}
+        paint="var(--primary)"
         radius={16}
         strokeLinecap="round"
         strokeWidth={4}
-        trackClassName="stroke-line"
+        trackStroke="var(--line)"
       />
     </svg>
   ),
@@ -26,13 +26,13 @@ export const Complete = meta.story({
   render: () => (
     <svg aria-hidden="true" className="size-24" viewBox="0 0 40 40">
       <ProgressArc
-        arcClassName="stroke-primary"
         centre={20}
         fraction={1}
+        paint="var(--primary)"
         radius={16}
         strokeLinecap="round"
         strokeWidth={4}
-        trackClassName="stroke-line"
+        trackStroke="var(--line)"
       />
     </svg>
   ),

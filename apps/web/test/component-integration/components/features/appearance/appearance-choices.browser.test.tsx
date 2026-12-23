@@ -12,6 +12,7 @@ import { commands, userEvent } from "vitest/browser";
 import { render } from "vitest-browser-react";
 import { SignInPanel } from "@/components/features/accounts/sign-in-panel.tsx";
 import {
+  applyThemeOverride,
   DEFAULT_THEME_ATTRIBUTES,
   THEME_ATTRIBUTE,
 } from "@/components/features/appearance/theme-choice.ts";
@@ -47,6 +48,16 @@ function palette(): string {
   return PALETTE_TOKENS.map((token) =>
     style.getPropertyValue(`--${token}`).trim(),
   ).join(" ");
+}
+
+// Every custom property the page's root has, by name.
+function themeValues(): ReadonlyMap<string, string> {
+  const styles = document.documentElement.computedStyleMap();
+  return new Map(
+    [...styles]
+      .filter(([name]) => name.startsWith("--"))
+      .map(([name, values]) => [name, [...values].join(" ")]),
+  );
 }
 
 // Which theme's palette the page shows, found by showing each one in
@@ -97,19 +108,82 @@ describe("appearance choices", () => {
     }
   });
 
+  describe("with no saved theme", () => {
+    beforeEach(() => {
+      document.documentElement.removeAttribute(THEME_ATTRIBUTE);
+    });
+
+    test("the page and the picker follow the device as it changes", async () => {
+      await sitePanel.open();
+      await commands.emulateColorScheme("dark");
+
+      await expect
+        .element(sitePanel.choice(THEME_COPY.label, THEME_COPY.themes.dark))
+        .toBeChecked();
+      expect(appliedColors()).toBe("dark");
+
+      await commands.emulateColorScheme("light");
+
+      await expect
+        .element(sitePanel.choice(THEME_COPY.label, THEME_COPY.themes.light))
+        .toBeChecked();
+      expect(appliedColors()).toBe("light");
+    });
+
+    test("a chosen theme stays when the device changes", async () => {
+      expect.hasAssertions();
+
+      await commands.emulateColorScheme("dark");
+      await sitePanel.open();
+      await sitePanel.choose(THEME_COPY.label, THEME_COPY.themes.light);
+      await commands.emulateColorScheme("light");
+      await commands.emulateColorScheme("dark");
+
+      expect(appliedColors()).toBe("light");
+    });
+
+    test("leaving a Timer link goes back to following the device", async () => {
+      await commands.emulateColorScheme("dark");
+      applyThemeOverride("light");
+
+      expect(appliedColors()).toBe("light");
+
+      applyThemeOverride(undefined);
+
+      expect(sitePanel.appliedTheme()).toBeNull();
+      expect(appliedColors()).toBe("dark");
+    });
+
+    test.for(THEMES)(
+      "a %s device shows every value of that theme",
+      async (theme) => {
+        await commands.emulateColorScheme(theme);
+        const root = document.documentElement;
+        const followed = themeValues();
+        root.setAttribute(THEME_ATTRIBUTE, theme);
+
+        expect([...followed.keys()]).toStrictEqual(
+          expect.arrayContaining([
+            "--background",
+            "--action-fill",
+            "--page-decoration",
+          ]),
+        );
+        expect(followed).toStrictEqual(themeValues());
+      },
+    );
+  });
+
   describe("the theme swatches", () => {
-    test("choosing Espresso Leather applies it at once", async () => {
+    test("choosing Dark applies it at once", async () => {
       expect.hasAssertions();
 
       await sitePanel.open();
-      await sitePanel.choose(
-        THEME_COPY.label,
-        THEME_COPY.themes["espresso-leather"],
-      );
+      await sitePanel.choose(THEME_COPY.label, THEME_COPY.themes.dark);
       await sitePanel.close();
 
-      expect(sitePanel.appliedTheme()).toBe("espresso-leather");
-      expect(appliedColors()).toBe("espresso-leather");
+      expect(sitePanel.appliedTheme()).toBe("dark");
+      expect(appliedColors()).toBe("dark");
     });
 
     test("arrow keys choose the next swatch with visible focus", {
@@ -117,7 +191,7 @@ describe("appearance choices", () => {
     }, async () => {
       await sitePanel.open();
       const first = sitePanel
-        .choice(THEME_COPY.label, THEME_COPY.themes["ivory-vellum"])
+        .choice(THEME_COPY.label, THEME_COPY.themes.light)
         .element();
       requireTestCondition(
         first instanceof HTMLInputElement,
@@ -128,11 +202,9 @@ describe("appearance choices", () => {
       await userEvent.keyboard("{ArrowRight}");
 
       await expect
-        .element(
-          sitePanel.choice(THEME_COPY.label, THEME_COPY.themes["soot-brass"]),
-        )
+        .element(sitePanel.choice(THEME_COPY.label, THEME_COPY.themes.dark))
         .toBeChecked();
-      expect(sitePanel.appliedTheme()).toBe("soot-brass");
+      expect(sitePanel.appliedTheme()).toBe("dark");
 
       const label = swatchLabel(document.activeElement);
 
@@ -148,15 +220,14 @@ describe("appearance choices", () => {
     }, async () => {
       await commands.emulateForcedColors("active");
       await sitePanel.open();
-      const [chosen, other] = (["ivory-vellum", "soot-brass"] as const).map(
-        (theme) =>
-          getComputedStyle(
-            swatchLabel(
-              sitePanel
-                .choice(THEME_COPY.label, THEME_COPY.themes[theme])
-                .element(),
-            ),
+      const [chosen, other] = (["light", "dark"] as const).map((theme) =>
+        getComputedStyle(
+          swatchLabel(
+            sitePanel
+              .choice(THEME_COPY.label, THEME_COPY.themes[theme])
+              .element(),
           ),
+        ),
       );
 
       expect(chosen?.backgroundColor).not.toBe(other?.backgroundColor);

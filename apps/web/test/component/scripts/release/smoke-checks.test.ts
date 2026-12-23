@@ -6,7 +6,7 @@ describe("smoke checks", () => {
     const failures = await smokeChecks(
       "https://example.test",
       (url: string): Promise<Response> => {
-        if (new URL(url).pathname === "/textures/ivory-vellum.webp") {
+        if (new URL(url).pathname === "/textures/parchment.webp") {
           return Promise.resolve(
             new Response(null, {
               status: 307,
@@ -19,11 +19,11 @@ describe("smoke checks", () => {
     );
 
     expect(failures).toContain(
-      "GET /textures/ivory-vellum.webp: answered 307, expected 200",
+      "GET /textures/parchment.webp: answered 307, expected 200",
     );
   });
 
-  test.each(["ivory-vellum", "soot-brass", "espresso-leather"])(
+  test.each(["parchment", "cloth"])(
     "requires the %s material to be publicly served as WebP",
     async (material) => {
       const path = `/textures/${material}.webp`;

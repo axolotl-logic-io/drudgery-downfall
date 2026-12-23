@@ -37,12 +37,12 @@
         "**",
         // The touch target audit enumerates controls across all roles.
         "!test/component-integration/touch-targets-test-kit.ts",
+        // The browser bar's colour is in <meta> tags, which have no role or text.
+        "!test/support/parts/browser-bar/playwright.ts",
         // The kit measures the closed frame and the portal slot without roles.
         "!test/support/parts/grimoire-panel/browser.ts",
         // An empty side panel header has no role or text to locate.
         "!test/support/parts/side-panel/{browser,playwright}.ts",
-        // The progress arc is identified by the dashed stroke it draws.
-        "!test/support/progress-arc-test-kit.ts",
         // The hydration helper finds the document marker and intersects locators.
         "!test/support/stable/playwright.ts",
         // The timer kit measures unlabelled SVG shapes and their clip paths.
@@ -241,7 +241,6 @@
         "src/app/**/template.tsx",
         "src/app/**/unauthorized.tsx",
         "src/app/global-not-found.tsx",
-        "src/app/manifest.ts",
         ".storybook/main.ts",
         ".storybook/preview.tsx",
         "*.config.*"
@@ -358,29 +357,6 @@
                   {
                     "selector": { "kind": "objectLiteralProperty" },
                     "match": "baseURL|browserURL|extraHTTPHeaders|ignore(?:HTTPS)Errors|(.+)"
-                  }
-                ]
-              }
-            }
-          }
-        }
-      }
-    },
-
-    // The web app manifest's members, as the standard names them, returned
-    // by Next's manifest file convention.
-    {
-      "includes": ["src/app/manifest.ts"],
-      "linter": {
-        "rules": {
-          "style": {
-            "useNamingConvention": {
-              "level": "error",
-              "options": {
-                "conventions": [
-                  {
-                    "selector": { "kind": "objectLiteralProperty" },
-                    "match": "short_name|start_url|background_color|theme_color|(.+)"
                   }
                 ]
               }

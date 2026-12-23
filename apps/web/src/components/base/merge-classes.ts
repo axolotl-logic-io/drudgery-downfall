@@ -35,7 +35,6 @@ const mergeClasses = extendTailwindMerge({
         "site-title",
         "site-title-wide",
         "step-number",
-        "timer-dial-label",
         "timer-hours",
         "timer-page-hours",
         "timer-page-number",
