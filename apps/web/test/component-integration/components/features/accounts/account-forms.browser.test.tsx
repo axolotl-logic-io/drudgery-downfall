@@ -1,6 +1,7 @@
-// Profile's name form and Settings' Sign out buttons: where focus goes, and
-// what waits while a request runs.
+// Profile's name form, the form that asks for a sign-in link, and Settings'
+// Sign out buttons: where focus goes, and what waits while a request runs.
 
+import type { ComponentProps } from "react";
 import { beforeEach, describe, expect, test, vi } from "vitest";
 import { page, userEvent } from "vitest/browser";
 import { render } from "vitest-browser-react";
@@ -10,9 +11,13 @@ import type {
   signOutAction,
   signOutEverywhereAction,
 } from "@/actions/features/accounts/settings-actions.ts";
+import { LinkRequestForm } from "@/components/features/accounts/link-request-form.tsx";
 import { NameForm } from "@/components/features/accounts/name-form.tsx";
 import { SignOutButtons } from "@/components/features/accounts/sign-out-buttons.tsx";
 import { ACCOUNT_COPY } from "@/copy/features/accounts/account.ts";
+import { LOGIN_COPY } from "@/copy/features/accounts/login.ts";
+import type { LinkRequestState } from "@/domain/features/accounts/link-request-state.ts";
+import { holdAction } from "../../../../support/hold-action-test-kit.ts";
 import { named } from "../../../../support/stable/named.ts";
 
 const profile = vi.hoisted(() => ({
@@ -39,6 +44,8 @@ function button(name: string): ReturnType<typeof page.getByRole> {
 function nameField(): ReturnType<typeof page.getByRole> {
   return page.getByRole(...named("textbox", ACCOUNT_COPY.nameLabel));
 }
+
+const EMAIL = "mabel@example.com";
 
 describe("the name form", () => {
   beforeEach(async () => {
@@ -86,6 +93,55 @@ describe("the name form", () => {
       .toBeVisible();
     expect(profile.setNameAction).not.toHaveBeenCalled();
   });
+});
+
+describe("the form that asks for a sign-in link", () => {
+  test.each<{
+    readonly outcome: string;
+    readonly answer: Exclude<LinkRequestState, { kind: "idle" }>;
+  }>([
+    {
+      outcome: "is sent",
+      answer: { kind: "sent", message: LOGIN_COPY.checkEmail, email: EMAIL },
+    },
+    {
+      outcome: "is refused",
+      answer: {
+        kind: "invalid",
+        field: "email",
+        message: LOGIN_COPY.needsEmail,
+        email: EMAIL,
+      },
+    },
+    {
+      outcome: "fails",
+      answer: { kind: "error", message: LOGIN_COPY.sendFailed, email: EMAIL },
+    },
+  ])(
+    "its button keeps focus while the request runs and once it $outcome",
+    { tags: ["keyboard-focus"] },
+    async ({ answer }) => {
+      const action = vi.fn<ComponentProps<typeof LinkRequestForm>["action"]>();
+      const request = holdAction(action);
+      await render(<LinkRequestForm action={action} words={LOGIN_COPY} />);
+      const send = button(LOGIN_COPY.send);
+      await page
+        .getByRole(...named("textbox", LOGIN_COPY.emailLabel))
+        .fill(EMAIL);
+      await send.click();
+      await request.called;
+
+      await expect.element(page.getByText(LOGIN_COPY.sending)).toBeVisible();
+      await expect.element(send).toHaveFocus();
+
+      await userEvent.keyboard("{Enter}");
+      request.answer(answer);
+
+      await expect.element(page.getByText(answer.message)).toBeVisible();
+      await expect.element(send).toHaveFocus();
+      expect(action).toHaveBeenCalledTimes(1);
+    },
+  );
 });
 
 describe("the Sign out buttons", () => {

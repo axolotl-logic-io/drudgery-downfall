@@ -200,13 +200,19 @@ test.describe("essays", () => {
     await expect(
       page.getByRole(...named("heading", "Downstream")),
     ).toBeVisible();
+    await expect(field).toBeFocused();
     await fillEditable(field, "Flood marks remained.\n\nThe river turned.");
     await click(save);
     await expect(field).toHaveText("Flood marks remained.");
     await expect(page.getByText("¶ 3 / 4")).toBeVisible();
+    await expect(field).toBeFocused();
     await click(next);
     await expect(field).toHaveText("The river turned.");
+    await expect(field).toBeFocused();
     await expect(next).toBeDisabled();
+    await revisit(page, "reload");
+    await expect(field).toHaveText("The river turned.");
+    await expect(field).not.toBeFocused();
 
     await fillEditable(field, "The river turned west.");
     await click(join);

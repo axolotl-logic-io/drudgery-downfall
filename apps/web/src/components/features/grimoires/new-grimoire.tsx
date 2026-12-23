@@ -1,6 +1,5 @@
 "use client";
 
-import { unstable_rethrow } from "next/navigation";
 import {
   type JSX,
   type SubmitEvent,
@@ -20,6 +19,10 @@ import { TextAreaField, TextField } from "@/components/base/field.tsx";
 import { FormDialog } from "@/components/base/form-dialog.tsx";
 import { Alert } from "@/components/base/form-message.tsx";
 import { Stack } from "@/components/base/stack.tsx";
+import {
+  focusStarted,
+  isHandledByNext,
+} from "@/components/features/passages/arrival-note.ts";
 import {
   GRIMOIRE_NAME_MAX,
   STARTING_CONTEXT_MAX,
@@ -42,17 +45,6 @@ const FAILED: StartGrimoireProblem = {
   text: NEW_GRIMOIRE_COPY.failed,
 };
 const NOTHING_ENTERED: Entered = { name: "", motivation: "" };
-
-// Whether the action's error is Next's own answer, such as the redirect that
-// opens the started grimoire, which the router has already followed.
-function isAnsweredByNext(error: unknown): boolean {
-  try {
-    unstable_rethrow(error);
-  } catch {
-    return true;
-  }
-  return false;
-}
 
 function enteredIn(form: HTMLFormElement): Entered {
   const data = new FormData(form);
@@ -108,9 +100,12 @@ function NewGrimoire(): JSX.Element {
     startGrimoire(async () => {
       let refusal: StartGrimoireProblem | undefined = FAILED;
       try {
-        refusal = await startGrimoireAction({ ...details, submissionId });
+        refusal = await focusStarted(() =>
+          startGrimoireAction({ ...details, submissionId }),
+        );
       } catch (error) {
-        if (isAnsweredByNext(error)) {
+        // The router has already followed the redirect to the grimoire.
+        if (isHandledByNext(error)) {
           refusal = undefined;
         }
       }

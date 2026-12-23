@@ -118,6 +118,7 @@ describe("account forms that get no answer", () => {
     await expect.element(alert(LOGIN_COPY.sendFailed)).toBeVisible();
     await expect.element(email).toHaveValue("mabel@example.com");
     await expect.element(page.getByRole("status")).toBeEmptyDOMElement();
+    await expect.element(button(LOGIN_COPY.send)).toHaveFocus();
   });
 
   test("the sign-up form keeps the name", async () => {

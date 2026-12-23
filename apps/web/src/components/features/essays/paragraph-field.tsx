@@ -6,12 +6,14 @@ import {
   type JSX,
   type RefObject,
   type SyntheticEvent,
+  useEffect,
   useEffectEvent,
   useId,
   useLayoutEffect,
   useRef,
 } from "react";
 import {
+  focusParagraph,
   paragraphCaret,
   plainProse,
   readProse,
@@ -154,6 +156,17 @@ function ParagraphField({
       ),
     );
   }, [busy, citations, draft, fieldRef, selectedMarker]);
+  // Someone who opens a paragraph from the site is about to edit it. A page
+  // that loads at a paragraph's address is busy until it hydrates, and leaves
+  // focus alone.
+  const focusOpened = useEffectEvent((): void => {
+    if (!busy && fieldRef.current !== null) {
+      focusParagraph(fieldRef.current, draft.length);
+    }
+  });
+  useEffect(() => {
+    focusOpened();
+  }, []);
 
   function input(event: SyntheticEvent<HTMLDivElement>): void {
     if (composingRef.current === false) {

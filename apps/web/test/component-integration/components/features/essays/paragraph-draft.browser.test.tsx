@@ -2,11 +2,14 @@
 // the editor's page, with its state, while another page shows.
 
 import React, { type JSX } from "react";
+import { hydrateRoot } from "react-dom/client";
+import { renderToString } from "react-dom/server";
 import { describe, expect, test, vi } from "vitest";
-import { page } from "vitest/browser";
+import { page, userEvent } from "vitest/browser";
 import { render } from "vitest-browser-react";
 import { saveParagraphAction } from "@/actions/features/essays/essay-actions.ts";
 import { ParagraphEditor } from "@/components/features/essays/paragraph-editor.tsx";
+import { NotificationProvider } from "@/components/features/site/notification.tsx";
 import { ESSAY_COPY as COPY } from "@/copy/features/essays/essay.ts";
 import type {
   ParagraphTarget,
@@ -74,7 +77,79 @@ function keptEditor(mode: "visible" | "hidden"): JSX.Element {
 const field = page.getByRole(...named("textbox", COPY.paragraphText));
 const save = page.getByRole(...named("button", COPY.save));
 
+describe("opening a paragraph", () => {
+  test("focuses the text, with the caret at its end", {
+    tags: ["keyboard-focus"],
+  }, async () => {
+    await render(editor({ id: PARAGRAPH.id }, PARAGRAPH));
+
+    await expect.element(field).toHaveFocus();
+
+    await userEvent.keyboard(" The towns rebuilt.");
+
+    await expect
+      .element(field)
+      .toHaveTextContent("The roads closed. The towns rebuilt.");
+  });
+
+  test("leaves focus alone when the page loads at its address", {
+    tags: ["keyboard-focus"],
+  }, async () => {
+    const shown = (
+      <NotificationProvider>
+        {editor({ id: PARAGRAPH.id }, PARAGRAPH)}
+      </NotificationProvider>
+    );
+    const container = document.createElement("div");
+    container.innerHTML = renderToString(shown);
+    document.body.append(container);
+    const root = hydrateRoot(container, shown);
+    try {
+      await expect.element(field).toBeEnabled();
+      await expect.element(field).toHaveAttribute("contenteditable", "true");
+      expect(document.body).toHaveFocus();
+    } finally {
+      root.unmount();
+      container.remove();
+    }
+  });
+});
+
 describe("paragraph draft", () => {
+  test("the text takes focus after a save and after accepting newer text", {
+    tags: ["keyboard-focus"],
+  }, async () => {
+    const saving = holdAction(vi.mocked(saveParagraphAction));
+    await render(editor({ id: PARAGRAPH.id }, PARAGRAPH));
+    await field.fill("The roads flooded.");
+    await save.click();
+    await saving.called;
+    saving.answer({
+      kind: "saved",
+      current: { ...PARAGRAPH, text: "The roads flooded.", version: 1 },
+      previous: undefined,
+      next: undefined,
+    });
+
+    await expect.element(field).toHaveFocus();
+
+    const refused = holdAction(vi.mocked(saveParagraphAction));
+    await field.fill("The roads froze.");
+    await save.click();
+    await refused.called;
+    refused.answer({
+      kind: "conflict",
+      latest: { ...PARAGRAPH, text: "The roads reopened.", version: 2 },
+      version: 2,
+      savedBy: "Fern",
+      savedAt: new Date("2026-08-01T12:00:00Z"),
+    });
+    await page.getByRole(...named("button", COPY.acceptNewerText)).click();
+
+    await expect.element(field).toHaveTextContent("The roads reopened.");
+    await expect.element(field).toHaveFocus();
+  });
+
   test("a new paragraph saved twice is added once", async () => {
     const add = holdAction(vi.mocked(saveParagraphAction));
     await render(editor({ after: PARAGRAPH.id }, undefined));
