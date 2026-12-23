@@ -71,8 +71,15 @@ interface SelectOption {
 
 type SelectProps = Omit<
   ComponentProps<"input">,
-  "children" | "defaultValue" | "onChange" | "ref" | "type" | "value"
+  | "aria-label"
+  | "children"
+  | "defaultValue"
+  | "onChange"
+  | "ref"
+  | "type"
+  | "value"
 > & {
+  readonly label: string;
   readonly value?: string | number | null | undefined;
   readonly defaultValue?: string | number | undefined;
   readonly options: readonly SelectOption[];
@@ -155,7 +162,10 @@ export function NativeSelectField({
   );
 }
 
+// A choice of one option from a list. The label names the input and the list
+// it opens, and doesn't show.
 export function SelectControl({
+  label,
   options,
   onValueChange,
   value,
@@ -225,6 +235,7 @@ export function SelectControl({
     >
       <Combobox.Input
         {...input}
+        aria-label={label}
         className={mergeClasses(FIELD_CONTROL, className)}
         ref={setInput}
       />
@@ -245,15 +256,13 @@ export function SelectControl({
             >
               {COMBOBOX_COPY.noMatches}
             </Combobox.Empty>
-            <Combobox.List>
+            <Combobox.List aria-label={label}>
               {(option: SelectOption): JSX.Element => (
                 <Combobox.Item
                   key={option.value}
                   value={option}
                   disabled={option.disabled}
                   className="flex min-h-target cursor-default flex-col justify-center rounded-control px-2 py-1 text-sm data-disabled:text-muted data-highlighted:bg-field data-selected:font-semibold"
-                  aria-label={option.label}
-                  aria-description={option.description}
                 >
                   <span>{option.label}</span>
                   {option.description !== undefined && (
@@ -280,7 +289,7 @@ export function SelectField({
   wrapperClassName,
   ...select
 }: FieldWords &
-  Omit<SelectProps, keyof ControlWiring> & {
+  Omit<SelectProps, keyof ControlWiring | "label"> & {
     readonly wrapperClassName?: string;
   }): JSX.Element {
   const words = { label, hint, error };
@@ -292,6 +301,7 @@ export function SelectField({
           className={mergeClasses("appearance-none pe-9", className)}
           {...select}
           {...ids.wiring}
+          label={label}
         />
         <Icon
           className="pointer-events-none absolute end-3 top-1/2 -translate-y-1/2"

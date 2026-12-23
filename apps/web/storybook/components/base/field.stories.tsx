@@ -1,5 +1,6 @@
+import type { StoryContext } from "@storybook/nextjs-vite";
 import type { ComponentProps } from "react";
-import { fn } from "storybook/test";
+import { expect, fn, screen } from "storybook/test";
 import {
   NativeSelectField,
   SelectControl,
@@ -17,6 +18,18 @@ const OPTIONS: ComponentProps<typeof SelectField>["options"] = [
   { value: "weekly", label: "Once a week", description: "On the same day" },
   { value: "monthly", label: "Once a month", disabled: true },
 ];
+
+// Opens the select and leaves its list open, so the accessibility check
+// covers the list.
+async function openList({
+  canvas,
+  userEvent,
+}: Pick<StoryContext, "canvas" | "userEvent">): Promise<void> {
+  await userEvent.click(canvas.getByRole("combobox", { name: "Cadence" }));
+  await expect(
+    await screen.findByRole("listbox", { name: "Cadence" }),
+  ).toBeVisible();
+}
 
 const meta = preview.meta({
   component: TextField,
@@ -63,6 +76,19 @@ export const SelectDefault = meta.story({
       options={OPTIONS}
     />
   ),
+});
+
+export const SelectOpen = meta.story({
+  render: () => (
+    <SelectField
+      defaultValue="weekdays"
+      label="Cadence"
+      name="cadence"
+      onValueChange={onCadence}
+      options={OPTIONS}
+    />
+  ),
+  play: openList,
 });
 
 export const SelectWithHint = meta.story({
@@ -141,13 +167,26 @@ export const NativeSelectDisabled = meta.story({
 export const BareSelectControl = meta.story({
   render: () => (
     <SelectControl
-      aria-label="Cadence"
       defaultValue="daily"
+      label="Cadence"
       name="cadence"
       onValueChange={onCadence}
       options={OPTIONS}
     />
   ),
+});
+
+export const BareSelectControlOpen = meta.story({
+  render: () => (
+    <SelectControl
+      defaultValue="daily"
+      label="Cadence"
+      name="cadence"
+      onValueChange={onCadence}
+      options={OPTIONS}
+    />
+  ),
+  play: openList,
 });
 
 export const TextAreaDefault = meta.story({

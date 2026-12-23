@@ -72,7 +72,7 @@ function HomeTaskAdd({
       }}
       after={
         <SelectControl
-          aria-label={HOME_COPY.passageField}
+          label={HOME_COPY.passageField}
           disabled={busy}
           onValueChange={setPicked}
           value={list.id}
