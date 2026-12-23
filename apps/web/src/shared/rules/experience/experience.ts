@@ -11,7 +11,7 @@ import type {
   EventCounts,
   EventStanding,
   Experience,
-} from "@/domain/experience/experience.ts";
+} from "@/domain/features/experience/experience.ts";
 import { EVENTS } from "@/shared/constants/experience.ts";
 
 // The experience circle starts at; circle 1 starts at 0.

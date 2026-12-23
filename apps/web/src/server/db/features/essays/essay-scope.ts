@@ -1,7 +1,7 @@
 // Which essays a query may reach, and what a write to one essay carries.
 import { and, eq } from "drizzle-orm";
-import type { EssayAddress } from "@/domain/essays/essay-address.ts";
-import type { GrimoireId, UserId } from "@/domain/ids.ts";
+import type { EssayAddress } from "@/domain/features/essays/essay-address.ts";
+import type { GrimoireId, UserId } from "@/domain/shared/ids.ts";
 import type { Transaction } from "@/server/db/shared/client.ts";
 import { passageOpenTo } from "@/server/db/shared/owner-scope.ts";
 import { passages } from "@/server/db/tables/passages.ts";

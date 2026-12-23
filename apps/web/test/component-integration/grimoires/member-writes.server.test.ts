@@ -3,8 +3,8 @@
 // once.
 import { eq, like } from "drizzle-orm";
 import { describe, expect, test } from "vitest";
-import type { User } from "@/domain/accounts/user.ts";
-import type { GrimoireId } from "@/domain/ids.ts";
+import type { User } from "@/domain/features/accounts/user.ts";
+import type { GrimoireId } from "@/domain/shared/ids.ts";
 import { answerInvitation } from "@/server/db/features/grimoires/invitation-answers.ts";
 import { removeFromGrimoire } from "@/server/db/features/grimoires/membership-writes.ts";
 import { getDb } from "@/server/db/shared/client.ts";

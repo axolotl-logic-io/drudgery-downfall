@@ -6,7 +6,7 @@
 import { and, eq, type SQL } from "drizzle-orm";
 import type { PgTable } from "drizzle-orm/pg-core";
 import { describe, expect, test } from "vitest";
-import type { UserId } from "@/domain/ids.ts";
+import type { UserId } from "@/domain/shared/ids.ts";
 import { getDb } from "@/server/db/shared/client.ts";
 import {
   checkOffInGrimoireOpenTo,

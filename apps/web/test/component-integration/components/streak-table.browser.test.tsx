@@ -6,7 +6,7 @@ import { markTaskPeriodAction } from "@/actions/streaks/streak-actions.ts";
 import { StreakTable } from "@/components/features/home/streak-table.tsx";
 import { HOME_COPY } from "@/copy/home.ts";
 import { PASSAGES_COPY } from "@/copy/passages.ts";
-import type { StreakTaskPassages } from "@/domain/streaks/streak-task-passages.ts";
+import type { StreakTaskPassages } from "@/domain/features/streaks/streak-task-passages.ts";
 import { periodName } from "@/shared/format/calendar-days.ts";
 import { named } from "../../support/stable/named.ts";
 import {

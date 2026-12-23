@@ -4,8 +4,8 @@ import { useCallback, useLayoutEffect, useOptimistic, useRef } from "react";
 import type {
   PinChange,
   PinEdge,
-} from "@/domain/passages/passage-pin-layout.ts";
-import type { PinActionResult } from "@/domain/pins.ts";
+} from "@/domain/features/passages/passage-pin-layout.ts";
+import type { PinActionResult } from "@/domain/shared/pins.ts";
 import { useRequest } from "@/hooks/use-request.ts";
 import { reportAsyncEventFailure } from "@/shared/browser/async-event.ts";
 

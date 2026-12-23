@@ -5,7 +5,7 @@
 // pages read is a ZoteroConnection, which holds no key.
 
 import { and, eq, lte, or, type SQL, sql } from "drizzle-orm";
-import type { UserId } from "@/domain/ids.ts";
+import type { UserId } from "@/domain/shared/ids.ts";
 import { lockAccountForWrite } from "@/server/db/shared/account-write-lock.ts";
 import type { Transaction } from "@/server/db/shared/client.ts";
 import { databaseInstant } from "@/server/db/shared/database-clock.ts";

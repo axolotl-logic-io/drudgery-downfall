@@ -1,14 +1,14 @@
 // The views that an essay's pages, panel and header make of its content
 // (essay-content-reads.ts), so that one read serves them all.
-import type { EssayExport } from "@/domain/essays/essay-export.ts";
-import type { EssayOutline } from "@/domain/essays/essay-outline.ts";
-import type { EssayToolsView } from "@/domain/essays/essay-words.ts";
-import type { OutlineNode } from "@/domain/essays/outline.ts";
+import type { EssayExport } from "@/domain/features/essays/essay-export.ts";
+import type { EssayOutline } from "@/domain/features/essays/essay-outline.ts";
+import type { EssayToolsView } from "@/domain/features/essays/essay-words.ts";
+import type { OutlineNode } from "@/domain/features/essays/outline.ts";
 import type {
   ParagraphEditorView,
   ParagraphTarget,
-} from "@/domain/essays/paragraph.ts";
-import type { Passage } from "@/domain/passages/passage.ts";
+} from "@/domain/features/essays/paragraph.ts";
+import type { Passage } from "@/domain/features/passages/passage.ts";
 import { toCitation } from "@/server/db/features/essays/citation-reads.ts";
 import type { EssayContent } from "@/server/db/features/essays/essay-content-reads.ts";
 import {

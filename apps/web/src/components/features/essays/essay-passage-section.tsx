@@ -6,7 +6,7 @@ import type { PinChanger } from "@/components/features/passages/passage-summary.
 import { PinnedPassageCard } from "@/components/features/passages/pinned-passage-card.tsx";
 import { ESSAY_COPY } from "@/copy/essay.ts";
 import { GRIMOIRE_OVERVIEW_COPY } from "@/copy/grimoire-overview.ts";
-import type { Passage } from "@/domain/passages/passage.ts";
+import type { Passage } from "@/domain/features/passages/passage.ts";
 import type { outlineSummary } from "@/shared/rules/essays/outline.ts";
 
 // The sections' names, each keyed by its name and how many sections before it

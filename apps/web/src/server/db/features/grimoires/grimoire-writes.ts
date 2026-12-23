@@ -10,11 +10,15 @@ import {
   GRIMOIRE_TEMPLATES,
   LIFE_STARTING_PASSAGES,
 } from "@/data/features/grimoires/grimoire-templates.ts";
-import type { Grimoire } from "@/domain/grimoires/grimoire.ts";
-import type { GrimoireName } from "@/domain/grimoires/grimoire-name.ts";
-import type { GrimoireStatus } from "@/domain/grimoires/grimoire-status.ts";
-import type { GrimoireTemplateId } from "@/domain/grimoires/grimoire-template.ts";
-import { GRIMOIRE_ID, type GrimoireId, type UserId } from "@/domain/ids.ts";
+import type { Grimoire } from "@/domain/features/grimoires/grimoire.ts";
+import type { GrimoireName } from "@/domain/features/grimoires/grimoire-name.ts";
+import type { GrimoireStatus } from "@/domain/features/grimoires/grimoire-status.ts";
+import type { GrimoireTemplateId } from "@/domain/features/grimoires/grimoire-template.ts";
+import {
+  GRIMOIRE_ID,
+  type GrimoireId,
+  type UserId,
+} from "@/domain/shared/ids.ts";
 import {
   GRIMOIRE_COLUMNS,
   toGrimoires,

@@ -4,7 +4,7 @@
 // accepts that one quest invitation.
 
 import { and, eq, gt, type SQL, sql } from "drizzle-orm";
-import type { GrimoireId, UserId } from "@/domain/ids.ts";
+import type { GrimoireId, UserId } from "@/domain/shared/ids.ts";
 import { hashToken, TOKEN_FORMAT } from "@/server/auth/emailed-link.ts";
 import { findEmailedLink } from "@/server/db/features/accounts/emailed-link-reads.ts";
 import type { SignInLink } from "@/server/db/features/accounts/sign-in-link-reads.ts";

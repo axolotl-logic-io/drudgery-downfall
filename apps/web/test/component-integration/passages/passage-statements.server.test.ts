@@ -1,14 +1,14 @@
 // How many statements each change to a passage sends: one for the locks and
 // one for the rest, however much the passage holds.
 import { describe, expect, test } from "vitest";
-import type { User } from "@/domain/accounts/user.ts";
-import type { Grimoire } from "@/domain/grimoires/grimoire.ts";
+import type { User } from "@/domain/features/accounts/user.ts";
+import type { Grimoire } from "@/domain/features/grimoires/grimoire.ts";
 import type {
   NamedPassageSettings,
   PassageId,
-} from "@/domain/passages/passage.ts";
-import type { Task } from "@/domain/passages/task.ts";
-import type { Cadence } from "@/domain/streaks/streaks.ts";
+} from "@/domain/features/passages/passage.ts";
+import type { Task } from "@/domain/features/passages/task.ts";
+import type { Cadence } from "@/domain/features/streaks/streaks.ts";
 import { savePassage } from "@/server/db/features/passages/passage-writes.ts";
 import { writePassageContents } from "@/server/db/features/passages/task-writes.ts";
 import { requireTestCondition } from "../../support/test-condition.ts";

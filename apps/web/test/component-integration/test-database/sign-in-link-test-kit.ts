@@ -1,6 +1,6 @@
 import { continueSignInAction } from "@/actions/accounts/continue-sign-in.ts";
-import type { User } from "@/domain/accounts/user.ts";
-import type { Clock } from "@/domain/clock.ts";
+import type { User } from "@/domain/features/accounts/user.ts";
+import type { Clock } from "@/domain/shared/clock.ts";
 import { requestSignInLink } from "@/server/auth/sign-in-links.ts";
 import { systemNow } from "@/shared/clock.ts";
 import { HOME_PATH } from "@/shared/constants/routes.ts";

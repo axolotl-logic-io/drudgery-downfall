@@ -4,10 +4,10 @@
 
 import { eq } from "drizzle-orm";
 import { describe, expect, test } from "vitest";
-import type { User } from "@/domain/accounts/user.ts";
-import type { Grimoire } from "@/domain/grimoires/grimoire.ts";
-import type { Passage } from "@/domain/passages/passage.ts";
-import type { Tally } from "@/domain/tallies/tally.ts";
+import type { User } from "@/domain/features/accounts/user.ts";
+import type { Grimoire } from "@/domain/features/grimoires/grimoire.ts";
+import type { Passage } from "@/domain/features/passages/passage.ts";
+import type { Tally } from "@/domain/features/tallies/tally.ts";
 import { savePassage } from "@/server/db/features/passages/passage-writes.ts";
 import { writePassageContents } from "@/server/db/features/passages/task-writes.ts";
 import {

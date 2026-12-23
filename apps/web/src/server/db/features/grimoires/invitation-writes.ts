@@ -7,7 +7,7 @@
 // only once (src/server/db/features/grimoires/invitation-answers.ts).
 
 import { and, eq, type SQL, sql } from "drizzle-orm";
-import type { GrimoireId, UserId } from "@/domain/ids.ts";
+import type { GrimoireId, UserId } from "@/domain/shared/ids.ts";
 import { hashToken, newToken } from "@/server/auth/emailed-link.ts";
 import { invitationCounting } from "@/server/db/features/accounts/rate-limits.ts";
 import type { Transaction } from "@/server/db/shared/client.ts";

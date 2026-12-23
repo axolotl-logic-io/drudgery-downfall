@@ -4,7 +4,7 @@
 // before sealing was deployed lack the "enc:v1:" prefix and open unchanged
 // until the user next connects.
 
-import type { UserId } from "@/domain/ids.ts";
+import type { UserId } from "@/domain/shared/ids.ts";
 import { hmacSha256 } from "@/server/infrastructure/crypto/hmac.ts";
 import { readSessionSecret } from "@/server/infrastructure/env.ts";
 

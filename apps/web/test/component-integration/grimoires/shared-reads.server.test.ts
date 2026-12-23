@@ -8,10 +8,10 @@
 
 import { sql } from "drizzle-orm";
 import { describe, expect, test } from "vitest";
-import type { Grimoire } from "@/domain/grimoires/grimoire.ts";
-import { GRIMOIRE_NAME } from "@/domain/grimoires/grimoire-name.ts";
-import type { UserId } from "@/domain/ids.ts";
-import type { PassageId } from "@/domain/passages/passage.ts";
+import type { Grimoire } from "@/domain/features/grimoires/grimoire.ts";
+import { GRIMOIRE_NAME } from "@/domain/features/grimoires/grimoire-name.ts";
+import type { PassageId } from "@/domain/features/passages/passage.ts";
+import type { UserId } from "@/domain/shared/ids.ts";
 import {
   saveTimeZone,
   saveUserName,

@@ -2,8 +2,8 @@ import { describe, expect, test, vi } from "vitest";
 import { page } from "vitest/browser";
 import { render } from "vitest-browser-react";
 import { EssayPage } from "@/components/features/essays/essay-page.tsx";
-import { NODE_ID, type OutlineNode } from "@/domain/essays/outline.ts";
-import { PASSAGE_ID } from "@/domain/passages/passage.ts";
+import { NODE_ID, type OutlineNode } from "@/domain/features/essays/outline.ts";
+import { PASSAGE_ID } from "@/domain/features/passages/passage.ts";
 import { grimoireIdFixture, userIdFixture } from "../../support/id-fixtures.ts";
 import { named } from "../../support/stable/named.ts";
 

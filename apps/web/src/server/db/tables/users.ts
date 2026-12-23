@@ -31,7 +31,7 @@ import {
 // was made, or when health began for an account made before it
 // (src/shared/rules/health/health.ts).
 // home_pins is the user's pinned Home widgets in order, each with its row
-// (src/domain/home/home-pins.ts). It is null until they change them.
+// (src/domain/features/home/home-pins.ts). It is null until they change them.
 export const users = pgTable(
   "users",
   {

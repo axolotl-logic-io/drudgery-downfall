@@ -1,10 +1,10 @@
 import { eq } from "drizzle-orm";
-import type { UserId } from "@/domain/ids.ts";
 import {
   CURRENT_TIMER,
   type CurrentTimer,
-} from "@/domain/timer/current-timer.ts";
-import type { TimerSchedule } from "@/domain/timer/schedule.ts";
+} from "@/domain/features/timer/current-timer.ts";
+import type { TimerSchedule } from "@/domain/features/timer/schedule.ts";
+import type { UserId } from "@/domain/shared/ids.ts";
 import { getDb } from "@/server/db/shared/client.ts";
 import { keepOwnRead } from "@/server/db/shared/read-cache.ts";
 import { accountTimers } from "@/server/db/tables/account-timers.ts";

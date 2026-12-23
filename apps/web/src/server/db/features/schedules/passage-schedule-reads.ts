@@ -1,10 +1,10 @@
 // One passage's schedules, which its settings list.
 import { and, asc, eq } from "drizzle-orm";
-import type { UserId } from "@/domain/ids.ts";
 import {
   type PassageSchedule,
   SCHEDULE_REQUEST,
-} from "@/domain/schedules/passage-schedule.ts";
+} from "@/domain/features/schedules/passage-schedule.ts";
+import type { UserId } from "@/domain/shared/ids.ts";
 import { getDb } from "@/server/db/shared/client.ts";
 import type { PassageAddress } from "@/server/db/shared/grimoire-write-lock.ts";
 import {

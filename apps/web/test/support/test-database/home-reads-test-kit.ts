@@ -1,9 +1,9 @@
 // The parts of what Home reads, for a test to check what a write saved as its
 // user sees it. The user's own day is UTC's.
-import type { HomePin } from "@/domain/home/home-pins.ts";
-import type { UserId } from "@/domain/ids.ts";
-import type { StreakGrimoire } from "@/domain/streaks/streak-grimoire.ts";
-import type { StreakTaskPassages } from "@/domain/streaks/streak-task-passages.ts";
+import type { HomePin } from "@/domain/features/home/home-pins.ts";
+import type { StreakGrimoire } from "@/domain/features/streaks/streak-grimoire.ts";
+import type { StreakTaskPassages } from "@/domain/features/streaks/streak-task-passages.ts";
+import type { UserId } from "@/domain/shared/ids.ts";
 import { readHome } from "@/server/db/features/home/home-reads.ts";
 
 async function readHomePins(user: UserId): Promise<readonly HomePin[]> {

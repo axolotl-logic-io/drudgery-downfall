@@ -1,7 +1,7 @@
 // Turn a storage or application failure into a logged, user-facing error.
 
 import { unstable_rethrow } from "next/navigation";
-import type { AppErrorCase } from "@/domain/app-error.ts";
+import type { AppErrorCase } from "@/domain/shared/app-error.ts";
 import { logAppError } from "@/server/infrastructure/errors/error-log.ts";
 import {
   databaseErrorCase,

@@ -1,6 +1,6 @@
 // Home sends one statement of its own, whatever the user has.
 import { describe, expect, test } from "vitest";
-import type { User } from "@/domain/accounts/user.ts";
+import type { User } from "@/domain/features/accounts/user.ts";
 import { changeHomePins } from "@/server/db/features/home/home-pin-writes.ts";
 import { readHome } from "@/server/db/features/home/home-reads.ts";
 import { savePassageSchedule } from "@/server/db/features/schedules/schedule-writes.ts";

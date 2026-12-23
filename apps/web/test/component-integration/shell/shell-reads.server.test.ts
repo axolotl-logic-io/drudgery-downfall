@@ -1,7 +1,7 @@
 // The read behind the header of every signed-in page.
 
 import { describe, expect, test } from "vitest";
-import type { UserId } from "@/domain/ids.ts";
+import type { UserId } from "@/domain/shared/ids.ts";
 import { readFeedbackTotals } from "@/server/db/features/experience/experience-reads.ts";
 import { readActivityNow } from "@/server/db/features/health/health-reads.ts";
 import { readScheduleHeader } from "@/server/db/features/schedules/schedule-reads.ts";

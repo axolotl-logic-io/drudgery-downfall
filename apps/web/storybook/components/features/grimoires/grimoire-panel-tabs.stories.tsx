@@ -4,8 +4,8 @@ import { GrimoirePanelTabs } from "@/components/features/grimoires/grimoire-pane
 import { PanelTimer } from "@/components/features/timer/panel-timer.tsx";
 import { ESSAY_COPY } from "@/copy/essay.ts";
 import { TIMER_COPY } from "@/copy/timer.ts";
-import { GRIMOIRE_ID, USER_ID } from "@/domain/ids.ts";
-import type { TimerSchedule } from "@/domain/timer/schedule.ts";
+import type { TimerSchedule } from "@/domain/features/timer/schedule.ts";
+import { GRIMOIRE_ID, USER_ID } from "@/domain/shared/ids.ts";
 import { TimerContext } from "@/hooks/use-account-timer.ts";
 import preview from "../../../../.storybook/preview.tsx";
 

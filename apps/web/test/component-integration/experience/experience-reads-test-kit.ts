@@ -6,8 +6,8 @@
 // through a circle.
 
 import { vi } from "vitest";
-import type { Experience } from "@/domain/experience/experience.ts";
-import type { UserId } from "@/domain/ids.ts";
+import type { Experience } from "@/domain/features/experience/experience.ts";
+import type { UserId } from "@/domain/shared/ids.ts";
 import type * as reads from "@/server/db/features/experience/experience-reads.ts";
 import { experienceOf } from "@/shared/rules/experience/experience.ts";
 

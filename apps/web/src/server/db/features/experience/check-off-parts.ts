@@ -3,8 +3,8 @@
 // the quest from it, so none changes anything when it is empty: when the
 // quest is not open to the acting user.
 import { and, eq, type SQL, sql } from "drizzle-orm";
-import type { UserId } from "@/domain/ids.ts";
-import type { Cadence } from "@/domain/streaks/streaks.ts";
+import type { Cadence } from "@/domain/features/streaks/streaks.ts";
+import type { UserId } from "@/domain/shared/ids.ts";
 import { grimoireOpenTo } from "@/server/db/shared/owner-scope.ts";
 import { quests } from "@/server/db/tables/grimoires.ts";
 

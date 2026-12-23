@@ -2,7 +2,7 @@ import { eq, inArray } from "drizzle-orm";
 import { afterEach, describe, expect, test } from "vitest";
 import { continueSignInAction } from "@/actions/accounts/continue-sign-in.ts";
 import { LINK_PAGE_COPY } from "@/copy/login.ts";
-import type { UserId } from "@/domain/ids.ts";
+import type { UserId } from "@/domain/shared/ids.ts";
 import { authenticateEmailedLink } from "@/server/auth/authenticate-emailed-link.ts";
 import { requestSignInLink } from "@/server/auth/sign-in-links.ts";
 import { readSignInLink } from "@/server/db/features/accounts/sign-in-link-reads.ts";

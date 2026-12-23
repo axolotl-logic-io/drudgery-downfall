@@ -1,7 +1,7 @@
 // Issues #1443 and #1474, one acceptance test per scenario, through the built site.
 import { expect, type Locator, type Page } from "@playwright/test";
 import { FIGHTS_COPY } from "@/copy/fights.ts";
-import type { User } from "@/domain/accounts/user.ts";
+import type { User } from "@/domain/features/accounts/user.ts";
 import { getDb } from "@/server/db/shared/client.ts";
 import { events } from "@/server/db/tables/events.ts";
 import { GNOME } from "../support/fights-test-kit.ts";

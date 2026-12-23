@@ -1,11 +1,11 @@
-import type { TaskId } from "@/domain/passages/task.ts";
-import type { LocalDate } from "@/domain/streaks/streaks.ts";
+import type { TaskId } from "@/domain/features/passages/task.ts";
+import type { LocalDate } from "@/domain/features/streaks/streaks.ts";
 import type {
   Tally,
   TallyChange,
   TallyDay,
   TallyGrimoire,
-} from "@/domain/tallies/tally.ts";
+} from "@/domain/features/tallies/tally.ts";
 import { datesUpTo } from "@/shared/rules/streaks/streaks.ts";
 import { fromMillionths, millionths } from "@/shared/text/tallies/amount.ts";
 

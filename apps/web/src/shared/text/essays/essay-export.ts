@@ -2,9 +2,9 @@ import type {
   EssayBlock,
   EssayExport,
   ExportCitation,
-} from "@/domain/essays/essay-export.ts";
-import type { NodeId, OutlineNode } from "@/domain/essays/outline.ts";
-import type { WorksCitedEntry } from "@/domain/zotero/zotero.ts";
+} from "@/domain/features/essays/essay-export.ts";
+import type { NodeId, OutlineNode } from "@/domain/features/essays/outline.ts";
+import type { WorksCitedEntry } from "@/domain/features/zotero/zotero.ts";
 import {
   outlineBranch,
   outlineChildren,

@@ -12,10 +12,10 @@ import {
 } from "drizzle-orm";
 import { QueryBuilder } from "drizzle-orm/pg-core";
 import { z } from "zod";
-import type { CitationCollection } from "@/domain/essays/citation.ts";
-import type { EssayNote } from "@/domain/essays/essay-note.ts";
-import { NODE_ID, type NodeId } from "@/domain/essays/outline.ts";
-import type { UserId } from "@/domain/ids.ts";
+import type { CitationCollection } from "@/domain/features/essays/citation.ts";
+import type { EssayNote } from "@/domain/features/essays/essay-note.ts";
+import { NODE_ID, type NodeId } from "@/domain/features/essays/outline.ts";
+import type { UserId } from "@/domain/shared/ids.ts";
 import {
   citationCollectionsColumn,
   STORED_CITATION,

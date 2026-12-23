@@ -3,10 +3,13 @@ import { mocked } from "storybook/test";
 import { readPassageSchedulesAction } from "@/actions/schedules/schedule-actions.ts";
 import { PassageSettings } from "@/components/features/passages/passage-settings.tsx";
 import { PASSAGES_COPY } from "@/copy/passages.ts";
-import { GRIMOIRE_ID } from "@/domain/ids.ts";
-import type { MoveGrimoire } from "@/domain/passages/move-choices.ts";
-import { PASSAGE_ID, type Passage } from "@/domain/passages/passage.ts";
-import type { ZoteroPassage } from "@/domain/zotero/zotero-passage.ts";
+import type { MoveGrimoire } from "@/domain/features/passages/move-choices.ts";
+import {
+  PASSAGE_ID,
+  type Passage,
+} from "@/domain/features/passages/passage.ts";
+import type { ZoteroPassage } from "@/domain/features/zotero/zotero-passage.ts";
+import { GRIMOIRE_ID } from "@/domain/shared/ids.ts";
 import { EVERY_DAY, FRIDAY, MONDAY } from "@/shared/constants/schedules.ts";
 import preview from "../../../../.storybook/preview.tsx";
 

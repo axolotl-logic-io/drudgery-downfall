@@ -1,11 +1,14 @@
-import type { EssayAddress } from "@/domain/essays/essay-address.ts";
-import { type NodeId, PARAGRAPH_TEXT } from "@/domain/essays/outline.ts";
+import type { EssayAddress } from "@/domain/features/essays/essay-address.ts";
+import {
+  type NodeId,
+  PARAGRAPH_TEXT,
+} from "@/domain/features/essays/outline.ts";
 import type {
   ParagraphResult,
   ParagraphView,
   ParagraphWrite,
-} from "@/domain/essays/paragraph.ts";
-import type { UserId } from "@/domain/ids.ts";
+} from "@/domain/features/essays/paragraph.ts";
+import type { UserId } from "@/domain/shared/ids.ts";
 import {
   arrangeCitations,
   citationIds,

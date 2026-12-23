@@ -6,7 +6,7 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, test, vi } from "vitest";
 import GrimoirePage from "@/app/grimoires/[grimoireId]/page.tsx";
 import GrimoiresPage from "@/app/grimoires/page.tsx";
-import type { Grimoire } from "@/domain/grimoires/grimoire.ts";
+import type { Grimoire } from "@/domain/features/grimoires/grimoire.ts";
 import { grimoireIdFixture } from "../../support/id-fixtures.ts";
 import { inSiteFrame } from "../app/site-frame-test-kit.tsx";
 import { siteHeaderAt } from "../app/site-header-test-kit.tsx";

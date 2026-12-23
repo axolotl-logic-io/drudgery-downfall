@@ -5,10 +5,10 @@ import { z } from "zod";
 import { refuseAppError } from "@/actions/shared/refuse-app-error.ts";
 import { GRIMOIRE_STATUS_COPY } from "@/copy/grimoire-status.ts";
 import { GRIMOIRES_COPY, NEW_GRIMOIRE_COPY } from "@/copy/grimoires.ts";
-import { STARTING_CONTEXT } from "@/domain/grimoires/grimoire-starting-context.ts";
-import { GRIMOIRE_STATUS } from "@/domain/grimoires/grimoire-status.ts";
-import { GRIMOIRE_TEMPLATE_ID } from "@/domain/grimoires/grimoire-template.ts";
-import { GRIMOIRE_ID } from "@/domain/ids.ts";
+import { STARTING_CONTEXT } from "@/domain/features/grimoires/grimoire-starting-context.ts";
+import { GRIMOIRE_STATUS } from "@/domain/features/grimoires/grimoire-status.ts";
+import { GRIMOIRE_TEMPLATE_ID } from "@/domain/features/grimoires/grimoire-template.ts";
+import { GRIMOIRE_ID } from "@/domain/shared/ids.ts";
 import { requireUser } from "@/server/auth/current-user.ts";
 import {
   changeGrimoireStatus,

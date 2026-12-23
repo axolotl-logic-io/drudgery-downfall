@@ -4,8 +4,8 @@ import {
   saveQuickAdd,
 } from "@/actions/passages/quick-add-actions.ts";
 import { QUICK_ADD_COPY } from "@/copy/quick-add.ts";
-import type { Grimoire } from "@/domain/grimoires/grimoire.ts";
-import { PASSAGE_ID } from "@/domain/passages/passage.ts";
+import type { Grimoire } from "@/domain/features/grimoires/grimoire.ts";
+import { PASSAGE_ID } from "@/domain/features/passages/passage.ts";
 import { changeGrimoireStatus } from "@/server/db/features/grimoires/grimoire-writes.ts";
 import { savePassage } from "@/server/db/features/passages/passage-writes.ts";
 import { NO_EVENTS } from "@/shared/constants/experience.ts";

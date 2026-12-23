@@ -14,20 +14,20 @@ import { type SQL, sql } from "drizzle-orm";
 import type { Route } from "next";
 import { z } from "zod";
 import type { PassageSummary } from "@/components/features/passages/passage-summary.ts";
-import type { GrimoireId, UserId } from "@/domain/ids.ts";
 import {
   PASSAGE_ID,
   PASSAGE_KIND,
   type PassageId,
-} from "@/domain/passages/passage.ts";
-import type { PassagePin } from "@/domain/passages/passage-pin-layout.ts";
-import { TASK_ID, type Task } from "@/domain/passages/task.ts";
-import type { TallyGrimoire } from "@/domain/tallies/tally.ts";
+} from "@/domain/features/passages/passage.ts";
+import type { PassagePin } from "@/domain/features/passages/passage-pin-layout.ts";
+import { TASK_ID, type Task } from "@/domain/features/passages/task.ts";
+import type { TallyGrimoire } from "@/domain/features/tallies/tally.ts";
 import {
   WORKS_CITED_ENTRY,
   ZOTERO_REFERENCE_ID,
-} from "@/domain/zotero/zotero.ts";
-import type { ZoteroReferenceSummary } from "@/domain/zotero/zotero-passage.ts";
+} from "@/domain/features/zotero/zotero.ts";
+import type { ZoteroReferenceSummary } from "@/domain/features/zotero/zotero-passage.ts";
+import type { GrimoireId, UserId } from "@/domain/shared/ids.ts";
 import { outlineNode } from "@/server/db/features/essays/essay-nodes.ts";
 import {
   nodesColumn,

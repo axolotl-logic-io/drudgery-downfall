@@ -3,7 +3,7 @@
 
 import { eq } from "drizzle-orm";
 import { describe, expect, test } from "vitest";
-import type { CurrentTimer } from "@/domain/timer/current-timer.ts";
+import type { CurrentTimer } from "@/domain/features/timer/current-timer.ts";
 import { readCurrentTimer } from "@/server/db/features/timer/current-timer-reads.ts";
 import { startCurrentTimer } from "@/server/db/features/timer/current-timer-writes.ts";
 import { getDb } from "@/server/db/shared/client.ts";

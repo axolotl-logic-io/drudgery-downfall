@@ -1,9 +1,9 @@
 // A new grimoire with empty Tasks and Ideas passages.
 
 import { eq } from "drizzle-orm";
-import type { Grimoire } from "@/domain/grimoires/grimoire.ts";
-import type { GrimoireName } from "@/domain/grimoires/grimoire-name.ts";
-import type { UserId } from "@/domain/ids.ts";
+import type { Grimoire } from "@/domain/features/grimoires/grimoire.ts";
+import type { GrimoireName } from "@/domain/features/grimoires/grimoire-name.ts";
+import type { UserId } from "@/domain/shared/ids.ts";
 import { startGrimoire } from "@/server/db/features/grimoires/grimoire-writes.ts";
 import { startingPassageParts } from "@/server/db/features/passages/seed-passages.ts";
 import { inTransaction } from "@/server/db/shared/client.ts";

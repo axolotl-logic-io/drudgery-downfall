@@ -1,7 +1,7 @@
 // An owner's first passage, and changes to its tasks.
-import type { User } from "@/domain/accounts/user.ts";
-import type { Grimoire } from "@/domain/grimoires/grimoire.ts";
-import type { PassageId } from "@/domain/passages/passage.ts";
+import type { User } from "@/domain/features/accounts/user.ts";
+import type { Grimoire } from "@/domain/features/grimoires/grimoire.ts";
+import type { PassageId } from "@/domain/features/passages/passage.ts";
 import { requireTestCondition } from "../../support/test-condition.ts";
 import {
   testData,

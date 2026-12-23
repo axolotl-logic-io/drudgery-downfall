@@ -2,9 +2,9 @@
 // to the database, and what the first two save together.
 import { and, asc, eq } from "drizzle-orm";
 import { describe, expect, test } from "vitest";
-import { GRIMOIRE_NAME } from "@/domain/grimoires/grimoire-name.ts";
-import type { GrimoireTemplateId } from "@/domain/grimoires/grimoire-template.ts";
-import { GRIMOIRE_ID, type UserId } from "@/domain/ids.ts";
+import { GRIMOIRE_NAME } from "@/domain/features/grimoires/grimoire-name.ts";
+import type { GrimoireTemplateId } from "@/domain/features/grimoires/grimoire-template.ts";
+import { GRIMOIRE_ID, type UserId } from "@/domain/shared/ids.ts";
 import {
   changeGrimoireStatus,
   ensureLife,

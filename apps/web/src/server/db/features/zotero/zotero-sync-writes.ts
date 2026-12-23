@@ -3,8 +3,11 @@
 // (zotero-sync-begin.ts) and finishZoteroSync, outside any transaction.
 
 import { and, eq, notExists, notInArray, type SQL, sql } from "drizzle-orm";
-import type { UserId } from "@/domain/ids.ts";
-import { type SyncResult, UNAVAILABLE } from "@/domain/zotero/zotero.ts";
+import {
+  type SyncResult,
+  UNAVAILABLE,
+} from "@/domain/features/zotero/zotero.ts";
+import type { UserId } from "@/domain/shared/ids.ts";
 import { nameConflict } from "@/server/db/features/zotero/zotero-passage-names.ts";
 import {
   type LockedPassage,

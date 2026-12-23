@@ -1,4 +1,4 @@
-import type { EventCounts } from "@/domain/experience/experience.ts";
+import type { EventCounts } from "@/domain/features/experience/experience.ts";
 
 const EVENTS = ["adding", "checking-off", "writing", "slaying"] as const;
 

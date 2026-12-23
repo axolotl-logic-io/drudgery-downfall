@@ -2,9 +2,9 @@
 // Both wait for the quest, and the later one acts on what the first saved.
 import { eq } from "drizzle-orm";
 import { describe, expect, test } from "vitest";
-import type { GrimoireId } from "@/domain/ids.ts";
-import type { NamedPassageSettings } from "@/domain/passages/passage.ts";
-import type { TaskChange, TaskId } from "@/domain/passages/task.ts";
+import type { NamedPassageSettings } from "@/domain/features/passages/passage.ts";
+import type { TaskChange, TaskId } from "@/domain/features/passages/task.ts";
+import type { GrimoireId } from "@/domain/shared/ids.ts";
 import { savePassage } from "@/server/db/features/passages/passage-writes.ts";
 import { writePassageContents } from "@/server/db/features/passages/task-writes.ts";
 import { incrementTally } from "@/server/db/features/tallies/tally-writes.ts";

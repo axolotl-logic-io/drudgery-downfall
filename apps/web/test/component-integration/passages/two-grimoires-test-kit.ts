@@ -1,10 +1,10 @@
 // A task in one of its owner's two quests, for the tests that move it or its
 // passage to the other.
-import type { User } from "@/domain/accounts/user.ts";
-import type { Grimoire } from "@/domain/grimoires/grimoire.ts";
-import type { Passage } from "@/domain/passages/passage.ts";
-import type { Task } from "@/domain/passages/task.ts";
-import type { Cadence } from "@/domain/streaks/streaks.ts";
+import type { User } from "@/domain/features/accounts/user.ts";
+import type { Grimoire } from "@/domain/features/grimoires/grimoire.ts";
+import type { Passage } from "@/domain/features/passages/passage.ts";
+import type { Task } from "@/domain/features/passages/task.ts";
+import type { Cadence } from "@/domain/features/streaks/streaks.ts";
 import { requireTestCondition } from "../../support/test-condition.ts";
 import { testData } from "../../support/test-database/data-test-kit.ts";
 import { readPassages } from "../../support/test-database/page-reads-test-kit.ts";

@@ -3,18 +3,21 @@
 // check-off counts inside its period, with healing at the time it was made.
 
 import { MAX_HEALTH } from "@/data/features/health/health.ts";
-import type { EventCounts } from "@/domain/experience/experience.ts";
+import type { EventCounts } from "@/domain/features/experience/experience.ts";
 import type {
   FeedbackTotals,
   MonsterDamage,
   MonsterSlayings,
-} from "@/domain/experience/feedback-totals.ts";
-import type { DamageKinds, MonsterId } from "@/domain/fights/monsters.ts";
+} from "@/domain/features/experience/feedback-totals.ts";
+import type {
+  DamageKinds,
+  MonsterId,
+} from "@/domain/features/fights/monsters.ts";
 import type {
   ActivityEntry,
   ActivityFacts,
   ActivityReplay,
-} from "@/domain/health/health.ts";
+} from "@/domain/features/health/health.ts";
 import { experienceOf } from "@/shared/rules/experience/experience.ts";
 import { bestiaryOf } from "@/shared/rules/fights/bestiary.ts";
 import {

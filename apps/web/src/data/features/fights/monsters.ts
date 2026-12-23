@@ -2,7 +2,7 @@ import type {
   DamageKinds,
   Monster,
   Weakness,
-} from "@/domain/fights/monsters.ts";
+} from "@/domain/features/fights/monsters.ts";
 
 const MASTERY_SLAYINGS = 10;
 

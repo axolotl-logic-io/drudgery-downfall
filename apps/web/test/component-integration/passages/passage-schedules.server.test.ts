@@ -4,10 +4,10 @@
 // passages in the user's Active grimoires.
 
 import { describe, expect, test, vi } from "vitest";
-import type { User } from "@/domain/accounts/user.ts";
-import type { Grimoire } from "@/domain/grimoires/grimoire.ts";
-import type { Passage } from "@/domain/passages/passage.ts";
-import type { ScheduleRequest } from "@/domain/schedules/passage-schedule.ts";
+import type { User } from "@/domain/features/accounts/user.ts";
+import type { Grimoire } from "@/domain/features/grimoires/grimoire.ts";
+import type { Passage } from "@/domain/features/passages/passage.ts";
+import type { ScheduleRequest } from "@/domain/features/schedules/passage-schedule.ts";
 import { saveTimeZone } from "@/server/db/features/accounts/users-writes.ts";
 import { changeGrimoireStatus } from "@/server/db/features/grimoires/grimoire-writes.ts";
 import { readHome } from "@/server/db/features/home/home-reads.ts";

@@ -8,7 +8,7 @@ import type {
   Event,
   EventStanding,
   Experience,
-} from "@/domain/experience/experience.ts";
+} from "@/domain/features/experience/experience.ts";
 import { eventsByExperience } from "@/shared/rules/experience/experience.ts";
 
 const EVENTS_HEADING_ID = "events-heading";

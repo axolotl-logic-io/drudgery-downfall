@@ -1,7 +1,7 @@
 // The rows that what a sync or an import read in Zotero makes: references
 // in their order, and notes in their order under each reference.
 
-import type { WorksCitedEntry } from "@/domain/zotero/zotero.ts";
+import type { WorksCitedEntry } from "@/domain/features/zotero/zotero.ts";
 import type { ZoteroNote } from "@/server/infrastructure/zotero/zotero-library-notes.ts";
 import { noteFromHtml } from "@/shared/text/zotero/note-text.ts";
 import { plainText } from "@/shared/text/zotero/works-cited.ts";

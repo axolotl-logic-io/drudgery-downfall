@@ -25,7 +25,7 @@ import { TimeZoneForm } from "@/components/features/accounts/time-zone-form.tsx"
 import { ACCOUNT_COPY } from "@/copy/account.ts";
 import { LINK_PAGE_COPY, LOGIN_COPY } from "@/copy/login.ts";
 import { PASSAGES_COPY } from "@/copy/passages.ts";
-import type { ContinueSignInState } from "@/domain/accounts/continue-sign-in-state.ts";
+import type { ContinueSignInState } from "@/domain/features/accounts/continue-sign-in-state.ts";
 import { chooseOption } from "../../../../support/stable/combobox.browser.ts";
 import { named } from "../../../../support/stable/named.ts";
 

@@ -1,7 +1,7 @@
 // Moves of one list item: to another place in its list, or to another list.
 // Neither has an Undo. Both expire the open Redo of the lists they change.
 import { sql } from "drizzle-orm";
-import type { UserId } from "@/domain/ids.ts";
+import type { UserId } from "@/domain/shared/ids.ts";
 import { openGrimoire } from "@/server/db/features/experience/check-off-parts.ts";
 import type { Transaction } from "@/server/db/shared/client.ts";
 import {

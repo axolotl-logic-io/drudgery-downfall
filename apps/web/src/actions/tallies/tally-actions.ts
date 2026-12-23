@@ -2,10 +2,10 @@
 
 import { z } from "zod";
 import { TALLIES_COPY } from "@/copy/tallies.ts";
-import type { GrimoireActionResult } from "@/domain/grimoires/grimoire-action.ts";
-import { GRIMOIRE_ID } from "@/domain/ids.ts";
-import { TASK_ID } from "@/domain/passages/task.ts";
-import { TALLY_AMOUNT } from "@/domain/tallies/tally.ts";
+import type { GrimoireActionResult } from "@/domain/features/grimoires/grimoire-action.ts";
+import { TASK_ID } from "@/domain/features/passages/task.ts";
+import { TALLY_AMOUNT } from "@/domain/features/tallies/tally.ts";
+import { GRIMOIRE_ID } from "@/domain/shared/ids.ts";
 import { requireUser } from "@/server/auth/current-user.ts";
 import {
   incrementTally,

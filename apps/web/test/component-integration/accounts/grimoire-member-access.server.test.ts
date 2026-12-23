@@ -19,7 +19,7 @@ import { HOME_COPY } from "@/copy/home.ts";
 import { PASSAGES_COPY } from "@/copy/passages.ts";
 import { QUICK_ADD_COPY } from "@/copy/quick-add.ts";
 import { TALLIES_COPY } from "@/copy/tallies.ts";
-import type { TaskChange } from "@/domain/passages/task.ts";
+import type { TaskChange } from "@/domain/features/passages/task.ts";
 import { getGrimoire } from "@/server/db/features/grimoires/grimoire-reads.ts";
 import { localDate } from "@/shared/rules/streaks/streaks.ts";
 import { listGrimoires } from "../../support/grimoires/grimoire-list-test-kit.ts";

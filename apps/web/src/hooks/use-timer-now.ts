@@ -1,5 +1,8 @@
 import { useEffect, useState } from "react";
-import type { TimerPhase, TimerSchedule } from "@/domain/timer/schedule.ts";
+import type {
+  TimerPhase,
+  TimerSchedule,
+} from "@/domain/features/timer/schedule.ts";
 import {
   msUntilNextSecond,
   timerPhaseAt,

@@ -8,8 +8,8 @@ import {
 import { changeOutlineAction } from "@/actions/essays/essay-actions.ts";
 import { OUTLINE_PROBLEMS } from "@/components/features/essays/outline-view.ts";
 import { ESSAY_COPY as COPY } from "@/copy/essay.ts";
-import type { EssayAddress } from "@/domain/essays/essay-address.ts";
-import type { OutlineChange } from "@/domain/essays/outline.ts";
+import type { EssayAddress } from "@/domain/features/essays/essay-address.ts";
+import type { OutlineChange } from "@/domain/features/essays/outline.ts";
 import type { useNotification } from "@/hooks/use-notification.ts";
 import type { ParagraphDraft } from "@/hooks/use-paragraph-draft.ts";
 

@@ -3,7 +3,7 @@
 // same request signs up an address with no account.
 
 import { after } from "next/server";
-import type { Clock } from "@/domain/clock.ts";
+import type { Clock } from "@/domain/shared/clock.ts";
 import { clientKeyFromHeaders } from "@/server/auth/client-key.ts";
 import { emailSignInLink } from "@/server/auth/sessions.ts";
 import { countSignInLinkRequest } from "@/server/db/features/accounts/rate-limits.ts";

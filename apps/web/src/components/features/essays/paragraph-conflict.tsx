@@ -5,7 +5,7 @@ import { Button } from "@/components/ui/button.tsx";
 import { Alert } from "@/components/ui/form-message.tsx";
 import { Heading } from "@/components/ui/typography.tsx";
 import { ESSAY_COPY as COPY } from "@/copy/essay.ts";
-import type { ParagraphConflict } from "@/domain/essays/paragraph.ts";
+import type { ParagraphConflict } from "@/domain/features/essays/paragraph.ts";
 import { paragraphText } from "@/shared/text/essays/paragraph.ts";
 
 function ParagraphConflictPanel({

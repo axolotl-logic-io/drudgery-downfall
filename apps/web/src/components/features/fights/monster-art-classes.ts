@@ -1,4 +1,4 @@
-import type { Monster, MonsterId } from "@/domain/fights/monsters.ts";
+import type { Monster, MonsterId } from "@/domain/features/fights/monsters.ts";
 
 export const MONSTER_MASK: Readonly<Record<MonsterId, string>> = {
   gnome: "mask-[url(/monsters/gnome.svg)]",

@@ -2,7 +2,7 @@
 // `quests` row. folioColumns in passage-summary-reads.ts puts them together.
 import { and, eq, isNull, type SQL, sql } from "drizzle-orm";
 import { QueryBuilder } from "drizzle-orm/pg-core";
-import type { UserId } from "@/domain/ids.ts";
+import type { UserId } from "@/domain/shared/ids.ts";
 import { checkedOffOnDate } from "@/server/db/shared/grimoire-today.ts";
 import { jsonRows } from "@/server/db/shared/one-statement.ts";
 import {

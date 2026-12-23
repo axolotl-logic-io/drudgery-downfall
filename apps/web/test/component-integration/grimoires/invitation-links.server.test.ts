@@ -6,7 +6,7 @@ import { describe, expect, test, vi } from "vitest";
 import { continueSignInAction } from "@/actions/accounts/continue-sign-in.ts";
 import SignInLinkPage from "@/app/login/link/page.tsx";
 import { LINK_PAGE_COPY } from "@/copy/login.ts";
-import type { User } from "@/domain/accounts/user.ts";
+import type { User } from "@/domain/features/accounts/user.ts";
 import { currentUser } from "@/server/auth/current-user.ts";
 import { endEverySession } from "@/server/db/features/accounts/users-writes.ts";
 import { getGrimoire } from "@/server/db/features/grimoires/grimoire-reads.ts";

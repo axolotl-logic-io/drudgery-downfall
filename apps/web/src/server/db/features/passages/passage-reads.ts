@@ -2,7 +2,7 @@ import {
   PASSAGE_ID,
   PASSAGE_KIND,
   type Passage,
-} from "@/domain/passages/passage.ts";
+} from "@/domain/features/passages/passage.ts";
 import type { passages } from "@/server/db/tables/passages.ts";
 
 // The list that pages show, from its stored row.

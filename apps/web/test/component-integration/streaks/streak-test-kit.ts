@@ -1,15 +1,15 @@
 // A quest with a recurring task, its check-off history, and the instants the
 // streak tests read it at.
 import { eq } from "drizzle-orm";
-import type { User } from "@/domain/accounts/user.ts";
-import type { Grimoire } from "@/domain/grimoires/grimoire.ts";
-import type { Task } from "@/domain/passages/task.ts";
-import type { StreakGrimoire } from "@/domain/streaks/streak-grimoire.ts";
+import type { User } from "@/domain/features/accounts/user.ts";
+import type { Grimoire } from "@/domain/features/grimoires/grimoire.ts";
+import type { Task } from "@/domain/features/passages/task.ts";
+import type { StreakGrimoire } from "@/domain/features/streaks/streak-grimoire.ts";
 import type {
   Cadence,
   TaskHistory,
   TrackedTask,
-} from "@/domain/streaks/streaks.ts";
+} from "@/domain/features/streaks/streaks.ts";
 import { writePassageContents } from "@/server/db/features/passages/task-writes.ts";
 import { getDb } from "@/server/db/shared/client.ts";
 import { tasks } from "@/server/db/tables/passages.ts";

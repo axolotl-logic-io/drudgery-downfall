@@ -16,7 +16,7 @@ import {
   HOME_WIDGET,
   type HomePin,
   type HomeWidget,
-} from "@/domain/home/home-pins.ts";
+} from "@/domain/features/home/home-pins.ts";
 import { usePinSaver } from "@/hooks/use-pin-saver.ts";
 import {
   pinRows,

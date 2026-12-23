@@ -3,9 +3,9 @@
 // browser before the server saves it.
 
 import { describe, expect, test } from "vitest";
-import { PASSAGE_ID } from "@/domain/passages/passage.ts";
-import { TASK_ID } from "@/domain/passages/task.ts";
-import type { TallyGrimoire } from "@/domain/tallies/tally.ts";
+import { PASSAGE_ID } from "@/domain/features/passages/passage.ts";
+import { TASK_ID } from "@/domain/features/passages/task.ts";
+import type { TallyGrimoire } from "@/domain/features/tallies/tally.ts";
 import { TALLY_DAYS } from "@/shared/constants/tallies.ts";
 import { tallyDays, withTallyChange } from "@/shared/rules/tallies/tally.ts";
 import {

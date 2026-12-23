@@ -5,7 +5,7 @@
 // Only the browser imports this module's players.
 import { z } from "zod";
 import { EVENT_KIND_WEIGHTS } from "@/data/features/experience/experience.ts";
-import type { SoundKind } from "@/domain/sounds/sound-kinds.ts";
+import type { SoundKind } from "@/domain/features/sounds/sound-kinds.ts";
 import {
   createBrowserPreferences,
   parsePreferenceJson,

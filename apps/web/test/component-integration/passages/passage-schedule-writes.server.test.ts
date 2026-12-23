@@ -1,10 +1,10 @@
 // What changing a passage's schedules sends to the database.
 import { describe, expect, test } from "vitest";
-import type { PassageId } from "@/domain/passages/passage.ts";
+import type { PassageId } from "@/domain/features/passages/passage.ts";
 import type {
   PassageSchedule,
   ScheduleRequest,
-} from "@/domain/schedules/passage-schedule.ts";
+} from "@/domain/features/schedules/passage-schedule.ts";
 import { readPassageSchedules } from "@/server/db/features/schedules/passage-schedule-reads.ts";
 import {
   removePassageSchedule,

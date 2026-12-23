@@ -3,9 +3,9 @@
 import { and, eq, sql } from "drizzle-orm";
 import { describe, expect, test } from "vitest";
 import { removeEssayAction } from "@/actions/essays/essay-actions.ts";
-import type { User } from "@/domain/accounts/user.ts";
-import type { EssayAddress } from "@/domain/essays/essay-address.ts";
-import type { ParagraphResult } from "@/domain/essays/paragraph.ts";
+import type { User } from "@/domain/features/accounts/user.ts";
+import type { EssayAddress } from "@/domain/features/essays/essay-address.ts";
+import type { ParagraphResult } from "@/domain/features/essays/paragraph.ts";
 import { changeOutline } from "@/server/db/features/essays/essay-writes.ts";
 import { saveParagraph } from "@/server/db/features/essays/paragraph-writes.ts";
 import { removeZoteroPassage } from "@/server/db/features/zotero/zotero-passage-writes.ts";

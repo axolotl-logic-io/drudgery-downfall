@@ -5,7 +5,7 @@
 // test/support/test-database/rate-limit-test-kit.ts.
 
 import { and, eq, like, sql } from "drizzle-orm";
-import type { UserId } from "@/domain/ids.ts";
+import type { UserId } from "@/domain/shared/ids.ts";
 import { SIGN_IN_LINK_PREFIX } from "@/server/auth/better-auth.ts";
 import { getDb } from "@/server/db/shared/client.ts";
 import { verifications } from "@/server/db/tables/sessions.ts";

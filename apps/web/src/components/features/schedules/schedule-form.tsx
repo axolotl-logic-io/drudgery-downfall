@@ -11,7 +11,7 @@ import {
   SCHEDULE_REQUEST,
   type ScheduleColor,
   type ScheduleRequest,
-} from "@/domain/schedules/passage-schedule.ts";
+} from "@/domain/features/schedules/passage-schedule.ts";
 import { SCHEDULE_COLORS } from "@/shared/constants/schedules.ts";
 import { scheduleColor } from "@/shared/rules/schedules/passage-schedule.ts";
 import {

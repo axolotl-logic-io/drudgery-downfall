@@ -1,11 +1,11 @@
 import type { Locator, Page } from "@playwright/test";
 import { eq } from "drizzle-orm";
 import { HOME_COPY } from "@/copy/home.ts";
-import type { User } from "@/domain/accounts/user.ts";
-import type { Grimoire } from "@/domain/grimoires/grimoire.ts";
-import type { PassageId } from "@/domain/passages/passage.ts";
-import type { Task } from "@/domain/passages/task.ts";
-import type { Cadence, LocalDate } from "@/domain/streaks/streaks.ts";
+import type { User } from "@/domain/features/accounts/user.ts";
+import type { Grimoire } from "@/domain/features/grimoires/grimoire.ts";
+import type { PassageId } from "@/domain/features/passages/passage.ts";
+import type { Task } from "@/domain/features/passages/task.ts";
+import type { Cadence, LocalDate } from "@/domain/features/streaks/streaks.ts";
 import { saveTimeZone } from "@/server/db/features/accounts/users-writes.ts";
 import { getDb } from "@/server/db/shared/client.ts";
 import { tasks } from "@/server/db/tables/passages.ts";

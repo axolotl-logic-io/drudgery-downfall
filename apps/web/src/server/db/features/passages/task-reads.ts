@@ -2,8 +2,8 @@
 import { and, eq, type SQL } from "drizzle-orm";
 import { QueryBuilder } from "drizzle-orm/pg-core";
 import { z } from "zod";
-import type { UserId } from "@/domain/ids.ts";
-import { TASK_ID, type Task } from "@/domain/passages/task.ts";
+import { TASK_ID, type Task } from "@/domain/features/passages/task.ts";
+import type { UserId } from "@/domain/shared/ids.ts";
 import { CHECKED_OFF_NOW } from "@/server/db/shared/grimoire-today.ts";
 import { namedColumns } from "@/server/db/shared/json-columns.ts";
 import { JSON_INSTANT, jsonRows } from "@/server/db/shared/one-statement.ts";

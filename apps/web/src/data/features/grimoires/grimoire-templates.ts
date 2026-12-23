@@ -1,5 +1,5 @@
-import type { GrimoireTemplate } from "@/domain/grimoires/grimoire-template.ts";
-import type { PassageSettings } from "@/domain/passages/passage.ts";
+import type { GrimoireTemplate } from "@/domain/features/grimoires/grimoire-template.ts";
+import type { PassageSettings } from "@/domain/features/passages/passage.ts";
 
 const STARTING_TASKS_NAME = "Tasks";
 // The name older Lives gave that passage, which stays in their data.

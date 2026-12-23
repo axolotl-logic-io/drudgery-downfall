@@ -3,7 +3,7 @@
 // for it, so no test sleeps.
 import { and, eq, sql } from "drizzle-orm";
 import { vi } from "vitest";
-import type { GrimoireId, UserId } from "@/domain/ids.ts";
+import type { GrimoireId, UserId } from "@/domain/shared/ids.ts";
 import {
   getDb,
   inTransaction,

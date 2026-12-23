@@ -2,8 +2,8 @@
 // that colors the header now. Home shows today's with their tasks
 // (src/shared/rules/schedules/today-passages.ts).
 
-import type { UserId } from "@/domain/ids.ts";
-import type { ScheduleColor } from "@/domain/schedules/passage-schedule.ts";
+import type { ScheduleColor } from "@/domain/features/schedules/passage-schedule.ts";
+import type { UserId } from "@/domain/shared/ids.ts";
 import type { ScheduledPassage } from "@/server/db/features/schedules/scheduled-passages.ts";
 import { readShell } from "@/server/db/features/shell/shell-reads.ts";
 import { systemNow } from "@/shared/clock.ts";

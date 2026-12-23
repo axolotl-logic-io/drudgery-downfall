@@ -1,7 +1,7 @@
 import { eq } from "drizzle-orm";
-import type { HomePinChange } from "@/domain/home/home-pins.ts";
-import type { UserId } from "@/domain/ids.ts";
-import type { PinResult } from "@/domain/pins.ts";
+import type { HomePinChange } from "@/domain/features/home/home-pins.ts";
+import type { UserId } from "@/domain/shared/ids.ts";
+import type { PinResult } from "@/domain/shared/pins.ts";
 import { expireOwnRead } from "@/server/db/shared/read-cache.ts";
 import { writeTransaction } from "@/server/db/shared/write-transaction.ts";
 import { users } from "@/server/db/tables/users.ts";

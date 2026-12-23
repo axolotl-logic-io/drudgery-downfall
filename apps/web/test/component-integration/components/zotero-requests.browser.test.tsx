@@ -23,7 +23,7 @@ import { ZoteroSetupPanel } from "@/components/features/zotero/zotero-setup.tsx"
 import { GRIMOIRE_OVERVIEW_COPY } from "@/copy/grimoire-overview.ts";
 import { PASSAGES_COPY } from "@/copy/passages.ts";
 import { ZOTERO_COPY } from "@/copy/zotero.ts";
-import type { ZoteroSetup } from "@/domain/zotero/zotero-setup.ts";
+import type { ZoteroSetup } from "@/domain/features/zotero/zotero-setup.ts";
 import { plainText } from "@/shared/text/zotero/works-cited.ts";
 import { grimoireIdFixture } from "../../support/id-fixtures.ts";
 import { named } from "../../support/stable/named.ts";

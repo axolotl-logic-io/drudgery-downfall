@@ -13,7 +13,7 @@ import { Notice } from "@/components/ui/form-message.tsx";
 import { Stack } from "@/components/ui/stack.tsx";
 import { TextLink } from "@/components/ui/typography.tsx";
 import { FIGHTS_COPY } from "@/copy/fights.ts";
-import type { MonsterId } from "@/domain/fights/monsters.ts";
+import type { MonsterId } from "@/domain/features/fights/monsters.ts";
 import {
   useGrimoireAction,
   useGrimoireActionNotification,

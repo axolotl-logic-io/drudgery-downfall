@@ -1,9 +1,9 @@
 "use server";
 
 import { pinAction } from "@/actions/shared/pin-action.ts";
-import { HOME_WIDGET } from "@/domain/home/home-pins.ts";
-import { pinChange } from "@/domain/passages/passage-pin-layout.ts";
-import type { PinActionResult } from "@/domain/pins.ts";
+import { HOME_WIDGET } from "@/domain/features/home/home-pins.ts";
+import { pinChange } from "@/domain/features/passages/passage-pin-layout.ts";
+import type { PinActionResult } from "@/domain/shared/pins.ts";
 import { requireUser } from "@/server/auth/current-user.ts";
 import { changeHomePins } from "@/server/db/features/home/home-pin-writes.ts";
 

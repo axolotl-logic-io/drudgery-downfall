@@ -4,9 +4,9 @@
 
 import { and, eq, sql } from "drizzle-orm";
 import { formatCount } from "@/copy/count.ts";
-import type { UserId } from "@/domain/ids.ts";
-import { NOTE_TEXT } from "@/domain/notes/plain-note.ts";
-import type { ZoteroNoteId } from "@/domain/zotero/zotero.ts";
+import { NOTE_TEXT } from "@/domain/features/notes/plain-note.ts";
+import type { ZoteroNoteId } from "@/domain/features/zotero/zotero.ts";
+import type { UserId } from "@/domain/shared/ids.ts";
 import {
   editReference,
   type LockedReference,

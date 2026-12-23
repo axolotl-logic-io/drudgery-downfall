@@ -4,7 +4,7 @@ import {
   OutlineDock,
   OutlineTotals,
 } from "@/components/features/essays/outline-controls.tsx";
-import type { NodeId, OutlineNode } from "@/domain/essays/outline.ts";
+import type { NodeId, OutlineNode } from "@/domain/features/essays/outline.ts";
 import preview from "../../../../.storybook/preview.tsx";
 import { ADDRESS, CURRENT_ID, NODES } from "../../../fixtures/essays.ts";
 

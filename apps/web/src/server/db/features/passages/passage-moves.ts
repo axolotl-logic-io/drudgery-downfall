@@ -4,7 +4,7 @@
 // second reads what it needs, checks it and saves everything, because the
 // first can't see what another write saved while it waited.
 import { type SQL, sql } from "drizzle-orm";
-import type { GrimoireId, UserId } from "@/domain/ids.ts";
+import type { GrimoireId, UserId } from "@/domain/shared/ids.ts";
 import { openGrimoire } from "@/server/db/features/experience/check-off-parts.ts";
 import type { Transaction } from "@/server/db/shared/client.ts";
 import { CHECKED_OFF_NOW } from "@/server/db/shared/grimoire-today.ts";

@@ -1,6 +1,6 @@
-import type { ParagraphTarget } from "@/domain/essays/paragraph.ts";
-import type { GrimoireView } from "@/domain/grimoires/grimoire-view.ts";
-import { PASSAGE_ID } from "@/domain/passages/passage.ts";
+import type { ParagraphTarget } from "@/domain/features/essays/paragraph.ts";
+import type { GrimoireView } from "@/domain/features/grimoires/grimoire-view.ts";
+import { PASSAGE_ID } from "@/domain/features/passages/passage.ts";
 import { parseParagraphTarget } from "@/shared/text/essays/paragraph.ts";
 
 type SearchParameters = Readonly<Record<string, unknown>>;

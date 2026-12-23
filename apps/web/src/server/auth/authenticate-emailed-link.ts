@@ -1,4 +1,4 @@
-import type { GrimoireId, UserId } from "@/domain/ids.ts";
+import type { GrimoireId, UserId } from "@/domain/shared/ids.ts";
 import { signInAs, signInWithLink } from "@/server/auth/sessions.ts";
 import {
   completeSignIn,

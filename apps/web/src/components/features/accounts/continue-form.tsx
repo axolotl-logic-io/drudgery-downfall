@@ -16,7 +16,7 @@ import { Alert } from "@/components/ui/form-message.tsx";
 import { Stack } from "@/components/ui/stack.tsx";
 import { ACCOUNT_COPY } from "@/copy/account.ts";
 import { LINK_PAGE_COPY } from "@/copy/login.ts";
-import type { ContinueSignInState } from "@/domain/accounts/continue-sign-in-state.ts";
+import type { ContinueSignInState } from "@/domain/features/accounts/continue-sign-in-state.ts";
 import { useFormAction } from "@/hooks/use-form-action.ts";
 import { USER_NAME_MAX_LENGTH } from "@/shared/constants/accounts.ts";
 import { SIGN_IN_DESTINATION_PARAMETER } from "@/shared/constants/routes.ts";

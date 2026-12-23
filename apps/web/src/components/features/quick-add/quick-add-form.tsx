@@ -19,12 +19,12 @@ import { SelectField } from "@/components/ui/field.tsx";
 import { FieldHint } from "@/components/ui/field-hint.tsx";
 import { Stack } from "@/components/ui/stack.tsx";
 import { QUICK_ADD_COPY } from "@/copy/quick-add.ts";
-import type { GrimoireActionResult } from "@/domain/grimoires/grimoire-action.ts";
+import type { GrimoireActionResult } from "@/domain/features/grimoires/grimoire-action.ts";
 import type {
   QuickAddGrimoire,
   QuickAddRequest,
-} from "@/domain/passages/quick-add.ts";
-import type { SavedPassageChange } from "@/domain/passages/task.ts";
+} from "@/domain/features/passages/quick-add.ts";
+import type { SavedPassageChange } from "@/domain/features/passages/task.ts";
 import { useGrimoireAction } from "@/hooks/use-grimoire-action.ts";
 import { useNotification } from "@/hooks/use-notification.ts";
 import { usePassageChangeAction } from "@/hooks/use-passage-changes.ts";

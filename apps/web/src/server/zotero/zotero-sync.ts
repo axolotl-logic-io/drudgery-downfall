@@ -4,13 +4,13 @@
 // what it found and did
 // (src/server/db/features/zotero/zotero-sync-writes.ts).
 
-import type { Clock } from "@/domain/clock.ts";
-import type { GrimoireId, UserId } from "@/domain/ids.ts";
 import type {
   PassageId,
   PassageNameConflict,
-} from "@/domain/passages/passage.ts";
-import type { SyncProblem } from "@/domain/zotero/zotero.ts";
+} from "@/domain/features/passages/passage.ts";
+import type { SyncProblem } from "@/domain/features/zotero/zotero.ts";
+import type { Clock } from "@/domain/shared/clock.ts";
+import type { GrimoireId, UserId } from "@/domain/shared/ids.ts";
 import { endZoteroConnection } from "@/server/db/features/zotero/zotero-connection-writes.ts";
 import type { ZoteroConnectionKey } from "@/server/db/features/zotero/zotero-key-reads.ts";
 import { insertZoteroPassage } from "@/server/db/features/zotero/zotero-passage-writes.ts";

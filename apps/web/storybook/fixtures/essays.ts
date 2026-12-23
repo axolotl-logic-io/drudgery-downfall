@@ -1,10 +1,13 @@
-import type { Citation, CitationCollection } from "@/domain/essays/citation.ts";
-import type { EssayAddress } from "@/domain/essays/essay-address.ts";
-import { NODE_ID, type OutlineNode } from "@/domain/essays/outline.ts";
-import type { ParagraphView } from "@/domain/essays/paragraph.ts";
-import { GRIMOIRE_ID } from "@/domain/ids.ts";
-import { PASSAGE_ID } from "@/domain/passages/passage.ts";
-import { ZOTERO_REFERENCE_ID } from "@/domain/zotero/zotero.ts";
+import type {
+  Citation,
+  CitationCollection,
+} from "@/domain/features/essays/citation.ts";
+import type { EssayAddress } from "@/domain/features/essays/essay-address.ts";
+import { NODE_ID, type OutlineNode } from "@/domain/features/essays/outline.ts";
+import type { ParagraphView } from "@/domain/features/essays/paragraph.ts";
+import { PASSAGE_ID } from "@/domain/features/passages/passage.ts";
+import { ZOTERO_REFERENCE_ID } from "@/domain/features/zotero/zotero.ts";
+import { GRIMOIRE_ID } from "@/domain/shared/ids.ts";
 
 // Shared essay data for the stories of the essay outline and paragraph
 // editor parts.

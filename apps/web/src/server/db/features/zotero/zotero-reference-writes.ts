@@ -3,9 +3,9 @@
 // place in the list.
 
 import { and, eq, exists, sql } from "drizzle-orm";
-import type { GrimoireId, UserId } from "@/domain/ids.ts";
-import type { PassageId } from "@/domain/passages/passage.ts";
-import type { ZoteroReferenceId } from "@/domain/zotero/zotero.ts";
+import type { PassageId } from "@/domain/features/passages/passage.ts";
+import type { ZoteroReferenceId } from "@/domain/features/zotero/zotero.ts";
+import type { GrimoireId, UserId } from "@/domain/shared/ids.ts";
 import type { ReferenceRow } from "@/server/db/features/zotero/zotero-passage-reads.ts";
 import type { Transaction } from "@/server/db/shared/client.ts";
 import {

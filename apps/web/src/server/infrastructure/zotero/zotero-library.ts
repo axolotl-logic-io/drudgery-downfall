@@ -3,7 +3,7 @@
 // entries and tags. The items' notes are in zotero-library-notes.ts.
 
 import { z } from "zod";
-import type { WorksCitedEntry } from "@/domain/zotero/zotero.ts";
+import type { WorksCitedEntry } from "@/domain/features/zotero/zotero.ts";
 import {
   allPages,
   apiJson,

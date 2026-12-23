@@ -1,6 +1,9 @@
 import { describe, expect, test } from "vitest";
-import { PASSAGE_ID, type PassageId } from "@/domain/passages/passage.ts";
-import type { PassagePin } from "@/domain/passages/passage-pin-layout.ts";
+import {
+  PASSAGE_ID,
+  type PassageId,
+} from "@/domain/features/passages/passage.ts";
+import type { PassagePin } from "@/domain/features/passages/passage-pin-layout.ts";
 import {
   pinRows,
   withPinChange,
@@ -86,7 +89,7 @@ describe("use_case_pin_passages: tile placements", () => {
     { edge: "left", rows: [[QUOTES, TASKS], [IDEAS], [DATES]] },
     { edge: "right", rows: [[TASKS, QUOTES], [IDEAS], [DATES]] },
   ] satisfies readonly {
-    readonly edge: import("@/domain/passages/passage-pin-layout.ts").PinEdge;
+    readonly edge: import("@/domain/features/passages/passage-pin-layout.ts").PinEdge;
     readonly rows: readonly (readonly PassageId[])[];
   }[])("places a scroll $edge its target", ({ edge, rows }) => {
     const arranged = withPinChange(pins(TASKS, IDEAS, QUOTES, DATES), {

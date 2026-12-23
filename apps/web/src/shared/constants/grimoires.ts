@@ -1,4 +1,4 @@
-import type { MoveGrimoire } from "@/domain/passages/move-choices.ts";
+import type { MoveGrimoire } from "@/domain/features/passages/move-choices.ts";
 
 const NO_MOVE_GRIMOIRES: readonly MoveGrimoire[] = [];
 

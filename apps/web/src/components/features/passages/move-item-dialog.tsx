@@ -14,9 +14,9 @@ import { FormDialog } from "@/components/ui/form-dialog.tsx";
 import { Alert } from "@/components/ui/form-message.tsx";
 import { Stack } from "@/components/ui/stack.tsx";
 import { PASSAGES_COPY } from "@/copy/passages.ts";
-import type { GrimoireId } from "@/domain/ids.ts";
-import type { MovePassage } from "@/domain/passages/move-choices.ts";
-import type { Task } from "@/domain/passages/task.ts";
+import type { MovePassage } from "@/domain/features/passages/move-choices.ts";
+import type { Task } from "@/domain/features/passages/task.ts";
+import type { GrimoireId } from "@/domain/shared/ids.ts";
 import type { ItemMoveDialogProps } from "@/hooks/use-item-move.ts";
 
 function taskHint(

@@ -10,12 +10,12 @@ import {
 import { z } from "zod";
 import { startCurrentTimerAction } from "@/actions/timer/current-timer-actions.ts";
 import { TIMER_COPY } from "@/copy/timer.ts";
-import { USER_ID, type UserId } from "@/domain/ids.ts";
 import {
   CURRENT_TIMER,
   type CurrentTimer,
-} from "@/domain/timer/current-timer.ts";
-import type { TimerSchedule } from "@/domain/timer/schedule.ts";
+} from "@/domain/features/timer/current-timer.ts";
+import type { TimerSchedule } from "@/domain/features/timer/schedule.ts";
+import { USER_ID, type UserId } from "@/domain/shared/ids.ts";
 import { TimerContext } from "@/hooks/use-account-timer.ts";
 import { useNotification } from "@/hooks/use-notification.ts";
 import { useTimerNow } from "@/hooks/use-timer-now.ts";

@@ -4,8 +4,8 @@
 // quest and a multi-user one often have the same name.
 
 import { type SQL, sql } from "drizzle-orm";
-import type { GrimoireSharing } from "@/domain/grimoires/membership.ts";
-import type { UserId } from "@/domain/ids.ts";
+import type { GrimoireSharing } from "@/domain/features/grimoires/membership.ts";
+import type { UserId } from "@/domain/shared/ids.ts";
 import { grimoireMembers } from "@/server/db/tables/grimoire-members.ts";
 import { quests } from "@/server/db/tables/grimoires.ts";
 import { users } from "@/server/db/tables/users.ts";

@@ -1,12 +1,12 @@
 // Essays for server tests, and the lock that holds up their writes.
 import { eq } from "drizzle-orm";
-import type { User } from "@/domain/accounts/user.ts";
-import type { EssayAddress } from "@/domain/essays/essay-address.ts";
+import type { User } from "@/domain/features/accounts/user.ts";
+import type { EssayAddress } from "@/domain/features/essays/essay-address.ts";
 import type {
   ParagraphResult,
   ParagraphView,
-} from "@/domain/essays/paragraph.ts";
-import type { GrimoireId, UserId } from "@/domain/ids.ts";
+} from "@/domain/features/essays/paragraph.ts";
+import type { GrimoireId, UserId } from "@/domain/shared/ids.ts";
 import { saveParagraph } from "@/server/db/features/essays/paragraph-writes.ts";
 import { savePassage } from "@/server/db/features/passages/passage-writes.ts";
 import type { Transaction } from "@/server/db/shared/client.ts";

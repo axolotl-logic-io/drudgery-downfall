@@ -5,7 +5,7 @@ import { Icon } from "@/components/ui/icon.tsx";
 import { mergeClasses } from "@/components/ui/merge-classes.ts";
 import { Heading } from "@/components/ui/typography.tsx";
 import { FIGHTS_COPY } from "@/copy/fights.ts";
-import type { Monster } from "@/domain/fights/monsters.ts";
+import type { Monster } from "@/domain/features/fights/monsters.ts";
 
 function MonsterAttackStat({
   monster,

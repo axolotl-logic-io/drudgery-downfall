@@ -14,7 +14,7 @@ import { TextField } from "@/components/ui/field.tsx";
 import { Stack } from "@/components/ui/stack.tsx";
 import { ACCOUNT_COPY } from "@/copy/account.ts";
 import { PASSAGES_COPY } from "@/copy/passages.ts";
-import type { SetNameState } from "@/domain/accounts/set-name-state.ts";
+import type { SetNameState } from "@/domain/features/accounts/set-name-state.ts";
 import { useFormAction } from "@/hooks/use-form-action.ts";
 import { useNotification } from "@/hooks/use-notification.ts";
 import { USER_NAME_MAX_LENGTH } from "@/shared/constants/accounts.ts";

@@ -3,7 +3,7 @@
 
 import { eq, type SQL, sql } from "drizzle-orm";
 import type { WithSubquery } from "drizzle-orm/subquery";
-import type { UserId } from "@/domain/ids.ts";
+import type { UserId } from "@/domain/shared/ids.ts";
 import { lifeParts } from "@/server/db/features/grimoires/grimoire-writes.ts";
 import type { Transaction } from "@/server/db/shared/client.ts";
 import {

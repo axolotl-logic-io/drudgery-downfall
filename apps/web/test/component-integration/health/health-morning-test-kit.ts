@@ -2,10 +2,10 @@
 // Badlands fight tests, and the check-offs the tests make in it.
 
 import { eq } from "drizzle-orm";
-import type { User } from "@/domain/accounts/user.ts";
-import type { Grimoire } from "@/domain/grimoires/grimoire.ts";
-import type { PassageId } from "@/domain/passages/passage.ts";
-import type { Task } from "@/domain/passages/task.ts";
+import type { User } from "@/domain/features/accounts/user.ts";
+import type { Grimoire } from "@/domain/features/grimoires/grimoire.ts";
+import type { PassageId } from "@/domain/features/passages/passage.ts";
+import type { Task } from "@/domain/features/passages/task.ts";
 import { writePassageContents } from "@/server/db/features/passages/task-writes.ts";
 import { markTaskPeriod } from "@/server/db/features/streaks/streak-writes.ts";
 import { getDb } from "@/server/db/shared/client.ts";

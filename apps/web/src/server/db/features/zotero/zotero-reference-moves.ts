@@ -2,9 +2,9 @@
 // quest may change.
 
 import { and, eq, ne, sql } from "drizzle-orm";
-import type { UserId } from "@/domain/ids.ts";
-import type { PassageId } from "@/domain/passages/passage.ts";
-import type { ZoteroReferenceId } from "@/domain/zotero/zotero.ts";
+import type { PassageId } from "@/domain/features/passages/passage.ts";
+import type { ZoteroReferenceId } from "@/domain/features/zotero/zotero.ts";
+import type { UserId } from "@/domain/shared/ids.ts";
 import type { ReferenceAddress } from "@/server/db/features/zotero/zotero-reference-writes.ts";
 import type { Transaction } from "@/server/db/shared/client.ts";
 import {

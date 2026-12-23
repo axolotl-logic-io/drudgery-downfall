@@ -8,7 +8,7 @@
 // or decline it (src/server/db/features/grimoires/invitation-answers.ts).
 
 import { and, eq, sql } from "drizzle-orm";
-import type { GrimoireId, UserId } from "@/domain/ids.ts";
+import type { GrimoireId, UserId } from "@/domain/shared/ids.ts";
 import { lockGrimoires } from "@/server/db/shared/grimoire-write-lock.ts";
 import {
   grimoireInvitationOpenTo,

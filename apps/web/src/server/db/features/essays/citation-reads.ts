@@ -5,13 +5,13 @@ import type {
   Citation,
   CitationCollection,
   CitationReference,
-} from "@/domain/essays/citation.ts";
-import type { UserId } from "@/domain/ids.ts";
-import { PASSAGE_ID } from "@/domain/passages/passage.ts";
+} from "@/domain/features/essays/citation.ts";
+import { PASSAGE_ID } from "@/domain/features/passages/passage.ts";
 import {
   WORKS_CITED_ENTRY,
   ZOTERO_REFERENCE_ID,
-} from "@/domain/zotero/zotero.ts";
+} from "@/domain/features/zotero/zotero.ts";
+import type { UserId } from "@/domain/shared/ids.ts";
 import { jsonObject, namedColumns } from "@/server/db/shared/json-columns.ts";
 import { jsonRows } from "@/server/db/shared/one-statement.ts";
 import { passageOpenTo } from "@/server/db/shared/owner-scope.ts";

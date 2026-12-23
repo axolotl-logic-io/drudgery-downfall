@@ -6,7 +6,7 @@
 // is kept until the next midnight of the quests it reads
 // (src/server/db/shared/grimoire-today.ts).
 import { eq, inArray, or, type SQL, type SQLWrapper, sql } from "drizzle-orm";
-import type { GrimoireId, UserId } from "@/domain/ids.ts";
+import type { GrimoireId, UserId } from "@/domain/shared/ids.ts";
 import { getDb } from "@/server/db/shared/client.ts";
 import {
   grimoireOpenTo,

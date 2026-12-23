@@ -9,8 +9,8 @@ import {
   PASSAGE_ID,
   type Passage,
   type PassageKind,
-} from "@/domain/passages/passage.ts";
-import { TASK_ID, type Task } from "@/domain/passages/task.ts";
+} from "@/domain/features/passages/passage.ts";
+import { TASK_ID, type Task } from "@/domain/features/passages/task.ts";
 import { holdAction } from "../../../../support/hold-action-test-kit.ts";
 import { newPassageKindName } from "../../../../support/parts/new-list/names.ts";
 import { named } from "../../../../support/stable/named.ts";

@@ -1,5 +1,5 @@
-import type { TimerSchedule } from "@/domain/timer/schedule.ts";
-import type { FollowedTimer } from "@/domain/timer/sprints.ts";
+import type { TimerSchedule } from "@/domain/features/timer/schedule.ts";
+import type { FollowedTimer } from "@/domain/features/timer/sprints.ts";
 
 function isSameSchedule(a: TimerSchedule, b: TimerSchedule): boolean {
   return (

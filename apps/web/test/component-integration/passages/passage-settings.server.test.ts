@@ -1,7 +1,7 @@
 import { describe, expect, test } from "vitest";
 import { savePassageAction } from "@/actions/passages/passage-actions.ts";
 import { changeTaskAction } from "@/actions/passages/task-actions.ts";
-import type { Passage } from "@/domain/passages/passage.ts";
+import type { Passage } from "@/domain/features/passages/passage.ts";
 import { requireTestCondition } from "../../support/test-condition.ts";
 import { testData } from "../../support/test-database/data-test-kit.ts";
 import { readExperience } from "../../support/test-database/experience-test-kit.ts";

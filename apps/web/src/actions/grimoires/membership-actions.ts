@@ -2,10 +2,10 @@
 
 import { z } from "zod";
 import { GRIMOIRE_MEMBERS_COPY } from "@/copy/grimoire-members.ts";
-import { EMAIL_FIELD } from "@/domain/accounts/email.ts";
-import type { GrimoireActionResult } from "@/domain/grimoires/grimoire-action.ts";
-import type { MembershipResult } from "@/domain/grimoires/membership.ts";
-import { GRIMOIRE_ID, USER_ID } from "@/domain/ids.ts";
+import { EMAIL_FIELD } from "@/domain/features/accounts/email.ts";
+import type { GrimoireActionResult } from "@/domain/features/grimoires/grimoire-action.ts";
+import type { MembershipResult } from "@/domain/features/grimoires/membership.ts";
+import { GRIMOIRE_ID, USER_ID } from "@/domain/shared/ids.ts";
 import { requireUser } from "@/server/auth/current-user.ts";
 import { linkOrigin } from "@/server/auth/emailed-link.ts";
 import { answerInvitation } from "@/server/db/features/grimoires/invitation-answers.ts";

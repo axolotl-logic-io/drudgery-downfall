@@ -6,13 +6,20 @@ import { draftOf } from "@/actions/shared/form-draft.ts";
 import { refuseAppError } from "@/actions/shared/refuse-app-error.ts";
 import { PASSAGES_COPY } from "@/copy/passages.ts";
 import { ZOTERO_COPY } from "@/copy/zotero.ts";
-import { GRIMOIRE_ID, type GrimoireId, type UserId } from "@/domain/ids.ts";
-import { PASSAGE_ID, PASSAGE_WORD } from "@/domain/passages/passage.ts";
+import {
+  PASSAGE_ID,
+  PASSAGE_WORD,
+} from "@/domain/features/passages/passage.ts";
 import {
   CHECKMARK_TAG,
   SYNC_PROBLEM,
   ZOTERO_KEY,
-} from "@/domain/zotero/zotero.ts";
+} from "@/domain/features/zotero/zotero.ts";
+import {
+  GRIMOIRE_ID,
+  type GrimoireId,
+  type UserId,
+} from "@/domain/shared/ids.ts";
 import { requireUser } from "@/server/auth/current-user.ts";
 import { linkOrigin } from "@/server/auth/emailed-link.ts";
 import { getGrimoire } from "@/server/db/features/grimoires/grimoire-reads.ts";

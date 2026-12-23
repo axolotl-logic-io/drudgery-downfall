@@ -3,7 +3,7 @@ import {
   type GrimoireId,
   USER_ID,
   type UserId,
-} from "@/domain/ids.ts";
+} from "@/domain/shared/ids.ts";
 
 // The value as a lowercase UserId, or undefined unless it is a canonical
 // UUID.

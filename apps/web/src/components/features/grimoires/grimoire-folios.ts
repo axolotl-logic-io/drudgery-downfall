@@ -2,12 +2,12 @@
 // Overview shows it, or what a search found.
 
 import type { PassageSummary } from "@/components/features/passages/passage-summary.ts";
-import type { GrimoireListEntry } from "@/domain/grimoires/grimoire-list.ts";
-import type { GrimoirePin } from "@/domain/grimoires/grimoire-pin.ts";
-import type { GrimoireSearch } from "@/domain/grimoires/grimoire-search.ts";
-import type { GrimoireId } from "@/domain/ids.ts";
-import type { PassageId } from "@/domain/passages/passage.ts";
-import type { TallyGrimoire } from "@/domain/tallies/tally.ts";
+import type { GrimoireListEntry } from "@/domain/features/grimoires/grimoire-list.ts";
+import type { GrimoirePin } from "@/domain/features/grimoires/grimoire-pin.ts";
+import type { GrimoireSearch } from "@/domain/features/grimoires/grimoire-search.ts";
+import type { PassageId } from "@/domain/features/passages/passage.ts";
+import type { TallyGrimoire } from "@/domain/features/tallies/tally.ts";
+import type { GrimoireId } from "@/domain/shared/ids.ts";
 
 interface GrimoireFolio {
   readonly id: GrimoireId;

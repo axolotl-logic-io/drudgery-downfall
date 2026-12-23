@@ -2,8 +2,8 @@
 import { and, asc, desc, eq, type SQL, sql } from "drizzle-orm";
 import { alias, QueryBuilder } from "drizzle-orm/pg-core";
 import { z } from "zod";
-import type { PendingGrimoire } from "@/domain/grimoires/membership.ts";
-import { GRIMOIRE_ID, type UserId } from "@/domain/ids.ts";
+import type { PendingGrimoire } from "@/domain/features/grimoires/membership.ts";
+import { GRIMOIRE_ID, type UserId } from "@/domain/shared/ids.ts";
 import { namedColumns } from "@/server/db/shared/json-columns.ts";
 import { JSON_INSTANT, jsonRows } from "@/server/db/shared/one-statement.ts";
 import {

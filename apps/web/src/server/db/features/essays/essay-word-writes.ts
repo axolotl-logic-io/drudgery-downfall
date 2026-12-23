@@ -1,6 +1,6 @@
 import { eq, type SQL, type SQLWrapper, sql } from "drizzle-orm";
 import { WORDS_PER_EXPERIENCE } from "@/data/features/experience/experience.ts";
-import type { NodeId } from "@/domain/essays/outline.ts";
+import type { NodeId } from "@/domain/features/essays/outline.ts";
 import type { EssayWrite } from "@/server/db/features/essays/essay-scope.ts";
 import { databaseInstant } from "@/server/db/shared/database-clock.ts";
 import { dateInTimeZone } from "@/server/db/shared/grimoire-today.ts";

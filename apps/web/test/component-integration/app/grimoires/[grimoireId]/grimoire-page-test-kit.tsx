@@ -4,7 +4,10 @@
 // calls it.
 import { render } from "vitest-browser-react";
 import GrimoirePage from "@/app/grimoires/[grimoireId]/page.tsx";
-import { PASSAGE_ID, type Passage } from "@/domain/passages/passage.ts";
+import {
+  PASSAGE_ID,
+  type Passage,
+} from "@/domain/features/passages/passage.ts";
 import {
   LAPTOP_VIEWPORT,
   setViewport,

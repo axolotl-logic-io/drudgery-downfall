@@ -17,10 +17,10 @@
 import { and, asc, eq, inArray, or, type SQL, sql } from "drizzle-orm";
 import type { WithSubqueryWithSelection } from "drizzle-orm/pg-core";
 import type { z } from "zod";
-import type { GrimoireId, UserId } from "@/domain/ids.ts";
-import type { PassageId } from "@/domain/passages/passage.ts";
-import type { TaskId } from "@/domain/passages/task.ts";
-import { TASK_RECORD } from "@/domain/passages/task-record.ts";
+import type { PassageId } from "@/domain/features/passages/passage.ts";
+import type { TaskId } from "@/domain/features/passages/task.ts";
+import { TASK_RECORD } from "@/domain/features/passages/task-record.ts";
+import type { GrimoireId, UserId } from "@/domain/shared/ids.ts";
 import type { AccountLock } from "@/server/db/shared/account-write-lock.ts";
 import type { Transaction } from "@/server/db/shared/client.ts";
 import { databaseInstant } from "@/server/db/shared/database-clock.ts";

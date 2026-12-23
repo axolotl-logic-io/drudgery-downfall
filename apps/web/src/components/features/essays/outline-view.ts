@@ -3,7 +3,7 @@ import type {
   Destination,
   NodeId,
   OutlineNode,
-} from "@/domain/essays/outline.ts";
+} from "@/domain/features/essays/outline.ts";
 import {
   moveOutline,
   outlineBranch,

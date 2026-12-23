@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { GrimoireSettings } from "@/components/features/grimoires/grimoire-settings.tsx";
-import { GRIMOIRE_ID } from "@/domain/ids.ts";
+import { GRIMOIRE_ID } from "@/domain/shared/ids.ts";
 import preview from "../../../../.storybook/preview.tsx";
 
 const THESIS_ID = GRIMOIRE_ID.parse("00000000-0000-4000-8000-000000000571");

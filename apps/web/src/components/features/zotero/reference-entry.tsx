@@ -1,6 +1,6 @@
 import type { JSX, ReactNode } from "react";
 import { WorksCitedText } from "@/components/features/zotero/works-cited-text.tsx";
-import type { WorksCitedEntry } from "@/domain/zotero/zotero.ts";
+import type { WorksCitedEntry } from "@/domain/features/zotero/zotero.ts";
 
 function ReferenceEntry({
   entry,

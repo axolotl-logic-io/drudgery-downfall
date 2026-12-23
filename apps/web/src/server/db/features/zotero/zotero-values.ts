@@ -1,5 +1,5 @@
 // Values that the reads and writes of Zotero List passages share.
-import { PASSAGE_WORD } from "@/domain/passages/passage.ts";
+import { PASSAGE_WORD } from "@/domain/features/passages/passage.ts";
 
 const LINE_BREAKS = /\s+/gu;
 // The list's name when its collection's name makes no list name.

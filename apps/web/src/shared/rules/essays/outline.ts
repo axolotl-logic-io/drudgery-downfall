@@ -2,7 +2,7 @@ import type {
   Destination,
   NodeId,
   OutlineNode,
-} from "@/domain/essays/outline.ts";
+} from "@/domain/features/essays/outline.ts";
 import { wordCount } from "@/shared/text/essays/prose.ts";
 
 // Index the ordered outline by parent. Rows with an unreachable parent

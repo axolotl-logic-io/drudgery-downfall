@@ -6,7 +6,7 @@
 // reads see. Each test starts signed out, with no cookies.
 import { eq } from "drizzle-orm";
 import type { cookies as nextCookies } from "next/headers";
-import type { User } from "@/domain/accounts/user.ts";
+import type { User } from "@/domain/features/accounts/user.ts";
 import { SESSION_COOKIE_NAME } from "@/server/auth/session-cookie.ts";
 import { newSessionCookie } from "@/server/auth/sessions.ts";
 import { getDb } from "@/server/db/shared/client.ts";

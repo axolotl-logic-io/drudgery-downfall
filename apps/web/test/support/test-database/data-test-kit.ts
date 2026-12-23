@@ -1,10 +1,10 @@
 import { and, eq } from "drizzle-orm";
-import type { User } from "@/domain/accounts/user.ts";
-import type { Grimoire } from "@/domain/grimoires/grimoire.ts";
-import { GRIMOIRE_NAME } from "@/domain/grimoires/grimoire-name.ts";
-import type { UserId } from "@/domain/ids.ts";
-import type { Task } from "@/domain/passages/task.ts";
-import type { Cadence } from "@/domain/streaks/streaks.ts";
+import type { User } from "@/domain/features/accounts/user.ts";
+import type { Grimoire } from "@/domain/features/grimoires/grimoire.ts";
+import { GRIMOIRE_NAME } from "@/domain/features/grimoires/grimoire-name.ts";
+import type { Task } from "@/domain/features/passages/task.ts";
+import type { Cadence } from "@/domain/features/streaks/streaks.ts";
+import type { UserId } from "@/domain/shared/ids.ts";
 import { writePassageContents } from "@/server/db/features/passages/task-writes.ts";
 import { getDb } from "@/server/db/shared/client.ts";
 import { grimoireOwnedBy } from "@/server/db/shared/owner-scope.ts";

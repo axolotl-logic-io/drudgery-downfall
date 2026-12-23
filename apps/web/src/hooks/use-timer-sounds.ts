@@ -1,5 +1,8 @@
 import { useEffect, useRef } from "react";
-import type { TimerPhase, TimerSchedule } from "@/domain/timer/schedule.ts";
+import type {
+  TimerPhase,
+  TimerSchedule,
+} from "@/domain/features/timer/schedule.ts";
 import { playSound } from "@/shared/browser/sound-effects.ts";
 import { timerPath } from "@/shared/paths/timer-path.ts";
 

@@ -7,8 +7,8 @@
 
 import { sql } from "drizzle-orm";
 import { z } from "zod";
-import type { Activity } from "@/domain/health/health.ts";
-import type { UserId } from "@/domain/ids.ts";
+import type { Activity } from "@/domain/features/health/health.ts";
+import type { UserId } from "@/domain/shared/ids.ts";
 import {
   replayOf,
   replayQuery,

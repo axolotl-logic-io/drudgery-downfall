@@ -20,9 +20,9 @@ import { Button } from "@/components/ui/button.tsx";
 import { Icon } from "@/components/ui/icon.tsx";
 import { mergeClasses } from "@/components/ui/merge-classes.ts";
 import { GRIMOIRES_PAGE_COPY } from "@/copy/grimoires-page.ts";
-import type { GrimoireListEntry } from "@/domain/grimoires/grimoire-list.ts";
-import type { GrimoireId } from "@/domain/ids.ts";
-import type { PassageId } from "@/domain/passages/passage.ts";
+import type { GrimoireListEntry } from "@/domain/features/grimoires/grimoire-list.ts";
+import type { PassageId } from "@/domain/features/passages/passage.ts";
+import type { GrimoireId } from "@/domain/shared/ids.ts";
 import { NO_MOVE_GRIMOIRES } from "@/shared/constants/grimoires.ts";
 import { grimoirePath } from "@/shared/paths/grimoire-path.ts";
 

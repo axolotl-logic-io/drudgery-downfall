@@ -2,7 +2,7 @@
 // kind: tallies, check-offs, pins, schedules and saved Undo.
 import { eq } from "drizzle-orm";
 import { describe, expect, test } from "vitest";
-import type { Grimoire } from "@/domain/grimoires/grimoire.ts";
+import type { Grimoire } from "@/domain/features/grimoires/grimoire.ts";
 import { savePassage } from "@/server/db/features/passages/passage-writes.ts";
 import { writePassageContents } from "@/server/db/features/passages/task-writes.ts";
 import { savePassageSchedule } from "@/server/db/features/schedules/schedule-writes.ts";

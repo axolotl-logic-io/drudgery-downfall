@@ -3,9 +3,12 @@
 // (src/server/db/features/passages/passage-undo.ts).
 import { type SQL, sql } from "drizzle-orm";
 import { z } from "zod";
-import { GRIMOIRE_ID, USER_ID, type UserId } from "@/domain/ids.ts";
-import { TASK_ID } from "@/domain/passages/task.ts";
-import { SAVED_INSTANT, TASK_RECORD } from "@/domain/passages/task-record.ts";
+import { TASK_ID } from "@/domain/features/passages/task.ts";
+import {
+  SAVED_INSTANT,
+  TASK_RECORD,
+} from "@/domain/features/passages/task-record.ts";
+import { GRIMOIRE_ID, USER_ID, type UserId } from "@/domain/shared/ids.ts";
 import {
   openGrimoire,
   savedInstant,

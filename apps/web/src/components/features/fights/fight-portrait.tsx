@@ -7,7 +7,7 @@ import { MONSTER_INK } from "@/components/features/fights/monster-art-classes.ts
 import { Button } from "@/components/ui/button.tsx";
 import { mergeClasses } from "@/components/ui/merge-classes.ts";
 import { FIGHTS_COPY } from "@/copy/fights.ts";
-import type { Monster } from "@/domain/fights/monsters.ts";
+import type { Monster } from "@/domain/features/fights/monsters.ts";
 
 const PLAIN_PORTRAIT =
   "aspect-square rounded-box border border-line bg-background";

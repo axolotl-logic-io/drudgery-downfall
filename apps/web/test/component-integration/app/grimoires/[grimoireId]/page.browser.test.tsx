@@ -4,7 +4,7 @@ import { changeTaskAction } from "@/actions/passages/task-actions.ts";
 import { GRIMOIRE_OVERVIEW_COPY } from "@/copy/grimoire-overview.ts";
 import { PASSAGES_COPY } from "@/copy/passages.ts";
 import { REORDER_COPY } from "@/copy/reorder.ts";
-import type { Task } from "@/domain/passages/task.ts";
+import type { Task } from "@/domain/features/passages/task.ts";
 import { holdAction } from "../../../../support/hold-action-test-kit.ts";
 import { boxOf } from "../../../../support/stable/browser.ts";
 import { named } from "../../../../support/stable/named.ts";

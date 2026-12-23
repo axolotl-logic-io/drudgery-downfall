@@ -1,7 +1,7 @@
 import { eq } from "drizzle-orm";
 import { describe, expect, test } from "vitest";
-import type { CitationReference } from "@/domain/essays/citation.ts";
-import { ZOTERO_REFERENCE_ID } from "@/domain/zotero/zotero.ts";
+import type { CitationReference } from "@/domain/features/essays/citation.ts";
+import { ZOTERO_REFERENCE_ID } from "@/domain/features/zotero/zotero.ts";
 import { saveParagraph } from "@/server/db/features/essays/paragraph-writes.ts";
 import { getDb } from "@/server/db/shared/client.ts";
 import { essayCitations, outlineNodes } from "@/server/db/tables/essays.ts";

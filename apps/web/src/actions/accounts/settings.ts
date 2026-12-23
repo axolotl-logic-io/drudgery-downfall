@@ -2,8 +2,8 @@
 
 import { redirect } from "next/navigation";
 import { ACCOUNT_COPY } from "@/copy/account.ts";
-import type { SetTimeZoneState } from "@/domain/accounts/set-time-zone-state.ts";
-import { TIME_ZONE } from "@/domain/accounts/time-zone.ts";
+import type { SetTimeZoneState } from "@/domain/features/accounts/set-time-zone-state.ts";
+import { TIME_ZONE } from "@/domain/features/accounts/time-zone.ts";
 import { requireUser } from "@/server/auth/current-user.ts";
 import { forgetSession, signOutHere } from "@/server/auth/sessions.ts";
 import {

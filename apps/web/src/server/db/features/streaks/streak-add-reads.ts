@@ -6,10 +6,13 @@ import {
   LEGACY_LIFE_TASKS_NAME,
   STARTING_TASKS_NAME,
 } from "@/data/features/grimoires/grimoire-templates.ts";
-import { GRIMOIRE_ID, type UserId } from "@/domain/ids.ts";
-import { PASSAGE_ID, type PassageId } from "@/domain/passages/passage.ts";
-import type { StreakTaskPassages } from "@/domain/streaks/streak-task-passages.ts";
-import type { Cadence } from "@/domain/streaks/streaks.ts";
+import {
+  PASSAGE_ID,
+  type PassageId,
+} from "@/domain/features/passages/passage.ts";
+import type { StreakTaskPassages } from "@/domain/features/streaks/streak-task-passages.ts";
+import type { Cadence } from "@/domain/features/streaks/streaks.ts";
+import { GRIMOIRE_ID, type UserId } from "@/domain/shared/ids.ts";
 import { ANY_ACTIVE_GRIMOIRE } from "@/server/db/features/home/home-parts.ts";
 import { jsonRows } from "@/server/db/shared/one-statement.ts";
 import { eventOwnedBy, taskOpenTo } from "@/server/db/shared/owner-scope.ts";

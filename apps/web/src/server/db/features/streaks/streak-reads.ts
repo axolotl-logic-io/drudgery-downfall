@@ -5,9 +5,9 @@
 
 import { type SQL, sql } from "drizzle-orm";
 import { z } from "zod";
-import { GRIMOIRE_ID, type UserId } from "@/domain/ids.ts";
-import type { StreakGrimoire } from "@/domain/streaks/streak-grimoire.ts";
-import type { TaskHistory } from "@/domain/streaks/streaks.ts";
+import type { StreakGrimoire } from "@/domain/features/streaks/streak-grimoire.ts";
+import type { TaskHistory } from "@/domain/features/streaks/streaks.ts";
+import { GRIMOIRE_ID, type UserId } from "@/domain/shared/ids.ts";
 import { ANY_ACTIVE_GRIMOIRE } from "@/server/db/features/home/home-parts.ts";
 import { checkedOffOnDate } from "@/server/db/shared/grimoire-today.ts";
 import { JSON_INSTANT, jsonRows } from "@/server/db/shared/one-statement.ts";

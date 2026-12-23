@@ -1,5 +1,5 @@
 // An Active grimoire rests once nothing has happened in it for RESTING_DAYS.
-import type { GrimoireStatus } from "@/domain/grimoires/grimoire-status.ts";
+import type { GrimoireStatus } from "@/domain/features/grimoires/grimoire-status.ts";
 
 const SECOND_MS = 1000;
 const DAY_MS = 86_400_000;

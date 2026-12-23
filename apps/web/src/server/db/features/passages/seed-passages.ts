@@ -1,6 +1,6 @@
 import { type SQL, sql } from "drizzle-orm";
 import type { WithSubquery } from "drizzle-orm/subquery";
-import type { StartingPassage } from "@/domain/passages/passage.ts";
+import type { StartingPassage } from "@/domain/features/passages/passage.ts";
 import type { Transaction } from "@/server/db/shared/client.ts";
 
 const FIRST_TASK_NUMBER = 1;

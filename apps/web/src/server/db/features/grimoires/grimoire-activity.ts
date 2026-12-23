@@ -1,7 +1,7 @@
 // When something last happened in a grimoire, for a query that reads quests.
 import { and, type SQL, sql } from "drizzle-orm";
 import { QueryBuilder } from "drizzle-orm/pg-core";
-import type { UserId } from "@/domain/ids.ts";
+import type { UserId } from "@/domain/shared/ids.ts";
 import { eventOwnedBy, taskOpenTo } from "@/server/db/shared/owner-scope.ts";
 import { events } from "@/server/db/tables/events.ts";
 import { quests } from "@/server/db/tables/grimoires.ts";

@@ -3,7 +3,7 @@
 // invitation email.
 
 import { EMAIL_SENDER_COPY, SITE_COPY } from "@/copy/site.ts";
-import type { GrimoireSharing } from "@/domain/grimoires/membership.ts";
+import type { GrimoireSharing } from "@/domain/features/grimoires/membership.ts";
 import {
   INVITATION_LINK_LIFETIME_DAYS,
   INVITATIONS_PER_HOUR,

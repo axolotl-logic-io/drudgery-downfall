@@ -1,9 +1,9 @@
 // What a passage's pin change sends to the database, and what it saves when
 // its member is removed, or another pin changes, while it waits.
 import { describe, expect, test } from "vitest";
-import type { User } from "@/domain/accounts/user.ts";
-import type { GrimoireId } from "@/domain/ids.ts";
-import type { PassageId } from "@/domain/passages/passage.ts";
+import type { User } from "@/domain/features/accounts/user.ts";
+import type { PassageId } from "@/domain/features/passages/passage.ts";
+import type { GrimoireId } from "@/domain/shared/ids.ts";
 import {
   pinPassage,
   placePinnedPassage,

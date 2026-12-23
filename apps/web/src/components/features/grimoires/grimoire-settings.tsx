@@ -25,10 +25,10 @@ import { Stack } from "@/components/ui/stack.tsx";
 import { GRIMOIRE_STATUS_COPY } from "@/copy/grimoire-status.ts";
 import { GRIMOIRE_COPY } from "@/copy/grimoires.ts";
 import { PASSAGES_COPY } from "@/copy/passages.ts";
-import type { Grimoire } from "@/domain/grimoires/grimoire.ts";
-import type { GrimoireStatus } from "@/domain/grimoires/grimoire-status.ts";
-import type { RenameState } from "@/domain/grimoires/rename-state.ts";
-import type { GrimoireId } from "@/domain/ids.ts";
+import type { Grimoire } from "@/domain/features/grimoires/grimoire.ts";
+import type { GrimoireStatus } from "@/domain/features/grimoires/grimoire-status.ts";
+import type { RenameState } from "@/domain/features/grimoires/rename-state.ts";
+import type { GrimoireId } from "@/domain/shared/ids.ts";
 import { useNotification } from "@/hooks/use-notification.ts";
 import { GRIMOIRE_NAME_MAX_LENGTH } from "@/shared/constants/grimoires.ts";
 

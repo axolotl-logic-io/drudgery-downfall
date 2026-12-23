@@ -2,12 +2,12 @@
 
 import { type RefObject, useCallback, useOptimistic } from "react";
 import { keepFocus } from "@/components/features/passages/keep-focus.ts";
-import type { Passage } from "@/domain/passages/passage.ts";
+import type { Passage } from "@/domain/features/passages/passage.ts";
 import {
   TASK_CHANGE,
   type Task,
   type TaskChange,
-} from "@/domain/passages/task.ts";
+} from "@/domain/features/passages/task.ts";
 import type { PassageChanges } from "@/hooks/use-passage-changes.ts";
 import { withCheck } from "@/shared/rules/passages/with-check.ts";
 

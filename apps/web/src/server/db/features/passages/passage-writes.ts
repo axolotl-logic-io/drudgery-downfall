@@ -3,7 +3,6 @@
 // and then one that checks and saves everything.
 import { type SQL, sql } from "drizzle-orm";
 import { z } from "zod";
-import type { GrimoireId, UserId } from "@/domain/ids.ts";
 import {
   type NamedPassageSettings,
   PASSAGE_ID,
@@ -11,7 +10,8 @@ import {
   type Passage,
   type PassageId,
   type PassageNameConflict,
-} from "@/domain/passages/passage.ts";
+} from "@/domain/features/passages/passage.ts";
+import type { GrimoireId, UserId } from "@/domain/shared/ids.ts";
 import { openGrimoire } from "@/server/db/features/experience/check-off-parts.ts";
 import {
   type NameConflict,

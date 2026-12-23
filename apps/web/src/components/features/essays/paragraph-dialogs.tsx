@@ -5,12 +5,15 @@ import { Button } from "@/components/ui/button.tsx";
 import { DialogActions } from "@/components/ui/dialog-actions.tsx";
 import { FormDialog } from "@/components/ui/form-dialog.tsx";
 import { ESSAY_COPY as COPY } from "@/copy/essay.ts";
-import type { Citation, CitationReference } from "@/domain/essays/citation.ts";
-import type { OutlineChange } from "@/domain/essays/outline.ts";
+import type {
+  Citation,
+  CitationReference,
+} from "@/domain/features/essays/citation.ts";
+import type { OutlineChange } from "@/domain/features/essays/outline.ts";
 import type {
   ParagraphEditorView,
   ParagraphView,
-} from "@/domain/essays/paragraph.ts";
+} from "@/domain/features/essays/paragraph.ts";
 import type { CitationSheetMode } from "@/hooks/use-paragraph-citations.ts";
 import type { ContextMode } from "@/hooks/use-paragraph-context.ts";
 import {

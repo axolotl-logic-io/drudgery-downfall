@@ -1,8 +1,8 @@
 import type { ComponentType, ContextType, JSX } from "react";
 import { fn } from "storybook/test";
 import { GrimoirePanelTimeLeft } from "@/components/features/grimoires/grimoire-panel-time-left.tsx";
-import { USER_ID } from "@/domain/ids.ts";
-import type { TimerSchedule } from "@/domain/timer/schedule.ts";
+import type { TimerSchedule } from "@/domain/features/timer/schedule.ts";
+import { USER_ID } from "@/domain/shared/ids.ts";
 import { TimerContext } from "@/hooks/use-account-timer.ts";
 import preview from "../../../../.storybook/preview.tsx";
 

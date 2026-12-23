@@ -5,14 +5,14 @@ import { PassageEmpty } from "@/components/features/passages/passage-heading.tsx
 import { PageWorkspace } from "@/components/ui/page-workspace.tsx";
 import { ReorderableList } from "@/components/ui/reorderable-list.tsx";
 import { ESSAY_COPY as COPY } from "@/copy/essay.ts";
-import type { EssayAddress } from "@/domain/essays/essay-address.ts";
-import type { EssayOutline } from "@/domain/essays/essay-outline.ts";
+import type { EssayAddress } from "@/domain/features/essays/essay-address.ts";
+import type { EssayOutline } from "@/domain/features/essays/essay-outline.ts";
 import {
   type Destination,
   type NodeId,
   OUTLINE_CHANGE,
-} from "@/domain/essays/outline.ts";
-import type { UserId } from "@/domain/ids.ts";
+} from "@/domain/features/essays/outline.ts";
+import type { UserId } from "@/domain/shared/ids.ts";
 import { useOutlineEdit } from "@/hooks/use-outline-edit.ts";
 import { EssayNode } from "./essay-node.tsx";
 import { OutlineDock, OutlineTotals } from "./outline-controls.tsx";

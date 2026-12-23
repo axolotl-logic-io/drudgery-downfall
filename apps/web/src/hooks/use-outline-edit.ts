@@ -13,18 +13,18 @@ import {
   type OutlineDialogMode,
 } from "@/components/features/essays/outline-view.ts";
 import { ESSAY_COPY as COPY } from "@/copy/essay.ts";
-import type { EssayAddress } from "@/domain/essays/essay-address.ts";
+import type { EssayAddress } from "@/domain/features/essays/essay-address.ts";
 import type {
   EssayOutline,
   OutlineResult,
-} from "@/domain/essays/essay-outline.ts";
+} from "@/domain/features/essays/essay-outline.ts";
 import type {
   Destination,
   NodeId,
   OutlineChange,
   OutlineNode,
-} from "@/domain/essays/outline.ts";
-import type { GrimoireActionResult } from "@/domain/grimoires/grimoire-action.ts";
+} from "@/domain/features/essays/outline.ts";
+import type { GrimoireActionResult } from "@/domain/features/grimoires/grimoire-action.ts";
 import { useGrimoireAction } from "@/hooks/use-grimoire-action.ts";
 import { useNotification } from "@/hooks/use-notification.ts";
 import { useOutlineFolds } from "@/hooks/use-outline-folds.ts";

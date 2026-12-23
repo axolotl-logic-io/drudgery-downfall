@@ -1,10 +1,13 @@
-import { PASSAGE_ID } from "@/domain/passages/passage.ts";
-import { ZOTERO_NOTE_ID, ZOTERO_REFERENCE_ID } from "@/domain/zotero/zotero.ts";
+import { PASSAGE_ID } from "@/domain/features/passages/passage.ts";
+import {
+  ZOTERO_NOTE_ID,
+  ZOTERO_REFERENCE_ID,
+} from "@/domain/features/zotero/zotero.ts";
 import type {
   ZoteroPassage,
   ZoteroReference,
   ZoteroReferenceNote,
-} from "@/domain/zotero/zotero-passage.ts";
+} from "@/domain/features/zotero/zotero-passage.ts";
 
 function reference(
   author: string,

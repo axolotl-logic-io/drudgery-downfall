@@ -6,7 +6,7 @@ import type { PinChanger } from "@/components/features/passages/passage-summary.
 import { PinnedCard } from "@/components/features/pins/pinned-card.tsx";
 import { CardBody } from "@/components/ui/card.tsx";
 import { Icon } from "@/components/ui/icon.tsx";
-import type { Passage } from "@/domain/passages/passage.ts";
+import type { Passage } from "@/domain/features/passages/passage.ts";
 
 function PinnedPassageCard({
   list,

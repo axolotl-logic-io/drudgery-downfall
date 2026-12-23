@@ -12,7 +12,7 @@ import { Icon } from "@/components/ui/icon.tsx";
 import { SectionHead } from "@/components/ui/section-head.tsx";
 import { GRIMOIRE_OVERVIEW_COPY } from "@/copy/grimoire-overview.ts";
 import { PASSAGES_COPY } from "@/copy/passages.ts";
-import type { PassageId } from "@/domain/passages/passage.ts";
+import type { PassageId } from "@/domain/features/passages/passage.ts";
 
 const COPY: typeof GRIMOIRE_OVERVIEW_COPY.allPassages =
   GRIMOIRE_OVERVIEW_COPY.allPassages;

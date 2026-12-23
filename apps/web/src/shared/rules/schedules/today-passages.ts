@@ -1,6 +1,6 @@
 // The passages scheduled today, as Home shows them.
-import type { TodayPassage } from "@/domain/schedules/passage-schedule.ts";
-import type { LocalDate } from "@/domain/streaks/streaks.ts";
+import type { TodayPassage } from "@/domain/features/schedules/passage-schedule.ts";
+import type { LocalDate } from "@/domain/features/streaks/streaks.ts";
 import { isOnWeekday } from "@/shared/rules/schedules/schedule-hours.ts";
 
 // A passage's schedule, with the weekdays it is on.

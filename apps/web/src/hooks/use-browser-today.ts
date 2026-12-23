@@ -3,8 +3,8 @@
 // server uses too.
 
 import { useSyncExternalStore } from "react";
-import type { Clock } from "@/domain/clock.ts";
-import type { LocalDate } from "@/domain/streaks/streaks.ts";
+import type { LocalDate } from "@/domain/features/streaks/streaks.ts";
+import type { Clock } from "@/domain/shared/clock.ts";
 import { systemNow } from "@/shared/clock.ts";
 import { localDate } from "@/shared/rules/streaks/streaks.ts";
 

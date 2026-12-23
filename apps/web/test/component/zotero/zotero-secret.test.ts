@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, test, vi } from "vitest";
-import { USER_ID } from "@/domain/ids.ts";
+import { USER_ID } from "@/domain/shared/ids.ts";
 import {
   openZoteroSecret,
   sealZoteroSecret,

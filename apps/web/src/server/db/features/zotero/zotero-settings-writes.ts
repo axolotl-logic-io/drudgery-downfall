@@ -2,11 +2,11 @@
 // its checkmark tag.
 
 import { and, eq, isNotNull, sql } from "drizzle-orm";
-import type { GrimoireId, UserId } from "@/domain/ids.ts";
 import type {
   PassageId,
   PassageNameConflict,
-} from "@/domain/passages/passage.ts";
+} from "@/domain/features/passages/passage.ts";
+import type { GrimoireId, UserId } from "@/domain/shared/ids.ts";
 import {
   type NameConflict,
   nameConflict,

@@ -2,7 +2,7 @@
 // or Quick Add. It takes two statements: the lock of the task, and then
 // checkOff, which saves everything the check-off changes.
 import { sql } from "drizzle-orm";
-import type { UserId } from "@/domain/ids.ts";
+import type { UserId } from "@/domain/shared/ids.ts";
 import {
   newCheckOff,
   takenBackCheckOff,

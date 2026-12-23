@@ -3,7 +3,7 @@
 // change to a quest's Tasks gains or takes back.
 
 import { describe, expect, test } from "vitest";
-import type { CircleTitle } from "@/domain/experience/experience.ts";
+import type { CircleTitle } from "@/domain/features/experience/experience.ts";
 import { NO_EVENTS } from "@/shared/constants/experience.ts";
 import {
   circleAt,

@@ -13,7 +13,7 @@ import type {
   Bestiary,
   BestiaryRecord,
   BestiaryRow,
-} from "@/domain/fights/bestiary.ts";
+} from "@/domain/features/fights/bestiary.ts";
 
 const SLAYING_DATE = new Intl.DateTimeFormat("en", {
   dateStyle: "medium",

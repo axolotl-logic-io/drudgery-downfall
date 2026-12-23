@@ -1,4 +1,4 @@
-import type { ScheduleColor } from "@/domain/schedules/passage-schedule.ts";
+import type { ScheduleColor } from "@/domain/features/schedules/passage-schedule.ts";
 import { SCHEDULE_COLORS } from "@/shared/constants/schedules.ts";
 
 // Cycle through the colors by the number of schedules the passage has.

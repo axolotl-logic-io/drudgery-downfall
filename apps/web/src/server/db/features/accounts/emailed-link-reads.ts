@@ -1,7 +1,7 @@
 // Whose emailed link a token is, for continuing from it.
 
 import { and, eq, gt, sql } from "drizzle-orm";
-import type { UserId } from "@/domain/ids.ts";
+import type { UserId } from "@/domain/shared/ids.ts";
 import {
   signInLinkAddress,
   signInLinkIdentifier,

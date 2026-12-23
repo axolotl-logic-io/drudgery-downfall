@@ -1,9 +1,12 @@
 // Adds of a list's items, each with an Undo, from the list and from Quick
 // Add. Each locks the list, and then saves the item in one statement.
 import { type SQL, sql } from "drizzle-orm";
-import type { UserId } from "@/domain/ids.ts";
-import { LIST_PASSAGE_KIND, TASK_TEXT } from "@/domain/passages/passage.ts";
-import type { Cadence } from "@/domain/streaks/streaks.ts";
+import {
+  LIST_PASSAGE_KIND,
+  TASK_TEXT,
+} from "@/domain/features/passages/passage.ts";
+import type { Cadence } from "@/domain/features/streaks/streaks.ts";
+import type { UserId } from "@/domain/shared/ids.ts";
 import {
   newCheckOff,
   openGrimoire,

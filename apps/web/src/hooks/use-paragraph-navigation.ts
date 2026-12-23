@@ -1,6 +1,6 @@
 import { useCallback } from "react";
-import type { EssayAddress } from "@/domain/essays/essay-address.ts";
-import type { ParagraphView } from "@/domain/essays/paragraph.ts";
+import type { EssayAddress } from "@/domain/features/essays/essay-address.ts";
+import type { ParagraphView } from "@/domain/features/essays/paragraph.ts";
 import type { ParagraphContext } from "@/hooks/use-paragraph-context.ts";
 import type { ParagraphDraft } from "@/hooks/use-paragraph-draft.ts";
 import { paragraphPath } from "@/shared/paths/essay-path.ts";

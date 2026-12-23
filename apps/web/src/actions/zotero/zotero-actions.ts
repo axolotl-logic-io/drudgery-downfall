@@ -4,15 +4,15 @@ import { redirect } from "next/navigation";
 import { z } from "zod";
 import { refuseAppError } from "@/actions/shared/refuse-app-error.ts";
 import { ZOTERO_COPY } from "@/copy/zotero.ts";
-import { GRIMOIRE_ID, type UserId } from "@/domain/ids.ts";
-import { NOTE_TEXT } from "@/domain/notes/plain-note.ts";
-import { PASSAGE_ID } from "@/domain/passages/passage.ts";
+import { NOTE_TEXT } from "@/domain/features/notes/plain-note.ts";
+import { PASSAGE_ID } from "@/domain/features/passages/passage.ts";
 import {
   REFERENCE_CHANGE,
   type ReferenceChange,
   ZOTERO_NOTE_ID,
   ZOTERO_REFERENCE_ID,
-} from "@/domain/zotero/zotero.ts";
+} from "@/domain/features/zotero/zotero.ts";
+import { GRIMOIRE_ID, type UserId } from "@/domain/shared/ids.ts";
 import { requireUser } from "@/server/auth/current-user.ts";
 import { saveZoteroNote } from "@/server/db/features/zotero/zotero-note-writes.ts";
 import {

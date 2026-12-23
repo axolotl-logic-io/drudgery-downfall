@@ -2,11 +2,11 @@
 // however much the section holds, that shows nothing of another grimoire
 // and is kept no longer than what it counts.
 import { describe, expect, test } from "vitest";
-import type { User } from "@/domain/accounts/user.ts";
-import type { EssayAddress } from "@/domain/essays/essay-address.ts";
-import type { GrimoireView } from "@/domain/grimoires/grimoire-view.ts";
-import type { GrimoireId } from "@/domain/ids.ts";
-import type { PassageId } from "@/domain/passages/passage.ts";
+import type { User } from "@/domain/features/accounts/user.ts";
+import type { EssayAddress } from "@/domain/features/essays/essay-address.ts";
+import type { GrimoireView } from "@/domain/features/grimoires/grimoire-view.ts";
+import type { PassageId } from "@/domain/features/passages/passage.ts";
+import type { GrimoireId } from "@/domain/shared/ids.ts";
 import { saveEssayNote } from "@/server/db/features/essays/essay-note-writes.ts";
 import { saveParagraph } from "@/server/db/features/essays/paragraph-writes.ts";
 import {

@@ -1,7 +1,7 @@
 import { EssayPage } from "@/components/features/essays/essay-page.tsx";
-import { NODE_ID, type OutlineNode } from "@/domain/essays/outline.ts";
-import { GRIMOIRE_ID, USER_ID } from "@/domain/ids.ts";
-import { PASSAGE_ID } from "@/domain/passages/passage.ts";
+import { NODE_ID, type OutlineNode } from "@/domain/features/essays/outline.ts";
+import { PASSAGE_ID } from "@/domain/features/passages/passage.ts";
+import { GRIMOIRE_ID, USER_ID } from "@/domain/shared/ids.ts";
 import preview from "../../../../.storybook/preview.tsx";
 
 const QUEST_ID = GRIMOIRE_ID.parse("22222222-2222-4222-8222-222222222201");

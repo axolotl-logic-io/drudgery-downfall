@@ -1,8 +1,8 @@
 // A user's Zotero connection with its API key, for the Zotero sync and the
 // connection's own actions.
 
-import type { UserId } from "@/domain/ids.ts";
-import type { ZoteroConnection } from "@/domain/zotero/zotero-setup.ts";
+import type { ZoteroConnection } from "@/domain/features/zotero/zotero-setup.ts";
+import type { UserId } from "@/domain/shared/ids.ts";
 import { getDb } from "@/server/db/shared/client.ts";
 import { zoteroConnectionOwnedBy } from "@/server/db/shared/owner-scope.ts";
 import { zoteroConnections } from "@/server/db/tables/zotero.ts";

@@ -6,8 +6,8 @@ import {
   NODE_ID,
   type NodeContent,
   type NodeId,
-} from "@/domain/essays/outline.ts";
-import type { UserId } from "@/domain/ids.ts";
+} from "@/domain/features/essays/outline.ts";
+import type { UserId } from "@/domain/shared/ids.ts";
 import {
   type LockedEssay,
   lockEssay,

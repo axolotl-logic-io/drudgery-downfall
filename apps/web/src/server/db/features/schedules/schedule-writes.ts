@@ -2,11 +2,11 @@
 // open to may change its schedules.
 
 import { and, eq, type SQL, sql } from "drizzle-orm";
-import type { UserId } from "@/domain/ids.ts";
 import type {
   PassageSchedule,
   ScheduleRequest,
-} from "@/domain/schedules/passage-schedule.ts";
+} from "@/domain/features/schedules/passage-schedule.ts";
+import type { UserId } from "@/domain/shared/ids.ts";
 import {
   type ScheduleRow,
   toSchedules,

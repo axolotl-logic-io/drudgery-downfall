@@ -6,9 +6,12 @@ import {
   headerBreadcrumbs,
   publicBreadcrumbs,
 } from "@/components/features/site/header-breadcrumbs.ts";
-import type { Grimoire } from "@/domain/grimoires/grimoire.ts";
-import type { UserId } from "@/domain/ids.ts";
-import { PASSAGE_ID, type Passage } from "@/domain/passages/passage.ts";
+import type { Grimoire } from "@/domain/features/grimoires/grimoire.ts";
+import {
+  PASSAGE_ID,
+  type Passage,
+} from "@/domain/features/passages/passage.ts";
+import type { UserId } from "@/domain/shared/ids.ts";
 import type { GrimoireSection } from "@/server/db/features/grimoires/grimoire-page-reads.ts";
 import { quests } from "@/server/db/tables/grimoires.ts";
 import { parseUserId } from "@/shared/text/ids.ts";

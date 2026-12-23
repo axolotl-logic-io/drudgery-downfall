@@ -1,11 +1,14 @@
 // Which lists a quest pins and how they are arranged on its Overview.
 import { and, asc, eq, inArray, sql } from "drizzle-orm";
-import type { GrimoireId, UserId } from "@/domain/ids.ts";
-import { PASSAGE_ID, type PassageId } from "@/domain/passages/passage.ts";
+import {
+  PASSAGE_ID,
+  type PassageId,
+} from "@/domain/features/passages/passage.ts";
 import type {
   PassagePin,
   PinEdge,
-} from "@/domain/passages/passage-pin-layout.ts";
+} from "@/domain/features/passages/passage-pin-layout.ts";
+import type { GrimoireId, UserId } from "@/domain/shared/ids.ts";
 import type { Transaction } from "@/server/db/shared/client.ts";
 import {
   lockedGrimoires,

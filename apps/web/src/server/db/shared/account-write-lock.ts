@@ -1,5 +1,5 @@
 import { eq } from "drizzle-orm";
-import type { UserId } from "@/domain/ids.ts";
+import type { UserId } from "@/domain/shared/ids.ts";
 import type { Transaction } from "@/server/db/shared/client.ts";
 import { users } from "@/server/db/tables/users.ts";
 

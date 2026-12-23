@@ -3,12 +3,12 @@
 import { savedPassageChange } from "@/actions/passages/saved-passage-change.ts";
 import { refuseAppError } from "@/actions/shared/refuse-app-error.ts";
 import { PASSAGES_COPY } from "@/copy/passages.ts";
-import type { GrimoireActionResult } from "@/domain/grimoires/grimoire-action.ts";
+import type { GrimoireActionResult } from "@/domain/features/grimoires/grimoire-action.ts";
 import {
   PASSAGE_CHANGE_REQUEST,
   type PassageHistoryRequest,
   type SavedPassageChange,
-} from "@/domain/passages/task.ts";
+} from "@/domain/features/passages/task.ts";
 import { requireUser } from "@/server/auth/current-user.ts";
 import { writePassageContents } from "@/server/db/features/passages/task-writes.ts";
 

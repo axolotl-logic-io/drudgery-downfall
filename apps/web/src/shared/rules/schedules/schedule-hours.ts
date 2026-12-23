@@ -6,7 +6,7 @@
 import type {
   ScheduleHours,
   WeekTime,
-} from "@/domain/schedules/schedule-hours.ts";
+} from "@/domain/features/schedules/schedule-hours.ts";
 import { MINUTES_PER_HOUR } from "@/shared/constants/time.ts";
 
 // The weekday and minute of the day of a moment in a time zone.

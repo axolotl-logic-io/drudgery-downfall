@@ -1,4 +1,4 @@
-import type { TimeZone } from "@/domain/accounts/time-zone.ts";
+import type { TimeZone } from "@/domain/features/accounts/time-zone.ts";
 import { DEFAULT_TIME_ZONE } from "@/shared/constants/accounts.ts";
 
 // Every time zone to choose from, UTC first and the rest by name.

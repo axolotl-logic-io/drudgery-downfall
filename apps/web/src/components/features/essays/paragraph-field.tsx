@@ -13,7 +13,7 @@ import {
   useRef,
 } from "react";
 import { ESSAY_COPY as COPY } from "@/copy/essay.ts";
-import type { Citation } from "@/domain/essays/citation.ts";
+import type { Citation } from "@/domain/features/essays/citation.ts";
 import { citationMarker } from "@/shared/text/essays/citation-marker.ts";
 import { citationParts } from "@/shared/text/essays/paragraph.ts";
 import { wordCount } from "@/shared/text/essays/prose.ts";

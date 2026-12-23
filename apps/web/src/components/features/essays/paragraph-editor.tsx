@@ -7,11 +7,11 @@ import { Alert } from "@/components/ui/form-message.tsx";
 import { PageWorkspace } from "@/components/ui/page-workspace.tsx";
 import { Heading } from "@/components/ui/typography.tsx";
 import { ESSAY_COPY as COPY } from "@/copy/essay.ts";
-import type { EssayAddress } from "@/domain/essays/essay-address.ts";
+import type { EssayAddress } from "@/domain/features/essays/essay-address.ts";
 import type {
   ParagraphEditorView,
   ParagraphTarget,
-} from "@/domain/essays/paragraph.ts";
+} from "@/domain/features/essays/paragraph.ts";
 import { useNotification } from "@/hooks/use-notification.ts";
 import { useParagraphContext } from "@/hooks/use-paragraph-context.ts";
 import { useParagraphDraft } from "@/hooks/use-paragraph-draft.ts";

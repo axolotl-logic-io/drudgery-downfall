@@ -8,7 +8,7 @@ import {
   removeFromGrimoireAction,
 } from "@/actions/grimoires/membership-actions.ts";
 import { renameGrimoireAction } from "@/actions/grimoires/rename-grimoire-action.ts";
-import type { Grimoire } from "@/domain/grimoires/grimoire.ts";
+import type { Grimoire } from "@/domain/features/grimoires/grimoire.ts";
 import { saveUserName } from "@/server/db/features/accounts/users-writes.ts";
 import { getGrimoire } from "@/server/db/features/grimoires/grimoire-reads.ts";
 import { removeFromGrimoire } from "@/server/db/features/grimoires/membership-writes.ts";

@@ -2,7 +2,7 @@
 // back when it throws, and turns any failure into a logged AppError under
 // name.
 
-import type { UserId } from "@/domain/ids.ts";
+import type { UserId } from "@/domain/shared/ids.ts";
 import {
   type AccountLock,
   lockAccountForWrite,

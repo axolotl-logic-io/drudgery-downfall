@@ -29,7 +29,7 @@ import {
   DEFAULT_GRIMOIRE_TEMPLATE,
   GRIMOIRE_TEMPLATES,
 } from "@/data/features/grimoires/grimoire-templates.ts";
-import type { GrimoireTemplateId } from "@/domain/grimoires/grimoire-template.ts";
+import type { GrimoireTemplateId } from "@/domain/features/grimoires/grimoire-template.ts";
 import {
   GRIMOIRE_NAME_MAX_LENGTH,
   STARTING_CONTEXT_MAX_LENGTH,

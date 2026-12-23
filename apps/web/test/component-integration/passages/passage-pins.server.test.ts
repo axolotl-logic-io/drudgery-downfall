@@ -7,10 +7,10 @@
 
 import { describe, expect, test } from "vitest";
 import { changePassagePinAction } from "@/actions/passages/passage-pin-actions.ts";
-import type { User } from "@/domain/accounts/user.ts";
-import type { Grimoire } from "@/domain/grimoires/grimoire.ts";
-import type { Passage } from "@/domain/passages/passage.ts";
-import type { PassagePin } from "@/domain/passages/passage-pin-layout.ts";
+import type { User } from "@/domain/features/accounts/user.ts";
+import type { Grimoire } from "@/domain/features/grimoires/grimoire.ts";
+import type { Passage } from "@/domain/features/passages/passage.ts";
+import type { PassagePin } from "@/domain/features/passages/passage-pin-layout.ts";
 import {
   pinPassage,
   placePinnedPassage,

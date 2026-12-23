@@ -44,7 +44,7 @@ import {
   type WorkerInfo,
 } from "@playwright/test";
 import { eq, sql } from "drizzle-orm";
-import type { User } from "@/domain/accounts/user.ts";
+import type { User } from "@/domain/features/accounts/user.ts";
 import { type Database, getDb } from "@/server/db/shared/client.ts";
 import { verifications } from "@/server/db/tables/sessions.ts";
 import { users } from "@/server/db/tables/users.ts";

@@ -5,7 +5,7 @@ import { changeTaskAction } from "@/actions/passages/task-actions.ts";
 import { HomeSchedules } from "@/components/features/home/home-schedules.tsx";
 import { HOME_COPY } from "@/copy/home.ts";
 import { PASSAGES_COPY } from "@/copy/passages.ts";
-import type { TodayPassage } from "@/domain/schedules/passage-schedule.ts";
+import type { TodayPassage } from "@/domain/features/schedules/passage-schedule.ts";
 import { grimoireIdFixture } from "../../support/id-fixtures.ts";
 import { named } from "../../support/stable/named.ts";
 

@@ -10,11 +10,11 @@ import { Alert, Notice } from "@/components/ui/form-message.tsx";
 import { Stack } from "@/components/ui/stack.tsx";
 import { GRIMOIRE_OVERVIEW_COPY } from "@/copy/grimoire-overview.ts";
 import { ZOTERO_COPY } from "@/copy/zotero.ts";
-import type { GrimoireId } from "@/domain/ids.ts";
 import type {
   CollectionNode,
   ZoteroSetup,
-} from "@/domain/zotero/zotero-setup.ts";
+} from "@/domain/features/zotero/zotero-setup.ts";
+import type { GrimoireId } from "@/domain/shared/ids.ts";
 import { useFormAction } from "@/hooks/use-form-action.ts";
 import { CollectionTree } from "./collection-tree.tsx";
 import { ReconnectForm } from "./reconnect-form.tsx";

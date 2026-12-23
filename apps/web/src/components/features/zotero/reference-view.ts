@@ -1,8 +1,8 @@
 import type {
   ReferenceChange,
   ZoteroReferenceId,
-} from "@/domain/zotero/zotero.ts";
-import type { ZoteroReference } from "@/domain/zotero/zotero-passage.ts";
+} from "@/domain/features/zotero/zotero.ts";
+import type { ZoteroReference } from "@/domain/features/zotero/zotero-passage.ts";
 import { romanNumeral } from "@/shared/format/roman-numeral.ts";
 import { doesEntryMatch } from "@/shared/text/zotero/works-cited.ts";
 

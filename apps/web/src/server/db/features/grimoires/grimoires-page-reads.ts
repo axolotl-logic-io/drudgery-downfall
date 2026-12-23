@@ -3,10 +3,10 @@ import type {
   GrimoiresProps,
 } from "@/components/features/grimoires/grimoire-folios.ts";
 import { GRIMOIRES_PAGE_COPY } from "@/copy/grimoires-page.ts";
-import type { GrimoireEntry } from "@/domain/grimoires/grimoire-entry.ts";
-import type { GrimoireListEntry } from "@/domain/grimoires/grimoire-list.ts";
-import type { PendingGrimoire } from "@/domain/grimoires/membership.ts";
-import type { UserId } from "@/domain/ids.ts";
+import type { GrimoireEntry } from "@/domain/features/grimoires/grimoire-entry.ts";
+import type { GrimoireListEntry } from "@/domain/features/grimoires/grimoire-list.ts";
+import type { PendingGrimoire } from "@/domain/features/grimoires/membership.ts";
+import type { UserId } from "@/domain/shared/ids.ts";
 import { readGrimoireIndex } from "@/server/db/features/grimoires/grimoire-index-reads.ts";
 import { searchGrimoires } from "@/server/db/features/grimoires/grimoire-search-reads.ts";
 import { systemNow } from "@/shared/clock.ts";

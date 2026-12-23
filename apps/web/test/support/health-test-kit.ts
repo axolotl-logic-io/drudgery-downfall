@@ -1,11 +1,11 @@
 // Facts for the health replay: a Life grimoire's tasks, check-offs and
 // words, and a Glutton fought since health began on 26 November 2026.
-import type { EventCounts } from "@/domain/experience/experience.ts";
+import type { EventCounts } from "@/domain/features/experience/experience.ts";
 import {
   FIGHT_ID,
   type Fight,
   type GrimoireRef,
-} from "@/domain/fights/fight.ts";
+} from "@/domain/features/fights/fight.ts";
 import type {
   Activity,
   ActivityFacts,
@@ -13,7 +13,7 @@ import type {
   EssayWords,
   RecordedEvent,
   WatchedTask,
-} from "@/domain/health/health.ts";
+} from "@/domain/features/health/health.ts";
 import { NO_EVENTS } from "@/shared/constants/experience.ts";
 import { replayActivity } from "@/shared/rules/health/health.ts";
 import { GLUTTON } from "./fights-test-kit.ts";

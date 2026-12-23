@@ -3,9 +3,9 @@
 
 import { and, eq, type SQL, sql } from "drizzle-orm";
 import { z } from "zod";
-import type { GrimoireId, UserId } from "@/domain/ids.ts";
-import type { PassageId } from "@/domain/passages/passage.ts";
-import { WORKS_CITED_ENTRY } from "@/domain/zotero/zotero.ts";
+import type { PassageId } from "@/domain/features/passages/passage.ts";
+import { WORKS_CITED_ENTRY } from "@/domain/features/zotero/zotero.ts";
+import type { GrimoireId, UserId } from "@/domain/shared/ids.ts";
 import { SEALED_CONNECTION } from "@/server/db/features/zotero/zotero-sealed-keys.ts";
 import {
   type SyncStart,

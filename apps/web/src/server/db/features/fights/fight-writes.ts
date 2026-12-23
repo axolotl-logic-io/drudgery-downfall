@@ -3,9 +3,9 @@
 // transaction that saves it.
 import { DrizzleQueryError, eq, sql } from "drizzle-orm";
 import { z } from "zod";
-import type { Fight, FightId } from "@/domain/fights/fight.ts";
-import type { MonsterId } from "@/domain/fights/monsters.ts";
-import type { UserId } from "@/domain/ids.ts";
+import type { Fight, FightId } from "@/domain/features/fights/fight.ts";
+import type { MonsterId } from "@/domain/features/fights/monsters.ts";
+import type { UserId } from "@/domain/shared/ids.ts";
 import {
   type ReplayRead,
   replayFrom,

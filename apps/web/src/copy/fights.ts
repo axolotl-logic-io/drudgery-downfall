@@ -1,7 +1,7 @@
 import type { ReactNode } from "react";
 import { WORDS_PER_EXPERIENCE } from "@/data/features/experience/experience.ts";
 import { SHORTFALL_WORDS_PER_DAMAGE } from "@/data/features/fights/monsters.ts";
-import type { Monster, Weakness } from "@/domain/fights/monsters.ts";
+import type { Monster, Weakness } from "@/domain/features/fights/monsters.ts";
 import {
   damageMultipliers,
   isWeakToWords,

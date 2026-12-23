@@ -4,15 +4,15 @@ import { redirect } from "next/navigation";
 import { z } from "zod";
 import { refuseAppError } from "@/actions/shared/refuse-app-error.ts";
 import { ESSAY_COPY } from "@/copy/essay.ts";
-import type { OutlineResult } from "@/domain/essays/essay-outline.ts";
-import { OUTLINE_CHANGE } from "@/domain/essays/outline.ts";
+import type { OutlineResult } from "@/domain/features/essays/essay-outline.ts";
+import { OUTLINE_CHANGE } from "@/domain/features/essays/outline.ts";
 import {
   PARAGRAPH_WRITE,
   type ParagraphResult,
-} from "@/domain/essays/paragraph.ts";
-import { GRIMOIRE_ID } from "@/domain/ids.ts";
-import type { NoteSaveResult } from "@/domain/notes/plain-note.ts";
-import { PASSAGE_ID } from "@/domain/passages/passage.ts";
+} from "@/domain/features/essays/paragraph.ts";
+import type { NoteSaveResult } from "@/domain/features/notes/plain-note.ts";
+import { PASSAGE_ID } from "@/domain/features/passages/passage.ts";
+import { GRIMOIRE_ID } from "@/domain/shared/ids.ts";
 import { requireUser } from "@/server/auth/current-user.ts";
 import { saveEssayNote } from "@/server/db/features/essays/essay-note-writes.ts";
 import {

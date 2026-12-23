@@ -2,9 +2,10 @@
 // Each change starts with the one statement that locks what it needs
 // (src/server/db/shared/grimoire-write-lock.ts), and then the reads it
 // changed expire.
-import type { GrimoireId, UserId } from "@/domain/ids.ts";
-import type { PassageId } from "@/domain/passages/passage.ts";
-import type { TaskChange } from "@/domain/passages/task.ts";
+
+import type { PassageId } from "@/domain/features/passages/passage.ts";
+import type { TaskChange } from "@/domain/features/passages/task.ts";
+import type { GrimoireId, UserId } from "@/domain/shared/ids.ts";
 import type { Transaction } from "@/server/db/shared/client.ts";
 import {
   lockTask,

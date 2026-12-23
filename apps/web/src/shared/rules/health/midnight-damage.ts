@@ -1,7 +1,7 @@
 // The health a fight costs at midnight: recurring tasks not checked off in
 // the periods that end then, and the monster's own attacks.
 
-import type { Fight, FightInProgress } from "@/domain/fights/fight.ts";
+import type { Fight, FightInProgress } from "@/domain/features/fights/fight.ts";
 import type {
   ActivityFacts,
   AtStake,
@@ -11,9 +11,9 @@ import type {
   MissedStake,
   NightlyAttack,
   WatchedTask,
-} from "@/domain/health/health.ts";
-import type { GrimoireId } from "@/domain/ids.ts";
-import type { Cadence, LocalDate } from "@/domain/streaks/streaks.ts";
+} from "@/domain/features/health/health.ts";
+import type { Cadence, LocalDate } from "@/domain/features/streaks/streaks.ts";
+import type { GrimoireId } from "@/domain/shared/ids.ts";
 import { shortfallDamage } from "@/shared/rules/fights/monsters.ts";
 import {
   addDays,

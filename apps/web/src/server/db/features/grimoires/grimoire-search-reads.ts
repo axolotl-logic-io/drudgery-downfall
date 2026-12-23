@@ -5,17 +5,17 @@ import type {
   GrimoireSearch,
   GrimoireSearchGrimoire,
   PassageMatch,
-} from "@/domain/grimoires/grimoire-search.ts";
-import type { PendingGrimoire } from "@/domain/grimoires/membership.ts";
-import type { GrimoireId, UserId } from "@/domain/ids.ts";
-import type { MoveGrimoire } from "@/domain/passages/move-choices.ts";
+} from "@/domain/features/grimoires/grimoire-search.ts";
+import type { PendingGrimoire } from "@/domain/features/grimoires/membership.ts";
+import type { MoveGrimoire } from "@/domain/features/passages/move-choices.ts";
 import {
   LIST_PASSAGE_KIND,
   type Passage,
   type PassageId,
-} from "@/domain/passages/passage.ts";
-import type { Task, TaskId } from "@/domain/passages/task.ts";
-import type { Tally } from "@/domain/tallies/tally.ts";
+} from "@/domain/features/passages/passage.ts";
+import type { Task, TaskId } from "@/domain/features/passages/task.ts";
+import type { Tally } from "@/domain/features/tallies/tally.ts";
+import type { GrimoireId, UserId } from "@/domain/shared/ids.ts";
 import {
   MAX_MATCHES,
   readSearchRows,

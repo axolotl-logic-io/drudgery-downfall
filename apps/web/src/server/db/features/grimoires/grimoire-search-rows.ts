@@ -9,9 +9,9 @@ import {
   sql,
 } from "drizzle-orm";
 import { alias } from "drizzle-orm/pg-core";
-import type { GrimoireStatus } from "@/domain/grimoires/grimoire-status.ts";
-import type { UserId } from "@/domain/ids.ts";
-import { LIST_PASSAGE_KIND } from "@/domain/passages/passage.ts";
+import type { GrimoireStatus } from "@/domain/features/grimoires/grimoire-status.ts";
+import { LIST_PASSAGE_KIND } from "@/domain/features/passages/passage.ts";
+import type { UserId } from "@/domain/shared/ids.ts";
 import { containsText } from "@/server/db/features/grimoires/contains-text.ts";
 import { lastActive } from "@/server/db/features/grimoires/grimoire-activity.ts";
 import {

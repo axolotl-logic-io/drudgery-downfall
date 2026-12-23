@@ -1,7 +1,7 @@
 // What each address of a grimoire's page opens
 // (src/shared/paths/grimoire-destination.ts).
 import { describe, expect, test } from "vitest";
-import { PASSAGE_ID } from "@/domain/passages/passage.ts";
+import { PASSAGE_ID } from "@/domain/features/passages/passage.ts";
 import {
   type GrimoireDestination,
   grimoireDestination,

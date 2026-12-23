@@ -1,7 +1,7 @@
 // The parts of Home's statement that its columns read from
 // (src/server/db/features/home/home-reads.ts).
 import { type SQL, sql } from "drizzle-orm";
-import type { UserId } from "@/domain/ids.ts";
+import type { UserId } from "@/domain/shared/ids.ts";
 import { secondsToMidnight } from "@/server/db/shared/grimoire-read-cache.ts";
 import { dateInTimeZone } from "@/server/db/shared/grimoire-today.ts";
 import { grimoireOpenTo } from "@/server/db/shared/owner-scope.ts";

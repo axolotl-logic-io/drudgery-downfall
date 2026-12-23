@@ -2,10 +2,10 @@
 import { expect, type Locator, type Page } from "@playwright/test";
 import { CADENCE_COPY } from "@/copy/cadence.ts";
 import { HOME_COPY } from "@/copy/home.ts";
-import type { User } from "@/domain/accounts/user.ts";
-import type { GrimoireId } from "@/domain/ids.ts";
-import type { PassageId } from "@/domain/passages/passage.ts";
-import type { Cadence } from "@/domain/streaks/streaks.ts";
+import type { User } from "@/domain/features/accounts/user.ts";
+import type { PassageId } from "@/domain/features/passages/passage.ts";
+import type { Cadence } from "@/domain/features/streaks/streaks.ts";
+import type { GrimoireId } from "@/domain/shared/ids.ts";
 import { ensureLife } from "@/server/db/features/grimoires/grimoire-writes.ts";
 import { savePassage } from "@/server/db/features/passages/passage-writes.ts";
 import { writePassageContents } from "@/server/db/features/passages/task-writes.ts";

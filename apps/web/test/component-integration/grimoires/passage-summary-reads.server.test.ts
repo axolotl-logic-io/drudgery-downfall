@@ -1,9 +1,9 @@
 // What a quest's Overview and folio read of all its lists at once.
 import { describe, expect, test } from "vitest";
-import type { User } from "@/domain/accounts/user.ts";
-import type { EssayAddress } from "@/domain/essays/essay-address.ts";
-import type { GrimoireId } from "@/domain/ids.ts";
-import type { PassageId } from "@/domain/passages/passage.ts";
+import type { User } from "@/domain/features/accounts/user.ts";
+import type { EssayAddress } from "@/domain/features/essays/essay-address.ts";
+import type { PassageId } from "@/domain/features/passages/passage.ts";
+import type { GrimoireId } from "@/domain/shared/ids.ts";
 import { saveParagraph } from "@/server/db/features/essays/paragraph-writes.ts";
 import { savePassage } from "@/server/db/features/passages/passage-writes.ts";
 import { writePassageContents } from "@/server/db/features/passages/task-writes.ts";

@@ -2,12 +2,12 @@
 
 import { z } from "zod";
 import { SCHEDULES_COPY } from "@/copy/schedules.ts";
-import { GRIMOIRE_ID } from "@/domain/ids.ts";
-import { PASSAGE_ID } from "@/domain/passages/passage.ts";
+import { PASSAGE_ID } from "@/domain/features/passages/passage.ts";
 import {
   type PassageSchedule,
   SCHEDULE_REQUEST,
-} from "@/domain/schedules/passage-schedule.ts";
+} from "@/domain/features/schedules/passage-schedule.ts";
+import { GRIMOIRE_ID } from "@/domain/shared/ids.ts";
 import { requireUser } from "@/server/auth/current-user.ts";
 import { readPassageSchedules } from "@/server/db/features/schedules/passage-schedule-reads.ts";
 import {

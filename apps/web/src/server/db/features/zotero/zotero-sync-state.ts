@@ -4,10 +4,13 @@
 // changed here meanwhile.
 
 import { z } from "zod";
-import type { Clock } from "@/domain/clock.ts";
-import type { GrimoireId } from "@/domain/ids.ts";
-import type { PassageId } from "@/domain/passages/passage.ts";
-import type { SyncProblem, WorksCitedEntry } from "@/domain/zotero/zotero.ts";
+import type { PassageId } from "@/domain/features/passages/passage.ts";
+import type {
+  SyncProblem,
+  WorksCitedEntry,
+} from "@/domain/features/zotero/zotero.ts";
+import type { Clock } from "@/domain/shared/clock.ts";
+import type { GrimoireId } from "@/domain/shared/ids.ts";
 import type { SealedConnection } from "@/server/db/features/zotero/zotero-sealed-keys.ts";
 import type { SyncedReference } from "@/server/db/features/zotero/zotero-synced-values.ts";
 import type { ZoteroNote } from "@/server/infrastructure/zotero/zotero-library-notes.ts";

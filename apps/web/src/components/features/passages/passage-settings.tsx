@@ -29,8 +29,11 @@ import { Stack } from "@/components/ui/stack.tsx";
 import { ESSAY_COPY } from "@/copy/essay.ts";
 import { PASSAGES_COPY } from "@/copy/passages.ts";
 import { ZOTERO_COPY } from "@/copy/zotero.ts";
-import type { GrimoireId } from "@/domain/ids.ts";
-import { LIST_PASSAGE_KIND, type Passage } from "@/domain/passages/passage.ts";
+import {
+  LIST_PASSAGE_KIND,
+  type Passage,
+} from "@/domain/features/passages/passage.ts";
+import type { GrimoireId } from "@/domain/shared/ids.ts";
 import { useFormAction } from "@/hooks/use-form-action.ts";
 import { useNotification } from "@/hooks/use-notification.ts";
 import { PASSAGE_WORD_MAX } from "@/shared/constants/passages.ts";

@@ -1,8 +1,8 @@
 import { eq, inArray } from "drizzle-orm";
-import type { EssayAddress } from "@/domain/essays/essay-address.ts";
-import type { OutlineResult } from "@/domain/essays/essay-outline.ts";
-import type { OutlineChange } from "@/domain/essays/outline.ts";
-import type { UserId } from "@/domain/ids.ts";
+import type { EssayAddress } from "@/domain/features/essays/essay-address.ts";
+import type { OutlineResult } from "@/domain/features/essays/essay-outline.ts";
+import type { OutlineChange } from "@/domain/features/essays/outline.ts";
+import type { UserId } from "@/domain/shared/ids.ts";
 import {
   type EssayOutcome,
   newNodeId,

@@ -13,9 +13,9 @@ import {
 import { EDITABLE_LIST_COPY } from "@/copy/editable-list.ts";
 import { GRIMOIRE_OVERVIEW_COPY } from "@/copy/grimoire-overview.ts";
 import { PASSAGES_COPY } from "@/copy/passages.ts";
-import type { Passage } from "@/domain/passages/passage.ts";
-import type { Task, TaskChange } from "@/domain/passages/task.ts";
-import type { Cadence } from "@/domain/streaks/streaks.ts";
+import type { Passage } from "@/domain/features/passages/passage.ts";
+import type { Task, TaskChange } from "@/domain/features/passages/task.ts";
+import type { Cadence } from "@/domain/features/streaks/streaks.ts";
 import type { PassageChanges } from "@/hooks/use-passage-changes.ts";
 
 import { TaskComposer } from "./task-composer.tsx";

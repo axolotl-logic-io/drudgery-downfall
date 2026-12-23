@@ -21,7 +21,7 @@ import { Button } from "@/components/ui/button.tsx";
 import { TextField } from "@/components/ui/field.tsx";
 import { Alert } from "@/components/ui/form-message.tsx";
 import { Stack } from "@/components/ui/stack.tsx";
-import type { Cadence } from "@/domain/streaks/streaks.ts";
+import type { Cadence } from "@/domain/features/streaks/streaks.ts";
 import { reportAsyncEventFailure } from "@/shared/browser/async-event.ts";
 
 interface ComposerProps {

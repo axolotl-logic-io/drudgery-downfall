@@ -7,7 +7,7 @@
 
 import { appendFile, mkdir, rename, writeFile } from "node:fs/promises";
 import { join } from "node:path";
-import type { Clock } from "@/domain/clock.ts";
+import type { Clock } from "@/domain/shared/clock.ts";
 import {
   type EmailMessage,
   emailSender,

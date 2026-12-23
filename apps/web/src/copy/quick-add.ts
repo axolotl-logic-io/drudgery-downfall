@@ -1,4 +1,4 @@
-import type { QuickAddTextProblem } from "@/domain/passages/quick-add.ts";
+import type { QuickAddTextProblem } from "@/domain/features/passages/quick-add.ts";
 import { QUICK_ADD_MAX_LENGTH } from "@/shared/constants/passages.ts";
 import { formatCount } from "./count.ts";
 import { GRIMOIRE_OVERVIEW_COPY } from "./grimoire-overview.ts";

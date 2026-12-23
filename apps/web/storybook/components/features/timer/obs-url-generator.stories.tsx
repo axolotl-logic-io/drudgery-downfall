@@ -1,6 +1,6 @@
 import { ObsUrlGenerator } from "@/components/features/timer/obs-url-generator.tsx";
-import { USER_ID } from "@/domain/ids.ts";
-import type { TimerSchedule } from "@/domain/timer/schedule.ts";
+import type { TimerSchedule } from "@/domain/features/timer/schedule.ts";
+import { USER_ID } from "@/domain/shared/ids.ts";
 import preview from "../../../../.storybook/preview.tsx";
 
 const ACCOUNT_ID = USER_ID.parse("00000000-0000-4000-8000-000000000821");

@@ -1,9 +1,9 @@
 // Passages, tallies and check-offs for the tests that move them between quests.
 import { and, asc, eq } from "drizzle-orm";
-import type { Grimoire } from "@/domain/grimoires/grimoire.ts";
-import type { GrimoireId, UserId } from "@/domain/ids.ts";
-import type { Passage } from "@/domain/passages/passage.ts";
-import type { TaskId } from "@/domain/passages/task.ts";
+import type { Grimoire } from "@/domain/features/grimoires/grimoire.ts";
+import type { Passage } from "@/domain/features/passages/passage.ts";
+import type { TaskId } from "@/domain/features/passages/task.ts";
+import type { GrimoireId, UserId } from "@/domain/shared/ids.ts";
 import { savePassage } from "@/server/db/features/passages/passage-writes.ts";
 import { incrementTally } from "@/server/db/features/tallies/tally-writes.ts";
 import { getDb } from "@/server/db/shared/client.ts";

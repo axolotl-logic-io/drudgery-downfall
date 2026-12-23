@@ -1,8 +1,11 @@
 import { describe, expect, test } from "vitest";
-import type { User } from "@/domain/accounts/user.ts";
-import type { Grimoire } from "@/domain/grimoires/grimoire.ts";
-import type { ListPassageKind, Passage } from "@/domain/passages/passage.ts";
-import type { Task } from "@/domain/passages/task.ts";
+import type { User } from "@/domain/features/accounts/user.ts";
+import type { Grimoire } from "@/domain/features/grimoires/grimoire.ts";
+import type {
+  ListPassageKind,
+  Passage,
+} from "@/domain/features/passages/passage.ts";
+import type { Task } from "@/domain/features/passages/task.ts";
 import { saveTimeZone } from "@/server/db/features/accounts/users-writes.ts";
 import { saveParagraph } from "@/server/db/features/essays/paragraph-writes.ts";
 import { searchGrimoires } from "@/server/db/features/grimoires/grimoire-search-reads.ts";

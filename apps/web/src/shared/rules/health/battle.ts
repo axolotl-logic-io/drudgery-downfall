@@ -10,8 +10,8 @@ import type {
   Fight,
   FightInProgress,
   FightOutcome,
-} from "@/domain/fights/fight.ts";
-import type { Monster } from "@/domain/fights/monsters.ts";
+} from "@/domain/features/fights/fight.ts";
+import type { Monster } from "@/domain/features/fights/monsters.ts";
 import type {
   ActivityEntry,
   EssayWords,
@@ -22,8 +22,8 @@ import type {
   RecordedEvent,
   ReplayedResult,
   WatchedTask,
-} from "@/domain/health/health.ts";
-import type { Cadence, LocalDate } from "@/domain/streaks/streaks.ts";
+} from "@/domain/features/health/health.ts";
+import type { Cadence, LocalDate } from "@/domain/features/streaks/streaks.ts";
 import { damageMultipliers } from "@/shared/rules/fights/monsters.ts";
 import { localDate } from "@/shared/rules/streaks/streaks.ts";
 

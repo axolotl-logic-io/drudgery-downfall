@@ -15,7 +15,7 @@ import { ConfirmDialog } from "@/components/ui/confirm-dialog.tsx";
 import { ESSAY_COPY } from "@/copy/essay.ts";
 import { PASSAGES_COPY } from "@/copy/passages.ts";
 import { ZOTERO_COPY } from "@/copy/zotero.ts";
-import type { EssayAddress } from "@/domain/essays/essay-address.ts";
+import type { EssayAddress } from "@/domain/features/essays/essay-address.ts";
 import { useNotification } from "@/hooks/use-notification.ts";
 import { useRequest } from "@/hooks/use-request.ts";
 import { reportAsyncEventFailure } from "@/shared/browser/async-event.ts";

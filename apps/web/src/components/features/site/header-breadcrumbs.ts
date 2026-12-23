@@ -9,9 +9,9 @@ import { HOME_COPY } from "@/copy/home.ts";
 import { PROFILE_COPY } from "@/copy/profile.ts";
 import { SETTINGS_COPY } from "@/copy/settings.ts";
 import { TIMER_COPY } from "@/copy/timer.ts";
-import type { EssayAddress } from "@/domain/essays/essay-address.ts";
-import type { Grimoire } from "@/domain/grimoires/grimoire.ts";
-import type { UserId } from "@/domain/ids.ts";
+import type { EssayAddress } from "@/domain/features/essays/essay-address.ts";
+import type { Grimoire } from "@/domain/features/grimoires/grimoire.ts";
+import type { UserId } from "@/domain/shared/ids.ts";
 import { readGrimoirePage } from "@/server/db/features/grimoires/grimoire-page-reads.ts";
 import {
   GRIMOIRES_PATH,

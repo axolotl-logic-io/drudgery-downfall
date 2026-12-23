@@ -9,8 +9,8 @@ import { NativeSelectField } from "@/components/ui/field.tsx";
 import { PanelLabel, PanelRows } from "@/components/ui/panel-section.tsx";
 import { Stack } from "@/components/ui/stack.tsx";
 import { TIMER_COPY } from "@/copy/timer.ts";
-import type { GrimoireId } from "@/domain/ids.ts";
-import type { TimerSchedule } from "@/domain/timer/schedule.ts";
+import type { TimerSchedule } from "@/domain/features/timer/schedule.ts";
+import type { GrimoireId } from "@/domain/shared/ids.ts";
 import { useAccountTimer } from "@/hooks/use-account-timer.ts";
 import {
   startBrowserTimer,

@@ -4,11 +4,11 @@
 
 import { type SQL, sql } from "drizzle-orm";
 import { z } from "zod";
-import { PASSAGE_KIND } from "@/domain/passages/passage.ts";
+import { PASSAGE_KIND } from "@/domain/features/passages/passage.ts";
 import {
   SCHEDULE_REQUEST,
   type TodayPassage,
-} from "@/domain/schedules/passage-schedule.ts";
+} from "@/domain/features/schedules/passage-schedule.ts";
 import { ANY_OPEN_GRIMOIRE } from "@/server/db/features/health/account-fact-reads.ts";
 import { jsonRows } from "@/server/db/shared/one-statement.ts";
 import { passageSchedules, passages } from "@/server/db/tables/passages.ts";

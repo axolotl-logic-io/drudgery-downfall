@@ -7,7 +7,7 @@ import type {
   Cadence,
   TaskHistory,
   TrackedTask,
-} from "@/domain/streaks/streaks.ts";
+} from "@/domain/features/streaks/streaks.ts";
 import {
   addPeriods,
   localDate,

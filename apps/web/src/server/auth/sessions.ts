@@ -9,8 +9,8 @@
 import { isAPIError } from "better-auth/api";
 import { parseSetCookieHeader, toCookieOptions } from "better-auth/cookies";
 import { cookies } from "next/headers";
-import type { User } from "@/domain/accounts/user.ts";
-import type { UserId } from "@/domain/ids.ts";
+import type { User } from "@/domain/features/accounts/user.ts";
+import type { UserId } from "@/domain/shared/ids.ts";
 import { auth } from "@/server/auth/better-auth.ts";
 import { SESSION_COOKIE_NAME } from "@/server/auth/session-cookie.ts";
 import { toUser } from "@/server/db/features/accounts/user-rows.ts";

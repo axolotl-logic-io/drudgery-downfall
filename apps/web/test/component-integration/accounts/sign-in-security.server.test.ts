@@ -6,7 +6,7 @@
 import { eq } from "drizzle-orm";
 import { describe, expect, test } from "vitest";
 import { continueSignInAction } from "@/actions/accounts/continue-sign-in.ts";
-import type { User } from "@/domain/accounts/user.ts";
+import type { User } from "@/domain/features/accounts/user.ts";
 import { authenticateEmailedLink } from "@/server/auth/authenticate-emailed-link.ts";
 import { signInLinkIdentifier } from "@/server/auth/better-auth.ts";
 import { currentUser } from "@/server/auth/current-user.ts";

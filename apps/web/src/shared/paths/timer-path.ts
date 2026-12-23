@@ -1,5 +1,5 @@
 import type { Route } from "next";
-import type { TimerSchedule } from "@/domain/timer/schedule.ts";
+import type { TimerSchedule } from "@/domain/features/timer/schedule.ts";
 
 // The link that opens schedule.
 function timerPath({

@@ -3,14 +3,17 @@
 // waited for another reads once more.
 import { eq } from "drizzle-orm";
 import { describe, expect, test } from "vitest";
-import type { CitationReference } from "@/domain/essays/citation.ts";
-import type { EssayAddress } from "@/domain/essays/essay-address.ts";
-import type { NodeId, OutlineChange } from "@/domain/essays/outline.ts";
+import type { CitationReference } from "@/domain/features/essays/citation.ts";
+import type { EssayAddress } from "@/domain/features/essays/essay-address.ts";
+import type {
+  NodeId,
+  OutlineChange,
+} from "@/domain/features/essays/outline.ts";
 import type {
   ParagraphView,
   ParagraphWrite,
-} from "@/domain/essays/paragraph.ts";
-import type { UserId } from "@/domain/ids.ts";
+} from "@/domain/features/essays/paragraph.ts";
+import type { UserId } from "@/domain/shared/ids.ts";
 import { changeOutline } from "@/server/db/features/essays/essay-writes.ts";
 import { saveParagraph } from "@/server/db/features/essays/paragraph-writes.ts";
 import { getDb } from "@/server/db/shared/client.ts";

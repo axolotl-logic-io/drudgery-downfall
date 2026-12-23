@@ -3,11 +3,14 @@
 // connected through the OAuth flow the site uses, and a quest with a list
 // imported from one of its collections, made through the site's writes.
 
-import type { User } from "@/domain/accounts/user.ts";
-import { GRIMOIRE_NAME } from "@/domain/grimoires/grimoire-name.ts";
-import type { GrimoireId } from "@/domain/ids.ts";
-import { PASSAGE_ID, type PassageId } from "@/domain/passages/passage.ts";
-import type { ZoteroPassage } from "@/domain/zotero/zotero-passage.ts";
+import type { User } from "@/domain/features/accounts/user.ts";
+import { GRIMOIRE_NAME } from "@/domain/features/grimoires/grimoire-name.ts";
+import {
+  PASSAGE_ID,
+  type PassageId,
+} from "@/domain/features/passages/passage.ts";
+import type { ZoteroPassage } from "@/domain/features/zotero/zotero-passage.ts";
+import type { GrimoireId } from "@/domain/shared/ids.ts";
 import { readZoteroKey } from "@/server/db/features/zotero/zotero-key-reads.ts";
 import { readZoteroOrigins } from "@/server/infrastructure/env.ts";
 import {

@@ -3,8 +3,8 @@
 import { beforeEach, describe, expect, test, vi } from "vitest";
 import { page } from "vitest/browser";
 import { TIMER_COPY } from "@/copy/timer.ts";
-import { USER_ID } from "@/domain/ids.ts";
-import type { TimerSchedule } from "@/domain/timer/schedule.ts";
+import type { TimerSchedule } from "@/domain/features/timer/schedule.ts";
+import { USER_ID } from "@/domain/shared/ids.ts";
 import { effects, listenForSounds } from "../../../support/sound-test-kit.ts";
 import { named } from "../../../support/stable/named.ts";
 import {

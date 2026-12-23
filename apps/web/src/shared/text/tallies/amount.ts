@@ -1,4 +1,4 @@
-import { TALLY_AMOUNT } from "@/domain/tallies/tally.ts";
+import { TALLY_AMOUNT } from "@/domain/features/tallies/tally.ts";
 
 // A decimal's zeros after its point, and the point when nothing else
 // follows it.

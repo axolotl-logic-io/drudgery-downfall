@@ -7,7 +7,7 @@ import {
 } from "@/components/features/passages/passage-add.tsx";
 import { CADENCE_COPY } from "@/copy/cadence.ts";
 import { PASSAGES_COPY } from "@/copy/passages.ts";
-import type { Task } from "@/domain/passages/task.ts";
+import type { Task } from "@/domain/features/passages/task.ts";
 import preview from "../../../../.storybook/preview.tsx";
 import {
   OPEN_TASK,

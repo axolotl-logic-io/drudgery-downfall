@@ -1,8 +1,8 @@
 // The user's own Life, as Quests lists it, for the acceptance tests that
 // start in it.
 
-import type { Grimoire } from "@/domain/grimoires/grimoire.ts";
-import type { UserId } from "@/domain/ids.ts";
+import type { Grimoire } from "@/domain/features/grimoires/grimoire.ts";
+import type { UserId } from "@/domain/shared/ids.ts";
 import { listGrimoires } from "../support/grimoires/grimoire-list-test-kit.ts";
 import { requireTestCondition } from "../support/test-condition.ts";
 

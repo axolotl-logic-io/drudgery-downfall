@@ -7,7 +7,7 @@ import { Button } from "@/components/ui/button.tsx";
 import { Stack } from "@/components/ui/stack.tsx";
 import { ACCOUNT_COPY } from "@/copy/account.ts";
 import { PASSAGES_COPY } from "@/copy/passages.ts";
-import type { SetTimeZoneState } from "@/domain/accounts/set-time-zone-state.ts";
+import type { SetTimeZoneState } from "@/domain/features/accounts/set-time-zone-state.ts";
 import { useFormAction } from "@/hooks/use-form-action.ts";
 import { useNotification } from "@/hooks/use-notification.ts";
 

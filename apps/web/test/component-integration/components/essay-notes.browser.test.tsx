@@ -6,8 +6,8 @@ import { render } from "vitest-browser-react";
 import { saveEssayNoteAction } from "@/actions/essays/essay-actions.ts";
 import { EssayNotes } from "@/components/features/essays/essay-notes.tsx";
 import { ESSAY_COPY } from "@/copy/essay.ts";
-import { GRIMOIRE_ID } from "@/domain/ids.ts";
-import { PASSAGE_ID } from "@/domain/passages/passage.ts";
+import { PASSAGE_ID } from "@/domain/features/passages/passage.ts";
+import { GRIMOIRE_ID } from "@/domain/shared/ids.ts";
 import { holdAction } from "../../support/hold-action-test-kit.ts";
 import { named } from "../../support/stable/named.ts";
 

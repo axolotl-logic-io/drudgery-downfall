@@ -2,8 +2,8 @@
 
 import { type SQL, sql } from "drizzle-orm";
 import { z } from "zod";
-import { FIGHT_ID, type Fight } from "@/domain/fights/fight.ts";
-import type { UserId } from "@/domain/ids.ts";
+import { FIGHT_ID, type Fight } from "@/domain/features/fights/fight.ts";
+import type { UserId } from "@/domain/shared/ids.ts";
 import { JSON_INSTANT, jsonRows } from "@/server/db/shared/one-statement.ts";
 import { fightRecords } from "@/server/db/tables/fights.ts";
 import { monsterById } from "@/shared/rules/fights/monsters.ts";

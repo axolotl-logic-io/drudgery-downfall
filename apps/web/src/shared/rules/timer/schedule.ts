@@ -5,7 +5,10 @@
 // ticks, so a refresh, a late join or a sleeping device shows the current
 // phase without replaying the ones it missed.
 
-import type { TimerPhase, TimerSchedule } from "@/domain/timer/schedule.ts";
+import type {
+  TimerPhase,
+  TimerSchedule,
+} from "@/domain/features/timer/schedule.ts";
 import { MS_PER_MINUTE, MS_PER_SECOND } from "@/shared/constants/time.ts";
 import { MENU_MINUTES } from "@/shared/constants/timer.ts";
 

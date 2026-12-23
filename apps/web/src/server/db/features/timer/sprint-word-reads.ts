@@ -1,12 +1,16 @@
 import { sql } from "drizzle-orm";
 import { z } from "zod";
-import type { User } from "@/domain/accounts/user.ts";
-import { GRIMOIRE_ID, type GrimoireId, type UserId } from "@/domain/ids.ts";
+import type { User } from "@/domain/features/accounts/user.ts";
 import type {
   FollowedTimer,
   Sprint,
   SprintWords,
-} from "@/domain/timer/sprints.ts";
+} from "@/domain/features/timer/sprints.ts";
+import {
+  GRIMOIRE_ID,
+  type GrimoireId,
+  type UserId,
+} from "@/domain/shared/ids.ts";
 import { getDb } from "@/server/db/shared/client.ts";
 import { databaseInstant } from "@/server/db/shared/database-clock.ts";
 import { JSON_INSTANT, jsonRows } from "@/server/db/shared/one-statement.ts";

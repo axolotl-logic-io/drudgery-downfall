@@ -19,11 +19,11 @@ import { Alert } from "@/components/ui/form-message.tsx";
 import { SectionLabel } from "@/components/ui/section-label.tsx";
 import { PASSAGES_COPY } from "@/copy/passages.ts";
 import { SCHEDULES_COPY as COPY } from "@/copy/schedules.ts";
-import type { GrimoireId } from "@/domain/ids.ts";
 import type {
   PassageSchedule,
   ScheduleRequest,
-} from "@/domain/schedules/passage-schedule.ts";
+} from "@/domain/features/schedules/passage-schedule.ts";
+import type { GrimoireId } from "@/domain/shared/ids.ts";
 import { useNotification } from "@/hooks/use-notification.ts";
 import { hoursLabel } from "@/shared/format/clock-times.ts";
 

@@ -11,8 +11,8 @@ import { Icon } from "@/components/ui/icon.tsx";
 import { mergeClasses } from "@/components/ui/merge-classes.ts";
 import { formatAmount, formatCount } from "@/copy/count.ts";
 import { FIGHTS_COPY } from "@/copy/fights.ts";
-import type { FightInProgress } from "@/domain/fights/fight.ts";
-import type { Monster } from "@/domain/fights/monsters.ts";
+import type { FightInProgress } from "@/domain/features/fights/fight.ts";
+import type { Monster } from "@/domain/features/fights/monsters.ts";
 
 // What a fighter should know about a monster. hitPoints adds the monster's
 // hit points, for a card without their meter.

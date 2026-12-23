@@ -3,7 +3,7 @@ import { screen, within } from "storybook/test";
 import { NewPassageDialog } from "@/components/features/grimoires/new-passage-dialog.tsx";
 import { GRIMOIRE_OVERVIEW_COPY } from "@/copy/grimoire-overview.ts";
 import { PASSAGES_COPY } from "@/copy/passages.ts";
-import { GRIMOIRE_ID } from "@/domain/ids.ts";
+import { GRIMOIRE_ID } from "@/domain/shared/ids.ts";
 import preview from "../../../../.storybook/preview.tsx";
 
 const COPY: typeof GRIMOIRE_OVERVIEW_COPY.newPassage =

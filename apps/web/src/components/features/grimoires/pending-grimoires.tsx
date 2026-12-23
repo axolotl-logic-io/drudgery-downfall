@@ -10,8 +10,8 @@ import { GRIMOIRE_STATUS_COPY } from "@/copy/grimoire-status.ts";
 import type {
   AnswerInvitation,
   PendingGrimoire,
-} from "@/domain/grimoires/membership.ts";
-import type { GrimoireId } from "@/domain/ids.ts";
+} from "@/domain/features/grimoires/membership.ts";
+import type { GrimoireId } from "@/domain/shared/ids.ts";
 import { useNotification } from "@/hooks/use-notification.ts";
 import { grimoirePath } from "@/shared/paths/grimoire-path.ts";
 

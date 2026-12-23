@@ -4,7 +4,7 @@
 import { describe, expect, test } from "vitest";
 import { changeTaskAction } from "@/actions/passages/task-actions.ts";
 import { markTaskPeriodAction } from "@/actions/streaks/streak-actions.ts";
-import type { MarkChange } from "@/domain/streaks/streaks.ts";
+import type { MarkChange } from "@/domain/features/streaks/streaks.ts";
 import { saveTimeZone } from "@/server/db/features/accounts/users-writes.ts";
 import { changeGrimoireStatus } from "@/server/db/features/grimoires/grimoire-writes.ts";
 import { markTaskPeriod } from "@/server/db/features/streaks/streak-writes.ts";

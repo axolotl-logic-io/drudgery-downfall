@@ -1,6 +1,6 @@
 import { and, eq, inArray, sql } from "drizzle-orm";
-import type { EssayAddress } from "@/domain/essays/essay-address.ts";
-import type { UserId } from "@/domain/ids.ts";
+import type { EssayAddress } from "@/domain/features/essays/essay-address.ts";
+import type { UserId } from "@/domain/shared/ids.ts";
 import { essayScope } from "@/server/db/features/essays/essay-scope.ts";
 import { getDb } from "@/server/db/shared/client.ts";
 import { expireReads } from "@/server/db/shared/read-cache.ts";

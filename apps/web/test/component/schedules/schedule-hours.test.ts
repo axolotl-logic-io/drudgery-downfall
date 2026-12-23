@@ -1,5 +1,5 @@
 import { describe, expect, test } from "vitest";
-import type { ScheduleHours } from "@/domain/schedules/schedule-hours.ts";
+import type { ScheduleHours } from "@/domain/features/schedules/schedule-hours.ts";
 import { LAST_CLOCK_MINUTE } from "@/shared/constants/schedules.ts";
 import { hoursLabel } from "@/shared/format/clock-times.ts";
 import {

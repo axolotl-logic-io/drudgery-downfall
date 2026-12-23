@@ -5,8 +5,8 @@ import {
   exportMarkdown,
   exportPlain,
 } from "@/components/features/essays/export-formats.ts";
-import type { ExportCitation } from "@/domain/essays/essay-export.ts";
-import { NODE_ID, type OutlineNode } from "@/domain/essays/outline.ts";
+import type { ExportCitation } from "@/domain/features/essays/essay-export.ts";
+import { NODE_ID, type OutlineNode } from "@/domain/features/essays/outline.ts";
 import { citationMarker } from "@/shared/text/essays/citation-marker.ts";
 import { flattenEssay } from "@/shared/text/essays/essay-export.ts";
 import { entryFromBib } from "@/shared/text/zotero/works-cited.ts";

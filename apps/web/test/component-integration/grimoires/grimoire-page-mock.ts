@@ -1,8 +1,8 @@
 // What a grimoire's page and header read in a browser test, which has no
 // database: the grimoire and the section that is open.
 import { vi } from "vitest";
-import type { Grimoire } from "@/domain/grimoires/grimoire.ts";
-import type { Passage } from "@/domain/passages/passage.ts";
+import type { Grimoire } from "@/domain/features/grimoires/grimoire.ts";
+import type { Passage } from "@/domain/features/passages/passage.ts";
 import {
   type GrimoireSection,
   readGrimoirePage,

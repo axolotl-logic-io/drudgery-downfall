@@ -1,6 +1,6 @@
 import { describe, expect, test } from "vitest";
 import { readSprintWordsAction } from "@/actions/timer/sprint-action.ts";
-import type { TimerSchedule } from "@/domain/timer/schedule.ts";
+import type { TimerSchedule } from "@/domain/features/timer/schedule.ts";
 import { saveTimeZone } from "@/server/db/features/accounts/users-writes.ts";
 import { saveParagraph } from "@/server/db/features/essays/paragraph-writes.ts";
 import { startCurrentTimer } from "@/server/db/features/timer/current-timer-writes.ts";

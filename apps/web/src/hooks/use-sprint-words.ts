@@ -1,8 +1,11 @@
 import { useEffect, useState } from "react";
 import { readSprintWordsAction } from "@/actions/timer/sprint-action.ts";
-import type { GrimoireId, UserId } from "@/domain/ids.ts";
-import type { TimerSchedule } from "@/domain/timer/schedule.ts";
-import type { FollowedTimer, SprintWords } from "@/domain/timer/sprints.ts";
+import type { TimerSchedule } from "@/domain/features/timer/schedule.ts";
+import type {
+  FollowedTimer,
+  SprintWords,
+} from "@/domain/features/timer/sprints.ts";
+import type { GrimoireId, UserId } from "@/domain/shared/ids.ts";
 import { useSavedWords } from "@/hooks/use-saved-words.ts";
 import { sprintStartMs } from "@/shared/rules/timer/schedule.ts";
 import { isSameSchedule } from "@/shared/rules/timer/sprints.ts";

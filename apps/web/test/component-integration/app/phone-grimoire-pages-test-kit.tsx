@@ -8,10 +8,13 @@ import GrimoirePage from "@/app/grimoires/[grimoireId]/page.tsx";
 import GrimoiresPage from "@/app/grimoires/page.tsx";
 import { GRIMOIRE_COPY, NEW_GRIMOIRE_COPY } from "@/copy/grimoires.ts";
 import { TIMER_COPY } from "@/copy/timer.ts";
-import { NODE_ID } from "@/domain/essays/outline.ts";
-import type { Grimoire } from "@/domain/grimoires/grimoire.ts";
-import type { GrimoirePeople } from "@/domain/grimoires/membership.ts";
-import { PASSAGE_ID, type Passage } from "@/domain/passages/passage.ts";
+import { NODE_ID } from "@/domain/features/essays/outline.ts";
+import type { Grimoire } from "@/domain/features/grimoires/grimoire.ts";
+import type { GrimoirePeople } from "@/domain/features/grimoires/membership.ts";
+import {
+  PASSAGE_ID,
+  type Passage,
+} from "@/domain/features/passages/passage.ts";
 import { readGrimoireIndex } from "@/server/db/features/grimoires/grimoire-index-reads.ts";
 import { readActivityNow } from "@/server/db/features/health/health-reads.ts";
 import { grimoireIdFixture, userIdFixture } from "../../support/id-fixtures.ts";

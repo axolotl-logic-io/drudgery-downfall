@@ -4,7 +4,7 @@ import type { JSX, ReactNode } from "react";
 import type { ReorderTile } from "@/components/ui/reorder-context.ts";
 import { ReorderableItem } from "@/components/ui/reorderable-item.tsx";
 import { ReorderableList } from "@/components/ui/reorderable-list.tsx";
-import type { PinEdge } from "@/domain/passages/passage-pin-layout.ts";
+import type { PinEdge } from "@/domain/features/passages/passage-pin-layout.ts";
 
 const PINNED_TILE =
   "flex min-w-0 flex-col @folio:data-[tile-paired=false]:col-span-full data-drop-edge:after:pointer-events-none data-drop-edge:after:absolute data-[drop-edge=above]:after:inset-x-0 data-[drop-edge=below]:after:inset-x-0 data-[drop-edge=left]:after:inset-y-0 data-[drop-edge=right]:after:inset-y-0 data-[drop-edge=above]:after:top-0 data-[drop-edge=right]:after:right-0 data-[drop-edge=below]:after:bottom-0 data-[drop-edge=left]:after:left-0 data-drop-edge:after:z-(--z-sticky-control) data-[drop-edge=above]:after:h-1 data-[drop-edge=below]:after:h-1 data-[drop-edge=left]:after:w-1 data-[drop-edge=right]:after:w-1 data-drop-edge:after:rounded-control data-drop-edge:after:bg-primary";

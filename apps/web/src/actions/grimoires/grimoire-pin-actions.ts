@@ -2,10 +2,10 @@
 
 import { z } from "zod";
 import { pinAction } from "@/actions/shared/pin-action.ts";
-import { GRIMOIRE_ID, type GrimoireId } from "@/domain/ids.ts";
-import { PASSAGE_ID } from "@/domain/passages/passage.ts";
-import { pinChange } from "@/domain/passages/passage-pin-layout.ts";
-import type { PinActionResult } from "@/domain/pins.ts";
+import { PASSAGE_ID } from "@/domain/features/passages/passage.ts";
+import { pinChange } from "@/domain/features/passages/passage-pin-layout.ts";
+import { GRIMOIRE_ID, type GrimoireId } from "@/domain/shared/ids.ts";
+import type { PinActionResult } from "@/domain/shared/pins.ts";
 import { requireUser } from "@/server/auth/current-user.ts";
 import {
   pinGrimoire,

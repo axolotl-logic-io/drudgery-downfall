@@ -12,14 +12,14 @@ import { CADENCE_COPY } from "@/copy/cadence.ts";
 import { formatCount } from "@/copy/count.ts";
 import { HOME_COPY } from "@/copy/home.ts";
 import { PASSAGES_COPY } from "@/copy/passages.ts";
-import type { GrimoireId } from "@/domain/ids.ts";
-import type { StreakGrimoire } from "@/domain/streaks/streak-grimoire.ts";
-import type { StreakTaskPassages } from "@/domain/streaks/streak-task-passages.ts";
+import type { StreakGrimoire } from "@/domain/features/streaks/streak-grimoire.ts";
+import type { StreakTaskPassages } from "@/domain/features/streaks/streak-task-passages.ts";
 import type {
   Cadence,
   LocalDate,
   MarkChange,
-} from "@/domain/streaks/streaks.ts";
+} from "@/domain/features/streaks/streaks.ts";
+import type { GrimoireId } from "@/domain/shared/ids.ts";
 import { useBrowserToday } from "@/hooks/use-browser-today.ts";
 import { useGrimoireAction } from "@/hooks/use-grimoire-action.ts";
 import { useSettling } from "@/hooks/use-hydrated.ts";

@@ -8,11 +8,11 @@ import { ESSAY_COPY as COPY } from "@/copy/essay.ts";
 import type {
   CitationCollection,
   CitationReference,
-} from "@/domain/essays/citation.ts";
-import { NODE_ID } from "@/domain/essays/outline.ts";
-import type { ParagraphView } from "@/domain/essays/paragraph.ts";
-import { PASSAGE_ID } from "@/domain/passages/passage.ts";
-import { ZOTERO_REFERENCE_ID } from "@/domain/zotero/zotero.ts";
+} from "@/domain/features/essays/citation.ts";
+import { NODE_ID } from "@/domain/features/essays/outline.ts";
+import type { ParagraphView } from "@/domain/features/essays/paragraph.ts";
+import { PASSAGE_ID } from "@/domain/features/passages/passage.ts";
+import { ZOTERO_REFERENCE_ID } from "@/domain/features/zotero/zotero.ts";
 import { citationMarker } from "@/shared/text/essays/citation-marker.ts";
 import { holdAction } from "../../support/hold-action-test-kit.ts";
 import { grimoireIdFixture } from "../../support/id-fixtures.ts";

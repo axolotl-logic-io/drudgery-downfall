@@ -3,7 +3,7 @@ import {
   SCHEDULE,
   type TimerDurations,
   type TimerSchedule,
-} from "@/domain/timer/schedule.ts";
+} from "@/domain/features/timer/schedule.ts";
 import { GLOBAL_START_MS } from "@/shared/constants/timer.ts";
 
 const DIGITS = /^\d{1,15}$/u;

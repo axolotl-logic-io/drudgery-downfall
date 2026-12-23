@@ -30,7 +30,7 @@ const passages = pgTable(
       .references(() => quests.id, { onDelete: "cascade" }),
     position: integer("position").notNull(),
     name: text("name").notNull(),
-    // The passage's kind (src/domain/passages/passage.ts). A Zotero
+    // The passage's kind (src/domain/features/passages/passage.ts). A Zotero
     // List passage is stored as "zotero-collection".
     type: text("type").notNull(),
     essayWordGoal: integer("essay_word_goal"),

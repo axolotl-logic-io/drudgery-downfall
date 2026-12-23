@@ -5,8 +5,8 @@ import {
   NODE_ID,
   type NodeId,
   type OutlineNode,
-} from "@/domain/essays/outline.ts";
-import type { ParagraphView } from "@/domain/essays/paragraph.ts";
+} from "@/domain/features/essays/outline.ts";
+import type { ParagraphView } from "@/domain/features/essays/paragraph.ts";
 import {
   type StoredCitation,
   toCitation,

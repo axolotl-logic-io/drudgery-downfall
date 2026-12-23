@@ -2,8 +2,8 @@
 
 import { asc, eq } from "drizzle-orm";
 import { describe, expect, test } from "vitest";
-import { FIGHT_ID, type FightId } from "@/domain/fights/fight.ts";
-import type { UserId } from "@/domain/ids.ts";
+import { FIGHT_ID, type FightId } from "@/domain/features/fights/fight.ts";
+import type { UserId } from "@/domain/shared/ids.ts";
 import { changeFight } from "@/server/db/features/fights/fight-writes.ts";
 import { getDb } from "@/server/db/shared/client.ts";
 import { fightRecords } from "@/server/db/tables/fights.ts";

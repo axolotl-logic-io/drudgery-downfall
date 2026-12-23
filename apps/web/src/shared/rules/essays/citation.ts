@@ -1,7 +1,7 @@
 import type {
   CitationCollection,
   CitationReference,
-} from "@/domain/essays/citation.ts";
+} from "@/domain/features/essays/citation.ts";
 import { doesEntryMatch } from "@/shared/text/zotero/works-cited.ts";
 
 function matchingReferences(

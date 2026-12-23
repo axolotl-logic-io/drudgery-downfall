@@ -25,9 +25,9 @@ import {
 import { Button } from "@/components/ui/button.tsx";
 import { PASSAGE_PAGE_COPY } from "@/copy/passage-page.ts";
 import { PASSAGES_COPY } from "@/copy/passages.ts";
-import type { Passage } from "@/domain/passages/passage.ts";
-import type { Task } from "@/domain/passages/task.ts";
-import type { Cadence } from "@/domain/streaks/streaks.ts";
+import type { Passage } from "@/domain/features/passages/passage.ts";
+import type { Task } from "@/domain/features/passages/task.ts";
+import type { Cadence } from "@/domain/features/streaks/streaks.ts";
 import { type AddOutcome, useEntry } from "@/hooks/use-entry.ts";
 import type { PassageChanges } from "@/hooks/use-passage-changes.ts";
 import { reportAsyncEventFailure } from "@/shared/browser/async-event.ts";

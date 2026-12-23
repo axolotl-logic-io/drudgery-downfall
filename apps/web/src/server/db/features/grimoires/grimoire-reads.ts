@@ -1,7 +1,7 @@
 import { and, eq } from "drizzle-orm";
-import type { Grimoire } from "@/domain/grimoires/grimoire.ts";
-import type { GrimoireStatus } from "@/domain/grimoires/grimoire-status.ts";
-import type { GrimoireId, UserId } from "@/domain/ids.ts";
+import type { Grimoire } from "@/domain/features/grimoires/grimoire.ts";
+import type { GrimoireStatus } from "@/domain/features/grimoires/grimoire-status.ts";
+import type { GrimoireId, UserId } from "@/domain/shared/ids.ts";
 import {
   SHARING_COLUMNS,
   type SharingRow,

@@ -16,15 +16,15 @@ import { PinnedZoteroReferences } from "@/components/features/zotero/pinned-zote
 import { ReorderGroup } from "@/components/ui/reorder-group.tsx";
 import { GRIMOIRE_OVERVIEW_COPY } from "@/copy/grimoire-overview.ts";
 import { PASSAGES_COPY } from "@/copy/passages.ts";
-import type { GrimoireId } from "@/domain/ids.ts";
-import type { MoveGrimoire } from "@/domain/passages/move-choices.ts";
-import type { PassageId } from "@/domain/passages/passage.ts";
+import type { MoveGrimoire } from "@/domain/features/passages/move-choices.ts";
+import type { PassageId } from "@/domain/features/passages/passage.ts";
 import type {
   PassagePin,
   PinChange,
-} from "@/domain/passages/passage-pin-layout.ts";
-import type { PinActionResult } from "@/domain/pins.ts";
-import type { TallyGrimoire } from "@/domain/tallies/tally.ts";
+} from "@/domain/features/passages/passage-pin-layout.ts";
+import type { TallyGrimoire } from "@/domain/features/tallies/tally.ts";
+import type { GrimoireId } from "@/domain/shared/ids.ts";
+import type { PinActionResult } from "@/domain/shared/pins.ts";
 import { usePinSaver } from "@/hooks/use-pin-saver.ts";
 import { NO_MOVE_GRIMOIRES } from "@/shared/constants/grimoires.ts";
 import {

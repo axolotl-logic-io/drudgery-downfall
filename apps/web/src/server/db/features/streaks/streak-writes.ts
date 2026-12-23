@@ -2,9 +2,9 @@
 // (src/shared/rules/streaks/streaks.ts). The history and tasks Home reads are
 // in src/server/db/features/streaks/streak-reads.ts.
 import { and, eq, gte, lt, type SQL, sql } from "drizzle-orm";
-import type { GrimoireId, UserId } from "@/domain/ids.ts";
-import type { PassageId } from "@/domain/passages/passage.ts";
-import type { MarkChange } from "@/domain/streaks/streaks.ts";
+import type { PassageId } from "@/domain/features/passages/passage.ts";
+import type { MarkChange } from "@/domain/features/streaks/streaks.ts";
+import type { GrimoireId, UserId } from "@/domain/shared/ids.ts";
 import {
   newCheckOff,
   openGrimoire,

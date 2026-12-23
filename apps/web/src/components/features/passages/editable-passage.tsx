@@ -20,7 +20,7 @@ import { NoticeSlot } from "@/components/ui/notice-slot.tsx";
 import { PageWorkspace } from "@/components/ui/page-workspace.tsx";
 import { ReorderableList } from "@/components/ui/reorderable-list.tsx";
 import { GRIMOIRE_OVERVIEW_COPY } from "@/copy/grimoire-overview.ts";
-import type { Task } from "@/domain/passages/task.ts";
+import type { Task } from "@/domain/features/passages/task.ts";
 import { useItemMove } from "@/hooks/use-item-move.ts";
 import { usePassageChanges } from "@/hooks/use-passage-changes.ts";
 import type { ReorderZone } from "@/hooks/use-reorder-group.ts";

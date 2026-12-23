@@ -1,13 +1,13 @@
 // The same site for a small account and a large one: a grimoire with every
 // passage kind, a Zotero grimoire, a fight and a running timer. Only the
 // number of things in it differs.
-import type { User } from "@/domain/accounts/user.ts";
-import type { ParagraphView } from "@/domain/essays/paragraph.ts";
-import type { GrimoireId } from "@/domain/ids.ts";
+import type { User } from "@/domain/features/accounts/user.ts";
+import type { ParagraphView } from "@/domain/features/essays/paragraph.ts";
 import type {
   NamedPassageSettings,
   PassageId,
-} from "@/domain/passages/passage.ts";
+} from "@/domain/features/passages/passage.ts";
+import type { GrimoireId } from "@/domain/shared/ids.ts";
 import { saveEssayNote } from "@/server/db/features/essays/essay-note-writes.ts";
 import { changeOutline } from "@/server/db/features/essays/essay-writes.ts";
 import { saveParagraph } from "@/server/db/features/essays/paragraph-writes.ts";

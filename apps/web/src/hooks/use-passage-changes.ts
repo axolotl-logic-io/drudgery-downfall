@@ -3,13 +3,13 @@
 import { useCallback } from "react";
 import { changeTaskAction } from "@/actions/passages/task-actions.ts";
 import { PASSAGES_COPY } from "@/copy/passages.ts";
-import type { GrimoireId } from "@/domain/ids.ts";
-import type { Passage } from "@/domain/passages/passage.ts";
+import type { Passage } from "@/domain/features/passages/passage.ts";
 import type {
   PassageChangeRequest,
   SavedPassageChange,
   TaskChange,
-} from "@/domain/passages/task.ts";
+} from "@/domain/features/passages/task.ts";
+import type { GrimoireId } from "@/domain/shared/ids.ts";
 import {
   type Feedback,
   type Outcome,

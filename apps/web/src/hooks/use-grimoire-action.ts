@@ -9,7 +9,7 @@ import { PASSAGES_COPY } from "@/copy/passages.ts";
 import type {
   GrimoireActionResult,
   SavedGrimoireAction,
-} from "@/domain/grimoires/grimoire-action.ts";
+} from "@/domain/features/grimoires/grimoire-action.ts";
 import { useNotification } from "@/hooks/use-notification.ts";
 import { usePanelLocation } from "@/hooks/use-panel-location.ts";
 import { reportAsyncEventFailure } from "@/shared/browser/async-event.ts";

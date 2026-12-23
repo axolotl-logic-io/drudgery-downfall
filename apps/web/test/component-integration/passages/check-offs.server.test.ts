@@ -1,6 +1,6 @@
 import { and, eq, sql } from "drizzle-orm";
 import { describe, expect, test } from "vitest";
-import type { Task } from "@/domain/passages/task.ts";
+import type { Task } from "@/domain/features/passages/task.ts";
 import { writePassageContents } from "@/server/db/features/passages/task-writes.ts";
 import { markTaskPeriod } from "@/server/db/features/streaks/streak-writes.ts";
 import { getDb } from "@/server/db/shared/client.ts";

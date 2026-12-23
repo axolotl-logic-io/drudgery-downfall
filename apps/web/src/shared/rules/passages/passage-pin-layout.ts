@@ -2,7 +2,7 @@ import type {
   PassagePin,
   PinChange,
   PinEdge,
-} from "@/domain/passages/passage-pin-layout.ts";
+} from "@/domain/features/passages/passage-pin-layout.ts";
 
 function pinRows<Id extends string>(pins: readonly PassagePin<Id>[]): Id[][] {
   const rows: Id[][] = [];

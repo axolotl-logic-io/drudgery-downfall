@@ -16,9 +16,9 @@ import { Card, CardBody } from "@/components/ui/card.tsx";
 import { Icon } from "@/components/ui/icon.tsx";
 import { mergeClasses } from "@/components/ui/merge-classes.ts";
 import { FIGHTS_COPY } from "@/copy/fights.ts";
-import type { BestiaryRow } from "@/domain/fights/bestiary.ts";
-import type { FightInProgress } from "@/domain/fights/fight.ts";
-import type { Monster, MonsterId } from "@/domain/fights/monsters.ts";
+import type { BestiaryRow } from "@/domain/features/fights/bestiary.ts";
+import type { FightInProgress } from "@/domain/features/fights/fight.ts";
+import type { Monster, MonsterId } from "@/domain/features/fights/monsters.ts";
 import { useFlee } from "@/hooks/use-flee.ts";
 
 // A monster's card, laid out as the fight card on Home lays out a fight in

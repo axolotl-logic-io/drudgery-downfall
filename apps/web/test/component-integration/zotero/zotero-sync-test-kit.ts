@@ -4,15 +4,15 @@
 // (test/support/zotero/fake-zotero.ts).
 import { eq } from "drizzle-orm";
 import { vi } from "vitest";
-import type { User } from "@/domain/accounts/user.ts";
+import type { User } from "@/domain/features/accounts/user.ts";
 import type {
   ZoteroNoteId,
   ZoteroReferenceId,
-} from "@/domain/zotero/zotero.ts";
+} from "@/domain/features/zotero/zotero.ts";
 import type {
   ZoteroPassage,
   ZoteroReference,
-} from "@/domain/zotero/zotero-passage.ts";
+} from "@/domain/features/zotero/zotero-passage.ts";
 import { saveParagraph } from "@/server/db/features/essays/paragraph-writes.ts";
 import { savePassage } from "@/server/db/features/passages/passage-writes.ts";
 import { saveZoteroNote } from "@/server/db/features/zotero/zotero-note-writes.ts";

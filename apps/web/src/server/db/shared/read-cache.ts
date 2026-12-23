@@ -25,7 +25,7 @@
 // every render after it reads the change.
 
 import { cacheLife, cacheTag, revalidateTag } from "next/cache";
-import type { GrimoireId, UserId } from "@/domain/ids.ts";
+import type { GrimoireId, UserId } from "@/domain/shared/ids.ts";
 import { isNextServer } from "@/server/infrastructure/env.ts";
 
 const READ_STALE_SECONDS = 300;

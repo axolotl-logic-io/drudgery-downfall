@@ -1,4 +1,4 @@
-import type { Cadence } from "@/domain/streaks/streaks.ts";
+import type { Cadence } from "@/domain/features/streaks/streaks.ts";
 import { formatCount } from "./count.ts";
 
 interface CadenceWords {

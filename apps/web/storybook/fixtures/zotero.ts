@@ -1,8 +1,11 @@
 import type { ReferenceFilters } from "@/components/features/zotero/reference-view.ts";
-import { GRIMOIRE_ID } from "@/domain/ids.ts";
-import { PASSAGE_ID } from "@/domain/passages/passage.ts";
-import { ZOTERO_NOTE_ID, ZOTERO_REFERENCE_ID } from "@/domain/zotero/zotero.ts";
-import type { ZoteroPassage } from "@/domain/zotero/zotero-passage.ts";
+import { PASSAGE_ID } from "@/domain/features/passages/passage.ts";
+import {
+  ZOTERO_NOTE_ID,
+  ZOTERO_REFERENCE_ID,
+} from "@/domain/features/zotero/zotero.ts";
+import type { ZoteroPassage } from "@/domain/features/zotero/zotero-passage.ts";
+import { GRIMOIRE_ID } from "@/domain/shared/ids.ts";
 
 // A synced Zotero List passage with notes, a reference waiting to send,
 // and a buried reference.

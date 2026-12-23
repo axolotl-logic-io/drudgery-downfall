@@ -1,11 +1,11 @@
 import type { Route } from "next";
 import type { ReactNode } from "react";
 import type { PinChanger } from "@/components/features/passages/passage-summary.ts";
-import type { GrimoireId } from "@/domain/ids.ts";
-import type { MoveGrimoire } from "@/domain/passages/move-choices.ts";
-import type { Passage } from "@/domain/passages/passage.ts";
-import type { Task, TaskId } from "@/domain/passages/task.ts";
-import type { TallyGrimoire } from "@/domain/tallies/tally.ts";
+import type { MoveGrimoire } from "@/domain/features/passages/move-choices.ts";
+import type { Passage } from "@/domain/features/passages/passage.ts";
+import type { Task, TaskId } from "@/domain/features/passages/task.ts";
+import type { TallyGrimoire } from "@/domain/features/tallies/tally.ts";
+import type { GrimoireId } from "@/domain/shared/ids.ts";
 
 interface PassageData {
   readonly questId: GrimoireId;

@@ -1,7 +1,7 @@
 // Writes of a member who is removed while they wait for the quest.
 import { eq } from "drizzle-orm";
 import { describe, expect, test } from "vitest";
-import type { ScheduleRequest } from "@/domain/schedules/passage-schedule.ts";
+import type { ScheduleRequest } from "@/domain/features/schedules/passage-schedule.ts";
 import { pinGrimoire } from "@/server/db/features/grimoires/grimoire-pin-writes.ts";
 import { pinPassage } from "@/server/db/features/passages/passage-pin-writes.ts";
 import { savePassage } from "@/server/db/features/passages/passage-writes.ts";

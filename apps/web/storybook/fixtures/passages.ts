@@ -1,8 +1,11 @@
-import { GRIMOIRE_ID } from "@/domain/ids.ts";
-import type { MoveGrimoire } from "@/domain/passages/move-choices.ts";
-import { PASSAGE_ID, type Passage } from "@/domain/passages/passage.ts";
-import { TASK_ID, type Task } from "@/domain/passages/task.ts";
-import type { StreakTaskPassages } from "@/domain/streaks/streak-task-passages.ts";
+import type { MoveGrimoire } from "@/domain/features/passages/move-choices.ts";
+import {
+  PASSAGE_ID,
+  type Passage,
+} from "@/domain/features/passages/passage.ts";
+import { TASK_ID, type Task } from "@/domain/features/passages/task.ts";
+import type { StreakTaskPassages } from "@/domain/features/streaks/streak-task-passages.ts";
+import { GRIMOIRE_ID } from "@/domain/shared/ids.ts";
 
 // Shared passage data for the stories of a passage's parts: its rows, its
 // search, and its dialogs.

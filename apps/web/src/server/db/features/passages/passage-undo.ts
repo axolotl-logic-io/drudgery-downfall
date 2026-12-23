@@ -3,7 +3,7 @@
 // one in turn. It takes two statements: the locks, and then the reversal,
 // which checks what it reverses.
 import { and, eq, inArray, or, type SQL, sql } from "drizzle-orm";
-import type { UserId } from "@/domain/ids.ts";
+import type { UserId } from "@/domain/shared/ids.ts";
 import type { Transaction } from "@/server/db/shared/client.ts";
 import {
   lockedGrimoires,

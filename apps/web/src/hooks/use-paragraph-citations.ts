@@ -7,7 +7,7 @@ import type {
   Citation,
   CitationChange,
   CitationReference,
-} from "@/domain/essays/citation.ts";
+} from "@/domain/features/essays/citation.ts";
 import {
   CITATION_MARKER,
   citationMarker,

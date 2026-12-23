@@ -1,7 +1,7 @@
 // Essays that can cite Zotero references, for server tests.
-import type { User } from "@/domain/accounts/user.ts";
-import type { CitationReference } from "@/domain/essays/citation.ts";
-import type { EssayAddress } from "@/domain/essays/essay-address.ts";
+import type { User } from "@/domain/features/accounts/user.ts";
+import type { CitationReference } from "@/domain/features/essays/citation.ts";
+import type { EssayAddress } from "@/domain/features/essays/essay-address.ts";
 import { requireTestCondition } from "../../support/test-condition.ts";
 import { readParagraphEditor } from "../../support/test-database/page-reads-test-kit.ts";
 import { testUser } from "../../support/test-database/user-test-kit.ts";

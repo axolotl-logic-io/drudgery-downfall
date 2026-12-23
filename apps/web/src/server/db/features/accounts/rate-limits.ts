@@ -12,7 +12,7 @@
 // forever.
 
 import { type SQL, sql } from "drizzle-orm";
-import type { UserId } from "@/domain/ids.ts";
+import type { UserId } from "@/domain/shared/ids.ts";
 import {
   addressAndClientKey,
   addressHmac,

@@ -3,9 +3,9 @@
 // database, so the facts agree with each other.
 // src/server/db/features/fights/fight-writes.ts saves fights.
 import { type SQL, sql } from "drizzle-orm";
-import type { Fight } from "@/domain/fights/fight.ts";
-import type { ActivityReplay } from "@/domain/health/health.ts";
-import type { GrimoireId, UserId } from "@/domain/ids.ts";
+import type { Fight } from "@/domain/features/fights/fight.ts";
+import type { ActivityReplay } from "@/domain/features/health/health.ts";
+import type { GrimoireId, UserId } from "@/domain/shared/ids.ts";
 import {
   FIGHT_ROWS,
   fightsColumn,

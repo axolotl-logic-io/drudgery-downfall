@@ -1,7 +1,7 @@
 // The user a stored row holds. Reads, writes and Better Auth's sessions all
 // build users from the users table this way.
 
-import type { AccountState, User } from "@/domain/accounts/user.ts";
+import type { AccountState, User } from "@/domain/features/accounts/user.ts";
 import type { users } from "@/server/db/tables/users.ts";
 import { parseUserId } from "@/shared/text/ids.ts";
 

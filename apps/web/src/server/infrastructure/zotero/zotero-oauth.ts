@@ -4,7 +4,7 @@
 
 import { z } from "zod";
 import { SITE_COPY } from "@/copy/site.ts";
-import type { Clock } from "@/domain/clock.ts";
+import type { Clock } from "@/domain/shared/clock.ts";
 import { hexadecimal } from "@/server/infrastructure/crypto/hexadecimal.ts";
 import { hmacSha1 } from "@/server/infrastructure/crypto/hmac.ts";
 import {

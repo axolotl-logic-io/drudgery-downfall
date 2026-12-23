@@ -1,6 +1,6 @@
 import { expect } from "@playwright/test";
 import { FIGHTS_COPY } from "@/copy/fights.ts";
-import type { EssayAddress } from "@/domain/essays/essay-address.ts";
+import type { EssayAddress } from "@/domain/features/essays/essay-address.ts";
 import { saveParagraph } from "@/server/db/features/essays/paragraph-writes.ts";
 import { savePassage } from "@/server/db/features/passages/passage-writes.ts";
 import { fixtureMonster } from "../support/fights-test-kit.ts";

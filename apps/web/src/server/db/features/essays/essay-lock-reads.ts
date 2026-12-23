@@ -12,8 +12,8 @@
 // answer a changed row as it was before the wait.
 import { and, eq, exists, inArray, or, type SQL, sql } from "drizzle-orm";
 import { z } from "zod";
-import type { NodeId } from "@/domain/essays/outline.ts";
-import type { ZoteroReferenceId } from "@/domain/zotero/zotero.ts";
+import type { NodeId } from "@/domain/features/essays/outline.ts";
+import type { ZoteroReferenceId } from "@/domain/features/zotero/zotero.ts";
 import {
   type StoredCitation,
   workKey,

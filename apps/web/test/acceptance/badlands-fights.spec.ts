@@ -6,7 +6,7 @@ import { EXPERIENCE_COPY } from "@/copy/experience.ts";
 import { FIGHTS_COPY } from "@/copy/fights.ts";
 import { HEALTH_COPY } from "@/copy/health.ts";
 import { PASSAGES_COPY } from "@/copy/passages.ts";
-import type { Monster } from "@/domain/fights/monsters.ts";
+import type { Monster } from "@/domain/features/fights/monsters.ts";
 import { getDb } from "@/server/db/shared/client.ts";
 import { fightRecords } from "@/server/db/tables/fights.ts";
 import { tasks } from "@/server/db/tables/passages.ts";

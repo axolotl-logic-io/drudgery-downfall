@@ -2,7 +2,7 @@
 // what ending every session leaves.
 
 import { describe, expect, test } from "vitest";
-import type { User } from "@/domain/accounts/user.ts";
+import type { User } from "@/domain/features/accounts/user.ts";
 import { auth } from "@/server/auth/better-auth.ts";
 import { newSessionCookie } from "@/server/auth/sessions.ts";
 import { readSignInLink } from "@/server/db/features/accounts/sign-in-link-reads.ts";

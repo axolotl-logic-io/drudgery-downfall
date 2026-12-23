@@ -12,7 +12,7 @@ import {
   type NodeId,
   type OutlineChange,
   type OutlineNode,
-} from "@/domain/essays/outline.ts";
+} from "@/domain/features/essays/outline.ts";
 import { PASSAGE_WORD_MAX } from "@/shared/constants/passages.ts";
 import {
   outlineBranch,

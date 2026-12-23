@@ -5,7 +5,7 @@
 // everything they own and their rate-limit rows, after each test.
 //
 import { eq, inArray } from "drizzle-orm";
-import type { User } from "@/domain/accounts/user.ts";
+import type { User } from "@/domain/features/accounts/user.ts";
 import { toUser } from "@/server/db/features/accounts/user-rows.ts";
 import { getDb } from "@/server/db/shared/client.ts";
 import { quests } from "@/server/db/tables/grimoires.ts";

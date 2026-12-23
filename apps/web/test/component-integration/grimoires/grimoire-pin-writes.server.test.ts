@@ -2,8 +2,8 @@
 // change to the same pins runs beside it.
 import { asc, eq } from "drizzle-orm";
 import { describe, expect, test } from "vitest";
-import type { User } from "@/domain/accounts/user.ts";
-import { GRIMOIRE_ID, type GrimoireId } from "@/domain/ids.ts";
+import type { User } from "@/domain/features/accounts/user.ts";
+import { GRIMOIRE_ID, type GrimoireId } from "@/domain/shared/ids.ts";
 import {
   pinGrimoire,
   placeGrimoirePin,

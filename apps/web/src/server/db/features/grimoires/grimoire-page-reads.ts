@@ -3,15 +3,15 @@
 // kind of content has its column and its parser in its own feature's file.
 import { and, eq, type SQL, sql } from "drizzle-orm";
 import { z } from "zod";
-import type { Grimoire } from "@/domain/grimoires/grimoire.ts";
-import type { GrimoireView } from "@/domain/grimoires/grimoire-view.ts";
-import type { GrimoirePeople } from "@/domain/grimoires/membership.ts";
-import type { GrimoireId, UserId } from "@/domain/ids.ts";
-import type { MoveGrimoire } from "@/domain/passages/move-choices.ts";
-import type { Passage } from "@/domain/passages/passage.ts";
-import type { Task } from "@/domain/passages/task.ts";
-import type { TallyGrimoire } from "@/domain/tallies/tally.ts";
-import type { ZoteroPassage } from "@/domain/zotero/zotero-passage.ts";
+import type { Grimoire } from "@/domain/features/grimoires/grimoire.ts";
+import type { GrimoireView } from "@/domain/features/grimoires/grimoire-view.ts";
+import type { GrimoirePeople } from "@/domain/features/grimoires/membership.ts";
+import type { MoveGrimoire } from "@/domain/features/passages/move-choices.ts";
+import type { Passage } from "@/domain/features/passages/passage.ts";
+import type { Task } from "@/domain/features/passages/task.ts";
+import type { TallyGrimoire } from "@/domain/features/tallies/tally.ts";
+import type { ZoteroPassage } from "@/domain/features/zotero/zotero-passage.ts";
+import type { GrimoireId, UserId } from "@/domain/shared/ids.ts";
 import {
   type EssayContent,
   essayContentColumn,

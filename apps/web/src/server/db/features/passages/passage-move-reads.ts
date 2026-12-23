@@ -4,13 +4,17 @@
 import { and, asc, desc, eq, inArray, type SQL, sql } from "drizzle-orm";
 import { QueryBuilder } from "drizzle-orm/pg-core";
 import { z } from "zod";
-import { GRIMOIRE_ID, type GrimoireId, type UserId } from "@/domain/ids.ts";
-import type { MoveGrimoire } from "@/domain/passages/move-choices.ts";
+import type { MoveGrimoire } from "@/domain/features/passages/move-choices.ts";
 import {
   LIST_PASSAGE_KIND,
   PASSAGE_ID,
   PASSAGE_KIND,
-} from "@/domain/passages/passage.ts";
+} from "@/domain/features/passages/passage.ts";
+import {
+  GRIMOIRE_ID,
+  type GrimoireId,
+  type UserId,
+} from "@/domain/shared/ids.ts";
 import {
   SHARING_COLUMNS,
   sharingOf,

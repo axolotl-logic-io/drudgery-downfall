@@ -7,13 +7,13 @@
 // its owner's (src/server/db/shared/owner-scope.ts).
 
 import { and, eq, isNotNull, isNull, sql } from "drizzle-orm";
-import type { GrimoireId, UserId } from "@/domain/ids.ts";
 import {
   PASSAGE_ID,
   type PassageId,
   type PassageNameConflict,
-} from "@/domain/passages/passage.ts";
-import type { SyncResult } from "@/domain/zotero/zotero.ts";
+} from "@/domain/features/passages/passage.ts";
+import type { SyncResult } from "@/domain/features/zotero/zotero.ts";
+import type { GrimoireId, UserId } from "@/domain/shared/ids.ts";
 import {
   type NameConflict,
   nameConflict,

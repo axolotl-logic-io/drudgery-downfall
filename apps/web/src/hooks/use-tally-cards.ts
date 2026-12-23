@@ -6,15 +6,15 @@ import {
   setTallyDayAction,
 } from "@/actions/tallies/tally-actions.ts";
 import { TALLIES_COPY } from "@/copy/tallies.ts";
-import type { GrimoireActionResult } from "@/domain/grimoires/grimoire-action.ts";
-import type { GrimoireId } from "@/domain/ids.ts";
-import type { Task, TaskId } from "@/domain/passages/task.ts";
+import type { GrimoireActionResult } from "@/domain/features/grimoires/grimoire-action.ts";
+import type { Task, TaskId } from "@/domain/features/passages/task.ts";
 import type {
   Tally,
   TallyChange,
   TallyChanges,
   TallyGrimoire,
-} from "@/domain/tallies/tally.ts";
+} from "@/domain/features/tallies/tally.ts";
+import type { GrimoireId } from "@/domain/shared/ids.ts";
 import {
   useGrimoireAction,
   useGrimoireActionNotification,

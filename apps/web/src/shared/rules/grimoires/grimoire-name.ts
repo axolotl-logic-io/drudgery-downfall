@@ -1,7 +1,7 @@
 import {
   GRIMOIRE_NAME,
   type GrimoireNameCheck,
-} from "@/domain/grimoires/grimoire-name.ts";
+} from "@/domain/features/grimoires/grimoire-name.ts";
 
 function checkGrimoireName(text: string): GrimoireNameCheck {
   const parsed = GRIMOIRE_NAME.safeParse(text);

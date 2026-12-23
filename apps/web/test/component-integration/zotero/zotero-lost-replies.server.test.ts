@@ -3,7 +3,7 @@
 // (test/support/zotero/fake-zotero.ts): the next sync finds that note
 // rather than adding it twice, and loses no text written meanwhile.
 import { describe, expect, test } from "vitest";
-import type { ZoteroNoteId } from "@/domain/zotero/zotero.ts";
+import type { ZoteroNoteId } from "@/domain/features/zotero/zotero.ts";
 import { zoteroNoteKey } from "@/server/infrastructure/zotero/zotero-note-key.ts";
 import { addMember } from "../../support/grimoires/grimoire-members-test-kit.ts";
 import { requireTestCondition } from "../../support/test-condition.ts";

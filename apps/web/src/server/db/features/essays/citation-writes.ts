@@ -1,6 +1,6 @@
 import { type SQLWrapper, sql } from "drizzle-orm";
-import type { CitationChange } from "@/domain/essays/citation.ts";
-import type { NodeId } from "@/domain/essays/outline.ts";
+import type { CitationChange } from "@/domain/features/essays/citation.ts";
+import type { NodeId } from "@/domain/features/essays/outline.ts";
 import type { StoredCitation } from "@/server/db/features/essays/citation-reads.ts";
 import type {
   CitationSource,

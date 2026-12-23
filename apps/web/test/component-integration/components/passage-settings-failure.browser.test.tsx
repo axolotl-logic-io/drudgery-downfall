@@ -21,7 +21,10 @@ import { ESSAY_COPY } from "@/copy/essay.ts";
 import { PASSAGES_COPY } from "@/copy/passages.ts";
 import { SCHEDULES_COPY } from "@/copy/schedules.ts";
 import { ZOTERO_COPY } from "@/copy/zotero.ts";
-import { PASSAGE_ID, type Passage } from "@/domain/passages/passage.ts";
+import {
+  PASSAGE_ID,
+  type Passage,
+} from "@/domain/features/passages/passage.ts";
 import { EVERY_DAY, MONDAY } from "@/shared/constants/schedules.ts";
 import { grimoireIdFixture } from "../../support/id-fixtures.ts";
 import { named } from "../../support/stable/named.ts";

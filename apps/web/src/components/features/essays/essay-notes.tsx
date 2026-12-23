@@ -18,9 +18,9 @@ import {
 import { Button } from "@/components/ui/button.tsx";
 import { LocalTime } from "@/components/ui/local-time.tsx";
 import { ESSAY_COPY } from "@/copy/essay.ts";
-import type { EssayAddress } from "@/domain/essays/essay-address.ts";
-import type { EssayNote } from "@/domain/essays/essay-note.ts";
-import type { NoteSaveResult } from "@/domain/notes/plain-note.ts";
+import type { EssayAddress } from "@/domain/features/essays/essay-address.ts";
+import type { EssayNote } from "@/domain/features/essays/essay-note.ts";
+import type { NoteSaveResult } from "@/domain/features/notes/plain-note.ts";
 import { useRequest } from "@/hooks/use-request.ts";
 import { reportAsyncEventFailure } from "@/shared/browser/async-event.ts";
 import { NOTE_MAX } from "@/shared/constants/notes.ts";

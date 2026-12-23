@@ -6,8 +6,8 @@ import { ACCOUNT_COPY } from "@/copy/account.ts";
 import type {
   SetNameResult,
   SetNameState,
-} from "@/domain/accounts/set-name-state.ts";
-import type { UserNameProblem } from "@/domain/accounts/user-name.ts";
+} from "@/domain/features/accounts/set-name-state.ts";
+import type { UserNameProblem } from "@/domain/features/accounts/user-name.ts";
 import { requireUser } from "@/server/auth/current-user.ts";
 import { saveUserName } from "@/server/db/features/accounts/users-writes.ts";
 import { USER_NAME_MAX_LENGTH } from "@/shared/constants/accounts.ts";

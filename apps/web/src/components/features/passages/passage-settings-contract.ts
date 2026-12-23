@@ -1,8 +1,8 @@
-import type { EssayAddress } from "@/domain/essays/essay-address.ts";
-import type { GrimoireId } from "@/domain/ids.ts";
-import type { MoveGrimoire } from "@/domain/passages/move-choices.ts";
-import type { Passage } from "@/domain/passages/passage.ts";
-import type { ZoteroPassage } from "@/domain/zotero/zotero-passage.ts";
+import type { EssayAddress } from "@/domain/features/essays/essay-address.ts";
+import type { MoveGrimoire } from "@/domain/features/passages/move-choices.ts";
+import type { Passage } from "@/domain/features/passages/passage.ts";
+import type { ZoteroPassage } from "@/domain/features/zotero/zotero-passage.ts";
+import type { GrimoireId } from "@/domain/shared/ids.ts";
 
 interface ListPassageSettings {
   readonly questId: GrimoireId;

@@ -3,10 +3,13 @@
 import { z } from "zod";
 import { savedPassageChange } from "@/actions/passages/saved-passage-change.ts";
 import { QUICK_ADD_COPY } from "@/copy/quick-add.ts";
-import { GRIMOIRE_ID } from "@/domain/ids.ts";
-import { LIST_PASSAGE_KIND, PASSAGE_ID } from "@/domain/passages/passage.ts";
-import type { QuickAddGrimoire } from "@/domain/passages/quick-add.ts";
-import type { SavedPassageChange } from "@/domain/passages/task.ts";
+import {
+  LIST_PASSAGE_KIND,
+  PASSAGE_ID,
+} from "@/domain/features/passages/passage.ts";
+import type { QuickAddGrimoire } from "@/domain/features/passages/quick-add.ts";
+import type { SavedPassageChange } from "@/domain/features/passages/task.ts";
+import { GRIMOIRE_ID } from "@/domain/shared/ids.ts";
 import { requireUser } from "@/server/auth/current-user.ts";
 import { readActiveGrimoires } from "@/server/db/features/passages/passage-move-reads.ts";
 import { writePassageContents } from "@/server/db/features/passages/task-writes.ts";

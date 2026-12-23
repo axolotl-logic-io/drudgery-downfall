@@ -1,7 +1,7 @@
 // The reads of a list's items and of a quest's, against the test database:
 // each is kept until the quest's next midnight, with items or without.
 import { expect, test } from "vitest";
-import type { User } from "@/domain/accounts/user.ts";
+import type { User } from "@/domain/features/accounts/user.ts";
 import { saveTimeZone } from "@/server/db/features/accounts/users-writes.ts";
 import {
   addDays,

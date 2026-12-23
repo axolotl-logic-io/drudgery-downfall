@@ -7,7 +7,7 @@ import { ProgressBar } from "@/components/ui/progress-bar.tsx";
 import { Stack } from "@/components/ui/stack.tsx";
 import { formatCount } from "@/copy/count.ts";
 import { EXPERIENCE_COPY } from "@/copy/experience.ts";
-import type { Experience } from "@/domain/experience/experience.ts";
+import type { Experience } from "@/domain/features/experience/experience.ts";
 import { nextTitleOf } from "@/shared/rules/experience/experience.ts";
 
 // The user's circle: its number in a ring that fills as they near the next

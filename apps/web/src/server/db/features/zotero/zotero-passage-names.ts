@@ -2,8 +2,8 @@
 // statement, once it holds the quest.
 
 import { and, eq, ne, type SQLWrapper, sql } from "drizzle-orm";
-import type { GrimoireId } from "@/domain/ids.ts";
-import type { PassageId } from "@/domain/passages/passage.ts";
+import type { PassageId } from "@/domain/features/passages/passage.ts";
+import type { GrimoireId } from "@/domain/shared/ids.ts";
 import type { Transaction } from "@/server/db/shared/client.ts";
 import { quests } from "@/server/db/tables/grimoires.ts";
 import { passageNameKey, passages } from "@/server/db/tables/passages.ts";

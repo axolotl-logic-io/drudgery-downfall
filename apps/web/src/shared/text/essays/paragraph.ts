@@ -1,6 +1,6 @@
-import type { CitationText } from "@/domain/essays/citation.ts";
-import { NODE_ID, PARAGRAPH_TEXT } from "@/domain/essays/outline.ts";
-import type { ParagraphTarget } from "@/domain/essays/paragraph.ts";
+import type { CitationText } from "@/domain/features/essays/citation.ts";
+import { NODE_ID, PARAGRAPH_TEXT } from "@/domain/features/essays/outline.ts";
+import type { ParagraphTarget } from "@/domain/features/essays/paragraph.ts";
 import { CITATION_MARKER } from "@/shared/text/essays/citation-marker.ts";
 
 function parseParagraphTarget(

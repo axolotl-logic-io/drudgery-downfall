@@ -4,7 +4,7 @@
 // asks the user to approve access, and Zotero sends it back to
 // /api/zotero/callback with the temporary token.
 
-import type { UserId } from "@/domain/ids.ts";
+import type { UserId } from "@/domain/shared/ids.ts";
 import {
   saveZoteroAuthorization,
   saveZoteroConnection,

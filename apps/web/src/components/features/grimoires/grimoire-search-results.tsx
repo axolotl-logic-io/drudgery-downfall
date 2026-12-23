@@ -18,7 +18,7 @@ import { SectionHead } from "@/components/ui/section-head.tsx";
 import { Stack } from "@/components/ui/stack.tsx";
 import { Heading } from "@/components/ui/typography.tsx";
 import { GRIMOIRES_PAGE_COPY } from "@/copy/grimoires-page.ts";
-import type { GrimoireSearch } from "@/domain/grimoires/grimoire-search.ts";
+import type { GrimoireSearch } from "@/domain/features/grimoires/grimoire-search.ts";
 import { grimoirePath } from "@/shared/paths/grimoire-path.ts";
 
 function GrimoireSearchResults({

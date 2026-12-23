@@ -2,7 +2,7 @@
 
 import type { JSX } from "react";
 import { HOME_COPY } from "@/copy/home.ts";
-import type { Cadence, LocalDate } from "@/domain/streaks/streaks.ts";
+import type { Cadence, LocalDate } from "@/domain/features/streaks/streaks.ts";
 import {
   dayOfMonth,
   monthOf,

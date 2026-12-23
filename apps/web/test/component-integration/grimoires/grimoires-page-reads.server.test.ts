@@ -1,7 +1,7 @@
 // The Grimoires page sends one statement, whatever the user has: with or
 // without a search, and for someone who has only an invitation.
 import { describe, expect, test } from "vitest";
-import type { User } from "@/domain/accounts/user.ts";
+import type { User } from "@/domain/features/accounts/user.ts";
 import { pinGrimoire } from "@/server/db/features/grimoires/grimoire-pin-writes.ts";
 import { readGrimoiresPage } from "@/server/db/features/grimoires/grimoires-page-reads.ts";
 import { savePassage } from "@/server/db/features/passages/passage-writes.ts";

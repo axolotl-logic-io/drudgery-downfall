@@ -15,7 +15,7 @@ import { Button } from "@/components/ui/button.tsx";
 import { FormDialog } from "@/components/ui/form-dialog.tsx";
 import { Alert, Notice } from "@/components/ui/form-message.tsx";
 import { QUICK_ADD_COPY } from "@/copy/quick-add.ts";
-import type { QuickAddGrimoire } from "@/domain/passages/quick-add.ts";
+import type { QuickAddGrimoire } from "@/domain/features/passages/quick-add.ts";
 import { GRIMOIRES_PATH } from "@/shared/constants/routes.ts";
 
 const GRIMOIRE_PATH = /^\/grimoires\/(?<grimoireId>[^/]+)$/u;

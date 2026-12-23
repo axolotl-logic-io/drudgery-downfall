@@ -7,7 +7,7 @@ import type {
   DamageKinds,
   Monster,
   WordShortfall,
-} from "@/domain/fights/monsters.ts";
+} from "@/domain/features/fights/monsters.ts";
 
 function monsterById(id: string): Monster | undefined {
   return MONSTERS.find((monster) => monster.id === id);

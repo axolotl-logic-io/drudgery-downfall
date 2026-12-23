@@ -2,7 +2,10 @@
 // database and the run's fake Zotero (test/support/zotero/fake-zotero.ts):
 // marking here, and sending the marks with Sync.
 import { describe, expect, test } from "vitest";
-import { PASSAGE_ID, type PassageId } from "@/domain/passages/passage.ts";
+import {
+  PASSAGE_ID,
+  type PassageId,
+} from "@/domain/features/passages/passage.ts";
 import { importZoteroCollection } from "@/server/zotero/zotero-sync.ts";
 import { addMember } from "../../support/grimoires/grimoire-members-test-kit.ts";
 import { readExperience } from "../../support/test-database/experience-test-kit.ts";

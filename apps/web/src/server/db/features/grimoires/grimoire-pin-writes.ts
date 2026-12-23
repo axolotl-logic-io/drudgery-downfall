@@ -1,8 +1,12 @@
 import { and, eq, inArray, type SQL, type SQLWrapper, sql } from "drizzle-orm";
-import { GRIMOIRE_ID, type GrimoireId, type UserId } from "@/domain/ids.ts";
-import type { PassageId } from "@/domain/passages/passage.ts";
-import type { PinEdge } from "@/domain/passages/passage-pin-layout.ts";
-import type { PinResult } from "@/domain/pins.ts";
+import type { PassageId } from "@/domain/features/passages/passage.ts";
+import type { PinEdge } from "@/domain/features/passages/passage-pin-layout.ts";
+import {
+  GRIMOIRE_ID,
+  type GrimoireId,
+  type UserId,
+} from "@/domain/shared/ids.ts";
+import type { PinResult } from "@/domain/shared/pins.ts";
 import type { Transaction } from "@/server/db/shared/client.ts";
 import {
   lockedGrimoires,

@@ -3,8 +3,8 @@
 // them go on.
 import { eq } from "drizzle-orm";
 import { describe, expect, test } from "vitest";
-import type { GrimoireId, UserId } from "@/domain/ids.ts";
-import { PASSAGE_ID } from "@/domain/passages/passage.ts";
+import { PASSAGE_ID } from "@/domain/features/passages/passage.ts";
+import type { GrimoireId, UserId } from "@/domain/shared/ids.ts";
 import {
   saveZoteroAuthorization,
   saveZoteroConnection,

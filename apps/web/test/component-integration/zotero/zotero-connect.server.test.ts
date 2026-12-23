@@ -3,7 +3,7 @@
 import { describe, expect, test } from "vitest";
 import { listQuickAddGrimoires } from "@/actions/passages/quick-add-actions.ts";
 import { GET as zoteroCallback } from "@/app/api/zotero/callback/route.ts";
-import { PASSAGE_ID } from "@/domain/passages/passage.ts";
+import { PASSAGE_ID } from "@/domain/features/passages/passage.ts";
 import { writePassageContents } from "@/server/db/features/passages/task-writes.ts";
 import { readZoteroKey } from "@/server/db/features/zotero/zotero-key-reads.ts";
 import {

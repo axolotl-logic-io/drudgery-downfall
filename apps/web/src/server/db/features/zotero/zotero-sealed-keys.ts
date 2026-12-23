@@ -3,7 +3,7 @@
 // request to Zotero needs it.
 
 import { and, eq } from "drizzle-orm";
-import type { GrimoireId, UserId } from "@/domain/ids.ts";
+import type { GrimoireId, UserId } from "@/domain/shared/ids.ts";
 import type { ZoteroConnectionKey } from "@/server/db/features/zotero/zotero-key-reads.ts";
 import { getDb } from "@/server/db/shared/client.ts";
 import {

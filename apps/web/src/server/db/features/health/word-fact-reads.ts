@@ -1,7 +1,7 @@
 import { type SQL, sql } from "drizzle-orm";
 import { z } from "zod";
-import type { UserId } from "@/domain/ids.ts";
-import { PASSAGE_ID } from "@/domain/passages/passage.ts";
+import { PASSAGE_ID } from "@/domain/features/passages/passage.ts";
+import type { UserId } from "@/domain/shared/ids.ts";
 import { ANY_OPEN_GRIMOIRE } from "@/server/db/features/health/account-fact-reads.ts";
 import { dateInTimeZone } from "@/server/db/shared/grimoire-today.ts";
 import { JSON_INSTANT, jsonRows } from "@/server/db/shared/one-statement.ts";

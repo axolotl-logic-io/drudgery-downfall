@@ -14,7 +14,7 @@ import type {
   MarkRow,
   TaskHistory,
   TrackedTask,
-} from "@/domain/streaks/streaks.ts";
+} from "@/domain/features/streaks/streaks.ts";
 
 const DAY_MS = 86_400_000;
 const SECOND_MS = 1000;

@@ -1,25 +1,25 @@
 // The parts of a grimoire's page, for a test to check what a write saved as
 // its user sees it. Each reads the page, as the site does, and gives one part.
-import type { EssayAddress } from "@/domain/essays/essay-address.ts";
-import type { EssayExport } from "@/domain/essays/essay-export.ts";
-import type { EssayNote } from "@/domain/essays/essay-note.ts";
-import type { EssayOutline } from "@/domain/essays/essay-outline.ts";
-import type { EssayToolsView } from "@/domain/essays/essay-words.ts";
+import type { EssayAddress } from "@/domain/features/essays/essay-address.ts";
+import type { EssayExport } from "@/domain/features/essays/essay-export.ts";
+import type { EssayNote } from "@/domain/features/essays/essay-note.ts";
+import type { EssayOutline } from "@/domain/features/essays/essay-outline.ts";
+import type { EssayToolsView } from "@/domain/features/essays/essay-words.ts";
 import type {
   ParagraphEditorView,
   ParagraphTarget,
-} from "@/domain/essays/paragraph.ts";
-import type { GrimoireView } from "@/domain/grimoires/grimoire-view.ts";
-import type { GrimoirePeople } from "@/domain/grimoires/membership.ts";
-import type { GrimoireId, UserId } from "@/domain/ids.ts";
-import type { MoveGrimoire } from "@/domain/passages/move-choices.ts";
-import type { Passage, PassageId } from "@/domain/passages/passage.ts";
-import type { Task } from "@/domain/passages/task.ts";
-import type { TallyGrimoire } from "@/domain/tallies/tally.ts";
+} from "@/domain/features/essays/paragraph.ts";
+import type { GrimoireView } from "@/domain/features/grimoires/grimoire-view.ts";
+import type { GrimoirePeople } from "@/domain/features/grimoires/membership.ts";
+import type { MoveGrimoire } from "@/domain/features/passages/move-choices.ts";
+import type { Passage, PassageId } from "@/domain/features/passages/passage.ts";
+import type { Task } from "@/domain/features/passages/task.ts";
+import type { TallyGrimoire } from "@/domain/features/tallies/tally.ts";
 import type {
   ZoteroPassage,
   ZoteroReferenceSummary,
-} from "@/domain/zotero/zotero-passage.ts";
+} from "@/domain/features/zotero/zotero-passage.ts";
+import type { GrimoireId, UserId } from "@/domain/shared/ids.ts";
 import {
   essayExport,
   essayOutline,

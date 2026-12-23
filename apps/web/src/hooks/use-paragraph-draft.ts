@@ -8,15 +8,15 @@ import {
 } from "react";
 import { saveParagraphAction } from "@/actions/essays/essay-actions.ts";
 import { ESSAY_COPY as COPY } from "@/copy/essay.ts";
-import type { EssayAddress } from "@/domain/essays/essay-address.ts";
-import type { NodeId } from "@/domain/essays/outline.ts";
+import type { EssayAddress } from "@/domain/features/essays/essay-address.ts";
+import type { NodeId } from "@/domain/features/essays/outline.ts";
 import type {
   ParagraphConflict,
   ParagraphEditorView,
   ParagraphResult,
   ParagraphTarget,
   ParagraphWrite,
-} from "@/domain/essays/paragraph.ts";
+} from "@/domain/features/essays/paragraph.ts";
 import {
   type LeaveTarget,
   useDraftNavigation,

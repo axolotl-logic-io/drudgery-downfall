@@ -3,9 +3,9 @@
 // quest may bury and unbury a reference, the place it comes back to, and
 // what a sync leaves.
 import { describe, expect, test } from "vitest";
-import type { User } from "@/domain/accounts/user.ts";
-import type { ZoteroReferenceId } from "@/domain/zotero/zotero.ts";
-import type { ZoteroReferenceSummary } from "@/domain/zotero/zotero-passage.ts";
+import type { User } from "@/domain/features/accounts/user.ts";
+import type { ZoteroReferenceId } from "@/domain/features/zotero/zotero.ts";
+import type { ZoteroReferenceSummary } from "@/domain/features/zotero/zotero-passage.ts";
 import { buryZoteroReference } from "@/server/db/features/zotero/zotero-reference-writes.ts";
 import {
   readGrimoireZoteroReferences,

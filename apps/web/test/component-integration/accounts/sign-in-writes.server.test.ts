@@ -2,7 +2,7 @@
 // quests and invitations the user has, and which reads it expires.
 import { eq } from "drizzle-orm";
 import { describe, expect, test } from "vitest";
-import type { User } from "@/domain/accounts/user.ts";
+import type { User } from "@/domain/features/accounts/user.ts";
 import { authenticateEmailedLink } from "@/server/auth/authenticate-emailed-link.ts";
 import { completeSignIn } from "@/server/db/features/accounts/sign-in-writes.ts";
 import { ensureLife } from "@/server/db/features/grimoires/grimoire-writes.ts";

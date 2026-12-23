@@ -10,8 +10,8 @@ import { z } from "zod";
 import type {
   GrimoirePeople,
   GrimoirePerson,
-} from "@/domain/grimoires/membership.ts";
-import type { GrimoireId, UserId } from "@/domain/ids.ts";
+} from "@/domain/features/grimoires/membership.ts";
+import type { GrimoireId, UserId } from "@/domain/shared/ids.ts";
 import { hashToken, TOKEN_FORMAT } from "@/server/auth/emailed-link.ts";
 import { getDb } from "@/server/db/shared/client.ts";
 import { jsonObject, namedColumns } from "@/server/db/shared/json-columns.ts";

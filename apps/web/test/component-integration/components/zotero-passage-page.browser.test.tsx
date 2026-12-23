@@ -18,11 +18,11 @@ import { ZoteroPassagePage } from "@/components/features/zotero/zotero-passage-p
 import { PASSAGES_COPY } from "@/copy/passages.ts";
 import { REORDER_COPY } from "@/copy/reorder.ts";
 import { ZOTERO_COPY } from "@/copy/zotero.ts";
-import { PASSAGE_ID } from "@/domain/passages/passage.ts";
+import { PASSAGE_ID } from "@/domain/features/passages/passage.ts";
 import type {
   ZoteroPassage,
   ZoteroReference,
-} from "@/domain/zotero/zotero-passage.ts";
+} from "@/domain/features/zotero/zotero-passage.ts";
 import { plainText } from "@/shared/text/zotero/works-cited.ts";
 import { holdAction } from "../../support/hold-action-test-kit.ts";
 import { grimoireIdFixture } from "../../support/id-fixtures.ts";

@@ -5,10 +5,10 @@
 // src/server/db/features/passages/task-moves.ts.
 import { and, eq, type SQL, sql } from "drizzle-orm";
 import type { PgUpdateSetSource } from "drizzle-orm/pg-core";
-import type { UserId } from "@/domain/ids.ts";
-import { TASK_TEXT } from "@/domain/passages/passage.ts";
-import type { TaskChange } from "@/domain/passages/task.ts";
-import type { Cadence } from "@/domain/streaks/streaks.ts";
+import { TASK_TEXT } from "@/domain/features/passages/passage.ts";
+import type { TaskChange } from "@/domain/features/passages/task.ts";
+import type { Cadence } from "@/domain/features/streaks/streaks.ts";
+import type { UserId } from "@/domain/shared/ids.ts";
 import type { Transaction } from "@/server/db/shared/client.ts";
 import type { LockedTask } from "@/server/db/shared/grimoire-write-lock.ts";
 import { taskOpenTo } from "@/server/db/shared/owner-scope.ts";

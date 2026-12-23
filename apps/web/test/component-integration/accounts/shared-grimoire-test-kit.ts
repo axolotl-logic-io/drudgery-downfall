@@ -1,8 +1,8 @@
 // One shared quest, tried by each of the five roles a user can have toward
 // it, for the server tests of use_case_grimoire_member_access.
 
-import type { User } from "@/domain/accounts/user.ts";
-import type { Grimoire } from "@/domain/grimoires/grimoire.ts";
+import type { User } from "@/domain/features/accounts/user.ts";
+import type { Grimoire } from "@/domain/features/grimoires/grimoire.ts";
 import { removeFromGrimoire } from "@/server/db/features/grimoires/membership-writes.ts";
 import { writePassageContents } from "@/server/db/features/passages/task-writes.ts";
 import { getDb } from "@/server/db/shared/client.ts";

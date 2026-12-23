@@ -4,8 +4,8 @@ import {
   EVENT_KIND,
   type Event,
   type EventCounts,
-} from "@/domain/experience/experience.ts";
-import type { GrimoireId, UserId } from "@/domain/ids.ts";
+} from "@/domain/features/experience/experience.ts";
+import type { GrimoireId, UserId } from "@/domain/shared/ids.ts";
 import { databaseInstant } from "@/server/db/shared/database-clock.ts";
 import { dateInTimeZone } from "@/server/db/shared/grimoire-today.ts";
 import { JSON_INSTANT, jsonRows } from "@/server/db/shared/one-statement.ts";

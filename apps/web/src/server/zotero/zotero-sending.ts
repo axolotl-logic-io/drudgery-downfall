@@ -1,7 +1,7 @@
 // What the two halves of a sync's sending share: zotero-sync-send.ts, which
 // sends checkmark changes, and zotero-sync-send-notes.ts.
 
-import type { SyncProblem } from "@/domain/zotero/zotero.ts";
+import type { SyncProblem } from "@/domain/features/zotero/zotero.ts";
 import type {
   SentNote,
   StartNote,

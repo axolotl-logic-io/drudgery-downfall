@@ -1,4 +1,4 @@
-import type { PinActionResult, PinResult } from "@/domain/pins.ts";
+import type { PinActionResult, PinResult } from "@/domain/shared/pins.ts";
 import { refuseAppError } from "./refuse-app-error.ts";
 
 // Runs a pin write for a Server Action: ok unless its pin is missing, with

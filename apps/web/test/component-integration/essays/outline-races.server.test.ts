@@ -2,9 +2,9 @@
 // what the earlier one left, so no text, place or word count is lost.
 import { asc, eq } from "drizzle-orm";
 import { describe, expect, test } from "vitest";
-import type { EssayAddress } from "@/domain/essays/essay-address.ts";
-import type { NodeId } from "@/domain/essays/outline.ts";
-import type { UserId } from "@/domain/ids.ts";
+import type { EssayAddress } from "@/domain/features/essays/essay-address.ts";
+import type { NodeId } from "@/domain/features/essays/outline.ts";
+import type { UserId } from "@/domain/shared/ids.ts";
 import { changeOutline } from "@/server/db/features/essays/essay-writes.ts";
 import { saveParagraph } from "@/server/db/features/essays/paragraph-writes.ts";
 import { getDb } from "@/server/db/shared/client.ts";

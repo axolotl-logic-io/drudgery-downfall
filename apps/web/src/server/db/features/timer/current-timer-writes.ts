@@ -1,7 +1,7 @@
 import { eq, sql } from "drizzle-orm";
-import type { UserId } from "@/domain/ids.ts";
-import type { CurrentTimer } from "@/domain/timer/current-timer.ts";
-import type { TimerDurations } from "@/domain/timer/schedule.ts";
+import type { CurrentTimer } from "@/domain/features/timer/current-timer.ts";
+import type { TimerDurations } from "@/domain/features/timer/schedule.ts";
+import type { UserId } from "@/domain/shared/ids.ts";
 import { timerOf } from "@/server/db/features/timer/current-timer-reads.ts";
 import { getDb } from "@/server/db/shared/client.ts";
 import { expireOwnRead } from "@/server/db/shared/read-cache.ts";

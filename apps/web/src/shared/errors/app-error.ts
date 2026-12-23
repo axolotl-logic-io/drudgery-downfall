@@ -1,4 +1,4 @@
-import type { AppErrorCase } from "@/domain/app-error.ts";
+import type { AppErrorCase } from "@/domain/shared/app-error.ts";
 import { APP_ERROR_CASES } from "@/shared/constants/app-error.ts";
 
 // Static text shown to the user, never the upstream message.

@@ -5,13 +5,13 @@ import { Button } from "@/components/ui/button.tsx";
 import { CheckSquare } from "@/components/ui/check-square.tsx";
 import { Icon } from "@/components/ui/icon.tsx";
 import { HOME_COPY } from "@/copy/home.ts";
-import type { GrimoireId } from "@/domain/ids.ts";
 import type {
   Cadence,
   DayMark,
   LocalDate,
   MarkChange,
-} from "@/domain/streaks/streaks.ts";
+} from "@/domain/features/streaks/streaks.ts";
+import type { GrimoireId } from "@/domain/shared/ids.ts";
 import { periodName } from "@/shared/format/calendar-days.ts";
 
 // The marks a square can be checked or unchecked on: every period up to the

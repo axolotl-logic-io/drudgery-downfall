@@ -1,4 +1,4 @@
-import type { OutlineNode } from "@/domain/essays/outline.ts";
+import type { OutlineNode } from "@/domain/features/essays/outline.ts";
 import { CITATION_MARKER } from "@/shared/text/essays/citation-marker.ts";
 
 const WORD =

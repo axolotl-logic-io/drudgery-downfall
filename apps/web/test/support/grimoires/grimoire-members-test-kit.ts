@@ -1,9 +1,9 @@
 // Multi-user quests made through the membership writes, as on the Members tab
 // and in invitations on Quests, for the server, system and acceptance tests.
 
-import type { User } from "@/domain/accounts/user.ts";
-import type { Grimoire } from "@/domain/grimoires/grimoire.ts";
-import type { GrimoireId } from "@/domain/ids.ts";
+import type { User } from "@/domain/features/accounts/user.ts";
+import type { Grimoire } from "@/domain/features/grimoires/grimoire.ts";
+import type { GrimoireId } from "@/domain/shared/ids.ts";
 import { answerInvitation } from "@/server/db/features/grimoires/invitation-answers.ts";
 import {
   type InviteResult,

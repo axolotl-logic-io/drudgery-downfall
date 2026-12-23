@@ -1,11 +1,11 @@
 // The tallies of a quest's tally lists and their totals on each date
-// (src/domain/tallies/tally.ts). Increments and day totals earn no experience, and
+// (src/domain/features/tallies/tally.ts). Increments and day totals earn no experience, and
 // stay outside a list's undo.
 
 import { and, eq, sql } from "drizzle-orm";
-import type { GrimoireId, UserId } from "@/domain/ids.ts";
-import type { TaskId } from "@/domain/passages/task.ts";
-import type { LocalDate } from "@/domain/streaks/streaks.ts";
+import type { TaskId } from "@/domain/features/passages/task.ts";
+import type { LocalDate } from "@/domain/features/streaks/streaks.ts";
+import type { GrimoireId, UserId } from "@/domain/shared/ids.ts";
 import { GRIMOIRE_TODAY } from "@/server/db/shared/grimoire-today.ts";
 import {
   passageOpenTo,

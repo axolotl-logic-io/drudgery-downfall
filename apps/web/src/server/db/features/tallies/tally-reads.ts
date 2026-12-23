@@ -5,10 +5,10 @@
 import { and, eq, gte, lte, type SQL, sql } from "drizzle-orm";
 import { QueryBuilder } from "drizzle-orm/pg-core";
 import { z } from "zod";
-import type { UserId } from "@/domain/ids.ts";
-import { PASSAGE_ID } from "@/domain/passages/passage.ts";
-import { TASK_ID } from "@/domain/passages/task.ts";
-import type { Tally, TallyDay } from "@/domain/tallies/tally.ts";
+import { PASSAGE_ID } from "@/domain/features/passages/passage.ts";
+import { TASK_ID } from "@/domain/features/passages/task.ts";
+import type { Tally, TallyDay } from "@/domain/features/tallies/tally.ts";
+import type { UserId } from "@/domain/shared/ids.ts";
 import { jsonRows } from "@/server/db/shared/one-statement.ts";
 import {
   passageOpenTo,

@@ -10,7 +10,7 @@ import {
 import { TextField } from "@/components/ui/field.tsx";
 import { FieldHint } from "@/components/ui/field-hint.tsx";
 import { ESSAY_COPY } from "@/copy/essay.ts";
-import { ESSAY_WORD_GOAL } from "@/domain/essays/essay-goal.ts";
+import { ESSAY_WORD_GOAL } from "@/domain/features/essays/essay-goal.ts";
 import { MAX_ESSAY_WORD_GOAL } from "@/shared/constants/essays.ts";
 import { paragraphGoal } from "@/shared/rules/essays/essay-goal.ts";
 

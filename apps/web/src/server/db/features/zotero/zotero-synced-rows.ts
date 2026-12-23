@@ -5,7 +5,7 @@
 // quest_id, and write nothing when that part is empty.
 
 import { type SQL, sql } from "drizzle-orm";
-import type { UserId } from "@/domain/ids.ts";
+import type { UserId } from "@/domain/shared/ids.ts";
 import type { SyncedReferenceValues } from "@/server/db/features/zotero/zotero-synced-values.ts";
 import {
   zoteroNoteOwnedBy,

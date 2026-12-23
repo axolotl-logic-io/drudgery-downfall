@@ -1,7 +1,7 @@
 import type {
   CircleTitleStart,
   RecordedEventKind,
-} from "@/domain/experience/experience.ts";
+} from "@/domain/features/experience/experience.ts";
 
 const WORDS_PER_EXPERIENCE = 100;
 

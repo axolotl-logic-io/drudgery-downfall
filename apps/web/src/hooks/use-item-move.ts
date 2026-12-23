@@ -9,13 +9,13 @@ import {
   useState,
 } from "react";
 import type { SelectField } from "@/components/ui/field.tsx";
-import type { GrimoireId } from "@/domain/ids.ts";
 import type {
   MoveGrimoire,
   MovePassage,
-} from "@/domain/passages/move-choices.ts";
-import type { Passage } from "@/domain/passages/passage.ts";
-import type { Task } from "@/domain/passages/task.ts";
+} from "@/domain/features/passages/move-choices.ts";
+import type { Passage } from "@/domain/features/passages/passage.ts";
+import type { Task } from "@/domain/features/passages/task.ts";
+import type { GrimoireId } from "@/domain/shared/ids.ts";
 import type { PassageChanges } from "@/hooks/use-passage-changes.ts";
 import { usePassageDestination } from "@/hooks/use-passage-destination.ts";
 import { reportAsyncEventFailure } from "@/shared/browser/async-event.ts";

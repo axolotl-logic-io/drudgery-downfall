@@ -2,8 +2,8 @@
 // first, then the list, and then its references and notes.
 
 import { and, eq, type SQLWrapper } from "drizzle-orm";
-import type { GrimoireId, UserId } from "@/domain/ids.ts";
-import type { PassageId } from "@/domain/passages/passage.ts";
+import type { PassageId } from "@/domain/features/passages/passage.ts";
+import type { GrimoireId, UserId } from "@/domain/shared/ids.ts";
 import type { Transaction } from "@/server/db/shared/client.ts";
 import {
   grimoireOwnedBy,

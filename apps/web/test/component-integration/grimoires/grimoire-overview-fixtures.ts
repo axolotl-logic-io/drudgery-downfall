@@ -3,8 +3,11 @@
 // tasks, and a second task list, Phrases, with one task. Both lists are
 // pinned, Tasks first. mockGrimoireOverview supplies those scrolls and items.
 import type { PassageSummary } from "@/components/features/passages/passage-summary.ts";
-import { PASSAGE_ID, type Passage } from "@/domain/passages/passage.ts";
-import { TASK_ID, type Task } from "@/domain/passages/task.ts";
+import {
+  PASSAGE_ID,
+  type Passage,
+} from "@/domain/features/passages/passage.ts";
+import { TASK_ID, type Task } from "@/domain/features/passages/task.ts";
 import { grimoirePath } from "@/shared/paths/grimoire-path.ts";
 import { FOX_GRIMOIRE } from "../app/page-fixtures.ts";
 import {

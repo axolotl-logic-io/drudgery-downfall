@@ -1,5 +1,5 @@
 import type { Route } from "next";
-import type { GrimoireId } from "@/domain/ids.ts";
+import type { GrimoireId } from "@/domain/shared/ids.ts";
 import { GRIMOIRES_SEGMENT } from "@/shared/constants/routes.ts";
 
 function grimoirePath(id: GrimoireId, section?: string): Route {

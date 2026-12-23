@@ -3,11 +3,11 @@
 // their invitations.
 import { and, desc, eq, not, type SQL, sql } from "drizzle-orm";
 import { alias } from "drizzle-orm/pg-core";
-import type { GrimoireEntry } from "@/domain/grimoires/grimoire-entry.ts";
-import type { GrimoirePin } from "@/domain/grimoires/grimoire-pin.ts";
-import type { PendingGrimoire } from "@/domain/grimoires/membership.ts";
-import type { GrimoireId, UserId } from "@/domain/ids.ts";
-import { PASSAGE_ID } from "@/domain/passages/passage.ts";
+import type { GrimoireEntry } from "@/domain/features/grimoires/grimoire-entry.ts";
+import type { GrimoirePin } from "@/domain/features/grimoires/grimoire-pin.ts";
+import type { PendingGrimoire } from "@/domain/features/grimoires/membership.ts";
+import { PASSAGE_ID } from "@/domain/features/passages/passage.ts";
+import type { GrimoireId, UserId } from "@/domain/shared/ids.ts";
 import {
   lastActive,
   OUTER_GRIMOIRE,

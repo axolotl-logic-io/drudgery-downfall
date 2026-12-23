@@ -1,12 +1,12 @@
 // What Zotero setup shows the owner, with only display data in the cache. The
 // connection's writes are in src/server/zotero/zotero-connection.ts.
 import { cacheLife } from "next/cache";
-import type { UserId } from "@/domain/ids.ts";
 import type {
   CollectionNode,
   ZoteroConnection,
   ZoteroSetup,
-} from "@/domain/zotero/zotero-setup.ts";
+} from "@/domain/features/zotero/zotero-setup.ts";
+import type { UserId } from "@/domain/shared/ids.ts";
 import { readZoteroKey } from "@/server/db/features/zotero/zotero-key-reads.ts";
 import { keepRead } from "@/server/db/shared/read-cache.ts";
 import {

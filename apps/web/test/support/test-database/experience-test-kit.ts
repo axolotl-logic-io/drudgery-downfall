@@ -1,7 +1,7 @@
 // A user's activity and experience, from the same replay Home reads.
-import type { Experience } from "@/domain/experience/experience.ts";
-import type { Activity } from "@/domain/health/health.ts";
-import type { UserId } from "@/domain/ids.ts";
+import type { Experience } from "@/domain/features/experience/experience.ts";
+import type { Activity } from "@/domain/features/health/health.ts";
+import type { UserId } from "@/domain/shared/ids.ts";
 import { replayFrom } from "@/server/db/features/health/activity-replay.ts";
 import { readActivityNow } from "@/server/db/features/health/health-reads.ts";
 import { getDb } from "@/server/db/shared/client.ts";

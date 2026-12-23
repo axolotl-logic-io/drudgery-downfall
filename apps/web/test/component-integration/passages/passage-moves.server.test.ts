@@ -1,7 +1,7 @@
 import { and, eq } from "drizzle-orm";
 import { describe, expect, test } from "vitest";
-import type { Grimoire } from "@/domain/grimoires/grimoire.ts";
-import type { Task } from "@/domain/passages/task.ts";
+import type { Grimoire } from "@/domain/features/grimoires/grimoire.ts";
+import type { Task } from "@/domain/features/passages/task.ts";
 import { saveTimeZone } from "@/server/db/features/accounts/users-writes.ts";
 import { changeGrimoireStatus } from "@/server/db/features/grimoires/grimoire-writes.ts";
 import { savePassage } from "@/server/db/features/passages/passage-writes.ts";

@@ -1,7 +1,10 @@
 // Zotero's formatted bibliography entries as Drudgery's Downfall shows them: plain
 // runs of text, italic or not, in Works Cited order. Zotero sends each entry
 // as HTML; nothing of that HTML but its text and italics reaches a page.
-import type { EntryRun, WorksCitedEntry } from "@/domain/zotero/zotero.ts";
+import type {
+  EntryRun,
+  WorksCitedEntry,
+} from "@/domain/features/zotero/zotero.ts";
 
 const TAG = /<(?<closing>\/?)(?<name>[a-z][a-z0-9]*)(?<attributes>[^>]*)>/giu;
 const ENTITY = /&(?<name>#x[\da-f]+|#\d+|[a-z]+);/giu;

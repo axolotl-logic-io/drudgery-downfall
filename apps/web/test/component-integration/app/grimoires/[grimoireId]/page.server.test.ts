@@ -1,7 +1,7 @@
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, test, vi } from "vitest";
 import GrimoirePage from "@/app/grimoires/[grimoireId]/page.tsx";
-import { GRIMOIRE_NAME } from "@/domain/grimoires/grimoire-name.ts";
+import { GRIMOIRE_NAME } from "@/domain/features/grimoires/grimoire-name.ts";
 import { createGrimoire } from "../../../../support/grimoires/create-grimoire.ts";
 import { isGrimoirePageNotFound } from "../../../grimoires/missing-grimoire-test-kit.tsx";
 import { twoUsers } from "../../../test-database/two-users-test-kit.ts";

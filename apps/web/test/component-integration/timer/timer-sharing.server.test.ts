@@ -1,6 +1,6 @@
 // A shared timer link grants no access to the owner’s quest.
 import { describe, expect, test } from "vitest";
-import type { TimerSchedule } from "@/domain/timer/schedule.ts";
+import type { TimerSchedule } from "@/domain/features/timer/schedule.ts";
 import { saveTimeZone } from "@/server/db/features/accounts/users-writes.ts";
 import { getGrimoire } from "@/server/db/features/grimoires/grimoire-reads.ts";
 import { readActivityNow } from "@/server/db/features/health/health-reads.ts";

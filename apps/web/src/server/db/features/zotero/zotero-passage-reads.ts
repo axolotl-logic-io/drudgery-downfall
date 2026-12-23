@@ -5,20 +5,20 @@
 import { and, eq, type SQL, sql } from "drizzle-orm";
 import { alias, QueryBuilder } from "drizzle-orm/pg-core";
 import { z } from "zod";
-import type { UserId } from "@/domain/ids.ts";
-import type { Passage } from "@/domain/passages/passage.ts";
+import type { Passage } from "@/domain/features/passages/passage.ts";
 import {
   SYNC_RESULT,
   UNAVAILABLE,
   WORKS_CITED_ENTRY,
   ZOTERO_NOTE_ID,
   ZOTERO_REFERENCE_ID,
-} from "@/domain/zotero/zotero.ts";
+} from "@/domain/features/zotero/zotero.ts";
 import type {
   ZoteroPassage,
   ZoteroReference,
   ZoteroReferenceNote,
-} from "@/domain/zotero/zotero-passage.ts";
+} from "@/domain/features/zotero/zotero-passage.ts";
+import type { UserId } from "@/domain/shared/ids.ts";
 import { orUndefined } from "@/server/db/features/zotero/zotero-values.ts";
 import { jsonObject, namedColumns } from "@/server/db/shared/json-columns.ts";
 import { JSON_INSTANT, jsonRows } from "@/server/db/shared/one-statement.ts";

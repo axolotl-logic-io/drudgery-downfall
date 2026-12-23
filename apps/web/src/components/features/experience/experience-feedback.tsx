@@ -18,8 +18,8 @@ import type {
   FeedbackTotals,
   MonsterDamage,
   MonsterSlayings,
-} from "@/domain/experience/feedback-totals.ts";
-import type { UserId } from "@/domain/ids.ts";
+} from "@/domain/features/experience/feedback-totals.ts";
+import type { UserId } from "@/domain/shared/ids.ts";
 import { experienceSound, playSound } from "@/shared/browser/sound-effects.ts";
 import { circleAt, titleOf } from "@/shared/rules/experience/experience.ts";
 

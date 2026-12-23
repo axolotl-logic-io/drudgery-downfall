@@ -1,8 +1,8 @@
 "use server";
 
 import { z } from "zod";
-import { GRIMOIRE_ID, USER_ID } from "@/domain/ids.ts";
-import type { SprintWords } from "@/domain/timer/sprints.ts";
+import type { SprintWords } from "@/domain/features/timer/sprints.ts";
+import { GRIMOIRE_ID, USER_ID } from "@/domain/shared/ids.ts";
 import { currentUser } from "@/server/auth/current-user.ts";
 import { readCurrentTimer } from "@/server/db/features/timer/current-timer-reads.ts";
 import { readSprintWords } from "@/server/db/features/timer/sprint-word-reads.ts";
