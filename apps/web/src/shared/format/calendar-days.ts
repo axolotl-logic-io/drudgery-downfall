@@ -2,7 +2,8 @@
 // show: their weekdays, days of the month, months and names.
 
 import { CADENCE_COPY } from "@/copy/features/streaks/cadence.ts";
-import type { Cadence, LocalDate } from "@/domain/features/streaks/streaks.ts";
+import type { Cadence } from "@/domain/features/streaks/streaks.ts";
+import type { LocalDate } from "@/domain/shared/local-date.ts";
 
 // Each part of a calendar date, the same on the server and in every
 // browser, since the date already is the user's own.

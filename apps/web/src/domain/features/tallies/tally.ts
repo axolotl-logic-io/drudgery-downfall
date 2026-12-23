@@ -7,8 +7,8 @@
 import { z } from "zod";
 import type { PassageId } from "@/domain/features/passages/passage.ts";
 import type { TaskId } from "@/domain/features/passages/task.ts";
-import type { LocalDate } from "@/domain/features/streaks/streaks.ts";
 import type { GrimoireId } from "@/domain/shared/ids.ts";
+import type { LocalDate } from "@/domain/shared/local-date.ts";
 
 // A decimal as a person types it: at most 12 digits before the point and 6
 // after, with an optional sign, as a day's total is stored.

@@ -4,9 +4,9 @@ import { type SQL, sql } from "drizzle-orm";
 import { z } from "zod";
 import { FIGHT_ID, type Fight } from "@/domain/features/fights/fight.ts";
 import type { UserId } from "@/domain/shared/ids.ts";
+import { monsterById } from "@/rules/features/fights/monsters.ts";
 import { JSON_INSTANT, jsonRows } from "@/server/db/shared/one-statement.ts";
 import { fightRecords } from "@/server/db/tables/fights.ts";
-import { monsterById } from "@/shared/rules/fights/monsters.ts";
 
 // The user's fights since their health began, oldest first.
 function fightsColumn(user: UserId): SQL {

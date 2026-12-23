@@ -1,10 +1,11 @@
 // Marks a quest's recurring task done or not for a period, for its streaks
-// (src/shared/rules/streaks/streaks.ts). The history and tasks Home reads are
+// (src/rules/features/streaks/streaks.ts). The history and tasks Home reads are
 // in src/server/db/features/streaks/streak-reads.ts.
 import { and, eq, gte, lt, type SQL, sql } from "drizzle-orm";
 import type { PassageId } from "@/domain/features/passages/passage.ts";
 import type { MarkChange } from "@/domain/features/streaks/streaks.ts";
 import type { GrimoireId, UserId } from "@/domain/shared/ids.ts";
+import { addPeriods, periodOf } from "@/rules/features/streaks/streaks.ts";
 import {
   newCheckOff,
   openGrimoire,
@@ -18,11 +19,7 @@ import { expireReads } from "@/server/db/shared/read-cache.ts";
 import { writeTransaction } from "@/server/db/shared/write-transaction.ts";
 import { events } from "@/server/db/tables/events.ts";
 import { STREAK_TABLE_PERIODS } from "@/shared/constants/streaks.ts";
-import {
-  addPeriods,
-  localDate,
-  periodOf,
-} from "@/shared/rules/streaks/streaks.ts";
+import { localDate } from "@/util/shared/local-date.ts";
 
 type MarkResult =
   | { readonly result: "unavailable" }

@@ -22,13 +22,9 @@ import { passages } from "@/server/db/tables/passages.ts";
 import { users } from "@/server/db/tables/users.ts";
 import { withAppErrors } from "@/server/infrastructure/errors/to-app-error.ts";
 import { timerPath } from "@/shared/paths/timer-path.ts";
-import {
-  addDays,
-  localDate,
-  startOfDate,
-} from "@/shared/rules/streaks/streaks.ts";
 import { sprintStartMs, timerPhaseAt } from "@/shared/rules/timer/schedule.ts";
 import { isSameSchedule } from "@/shared/rules/timer/sprints.ts";
+import { addDays, localDate, startOfDate } from "@/util/shared/local-date.ts";
 
 const HOUR_MS = 3_600_000;
 const DAY_MS: number = 24 * HOUR_MS;

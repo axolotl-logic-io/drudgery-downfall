@@ -14,8 +14,8 @@ import type {
   RecordedEvent,
   WatchedTask,
 } from "@/domain/features/health/health.ts";
+import { replayActivity } from "@/rules/features/health/health.ts";
 import { NO_EVENTS } from "@/shared/constants/experience.ts";
-import { replayActivity } from "@/shared/rules/health/health.ts";
 import { GLUTTON } from "./fights-test-kit.ts";
 import { grimoireIdFixture, passageIdFixture } from "./id-fixtures.ts";
 

@@ -3,10 +3,10 @@
 // server uses too.
 
 import { useSyncExternalStore } from "react";
-import type { LocalDate } from "@/domain/features/streaks/streaks.ts";
 import type { Clock } from "@/domain/shared/clock.ts";
+import type { LocalDate } from "@/domain/shared/local-date.ts";
 import { systemNow } from "@/shared/clock.ts";
-import { localDate } from "@/shared/rules/streaks/streaks.ts";
+import { localDate } from "@/util/shared/local-date.ts";
 
 function subscribeToNothing(): () => void {
   return (): void => {

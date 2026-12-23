@@ -5,16 +5,13 @@ import type { User } from "@/domain/features/accounts/user.ts";
 import type { Grimoire } from "@/domain/features/grimoires/grimoire.ts";
 import type { PassageId } from "@/domain/features/passages/passage.ts";
 import type { Task } from "@/domain/features/passages/task.ts";
-import type { Cadence, LocalDate } from "@/domain/features/streaks/streaks.ts";
+import type { Cadence } from "@/domain/features/streaks/streaks.ts";
+import type { LocalDate } from "@/domain/shared/local-date.ts";
 import { saveTimeZone } from "@/server/db/features/accounts/users-writes.ts";
 import { getDb } from "@/server/db/shared/client.ts";
 import { tasks } from "@/server/db/tables/passages.ts";
 import { periodName } from "@/shared/format/calendar-days.ts";
-import {
-  addDays,
-  localDate,
-  startOfDate,
-} from "@/shared/rules/streaks/streaks.ts";
+import { addDays, localDate, startOfDate } from "@/util/shared/local-date.ts";
 import { GLUTTON } from "../support/fights-test-kit.ts";
 import { named } from "../support/stable/named.ts";
 import {

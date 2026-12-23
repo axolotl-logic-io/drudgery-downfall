@@ -11,7 +11,7 @@ import type {
   MonsterDamage,
   MonsterSlayings,
 } from "@/domain/features/experience/feedback-totals.ts";
-import { experienceOf } from "@/shared/rules/experience/experience.ts";
+import { experienceOf } from "@/rules/features/experience/experience.ts";
 import { GLUTTON } from "../../../support/fights-test-kit.ts";
 import {
   boxOfNow,

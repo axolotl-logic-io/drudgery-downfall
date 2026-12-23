@@ -1,5 +1,5 @@
 import type { Monster, MonsterId } from "@/domain/features/fights/monsters.ts";
-import { monsterById } from "@/shared/rules/fights/monsters.ts";
+import { monsterById } from "@/rules/features/fights/monsters.ts";
 
 function fixtureMonster(id: MonsterId): Monster {
   const monster = monsterById(id);

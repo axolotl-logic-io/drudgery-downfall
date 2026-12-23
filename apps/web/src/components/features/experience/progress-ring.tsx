@@ -1,7 +1,7 @@
 import type { JSX } from "react";
 import { ProgressArc } from "@/components/base/progress-arc.tsx";
 import type { Experience } from "@/domain/features/experience/experience.ts";
-import { circleFraction } from "@/shared/rules/experience/experience.ts";
+import { circleFraction } from "@/rules/features/experience/experience.ts";
 
 // The ring's stroke reaches the edge of its 100-wide view, so the ring is
 // exactly as wide as the box it is drawn in.

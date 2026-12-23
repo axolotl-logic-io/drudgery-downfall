@@ -11,7 +11,7 @@ import { markTaskPeriod } from "@/server/db/features/streaks/streak-writes.ts";
 import { getDb } from "@/server/db/shared/client.ts";
 import { tasks } from "@/server/db/tables/passages.ts";
 import { users } from "@/server/db/tables/users.ts";
-import { localDate, startOfDate } from "@/shared/rules/streaks/streaks.ts";
+import { localDate, startOfDate } from "@/util/shared/local-date.ts";
 import { GLUTTON } from "../../support/fights-test-kit.ts";
 import { testDatabaseTime } from "../../support/test-database/clock-test-kit.ts";
 import { testData } from "../../support/test-database/data-test-kit.ts";

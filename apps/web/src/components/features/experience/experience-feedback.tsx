@@ -20,8 +20,8 @@ import type {
   MonsterSlayings,
 } from "@/domain/features/experience/feedback-totals.ts";
 import type { UserId } from "@/domain/shared/ids.ts";
+import { circleAt, titleOf } from "@/rules/features/experience/experience.ts";
 import { experienceSound, playSound } from "@/shared/browser/sound-effects.ts";
-import { circleAt, titleOf } from "@/shared/rules/experience/experience.ts";
 
 interface ExperienceSnapshot extends FeedbackTotals {
   readonly user: UserId;

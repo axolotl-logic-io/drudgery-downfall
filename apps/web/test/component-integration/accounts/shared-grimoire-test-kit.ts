@@ -8,7 +8,7 @@ import { writePassageContents } from "@/server/db/features/passages/task-writes.
 import { getDb } from "@/server/db/shared/client.ts";
 import { events } from "@/server/db/tables/events.ts";
 import { tallyDays } from "@/server/db/tables/tallies.ts";
-import { localDate } from "@/shared/rules/streaks/streaks.ts";
+import { localDate } from "@/util/shared/local-date.ts";
 import {
   addInvitee,
   addMember,

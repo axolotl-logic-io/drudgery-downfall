@@ -7,8 +7,8 @@ import { z } from "zod";
 import type { HomePin } from "@/domain/features/home/home-pins.ts";
 import type { StreakGrimoire } from "@/domain/features/streaks/streak-grimoire.ts";
 import type { StreakTaskPassages } from "@/domain/features/streaks/streak-task-passages.ts";
-import type { LocalDate } from "@/domain/features/streaks/streaks.ts";
 import { GRIMOIRE_ID, type UserId } from "@/domain/shared/ids.ts";
+import type { LocalDate } from "@/domain/shared/local-date.ts";
 import { homeParts } from "@/server/db/features/home/home-parts.ts";
 import {
   TODAY_TASKS,

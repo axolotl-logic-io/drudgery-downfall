@@ -1,5 +1,5 @@
 import type { Monster } from "@/domain/features/fights/monsters.ts";
-import type { LocalDate } from "@/domain/features/streaks/streaks.ts";
+import type { LocalDate } from "@/domain/shared/local-date.ts";
 
 interface BestiaryRecord {
   readonly count: number;

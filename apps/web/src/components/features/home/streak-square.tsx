@@ -8,10 +8,10 @@ import { HOME_COPY } from "@/copy/features/home/home.ts";
 import type {
   Cadence,
   DayMark,
-  LocalDate,
   MarkChange,
 } from "@/domain/features/streaks/streaks.ts";
 import type { GrimoireId } from "@/domain/shared/ids.ts";
+import type { LocalDate } from "@/domain/shared/local-date.ts";
 import { periodName } from "@/shared/format/calendar-days.ts";
 
 // The marks a square can be checked or unchecked on: every period up to the

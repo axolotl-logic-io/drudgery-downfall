@@ -1,6 +1,6 @@
 import { describe, expect, test } from "vitest";
 import type { Monster, MonsterId } from "@/domain/features/fights/monsters.ts";
-import { bestiaryOf } from "@/shared/rules/fights/bestiary.ts";
+import { bestiaryOf } from "@/rules/features/fights/bestiary.ts";
 import {
   fixtureMonster,
   GLUTTON,

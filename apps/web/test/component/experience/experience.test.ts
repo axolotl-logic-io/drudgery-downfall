@@ -4,14 +4,14 @@
 
 import { describe, expect, test } from "vitest";
 import type { CircleTitle } from "@/domain/features/experience/experience.ts";
-import { NO_EVENTS } from "@/shared/constants/experience.ts";
 import {
   circleAt,
   circleStart,
   eventsByExperience,
   experienceOf,
   nextTitleOf,
-} from "@/shared/rules/experience/experience.ts";
+} from "@/rules/features/experience/experience.ts";
+import { NO_EVENTS } from "@/shared/constants/experience.ts";
 
 // Where circles start: circle n at 5 · n(n − 1) / 2.
 const STARTS = [

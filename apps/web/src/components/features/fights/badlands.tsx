@@ -18,7 +18,7 @@ import {
   useGrimoireAction,
   useGrimoireActionNotification,
 } from "@/hooks/features/grimoires/use-grimoire-action.ts";
-import { canHit } from "@/shared/rules/fights/monsters.ts";
+import { canHit } from "@/rules/features/fights/monsters.ts";
 
 function Badlands({ view }: { readonly view: BadlandsView }): JSX.Element {
   const { fight, blockers, work, withinReach, lockedCircles } = view;

@@ -14,25 +14,22 @@ import { CADENCE_COPY } from "@/copy/features/streaks/cadence.ts";
 import { formatCount } from "@/copy/shared/count.ts";
 import type { StreakGrimoire } from "@/domain/features/streaks/streak-grimoire.ts";
 import type { StreakTaskPassages } from "@/domain/features/streaks/streak-task-passages.ts";
-import type {
-  Cadence,
-  LocalDate,
-  MarkChange,
-} from "@/domain/features/streaks/streaks.ts";
+import type { Cadence, MarkChange } from "@/domain/features/streaks/streaks.ts";
 import type { GrimoireId } from "@/domain/shared/ids.ts";
+import type { LocalDate } from "@/domain/shared/local-date.ts";
 import { useGrimoireAction } from "@/hooks/features/grimoires/use-grimoire-action.ts";
 import { useBrowserToday } from "@/hooks/features/home/use-browser-today.ts";
 import { usePassageChangeAction } from "@/hooks/features/passages/use-passage-changes.ts";
 import { useSettling } from "@/hooks/shared/use-hydrated.ts";
-import { STREAK_TABLE_PERIODS } from "@/shared/constants/streaks.ts";
-import { grimoirePath } from "@/shared/paths/grimoire-path.ts";
 import {
   markRows,
   periodOf,
   sharedPeriods,
   streakLengths,
   withMark,
-} from "@/shared/rules/streaks/streaks.ts";
+} from "@/rules/features/streaks/streaks.ts";
+import { STREAK_TABLE_PERIODS } from "@/shared/constants/streaks.ts";
+import { grimoirePath } from "@/shared/paths/grimoire-path.ts";
 
 // One task's mark in one period in one quest, checked or unchecked.
 interface Mark extends MarkChange {

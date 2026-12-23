@@ -6,7 +6,7 @@ import type { Monster, Weakness } from "@/domain/features/fights/monsters.ts";
 import {
   damageMultipliers,
   isWeakToWords,
-} from "@/shared/rules/fights/monsters.ts";
+} from "@/rules/features/fights/monsters.ts";
 
 const WEAKNESSES: Readonly<Record<Weakness, string>> = {
   "any-check-off": "Any check-off",

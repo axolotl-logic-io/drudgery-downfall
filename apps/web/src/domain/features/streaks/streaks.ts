@@ -1,7 +1,6 @@
+import type { LocalDate } from "@/domain/shared/local-date.ts";
 import type { CADENCES } from "@/shared/constants/streaks.ts";
 
-// A date in the quest owner's time zone, as YYYY-MM-DD.
-type LocalDate = string;
 type Cadence = (typeof CADENCES)[number];
 
 // A quest's check-off history: today's date and the time zone it is in,
@@ -46,12 +45,4 @@ interface MarkChange {
   readonly done: boolean;
 }
 
-export type {
-  Cadence,
-  DayMark,
-  LocalDate,
-  MarkChange,
-  MarkRow,
-  TaskHistory,
-  TrackedTask,
-};
+export type { Cadence, DayMark, MarkChange, MarkRow, TaskHistory, TrackedTask };

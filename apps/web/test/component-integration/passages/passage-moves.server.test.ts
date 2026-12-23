@@ -9,7 +9,7 @@ import { writePassageContents } from "@/server/db/features/passages/task-writes.
 import { markTaskPeriod } from "@/server/db/features/streaks/streak-writes.ts";
 import { getDb } from "@/server/db/shared/client.ts";
 import { events } from "@/server/db/tables/events.ts";
-import { addDays } from "@/shared/rules/streaks/streaks.ts";
+import { addDays } from "@/util/shared/local-date.ts";
 import { addMember } from "../../support/grimoires/grimoire-members-test-kit.ts";
 import { requireTestCondition } from "../../support/test-condition.ts";
 import {

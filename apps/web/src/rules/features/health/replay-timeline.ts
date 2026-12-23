@@ -5,7 +5,7 @@ import type {
   ActivityFacts,
   RecordedEvent,
 } from "@/domain/features/health/health.ts";
-import type { LocalDate } from "@/domain/features/streaks/streaks.ts";
+import type { LocalDate } from "@/domain/shared/local-date.ts";
 import {
   type Battle,
   endBattle,
@@ -15,14 +15,10 @@ import {
   replayWords,
   startBattle,
   takeDamage,
-} from "@/shared/rules/health/battle.ts";
-import { midnightDamage } from "@/shared/rules/health/midnight-damage.ts";
-import {
-  addPeriods,
-  localDate,
-  periodOf,
-  startOfDate,
-} from "@/shared/rules/streaks/streaks.ts";
+} from "@/rules/features/health/battle.ts";
+import { midnightDamage } from "@/rules/features/health/midnight-damage.ts";
+import { addPeriods, periodOf } from "@/rules/features/streaks/streaks.ts";
+import { localDate, startOfDate } from "@/util/shared/local-date.ts";
 
 // What happens at one moment happens in this order: midnight's damage,
 // fights ending, fights starting, then the user's work.

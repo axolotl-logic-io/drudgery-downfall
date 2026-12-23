@@ -2,13 +2,13 @@ import { and, eq, sql } from "drizzle-orm";
 import type { User } from "@/domain/features/accounts/user.ts";
 import { FIGHT_ID, type FightId } from "@/domain/features/fights/fight.ts";
 import type { MonsterId } from "@/domain/features/fights/monsters.ts";
+import { monsterById } from "@/rules/features/fights/monsters.ts";
 import { ensureLife } from "@/server/db/features/grimoires/grimoire-writes.ts";
 import { getDb } from "@/server/db/shared/client.ts";
 import { events } from "@/server/db/tables/events.ts";
 import { fightRecords } from "@/server/db/tables/fights.ts";
 import { quests } from "@/server/db/tables/grimoires.ts";
 import { users } from "@/server/db/tables/users.ts";
-import { monsterById } from "@/shared/rules/fights/monsters.ts";
 
 async function seedFight(
   user: User,

@@ -6,6 +6,7 @@ import { z } from "zod";
 import type { Fight, FightId } from "@/domain/features/fights/fight.ts";
 import type { MonsterId } from "@/domain/features/fights/monsters.ts";
 import type { UserId } from "@/domain/shared/ids.ts";
+import { canHit, monsterById } from "@/rules/features/fights/monsters.ts";
 import {
   type ReplayRead,
   replayFrom,
@@ -15,7 +16,6 @@ import { databaseInstant } from "@/server/db/shared/database-clock.ts";
 import { expireReads } from "@/server/db/shared/read-cache.ts";
 import { fightRecords } from "@/server/db/tables/fights.ts";
 import { withAppErrors } from "@/server/infrastructure/errors/to-app-error.ts";
-import { canHit, monsterById } from "@/shared/rules/fights/monsters.ts";
 
 type FightChange =
   | {

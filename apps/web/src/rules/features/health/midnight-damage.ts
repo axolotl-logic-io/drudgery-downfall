@@ -12,16 +12,12 @@ import type {
   NightlyAttack,
   WatchedTask,
 } from "@/domain/features/health/health.ts";
-import type { Cadence, LocalDate } from "@/domain/features/streaks/streaks.ts";
+import type { Cadence } from "@/domain/features/streaks/streaks.ts";
 import type { GrimoireId } from "@/domain/shared/ids.ts";
-import { shortfallDamage } from "@/shared/rules/fights/monsters.ts";
-import {
-  addDays,
-  addPeriods,
-  localDate,
-  periodOf,
-  startOfDate,
-} from "@/shared/rules/streaks/streaks.ts";
+import type { LocalDate } from "@/domain/shared/local-date.ts";
+import { shortfallDamage } from "@/rules/features/fights/monsters.ts";
+import { addPeriods, periodOf } from "@/rules/features/streaks/streaks.ts";
+import { addDays, localDate, startOfDate } from "@/util/shared/local-date.ts";
 
 function activeTasks(tasks: readonly WatchedTask[]): readonly WatchedTask[] {
   return tasks.filter(({ active }) => active);

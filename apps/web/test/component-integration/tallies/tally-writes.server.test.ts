@@ -17,7 +17,7 @@ import {
 import { getDb } from "@/server/db/shared/client.ts";
 import { tallyDays } from "@/server/db/tables/tallies.ts";
 import { TALLY_DAYS } from "@/shared/constants/tallies.ts";
-import { addDays } from "@/shared/rules/streaks/streaks.ts";
+import { addDays } from "@/util/shared/local-date.ts";
 import {
   addInvitee,
   addMember,

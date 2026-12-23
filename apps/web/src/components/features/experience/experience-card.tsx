@@ -8,7 +8,7 @@ import { ProgressRing } from "@/components/features/experience/progress-ring.tsx
 import { EXPERIENCE_COPY } from "@/copy/features/experience/experience.ts";
 import { formatCount } from "@/copy/shared/count.ts";
 import type { Experience } from "@/domain/features/experience/experience.ts";
-import { nextTitleOf } from "@/shared/rules/experience/experience.ts";
+import { nextTitleOf } from "@/rules/features/experience/experience.ts";
 
 // The user's circle: its number in a ring that fills as they near the next
 // circle. The ring is decoration; the words say the circle.

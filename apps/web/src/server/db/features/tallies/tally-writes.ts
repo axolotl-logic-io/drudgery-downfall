@@ -4,8 +4,8 @@
 
 import { and, eq, sql } from "drizzle-orm";
 import type { TaskId } from "@/domain/features/passages/task.ts";
-import type { LocalDate } from "@/domain/features/streaks/streaks.ts";
 import type { GrimoireId, UserId } from "@/domain/shared/ids.ts";
+import type { LocalDate } from "@/domain/shared/local-date.ts";
 import { GRIMOIRE_TODAY } from "@/server/db/shared/grimoire-today.ts";
 import {
   passageOpenTo,
@@ -17,7 +17,7 @@ import { writeTransaction } from "@/server/db/shared/write-transaction.ts";
 import { passages, tasks } from "@/server/db/tables/passages.ts";
 import { tallyDays } from "@/server/db/tables/tallies.ts";
 import { TALLY_DAYS } from "@/shared/constants/tallies.ts";
-import { addDays } from "@/shared/rules/streaks/streaks.ts";
+import { addDays } from "@/util/shared/local-date.ts";
 
 // What a change to a tally found: saved; no such tally open to the user;
 // a date outside the last TALLY_DAYS up to the quest's today; or a total

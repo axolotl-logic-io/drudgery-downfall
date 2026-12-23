@@ -10,14 +10,13 @@ import type {
 } from "@/domain/features/streaks/streaks.ts";
 import {
   addPeriods,
-  localDate,
   markRows,
   periodOf,
   sharedPeriods,
-  startOfDate,
   streakLengths,
   withMark,
-} from "@/shared/rules/streaks/streaks.ts";
+} from "@/rules/features/streaks/streaks.ts";
+import { localDate, startOfDate } from "@/util/shared/local-date.ts";
 
 const TODAY = "2026-11-20";
 const STRETCH = 1;

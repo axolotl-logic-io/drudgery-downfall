@@ -1,13 +1,13 @@
 import type { TaskId } from "@/domain/features/passages/task.ts";
-import type { LocalDate } from "@/domain/features/streaks/streaks.ts";
 import type {
   Tally,
   TallyChange,
   TallyDay,
   TallyGrimoire,
 } from "@/domain/features/tallies/tally.ts";
-import { datesUpTo } from "@/shared/rules/streaks/streaks.ts";
+import type { LocalDate } from "@/domain/shared/local-date.ts";
 import { fromMillionths, millionths } from "@/shared/text/tallies/amount.ts";
+import { datesUpTo } from "@/util/shared/local-date.ts";
 
 // A tally as a change leaves it, worked out in the browser before the
 // server saves it: the date's new total, and the sum moved by as much.

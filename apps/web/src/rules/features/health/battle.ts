@@ -23,9 +23,10 @@ import type {
   ReplayedResult,
   WatchedTask,
 } from "@/domain/features/health/health.ts";
-import type { Cadence, LocalDate } from "@/domain/features/streaks/streaks.ts";
-import { damageMultipliers } from "@/shared/rules/fights/monsters.ts";
-import { localDate } from "@/shared/rules/streaks/streaks.ts";
+import type { Cadence } from "@/domain/features/streaks/streaks.ts";
+import type { LocalDate } from "@/domain/shared/local-date.ts";
+import { damageMultipliers } from "@/rules/features/fights/monsters.ts";
+import { localDate } from "@/util/shared/local-date.ts";
 
 // Damage is counted in half-word units so repeated fractional hits add exactly.
 const DAMAGE_PER_POINT: number = WORDS_PER_EXPERIENCE * 2;

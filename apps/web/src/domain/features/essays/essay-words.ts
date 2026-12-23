@@ -1,5 +1,5 @@
 import type { PassageId } from "@/domain/features/passages/passage.ts";
-import type { LocalDate } from "@/domain/features/streaks/streaks.ts";
+import type { LocalDate } from "@/domain/shared/local-date.ts";
 
 interface EssayToolsView {
   readonly id: PassageId;

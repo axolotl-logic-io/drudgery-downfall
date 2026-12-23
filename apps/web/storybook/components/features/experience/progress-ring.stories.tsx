@@ -1,7 +1,7 @@
 import type { ComponentType, JSX } from "react";
 import { ProgressRing } from "@/components/features/experience/progress-ring.tsx";
+import { experienceOf } from "@/rules/features/experience/experience.ts";
 import { NO_EVENTS } from "@/shared/constants/experience.ts";
-import { experienceOf } from "@/shared/rules/experience/experience.ts";
 import preview from "../../../../.storybook/preview.tsx";
 
 const ADDING_HALF = 10;

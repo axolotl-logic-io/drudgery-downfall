@@ -5,15 +5,12 @@ import { describe, expect, test } from "vitest";
 import { changeTaskAction } from "@/actions/features/passages/task-actions.ts";
 import { markTaskPeriodAction } from "@/actions/features/streaks/streak-actions.ts";
 import type { MarkChange } from "@/domain/features/streaks/streaks.ts";
+import { addPeriods } from "@/rules/features/streaks/streaks.ts";
 import { saveTimeZone } from "@/server/db/features/accounts/users-writes.ts";
 import { changeGrimoireStatus } from "@/server/db/features/grimoires/grimoire-writes.ts";
 import { markTaskPeriod } from "@/server/db/features/streaks/streak-writes.ts";
 import { STREAK_TABLE_PERIODS } from "@/shared/constants/streaks.ts";
-import {
-  addDays,
-  addPeriods,
-  localDate,
-} from "@/shared/rules/streaks/streaks.ts";
+import { addDays, localDate } from "@/util/shared/local-date.ts";
 import { matching } from "../../support/matchers.mts";
 import { requireTestCondition } from "../../support/test-condition.ts";
 import {

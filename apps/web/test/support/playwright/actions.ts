@@ -11,7 +11,7 @@ import { writePassageContents } from "@/server/db/features/passages/task-writes.
 import { getDb } from "@/server/db/shared/client.ts";
 import { tasks } from "@/server/db/tables/passages.ts";
 import { periodName } from "@/shared/format/calendar-days.ts";
-import { localDate } from "@/shared/rules/streaks/streaks.ts";
+import { localDate } from "@/util/shared/local-date.ts";
 import { quickAdd } from "../parts/quick-add/playwright.ts";
 import { timerPanel } from "../parts/timer-panel/playwright.ts";
 import { named } from "../stable/named.ts";

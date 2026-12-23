@@ -5,13 +5,14 @@ import type { User } from "@/domain/features/accounts/user.ts";
 import type { Grimoire } from "@/domain/features/grimoires/grimoire.ts";
 import type { PassageId } from "@/domain/features/passages/passage.ts";
 import type { Task } from "@/domain/features/passages/task.ts";
-import type { Cadence, LocalDate } from "@/domain/features/streaks/streaks.ts";
+import type { Cadence } from "@/domain/features/streaks/streaks.ts";
+import type { LocalDate } from "@/domain/shared/local-date.ts";
 import { saveTimeZone } from "@/server/db/features/accounts/users-writes.ts";
 import { writePassageContents } from "@/server/db/features/passages/task-writes.ts";
 import { markTaskPeriod } from "@/server/db/features/streaks/streak-writes.ts";
 import { getDb } from "@/server/db/shared/client.ts";
 import { events, sharedHealing } from "@/server/db/tables/events.ts";
-import { localDate } from "@/shared/rules/streaks/streaks.ts";
+import { localDate } from "@/util/shared/local-date.ts";
 import { addMember } from "../../support/grimoires/grimoire-members-test-kit.ts";
 import { taskIdentity } from "../../support/test-database/check-off-test-kit.ts";
 import {

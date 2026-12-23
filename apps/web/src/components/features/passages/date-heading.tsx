@@ -2,13 +2,14 @@
 
 import type { JSX } from "react";
 import { HOME_COPY } from "@/copy/features/home/home.ts";
-import type { Cadence, LocalDate } from "@/domain/features/streaks/streaks.ts";
+import type { Cadence } from "@/domain/features/streaks/streaks.ts";
+import type { LocalDate } from "@/domain/shared/local-date.ts";
+import { periodOf } from "@/rules/features/streaks/streaks.ts";
 import {
   dayOfMonth,
   monthOf,
   weekdayOf,
 } from "@/shared/format/calendar-days.ts";
-import { periodOf } from "@/shared/rules/streaks/streaks.ts";
 
 const DATE_HEADING =
   "flex flex-col items-center self-stretch py-1 text-muted text-xs leading-tight nth-last-2:bg-period-current data-[today=true]:font-bold data-[today=true]:text-foreground";

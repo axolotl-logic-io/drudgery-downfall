@@ -5,7 +5,7 @@ import { writePassageContents } from "@/server/db/features/passages/task-writes.
 import { markTaskPeriod } from "@/server/db/features/streaks/streak-writes.ts";
 import { getDb } from "@/server/db/shared/client.ts";
 import { passageChanges } from "@/server/db/tables/passage-changes.ts";
-import { addDays } from "@/shared/rules/streaks/streaks.ts";
+import { addDays } from "@/util/shared/local-date.ts";
 import { requireTestCondition } from "../../support/test-condition.ts";
 import { taskIdentity } from "../../support/test-database/check-off-test-kit.ts";
 import {

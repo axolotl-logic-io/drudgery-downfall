@@ -9,11 +9,7 @@ import { saveParagraph } from "@/server/db/features/essays/paragraph-writes.ts";
 import { changeFight } from "@/server/db/features/fights/fight-writes.ts";
 import { readActivityNow } from "@/server/db/features/health/health-reads.ts";
 import { savePassage } from "@/server/db/features/passages/passage-writes.ts";
-import {
-  addDays,
-  localDate,
-  startOfDate,
-} from "@/shared/rules/streaks/streaks.ts";
+import { addDays, localDate, startOfDate } from "@/util/shared/local-date.ts";
 import {
   fixtureMonster,
   GLUTTON,

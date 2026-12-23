@@ -18,20 +18,20 @@ import type {
   ActivityFacts,
   ActivityReplay,
 } from "@/domain/features/health/health.ts";
-import { experienceOf } from "@/shared/rules/experience/experience.ts";
-import { bestiaryOf } from "@/shared/rules/fights/bestiary.ts";
+import { experienceOf } from "@/rules/features/experience/experience.ts";
+import { bestiaryOf } from "@/rules/features/fights/bestiary.ts";
 import {
   fightInProgress,
   newBattle,
   type Player,
-} from "@/shared/rules/health/battle.ts";
+} from "@/rules/features/health/battle.ts";
 import {
   activeTasks,
   atStakeTonight,
   wordsByDay,
-} from "@/shared/rules/health/midnight-damage.ts";
-import { replayTimeline } from "@/shared/rules/health/replay-timeline.ts";
-import { localDate } from "@/shared/rules/streaks/streaks.ts";
+} from "@/rules/features/health/midnight-damage.ts";
+import { replayTimeline } from "@/rules/features/health/replay-timeline.ts";
+import { localDate } from "@/util/shared/local-date.ts";
 
 // The user's work that can hit a monster in the Badlands.
 function badlandsFightWorkOf(facts: ActivityFacts): DamageKinds {

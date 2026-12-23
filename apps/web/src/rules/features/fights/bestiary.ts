@@ -4,7 +4,7 @@ import type {
   BestiaryRecord,
 } from "@/domain/features/fights/bestiary.ts";
 import type { Monster, MonsterId } from "@/domain/features/fights/monsters.ts";
-import { localDate } from "@/shared/rules/streaks/streaks.ts";
+import { localDate } from "@/util/shared/local-date.ts";
 
 interface Slaying {
   readonly at: Date;

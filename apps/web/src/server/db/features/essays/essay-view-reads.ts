@@ -23,11 +23,11 @@ import {
   outlineBranch,
   outlineChildren,
 } from "@/shared/rules/essays/outline.ts";
-import { datesUpTo } from "@/shared/rules/streaks/streaks.ts";
 import { CITATION_MARKER } from "@/shared/text/essays/citation-marker.ts";
 import { flattenEssay } from "@/shared/text/essays/essay-export.ts";
 import { paragraphText } from "@/shared/text/essays/paragraph.ts";
 import { prosePreview } from "@/shared/text/essays/prose.ts";
+import { datesUpTo } from "@/util/shared/local-date.ts";
 
 // The nodes in outline order. A removed section hides its descendants even
 // though their own rows stay.

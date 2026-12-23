@@ -7,16 +7,13 @@ import { describe, expect, test } from "vitest";
 import { changeTaskAction } from "@/actions/features/passages/task-actions.ts";
 import type { Grimoire } from "@/domain/features/grimoires/grimoire.ts";
 import type { PassageHistoryRequest } from "@/domain/features/passages/task.ts";
+import { periodOf } from "@/rules/features/streaks/streaks.ts";
 import { saveTimeZone } from "@/server/db/features/accounts/users-writes.ts";
 import { writePassageContents } from "@/server/db/features/passages/task-writes.ts";
 import { getDb } from "@/server/db/shared/client.ts";
 import { events } from "@/server/db/tables/events.ts";
 import { tasks } from "@/server/db/tables/passages.ts";
-import {
-  addDays,
-  localDate,
-  periodOf,
-} from "@/shared/rules/streaks/streaks.ts";
+import { addDays, localDate } from "@/util/shared/local-date.ts";
 import { addMember } from "../../support/grimoires/grimoire-members-test-kit.ts";
 import { requireTestCondition } from "../../support/test-condition.ts";
 import { checkOffAt } from "../../support/test-database/check-off-test-kit.ts";

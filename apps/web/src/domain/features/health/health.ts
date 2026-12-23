@@ -16,7 +16,8 @@ import type {
   Monster,
 } from "@/domain/features/fights/monsters.ts";
 import type { PassageId } from "@/domain/features/passages/passage.ts";
-import type { Cadence, LocalDate } from "@/domain/features/streaks/streaks.ts";
+import type { Cadence } from "@/domain/features/streaks/streaks.ts";
+import type { LocalDate } from "@/domain/shared/local-date.ts";
 
 // One of the user's events since their health began. gainedAt is when it
 // counts, recordedAt when they did it. A check-off of a recurring task

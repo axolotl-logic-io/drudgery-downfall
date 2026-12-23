@@ -5,8 +5,8 @@ import { MONSTERS } from "@/data/features/fights/monsters.ts";
 import type { BestiaryRow } from "@/domain/features/fights/bestiary.ts";
 import { FIGHT_ID } from "@/domain/features/fights/fight.ts";
 import type { Monster, MonsterId } from "@/domain/features/fights/monsters.ts";
-import type { LocalDate } from "@/domain/features/streaks/streaks.ts";
-import { monsterById } from "@/shared/rules/fights/monsters.ts";
+import type { LocalDate } from "@/domain/shared/local-date.ts";
+import { monsterById } from "@/rules/features/fights/monsters.ts";
 import preview from "../../../../.storybook/preview.tsx";
 
 function requireMonster(id: MonsterId): Monster {

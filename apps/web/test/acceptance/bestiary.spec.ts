@@ -4,11 +4,7 @@ import { PROFILE_COPY } from "@/copy/features/accounts/profile.ts";
 import { FIGHTS_COPY } from "@/copy/features/fights/fights.ts";
 import { HOME_COPY } from "@/copy/features/home/home.ts";
 import { MONSTERS } from "@/data/features/fights/monsters.ts";
-import {
-  addDays,
-  localDate,
-  startOfDate,
-} from "@/shared/rules/streaks/streaks.ts";
+import { addDays, localDate, startOfDate } from "@/util/shared/local-date.ts";
 import { fixtureMonster, GLUTTON } from "../support/fights-test-kit.ts";
 import { test } from "../support/playwright/fixtures.ts";
 import { logIn } from "../support/playwright/log-in.ts";

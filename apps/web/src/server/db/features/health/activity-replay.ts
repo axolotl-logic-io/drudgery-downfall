@@ -6,6 +6,7 @@ import { type SQL, sql } from "drizzle-orm";
 import type { Fight } from "@/domain/features/fights/fight.ts";
 import type { ActivityReplay } from "@/domain/features/health/health.ts";
 import type { GrimoireId, UserId } from "@/domain/shared/ids.ts";
+import { replayActivity } from "@/rules/features/health/health.ts";
 import {
   FIGHT_ROWS,
   fightsColumn,
@@ -35,12 +36,7 @@ import {
   wordsColumn,
 } from "@/server/db/features/health/word-fact-reads.ts";
 import type { Database } from "@/server/db/shared/client.ts";
-import { replayActivity } from "@/shared/rules/health/health.ts";
-import {
-  addDays,
-  localDate,
-  startOfDate,
-} from "@/shared/rules/streaks/streaks.ts";
+import { addDays, localDate, startOfDate } from "@/util/shared/local-date.ts";
 
 const MILLISECONDS_PER_SECOND = 1000;
 const COMMA: SQL = sql`, `;
