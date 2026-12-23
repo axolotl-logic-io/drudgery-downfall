@@ -27,7 +27,7 @@ function NoteBody({
       <p className="m-0 font-heading text-sm leading-snug wrap-anywhere whitespace-pre-line italic">
         {text}
       </p>
-      <p className="m-0 mt-0.5 flex flex-wrap items-center gap-x-1.5 text-xs wrap-anywhere text-muted [&>*+*]:before:me-1.5 [&>*+*]:before:inline-block [&>*+*]:before:no-underline [&>*+*]:before:content-(--content-note-separator)">
+      <p className="m-0 mt-0.5 flex flex-wrap items-center gap-x-1.5 text-xs wrap-anywhere text-muted [&>*+*]:before:note-separator">
         {metadata}
       </p>
     </>

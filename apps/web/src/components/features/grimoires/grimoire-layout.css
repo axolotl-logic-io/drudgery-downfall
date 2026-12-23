@@ -1,0 +1,6 @@
+@theme inline {
+  --text-seal: 1.2rem;
+  --text-finder-name: 1.03rem;
+  --text-finder-name-compact: 0.94rem;
+  --grid-template-columns-finder-row: auto minmax(0, 1fr) auto 0.875rem;
+}

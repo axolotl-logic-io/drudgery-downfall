@@ -19,7 +19,6 @@
 @custom-variant timer-in-panel ([data-panel-timer] &);
 
 @theme inline {
-  --color-timer-sand: var(--timer-sand);
   --breakpoint-timer-hourglass: 28.75rem;
   --spacing-timer-preview: clamp(17rem, 56vw, 24rem);
   --spacing-timer-page: calc(

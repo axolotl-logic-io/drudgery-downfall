@@ -1,0 +1,15 @@
+@theme inline {
+  --spacing-half-target: calc(var(--target-size) / 2);
+  --spacing-split-add: calc(var(--target-size) - 0.25rem);
+  --grid-template-columns-quick-add-action: 1rem auto;
+  --grid-template-columns-editable-cards: repeat(
+    auto-fill,
+    minmax(min(100%, 16rem), 1fr)
+  );
+  --grid-template-columns-split-part: var(--target-size) minmax(0, 1fr)
+    var(--target-size);
+}
+
+@utility grimoire-card-passage-heading {
+  font-variant: small-caps;
+}
