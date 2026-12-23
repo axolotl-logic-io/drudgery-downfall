@@ -1,6 +1,6 @@
 import { type Locator, page } from "vitest/browser";
 import { GRIMOIRE_OVERVIEW_COPY } from "@/copy/features/grimoires/grimoire-overview.ts";
-import type { GRIMOIRE_PANEL_COPY } from "@/copy/features/grimoires/grimoire-sidebar.ts";
+import type { GRIMOIRE_PANEL_COPY } from "@/copy/features/grimoires/grimoire-panel.ts";
 import { click, settled, shown } from "../../stable/browser.ts";
 import { named } from "../../stable/named.ts";
 
@@ -35,10 +35,10 @@ function sidebar(): Locator {
 // The motion test records transitions on the dialog even while closed.
 function frame(): HTMLDialogElement {
   const element = document.querySelector(
-    ".quest-layout > dialog[data-side-panel]",
+    ".grimoire-layout > dialog[data-side-panel]",
   );
   if (!(element instanceof HTMLDialogElement)) {
-    throw new Error("The quest panel is not in the page");
+    throw new Error("The grimoire panel is not in the page");
   }
   return element;
 }

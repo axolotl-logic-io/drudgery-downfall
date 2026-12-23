@@ -9,11 +9,12 @@ import { HOME_PATH } from "@/constants/shared/routes.ts";
 import { ACCOUNT_COPY } from "@/copy/features/accounts/account.ts";
 import { LINK_PAGE_COPY } from "@/copy/features/accounts/login.ts";
 import type { User } from "@/domain/features/accounts/user.ts";
+import { signInPath } from "@/server/features/accounts/local-path.ts";
 import { type NewDevice, test } from "../support/playwright/fixtures.ts";
 import { logIn } from "../support/playwright/log-in.ts";
 import { named } from "../support/stable/named.ts";
 import { click, fill, open, revisit } from "../support/stable/playwright.ts";
-import { newSignInLink, signInByLink } from "./sign-in-pages.ts";
+import { newSignInLink, signInByLink } from "./sign-in-pages-test-kit.ts";
 
 // A page in another browser, signed in as account, at address.
 async function anotherBrowser(
@@ -48,7 +49,11 @@ test("a saved name replaces the open form, without a reload", async ({
 });
 
 test.describe("account sessions", () => {
-  test("use_case_sign_out", async ({ account, newDevice, page }) => {
+  test("signing out ends only this browser's session, and a recent sign-in link still works", async ({
+    account,
+    newDevice,
+    page,
+  }) => {
     const link = await newSignInLink(page, account.email);
     await logIn(page, account, SECURITY_PATH);
     const other = await anotherBrowser(newDevice, account, "/grimoires");
@@ -67,10 +72,14 @@ test.describe("account sessions", () => {
     });
 
     await test.step("every page in this browser shows the sign-in page", async () => {
-      await open(page, "/grimoires", { destinationUrl: "/login" });
-      await expect(page).toHaveURL("/login");
-      await open(page, "/settings", { destinationUrl: "/login" });
-      await expect(page).toHaveURL("/login");
+      await open(page, "/grimoires", {
+        destinationUrl: signInPath("/grimoires"),
+      });
+      await expect(page).toHaveURL(signInPath("/grimoires"));
+      await open(page, "/settings", {
+        destinationUrl: signInPath("/settings"),
+      });
+      await expect(page).toHaveURL(signInPath("/settings"));
     });
 
     await test.step("her other browser stays signed in", async () => {
@@ -113,23 +122,23 @@ test.describe("account sessions", () => {
     await click(dialog.getByRole(...named("button", answer)));
   }
 
-  test("use_case_sign_out_everywhere", async ({
+  test("confirming Sign out everywhere ends both browsers' sessions and an earlier sign-in link", async ({
     account,
     newDevice,
     page,
     testData,
   }) => {
-    const quest = await testData.quest();
+    const grimoire = await testData.grimoire();
     const link = await newSignInLink(page, account.email);
     await logIn(page, account, SECURITY_PATH);
     const other = await anotherBrowser(
       newDevice,
       account,
-      `/grimoires/${quest.id}`,
+      `/grimoires/${grimoire.id}`,
     );
 
     await test.step("cancelling changes nothing", async () => {
-      await answerSignOutEverywhere(page, ACCOUNT_COPY.stay);
+      await answerSignOutEverywhere(page, ACCOUNT_COPY.cancel);
 
       await expect(signOutEverywhereDialog(page)).toBeHidden();
       await revisit(page, "reload");
@@ -144,9 +153,10 @@ test.describe("account sessions", () => {
     });
 
     await test.step("the other browser shows the sign-in page at its next page", async () => {
-      await open(other, "/grimoires", { destinationUrl: "/login" });
+      const signIn = signInPath("/grimoires");
+      await open(other, "/grimoires", { destinationUrl: signIn });
 
-      await expect(other).toHaveURL("/login");
+      await expect(other).toHaveURL(signIn);
     });
 
     await test.step("a link sent before no longer signs her in", async () => {
@@ -166,8 +176,8 @@ test.describe("account sessions", () => {
     });
   });
 
-  test.describe("use_case_sign_out", () => {
-    test("sign out submits without JavaScript and keeps the saved theme", async ({
+  test.describe("without JavaScript", () => {
+    test("signing out works and keeps the saved theme", async ({
       account,
       newDevice,
     }) => {
@@ -189,7 +199,7 @@ test.describe("account sessions", () => {
         "rgb(246, 228, 192)",
       );
       await open(page, "/settings", { state: "server" });
-      await expect(page).toHaveURL("/login");
+      await expect(page).toHaveURL(signInPath("/settings"));
     });
   });
 });

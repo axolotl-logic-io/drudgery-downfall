@@ -16,14 +16,13 @@ function cardFrame(Story: ComponentType): JSX.Element {
 // A monster's drawing, as each fight card sets it.
 const meta = preview.meta({
   component: FightPortrait,
-  tags: ["autodocs"],
   args: {
     monster: GLUTTON,
     showStatSheet: true,
     result: false,
     canFlee: false,
     busy: false,
-    flee: fn(),
+    onFlee: fn(),
   },
 });
 

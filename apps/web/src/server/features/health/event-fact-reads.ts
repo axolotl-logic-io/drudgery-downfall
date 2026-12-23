@@ -14,8 +14,8 @@ import { events, sharedHealing } from "@/server/shared/db/tables/events.ts";
 interface EventFacts {
   readonly events: readonly RecordedEvent[];
   readonly receivedHealing: readonly Date[];
-  // The quests the events' tasks are in now, open to the user or not.
-  readonly questIds: readonly GrimoireId[];
+  // The grimoires the events' tasks are in now, open to the user or not.
+  readonly grimoireIds: readonly GrimoireId[];
 }
 
 // received is whether the event is another's, whose healing the user shared.
@@ -24,8 +24,8 @@ const EVENT_FIELDS = {
   event: sql`${events.event}`.mapWith(recordedKind),
   source: events.source,
   cadence: events.checkOffCadence,
-  questId: events.questId,
-  earnedQuestId: events.earnedQuestId,
+  grimoireId: events.grimoireId,
+  earnedGrimoireId: events.earnedGrimoireId,
   earnedSource: events.earnedSource,
   gainedAt: events.gainedAt,
   recordedAt: events.recordedAt,
@@ -67,26 +67,26 @@ function eventFactsOf(
 ): EventFacts {
   const own: RecordedEvent[] = [];
   const receivedHealing: Date[] = [];
-  const questIds: GrimoireId[] = [];
+  const grimoireIds: GrimoireId[] = [];
   for (const row of rows) {
-    const { id, event, questId, cadence, gainedAt, recordedAt } = row;
+    const { id, event, grimoireId, cadence, gainedAt, recordedAt } = row;
     if (event === undefined) {
       continue;
     }
-    if (questId !== null) {
-      questIds.push(questId);
+    if (grimoireId !== null) {
+      grimoireIds.push(grimoireId);
     }
     if (row.received) {
       receivedHealing.push(recordedAt);
       continue;
     }
     // A check-off moved with its task still counts where it was earned.
-    let { questId: scope, source } = row;
+    let { grimoireId: scope, source } = row;
     if (row.earnedSource !== null) {
-      scope = row.earnedQuestId;
+      scope = row.earnedGrimoireId;
       source = row.earnedSource;
     }
-    const questTimeZone: string | undefined =
+    const grimoireTimeZone: string | undefined =
       scope === null ? undefined : open.get(scope);
     own.push({
       id,
@@ -96,11 +96,11 @@ function eventFactsOf(
       cadence: cadence ?? undefined,
       gainedAt,
       recordedAt,
-      timeZone: questTimeZone ?? timeZone,
-      open: questTimeZone !== undefined,
+      timeZone: grimoireTimeZone ?? timeZone,
+      open: grimoireTimeZone !== undefined,
     });
   }
-  return { events: own, receivedHealing, questIds };
+  return { events: own, receivedHealing, grimoireIds };
 }
 
 export { eventFactsOf, eventsColumn };

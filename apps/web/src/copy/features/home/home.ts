@@ -11,23 +11,23 @@ import { pageTitle } from "@/copy/shared/site.ts";
 import type { HomeWidget } from "@/domain/features/home/home-pins.ts";
 import type { Cadence, DayMark } from "@/domain/features/streaks/streaks.ts";
 
-// Home, the signed-in landing page: the widgets the user pins, which are
-// their health and experience (src/copy/features/health/health.ts),
-// their Fight card (src/copy/features/fights/fights.ts), the passages
-// scheduled today, the streaks of every recurring task across their grimoires in a
-// grid for each cadence (src/copy/features/streaks/cadence.ts). Then the
-// site panel's link to it.
+// Home, the signed-in landing page: the widgets the user pins, which are their
+// health and experience (src/copy/features/health/health.ts), their Fight card
+// (src/copy/features/fights/fights.ts), the passages scheduled today, the
+// streaks of every recurring task across their grimoires in a grid for each
+// cadence (src/copy/features/streaks/cadence.ts). Then the site panel's link to
+// it.
 const MARK_TEXT: Readonly<Record<DayMark, string>> = {
-  done: "done",
-  missed: "not done",
-  pending: "not done yet",
+  done: "checked off",
+  missed: "not checked off",
+  pending: "not checked off yet",
   unadded: "not added yet",
   untracked: "not started yet",
 };
 
 // A passage in a Home add row's menu, by its grimoire.
-function passageName(quest: string, list: string): string {
-  return `${quest} \u203a ${list}`;
+function passageName(grimoire: string, passage: string): string {
+  return `${grimoire} › ${passage}`;
 }
 
 // A Home widget's name and type, and what it shows, in the All widgets
@@ -65,7 +65,7 @@ const WIDGETS: Readonly<Record<HomeWidget, WidgetCopy>> = {
     shows: "Your Badlands fight, or how the last one ended",
   },
   activities: {
-    name: "Today\u2019s schedule",
+    name: "Today’s schedule",
     type: "Schedule",
     shows: "The passages scheduled for today, with their tasks",
   },
@@ -78,7 +78,8 @@ const HOME_COPY = {
   title: pageTitle("Home"),
   heading: "Home",
   headerLink: "Home",
-  // The table's first column, which names each recurring task, for screen readers.
+  // The table's first column, which names each recurring task, for screen
+  // readers.
   taskColumn: "Recurring task",
   streakColumn: "Streak",
   today: "Today",
@@ -87,7 +88,7 @@ const HOME_COPY = {
     `${weekday}, ${month} ${day}`,
   scheduleCount: (count: number): string => `${formatCount(count)} scheduled`,
   checkedOffCount: (checked: number, total: number): string =>
-    `${String(checked)} of ${String(total)} checked off`,
+    `${formatCount(checked)} of ${formatCount(total)} checked off`,
   checkScheduledTask: (task: string): string => `Check off ${task}`,
   uncheckScheduledTask: (task: string): string => `Uncheck ${task}`,
   // A recurring task's streak unit, after its number.
@@ -99,7 +100,7 @@ const HOME_COPY = {
     return many;
   },
   // A square, by its accessible name; whether it is checked says whether
-  // the recurring task was done.
+  // the recurring task was checked off.
   square: (task: string, period: string): string => `${task}, ${period}`,
   // A square's period and mark, for screen readers.
   period: (period: string, mark: DayMark): string =>
@@ -120,8 +121,8 @@ const HOME_COPY = {
   taskField: PASSAGES_COPY.task,
   passageField: "Passage",
   passageName,
-  taskAdded: (text: string, quest: string, list: string): string =>
-    `Added \u201c${text}\u201d to ${passageName(quest, list)}.`,
+  taskAdded: (text: string, grimoire: string, passage: string): string =>
+    `Added “${text}” to ${passageName(grimoire, passage)}.`,
   // The pinned widgets, and the table of every widget under them.
   pinned: "Pinned widgets",
   noPins: `To show a widget here, select ${GRIMOIRE_OVERVIEW_COPY.pinAction} next to it in ${ALL_WIDGETS}.`,
@@ -129,9 +130,9 @@ const HOME_COPY = {
   widgets: WIDGETS,
   // A Fight widget's size while no fight runs.
   noFight: "No fight",
-  pinFailed: "The Home change could not be saved.",
+  pinFailed: "The change to Home couldn’t be saved. Try again.",
   markUnavailable:
-    "That can\u2019t be changed. Only the last seven days, weeks or months can be marked.",
+    "That can’t be changed. Only the last seven days, weeks or months can be marked.",
 } as const;
 
 export { HOME_COPY };

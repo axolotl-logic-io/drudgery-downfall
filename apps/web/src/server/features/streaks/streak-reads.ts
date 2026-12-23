@@ -1,7 +1,7 @@
-// Each Active quest's check-off history and recurring tasks, for Home's table
-// of streaks across quests, as columns of Home's statement
-// (src/server/features/home/home-reads.ts). The check-off that writes them
-// is in src/server/features/streaks/streak-writes.ts.
+// Each Active grimoire's check-off history and recurring tasks, for Home's
+// table of streaks across grimoires, as columns of Home's statement
+// (src/server/features/home/home-reads.ts). The check-off that writes them is
+// in src/server/features/streaks/streak-writes.ts.
 
 import { and, eq, gte, isNotNull, type SQL, sql } from "drizzle-orm";
 import { HISTORY_DAYS } from "@/constants/features/streaks/streaks.ts";
@@ -27,7 +27,7 @@ import {
 import { events } from "@/server/shared/db/tables/events.ts";
 import { passages, tasks } from "@/server/shared/db/tables/passages.ts";
 
-// A recurring task, done or not on its quest's date.
+// A recurring task, done or not on its grimoire's date.
 const TRACKED_TASK_FIELDS = {
   number: sql`${tasks.taskNumber}`.mapWith(tasks.taskNumber),
   text: tasks.text,
@@ -37,7 +37,7 @@ const TRACKED_TASK_FIELDS = {
 } as const;
 
 const RECURRING_FIELDS = {
-  questId: OPEN_GRIMOIRES.columns.id,
+  grimoireId: OPEN_GRIMOIRES.columns.id,
   name: OPEN_GRIMOIRES.columns.name,
   timeZone: OPEN_GRIMOIRES.columns.timeZone,
   today: sql<LocalDate>`${OPEN_GRIMOIRES.columns.today}::text`,
@@ -46,8 +46,8 @@ const RECURRING_FIELDS = {
 
 type RecurringRow = Row<typeof RECURRING_FIELDS>;
 
-// The Active quests' recurring tasks. The quests are oldest first, and their
-// tasks in list order across their task lists.
+// The Active grimoires' recurring tasks. The grimoires are oldest first, and
+// their tasks in passage order across their task passages.
 const RECURRING_COLUMN: SQL<readonly RecurringRow[]> = readRows(
   RECURRING_FIELDS,
   (select) =>
@@ -55,12 +55,12 @@ const RECURRING_COLUMN: SQL<readonly RecurringRow[]> = readRows(
       .from(tasks)
       .innerJoin(
         OPEN_GRIMOIRES.table,
-        eq(tasks.questId, OPEN_GRIMOIRES.columns.id),
+        eq(tasks.grimoireId, OPEN_GRIMOIRES.columns.id),
       )
-      .innerJoin(passages, eq(passages.id, tasks.listId))
+      .innerJoin(passages, eq(passages.id, tasks.passageId))
       .where(
         and(
-          inActiveGrimoire(tasks.questId),
+          inActiveGrimoire(tasks.grimoireId),
           tasks.recurring,
           isNotNull(tasks.taskNumber),
         ),
@@ -81,7 +81,7 @@ const GAINED_ON: SQL<string> = dateInTimeZone(
 const CHECK_OFF_DAY: SQL<string> = sql`coalesce(${events.checkOffDay}, ${GAINED_ON})::text`;
 
 const CHECK_OFF_FIELDS = {
-  questId: OPEN_GRIMOIRES.columns.id,
+  grimoireId: OPEN_GRIMOIRES.columns.id,
   source: events.source,
   dates: sql<
     readonly LocalDate[]
@@ -90,8 +90,8 @@ const CHECK_OFF_FIELDS = {
 
 type CheckOffRow = Row<typeof CHECK_OFF_FIELDS>;
 
-// The dates each task of the Active quests was checked off on, in its owner's
-// time zone, over the history's days up to now.
+// The dates each task of the Active grimoires was checked off on, in its
+// owner's time zone, over the history's days up to now.
 function checkOffsColumn(user: UserId): SQL<readonly CheckOffRow[]> {
   const start = sql`${CLOCK.only.now} - make_interval(days => ${HISTORY_DAYS + 1})`;
   return readRows(CHECK_OFF_FIELDS, (select) =>
@@ -99,11 +99,11 @@ function checkOffsColumn(user: UserId): SQL<readonly CheckOffRow[]> {
       .from(events)
       .innerJoin(
         OPEN_GRIMOIRES.table,
-        eq(events.questId, OPEN_GRIMOIRES.columns.id),
+        eq(events.grimoireId, OPEN_GRIMOIRES.columns.id),
       )
       .where(
         and(
-          inActiveGrimoire(events.questId),
+          inActiveGrimoire(events.grimoireId),
           checkOffInGrimoireOpenTo(user),
           gte(events.gainedAt, start),
         ),
@@ -119,14 +119,20 @@ function toCheckOffs(rows: readonly CheckOffRow[]): TaskHistory["checkOffs"] {
     .filter(({ number }) => Number.isInteger(number));
 }
 
-// Every Active quest open to the user that has a recurring task, oldest
+// Every Active grimoire open to the user that has a recurring task, oldest
 // first, with those tasks and its check-off history.
 function toStreakGrimoires(columns: {
   readonly recurring: readonly RecurringRow[];
   readonly checkOffs: readonly CheckOffRow[];
 }): StreakGrimoire[] {
-  const recurring = Map.groupBy(columns.recurring, ({ questId }) => questId);
-  const checkOffs = Map.groupBy(columns.checkOffs, ({ questId }) => questId);
+  const recurring = Map.groupBy(
+    columns.recurring,
+    ({ grimoireId }) => grimoireId,
+  );
+  const checkOffs = Map.groupBy(
+    columns.checkOffs,
+    ({ grimoireId }) => grimoireId,
+  );
   return [...recurring].flatMap(([id, rows]) => {
     const [first] = rows;
     if (first === undefined) {
@@ -135,7 +141,7 @@ function toStreakGrimoires(columns: {
     const { name, today, timeZone } = first;
     return [
       {
-        quest: { id, name },
+        grimoire: { id, name },
         history: {
           today,
           timeZone,

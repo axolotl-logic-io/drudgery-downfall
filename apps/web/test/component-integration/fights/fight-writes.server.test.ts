@@ -3,16 +3,19 @@
 import { asc, eq } from "drizzle-orm";
 import { describe, expect, test } from "vitest";
 import { FIGHT_ID, type FightId } from "@/domain/features/fights/fight.ts";
-import { USER_ID, type UserId } from "@/domain/shared/ids.ts";
+import type { UserId } from "@/domain/shared/ids.ts";
 import { changeFight } from "@/server/features/fights/fight-writes.ts";
+import { readActivityNow } from "@/server/features/health/health-reads.ts";
 import { getDb } from "@/server/shared/db/client.ts";
 import { fightRecords } from "@/server/shared/db/tables/fights.ts";
 import { GNOME } from "../../support/fights-test-kit.ts";
+import { userIdFixture } from "../../support/id-fixtures.ts";
 import {
   inTurn,
   lockAccount,
 } from "../../support/test-database/lock-test-kit.ts";
 import { morning } from "../health/health-morning-test-kit.ts";
+import { doesWriteExpireRead } from "../test-database/read-cache-test-kit.ts";
 
 const START = { kind: "start", monster: GNOME.id } as const;
 
@@ -72,8 +75,24 @@ describe("saving a fight change", () => {
   });
 
   test("an account that no longer exists starts nothing", async () => {
-    const missing = USER_ID.parse(crypto.randomUUID());
+    const missing = userIdFixture();
 
     await expect(changeFight(missing, START)).resolves.toBe("unavailable");
+  });
+
+  test("a refused change expires the reads that offered it", async () => {
+    const { owner: user } = await morning();
+    await changeFight(user.id, START);
+
+    await expect(
+      doesWriteExpireRead(
+        () => readActivityNow(user.id),
+        async () => {
+          await expect(changeFight(user.id, START)).resolves.toBe(
+            "unavailable",
+          );
+        },
+      ),
+    ).resolves.toBe(true);
   });
 });

@@ -3,7 +3,7 @@ import { describe, expect, test, vi } from "vitest";
 import {
   signOutAction,
   signOutEverywhereAction,
-} from "@/actions/features/accounts/settings.ts";
+} from "@/actions/features/accounts/settings-actions.ts";
 import { SIGN_IN_PATH } from "@/constants/shared/routes.ts";
 import { currentUser } from "@/server/features/accounts/current-user.ts";
 import { SESSION_COOKIE_NAME } from "@/server/features/accounts/session-cookie.ts";

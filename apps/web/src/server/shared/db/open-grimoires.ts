@@ -18,7 +18,7 @@ import {
   type StatementPart,
   statementPart,
 } from "@/server/shared/db/statement-part.ts";
-import { quests } from "@/server/shared/db/tables/grimoires.ts";
+import { grimoires } from "@/server/shared/db/tables/grimoires.ts";
 import { users } from "@/server/shared/db/tables/users.ts";
 
 const owner = alias(users, "owner");
@@ -40,17 +40,17 @@ function clock(instant: SQL = databaseInstant()): WithSubquery {
 }
 
 const OPEN_FIELDS = {
-  id: quests.id,
-  name: quests.name,
-  status: quests.status,
-  createdAt: quests.createdAt,
+  id: grimoires.id,
+  name: grimoires.name,
+  status: grimoires.status,
+  createdAt: grimoires.createdAt,
   timeZone: owner.timeZone,
   // The date in the grimoire, which is its owner's.
   today: dateInTimeZone(CLOCK.only.now, sql`${owner.timeZone}`),
 } as const;
 
 const OPEN_GRIMOIRES: StatementPart<typeof OPEN_FIELDS> = statementPart(
-  "open_quest",
+  "open_grimoire",
   OPEN_FIELDS,
 );
 
@@ -58,16 +58,16 @@ const OPEN_GRIMOIRES: StatementPart<typeof OPEN_FIELDS> = statementPart(
 function openGrimoires(user: UserId): WithSubquery {
   return OPEN_GRIMOIRES.as((select) =>
     select
-      .from(quests)
-      .innerJoin(owner, eq(owner.id, quests.userId))
+      .from(grimoires)
+      .innerJoin(owner, eq(owner.id, grimoires.userId))
       .where(grimoireOpenTo(user)),
   );
 }
 
 // Whether an indexed column holds a grimoire open to the user.
-function inOpenGrimoire(questId: SQLWrapper): SQL<boolean> {
+function inOpenGrimoire(grimoireId: SQLWrapper): SQL<boolean> {
   return isAnyOf(
-    questId,
+    grimoireId,
     new QueryBuilder()
       .select({ id: OPEN_GRIMOIRES.columns.id })
       .from(OPEN_GRIMOIRES.table),
@@ -75,9 +75,9 @@ function inOpenGrimoire(questId: SQLWrapper): SQL<boolean> {
 }
 
 // Whether an indexed column holds an Active grimoire open to the user.
-function inActiveGrimoire(questId: SQLWrapper): SQL<boolean> {
+function inActiveGrimoire(grimoireId: SQLWrapper): SQL<boolean> {
   return isAnyOf(
-    questId,
+    grimoireId,
     new QueryBuilder()
       .select({ id: OPEN_GRIMOIRES.columns.id })
       .from(OPEN_GRIMOIRES.table)

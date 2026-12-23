@@ -22,10 +22,10 @@ import type { WORD_FIELDS } from "@/server/features/health/word-fact-reads.ts";
 import type { Row } from "@/server/shared/db/read-rows.ts";
 
 // One of the user's events since their health began. gainedAt is when it
-// counts, recordedAt when they did it. A check-off of a recurring task
-// carries the cadence it had at the time. timeZone is the quest owner's,
-// whose midnights end its periods. open is whether the quest it was earned
-// in is still open to the user.
+// counts, recordedAt when they did it. A check-off of a recurring task carries
+// the cadence it had at the time. timeZone is the grimoire owner's, whose
+// midnights end its periods. open is whether the grimoire it was earned in is
+// still open to the user.
 interface RecordedEvent {
   readonly id: string;
   readonly event: RecordedEventKind;
@@ -38,15 +38,16 @@ interface RecordedEvent {
   readonly open: boolean;
 }
 
-// A task in a quest open to the user, in one of the quest's task lists.
-// Only recurring tasks have a cadence and can cost health. watchedFrom marks
-// when health began, or when the user joined the quest or the task moved, if
+// A task in a grimoire open to the user, in one of its task passages. Only
+// recurring tasks have a cadence and can cost health. watchedFrom marks when
+// health began, or when the user joined the grimoire or the task moved, if
 // later. done describes the current period for recurring tasks. active is
-// whether its quest is. checkOffDays holds the day each check-off counts for.
+// whether its grimoire is. checkOffDays holds the day each check-off counts
+// for.
 interface WatchedTask {
   readonly key: string;
-  readonly quest: GrimoireRef;
-  readonly list: PassageId;
+  readonly grimoire: GrimoireRef;
+  readonly passage: PassageId;
   readonly text: string;
   readonly cadence: Cadence | undefined;
   readonly recurringSince: Date | undefined;
@@ -62,7 +63,7 @@ interface WatchedTask {
 type EssayWords = Row<typeof WORD_FIELDS>;
 
 // receivedHealing holds when others' shared check-offs healed the user, and
-// activeEssays how many essays are in the active quests open to them.
+// activeEssays how many essays are in the active grimoires open to them.
 interface ActivityFacts {
   readonly now: Date;
   readonly since: Date;
@@ -103,19 +104,19 @@ interface Hit {
   readonly monster: Monster;
 }
 
-// A recurring task at stake tonight and the task list that holds it.
+// A recurring task at stake tonight and the task passage that holds it.
 interface AtStakeTask {
   readonly text: string;
-  readonly list: PassageId;
+  readonly passage: PassageId;
 }
 
-// The damage one quest's recurring tasks will do at the coming midnight
+// The damage one grimoire's recurring tasks will do at the coming midnight
 // unless someone checks them off first.
 interface MissedStake {
   readonly kind: "missing";
   readonly fightId: FightId;
   readonly monster: Monster;
-  readonly quest: GrimoireRef;
+  readonly grimoire: GrimoireRef;
   readonly tasks: readonly AtStakeTask[];
   readonly health: number;
 }

@@ -1,4 +1,4 @@
-import { useRouter } from "next/navigation";
+import { unstable_rethrow, useRouter } from "next/navigation";
 import {
   type TransitionStartFunction,
   useCallback,
@@ -39,14 +39,24 @@ interface SaveIntent {
   readonly destination?: Destination | undefined;
 }
 
-// What the page says when the server refuses to save the paragraph.
+// What the page says when the server refuses to save the paragraph, besides
+// what paragraphGone says.
 const SAVE_PROBLEMS: Readonly<
-  Record<Exclude<ParagraphResult["kind"], "saved" | "conflict">, string>
+  Record<
+    Exclude<ParagraphResult["kind"], "saved" | "conflict" | "unavailable">,
+    string
+  >
 > = {
-  unavailable: COPY.unavailable,
   invalid: COPY.paragraphLength,
   "reference-unavailable": COPY.referenceUnavailable,
 };
+
+// Says what a target no longer has: the paragraph, or the place for a new one.
+function paragraphGone(target: ParagraphTarget): string {
+  return "id" in target
+    ? COPY.paragraphUnavailable
+    : COPY.paragraphPlaceUnavailable;
+}
 
 interface ParagraphDraft {
   readonly back: ReturnType<typeof essayPath>;
@@ -56,7 +66,7 @@ interface ParagraphDraft {
   readonly busy: boolean;
   readonly startSave: TransitionStartFunction;
   readonly conflict: ParagraphConflict | undefined;
-  readonly problem: string;
+  readonly problem: string | undefined;
   readonly hydrated: boolean;
   readonly edit: (text: string) => void;
   readonly open: (id: NodeId) => void;
@@ -64,7 +74,7 @@ interface ParagraphDraft {
   readonly overwrite: () => void;
   readonly acceptSaved: () => void;
   readonly leaving: LeaveTarget | undefined;
-  readonly dismissLeave: (isOpen: boolean) => void;
+  readonly dismissLeave: () => void;
   readonly restoreLeaveFocus: () => boolean;
   readonly saveAndLeave: () => void;
   readonly discardAndLeave: () => void;
@@ -101,7 +111,7 @@ function useParagraphDraft(
     undefined,
   );
   const [leaving, setLeaving] = useState<LeaveTarget | undefined>(undefined);
-  const [problem, setProblem] = useState("");
+  const [problem, setProblem] = useState<string>();
   const [busy, startSave] = useTransition();
   const clickedRef = useRef<HTMLElement | null>(null);
   const bypassRef = useRef(false);
@@ -118,7 +128,7 @@ function useParagraphDraft(
   }
   const citationEditor = useParagraphCitations({
     draft,
-    edit,
+    onText: edit,
     originals: saved?.citations ?? [],
   });
   const { fieldRef, citationChanges, clearCitations } = citationEditor;
@@ -160,7 +170,7 @@ function useParagraphDraft(
     }
     intentRef.current = request;
     setLeaving(undefined);
-    setProblem("");
+    setProblem(undefined);
     show(undefined);
     startSave(async () => {
       const change = paragraphWrite(
@@ -174,18 +184,27 @@ function useParagraphDraft(
         },
       );
       if (change === undefined) {
-        setProblem(COPY.unavailable);
+        setProblem(paragraphGone(target));
         return;
       }
       let result: Awaited<ReturnType<typeof saveParagraphAction>>;
       try {
         result = await saveParagraphAction({ ...address, change });
-      } catch {
-        setProblem(COPY.failed);
+      } catch (error) {
+        unstable_rethrow(error);
+        setProblem(COPY.paragraphFailed);
         return;
       }
       if (result.kind === "conflict") {
         setConflict(result);
+        return;
+      }
+      if (result.kind === "refused") {
+        setProblem(result.text);
+        return;
+      }
+      if (result.kind === "unavailable") {
+        setProblem(paragraphGone(target));
         return;
       }
       if (result.kind !== "saved") {
@@ -239,7 +258,7 @@ function useParagraphDraft(
     clearCitations();
     setDraft(conflict.latest.text);
     setConflict(undefined);
-    setProblem("");
+    setProblem(undefined);
     router.refresh();
     fieldRef.current?.focus();
   }
@@ -249,10 +268,8 @@ function useParagraphDraft(
       save(intentRef.current, conflict.version);
     }
   }
-  function dismissLeave(isOpen: boolean): void {
-    if (!isOpen) {
-      setLeaving(undefined);
-    }
+  function dismissLeave(): void {
+    setLeaving(undefined);
   }
   const restoreLeaveFocus = useCallback((): boolean => {
     (clickedRef.current ?? fieldRef.current)?.focus();
@@ -295,4 +312,4 @@ function useParagraphDraft(
 }
 
 export type { ParagraphDraft };
-export { useParagraphDraft };
+export { paragraphGone, useParagraphDraft };

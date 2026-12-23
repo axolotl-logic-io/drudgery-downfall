@@ -1,9 +1,8 @@
 import type { StoryContext } from "@storybook/nextjs-vite";
 import { expect, mocked } from "storybook/test";
-import { setTimeZoneAction } from "@/actions/features/accounts/settings.ts";
+import { setTimeZoneAction } from "@/actions/features/accounts/settings-actions.ts";
 import { TimeZoneForm } from "@/components/features/accounts/time-zone-form.tsx";
 import { ACCOUNT_COPY } from "@/copy/features/accounts/account.ts";
-import { PASSAGES_COPY } from "@/copy/features/passages/passages.ts";
 import preview from "../../../../.storybook/preview.tsx";
 
 const TIME_ZONES: readonly string[] = [
@@ -18,7 +17,6 @@ const TIME_ZONES: readonly string[] = [
 
 const meta = preview.meta({
   component: TimeZoneForm,
-  tags: ["autodocs"],
   args: {
     saved: "America/New_York",
     choices: TIME_ZONES,
@@ -45,7 +43,7 @@ export const Failed = meta.story({
       canvas.getByRole("button", { name: ACCOUNT_COPY.saveTimeZone }),
     );
     await expect(await canvas.findByRole("alert")).toHaveTextContent(
-      PASSAGES_COPY.saveFailed,
+      ACCOUNT_COPY.timeZoneFailed,
     );
   },
 });

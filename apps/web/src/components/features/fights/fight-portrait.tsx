@@ -21,7 +21,7 @@ function FightPortrait({
   result,
   canFlee,
   busy,
-  flee,
+  onFlee,
   stretch = false,
 }: {
   readonly monster: Monster | undefined;
@@ -29,7 +29,7 @@ function FightPortrait({
   readonly result: boolean;
   readonly canFlee: boolean;
   readonly busy: boolean;
-  readonly flee: () => void;
+  readonly onFlee: () => void;
   readonly stretch?: boolean;
 }): JSX.Element | null {
   if (monster === undefined) {
@@ -65,8 +65,9 @@ function FightPortrait({
       {canFlee === true && (
         <Button
           attached={true}
+          busy={busy}
           disabled={busy}
-          onClick={flee}
+          onClick={onFlee}
           variant="secondary"
         >
           {FIGHTS_COPY.flee}

@@ -25,118 +25,130 @@ import {
   TWO_BOOKS,
 } from "./zotero-sync-test-kit.ts";
 
-// The authors of the checked references in the quest's list.
-async function checkedIn(quest: ZoteroGrimoire): Promise<string[]> {
-  const { references } = await zoteroPassageOf(quest.owner, quest);
+// The authors of the checked references in the grimoire's passage.
+async function checkedIn(grimoire: ZoteroGrimoire): Promise<string[]> {
+  const { references } = await zoteroPassageOf(grimoire.owner, grimoire);
   return authorsOf(references.filter(({ checked }) => checked));
 }
 
-describe("use_case_check_zotero_reference", () => {
+describe("checkmarks on Zotero references", () => {
   test("the owner and members share marks, which gain nothing; no one else can mark", async () => {
     expect.hasAssertions();
 
-    const { quest, member, outsiders } = await sharedZoteroGrimoire({
+    const { grimoire, member, outsiders } = await sharedZoteroGrimoire({
       items: TWO_BOOKS,
       checkable: true,
     });
-    const { owner, questId, listId } = quest;
+    const { owner, grimoireId, passageId } = grimoire;
     const { experience } = await readExperience(owner.id);
-    const austen = await referenceBy(quest, "Austen");
+    const austen = await referenceBy(grimoire, "Austen");
 
     expect(austen.checked).toBe(false);
 
     await expect(
       doesWriteExpireRead(
-        () => zoteroPassageOf(owner, quest),
+        () => zoteroPassageOf(owner, grimoire),
         async () => {
-          await expect(mark(member, quest, austen, true)).resolves.toBe(
+          await expect(mark(member, grimoire, austen, true)).resolves.toBe(
             "saved",
           );
         },
       ),
     ).resolves.toBe(true);
-    await expect(checkedIn(quest)).resolves.toStrictEqual(["Austen"]);
+    await expect(checkedIn(grimoire)).resolves.toStrictEqual(["Austen"]);
 
     // The last mark wins.
-    await expect(mark(owner, quest, austen, false)).resolves.toBe("saved");
-    await expect(mark(member, quest, austen, false)).resolves.toBe("unchanged");
-    await expect(mark(member, quest, austen, true)).resolves.toBe("saved");
+    await expect(mark(owner, grimoire, austen, false)).resolves.toBe("saved");
+    await expect(mark(member, grimoire, austen, false)).resolves.toBe(
+      "unchanged",
+    );
+    await expect(mark(member, grimoire, austen, true)).resolves.toBe("saved");
 
     await expect(
       Promise.all(
         outsiders.map(async (outsider) => ({
-          list: await readZoteroPassage(outsider.id, questId, listId),
-          mark: await mark(outsider, quest, austen, false),
+          passage: await readZoteroPassage(outsider.id, grimoireId, passageId),
+          mark: await mark(outsider, grimoire, austen, false),
         })),
       ),
     ).resolves.toStrictEqual(
-      outsiders.map(() => ({ list: undefined, mark: "missing" })),
+      outsiders.map(() => ({ passage: undefined, mark: "missing" })),
     );
-    await expect(checkedIn(quest)).resolves.toStrictEqual(["Austen"]);
+    await expect(checkedIn(grimoire)).resolves.toStrictEqual(["Austen"]);
     expect((await readExperience(owner.id)).experience).toBe(experience);
     expect((await readExperience(member.id)).experience).toBe(0);
   });
 
   test("marks work while the collection is unavailable", async () => {
-    const quest = await zoteroGrimoire(await testUser(), {
+    const grimoire = await zoteroGrimoire(await testUser(), {
       items: TWO_BOOKS,
       checkable: true,
     });
-    await disconnectZotero(quest.owner.id);
+    await disconnectZotero(grimoire.owner.id);
 
-    expect((await zoteroPassageOf(quest.owner, quest)).unavailable).toBe(
+    expect((await zoteroPassageOf(grimoire.owner, grimoire)).unavailable).toBe(
       "access-ended",
     );
     await expect(
-      mark(quest.owner, quest, await referenceBy(quest, "Zola"), true),
+      mark(grimoire.owner, grimoire, await referenceBy(grimoire, "Zola"), true),
     ).resolves.toBe("saved");
-    await expect(checkedIn(quest)).resolves.toStrictEqual(["Zola"]);
+    await expect(checkedIn(grimoire)).resolves.toStrictEqual(["Zola"]);
   });
 
   test("turning Checkable off refuses marks and keeps the ones made", async () => {
-    const quest = await zoteroGrimoire(await testUser(), {
+    const grimoire = await zoteroGrimoire(await testUser(), {
       items: TWO_BOOKS,
       checkable: true,
     });
-    const { owner, questId, listId } = quest;
+    const { owner, grimoireId, passageId } = grimoire;
     const [austen, zola] = await Promise.all([
-      referenceBy(quest, "Austen"),
-      referenceBy(quest, "Zola"),
+      referenceBy(grimoire, "Austen"),
+      referenceBy(grimoire, "Zola"),
     ]);
     function setCheckable(isCheckable: boolean): Promise<unknown> {
       return saveZoteroPassageSettings(
         owner.id,
-        { questId, listId },
+        { grimoireId, passageId },
         { name: "Reading", checkable: isCheckable },
       );
     }
-    await mark(owner, quest, austen, true);
+    await mark(owner, grimoire, austen, true);
 
     await expect(setCheckable(false)).resolves.toBe("saved");
-    expect((await zoteroPassageOf(owner, quest)).checkable).toBe(false);
-    await expect(mark(owner, quest, austen, false)).resolves.toBe("closed");
-    await expect(mark(owner, quest, zola, true)).resolves.toBe("closed");
+    expect((await zoteroPassageOf(owner, grimoire)).checkable).toBe(false);
+    // The page that offered the checkmark reads the passage again.
+    await expect(
+      doesWriteExpireRead(
+        () => zoteroPassageOf(owner, grimoire),
+        async () => {
+          await expect(mark(owner, grimoire, austen, false)).resolves.toBe(
+            "closed",
+          );
+        },
+      ),
+    ).resolves.toBe(true);
+    await expect(mark(owner, grimoire, zola, true)).resolves.toBe("closed");
 
     await expect(setCheckable(true)).resolves.toBe("saved");
-    expect((await zoteroPassageOf(owner, quest)).checkable).toBe(true);
-    await expect(checkedIn(quest)).resolves.toStrictEqual(["Austen"]);
+    expect((await zoteroPassageOf(owner, grimoire)).checkable).toBe(true);
+    await expect(checkedIn(grimoire)).resolves.toStrictEqual(["Austen"]);
   });
 });
 
-describe("use_case_sync_zotero_list_passage: checkmarks", () => {
+describe("checkmarks when a Zotero List passage syncs", () => {
   test("a sync keeps every mark, whatever tags Zotero has", async () => {
-    const quest = await zoteroGrimoire(await testUser(), {
+    const grimoire = await zoteroGrimoire(await testUser(), {
       items: [
         { bib: bookBib("Austen, Jane", "Emma"), tags: ["read"] },
         { bib: bookBib("Zola, Émile", "Germinal") },
       ],
       checkable: true,
     });
-    const { owner, username, collectionKey, itemKeys } = quest;
+    const { owner, username, collectionKey, itemKeys } = grimoire;
 
-    await expect(checkedIn(quest)).resolves.toStrictEqual([]);
+    await expect(checkedIn(grimoire)).resolves.toStrictEqual([]);
 
-    await mark(owner, quest, await referenceBy(quest, "Zola"), true);
+    await mark(owner, grimoire, await referenceBy(grimoire, "Zola"), true);
     await steerZotero(username, {
       kind: "edit-item",
       itemKey: itemKeys[1] ?? "",
@@ -151,26 +163,28 @@ describe("use_case_sync_zotero_list_passage: checkmarks", () => {
       },
     });
 
-    await expect(sync(quest)).resolves.toBe("synced");
+    await expect(sync(grimoire)).resolves.toBe("synced");
     expect(
-      authorsOf((await zoteroPassageOf(owner, quest)).references),
+      authorsOf((await zoteroPassageOf(owner, grimoire)).references),
     ).toStrictEqual(["Austen", "Morrison", "Zola"]);
-    await expect(checkedIn(quest)).resolves.toStrictEqual(["Zola"]);
+    await expect(checkedIn(grimoire)).resolves.toStrictEqual(["Zola"]);
   });
 
   test("a mark made during a sync stays", async () => {
-    const quest = await zoteroGrimoire(await testUser(), {
+    const grimoire = await zoteroGrimoire(await testUser(), {
       items: TWO_BOOKS,
       checkable: true,
     });
-    const austen = await referenceBy(quest, "Austen");
-    const { running, release } = await heldSync(quest);
+    const austen = await referenceBy(grimoire, "Austen");
+    const { running, release } = await heldSync(grimoire);
 
-    await expect(mark(quest.owner, quest, austen, true)).resolves.toBe("saved");
+    await expect(mark(grimoire.owner, grimoire, austen, true)).resolves.toBe(
+      "saved",
+    );
 
     await release();
 
     await expect(running).resolves.toBe("synced");
-    await expect(checkedIn(quest)).resolves.toStrictEqual(["Austen"]);
+    await expect(checkedIn(grimoire)).resolves.toStrictEqual(["Austen"]);
   });
 });

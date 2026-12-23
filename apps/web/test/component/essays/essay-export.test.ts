@@ -6,14 +6,15 @@ import {
   exportPlain,
 } from "@/components/features/essays/export-formats.ts";
 import type { ExportCitation } from "@/domain/features/essays/essay-export.ts";
-import { NODE_ID, type OutlineNode } from "@/domain/features/essays/outline.ts";
+import type { OutlineNode } from "@/domain/features/essays/outline.ts";
 import { flattenEssay } from "@/server/features/essays/essay-export.ts";
 import { entryFromBib } from "@/server/features/zotero/api/works-cited.ts";
 import { citationMarker } from "@/util/features/essays/citation-marker.ts";
+import { nodeIdFixture } from "../../support/id-fixtures.ts";
 
 function section(name: string, parentId: OutlineNode["parentId"]): OutlineNode {
   return {
-    id: NODE_ID.parse(crypto.randomUUID()),
+    id: nodeIdFixture(),
     kind: "section",
     name,
     parentId,
@@ -25,7 +26,7 @@ function paragraph(
   parentId: OutlineNode["parentId"] = null,
 ): OutlineNode {
   return {
-    id: NODE_ID.parse(crypto.randomUUID()),
+    id: nodeIdFixture(),
     kind: "paragraph",
     content,
     parentId,
@@ -47,10 +48,7 @@ describe("essay export", () => {
     const empty = section("Counterarguments", null);
     const outer = section("Floods", null);
     const inner = section("Accounts", outer.id);
-    const removedChild = section(
-      "Unreachable",
-      NODE_ID.parse(crypto.randomUUID()),
-    );
+    const removedChild = section("Unreachable", nodeIdFixture());
     const before = paragraph("Opening");
     const inside = paragraph("Body", inner.id);
     const after = paragraph("Closing");
@@ -76,6 +74,9 @@ describe("essay export", () => {
     );
     expect(exportMarkdown(exportBlocks(essay, true))).toBe(
       "# River towns\n\nOpening\n\n## Floods\n\n### Accounts\n\nBody\n\nClosing\n",
+    );
+    expect(exportPlain(exportBlocks(essay, true))).toBe(
+      "River towns\n\nOpening\n\nFloods\n\n  Accounts\n\nBody\n\nClosing",
     );
   });
 

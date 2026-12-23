@@ -1,5 +1,8 @@
 import type { Route } from "next";
-import { GLOBAL_START_MS } from "@/constants/features/timer/timer.ts";
+import {
+  GLOBAL_START_MS,
+  TIMER_PATH,
+} from "@/constants/features/timer/timer.ts";
 import {
   SCHEDULE,
   type TimerSchedule,
@@ -11,7 +14,7 @@ function timerPath({
   breakMinutes,
   startMs,
 }: TimerSchedule): Route {
-  return `/timer/${workMinutes}/${breakMinutes}/${startMs}`;
+  return `${TIMER_PATH}/${workMinutes}/${breakMinutes}/${startMs}`;
 }
 
 const DIGITS = /^\d{1,15}$/u;

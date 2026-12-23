@@ -4,7 +4,6 @@ import preview from "../../../.storybook/preview.tsx";
 // A ring of progress that fills clockwise from the top of an svg.
 const meta = preview.meta({
   component: ProgressArc,
-  tags: ["autodocs"],
 });
 
 export const Arc = meta.story({

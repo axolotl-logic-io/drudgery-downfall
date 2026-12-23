@@ -1,4 +1,4 @@
-// Writes of a member who is removed while they wait for the quest.
+// Writes of a member who is removed while they wait for the grimoire.
 import { eq } from "drizzle-orm";
 import { describe, expect, test } from "vitest";
 import type { ScheduleRequest } from "@/domain/features/schedules/passage-schedule.ts";
@@ -25,19 +25,22 @@ import {
   sharedTask,
 } from "./check-off-test-kit.ts";
 
-// What the quest's tables hold, and who pinned it, each table's rows in an
+// What the grimoire's tables hold, and who pinned it, each table's rows in an
 // order of their own: Postgres gives them in any order.
-async function rowsIn({ quest, listId }: SharedTask): Promise<unknown> {
+async function rowsIn({ grimoire, passageId }: SharedTask): Promise<unknown> {
   const db = getDb();
   const tables: readonly (readonly unknown[])[] = await Promise.all([
-    db.select().from(tasks).where(eq(tasks.questId, quest.id)),
-    db.select().from(passages).where(eq(passages.questId, quest.id)),
+    db.select().from(tasks).where(eq(tasks.grimoireId, grimoire.id)),
+    db.select().from(passages).where(eq(passages.grimoireId, grimoire.id)),
     db
       .select()
       .from(passageSchedules)
-      .where(eq(passageSchedules.listId, listId)),
-    db.select().from(events).where(eq(events.questId, quest.id)),
-    db.select().from(grimoirePins).where(eq(grimoirePins.questId, quest.id)),
+      .where(eq(passageSchedules.passageId, passageId)),
+    db.select().from(events).where(eq(events.grimoireId, grimoire.id)),
+    db
+      .select()
+      .from(grimoirePins)
+      .where(eq(grimoirePins.grimoireId, grimoire.id)),
   ]);
   return tables.map((rows) =>
     rows.map((row) => JSON.stringify(row)).toSorted(),
@@ -51,23 +54,23 @@ const SCHEDULE: ScheduleRequest = {
   color: 1,
 };
 
-describe("a write that waits for the quest", () => {
+describe("a write that waits for the grimoire", () => {
   test.each([
     {
       write: "a check-off from its passage",
       start: (shared: SharedTask) => fromPassage(shared.member, shared, true),
-      answer: { result: "missing" },
+      answer: { kind: "missing" },
     },
     {
       write: "a check-off from Home",
       start: (shared: SharedTask) => fromHome(shared.member, shared, true),
-      answer: { result: "unavailable" },
+      answer: { kind: "unavailable" },
     },
     {
       write: "an add",
       start: (shared: SharedTask) =>
         changeAsMember(shared, { kind: "add", text: "Run" }),
-      answer: { result: "missing" },
+      answer: { kind: "missing" },
     },
     {
       write: "an edit",
@@ -77,7 +80,7 @@ describe("a write that waits for the quest", () => {
           id: shared.task.id,
           text: "Run",
         }),
-      answer: { result: "missing" },
+      answer: { kind: "missing" },
     },
     {
       write: "a split",
@@ -87,71 +90,71 @@ describe("a write that waits for the quest", () => {
           id: shared.task.id,
           texts: ["Run"],
         }),
-      answer: { result: "missing" },
+      answer: { kind: "missing" },
     },
     {
       write: "a removal",
       start: (shared: SharedTask) =>
         changeAsMember(shared, { kind: "remove", id: shared.task.id }),
-      answer: { result: "missing" },
+      answer: { kind: "missing" },
     },
     {
       write: "a new place",
       start: (shared: SharedTask) =>
         changeAsMember(shared, { kind: "place", id: shared.task.id }),
-      answer: { result: "missing" },
+      answer: { kind: "missing" },
     },
     {
       write: "an Undo",
       start: (shared: SharedTask) =>
         changeAsMember(shared, { kind: "undo", version: 1 }),
-      answer: { result: "missing" },
+      answer: { kind: "missing" },
     },
     {
       write: "a new passage",
-      start: ({ member, quest }: SharedTask) =>
-        savePassage(member.id, quest.id, { name: "Runs", type: "task" }),
-      answer: undefined,
+      start: ({ member, grimoire }: SharedTask) =>
+        savePassage(member.id, grimoire.id, { name: "Runs", type: "task" }),
+      answer: "missing",
     },
     {
       write: "a passage's new name",
-      start: ({ member, quest, listId }: SharedTask) =>
+      start: ({ member, grimoire, passageId }: SharedTask) =>
         savePassage(
           member.id,
-          quest.id,
+          grimoire.id,
           { name: "Runs", type: "task" },
-          { listId },
+          { passageId },
         ),
-      answer: undefined,
+      answer: "missing",
     },
     {
       write: "a passage's new kind",
-      start: ({ member, quest, listId }: SharedTask) =>
+      start: ({ member, grimoire, passageId }: SharedTask) =>
         savePassage(
           member.id,
-          quest.id,
+          grimoire.id,
           { name: "Runs", type: "tally" },
-          { listId },
+          { passageId },
         ),
-      answer: undefined,
+      answer: "missing",
     },
     {
-      write: "a passage that moves to the member's own quest",
-      start: async ({ member, quest, listId }: SharedTask) => {
-        const { id } = await testData(member).quest();
+      write: "a passage that moves to the member's own grimoire",
+      start: async ({ member, grimoire, passageId }: SharedTask) => {
+        const { id } = await testData(member).grimoire();
         return await savePassage(
           member.id,
-          quest.id,
+          grimoire.id,
           { name: "Runs", type: "task" },
-          { listId, destination: id },
+          { passageId, destination: id },
         );
       },
-      answer: undefined,
+      answer: "missing",
     },
     {
-      write: "a task that moves to the member's own quest",
+      write: "a task that moves to the member's own grimoire",
       start: async (shared: SharedTask) => {
-        const { id } = await testData(shared.member).quest();
+        const { id } = await testData(shared.member).grimoire();
         const own = await startingPassages(shared.member.id, id);
         return await changeAsMember(shared, {
           kind: "move",
@@ -160,25 +163,29 @@ describe("a write that waits for the quest", () => {
           destinationGrimoire: id,
         });
       },
-      answer: { result: "missing" },
+      answer: { kind: "missing" },
     },
     {
       write: "a passage's pin",
-      start: ({ member, quest, listId }: SharedTask) =>
-        pinPassage(member.id, quest.id, listId, true),
+      start: ({ member, grimoire, passageId }: SharedTask) =>
+        pinPassage(member.id, grimoire.id, passageId, true),
       answer: "missing",
     },
     {
-      write: "a quest's pin",
-      start: ({ member, quest }: SharedTask) =>
-        pinGrimoire(member.id, quest.id, true),
+      write: "a grimoire's pin",
+      start: ({ member, grimoire }: SharedTask) =>
+        pinGrimoire(member.id, grimoire.id, true),
       answer: "missing",
     },
     {
       write: "a schedule",
-      start: ({ member, quest, listId }: SharedTask) =>
-        savePassageSchedule(member.id, { questId: quest.id, listId }, SCHEDULE),
-      answer: undefined,
+      start: ({ member, grimoire, passageId }: SharedTask) =>
+        savePassageSchedule(
+          member.id,
+          { grimoireId: grimoire.id, passageId },
+          SCHEDULE,
+        ),
+      answer: "missing",
     },
   ])(
     "saves nothing once its member is removed: $write",
@@ -187,7 +194,7 @@ describe("a write that waits for the quest", () => {
       const before = await rowsIn(shared);
 
       await expect(
-        writeOnceRemoved(shared.member.id, shared.quest.id, () =>
+        writeOnceRemoved(shared.member.id, shared.grimoire.id, () =>
           start(shared),
         ),
       ).resolves.toStrictEqual([{ status: "fulfilled", value: answer }]);

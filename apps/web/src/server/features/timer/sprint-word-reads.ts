@@ -1,5 +1,6 @@
 import { and, eq, gte, ne, sql } from "drizzle-orm";
 import { QueryBuilder } from "drizzle-orm/pg-core";
+import { MS_PER_DAY, MS_PER_HOUR } from "@/constants/shared/time.ts";
 import type { User } from "@/domain/features/accounts/user.ts";
 import type {
   FollowedTimer,
@@ -17,7 +18,7 @@ import {
   statementPart,
 } from "@/server/shared/db/statement-part.ts";
 import { essayWordChanges } from "@/server/shared/db/tables/essays.ts";
-import { quests } from "@/server/shared/db/tables/grimoires.ts";
+import { grimoires } from "@/server/shared/db/tables/grimoires.ts";
 import { passages } from "@/server/shared/db/tables/passages.ts";
 import { users } from "@/server/shared/db/tables/users.ts";
 import { withAppErrors } from "@/server/shared/errors/to-app-error.ts";
@@ -26,10 +27,8 @@ import { isSameSchedule } from "@/util/features/timer/sprints.ts";
 import { timerPath } from "@/util/features/timer/timer-path.ts";
 import { addDays, localDate, startOfDate } from "@/util/shared/local-date.ts";
 
-const HOUR_MS = 3_600_000;
-const DAY_MS: number = 24 * HOUR_MS;
 // A day when the clocks go back an hour.
-const LONGEST_DAY_MS: number = DAY_MS + HOUR_MS;
+const LONGEST_DAY_MS: number = MS_PER_DAY + MS_PER_HOUR;
 
 interface SaveDelta {
   readonly at: number;
@@ -37,17 +36,21 @@ interface SaveDelta {
 }
 
 interface SprintChanges {
-  // The time zone of each quest read, its owner's.
+  // The time zone of each grimoire read, its owner's.
   readonly timeZones: readonly string[];
   readonly hasEssays: boolean;
   readonly changes: readonly SaveDelta[];
 }
 
-const QUEST_FIELDS = { id: quests.id, timeZone: users.timeZone } as const;
+const GRIMOIRE_FIELDS = { id: grimoires.id, timeZone: users.timeZone } as const;
 
-const QUESTS: StatementPart<typeof QUEST_FIELDS> = statementPart(
-  "open_quest",
-  QUEST_FIELDS,
+// The grimoires whose essays count. This isn't OPEN_GRIMOIRES
+// (src/server/shared/db/open-grimoires.ts), which can't be narrowed to one
+// grimoire and reads the clock: the caller works out the day here, so that the
+// read stays the same, and kept, for the whole day.
+const GRIMOIRES: StatementPart<typeof GRIMOIRE_FIELDS> = statementPart(
+  "sprint_grimoire",
+  GRIMOIRE_FIELDS,
 );
 
 const ESSAY_FIELDS = { id: passages.id } as const;
@@ -65,24 +68,26 @@ const CHANGE_FIELDS = {
     ),
 } as const;
 
-// The user's saves since an instant in the essays of one quest, or of every
-// quest open to them, with what else the count of sprints needs.
+// The user's saves since an instant in the essays of one grimoire, or of every
+// grimoire open to them, with what else the count of sprints needs.
 async function readSprintChanges(
   user: UserId,
-  questId: GrimoireId | undefined,
+  grimoireId: GrimoireId | undefined,
   since: number,
 ): Promise<SprintChanges> {
   "use cache";
-  const isChosen = questId && eq(quests.id, questId);
+  const isChosen = grimoireId && eq(grimoires.id, grimoireId);
   const query = new QueryBuilder();
-  const questIds = query.select({ id: QUESTS.columns.id }).from(QUESTS.table);
+  const grimoireIds = query
+    .select({ id: GRIMOIRES.columns.id })
+    .from(GRIMOIRES.table);
   const essayIds = query.select({ id: ESSAYS.columns.id }).from(ESSAYS.table);
   const [read] = await getDb()
     .with(
-      QUESTS.as((select) =>
+      GRIMOIRES.as((select) =>
         select
-          .from(quests)
-          .innerJoin(users, eq(users.id, quests.userId))
+          .from(grimoires)
+          .innerJoin(users, eq(users.id, grimoires.userId))
           .where(and(grimoireOpenTo(user), isChosen)),
       ),
       ESSAYS.as((select) =>
@@ -90,14 +95,16 @@ async function readSprintChanges(
           .from(passages)
           .where(
             and(
-              isAnyOf(passages.questId, questIds),
+              isAnyOf(passages.grimoireId, grimoireIds),
               eq(passages.type, "essay"),
             ),
           ),
       ),
     )
     .select({
-      quests: readRows(QUESTS.columns, (select) => select.from(QUESTS.table)),
+      grimoires: readRows(GRIMOIRES.columns, (select) =>
+        select.from(GRIMOIRES.table),
+      ),
       hasEssays: sql<boolean>`exists ${essayIds}`,
       changes: readRows(CHANGE_FIELDS, (select) =>
         select
@@ -115,17 +122,17 @@ async function readSprintChanges(
           .orderBy(essayWordChanges.at),
       ),
     })
-    // One row without columns, so the read answers even with no open quest.
+    // One row without columns, so the read answers even with no open grimoire.
     .from(sql`(select) as one`);
   if (read === undefined) {
     throw new Error("The sprints' saves came back empty");
   }
   keepRead(
     user,
-    read.quests.map(({ id }) => id),
+    read.grimoires.map(({ id }) => id),
   );
   return {
-    timeZones: read.quests.map(({ timeZone }) => timeZone),
+    timeZones: read.grimoires.map(({ timeZone }) => timeZone),
     hasEssays: read.hasEssays,
     changes: read.changes.map(({ at, words }) => ({ at: at.getTime(), words })),
   };
@@ -216,17 +223,18 @@ function firstSaveMs(
 // An instant no later than the start of today in any time zone. It stays the
 // same for a whole UTC day, so the saves read from it can stay cached.
 function earliestDayStart(nowMs: number): number {
-  return nowMs - (nowMs % DAY_MS) - LONGEST_DAY_MS;
+  return nowMs - (nowMs % MS_PER_DAY) - LONGEST_DAY_MS;
 }
 
-// A window bounds when its schedule was followed. Each receipt belongs to
-// its window's half-open work period. The same ledger serves both scopes: a
-// quest's day is its owner's, and the day across quests is the user's own.
+// A window bounds when its schedule was followed. Each receipt belongs to its
+// window's half-open work period. The same ledger serves both scopes: a
+// grimoire's day is its owner's, and the day across grimoires is the user's
+// own.
 // The owner's time zone comes with the saves, so the read starts early
 // enough for any time zone and the exact start is applied here.
 function readSprintWords(
   user: Pick<User, "id" | "timeZone">,
-  questId: GrimoireId | undefined,
+  grimoireId: GrimoireId | undefined,
   timers: readonly FollowedTimer[],
   now: Date,
 ): Promise<SprintWords | undefined> {
@@ -236,11 +244,11 @@ function readSprintWords(
       const nowMs = now.getTime();
       const { timeZones, hasEssays, changes } = await readSprintChanges(
         user.id,
-        questId,
+        grimoireId,
         firstSaveMs(timers, earliestDayStart(nowMs), nowMs),
       );
       let timeZone: string | undefined = user.timeZone;
-      if (questId !== undefined) {
+      if (grimoireId !== undefined) {
         [timeZone] = timeZones;
       }
       if (timeZone === undefined || !hasEssays) {

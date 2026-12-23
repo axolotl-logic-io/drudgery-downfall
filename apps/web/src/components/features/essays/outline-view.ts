@@ -1,5 +1,9 @@
 import { ESSAY_COPY as COPY } from "@/copy/features/essays/essay.ts";
 import type {
+  OutlineAnswer,
+  OutlineResult,
+} from "@/domain/features/essays/essay-outline.ts";
+import type {
   Destination,
   NodeId,
   OutlineNode,
@@ -11,15 +15,22 @@ import {
 } from "@/util/features/essays/outline.ts";
 import { wordCount } from "@/util/features/essays/prose.ts";
 
-// What the page says when the server refuses an outline change.
 const OUTLINE_PROBLEMS: Readonly<
-  Record<"unavailable" | "destination" | "cycle" | "invalid", string>
+  Record<Exclude<OutlineResult["kind"], "saved">, string>
 > = {
-  unavailable: COPY.unavailable,
+  unavailable: COPY.nodeUnavailable,
   destination: COPY.destinationMissing,
   cycle: COPY.cycle,
-  invalid: COPY.invalid,
 };
+
+// What the page says when an outline change is refused.
+function outlineProblem(
+  answer: Exclude<OutlineAnswer, { readonly kind: "saved" }>,
+): string {
+  return answer.kind === "refused"
+    ? answer.text
+    : OUTLINE_PROBLEMS[answer.kind];
+}
 
 type OutlineDialogMode =
   | {
@@ -141,10 +152,4 @@ function foldsShowing(
 }
 
 export type { OutlineDialogMode, OutlineRow };
-export {
-  foldsShowing,
-  movePreview,
-  OUTLINE_PROBLEMS,
-  outlineView,
-  siblingMove,
-};
+export { foldsShowing, movePreview, outlineProblem, outlineView, siblingMove };

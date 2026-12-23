@@ -1,6 +1,6 @@
-// Adds a passage to a quest, and changes one's settings: its name, its kind,
-// its word goal and the quest it is in. Each takes two statements: the locks,
-// and then one that checks and saves everything.
+// Adds a passage to a grimoire, and changes one's settings: its name, its kind,
+// its word goal and the grimoire it is in. Each takes two statements: the
+// locks, and then one that checks and saves everything.
 import { type SQL, sql } from "drizzle-orm";
 import type {
   NamedPassageSettings,
@@ -15,8 +15,8 @@ import {
   isLocked,
   lockAndRelocate,
   lockRelocation,
-  movingItems,
-  relocatedItems,
+  movingTasks,
+  relocatedTasks,
 } from "@/server/features/passages/passage-moves.ts";
 import { PASSAGE_FIELDS } from "@/server/features/passages/passage-reads.ts";
 import {
@@ -35,25 +35,26 @@ import {
 import { writeTransaction } from "@/server/shared/db/write-transaction.ts";
 
 interface PassageEdit {
-  readonly listId?: PassageId | undefined;
+  readonly passageId?: PassageId | undefined;
   readonly destination?: GrimoireId | undefined;
 }
 
-// Who saves a passage, the quest it is in, and the quest it goes to, which is
-// the same one unless it moves.
+// Who saves a passage, the grimoire it is in, and the grimoire it goes to,
+// which is the same one unless it moves.
 interface PassageSave {
   readonly user: UserId;
-  readonly questId: GrimoireId;
+  readonly grimoireId: GrimoireId;
   readonly destination: GrimoireId;
 }
 
 type SavedPassage = Passage | PassageNameConflict | "missing";
 
-// The saved list, for the part named passage to return as saved.
+// The saved passage, for the part named passage to return as saved.
 const SAVED_PASSAGE: SQL<Passage> = readObject(PASSAGE_FIELDS);
 
 // What a statement that saves a passage answers: a name that is taken, or the
-// passage it saved. No row when a quest or the passage isn't open to the user.
+// passage it saved. No row when a grimoire or the passage isn't open to the
+// user.
 const SAVED_FIELDS = {
   conflict: sql<NameConflict | null>`(select to_json(conflict) from conflict)`,
   passage: orNull(
@@ -71,23 +72,23 @@ function savedPassage(row: Row<typeof SAVED_FIELDS> | undefined): SavedPassage {
   return row.passage ?? "missing";
 }
 
-// Where a list goes in the quest it arrives in: last, and pinned when it is
-// the quest's first. The quest's row is in the part named quest.
-function arrival(quest: SQL): SQL {
+// Where a passage goes in the grimoire it arrives in: last, and pinned when it
+// is the grimoire's first. The grimoire's row is in the part named grimoire.
+function arrival(grimoire: SQL): SQL {
   return sql`(
     select
       coalesce(max(position) + 1, 0) as position,
       case when max(position) is null then 0 end as pinned_position
-    from lists where quest_id = (select id from ${quest})
+    from lists where quest_id = (select id from ${grimoire})
   )`;
 }
 
 async function addPassage(
   tx: Transaction,
-  { user, questId }: PassageSave,
+  { user, grimoireId }: PassageSave,
   { name, type, wordGoal }: NamedPassageSettings,
 ): Promise<SavedPassage> {
-  if ((await lockGrimoires(tx, user, [questId])) === "missing") {
+  if ((await lockGrimoires(tx, user, [grimoireId])) === "missing") {
     return "missing";
   }
   const isEssay = type === "essay";
@@ -96,16 +97,16 @@ async function addPassage(
     tx,
     SAVED_FIELDS,
     (columns) => sql`
-    with open_quest as (${openGrimoire(user, questId)}),
-    conflict as ${nameConflict(tx, questId, name)},
+    with open_grimoire as (${openGrimoire(user, grimoireId)}),
+    conflict as ${nameConflict(tx, grimoireId, name)},
     passage as (
       insert into lists (
         quest_id, name, type, essay_word_goal, position, pinned_position
       )
       select
-        open_quest.id, ${name}, ${type}, ${essayWordGoal}::integer,
+        open_grimoire.id, ${name}, ${type}, ${essayWordGoal}::integer,
         place.position, place.pinned_position
-      from open_quest cross join ${arrival(sql`open_quest`)} as place
+      from open_grimoire cross join ${arrival(sql`open_grimoire`)} as place
       where not exists (select from conflict)
       returning id, quest_id, ${SAVED_PASSAGE} as saved
     ),
@@ -114,17 +115,17 @@ async function addPassage(
       select ${user}::uuid, 'adding', quest_id, id::text
       from passage where ${isEssay}::boolean
     )
-    select ${columns} from open_quest
+    select ${columns} from open_grimoire
   `,
   );
   return savedPassage(row);
 }
 
-// What a change saves in the list. An essay keeps its goal when settings
-// doesn't give one, and null clears it. A list keeps its pin in its quest, and
-// arrives in another as a new list does.
+// What a change saves in the passage. An essay keeps its goal when settings
+// doesn't give one, and null clears it. A passage keeps its pin in its
+// grimoire, and arrives in another as a new passage does.
 function changedColumns(
-  { questId, destination }: PassageSave,
+  { grimoireId, destination }: PassageSave,
   { name, type, wordGoal }: NamedPassageSettings,
 ): SQL {
   if (type === "essay" && wordGoal === undefined) {
@@ -133,7 +134,7 @@ function changedColumns(
   if (type === "essay") {
     return sql`name = ${name}, essay_word_goal = ${wordGoal}::integer`;
   }
-  if (destination === questId) {
+  if (destination === grimoireId) {
     return sql`name = ${name}, type = ${type}`;
   }
   return sql`
@@ -147,26 +148,26 @@ function changedColumns(
 
 const CHANGED_FIELDS = {
   ...SAVED_FIELDS,
-  // Whether the passage has an item that the lock missed.
+  // Whether the passage has a task that the lock missed.
   isUnlocked: sql<boolean>`is_allowed and exists (select from unlocked)`,
 } as const;
 
-// Changes a passage. Only one that contains tasks can change kind or quest,
-// and then its items change with it: they are in relocating while it does.
+// Changes a passage. Only one that contains tasks can change kind or grimoire,
+// and then its tasks change with it: they are in relocating while it does.
 async function changePassage(
   tx: Transaction,
   save: PassageSave,
-  listId: PassageId,
+  passageId: PassageId,
   settings: NamedPassageSettings,
 ): Promise<SavedPassage> {
-  const { user, questId, destination } = save;
+  const { user, grimoireId, destination } = save;
   const { name, type } = settings;
-  const isChangingGrimoire = destination !== questId;
-  const move = { source: questId, destination };
+  const isChangingGrimoire = destination !== grimoireId;
+  const move = { source: grimoireId, destination };
   const kinds = type === "essay" ? sql`('essay')` : sql`('task', 'tally')`;
   const relocating = sql`(
     select id from lists
-    where id = ${listId} and type in ${kinds}
+    where id = ${passageId} and type in ${kinds}
       and (${isChangingGrimoire}::boolean or type <> ${type})
   )`;
   return await lockAndRelocate(
@@ -174,8 +175,8 @@ async function changePassage(
       lockRelocation(
         tx,
         user,
-        { ...move, items: sql`list_id = ${relocating}` },
-        // A passage moves only to an Active quest.
+        { ...move, tasks: sql`list_id = ${relocating}` },
+        // A passage moves only to an Active grimoire.
         { needsActive: isChangingGrimoire },
       ),
     async (locked) => {
@@ -183,12 +184,12 @@ async function changePassage(
         tx,
         CHANGED_FIELDS,
         (columns) => sql`
-        with open_quest as (${openGrimoire(user, questId)}),
+        with open_grimoire as (${openGrimoire(user, grimoireId)}),
         destination as (${destinationGrimoire(user, move)}),
-        conflict as ${nameConflict(tx, destination, name, listId)},
+        conflict as ${nameConflict(tx, destination, name, passageId)},
         current as (
           select id, type in ${kinds} as is_allowed from lists
-          where id = ${listId} and quest_id = (select id from open_quest)
+          where id = ${passageId} and quest_id = (select id from open_grimoire)
             and exists (select from destination)
         ),
         relocating as ${relocating},
@@ -207,15 +208,15 @@ async function changePassage(
           select id from relocating where id = (select id from ready)
         ),
         kind as (select ${type === "task"}::boolean as is_task),
-        ${movingItems(sql`
+        ${movingTasks(sql`
           list_id = (select id from relocated)
         `)},
         placed as (
-          select id, ${listId}::uuid as list_id, position from moving
+          select id, ${passageId}::uuid as list_id, position from moving
         ),
-        ${relocatedItems({ isChangingGrimoire })},
-        -- Undoing an earlier change would bring back items of the old kind or
-        -- quest.
+        ${relocatedTasks({ isChangingGrimoire })},
+        -- Undoing an earlier change would bring back tasks of the old kind or
+        -- grimoire.
         ended as (
           update list_changes set inverse = null
           where list_id = (select id from relocated)
@@ -236,33 +237,32 @@ async function changePassage(
   );
 }
 
-// Adds a passage to the quest, or, with a listId, changes that one and moves
-// it to the destination. An essay stays in its quest and stays an essay.
-// Undefined when the passage or a quest isn't open to user.
+// Adds a passage to the grimoire, or, with a passageId, changes that one and
+// moves it to the destination. An essay stays in its grimoire and stays an
+// essay. "missing" when the passage or a grimoire isn't open to user. Its reads
+// stay as they were then, because the page's update could close the form that
+// holds what was typed.
 async function savePassage(
   user: UserId,
-  questId: GrimoireId,
+  grimoireId: GrimoireId,
   settings: NamedPassageSettings,
-  { listId, destination = questId }: PassageEdit = {},
-): Promise<Passage | PassageNameConflict | undefined> {
+  { passageId, destination = grimoireId }: PassageEdit = {},
+): Promise<SavedPassage> {
   if (
-    destination !== questId &&
-    (listId === undefined || settings.type === "essay")
+    destination !== grimoireId &&
+    (passageId === undefined || settings.type === "essay")
   ) {
-    return undefined;
+    return "missing";
   }
-  const save = { user, questId, destination };
+  const save = { user, grimoireId, destination };
   const saved = await writeTransaction("savePassage", (tx) => {
-    if (listId === undefined) {
+    if (passageId === undefined) {
       return addPassage(tx, save, settings);
     }
-    return changePassage(tx, save, listId, settings);
+    return changePassage(tx, save, passageId, settings);
   });
-  if (saved === "missing") {
-    return undefined;
-  }
-  if ("id" in saved) {
-    expireReads({ accounts: [user], quests: [questId, destination] });
+  if (typeof saved === "object" && "id" in saved) {
+    expireReads({ accounts: [user], grimoires: [grimoireId, destination] });
   }
   return saved;
 }

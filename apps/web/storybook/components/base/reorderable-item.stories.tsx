@@ -18,7 +18,6 @@ function listFrame(Story: ComponentType): JSX.Element {
 // item would go.
 const meta = preview.meta({
   component: ReorderableItem,
-  tags: ["autodocs"],
   args: { id: ITEM, children: ITEM, className: "py-2" },
   decorators: [listFrame],
 });

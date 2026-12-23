@@ -9,10 +9,10 @@ interface PassageChoice {
   readonly type: PassageKind;
 }
 
-interface Destination<Grimoire, Scroll> {
-  readonly questId: string;
-  readonly quest: Grimoire | undefined;
-  readonly scroll: Scroll | undefined;
+interface Destination<Grimoire, Passage> {
+  readonly grimoireId: string;
+  readonly grimoire: Grimoire | undefined;
+  readonly passage: Passage | undefined;
   readonly chooseGrimoire: (id?: string) => void;
   readonly passageField: {
     readonly value: string;
@@ -25,47 +25,47 @@ interface Destination<Grimoire, Scroll> {
   };
 }
 
-// When the quest changes, select its first available scroll.
+// When the grimoire changes, select its first available passage.
 function usePassageDestination<
-  Scroll extends PassageChoice,
-  Grimoire extends GrimoireChoice & { readonly passages: readonly Scroll[] },
+  Passage extends PassageChoice,
+  Grimoire extends GrimoireChoice & { readonly passages: readonly Passage[] },
 >(
-  quests: readonly Grimoire[],
+  grimoires: readonly Grimoire[],
   initialGrimoireId: string,
   omitPassage?: string,
-): Destination<Grimoire, Scroll> {
+): Destination<Grimoire, Passage> {
   const [chosenGrimoire, setChosenGrimoire] = useState<string | undefined>(
     undefined,
   );
   const [chosenPassage, setChosenPassage] = useState<string | undefined>(
     undefined,
   );
-  const questId = chosenGrimoire ?? initialGrimoireId;
+  const grimoireId = chosenGrimoire ?? initialGrimoireId;
   function chooseGrimoire(id?: string): void {
     setChosenGrimoire(id);
     setChosenPassage(undefined);
   }
-  const { quest, scroll, options } = useMemo(() => {
-    const target = quests.find(({ id }) => id === questId);
+  const { grimoire, passage, options } = useMemo(() => {
+    const target = grimoires.find(({ id }) => id === grimoireId);
     const passages =
       target?.passages.filter(({ id }) => id !== omitPassage) ?? [];
     return {
-      quest: target,
-      scroll: passages.find(({ id }) => id === chosenPassage) ?? passages[0],
+      grimoire: target,
+      passage: passages.find(({ id }) => id === chosenPassage) ?? passages[0],
       options: passages.map(({ id, name, type }) => ({
         value: id,
         label: name,
         description: PASSAGES_COPY.kinds[type],
       })),
     };
-  }, [chosenPassage, omitPassage, questId, quests]);
+  }, [chosenPassage, omitPassage, grimoireId, grimoires]);
   return {
-    questId,
-    quest,
-    scroll,
+    grimoireId,
+    grimoire,
+    passage,
     chooseGrimoire,
     passageField: {
-      value: scroll?.id ?? "",
+      value: passage?.id ?? "",
       onValueChange: setChosenPassage,
       options,
     },

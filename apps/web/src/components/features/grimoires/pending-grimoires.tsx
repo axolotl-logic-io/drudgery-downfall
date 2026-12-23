@@ -1,65 +1,74 @@
 "use client";
 
-import { type JSX, type ReactNode, useRef, useState } from "react";
+import {
+  type JSX,
+  type MouseEvent,
+  type ReactNode,
+  useRef,
+  useState,
+} from "react";
 import { reportAsyncEventFailure } from "@/components/base/async-event.ts";
 import { Button } from "@/components/base/button.tsx";
 import { SectionLabel } from "@/components/base/section-label.tsx";
 import { Stack } from "@/components/base/stack.tsx";
 import { TextLink } from "@/components/base/typography.tsx";
 import { PENDING_COPY } from "@/copy/features/grimoires/grimoire-members.ts";
-import { GRIMOIRE_STATUS_COPY } from "@/copy/features/grimoires/grimoire-status.ts";
 import type {
   AnswerInvitation,
   PendingGrimoire,
 } from "@/domain/features/grimoires/membership.ts";
 import type { ActionResult } from "@/domain/shared/action-result.ts";
 import type { GrimoireId } from "@/domain/shared/ids.ts";
+import { useNextFocus } from "@/hooks/shared/use-next-focus.ts";
 import { useNotification } from "@/hooks/shared/use-notification.ts";
 import { useRequest } from "@/hooks/shared/use-request.ts";
 import { grimoirePath } from "@/util/features/grimoires/grimoire-path.ts";
 
 type InvitationReply = "accept" | "decline";
+type OnAnswer = (
+  grimoire: PendingGrimoire,
+  reply: InvitationReply,
+  button: HTMLButtonElement,
+) => void;
 
-// One invitation as a notice: who invited the user to which quest, with
+// One invitation as a notice: who invited the user to which grimoire, with
 // Accept and Decline.
 function PendingRow({
-  quest,
+  grimoire,
   busy,
   onAnswer,
 }: {
-  readonly quest: PendingGrimoire;
+  readonly grimoire: PendingGrimoire;
   readonly busy: boolean;
-  readonly onAnswer: (quest: PendingGrimoire, reply: InvitationReply) => void;
+  readonly onAnswer: OnAnswer;
 }): JSX.Element {
-  function accept(): void {
-    onAnswer(quest, "accept");
+  function accept(event: MouseEvent<HTMLButtonElement>): void {
+    onAnswer(grimoire, "accept", event.currentTarget);
   }
-  function decline(): void {
-    onAnswer(quest, "decline");
+  function decline(event: MouseEvent<HTMLButtonElement>): void {
+    onAnswer(grimoire, "decline", event.currentTarget);
   }
   const invited: ReactNode =
-    quest.invitedBy === undefined
+    grimoire.invitedBy === undefined
       ? PENDING_COPY.invited
-      : PENDING_COPY.invitedBy(quest.invitedBy);
+      : PENDING_COPY.invitedBy(grimoire.invitedBy);
   return (
     <li className="flex flex-wrap items-center gap-x-3 gap-y-2 rounded-control border border-s-3 border-line border-s-(--rubric) bg-field px-3 py-2 text-sm">
       <SectionLabel>{PENDING_COPY.notice}</SectionLabel>
       <span className="min-w-0 grow basis-48 wrap-anywhere">
-        {invited} <strong>{quest.name}</strong>
+        {invited} <strong>{grimoire.name}</strong>
       </span>
       <span className="flex flex-wrap gap-2">
         <Button
-          aria-label={PENDING_COPY.acceptLabel(quest.name)}
+          aria-label={PENDING_COPY.acceptLabel(grimoire.name)}
           busy={busy}
-          disabled={busy}
           onClick={accept}
         >
           {PENDING_COPY.accept}
         </Button>
         <Button
-          aria-label={PENDING_COPY.declineLabel(quest.name)}
+          aria-label={PENDING_COPY.declineLabel(grimoire.name)}
           busy={busy}
-          disabled={busy}
           onClick={decline}
           variant="secondary"
         >
@@ -70,58 +79,62 @@ function PendingRow({
   );
 }
 
-function answered(quest: PendingGrimoire, reply: InvitationReply): ReactNode {
+function answered(
+  grimoire: PendingGrimoire,
+  reply: InvitationReply,
+): ReactNode {
   if (reply !== "accept") {
-    return PENDING_COPY.declined(quest.name);
+    return PENDING_COPY.declined(grimoire.name);
   }
   return (
     <>
-      {PENDING_COPY.accepted(
-        quest.name,
-        GRIMOIRE_STATUS_COPY.labels[quest.status],
-      )}{" "}
-      <TextLink href={grimoirePath(quest.questId)}>
+      {PENDING_COPY.accepted(grimoire.name)}{" "}
+      <TextLink href={grimoirePath(grimoire.grimoireId)}>
         {PENDING_COPY.open}
       </TextLink>
     </>
   );
 }
 
-// The quests the user is invited to and hasn't accepted, as notices at
-// the top of Quests, each with Accept and Decline. Answering one leaves
-// the others pending. Its notice goes with the answer, so focus moves to
-// the list's hidden heading, and the notification says what happened, with
-// a link to a joined quest. An invitation found to be gone, withdrawn or
-// answered elsewhere, goes too.
+// The grimoires the user is invited to and hasn't accepted, as notices at the
+// top of Grimoires, each with Accept and Decline. Answering one leaves the
+// others pending. Its notice goes with the answer, so focus moves to the list's
+// hidden heading, and the notification says what happened, with a link to a
+// joined grimoire. An invitation found to be gone, withdrawn or answered
+// elsewhere, goes too. One that couldn't be answered stays.
 function PendingGrimoires({
-  quests,
-  answer,
+  grimoires,
+  answerAction,
 }: {
-  readonly quests: readonly PendingGrimoire[];
-  readonly answer: AnswerInvitation;
+  readonly grimoires: readonly PendingGrimoire[];
+  readonly answerAction: AnswerInvitation;
 }): JSX.Element {
   const [settled, setSettled] = useState<ReadonlySet<GrimoireId>>(
     () => new Set(),
   );
-  const shown = quests.filter(({ questId }) => !settled.has(questId));
-  const { busy, request } = useRequest(PENDING_COPY.failed);
+  const shown = grimoires.filter(({ grimoireId }) => !settled.has(grimoireId));
+  const { busy, request } = useRequest(PENDING_COPY.unanswered);
   const notify = useNotification();
+  const focusNext = useNextFocus(!busy);
   const headingRef = useRef<HTMLParagraphElement>(null);
-  function onAnswer(quest: PendingGrimoire, reply: InvitationReply): void {
+  function onAnswer(...[grimoire, reply, button]: Parameters<OnAnswer>): void {
     notify(undefined);
+    // The answered row is gone with its buttons. A row that couldn't be
+    // answered is still there.
+    focusNext(() => (button.isConnected ? button : headingRef.current));
     reportAsyncEventFailure(
       request(async (): Promise<ActionResult> => {
-        const { kind } = await answer({
-          questId: quest.questId,
+        const result = await answerAction({
+          grimoireId: grimoire.grimoireId,
           accept: reply === "accept",
         });
-        setSettled((before) => new Set(before).add(quest.questId));
-        return { kind: kind === "done" ? "saved" : "problem" };
+        if (result.kind === "saved" || result.isGone === true) {
+          setSettled((before) => new Set(before).add(grimoire.grimoireId));
+        }
+        return result;
       }).then((isSaved) => {
-        // The answered row is gone, or its buttons were disabled.
-        headingRef.current?.focus();
         if (isSaved) {
-          notify(answered(quest, reply));
+          notify(answered(grimoire, reply));
         }
       }),
     );
@@ -133,12 +146,12 @@ function PendingGrimoires({
       </p>
       {shown.length > 0 && (
         <Stack as="ul" aria-label={PENDING_COPY.label} gap={2}>
-          {shown.map((quest) => (
+          {shown.map((grimoire) => (
             <PendingRow
               busy={busy}
-              key={quest.questId}
+              key={grimoire.grimoireId}
               onAnswer={onAnswer}
-              quest={quest}
+              grimoire={grimoire}
             />
           ))}
         </Stack>

@@ -24,34 +24,39 @@ const CALL = "Call Mum";
 const CLEAN = "Clean the bathroom";
 
 interface Destination {
-  readonly questId: GrimoireId;
+  readonly grimoireId: GrimoireId;
   readonly id: PassageId;
 }
 
 async function passageNamed(
   user: User,
-  questId: GrimoireId,
+  grimoireId: GrimoireId,
   name: string,
 ): Promise<Destination> {
-  const list = (await readPassages(user.id, questId)).find(
+  const passage = (await readPassages(user.id, grimoireId)).find(
     (row) => row.name === name,
   );
-  requireTestCondition(list !== undefined, `No list named ${name}`);
-  return { id: list.id, questId };
+  requireTestCondition(passage !== undefined, `No passage named ${name}`);
+  return { id: passage.id, grimoireId };
 }
 
 async function makeRecurring(
   user: User,
-  list: Destination,
+  passage: Destination,
   text: string,
   cadence: Cadence,
 ): Promise<void> {
-  const added = await writePassageContents(user.id, list.questId, list.id, {
-    kind: "add",
-    text,
-    cadence,
-  });
-  requireTestCondition(added.result === "saved", `Could not add task ${text}`);
+  const added = await writePassageContents(
+    user.id,
+    passage.grimoireId,
+    passage.id,
+    {
+      kind: "add",
+      text,
+      cadence,
+    },
+  );
+  requireTestCondition(added.kind === "saved", `Could not add task ${text}`);
 }
 
 interface Background {
@@ -66,18 +71,18 @@ const test = base.extend<{ background: Background }>({
     }: { readonly account: User; readonly testData: TestData },
     use: (background: Background) => Promise<void>,
   ): Promise<void> => {
-    const house = await testData.quest(HOUSE);
+    const house = await testData.grimoire(HOUSE);
     const tasks = await passageNamed(account, house.id, "Tasks");
     await makeRecurring(account, tasks, CALL, "weekly");
 
-    const garden = await testData.quest("Garden");
+    const garden = await testData.grimoire("Garden");
     const starting = await passageNamed(account, garden.id, "Tasks");
     const ideas = await passageNamed(account, garden.id, "Ideas");
     await savedPassage(
       account.id,
       garden.id,
       { name: "Chores", type: "task" },
-      { listId: starting.id },
+      { passageId: starting.id },
     );
     await savePassage(account.id, garden.id, {
       name: "Planting",
@@ -87,7 +92,7 @@ const test = base.extend<{ background: Background }>({
       account.id,
       garden.id,
       { name: "Seeds", type: "tally" },
-      { listId: ideas.id },
+      { passageId: ideas.id },
     );
     await use({ tasks });
   },
@@ -111,12 +116,12 @@ function field(row: Locator): Locator {
   return row.getByRole(...named("textbox", HOME_COPY.taskField));
 }
 
-function passagePage(list: Destination): string {
-  return `/grimoires/${list.questId}?section=${list.id}`;
+function passagePage(passage: Destination): string {
+  return `/grimoires/${passage.grimoireId}?section=${passage.id}`;
 }
 
-test.describe("use_case_home_add_recurring_task", () => {
-  test("adds a weekly task to the default list", {
+test.describe("adding a recurring task on Home", () => {
+  test("adds a weekly task to the default passage", {
     tag: "@keyboard-focus",
   }, async ({ account, background, page }) => {
     await logIn(page, account);

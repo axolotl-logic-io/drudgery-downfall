@@ -1,13 +1,12 @@
 import type { StoryContext } from "@storybook/nextjs-vite";
 import { expect, mocked } from "storybook/test";
-import { signOutAction } from "@/actions/features/accounts/settings.ts";
+import { signOutAction } from "@/actions/features/accounts/settings-actions.ts";
 import { SignOutButtons } from "@/components/features/accounts/sign-out-buttons.tsx";
 import { ACCOUNT_COPY } from "@/copy/features/accounts/account.ts";
 import preview from "../../../../.storybook/preview.tsx";
 
 const meta = preview.meta({
   component: SignOutButtons,
-  tags: ["autodocs"],
 });
 
 export const Default = meta.story({});

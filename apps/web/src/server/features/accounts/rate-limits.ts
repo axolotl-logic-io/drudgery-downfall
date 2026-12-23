@@ -1,6 +1,6 @@
 // The site's rate limits: how many sign-in emails may be asked for, so that
 // no one can flood an inbox or Resend's quota, or keep someone else from
-// signing in; and how many quest invitations a user may send, since each
+// signing in; and how many grimoire invitations a user may send, since each
 // one emails an address the inviter chose.
 //
 // Each limit counts requests under its own key in the rate_limits table,
@@ -13,6 +13,7 @@
 
 import { type SQL, sql } from "drizzle-orm";
 import { INVITATIONS_PER_HOUR } from "@/constants/features/grimoires/grimoires.ts";
+import { MS_PER_MINUTE } from "@/constants/shared/time.ts";
 import type { UserId } from "@/domain/shared/ids.ts";
 import {
   addressAndClientKey,
@@ -21,11 +22,10 @@ import {
   clientKeyOf,
 } from "@/server/features/accounts/rate-limit-keys.ts";
 import { getDb } from "@/server/shared/db/client.ts";
+import { databaseInstant } from "@/server/shared/db/database-clock.ts";
 import { rateLimits } from "@/server/shared/db/tables/rate-limits.ts";
 import { verifications } from "@/server/shared/db/tables/sessions.ts";
 import { withAppErrors } from "@/server/shared/errors/to-app-error.ts";
-
-const MS_PER_MINUTE = 60_000;
 
 interface RateLimit {
   // Requests allowed within one window.
@@ -42,7 +42,7 @@ interface RateLimit {
 const ADDRESS_AND_CLIENT_LIMIT: RateLimit = { requests: 3, windowMinutes: 15 };
 const ADDRESS_LIMIT: RateLimit = { requests: 10, windowMinutes: 15 };
 const CLIENT_LIMIT: RateLimit = { requests: 20, windowMinutes: 60 };
-// Sending quest invitations, counted per inviter across every quest.
+// Sending grimoire invitations, counted per inviter across every grimoire.
 const INVITATION_LIMIT: RateLimit = {
   requests: INVITATIONS_PER_HOUR,
   windowMinutes: 60,
@@ -63,7 +63,7 @@ const INVITER_PREFIX = "quest-invitation:";
 // The latest start of a window that has passed at `now`.
 function passedStart(windowMinutes: number, now: Date): SQL {
   const start = new Date(now.getTime() - windowMinutes * MS_PER_MINUTE);
-  return sql`${start.toISOString()}::timestamptz`;
+  return databaseInstant(start);
 }
 
 interface Counting {
@@ -83,7 +83,7 @@ function counted({ key, limit, now, increment = sql`1`, from }: Counting): SQL {
   const passed = sql`${rateLimits.windowStartedAt} <= ${passedStart(limit.windowMinutes, now)}`;
   return sql`
     insert into ${rateLimits} (key, count, window_started_at)
-    select ${key}, ${increment}, ${now.toISOString()}::timestamptz
+    select ${key}, ${increment}, ${databaseInstant(now)}
     from ${from}
     on conflict (key) do update set
       count = case when ${passed} then excluded.count
@@ -199,7 +199,7 @@ interface InvitationCounting {
   readonly limit: number;
 }
 
-// The parts of the statement that saves a quest invitation that count it
+// The parts of the statement that saves a grimoire invitation that count it
 // against its inviter's limit and delete expired counts.
 function invitationCounting(
   inviter: UserId,

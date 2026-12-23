@@ -7,8 +7,10 @@ import { readEmailOutboxDir, readEmailTransport } from "@/server/shared/env.ts";
 
 // Records that no email was sent to the address. With EMAIL_TRANSPORT
 // "outbox", the note joins the outbox after every email sent before it.
-export async function withholdEmail(to: string): Promise<void> {
+async function withholdEmail(to: string): Promise<void> {
   if (readEmailTransport() === "outbox") {
     await writeWithheldToOutbox(to, readEmailOutboxDir());
   }
 }
+
+export { withholdEmail };

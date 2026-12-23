@@ -4,7 +4,6 @@ import preview from "../../../../.storybook/preview.tsx";
 // A change to health or experience, toned by its kind.
 const meta = preview.meta({
   component: HealthChange,
-  tags: ["autodocs"],
 });
 
 export const Changes = meta.story({

@@ -58,7 +58,7 @@ const SEGMENTED_TAB = "Almanac";
 const FOLDER_TAB = "Chronicle";
 const CONTROLS = [
   ["button", ESSAY_COPY.save],
-  ["button", ESSAY_COPY.notes.delete],
+  ["button", ESSAY_COPY.removeEssay],
   ["button", ESSAY_COPY.cancel],
   ["button", GRIMOIRE_OVERVIEW_COPY.pinned.title],
   ["button", SETTINGS_COPY.heading],
@@ -85,7 +85,7 @@ describe("buttons on touch", () => {
     await render(
       <div>
         <Button variant="primary">{ESSAY_COPY.save}</Button>
-        <Button tone="danger">{ESSAY_COPY.notes.delete}</Button>
+        <Button tone="danger">{ESSAY_COPY.removeEssay}</Button>
         <Button variant="secondary">{ESSAY_COPY.cancel}</Button>
         <Button variant="chip">{GRIMOIRE_OVERVIEW_COPY.pinned.title}</Button>
         <Button variant="icon" icon="settings" label={SETTINGS_COPY.heading} />
@@ -109,15 +109,15 @@ describe("buttons on touch", () => {
           {GRIMOIRE_OVERVIEW_COPY.newPassage.back}
         </BackLink>
         <Tabs.Root value={null}>
-          <TabList appearance="segmented">
-            <Tab appearance="segmented" value="sample">
+          <TabList variant="segmented">
+            <Tab variant="segmented" value="sample">
               {SEGMENTED_TAB}
             </Tab>
           </TabList>
         </Tabs.Root>
         <Tabs.Root value={null}>
-          <TabList appearance="folder">
-            <Tab appearance="folder" value="sample">
+          <TabList variant="folder">
+            <Tab variant="folder" value="sample">
               {FOLDER_TAB}
             </Tab>
           </TabList>

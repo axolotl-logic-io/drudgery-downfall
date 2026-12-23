@@ -1,7 +1,7 @@
 import type { JSX, ReactNode } from "react";
 import { mergeClasses } from "@/components/base/merge-classes.ts";
 
-export function VitalRows({
+function VitalRows({
   children,
   compact = false,
 }: {
@@ -20,7 +20,7 @@ export function VitalRows({
   );
 }
 
-export function VitalLabel({
+function VitalLabel({
   children,
   compact = false,
 }: {
@@ -30,7 +30,7 @@ export function VitalLabel({
   return (
     <span
       className={mergeClasses(
-        "flex items-center gap-2 font-heading text-quest-title whitespace-nowrap",
+        "flex items-center gap-2 font-heading text-grimoire-title whitespace-nowrap",
         compact && "@max-fight-progress:gap-1 @max-fight-progress:text-sm",
       )}
     >
@@ -39,7 +39,7 @@ export function VitalLabel({
   );
 }
 
-export function VitalValue({
+function VitalValue({
   children,
 }: {
   readonly children: ReactNode;
@@ -50,3 +50,5 @@ export function VitalValue({
     </span>
   );
 }
+
+export { VitalLabel, VitalRows, VitalValue };

@@ -89,8 +89,6 @@
       "path": "./lint/stable-browser.grit",
       "includes": [
         "**",
-        // The in-page contract test drives the native rendering APIs directly.
-        "!test/component-integration/stable/in-page.browser.test.tsx",
         // The font kit explicitly registers and verifies each theme's test fonts.
         "!test/component-integration/themes/theme-fonts-test-kit.ts",
         // These verbs implement the stable browser API using the raw API.
@@ -138,12 +136,12 @@
   "files": {
     "ignoreUnknown": true,
     // drizzle/meta is rewritten by drizzle-kit on every generate.
-    "includes": ["**", "!AGENTS.md", "!drizzle/meta", "!design"]
+    "includes": ["**", "!drizzle/meta", "!design"]
   },
   "overrides": [
-    // Biome's type inference doesn't follow these files' type guards, generic
-    // query results, reduce accumulators and ReturnType, so these typed rules
-    // report correct code there. tsc still checks the types.
+    // Biome's type inference doesn't follow these files' type guards and
+    // generic results, so these typed rules report correct code there. tsc
+    // still checks the types.
     {
       "includes": [
         "scripts/development/dev-address.ts",
@@ -196,16 +194,6 @@
       "includes": ["test/support/scratch-directory.mts"],
       "linter": {
         "rules": { "correctness": { "noNodejsModules": "off" } }
-      }
-    },
-    // The subprocess runner owns process creation, output and cleanup.
-    {
-      "includes": ["test/support/subprocess-test-kit.mts"],
-      "linter": {
-        "rules": {
-          "correctness": { "noNodejsModules": "off" },
-          "style": { "noRestrictedImports": "off" }
-        }
       }
     },
     // Subprocess fixtures use the platform's environment variable names.
@@ -313,31 +301,22 @@
       }
     },
 
-    // The site frame uses Tailwind utilities like every other file. These
-    // rules follow imports, so they check only the root layouts' document and
-    // the frame it renders (header, page frame, the site panel, its appearance
-    // choices, notifications, experience feedback and Quick Add).
+    // The site frame uses Tailwind utilities like every other file. This rule
+    // follows imports, so it checks only the root layout's document and the
+    // frame it renders, and reports the utilities it can't see declared.
     {
       "includes": [
         "src/app/layout.tsx",
         "src/components/features/site/page-frame.tsx",
         "src/components/features/site/notification.tsx",
-        "src/components/features/site/page-header.tsx",
-        "src/components/features/site/site-panel.tsx",
         "src/components/features/experience/experience-feedback.tsx",
-        "src/components/features/experience/progress-ring.tsx",
-        "src/components/base/progress-arc.tsx",
-        "src/components/features/appearance/appearance-choices.tsx",
-        "src/components/base/button.tsx",
-        "src/components/base/field.tsx",
         "src/components/base/form-message.tsx",
         "src/components/base/icon.tsx"
       ],
       "linter": {
         "rules": {
           "nursery": {
-            "noUndeclaredClasses": "off",
-            "noUnusedClasses": "off"
+            "noUndeclaredClasses": "off"
           }
         }
       }
@@ -473,14 +452,13 @@
 
     // Everything in scripts/ is a Node command behind a mise task, or a
     // module only those commands and the test configs import: they use
-    // Node's platform APIs and process settings and report on the terminal.
+    // Node's platform APIs and report on the terminal.
     // None is imported by the site.
     {
       "includes": ["scripts/**"],
       "linter": {
         "rules": {
           "correctness": { "noNodejsModules": "off" },
-          "style": { "noProcessEnv": "off" },
           "suspicious": { "noConsole": "off" }
         }
       }

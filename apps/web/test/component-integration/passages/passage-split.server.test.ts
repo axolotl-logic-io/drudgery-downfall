@@ -1,12 +1,12 @@
-// Splitting a list item, against the database:
-// a split replaces a list item with its parts in its place, and Undo puts
-// the item back.
+// Splitting a task, against the database:
+// a split replaces a task with its parts in its place, and Undo puts the task
+// back.
 
 import { describe, expect, test } from "vitest";
 import {
   addInvitee,
   addRemovedMember,
-  sharedQuest,
+  sharedGrimoire,
 } from "../../support/grimoires/grimoire-members-test-kit.ts";
 import { requireTestCondition } from "../../support/test-condition.ts";
 import {
@@ -20,18 +20,22 @@ import {
 } from "../../support/test-database/page-reads-test-kit.ts";
 import { testUser } from "../../support/test-database/user-test-kit.ts";
 
-describe("list split", () => {
-  test("use_case_split_task", async () => {
-    const { owner, member, quest } = await sharedQuest();
+describe("passage split", () => {
+  test("a split puts a task's parts in its place, and Undo and Redo reverse and repeat it", async () => {
+    const { owner, member, grimoire } = await sharedGrimoire();
     const [pending, removed] = await Promise.all([testUser(), testUser()]);
-    await addInvitee(owner, quest.id, pending);
-    await addRemovedMember(owner, quest.id, removed);
-    const { tasks } = await startingPassages(owner.id, quest.id);
-    const listId = tasks.id;
+    await addInvitee(owner, grimoire.id, pending);
+    await addRemovedMember(owner, grimoire.id, removed);
+    const { tasks } = await startingPassages(owner.id, grimoire.id);
+    const passageId = tasks.id;
     const data = testData(owner);
-    const mix = await data.task(quest, "Mix");
-    const shop = await data.task(quest, "Shop for flour and yeast", "weekly");
-    const bake = await data.task(quest, "Bake");
+    const mix = await data.task(grimoire, "Mix");
+    const shop = await data.task(
+      grimoire,
+      "Shop for flour and yeast",
+      "weekly",
+    );
+    const bake = await data.task(grimoire, "Bake");
     const split = {
       kind: "split" as const,
       id: shop.id,
@@ -39,28 +43,33 @@ describe("list split", () => {
     };
     const outsiders = await Promise.all(
       [pending, removed].map((outsider) =>
-        writeAndReadPassage(outsider.id, quest.id, listId, split),
+        writeAndReadPassage(outsider.id, grimoire.id, passageId, split),
       ),
     );
 
-    expect(outsiders.map(({ result }) => result)).toStrictEqual([
+    expect(outsiders.map(({ kind }) => kind)).toStrictEqual([
       "missing",
       "missing",
     ]);
     expect(
       (
-        await writeAndReadPassage(member.id, quest.id, listId, {
+        await writeAndReadPassage(member.id, grimoire.id, passageId, {
           ...split,
           texts: ["Shop for flour", " "],
         })
-      ).result,
+      ).kind,
     ).toBe("invalid-text");
 
-    const saved = await writeAndReadPassage(member.id, quest.id, listId, split);
+    const saved = await writeAndReadPassage(
+      member.id,
+      grimoire.id,
+      passageId,
+      split,
+    );
 
     // The first part keeps the task, and the rest follow it with new numbers,
     // repeating as it does.
-    expect(saved.list?.tasks).toMatchObject([
+    expect(saved.passage?.tasks).toMatchObject([
       { id: mix.id, text: "Mix" },
       { id: shop.id, text: "Shop for flour", taskNumber: shop.taskNumber },
       { text: "Shop for yeast", taskNumber: 4, recurring: true },
@@ -69,54 +78,54 @@ describe("list split", () => {
     ]);
     expect((await readExperience(member.id)).counts.adding).toBe(2);
 
-    const version = saved.list?.version;
+    const version = saved.passage?.version;
     requireTestCondition(version !== undefined, "Missing change version");
 
-    const undone = await writeAndReadPassage(owner.id, quest.id, listId, {
+    const undone = await writeAndReadPassage(owner.id, grimoire.id, passageId, {
       kind: "undo",
       version,
     });
 
-    expect(undone.list?.tasks.map(({ text }) => text)).toStrictEqual([
+    expect(undone.passage?.tasks.map(({ text }) => text)).toStrictEqual([
       "Mix",
       "Shop for flour and yeast",
       "Bake",
     ]);
 
-    const redoVersion = undone.list?.version;
+    const redoVersion = undone.passage?.version;
     requireTestCondition(redoVersion !== undefined, "Missing redo version");
-    const redone = await writeAndReadPassage(owner.id, quest.id, listId, {
+    const redone = await writeAndReadPassage(owner.id, grimoire.id, passageId, {
       kind: "redo",
       version: redoVersion,
     });
 
-    expect(redone.list?.tasks).toStrictEqual(saved.list?.tasks);
+    expect(redone.passage?.tasks).toStrictEqual(saved.passage?.tasks);
     expect((await readExperience(member.id)).counts.adding).toBe(2);
   });
 
-  test("use_case_split_task: Undo keeps a part changed since", async () => {
+  test("a split can't be undone once one of its parts has changed", async () => {
     const owner = await testUser();
-    const quest = await testData(owner).quest();
-    const { tasks } = await startingPassages(owner.id, quest.id);
-    const listId = tasks.id;
-    await writeAndReadPassage(owner.id, quest.id, listId, {
+    const grimoire = await testData(owner).grimoire();
+    const { tasks } = await startingPassages(owner.id, grimoire.id);
+    const passageId = tasks.id;
+    await writeAndReadPassage(owner.id, grimoire.id, passageId, {
       kind: "add",
       text: "Wash and dry",
     });
-    const [wash] = await readTasksNow(owner.id, quest.id, listId);
+    const [wash] = await readTasksNow(owner.id, grimoire.id, passageId);
     requireTestCondition(wash !== undefined, "Missing task");
-    const saved = await writeAndReadPassage(owner.id, quest.id, listId, {
+    const saved = await writeAndReadPassage(owner.id, grimoire.id, passageId, {
       kind: "split",
       id: wash.id,
       texts: ["Wash", "Dry"],
     });
-    const dry = saved.list?.tasks[1];
-    const version = saved.list?.version;
+    const dry = saved.passage?.tasks[1];
+    const version = saved.passage?.version;
     requireTestCondition(
       dry !== undefined && version !== undefined,
       "Missing split",
     );
-    await writeAndReadPassage(owner.id, quest.id, listId, {
+    await writeAndReadPassage(owner.id, grimoire.id, passageId, {
       kind: "check",
       id: dry.id,
       checkedOff: true,
@@ -124,14 +133,16 @@ describe("list split", () => {
 
     expect(
       (
-        await writeAndReadPassage(owner.id, quest.id, listId, {
+        await writeAndReadPassage(owner.id, grimoire.id, passageId, {
           kind: "undo",
           version,
         })
-      ).result,
+      ).kind,
     ).toBe("unchanged");
     expect(
-      (await readTasksNow(owner.id, quest.id, listId)).map(({ text }) => text),
+      (await readTasksNow(owner.id, grimoire.id, passageId)).map(
+        ({ text }) => text,
+      ),
     ).toStrictEqual(["Wash", "Dry"]);
   });
 });

@@ -34,13 +34,15 @@ function CardAction({
   fight,
   reason,
   busy,
-  fightMonster,
+  starting,
+  onFight,
 }: {
   readonly monster: Monster;
   readonly fight: FightInProgress | undefined;
   readonly reason: string | undefined;
   readonly busy: boolean;
-  readonly fightMonster: (() => void) | undefined;
+  readonly starting: boolean;
+  readonly onFight: (() => void) | undefined;
 }): JSX.Element | null {
   const reasonId = useId();
   if (fight?.monster.id === monster.id) {
@@ -53,7 +55,7 @@ function CardAction({
       </p>
     );
   }
-  if (fightMonster === undefined) {
+  if (onFight === undefined) {
     return null;
   }
   const description: string | undefined =
@@ -63,8 +65,9 @@ function CardAction({
       <Button
         aria-describedby={description}
         aria-label={FIGHTS_COPY.fightMonster(monster.name)}
+        busy={starting}
         disabled={busy || reason !== undefined}
-        onClick={fightMonster}
+        onClick={onFight}
         size="sm"
         variant="primary"
       >
@@ -85,23 +88,27 @@ function MonsterCard({
   row: { monster, slayings },
   fight,
   reason,
-  choose,
+  onFight,
   busy,
+  starting,
 }: {
   readonly row: BestiaryRow;
   readonly fight: FightInProgress | undefined;
   readonly reason: string | undefined;
-  readonly choose: ((monster: MonsterId) => void) | undefined;
+  readonly onFight: ((monster: MonsterId) => void) | undefined;
+  // Whether a fight with any monster is being saved.
   readonly busy: boolean;
+  // Whether that fight is with this monster.
+  readonly starting: boolean;
 }): JSX.Element {
   const fighting: FightInProgress | undefined =
     fight?.monster.id === monster.id ? fight : undefined;
   const { busy: fleeing, flee, headingRef } = useFlee(fighting);
   const fightMonster: (() => void) | undefined =
-    choose === undefined
+    onFight === undefined
       ? undefined
       : (): void => {
-          choose(monster.id);
+          onFight(monster.id);
         };
   let label = FIGHTS_COPY.circle(monster.circle);
   let tone: "plain" | "health" = "plain";
@@ -115,7 +122,7 @@ function MonsterCard({
         <FightPortrait
           busy={fleeing}
           canFlee={fighting !== undefined}
-          flee={flee}
+          onFlee={flee}
           monster={monster}
           result={false}
           showStatSheet={true}
@@ -146,9 +153,10 @@ function MonsterCard({
           <CardAction
             busy={busy}
             fight={fight}
-            fightMonster={fightMonster}
+            onFight={fightMonster}
             monster={monster}
             reason={reason}
+            starting={starting}
           />
         </CardBody>
       </Card>
@@ -164,7 +172,7 @@ function LockedCard({ circle }: { readonly circle: number }): JSX.Element {
         <div
           aria-hidden="true"
           className={mergeClasses(
-            "grid place-items-center border-e border-line/50 bg-background",
+            "grid place-items-center border-e border-line-soft bg-background",
             FIGHT_PORTRAIT_STRETCH_CLASSES,
           )}
         >

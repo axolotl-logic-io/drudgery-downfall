@@ -2,19 +2,22 @@
 
 import { eq } from "drizzle-orm";
 import { describe, expect, test } from "vitest";
+import { startCurrentTimerAction } from "@/actions/features/timer/current-timer-actions.ts";
 import { EMPTY_TIMER } from "@/constants/features/timer/timer.ts";
+import { TIMER_COPY } from "@/copy/features/timer/timer.ts";
 import type { CurrentTimer } from "@/domain/features/timer/current-timer.ts";
-import { USER_ID } from "@/domain/shared/ids.ts";
 import { readCurrentTimer } from "@/server/features/timer/current-timer-reads.ts";
 import { startCurrentTimer } from "@/server/features/timer/current-timer-writes.ts";
 import { getDb } from "@/server/shared/db/client.ts";
 import { accountTimers } from "@/server/shared/db/tables/account-timers.ts";
 import { users } from "@/server/shared/db/tables/users.ts";
+import { userIdFixture } from "../../support/id-fixtures.ts";
 import {
   lockAccount,
   writeWhileHeld,
 } from "../../support/test-database/lock-test-kit.ts";
 import { testUser } from "../../support/test-database/user-test-kit.ts";
+import { signIn } from "../test-database/session-test-kit.ts";
 
 const FIRST = { workMinutes: 25, breakMinutes: 5 };
 const SECOND = { workMinutes: 50, breakMinutes: 10 };
@@ -126,7 +129,7 @@ describe("starting a timer", () => {
   });
 
   test("saves nothing for an account that is gone, or that goes meanwhile", async () => {
-    const missing = USER_ID.parse(crypto.randomUUID());
+    const missing = userIdFixture();
     const { id } = await testUser();
 
     await expect(
@@ -143,5 +146,35 @@ describe("starting a timer", () => {
     );
 
     expect(settled).toStrictEqual([{ status: "fulfilled", value: undefined }]);
+  });
+
+  test("answers the page with the saved timer, or with a problem for another account's page", async () => {
+    const user = await testUser();
+    const other = await testUser();
+    await signIn(user);
+
+    const answer = await startCurrentTimerAction({
+      account: user.id,
+      durations: FIRST,
+      global: false,
+    });
+
+    expect(answer).toStrictEqual({
+      kind: "saved",
+      timer: await readCurrentTimer(user.id),
+    });
+    await expect(
+      startCurrentTimerAction({
+        account: other.id,
+        durations: FIRST,
+        global: false,
+      }),
+    ).resolves.toStrictEqual({
+      kind: "problem",
+      text: TIMER_COPY.startFailed,
+    });
+    await expect(readCurrentTimer(other.id)).resolves.toStrictEqual(
+      EMPTY_TIMER,
+    );
   });
 });

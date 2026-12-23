@@ -20,7 +20,7 @@ function rows(
     >
       {order.map((text) => (
         <ReorderableItem
-          className="flex items-center gap-2 border-b border-line/35 py-1"
+          className="flex items-center gap-2 border-b border-line-row py-1"
           id={text}
           key={text}
         >
@@ -63,7 +63,6 @@ function tiles(
 
 const meta = preview.meta({
   component: ReorderableList,
-  tags: ["autodocs"],
   args: { label: "Tasks", className: "", children: null },
 });
 

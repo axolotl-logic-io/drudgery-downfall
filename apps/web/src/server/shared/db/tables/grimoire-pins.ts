@@ -1,7 +1,7 @@
 import { index, integer, pgTable, unique, uuid } from "drizzle-orm/pg-core";
 import type { PassageId } from "../../../../domain/features/passages/passage.ts";
 import type { GrimoireId, UserId } from "../../../../domain/shared/ids.ts";
-import { quests } from "./grimoires.ts";
+import { grimoires } from "./grimoires.ts";
 import { users } from "./users.ts";
 
 const grimoirePins = pgTable(
@@ -11,17 +11,17 @@ const grimoirePins = pgTable(
       .$type<UserId>()
       .notNull()
       .references(() => users.id, { onDelete: "cascade" }),
-    questId: uuid("quest_id")
+    grimoireId: uuid("quest_id")
       .$type<GrimoireId>()
       .notNull()
-      .references(() => quests.id, { onDelete: "cascade" }),
+      .references(() => grimoires.id, { onDelete: "cascade" }),
     position: integer("position").notNull(),
     row: integer("row"),
     shownPassageIds: uuid("shown_list_ids").array().$type<PassageId[]>(),
   },
   (table) => [
-    unique("library_pins_user_quest_unique").on(table.userId, table.questId),
-    index("library_pins_quest_id_idx").on(table.questId),
+    unique("library_pins_user_quest_unique").on(table.userId, table.grimoireId),
+    index("library_pins_quest_id_idx").on(table.grimoireId),
   ],
 );
 

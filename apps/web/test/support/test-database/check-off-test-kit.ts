@@ -31,7 +31,7 @@ function taskIdentity(task: Task): {
 // Saves check-offs in chronological order, with the last showing on the task.
 async function checkOffAt(
   user: User,
-  quest: Grimoire,
+  grimoire: Grimoire,
   task: { readonly id: Task["id"]; readonly number: number },
   ...moments: readonly CheckOff[]
 ): Promise<void> {
@@ -45,7 +45,7 @@ async function checkOffAt(
       userId: user.id,
       event: "checking-off",
       checkOffCadence: moment.cadence,
-      questId: quest.id,
+      grimoireId: grimoire.id,
       source: String(task.number),
       gainedAt: moment.at,
       recordedAt: moment.at,

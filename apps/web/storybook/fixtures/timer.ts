@@ -1,8 +1,8 @@
 import { fn } from "storybook/test";
+import { MS_PER_MINUTE } from "@/constants/shared/time.ts";
 import type { TimerSchedule } from "@/domain/features/timer/schedule.ts";
 import { USER_ID } from "@/domain/shared/ids.ts";
 
-const MINUTE_MS = 60_000;
 const ELAPSED_MINUTES = 8;
 
 // Another account's timer, as a shared timer shows it.
@@ -13,7 +13,7 @@ const SHARED_TIMER_ACCOUNT = USER_ID.parse(
 const SHARED_TIMER_SCHEDULE: TimerSchedule = {
   workMinutes: 25,
   breakMinutes: 5,
-  startMs: Date.now() - ELAPSED_MINUTES * MINUTE_MS,
+  startMs: Date.now() - ELAPSED_MINUTES * MS_PER_MINUTE,
 };
 
 const TRAIL_ACCOUNT = USER_ID.parse("00000000-0000-4000-8000-000000000921");

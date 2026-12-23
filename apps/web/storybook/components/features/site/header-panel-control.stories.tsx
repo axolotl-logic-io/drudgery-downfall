@@ -33,7 +33,6 @@ const HEADER_ROW_CLASS =
 // into that target.
 const meta = preview.meta({
   component: HeaderPanel,
-  tags: ["autodocs"],
   parameters: {
     layout: "fullscreen",
   },
@@ -47,7 +46,7 @@ export const WithSidePanel = meta.story({
     <HeaderPanel>
       <div className={HEADER_ROW_CLASS}>
         <span>Grimoire</span>
-        <HeaderPanelControl className="pointer-events-none absolute inset-y-0 end-0 empty:hidden has-[:is(button[data-side=right])]:w-panel-tab-width" />
+        <HeaderPanelControl className="pointer-events-none absolute inset-y-0 inset-e-0 empty:hidden has-[:is(button[data-side=right])]:w-panel-tab-width" />
       </div>
       <GrimoireSidePanel labels={PANEL_LABELS} panel={PANEL}>
         <div className="rounded-box border border-line bg-field p-6">

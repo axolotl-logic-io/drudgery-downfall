@@ -16,12 +16,11 @@ const CONFLICT: ParagraphConflict = {
 // first: their text, and the choice between the two.
 const meta = preview.meta({
   component: ParagraphConflictPanel,
-  tags: ["autodocs"],
   args: {
     conflict: CONFLICT,
     busy: false,
-    overwrite: fn(),
-    acceptSaved: fn(),
+    onOverwrite: fn(),
+    onAcceptSaved: fn(),
   },
 });
 

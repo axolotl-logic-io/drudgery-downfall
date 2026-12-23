@@ -1,6 +1,7 @@
-import { type ChangeEventHandler, type JSX, useId } from "react";
+import type { ChangeEventHandler, JSX } from "react";
 import { FieldHint } from "@/components/base/field-hint.tsx";
 import { Switch } from "@/components/base/switch.tsx";
+import { useFieldIds } from "@/hooks/shared/use-field-ids.ts";
 
 function SettingChoice({
   name,
@@ -15,22 +16,15 @@ function SettingChoice({
   readonly checked: boolean;
   readonly onChange?: ChangeEventHandler<HTMLInputElement>;
 }): JSX.Element {
-  const id = useId();
-  const hintId = `${id}-hint`;
+  const { hintId, wiring } = useFieldIds({ hint });
   return (
     <div>
       <label
         className="flex min-h-target cursor-pointer items-center justify-between gap-3"
-        htmlFor={id}
+        htmlFor={wiring.id}
       >
         <span>{label}</span>
-        <Switch
-          aria-describedby={hintId}
-          checked={checked}
-          id={id}
-          name={name}
-          onChange={onChange}
-        />
+        <Switch {...wiring} checked={checked} name={name} onChange={onChange} />
       </label>
       <FieldHint id={hintId}>{hint}</FieldHint>
     </div>

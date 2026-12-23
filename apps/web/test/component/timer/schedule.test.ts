@@ -4,6 +4,11 @@
 import { describe, expect, test } from "vitest";
 import { formatRemaining } from "@/components/features/timer/countdown.ts";
 import { LONGEST_MINUTES } from "@/constants/features/timer/timer.ts";
+import {
+  MS_PER_HOUR,
+  MS_PER_MINUTE,
+  MS_PER_SECOND,
+} from "@/constants/shared/time.ts";
 import type { TimerSchedule } from "@/domain/features/timer/schedule.ts";
 import {
   msUntilNextSecond,
@@ -15,8 +20,6 @@ import {
   timerPath,
 } from "@/util/features/timer/timer-path.ts";
 
-const MS_PER_SECOND = 1000;
-const MS_PER_MINUTE = 60_000;
 const T = Date.parse("2026-11-15T09:00:00Z");
 const WORK = 50;
 const BREAK = 10;
@@ -32,7 +35,6 @@ const PARTWAY = 5;
 const CYCLES_IN_THREE_YEARS = 26_280;
 const QUARTER_SECOND_MS = 250;
 const HALF_MINUTE_MS = 30_000;
-const HOUR_MS = 3_600_000;
 
 // The schedule's phase the given minutes after its start.
 function at(
@@ -147,9 +149,9 @@ describe("a timer's period start", () => {
 describe("a timer's countdown", () => {
   test.each([
     { remainingMs: WORK * MS_PER_MINUTE, shown: "50:00" },
-    { remainingMs: 2 * HOUR_MS, shown: "02:00:00" },
+    { remainingMs: 2 * MS_PER_HOUR, shown: "02:00:00" },
     { remainingMs: 60 * MS_PER_MINUTE, shown: "01:00:00" },
-    { remainingMs: HOUR_MS - 1, shown: "01:00:00" },
+    { remainingMs: MS_PER_HOUR - 1, shown: "01:00:00" },
     { remainingMs: 1, shown: "00:01" },
     { remainingMs: 0, shown: "00:00" },
     { remainingMs: -5, shown: "00:00" },

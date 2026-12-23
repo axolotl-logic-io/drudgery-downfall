@@ -1,4 +1,3 @@
-import { formatCount } from "@/copy/shared/count.ts";
 import type { Cadence } from "@/domain/features/streaks/streaks.ts";
 
 interface CadenceWords {
@@ -20,7 +19,7 @@ const WORDS: Readonly<Record<Cadence, CadenceWords>> = {
     label: "Daily",
     one: "day",
     many: "days",
-    heading: "Daily Tasks",
+    heading: "Daily tasks",
     starts: "Resets at midnight",
   },
   weekly: {
@@ -28,7 +27,7 @@ const WORDS: Readonly<Record<Cadence, CadenceWords>> = {
     label: "Weekly",
     one: "week",
     many: "weeks",
-    heading: "Weekly Tasks",
+    heading: "Weekly tasks",
     starts: "Resets Sunday at midnight",
   },
   monthly: {
@@ -36,7 +35,7 @@ const WORDS: Readonly<Record<Cadence, CadenceWords>> = {
     label: "Monthly",
     one: "month",
     many: "months",
-    heading: "Monthly Tasks",
+    heading: "Monthly tasks",
     starts: "Resets the 1st of each month",
   },
 };
@@ -55,9 +54,6 @@ const CADENCE_COPY = {
     return WORDS[cadence].label;
   },
   menu: (choice: string): string => `Repeat: ${choice}`,
-  // A streak's length as a modifier: "3-week streak".
-  streak: (cadence: Cadence, count: number): string =>
-    `${formatCount(count)}-${WORDS[cadence].one} streak`,
   // A week by its Sunday, for screen readers and labels.
   weekOf: (sunday: string): string => `week of ${sunday}`,
 } as const;

@@ -1,6 +1,6 @@
-// Connections to Zotero, and lists added from it, that meet each other in the
-// database: each test holds a row until the writes wait for it, and then lets
-// them go on.
+// Connections to Zotero, and passages added from it, that meet each other in
+// the database: each test holds a row until the writes wait for it, and then
+// lets them go on.
 import { eq } from "drizzle-orm";
 import { describe, expect, test } from "vitest";
 import { PASSAGE_ID } from "@/domain/features/passages/passage.ts";
@@ -41,20 +41,20 @@ async function holdConnection(tx: Transaction, owner: UserId): Promise<void> {
     .for("update");
 }
 
-// The places of the quest's lists, in their order.
+// The places of the grimoire's passages, in their order.
 function placesIn(
-  questId: GrimoireId,
+  grimoireId: GrimoireId,
 ): Promise<{ position: number; pinned: number | null }[]> {
   return getDb()
     .select({ position: passages.position, pinned: passages.pinnedPosition })
     .from(passages)
-    .where(eq(passages.questId, questId))
+    .where(eq(passages.grimoireId, grimoireId))
     .orderBy(passages.position);
 }
 
 describe("new Zotero List passages at the same time", () => {
-  test("two lists take two places, and one name goes to the first", async () => {
-    const { owner, username, questId } = await zoteroGrimoire(
+  test("two passages take two places, and one name goes to the first", async () => {
+    const { owner, username, grimoireId } = await zoteroGrimoire(
       await testUser(),
       { items: TWO_BOOKS },
     );
@@ -64,17 +64,17 @@ describe("new Zotero List passages at the same time", () => {
       ),
     );
     function importFrom(collectionKey = ""): Promise<unknown> {
-      return importZoteroCollection(owner.id, questId, {
+      return importZoteroCollection(owner.id, grimoireId, {
         collectionKey,
         checkable: false,
       });
     }
-    // In a quest with no lists, the first one is pinned.
-    await getDb().delete(passages).where(eq(passages.questId, questId));
+    // In a grimoire with no passages, the first one is pinned.
+    await getDb().delete(passages).where(eq(passages.grimoireId, grimoireId));
 
     const [floods, droughts, again] = await writeWhileHeld(
       async (tx, startWrites) => {
-        await lockGrimoire(tx, questId);
+        await lockGrimoire(tx, grimoireId);
         await startWrites();
       },
       () => importFrom(first),
@@ -89,7 +89,7 @@ describe("new Zotero List passages at the same time", () => {
     expect(again).toMatchObject({
       value: { kind: "name-taken", passageName: "Floods" },
     });
-    await expect(placesIn(questId)).resolves.toStrictEqual([
+    await expect(placesIn(grimoireId)).resolves.toStrictEqual([
       { position: 0, pinned: 0 },
       { position: 1, pinned: null },
     ]);
@@ -97,8 +97,8 @@ describe("new Zotero List passages at the same time", () => {
 });
 
 describe("settings of Zotero Lists at the same time", () => {
-  test("one name goes to the first list, and one list keeps the last settings", async () => {
-    const { owner, username, questId } = await zoteroGrimoire(
+  test("one name goes to the first passage, and one passage keeps the last settings", async () => {
+    const { owner, username, grimoireId } = await zoteroGrimoire(
       await testUser(),
       { items: TWO_BOOKS },
     );
@@ -109,7 +109,7 @@ describe("settings of Zotero Lists at the same time", () => {
           name,
         });
         return PASSAGE_ID.parse(
-          await importZoteroCollection(owner.id, questId, {
+          await importZoteroCollection(owner.id, grimoireId, {
             collectionKey,
             checkable: false,
           }),
@@ -117,20 +117,20 @@ describe("settings of Zotero Lists at the same time", () => {
       }),
     );
     function save(
-      listId: typeof floods,
+      passageId: typeof floods,
       name: string,
       isCheckable: boolean,
     ): Promise<unknown> {
       return saveZoteroPassageSettings(
         owner.id,
-        { questId, listId: PASSAGE_ID.parse(listId) },
+        { grimoireId, passageId: PASSAGE_ID.parse(passageId) },
         { name, checkable: isCheckable },
       );
     }
 
     const [first, second, third] = await writeWhileHeld(
       async (tx, startWrites) => {
-        await lockGrimoire(tx, questId);
+        await lockGrimoire(tx, grimoireId);
         await startWrites();
       },
       () => save(floods, "Rivers", true),
@@ -146,7 +146,7 @@ describe("settings of Zotero Lists at the same time", () => {
       getDb()
         .select({ name: passages.name, checkable: zoteroPassages.checkable })
         .from(passages)
-        .innerJoin(zoteroPassages, eq(zoteroPassages.listId, passages.id))
+        .innerJoin(zoteroPassages, eq(zoteroPassages.passageId, passages.id))
         .where(eq(passages.id, PASSAGE_ID.parse(floods))),
     ).resolves.toStrictEqual([{ name: "Lakes", checkable: false }]);
   });

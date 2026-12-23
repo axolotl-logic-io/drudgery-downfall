@@ -14,19 +14,19 @@ import { getDb } from "@/server/shared/db/client.ts";
 import { grimoireOpenTo } from "@/server/shared/db/owner-scope.ts";
 import { keepRead } from "@/server/shared/db/read-cache.ts";
 import type { Row } from "@/server/shared/db/read-rows.ts";
-import { quests } from "@/server/shared/db/tables/grimoires.ts";
+import { grimoires } from "@/server/shared/db/tables/grimoires.ts";
 import { withAppErrors } from "@/server/shared/errors/to-app-error.ts";
 
-// The fields a Grimoire needs of its quest.
+// The fields a Grimoire needs of its grimoire.
 const GRIMOIRE_FIELDS = {
-  startingContext: quests.startingContext,
-  status: quests.status,
-  id: quests.id,
-  name: quests.name,
-  createdAt: quests.createdAt,
+  startingContext: grimoires.startingContext,
+  status: grimoires.status,
+  id: grimoires.id,
+  name: grimoires.name,
+  createdAt: grimoires.createdAt,
 } as const;
 
-// A row as a quest, as viewer reads it.
+// A row as a grimoire, as viewer reads it.
 function toGrimoire(
   viewer: UserId,
   row: Row<typeof GRIMOIRE_FIELDS> & SharingRow,
@@ -41,30 +41,30 @@ function toGrimoire(
   };
 }
 
-// The quest with this id, or undefined if the id is malformed, unknown or
+// The grimoire with this id, or undefined if the id is malformed, unknown or
 // not open to the user.
 async function getGrimoire(
   user: UserId,
   id: string,
 ): Promise<Grimoire | undefined> {
-  const questId = GRIMOIRE_ID.safeParse(id).data;
-  if (questId === undefined) {
+  const grimoireId = GRIMOIRE_ID.safeParse(id).data;
+  if (grimoireId === undefined) {
     return undefined;
   }
-  return await readGrimoire(user, questId);
+  return await readGrimoire(user, grimoireId);
 }
 
 async function readGrimoire(
   user: UserId,
-  questId: GrimoireId,
+  grimoireId: GrimoireId,
 ): Promise<Grimoire | undefined> {
   "use cache";
-  keepRead(user, [questId]);
+  keepRead(user, [grimoireId]);
   const [row] = await withAppErrors("readGrimoire", () =>
     getDb()
       .select({ ...GRIMOIRE_FIELDS, ...SHARING_COLUMNS })
-      .from(quests)
-      .where(and(eq(quests.id, questId), grimoireOpenTo(user))),
+      .from(grimoires)
+      .where(and(eq(grimoires.id, grimoireId), grimoireOpenTo(user))),
   );
   return row && toGrimoire(user, row);
 }

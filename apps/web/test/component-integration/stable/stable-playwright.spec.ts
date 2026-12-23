@@ -67,7 +67,7 @@ test.describe("stable Playwright helpers", () => {
       <!doctype html>
       <html lang="en">
         <title>${title}</title>
-        <main><h1>Quest Overview</h1></main>
+        <main><h1>Grimoire Overview</h1></main>
       </html>
     `);
     const destination = page.getByRole(...named("heading", DESTINATION));

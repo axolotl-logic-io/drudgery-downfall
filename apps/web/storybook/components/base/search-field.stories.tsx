@@ -12,7 +12,6 @@ function search(value: string, change: (next: string) => void): JSX.Element {
 
 const meta = preview.meta({
   component: SearchField,
-  tags: ["autodocs"],
   args: {
     label: "Search tasks",
     value: "",
@@ -26,8 +25,8 @@ export const WithShortcut = meta.story({
   args: { shortcut: "/" },
 });
 
-export const Grimoires = meta.story({
-  args: { frame: "grimoires", label: "Search grimoires" },
+export const Raised = meta.story({
+  args: { variant: "raised", label: "Search grimoires" },
 });
 
 export const Typing = meta.story({

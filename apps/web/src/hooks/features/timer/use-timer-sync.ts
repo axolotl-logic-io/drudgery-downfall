@@ -1,14 +1,15 @@
 import { useEffect } from "react";
 import { reportAsyncEventFailure } from "@/components/base/async-event.ts";
+import { MS_PER_MINUTE } from "@/constants/shared/time.ts";
 
 const SYNC_INTERVAL_MS = 5000;
-const IDLE_SYNC_INTERVAL_MS = 60_000;
+const IDLE_SYNC_INTERVAL_MS: number = MS_PER_MINUTE;
 
 // Keep an open timer in sync with the account that started it. Poll
 // quickly only while shouldPollQuickly, and never from a hidden tab.
 function useTimerSync(
   path: string | undefined,
-  receive: (data: unknown) => void,
+  onData: (data: unknown) => void,
   shouldPollQuickly = true,
 ): void {
   useEffect((): (() => void) | undefined => {
@@ -28,7 +29,7 @@ function useTimerSync(
         if (response.ok) {
           const data: unknown = await response.json();
           if (!request.signal.aborted) {
-            receive(data);
+            onData(data);
           }
         }
       } catch {
@@ -53,7 +54,7 @@ function useTimerSync(
       document.removeEventListener("visibilitychange", sync);
       globalThis.removeEventListener("focus", sync);
     };
-  }, [path, receive, shouldPollQuickly]);
+  }, [path, onData, shouldPollQuickly]);
 }
 
 export { useTimerSync };

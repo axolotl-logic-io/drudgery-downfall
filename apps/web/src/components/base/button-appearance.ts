@@ -12,8 +12,12 @@ type TextVariant =
   | "cell"
   | "panel-tab";
 
+type ButtonVariant = TextVariant | "icon";
+// The variants that have a look for a control that removes something.
+type DangerVariant = "primary" | "secondary" | "icon" | "link" | "row";
+
 interface ButtonLook {
-  readonly variant?: TextVariant | "icon";
+  readonly variant?: ButtonVariant;
   readonly size?: "sm" | "md" | undefined;
   readonly tone?: "danger" | undefined;
   readonly label?: string | undefined;
@@ -25,7 +29,7 @@ interface ButtonLook {
 
 interface ButtonAppearance {
   readonly className: string;
-  readonly "data-button": TextVariant | "icon";
+  readonly "data-button": ButtonVariant;
   readonly "data-button-size": "sm" | "md" | undefined;
   readonly "aria-label": string | undefined;
   readonly "aria-busy": boolean | undefined;
@@ -48,28 +52,31 @@ const PAPER_SHADOW =
   "not-disabled:not-aria-busy:hover:shadow-[var(--action-paper-edge),var(--action-hover-shadow)]";
 const LEFT_ALIGNED = "w-full justify-start py-1.5 text-start";
 const ROW_HIGHLIGHT =
-  "not-disabled:not-data-disabled:hover:bg-[color-mix(in_oklab,var(--primary)_12%,var(--action-paper))] not-disabled:not-data-disabled:data-highlighted:bg-[color-mix(in_oklab,var(--primary)_12%,var(--action-paper))] not-disabled:not-data-disabled:data-[state=checked]:bg-[color-mix(in_oklab,var(--primary)_12%,var(--action-paper))] not-disabled:not-data-disabled:aria-checked:bg-[color-mix(in_oklab,var(--primary)_12%,var(--action-paper))]";
+  "not-disabled:not-data-disabled:hover:bg-row-highlight not-disabled:not-data-disabled:data-highlighted:bg-row-highlight not-disabled:not-data-disabled:data-[state=checked]:bg-row-highlight not-disabled:not-data-disabled:aria-checked:bg-row-highlight";
 const ITEM = `${LEFT_ALIGNED} px-2 font-body font-normal text-foreground text-sm/[1.35] not-disabled:hover:bg-primary/10 data-[completed=true]:text-muted data-[completed=true]:line-through`;
 
-const VARIANTS: Record<TextVariant | "icon", string> = {
+const VARIANTS: Record<ButtonVariant, string> = {
   primary: `${MOTION} action-fill border-[color-mix(in_oklab,var(--button-fill,var(--action-fill))_72%,var(--shadow))] not-disabled:not-aria-disabled:not-aria-busy:hover:brightness-106 not-disabled:not-aria-disabled:not-aria-busy:hover:shadow-[var(--action-highlight),var(--action-fill-edge),var(--action-hover-shadow)] not-disabled:not-aria-disabled:not-aria-busy:active:brightness-100`,
   secondary: `${MOTION} ${PAPER} ${PAPER_SHADOW} ${SELECTED} shadow-[var(--action-paper-edge),var(--action-shadow)] not-disabled:not-aria-busy:hover:border-primary`,
   icon: `${MOTION} aria-expanded:border-primary aria-expanded:bg-[color-mix(in_oklab,var(--primary)_18%,var(--action-paper))] aria-expanded:text-foreground aria-expanded:shadow-[inset_0_2px_3px_var(--action-edge)] ${PAPER_SHADOW} ${SELECTED} w-target shrink-0 p-0 text-muted not-disabled:not-aria-busy:hover:border-line not-disabled:not-aria-busy:hover:bg-action-paper not-disabled:not-aria-busy:hover:text-action-ink not-disabled:not-aria-busy:active:border-line not-disabled:not-aria-busy:active:bg-action-paper not-disabled:not-aria-busy:active:text-action-ink`,
   link: "min-w-0 px-1 text-action-ink underline underline-offset-4 not-disabled:hover:text-primary not-disabled:hover:decoration-2",
   back: "min-w-0 gap-1 ps-0.5 pe-1.5 font-medium text-muted hover:text-foreground hover:underline",
-  chip: `${MOTION} ${PAPER} rounded-full border-line/70 font-medium shadow-(--action-shadow) not-disabled:not-aria-busy:hover:border-primary aria-pressed:border-primary aria-pressed:bg-primary aria-pressed:text-on-primary data-add:border-dashed data-add:bg-transparent data-add:text-muted data-add:shadow-none`,
+  chip: `${MOTION} ${PAPER} rounded-full border-line-soft font-medium shadow-(--action-shadow) not-disabled:not-aria-busy:hover:border-primary aria-pressed:border-primary aria-pressed:bg-primary aria-pressed:text-on-primary data-add:border-dashed data-add:bg-transparent data-add:text-muted data-add:shadow-none`,
   row: `${LEFT_ALIGNED} ${ROW_HIGHLIGHT} flex gap-2.5 border-0 px-3 font-medium text-action-ink`,
   item: ITEM,
   // Words quoted from somewhere else, in a box marked along its start edge.
-  excerpt: `${ITEM} border-s-2 border-line/50`,
+  excerpt: `${ITEM} border-s-2 border-line-soft`,
   // The tab at the edge of a side panel, which opens and closes it.
   "panel-tab":
     "m-0 h-panel-tab-height w-panel-tab-width shrink-0 cursor-pointer justify-center rounded-none rounded-ee-box border-0 border-line border-e border-b bg-side-panel-surface p-0 ps-(--line-width) text-foreground focus-visible:-outline-offset-(--focus-offset) hover:text-primary data-[side=right]:rounded-ee-none data-[side=right]:rounded-es-box data-[side=right]:border-e-0 data-[side=right]:border-s data-[side=right]:ps-0 data-[side=right]:pe-(--line-width) hover-capable:panel-heading-hover:text-primary",
   cell: "focus-visible:-outline-offset-(--focus-offset) w-full min-w-0 appearance-none p-0 font-body font-medium text-foreground text-sm tabular-nums",
 };
 
-const DANGER: Partial<Record<TextVariant | "icon", string>> = {
+const DANGER: Record<DangerVariant, string> &
+  Partial<Record<ButtonVariant, string>> = {
   primary: "[--button-fill:var(--danger)] [--button-ink:var(--on-danger)]",
+  secondary:
+    "text-danger not-disabled:not-aria-busy:hover:border-danger not-disabled:not-aria-busy:hover:text-danger",
   icon: "not-disabled:not-aria-busy:hover:border-danger not-disabled:not-aria-busy:hover:text-danger not-disabled:not-aria-busy:active:border-danger not-disabled:not-aria-busy:active:text-danger",
   link: "text-danger not-disabled:hover:text-danger",
   row: "text-danger",
@@ -80,7 +87,7 @@ const COMPACT =
 
 // Closes the bottom of the picture or panel it sits under, as wide as it is.
 const ATTACHED =
-  "w-full shrink-0 rounded-t-none border-t-0 px-2 text-sm focus-visible:-outline-offset-2";
+  "w-full shrink-0 rounded-t-none border-t-0 px-2 text-sm focus-visible:-outline-offset-(--focus-offset)";
 
 // Shared styles and accessible state for buttons and links. Icon labels
 // name their control. Callers may choose a tooltip with the title attribute.
@@ -125,5 +132,5 @@ function buttonAppearance({
   };
 }
 
-export type { TextVariant };
+export type { DangerVariant, TextVariant };
 export { BUTTON_BASE, buttonAppearance };

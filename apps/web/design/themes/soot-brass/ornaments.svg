@@ -1,7 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg">
-  <!-- Soot & Brass ornament set. Hand-written geometry by the Soot and
-       Brass thread, 2026-11-17, written by tools/draw_ornaments.py. No
-       third-party artwork. Each symbol is a mask drawn in black; only
+  <!-- Soot & Brass ornament set. Hand-written geometry for this project,
+       2026-11-17. No third-party artwork. Each symbol is a mask drawn in black; only
        opacity counts. data-ink="accent" marks the second ornament ink. -->
 
   <!-- A divider's centre: a quatrefoil in a lozenge between chapter ticks. -->

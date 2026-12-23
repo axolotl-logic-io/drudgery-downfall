@@ -1,7 +1,14 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { type JSX, useEffect, useRef, useState, useTransition } from "react";
+import {
+  type JSX,
+  type ReactNode,
+  useEffect,
+  useRef,
+  useState,
+  useTransition,
+} from "react";
 import { FormStatus } from "@/components/base/form-message.tsx";
 import { SearchField } from "@/components/base/search-field.tsx";
 import { Stack } from "@/components/base/stack.tsx";
@@ -43,21 +50,36 @@ function GrimoiresContent({
   if (browsing !== undefined && browsing !== browsed) {
     setBrowsed(browsing);
   }
+  let status: string | undefined;
+  let isLoading = false;
+  let content: ReactNode = null;
   if (search !== "") {
     if (query !== search || found === undefined) {
-      return <FormStatus>{GRIMOIRES_PAGE_COPY.searching}</FormStatus>;
+      status = GRIMOIRES_PAGE_COPY.searching;
+      isLoading = true;
+    } else if (found.grimoires.length === 0 && found.passages.length === 0) {
+      status = GRIMOIRES_PAGE_COPY.noMatches;
+    } else {
+      content = <GrimoireSearchResults found={found} query={search} />;
     }
-    return <GrimoireSearchResults found={found} query={search} />;
+  } else if (browsed === undefined) {
+    status = GRIMOIRES_PAGE_COPY.loading;
+    isLoading = true;
+  } else {
+    content = (
+      <GrimoiresBrowse
+        entries={browsed.entries}
+        savedPins={browsed.pins}
+        folios={browsed.folios}
+      />
+    );
   }
-  if (browsed === undefined) {
-    return <FormStatus>{GRIMOIRES_PAGE_COPY.loading}</FormStatus>;
-  }
+  // One status stays on the page, so a screen reader hears each change to it.
   return (
-    <GrimoiresBrowse
-      entries={browsed.entries}
-      savedPins={browsed.pins}
-      folios={browsed.folios}
-    />
+    <>
+      <FormStatus icon={isLoading ? "more" : "search"}>{status}</FormStatus>
+      {content}
+    </>
   );
 }
 
@@ -130,7 +152,7 @@ function Grimoires({ browsing, found, query }: GrimoiresProps): JSX.Element {
   return (
     <Stack gap={6}>
       <SearchField
-        frame="grimoires"
+        variant="raised"
         label={GRIMOIRES_PAGE_COPY.search}
         shortcut={GRIMOIRES_PAGE_COPY.shortcut}
         inputRef={fieldRef}

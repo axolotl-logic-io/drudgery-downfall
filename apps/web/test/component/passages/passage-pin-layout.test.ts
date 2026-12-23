@@ -18,8 +18,8 @@ function pins(...ids: readonly PassageId[]): PassagePin[] {
   return ids.map((id) => ({ id, row: null }));
 }
 
-describe("use_case_pin_passages: the pinned order before the server replies", () => {
-  test("pins a list after the others", () => {
+describe("the order of pinned passages before the server replies", () => {
+  test("pins a passage after the others", () => {
     expect(
       withPinChange(pins(TASKS, IDEAS), {
         kind: "pin",
@@ -29,7 +29,7 @@ describe("use_case_pin_passages: the pinned order before the server replies", ()
     ).toStrictEqual(pins(TASKS, IDEAS, QUOTES));
   });
 
-  test("unpins a list and closes its gap", () => {
+  test("unpins a passage and closes its gap", () => {
     expect(
       withPinChange(pins(TASKS, IDEAS, QUOTES), {
         kind: "pin",
@@ -39,7 +39,7 @@ describe("use_case_pin_passages: the pinned order before the server replies", ()
     ).toStrictEqual(pins(TASKS, QUOTES));
   });
 
-  test("leaves the order as it is when the list is already pinned or unpinned", () => {
+  test("leaves the order as it is when the passage is already pinned or unpinned", () => {
     const saved = pins(TASKS, IDEAS);
 
     expect(withPinChange(saved, { kind: "pin", id: IDEAS, pinned: true })).toBe(
@@ -50,7 +50,7 @@ describe("use_case_pin_passages: the pinned order before the server replies", ()
     ).toBe(saved);
   });
 
-  test("moves a pinned list to just before another", () => {
+  test("moves a pinned passage to just before another", () => {
     expect(
       withPinChange(pins(TASKS, IDEAS, QUOTES), {
         kind: "move",
@@ -60,7 +60,7 @@ describe("use_case_pin_passages: the pinned order before the server replies", ()
     ).toStrictEqual(pins(QUOTES, TASKS, IDEAS));
   });
 
-  test("moves a pinned list to the end when there is none after it", () => {
+  test("moves a pinned passage to the end when there is none after it", () => {
     expect(
       withPinChange(pins(TASKS, IDEAS, QUOTES), {
         kind: "move",
@@ -70,7 +70,7 @@ describe("use_case_pin_passages: the pinned order before the server replies", ()
     ).toStrictEqual(pins(IDEAS, QUOTES, TASKS));
   });
 
-  test("won't move a list that isn't pinned, or before one that isn't", () => {
+  test("won't move a passage that isn't pinned, or before one that isn't", () => {
     const saved = pins(TASKS, IDEAS);
 
     expect(
@@ -82,7 +82,7 @@ describe("use_case_pin_passages: the pinned order before the server replies", ()
   });
 });
 
-describe("use_case_pin_passages: tile placements", () => {
+describe("a pinned passage dropped on an edge of another", () => {
   test.each([
     { edge: "above", rows: [[QUOTES], [TASKS, IDEAS], [DATES]] },
     { edge: "below", rows: [[TASKS, IDEAS], [QUOTES], [DATES]] },
@@ -91,7 +91,7 @@ describe("use_case_pin_passages: tile placements", () => {
   ] satisfies readonly {
     readonly edge: import("@/domain/features/passages/passage-pin-layout.ts").PinEdge;
     readonly rows: readonly (readonly PassageId[])[];
-  }[])("places a scroll $edge its target", ({ edge, rows }) => {
+  }[])("places the passage $edge its target", ({ edge, rows }) => {
     const arranged = withPinChange(pins(TASKS, IDEAS, QUOTES, DATES), {
       kind: "move",
       id: QUOTES,

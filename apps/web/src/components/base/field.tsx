@@ -11,14 +11,18 @@ import {
 } from "react";
 import {
   NativeSelect,
+  SelectArrow,
   TextArea,
   TextInput,
 } from "@/components/base/field-control.tsx";
-import { FIELD_CONTROL } from "@/components/base/field-control-classes.ts";
+import {
+  ARROW_CONTROL,
+  FIELD_CONTROL,
+} from "@/components/base/field-control-classes.ts";
 import { FieldHint } from "@/components/base/field-hint.tsx";
 import { Alert } from "@/components/base/form-message.tsx";
-import { Icon } from "@/components/base/icon.tsx";
 import { mergeClasses } from "@/components/base/merge-classes.ts";
+import { POPUP_SURFACE } from "@/components/base/popup-classes.ts";
 import { Stack } from "@/components/base/stack.tsx";
 import { COMBOBOX_COPY } from "@/copy/shared/combobox.ts";
 import {
@@ -46,9 +50,9 @@ function Field({
   wrapperClassName = "",
   ...attributes
 }: FieldProps & { readonly control: ElementType }): JSX.Element {
-  const { hintId, errorId, wiring } = useFieldIds({ label, hint, error });
+  const { hintId, errorId, wiring } = useFieldIds({ hint, error });
   return (
-    <Stack className={mergeClasses("field", wrapperClassName)} gap={2}>
+    <Stack className={wrapperClassName} gap={2}>
       <label className="text-sm font-medium" htmlFor={wiring.id}>
         {label}
       </label>
@@ -104,30 +108,23 @@ function ArrowSelect({
   readonly listLabel: string;
 }): JSX.Element {
   return (
-    <div className="relative">
+    <SelectArrow>
       <SelectControl
-        className={mergeClasses("appearance-none pe-9", className)}
+        className={mergeClasses(ARROW_CONTROL, className)}
         {...select}
         label={listLabel}
       />
-      <Icon
-        className="pointer-events-none absolute end-3 top-1/2 -translate-y-1/2"
-        name="chevron-down"
-        tone="muted"
-      />
-    </div>
+    </SelectArrow>
   );
 }
 
 // A labelled one-line input, such as a name or an email address.
-export function TextField(
-  props: FieldProps & ControlProps<"input">,
-): JSX.Element {
+function TextField(props: FieldProps & ControlProps<"input">): JSX.Element {
   return <Field {...props} control={TextInput} />;
 }
 
-// A labelled multi-line input, such as the quest's memory.
-export function TextAreaField(
+// A labelled multi-line input, such as the grimoire's memory.
+function TextAreaField(
   props: FieldProps & ControlProps<"textarea">,
 ): JSX.Element {
   return <Field {...props} control={TextArea} />;
@@ -135,7 +132,7 @@ export function TextAreaField(
 
 // A labelled browser select menu of fixed options, such as a timer length.
 // The user picks one option and cannot type.
-export function NativeSelectField({
+function NativeSelectField({
   onValueChange,
   ...select
 }: FieldProps &
@@ -152,7 +149,7 @@ export function NativeSelectField({
 
 // A choice of one option from a list. The label names the input and the list
 // it opens, and doesn't show.
-export function SelectControl({
+function SelectControl({
   label,
   options,
   onValueChange,
@@ -168,6 +165,9 @@ export function SelectControl({
   const [popupContainer, setPopupContainer] = useState<HTMLElement | null>(
     null,
   );
+  // The list goes inside the dialog's own box, not beside it as a menu's does.
+  // Focus stays in this input while the list is open, and the dialog must see
+  // a press on the list as a press inside it.
   const setInput = useCallback((element: HTMLInputElement | null): void => {
     setPopupContainer(
       element?.closest<HTMLElement>("dialog, [role=dialog]") ?? null,
@@ -230,7 +230,10 @@ export function SelectControl({
           positionMethod="fixed"
         >
           <Combobox.Popup
-            className="max-h-combobox-options overflow-y-auto rounded-control border border-line bg-surface p-1 text-foreground shadow-control"
+            className={mergeClasses(
+              POPUP_SURFACE,
+              "max-h-combobox-options overflow-y-auto text-foreground",
+            )}
             data-combobox="popup"
           >
             <Combobox.Empty
@@ -245,7 +248,7 @@ export function SelectControl({
                   key={option.value}
                   value={option}
                   disabled={option.disabled}
-                  className="flex min-h-target cursor-default flex-col justify-center rounded-control px-2 py-1 text-sm data-disabled:text-muted data-highlighted:bg-field data-selected:font-semibold"
+                  className="flex min-h-target cursor-default flex-col justify-center rounded-control px-2 py-1 text-sm data-disabled:text-muted data-highlighted:bg-row-highlight data-selected:font-semibold"
                 >
                   <span>{option.label}</span>
                   {option.description !== undefined && (
@@ -263,10 +266,18 @@ export function SelectControl({
   );
 }
 
-// A labelled choice of one option from a list, such as a quest's list.
-export function SelectField(
+// A labelled choice of one option from a list, such as a grimoire's passages.
+function SelectField(
   props: FieldProps & Omit<SelectProps, keyof ControlWiring | "label">,
 ): JSX.Element {
   const labelled = { ...props, listLabel: props.label };
   return <Field {...labelled} control={ArrowSelect} />;
 }
+
+export {
+  NativeSelectField,
+  SelectControl,
+  SelectField,
+  TextAreaField,
+  TextField,
+};

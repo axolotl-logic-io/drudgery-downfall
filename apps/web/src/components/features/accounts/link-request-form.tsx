@@ -42,7 +42,7 @@ function sendFailed(previous: LinkRequestState): LinkRequestState {
 }
 
 // What the status line says: that the request is on its way, then, once
-// taken, to check her email.
+// taken, to check their email.
 function statusOf(
   state: LinkRequestState,
   isPending: boolean,
@@ -57,8 +57,8 @@ function statusOf(
   return "";
 }
 
-// An email-only request form for public login or sign-up.
-export function LinkRequestForm({
+// An email-only request form for signing in or signing up.
+function LinkRequestForm({
   action,
   words,
 }: {
@@ -68,7 +68,7 @@ export function LinkRequestForm({
   ) => Promise<LinkRequestState>;
   readonly words: LinkRequestFormWords;
 }): JSX.Element {
-  const { state, form, pending } = useFormAction(action, IDLE, sendFailed);
+  const { state, form, busy } = useFormAction(action, IDLE, sendFailed);
   const [edited, setEdited] = useState<boolean>(false);
   function edit(): void {
     setEdited(true);
@@ -94,12 +94,14 @@ export function LinkRequestForm({
         type="email"
       />
       {state.kind === "error" && <Alert>{state.message}</Alert>}
-      <Button busy={pending} disabled={pending} type="submit">
+      <Button busy={busy} type="submit">
         {words.send}
       </Button>
       <FormStatus>
-        {edited === false && statusOf(state, pending, words.sending)}
+        {edited === false && statusOf(state, busy, words.sending)}
       </FormStatus>
     </Stack>
   );
 }
+
+export { LinkRequestForm };

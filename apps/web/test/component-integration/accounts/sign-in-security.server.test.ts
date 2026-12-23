@@ -5,7 +5,7 @@
 
 import { eq } from "drizzle-orm";
 import { describe, expect, test } from "vitest";
-import { continueSignInAction } from "@/actions/features/accounts/continue-sign-in.ts";
+import { continueSignInAction } from "@/actions/features/accounts/continue-sign-in-action.ts";
 import { HOME_PATH, SIGN_IN_LINK_PATH } from "@/constants/shared/routes.ts";
 import type { User } from "@/domain/features/accounts/user.ts";
 import { authenticateEmailedLink } from "@/server/features/accounts/authenticate-emailed-link.ts";
@@ -32,7 +32,7 @@ import {
 } from "../../support/test-database/user-test-kit.ts";
 import { emailedInvitationToken } from "../grimoires/grimoire-members-test-kit.ts";
 import { afterTasksDone } from "../test-database/after-test-kit.ts";
-import { testClientAddress } from "../test-database/client-address.ts";
+import { testClientAddress } from "../test-database/client-address-test-kit.ts";
 import { expectRedirect } from "../test-database/navigation-test-kit.ts";
 import { sessionCookies, signIn } from "../test-database/session-test-kit.ts";
 import {
@@ -198,10 +198,10 @@ describe("an invitation's link", () => {
     await expect(getGrimoire(user.id, first.id)).resolves.toBeUndefined();
     await expect(
       getDb()
-        .select({ questId: grimoireInvitations.questId })
+        .select({ grimoireId: grimoireInvitations.grimoireId })
         .from(grimoireInvitations)
         .where(eq(grimoireInvitations.inviteeId, user.id)),
-    ).resolves.toStrictEqual([{ questId: first.id }]);
+    ).resolves.toStrictEqual([{ grimoireId: first.id }]);
   });
 
   test("of a deleted account makes no new one", async () => {
@@ -230,7 +230,7 @@ describe("an invitation's link", () => {
       getDb()
         .select({ userId: grimoireMembers.userId })
         .from(grimoireMembers)
-        .where(eq(grimoireMembers.questId, first.id)),
+        .where(eq(grimoireMembers.grimoireId, first.id)),
     ).resolves.toStrictEqual([{ userId: user.id }]);
   });
 
@@ -247,7 +247,7 @@ describe("an invitation's link", () => {
     await expect(currentUser()).resolves.toBeUndefined();
     await expect(
       authenticateEmailedLink(token, DETAILS, new Date()),
-    ).resolves.toMatchObject({ kind: "authenticated", questId: first.id });
+    ).resolves.toMatchObject({ kind: "authenticated", grimoireId: first.id });
   });
 });
 

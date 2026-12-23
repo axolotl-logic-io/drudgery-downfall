@@ -19,13 +19,13 @@ import { events } from "@/server/shared/db/tables/events.ts";
 import { passages, tasks } from "@/server/shared/db/tables/passages.ts";
 
 const TASK_PASSAGE_FIELDS = {
-  questId: OPEN_GRIMOIRES.columns.id,
+  grimoireId: OPEN_GRIMOIRES.columns.id,
   grimoireName: OPEN_GRIMOIRES.columns.name,
   id: passages.id,
   name: passages.name,
 } as const;
 
-// All task lists in Active quests open to the user.
+// All task passages in Active grimoires open to the user.
 const TASK_PASSAGES_COLUMN: SQL<readonly StreakTaskPassage[]> = readRows(
   TASK_PASSAGE_FIELDS,
   (select) =>
@@ -33,9 +33,11 @@ const TASK_PASSAGES_COLUMN: SQL<readonly StreakTaskPassage[]> = readRows(
       .from(passages)
       .innerJoin(
         OPEN_GRIMOIRES.table,
-        eq(passages.questId, OPEN_GRIMOIRES.columns.id),
+        eq(passages.grimoireId, OPEN_GRIMOIRES.columns.id),
       )
-      .where(and(inActiveGrimoire(passages.questId), eq(passages.type, "task")))
+      .where(
+        and(inActiveGrimoire(passages.grimoireId), eq(passages.type, "task")),
+      )
       .orderBy(
         OPEN_GRIMOIRES.columns.createdAt,
         OPEN_GRIMOIRES.columns.id,
@@ -45,14 +47,14 @@ const TASK_PASSAGES_COLUMN: SQL<readonly StreakTaskPassage[]> = readRows(
 
 const LAST_ADDED_FIELDS = {
   cadence: tasks.cadence,
-  listId: tasks.listId,
+  passageId: tasks.passageId,
 } as const;
 
 type LastAdded = Row<typeof LAST_ADDED_FIELDS>;
 
-// The list of the recurring task that the user added last with each cadence.
-// The adding event identifies who added a task, including in shared quests.
-// A task that moved counts toward its current list.
+// The passage of the recurring task that the user added last with each cadence.
+// The adding event identifies who added a task, including in shared grimoires.
+// A task that moved counts toward its current passage.
 function lastAddedColumn(user: UserId): SQL<readonly LastAdded[]> {
   const lastAdded = new QueryBuilder()
     .selectDistinctOn([tasks.cadence], LAST_ADDED_FIELDS)
@@ -61,7 +63,7 @@ function lastAddedColumn(user: UserId): SQL<readonly LastAdded[]> {
       events,
       and(
         eq(events.source, sql`${tasks.id}::text`),
-        eq(events.questId, tasks.questId),
+        eq(events.grimoireId, tasks.grimoireId),
         eq(events.event, "adding"),
         eventOwnedBy(user),
       ),
@@ -74,8 +76,8 @@ function lastAddedColumn(user: UserId): SQL<readonly LastAdded[]> {
   return readRows(LAST_ADDED_FIELDS, (select) => select.from(lastAdded));
 }
 
-// The task lists and each cadence's default: the list the user last added to,
-// or else the first list.
+// The task passages and each cadence's default: the passage the user last added
+// to, or else the first passage.
 function toStreakTaskPassages(
   choices: readonly StreakTaskPassage[],
   lastAdded: readonly LastAdded[],
@@ -88,9 +90,9 @@ function toStreakTaskPassages(
     defaults.monthly = fallback.id;
   }
   const offered = new Set(choices.map(({ id }) => id));
-  for (const { cadence, listId } of lastAdded) {
-    if (offered.has(listId)) {
-      defaults[cadence] = listId;
+  for (const { cadence, passageId } of lastAdded) {
+    if (offered.has(passageId)) {
+      defaults[cadence] = passageId;
     }
   }
   return { choices, defaults };

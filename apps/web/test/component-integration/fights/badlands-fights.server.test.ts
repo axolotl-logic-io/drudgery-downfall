@@ -3,6 +3,7 @@
 import { describe, expect, test } from "vitest";
 import { readBadlands } from "@/components/features/fights/badlands-reads.ts";
 import type { BadlandsView } from "@/components/features/fights/badlands-view.ts";
+import { MS_PER_HOUR } from "@/constants/shared/time.ts";
 import { EVENT_KIND_WEIGHTS } from "@/data/features/experience/experience.ts";
 import type { Cadence } from "@/domain/features/streaks/streaks.ts";
 import { saveParagraph } from "@/server/features/essays/paragraph-writes.ts";
@@ -29,7 +30,7 @@ import { doesWriteExpireRead } from "../test-database/read-cache-test-kit.ts";
 
 const DAILY: Cadence = "daily";
 
-describe("use_case_badlands_fight", () => {
+describe("a fight in the Badlands", () => {
   test("starting, fleeing and undoing a fight expire the Badlands fight read", async () => {
     const { owner } = await morning();
     function read(): Promise<BadlandsView> {
@@ -98,7 +99,7 @@ describe("use_case_badlands_fight", () => {
 
   test("an uncheck removes an earlier slaying without reopening its slot", async () => {
     const morningGrimoire = await morning();
-    const { owner, quest, floss } = morningGrimoire;
+    const { owner, grimoire, floss } = morningGrimoire;
     await fightingAtFixedInstants(morningGrimoire);
     const moments = Array.from(
       { length: Math.ceil(GLUTTON.hitPoints / 2) },
@@ -110,7 +111,7 @@ describe("use_case_badlands_fight", () => {
     );
     await checkOffAt(
       owner,
-      quest,
+      grimoire,
       { id: floss.id, number: floss.taskNumber ?? 0 },
       ...moments,
     );
@@ -140,15 +141,14 @@ describe("use_case_badlands_fight", () => {
 });
 
 describe("word damage in the Badlands", () => {
-  test("counts only words that raise the quest day's high", async () => {
-    const { owner, quest } = await morning();
+  test("counts only words that raise the grimoire day's high", async () => {
+    const { owner, grimoire } = await morning();
     const monster = fixtureMonster("troglodyte");
-    const address = await testEssay(owner.id, quest.id, "Chapter 2");
+    const address = await testEssay(owner.id, grimoire.id, "Chapter 2");
     const midnight = startOfDate(
       localDate(await testDatabaseTime(), "UTC"),
       "UTC",
     );
-    const hourMs = 3_600_000;
     const firstSaveHour = 9;
     const cutHour = 10;
     const rewriteHour = 11;
@@ -161,7 +161,7 @@ describe("word damage in the Badlands", () => {
       owner.id,
       address,
       { text: "draft ".repeat(initialWords).trim() },
-      new Date(midnight.getTime() + firstSaveHour * hourMs),
+      new Date(midnight.getTime() + firstSaveHour * MS_PER_HOUR),
     );
     requireTestCondition(
       first.kind === "saved" && first.current !== undefined,
@@ -172,7 +172,7 @@ describe("word damage in the Badlands", () => {
       owner.id,
       address,
       { id, version, text: "draft" },
-      new Date(midnight.getTime() + cutHour * hourMs),
+      new Date(midnight.getTime() + cutHour * MS_PER_HOUR),
     );
     requireTestCondition(
       cut.kind === "saved" && cut.current !== undefined,
@@ -182,14 +182,14 @@ describe("word damage in the Badlands", () => {
       owner.id,
       address,
       { id, version: cut.current.version, text: "draft ".repeat(high).trim() },
-      new Date(midnight.getTime() + rewriteHour * hourMs),
+      new Date(midnight.getTime() + rewriteHour * MS_PER_HOUR),
     );
 
     expect(rewrite.kind).toBe("saved");
 
     const { fight } = await readActivity(
       owner.id,
-      new Date(midnight.getTime() + readHour * hourMs),
+      new Date(midnight.getTime() + readHour * MS_PER_HOUR),
     );
     const remainingHitPoints = 11;
 

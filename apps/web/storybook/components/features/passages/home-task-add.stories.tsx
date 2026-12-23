@@ -6,7 +6,6 @@ import { STREAK_PASSAGES } from "../../../fixtures/passages.ts";
 // Home's add button, which adds a task to a streak table.
 const meta = preview.meta({
   component: HomeTaskAdd,
-  tags: ["autodocs"],
   args: {
     passages: STREAK_PASSAGES,
     cadence: "daily",

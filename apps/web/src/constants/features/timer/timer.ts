@@ -60,12 +60,14 @@ const DEFAULT_DURATIONS: TimerDurations = {
 };
 
 // The query that chooses the view for a timer schedule.
-export const TIMER_MODE_PARAM = "mode";
+const TIMER_MODE_PARAM = "mode";
+
 export {
   DEFAULT_DURATIONS,
   EMPTY_TIMER,
   GLOBAL_START_MS,
   LONGEST_MINUTES,
   MENU_MINUTES,
+  TIMER_MODE_PARAM,
   TIMER_PATH,
 };

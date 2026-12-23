@@ -14,7 +14,7 @@ export default function SettingsError({
 }): JSX.Element {
   return (
     <Stack gap={4}>
-      <PageError flush={true} error={error} retry={retry} />
+      <PageError flush={true} error={error} onRetry={retry} />
       <SignOutButtons />
     </Stack>
   );

@@ -11,17 +11,16 @@ import {
 
 const meta = preview.meta({
   component: TaskRow,
-  tags: ["autodocs"],
   args: {
-    item: OPEN_TASK,
-    list: TASKS,
-    run: fn((): Promise<boolean> => Promise.resolve(true)),
+    task: OPEN_TASK,
+    passage: TASKS,
+    onSave: fn((): Promise<boolean> => Promise.resolve(true)),
     busy: false,
     match: "",
     compact: false,
     showNumber: true,
     layout: "rows",
-    showMove: fn(),
+    onOpenMove: fn(),
     onEdit: fn(),
   },
   decorators: [
@@ -35,9 +34,9 @@ const meta = preview.meta({
 
 export const OpenTask = meta.story({});
 
-export const Recurring = meta.story({ args: { item: RECURRING_TASK } });
+export const Recurring = meta.story({ args: { task: RECURRING_TASK } });
 
-export const CheckedOff = meta.story({ args: { item: DONE_TASK } });
+export const CheckedOff = meta.story({ args: { task: DONE_TASK } });
 
 export const Matching = meta.story({ args: { match: "argument" } });
 

@@ -19,6 +19,7 @@ import {
 } from "@/components/features/fights/fight-stats.tsx";
 import type { FightView } from "@/components/features/fights/fight-view.ts";
 import { HealthChange } from "@/components/features/fights/health-change.tsx";
+import { BADLANDS_PATH } from "@/constants/shared/routes.ts";
 import { FIGHTS_COPY } from "@/copy/features/fights/fights.ts";
 import type { FightInProgress } from "@/domain/features/fights/fight.ts";
 import type { FightResult } from "@/domain/features/health/health.ts";
@@ -181,7 +182,7 @@ function FightCardContents({
           result={shown !== undefined}
           canFlee={fight !== undefined}
           busy={busy}
-          flee={flee}
+          onFlee={flee}
         />
       }
       identity={
@@ -228,7 +229,7 @@ function FightCardContents({
       )}
       {fight === undefined && blockers.length === 0 && (
         <Link
-          href="/badlands"
+          href={BADLANDS_PATH}
           {...buttonAppearance({
             className: "self-start text-sm",
             variant: "secondary",

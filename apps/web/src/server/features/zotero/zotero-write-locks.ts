@@ -1,5 +1,5 @@
-// The locks that the owner's writes to a Zotero List passage take: the quest
-// first, then the list, and then its references.
+// The locks that the owner's writes to a Zotero List passage take: the grimoire
+// first, then the passage, and then its references.
 
 import { and, eq, type SQLWrapper, sql } from "drizzle-orm";
 import type { PassageId } from "@/domain/features/passages/passage.ts";
@@ -10,12 +10,12 @@ import {
   zoteroPassageOwnedBy,
 } from "@/server/shared/db/owner-scope.ts";
 import type { Row } from "@/server/shared/db/read-rows.ts";
-import { quests } from "@/server/shared/db/tables/grimoires.ts";
+import { grimoires } from "@/server/shared/db/tables/grimoires.ts";
 import { zoteroPassages } from "@/server/shared/db/tables/zotero.ts";
 
 interface PassageAddress {
-  readonly questId: GrimoireId;
-  readonly listId: PassageId;
+  readonly grimoireId: GrimoireId;
+  readonly passageId: PassageId;
 }
 
 const LOCKED_PASSAGE_FIELDS = {
@@ -26,48 +26,48 @@ const LOCKED_PASSAGE_FIELDS = {
 } as const;
 type LockedPassage = Row<typeof LOCKED_PASSAGE_FIELDS>;
 
-// The query that locks the owner's quest until tx finishes: its id, or no
+// The query that locks the owner's grimoire until tx finishes: its id, or no
 // row when it isn't theirs.
 function lockingOwnedGrimoire(
   tx: Transaction,
   owner: UserId,
-  questId: GrimoireId,
+  grimoireId: GrimoireId,
 ): SQLWrapper & PromiseLike<{ readonly id: string }[]> {
   return tx
-    .select({ id: quests.id })
-    .from(quests)
-    .where(and(eq(quests.id, questId), grimoireOwnedBy(owner)))
+    .select({ id: grimoires.id })
+    .from(grimoires)
+    .where(and(eq(grimoires.id, grimoireId), grimoireOwnedBy(owner)))
     .for("update");
 }
 
-// Locks the owner's quest until tx finishes. "missing" when it isn't theirs.
+// Locks the owner's grimoire until tx finishes. "missing" when it isn't theirs.
 async function lockOwnedGrimoire(
   tx: Transaction,
   owner: UserId,
-  questId: GrimoireId,
+  grimoireId: GrimoireId,
 ): Promise<"locked" | "missing"> {
-  const [quest] = await lockingOwnedGrimoire(tx, owner, questId);
-  if (quest === undefined) {
+  const [grimoire] = await lockingOwnedGrimoire(tx, owner, grimoireId);
+  if (grimoire === undefined) {
     return "missing";
   }
   return "locked";
 }
 
-// Locks the owner's quest, which every change of a list's name locks, and
-// then the list, until tx finishes. Undefined when the list isn't theirs.
+// Locks the owner's grimoire, which every change of a passage's name locks, and
+// then the passage, until tx finishes. Undefined when the passage isn't theirs.
 async function lockOwnedZoteroPassage(
   tx: Transaction,
   owner: UserId,
-  { questId, listId }: PassageAddress,
+  { grimoireId, passageId }: PassageAddress,
 ): Promise<LockedPassage | undefined> {
-  const quest = lockingOwnedGrimoire(tx, owner, questId);
+  const grimoire = lockingOwnedGrimoire(tx, owner, grimoireId);
   const [passage] = await tx
     .select(LOCKED_PASSAGE_FIELDS)
     .from(zoteroPassages)
     .where(
       and(
-        eq(zoteroPassages.listId, listId),
-        sql`${zoteroPassages.questId} = any(array${quest})`,
+        eq(zoteroPassages.passageId, passageId),
+        sql`${zoteroPassages.grimoireId} = any(array${grimoire})`,
         zoteroPassageOwnedBy(owner),
       ),
     )

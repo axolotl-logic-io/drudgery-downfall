@@ -35,7 +35,6 @@ const LAST_TITLE = experienceOf({
 // bar toward the next circle.
 const meta = preview.meta({
   component: ExperienceCard,
-  tags: ["autodocs"],
   args: {
     experience: PARTIAL,
     children: "Ada",

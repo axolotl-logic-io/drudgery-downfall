@@ -23,7 +23,7 @@ function activeTasks(tasks: readonly WatchedTask[]): readonly WatchedTask[] {
   return tasks.filter(({ active }) => active);
 }
 
-// The words saved in active quests on each day.
+// The words saved in active grimoires on each day.
 function wordsByDay(
   words: readonly EssayWords[],
   timeZone: string,
@@ -159,7 +159,7 @@ function midnightDamage(
 }
 
 // Whether a task is not checked off and its current period ends at its
-// quest's next midnight.
+// grimoire's next midnight.
 function isDueTonight(task: WatchedTask, now: Date): boolean {
   if (task.cadence === undefined || task.done) {
     return false;
@@ -168,7 +168,7 @@ function isDueTonight(task: WatchedTask, now: Date): boolean {
   return addPeriods(today, task.cadence, 1) === addDays(today, 1);
 }
 
-// The damage due at the coming midnight, by quest.
+// The damage due at the coming midnight, by grimoire.
 function missedStakes(
   { id: fightId, monster }: FightInProgress,
   tasks: readonly WatchedTask[],
@@ -180,12 +180,12 @@ function missedStakes(
   const due = activeTasks(tasks).filter((task) => isDueTonight(task, now));
   const grouped = new Map<
     GrimoireId,
-    Pick<MissedStake, "quest"> & { readonly tasks: AtStakeTask[] }
+    Pick<MissedStake, "grimoire"> & { readonly tasks: AtStakeTask[] }
   >();
-  for (const { quest, text, list } of due) {
-    const group = grouped.get(quest.id) ?? { quest, tasks: [] };
-    group.tasks.push({ text, list });
-    grouped.set(quest.id, group);
+  for (const { grimoire, text, passage } of due) {
+    const group = grouped.get(grimoire.id) ?? { grimoire, tasks: [] };
+    group.tasks.push({ text, passage });
+    grouped.set(grimoire.id, group);
   }
   return [...grouped.values()].map((group) => ({
     ...group,

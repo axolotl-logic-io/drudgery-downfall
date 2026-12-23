@@ -40,8 +40,8 @@ function willFieldHandleEscape(target: EventTarget | null): boolean {
 // A modal form with a supplied trigger.
 // Focus stays inside while open and returns to the trigger on close.
 // With a null trigger, callers control open and can place focus using
-// onOpenAutoFocus and onCloseAutoFocus.
-export function FormDialog({
+// initialFocus and finalFocus.
+function FormDialog({
   title,
   sheet,
   wide,
@@ -52,8 +52,8 @@ export function FormDialog({
   trigger,
   open,
   onOpenChange,
-  onOpenAutoFocus,
-  onCloseAutoFocus,
+  initialFocus,
+  finalFocus,
 }: {
   title: string;
   sheet?: boolean;
@@ -65,12 +65,10 @@ export function FormDialog({
   trigger: ReactNode;
   open?: boolean | undefined;
   onOpenChange?: ((open: boolean) => void) | undefined;
-  onOpenAutoFocus?:
+  initialFocus?:
     | ((popup: HTMLDivElement) => boolean | HTMLElement | null | undefined)
     | undefined;
-  onCloseAutoFocus?:
-    | (() => boolean | HTMLElement | null | undefined)
-    | undefined;
+  finalFocus?: (() => boolean | HTMLElement | null | undefined) | undefined;
 }): JSX.Element {
   const { triggerRef, container, changeOpen } = useDialogPortal(onOpenChange);
   function handleOpenChange(
@@ -113,8 +111,8 @@ export function FormDialog({
           sheet={sheet}
           wide={wide}
           onFocusCapture={revealFocusedControl}
-          focusPopup={onOpenAutoFocus}
-          finalFocus={onCloseAutoFocus}
+          initialFocus={initialFocus}
+          finalFocus={finalFocus}
         >
           {children}
         </DialogSurface>
@@ -122,3 +120,5 @@ export function FormDialog({
     </Dialog.Root>
   );
 }
+
+export { FormDialog };

@@ -1,4 +1,4 @@
-import type { QuickAddGrimoire } from "@/domain/features/passages/quick-add.ts";
+import type { QuickAddGrimoire } from "@/domain/features/quick-add/quick-add.ts";
 
 // The grimoires Quick Add offers in its stories.
 const GRIMOIRES: readonly QuickAddGrimoire[] = [

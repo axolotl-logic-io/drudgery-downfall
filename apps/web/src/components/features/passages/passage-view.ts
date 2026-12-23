@@ -8,8 +8,8 @@ import type { TallyGrimoire } from "@/domain/features/tallies/tally.ts";
 import type { GrimoireId } from "@/domain/shared/ids.ts";
 
 interface PassageData {
-  readonly questId: GrimoireId;
-  readonly list: Passage;
+  readonly grimoireId: GrimoireId;
+  readonly passage: Passage;
   readonly contents: readonly Task[];
   readonly moveGrimoires: readonly MoveGrimoire[];
   readonly tallies?: TallyGrimoire | undefined;
@@ -20,8 +20,8 @@ type PassageView =
   | { readonly view: "page" }
   | {
       readonly view: "grimoires";
-      // The section's name, which tells it from another quest's list of the
-      // same name on the Grimoires page.
+      // The section's name, which tells it from another grimoire's passage of
+      // the same name on the Grimoires page.
       readonly label: string;
       readonly heading?: boolean;
       readonly className?: string;

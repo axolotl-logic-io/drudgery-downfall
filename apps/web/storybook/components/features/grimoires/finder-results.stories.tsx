@@ -18,7 +18,6 @@ const RESULTS = [
 
 const meta = preview.meta({
   component: FinderRow,
-  tags: ["autodocs"],
 });
 
 export const Rows = meta.story({

@@ -1,4 +1,4 @@
-// A quest with a recurring task, its check-off history, and the instants the
+// A grimoire with a recurring task, its check-off history, and the instants the
 // streak tests read it at.
 import { eq } from "drizzle-orm";
 import type { User } from "@/domain/features/accounts/user.ts";
@@ -24,47 +24,47 @@ import { testUser } from "../../support/test-database/user-test-kit.ts";
 
 interface Morning {
   readonly owner: User;
-  readonly quest: Grimoire;
+  readonly grimoire: Grimoire;
   readonly tasksPassage: Passage;
   readonly stretch: Task;
   readonly water: Task;
 }
 
-// The owner's quest with two tasks: Stretch, recurring with the cadence,
+// The owner's grimoire with two tasks: Stretch, recurring with the cadence,
 // daily unless given, and Water, a one-off.
 async function morningTasks(cadence: Cadence = "daily"): Promise<Morning> {
   const owner = await testUser();
-  const quest = await testData(owner).quest("Morning");
-  const { tasks: tasksPassage } = await startingPassages(owner.id, quest.id);
+  const grimoire = await testData(owner).grimoire("Morning");
+  const { tasks: tasksPassage } = await startingPassages(owner.id, grimoire.id);
   // Added one after the other, so Stretch takes the first task number.
-  await writePassageContents(owner.id, quest.id, tasksPassage.id, {
+  await writePassageContents(owner.id, grimoire.id, tasksPassage.id, {
     kind: "add",
     text: "Stretch",
     cadence,
   });
-  await writePassageContents(owner.id, quest.id, tasksPassage.id, {
+  await writePassageContents(owner.id, grimoire.id, tasksPassage.id, {
     kind: "add",
     text: "Water the plants",
   });
   const [stretch, water] = await readTasksNow(
     owner.id,
-    quest.id,
+    grimoire.id,
     tasksPassage.id,
   );
   if (stretch === undefined || water === undefined) {
     throw new Error("The tasks were not saved");
   }
-  return { owner, quest, tasksPassage, stretch, water };
+  return { owner, grimoire, tasksPassage, stretch, water };
 }
 
-// The owner's quest with two tasks checked off today: Stretch, recurring
+// The owner's grimoire with two tasks checked off today: Stretch, recurring
 // with the cadence, daily unless given, and Water, a one-off.
 async function morning(cadence: Cadence = "daily"): Promise<Morning> {
   const found = await morningTasks(cadence);
-  const { owner, quest, tasksPassage, stretch, water } = found;
+  const { owner, grimoire, tasksPassage, stretch, water } = found;
   await Promise.all(
     [stretch, water].map(({ id }) =>
-      writePassageContents(owner.id, quest.id, tasksPassage.id, {
+      writePassageContents(owner.id, grimoire.id, tasksPassage.id, {
         kind: "check",
         id,
         checkedOff: true,
@@ -74,56 +74,56 @@ async function morning(cadence: Cadence = "daily"): Promise<Morning> {
   return found;
 }
 
-// The quest's tasks, in the owner's time zone, as though added at the
+// The grimoire's tasks, in the owner's time zone, as though added at the
 // moment.
-async function addedAt(quest: Grimoire, moment: Date): Promise<void> {
+async function addedAt(grimoire: Grimoire, moment: Date): Promise<void> {
   await getDb()
     .update(tasks)
     .set({ createdAt: moment })
-    .where(eq(tasks.questId, quest.id));
+    .where(eq(tasks.grimoireId, grimoire.id));
 }
 
-// The quest as Home's table of streaks shows it to user at the instant now,
+// The grimoire as Home's table of streaks shows it to user at the instant now,
 // or undefined when it has no recurring task or isn't open to them.
 async function streakGrimoireOf(
   user: User,
-  quest: Grimoire,
+  grimoire: Grimoire,
   now: Date,
 ): Promise<StreakGrimoire | undefined> {
   const read = await readStreakGrimoires(user.id, now);
-  return read.find((each) => each.quest.id === quest.id);
+  return read.find((each) => each.grimoire.id === grimoire.id);
 }
 
-// The quest's check-off history as user reads it at the instant now.
+// The grimoire's check-off history as user reads it at the instant now.
 async function historyOf(
   user: User,
-  quest: Grimoire,
+  grimoire: Grimoire,
   now: Date,
 ): Promise<TaskHistory | undefined> {
-  return (await streakGrimoireOf(user, quest, now))?.history;
+  return (await streakGrimoireOf(user, grimoire, now))?.history;
 }
 
-// The quest's recurring tasks as Home shows them to user at the instant now.
+// The grimoire's recurring tasks as Home shows them to user at the instant now.
 async function recurringTasksOf(
   user: User,
-  quest: Grimoire,
+  grimoire: Grimoire,
   now: Date,
 ): Promise<readonly TrackedTask[]> {
-  return (await streakGrimoireOf(user, quest, now))?.tasks ?? [];
+  return (await streakGrimoireOf(user, grimoire, now))?.tasks ?? [];
 }
 
 // Stretch's check-off dates and today in the owner's time zone, and
 // whether it is done, read at the instant now.
 async function streakAt(
   owner: User,
-  quest: Grimoire,
+  grimoire: Grimoire,
   now: Date,
 ): Promise<{
   readonly today: string | undefined;
   readonly dates: readonly string[] | undefined;
   readonly done: boolean | undefined;
 }> {
-  const read = await streakGrimoireOf(owner, quest, now);
+  const read = await streakGrimoireOf(owner, grimoire, now);
   const [stretch] = read?.tasks ?? [];
   return {
     today: read?.history.today,
@@ -134,7 +134,6 @@ async function streakAt(
   };
 }
 
-const DAY_MS = 86_400_000;
 // When the tasks of the streaks below were added, well before any instant
 // they are read at.
 const ADDED = new Date("2025-12-01T00:00:00Z");
@@ -158,15 +157,15 @@ const NEW_YORK_MONDAY = new Date("2026-03-09T04:00:00Z");
 const THURSDAY = 4;
 const SATURDAY = 6;
 
-// The dates of a task's check-offs in the quest's history, read at the
+// The dates of a task's check-offs in the grimoire's history, read at the
 // instant now, NOW unless given.
 async function checkOffDates(
   owner: User,
-  quest: Grimoire,
+  grimoire: Grimoire,
   number: number,
   now: Date = NOW,
 ): Promise<readonly string[] | undefined> {
-  const history = await historyOf(owner, quest, now);
+  const history = await historyOf(owner, grimoire, now);
   return history?.checkOffs.find((each) => each.number === number)?.dates;
 }
 
@@ -175,7 +174,6 @@ export {
   ADDED,
   addedAt,
   checkOffDates,
-  DAY_MS,
   historyOf,
   KIRITIMATI,
   KIRITIMATI_MIDNIGHT,

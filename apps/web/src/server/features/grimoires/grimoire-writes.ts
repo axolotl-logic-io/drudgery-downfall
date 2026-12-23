@@ -1,8 +1,8 @@
-// Quests, stored in Postgres. A quest is open to its owner and its accepted
-// members (src/server/shared/db/owner-scope.ts): every function takes the
-// acting user first and changes only quests open to them. An id from outside
-// the code, such as a route parameter, is looked up as a string; anything
-// malformed, unknown or another user's is not found.
+// Grimoires, stored in Postgres. A grimoire is open to its owner and its
+// accepted members (src/server/shared/db/owner-scope.ts): every function takes
+// the acting user first and changes only grimoires open to them. An id from
+// outside the code, such as a route parameter, is looked up as a string;
+// anything malformed, unknown or another user's is not found.
 
 import { and, eq } from "drizzle-orm";
 import type { Grimoire } from "@/domain/features/grimoires/grimoire.ts";
@@ -22,15 +22,15 @@ import { getDb } from "@/server/shared/db/client.ts";
 import { lockGrimoires } from "@/server/shared/db/grimoire-write-lock.ts";
 import { grimoireOpenTo } from "@/server/shared/db/owner-scope.ts";
 import { expireReads } from "@/server/shared/db/read-cache.ts";
-import { quests } from "@/server/shared/db/tables/grimoires.ts";
+import { grimoires } from "@/server/shared/db/tables/grimoires.ts";
 import { writeTransaction } from "@/server/shared/db/write-transaction.ts";
 import { withAppErrors } from "@/server/shared/errors/to-app-error.ts";
 
 const UUID_HASH =
   /^(?<first>[\da-f]{8})(?<second>[\da-f]{4}).(?<version>[\da-f]{3}).(?<variant>[\da-f]{3})(?<last>[\da-f]{12}).*$/u;
 
-// Assign the same UUIDv8 to every retry of this owner's submission so
-// the primary key prevents a retry from creating another quest.
+// Assign the same UUIDv8 to every retry of this owner's submission so the
+// primary key prevents a retry from creating another grimoire.
 async function submittedGrimoireId(
   owner: UserId,
   submissionId: string,
@@ -46,8 +46,8 @@ async function submittedGrimoireId(
   );
 }
 
-// Starts an empty quest, once per submission. A quest that already has the
-// submission's id is left alone, and none is made.
+// Starts an empty grimoire, once per submission. A grimoire that already has
+// the submission's id is left alone, and none is made.
 async function startGrimoire(
   owner: UserId,
   name: GrimoireName,
@@ -59,16 +59,16 @@ async function startGrimoire(
   const id = await submittedGrimoireId(owner, submissionId);
   const [created] = await withAppErrors("startGrimoire", () =>
     getDb()
-      .insert(quests)
+      .insert(grimoires)
       .values({ id, startingContext, userId: owner, name })
-      .onConflictDoNothing({ target: quests.id })
+      .onConflictDoNothing({ target: grimoires.id })
       .returning(GRIMOIRE_FIELDS),
   );
   if (created === undefined) {
     return undefined;
   }
   expireReads({ accounts: [owner] });
-  // A new quest is its owner's own, with no members yet.
+  // A new grimoire is its owner's own, with no members yet.
   return toGrimoire(owner, {
     ...created,
     ownerId: owner,
@@ -77,28 +77,30 @@ async function startGrimoire(
   });
 }
 
-// The owner or a member can rename a quest. An unknown or inaccessible id
-// is "missing" and changes nothing.
+// The owner or a member can rename a grimoire. An unknown or inaccessible id is
+// "missing" and changes nothing.
 async function renameGrimoire(
-  owner: UserId,
+  user: UserId,
   id: GrimoireId,
   name: GrimoireName,
 ): Promise<"saved" | "missing"> {
   const renamed = await withAppErrors("renameGrimoire", () =>
     getDb()
-      .update(quests)
+      .update(grimoires)
       .set({ name })
-      .where(and(eq(quests.id, id), grimoireOpenTo(owner)))
-      .returning({ id: quests.id }),
+      .where(and(eq(grimoires.id, id), grimoireOpenTo(user)))
+      .returning({ id: grimoires.id }),
   );
   if (renamed.length === 0) {
+    // The user's reads stay, because the settings dialog is open with the name
+    // they wrote, and a refresh would take it away with the page.
     return "missing";
   }
-  expireReads({ accounts: [owner], quests: [id] });
+  expireReads({ accounts: [user], grimoires: [id] });
   return "saved";
 }
 
-// Deletes or restores an open quest, keeping its contents and membership.
+// Deletes or restores an open grimoire, keeping its contents and membership.
 async function changeGrimoireStatus(
   user: UserId,
   id: GrimoireId,
@@ -112,10 +114,10 @@ async function changeGrimoireStatus(
       }
       // Recheck membership after obtaining the lock used by member removal.
       const updated = await tx
-        .update(quests)
+        .update(grimoires)
         .set({ status })
-        .where(and(eq(quests.id, id), grimoireOpenTo(user)))
-        .returning({ id: quests.id });
+        .where(and(eq(grimoires.id, id), grimoireOpenTo(user)))
+        .returning({ id: grimoires.id });
       if (updated.length === 0) {
         return "missing";
       }
@@ -123,7 +125,10 @@ async function changeGrimoireStatus(
     },
   );
   if (outcome === "saved") {
-    expireReads({ accounts: [user], quests: [id] });
+    expireReads({ accounts: [user], grimoires: [id] });
+  } else {
+    // The grimoire is no longer open to the user, so their page is out of date.
+    expireReads({ accounts: [user] });
   }
   return outcome;
 }

@@ -15,7 +15,7 @@ function serverTheme(): Theme {
 
 // The browser's theme, kept current as it changes. A Timer link can change
 // what the page shows while the picker edits this.
-export function useThemeChoice(): Theme {
+function useThemeChoice(): Theme {
   const theme = useSyncExternalStore(
     subscribeToThemeChoice,
     readPreferredTheme,
@@ -23,3 +23,5 @@ export function useThemeChoice(): Theme {
   );
   return findTheme(theme) ?? DEFAULT_THEME;
 }
+
+export { useThemeChoice };

@@ -5,7 +5,6 @@ import { StoryState } from "../../fixtures/story-state.tsx";
 
 const meta = preview.meta({
   component: SidePanel,
-  tags: ["autodocs"],
   parameters: { layout: "fullscreen" },
 });
 

@@ -15,7 +15,7 @@ import type { UserId } from "@/domain/shared/ids.ts";
 import { passageOpenTo } from "@/server/shared/db/owner-scope.ts";
 import { readRows } from "@/server/shared/db/read-rows.ts";
 import type { essayCitations } from "@/server/shared/db/tables/essays.ts";
-import { quests } from "@/server/shared/db/tables/grimoires.ts";
+import { grimoires } from "@/server/shared/db/tables/grimoires.ts";
 import { passages } from "@/server/shared/db/tables/passages.ts";
 import {
   zoteroPassages,
@@ -61,7 +61,7 @@ function citationCollectionsColumn(
   const references = readRows(CITATION_REFERENCE_FIELDS, (select) =>
     select
       .from(zoteroReferences)
-      .where(eq(zoteroReferences.listId, passages.id))
+      .where(eq(zoteroReferences.passageId, passages.id))
       .orderBy(zoteroReferences.position, zoteroReferences.id),
   );
   return readRows(
@@ -69,8 +69,8 @@ function citationCollectionsColumn(
     (select) =>
       select
         .from(passages)
-        .innerJoin(zoteroPassages, eq(zoteroPassages.listId, passages.id))
-        .where(and(eq(passages.questId, quests.id), passageOpenTo(user)))
+        .innerJoin(zoteroPassages, eq(zoteroPassages.passageId, passages.id))
+        .where(and(eq(passages.grimoireId, grimoires.id), passageOpenTo(user)))
         .orderBy(passages.name, passages.id),
   );
 }

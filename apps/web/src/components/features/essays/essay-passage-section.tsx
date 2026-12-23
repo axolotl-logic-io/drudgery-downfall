@@ -2,6 +2,7 @@
 
 import type { Route } from "next";
 import type { JSX } from "react";
+import { EmptyText } from "@/components/base/form-message.tsx";
 import type { PinChanger } from "@/components/features/passages/passage-summary.ts";
 import { PinnedPassageCard } from "@/components/features/passages/pinned-passage-card.tsx";
 import { ESSAY_COPY } from "@/copy/features/essays/essay.ts";
@@ -22,28 +23,28 @@ function keyedSections(
   });
 }
 
-// A pinned essay on the quest's Overview: its heading row, with its word
+// A pinned essay on the grimoire's Overview: its heading row, with its word
 // count, and the names of its outline's top sections, in order.
 function EssayPassageSection({
-  list,
+  passage,
   href,
   essay,
   onPin,
 }: {
-  readonly list: Passage;
+  readonly passage: Passage;
   readonly href: Route;
   readonly essay: ReturnType<typeof outlineSummary>;
   readonly onPin: PinChanger;
 }): JSX.Element {
   return (
     <PinnedPassageCard
-      list={list}
+      passage={passage}
       href={href}
       size={ESSAY_COPY.words(essay.words)}
       onPin={onPin}
     >
       {essay.sections.length === 0 && essay.paragraphs === 0 && (
-        <p className="py-2 text-sm text-muted">{ESSAY_COPY.pinnedEmpty}</p>
+        <EmptyText className="my-2">{ESSAY_COPY.pinnedEmpty}</EmptyText>
       )}
       {essay.sections.length > 0 && (
         <ol

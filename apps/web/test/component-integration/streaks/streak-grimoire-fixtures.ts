@@ -1,4 +1,4 @@
-// A quest's streaks as Home reads them: today is 2026-11-24 in UTC, and two
+// A grimoire's streaks as Home reads them: today is 2026-11-24 in UTC, and two
 // recurring tasks, one done today and one with a long name, added on
 // 2026-11-19, so earlier dates are before it was added.
 import { PASSAGE_ID } from "@/domain/features/passages/passage.ts";
@@ -14,7 +14,7 @@ const STRETCH_ID = TASK_ID.parse("5d0f43d4-4b0c-4cb5-9d5c-3a8f3e1c0b21");
 const SKETCH_ID = TASK_ID.parse("8b2e6f1a-0c4d-4e3b-9a7f-1d2c3b4a5e6f");
 
 const STREAK_GRIMOIRE = {
-  quest: {
+  grimoire: {
     id: grimoireIdFixture("6f1c2a8e-3b4d-4e5f-8a9b-0c1d2e3f4a5b"),
     name: "Morning practice",
   },

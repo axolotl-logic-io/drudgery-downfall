@@ -13,22 +13,22 @@ import { testUser } from "../../support/test-database/user-test-kit.ts";
 // passage after it.
 async function taskChanges(): Promise<{
   readonly owner: User;
-  readonly quest: Grimoire;
-  readonly listId: PassageId;
+  readonly grimoire: Grimoire;
+  readonly passageId: PassageId;
   readonly change: (
     body: Parameters<typeof writeAndReadPassage>[3],
   ) => ReturnType<typeof writeAndReadPassage>;
 }> {
   const owner = await testUser();
-  const quest = await testData(owner).quest();
-  const { tasks } = await startingPassages(owner.id, quest.id);
-  const { id: listId } = tasks;
+  const grimoire = await testData(owner).grimoire();
+  const { tasks } = await startingPassages(owner.id, grimoire.id);
+  const { id: passageId } = tasks;
   function change(
     body: Parameters<typeof writeAndReadPassage>[3],
   ): ReturnType<typeof writeAndReadPassage> {
-    return writeAndReadPassage(owner.id, quest.id, listId, body);
+    return writeAndReadPassage(owner.id, grimoire.id, passageId, body);
   }
-  return { owner, quest, listId, change };
+  return { owner, grimoire, passageId, change };
 }
 
 export { taskChanges };

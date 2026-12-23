@@ -1,5 +1,6 @@
 import type { MetadataRoute } from "next";
 import { APP_COLORS, APP_ICONS } from "@/components/features/site/web-app.ts";
+import { HOME_PATH } from "@/constants/shared/routes.ts";
 import { SITE_COPY } from "@/copy/shared/site.ts";
 
 // The PNG icon a phone shows for the app at its size.
@@ -23,9 +24,9 @@ export default function manifest(): MetadataRoute.Manifest {
     name: SITE_COPY.name,
     short_name: SITE_COPY.name,
     description: SITE_COPY.tagline,
-    id: "/",
-    start_url: "/",
-    scope: "/",
+    id: HOME_PATH,
+    start_url: HOME_PATH,
+    scope: HOME_PATH,
     display: "standalone",
     background_color: APP_COLORS.lightBackground,
     theme_color: APP_COLORS.lightBackground,

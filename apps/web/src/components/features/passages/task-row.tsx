@@ -21,30 +21,30 @@ import {
 } from "@/components/features/passages/compact-task-row.tsx";
 import { SplitDialog } from "@/components/features/passages/split-dialog.tsx";
 import { TallyCard } from "@/components/features/tallies/tally-card.tsx";
-import { EDITABLE_LIST_COPY } from "@/copy/features/passages/editable-list.ts";
 import { PASSAGES_COPY } from "@/copy/features/passages/passages.ts";
+import { TASK_EDIT_COPY } from "@/copy/features/passages/task-edit.ts";
 import type { Passage } from "@/domain/features/passages/passage.ts";
 import type { Task, TaskChange } from "@/domain/features/passages/task.ts";
-import type { ItemMove } from "@/hooks/features/passages/use-item-move.ts";
+import type { TaskMove } from "@/hooks/features/passages/use-task-move.ts";
 import type { TallyOf } from "@/hooks/features/tallies/use-tally-cards.ts";
 
 interface TaskActionsProps {
-  readonly item: Task;
-  readonly run: (change: TaskChange) => Promise<boolean>;
+  readonly task: Task;
+  readonly onSave: (change: TaskChange) => Promise<boolean>;
   readonly busy: boolean;
-  readonly showMove: ItemMove["show"];
-  readonly onEdit: (item: Task, opener: HTMLElement) => void;
+  readonly onOpenMove: TaskMove["show"];
+  readonly onEdit: (task: Task, opener: HTMLElement) => void;
 }
 
 // A task's menu, and the Split dialog that it opens.
 function TaskActions({
-  item,
-  run,
+  task,
+  onSave,
   busy,
-  showMove,
+  onOpenMove,
   onEdit,
 }: TaskActionsProps): JSX.Element {
-  const { id, text, checkedOff, taskNumber } = item;
+  const { id, text, checkedOff, taskNumber } = task;
   const [splitting, setSplitting] = useState(false);
   const [splitDraft, setSplitDraft] = useState(0);
   const moreRef = useRef<HTMLButtonElement>(null);
@@ -69,31 +69,31 @@ function TaskActions({
   function editFromMenu(): void {
     focusTakenRef.current = true;
     if (moreRef.current !== null) {
-      onEdit(item, moreRef.current);
+      onEdit(task, moreRef.current);
     }
   }
   function moveFromMenu(): void {
     focusTakenRef.current = true;
-    showMove(item, moreRef.current);
+    onOpenMove(task, moreRef.current);
   }
-  function removeItem(): void {
-    reportAsyncEventFailure(run({ kind: "remove", id }));
+  function removeTask(): void {
+    reportAsyncEventFailure(onSave({ kind: "remove", id }));
   }
   const split = useCallback(
     (texts: readonly string[]): Promise<boolean> =>
-      run({ kind: "split", id, texts: [...texts] }),
-    [id, run],
+      onSave({ kind: "split", id, texts: [...texts] }),
+    [id, onSave],
   );
   const heading: string | undefined =
     taskNumber === null ? undefined : PASSAGES_COPY.taskNumber(taskNumber);
   return (
     <>
       <ActionsMenu
-        label={PASSAGES_COPY.actions}
+        label={PASSAGES_COPY.actions(text)}
         heading={heading}
         disabled={busy}
         triggerRef={moreRef}
-        onCloseAutoFocus={keepFocusForSplit}
+        finalFocus={keepFocusForSplit}
       >
         <MenuAction icon="pencil" onSelect={editFromMenu}>
           {PASSAGES_COPY.editTask}
@@ -103,10 +103,10 @@ function TaskActions({
             {PASSAGES_COPY.split.title}
           </MenuAction>
         )}
-        <MenuAction icon="move-item" onSelect={moveFromMenu}>
+        <MenuAction icon="move-task" onSelect={moveFromMenu}>
           {PASSAGES_COPY.move.menu}
         </MenuAction>
-        <MenuAction icon="trash" tone="danger" onSelect={removeItem}>
+        <MenuAction icon="trash" tone="danger" onSelect={removeTask}>
           {PASSAGES_COPY.removeTask}
         </MenuAction>
       </ActionsMenu>
@@ -115,7 +115,7 @@ function TaskActions({
           key={splitDraft}
           open={splitting}
           onOpenChange={setSplitting}
-          onCloseAutoFocus={returnFocus}
+          finalFocus={returnFocus}
           text={text}
           onSplit={split}
         />
@@ -127,10 +127,10 @@ function TaskActions({
 // A task of a passage: a short line on a card on Grimoires, and elsewhere a
 // row or card with a drag handle and a menu.
 function TaskRow({
-  item,
-  list,
-  showMove,
-  run,
+  task,
+  passage,
+  onOpenMove,
+  onSave,
   busy,
   card,
   match,
@@ -139,48 +139,45 @@ function TaskRow({
   layout,
   onEdit,
 }: TaskActionsProps & {
-  readonly list: Passage;
+  readonly passage: Passage;
   readonly card?: TallyOf | undefined;
-  // Text being searched for, marked in the item's text.
+  // Text being searched for, marked in the task's text.
   readonly match: string;
   readonly compact: boolean;
   readonly showNumber: boolean;
   readonly layout: "rows" | "cards";
 }): JSX.Element {
-  const { id, text, checkedOff } = item;
+  const { id, text, checkedOff } = task;
   function openChange(event: MouseEvent<HTMLButtonElement>): void {
-    onEdit(item, event.currentTarget);
+    onEdit(task, event.currentTarget);
   }
   function toggle(): void {
     reportAsyncEventFailure(
-      run({ kind: "check", id, checkedOff: !checkedOff }),
+      onSave({ kind: "check", id, checkedOff: !checkedOff }),
     );
   }
-  let toggleLabel: string = PASSAGES_COPY.checkOff;
-  if (checkedOff) {
-    ({ uncheck: toggleLabel } = PASSAGES_COPY);
-  }
-  const hasCheckbox = list.type === "task";
+  const toggleLabel = PASSAGES_COPY.toggle(text, checkedOff);
+  const hasCheckbox = passage.type === "task";
   const words = <SearchHighlight text={text} query={match} />;
   if (compact) {
     return (
       <CompactTaskRow
-        item={item}
+        task={task}
         words={words}
         toggleLabel={toggleLabel}
         hasCheckbox={hasCheckbox}
         showNumber={showNumber}
         busy={busy}
         card={card}
-        toggle={toggle}
-        openChange={openChange}
+        onToggle={toggle}
+        onEdit={openChange}
       />
     );
   }
   const isCard = layout === "cards";
   const columns = hasCheckbox
-    ? "grid-cols-control-row max-item-actions:grid-cols-row-leading"
-    : "grid-cols-row-actions max-item-actions:grid-cols-1";
+    ? "grid-cols-control-row max-task-actions:grid-cols-row-leading"
+    : "grid-cols-row-actions max-task-actions:grid-cols-1";
   return (
     <ReorderableItem
       id={id}
@@ -188,7 +185,7 @@ function TaskRow({
         "relative grid min-w-0 items-start rounded-control hover:bg-field/60 focus-within:bg-field/60",
         columns,
         isCard &&
-          "border border-line/60 bg-surface px-3 pb-3 hover:bg-surface focus-within:bg-surface",
+          "border border-line-soft bg-surface px-3 pb-3 hover:bg-surface focus-within:bg-surface",
       )}
       data-layout={layout}
       data-completed={hasCheckbox && checkedOff}
@@ -206,31 +203,31 @@ function TaskRow({
         data-completed={hasCheckbox && checkedOff}
         className={mergeClasses(
           "min-w-0 whitespace-pre-wrap",
-          hasCheckbox && "max-item-actions:font-semibold",
+          hasCheckbox && "max-task-actions:font-semibold",
           isCard && "font-semibold",
         )}
-        aria-label={EDITABLE_LIST_COPY.edit(PASSAGES_COPY.editTask, text)}
+        aria-label={TASK_EDIT_COPY.edit(PASSAGES_COPY.editTask, text)}
         onClick={openChange}
         aria-haspopup="dialog"
         disabled={busy}
       >
         {words}
       </Button>
-      <span className="flex items-center max-item-actions:col-start-1 max-item-actions:-col-end-1 max-item-actions:justify-end">
-        <RepeatBadge item={item} />
+      <span className="flex items-center max-task-actions:col-start-1 max-task-actions:-col-end-1 max-task-actions:justify-end">
+        <RepeatBadge task={task} />
         <ReorderHandle id={id} text={text} disabled={busy} />
         <TaskActions
-          item={item}
-          run={run}
+          task={task}
+          onSave={onSave}
           busy={busy}
-          showMove={showMove}
+          onOpenMove={onOpenMove}
           onEdit={onEdit}
         />
       </span>
       {card !== undefined && (
         <span
           className={mergeClasses(
-            "col-start-1 -col-end-1 min-w-0 max-item-actions:-col-end-1",
+            "col-start-1 -col-end-1 min-w-0 max-task-actions:-col-end-1",
             !isCard && "-mt-1.5 pb-2.5",
           )}
         >

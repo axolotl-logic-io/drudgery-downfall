@@ -4,7 +4,7 @@ import { type JSX, useRef } from "react";
 import {
   signOutAction,
   signOutEverywhereAction,
-} from "@/actions/features/accounts/settings.ts";
+} from "@/actions/features/accounts/settings-actions.ts";
 import { Button } from "@/components/base/button.tsx";
 import { ConfirmDialog } from "@/components/base/confirm-dialog.tsx";
 import { FolioDivider } from "@/components/base/folio-divider.tsx";
@@ -18,7 +18,7 @@ function signOutFailed(): string {
 }
 
 // Sign out of this browser, or confirm ending every session.
-export function SignOutButtons(): JSX.Element {
+function SignOutButtons(): JSX.Element {
   const here = useFormAction<string | undefined>(
     signOutAction,
     undefined,
@@ -37,7 +37,7 @@ export function SignOutButtons(): JSX.Element {
   return (
     <Stack gap={4}>
       <form {...here.form}>
-        <Button type="submit" variant="secondary">
+        <Button busy={here.busy} type="submit" variant="secondary">
           {ACCOUNT_COPY.signOut}
         </Button>
       </form>
@@ -51,13 +51,16 @@ export function SignOutButtons(): JSX.Element {
           </Button>
         </noscript>
         <ConfirmDialog
-          cancelLabel={ACCOUNT_COPY.stay}
+          cancelLabel={ACCOUNT_COPY.cancel}
           confirmLabel={ACCOUNT_COPY.signOutEverywhere}
           description={ACCOUNT_COPY.signOutEverywhereDescription}
+          hasBin={false}
           onConfirm={signOutEverywhere}
           title={ACCOUNT_COPY.signOutEverywhereTitle}
+          tone="danger"
           trigger={
             <Button
+              busy={everywhere.busy}
               className="in-[form:has(>noscript>button)]:hidden"
               tone="danger"
             >
@@ -70,3 +73,5 @@ export function SignOutButtons(): JSX.Element {
     </Stack>
   );
 }
+
+export { SignOutButtons };

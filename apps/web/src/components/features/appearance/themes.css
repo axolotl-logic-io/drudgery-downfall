@@ -30,22 +30,25 @@
 @theme inline {
   --color-background: var(--background);
   --color-surface: var(--surface);
-  --color-navigation-surface: var(--navigation-surface);
   --color-content-surface: var(--content-surface);
   --color-side-panel-surface: var(--side-panel-surface);
   --color-card-paper: var(--card-paper);
   --color-rubric: var(--rubric);
   --color-label-ink: var(--label-ink);
   --color-trail-surface: var(--trail-surface);
-  --color-sidebar-surface: var(--sidebar-surface);
   --color-secondary-surface: var(--secondary-surface);
   --color-header-ink: var(--header-ink);
   --color-header-gold: var(--header-gold);
 
-  --color-action-fill: var(--action-fill);
-  --color-on-action: var(--on-action);
   --color-action-paper: var(--action-paper);
   --color-action-ink: var(--action-ink);
+  /* The row of a menu or a list of options that Enter would choose. */
+  --color-row-highlight: color-mix(
+    in oklab,
+    var(--primary) 12%,
+    var(--action-paper)
+  );
+  --color-search-hit: var(--search-hit);
   --font-action: var(--action-font);
   --radius-action: var(--action-radius);
 
@@ -53,18 +56,15 @@
   --color-foreground: var(--foreground);
   --color-muted: var(--muted);
   --color-line: var(--line);
+  /* Quieter lines: between the rows of a list, and around a quiet box or along
+     the edge of a section. */
+  --color-line-row: color-mix(in oklab, var(--line) 40%, transparent);
+  --color-line-soft: color-mix(in oklab, var(--line) 60%, transparent);
   --color-primary: var(--primary);
   --color-on-primary: var(--on-primary);
-  --color-schedule-color-0: var(--schedule-color-0);
-  --color-schedule-color-1: var(--schedule-color-1);
-  --color-schedule-color-2: var(--schedule-color-2);
-  --color-schedule-on-color-0: var(--schedule-on-color-0);
-  --color-schedule-on-color-1: var(--schedule-on-color-1);
-  --color-schedule-on-color-2: var(--schedule-on-color-2);
   --color-accent: var(--accent);
   --color-on-accent: var(--on-accent);
   --color-danger: var(--danger);
-  --color-on-danger: var(--on-danger);
   --color-focus: var(--focus);
   --color-experience: var(--experience-ink);
   --color-health: var(--health-ink);
@@ -106,12 +106,13 @@
   --text-header-title--line-height: calc(1.75 / 1.25);
   /* Tabs side by side shrink so that four fit a phone. */
   --text-segmented-tab: clamp(0.75rem, 3.3vw, 1rem);
-  /* Compact quest names match the approved phone folder list. */
-  --text-quest-title: 1.0625rem;
-  --text-quest-title--line-height: 1.3;
+  /* Compact grimoire names match the approved phone folder list. */
+  --text-grimoire-title: 1.0625rem;
+  --text-grimoire-title--line-height: 1.3;
 }
 
-/* Menus and popovers open and close with these, under motion-safe:. */
+/* Dialogs open and close with these, under motion-safe:. Menus and lists of
+   options open and close at once. */
 @theme {
   --animate-pop-in: pop-in 120ms ease-out;
   --animate-pop-out: pop-out 90ms ease-in;
@@ -162,6 +163,8 @@
       transparent
     );
     --health-track: color-mix(in oklab, var(--health-ink) 14%, transparent);
+    /* Behind the words that a search matches, over any surface. */
+    --search-hit: color-mix(in oklab, var(--header-gold) 50%, transparent);
     --rubric: var(--accent);
     --ornament-ink: var(--line);
     --ornament-accent-ink: var(--primary);
@@ -200,7 +203,7 @@
     --display-font: var(--typeface-im-fell-english);
     --display-weight: 400;
     --display-tracking: 0.01em;
-    /* Small labels: the current quest, a menu's label, the progress
+    /* Small labels: the current grimoire, a menu's label, the progress
        ring's caption and the site panel's groups. */
     --label-font: var(--heading-font);
     --label-ink: var(--muted);

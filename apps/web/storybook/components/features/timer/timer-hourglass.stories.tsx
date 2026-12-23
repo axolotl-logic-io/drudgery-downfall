@@ -3,7 +3,6 @@ import preview from "../../../../.storybook/preview.tsx";
 
 const meta = preview.meta({
   component: TimerHourglass,
-  tags: ["autodocs"],
   args: { elapsedFraction: 0.4 },
 });
 

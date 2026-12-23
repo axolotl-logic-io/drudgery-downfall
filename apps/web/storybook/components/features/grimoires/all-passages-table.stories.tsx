@@ -9,7 +9,6 @@ const pinPassage = fn();
 // Every passage of a grimoire, in a table that pins and unpins each one.
 const meta = preview.meta({
   component: AllPassagesTable,
-  tags: ["autodocs"],
 });
 
 export const AllPassages = meta.story({

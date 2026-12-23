@@ -11,18 +11,17 @@ import {
   useLayoutEffect,
   useRef,
 } from "react";
-import { ESSAY_COPY as COPY } from "@/copy/features/essays/essay.ts";
-import type { Citation } from "@/domain/features/essays/citation.ts";
-import { citationMarker } from "@/util/features/essays/citation-marker.ts";
-import { citationParts } from "@/util/features/essays/paragraph.ts";
-import { wordCount } from "@/util/features/essays/prose.ts";
-
 import {
   paragraphCaret,
   plainProse,
   readProse,
   setCaret,
-} from "./paragraph-dom.ts";
+} from "@/components/features/essays/paragraph-dom.ts";
+import { ESSAY_COPY as COPY } from "@/copy/features/essays/essay.ts";
+import type { Citation } from "@/domain/features/essays/citation.ts";
+import { citationMarker } from "@/util/features/essays/citation-marker.ts";
+import { citationParts } from "@/util/features/essays/paragraph.ts";
+import { wordCount } from "@/util/features/essays/prose.ts";
 
 function paintChips(
   field: HTMLElement,
@@ -56,7 +55,7 @@ function paintChips(
 }
 
 const CITATION_CHIP =
-  "inline-block min-h-citation max-w-full cursor-pointer wrap-anywhere rounded-control bg-primary/15 px-1.5 align-baseline font-semibold text-foreground focus-visible:outline-2 focus-visible:outline-primary focus-visible:outline-offset-1 data-[missing=true]:bg-field/70 data-[missing=true]:text-muted data-[selected=true]:outline-2 data-[selected=true]:outline-primary data-[selected=true]:outline-offset-1";
+  "inline-block min-h-citation max-w-full cursor-pointer wrap-anywhere rounded-control bg-primary/15 px-1.5 align-baseline font-semibold text-foreground data-[missing=true]:bg-field/70 data-[missing=true]:text-muted data-[selected=true]:outline-2 data-[selected=true]:outline-primary data-[selected=true]:outline-offset-1";
 
 function insertPlainText(
   range: Range,
@@ -231,7 +230,7 @@ function ParagraphField({
     // biome-ignore lint/a11y/useSemanticElements: The multiline editing host contains interactive inline citations.
     <div
       ref={fieldRef}
-      className="max-h-96 min-h-48 w-full min-w-0 resize-y overflow-y-auto rounded-control border border-primary bg-field p-3 font-heading text-base leading-relaxed wrap-anywhere whitespace-pre-wrap focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary supports-[field-sizing:content]:field-sizing-content supports-[field-sizing:content]:min-h-40"
+      className="max-h-96 min-h-48 w-full min-w-0 resize-y overflow-y-auto rounded-control border border-primary bg-field p-3 font-heading text-base leading-relaxed wrap-anywhere whitespace-pre-wrap supports-[field-sizing:content]:field-sizing-content supports-[field-sizing:content]:min-h-40"
       tabIndex={0}
       role="textbox"
       aria-label={COPY.paragraphText}

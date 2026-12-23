@@ -1,8 +1,12 @@
+import {
+  PASSAGE_WORD_MAX,
+  TASK_LINE_MAX,
+} from "@/constants/features/passages/passages.ts";
 import { formatCount, formatQuantity } from "@/copy/shared/count.ts";
 import type { TaskChange } from "@/domain/features/passages/task.ts";
 
-// Every passage kind calls its items tasks.
-function itemCount(count: number): string {
+// Every kind of passage calls what it holds tasks.
+function taskCount(count: number): string {
   return formatQuantity(count, "task", "tasks");
 }
 
@@ -17,17 +21,19 @@ const SPLIT_COPY = {
   removePart: (number: number): string => `Remove task ${formatCount(number)}`,
   addPart: "Add another task",
   pasteHint: "Paste several lines to make a task from each.",
-  submit: (count: number): string => `Split into ${itemCount(count)}`,
+  submit: (count: number): string => `Split into ${taskCount(count)}`,
   cancel: "Cancel",
   close: "Close",
   failed: "The split couldn’t be saved. Try again.",
-};
+} as const;
 
 const PASSAGES_COPY = {
   settings: "Passage settings",
   closeSettings: "Close passage settings",
   save: "Save passage",
   saved: "Passage saved.",
+  moved: "Passage moved.",
+  removed: "Passage removed.",
   nameTaken: ({
     grimoireName,
     passageName,
@@ -36,18 +42,33 @@ const PASSAGES_COPY = {
     readonly passageName: string;
   }): string =>
     `${grimoireName} already has a passage named ${passageName.trim()}.`,
-  unavailable: "This passage is unavailable.",
+  // Words the message of an issue from PASSAGE_WORD.
+  nameProblem: (problem: string | undefined): string => {
+    if (problem === "multiLine") {
+      return "Keep the passage name on one line.";
+    }
+    if (problem === "tooLong") {
+      return `Use a shorter name, of at most ${formatCount(PASSAGE_WORD_MAX)} characters.`;
+    }
+    return "A passage needs a name.";
+  },
+  unavailable: "This passage is no longer available.",
   invalidChange: "This change is invalid.",
   changeProblems: {
-    missing: "This passage or task is unavailable.",
-    "invalid-text": "Use 1 to 200 characters on one line.",
+    missing: "This task is no longer available.",
+    "invalid-text": `Use 1 to ${formatCount(TASK_LINE_MAX)} characters on one line.`,
     unchanged: "Nothing changed.",
   },
-  saveFailed: "The change could not be saved. Try again.",
+  saveFailed: "The change couldn’t be saved. Try again.",
   undo: "Undo",
   redo: "Redo",
-  checkOff: "Check off",
-  uncheck: "Uncheck",
+  // The checkbox of a task, checked off or not.
+  toggle: (text: string, isCheckedOff: boolean): string => {
+    if (isCheckedOff) {
+      return `Uncheck ${text}`;
+    }
+    return `Check off ${text}`;
+  },
   checkedOff: "Task checked off.",
   unchecked: "Task unchecked.",
   savedChange: "Change saved.",
@@ -68,7 +89,7 @@ const PASSAGES_COPY = {
       return PASSAGES_COPY.unchecked;
     }
     if (change.kind === "split") {
-      return `Task split into ${itemCount(change.texts.length)}.`;
+      return `Task split into ${taskCount(change.texts.length)}.`;
     }
     return PASSAGES_COPY.savedChange;
   },
@@ -103,21 +124,21 @@ const PASSAGES_COPY = {
     if (count === 0) {
       return `${passage} will leave ${from} for ${to}.`;
     }
-    return `${passage} and its ${itemCount(count)} will leave ${from} for ${to}.`;
+    return `${passage} and its ${taskCount(count)} will leave ${from} for ${to}.`;
   },
   cancel: "Cancel",
   close: "Close",
-  done: "Done",
+  done: "Checked off",
   saveEdit: "Save",
-  actions: "Actions for this task",
+  actions: (text: string): string => `Actions for ${text}`,
   task: "Task",
-  itemCount,
+  taskCount,
   taskNumber: (number: number): string => `Task #${formatCount(number)}`,
   fields: {
     name: "Passage name",
     kind: "Kind",
-    quest: "Grimoire",
-    list: "Passage",
+    grimoire: "Grimoire",
+    passage: "Passage",
   },
   kinds: {
     essay: "Essay",

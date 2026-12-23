@@ -15,14 +15,14 @@ import { paragraphText } from "@/util/features/essays/paragraph.ts";
 function ContextChoice({
   choice,
   selected,
-  select,
+  onChoose,
 }: {
   readonly choice: ContextMode;
   readonly selected: boolean;
-  readonly select: (mode: ContextMode) => void;
+  readonly onChoose: (mode: ContextMode) => void;
 }): JSX.Element {
   function choose(): void {
-    select(choice);
+    onChoose(choice);
   }
   return (
     <Button
@@ -42,13 +42,13 @@ function ContextSheet({
   open,
   onOpenChange,
   mode,
-  select,
+  onChoose,
 }: {
   readonly busy: boolean;
   readonly open: boolean;
   readonly onOpenChange: (open: boolean) => void;
   readonly mode: ContextMode;
-  readonly select: (mode: ContextMode) => void;
+  readonly onChoose: (mode: ContextMode) => void;
 }): JSX.Element {
   return (
     <FormDialog
@@ -69,7 +69,7 @@ function ContextSheet({
             key={choice}
             choice={choice}
             selected={mode === choice}
-            select={select}
+            onChoose={onChoose}
           />
         ))}
       </div>
@@ -81,15 +81,15 @@ function ContextParagraph({
   paragraph,
   position,
   busy,
-  open,
+  onOpen,
 }: {
   readonly paragraph: ParagraphView;
   readonly position: string | undefined;
   readonly busy: boolean;
-  readonly open: (paragraph: ParagraphView) => void;
+  readonly onOpen: (paragraph: ParagraphView) => void;
 }): JSX.Element {
   function select(): void {
-    open(paragraph);
+    onOpen(paragraph);
   }
   const section = paragraph.section ?? COPY.root;
   const label =

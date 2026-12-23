@@ -2,7 +2,7 @@
 # uploads every file these lines don't name. Unlike a Git deployment it never
 # reads .gitignore, and its own defaults leave out only .env.local and
 # .env.*.local, so without this file any .env, which holds secrets,
-# would be uploaded. apps/web/.vercelignore has the same lines.
+# would be uploaded. apps/web/.vercelignore covers a deploy from that folder.
 .env*
 **/.env*
 !**/.env.example

@@ -3,7 +3,6 @@ import preview from "../../../.storybook/preview.tsx";
 
 const meta = preview.meta({
   component: FieldHint,
-  tags: ["autodocs"],
   args: { children: "Choose a name you will recognize in your grimoires." },
 });
 

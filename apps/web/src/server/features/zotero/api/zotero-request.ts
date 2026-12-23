@@ -5,6 +5,7 @@
 // for the caller; the key and tokens never appear in one.
 
 import { z } from "zod";
+import { HTTP_STATUS } from "@/constants/shared/http-status.ts";
 import { readZoteroOrigins } from "@/server/shared/env.ts";
 import { logFailure } from "@/server/shared/errors/error-log.ts";
 
@@ -13,12 +14,6 @@ import { logFailure } from "@/server/shared/errors/error-log.ts";
 const REQUEST_DEADLINE_MS = 20_000;
 // The most objects Zotero returns in one page.
 const PAGE_SIZE = 100;
-// The HTTP statuses that mean something to a caller.
-const STATUS = {
-  unauthorized: 401,
-  forbidden: 403,
-  notFound: 404,
-} as const;
 // What a failed Zotero call means: the key no longer works or lacks a
 // permission ("access-ended"), the object is gone ("missing"), or Zotero
 // didn't answer usefully ("unavailable").
@@ -67,9 +62,9 @@ async function send(
   }
   const { status } = response;
   let kind: ZoteroProblemKind = "unavailable";
-  if (status === STATUS.forbidden || status === STATUS.unauthorized) {
+  if (status === HTTP_STATUS.forbidden || status === HTTP_STATUS.unauthorized) {
     kind = "access-ended";
-  } else if (status === STATUS.notFound) {
+  } else if (status === HTTP_STATUS.notFound) {
     kind = "missing";
   }
   const failure = new ZoteroError(kind, {
@@ -88,13 +83,42 @@ function apiHeaders(apiKey: string): Headers {
   return headers;
 }
 
-async function jsonOf(operation: string, response: Response): Promise<unknown> {
+// Logs that Zotero's answer can't be used, and the error to throw for it.
+// problem says why in our own words, and never quotes the answer, which can
+// hold a token or someone's library.
+function unusableAnswer(operation: string, problem: string): ZoteroError {
+  const failure = new ZoteroError("unavailable", {
+    operation: `${operation}, ${problem}`,
+  });
+  logFailure("zotero-error", failure.kind, operation, failure);
+  return failure;
+}
+
+// The response's body, or a ZoteroError when the connection dropped or timed
+// out while it came.
+async function textOf(operation: string, response: Response): Promise<string> {
   try {
-    const body: unknown = await response.json();
-    return body;
+    return await response.text();
   } catch (error) {
+    logFailure("zotero-error", "unavailable", operation, error);
     throw new ZoteroError("unavailable", { operation, cause: error });
   }
+}
+
+async function jsonOf(operation: string, response: Response): Promise<unknown> {
+  const text = await textOf(operation, response);
+  let body: unknown;
+  try {
+    body = JSON.parse(text);
+  } catch {
+    // The parser's own error quotes the text, so it isn't passed on.
+    body = undefined;
+  }
+  // JSON has no undefined, so this is text that couldn't be parsed.
+  if (body === undefined) {
+    throw unusableAnswer(operation, "answer is not JSON");
+  }
+  return body;
 }
 
 async function apiJson(
@@ -118,10 +142,15 @@ async function apiJson(
   return { body, total };
 }
 
+// The body as the schema reads it, or a ZoteroError that names the fields that
+// don't fit, without what they hold.
 function parsed<T>(operation: string, schema: z.ZodType<T>, body: unknown): T {
   const result = schema.safeParse(body);
   if (!result.success) {
-    throw new ZoteroError("unavailable", { operation, cause: result.error });
+    const fields = result.error.issues.map(
+      ({ code, path }) => `${code} at "${path.join(".")}"`,
+    );
+    throw unusableAnswer(operation, `answer has ${fields.join(", ")}`);
   }
   return result.data;
 }
@@ -167,5 +196,6 @@ export {
   libraryPath,
   parsed,
   send,
+  textOf,
   ZoteroError,
 };

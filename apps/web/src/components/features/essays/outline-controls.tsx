@@ -6,12 +6,12 @@ import { Button } from "@/components/base/button.tsx";
 import { buttonAppearance } from "@/components/base/button-appearance.ts";
 import { Icon } from "@/components/base/icon.tsx";
 import { mergeClasses } from "@/components/base/merge-classes.ts";
+import { EssayDock } from "@/components/features/essays/essay-dock.tsx";
 import { EssayGoalProgress } from "@/components/features/essays/essay-goal-progress.tsx";
 import { ESSAY_COPY as COPY } from "@/copy/features/essays/essay.ts";
 import type { EssayAddress } from "@/domain/features/essays/essay-address.ts";
 import type { NodeId, OutlineNode } from "@/domain/features/essays/outline.ts";
 import { paragraphPath } from "@/util/features/essays/essay-path.ts";
-import { EssayDock } from "./essay-dock.tsx";
 
 function OutlineTotals({
   words,
@@ -40,7 +40,10 @@ function OutlineTotals({
   }
   return (
     <div
-      className={mergeClasses("border-y border-line/55 bg-surface p-2", layout)}
+      className={mergeClasses(
+        "border-y border-line-soft bg-surface p-2",
+        layout,
+      )}
     >
       <p className="font-heading text-sm font-semibold">{COPY.essayTotal}</p>
       {totals}
@@ -54,14 +57,14 @@ function OutlineDock({
   after,
   sectionRef,
   busy,
-  addSection,
+  onAddSection,
 }: {
   readonly address: EssayAddress;
   readonly nodes: readonly OutlineNode[];
   readonly after: NodeId | undefined;
   readonly sectionRef: RefObject<HTMLButtonElement | null>;
   readonly busy: boolean;
-  readonly addSection: () => void;
+  readonly onAddSection: () => void;
 }): JSX.Element {
   const first = nodes.find(({ kind }) => kind === "paragraph");
   let writeTo = paragraphPath(address, {});
@@ -86,7 +89,7 @@ function OutlineDock({
         size="sm"
         variant="secondary"
         disabled={busy}
-        onClick={addSection}
+        onClick={onAddSection}
         icon="section"
       >
         {COPY.section}

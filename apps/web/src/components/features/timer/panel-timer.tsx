@@ -1,7 +1,6 @@
 "use client";
 
-import { type JSX, useCallback } from "react";
-import { reportAsyncEventFailure } from "@/components/base/async-event.ts";
+import { type JSX, useCallback, useTransition } from "react";
 import { Button } from "@/components/base/button.tsx";
 import { NativeSelectField } from "@/components/base/field.tsx";
 import { PanelLabel, PanelRows } from "@/components/base/panel-section.tsx";
@@ -21,18 +20,23 @@ import { useTimerDurationFields } from "@/hooks/features/timer/use-timer-duratio
 import { systemNowMs } from "@/util/shared/clock.ts";
 
 // Work and break lengths, and a button that starts a schedule of them now.
+// The button is busy until onStart settles.
 function TimerSettings({
   clock = systemNowMs,
   onStart,
   schedule,
 }: {
   readonly clock?: (() => number) | undefined;
-  readonly onStart: (schedule: TimerSchedule) => void;
+  readonly onStart: (schedule: TimerSchedule) => Promise<unknown>;
   readonly schedule?: TimerSchedule | undefined;
 }): JSX.Element {
   const { durations, work, rest } = useTimerDurationFields(schedule);
+  const [busy, startSaving] = useTransition();
   const start = useCallback((): void => {
-    onStart({ ...durations, startMs: clock() });
+    const next = { ...durations, startMs: clock() };
+    startSaving(async () => {
+      await onStart(next);
+    });
   }, [durations, clock, onStart]);
   const label: string =
     schedule === undefined ? TIMER_COPY.start : TIMER_COPY.startAgain;
@@ -42,7 +46,9 @@ function TimerSettings({
         <NativeSelectField {...work} />
         <NativeSelectField {...rest} />
       </div>
-      <Button onClick={start}>{label}</Button>
+      <Button busy={busy} disabled={busy} onClick={start}>
+        {label}
+      </Button>
     </Stack>
   );
 }
@@ -51,20 +57,20 @@ function TimerSettings({
 // signed-in user, an OBS URL and a link to copy that follow it.
 function PanelTimer({
   clock,
-  questId,
+  grimoireId,
 }: {
   readonly clock?: () => number;
-  readonly questId?: GrimoireId;
+  readonly grimoireId?: GrimoireId;
 } = {}): JSX.Element {
   const timer = useAccountTimer();
   const schedule = usePanelSchedule();
   const start = useCallback(
-    (next: TimerSchedule): void => {
+    async (next: TimerSchedule): Promise<void> => {
       if (timer === undefined) {
         startBrowserTimer(next);
         return;
       }
-      reportAsyncEventFailure(timer.start(next));
+      await timer.start(next);
     },
     [timer],
   );
@@ -77,7 +83,7 @@ function PanelTimer({
         <TimerDisplay
           schedule={schedule}
           showNextDuration={true}
-          questId={questId}
+          grimoireId={grimoireId}
         />
       )}
       <TimerSettings clock={clock} onStart={start} schedule={schedule} />

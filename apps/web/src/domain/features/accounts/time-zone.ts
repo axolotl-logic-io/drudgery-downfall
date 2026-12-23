@@ -1,10 +1,9 @@
-// A user's time zone: an IANA name, such as Europe/Paris. Their quests' days
+// A user's time zone: an IANA name, such as Europe/Paris. Their grimoires' days
 // start at midnight there (src/server/shared/db/grimoire-today.ts). The site
 // saves a name only when Postgres also knows it (saveTimeZone), since every
-// quest read converts the time with it.
+// grimoire read converts the time with it.
 import { z } from "zod";
-
-const TIME_ZONE_MAX_LENGTH = 64;
+import { TIME_ZONE_MAX } from "@/constants/features/accounts/accounts.ts";
 
 function isTimeZone(name: string): boolean {
   try {
@@ -15,11 +14,7 @@ function isTimeZone(name: string): boolean {
   }
 }
 
-const TIME_ZONE = z
-  .string()
-  .min(1)
-  .max(TIME_ZONE_MAX_LENGTH)
-  .refine(isTimeZone);
+const TIME_ZONE = z.string().min(1).max(TIME_ZONE_MAX).refine(isTimeZone);
 
 type TimeZone = z.infer<typeof TIME_ZONE>;
 

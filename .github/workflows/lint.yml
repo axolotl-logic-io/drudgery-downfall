@@ -54,7 +54,7 @@ jobs:
       - name: Audit runtime dependencies for high and critical advisories
         if: github.event_name == 'pull_request'
         timeout-minutes: 3
-        run: npm audit --omit=dev --audit-level=high
+        run: mise run audit:production
 
       - uses: actions/cache@caa296126883cff596d87d8935842f9db880ef25 # v5.1.0
         with:
@@ -65,4 +65,3 @@ jobs:
       - run: mise run lint
         env:
           MISE_GITHUB_TOKEN: ${{ github.token }}
-      - run: mise run //apps/web:storybook:build

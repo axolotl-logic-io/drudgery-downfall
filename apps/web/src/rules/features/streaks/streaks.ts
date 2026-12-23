@@ -1,11 +1,12 @@
-// The streaks of a quest's recurring tasks. A recurring task repeats daily,
-// weekly or monthly: its cadence. Its period is the day, the week from
-// Sunday or the month that holds a date, each starting at midnight in the quest
+// The streaks of a grimoire's recurring tasks. A recurring task repeats daily,
+// weekly or monthly: its cadence. Its period is the day, the week from Sunday
+// or the month that holds a date, each starting at midnight in the grimoire
 // owner's time zone (src/server/shared/db/grimoire-today.ts). A task was done
 // in a period when someone checked it off on a date in it. A streak is a
-// recurring task's run of consecutive periods with it done, and its chain
-// shows its recent periods. It imports nothing from the server, because the
-// browser shows the streaks of the tasks as they change.
+// recurring task's run of consecutive periods with it done, and its chain shows
+// its recent periods. It imports nothing from the server, because the browser
+// shows the streaks of the tasks as they change.
+import { DAYS_PER_WEEK } from "@/constants/shared/time.ts";
 import type {
   Cadence,
   DayMark,
@@ -17,7 +18,6 @@ import type {
 import type { LocalDate } from "@/domain/shared/local-date.ts";
 import { addDays, localDate } from "@/util/shared/local-date.ts";
 
-const WEEK_DAYS = 7;
 // A date's year and month, as YYYY-MM.
 const YEAR_AND_MONTH: number = "YYYY-MM".length;
 
@@ -42,7 +42,7 @@ function addPeriods(
   count: number,
 ): LocalDate {
   if (cadence === "weekly") {
-    return addDays(periodOf(date, cadence), count * WEEK_DAYS);
+    return addDays(periodOf(date, cadence), count * DAYS_PER_WEEK);
   }
   if (cadence === "monthly") {
     const first = new Date(`${periodOf(date, cadence)}T00:00:00Z`);
@@ -52,11 +52,10 @@ function addPeriods(
   return addDays(date, count);
 }
 
-// A task's mark in the period that holds a date: after the quest's current
+// A task's mark in the period that holds a date: after the grimoire's current
 // one, untracked; in the current period, done once checked off and pending
-// until then; before it, done when someone checked it off on a date in it,
-// and otherwise unadded before the period the task was added in and missed
-// from it.
+// until then; before it, done when someone checked it off on a date in it, and
+// otherwise unadded before the period the task was added in and missed from it.
 function markOn(
   history: TaskHistory,
   done: ReadonlySet<LocalDate>,
@@ -155,9 +154,9 @@ function markRows(
   });
 }
 
-// The periods of a cadence several quests' rows share: count of them, up
-// to the one that holds the newest of the quests' todays, which differ when
-// their owners' time zones do. With no quests there are none.
+// The periods of a cadence several grimoires' rows share: count of them, up to
+// the one that holds the newest of the grimoires' todays, which differ when
+// their owners' time zones do. With no grimoires there are none.
 function sharedPeriods(
   todays: readonly LocalDate[],
   cadence: Cadence,
@@ -170,9 +169,9 @@ function sharedPeriods(
   return periodsUpTo(newest, cadence, count);
 }
 
-// A quest's history and recurring tasks after a change of one task's mark
-// in one period: in the current period it is the task's own check, and in
-// an earlier one it is whether someone checked it off in it.
+// A grimoire's history and recurring tasks after a change of one task's mark in
+// one period: in the current period it is the task's own check, and in an
+// earlier one it is whether someone checked it off in it.
 function withMark<Task extends TrackedTask>(
   history: TaskHistory,
   tasks: readonly Task[],

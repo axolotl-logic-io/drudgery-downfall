@@ -15,15 +15,14 @@ import {
   signInLinkIn,
   waitForEmailsTo,
   waitForOutboxEntriesTo,
-} from "./outbox.ts";
+} from "./outbox-test-kit.ts";
 import {
   askForSignInLink,
   continueSignIn,
   formStatus,
-} from "./sign-in-pages.ts";
+} from "./sign-in-pages-test-kit.ts";
 
-// The limit in use_case_too_many_sign_in_requests on emails to one address
-// asked for from one connection.
+// The limit on emails to one address asked for from one connection.
 const PER_ADDRESS_AND_CONNECTION = 3;
 
 // Asks for a sign-in link to address count times, one after another.
@@ -45,7 +44,7 @@ async function connectFrom(page: Page, clientAddress: string): Promise<void> {
 }
 
 test.describe("sign-in request limits", () => {
-  test("use_case_too_many_sign_in_requests", async ({
+  test("past the limit for one address from one connection, the answer is the same but no email is sent", async ({
     account,
     clientAddress,
     otherClientAddress,

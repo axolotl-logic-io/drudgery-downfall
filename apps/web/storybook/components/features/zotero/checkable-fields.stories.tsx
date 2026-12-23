@@ -3,7 +3,6 @@ import preview from "../../../../.storybook/preview.tsx";
 
 const meta = preview.meta({
   component: CheckableFields,
-  tags: ["autodocs"],
   args: { defaultChecked: false },
 });
 

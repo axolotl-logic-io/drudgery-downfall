@@ -1,7 +1,9 @@
 /* Ivory Vellum: sepia ink on vellum, with an hourglass Timer. The
-   default theme. */
+   default theme. A page with no theme of its own shows it too. The other
+   themes leave out a token where they take its shared default, so no value
+   here may reach a page that has another theme. */
 @layer ivory-vellum {
-  :root,
+  :root:not([data-theme]),
   [data-theme="ivory-vellum"] {
     color-scheme: light;
     --background: rgb(246 229 194);
@@ -24,6 +26,9 @@
     --on-accent: rgb(255 246 226);
     --danger: rgb(128 26 36);
     --on-danger: rgb(255 244 225);
+    --action-fill: rgb(128 80 20);
+    --on-action: rgb(255 246 226);
+    --action-paper: var(--field);
     --focus: rgb(115 65 18);
     --shadow: rgb(70 43 19);
     --experience-ink: rgb(120 80 0);
@@ -43,12 +48,5 @@
     --orn-corner-dialog-size: 1.25rem;
     --orn-corner-feature-size: 1.375rem;
     --orn-divider-width: 2rem;
-  }
-
-  :root:not([data-theme]),
-  [data-theme="ivory-vellum"] {
-    --action-fill: rgb(128 80 20);
-    --on-action: rgb(255 246 226);
-    --action-paper: var(--field);
   }
 }

@@ -3,8 +3,8 @@ import type { Task } from "@/domain/features/passages/task.ts";
 
 // Pinned passages show open tasks and recurring tasks checked off in their
 // current period, and all tasks in other passage kinds.
-function shownItems(list: Passage, contents: readonly Task[]): Task[] {
-  if (list.type !== "task") {
+function shownTasks(passage: Passage, contents: readonly Task[]): Task[] {
+  if (passage.type !== "task") {
     return [...contents];
   }
   return contents.filter(
@@ -14,11 +14,11 @@ function shownItems(list: Passage, contents: readonly Task[]): Task[] {
 
 // How many tasks a pinned passage counts beside its name: a task passage's
 // open tasks, else every task it shows.
-function shownCount(list: Passage, shown: readonly Task[]): number {
-  if (list.type === "task") {
+function shownCount(passage: Passage, shown: readonly Task[]): number {
+  if (passage.type === "task") {
     return shown.filter(({ checkedOff }) => !checkedOff).length;
   }
   return shown.length;
 }
 
-export { shownCount, shownItems };
+export { shownCount, shownTasks };

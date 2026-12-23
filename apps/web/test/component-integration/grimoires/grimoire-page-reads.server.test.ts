@@ -1,6 +1,7 @@
 // The read of a grimoire's page: it gives all that each kind of section holds,
 // shows nothing of another grimoire and is kept no longer than what it counts.
 import { describe, expect, test } from "vitest";
+import { SECONDS_PER_DAY } from "@/constants/shared/time.ts";
 import type { User } from "@/domain/features/accounts/user.ts";
 import type { EssayAddress } from "@/domain/features/essays/essay-address.ts";
 import type { GrimoireView } from "@/domain/features/grimoires/grimoire-view.ts";
@@ -29,11 +30,10 @@ import { testEssay } from "../essays/essay-test-kit.ts";
 import { lifetimesOf } from "../test-database/read-cache-test-kit.ts";
 
 const MANY = 6;
-const SECONDS_IN_A_DAY = 86_400;
 
 interface FullGrimoire {
   readonly owner: User;
-  readonly questId: GrimoireId;
+  readonly grimoireId: GrimoireId;
   readonly tasks: PassageId;
   readonly tally: PassageId;
   readonly essay: EssayAddress;
@@ -44,17 +44,20 @@ function numbered(size: number): readonly string[] {
   return Array.from({ length: size }, (_, index) => `Fox ${index}`);
 }
 
-async function addItems(
-  { owner, questId }: Pick<FullGrimoire, "owner" | "questId">,
-  list: PassageId,
+async function addTasks(
+  { owner, grimoireId }: Pick<FullGrimoire, "owner" | "grimoireId">,
+  passage: PassageId,
   texts: readonly string[],
 ): Promise<void> {
   const [text, ...rest] = texts;
   if (text === undefined) {
     return;
   }
-  await writePassageContents(owner.id, questId, list, { kind: "add", text });
-  await addItems({ owner, questId }, list, rest);
+  await writePassageContents(owner.id, grimoireId, passage, {
+    kind: "add",
+    text,
+  });
+  await addTasks({ owner, grimoireId }, passage, rest);
 }
 
 // A grimoire with a passage of every kind, each holding size things, and with
@@ -62,31 +65,31 @@ async function addItems(
 async function fullGrimoire(size: number): Promise<FullGrimoire> {
   const owner = await testUser();
   const names = numbered(size);
-  const { questId, listId: zotero } = await zoteroGrimoire(owner, {
+  const { grimoireId, passageId: zotero } = await zoteroGrimoire(owner, {
     items: names.map((name) => ({
       bib: bookBib(name, "Emma"),
       citation: `(${name})`,
     })),
   });
-  const { tasks } = await startingPassages(owner.id, questId);
-  const tally = await savedPassage(owner.id, questId, {
+  const { tasks } = await startingPassages(owner.id, grimoireId);
+  const tally = await savedPassage(owner.id, grimoireId, {
     type: "tally",
     name: "Pages",
   });
-  await addItems({ owner, questId }, tasks.id, names);
-  await addItems({ owner, questId }, tally.id, names);
-  const essay = await testEssay(owner.id, questId, "Rivers");
+  await addTasks({ owner, grimoireId }, tasks.id, names);
+  await addTasks({ owner, grimoireId }, tally.id, names);
+  const essay = await testEssay(owner.id, grimoireId, "Rivers");
   await saveParagraph(owner.id, essay, { text: names.join("\n\n") });
   await Promise.all(
     names.map((text) => saveEssayNote(owner.id, essay, undefined, text)),
   );
   await Promise.all(
     names.map(async (name) => {
-      await testData(owner).quest(name);
-      await addMember(owner, questId, await testUser());
+      await testData(owner).grimoire(name);
+      await addMember(owner, grimoireId, await testUser());
     }),
   );
-  return { owner, questId, tasks: tasks.id, tally: tally.id, essay, zotero };
+  return { owner, grimoireId, tasks: tasks.id, tally: tally.id, essay, zotero };
 }
 
 const VIEWS: [string, (full: FullGrimoire) => GrimoireView][] = [
@@ -153,17 +156,17 @@ function sizeOf(page: GrimoirePage | undefined): number | undefined {
 
 // Whether a read of the view is kept no longer than a day.
 async function isKeptToMidnight(
-  { owner, questId }: FullGrimoire,
+  { owner, grimoireId }: FullGrimoire,
   view: GrimoireView,
 ): Promise<boolean> {
   const lifetimes = await lifetimesOf(() =>
-    readGrimoirePage(owner.id, questId, view),
+    readGrimoirePage(owner.id, grimoireId, view),
   );
   return lifetimes.some(
     (each) =>
       typeof each === "object" &&
       each.expire !== undefined &&
-      each.expire <= SECONDS_IN_A_DAY,
+      each.expire <= SECONDS_PER_DAY,
   );
 }
 
@@ -172,7 +175,7 @@ describe("the read of a grimoire's page", () => {
     const full = await fullGrimoire(MANY);
     const page = await readGrimoirePage(
       full.owner.id,
-      full.questId,
+      full.grimoireId,
       viewOf(full),
     );
 
@@ -206,7 +209,7 @@ describe("the read of a grimoire's page", () => {
     await expect(
       Promise.all(
         VIEWS.map(([, viewOf]) =>
-          readGrimoirePage(outsider.id, full.questId, viewOf(full)),
+          readGrimoirePage(outsider.id, full.grimoireId, viewOf(full)),
         ),
       ),
     ).resolves.toStrictEqual(VIEWS.map(() => undefined));
@@ -214,14 +217,14 @@ describe("the read of a grimoire's page", () => {
 
   test("shows no passage of another grimoire", async () => {
     const [full, other] = [await fullGrimoire(1), await fullGrimoire(1)];
-    await addMember(other.owner, other.questId, full.owner);
+    await addMember(other.owner, other.grimoireId, full.owner);
 
-    const page = await readGrimoirePage(full.owner.id, full.questId, {
+    const page = await readGrimoirePage(full.owner.id, full.grimoireId, {
       section: other.tasks,
       citing: false,
     });
 
-    expect(page?.grimoire.id).toBe(full.questId);
+    expect(page?.grimoire.id).toBe(full.grimoireId);
     expect(page?.section).toStrictEqual({ kind: "missing" });
   });
 

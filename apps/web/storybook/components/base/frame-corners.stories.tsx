@@ -4,7 +4,6 @@ import preview from "../../../.storybook/preview.tsx";
 // The four corner ornaments that frame a box, such as a panel or a dialog.
 const meta = preview.meta({
   component: FrameCorners,
-  tags: ["autodocs"],
 });
 
 export const FramedBox = meta.story({

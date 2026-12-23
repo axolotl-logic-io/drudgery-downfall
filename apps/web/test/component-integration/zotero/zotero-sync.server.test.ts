@@ -21,22 +21,22 @@ import {
   TWO_BOOKS,
 } from "./zotero-sync-test-kit.ts";
 
-describe("use_case_sync_zotero_list_passage", () => {
-  test("a sync keeps the list name when the collection's new name is taken", async () => {
+describe("syncing a Zotero List passage", () => {
+  test("a sync keeps the passage name when the collection's new name is taken", async () => {
     const owner = await testUser();
-    const quest = await zoteroGrimoire(owner, { items: [] });
-    await steerZotero(quest.username, {
+    const grimoire = await zoteroGrimoire(owner, { items: [] });
+    await steerZotero(grimoire.username, {
       kind: "rename-collection",
-      collectionKey: quest.collectionKey,
+      collectionKey: grimoire.collectionKey,
       name: "Tasks",
     });
 
-    await expect(sync(quest)).resolves.toBe("synced");
+    await expect(sync(grimoire)).resolves.toBe("synced");
 
-    const list = await zoteroPassageOf(owner, quest);
+    const passage = await zoteroPassageOf(owner, grimoire);
 
-    expect(list.collectionName).toBe("Tasks");
-    expect(list.list.name).toBe("Reading");
+    expect(passage.collectionName).toBe("Tasks");
+    expect(passage.passage.name).toBe("Reading");
   });
 
   test("a sync picks up additions, edits, removals and renames", async () => {
@@ -45,12 +45,12 @@ describe("use_case_sync_zotero_list_passage", () => {
     const owner = await testUser();
     const importedAt = new Date("2026-11-20T09:00:00Z");
     const syncedAt = new Date("2026-11-20T10:00:00Z");
-    const quest = await zoteroGrimoire(owner, {
+    const grimoire = await zoteroGrimoire(owner, {
       items: THREE_BOOKS,
       now: () => importedAt,
     });
-    const { username, collectionKey } = quest;
-    const [, austen = "", morrison = ""] = quest.itemKeys;
+    const { username, collectionKey } = grimoire;
+    const [, austen = "", morrison = ""] = grimoire.itemKeys;
     function rename(name: string): Promise<string> {
       return steerZotero(username, {
         kind: "rename-collection",
@@ -58,13 +58,13 @@ describe("use_case_sync_zotero_list_passage", () => {
         name,
       });
     }
-    const before = await zoteroPassageOf(owner, quest);
+    const before = await zoteroPassageOf(owner, grimoire);
 
     expect(before.syncedAt).toStrictEqual(importedAt);
 
-    const emma = await referenceBy(quest, "Austen");
-    const beloved = await referenceBy(quest, "Morrison");
-    const readEssay = await citedParagraph(quest, [
+    const emma = await referenceBy(grimoire, "Austen");
+    const beloved = await referenceBy(grimoire, "Morrison");
+    const readEssay = await citedParagraph(grimoire, [
       { id: emma.id, ownText: null },
       { id: emma.id, ownText: "Austen 112" },
       { id: beloved.id, ownText: "Morrison 12" },
@@ -104,7 +104,7 @@ describe("use_case_sync_zotero_list_passage", () => {
 
     await expect(
       doesWriteExpireRead(readEssay, async () => {
-        await expect(sync(quest, () => syncedAt)).resolves.toBe("synced");
+        await expect(sync(grimoire, () => syncedAt)).resolves.toBe("synced");
       }),
     ).resolves.toBe(true);
 
@@ -136,7 +136,7 @@ describe("use_case_sync_zotero_list_passage", () => {
       ]),
     );
 
-    const after = await zoteroPassageOf(owner, quest);
+    const after = await zoteroPassageOf(owner, grimoire);
 
     expect(entriesOf(after)).toStrictEqual([
       "Austen, Jane. Emma: A Novel. Example Press, 2020.",
@@ -149,7 +149,7 @@ describe("use_case_sync_zotero_list_passage", () => {
     expect(new Set(after.references.map(({ id }) => id)).size).toBe(
       after.references.length,
     );
-    expect(after.list.name).toBe("Reading list");
+    expect(after.passage.name).toBe("Reading list");
     expect(after.collectionName).toBe("Reading list");
     expect(after.lastSync).toStrictEqual({
       kind: "synced",
@@ -161,26 +161,26 @@ describe("use_case_sync_zotero_list_passage", () => {
     await expect(
       saveZoteroPassageSettings(
         owner.id,
-        { questId: quest.questId, listId: quest.listId },
+        { grimoireId: grimoire.grimoireId, passageId: grimoire.passageId },
         { name: "Thesis sources", checkable: false },
       ),
     ).resolves.toBe("saved");
 
     await rename("Old reading");
 
-    await expect(sync(quest)).resolves.toBe("synced");
+    await expect(sync(grimoire)).resolves.toBe("synced");
 
-    const renamed = await zoteroPassageOf(owner, quest);
+    const renamed = await zoteroPassageOf(owner, grimoire);
 
-    expect(renamed.list.name).toBe("Thesis sources");
+    expect(renamed.passage.name).toBe("Thesis sources");
     expect(renamed.collectionName).toBe("Old reading");
   });
 
   test("a failed sync keeps the references, and the next one brings what is new", async () => {
     const owner = await testUser();
-    const quest = await zoteroGrimoire(owner, { items: TWO_BOOKS });
-    const { username, collectionKey } = quest;
-    const before = await zoteroPassageOf(owner, quest);
+    const grimoire = await zoteroGrimoire(owner, { items: TWO_BOOKS });
+    const { username, collectionKey } = grimoire;
+    const before = await zoteroPassageOf(owner, grimoire);
     await steerZotero(username, {
       kind: "add-item",
       item: {
@@ -190,8 +190,8 @@ describe("use_case_sync_zotero_list_passage", () => {
     });
     await steerZotero(username, { kind: "fail", isFailing: true });
 
-    await expect(sync(quest)).resolves.toBe("zotero-unavailable");
-    await expect(zoteroPassageOf(owner, quest)).resolves.toStrictEqual({
+    await expect(sync(grimoire)).resolves.toBe("zotero-unavailable");
+    await expect(zoteroPassageOf(owner, grimoire)).resolves.toStrictEqual({
       ...before,
       lastSync: {
         kind: "failed",
@@ -202,9 +202,9 @@ describe("use_case_sync_zotero_list_passage", () => {
 
     await steerZotero(username, { kind: "fail", isFailing: false });
 
-    await expect(sync(quest)).resolves.toBe("synced");
+    await expect(sync(grimoire)).resolves.toBe("synced");
 
-    const after = await zoteroPassageOf(owner, quest);
+    const after = await zoteroPassageOf(owner, grimoire);
 
     expect(authorsOf(after.references)).toStrictEqual([
       "Austen",

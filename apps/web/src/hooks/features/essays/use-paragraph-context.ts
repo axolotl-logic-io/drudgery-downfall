@@ -6,6 +6,7 @@ import type {
   ParagraphView,
 } from "@/domain/features/essays/paragraph.ts";
 import { createBrowserPreferences } from "@/hooks/shared/browser-preferences.ts";
+import { useBrowserPreference } from "@/hooks/shared/use-browser-preference.ts";
 
 const CONTEXT_MODE = z.enum(["none", "before", "after", "both", "all"]);
 type ContextMode = z.infer<typeof CONTEXT_MODE>;
@@ -13,16 +14,8 @@ const STORAGE_KEY = "essay-paragraph-context";
 
 const preferences = createBrowserPreferences(
   (stored) => CONTEXT_MODE.safeParse(stored).data ?? "none",
-  "silent",
+  "latest",
 );
-
-function readContext(): ContextMode {
-  return preferences.decode(preferences.snapshot(STORAGE_KEY));
-}
-
-function rememberContext(mode: ContextMode): void {
-  preferences.write(STORAGE_KEY, mode);
-}
 
 function contextParagraphs(
   mode: ContextMode,
@@ -70,11 +63,12 @@ interface ParagraphContext {
   readonly selectContext: (choice: ContextMode) => void;
 }
 
-function useParagraphContext(
-  { current, paragraphs, index }: ParagraphEditorView,
-  isHydrated: boolean,
-): ParagraphContext {
-  const [context, setContext] = useState<ContextMode | undefined>(undefined);
+function useParagraphContext({
+  current,
+  paragraphs,
+  index,
+}: ParagraphEditorView): ParagraphContext {
+  const mode = useBrowserPreference(preferences, STORAGE_KEY);
   const [sheet, setSheet] = useState(false);
   const previous: ParagraphView | undefined =
     index > 0 ? paragraphs.at(index - 1) : undefined;
@@ -83,12 +77,9 @@ function useParagraphContext(
     afterIndex += 1;
   }
   const next = paragraphs.at(afterIndex);
-  const mode =
-    context === undefined && isHydrated ? readContext() : (context ?? "none");
 
   function selectContext(choice: ContextMode): void {
-    setContext(choice);
-    rememberContext(choice);
+    preferences.write(STORAGE_KEY, choice);
     setSheet(false);
   }
   return {

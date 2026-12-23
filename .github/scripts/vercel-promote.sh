@@ -22,8 +22,11 @@ id="${1:?usage: vercel-promote.sh <deployment id>}"
 answer="$(mktemp)"
 trap 'rm -f "$answer"' EXIT
 
+# The time limits keep a stalled connection from using up the workflow step:
+# without them, curl waits as long as the connection stays open.
 curl_status=0
-http_status="$(curl --silent --show-error --retry 3 --request POST \
+http_status="$(curl --silent --show-error --retry 3 --retry-max-time 60 \
+  --connect-timeout 5 --max-time 20 --request POST \
   --output "$answer" --write-out '%{http_code}' \
   -H "Authorization: Bearer $VERCEL_TOKEN" \
   "https://api.vercel.com/v10/projects/$VERCEL_PROJECT_ID/promote/$id?teamId=$VERCEL_ORG_ID")" ||

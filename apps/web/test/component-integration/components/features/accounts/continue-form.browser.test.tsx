@@ -1,7 +1,7 @@
 import { describe, expect, test, vi } from "vitest";
 import { page } from "vitest/browser";
 import { render } from "vitest-browser-react";
-import type { continueSignInAction } from "@/actions/features/accounts/continue-sign-in.ts";
+import type { continueSignInAction } from "@/actions/features/accounts/continue-sign-in-action.ts";
 import { ContinueForm } from "@/components/features/accounts/continue-form.tsx";
 import {
   localTimeZone,
@@ -18,14 +18,14 @@ const actions = vi.hoisted(() => ({
   continueSignInAction: vi.fn<typeof continueSignInAction>(),
 }));
 vi.mock(
-  import("@/actions/features/accounts/continue-sign-in.ts"),
+  import("@/actions/features/accounts/continue-sign-in-action.ts"),
   () => actions,
 );
 
 const TIME_ZONES = timeZoneChoices();
 
 describe("sign-in continuation", () => {
-  test("use_case_sign_up offers the browser's time zone, and sends the one chosen", async () => {
+  test("sign-up offers the browser's time zone, and sends the one chosen", async () => {
     const sent = holdAction(actions.continueSignInAction);
     await render(
       <ContinueForm
@@ -55,5 +55,29 @@ describe("sign-in continuation", () => {
     expect(form.get("timeZone")).toBe("Pacific/Auckland");
 
     sent.answer({ kind: "idle" });
+  });
+
+  test("a refused name takes focus, with its problem on the field", async () => {
+    actions.continueSignInAction.mockResolvedValueOnce({
+      kind: "invalid",
+      message: ACCOUNT_COPY.nameProblems.braces,
+    });
+    await render(
+      <ContinueForm
+        token="verification"
+        destination={undefined}
+        signup={true}
+        timeZones={TIME_ZONES}
+      />,
+    );
+    const name = page.getByRole(...named("textbox", ACCOUNT_COPY.nameLabel));
+    await name.fill("{Mabel}");
+    await page.getByRole(...named("button", LINK_PAGE_COPY.continue)).click();
+
+    await expect.element(name).toHaveFocus();
+    await expect
+      .element(name)
+      .toHaveAccessibleDescription(ACCOUNT_COPY.nameProblems.braces);
+    await expect.element(name).toHaveValue("{Mabel}");
   });
 });

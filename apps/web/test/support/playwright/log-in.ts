@@ -1,6 +1,7 @@
 import { expect, type Page, test } from "@playwright/test";
 import { eq } from "drizzle-orm";
 import { HOME_PATH } from "@/constants/shared/routes.ts";
+import { MS_PER_DAY, MS_PER_SECOND } from "@/constants/shared/time.ts";
 import type { User } from "@/domain/features/accounts/user.ts";
 import { SESSION_COOKIE_NAME } from "@/server/features/accounts/session-cookie.ts";
 import { newSessionCookie } from "@/server/features/accounts/sessions.ts";
@@ -8,8 +9,6 @@ import { getDb } from "@/server/shared/db/client.ts";
 import { sessions } from "@/server/shared/db/tables/sessions.ts";
 import { type OpenOptions, open } from "../stable/playwright.ts";
 
-const MS_PER_SECOND = 1000;
-const MS_PER_DAY = 86_400_000;
 const SESSION_DAYS = 30;
 const SESSION_MS: number = SESSION_DAYS * MS_PER_DAY;
 

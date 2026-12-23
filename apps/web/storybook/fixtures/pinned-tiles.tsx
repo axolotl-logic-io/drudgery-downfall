@@ -18,7 +18,7 @@ function pinnedTiles(
       paired: false,
       card: (
         <PinnedCard
-          heading="h3"
+          as="h3"
           id={row.id}
           leading={<span className="text-primary">{row.glyph}</span>}
           name={row.name}

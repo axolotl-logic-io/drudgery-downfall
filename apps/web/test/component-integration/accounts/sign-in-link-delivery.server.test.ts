@@ -4,9 +4,9 @@ import { getPool } from "@/server/shared/db/client.ts";
 import { emailsTo } from "../../support/email/outbox-files.ts";
 import { endRateLimitWindowsFor } from "../../support/test-database/rate-limit-test-kit.ts";
 import { testUser } from "../../support/test-database/user-test-kit.ts";
-import { spyOnErrorLog } from "../errors/error-log-spy.ts";
+import { spyOnErrorLog } from "../errors/error-log-test-kit.ts";
 import { afterTasksDone } from "../test-database/after-test-kit.ts";
-import { testClientAddress } from "../test-database/client-address.ts";
+import { testClientAddress } from "../test-database/client-address-test-kit.ts";
 
 // Whether the query, as Drizzle sends it to the pool, saves a sign-in link.
 function doesSaveLink(query: unknown): boolean {
@@ -77,8 +77,8 @@ describe("sign in link delivery", () => {
       expect(
         errorLog.mock.calls.map(([message]: readonly unknown[]) => message),
       ).toStrictEqual([
-        "[app-error] database-unreachable in save sign-in link",
-        "[email-error] retryable in send sign-in link",
+        "[app-error] database-unreachable in emailSignInLink",
+        "[email-error] retryable in emailSignInLink",
       ]);
     } finally {
       query.mockRestore();

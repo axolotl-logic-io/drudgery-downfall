@@ -13,14 +13,14 @@ type GrimoireSearchGrimoire = Pick<
 
 // A grimoire whose name matches.
 interface GrimoireNameMatch {
-  readonly quest: GrimoireSearchGrimoire;
+  readonly grimoire: GrimoireSearchGrimoire;
   readonly resting: boolean;
 }
 
 // A passage whose name matches, or with a task or tally whose text does.
 interface PassageMatch {
-  readonly quest: GrimoireSearchGrimoire;
-  readonly list: Passage;
+  readonly grimoire: GrimoireSearchGrimoire;
+  readonly passage: Passage;
   // The matching tasks. Without one, the passage matches by its name alone,
   // and its contents, tallies and move choices are left out.
   readonly matches: readonly TaskId[];

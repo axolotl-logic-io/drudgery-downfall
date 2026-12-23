@@ -1,9 +1,8 @@
-import { PASSAGE_ID } from "@/domain/features/passages/passage.ts";
-import { ZOTERO_REFERENCE_ID } from "@/domain/features/zotero/zotero.ts";
 import type {
   ZoteroPassage,
   ZoteroReference,
 } from "@/domain/features/zotero/zotero-passage.ts";
+import { passageIdFixture, zoteroReferenceIdFixture } from "../id-fixtures.ts";
 
 function reference(
   author: string,
@@ -11,7 +10,7 @@ function reference(
   more: Partial<ZoteroReference> = {},
 ): ZoteroReference {
   return {
-    id: ZOTERO_REFERENCE_ID.parse(crypto.randomUUID()),
+    id: zoteroReferenceIdFixture(),
     entry: [
       { text: `${author}. `, italic: false },
       { text: title, italic: true },
@@ -28,8 +27,8 @@ function reference(
 // name. more says what differs, its references above all.
 function zoteroPassage(more: Partial<ZoteroPassage> = {}): ZoteroPassage {
   return {
-    list: {
-      id: PASSAGE_ID.parse(crypto.randomUUID()),
+    passage: {
+      id: passageIdFixture(),
       name: "Reading",
       type: "zotero-collection",
       position: 2,

@@ -1,8 +1,8 @@
 <svg xmlns="http://www.w3.org/2000/svg">
   <!-- Ivory Vellum ornaments. Hand-written for this project on
        2026-11-17; no icon library or generated art, so no attribution is
-       needed. Each symbol is a mask, as in themes/_template/: draw in black,
-       and only opacity counts. Parts marked data-ink="accent" take
+       needed. Each symbol is a mask, as in every theme: draw in black, and
+       only opacity counts. Parts marked data-ink="accent" take
        the ornament accent ink (gold leaf); the rest take the ornament ink
        (sepia). The motifs come from the scribe's hourglass
        (apps/web/src/components/features/timer/timer-hourglass.tsx): its tall gilt

@@ -2,10 +2,17 @@
 // over the lightest and darkest parts of the page texture and the hierarchy
 // of heading sizes. Read the set of tokens from the source stylesheets.
 
-import { wcagContrast } from "culori";
+import { blend, wcagContrast } from "culori";
 import { afterEach, beforeEach, describe, expect, test } from "vitest";
-import { THEMES } from "@/components/features/appearance/themes.ts";
-import { colorTokens } from "../../support/themes/theme-stylesheets.ts";
+import { THEME_ATTRIBUTE } from "@/components/features/appearance/theme-choice.ts";
+import {
+  DEFAULT_THEME,
+  THEMES,
+} from "@/components/features/appearance/themes.ts";
+import {
+  colorTokens,
+  themeTokens,
+} from "../../support/themes/theme-stylesheets-test-kit.ts";
 import { applyTheme } from "./theme-test-kit.ts";
 
 interface Pair {
@@ -75,10 +82,21 @@ const PAIRS: readonly Pair[] = [
 ];
 
 const THIS_FILE = "theme-tokens.browser.test.tsx";
-// The colour tokens: those the colour utilities read, and the
-// colour of shadows, which only the shadow tokens read.
+// The colour tokens: those the colour utilities read, and those that only other
+// tokens and stylesheets read.
 const COLOR_TOKENS: readonly string[] = [
   ...colorTokens(),
+  "navigation-surface",
+  "sidebar-surface",
+  "action-fill",
+  "on-action",
+  "on-danger",
+  "schedule-color-0",
+  "schedule-color-1",
+  "schedule-color-2",
+  "schedule-on-color-0",
+  "schedule-on-color-1",
+  "schedule-on-color-2",
   "shadow",
   "page-veil",
   "content-surface",
@@ -104,6 +122,17 @@ function color(token: string): string {
   return getComputedStyle(probe).backgroundColor;
 }
 
+// The value of every theme token on an element.
+function tokenValues(element: Element): Record<string, string> {
+  const style = getComputedStyle(element);
+  return Object.fromEntries(
+    themeTokens().map((token) => [
+      token,
+      style.getPropertyValue(`--${token}`).trim(),
+    ]),
+  );
+}
+
 describe("theme tokens", () => {
   beforeEach(() => {
     probe = document.createElement("div");
@@ -126,5 +155,42 @@ describe("theme tokens", () => {
         expect(ratio, `${front} on ${back}`).toBeGreaterThanOrEqual(minimum);
       }
     });
+
+    // The highlight is translucent, so what lies under it shows through.
+    test("keeps words that a search matches readable", {
+      tags: ["visual-pointer"],
+    }, () => {
+      for (const surface of TEXT_SURFACES) {
+        const highlight = blend([color(surface), color("search-hit")]);
+        const ratio = wcagContrast(color("foreground"), highlight);
+
+        expect(ratio, `a match on ${surface}`).toBeGreaterThanOrEqual(
+          TEXT_CONTRAST,
+        );
+      }
+    });
+
+    // The appearance choices preview each theme inside a page with another.
+    test("has the same values on a page as in a preview on any other page", {
+      tags: ["visual-pointer"],
+    }, () => {
+      const onPage = tokenValues(document.documentElement);
+      probe.setAttribute(THEME_ATTRIBUTE, theme);
+      for (const pageTheme of THEMES) {
+        applyTheme(pageTheme);
+
+        expect(tokenValues(probe), `inside ${pageTheme}`).toStrictEqual(onPage);
+      }
+    });
+  });
+
+  test("a page that names no theme shows the default one", {
+    tags: ["visual-pointer"],
+  }, () => {
+    applyTheme(DEFAULT_THEME);
+    const named = tokenValues(document.documentElement);
+    document.documentElement.removeAttribute(THEME_ATTRIBUTE);
+
+    expect(tokenValues(document.documentElement)).toStrictEqual(named);
   });
 });

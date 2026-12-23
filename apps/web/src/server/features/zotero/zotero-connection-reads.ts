@@ -81,7 +81,7 @@ async function readZoteroSetup(owner: UserId): Promise<ZoteroSetup> {
     }
     if (error.kind === "access-ended") {
       // Offer to reconnect. Sync and disconnect record the loss on saved
-      // lists, outside the render.
+      // passages, outside the render.
       return { kind: "not-connected" };
     }
     return { kind: "connected", connection, collections: undefined };

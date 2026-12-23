@@ -1,7 +1,6 @@
+import { HOURS_PER_DAY, MS_PER_DAY } from "@/constants/shared/time.ts";
 import { type Database, getDb } from "@/server/shared/db/client.ts";
 import { databaseNow } from "@/server/shared/db/database-clock.ts";
-
-const MS_PER_DAY = 86_400_000;
 
 // An instant relative to PostgreSQL's clock, for rows the site reads against
 // that clock. Use the same instant to derive related rows and assertions.
@@ -14,7 +13,6 @@ async function testDatabaseTime(
 }
 
 const NOON = 12;
-const HOURS_PER_DAY = 24;
 // The Etc zones run from 12 hours behind UTC to 14 ahead.
 const MOST_BEHIND = -12;
 const MOST_AHEAD = 14;

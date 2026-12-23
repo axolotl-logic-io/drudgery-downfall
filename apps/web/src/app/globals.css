@@ -22,7 +22,7 @@
 
 /* biome-ignore lint/nursery/useLayeredStyles: Combobox styles declare their own base layer. */
 @import "../components/base/field.css";
-@import "../components/features/home/streak-table.css" layer(theme);
+@import "../components/features/streaks/streak-table.css" layer(theme);
 @import "../components/features/zotero/zotero-layout.css" layer(theme);
 
 /* Keep classes used only by tests and stories out of the site's CSS. */
@@ -84,13 +84,11 @@
   --inset-shadow-add-box:
     0 0 0 3px var(--field),
     0 0 0 4px color-mix(in oklab, var(--line) 40%, transparent);
-  --shadow-add-box-field: 0 1px 0 var(--primary);
   --text-seal: 1.2rem;
   --text-finder-name: 1.03rem;
   --text-finder-name-compact: 0.94rem;
-  --color-search-hit: color-mix(in oklab, var(--header-gold) 50%, transparent);
   --grid-template-columns-finder-row: auto minmax(0, 1fr) auto 0.875rem;
-  --breakpoint-item-actions: 26.25rem;
+  --breakpoint-task-actions: 26.25rem;
   --color-notice: color-mix(in oklab, var(--surface) 85%, var(--action-paper));
   --inset-shadow-collection-field: 0 1px 2px
     color-mix(in oklab, var(--foreground) 12%, transparent);
@@ -106,7 +104,6 @@
   --spacing-citation: max(24px, calc(var(--target-size) * 0.65));
   --spacing-dialog-viewport-width: calc(100% - 2rem);
   --spacing-two-targets: calc(2 * var(--target-size));
-  --spacing-note-key: 1.1rem;
   --content-note-separator: "·";
   --spacing-half-target: calc(var(--target-size) / 2);
   --spacing-split-add: calc(var(--target-size) - 0.25rem);
@@ -129,9 +126,6 @@
     var(--raised-shadow);
   --text-step-number: 0.6875rem;
   --text-folio-initial: calc(var(--initial-size) * 0.8);
-  --text-month-label: 0.5625rem;
-  --text-month-label--line-height: 1.6;
-  --tracking-month-label: 0.06em;
   --radius-bar: 2px;
   --grid-template-columns-control-row: auto minmax(0, 1fr) auto;
   --grid-template-columns-row-actions: minmax(0, 1fr) auto;
@@ -177,10 +171,6 @@
 
 @utility panel-label-case {
   text-transform: var(--panel-label-case);
-}
-
-@utility all-small-caps {
-  font-variant-caps: all-small-caps;
 }
 
 @utility normal-caps {

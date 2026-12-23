@@ -2,7 +2,9 @@ import { AppError } from "@/util/shared/app-error.ts";
 
 // Runs a Server Action's work, and answers with refused, given the message,
 // when it throws an AppError. Anything else it throws passes through,
-// redirect and notFound included.
+// redirect and notFound included. Every Server Action that answers its caller
+// runs its work through this, so a failure such as an unreachable database
+// reads the same everywhere.
 async function refuseAppError<Result, Refused>(
   run: () => Promise<Result>,
   refused: (message: string) => Refused,

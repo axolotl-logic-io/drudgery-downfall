@@ -15,7 +15,7 @@ const DEFAULT_WORK_MINUTES = 50;
 const DEFAULT_BREAK_MINUTES = 10;
 const NEW_BREAK_MINUTES = 5;
 
-test.describe("use_case_timer_obs_url", () => {
+test.describe("the timer's OBS URL", () => {
   test("the Timer panel starts the current timer, and its OBS URL follows it while signed out", {
     tag: "@navigation-context",
   }, async ({ account, page, newDevice }) => {

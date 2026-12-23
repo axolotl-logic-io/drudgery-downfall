@@ -7,7 +7,7 @@ import { changeOutline } from "@/server/features/essays/essay-writes.ts";
 import { saveParagraph } from "@/server/features/essays/paragraph-writes.ts";
 import { essayPath } from "@/util/features/essays/essay-path.ts";
 import { addMember } from "../support/grimoires/grimoire-members-test-kit.ts";
-import { newPassageKindName } from "../support/parts/new-list/names.ts";
+import { newPassageKindName } from "../support/parts/new-passage/names.ts";
 import { test } from "../support/playwright/fixtures.ts";
 import { logIn } from "../support/playwright/log-in.ts";
 import { containing, named } from "../support/stable/named.ts";
@@ -29,17 +29,17 @@ const NEW_PASSAGE: typeof GRIMOIRE_OVERVIEW_COPY.newPassage =
 const TITLE = "Rivers Remembered";
 
 test.describe("essays", () => {
-  test("use_case_create_essay", async ({
+  test("a grimoire member earns 1 experience for a new essay, then adds a section, pins, renames and removes it", async ({
     account,
     otherAccount,
     page,
     testData,
   }) => {
-    const quest = await testData.quest("Delta history");
-    await addMember(account, quest.id, otherAccount);
+    const grimoire = await testData.grimoire("Delta history");
+    await addMember(account, grimoire.id, otherAccount);
     const before = await readExperience(otherAccount.id);
     await logIn(page, otherAccount);
-    await open(page, `/grimoires/${quest.id}`);
+    await open(page, `/grimoires/${grimoire.id}`);
     await click(
       page.getByRole(
         ...named("button", GRIMOIRE_OVERVIEW_COPY.allPassages.newPassage),
@@ -74,8 +74,8 @@ test.describe("essays", () => {
     const breadcrumbs = page.getByRole(
       ...named("navigation", SITE_COPY.breadcrumbs),
     );
-    await click(breadcrumbs.getByRole(...named("link", quest.name)));
-    // A new essay starts unpinned, in All lists; pinned, it shows in full.
+    await click(breadcrumbs.getByRole(...named("link", grimoire.name)));
+    // A new essay starts unpinned, in All passages; pinned, it shows in full.
     await click(
       page.getByRole(...named("button", GRIMOIRE_OVERVIEW_COPY.pin(TITLE))),
     );
@@ -104,10 +104,11 @@ test.describe("essays", () => {
     await click(settings);
     await click(page.getByRole(...named("button", ESSAY_COPY.removeEssay)));
     const confirm = page.getByRole(
-      ...named("alertdialog", ESSAY_COPY.removeEssay),
+      ...named("alertdialog", ESSAY_COPY.removeTitle),
     );
     await click(confirm.getByRole(...named("button", ESSAY_COPY.removeEssay)));
-    // The quest's only list is gone, so Overview offers New list alone.
+    // The grimoire's only passage is gone, so Overview offers New passage
+    // alone.
     await expect(
       page.getByRole(
         ...named("button", GRIMOIRE_OVERVIEW_COPY.allPassages.newPassage),
@@ -118,13 +119,17 @@ test.describe("essays", () => {
     ).toHaveCount(0);
   });
 
-  test("use_case_write_paragraph", async ({ account, page, testData }) => {
-    const quest = await testData.quest("Delta history");
-    const essay = await savedPassage(account.id, quest.id, {
+  test("paragraphs can be inserted, split, joined, moved and deleted, and leaving with unsaved words asks first", async ({
+    account,
+    page,
+    testData,
+  }) => {
+    const grimoire = await testData.grimoire("Delta history");
+    const essay = await savedPassage(account.id, grimoire.id, {
       type: "essay",
       name: TITLE,
     });
-    const address = { questId: quest.id, essayId: essay.id };
+    const address = { grimoireId: grimoire.id, essayId: essay.id };
     const writtenSummary = "15 words · 3 paragraphs";
     await changeOutline(account.id, address, {
       kind: "add",

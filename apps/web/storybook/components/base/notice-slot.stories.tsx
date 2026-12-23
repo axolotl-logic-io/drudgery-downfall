@@ -4,7 +4,6 @@ import preview from "../../../.storybook/preview.tsx";
 
 const meta = preview.meta({
   component: NoticeSlot,
-  tags: ["autodocs"],
   args: {
     children: <Notice>Saved. Your grimoire is up to date.</Notice>,
   },

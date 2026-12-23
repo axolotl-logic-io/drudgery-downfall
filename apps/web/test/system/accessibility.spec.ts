@@ -4,6 +4,7 @@ import { FIGHTS_COPY } from "@/copy/features/fights/fights.ts";
 import { HOME_COPY } from "@/copy/features/home/home.ts";
 import { QUICK_ADD_COPY } from "@/copy/features/quick-add/quick-add.ts";
 import { pageTitle } from "@/copy/shared/site.ts";
+import { monsterGrid } from "../support/parts/badlands/playwright.ts";
 import { quickAdd } from "../support/parts/quick-add/playwright.ts";
 import { sitePanel } from "../support/parts/site-panel/playwright.ts";
 import { test } from "../support/playwright/accessibility-fixtures.ts";
@@ -25,15 +26,19 @@ async function expectNoAccessibilityViolations(
   });
 }
 
-test.describe("use_case_accessible_pages", () => {
+test.describe("accessibility", () => {
   for (const theme of THEMES) {
     test.describe(`in ${theme}`, () => {
       test.use({ viewport: VIEWPORT, theme });
 
-      test("the Home page", async ({ account, page, testData }) => {
-        const quest = await testData.quest("Garden");
-        await testData.task(quest, "Order seeds");
-        await testData.task(quest, "Water plants", "daily");
+      test("the Home page, the Badlands, the site panel and Quick Add have no violations", async ({
+        account,
+        page,
+        testData,
+      }) => {
+        const grimoire = await testData.grimoire("Garden");
+        await testData.task(grimoire, "Order seeds");
+        await testData.task(grimoire, "Water plants", "daily");
         await logIn(page, account);
         await expect(
           page.getByRole(...named("heading", HOME_COPY.heading)),
@@ -49,9 +54,7 @@ test.describe("use_case_accessible_pages", () => {
         ).toBeVisible();
         await expectNoAccessibilityViolations(page, "Badlands with no fight", {
           title: pageTitle(FIGHTS_COPY.badlands),
-          destination: page.getByRole(
-            ...named("list", FIGHTS_COPY.monstersLabel),
-          ),
+          destination: monsterGrid(page),
         });
         await click(
           page.getByRole(...named("button", FIGHTS_COPY.fightMonster("Gnome"))),

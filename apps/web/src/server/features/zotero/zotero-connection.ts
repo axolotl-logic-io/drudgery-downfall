@@ -14,18 +14,21 @@ import {
   startAuthorization,
 } from "@/server/features/zotero/api/zotero-oauth.ts";
 import { ZoteroError } from "@/server/features/zotero/api/zotero-request.ts";
+import { ZoteroSecretError } from "@/server/features/zotero/api/zotero-secret.ts";
 import {
   saveZoteroAuthorization,
   saveZoteroConnection,
   takeZoteroAuthorization,
   takeZoteroConnection,
 } from "@/server/features/zotero/zotero-connection-writes.ts";
+import { expireReads } from "@/server/shared/db/read-cache.ts";
 import { readZoteroClientIfSet } from "@/server/shared/env.ts";
+import { AppError } from "@/util/shared/app-error.ts";
 
 // The path Zotero sends the user back to.
 const CALLBACK_PATH = "/api/zotero/callback";
 
-// A page and its section query, as setup and list pages give it: a local
+// A page and its section query, as setup and passage pages give it: a local
 // path, then optionally "?section=" and a section's name or id.
 function returnPathOf(value: string): string {
   const [path = "", query] = value.split("?", 2);
@@ -111,13 +114,28 @@ async function finishZoteroConnection(
   }
 }
 
-// Ends the user's Zotero connection and revokes its key. Their Zotero
-// Collection lists stay, unavailable until they connect again.
-async function disconnectZotero(owner: UserId): Promise<void> {
-  const apiKey = await takeZoteroConnection(owner);
+// Ends the user's Zotero connection and revokes its key. Their Zotero List
+// passages stay, unavailable until they connect again. "key-unreadable" when
+// this deployment can't open the key to revoke it: the connection stays until
+// the user connects again, which gives it a key that can be opened.
+async function disconnectZotero(
+  owner: UserId,
+): Promise<"disconnected" | "key-unreadable"> {
+  let apiKey: string | undefined;
+  try {
+    apiKey = await takeZoteroConnection(owner);
+  } catch (error) {
+    if (error instanceof AppError && error.cause instanceof ZoteroSecretError) {
+      // Setup may still show the connection. It offers Connect once reread.
+      expireReads({ accounts: [owner] });
+      return "key-unreadable";
+    }
+    throw error;
+  }
   if (apiKey !== undefined) {
     await deleteKey(apiKey);
   }
+  return "disconnected";
 }
 
 export { beginZoteroConnection, disconnectZotero, finishZoteroConnection };

@@ -3,7 +3,7 @@ import { Alert } from "@/components/base/form-message.tsx";
 import { Icon } from "@/components/base/icon.tsx";
 import { mergeClasses } from "@/components/base/merge-classes.ts";
 
-export function AddBox(props: ComponentProps<"form">): JSX.Element {
+function AddBox(props: Omit<ComponentProps<"form">, "className">): JSX.Element {
   return (
     <form
       {...props}
@@ -12,7 +12,7 @@ export function AddBox(props: ComponentProps<"form">): JSX.Element {
   );
 }
 
-export function AddBoxRow({
+function AddBoxRow({
   icon,
   cadence = false,
   children,
@@ -35,25 +35,29 @@ export function AddBoxRow({
   );
 }
 
-export function AddBoxField(props: ComponentProps<"input">): JSX.Element {
+function AddBoxField(
+  props: Omit<ComponentProps<"input">, "className">,
+): JSX.Element {
   return (
     <input
       {...props}
-      className="min-h-target w-full min-w-0 border-line border-b-(length:--rule-width) bg-transparent px-1 text-base text-foreground placeholder:text-muted placeholder:italic focus-visible:border-primary focus-visible:shadow-add-box-field focus-visible:outline-hidden aria-invalid:border-danger sm:text-lg"
+      className="min-h-target w-full min-w-0 border-line border-b-(length:--rule-width) bg-transparent px-1 text-base text-foreground placeholder:text-muted placeholder:italic focus-visible:border-primary disabled:cursor-not-allowed disabled:opacity-50 aria-invalid:border-danger sm:text-lg"
     />
   );
 }
 
 // What to write in the box.
-export function AddBoxHint(
+function AddBoxHint(
   props: Omit<ComponentProps<"p">, "className">,
 ): JSX.Element {
   return <p {...props} className="mt-4 text-sm text-muted" />;
 }
 
 // Why the box didn't take what the user wrote.
-export function AddBoxError(
+function AddBoxError(
   props: Pick<ComponentProps<typeof Alert>, "id" | "children">,
 ): JSX.Element {
   return <Alert {...props} className="mt-4" variant="inline" />;
 }
+
+export { AddBox, AddBoxError, AddBoxField, AddBoxHint, AddBoxRow };

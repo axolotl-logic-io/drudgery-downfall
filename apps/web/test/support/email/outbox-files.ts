@@ -1,8 +1,8 @@
 // The emails the site under test sent, and the ones it chose not to send:
 // with EMAIL_TRANSPORT "outbox" (scripts/test-env/suite-environment.ts), each
 // is a JSON file in EMAIL_OUTBOX_DIR, which src/server/shared/email/outbox.ts
-// writes. For the system tests: test/system/outbox.ts waits on it, and some
-// specs read it at once. One of the files that may use Node's file system
+// writes. For the system tests: test/system/outbox-test-kit.ts waits on it, and
+// some specs read it at once. One of the files that may use Node's file system
 // (biome.jsonc).
 
 import { on } from "node:events";

@@ -11,7 +11,6 @@ const DETAILS: JSX.Element = (
 // A reference's works cited entry, with what its row shows under it.
 const meta = preview.meta({
   component: ReferenceEntry,
-  tags: ["autodocs"],
   args: { entry: CITATION.entry },
 });
 

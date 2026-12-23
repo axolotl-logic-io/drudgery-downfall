@@ -1,8 +1,8 @@
 // The scenarios in issue #1529, through the built site.
 import { expect } from "@playwright/test";
 import { GRIMOIRE_OVERVIEW_COPY } from "@/copy/features/grimoires/grimoire-overview.ts";
-import { EDITABLE_LIST_COPY } from "@/copy/features/passages/editable-list.ts";
 import { PASSAGES_COPY } from "@/copy/features/passages/passages.ts";
+import { TASK_EDIT_COPY } from "@/copy/features/passages/task-edit.ts";
 import { SITE_COPY } from "@/copy/shared/site.ts";
 import type { User } from "@/domain/features/accounts/user.ts";
 import { writePassageContents } from "@/server/features/passages/task-writes.ts";
@@ -32,8 +32,8 @@ const test = base.extend<{ readonly pages: Pages }>({
     }: { readonly account: User; readonly testData: TestData },
     use: (pages: Pages) => Promise<void>,
   ): Promise<void> => {
-    const notebook = await testData.quest("Notebook");
-    const portuguese = await testData.quest("Learn Portuguese");
+    const notebook = await testData.grimoire("Notebook");
+    const portuguese = await testData.grimoire("Learn Portuguese");
     const { tasks, ideas } = await startingPassages(account.id, notebook.id);
     const { tasks: portugueseTasks } = await startingPassages(
       account.id,
@@ -73,12 +73,16 @@ const test = base.extend<{ readonly pages: Pages }>({
   },
 });
 
-test.describe("use_case_move_passage", () => {
-  test("moving a list to another quest", async ({ account, page, pages }) => {
+test.describe("moving a passage to another grimoire", () => {
+  test("a name already taken there stops the move until the passage is renamed", async ({
+    account,
+    page,
+    pages,
+  }) => {
     await logIn(page, account, pages.ideas);
     await click(page.getByRole(...named("button", PASSAGES_COPY.settings)));
     await select(
-      page.getByRole(...named("combobox", PASSAGES_COPY.fields.quest)),
+      page.getByRole(...named("combobox", PASSAGES_COPY.fields.grimoire)),
       {
         label: "Learn Portuguese",
       },
@@ -90,7 +94,7 @@ test.describe("use_case_move_passage", () => {
       ),
     ).toBeVisible();
     await click(page.getByRole(...named("button", PASSAGES_COPY.save)));
-    // Learn Portuguese starts with its own Ideas list.
+    // Learn Portuguese starts with its own Ideas passage.
     await expect(
       page.getByText(
         PASSAGES_COPY.nameTaken({
@@ -101,7 +105,7 @@ test.describe("use_case_move_passage", () => {
       ),
     ).toBeVisible();
     await expect(
-      page.getByRole(...named("combobox", PASSAGES_COPY.fields.quest)),
+      page.getByRole(...named("combobox", PASSAGES_COPY.fields.grimoire)),
     ).toHaveValue("Learn Portuguese");
     await expect(
       page.getByRole(...named("textbox", PASSAGES_COPY.fields.name)),
@@ -122,7 +126,7 @@ test.describe("use_case_move_passage", () => {
       page.getByRole(
         ...named(
           "button",
-          EDITABLE_LIST_COPY.edit(PASSAGES_COPY.editTask, "Read more poetry"),
+          TASK_EDIT_COPY.edit(PASSAGES_COPY.editTask, "Read more poetry"),
         ),
       ),
     ).toBeVisible();
@@ -131,7 +135,8 @@ test.describe("use_case_move_passage", () => {
       page.getByText("1 open", { exact: true }).filter({ visible: true }),
     ).toBeVisible();
     await open(page, pages.portuguese);
-    // Every list of the quest, pinned or not, is in its All lists table.
+    // Every passage of the grimoire, pinned or not, is in its All passages
+    // table.
     const allPassages = page.getByRole(
       ...named("region", GRIMOIRE_OVERVIEW_COPY.allPassages.title),
     );

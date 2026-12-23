@@ -1,12 +1,12 @@
 import { describe, expect, test } from "vitest";
-import { saveTimeZone } from "@/server/features/accounts/users-writes.ts";
+import { saveTimeZone } from "@/server/features/accounts/user-writes.ts";
 import { changeOutline } from "@/server/features/essays/essay-writes.ts";
 import { saveParagraph } from "@/server/features/essays/paragraph-writes.ts";
 import { getDb } from "@/server/shared/db/client.ts";
 import { essayCitations } from "@/server/shared/db/tables/essays.ts";
 import { citationMarker } from "@/util/features/essays/citation-marker.ts";
 import { addDays, localDate, startOfDate } from "@/util/shared/local-date.ts";
-import { sharedQuest } from "../../support/grimoires/grimoire-members-test-kit.ts";
+import { sharedGrimoire } from "../../support/grimoires/grimoire-members-test-kit.ts";
 import { testDatabaseTime } from "../../support/test-database/clock-test-kit.ts";
 import { readExperience } from "../../support/test-database/experience-test-kit.ts";
 import { readEssayTools } from "../../support/test-database/page-reads-test-kit.ts";
@@ -28,14 +28,14 @@ function prose(count: number): string {
 }
 
 describe("essay words", () => {
-  test("use_case_essay_word_count", async () => {
+  test("saves change the essay's word count, its total for each day and each writer's experience", async () => {
     expect.hasAssertions();
 
-    const { owner, member, quest } = await sharedQuest("Delta history");
+    const { owner, member, grimoire } = await sharedGrimoire("Delta history");
     const outsider = await testUser();
     const zone = "America/Los_Angeles";
     await saveTimeZone(owner.id, zone);
-    const address = await testEssay(owner.id, quest.id, "Rivers Remembered");
+    const address = await testEssay(owner.id, grimoire.id, "Rivers Remembered");
     const today = localDate(await testDatabaseTime(), zone);
     const midnight = startOfDate(today, zone);
     const yesterday = new Date(midnight.getTime() - 1);

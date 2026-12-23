@@ -18,7 +18,7 @@ import { type Row, readRows } from "@/server/shared/db/read-rows.ts";
 import { events } from "@/server/shared/db/tables/events.ts";
 import { passages } from "@/server/shared/db/tables/passages.ts";
 
-// Every quest open to a user, by id, with its owner's time zone.
+// Every grimoire open to a user, by id, with its owner's time zone.
 type OpenGrimoires = ReadonlyMap<GrimoireId, string>;
 
 type Account = Row<typeof ME.columns>;
@@ -46,7 +46,7 @@ const ACTIVE_ESSAYS_COLUMN: SQL<number> = sql`${new QueryBuilder()
   .select({ essays: sql`count(*)` })
   .from(passages)
   .where(
-    and(inActiveGrimoire(passages.questId), eq(passages.type, "essay")),
+    and(inActiveGrimoire(passages.grimoireId), eq(passages.type, "essay")),
   )}`.mapWith(Number);
 
 // An event's kind, or undefined for one that this version doesn't record.

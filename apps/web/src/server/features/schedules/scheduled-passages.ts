@@ -16,17 +16,17 @@ import {
   passages,
 } from "@/server/shared/db/tables/passages.ts";
 
-const QUEST: typeof OPEN_GRIMOIRES.columns = OPEN_GRIMOIRES.columns;
+const GRIMOIRE: typeof OPEN_GRIMOIRES.columns = OPEN_GRIMOIRES.columns;
 
 const SCHEDULED_PASSAGE_FIELDS = {
   ...PASSAGE_SCHEDULE_FIELDS,
-  listId: passageSchedules.listId,
+  passageId: passageSchedules.passageId,
   name: passages.name,
   type: passages.type,
-  questId: QUEST.id,
-  grimoire: QUEST.name,
+  grimoireId: GRIMOIRE.id,
+  grimoire: GRIMOIRE.name,
   // A task's check-off lasts by the day of its grimoire's owner.
-  ownerTimeZone: QUEST.timeZone,
+  ownerTimeZone: GRIMOIRE.timeZone,
 } as const;
 
 type ScheduledPassage = Omit<Row<typeof SCHEDULED_PASSAGE_FIELDS>, "days"> & {
@@ -40,21 +40,21 @@ const SCHEDULES_COLUMN: SQL<readonly ScheduledPassage[]> = readRows(
   (select) =>
     select
       .from(passageSchedules)
-      .innerJoin(passages, eq(passages.id, passageSchedules.listId))
-      .innerJoin(OPEN_GRIMOIRES.table, eq(passages.questId, QUEST.id))
+      .innerJoin(passages, eq(passages.id, passageSchedules.passageId))
+      .innerJoin(OPEN_GRIMOIRES.table, eq(passages.grimoireId, GRIMOIRE.id))
       .where(
         isAnyOf(
-          passageSchedules.listId,
+          passageSchedules.passageId,
           new QueryBuilder()
             .select({ id: passages.id })
             .from(passages)
-            .where(inActiveGrimoire(passages.questId)),
+            .where(inActiveGrimoire(passages.grimoireId)),
         ),
       )
       .orderBy(
         passageSchedules.startMinute,
-        QUEST.createdAt,
-        QUEST.id,
+        GRIMOIRE.createdAt,
+        GRIMOIRE.id,
         passages.position,
         passageSchedules.createdAt,
         passageSchedules.id,

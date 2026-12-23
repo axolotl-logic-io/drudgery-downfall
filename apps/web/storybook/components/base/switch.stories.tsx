@@ -8,7 +8,6 @@ import { StoryState } from "../../fixtures/story-state.tsx";
 // A two-state setting drawn as a switch, with no label beside it.
 const meta = preview.meta({
   component: Switch,
-  tags: ["autodocs"],
   args: { "aria-label": "Show seconds", checked: false, onChange: fn() },
 });
 
@@ -33,4 +32,8 @@ export const On = meta.story({
 
 export const Interactive = meta.story({
   render: () => <StoryState initial={false} view={bareSwitch} />,
+});
+
+export const Disabled = meta.story({
+  args: { checked: true, disabled: true },
 });

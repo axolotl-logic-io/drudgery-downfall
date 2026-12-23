@@ -26,7 +26,6 @@ function listFrame(Story: ComponentType): JSX.Element {
 // The numbered steps of Zotero setup.
 const meta = preview.meta({
   component: SetupStep,
-  tags: ["autodocs"],
   args: { numeral: "ii", state: "now", title: COPY.steps.collection },
   decorators: [listFrame],
 });

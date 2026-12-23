@@ -97,8 +97,8 @@ describe("a citation that changes while a save waits", () => {
     await expect(
       writeWhileHeld(
         async (tx, startWrites) => {
-          // A sync holds the quest while it changes the citations.
-          await lockGrimoire(tx, address.questId);
+          // A sync holds the grimoire while it changes the citations.
+          await lockGrimoire(tx, address.grimoireId);
           await startWrites();
           await tx
             .update(essayCitations)
@@ -124,7 +124,7 @@ describe("a picked reference that changes while a save waits", () => {
     await expect(
       writeWhileHeld(
         async (tx, startWrites) => {
-          await lockGrimoire(tx, address.questId);
+          await lockGrimoire(tx, address.grimoireId);
           await startWrites();
           await tx
             .update(zoteroReferences)
@@ -142,7 +142,7 @@ describe("a picked reference that changes while a save waits", () => {
     ]);
   });
 
-  test("doesn't block a move that holds its list", async () => {
+  test("doesn't block a move that holds its passage", async () => {
     const { owner, address, austen, morrison } = await essayWithReferences();
     const picked = [austen, morrison].map(({ id: referenceId }) => ({
       id: crypto.randomUUID(),
@@ -153,17 +153,17 @@ describe("a picked reference that changes while a save waits", () => {
     await expect(
       writeWhileHeld(
         async (tx, startWrites) => {
-          // A move locks the list, and then changes many of its references.
+          // A move locks the passage, and then changes many of its references.
           await tx
             .select()
             .from(zoteroPassages)
-            .where(eq(zoteroPassages.questId, address.questId))
+            .where(eq(zoteroPassages.grimoireId, address.grimoireId))
             .for("no key update");
           await startWrites();
           await tx
             .update(zoteroReferences)
             .set({ position: sql`${zoteroReferences.position} + 1` })
-            .where(eq(zoteroReferences.questId, address.questId));
+            .where(eq(zoteroReferences.grimoireId, address.grimoireId));
         },
         () =>
           saveParagraph(owner.id, address, {
@@ -188,7 +188,7 @@ describe("a stale save by a member who leaves while it waits", () => {
     await saveParagraph(owner.id, address, { id, version, text: "Private." });
 
     await expect(
-      writeOnceRemoved(member.id, address.questId, () =>
+      writeOnceRemoved(member.id, address.grimoireId, () =>
         saveParagraph(member.id, address, { id, version, text: "Stale." }),
       ),
     ).resolves.toStrictEqual([
@@ -207,7 +207,7 @@ describe("a stale save by a member who leaves while it waits", () => {
           await startWrites();
           await expect(
             removeFromGrimoire(owner.id, {
-              questId: address.questId,
+              grimoireId: address.grimoireId,
               person: member.id,
             }),
           ).resolves.toBe("removed");

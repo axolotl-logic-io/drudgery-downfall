@@ -26,19 +26,18 @@ function contextSheet(
       open={true}
       onOpenChange={openChange}
       mode={mode}
-      select={select}
+      onChoose={select}
     />
   );
 }
 
 const meta = preview.meta({
   component: ContextParagraph,
-  tags: ["autodocs"],
   args: {
     paragraph: NEXT_PARAGRAPH,
     position: "Next",
     busy: false,
-    open: fn(),
+    onOpen: fn(),
   },
 });
 

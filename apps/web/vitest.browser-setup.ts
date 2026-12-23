@@ -71,7 +71,7 @@ vi.mock(
   }),
 );
 
-// Home and quest panels read the same health and fight replay.
+// Home and grimoire panels read the same health and fight replay.
 vi.mock(
   import("@/server/features/health/health-reads.ts"),
   () => import("./test/component-integration/health/health-reads-test-kit.ts"),
@@ -143,8 +143,8 @@ vi.mock(import("@/actions/features/timer/sprint-action.ts"), () => ({
   readSprintWordsAction: vi.fn(unmocked("readSprintWordsAction")),
 }));
 
-// Quests and a quest's Members tab reach these. Tests of membership flows
-// supply their own results; by default a quest shows no Members tab, the
+// Grimoires and a grimoire's Members tab reach these. Tests of membership flows
+// supply their own results; by default a grimoire shows no Members tab, the
 // user has no pending invitations, and no emailed link is an invitation's.
 vi.mock(import("@/actions/features/grimoires/membership-actions.ts"), () => ({
   inviteToGrimoireAction: vi.fn(unmocked("inviteToGrimoireAction")),
@@ -168,9 +168,9 @@ vi.mock(import("@/actions/features/passages/task-actions.ts"), () => ({
   changeTaskAction: vi.fn(unmocked("changeTaskAction")),
 }));
 
-vi.mock(import("@/actions/features/passages/quick-add-actions.ts"), () => ({
-  listQuickAddGrimoires: vi.fn(unmocked("listQuickAddGrimoires")),
-  saveQuickAdd: vi.fn(unmocked("saveQuickAdd")),
+vi.mock(import("@/actions/features/quick-add/quick-add-actions.ts"), () => ({
+  listQuickAddGrimoiresAction: vi.fn(unmocked("listQuickAddGrimoiresAction")),
+  saveQuickAddAction: vi.fn(unmocked("saveQuickAddAction")),
 }));
 
 vi.mock(import("@/actions/features/streaks/streak-actions.ts"), () => ({
@@ -182,11 +182,11 @@ vi.mock(import("@/actions/features/tallies/tally-actions.ts"), () => ({
   setTallyDayAction: vi.fn(unmocked("setTallyDayAction")),
 }));
 
-// Quests reads these. Tests of the page supply their own answers; by
-// default the user has no quests and no invitations, and no task matches.
+// Grimoires reads these. Tests of the page supply their own answers; by default
+// the user has no grimoires and no invitations, and no task matches.
 vi.mock(import("@/server/features/grimoires/grimoire-index-reads.ts"), () => ({
   readGrimoireIndex: vi.fn(() =>
-    Promise.resolve({ entries: [], pinned: [], pending: [] }),
+    Promise.resolve({ entries: [], timeZone: "UTC", pinned: [], pending: [] }),
   ),
 }));
 vi.mock(import("@/actions/features/grimoires/grimoire-pin-actions.ts"), () => ({

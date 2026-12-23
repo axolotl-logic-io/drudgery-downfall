@@ -13,7 +13,7 @@ const ADDED = 1;
 const ADDED_TWICE = 2;
 const CHECKED_OFF = 3;
 const MOST_IN_MIDDLE = 8;
-const COMPLETED = 9;
+const CHECKED_OFF_THRICE = 9;
 const LARGE = 20;
 
 describe("the sound for a gain in experience", () => {
@@ -26,7 +26,7 @@ describe("the sound for a gain in experience", () => {
     ).toBe("small-gain");
   });
 
-  test("is the middle one from a check-off up to less than a completed quest", () => {
+  test("is the middle one from a check-off up to less than three check-offs", () => {
     expect(
       experienceSound(INSIDE_A_CIRCLE, INSIDE_A_CIRCLE + CHECKED_OFF),
     ).toBe("middle-gain");
@@ -35,10 +35,10 @@ describe("the sound for a gain in experience", () => {
     ).toBe("middle-gain");
   });
 
-  test("is the fullest from a completed quest's worth", () => {
-    expect(experienceSound(INSIDE_A_CIRCLE, INSIDE_A_CIRCLE + COMPLETED)).toBe(
-      "large-gain",
-    );
+  test("is the fullest from three check-offs' worth", () => {
+    expect(
+      experienceSound(INSIDE_A_CIRCLE, INSIDE_A_CIRCLE + CHECKED_OFF_THRICE),
+    ).toBe("large-gain");
     expect(experienceSound(INSIDE_A_CIRCLE, INSIDE_A_CIRCLE + LARGE)).toBe(
       "large-gain",
     );

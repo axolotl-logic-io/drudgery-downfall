@@ -68,7 +68,6 @@ function groupedLists(
 // A group of reorderable lists, where a row can move from one list to another.
 const meta = preview.meta({
   component: ReorderGroup,
-  tags: ["autodocs"],
 });
 
 export const BetweenLists = meta.story({

@@ -37,7 +37,7 @@ const ICON_PATHS = {
   filter: { stroke: "M2.5 3h11L9.25 8.25v4.25l-2.5 1.25v-5.5z" },
   // Arrows for moving an item up or down a list, such as Tasks.
   // A left-pointing arrow, back to where a page sits.
-  "move-item": { stroke: "M2.5 8h8M8 5l3 3-3 3M13.5 2.5v11" },
+  "move-task": { stroke: "M2.5 8h8M8 5l3 3-3 3M13.5 2.5v11" },
   "arrow-left": { stroke: "M13 8H3M7 4 3 8l4 4" },
   // A downward chevron, for a list or a section that opens.
   "chevron-up": { stroke: "m4 10 4-4 4 4" },
@@ -47,9 +47,9 @@ const ICON_PATHS = {
   "chevron-left": { stroke: "m10 4-4 4 4 4" },
   // A cross, for closing a panel.
   close: { stroke: "M4 4l8 8M12 4l-8 8" },
-  // A flag on its pole, for completed quests.
+  // A flag on its pole, for the next title to reach.
   flag: { stroke: "M3.5 14V2.5M3.5 3h8.5l-2.25 3 2.25 3H3.5" },
-  // A page with a panel docked on its right, for the quest panel.
+  // A page with a panel docked on its right, for the grimoire panel.
   sidebar: { stroke: "M2 2.5h12v11H2zM10 2.5v11" },
   // Three stacked lines, a hamburger menu, for the site panel.
   menu: { stroke: "M2.5 4h11M2.5 8h11M2.5 12h11" },
@@ -97,8 +97,8 @@ const ICON_PATHS = {
   "list-zotero-collection": {
     stroke: "M3 2.5h7.5L13 5v8.5H3zM5.5 6.5h5M5.5 9h5M5.5 11.5h3",
   },
-  // A pushpin, for a list to pin to the quest's Overview, and filled, for a
-  // pinned list.
+  // A pushpin, for a passage to pin to the grimoire's Overview, and filled, for
+  // a pinned passage.
   pin: {
     stroke:
       "M5.5 1.75h5l-.75 1.25v3.25L12 8.75V10H4V8.75l2.25-2.5V3zM8 10v4.25",
@@ -112,7 +112,7 @@ const ICON_PATHS = {
   search: {
     stroke: "M7 2.5a4.5 4.5 0 1 1 0 9 4.5 4.5 0 0 1 0-9zM10.5 10.5l3 3",
   },
-  // Two people, for a quest shared with others.
+  // Two people, for a grimoire shared with others.
   people: {
     stroke:
       "M6 7a2 2 0 1 0 0-4 2 2 0 0 0 0 4zM2.5 13c0-2 1.5-3.5 3.5-3.5S9.5 11 9.5 13M11 7.5a1.6 1.6 0 1 0 0-3.2M11.5 9.6c1.3.3 2 1.5 2 3.4",
@@ -124,16 +124,16 @@ const ICON_PATHS = {
     stroke:
       "M3 2.5l8 8M9.5 12 12 9.5M11.25 11.25l2.25 2.25M13 2.5l-8 8M4 9.5 6.5 12M4.75 11.25 2.5 13.5",
   },
-  // A compass rose, for quests.
+  // A compass rose, for grimoires.
   compass: {
     stroke:
       "M8 1.5a6.5 6.5 0 1 1 0 13 6.5 6.5 0 0 1 0-13zM10.75 5.25 9 9l-3.75 1.75L7 7z",
   },
 } as const;
 
-// Shared symbols for Tasks and editing controls: a shovel buries a
-// Zotero reference, and a box opening unburies it.
-const PLACE_ICONS = {
+// Symbols from Lucide, for places, tasks and editing controls. A shovel buries
+// a Zotero reference, and a box opening unburies it.
+const LUCIDE_ICONS = {
   "arrow-right": ArrowRight,
   crosshair: Crosshair,
   feather: Feather,
@@ -147,13 +147,13 @@ const PLACE_ICONS = {
   split: Split,
 } as const;
 
-type PlaceIconName = keyof typeof PLACE_ICONS;
+type LucideIconName = keyof typeof LUCIDE_ICONS;
 
-function isPlaceIcon(name: IconName): name is PlaceIconName {
-  return Object.hasOwn(PLACE_ICONS, name);
+function isLucideIcon(name: IconName): name is LucideIconName {
+  return Object.hasOwn(LUCIDE_ICONS, name);
 }
 
-type IconName = keyof typeof ICON_PATHS | keyof typeof PLACE_ICONS;
+type IconName = keyof typeof ICON_PATHS | keyof typeof LUCIDE_ICONS;
 
 const ICON_SIZES = {
   text: "size-4 in-button-icon:size-4.5",
@@ -195,10 +195,10 @@ function Icon({
 }): JSX.Element {
   const glyph = ICON_SIZES[size];
   let drawing: JSX.Element;
-  if (isPlaceIcon(name)) {
-    const PlaceIcon = PLACE_ICONS[name];
+  if (isLucideIcon(name)) {
+    const LucideIcon = LUCIDE_ICONS[name];
     drawing = (
-      <PlaceIcon aria-hidden="true" className={glyph} focusable="false" />
+      <LucideIcon aria-hidden="true" className={glyph} focusable="false" />
     );
   } else {
     const paths: IconPaths = ICON_PATHS[name];

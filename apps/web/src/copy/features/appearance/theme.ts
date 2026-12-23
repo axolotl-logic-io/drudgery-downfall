@@ -1,5 +1,5 @@
 // The three themes, shown as texture swatches.
-export const THEME_COPY = {
+const THEME_COPY = {
   label: "Theme",
   themes: {
     "ivory-vellum": "Ivory Vellum",
@@ -7,3 +7,5 @@ export const THEME_COPY = {
     "espresso-leather": "Espresso Leather",
   },
 } as const;
+
+export { THEME_COPY };

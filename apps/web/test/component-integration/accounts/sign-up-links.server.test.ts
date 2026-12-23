@@ -1,13 +1,13 @@
 import { eq, inArray } from "drizzle-orm";
 import { afterEach, describe, expect, test } from "vitest";
-import { continueSignInAction } from "@/actions/features/accounts/continue-sign-in.ts";
-import { USER_NAME_MAX_LENGTH } from "@/constants/features/accounts/accounts.ts";
-import { LINK_PAGE_COPY } from "@/copy/features/accounts/login.ts";
+import { continueSignInAction } from "@/actions/features/accounts/continue-sign-in-action.ts";
+import { USER_NAME_MAX } from "@/constants/features/accounts/accounts.ts";
+import { ACCOUNT_COPY } from "@/copy/features/accounts/account.ts";
 import { authenticateEmailedLink } from "@/server/features/accounts/authenticate-emailed-link.ts";
 import { readSignInLink } from "@/server/features/accounts/sign-in-link-reads.ts";
 import { requestSignInLink } from "@/server/features/accounts/sign-in-links.ts";
 import type { SignUpDetails } from "@/server/features/accounts/sign-in-writes.ts";
-import { endEverySession } from "@/server/features/accounts/users-writes.ts";
+import { endEverySession } from "@/server/features/accounts/user-writes.ts";
 import { getDb } from "@/server/shared/db/client.ts";
 import { users } from "@/server/shared/db/tables/users.ts";
 import { emailsTo } from "../../support/email/outbox-files.ts";
@@ -18,7 +18,7 @@ import {
   testUser,
 } from "../../support/test-database/user-test-kit.ts";
 import { afterTasksDone } from "../test-database/after-test-kit.ts";
-import { testClientAddress } from "../test-database/client-address.ts";
+import { testClientAddress } from "../test-database/client-address-test-kit.ts";
 import {
   continueForm,
   continueSignIn,
@@ -150,7 +150,7 @@ describe("sign up links", () => {
     await endRateLimitWindowsFor({ clientKey: testClientAddress(user.email) });
   });
 
-  test("verification completes the account a quest invitation made before confirmation, naming it", async () => {
+  test("verification completes the account a grimoire invitation made before confirmation, naming it", async () => {
     const email = newAddress();
     const token = await request(email);
     await getDb().insert(users).values({ email, accountState: "invited" });
@@ -195,14 +195,17 @@ describe("sign up links", () => {
   });
 
   test.each([
-    "",
-    "   ",
-    "{name}",
-    "two\nlines",
-    "x".repeat(USER_NAME_MAX_LENGTH + 1),
+    { name: "", message: ACCOUNT_COPY.nameRequired },
+    { name: "   ", message: ACCOUNT_COPY.nameRequired },
+    { name: "{name}", message: ACCOUNT_COPY.nameProblems.braces },
+    { name: "two\nlines", message: ACCOUNT_COPY.nameProblems["multi-line"] },
+    {
+      name: "x".repeat(USER_NAME_MAX + 1),
+      message: ACCOUNT_COPY.nameProblems["too-long"],
+    },
   ])(
-    "signup refuses invalid name %j without consuming verification",
-    async (name) => {
+    "signup refuses invalid name $name without consuming verification",
+    async ({ name, message }) => {
       const email = newAddress();
       const token = await request(email);
 
@@ -210,7 +213,7 @@ describe("sign up links", () => {
         continueSignInAction(continueForm(token, name)),
       ).resolves.toStrictEqual({
         kind: "invalid",
-        message: LINK_PAGE_COPY.nameInvalid,
+        message,
       });
       await expect(confirm(token, { ...MABEL, name })).resolves.toBe(
         "needs-name",
@@ -226,7 +229,7 @@ describe("sign up links", () => {
     },
   );
 
-  test("use_case_sign_up saves the time zone the new user chose", async () => {
+  test("sign-up saves the time zone the new user chose", async () => {
     const email = newAddress();
     const token = await request(email);
     await confirm(token, { ...MABEL, timeZone: "America/New_York" });

@@ -6,7 +6,7 @@ import { monsterById } from "@/rules/features/fights/monsters.ts";
 import { getDb } from "@/server/shared/db/client.ts";
 import { events } from "@/server/shared/db/tables/events.ts";
 import { fightRecords } from "@/server/shared/db/tables/fights.ts";
-import { quests } from "@/server/shared/db/tables/grimoires.ts";
+import { grimoires } from "@/server/shared/db/tables/grimoires.ts";
 import { users } from "@/server/shared/db/tables/users.ts";
 
 async function seedFight(
@@ -47,17 +47,17 @@ async function seedFight(
     const id = FIGHT_ID.parse(record?.id);
     if (slainAt !== undefined) {
       // A check-off hits only from a grimoire that is open to the user.
-      const [quest] = await tx
-        .insert(quests)
+      const [grimoire] = await tx
+        .insert(grimoires)
         .values({ userId: user.id, name: "Garden" })
-        .returning({ id: quests.id });
+        .returning({ id: grimoires.id });
       await tx.insert(events).values(
         Array.from(
           { length: sheet.hitPoints },
           (): typeof events.$inferInsert => ({
             userId: user.id,
             event: "checking-off",
-            questId: quest?.id,
+            grimoireId: grimoire?.id,
             source: crypto.randomUUID(),
             gainedAt: slainAt,
             recordedAt: slainAt,

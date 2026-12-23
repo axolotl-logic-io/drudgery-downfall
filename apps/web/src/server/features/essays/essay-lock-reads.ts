@@ -46,7 +46,7 @@ import {
   outlineNodes,
 } from "@/server/shared/db/tables/essays.ts";
 import { grimoireMembers } from "@/server/shared/db/tables/grimoire-members.ts";
-import { quests } from "@/server/shared/db/tables/grimoires.ts";
+import { grimoires } from "@/server/shared/db/tables/grimoires.ts";
 import { passages } from "@/server/shared/db/tables/passages.ts";
 import { users } from "@/server/shared/db/tables/users.ts";
 import {
@@ -79,11 +79,14 @@ interface LockedEssay {
   readonly savedBy: string | null;
 }
 
-// What a citation copies from a reference in the statement's cited_lists.
+// What a citation copies from a reference in the statement's cited_passages.
 const CITATION_SOURCE_FIELDS = {
   referenceId: zoteroReferences.id,
   referenceHref: zoteroReferences.href,
-  workKey: workKey(sql`cited_lists.zotero_user_id`, zoteroReferences.itemKey),
+  workKey: workKey(
+    sql`cited_passages.zotero_user_id`,
+    zoteroReferences.itemKey,
+  ),
   worksCited: zoteroReferences.entry,
   // The query leaves out references that have none.
   defaultText: sql`${zoteroReferences.defaultCitationText}`.mapWith(
@@ -138,29 +141,29 @@ function citationsColumn({
   );
 }
 
-// The lists of the picked references. A move or a sync holds its list while
-// it changes many references, so each list is locked before the references
-// and neither waits for the other's.
-function citedLists({ references }: ParagraphReads): SQL {
+// The passages of the picked references. A move or a sync holds its passage
+// while it changes many references, so each passage is locked before the
+// references and neither waits for the other's.
+function citedPassages({ references }: ParagraphReads): SQL {
   if (references.length === 0) {
     return sql``;
   }
   return sql`,
-    cited_lists as (
-      select ${zoteroPassages.listId}, ${zoteroPassages.zoteroUserId}
+    cited_passages as (
+      select ${zoteroPassages.passageId}, ${zoteroPassages.zoteroUserId}
       from ${zoteroPassages}
-      where ${zoteroPassages.questId} = any(array(select quest_id from essay))
-        and ${zoteroPassages.listId} in (
-          select ${zoteroReferences.listId} from ${zoteroReferences}
+      where ${zoteroPassages.grimoireId} = any(array(select quest_id from essay))
+        and ${zoteroPassages.passageId} in (
+          select ${zoteroReferences.passageId} from ${zoteroReferences}
           where ${inArray(zoteroReferences.id, [...references])}
         )
-      order by ${zoteroPassages.listId}
+      order by ${zoteroPassages.passageId}
       for share
     )`;
 }
 
 // The lock keeps each picked reference until the save cites it. A reference
-// that a sync, or its list's removal, took away during the wait is left out.
+// that a sync, or its passage's removal, took away during the wait is left out.
 function referencesColumn({
   references,
 }: ParagraphReads): SQL<readonly Row<typeof CITATION_SOURCE_FIELDS>[]> {
@@ -172,9 +175,9 @@ function referencesColumn({
     (columns) => sql`
       select ${columns}
       from ${zoteroReferences}
-      join cited_lists on cited_lists.list_id = ${zoteroReferences.listId}
-      where ${zoteroReferences.listId} = any(array(select list_id from cited_lists))
-        and ${zoteroReferences.questId} = any(array(select quest_id from essay))
+      join cited_passages on cited_passages.list_id = ${zoteroReferences.passageId}
+      where ${zoteroReferences.passageId} = any(array(select list_id from cited_passages))
+        and ${zoteroReferences.grimoireId} = any(array(select quest_id from essay))
         and ${inArray(zoteroReferences.id, [...references])}
         and ${zoteroReferences.defaultCitationText} is not null
       order by ${zoteroReferences.id}
@@ -202,13 +205,13 @@ const OUTLINE_ONLY: ParagraphReads = {
   join: false,
 };
 
-// Locks the acting account, the quest, the essay and the user's membership,
+// Locks the acting account, the grimoire, the essay and the user's membership,
 // in that order, and then the citations and references. A Writing event
-// references its quest, so the quest is locked before its essay and a
-// concurrent quest deletion can cascade without a lock cycle. The membership
-// comes after the essay, so a member can be removed while their save waits,
-// and the save then finds no one to save for. undefined when the essay is
-// gone or not open to user.
+// references its grimoire, so the grimoire is locked before its essay and a
+// concurrent grimoire deletion can cascade without a lock cycle. The membership
+// comes after the essay, so a member can be removed while their save waits, and
+// the save then finds no one to save for. undefined when the essay is gone or
+// not open to user.
 async function lockOnce(
   { tx, user, address }: EssayWrite,
   reads: ParagraphReads,
@@ -231,30 +234,30 @@ async function lockOnce(
     with account as (
       select id from ${users} where ${eq(users.id, user)} for key share
     ),
-    quest as (
-      select ${quests.id}, ${quests.userId} from ${quests}
+    grimoire as (
+      select ${grimoires.id}, ${grimoires.userId} from ${grimoires}
       where ${and(
-        eq(quests.id, address.questId),
+        eq(grimoires.id, address.grimoireId),
         grimoireOpenTo(user),
         exists(sql`(select from account)`),
       )}
       for key share
     ),
     essay as (
-      select ${passages.id}, ${passages.questId}, ${passages.version}
+      select ${passages.id}, ${passages.grimoireId}, ${passages.version}
       from ${passages}
-      where ${and(essayScope(user, address), exists(sql`(select from quest)`))}
+      where ${and(essayScope(user, address), exists(sql`(select from grimoire)`))}
       for update
     ),
     member as (
       select ${grimoireMembers.userId} from ${grimoireMembers}
-      where ${grimoireMembers.questId} = any(array(select quest_id from essay))
+      where ${grimoireMembers.grimoireId} = any(array(select quest_id from essay))
         and ${eq(grimoireMembers.userId, user)}
       for key share
-    )${citedLists(reads)}
+    )${citedPassages(reads)}
     select ${columns}
     from essay
-    where exists (select from quest where user_id = ${user})
+    where exists (select from grimoire where user_id = ${user})
       or exists (select from member)
   `,
   );

@@ -45,8 +45,7 @@ const UNAVAILABLE = z.enum(UNAVAILABLE_REASONS);
 type Unavailable = z.infer<typeof UNAVAILABLE>;
 
 // Why a sync failed: an unavailable collection; Zotero not answering;
-// another sync of the list already running; or a site with no Zotero
-// client.
+// another sync of the passage already running; or a site with no Zotero client.
 const SYNC_PROBLEM = z.enum([
   ...UNAVAILABLE.options,
   "zotero-unavailable",
@@ -55,7 +54,7 @@ const SYNC_PROBLEM = z.enum([
 ]);
 type SyncProblem = z.infer<typeof SYNC_PROBLEM>;
 
-// How a list's latest sync went.
+// How a passage's latest sync went.
 const SYNC_RESULT = z.discriminatedUnion("kind", [
   z.object({ kind: z.literal("synced"), at: z.iso.datetime() }),
   z.object({

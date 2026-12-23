@@ -9,14 +9,14 @@ import type { User } from "@/domain/features/accounts/user.ts";
 import { normalizeEmail } from "@/server/features/accounts/email.ts";
 import { toUser } from "@/server/features/accounts/user-rows.ts";
 import { getDb } from "@/server/shared/db/client.ts";
-import { quests } from "@/server/shared/db/tables/grimoires.ts";
+import { grimoires } from "@/server/shared/db/tables/grimoires.ts";
 import { users } from "@/server/shared/db/tables/users.ts";
 import { endRateLimitWindowsFor } from "./rate-limit-test-kit.ts";
 
 // The users this test has made and not yet deleted.
 const madeUsers: User[] = [];
-// Addresses this test handed out for the site to make accounts for, such as
-// by a quest invitation.
+// Addresses this test handed out for the site to make accounts for, such as by
+// a grimoire invitation.
 const madeAddresses: string[] = [];
 
 // The account for the address, in any case and with spaces around, or
@@ -63,12 +63,12 @@ function testAddress(): string {
 
 // Deletes every user the test made, with everything they own and their
 // address's rate-limit rows. The app has no such delete, so this names the
-// tables. One statement deletes them all: deleting a team quest's owner
-// and its member apart, at once, would deadlock on the membership row that
-// both cascade to. Their quests go first, so a write the site is still
-// running when the test ends, which locks its quest and then adds rows that
-// name its user, finishes before the delete locks the user, rather than
-// deadlocking with it.
+// tables. One statement deletes them all: deleting a team grimoire's owner and
+// its member apart, at once, would deadlock on the membership row that both
+// cascade to. Their grimoires go first, so a write the site is still running
+// when the test ends, which locks its grimoire and then adds rows that name its
+// user, finishes before the delete locks the user, rather than deadlocking with
+// it.
 async function deleteTestUsers(): Promise<void> {
   const invited = await Promise.all(
     madeAddresses.splice(0).map((address) => findUserByEmail(address)),
@@ -83,7 +83,7 @@ async function deleteTestUsers(): Promise<void> {
     return;
   }
   const ids = made.map(({ id }) => id);
-  await getDb().delete(quests).where(inArray(quests.userId, ids));
+  await getDb().delete(grimoires).where(inArray(grimoires.userId, ids));
   await getDb().delete(users).where(inArray(users.id, ids));
   await Promise.all(
     made.map(({ email }) => endRateLimitWindowsFor({ address: email })),

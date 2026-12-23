@@ -26,7 +26,6 @@ function cadenceMenu(
 // The menu that picks whether and how often a task repeats.
 const meta = preview.meta({
   component: CadenceMenu,
-  tags: ["autodocs"],
 });
 
 export const RepeatMenu = meta.story({

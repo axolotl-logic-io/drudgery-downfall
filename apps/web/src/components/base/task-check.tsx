@@ -1,6 +1,8 @@
 import type { JSX, MouseEvent } from "react";
 import { CheckSquare } from "@/components/base/check-square.tsx";
+import { LABEL_FOCUS } from "@/components/base/focus-classes.ts";
 import { Icon } from "@/components/base/icon.tsx";
+import { mergeClasses } from "@/components/base/merge-classes.ts";
 
 // Stops a click on a busy checkbox from changing it.
 function refuse(event: MouseEvent<HTMLInputElement>): void {
@@ -43,7 +45,13 @@ function TaskCheck({
     click = refuse;
   }
   return (
-    <span className="task-check group/task relative grid size-target shrink-0 place-items-center has-disabled:opacity-60 has-aria-disabled:opacity-60 has-[:focus-visible]:outline-2 has-[:focus-visible]:-outline-offset-(--focus-offset) has-[:focus-visible]:outline-focus">
+    <span
+      className={mergeClasses(
+        "group/task relative grid size-target shrink-0 place-items-center has-disabled:opacity-50 has-aria-disabled:opacity-50",
+        LABEL_FOCUS,
+        "has-[:focus-visible]:-outline-offset-(--focus-offset)",
+      )}
+    >
       <input
         aria-label={label}
         aria-disabled={busy || undefined}

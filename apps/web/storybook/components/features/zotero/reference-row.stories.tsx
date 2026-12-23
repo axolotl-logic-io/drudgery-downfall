@@ -8,7 +8,7 @@ import type { ZoteroReference } from "@/domain/features/zotero/zotero-passage.ts
 import preview from "../../../../.storybook/preview.tsx";
 import { POPULATED_ZOTERO } from "../../../fixtures/zotero.ts";
 
-const onEdit = fn();
+const onSave = fn();
 const onMove = fn(() => Promise.resolve(true));
 
 // The passage's first reference that isFound accepts.
@@ -30,7 +30,7 @@ function listFrame(Story: ComponentType): JSX.Element {
   return (
     <ReorderableList
       className={REFERENCE_LIST}
-      label={POPULATED_ZOTERO.list.name}
+      label={POPULATED_ZOTERO.passage.name}
       onMove={onMove}
     >
       <Story />
@@ -41,12 +41,11 @@ function listFrame(Story: ComponentType): JSX.Element {
 // One reference of a Zotero List, with its checkmark and actions.
 const meta = preview.meta({
   component: ReferenceRow,
-  tags: ["autodocs"],
   args: {
     reference: CHECKED,
     checkable: true,
     actionsRef: null,
-    onEdit,
+    onSave,
   },
   decorators: [listFrame],
 });
@@ -65,7 +64,7 @@ export const Uncheck = meta.story({
     userEvent,
   }: Pick<StoryContext, "canvas" | "userEvent">): Promise<void> => {
     await userEvent.click(canvas.getByRole("checkbox"));
-    await expect(onEdit).toHaveBeenCalledWith({
+    await expect(onSave).toHaveBeenCalledWith({
       kind: "mark",
       id: CHECKED.id,
       checked: false,

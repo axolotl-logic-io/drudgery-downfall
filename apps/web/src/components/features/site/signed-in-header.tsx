@@ -1,8 +1,8 @@
 import type { JSX, ReactNode } from "react";
 import {
-  listQuickAddGrimoires,
-  saveQuickAdd,
-} from "@/actions/features/passages/quick-add-actions.ts";
+  listQuickAddGrimoiresAction,
+  saveQuickAddAction,
+} from "@/actions/features/quick-add/quick-add-actions.ts";
 import { ReportExperienceTotal } from "@/components/features/experience/experience-feedback.tsx";
 import { QuickAdd } from "@/components/features/quick-add/quick-add.tsx";
 import {
@@ -39,8 +39,8 @@ async function readHeaderAccount(): Promise<HeaderAccount> {
         signedIn={true}
         quickAdd={
           <QuickAdd
-            loadAction={listQuickAddGrimoires}
-            saveAction={saveQuickAdd}
+            loadAction={listQuickAddGrimoiresAction}
+            saveAction={saveQuickAddAction}
           />
         }
       />

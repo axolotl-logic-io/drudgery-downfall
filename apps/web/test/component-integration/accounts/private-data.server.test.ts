@@ -1,6 +1,6 @@
-// use_case_private_data against the test database. On the pages, another
-// user's quest page is not found, exactly as an unknown id's is, and Quests
-// lists each user only the quests open to them.
+// One user's grimoires stay closed to another, against the test database. On
+// the pages, another user's grimoire is not found, exactly as an unknown id's
+// is, and the Grimoires page lists each user only the grimoires open to them.
 
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, test, vi } from "vitest";
@@ -14,10 +14,10 @@ import { isGrimoirePageNotFound } from "../grimoires/missing-grimoire-test-kit.t
 import { signIn } from "../test-database/session-test-kit.ts";
 import { twoUsers } from "../test-database/two-users-test-kit.ts";
 
-// Quests' finder searches through the router, which a page rendered to
-// HTML here has none of.
+// Grimoires' finder searches through the router, which a page rendered to HTML
+// here has none of.
 vi.mock(import("next/navigation"), async (importOriginal) => {
-  const { useRouter } = await import("../components/router-test-kit.ts");
+  const { useRouter } = await import("../../support/router-test-kit.ts");
   return { ...(await importOriginal()), useRouter };
 });
 
@@ -33,7 +33,7 @@ async function grimoirePageHtml(grimoireId: string): Promise<string> {
   return renderToStaticMarkup(await inSiteFrame(page, header));
 }
 
-// The signed-in user's Quests page, as HTML.
+// The signed-in user's Grimoires page, as HTML.
 async function grimoiresHtml(): Promise<string> {
   return renderToStaticMarkup(
     await GrimoiresPage({
@@ -43,7 +43,7 @@ async function grimoiresHtml(): Promise<string> {
   );
 }
 
-// The names of the quests that the HTML holds.
+// The names of the grimoires that the HTML holds.
 function grimoiresIn(html: string, list: readonly Grimoire[]): string[] {
   return list.flatMap(({ name }) => {
     if (html.includes(name)) {
@@ -53,10 +53,10 @@ function grimoiresIn(html: string, list: readonly Grimoire[]): string[] {
   });
 }
 
-describe("use_case_private_data", () => {
+describe("grimoires that aren't shared", () => {
   test("another user's grimoire page can't be found", async () => {
     const { her, herData, other } = await twoUsers();
-    const hers = await herData.quest("Her den");
+    const hers = await herData.grimoire("Her den");
     await signIn(other);
 
     await expect(isGrimoirePageNotFound(grimoireIdFixture())).resolves.toBe(
@@ -70,11 +70,11 @@ describe("use_case_private_data", () => {
     await expect(grimoirePageHtml(hers.id)).resolves.toContain(hers.name);
   });
 
-  test("each sees only their own quests", async () => {
+  test("each sees only their own grimoires", async () => {
     const { herData, other, otherData } = await twoUsers();
     const both = [
-      await herData.quest("Glaze notes"),
-      await otherData.quest("Evening sketches"),
+      await herData.grimoire("Glaze notes"),
+      await otherData.grimoire("Evening sketches"),
     ];
     const [hers, theirs] = both.map(({ name }) => name);
 

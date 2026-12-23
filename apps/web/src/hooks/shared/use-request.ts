@@ -12,10 +12,10 @@ type SendRequest = (
 
 // Server Actions that answer whether they saved. failed is the problem when
 // an answer gives no reason, or when none comes. A notification shows the
-// problem, unless report keeps it for a form to show.
+// problem, unless onProblem keeps it for a form to show.
 function useRequest(
   failed: string,
-  report?: (problem: string | undefined) => void,
+  onProblem?: (problem: string | undefined) => void,
 ): {
   readonly busy: boolean;
   readonly request: SendRequest;
@@ -26,7 +26,7 @@ function useRequest(
     (send, show) =>
       new Promise<boolean>((resolve) => {
         const tell =
-          report ??
+          onProblem ??
           ((problem: string | undefined): void => {
             notify(problem, { error: true });
           });
@@ -42,7 +42,7 @@ function useRequest(
           resolve(result.kind === "saved");
         });
       }),
-    [failed, notify, report],
+    [failed, notify, onProblem],
   );
   return { busy, request };
 }

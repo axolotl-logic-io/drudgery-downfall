@@ -73,7 +73,6 @@ function TilePlacementControls({
         <span className="shrink-0">{REORDER_COPY.relativeTo}</span>
         <NativeSelect
           id={selectId}
-          className="min-h-target min-w-0"
           value={target.id}
           onChange={select}
           onKeyDown={keyDown}
@@ -90,7 +89,7 @@ function TilePlacementControls({
             target={target}
             edge={edge}
             icon={icon}
-            place={reorder.placeTile}
+            onPlace={reorder.placeTile}
             onKeyDown={keyDown}
           />
         ))}
@@ -103,17 +102,17 @@ function TilePlacementButton({
   target,
   edge,
   icon,
-  place,
+  onPlace,
   onKeyDown,
 }: {
   readonly target: ReorderTile;
   readonly edge: TileEdge;
   readonly icon: (typeof TILE_EDGES)[number]["icon"];
-  readonly place: Reorder["placeTile"];
+  readonly onPlace: Reorder["placeTile"];
   readonly onKeyDown: (event: KeyboardEvent) => void;
 }): JSX.Element {
   function choose(): void {
-    place(target.id, edge);
+    onPlace(target.id, edge);
   }
   const name = REORDER_COPY.place(edge, target.label);
   return (

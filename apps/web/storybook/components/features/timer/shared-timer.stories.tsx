@@ -9,7 +9,6 @@ import {
 // account's timer for changes.
 const meta = preview.meta({
   component: SharedTimer,
-  tags: ["autodocs"],
   args: {
     account: SHARED_TIMER_ACCOUNT,
     initial: SHARED_TIMER_SCHEDULE,

@@ -1,6 +1,6 @@
-// A Zotero List passage as its page shows it to the viewer: the list, and its
-// references with their checkmarks. zotero-passage-writes.ts names the files
-// with the writes that change them.
+// A Zotero List passage as its page shows it to the viewer: the passage, and
+// its references with their checkmarks. zotero-passage-writes.ts names the
+// files with the writes that change them.
 import { and, eq, type SQL, sql } from "drizzle-orm";
 import { QueryBuilder } from "drizzle-orm/pg-core";
 import type { Passage } from "@/domain/features/passages/passage.ts";
@@ -33,7 +33,7 @@ const REFERENCE_SUMMARY_FIELDS = {
   buried: zoteroReferences.buried,
 } as const;
 
-// The fields of a reference that its list's page shows.
+// The fields of a reference that its passage's page shows.
 const REFERENCE_FIELDS = {
   ...REFERENCE_SUMMARY_FIELDS,
   href: zoteroReferences.href,
@@ -62,35 +62,35 @@ function zoteroColumn(user: UserId): SQL<ZoteroRow | null> {
       .from(zoteroReferences)
       .where(
         and(
-          eq(zoteroReferences.listId, passages.id),
+          eq(zoteroReferences.passageId, passages.id),
           zoteroReferenceOpenTo(user),
         ),
       )
       .orderBy(zoteroReferences.position, zoteroReferences.id),
   );
-  const list = readObject({ ...ZOTERO_FIELDS, references });
+  const passage = readObject({ ...ZOTERO_FIELDS, references });
   const found = new QueryBuilder()
-    .select({ list })
+    .select({ passage })
     .from(zoteroPassages)
     .where(
       and(
-        eq(zoteroPassages.listId, passages.id),
-        eq(zoteroPassages.questId, passages.questId),
+        eq(zoteroPassages.passageId, passages.id),
+        eq(zoteroPassages.grimoireId, passages.grimoireId),
         zoteroPassageOpenTo(user),
       ),
     );
-  return orNull(sql`${found}`.mapWith(list.decoder));
+  return orNull(sql`${found}`.mapWith(passage.decoder));
 }
 
 function toZoteroPassage(
-  list: Passage,
+  passage: Passage,
   row: ZoteroRow | null,
 ): ZoteroPassage | undefined {
   if (row === null) {
     return undefined;
   }
   return {
-    list,
+    passage,
     ...row,
     unavailable: row.unavailable ?? undefined,
     references: row.references.map((reference) => ({

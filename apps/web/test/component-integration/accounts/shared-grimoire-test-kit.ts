@@ -1,5 +1,5 @@
-// One shared quest, tried by each of the five roles a user can have toward
-// it, for the server tests of use_case_grimoire_member_access.
+// One shared grimoire, tried by each of the five roles a user can have toward
+// it, for the server tests of who can read and change it.
 
 import type { User } from "@/domain/features/accounts/user.ts";
 import type { Grimoire } from "@/domain/features/grimoires/grimoire.ts";
@@ -22,7 +22,7 @@ import {
 } from "../../support/test-database/page-reads-test-kit.ts";
 import { testUser } from "../../support/test-database/user-test-kit.ts";
 
-// The five ways a user can stand toward a quest.
+// The five ways a user can stand toward a grimoire.
 const ROLES = [
   "owner",
   "member",
@@ -32,14 +32,13 @@ const ROLES = [
 ] as const;
 type Role = (typeof ROLES)[number];
 
-// The owner's quest shared with a member, with a pending invitee and a
-// removed member, and a stranger beside it: two tasks in its Tasks list,
-// the change version of the second, a task the removed member added to
-// Ideas before their removal, and the member's
-// check-off of the first task.
+// The owner's grimoire shared with a member, with a pending invitee and a
+// removed member, and a stranger beside it: two tasks in its Tasks passage, the
+// change version of the second, a task the removed member added to Ideas before
+// their removal, and the member's check-off of the first task.
 async function sharedGrimoire(): Promise<{
   readonly users: Readonly<Record<Role, User>>;
-  readonly quest: Grimoire;
+  readonly grimoire: Grimoire;
   readonly otherGrimoire: Grimoire;
   readonly tasksPassage: Passage;
   readonly ideas: Passage;
@@ -60,26 +59,26 @@ async function sharedGrimoire(): Promise<{
     throw new Error("The users were not made");
   }
   const data = testData(owner);
-  const [quest, otherGrimoire] = await Promise.all([
-    data.quest("Kiln log"),
-    data.quest("Glaze notes"),
+  const [grimoire, otherGrimoire] = await Promise.all([
+    data.grimoire("Kiln log"),
+    data.grimoire("Glaze notes"),
   ]);
   await Promise.all([
-    addMember(owner, quest.id, member),
-    addMember(owner, quest.id, removed),
-    addInvitee(owner, quest.id, pending),
+    addMember(owner, grimoire.id, member),
+    addMember(owner, grimoire.id, removed),
+    addInvitee(owner, grimoire.id, pending),
   ]);
   const { tasks: tasksPassage, ideas } = await startingPassages(
     owner.id,
-    quest.id,
+    grimoire.id,
   );
-  await writePassageContents(owner.id, quest.id, tasksPassage.id, {
+  await writePassageContents(owner.id, grimoire.id, tasksPassage.id, {
     kind: "add",
     text: "Wedge clay",
   });
   const written = await writePassageContents(
     owner.id,
-    quest.id,
+    grimoire.id,
     tasksPassage.id,
     {
       kind: "add",
@@ -88,26 +87,22 @@ async function sharedGrimoire(): Promise<{
   );
   const [first, second] = await readTasksNow(
     owner.id,
-    quest.id,
+    grimoire.id,
     tasksPassage.id,
   );
-  if (
-    written.result !== "saved" ||
-    first === undefined ||
-    second === undefined
-  ) {
+  if (written.kind !== "saved" || first === undefined || second === undefined) {
     throw new Error("The tasks were not saved");
   }
-  const kept = await writePassageContents(removed.id, quest.id, ideas.id, {
+  const kept = await writePassageContents(removed.id, grimoire.id, ideas.id, {
     kind: "add",
     text: "Bisque first",
   });
-  if (kept.result !== "saved") {
+  if (kept.kind !== "saved") {
     throw new Error("The member's task was not saved");
   }
   if (
     (await removeFromGrimoire(owner.id, {
-      questId: quest.id,
+      grimoireId: grimoire.id,
       person: removed.id,
     })) !== "removed"
   ) {
@@ -118,15 +113,15 @@ async function sharedGrimoire(): Promise<{
   await getDb().insert(events).values({
     userId: member.id,
     event: "checking-off",
-    questId: quest.id,
+    grimoireId: grimoire.id,
     source: "1",
   });
-  // A day's total, written directly, so the lists stay as they are.
+  // A day's total, written directly, so the passages stay as they are.
   await getDb()
     .insert(tallyDays)
     .values({
-      questId: quest.id,
-      listItemId: first.id,
+      grimoireId: grimoire.id,
+      taskId: first.id,
       localDate: localDate(await testDatabaseTime(-1), "UTC"),
       total: "3",
     });
@@ -138,7 +133,7 @@ async function sharedGrimoire(): Promise<{
       "removed member": removed,
       stranger,
     },
-    quest,
+    grimoire,
     otherGrimoire,
     tasksPassage,
     ideas,

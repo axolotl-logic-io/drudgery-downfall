@@ -18,7 +18,7 @@ function useFormAction<State>(
 ): {
   readonly state: Awaited<State>;
   readonly form: Pick<ComponentProps<"form">, "action" | "onSubmit">;
-  readonly pending: boolean;
+  readonly busy: boolean;
 } {
   async function attempt(
     previous: Awaited<State>,
@@ -35,7 +35,7 @@ function useFormAction<State>(
   // Only the Server Action itself can be sent without scripts.
   const send: (previous: Awaited<State>, form: FormData) => Promise<State> =
     useIsHydrated() ? attempt : action;
-  const [state, dispatch, pending] = useActionState(send, initial);
+  const [state, dispatch, busy] = useActionState(send, initial);
   function onSubmit(event: SubmitEvent<HTMLFormElement>): void {
     event.preventDefault();
     const data = new FormData(event.currentTarget, event.nativeEvent.submitter);
@@ -43,7 +43,7 @@ function useFormAction<State>(
       dispatch(data);
     });
   }
-  return { state, form: { action: dispatch, onSubmit }, pending };
+  return { state, form: { action: dispatch, onSubmit }, busy };
 }
 
 export { useFormAction };

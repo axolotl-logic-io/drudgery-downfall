@@ -1,6 +1,6 @@
 // Zotero List passages for a server, system or acceptance test: a Zotero
 // account of the test's own in the run's fake Zotero (fake-zotero.ts),
-// connected through the OAuth flow the site uses, and a quest with a list
+// connected through the OAuth flow the site uses, and a grimoire with a passage
 // imported from one of its collections, made through the site's writes.
 
 import type { User } from "@/domain/features/accounts/user.ts";
@@ -17,7 +17,7 @@ import {
 } from "@/server/features/zotero/zotero-connection.ts";
 import { readZoteroKey } from "@/server/features/zotero/zotero-sealed-keys.ts";
 import { importZoteroCollection } from "@/server/features/zotero/zotero-sync.ts";
-import { createGrimoire } from "../grimoires/create-grimoire.ts";
+import { createGrimoire } from "../grimoires/create-grimoire-test-kit.ts";
 import { readZoteroPassage } from "../test-database/page-reads-test-kit.ts";
 import type { FakeItemSeed } from "./fake-zotero-controls.ts";
 import { answerZoteroAuthorization, steerZotero } from "./fake-zotero-kit.ts";
@@ -60,15 +60,15 @@ function bookBib(author: string, title: string): string {
   return `${author}. <i>${title}</i>. Example Press, 2020.`;
 }
 
-// A connected owner's quest with a list imported from a new collection of
+// A connected owner's grimoire with a passage imported from a new collection of
 // these items.
 interface ZoteroGrimoire {
   readonly owner: User;
   // The owner's username at Zotero.
   readonly username: string;
-  readonly questId: GrimoireId;
+  readonly grimoireId: GrimoireId;
   readonly collectionKey: string;
-  readonly listId: PassageId;
+  readonly passageId: PassageId;
   readonly itemKeys: readonly string[];
 }
 
@@ -88,7 +88,7 @@ async function zoteroGrimoire(
 ): Promise<ZoteroGrimoire> {
   const username = zoteroUsername();
   await connectZotero(owner, username);
-  const { id: questId } = await createGrimoire(
+  const { id: grimoireId } = await createGrimoire(
     owner.id,
     GRIMOIRE_NAME.parse("Thesis"),
   );
@@ -106,28 +106,28 @@ async function zoteroGrimoire(
   );
   const imported = await importZoteroCollection(
     owner.id,
-    questId,
+    grimoireId,
     { collectionKey, checkable },
     now,
   );
-  const listId = PASSAGE_ID.safeParse(imported).data;
-  if (listId === undefined) {
+  const passageId = PASSAGE_ID.safeParse(imported).data;
+  if (passageId === undefined) {
     throw new Error(
       `Importing the collection answered ${JSON.stringify(imported)}`,
     );
   }
-  return { owner, username, questId, collectionKey, listId, itemKeys };
+  return { owner, username, grimoireId, collectionKey, passageId, itemKeys };
 }
 
-// The list as the user sees it, which must exist.
+// The passage as the user sees it, which must exist.
 async function zoteroPassageOf(
   user: User,
   {
-    questId,
-    listId,
-  }: { readonly questId: GrimoireId; readonly listId: PassageId },
+    grimoireId,
+    passageId,
+  }: { readonly grimoireId: GrimoireId; readonly passageId: PassageId },
 ): Promise<ZoteroPassage> {
-  const zotero = await readZoteroPassage(user.id, questId, listId);
+  const zotero = await readZoteroPassage(user.id, grimoireId, passageId);
   if (zotero === undefined) {
     throw new Error("The Zotero List passage is not open to the user");
   }

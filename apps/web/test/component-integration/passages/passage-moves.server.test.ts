@@ -2,7 +2,7 @@ import { and, eq } from "drizzle-orm";
 import { describe, expect, test } from "vitest";
 import type { Grimoire } from "@/domain/features/grimoires/grimoire.ts";
 import type { Task } from "@/domain/features/passages/task.ts";
-import { saveTimeZone } from "@/server/features/accounts/users-writes.ts";
+import { saveTimeZone } from "@/server/features/accounts/user-writes.ts";
 import { changeGrimoireStatus } from "@/server/features/grimoires/grimoire-writes.ts";
 import { savePassage } from "@/server/features/passages/passage-writes.ts";
 import { writePassageContents } from "@/server/features/passages/task-writes.ts";
@@ -27,7 +27,7 @@ import { historyOf } from "../streaks/streak-test-kit.ts";
 import { doesWriteExpireRead } from "../test-database/read-cache-test-kit.ts";
 import { twoGrimoires } from "./two-grimoires-test-kit.ts";
 
-describe("the quests a passage or task can move to", () => {
+describe("the grimoires a passage or task can move to", () => {
   test("are the Active ones and the current one, newest first, and another person's new passage expires them", async () => {
     const { owner, origin, destination } = await twoGrimoires();
     const member = await testUser();
@@ -59,8 +59,8 @@ describe("the quests a passage or task can move to", () => {
   });
 });
 
-describe("use_case_move_passage", () => {
-  test("all tasks keep their checkmarks and repeat when their list moves, in saved order with new task numbers", async () => {
+describe("moving a passage to another grimoire", () => {
+  test("all tasks keep their checkmarks and repeat when their passage moves, in saved order with new task numbers", async () => {
     const { owner, origin, destination, tasks, incoming, task } =
       await twoGrimoires("weekly");
     const second = await testData(owner).task(origin, "Listen to the podcast");
@@ -76,7 +76,7 @@ describe("use_case_move_passage", () => {
         owner.id,
         origin.id,
         { name: "Practice", type: "task" },
-        { listId: tasks.id, destination: destination.id },
+        { passageId: tasks.id, destination: destination.id },
       ),
     ).resolves.toMatchObject({ id: tasks.id, name: "Practice" });
     await expect(
@@ -102,7 +102,7 @@ describe("use_case_move_passage", () => {
     ).resolves.toMatchObject([{ text: "Review flashcards" }]);
   });
 
-  test("a moved list's check-offs follow their tasks to numbers that other tasks had", async () => {
+  test("a moved passage's check-offs follow their tasks to numbers that other tasks had", async () => {
     const { owner, origin, destination, tasks, incoming, task } =
       await twoGrimoires("daily");
     const now = await testDatabaseTime();
@@ -116,21 +116,21 @@ describe("use_case_move_passage", () => {
       "daily",
     );
     const today = (await historyOf(owner, origin, now))?.today;
-    requireTestCondition(today !== undefined, "The quest has a history");
+    requireTestCondition(today !== undefined, "The grimoire has a history");
     const [first, yesterday] = [addDays(today, -2), addDays(today, -1)];
     async function mark(
-      quest: Grimoire,
+      grimoire: Grimoire,
       { taskNumber }: Task,
       date: string,
     ): Promise<void> {
       requireTestCondition(taskNumber !== null, "The task has a number");
       await expect(
-        markTaskPeriod(owner.id, quest.id, {
+        markTaskPeriod(owner.id, grimoire.id, {
           number: taskNumber,
           date,
           done: true,
         }),
-      ).resolves.toMatchObject({ result: "saved" });
+      ).resolves.toMatchObject({ kind: "saved" });
     }
     await mark(origin, task, first);
     await mark(origin, second, yesterday);
@@ -141,7 +141,7 @@ describe("use_case_move_passage", () => {
       owner.id,
       origin.id,
       { name: "Practice", type: "task" },
-      { listId: tasks.id, destination: destination.id },
+      { passageId: tasks.id, destination: destination.id },
     );
 
     const history = await historyOf(
@@ -167,7 +167,10 @@ describe("use_case_move_passage", () => {
         .select({ source: events.source })
         .from(events)
         .where(
-          and(eq(events.questId, origin.id), eq(events.event, "checking-off")),
+          and(
+            eq(events.grimoireId, origin.id),
+            eq(events.event, "checking-off"),
+          ),
         ),
     ).resolves.toStrictEqual([]);
     await expect(
@@ -182,7 +185,7 @@ describe("use_case_move_passage", () => {
     ).resolves.toMatchObject([{ id: flashcards.id, taskNumber: 1 }]);
   });
 
-  test("a list can't move to a quest that has a list with its name", async () => {
+  test("a passage can't move to a grimoire that has a passage with its name", async () => {
     const { owner, origin, destination, tasks, incoming, task } =
       await twoGrimoires();
 
@@ -191,7 +194,7 @@ describe("use_case_move_passage", () => {
         owner.id,
         origin.id,
         { name: ` ${incoming.name.toUpperCase()} `, type: "task" },
-        { listId: tasks.id, destination: destination.id },
+        { passageId: tasks.id, destination: destination.id },
       ),
     ).resolves.toStrictEqual({
       kind: "name-taken",

@@ -1,5 +1,5 @@
-// The counter cards of a tally list in a grimoire.
-export const TALLIES_COPY = {
+// The counter cards of a tally passage in a grimoire.
+const TALLIES_COPY = {
   todayAmount: (amount: string): string => `${amount} today`,
   incrementOne: (name: string): string => `Increment ${name}`,
   today: "Today",
@@ -12,6 +12,7 @@ export const TALLIES_COPY = {
   incrementBy: (tally: string): string => `Amount to add to ${tally}`,
   add: "Add",
   editToday: "Edit today",
+  editTodayOf: (tally: string): string => `Edit today for ${tally}`,
   todayTotal: (tally: string): string => `Today’s total for ${tally}`,
   save: "Save",
   cancel: "Cancel",
@@ -19,8 +20,10 @@ export const TALLIES_COPY = {
   problems: {
     "invalid-amount":
       "Enter a number with at most 12 digits before the decimal point and 6 after it.",
-    missing: "This task is unavailable.",
+    missing: "This tally is no longer available.",
     "out-of-range": "Only the last seven days can be changed.",
     "too-large": "That would make the day’s total too large.",
   },
 } as const;
+
+export { TALLIES_COPY };

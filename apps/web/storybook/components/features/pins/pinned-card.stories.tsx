@@ -12,14 +12,13 @@ const onPin = fn();
 
 const meta = preview.meta({
   component: PinnedCard,
-  tags: ["autodocs"],
   args: {
     id: "tasks",
     name: "Tasks",
     place: "story",
     onPin: fn(),
     href: "/grimoires",
-    heading: "h3",
+    as: "h3",
     leading: <Icon name="list-task" tone="primary" />,
     details: <span className="text-sm text-muted">4 tasks</span>,
     children: <p className="px-3 pb-2">Tighten the opening argument.</p>,

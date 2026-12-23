@@ -4,7 +4,6 @@ import Link from "next/link";
 import { type JSX, useId } from "react";
 import { Card, CardBody } from "@/components/base/card.tsx";
 import { FolioSection } from "@/components/base/folio-section.tsx";
-import { Notice } from "@/components/base/form-message.tsx";
 import { Icon } from "@/components/base/icon.tsx";
 import { SearchHighlight } from "@/components/base/search-highlight.tsx";
 import { SectionHead } from "@/components/base/section-head.tsx";
@@ -21,6 +20,7 @@ import { GRIMOIRES_PAGE_COPY } from "@/copy/features/grimoires/grimoires-page.ts
 import type { GrimoireSearch } from "@/domain/features/grimoires/grimoire-search.ts";
 import { grimoirePath } from "@/util/features/grimoires/grimoire-path.ts";
 
+// What a search found. The page says so when that is nothing.
 function GrimoireSearchResults({
   query,
   found,
@@ -37,9 +37,6 @@ function GrimoireSearchResults({
   );
   return (
     <Stack as="section" aria-label={GRIMOIRES_PAGE_COPY.results} gap={4}>
-      {grimoires.length === 0 && passages.length === 0 && (
-        <Notice>{GRIMOIRES_PAGE_COPY.noMatches}</Notice>
-      )}
       {grimoires.length > 0 && (
         <FolioSection aria-labelledby={grimoiresHeadingId}>
           <SectionHead
@@ -50,14 +47,17 @@ function GrimoireSearchResults({
           <Card as="div">
             <CardBody padding="dense">
               <ul aria-label={GRIMOIRES_PAGE_COPY.grimoires}>
-                {grimoires.map(({ quest, resting }) => (
-                  <FinderRow key={quest.id} compact={true}>
-                    <GrimoireSeal quest={quest} />
+                {grimoires.map(({ grimoire, resting }) => (
+                  <FinderRow key={grimoire.id} compact={true}>
+                    <GrimoireSeal grimoire={grimoire} />
                     <div className="flex min-w-0 flex-wrap items-center gap-2">
-                      <FinderLink href={grimoirePath(quest.id)} compact={true}>
-                        <SearchHighlight text={quest.name} query={query} />
+                      <FinderLink
+                        href={grimoirePath(grimoire.id)}
+                        compact={true}
+                      >
+                        <SearchHighlight text={grimoire.name} query={query} />
                       </FinderLink>
-                      <GrimoireMarks quest={quest} resting={resting} />
+                      <GrimoireMarks grimoire={grimoire} resting={resting} />
                     </div>
                   </FinderRow>
                 ))}
@@ -80,24 +80,31 @@ function GrimoireSearchResults({
             }
           />
           {passages.map(
-            ({ quest, list, matches, contents, tallies, moveGrimoires }) => (
-              <Card key={list.id}>
+            ({
+              grimoire,
+              passage,
+              matches,
+              contents,
+              tallies,
+              moveGrimoires,
+            }) => (
+              <Card key={passage.id}>
                 <CardBody padding="dense">
                   <Heading as="h3" size="group">
                     <span className="flex flex-wrap items-center gap-x-2">
-                      <GrimoireSeal quest={quest} />
+                      <GrimoireSeal grimoire={grimoire} />
                       <Link
                         className="inline-flex min-h-target items-center hover:underline"
-                        href={grimoirePath(quest.id)}
+                        href={grimoirePath(grimoire.id)}
                       >
-                        {quest.name}
+                        {grimoire.name}
                       </Link>
                       <Icon name="chevron-right" />
                       <Link
                         className="inline-flex min-h-target items-center wrap-anywhere hover:underline"
-                        href={grimoirePath(quest.id, list.id)}
+                        href={grimoirePath(grimoire.id, passage.id)}
                       >
-                        <SearchHighlight text={list.name} query={query} />
+                        <SearchHighlight text={passage.name} query={query} />
                       </Link>
                     </span>
                   </Heading>
@@ -106,8 +113,8 @@ function GrimoireSearchResults({
                       view="matches"
                       query={query}
                       matches={matches}
-                      questId={quest.id}
-                      list={list}
+                      grimoireId={grimoire.id}
+                      passage={passage}
                       contents={contents}
                       tallies={tallies}
                       moveGrimoires={moveGrimoires}

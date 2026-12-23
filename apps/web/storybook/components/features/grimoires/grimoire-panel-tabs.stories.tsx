@@ -1,22 +1,19 @@
 import type { ComponentType, JSX } from "react";
-import { fn } from "storybook/test";
 import { GrimoirePanelTabs } from "@/components/features/grimoires/grimoire-panel-tabs.tsx";
 import { PanelTimer } from "@/components/features/timer/panel-timer.tsx";
 import { ESSAY_COPY } from "@/copy/features/essays/essay.ts";
 import { TIMER_COPY } from "@/copy/features/timer/timer.ts";
-import type { TimerSchedule } from "@/domain/features/timer/schedule.ts";
 import { GRIMOIRE_ID, USER_ID } from "@/domain/shared/ids.ts";
 import { TimerContext } from "@/hooks/features/timer/use-account-timer.ts";
 import preview from "../../../../.storybook/preview.tsx";
+import { startTimer } from "../../../fixtures/timer.ts";
 
 const GRIMOIRE = GRIMOIRE_ID.parse("00000000-0000-4000-8000-000000000593");
 const ACCOUNT = USER_ID.parse("00000000-0000-4000-8000-000000000594");
-const startTimer = fn((schedule: TimerSchedule) => Promise.resolve(schedule));
 
 // The essay, notes, and timer tabs of the grimoire side panel.
 const meta = preview.meta({
   component: GrimoirePanelTabs,
-  tags: ["autodocs"],
   decorators: [
     (Story: ComponentType): JSX.Element => (
       <TimerContext
@@ -50,7 +47,7 @@ export const Default = meta.story({
           </p>
         </div>
       ),
-      timer: <PanelTimer questId={GRIMOIRE} />,
+      timer: <PanelTimer grimoireId={GRIMOIRE} />,
     },
   },
 });

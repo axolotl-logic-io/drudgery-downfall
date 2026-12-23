@@ -93,7 +93,7 @@ function GrimoiresBrowse({
   function toggleDeleted(): void {
     setShowDeleted((shown) => !shown);
   }
-  const byId = new Map(entries.map((entry) => [entry.quest.id, entry]));
+  const byId = new Map(entries.map((entry) => [entry.grimoire.id, entry]));
   const folioById = new Map(folios.map((folio) => [folio.id, folio]));
   const pinById = new Map(pins.map((each) => [each.id, each]));
   const shownById = new Map(
@@ -103,10 +103,10 @@ function GrimoiresBrowse({
     ]),
   );
   const listed = entries.filter(
-    ({ quest }) => showDeleted || quest.status !== "deleted",
+    ({ grimoire }) => showDeleted || grimoire.status !== "deleted",
   );
   const emptyText: string | undefined = listed.some(
-    ({ quest }) => quest.status === "active",
+    ({ grimoire }) => grimoire.status === "active",
   )
     ? GRIMOIRES_PAGE_COPY.emptyPins
     : undefined;
@@ -131,7 +131,7 @@ function GrimoiresBrowse({
             return [
               {
                 id,
-                label: entry.quest.name,
+                label: entry.grimoire.name,
                 paired:
                   row.length === 2 &&
                   row.every((each) => (shownById.get(each)?.length ?? 0) < 2),
@@ -160,20 +160,20 @@ function GrimoiresBrowse({
             pinned={new Set(pinById.keys())}
             onPin={pin}
             rows={listed.map((entry) => {
-              const { quest, resting, passageCount, openTasks, activity } =
+              const { grimoire, resting, passageCount, openTasks, activity } =
                 entry;
               return {
-                id: quest.id,
-                name: quest.name,
-                glyph: <GrimoireSeal quest={quest} resting={resting} />,
-                href: grimoirePath(quest.id),
-                marks: <GrimoireMarks quest={quest} resting={resting} />,
+                id: grimoire.id,
+                name: grimoire.name,
+                glyph: <GrimoireSeal grimoire={grimoire} resting={resting} />,
+                href: grimoirePath(grimoire.id),
+                marks: <GrimoireMarks grimoire={grimoire} resting={resting} />,
                 shows: GRIMOIRES_PAGE_COPY.contents(
                   passageCount,
                   openTasks,
                   activity,
                 ),
-                pinnable: quest.status === "active",
+                pinnable: grimoire.status === "active",
               };
             })}
           />

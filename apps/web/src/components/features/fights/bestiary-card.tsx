@@ -1,10 +1,12 @@
 import type { JSX } from "react";
 import { FolioSection } from "@/components/base/folio-section.tsx";
+import { formatTime } from "@/components/base/time-format.ts";
 import { Heading, TextLink } from "@/components/base/typography.tsx";
 import {
   MonsterDetails,
   UnlockCircle,
 } from "@/components/features/fights/monster-details.tsx";
+import { BADLANDS_PATH } from "@/constants/shared/routes.ts";
 import { PROFILE_COPY } from "@/copy/features/accounts/profile.ts";
 import { FIGHTS_COPY } from "@/copy/features/fights/fights.ts";
 import { HOME_COPY } from "@/copy/features/home/home.ts";
@@ -15,11 +17,6 @@ import type {
   BestiaryRow,
 } from "@/domain/features/fights/bestiary.ts";
 
-const SLAYING_DATE = new Intl.DateTimeFormat("en", {
-  dateStyle: "medium",
-  timeZone: "UTC",
-});
-
 function LatestSlaying({
   slayings: { date },
 }: {
@@ -28,7 +25,7 @@ function LatestSlaying({
   return (
     <p className="text-muted">
       {PROFILE_COPY.latestSlaying}
-      <time dateTime={date}>{SLAYING_DATE.format(new Date(date))}</time>
+      <time dateTime={date}>{formatTime(new Date(date), "day", "UTC")}</time>
       {PROFILE_COPY.slayingPlace}
       {HOME_COPY.heading}
     </p>
@@ -42,7 +39,7 @@ function MonsterRow({
 }): JSX.Element {
   return (
     <li
-      className="grid grid-cols-1 items-center gap-x-4 gap-y-1.5 border-t border-line/45 p-2.5 text-foreground data-[locked=true]:bg-bestiary-locked data-[locked=true]:text-muted sm:grid-cols-bestiary"
+      className="grid grid-cols-1 items-center gap-x-4 gap-y-1.5 border-t border-line-row p-2.5 text-foreground data-[locked=true]:bg-bestiary-locked data-[locked=true]:text-muted sm:grid-cols-bestiary"
       data-locked={locked}
     >
       <MonsterDetails monster={monster} />
@@ -108,7 +105,7 @@ function BestiaryCard({
       {total === 0 && (
         <p className="[&_[data-text-link]]:py-1">
           {PROFILE_COPY.startFightOn}{" "}
-          <TextLink href="/badlands">{FIGHTS_COPY.badlands}</TextLink>{" "}
+          <TextLink href={BADLANDS_PATH}>{FIGHTS_COPY.badlands}</TextLink>{" "}
           {PROFILE_COPY.chooseFight(FIGHTS_COPY.fight)}
         </p>
       )}

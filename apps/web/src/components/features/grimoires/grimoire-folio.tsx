@@ -35,11 +35,11 @@ import {
 const PINNED_COPY: typeof GRIMOIRE_OVERVIEW_COPY.pinned =
   GRIMOIRE_OVERVIEW_COPY.pinned;
 
-// Pinned lists in their shared arrangement, stacked in reading order
-// when the page is too narrow for paired cards. A task's handle drags it
-// within its pinned list or into another.
+// Pinned passages in their shared arrangement, stacked in reading order when
+// the page is too narrow for paired cards. A task's handle drags it within its
+// pinned passage or into another.
 function PinnedPassages({
-  questId,
+  grimoireId,
   pinned,
   moveGrimoires,
   tallies,
@@ -47,11 +47,11 @@ function PinnedPassages({
   onPin,
   onMove,
 }: {
-  readonly questId: GrimoireId;
+  readonly grimoireId: GrimoireId;
   readonly pinned: readonly (readonly PassageSummary[])[];
   readonly moveGrimoires: readonly MoveGrimoire[];
   readonly tallies: TallyGrimoire | undefined;
-  // Whether the quest has any list to pin, which the hint needs.
+  // Whether the grimoire has any passage to pin, which the hint needs.
   readonly hasPassages: boolean;
   readonly onPin: PinChanger;
   readonly onMove: ComponentProps<typeof PinnedSection>["onMove"];
@@ -64,12 +64,12 @@ function PinnedPassages({
         empty={empty}
         onMove={onMove}
         tiles={pinned.flatMap((row) =>
-          row.map(({ list, contents, href, zotero, essay }) => {
+          row.map(({ passage, contents, href, zotero, essay }) => {
             let card: JSX.Element;
             if (essay !== undefined) {
               card = (
                 <EssayPassageSection
-                  list={list}
+                  passage={passage}
                   href={href}
                   essay={essay}
                   onPin={onPin}
@@ -79,8 +79,8 @@ function PinnedPassages({
               card = (
                 <EditablePassage
                   view="pinned"
-                  questId={questId}
-                  list={list}
+                  grimoireId={grimoireId}
+                  passage={passage}
                   contents={contents}
                   moveGrimoires={moveGrimoires}
                   href={href}
@@ -91,7 +91,7 @@ function PinnedPassages({
             } else {
               card = (
                 <PinnedZoteroReferences
-                  list={list}
+                  passage={passage}
                   references={zotero}
                   href={href}
                   onPin={onPin}
@@ -99,8 +99,8 @@ function PinnedPassages({
               );
             }
             return {
-              id: list.id,
-              label: list.name,
+              id: passage.id,
+              label: passage.name,
               paired: row.length === 2,
               card,
             };
@@ -111,36 +111,36 @@ function PinnedPassages({
   );
 }
 
-// The quest's lists on its Overview, under its name: the pinned lists in
-// full, then a table of all the lists, with New list under it. pins are
-// the pinned lists' saved arrangement.
+// The grimoire's passages on its Overview, under its name: the pinned passages
+// in full, then a table of all the passages, with New passage under it. pins
+// are the pinned passages' saved arrangement.
 function GrimoireOverview({
-  questId,
+  grimoireId,
   passages,
   pins: savedPins,
   moveGrimoires = NO_MOVE_GRIMOIRES,
   tallies,
   newPassageZotero,
 }: {
-  readonly questId: GrimoireId;
+  readonly grimoireId: GrimoireId;
   readonly passages: readonly PassageSummary[];
   readonly pins: readonly PassagePin[];
   readonly moveGrimoires?: readonly MoveGrimoire[];
   readonly tallies: TallyGrimoire | undefined;
-  // Zotero setup in New list, for the quest's owner alone.
+  // Zotero setup in New passage, for the grimoire's owner alone.
   readonly newPassageZotero: NewPassageZotero | undefined;
 }): JSX.Element {
   function write(change: PinChange<PassageId>): Promise<ActionResult> {
-    return changePassagePinAction({ questId, change });
+    return changePassagePinAction({ grimoireId, change });
   }
   const { pins, pin, move } = usePinSaver({
     saved: savedPins,
     reduce: withPinChange<PassageId>,
     write,
-    place: "all-lists",
+    place: "all-passages",
     failed: PASSAGES_COPY.unavailable,
   });
-  const byId = new Map(passages.map((folio) => [folio.list.id, folio]));
+  const byId = new Map(passages.map((folio) => [folio.passage.id, folio]));
   const pinnedRows = pinRows(pins).map((row) =>
     row.flatMap((id) => {
       const folio = byId.get(id);
@@ -153,7 +153,7 @@ function GrimoireOverview({
   return (
     <>
       <PinnedPassages
-        questId={questId}
+        grimoireId={grimoireId}
         pinned={pinnedRows}
         moveGrimoires={moveGrimoires}
         tallies={tallies}
@@ -166,7 +166,7 @@ function GrimoireOverview({
         pins={pins.map(({ id }) => id)}
         onPin={pin}
         newPassage={
-          <NewPassageDialog grimoireId={questId} zotero={newPassageZotero} />
+          <NewPassageDialog grimoireId={grimoireId} zotero={newPassageZotero} />
         }
       />
     </>

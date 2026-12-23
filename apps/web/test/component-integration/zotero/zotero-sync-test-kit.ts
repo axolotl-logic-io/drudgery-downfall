@@ -1,7 +1,8 @@
-// What the server tests of Zotero List passages share: a quest with members
-// and outsiders, finding a reference in a list, changing it as someone in the
-// quest would, syncing, and holding a sync at the fake Zotero
+// What the server tests of Zotero List passages share: a grimoire with members
+// and outsiders, finding a reference in a passage, changing it as someone in
+// the grimoire would, syncing, and holding a sync at the fake Zotero
 // (test/support/zotero/fake-zotero.ts).
+import { vi } from "vitest";
 import type { User } from "@/domain/features/accounts/user.ts";
 import type { ZoteroReferenceId } from "@/domain/features/zotero/zotero.ts";
 import type {
@@ -10,9 +11,10 @@ import type {
 } from "@/domain/features/zotero/zotero-passage.ts";
 import { saveParagraph } from "@/server/features/essays/paragraph-writes.ts";
 import { savePassage } from "@/server/features/passages/passage-writes.ts";
-import { moveZoteroReference } from "@/server/features/zotero/zotero-reference-moves.ts";
+import { moveZoteroReference } from "@/server/features/zotero/zotero-reference-move-writes.ts";
 import { editZoteroReference } from "@/server/features/zotero/zotero-reference-writes.ts";
 import { syncZoteroPassage } from "@/server/features/zotero/zotero-sync.ts";
+import { readSessionSecret } from "@/server/shared/env.ts";
 import { citationMarker } from "@/util/features/essays/citation-marker.ts";
 import { plainText } from "@/util/features/zotero/entry-text.ts";
 import {
@@ -42,12 +44,24 @@ const THREE_BOOKS = [
   { bib: bookBib("Morrison, Toni", "Beloved") },
 ];
 
-// A Zotero quest with a member, and people it isn't open to: someone invited,
-// someone removed and a stranger.
+// Runs with another SESSION_SECRET, then puts this run's own back. Clearing
+// every stub would lose the fake Zotero's address too.
+async function withOtherSessionSecret<T>(run: () => Promise<T>): Promise<T> {
+  const own = readSessionSecret();
+  vi.stubEnv("SESSION_SECRET", "another-session-secret-for-this-test");
+  try {
+    return await run();
+  } finally {
+    vi.stubEnv("SESSION_SECRET", own);
+  }
+}
+
+// A Zotero grimoire with a member, and people it isn't open to: someone
+// invited, someone removed and a stranger.
 async function sharedZoteroGrimoire(
   options: Parameters<typeof zoteroGrimoire>[1],
 ): Promise<{
-  readonly quest: ZoteroGrimoire;
+  readonly grimoire: ZoteroGrimoire;
   readonly member: User;
   readonly outsiders: readonly User[];
 }> {
@@ -58,20 +72,11 @@ async function sharedZoteroGrimoire(
     testUser(),
     testUser(),
   ]);
-  const quest = await zoteroGrimoire(owner, options);
-  await addMember(owner, quest.questId, member);
-  await addInvitee(owner, quest.questId, invitee);
-  await addRemovedMember(owner, quest.questId, removed);
-  return { quest, member, outsiders: [invitee, removed, stranger] };
-}
-
-// The fields as the form that a Zotero action takes.
-function formOf(fields: Readonly<Record<string, string>>): FormData {
-  const form = new FormData();
-  for (const [name, value] of Object.entries(fields)) {
-    form.set(name, value);
-  }
-  return form;
+  const grimoire = await zoteroGrimoire(owner, options);
+  await addMember(owner, grimoire.grimoireId, member);
+  await addInvitee(owner, grimoire.grimoireId, invitee);
+  await addRemovedMember(owner, grimoire.grimoireId, removed);
+  return { grimoire, member, outsiders: [invitee, removed, stranger] };
 }
 
 function entriesOf({
@@ -90,13 +95,20 @@ function authorsOf(
   });
 }
 
-// The reference in the list whose entry starts with author, as the owner
+// The authors in the grimoire's passage, in its order, as the owner sees it.
+async function authorsIn(grimoire: ZoteroGrimoire): Promise<string[]> {
+  return authorsOf(
+    (await zoteroPassageOf(grimoire.owner, grimoire)).references,
+  );
+}
+
+// The reference in the passage whose entry starts with author, as the owner
 // sees it.
 async function referenceBy(
-  quest: ZoteroGrimoire,
+  grimoire: ZoteroGrimoire,
   author: string,
 ): Promise<ZoteroReference> {
-  const { references } = await zoteroPassageOf(quest.owner, quest);
+  const { references } = await zoteroPassageOf(grimoire.owner, grimoire);
   const reference = references.find(({ entry }) =>
     plainText(entry).startsWith(author),
   );
@@ -104,52 +116,52 @@ async function referenceBy(
   return reference;
 }
 
-// Moves the reference before another, or to the end of its list.
+// Moves the reference before another, or to the end of its passage.
 function move(
   user: User,
-  { questId, listId }: ZoteroGrimoire,
+  { grimoireId, passageId }: ZoteroGrimoire,
   { id: referenceId }: ZoteroReference,
   before?: ZoteroReference,
 ): ReturnType<typeof moveZoteroReference> {
   return moveZoteroReference(
     user.id,
-    { questId, listId, referenceId },
+    { grimoireId, passageId, referenceId },
     before?.id,
   );
 }
 
 function mark(
   user: User,
-  { questId, listId }: ZoteroGrimoire,
+  { grimoireId, passageId }: ZoteroGrimoire,
   { id: referenceId }: ZoteroReference,
   isChecked: boolean,
 ): ReturnType<typeof editZoteroReference> {
   return editZoteroReference(
     user.id,
-    { questId, listId, referenceId },
+    { grimoireId, passageId, referenceId },
     { checked: isChecked },
   );
 }
 
 function sync(
-  { owner, questId, listId }: ZoteroGrimoire,
+  { owner, grimoireId, passageId }: ZoteroGrimoire,
   now?: () => Date,
 ): ReturnType<typeof syncZoteroPassage> {
-  return syncZoteroPassage(owner.id, questId, listId, now);
+  return syncZoteroPassage(owner.id, grimoireId, passageId, now);
 }
 
 // A sync that waits for the items of its collection until release, when
 // Zotero answers with what the collection holds by then.
-async function heldSync(quest: ZoteroGrimoire): Promise<{
+async function heldSync(grimoire: ZoteroGrimoire): Promise<{
   readonly running: ReturnType<typeof sync>;
   readonly release: () => Promise<unknown>;
 }> {
-  await steerZotero(quest.username, { kind: "hold" });
-  const running = sync(quest);
-  await steerZotero(quest.username, { kind: "held" });
+  await steerZotero(grimoire.username, { kind: "hold" });
+  const running = sync(grimoire);
+  await steerZotero(grimoire.username, { kind: "held" });
   return {
     running,
-    release: () => steerZotero(quest.username, { kind: "release" }),
+    release: () => steerZotero(grimoire.username, { kind: "release" }),
   };
 }
 
@@ -158,16 +170,16 @@ function saved(value: unknown): PromiseSettledResult<unknown> {
   return { status: "fulfilled", value };
 }
 
-// An essay in the quest whose one paragraph cites the references: reads
-// the paragraph again with its citations.
+// An essay in the grimoire whose one paragraph cites the references: reads the
+// paragraph again with its citations.
 async function citedParagraph(
-  { owner, questId }: ZoteroGrimoire,
+  { owner, grimoireId }: ZoteroGrimoire,
   references: readonly {
     readonly id: ZoteroReferenceId;
     readonly ownText: string | null;
   }[],
 ): Promise<() => ReturnType<typeof readParagraphEditor>> {
-  const essay = await savePassage(owner.id, questId, {
+  const essay = await savePassage(owner.id, grimoireId, {
     type: "essay",
     name: "Floods and memory",
   });
@@ -175,7 +187,7 @@ async function citedParagraph(
     typeof essay === "object" && "id" in essay,
     "Essay was not created",
   );
-  const address = { questId, essayId: essay.id };
+  const address = { grimoireId, essayId: essay.id };
   const citations = references.map(({ id, ownText }) => ({
     id: crypto.randomUUID(),
     referenceId: id,
@@ -194,10 +206,10 @@ async function citedParagraph(
 }
 
 export {
+  authorsIn,
   authorsOf,
   citedParagraph,
   entriesOf,
-  formOf,
   heldSync,
   mark,
   move,
@@ -207,4 +219,5 @@ export {
   sync,
   THREE_BOOKS,
   TWO_BOOKS,
+  withOtherSessionSecret,
 };

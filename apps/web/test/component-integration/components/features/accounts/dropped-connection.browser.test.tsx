@@ -10,13 +10,13 @@ import { renderToString } from "react-dom/server";
 import { describe, expect, test, vi } from "vitest";
 import { page } from "vitest/browser";
 import { render } from "vitest-browser-react";
-import { continueSignInAction } from "@/actions/features/accounts/continue-sign-in.ts";
-import { setNameAction } from "@/actions/features/accounts/profile.ts";
+import { continueSignInAction } from "@/actions/features/accounts/continue-sign-in-action.ts";
+import { setNameAction } from "@/actions/features/accounts/profile-actions.ts";
 import {
   setTimeZoneAction,
   signOutAction,
   signOutEverywhereAction,
-} from "@/actions/features/accounts/settings.ts";
+} from "@/actions/features/accounts/settings-actions.ts";
 import { ContinueForm } from "@/components/features/accounts/continue-form.tsx";
 import { LinkRequestForm } from "@/components/features/accounts/link-request-form.tsx";
 import { NameForm } from "@/components/features/accounts/name-form.tsx";
@@ -24,18 +24,20 @@ import { SignOutButtons } from "@/components/features/accounts/sign-out-buttons.
 import { TimeZoneForm } from "@/components/features/accounts/time-zone-form.tsx";
 import { ACCOUNT_COPY } from "@/copy/features/accounts/account.ts";
 import { LINK_PAGE_COPY, LOGIN_COPY } from "@/copy/features/accounts/login.ts";
-import { PASSAGES_COPY } from "@/copy/features/passages/passages.ts";
 import type { FormState } from "@/domain/shared/form-state.ts";
 import { chooseOption } from "../../../../support/stable/combobox.browser.ts";
 import { named } from "../../../../support/stable/named.ts";
 
-vi.mock(import("@/actions/features/accounts/continue-sign-in.ts"), () => ({
-  continueSignInAction: vi.fn(),
-}));
-vi.mock(import("@/actions/features/accounts/profile.ts"), () => ({
+vi.mock(
+  import("@/actions/features/accounts/continue-sign-in-action.ts"),
+  () => ({
+    continueSignInAction: vi.fn(),
+  }),
+);
+vi.mock(import("@/actions/features/accounts/profile-actions.ts"), () => ({
   setNameAction: vi.fn(),
 }));
-vi.mock(import("@/actions/features/accounts/settings.ts"), () => ({
+vi.mock(import("@/actions/features/accounts/settings-actions.ts"), () => ({
   setTimeZoneAction: vi.fn(),
   signOutAction: vi.fn(),
   signOutEverywhereAction: vi.fn(),
@@ -77,8 +79,9 @@ describe("account forms that get no answer", () => {
     await nameField().fill("Waddles");
     await button(ACCOUNT_COPY.saveName).click();
 
-    await expect.element(alert(PASSAGES_COPY.saveFailed)).toBeVisible();
+    await expect.element(alert(ACCOUNT_COPY.nameFailed)).toBeVisible();
     await expect.element(nameField()).toHaveValue("Waddles");
+    await expect.element(button(ACCOUNT_COPY.saveName)).toHaveFocus();
 
     await button(ACCOUNT_COPY.saveName).click();
 
@@ -97,7 +100,7 @@ describe("account forms that get no answer", () => {
     await chooseOption(timeZone, "Pacific/Auckland");
     await button(ACCOUNT_COPY.saveTimeZone).click();
 
-    await expect.element(alert(PASSAGES_COPY.saveFailed)).toBeVisible();
+    await expect.element(alert(ACCOUNT_COPY.timeZoneFailed)).toBeVisible();
     await expect.element(timeZone).toHaveValue("Pacific/Auckland");
   });
 
@@ -134,6 +137,7 @@ describe("account forms that get no answer", () => {
 
     await expect.element(alert(LINK_PAGE_COPY.continueFailed)).toBeVisible();
     await expect.element(button(LINK_PAGE_COPY.continue)).toBeEnabled();
+    await expect.element(button(LINK_PAGE_COPY.continue)).toHaveFocus();
   });
 
   test("the Sign out button says it failed", async () => {
@@ -180,16 +184,17 @@ describe("account forms sent before hydration or answered by Next", () => {
   test.each([
     {
       answer: "a refused name",
-      reply: (): Promise<FormState<never>> =>
+      reply: (): Promise<FormState<never, "invalid" | "error">> =>
         Promise.resolve({
           kind: "invalid",
-          message: LINK_PAGE_COPY.nameInvalid,
+          message: ACCOUNT_COPY.nameProblems.braces,
         }),
-      message: LINK_PAGE_COPY.nameInvalid,
+      message: ACCOUNT_COPY.nameProblems.braces,
     },
     {
       answer: "no answer",
-      reply: (): Promise<FormState<never>> => Promise.reject(DROPPED),
+      reply: (): Promise<FormState<never, "invalid" | "error">> =>
+        Promise.reject(DROPPED),
       message: LINK_PAGE_COPY.continueFailed,
     },
   ])(

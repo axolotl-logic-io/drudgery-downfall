@@ -10,7 +10,6 @@ import preview from "../../../../.storybook/preview.tsx";
 
 const meta = preview.meta({
   component: MonsterDetails,
-  tags: ["autodocs"],
 });
 
 export const Details = meta.story({

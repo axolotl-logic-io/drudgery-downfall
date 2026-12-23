@@ -1,4 +1,4 @@
-import { continueSignInAction } from "@/actions/features/accounts/continue-sign-in.ts";
+import { continueSignInAction } from "@/actions/features/accounts/continue-sign-in-action.ts";
 import { HOME_PATH } from "@/constants/shared/routes.ts";
 import type { User } from "@/domain/features/accounts/user.ts";
 import type { Clock } from "@/domain/shared/clock.ts";
@@ -10,7 +10,7 @@ import {
 } from "../../support/email/outbox-files.ts";
 import { endRateLimitWindowsFor } from "../../support/test-database/rate-limit-test-kit.ts";
 import { afterTasksDone } from "./after-test-kit.ts";
-import { testClientAddress } from "./client-address.ts";
+import { testClientAddress } from "./client-address-test-kit.ts";
 import { formOf } from "./form-test-kit.ts";
 import { expectRedirect } from "./navigation-test-kit.ts";
 
@@ -77,7 +77,7 @@ function continueForm(token: string, name?: string): FormData {
   return formOf({ token, name });
 }
 
-// Continues signing in with the link's token, which lands on Quests.
+// Continues signing in with the link's token, which lands on Grimoires.
 async function continueSignIn(token: string): Promise<void> {
   await expectRedirect(
     () => continueSignInAction(continueForm(token, "Mabel")),

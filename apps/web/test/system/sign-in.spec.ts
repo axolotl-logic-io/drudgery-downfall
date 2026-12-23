@@ -5,25 +5,25 @@
 import { expect } from "@playwright/test";
 import { HOME_PATH, SIGN_IN_PATH } from "@/constants/shared/routes.ts";
 import { LINK_PAGE_COPY } from "@/copy/features/accounts/login.ts";
+import { signInPath } from "@/server/features/accounts/local-path.ts";
 import { SESSION_COOKIE_NAME } from "@/server/features/accounts/session-cookie.ts";
 import { emailSender } from "@/server/shared/email/email-message.ts";
 import { emailsTo } from "../support/email/outbox-files.ts";
 import { test } from "../support/playwright/fixtures.ts";
 import { named } from "../support/stable/named.ts";
 import { click, open } from "../support/stable/playwright.ts";
-import { signInLinkIn, waitForEmailsTo } from "./outbox.ts";
-import { expireSignInLinksOf } from "./sign-in-clock.ts";
+import { signInLinkIn, waitForEmailsTo } from "./outbox-test-kit.ts";
+import { expireSignInLinksOf } from "./sign-in-clock-test-kit.ts";
 import {
   askForSignInLink,
   continueSignIn,
   expectSignedInFor30Days,
   newSignInLink,
   signInByLink,
-} from "./sign-in-pages.ts";
+} from "./sign-in-pages-test-kit.ts";
 
 test.describe("sign-in links", () => {
-  // The sign-in pages' protection is part of signing in by link.
-  test.describe("use_case_sign_in_by_link", () => {
+  test.describe("response headers", () => {
     test("the built site protects sign-in pages and link referrers", async ({
       request,
     }) => {
@@ -49,14 +49,14 @@ test.describe("sign-in links", () => {
     });
   });
 
-  test("use_case_sign_in_by_link", async ({
+  test("continuing from an emailed link on another device signs the user in there for 30 days", async ({
     account,
     newAddress,
     newDevice,
     page,
     testData,
   }) => {
-    const quest = await testData.quest();
+    const grimoire = await testData.grimoire();
 
     await test.step("she asks for a link, and an email holds it", async () => {
       await askForSignInLink(page, account.email);
@@ -86,8 +86,10 @@ test.describe("sign-in links", () => {
       await expect(phone).toHaveURL(HOME_PATH);
       await expectSignedInFor30Days(device);
       await open(phone, "/grimoires");
-      // Exact: Continue also links to the quest, labelled with its name.
-      await expect(phone.getByRole(...named("link", quest.name))).toBeVisible();
+      // Exact: Continue also links to the grimoire, labelled with its name.
+      await expect(
+        phone.getByRole(...named("link", grimoire.name)),
+      ).toBeVisible();
     });
 
     await test.step("an address with no account gets the same answer and a sign-up link", async () => {
@@ -97,7 +99,11 @@ test.describe("sign-in links", () => {
     });
   });
 
-  test("use_case_sign_in_link_reused", async ({ account, newDevice, page }) => {
+  test("a used link no longer works on another device, and the browser it signed in stays signed in", async ({
+    account,
+    newDevice,
+    page,
+  }) => {
     const link = await newSignInLink(page, account.email);
     await continueSignIn(page, link);
 
@@ -124,12 +130,12 @@ test.describe("sign-in links", () => {
     });
   });
 
-  test("use_case_sign_in_link_expired", {
+  test("an expired link signs no one in, even if it expires while its page is open, and a new link works", {
     tag: "@feedback-recovery",
   }, async ({ account, page }) => {
     const link = await newSignInLink(page, account.email);
 
-    await test.step("a late link says it has expired, with a way to log in", async () => {
+    await test.step("a late link says it has expired, with a way to sign in", async () => {
       await expireSignInLinksOf(account.id);
       await open(page, link);
 
@@ -140,9 +146,10 @@ test.describe("sign-in links", () => {
     });
 
     await test.step("she is still signed out", async () => {
-      await open(page, "/grimoires", { destinationUrl: "/login" });
+      const signIn = signInPath("/grimoires");
+      await open(page, "/grimoires", { destinationUrl: signIn });
 
-      await expect(page).toHaveURL("/login");
+      await expect(page).toHaveURL(signIn);
     });
 
     await test.step("a link that expires while its page is open says so on continuing", async () => {
@@ -156,7 +163,7 @@ test.describe("sign-in links", () => {
     });
 
     await test.step("a new link from the sign-in page signs her in", async () => {
-      await click(page.getByRole(...named("link", LINK_PAGE_COPY.logIn)));
+      await click(page.getByRole(...named("link", LINK_PAGE_COPY.signIn)));
       await expect(page).toHaveURL("/login");
 
       await signInByLink(page, account.email);

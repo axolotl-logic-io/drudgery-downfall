@@ -1,4 +1,4 @@
-// What the quest page's browser tests share: the signed-in user and reads
+// What the grimoire page's browser tests share: the signed-in user and reads
 // each test starts from, and the page in its frame. Each test file mocks the
 // user and the router itself, as Vitest hoists vi.mock only in the file that
 // calls it.
@@ -15,7 +15,7 @@ import {
 import {
   SIGNED_IN_USER,
   signInAs,
-} from "../../../auth/current-user-test-kit.ts";
+} from "../../../accounts/current-user-test-kit.ts";
 import { mockGrimoireOverview } from "../../../grimoires/grimoire-overview-fixtures.ts";
 import { FOX_GRIMOIRE } from "../../page-fixtures.ts";
 import { inPageFrame } from "../../page-frame-test-kit.tsx";
@@ -33,7 +33,7 @@ async function setUpGrimoirePage(): Promise<void> {
   await setViewport(LAPTOP_VIEWPORT);
   signInAs(SIGNED_IN_USER);
   mockGrimoireOverview({
-    lists: [{ list: PASSAGE, contents: [] }],
+    passages: [{ passage: PASSAGE, contents: [] }],
     pinned: [PASSAGE],
   });
 }

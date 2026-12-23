@@ -8,8 +8,8 @@ const FOCUS_TIMER = `${TIMER}?mode=focus&theme=espresso-leather`;
 const ESPRESSO = "rgb(246, 228, 192)";
 const IVORY = "rgb(52, 32, 18)";
 
-test.describe("use_case_timer_link_theme", () => {
-  test("a Focus link uses Espresso Leather and history follows the link", {
+test.describe("a timer link's theme", () => {
+  test("a Focus link that names Espresso Leather shows it, and Back and Forward change the theme with the link", {
     tag: "@navigation-context",
   }, async ({ page }) => {
     await open(page, TIMER);

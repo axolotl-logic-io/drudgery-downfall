@@ -10,7 +10,7 @@ import { outlineSummary } from "@/util/features/essays/outline.ts";
 import { grimoirePath } from "@/util/features/grimoires/grimoire-path.ts";
 import { THESIS_ID } from "./passages.ts";
 
-// Shared grimoire data for the stories of a grimoire's passage lists.
+// Shared grimoire data for the stories of a grimoire's passages.
 
 const CREATED_AT = new Date("2026-04-02T12:00:00Z");
 
@@ -70,12 +70,12 @@ const TASK_PASSAGE_TASKS: readonly Task[] = [
 
 const PASSAGES: readonly PassageSummary[] = [
   {
-    list: TASKS_PASSAGE,
+    passage: TASKS_PASSAGE,
     contents: TASK_PASSAGE_TASKS,
     href: grimoirePath(THESIS_ID, TASKS_PASSAGE.id),
   },
   {
-    list: ESSAY_PASSAGE,
+    passage: ESSAY_PASSAGE,
     contents: [],
     href: grimoirePath(THESIS_ID, ESSAY_PASSAGE.id),
     essay: outlineSummary(ESSAY_NODES),

@@ -1,12 +1,11 @@
-// "use_case_use_on_phone": every page on a phone, by the rules of WCAG 2.2,
-// with touch (the ui-integration-touch project in
-// vitest.config.mts). At 320 and 390 CSS px wide nothing scrolls sideways
-// (1.4.10, Reflow), and every visible control is at least 24×24 CSS px
-// (2.5.8, Target Size (Minimum)). A row of tabs stays one row, and scrolls
-// sideways inside itself if it must. Each page is checked in every theme,
-// because each theme sets its own spacing and fonts, which move the sizes.
-// The pages are rendered from fixed data, in their layouts and the site's
-// frame (phone-pages-test-kit.tsx), with the site's stylesheet
+// Every page on a phone, by the rules of WCAG 2.2, with touch (the
+// ui-integration-touch project in vitest.config.mts). At 320 and 390 CSS px
+// wide nothing scrolls sideways (1.4.10, Reflow), and every visible control is
+// at least 24×24 CSS px (2.5.8, Target Size (Minimum)). A row of tabs stays one
+// row, and scrolls sideways inside itself if it must. Each page is checked in
+// every theme, because each theme sets its own spacing and fonts, which move
+// the sizes. The pages are rendered from fixed data, in their layouts and the
+// site's frame (phone-pages-test-kit.tsx), with the site's stylesheet
 // (vitest.browser-setup.ts) and the theme's fonts (theme-fonts-test-kit.ts).
 
 import type { JSX } from "react";
@@ -49,7 +48,7 @@ vi.mock(
 
 vi.mock(
   import("@/server/features/accounts/current-user.ts"),
-  () => import("../auth/current-user-test-kit.ts"),
+  () => import("../accounts/current-user-test-kit.ts"),
 );
 
 // The reads the pages use, whose answers each PHONE_PAGES entry sets.
@@ -65,27 +64,33 @@ vi.mock(import("@/server/features/timer/current-timer-reads.ts"), () => ({
   readSharedTimer: vi.fn(),
 }));
 
-// A sign-in link's page waits for the request; Quests and a quest's page
+// A sign-in link's page waits for the request; Grimoires and a grimoire's page
 // use the App Router's router.
 vi.mock(import("next/server"), () => ({
   connection: (): Promise<void> => Promise.resolve(),
 }));
 vi.mock(
   import("next/navigation"),
-  () => import("../components/router-test-kit.ts"),
+  () => import("../../support/router-test-kit.ts"),
 );
 
 // The pages' forms post to Server Actions, which these tests never run.
-vi.mock(import("@/actions/features/accounts/request-sign-in-link.ts"), () => ({
-  requestSignInLinkAction: vi.fn(),
-}));
-vi.mock(import("@/actions/features/accounts/continue-sign-in.ts"), () => ({
-  continueSignInAction: vi.fn(),
-}));
-vi.mock(import("@/actions/features/accounts/profile.ts"), () => ({
+vi.mock(
+  import("@/actions/features/accounts/request-sign-in-link-action.ts"),
+  () => ({
+    requestSignInLinkAction: vi.fn(),
+  }),
+);
+vi.mock(
+  import("@/actions/features/accounts/continue-sign-in-action.ts"),
+  () => ({
+    continueSignInAction: vi.fn(),
+  }),
+);
+vi.mock(import("@/actions/features/accounts/profile-actions.ts"), () => ({
   setNameAction: vi.fn(),
 }));
-vi.mock(import("@/actions/features/accounts/settings.ts"), () => ({
+vi.mock(import("@/actions/features/accounts/settings-actions.ts"), () => ({
   setTimeZoneAction: vi.fn(),
   signOutAction: vi.fn(),
   signOutEverywhereAction: vi.fn(),
@@ -107,8 +112,8 @@ interface PhoneMeasures {
   readonly pageHeadings: number;
 }
 
-// The tab lists that aren't one row by design: the quest sidebar's six
-// tabs, which wrap so that every one shows in its narrow width.
+// The tab lists that aren't one row by design: the grimoire sidebar's six tabs,
+// which wrap so that every one shows in its narrow width.
 const WRAPPING_TAB_PASSAGES: ReadonlySet<string> = new Set([
   TIMER_COPY.heading,
 ]);
@@ -210,7 +215,7 @@ describe("phone pages", () => {
   });
 
   // One test per page.
-  describe("use_case_use_on_phone", () => {
+  describe("layout and control sizes", () => {
     test("the pages are on a touch screen", {
       tags: ["visual-pointer"],
     }, () => {

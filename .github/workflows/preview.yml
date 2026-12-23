@@ -57,8 +57,9 @@ jobs:
         env:
           MISE_GITHUB_TOKEN: ${{ github.token }}
 
-      # Installs the Vercel CLI that apps/web/package.json pins.
-      - run: npm ci
+      # Installs the Vercel CLI that apps/web/package.json pins. This job holds
+      # the deployment secrets, so it doesn't restore a shared npm cache.
+      - run: npm ci --no-audit --no-fund
         timeout-minutes: 5
         working-directory: .
 
@@ -74,7 +75,7 @@ jobs:
         run: mise exec -- bash .github/scripts/vercel-build.sh preview
 
       # 2. The release's smoke test, against the preview. Signed-out requests
-      # only: no database writes and no Claude calls.
+      # only: no database writes.
       - name: Smoke test
         id: smoke
         timeout-minutes: 5

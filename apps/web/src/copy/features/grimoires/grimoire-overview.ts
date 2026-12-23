@@ -36,11 +36,11 @@ const GRIMOIRE_OVERVIEW_COPY = {
     buried: (count: number): string => `${formatCount(count)} buried`,
     sections: "Sections",
   },
-  // The pin buttons of a pinned passage and of the All passages table, named for
-  // the passage.
+  // The pin buttons of a pinned passage and of the All passages table, named
+  // for the passage.
   pinAction: PIN,
-  pin: (list: string): string => `${PIN} ${list}`,
-  unpin: (list: string): string => `Unpin ${list}`,
+  pin: (passage: string): string => `${PIN} ${passage}`,
+  unpin: (passage: string): string => `Unpin ${passage}`,
   // The table of every passage in the grimoire, under the pinned passages.
   allPassages: {
     title: ALL_PASSAGES,
@@ -48,15 +48,15 @@ const GRIMOIRE_OVERVIEW_COPY = {
     kind: PASSAGES_COPY.fields.kind,
     name: "Name",
     // Under the table: the button that opens the New passage dialog, and what
-    // it says once a passage is made.
+    // it says once a passage is created.
     newPassage: NEW_PASSAGE,
     // In place of the table while the grimoire has no passage.
     none: `To add a passage, select ${NEW_PASSAGE} below.`,
-    made: (list: string): string => `Made ${list}.`,
+    made: (passage: string): string => `Created ${passage}.`,
   },
   // A pinned passage's button that opens its Add dialog, and the dialog's
   // title, named for its passage.
-  addTo: (list: string): string => `${PASSAGES_COPY.addTask} to ${list}`,
+  addTo: (passage: string): string => `${PASSAGES_COPY.addTask} to ${passage}`,
   // The dialog a pinned passage's Add opens, which adds one task.
   adder: {
     text: PASSAGES_COPY.task,
@@ -65,18 +65,19 @@ const GRIMOIRE_OVERVIEW_COPY = {
     // Why the text is refused: the passage has a task with that text.
     already: (text: string, isCheckedOff: boolean): string => {
       if (isCheckedOff) {
-        return `“${text}” is already done.`;
+        return `“${text}” is already checked off.`;
       }
       return `“${text}” is already in this passage.`;
     },
   },
-  // The dialog that New passage opens, which makes a passage of the chosen kind.
+  // The dialog that New passage opens, which creates a passage of the chosen
+  // kind.
   newPassage: {
     title: "New passage",
     close: "Close",
     create: "Create passage",
     creating: "Creating the passage…",
-    failed: "The passage wasn’t made. Try again.",
+    failed: "The passage couldn’t be created. Try again.",
     hints: (kind: PassageKind): string => NEW_PASSAGE_HINTS[kind],
     // Under each kind's name on the first step's tiles.
     tiles: (kind: PassageKind): string => NEW_PASSAGE_TILES[kind],
@@ -107,7 +108,7 @@ const GRIMOIRE_OVERVIEW_COPY = {
     if (kind === "zotero-collection") {
       return ZOTERO_COPY.list.count(count);
     }
-    return PASSAGES_COPY.itemCount(count);
+    return PASSAGES_COPY.taskCount(count);
   },
 } as const;
 

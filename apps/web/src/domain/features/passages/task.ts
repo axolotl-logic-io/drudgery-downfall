@@ -10,12 +10,12 @@ import type { Row } from "@/server/shared/db/read-rows.ts";
 const TASK_ID = z.guid().toLowerCase().brand<"TaskId">();
 type TaskId = z.infer<typeof TASK_ID>;
 
-// One of a list's items, as the pages, reads and writes share it, with
+// One of a passage's tasks, as the pages, reads and writes share it, with
 // checkedOff as it counts when it was read.
 type Task = Row<typeof TASK_FIELDS>;
 
 const TASK_CHANGE = z.discriminatedUnion("kind", [
-  // A new list item, with an optional cadence for a task.
+  // A new task, with its cadence if it repeats.
   z.object({
     kind: z.literal("add"),
     text: z.string(),
@@ -30,8 +30,8 @@ const TASK_CHANGE = z.discriminatedUnion("kind", [
     text: z.string(),
     cadence: z.enum(CADENCES).nullable().optional(),
   }),
-  // A list item replaced by its parts, in its place: the first part keeps
-  // the item, and the rest are new list items after it.
+  // A task replaced by its parts, in its place: the first part keeps the task,
+  // and the rest are new tasks after it.
   z.object({
     kind: z.literal("split"),
     id: TASK_ID,
@@ -43,8 +43,8 @@ const TASK_CHANGE = z.discriminatedUnion("kind", [
     checkedOff: z.boolean(),
   }),
   z.object({ kind: z.literal("remove"), id: TASK_ID }),
-  // A list item moved to another list, just before the task before, or to
-  // its end when before is omitted or no longer in it.
+  // A task moved to another passage, just before the task before, or to its end
+  // when before is omitted or no longer in it.
   z.object({
     kind: z.literal("move"),
     id: TASK_ID,
@@ -62,14 +62,14 @@ const TASK_CHANGE = z.discriminatedUnion("kind", [
 type TaskChange = z.infer<typeof TASK_CHANGE>;
 
 const PASSAGE_CHANGE_REQUEST = z.object({
-  questId: GRIMOIRE_ID,
-  listId: PASSAGE_ID,
+  grimoireId: GRIMOIRE_ID,
+  passageId: PASSAGE_ID,
   change: TASK_CHANGE,
 });
 type PassageChangeRequest = z.infer<typeof PASSAGE_CHANGE_REQUEST>;
 type PassageHistoryRequest = Pick<
   PassageChangeRequest,
-  "questId" | "listId"
+  "grimoireId" | "passageId"
 > & {
   readonly change: Extract<TaskChange, { kind: "undo" | "redo" }>;
 };

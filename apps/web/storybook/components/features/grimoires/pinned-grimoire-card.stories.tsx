@@ -66,19 +66,19 @@ const READING_TASKS: readonly Task[] = [
 ];
 
 const THESIS_TASKS_SUMMARY: PassageSummary = {
-  list: TASKS_PASSAGE,
+  passage: TASKS_PASSAGE,
   contents: TASK_PASSAGE_TASKS,
   href: grimoirePath(THESIS_ID, TASKS_PASSAGE.id),
 };
 
 const THESIS_READING_SUMMARY: PassageSummary = {
-  list: READING_PASSAGE,
+  passage: READING_PASSAGE,
   contents: READING_TASKS,
   href: grimoirePath(THESIS_ID, READING_PASSAGE.id),
 };
 
 const THESIS_ENTRY: GrimoireListEntry = {
-  quest: {
+  grimoire: {
     id: THESIS_ID,
     name: "Thesis",
     createdAt: CREATED_AT,
@@ -100,7 +100,7 @@ const THESIS_FOLIO: GrimoireFolio = {
 };
 
 const LIFE_ENTRY: GrimoireListEntry = {
-  quest: {
+  grimoire: {
     id: LIFE_ID,
     name: "Life",
     createdAt: CREATED_AT,

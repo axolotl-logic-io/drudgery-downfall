@@ -22,20 +22,20 @@ async function changeTaskAction(
   }
   return await refuseAppError(
     async (): Promise<ActionResult<SavedPassageChange>> => {
-      const { questId, listId, change } = input.data;
+      const { grimoireId, passageId, change } = input.data;
       const written = await writePassageContents(
         user.id,
-        questId,
-        listId,
+        grimoireId,
+        passageId,
         change,
       );
-      if (change.kind === "place" && written.result === "unchanged") {
+      if (change.kind === "place" && written.kind === "unchanged") {
         return { kind: "saved" };
       }
-      if (written.result !== "saved") {
+      if (written.kind !== "saved") {
         return {
           kind: "problem",
-          text: PASSAGES_COPY.changeProblems[written.result],
+          text: PASSAGES_COPY.changeProblems[written.kind],
         };
       }
       if (change.kind === "move" || change.kind === "place") {
@@ -43,7 +43,11 @@ async function changeTaskAction(
       }
       const kind: PassageHistoryRequest["change"]["kind"] =
         change.kind === "undo" ? "redo" : "undo";
-      return savedPassageChange({ questId, listId }, written.version, kind);
+      return savedPassageChange(
+        { grimoireId, passageId },
+        written.version,
+        kind,
+      );
     },
     (text) => ({ kind: "problem", text }),
   );

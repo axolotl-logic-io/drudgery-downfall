@@ -22,7 +22,6 @@ function ringBox(Story: ComponentType): JSX.Element {
 // experience, so its states are easy to read.
 const meta = preview.meta({
   component: ProgressRing,
-  tags: ["autodocs"],
   decorators: [ringBox],
   args: { experience: experienceOf(NO_EVENTS) },
 });

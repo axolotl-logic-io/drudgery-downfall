@@ -84,5 +84,18 @@ function reportFailure(error: unknown): void {
   process.exitCode = 1;
 }
 
+// Prints how to run the command, for arguments it doesn't take.
+function reportUsage(usage: string): void {
+  console.error(`Usage: ${usage}`);
+  process.exitCode = 2;
+}
+
 export type { StepOutcome };
-export { prerequisites, ROOT, reportFailure, runCommand, WEB_ROOT };
+export {
+  prerequisites,
+  ROOT,
+  reportFailure,
+  reportUsage,
+  runCommand,
+  WEB_ROOT,
+};

@@ -29,6 +29,7 @@
     --heal-ink: rgb(153 217 178);
     --header-ink: rgb(27 22 24);
     --header-gold: rgb(190 162 104);
+    --search-hit: color-mix(in oklab, var(--header-gold) 40%, transparent);
     --rubric: rgb(226 196 132);
     --ornament-ink: rgb(170 145 98);
     --ornament-accent-ink: var(--rubric);

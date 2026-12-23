@@ -1,6 +1,6 @@
 import { describe, expect, test } from "vitest";
 import { checkLintFixture, type LintFixture } from "./lint-fixtures.ts";
-import { PLAYWRIGHT_IMPORT } from "./playwright-examples.ts";
+import { PLAYWRIGHT_IMPORT } from "./playwright-fixtures.ts";
 
 const fixtures: readonly LintFixture[] = [
   {

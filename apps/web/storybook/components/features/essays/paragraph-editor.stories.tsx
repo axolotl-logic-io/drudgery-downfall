@@ -10,7 +10,7 @@ import { ZOTERO_REFERENCE_ID } from "@/domain/features/zotero/zotero.ts";
 import { GRIMOIRE_ID } from "@/domain/shared/ids.ts";
 import preview from "../../../../.storybook/preview.tsx";
 
-const QUEST_ID = GRIMOIRE_ID.parse("22222222-2222-4222-8222-222222222301");
+const GRIMOIRE = GRIMOIRE_ID.parse("22222222-2222-4222-8222-222222222301");
 const ESSAY_ID = PASSAGE_ID.parse("22222222-2222-4222-8222-222222222302");
 const ZOTERO_PASSAGE_ID = PASSAGE_ID.parse(
   "22222222-2222-4222-8222-222222222303",
@@ -92,9 +92,8 @@ const PARAGRAPHS: readonly ParagraphView[] = [
 
 const meta = preview.meta({
   component: ParagraphEditor,
-  tags: ["autodocs"],
   args: {
-    address: { questId: QUEST_ID, essayId: ESSAY_ID },
+    address: { grimoireId: GRIMOIRE, essayId: ESSAY_ID },
     title: "Herbariums and Local Knowledge",
   },
 });

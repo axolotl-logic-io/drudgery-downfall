@@ -25,7 +25,7 @@ const meta = preview.meta({
     layout: "padded",
   },
   args: {
-    quest: GRIMOIRE,
+    grimoire: GRIMOIRE,
   },
 });
 

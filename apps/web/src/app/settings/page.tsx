@@ -9,7 +9,6 @@ import { AppearanceChoices } from "@/components/features/appearance/appearance-c
 import { SoundChoices } from "@/components/features/sounds/sound-choices.tsx";
 import { ACCOUNT_COPY } from "@/copy/features/accounts/account.ts";
 import { SETTINGS_COPY } from "@/copy/features/accounts/settings.ts";
-import { WORKSPACES_COPY } from "@/copy/features/accounts/workspaces.ts";
 import { SOUNDS_COPY } from "@/copy/features/sounds/sounds.ts";
 import { requireUser } from "@/server/features/accounts/current-user.ts";
 
@@ -26,7 +25,7 @@ export default async function SettingsPage(): Promise<JSX.Element> {
   const user = await requireUser();
   return (
     <Stack gap={4}>
-      <SettingsSection id={APPEARANCE_ID} heading={WORKSPACES_COPY.appearance}>
+      <SettingsSection id={APPEARANCE_ID} heading={SETTINGS_COPY.appearance}>
         <AppearanceChoices settings={true} />
       </SettingsSection>
       <SettingsSection id={SOUNDS_ID} heading={SOUNDS_COPY.heading}>
@@ -35,7 +34,7 @@ export default async function SettingsPage(): Promise<JSX.Element> {
       <SettingsSection id={TIME_ZONE_ID} heading={ACCOUNT_COPY.timeZoneHeading}>
         <TimeZoneForm saved={user.timeZone} choices={timeZoneChoices()} />
       </SettingsSection>
-      <SettingsSection id={SECURITY_ID} heading={WORKSPACES_COPY.security}>
+      <SettingsSection id={SECURITY_ID} heading={SETTINGS_COPY.security}>
         <SignOutButtons />
       </SettingsSection>
     </Stack>

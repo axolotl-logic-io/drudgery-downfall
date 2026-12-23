@@ -11,7 +11,7 @@ import {
   openGrimoires,
 } from "@/server/shared/db/open-grimoires.ts";
 import { readRows } from "@/server/shared/db/read-rows.ts";
-import { quests } from "@/server/shared/db/tables/grimoires.ts";
+import { grimoires } from "@/server/shared/db/tables/grimoires.ts";
 import { testData } from "../../support/test-database/data-test-kit.ts";
 import { testUser } from "../../support/test-database/user-test-kit.ts";
 
@@ -23,8 +23,8 @@ describe("the parts of a statement", () => {
     expect.hasAssertions();
 
     const user = await testUser();
-    const quest = await testData(user).quest("Cellar", CREATED_AT);
-    await testData(await testUser()).quest("Not theirs", CREATED_AT);
+    const grimoire = await testData(user).grimoire("Cellar", CREATED_AT);
+    await testData(await testUser()).grimoire("Not theirs", CREATED_AT);
     const { id, createdAt, today } = OPEN_GRIMOIRES.columns;
 
     const read = await getDb()
@@ -41,7 +41,7 @@ describe("the parts of a statement", () => {
     expect(read).toStrictEqual([
       {
         now: NOW,
-        open: [{ id: quest.id, createdAt: CREATED_AT, today: "2026-03-09" }],
+        open: [{ id: grimoire.id, createdAt: CREATED_AT, today: "2026-03-09" }],
       },
     ]);
   });
@@ -51,23 +51,23 @@ describe("the parts of a statement", () => {
 
     const user = await testUser();
     const data = testData(user);
-    const active = await data.quest("Cellar", CREATED_AT);
-    const deleted = await data.quest("Attic", CREATED_AT);
+    const active = await data.grimoire("Cellar", CREATED_AT);
+    const deleted = await data.grimoire("Attic", CREATED_AT);
     await getDb()
-      .update(quests)
+      .update(grimoires)
       .set({ status: "deleted" })
-      .where(eq(quests.id, deleted.id));
+      .where(eq(grimoires.id, deleted.id));
 
     const read = await getDb()
       .with(clock(), openGrimoires(user.id))
       .select({
-        name: quests.name,
-        isOpen: inOpenGrimoire(quests.id),
-        isActive: inActiveGrimoire(quests.id),
+        name: grimoires.name,
+        isOpen: inOpenGrimoire(grimoires.id),
+        isActive: inActiveGrimoire(grimoires.id),
       })
-      .from(quests)
-      .where(inArray(quests.id, [active.id, deleted.id]))
-      .orderBy(quests.name);
+      .from(grimoires)
+      .where(inArray(grimoires.id, [active.id, deleted.id]))
+      .orderBy(grimoires.name);
 
     expect(read).toStrictEqual([
       { name: "Attic", isOpen: true, isActive: false },

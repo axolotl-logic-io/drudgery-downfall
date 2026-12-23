@@ -31,21 +31,21 @@ const MANY_PINS = 8;
 
 async function pinnedIds(user: User): Promise<GrimoireId[]> {
   const pins = await getDb()
-    .select({ id: grimoirePins.questId })
+    .select({ id: grimoirePins.grimoireId })
     .from(grimoirePins)
     .where(eq(grimoirePins.userId, user.id))
     .orderBy(asc(grimoirePins.position));
   return pins.map(({ id }) => GRIMOIRE_ID.parse(id));
 }
 
-// A user and count quests of theirs, pinned at once, in their pinned order.
+// A user and count grimoires of theirs, pinned at once, in their pinned order.
 async function pinnedGrimoires(
   count: number,
 ): Promise<{ readonly user: User; readonly ids: readonly GrimoireId[] }> {
   const user = await testUser();
   const data = testData(user);
   const made = await Promise.all(
-    Array.from({ length: count }, () => data.quest()),
+    Array.from({ length: count }, () => data.grimoire()),
   );
   await Promise.all(made.map(({ id }) => pinGrimoire(user.id, id, true)));
   return { user, ids: await pinnedIds(user) };
@@ -60,14 +60,14 @@ describe("a grimoire pin change", () => {
       const last = ids.at(-1);
       requireTestCondition(
         first !== undefined && last !== undefined,
-        "Quests are pinned",
+        "Grimoires are pinned",
       );
       const passages = await readPassages(user.id, first);
       const chosen = passages.map(({ id }) => id);
 
       await expect(
         statementsOf(() =>
-          placeGrimoirePin(user.id, { questId: last, target: first }),
+          placeGrimoirePin(user.id, { grimoireId: last, target: first }),
         ),
       ).resolves.toHaveLength(2);
       await expect(
@@ -103,15 +103,15 @@ describe("a grimoire pin change", () => {
     const [first, second, third] = ids;
     requireTestCondition(
       first !== undefined && second !== undefined && third !== undefined,
-      "Quests are pinned",
+      "Grimoires are pinned",
     );
 
     await expect(
       inTurn(
         (tx) => lockAccount(tx, user.id),
         () => pinGrimoire(user.id, first, false),
-        () => placeGrimoirePin(user.id, { questId: third, target: first }),
-        () => placeGrimoirePin(user.id, { questId: third, target: second }),
+        () => placeGrimoirePin(user.id, { grimoireId: third, target: first }),
+        () => placeGrimoirePin(user.id, { grimoireId: third, target: second }),
       ),
     ).resolves.toStrictEqual([
       { status: "fulfilled", value: "saved" },
@@ -131,7 +131,10 @@ describe("a grimoire pin change", () => {
 
     await expect(
       writeOnceRemoved(member.id, first.id, () =>
-        placeGrimoirePin(member.id, { questId: second.id, target: first.id }),
+        placeGrimoirePin(member.id, {
+          grimoireId: second.id,
+          target: first.id,
+        }),
       ),
     ).resolves.toStrictEqual([{ status: "fulfilled", value: "missing" }]);
 
@@ -145,7 +148,7 @@ describe("a grimoire pin change", () => {
     // This pin is last already, so the move has nothing to write.
     await expect(
       writeOnceRemoved(member.id, second.id, () =>
-        placeGrimoirePin(member.id, { questId: second.id }),
+        placeGrimoirePin(member.id, { grimoireId: second.id }),
       ),
     ).resolves.toStrictEqual([{ status: "fulfilled", value: "missing" }]);
     await expect(

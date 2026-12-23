@@ -4,7 +4,7 @@
 
 import { describe, expect, test } from "vitest";
 import { THEMES } from "@/components/features/appearance/themes.ts";
-import { themeReads } from "../../support/themes/theme-stylesheets.ts";
+import { themeReads } from "../../support/themes/theme-stylesheets-test-kit.ts";
 
 const { "./theme-fonts.ts": FONTS_SOURCE = "" } = import.meta.glob<string>(
   "./theme-fonts.ts",

@@ -12,52 +12,54 @@ import { mergeClasses } from "@/components/base/merge-classes.ts";
 import { NoticeSlot } from "@/components/base/notice-slot.tsx";
 import { PageWorkspace } from "@/components/base/page-workspace.tsx";
 import { ReorderableList } from "@/components/base/reorderable-list.tsx";
-import { ItemMoveDialog } from "@/components/features/passages/move-item-dialog.tsx";
+import { TaskMoveDialog } from "@/components/features/passages/move-task-dialog.tsx";
+import {
+  PassageAdd,
+  PassageTaskGroups,
+} from "@/components/features/passages/passage-add.tsx";
 import { PassageCardTasks } from "@/components/features/passages/passage-card-tasks.tsx";
 import {
   shownCount,
-  shownItems,
+  shownTasks,
 } from "@/components/features/passages/passage-filters.ts";
 import { PassageHeader } from "@/components/features/passages/passage-heading.tsx";
 import { PassageSettings } from "@/components/features/passages/passage-settings.tsx";
 import type { PassageProps } from "@/components/features/passages/passage-view.ts";
 import { TaskDialog } from "@/components/features/passages/task-dialog.tsx";
+import { TaskRow } from "@/components/features/passages/task-row.tsx";
 import { GRIMOIRE_OVERVIEW_COPY } from "@/copy/features/grimoires/grimoire-overview.ts";
 import type { Task } from "@/domain/features/passages/task.ts";
-import { useItemMove } from "@/hooks/features/passages/use-item-move.ts";
 import { usePassageChanges } from "@/hooks/features/passages/use-passage-changes.ts";
+import { useTaskMove } from "@/hooks/features/passages/use-task-move.ts";
 import { useTaskRuns } from "@/hooks/features/passages/use-task-runs.ts";
 import { useTallyCards } from "@/hooks/features/tallies/use-tally-cards.ts";
 import type { ReorderZone } from "@/hooks/shared/use-reorder-group.ts";
 
-import { PassageAdd, PassageTaskGroups } from "./passage-add.tsx";
-import { TaskRow } from "./task-row.tsx";
-
 // Overview and the Passage page share the task groups and their dialogs.
 function PassageTasks(props: PassageProps): JSX.Element {
-  const { questId, list, contents, moveGrimoires, tallies, view } = props;
-  const { type } = list;
+  const { grimoireId, passage, contents, moveGrimoires, tallies, view } = props;
+  const { type } = passage;
   const isOnGrimoires = view === "grimoires";
   const shouldShowNumber = !(isOnGrimoires && props.heading === true);
   const isCard = view === "pinned" || isOnGrimoires;
   const sectionRef = useRef<HTMLElement>(null);
   const fieldRef = useRef<HTMLInputElement>(null);
   const addRef = useRef<HTMLButtonElement>(null);
-  const [itemDialog, setItemDialog] =
+  const [taskDialog, setTaskDialog] =
     useState<ComponentProps<typeof TaskDialog>["choice"]>();
-  const changes = usePassageChanges(questId);
+  const changes = usePassageChanges(grimoireId);
   const { runOn, busy } = changes;
-  const tallyCardOf = useTallyCards(questId, tallies, busy);
+  const tallyCardOf = useTallyCards(grimoireId, tallies, busy);
   const fallback: RefObject<HTMLElement | null> = isCard ? addRef : fieldRef;
-  const { show: showMove, dialog: moveDialog } = useItemMove({
-    questId,
-    list,
-    quests: moveGrimoires,
+  const { show: showMove, dialog: moveDialog } = useTaskMove({
+    grimoireId,
+    passage,
+    grimoires: moveGrimoires,
     changes,
     fallback,
   });
-  const { items, run, place, transfer } = useTaskRuns({
-    list,
+  const { tasks, run, place, transfer } = useTaskRuns({
+    passage,
     contents,
     runOn,
     isCard,
@@ -65,31 +67,31 @@ function PassageTasks(props: PassageProps): JSX.Element {
     addRef,
   });
   function startAdding(): void {
-    setItemDialog({ kind: "add" });
+    setTaskDialog({ kind: "add" });
   }
-  function editItem(item: Task, opener: HTMLElement): void {
-    setItemDialog({ kind: "edit", item, opener });
+  function editTask(task: Task, opener: HTMLElement): void {
+    setTaskDialog({ kind: "edit", task, opener });
   }
-  function closeItemDialog(): void {
-    setItemDialog(undefined);
+  function closeTaskDialog(): void {
+    setTaskDialog(undefined);
   }
   const match = props.view === "matches" ? props.query : "";
   const layout: "rows" | "cards" = type === "tally" ? "cards" : "rows";
-  function row(item: Task): JSX.Element {
+  function row(task: Task): JSX.Element {
     return (
       <TaskRow
-        key={item.id}
-        item={item}
-        list={list}
-        run={run}
+        key={task.id}
+        task={task}
+        passage={passage}
+        onSave={run}
         busy={busy}
         layout={layout}
-        card={tallyCardOf(item)}
+        card={tallyCardOf(task)}
         match={match}
         compact={isOnGrimoires}
         showNumber={shouldShowNumber}
-        showMove={showMove}
-        onEdit={editItem}
+        onOpenMove={showMove}
+        onEdit={editTask}
       />
     );
   }
@@ -105,7 +107,7 @@ function PassageTasks(props: PassageProps): JSX.Element {
       // A pinned passage's tasks move to and from the other pinned
       // passages, even while it has none.
       if (view === "pinned") {
-        zone = { key: list.id, area: sectionRef, transfer };
+        zone = { key: passage.id, area: sectionRef, transfer };
       }
     }
     if (rows.length === 0 && zone === undefined) {
@@ -116,7 +118,7 @@ function PassageTasks(props: PassageProps): JSX.Element {
         label={label}
         className={mergeClasses(
           "flex min-w-0 flex-col font-body text-base",
-          layout === "rows" && "divide-y divide-line/40",
+          layout === "rows" && "divide-y divide-line-row",
           layout === "cards" && "grid grid-cols-editable-cards gap-3",
           view === "pinned" && "py-1",
           rows.length === 0 && "hidden",
@@ -131,45 +133,47 @@ function PassageTasks(props: PassageProps): JSX.Element {
   }
   let body: JSX.Element | null;
   if (props.view === "pinned" || props.view === "grimoires") {
-    const shown = shownItems(list, items);
-    let tasks: ReactNode;
+    const shown = shownTasks(passage, tasks);
+    let taskRows: ReactNode;
     if (props.view === "pinned") {
-      tasks = <NoticeSlot>{group(shown, list.name, "reorderable")}</NoticeSlot>;
+      taskRows = (
+        <NoticeSlot>{group(shown, passage.name, "reorderable")}</NoticeSlot>
+      );
     } else {
-      tasks = shown.map(row);
+      taskRows = shown.map(row);
     }
     body = (
       <PassageCardTasks
         card={props}
-        count={shownCount(list, shown)}
+        count={shownCount(passage, shown)}
         sectionRef={sectionRef}
         addRef={addRef}
         onAdd={startAdding}
       >
-        {tasks}
+        {taskRows}
       </PassageCardTasks>
     );
   } else if (props.view === "matches") {
     const matchingIds = new Set(props.matches);
     body = group(
       contents.filter(({ id }) => matchingIds.has(id)),
-      list.name,
+      passage.name,
     );
   } else {
     body = (
       <>
         <PassageAdd
-          list={list}
+          passage={passage}
           contents={contents}
           fieldRef={fieldRef}
-          runOn={runOn}
+          onSave={runOn}
           busy={busy}
         />
         <FolioDivider />
         <PassageTaskGroups
           type={type}
           contents={contents}
-          name={list.name}
+          name={passage.name}
           group={group}
         />
       </>
@@ -178,39 +182,39 @@ function PassageTasks(props: PassageProps): JSX.Element {
   return (
     <>
       {body}
-      {itemDialog !== undefined && (
+      {taskDialog !== undefined && (
         <TaskDialog
-          choice={itemDialog}
-          list={list}
+          choice={taskDialog}
+          passage={passage}
           contents={contents}
-          run={runOn}
+          onSave={runOn}
           fallback={fallback}
-          onClose={closeItemDialog}
+          onClose={closeTaskDialog}
         />
       )}
-      <ItemMoveDialog {...moveDialog} />
+      <TaskMoveDialog {...moveDialog} />
     </>
   );
 }
 
 function EditablePassage(props: PassageProps): JSX.Element {
-  const { list, contents, moveGrimoires, questId } = props;
+  const { passage, contents, moveGrimoires, grimoireId } = props;
   if (props.view !== "page") {
     return <PassageTasks {...props} />;
   }
   const count =
-    list.type === "task"
+    passage.type === "task"
       ? contents.filter(({ checkedOff }) => !checkedOff).length
       : contents.length;
   return (
-    <PageWorkspace inset="quest">
+    <PageWorkspace inset="padded">
       <PassageHeader
-        count={GRIMOIRE_OVERVIEW_COPY.passageSize(list.type, count)}
+        count={GRIMOIRE_OVERVIEW_COPY.passageSize(passage.type, count)}
         actions={
           <PassageSettings
-            questId={questId}
-            list={list}
-            quests={moveGrimoires}
+            grimoireId={grimoireId}
+            passage={passage}
+            grimoires={moveGrimoires}
             count={contents.length}
           />
         }

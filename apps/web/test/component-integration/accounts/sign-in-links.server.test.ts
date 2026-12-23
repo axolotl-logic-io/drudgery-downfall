@@ -3,8 +3,10 @@
 // sent, and then not.
 
 import { describe, expect, test } from "vitest";
-import { continueSignInAction } from "@/actions/features/accounts/continue-sign-in.ts";
+import { continueSignInAction } from "@/actions/features/accounts/continue-sign-in-action.ts";
+import { SIGN_IN_LINK_MINUTES } from "@/constants/features/accounts/accounts.ts";
 import { SIGN_IN_LINK_PATH } from "@/constants/shared/routes.ts";
+import { MS_PER_MINUTE } from "@/constants/shared/time.ts";
 import { readSignInLink } from "@/server/features/accounts/sign-in-link-reads.ts";
 import { getGrimoire } from "@/server/features/grimoires/grimoire-reads.ts";
 import { testData } from "../../support/test-database/data-test-kit.ts";
@@ -18,9 +20,7 @@ import {
   emailedLoginToken,
 } from "../test-database/sign-in-link-test-kit.ts";
 
-const MS_PER_MINUTE = 60_000;
-const LIFETIME_MINUTES = 30;
-const LIFETIME_MS: number = LIFETIME_MINUTES * MS_PER_MINUTE;
+const LIFETIME_MS: number = SIGN_IN_LINK_MINUTES * MS_PER_MINUTE;
 
 describe("sign in links", () => {
   test("a sign-in link works for 30 minutes after it is sent, and then not", async () => {
@@ -57,7 +57,7 @@ describe("sign in links", () => {
     expect(counts).toStrictEqual([1, 1]);
   });
 
-  test("use_case_sign_in_link_reused: a sign-in link signs in once", async () => {
+  test("a sign-in link signs in once", async () => {
     const user = await testUser();
     const token = await emailedLoginToken(user);
 
@@ -73,7 +73,7 @@ describe("sign in links", () => {
 
   test("signing in keeps what the account's grimoires' readers have read", async () => {
     const user = await testUser();
-    const { id } = await testData(user).quest("Fox den");
+    const { id } = await testData(user).grimoire("Fox den");
     const token = await emailedLoginToken(user);
 
     await expect(

@@ -2,7 +2,6 @@
 const APP_ERROR_CASES = [
   "database-unreachable",
   "database-query-failed",
-  "signed-out",
   "not-found",
   "unknown",
 ] as const;

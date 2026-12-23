@@ -19,6 +19,7 @@ import { formatRemaining } from "@/components/features/timer/countdown.ts";
 import { TIMER_STAGE_CLASSES } from "@/components/features/timer/timer-classes.ts";
 import { TimerDial } from "@/components/features/timer/timer-dial.tsx";
 import { TimerHourglass } from "@/components/features/timer/timer-hourglass.tsx";
+import { MS_PER_HOUR } from "@/constants/shared/time.ts";
 import { TIMER_COPY } from "@/copy/features/timer/timer.ts";
 import type {
   TimerPhase,
@@ -41,7 +42,6 @@ import { systemNowMs } from "@/util/shared/clock.ts";
 // and stroke in CSS; this radius is the contract's default.
 const RING_CENTRE = 210;
 const RING_RADIUS = 164;
-const MS_PER_HOUR = 3_600_000;
 const FACE_CLASSES =
   "@container relative grid timer-dial:aspect-square min-h-(--timer-face-height) w-timer-face grid-cols-timer-face place-items-center gap-2.5 p-(--timer-face-padding) data-[sprint=true]:mb-(--timer-words-height) timer-in-panel:gap-0";
 
@@ -201,14 +201,16 @@ function SprintPassage({
   const time = sprintClock(words.timeZone);
   return (
     <section
-      className="w-full max-w-80 border-t border-line/50 pt-3 text-sm tabular-nums timer-dial:mt-9 timer-in-panel:timer-dial:mt-6"
+      className="w-full max-w-80 border-t border-line-soft pt-3 text-sm tabular-nums timer-dial:mt-9 timer-in-panel:timer-dial:mt-6"
       aria-label={TIMER_COPY.sprintsToday}
     >
-      <h3 className="font-semibold">{TIMER_COPY.sprintsToday}</h3>
+      <Heading as="h3" size="group">
+        {TIMER_COPY.sprintsToday}
+      </Heading>
       <ol>
         {today.map(({ startMs, schedule, words: total }) => (
           <li
-            className="flex flex-wrap justify-between gap-2 border-b border-line/50 py-1"
+            className="flex flex-wrap justify-between gap-2 border-b border-line-row py-1"
             key={`${schedule.startMs}/${schedule.workMinutes}/${schedule.breakMinutes}/${startMs}`}
           >
             <time dateTime={new Date(startMs).toISOString()}>
@@ -231,13 +233,13 @@ function TimerDisplay({
   schedule,
   clock = systemNowMs,
   showNextDuration = false,
-  questId,
+  grimoireId,
   shared = false,
 }: {
   readonly schedule: TimerSchedule;
   readonly shared?: boolean;
   readonly showNextDuration?: boolean;
-  readonly questId?: GrimoireId | undefined;
+  readonly grimoireId?: GrimoireId | undefined;
   // The current time in milliseconds since the epoch.
   readonly clock?: () => number;
 }): JSX.Element {
@@ -256,7 +258,7 @@ function TimerDisplay({
   const words = useSprintWords(
     accountTimer?.account,
     accountTimer?.history,
-    questId,
+    grimoireId,
   );
   const { workMinutes, breakMinutes } = schedule;
 

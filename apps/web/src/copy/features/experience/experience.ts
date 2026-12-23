@@ -6,7 +6,7 @@ import type {
 
 // Home's experience strip and Profile's experience card and Events:
 // the user's circle and its title, their experience, and their event counts.
-export const EXPERIENCE_COPY = {
+const EXPERIENCE_COPY = {
   // The experience card's accessible name.
   heading: "Experience",
   // The card's ring says "Circle" above the circle's number.
@@ -41,7 +41,7 @@ export const EXPERIENCE_COPY = {
     `${formatAmount(damage)} damage dealt`,
   // A gain that reaches a new circle, with that circle's title.
   circleReached: (circle: number, title: string): string =>
-    `Reached Circle ${formatCount(circle)} · ${title}`,
+    `Reached circle ${formatCount(circle)} · ${title}`,
   slew: (monster: string): string => `Slew the ${monster}`,
   // The first thing to do in each event, for an untried event's tile.
   firstSteps: {
@@ -56,3 +56,5 @@ export const EXPERIENCE_COPY = {
   untried: (firstStep: string, worth: number): string =>
     `Not yet tried. ${firstStep} for +${formatCount(worth)}.`,
 } as const;
+
+export { EXPERIENCE_COPY };

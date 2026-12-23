@@ -9,7 +9,6 @@ import preview from "../../../.storybook/preview.tsx";
 
 const meta = preview.meta({
   component: FormDialog,
-  tags: ["autodocs"],
   args: {
     title: "Rename grimoire",
     description: "Choose a name you will recognize in your grimoires.",

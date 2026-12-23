@@ -3,6 +3,7 @@
 import type { ComponentProps, JSX } from "react";
 import {
   buttonAppearance,
+  type DangerVariant,
   type TextVariant,
 } from "@/components/base/button-appearance.ts";
 import { Icon } from "@/components/base/icon.tsx";
@@ -16,14 +17,27 @@ type ButtonProps = Omit<
   readonly pressed?: boolean | undefined;
   readonly attached?: boolean;
   readonly size?: "sm" | "md";
-  readonly tone?: "danger" | undefined;
+  readonly icon?: ComponentProps<typeof Icon>["name"];
 } & (
     | { readonly variant: "icon"; readonly label: string }
     | { readonly variant?: TextVariant; readonly label?: never }
-  ) & { readonly icon?: ComponentProps<typeof Icon>["name"] };
+  ) &
+  (
+    | {
+        readonly variant?: DangerVariant;
+        readonly tone?: "danger" | undefined;
+      }
+    | {
+        readonly variant: Exclude<TextVariant, DangerVariant>;
+        readonly tone?: undefined;
+      }
+  );
 
 // Ordinary buttons wait for their handlers to hydrate. Submit buttons can
 // submit immediately, while links use the same appearance without a hydration gate.
+// A busy button is disabled, so a second press can't repeat its work. Disabling
+// a button drops its focus. A button that needs to keep focus while it is busy
+// passes aria-disabled, and its handler then ignores the presses.
 function Button({
   variant = "primary",
   size,
@@ -36,6 +50,7 @@ function Button({
   type = "button",
   children,
   className,
+  disabled = false,
   ...props
 }: ButtonProps): JSX.Element {
   const hydrated = useIsHydrated();
@@ -54,13 +69,14 @@ function Button({
   };
   const settling: "" | undefined =
     type === "button" && !hydrated ? "" : undefined;
+  const isHeldBusy = busy === true && props["aria-disabled"] === undefined;
   return (
     <button
       {...props}
       {...appearance}
       type={type}
       data-settling={settling}
-      disabled={props.disabled === true || settling !== undefined}
+      disabled={disabled || isHeldBusy || settling !== undefined}
     >
       {icon !== undefined && <Icon name={icon} />}
       {children}

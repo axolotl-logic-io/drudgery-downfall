@@ -21,7 +21,7 @@ function restoredCheckOff({
 
 // Gives the check-off back to its author, with its healing, when they still
 // have accounts. The statement that locks the change locks them too. A deleted
-// quest is no longer where it was earned, as in the check-offs that stayed.
+// grimoire is no longer where it was earned, as in the check-offs that stayed.
 function givenBack(checkOff: NonNullable<Inverse["checkOff"]>): SQL {
   const { recipients = [], recordedAt, gainedAt } = checkOff;
   const saved = JSON.stringify([
@@ -95,7 +95,7 @@ function reversedCheckOff(
   return sql`
     ready as (
       select id, quest_id from list_items
-      where id = ${after.id} and quest_id = (select id from open_quest)
+      where id = ${after.id} and quest_id = (select id from open_grimoire)
         and task_number is not distinct from ${after.taskNumber}::integer
         and ${isAsSaved}
     ),

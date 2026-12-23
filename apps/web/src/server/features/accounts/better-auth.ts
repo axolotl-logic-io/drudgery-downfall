@@ -18,10 +18,15 @@ import { type BetterAuthOptions, betterAuth } from "better-auth/minimal";
 import { magicLink } from "better-auth/plugins/magic-link";
 import { drizzle } from "drizzle-orm/node-postgres";
 import { z } from "zod";
+import { SIGN_IN_LINK_MINUTES } from "@/constants/features/accounts/accounts.ts";
 import {
   SIGN_IN_DESTINATION_PARAMETER,
   SIGN_IN_LINK_PATH,
 } from "@/constants/shared/routes.ts";
+import {
+  SECONDS_PER_DAY,
+  SECONDS_PER_MINUTE,
+} from "@/constants/shared/time.ts";
 import {
   deriveKey,
   linkOrigin,
@@ -41,10 +46,7 @@ import { users } from "@/server/shared/db/tables/users.ts";
 import { sendEmail } from "@/server/shared/email/send-email.ts";
 import { readSessionSecret } from "@/server/shared/env.ts";
 
-const SECONDS_PER_MINUTE = 60;
-const SECONDS_PER_DAY = 86_400;
 const SESSION_DAYS = 30;
-const SIGN_IN_LINK_MINUTES = 30;
 // What Better Auth's magic-link plugin names a link's verification row by,
 // before the stored form of its token.
 const SIGN_IN_LINK_PREFIX = "magic-link:";
@@ -59,7 +61,7 @@ const LINK_METADATA = z
   .object({ destination: z.string().optional() })
   .optional();
 
-// Starts a session for an existing user and sets its cookie: for a quest
+// Starts a session for an existing user and sets its cookie: for a grimoire
 // invitation's acceptance link, which the site checks itself. Fails if the
 // user no longer exists. Server code alone can call it.
 const startSession = createAuthEndpoint(

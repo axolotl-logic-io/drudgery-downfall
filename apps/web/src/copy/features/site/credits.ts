@@ -15,7 +15,7 @@ function listOf(items: readonly ReactNode[]): ReactNode[] {
   });
 }
 
-export const CREDITS_COPY = {
+const CREDITS_COPY = {
   title: pageTitle("Credits"),
   heading: "Credits",
   // The link to the page in the site panel, on every page.
@@ -24,7 +24,7 @@ export const CREDITS_COPY = {
   // sentence reads whole here and its spacing stays in the sentence. Elements
   // passed in need keys, because the sentence comes back as a list.
   iconCredit: (libraryLink: ReactNode, licenseLink: ReactNode): ReactNode[] => [
-    "Place icons by ",
+    "Icons by ",
     libraryLink,
     ", licensed under the ",
     licenseLink,
@@ -65,6 +65,41 @@ export const CREDITS_COPY = {
     },
   ],
   soundLicense: "Creative Commons Attribution 4.0 International License",
+  // The fonts, each a link, run as a list.
+  fontCredit: (
+    fonts: readonly ReactNode[],
+    licenseLink: ReactNode,
+  ): ReactNode[] => [
+    "Set in the fonts ",
+    ...listOf(fonts),
+    ", licensed under the ",
+    licenseLink,
+    ".",
+  ],
+  fonts: [
+    {
+      name: "Cormorant Garamond",
+      href: "https://github.com/CatharsisFonts/Cormorant",
+    },
+    {
+      name: "IM Fell English",
+      href: "https://fonts.google.com/specimen/IM+Fell+English",
+    },
+    {
+      name: "JetBrains Mono",
+      href: "https://github.com/JetBrains/JetBrainsMono",
+    },
+    { name: "Nunito", href: "https://github.com/googlefonts/nunito" },
+    {
+      name: "Source Serif 4",
+      href: "https://github.com/adobe-fonts/source-serif",
+    },
+    {
+      name: "UnifrakturMaguntia",
+      href: "https://unifraktur.sourceforge.net/maguntia.html",
+    },
+  ],
+  fontLicense: "SIL Open Font License 1.1",
   artCredit: (sourceLink: ReactNode, licenseLink: ReactNode): ReactNode[] => [
     "Monster art by Cathelineau, Lorc and Delapouite, from ",
     sourceLink,
@@ -122,3 +157,5 @@ export const CREDITS_COPY = {
   artSourceName: "game-icons.net",
   artLicense: "Creative Commons Attribution 3.0 Unported License",
 } as const;
+
+export { CREDITS_COPY };

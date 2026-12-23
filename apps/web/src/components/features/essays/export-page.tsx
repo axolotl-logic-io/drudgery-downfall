@@ -82,7 +82,7 @@ async function runExport(
         filename,
       );
       break;
-    default: {
+    case "word": {
       const { exportWord } = await import(
         "@/components/features/essays/export-word.ts"
       );
@@ -90,7 +90,10 @@ async function runExport(
       if (isWanted()) {
         saveDownload(paper, filename);
       }
+      break;
     }
+    default:
+      format satisfies never;
   }
 }
 
@@ -170,15 +173,15 @@ function ExportPage({ essay }: { readonly essay: EssayExport }): JSX.Element {
   }
 
   return (
-    <PageWorkspace inset="quest" as="article" gap={2} className="list-page">
+    <PageWorkspace inset="padded" as="article" gap={2}>
       <Tabs.Root
         value={format}
         onValueChange={chooseFormat}
         className="flex min-w-0 flex-col gap-2"
       >
-        <TabList aria-label={COPY.exportFormats} appearance="segmented">
+        <TabList aria-label={COPY.exportFormats} variant="segmented">
           {FORMATS.map((name) => (
-            <Tab appearance="segmented" key={name} value={name}>
+            <Tab variant="segmented" key={name} value={name}>
               {COPY[name]}
             </Tab>
           ))}
@@ -197,7 +200,7 @@ function ExportPage({ essay }: { readonly essay: EssayExport }): JSX.Element {
           <Tabs.Panel
             key={name}
             value={name}
-            className="max-h-export-preview min-w-0 overflow-auto wrap-anywhere focus-visible:-outline-offset-2"
+            className="max-h-export-preview min-w-0 overflow-auto wrap-anywhere focus-visible:-outline-offset-(--focus-offset)"
           >
             {format === name && (
               <ExportPreview
@@ -209,7 +212,7 @@ function ExportPage({ essay }: { readonly essay: EssayExport }): JSX.Element {
           </Tabs.Panel>
         ))}
         <div className="grid border-t border-line bg-surface p-2">
-          <Button onClick={exportNow} busy={preparing} disabled={preparing}>
+          <Button onClick={exportNow} busy={preparing}>
             {action}
           </Button>
         </div>

@@ -7,12 +7,12 @@ import { GRIMOIRE_ID } from "@/domain/shared/ids.ts";
 // A synced Zotero List passage with checked, unchecked and buried
 // references.
 
-const QUEST_ID = GRIMOIRE_ID.parse("33333333-3333-4333-8333-333333333301");
+const GRIMOIRE = GRIMOIRE_ID.parse("33333333-3333-4333-8333-333333333301");
 const PASSAGE = PASSAGE_ID.parse("33333333-3333-4333-8333-333333333302");
 const SYNCED_AT = new Date("2026-12-19T14:20:00.000Z");
 
 const POPULATED_ZOTERO: ZoteroPassage = {
-  list: {
+  passage: {
     id: PASSAGE,
     name: "Botanical Sources",
     type: "zotero-collection",
@@ -96,4 +96,4 @@ const COLLECTIONS: readonly CollectionNode[] = [
   },
 ];
 
-export { COLLECTIONS, POPULATED_ZOTERO, QUEST_ID, SYNCED_AT };
+export { COLLECTIONS, GRIMOIRE, POPULATED_ZOTERO, SYNCED_AT };

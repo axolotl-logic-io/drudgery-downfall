@@ -1,9 +1,18 @@
 "use client";
 
-import type { JSX, SubmitEvent } from "react";
+import {
+  type JSX,
+  type SubmitEvent,
+  useEffect,
+  useEffectEvent,
+  useRef,
+} from "react";
 import { Button } from "@/components/base/button.tsx";
+import { ChoiceField } from "@/components/base/choice-input.tsx";
 import { TextField } from "@/components/base/field.tsx";
+import { LABEL_FOCUS } from "@/components/base/focus-classes.ts";
 import { Alert } from "@/components/base/form-message.tsx";
+import { mergeClasses } from "@/components/base/merge-classes.ts";
 import { Stack } from "@/components/base/stack.tsx";
 import {
   CLOCK_TIME,
@@ -49,6 +58,11 @@ function requested(
   return { problem: COPY.problems.times };
 }
 
+// A weekday is a label over an unseen checkbox. Forced colors replace its
+// fill, so there a chosen day takes the system's own highlight.
+const DAY_LABEL =
+  "relative flex min-h-target min-w-target cursor-pointer items-center justify-center rounded-control border border-line px-1.5 text-xs has-checked:border-primary has-checked:bg-primary has-checked:text-on-primary forced-colors:has-checked:bg-system-highlight forced-colors:has-checked:text-system-highlight-text";
+
 function DayChoices({
   days,
 }: {
@@ -59,10 +73,7 @@ function DayChoices({
       <legend className="text-sm font-semibold">{COPY.days}</legend>
       <div className="flex flex-wrap gap-1">
         {COPY.weekdays.map(([day, short], index) => (
-          <label
-            key={day}
-            className="relative flex min-h-target min-w-target cursor-pointer items-center justify-center rounded-control border border-line px-1.5 text-xs has-[:checked]:border-primary has-[:checked]:bg-primary has-[:checked]:text-on-primary has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-focus"
-          >
+          <label key={day} className={mergeClasses(DAY_LABEL, LABEL_FOCUS)}>
             <input
               aria-label={day}
               defaultChecked={days.has(index)}
@@ -89,24 +100,23 @@ function ColorChoices({
       <legend className="text-sm font-semibold">{COPY.color}</legend>
       <div className="flex flex-wrap gap-x-4 gap-y-1">
         {SCHEDULE_COLORS.map((choice) => (
-          <label
+          <ChoiceField
             key={choice}
-            className="flex min-h-target cursor-pointer items-center gap-2"
-            data-schedule-palette={choice}
-          >
-            <input
-              className="m-0 size-5 shrink-0 cursor-pointer accent-primary"
-              defaultChecked={choice === color}
-              name="color"
-              type="radio"
-              value={choice}
-            />
-            <span
-              aria-hidden="true"
-              className="size-3 rounded-full bg-(--schedule-fill)"
-            />
-            {COPY.colors[choice]}
-          </label>
+            type="radio"
+            name="color"
+            value={choice}
+            defaultChecked={choice === color}
+            label={
+              <>
+                <span
+                  aria-hidden="true"
+                  className="size-3 rounded-full bg-(--schedule-fill)"
+                  data-schedule-palette={choice}
+                />
+                {COPY.colors[choice]}
+              </>
+            }
+          />
         ))}
       </div>
     </Stack>
@@ -118,21 +128,39 @@ function ColorChoices({
 function ScheduleForm({
   schedule,
   count,
-  pending,
+  busy,
   problem,
-  save,
-  refuse,
-  cancel,
+  onSave,
+  onProblem,
+  onCancel,
 }: {
   // The schedule to edit; none for a new one.
   readonly schedule: PassageSchedule | undefined;
   readonly count: number;
-  readonly pending: boolean;
+  readonly busy: boolean;
   readonly problem: string | undefined;
-  readonly save: (schedule: ScheduleRequest) => void;
-  readonly refuse: (problem: string) => void;
-  readonly cancel: () => void;
+  readonly onSave: (schedule: ScheduleRequest) => void;
+  readonly onProblem: (problem: string) => void;
+  readonly onCancel: () => void;
 }): JSX.Element {
+  const formRef = useRef<HTMLFormElement>(null);
+  // The form sits in the settings dialog, which listens on the document.
+  // Escape closes only the form, or nothing while the form saves.
+  const closeOnEscape = useEffectEvent((event: KeyboardEvent): void => {
+    if (event.key === "Escape") {
+      event.stopPropagation();
+      if (!busy) {
+        onCancel();
+      }
+    }
+  });
+  useEffect(() => {
+    const form = formRef.current;
+    form?.addEventListener("keydown", closeOnEscape);
+    return (): void => {
+      form?.removeEventListener("keydown", closeOnEscape);
+    };
+  }, []);
   let start = NEW_START;
   let end = NEW_END;
   let days = new Set<number>();
@@ -147,22 +175,23 @@ function ScheduleForm({
     ({ color } = schedule);
     submitLabel = COPY.save;
   }
-  if (pending) {
+  if (busy) {
     submitLabel = COPY.saving;
   }
   function submit(event: SubmitEvent<HTMLFormElement>): void {
     event.preventDefault();
     const asked = requested(new FormData(event.currentTarget));
     if ("problem" in asked) {
-      refuse(asked.problem);
+      onProblem(asked.problem);
     } else {
-      save(asked.schedule);
+      onSave(asked.schedule);
     }
   }
   return (
     <form
       aria-label={formName}
-      className="flex flex-col gap-4 rounded-box border border-line/50 p-3"
+      ref={formRef}
+      className="flex flex-col gap-4 rounded-box border border-line-soft p-3"
       onSubmit={submit}
     >
       <div className="grid min-w-0 gap-3 sm:grid-cols-2">
@@ -185,10 +214,10 @@ function ScheduleForm({
       <ColorChoices color={color} />
       {problem !== undefined && <Alert>{problem}</Alert>}
       <div className="flex flex-wrap justify-end gap-2">
-        <Button variant="secondary" disabled={pending} onClick={cancel}>
+        <Button variant="secondary" disabled={busy} onClick={onCancel}>
           {COPY.cancel}
         </Button>
-        <Button type="submit" busy={pending} disabled={pending}>
+        <Button type="submit" busy={busy}>
           {submitLabel}
         </Button>
       </div>

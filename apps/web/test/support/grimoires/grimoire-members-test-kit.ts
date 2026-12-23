@@ -1,10 +1,11 @@
-// Multi-user quests made through the membership writes, as on the Members tab
-// and in invitations on Quests, for the server, system and acceptance tests.
+// Multi-user grimoires made through the membership writes, as on the Members
+// tab and in invitations on Grimoires, for the server, system and acceptance
+// tests.
 
 import type { User } from "@/domain/features/accounts/user.ts";
 import type { Grimoire } from "@/domain/features/grimoires/grimoire.ts";
 import type { GrimoireId } from "@/domain/shared/ids.ts";
-import { answerInvitation } from "@/server/features/grimoires/invitation-answers.ts";
+import { answerInvitation } from "@/server/features/grimoires/invitation-answer-writes.ts";
 import {
   type InviteResult,
   inviteToGrimoire,
@@ -15,15 +16,15 @@ import { findUserByEmail, testUser } from "../test-database/user-test-kit.ts";
 
 const SITE = "http://localhost:3494";
 
-// Invites the address to the quest as inviter, now.
+// Invites the address to the grimoire as inviter, now.
 function invite(
   inviter: User,
-  questId: GrimoireId,
+  grimoireId: GrimoireId,
   email: string,
 ): Promise<InviteResult> {
   return inviteToGrimoire(
     inviter.id,
-    { questId, email, origin: SITE },
+    { grimoireId, email, origin: SITE },
     new Date(),
   );
 }
@@ -37,44 +38,44 @@ async function accountOf(email: string): Promise<User> {
   return user;
 }
 
-// Makes user an accepted member of the owner's quest, as inviting them and
-// their accepting from Quests does.
+// Makes user an accepted member of the owner's grimoire, as inviting them and
+// their accepting from Grimoires does.
 async function addMember(
   owner: User,
-  questId: GrimoireId,
+  grimoireId: GrimoireId,
   user: User,
 ): Promise<void> {
-  const invited = await invite(owner, questId, user.email);
+  const invited = await invite(owner, grimoireId, user.email);
   if (invited.kind !== "invited") {
     throw new Error(`Inviting a member answered ${invited.kind}`);
   }
-  if ((await answerInvitation(user.id, questId, "accept")) !== "accepted") {
+  if ((await answerInvitation(user.id, grimoireId, "accept")) !== "accepted") {
     throw new Error("The member's invitation wasn't accepted");
   }
 }
 
-// Leaves user with a pending invitation to the owner's quest.
+// Leaves user with a pending invitation to the owner's grimoire.
 async function addInvitee(
   owner: User,
-  questId: GrimoireId,
+  grimoireId: GrimoireId,
   user: User,
 ): Promise<void> {
-  const invited = await invite(owner, questId, user.email);
+  const invited = await invite(owner, grimoireId, user.email);
   if (invited.kind !== "invited") {
     throw new Error(`Inviting answered ${invited.kind}`);
   }
 }
 
-// Makes user a member of the owner's quest, then removes them, as the
+// Makes user a member of the owner's grimoire, then removes them, as the
 // owner's Remove does: a former member.
 async function addRemovedMember(
   owner: User,
-  questId: GrimoireId,
+  grimoireId: GrimoireId,
   user: User,
 ): Promise<void> {
-  await addMember(owner, questId, user);
+  await addMember(owner, grimoireId, user);
   const outcome = await removeFromGrimoire(owner.id, {
-    questId,
+    grimoireId,
     person: user.id,
   });
   if (outcome !== "removed") {
@@ -82,7 +83,7 @@ async function addRemovedMember(
   }
 }
 
-// A user who owns two quests.
+// A user who owns two grimoires.
 async function ownerWithTwoGrimoires(): Promise<{
   readonly owner: User;
   readonly first: Grimoire;
@@ -90,20 +91,20 @@ async function ownerWithTwoGrimoires(): Promise<{
 }> {
   const owner = await testUser();
   const data = testData(owner);
-  const [first, second] = await Promise.all([data.quest(), data.quest()]);
+  const [first, second] = await Promise.all([data.grimoire(), data.grimoire()]);
   return { owner, first, second };
 }
 
-// A quest with its owner and one member.
-async function sharedQuest(name?: string): Promise<{
+// A grimoire with its owner and one member.
+async function sharedGrimoire(name?: string): Promise<{
   readonly owner: User;
   readonly member: User;
-  readonly quest: Grimoire;
+  readonly grimoire: Grimoire;
 }> {
   const [owner, member] = await Promise.all([testUser(), testUser()]);
-  const quest = await testData(owner).quest(name);
-  await addMember(owner, quest.id, member);
-  return { owner, member, quest };
+  const grimoire = await testData(owner).grimoire(name);
+  await addMember(owner, grimoire.id, member);
+  return { owner, member, grimoire };
 }
 
 export {
@@ -113,5 +114,5 @@ export {
   addRemovedMember,
   invite,
   ownerWithTwoGrimoires,
-  sharedQuest,
+  sharedGrimoire,
 };

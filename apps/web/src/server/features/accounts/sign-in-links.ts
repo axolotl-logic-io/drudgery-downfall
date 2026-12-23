@@ -1,6 +1,7 @@
-// Requests for emailed sign-in links. A link signs in once, within 30 minutes
-// of being sent, on any device (src/server/features/accounts/sessions.ts). The
-// same request signs up an address with no account.
+// Requests for emailed sign-in links. A link signs in once, within
+// SIGN_IN_LINK_MINUTES of being sent, on any device
+// (src/server/features/accounts/sessions.ts). The same request signs up an
+// address with no account.
 
 import { after } from "next/server";
 import type { Clock } from "@/domain/shared/clock.ts";
@@ -21,7 +22,7 @@ interface SignInLinkRequest {
   readonly email: string;
   readonly requestHeaders: Headers;
   // A local path (LOCAL_PATH) that continuing from the link opens instead
-  // of the home page, such as the timer link that sent them to sign in.
+  // of the home page: the page that sent them to sign in.
   readonly destination?: string | undefined;
 }
 
@@ -33,7 +34,7 @@ function unsentProblem(error: unknown): EmailProblem {
     return error.problem;
   }
   if (
-    toAppError(error, "save sign-in link").errorCase === "database-unreachable"
+    toAppError(error, "emailSignInLink").errorCase === "database-unreachable"
   ) {
     return "retryable";
   }
@@ -48,7 +49,7 @@ async function emailLink(
   try {
     await emailSignInLink(address, destination);
   } catch (error) {
-    logFailure("email-error", unsentProblem(error), "send sign-in link", error);
+    logFailure("email-error", unsentProblem(error), "emailSignInLink", error);
   }
 }
 

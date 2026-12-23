@@ -1,5 +1,5 @@
-// The phone checks' pages of Quests and of one quest, with its essays, for
-// PHONE_PAGES (phone-pages-test-kit.tsx).
+// The phone checks' pages of Grimoires and of one grimoire, with its essays,
+// for PHONE_PAGES (phone-pages-test-kit.tsx).
 
 import type { JSX } from "react";
 import { vi } from "vitest";
@@ -11,24 +11,25 @@ import {
   NEW_GRIMOIRE_COPY,
 } from "@/copy/features/grimoires/grimoires.ts";
 import { TIMER_COPY } from "@/copy/features/timer/timer.ts";
-import { NODE_ID } from "@/domain/features/essays/outline.ts";
 import type { Grimoire } from "@/domain/features/grimoires/grimoire.ts";
 import type { GrimoirePeople } from "@/domain/features/grimoires/membership.ts";
-import {
-  PASSAGE_ID,
-  type Passage,
-} from "@/domain/features/passages/passage.ts";
+import type { Passage } from "@/domain/features/passages/passage.ts";
 import { readGrimoireIndex } from "@/server/features/grimoires/grimoire-index-reads.ts";
 import { readActivityNow } from "@/server/features/health/health-reads.ts";
-import { grimoireIdFixture, userIdFixture } from "../../support/id-fixtures.ts";
+import {
+  grimoireIdFixture,
+  nodeIdFixture,
+  passageIdFixture,
+  userIdFixture,
+} from "../../support/id-fixtures.ts";
 import { grimoirePanel } from "../../support/parts/grimoire-panel/browser.ts";
 import { named } from "../../support/stable/named.ts";
-import { SIGNED_IN_USER } from "../auth/current-user-test-kit.ts";
+import { SIGNED_IN_USER } from "../accounts/current-user-test-kit.ts";
 import { mockGrimoireOverview } from "../grimoires/grimoire-overview-fixtures.ts";
 import {
   mockEssayPage,
   mockGrimoirePage,
-} from "../grimoires/grimoire-page-mock.ts";
+} from "../grimoires/grimoire-page-test-kit.ts";
 import { MABEL_ACTIVITY } from "../health/health-reads-test-kit.ts";
 import { FOX_GRIMOIRE } from "./page-fixtures.ts";
 import {
@@ -42,11 +43,11 @@ import {
 
 const GRIMOIRE_PARAMS = Promise.resolve({ grimoireId: FOX_GRIMOIRE.id });
 const GRIMOIRES_PATH = ["grimoires"] as const;
-const QUEST_PATH = ["grimoires", FOX_GRIMOIRE.id] as const;
+const GRIMOIRE_PATH = ["grimoires", FOX_GRIMOIRE.id] as const;
 
 const LONG_GRIMOIRE: Grimoire = { ...FOX_GRIMOIRE, name: LONG_GRIMOIRE_NAME };
 
-// The quest's people, with a member and an invitation whose names run long.
+// The grimoire's people, with a member and an invitation whose names run long.
 const GRIMOIRE_PEOPLE: GrimoirePeople = {
   owner: { id: SIGNED_IN_USER.id, displayName: "Morgan" },
   members: [
@@ -65,16 +66,17 @@ const GRIMOIRE_PEOPLE: GrimoirePeople = {
   ],
 };
 
-// The Quests page, with nothing pinned: a private quest and a shared one,
+// The Grimoires page, with nothing pinned: a private grimoire and a shared one,
 // each under a long name.
 const grimoiresPage = signedInPage(
   () => {
     vi.mocked(readGrimoireIndex).mockResolvedValue({
+      timeZone: "UTC",
       pinned: [],
       pending: [],
       entries: [
         {
-          quest: {
+          grimoire: {
             ...FOX_GRIMOIRE,
             id: grimoireIdFixture(),
             name: LONG_GRIMOIRE_NAME,
@@ -84,7 +86,7 @@ const grimoiresPage = signedInPage(
           passageCount: 3,
         },
         {
-          quest: {
+          grimoire: {
             ...FOX_GRIMOIRE,
             name: LONG_GRIMOIRE_NAME,
             sharing: { kind: "joined", owner: "Rowan Hollingsworth-Abernathy" },
@@ -99,7 +101,7 @@ const grimoiresPage = signedInPage(
   () => GrimoiresPage({ params: NO_PARAMS, searchParams: NO_PARAMS }),
 );
 
-// A quest's page, as its owner sees it.
+// A grimoire's page, as its owner sees it.
 function grimoirePageFor(
   section = "overview",
   {
@@ -133,7 +135,7 @@ function grimoirePageFor(
 const grimoirePage = grimoirePageFor();
 
 const ESSAY: Passage = {
-  id: PASSAGE_ID.parse(crypto.randomUUID()),
+  id: passageIdFixture(),
   type: "essay",
   name: LONG_GRIMOIRE_NAME,
   position: 0,
@@ -141,15 +143,15 @@ const ESSAY: Passage = {
 };
 
 const SECTION = {
-  id: NODE_ID.parse(crypto.randomUUID()),
+  id: nodeIdFixture(),
   parentId: null,
   kind: "section",
   name: LONG_GRIMOIRE_NAME,
   version: 0,
 } as const;
-const EMPTY_SECTION = NODE_ID.parse(crypto.randomUUID());
+const EMPTY_SECTION = nodeIdFixture();
 const PARAGRAPH = {
-  id: NODE_ID.parse(crypto.randomUUID()),
+  id: nodeIdFixture(),
   parentId: SECTION.id,
   kind: "paragraph",
   content: LONG_GRIMOIRE_NAME,
@@ -164,7 +166,7 @@ function essayPage(
 ): PhonePage {
   return {
     name,
-    path: QUEST_PATH,
+    path: GRIMOIRE_PATH,
     section: ESSAY.id,
     render: grimoirePageFor(ESSAY.id, {
       setup: () => {
@@ -178,7 +180,7 @@ function essayPage(
 const GRIMOIRE_PHONE_PAGES: readonly PhonePage[] = [
   { name: "Grimoires", path: GRIMOIRES_PATH, render: grimoiresPage },
   {
-    name: "Grimoires with New quest open",
+    name: "Grimoires with New grimoire open",
     path: GRIMOIRES_PATH,
     render: grimoiresPage,
     open: async (): Promise<void> => {
@@ -188,7 +190,7 @@ const GRIMOIRE_PHONE_PAGES: readonly PhonePage[] = [
         .findElement();
     },
   },
-  { name: "a quest", path: QUEST_PATH, render: grimoirePage },
+  { name: "a grimoire", path: GRIMOIRE_PATH, render: grimoirePage },
   essayPage("an essay with an outline", [SECTION]),
   essayPage("an essay's paragraph editor", [SECTION, PARAGRAPH], {
     paragraph: PARAGRAPH.id,
@@ -200,8 +202,8 @@ const GRIMOIRE_PHONE_PAGES: readonly PhonePage[] = [
     { exporting: "1" },
   ),
   {
-    name: "a quest with its panel open",
-    path: QUEST_PATH,
+    name: "a grimoire with its panel open",
+    path: GRIMOIRE_PATH,
     render: grimoirePage,
     open: async (): Promise<void> => {
       await grimoirePanel.open();
@@ -209,8 +211,8 @@ const GRIMOIRE_PHONE_PAGES: readonly PhonePage[] = [
     },
   },
   {
-    name: "a quest's Members",
-    path: QUEST_PATH,
+    name: "a grimoire's Members",
+    path: GRIMOIRE_PATH,
     section: "members",
     render: grimoirePageFor("members", {
       setup: () => {
@@ -222,8 +224,8 @@ const GRIMOIRE_PHONE_PAGES: readonly PhonePage[] = [
     }),
   },
   {
-    name: "a quest with its title editor open",
-    path: QUEST_PATH,
+    name: "a grimoire with its title editor open",
+    path: GRIMOIRE_PATH,
     render: grimoirePage,
     open: async (): Promise<void> => {
       await page.getByRole(...named("button", GRIMOIRE_COPY.settings)).click();

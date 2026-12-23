@@ -20,7 +20,7 @@ function CircleRing({
   return (
     <p className="relative grid size-28 shrink-0 place-items-center text-(color:--ring-ink) sm:size-33">
       <ProgressRing experience={experience} />
-      <span className="absolute top-1/5 text-xs font-extrabold tracking-widest text-label-ink uppercase">
+      <span className="absolute top-1/5 font-label text-sm font-semibold tracking-(--label-tracking) text-label-ink label-case label-caps">
         {EXPERIENCE_COPY.circleLabel}
       </span>{" "}
       <span className="relative font-(family-name:--numeral-font) text-5xl leading-none font-bold lining-nums tabular-nums circle-number">

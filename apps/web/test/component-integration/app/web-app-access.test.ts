@@ -1,5 +1,5 @@
-// Installed app assets, sound effects and the licences Credits links to
-// remain public.
+// Installed app assets, sound effects, monster drawings and the licences
+// Credits links to remain public.
 
 import { unstable_doesMiddlewareMatch as doesProxyMatch } from "next/experimental/testing/server";
 import { describe, expect, test } from "vitest";
@@ -13,7 +13,10 @@ const PUBLIC_FILES: readonly string[] = [
   "/textures/soot-brass.webp",
   "/textures/espresso-leather.webp",
   ...Object.values(SOUNDS).map(({ file }) => file),
+  "/monsters/gnome.svg",
+  "/licenses/fonts.txt",
   "/licenses/lucide.txt",
+  "/licenses/monster-art.txt",
   "/licenses/sound-effects.txt",
   APP_ICONS.small.src,
   APP_ICONS.large.src,
@@ -21,7 +24,7 @@ const PUBLIC_FILES: readonly string[] = [
 ];
 
 describe("web app asset access", () => {
-  test("public app assets, textures, sounds and licences are available without a session", () => {
+  test("public app assets, textures, sounds, monsters and licences are available without a session", () => {
     expect.hasAssertions();
 
     for (const path of PUBLIC_FILES) {
@@ -43,6 +46,7 @@ describe("web app asset access", () => {
       "/iconsettings",
       "/texturesettings",
       "/soundsettings",
+      "/monstersettings",
       "/licensesettings",
       "/api/images/private",
     ]) {

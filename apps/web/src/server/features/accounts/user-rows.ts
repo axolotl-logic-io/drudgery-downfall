@@ -18,7 +18,7 @@ const USER_ROW = z.object({
     .transform((name) => name ?? undefined),
   // Whether the user has completed sign-up.
   accountState: z.enum(users.accountState.enumValues),
-  // Their IANA time zone, where their quests' days start
+  // Their IANA time zone, where their grimoires' days start
   // (src/domain/features/accounts/time-zone.ts).
   timeZone: z.string(),
 });

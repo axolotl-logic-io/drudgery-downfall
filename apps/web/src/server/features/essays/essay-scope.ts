@@ -13,13 +13,13 @@ interface EssayWrite {
   readonly at: Date;
 }
 
-// The quest's essays, when it is open to user.
+// The grimoire's essays, when it is open to user.
 function grimoireEssayScope(
   user: UserId,
-  questId: GrimoireId,
+  grimoireId: GrimoireId,
 ): ReturnType<typeof and> {
   return and(
-    eq(passages.questId, questId),
+    eq(passages.grimoireId, grimoireId),
     eq(passages.type, "essay"),
     passageOpenTo(user),
   );
@@ -28,9 +28,9 @@ function grimoireEssayScope(
 // The essay at address, when it is open to user.
 function essayScope(
   user: UserId,
-  { questId, essayId }: EssayAddress,
+  { grimoireId, essayId }: EssayAddress,
 ): ReturnType<typeof and> {
-  return and(eq(passages.id, essayId), grimoireEssayScope(user, questId));
+  return and(eq(passages.id, essayId), grimoireEssayScope(user, grimoireId));
 }
 
 export type { EssayWrite };

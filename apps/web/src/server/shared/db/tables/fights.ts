@@ -10,9 +10,12 @@ import {
 } from "drizzle-orm/pg-core";
 import type { FightId } from "../../../../domain/features/fights/fight.ts";
 import type { GrimoireId, UserId } from "../../../../domain/shared/ids.ts";
-import { quests } from "./grimoires.ts";
+import { grimoires } from "./grimoires.ts";
 import { users } from "./users.ts";
 
+// The database checks that a fight belongs to one user or one grimoire, but not
+// which monster it is: reads skip a monster they don't know, so one can leave
+// the bestiary without breaking old fights.
 const fightRecords = pgTable(
   "fights",
   {
@@ -23,9 +26,9 @@ const fightRecords = pgTable(
     startedBy: uuid("started_by")
       .$type<UserId>()
       .references(() => users.id, { onDelete: "set null" }),
-    questId: uuid("quest_id")
+    grimoireId: uuid("quest_id")
       .$type<GrimoireId>()
-      .references(() => quests.id, { onDelete: "cascade" }),
+      .references(() => grimoires.id, { onDelete: "cascade" }),
     monster: text("monster").notNull(),
     startedAt: timestamp("started_at", { withTimezone: true }).notNull(),
     deadline: timestamp("deadline", { withTimezone: true }),
@@ -41,16 +44,18 @@ const fightRecords = pgTable(
   (table) => [
     check(
       "fights_one_scope",
-      sql`(${table.userId} is null) <> (${table.questId} is null)`,
+      sql`(${table.userId} is null) <> (${table.grimoireId} is null)`,
     ),
     index("fights_user_started_idx").on(table.userId, table.startedAt),
-    index("fights_quest_started_idx").on(table.questId, table.startedAt),
+    index("fights_quest_started_idx").on(table.grimoireId, table.startedAt),
     uniqueIndex("fights_one_open_home_idx")
       .on(table.userId)
-      .where(sql`${table.closedAt} is null and ${table.questId} is null`),
+      .where(sql`${table.closedAt} is null and ${table.grimoireId} is null`),
     uniqueIndex("fights_one_open_quest_idx")
-      .on(table.questId)
-      .where(sql`${table.closedAt} is null and ${table.questId} is not null`),
+      .on(table.grimoireId)
+      .where(
+        sql`${table.closedAt} is null and ${table.grimoireId} is not null`,
+      ),
   ],
 );
 

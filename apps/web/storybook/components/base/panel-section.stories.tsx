@@ -7,7 +7,6 @@ import preview from "../../../.storybook/preview.tsx";
 
 const meta = preview.meta({
   component: PanelRows,
-  tags: ["autodocs"],
 });
 
 export const Sections = meta.story({

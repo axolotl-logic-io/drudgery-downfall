@@ -1,7 +1,7 @@
-// The one write of a list's items. The file for each kind of change makes it.
-// Each change starts with the one statement that locks what it needs
-// (src/server/shared/db/grimoire-write-lock.ts), and then the reads it
-// changed expire.
+// The one write of a passage's tasks. The file for each kind of change makes
+// it. Each change starts with the one statement that locks what it needs
+// (src/server/shared/db/grimoire-write-lock.ts), and then the reads it changed
+// expire.
 
 import type { PassageId } from "@/domain/features/passages/passage.ts";
 import type { TaskChange } from "@/domain/features/passages/task.ts";
@@ -20,7 +20,7 @@ import {
   removeTask,
   splitTask,
 } from "@/server/features/passages/task-changes.ts";
-import { moveItem, placeItem } from "@/server/features/passages/task-moves.ts";
+import { moveTask, placeTask } from "@/server/features/passages/task-moves.ts";
 import type { Transaction } from "@/server/shared/db/client.ts";
 import {
   lockTask,
@@ -31,8 +31,8 @@ import { writeTransaction } from "@/server/shared/db/write-transaction.ts";
 
 type Written = RefusedChange | SavedChange;
 
-// Changes one item where it is.
-async function changeItem(
+// Changes one task where it is.
+async function changeTask(
   tx: Transaction,
   user: UserId,
   target: PassageAddress,
@@ -49,8 +49,10 @@ async function changeItem(
       return await editTask(tx, user, locked, change);
     case "remove":
       return await removeTask(tx, user, locked);
-    default:
+    case "split":
       return await splitTask(tx, user, locked, change);
+    default:
+      return change satisfies never;
   }
 }
 
@@ -67,35 +69,35 @@ function changeWithin(
     return reversePassageChange(tx, user, target, change);
   }
   if (change.kind === "place") {
-    return placeItem(tx, user, target, change);
+    return placeTask(tx, user, target, change);
   }
   if (change.kind === "move") {
-    return moveItem(tx, user, target, change);
+    return moveTask(tx, user, target, change);
   }
-  return changeItem(tx, user, target, change);
+  return changeTask(tx, user, target, change);
 }
 
 type PassageWriteResult =
-  | { readonly result: RefusedChange }
+  | { readonly kind: RefusedChange }
   | {
-      readonly result: "saved";
+      readonly kind: "saved";
       readonly version: number;
     };
 
 async function writePassageContents(
   user: UserId,
-  questId: GrimoireId,
-  listId: PassageId,
+  grimoireId: GrimoireId,
+  passageId: PassageId,
   change: TaskChange | QuickAdd,
 ): Promise<PassageWriteResult> {
   const written = await writeTransaction("writePassageContents", (tx) =>
-    changeWithin(tx, user, { questId, listId }, change),
+    changeWithin(tx, user, { grimoireId, passageId }, change),
   );
   if (written === "invalid-text") {
-    return { result: written };
+    return { kind: written };
   }
   const accounts = [user];
-  const changed = [questId];
+  const changed = [grimoireId];
   if (typeof written === "object") {
     accounts.push(...(written.healed ?? []));
   }
@@ -104,11 +106,11 @@ async function writePassageContents(
   }
   // A "missing" or "unchanged" result can mean the page is out of date, so
   // its reads expire to show what is there now.
-  expireReads({ accounts, quests: changed });
+  expireReads({ accounts, grimoires: changed });
   if (typeof written === "string") {
-    return { result: written };
+    return { kind: written };
   }
-  return { result: "saved", version: written.version };
+  return { kind: "saved", version: written.version };
 }
 
 export { writePassageContents };

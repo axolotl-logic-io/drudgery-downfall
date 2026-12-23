@@ -1,12 +1,12 @@
 "use client";
 
 import { type JSX, type ReactNode, useState } from "react";
+import { ParagraphEditor } from "@/components/features/essays/paragraph-editor.tsx";
 import type { EssayAddress } from "@/domain/features/essays/essay-address.ts";
 import type {
   ParagraphEditorView,
   ParagraphTarget,
 } from "@/domain/features/essays/paragraph.ts";
-import { ParagraphEditor } from "./paragraph-editor.tsx";
 
 // The page at a paragraph's address. A refresh may no longer find the
 // paragraph, or the place of a new one, because someone else removed it. The

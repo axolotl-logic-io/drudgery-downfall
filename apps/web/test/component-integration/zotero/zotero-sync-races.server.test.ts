@@ -12,10 +12,9 @@ import {
   bookBib,
   type ZoteroGrimoire,
   zoteroGrimoire,
-  zoteroPassageOf,
 } from "../../support/zotero/zotero-test-kit.ts";
 import {
-  authorsOf,
+  authorsIn,
   heldSync,
   mark,
   move,
@@ -26,58 +25,56 @@ import {
   TWO_BOOKS,
 } from "./zotero-sync-test-kit.ts";
 
-async function authorsIn(quest: ZoteroGrimoire): Promise<string[]> {
-  return authorsOf((await zoteroPassageOf(quest.owner, quest)).references);
-}
-
-function addBook(quest: ZoteroGrimoire, author: string): Promise<string> {
-  return steerZotero(quest.username, {
+function addBook(grimoire: ZoteroGrimoire, author: string): Promise<string> {
+  return steerZotero(grimoire.username, {
     kind: "add-item",
     item: {
       bib: bookBib(author, "Collected Works"),
-      collections: [quest.collectionKey],
+      collections: [grimoire.collectionKey],
     },
   });
 }
 
 async function holdPassage(
   tx: Transaction,
-  { listId }: ZoteroGrimoire,
+  { passageId }: ZoteroGrimoire,
 ): Promise<void> {
   await tx
-    .select({ id: zoteroPassages.listId })
+    .select({ id: zoteroPassages.passageId })
     .from(zoteroPassages)
-    .where(eq(zoteroPassages.listId, listId))
+    .where(eq(zoteroPassages.passageId, passageId))
     .for("update");
 }
 
-describe("use_case_sync_zotero_list_passage: at the same time", () => {
-  test("a second sync waits its turn until the first has held the list too long", async () => {
-    const quest = await zoteroGrimoire(await testUser(), { items: TWO_BOOKS });
-    const { running, release } = await heldSync(quest);
+describe("syncs and changes to a Zotero List passage at the same time", () => {
+  test("a second sync waits its turn until the first has held the passage too long", async () => {
+    const grimoire = await zoteroGrimoire(await testUser(), {
+      items: TWO_BOOKS,
+    });
+    const { running, release } = await heldSync(grimoire);
 
-    await expect(sync(quest)).resolves.toBe("already-syncing");
+    await expect(sync(grimoire)).resolves.toBe("already-syncing");
 
     await getDb()
       .update(zoteroPassages)
       .set({ syncStartedAt: sql`now() - interval '6 minutes'` })
-      .where(eq(zoteroPassages.listId, quest.listId));
-    await addBook(quest, "Baldwin, James");
+      .where(eq(zoteroPassages.passageId, grimoire.passageId));
+    await addBook(grimoire, "Baldwin, James");
 
-    await expect(sync(quest)).resolves.toBe("synced");
+    await expect(sync(grimoire)).resolves.toBe("synced");
 
     // The first sync finds one more book, and leaves the newer result.
-    await addBook(quest, "Morrison, Toni");
+    await addBook(grimoire, "Morrison, Toni");
     await release();
 
     await expect(running).resolves.toBe("already-syncing");
-    await expect(authorsIn(quest)).resolves.toStrictEqual([
+    await expect(authorsIn(grimoire)).resolves.toStrictEqual([
       "Austen",
       "Baldwin",
       "Zola",
     ]);
-    await expect(sync(quest)).resolves.toBe("synced");
-    await expect(authorsIn(quest)).resolves.toStrictEqual([
+    await expect(sync(grimoire)).resolves.toBe("synced");
+    await expect(authorsIn(grimoire)).resolves.toStrictEqual([
       "Austen",
       "Baldwin",
       "Morrison",
@@ -86,56 +83,66 @@ describe("use_case_sync_zotero_list_passage: at the same time", () => {
   });
 
   test("a move and a mark made while a sync saves its result both stay", async () => {
-    const quest = await zoteroGrimoire(await testUser(), {
+    const grimoire = await zoteroGrimoire(await testUser(), {
       items: TWO_BOOKS,
       checkable: true,
     });
-    const { owner } = quest;
-    const austen = await referenceBy(quest, "Austen");
-    const zola = await referenceBy(quest, "Zola");
-    const { running, release } = await heldSync(quest);
+    const { owner } = grimoire;
+    const austen = await referenceBy(grimoire, "Austen");
+    const zola = await referenceBy(grimoire, "Zola");
+    const { running, release } = await heldSync(grimoire);
 
     await expect(
       writeWhileHeld(
         async (tx, startWrites) => {
-          await holdPassage(tx, quest);
+          await holdPassage(tx, grimoire);
           await startWrites();
-          await expect(mark(owner, quest, zola, true)).resolves.toBe("saved");
+          await expect(mark(owner, grimoire, zola, true)).resolves.toBe(
+            "saved",
+          );
         },
         async () => {
           await release();
           return await running;
         },
-        () => move(owner, quest, zola, austen),
+        () => move(owner, grimoire, zola, austen),
       ),
     ).resolves.toStrictEqual([saved("synced"), saved("saved")]);
-    await expect(authorsIn(quest)).resolves.toStrictEqual(["Zola", "Austen"]);
-    expect((await referenceBy(quest, "Zola")).checked).toBe(true);
+    await expect(authorsIn(grimoire)).resolves.toStrictEqual([
+      "Zola",
+      "Austen",
+    ]);
+    expect((await referenceBy(grimoire, "Zola")).checked).toBe(true);
   });
 
   test("a member removed while their move waits moves nothing", async () => {
-    const { quest, member } = await sharedZoteroGrimoire({ items: TWO_BOOKS });
-    const { questId } = quest;
-    const austen = await referenceBy(quest, "Austen");
-    const zola = await referenceBy(quest, "Zola");
+    const { grimoire, member } = await sharedZoteroGrimoire({
+      items: TWO_BOOKS,
+    });
+    const { grimoireId } = grimoire;
+    const austen = await referenceBy(grimoire, "Austen");
+    const zola = await referenceBy(grimoire, "Zola");
 
     await expect(
       writeWhileHeld(
         async (tx, startWrites) => {
-          await holdPassage(tx, quest);
+          await holdPassage(tx, grimoire);
           await startWrites();
           await tx
             .delete(grimoireMembers)
             .where(
               and(
-                eq(grimoireMembers.questId, questId),
+                eq(grimoireMembers.grimoireId, grimoireId),
                 eq(grimoireMembers.userId, member.id),
               ),
             );
         },
-        () => move(member, quest, zola, austen),
+        () => move(member, grimoire, zola, austen),
       ),
     ).resolves.toStrictEqual([saved("missing")]);
-    await expect(authorsIn(quest)).resolves.toStrictEqual(["Austen", "Zola"]);
+    await expect(authorsIn(grimoire)).resolves.toStrictEqual([
+      "Austen",
+      "Zola",
+    ]);
   });
 });

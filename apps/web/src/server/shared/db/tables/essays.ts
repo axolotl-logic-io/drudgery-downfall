@@ -19,12 +19,18 @@ import { NOTE_MAX } from "../../../../constants/features/notes/notes.ts";
 import { PASSAGE_WORD_MAX } from "../../../../constants/features/passages/passages.ts";
 import type { NodeId } from "../../../../domain/features/essays/outline.ts";
 import type { PassageId } from "../../../../domain/features/passages/passage.ts";
-import type { ZoteroReferenceId } from "../../../../domain/features/zotero/zotero.ts";
+import type {
+  WorksCitedEntry,
+  ZoteroReferenceId,
+} from "../../../../domain/features/zotero/zotero.ts";
 import type { UserId } from "../../../../domain/shared/ids.ts";
 import { passages } from "./passages.ts";
 import { users } from "./users.ts";
 import { zoteroReferences } from "./zotero.ts";
 
+// The database checks a node's position, its kind, a section's name and a
+// paragraph's content, so no write can save a node that the outline can't
+// show.
 const outlineNodes = pgTable(
   "essay_outline_nodes",
   {
@@ -79,6 +85,8 @@ const outlineNodes = pgTable(
 
 // Place citations in content with U+FFFC followed by the citation UUID
 // and a closing U+FFFC. The snapshot survives loss of the reference.
+// Only the code limits own_text (src/domain/features/essays/citation.ts); the
+// database has no check on it.
 const essayCitations = pgTable(
   "essay_citations",
   {
@@ -92,7 +100,7 @@ const essayCitations = pgTable(
       .references(() => zoteroReferences.id, { onDelete: "set null" }),
     referenceHref: text("reference_href"),
     workKey: text("work_key").notNull(),
-    worksCited: jsonb("works_cited").notNull(),
+    worksCited: jsonb("works_cited").$type<WorksCitedEntry>().notNull(),
     defaultText: text("default_text").notNull(),
     ownText: text("own_text"),
   },
@@ -101,6 +109,7 @@ const essayCitations = pgTable(
 
 // One row per affected paragraph, including cuts and restored paragraphs.
 // Only prose saves have kind save; structural changes still count toward totals.
+// Only the column's type limits kind: the database has no check on it.
 const essayWordChanges = pgTable(
   "essay_word_changes",
   {

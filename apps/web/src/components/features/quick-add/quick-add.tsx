@@ -9,44 +9,50 @@ import {
   useRef,
   useState,
 } from "react";
+import { reportAsyncEventFailure } from "@/components/base/async-event.ts";
 import { Button } from "@/components/base/button.tsx";
 import { FormDialog } from "@/components/base/form-dialog.tsx";
 import { Alert, Notice } from "@/components/base/form-message.tsx";
 import { QuickAddForm } from "@/components/features/quick-add/quick-add-form.tsx";
 import { GRIMOIRES_PATH } from "@/constants/shared/routes.ts";
 import { QUICK_ADD_COPY } from "@/copy/features/quick-add/quick-add.ts";
-import type { QuickAddGrimoire } from "@/domain/features/passages/quick-add.ts";
+import type {
+  QuickAddGrimoire,
+  QuickAddGrimoires,
+} from "@/domain/features/quick-add/quick-add.ts";
+import type { ActionResult } from "@/domain/shared/action-result.ts";
+import { answer } from "@/hooks/shared/answer.ts";
 
 const GRIMOIRE_PATH = /^\/grimoires\/(?<grimoireId>[^/]+)$/u;
 
-// The quest Quick Add adds to: the quest whose page is open, if it is
-// one of the offered quests, or else the newest.
+// The grimoire Quick Add adds to: the grimoire whose page is open, if it is one
+// of the offered grimoires, or else the newest.
 function chosenGrimoire(
-  quests: readonly QuickAddGrimoire[],
+  grimoires: readonly QuickAddGrimoire[],
   pathname: string,
 ): string {
   const { grimoireId } = GRIMOIRE_PATH.exec(pathname)?.groups ?? {};
   if (
-    quests.some((quest) => quest.id === grimoireId) &&
+    grimoires.some((grimoire) => grimoire.id === grimoireId) &&
     grimoireId !== undefined
   ) {
     return grimoireId;
   }
-  return quests[0]?.id ?? "";
+  return grimoires[0]?.id ?? "";
 }
 
 type QuickAddReply =
   | {
       readonly kind: "ready";
-      readonly quests: readonly QuickAddGrimoire[];
-      readonly questId: string;
+      readonly grimoires: readonly QuickAddGrimoire[];
+      readonly grimoireId: string;
     }
   | { readonly kind: "failed"; readonly message: string };
 
 // The site panel's Quick Add item and its dialog. Choosing the item loads the
-// user's Active quests while the item shows it is busy, then closes the
+// user's active grimoires while the item shows it is busy, then closes the
 // panel's drawer and opens a modal dialog, whole, with a choice of those
-// quests and the text to add. Saving clears the text and keeps the quest
+// grimoires and the text to add. Saving clears the text and keeps the grimoire
 // chosen, ready for the next one. Closing the dialog returns focus to the
 // panel's button, or to Quick Add in a docked panel. Saving makes no model
 // request.
@@ -54,7 +60,7 @@ function QuickAdd({
   loadAction,
   saveAction,
 }: {
-  readonly loadAction: () => Promise<readonly QuickAddGrimoire[]>;
+  readonly loadAction: () => Promise<ActionResult<QuickAddGrimoires>>;
   readonly saveAction: ComponentProps<typeof QuickAddForm>["saveAction"];
 }): JSX.Element {
   const pathname = usePathname();
@@ -62,6 +68,7 @@ function QuickAdd({
     "closed" | "loading" | (QuickAddReply & { readonly open: boolean })
   >("closed");
   const isLoading = state === "loading";
+  const [isSaving, setIsSaving] = useState(false);
   const returnFocusRef = useRef<HTMLElement | null>(null);
 
   function openDialog(event: MouseEvent<HTMLButtonElement>): void {
@@ -71,7 +78,7 @@ function QuickAdd({
     const item = event.currentTarget;
     const drawer = item.closest("dialog");
     function show(result: QuickAddReply): void {
-      // Closing the drawer while the quests load leaves Quick Add shut.
+      // Closing the drawer while the grimoires load leaves Quick Add shut.
       if (drawer !== null && !drawer.open) {
         setState("closed");
         return;
@@ -89,21 +96,23 @@ function QuickAdd({
       }
       setState({ ...result, open: true });
     }
-    setState("loading");
-    loadAction()
-      .then((quests) => {
-        show({
-          kind: "ready",
-          quests,
-          questId: chosenGrimoire(quests, pathname),
-        });
-      })
-      .catch(() => {
-        show({
-          kind: "failed",
-          message: QUICK_ADD_COPY.failed,
-        });
+    async function load(): Promise<void> {
+      const loaded = await answer(loadAction, QUICK_ADD_COPY.loadFailed, () => {
+        setState("closed");
       });
+      if (loaded.kind === "problem") {
+        show({ kind: "failed", message: loaded.text });
+        return;
+      }
+      const { grimoires } = loaded;
+      show({
+        kind: "ready",
+        grimoires,
+        grimoireId: chosenGrimoire(grimoires, pathname),
+      });
+    }
+    setState("loading");
+    reportAsyncEventFailure(load());
   }
   function restoreFocus(): HTMLElement | true {
     return returnFocusRef.current ?? true;
@@ -119,9 +128,9 @@ function QuickAdd({
   let grimoires = 0;
   let passages = 0;
   if (ready) {
-    grimoires = ready.quests.length;
-    passages = ready.quests.reduce(
-      (count, quest) => count + quest.passages.length,
+    grimoires = ready.grimoires.length;
+    passages = ready.grimoires.reduce(
+      (count, grimoire) => count + grimoire.passages.length,
       0,
     );
   }
@@ -129,6 +138,7 @@ function QuickAdd({
   return (
     <>
       <Button
+        aria-disabled={isLoading}
         busy={isLoading}
         className="w-full justify-start"
         onClick={openDialog}
@@ -139,11 +149,12 @@ function QuickAdd({
       <FormDialog
         title={QUICK_ADD_COPY.heading}
         closeLabel={QUICK_ADD_COPY.close}
+        closeDisabled={isSaving}
         description={QUICK_ADD_COPY.intro}
         trigger={null}
         open={typeof state === "object" && state.open}
         onOpenChange={closeDialog}
-        onCloseAutoFocus={restoreFocus}
+        finalFocus={restoreFocus}
       >
         {ready && grimoires === 0 && (
           <Notice>
@@ -158,9 +169,10 @@ function QuickAdd({
         )}
         {ready && passages > 0 && (
           <QuickAddForm
-            questId={ready.questId}
-            quests={ready.quests}
+            grimoireId={ready.grimoireId}
+            grimoires={ready.grimoires}
             saveAction={saveAction}
+            onBusy={setIsSaving}
           />
         )}
         {typeof state === "object" && state.kind === "failed" && (

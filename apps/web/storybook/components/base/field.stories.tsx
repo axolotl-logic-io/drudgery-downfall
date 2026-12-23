@@ -33,7 +33,6 @@ async function openList({
 
 const meta = preview.meta({
   component: TextField,
-  tags: ["autodocs"],
   args: {
     defaultValue: "Garden",
     label: "Grimoire name",

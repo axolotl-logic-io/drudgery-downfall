@@ -66,7 +66,7 @@ function PinnedCard<Id extends string>({
   place,
   onPin,
   href,
-  heading,
+  as,
   leading,
   details,
   tone,
@@ -75,7 +75,7 @@ function PinnedCard<Id extends string>({
 }: Omit<FolioPinProps<Id>, "pinned"> & {
   // The name links to href, when the card's subject has a page of its own.
   readonly href?: Route | undefined;
-  readonly heading: "h3" | "h4";
+  readonly as: "h3" | "h4";
   readonly leading: ReactNode;
   readonly details?: ReactNode;
   readonly tone?: ComponentProps<typeof Card>["tone"];
@@ -103,7 +103,7 @@ function PinnedCard<Id extends string>({
         {leading}
         <Heading
           id={headingId}
-          as={heading}
+          as={as}
           size="part"
           className="ms-1 min-w-0 flex-auto"
         >

@@ -1,59 +1,59 @@
-// Moves of one list item: to another place in its list, or to another list.
-// Neither has an Undo. Both expire the open Redo of the lists they change.
+// Moves of one task: to another place in its passage, or to another passage.
+// Neither has an Undo. Both expire the open Redo of the passages they change.
 import { sql } from "drizzle-orm";
 import type { UserId } from "@/domain/shared/ids.ts";
 import { openGrimoire } from "@/server/features/experience/check-off-parts.ts";
-import { placeBefore } from "@/server/features/passages/item-places.ts";
 import type { SavedChange } from "@/server/features/passages/passage-inverse.ts";
 import {
   destinationGrimoire,
   isLocked,
   lockAndRelocate,
   lockRelocation,
-  movingItems,
-  relocatedItems,
+  movingTasks,
+  relocatedTasks,
 } from "@/server/features/passages/passage-moves.ts";
 import type {
   ChangeOf,
   RefusedChange,
 } from "@/server/features/passages/task-changes.ts";
+import { placeBefore } from "@/server/features/passages/task-places.ts";
 import type { Transaction } from "@/server/shared/db/client.ts";
 import {
   lockGrimoires,
   type PassageAddress,
 } from "@/server/shared/db/grimoire-write-lock.ts";
 
-// Moves an item among its list's others: before the given one, or last. The
-// items then have the places 0, 1, 2 and so on.
-async function placeItem(
+// Moves a task among its passage's others: before the given one, or last. The
+// tasks then have the places 0, 1, 2 and so on.
+async function placeTask(
   tx: Transaction,
   user: UserId,
-  { questId, listId }: PassageAddress,
+  { grimoireId, passageId }: PassageAddress,
   { id, before }: ChangeOf<"place">,
 ): Promise<RefusedChange | SavedChange> {
-  if ((await lockGrimoires(tx, user, [questId])) === "missing") {
+  if ((await lockGrimoires(tx, user, [grimoireId])) === "missing") {
     return "missing";
   }
   const { rows } = await tx.execute<{ version: number | null }>(sql`
-    with open_quest as (${openGrimoire(user, questId)}),
-    item as (
+    with open_grimoire as (${openGrimoire(user, grimoireId)}),
+    task as (
       select id, position,
         row_number() over (order by position, id)::integer - 1 as place
       from list_items
-      where list_id = ${listId} and quest_id = (select id from open_quest)
+      where list_id = ${passageId} and quest_id = (select id from open_grimoire)
     ),
     others as (
       select id, row_number() over (order by place)::integer - 1 as place
-      from item where id <> ${id}
+      from task where id <> ${id}
     ),
     target as (
       select
-        item.place as origin,
+        task.place as origin,
         case when ${before === undefined}::boolean
           then (select count(*)::integer from others)
           else (select place from others where id = ${before ?? null}::uuid)
         end as place
-      from item where id = ${id}
+      from task where id = ${id}
     ),
     arranged as (
       select ${id}::uuid as id, place from target
@@ -70,7 +70,7 @@ async function placeItem(
     ),
     passage as (
       update lists set version = version + 1
-      where id = ${listId} and quest_id = (select id from open_quest)
+      where id = ${passageId} and quest_id = (select id from open_grimoire)
         and exists (select from target where place <> origin)
       returning version
     )
@@ -87,45 +87,45 @@ async function placeItem(
   return { version: row.version };
 }
 
-// Moves an item to another list, whose quest must be Active: before the given
-// item there, or last. Saves the version of the list it leaves.
-async function moveItem(
+// Moves a task to another passage, whose grimoire must be Active: before the
+// given task there, or last. Saves the version of the passage it leaves.
+async function moveTask(
   tx: Transaction,
   user: UserId,
-  { questId, listId }: PassageAddress,
+  { grimoireId, passageId }: PassageAddress,
   change: ChangeOf<"move">,
 ): Promise<RefusedChange | SavedChange> {
   const { id, before } = change;
   const move = {
-    source: questId,
-    destination: change.destinationGrimoire ?? questId,
+    source: grimoireId,
+    destination: change.destinationGrimoire ?? grimoireId,
   };
-  const item = sql`(list_items.id = ${id} and list_items.list_id = ${listId})`;
+  const task = sql`(list_items.id = ${id} and list_items.list_id = ${passageId})`;
   const target = sql`(select id from target)`;
   const { anchor, position } = placeBefore(target, before);
   return await lockAndRelocate(
     () =>
-      lockRelocation(tx, user, { ...move, items: item }, { needsActive: true }),
+      lockRelocation(tx, user, { ...move, tasks: task }, { needsActive: true }),
     async (locked) => {
       const { rows } = await tx.execute<{
         isLocked: boolean;
         version: number | null;
       }>(sql`
-        with open_quest as (${openGrimoire(user, questId)}),
+        with open_grimoire as (${openGrimoire(user, grimoireId)}),
         destination as (${destinationGrimoire(user, move)}),
         found as (
           select ${isLocked(locked)} as is_locked from list_items
-          where ${item} and quest_id = (select id from open_quest)
+          where ${task} and quest_id = (select id from open_grimoire)
         ),
         target as (
           select id, type from lists
-          where id = ${change.destination} and id <> ${listId}
+          where id = ${change.destination} and id <> ${passageId}
             and quest_id = (select id from destination)
             and type in ('task', 'tally')
         ),
         kind as (select type = 'task' as is_task from target),
-        ${movingItems(sql`
-          ${item} and ${isLocked(locked)} and exists (select from target)
+        ${movingTasks(sql`
+          ${task} and ${isLocked(locked)} and exists (select from target)
         `)},
         ${anchor},
         placed as (
@@ -136,16 +136,16 @@ async function moveItem(
             join anchor on list_items.position >= anchor.position
           where list_id = ${target} and exists (select from moving)
         ),
-        ${relocatedItems({ isChangingGrimoire: move.source !== move.destination })},
+        ${relocatedTasks({ isChangingGrimoire: move.source !== move.destination })},
         passage as (
           update lists set version = version + 1
-          where id in (${listId}, ${change.destination})
+          where id in (${passageId}, ${change.destination})
             and exists (select from moving)
           returning id, version
         )
         select
           is_locked as "isLocked",
-          (select version from passage where id = ${listId}) as version
+          (select version from passage where id = ${passageId}) as version
         from found
       `);
       const [row] = rows;
@@ -155,7 +155,7 @@ async function moveItem(
       if (!row.isLocked) {
         return "unlocked";
       }
-      if (change.destination === listId) {
+      if (change.destination === passageId) {
         return "unchanged";
       }
       if (row.version === null) {
@@ -166,4 +166,4 @@ async function moveItem(
   );
 }
 
-export { moveItem, placeItem };
+export { moveTask, placeTask };

@@ -9,13 +9,13 @@ import {
   type Theme,
   type TimerFaceKind,
 } from "@/components/features/appearance/themes.ts";
+import { SECONDS_PER_DAY } from "@/constants/shared/time.ts";
 import { sharedTimerAccount } from "@/util/features/timer/shared-timer-path.ts";
 
 const COOKIE_NAME = "theme";
 const TIMER_THEME_PARAM = "theme";
 const GLOBAL_TIMER_PATH = /^\/timer\/[^/]+\/[^/]+\/0+$/u;
 const APPEARANCE_PREFERENCE_PATH = "/api/appearance";
-const SECONDS_PER_DAY = 86_400;
 const DAYS_PER_YEAR = 365;
 
 // The attributes on <html> (and on each swatch and preview) that the theme

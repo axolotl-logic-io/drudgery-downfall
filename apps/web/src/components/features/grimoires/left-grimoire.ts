@@ -1,15 +1,16 @@
-// The quest the user has just left, kept in this page's memory until
-// Quests opens and names it once. Leaving opens Quests, where the quest is
-// no longer listed, so without this nothing would say that it worked.
+// The grimoire the user has just left, kept in this page's memory until
+// Grimoires opens and names it once. Leaving opens Grimoires, where the
+// grimoire is no longer listed, so without this nothing would say that it
+// worked.
 
 let leftGrimoire: string | undefined;
 
-// Records the name of the quest the user left.
+// Records the name of the grimoire the user left.
 function noteLeftGrimoire(name: string): void {
   leftGrimoire = name;
 }
 
-// The name of the quest the user left, if Quests hasn't named it yet; it
+// The name of the grimoire the user left, if Grimoires hasn't named it yet; it
 // is named once.
 function takeLeftGrimoire(): string | undefined {
   const name = leftGrimoire;

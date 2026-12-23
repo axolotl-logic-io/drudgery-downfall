@@ -24,8 +24,7 @@ async function invite({
 // The form that invites someone to a grimoire by email.
 const meta = preview.meta({
   component: InviteForm,
-  tags: ["autodocs"],
-  args: { questId: THESIS_ID },
+  args: { grimoireId: THESIS_ID },
 });
 
 export const Blank = meta.story({});

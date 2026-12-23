@@ -4,7 +4,7 @@ import { saveParagraph } from "@/server/features/essays/paragraph-writes.ts";
 import { getDb } from "@/server/shared/db/client.ts";
 import { essayWordChanges } from "@/server/shared/db/tables/essays.ts";
 import { users } from "@/server/shared/db/tables/users.ts";
-import { sharedQuest } from "../../support/grimoires/grimoire-members-test-kit.ts";
+import { sharedGrimoire } from "../../support/grimoires/grimoire-members-test-kit.ts";
 import { requireTestCondition } from "../../support/test-condition.ts";
 import { testDatabaseTime } from "../../support/test-database/clock-test-kit.ts";
 import { testData } from "../../support/test-database/data-test-kit.ts";
@@ -21,12 +21,12 @@ const NEWER_WORDS = 4;
 const FINAL_WORDS = 6;
 
 describe("paragraph editor", () => {
-  test("use_case_save_paragraph_conflict", async () => {
+  test("saving over a newer version is a conflict that gives the newer text, and saving again replaces it", async () => {
     expect.hasAssertions();
 
-    const { owner, member, quest } = await sharedQuest();
+    const { owner, member, grimoire } = await sharedGrimoire();
     const outsider = await testUser();
-    const address = await testEssay(owner.id, quest.id, "Floods and memory");
+    const address = await testEssay(owner.id, grimoire.id, "Floods and memory");
 
     const { id, version } = savedParagraph(
       await saveParagraph(owner.id, address, {
@@ -117,8 +117,8 @@ describe("paragraph editor", () => {
       .update(users)
       .set({ name: "River Writer" })
       .where(eq(users.id, writer.id));
-    const quest = await testData(writer).quest();
-    const address = await testEssay(writer.id, quest.id, "River records");
+    const grimoire = await testData(writer).grimoire();
+    const address = await testEssay(writer.id, grimoire.id, "River records");
     const { id, version } = savedParagraph(
       await saveParagraph(writer.id, address, { text: "Earlier draft." }),
     );

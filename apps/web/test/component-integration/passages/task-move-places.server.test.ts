@@ -11,14 +11,14 @@ import {
 import { testUser } from "../../support/test-database/user-test-kit.ts";
 import { taskChanges } from "./task-changes-test-kit.ts";
 
-describe("use_case_open_grimoire: a task dragged to another pinned passage", () => {
-  // A quest's Tasks with one task, and Ideas with Pack and then Book.
+describe("a task dragged to another pinned passage", () => {
+  // A grimoire's Tasks with one task, and Ideas with Pack and then Book.
   async function tasksAndIdeas(): Promise<{
     readonly change: (
-      listId: Passage["id"],
+      passageId: Passage["id"],
       change: Parameters<typeof writePassageContents>[3],
     ) => ReturnType<typeof writePassageContents>;
-    readonly order: (listId: Passage["id"]) => Promise<readonly string[]>;
+    readonly order: (passageId: Passage["id"]) => Promise<readonly string[]>;
     readonly tasks: Passage;
     readonly ideas: Passage;
     readonly task: Task;
@@ -27,22 +27,22 @@ describe("use_case_open_grimoire: a task dragged to another pinned passage", () 
   }> {
     const owner = await testUser();
     const data = testData(owner);
-    const quest = await data.quest("Trip to Lisbon");
-    const { tasks, ideas } = await startingPassages(owner.id, quest.id);
+    const grimoire = await data.grimoire("Trip to Lisbon");
+    const { tasks, ideas } = await startingPassages(owner.id, grimoire.id);
     function change(
-      listId: Passage["id"],
+      passageId: Passage["id"],
       body: Parameters<typeof writePassageContents>[3],
     ): ReturnType<typeof writePassageContents> {
-      return writePassageContents(owner.id, quest.id, listId, body);
+      return writePassageContents(owner.id, grimoire.id, passageId, body);
     }
-    async function order(listId: Passage["id"]): Promise<readonly string[]> {
-      const rows = await readTasksNow(owner.id, quest.id, listId);
+    async function order(passageId: Passage["id"]): Promise<readonly string[]> {
+      const rows = await readTasksNow(owner.id, grimoire.id, passageId);
       return rows.map(({ id }) => id);
     }
-    const task = await data.task(quest, "Buy the train tickets");
+    const task = await data.task(grimoire, "Buy the train tickets");
     await change(ideas.id, { kind: "add", text: "Pack light" });
     await change(ideas.id, { kind: "add", text: "Book a tram tour" });
-    const [pack, book] = await readTasksNow(owner.id, quest.id, ideas.id);
+    const [pack, book] = await readTasksNow(owner.id, grimoire.id, ideas.id);
     requireTestCondition(
       pack !== undefined && book !== undefined,
       "Ideas has two tasks",
@@ -60,7 +60,7 @@ describe("use_case_open_grimoire: a task dragged to another pinned passage", () 
       destination: ideas.id,
       before: book.id,
     });
-    requireTestCondition(moved.result === "saved", "The task was moved");
+    requireTestCondition(moved.kind === "saved", "The task was moved");
 
     await expect(order(ideas.id)).resolves.toStrictEqual([
       pack.id,
@@ -83,7 +83,7 @@ describe("use_case_open_grimoire: a task dragged to another pinned passage", () 
       before: TASK_ID.parse(passport),
     });
 
-    expect(moved.result).toBe("saved");
+    expect(moved.kind).toBe("saved");
     await expect(order(ideas.id)).resolves.toStrictEqual([
       pack.id,
       book.id,
@@ -98,25 +98,28 @@ describe("a task placed in its passage", () => {
     await change({ kind: "add", text: "Mix" });
     await change({ kind: "add", text: "Proof" });
     const added = await change({ kind: "add", text: "Bake" });
-    const [mix, proof, bake] = added.list?.tasks ?? [];
+    const [mix, proof, bake] = added.passage?.tasks ?? [];
     requireTestCondition(
       mix !== undefined && proof !== undefined && bake !== undefined,
       "Missing tasks",
     );
     const extra = await change({ kind: "add", text: "Cool" });
-    requireTestCondition(extra.list !== undefined, "Missing added task");
-    const undone = await change({ kind: "undo", version: extra.list.version });
-    requireTestCondition(undone.list !== undefined, "Missing Undo version");
+    requireTestCondition(extra.passage !== undefined, "Missing added task");
+    const undone = await change({
+      kind: "undo",
+      version: extra.passage.version,
+    });
+    requireTestCondition(undone.passage !== undefined, "Missing Undo version");
 
     const placed = await change({ kind: "place", id: mix.id, before: bake.id });
 
-    expect(placed.list?.tasks).toMatchObject([
+    expect(placed.passage?.tasks).toMatchObject([
       { id: proof.id },
       { id: mix.id },
       { id: bake.id },
     ]);
     await expect(
-      change({ kind: "redo", version: undone.list.version }),
-    ).resolves.toMatchObject({ result: "unchanged" });
+      change({ kind: "redo", version: undone.passage.version }),
+    ).resolves.toMatchObject({ kind: "unchanged" });
   });
 });

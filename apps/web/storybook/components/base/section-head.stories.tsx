@@ -3,7 +3,6 @@ import preview from "../../../.storybook/preview.tsx";
 
 const meta = preview.meta({
   component: SectionHead,
-  tags: ["autodocs"],
   args: { id: "daily", title: "Daily", detail: "3 tasks" },
 });
 

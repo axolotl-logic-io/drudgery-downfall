@@ -29,10 +29,10 @@ function fixedPath(path: string): PageRow["path"] {
 }
 
 function essayAddress({ grimoire, essay }: BudgetSite): {
-  readonly questId: BudgetSite["grimoire"];
+  readonly grimoireId: BudgetSite["grimoire"];
   readonly essayId: BudgetSite["essay"];
 } {
-  return { questId: grimoire, essayId: essay };
+  return { grimoireId: grimoire, essayId: essay };
 }
 
 // Keyed by the page's file under src/app. The spec fails when a page has no

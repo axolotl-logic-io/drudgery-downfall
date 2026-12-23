@@ -1,5 +1,5 @@
-// Quest invitations whose acceptance link a server test reads from the
-// email the invitation sent.
+// Grimoire invitations whose acceptance link a server test reads from the email
+// the invitation sent.
 import type { User } from "@/domain/features/accounts/user.ts";
 import type { GrimoireId } from "@/domain/shared/ids.ts";
 import { invite } from "../../support/grimoires/grimoire-members-test-kit.ts";
@@ -11,11 +11,11 @@ import {
 // Invites the address and reads the acceptance link from the delivered email.
 async function emailedInvitationToken(
   inviter: User,
-  questId: GrimoireId,
+  grimoireId: GrimoireId,
   email: string,
 ): Promise<string> {
   return emailLinkToken(
-    await emailSentTo(email, () => invite(inviter, questId, email)),
+    await emailSentTo(email, () => invite(inviter, grimoireId, email)),
   );
 }
 

@@ -4,7 +4,7 @@ import { Tabs } from "@base-ui/react/tabs";
 import type { JSX, ReactNode } from "react";
 import { Icon } from "@/components/base/icon.tsx";
 import { Tab, TabList } from "@/components/base/tabs.tsx";
-import { GRIMOIRE_PANEL_COPY } from "@/copy/features/grimoires/grimoire-sidebar.ts";
+import { GRIMOIRE_PANEL_COPY } from "@/copy/features/grimoires/grimoire-panel.ts";
 import {
   type GrimoirePanelTab,
   selectGrimoirePanelTab,
@@ -37,9 +37,9 @@ function GrimoirePanelTabs({
       value={selected}
       onValueChange={chooseGrimoirePanelTab}
     >
-      <TabList aria-label={GRIMOIRE_PANEL_COPY.tabs} appearance="folder">
+      <TabList aria-label={GRIMOIRE_PANEL_COPY.tabs} variant="folder">
         {PANEL_TABS.map((tab) => (
-          <Tab appearance="folder" value={tab} key={tab}>
+          <Tab variant="folder" value={tab} key={tab}>
             <Icon name={TAB_ICONS[tab]} />
             {GRIMOIRE_PANEL_COPY.tabNames[tab]}
           </Tab>

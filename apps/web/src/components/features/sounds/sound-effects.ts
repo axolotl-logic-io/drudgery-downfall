@@ -92,7 +92,7 @@ const STORED_CHOICES = z.object({
 // The sound for a gain from experience `before` to `after`: a slow swell
 // when it reaches a new circle, otherwise a chime that grows with the gain.
 // The ranges follow the event weights: less than a check-off is worth, less
-// than a completed quest is worth, and the rest. No gain plays nothing.
+// than FULL_CHIME_EXPERIENCE, and the rest. No gain plays nothing.
 function experienceSound(
   before: number,
   after: number,

@@ -5,7 +5,6 @@ import {
   type JSX,
   type KeyboardEvent,
   useEffect,
-  useId,
   useRef,
   useState,
 } from "react";
@@ -16,6 +15,7 @@ import { FieldHint } from "@/components/base/field-hint.tsx";
 import { Alert } from "@/components/base/form-message.tsx";
 import { Stack } from "@/components/base/stack.tsx";
 import type { ActionResult } from "@/domain/shared/action-result.ts";
+import { useFieldIds } from "@/hooks/shared/use-field-ids.ts";
 import { useRequest } from "@/hooks/shared/use-request.ts";
 
 const NOTE_ROWS = 3;
@@ -27,7 +27,7 @@ function NoteEditor({
   maxLength,
   initial,
   label,
-  onDone,
+  onClose,
 }: {
   readonly onSave: (text: string) => Promise<ActionResult>;
   readonly copy: {
@@ -40,10 +40,8 @@ function NoteEditor({
   readonly maxLength?: number | undefined;
   readonly initial: string;
   readonly label: string;
-  readonly onDone: () => void;
+  readonly onClose: () => void;
 }): JSX.Element {
-  const hintId = useId();
-  const problemId = useId();
   const [text, setText] = useState(initial);
   const [problem, setProblem] = useState<string | undefined>();
   const { busy: saving, request } = useRequest(copy.failed, setProblem);
@@ -62,7 +60,7 @@ function NoteEditor({
       request(async () => {
         const result = await onSave(text);
         if (result.kind === "saved") {
-          onDone();
+          onClose();
         }
         return result;
       }),
@@ -72,20 +70,22 @@ function NoteEditor({
     if (event.key === "Escape" && !saving) {
       event.preventDefault();
       event.stopPropagation();
-      onDone();
+      onClose();
     }
   }
-  const description = problem === undefined ? hintId : `${hintId} ${problemId}`;
+  const { hintId, errorId, wiring } = useFieldIds({
+    hint: copy.hint,
+    error: problem,
+  });
   const saveLabel: string = saving ? copy.saving : copy.save;
   return (
     <Stack gap={2}>
       <TextArea
         className="min-h-20"
-        writing="note"
+        variant="italic"
         data-note-field=""
         aria-label={label}
-        aria-describedby={description}
-        aria-invalid={problem !== undefined}
+        {...wiring}
         maxLength={maxLength}
         onKeyDown={cancelOnEscape}
         rows={NOTE_ROWS}
@@ -99,16 +99,17 @@ function NoteEditor({
         <Button
           variant="secondary"
           onClick={save}
-          disabled={saving || text.trim() === ""}
+          busy={saving}
+          disabled={text.trim() === ""}
         >
           {saveLabel}
         </Button>
-        <Button variant="link" onClick={onDone} disabled={saving}>
+        <Button variant="link" onClick={onClose} disabled={saving}>
           {copy.cancel}
         </Button>
       </div>
       {problem !== undefined && (
-        <Alert id={problemId} variant="inline">
+        <Alert id={errorId} variant="inline">
           {problem}
         </Alert>
       )}

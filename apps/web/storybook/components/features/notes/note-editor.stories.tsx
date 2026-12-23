@@ -4,7 +4,6 @@ import preview from "../../../../.storybook/preview.tsx";
 
 const meta = preview.meta({
   component: NoteEditor,
-  tags: ["autodocs"],
   args: {
     label: "Note",
     initial: "Ask the archivist about the 1890 accession ledger.",
@@ -17,7 +16,7 @@ const meta = preview.meta({
       failed: "The note could not be saved.",
     },
     onSave: fn(async () => ({ kind: "saved" as const })),
-    onDone: fn(),
+    onClose: fn(),
   },
 });
 

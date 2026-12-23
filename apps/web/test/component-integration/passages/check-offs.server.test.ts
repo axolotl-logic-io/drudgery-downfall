@@ -13,6 +13,7 @@ import {
   startingPassages,
 } from "../../support/test-database/page-reads-test-kit.ts";
 import {
+  checkedByMember,
   checkOffsIn,
   fromHome,
   fromPassage,
@@ -20,29 +21,18 @@ import {
   sharedTask,
 } from "./check-off-test-kit.ts";
 
-// Checks the shared task off or unchecks it as its member, and answers the
-// version that Undo takes.
-async function checkedByMember(
-  shared: SharedTask,
-  isCheckedOff: boolean,
-): Promise<number> {
-  const written = await fromPassage(shared.member, shared, isCheckedOff);
-  requireTestCondition("version" in written, "The check-off was not saved");
-  return written.version;
-}
-
-// Reverses the change of the version as the quest's owner, and answers the
+// Reverses the change of the version as the grimoire's owner, and answers the
 // next one.
 async function reverse(
-  { owner, quest, listId }: SharedTask,
+  { owner, grimoire, passageId }: SharedTask,
   kind: "undo" | "redo",
   version: number,
 ): Promise<number> {
-  const written = await writePassageContents(owner.id, quest.id, listId, {
+  const written = await writePassageContents(owner.id, grimoire.id, passageId, {
     kind,
     version,
   });
-  requireTestCondition(written.result === "saved", `The ${kind} was refused`);
+  requireTestCondition(written.kind === "saved", `The ${kind} was refused`);
   return written.version;
 }
 
@@ -55,30 +45,30 @@ describe("a check-off by one member", () => {
 
     await checkOff(shared.owner, shared, true);
 
-    await expect(checkOffsIn(shared.quest)).resolves.toHaveLength(1);
+    await expect(checkOffsIn(shared.grimoire)).resolves.toHaveLength(1);
 
     await checkOff(shared.member, shared, false);
 
-    await expect(checkOffsIn(shared.quest)).resolves.toStrictEqual([]);
+    await expect(checkOffsIn(shared.grimoire)).resolves.toStrictEqual([]);
   });
 
   test("of an earlier period in Home goes when another unchecks it", async () => {
     const shared = await sharedTask();
-    const { owner, member, quest, task, today } = shared;
+    const { owner, member, grimoire, task, today } = shared;
     const change = {
       number: taskIdentity(task).number,
       date: addDays(today, -1),
     };
 
-    await markTaskPeriod(owner.id, quest.id, { ...change, done: true });
+    await markTaskPeriod(owner.id, grimoire.id, { ...change, done: true });
 
-    await expect(checkOffsIn(quest)).resolves.toStrictEqual([
+    await expect(checkOffsIn(grimoire)).resolves.toStrictEqual([
       { by: owner.id, healed: member.id },
     ]);
 
-    await markTaskPeriod(member.id, quest.id, { ...change, done: false });
+    await markTaskPeriod(member.id, grimoire.id, { ...change, done: false });
 
-    await expect(checkOffsIn(quest)).resolves.toStrictEqual([]);
+    await expect(checkOffsIn(grimoire)).resolves.toStrictEqual([]);
   });
 });
 
@@ -118,17 +108,17 @@ describe("another change to the passage", () => {
     },
   ])("$name is saved and undone", async ({ change, after, undone }) => {
     const shared = await sharedTask();
-    const { member, quest, listId, task } = shared;
+    const { member, grimoire, passageId, task } = shared;
     async function texts(): Promise<string[]> {
-      const items = await readTasksNow(member.id, quest.id, listId);
-      return items.map(({ text }) => text);
+      const tasks = await readTasksNow(member.id, grimoire.id, passageId);
+      return tasks.map(({ text }) => text);
     }
 
-    await writePassageContents(member.id, quest.id, listId, change(task));
+    await writePassageContents(member.id, grimoire.id, passageId, change(task));
 
     await expect(texts()).resolves.toStrictEqual(after);
 
-    const { tasks: latest } = await startingPassages(member.id, quest.id);
+    const { tasks: latest } = await startingPassages(member.id, grimoire.id);
     await reverse(shared, "undo", latest.version);
 
     await expect(texts()).resolves.toStrictEqual(undone);
@@ -136,40 +126,40 @@ describe("another change to the passage", () => {
 });
 
 describe("a check-off's healing", () => {
-  test("goes to the others in the quest, and Undo and Redo give and take it back", async () => {
+  test("goes to the others in the grimoire, and Undo and Redo give and take it back", async () => {
     const shared = await sharedTask();
-    const { owner, member, quest } = shared;
+    const { owner, member, grimoire } = shared;
     const healing = [{ by: member.id, healed: owner.id }];
 
     const checked = await checkedByMember(shared, true);
 
-    await expect(checkOffsIn(quest)).resolves.toStrictEqual(healing);
+    await expect(checkOffsIn(grimoire)).resolves.toStrictEqual(healing);
 
     const undone = await reverse(shared, "undo", checked);
 
-    await expect(checkOffsIn(quest)).resolves.toStrictEqual([]);
+    await expect(checkOffsIn(grimoire)).resolves.toStrictEqual([]);
 
     await reverse(shared, "redo", undone);
 
-    await expect(checkOffsIn(quest)).resolves.toStrictEqual(healing);
+    await expect(checkOffsIn(grimoire)).resolves.toStrictEqual(healing);
 
     const unchecked = await checkedByMember(shared, false);
 
-    await expect(checkOffsIn(quest)).resolves.toStrictEqual([]);
+    await expect(checkOffsIn(grimoire)).resolves.toStrictEqual([]);
 
     const restored = await reverse(shared, "undo", unchecked);
 
-    await expect(checkOffsIn(quest)).resolves.toStrictEqual(healing);
+    await expect(checkOffsIn(grimoire)).resolves.toStrictEqual(healing);
 
     await reverse(shared, "redo", restored);
 
-    await expect(checkOffsIn(quest)).resolves.toStrictEqual([]);
+    await expect(checkOffsIn(grimoire)).resolves.toStrictEqual([]);
   });
 
   // An older change saved the newest check-off on both of its sides.
   test("comes and goes with a change saved with an earlier check-off", async () => {
     const shared = await sharedTask();
-    const { owner, member, quest, listId } = shared;
+    const { owner, member, grimoire, passageId } = shared;
     const checked = await checkedByMember(shared, true);
     await getDb()
       .update(passageChanges)
@@ -182,26 +172,26 @@ describe("a check-off's healing", () => {
       })
       .where(
         and(
-          eq(passageChanges.listId, listId),
+          eq(passageChanges.passageId, passageId),
           eq(passageChanges.version, checked),
         ),
       );
 
     const undone = await reverse(shared, "undo", checked);
 
-    await expect(checkOffsIn(quest)).resolves.toStrictEqual([]);
+    await expect(checkOffsIn(grimoire)).resolves.toStrictEqual([]);
 
     await reverse(shared, "redo", undone);
 
-    await expect(checkOffsIn(quest)).resolves.toStrictEqual([
+    await expect(checkOffsIn(grimoire)).resolves.toStrictEqual([
       { by: member.id, healed: owner.id },
     ]);
   });
 
   test("is not shared for a task that does not repeat", async () => {
     const shared = await sharedTask();
-    const { member, quest, listId, task } = shared;
-    await writePassageContents(member.id, quest.id, listId, {
+    const { member, grimoire, passageId, task } = shared;
+    await writePassageContents(member.id, grimoire.id, passageId, {
       kind: "edit",
       id: task.id,
       text: task.text,
@@ -210,7 +200,7 @@ describe("a check-off's healing", () => {
 
     await checkedByMember(shared, true);
 
-    await expect(checkOffsIn(quest)).resolves.toStrictEqual([
+    await expect(checkOffsIn(grimoire)).resolves.toStrictEqual([
       { by: member.id, healed: null },
     ]);
   });

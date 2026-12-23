@@ -29,13 +29,13 @@ const START_ORDER = [
   asc(passageSchedules.id),
 ] as const;
 
-// The passage's schedules in start-time order, or undefined when the
+// The passage's schedules in start-time order, or "missing" when the
 // passage isn't open to user. The query starts from the passage, so one
 // without schedules still gives a row.
 async function readPassageSchedules(
   user: UserId,
-  { questId, listId }: PassageAddress,
-): Promise<readonly PassageSchedule[] | undefined> {
+  { grimoireId, passageId }: PassageAddress,
+): Promise<readonly PassageSchedule[] | "missing"> {
   const rows = await withAppErrors("readPassageSchedules", () =>
     getDb()
       .select({ schedule: PASSAGE_SCHEDULE_FIELDS })
@@ -43,21 +43,21 @@ async function readPassageSchedules(
       .leftJoin(
         passageSchedules,
         and(
-          eq(passageSchedules.listId, passages.id),
+          eq(passageSchedules.passageId, passages.id),
           passageScheduleOpenTo(user),
         ),
       )
       .where(
         and(
-          eq(passages.questId, questId),
-          eq(passages.id, listId),
+          eq(passages.grimoireId, grimoireId),
+          eq(passages.id, passageId),
           passageOpenTo(user),
         ),
       )
       .orderBy(...START_ORDER),
   );
   if (rows.length === 0) {
-    return undefined;
+    return "missing";
   }
   return rows.flatMap(({ schedule }) => schedule ?? []);
 }

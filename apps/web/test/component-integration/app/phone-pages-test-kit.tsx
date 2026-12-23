@@ -1,10 +1,9 @@
 // Every page of the site, as the phone checks render it
 // (phone-pages.touch.browser.test.tsx): each page's components, from fixed
 // data, in the site's frame. A new page gets an entry in PHONE_PAGES, or in
-// GRIMOIRE_PHONE_PAGES for a quest's. The test file mocks the reads and
-// actions these pages read, and current-user.ts with
-// current-user-test-kit.ts, so each entry sets the reads' answers through
-// vi.mocked and signs in or out.
+// GRIMOIRE_PHONE_PAGES for a grimoire's. The test file mocks the reads and
+// actions these pages read, and current-user.ts with current-user-test-kit.ts,
+// so each entry sets the reads' answers through vi.mocked and signs in or out.
 
 import type { JSX } from "react";
 import { vi } from "vitest";
@@ -36,7 +35,7 @@ import {
 import { EVERY_HOME_PIN } from "../../support/home-pins-test-kit.ts";
 import { passageIdFixture } from "../../support/id-fixtures.ts";
 import { named } from "../../support/stable/named.ts";
-import { SIGNED_IN_USER } from "../auth/current-user-test-kit.ts";
+import { SIGNED_IN_USER } from "../accounts/current-user-test-kit.ts";
 import { MABEL_ACTIVITY } from "../health/health-reads-test-kit.ts";
 import { STREAK_GRIMOIRE } from "../streaks/streak-grimoire-fixtures.ts";
 import { GRIMOIRE_PHONE_PAGES } from "./phone-grimoire-pages-test-kit.tsx";
@@ -80,20 +79,20 @@ function scheduleData(): void {
 
 const PHONE_PAGES: readonly PhonePage[] = [
   {
-    name: "Home, with a quest's streaks and dates coming up",
+    name: "Home, with a grimoire's streaks and dates coming up",
     path: [],
     render: signedInPage(
       () => {
         scheduleData();
-        const listId = passageIdFixture();
+        const passageId = passageIdFixture();
         vi.mocked(readScheduledPassages).mockResolvedValue([
           {
             ...PHONE_SCHEDULE,
             days: EVERY_DAY,
             type: "task",
             grimoire: LONG_GRIMOIRE_NAME,
-            questId: STREAK_GRIMOIRE.quest.id,
-            listId,
+            grimoireId: STREAK_GRIMOIRE.grimoire.id,
+            passageId,
             ownerTimeZone: "UTC",
           },
         ]);
@@ -103,7 +102,10 @@ const PHONE_PAGES: readonly PhonePage[] = [
           streaks: [
             {
               ...STREAK_GRIMOIRE,
-              quest: { ...STREAK_GRIMOIRE.quest, name: LONG_GRIMOIRE_NAME },
+              grimoire: {
+                ...STREAK_GRIMOIRE.grimoire,
+                name: LONG_GRIMOIRE_NAME,
+              },
             },
           ],
           taskPassages: { choices: [], defaults: {} },
@@ -111,7 +113,7 @@ const PHONE_PAGES: readonly PhonePage[] = [
             {
               id: TASK_ID.parse("6a1d4f8b-2c5e-4a9d-8b3f-7e0c2d5a9b4e"),
               text: "Outline the next section",
-              listId,
+              passageId,
               checkedOff: false,
             },
           ],

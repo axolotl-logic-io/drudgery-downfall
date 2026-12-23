@@ -14,7 +14,7 @@ function afterTop(): number {
   return boxOfNow(page.getByText(AFTER_SLOT, { exact: true })).top;
 }
 
-describe("use_case_content_stays_still", () => {
+describe("the notice slot", () => {
   test("a notice taking the place of a form that closes moves nothing after it", {
     tags: ["feedback-recovery"],
   }, async () => {

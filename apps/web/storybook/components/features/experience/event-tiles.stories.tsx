@@ -11,7 +11,6 @@ const SLAYINGS_FULL = 3;
 // what its first point is worth.
 const meta = preview.meta({
   component: EventTiles,
-  tags: ["autodocs"],
 });
 
 export const Untried = meta.story({

@@ -1,8 +1,9 @@
 import { describe, expect, test } from "vitest";
 
 // src/ holds only what the site runs: tests and the code only they use live
-// in test/<level>/, under the path their subject has. So no test file
-// sits in src/.
+// in test/<level>/. A component's test has its component's path there, in
+// components/. Any other test sits in the folder of its feature, whichever
+// layer of src/ its subject is in. So no test file sits in src/.
 const TEST_FILES = Object.keys(
   import.meta.glob([
     "/**/*.{test,spec}.{ts,tsx,mts,sh}",

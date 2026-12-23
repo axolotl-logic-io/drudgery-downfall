@@ -1,7 +1,7 @@
-// A shared timer link grants no access to the owner’s quest.
+// A shared timer link grants no access to the owner’s grimoire.
 import { describe, expect, test } from "vitest";
 import type { TimerSchedule } from "@/domain/features/timer/schedule.ts";
-import { saveTimeZone } from "@/server/features/accounts/users-writes.ts";
+import { saveTimeZone } from "@/server/features/accounts/user-writes.ts";
 import { getGrimoire } from "@/server/features/grimoires/grimoire-reads.ts";
 import { readActivityNow } from "@/server/features/health/health-reads.ts";
 import { readCurrentTimer } from "@/server/features/timer/current-timer-reads.ts";
@@ -12,9 +12,9 @@ import { testUser } from "../../support/test-database/user-test-kit.ts";
 import { doesWriteExpireRead } from "../test-database/read-cache-test-kit.ts";
 
 describe("sharing a timer's schedule", () => {
-  test("keeps timer sharing separate from quest access", async () => {
+  test("keeps timer sharing separate from grimoire access", async () => {
     const [owner, guest] = await Promise.all([testUser(), testUser()]);
-    const quest = await testData(owner).quest("Thesis chapter 3");
+    const grimoire = await testData(owner).grimoire("Thesis chapter 3");
     const schedule: TimerSchedule = {
       workMinutes: 50,
       breakMinutes: 10,
@@ -25,8 +25,8 @@ describe("sharing a timer's schedule", () => {
     expect(link).toBe(
       `/timer/${schedule.workMinutes}/${schedule.breakMinutes}/${schedule.startMs}`,
     );
-    expect(link).not.toContain(quest.id);
-    await expect(getGrimoire(guest.id, quest.id)).resolves.toBeUndefined();
+    expect(link).not.toContain(grimoire.id);
+    await expect(getGrimoire(guest.id, grimoire.id)).resolves.toBeUndefined();
   });
 });
 

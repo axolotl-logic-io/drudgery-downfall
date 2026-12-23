@@ -1,4 +1,4 @@
-// Writes that meet in one quest: the later one waits for the earlier one's
+// Writes that meet in one grimoire: the later one waits for the earlier one's
 // locks, and then acts on what it finds.
 import { eq } from "drizzle-orm";
 import { describe, expect, test } from "vitest";
@@ -36,26 +36,26 @@ describe("two check-offs of one task", () => {
     { done: false, by: "unchecked", version: 3, left: 0 },
   ])("leave it $by once", async ({ done, version, left }) => {
     const shared = await sharedTask();
-    const { owner, member, quest, listId, task } = shared;
+    const { owner, member, grimoire, passageId, task } = shared;
     // A new task is already unchecked, so only the uncheck case saves this.
     await fromPassage(owner, shared, !done);
 
     await expect(
       inTurn(
-        (tx) => lockGrimoire(tx, quest.id),
+        (tx) => lockGrimoire(tx, grimoire.id),
         () => fromPassage(owner, shared, done),
         () => fromPassage(member, shared, done),
         () => fromHome(member, shared, done),
       ),
     ).resolves.toStrictEqual([
-      { status: "fulfilled", value: { result: "saved", version } },
-      { status: "fulfilled", value: { result: "unchanged" } },
-      { status: "fulfilled", value: { result: "saved" } },
+      { status: "fulfilled", value: { kind: "saved", version } },
+      { status: "fulfilled", value: { kind: "unchanged" } },
+      { status: "fulfilled", value: { kind: "saved" } },
     ]);
 
-    await expect(checkOffsIn(quest)).resolves.toHaveLength(left);
+    await expect(checkOffsIn(grimoire)).resolves.toHaveLength(left);
     await expect(
-      readTasksNow(owner.id, quest.id, listId),
+      readTasksNow(owner.id, grimoire.id, passageId),
     ).resolves.toMatchObject([{ id: task.id, checkedOff: done }]);
   });
 });
@@ -63,11 +63,11 @@ describe("two check-offs of one task", () => {
 describe("two adds to one passage", () => {
   test("take different places and task numbers", async () => {
     const shared = await sharedTask();
-    const { quest, listId } = shared;
+    const { grimoire, passageId } = shared;
 
     await expect(
       inTurn(
-        (tx) => lockGrimoire(tx, quest.id),
+        (tx) => lockGrimoire(tx, grimoire.id),
         () => changeAsMember(shared, { kind: "add", text: "Run" }),
         () =>
           changeAsMember(shared, {
@@ -77,8 +77,8 @@ describe("two adds to one passage", () => {
           }),
       ),
     ).resolves.toMatchObject([
-      { value: { result: "saved", version: 2 } },
-      { value: { result: "saved", version: 3 } },
+      { value: { kind: "saved", version: 2 } },
+      { value: { kind: "saved", version: 3 } },
     ]);
 
     await expect(
@@ -89,7 +89,7 @@ describe("two adds to one passage", () => {
           number: tasks.taskNumber,
         })
         .from(tasks)
-        .where(eq(tasks.listId, listId))
+        .where(eq(tasks.passageId, passageId))
         .orderBy(tasks.position),
     ).resolves.toStrictEqual([
       { text: "Stretch", position: 0, number: 1 },
@@ -107,20 +107,20 @@ describe("a check-off that waits", () => {
         lockAccount(tx, member.id),
     },
     {
-      row: "the quest",
-      lock: (tx: Transaction, { quest }: SharedTask) =>
-        lockGrimoire(tx, quest.id),
+      row: "the grimoire",
+      lock: (tx: Transaction, { grimoire }: SharedTask) =>
+        lockGrimoire(tx, grimoire.id),
     },
   ])("for $row holds nothing that comes after it", async ({ lock }) => {
     const shared = await sharedTask();
-    const { member, quest, task } = shared;
+    const { member, grimoire, task } = shared;
 
     await expect(
       writeWhileHeld(
         async (tx, startWrites) => {
           await lock(tx, shared);
           await startWrites();
-          await lockGrimoire(tx, quest.id, { noWait: true });
+          await lockGrimoire(tx, grimoire.id, { noWait: true });
           await tx
             .select()
             .from(tasks)
@@ -129,10 +129,10 @@ describe("a check-off that waits", () => {
         },
         () => fromPassage(member, shared, true),
       ),
-    ).resolves.toMatchObject([{ value: { result: "saved" } }]);
+    ).resolves.toMatchObject([{ value: { kind: "saved" } }]);
   });
 
-  test("lets the quest's owner delete their account", async () => {
+  test("lets the grimoire's owner delete their account", async () => {
     const shared = await sharedTask();
     const { owner, member } = shared;
 
@@ -145,39 +145,40 @@ describe("a check-off that waits", () => {
         },
         () => fromPassage(member, shared, true),
       ),
-    ).resolves.toMatchObject([{ value: { result: "missing" } }]);
+    ).resolves.toMatchObject([{ value: { kind: "missing" } }]);
   });
 });
 
 describe("a tally's first total of the day", () => {
-  // The added tally locks the quest and then the passage's items. The total
-  // locks its item, and then needs the quest to stay.
+  // The added tally locks the grimoire and then the passage's tasks. The total
+  // locks its task, and then needs the grimoire to stay.
   test("is saved while another tally is added to its passage", async () => {
     const owner = await testUser();
-    const quest = await testData(owner).quest("Novel");
-    const list = await savedPassage(owner.id, quest.id, {
+    const grimoire = await testData(owner).grimoire("Novel");
+    const passage = await savedPassage(owner.id, grimoire.id, {
       name: "Counts",
       type: "tally",
     });
-    const added = await writeAndReadPassage(owner.id, quest.id, list.id, {
+    const added = await writeAndReadPassage(owner.id, grimoire.id, passage.id, {
       kind: "add",
       text: "Words written",
     });
-    const words = added.list?.tasks[0];
+    const words = added.passage?.tasks[0];
     requireTestCondition(words !== undefined, "The tally was not saved");
 
     await expect(
       inTurn(
-        (tx) => lockGrimoire(tx, quest.id),
+        (tx) => lockGrimoire(tx, grimoire.id),
         () =>
-          writePassageContents(owner.id, quest.id, list.id, {
+          writePassageContents(owner.id, grimoire.id, passage.id, {
             kind: "add",
             text: "Books read",
           }),
-        () => writeTallyDay(owner.id, quest.id, { id: words.id, amount: "5" }),
+        () =>
+          writeTallyDay(owner.id, grimoire.id, { id: words.id, amount: "5" }),
       ),
     ).resolves.toMatchObject([
-      { value: { result: "saved" } },
+      { value: { kind: "saved" } },
       { value: "saved" },
     ]);
   });

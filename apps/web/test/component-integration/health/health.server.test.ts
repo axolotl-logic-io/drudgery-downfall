@@ -5,7 +5,6 @@ import { describe, expect, test } from "vitest";
 import { NO_EVENTS } from "@/constants/features/experience/experience.ts";
 import { EVENT_KIND_WEIGHTS } from "@/data/features/experience/experience.ts";
 import { HEALING, MAX_HEALTH } from "@/data/features/health/health.ts";
-import { USER_ID } from "@/domain/shared/ids.ts";
 import { changeFight } from "@/server/features/fights/fight-writes.ts";
 import { changeGrimoireStatus } from "@/server/features/grimoires/grimoire-writes.ts";
 import { readActivityNow } from "@/server/features/health/health-reads.ts";
@@ -17,6 +16,7 @@ import { users } from "@/server/shared/db/tables/users.ts";
 import { addDays } from "@/util/shared/local-date.ts";
 import { GLUTTON, GNOME } from "../../support/fights-test-kit.ts";
 import { addMember } from "../../support/grimoires/grimoire-members-test-kit.ts";
+import { userIdFixture } from "../../support/id-fixtures.ts";
 import { checkOffAt } from "../../support/test-database/check-off-test-kit.ts";
 import { testDatabaseTime } from "../../support/test-database/clock-test-kit.ts";
 import {
@@ -40,7 +40,7 @@ import {
 
 const CHECK_OFF_DAMAGE = 2;
 
-describe("use_case_health", () => {
+describe("a user's health", () => {
   test("each midnight a recurring task passed unchecked does damage on the day it ended", async () => {
     const morningGrimoire = await morning();
     const { owner, tasksPassage } = morningGrimoire;
@@ -51,8 +51,8 @@ describe("use_case_health", () => {
     expect(activity.atStake).toStrictEqual([
       expect.objectContaining({
         tasks: [
-          { text: "Stretch", list: tasksPassage },
-          { text: "Floss", list: tasksPassage },
+          { text: "Stretch", passage: tasksPassage },
+          { text: "Floss", passage: tasksPassage },
         ],
         health: -2 * GLUTTON.missedRecurring,
       }),
@@ -61,11 +61,11 @@ describe("use_case_health", () => {
 
   test("on-time and late recurring check-offs hit during a fight", async () => {
     const morningGrimoire = await morning();
-    const { owner, quest, stretch } = morningGrimoire;
+    const { owner, grimoire, stretch } = morningGrimoire;
     await fightingAtFixedInstants(morningGrimoire);
     await checkOffAt(
       owner,
-      quest,
+      grimoire,
       { id: stretch.id, number: stretch.taskNumber ?? 0 },
       {
         at: new Date("2026-03-10T08:00:00Z"),
@@ -142,10 +142,10 @@ describe("use_case_health", () => {
   // Issue #1296's third scenario.
   test("a late recurring check-off takes back the damage and heals everyone", async () => {
     const morningGrimoire = await morning();
-    const { owner, quest } = morningGrimoire;
+    const { owner, grimoire } = morningGrimoire;
     await fightingAtFixedInstants(morningGrimoire);
     const member = await testUser();
-    await addMember(owner, quest.id, member);
+    await addMember(owner, grimoire.id, member);
     // The member's health, like the owner's, began on the 8th, when they
     // had already joined, so both missed tasks damaged them too.
     await getDb()
@@ -189,13 +189,13 @@ describe("use_case_health", () => {
 
   test("unchecking takes back healing outside a fight", async () => {
     const setup = await morning();
-    const { owner, quest } = setup;
+    const { owner, grimoire } = setup;
     await atFixedInstants(setup);
     const startedAt = new Date("2026-01-01T00:00:00Z");
     await getDb()
       .update(tasks)
       .set({ createdAt: startedAt, recurringSince: startedAt })
-      .where(eq(tasks.questId, quest.id));
+      .where(eq(tasks.grimoireId, grimoire.id));
     await seedFight(owner, GLUTTON.id, startedAt);
 
     await markFloss(setup, "2026-03-09", true);
@@ -211,9 +211,9 @@ describe("use_case_health", () => {
 
   test("a recurring check-off expires both health reads and Undo restores the original healing", async () => {
     const morningGrimoire = await morning();
-    const { owner, quest, stretch, tasksPassage } = morningGrimoire;
+    const { owner, grimoire, stretch, tasksPassage } = morningGrimoire;
     const member = await testUser();
-    await addMember(owner, quest.id, member);
+    await addMember(owner, grimoire.id, member);
     await healthFromTwoDaysAgo(member);
     const yesterday = await testDatabaseTime(-1);
     await seedFight(owner, GNOME.id, yesterday);
@@ -236,23 +236,23 @@ describe("use_case_health", () => {
       ),
     ).resolves.toBe(true);
 
-    const { tasks: list } = await startingPassages(owner.id, quest.id);
+    const { tasks: passage } = await startingPassages(owner.id, grimoire.id);
 
     expect((await readActivityNow(owner.id)).health).toBe(wounded);
     expect((await readActivityNow(member.id)).health).toBe(wounded);
 
     const laterMember = await testUser();
-    await addMember(owner, quest.id, laterMember);
+    await addMember(owner, grimoire.id, laterMember);
     await healthFromTwoDaysAgo(laterMember);
     await seedFight(laterMember, GNOME.id, yesterday);
 
     expect(
       (
-        await writePassageContents(owner.id, quest.id, tasksPassage, {
+        await writePassageContents(owner.id, grimoire.id, tasksPassage, {
           kind: "undo",
-          version: list.version,
+          version: passage.version,
         })
-      ).result,
+      ).kind,
     ).toBe("saved");
     expect((await readActivityNow(owner.id)).health).toBe(wounded + HEALING);
     expect((await readActivityNow(member.id)).health).toBe(wounded + HEALING);
@@ -260,7 +260,7 @@ describe("use_case_health", () => {
   });
 
   test("an account that no longer exists reads as a new one, at the instant asked for", async () => {
-    const missing = USER_ID.parse(crypto.randomUUID());
+    const missing = userIdFixture();
 
     await expect(readActivity(missing, NOW)).resolves.toMatchObject({
       health: MAX_HEALTH,
@@ -274,14 +274,14 @@ describe("use_case_health", () => {
     });
   });
 
-  test("a deleted quest does no damage", async () => {
-    const { owner, quest } = await morning();
+  test("a deleted grimoire does no damage", async () => {
+    const { owner, grimoire } = await morning();
 
     await expect(
       changeFight(owner.id, { kind: "start", monster: GNOME.id }),
     ).resolves.toBe("saved");
 
-    await changeGrimoireStatus(owner.id, quest.id, "deleted");
+    await changeGrimoireStatus(owner.id, grimoire.id, "deleted");
     const activity = await readActivityNow(owner.id);
 
     expect(activity.atStake).toStrictEqual([

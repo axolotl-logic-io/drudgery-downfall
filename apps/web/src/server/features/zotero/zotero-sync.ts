@@ -1,5 +1,5 @@
-// Importing a Zotero collection as a list, and syncing the list with it.
-// Both only read Zotero, outside any transaction. A sync holds the list in
+// Importing a Zotero collection as a passage, and syncing the passage with it.
+// Both only read Zotero, outside any transaction. A sync holds the passage in
 // the database meanwhile, then saves what it found
 // (src/server/features/zotero/zotero-sync-writes.ts).
 
@@ -29,10 +29,12 @@ import {
   failZoteroSync,
   finishZoteroSync,
 } from "@/server/features/zotero/zotero-sync-writes.ts";
+import { expireReads } from "@/server/shared/db/read-cache.ts";
 import { systemNow } from "@/util/shared/clock.ts";
 
 // Reads the collection through the owner's connection, or says why it
-// can't. Ends the connection when Zotero refused its key.
+// can't. Ends the connection when Zotero refused its key. A key that this
+// deployment can't open leaves the connection for the owner to replace.
 async function readCollection(
   owner: UserId,
   connection: SealedConnection,
@@ -40,6 +42,9 @@ async function readCollection(
   now: Clock,
 ): Promise<FoundCollection | SyncProblem> {
   const key = await openConnection(owner, connection);
+  if (key === undefined) {
+    return "access-ended";
+  }
   try {
     return {
       collectionName: await readCollectionName(key, collectionKey),
@@ -61,18 +66,23 @@ async function readCollection(
   }
 }
 
-// Syncs the owner's Zotero List passage with its collection: reads its
-// name and items, and saves them. "synced", or the problem that stopped it;
-// "already-syncing" when another sync holds the list or took it over from
-// this one, and "missing" when the list isn't the owner's.
+// Syncs the owner's Zotero List passage with its collection: reads its name and
+// items, and saves them. "synced", or the problem that stopped it;
+// "already-syncing" when another sync holds the passage or took it over from
+// this one, and "missing" when the passage isn't the owner's.
 async function syncZoteroPassage(
   owner: UserId,
-  questId: GrimoireId,
-  listId: PassageId,
+  grimoireId: GrimoireId,
+  passageId: PassageId,
   now: Clock = systemNow,
 ): Promise<"synced" | "missing" | SyncProblem> {
-  const held = await beginZoteroSync(owner, { questId, listId });
+  const held = await beginZoteroSync(owner, { grimoireId, passageId });
   if (typeof held === "string") {
+    if (held === "missing") {
+      // The owner's page is out of date, so their reads expire to show what
+      // is there now.
+      expireReads({ accounts: [owner] });
+    }
     return held;
   }
   const { connection, zoteroUserId, collectionKey } = held;
@@ -94,22 +104,22 @@ async function syncZoteroPassage(
     }
     return "synced";
   } catch (error) {
-    // Let the list go, so that the next sync needn't wait to take it over.
+    // Let the passage go, so that the next sync needn't wait to take it over.
     await failZoteroSync(owner, held, "zotero-unavailable", now());
     throw error;
   }
 }
 
 // Imports the collection from the owner's connected Zotero library as a new
-// list at the end of their quest. The list's id, or the problem that
-// stopped the import; "missing" when the quest isn't the owner's.
+// passage at the end of their grimoire. The passage's id, or the problem that
+// stopped the import; "missing" when the grimoire isn't the owner's.
 async function importZoteroCollection(
   owner: UserId,
-  questId: GrimoireId,
+  grimoireId: GrimoireId,
   source: { readonly collectionKey: string; readonly checkable: boolean },
   now: Clock = systemNow,
 ): Promise<PassageId | PassageNameConflict | "missing" | SyncProblem> {
-  const connection = await readImportConnection(owner, questId);
+  const connection = await readImportConnection(owner, grimoireId);
   if (connection === "missing") {
     return "missing";
   }
@@ -126,7 +136,7 @@ async function importZoteroCollection(
   if (typeof found === "string") {
     return found;
   }
-  return insertZoteroPassage(owner, questId, {
+  return insertZoteroPassage(owner, grimoireId, {
     ...source,
     ...found,
     zoteroUserId,

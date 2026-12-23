@@ -1,6 +1,6 @@
-// The changes to one of a list's items, each with an Undo: editing, splitting
-// and removing it. They start from the item that their caller locked. Adds are
-// in src/server/features/passages/task-adds.ts, check-offs in
+// The changes to one of a passage's tasks, each with an Undo: editing,
+// splitting and removing it. They start from the task that their caller locked.
+// Adds are in src/server/features/passages/task-adds.ts, check-offs in
 // src/server/features/passages/check-off-writes.ts, and moves in
 // src/server/features/passages/task-moves.ts.
 import { and, eq, type SQL, sql } from "drizzle-orm";
@@ -10,15 +10,15 @@ import type { TaskChange } from "@/domain/features/passages/task.ts";
 import type { Cadence } from "@/domain/features/streaks/streaks.ts";
 import type { UserId } from "@/domain/shared/ids.ts";
 import {
-  makeRoomAfter,
-  NEXT_ITEM,
-} from "@/server/features/passages/item-places.ts";
-import {
+  asStored,
   SAVED_ROW,
   type SavedChange,
-  type SavedRow,
   saveTaskChange,
 } from "@/server/features/passages/passage-inverse.ts";
+import {
+  makeRoomAfter,
+  NEXT_TASK,
+} from "@/server/features/passages/task-places.ts";
 import type { Transaction } from "@/server/shared/db/client.ts";
 import type { LockedTask } from "@/server/shared/db/grimoire-write-lock.ts";
 import { taskOpenTo } from "@/server/shared/db/owner-scope.ts";
@@ -33,7 +33,7 @@ type ChangeOf<Kind extends TaskChange["kind"]> = Extract<
 // What to save so the row repeats as requested: null stops it repeating.
 // Undefined when nothing was requested or the row already does.
 function cadenceUpdate(
-  row: SavedRow,
+  row: LockedTask["task"],
   requested: Cadence | null | undefined,
 ): PgUpdateSetSource<typeof tasks> | undefined {
   if (requested === undefined) {
@@ -54,7 +54,7 @@ async function editTask(
   { task, status }: LockedTask,
   change: ChangeOf<"edit">,
 ): Promise<RefusedChange | SavedChange> {
-  // Only an item of a Tasks passage has a number and can repeat.
+  // Only a task of a Tasks passage has a number and can repeat.
   if (
     change.cadence !== undefined &&
     (status !== "active" || task.taskNumber === null)
@@ -77,12 +77,12 @@ async function editTask(
       saved: sql`jsonb_build_object('after', ${SAVED_ROW})`.as("saved"),
     });
   return await saveTaskChange(tx, user, task, {
-    inverse: { kind: "edit", before: task },
+    inverse: { kind: "edit", before: asStored(task) },
     parts: sql`task as ${edit}`,
   });
 }
 
-// Undo puts the item back before the one that follows it now, if any.
+// Undo puts the task back before the one that follows it now, if any.
 async function removeTask(
   tx: Transaction,
   user: UserId,
@@ -93,19 +93,19 @@ async function removeTask(
     .where(and(eq(tasks.id, task.id), taskOpenTo(user)))
     .returning({
       saved:
-        sql`jsonb_strip_nulls(jsonb_build_object('neighbour', ${NEXT_ITEM}))`.as(
+        sql`jsonb_strip_nulls(jsonb_build_object('neighbour', ${NEXT_TASK}))`.as(
           "saved",
         ),
     });
   return await saveTaskChange(tx, user, task, {
-    inverse: { kind: "remove", before: task },
+    inverse: { kind: "remove", before: asStored(task) },
     parts: sql`task as ${removal}`,
   });
 }
 
-// The task's text becomes the first of texts, and the rest become new list
-// items right after it. A new task takes the next task numbers and repeats
-// as the first does, unchecked.
+// The task's text becomes the first of texts, and the rest become new tasks
+// right after it. A new task takes the next task numbers and repeats as the
+// first does, unchecked.
 async function splitTask(
   tx: Transaction,
   user: UserId,
@@ -117,13 +117,13 @@ async function splitTask(
   if (first === undefined) {
     return "invalid-text";
   }
-  const after = JSON.stringify({ ...task, text: first });
+  const after = JSON.stringify({ ...asStored(task), text: first });
   return await saveTaskChange(tx, user, task, {
-    inverse: { kind: "split", before: task },
+    inverse: { kind: "split", before: asStored(task) },
     parts: sql`
       ready as (
         select id, quest_id, list_id, position from list_items
-        where id = ${task.id} and quest_id = (select id from open_quest)
+        where id = ${task.id} and quest_id = (select id from open_grimoire)
       ),
       moved as (${makeRoomAfter(first, rest.length)}),
       number as (

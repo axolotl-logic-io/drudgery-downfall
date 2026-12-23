@@ -5,7 +5,7 @@ import type {
   setTimeZoneAction,
   signOutAction,
   signOutEverywhereAction,
-} from "@/actions/features/accounts/settings.ts";
+} from "@/actions/features/accounts/settings-actions.ts";
 import SettingsPage from "@/app/settings/page.tsx";
 import { playSound } from "@/components/features/sounds/sound-effects.ts";
 import { ACCOUNT_COPY } from "@/copy/features/accounts/account.ts";
@@ -13,7 +13,10 @@ import { SOUNDS_COPY } from "@/copy/features/sounds/sounds.ts";
 import { effects, listenForSounds } from "../../../support/sound-test-kit.ts";
 import { chooseOption } from "../../../support/stable/combobox.browser.ts";
 import { named } from "../../../support/stable/named.ts";
-import { SIGNED_IN_USER, signInAs } from "../../auth/current-user-test-kit.ts";
+import {
+  SIGNED_IN_USER,
+  signInAs,
+} from "../../accounts/current-user-test-kit.ts";
 import { inPageFrame } from "../page-frame-test-kit.tsx";
 
 const actions = vi.hoisted(() => ({
@@ -21,10 +24,13 @@ const actions = vi.hoisted(() => ({
   signOutAction: vi.fn<typeof signOutAction>(),
   signOutEverywhereAction: vi.fn<typeof signOutEverywhereAction>(),
 }));
-vi.mock(import("@/actions/features/accounts/settings.ts"), () => actions);
+vi.mock(
+  import("@/actions/features/accounts/settings-actions.ts"),
+  () => actions,
+);
 vi.mock(
   import("@/server/features/accounts/current-user.ts"),
-  () => import("../../auth/current-user-test-kit.ts"),
+  () => import("../../accounts/current-user-test-kit.ts"),
 );
 
 describe("the Settings page", () => {
@@ -32,7 +38,7 @@ describe("the Settings page", () => {
     signInAs(SIGNED_IN_USER);
   });
 
-  test("use_case_choose_sounds", async () => {
+  test("one kind of sound can be turned off without the other, and the browser keeps the choice", async () => {
     const played = listenForSounds();
     const screen = await render(inPageFrame(await SettingsPage()));
 
@@ -66,7 +72,7 @@ describe("the Settings page", () => {
       .toBeChecked();
   });
 
-  test("use_case_set_time_zone", async () => {
+  test("the time zone field starts at the user's time zone and saves the one chosen", async () => {
     signInAs({ ...SIGNED_IN_USER, timeZone: "America/Chicago" });
     actions.setTimeZoneAction.mockResolvedValue({ kind: "saved" });
     await render(inPageFrame(await SettingsPage()));

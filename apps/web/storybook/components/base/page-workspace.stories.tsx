@@ -5,7 +5,6 @@ import preview from "../../../.storybook/preview.tsx";
 
 const meta = preview.meta({
   component: PageWorkspace,
-  tags: ["autodocs"],
   parameters: { layout: "fullscreen" },
   args: {
     children: (
@@ -25,10 +24,10 @@ const meta = preview.meta({
 
 export const NoInset = meta.story({});
 
-export const QuestInset = meta.story({
-  args: { inset: "quest" },
+export const PaddedInset = meta.story({
+  args: { inset: "padded" },
 });
 
-export const QuestInsetAboveDock = meta.story({
-  args: { as: "article", inset: "quest-above-dock" },
+export const PaddedInsetAboveDock = meta.story({
+  args: { as: "article", inset: "padded-above-dock" },
 });

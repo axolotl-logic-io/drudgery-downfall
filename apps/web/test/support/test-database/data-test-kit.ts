@@ -10,16 +10,16 @@ import { savePassage } from "@/server/features/passages/passage-writes.ts";
 import { writePassageContents } from "@/server/features/passages/task-writes.ts";
 import { getDb } from "@/server/shared/db/client.ts";
 import { grimoireOwnedBy } from "@/server/shared/db/owner-scope.ts";
-import { quests } from "@/server/shared/db/tables/grimoires.ts";
-import { createGrimoire } from "../grimoires/create-grimoire.ts";
+import { grimoires } from "@/server/shared/db/tables/grimoires.ts";
+import { createGrimoire } from "../grimoires/create-grimoire-test-kit.ts";
 import { requireTestCondition } from "../test-condition.ts";
 import { readTasksNow, startingPassages } from "./page-reads-test-kit.ts";
 
 interface TestData {
-  readonly quest: (name?: string, createdAt?: Date) => Promise<Grimoire>;
-  // A task at the end of the quest's Tasks list.
+  readonly grimoire: (name?: string, createdAt?: Date) => Promise<Grimoire>;
+  // A task at the end of the grimoire's Tasks passage.
   readonly task: (
-    quest: Grimoire,
+    grimoire: Grimoire,
     text: string,
     cadence?: Cadence,
   ) => Promise<Task>;
@@ -30,15 +30,15 @@ async function testGrimoire(
   name: string,
   createdAt: Date | undefined,
 ): Promise<Grimoire> {
-  const quest = await createGrimoire(owner, GRIMOIRE_NAME.parse(name));
+  const grimoire = await createGrimoire(owner, GRIMOIRE_NAME.parse(name));
   if (createdAt === undefined) {
-    return quest;
+    return grimoire;
   }
   await getDb()
-    .update(quests)
+    .update(grimoires)
     .set({ createdAt })
-    .where(and(eq(quests.id, quest.id), grimoireOwnedBy(owner)));
-  return { ...quest, createdAt };
+    .where(and(eq(grimoires.id, grimoire.id), grimoireOwnedBy(owner)));
+  return { ...grimoire, createdAt };
 }
 
 // The passage as saved, for a save that the grimoire must take.
@@ -47,43 +47,50 @@ async function savedPassage(
 ): Promise<Passage> {
   const passage = await savePassage(...save);
   requireTestCondition(
-    passage !== undefined && "id" in passage,
+    typeof passage === "object" && "id" in passage,
     "The passage was not saved",
   );
   return passage;
 }
 
 async function writeAndReadPassage(
-  ...[user, questId, listId, change]: Parameters<typeof writePassageContents>
+  ...[user, grimoireId, passageId, change]: Parameters<
+    typeof writePassageContents
+  >
 ): Promise<
   Awaited<ReturnType<typeof writePassageContents>> & {
-    readonly list?: {
+    readonly passage?: {
       readonly version: number;
       readonly tasks: readonly Task[];
     };
   }
 > {
-  const written = await writePassageContents(user, questId, listId, change);
-  if (written.result !== "saved") {
+  const written = await writePassageContents(
+    user,
+    grimoireId,
+    passageId,
+    change,
+  );
+  if (written.kind !== "saved") {
     return written;
   }
-  const tasks = await readTasksNow(user, questId, listId);
-  return { ...written, list: { version: written.version, tasks } };
+  const tasks = await readTasksNow(user, grimoireId, passageId);
+  return { ...written, passage: { version: written.version, tasks } };
 }
 
 async function testTask(
   owner: UserId,
-  quest: Grimoire,
+  grimoire: Grimoire,
   text: string,
   cadence?: Cadence,
 ): Promise<Task> {
-  const { tasks } = await startingPassages(owner, quest.id);
-  const { list } = await writeAndReadPassage(owner, quest.id, tasks.id, {
+  const { tasks } = await startingPassages(owner, grimoire.id);
+  const { passage } = await writeAndReadPassage(owner, grimoire.id, tasks.id, {
     kind: "add",
     text,
     cadence,
   });
-  const task = list?.tasks.at(-1);
+  const task = passage?.tasks.at(-1);
   if (task === undefined) {
     throw new Error("The task was not saved");
   }
@@ -92,10 +99,13 @@ async function testTask(
 
 function testData(user: User): TestData {
   return {
-    quest: (name?: string, createdAt?: Date): Promise<Grimoire> =>
-      testGrimoire(user.id, name ?? "Test quest", createdAt),
-    task: (quest: Grimoire, text: string, cadence?: Cadence): Promise<Task> =>
-      testTask(user.id, quest, text, cadence),
+    grimoire: (name?: string, createdAt?: Date): Promise<Grimoire> =>
+      testGrimoire(user.id, name ?? "Test grimoire", createdAt),
+    task: (
+      grimoire: Grimoire,
+      text: string,
+      cadence?: Cadence,
+    ): Promise<Task> => testTask(user.id, grimoire, text, cadence),
   };
 }
 

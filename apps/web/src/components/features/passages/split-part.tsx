@@ -5,13 +5,13 @@ import { Button } from "@/components/base/button.tsx";
 import { FIELD_CONTROL } from "@/components/base/field-control-classes.ts";
 import { Alert } from "@/components/base/form-message.tsx";
 import { mergeClasses } from "@/components/base/merge-classes.ts";
-import { TASK_LINE_MAX } from "@/constants/features/passages/passages.ts";
 import { PASSAGES_COPY } from "@/copy/features/passages/passages.ts";
 import { formatCount } from "@/copy/shared/count.ts";
 
 import type { Part } from "@/hooks/features/passages/use-split-parts.ts";
 
-const LINE_BREAK = /\r?\n/u;
+// The line breaks a task can't hold, with Windows' two characters as one.
+const LINE_BREAK = /\r\n|[\r\n\u2028\u2029]/u;
 
 // One part's number, field, problem and, beyond the first two, its remove
 // button.
@@ -71,13 +71,12 @@ function SplitPart({
       <input
         id={inputId}
         data-part={key}
-        className={mergeClasses("col-start-2 min-h-target", FIELD_CONTROL)}
+        className={mergeClasses("col-start-2", FIELD_CONTROL)}
         value={part.text}
         onChange={change}
         onPaste={paste}
         aria-invalid={part.problem !== undefined}
         aria-describedby={describedBy}
-        maxLength={TASK_LINE_MAX * 2}
         autoComplete="off"
         disabled={disabled}
       />

@@ -11,7 +11,7 @@ import {
   readStatement,
   readWhen,
 } from "@/server/shared/db/read-rows.ts";
-import { quests } from "@/server/shared/db/tables/grimoires.ts";
+import { grimoires } from "@/server/shared/db/tables/grimoires.ts";
 import { passages, tasks } from "@/server/shared/db/tables/passages.ts";
 import { testData } from "../../support/test-database/data-test-kit.ts";
 import { testUser } from "../../support/test-database/user-test-kit.ts";
@@ -23,29 +23,29 @@ describe("rows inside a row", () => {
     expect.hasAssertions();
 
     const data = testData(await testUser());
-    const quest = await data.quest("Cellar", CREATED_AT);
-    const first = await data.task(quest, "Sweep", "weekly");
-    const second = await data.task(quest, "Lock up");
-    const inQuest = eq(tasks.questId, quest.id);
+    const grimoire = await data.grimoire("Cellar", CREATED_AT);
+    const first = await data.task(grimoire, "Sweep", "weekly");
+    const second = await data.task(grimoire, "Lock up");
+    const inGrimoire = eq(tasks.grimoireId, grimoire.id);
     const plain = await getDb()
       .select(TASK_FIELDS)
       .from(tasks)
-      .where(inQuest)
+      .where(inGrimoire)
       .orderBy(tasks.position);
 
     const [read] = await getDb()
       .select({
         built: readRows(TASK_FIELDS, (select) =>
-          select.from(tasks).where(inQuest).orderBy(tasks.position),
+          select.from(tasks).where(inGrimoire).orderBy(tasks.position),
         ),
         written: readRowsSql(
           TASK_FIELDS,
           (columns) =>
-            sql`select ${columns} from ${tasks} where ${inQuest} order by ${tasks.position}`,
+            sql`select ${columns} from ${tasks} where ${inGrimoire} order by ${tasks.position}`,
         ),
       })
-      .from(quests)
-      .where(eq(quests.id, quest.id));
+      .from(grimoires)
+      .where(eq(grimoires.id, grimoire.id));
 
     expect(plain).toStrictEqual([first, second]);
     expect(read).toStrictEqual({ built: plain, written: plain });
@@ -55,29 +55,29 @@ describe("rows inside a row", () => {
     expect.hasAssertions();
 
     const data = testData(await testUser());
-    const quest = await data.quest("Attic", CREATED_AT);
-    const task = await data.task(quest, "Dust");
-    const inPassage = eq(tasks.listId, passages.id);
+    const grimoire = await data.grimoire("Attic", CREATED_AT);
+    const task = await data.task(grimoire, "Dust");
+    const inPassage = eq(tasks.passageId, passages.id);
     const passage = readObject({
       type: passages.type,
       tasks: readRows(TASK_FIELDS, (select) =>
         select.from(tasks).where(inPassage),
       ),
-      madeAt: quests.createdAt,
+      madeAt: grimoires.createdAt,
     });
     const fields = {
       ...PASSAGE_FIELDS,
       found: readWhen(sql`${passages.type} = 'task'`, passage),
       left: readWhen(sql`${passages.type} = 'essay'`, passage),
-      noDate: orNull(sql`null::timestamptz`.mapWith(quests.createdAt)),
-      date: orNull(quests.createdAt),
+      noDate: orNull(sql`null::timestamptz`.mapWith(grimoires.createdAt)),
+      date: orNull(grimoires.createdAt),
     } as const;
 
     const [row, ...others] = await readStatement(
       getDb(),
       fields,
       (columns) => sql`select ${columns} from ${passages}
-        join ${quests} on ${quests.id} = ${passages.questId}
+        join ${grimoires} on ${grimoires.id} = ${passages.grimoireId}
         where exists (select from ${tasks} where ${inPassage} and ${tasks.id} = ${task.id})`,
     );
 
@@ -94,13 +94,16 @@ describe("rows inside a row", () => {
   test("are an empty list when the query finds none", async () => {
     expect.hasAssertions();
 
-    const quest = await testData(await testUser()).quest();
+    const grimoire = await testData(await testUser()).grimoire();
     const none = readRows(TASK_FIELDS, (select) =>
       select.from(tasks).where(sql`false`),
     );
 
     await expect(
-      getDb().select({ none }).from(quests).where(eq(quests.id, quest.id)),
+      getDb()
+        .select({ none })
+        .from(grimoires)
+        .where(eq(grimoires.id, grimoire.id)),
     ).resolves.toStrictEqual([{ none: [] }]);
   });
 });

@@ -9,7 +9,6 @@ import preview from "../../../.storybook/preview.tsx";
 
 const meta = preview.meta({
   component: AddBox,
-  tags: ["autodocs"],
 });
 
 export const TaskRow = meta.story({

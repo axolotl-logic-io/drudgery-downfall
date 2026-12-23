@@ -9,7 +9,7 @@ const TONES = {
   pending: "border border-line border-dashed text-muted",
 };
 
-export function Seal({
+function Seal({
   compact = false,
   tone = "filled",
   resting = false,
@@ -35,3 +35,5 @@ export function Seal({
     </span>
   );
 }
+
+export { Seal };

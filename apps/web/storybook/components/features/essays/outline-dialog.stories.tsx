@@ -1,5 +1,6 @@
 import { fn } from "storybook/test";
 import { OutlineDialog } from "@/components/features/essays/outline-dialog.tsx";
+import { ESSAY_COPY } from "@/copy/features/essays/essay.ts";
 import preview from "../../../../.storybook/preview.tsx";
 import {
   CURRENT_ID,
@@ -9,15 +10,14 @@ import {
 
 const meta = preview.meta({
   component: OutlineDialog,
-  tags: ["autodocs"],
   args: {
     mode: { kind: "section", after: CURRENT_ID },
     nodes: NODES,
     busy: false,
-    problem: "",
-    close: fn(),
-    submit: fn(),
-    restoreFocus: () => true,
+    problem: undefined,
+    onClose: fn(),
+    onSave: fn(),
+    finalFocus: () => true,
   },
 });
 
@@ -32,5 +32,5 @@ export const Move = meta.story({
 });
 
 export const WithProblem = meta.story({
-  args: { problem: "A section can't move inside itself." },
+  args: { problem: ESSAY_COPY.cycle },
 });

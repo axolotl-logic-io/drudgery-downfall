@@ -1,5 +1,8 @@
 // The pinned-version check the local database scripts and the test setup
-// make on each connection, against the Compose files' own versions.
+// make on each connection, against the Compose files' own versions, and the
+// arguments db:up refuses.
+import process from "node:process";
+import { fileURLToPath } from "node:url";
 import { describe, expect, it as test } from "vitest";
 import {
   type DatabaseRole,
@@ -9,6 +12,11 @@ import {
   databaseServers,
   pinnedVersionProblem,
 } from "../../../../scripts/db/servers.ts";
+import { subprocesses } from "../../../support/subprocess-test-kit.mts";
+
+const DATABASE_UP = fileURLToPath(
+  new URL("../../../../scripts/db/up.ts", import.meta.url),
+);
 
 const STAND_IN_VERSION = "17.12";
 const ROLES: readonly DatabaseRole[] = ["dev", "server", "system"];
@@ -53,4 +61,21 @@ describe("the pinned server version check", () => {
       pinnedVersionProblem("postgres://127.0.0.1:6543/elsewhere", "16.4"),
     ).toBeUndefined();
   });
+});
+
+test("db:up says how to run it and exits 2 when it gets an argument", async () => {
+  const run = await subprocesses().run(
+    process.execPath,
+    [
+      // The site's package has no "type", so Node warns when it loads its
+      // scripts.
+      "--disable-warning=MODULE_TYPELESS_PACKAGE_JSON",
+      DATABASE_UP,
+      "extra",
+    ],
+    { allowFailure: true },
+  );
+
+  expect(run.stderr).toBe("Usage: mise run //apps/web:db:up\n");
+  expect(run.status).toBe(2);
 });

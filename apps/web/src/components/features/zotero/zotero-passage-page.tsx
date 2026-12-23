@@ -14,44 +14,44 @@ import {
   PassageHeader,
 } from "@/components/features/passages/passage-heading.tsx";
 import { PassageSettings } from "@/components/features/passages/passage-settings.tsx";
+import { ReconnectForm } from "@/components/features/zotero/reconnect-form.tsx";
 import {
   splitReferences,
   withReferenceChange,
 } from "@/components/features/zotero/reference-view.ts";
+import { ZoteroFilterMenu } from "@/components/features/zotero/zotero-filters.tsx";
+import { ZoteroReferences } from "@/components/features/zotero/zotero-references.tsx";
 import { ZOTERO_COPY } from "@/copy/features/zotero/zotero.ts";
 import type { ZoteroPassage } from "@/domain/features/zotero/zotero-passage.ts";
 import type { GrimoireId } from "@/domain/shared/ids.ts";
 import { useRequest } from "@/hooks/shared/use-request.ts";
-import { ReconnectForm } from "./reconnect-form.tsx";
-import { ZoteroFilterMenu } from "./zotero-filters.tsx";
-import { ZoteroReferences } from "./zotero-references.tsx";
 
 const COPY: typeof ZOTERO_COPY.list = ZOTERO_COPY.list;
 
 // The last successful sync time. The owner also sees the Sync button.
 function SyncBar({
-  questId,
+  grimoireId,
   zotero,
   owner,
 }: {
-  readonly questId: GrimoireId;
+  readonly grimoireId: GrimoireId;
   readonly zotero: ZoteroPassage;
   readonly owner: boolean;
 }): JSX.Element {
   const { busy: syncing, request } = useRequest(
     ZOTERO_COPY.problems["zotero-unavailable"],
   );
-  const { list } = zotero;
+  const { passage } = zotero;
   function sync(): void {
     reportAsyncEventFailure(
-      request(() => syncZoteroPassageAction(questId, list.id)),
+      request(() => syncZoteroPassageAction(grimoireId, passage.id)),
     );
   }
   const label: string = syncing ? COPY.syncing : COPY.sync;
   return (
     <div className="flex flex-wrap items-center gap-3">
       {owner === true && (
-        <Button onClick={sync} disabled={syncing} busy={syncing}>
+        <Button onClick={sync} busy={syncing}>
           {label}
         </Button>
       )}
@@ -66,15 +66,15 @@ function SyncBar({
 // How the last sync went, why the collection can't be reached, and for the
 // owner, the way to reconnect.
 function PassageNotices({
-  questId,
+  grimoireId,
   zotero,
   owner,
 }: {
-  readonly questId: GrimoireId;
+  readonly grimoireId: GrimoireId;
   readonly zotero: ZoteroPassage;
   readonly owner: boolean;
 }): JSX.Element {
-  const { unavailable, lastSync, list } = zotero;
+  const { unavailable, lastSync, passage } = zotero;
   const summary: string =
     lastSync.kind === "failed"
       ? `${COPY.failed} ${ZOTERO_COPY.problems[lastSync.problem]}`
@@ -90,8 +90,8 @@ function PassageNotices({
       )}
       {reconnect === true && (
         <ReconnectForm
-          questId={questId}
-          section={list.id}
+          grimoireId={grimoireId}
+          section={passage.id}
           label={ZOTERO_COPY.setup.connect}
         />
       )}
@@ -100,17 +100,17 @@ function PassageNotices({
 }
 
 // A Zotero List passage on its own page, under its name in the header: the
-// list's size, and for the quest's owner its settings and Sync;
-// then the last sync, a search field, with the Filter menu when the list is
-// checkable, and the references in the list's order.
+// passage's size, and for the grimoire's owner its settings and Sync;
+// then the last sync, a search field, with the Filter menu when the passage is
+// checkable, and the references in the passage's order.
 function ZoteroPassagePage({
-  questId,
+  grimoireId,
   zotero,
   owner,
 }: {
-  readonly questId: GrimoireId;
+  readonly grimoireId: GrimoireId;
   readonly zotero: ZoteroPassage;
-  // Whether the viewer owns the quest.
+  // Whether the viewer owns the grimoire.
   readonly owner: boolean;
 }): JSX.Element {
   const [search, setSearch] = useState("");
@@ -118,7 +118,7 @@ function ZoteroPassagePage({
   function clearFilter(): void {
     setFilter(false);
   }
-  const { list, checkable } = zotero;
+  const { passage, checkable } = zotero;
   const hideChecked = checkable && filter;
   const [references, showChange] = useOptimistic(
     zotero.references,
@@ -128,17 +128,17 @@ function ZoteroPassagePage({
   const { empty: ownerEmpty, emptyShared } = COPY;
   const empty: string = owner ? ownerEmpty : emptyShared;
   return (
-    <PageWorkspace inset="quest" gap={4} className="list-page">
+    <PageWorkspace inset="padded" gap={4}>
       <PassageHeader
         count={COPY.count(open.length)}
         actions={
           owner === true && (
-            <PassageSettings questId={questId} zotero={zotero} />
+            <PassageSettings grimoireId={grimoireId} zotero={zotero} />
           )
         }
       />
-      <SyncBar questId={questId} zotero={zotero} owner={owner} />
-      <PassageNotices questId={questId} zotero={zotero} owner={owner} />
+      <SyncBar grimoireId={grimoireId} zotero={zotero} owner={owner} />
+      <PassageNotices grimoireId={grimoireId} zotero={zotero} owner={owner} />
       <div className="@container flex items-center gap-2">
         <SearchField
           label={COPY.search}
@@ -151,9 +151,9 @@ function ZoteroPassagePage({
       </div>
       {zotero.references.length === 0 && <PassageEmpty>{empty}</PassageEmpty>}
       <ZoteroReferences
-        questId={questId}
-        listId={list.id}
-        label={list.name}
+        grimoireId={grimoireId}
+        passageId={passage.id}
+        label={passage.name}
         references={references}
         showChange={showChange}
         checkable={checkable}

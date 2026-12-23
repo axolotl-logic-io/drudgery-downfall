@@ -21,28 +21,28 @@ const TAB_STYLE = {
 type TabStyle = keyof typeof TAB_STYLE;
 
 function TabList({
-  appearance,
+  variant,
   className,
   ...props
 }: Omit<Tabs.List.Props, "className"> & {
-  readonly appearance: TabStyle;
+  readonly variant: TabStyle;
   readonly className?: string;
 }): JSX.Element {
   return (
     <Tabs.List
       {...props}
       activateOnFocus={true}
-      className={mergeClasses(TAB_LIST, LIST_STYLE[appearance], className)}
+      className={mergeClasses(TAB_LIST, LIST_STYLE[variant], className)}
     />
   );
 }
 
 function Tab({
-  appearance,
+  variant,
   className,
   ...props
 }: Omit<Tabs.Tab.Props, "className"> & {
-  readonly appearance: TabStyle;
+  readonly variant: TabStyle;
   readonly className?: string;
 }): JSX.Element {
   return (
@@ -51,7 +51,7 @@ function Tab({
       className={mergeClasses(
         BUTTON_BASE,
         "min-w-0 px-1 font-medium",
-        TAB_STYLE[appearance],
+        TAB_STYLE[variant],
         className,
       )}
     />

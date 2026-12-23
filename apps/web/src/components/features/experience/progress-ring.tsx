@@ -11,7 +11,7 @@ const RING_CENTRE: number = RING_VIEW / 2;
 
 // Visible progress for the header and Profile. Each caller supplies the
 // accessible description and the space for its circle number.
-export function ProgressRing({
+function ProgressRing({
   experience,
 }: {
   readonly experience: Experience;
@@ -35,3 +35,5 @@ export function ProgressRing({
     </svg>
   );
 }
+
+export { ProgressRing };

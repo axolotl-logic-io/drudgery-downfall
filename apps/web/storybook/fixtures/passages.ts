@@ -98,12 +98,17 @@ const MOVE_GRIMOIRES: readonly MoveGrimoire[] = [
 const STREAK_PASSAGES: StreakTaskPassages = {
   choices: [
     {
-      questId: THESIS_ID,
+      grimoireId: THESIS_ID,
       grimoireName: "Thesis",
       id: TASKS.id,
       name: TASKS.name,
     },
-    { questId: LIFE_ID, grimoireName: "Life", id: INBOX.id, name: INBOX.name },
+    {
+      grimoireId: LIFE_ID,
+      grimoireName: "Life",
+      id: INBOX.id,
+      name: INBOX.name,
+    },
   ],
   defaults: { daily: TASKS.id },
 };

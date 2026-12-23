@@ -5,18 +5,17 @@ import { GRIMOIRE_OVERVIEW_COPY } from "@/copy/features/grimoires/grimoire-overv
 import { ZOTERO_COPY } from "@/copy/features/zotero/zotero.ts";
 import { grimoirePath } from "@/util/features/grimoires/grimoire-path.ts";
 import preview from "../../../../.storybook/preview.tsx";
-import { POPULATED_ZOTERO, QUEST_ID } from "../../../fixtures/zotero.ts";
+import { GRIMOIRE, POPULATED_ZOTERO } from "../../../fixtures/zotero.ts";
 
-const { list, references }: typeof POPULATED_ZOTERO = POPULATED_ZOTERO;
+const { passage, references }: typeof POPULATED_ZOTERO = POPULATED_ZOTERO;
 
 // A Zotero List pinned to its grimoire's overview.
 const meta = preview.meta({
   component: PinnedZoteroReferences,
-  tags: ["autodocs"],
   args: {
-    list,
+    passage,
     references,
-    href: grimoirePath(QUEST_ID, list.id),
+    href: grimoirePath(GRIMOIRE, passage.id),
     onPin: fn(),
   },
 });

@@ -1,31 +1,24 @@
 "use client";
 
-import { type ChangeEvent, type JSX, useEffect, useRef, useState } from "react";
-import { continueSignInAction } from "@/actions/features/accounts/continue-sign-in.ts";
+import { type ChangeEvent, type JSX, useRef, useState } from "react";
+import { continueSignInAction } from "@/actions/features/accounts/continue-sign-in-action.ts";
 import { Button } from "@/components/base/button.tsx";
 import { TextField } from "@/components/base/field.tsx";
 import { Alert } from "@/components/base/form-message.tsx";
 import { Stack } from "@/components/base/stack.tsx";
 import { TimeZoneField } from "@/components/features/accounts/time-zone-field.tsx";
-import { USER_NAME_MAX_LENGTH } from "@/constants/features/accounts/accounts.ts";
+import { USER_NAME_MAX } from "@/constants/features/accounts/accounts.ts";
 import { SIGN_IN_DESTINATION_PARAMETER } from "@/constants/shared/routes.ts";
 import { ACCOUNT_COPY } from "@/copy/features/accounts/account.ts";
 import { LINK_PAGE_COPY } from "@/copy/features/accounts/login.ts";
 import type { FormState } from "@/domain/shared/form-state.ts";
 import { useFormAction } from "@/hooks/shared/use-form-action.ts";
+import { useNextFocus } from "@/hooks/shared/use-next-focus.ts";
 
 type ContinueState = FormState<never, "invalid" | "error">;
 
 const IDLE: ContinueState = { kind: "idle" };
-function continueSignIn(
-  _previous: ContinueState,
-  form: FormData,
-): Promise<ContinueState> {
-  return continueSignInAction(form);
-}
-function continueFailed(): ContinueState {
-  return { kind: "error", message: LINK_PAGE_COPY.continueFailed };
-}
+
 function ContinueForm({
   token,
   destination,
@@ -42,19 +35,31 @@ function ContinueForm({
   function changeName(event: ChangeEvent<HTMLInputElement>): void {
     setName(event.currentTarget.value);
   }
-  const { state, form, pending } = useFormAction(
+  const nameRef = useRef<HTMLInputElement>(null);
+  const continueRef = useRef<HTMLButtonElement>(null);
+  const focusNext = useNextFocus();
+  // Continue is disabled while it runs, which drops its focus. A refused name
+  // takes focus, so its error, which describes the field, is read; otherwise
+  // Continue takes it back.
+  async function continueSignIn(
+    _previous: ContinueState,
+    sent: FormData,
+  ): Promise<ContinueState> {
+    const result = await continueSignInAction(sent);
+    focusNext(() =>
+      result.kind === "invalid" ? nameRef.current : continueRef.current,
+    );
+    return result;
+  }
+  function continueFailed(): ContinueState {
+    focusNext(() => continueRef.current);
+    return { kind: "error", message: LINK_PAGE_COPY.continueFailed };
+  }
+  const { state, form, busy } = useFormAction(
     continueSignIn,
     IDLE,
     continueFailed,
   );
-  const nameRef = useRef<HTMLInputElement>(null);
-  // Continue is disabled while it runs, which drops its focus; a refused
-  // name takes focus, so its error, which describes the field, is read.
-  useEffect(() => {
-    if (state.kind === "invalid") {
-      nameRef.current?.focus();
-    }
-  }, [state]);
   const error: string | undefined =
     state.kind === "invalid" ? state.message : undefined;
   return (
@@ -76,13 +81,13 @@ function ContinueForm({
           onChange={changeName}
           autoComplete="name"
           required={true}
-          maxLength={USER_NAME_MAX_LENGTH}
+          maxLength={USER_NAME_MAX}
           error={error}
         />
       )}
       {signup === true && <TimeZoneField choices={timeZones} />}
       {state.kind === "error" && <Alert>{state.message}</Alert>}
-      <Button type="submit" busy={pending} disabled={pending}>
+      <Button ref={continueRef} type="submit" busy={busy}>
         {LINK_PAGE_COPY.continue}
       </Button>
     </Stack>

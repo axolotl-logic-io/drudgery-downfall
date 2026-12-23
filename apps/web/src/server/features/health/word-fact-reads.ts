@@ -25,10 +25,10 @@ import {
 import { essayWordChanges } from "@/server/shared/db/tables/essays.ts";
 import { passages } from "@/server/shared/db/tables/passages.ts";
 
-const QUEST: typeof OPEN_GRIMOIRES.columns = OPEN_GRIMOIRES.columns;
+const GRIMOIRE: typeof OPEN_GRIMOIRES.columns = OPEN_GRIMOIRES.columns;
 
-// Each paragraph's change, with its quest's day. The paragraphs that one save
-// changed share a change number.
+// Each paragraph's change, with its grimoire's day. The paragraphs that one
+// save changed share a change number.
 const CHANGE_FIELDS = {
   id: essayWordChanges.id,
   essay: essayWordChanges.essayId,
@@ -37,8 +37,8 @@ const CHANGE_FIELDS = {
   kind: essayWordChanges.kind,
   endsChange: essayWordChanges.endsChange,
   delta: sql`${essayWordChanges.wordsAfter} - ${essayWordChanges.wordsBefore}`,
-  active: sql<boolean>`${QUEST.status} = 'active'`,
-  day: dateInTimeZone(sql`${essayWordChanges.at}`, QUEST.timeZone),
+  active: sql<boolean>`${GRIMOIRE.status} = 'active'`,
+  day: dateInTimeZone(sql`${essayWordChanges.at}`, GRIMOIRE.timeZone),
   change: sql`count(*) filter (where ${essayWordChanges.endsChange}) over (
     partition by ${essayWordChanges.essayId} order by ${essayWordChanges.id}
     rows between unbounded preceding and 1 preceding
@@ -88,7 +88,7 @@ const WORD_GAIN_PARTS: readonly WithSubquery[] = [
     select
       .from(essayWordChanges)
       .innerJoin(passages, eq(passages.id, essayWordChanges.essayId))
-      .innerJoin(OPEN_GRIMOIRES.table, eq(passages.questId, QUEST.id))
+      .innerJoin(OPEN_GRIMOIRES.table, eq(passages.grimoireId, GRIMOIRE.id))
       .where(
         and(
           lte(essayWordChanges.at, ME.only.now),
@@ -99,7 +99,7 @@ const WORD_GAIN_PARTS: readonly WithSubquery[] = [
               .from(passages)
               .where(
                 and(
-                  inOpenGrimoire(passages.questId),
+                  inOpenGrimoire(passages.grimoireId),
                   eq(passages.type, "essay"),
                 ),
               ),
@@ -124,8 +124,8 @@ const WORD_GAIN_PARTS: readonly WithSubquery[] = [
   GAINS.as((select) => select.from(SAVES.table)),
 ];
 
-// One save of an essay and the words it gained. active is whether the
-// essay's quest is.
+// One save of an essay and the words it gained. active is whether the essay's
+// grimoire is.
 const WORD_FIELDS = {
   essay: GAINS.columns.essay,
   at: GAINS.columns.at,
@@ -133,7 +133,7 @@ const WORD_FIELDS = {
   active: GAINS.columns.active,
 } as const;
 
-// The user's saves that gained words, in essays of quests open to them.
+// The user's saves that gained words, in essays of grimoires open to them.
 function wordsColumn(user: UserId): SQL<readonly EssayWords[]> {
   const { id, userId, kind, delta, words } = GAINS.columns;
   return readRows(WORD_FIELDS, (select) =>

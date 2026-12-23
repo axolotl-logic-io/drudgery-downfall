@@ -1,9 +1,16 @@
 "use client";
 
-import { type JSX, type MouseEvent, useRef, useState } from "react";
+import {
+  type JSX,
+  type MouseEvent,
+  useCallback,
+  useRef,
+  useState,
+} from "react";
 import { saveEssayNoteAction } from "@/actions/features/essays/essay-actions.ts";
 import { reportAsyncEventFailure } from "@/components/base/async-event.ts";
 import { Button } from "@/components/base/button.tsx";
+import { EmptyText } from "@/components/base/form-message.tsx";
 import { LocalTime } from "@/components/base/local-time.tsx";
 import { NoteEditor } from "@/components/features/notes/note-editor.tsx";
 import {
@@ -14,10 +21,15 @@ import {
 import { NOTE_MAX } from "@/constants/features/notes/notes.ts";
 import { ESSAY_COPY } from "@/copy/features/essays/essay.ts";
 import type { EssayAddress } from "@/domain/features/essays/essay-address.ts";
-import type { EssayNote } from "@/domain/features/essays/essay-note.ts";
+import type {
+  EssayNote,
+  RemovedNote,
+} from "@/domain/features/essays/essay-note.ts";
 import type { ActionResult } from "@/domain/shared/action-result.ts";
 import { useNextFocus } from "@/hooks/shared/use-next-focus.ts";
+import { useNotification } from "@/hooks/shared/use-notification.ts";
 import { useRequest } from "@/hooks/shared/use-request.ts";
+import { noteExcerpt } from "@/util/features/notes/note-excerpt.ts";
 
 const COPY: typeof ESSAY_COPY.notes = ESSAY_COPY.notes;
 
@@ -25,7 +37,7 @@ const COPY: typeof ESSAY_COPY.notes = ESSAY_COPY.notes;
 const ADD = "add";
 
 // The Notes tab of an essay's grimoire panel: the essay's notes, newest
-// first, with Add a note, Edit and Delete.
+// first, with Add a note, Edit and Remove. A removal offers Undo.
 function EssayNotes({
   address,
   notes,
@@ -36,9 +48,17 @@ function EssayNotes({
   const [editor, setEditor] = useState<EssayNote | "new" | undefined>(
     undefined,
   );
-  const { busy: deleting, request } = useRequest(COPY.failed);
+  const show = useNotification();
+  const report = useCallback(
+    (problem: string | undefined): void => {
+      show(problem, { error: true });
+    },
+    [show],
+  );
+  const { busy: removing, request } = useRequest(COPY.removeFailed, report);
+  const { request: requestUndo } = useRequest(COPY.restoreFailed, report);
   const rootRef = useRef<HTMLDivElement>(null);
-  const busy = editor !== undefined || deleting;
+  const busy = editor !== undefined || removing;
   const focusNext = useNextFocus(!busy);
   // The focus lost with an editor or a note goes to a note's Edit, by the
   // note's id, or to Add a note.
@@ -56,16 +76,30 @@ function EssayNotes({
     refocus(ADD);
     setEditor(undefined);
   }
-  function save(text: string): Promise<ActionResult> {
+  async function save(text: string): Promise<ActionResult> {
     let id: string | undefined;
+    let message: string = COPY.added;
     if (editor !== undefined && editor !== "new") {
       ({ id } = editor);
+      message = COPY.saved;
     }
-    return saveEssayNoteAction({ ...address, id, text });
+    show(undefined);
+    const result = await saveEssayNoteAction({ ...address, id, text });
+    if (result.kind === "saved") {
+      show(message);
+    }
+    return result;
   }
   function edit(event: MouseEvent<HTMLButtonElement>): void {
     const { note } = event.currentTarget.dataset;
     setEditor(notes.find(({ id }) => id === note));
+  }
+  async function restoreNote(undo: RemovedNote): Promise<ActionResult> {
+    const result = await saveEssayNoteAction({ ...address, undo });
+    if (result.kind === "saved") {
+      show(COPY.restored);
+    }
+    return result;
   }
   function remove(event: MouseEvent<HTMLButtonElement>): void {
     const { note: id } = event.currentTarget.dataset;
@@ -80,6 +114,17 @@ function EssayNotes({
         });
         if (result.kind === "saved") {
           refocus((notes[at + 1] ?? notes[at - 1])?.id ?? ADD);
+          const { undo } = result;
+          show(
+            COPY.removed,
+            undo && {
+              action: {
+                label: ESSAY_COPY.undo,
+                run: (): Promise<boolean> =>
+                  requestUndo(() => restoreNote(undo)),
+              },
+            },
+          );
         }
         return result;
       }),
@@ -91,7 +136,7 @@ function EssayNotes({
         initial={initial}
         label={COPY.field}
         onSave={save}
-        onDone={stop}
+        onClose={stop}
         copy={COPY}
         maxLength={NOTE_MAX}
       />
@@ -101,6 +146,7 @@ function EssayNotes({
     if (editor !== undefined && editor !== "new" && editor.id === note.id) {
       return <NoteEntry key={note.id}>{form(note.text)}</NoteEntry>;
     }
+    const excerpt = noteExcerpt(note.text);
     return (
       <NoteEntry key={note.id}>
         <NoteBody
@@ -112,7 +158,7 @@ function EssayNotes({
                 variant="link"
                 size="sm"
                 onClick={edit}
-                aria-label={COPY.edit}
+                aria-label={COPY.editNote(excerpt)}
                 data-note={note.id}
                 disabled={busy}
               >
@@ -120,13 +166,14 @@ function EssayNotes({
               </Button>
               <Button
                 variant="link"
+                tone="danger"
                 size="sm"
                 onClick={remove}
-                aria-label={COPY.delete}
+                aria-label={COPY.removeNote(excerpt)}
                 data-note={note.id}
                 disabled={busy}
               >
-                {COPY.delete}
+                {COPY.remove}
               </Button>
             </>
           }
@@ -153,7 +200,7 @@ function EssayNotes({
     notes.length > 0 ? (
       <NoteList aria-label={COPY.heading}>{notes.map(row)}</NoteList>
     ) : (
-      <p className="text-muted">{COPY.empty}</p>
+      <EmptyText>{COPY.empty}</EmptyText>
     );
   return (
     <div className="grid min-w-0 gap-4" ref={rootRef}>

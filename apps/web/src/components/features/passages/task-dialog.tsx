@@ -1,7 +1,8 @@
 "use client";
 
 import { type JSX, type RefObject, useCallback } from "react";
-import type { EditorOptions } from "@/components/features/passages/editable-list-contract.ts";
+import type { EditorOptions } from "@/components/features/passages/editor-options.ts";
+import { TaskComposer } from "@/components/features/passages/task-composer.tsx";
 import type {
   Refuse,
   TaskDraft,
@@ -11,14 +12,12 @@ import {
   validateNewText,
 } from "@/components/features/passages/task-editor.ts";
 import { GRIMOIRE_OVERVIEW_COPY } from "@/copy/features/grimoires/grimoire-overview.ts";
-import { EDITABLE_LIST_COPY } from "@/copy/features/passages/editable-list.ts";
 import { PASSAGES_COPY } from "@/copy/features/passages/passages.ts";
+import { TASK_EDIT_COPY } from "@/copy/features/passages/task-edit.ts";
 import type { Passage } from "@/domain/features/passages/passage.ts";
 import type { Task, TaskChange } from "@/domain/features/passages/task.ts";
 import type { Cadence } from "@/domain/features/streaks/streaks.ts";
 import type { PassageChanges } from "@/hooks/features/passages/use-passage-changes.ts";
-
-import { TaskComposer } from "./task-composer.tsx";
 
 const ADD_COPY: typeof GRIMOIRE_OVERVIEW_COPY.adder =
   GRIMOIRE_OVERVIEW_COPY.adder;
@@ -27,39 +26,39 @@ type TaskDialogChoice =
   | { readonly kind: "add" }
   | {
       readonly kind: "edit";
-      readonly item: Task;
+      readonly task: Task;
       readonly opener: HTMLElement;
     };
 
-// A refusal stays in the scroll's dialog. A successful mutation
-// publishes its feedback and Undo through the scroll's action.
+// A refusal stays in the passage's dialog. A successful mutation publishes its
+// feedback and Undo through the passage's action.
 function TaskDialog({
   choice,
-  list,
+  passage,
   contents,
-  run,
+  onSave,
   fallback,
   onClose,
 }: {
   readonly choice: TaskDialogChoice;
-  readonly list: Passage;
+  readonly passage: Passage;
   readonly contents: readonly Task[];
-  readonly run: PassageChanges["runOn"];
+  readonly onSave: PassageChanges["runOn"];
   readonly fallback: RefObject<HTMLElement | null>;
   readonly onClose: () => void;
 }): JSX.Element {
-  const { id, type, name } = list;
+  const { id, type, name } = passage;
   let title = GRIMOIRE_OVERVIEW_COPY.addTo(name);
   let initial = "";
   let submitLabel: string = ADD_COPY.add;
-  let pending: string = ADD_COPY.adding;
+  let busyLabel: string = ADD_COPY.adding;
   let initialCadence: Cadence | undefined;
   if (choice.kind === "edit") {
     ({ label: title, save: submitLabel } = TASK_EDITOR);
-    initial = choice.item.text;
-    pending = EDITABLE_LIST_COPY.saving;
-    if (type === "task" && choice.item.recurring) {
-      initialCadence = choice.item.cadence;
+    initial = choice.task.text;
+    busyLabel = TASK_EDIT_COPY.saving;
+    if (type === "task" && choice.task.recurring) {
+      initialCadence = choice.task.cadence;
     }
   }
 
@@ -71,12 +70,12 @@ function TaskDialog({
       let change: TaskChange;
       if (choice.kind === "edit") {
         const hasCadenceChanged = type === "task" && cadence !== initialCadence;
-        if (text === choice.item.text && !hasCadenceChanged) {
+        if (text === choice.task.text && !hasCadenceChanged) {
           return Promise.resolve(true);
         }
         change = {
           kind: "edit",
-          id: choice.item.id,
+          id: choice.task.id,
           text,
           ...(hasCadenceChanged && { cadence: cadence ?? null }),
         };
@@ -87,9 +86,9 @@ function TaskDialog({
           ...(cadence !== undefined && { cadence }),
         };
       }
-      return run({ id, type }, change, { formProblem: refuse });
+      return onSave({ id, type }, change, { formProblem: refuse });
     },
-    [choice, id, initialCadence, run, type],
+    [choice, id, initialCadence, onSave, type],
   );
   const closed = useCallback((): false => {
     if (choice.kind === "edit" && choice.opener.isConnected) {
@@ -104,20 +103,20 @@ function TaskDialog({
   return (
     <TaskComposer
       initial={initial}
-      field={{ label: ADD_COPY.text, maxLength: TASK_EDITOR.maxLength }}
+      field={{ label: ADD_COPY.text }}
       validate={validate}
-      save={save}
+      onSave={save}
       defaultCadence={initialCadence}
       offerCadence={type === "task"}
       dialog={{
         cancelLabel: PASSAGES_COPY.cancel,
         submitLabel,
-        pending,
+        busyLabel,
         title,
         closeLabel: PASSAGES_COPY.close,
         trigger: null,
         initiallyOpen: true,
-        onCloseAutoFocus: closed,
+        finalFocus: closed,
       }}
     />
   );

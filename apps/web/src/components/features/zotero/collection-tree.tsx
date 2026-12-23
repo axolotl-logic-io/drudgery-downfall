@@ -1,4 +1,5 @@
-import type { JSX } from "react";
+import { type JSX, useId } from "react";
+import { ChoiceInput } from "@/components/base/choice-input.tsx";
 import { mergeClasses } from "@/components/base/merge-classes.ts";
 import { ZOTERO_COPY } from "@/copy/features/zotero/zotero.ts";
 import { formatCount } from "@/copy/shared/count.ts";
@@ -15,6 +16,7 @@ function CollectionTree({
   readonly nodes: readonly CollectionNode[];
   readonly chosen: string | undefined;
 }): JSX.Element {
+  const treeId = useId();
   return (
     <ul
       className={mergeClasses(
@@ -24,9 +26,12 @@ function CollectionTree({
     >
       {nodes.map((node) => (
         <li key={node.key}>
-          <label className="relative flex min-h-9 cursor-pointer items-center gap-2 rounded-control px-3 py-1 has-checked:bg-secondary-surface has-checked:font-semibold has-checked:before:absolute has-checked:before:start-1 has-checked:before:size-rule-mark has-checked:before:rotate-45 has-checked:before:bg-header-gold pointer-coarse:min-h-target">
-            <input
-              className="m-0 grid size-3.5 shrink-0 appearance-none place-items-center rounded-full border border-line bg-field checked:before:size-2 checked:before:rounded-full checked:before:bg-primary forced-colors:appearance-auto forced-colors:checked:before:content-none"
+          <label
+            htmlFor={`${treeId}-${node.key}`}
+            className="relative flex min-h-target cursor-pointer items-center gap-2 rounded-control px-3 py-1 has-checked:bg-secondary-surface has-checked:font-semibold has-checked:before:absolute has-checked:before:inset-s-1 has-checked:before:size-rule-mark has-checked:before:rotate-45 has-checked:before:bg-header-gold"
+          >
+            <ChoiceInput
+              id={`${treeId}-${node.key}`}
               type="radio"
               name="collectionKey"
               value={node.key}

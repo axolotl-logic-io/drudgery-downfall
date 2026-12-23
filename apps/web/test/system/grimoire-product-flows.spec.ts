@@ -1,7 +1,6 @@
 import { expect, type Locator, type Page } from "@playwright/test";
 import { LINK_PAGE_COPY } from "@/copy/features/accounts/login.ts";
 import { GRIMOIRE_MEMBERS_COPY } from "@/copy/features/grimoires/grimoire-members.ts";
-import { GRIMOIRE_STATUS_COPY } from "@/copy/features/grimoires/grimoire-status.ts";
 import { GRIMOIRE_COPY } from "@/copy/features/grimoires/grimoires.ts";
 import { PASSAGES_COPY } from "@/copy/features/passages/passages.ts";
 import { QUICK_ADD_COPY } from "@/copy/features/quick-add/quick-add.ts";
@@ -21,35 +20,38 @@ import {
   select,
 } from "../support/stable/playwright.ts";
 import { savedPassage } from "../support/test-database/data-test-kit.ts";
-import { signInLinkIn, waitForEmailsTo } from "./outbox.ts";
+import { signInLinkIn, waitForEmailsTo } from "./outbox-test-kit.ts";
 
-// The name link of the quest Overview's pinned Tasks list.
+// The name link of the grimoire Overview's pinned Tasks passage.
 function tasksLink(page: Page): Locator {
   return page
     .getByRole(...named("region", PASSAGES_COPY.kinds.task))
     .getByRole(...named("link", PASSAGES_COPY.kinds.task));
 }
 
-// A new list in the quest, pinned on its Overview after its Tasks list.
+// A new passage in the grimoire, pinned on its Overview after its Tasks
+// passage.
 async function pinnedPassage(
   owner: User,
-  questId: GrimoireId,
+  grimoireId: GrimoireId,
   input: Parameters<typeof savedPassage>[2],
 ): Promise<void> {
-  const list = await savedPassage(owner.id, questId, input);
-  expect(await pinPassage(owner.id, questId, list.id, true)).toBe("saved");
+  const passage = await savedPassage(owner.id, grimoireId, input);
+  expect(await pinPassage(owner.id, grimoireId, passage.id, true)).toBe(
+    "saved",
+  );
 }
 
-test.describe("quest workflows", () => {
-  test("use_case_join_grimoire_by_link", async ({
+test.describe("grimoire workflows", () => {
+  test("a person invited by email opens the grimoire from the link, and still sees it after a reload", async ({
     account,
     newDevice,
     otherAccount,
     page,
     testData,
   }) => {
-    const quest = await testData.quest("Shared garden");
-    await logIn(page, account, `/grimoires/${quest.id}`);
+    const grimoire = await testData.grimoire("Shared garden");
+    await logIn(page, account, `/grimoires/${grimoire.id}`);
     const header = page.getByRole("banner");
     const members = header.getByRole(
       ...named("link", GRIMOIRE_MEMBERS_COPY.heading),
@@ -71,28 +73,32 @@ test.describe("quest workflows", () => {
       ...named("button", LINK_PAGE_COPY.continue),
     );
     await click(accept);
-    await expect(joinedPage).toHaveURL(`/grimoires/${quest.id}`);
+    await expect(joinedPage).toHaveURL(`/grimoires/${grimoire.id}`);
     const heading = joinedPage.getByRole(
-      ...named("heading", quest.name, { level: 1 }),
+      ...named("heading", grimoire.name, { level: 1 }),
     );
     await expect(heading).toBeVisible();
     await revisit(joinedPage, "reload");
     await expect(heading).toBeVisible();
   });
 
-  test("use_case_quick_add", async ({ account, page, testData }) => {
-    const quest = await testData.quest("Pottery");
-    await pinnedPassage(account, quest.id, {
+  test("a task added with Quick Add is saved in the chosen passage, and not in Tasks", async ({
+    account,
+    page,
+    testData,
+  }) => {
+    const grimoire = await testData.grimoire("Pottery");
+    await pinnedPassage(account, grimoire.id, {
       name: "Sketches",
       type: "task",
     });
     const note = "Sketch the blue bowl";
-    await logIn(page, account, `/grimoires/${quest.id}`);
+    await logIn(page, account, `/grimoires/${grimoire.id}`);
     const dialog = await quickAdd.open(page);
     await quickAdd.add(dialog, note, "Sketches");
     const add = quickAdd.submitButton(dialog);
     await expect(dialog.getByRole("status")).toHaveText(
-      QUICK_ADD_COPY.savedToPassage(quest.name, "Sketches"),
+      QUICK_ADD_COPY.savedToPassage(grimoire.name, "Sketches"),
     );
     await expect(add).toBeEnabled();
     await revisit(page, "reload");
@@ -102,43 +108,49 @@ test.describe("quest workflows", () => {
     await expect(tasks.getByText(note, { exact: true })).toHaveCount(0);
   });
 
-  test("use_case_grimoire_passages", async ({ account, page, testData }) => {
-    const quest = await testData.quest("Travel");
-    const task = await testData.task(quest, "Renew the passport");
-    await pinnedPassage(account, quest.id, { name: "Errands", type: "task" });
-    await logIn(page, account, `/grimoires/${quest.id}`);
-    const header = page.getByRole("banner");
-    const status = header.getByText(GRIMOIRE_STATUS_COPY.labels.active, {
-      exact: true,
+  test("a task moved to another passage leaves the first, and is in the second after a reload", async ({
+    account,
+    page,
+    testData,
+  }) => {
+    const grimoire = await testData.grimoire("Travel");
+    const task = await testData.task(grimoire, "Renew the passport");
+    await pinnedPassage(account, grimoire.id, {
+      name: "Errands",
+      type: "task",
     });
+    await logIn(page, account, `/grimoires/${grimoire.id}`);
+    const header = page.getByRole("banner");
+    const status = header.getByText("Active", { exact: true });
     const settings = header.getByRole(
       ...named("button", GRIMOIRE_COPY.settings),
     );
-    await expect(page.getByRole(...named("heading", quest.name))).toHaveCount(
-      1,
-    );
+    await expect(
+      page.getByRole(...named("heading", grimoire.name)),
+    ).toHaveCount(1);
     await expect(settings).toBeVisible();
     await expect(status).toHaveCount(0);
     await expect(header.getByText("Private", { exact: true })).toHaveCount(0);
     await click(tasksLink(page));
-    // The overview shows the same Tasks list and row, so the list page must
-    // have replaced it before the row's menu opens, or the menu goes with it.
+    // The overview shows the same Tasks passage and row, so the passage page
+    // must have replaced it before the row's menu opens, or the menu goes with
+    // it.
     const back = page
       .getByRole(...named("navigation", SITE_COPY.breadcrumbs))
-      .getByRole(...named("link", quest.name));
+      .getByRole(...named("link", grimoire.name));
     await expect(back).toBeVisible();
     await expect(settings).toHaveCount(0);
     const tasks = page.getByRole(...named("list", PASSAGES_COPY.kinds.task));
     const taskRow = tasks.getByRole("listitem").filter({ hasText: task.text });
     const actions = taskRow.getByRole(
-      ...named("button", PASSAGES_COPY.actions),
+      ...named("button", PASSAGES_COPY.actions(task.text)),
     );
     await click(actions);
     await click(page.getByRole(...named("menuitem", PASSAGES_COPY.move.menu)));
 
     const move = page.getByRole(...named("dialog", PASSAGES_COPY.move.title));
     await select(
-      move.getByRole(...named("combobox", PASSAGES_COPY.fields.list)),
+      move.getByRole(...named("combobox", PASSAGES_COPY.fields.passage)),
       {
         label: "Errands",
       },

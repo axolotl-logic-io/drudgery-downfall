@@ -7,8 +7,8 @@ import { Vitals } from "@/components/features/health/vitals.tsx";
 import { HomePins } from "@/components/features/home/home-pins.tsx";
 import { HomeSchedules } from "@/components/features/home/home-schedules.tsx";
 import type { HomeWidgetView } from "@/components/features/home/home-widget-view.ts";
-import { StreakTable } from "@/components/features/home/streak-table.tsx";
 import { todayPassages } from "@/components/features/schedules/today-passages.ts";
+import { StreakTable } from "@/components/features/streaks/streak-table.tsx";
 import { HEALTH_COPY } from "@/copy/features/health/health.ts";
 import { HOME_COPY } from "@/copy/features/home/home.ts";
 import { CADENCE_COPY } from "@/copy/features/streaks/cadence.ts";
@@ -23,14 +23,14 @@ import { readScheduledPassages } from "@/server/features/schedules/schedule-read
 // One cadence's Home widget: its streak table and when its streaks start.
 function streaks(
   cadence: Cadence,
-  quests: readonly StreakGrimoire[],
+  grimoires: readonly StreakGrimoire[],
   taskPassages: StreakTaskPassages,
 ): HomeWidgetView {
   return {
     body: (
       <StreakTable
         cadence={cadence}
-        quests={quests}
+        grimoires={grimoires}
         taskPassages={taskPassages}
       />
     ),
@@ -51,7 +51,7 @@ export default async function HomePage(): Promise<JSX.Element> {
     readScheduledPassages(user.id),
     readHome(user.id, user.timeZone),
   ]);
-  const { pins, streaks: quests, taskPassages, today } = home;
+  const { pins, streaks: grimoires, taskPassages, today } = home;
   const scheduled = todayPassages(schedules, home);
   const fight = fightView(activity);
   return (
@@ -76,9 +76,9 @@ export default async function HomePage(): Promise<JSX.Element> {
             body: <HomeSchedules passages={scheduled} date={today} />,
             detail: HOME_COPY.scheduleCount(scheduled.length),
           },
-          daily: streaks("daily", quests, taskPassages),
-          weekly: streaks("weekly", quests, taskPassages),
-          monthly: streaks("monthly", quests, taskPassages),
+          daily: streaks("daily", grimoires, taskPassages),
+          weekly: streaks("weekly", grimoires, taskPassages),
+          monthly: streaks("monthly", grimoires, taskPassages),
         }}
       />
     </PageWorkspace>

@@ -29,15 +29,20 @@ class WrongServerError extends Error {
   override name = "WrongServerError";
 }
 
-// Runs work on the maintenance database of database's server, refusing a
+// Connects to the maintenance database of database's server, refusing a
 // server that isn't the Compose image's version. The check rides on the
-// statement-timeout query each connection makes anyway.
-async function onServer<T>(
+// statement-timeout query each connection makes anyway. The caller ends the
+// connection. The server shows applicationName beside it.
+async function connectToServer(
   database: LocalDatabase,
-  work: (client: pg.Client) => Promise<T>,
-): Promise<T> {
+  applicationName?: string,
+): Promise<pg.Client> {
+  const url = new URL(urlOn(database, MAINTENANCE_DATABASE));
+  if (applicationName !== undefined) {
+    url.searchParams.set("application_name", applicationName);
+  }
   const client = new pg.Client({
-    connectionString: urlOn(database, MAINTENANCE_DATABASE),
+    connectionString: url.href,
     connectionTimeoutMillis: OPERATION_TIMEOUT_MS,
   });
   await client.connect();
@@ -53,6 +58,20 @@ async function onServer<T>(
     if (problem !== undefined) {
       throw new WrongServerError(problem);
     }
+    return client;
+  } catch (error) {
+    await client.end();
+    throw error;
+  }
+}
+
+// Runs work on the maintenance database of database's server.
+async function onServer<T>(
+  database: LocalDatabase,
+  work: (client: pg.Client) => Promise<T>,
+): Promise<T> {
+  const client = await connectToServer(database);
+  try {
     return await work(client);
   } finally {
     await client.end();
@@ -99,6 +118,7 @@ async function resetDatabase(
 }
 
 export {
+  connectToServer,
   doesDatabaseExist,
   dropDatabase,
   migrateDatabase,

@@ -12,7 +12,7 @@ import {
 // Sends the message, once per idempotency key. fetchFn is the fetch that
 // reaches Resend, which unit tests replace. Throws an EmailError, with
 // its problem, when Resend doesn't take the email.
-export async function sendEmail(
+async function sendEmail(
   message: EmailMessage,
   fetchFn: typeof fetch = fetch,
 ): Promise<void> {
@@ -22,3 +22,5 @@ export async function sendEmail(
   }
   await sendWithResend(message, readResendApiKey(), fetchFn);
 }
+
+export { sendEmail };

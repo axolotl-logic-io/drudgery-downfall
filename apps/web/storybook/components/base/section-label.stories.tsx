@@ -4,7 +4,6 @@ import preview from "../../../.storybook/preview.tsx";
 // A small label that names a section, as a heading or as plain text.
 const meta = preview.meta({
   component: SectionLabel,
-  tags: ["autodocs"],
 });
 
 export const Levels = meta.story({

@@ -9,6 +9,10 @@ const SAVED_INSTANT = z.union([
   z.iso.datetime().transform((value) => new Date(value)),
 ]);
 
+// A list_items row as list_changes.inverse stores it. Its keys keep the
+// database's older words (questId, listId), so that every release can read
+// what another saved. asStored in
+// src/server/features/passages/passage-inverse.ts gives a row these keys.
 const TASK_RECORD = z.object({
   id: TASK_ID,
   questId: GRIMOIRE_ID,

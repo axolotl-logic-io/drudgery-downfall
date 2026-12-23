@@ -37,12 +37,12 @@ const nextConfig: NextConfig = {
   // The session gate needs to distinguish a segment prefetch from navigation.
   skipProxyUrlNormalize: true,
   // `next dev` would otherwise write its Next.js rules into apps/web/AGENTS.md
-  // whenever it detects an AI coding agent. The agent rules live in the root
-  // AGENTS.md instead.
+  // whenever it detects an AI coding agent. This repository keeps no
+  // AGENTS.md.
   agentRules: false,
   experimental: {
     // `next dev` would otherwise write upgrade reminders for coding agents
-    // into apps/web/AGENTS.md and check advisories at startup. Next.js
+    // into the same file and check advisories at startup. Next.js
     // upgrades are deliberate changes, with advisories reported by CI audits.
     agentUpgrade: false,
     globalNotFound: true,

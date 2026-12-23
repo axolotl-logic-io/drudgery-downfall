@@ -1,11 +1,21 @@
 "use client";
 
-import { type JSX, type SubmitEvent, useCallback, useRef } from "react";
+import {
+  type JSX,
+  type SubmitEvent,
+  useCallback,
+  useRef,
+  useState,
+} from "react";
 import { Button } from "@/components/base/button.tsx";
-import { DialogActions } from "@/components/base/dialog-actions.tsx";
+import {
+  DialogActions,
+  DialogCancel,
+} from "@/components/base/dialog-actions.tsx";
 import { SelectField, TextField } from "@/components/base/field.tsx";
 import { FormDialog } from "@/components/base/form-dialog.tsx";
 import { Alert } from "@/components/base/form-message.tsx";
+import type { OutlineDialogMode } from "@/components/features/essays/outline-view.ts";
 import { PASSAGE_WORD_MAX } from "@/constants/features/passages/passages.ts";
 import { ESSAY_COPY as COPY } from "@/copy/features/essays/essay.ts";
 import {
@@ -14,31 +24,31 @@ import {
   type OutlineChange,
   type OutlineNode,
 } from "@/domain/features/essays/outline.ts";
+import { PASSAGE_WORD } from "@/domain/features/passages/passage.ts";
 import {
   outlineBranch,
   outlineChildren,
 } from "@/util/features/essays/outline.ts";
-
-import type { OutlineDialogMode } from "./outline-view.ts";
 
 function OutlineDialog({
   mode,
   nodes,
   busy,
   problem,
-  close,
-  submit,
-  restoreFocus,
+  onClose,
+  onSave,
+  finalFocus,
 }: {
   readonly mode: OutlineDialogMode;
   readonly nodes: readonly OutlineNode[];
   readonly busy: boolean;
-  readonly problem: string;
-  readonly close: () => void;
-  readonly submit: (change: OutlineChange) => void;
-  readonly restoreFocus: () => boolean;
+  readonly problem: string | undefined;
+  readonly onClose: () => void;
+  readonly onSave: (change: OutlineChange) => void;
+  readonly finalFocus: () => boolean;
 }): JSX.Element {
   const { kind } = mode;
+  const [nameProblem, setNameProblem] = useState<string>();
   const formRef = useRef<HTMLFormElement>(null);
   const focusField = useCallback((): boolean => {
     const field = formRef.current?.querySelector("input, select");
@@ -51,24 +61,34 @@ function OutlineDialog({
   function onSubmit(event: SubmitEvent<HTMLFormElement>): void {
     event.preventDefault();
     const form = new FormData(event.currentTarget);
-    const name = String(form.get("name") ?? "");
+    if (mode.kind === "move") {
+      const parentId = NODE_ID.safeParse(form.get("destination")).data ?? null;
+      onSave({ kind: "move", id: mode.node.id, to: { parentId } });
+      return;
+    }
+    const checked = PASSAGE_WORD.safeParse(form.get("name"));
+    if (!checked.success) {
+      const [issue] = checked.error.issues;
+      setNameProblem(COPY.sectionNameProblem(issue?.message));
+      formRef.current?.querySelector("input")?.focus();
+      return;
+    }
+    setNameProblem(undefined);
+    const name = checked.data;
     if (mode.kind === "section") {
-      submit({
+      onSave({
         kind: "add",
         after: mode.after,
         inside: mode.inside,
         node: { kind: mode.kind, name },
       });
-    } else if (mode.kind === "rename") {
-      submit({ kind: "rename", id: mode.node.id, name });
     } else {
-      const parentId = NODE_ID.safeParse(form.get("destination")).data ?? null;
-      submit({ kind: "move", id: mode.node.id, to: { parentId } });
+      onSave({ kind: "rename", id: mode.node.id, name });
     }
   }
   function onOpenChange(shouldOpen: boolean): void {
     if (!shouldOpen) {
-      close();
+      onClose();
     }
   }
   let title: string = COPY.addSection;
@@ -107,8 +127,8 @@ function OutlineDialog({
       trigger={null}
       open={true}
       onOpenChange={onOpenChange}
-      onOpenAutoFocus={focusField}
-      onCloseAutoFocus={restoreFocus}
+      initialFocus={focusField}
+      finalFocus={finalFocus}
     >
       <form ref={formRef} className="grid gap-3" onSubmit={onSubmit}>
         {(kind === "section" || kind === "rename") && (
@@ -118,6 +138,7 @@ function OutlineDialog({
             defaultValue={initialName}
             required={true}
             maxLength={PASSAGE_WORD_MAX}
+            error={nameProblem}
           />
         )}
         {kind === "move" && (
@@ -133,9 +154,10 @@ function OutlineDialog({
             ]}
           />
         )}
-        {problem !== "" && <Alert>{problem}</Alert>}
+        {problem !== undefined && <Alert>{problem}</Alert>}
         <DialogActions>
-          <Button type="submit" busy={busy} disabled={busy}>
+          <DialogCancel disabled={busy}>{COPY.cancel}</DialogCancel>
+          <Button type="submit" busy={busy}>
             {COPY.save}
           </Button>
         </DialogActions>

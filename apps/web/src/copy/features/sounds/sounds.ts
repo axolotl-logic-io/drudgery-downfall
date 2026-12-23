@@ -2,7 +2,7 @@ import type { SoundKind } from "@/domain/features/sounds/sound-kinds.ts";
 
 // The words for the sound effects' switches, in Settings and Timer
 // preferences.
-export const SOUNDS_COPY = {
+const SOUNDS_COPY = {
   heading: "Sounds",
   kinds: {
     timer: "Timer sounds",
@@ -15,3 +15,5 @@ export const SOUNDS_COPY = {
       "A soft chime for experience earned, fuller for a bigger gain, and a slow swell for a new circle.",
   } satisfies Readonly<Record<SoundKind, string>>,
 } as const;
+
+export { SOUNDS_COPY };

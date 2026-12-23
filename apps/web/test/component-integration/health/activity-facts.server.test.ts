@@ -3,8 +3,7 @@
 import { eq, sql } from "drizzle-orm";
 import { describe, expect, test } from "vitest";
 import { MAX_HEALTH } from "@/data/features/health/health.ts";
-import { USER_ID } from "@/domain/shared/ids.ts";
-import { saveTimeZone } from "@/server/features/accounts/users-writes.ts";
+import { saveTimeZone } from "@/server/features/accounts/user-writes.ts";
 import { replayFrom } from "@/server/features/health/activity-replay.ts";
 import { readActivityNow } from "@/server/features/health/health-reads.ts";
 import { getDb } from "@/server/shared/db/client.ts";
@@ -16,6 +15,7 @@ import { tasks } from "@/server/shared/db/tables/passages.ts";
 import { users } from "@/server/shared/db/tables/users.ts";
 import { GLUTTON } from "../../support/fights-test-kit.ts";
 import { addMember } from "../../support/grimoires/grimoire-members-test-kit.ts";
+import { userIdFixture } from "../../support/id-fixtures.ts";
 import { checkOffAt } from "../../support/test-database/check-off-test-kit.ts";
 import { testData } from "../../support/test-database/data-test-kit.ts";
 import {
@@ -50,10 +50,10 @@ describe("the facts of a user's activity", () => {
     "a task's days end at midnight in its owner's time zone, %s",
     async ([timeZone, missedDays]) => {
       const setup = await morning();
-      const { owner, quest } = setup;
+      const { owner, grimoire } = setup;
       const member = await testUser();
       await saveTimeZone(owner.id, timeZone);
-      await addMember(owner, quest.id, member);
+      await addMember(owner, grimoire.id, member);
       await fightingAtFixedInstants(setup);
       await getDb()
         .update(grimoireMembers)
@@ -69,15 +69,15 @@ describe("the facts of a user's activity", () => {
 
   test("another member's check-off saves the day but gives the user no experience", async () => {
     const setup = await morning();
-    const { owner, quest, stretch } = setup;
+    const { owner, grimoire, stretch } = setup;
     const member = await testUser();
-    await addMember(owner, quest.id, member);
+    await addMember(owner, grimoire.id, member);
     await fightingAtFixedInstants(setup);
     const { experience: before } = await readExperience(owner.id);
     const theirsBefore = await readExperience(member.id);
     await checkOffAt(
       member,
-      quest,
+      grimoire,
       { id: stretch.id, number: stretch.taskNumber ?? 0 },
       { at: new Date("2026-03-09T08:00:00Z"), timeZone: "UTC" },
     );
@@ -127,7 +127,7 @@ describe("the facts of a user's activity", () => {
   });
 
   test("says when the account doesn't exist", async () => {
-    const missing = USER_ID.parse(crypto.randomUUID());
+    const missing = userIdFixture();
     const replay = await replayFrom(getDb(), missing, {
       clock: databaseInstant(NOW),
     });
@@ -136,13 +136,13 @@ describe("the facts of a user's activity", () => {
       found: false,
       now: NOW,
       openFight: undefined,
-      questIds: [],
+      grimoireIds: [],
     });
   });
 
   test("takes one statement, however much there is to read", async () => {
     const setup = await morning();
-    const { owner, quest, floss } = setup;
+    const { owner, grimoire, floss } = setup;
     const newcomer = await testUser();
 
     await expect(
@@ -151,7 +151,7 @@ describe("the facts of a user's activity", () => {
 
     await atFixedInstants(setup);
     await seedFight(owner, GLUTTON.id, HEALTH_SINCE);
-    const { essayId } = await testEssay(owner.id, quest.id, "Rivers");
+    const { essayId } = await testEssay(owner.id, grimoire.id, "Rivers");
     await getDb().insert(essayWordChanges).values({
       essayId,
       userId: owner.id,
@@ -164,10 +164,10 @@ describe("the facts of a user's activity", () => {
     await getDb()
       .insert(events)
       .values({ userId: owner.id, event: "writing", source: essayId });
-    await testData(owner).quest("Evening");
+    await testData(owner).grimoire("Evening");
     await checkOffAt(
       owner,
-      quest,
+      grimoire,
       { id: floss.id, number: floss.taskNumber ?? 0 },
       { at: HEALTH_SINCE, timeZone: "UTC", cadence: "daily" },
       { at: NOW, timeZone: "UTC", cadence: "daily" },

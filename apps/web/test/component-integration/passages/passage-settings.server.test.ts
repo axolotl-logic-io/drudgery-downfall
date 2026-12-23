@@ -1,6 +1,7 @@
 import { describe, expect, test } from "vitest";
 import { savePassageAction } from "@/actions/features/passages/passage-actions.ts";
 import { changeTaskAction } from "@/actions/features/passages/task-actions.ts";
+import { PASSAGES_COPY } from "@/copy/features/passages/passages.ts";
 import type { Passage } from "@/domain/features/passages/passage.ts";
 import { requireTestCondition } from "../../support/test-condition.ts";
 import { testData } from "../../support/test-database/data-test-kit.ts";
@@ -15,12 +16,12 @@ import { formOf } from "../test-database/form-test-kit.ts";
 import { signIn } from "../test-database/session-test-kit.ts";
 import { twoUsers } from "../test-database/two-users-test-kit.ts";
 
-describe("list settings", () => {
-  test("use_case_set_up_passage", async () => {
+describe("passage settings", () => {
+  test("a passage is made and changed with a valid name, and a stranger can't change it", async () => {
     const { her: owner, herData: data, other: stranger } = await twoUsers();
-    const { id: questId } = await data.quest("Workshop");
+    const { id: grimoireId } = await data.grimoire("Workshop");
     const fields = {
-      questId,
+      grimoireId,
       name: "Plans",
       type: "task",
     };
@@ -30,22 +31,22 @@ describe("list settings", () => {
       formOf({ ...fields, name: " " }),
     );
 
-    expect(invalid.error).toContain("name");
+    expect(invalid.nameProblem).toBe(PASSAGES_COPY.nameProblem("missing"));
 
     const { type: draftType } = invalid.draft ?? {};
 
     expect(draftType).toBe("task");
     expect(
-      (await readPassages(owner.id, questId)).map(({ name }) => name),
+      (await readPassages(owner.id, grimoireId)).map(({ name }) => name),
     ).toStrictEqual(["Tasks", "Ideas"]);
 
     await expect(savePassageAction({}, formOf(fields))).resolves.toStrictEqual({
       saved: true,
     });
 
-    const passages = await readPassages(owner.id, questId);
+    const passages = await readPassages(owner.id, grimoireId);
     const added = passages.at(-1);
-    requireTestCondition(added !== undefined, "The new list was not listed");
+    requireTestCondition(added !== undefined, "The new passage was not listed");
 
     expect(passages.map(({ name }) => name)).toStrictEqual([
       "Tasks",
@@ -58,13 +59,13 @@ describe("list settings", () => {
       ...fields,
       name: "  Sketches  ",
       type: "tally",
-      listId: added.id,
+      passageId: added.id,
     });
 
     await expect(savePassageAction({}, edit)).resolves.toStrictEqual({
       saved: true,
     });
-    expect((await readPassages(owner.id, questId)).at(-1)).toMatchObject({
+    expect((await readPassages(owner.id, grimoireId)).at(-1)).toMatchObject({
       id: added.id,
       name: "Sketches",
       type: "tally",
@@ -73,57 +74,60 @@ describe("list settings", () => {
     await signIn(stranger);
 
     expect((await savePassageAction({}, edit)).error).toBe(
-      "This passage is unavailable.",
+      PASSAGES_COPY.unavailable,
     );
-    await expect(readPassages(stranger.id, questId)).resolves.toStrictEqual([]);
+    await expect(readPassages(stranger.id, grimoireId)).resolves.toStrictEqual(
+      [],
+    );
   });
 
-  test("use_case_passage_kinds", async () => {
+  test("changing a passage's kind converts its tasks, and making it a tally takes back the experience of their check-offs", async () => {
     const owner = await testUser();
-    const { id: questId } = await testData(owner).quest("Garden");
-    const { tasks, ideas } = await startingPassages(owner.id, questId);
+    const { id: grimoireId } = await testData(owner).grimoire("Garden");
+    const { tasks, ideas } = await startingPassages(owner.id, grimoireId);
     await signIn(owner);
-    function settings(list: Passage, type: string): Record<string, string> {
+    function settings(passage: Passage, type: string): Record<string, string> {
       return {
-        questId,
-        listId: list.id,
-        name: list.name,
+        grimoireId,
+        passageId: passage.id,
+        name: passage.name,
         type,
       };
     }
 
-    // Ideas becomes a tally list, and an item added to it has no task
-    // number.
+    // Ideas becomes a tally passage, and a task added to it has no task number.
     await expect(
       savePassageAction({}, formOf(settings(ideas, "tally"))),
     ).resolves.toStrictEqual({ saved: true });
     await expect(
       changeTaskAction({
-        questId,
-        listId: ideas.id,
+        grimoireId,
+        passageId: ideas.id,
         change: { kind: "add", text: "Plant basil" },
       }),
     ).resolves.toMatchObject({ kind: "saved" });
 
-    const [added] = await readTasksNow(owner.id, questId, ideas.id);
-    requireTestCondition(added !== undefined, "The list item was not saved");
+    const [added] = await readTasksNow(owner.id, grimoireId, ideas.id);
+    requireTestCondition(added !== undefined, "The task was not saved");
 
     expect(added.taskNumber).toBeNull();
 
     const { id } = added;
 
-    // Moving it to a task list makes it a task.
+    // Moving it to a task passage makes it a task.
     await expect(
       changeTaskAction({
-        questId,
-        listId: ideas.id,
+        grimoireId,
+        passageId: ideas.id,
         change: { kind: "move", id, destination: tasks.id },
       }),
     ).resolves.toMatchObject({ kind: "saved" });
     await expect(
-      readTasksNow(owner.id, questId, ideas.id),
+      readTasksNow(owner.id, grimoireId, ideas.id),
     ).resolves.toStrictEqual([]);
-    expect((await readTasksNow(owner.id, questId, tasks.id))[0]).toMatchObject({
+    expect(
+      (await readTasksNow(owner.id, grimoireId, tasks.id))[0],
+    ).toMatchObject({
       id,
       taskNumber: 1,
       text: "Plant basil",
@@ -133,8 +137,8 @@ describe("list settings", () => {
 
     await expect(
       changeTaskAction({
-        questId,
-        listId: tasks.id,
+        grimoireId,
+        passageId: tasks.id,
         change: { kind: "check", id, checkedOff: true },
       }),
     ).resolves.toMatchObject({ kind: "saved" });
@@ -143,13 +147,15 @@ describe("list settings", () => {
       beforeCheckOff,
     );
 
-    // Changing the list's type converts its items and takes back the
+    // Changing the passage's type converts its tasks and takes back the
     // check-off's experience.
     await expect(
       savePassageAction({}, formOf(settings(tasks, "tally"))),
     ).resolves.toStrictEqual({ saved: true });
     expect((await readExperience(owner.id)).experience).toBe(beforeCheckOff);
-    expect((await readTasksNow(owner.id, questId, tasks.id))[0]).toMatchObject({
+    expect(
+      (await readTasksNow(owner.id, grimoireId, tasks.id))[0],
+    ).toMatchObject({
       id,
       taskNumber: null,
       createdAt: added.createdAt,
@@ -157,32 +163,34 @@ describe("list settings", () => {
       text: "Plant basil",
     });
 
-    // Changing it back numbers its items again.
+    // Changing it back numbers its tasks again.
     await expect(
       savePassageAction({}, formOf(settings(tasks, "task"))),
     ).resolves.toStrictEqual({ saved: true });
-    expect((await readTasksNow(owner.id, questId, tasks.id))[0]).toMatchObject({
+    expect(
+      (await readTasksNow(owner.id, grimoireId, tasks.id))[0],
+    ).toMatchObject({
       id,
       taskNumber: 2,
       checkedOff: false,
     });
   });
 
-  test("use_case_grimoire_passages", async () => {
+  test("the owner can reorder, edit, move and remove tasks, and a stranger can't remove them", async () => {
     const { her: owner, herData: data, other: stranger } = await twoUsers();
-    const quest = await data.quest("Workshop");
-    const { id: questId } = quest;
+    const grimoire = await data.grimoire("Workshop");
+    const { id: grimoireId } = grimoire;
     const { tasks: source, ideas: destination } = await startingPassages(
       owner.id,
-      questId,
+      grimoireId,
     );
 
-    const second = await data.task(quest, "Second");
-    const first = await data.task(quest, "First");
+    const second = await data.task(grimoire, "Second");
+    const first = await data.task(grimoire, "First");
 
     const placement = {
-      questId,
-      listId: source.id,
+      grimoireId,
+      passageId: source.id,
       change: { kind: "place", id: first.id, before: second.id },
     };
 
@@ -194,26 +202,26 @@ describe("list settings", () => {
     });
     await expect(
       changeTaskAction({
-        questId,
-        listId: source.id,
+        grimoireId,
+        passageId: source.id,
         change: { kind: "edit", id: first.id, text: "First draft" },
       }),
     ).resolves.toMatchObject({ kind: "saved" });
     expect(
-      (await readTasksNow(owner.id, questId, source.id)).map(
+      (await readTasksNow(owner.id, grimoireId, source.id)).map(
         ({ text }) => text,
       ),
     ).toStrictEqual(["First draft", "Second"]);
 
     await expect(
       changeTaskAction({
-        questId,
-        listId: source.id,
+        grimoireId,
+        passageId: source.id,
         change: { kind: "move", id: first.id, destination: destination.id },
       }),
     ).resolves.toMatchObject({ kind: "saved" });
     await expect(
-      readTasksNow(owner.id, questId, destination.id),
+      readTasksNow(owner.id, grimoireId, destination.id),
     ).resolves.toMatchObject([
       {
         id: first.id,
@@ -223,8 +231,8 @@ describe("list settings", () => {
     ]);
 
     const removal = {
-      questId,
-      listId: source.id,
+      grimoireId,
+      passageId: source.id,
       change: { kind: "remove", id: second.id },
     };
     await signIn(stranger);
@@ -233,10 +241,10 @@ describe("list settings", () => {
       kind: "problem",
     });
     await expect(
-      readTasksNow(stranger.id, questId, source.id),
+      readTasksNow(stranger.id, grimoireId, source.id),
     ).resolves.toStrictEqual([]);
     await expect(
-      readTasksNow(owner.id, questId, source.id),
+      readTasksNow(owner.id, grimoireId, source.id),
     ).resolves.toMatchObject([{ id: second.id }]);
 
     await signIn(owner);
@@ -245,7 +253,7 @@ describe("list settings", () => {
       kind: "saved",
     });
     await expect(
-      readTasksNow(owner.id, questId, source.id),
+      readTasksNow(owner.id, grimoireId, source.id),
     ).resolves.toStrictEqual([]);
   });
 });

@@ -75,8 +75,8 @@ function CadenceMenu({
   return (
     <ActionsMenu
       label={CADENCE_COPY.menu(label)}
-      onCloseAutoFocus={focusAfterClose}
-      menu="picker"
+      finalFocus={focusAfterClose}
+      variant="picker"
       align={align}
       portal={portal}
       selection={cadence ?? ONE_OFF}

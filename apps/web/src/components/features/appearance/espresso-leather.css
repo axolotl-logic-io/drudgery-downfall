@@ -29,6 +29,7 @@
     --heal-ink: rgb(153 217 178);
     --header-ink: rgb(30 20 13);
     --header-gold: rgb(234 190 112);
+    --search-hit: color-mix(in oklab, var(--header-gold) 30%, transparent);
     --rubric: rgb(246 152 104);
     --page-decoration: url("/textures/espresso-leather.webp");
     --trail-decoration: linear-gradient(
@@ -58,7 +59,7 @@
     --timer-inscription-display: block;
     --timer-sigil-display: block;
     --timer-seal-display: block;
-    /* The seal frames the hours and, in a quest's panel, the phase and
+    /* The seal frames the hours and, in a grimoire's panel, the phase and
        countdown, each sized as a share of the face. */
     --timer-hours-fit: 12cqi;
     --timer-panel-phase-size: 7.5cqi;

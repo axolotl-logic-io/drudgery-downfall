@@ -5,6 +5,7 @@ import {
   type ReactNode,
   type RefObject,
   useCallback,
+  useEffect,
   useRef,
   useState,
 } from "react";
@@ -20,6 +21,7 @@ import { FieldHint } from "@/components/base/field-hint.tsx";
 import { FormDialog } from "@/components/base/form-dialog.tsx";
 import { Alert } from "@/components/base/form-message.tsx";
 import { Stack } from "@/components/base/stack.tsx";
+import { announceOn } from "@/components/features/passages/arrival-note.ts";
 import { EssayWordGoalField } from "@/components/features/passages/essay-word-goal-field.tsx";
 import { PassageMoveField } from "@/components/features/passages/passage-move-field.tsx";
 import type { Settings } from "@/components/features/passages/passage-settings-contract.ts";
@@ -34,65 +36,95 @@ import {
   LIST_PASSAGE_KIND,
   type Passage,
 } from "@/domain/features/passages/passage.ts";
-import type { GrimoireId } from "@/domain/shared/ids.ts";
+import { GRIMOIRE_ID, type GrimoireId } from "@/domain/shared/ids.ts";
 import { useFormAction } from "@/hooks/shared/use-form-action.ts";
 import { useNotification } from "@/hooks/shared/use-notification.ts";
+import { grimoirePath } from "@/util/features/grimoires/grimoire-path.ts";
 
 const ZOTERO: typeof ZOTERO_COPY.settings = ZOTERO_COPY.settings;
 
 interface FormState {
   readonly draft?: Partial<Record<string, string>>;
   readonly error?: string;
-  readonly saved?: boolean | string;
+  readonly nameProblem?: string;
+  readonly saved?: true;
 }
+
+type SaveSettings = (previous: FormState, sent: FormData) => Promise<FormState>;
+
+// Saves a task passage, an essay or a tally passage. Moving it opens it in its
+// new grimoire, which then says so.
+function savePassageSettings(
+  _previous: FormState,
+  sent: FormData,
+): Promise<FormState> {
+  function send(): Promise<FormState> {
+    return savePassageAction({}, sent);
+  }
+  const destination = GRIMOIRE_ID.safeParse(sent.get("destination")).data;
+  if (destination === undefined || destination === sent.get("grimoireId")) {
+    return send();
+  }
+  const path = grimoirePath(destination, String(sent.get("passageId")));
+  return announceOn(path, PASSAGES_COPY.moved, send);
+}
+
 function SettingsForm({
   settings,
   goalRef,
   onSaved,
+  onBusy,
 }: {
   readonly settings: Settings;
   readonly goalRef: RefObject<HTMLInputElement | null>;
   readonly onSaved: () => void;
+  // Hears when a change here starts and stops saving.
+  readonly onBusy: (busy: boolean) => void;
 }): JSX.Element {
   const isEssay = "essay" in settings;
   const isZotero = "zotero" in settings;
-  const action:
-    | typeof savePassageAction
-    | typeof saveZoteroPassageSettingsAction = isZotero
+  const action: SaveSettings = isZotero
     ? saveZoteroPassageSettingsAction
-    : savePassageAction;
+    : savePassageSettings;
   async function save(
     _previous: FormState,
     sent: FormData,
   ): Promise<FormState> {
     const result: FormState = await action({}, sent);
-    if (result.saved === true || typeof result.saved === "string") {
+    if (result.saved === true) {
       onSaved();
     }
     return result;
   }
-  const { state, form, pending } = useFormAction(save, {}, (previous) => ({
+  const { state, form, busy } = useFormAction(save, {}, (previous) => ({
     ...previous,
     error: PASSAGES_COPY.saveFailed,
   }));
+  const [scheduleBusy, setScheduleBusy] = useState<boolean>(false);
+  const [removalBusy, setRemovalBusy] = useState<boolean>(false);
+  const isBusy = busy || scheduleBusy || removalBusy;
+  useEffect(() => {
+    onBusy(isBusy);
+    return (): void => {
+      onBusy(false);
+    };
+  }, [isBusy, onBusy]);
   const {
     name: draftName,
     type: draftType,
     checkable: draftCheckable,
     wordGoal: draftWordGoal,
   } = state.draft ?? {};
-  let questId: GrimoireId;
-  let listId: Passage["id"];
+  let grimoireId: GrimoireId;
+  let passageId: Passage["id"];
   let name: string;
   let nameLabel: string = PASSAGES_COPY.fields.name;
   let nameHint: string | undefined;
-  let nameLimit: number | undefined;
   let fields: ReactNode;
   if (isEssay) {
-    ({ questId, essayId: listId } = settings.essay);
+    ({ grimoireId, essayId: passageId } = settings.essay);
     name = settings.title;
     nameLabel = ESSAY_COPY.title;
-    nameLimit = PASSAGE_WORD_MAX;
     const initialGoal =
       settings.wordGoal === null ? "" : String(settings.wordGoal);
     fields = (
@@ -105,11 +137,10 @@ function SettingsForm({
       </>
     );
   } else if (isZotero) {
-    ({ questId } = settings);
+    ({ grimoireId } = settings);
     const { zotero } = settings;
-    ({ id: listId, name } = zotero.list);
+    ({ id: passageId, name } = zotero.passage);
     ({ name: nameLabel, nameHint } = ZOTERO);
-    nameLimit = PASSAGE_WORD_MAX;
     let { checkable } = zotero;
     if (state.draft !== undefined) {
       checkable = draftCheckable === "on";
@@ -121,14 +152,14 @@ function SettingsForm({
       </>
     );
   } else {
-    ({ questId } = settings);
-    ({ id: listId, name } = settings.list);
+    ({ grimoireId } = settings);
+    ({ id: passageId, name } = settings.passage);
     fields = (
       <>
         <NativeSelectField
           label={PASSAGES_COPY.fields.kind}
           name="type"
-          defaultValue={draftType ?? settings.list.type}
+          defaultValue={draftType ?? settings.passage.type}
           options={LIST_PASSAGE_KIND.options.map((type) => ({
             value: type,
             label: PASSAGES_COPY.kinds[type],
@@ -145,35 +176,39 @@ function SettingsForm({
         className="grid gap-3"
         aria-label={PASSAGES_COPY.settings}
       >
-        <input name="questId" type="hidden" value={questId} />
-        <input name="listId" type="hidden" value={listId} />
+        <input name="grimoireId" type="hidden" value={grimoireId} />
+        <input name="passageId" type="hidden" value={passageId} />
         <TextField
           label={nameLabel}
           hint={nameHint}
           name="name"
           defaultValue={draftName ?? name}
           required={true}
-          maxLength={nameLimit}
+          maxLength={PASSAGE_WORD_MAX}
+          error={state.nameProblem}
         />
         {fields}
         {state.error !== undefined && <Alert>{state.error}</Alert>}
         <DialogActions>
-          {isEssay === true && (
-            <DialogCancel disabled={pending}>{ESSAY_COPY.cancel}</DialogCancel>
-          )}
-          <Button type="submit" busy={pending} disabled={pending}>
+          <DialogCancel disabled={isBusy}>{PASSAGES_COPY.cancel}</DialogCancel>
+          <Button type="submit" busy={busy}>
             {PASSAGES_COPY.save}
           </Button>
         </DialogActions>
       </form>
-      <PassageSchedules questId={questId} listId={listId} />
-      <PassageSettingsRemove settings={settings} />
+      <PassageSchedules
+        grimoireId={grimoireId}
+        passageId={passageId}
+        onBusy={setScheduleBusy}
+      />
+      <PassageSettingsRemove settings={settings} onBusy={setRemovalBusy} />
     </Stack>
   );
 }
 
 function PassageSettings(settings: Settings): JSX.Element {
   const [open, setOpen] = useState(false);
+  const [busy, setBusy] = useState(false);
   const goalRef = useRef<HTMLInputElement>(null);
   const focusGoal = useCallback((): boolean => {
     const goal = goalRef.current;
@@ -196,14 +231,20 @@ function PassageSettings(settings: Settings): JSX.Element {
     <FormDialog
       title={PASSAGES_COPY.settings}
       closeLabel={closeLabel}
+      closeDisabled={busy}
       open={open}
       onOpenChange={setOpen}
-      onOpenAutoFocus={focusGoal}
+      initialFocus={focusGoal}
       trigger={
         <Button variant="icon" icon="settings" label={PASSAGES_COPY.settings} />
       }
     >
-      <SettingsForm settings={settings} goalRef={goalRef} onSaved={close} />
+      <SettingsForm
+        settings={settings}
+        goalRef={goalRef}
+        onSaved={close}
+        onBusy={setBusy}
+      />
     </FormDialog>
   );
 }

@@ -28,14 +28,14 @@ function PassageCardTasks({
   readonly onAdd: () => void;
   readonly children: ReactNode;
 }): JSX.Element {
-  const { list } = card;
-  const crossing = useHasCrossingInto(list.id);
-  const size = GRIMOIRE_OVERVIEW_COPY.passageSize(list.type, count);
-  let addLabel = GRIMOIRES_PAGE_COPY.addTo(list.name);
+  const { passage } = card;
+  const crossing = useHasCrossingInto(passage.id);
+  const size = GRIMOIRE_OVERVIEW_COPY.passageSize(passage.type, count);
+  let addLabel = GRIMOIRES_PAGE_COPY.addTo(passage.name);
   let accessibleLabel: string | undefined;
   if (card.view === "pinned") {
     addLabel = PASSAGES_COPY.addTask;
-    accessibleLabel = GRIMOIRE_OVERVIEW_COPY.addTo(list.name);
+    accessibleLabel = GRIMOIRE_OVERVIEW_COPY.addTo(passage.name);
   }
   const add = (
     <Button
@@ -53,7 +53,7 @@ function PassageCardTasks({
   if (card.view === "pinned") {
     return (
       <PinnedPassageCard
-        list={list}
+        passage={passage}
         href={card.href}
         size={size}
         onPin={card.onPin}
@@ -61,7 +61,7 @@ function PassageCardTasks({
         ref={sectionRef}
       >
         {children}
-        <div className="-mx-1.5 flex flex-wrap items-center gap-x-1 border-t border-line/50 text-sm first:border-t-0">
+        <div className="-mx-1.5 flex flex-wrap items-center gap-x-1 border-t border-line-row text-sm first:border-t-0">
           {add}
         </div>
       </PinnedPassageCard>
@@ -81,8 +81,8 @@ function PassageCardTasks({
             className="grimoire-card-passage-heading"
             size="group"
           >
-            {list.name}
-            {list.type === "task" && (
+            {passage.name}
+            {passage.type === "task" && (
               <>
                 {GRIMOIRES_PAGE_COPY.separator}
                 {size}
@@ -90,12 +90,12 @@ function PassageCardTasks({
             )}
           </Heading>
         )}
-        <ul className="min-w-0" aria-label={list.name}>
+        <ul className="min-w-0" aria-label={passage.name}>
           {children}
         </ul>
       </section>
       {card.footer !== undefined && (
-        <div className="order-last col-span-full flex flex-wrap items-center justify-between gap-x-2 border-t border-line/35 px-3 text-xs text-muted">
+        <div className="order-last col-span-full flex flex-wrap items-center justify-between gap-x-2 border-t border-line-row px-3 text-xs text-muted">
           {add}
           {card.footer}
         </div>

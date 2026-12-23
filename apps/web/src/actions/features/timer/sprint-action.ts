@@ -10,19 +10,21 @@ import { systemNow } from "@/util/shared/clock.ts";
 
 const REQUEST = z.object({
   account: USER_ID,
-  questId: GRIMOIRE_ID.optional(),
+  grimoireId: GRIMOIRE_ID.optional(),
 });
 
+// Only reads. A read that fails throws, and the browser keeps showing the
+// words it has.
 async function readSprintWordsAction(
   request: unknown,
 ): Promise<SprintWords | undefined> {
-  const input = REQUEST.safeParse(request).data;
   const user = await currentUser();
+  const input = REQUEST.safeParse(request).data;
   if (input === undefined || user?.id !== input.account) {
     return undefined;
   }
   const { history } = await readCurrentTimer(user.id);
-  return readSprintWords(user, input.questId, history, systemNow());
+  return readSprintWords(user, input.grimoireId, history, systemNow());
 }
 
 export { readSprintWordsAction };

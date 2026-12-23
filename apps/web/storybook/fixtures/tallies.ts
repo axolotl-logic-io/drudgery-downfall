@@ -6,12 +6,14 @@ import type { LocalDate } from "@/domain/shared/local-date.ts";
 // Shared tally data for the stories of a tally's parts: its card and its
 // preview and amount form.
 
-const TALLY_LIST_ID = PASSAGE_ID.parse("44444444-4444-4444-8444-444444444401");
+const TALLY_PASSAGE_ID = PASSAGE_ID.parse(
+  "44444444-4444-4444-8444-444444444401",
+);
 const TALLY_TODAY: LocalDate = "2026-12-19";
 
 const SEVEN_DAY_TALLY: Tally = {
   id: TASK_ID.parse("44444444-4444-4444-8444-444444444411"),
-  listId: TALLY_LIST_ID,
+  passageId: TALLY_PASSAGE_ID,
   text: "Words drafted",
   sum: "3450",
   days: [
@@ -27,7 +29,7 @@ const SEVEN_DAY_TALLY: Tally = {
 
 const FRACTIONAL_TALLY: Tally = {
   id: TASK_ID.parse("44444444-4444-4444-8444-444444444412"),
-  listId: TALLY_LIST_ID,
+  passageId: TALLY_PASSAGE_ID,
   text: "Hours of archive reading",
   sum: "6.25",
   days: [
@@ -40,7 +42,7 @@ const FRACTIONAL_TALLY: Tally = {
 
 const FRESH_TALLY: Tally = {
   id: TASK_ID.parse("44444444-4444-4444-8444-444444444413"),
-  listId: TALLY_LIST_ID,
+  passageId: TALLY_PASSAGE_ID,
   text: "Field sketches",
   sum: "0",
   days: [],

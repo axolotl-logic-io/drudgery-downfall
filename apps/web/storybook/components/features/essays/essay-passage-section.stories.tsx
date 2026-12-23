@@ -6,9 +6,8 @@ import { ADDRESS, NODES } from "../../../fixtures/essays.ts";
 
 const meta = preview.meta({
   component: EssayPassageSection,
-  tags: ["autodocs"],
   args: {
-    list: {
+    passage: {
       id: ADDRESS.essayId,
       name: "Herbariums and Local Knowledge",
       type: "essay",

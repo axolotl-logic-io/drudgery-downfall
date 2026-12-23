@@ -9,7 +9,7 @@ import { SITE_COPY } from "@/copy/shared/site.ts";
 // The frame of the pages a signed-out visitor sees: the sign-in page, the
 // sign-up page and the page a sign-in link opens. A narrow panel in the
 // middle of the page, under the site's name and the page's intro.
-export function SignInPanel({
+function SignInPanel({
   intro,
   children,
 }: {
@@ -18,7 +18,7 @@ export function SignInPanel({
 }): JSX.Element {
   return (
     <div className="flex flex-1 flex-col items-center justify-center px-4 py-16 sm:px-6">
-      <Panel className="w-full max-w-sm" emphasis="feature">
+      <Panel className="w-full max-w-sm" variant="feature">
         <Stack gap={6}>
           <div className="flex flex-col items-center gap-2 text-center">
             <Ornament kind="emblem" />
@@ -36,3 +36,5 @@ export function SignInPanel({
     </div>
   );
 }
+
+export { SignInPanel };

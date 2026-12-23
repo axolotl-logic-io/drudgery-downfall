@@ -1,8 +1,9 @@
-// Undo and Redo of a list's changes. Each reverses a change from the inverse
-// it left (src/server/features/passages/passage-inverse.ts), and leaves
-// one in turn. It takes two statements: the locks, and then the reversal,
-// which checks what it reverses.
+// Undo and Redo of a passage's changes. Each reverses a change from the inverse
+// it left (src/server/features/passages/passage-inverse.ts), and leaves one in
+// turn. It takes two statements: the locks, and then the reversal, which checks
+// what it reverses.
 import { and, eq, inArray, or, type SQL, sql } from "drizzle-orm";
+import type { GrimoireStatus } from "@/domain/features/grimoires/grimoire-status.ts";
 import type { UserId } from "@/domain/shared/ids.ts";
 import {
   type Inverse,
@@ -31,8 +32,8 @@ interface LockedChange {
   readonly id: string;
   readonly inverse: unknown;
   readonly isLatest: boolean;
-  // The quest's.
-  readonly status: string;
+  // The grimoire's.
+  readonly status: GrimoireStatus;
 }
 
 // The accounts that reversing the change can give a check-off or its healing
@@ -52,34 +53,34 @@ function checkOffAccounts(tx: Transaction, change: SQL | undefined): SQL {
 }
 
 // Locks the acting account and those that the change's check-off names, the
-// quest, the list and the change. Undefined when the change is gone or its
-// quest isn't open to user. Another request can reverse the change while this
-// waits. The lock then answers the change as that request left it.
+// grimoire, the passage and the change. Undefined when the change is gone or
+// its grimoire isn't open to user. Another request can reverse the change while
+// this waits. The lock then answers the change as that request left it.
 async function lockChange(
   tx: Transaction,
   user: UserId,
-  { questId, listId }: PassageAddress,
+  { grimoireId, passageId }: PassageAddress,
   version: number,
 ): Promise<LockedChange | undefined> {
   const isChange = and(
-    eq(passageChanges.listId, listId),
+    eq(passageChanges.passageId, passageId),
     eq(passageChanges.version, version),
   );
   const people = checkOffAccounts(tx, and(isChange, passageChangeOpenTo(user)));
-  const quest = lockedGrimoires(tx, user, [questId], {
+  const grimoire = lockedGrimoires(tx, user, [grimoireId], {
     accounts: or(eq(users.id, user), inArray(users.id, people)),
   });
   const [row] = await tx
-    .with(quest)
+    .with(grimoire)
     .select({
       id: passageChanges.id,
       inverse: passageChanges.inverse,
       isLatest: sql<boolean>`${passages.version} = ${passageChanges.version}`,
-      status: quest.status,
+      status: grimoire.status,
     })
-    .from(quest)
-    .innerJoin(passages, eq(passages.questId, quest.id))
-    .innerJoin(passageChanges, eq(passageChanges.listId, passages.id))
+    .from(grimoire)
+    .innerJoin(passages, eq(passages.grimoireId, grimoire.id))
+    .innerJoin(passageChanges, eq(passageChanges.passageId, passages.id))
     .where(isChange)
     .for("no key update", { of: [passages, passageChanges] });
   return row;
@@ -113,12 +114,12 @@ async function reversePassageChange(
   if (inverse === undefined || isRedoInverse !== isRedo) {
     return "unchanged";
   }
-  // A task repeats again only in an Active quest.
+  // A task repeats again only in an Active grimoire.
   if (isRedo && isRecurrenceStarting(inverse) && change.status !== "active") {
     return "missing";
   }
   const reversal = reversalOf(inverse);
-  // Redo only while this is the list's latest change.
+  // Redo only while this is the passage's latest change.
   if (reversal === undefined || (isRedo && !change.isLatest)) {
     return "unchanged";
   }

@@ -9,7 +9,7 @@ import { localDatabase } from "./db/database-names.ts";
 import { devOrigin } from "./development/dev-address.ts";
 import { createSignInLink } from "./development/sign-in-link.ts";
 import { linkEmail } from "./development/sign-in-link-token.ts";
-import { reportFailure } from "./development/steps.ts";
+import { reportFailure, reportUsage } from "./development/steps.ts";
 
 async function signInLink(address?: string): Promise<URL> {
   const email = linkEmail(address);
@@ -19,7 +19,7 @@ async function signInLink(address?: string): Promise<URL> {
 
 const args = process.argv.slice(2);
 if (args.length > 1) {
-  reportFailure(new Error("Usage: mise run sign-in-link [EMAIL]"));
+  reportUsage("mise run sign-in-link [EMAIL]");
 } else {
   await signInLink(args[0])
     .then((link) => {

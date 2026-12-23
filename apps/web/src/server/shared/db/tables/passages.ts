@@ -27,37 +27,44 @@ import type { TaskId } from "../../../../domain/features/passages/task.ts";
 import type { ScheduleColor } from "../../../../domain/features/schedules/passage-schedule.ts";
 import type { GrimoireId } from "../../../../domain/shared/ids.ts";
 import { isOneOf } from "../one-of.ts";
-import { quests } from "./grimoires.ts";
+import { grimoires } from "./grimoires.ts";
 
-// Trim the same whitespace as the list name form, including nonbreaking spaces.
+// Trim the same whitespace as the passage name form, including nonbreaking
+// spaces.
 function passageNameKey(name: PgColumn | string): SQL<string> {
   return sql<string>`lower(btrim(${name}, U&'\\0009\\000A\\000B\\000C\\000D\\0020\\00A0\\1680\\2000\\2001\\2002\\2003\\2004\\2005\\2006\\2007\\2008\\2009\\200A\\2028\\2029\\202F\\205F\\3000\\FEFF'))`;
 }
 
+// The database checks type and an essay's word goal. Only the code limits the
+// length of name and keeps it to one line (PASSAGE_WORD in
+// src/domain/features/passages/passage.ts).
 const passages = pgTable(
   "lists",
   {
     id: uuid("id").$type<PassageId>().primaryKey().defaultRandom(),
-    questId: uuid("quest_id")
+    grimoireId: uuid("quest_id")
       .$type<GrimoireId>()
       .notNull()
-      .references(() => quests.id, { onDelete: "cascade" }),
+      .references(() => grimoires.id, { onDelete: "cascade" }),
     position: integer("position").notNull(),
     name: text("name").notNull(),
     type: text("type", { enum: PASSAGE_KINDS }).notNull(),
     essayWordGoal: integer("essay_word_goal"),
     version: integer("version").notNull().default(0),
-    // The list's place among the quest's pinned lists, which its Overview
-    // shows in full, for everyone in the quest; null while it isn't
+    // The passage's place among the grimoire's pinned passages, which its
+    // Overview shows in full, for everyone in the grimoire; null while it isn't
     // pinned. Only the order matters, so the places may have gaps.
     pinnedPosition: integer("pinned_position"),
     pinnedRow: integer("pinned_row"),
   },
   (table) => [
-    unique("lists_quest_id_id_key").on(table.questId, table.id),
-    uniqueIndex("lists_quest_position_idx").on(table.questId, table.position),
+    unique("lists_quest_id_id_key").on(table.grimoireId, table.id),
+    uniqueIndex("lists_quest_position_idx").on(
+      table.grimoireId,
+      table.position,
+    ),
     uniqueIndex("lists_quest_name_idx").on(
-      table.questId,
+      table.grimoireId,
       passageNameKey(table.name),
     ),
     check("lists_type_valid", isOneOf(table.type, PASSAGE_KINDS)),
@@ -68,19 +75,21 @@ const passages = pgTable(
   ],
 );
 
+// The database checks cadence. Only the code limits the length of text and
+// keeps it to one line (TASK_TEXT in src/domain/features/passages/passage.ts).
 const tasks = pgTable(
   "list_items",
   {
     id: uuid("id").$type<TaskId>().primaryKey().defaultRandom(),
-    questId: uuid("quest_id").$type<GrimoireId>().notNull(),
-    listId: uuid("list_id").$type<PassageId>().notNull(),
+    grimoireId: uuid("quest_id").$type<GrimoireId>().notNull(),
+    passageId: uuid("list_id").$type<PassageId>().notNull(),
     position: integer("position").notNull(),
     text: text("text").notNull(),
     taskNumber: integer("task_number"),
     checkedOff: boolean("checked_off").notNull().default(false),
-    // The quest owner's calendar date when the task was checked off. A
-    // recurring task counts as checked off only in the day, week or month
-    // that holds that date, by its cadence.
+    // The grimoire owner's calendar date when the task was checked off. A
+    // recurring task counts as checked off only in the day, week or month that
+    // holds that date, by its cadence.
     checkedOffOn: date("checked_off_on", { mode: "string" }),
     recurring: boolean("recurring").notNull().default(false),
     recurringSince: timestamp("recurring_since", { withTimezone: true }),
@@ -94,12 +103,12 @@ const tasks = pgTable(
   },
   (table) => [
     foreignKey({
-      columns: [table.questId, table.listId],
-      foreignColumns: [passages.questId, passages.id],
+      columns: [table.grimoireId, table.passageId],
+      foreignColumns: [passages.grimoireId, passages.id],
     }).onDelete("cascade"),
-    index("list_items_list_position_idx").on(table.listId, table.position),
+    index("list_items_list_position_idx").on(table.passageId, table.position),
     uniqueIndex("list_items_quest_task_number_idx").on(
-      table.questId,
+      table.grimoireId,
       table.taskNumber,
     ),
     check("list_items_cadence_valid", isOneOf(table.cadence, CADENCES)),
@@ -114,7 +123,7 @@ const passageSchedules = pgTable(
   "passage_schedules",
   {
     id: uuid("id").primaryKey().defaultRandom(),
-    listId: uuid("list_id")
+    passageId: uuid("list_id")
       .$type<PassageId>()
       .notNull()
       .references(() => passages.id, { onDelete: "cascade" }),
@@ -127,7 +136,7 @@ const passageSchedules = pgTable(
       .defaultNow(),
   },
   (table) => [
-    index("passage_schedules_list_idx").on(table.listId),
+    index("passage_schedules_list_idx").on(table.passageId),
     check(
       "passage_schedules_days_valid",
       sql`cardinality(${table.days}) > 0 and ${table.days} <@ ARRAY[${sql.raw(EVERY_DAY.join(","))}]`,

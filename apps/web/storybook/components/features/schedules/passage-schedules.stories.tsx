@@ -1,5 +1,5 @@
 import type { StoryContext } from "@storybook/nextjs-vite";
-import { expect, mocked } from "storybook/test";
+import { expect, fn, mocked } from "storybook/test";
 import { readPassageSchedulesAction } from "@/actions/features/schedules/schedule-actions.ts";
 import { PassageSchedules } from "@/components/features/schedules/passage-schedules.tsx";
 import { SCHEDULES_COPY } from "@/copy/features/schedules/schedules.ts";
@@ -17,8 +17,7 @@ function readSchedules(): void {
 // A passage's schedules in its settings, which it reads as they open.
 const meta = preview.meta({
   component: PassageSchedules,
-  tags: ["autodocs"],
-  args: { questId: THESIS_ID, listId: TASKS.id },
+  args: { grimoireId: THESIS_ID, passageId: TASKS.id, onBusy: fn() },
 });
 
 export const Listed = meta.story({ beforeEach: readSchedules });

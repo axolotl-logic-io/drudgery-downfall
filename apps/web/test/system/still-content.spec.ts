@@ -153,7 +153,7 @@ async function shiftsOf(
   );
 }
 
-test.describe("use_case_content_stays_still", () => {
+test.describe("layout shifts", () => {
   test.use(profileOf("Pixel 7"));
 
   test("checking off a task on a phone moves nothing on the page", {

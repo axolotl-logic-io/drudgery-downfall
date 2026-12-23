@@ -5,7 +5,7 @@ import type { EssayWrite } from "@/server/features/essays/essay-scope.ts";
 import { databaseInstant } from "@/server/shared/db/database-clock.ts";
 import { dateInTimeZone } from "@/server/shared/db/grimoire-today.ts";
 import { essayWordChanges } from "@/server/shared/db/tables/essays.ts";
-import { quests } from "@/server/shared/db/tables/grimoires.ts";
+import { grimoires } from "@/server/shared/db/tables/grimoires.ts";
 import { users } from "@/server/shared/db/tables/users.ts";
 
 interface WordChange {
@@ -38,7 +38,7 @@ function dayProgress(essay: SQL, day: SQL): SQL {
 // Gives user a Writing event for each hundred words that takes the essay
 // past its high point of the day.
 function writingEvents(
-  { address: { essayId, questId }, user, at }: EssayWrite,
+  { address: { essayId, grimoireId }, user, at }: EssayWrite,
   delta: number,
 ): SQL {
   const instant = databaseInstant(at);
@@ -49,17 +49,17 @@ function writingEvents(
       user_id, event, quest_id, source, gained_at, recorded_at
     )
     select
-      ${user}::uuid, 'writing', ${quests.id},
+      ${user}::uuid, 'writing', ${grimoires.id},
       concat_ws(':', ${essayId}::text, ${day}::text, hundred),
       ${instant}, ${instant}
-    from ${quests}
-    inner join ${users} on ${eq(users.id, quests.userId)}
+    from ${grimoires}
+    inner join ${users} on ${eq(users.id, grimoires.userId)}
     cross join lateral (${progress}) as progress
     cross join lateral generate_series(
       progress.high / ${WORDS_PER_EXPERIENCE}::int + 1,
       (progress.total + ${delta}::int) / ${WORDS_PER_EXPERIENCE}::int
     ) as hundred
-    where ${eq(quests.id, questId)}
+    where ${eq(grimoires.id, grimoireId)}
   )`;
 }
 

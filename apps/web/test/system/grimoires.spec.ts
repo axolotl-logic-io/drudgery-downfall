@@ -14,15 +14,15 @@ function pinned(page: Page): Locator {
   return page.getByRole(...named("region", GRIMOIRES_PAGE_COPY.pinned));
 }
 
-test.describe("use_case_pin_grimoires", () => {
+test.describe("pinned grimoires", () => {
   test("pins a grimoire, changes its passages and saves its arrangement", async ({
     account,
     page,
     testData,
   }) => {
-    const orchard = await testData.quest("Orchard");
+    const orchard = await testData.grimoire("Orchard");
     await pinGrimoire(account.id, orchard.id, true);
-    const garden = await testData.quest("Garden");
+    const garden = await testData.grimoire("Garden");
     await testData.task(garden, "Order seeds");
     const { ideas } = await startingPassages(account.id, garden.id);
     await writePassageContents(account.id, garden.id, ideas.id, {

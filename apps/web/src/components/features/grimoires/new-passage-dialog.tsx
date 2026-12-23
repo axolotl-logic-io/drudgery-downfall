@@ -20,9 +20,15 @@ import {
   StepDialog,
 } from "@/components/base/dialog-steps.tsx";
 import { TextField } from "@/components/base/field.tsx";
-import { Alert, FormStatus } from "@/components/base/form-message.tsx";
+import {
+  Alert,
+  FormStatus,
+  LoadingStatus,
+} from "@/components/base/form-message.tsx";
 import { Icon } from "@/components/base/icon.tsx";
 import type { NewPassageZotero } from "@/components/features/grimoires/new-passage-zotero.ts";
+import { ZoteroSetupBusy } from "@/components/features/zotero/zotero-setup-busy.ts";
+import { PASSAGE_WORD_MAX } from "@/constants/features/passages/passages.ts";
 import { ESSAY_COPY } from "@/copy/features/essays/essay.ts";
 import { GRIMOIRE_OVERVIEW_COPY } from "@/copy/features/grimoires/grimoire-overview.ts";
 import { PASSAGES_COPY } from "@/copy/features/passages/passages.ts";
@@ -48,40 +54,62 @@ const KINDS: readonly PassageKind[] = [
 type Step = "kind" | "details";
 
 // Name the passage. A new essay opens, and any other passage stays on this
-// page, where a notification says that it was made.
+// page, where a notification says that it was created. onBusy hears when the
+// save starts and ends, so that the dialog stays open until then.
 function NamedPassageForm({
   grimoireId,
   kind,
-  onMade,
+  onSaved,
+  onBusy,
 }: {
   readonly grimoireId: GrimoireId;
   readonly kind: PassageKind;
-  readonly onMade: () => void;
+  readonly onSaved: () => void;
+  readonly onBusy: (busy: boolean) => void;
 }): JSX.Element {
   const router = useRouter();
   const notify = useNotification();
   const [refused, setRefused] = useState<string | undefined>();
+  // What is wrong with the name, which its own field shows.
+  const [nameProblem, setNameProblem] = useState<string | undefined>();
   const { busy: making, request } = useRequest(COPY.failed, setRefused);
-  function make(event: SubmitEvent<HTMLFormElement>): void {
-    event.preventDefault();
-    const form = new FormData(event.currentTarget);
-    form.set("questId", grimoireId);
+  async function save(form: FormData, field: Element | null): Promise<void> {
+    form.set("grimoireId", grimoireId);
     form.set("type", kind);
     const name = String(form.get("name") ?? "").trim();
+    let isNameRefused = false;
+    setNameProblem(undefined);
+    onBusy(true);
+    await request(async (): Promise<ActionResult> => {
+      const answer = await savePassageAction({}, form);
+      const { saved, error, passageId } = answer;
+      if (saved !== true) {
+        isNameRefused = answer.nameProblem !== undefined;
+        setNameProblem(answer.nameProblem);
+        return {
+          kind: "problem",
+          text: answer.nameProblem ?? error ?? COPY.failed,
+        };
+      }
+      onSaved();
+      if (kind === "essay" && passageId !== undefined) {
+        router.push(grimoirePath(grimoireId, passageId));
+      } else {
+        notify(GRIMOIRE_OVERVIEW_COPY.allPassages.made(name));
+      }
+      return { kind: "saved" };
+    }).finally(() => {
+      onBusy(false);
+    });
+    if (isNameRefused && field instanceof HTMLElement) {
+      field.focus();
+    }
+  }
+  function make(event: SubmitEvent<HTMLFormElement>): void {
+    event.preventDefault();
+    const { currentTarget } = event;
     reportAsyncEventFailure(
-      request(async (): Promise<ActionResult> => {
-        const { saved, error, listId } = await savePassageAction({}, form);
-        if (saved !== true) {
-          return { kind: "problem", text: error ?? COPY.failed };
-        }
-        onMade();
-        if (kind === "essay" && listId !== undefined) {
-          router.push(grimoirePath(grimoireId, listId));
-        } else {
-          notify(GRIMOIRE_OVERVIEW_COPY.allPassages.made(name));
-        }
-        return { kind: "saved" };
-      }),
+      save(new FormData(currentTarget), currentTarget.querySelector("input")),
     );
   }
   const label: string =
@@ -93,16 +121,19 @@ function NamedPassageForm({
         label={label}
         hint={COPY.hints(kind)}
         name="name"
+        maxLength={PASSAGE_WORD_MAX}
+        error={nameProblem}
         required={true}
       />
-      {refused !== undefined && (
+      {refused !== undefined && nameProblem === undefined && (
         <Alert>
           <span>{refused}</span>
         </Alert>
       )}
       <FormStatus>{making === true && COPY.creating}</FormStatus>
       <DialogStepFoot>
-        <Button busy={making} disabled={making} type="submit">
+        <DialogCancel disabled={making}>{COPY.cancel}</DialogCancel>
+        <Button busy={making} type="submit">
           {COPY.create}
         </Button>
       </DialogStepFoot>
@@ -137,6 +168,8 @@ function NewPassageDialog({
     return "kind";
   });
   const [loading, startLoading] = useTransition();
+  // While a step saves, neither closing the dialog nor Back is available.
+  const [saving, setSaving] = useState(false);
   function changeOpen(shouldOpen: boolean): void {
     setOpen(shouldOpen);
     if (shouldOpen) {
@@ -206,16 +239,19 @@ function NewPassageDialog({
         key={kind}
         grimoireId={grimoireId}
         kind={kind}
-        onMade={closeWhenMade}
+        onSaved={closeWhenMade}
+        onBusy={setSaving}
       />
     );
   } else if (zotero?.setup !== undefined && !loading) {
-    body = zotero.setup;
+    body = <ZoteroSetupBusy value={setSaving}>{zotero.setup}</ZoteroSetupBusy>;
   } else {
     body = (
       <>
-        <FormStatus icon="more">{COPY.loadingZotero}</FormStatus>
-        <DialogStepFoot />
+        <LoadingStatus>{COPY.loadingZotero}</LoadingStatus>
+        <DialogStepFoot>
+          <DialogCancel>{COPY.cancel}</DialogCancel>
+        </DialogStepFoot>
       </>
     );
   }
@@ -236,6 +272,7 @@ function NewPassageDialog({
       firstField=".zotero-collection input"
       back={back}
       closeLabel={COPY.close}
+      closeDisabled={saving}
       open={open}
       onOpenChange={changeOpen}
       trigger={

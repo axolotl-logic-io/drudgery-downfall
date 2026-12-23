@@ -22,14 +22,13 @@ function dock(
       after={after}
       sectionRef={SECTION_REF}
       busy={false}
-      addSection={addSection}
+      onAddSection={addSection}
     />
   );
 }
 
 const meta = preview.meta({
   component: OutlineTotals,
-  tags: ["autodocs"],
   args: { words: 412, paragraphs: 5, wordGoal: 600 },
 });
 

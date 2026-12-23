@@ -9,8 +9,8 @@ import { changeOutlineAction } from "@/actions/features/essays/essay-actions.ts"
 import {
   foldsShowing,
   movePreview,
-  OUTLINE_PROBLEMS,
   type OutlineDialogMode,
+  outlineProblem,
 } from "@/components/features/essays/outline-view.ts";
 import { ESSAY_COPY as COPY } from "@/copy/features/essays/essay.ts";
 import type { EssayAddress } from "@/domain/features/essays/essay-address.ts";
@@ -31,6 +31,14 @@ import { useNotification } from "@/hooks/shared/use-notification.ts";
 
 type SavedOutline = Extract<OutlineResult, { kind: "saved" }>;
 
+const CHANGE_NOTICES: Readonly<
+  Record<Exclude<OutlineChange["kind"], "remove" | "undo">, string>
+> = {
+  add: COPY.sectionAdded,
+  rename: COPY.sectionRenamed,
+  move: COPY.moved,
+};
+
 async function editOutline(
   request: EssayAddress & { readonly change: OutlineChange },
 ): Promise<ActionResult<SavedOutline>> {
@@ -38,7 +46,7 @@ async function editOutline(
   if (result.kind === "saved") {
     return result;
   }
-  return { kind: "problem", text: OUTLINE_PROBLEMS[result.kind] };
+  return { kind: "problem", text: outlineProblem(result) };
 }
 
 // The section that a change puts something in, or undefined when the change
@@ -59,7 +67,7 @@ interface OutlineEdit {
   readonly folded: ReadonlySet<string>;
   readonly toggle: (id: NodeId) => void;
   readonly busy: boolean;
-  readonly problem: string;
+  readonly problem: string | undefined;
   readonly submit: (change: OutlineChange) => void;
   readonly mode: OutlineDialogMode | undefined;
   readonly open: (dialog: OutlineDialogMode) => void;
@@ -79,8 +87,8 @@ function useOutlineEdit(
 ): OutlineEdit {
   const {
     visit,
-    busy: pending,
-    problem = "",
+    busy: saving,
+    problem,
     clearProblem,
     run,
     start,
@@ -103,7 +111,7 @@ function useOutlineEdit(
     folded = foldsShowing(folded, nodes, to.parentId);
     nodes = movePreview(nodes, id, to);
   }
-  const busy = pending || isPreviewingMove;
+  const busy = saving || isPreviewingMove;
 
   const open = useCallback(
     (dialog: OutlineDialogMode): void => {
@@ -167,8 +175,8 @@ function useOutlineEdit(
               },
               focus: true,
             });
-          } else if (change.kind === "move") {
-            show(COPY.moved);
+          } else if (change.kind !== "remove" && change.kind !== "undo") {
+            show(CHANGE_NOTICES[change.kind]);
           }
         },
       },

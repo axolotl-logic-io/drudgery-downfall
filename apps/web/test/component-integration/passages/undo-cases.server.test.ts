@@ -1,4 +1,4 @@
-// What Undo and Redo of a list's changes put back, and when they refuse.
+// What Undo and Redo of a passage's changes put back, and when they refuse.
 import { describe, expect, test } from "vitest";
 import type { Task } from "@/domain/features/passages/task.ts";
 import { changeGrimoireStatus } from "@/server/features/grimoires/grimoire-writes.ts";
@@ -14,11 +14,11 @@ async function save(
   { change }: Pick<Changes, "change">,
   body: Change,
 ): Promise<{ readonly version: number; readonly tasks: readonly Task[] }> {
-  const { list, result } = await change(body);
-  if (list === undefined) {
-    throw new Error(`The ${body.kind} answered ${result}`);
+  const { passage, kind } = await change(body);
+  if (passage === undefined) {
+    throw new Error(`The ${body.kind} answered ${kind}`);
   }
-  return list;
+  return passage;
 }
 
 // A passage with Mix, Proof and Bake.
@@ -95,25 +95,25 @@ describe("undoing an add", () => {
 
     await expect(
       kit.change({ kind: "undo", version: added.version }),
-    ).resolves.toStrictEqual({ result: "unchanged" });
+    ).resolves.toStrictEqual({ kind: "unchanged" });
   });
 
-  test("brings a repeating task back with Redo only while the quest is Active", async () => {
+  test("brings a repeating task back with Redo only while the grimoire is Active", async () => {
     const kit = await taskChanges();
-    const { owner, quest } = kit;
+    const { owner, grimoire } = kit;
     const added = await save(kit, {
       kind: "add",
       text: "Stretch",
       cadence: "daily",
     });
     const undone = await save(kit, { kind: "undo", version: added.version });
-    await changeGrimoireStatus(owner.id, quest.id, "deleted");
+    await changeGrimoireStatus(owner.id, grimoire.id, "deleted");
 
     await expect(
       kit.change({ kind: "redo", version: undone.version }),
-    ).resolves.toStrictEqual({ result: "missing" });
+    ).resolves.toStrictEqual({ kind: "missing" });
 
-    await changeGrimoireStatus(owner.id, quest.id, "active");
+    await changeGrimoireStatus(owner.id, grimoire.id, "active");
     const redone = await save(kit, { kind: "redo", version: undone.version });
 
     expect(redone.tasks).toStrictEqual(added.tasks);
@@ -124,7 +124,11 @@ describe("undoing an edit", () => {
   test("gives back the text and the cadence, and Redo sets them again", async () => {
     const kit = await threeTasks();
     const { mix, proof } = kit;
-    const before = await readTasksNow(kit.owner.id, kit.quest.id, kit.listId);
+    const before = await readTasksNow(
+      kit.owner.id,
+      kit.grimoire.id,
+      kit.passageId,
+    );
     const edited = await save(kit, {
       kind: "edit",
       id: proof.id,
@@ -195,7 +199,7 @@ describe("undoing an edit", () => {
 
     await expect(
       kit.change({ kind: "undo", version: edited.version }),
-    ).resolves.toStrictEqual({ result: "unchanged" });
+    ).resolves.toStrictEqual({ kind: "unchanged" });
   });
 });
 
@@ -203,7 +207,11 @@ describe("undoing a split", () => {
   test("puts the same parts back with Redo, after the first and before the rest", async () => {
     const kit = await threeTasks();
     const { mix, bake } = kit;
-    const before = await readTasksNow(kit.owner.id, kit.quest.id, kit.listId);
+    const before = await readTasksNow(
+      kit.owner.id,
+      kit.grimoire.id,
+      kit.passageId,
+    );
     const split = await save(kit, {
       kind: "split",
       id: mix.id,
@@ -244,9 +252,9 @@ describe("undoing a split", () => {
 
     await expect(
       kit.change({ kind: "undo", version: split.version }),
-    ).resolves.toStrictEqual({ result: "unchanged" });
+    ).resolves.toStrictEqual({ kind: "unchanged" });
     await expect(
-      readTasksNow(kit.owner.id, kit.quest.id, kit.listId),
+      readTasksNow(kit.owner.id, kit.grimoire.id, kit.passageId),
     ).resolves.toStrictEqual(edited.tasks);
   });
 });

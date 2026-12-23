@@ -1,6 +1,7 @@
 // What an emailed sign-in link would do, read without using it up.
 
 import { and, eq, gt, type SQL, sql } from "drizzle-orm";
+import type { User } from "@/domain/features/accounts/user.ts";
 import {
   signInLinkAddress,
   signInLinkIdentifier,
@@ -38,7 +39,10 @@ function isUnexpiredLink(identifier: string, now: Date): SQL | undefined {
 
 function signInLinkOf(
   link:
-    | { readonly value: string | null; readonly accountState: string | null }
+    | {
+        readonly value: string | null;
+        readonly accountState: User["accountState"] | null;
+      }
     | undefined,
 ): SignInLink | undefined {
   if (signInLinkAddress(link?.value ?? "") === undefined) {
@@ -61,7 +65,7 @@ async function readSignInLink(
     return undefined;
   }
   const identifier = await signInLinkIdentifier(token);
-  const [link] = await withAppErrors("read sign-in link", () =>
+  const [link] = await withAppErrors("readSignInAccount", () =>
     getDb()
       .select(SIGN_IN_LINK_FIELDS)
       .from(verifications)

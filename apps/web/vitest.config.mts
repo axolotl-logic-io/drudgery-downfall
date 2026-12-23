@@ -14,8 +14,8 @@ import type { BrowserCommandContext, BrowserInstanceOption } from "vitest/node";
 import { browserServerGate } from "./scripts/test-env/browser-server-gate.mts";
 import { suiteEnvironment } from "./scripts/test-env/suite-environment.ts";
 import { testRequestHeaders } from "./scripts/test-env/test-http.mts";
-import { materialPixels } from "./test/component-integration/components/appearance-material-test-kit.mts";
-import { serveAppearancePreference } from "./test/component-integration/components/appearance-preference-test-kit.mts";
+import { materialPixels } from "./test/component-integration/components/features/appearance/appearance-material-test-kit.mts";
+import { serveAppearancePreference } from "./test/component-integration/components/features/appearance/appearance-preference-test-kit.mts";
 import {
   REPOSITORY_TEST_BUDGET,
   SERVER_TEST_BUDGET,
@@ -109,8 +109,7 @@ async function wheelUp(context: BrowserCommandContext): Promise<void> {
 // failed the 15 s test timeout when the machine was about 4 times busier
 // (#351's verify). With 2 the slowest browser test took 0.9-1.1 s, the
 // browser projects alone took the same 24 s as with 9, since their longest
-// file sets the wall time, and the whole run about 8 s longer
-// (flakes-are-failures, web-tests-under-load).
+// file sets the wall time, and the whole run about 8 s longer.
 const BROWSER_FILES_AT_ONCE = 2;
 
 // Every browser project runs its tests in Chromium only.

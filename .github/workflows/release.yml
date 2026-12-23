@@ -38,7 +38,7 @@ jobs:
     defaults:
       run:
         # The site's folder, which holds vercel.json, .vercelignore and the
-        # drizzle-kit config.
+        # migrations.
         working-directory: apps/web
     steps:
       # Pin the build and report to the push that started this release.
@@ -57,10 +57,11 @@ jobs:
         env:
           MISE_GITHUB_TOKEN: ${{ github.token }}
 
-      # Installs the Vercel CLI that apps/web/package.json pins, and
-      # drizzle-kit, for every workspace from the root package-lock.json.
+      # Installs the Vercel CLI and the migrator that apps/web/package.json
+      # pins, for every workspace from the root package-lock.json. This job
+      # holds production secrets, so it doesn't restore a shared npm cache.
       # The recent installs took at most 24 seconds. Allow a cold npm cache.
-      - run: npm ci
+      - run: npm ci --no-audit --no-fund
         timeout-minutes: 5
         working-directory: .
 
@@ -113,7 +114,7 @@ jobs:
           DEPLOYMENT_ID: ${{ steps.build.outputs.id }}
         run: bash "$GITHUB_WORKSPACE/.github/scripts/vercel-go-live.sh"
 
-      # Signed-out requests only: no database writes, no Claude calls.
+      # Signed-out requests only: no database writes.
       - name: Smoke test
         id: smoke
         timeout-minutes: 5

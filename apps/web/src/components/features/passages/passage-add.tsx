@@ -17,7 +17,7 @@ import {
 import { reportAsyncEventFailure } from "@/components/base/async-event.ts";
 import { Button } from "@/components/base/button.tsx";
 import { CadenceMenu } from "@/components/features/passages/cadence-menu.tsx";
-import type { EditorOptions } from "@/components/features/passages/editable-list-contract.ts";
+import type { EditorOptions } from "@/components/features/passages/editor-options.ts";
 import {
   PassageEmpty,
   PassageSection,
@@ -35,7 +35,7 @@ import {
 import type { PassageChanges } from "@/hooks/features/passages/use-passage-changes.ts";
 
 type TaskGroup = (
-  items: readonly Task[],
+  tasks: readonly Task[],
   label: string,
   order?: "reorderable" | "fixed",
 ) => JSX.Element | null;
@@ -43,32 +43,32 @@ type TaskGroup = (
 // The page's add box. It keeps a draft of its own, and fieldRef gives the
 // page its field to return focus to.
 function PassageAdd({
-  list,
+  passage,
   contents,
   fieldRef,
-  runOn,
+  onSave,
   busy,
 }: {
-  readonly list: Passage;
+  readonly passage: Passage;
   readonly contents: readonly Task[];
   readonly fieldRef: RefObject<HTMLInputElement | null>;
-  readonly runOn: PassageChanges["runOn"];
+  readonly onSave: PassageChanges["runOn"];
   readonly busy: boolean;
 }): JSX.Element {
-  const isTask = list.type === "task";
+  const isTask = passage.type === "task";
   const [cadence, setCadence] = useState<Cadence | undefined>();
   function validate(value: string): ReturnType<EditorOptions["validate"]> {
     return validateNewText(contents, value);
   }
   async function add(draft: string): Promise<AddOutcome> {
-    const isAdded = await runOn(
-      list,
+    const isAdded = await onSave(
+      passage,
       {
         kind: "add",
         text: draft,
         ...(isTask && cadence !== undefined && { cadence }),
       },
-      { status: PASSAGE_PAGE_COPY.added(draft, list.name) },
+      { status: PASSAGE_PAGE_COPY.added(draft, passage.name) },
     );
     if (isAdded) {
       return "added";
@@ -109,7 +109,7 @@ function PassageAdd({
             disabled={busy}
           />
         )}
-        <Button type="submit" disabled={busy}>
+        <Button type="submit" busy={busy}>
           {PASSAGE_PAGE_COPY.add}
         </Button>
       </AddBoxRow>

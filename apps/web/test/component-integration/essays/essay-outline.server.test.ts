@@ -26,25 +26,25 @@ describe("essay outline", () => {
       testUser(),
       testUser(),
     ]);
-    const quest = await testData(owner).quest();
-    await addMember(owner, quest.id, writer);
-    const address = await testEssay(owner.id, quest.id, "River towns");
+    const grimoire = await testData(owner).grimoire();
+    await addMember(owner, grimoire.id, writer);
+    const address = await testEssay(owner.id, grimoire.id, "River towns");
     function read(): ReturnType<typeof readEssayOutline> {
       return readEssayOutline(owner.id, address);
     }
     async function summary(): Promise<unknown> {
-      const summaries = await readEssaySummaries(owner.id, quest.id);
+      const summaries = await readEssaySummaries(owner.id, grimoire.id);
       return summaries.get(address.essayId);
     }
 
     await expect(
       savePassage(
         writer.id,
-        quest.id,
-        { type: "task", name: "Items" },
-        { listId: address.essayId },
+        grimoire.id,
+        { type: "task", name: "Errands" },
+        { passageId: address.essayId },
       ),
-    ).resolves.toBeUndefined();
+    ).resolves.toBe("missing");
 
     await Promise.all([
       changeOutline(writer.id, address, {
@@ -76,7 +76,7 @@ describe("essay outline", () => {
       0,
     );
     await expect(
-      readEssaySummaries(outsider.id, quest.id),
+      readEssaySummaries(outsider.id, grimoire.id),
     ).resolves.toStrictEqual(new Map());
 
     await expect(
@@ -165,8 +165,8 @@ describe("essay outline", () => {
     expect.hasAssertions();
 
     const owner = await testUser();
-    const quest = await testData(owner).quest();
-    const address = await testEssay(owner.id, quest.id, "River towns");
+    const grimoire = await testData(owner).grimoire();
+    const address = await testEssay(owner.id, grimoire.id, "River towns");
     const records = await addSection(owner.id, address, "Records");
     await addSection(owner.id, address, "Floods");
     await saveParagraph(owner.id, address, {
@@ -214,8 +214,8 @@ describe("essay outline", () => {
 
   test("a section is renamed, and a change to one that is gone shows the user the outline as it is now", async () => {
     const owner = await testUser();
-    const quest = await testData(owner).quest();
-    const address = await testEssay(owner.id, quest.id, "River towns");
+    const grimoire = await testData(owner).grimoire();
+    const address = await testEssay(owner.id, grimoire.id, "River towns");
     const id = await addSection(owner.id, address, "Records");
 
     await expect(

@@ -8,11 +8,11 @@
 // The accounts and their data come from the server tests' kit in
 // src/test-database/, so both kinds of test make them one way.
 //
-// - Each test has its own account, so it sees only the quests it makes,
-//   whatever runs beside it. `otherAccount` is a second one. Both are
-//   deleted, with everything in them and their rate-limit rows, when the
-//   test ends (testUser and deleteTestUsers in user-test-kit.ts). A worker
-//   runs one test at a time, so the kit's users are this test's alone.
+// - Each test has its own account, so it sees only the grimoires it makes,
+//   whatever runs beside it. `otherAccount` is a second one. Both are deleted,
+//   with everything in them and their rate-limit rows, when the test ends
+//   (testUser and deleteTestUsers in user-test-kit.ts). A worker runs one test
+//   at a time, so the kit's users are this test's alone.
 // - Each test's browser sends its own client address, `clientAddress`, so
 //   rate limits on one test never hold up another. `otherClientAddress` is a
 //   second one, for a test that switches its browser to another connection.
@@ -21,10 +21,9 @@
 // - `newAddress` is an email address no account has, for a test that signs
 //   up through the site. The account the site makes for it is deleted when
 //   the test ends.
-// - `testData` makes the account's quests through the app's
-//   writes, and adds manual sections through the manual index, in the test
-//   database (testData in data-test-kit.ts). The sections are removed when
-//   the test ends.
+// - `testData` makes the account's grimoires through the app's writes, and adds
+//   manual sections through the manual index, in the test database (testData in
+//   data-test-kit.ts). The sections are removed when the test ends.
 // - Every test fails if a page of its browser logs an error to the console
 //   or throws one it doesn't catch (pageProblems).
 // - `newDevice` opens another browser, such as her phone, which shares
@@ -53,7 +52,7 @@ import { chromiumCertificateArgument } from "../../../scripts/test-env/chromium-
 import { playwrightRunId } from "../../../scripts/test-env/suite-environment.ts";
 import { testRequestHeaders } from "../../../scripts/test-env/test-http.mts";
 import { EVERY_HOME_PIN } from "../home-pins-test-kit.ts";
-import { watchPageProblems } from "../page-problems.ts";
+import { watchPageProblems } from "../page-problems-test-kit.ts";
 import {
   type TestData as AccountData,
   testData,
@@ -61,8 +60,8 @@ import {
 import { endRateLimitWindowsFor } from "../test-database/rate-limit-test-kit.ts";
 import { deleteTestUsers, testUser } from "../test-database/user-test-kit.ts";
 
-// Quests of one account that a test needs before it starts, and
-// the account they are made for.
+// Grimoires of one account that a test needs before it starts, and the account
+// they are made for.
 interface TestData extends AccountData {
   readonly account: User;
 }
@@ -77,7 +76,7 @@ type NewDevice = (options?: DeviceOptions) => Promise<BrowserContext>;
 interface Fixtures {
   // The test's account, which logIn signs in as.
   readonly account: User;
-  // The account's quests.
+  // The account's grimoires.
   readonly testData: TestData;
   // A second account, for tests of more than one account.
   readonly otherAccount: User;
@@ -120,9 +119,9 @@ async function useClientAddresses(
 }
 
 // A new account, under an address no other test uses, deleted with its
-// quests and rate-limit rows when the test ends, together
-// with any other account the test made. It starts with every Home widget
-// pinned, so tests that use Home's sections find them there.
+// grimoires and rate-limit rows when the test ends, together with any other
+// account the test made. It starts with every Home widget pinned, so tests that
+// use Home's sections find them there.
 async function useAccount(
   { database }: { database: Database },
   use: (account: User) => Promise<void>,

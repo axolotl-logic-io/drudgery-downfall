@@ -12,7 +12,6 @@ const CORNERS = [
 // show nothing in them.
 const meta = preview.meta({
   component: Ornament,
-  tags: ["autodocs"],
 });
 
 export const Emblem = meta.story({

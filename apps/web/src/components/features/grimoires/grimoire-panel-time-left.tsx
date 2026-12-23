@@ -3,7 +3,7 @@
 import type { JSX } from "react";
 import { Button } from "@/components/base/button.tsx";
 import { formatRemaining } from "@/components/features/timer/countdown.ts";
-import { GRIMOIRE_PANEL_COPY } from "@/copy/features/grimoires/grimoire-sidebar.ts";
+import { GRIMOIRE_PANEL_COPY } from "@/copy/features/grimoires/grimoire-panel.ts";
 import { TIMER_COPY } from "@/copy/features/timer/timer.ts";
 import type { TimerSchedule } from "@/domain/features/timer/schedule.ts";
 import { selectGrimoirePanelTab } from "@/hooks/features/grimoires/use-grimoire-panel-tab.ts";
@@ -40,7 +40,7 @@ function RunningTimeLeft({
   );
 }
 
-// The time left in the quest's running Timer, as a button to the Timer tab.
+// The time left in the grimoire's running Timer, as a button to the Timer tab.
 function GrimoirePanelTimeLeft(): JSX.Element | null {
   const schedule = usePanelSchedule();
   if (schedule === undefined) {

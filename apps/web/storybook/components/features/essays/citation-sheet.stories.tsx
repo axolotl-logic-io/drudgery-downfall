@@ -1,3 +1,4 @@
+import type { JSX } from "react";
 import { fn } from "storybook/test";
 import {
   CitationDetails,
@@ -94,11 +95,28 @@ const COLLECTIONS: readonly CitationCollection[] = [
   },
 ];
 
+// The details close their sheet, so they only show inside one.
+function detailsSheet(citation: Citation): JSX.Element {
+  return (
+    <CitationSheet
+      picker={false}
+      onClose={close}
+      finalFocus={shouldReturnFocus}
+    >
+      <CitationDetails
+        citation={citation}
+        onSave={done}
+        onRemove={remove}
+        onReplace={replace}
+      />
+    </CitationSheet>
+  );
+}
+
 const meta = preview.meta({
   component: CitationPicker,
-  tags: ["autodocs"],
   args: {
-    choose: fn(),
+    onChoose: fn(),
   },
 });
 
@@ -114,41 +132,14 @@ export const NoCollections = meta.story({
   },
 });
 
-export const DetailsDefault = meta.story({
-  render: () => (
-    <CitationDetails
-      citation={CITATION}
-      done={done}
-      remove={remove}
-      replace={replace}
-    />
-  ),
+export const DetailsOwnText = meta.story({
+  render: () => detailsSheet(CITATION),
 });
 
 export const DetailsDefaultText = meta.story({
-  render: () => (
-    <CitationDetails
-      citation={PLAIN_CITATION}
-      done={done}
-      remove={remove}
-      replace={replace}
-    />
-  ),
+  render: () => detailsSheet(PLAIN_CITATION),
 });
 
-export const DetailsInSheet = meta.story({
-  render: () => (
-    <CitationSheet
-      picker={false}
-      close={close}
-      restoreFocus={shouldReturnFocus}
-    >
-      <CitationDetails
-        citation={CITATION}
-        done={done}
-        remove={remove}
-        replace={replace}
-      />
-    </CitationSheet>
-  ),
+export const DetailsNoLongerInZotero = meta.story({
+  render: () => detailsSheet({ ...CITATION, referenceId: null }),
 });

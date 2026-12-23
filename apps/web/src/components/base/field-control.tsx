@@ -1,5 +1,9 @@
-import type { ComponentProps, JSX } from "react";
-import { FIELD_CONTROL } from "@/components/base/field-control-classes.ts";
+import type { ComponentProps, JSX, ReactNode } from "react";
+import {
+  ARROW_CONTROL,
+  FIELD_CONTROL,
+} from "@/components/base/field-control-classes.ts";
+import { Icon } from "@/components/base/icon.tsx";
 import { mergeClasses } from "@/components/base/merge-classes.ts";
 
 function TextInput({
@@ -11,25 +15,41 @@ function TextInput({
   );
 }
 
-// How the text in a TextArea looks. A note is set in the hand its reader sees
-// it in.
-const WRITING = {
+// How the text in a TextArea looks. A note uses italic, as its reader sees it.
+const TEXT_VARIANTS = {
   plain: "",
-  note: "font-heading text-sm italic",
+  italic: "font-heading text-sm italic",
 };
 
 function TextArea({
-  writing = "plain",
+  variant = "plain",
   className,
   ...props
 }: ComponentProps<"textarea"> & {
-  readonly writing?: keyof typeof WRITING;
+  readonly variant?: keyof typeof TEXT_VARIANTS;
 }): JSX.Element {
   return (
     <textarea
       {...props}
-      className={mergeClasses(FIELD_CONTROL, WRITING[writing], className)}
+      className={mergeClasses(FIELD_CONTROL, TEXT_VARIANTS[variant], className)}
     />
+  );
+}
+
+// The site's arrow at the end of a select menu, in place of the browser's. It
+// fades with a disabled select, its peer.
+function SelectArrow({
+  children,
+}: {
+  readonly children: ReactNode;
+}): JSX.Element {
+  return (
+    <div className="relative w-full min-w-0">
+      {children}
+      <span className="pointer-events-none absolute inset-e-3 top-1/2 flex -translate-y-1/2 peer-disabled:opacity-50">
+        <Icon name="chevron-down" tone="muted" />
+      </span>
+    </div>
   );
 }
 
@@ -49,17 +69,24 @@ function NativeSelect({
   readonly options: readonly NativeSelectOption[];
 }): JSX.Element {
   return (
-    <select
-      {...props}
-      className={mergeClasses(FIELD_CONTROL, "truncate", className)}
-    >
-      {options.map(({ value, label }) => (
-        <option key={value} value={value}>
-          {label}
-        </option>
-      ))}
-    </select>
+    <SelectArrow>
+      <select
+        {...props}
+        className={mergeClasses(
+          FIELD_CONTROL,
+          ARROW_CONTROL,
+          "truncate",
+          className,
+        )}
+      >
+        {options.map(({ value, label }) => (
+          <option key={value} value={value}>
+            {label}
+          </option>
+        ))}
+      </select>
+    </SelectArrow>
   );
 }
 
-export { NativeSelect, TextArea, TextInput };
+export { NativeSelect, SelectArrow, TextArea, TextInput };

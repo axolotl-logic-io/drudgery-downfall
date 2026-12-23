@@ -13,7 +13,7 @@ import {
 } from "@/domain/features/passages/passage.ts";
 import { USER_ID } from "@/domain/shared/ids.ts";
 import type { GrimoireSection } from "@/server/features/grimoires/grimoire-page-reads.ts";
-import { quests } from "@/server/shared/db/tables/grimoires.ts";
+import { grimoires } from "@/server/shared/db/tables/grimoires.ts";
 import { grimoireIdFixture } from "../../support/id-fixtures.ts";
 
 const MORNINGS_ID = grimoireIdFixture("006b3300-e390-4fc8-b13c-5ff46ebf9400");
@@ -143,7 +143,7 @@ describe("header breadcrumbs", () => {
     expect(reads.readGrimoirePage).not.toHaveBeenCalled();
   });
 
-  test.each(quests.status.enumValues)(
+  test.each(grimoires.status.enumValues)(
     "a %s grimoire's Overview crumb carries its details",
     async (status) => {
       const grimoire = { ...MORNINGS, status };
@@ -240,7 +240,7 @@ describe("header breadcrumbs", () => {
     await expect(lastCrumb({})).resolves.toStrictEqual({
       label: "Rivers",
       essay: {
-        address: { questId: MORNINGS_ID, essayId: essay.id },
+        address: { grimoireId: MORNINGS_ID, essayId: essay.id },
         wordGoal: WORD_GOAL,
       },
     });

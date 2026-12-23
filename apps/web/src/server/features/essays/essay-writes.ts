@@ -20,18 +20,19 @@ import {
   essayScope,
 } from "@/server/features/essays/essay-scope.ts";
 import { wordWrites } from "@/server/features/essays/essay-word-writes.ts";
-import { getDb } from "@/server/shared/db/client.ts";
+import { lockPassage } from "@/server/shared/db/grimoire-write-lock.ts";
 import { integersById } from "@/server/shared/db/integers-by-id.ts";
 import { expireReads } from "@/server/shared/db/read-cache.ts";
 import { outlineNodes } from "@/server/shared/db/tables/essays.ts";
 import { passages } from "@/server/shared/db/tables/passages.ts";
-import { withAppErrors } from "@/server/shared/errors/to-app-error.ts";
+import { writeTransaction } from "@/server/shared/db/write-transaction.ts";
 import {
   moveOutline,
   outlineBranch,
   outlineChildren,
 } from "@/util/features/essays/outline.ts";
 import { wordCount } from "@/util/features/essays/prose.ts";
+import { systemNow } from "@/util/shared/clock.ts";
 
 type Change<Kind extends OutlineChange["kind"]> = Extract<
   OutlineChange,
@@ -158,7 +159,7 @@ async function changeOutline(
   user: UserId,
   address: EssayAddress,
   change: OutlineChange,
-  at = new Date(),
+  at = systemNow(),
 ): Promise<OutlineResult> {
   const result = await writeOutline(
     "changeOutline",
@@ -173,20 +174,35 @@ async function changeOutline(
   return result;
 }
 
+// Removes the essay with its outline, notes and word history. "missing" when
+// it is gone, or not open to the user.
 async function removeEssay(
   user: UserId,
   address: EssayAddress,
 ): Promise<"removed" | "missing"> {
-  const removed = await withAppErrors("removeEssay", () =>
-    getDb()
+  const removed = await writeTransaction("removeEssay", async (tx) => {
+    // The locks come in the order that every other write takes them, so a
+    // removal waits for a change to the grimoire or the essay to finish, and
+    // the two never wait for each other.
+    const locked = await lockPassage(tx, user, {
+      grimoireId: address.grimoireId,
+      passageId: address.essayId,
+    });
+    if (locked === undefined) {
+      return [];
+    }
+    return await tx
       .delete(passages)
       .where(essayScope(user, address))
-      .returning({ id: passages.id }),
-  );
+      .returning({ id: passages.id });
+  });
   if (removed.length === 0) {
+    // The page still shows an essay that is gone already, so the user's own
+    // reads expire.
+    expireReads({ accounts: [user] });
     return "missing";
   }
-  expireReads({ quests: [address.questId] });
+  expireReads({ grimoires: [address.grimoireId] });
   return "removed";
 }
 

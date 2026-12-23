@@ -4,7 +4,7 @@ import { type ChangeEvent, type JSX, type RefObject, useState } from "react";
 import { TextField } from "@/components/base/field.tsx";
 import { FieldHint } from "@/components/base/field-hint.tsx";
 import { paragraphGoal } from "@/components/features/essays/essay-goal.ts";
-import { MAX_ESSAY_WORD_GOAL } from "@/constants/features/essays/essays.ts";
+import { ESSAY_WORD_GOAL_MAX } from "@/constants/features/essays/essays.ts";
 import { ESSAY_COPY } from "@/copy/features/essays/essay.ts";
 import { ESSAY_WORD_GOAL } from "@/domain/features/essays/essay-goal.ts";
 
@@ -34,7 +34,7 @@ function EssayWordGoalField({
         type="number"
         inputMode="numeric"
         min={1}
-        max={MAX_ESSAY_WORD_GOAL}
+        max={ESSAY_WORD_GOAL_MAX}
         step={1}
         value={value}
         onChange={change}

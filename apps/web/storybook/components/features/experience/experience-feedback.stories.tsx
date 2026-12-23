@@ -76,7 +76,6 @@ function feedback(
 // The notice that shows the experience, healing, and damage one save earned.
 const meta = preview.meta({
   component: ExperienceFeedback,
-  tags: ["autodocs"],
   args: { children: null },
   render: () => <StoryState initial={START} view={feedback} />,
 });

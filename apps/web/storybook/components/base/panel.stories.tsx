@@ -4,7 +4,6 @@ import preview from "../../../.storybook/preview.tsx";
 
 const meta = preview.meta({
   component: Panel,
-  tags: ["autodocs"],
   args: {
     children: (
       <>
@@ -18,7 +17,7 @@ const meta = preview.meta({
 export const Default = meta.story({});
 
 export const Feature = meta.story({
-  args: { emphasis: "feature" },
+  args: { variant: "feature" },
 });
 
 export const Section = meta.story({

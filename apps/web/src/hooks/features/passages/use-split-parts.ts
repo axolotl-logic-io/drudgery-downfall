@@ -1,11 +1,9 @@
 "use client";
 
 import { type RefObject, useCallback, useRef, useState } from "react";
-import type { EditorOptions } from "@/components/features/passages/editable-list-contract.ts";
+import type { EditorOptions } from "@/components/features/passages/editor-options.ts";
+import { SPLIT_PARTS } from "@/constants/features/passages/passages.ts";
 import { useNextFocus } from "@/hooks/shared/use-next-focus.ts";
-
-// The fewest parts a split makes: fewer would only be an edit.
-const FEWEST_PARTS = 2;
 
 interface Part {
   readonly key: number;
@@ -37,10 +35,10 @@ function useSplitParts({
   readonly onWrite: () => void;
 }): SplitParts {
   const formRef = useRef<HTMLFormElement>(null);
-  const nextKeyRef = useRef(FEWEST_PARTS);
+  const nextKeyRef = useRef<number>(SPLIT_PARTS.min);
   const focusNext = useNextFocus();
   const [parts, setParts] = useState<readonly Part[]>(() =>
-    Array.from({ length: FEWEST_PARTS }, (_, key) => ({ key, text: "" })),
+    Array.from({ length: SPLIT_PARTS.min }, (_, key) => ({ key, text: "" })),
   );
   // A part added, removed, pasted into or found wrong takes focus.
   function focusPart(key: number | undefined): void {
@@ -76,7 +74,7 @@ function useSplitParts({
       ...added,
       ...parts.slice(index + 1).filter((part) => part.text !== ""),
     ];
-    while (next.length < FEWEST_PARTS) {
+    while (next.length < SPLIT_PARTS.min) {
       next.push(fresh(""));
     }
     const kept = next.slice(0, maxParts);
@@ -118,4 +116,4 @@ function useSplitParts({
 }
 
 export type { Part };
-export { FEWEST_PARTS, useSplitParts };
+export { useSplitParts };

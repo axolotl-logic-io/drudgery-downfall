@@ -1,5 +1,5 @@
 // The parts of what the Grimoires page reads, for the server and acceptance
-// tests that check which quests someone has, has pinned or is invited to.
+// tests that check which grimoires someone has, has pinned or is invited to.
 
 import type { Grimoire } from "@/domain/features/grimoires/grimoire.ts";
 import type { GrimoireEntry } from "@/domain/features/grimoires/grimoire-entry.ts";
@@ -24,11 +24,11 @@ async function listPendingGrimoires(
   return (await readGrimoireIndex(user)).pending;
 }
 
-// The user's own quests and those they are a member of, newest first.
+// The user's own grimoires and those they are a member of, newest first.
 async function listGrimoires(user: UserId): Promise<Grimoire[]> {
   const entries = await readGrimoireEntries(user);
   return entries
-    .map(({ quest }) => quest)
+    .map(({ grimoire }) => grimoire)
     .toSorted((a, b) => b.createdAt.getTime() - a.createdAt.getTime());
 }
 

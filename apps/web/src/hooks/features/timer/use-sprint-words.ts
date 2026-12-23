@@ -13,7 +13,7 @@ import { systemNowMs } from "@/util/shared/clock.ts";
 
 interface SprintRead {
   readonly account: UserId;
-  readonly questId: GrimoireId | undefined;
+  readonly grimoireId: GrimoireId | undefined;
   readonly history: readonly FollowedTimer[];
   readonly saved: string;
   readonly day: number;
@@ -25,7 +25,7 @@ interface SprintRead {
 function useSprintWords(
   account: UserId | undefined,
   history: readonly FollowedTimer[] | undefined,
-  questId?: GrimoireId,
+  grimoireId?: GrimoireId,
 ): SprintWords | undefined {
   const saved = useSavedWords();
   const [read, setRead] = useState<SprintRead | undefined>(undefined);
@@ -35,7 +35,7 @@ function useSprintWords(
   const doesReadMatch =
     read !== undefined &&
     read.account === account &&
-    read.questId === questId &&
+    read.grimoireId === grimoireId &&
     read.history === history;
   if (doesReadMatch) {
     ({ words, dayEndsMs } = read);
@@ -70,12 +70,12 @@ function useSprintWords(
       try {
         const answer = await readSprintWordsAction({
           account: user,
-          questId,
+          grimoireId,
         });
         if (isCurrent) {
           setRead({
             account: user,
-            questId,
+            grimoireId,
             history: timers,
             saved,
             day,
@@ -91,7 +91,7 @@ function useSprintWords(
     return (): void => {
       isCurrent = false;
     };
-  }, [account, questId, history, saved, day, doesReadMatch, read]);
+  }, [account, grimoireId, history, saved, day, doesReadMatch, read]);
   return words;
 }
 

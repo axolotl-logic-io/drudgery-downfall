@@ -33,7 +33,7 @@ interface ParagraphCitations {
   readonly clearCitations: () => void;
   readonly citationSheet: CitationSheetMode | undefined;
   readonly activeCitation: Citation | undefined;
-  readonly closeCitation: (isOpen: boolean) => void;
+  readonly closeCitation: () => void;
   readonly restoreCitationFocus: () => boolean;
   readonly selectReference: (reference: CitationReference) => void;
   readonly editCitation: (ownText: string | null) => void;
@@ -44,11 +44,11 @@ interface ParagraphCitations {
 function useParagraphCitations({
   draft,
   originals,
-  edit,
+  onText,
 }: {
   readonly draft: string;
   readonly originals: readonly Citation[];
-  readonly edit: (text: string) => void;
+  readonly onText: (text: string) => void;
 }): ParagraphCitations {
   const fieldRef = useRef<HTMLDivElement>(null);
   const [citationDrafts, setCitationDrafts] = useState<
@@ -91,10 +91,8 @@ function useParagraphCitations({
     citationReturnRef.current = chip;
     setCitationSheet({ kind: "details", marker });
   }
-  function closeCitation(isOpen: boolean): void {
-    if (!isOpen) {
-      setCitationSheet(undefined);
-    }
+  function closeCitation(): void {
+    setCitationSheet(undefined);
   }
   const restoreCitationFocus = useCallback((): boolean => {
     const field = fieldRef.current;
@@ -139,7 +137,7 @@ function useParagraphCitations({
       }),
     );
     focusAtRef.current = start + marker.length;
-    edit(draft.slice(0, start) + marker + draft.slice(end));
+    onText(draft.slice(0, start) + marker + draft.slice(end));
     setCitationSheet(undefined);
   }
   const activeMarker = citationSheet?.marker;
@@ -175,7 +173,7 @@ function useParagraphCitations({
   function removeCitation(): void {
     if (activeMarker !== undefined) {
       focusAtRef.current = draft.indexOf(activeMarker);
-      edit(draft.replace(activeMarker, ""));
+      onText(draft.replace(activeMarker, ""));
       setCitationSheet(undefined);
     }
   }

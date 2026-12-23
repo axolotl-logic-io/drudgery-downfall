@@ -9,7 +9,7 @@ import { PinnedCard } from "@/components/features/pins/pinned-card.tsx";
 import type { Passage } from "@/domain/features/passages/passage.ts";
 
 function PinnedPassageCard({
-  list,
+  passage,
   href,
   size,
   onPin,
@@ -17,7 +17,7 @@ function PinnedPassageCard({
   ref,
   children,
 }: {
-  readonly list: Passage;
+  readonly passage: Passage;
   readonly href: Route;
   readonly size: string;
   readonly onPin: PinChanger;
@@ -29,13 +29,13 @@ function PinnedPassageCard({
   const tone: "plain" | "target" = dropTarget === true ? "target" : "plain";
   return (
     <PinnedCard
-      id={list.id}
-      name={list.name}
+      id={passage.id}
+      name={passage.name}
       place="pinned"
       onPin={onPin}
       href={href}
-      heading="h3"
-      leading={<Icon name={`list-${list.type}`} tone="primary" />}
+      as="h3"
+      leading={<Icon name={`list-${passage.type}`} tone="primary" />}
       details={
         <span className="text-sm whitespace-nowrap text-muted">{size}</span>
       }

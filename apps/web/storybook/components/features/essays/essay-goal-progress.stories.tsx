@@ -3,7 +3,6 @@ import preview from "../../../../.storybook/preview.tsx";
 
 const meta = preview.meta({
   component: EssayGoalProgress,
-  tags: ["autodocs"],
   args: { wordGoal: 2000, words: 1240, paragraphs: 9 },
 });
 

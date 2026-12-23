@@ -4,7 +4,7 @@ import { FrameCorners } from "@/components/base/frame-corners.tsx";
 import { mergeClasses } from "@/components/base/merge-classes.ts";
 
 interface PanelLook {
-  readonly emphasis?: "feature";
+  readonly variant?: "feature";
   readonly flush?: boolean;
   readonly flat?: boolean;
 }
@@ -14,7 +14,7 @@ function Panel<Name extends "div" | "section" = "div">(
 ): JSX.Element;
 function Panel({
   as: Tag = "div",
-  emphasis,
+  variant,
   flush,
   flat,
   className,
@@ -27,7 +27,7 @@ function Panel({
 }): JSX.Element {
   let surface = "rounded-frame bg-content-surface p-5 sm:p-6";
   let corners = "frame-corners-panel";
-  if (emphasis === "feature") {
+  if (variant === "feature") {
     corners = "frame-corners-feature";
   }
   if (flush === true) {
@@ -47,7 +47,6 @@ function Panel({
         className,
       )}
       data-surface="panel"
-      data-frame={emphasis}
     >
       <FrameCorners />
       {children}

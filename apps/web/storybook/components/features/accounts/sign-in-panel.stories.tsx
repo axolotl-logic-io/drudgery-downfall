@@ -22,7 +22,6 @@ function signInForm(): JSX.Element {
 // and the page's form.
 const meta = preview.meta({
   component: SignInPanel,
-  tags: ["autodocs"],
   parameters: {
     layout: "fullscreen",
   },

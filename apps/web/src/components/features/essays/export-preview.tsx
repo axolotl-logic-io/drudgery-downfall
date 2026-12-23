@@ -30,8 +30,9 @@ function previewAppearance(format: ExportFormat): string {
   return `${PREVIEW_SURFACE} px-4 py-3`;
 }
 
-// The rich preview sets every block alike, except that it indents a section
-// inside another.
+// The rich preview takes the look of each kind of block from essay-layout.css,
+// which matches the copied text. Only the indent of a section inside another
+// is set here.
 function richLayout({ kind, depth }: ExportBlock): string | undefined {
   if (kind !== "section" || depth < 2) {
     return undefined;

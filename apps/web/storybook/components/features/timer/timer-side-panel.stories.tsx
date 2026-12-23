@@ -28,7 +28,6 @@ function signedIn(Story: ComponentType): JSX.Element {
 // The Timer panel at the header's right, with the timer's controls.
 const meta = preview.meta({
   component: TimerSidePanel,
-  tags: ["autodocs"],
   decorators: [signedIn],
 });
 

@@ -23,7 +23,7 @@ const TASK_AGE_DAYS = 20;
 
 interface Morning {
   readonly owner: User;
-  readonly quest: Grimoire;
+  readonly grimoire: Grimoire;
   readonly tasksPassage: PassageId;
   readonly stretch: Task;
   readonly floss: Task;
@@ -40,22 +40,22 @@ async function healthFromTwoDaysAgo(user: User): Promise<void> {
     .where(eq(users.id, user.id));
 }
 
-// The owner's quest with two daily tasks, Stretch and Floss, added weeks
-// ago and never checked off, and their health begun two days ago: so two
-// midnights have passed with both missed.
+// The owner's grimoire with two daily tasks, Stretch and Floss, added weeks ago
+// and never checked off, and their health begun two days ago: so two midnights
+// have passed with both missed.
 async function morning(): Promise<Morning> {
   const owner = await testUser();
   const data = testData(owner);
-  const quest = await data.quest("Morning");
-  const stretch = await data.task(quest, "Stretch", "daily");
-  const floss = await data.task(quest, "Floss", "daily");
-  const starting = await startingPassages(owner.id, quest.id);
+  const grimoire = await data.grimoire("Morning");
+  const stretch = await data.task(grimoire, "Stretch", "daily");
+  const floss = await data.task(grimoire, "Floss", "daily");
+  const starting = await startingPassages(owner.id, grimoire.id);
   await getDb()
     .update(tasks)
     .set({ createdAt: await testDatabaseTime(-TASK_AGE_DAYS) })
-    .where(eq(tasks.questId, quest.id));
+    .where(eq(tasks.grimoireId, grimoire.id));
   await healthFromTwoDaysAgo(owner);
-  return { owner, quest, tasksPassage: starting.tasks.id, stretch, floss };
+  return { owner, grimoire, tasksPassage: starting.tasks.id, stretch, floss };
 }
 
 // When the fixed-instant tests read: noon UTC on Tuesday 10 March
@@ -66,7 +66,7 @@ const HEALTH_SINCE = new Date("2026-03-08T00:00:00Z");
 const ADDED = new Date("2026-02-18T00:00:00Z");
 
 // Moves the owner's health and tasks to the fixed instants above.
-async function atFixedInstants({ owner, quest }: Morning): Promise<void> {
+async function atFixedInstants({ owner, grimoire }: Morning): Promise<void> {
   const db = getDb();
   await db
     .update(users)
@@ -75,7 +75,7 @@ async function atFixedInstants({ owner, quest }: Morning): Promise<void> {
   await db
     .update(tasks)
     .set({ createdAt: ADDED, recurringSince: ADDED })
-    .where(eq(tasks.questId, quest.id));
+    .where(eq(tasks.grimoireId, grimoire.id));
 }
 
 // The same, with the owner fighting the Glutton since their health began.
@@ -85,12 +85,12 @@ async function fightingAtFixedInstants(setup: Morning): Promise<void> {
 }
 
 function check(
-  { owner, quest, tasksPassage }: Morning,
+  { owner, grimoire, tasksPassage }: Morning,
   task: Task,
   isCheckedOff: boolean,
   by: User = owner,
 ): Promise<unknown> {
-  return writePassageContents(by.id, quest.id, tasksPassage, {
+  return writePassageContents(by.id, grimoire.id, tasksPassage, {
     kind: "check",
     id: task.id,
     checkedOff: isCheckedOff,
@@ -100,18 +100,18 @@ function check(
 // Checks Floss off, or unchecks it, for the day of localDate from Home's
 // Streaks, at the fixed instant NOW.
 async function markFloss(
-  { owner, quest, floss }: Morning,
+  { owner, grimoire, floss }: Morning,
   day: string,
   isDone: boolean,
   by: User = owner,
 ): Promise<void> {
   const marked = await markTaskPeriod(
     by.id,
-    quest.id,
+    grimoire.id,
     { date: day, number: floss.taskNumber ?? 0, done: isDone },
     NOW,
   );
-  if (marked.result !== "saved") {
+  if (marked.kind !== "saved") {
     throw new Error(`Floss was not marked for ${day}`);
   }
 }

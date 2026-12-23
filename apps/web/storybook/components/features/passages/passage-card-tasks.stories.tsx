@@ -12,8 +12,8 @@ import {
 } from "../../../fixtures/passages.ts";
 
 const PASSAGE = {
-  questId: THESIS_ID,
-  list: TASKS,
+  grimoireId: THESIS_ID,
+  passage: TASKS,
   contents: TASK_PASSAGE_TASKS,
   moveGrimoires: MOVE_GRIMOIRES,
 } as const;
@@ -44,7 +44,6 @@ const PINNED_ROWS: JSX.Element = <ul className="px-1.5">{ROWS}</ul>;
 // page.
 const meta = preview.meta({
   component: PassageCardTasks,
-  tags: ["autodocs"],
   args: {
     card: PINNED,
     count: TASK_PASSAGE_TASKS.length,

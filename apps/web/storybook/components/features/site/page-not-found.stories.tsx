@@ -10,7 +10,6 @@ const LONG_MESSAGE =
 // What a page that isn't found shows: its heading and message.
 const meta = preview.meta({
   component: PageNotFound,
-  tags: ["autodocs"],
   args: { message: PROBLEMS_COPY.pageNotFound },
 });
 

@@ -12,6 +12,7 @@ import {
   MonsterCard,
 } from "@/components/features/fights/monster-card.tsx";
 import { MonsterMedallion } from "@/components/features/fights/monster-details.tsx";
+import { HOME_PATH } from "@/constants/shared/routes.ts";
 import { FIGHTS_COPY } from "@/copy/features/fights/fights.ts";
 import type { MonsterId } from "@/domain/features/fights/monsters.ts";
 import {
@@ -27,6 +28,7 @@ function Badlands({ view }: { readonly view: BadlandsView }): JSX.Element {
     changeFightAction,
     FIGHTS_COPY.unavailable,
   );
+  const [chosen, setChosen] = useState<MonsterId | undefined>(undefined);
   const [startedFight, setStartedFight] = useState(false);
   const focusFightLink = useCallback(
     (link: HTMLAnchorElement | null): void => {
@@ -37,6 +39,7 @@ function Badlands({ view }: { readonly view: BadlandsView }): JSX.Element {
     [startedFight],
   );
   function choose(monster: MonsterId): void {
+    setChosen(monster);
     start(
       { kind: "start", monster },
       {
@@ -56,7 +59,7 @@ function Badlands({ view }: { readonly view: BadlandsView }): JSX.Element {
           {FIGHTS_COPY.finishFight(fight.monster.name)}{" "}
           <TextLink
             className="min-w-target wrap-anywhere"
-            href="/"
+            href={HOME_PATH}
             ref={focusFightLink}
           >
             <span className="font-semibold">{FIGHTS_COPY.fightOnHome}</span>
@@ -75,11 +78,12 @@ function Badlands({ view }: { readonly view: BadlandsView }): JSX.Element {
           return (
             <MonsterCard
               busy={busy}
-              choose={fightChoice}
+              onFight={fightChoice}
               fight={fight}
               key={row.monster.id}
               reason={reason}
               row={row}
+              starting={busy && chosen === row.monster.id}
             />
           );
         })}
@@ -92,7 +96,7 @@ function Badlands({ view }: { readonly view: BadlandsView }): JSX.Element {
           <FightBlockers blockers={blockers} />
         </div>
       )}
-      <p className="mt-2 border-t border-line/45 pt-2 text-xs text-muted">
+      <p className="mt-2 border-t border-line-row pt-2 text-xs text-muted">
         {FIGHTS_COPY.artCredit(
           <TextLink as="a" href={FIGHTS_COPY.artSource} key="source">
             {FIGHTS_COPY.artSourceName}

@@ -20,6 +20,8 @@ function readThemeGlobal(globals: Record<string, unknown>): string | undefined {
 
 export default definePreview({
   addons: [addonA11y(), addonDocs()],
+  // Every component gets a page of documentation.
+  tags: ["autodocs"],
   initialGlobals: { theme: DEFAULT_THEME },
   globalTypes: {
     theme: {

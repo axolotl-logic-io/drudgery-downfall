@@ -1,10 +1,11 @@
 // Runs before every server test file (vitest.config.mts). It refuses
 // to run any test without the server suite's settings
 // (scripts/test-env/suite-environment.ts); serves the test's session cookies
-// as next/headers' `cookies()`; records next/cache's tags and lifetimes
-// instead of keeping anything; runs next/server's `after()` tasks at once; and after each
-// test waits for those tasks, signs out and deletes the test's users and
-// data (the kits in test/component-integration/test-database/ and
+// as next/headers' `cookies()`, with no other request headers; records
+// next/cache's tags and lifetimes instead of keeping anything; runs
+// next/server's `after()` tasks at once; and after each test waits for those
+// tasks, signs out and deletes the test's users and data
+// (the kits in test/component-integration/test-database/ and
 // test/support/test-database/).
 import { afterAll, afterEach, beforeAll, beforeEach, inject, vi } from "vitest";
 import { checkSuiteEnvironment } from "./scripts/test-env/suite-environment.ts";
@@ -41,6 +42,9 @@ vi.mock(import("next/headers"), async (importOriginal) => {
   return {
     ...(await importOriginal()),
     cookies: sessionCookies,
+    // requireUser reads these for a signed-out visitor. A test that needs
+    // some gives its own.
+    headers: (): Promise<Headers> => Promise.resolve(new Headers()),
   };
 });
 

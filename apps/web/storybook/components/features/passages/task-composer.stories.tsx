@@ -14,20 +14,19 @@ const TRIGGER: JSX.Element = <Button>Add a task</Button>;
 // open it.
 const meta = preview.meta({
   component: TaskComposer,
-  tags: ["autodocs"],
   args: {
     field: { label: "Task", hint: "Write one thing to do." },
     validate,
-    save,
+    onSave: save,
     dialog: {
       title: "Add a task",
       closeLabel: "Close",
       trigger: TRIGGER,
-      onCloseAutoFocus: keepFocus,
+      finalFocus: keepFocus,
       initiallyOpen: true,
       cancelLabel: "Cancel",
       submitLabel: "Add",
-      pending: "Adding…",
+      busyLabel: "Adding…",
     },
   },
 });

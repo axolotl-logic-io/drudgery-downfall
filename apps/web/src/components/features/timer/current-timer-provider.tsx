@@ -21,6 +21,7 @@ import { TimerContext } from "@/hooks/features/timer/use-account-timer.ts";
 import { useTimerNow } from "@/hooks/features/timer/use-timer-now.ts";
 import { useTimerSounds } from "@/hooks/features/timer/use-timer-sounds.ts";
 import { useTimerSync } from "@/hooks/features/timer/use-timer-sync.ts";
+import { answer } from "@/hooks/shared/answer.ts";
 import { useNotification } from "@/hooks/shared/use-notification.ts";
 import { activeTimer } from "@/util/features/timer/sprints.ts";
 import { systemNowMs } from "@/util/shared/clock.ts";
@@ -64,21 +65,22 @@ function CurrentTimerProvider({
 
   const start = useCallback(
     async (next: TimerSchedule): Promise<TimerSchedule | undefined> => {
-      try {
-        const saved = await startCurrentTimerAction({
-          account,
-          durations: next,
-          global: next.startMs === GLOBAL_START_MS,
-        });
-        if (saved !== undefined) {
-          accept(saved);
-          return activeTimer(saved.history);
-        }
-      } catch {
-        // Keep the current timer on a failed start.
+      const result = await answer(
+        () =>
+          startCurrentTimerAction({
+            account,
+            durations: next,
+            global: next.startMs === GLOBAL_START_MS,
+          }),
+        TIMER_COPY.startFailed,
+      );
+      if (result.kind === "problem") {
+        // The current timer keeps running.
+        notify(result.text, { error: true });
+        return undefined;
       }
-      notify(TIMER_COPY.startFailed, { error: true });
-      return undefined;
+      accept(result.timer);
+      return activeTimer(result.timer.history);
     },
     [account, accept, notify],
   );

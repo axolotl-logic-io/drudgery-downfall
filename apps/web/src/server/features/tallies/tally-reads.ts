@@ -1,6 +1,7 @@
-// The tallies of a quest's tally lists, with their totals on the last
-// TALLY_DAYS dates up to the quest's today (src/constants/features/tallies/tallies.ts).
-// The changes to them are in src/server/features/tallies/tally-writes.ts.
+// The tallies of a grimoire's tally passages, with their totals on the last
+// TALLY_DAYS dates up to the grimoire's today
+// (src/constants/features/tallies/tallies.ts). The changes to them are in
+// src/server/features/tallies/tally-writes.ts.
 
 import { and, eq, gte, lte, type SQL, sql } from "drizzle-orm";
 import { QueryBuilder } from "drizzle-orm/pg-core";
@@ -13,7 +14,7 @@ import {
   taskOpenTo,
 } from "@/server/shared/db/owner-scope.ts";
 import { readObject, readRows } from "@/server/shared/db/read-rows.ts";
-import { quests } from "@/server/shared/db/tables/grimoires.ts";
+import { grimoires } from "@/server/shared/db/tables/grimoires.ts";
 import { passages, tasks } from "@/server/shared/db/tables/passages.ts";
 import { tallyDays } from "@/server/shared/db/tables/tallies.ts";
 
@@ -26,7 +27,7 @@ const TALLY_DAY_FIELDS = {
 // A tally's own fields. tallyColumn adds its totals.
 const TALLY_FIELDS = {
   id: tasks.id,
-  listId: tasks.listId,
+  passageId: tasks.passageId,
   text: tasks.text,
 } as const;
 
@@ -47,9 +48,9 @@ function totalsColumns(
   };
 }
 
-// The tallies of a query's `quests` row, in list order across its tally
-// lists, with their totals on the last TALLY_DAYS dates up to today, the
-// quest's date. The query must join the quest's owner as `users`.
+// The tallies of a query's `quests` row, in passage order across its tally
+// passages, with their totals on the last TALLY_DAYS dates up to today, the
+// grimoire's date. The query must join the grimoire's owner as `users`.
 function tallyColumn(user: UserId, today: SQL): SQL<readonly Tally[]> {
   const { days, sum } = totalsColumns(
     sql`${today} - ${TALLY_DAYS - 1}::int`,
@@ -58,7 +59,7 @@ function tallyColumn(user: UserId, today: SQL): SQL<readonly Tally[]> {
   const totals = new QueryBuilder()
     .select({ days: days.as("days"), sum: sum.as("sum") })
     .from(tallyDays)
-    .where(and(eq(tallyDays.listItemId, tasks.id), tallyDayOpenTo(user)))
+    .where(and(eq(tallyDays.taskId, tasks.id), tallyDayOpenTo(user)))
     .as("totals");
   const fields = {
     ...TALLY_FIELDS,
@@ -68,14 +69,14 @@ function tallyColumn(user: UserId, today: SQL): SQL<readonly Tally[]> {
   return readRows(fields, (select) =>
     select
       .from(passages)
-      .innerJoin(tasks, eq(tasks.listId, passages.id))
+      .innerJoin(tasks, eq(tasks.passageId, passages.id))
       .leftJoinLateral(totals, sql`true`)
       .where(
         and(
-          eq(passages.questId, quests.id),
+          eq(passages.grimoireId, grimoires.id),
           eq(passages.type, "tally"),
           passageOpenTo(user),
-          eq(tasks.questId, quests.id),
+          eq(tasks.grimoireId, grimoires.id),
           taskOpenTo(user),
         ),
       )

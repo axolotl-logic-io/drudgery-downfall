@@ -7,7 +7,7 @@ import {
   Paragraph,
   TextRun,
 } from "docx";
-import type { ExportBlock } from "./export-formats.ts";
+import type { ExportBlock } from "@/components/features/essays/export-formats.ts";
 
 const INCH = 1440;
 const HALF_INCH: number = INCH / 2;
@@ -71,8 +71,10 @@ function wordParagraph({ kind, depth, runs }: ExportBlock): Paragraph {
         indent: { left: HALF_INCH, hanging: HALF_INCH },
         keepLines: true,
       });
-    default:
+    case "paragraph":
       return new Paragraph({ ...options, indent: { firstLine: HALF_INCH } });
+    default:
+      throw new Error(`Unknown block: ${kind satisfies never}`);
   }
 }
 

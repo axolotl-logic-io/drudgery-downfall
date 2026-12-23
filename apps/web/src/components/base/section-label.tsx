@@ -1,7 +1,7 @@
 import type { JSX, ReactNode } from "react";
 import { mergeClasses } from "@/components/base/merge-classes.ts";
 
-export function SectionLabel({
+function SectionLabel({
   as: Tag = "span",
   children,
 }: {
@@ -20,3 +20,5 @@ export function SectionLabel({
     </Tag>
   );
 }
+
+export { SectionLabel };

@@ -7,11 +7,14 @@ import { Notice } from "@/components/base/form-message.tsx";
 import { ContinueForm } from "@/components/features/accounts/continue-form.tsx";
 import { SignInPanel } from "@/components/features/accounts/sign-in-panel.tsx";
 import { timeZoneChoices } from "@/components/features/accounts/time-zone.ts";
-import { GRIMOIRES_PATH, SIGN_IN_PATH } from "@/constants/shared/routes.ts";
+import { GRIMOIRES_PATH } from "@/constants/shared/routes.ts";
 import { LINK_PAGE_COPY } from "@/copy/features/accounts/login.ts";
 import { INVITATION_LINK_COPY } from "@/copy/features/grimoires/grimoire-members.ts";
 import { currentUser } from "@/server/features/accounts/current-user.ts";
-import { localPath } from "@/server/features/accounts/local-path.ts";
+import {
+  localPath,
+  signInPath,
+} from "@/server/features/accounts/local-path.ts";
 import { readSignInLink } from "@/server/features/accounts/sign-in-link-reads.ts";
 import { readInvitationLink } from "@/server/features/grimoires/membership-reads.ts";
 import { systemNow } from "@/util/shared/clock.ts";
@@ -29,16 +32,17 @@ export const metadata: Metadata = {
   title: LINK_PAGE_COPY.title,
 };
 
-// The page an emailed link opens: a sign-in link, a sign-up link or a quest
+// The page an emailed link opens: a sign-in link, a sign-up link or a grimoire
 // invitation's acceptance link. Opening it signs no one in and accepts
 // nothing, so a mail program that opens the link to check it gets nothing:
 // for a link that works, it asks them to continue, with their name when
 // continuing creates or completes their account, and with their time zone,
 // which starts at the browser's own. An acceptance link names
-// the quest and who invited them, and warns when the browser is signed in
+// the grimoire and who invited them, and warns when the browser is signed in
 // to another account. For a link that has expired, been used or no longer
 // works, whatever kind it was, it says so, and where a pending invitation is
-// found, with a way to log in, or to Quests when the browser is signed in.
+// found, with a way to sign in, which keeps the link's destination, or to
+// Grimoires when the browser is signed in.
 // It says nothing of whose link it was.
 export default async function SignInLinkPage({
   searchParams,
@@ -86,8 +90,8 @@ export default async function SignInLinkPage({
       <SignInPanel intro={LINK_PAGE_COPY.expired}>
         <p className="text-center text-balance">{LINK_PAGE_COPY.expiredNext}</p>
         {viewer === undefined && (
-          <Link href={SIGN_IN_PATH} {...buttonAppearance({})}>
-            {LINK_PAGE_COPY.logIn}
+          <Link href={signInPath(destination)} {...buttonAppearance({})}>
+            {LINK_PAGE_COPY.signIn}
           </Link>
         )}
         {viewer !== undefined && (

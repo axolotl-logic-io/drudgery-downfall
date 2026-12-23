@@ -1,4 +1,4 @@
-// Domain ids, typed so a quest id cannot be passed where a user id is
+// Domain ids, typed so a grimoire id cannot be passed where a user id is
 // expected. Both are Postgres UUIDs. They come only from these schemas and from
 // our own uuid columns, so each is always a canonical lowercase UUID string.
 import { z } from "zod";

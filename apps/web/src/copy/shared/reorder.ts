@@ -14,6 +14,6 @@ const REORDER_COPY = {
   reordered: "Order saved.",
   moved: "Move saved.",
   failed: "The order couldn’t be saved. Try again.",
-};
+} as const;
 
 export { REORDER_COPY };

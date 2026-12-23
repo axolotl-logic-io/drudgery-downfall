@@ -2,8 +2,16 @@
 
 import { type RefObject, useRef, useState } from "react";
 
-// A modal drawer sits in the browser's top layer. A dialog it opens must
-// portal inside that drawer to stay visible and interactive.
+// The modal drawer around an element, if any. It sits in the browser's top
+// layer, so a dialog or menu it opens must portal inside it to stay visible and
+// interactive.
+function modalDrawerOf(
+  element: Element | null | undefined,
+): HTMLElement | undefined {
+  return element?.closest<HTMLElement>("dialog:modal") ?? undefined;
+}
+
+// Opens a dialog inside the modal drawer that holds its trigger.
 function useDialogPortal(onOpenChange?: (isOpen: boolean) => void): {
   readonly triggerRef: RefObject<HTMLButtonElement | null>;
   readonly container: HTMLElement | undefined;
@@ -13,12 +21,11 @@ function useDialogPortal(onOpenChange?: (isOpen: boolean) => void): {
   const [container, setContainer] = useState<HTMLElement>();
   function changeOpen(isOpen: boolean): void {
     if (isOpen) {
-      const drawer = triggerRef.current?.closest<HTMLElement>("dialog:modal");
-      setContainer(drawer ?? undefined);
+      setContainer(modalDrawerOf(triggerRef.current));
     }
     onOpenChange?.(isOpen);
   }
   return { triggerRef, container, changeOpen };
 }
 
-export { useDialogPortal };
+export { modalDrawerOf, useDialogPortal };

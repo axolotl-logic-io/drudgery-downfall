@@ -12,12 +12,16 @@
 //
 // Within one request Next keeps the answer, so an action's re-render would
 // show the user as they were before it. The tag lets a saved name or time
-// zone (src/server/features/accounts/users-writes.ts) make it read again.
+// zone (src/server/features/accounts/user-writes.ts) make it read again.
 
 import { cacheLife } from "next/cache";
+import { headers } from "next/headers";
 import { redirect } from "next/navigation";
-import { SIGN_IN_PATH } from "@/constants/shared/routes.ts";
 import type { User } from "@/domain/features/accounts/user.ts";
+import {
+  requestedDestination,
+  signInPath,
+} from "@/server/features/accounts/local-path.ts";
 import { sessionUser } from "@/server/features/accounts/sessions.ts";
 import { tagUserRead } from "@/server/shared/db/read-cache.ts";
 
@@ -34,12 +38,13 @@ async function currentUser(): Promise<User | undefined> {
 
 // The signed-in user. A signed-out request is redirected to the sign-in
 // page, from a page and from a Server Action alike, so the forms never
-// handle being signed out. Route handlers answer with the signed-out case
-// instead, through currentUser.
+// handle being signed out. The sign-in page's address names the page the
+// request came for, so signing in leads back to it. Route handlers call
+// currentUser and answer for themselves instead.
 async function requireUser(): Promise<User> {
   const user = await currentUser();
   if (user === undefined) {
-    redirect(SIGN_IN_PATH);
+    redirect(signInPath(requestedDestination(await headers())));
   }
   return user;
 }

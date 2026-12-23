@@ -5,6 +5,7 @@
 // moved on where time passes.
 
 import { expect, type Locator, type Page } from "@playwright/test";
+import { MS_PER_MINUTE } from "@/constants/shared/time.ts";
 import { TIMER_COPY } from "@/copy/features/timer/timer.ts";
 import { timerPanel } from "../support/parts/timer-panel/playwright.ts";
 import { test } from "../support/playwright/fixtures.ts";
@@ -15,7 +16,6 @@ import {
   select,
 } from "../support/stable/playwright.ts";
 
-const MS_PER_MINUTE = 60_000;
 const POMODORO = 25;
 const SHORT_BREAK = 5;
 
@@ -49,7 +49,7 @@ function countdown(page: Page): Locator {
     .getByRole(...named("timer", TIMER_COPY.remainingLabel));
 }
 
-test.describe("use_case_timer_start", () => {
+test.describe("timer periods", () => {
   test("a 5-minute break follows work", async ({ page }) => {
     const startMs = 0;
     await holdClockAt(page, startMs);

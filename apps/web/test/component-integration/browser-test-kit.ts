@@ -1,4 +1,4 @@
-import type { MaterialPixels } from "./components/appearance-material-test-kit.mts";
+import type { MaterialPixels } from "./components/features/appearance/appearance-material-test-kit.mts";
 
 // For the browser tests (*.browser.test.tsx): the types of the commands
 // vitest.config.mts gives them, which run in the test runner, outside the

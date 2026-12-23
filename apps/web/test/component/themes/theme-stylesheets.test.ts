@@ -6,7 +6,7 @@ import { THEMES } from "@/components/features/appearance/themes.ts";
 import {
   THEME_STYLESHEET_NAMES,
   themeImports,
-} from "../../support/themes/theme-stylesheets.ts";
+} from "../../support/themes/theme-stylesheets-test-kit.ts";
 
 const GLOBALS_CSS: string = Object.values(
   import.meta.glob<string>("/src/app/globals.css", {

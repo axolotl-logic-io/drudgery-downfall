@@ -19,7 +19,6 @@ const LINKS: readonly LinkItem[] = [
 // A link in the site panel. Following it closes the panel.
 const meta = preview.meta({
   component: PanelLink,
-  tags: ["autodocs"],
   args: {
     href: "/credits",
     children: "Credits",

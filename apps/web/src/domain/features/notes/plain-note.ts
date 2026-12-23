@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { NOTE_MAX } from "@/constants/features/notes/notes.ts";
+import { isWithinLength } from "@/domain/shared/one-line-text.ts";
 
 const NEWLINE = /\r\n?|[\u2028\u2029]/gu;
 const BLANK_LINES = /\n{3,}/gu;
@@ -16,6 +17,7 @@ const TIDY_NOTE = z
       .trim(),
   );
 
-const NOTE_TEXT = TIDY_NOTE.pipe(z.string().min(1).max(NOTE_MAX));
+// A tidy note that fits. It may be empty, which removes a note.
+const NOTE_TEXT = TIDY_NOTE.refine((text) => isWithinLength(text, NOTE_MAX));
 
-export { NOTE_TEXT, TIDY_NOTE };
+export { NOTE_TEXT };

@@ -9,14 +9,14 @@ import type { EssayNote } from "@/domain/features/essays/essay-note.ts";
 import type { EssayToolsView } from "@/domain/features/essays/essay-words.ts";
 import type { GrimoireId } from "@/domain/shared/ids.ts";
 
-// The panel beside a quest. It shows a shortcut to the running Timer and
-// the Timer, with Essay tools and the essay's notes in their own tabs beside
-// an essay.
+// The panel beside a grimoire. It shows a shortcut to the running Timer and the
+// Timer, with Essay tools and the essay's notes in their own tabs beside an
+// essay.
 function GrimoirePanel({
-  questId,
+  grimoireId,
   essay,
 }: {
-  readonly questId: GrimoireId;
+  readonly grimoireId: GrimoireId;
   readonly essay?:
     | {
         readonly address: EssayAddress;
@@ -25,7 +25,7 @@ function GrimoirePanel({
       }
     | undefined;
 }): JSX.Element {
-  const timer = <PanelTimer questId={questId} />;
+  const timer = <PanelTimer grimoireId={grimoireId} />;
   if (essay === undefined) {
     return timer;
   }

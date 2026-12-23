@@ -17,6 +17,7 @@ import {
 } from "next/dist/server/use-cache/handlers.js";
 import pg from "pg";
 import { afterAll, beforeAll, describe, expect, test, vi } from "vitest";
+import { SECONDS_PER_DAY } from "@/constants/shared/time.ts";
 import { readDatabaseUrl } from "@/server/shared/env.ts";
 import { countStatements } from "../../../../scripts/test-env/statement-counter.mts";
 import {
@@ -38,7 +39,6 @@ vi.mock(
 
 const CACHE_BYTES = 10_000;
 const REQUESTS_AT_ONCE = 8;
-const SECONDS_PER_DAY = 86_400;
 
 // One client, so every request waits for another's.
 const pool = new pg.Pool({

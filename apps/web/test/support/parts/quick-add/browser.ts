@@ -2,10 +2,12 @@ import { type Locator, page } from "vitest/browser";
 import { QUICK_ADD_COPY } from "@/copy/features/quick-add/quick-add.ts";
 import { click, shown } from "../../stable/browser.ts";
 import { named } from "../../stable/named.ts";
-import { openPanel, sitePanel } from "../site-panel/browser.ts";
+import { sitePanel } from "../site-panel/browser.ts";
 
 function trigger(): Locator {
-  return sitePanel().getByRole(...named("button", QUICK_ADD_COPY.panelItem));
+  return sitePanel
+    .dialog()
+    .getByRole(...named("button", QUICK_ADD_COPY.panelItem));
 }
 
 function dialog(): Locator {
@@ -16,11 +18,11 @@ function text(): Locator {
   return dialog().getByRole(...named("textbox", QUICK_ADD_COPY.textLabel));
 }
 
-function list(): Locator {
+function passage(): Locator {
   return dialog().getByRole(...named("combobox", QUICK_ADD_COPY.passageLabel));
 }
 
-function quest(): Locator {
+function grimoire(): Locator {
   return dialog().getByRole(...named("combobox", QUICK_ADD_COPY.grimoireLabel));
 }
 
@@ -29,7 +31,7 @@ function submitButton(): Locator {
 }
 
 async function open({ loading = false } = {}): Promise<void> {
-  await openPanel();
+  await sitePanel.open();
   await click(trigger());
   if (!loading) {
     await shown(dialog());
@@ -38,12 +40,12 @@ async function open({ loading = false } = {}): Promise<void> {
 
 const quickAdd: {
   readonly dialog: typeof dialog;
-  readonly list: typeof list;
+  readonly grimoire: typeof grimoire;
   readonly open: typeof open;
-  readonly quest: typeof quest;
+  readonly passage: typeof passage;
   readonly submitButton: typeof submitButton;
   readonly text: typeof text;
   readonly trigger: typeof trigger;
-} = { dialog, list, open, quest, submitButton, text, trigger };
+} = { dialog, grimoire, open, passage, submitButton, text, trigger };
 
 export { quickAdd };

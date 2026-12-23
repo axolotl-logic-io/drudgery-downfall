@@ -3,6 +3,17 @@
 import { type JSX, useRef } from "react";
 import { PageWorkspace } from "@/components/base/page-workspace.tsx";
 import { ReorderableList } from "@/components/base/reorderable-list.tsx";
+import { Heading } from "@/components/base/typography.tsx";
+import { EssayNode } from "@/components/features/essays/essay-node.tsx";
+import {
+  OutlineDock,
+  OutlineTotals,
+} from "@/components/features/essays/outline-controls.tsx";
+import { OutlineDialog } from "@/components/features/essays/outline-dialog.tsx";
+import {
+  outlineView,
+  siblingMove,
+} from "@/components/features/essays/outline-view.ts";
 import { PassageEmpty } from "@/components/features/passages/passage-heading.tsx";
 import { ESSAY_COPY as COPY } from "@/copy/features/essays/essay.ts";
 import type { EssayAddress } from "@/domain/features/essays/essay-address.ts";
@@ -14,10 +25,6 @@ import {
 } from "@/domain/features/essays/outline.ts";
 import type { UserId } from "@/domain/shared/ids.ts";
 import { useOutlineEdit } from "@/hooks/features/essays/use-outline-edit.ts";
-import { EssayNode } from "./essay-node.tsx";
-import { OutlineDock, OutlineTotals } from "./outline-controls.tsx";
-import { OutlineDialog } from "./outline-dialog.tsx";
-import { outlineView, siblingMove } from "./outline-view.ts";
 
 function EssayPage({
   address,
@@ -89,11 +96,11 @@ function EssayPage({
   }
   const { rows, words, paragraphs } = outlineView(nodes, folded);
   return (
-    <PageWorkspace inset="quest" gap={4} className="list-page">
+    <PageWorkspace inset="padded" gap={4}>
       <div className="min-w-0">
-        <h2 className="ps-2 pb-1 text-sm font-semibold text-muted">
+        <Heading size="group" className="ms-2 mb-1">
           {COPY.outline}
-        </h2>
+        </Heading>
         <OutlineTotals
           words={words}
           paragraphs={paragraphs}
@@ -121,10 +128,10 @@ function EssayPage({
               marked={row.node.id === after}
               up={siblingMove(nodes, row.node, "up")}
               down={siblingMove(nodes, row.node, "down")}
-              toggle={toggle}
-              move={move}
-              open={open}
-              remove={remove}
+              onToggle={toggle}
+              onMove={move}
+              onOpenDialog={open}
+              onRemove={remove}
             />
           ))}
         </ReorderableList>
@@ -135,7 +142,7 @@ function EssayPage({
         after={after}
         sectionRef={sectionRef}
         busy={busy}
-        addSection={addSection}
+        onAddSection={addSection}
       />
       {mode !== undefined && (
         <OutlineDialog
@@ -143,9 +150,9 @@ function EssayPage({
           nodes={nodes}
           busy={busy}
           problem={problem}
-          submit={submit}
-          close={closeDialog}
-          restoreFocus={restoreDialogFocus}
+          onSave={submit}
+          onClose={closeDialog}
+          finalFocus={restoreDialogFocus}
         />
       )}
     </PageWorkspace>

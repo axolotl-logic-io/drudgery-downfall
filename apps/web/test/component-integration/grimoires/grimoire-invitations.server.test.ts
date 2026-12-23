@@ -1,11 +1,11 @@
-// Quest invitations against the test database: inviting by email, which
+// Grimoire invitations against the test database: inviting by email, which
 // creates an invited account at once.
 
 import { describe, expect, test, vi } from "vitest";
 import { INVITATIONS_PER_HOUR } from "@/constants/features/grimoires/grimoires.ts";
 import { GRIMOIRE_INVITATION_EMAIL_COPY } from "@/copy/features/grimoires/grimoire-members.ts";
-import { saveUserName } from "@/server/features/accounts/users-writes.ts";
-import { answerInvitation } from "@/server/features/grimoires/invitation-answers.ts";
+import { saveUserName } from "@/server/features/accounts/user-writes.ts";
+import { answerInvitation } from "@/server/features/grimoires/invitation-answer-writes.ts";
 import { readEmailOutboxDir } from "@/server/shared/env.ts";
 import { emailsTo } from "../../support/email/outbox-files.ts";
 import { listPendingGrimoires } from "../../support/grimoires/grimoire-list-test-kit.ts";
@@ -14,7 +14,7 @@ import {
   addMember,
   invite,
   ownerWithTwoGrimoires,
-  sharedQuest,
+  sharedGrimoire,
 } from "../../support/grimoires/grimoire-members-test-kit.ts";
 import { matching } from "../../support/matchers.mts";
 import { writeOnceRemoved } from "../../support/test-database/lock-test-kit.ts";
@@ -24,10 +24,10 @@ import {
   testAddress,
   testUser,
 } from "../../support/test-database/user-test-kit.ts";
-import { spyOnErrorLog } from "../errors/error-log-spy.ts";
+import { spyOnErrorLog } from "../errors/error-log-test-kit.ts";
 import { emailSentTo } from "../test-database/sign-in-link-test-kit.ts";
 
-describe("use_case_invite_to_grimoire", () => {
+describe("inviting someone to a grimoire", () => {
   test("inviting an existing user keeps their account, name and sign-up", async () => {
     const { owner, first } = await ownerWithTwoGrimoires();
     const existing = await testUser();
@@ -41,21 +41,23 @@ describe("use_case_invite_to_grimoire", () => {
       existing,
     );
     await expect(listPendingGrimoires(existing.id)).resolves.toMatchObject([
-      { questId: first.id, name: first.name },
+      { grimoireId: first.id, name: first.name },
     ]);
   });
 
   test("inviting the owner or a member changes nothing", async () => {
-    const { owner, member, quest } = await sharedQuest();
+    const { owner, member, grimoire } = await sharedGrimoire();
 
-    await expect(invite(owner, quest.id, owner.email)).resolves.toStrictEqual({
-      kind: "in-quest",
+    await expect(
+      invite(owner, grimoire.id, owner.email),
+    ).resolves.toStrictEqual({
+      kind: "in-grimoire",
     });
-    await expect(invite(member, quest.id, member.email)).resolves.toStrictEqual(
-      {
-        kind: "in-quest",
-      },
-    );
+    await expect(
+      invite(member, grimoire.id, member.email),
+    ).resolves.toStrictEqual({
+      kind: "in-grimoire",
+    });
   });
 
   test("a failed email keeps the invitation pending, logs the failure and resends on the next invite", async () => {
@@ -77,11 +79,11 @@ describe("use_case_invite_to_grimoire", () => {
 
     await expect(emailsTo(user.email)).resolves.toStrictEqual([]);
     expect(errorLog).toHaveBeenCalledWith(
-      matching.stringContaining("send quest invitation"),
+      matching.stringContaining("inviteToGrimoire"),
       matching.any(String),
     );
     await expect(listPendingGrimoires(user.id)).resolves.toMatchObject([
-      { questId: first.id },
+      { grimoireId: first.id },
     ]);
 
     const message = await emailSentTo(user.email, async () => {
@@ -106,20 +108,20 @@ describe("use_case_invite_to_grimoire", () => {
           invite(user, first.id, testAddress()),
         ),
       ),
-    ).resolves.toStrictEqual([{ kind: "not-found" }, { kind: "not-found" }]);
+    ).resolves.toStrictEqual([{ kind: "missing" }, { kind: "missing" }]);
   });
 
   // The invitation waits for the removal, which commits first.
   test("a member removed while their invitation waits can't invite anyone", async () => {
-    const { member, quest } = await sharedQuest();
+    const { member, grimoire } = await sharedGrimoire();
     const address = testAddress();
 
     await expect(
-      writeOnceRemoved(member.id, quest.id, () =>
-        invite(member, quest.id, address),
+      writeOnceRemoved(member.id, grimoire.id, () =>
+        invite(member, grimoire.id, address),
       ),
     ).resolves.toStrictEqual([
-      { status: "fulfilled", value: { kind: "not-found" } },
+      { status: "fulfilled", value: { kind: "missing" } },
     ]);
 
     await expect(findUserByEmail(address)).resolves.toBeUndefined();
@@ -161,10 +163,10 @@ describe("use_case_invite_to_grimoire", () => {
     await expect(
       invite(member, second.id, testAddress()),
     ).resolves.toStrictEqual({
-      kind: "not-found",
+      kind: "missing",
     });
     await expect(invite(member, first.id, owner.email)).resolves.toStrictEqual({
-      kind: "in-quest",
+      kind: "in-grimoire",
     });
 
     const addresses = Array.from({ length: INVITATIONS_PER_HOUR }, () =>
@@ -185,8 +187,8 @@ describe("use_case_invite_to_grimoire", () => {
     await expect(findUserByEmail(late)).resolves.toBeUndefined();
   });
 
-  test("the email names the quest and, from a member, its owner, lists what is shared and says when an account was set aside", async () => {
-    const { owner, member, quest } = await sharedQuest();
+  test("the email names the grimoire and, from a member, its owner, lists what is shared and says when an account was set aside", async () => {
+    const { owner, member, grimoire } = await sharedGrimoire();
     const existing = await testUser();
     await Promise.all([
       saveUserName(owner.id, "Rowan Owner"),
@@ -195,17 +197,17 @@ describe("use_case_invite_to_grimoire", () => {
     const address = testAddress();
 
     const fromMember = await emailSentTo(address, () =>
-      invite(member, quest.id, address),
+      invite(member, grimoire.id, address),
     );
 
     expect(fromMember.subject).toBe(
-      GRIMOIRE_INVITATION_EMAIL_COPY.subject(quest.name),
+      GRIMOIRE_INVITATION_EMAIL_COPY.subject(grimoire.name),
     );
     expect(fromMember.text).toContain(
       GRIMOIRE_INVITATION_EMAIL_COPY.intro({
         invitedBy: "Mika Member",
         owner: "Rowan Owner",
-        grimoireName: quest.name,
+        grimoireName: grimoire.name,
       }),
     );
     expect(fromMember.text).toContain(
@@ -213,14 +215,14 @@ describe("use_case_invite_to_grimoire", () => {
     );
 
     const fromOwner = await emailSentTo(existing.email, () =>
-      invite(owner, quest.id, existing.email),
+      invite(owner, grimoire.id, existing.email),
     );
 
     expect(fromOwner.text).toContain(
       GRIMOIRE_INVITATION_EMAIL_COPY.intro({
         invitedBy: "Rowan Owner",
         owner: undefined,
-        grimoireName: quest.name,
+        grimoireName: grimoire.name,
       }),
     );
     expect(fromOwner.text).toContain(

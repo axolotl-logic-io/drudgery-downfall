@@ -9,4 +9,18 @@ const SYSTEM_TEST_TIMEOUT_MS = 60_000;
 // Database-backed tests have reached 12.7 s under load, including cleanup.
 const SERVER_TEST_BUDGET = { name: "server lane", timeout: 40_000 };
 
-export { REPOSITORY_TEST_BUDGET, SERVER_TEST_BUDGET, SYSTEM_TEST_TIMEOUT_MS };
+// Copying the site, starting `next dev` on the copy and compiling the pages a
+// test asks for.
+const DEV_SERVER_TEST_TIMEOUT_MS = 90_000;
+
+// Copying a small Next.js project, building it and serving it while a cached
+// value expires.
+const NEXT_BUILD_TEST_TIMEOUT_MS = 55_000;
+
+export {
+  DEV_SERVER_TEST_TIMEOUT_MS,
+  NEXT_BUILD_TEST_TIMEOUT_MS,
+  REPOSITORY_TEST_BUDGET,
+  SERVER_TEST_BUDGET,
+  SYSTEM_TEST_TIMEOUT_MS,
+};

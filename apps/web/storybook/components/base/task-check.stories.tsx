@@ -20,7 +20,6 @@ function taskCheck(
 
 const meta = preview.meta({
   component: TaskCheck,
-  tags: ["autodocs"],
   args: {
     checked: false,
     label: "Water the seedlings",

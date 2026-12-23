@@ -1,4 +1,4 @@
-// What the Grimoires page shows: the folios with each list's summary as the
+// What the Grimoires page shows: the folios with each passage's summary as the
 // Overview shows it, or what a search found.
 
 import type { PassageSummary } from "@/components/features/passages/passage-summary.ts";
@@ -37,7 +37,9 @@ function shownFolios(
   if (folio === undefined) {
     return [];
   }
-  const byId = new Map(folio.passages.map((entry) => [entry.list.id, entry]));
+  const byId = new Map(
+    folio.passages.map((entry) => [entry.passage.id, entry]),
+  );
   return (selected ?? folio.defaultPassages).flatMap((id) => {
     const entry = byId.get(id);
     if (entry === undefined) {

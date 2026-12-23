@@ -4,13 +4,13 @@ import { PASSAGE_ID } from "@/domain/features/passages/passage.ts";
 import { GRIMOIRE_ID } from "@/domain/shared/ids.ts";
 import preview from "../../../../.storybook/preview.tsx";
 
-const QUEST_ID = GRIMOIRE_ID.parse("22222222-2222-4222-8222-222222222501");
+const GRIMOIRE = GRIMOIRE_ID.parse("22222222-2222-4222-8222-222222222501");
 const ESSAY_ID = PASSAGE_ID.parse("22222222-2222-4222-8222-222222222502");
 
 const NOTES: readonly EssayNote[] = [
   {
     id: "note-1",
-    text: "Check Kew herbarium accession numbers before revising the second section.\nRemember to compare Shteir's discussion of floral calendars.",
+    text: "Check Kew herbarium accession numbers before revising the second section.\nRemember to compare Shteir’s discussion of floral calendars.",
     createdAt: new Date("2026-12-18T16:30:00.000Z"),
   },
   {
@@ -22,9 +22,8 @@ const NOTES: readonly EssayNote[] = [
 
 const meta = preview.meta({
   component: EssayNotes,
-  tags: ["autodocs"],
   args: {
-    address: { questId: QUEST_ID, essayId: ESSAY_ID },
+    address: { grimoireId: GRIMOIRE, essayId: ESSAY_ID },
   },
 });
 

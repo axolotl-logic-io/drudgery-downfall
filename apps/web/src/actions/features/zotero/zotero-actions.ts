@@ -13,14 +13,14 @@ import type { ActionResult } from "@/domain/shared/action-result.ts";
 import { GRIMOIRE_ID, type UserId } from "@/domain/shared/ids.ts";
 import { requireUser } from "@/server/features/accounts/current-user.ts";
 import { removeZoteroPassage } from "@/server/features/zotero/zotero-passage-writes.ts";
-import { moveZoteroReference } from "@/server/features/zotero/zotero-reference-moves.ts";
+import { moveZoteroReference } from "@/server/features/zotero/zotero-reference-move-writes.ts";
 import { editZoteroReference } from "@/server/features/zotero/zotero-reference-writes.ts";
 import { syncZoteroPassage } from "@/server/features/zotero/zotero-sync.ts";
 import { grimoirePath } from "@/util/features/grimoires/grimoire-path.ts";
 
 const PASSAGE_ARGUMENTS = z.object({
-  questId: GRIMOIRE_ID,
-  listId: PASSAGE_ID,
+  grimoireId: GRIMOIRE_ID,
+  passageId: PASSAGE_ID,
 });
 
 const REFERENCE_CHANGE_ARGUMENTS = PASSAGE_ARGUMENTS.extend({
@@ -28,7 +28,8 @@ const REFERENCE_CHANGE_ARGUMENTS = PASSAGE_ARGUMENTS.extend({
 });
 
 // Validates the button's input and translates each write's outcome into
-// feedback. An undefined message means the action succeeded.
+// feedback. An undefined message means the action succeeded. Input that no
+// button sends answers as a passage that is gone does.
 async function zoteroResult<Input, Outcome extends string>(
   schema: z.ZodType<Input>,
   raw: unknown,
@@ -36,10 +37,13 @@ async function zoteroResult<Input, Outcome extends string>(
   messages: Record<NoInfer<Outcome>, string | undefined>,
 ): Promise<ActionResult> {
   const { id: user } = await requireUser();
-  const input = schema.parse(raw);
+  const input = schema.safeParse(raw);
+  if (!input.success) {
+    return { kind: "problem", text: ZOTERO_COPY.settings.unavailable };
+  }
   return await refuseAppError(
     async (): Promise<ActionResult> => {
-      const message = messages[await run(user, input)];
+      const message = messages[await run(user, input.data)];
       if (message !== undefined) {
         return { kind: "problem", text: message };
       }
@@ -51,13 +55,13 @@ async function zoteroResult<Input, Outcome extends string>(
 
 // Syncs the owner's Zotero List passage with its collection.
 async function syncZoteroPassageAction(
-  questId: string,
-  listId: string,
+  grimoireId: string,
+  passageId: string,
 ): Promise<ActionResult> {
   return await zoteroResult(
     PASSAGE_ARGUMENTS,
-    { questId, listId },
-    (user, where) => syncZoteroPassage(user, where.questId, where.listId),
+    { grimoireId, passageId },
+    (user, where) => syncZoteroPassage(user, where.grimoireId, where.passageId),
     {
       ...ZOTERO_COPY.problems,
       synced: undefined,
@@ -66,15 +70,15 @@ async function syncZoteroPassageAction(
   );
 }
 
-// Saves a reference's checkmark, Burial or position in its list.
+// Saves a reference's checkmark, Burial or position in its passage.
 async function changeZoteroReferenceAction(
-  questId: string,
-  listId: string,
+  grimoireId: string,
+  passageId: string,
   change: ReferenceChange,
 ): Promise<ActionResult> {
   return await zoteroResult(
     REFERENCE_CHANGE_ARGUMENTS,
-    { questId, listId, change },
+    { grimoireId, passageId, change },
     async (user, { change: edit, ...place }) => {
       const where = { ...place, referenceId: edit.id };
       if (edit.kind === "mark") {
@@ -103,21 +107,22 @@ async function changeZoteroReferenceAction(
   );
 }
 
-// Removes the owner's Zotero List passage, then opens the quest.
+// Removes the owner's Zotero List passage, then opens the grimoire.
 async function removeZoteroPassageAction(
-  questId: string,
-  listId: string,
+  grimoireId: string,
+  passageId: string,
 ): Promise<ActionResult> {
   const result = await zoteroResult(
     PASSAGE_ARGUMENTS,
-    { questId, listId },
-    (user, where) => removeZoteroPassage(user, where.questId, where.listId),
+    { grimoireId, passageId },
+    (user, where) =>
+      removeZoteroPassage(user, where.grimoireId, where.passageId),
     { removed: undefined, missing: ZOTERO_COPY.settings.unavailable },
   );
   if (result.kind === "problem") {
     return result;
   }
-  return redirect(grimoirePath(GRIMOIRE_ID.parse(questId)));
+  return redirect(grimoirePath(GRIMOIRE_ID.parse(grimoireId)));
 }
 
 export {

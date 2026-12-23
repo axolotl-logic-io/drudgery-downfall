@@ -18,7 +18,6 @@ function listFrame(Story: ComponentType): JSX.Element {
 // One of the new tasks a split makes.
 const meta = preview.meta({
   component: SplitPart,
-  tags: ["autodocs"],
   args: {
     part: { key: PART_KEY, text: "Draft the abstract" },
     number: 1,

@@ -43,11 +43,11 @@ async function add({
 // Quick Add's form: the text to add, and the passage to add it to.
 const meta = preview.meta({
   component: QuickAddForm,
-  tags: ["autodocs"],
   args: {
-    quests: GRIMOIRES,
-    questId: LIFE_ID,
+    grimoires: GRIMOIRES,
+    grimoireId: LIFE_ID,
     saveAction: fn(save),
+    onBusy: fn(),
   },
 });
 
@@ -55,7 +55,7 @@ export const TaskPassage = meta.story({});
 
 // A tally has no check-off, so the form leaves that choice out.
 export const TallyPassage = meta.story({
-  args: { questId: FIELD_GUIDE_ID },
+  args: { grimoireId: FIELD_GUIDE_ID },
   play: async ({
     canvas,
     userEvent,

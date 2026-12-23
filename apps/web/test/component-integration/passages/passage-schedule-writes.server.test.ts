@@ -34,7 +34,7 @@ type User = Awaited<ReturnType<typeof testUser>>;
 interface ScheduledPassage {
   readonly owner: User;
   readonly at: PassageAddress;
-  // Another passage of the same quest.
+  // Another passage of the same grimoire.
   readonly other: PassageId;
   readonly schedules: readonly PassageSchedule[];
 }
@@ -42,16 +42,19 @@ interface ScheduledPassage {
 // A passage with count schedules that all start at once.
 async function scheduledPassage(count: number): Promise<ScheduledPassage> {
   const owner = await testUser();
-  const { id: questId } = await testData(owner).quest();
-  const { tasks, ideas } = await startingPassages(owner.id, questId);
-  const at = { questId, listId: tasks.id };
+  const { id: grimoireId } = await testData(owner).grimoire();
+  const { tasks, ideas } = await startingPassages(owner.id, grimoireId);
+  const at = { grimoireId, passageId: tasks.id };
   await Promise.all(
     Array.from({ length: count }, () =>
       savePassageSchedule(owner.id, at, REQUEST),
     ),
   );
   const schedules = await readPassageSchedules(owner.id, at);
-  requireTestCondition(schedules?.length === count, "Every schedule is saved");
+  requireTestCondition(
+    schedules !== "missing" && schedules.length === count,
+    "Every schedule is saved",
+  );
   return { owner, at, other: ideas.id, schedules };
 }
 
@@ -65,7 +68,7 @@ describe("a schedule change", () => {
       const answers: unknown[] = [];
       const reads: unknown[] = [];
       async function changeAndRead(
-        change: () => Promise<readonly PassageSchedule[] | undefined>,
+        change: () => Promise<readonly PassageSchedule[] | "missing">,
       ): Promise<number> {
         const sent = await statementsOf(async () => {
           answers.push(await change());
@@ -107,24 +110,33 @@ describe("a schedule change", () => {
     ).resolves.toStrictEqual([]);
   });
 
-  test("a schedule or passage that isn't there changes and expires nothing", async () => {
+  test("a schedule or passage that isn't there changes nothing, and only its removal expires the user's own reads", async () => {
     const { owner, at, other, schedules } = await scheduledPassage(1);
     const [first] = schedules;
     requireTestCondition(first !== undefined, "A schedule is saved");
-    const elsewhere = { ...at, listId: other };
+    const elsewhere = { ...at, passageId: other };
     const answers: unknown[] = [];
 
+    // A refused save keeps the reads: the form still holds what was typed.
     await expect(
       tagsExpiredBy(async () => {
         answers.push(
           await savePassageSchedule(owner.id, at, REQUEST, UNKNOWN_ID),
           await savePassageSchedule(owner.id, elsewhere, REQUEST, first.id),
+        );
+      }),
+    ).resolves.toStrictEqual(new Set());
+    await expect(
+      tagsExpiredBy(async () => {
+        answers.push(
           await removePassageSchedule(owner.id, at, UNKNOWN_ID),
           await removePassageSchedule(owner.id, elsewhere, first.id),
         );
       }),
-    ).resolves.toStrictEqual(new Set());
-    expect(answers.every((answer) => answer === undefined)).toBe(true);
+    ).resolves.toStrictEqual(
+      new Set([`account:${owner.id}`, "wide-quest-reads"]),
+    );
+    expect(answers).toStrictEqual(["missing", "missing", "missing", "missing"]);
     await expect(readPassageSchedules(owner.id, at)).resolves.toStrictEqual(
       schedules,
     );
@@ -133,13 +145,13 @@ describe("a schedule change", () => {
   test("a member removed while their removal of a schedule waits removes nothing", async () => {
     const { owner, at, schedules } = await scheduledPassage(1);
     const member = await testUser();
-    await addMember(owner, at.questId, member);
+    await addMember(owner, at.grimoireId, member);
 
     await expect(
-      writeOnceRemoved(member.id, at.questId, () =>
+      writeOnceRemoved(member.id, at.grimoireId, () =>
         removePassageSchedule(member.id, at, schedules[0]?.id ?? ""),
       ),
-    ).resolves.toStrictEqual([{ status: "fulfilled", value: undefined }]);
+    ).resolves.toStrictEqual([{ status: "fulfilled", value: "missing" }]);
     await expect(readPassageSchedules(owner.id, at)).resolves.toStrictEqual(
       schedules,
     );

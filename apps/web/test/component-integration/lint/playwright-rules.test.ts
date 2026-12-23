@@ -4,7 +4,7 @@ import {
   type LintExample,
   type LintFixture,
 } from "./lint-fixtures.ts";
-import { PLAYWRIGHT_IMPORT, waitFor } from "./playwright-examples.ts";
+import { PLAYWRIGHT_IMPORT, waitFor } from "./playwright-fixtures.ts";
 
 const BROWSER_SCOPE_MESSAGE =
   "Pass this value as the Playwright call's argument";
@@ -28,7 +28,7 @@ const BROWSER_SCOPE_EXAMPLES: readonly LintExample[] = [
     BROWSER_SCOPE_MESSAGE,
   ],
   [
-    'page.evaluate(() => { { const title = "Quests"; use(title); } return title; });',
+    'page.evaluate(() => { { const title = "Grimoires"; use(title); } return title; });',
     BROWSER_SCOPE_MESSAGE,
   ],
   [
@@ -66,7 +66,7 @@ const BROWSER_SCOPE_EXAMPLES: readonly LintExample[] = [
   [
     "link.evaluate((node, { title }) => node.textContent === title, { title });",
   ],
-  ['page.evaluate(() => { const title = "Quests"; return { title }; });'],
+  ['page.evaluate(() => { const title = "Grimoires"; return { title }; });'],
   ["{ const document = fakeDocument; use(document); }"],
   ["page.evaluate(() => document.title);"],
   ["page.evaluate(() => globalThis.location.href);"],

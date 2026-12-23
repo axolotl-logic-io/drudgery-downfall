@@ -16,15 +16,15 @@ import {
 } from "../../../fixtures/passages.ts";
 
 // Draws a group of tasks as the passage page would, as a plain list.
-function group(items: readonly Task[], label: string): JSX.Element | null {
-  if (items.length === 0) {
+function group(tasks: readonly Task[], label: string): JSX.Element | null {
+  if (tasks.length === 0) {
     return null;
   }
   return (
     <section aria-label={label}>
       <ul className="flex flex-col gap-1">
-        {items.map((item) => (
-          <li key={item.id}>{item.text}</li>
+        {tasks.map((task) => (
+          <li key={task.id}>{task.text}</li>
         ))}
       </ul>
     </section>
@@ -46,12 +46,11 @@ async function type(
 
 const meta = preview.meta({
   component: PassageAdd,
-  tags: ["autodocs"],
   args: {
-    list: TASKS,
+    passage: TASKS,
     contents: TASK_PASSAGE_TASKS,
     fieldRef: createRef<HTMLInputElement>(),
-    runOn: fn(() => Promise.resolve(true)),
+    onSave: fn(() => Promise.resolve(true)),
     busy: false,
   },
 });

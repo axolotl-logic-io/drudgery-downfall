@@ -5,7 +5,6 @@ import preview from "../../../../.storybook/preview.tsx";
 // A monster's drawing, which a name or a feedback icon labels.
 const meta = preview.meta({
   component: MonsterArt,
-  tags: ["autodocs"],
 });
 
 export const Art = meta.story({
@@ -17,7 +16,7 @@ export const Art = meta.story({
             <MonsterArt label={monster.name} monster={monster} />
           </span>
           <span className="flex items-center gap-1 text-sm">
-            <MonsterArt layout="feedback" monster={monster} />
+            <MonsterArt variant="feedback" monster={monster} />
             {monster.name}
           </span>
         </li>
@@ -34,7 +33,7 @@ export const Tile = meta.story({
           className="relative size-24 rounded-box border border-line"
           key={monster.id}
         >
-          <MonsterArt layout="tile" monster={monster} />
+          <MonsterArt variant="tile" monster={monster} />
         </li>
       ))}
     </ul>

@@ -38,7 +38,6 @@ function rows(
 // takes moves, it shows nothing.
 const meta = preview.meta({
   component: ReorderHandle,
-  tags: ["autodocs"],
   args: { id: FIRST, text: FIRST },
   decorators: [duringReorder({})],
 });

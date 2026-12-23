@@ -13,7 +13,6 @@ function filterMenu(
 // The menu that hides a Zotero List passage's checked references.
 const meta = preview.meta({
   component: ZoteroFilterMenu,
-  tags: ["autodocs"],
 });
 
 export const FilterMenu = meta.story({

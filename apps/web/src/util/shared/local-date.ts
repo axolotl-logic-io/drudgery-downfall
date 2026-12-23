@@ -1,8 +1,6 @@
 // Dates in a person's time zone, and the moments they start at.
+import { MS_PER_DAY, MS_PER_SECOND } from "@/constants/shared/time.ts";
 import type { LocalDate } from "@/domain/shared/local-date.ts";
-
-const DAY_MS = 86_400_000;
-const SECOND_MS = 1000;
 
 type FormatsByZone = Map<string, Intl.DateTimeFormat>;
 
@@ -26,7 +24,7 @@ function formatIn(
 }
 
 function addDays(date: LocalDate, days: number): LocalDate {
-  return new Date(Date.parse(`${date}T00:00:00Z`) + days * DAY_MS)
+  return new Date(Date.parse(`${date}T00:00:00Z`) + days * MS_PER_DAY)
     .toISOString()
     .slice(0, 10);
 }
@@ -78,7 +76,7 @@ function zoneOffset(moment: number, timeZone: string): number {
     part("minute"),
     part("second"),
   );
-  return clock - (moment - (moment % SECOND_MS));
+  return clock - (moment - (moment % MS_PER_SECOND));
 }
 
 // The moment a date starts: its midnight in a time zone, or the first moment

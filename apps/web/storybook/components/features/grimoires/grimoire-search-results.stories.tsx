@@ -5,14 +5,13 @@ import { ENTRIES } from "../../../fixtures/grimoire-entries.ts";
 import { FOUND } from "../../../fixtures/grimoire-folios.ts";
 
 const NAME_MATCHES: readonly GrimoireNameMatch[] = ENTRIES.map(
-  ({ quest, resting }) => ({ quest, resting }),
+  ({ grimoire, resting }) => ({ grimoire, resting }),
 );
 
 // What a search of the Grimoires page finds: grimoires by name, and passages
 // by name or by a task in them.
 const meta = preview.meta({
   component: GrimoireSearchResults,
-  tags: ["autodocs"],
   args: { query: "chapter", found: FOUND },
 });
 
@@ -34,8 +33,4 @@ export const PassageNameMatches = meta.story({
       })),
     },
   },
-});
-
-export const NoMatches = meta.story({
-  args: { query: "constellation", found: { grimoires: [], passages: [] } },
 });

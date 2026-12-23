@@ -6,7 +6,7 @@ import {
 } from "@/components/features/appearance/theme-choice.ts";
 import { SharedTimer } from "@/components/features/timer/shared-timer.tsx";
 import { InvalidTimer } from "@/components/features/timer/timer-display.tsx";
-import { TimerLayout } from "@/components/features/timer/timer-layout.tsx";
+import { TimerLinkPage } from "@/components/features/timer/timer-link-page.tsx";
 import { TIMER_MODE_PARAM } from "@/constants/features/timer/timer.ts";
 import { TIMER_COPY } from "@/copy/features/timer/timer.ts";
 import { USER_ID } from "@/domain/shared/ids.ts";
@@ -22,9 +22,9 @@ export default async function StreamTimerPage({
   const account = USER_ID.safeParse((await params).account).data;
   if (account === undefined) {
     return (
-      <TimerLayout>
+      <TimerLinkPage query={await searchParams}>
         <InvalidTimer />
-      </TimerLayout>
+      </TimerLinkPage>
     );
   }
   const [schedule, query] = await Promise.all([

@@ -42,7 +42,7 @@ function describeError(
 // callers pass errors that hold no address, link, API key or token (EmailError,
 // AppError, src/server/features/zotero/api/zotero-request.ts). A user is never
 // told of an unsent email, so its line is the only sign of it.
-export function logFailure(
+function logFailure(
   label: "app-error" | "email-error" | "zotero-error",
   kind: string,
   operation: string,
@@ -53,3 +53,5 @@ export function logFailure(
     JSON.stringify(describeError(error, 0)),
   );
 }
+
+export { logFailure };

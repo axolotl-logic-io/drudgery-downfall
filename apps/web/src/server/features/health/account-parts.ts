@@ -1,6 +1,7 @@
 // The parts that the replay's columns read from
 // (src/server/features/health/activity-replay.ts).
 import { eq, type SQL, sql, type WithSubquery } from "drizzle-orm";
+import { DEFAULT_TIME_ZONE } from "@/constants/features/accounts/accounts.ts";
 import type { UserId } from "@/domain/shared/ids.ts";
 import {
   CLOCK,
@@ -40,9 +41,10 @@ const ME_FIELDS = {
   since: sql`coalesce(${ACCOUNT.columns.since}, ${CLOCK.columns.now})`.mapWith(
     users.healthSince,
   ),
-  timeZone: sql`coalesce(${ACCOUNT.columns.timeZone}, 'UTC')`.mapWith(
-    users.timeZone,
-  ),
+  timeZone:
+    sql`coalesce(${ACCOUNT.columns.timeZone}, ${DEFAULT_TIME_ZONE})`.mapWith(
+      users.timeZone,
+    ),
   found: sql<boolean>`${ACCOUNT.columns.id} is not null`,
 } as const;
 

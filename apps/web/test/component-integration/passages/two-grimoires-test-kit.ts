@@ -1,4 +1,4 @@
-// A task in one of its owner's two quests, for the tests that move it or its
+// A task in one of its owner's two grimoires, for the tests that move it or its
 // passage to the other.
 import type { User } from "@/domain/features/accounts/user.ts";
 import type { Grimoire } from "@/domain/features/grimoires/grimoire.ts";
@@ -19,8 +19,8 @@ async function twoGrimoires(cadence?: Cadence): Promise<{
 }> {
   const owner = await testUser();
   const data = testData(owner);
-  const origin = await data.quest("Life admin");
-  const destination = await data.quest("Learn Portuguese");
+  const origin = await data.grimoire("Life admin");
+  const destination = await data.grimoire("Learn Portuguese");
   const { tasks } = await startingPassages(owner.id, origin.id);
   const { tasks: incoming } = await startingPassages(owner.id, destination.id);
   const task = await data.task(origin, "Buy a Portuguese phrasebook", cadence);

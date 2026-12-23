@@ -5,7 +5,7 @@ import { entryFromBib } from "@/server/features/zotero/api/works-cited.ts";
 import { getDb } from "@/server/shared/db/client.ts";
 import { essayCitations } from "@/server/shared/db/tables/essays.ts";
 import { citationMarker } from "@/util/features/essays/citation-marker.ts";
-import { sharedQuest } from "../../support/grimoires/grimoire-members-test-kit.ts";
+import { sharedGrimoire } from "../../support/grimoires/grimoire-members-test-kit.ts";
 import {
   readEssayExport,
   readParagraphEditor,
@@ -15,12 +15,12 @@ import { doesWriteExpireRead } from "../test-database/read-cache-test-kit.ts";
 import { addSection, savedParagraph, testEssay } from "./essay-test-kit.ts";
 
 describe("essay export", () => {
-  test("use_case_export_essay", async () => {
+  test("a member reads the essay's text, its works cited and the names of its empty sections, and a stranger reads nothing", async () => {
     expect.hasAssertions();
 
-    const { owner, member, quest } = await sharedQuest();
+    const { owner, member, grimoire } = await sharedGrimoire();
     const stranger = await testUser();
-    const address = await testEssay(owner.id, quest.id, "Rivers Remembered");
+    const address = await testEssay(owner.id, grimoire.id, "Rivers Remembered");
     const section = await addSection(owner.id, address, "Floods");
     await addSection(owner.id, address, "Counterarguments");
 

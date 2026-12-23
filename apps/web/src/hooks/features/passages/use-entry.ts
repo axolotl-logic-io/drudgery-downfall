@@ -5,11 +5,11 @@ import {
   useRef,
   useState,
 } from "react";
-import type { EditorOptions } from "@/components/features/passages/editable-list-contract.ts";
+import type { EditorOptions } from "@/components/features/passages/editor-options.ts";
 
-// A field that adds list items one after another: Enter or its button adds
-// the text, then empties the field and keeps focus in it, so the next item
-// can follow at once. A refused text stays, with the reason.
+// A field that adds tasks one after another: Enter or its button adds the text,
+// then empties the field and keeps focus in it, so the next task can follow at
+// once. A refused text stays, with the reason.
 type AddOutcome = "added" | "refused";
 
 interface Entry {
@@ -22,7 +22,7 @@ interface Entry {
 
 function useEntry(
   validate: EditorOptions["validate"],
-  add: (text: string) => Promise<AddOutcome>,
+  onAdd: (text: string) => Promise<AddOutcome>,
 ): Entry {
   const [text, setText] = useState("");
   const [problem, setProblem] = useState<string | undefined>();
@@ -39,8 +39,8 @@ function useEntry(
       inputRef.current?.focus();
       return;
     }
-    if ((await add(checked.text)) === "added") {
-      // Keep what was typed while the item saved.
+    if ((await onAdd(checked.text)) === "added") {
+      // Keep what was typed while the task saved.
       setText((current) => {
         if (current === text) {
           return "";

@@ -1,14 +1,12 @@
 import type { StoryContext } from "@storybook/nextjs-vite";
 import { expect, mocked } from "storybook/test";
-import { setNameAction } from "@/actions/features/accounts/profile.ts";
+import { setNameAction } from "@/actions/features/accounts/profile-actions.ts";
 import { NameForm } from "@/components/features/accounts/name-form.tsx";
 import { ACCOUNT_COPY } from "@/copy/features/accounts/account.ts";
-import { PASSAGES_COPY } from "@/copy/features/passages/passages.ts";
 import preview from "../../../../.storybook/preview.tsx";
 
 const meta = preview.meta({
   component: NameForm,
-  tags: ["autodocs"],
 });
 
 export const NamedAccount = meta.story({
@@ -42,7 +40,7 @@ export const Failed = meta.story({
       canvas.getByRole("button", { name: ACCOUNT_COPY.saveName }),
     );
     await expect(await canvas.findByRole("alert")).toHaveTextContent(
-      PASSAGES_COPY.saveFailed,
+      ACCOUNT_COPY.nameFailed,
     );
   },
 });

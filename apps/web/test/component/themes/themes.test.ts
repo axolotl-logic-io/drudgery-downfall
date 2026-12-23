@@ -6,7 +6,7 @@ import {
 } from "@/components/features/appearance/theme-choice.ts";
 import { findTheme } from "@/components/features/appearance/themes.ts";
 
-describe("use_case_choose_theme", () => {
+describe("theme choices", () => {
   test.for([
     ["soot-brass", "soot-brass"],
     ["ivory-vellum", "ivory-vellum"],

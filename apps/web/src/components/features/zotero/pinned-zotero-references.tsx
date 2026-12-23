@@ -3,26 +3,30 @@
 import type { Route } from "next";
 import { type JSX, useId, useState } from "react";
 import { Button } from "@/components/base/button.tsx";
+import { EmptyText } from "@/components/base/form-message.tsx";
 import { Icon } from "@/components/base/icon.tsx";
 import type { PinChanger } from "@/components/features/passages/passage-summary.ts";
 import { PinnedPassageCard } from "@/components/features/passages/pinned-passage-card.tsx";
+import {
+  REFERENCE_LIST,
+  REFERENCE_ROW,
+} from "@/components/features/zotero/reference-classes.ts";
+import { ReferenceEntry } from "@/components/features/zotero/reference-entry.tsx";
+import { splitReferences } from "@/components/features/zotero/reference-view.ts";
 import { GRIMOIRE_OVERVIEW_COPY } from "@/copy/features/grimoires/grimoire-overview.ts";
 import { ZOTERO_COPY } from "@/copy/features/zotero/zotero.ts";
 import type { Passage } from "@/domain/features/passages/passage.ts";
 import type { ZoteroReferenceSummary } from "@/domain/features/zotero/zotero-passage.ts";
-import { REFERENCE_LIST, REFERENCE_ROW } from "./reference-classes.ts";
-import { ReferenceEntry } from "./reference-entry.tsx";
-import { splitReferences } from "./reference-view.ts";
 
 const COPY: typeof ZOTERO_COPY.list = ZOTERO_COPY.list;
 
 function PinnedZoteroReferences({
-  list,
+  passage,
   references,
   href,
   onPin,
 }: {
-  readonly list: Passage;
+  readonly passage: Passage;
   readonly references: readonly ZoteroReferenceSummary[];
   readonly href: Route;
   readonly onPin: PinChanger;
@@ -49,18 +53,20 @@ function PinnedZoteroReferences({
   }
   return (
     <PinnedPassageCard
-      list={list}
+      passage={passage}
       href={href}
       size={COPY.count(open.length)}
       onPin={onPin}
     >
       {references.length === 0 && (
-        <p className="py-2 text-sm text-muted">{COPY.pinnedEmpty}</p>
+        <div className="py-2 text-sm">
+          <EmptyText>{COPY.pinnedEmpty}</EmptyText>
+        </div>
       )}
-      {open.length > 0 && rows(list.name, open)}
+      {open.length > 0 && rows(passage.name, open)}
       {buried.length > 0 && (
         <>
-          <div className="-mx-1.5 flex flex-wrap items-center gap-x-1 border-t border-line/50 text-sm first:border-t-0">
+          <div className="-mx-1.5 flex flex-wrap items-center gap-x-1 border-t border-line-soft text-sm first:border-t-0">
             <Button
               variant="chip"
               size="sm"
@@ -78,7 +84,7 @@ function PinnedZoteroReferences({
           </div>
           <div
             id={buriedId}
-            className="border-t border-line/30 py-1"
+            className="border-t border-line-row py-1"
             hidden={expanded === false}
           >
             {rows(COPY.buried, buried)}
