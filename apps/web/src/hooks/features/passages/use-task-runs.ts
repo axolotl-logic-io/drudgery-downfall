@@ -1,7 +1,6 @@
 "use client";
 
 import { type RefObject, useCallback, useOptimistic } from "react";
-import { keepFocus } from "@/components/features/passages/keep-focus.ts";
 import { withCheck } from "@/components/features/passages/with-check.ts";
 import type { Passage } from "@/domain/features/passages/passage.ts";
 import {
@@ -9,6 +8,7 @@ import {
   type Task,
   type TaskChange,
 } from "@/domain/features/passages/task.ts";
+import { useKeptFocus } from "@/hooks/features/passages/use-kept-focus.ts";
 import type { PassageChanges } from "@/hooks/features/passages/use-passage-changes.ts";
 
 interface TaskRuns {
@@ -27,33 +27,30 @@ interface TaskRuns {
 }
 
 // The changes a passage's rows make to its tasks. A card shows a check at
-// once, and keeps focus in the card when the checked task leaves it.
+// once. Focus stays in the list when a checked or removed task leaves it.
 function useTaskRuns({
   passage,
   contents,
   runOn,
   isCard,
   sectionRef,
-  addRef,
+  fallback,
 }: {
   readonly passage: Passage;
   readonly contents: readonly Task[];
   readonly runOn: PassageChanges["runOn"];
   readonly isCard: boolean;
   readonly sectionRef: RefObject<HTMLElement | null>;
-  readonly addRef: RefObject<HTMLButtonElement | null>;
+  // The control that adds a task, if the passage shows one.
+  readonly fallback: RefObject<HTMLElement | null>;
 }): TaskRuns {
   const [tasks, showCheck] = useOptimistic(contents, withCheck<Task>);
+  const keepFocus = useKeptFocus(() => fallback.current ?? sectionRef.current);
   const run = useCallback(
     (change: TaskChange): Promise<boolean> => {
+      keepFocus(change);
       if (!isCard || change.kind !== "check") {
         return runOn(passage, change);
-      }
-      // A one-off task leaves the pinned passage when checked off, and a
-      // recurring task stays, checked, until its next period.
-      const leaving = tasks.find(({ id }) => id === change.id);
-      if (leaving?.recurring !== true) {
-        keepFocus(sectionRef.current, addRef.current ?? sectionRef.current);
       }
       return runOn(passage, change, {
         show: (): void => {
@@ -61,7 +58,7 @@ function useTaskRuns({
         },
       });
     },
-    [tasks, passage, isCard, runOn, showCheck, sectionRef, addRef],
+    [passage, isCard, runOn, showCheck, keepFocus],
   );
   // A dragged row's ids are read from the page, so they are checked here.
   const runParsed = useCallback(

@@ -14,7 +14,7 @@ import { TALLY_DAYS } from "@/constants/features/tallies/tallies.ts";
 import { TALLIES_COPY } from "@/copy/features/tallies/tallies.ts";
 import type { Tally, TallyChanges } from "@/domain/features/tallies/tally.ts";
 import type { LocalDate } from "@/domain/shared/local-date.ts";
-import { useNextFocus } from "@/hooks/shared/use-next-focus.ts";
+import { useFocusReturn } from "@/hooks/shared/use-focus-return.ts";
 import { dayOfMonth, weekdayOf } from "@/util/shared/calendar-days.ts";
 
 // How many heights a day's bar can have, past none.
@@ -79,8 +79,7 @@ function TallyCard({
   >();
   const incrementRef = useRef<HTMLButtonElement>(null);
   const editRef = useRef<HTMLButtonElement>(null);
-  // The buttons are disabled until a save is answered.
-  const focusNext = useNextFocus(!busy);
+  const returnFocusTo = useFocusReturn(!busy);
   function increment(): void {
     setOpen({ form: "increment" });
   }
@@ -88,16 +87,8 @@ function TallyCard({
     setOpen({ form: "setToday" });
   }
   const form = open?.form;
-  // The button that opened the form takes focus back, unless the user has
-  // moved it since.
   function close(): void {
-    const opener = form === "setToday" ? editRef : incrementRef;
-    focusNext(() => {
-      if (document.activeElement !== document.body) {
-        return null;
-      }
-      return opener.current;
-    });
+    returnFocusTo(form === "setToday" ? editRef : incrementRef);
     setOpen(undefined);
   }
   function save(amount: string): void {
@@ -203,7 +194,10 @@ function CompactTally({
   readonly changes: TallyChanges;
   readonly busy: boolean;
 }): JSX.Element {
+  const incrementRef = useRef<HTMLButtonElement>(null);
+  const returnFocusTo = useFocusReturn(!busy);
   function increment(): void {
+    returnFocusTo(incrementRef);
     changes.increment("1", () => {
       // A refused increment rolls back the total and reports the problem.
     });
@@ -213,6 +207,7 @@ function CompactTally({
     <span className="flex shrink-0 items-center gap-2 text-xs text-muted">
       {TALLIES_COPY.todayAmount(formatTally(total))}
       <Button
+        ref={incrementRef}
         variant="icon"
         icon="plus"
         label={TALLIES_COPY.incrementOne(tally.text)}

@@ -91,7 +91,6 @@
   --inset-shadow-add-box:
     0 0 0 3px var(--field),
     0 0 0 4px color-mix(in oklab, var(--line) 40%, transparent);
-  --breakpoint-task-actions: 26.25rem;
   --color-notice: color-mix(in oklab, var(--surface) 85%, var(--action-paper));
   --spacing-dialog-viewport-height: calc(100dvh - 2rem);
   --spacing-dialog-sheet-height: calc(100dvh - var(--keyboard-inset));
@@ -121,7 +120,6 @@
   --text-step-number: 0.6875rem;
   --radius-bar: 2px;
   --grid-template-columns-control-row: auto minmax(0, 1fr) auto;
-  --grid-template-columns-row-actions: minmax(0, 1fr) auto;
   --grid-template-columns-row-leading: auto minmax(0, 1fr);
   --background-image-switch-knob: radial-gradient(
     circle closest-side,

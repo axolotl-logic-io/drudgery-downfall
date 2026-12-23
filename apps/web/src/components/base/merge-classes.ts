@@ -126,7 +126,6 @@ const mergeClasses = extendTailwindMerge({
             "folio-tiles",
             "paragraph-dock",
             "quick-add-action",
-            "row-actions",
             "row-leading",
             "split-part",
             "streak",

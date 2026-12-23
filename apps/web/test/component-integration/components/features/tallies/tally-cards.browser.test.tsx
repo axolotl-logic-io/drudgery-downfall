@@ -2,13 +2,16 @@
 // counter card, with Increment and Edit today each opening a number field.
 // What they save is the server tests'.
 
+import type { JSX } from "react";
 import { describe, expect, test, vi } from "vitest";
-import { page } from "vitest/browser";
+import { page, userEvent } from "vitest/browser";
 import { render } from "vitest-browser-react";
+import { changeTaskAction } from "@/actions/features/passages/task-actions.ts";
 import { incrementTallyAction } from "@/actions/features/tallies/tally-actions.ts";
 import { EditablePassage } from "@/components/features/passages/editable-passage.tsx";
 import { TALLY_DAYS } from "@/constants/features/tallies/tallies.ts";
 import { PASSAGES_COPY } from "@/copy/features/passages/passages.ts";
+import { TASK_EDIT_COPY } from "@/copy/features/passages/task-edit.ts";
 import { TALLIES_COPY } from "@/copy/features/tallies/tallies.ts";
 import type { Passage } from "@/domain/features/passages/passage.ts";
 import type { Task } from "@/domain/features/passages/task.ts";
@@ -50,17 +53,21 @@ function card(text: string): ReturnType<typeof page.getByRole> {
     .filter({ has: page.getByText(text, { exact: true }) });
 }
 
-async function renderPassage(): Promise<void> {
-  await render(
+function shownPassage(contents: readonly Task[]): JSX.Element {
+  return (
     <EditablePassage
       view="page"
       grimoireId={TALLY_GRIMOIRE.grimoire.id}
       passage={PASSAGE}
-      contents={CONTENTS}
+      contents={contents}
       moveGrimoires={[]}
       tallies={TALLY_GRIMOIRE}
-    />,
+    />
   );
+}
+
+async function renderPassage(): Promise<void> {
+  await render(shownPassage(CONTENTS));
 }
 
 describe("tally passages", () => {
@@ -157,5 +164,76 @@ describe("tally passages", () => {
       .click();
 
     await expect.element(edit).toHaveFocus();
+  });
+
+  test("removing a tally focuses the next card's first control", {
+    tags: ["keyboard-focus"],
+  }, async () => {
+    const remove = holdAction(vi.mocked(changeTaskAction));
+    const view = await render(shownPassage(CONTENTS));
+    await card(WORDS)
+      .getByRole(...named("button", PASSAGES_COPY.actions(WORDS)))
+      .click();
+    await page
+      .getByRole(...named("menuitem", PASSAGES_COPY.removeTask))
+      .click();
+    await remove.called;
+    // The card leaves while its neighbors' controls still wait for the save.
+    await view.rerender(
+      shownPassage(CONTENTS.filter(({ id }) => id !== WORDS_ID)),
+    );
+    remove.answer({ kind: "saved" });
+
+    await expect.element(card(WORDS)).not.toBeInTheDocument();
+    await expect
+      .element(
+        card(BOOKS).getByRole(
+          ...named(
+            "button",
+            TASK_EDIT_COPY.edit(PASSAGES_COPY.editTask, BOOKS),
+          ),
+        ),
+      )
+      .toHaveFocus();
+  });
+
+  test("a tally on a Grimoires card keeps focus on Increment after each save", {
+    tags: ["keyboard-focus"],
+  }, async () => {
+    await render(
+      <EditablePassage
+        view="grimoires"
+        label={PASSAGE.name}
+        grimoireId={TALLY_GRIMOIRE.grimoire.id}
+        passage={PASSAGE}
+        contents={CONTENTS}
+        moveGrimoires={[]}
+        tallies={TALLY_GRIMOIRE}
+      />,
+    );
+    const button = card(WORDS).getByRole(
+      ...named("button", TALLIES_COPY.incrementOne(WORDS)),
+    );
+    button.element().focus();
+    const increment = holdAction(vi.mocked(incrementTallyAction));
+    await userEvent.keyboard("{Enter}");
+    await increment.called;
+
+    await expect.element(button).toBeDisabled();
+    await expect.element(button).not.toHaveFocus();
+
+    increment.answer({ kind: "saved" });
+
+    await expect.element(button).toHaveFocus();
+
+    const refused = holdAction(vi.mocked(incrementTallyAction));
+    await userEvent.keyboard("{Enter}");
+    await refused.called;
+
+    await expect.element(button).not.toHaveFocus();
+
+    refused.answer({ kind: "problem" });
+
+    await expect.element(button).toHaveFocus();
   });
 });
