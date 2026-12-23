@@ -19,7 +19,7 @@ import { GrimoireSeal } from "@/components/features/grimoires/grimoire-seal.tsx"
 import { EditablePassage } from "@/components/features/passages/editable-passage.tsx";
 import { GRIMOIRES_PAGE_COPY } from "@/copy/features/grimoires/grimoires-page.ts";
 import type { GrimoireSearch } from "@/domain/features/grimoires/grimoire-search.ts";
-import { grimoirePath } from "@/shared/paths/grimoire-path.ts";
+import { grimoirePath } from "@/util/features/grimoires/grimoire-path.ts";
 
 function GrimoireSearchResults({
   query,

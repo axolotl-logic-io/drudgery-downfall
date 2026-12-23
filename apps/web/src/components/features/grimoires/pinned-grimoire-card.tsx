@@ -24,7 +24,7 @@ import { GRIMOIRES_PAGE_COPY } from "@/copy/features/grimoires/grimoires-page.ts
 import type { GrimoireListEntry } from "@/domain/features/grimoires/grimoire-list.ts";
 import type { PassageId } from "@/domain/features/passages/passage.ts";
 import type { GrimoireId } from "@/domain/shared/ids.ts";
-import { grimoirePath } from "@/shared/paths/grimoire-path.ts";
+import { grimoirePath } from "@/util/features/grimoires/grimoire-path.ts";
 
 function PassageChoice({
   id,

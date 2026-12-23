@@ -8,7 +8,7 @@ import {
   type Passage,
 } from "@/domain/features/passages/passage.ts";
 import { TASK_ID, type Task } from "@/domain/features/passages/task.ts";
-import { grimoirePath } from "@/shared/paths/grimoire-path.ts";
+import { grimoirePath } from "@/util/features/grimoires/grimoire-path.ts";
 import preview from "../../../../.storybook/preview.tsx";
 import {
   CREATED_AT,

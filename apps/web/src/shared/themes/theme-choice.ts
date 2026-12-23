@@ -1,7 +1,6 @@
 // The document renders the theme saved in the browser's cookie. The Site
 // panel updates the document and cookie together.
 
-import { sharedTimerAccount } from "@/shared/paths/shared-timer.ts";
 import {
   DEFAULT_THEME,
   findTheme,
@@ -10,6 +9,7 @@ import {
   type Theme,
   type TimerFaceKind,
 } from "@/shared/themes/themes.ts";
+import { sharedTimerAccount } from "@/util/features/timer/shared-timer-path.ts";
 
 const COOKIE_NAME = "theme";
 const TIMER_THEME_PARAM = "theme";

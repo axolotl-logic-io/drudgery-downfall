@@ -27,11 +27,11 @@ import type { PinChange } from "@/domain/features/passages/passage-pin-layout.ts
 import type { GrimoireId } from "@/domain/shared/ids.ts";
 import { usePinSaver } from "@/hooks/features/pins/use-pin-saver.ts";
 import { reportAsyncEventFailure } from "@/shared/browser/async-event.ts";
-import { grimoirePath } from "@/shared/paths/grimoire-path.ts";
 import {
   pinRows,
   withPinChange,
 } from "@/shared/rules/passages/passage-pin-layout.ts";
+import { grimoirePath } from "@/util/features/grimoires/grimoire-path.ts";
 
 interface ShowsChange {
   readonly kind: "shows";

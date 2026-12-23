@@ -19,7 +19,6 @@ import type { UserId } from "@/domain/shared/ids.ts";
 import { useThemeChoice } from "@/hooks/features/appearance/use-theme-choice.ts";
 import { useCopyUrl } from "@/hooks/features/timer/use-copy-url.ts";
 import { useIsHydrated } from "@/hooks/shared/use-hydrated.ts";
-import { sharedTimerPath } from "@/shared/paths/shared-timer.ts";
 import { timerPhaseAt } from "@/shared/rules/timer/schedule.ts";
 import {
   parseTimerTheme,
@@ -27,6 +26,7 @@ import {
   themeAttributes,
 } from "@/shared/themes/theme-choice.ts";
 import { THEMES, type Theme } from "@/shared/themes/themes.ts";
+import { sharedTimerPath } from "@/util/features/timer/shared-timer-path.ts";
 
 function ObsPreview({
   schedule,

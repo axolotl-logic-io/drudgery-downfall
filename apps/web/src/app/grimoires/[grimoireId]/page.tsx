@@ -39,7 +39,7 @@ import {
   type GrimoireDestination,
   grimoireDestination,
 } from "@/shared/paths/grimoire-destination.ts";
-import { grimoirePath } from "@/shared/paths/grimoire-path.ts";
+import { grimoirePath } from "@/util/features/grimoires/grimoire-path.ts";
 
 // What Zotero answered when it sent the owner back to setup or a list.
 const ZOTERO_OUTCOME = z.enum(["connected", "failed"]);

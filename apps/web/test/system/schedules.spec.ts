@@ -18,7 +18,7 @@ import { savePassage } from "@/server/features/passages/passage-writes.ts";
 import { writePassageContents } from "@/server/features/passages/task-writes.ts";
 import { savePassageSchedule } from "@/server/features/schedules/schedule-writes.ts";
 import { hoursLabel } from "@/shared/format/clock-times.ts";
-import { grimoirePath } from "@/shared/paths/grimoire-path.ts";
+import { grimoirePath } from "@/util/features/grimoires/grimoire-path.ts";
 import { test } from "../support/playwright/fixtures.ts";
 import { logIn } from "../support/playwright/log-in.ts";
 import { named } from "../support/stable/named.ts";

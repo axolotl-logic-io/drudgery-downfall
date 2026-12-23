@@ -19,6 +19,8 @@ const APP_ENTRY =
 const APP_CODE = "^src/app/.*[.][cm]?[jt]sx?$";
 const ERROR_ENTRY = "/(global-)?error[.]tsx$";
 
+// The modules that build the paths of Next.js routes.
+const PATH_MODULE = "^src/util/features/.*-path[.]ts$";
 const BROWSER_CODE = "^src/(hooks|shared/browser)/";
 const STORAGE = "(^|node_modules/)(@types/)?(pg|drizzle-orm)(/|$)";
 const UI_FRAMEWORK = "(^|node_modules/)(@types/)?(react|react-dom|next)(/|$)";
@@ -133,15 +135,23 @@ export default {
       to: { path: "^src/shared/browser/" },
     },
     {
-      // Paths and themes name Next.js routes and load Next.js fonts.
+      // Themes load Next.js fonts.
       name: "lower-layers-without-frameworks",
       comment: "Keep React and Next.js out of this module.",
       severity: "error",
       from: {
         path: "^src/(constants|data|domain|rules|shared|util)/",
-        pathNot: "^src/shared/(paths|themes)/",
+        pathNot: ["^src/shared/themes/", PATH_MODULE],
       },
       to: { path: UI_FRAMEWORK },
+    },
+    {
+      name: "path-modules-use-types-only",
+      comment:
+        "A *-path.ts module can import the Route type, not Next.js code.",
+      severity: "error",
+      from: { path: PATH_MODULE },
+      to: { path: UI_FRAMEWORK, dependencyTypesNot: ["type-only"] },
     },
     {
       name: "lower-layers-without-server-packages",

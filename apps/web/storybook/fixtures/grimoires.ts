@@ -6,8 +6,8 @@ import {
 } from "@/domain/features/passages/passage.ts";
 import type { PassagePin } from "@/domain/features/passages/passage-pin-layout.ts";
 import { TASK_ID, type Task } from "@/domain/features/passages/task.ts";
-import { grimoirePath } from "@/shared/paths/grimoire-path.ts";
 import { outlineSummary } from "@/shared/rules/essays/outline.ts";
+import { grimoirePath } from "@/util/features/grimoires/grimoire-path.ts";
 import { THESIS_ID } from "./passages.ts";
 
 // Shared grimoire data for the stories of a grimoire's passage lists.

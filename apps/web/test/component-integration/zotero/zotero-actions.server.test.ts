@@ -12,7 +12,7 @@ import {
 import { ZOTERO_COPY } from "@/copy/features/zotero/zotero.ts";
 import { getDb } from "@/server/shared/db/client.ts";
 import { userMessage } from "@/shared/errors/app-error.ts";
-import { grimoirePath } from "@/shared/paths/grimoire-path.ts";
+import { grimoirePath } from "@/util/features/grimoires/grimoire-path.ts";
 import { testUser } from "../../support/test-database/user-test-kit.ts";
 import {
   type ZoteroGrimoire,

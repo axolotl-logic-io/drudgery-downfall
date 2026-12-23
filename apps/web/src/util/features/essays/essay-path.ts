@@ -1,7 +1,7 @@
 import type { Route } from "next";
 import type { EssayAddress } from "@/domain/features/essays/essay-address.ts";
 import type { ParagraphTarget } from "@/domain/features/essays/paragraph.ts";
-import { grimoirePath } from "@/shared/paths/grimoire-path.ts";
+import { grimoirePath } from "@/util/features/grimoires/grimoire-path.ts";
 
 function essayPath({ questId, essayId }: EssayAddress): Route {
   return grimoirePath(questId, essayId);

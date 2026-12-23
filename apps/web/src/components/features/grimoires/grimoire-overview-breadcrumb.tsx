@@ -7,7 +7,7 @@ import type { Breadcrumb } from "@/components/features/site/breadcrumb.ts";
 import { GRIMOIRE_MEMBERS_COPY } from "@/copy/features/grimoires/grimoire-members.ts";
 import { GRIMOIRE_STATUS_COPY } from "@/copy/features/grimoires/grimoire-status.ts";
 import type { Grimoire } from "@/domain/features/grimoires/grimoire.ts";
-import { grimoirePath } from "@/shared/paths/grimoire-path.ts";
+import { grimoirePath } from "@/util/features/grimoires/grimoire-path.ts";
 
 function grimoireOverviewBreadcrumb(grimoire: Grimoire): Breadcrumb {
   const isDeleted = grimoire.status === "deleted";

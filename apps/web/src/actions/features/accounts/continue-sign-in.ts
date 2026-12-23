@@ -11,8 +11,8 @@ import { LINK_PAGE_COPY } from "@/copy/features/accounts/login.ts";
 import type { ContinueSignInState } from "@/domain/features/accounts/continue-sign-in-state.ts";
 import { authenticateEmailedLink } from "@/server/features/accounts/authenticate-emailed-link.ts";
 import { systemNow } from "@/shared/clock.ts";
-import { grimoirePath } from "@/shared/paths/grimoire-path.ts";
 import { localPath } from "@/shared/paths/local-path.ts";
+import { grimoirePath } from "@/util/features/grimoires/grimoire-path.ts";
 
 // A missing or non-text token reads as an empty one, which no link holds.
 const TOKEN_FIELD = z.string().catch("");

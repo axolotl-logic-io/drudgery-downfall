@@ -4,7 +4,7 @@ import type {
   TimerSchedule,
 } from "@/domain/features/timer/schedule.ts";
 import { playSound } from "@/shared/browser/sound-effects.ts";
-import { timerPath } from "@/shared/paths/timer-path.ts";
+import { timerPath } from "@/util/features/timer/timer-path.ts";
 
 // How late the timer may notice a period's start and still play its sound.
 // A background tab may read its clock only once a minute.

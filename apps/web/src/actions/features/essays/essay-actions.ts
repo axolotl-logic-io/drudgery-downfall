@@ -21,8 +21,8 @@ import {
   removeEssay,
 } from "@/server/features/essays/essay-writes.ts";
 import { saveParagraph } from "@/server/features/essays/paragraph-writes.ts";
-import { grimoirePath } from "@/shared/paths/grimoire-path.ts";
 import { tidyNote } from "@/shared/text/notes/plain-note.ts";
+import { grimoirePath } from "@/util/features/grimoires/grimoire-path.ts";
 
 const ADDRESS = z.object({ questId: GRIMOIRE_ID, essayId: PASSAGE_ID });
 const REQUEST = ADDRESS.extend({ change: OUTLINE_CHANGE });

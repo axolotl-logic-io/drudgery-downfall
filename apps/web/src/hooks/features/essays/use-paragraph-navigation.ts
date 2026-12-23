@@ -3,7 +3,7 @@ import type { EssayAddress } from "@/domain/features/essays/essay-address.ts";
 import type { ParagraphView } from "@/domain/features/essays/paragraph.ts";
 import type { ParagraphContext } from "@/hooks/features/essays/use-paragraph-context.ts";
 import type { ParagraphDraft } from "@/hooks/features/essays/use-paragraph-draft.ts";
-import { paragraphPath } from "@/shared/paths/essay-path.ts";
+import { paragraphPath } from "@/util/features/essays/essay-path.ts";
 
 interface ParagraphNavigation {
   readonly openContext: (paragraph: ParagraphView) => void;

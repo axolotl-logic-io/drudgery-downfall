@@ -14,8 +14,8 @@ import { ReorderableItem } from "@/components/base/reorderable-item.tsx";
 import { ESSAY_COPY as COPY } from "@/copy/features/essays/essay.ts";
 import type { EssayAddress } from "@/domain/features/essays/essay-address.ts";
 import type { Destination, NodeId } from "@/domain/features/essays/outline.ts";
-import { paragraphPath } from "@/shared/paths/essay-path.ts";
 import { nodeLabel } from "@/shared/text/essays/prose.ts";
+import { paragraphPath } from "@/util/features/essays/essay-path.ts";
 import type { OutlineDialogMode, OutlineRow } from "./outline-view.ts";
 
 function EssayNode({

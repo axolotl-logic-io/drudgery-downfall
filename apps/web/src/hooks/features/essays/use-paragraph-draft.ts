@@ -29,7 +29,7 @@ import { useParagraphViewport } from "@/hooks/features/essays/use-paragraph-view
 import { noteSavedWords } from "@/hooks/features/essays/use-saved-words.ts";
 import { useIsHydrated } from "@/hooks/shared/use-hydrated.ts";
 import type { useNotification } from "@/hooks/shared/use-notification.ts";
-import { essayPath, paragraphPath } from "@/shared/paths/essay-path.ts";
+import { essayPath, paragraphPath } from "@/util/features/essays/essay-path.ts";
 
 type Destination = LeaveTarget | { readonly kind: "previous" | "next" };
 

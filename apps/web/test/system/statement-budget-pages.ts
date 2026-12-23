@@ -2,9 +2,12 @@
 // session check, the timer, the shell around the page (activity and
 // schedules), and the page's own read. The number must not grow with what an
 // account holds.
-import { essayExportPath, paragraphPath } from "@/shared/paths/essay-path.ts";
-import { grimoirePath } from "@/shared/paths/grimoire-path.ts";
-import { sharedTimerPath } from "@/shared/paths/shared-timer.ts";
+import {
+  essayExportPath,
+  paragraphPath,
+} from "@/util/features/essays/essay-path.ts";
+import { grimoirePath } from "@/util/features/grimoires/grimoire-path.ts";
+import { sharedTimerPath } from "@/util/features/timer/shared-timer-path.ts";
 import type { BudgetSite } from "./statement-budget-seed.ts";
 
 const PAGE_LIMIT = 4;

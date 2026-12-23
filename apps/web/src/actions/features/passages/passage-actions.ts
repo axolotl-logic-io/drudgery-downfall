@@ -13,7 +13,7 @@ import {
 import { GRIMOIRE_ID } from "@/domain/shared/ids.ts";
 import { requireUser } from "@/server/features/accounts/current-user.ts";
 import { savePassage } from "@/server/features/passages/passage-writes.ts";
-import { grimoirePath } from "@/shared/paths/grimoire-path.ts";
+import { grimoirePath } from "@/util/features/grimoires/grimoire-path.ts";
 
 interface PassageFormState {
   readonly draft?: Partial<Record<string, string>>;

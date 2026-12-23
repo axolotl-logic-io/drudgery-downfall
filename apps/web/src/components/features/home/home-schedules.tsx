@@ -21,8 +21,8 @@ import {
   longWeekdayOf,
 } from "@/shared/format/calendar-days.ts";
 import { hoursLabel } from "@/shared/format/clock-times.ts";
-import { grimoirePath } from "@/shared/paths/grimoire-path.ts";
 import { withCheck } from "@/shared/rules/passages/with-check.ts";
+import { grimoirePath } from "@/util/features/grimoires/grimoire-path.ts";
 
 // The task of a scheduled passage, with the passage it sits in.
 interface PlacedTask {

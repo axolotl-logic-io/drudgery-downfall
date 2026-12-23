@@ -10,7 +10,7 @@ import { EssayGoalProgress } from "@/components/features/essays/essay-goal-progr
 import { ESSAY_COPY as COPY } from "@/copy/features/essays/essay.ts";
 import type { EssayAddress } from "@/domain/features/essays/essay-address.ts";
 import type { NodeId, OutlineNode } from "@/domain/features/essays/outline.ts";
-import { paragraphPath } from "@/shared/paths/essay-path.ts";
+import { paragraphPath } from "@/util/features/essays/essay-path.ts";
 import { EssayDock } from "./essay-dock.tsx";
 import { DOCK_ACTION } from "./essay-dock-classes.ts";
 

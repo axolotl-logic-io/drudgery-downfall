@@ -30,7 +30,7 @@ import type { PassageKind } from "@/domain/features/passages/passage.ts";
 import type { GrimoireId } from "@/domain/shared/ids.ts";
 import { useNotification } from "@/hooks/shared/use-notification.ts";
 import { reportAsyncEventFailure } from "@/shared/browser/async-event.ts";
-import { grimoirePath } from "@/shared/paths/grimoire-path.ts";
+import { grimoirePath } from "@/util/features/grimoires/grimoire-path.ts";
 
 const COPY: typeof GRIMOIRE_OVERVIEW_COPY.newPassage =
   GRIMOIRE_OVERVIEW_COPY.newPassage;

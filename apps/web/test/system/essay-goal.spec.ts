@@ -4,7 +4,7 @@ import { GRIMOIRE_OVERVIEW_COPY } from "@/copy/features/grimoires/grimoire-overv
 import { PASSAGES_COPY } from "@/copy/features/passages/passages.ts";
 import { saveParagraph } from "@/server/features/essays/paragraph-writes.ts";
 import { savePassage } from "@/server/features/passages/passage-writes.ts";
-import { essayPath } from "@/shared/paths/essay-path.ts";
+import { essayPath } from "@/util/features/essays/essay-path.ts";
 import { test } from "../support/playwright/fixtures.ts";
 import { logIn } from "../support/playwright/log-in.ts";
 import { named } from "../support/stable/named.ts";

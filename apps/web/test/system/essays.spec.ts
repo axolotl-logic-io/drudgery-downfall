@@ -6,7 +6,7 @@ import { SITE_COPY } from "@/copy/shared/site.ts";
 import { changeOutline } from "@/server/features/essays/essay-writes.ts";
 import { saveParagraph } from "@/server/features/essays/paragraph-writes.ts";
 import { savePassage } from "@/server/features/passages/passage-writes.ts";
-import { essayPath } from "@/shared/paths/essay-path.ts";
+import { essayPath } from "@/util/features/essays/essay-path.ts";
 import { addMember } from "../support/grimoires/grimoire-members-test-kit.ts";
 import { newPassageKindName } from "../support/parts/new-list/names.ts";
 import { test } from "../support/playwright/fixtures.ts";

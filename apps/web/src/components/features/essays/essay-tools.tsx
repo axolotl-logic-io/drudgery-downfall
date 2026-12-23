@@ -9,7 +9,7 @@ import type { EssayAddress } from "@/domain/features/essays/essay-address.ts";
 import type { EssayToolsView } from "@/domain/features/essays/essay-words.ts";
 import { longWeekdayOf } from "@/shared/format/calendar-days.ts";
 import { signedWords } from "@/shared/format/signed-words.ts";
-import { essayExportPath } from "@/shared/paths/essay-path.ts";
+import { essayExportPath } from "@/util/features/essays/essay-path.ts";
 
 const DAY_CELL = "border-line/50 border-b px-2 py-1.5";
 

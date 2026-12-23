@@ -5,13 +5,13 @@ import { describe, expect, test } from "vitest";
 import { LONGEST_MINUTES } from "@/constants/features/timer/timer.ts";
 import type { TimerSchedule } from "@/domain/features/timer/schedule.ts";
 import { formatRemaining } from "@/shared/format/countdown.ts";
-import { timerPath } from "@/shared/paths/timer-path.ts";
 import {
   msUntilNextSecond,
   sprintStartMs,
   timerPhaseAt,
 } from "@/shared/rules/timer/schedule.ts";
 import { parseTimerSchedule } from "@/shared/text/timer/schedule.ts";
+import { timerPath } from "@/util/features/timer/timer-path.ts";
 
 const MS_PER_SECOND = 1000;
 const MS_PER_MINUTE = 60_000;

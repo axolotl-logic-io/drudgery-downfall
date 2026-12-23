@@ -29,7 +29,7 @@ import {
   streakLengths,
   withMark,
 } from "@/rules/features/streaks/streaks.ts";
-import { grimoirePath } from "@/shared/paths/grimoire-path.ts";
+import { grimoirePath } from "@/util/features/grimoires/grimoire-path.ts";
 
 // One task's mark in one period in one quest, checked or unchecked.
 interface Mark extends MarkChange {

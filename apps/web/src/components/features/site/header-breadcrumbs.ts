@@ -21,7 +21,7 @@ import {
   grimoireDestination,
   type SearchParameters,
 } from "@/shared/paths/grimoire-destination.ts";
-import { grimoirePath } from "@/shared/paths/grimoire-path.ts";
+import { grimoirePath } from "@/util/features/grimoires/grimoire-path.ts";
 
 interface HeaderBreadcrumb extends Breadcrumb {
   readonly overview?: Grimoire;

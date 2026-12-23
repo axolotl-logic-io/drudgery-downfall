@@ -21,7 +21,7 @@ import { ZOTERO_COPY } from "@/copy/features/zotero/zotero.ts";
 import type { ZoteroReference } from "@/domain/features/zotero/zotero-passage.ts";
 import { beginZoteroConnection } from "@/server/features/zotero/zotero-connection.ts";
 import { saveZoteroNote } from "@/server/features/zotero/zotero-note-writes.ts";
-import { grimoirePath } from "@/shared/paths/grimoire-path.ts";
+import { grimoirePath } from "@/util/features/grimoires/grimoire-path.ts";
 import { requireTestCondition } from "../../support/test-condition.ts";
 import { statementsOf } from "../../support/test-database/statement-test-kit.ts";
 import { testUser } from "../../support/test-database/user-test-kit.ts";

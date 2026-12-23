@@ -13,7 +13,7 @@ import type {
 } from "@/domain/features/grimoires/membership.ts";
 import type { GrimoireId } from "@/domain/shared/ids.ts";
 import { useNotification } from "@/hooks/shared/use-notification.ts";
-import { grimoirePath } from "@/shared/paths/grimoire-path.ts";
+import { grimoirePath } from "@/util/features/grimoires/grimoire-path.ts";
 
 type InvitationReply = "accept" | "decline";
 

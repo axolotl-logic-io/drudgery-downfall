@@ -6,7 +6,7 @@ import { getGrimoire } from "@/server/features/grimoires/grimoire-reads.ts";
 import { readActivityNow } from "@/server/features/health/health-reads.ts";
 import { readCurrentTimer } from "@/server/features/timer/current-timer-reads.ts";
 import { startCurrentTimer } from "@/server/features/timer/current-timer-writes.ts";
-import { timerPath } from "@/shared/paths/timer-path.ts";
+import { timerPath } from "@/util/features/timer/timer-path.ts";
 import { testData } from "../../support/test-database/data-test-kit.ts";
 import { testUser } from "../../support/test-database/user-test-kit.ts";
 import { doesWriteExpireRead } from "../test-database/read-cache-test-kit.ts";

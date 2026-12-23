@@ -3,7 +3,7 @@ import { expect, spyOn, within } from "storybook/test";
 import { CopyTimerUrl } from "@/components/features/timer/copy-timer-url.tsx";
 import { TIMER_COPY } from "@/copy/features/timer/timer.ts";
 import { USER_ID } from "@/domain/shared/ids.ts";
-import { sharedTimerPath } from "@/shared/paths/shared-timer.ts";
+import { sharedTimerPath } from "@/util/features/timer/shared-timer-path.ts";
 import preview from "../../../../.storybook/preview.tsx";
 
 const ACCOUNT_ID = USER_ID.parse("00000000-0000-4000-8000-000000000831");

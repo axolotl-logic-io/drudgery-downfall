@@ -29,7 +29,7 @@ import {
 } from "@/server/features/zotero/zotero-connection.ts";
 import { saveZoteroPassageSettings } from "@/server/features/zotero/zotero-settings-writes.ts";
 import { importZoteroCollection } from "@/server/features/zotero/zotero-sync.ts";
-import { grimoirePath } from "@/shared/paths/grimoire-path.ts";
+import { grimoirePath } from "@/util/features/grimoires/grimoire-path.ts";
 
 // What a Zotero form shows once it was sent: the values it was sent with,
 // when they stay for another try, and what happened.

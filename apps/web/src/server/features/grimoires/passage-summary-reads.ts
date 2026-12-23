@@ -45,12 +45,12 @@ import { dateInTimeZone } from "@/server/shared/db/grimoire-today.ts";
 import { JSON_INSTANT } from "@/server/shared/db/one-statement.ts";
 import { outlineNodes } from "@/server/shared/db/tables/essays.ts";
 import { users } from "@/server/shared/db/tables/users.ts";
-import { grimoirePath } from "@/shared/paths/grimoire-path.ts";
 import {
   outlineBranch,
   outlineChildren,
   outlineSummary,
 } from "@/shared/rules/essays/outline.ts";
+import { grimoirePath } from "@/util/features/grimoires/grimoire-path.ts";
 
 interface Folio {
   readonly passages: PassageSummary[];

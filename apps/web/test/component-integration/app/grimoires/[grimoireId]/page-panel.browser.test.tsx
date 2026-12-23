@@ -4,7 +4,7 @@ import { saveEssayNoteAction } from "@/actions/features/essays/essay-actions.ts"
 import { ESSAY_COPY } from "@/copy/features/essays/essay.ts";
 import { GRIMOIRE_PANEL_COPY } from "@/copy/features/grimoires/grimoire-sidebar.ts";
 import { TIMER_COPY } from "@/copy/features/timer/timer.ts";
-import { essayExportPath } from "@/shared/paths/essay-path.ts";
+import { essayExportPath } from "@/util/features/essays/essay-path.ts";
 import { grimoirePanel } from "../../../../support/parts/grimoire-panel/browser.ts";
 import {
   LAPTOP_VIEWPORT,
