@@ -17,6 +17,7 @@ import {
   listQuickAddGrimoiresAction,
   saveQuickAddAction,
 } from "@/actions/features/quick-add/quick-add-actions.ts";
+import { ExportPage } from "@/components/features/essays/export-page.tsx";
 import { QuickAdd } from "@/components/features/quick-add/quick-add.tsx";
 import type { Breadcrumb } from "@/components/features/site/breadcrumb.ts";
 import {
@@ -25,7 +26,10 @@ import {
 } from "@/components/features/site/page-header.tsx";
 import { SitePanel } from "@/components/features/site/site-panel.tsx";
 import { TrailBand } from "@/components/features/site/trail-band.tsx";
+import { ESSAY_COPY } from "@/copy/features/essays/essay.ts";
+import { CREDITS_COPY } from "@/copy/features/site/credits.ts";
 import { SITE_COPY } from "@/copy/shared/site.ts";
+import { quickAdd } from "../../../../support/parts/quick-add/browser.ts";
 import { sitePanel } from "../../../../support/parts/site-panel/browser.ts";
 import {
   usePathname,
@@ -37,8 +41,10 @@ import {
   PHONE_VIEWPORT,
   reduceMotion,
   setViewport,
+  tabForward,
 } from "../../../../support/stable/browser.ts";
 import { named } from "../../../../support/stable/named.ts";
+import { inPageFrame } from "../../../app/page-frame-test-kit.tsx";
 import {
   installThemeFonts,
   loadFonts,
@@ -146,6 +152,122 @@ describe("site header", () => {
         .element(sitePanel.trigger())
         .toHaveAttribute("aria-expanded", "false");
       expect(sitePanel.trigger().element()).toHaveFocus();
+    });
+
+    describe("docked over the page", () => {
+      beforeEach(async () => {
+        await setViewport({ width: 1280, height: 800 });
+      });
+
+      async function openFromKeyboard(): Promise<void> {
+        sitePanel.trigger().element().focus();
+        await userEvent.keyboard("{Enter}");
+      }
+
+      function focusLastControl(): void {
+        sitePanel
+          .dialog()
+          .getByRole(...named("link", CREDITS_COPY.panelLink))
+          .element()
+          .focus();
+      }
+
+      test("closes when Tab leaves it, so it covers no focused control", {
+        tags: ["keyboard-focus"],
+      }, async () => {
+        await render(
+          <>
+            <PageHeader panel={signedInPanel()} />
+            {inPageFrame(
+              <ExportPage
+                essay={{
+                  title: "River towns",
+                  body: [],
+                  omitted: [],
+                  worksCited: [],
+                }}
+              />,
+              true,
+            )}
+          </>,
+        );
+        const headings = page.getByRole(
+          ...named("switch", ESSAY_COPY.sectionHeadings),
+        );
+        await openFromKeyboard();
+
+        await expect.element(sitePanel.closeButton()).toHaveFocus();
+
+        const { left, top, width, height } = boxOfNow(headings);
+        const [x, y] = [left + width / 2, top + height / 2];
+
+        expect(
+          sitePanel
+            .dialog()
+            .element()
+            .contains(document.elementFromPoint(x, y)),
+          "the open panel covers the switch",
+        ).toBe(true);
+
+        focusLastControl();
+        // Past the Timer panel's button and the export formats.
+        await tabForward();
+        await tabForward();
+        await tabForward();
+
+        await expect.element(headings).toHaveFocus();
+        await expect.element(sitePanel.dialog()).not.toBeInTheDocument();
+        expect(document.elementFromPoint(x, y)).toBe(headings.element());
+        expect(headings.element()).toHaveFocus();
+      });
+
+      test("gives back the breadcrumbs' room when Tab reaches one", {
+        tags: ["keyboard-focus"],
+      }, async () => {
+        await render(bandedHeader([GRIMOIRES, { label: "Our grimoire" }]));
+        const breadcrumb = trailNavigation().getByRole("link");
+        const { left } = boxOfNow(breadcrumb);
+        await openFromKeyboard();
+
+        await expect.element(sitePanel.closeButton()).toHaveFocus();
+
+        expect(boxOfNow(breadcrumb).left).toBeGreaterThan(left);
+
+        focusLastControl();
+        await tabForward();
+
+        await expect.element(breadcrumb).toHaveFocus();
+        await expect.element(sitePanel.dialog()).not.toBeInTheDocument();
+        expect(boxOfNow(breadcrumb).left).toBe(left);
+      });
+
+      test("stays open behind Quick Add, which returns focus to it", {
+        tags: ["keyboard-focus"],
+      }, async () => {
+        vi.mocked(listQuickAddGrimoiresAction).mockResolvedValueOnce({
+          kind: "saved",
+          grimoires: [],
+        });
+        await renderSignedIn();
+        await openFromKeyboard();
+
+        await expect.element(sitePanel.closeButton()).toHaveFocus();
+
+        await tabForward();
+
+        await expect.element(quickAdd.trigger()).toHaveFocus();
+
+        await userEvent.keyboard("{Enter}");
+
+        await expect.element(quickAdd.dialog()).toBeVisible();
+
+        await tabForward();
+        await userEvent.keyboard("{Escape}");
+
+        await expect.element(quickAdd.dialog()).not.toBeInTheDocument();
+        await expect.element(quickAdd.trigger()).toHaveFocus();
+        await expect.element(sitePanel.dialog()).toBeVisible();
+      });
     });
   });
 
