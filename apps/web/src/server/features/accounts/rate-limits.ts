@@ -58,7 +58,7 @@ const LONGEST_WINDOW_MINUTES: number = Math.max(
 const EXPIRED_ROWS_PER_COUNT = 100;
 
 // An inviter's keys start with this.
-const INVITER_PREFIX = "quest-invitation:";
+const INVITER_PREFIX = "grimoire-invitation:";
 
 // The latest start of a window that has passed at `now`.
 function passedStart(windowMinutes: number, now: Date): SQL {

@@ -48,7 +48,7 @@ function totalsColumns(
   };
 }
 
-// The tallies of a query's `quests` row, in passage order across its tally
+// The tallies of a query's `grimoires` row, in passage order across its tally
 // passages, with their totals on the last TALLY_DAYS dates up to today, the
 // grimoire's date. The query must join the grimoire's owner as `users`.
 function tallyColumn(user: UserId, today: SQL): SQL<readonly Tally[]> {

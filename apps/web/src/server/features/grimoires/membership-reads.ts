@@ -82,7 +82,7 @@ function person({ id, name, email }: PeopleRow["owner"]): GrimoirePerson {
   return { id, displayName: displayName(name, email) };
 }
 
-// The owner, members and pending invitees of a query's `quests` row as one JSON
+// The owner, members and pending invitees of a query's `grimoires` row as one JSON
 // column. The query must check that the grimoire is open to user, and join its
 // owner as `users`. toGrimoirePeople gives their display names.
 function peopleColumn(user: UserId): SQL<PeopleRow> {

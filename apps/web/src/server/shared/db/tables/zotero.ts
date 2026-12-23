@@ -57,10 +57,10 @@ const zoteroAuthorizations = pgTable(
       .notNull()
       .defaultNow(),
   },
-  (table) => [index("zotero_authorizations_user_idx").on(table.userId)],
+  (table) => [index("zotero_authorizations_user_id_idx").on(table.userId)],
 );
 
-// The Zotero side of a Zotero List passage (a lists row of that type):
+// The Zotero side of a Zotero List passage (a passages row of that type):
 // the collection it imports from its owner's personal library, and how its last
 // sync went. custom_name stops the passage from following the collection's
 // renames. checkable says whether the references show checkmarks.
@@ -71,10 +71,10 @@ const zoteroAuthorizations = pgTable(
 // grimoire has moved a reference, so syncs keep the references' order rather
 // than setting Works Cited order.
 const zoteroPassages = pgTable(
-  "zotero_lists",
+  "zotero_passages",
   {
-    passageId: uuid("list_id").$type<PassageId>().primaryKey(),
-    grimoireId: uuid("quest_id").$type<GrimoireId>().notNull(),
+    passageId: uuid("passage_id").$type<PassageId>().primaryKey(),
+    grimoireId: uuid("grimoire_id").$type<GrimoireId>().notNull(),
     zoteroUserId: text("zotero_user_id").notNull(),
     collectionKey: text("collection_key").notNull(),
     collectionName: text("collection_name").notNull(),
@@ -89,12 +89,15 @@ const zoteroPassages = pgTable(
     reordered: boolean("reordered").notNull().default(false),
   },
   (table) => [
+    // Named here, because Postgres cuts names after 63 characters and the
+    // generated one is longer.
     foreignKey({
+      name: "zotero_passages_passage_fk",
       columns: [table.grimoireId, table.passageId],
       foreignColumns: [passages.grimoireId, passages.id],
     }).onDelete("cascade"),
     check(
-      "zotero_lists_unavailable_valid",
+      "zotero_passages_unavailable_valid",
       isOneOf(table.unavailable, UNAVAILABLE_REASONS),
     ),
   ],
@@ -110,8 +113,8 @@ const zoteroReferences = pgTable(
   "zotero_references",
   {
     id: uuid("id").$type<ZoteroReferenceId>().primaryKey().defaultRandom(),
-    grimoireId: uuid("quest_id").$type<GrimoireId>().notNull(),
-    passageId: uuid("list_id")
+    grimoireId: uuid("grimoire_id").$type<GrimoireId>().notNull(),
+    passageId: uuid("passage_id")
       .$type<PassageId>()
       .notNull()
       .references(() => zoteroPassages.passageId, { onDelete: "cascade" }),
@@ -125,11 +128,11 @@ const zoteroReferences = pgTable(
     buried: boolean("buried").notNull().default(false),
   },
   (table) => [
-    uniqueIndex("zotero_references_list_item_idx").on(
+    uniqueIndex("zotero_references_passage_id_item_key_idx").on(
       table.passageId,
       table.itemKey,
     ),
-    index("zotero_references_list_position_idx").on(
+    index("zotero_references_passage_id_position_idx").on(
       table.passageId,
       table.position,
     ),

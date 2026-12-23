@@ -7,10 +7,10 @@ import { passages } from "./passages.ts";
 // reads it: an undo checks it first
 // (src/server/features/passages/passage-undo.ts).
 const passageChanges = pgTable(
-  "list_changes",
+  "passage_changes",
   {
     id: uuid("id").primaryKey().defaultRandom(),
-    passageId: uuid("list_id")
+    passageId: uuid("passage_id")
       .$type<PassageId>()
       .notNull()
       .references(() => passages.id, { onDelete: "cascade" }),
@@ -18,7 +18,10 @@ const passageChanges = pgTable(
     inverse: jsonb("inverse"),
   },
   (table) => [
-    unique("list_changes_version_key").on(table.passageId, table.version),
+    unique("passage_changes_passage_id_version_unique").on(
+      table.passageId,
+      table.version,
+    ),
   ],
 );
 

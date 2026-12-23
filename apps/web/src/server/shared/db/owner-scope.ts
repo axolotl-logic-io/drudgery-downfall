@@ -10,7 +10,7 @@
 // acting user themselves. A new query on them must do the same.
 //
 // A grimoire belongs to its owner, the user who made it, and is open to its
-// owner and its accepted members (quest_members). Everything reached through a
+// owner and its accepted members (grimoire_members). Everything reached through a
 // grimoire is open to everyone the grimoire is open to: its passages and their
 // tasks and changes, its tally totals, and its members and pending invitations.
 // No one can remove the owner. The grimoire's day starts at midnight in its
@@ -56,12 +56,12 @@ import {
   zoteroReferences,
 } from "@/server/shared/db/tables/zotero.ts";
 
-// A `quests` row of owner's: one owner made.
+// A `grimoires` row of owner's: one owner made.
 function grimoireOwnedBy(owner: UserId): SQL {
   return eq(grimoires.userId, owner);
 }
 
-// A `quests` row open to user: their own, or one they accepted an
+// A `grimoires` row open to user: their own, or one they accepted an
 // invitation to.
 function grimoireOpenTo(user: UserId): SQL {
   return sql`(${grimoireOwnedBy(user)} or ${exists(
@@ -94,7 +94,7 @@ function ownedGrimoireIds(owner: UserId): SQL {
     .where(grimoireOwnedBy(owner))}`;
 }
 
-// A `quests` row that invitee has a pending invitation to: open to them for its
+// A `grimoires` row that invitee has a pending invitation to: open to them for its
 // name alone, at the top of Grimoires, until they accept it.
 function grimoirePendingFor(invitee: UserId): SQL {
   return exists(
@@ -114,18 +114,18 @@ function passageOpenTo(user: UserId): SQL {
   return inArray(passages.grimoireId, openGrimoireIds(user));
 }
 
-// A `lists` row of a grimoire owner owns, for what only the owner may do to a
+// A `passages` row of a grimoire owner owns, for what only the owner may do to a
 // passage, such as removing a Zotero List passage.
 function passageOwnedBy(owner: UserId): SQL {
   return inArray(passages.grimoireId, ownedGrimoireIds(owner));
 }
 
-// A `zotero_lists` row of a grimoire open to user.
+// A `zotero_passages` row of a grimoire open to user.
 function zoteroPassageOpenTo(user: UserId): SQL {
   return inArray(zoteroPassages.grimoireId, openGrimoireIds(user));
 }
 
-// A `zotero_lists` row of a grimoire owner owns, whose settings and syncs are
+// A `zotero_passages` row of a grimoire owner owns, whose settings and syncs are
 // theirs alone.
 function zoteroPassageOwnedBy(owner: UserId): SQL {
   return inArray(zoteroPassages.grimoireId, ownedGrimoireIds(owner));
@@ -179,19 +179,19 @@ function passageScheduleOpenTo(user: UserId): SQL {
   return inArray(passageSchedules.passageId, openPassageIds(user));
 }
 
-// A `quest_members` row of a grimoire open to user, who may see the member and
+// A `grimoire_members` row of a grimoire open to user, who may see the member and
 // remove them, themselves included.
 function grimoireMemberOpenTo(user: UserId): SQL {
   return inArray(grimoireMembers.grimoireId, openGrimoireIds(user));
 }
 
-// A `quest_invitations` row of a grimoire open to user, who may see it, send it
+// A `grimoire_invitations` row of a grimoire open to user, who may see it, send it
 // again or withdraw it.
 function grimoireInvitationOpenTo(user: UserId): SQL {
   return inArray(grimoireInvitations.grimoireId, openGrimoireIds(user));
 }
 
-// A `quest_invitations` row to invitee, which invitee alone may accept or
+// A `grimoire_invitations` row to invitee, which invitee alone may accept or
 // decline.
 function grimoireInvitationTo(invitee: UserId): SQL {
   return eq(grimoireInvitations.inviteeId, invitee);

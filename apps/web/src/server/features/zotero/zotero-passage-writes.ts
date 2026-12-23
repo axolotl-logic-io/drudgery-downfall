@@ -55,23 +55,23 @@ async function addPassage(
     with grimoire as ${lockingOwnedGrimoire(tx, owner, grimoireId)},
     conflict as ${nameConflict(tx, grimoireId, name)},
     passage as (
-      insert into lists (quest_id, name, type, position, pinned_position)
+      insert into passages (grimoire_id, name, type, position, pinned_position)
       select grimoire.id, ${name}, 'zotero-collection',
         coalesce(last.position + 1, 0),
         case when last.position is null then 0 end
       from grimoire, lateral (
-        select max(position) as position from lists where quest_id = grimoire.id
+        select max(position) as position from passages where grimoire_id = grimoire.id
       ) last
       where not exists (select from conflict)
       on conflict do nothing
-      returning id, quest_id, false as reordered
+      returning id, grimoire_id, false as reordered
     ),
     zotero as (
-      insert into zotero_lists (
-        list_id, quest_id, zotero_user_id, collection_key, collection_name,
+      insert into zotero_passages (
+        passage_id, grimoire_id, zotero_user_id, collection_key, collection_name,
         checkable, synced_at, last_sync
       )
-      select id, quest_id, ${source.zoteroUserId}, ${source.collectionKey},
+      select id, grimoire_id, ${source.zoteroUserId}, ${source.collectionKey},
         ${source.collectionName}, ${source.checkable}, ${at}::timestamptz,
         ${JSON.stringify(result)}::jsonb
       from passage

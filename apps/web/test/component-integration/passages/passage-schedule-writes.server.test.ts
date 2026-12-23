@@ -134,7 +134,7 @@ describe("a schedule change", () => {
         );
       }),
     ).resolves.toStrictEqual(
-      new Set([`account:${owner.id}`, "wide-quest-reads"]),
+      new Set([`account:${owner.id}`, "wide-grimoire-reads"]),
     );
     expect(answers).toStrictEqual(["missing", "missing", "missing", "missing"]);
     await expect(readPassageSchedules(owner.id, at)).resolves.toStrictEqual(

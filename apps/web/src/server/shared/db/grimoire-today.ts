@@ -2,7 +2,7 @@
 // time_zone), for every member alike, and so do its weeks, from Sunday, and
 // its months. Nothing runs at midnight: a recurring task stays checked off
 // only in the day, week or month, by its cadence, that holds the date it
-// was checked off (list_items.checked_off_on), so each read after that
+// was checked off (tasks.checked_off_on), so each read after that
 // period finds it unchecked. Its check-off events stay, and give its
 // streak.
 //
@@ -19,15 +19,15 @@ function dateInTimeZone(instant: SQL, timeZone: SQL): SQL<string> {
 }
 
 // The date at an instant, a Postgres timestamptz, as a Postgres date in the
-// time zone of the owner of the grimoire of the list_items row the query reads
+// time zone of the owner of the grimoire of the tasks row the query reads
 // or writes. The outer column is written in full so it stays a correlated
 // subquery.
 function grimoireDateAt(instant: SQL): SQL<string> {
   return sql<string>`(
   select ${dateInTimeZone(instant, sql`owner.time_zone`)}
-  from quests as owned
+  from grimoires as owned
   join users as owner on owner.id = owned.user_id
-  where owned.id = "list_items"."quest_id"
+  where owned.id = "tasks"."grimoire_id"
 )`;
 }
 
@@ -57,7 +57,7 @@ function checkedOffOnDate(date: SQL<string>): SQL<boolean> {
 // Whether a task counts as checked off now, by the database's clock.
 const CHECKED_OFF_NOW: SQL<boolean> = checkedOffOnDate(GRIMOIRE_TODAY);
 
-// Every list_items column, with checkedOff as it counts on some date.
+// Every tasks column, with checkedOff as it counts on some date.
 type TaskColumns = Omit<
   ReturnType<typeof getTableColumns<typeof tasks>>,
   "checkedOff"
@@ -65,7 +65,7 @@ type TaskColumns = Omit<
   readonly checkedOff: SQL<boolean>;
 };
 
-// Every list_items column, with checkedOff as it counts now, by the database's
+// Every tasks column, with checkedOff as it counts now, by the database's
 // clock. Every read and write of tasks selects these, so a recurring task
 // checked off on an earlier day is read and changed as unchecked.
 const TASK_COLUMNS: TaskColumns = {

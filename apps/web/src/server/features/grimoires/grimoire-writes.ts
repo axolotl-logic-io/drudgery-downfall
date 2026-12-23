@@ -36,7 +36,7 @@ async function submittedGrimoireId(
   submissionId: string,
 ): Promise<GrimoireId> {
   const hex = await hexSha256(
-    `start-quest:${owner}:${submissionId.toLowerCase()}`,
+    `start-grimoire:${owner}:${submissionId.toLowerCase()}`,
   );
   return GRIMOIRE_ID.parse(
     hex.replace(

@@ -248,7 +248,7 @@ async function endConnection(
   }>(sql`
     with ended as ${ended}, closed as ${closed}
     select api_key as "sealedKey",
-      array(select distinct quest_id::text from closed) as grimoires
+      array(select distinct grimoire_id::text from closed) as grimoires
     from ended
   `);
   return rows[0];

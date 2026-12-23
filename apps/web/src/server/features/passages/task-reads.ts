@@ -19,7 +19,7 @@ const TASK_FIELDS = {
   createdAt: tasks.createdAt,
 } as const;
 
-// The tasks of a query's `lists` row, in their saved order and as they count
+// The tasks of a query's `passages` row, in their saved order and as they count
 // now, by the database's clock. A check-off depends on the grimoire's date, so
 // keep the read until the grimoire's next midnight.
 function tasksColumn(user: UserId): SQL<readonly Task[]> {

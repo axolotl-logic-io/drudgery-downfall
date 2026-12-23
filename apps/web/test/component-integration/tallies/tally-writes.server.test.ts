@@ -158,7 +158,7 @@ describe("tally passages", () => {
 
   test("a refused change expires the user's own reads when the page is out of date, and none when the total is too large", async () => {
     const { owner, grimoire, passage, words } = await writing();
-    const own = new Set([`account:${owner.id}`, "wide-quest-reads"]);
+    const own = new Set([`account:${owner.id}`, "wide-grimoire-reads"]);
     const today =
       (await readGrimoireTallies(owner.id, grimoire.id))?.today ?? "";
     function expiredBy(

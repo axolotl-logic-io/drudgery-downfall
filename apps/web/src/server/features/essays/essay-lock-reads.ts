@@ -152,7 +152,7 @@ function citedPassages({ references }: ParagraphReads): SQL {
     cited_passages as (
       select ${zoteroPassages.passageId}, ${zoteroPassages.zoteroUserId}
       from ${zoteroPassages}
-      where ${zoteroPassages.grimoireId} = any(array(select quest_id from essay))
+      where ${zoteroPassages.grimoireId} = any(array(select grimoire_id from essay))
         and ${zoteroPassages.passageId} in (
           select ${zoteroReferences.passageId} from ${zoteroReferences}
           where ${inArray(zoteroReferences.id, [...references])}
@@ -175,9 +175,9 @@ function referencesColumn({
     (columns) => sql`
       select ${columns}
       from ${zoteroReferences}
-      join cited_passages on cited_passages.list_id = ${zoteroReferences.passageId}
-      where ${zoteroReferences.passageId} = any(array(select list_id from cited_passages))
-        and ${zoteroReferences.grimoireId} = any(array(select quest_id from essay))
+      join cited_passages on cited_passages.passage_id = ${zoteroReferences.passageId}
+      where ${zoteroReferences.passageId} = any(array(select passage_id from cited_passages))
+        and ${zoteroReferences.grimoireId} = any(array(select grimoire_id from essay))
         and ${inArray(zoteroReferences.id, [...references])}
         and ${zoteroReferences.defaultCitationText} is not null
       order by ${zoteroReferences.id}
@@ -251,7 +251,7 @@ async function lockOnce(
     ),
     member as (
       select ${grimoireMembers.userId} from ${grimoireMembers}
-      where ${grimoireMembers.grimoireId} = any(array(select quest_id from essay))
+      where ${grimoireMembers.grimoireId} = any(array(select grimoire_id from essay))
         and ${eq(grimoireMembers.userId, user)}
       for key share
     )${citedPassages(reads)}

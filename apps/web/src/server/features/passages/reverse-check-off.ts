@@ -30,13 +30,13 @@ function givenBack(checkOff: NonNullable<Inverse["checkOff"]>): SQL {
   return sql`
     check_off as (
       insert into events (
-        id, user_id, event, quest_id, source, gained_at, recorded_at,
-        check_off_cadence, earned_quest_id, earned_source, check_off_day
+        id, user_id, event, grimoire_id, source, gained_at, recorded_at,
+        check_off_cadence, earned_grimoire_id, earned_source, check_off_day
       )
       select
         saved.id, users.id, event, "questId", source, "gainedAt", "recordedAt",
         "checkOffCadence",
-        (select id from quests where id = saved."earnedQuestId"),
+        (select id from grimoires where id = saved."earnedQuestId"),
         "earnedSource", "checkOffDay"
       from jsonb_to_recordset(${saved}::jsonb) as saved (
         id uuid, "userId" uuid, event text, "questId" uuid, source text,
@@ -88,20 +88,20 @@ function reversedCheckOff(
       check_off as (
         delete from events
         where id = ${checkOffAfter.id}
-          and quest_id = (select quest_id from ready)
+          and grimoire_id = (select grimoire_id from ready)
       ),
     `;
   }
   return sql`
     ready as (
-      select id, quest_id from list_items
-      where id = ${after.id} and quest_id = (select id from open_grimoire)
+      select id, grimoire_id from tasks
+      where id = ${after.id} and grimoire_id = (select id from open_grimoire)
         and task_number is not distinct from ${after.taskNumber}::integer
         and ${isAsSaved}
     ),
     ${event}
     task as (
-      update list_items
+      update tasks
       set
         checked_off = ${before.checkedOff},
         checked_off_on = ${before.checkedOffOn}::date

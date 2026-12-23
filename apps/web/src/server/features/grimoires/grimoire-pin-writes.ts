@@ -198,20 +198,20 @@ function pinGrimoire(
     if (shouldBePinned) {
       // The account's lock keeps another pin from taking this place.
       change = sql`
-        insert into library_pins (user_id, quest_id, position)
+        insert into grimoire_pins (user_id, grimoire_id, position)
         select ${user}::uuid, id, (
           select coalesce(max(position), -1) + 1
-          from library_pins where user_id = ${user}
+          from grimoire_pins where user_id = ${user}
         )
         from grimoire
-        on conflict (user_id, quest_id) do nothing
-        returning quest_id
+        on conflict (user_id, grimoire_id) do nothing
+        returning grimoire_id
       `;
     } else {
       change = sql`
-        delete from library_pins
-        where user_id = ${user} and quest_id = (select id from grimoire)
-        returning quest_id
+        delete from grimoire_pins
+        where user_id = ${user} and grimoire_id = (select id from grimoire)
+        returning grimoire_id
       `;
     }
     return sql`
@@ -293,19 +293,19 @@ function setGrimoirePinPassages(
     grimoireId,
     (tx) => sql`
       with pin as (
-        select quest_id from library_pins
+        select grimoire_id from grimoire_pins
         where ${pinOf(user, grimoireId)}
-          and quest_id in (${openGrimoires(tx, user, [grimoireId])})
+          and grimoire_id in (${openGrimoires(tx, user, [grimoireId])})
           and cardinality(coalesce(${selection}, '{}')) = (
-            select count(*) from lists
-            where quest_id = ${grimoireId} and id = any(${selection})
+            select count(*) from passages
+            where grimoire_id = ${grimoireId} and id = any(${selection})
           )
       ),
       saved as (
-        update library_pins set shown_list_ids = ${selection}
-        where user_id = ${user} and quest_id = (select quest_id from pin)
-          and shown_list_ids is distinct from ${selection}
-        returning quest_id
+        update grimoire_pins set shown_passage_ids = ${selection}
+        where user_id = ${user} and grimoire_id = (select grimoire_id from pin)
+          and shown_passage_ids is distinct from ${selection}
+        returning grimoire_id
       )
       select exists (select from pin) as found,
         exists (select from saved) as saved

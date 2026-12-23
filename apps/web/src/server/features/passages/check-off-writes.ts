@@ -47,11 +47,11 @@ async function checkOff(
     parts: sql`
       ${event},
       task as (
-        update list_items
+        update tasks
         set
           checked_off = ${isCheckedOff},
           checked_off_on = ${checkedOffOn({ checkedOff: isCheckedOff })}
-        where id = ${task.id} and quest_id = (select id from open_grimoire)
+        where id = ${task.id} and grimoire_id = (select id from open_grimoire)
         returning jsonb_build_object('after', ${SAVED_ROW}) || coalesce(
           (select jsonb_build_object(${side}::text, saved) from saved_check_off),
           '{}'

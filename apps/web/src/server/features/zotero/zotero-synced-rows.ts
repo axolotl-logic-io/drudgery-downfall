@@ -1,7 +1,7 @@
 // The parts of a statement that save a passage's references, which an import
 // adds and a sync replaces. They take the rows from one JSON value, so a
 // passage of any length takes the same statement. They write into the passage
-// of the statement's part named passage, whose columns are id, quest_id and
+// of the statement's part named passage, whose columns are id, grimoire_id and
 // reordered, and write nothing when that part is empty.
 
 import { type SQL, sql } from "drizzle-orm";
@@ -29,16 +29,16 @@ function referenceParts(owner: UserId, items: readonly ZoteroItem[]): SQL[] {
     )`,
     sql`saved_references as (
       insert into zotero_references (
-        quest_id, list_id, item_key, position, entry, search_text,
+        grimoire_id, passage_id, item_key, position, entry, search_text,
         default_citation_text, href
       )
-      select passage.quest_id, passage.id, item.key,
+      select passage.grimoire_id, passage.id, item.key,
         row_number() over (order by kept.position, kept.id, item.place) - 1,
         item.entry, item."searchText", item."defaultCitationText", item.href
       from passage cross join item
       left join zotero_references kept
-        on passage.reordered and kept.list_id = passage.id and kept.item_key = item.key
-      on conflict (list_id, item_key) do update set
+        on passage.reordered and kept.passage_id = passage.id and kept.item_key = item.key
+      on conflict (passage_id, item_key) do update set
         position = excluded.position,
         entry = excluded.entry,
         search_text = excluded.search_text,

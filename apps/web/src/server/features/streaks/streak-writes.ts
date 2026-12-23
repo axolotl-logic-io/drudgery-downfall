@@ -97,7 +97,7 @@ async function markWithin(
     change = sql`
       taken_back as (
         delete from events
-        where quest_id = (select id from open_grimoire) and ${inPeriod}
+        where grimoire_id = (select id from open_grimoire) and ${inPeriod}
       )
     `;
   }

@@ -122,24 +122,24 @@ async function splitTask(
     inverse: { kind: "split", before: asStored(task) },
     parts: sql`
       ready as (
-        select id, quest_id, list_id, position from list_items
-        where id = ${task.id} and quest_id = (select id from open_grimoire)
+        select id, grimoire_id, passage_id, position from tasks
+        where id = ${task.id} and grimoire_id = (select id from open_grimoire)
       ),
       moved as (${makeRoomAfter(first, rest.length)}),
       number as (
-        update quests
+        update grimoires
         set next_task_number = next_task_number + ${rest.length}::integer
-        where id = (select quest_id from ready)
+        where id = (select grimoire_id from ready)
           and ${task.taskNumber !== null}::boolean
         returning next_task_number - ${rest.length}::integer as first
       ),
       added as (
-        insert into list_items (
-          quest_id, list_id, text, task_number, position, recurring, cadence
+        insert into tasks (
+          grimoire_id, passage_id, text, task_number, position, recurring, cadence
         )
         select
-          ready.quest_id,
-          ready.list_id,
+          ready.grimoire_id,
+          ready.passage_id,
           part.text,
           (select first from number) + part.place::integer - 1,
           ready.position + part.place::integer,
@@ -148,11 +148,11 @@ async function splitTask(
         from ready cross join jsonb_array_elements_text(
           ${JSON.stringify(rest)}::jsonb
         ) with ordinality as part (text, place)
-        returning id, quest_id, position, ${SAVED_ROW} as saved
+        returning id, grimoire_id, position, ${SAVED_ROW} as saved
       ),
       adding as (
-        insert into events (user_id, event, quest_id, source)
-        select ${user}::uuid, 'adding', quest_id, id::text from added
+        insert into events (user_id, event, grimoire_id, source)
+        select ${user}::uuid, 'adding', grimoire_id, id::text from added
       ),
       task as (
         select jsonb_build_object(

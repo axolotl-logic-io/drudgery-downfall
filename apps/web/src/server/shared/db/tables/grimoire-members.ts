@@ -19,9 +19,9 @@ import { users } from "./users.ts";
 // leaves what they wrote in the grimoire. A row goes with its grimoire or its
 // user.
 const grimoireMembers = pgTable(
-  "quest_members",
+  "grimoire_members",
   {
-    grimoireId: uuid("quest_id")
+    grimoireId: uuid("grimoire_id")
       .$type<GrimoireId>()
       .notNull()
       .references(() => grimoires.id, { onDelete: "cascade" }),
@@ -34,27 +34,27 @@ const grimoireMembers = pgTable(
       .defaultNow(),
   },
   (table) => [
-    uniqueIndex("quest_members_quest_user_idx").on(
+    uniqueIndex("grimoire_members_grimoire_id_user_id_idx").on(
       table.grimoireId,
       table.userId,
     ),
-    index("quest_members_user_id_idx").on(table.userId),
+    index("grimoire_members_user_id_idx").on(table.userId),
   ],
 );
 
 // Pending grimoire invitations: one per grimoire and invitee, until the invitee
 // accepts or declines it, or someone the grimoire is open to withdraws it.
-// Accepting deletes the row and adds a quest_members row, so a pending
+// Accepting deletes the row and adds a grimoire_members row, so a pending
 // invitation never opens the grimoire. The emailed acceptance link holds a
 // token whose SHA-256 is token_hash; it works until link_expires_at. A fresh
 // invitation replaces the token, and signing out everywhere clears it, leaving
 // the invitation pending without a working link. The inviter is kept for the
 // invitee to see, and cleared if their account goes.
 const grimoireInvitations = pgTable(
-  "quest_invitations",
+  "grimoire_invitations",
   {
     id: uuid("id").primaryKey().defaultRandom(),
-    grimoireId: uuid("quest_id")
+    grimoireId: uuid("grimoire_id")
       .$type<GrimoireId>()
       .notNull()
       .references(() => grimoires.id, { onDelete: "cascade" }),
@@ -72,13 +72,13 @@ const grimoireInvitations = pgTable(
       .defaultNow(),
   },
   (table) => [
-    uniqueIndex("quest_invitations_quest_invitee_idx").on(
+    uniqueIndex("grimoire_invitations_grimoire_id_invitee_id_idx").on(
       table.grimoireId,
       table.inviteeId,
     ),
-    index("quest_invitations_invitee_id_idx").on(table.inviteeId),
+    index("grimoire_invitations_invitee_id_idx").on(table.inviteeId),
     check(
-      "quest_invitations_link_complete",
+      "grimoire_invitations_link_complete",
       sql`(${table.tokenHash} is null) = (${table.linkExpiresAt} is null)`,
     ),
   ],

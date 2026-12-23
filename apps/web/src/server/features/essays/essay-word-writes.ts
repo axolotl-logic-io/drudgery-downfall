@@ -46,7 +46,7 @@ function writingEvents(
   const progress = dayProgress(sql`${essayId}::uuid`, day);
   return sql`(
     insert into events (
-      user_id, event, quest_id, source, gained_at, recorded_at
+      user_id, event, grimoire_id, source, gained_at, recorded_at
     )
     select
       ${user}::uuid, 'writing', ${grimoires.id},

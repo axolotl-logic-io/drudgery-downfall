@@ -1,4 +1,4 @@
-// A shared grimoire's Tasks passage, and the JSON in list_changes.inverse for
+// A shared grimoire's Tasks passage, and the JSON in passage_changes.inverse for
 // it. One release writes that JSON and another reads it: a newer one after a
 // deploy, and an older one after a rollback. So its keys stay as they are
 // here, whatever the code calls the same things. StoredTask and the fixtures
@@ -36,11 +36,11 @@ interface StoredChangesKit {
   readonly owner: User;
   readonly member: User;
   readonly grimoire: Grimoire;
-  // A task as list_changes stores it, at its place from 0.
+  // A task as passage_changes stores it, at its place from 0.
   readonly storedTask: (place: number, text: string) => StoredTask;
   // Puts tasks in the passage, as a stored change left them.
   readonly putTasks: (...stored: readonly StoredTask[]) => Promise<void>;
-  // The passage's tasks, as list_changes stores them.
+  // The passage's tasks, as passage_changes stores them.
   readonly savedTasks: () => Promise<StoredTask[]>;
   // Makes a change as the owner, and answers its version.
   readonly change: (

@@ -39,8 +39,8 @@ async function placeTask(
     task as (
       select id, position,
         row_number() over (order by position, id)::integer - 1 as place
-      from list_items
-      where list_id = ${passageId} and quest_id = (select id from open_grimoire)
+      from tasks
+      where passage_id = ${passageId} and grimoire_id = (select id from open_grimoire)
     ),
     others as (
       select id, row_number() over (order by place)::integer - 1 as place
@@ -62,15 +62,15 @@ async function placeTask(
       from others cross join target
     ),
     moved as (
-      update list_items set position = arranged.place
+      update tasks set position = arranged.place
       from arranged
-      where list_items.id = arranged.id
-        and list_items.position <> arranged.place
+      where tasks.id = arranged.id
+        and tasks.position <> arranged.place
         and exists (select from target where place <> origin)
     ),
     passage as (
-      update lists set version = version + 1
-      where id = ${passageId} and quest_id = (select id from open_grimoire)
+      update passages set version = version + 1
+      where id = ${passageId} and grimoire_id = (select id from open_grimoire)
         and exists (select from target where place <> origin)
       returning version
     )
@@ -100,7 +100,7 @@ async function moveTask(
     source: grimoireId,
     destination: change.destinationGrimoire ?? grimoireId,
   };
-  const task = sql`(list_items.id = ${id} and list_items.list_id = ${passageId})`;
+  const task = sql`(tasks.id = ${id} and tasks.passage_id = ${passageId})`;
   const target = sql`(select id from target)`;
   const { anchor, position } = placeBefore(target, before);
   return await lockAndRelocate(
@@ -114,13 +114,13 @@ async function moveTask(
         with open_grimoire as (${openGrimoire(user, grimoireId)}),
         destination as (${destinationGrimoire(user, move)}),
         found as (
-          select ${isLocked(locked)} as is_locked from list_items
-          where ${task} and quest_id = (select id from open_grimoire)
+          select ${isLocked(locked)} as is_locked from tasks
+          where ${task} and grimoire_id = (select id from open_grimoire)
         ),
         target as (
-          select id, type from lists
+          select id, type from passages
           where id = ${change.destination} and id <> ${passageId}
-            and quest_id = (select id from destination)
+            and grimoire_id = (select id from destination)
             and type in ('task', 'tally')
         ),
         kind as (select type = 'task' as is_task from target),
@@ -129,16 +129,16 @@ async function moveTask(
         `)},
         ${anchor},
         placed as (
-          select id, ${target} as list_id, ${position} as position from moving
+          select id, ${target} as passage_id, ${position} as position from moving
           union all
-          select list_items.id, list_id, list_items.position + 1
-          from list_items
-            join anchor on list_items.position >= anchor.position
-          where list_id = ${target} and exists (select from moving)
+          select tasks.id, passage_id, tasks.position + 1
+          from tasks
+            join anchor on tasks.position >= anchor.position
+          where passage_id = ${target} and exists (select from moving)
         ),
         ${relocatedTasks({ isChangingGrimoire: move.source !== move.destination })},
         passage as (
-          update lists set version = version + 1
+          update passages set version = version + 1
           where id in (${passageId}, ${change.destination})
             and exists (select from moving)
           returning id, version
