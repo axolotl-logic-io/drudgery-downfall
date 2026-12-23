@@ -19,10 +19,12 @@ import { useDialogPortal } from "@/hooks/shared/use-dialog-portal.ts";
 // will happen, focuses the cancel button first, and calls onConfirm only when
 // the user confirms. Escape and the cancel button dismiss it.
 // The confirm button is primary, or danger for a removal, such as deleting
-// or revoking something. Opened from inside a modal <dialog>, such as the
-// quest sidebar drawer, it opens inside that dialog, so it shows above it
-// and the drawer's controls stay out of reach until it closes.
-export function ConfirmDialog({
+// or revoking something. A danger button shows a bin. Pass hasBin={false} for
+// an action that ends something but deletes nothing.
+// Opened from inside a modal <dialog>, such as the grimoire sidebar drawer, it
+// opens inside that dialog, so it shows above it and the drawer's controls
+// stay out of reach until it closes.
+function ConfirmDialog({
   trigger,
   title,
   description,
@@ -31,6 +33,7 @@ export function ConfirmDialog({
   onConfirm,
   focusHandledOnConfirm,
   tone,
+  hasBin,
 }: {
   readonly trigger: ReactElement;
   readonly title: string;
@@ -40,7 +43,9 @@ export function ConfirmDialog({
   readonly onConfirm: () => void;
   readonly focusHandledOnConfirm?: boolean;
   readonly tone?: "danger" | undefined;
+  readonly hasBin?: boolean;
 }): JSX.Element {
+  const showsBin = hasBin ?? tone === "danger";
   const confirmedRef = useRef<boolean>(false);
   const [open, setOpen] = useState(false);
   const { triggerRef, container, changeOpen } = useDialogPortal(setOpen);
@@ -77,7 +82,7 @@ export function ConfirmDialog({
             <AlertDialog.Close
               render={
                 <Button onClick={confirm} tone={tone}>
-                  {tone === "danger" && <Icon name="trash" />}
+                  {showsBin === true && <Icon name="trash" />}
                   {confirmLabel}
                 </Button>
               }
@@ -88,3 +93,5 @@ export function ConfirmDialog({
     </AlertDialog.Root>
   );
 }
+
+export { ConfirmDialog };

@@ -26,16 +26,12 @@ const PHASES = { work: "Work", break: "Break" } as const;
 const OPEN_PANEL = "Open Timer panel";
 const START = "Start";
 
-export const TIMER_COPY = {
+const TIMER_COPY = {
   heading: "Timer",
   panelLabel: "Timer panel",
   openPanel: OPEN_PANEL,
   closePanel: "Close Timer panel",
   displayLabel: "Running timer",
-  dial: {
-    inscription: "TEMPUS · LABOR · QUIES",
-    refrain: "AS THE HOUR TURNS, BEGIN AGAIN",
-  },
   nextWithMinutes: (label: string, minutes: number): string =>
     `${label} ${formatCount(minutes)} min`,
   next: (kind: keyof typeof PHASES): string => `Next · ${PHASES[kind]}`,
@@ -50,7 +46,7 @@ export const TIMER_COPY = {
   minutes: minutesLabel,
   start: START,
   startAgain: "Start again",
-  startFailed: "Couldn't start the timer. Try again.",
+  startFailed: "The timer couldn’t be started. Try again.",
   phase: (kind: keyof typeof PHASES): string => PHASES[kind],
   remainingLabel: "Time left",
   sprintsToday: "Today’s sprints",
@@ -63,21 +59,23 @@ export const TIMER_COPY = {
   // Copies the link to the user's own timer page for others to follow.
   copyTimerUrl: "Copy Timer URL",
   copyTimerUrlFailed: (url: string): string =>
-    `The URL couldn't be copied. Copy it from here: ${url}`,
+    `The URL couldn’t be copied. Copy it from here: ${url}`,
   copyObsUrl: "Copy OBS URL",
   closeObsUrl: "Close Copy OBS URL",
   obsStyle: "Style",
   obsUrl: "OBS URL",
   obsCopy: "Copy URL",
   obsCopyFailed:
-    "The URL couldn't be copied. Select and copy it from the OBS URL field.",
+    "The URL couldn’t be copied. Select and copy it from the OBS URL field.",
   obsOpen: "Open shared timer",
   obsPreview: "Browser Source preview",
   obsHint:
-    "This public link follows your current timer. Paste it into an OBS Browser Source or share it with anyone.",
+    "This public URL follows your current timer. Paste it into an OBS Browser Source or share it with anyone.",
   // What a screen reader hears after a copy.
-  copied: "Link copied.",
-  invalidHeading: "This isn't a timer link",
+  copied: "URL copied.",
+  invalidHeading: "This isn’t a timer link",
   invalid:
     "Personal timer links use the account’s address. Global timer links use the work and break lengths and a start of 0.",
 } as const;
+
+export { TIMER_COPY };

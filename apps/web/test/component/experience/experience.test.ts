@@ -1,6 +1,6 @@
 // Experience's rules: how event counts weigh into experience, where the
 // triangular curve starts each circle, the titles circles take, and what a
-// change to a quest's Tasks gains or takes back.
+// change to a grimoire's Tasks gains or takes back.
 
 import { describe, expect, test } from "vitest";
 import { NO_EVENTS } from "@/constants/features/experience/experience.ts";

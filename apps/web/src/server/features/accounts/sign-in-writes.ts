@@ -62,13 +62,13 @@ async function completeSignIn(
   details: SignUpDetails,
   isSignUp: boolean,
 ): Promise<"saved" | "missing"> {
-  const saved = await writeTransaction("complete sign-in", async (tx) => {
+  const saved = await writeTransaction("completeSignIn", async (tx) => {
     const account = tx
       .$with("account")
       .as(tx.select({ id: users.id }).from(users).where(eq(users.id, user)));
     const [row] = await tx
       .with(account, signUpPart(tx, "account", details))
-      .select({ quests: accountGrimoireIds(user) })
+      .select({ grimoires: accountGrimoireIds(user) })
       .from(account);
     return row;
   });
@@ -76,7 +76,7 @@ async function completeSignIn(
     return "missing";
   }
   if (isSignUp) {
-    expireAccountReads(user, saved.quests);
+    expireAccountReads(user, saved.grimoires);
   }
   return "saved";
 }

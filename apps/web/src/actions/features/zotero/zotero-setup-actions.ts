@@ -34,7 +34,9 @@ import { grimoirePath } from "@/util/features/grimoires/grimoire-path.ts";
 interface ZoteroFormState {
   readonly draft?: Partial<Record<string, string>>;
   readonly error?: string;
-  readonly saved?: string;
+  // What is wrong with the name, for the name's own field to show.
+  readonly nameProblem?: string;
+  readonly saved?: true;
 }
 
 const CHECKBOX = z
@@ -43,36 +45,36 @@ const CHECKBOX = z
   .transform((value) => value === "on");
 
 const CONNECT_FORM = z.object({
-  questId: GRIMOIRE_ID,
-  // The section of the quest's page to come back to: setup or a list.
+  grimoireId: GRIMOIRE_ID,
+  // The section of the grimoire's page to come back to: setup or a passage.
   section: z.union([z.literal("zotero"), PASSAGE_ID]),
 });
 
 const CREATE_FORM = z.object({
-  questId: GRIMOIRE_ID,
+  grimoireId: GRIMOIRE_ID,
   // Undefined while no collection is chosen.
   collectionKey: ZOTERO_KEY.optional(),
   checkable: CHECKBOX,
 });
 
 const SETTINGS_FORM = z.object({
-  questId: GRIMOIRE_ID,
-  listId: PASSAGE_ID,
+  grimoireId: GRIMOIRE_ID,
+  passageId: PASSAGE_ID,
   name: z.string(),
   checkable: CHECKBOX,
 });
 
-// Whether the user owns the quest: only its owner connects Zotero from it.
+// Whether the user owns the grimoire: only its owner connects Zotero from it.
 async function isGrimoireOwner(
   user: UserId,
-  questId: GrimoireId,
+  grimoireId: GrimoireId,
 ): Promise<boolean> {
-  const quest = await getGrimoire(user, questId);
-  return quest !== undefined && quest.sharing.kind !== "joined";
+  const grimoire = await getGrimoire(user, grimoireId);
+  return grimoire !== undefined && grimoire.sharing.kind !== "joined";
 }
 
-// Why a list wasn't added or saved: what an AppError says, the list that has
-// its name, or that it or its quest is gone.
+// Why a passage wasn't added or saved: what an AppError says, the passage that
+// has its name, or that it or its grimoire is gone.
 function refusal(
   outcome: { readonly error: string } | PassageNameConflict | "missing",
 ): string {
@@ -85,22 +87,26 @@ function refusal(
   return outcome.error;
 }
 
-// Sends the quest's owner to Zotero to approve access to their personal
+// Sends the grimoire's owner to Zotero to approve access to their personal
 // library. Zotero sends them back to the section they came from.
 async function connectZoteroAction(
   _previous: ZoteroFormState,
   form: FormData,
 ): Promise<ZoteroFormState> {
   const user = await requireUser();
-  const { questId, section } = CONNECT_FORM.parse(draftOf(form));
+  const input = CONNECT_FORM.safeParse(draftOf(form));
+  if (!input.success) {
+    return { error: refusal("missing") };
+  }
+  const { grimoireId, section } = input.data;
   const started = await refuseAppError(
     async () => {
-      if (!(await isGrimoireOwner(user.id, questId))) {
+      if (!(await isGrimoireOwner(user.id, grimoireId))) {
         return { error: ZOTERO_COPY.settings.unavailable };
       }
       return beginZoteroConnection(user.id, {
         origin: linkOrigin(),
-        returnTo: grimoirePath(questId, section),
+        returnTo: grimoirePath(grimoireId, section),
       });
     },
     (error) => ({ error }),
@@ -114,21 +120,25 @@ async function connectZoteroAction(
   return redirect(started.url);
 }
 
-// Imports the chosen collection as a new list at the end of the owner's
-// quest, then opens it. A failed import keeps the choices for another try.
+// Imports the chosen collection as a new passage at the end of the owner's
+// grimoire, then opens it. A failed import keeps the choices for another try.
 async function createZoteroPassageAction(
   _previous: ZoteroFormState,
   form: FormData,
 ): Promise<ZoteroFormState> {
   const user = await requireUser();
   const draft = draftOf(form);
-  const { questId, collectionKey, checkable } = CREATE_FORM.parse(draft);
+  const input = CREATE_FORM.safeParse(draft);
+  if (!input.success) {
+    return { draft, error: refusal("missing") };
+  }
+  const { grimoireId, collectionKey, checkable } = input.data;
   if (collectionKey === undefined) {
     return { draft, error: ZOTERO_COPY.setup.chooseCollection };
   }
   const outcome = await refuseAppError(
     () =>
-      importZoteroCollection(user.id, questId, { collectionKey, checkable }),
+      importZoteroCollection(user.id, grimoireId, { collectionKey, checkable }),
     (error) => ({ error }),
   );
   if (typeof outcome !== "string") {
@@ -141,26 +151,31 @@ async function createZoteroPassageAction(
   if (problem !== undefined) {
     return { draft, error: ZOTERO_COPY.problems[problem] };
   }
-  return redirect(grimoirePath(questId, outcome));
+  return redirect(grimoirePath(grimoireId, outcome));
 }
 
-// Saves the owner's list name and whether the list is checkable.
+// Saves the owner's passage name and whether the passage is checkable.
 async function saveZoteroPassageSettingsAction(
   _previous: ZoteroFormState,
   form: FormData,
 ): Promise<ZoteroFormState> {
   const user = await requireUser();
   const draft = draftOf(form);
-  const { questId, listId, checkable, ...typed } = SETTINGS_FORM.parse(draft);
+  const input = SETTINGS_FORM.safeParse(draft);
+  if (!input.success) {
+    return { draft, error: refusal("missing") };
+  }
+  const { grimoireId, passageId, checkable, ...typed } = input.data;
   const name = PASSAGE_WORD.safeParse(typed.name);
   if (!name.success) {
-    return { draft, error: `name — ${name.error.issues[0]?.message}` };
+    const [issue] = name.error.issues;
+    return { draft, nameProblem: PASSAGES_COPY.nameProblem(issue?.message) };
   }
   const outcome = await refuseAppError(
     () =>
       saveZoteroPassageSettings(
         user.id,
-        { questId, listId },
+        { grimoireId, passageId },
         { name: name.data, checkable },
       ),
     (error) => ({ error }),
@@ -168,7 +183,7 @@ async function saveZoteroPassageSettingsAction(
   if (outcome !== "saved") {
     return { draft, error: refusal(outcome) };
   }
-  return { saved: PASSAGES_COPY.saved };
+  return { saved: true };
 }
 
 // Ends the user's Zotero connection and revokes its key.
@@ -176,7 +191,9 @@ async function disconnectZoteroAction(): Promise<ActionResult> {
   const user = await requireUser();
   return await refuseAppError(
     async (): Promise<ActionResult> => {
-      await disconnectZotero(user.id);
+      if ((await disconnectZotero(user.id)) === "key-unreadable") {
+        return { kind: "problem", text: ZOTERO_COPY.setup.reconnectFirst };
+      }
       return { kind: "saved" };
     },
     (text) => ({ kind: "problem", text }),

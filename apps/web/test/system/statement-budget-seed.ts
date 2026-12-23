@@ -41,7 +41,7 @@ interface SiteSize {
   readonly grimoires: number;
   readonly members: number;
   readonly passagesOfEachKind: number;
-  readonly itemsInEachPassage: number;
+  readonly tasksInEachPassage: number;
 }
 
 interface BudgetSite {
@@ -59,13 +59,13 @@ const SMALL: SiteSize = {
   grimoires: 1,
   members: 0,
   passagesOfEachKind: 1,
-  itemsInEachPassage: 1,
+  tasksInEachPassage: 1,
 };
 const LARGE: SiteSize = {
   grimoires: 4,
   members: 3,
   passagesOfEachKind: 3,
-  itemsInEachPassage: 4,
+  tasksInEachPassage: 4,
 };
 const TIMER = { workMinutes: 50, breakMinutes: 10 };
 
@@ -99,22 +99,22 @@ async function seedTallies(
   size: SiteSize,
 ): Promise<PassageId> {
   return await makeInTurn(size.passagesOfEachKind, async (index) => {
-    const passage = await pinnedPassage(account, grimoire, {
+    const passageId = await pinnedPassage(account, grimoire, {
       type: "tally",
       name: `Counts ${index}`,
     });
-    await makeInTurn(size.itemsInEachPassage, async (item) => {
-      const { list } = await writeAndReadPassage(
+    await makeInTurn(size.tasksInEachPassage, async (number) => {
+      const { passage } = await writeAndReadPassage(
         account.id,
         grimoire,
-        passage,
-        { kind: "add", text: `Words ${item}` },
+        passageId,
+        { kind: "add", text: `Words ${number}` },
       );
-      const tally = list?.tasks.at(-1);
+      const tally = passage?.tasks.at(-1);
       requireTestCondition(tally !== undefined, "The tally was not saved");
       await writeTallyDay(account.id, grimoire, { id: tally.id, amount: "5" });
     });
-    return passage;
+    return passageId;
   });
 }
 
@@ -124,12 +124,12 @@ async function fillEssay(
   address: EssayAddress,
   count: number,
 ): Promise<ParagraphView["id"]> {
-  return await makeInTurn(count, async (item) => {
+  return await makeInTurn(count, async (number) => {
     await changeOutline(account.id, address, {
       kind: "add",
-      node: { kind: "section", name: `Part ${item}` },
+      node: { kind: "section", name: `Part ${number}` },
     });
-    await saveEssayNote(account.id, address, undefined, `Note ${item}`);
+    await saveEssayNote(account.id, address, undefined, `Note ${number}`);
     const saved = await saveParagraph(account.id, address, {
       text: "The river rose.",
     });
@@ -153,8 +153,8 @@ async function seedEssays(
     });
     const paragraph = await fillEssay(
       account,
-      { questId: grimoire, essayId: essay },
-      size.itemsInEachPassage,
+      { grimoireId: grimoire, essayId: essay },
+      size.tasksInEachPassage,
     );
     return { essay, paragraph };
   });
@@ -166,16 +166,16 @@ async function fillTasks(
   address: PassageAddress,
   count: number,
 ): Promise<void> {
-  const { questId, listId } = address;
-  await makeInTurn(count, async (item) => {
-    await writeAndReadPassage(account.id, questId, listId, {
+  const { grimoireId, passageId } = address;
+  await makeInTurn(count, async (number) => {
+    await writeAndReadPassage(account.id, grimoireId, passageId, {
       kind: "add",
-      text: `Water the ferns ${item}`,
+      text: `Water the ferns ${number}`,
       cadence: "daily",
     });
     await savePassageSchedule(account.id, address, {
       days: [...EVERY_DAY],
-      startMinute: item,
+      startMinute: number,
       endMinute: LAST_CLOCK_MINUTE,
       color: 0,
     });
@@ -198,8 +198,8 @@ async function fillGrimoire(
   const { tasks } = await startingPassages(account.id, grimoire);
   await fillTasks(
     account,
-    { questId: grimoire, listId: tasks.id },
-    size.itemsInEachPassage,
+    { grimoireId: grimoire, passageId: tasks.id },
+    size.tasksInEachPassage,
   );
   return {
     grimoire,
@@ -214,8 +214,8 @@ function largeTestData(account: User): TestData {
   const data = testData(account);
   return {
     ...data,
-    quest: async (...details): Promise<Grimoire> => {
-      const grimoire = await data.quest(...details);
+    grimoire: async (...details): Promise<Grimoire> => {
+      const grimoire = await data.grimoire(...details);
       await fillGrimoire(account, grimoire.id, LARGE);
       return grimoire;
     },
@@ -227,11 +227,11 @@ async function seedBudgetSite(
   size: SiteSize,
 ): Promise<BudgetSite> {
   const first = await makeInTurn(size.grimoires, async (index) => {
-    const { id } = await testData(account).quest(`Fern garden ${index}`);
+    const { id } = await testData(account).grimoire(`Fern garden ${index}`);
     return await fillGrimoire(account, id, size);
   });
   const zotero = await zoteroGrimoire(account, {
-    items: Array.from({ length: size.itemsInEachPassage }, (_, index) => ({
+    items: Array.from({ length: size.tasksInEachPassage }, (_, index) => ({
       bib: bookBib("Roe", `Ferns ${index}`),
     })),
     checkable: true,
@@ -241,8 +241,8 @@ async function seedBudgetSite(
   return {
     account,
     ...first,
-    zoteroGrimoire: zotero.questId,
-    zoteroPassage: zotero.listId,
+    zoteroGrimoire: zotero.grimoireId,
+    zoteroPassage: zotero.passageId,
   };
 }
 

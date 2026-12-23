@@ -13,7 +13,7 @@ function signedOut(path: string): Response {
 }
 
 describe("timer public access", () => {
-  describe("use_case_timer_join_link", () => {
+  describe("pages opened while signed out", () => {
     test.each([
       "/timer",
       "/timer/25/15/1763197200000",
@@ -32,9 +32,11 @@ describe("timer public access", () => {
     test("other signed-out pages still lead to sign-in", () => {
       const response = signedOut("/grimoires");
 
-      expect(response.headers.get("location")).toBe(`${SITE}/login`);
+      expect(response.headers.get("location")).toBe(
+        `${SITE}/login?next=%2Fgrimoires`,
+      );
       expect(signedOut("/timers").headers.get("location")).toBe(
-        `${SITE}/login`,
+        `${SITE}/login?next=%2Ftimers`,
       );
     });
   });

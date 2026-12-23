@@ -20,11 +20,11 @@ function submitButton(panel: Locator): Locator {
   return panel.getByRole(...named("button", QUICK_ADD_COPY.save));
 }
 
-function list(panel: Locator): Locator {
+function passage(panel: Locator): Locator {
   return panel.getByRole(...named("combobox", QUICK_ADD_COPY.passageLabel));
 }
 
-function quest(panel: Locator): Locator {
+function grimoire(panel: Locator): Locator {
   return panel.getByRole(...named("combobox", QUICK_ADD_COPY.grimoireLabel));
 }
 
@@ -44,8 +44,8 @@ async function prepare(
   passageName?: string,
 ): Promise<void> {
   if (passageName !== undefined) {
-    await test.step("quickAdd.selectList", () =>
-      select(list(panel), { label: passageName }));
+    await test.step("quickAdd.selectPassage", () =>
+      select(passage(panel), { label: passageName }));
   }
 
   await test.step("quickAdd.prepare", () => fill(text(panel), value));
@@ -72,12 +72,12 @@ async function close(panel: Locator): Promise<void> {
 const quickAdd: {
   readonly add: typeof add;
   readonly close: typeof close;
-  readonly list: typeof list;
+  readonly grimoire: typeof grimoire;
   readonly open: typeof open;
+  readonly passage: typeof passage;
   readonly prepare: typeof prepare;
-  readonly quest: typeof quest;
   readonly submitButton: typeof submitButton;
   readonly text: typeof text;
-} = { add, close, list, open, prepare, quest, submitButton, text };
+} = { add, close, grimoire, open, passage, prepare, submitButton, text };
 
 export { quickAdd };

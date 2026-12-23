@@ -2,7 +2,8 @@ import type { Route } from "next";
 import Link from "next/link";
 import type { JSX } from "react";
 import { Icon } from "@/components/base/icon.tsx";
-import { GRIMOIRES_PATH } from "@/constants/shared/routes.ts";
+import { TIMER_PATH } from "@/constants/features/timer/timer.ts";
+import { BADLANDS_PATH, GRIMOIRES_PATH } from "@/constants/shared/routes.ts";
 import { FIGHTS_COPY } from "@/copy/features/fights/fights.ts";
 import { GRIMOIRES_PAGE_COPY } from "@/copy/features/grimoires/grimoires-page.ts";
 import { HOME_COPY } from "@/copy/features/home/home.ts";
@@ -16,8 +17,8 @@ const PLACES: readonly {
   readonly label: string;
 }[] = [
   { href: GRIMOIRES_PATH, icon: "compass", label: GRIMOIRES_PAGE_COPY.name },
-  { href: "/timer", icon: "hourglass", label: TIMER_COPY.panelLink },
-  { href: "/badlands", icon: "swords", label: FIGHTS_COPY.badlands },
+  { href: TIMER_PATH, icon: "hourglass", label: TIMER_COPY.panelLink },
+  { href: BADLANDS_PATH, icon: "swords", label: FIGHTS_COPY.badlands },
 ];
 
 // Home's header band: links to Grimoires, Timer and Badlands, centered

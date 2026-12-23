@@ -29,7 +29,7 @@ const GRIMOIRES_PAGE_COPY = {
   results: "Search results",
   grimoires: "Grimoires",
   passageMatches: "Passages and tasks",
-  matchCount: PASSAGES_COPY.itemCount,
+  matchCount: PASSAGES_COPY.taskCount,
   pinned: "Pinned grimoires",
   pinCount: (count: number): string =>
     formatQuantity(count, "grimoire", "grimoires"),
@@ -52,8 +52,8 @@ const GRIMOIRES_PAGE_COPY = {
   addTo: (name: string): string => `Add to ${name}`,
   shows: SHOWS,
   showing: (names: string): string => `Shows: ${names}`,
-  passageIn: (passage: string, quest: string): string =>
-    `${passage} in ${quest}`,
+  passageIn: (passage: string, grimoire: string): string =>
+    `${passage} in ${grimoire}`,
   followsPins: "Grimoire’s pinned passages",
   noPassages: "No passages",
   // In a pinned grimoire's card that shows no passage: how to make one,
@@ -61,7 +61,7 @@ const GRIMOIRES_PAGE_COPY = {
   noPassagesHere: `To add a passage, select ${OPEN}, then select ${GRIMOIRE_OVERVIEW_COPY.allPassages.newPassage}.`,
   noneShown: `To show a passage here, select it in ${SHOWS} above.`,
   taskNumber: (number: number): string => `#${formatCount(number)}`,
-  failed: "The change to your grimoires could not be saved.",
+  failed: "The change to your grimoires couldn’t be saved. Try again.",
 } as const;
 
 export { GRIMOIRES_PAGE_COPY };

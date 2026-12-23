@@ -6,7 +6,8 @@ const ADD = "Add";
 // A passage page's add field and its feedback on adding tasks.
 const PASSAGE_PAGE_COPY = {
   add: ADD,
-  added: (text: string, list: string): string => `Added “${text}” to ${list}.`,
+  added: (text: string, passage: string): string =>
+    `Added “${text}” to ${passage}.`,
   // Under the add field while the passage has no task, by its kind.
   empty: (kind: PassageKind): string => {
     if (kind === "tally") {

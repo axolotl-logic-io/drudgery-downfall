@@ -3,83 +3,161 @@
 import { redirect } from "next/navigation";
 import { z } from "zod";
 import { refuseAppError } from "@/actions/shared/refuse-app-error.ts";
-import { NOTE_MAX } from "@/constants/features/notes/notes.ts";
 import { ESSAY_COPY } from "@/copy/features/essays/essay.ts";
-import type { OutlineResult } from "@/domain/features/essays/essay-outline.ts";
+import {
+  REMOVED_NOTE,
+  type SavedNote,
+} from "@/domain/features/essays/essay-note.ts";
+import type { OutlineAnswer } from "@/domain/features/essays/essay-outline.ts";
 import { OUTLINE_CHANGE } from "@/domain/features/essays/outline.ts";
 import {
   PARAGRAPH_WRITE,
-  type ParagraphResult,
+  type ParagraphAnswer,
 } from "@/domain/features/essays/paragraph.ts";
-import { TIDY_NOTE } from "@/domain/features/notes/plain-note.ts";
+import type { RefusedEssayWrite } from "@/domain/features/essays/refused-essay-write.ts";
+import { NOTE_TEXT } from "@/domain/features/notes/plain-note.ts";
 import { PASSAGE_ID } from "@/domain/features/passages/passage.ts";
 import type { ActionResult } from "@/domain/shared/action-result.ts";
-import { GRIMOIRE_ID } from "@/domain/shared/ids.ts";
-import { requireUser } from "@/server/features/accounts/current-user.ts";
-import { saveEssayNote } from "@/server/features/essays/essay-note-writes.ts";
+import { GRIMOIRE_ID, type UserId } from "@/domain/shared/ids.ts";
+import {
+  currentUser,
+  requireUser,
+} from "@/server/features/accounts/current-user.ts";
+import {
+  removeEssayNote,
+  restoreEssayNote,
+  saveEssayNote,
+} from "@/server/features/essays/essay-note-writes.ts";
 import {
   changeOutline,
   removeEssay,
 } from "@/server/features/essays/essay-writes.ts";
 import { saveParagraph } from "@/server/features/essays/paragraph-writes.ts";
 import { grimoirePath } from "@/util/features/grimoires/grimoire-path.ts";
+import { systemNow } from "@/util/shared/clock.ts";
 
-const ADDRESS = z.object({ questId: GRIMOIRE_ID, essayId: PASSAGE_ID });
-const REQUEST = ADDRESS.extend({ change: OUTLINE_CHANGE });
-const NOTE_WRITE = ADDRESS.extend({
-  id: z.uuid().optional(),
-  text: TIDY_NOTE.pipe(z.string().max(NOTE_MAX)),
-});
+const NOTES: typeof ESSAY_COPY.notes = ESSAY_COPY.notes;
 
-async function changeOutlineAction(
+const ADDRESS = z.object({ grimoireId: GRIMOIRE_ID, essayId: PASSAGE_ID });
+const OUTLINE_REQUEST = ADDRESS.extend({ change: OUTLINE_CHANGE });
+const PARAGRAPH_REQUEST = ADDRESS.extend({ change: PARAGRAPH_WRITE });
+const NOTE_REQUEST = z.union([
+  ADDRESS.extend({ undo: REMOVED_NOTE }),
+  ADDRESS.extend({
+    id: z.guid().toLowerCase().optional(),
+    text: NOTE_TEXT,
+  }).refine(({ id, text }) => id !== undefined || text !== ""),
+]);
+
+// Runs a change to an essay. Being signed out answers here instead of
+// opening the sign-in page, because the page may hold text that isn't saved,
+// and leaving the page would lose it.
+async function essayWrite<Input, Result>(
+  schema: z.ZodType<Input>,
   request: unknown,
-): Promise<OutlineResult | { readonly kind: "invalid" }> {
-  const user = await requireUser();
-  const input = REQUEST.safeParse(request).data;
-  if (input === undefined) {
-    return { kind: "invalid" };
-  }
-  return changeOutline(user.id, input, input.change);
-}
-
-async function removeEssayAction(request: unknown): Promise<string> {
-  const user = await requireUser();
-  const address = ADDRESS.parse(request);
+  invalid: (error: z.ZodError) => string,
+  run: (user: UserId, input: Input) => Promise<Result>,
+): Promise<Result | RefusedEssayWrite> {
   return await refuseAppError(
-    async (): Promise<string> => {
-      if ((await removeEssay(user.id, address)) === "missing") {
-        return ESSAY_COPY.unavailable;
+    async (): Promise<Result | RefusedEssayWrite> => {
+      const user = await currentUser();
+      if (user === undefined) {
+        return { kind: "refused", text: ESSAY_COPY.signedOut };
       }
-      return redirect(grimoirePath(address.questId));
+      const input = schema.safeParse(request);
+      if (!input.success) {
+        return { kind: "refused", text: invalid(input.error) };
+      }
+      return await run(user.id, input.data);
     },
-    (message) => message,
+    (text): RefusedEssayWrite => ({ kind: "refused", text }),
   );
 }
 
-async function saveParagraphAction(request: unknown): Promise<ParagraphResult> {
-  const receivedAt = new Date();
-  const user = await requireUser();
-  const input = ADDRESS.extend({ change: PARAGRAPH_WRITE }).safeParse(
-    request,
-  ).data;
-  if (input === undefined) {
-    return { kind: "invalid" };
+// The name of a section is the only part of a change that the user types.
+function outlineProblem({ issues: [issue] }: z.ZodError): string {
+  if (issue?.path.at(-1) === "name") {
+    return ESSAY_COPY.sectionNameProblem(issue.message);
   }
-  return saveParagraph(user.id, input, input.change, receivedAt);
+  return ESSAY_COPY.failed;
 }
 
-// Adds, edits or, with empty text, deletes one of the essay's notes.
-async function saveEssayNoteAction(request: unknown): Promise<ActionResult> {
+async function changeOutlineAction(request: unknown): Promise<OutlineAnswer> {
+  return await essayWrite(
+    OUTLINE_REQUEST,
+    request,
+    outlineProblem,
+    (user, input) => changeOutline(user, input, input.change),
+  );
+}
+
+async function removeEssayAction(request: unknown): Promise<ActionResult> {
   const user = await requireUser();
-  const input = NOTE_WRITE.safeParse(request).data;
-  if (input === undefined || (input.id === undefined && input.text === "")) {
-    return { kind: "problem", text: ESSAY_COPY.notes.problem };
+  const address = ADDRESS.safeParse(request).data;
+  if (address === undefined) {
+    return { kind: "problem", text: ESSAY_COPY.essayUnavailable };
   }
-  const outcome = await saveEssayNote(user.id, input, input.id, input.text);
-  if (outcome === "missing") {
-    return { kind: "problem", text: ESSAY_COPY.notes.unavailable };
+  return await refuseAppError(
+    async (): Promise<ActionResult> => {
+      if ((await removeEssay(user.id, address)) === "missing") {
+        return { kind: "problem", text: ESSAY_COPY.essayUnavailable };
+      }
+      return redirect(grimoirePath(address.grimoireId));
+    },
+    (text) => ({ kind: "problem", text }),
+  );
+}
+
+async function saveParagraphAction(request: unknown): Promise<ParagraphAnswer> {
+  // The moment the save arrives decides its day and its sprint, so it is
+  // read before anything here waits, by the app server's own clock.
+  const receivedAt = systemNow();
+  return await essayWrite(
+    PARAGRAPH_REQUEST,
+    request,
+    () => ESSAY_COPY.paragraphFailed,
+    (user, input) => saveParagraph(user, input, input.change, receivedAt),
+  );
+}
+
+// Adds, edits or, with empty text, removes one of the essay's notes, or puts
+// back a removed one, given the undo that its removal answered.
+async function saveEssayNoteAction(
+  request: unknown,
+): Promise<ActionResult<SavedNote>> {
+  const answer = await essayWrite(
+    NOTE_REQUEST,
+    request,
+    () => NOTES.problem,
+    async (user, input): Promise<ActionResult<SavedNote>> => {
+      if ("undo" in input) {
+        if ((await restoreEssayNote(user, input, input.undo)) === "missing") {
+          return { kind: "problem", text: NOTES.restoreFailed };
+        }
+        return { kind: "saved" };
+      }
+      const { id, text } = input;
+      if (id !== undefined && text === "") {
+        const undo = await removeEssayNote(user, input, id);
+        if (undo === "missing") {
+          return { kind: "problem", text: NOTES.unavailable };
+        }
+        return { kind: "saved", undo };
+      }
+      if ((await saveEssayNote(user, input, id, text)) === "missing") {
+        return {
+          kind: "problem",
+          text:
+            id === undefined ? ESSAY_COPY.essayUnavailable : NOTES.unavailable,
+        };
+      }
+      return { kind: "saved" };
+    },
+  );
+  if (answer.kind === "refused") {
+    return { kind: "problem", text: answer.text };
   }
-  return { kind: "saved" };
+  return answer;
 }
 
 export {

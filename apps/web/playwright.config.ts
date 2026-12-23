@@ -154,7 +154,7 @@ export default defineConfig({
   fullyParallel: true,
   forbidOnly: run.forbidOnly,
   // No run retries a failed test, in CI or locally: a test that passes only
-  // on a retry is a flake, and a flake is a failure (flakes-are-failures).
+  // on a retry is a flake, and a flake is a failure.
   retries: 0,
   reporter: run.reporter,
   // Playwright resolves percentages against all OS CPUs. Size the pool

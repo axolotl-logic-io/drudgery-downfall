@@ -1,4 +1,4 @@
-// What a sync of a Zotero List passage writes: it holds the list, then saves
+// What a sync of a Zotero List passage writes: it holds the passage, then saves
 // what it found or why it failed. Between the two, the sync
 // (src/server/features/zotero/zotero-sync.ts) reads Zotero outside any
 // transaction.
@@ -40,19 +40,19 @@ import {
 } from "@/server/shared/db/tables/zotero.ts";
 import { writeTransaction } from "@/server/shared/db/write-transaction.ts";
 
-// How long a sync may hold its list before another may start: longer than
-// a sync should take, so that one that never finished doesn't keep it.
+// How long a sync may hold its passage before another may start: longer than a
+// sync should take, so that one that never finished doesn't keep it.
 const SYNC_HOLD: SQL = sql`interval '5 minutes'`;
 
 const HELD_PASSAGE_FIELDS = {
-  // When this sync took hold of it. Another time there means that another
-  // sync took the list over.
+  // When this sync took hold of it. Another time there means that another sync
+  // took the passage over.
   heldSince: sql<string>`${zoteroPassages.syncStartedAt}::text`,
   zoteroUserId: zoteroPassages.zoteroUserId,
   collectionKey: zoteroPassages.collectionKey,
 } as const;
 
-// A list that a sync holds, with what the sync reads Zotero with.
+// A passage that a sync holds, with what the sync reads Zotero with.
 interface HeldPassage extends PassageAddress, Row<typeof HELD_PASSAGE_FIELDS> {
   readonly connection: SealedConnection | undefined;
 }
@@ -65,16 +65,16 @@ interface FoundCollection {
   readonly syncedAt: Date;
 }
 
-// Holds the owner's list for a sync; "already-syncing" while another sync
+// Holds the owner's passage for a sync; "already-syncing" while another sync
 // holds it.
 function beginZoteroSync(
   owner: UserId,
-  { questId, listId }: PassageAddress,
+  { grimoireId, passageId }: PassageAddress,
 ): Promise<HeldPassage | "missing" | "already-syncing"> {
   return writeTransaction("beginZoteroSync", async (tx) => {
     const its = and(
-      eq(zoteroPassages.listId, listId),
-      eq(zoteroPassages.questId, questId),
+      eq(zoteroPassages.passageId, passageId),
+      eq(zoteroPassages.grimoireId, grimoireId),
       zoteroPassageOwnedBy(owner),
     );
     const [held] = await tx
@@ -89,7 +89,7 @@ function beginZoteroSync(
       .returning(HELD_PASSAGE_FIELDS);
     if (held === undefined) {
       const [busy] = await tx
-        .select({ listId: zoteroPassages.listId })
+        .select({ passageId: zoteroPassages.passageId })
         .from(zoteroPassages)
         .where(its);
       if (busy === undefined) {
@@ -101,15 +101,15 @@ function beginZoteroSync(
       .select(SEALED_CONNECTION_FIELDS)
       .from(zoteroConnections)
       .where(zoteroConnectionOwnedBy(owner));
-    return { questId, listId, ...held, connection };
+    return { grimoireId, passageId, ...held, connection };
   });
 }
 
-// Lets the list go after a failed sync, unless another sync took it over.
+// Lets the passage go after a failed sync, unless another sync took it over.
 // The references stay as they were.
 async function failZoteroSync(
   owner: UserId,
-  { questId, listId, heldSince }: HeldPassage,
+  { grimoireId, passageId, heldSince }: HeldPassage,
   problem: SyncProblem,
   at: Date,
 ): Promise<void> {
@@ -124,33 +124,33 @@ async function failZoteroSync(
       })
       .where(
         and(
-          eq(zoteroPassages.listId, listId),
+          eq(zoteroPassages.passageId, passageId),
           sql`${zoteroPassages.syncStartedAt} = ${heldSince}::timestamptz`,
           zoteroPassageOwnedBy(owner),
         ),
       ),
   );
-  expireReads({ quests: [questId] });
+  expireReads({ grimoires: [grimoireId] });
 }
 
-// The parts that make the list's references the collection's items, and
-// bring the citations of those references up to date. The citations take
-// their text from the items, because no part sees what another one writes.
+// The parts that make the passage's references the collection's items, and
+// bring the citations of those references up to date. The citations take their
+// text from the items, because no part sees what another one writes.
 function savedReferences(
   tx: Transaction,
   owner: UserId,
-  { listId }: HeldPassage,
+  { passageId }: HeldPassage,
   items: readonly ZoteroItem[],
 ): SQL[] {
-  const inList = and(
-    eq(zoteroReferences.listId, listId),
+  const inPassage = and(
+    eq(zoteroReferences.passageId, passageId),
     zoteroReferenceOwnedBy(owner),
   );
   const removed = tx
     .delete(zoteroReferences)
     .where(
       and(
-        inList,
+        inPassage,
         notInArray(zoteroReferences.itemKey, sql`(select key from item)`),
       ),
     );
@@ -163,7 +163,7 @@ function savedReferences(
     })
     .from(zoteroReferences)
     .innerJoin(sql`item`, sql`item.key = ${zoteroReferences.itemKey}`)
-    .where(and(inList, eq(essayCitations.referenceId, zoteroReferences.id)));
+    .where(and(inPassage, eq(essayCitations.referenceId, zoteroReferences.id)));
   return [
     ...referenceParts(owner, items),
     sql`removed_references as ${removed}`,
@@ -171,30 +171,34 @@ function savedReferences(
   ];
 }
 
-// The part that gives the list its collection's name, when no other list
+// The part that gives the passage its collection's name, when no other passage
 // has it.
 function renamed(
   tx: Transaction,
   owner: UserId,
-  { questId, listId }: HeldPassage,
+  { grimoireId, passageId }: HeldPassage,
   collectionName: string,
 ): SQL {
   const name = passageNameOf(collectionName);
-  const conflict = nameConflict(tx, questId, name, listId);
+  const conflict = nameConflict(tx, grimoireId, name, passageId);
   const update = tx
     .update(passages)
     .set({ name })
     .where(
-      and(eq(passages.id, listId), passageOwnedBy(owner), notExists(conflict)),
+      and(
+        eq(passages.id, passageId),
+        passageOwnedBy(owner),
+        notExists(conflict),
+      ),
     );
   return sql`renamed as ${update}`;
 }
 
-// Saves what the sync found, and lets the list go for the next sync. The
-// references become the items: in Works Cited order, or once someone
-// reordered the list, in the list's order with new items at the end. Nothing
-// changes when the list went while the sync ran, or when the sync took so
-// long that another one took the list over: "overtaken".
+// Saves what the sync found, and lets the passage go for the next sync. The
+// references become the items: in Works Cited order, or once someone reordered
+// the passage, in the passage's order with new items at the end. Nothing
+// changes when the passage went while the sync ran, or when the sync took so
+// long that another one took the passage over: "overtaken".
 async function finishZoteroSync(
   owner: UserId,
   held: HeldPassage,
@@ -208,18 +212,18 @@ async function finishZoteroSync(
     if (locked.heldSince !== held.heldSince) {
       return "overtaken";
     }
-    const isList = and(
-      eq(zoteroPassages.listId, held.listId),
+    const isPassage = and(
+      eq(zoteroPassages.passageId, held.passageId),
       zoteroPassageOwnedBy(owner),
     );
-    const list = tx
+    const passage = tx
       .select({
-        id: sql`${zoteroPassages.listId}`.as("id"),
-        questId: zoteroPassages.questId,
+        id: sql`${zoteroPassages.passageId}`.as("id"),
+        grimoireId: zoteroPassages.grimoireId,
         reordered: zoteroPassages.reordered,
       })
       .from(zoteroPassages)
-      .where(isList);
+      .where(isPassage);
     const zotero = tx
       .update(zoteroPassages)
       .set({
@@ -229,9 +233,9 @@ async function finishZoteroSync(
         unavailable: null,
         lastSync: { kind: "synced", at: syncedAt.toISOString() },
       })
-      .where(isList);
+      .where(isPassage);
     const parts = [
-      sql`list as ${list}`,
+      sql`passage as ${passage}`,
       ...savedReferences(tx, owner, held, items),
       sql`zotero as ${zotero}`,
     ];
@@ -241,7 +245,7 @@ async function finishZoteroSync(
     await tx.execute(sql`with ${sql.join(parts, sql.raw(", "))} select 1`);
     return "finished";
   });
-  expireReads({ quests: [held.questId] });
+  expireReads({ grimoires: [held.grimoireId] });
   return outcome;
 }
 

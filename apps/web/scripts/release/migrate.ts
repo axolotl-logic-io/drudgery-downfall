@@ -1,4 +1,7 @@
-// Run after the candidate owns the production domain behind its closed gate.
+// Applies the release's migrations to the production database. The release
+// workflow runs this after the new build passes its checks and before it goes
+// live, so the site that is already live runs on the migrated database until
+// then. Each migration has to work with both versions of the site.
 
 import process from "node:process";
 import { processSetting } from "../../../../scripts/node-environment.ts";
@@ -27,9 +30,7 @@ async function migrateRelease(): Promise<void> {
 
   const isolated = processSetting("productionDatabaseIsolated");
   if (isolated !== "true") {
-    throw new Error(
-      "Isolate production database access before running a gated migration.",
-    );
+    throw new Error("Isolate production database access before migrating it.");
   }
 
   await applyMigrations(databaseUrl, folder).catch(() => {

@@ -4,7 +4,7 @@ import {
   type LintExample,
   type LintFixture,
 } from "./lint-fixtures.ts";
-import { PLAYWRIGHT_IMPORT, waitFor } from "./playwright-examples.ts";
+import { PLAYWRIGHT_IMPORT, waitFor } from "./playwright-fixtures.ts";
 
 const BROWSER_IMPORT = 'import { page } from "vitest/browser";';
 

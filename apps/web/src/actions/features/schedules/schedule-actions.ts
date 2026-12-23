@@ -1,6 +1,8 @@
 "use server";
 
 import { z } from "zod";
+import { refuseAppError } from "@/actions/shared/refuse-app-error.ts";
+import { PASSAGES_COPY } from "@/copy/features/passages/passages.ts";
 import { SCHEDULES_COPY } from "@/copy/features/schedules/schedules.ts";
 import { PASSAGE_ID } from "@/domain/features/passages/passage.ts";
 import {
@@ -8,6 +10,7 @@ import {
   SCHEDULE_REQUEST,
 } from "@/domain/features/schedules/passage-schedule.ts";
 import type {
+  ActionProblem,
   ActionResult,
   SavedAction,
 } from "@/domain/shared/action-result.ts";
@@ -25,52 +28,79 @@ interface SavedSchedules extends SavedAction {
 }
 type ScheduleResult = ActionResult<SavedSchedules>;
 
-const PASSAGE = z.object({ questId: GRIMOIRE_ID, listId: PASSAGE_ID });
+const PASSAGE = z.object({ grimoireId: GRIMOIRE_ID, passageId: PASSAGE_ID });
 const SCHEDULE_ID = z.guid().toLowerCase();
+const SAVE_REQUEST = PASSAGE.extend({
+  schedule: SCHEDULE_REQUEST,
+  id: SCHEDULE_ID.optional(),
+});
+const REMOVE_REQUEST = PASSAGE.extend({ id: SCHEDULE_ID });
+
+const INVALID: ActionProblem = {
+  kind: "problem",
+  text: PASSAGES_COPY.invalidChange,
+};
 
 function answer(
-  schedules: readonly PassageSchedule[] | undefined,
-): ScheduleResult {
-  if (schedules === undefined) {
-    return { kind: "problem", text: SCHEDULES_COPY.unavailable };
-  }
-  return { kind: "saved", schedules };
+  run: () => Promise<readonly PassageSchedule[] | "missing">,
+): Promise<ScheduleResult> {
+  return refuseAppError(
+    async (): Promise<ScheduleResult> => {
+      const schedules = await run();
+      if (schedules === "missing") {
+        return { kind: "problem", text: SCHEDULES_COPY.unavailable };
+      }
+      return { kind: "saved", schedules };
+    },
+    (text) => ({ kind: "problem", text }),
+  );
 }
 
 async function readPassageSchedulesAction(
-  questId: string,
-  listId: string,
+  grimoireId: string,
+  passageId: string,
 ): Promise<ScheduleResult> {
   const user = await requireUser();
-  const passage = PASSAGE.parse({ questId, listId });
-  return answer(await readPassageSchedules(user.id, passage));
+  const passage = PASSAGE.safeParse({ grimoireId, passageId }).data;
+  if (passage === undefined) {
+    return INVALID;
+  }
+  return await answer(() => readPassageSchedules(user.id, passage));
 }
 
 // Adds a schedule to the passage, or, with an id, changes that one.
 async function savePassageScheduleAction(
-  questId: string,
-  listId: string,
+  grimoireId: string,
+  passageId: string,
   schedule: unknown,
   id?: string,
 ): Promise<ScheduleResult> {
   const user = await requireUser();
-  const passage = PASSAGE.parse({ questId, listId });
-  const request = SCHEDULE_REQUEST.parse(schedule);
-  const scheduleId = SCHEDULE_ID.optional().parse(id);
-  return answer(
-    await savePassageSchedule(user.id, passage, request, scheduleId),
+  const input = SAVE_REQUEST.safeParse({
+    grimoireId,
+    passageId,
+    schedule,
+    id,
+  }).data;
+  if (input === undefined) {
+    return INVALID;
+  }
+  return await answer(() =>
+    savePassageSchedule(user.id, input, input.schedule, input.id),
   );
 }
 
 async function removePassageScheduleAction(
-  questId: string,
-  listId: string,
+  grimoireId: string,
+  passageId: string,
   id: string,
 ): Promise<ScheduleResult> {
   const user = await requireUser();
-  const passage = PASSAGE.parse({ questId, listId });
-  const scheduleId = SCHEDULE_ID.parse(id);
-  return answer(await removePassageSchedule(user.id, passage, scheduleId));
+  const input = REMOVE_REQUEST.safeParse({ grimoireId, passageId, id }).data;
+  if (input === undefined) {
+    return INVALID;
+  }
+  return await answer(() => removePassageSchedule(user.id, input, input.id));
 }
 
 export {

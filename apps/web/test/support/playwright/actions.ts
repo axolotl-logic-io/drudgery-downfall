@@ -1,6 +1,6 @@
 import type { Locator, Page } from "@playwright/test";
 import { eq } from "drizzle-orm";
-import { periodName } from "@/components/features/home/calendar-days.ts";
+import { periodName } from "@/components/features/streaks/period-name.ts";
 import { NEW_GRIMOIRE_COPY } from "@/copy/features/grimoires/grimoires.ts";
 import { HOME_COPY } from "@/copy/features/home/home.ts";
 import { QUICK_ADD_COPY } from "@/copy/features/quick-add/quick-add.ts";
@@ -34,7 +34,7 @@ const GRIMOIRE = "Seed garden";
 const TASK = "Order seeds";
 const TALLY = "Waterings";
 const TALLY_PASSAGE = "Tallies";
-const NEW_GRIMOIRE = "New seed quest";
+const NEW_GRIMOIRE = "New seed grimoire";
 const GRIMOIRE_PATH = /\/grimoires\/[^/?]+$/u;
 
 interface Action {
@@ -79,7 +79,7 @@ async function unmark(page: Page): Promise<Action> {
 
 async function incrementTally(page: Page): Promise<Action> {
   const list = page.getByRole(...named("list", TALLY_PASSAGE));
-  await click(button(list, TALLIES_COPY.increment));
+  await click(button(list, TALLIES_COPY.incrementOne(TALLY)));
   await fill(
     list.getByRole(...named("spinbutton", TALLIES_COPY.incrementBy(TALLY))),
     "3",
@@ -147,36 +147,36 @@ async function seedAction(
   testData: TestData,
   owner: Parameters<typeof savePassage>[0],
 ): Promise<string> {
-  const quest = await testData.quest(GRIMOIRE);
+  const grimoire = await testData.grimoire(GRIMOIRE);
   const { [action]: target } = ACTIONS;
   if (action === "check-off-task" || action === "uncheck-task") {
-    const task = await testData.task(quest, TASK, "daily");
+    const task = await testData.task(grimoire, TASK, "daily");
     const yesterday = await testDatabaseTime(-1);
     await getDb()
       .update(tasks)
       .set({ createdAt: yesterday, recurringSince: yesterday })
       .where(eq(tasks.id, task.id));
   } else {
-    await testData.task(quest, TASK);
+    await testData.task(grimoire, TASK);
   }
   if (action === "increment-tally") {
-    const list = await savedPassage(owner, quest.id, {
+    const passage = await savedPassage(owner, grimoire.id, {
       name: TALLY_PASSAGE,
       type: "tally",
     });
-    const seeded = await writePassageContents(owner, quest.id, list.id, {
+    const seeded = await writePassageContents(owner, grimoire.id, passage.id, {
       kind: "add",
       text: TALLY,
     });
-    if (seeded.result !== "saved") {
+    if (seeded.kind !== "saved") {
       throw new Error("Could not seed a tally");
     }
-    // A list made after the quest's first starts unpinned, in All lists;
-    // pinned, its tallies show on the Overview.
-    if ((await pinPassage(owner, quest.id, list.id, true)) !== "saved") {
-      throw new Error("Could not pin the tally list");
+    // A passage made after the grimoire's first starts unpinned, in All
+    // passages; pinned, its tallies show on the Overview.
+    if ((await pinPassage(owner, grimoire.id, passage.id, true)) !== "saved") {
+      throw new Error("Could not pin the tally passage");
     }
-    return `/grimoires/${quest.id}`;
+    return `/grimoires/${grimoire.id}`;
   }
   if (target.page === "home") {
     return "/";

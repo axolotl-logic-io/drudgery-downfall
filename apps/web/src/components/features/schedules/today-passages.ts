@@ -6,7 +6,7 @@ import type { LocalDate } from "@/domain/shared/local-date.ts";
 type DaySchedule = Omit<TodayPassage, "hours" | "tasks"> &
   TodayPassage["hours"][number] & { readonly days: readonly number[] };
 
-type TodayTask = TodayPassage["tasks"][number] & { readonly listId: string };
+type TodayTask = TodayPassage["tasks"][number] & { readonly passageId: string };
 
 // The passages scheduled today, ordered by their earliest start, each with
 // its stretches of time today in start order and, for a task passage, its
@@ -23,19 +23,19 @@ function todayPassages(
   // earliest, and the passages follow their earliest start.
   const byPassage = Map.groupBy(
     schedules.filter((schedule) => schedule.days.includes(weekday)),
-    ({ listId }) => listId,
+    ({ passageId }) => passageId,
   );
-  const tasksByPassage = Map.groupBy(todayTasks, ({ listId }) => listId);
-  return [...byPassage].flatMap(([listId, stretches]) => {
+  const tasksByPassage = Map.groupBy(todayTasks, ({ passageId }) => passageId);
+  return [...byPassage].flatMap(([passageId, stretches]) => {
     const [first] = stretches;
     if (first === undefined) {
       return [];
     }
-    const { questId, name, type, grimoire, color } = first;
+    const { grimoireId, name, type, grimoire, color } = first;
     return [
       {
-        questId,
-        listId,
+        grimoireId,
+        passageId,
         name,
         type,
         grimoire,
@@ -45,7 +45,7 @@ function todayPassages(
           startMinute,
           endMinute,
         })),
-        tasks: (tasksByPassage.get(listId) ?? []).map(
+        tasks: (tasksByPassage.get(passageId) ?? []).map(
           ({ id, text, checkedOff }) => ({ id, text, checkedOff }),
         ),
       },

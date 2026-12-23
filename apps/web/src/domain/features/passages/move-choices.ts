@@ -1,4 +1,4 @@
-// The quests and lists a list item or list can move to, as the move dialogs
+// The grimoires and passages a task or passage can move to, as the move dialogs
 // show them. The browser imports this module, so it imports nothing
 // server-only.
 
@@ -6,7 +6,7 @@ import type { GrimoireSharing } from "@/domain/features/grimoires/membership.ts"
 import type { Passage } from "@/domain/features/passages/passage.ts";
 import type { GrimoireId } from "@/domain/shared/ids.ts";
 
-// A quest a move can name, with its lists that hold items.
+// A grimoire a move can name, with its passages that hold tasks.
 interface MoveGrimoire {
   readonly id: GrimoireId;
   readonly name: string;
@@ -16,10 +16,10 @@ interface MoveGrimoire {
   readonly passages: readonly Passage[];
 }
 
-// A list a move can name, with the quest it is in.
+// A passage a move can name, with the grimoire it is in.
 interface MovePassage {
-  readonly quest: MoveGrimoire;
-  readonly list: Passage;
+  readonly grimoire: MoveGrimoire;
+  readonly passage: Passage;
 }
 
 export type { MoveGrimoire, MovePassage };

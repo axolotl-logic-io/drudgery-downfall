@@ -12,7 +12,6 @@ const FAILED_NOTICE = "The link could not be copied.";
 // button that calls useNotification(). A notice closes with its close button.
 const meta = preview.meta({
   component: NotificationProvider,
-  tags: ["autodocs"],
   args: {
     children: null,
   },

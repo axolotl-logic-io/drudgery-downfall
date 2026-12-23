@@ -5,13 +5,12 @@ import { shouldReturnFocus } from "../../../fixtures/callbacks.ts";
 
 const meta = preview.meta({
   component: ParagraphLeaveDialog,
-  tags: ["autodocs"],
   args: {
     busy: false,
-    dismiss: fn(),
-    restoreFocus: shouldReturnFocus,
-    discard: fn(),
-    saveAndLeave: fn(),
+    onClose: fn(),
+    finalFocus: shouldReturnFocus,
+    onDiscard: fn(),
+    onSaveAndLeave: fn(),
   },
 });
 

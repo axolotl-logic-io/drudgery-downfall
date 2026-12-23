@@ -9,6 +9,7 @@ import {
   MenuSeparator,
 } from "@/components/base/actions-menu.tsx";
 import { Button } from "@/components/base/button.tsx";
+import { EmptyText } from "@/components/base/form-message.tsx";
 import { Icon } from "@/components/base/icon.tsx";
 import { mergeClasses } from "@/components/base/merge-classes.ts";
 import type { GrimoireFolio } from "@/components/features/grimoires/grimoire-folios.ts";
@@ -30,18 +31,18 @@ function PassageChoice({
   id,
   name,
   ids,
-  save,
+  onSave,
 }: {
   readonly id: PassageId;
   readonly name: string;
   readonly ids: readonly PassageId[];
-  readonly save: (ids: readonly PassageId[] | null) => void;
+  readonly onSave: (ids: readonly PassageId[] | null) => void;
 }): JSX.Element {
   function toggle(shouldShow: boolean): void {
     if (shouldShow) {
-      save([...ids, id]);
+      onSave([...ids, id]);
     } else {
-      save(ids.filter((each) => each !== id));
+      onSave(ids.filter((each) => each !== id));
     }
   }
   return (
@@ -55,22 +56,22 @@ function ShowsMenu({
   folio,
   selected,
   shown,
-  save,
+  onSave,
 }: {
   readonly folio: GrimoireFolio;
   readonly selected: readonly PassageId[] | null;
   readonly shown: readonly PassageSummary[];
-  readonly save: (ids: readonly PassageId[] | null) => void;
+  readonly onSave: (ids: readonly PassageId[] | null) => void;
 }): JSX.Element {
   function follow(shouldFollowPins: boolean): void {
     if (shouldFollowPins) {
-      save(null);
+      onSave(null);
     } else {
-      save([]);
+      onSave([]);
     }
   }
-  const ids = shown.map(({ list }) => list.id);
-  let text = shown.map(({ list }) => list.name).join(", ");
+  const ids = shown.map(({ passage }) => passage.id);
+  let text = shown.map(({ passage }) => passage.name).join(", ");
   if (text === "") {
     text = GRIMOIRES_PAGE_COPY.noPassages;
   }
@@ -78,7 +79,7 @@ function ShowsMenu({
   return (
     <ActionsMenu
       label={GRIMOIRES_PAGE_COPY.shows}
-      menu="picker"
+      variant="picker"
       portal={true}
       trigger={
         <Button
@@ -96,13 +97,13 @@ function ShowsMenu({
         {GRIMOIRES_PAGE_COPY.followsPins}
       </MenuCheck>
       <MenuSeparator />
-      {folio.passages.map(({ list }) => (
+      {folio.passages.map(({ passage }) => (
         <PassageChoice
-          key={list.id}
-          id={list.id}
-          name={list.name}
+          key={passage.id}
+          id={passage.id}
+          name={passage.name}
           ids={ids}
-          save={save}
+          onSave={onSave}
         />
       ))}
     </ActionsMenu>
@@ -127,8 +128,8 @@ function PinnedGrimoireCard({
     passages: readonly PassageId[] | null,
   ) => void;
 }): JSX.Element {
-  const { quest, openTasks, passageCount } = entry;
-  const { id } = quest;
+  const { grimoire, openTasks, passageCount } = entry;
+  const { id } = grimoire;
   function save(passages: readonly PassageId[] | null): void {
     onShow(id, passages);
   }
@@ -139,7 +140,7 @@ function PinnedGrimoireCard({
     first.essay === undefined &&
     first.zotero === undefined;
   let summary = GRIMOIRES_PAGE_COPY.passageCount(passageCount);
-  if (first?.list.type === "task") {
+  if (first?.passage.type === "task") {
     summary = GRIMOIRES_PAGE_COPY.taskCount(openTasks);
   }
   const emptyText: string =
@@ -150,7 +151,7 @@ function PinnedGrimoireCard({
   const open = (
     <Link
       href={overviewHref}
-      aria-label={GRIMOIRES_PAGE_COPY.openNamed(quest.name)}
+      aria-label={GRIMOIRES_PAGE_COPY.openNamed(grimoire.name)}
       className="ms-auto inline-flex min-h-target items-center gap-1 hover:underline"
     >
       {GRIMOIRES_PAGE_COPY.open}
@@ -160,17 +161,17 @@ function PinnedGrimoireCard({
   return (
     <PinnedCard
       id={id}
-      name={quest.name}
+      name={grimoire.name}
       href={overviewHref}
-      heading="h3"
-      leading={<GrimoireSeal quest={quest} />}
+      as="h3"
+      leading={<GrimoireSeal grimoire={grimoire} />}
       details={
         folio !== undefined && (
           <ShowsMenu
             folio={folio}
             selected={selected}
             shown={shown}
-            save={save}
+            onSave={save}
           />
         )
       }
@@ -178,8 +179,8 @@ function PinnedGrimoireCard({
       onPin={onPin}
     >
       <div className="grid min-w-0 flex-1 grid-cols-1 content-start @folio:grid-cols-2">
-        {shown.map((passage, index) => {
-          const { list, href, contents, essay, zotero } = passage;
+        {shown.map((shownPassage, index) => {
+          const { passage, href, contents, essay, zotero } = shownPassage;
           const columns = mergeClasses(
             "min-w-0",
             shown.length === 1 && "col-span-full",
@@ -187,17 +188,17 @@ function PinnedGrimoireCard({
           if (essay !== undefined || zotero !== undefined) {
             return (
               <div
-                key={list.id}
+                key={passage.id}
                 className={mergeClasses(columns, "px-3 py-2 text-sm")}
               >
                 <Link
                   href={href}
                   className="inline-flex min-h-target items-center font-heading hover:underline"
                 >
-                  {list.name}
+                  {passage.name}
                 </Link>
                 {GRIMOIRES_PAGE_COPY.separator}
-                {passageSize(passage)}
+                {passageSize(shownPassage)}
               </div>
             );
           }
@@ -212,11 +213,11 @@ function PinnedGrimoireCard({
             ) : undefined;
           return (
             <EditablePassage
-              key={list.id}
+              key={passage.id}
               view="grimoires"
-              label={GRIMOIRES_PAGE_COPY.passageIn(list.name, quest.name)}
-              questId={quest.id}
-              list={list}
+              label={GRIMOIRES_PAGE_COPY.passageIn(passage.name, grimoire.name)}
+              grimoireId={grimoire.id}
+              passage={passage}
               contents={contents}
               tallies={folio?.tallies}
               moveGrimoires={NO_MOVE_GRIMOIRES}
@@ -227,12 +228,12 @@ function PinnedGrimoireCard({
           );
         })}
         {shown.length === 0 && (
-          <p className="col-span-full px-3 py-2 text-sm text-muted">
-            {emptyText}
-          </p>
+          <div className="col-span-full px-3 py-2 text-sm">
+            <EmptyText>{emptyText}</EmptyText>
+          </div>
         )}
         {!isFirstEditable && (
-          <div className="col-span-full flex items-center justify-between gap-2 border-t border-line/35 px-3 text-xs text-muted">
+          <div className="col-span-full flex items-center justify-between gap-2 border-t border-line-row px-3 text-xs text-muted">
             {summary}
             {open}
           </div>

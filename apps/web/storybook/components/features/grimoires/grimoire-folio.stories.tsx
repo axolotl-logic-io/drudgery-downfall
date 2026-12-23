@@ -12,7 +12,7 @@ const meta = preview.meta({
 
 export const Populated = meta.story({
   args: {
-    questId: THESIS_ID,
+    grimoireId: THESIS_ID,
     passages: PASSAGES,
     pins: PINS,
     tallies: undefined,
@@ -22,7 +22,7 @@ export const Populated = meta.story({
 
 export const NothingPinned = meta.story({
   args: {
-    questId: THESIS_ID,
+    grimoireId: THESIS_ID,
     passages: PASSAGES,
     pins: [],
     tallies: undefined,
@@ -32,7 +32,7 @@ export const NothingPinned = meta.story({
 
 export const EmptyGrimoire = meta.story({
   args: {
-    questId: THESIS_ID,
+    grimoireId: THESIS_ID,
     passages: [],
     pins: [],
     tallies: undefined,

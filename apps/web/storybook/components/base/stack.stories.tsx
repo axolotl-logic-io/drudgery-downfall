@@ -5,7 +5,6 @@ import preview from "../../../.storybook/preview.tsx";
 // Parts one under another, with the same space between each.
 const meta = preview.meta({
   component: Stack,
-  tags: ["autodocs"],
   args: {
     gap: 4,
     children: (

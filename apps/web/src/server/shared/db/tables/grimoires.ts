@@ -1,3 +1,7 @@
+// The app says grimoire, passage and task. Only the database keeps the older
+// names: quests, lists and list_items, with their columns, constraints and
+// indexes. The stored inverse of a change keeps its older keys too
+// (src/server/features/passages/passage-inverse.ts).
 import {
   check,
   index,
@@ -12,9 +16,13 @@ import type { GrimoireId, UserId } from "../../../../domain/shared/ids.ts";
 import { isOneOf } from "../one-of.ts";
 import { users } from "./users.ts";
 
-// A quest belongs to its owner and is open to them and its accepted members
+// A grimoire belongs to its owner and is open to them and its accepted members
 // (quest_members, src/server/shared/db/owner-scope.ts).
-export const quests = pgTable(
+// The database checks status. Only the code limits the length of name and
+// starting_context, and keeps name to one line
+// (src/domain/features/grimoires/grimoire-name.ts and
+// grimoire-starting-context.ts).
+const grimoires = pgTable(
   "quests",
   {
     id: uuid("id").$type<GrimoireId>().primaryKey().defaultRandom(),
@@ -37,3 +45,5 @@ export const quests = pgTable(
     check("quests_status_valid", isOneOf(table.status, GRIMOIRE_STATUSES)),
   ],
 );
+
+export { grimoires };

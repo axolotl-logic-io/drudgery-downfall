@@ -1,16 +1,15 @@
 import type { ComponentType, ContextType, JSX } from "react";
-import { fn } from "storybook/test";
 import { GrimoirePanelTimeLeft } from "@/components/features/grimoires/grimoire-panel-time-left.tsx";
+import { MS_PER_MINUTE } from "@/constants/shared/time.ts";
 import type { TimerSchedule } from "@/domain/features/timer/schedule.ts";
 import { USER_ID } from "@/domain/shared/ids.ts";
 import { TimerContext } from "@/hooks/features/timer/use-account-timer.ts";
 import preview from "../../../../.storybook/preview.tsx";
+import { startTimer } from "../../../fixtures/timer.ts";
 
-const MINUTE_MS = 60_000;
 const WORK_ELAPSED_MINUTES = 10;
 const BREAK_ELAPSED_MINUTES = 27;
 const ACCOUNT = USER_ID.parse("00000000-0000-4000-8000-000000000911");
-const startTimer = fn((schedule: TimerSchedule) => Promise.resolve(schedule));
 
 // The schedules start relative to when the story loads, so the button counts
 // down from a fixed point in each phase.
@@ -18,12 +17,12 @@ const LOADED_MS = Date.now();
 const WORKING: TimerSchedule = {
   workMinutes: 25,
   breakMinutes: 5,
-  startMs: LOADED_MS - WORK_ELAPSED_MINUTES * MINUTE_MS,
+  startMs: LOADED_MS - WORK_ELAPSED_MINUTES * MS_PER_MINUTE,
 };
 const ON_BREAK: TimerSchedule = {
   workMinutes: 25,
   breakMinutes: 5,
-  startMs: LOADED_MS - BREAK_ELAPSED_MINUTES * MINUTE_MS,
+  startMs: LOADED_MS - BREAK_ELAPSED_MINUTES * MS_PER_MINUTE,
 };
 
 function withSchedule(
@@ -49,7 +48,6 @@ function withSchedule(
 // panel's header as a link to the Timer tab.
 const meta = preview.meta({
   component: GrimoirePanelTimeLeft,
-  tags: ["autodocs"],
 });
 
 export const Working = meta.story({ decorators: [withSchedule(WORKING)] });

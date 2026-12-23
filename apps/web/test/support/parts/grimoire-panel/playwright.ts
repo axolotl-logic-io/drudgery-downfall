@@ -1,11 +1,11 @@
 import { expect, type Locator, type Page, test } from "@playwright/test";
 import { GRIMOIRE_OVERVIEW_COPY } from "@/copy/features/grimoires/grimoire-overview.ts";
-import { GRIMOIRE_PANEL_COPY } from "@/copy/features/grimoires/grimoire-sidebar.ts";
+import { GRIMOIRE_PANEL_COPY } from "@/copy/features/grimoires/grimoire-panel.ts";
 import { named } from "../../stable/named.ts";
 import { click } from "../../stable/playwright.ts";
 import { panelHeader } from "../side-panel/playwright.ts";
 
-const { expand, collapse }: typeof GRIMOIRE_OVERVIEW_COPY.panel =
+const { expand, collapse, label }: typeof GRIMOIRE_OVERVIEW_COPY.panel =
   GRIMOIRE_OVERVIEW_COPY.panel;
 
 function trigger(scope: Page | Locator): Locator {
@@ -16,21 +16,23 @@ function closeButton(page: Page): Locator {
   return page.getByRole(...named("button", collapse));
 }
 
+function dialog(page: Page): Locator {
+  return page.getByRole(...named("dialog", label));
+}
+
 function header(page: Page): Locator {
-  return panelHeader(
-    page.getByRole(...named("dialog", GRIMOIRE_OVERVIEW_COPY.panel.label)),
-  );
+  return panelHeader(dialog(page));
 }
 
 async function open(page: Page): Promise<void> {
-  await test.step("questPanel.open", async () => {
+  await test.step("grimoirePanel.open", async () => {
     await click(trigger(page));
     await expect(closeButton(page)).toBeVisible();
   });
 }
 
 async function close(page: Page): Promise<void> {
-  await test.step("questPanel.close", async () => {
+  await test.step("grimoirePanel.close", async () => {
     const button = closeButton(page);
     await click(button);
     await expect(button).toBeHidden();
@@ -42,7 +44,7 @@ async function show(
   page: Page,
   tab: keyof typeof GRIMOIRE_PANEL_COPY.tabNames,
 ): Promise<void> {
-  await test.step(`questPanel.show ${tab}`, async () => {
+  await test.step(`grimoirePanel.show ${tab}`, async () => {
     const folder = page.getByRole(
       ...named("tab", GRIMOIRE_PANEL_COPY.tabNames[tab]),
     );
@@ -54,10 +56,11 @@ async function show(
 const grimoirePanel: {
   readonly close: typeof close;
   readonly closeButton: typeof closeButton;
+  readonly dialog: typeof dialog;
   readonly header: typeof header;
   readonly open: typeof open;
   readonly show: typeof show;
   readonly trigger: typeof trigger;
-} = { close, closeButton, header, open, show, trigger };
+} = { close, closeButton, dialog, header, open, show, trigger };
 
 export { grimoirePanel };

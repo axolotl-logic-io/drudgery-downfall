@@ -1,6 +1,6 @@
+import { refuseAppError } from "@/actions/shared/refuse-app-error.ts";
 import type { ActionResult } from "@/domain/shared/action-result.ts";
 import type { PinResult } from "@/domain/shared/pins.ts";
-import { refuseAppError } from "./refuse-app-error.ts";
 
 // Runs a pin write for a Server Action: saved unless its pin is missing, with
 // the message of an AppError it throws.

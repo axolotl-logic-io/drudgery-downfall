@@ -1,7 +1,7 @@
-import { swatchLabel } from "../appearance/browser.ts";
 // For the site panel's browser tests: the panel the way the user meets it
-// (open it, choose a theme, close it), and the theme the page has applied. On a wide screen, such as the tests' own laptop, the panel
-// docks over the page; narrower, it is a modal drawer.
+// (open it, choose a theme, close it), and the theme the page has applied.
+// On a wide screen, such as the tests' own laptop, the panel docks over the
+// page; narrower, it is a modal drawer.
 
 import { type Locator, page } from "vitest/browser";
 import { THEME_ATTRIBUTE } from "@/components/features/appearance/theme-choice.ts";
@@ -15,6 +15,7 @@ import {
   shown,
 } from "../../stable/browser.ts";
 import { named } from "../../stable/named.ts";
+import { swatchLabel } from "../appearance/browser.ts";
 
 // The theme on <html>, as the page applies it.
 function appliedTheme(): string | null {
@@ -22,39 +23,39 @@ function appliedTheme(): string | null {
 }
 
 // The button under the header that opens the site panel.
-function panelButton(scope: Pick<Locator, "getByRole"> = page): Locator {
+function trigger(scope: Pick<Locator, "getByRole"> = page): Locator {
   return scope.getByRole(...named("button", SITE_PANEL_COPY.title));
 }
 
-// The open site panel's close button, in the place of panelButton.
+// The open site panel's close button, in the place of trigger.
 function closeButton(): Locator {
   return page.getByRole(...named("button", SITE_PANEL_COPY.close));
 }
 
-function sitePanel(): Locator {
+function dialog(): Locator {
   return page.getByRole(...named("dialog", SITE_PANEL_COPY.title));
 }
 
 // Opens the panel, and waits until it has slid all the way in.
-async function openPanel(): Promise<void> {
-  await click(panelButton());
-  const panel = sitePanel();
+async function open(): Promise<void> {
+  await click(trigger());
+  const panel = dialog();
   await shown(panel);
   await settled(panel, "The site panel");
 }
 
 // Closes the panel, and waits until it has gone: a drawer with Escape, and
 // a docked panel, which Escape leaves open, with its close button.
-async function closePanel(): Promise<void> {
+async function close(): Promise<void> {
   if (page.getByRole("tooltip").query() !== null) {
     await press("{Escape}");
   }
-  if (sitePanel().element().matches(":modal")) {
+  if (dialog().element().matches(":modal")) {
     await press("{Escape}");
   } else {
     await click(closeButton());
   }
-  await gone(sitePanel());
+  await gone(dialog());
 }
 
 // The radio button named name in the panel's group, such as the Theme
@@ -74,13 +75,24 @@ async function choose(group: string, name: string): Promise<void> {
   await checked(radio);
 }
 
-export {
+const sitePanel: {
+  readonly appliedTheme: typeof appliedTheme;
+  readonly choice: typeof choice;
+  readonly choose: typeof choose;
+  readonly close: typeof close;
+  readonly closeButton: typeof closeButton;
+  readonly dialog: typeof dialog;
+  readonly open: typeof open;
+  readonly trigger: typeof trigger;
+} = {
   appliedTheme,
   choice,
   choose,
+  close,
   closeButton,
-  closePanel,
-  openPanel,
-  panelButton,
-  sitePanel,
+  dialog,
+  open,
+  trigger,
 };
+
+export { sitePanel };

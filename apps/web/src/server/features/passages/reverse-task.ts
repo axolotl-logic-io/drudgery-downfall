@@ -1,23 +1,26 @@
-// Puts a list item back as it was before a change
-// (src/server/features/passages/passage-undo.ts), unless what the change
-// saved has changed since. Each reversal is the parts of one statement
-// (saveTaskChange in src/server/features/passages/passage-inverse.ts). Its
-// part named ready or task checks the rows, so a reversal that is refused
-// saves nothing.
-import { type SQL, sql } from "drizzle-orm";
+// Puts a task back as it was before a change
+// (src/server/features/passages/passage-undo.ts), unless what the change saved
+// has changed since. Each reversal is the parts of one statement
+// (saveTaskChange in src/server/features/passages/passage-inverse.ts). Its part
+// named ready or task checks the rows, so a reversal that is refused saves
+// nothing.
+import { getTableColumns, type SQL, sql } from "drizzle-orm";
+import type { PgColumn } from "drizzle-orm/pg-core";
 import {
-  makeRoomAfter,
-  NEXT_ITEM,
-  placeBefore,
-} from "@/server/features/passages/item-places.ts";
-import {
+  asStored,
   flipped,
   type Inverse,
   isSameCadence,
   type SavedRow,
 } from "@/server/features/passages/passage-inverse.ts";
 import { reversedCheckOff } from "@/server/features/passages/reverse-check-off.ts";
+import {
+  makeRoomAfter,
+  NEXT_TASK,
+  placeBefore,
+} from "@/server/features/passages/task-places.ts";
 import { CHECKED_OFF_NOW } from "@/server/shared/db/grimoire-today.ts";
+import { tasks } from "@/server/shared/db/tables/passages.ts";
 
 // How to reverse a change: the inverse that makes it again, as far as it is
 // known before the statement, and the statement's parts.
@@ -26,36 +29,45 @@ interface Reversal {
   readonly parts: SQL;
 }
 
-// An item before and after a change that it was there for.
-interface ItemChange {
+// A task before and after a change that it was there for.
+interface TaskChangeSides {
   readonly before: SavedRow;
   readonly after: SavedRow;
 }
 
-// The saved items as rows, whose columns have the names of SavedRow.
-function savedRows(items: readonly SavedRow[]): SQL {
+// The list_items columns, by the keys of SavedRow.
+const COLUMNS: readonly (readonly [string, PgColumn])[] = Object.entries(
+  asStored(getTableColumns(tasks)),
+);
+
+// One part of a statement for each column, separated by commas.
+function eachColumn(part: (name: string, column: PgColumn) => SQL): SQL {
+  return sql.join(
+    COLUMNS.map(([name, column]) => part(name, column)),
+    sql`, `,
+  );
+}
+
+// The saved tasks as rows, whose columns have the names of SavedRow.
+function savedRows(rows: readonly SavedRow[]): SQL {
   return sql`
-    jsonb_to_recordset(${JSON.stringify(items)}::jsonb) as saved (
-      id uuid, "questId" uuid, "listId" uuid, position integer, text text,
-      "taskNumber" integer, "checkedOff" boolean, "checkedOffOn" date,
-      recurring boolean, cadence text, "createdAt" timestamptz,
-      "movedAt" timestamptz, "recurringSince" timestamptz
-    )
+    jsonb_to_recordset(${JSON.stringify(rows)}::jsonb) as saved (${eachColumn(
+      (name, column) =>
+        sql`${sql.identifier(name)} ${sql.raw(column.getSQLType())}`,
+    )})
   `;
 }
 
-// The insert of the saved items that from gives as rows named saved, each at
+// The insert of the saved tasks that from gives as rows named saved, each at
 // its position.
 function reinserted(from: SQL, position: SQL): SQL {
   return sql`
-    insert into list_items (
-      id, quest_id, list_id, position, text, task_number, checked_off,
-      checked_off_on, recurring, cadence, created_at, moved_at, recurring_since
-    )
-    select
-      id, "questId", "listId", ${position}, text, "taskNumber", "checkedOff",
-      "checkedOffOn", recurring, cadence, "createdAt", "movedAt",
-      "recurringSince"
+    insert into list_items (${eachColumn(
+      (_, column) => sql`${sql.identifier(column.name)}`,
+    )})
+    select ${eachColumn((name) =>
+      name === "position" ? position : sql`saved.${sql.identifier(name)}`,
+    )}
     from ${from}
   `;
 }
@@ -71,30 +83,30 @@ const IS_AS_SAVED: SQL = sql`(
   and list_items.cadence = saved.cadence
 )`;
 
-// The item in the change's quest, for a where clause on list_items.
-function isItem({ id }: SavedRow): SQL {
+// The task in the change's grimoire, for a where clause on list_items.
+function isTask({ id }: SavedRow): SQL {
   return sql`(
     list_items.id = ${id}
-    and list_items.quest_id = (select id from open_quest)
+    and list_items.quest_id = (select id from open_grimoire)
   )`;
 }
 
-// Puts back an item that isn't there: before the item that followed it, if
-// that is still in the list, or at the end.
-function restoredItem(before: SavedRow, neighbour: string | undefined): SQL {
-  const listId = sql`(select list_id from ready)`;
-  const { anchor, position } = placeBefore(listId, neighbour);
+// Puts back a task that isn't there: before the task that followed it, if that
+// is still in the passage, or at the end.
+function restoredTask(before: SavedRow, neighbour: string | undefined): SQL {
+  const passageId = sql`(select list_id from ready)`;
+  const { anchor, position } = placeBefore(passageId, neighbour);
   return sql`
     ready as (
       select id as list_id from lists
-      where id = ${before.listId} and quest_id = (select id from open_quest)
+      where id = ${before.listId} and quest_id = (select id from open_grimoire)
         and not exists (select from list_items where id = ${before.id})
     ),
     ${anchor},
     moved as (
       update list_items set position = list_items.position + 1
       from anchor
-      where list_items.list_id = ${listId}
+      where list_items.list_id = ${passageId}
         and list_items.position >= anchor.position
     ),
     task as (
@@ -107,15 +119,15 @@ function restoredItem(before: SavedRow, neighbour: string | undefined): SQL {
   `;
 }
 
-// Removes an item that is still as the change saved it.
-function removedItem(after: SavedRow): SQL {
+// Removes a task that is still as the change saved it.
+function removedTask(after: SavedRow): SQL {
   return sql`
     task as (
       delete from list_items
       using ${savedRows([after])}
-      where ${isItem(after)} and ${IS_AS_SAVED}
+      where ${isTask(after)} and ${IS_AS_SAVED}
       returning jsonb_strip_nulls(
-        jsonb_build_object('neighbour', ${NEXT_ITEM})
+        jsonb_build_object('neighbour', ${NEXT_TASK})
       ) as saved
     )
   `;
@@ -124,7 +136,7 @@ function removedItem(after: SavedRow): SQL {
 // Reverses only the fields that still have the values the edit saved. The
 // inverse then holds what this left, which also limits the next reversal to
 // the fields it reversed.
-function unedited({ before, after }: ItemChange): SQL {
+function unedited({ before, after }: TaskChangeSides): SQL {
   const isTextChanged = before.text !== after.text;
   const isRepeatChanged = !isSameCadence(before, after);
   const since = after.recurringSince?.toISOString() ?? null;
@@ -148,7 +160,7 @@ function unedited({ before, after }: ItemChange): SQL {
             and cadence = ${after.cadence}
             and date_trunc('milliseconds', recurring_since)
               is not distinct from ${since}::timestamptz as is_repeat_as_saved
-        from list_items where ${isItem(after)}
+        from list_items where ${isTask(after)}
       ) as current
     ),
     task as (
@@ -173,24 +185,24 @@ function unedited({ before, after }: ItemChange): SQL {
   `;
 }
 
-// The item, if it still has the text and the list that a split left it.
-function splitItem(after: SavedRow): SQL {
+// The task, if it still has the text and the passage that a split left it.
+function splitTask(after: SavedRow): SQL {
   return sql`
     select id, list_id, position from list_items
-    where ${isItem(after)}
+    where ${isTask(after)}
       and text = ${after.text} and list_id = ${after.listId}
   `;
 }
 
-// Gives a split item its text back and removes the parts that the split
-// added, if all of them are still as it saved them.
+// Gives a split task its text back and removes the parts that the split added,
+// if all of them are still as it saved them.
 function unsplit(
-  { before, after }: ItemChange,
+  { before, after }: TaskChangeSides,
   added: readonly SavedRow[],
 ): SQL {
   return sql`
     ready as (
-      select id from (${splitItem(after)}) as item
+      select id from (${splitTask(after)}) as split_task
       where not exists (
         select from ${savedRows(added)}
         where not exists (
@@ -212,9 +224,9 @@ function unsplit(
   `;
 }
 
-// Splits the item again, with the same parts right after it.
+// Splits the task again, with the same parts right after it.
 function splitAgain(
-  { before, after }: ItemChange,
+  { before, after }: TaskChangeSides,
   added: readonly SavedRow[],
 ): SQL {
   const place = sql`
@@ -224,14 +236,17 @@ function splitAgain(
   const parts = sql`(select saved.*, ${place} as place
     from ${savedRows(added)} cross join ready) as saved`;
   return sql`
-    ready as (${splitItem(after)}),
+    ready as (${splitTask(after)}),
     moved as (${makeRoomAfter(before.text, added.length)}),
     restored as (${reinserted(parts, sql`place`)}),
     task as (select '{}'::jsonb as saved from ready)
   `;
 }
 
-function changedBack(inverse: Inverse, change: ItemChange): SQL | undefined {
+function changedBack(
+  inverse: Inverse,
+  change: TaskChangeSides,
+): SQL | undefined {
   const { kind, redo, added = [] } = inverse;
   if (kind === "edit") {
     return unedited(change);
@@ -265,11 +280,11 @@ function reversalOf(inverse: Inverse): Reversal | undefined {
   if (before !== undefined) {
     return {
       inverse: flipped(inverse),
-      parts: restoredItem(before, neighbour),
+      parts: restoredTask(before, neighbour),
     };
   }
   if (after !== undefined) {
-    return { inverse: flipped(inverse), parts: removedItem(after) };
+    return { inverse: flipped(inverse), parts: removedTask(after) };
   }
   return undefined;
 }

@@ -17,6 +17,9 @@ import { Button } from "@/components/base/button.tsx";
 import { buttonAppearance } from "@/components/base/button-appearance.ts";
 import { CheckSquare } from "@/components/base/check-square.tsx";
 import { Icon } from "@/components/base/icon.tsx";
+import { POPUP_SURFACE } from "@/components/base/popup-classes.ts";
+import { SectionLabel } from "@/components/base/section-label.tsx";
+import { modalDrawerOf } from "@/hooks/shared/use-dialog-portal.ts";
 
 function menuRow(tone?: "danger"): string {
   return buttonAppearance({
@@ -28,7 +31,7 @@ function menuRow(tone?: "danger"): string {
 
 // A row's actions: a ⋯ button, named label, that opens a menu of them,
 // under heading when given. triggerRef reaches the button, and
-// onCloseAutoFocus may keep focus from returning to it as the menu closes,
+// finalFocus may keep focus from returning to it as the menu closes,
 // such as when an action opens a dialog.
 function ActionsMenu({
   label,
@@ -36,10 +39,10 @@ function ActionsMenu({
   disabled = false,
   triggerRef,
   trigger,
-  menu = "actions",
+  variant = "actions",
   align = "end",
   selection,
-  onCloseAutoFocus,
+  finalFocus,
   portal = false,
   children,
 }: {
@@ -48,10 +51,10 @@ function ActionsMenu({
   readonly disabled?: boolean;
   readonly triggerRef?: Ref<HTMLButtonElement>;
   readonly trigger?: ReactElement | undefined;
-  readonly menu?: "actions" | "picker";
+  readonly variant?: "actions" | "picker";
   readonly align?: "start" | "end";
   readonly selection?: string;
-  readonly onCloseAutoFocus?: Menu.Popup.Props["finalFocus"];
+  readonly finalFocus?: Menu.Popup.Props["finalFocus"];
   readonly portal?: boolean;
   readonly children: ReactNode;
 }): JSX.Element {
@@ -63,7 +66,7 @@ function ActionsMenu({
     );
   let position = "z-(--z-notification) min-w-40";
   let hostLayer = "fixed z-(--z-notification)";
-  if (menu === "picker") {
+  if (variant === "picker") {
     position = "z-(--z-popover) min-w-48 max-w-[calc(100dvi-2rem)]";
     hostLayer = "fixed z-(--z-popover)";
   }
@@ -71,10 +74,7 @@ function ActionsMenu({
   const [container, setContainer] = useState<HTMLElement>();
   const popup = (
     <Menu.Positioner align={align} className={position} positionMethod="fixed">
-      <Menu.Popup
-        className="rounded-action border border-line bg-action-paper p-1 shadow-raised"
-        finalFocus={onCloseAutoFocus}
-      >
+      <Menu.Popup className={POPUP_SURFACE} finalFocus={finalFocus}>
         {heading !== undefined && <MenuHeading>{heading}</MenuHeading>}
         {choices}
       </Menu.Popup>
@@ -91,11 +91,7 @@ function ActionsMenu({
           dialog?.getAttribute("data-surface") === "dialog"
             ? dialog.closest<HTMLElement>("[data-base-ui-portal]")
             : undefined;
-        setContainer(
-          dialogPortal ??
-            anchor?.closest<HTMLElement>("dialog:modal") ??
-            undefined,
-        );
+        setContainer(dialogPortal ?? modalDrawerOf(anchor));
       }
     },
     [],
@@ -136,8 +132,8 @@ function MenuHeading({
   readonly children: ReactNode;
 }): JSX.Element {
   return (
-    <div className="px-3 pt-2 pb-1 font-heading text-xs font-semibold tracking-widest text-rubric uppercase">
-      {children}
+    <div className="px-3 pt-2 pb-1">
+      <SectionLabel>{children}</SectionLabel>
     </div>
   );
 }
@@ -158,7 +154,7 @@ function MenuAction({
   readonly onSelect: () => void;
   readonly disabled?: boolean;
   readonly label?: string;
-  // A value makes this a radio choice inside a MenuRadioGroup.
+  // A value makes this a radio choice in a menu that has a selection.
   readonly value?: string | undefined;
 }): JSX.Element {
   const ink = tone === "danger" ? "text-danger" : "text-primary";
@@ -244,7 +240,7 @@ function MenuLink({
 }
 
 function MenuSeparator(): JSX.Element {
-  return <Menu.Separator className="my-1 border-t border-line/40" />;
+  return <Menu.Separator className="my-1 border-t border-line-row" />;
 }
 
 export {

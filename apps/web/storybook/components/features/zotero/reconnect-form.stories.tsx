@@ -4,15 +4,14 @@ import { connectZoteroAction } from "@/actions/features/zotero/zotero-setup-acti
 import { ReconnectForm } from "@/components/features/zotero/reconnect-form.tsx";
 import { ZOTERO_COPY } from "@/copy/features/zotero/zotero.ts";
 import preview from "../../../../.storybook/preview.tsx";
-import { POPULATED_ZOTERO, QUEST_ID } from "../../../fixtures/zotero.ts";
+import { GRIMOIRE, POPULATED_ZOTERO } from "../../../fixtures/zotero.ts";
 
 // The button that sends a passage's owner to Zotero to connect again.
 const meta = preview.meta({
   component: ReconnectForm,
-  tags: ["autodocs"],
   args: {
-    questId: QUEST_ID,
-    section: POPULATED_ZOTERO.list.id,
+    grimoireId: GRIMOIRE,
+    section: POPULATED_ZOTERO.passage.id,
     label: ZOTERO_COPY.setup.connect,
   },
 });

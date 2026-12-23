@@ -13,7 +13,7 @@ import { click, open as openPage } from "../support/stable/playwright.ts";
 // inline scripts back.
 const SCRIPT_CHUNK = /\/_next\/static\/chunks\/[^?]+\.js(?:\?|$)/u;
 
-test.describe("use_case_new_grimoire", () => {
+test.describe("the Grimoires page while its scripts load", () => {
   test("the New grimoire dialog opens on the first click after its scripts arrive", {
     tag: "@feedback-recovery",
   }, async ({ account, holdRequests, page }) => {

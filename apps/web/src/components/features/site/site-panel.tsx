@@ -14,6 +14,7 @@ import { PanelRule } from "@/components/base/panel-section.tsx";
 import { slideFromNow } from "@/components/base/panel-slide.ts";
 import { SidePanel } from "@/components/base/side-panel.tsx";
 import { AppearanceChoices } from "@/components/features/appearance/appearance-choices.tsx";
+import { CREDITS_PATH } from "@/constants/shared/routes.ts";
 import { CREDITS_COPY } from "@/copy/features/site/credits.ts";
 import { SITE_PANEL_COPY } from "@/copy/shared/site.ts";
 import { usePanelLocation } from "@/hooks/shared/use-panel-location.ts";
@@ -61,7 +62,7 @@ function PanelLink({
 }): JSX.Element {
   return (
     <Link
-      className="flex min-h-target items-center gap-2 rounded-action px-2 text-action-ink hover:bg-field hover:underline hover:underline-offset-4 focus-visible:bg-field focus-visible:text-action-ink focus-visible:outline-dashed"
+      className="flex min-h-target items-center gap-2 rounded-action px-2 text-action-ink hover:bg-field hover:underline hover:underline-offset-4 focus-visible:bg-field focus-visible:text-action-ink"
       href={href}
       onClick={closeOnFollow}
     >
@@ -159,7 +160,7 @@ function SitePanelShell({
       <PanelRule />
       <AppearanceChoices />
       <PanelRule />
-      <PanelLink href="/credits">{CREDITS_COPY.panelLink}</PanelLink>
+      <PanelLink href={CREDITS_PATH}>{CREDITS_COPY.panelLink}</PanelLink>
     </SidePanel>
   );
 }

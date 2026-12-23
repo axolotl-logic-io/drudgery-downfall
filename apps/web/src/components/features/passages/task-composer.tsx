@@ -21,21 +21,22 @@ import { FormDialog } from "@/components/base/form-dialog.tsx";
 import { Alert, FormStatus } from "@/components/base/form-message.tsx";
 import { Stack } from "@/components/base/stack.tsx";
 import { CadenceMenu } from "@/components/features/passages/cadence-menu.tsx";
-import type { EditorOptions } from "@/components/features/passages/editable-list-contract.ts";
+import type { EditorOptions } from "@/components/features/passages/editor-options.ts";
 import type {
   Refuse,
   TaskDraft,
 } from "@/components/features/passages/task-draft.ts";
 import type { Cadence } from "@/domain/features/streaks/streaks.ts";
+import { useOneSave } from "@/hooks/features/passages/use-one-save.ts";
 
 interface ComposerProps {
   readonly field: Pick<
     ComponentProps<typeof TextField>,
-    "label" | "hint" | "placeholder" | "maxLength"
+    "label" | "hint" | "placeholder"
   >;
   readonly initial?: string;
   readonly validate: EditorOptions["validate"];
-  readonly save: (draft: TaskDraft, refuse: Refuse) => Promise<boolean>;
+  readonly onSave: (draft: TaskDraft, refuse: Refuse) => Promise<boolean>;
   readonly defaultCadence?: Cadence | undefined;
   readonly offerCadence?: boolean;
   readonly blocked?: boolean;
@@ -46,12 +47,12 @@ interface ComposerProps {
 interface ComposerDialog
   extends Pick<
     ComponentProps<typeof FormDialog>,
-    "title" | "closeLabel" | "trigger" | "onCloseAutoFocus"
+    "title" | "closeLabel" | "trigger" | "finalFocus"
   > {
   readonly initiallyOpen?: boolean;
   readonly cancelLabel: string;
   readonly submitLabel: string;
-  readonly pending?: string;
+  readonly busyLabel?: string;
 }
 
 type TaskComposerProps = ComposerProps &
@@ -69,25 +70,24 @@ type TaskComposerProps = ComposerProps &
 function RepeatTaskForm({
   busy,
   repeat,
-  send,
+  onSubmit,
   body,
   problem,
 }: {
   readonly busy: boolean;
   readonly repeat: { readonly save: string; readonly saving: string };
-  readonly send: (event: SubmitEvent<HTMLFormElement>) => void;
+  readonly onSubmit: (event: SubmitEvent<HTMLFormElement>) => void;
   readonly body: ReactNode;
   readonly problem: string | undefined;
 }): JSX.Element {
   return (
     <>
-      <Stack as="form" gap={3} noValidate={true} onSubmit={send}>
+      <Stack as="form" gap={3} noValidate={true} onSubmit={onSubmit}>
         {body}
         <div className="flex flex-wrap gap-2">
           <Button
             busy={busy}
             className="grid grid-cols-quick-add-action before:col-start-1 before:row-start-1"
-            disabled={busy}
             type="submit"
           >
             <span
@@ -117,7 +117,7 @@ function TaskComposer({
   field,
   initial = "",
   validate,
-  save,
+  onSave,
   defaultCadence,
   offerCadence,
   blocked = false,
@@ -131,8 +131,7 @@ function TaskComposer({
   const [invalid, setInvalid] = useState<string | undefined>(undefined);
   const [problem, setProblem] = useState<string | undefined>(undefined);
   const [cadence, setCadence] = useState(defaultCadence);
-  const [saving, setSaving] = useState(false);
-  const savingRef = useRef<boolean>(false);
+  const { saving, sendOne } = useOneSave();
   const inputRef = useRef<HTMLInputElement>(null);
   const busy = blocked === true || saving;
 
@@ -146,12 +145,12 @@ function TaskComposer({
     setProblem(undefined);
   }
   function changeOpen(shouldOpen: boolean): void {
-    if (savingRef.current) {
+    if (saving) {
       return;
     }
     setOpen(shouldOpen);
   }
-  const closeFocus = dialog?.onCloseAutoFocus;
+  const closeFocus = dialog?.finalFocus;
   function reset(): boolean | HTMLElement {
     setText(initial);
     setInvalid(undefined);
@@ -169,7 +168,7 @@ function TaskComposer({
   const isRepeatForm = dialog === undefined;
   function send(event: SubmitEvent<HTMLFormElement>): void {
     event.preventDefault();
-    if (busy === true || savingRef.current) {
+    if (busy === true) {
       return;
     }
     const checked = validate(text);
@@ -181,13 +180,14 @@ function TaskComposer({
     setInvalid(undefined);
     setProblem(undefined);
 
-    savingRef.current = true;
-    setSaving(true);
     if (isRepeatForm) {
       focusText();
       setText("");
     }
-    function finish(wasSaved: boolean): void {
+    function finish(wasSaved: boolean | undefined): void {
+      if (wasSaved === undefined) {
+        return;
+      }
       if (wasSaved) {
         setOpen(false);
       } else if (isRepeatForm) {
@@ -196,16 +196,9 @@ function TaskComposer({
         focusText();
       }
     }
-    function settle(): void {
-      savingRef.current = false;
-      setSaving(false);
-    }
     const draft = { text: checked.text, cadence };
     reportAsyncEventFailure(
-      Promise.resolve()
-        .then(() => save(draft, setProblem))
-        .then(finish)
-        .finally(settle),
+      sendOne(() => onSave(draft, setProblem)).then(finish),
     );
   }
 
@@ -240,7 +233,7 @@ function TaskComposer({
       <RepeatTaskForm
         busy={busy}
         repeat={repeat}
-        send={send}
+        onSubmit={send}
         body={body}
         problem={problem}
       />
@@ -255,20 +248,20 @@ function TaskComposer({
       trigger={dialog.trigger}
       open={open}
       onOpenChange={changeOpen}
-      onOpenAutoFocus={opened}
-      onCloseAutoFocus={reset}
+      initialFocus={opened}
+      finalFocus={reset}
     >
       <form className="grid min-w-0 gap-3" noValidate={true} onSubmit={send}>
         {body}
         {problem !== undefined && <Alert>{problem}</Alert>}
-        {dialog.pending !== undefined && (
+        {dialog.busyLabel !== undefined && (
           <FormStatus icon="more">
-            {saving === true && dialog.pending}
+            {saving === true && dialog.busyLabel}
           </FormStatus>
         )}
         <DialogActions>
           <DialogCancel disabled={saving}>{dialog.cancelLabel}</DialogCancel>
-          <Button busy={busy} disabled={busy} type="submit">
+          <Button busy={busy} type="submit">
             {dialog.submitLabel}
           </Button>
         </DialogActions>

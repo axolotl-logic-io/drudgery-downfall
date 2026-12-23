@@ -30,7 +30,7 @@
   "files": {
     "ignoreUnknown": true,
     // apps/web/biome.jsonc narrows this for the site.
-    "includes": ["**", "!**/AGENTS.md"]
+    "includes": ["**"]
   },
   "formatter": {
     "enabled": true,

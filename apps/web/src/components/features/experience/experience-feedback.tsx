@@ -166,7 +166,7 @@ function ExperienceFeedback({
       {children}
       <div
         aria-label={EXPERIENCE_COPY.heading}
-        className="pointer-events-none fixed inset-x-1.5 top-trail-feedback z-(--z-notification) flex justify-end sm:inset-x-(--header-gutter) lg:quest-panel-open:end-quest-feedback"
+        className="pointer-events-none fixed inset-x-1.5 top-trail-feedback z-(--z-notification) flex justify-end sm:inset-x-(--header-gutter) lg:grimoire-panel-open:end-grimoire-feedback"
         role="status"
       >
         {gain !== undefined && (
@@ -174,7 +174,7 @@ function ExperienceFeedback({
             key={gain.revision}
             announce={false}
             icon="sparkle"
-            layout="banner"
+            variant="banner"
           >
             {gain.experience > 0 && (
               <span className="flex items-start gap-0.5 text-experience sm:gap-2">
@@ -202,7 +202,7 @@ function ExperienceFeedback({
                 key={monster.id}
               >
                 <MonsterArt
-                  layout="feedback"
+                  variant="feedback"
                   label={monster.name}
                   monster={monster}
                 />
@@ -214,7 +214,7 @@ function ExperienceFeedback({
                 className="inline-flex items-center gap-1 text-experience"
                 key={monster.id}
               >
-                <MonsterArt layout="feedback" monster={monster} />
+                <MonsterArt variant="feedback" monster={monster} />
                 {EXPERIENCE_COPY.slew(monster.name)}
               </span>
             ))}

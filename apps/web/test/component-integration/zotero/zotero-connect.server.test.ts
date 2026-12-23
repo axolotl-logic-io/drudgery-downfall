@@ -1,7 +1,7 @@
-// Connecting Zotero and adding List passages from it, against the test
+// Connecting Zotero and adding passages from it, against the test
 // database and the run's fake Zotero (test/support/zotero/fake-zotero.ts).
 import { describe, expect, test } from "vitest";
-import { listQuickAddGrimoires } from "@/actions/features/passages/quick-add-actions.ts";
+import { listQuickAddGrimoiresAction } from "@/actions/features/quick-add/quick-add-actions.ts";
 import { GET as zoteroCallback } from "@/app/api/zotero/callback/route.ts";
 import { HTTP_STATUS } from "@/constants/shared/http-status.ts";
 import { PASSAGE_ID } from "@/domain/features/passages/passage.ts";
@@ -38,8 +38,8 @@ import { entriesOf, THREE_BOOKS } from "./zotero-sync-test-kit.ts";
 const SITE = "http://localhost:3494";
 const ITEM_PAGE = /\/items\/[A-Z0-9]{8}$/u;
 
-describe("connecting Zotero and adding a List passage", () => {
-  test("use_case_connect_zotero", async () => {
+describe("connecting Zotero and adding a Zotero List passage", () => {
+  test("declining connects nothing, accepting lists the account's collections, and reconnecting or disconnecting revokes the earlier key", async () => {
     const owner = await testUser();
     const username = zoteroUsername();
 
@@ -50,7 +50,7 @@ describe("connecting Zotero and adding a List passage", () => {
     // Declining on Zotero's page returns to setup, which offers Connect again.
     const started = await beginZoteroConnection(owner.id, {
       origin: SITE,
-      returnTo: "/grimoires/a-quest?section=zotero",
+      returnTo: "/grimoires/a-grimoire?section=zotero",
     });
     requireTestCondition(started.kind === "authorize", started.kind);
     const declined = await answerZoteroAuthorization(
@@ -70,7 +70,7 @@ describe("connecting Zotero and adding a List passage", () => {
 
     const returned = new URL(back.headers.get("location") ?? "");
 
-    expect(returned.pathname).toBe("/grimoires/a-quest");
+    expect(returned.pathname).toBe("/grimoires/a-grimoire");
     expect(returned.searchParams.get("section")).toBe("zotero");
     expect(returned.searchParams.get("zotero")).toBe("failed");
     await expect(readZoteroKey(owner.id)).resolves.toBeUndefined();
@@ -151,18 +151,18 @@ describe("connecting Zotero and adding a List passage", () => {
     expect((await fetch(wider)).status).toBe(HTTP_STATUS.internalServerError);
   });
 
-  test("use_case_create_zotero_list_passage", async () => {
+  test("a collection becomes a passage of its works in Works Cited order, which takes no tasks and stays out of Quick Add", async () => {
     const owner = await testUser();
-    const quest = await zoteroGrimoire(owner, {
+    const grimoire = await zoteroGrimoire(owner, {
       items: [
         ...THREE_BOOKS,
         { bib: "A note", itemType: "note" },
         { bib: "An attachment", itemType: "attachment" },
       ],
     });
-    const zotero = await zoteroPassageOf(owner, quest);
+    const zotero = await zoteroPassageOf(owner, grimoire);
 
-    expect(zotero.list).toMatchObject({
+    expect(zotero.passage).toMatchObject({
       name: "Reading",
       type: "zotero-collection",
     });
@@ -182,34 +182,44 @@ describe("connecting Zotero and adding a List passage", () => {
       unavailable: undefined,
     });
 
-    const passages = await readPassages(owner.id, quest.questId);
+    const passages = await readPassages(owner.id, grimoire.grimoireId);
 
-    expect(passages.at(-1)?.id).toBe(quest.listId);
+    expect(passages.at(-1)?.id).toBe(grimoire.passageId);
 
-    // The list takes no new tasks and stays out of Quick Add.
+    // The passage takes no new tasks and stays out of Quick Add.
     expect(
       (
-        await writePassageContents(owner.id, quest.questId, quest.listId, {
-          kind: "add",
-          text: "A new task",
-        })
-      ).result,
+        await writePassageContents(
+          owner.id,
+          grimoire.grimoireId,
+          grimoire.passageId,
+          {
+            kind: "add",
+            text: "A new task",
+          },
+        )
+      ).kind,
     ).toBe("missing");
 
     await signIn(owner);
-    const [target] = (await listQuickAddGrimoires()).filter(
-      ({ id }) => id === quest.questId,
+    const listed = await listQuickAddGrimoiresAction();
+    requireTestCondition(listed.kind === "saved", listed.kind);
+    const target = listed.grimoires.find(
+      ({ id }) => id === grimoire.grimoireId,
     );
 
     requireTestCondition(
       target !== undefined,
-      "Quest is missing from Quick Add",
+      "Grimoire is missing from Quick Add",
     );
 
-    expect(target.passages.map(({ id }) => id)).not.toContain(quest.listId);
+    expect(target.passages.map(({ id }) => id)).not.toContain(
+      grimoire.passageId,
+    );
 
-    // An empty collection makes an empty list; a subcollection its own list.
-    const { username } = quest;
+    // An empty collection makes an empty passage; a subcollection its own
+    // passage.
+    const { username } = grimoire;
     const empty = await steerZotero(username, {
       kind: "add-collection",
       name: "Later",
@@ -217,7 +227,7 @@ describe("connecting Zotero and adding a List passage", () => {
     const nested = await steerZotero(username, {
       kind: "add-collection",
       name: "Chapter 1",
-      parent: quest.collectionKey,
+      parent: grimoire.collectionKey,
     });
     await steerZotero(username, {
       kind: "add-item",
@@ -227,18 +237,18 @@ describe("connecting Zotero and adding a List passage", () => {
       },
     });
     const emptyPassage = PASSAGE_ID.parse(
-      await importZoteroCollection(owner.id, quest.questId, {
+      await importZoteroCollection(owner.id, grimoire.grimoireId, {
         collectionKey: empty,
         checkable: true,
       }),
     );
     const nestedPassage = PASSAGE_ID.parse(
-      await importZoteroCollection(owner.id, quest.questId, {
+      await importZoteroCollection(owner.id, grimoire.grimoireId, {
         collectionKey: nested,
         checkable: false,
       }),
     );
-    const [, , ...added] = await readPassages(owner.id, quest.questId);
+    const [, , ...added] = await readPassages(owner.id, grimoire.grimoireId);
 
     expect(added.map(({ name }) => name)).toStrictEqual([
       "Reading",
@@ -248,27 +258,27 @@ describe("connecting Zotero and adding a List passage", () => {
     expect(
       entriesOf(
         await zoteroPassageOf(owner, {
-          questId: quest.questId,
-          listId: nestedPassage,
+          grimoireId: grimoire.grimoireId,
+          passageId: nestedPassage,
         }),
       ),
     ).toStrictEqual(["Baldwin, James. Giovanni's Room. Example Press, 2020."]);
     await expect(
       zoteroPassageOf(owner, {
-        questId: quest.questId,
-        listId: emptyPassage,
+        grimoireId: grimoire.grimoireId,
+        passageId: emptyPassage,
       }),
     ).resolves.toMatchObject({ checkable: true, references: [] });
 
     // A missing collection adds nothing.
     await expect(
-      importZoteroCollection(owner.id, quest.questId, {
+      importZoteroCollection(owner.id, grimoire.grimoireId, {
         collectionKey: "ZZZZZZZZ",
         checkable: false,
       }),
     ).resolves.toBe("collection-missing");
-    await expect(readPassages(owner.id, quest.questId)).resolves.toHaveLength(
-      passages.length + 2,
-    );
+    await expect(
+      readPassages(owner.id, grimoire.grimoireId),
+    ).resolves.toHaveLength(passages.length + 2);
   });
 });

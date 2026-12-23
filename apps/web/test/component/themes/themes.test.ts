@@ -1,50 +1,38 @@
 import { describe, expect, test } from "vitest";
 import {
   THEME_ATTRIBUTE,
-  TIMER_FACE_ATTRIBUTE,
   themeAttributes,
 } from "@/components/features/appearance/theme-choice.ts";
 import { findTheme } from "@/components/features/appearance/themes.ts";
 
-describe("use_case_choose_theme", () => {
+describe("theme choices", () => {
   test.for([
-    ["soot-brass", "soot-brass"],
-    ["ivory-vellum", "ivory-vellum"],
-    ["espresso-leather", "espresso-leather"],
+    ["light", "light"],
+    ["dark", "dark"],
+    // Names saved before the themes became Light and Dark.
+    ["ivory-vellum", "light"],
+    ["soot-brass", "dark"],
+    ["espresso-leather", "dark"],
     ["parchment.light", undefined],
     ["parchment.soot-brass", undefined],
-    ["dark", undefined],
     ["unknown", undefined],
     [undefined, undefined],
   ] as const)("a cookie or Timer link naming %s shows %s", ([saved, theme]) => {
     expect(findTheme(saved)).toBe(theme);
   });
 
-  test.for([
-    ["ivory-vellum", "hourglass"],
-    ["soot-brass", "dial"],
-    ["espresso-leather", "dial"],
-  ] as const)(
-    "theme attributes for %s declare a %s timer face",
-    ([theme, face]) => {
-      expect(themeAttributes(theme)).toStrictEqual({
-        [THEME_ATTRIBUTE]: theme,
-        [TIMER_FACE_ATTRIBUTE]: face,
-      });
-    },
-  );
+  test("a Timer link's theme shows while the preferred theme is kept", () => {
+    expect(themeAttributes("light", "dark")).toStrictEqual({
+      [THEME_ATTRIBUTE]: "dark",
+      "data-preferred-theme": "light",
+    });
+  });
 
-  test.for([
-    ["ivory-vellum", "soot-brass", "dial"],
-    ["espresso-leather", "ivory-vellum", "hourglass"],
-  ] as const)(
-    "a Timer link override from %s to %s uses the override's %s face while keeping the preferred theme",
-    ([preferred, override, face]) => {
-      expect(themeAttributes(preferred, override)).toStrictEqual({
-        [THEME_ATTRIBUTE]: override,
-        [TIMER_FACE_ATTRIBUTE]: face,
-        "data-preferred-theme": preferred,
-      });
-    },
-  );
+  test("a document with no saved theme names none, so it follows the device", () => {
+    expect(themeAttributes(undefined)).toStrictEqual({});
+    expect(themeAttributes(undefined, "dark")).toStrictEqual({
+      [THEME_ATTRIBUTE]: "dark",
+      "data-preferred-theme": "device",
+    });
+  });
 });

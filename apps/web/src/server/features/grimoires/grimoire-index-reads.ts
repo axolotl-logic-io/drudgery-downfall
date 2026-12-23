@@ -3,6 +3,7 @@
 // their invitations.
 import { and, desc, eq, isNotNull, not, type SQL, sql } from "drizzle-orm";
 import { alias, QueryBuilder } from "drizzle-orm/pg-core";
+import { DEFAULT_TIME_ZONE } from "@/constants/features/accounts/accounts.ts";
 import type { GrimoireEntry } from "@/domain/features/grimoires/grimoire-entry.ts";
 import type { GrimoirePin } from "@/domain/features/grimoires/grimoire-pin.ts";
 import type { PendingGrimoire } from "@/domain/features/grimoires/membership.ts";
@@ -13,6 +14,10 @@ import {
   folioColumn,
 } from "@/server/features/grimoires/folio-columns.ts";
 import {
+  type Folio,
+  toFolio,
+} from "@/server/features/grimoires/folio-reads.ts";
+import {
   lastActive,
   OUTER_GRIMOIRE,
 } from "@/server/features/grimoires/grimoire-activity.ts";
@@ -21,10 +26,6 @@ import {
   toGrimoire,
 } from "@/server/features/grimoires/grimoire-reads.ts";
 import { SHARING_COLUMNS } from "@/server/features/grimoires/grimoire-sharing.ts";
-import {
-  type Folio,
-  toFolio,
-} from "@/server/features/grimoires/passage-summary-reads.ts";
 import {
   type PendingRows,
   pendingColumn,
@@ -47,14 +48,14 @@ import {
 } from "@/server/shared/db/owner-scope.ts";
 import { readWhen } from "@/server/shared/db/read-rows.ts";
 import { grimoirePins } from "@/server/shared/db/tables/grimoire-pins.ts";
-import { quests } from "@/server/shared/db/tables/grimoires.ts";
+import { grimoires } from "@/server/shared/db/tables/grimoires.ts";
 import { passages, tasks } from "@/server/shared/db/tables/passages.ts";
 import { users } from "@/server/shared/db/tables/users.ts";
 import { withAppErrors } from "@/server/shared/errors/to-app-error.ts";
 
 interface IndexRow {
-  // Null in the only row of a user with no open quest.
-  readonly quest:
+  // Null in the only row of a user with no open grimoire.
+  readonly grimoire:
     | (Parameters<typeof toGrimoire>[1] & {
         readonly lastActive: Date;
         readonly openTasks: number;
@@ -68,6 +69,7 @@ interface IndexRow {
     readonly shownPassageIds: readonly PassageId[] | null;
     readonly folio: FolioRow;
   } | null;
+  readonly timeZone: string;
   // The user's invitations, in the first row only.
   readonly pending: PendingRows | null;
 }
@@ -78,24 +80,26 @@ interface PinnedGrimoire {
 }
 
 interface GrimoireIndex {
-  // Every quest open to the user, newest activity first.
+  // Every grimoire open to the user, newest activity first.
   readonly entries: readonly GrimoireEntry[];
-  // The user's Active pins, in order.
+  // The user's time zone, for dates that are theirs rather than a grimoire's.
+  readonly timeZone: string;
+  // The user's pins of grimoires that aren't deleted, in order.
   readonly pinned: readonly PinnedGrimoire[];
-  // The quests the user is invited to, newest invitation first.
+  // The grimoires the user is invited to, newest invitation first.
   readonly pending: readonly PendingGrimoire[];
 }
 
-// The tasks not checked off on the quest's date.
+// The tasks not checked off on the grimoire's date.
 function countOpenTasks(user: UserId): SQL<number> {
   const today = dateInTimeZone(databaseInstant(), sql`${users.timeZone}`);
   const open = getDb()
     .select({ count: sql`count(*)` })
     .from(tasks)
-    .innerJoin(passages, eq(passages.id, tasks.listId))
+    .innerJoin(passages, eq(passages.id, tasks.passageId))
     .where(
       and(
-        sql`${tasks.questId} = ${OUTER_GRIMOIRE}`,
+        sql`${tasks.grimoireId} = ${OUTER_GRIMOIRE}`,
         taskOpenTo(user),
         passageOpenTo(user),
         eq(passages.type, "task"),
@@ -110,7 +114,7 @@ function countPassages(user: UserId): SQL<number> {
     .select({ count: sql`count(*)` })
     .from(passages)
     .where(
-      and(sql`${passages.questId} = ${OUTER_GRIMOIRE}`, passageOpenTo(user)),
+      and(sql`${passages.grimoireId} = ${OUTER_GRIMOIRE}`, passageOpenTo(user)),
     );
   return sql`(${count})`.mapWith(Number);
 }
@@ -125,33 +129,33 @@ const SHOWN_PASSAGE_IDS: SQL<PassageId[] | null> = readWhen(
       sql`unnest(${grimoirePins.shownPassageIds}) with ordinality as selected(id, position)`,
       eq(passages.id, sql`selected.id`),
     )
-    .where(eq(passages.questId, grimoirePins.questId))
+    .where(eq(passages.grimoireId, grimoirePins.grimoireId))
     .orderBy(sql`selected.position`)
     .getSQL()}))`,
 );
 
-// The rows start from the reader, so a user with no open quest still gets one
-// row, with their invitations. Closed and Deleted grimoires keep their saved
-// pins and reappear if reopened or restored.
+// The rows start from the reader, so a user with no open grimoire still gets
+// one row, with their invitations. Deleted grimoires keep their saved pins and
+// reappear if restored.
 async function readIndexRows(user: UserId): Promise<IndexRow[]> {
   const db = getDb();
   const readers = alias(users, "readers");
   const pinned = db.$with("pinned").as(
     db
       .select({
-        questId: sql`${quests.id}`.as("pinned_quest_id"),
+        grimoireId: sql`${grimoires.id}`.as("pinned_grimoire_id"),
         position: grimoirePins.position,
         row: grimoirePins.row,
         shownPassageIds: SHOWN_PASSAGE_IDS.as("shown_passage_ids"),
         folio: folioColumn(user).as("folio"),
       })
       .from(grimoirePins)
-      .innerJoin(quests, eq(quests.id, grimoirePins.questId))
-      .innerJoin(users, eq(users.id, quests.userId))
+      .innerJoin(grimoires, eq(grimoires.id, grimoirePins.grimoireId))
+      .innerJoin(users, eq(users.id, grimoires.userId))
       .where(
         and(
           eq(grimoirePins.userId, user),
-          eq(quests.status, "active"),
+          eq(grimoires.status, "active"),
           grimoireOpenTo(user),
         ),
       ),
@@ -159,8 +163,8 @@ async function readIndexRows(user: UserId): Promise<IndexRow[]> {
   return await db
     .with(pinned)
     .select({
-      quest: {
-        questId: quests.id,
+      grimoire: {
+        grimoireId: grimoires.id,
         ...GRIMOIRE_FIELDS,
         ...SHARING_COLUMNS,
         lastActive: lastActive(user).as("last_active"),
@@ -174,18 +178,19 @@ async function readIndexRows(user: UserId): Promise<IndexRow[]> {
         shownPassageIds: pinned.shownPassageIds,
         folio: pinned.folio,
       },
+      timeZone: readers.timeZone,
       pending: pendingColumn(user),
     })
     .from(readers)
-    .leftJoin(quests, grimoireOpenTo(user))
-    .leftJoin(users, eq(users.id, quests.userId))
-    .leftJoin(pinned, eq(pinned.questId, quests.id))
+    .leftJoin(grimoires, grimoireOpenTo(user))
+    .leftJoin(users, eq(users.id, grimoires.userId))
+    .leftJoin(pinned, eq(pinned.grimoireId, grimoires.id))
     .where(eq(readers.id, user))
-    .orderBy(sql`last_active desc`, desc(quests.id));
+    .orderBy(sql`last_active desc`, desc(grimoires.id));
 }
 
 function toPinned(
-  quest: { readonly id: GrimoireId; readonly name: string },
+  grimoire: { readonly id: GrimoireId; readonly name: string },
   { pin }: IndexRow,
 ): { readonly position: number; readonly pinned: PinnedGrimoire }[] {
   if (pin === null) {
@@ -196,11 +201,11 @@ function toPinned(
       position: pin.position,
       pinned: {
         pin: {
-          id: quest.id,
+          id: grimoire.id,
           row: pin.row,
           shownPassageIds: pin.shownPassageIds,
         },
-        folio: toFolio(quest, pin.folio),
+        folio: toFolio(grimoire, pin.folio),
       },
     },
   ];
@@ -212,26 +217,26 @@ async function readGrimoireIndex(user: UserId): Promise<GrimoireIndex> {
     const rows = await readIndexRows(user);
     const pending = toPendingGrimoires(rows);
     const found = rows.flatMap((row) => {
-      if (row.quest === null) {
+      if (row.grimoire === null) {
         return [];
       }
-      const { lastActive: active, openTasks, passageCount } = row.quest;
-      const quest = toGrimoire(user, row.quest);
+      const { lastActive: active, openTasks, passageCount } = row.grimoire;
+      const grimoire = toGrimoire(user, row.grimoire);
       return [
         {
-          entry: { quest, lastActive: active, openTasks, passageCount },
-          secondsLeft: row.quest.secondsLeft,
-          pinned: toPinned(quest, row),
+          entry: { grimoire, lastActive: active, openTasks, passageCount },
+          secondsLeft: row.grimoire.secondsLeft,
+          pinned: toPinned(grimoire, row),
         },
       ];
     });
     keepReadToday(
       user,
       found.map(({ entry, secondsLeft }) => ({
-        id: entry.quest.id,
+        id: entry.grimoire.id,
         secondsLeft,
       })),
-      pending.map(({ questId }) => questId),
+      pending.map(({ grimoireId }) => grimoireId),
     );
     return {
       entries: found.map(({ entry }) => entry),
@@ -240,6 +245,8 @@ async function readGrimoireIndex(user: UserId): Promise<GrimoireIndex> {
         .toSorted((left, right) => left.position - right.position)
         .map(({ pinned }) => pinned),
       pending,
+      // Every row has it. Only an account that is gone has no row.
+      timeZone: rows[0]?.timeZone ?? DEFAULT_TIME_ZONE,
     };
   });
 }

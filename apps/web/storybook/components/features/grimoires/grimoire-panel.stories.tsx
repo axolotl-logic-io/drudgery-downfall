@@ -1,6 +1,6 @@
 import type { ComponentType, ContextType, JSX } from "react";
-import { fn } from "storybook/test";
 import { GrimoirePanel } from "@/components/features/grimoires/grimoire-panel.tsx";
+import { MS_PER_MINUTE } from "@/constants/shared/time.ts";
 import type { EssayAddress } from "@/domain/features/essays/essay-address.ts";
 import type { EssayNote } from "@/domain/features/essays/essay-note.ts";
 import type { EssayToolsView } from "@/domain/features/essays/essay-words.ts";
@@ -9,11 +9,10 @@ import { USER_ID } from "@/domain/shared/ids.ts";
 import { TimerContext } from "@/hooks/features/timer/use-account-timer.ts";
 import preview from "../../../../.storybook/preview.tsx";
 import { ADDRESS } from "../../../fixtures/essays.ts";
+import { startTimer } from "../../../fixtures/timer.ts";
 
-const MINUTE_MS = 60_000;
 const WORK_ELAPSED_MINUTES = 10;
 const ACCOUNT = USER_ID.parse("00000000-0000-4000-8000-000000000593");
-const startTimer = fn((schedule: TimerSchedule) => Promise.resolve(schedule));
 const TODAY = "2026-12-19";
 const WORD_GOAL = 1000;
 const DRAFT_WORDS = 640;
@@ -25,7 +24,7 @@ const LOADED_MS = Date.now();
 const WORKING: TimerSchedule = {
   workMinutes: 25,
   breakMinutes: 5,
-  startMs: LOADED_MS - WORK_ELAPSED_MINUTES * MINUTE_MS,
+  startMs: LOADED_MS - WORK_ELAPSED_MINUTES * MS_PER_MINUTE,
 };
 
 const NOTES: readonly EssayNote[] = [
@@ -82,9 +81,8 @@ function withSchedule(
 // the time left in the running timer. Without one, it shows the timer alone.
 const meta = preview.meta({
   component: GrimoirePanel,
-  tags: ["autodocs"],
   args: {
-    questId: ADDRESS.questId,
+    grimoireId: ADDRESS.grimoireId,
   },
 });
 

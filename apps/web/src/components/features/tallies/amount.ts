@@ -21,13 +21,13 @@ function isNumeric(value: string): value is `${number}` {
   return value.trim() !== "" && Number.isFinite(Number(value));
 }
 
-// An amount as shown: decimal places only when they aren't 0. The text
-// goes in whole, so no digit is lost.
-function formatAmount(amount: string): string {
+// An amount as shown: decimal places only when they aren't 0, and a minus
+// sign in place of a hyphen. The text goes in whole, so no digit is lost.
+function formatTally(amount: string): string {
   if (!isNumeric(amount)) {
     return amount;
   }
-  return AMOUNT_FORMAT.format(amount);
+  return AMOUNT_FORMAT.format(amount).replace("-", "−");
 }
 
 // An amount as a number field holds it: no grouping, and decimal places
@@ -67,4 +67,4 @@ function fromMillionths(value: bigint): string {
   return `${sign}${whole}.${fraction}`;
 }
 
-export { formatAmount, fromMillionths, millionths, parseAmount, plainAmount };
+export { formatTally, fromMillionths, millionths, parseAmount, plainAmount };

@@ -11,7 +11,7 @@ const CREATED_AT = new Date("2026-03-01T12:00:00Z");
 
 const ENTRIES: readonly GrimoireListEntry[] = [
   {
-    quest: {
+    grimoire: {
       id: LIFE_ID,
       name: "Life",
       createdAt: CREATED_AT,
@@ -25,7 +25,7 @@ const ENTRIES: readonly GrimoireListEntry[] = [
     resting: false,
   },
   {
-    quest: {
+    grimoire: {
       id: THESIS_ID,
       name: "Thesis",
       createdAt: CREATED_AT,
@@ -39,7 +39,7 @@ const ENTRIES: readonly GrimoireListEntry[] = [
     resting: false,
   },
   {
-    quest: {
+    grimoire: {
       id: SEMINAR_ID,
       name: "Autumn Seminar",
       createdAt: new Date("2025-11-01T12:00:00Z"),
@@ -53,7 +53,7 @@ const ENTRIES: readonly GrimoireListEntry[] = [
     resting: true,
   },
   {
-    quest: {
+    grimoire: {
       id: ARCHIVE_ID,
       name: "Old Drafts",
       createdAt: new Date("2025-06-01T12:00:00Z"),

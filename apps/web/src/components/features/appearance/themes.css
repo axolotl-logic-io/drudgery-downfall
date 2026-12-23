@@ -1,9 +1,7 @@
 /* Shared defaults precede theme overrides, including in nested previews. */
-@layer defaults, elements, themes, ornaments;
-@import "./ivory-vellum.css" layer(themes);
-@import "./soot-brass.css" layer(themes);
-@import "./espresso-leather.css" layer(themes);
-@import "./ornaments.generated.css" layer(ornaments);
+@layer defaults, elements, themes;
+@import "./light.css" layer(themes);
+@import "./dark.css" layer(themes);
 
 /* Themes set a palette and can override shared defaults. Components use
    semantic tokens directly or through the Tailwind utilities below. */
@@ -30,22 +28,25 @@
 @theme inline {
   --color-background: var(--background);
   --color-surface: var(--surface);
-  --color-navigation-surface: var(--navigation-surface);
   --color-content-surface: var(--content-surface);
   --color-side-panel-surface: var(--side-panel-surface);
   --color-card-paper: var(--card-paper);
   --color-rubric: var(--rubric);
   --color-label-ink: var(--label-ink);
   --color-trail-surface: var(--trail-surface);
-  --color-sidebar-surface: var(--sidebar-surface);
   --color-secondary-surface: var(--secondary-surface);
   --color-header-ink: var(--header-ink);
   --color-header-gold: var(--header-gold);
 
-  --color-action-fill: var(--action-fill);
-  --color-on-action: var(--on-action);
   --color-action-paper: var(--action-paper);
   --color-action-ink: var(--action-ink);
+  /* The row of a menu or a list of options that Enter would choose. */
+  --color-row-highlight: color-mix(
+    in oklab,
+    var(--primary) 12%,
+    var(--action-paper)
+  );
+  --color-search-hit: var(--search-hit);
   --font-action: var(--action-font);
   --radius-action: var(--action-radius);
 
@@ -53,18 +54,15 @@
   --color-foreground: var(--foreground);
   --color-muted: var(--muted);
   --color-line: var(--line);
+  /* Quieter lines: between the rows of a list, and around a quiet box or along
+     the edge of a section. */
+  --color-line-row: color-mix(in oklab, var(--line) 40%, transparent);
+  --color-line-soft: color-mix(in oklab, var(--line) 60%, transparent);
   --color-primary: var(--primary);
   --color-on-primary: var(--on-primary);
-  --color-schedule-color-0: var(--schedule-color-0);
-  --color-schedule-color-1: var(--schedule-color-1);
-  --color-schedule-color-2: var(--schedule-color-2);
-  --color-schedule-on-color-0: var(--schedule-on-color-0);
-  --color-schedule-on-color-1: var(--schedule-on-color-1);
-  --color-schedule-on-color-2: var(--schedule-on-color-2);
   --color-accent: var(--accent);
   --color-on-accent: var(--on-accent);
   --color-danger: var(--danger);
-  --color-on-danger: var(--on-danger);
   --color-focus: var(--focus);
   --color-experience: var(--experience-ink);
   --color-health: var(--health-ink);
@@ -106,12 +104,13 @@
   --text-header-title--line-height: calc(1.75 / 1.25);
   /* Tabs side by side shrink so that four fit a phone. */
   --text-segmented-tab: clamp(0.75rem, 3.3vw, 1rem);
-  /* Compact quest names match the approved phone folder list. */
-  --text-quest-title: 1.0625rem;
-  --text-quest-title--line-height: 1.3;
+  /* Compact grimoire names match the approved phone folder list. */
+  --text-grimoire-title: 1.0625rem;
+  --text-grimoire-title--line-height: 1.3;
 }
 
-/* Menus and popovers open and close with these, under motion-safe:. */
+/* Dialogs open and close with these, under motion-safe:. Menus and lists of
+   options open and close at once. */
 @theme {
   --animate-pop-in: pop-in 120ms ease-out;
   --animate-pop-out: pop-out 90ms ease-in;
@@ -140,7 +139,6 @@
     --typeface-im-fell-english: Georgia, serif;
     --typeface-im-fell-english-italic: Georgia, serif;
     --typeface-cormorant-garamond: Georgia, serif;
-    --typeface-unifrakturmaguntia: Georgia, serif;
     --typeface-source-serif-4: Georgia, "Times New Roman", serif;
     --typeface-nunito: ui-rounded, system-ui, sans-serif;
     --typeface-jetbrains-mono: ui-monospace, monospace;
@@ -162,6 +160,8 @@
       transparent
     );
     --health-track: color-mix(in oklab, var(--health-ink) 14%, transparent);
+    /* Behind the words that a search matches, over any surface. */
+    --search-hit: color-mix(in oklab, var(--header-gold) 50%, transparent);
     --rubric: var(--accent);
     --ornament-ink: var(--line);
     --ornament-accent-ink: var(--primary);
@@ -200,7 +200,7 @@
     --display-font: var(--typeface-im-fell-english);
     --display-weight: 400;
     --display-tracking: 0.01em;
-    /* Small labels: the current quest, a menu's label, the progress
+    /* Small labels: the current grimoire, a menu's label, the progress
        ring's caption and the site panel's groups. */
     --label-font: var(--heading-font);
     --label-ink: var(--muted);
@@ -274,9 +274,21 @@
     --frame-keyline: 1px;
 
     /* Ornaments: each --orn-* image is a mask, painted with ornament-ink
-       and its -accent twin with ornament-accent-ink. design/build.py writes
-       them from design/themes/<theme>/ornaments.svg. A size of 0px hides
-       a slot. Corners belong on outer frames only. */
+       and its -accent twin with ornament-accent-ink. Only a drawing's
+       opacity counts. They are files in public/ornaments/, hand-drawn for
+       this project. A size of 0px hides a slot. Corners belong on outer
+       frames only. */
+    --orn-corner: url("/ornaments/corner.svg");
+    --orn-corner-accent: url("/ornaments/corner-accent.svg");
+    --orn-divider: url("/ornaments/divider.svg");
+    --orn-divider-accent: url("/ornaments/divider-accent.svg");
+    --orn-emblem: url("/ornaments/emblem.svg");
+    --orn-emblem-accent: url("/ornaments/emblem-accent.svg");
+    --orn-swatch: url("/ornaments/swatch.svg");
+    --orn-swatch-accent: url("/ornaments/swatch-accent.svg");
+    --orn-corner-size: 1.25rem;
+    --orn-corner-feature-size: 1.5rem;
+    --orn-divider-width: 2.5rem;
     --orn-corner-panel-size: var(--orn-corner-size);
     --orn-corner-dialog-size: var(--orn-corner-size);
     --orn-emblem-size: 3.5rem;

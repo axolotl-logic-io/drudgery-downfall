@@ -62,7 +62,7 @@ async function writeEntry(
 // entry's from this process, however close in time. A message sent again
 // with the same key overwrites its file, so the outbox holds it once, as
 // Resend sends it once.
-export async function writeToOutbox(
+async function writeToOutbox(
   message: EmailMessage,
   directory: string,
   clock: Clock = systemNow,
@@ -86,7 +86,7 @@ export async function writeToOutbox(
 // Writes a note that the site sent no email to `to` for a request it
 // refused, as `{ kind: "withheld", sequence, to, withheldAt }` in a file of
 // its own, `<directory>/withheld-<uuid>.json`.
-export async function writeWithheldToOutbox(
+async function writeWithheldToOutbox(
   to: string,
   directory: string,
   clock: Clock = systemNow,
@@ -99,4 +99,4 @@ export async function writeWithheldToOutbox(
   });
 }
 
-export { ENTRIES_LOG };
+export { ENTRIES_LOG, writeToOutbox, writeWithheldToOutbox };

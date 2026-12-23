@@ -1,18 +1,18 @@
 // Parts of one SQL statement that gives or takes back a check-off. The
-// statement starts with open_quest, from openGrimoire. Every other part takes
-// the quest from it, so none changes anything when it is empty: when the
-// quest is not open to the acting user.
+// statement starts with open_grimoire, from openGrimoire. Every other part
+// takes the grimoire from it, so none changes anything when it is empty: when
+// the grimoire is not open to the acting user.
 import { and, eq, type SQL, sql } from "drizzle-orm";
 import type { Cadence } from "@/domain/features/streaks/streaks.ts";
 import type { GrimoireId, UserId } from "@/domain/shared/ids.ts";
 import { grimoireOpenTo } from "@/server/shared/db/owner-scope.ts";
-import { quests } from "@/server/shared/db/tables/grimoires.ts";
+import { grimoires } from "@/server/shared/db/tables/grimoires.ts";
 
-// The quest, if it is open to user, for `with open_quest as (…)`.
-function openGrimoire(user: UserId, questId: GrimoireId): SQL {
+// The grimoire, if it is open to user, for `with open_grimoire as (…)`.
+function openGrimoire(user: UserId, grimoireId: GrimoireId): SQL {
   return sql`
     select id, user_id from quests
-    where ${and(eq(quests.id, questId), grimoireOpenTo(user))}
+    where ${and(eq(grimoires.id, grimoireId), grimoireOpenTo(user))}
   `;
 }
 
@@ -55,7 +55,7 @@ interface NewCheckOff {
 }
 
 // Gives user a check-off. They keep its experience and hit. For a recurring
-// task, the other people in the quest share its healing.
+// task, the other people in the grimoire share its healing.
 function newCheckOff(
   user: UserId,
   {
@@ -75,7 +75,7 @@ function newCheckOff(
       select
         ${user}::uuid, 'checking-off', id, ${source},
         ${cadence ?? null}, ${gainedAt}, ${recordedAt}
-      from open_quest
+      from open_grimoire
       where not exists (select from events where ${unless})
       returning *
     ),
@@ -83,10 +83,10 @@ function newCheckOff(
       insert into shared_healing (user_id, event_id)
       select person.user_id, check_off.id
       from check_off cross join (
-        select user_id from open_quest
+        select user_id from open_grimoire
         union all
         select user_id from quest_members
-        where quest_id = (select id from open_quest)
+        where quest_id = (select id from open_grimoire)
       ) as person
       where check_off.check_off_cadence is not null
         and person.user_id <> check_off.user_id
@@ -104,7 +104,7 @@ function takenBackCheckOff(source: string): SQL {
       delete from events
       where id = (
         select id from events
-        where quest_id = (select id from open_quest)
+        where quest_id = (select id from open_grimoire)
           and event = 'checking-off'
           and source = ${source}
         order by gained_at desc, id desc

@@ -12,7 +12,7 @@ function DialogActions({
   readonly sticky?: boolean;
 }): JSX.Element {
   let layout =
-    "flex flex-col gap-2 border-line/30 border-t pt-3 sm:flex-row sm:flex-wrap sm:justify-end";
+    "flex flex-col gap-2 border-line-row border-t pt-3 sm:flex-row sm:flex-wrap sm:justify-end";
   if (sticky === true) {
     layout += " sticky bottom-0 z-(--z-sticky-control) bg-surface";
   }

@@ -2,9 +2,16 @@ import { type NextRequest, NextResponse } from "next/server";
 import { TIMER_PATH } from "@/constants/features/timer/timer.ts";
 import { HTTP_STATUS } from "@/constants/shared/http-status.ts";
 import {
+  CREDITS_PATH,
   PAGE_ADDRESS_HEADER,
+  SIGN_IN_LINK_PATH,
   SIGN_IN_PATH,
+  SIGN_UP_PATH,
 } from "@/constants/shared/routes.ts";
+import {
+  requestedDestination,
+  signInPath,
+} from "@/server/features/accounts/local-path.ts";
 import { SESSION_COOKIE_NAME } from "@/server/features/accounts/session-cookie.ts";
 
 // Next.js requires the request gate in proxy.ts to run on Node.js. In #1547,
@@ -16,9 +23,9 @@ import { SESSION_COOKIE_NAME } from "@/server/features/accounts/session-cookie.t
 // paths.
 const PUBLIC_PATHS: ReadonlySet<string> = new Set([
   SIGN_IN_PATH,
-  "/credits",
-  "/signup",
-  "/login/link",
+  CREDITS_PATH,
+  SIGN_UP_PATH,
+  SIGN_IN_LINK_PATH,
 ]);
 
 // Whether anyone may open pathname: a page of PUBLIC_PATHS, or the Timer,
@@ -35,7 +42,9 @@ function isPublicPath(pathname: string): boolean {
 // Private pages require a session cookie. The page checks that the cookie holds
 // a session that is still the user's
 // (src/server/features/accounts/current-user.ts), which needs the database, so
-// the proxy only looks for it. API routes handle their own sessions.
+// the proxy only looks for it. A visitor without one goes to the sign-in page,
+// whose address names the page they opened, so signing in leads there. API
+// routes handle their own sessions.
 export function proxy(request: NextRequest): Response {
   const { pathname } = request.nextUrl;
   if (pathname.startsWith("/api/")) {
@@ -60,16 +69,16 @@ export function proxy(request: NextRequest): Response {
       headers: { "Cache-Control": "private, no-store" },
     });
   }
-  return NextResponse.redirect(new URL(SIGN_IN_PATH, request.url));
+  const signIn = signInPath(requestedDestination(headers));
+  return NextResponse.redirect(new URL(signIn, request.url));
 }
 
 // Files the proxy never sees, which anyone may fetch: Next's assets, the
-// favicon, and the installed app assets, which browsers fetch without the
-// session cookie: the manifest and the icons. Paper textures are public too,
-// including on sign-in, and so are the sound effects, which a signed-out
-// timer plays, and the licences that Credits links to.
+// favicon and its source in icons/. Page textures and ornaments are public too,
+// including on sign-in, and so are the sound effects, which a signed-out timer
+// plays, the monster drawings, and the licenses that Credits links to.
 export const config = {
   matcher: [
-    "/((?!_next/static|_next/image|favicon.ico|manifest\\.webmanifest$|icons/|textures/|sounds/|licenses/).*)",
+    "/((?!_next/static|_next/image|favicon.ico|icons/|textures/|ornaments/|sounds/|monsters/|licenses/).*)",
   ],
 };

@@ -3,6 +3,7 @@
 import { type JSX, useCallback, useState } from "react";
 import { Button } from "@/components/base/button.tsx";
 import { SelectControl } from "@/components/base/field.tsx";
+import { TaskComposer } from "@/components/features/passages/task-composer.tsx";
 import type {
   Refuse,
   TaskDraft,
@@ -12,8 +13,6 @@ import { HOME_COPY } from "@/copy/features/home/home.ts";
 import type { StreakTaskPassages } from "@/domain/features/streaks/streak-task-passages.ts";
 import type { Cadence } from "@/domain/features/streaks/streaks.ts";
 import type { PassageChangeAction } from "@/hooks/features/passages/use-passage-changes.ts";
-
-import { TaskComposer } from "./task-composer.tsx";
 
 // The add row under one of Home's streak tables: a recurring task of the
 // table's cadence, added to the task passage the user picks.
@@ -28,26 +27,26 @@ function HomeTaskAdd({
 }): JSX.Element | null {
   const [picked, setPicked] = useState<string | undefined>();
   const title = HOME_COPY.addTask(cadence);
-  const list =
+  const passage =
     choices.find(({ id }) => id === (picked ?? defaults[cadence])) ??
     choices[0];
   const save = useCallback(
     (draft: TaskDraft, refuse: Refuse): Promise<boolean> => {
-      if (list === undefined) {
+      if (passage === undefined) {
         return Promise.resolve(false);
       }
-      const { id, questId, grimoireName, name } = list;
+      const { id, grimoireId, grimoireName, name } = passage;
       return run(
-        { questId, listId: id, change: { kind: "add", ...draft } },
+        { grimoireId, passageId: id, change: { kind: "add", ...draft } },
         {
           formProblem: refuse,
           savedStatus: HOME_COPY.taskAdded(draft.text, grimoireName, name),
         },
       );
     },
-    [list, run],
+    [passage, run],
   );
-  if (list === undefined) {
+  if (passage === undefined) {
     return null;
   }
   return (
@@ -60,7 +59,7 @@ function HomeTaskAdd({
         submitLabel: HOME_COPY.add,
         title,
         closeLabel: HOME_COPY.close,
-        onCloseAutoFocus: (): true => {
+        finalFocus: (): true => {
           setPicked(undefined);
           return true;
         },
@@ -75,7 +74,7 @@ function HomeTaskAdd({
           label={HOME_COPY.passageField}
           disabled={busy}
           onValueChange={setPicked}
-          value={list.id}
+          value={passage.id}
           options={choices.map(({ id, grimoireName, name }) => ({
             value: id,
             label: HOME_COPY.passageName(grimoireName, name),
@@ -84,7 +83,7 @@ function HomeTaskAdd({
       }
       defaultCadence={cadence}
       offerCadence={true}
-      save={save}
+      onSave={save}
     />
   );
 }

@@ -13,7 +13,7 @@ import { GRIMOIRE_ID } from "@/domain/shared/ids.ts";
 // editor parts.
 
 const ADDRESS: EssayAddress = {
-  questId: GRIMOIRE_ID.parse("22222222-2222-4222-8222-222222222701"),
+  grimoireId: GRIMOIRE_ID.parse("22222222-2222-4222-8222-222222222701"),
   essayId: PASSAGE_ID.parse("22222222-2222-4222-8222-222222222702"),
 };
 

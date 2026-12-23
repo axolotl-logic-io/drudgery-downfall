@@ -26,7 +26,7 @@ run = "next dev"
 description = "Print a sign-in link for EMAIL, or the developer account, making the account if it's missing"
 usage = 'arg "[email]" help="The address to sign in as; developer@drudgery-downfall.test without one"'
 depends = ["db:migrate"]
-run = 'node scripts/sign-in-link.ts {{usage.email}}'
+run = 'node scripts/sign-in-link.ts ${usage_email:+"$usage_email"}'
 
 [tasks.build]
 description = "Build the site for production"
@@ -41,8 +41,8 @@ description = "Build the static Storybook site into build/storybook"
 run = "storybook build --output-dir build/storybook"
 
 [tasks.lint]
-description = "Biome, import boundaries, React Doctor, the type check, and schema drift"
-depends = ["db:check", "lint:doctor"]
+description = "Biome, import boundaries, React Doctor, the type check, schema drift, and the Storybook build"
+depends = ["db:check", "lint:doctor", "storybook:build"]
 run = [
   "biome check --error-on-warnings",
   "next typegen",
@@ -61,7 +61,8 @@ run = "biome format --write"
 # `test` runs every suite that doesn't need a built site; `test:e2e` runs
 # the Playwright suites. mise runs a task's dependencies in parallel. Each
 # suite also runs on its own and takes a file filter and its runner's
-# options. Migration upgrade and real external services have separate runs.
+# options. Only `test:system-integration` calls real external services, and
+# nothing else runs it.
 
 [tasks.test]
 description = "Run the script, repository, server, UI integration and story tests"
@@ -102,34 +103,35 @@ run = "vitest run --project server --reporter=default"
 [tasks."test:system"]
 description = "Test application behavior against the built site"
 depends = ["browsers:install"]
-run = "PB_PLAYWRIGHT_SUITE=system playwright test"
+run = "DRUDGERY_DOWNFALL_PLAYWRIGHT_SUITE=system playwright test"
 
 [tasks."test:acceptance"]
 description = "Test acceptance scenarios against the built site"
 depends = ["browsers:install"]
-run = "PB_PLAYWRIGHT_SUITE=acceptance playwright test"
+run = "DRUDGERY_DOWNFALL_PLAYWRIGHT_SUITE=acceptance playwright test"
 
 [tasks."test:built-site"]
 description = "Run system and acceptance tests together with one built site"
 depends = ["browsers:install"]
-run = "PB_PLAYWRIGHT_SUITE=built-site playwright test"
+run = "DRUDGERY_DOWNFALL_PLAYWRIGHT_SUITE=built-site playwright test"
 
 [tasks."test:system-integration"]
-description = "Test the built site against real external services"
+description = "Test the built site against the real Zotero, with DRUDGERY_DOWNFALL_ZOTERO_TEST_KEY, _COLLECTION and _REFERENCE set"
 depends = ["browsers:install"]
 env = { ZOTERO_API_ORIGIN = "https://api.zotero.org", ZOTERO_OAUTH_ORIGIN = "https://www.zotero.org" }
-run = "PB_PLAYWRIGHT_SUITE=system-integration playwright test"
+run = "DRUDGERY_DOWNFALL_PLAYWRIGHT_SUITE=system-integration playwright test"
 
 [tasks."test:playwright-helpers"]
 description = "Test Playwright helper behavior in real browsers"
 depends = ["browsers:install"]
-run = "PB_PLAYWRIGHT_SUITE=playwright-helpers playwright test"
+run = "DRUDGERY_DOWNFALL_PLAYWRIGHT_SUITE=playwright-helpers playwright test"
 
 [tasks."browsers:install"]
 description = "Install Playwright's Chromium"
 run = "playwright install chromium"
 
-# The local databases (scripts/db/database-names.ts names them by branch).
+# The local databases (scripts/db/database-names.ts names them).
+# Every checkout on this machine shares them.
 
 [tasks."db:up"]
 description = "Start the development and test database servers, or say what stops them"
@@ -143,12 +145,13 @@ run = [
 ]
 
 [tasks."db:migrate"]
-description = "Make the development database if it's missing and give it the checkout's migrations, resetting it if its history differs"
+description = "Make the development database if it's missing and give it the checkout's migrations, emptying it first if it has a migration this checkout lacks or has changed"
 run = "node scripts/db/migrate.ts"
 
 [tasks."db:reset"]
-description = "Empty one of the local databases and migrate it: dev (the default), server or system"
-run = "node scripts/db/reset.ts"
+description = "Empty one of the local databases and migrate it; refuses a test database that a run is using"
+usage = 'arg "[role]" help="The database to empty; dev without one" { choices "dev" "server" "system"; }'
+run = 'node scripts/db/reset.ts ${usage_role:+"$usage_role"}'
 
 [tasks."db:generate"]
 description = "Generate a migration from the changed tables in src/server/shared/db/tables/"
@@ -163,5 +166,6 @@ description = "Apply pending production migrations and verify the applied migrat
 run = "node scripts/release/migrate.ts"
 
 [tasks."release:smoke"]
-description = "Smoke-test a deployment of the site at URL"
-run = "node scripts/release/smoke.ts"
+description = "Smoke-test a deployment of the site"
+usage = 'arg "[url]" help="The origin to check, such as https://drudgery.fun"'
+run = 'node scripts/release/smoke.ts ${usage_url:+"$usage_url"}'

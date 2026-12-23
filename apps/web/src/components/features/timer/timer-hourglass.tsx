@@ -18,7 +18,7 @@ function TimerHourglass({
   return (
     <svg
       aria-hidden="true"
-      className="w-full max-w-hourglass max-timer-hourglass:max-w-hourglass-compact timer-viewport:w-(--timer-page-hourglass-width) timer-viewport:max-w-full timer-dial:hidden timer-in-panel:me-2 timer-in-panel:w-14"
+      className="w-full max-w-hourglass max-timer-hourglass:max-w-hourglass-compact timer-viewport:w-(--timer-page-hourglass-width) timer-viewport:max-w-full timer-in-panel:me-2 timer-in-panel:w-14"
       viewBox="0 0 230 400"
     >
       <defs>

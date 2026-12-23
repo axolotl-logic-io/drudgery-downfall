@@ -14,11 +14,10 @@ const TASK_COUNT = 3;
 // The grimoire a passage is in, which its settings can change.
 const meta = preview.meta({
   component: PassageMoveField,
-  tags: ["autodocs"],
   args: {
-    questId: THESIS_ID,
-    list: TASKS,
-    quests: MOVE_GRIMOIRES,
+    grimoireId: THESIS_ID,
+    passage: TASKS,
+    grimoires: MOVE_GRIMOIRES,
     count: TASK_COUNT,
   },
 });
@@ -31,7 +30,7 @@ export const AnotherGrimoire = meta.story({
     userEvent,
   }: Pick<StoryContext, "canvas" | "userEvent">): Promise<void> => {
     await userEvent.click(
-      canvas.getByRole("combobox", { name: PASSAGES_COPY.fields.quest }),
+      canvas.getByRole("combobox", { name: PASSAGES_COPY.fields.grimoire }),
     );
     await userEvent.click(await screen.findByRole("option", { name: "Life" }));
     await expect(

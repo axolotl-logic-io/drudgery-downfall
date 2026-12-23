@@ -18,7 +18,6 @@ function ThemedStory({
   useEffect(() => {
     const root = document.documentElement;
     const previousTheme = root.getAttribute("data-theme");
-    const previousTimerFace = root.getAttribute("data-timer-face");
     const previousPreferredTheme = root.getAttribute("data-preferred-theme");
     const attributes = themeAttributes(theme);
     for (const [name, value] of Object.entries(attributes)) {
@@ -28,7 +27,6 @@ function ThemedStory({
     return (): void => {
       for (const [name, value] of [
         ["data-theme", previousTheme],
-        ["data-timer-face", previousTimerFace],
         ["data-preferred-theme", previousPreferredTheme],
       ] as const) {
         if (value === null) {

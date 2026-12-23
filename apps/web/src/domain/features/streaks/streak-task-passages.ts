@@ -1,6 +1,6 @@
 // The recurring task destinations Home and the task composer choose among: each
-// task list in an Active quest, and each cadence's default list. The browser
-// imports this module, so it imports nothing server-only.
+// task passage in an Active grimoire, and each cadence's default passage. The
+// browser imports this module, so it imports nothing server-only.
 
 import type { PassageId } from "@/domain/features/passages/passage.ts";
 import type { Cadence } from "@/domain/features/streaks/streaks.ts";

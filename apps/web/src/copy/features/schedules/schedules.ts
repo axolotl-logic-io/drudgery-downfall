@@ -1,3 +1,5 @@
+import { DAYS_PER_WEEK } from "@/constants/shared/time.ts";
+
 const WEEKDAYS = [
   ["Sunday", "Sun"],
   ["Monday", "Mon"],
@@ -7,7 +9,6 @@ const WEEKDAYS = [
   ["Friday", "Fri"],
   ["Saturday", "Sat"],
 ] as const;
-const DAYS_PER_WEEK = 7;
 const SEPARATOR = " · ";
 const ADD = "Add schedule";
 
@@ -36,7 +37,9 @@ const SCHEDULES_COPY = {
   added: "Schedule added.",
   saved: "Schedule saved.",
   removed: "Schedule removed.",
-  unavailable: "That passage is no longer available.",
+  restored: "Schedule restored.",
+  restoreFailed: "The schedule couldn’t be restored. Try again.",
+  unavailable: "This passage is no longer available.",
   weekdays: WEEKDAYS,
   // A schedule's weekdays, in short, or every day.
   dayList: (days: readonly number[]): string => {

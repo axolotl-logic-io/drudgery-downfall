@@ -1,4 +1,5 @@
 import { BestiaryCard } from "@/components/features/fights/bestiary-card.tsx";
+import { MS_PER_DAY } from "@/constants/shared/time.ts";
 import { MASTERY_SLAYINGS, MONSTERS } from "@/data/features/fights/monsters.ts";
 import type { Bestiary } from "@/domain/features/fights/bestiary.ts";
 import type { Monster } from "@/domain/features/fights/monsters.ts";
@@ -11,7 +12,6 @@ interface SlayingFact {
 }
 
 const FIRST_SLAYING = new Date("2026-03-01T12:00:00Z");
-const DAY_MS = 86_400_000;
 const TIME_ZONE = "UTC";
 const PARTIAL_CIRCLE = 6;
 const PARTIAL_SLAYINGS = 3;
@@ -25,7 +25,7 @@ function slayingsOf(
 ): readonly SlayingFact[] {
   return monsters.flatMap((monster) =>
     Array.from({ length: times }, (_unused, day) => ({
-      at: new Date(FIRST_SLAYING.getTime() + day * DAY_MS),
+      at: new Date(FIRST_SLAYING.getTime() + day * MS_PER_DAY),
       monster,
     })),
   );
@@ -58,7 +58,6 @@ const OVER_MASTERY: Bestiary = bestiaryOf(
 // its mastery meter, and an unlock note for locked monsters.
 const meta = preview.meta({
   component: BestiaryCard,
-  tags: ["autodocs"],
   args: { bestiary: EMPTY },
 });
 

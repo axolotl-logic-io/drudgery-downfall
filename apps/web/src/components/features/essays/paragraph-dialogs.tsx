@@ -2,38 +2,47 @@
 
 import type { JSX } from "react";
 import { Button } from "@/components/base/button.tsx";
-import { DialogActions } from "@/components/base/dialog-actions.tsx";
+import {
+  DialogActions,
+  DialogCancel,
+} from "@/components/base/dialog-actions.tsx";
 import { FormDialog } from "@/components/base/form-dialog.tsx";
 import { ESSAY_COPY as COPY } from "@/copy/features/essays/essay.ts";
 
 function ParagraphLeaveDialog({
   busy,
-  dismiss,
-  restoreFocus,
-  discard,
-  saveAndLeave,
+  onClose,
+  finalFocus,
+  onDiscard,
+  onSaveAndLeave,
 }: {
   readonly busy: boolean;
-  readonly dismiss: (shown: boolean) => void;
-  readonly restoreFocus: () => boolean;
-  readonly discard: () => void;
-  readonly saveAndLeave: () => void;
+  readonly onClose: () => void;
+  readonly finalFocus: () => boolean;
+  readonly onDiscard: () => void;
+  readonly onSaveAndLeave: () => void;
 }): JSX.Element {
+  function onOpenChange(shouldOpen: boolean): void {
+    if (!shouldOpen) {
+      onClose();
+    }
+  }
   return (
     <FormDialog
       title={COPY.unsaved}
-      closeLabel={COPY.keepWriting}
+      closeLabel={COPY.close}
       closeDisabled={busy}
       trigger={null}
       open={true}
-      onOpenChange={dismiss}
-      onCloseAutoFocus={restoreFocus}
+      onOpenChange={onOpenChange}
+      finalFocus={finalFocus}
     >
       <DialogActions>
-        <Button variant="secondary" disabled={busy} onClick={discard}>
+        <DialogCancel disabled={busy}>{COPY.keepWriting}</DialogCancel>
+        <Button variant="secondary" disabled={busy} onClick={onDiscard}>
           {COPY.discard}
         </Button>
-        <Button busy={busy} disabled={busy} onClick={saveAndLeave}>
+        <Button busy={busy} onClick={onSaveAndLeave}>
           {COPY.saveAndLeave}
         </Button>
       </DialogActions>

@@ -5,7 +5,6 @@ import preview from "../../../.storybook/preview.tsx";
 
 const meta = preview.meta({
   component: ConfirmDialog,
-  tags: ["autodocs"],
   args: {
     trigger: <Button>Replace the outline</Button>,
     title: "Replace the outline?",
@@ -24,6 +23,17 @@ export const Danger = meta.story({
     title: "Delete Thesis?",
     description: "This deletes the grimoire and every passage in it.",
     confirmLabel: "Delete",
+    tone: "danger",
+  },
+});
+
+export const DangerWithoutBin = meta.story({
+  args: {
+    trigger: <Button tone="danger">Sign out everywhere</Button>,
+    title: "Sign out everywhere?",
+    description: "This signs you out of every browser.",
+    confirmLabel: "Sign out everywhere",
+    hasBin: false,
     tone: "danger",
   },
 });

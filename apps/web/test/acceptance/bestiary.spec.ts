@@ -4,6 +4,7 @@ import { PROFILE_COPY } from "@/copy/features/accounts/profile.ts";
 import { FIGHTS_COPY } from "@/copy/features/fights/fights.ts";
 import { HOME_COPY } from "@/copy/features/home/home.ts";
 import { MONSTERS } from "@/data/features/fights/monsters.ts";
+import type { Monster } from "@/domain/features/fights/monsters.ts";
 import { addDays, localDate, startOfDate } from "@/util/shared/local-date.ts";
 import { fixtureMonster, GLUTTON } from "../support/fights-test-kit.ts";
 import { test } from "../support/playwright/fixtures.ts";
@@ -14,6 +15,8 @@ import { seedFight } from "../support/test-database/fight-test-kit.ts";
 
 const PROFILE = "/profile";
 const PARASITE = fixtureMonster("parasite");
+const GLUTTONS_SLAIN = 3;
+const SLAIN: readonly Monster[] = [GLUTTON, GLUTTON, GLUTTON, PARASITE];
 
 function bestiary(page: Page): Locator {
   return page.getByRole(...named("region", PROFILE_COPY.bestiary));
@@ -25,11 +28,14 @@ function row(page: Page, monster: string): Locator {
     .filter({ has: page.getByRole(...named("heading", monster)) });
 }
 
-test.describe("use_case_bestiary", () => {
-  test("counting slain monsters", async ({ account, page }) => {
+test.describe("the bestiary on Profile", () => {
+  test("lists every monster and counts those slain", async ({
+    account,
+    page,
+  }) => {
     const today = localDate(await testDatabaseTime(), "UTC");
     await Promise.all(
-      [GLUTTON, GLUTTON, GLUTTON, PARASITE].map((monster, index) =>
+      SLAIN.map((monster, index) =>
         seedFight(
           account,
           monster.id,
@@ -43,30 +49,32 @@ test.describe("use_case_bestiary", () => {
     await logIn(page, account, PROFILE);
     const card = bestiary(page);
     await expect(
-      card.getByText("4 monsters slain", { exact: true }),
+      card.getByText(PROFILE_COPY.monstersSlain(SLAIN.length), { exact: true }),
     ).toBeVisible();
     await expect(card.getByRole("heading", { level: 3 })).toHaveText(
       MONSTERS.map(({ name }) => name),
     );
     const glutton = row(page, GLUTTON.name);
     await expect(
-      glutton.getByText("Slain 3 times", { exact: true }),
+      glutton.getByText(PROFILE_COPY.slain(GLUTTONS_SLAIN), { exact: true }),
     ).toBeVisible();
     await expect(glutton.getByText(HOME_COPY.heading)).toBeVisible();
-    await expect(
-      glutton.getByText("Deals 4 damage per missed recurring task", {
-        exact: true,
-      }),
-    ).toBeVisible();
+    await Promise.all(
+      FIGHTS_COPY.attackRules(GLUTTON).map((rule) =>
+        expect(glutton.getByText(rule, { exact: true })).toBeVisible(),
+      ),
+    );
     await expect(
       glutton.getByText(FIGHTS_COPY.capacity(GLUTTON)),
     ).toBeVisible();
     await expect(
-      row(page, PARASITE.name).getByText("Slain once", { exact: true }),
+      row(page, PARASITE.name).getByText(PROFILE_COPY.slain(1), {
+        exact: true,
+      }),
     ).toBeVisible();
     const gnome = row(page, "Gnome");
     await expect(
-      gnome.getByText("Not yet slain", { exact: true }),
+      gnome.getByText(PROFILE_COPY.slain(0), { exact: true }),
     ).toBeVisible();
   });
 });

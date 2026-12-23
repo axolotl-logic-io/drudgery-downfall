@@ -24,7 +24,6 @@ function tiles(
 // The pinned cards of a page, as tiles that the reader can reorder.
 const meta = preview.meta({
   component: PinnedTiles,
-  tags: ["autodocs"],
 });
 
 export const Tiles = meta.story({

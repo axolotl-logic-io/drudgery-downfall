@@ -1,8 +1,8 @@
-// Quest membership as its pages and link pages read it: who a quest is open
-// to, and what an acceptance link invites to. A user's own invitations are in
-// pending-invitation-reads.ts. The writes that change them are in
+// Grimoire membership as its pages and link pages read it: who a grimoire is
+// open to, and what an acceptance link invites to. A user's own invitations are
+// in pending-invitation-reads.ts. The writes that change them are in
 // src/server/features/grimoires/: invitation-writes.ts,
-// invitation-answers.ts and membership-writes.ts.
+// invitation-answer-writes.ts and membership-writes.ts.
 
 import { and, asc, eq, gt, type SQL } from "drizzle-orm";
 import { alias } from "drizzle-orm/pg-core";
@@ -28,7 +28,7 @@ import {
   grimoireInvitations,
   grimoireMembers,
 } from "@/server/shared/db/tables/grimoire-members.ts";
-import { quests } from "@/server/shared/db/tables/grimoires.ts";
+import { grimoires } from "@/server/shared/db/tables/grimoires.ts";
 import { users } from "@/server/shared/db/tables/users.ts";
 import { withAppErrors } from "@/server/shared/errors/to-app-error.ts";
 
@@ -37,10 +37,10 @@ const inviters = alias(users, "inviters");
 
 const people = alias(users, "people");
 
-// The quest an acceptance link invites to, and the invitee's account.
+// The grimoire an acceptance link invites to, and the invitee's account.
 const LINK_FIELDS = {
-  questId: quests.id,
-  grimoireName: quests.name,
+  grimoireId: grimoires.id,
+  grimoireName: grimoires.name,
   inviteeId: users.id,
   inviteeEmail: users.email,
 } as const;
@@ -82,9 +82,9 @@ function person({ id, name, email }: PeopleRow["owner"]): GrimoirePerson {
   return { id, displayName: displayName(name, email) };
 }
 
-// The owner, members and pending invitees of a query's `quests` row as one
-// JSON column. The query must check that the quest is open to user, and join
-// its owner as `users`. toGrimoirePeople gives their display names.
+// The owner, members and pending invitees of a query's `quests` row as one JSON
+// column. The query must check that the grimoire is open to user, and join its
+// owner as `users`. toGrimoirePeople gives their display names.
 function peopleColumn(user: UserId): SQL<PeopleRow> {
   return readObject({
     owner: readObject(OWNER_FIELDS),
@@ -94,7 +94,7 @@ function peopleColumn(user: UserId): SQL<PeopleRow> {
         .innerJoin(people, eq(people.id, grimoireMembers.userId))
         .where(
           and(
-            eq(grimoireMembers.questId, quests.id),
+            eq(grimoireMembers.grimoireId, grimoires.id),
             grimoireMemberOpenTo(user),
           ),
         )
@@ -106,7 +106,7 @@ function peopleColumn(user: UserId): SQL<PeopleRow> {
         .innerJoin(people, eq(people.id, grimoireInvitations.inviteeId))
         .where(
           and(
-            eq(grimoireInvitations.questId, quests.id),
+            eq(grimoireInvitations.grimoireId, grimoires.id),
             grimoireInvitationOpenTo(user),
           ),
         )
@@ -138,7 +138,7 @@ async function readInvitationLink(
     return undefined;
   }
   const tokenHash = await hexSha256(token);
-  const [row] = await withAppErrors("read invitation link", () =>
+  const [row] = await withAppErrors("readInvitationLink", () =>
     getDb()
       .select({
         ...LINK_FIELDS,
@@ -147,7 +147,7 @@ async function readInvitationLink(
         inviterEmail: inviters.email,
       })
       .from(grimoireInvitations)
-      .innerJoin(quests, eq(quests.id, grimoireInvitations.questId))
+      .innerJoin(grimoires, eq(grimoires.id, grimoireInvitations.grimoireId))
       .innerJoin(users, eq(users.id, grimoireInvitations.inviteeId))
       .leftJoin(inviters, eq(inviters.id, grimoireInvitations.inviterId))
       .where(

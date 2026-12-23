@@ -3,19 +3,18 @@
 // the checkout's own development server or its lock.
 import { describe, expect, test } from "vitest";
 import { HTTP_STATUS } from "@/constants/shared/http-status.ts";
+import { DEV_SERVER_TEST_TIMEOUT_MS } from "../../support/test-timeouts.mts";
 import { withDevelopmentServer } from "./dev-server-test-kit.ts";
 
-// Copy the fixture, start Next.js and serve the first request to each page.
-const TEST_TIMEOUT_MS = 90_000;
 // A public file: the server answers it without compiling a page or reaching
 // the database.
 const PUBLIC_FILE = "/icons/favicon.svg";
-const DARK_DOCUMENT = /<html\b[^>]*\bdata-theme="espresso-leather"/u;
+const DARK_DOCUMENT = /<html\b[^>]*\bdata-theme="dark"/u;
 
 describe("dev server", () => {
   test.for(["localhost", "127.0.0.1"])(
     "the development server on %s serves public files and the sign-in page without a file change",
-    { timeout: TEST_TIMEOUT_MS },
+    { timeout: DEV_SERVER_TEST_TIMEOUT_MS },
     async (hostname, { signal }) => {
       expect.hasAssertions();
 
@@ -29,7 +28,7 @@ describe("dev server", () => {
           expect(response.ok).toBe(true);
 
           const login = await fetch(`${origin}/login`, {
-            headers: { cookie: "theme=espresso-leather" },
+            headers: { cookie: "theme=dark" },
             redirect: "manual",
             signal,
           });

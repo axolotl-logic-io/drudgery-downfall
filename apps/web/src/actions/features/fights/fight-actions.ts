@@ -1,6 +1,7 @@
 "use server";
 
 import { z } from "zod";
+import { refuseAppError } from "@/actions/shared/refuse-app-error.ts";
 import { FIGHTS_COPY } from "@/copy/features/fights/fights.ts";
 import { FIGHT_ID } from "@/domain/features/fights/fight.ts";
 import { MONSTER_ID } from "@/domain/features/fights/monsters.ts";
@@ -20,15 +21,20 @@ const CHANGE = z.discriminatedUnion("kind", [
 ]);
 
 async function changeFightAction(request: unknown): Promise<ActionResult> {
-  const change = CHANGE.safeParse(request).data;
   const user = await requireUser();
-  if (
-    change === undefined ||
-    (await changeFight(user.id, change)) === "unavailable"
-  ) {
+  const change = CHANGE.safeParse(request).data;
+  if (change === undefined) {
     return { kind: "problem", text: FIGHTS_COPY.unavailable };
   }
-  return { kind: "saved" };
+  return await refuseAppError(
+    async (): Promise<ActionResult> => {
+      if ((await changeFight(user.id, change)) === "unavailable") {
+        return { kind: "problem", text: FIGHTS_COPY.unavailable };
+      }
+      return { kind: "saved" };
+    },
+    (text) => ({ kind: "problem", text }),
+  );
 }
 
 export { changeFightAction };

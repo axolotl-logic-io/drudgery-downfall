@@ -1,5 +1,5 @@
 // The search across the user's grimoires. One statement reads all that its
-// results show, and the quests and midnights that the kept read depends on.
+// results show, and the grimoires and midnights that the kept read depends on.
 import type {
   GrimoireNameMatch,
   GrimoireSearch,
@@ -17,6 +17,10 @@ import type { Task, TaskId } from "@/domain/features/passages/task.ts";
 import type { Tally } from "@/domain/features/tallies/tally.ts";
 import type { GrimoireId, UserId } from "@/domain/shared/ids.ts";
 import {
+  isResting,
+  secondsToRest,
+} from "@/rules/features/grimoires/resting.ts";
+import {
   MAX_MATCHES,
   readSearchRows,
   type SearchGrimoire,
@@ -24,10 +28,6 @@ import {
 } from "@/server/features/grimoires/grimoire-search-rows.ts";
 import { sharingOf } from "@/server/features/grimoires/grimoire-sharing.ts";
 import { toPendingGrimoires } from "@/server/features/grimoires/pending-invitation-reads.ts";
-import {
-  isResting,
-  secondsToRest,
-} from "@/server/features/grimoires/resting.ts";
 import { keepReadToday } from "@/server/shared/db/grimoire-read-cache.ts";
 import { withAppErrors } from "@/server/shared/errors/to-app-error.ts";
 
@@ -44,7 +44,7 @@ const NOTHING_FOUND: GrimoireSearchPage = {
 };
 
 interface FoundPassage {
-  readonly list: Passage;
+  readonly passage: Passage;
   readonly isNamed: boolean;
   readonly contents: Task[];
   readonly matches: TaskId[];
@@ -52,7 +52,7 @@ interface FoundPassage {
 }
 
 interface FoundGrimoire {
-  readonly quest: GrimoireSearchGrimoire;
+  readonly grimoire: GrimoireSearchGrimoire;
   readonly createdAt: Date;
   readonly lastActive: Date;
   readonly nextTaskNumber: number;
@@ -64,7 +64,7 @@ interface FoundGrimoire {
 
 function toFoundGrimoire(user: UserId, row: SearchGrimoire): FoundGrimoire {
   return {
-    quest: {
+    grimoire: {
       id: row.id,
       name: row.name,
       status: row.status,
@@ -86,19 +86,19 @@ function toFoundGrimoire(user: UserId, row: SearchGrimoire): FoundGrimoire {
 
 function addPassage(
   grimoire: FoundGrimoire,
-  { list, isNamed, task, isFound, days, sum }: SearchRow,
+  { passage, isNamed, task, isFound, days, sum }: SearchRow,
 ): void {
-  if (list === null) {
+  if (passage === null) {
     return;
   }
-  const found = grimoire.passages.get(list.id) ?? {
-    list,
+  const found = grimoire.passages.get(passage.id) ?? {
+    passage,
     isNamed: isNamed === true,
     contents: [],
     matches: [],
     tallies: [],
   };
-  grimoire.passages.set(list.id, found);
+  grimoire.passages.set(passage.id, found);
   if (task === null) {
     return;
   }
@@ -106,10 +106,10 @@ function addPassage(
   if (isFound === true) {
     found.matches.push(task.id);
   }
-  if (list.type === "tally") {
+  if (passage.type === "tally") {
     found.tallies.push({
       id: task.id,
-      listId: list.id,
+      passageId: passage.id,
       text: task.text,
       days: days ?? [],
       sum: sum ?? "0",
@@ -124,13 +124,13 @@ function foundGrimoires(
 ): FoundGrimoire[] {
   const grimoires = new Map<GrimoireId, FoundGrimoire>();
   for (const row of rows) {
-    const { quest } = row;
-    if (quest === null) {
+    const { grimoire } = row;
+    if (grimoire === null) {
       continue;
     }
-    const grimoire = grimoires.get(quest.id) ?? toFoundGrimoire(user, quest);
-    grimoires.set(quest.id, grimoire);
-    addPassage(grimoire, row);
+    const found = grimoires.get(grimoire.id) ?? toFoundGrimoire(user, grimoire);
+    grimoires.set(grimoire.id, found);
+    addPassage(found, row);
   }
   return [...grimoires.values()];
 }
@@ -142,13 +142,13 @@ function moveChoices(grimoires: readonly FoundGrimoire[]): MoveGrimoire[] {
     .toSorted(
       (left, right) => right.createdAt.getTime() - left.createdAt.getTime(),
     )
-    .map(({ quest, nextTaskNumber, passages: found }) => ({
-      id: quest.id,
-      name: quest.name,
-      active: quest.status === "active",
-      sharing: quest.sharing,
+    .map(({ grimoire, nextTaskNumber, passages: found }) => ({
+      id: grimoire.id,
+      name: grimoire.name,
+      active: grimoire.status === "active",
+      sharing: grimoire.sharing,
       nextTaskNumber,
-      passages: Array.from(found.values(), ({ list }) => list).filter(
+      passages: Array.from(found.values(), ({ passage }) => passage).filter(
         ({ type }) => LIST_PASSAGE_KIND.safeParse(type).success,
       ),
     }));
@@ -156,19 +156,19 @@ function moveChoices(grimoires: readonly FoundGrimoire[]): MoveGrimoire[] {
 
 function passageMatches(grimoires: readonly FoundGrimoire[]): PassageMatch[] {
   const choices = moveChoices(grimoires);
-  const all = grimoires.flatMap((grimoire) => {
-    const { quest, today } = grimoire;
+  const all = grimoires.flatMap((found) => {
+    const { grimoire, today } = found;
     // A task can move within its own grimoire, whatever its status, and to
     // the Active ones.
     const moveGrimoires = choices.filter(
-      ({ id, active }) => active || id === quest.id,
+      ({ id, active }) => active || id === grimoire.id,
     );
     return Array.from(
-      grimoire.passages.values(),
-      ({ list, isNamed, contents, matches, tallies }) => {
+      found.passages.values(),
+      ({ passage, isNamed, contents, matches, tallies }) => {
         const match: PassageMatch = {
-          quest,
-          list,
+          grimoire,
+          passage,
           matches,
           contents,
           tallies: undefined,
@@ -177,11 +177,11 @@ function passageMatches(grimoires: readonly FoundGrimoire[]): PassageMatch[] {
         if (matches.length === 0) {
           return { isNamed, match };
         }
-        if (list.type !== "tally") {
+        if (passage.type !== "tally") {
           return { isNamed, match: { ...match, moveGrimoires } };
         }
-        const { id, name } = quest;
-        const totals = { quest: { id, name }, today, tallies };
+        const { id, name } = grimoire;
+        const totals = { grimoire: { id, name }, today, tallies };
         return { isNamed, match: { ...match, moveGrimoires, tallies: totals } };
       },
     );
@@ -201,11 +201,11 @@ function nameMatches(
 ): GrimoireNameMatch[] {
   const text = search.toLocaleLowerCase();
   return grimoires
-    .filter(({ quest }) => quest.name.toLocaleLowerCase().includes(text))
+    .filter(({ grimoire }) => grimoire.name.toLocaleLowerCase().includes(text))
     .toSorted(
       (left, right) => right.lastActive.getTime() - left.lastActive.getTime(),
     )
-    .map(({ quest, resting }) => ({ quest, resting }));
+    .map(({ grimoire, resting }) => ({ grimoire, resting }));
 }
 
 // Finds grimoire names, passage names and task text across the grimoires open
@@ -225,11 +225,11 @@ async function searchGrimoires(
     const pending = toPendingGrimoires(rows);
     keepReadToday(
       user,
-      grimoires.map(({ quest, secondsLeft }) => ({
-        id: quest.id,
+      grimoires.map(({ grimoire, secondsLeft }) => ({
+        id: grimoire.id,
         secondsLeft,
       })),
-      pending.map(({ questId }) => questId),
+      pending.map(({ grimoireId }) => grimoireId),
     );
     return {
       grimoires: nameMatches(grimoires, search),

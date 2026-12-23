@@ -50,8 +50,8 @@ type TodayHours = Pick<PassageSchedule, "id" | "startMinute" | "endMinute">;
 // A passage scheduled on today's weekday: its stretches of time today in
 // start order, the color of the earliest, and its tasks when it holds tasks.
 interface TodayPassage {
-  readonly questId: GrimoireId;
-  readonly listId: string;
+  readonly grimoireId: GrimoireId;
+  readonly passageId: string;
   readonly name: string;
   readonly type: PassageKind;
   readonly grimoire: string;

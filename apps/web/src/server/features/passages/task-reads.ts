@@ -1,4 +1,4 @@
-// A list's items, for a page to read with the rest of itself.
+// A passage's tasks, for a page to read with the rest of what it shows.
 import { and, eq, type SQL } from "drizzle-orm";
 import type { Task } from "@/domain/features/passages/task.ts";
 import type { UserId } from "@/domain/shared/ids.ts";
@@ -19,17 +19,17 @@ const TASK_FIELDS = {
   createdAt: tasks.createdAt,
 } as const;
 
-// The items of a query's `lists` row, in their saved order and as they count
-// now, by the database's clock. A check-off depends on the quest's date, so
-// keep the read until the quest's next midnight.
+// The tasks of a query's `lists` row, in their saved order and as they count
+// now, by the database's clock. A check-off depends on the grimoire's date, so
+// keep the read until the grimoire's next midnight.
 function tasksColumn(user: UserId): SQL<readonly Task[]> {
   return readRows(TASK_FIELDS, (select) =>
     select
       .from(tasks)
       .where(
         and(
-          eq(tasks.listId, passages.id),
-          eq(tasks.questId, passages.questId),
+          eq(tasks.passageId, passages.id),
+          eq(tasks.grimoireId, passages.grimoireId),
           taskOpenTo(user),
         ),
       )

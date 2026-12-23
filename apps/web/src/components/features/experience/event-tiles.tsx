@@ -39,7 +39,7 @@ function EventTile({
       : EXPERIENCE_COPY.untriedSlaying;
   return (
     <li
-      className="group/event grid grid-cols-event items-center gap-x-3 rounded-box border-2 border-line/40 bg-field px-3 py-2.5 data-untried:border-dashed data-untried:border-line/60 data-untried:bg-transparent sm:gap-y-2 sm:p-3.5"
+      className="group/event grid grid-cols-event items-center gap-x-3 rounded-box border-2 border-line-row bg-field px-3 py-2.5 data-untried:border-dashed data-untried:border-line-soft data-untried:bg-transparent sm:gap-y-2 sm:p-3.5"
       data-untried={counts === 0 || undefined}
     >
       <span className="col-start-1 row-span-2 row-start-1 grid size-9 place-items-center rounded-full bg-(--hud-ink) text-(color:--hud-gold) group-data-untried/event:border-2 group-data-untried/event:border-dashed group-data-untried/event:border-line group-data-untried/event:bg-transparent group-data-untried/event:text-muted sm:row-span-1">
@@ -70,7 +70,7 @@ function EventTile({
 
 // The user's events in descending order of experience earned. An untried
 // event says what its first point is worth.
-export function EventTiles({
+function EventTiles({
   experience,
 }: {
   readonly experience: Experience;
@@ -90,3 +90,5 @@ export function EventTiles({
     </section>
   );
 }
+
+export { EventTiles };

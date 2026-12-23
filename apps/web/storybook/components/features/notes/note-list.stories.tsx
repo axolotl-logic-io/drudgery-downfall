@@ -20,7 +20,6 @@ const NOTES = [
 
 const meta = preview.meta({
   component: NoteList,
-  tags: ["autodocs"],
 });
 
 export const Margin = meta.story({

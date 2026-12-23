@@ -35,8 +35,8 @@ import {
   type TestData,
 } from "../support/test-database/data-test-kit.ts";
 import { bookBib, zoteroGrimoire } from "../support/zotero/zotero-test-kit.ts";
-import { waitForOutboxEntriesTo } from "./outbox.ts";
-import { formStatus, newSignInLink } from "./sign-in-pages.ts";
+import { waitForOutboxEntriesTo } from "./outbox-test-kit.ts";
+import { formStatus, newSignInLink } from "./sign-in-pages-test-kit.ts";
 import { fillEssay, fillTasks, LARGE } from "./statement-budget-seed.ts";
 
 const ACTION_LIMIT = 3;
@@ -76,25 +76,25 @@ async function largeTaskPassage({
   account,
   testData,
 }: Setup): Promise<PassageAddress> {
-  const { id: questId } = await testData.quest("Delta history");
-  const { id: listId } = await savedPassage(account.id, questId, {
+  const { id: grimoireId } = await testData.grimoire("Delta history");
+  const { id: passageId } = await savedPassage(account.id, grimoireId, {
     type: "task",
     name: "Rivers",
   });
-  const address = { questId, listId };
-  await fillTasks(account, address, LARGE.itemsInEachPassage);
+  const address = { grimoireId, passageId };
+  await fillTasks(account, address, LARGE.tasksInEachPassage);
   return address;
 }
 
 // An essay with many sections, notes and paragraphs, in a large grimoire.
 async function largeEssay({ account, testData }: Setup): Promise<EssayAddress> {
-  const { id: questId } = await testData.quest("Delta history");
-  const { id: essayId } = await savedPassage(account.id, questId, {
+  const { id: grimoireId } = await testData.grimoire("Delta history");
+  const { id: essayId } = await savedPassage(account.id, grimoireId, {
     type: "essay",
     name: "Rivers",
   });
-  const address = { questId, essayId };
-  await fillEssay(account, address, LARGE.itemsInEachPassage);
+  const address = { grimoireId, essayId };
+  await fillEssay(account, address, LARGE.tasksInEachPassage);
   return address;
 }
 
@@ -105,7 +105,7 @@ async function saveParagraph(setup: Setup): Promise<Perform> {
   await fillEditable(field, "The river rose.");
   return async (): Promise<void> => {
     await click(page.getByRole(...named("button", ESSAY_COPY.save)));
-    const count = LARGE.itemsInEachPassage + 1;
+    const count = LARGE.tasksInEachPassage + 1;
     await expect(
       page.getByText(ESSAY_COPY.paragraphPlace(count, count)),
     ).toBeVisible();
@@ -131,8 +131,8 @@ async function addEssayNote(setup: Setup): Promise<Perform> {
 
 async function pinPassage(setup: Setup): Promise<Perform> {
   const { page, account } = setup;
-  const { questId } = await largeTaskPassage(setup);
-  await logIn(page, account, grimoirePath(questId));
+  const { grimoireId } = await largeTaskPassage(setup);
+  await logIn(page, account, grimoirePath(grimoireId));
   return async (): Promise<void> => {
     await click(
       page.getByRole(...named("button", GRIMOIRE_OVERVIEW_COPY.pin("Rivers"))),
@@ -143,8 +143,8 @@ async function pinPassage(setup: Setup): Promise<Perform> {
 
 async function addSchedule(setup: Setup): Promise<Perform> {
   const { page, account } = setup;
-  const { questId, listId } = await largeTaskPassage(setup);
-  await logIn(page, account, grimoirePath(questId, listId));
+  const { grimoireId, passageId } = await largeTaskPassage(setup);
+  await logIn(page, account, grimoirePath(grimoireId, passageId));
   await click(page.getByRole(...named("button", PASSAGES_COPY.settings)));
   const settings = page.getByRole(...named("dialog", PASSAGES_COPY.settings));
   await click(settings.getByRole(...named("button", SCHEDULES_COPY.add)));
@@ -162,7 +162,7 @@ async function addSchedule(setup: Setup): Promise<Perform> {
 async function startFight(setup: Setup): Promise<Perform> {
   const { page, account, testData } = setup;
   // A fight needs a task to check off.
-  await testData.task(await testData.quest(), "Stretch");
+  await testData.task(await testData.grimoire(), "Stretch");
   await logIn(page, account, "/badlands");
   return async (): Promise<void> => {
     await click(
@@ -187,11 +187,11 @@ async function setName({ page, account }: Setup): Promise<Perform> {
 }
 
 async function syncZotero({ page, account }: Setup): Promise<Perform> {
-  const { questId, listId } = await zoteroGrimoire(account, {
+  const { grimoireId, passageId } = await zoteroGrimoire(account, {
     items: [{ bib: bookBib("Roe", "Ferns") }],
     checkable: true,
   });
-  await logIn(page, account, grimoirePath(questId, listId));
+  await logIn(page, account, grimoirePath(grimoireId, passageId));
   return (): Promise<void> => syncZoteroPassage(page);
 }
 

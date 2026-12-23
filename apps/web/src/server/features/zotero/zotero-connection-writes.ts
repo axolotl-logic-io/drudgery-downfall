@@ -10,6 +10,7 @@ import type { ZoteroAccess } from "@/server/features/zotero/api/zotero-oauth.ts"
 import {
   openZoteroSecret,
   sealZoteroSecret,
+  ZoteroSecretError,
 } from "@/server/features/zotero/api/zotero-secret.ts";
 import { isEqualInConstantTime } from "@/server/shared/crypto/hmac.ts";
 import { lockAccountForWrite } from "@/server/shared/db/account-write-lock.ts";
@@ -28,6 +29,7 @@ import {
   zoteroPassages,
 } from "@/server/shared/db/tables/zotero.ts";
 import { writeTransaction } from "@/server/shared/db/write-transaction.ts";
+import { logFailure } from "@/server/shared/errors/error-log.ts";
 
 // How long a user has to approve access on Zotero's site.
 const AUTHORIZATION_LIFETIME: SQL = sql`interval '1 hour'`;
@@ -150,15 +152,18 @@ async function replaceConnection(
 
 // Saves the user's connection with its key, in place of any earlier one,
 // and answers the earlier key, which no longer serves. Undefined when there
-// was none, or it is the same key.
+// was none, it is the same key, or this deployment can't open it, as after
+// SESSION_SECRET changed. Connecting again is the way out of that, so the new
+// connection is saved, and the log says that the earlier key was not revoked.
 async function saveZoteroConnection(
   owner: UserId,
   apiKey: string,
   access: ZoteroAccess,
 ): Promise<string | undefined> {
+  const operation = "saveZoteroConnection";
   const earlierKey = await writeTransaction(
-    "saveZoteroConnection",
-    async (tx): Promise<string | undefined> => {
+    operation,
+    async (tx): Promise<string | ZoteroSecretError | undefined> => {
       const connection = {
         apiKey: await sealZoteroSecret(apiKey, { kind: "connection", owner }),
         ...access,
@@ -173,10 +178,18 @@ async function saveZoteroConnection(
       if (earlier === null) {
         return undefined;
       }
-      const previousApiKey = await openZoteroSecret(earlier, {
-        kind: "connection",
-        owner,
-      });
+      let previousApiKey: string;
+      try {
+        previousApiKey = await openZoteroSecret(earlier, {
+          kind: "connection",
+          owner,
+        });
+      } catch (error) {
+        if (error instanceof ZoteroSecretError) {
+          return error;
+        }
+        throw error;
+      }
       if (await isEqualInConstantTime(previousApiKey, apiKey)) {
         return undefined;
       }
@@ -184,18 +197,22 @@ async function saveZoteroConnection(
     },
   );
   expireReads({ accounts: [owner] });
+  if (earlierKey instanceof ZoteroSecretError) {
+    logFailure("zotero-error", "key-not-revoked", operation, earlierKey);
+    return undefined;
+  }
   return earlierKey;
 }
 
 interface EndedConnection {
   readonly sealedKey: string;
-  readonly quests: readonly GrimoireId[];
+  readonly grimoires: readonly GrimoireId[];
 }
 
-// Ends the user's connection, or only the one with the sealed key when one
-// is given, and marks the collections of the lists in quests they own
-// unavailable until a sync reaches them again. Undefined when there was no
-// such connection.
+// Ends the user's connection, or only the one with the sealed key when one is
+// given, and marks the collections of the passages in grimoires they own
+// unavailable until a sync reaches them again. Undefined when there was no such
+// connection.
 async function endConnection(
   tx: Transaction,
   owner: UserId,
@@ -224,14 +241,14 @@ async function endConnection(
         ),
       ),
     )
-    .returning({ questId: zoteroPassages.questId });
+    .returning({ grimoireId: zoteroPassages.grimoireId });
   const { rows } = await tx.execute<{
     sealedKey: string;
-    quests: readonly GrimoireId[];
+    grimoires: readonly GrimoireId[];
   }>(sql`
     with ended as ${ended}, closed as ${closed}
     select api_key as "sealedKey",
-      array(select distinct quest_id::text from closed) as quests
+      array(select distinct quest_id::text from closed) as grimoires
     from ended
   `);
   return rows[0];
@@ -250,7 +267,7 @@ async function endZoteroConnection(
   if (ended === undefined) {
     return "missing";
   }
-  expireReads({ accounts: [owner], quests: ended.quests });
+  expireReads({ accounts: [owner], grimoires: ended.grimoires });
   return "ended";
 }
 
@@ -263,7 +280,8 @@ async function takeZoteroConnection(
   const ended = await writeTransaction("takeZoteroConnection", async (tx) => {
     const connection = await endConnection(tx, owner);
     if (connection !== undefined) {
-      // If the deployment cannot open the key, the connection stays.
+      // If the deployment cannot open the key, the connection stays, so the
+      // key isn't lost before it is revoked.
       apiKey = await openZoteroSecret(connection.sealedKey, {
         kind: "connection",
         owner,
@@ -272,7 +290,7 @@ async function takeZoteroConnection(
     return connection;
   });
   if (ended !== undefined) {
-    expireReads({ accounts: [owner], quests: ended.quests });
+    expireReads({ accounts: [owner], grimoires: ended.grimoires });
   }
   return apiKey;
 }

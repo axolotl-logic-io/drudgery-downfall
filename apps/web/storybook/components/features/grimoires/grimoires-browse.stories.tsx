@@ -10,7 +10,6 @@ import { FOLIOS, PINS } from "../../../fixtures/grimoire-folios.ts";
 // them.
 const meta = preview.meta({
   component: GrimoiresBrowse,
-  tags: ["autodocs"],
   args: {
     entries: ENTRIES,
     savedPins: PINS,

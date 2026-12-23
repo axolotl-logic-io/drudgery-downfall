@@ -8,7 +8,6 @@ const NOTES_HEADING = "folio-notes";
 
 const meta = preview.meta({
   component: FolioSection,
-  tags: ["autodocs"],
 });
 
 export const Sections = meta.story({

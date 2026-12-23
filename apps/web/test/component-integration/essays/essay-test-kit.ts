@@ -14,7 +14,7 @@ import { saveParagraph } from "@/server/features/essays/paragraph-writes.ts";
 import { getDb, type Transaction } from "@/server/shared/db/client.ts";
 import { essayWordChanges } from "@/server/shared/db/tables/essays.ts";
 import { passages } from "@/server/shared/db/tables/passages.ts";
-import { sharedQuest } from "../../support/grimoires/grimoire-members-test-kit.ts";
+import { sharedGrimoire } from "../../support/grimoires/grimoire-members-test-kit.ts";
 import { requireTestCondition } from "../../support/test-condition.ts";
 import { savedPassage } from "../../support/test-database/data-test-kit.ts";
 import { inTurn } from "../../support/test-database/lock-test-kit.ts";
@@ -22,11 +22,14 @@ import { readEssayOutline } from "../../support/test-database/page-reads-test-ki
 
 async function testEssay(
   ownerId: UserId,
-  questId: GrimoireId,
+  grimoireId: GrimoireId,
   name: string,
 ): Promise<EssayAddress> {
-  const essay = await savedPassage(ownerId, questId, { type: "essay", name });
-  return { questId, essayId: essay.id };
+  const essay = await savedPassage(ownerId, grimoireId, {
+    type: "essay",
+    name,
+  });
+  return { grimoireId, essayId: essay.id };
 }
 
 // Adds a section at the end of the essay, and answers its id.
@@ -55,7 +58,8 @@ function savedParagraph(result: ParagraphResult): ParagraphView {
   return result.current;
 }
 
-// An essay whose one paragraph is text, in a quest that its owner shares with member.
+// An essay whose one paragraph is text, in a grimoire that its owner shares
+// with member.
 async function sharedEssay(
   text: string,
   at = new Date(),
@@ -65,8 +69,8 @@ async function sharedEssay(
   readonly address: EssayAddress;
   readonly first: ParagraphView;
 }> {
-  const { owner, member, quest } = await sharedQuest();
-  const address = await testEssay(owner.id, quest.id, "River records");
+  const { owner, member, grimoire } = await sharedGrimoire();
+  const address = await testEssay(owner.id, grimoire.id, "River records");
   const first = savedParagraph(
     await saveParagraph(owner.id, address, { text }, at),
   );

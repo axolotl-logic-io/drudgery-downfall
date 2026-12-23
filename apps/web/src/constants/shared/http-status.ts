@@ -1,7 +1,7 @@
 // The HTTP status codes the app sends, checks in tests, or classifies in
 // upstream responses, by name. It has no imports, so the proxy, the end-to-end
 // specs and the tool configs can all use it.
-export const HTTP_STATUS = {
+const HTTP_STATUS = {
   ok: 200,
   noContent: 204,
   seeOther: 303,
@@ -15,3 +15,5 @@ export const HTTP_STATUS = {
   internalServerError: 500,
   serviceUnavailable: 503,
 } as const;
+
+export { HTTP_STATUS };

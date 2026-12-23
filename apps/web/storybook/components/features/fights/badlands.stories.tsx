@@ -1,5 +1,5 @@
 import { Badlands } from "@/components/features/fights/badlands.tsx";
-import { STREAKS_ID } from "@/components/features/home/streaks-id.ts";
+import { STREAKS_ID } from "@/components/features/streaks/streaks-id.ts";
 import { FIGHTS_COPY } from "@/copy/features/fights/fights.ts";
 import { MONSTERS } from "@/data/features/fights/monsters.ts";
 import type { BestiaryRow } from "@/domain/features/fights/bestiary.ts";
@@ -40,7 +40,6 @@ const FULL_WORK = { recurring: 3, oneOff: 5, words: 420 };
 
 const meta = preview.meta({
   component: Badlands,
-  tags: ["autodocs"],
 });
 
 export const Available = meta.story({

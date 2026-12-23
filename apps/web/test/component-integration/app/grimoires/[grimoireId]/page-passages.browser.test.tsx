@@ -1,8 +1,9 @@
 import { beforeEach, describe, expect, test, vi } from "vitest";
-import { page } from "vitest/browser";
+import { page, userEvent } from "vitest/browser";
 import { savePassageAction } from "@/actions/features/passages/passage-actions.ts";
 import { changePassagePinAction } from "@/actions/features/passages/passage-pin-actions.ts";
 import { changeTaskAction } from "@/actions/features/passages/task-actions.ts";
+import { PASSAGE_WORD_MAX } from "@/constants/features/passages/passages.ts";
 import { GRIMOIRE_OVERVIEW_COPY } from "@/copy/features/grimoires/grimoire-overview.ts";
 import { PASSAGES_COPY } from "@/copy/features/passages/passages.ts";
 import {
@@ -12,9 +13,9 @@ import {
 } from "@/domain/features/passages/passage.ts";
 import { TASK_ID, type Task } from "@/domain/features/passages/task.ts";
 import { holdAction } from "../../../../support/hold-action-test-kit.ts";
-import { newPassageKindName } from "../../../../support/parts/new-list/names.ts";
+import { newPassageKindName } from "../../../../support/parts/new-passage/names.ts";
+import { replace } from "../../../../support/router-test-kit.ts";
 import { named } from "../../../../support/stable/named.ts";
-import { replace } from "../../../components/router-test-kit.ts";
 import {
   mockGrimoireOverview,
   PHRASES,
@@ -29,7 +30,7 @@ import {
 
 vi.mock(
   import("@/server/features/accounts/current-user.ts"),
-  () => import("../../../auth/current-user-test-kit.ts"),
+  () => import("../../../accounts/current-user-test-kit.ts"),
 );
 vi.mock(
   import("@/server/features/experience/experience-reads.ts"),
@@ -37,13 +38,13 @@ vi.mock(
 );
 vi.mock(
   import("next/navigation"),
-  () => import("../../../components/router-test-kit.ts"),
+  () => import("../../../../support/router-test-kit.ts"),
 );
 vi.mock(import("next/server"), () => ({
   connection: (): Promise<void> => Promise.resolve(),
 }));
 
-// An unpinned task list after Tasks and Phrases, with one open task.
+// An unpinned task passage after Tasks and Phrases, with one open task.
 const CHORES: Passage = {
   id: PASSAGE_ID.parse("6a1f0c2e-3b4d-4e5f-8a9b-0c1d2e3f4a5b"),
   position: 2,
@@ -61,16 +62,19 @@ const CHORE: Task = {
   createdAt: new Date("2026-11-20T09:00:00Z"),
 };
 
-// Has the quest's Overview hold Tasks and Phrases, pinned, and Chores,
+// Has the grimoire's Overview hold Tasks and Phrases, pinned, and Chores,
 // unpinned.
 function mockChores(): void {
   mockGrimoireOverview({
     ...TASKS_AND_PHRASES,
-    lists: [...TASKS_AND_PHRASES.lists, { list: CHORES, contents: [CHORE] }],
+    passages: [
+      ...TASKS_AND_PHRASES.passages,
+      { passage: CHORES, contents: [CHORE] },
+    ],
   });
 }
 
-// The names of the pinned lists, in their order.
+// The names of the pinned passages, in their order.
 function pinnedNames(): (string | null)[] {
   return page
     .getByRole(...named("list", GRIMOIRE_OVERVIEW_COPY.pinned.title))
@@ -79,13 +83,13 @@ function pinnedNames(): (string | null)[] {
     .map((heading) => heading.textContent);
 }
 
-// The New list dialog's title on either step.
+// The New passage dialog's title on either step.
 const NEW_PASSAGE_TITLE = /^New /u;
 
-describe("quest Overview", () => {
+describe("grimoire Overview", () => {
   beforeEach(setUpGrimoirePage);
 
-  describe("use_case_pin_passages", () => {
+  describe("pinning passages", () => {
     function pinned(): ReturnType<typeof page.getByRole> {
       return page.getByRole(
         ...named("region", GRIMOIRE_OVERVIEW_COPY.pinned.title),
@@ -102,7 +106,7 @@ describe("quest Overview", () => {
       mockChores();
     });
 
-    test("pins a list from All lists at the end of Pinned, before the server replies", async () => {
+    test("pins a passage from All passages at the end of Pinned, before the server replies", async () => {
       const pin = holdAction(vi.mocked(changePassagePinAction));
       await openGrimoirePage();
 
@@ -117,7 +121,7 @@ describe("quest Overview", () => {
 
       await expect(pin.called).resolves.toStrictEqual([
         {
-          questId: FOX_GRIMOIRE.id,
+          grimoireId: FOX_GRIMOIRE.id,
           change: { kind: "pin", id: CHORES.id, pinned: true },
         },
       ]);
@@ -169,10 +173,10 @@ describe("quest Overview", () => {
     });
   });
 
-  describe("use_case_set_up_passage: New list", () => {
+  describe("the New passage dialog", () => {
     const dialogCopy = GRIMOIRE_OVERVIEW_COPY.newPassage;
 
-    // The dialog, named New list on its first step and for the kind chosen
+    // The dialog, named New passage on its first step and for the kind chosen
     // on its second.
     function dialog(): ReturnType<typeof page.getByRole> {
       return page.getByRole(...named("dialog", NEW_PASSAGE_TITLE));
@@ -216,7 +220,7 @@ describe("quest Overview", () => {
       vi.mocked(replace).mockReset();
     });
 
-    test("makes a scroll of the chosen kind and shows the notification", async () => {
+    test("makes a passage of the chosen kind and shows the notification", async () => {
       vi.mocked(savePassageAction)
         .mockReset()
         .mockResolvedValue({ saved: true });
@@ -249,7 +253,7 @@ describe("quest Overview", () => {
         .click();
       const form = vi.mocked(savePassageAction).mock.lastCall?.[1];
 
-      expect(form?.get("questId")).toBe(FOX_GRIMOIRE.id);
+      expect(form?.get("grimoireId")).toBe(FOX_GRIMOIRE.id);
       expect(form?.get("name")).toBe("Words");
       expect(form?.get("type")).toBe("tally");
       expect(changeTaskAction).not.toHaveBeenCalled();
@@ -261,6 +265,45 @@ describe("quest Overview", () => {
           }),
         )
         .toBeVisible();
+    });
+
+    test("stays open while the passage saves, and shows a refused name on its field", async () => {
+      const saving = holdAction(vi.mocked(savePassageAction).mockReset());
+      await openNewPassage();
+      await chooseKind("tally");
+      const name = dialog().getByRole(
+        ...named("textbox", PASSAGES_COPY.fields.name),
+      );
+      const back = dialog().getByRole(...named("button", dialogCopy.back));
+      const cancel = dialog().getByRole(...named("button", dialogCopy.cancel));
+      const close = dialog().getByRole(...named("button", dialogCopy.close));
+
+      await expect
+        .element(name)
+        .toHaveAttribute("maxlength", String(PASSAGE_WORD_MAX));
+
+      await name.fill("Words");
+      await userEvent.keyboard("{Enter}");
+      await saving.called;
+
+      await expect.element(back).toBeDisabled();
+      await expect.element(cancel).toBeDisabled();
+      await expect.element(close).toBeDisabled();
+
+      await userEvent.keyboard("{Escape}");
+
+      await expect.element(name).toBeVisible();
+
+      const problem = PASSAGES_COPY.nameProblem("multiLine");
+      saving.answer({ nameProblem: problem });
+
+      await expect
+        .element(name)
+        .toHaveAccessibleDescription(expect.stringContaining(problem));
+      await expect.element(name).toHaveFocus();
+      await expect.element(name).toHaveValue("Words");
+      await expect.element(back).toBeEnabled();
+      await expect.element(close).toBeEnabled();
     });
   });
 });

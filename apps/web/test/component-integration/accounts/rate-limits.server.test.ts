@@ -1,4 +1,4 @@
-// use_case_too_many_sign_in_requests's limits, counted by the test
+// The limits on requests for a sign-in link, counted by the test
 // database: per address and client, per address across every client, and
 // per client across every address, each with its own window. The e2e test
 // walks the first limit through the sign-in page; this one walks them all.
@@ -9,6 +9,7 @@
 
 import { eq, like } from "drizzle-orm";
 import { afterEach, describe, expect, test, vi } from "vitest";
+import { MS_PER_MINUTE } from "@/constants/shared/time.ts";
 import {
   countSignInLinkRequest,
   type LimitAnswer,
@@ -25,7 +26,6 @@ const PER_ADDRESS = 10;
 const PER_CLIENT = 20;
 // Requests made at once beyond a limit.
 const OVER = 3;
-const MS_PER_MINUTE = 60_000;
 const ADDRESS_WINDOW_MINUTES = 15;
 const CLIENT_WINDOW_MINUTES = 60;
 // Clients that each fill their limit for one address: nine of the ten the
@@ -82,7 +82,7 @@ describe("rate limits", () => {
     vi.unstubAllEnvs();
   });
 
-  describe("use_case_too_many_sign_in_requests", () => {
+  describe("requests for a sign-in link", () => {
     test("allows three requests for an address from one client, then refuses", async () => {
       const now = new Date();
       const address = newAddress();
@@ -144,7 +144,7 @@ describe("rate limits", () => {
     });
   });
 
-  describe("use_case_too_many_sign_in_requests at once", () => {
+  describe("requests for a sign-in link made at once", () => {
     // How many of the requests, all made at once, are allowed.
     async function allowedOf(
       requests: readonly {
@@ -236,7 +236,7 @@ describe("rate limits", () => {
     });
   });
 
-  describe("use_case_too_many_sign_in_requests windows and addresses", () => {
+  describe("the windows and addresses of the limits", () => {
     test("allows a request again once its limit's window has passed", async () => {
       const now = new Date();
       const address = newAddress();

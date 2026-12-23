@@ -3,7 +3,6 @@ import preview from "../../../.storybook/preview.tsx";
 
 const meta = preview.meta({
   component: ProgressBar,
-  tags: ["autodocs"],
   args: { "aria-label": "Words written", max: 2000, value: 1240 },
 });
 

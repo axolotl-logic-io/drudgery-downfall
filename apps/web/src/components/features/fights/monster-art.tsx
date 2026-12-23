@@ -5,17 +5,17 @@ import type { Monster } from "@/domain/features/fights/monsters.ts";
 // The monster's name beside the drawing gives it its meaning.
 function MonsterArt({
   monster,
-  layout = "portrait",
+  variant = "portrait",
   label,
 }: {
   readonly monster: Pick<Monster, "id">;
-  readonly layout?: "portrait" | "tile" | "feedback";
+  readonly variant?: "portrait" | "tile" | "feedback";
   readonly label?: string;
 }): JSX.Element {
   let sizing = "size-full";
-  if (layout === "tile") {
+  if (variant === "tile") {
     sizing = "absolute inset-4 size-auto";
-  } else if (layout === "feedback") {
+  } else if (variant === "feedback") {
     sizing = "size-3.5 shrink-0 max-fight-feedback:sr-only";
   }
   const className = `block mask-contain mask-center mask-no-repeat supports-[mask:none]:bg-current ${MONSTER_MASK[monster.id]} ${sizing}`;

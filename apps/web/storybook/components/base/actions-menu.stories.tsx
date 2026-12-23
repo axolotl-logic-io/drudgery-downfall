@@ -11,7 +11,6 @@ import preview from "../../../.storybook/preview.tsx";
 
 const meta = preview.meta({
   component: ActionsMenu,
-  tags: ["autodocs"],
   args: {
     label: "Actions for Water the seedlings",
     children: null,
@@ -27,7 +26,7 @@ export const RowActions = meta.story({
       <MenuAction icon="pencil" onSelect={fn()}>
         Edit
       </MenuAction>
-      <MenuAction icon="move-item" onSelect={fn()}>
+      <MenuAction icon="move-task" onSelect={fn()}>
         Move to another passage
       </MenuAction>
       <MenuLink href="/grimoires" icon="compass">

@@ -152,7 +152,7 @@ function NotificationProvider({
       data-notification=""
     >
       <FormStatus
-        layout="notification"
+        variant="notification"
         error={entry?.error === true}
         ref={ref}
         tabIndex={-1}

@@ -14,7 +14,7 @@ import type { User } from "@/domain/features/accounts/user.ts";
 import type { Passage } from "@/domain/features/passages/passage.ts";
 import type { ScheduleRequest } from "@/domain/features/schedules/passage-schedule.ts";
 import type { GrimoireId } from "@/domain/shared/ids.ts";
-import { saveTimeZone } from "@/server/features/accounts/users-writes.ts";
+import { saveTimeZone } from "@/server/features/accounts/user-writes.ts";
 import { writePassageContents } from "@/server/features/passages/task-writes.ts";
 import { savePassageSchedule } from "@/server/features/schedules/schedule-writes.ts";
 import { grimoirePath } from "@/util/features/grimoires/grimoire-path.ts";
@@ -46,22 +46,29 @@ const [tuesdayName]: readonly [string, string] =
 
 async function taskPassage(
   user: User,
-  questId: GrimoireId,
+  grimoireId: GrimoireId,
   name: string,
   task: string,
 ): Promise<Passage> {
-  const passage = await savedPassage(user.id, questId, { name, type: "task" });
-  const added = await writePassageContents(user.id, questId, passage.id, {
+  const passage = await savedPassage(user.id, grimoireId, {
+    name,
+    type: "task",
+  });
+  const added = await writePassageContents(user.id, grimoireId, passage.id, {
     kind: "add",
     text: task,
   });
-  requireTestCondition(added.result === "saved", "The task was added");
+  requireTestCondition(added.kind === "saved", "The task was added");
   return passage;
 }
 
 test.describe("schedules", () => {
-  test("use_case_schedule_passage", async ({ account, page, testData }) => {
-    const desk = await testData.quest("Writing desk");
+  test("a passage's settings add, change and remove a schedule", async ({
+    account,
+    page,
+    testData,
+  }) => {
+    const desk = await testData.grimoire("Writing desk");
     const draft = await taskPassage(account, desk.id, DRAFT, OUTLINE);
     await logIn(page, account);
     await open(page, grimoirePath(desk.id, draft.id));
@@ -104,7 +111,7 @@ test.describe("schedules", () => {
     await expect(settings.getByText(SCHEDULES_COPY.none)).toBeVisible();
   });
 
-  test("use_case_schedule_header_color", async ({
+  test("during its schedule, a passage is named in the header and colors the trail band", async ({
     account,
     page,
     testData,
@@ -118,11 +125,11 @@ test.describe("schedules", () => {
       (await saveTimeZone(account.id, timeZone)) === "saved",
       "The account time zone was saved",
     );
-    const desk = await testData.quest("Writing desk");
+    const desk = await testData.grimoire("Writing desk");
     const draft = await taskPassage(account, desk.id, DRAFT, OUTLINE);
     await savePassageSchedule(
       account.id,
-      { questId: desk.id, listId: draft.id },
+      { grimoireId: desk.id, passageId: draft.id },
       ALL_DAY,
     );
     await logIn(page, account);
@@ -148,22 +155,22 @@ test.describe("schedules", () => {
     await expect(trail).toHaveCSS("background-color", activeColor);
   });
 
-  test("use_case_check_off_scheduled_tasks", async ({
+  test("a scheduled task checked off on Home is checked off in its passage", async ({
     account,
     page,
     testData,
   }) => {
-    const desk = await testData.quest("Writing desk");
+    const desk = await testData.grimoire("Writing desk");
     const draft = await taskPassage(account, desk.id, DRAFT, OUTLINE);
     const reading = await taskPassage(account, desk.id, READING, READ);
     await savePassageSchedule(
       account.id,
-      { questId: desk.id, listId: draft.id },
+      { grimoireId: desk.id, passageId: draft.id },
       ALL_DAY,
     );
     await savePassageSchedule(
       account.id,
-      { questId: desk.id, listId: reading.id },
+      { grimoireId: desk.id, passageId: reading.id },
       { ...ALL_DAY, startMinute: EIGHT_PM, color: 1 },
     );
 

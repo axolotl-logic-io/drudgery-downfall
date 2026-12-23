@@ -1,5 +1,6 @@
-# The local PostgreSQL test server. Each branch has its own server and system
-# test databases on it (scripts/db/database-names.ts).
+# The local PostgreSQL test server. Every checkout on this machine shares its
+# server and system test databases (scripts/db/database-names.ts), and one run
+# at a time uses each (scripts/db/database-lock.ts).
 # Test data is held in memory and disappears when the server stops.
 # The PostgreSQL version of the pinned image below, as server_version reports
 # it. Change it with the image: the local database scripts and the test
@@ -12,6 +13,7 @@ services:
     environment:
       POSTGRES_USER: postgres
       POSTGRES_PASSWORD: postgres
+      # The server needs a first database. The scripts make their own beside it.
       POSTGRES_DB: main
     tmpfs:
       - /var/lib/postgresql/data

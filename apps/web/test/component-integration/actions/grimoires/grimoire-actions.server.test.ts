@@ -1,9 +1,9 @@
-// Starting quests, in the test database: what New quest makes from a name
+// Starting grimoires, in the test database: what New grimoire makes from a name
 // and an optional Why, as the reads give it to the pages.
 
 import { describe, expect, test } from "vitest";
 import { startGrimoireAction } from "@/actions/features/grimoires/grimoire-actions.ts";
-import { GRIMOIRE_NAME_MAX_LENGTH } from "@/constants/features/grimoires/grimoires.ts";
+import { GRIMOIRE_NAME_MAX } from "@/constants/features/grimoires/grimoires.ts";
 import {
   GRIMOIRES_COPY,
   NEW_GRIMOIRE_COPY,
@@ -49,20 +49,20 @@ async function startGrimoire(
 ): Promise<Grimoire> {
   const starting = startGrimoireAction(request);
   const [outcome] = await Promise.allSettled([starting]);
-  const [quest] = await listGrimoires(user.id);
-  if (quest === undefined) {
-    throw new Error("No quest was created", { cause: outcome });
+  const [grimoire] = await listGrimoires(user.id);
+  if (grimoire === undefined) {
+    throw new Error("No grimoire was created", { cause: outcome });
   }
-  await expectRedirect(() => starting, `/grimoires/${quest.id}`);
-  return quest;
+  await expectRedirect(() => starting, `/grimoires/${grimoire.id}`);
+  return grimoire;
 }
 
-describe("use_case_view_grimoires", () => {
-  test("their quests are listed newest first", async () => {
+describe("a user's grimoires", () => {
+  test("their grimoires are listed newest first", async () => {
     const user = await testUser();
     const data = testData(user);
-    const older = await data.quest();
-    const newer = await data.quest();
+    const older = await data.grimoire();
+    const newer = await data.grimoire();
 
     expect((await listGrimoires(user.id)).map(({ id }) => id)).toStrictEqual([
       newer.id,
@@ -71,8 +71,8 @@ describe("use_case_view_grimoires", () => {
   });
 });
 
-describe("use_case_new_grimoire", () => {
-  test("opens its quest without passages", async () => {
+describe("starting a grimoire", () => {
+  test("opens its grimoire without passages", async () => {
     const user = await signedInUser();
 
     const started = await startGrimoire(user, startRequest("Learn Spanish"));
@@ -115,7 +115,7 @@ describe("use_case_new_grimoire", () => {
     expect(started.startingContext).toBe(motivation);
   });
 
-  test("each start is a quest of its own", async () => {
+  test("each start is a grimoire of its own", async () => {
     const user = await signedInUser();
 
     const first = await startGrimoire(user, startRequest("Learn Spanish"));
@@ -125,7 +125,7 @@ describe("use_case_new_grimoire", () => {
     await expect(listGrimoires(user.id)).resolves.toHaveLength(2);
   });
 
-  test("a concurrent duplicate submission creates one quest", async () => {
+  test("a concurrent duplicate submission creates one grimoire", async () => {
     const user = await signedInUser();
     const request = startRequest("Learn Spanish");
 
@@ -137,12 +137,17 @@ describe("use_case_new_grimoire", () => {
 
     expect(saved).toHaveLength(1);
 
-    const [quest] = saved;
-    requireTestCondition(quest !== undefined, "No quest was created");
+    const [grimoire] = saved;
+    requireTestCondition(grimoire !== undefined, "No grimoire was created");
 
     expect(
       outcomes.filter(({ status }) => status === "fulfilled"),
-    ).toStrictEqual([{ status: "fulfilled", value: NEW_GRIMOIRE_COPY.failed }]);
+    ).toStrictEqual([
+      {
+        status: "fulfilled",
+        value: { kind: "problem", text: NEW_GRIMOIRE_COPY.failed },
+      },
+    ]);
 
     const redirect = outcomes.find(({ status }) => status === "rejected");
     requireTestCondition(redirect?.status === "rejected", "No redirect");
@@ -150,61 +155,76 @@ describe("use_case_new_grimoire", () => {
     requireTestCondition(reason instanceof Error, "No redirect error");
     await expectRedirect(
       () => Promise.reject(reason),
-      `/grimoires/${quest.id}`,
+      `/grimoires/${grimoire.id}`,
     );
 
     const other = await signedInUser();
     const otherGrimoire = await startGrimoire(other, request);
 
-    expect(otherGrimoire.id).not.toBe(quest.id);
+    expect(otherGrimoire.id).not.toBe(grimoire.id);
   });
 });
 
 // Each request is the whole form with one field that is refused.
 test.each([
   {
-    name: "use_case_new_grimoire: a Why beyond the field limit",
+    name: "a Why beyond the field limit",
     request: startRequest("Knit", {
       motivation: `${"🦊".repeat(WHY_FIELD_LIMIT / 2)}a`,
     }),
-    answer: "Use a shorter Why, of at most 2,000 characters.",
+    answer: {
+      field: "motivation",
+      text: "Use a shorter Why, of at most 2,000 characters.",
+    },
   },
   {
-    name: "use_case_new_grimoire: a name on two lines",
+    name: "a name on two lines",
     request: startRequest("Fox\nden"),
-    answer: "Keep the grimoire name on one line.",
+    answer: { field: "name", text: "Keep the grimoire name on one line." },
   },
   {
-    name: "use_case_new_grimoire: a submission ID that is not well formed",
-    request: { ...startRequest("Knit"), submissionId: "quest-1" },
-    answer: NEW_GRIMOIRE_COPY.invalid,
+    name: "a submission ID that is not well formed",
+    request: { ...startRequest("Knit"), submissionId: "grimoire-1" },
+    answer: { text: NEW_GRIMOIRE_COPY.invalid },
   },
   {
-    name: "use_case_new_grimoire_without_name: a name of only spaces",
+    name: "a name of only spaces",
     request: startRequest("   "),
-    answer: GRIMOIRES_COPY.needsName,
+    answer: { field: "name", text: GRIMOIRES_COPY.needsName },
   },
   {
-    name: "use_case_new_grimoire_name_too_long: a name longer than the limit",
-    request: startRequest("Fox ".repeat(GRIMOIRE_NAME_MAX_LENGTH)),
-    answer: GRIMOIRES_COPY.nameTooLong(GRIMOIRE_NAME_MAX_LENGTH),
+    name: "a name longer than the limit",
+    request: startRequest("Fox ".repeat(GRIMOIRE_NAME_MAX)),
+    answer: {
+      field: "name",
+      text: GRIMOIRES_COPY.nameTooLong(GRIMOIRE_NAME_MAX),
+    },
   },
   {
-    name: "use_case_new_grimoire_name_too_long: one fox emoji beyond the limit",
-    request: startRequest("🦊".repeat(GRIMOIRE_NAME_MAX_LENGTH / 2 + 1)),
-    answer: GRIMOIRES_COPY.nameTooLong(GRIMOIRE_NAME_MAX_LENGTH),
+    name: "a name one fox emoji beyond the limit",
+    request: startRequest("🦊".repeat(GRIMOIRE_NAME_MAX / 2 + 1)),
+    answer: {
+      field: "name",
+      text: GRIMOIRES_COPY.nameTooLong(GRIMOIRE_NAME_MAX),
+    },
   },
-])("$name is refused and makes nothing", async ({ request, answer }) => {
-  const user = await signedInUser();
+])(
+  "starting a grimoire with $name is refused and makes nothing",
+  async ({ request, answer }) => {
+    const user = await signedInUser();
 
-  await expect(startGrimoireAction(request)).resolves.toBe(answer);
-  await expect(listGrimoires(user.id)).resolves.toStrictEqual([]);
-});
+    await expect(startGrimoireAction(request)).resolves.toStrictEqual({
+      kind: "problem",
+      ...answer,
+    });
+    await expect(listGrimoires(user.id)).resolves.toStrictEqual([]);
+  },
+);
 
-describe("use_case_new_grimoire_name_too_long", () => {
+describe("the longest name for a new grimoire", () => {
   test("a name of exactly the limit, once trimmed, is made", async () => {
     const user = await signedInUser();
-    const name = "f".repeat(GRIMOIRE_NAME_MAX_LENGTH);
+    const name = "f".repeat(GRIMOIRE_NAME_MAX);
 
     const started = await startGrimoire(user, startRequest(`  ${name}  `));
 
@@ -213,7 +233,7 @@ describe("use_case_new_grimoire_name_too_long", () => {
 
   test("the limit counts UTF-16 code units, as the name field does, so a fox emoji counts as 2", async () => {
     const user = await signedInUser();
-    const atLimit = "🦊".repeat(GRIMOIRE_NAME_MAX_LENGTH / 2);
+    const atLimit = "🦊".repeat(GRIMOIRE_NAME_MAX / 2);
 
     const started = await startGrimoire(user, startRequest(atLimit));
 

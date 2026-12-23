@@ -7,6 +7,7 @@ import {
   useEffect,
   useId,
 } from "react";
+import { LABEL_FOCUS } from "@/components/base/focus-classes.ts";
 import { mergeClasses } from "@/components/base/merge-classes.ts";
 import { ORNAMENT_MASK } from "@/components/base/ornament-classes.ts";
 import { PanelLabel } from "@/components/base/panel-section.tsx";
@@ -56,8 +57,8 @@ function listenForTooltipEscape(): () => void {
   };
 }
 
-// Three fixed texture swatches, applied at once and remembered in this browser.
-export function AppearanceChoices({
+// Two fixed texture swatches, applied at once and remembered in this browser.
+function AppearanceChoices({
   settings = false,
 }: {
   readonly settings?: boolean;
@@ -73,13 +74,16 @@ export function AppearanceChoices({
       <PanelLabel as="legend">{THEME_COPY.label}</PanelLabel>
       <div
         className={mergeClasses(
-          "grid max-w-md grid-cols-3 gap-3 pt-10",
+          "grid max-w-md grid-cols-2 gap-3 pt-10",
           !settings && "mx-2",
         )}
       >
         {THEME_SWATCHES.map(({ theme, attributes }) => (
           <label
-            className="group/appearance relative block min-h-target min-w-0 cursor-pointer rounded-control border-1 border-transparent p-1 focus-within:outline-2 focus-within:outline-offset-(--focus-offset) focus-within:outline-focus focus-within:outline-dashed hover:border-muted has-checked:border-primary"
+            className={mergeClasses(
+              "group/appearance relative block min-h-target min-w-0 cursor-pointer rounded-control border-1 border-transparent p-1 hover:border-muted has-checked:border-primary forced-colors:has-checked:border-system-highlight forced-colors:has-checked:bg-system-highlight",
+              LABEL_FOCUS,
+            )}
             data-theme-choice=""
             key={theme}
             onPointerEnter={revealThemeName}
@@ -104,7 +108,7 @@ export function AppearanceChoices({
               {...attributes}
             />
             <span
-              className="invisible absolute start-1/2 bottom-full z-(--z-popover) -translate-x-1/2 pb-2 group-first/appearance:start-0 group-first/appearance:translate-x-0 group-last/appearance:start-auto group-last/appearance:end-0 group-last/appearance:translate-x-0 group-not-data-tooltip-dismissed/appearance:group-focus-within/appearance:visible group-not-data-tooltip-dismissed/appearance:group-hover/appearance:visible"
+              className="invisible absolute inset-s-1/2 bottom-full z-(--z-popover) -translate-x-1/2 pb-2 group-first/appearance:inset-s-0 group-first/appearance:translate-x-0 group-last/appearance:inset-s-auto group-last/appearance:inset-e-0 group-last/appearance:translate-x-0 group-not-data-tooltip-dismissed/appearance:group-focus-within/appearance:visible group-not-data-tooltip-dismissed/appearance:group-hover/appearance:visible"
               role="tooltip"
             >
               <span className="block rounded-control border border-line bg-surface px-2 py-1 text-xs whitespace-nowrap text-foreground">
@@ -117,3 +121,5 @@ export function AppearanceChoices({
     </fieldset>
   );
 }
+
+export { AppearanceChoices };

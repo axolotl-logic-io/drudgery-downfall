@@ -14,6 +14,7 @@ import {
 } from "../../../support/scratch-directory.mts";
 import { subprocesses } from "../../../support/subprocess-test-kit.mts";
 import { requireTestCondition } from "../../../support/test-condition.ts";
+import { NEXT_BUILD_TEST_TIMEOUT_MS } from "../../../support/test-timeouts.mts";
 
 const EXPECTED_SOURCE_READS = 2;
 const NEXT_ADDRESS = /http:\/\/127\.0\.0\.1:(?<port>\d+)/u;
@@ -48,7 +49,7 @@ async function read(origin: string, signal: AbortSignal): Promise<string> {
 
 describe("patch next cache", () => {
   test("an HTTP request after expiry sees the new value during an older cache fill", {
-    timeout: 55_000,
+    timeout: NEXT_BUILD_TEST_TIMEOUT_MS,
   }, async ({ signal }) => {
     const subprocess = subprocesses();
     const project = scratchDirectory("next-cache", {

@@ -1,6 +1,7 @@
 import { describe, expect, test } from "vitest";
-import { TASK_ID, type TaskChange } from "@/domain/features/passages/task.ts";
+import type { TaskChange } from "@/domain/features/passages/task.ts";
 import { writePassageContents } from "@/server/features/passages/task-writes.ts";
+import { taskIdFixture } from "../../support/id-fixtures.ts";
 import { testData } from "../../support/test-database/data-test-kit.ts";
 import {
   readTasksNow,
@@ -9,24 +10,24 @@ import {
 import { testUser } from "../../support/test-database/user-test-kit.ts";
 import { doesWriteExpireRead } from "../test-database/read-cache-test-kit.ts";
 
-describe("use_case_change_tasks", () => {
+describe("refused changes to tasks", () => {
   test("a refused change refreshes the page unless only its text was wrong", async () => {
     const owner = await testUser();
-    const quest = await testData(owner).quest();
-    const task = await testData(owner).task(quest, "Buy flour");
-    const { tasks } = await startingPassages(owner.id, quest.id);
-    const listId = tasks.id;
+    const grimoire = await testData(owner).grimoire();
+    const task = await testData(owner).task(grimoire, "Buy flour");
+    const { tasks } = await startingPassages(owner.id, grimoire.id);
+    const passageId = tasks.id;
 
     function doesRefusalExpireRead(
       change: TaskChange,
-      result: "invalid-text" | "missing" | "unchanged",
+      kind: "invalid-text" | "missing" | "unchanged",
     ): Promise<boolean> {
       return doesWriteExpireRead(
-        () => readTasksNow(owner.id, quest.id, listId),
+        () => readTasksNow(owner.id, grimoire.id, passageId),
         async () => {
           await expect(
-            writePassageContents(owner.id, quest.id, listId, change),
-          ).resolves.toStrictEqual({ result });
+            writePassageContents(owner.id, grimoire.id, passageId, change),
+          ).resolves.toStrictEqual({ kind });
         },
       );
     }
@@ -50,10 +51,7 @@ describe("use_case_change_tasks", () => {
       ),
     ).resolves.toBe(true);
     await expect(
-      doesRefusalExpireRead(
-        { kind: "remove", id: TASK_ID.parse(crypto.randomUUID()) },
-        "missing",
-      ),
+      doesRefusalExpireRead({ kind: "remove", id: taskIdFixture() }, "missing"),
     ).resolves.toBe(true);
   });
 });

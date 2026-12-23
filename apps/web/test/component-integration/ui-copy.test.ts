@@ -22,7 +22,7 @@ const SPECS = import.meta.glob<string>(
   [
     "/test/**/*.spec.{ts,tsx}",
     "/test/**/*.browser.test.{ts,tsx}",
-    "/test/support/parts/**/*.{ts,tsx}",
+    "/test/support/**/*.{ts,tsx}",
   ],
   { query: "?raw", import: "default", eager: true },
 );

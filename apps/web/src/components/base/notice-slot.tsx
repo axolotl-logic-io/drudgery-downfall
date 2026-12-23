@@ -3,14 +3,14 @@
 import type { JSX, ReactNode } from "react";
 import { useHeldRoom } from "@/hooks/shared/use-held-room.ts";
 
-// Where feedback shows once the page has loaded: the notices a part of the
-// page gives after an action (an Alert for a problem, FormStatus for a
-// result), together with the content around them that they replace, such
-// as the form that saved or the list item that left. The slot keeps the
-// most room its content has taken since the page opened, or since fresh
-// changed, so when a notice takes the place of content that leaves at the
-// same moment, or goes away, nothing after the slot moves. Its content
-// keeps the spacing of the column around it.
+// Where feedback shows once the page has loaded: the notices a part of the page
+// gives after an action (an Alert for a problem, FormStatus for a result),
+// together with the content around them that they replace, such as the form
+// that saved or the task that left. The slot keeps the most room its content
+// has taken since the page opened, or since fresh changed, so when a notice
+// takes the place of content that leaves at the same moment, or goes away,
+// nothing after the slot moves. Its content keeps the spacing of the column
+// around it.
 function NoticeSlot({
   fresh = "",
   children,

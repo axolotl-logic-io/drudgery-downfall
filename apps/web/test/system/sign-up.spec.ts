@@ -7,15 +7,19 @@ import { test } from "../support/playwright/fixtures.ts";
 import { named } from "../support/stable/named.ts";
 import { click, fill, open } from "../support/stable/playwright.ts";
 import { findUserByEmail } from "../support/test-database/user-test-kit.ts";
-import { signInLinkIn, waitForEmailsTo } from "./outbox.ts";
+import { signInLinkIn, waitForEmailsTo } from "./outbox-test-kit.ts";
 import {
   continueSignIn,
   expectSignedInFor30Days,
   formStatus,
-} from "./sign-in-pages.ts";
+} from "./sign-in-pages-test-kit.ts";
 
 test.describe("account sign-up", () => {
-  test("use_case_sign_up", async ({ context, newAddress, page }) => {
+  test("continuing from the emailed link, not opening it, creates the account and signs the new user in for 30 days", async ({
+    context,
+    newAddress,
+    page,
+  }) => {
     await open(page, "/login");
 
     await fill(
@@ -46,12 +50,12 @@ test.describe("account sign-up", () => {
     await expectSignedInFor30Days(context);
   });
 
-  test("use_case_sign_up_existing_email", async ({
+  test("signing up with an existing account's email signs in to that account and leaves it unchanged", async ({
     account,
     page,
     testData,
   }) => {
-    const quest = await testData.quest();
+    const grimoire = await testData.grimoire();
     const before = await findUserByEmail(account.email);
     await open(page, "/signup");
     await fill(
@@ -63,7 +67,7 @@ test.describe("account sign-up", () => {
     const [email] = await waitForEmailsTo(account.email, 1);
     await continueSignIn(page, signInLinkIn(email));
     await open(page, "/grimoires");
-    await expect(page.getByRole(...named("link", quest.name))).toBeVisible();
+    await expect(page.getByRole(...named("link", grimoire.name))).toBeVisible();
     expect(await findUserByEmail(account.email)).toStrictEqual(before);
   });
 });

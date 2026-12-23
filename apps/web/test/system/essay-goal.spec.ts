@@ -1,9 +1,9 @@
 import { expect } from "@playwright/test";
 import { ESSAY_COPY } from "@/copy/features/essays/essay.ts";
-import { GRIMOIRE_OVERVIEW_COPY } from "@/copy/features/grimoires/grimoire-overview.ts";
 import { PASSAGES_COPY } from "@/copy/features/passages/passages.ts";
 import { saveParagraph } from "@/server/features/essays/paragraph-writes.ts";
 import { essayPath } from "@/util/features/essays/essay-path.ts";
+import { grimoirePanel } from "../support/parts/grimoire-panel/playwright.ts";
 import { test } from "../support/playwright/fixtures.ts";
 import { logIn } from "../support/playwright/log-in.ts";
 import { named } from "../support/stable/named.ts";
@@ -14,14 +14,18 @@ const PARAGRAPH_GOAL = 14;
 const FIRST_PARAGRAPH_WORDS = 5;
 
 test.describe("essay goals", () => {
-  test("use_case_set_essay_goal", async ({ account, page, testData }) => {
-    const quest = await testData.quest("Transportation Studies");
+  test("a word goal set in settings shows word and paragraph progress, survives a reload and can be cleared", async ({
+    account,
+    page,
+    testData,
+  }) => {
+    const grimoire = await testData.grimoire("Transportation Studies");
     const title = "The Case for a Night Train";
-    const essay = await savedPassage(account.id, quest.id, {
+    const essay = await savedPassage(account.id, grimoire.id, {
       type: "essay",
       name: title,
     });
-    const address = { questId: quest.id, essayId: essay.id };
+    const address = { grimoireId: grimoire.id, essayId: essay.id };
     await expect(
       saveParagraph(account.id, address, {
         text: "Night trains run after dinner.",
@@ -61,16 +65,15 @@ test.describe("essay goals", () => {
       "aria-valuetext",
       "1 of 14 paragraphs",
     );
-    const panelLabels = GRIMOIRE_OVERVIEW_COPY.panel;
-    await click(page.getByRole(...named("button", panelLabels.expand)));
-    const panel = page.getByRole(...named("dialog", panelLabels.label));
+    await grimoirePanel.open(page);
+    const panel = grimoirePanel.dialog(page);
     await expect(
       panel.getByRole(...named("progressbar", ESSAY_COPY.wordGoal)),
     ).toHaveAttribute("aria-valuetext", "5 of 2,000 words");
     await expect(
       panel.getByRole(...named("progressbar", ESSAY_COPY.paragraphGoal)),
     ).toHaveAttribute("aria-valuetext", "1 of 14 paragraphs");
-    await click(panel.getByRole(...named("button", panelLabels.collapse)));
+    await grimoirePanel.close(page);
     await click(gear);
     await expect(goal).toHaveValue("2000");
     await fill(goal, "");

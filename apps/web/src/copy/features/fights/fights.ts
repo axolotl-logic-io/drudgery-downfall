@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
 import { formatAmount, formatCount } from "@/copy/shared/count.ts";
+import { pageTitle } from "@/copy/shared/site.ts";
 import { WORDS_PER_EXPERIENCE } from "@/data/features/experience/experience.ts";
 import { SHORTFALL_WORDS_PER_DAMAGE } from "@/data/features/fights/monsters.ts";
 import type { Monster, Weakness } from "@/domain/features/fights/monsters.ts";
@@ -49,7 +50,7 @@ const REQUIRED_WORK: Readonly<Record<Weakness, string>> = {
 };
 
 function requiredWork(monster: Monster): string {
-  return `Add ${REQUIRED_WORK[monster.weakness]} to an Active grimoire to fight the ${monster.name}.`;
+  return `Add ${REQUIRED_WORK[monster.weakness]} to a grimoire to fight the ${monster.name}.`;
 }
 
 function capacity(monster: Monster): string {
@@ -84,6 +85,7 @@ function resultSentence(outcome: Outcome, monster: string): string {
 const CHOOSE = "Fight a monster";
 
 const FIGHTS_COPY = {
+  title: pageTitle("Badlands"),
   heading: "Badlands fight",
   resultHeading: "Fight result",
   badlands: "Badlands",
@@ -133,9 +135,9 @@ const FIGHTS_COPY = {
   noHealth: "Heal by checking off recurring tasks to start a fight.",
   noMonster: `To start a fight, select ${CHOOSE} below.`,
   flee: "Flee",
-  fled: (monster: string): string => `You fled from the ${monster}.`,
+  fled: (monster: string): string => resultSentence("fled", monster),
   fleeUndone: "Flee undone.",
-  unavailable: "The fight changed or is unavailable. Try again.",
+  unavailable: "The fight couldn’t be changed. Try again.",
 } as const;
 
 export { FIGHTS_COPY };

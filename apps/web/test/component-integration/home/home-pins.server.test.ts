@@ -5,7 +5,8 @@
 
 import { describe, expect, test } from "vitest";
 import { changeHomePinAction } from "@/actions/features/home/home-pin-actions.ts";
-import { saveTimeZone } from "@/server/features/accounts/users-writes.ts";
+import { HOME_COPY } from "@/copy/features/home/home.ts";
+import { saveTimeZone } from "@/server/features/accounts/user-writes.ts";
 import { readActivityNow } from "@/server/features/health/health-reads.ts";
 import { changeHomePins } from "@/server/features/home/home-pin-writes.ts";
 import { pinRows } from "@/util/features/passages/passage-pin-layout.ts";
@@ -13,7 +14,7 @@ import { readHomePins } from "../../support/test-database/home-reads-test-kit.ts
 import { doesWriteExpireRead } from "../test-database/read-cache-test-kit.ts";
 import { twoUsers } from "../test-database/two-users-test-kit.ts";
 
-describe("use_case_home_pins", () => {
+describe("the pins on Home", () => {
   test("nothing starts pinned", async () => {
     const { her } = await twoUsers();
 
@@ -73,5 +74,14 @@ describe("use_case_home_pins", () => {
       ),
     ).resolves.toBe(true);
     expect(pinRows(await readHomePins(her.id))).toStrictEqual([["vitals"]]);
+  });
+
+  test("a change that names no section of Home is refused", async () => {
+    const { her } = await twoUsers();
+
+    await expect(
+      changeHomePinAction({ kind: "pin", id: "attic", pinned: true }),
+    ).resolves.toStrictEqual({ kind: "problem", text: HOME_COPY.pinFailed });
+    await expect(readHomePins(her.id)).resolves.toStrictEqual([]);
   });
 });

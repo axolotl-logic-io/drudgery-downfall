@@ -1,7 +1,7 @@
-// For the server tests of use_case_private_data: two users side by side in
-// the test database, each with their own data, and the account changes
-// those tests make. The setup file (vitest.server-setup.ts) deletes
-// both users, and what they own, after the test.
+// For server tests that one user's data stays closed to another: two users
+// side by side in the test database, each with their own data, and the
+// account changes those tests make. The setup file (vitest.server-setup.ts)
+// deletes both users, and what they own, after the test.
 
 import type { User } from "@/domain/features/accounts/user.ts";
 import {

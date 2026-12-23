@@ -20,7 +20,6 @@ function settingBody(): JSX.Element {
 // settings it holds.
 const meta = preview.meta({
   component: SettingsSection,
-  tags: ["autodocs"],
   args: {
     id: SECTION_ID,
     heading: SECTION_HEADING,

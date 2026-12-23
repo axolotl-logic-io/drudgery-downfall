@@ -33,7 +33,7 @@ function historyIndex(): number | undefined {
 function useDraftNavigation(
   hasUnsavedChanges: boolean,
   bypassRef: RefObject<boolean>,
-  ask: (target: LeaveTarget) => void,
+  onLeave: (target: LeaveTarget) => void,
 ): void {
   useEffect((): (() => void) | undefined => {
     if (!hasUnsavedChanges) {
@@ -79,7 +79,7 @@ function useDraftNavigation(
         return;
       }
       event.preventDefault();
-      ask({ kind: "route", href: url.pathname + url.search + url.hash });
+      onLeave({ kind: "route", href: url.pathname + url.search + url.hash });
     }
 
     function traverse(event: PopStateEvent): void {
@@ -96,10 +96,10 @@ function useDraftNavigation(
       ) {
         const delta = currentIndex - originalIndex;
         globalThis.history.go(-delta);
-        ask({ kind: "history", delta });
+        onLeave({ kind: "history", delta });
       } else {
         globalThis.history.pushState(originalState, "", original);
-        ask({
+        onLeave({
           kind: "route",
           href: destination.pathname + destination.search + destination.hash,
         });
@@ -114,7 +114,7 @@ function useDraftNavigation(
       document.removeEventListener("click", follow, true);
       globalThis.removeEventListener("popstate", traverse, true);
     };
-  }, [ask, bypassRef, hasUnsavedChanges]);
+  }, [onLeave, bypassRef, hasUnsavedChanges]);
 }
 
 export type { LeaveTarget };

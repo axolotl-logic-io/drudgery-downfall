@@ -11,12 +11,15 @@ import { Button } from "@/components/base/button.tsx";
 import { Icon } from "@/components/base/icon.tsx";
 import { ReorderHandle } from "@/components/base/reorder-handle.tsx";
 import { ReorderableItem } from "@/components/base/reorderable-item.tsx";
+import type {
+  OutlineDialogMode,
+  OutlineRow,
+} from "@/components/features/essays/outline-view.ts";
 import { ESSAY_COPY as COPY } from "@/copy/features/essays/essay.ts";
 import type { EssayAddress } from "@/domain/features/essays/essay-address.ts";
 import type { Destination, NodeId } from "@/domain/features/essays/outline.ts";
 import { paragraphPath } from "@/util/features/essays/essay-path.ts";
 import { nodeLabel } from "@/util/features/essays/prose.ts";
-import type { OutlineDialogMode, OutlineRow } from "./outline-view.ts";
 
 function EssayNode({
   row,
@@ -27,10 +30,10 @@ function EssayNode({
   busy,
   up,
   down,
-  toggle,
-  move,
-  open,
-  remove,
+  onToggle,
+  onMove,
+  onOpenDialog,
+  onRemove,
 }: {
   readonly row: OutlineRow;
   readonly preview: string | undefined;
@@ -40,42 +43,42 @@ function EssayNode({
   readonly busy: boolean;
   readonly up: Destination | undefined;
   readonly down: Destination | undefined;
-  readonly toggle: (id: NodeId) => void;
-  readonly move: (id: NodeId, to: Destination) => void;
-  readonly open: (mode: OutlineDialogMode) => void;
-  readonly remove: (id: NodeId) => void;
+  readonly onToggle: (id: NodeId) => void;
+  readonly onMove: (id: NodeId, to: Destination) => void;
+  readonly onOpenDialog: (mode: OutlineDialogMode) => void;
+  readonly onRemove: (id: NodeId) => void;
 }): JSX.Element {
   const { node, depth, count } = row;
   const label = preview ?? nodeLabel(node);
   function fold(): void {
-    toggle(node.id);
+    onToggle(node.id);
   }
   function moveUp(): void {
     if (up !== undefined) {
-      move(node.id, up);
+      onMove(node.id, up);
     }
   }
   function moveDown(): void {
     if (down !== undefined) {
-      move(node.id, down);
+      onMove(node.id, down);
     }
   }
   function moveTo(): void {
-    open({ kind: "move", node });
+    onOpenDialog({ kind: "move", node });
   }
   function rename(): void {
-    open({ kind: "rename", node });
+    onOpenDialog({ kind: "rename", node });
   }
   function unfold(): void {
     if (folded) {
-      toggle(node.id);
+      onToggle(node.id);
     }
   }
   function addInside(): void {
-    open({ kind: "section", inside: node.id });
+    onOpenDialog({ kind: "section", inside: node.id });
   }
   function removeNode(): void {
-    remove(node.id);
+    onRemove(node.id);
   }
   let size = COPY.sectionCount(count);
   let sizeLabel = COPY.paragraphs(count);
@@ -89,7 +92,7 @@ function EssayNode({
   return (
     <ReorderableItem
       id={node.id}
-      className="relative flex min-w-0 items-center border-b border-line/35 data-[kind=section]:bg-field/45 data-[marked=true]:bg-primary/10 data-[marked=true]:inset-shadow-outline-marked"
+      className="relative flex min-w-0 items-center border-b border-line-row data-[kind=section]:bg-field/45 data-[marked=true]:bg-primary/10 data-[marked=true]:inset-shadow-outline-marked"
       data-outline-node={node.id}
       container={node.kind === "section"}
       depth={depth}

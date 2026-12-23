@@ -14,14 +14,14 @@ import { SEARCH_COPY } from "@/copy/shared/search.ts";
 
 function SearchField({
   label,
-  frame = "standard",
+  variant = "standard",
   placeholder = label,
   shortcut,
   inputRef,
   value,
   onValueChange,
 }: {
-  readonly frame?: "standard" | "grimoires";
+  readonly variant?: "standard" | "raised";
   readonly label: string;
   readonly placeholder?: string;
   readonly shortcut?: string;
@@ -46,8 +46,8 @@ function SearchField({
   return (
     <search
       className={mergeClasses(
-        "rounded-control flex min-w-0 flex-1 items-center gap-2.5 border border-line bg-field ps-3 pe-1 text-muted focus-within:border-primary focus-within:text-foreground focus-within:ring-2 focus-within:ring-primary/25",
-        frame === "grimoires" && "shadow-control",
+        "rounded-control flex min-w-0 flex-1 items-center gap-2.5 border border-line bg-field ps-3 pe-1 text-muted focus-within:border-primary focus-within:text-foreground has-[input:focus-visible]:[outline:var(--focus-outline)] has-[input:focus-visible]:outline-offset-(--focus-offset)",
+        variant === "raised" && "shadow-control",
       )}
     >
       <Icon name="search" />
@@ -55,7 +55,7 @@ function SearchField({
         aria-label={label}
         aria-keyshortcuts={shortcut}
         autoComplete="off"
-        className="min-h-target min-w-0 flex-1 bg-transparent text-foreground placeholder:text-muted focus-visible:outline-hidden [&::-webkit-search-cancel-button]:appearance-none"
+        className="min-h-target min-w-0 flex-1 bg-transparent text-foreground placeholder:text-muted focus-visible:shadow-none focus-visible:outline-none [&::-webkit-search-cancel-button]:appearance-none"
         onChange={type}
         onKeyDown={clearOnEscape}
         placeholder={placeholder}

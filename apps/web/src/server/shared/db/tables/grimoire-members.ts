@@ -10,21 +10,21 @@ import {
 } from "drizzle-orm/pg-core";
 // Relative imports: drizzle-kit loads this file without the @/ alias.
 import type { GrimoireId, UserId } from "../../../../domain/shared/ids.ts";
-import { quests } from "./grimoires.ts";
+import { grimoires } from "./grimoires.ts";
 import { users } from "./users.ts";
 
-// A quest's accepted members: users other than its owner who accepted an
-// invitation to it. Membership opens the quest to them
+// A grimoire's accepted members: users other than its owner who accepted an
+// invitation to it. Membership opens the grimoire to them
 // (src/server/shared/db/owner-scope.ts). Removing a member deletes the row and
-// leaves what they wrote in the quest. A row goes with its quest or its
+// leaves what they wrote in the grimoire. A row goes with its grimoire or its
 // user.
 const grimoireMembers = pgTable(
   "quest_members",
   {
-    questId: uuid("quest_id")
+    grimoireId: uuid("quest_id")
       .$type<GrimoireId>()
       .notNull()
-      .references(() => quests.id, { onDelete: "cascade" }),
+      .references(() => grimoires.id, { onDelete: "cascade" }),
     userId: uuid("user_id")
       .$type<UserId>()
       .notNull()
@@ -34,27 +34,30 @@ const grimoireMembers = pgTable(
       .defaultNow(),
   },
   (table) => [
-    uniqueIndex("quest_members_quest_user_idx").on(table.questId, table.userId),
+    uniqueIndex("quest_members_quest_user_idx").on(
+      table.grimoireId,
+      table.userId,
+    ),
     index("quest_members_user_id_idx").on(table.userId),
   ],
 );
 
-// Pending quest invitations: one per quest and invitee, until the invitee
-// accepts or declines it, or someone the quest is open to withdraws it.
+// Pending grimoire invitations: one per grimoire and invitee, until the invitee
+// accepts or declines it, or someone the grimoire is open to withdraws it.
 // Accepting deletes the row and adds a quest_members row, so a pending
-// invitation never opens the quest. The emailed acceptance link holds a
-// token whose SHA-256 is token_hash; it works until link_expires_at. A
-// fresh invitation replaces the token, and signing out everywhere clears
-// it, leaving the invitation pending without a working link. The inviter
-// is kept for the invitee to see, and cleared if their account goes.
+// invitation never opens the grimoire. The emailed acceptance link holds a
+// token whose SHA-256 is token_hash; it works until link_expires_at. A fresh
+// invitation replaces the token, and signing out everywhere clears it, leaving
+// the invitation pending without a working link. The inviter is kept for the
+// invitee to see, and cleared if their account goes.
 const grimoireInvitations = pgTable(
   "quest_invitations",
   {
     id: uuid("id").primaryKey().defaultRandom(),
-    questId: uuid("quest_id")
+    grimoireId: uuid("quest_id")
       .$type<GrimoireId>()
       .notNull()
-      .references(() => quests.id, { onDelete: "cascade" }),
+      .references(() => grimoires.id, { onDelete: "cascade" }),
     inviteeId: uuid("invitee_id")
       .$type<UserId>()
       .notNull()
@@ -70,7 +73,7 @@ const grimoireInvitations = pgTable(
   },
   (table) => [
     uniqueIndex("quest_invitations_quest_invitee_idx").on(
-      table.questId,
+      table.grimoireId,
       table.inviteeId,
     ),
     index("quest_invitations_invitee_id_idx").on(table.inviteeId),

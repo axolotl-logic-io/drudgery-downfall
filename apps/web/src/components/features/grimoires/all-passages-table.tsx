@@ -39,14 +39,14 @@ function AllPassagesTable({
       {passages.length > 0 && (
         <PinTable
           labelledBy={headingId}
-          place="all-lists"
+          place="all-passages"
           pinned={new Set(pins)}
           onPin={onPin}
           rows={passages.map((folio) => ({
-            id: folio.list.id,
-            name: folio.list.name,
-            glyph: <Icon name={`list-${folio.list.type}`} />,
-            type: PASSAGES_COPY.kinds[folio.list.type],
+            id: folio.passage.id,
+            name: folio.passage.name,
+            glyph: <Icon name={`list-${folio.passage.type}`} />,
+            type: PASSAGES_COPY.kinds[folio.passage.type],
             href: folio.href,
           }))}
         />

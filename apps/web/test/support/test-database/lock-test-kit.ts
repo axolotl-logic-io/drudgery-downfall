@@ -10,7 +10,7 @@ import {
   type Transaction,
 } from "@/server/shared/db/client.ts";
 import { grimoireMembers } from "@/server/shared/db/tables/grimoire-members.ts";
-import { quests } from "@/server/shared/db/tables/grimoires.ts";
+import { grimoires } from "@/server/shared/db/tables/grimoires.ts";
 import { users } from "@/server/shared/db/tables/users.ts";
 
 const LOCK_DEADLINE_MS = 10_000;
@@ -99,31 +99,31 @@ function lockAccount(tx: Transaction, user: UserId): Promise<unknown> {
 
 function lockGrimoire(
   tx: Transaction,
-  questId: GrimoireId,
+  grimoireId: GrimoireId,
   options: LockOptions = {},
 ): Promise<unknown> {
   return tx
     .select()
-    .from(quests)
-    .where(eq(quests.id, questId))
+    .from(grimoires)
+    .where(eq(grimoires.id, grimoireId))
     .for("update", options)
     .execute();
 }
 
-// Starts the write, and removes the member while it waits for the quest.
+// Starts the write, and removes the member while it waits for the grimoire.
 function writeOnceRemoved(
   member: UserId,
-  questId: GrimoireId,
+  grimoireId: GrimoireId,
   write: () => Promise<unknown>,
 ): Promise<PromiseSettledResult<unknown>[]> {
   return writeWhileHeld(async (tx, startWrites) => {
-    await lockGrimoire(tx, questId);
+    await lockGrimoire(tx, grimoireId);
     await startWrites();
     await tx
       .delete(grimoireMembers)
       .where(
         and(
-          eq(grimoireMembers.questId, questId),
+          eq(grimoireMembers.grimoireId, grimoireId),
           eq(grimoireMembers.userId, member),
         ),
       );

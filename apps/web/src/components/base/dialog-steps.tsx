@@ -11,6 +11,7 @@ import {
 } from "react";
 import { Button } from "@/components/base/button.tsx";
 import { DialogActions } from "@/components/base/dialog-actions.tsx";
+import { LABEL_FOCUS } from "@/components/base/focus-classes.ts";
 import { FormDialog } from "@/components/base/form-dialog.tsx";
 import { Icon } from "@/components/base/icon.tsx";
 import { mergeClasses } from "@/components/base/merge-classes.ts";
@@ -21,7 +22,10 @@ interface Back {
   readonly label: string;
   readonly run: () => void;
 }
-const StepBackContext = createContext<Back | undefined>(undefined);
+interface StepBack extends Back {
+  readonly disabled: boolean;
+}
+const StepBackContext = createContext<StepBack | undefined>(undefined);
 StepBackContext.displayName = "Dialog Step Back";
 
 function StepMark({ className }: { readonly className: string }): JSX.Element {
@@ -61,6 +65,8 @@ function focusDialogStepStart(
   }
 }
 
+// While closeDisabled is true, such as while a step saves, the dialog can't
+// close and Back does nothing.
 function StepDialog({
   label,
   steps,
@@ -69,6 +75,7 @@ function StepDialog({
   back,
   firstField,
   open,
+  closeDisabled = false,
   ...dialog
 }: ComponentProps<typeof FormDialog> & {
   readonly label: string;
@@ -89,10 +96,10 @@ function StepDialog({
     }
   }, [current, open, firstField]);
   return (
-    <FormDialog {...dialog} open={open}>
+    <FormDialog {...dialog} open={open} closeDisabled={closeDisabled}>
       <Stack data-dialog-steps="" gap={4} ref={stepRef}>
         <ol
-          className="-mt-1 flex list-none items-center gap-2 p-0 font-label text-sm font-semibold tracking-(--label-tracking) text-muted all-small-caps"
+          className="-mt-1 flex list-none items-center gap-2 p-0 font-label text-sm font-semibold tracking-(--label-tracking) text-muted label-case label-caps"
           aria-label={label}
         >
           {steps.map((name, index) => {
@@ -123,7 +130,9 @@ function StepDialog({
             );
           })}
         </ol>
-        <StepBackContext value={back}>{children}</StepBackContext>
+        <StepBackContext value={back && { ...back, disabled: closeDisabled }}>
+          {children}
+        </StepBackContext>
       </Stack>
     </FormDialog>
   );
@@ -154,7 +163,8 @@ function DialogChoice<Value extends string>({
   return (
     <label
       className={mergeClasses(
-        "relative flex min-h-target cursor-pointer flex-col items-center gap-1 rounded-control border border-line/45 bg-field px-2 pt-3 pb-2.5 text-center hover:border-primary has-checked:inset-ring has-checked:inset-ring-line has-checked:border-line has-checked:bg-secondary-surface has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-focus has-[:focus-visible]:outline-offset-(--focus-offset)",
+        "relative flex min-h-target cursor-pointer flex-col items-center gap-1 rounded-control border border-line-soft bg-field px-2 pt-3 pb-2.5 text-center hover:border-primary has-checked:inset-ring has-checked:inset-ring-line has-checked:border-line has-checked:bg-secondary-surface",
+        LABEL_FOCUS,
         className,
       )}
     >
@@ -193,6 +203,7 @@ function DialogStepFoot({
           variant="back"
           icon="chevron-left"
           className="sm:me-auto"
+          disabled={back.disabled}
           onClick={back.run}
         >
           {back.label}

@@ -3,16 +3,16 @@ import { HTTP_STATUS } from "@/constants/shared/http-status.ts";
 import { LOGIN_COPY } from "@/copy/features/accounts/login.ts";
 import { PROBLEMS_COPY } from "@/copy/shared/problems.ts";
 import { SITE_COPY, SITE_PANEL_COPY } from "@/copy/shared/site.ts";
+import { signInPath } from "@/server/features/accounts/local-path.ts";
 import { test } from "../support/playwright/fixtures.ts";
 import { named } from "../support/stable/named.ts";
 import { open } from "../support/stable/playwright.ts";
-import { signInByLink } from "./sign-in-pages.ts";
+import { signInByLink } from "./sign-in-pages-test-kit.ts";
 
 test.describe("site access", () => {
-  test("use_case_visit_signed_out", { tag: "@navigation-context" }, async ({
-    page,
-    request,
-  }) => {
+  test("a signed-out visitor sees the sign-in page at known and unknown addresses, and old addresses redirect or return 404", {
+    tag: "@navigation-context",
+  }, async ({ page, request }) => {
     await test.step("a page shows the sign-in page instead", async () => {
       await open(page, "/", { destinationUrl: "/login" });
 
@@ -23,9 +23,10 @@ test.describe("site access", () => {
     });
 
     await test.step("so does an address that doesn't exist", async () => {
-      await open(page, "/no-such-page", { destinationUrl: "/login" });
+      const signIn = signInPath("/no-such-page");
+      await open(page, "/no-such-page", { destinationUrl: signIn });
 
-      await expect(page).toHaveURL("/login");
+      await expect(page).toHaveURL(signIn);
     });
 
     await test.step("the old Library address leads to Grimoires", async () => {
@@ -44,10 +45,10 @@ test.describe("site access", () => {
     });
   });
 
-  test("use_case_return_signed_in", {
+  test("a bookmarked grimoire opens without signing in again, and missing and retired addresses return 404", {
     tag: "@navigation-context",
   }, async ({ account, context, page, testData }) => {
-    const grimoire = await testData.quest();
+    const grimoire = await testData.grimoire();
     await signInByLink(page, account.email);
     await page.close();
 
@@ -78,7 +79,7 @@ test.describe("site access", () => {
       );
     });
 
-    await test.step("retired quest addresses return 404", async () => {
+    await test.step("retired /quests addresses return 404", async () => {
       const responses = await Promise.all(
         ["/quests", `/quests/${grimoire.id}`].map((path) =>
           context.request.get(path, { maxRedirects: 0 }),

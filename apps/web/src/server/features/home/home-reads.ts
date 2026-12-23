@@ -79,7 +79,7 @@ async function readHome(
       .select({
         today: sql<LocalDate>`${today}::text`,
         secondsLeft: sql<number>`least(${secondsToMidnight(CLOCK.only.now, zone)}, ${SOONEST_MIDNIGHT})`,
-        questIds: sql<readonly GrimoireId[]>`array(${OPEN_IDS})`,
+        grimoireIds: sql<readonly GrimoireId[]>`array(${OPEN_IDS})`,
         pins: sql`${new QueryBuilder()
           .select({ pins: users.homePins })
           .from(users)
@@ -94,7 +94,7 @@ async function readHome(
     if (row === undefined) {
       throw new Error("Home's read came back empty");
     }
-    keepRead(user, row.questIds, {
+    keepRead(user, row.grimoireIds, {
       secondsLeft: row.secondsLeft,
       ownReads: ["home-pins"],
     });

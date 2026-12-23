@@ -2,7 +2,6 @@ import { eq } from "drizzle-orm";
 import { describe, expect, test } from "vitest";
 import type { CitationReference } from "@/domain/features/essays/citation.ts";
 import type { NodeId } from "@/domain/features/essays/outline.ts";
-import { ZOTERO_REFERENCE_ID } from "@/domain/features/zotero/zotero.ts";
 import { saveParagraph } from "@/server/features/essays/paragraph-writes.ts";
 import { getDb } from "@/server/shared/db/client.ts";
 import {
@@ -10,6 +9,7 @@ import {
   outlineNodes,
 } from "@/server/shared/db/tables/essays.ts";
 import { citationMarker } from "@/util/features/essays/citation-marker.ts";
+import { zoteroReferenceIdFixture } from "../../support/id-fixtures.ts";
 import { requireTestCondition } from "../../support/test-condition.ts";
 import { readParagraphEditor } from "../../support/test-database/page-reads-test-kit.ts";
 import { essayWithReferences } from "./citation-test-kit.ts";
@@ -135,7 +135,7 @@ describe("a saved paragraph's citations", () => {
     );
   });
 
-  test("a save that picks a reference the quest doesn't have changes nothing", async () => {
+  test("a save that picks a reference the grimoire doesn't have changes nothing", async () => {
     const { owner, address } = await essayWithReferences();
     const { id, version } = savedParagraph(
       await saveParagraph(owner.id, address, { text: "Water rose." }),
@@ -150,7 +150,7 @@ describe("a saved paragraph's citations", () => {
         citations: [
           {
             id: picked,
-            referenceId: ZOTERO_REFERENCE_ID.parse(crypto.randomUUID()),
+            referenceId: zoteroReferenceIdFixture(),
             ownText: null,
           },
         ],

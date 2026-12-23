@@ -5,7 +5,6 @@ import preview from "../../../.storybook/preview.tsx";
 // inert.
 const meta = preview.meta({
   component: NotificationTarget,
-  tags: ["autodocs"],
 });
 
 export const NotificationSpot = meta.story({

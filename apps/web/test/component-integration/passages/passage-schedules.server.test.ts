@@ -10,11 +10,12 @@ import {
   LAST_CLOCK_MINUTE,
   WEEKDAYS,
 } from "@/constants/features/schedules/schedules.ts";
+import { MS_PER_HOUR, MS_PER_SECOND } from "@/constants/shared/time.ts";
 import type { User } from "@/domain/features/accounts/user.ts";
 import type { Grimoire } from "@/domain/features/grimoires/grimoire.ts";
 import type { Passage } from "@/domain/features/passages/passage.ts";
 import type { ScheduleRequest } from "@/domain/features/schedules/passage-schedule.ts";
-import { saveTimeZone } from "@/server/features/accounts/users-writes.ts";
+import { saveTimeZone } from "@/server/features/accounts/user-writes.ts";
 import { changeGrimoireStatus } from "@/server/features/grimoires/grimoire-writes.ts";
 import { readHome } from "@/server/features/home/home-reads.ts";
 import { writePassageContents } from "@/server/features/passages/task-writes.ts";
@@ -44,14 +45,12 @@ const WORK = { startMinute: 720, endMinute: 1200 } as const;
 const EVENING = { startMinute: 1200, endMinute: LAST_CLOCK_MINUTE } as const;
 const ALL_DAY = { startMinute: 0, endMinute: LAST_CLOCK_MINUTE } as const;
 const UTC = "UTC";
-const SECOND_MS = 1000;
-const HOUR_MS = 3_600_000;
 // A guid no schedule has.
 const UNKNOWN_ID = "00000000-0000-4000-8000-000000000000";
 
 interface Setup {
   readonly owner: User;
-  readonly quest: Grimoire;
+  readonly grimoire: Grimoire;
   readonly passage: Passage;
 }
 
@@ -62,23 +61,23 @@ function plan(overrides: Partial<ScheduleRequest> = {}): ScheduleRequest {
 // An owner's grimoire with a task passage, named name.
 async function setup(
   owner?: User,
-  quest = "Household",
+  grimoireName = "Household",
   name = "Chores",
 ): Promise<Setup> {
   const user = owner ?? (await testUser());
-  const grimoire = await testData(user).quest(quest);
+  const grimoire = await testData(user).grimoire(grimoireName);
   const passage = await savedPassage(user.id, grimoire.id, {
     name,
     type: "task",
   });
-  return { owner: user, quest: grimoire, passage };
+  return { owner: user, grimoire, passage };
 }
 
-function address({ quest, passage }: Setup): {
-  readonly questId: Grimoire["id"];
-  readonly listId: Passage["id"];
+function address({ grimoire, passage }: Setup): {
+  readonly grimoireId: Grimoire["id"];
+  readonly passageId: Passage["id"];
 } {
-  return { questId: quest.id, listId: passage.id };
+  return { grimoireId: grimoire.id, passageId: passage.id };
 }
 
 // Today's weekday in UTC, as Home reads it.
@@ -87,7 +86,7 @@ function weekdayToday(): number {
 }
 
 describe("a passage's schedules", () => {
-  test("use_case_schedule_passage: a passage keeps its schedules in start order, and they change and go", async () => {
+  test("a passage keeps its schedules in start order, and they change and go", async () => {
     const chores = await setup();
     const { owner } = chores;
     const at = address(chores);
@@ -100,7 +99,7 @@ describe("a passage's schedules", () => {
       at,
       plan({ ...WORK, days: [...WEEKDAYS], color: 1 }),
     );
-    requireTestCondition(added !== undefined, "The schedule was not added");
+    requireTestCondition(added !== "missing", "The schedule was not added");
 
     expect(added.map(({ id: _id, ...schedule }) => schedule)).toStrictEqual([
       plan({ ...WORK, days: [...WEEKDAYS], color: 1 }),
@@ -135,36 +134,38 @@ describe("a passage's schedules", () => {
     const chores = await setup();
     const { owner } = chores;
     const at = address(chores);
-    const [schedule] = (await savePassageSchedule(owner.id, at, plan())) ?? [];
+    const added = await savePassageSchedule(owner.id, at, plan());
+    requireTestCondition(added !== "missing", "The passage is open");
+    const [schedule] = added;
     requireTestCondition(schedule !== undefined, "The schedule was added");
     const stranger = await testUser();
     const member = await testUser();
-    await addMember(owner, chores.quest.id, member);
+    await addMember(owner, chores.grimoire.id, member);
     const other = await setup(owner, "Away");
 
-    await expect(
-      readPassageSchedules(stranger.id, at),
-    ).resolves.toBeUndefined();
-    await expect(
-      savePassageSchedule(stranger.id, at, plan()),
-    ).resolves.toBeUndefined();
+    await expect(readPassageSchedules(stranger.id, at)).resolves.toBe(
+      "missing",
+    );
+    await expect(savePassageSchedule(stranger.id, at, plan())).resolves.toBe(
+      "missing",
+    );
     await expect(
       removePassageSchedule(stranger.id, at, schedule.id),
-    ).resolves.toBeUndefined();
+    ).resolves.toBe("missing");
     // A schedule of one passage can't be changed through another.
     await expect(
       removePassageSchedule(owner.id, address(other), schedule.id),
-    ).resolves.toBeUndefined();
-    await expect(
-      removePassageSchedule(owner.id, at, UNKNOWN_ID),
-    ).resolves.toBeUndefined();
+    ).resolves.toBe("missing");
+    await expect(removePassageSchedule(owner.id, at, UNKNOWN_ID)).resolves.toBe(
+      "missing",
+    );
 
     await expect(
       savePassageSchedule(member.id, at, plan(EVENING), schedule.id),
     ).resolves.toStrictEqual([{ id: schedule.id, ...plan(EVENING) }]);
   });
 
-  test("use_case_schedule_header_color: the header takes the name and color of the passage scheduled now that comes first, in an Active grimoire", async ({
+  test("the header takes the name and color of the passage scheduled now that comes first, in an Active grimoire", async ({
     onTestFinished,
   }) => {
     const now = new Date("2026-12-21T12:00:00Z");
@@ -197,7 +198,7 @@ describe("a passage's schedules", () => {
       color: 1,
     });
 
-    await changeGrimoireStatus(owner.id, household.quest.id, "deleted");
+    await changeGrimoireStatus(owner.id, household.grimoire.id, "deleted");
 
     await expect(readScheduleHeader(owner.id, UTC)).resolves.toStrictEqual({
       name: "Holiday",
@@ -205,15 +206,15 @@ describe("a passage's schedules", () => {
     });
   });
 
-  test("use_case_check_off_scheduled_tasks: Home lists one card per passage scheduled today, with all its hours today and its tasks once", async () => {
+  test("each passage scheduled today has one card on Home, with all its hours today and its tasks once", async () => {
     const chores = await setup();
-    const { owner, quest } = chores;
+    const { owner, grimoire } = chores;
     const dishes = "Wash the dishes";
-    await writePassageContents(owner.id, quest.id, chores.passage.id, {
+    await writePassageContents(owner.id, grimoire.id, chores.passage.id, {
       kind: "add",
       text: dishes,
     });
-    const notes = await savedPassage(owner.id, quest.id, {
+    const notes = await savedPassage(owner.id, grimoire.id, {
       name: "Notes",
       type: "tally",
     });
@@ -228,7 +229,7 @@ describe("a passage's schedules", () => {
     await savePassageSchedule(owner.id, address(chores), plan({ color: 1 }));
     await savePassageSchedule(
       owner.id,
-      { questId: quest.id, listId: notes.id },
+      { grimoireId: grimoire.id, passageId: notes.id },
       plan(EVENING),
     );
     await savePassageSchedule(
@@ -267,9 +268,9 @@ describe("a passage's schedules", () => {
       expect.assertions(2);
 
       const chores = await setup();
-      const { owner, quest } = chores;
+      const { owner, grimoire } = chores;
       const member = await testUser();
-      await addMember(owner, quest.id, member);
+      await addMember(owner, grimoire.id, member);
 
       await expect(
         doesWriteExpireRead(
@@ -293,11 +294,11 @@ describe("a passage's schedules", () => {
     "scheduled tasks on Home for a member in %s and an owner in %s are kept until the first of their days ends, at %s",
     async ([timeZone, ownerTimeZone, end]) => {
       const hours = 3;
-      const now = new Date(Date.parse(end) - hours * HOUR_MS);
+      const now = new Date(Date.parse(end) - hours * MS_PER_HOUR);
       const chores = await setup();
-      const { owner, quest } = chores;
+      const { owner, grimoire } = chores;
       const member = await testUser();
-      await addMember(owner, quest.id, member);
+      await addMember(owner, grimoire.id, member);
       await saveTimeZone(owner.id, ownerTimeZone);
       await savePassageSchedule(owner.id, address(chores), plan(ALL_DAY));
 
@@ -312,7 +313,7 @@ describe("a passage's schedules", () => {
         return lifetime.expire ?? [];
       });
 
-      expect(ends).toStrictEqual([(hours * HOUR_MS) / SECOND_MS]);
+      expect(ends).toStrictEqual([(hours * MS_PER_HOUR) / MS_PER_SECOND]);
     },
   );
 });

@@ -9,11 +9,11 @@ import {
   startGrimoire,
 } from "@/server/features/grimoires/grimoire-writes.ts";
 import { getDb } from "@/server/shared/db/client.ts";
-import { quests } from "@/server/shared/db/tables/grimoires.ts";
+import { grimoires } from "@/server/shared/db/tables/grimoires.ts";
 import { listGrimoires } from "../../support/grimoires/grimoire-list-test-kit.ts";
 import {
   ownerWithTwoGrimoires,
-  sharedQuest,
+  sharedGrimoire,
 } from "../../support/grimoires/grimoire-members-test-kit.ts";
 import { requireTestCondition } from "../../support/test-condition.ts";
 import { writeOnceRemoved } from "../../support/test-database/lock-test-kit.ts";
@@ -40,13 +40,13 @@ describe("a new grimoire", () => {
   test("is saved without passages, once per submission", async () => {
     const user = await testUser();
     const submission = crypto.randomUUID();
-    const quest = await start(user.id, submission);
-    requireTestCondition(quest !== undefined, "The grimoire was made");
+    const grimoire = await start(user.id, submission);
+    requireTestCondition(grimoire !== undefined, "The grimoire was made");
 
-    expect(quest.name).toBe("Garden");
+    expect(grimoire.name).toBe("Garden");
     await expect(start(user.id, submission)).resolves.toBeUndefined();
-    await expect(listGrimoires(user.id)).resolves.toStrictEqual([quest]);
-    await expect(readPassages(user.id, quest.id)).resolves.toStrictEqual([]);
+    await expect(listGrimoires(user.id)).resolves.toStrictEqual([grimoire]);
+    await expect(readPassages(user.id, grimoire.id)).resolves.toStrictEqual([]);
   });
 });
 
@@ -64,18 +64,18 @@ describe("a grimoire's status", () => {
   });
 
   test("a member removed while their change waits changes nothing", async () => {
-    const { member, quest } = await sharedQuest();
+    const { member, grimoire } = await sharedGrimoire();
 
     await expect(
-      writeOnceRemoved(member.id, quest.id, () =>
-        changeGrimoireStatus(member.id, quest.id, "deleted"),
+      writeOnceRemoved(member.id, grimoire.id, () =>
+        changeGrimoireStatus(member.id, grimoire.id, "deleted"),
       ),
     ).resolves.toStrictEqual([{ status: "fulfilled", value: "missing" }]);
     await expect(
       getDb()
-        .select({ status: quests.status })
-        .from(quests)
-        .where(eq(quests.id, quest.id)),
+        .select({ status: grimoires.status })
+        .from(grimoires)
+        .where(eq(grimoires.id, grimoire.id)),
     ).resolves.toStrictEqual([{ status: "active" }]);
   });
 });

@@ -31,10 +31,10 @@ const MISSES_BEFORE_FIGHT = 17;
 
 async function prepare(account: User, data: TestData): Promise<Life> {
   const setup = await life(account, data);
-  const { quest, timeZone } = setup;
+  const { grimoire, timeZone } = setup;
   await seedWounds(setup, MISSES_BEFORE_FIGHT);
-  const completed = await data.task(quest, "Completed task");
-  await checkOffAt(account, quest, taskIdentity(completed), {
+  const completed = await data.task(grimoire, "Completed task");
+  await checkOffAt(account, grimoire, taskIdentity(completed), {
     at: daysAgo(setup, 1, MORNING),
     timeZone,
   });
@@ -44,7 +44,7 @@ async function prepare(account: User, data: TestData): Promise<Life> {
       Array.from({ length: EXTRA_ADDITIONS }, () => ({
         userId: account.id,
         event: "adding" as const,
-        questId: quest.id,
+        grimoireId: grimoire.id,
         source: crypto.randomUUID(),
       })),
     );
@@ -61,8 +61,8 @@ function fightButtons(page: Page): Locator {
   return monsterGrid(page).getByRole(...named("button", containing("Fight ")));
 }
 
-test.describe("use_case_badlands_fight", () => {
-  test("starting a Badlands fight from the Badlands", {
+test.describe("the Badlands", () => {
+  test("choosing a monster starts the fight, removes the Fight buttons and links to the fight on Home", {
     tag: "@keyboard-focus",
   }, async ({ account, page, testData }) => {
     await prepare(account, testData);

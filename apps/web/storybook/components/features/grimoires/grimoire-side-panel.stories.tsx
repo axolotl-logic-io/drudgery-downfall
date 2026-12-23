@@ -1,16 +1,14 @@
 import type { ComponentType, JSX } from "react";
-import { fn } from "storybook/test";
 import { GrimoirePanelTabs } from "@/components/features/grimoires/grimoire-panel-tabs.tsx";
 import { GrimoireSidePanel } from "@/components/features/grimoires/grimoire-side-panel.tsx";
 import { PanelTimer } from "@/components/features/timer/panel-timer.tsx";
-import type { TimerSchedule } from "@/domain/features/timer/schedule.ts";
 import { GRIMOIRE_ID, USER_ID } from "@/domain/shared/ids.ts";
 import { TimerContext } from "@/hooks/features/timer/use-account-timer.ts";
 import preview from "../../../../.storybook/preview.tsx";
+import { startTimer } from "../../../fixtures/timer.ts";
 
 const GRIMOIRE = GRIMOIRE_ID.parse("00000000-0000-4000-8000-000000000591");
 const ACCOUNT = USER_ID.parse("00000000-0000-4000-8000-000000000592");
-const startTimer = fn((schedule: TimerSchedule) => Promise.resolve(schedule));
 
 const meta = preview.meta({
   component: GrimoireSidePanel,
@@ -72,7 +70,7 @@ export const TabbedPanel = meta.story({
               </p>
             </div>
           ),
-          timer: <PanelTimer questId={GRIMOIRE} />,
+          timer: <PanelTimer grimoireId={GRIMOIRE} />,
         }}
       />
     ),
@@ -81,6 +79,6 @@ export const TabbedPanel = meta.story({
 
 export const TimerOnly = meta.story({
   args: {
-    panel: <PanelTimer questId={GRIMOIRE} />,
+    panel: <PanelTimer grimoireId={GRIMOIRE} />,
   },
 });

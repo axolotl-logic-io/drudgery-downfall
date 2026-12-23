@@ -11,7 +11,6 @@ const WORD_GOAL = 1200;
 // An essay's word goal in its settings, and the paragraph goal it gives.
 const meta = preview.meta({
   component: EssayWordGoalField,
-  tags: ["autodocs"],
   args: { goalRef: createRef<HTMLInputElement>(), initialValue: "" },
 });
 

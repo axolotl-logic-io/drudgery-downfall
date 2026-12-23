@@ -1,9 +1,9 @@
 @custom-variant site-timer-panel-open ([data-site-timer-open] &);
 @custom-variant site-timer-panel-slides ([data-site-timer-slides] &);
-@custom-variant quest-panel-open ([data-quest-open] &);
+@custom-variant grimoire-panel-open ([data-grimoire-open] &);
 @custom-variant trail-shell-slide (
   [data-trail-band]:has([data-side-panel][data-slides]) &,
-  [data-quest-slides] [data-trail-band] &
+  [data-grimoire-slides] [data-trail-band] &
 );
 @custom-variant trail-site-docked (
   [data-trail-band]:has(
@@ -56,10 +56,10 @@
        measures once it hydrates. */
     --page-header-height: var(--trail-band-min-height);
     --site-panel-width: 18rem;
-    --quest-panel-width: 22rem;
-    --quest-dock-inset: max(
+    --grimoire-panel-width: 22rem;
+    --grimoire-dock-inset: max(
       0px,
-      var(--quest-panel-width) -
+      var(--grimoire-panel-width) -
       var(--page-column-margin)
     );
     --timer-dock-inset: max(
@@ -101,8 +101,8 @@
     var(--page-column-wide-gutter) +
     var(--timer-dock-inset)
   );
-  --spacing-quest-feedback: calc(
-    var(--quest-panel-width) +
+  --spacing-grimoire-feedback: calc(
+    var(--grimoire-panel-width) +
     var(--header-gutter)
   );
   --spacing-target-reach: calc((var(--target-size) - 1lh) / 2);
@@ -161,7 +161,7 @@
 
 @utility trail-end-dock {
   --trail-end: calc(
-    var(--quest-panel-width) +
+    var(--grimoire-panel-width) +
     var(--panel-tab-width) +
     var(--header-gutter)
   );
@@ -195,12 +195,12 @@
     var(--panel-slide-easing);
 }
 
-@utility side-panel-quest {
+@utility side-panel-grimoire {
   --field-control-border: color-mix(in oklab, var(--line) 40%, transparent);
   --field-control-surface: transparent;
   --field-control-size: 0.875rem;
   --field-control-shadow: 0 0 transparent;
-  --side-panel-width: var(--quest-panel-width);
+  --side-panel-width: var(--grimoire-panel-width);
 }
 
 @utility side-panel-sidebar {

@@ -11,15 +11,15 @@ import type { Task } from "@/domain/features/passages/task.ts";
 import type { TallyOf } from "@/hooks/features/tallies/use-tally-cards.ts";
 
 function RepeatBadge({
-  item,
+  task,
 }: {
-  readonly item: Task;
+  readonly task: Task;
 }): JSX.Element | undefined {
-  if (!item.recurring) {
+  if (!task.recurring) {
     return undefined;
   }
   return (
-    <span role="img" aria-label={CADENCE_COPY.repeats(item.cadence)}>
+    <span role="img" aria-label={CADENCE_COPY.repeats(task.cadence)}>
       <Icon name="repeat" />
     </span>
   );
@@ -27,36 +27,36 @@ function RepeatBadge({
 
 // A task's short line on a passage's card.
 function CompactTaskRow({
-  item,
+  task,
   words,
   toggleLabel,
   hasCheckbox,
   showNumber,
   busy,
   card,
-  toggle,
-  openChange,
+  onToggle,
+  onEdit,
 }: {
-  readonly item: Task;
+  readonly task: Task;
   readonly words: JSX.Element;
   readonly toggleLabel: string;
   readonly hasCheckbox: boolean;
   readonly showNumber: boolean;
   readonly busy: boolean;
   readonly card: TallyOf | undefined;
-  readonly toggle: () => void;
-  readonly openChange: (event: MouseEvent<HTMLButtonElement>) => void;
+  readonly onToggle: () => void;
+  readonly onEdit: (event: MouseEvent<HTMLButtonElement>) => void;
 }): JSX.Element {
-  const { text, checkedOff, taskNumber } = item;
+  const { checkedOff, taskNumber } = task;
   return (
-    <li className="flex min-w-0 items-center gap-1.5 border-line/35 not-last:border-b">
+    <li className="flex min-w-0 items-center gap-1.5 border-line-row not-last:border-b">
       {hasCheckbox === true && (
         <TaskCheck
           compact={true}
           checked={checkedOff}
           busy={busy}
-          label={`${toggleLabel} ${text}`}
-          onChange={toggle}
+          label={toggleLabel}
+          onChange={onToggle}
         />
       )}
       {showNumber === true && taskNumber !== null && (
@@ -68,13 +68,13 @@ function CompactTaskRow({
         variant="item"
         className="min-w-0 flex-1"
         data-completed={checkedOff || undefined}
-        onClick={openChange}
+        onClick={onEdit}
         disabled={busy}
         aria-haspopup="dialog"
       >
         <span className="wrap-anywhere">{words}</span>
       </Button>
-      <RepeatBadge item={item} />
+      <RepeatBadge task={task} />
       {card !== undefined && <CompactTally {...card} />}
     </li>
   );

@@ -8,7 +8,6 @@ import preview from "../../../../.storybook/preview.tsx";
 
 const meta = preview.meta({
   component: PassageHeader,
-  tags: ["autodocs"],
   args: {
     count: "4 tasks",
     actions: (

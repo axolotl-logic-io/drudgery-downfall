@@ -242,7 +242,7 @@ function SidePanel({
           aria-controls={panelId}
           aria-expanded={open}
           aria-label={closeLabel}
-          className="absolute start-full top-0 data-[side=right]:start-auto data-[side=right]:end-full"
+          className="absolute inset-s-full top-0 data-[side=right]:inset-s-auto data-[side=right]:inset-e-full"
           data-side={side}
           id={closeId}
           onClick={collapse}

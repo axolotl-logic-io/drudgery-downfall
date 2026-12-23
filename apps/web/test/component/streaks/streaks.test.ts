@@ -1,8 +1,9 @@
-// The streaks of a quest's recurring tasks: the date of a moment in the
-// owner's time zone, the day, week or month that holds it, each task's
-// streak, the missed periods that end them, and Home's table.
+// The streaks of a grimoire's recurring tasks: the date of a moment in the
+// owner's time zone, the day, week or month that holds it, each task's streak,
+// the missed periods that end them, and Home's table.
 
 import { describe, expect, test } from "vitest";
+import { MS_PER_DAY } from "@/constants/shared/time.ts";
 import type {
   Cadence,
   TaskHistory,
@@ -21,7 +22,6 @@ import { localDate, startOfDate } from "@/util/shared/local-date.ts";
 const TODAY = "2026-11-20";
 const STRETCH = 1;
 const SKETCH = 2;
-const DAY_MS = 86_400_000;
 // Home's table's dates: a week, ending today.
 const WEEK = 7;
 // Longer than the periods visible on Home.
@@ -62,7 +62,8 @@ const ADDED = new Date("2026-01-01T00:00:00Z");
 // The dates count days before today, newest last.
 function daysBefore(count: number): string[] {
   return Array.from({ length: count }, (_, index) => {
-    const moment = Date.parse(`${TODAY}T00:00:00Z`) - (count - index) * DAY_MS;
+    const moment =
+      Date.parse(`${TODAY}T00:00:00Z`) - (count - index) * MS_PER_DAY;
     return new Date(moment).toISOString().slice(0, 10);
   });
 }
@@ -187,7 +188,7 @@ describe("periods", () => {
 });
 
 describe("the table of streaks on Home", () => {
-  test("several quests share the dates up to the newest of their todays", () => {
+  test("several grimoires share the dates up to the newest of their todays", () => {
     expect(sharedPeriods([], "daily", WEEK)).toStrictEqual([]);
     expect(sharedPeriods(["2026-11-19", TODAY], "daily", WEEK)).toStrictEqual([
       ...daysBefore(WEEK - 1),
@@ -240,7 +241,7 @@ describe("the table of streaks on Home", () => {
     expect(rows[0]?.marks).toStrictEqual(["unadded", "missed", "pending"]);
   });
 
-  test("a date after a quest's today is untracked", () => {
+  test("a date after a grimoire's today is untracked", () => {
     const rows = markRows(
       history({}),
       [tracked(STRETCH, false)],

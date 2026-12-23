@@ -144,10 +144,10 @@ function daysColumn(today: SQL<string>): SQL<EssayContent["days"]> {
   );
 }
 
-// The content of a query's `lists` row, an essay, for toEssayContent. The
-// query must check that the row is open to user, and join its quest and that
-// quest's owner as `users`. The day totals depend on the quest's date, so
-// keep the read until the quest's next midnight.
+// The content of a query's `lists` row, an essay, for toEssayContent. The query
+// must check that the row is open to user, and join its grimoire and that
+// grimoire's owner as `users`. The day totals depend on the grimoire's date, so
+// keep the read until the grimoire's next midnight.
 function essayContentColumn(
   user: UserId,
   isCiting: boolean,

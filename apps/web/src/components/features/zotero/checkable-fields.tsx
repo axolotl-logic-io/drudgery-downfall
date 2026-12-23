@@ -1,26 +1,21 @@
 import type { JSX } from "react";
-import { FieldHint } from "@/components/base/field-hint.tsx";
-import { Stack } from "@/components/base/stack.tsx";
+import { ChoiceField } from "@/components/base/choice-input.tsx";
 import { ZOTERO_COPY } from "@/copy/features/zotero/zotero.ts";
 
-// The checkbox that makes a list checkable.
+// The checkbox that makes a passage checkable.
 function CheckableFields({
   defaultChecked,
 }: {
   readonly defaultChecked: boolean;
 }): JSX.Element {
   return (
-    <Stack gap={1}>
-      <label className="flex min-h-target items-center gap-2">
-        <input
-          type="checkbox"
-          name="checkable"
-          defaultChecked={defaultChecked}
-        />
-        <span>{ZOTERO_COPY.setup.checkable}</span>
-      </label>
-      <FieldHint>{ZOTERO_COPY.setup.checkableHint}</FieldHint>
-    </Stack>
+    <ChoiceField
+      type="checkbox"
+      name="checkable"
+      label={ZOTERO_COPY.setup.checkable}
+      hint={ZOTERO_COPY.setup.checkableHint}
+      defaultChecked={defaultChecked}
+    />
   );
 }
 

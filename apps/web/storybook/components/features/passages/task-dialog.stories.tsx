@@ -7,10 +7,9 @@ import { TASK_PASSAGE_TASKS, TASKS } from "../../../fixtures/passages.ts";
 const save = fn((): Promise<boolean> => Promise.resolve(true));
 const setOpen = fn();
 
-// The dialog that writes a task into a list, such as a task.
+// The dialog that writes a task into a passage.
 const meta = preview.meta({
   component: TaskDialog,
-  tags: ["autodocs"],
 });
 
 export const AddTask = meta.story({
@@ -19,9 +18,9 @@ export const AddTask = meta.story({
       choice={{ kind: "add" }}
       contents={TASK_PASSAGE_TASKS}
       fallback={createRef<HTMLElement>()}
-      list={TASKS}
+      passage={TASKS}
       onClose={setOpen}
-      run={save}
+      onSave={save}
     />
   ),
 });

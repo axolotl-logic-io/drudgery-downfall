@@ -3,6 +3,7 @@
 // and the API key it gives.
 
 import { z } from "zod";
+import { MS_PER_SECOND } from "@/constants/shared/time.ts";
 import { SITE_COPY } from "@/copy/shared/site.ts";
 import type { Clock } from "@/domain/shared/clock.ts";
 import {
@@ -10,6 +11,7 @@ import {
   apiJson,
   parsed,
   send,
+  textOf,
   ZoteroError,
 } from "@/server/features/zotero/api/zotero-request.ts";
 import { hexadecimal } from "@/server/shared/crypto/hexadecimal.ts";
@@ -25,7 +27,6 @@ const UNRESERVED_EXTRA = /[!'()*]/gu;
 // How many random bytes make an OAuth nonce.
 const NONCE_BYTES = 16;
 const HEX = 16;
-const MS_PER_SECOND = 1000;
 
 interface ZoteroAccess {
   readonly zoteroUserId: string;
@@ -135,7 +136,7 @@ async function tokenRequest(
     await signedHeader(url, params, tokenSecret, { operation, now: clock() }),
   );
   const response = await send(operation, url, { method: "POST", headers });
-  return new URLSearchParams(await response.text());
+  return new URLSearchParams(await textOf(operation, response));
 }
 
 function tokensOf(

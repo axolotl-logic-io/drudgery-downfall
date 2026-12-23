@@ -151,17 +151,17 @@ describe("a server test's after() tasks", () => {
   });
 });
 
-describe("a server test's quests", () => {
+describe("a server test's grimoires", () => {
   test("sort by creation time even when inserted in the opposite order", async () => {
     const owner = await testUser();
     const data = testData(owner);
     const newerDate = await testDatabaseTime(-1);
     const olderDate = await testDatabaseTime(-2);
-    // Insert the newer quest first: insertion order cannot prove chronology.
-    const newer = await data.quest("Newer quest", newerDate);
-    const older = await data.quest("Older quest", olderDate);
+    // Insert the newer grimoire first: insertion order cannot prove chronology.
+    const newer = await data.grimoire("Newer grimoire", newerDate);
+    const older = await data.grimoire("Older grimoire", olderDate);
     const otherOwner = await testUser();
-    await testData(otherOwner).quest("Foreign quest", newerDate);
+    await testData(otherOwner).grimoire("Foreign grimoire", newerDate);
 
     expect(newer.createdAt).toStrictEqual(newerDate);
     expect(older.createdAt).toStrictEqual(olderDate);
@@ -175,7 +175,7 @@ describe("a server test's quests", () => {
 describe("a server test's users", () => {
   test("are deleted with everything they own", async () => {
     const user = await testUser();
-    await testData(user).quest();
+    await testData(user).grimoire();
 
     await expect(listGrimoires(user.id)).resolves.toHaveLength(1);
 

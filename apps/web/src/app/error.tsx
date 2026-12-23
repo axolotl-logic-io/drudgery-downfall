@@ -10,5 +10,5 @@ export default function ErrorBoundary({
   readonly error: Error & { digest?: string };
   readonly retry: () => void;
 }): JSX.Element {
-  return <PageError error={error} retry={retry} />;
+  return <PageError error={error} onRetry={retry} />;
 }

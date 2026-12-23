@@ -1,6 +1,6 @@
 import { eq } from "drizzle-orm";
 import { describe, expect, test } from "vitest";
-import { continueSignInAction } from "@/actions/features/accounts/continue-sign-in.ts";
+import { continueSignInAction } from "@/actions/features/accounts/continue-sign-in-action.ts";
 import { HOME_PATH } from "@/constants/shared/routes.ts";
 import { currentUser } from "@/server/features/accounts/current-user.ts";
 import { requestSignInLink } from "@/server/features/accounts/sign-in-links.ts";
@@ -9,7 +9,7 @@ import { sessions } from "@/server/shared/db/tables/sessions.ts";
 import { requireTestCondition } from "../../support/test-condition.ts";
 import { endRateLimitWindowsFor } from "../../support/test-database/rate-limit-test-kit.ts";
 import { findUserByEmail } from "../../support/test-database/user-test-kit.ts";
-import { testClientAddress } from "../test-database/client-address.ts";
+import { testClientAddress } from "../test-database/client-address-test-kit.ts";
 import { expectRedirect } from "../test-database/navigation-test-kit.ts";
 
 import {

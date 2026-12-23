@@ -4,7 +4,6 @@ import preview from "../../../.storybook/preview.tsx";
 
 const meta = preview.meta({
   component: SettingChoice,
-  tags: ["autodocs"],
   args: {
     name: "sounds",
     label: "Play sounds",

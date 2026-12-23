@@ -4,7 +4,7 @@ import { eq, like } from "drizzle-orm";
 import { describe, expect, test } from "vitest";
 import { INVITATIONS_PER_HOUR } from "@/constants/features/grimoires/grimoires.ts";
 import type { User } from "@/domain/features/accounts/user.ts";
-import { answerInvitation } from "@/server/features/grimoires/invitation-answers.ts";
+import { answerInvitation } from "@/server/features/grimoires/invitation-answer-writes.ts";
 import { removeFromGrimoire } from "@/server/features/grimoires/membership-writes.ts";
 import { getDb } from "@/server/shared/db/client.ts";
 import { grimoireInvitations } from "@/server/shared/db/tables/grimoire-members.ts";
@@ -15,7 +15,7 @@ import {
   addInvitee,
   invite,
   ownerWithTwoGrimoires,
-  sharedQuest,
+  sharedGrimoire,
 } from "../../support/grimoires/grimoire-members-test-kit.ts";
 import { writeWhileHeld } from "../../support/test-database/lock-test-kit.ts";
 import {
@@ -76,14 +76,14 @@ describe("an invitation", () => {
 
     await expect(
       getDb()
-        .select({ questId: grimoireInvitations.questId })
+        .select({ grimoireId: grimoireInvitations.grimoireId })
         .from(grimoireInvitations)
         .where(eq(grimoireInvitations.inviteeId, invitee.id)),
-    ).resolves.toStrictEqual([{ questId: first.id }]);
+    ).resolves.toStrictEqual([{ grimoireId: first.id }]);
     await expect(countedFor(owner)).resolves.toStrictEqual([1]);
   });
 
-  test("from each of several quests at once makes one account with every invitation", async () => {
+  test("from each of several grimoires at once makes one account with every invitation", async () => {
     const inviters = await Promise.all(
       Array.from({ length: MANY }, ownerWithTwoGrimoires),
     );
@@ -93,31 +93,31 @@ describe("an invitation", () => {
     );
     const invitee = await accountOf(address);
     const invitations = await getDb()
-      .select({ questId: grimoireInvitations.questId })
+      .select({ grimoireId: grimoireInvitations.grimoireId })
       .from(grimoireInvitations)
       .where(eq(grimoireInvitations.inviteeId, invitee.id));
 
     expect(new Set(answers.map(({ kind }) => kind))).toStrictEqual(
       new Set(["invited"]),
     );
-    expect(new Set(invitations.map(({ questId }) => questId))).toStrictEqual(
-      new Set(inviters.map(({ first }) => first.id)),
-    );
+    expect(
+      new Set(invitations.map(({ grimoireId }) => grimoireId)),
+    ).toStrictEqual(new Set(inviters.map(({ first }) => first.id)));
   });
 });
 
 describe("an answer and a removal", () => {
   test("that come again find nothing to change", async () => {
-    const { owner, member, quest } = await sharedQuest();
+    const { owner, member, grimoire } = await sharedGrimoire();
     const invitee = await testUser();
-    await addInvitee(owner, quest.id, invitee);
-    await answerInvitation(invitee.id, quest.id, "decline");
+    await addInvitee(owner, grimoire.id, invitee);
+    await answerInvitation(invitee.id, grimoire.id, "decline");
 
     await expect(
-      answerInvitation(invitee.id, quest.id, "accept"),
+      answerInvitation(invitee.id, grimoire.id, "accept"),
     ).resolves.toBe("missing");
 
-    const removal = { questId: quest.id, person: member.id };
+    const removal = { grimoireId: grimoire.id, person: member.id };
     await removeFromGrimoire(owner.id, removal);
 
     await expect(removeFromGrimoire(owner.id, removal)).resolves.toBe(

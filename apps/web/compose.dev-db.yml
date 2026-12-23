@@ -1,6 +1,8 @@
 # Persistent development data, separate from the disposable test databases.
-# Each branch has its own database on this server (mise run
-# //apps/web:db:migrate makes it; scripts/db/database-names.ts names it).
+# Every checkout on this machine shares its one database, whatever branch it
+# is on. `mise run //apps/web:db:migrate` makes the database, and empties it
+# when it has a migration that the checkout lacks or has changed
+# (scripts/db/migrate.ts).
 # The PostgreSQL version of the pinned image below, as server_version reports
 # it. Change it with the image: the local database scripts and the test
 # setup refuse a server on this port that reports another version.
@@ -12,6 +14,7 @@ services:
     environment:
       POSTGRES_USER: postgres
       POSTGRES_PASSWORD: postgres
+      # The server needs a first database. The scripts make their own beside it.
       POSTGRES_DB: drudgery_downfall_dev
     ports:
       - "127.0.0.1:5434:5432"

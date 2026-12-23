@@ -1,10 +1,10 @@
 import { Heading, TextLink } from "@/components/base/typography.tsx";
+import { SITE_COPY } from "@/copy/shared/site.ts";
 import preview from "../../../.storybook/preview.tsx";
 
 // Text links and headings, the shared type styles for page text.
 const meta = preview.meta({
   component: TextLink,
-  tags: ["autodocs"],
   args: { href: "/grimoires", children: "Open Grimoires" },
 });
 
@@ -33,7 +33,7 @@ export const HeadingPage = meta.story({
 export const HeadingSite = meta.story({
   render: () => (
     <Heading as="h1" size="site">
-      Project Buddy
+      {SITE_COPY.name}
     </Heading>
   ),
 });
@@ -46,6 +46,14 @@ export const HeadingGroup = meta.story({
   render: () => (
     <Heading as="h3" size="group">
       Daily tasks
+    </Heading>
+  ),
+});
+
+export const HeadingSubsection = meta.story({
+  render: () => (
+    <Heading as="h3" size="subsection">
+      Done
     </Heading>
   ),
 });

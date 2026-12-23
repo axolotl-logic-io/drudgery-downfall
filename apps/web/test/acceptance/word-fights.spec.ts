@@ -16,12 +16,12 @@ const TROGLODYTE = fixtureMonster("troglodyte");
 const MORNING = 8;
 const TODAY_WORDS = 400;
 
-async function essayFor({ account, quest }: Life): Promise<EssayAddress> {
-  const essay = await savedPassage(account.id, quest.id, {
+async function essayFor({ account, grimoire }: Life): Promise<EssayAddress> {
+  const essay = await savedPassage(account.id, grimoire.id, {
     type: "essay",
     name: "Chapter 2",
   });
-  return { questId: quest.id, essayId: essay.id };
+  return { grimoireId: grimoire.id, essayId: essay.id };
 }
 
 async function saveWords(
@@ -39,7 +39,7 @@ async function saveWords(
   requireTestCondition(save.kind === "saved", "The words did not save");
 }
 
-test.describe("use_case_word_fight", () => {
+test.describe("word fights", () => {
   test("saved words hit the Troglodyte", async ({
     account,
     page,

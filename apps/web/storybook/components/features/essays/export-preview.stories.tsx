@@ -7,7 +7,6 @@ import { POPULATED_ESSAY } from "../../../fixtures/essay-export.ts";
 // An essay as each export format sets it.
 const meta = preview.meta({
   component: ExportPreview,
-  tags: ["autodocs"],
   args: {
     blocks: exportBlocks(POPULATED_ESSAY, true),
     previewRef: createRef<HTMLDivElement>(),

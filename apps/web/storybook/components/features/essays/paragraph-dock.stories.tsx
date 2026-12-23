@@ -20,13 +20,12 @@ const CONTEXT: ParagraphContext = {
 // foot of the screen.
 const meta = preview.meta({
   component: ParagraphDock,
-  tags: ["autodocs"],
   args: {
     busy: false,
     context: CONTEXT,
-    movePrevious: fn(),
-    moveNext: fn(),
-    openPicker: fn(),
+    onMovePrevious: fn(),
+    onMoveNext: fn(),
+    onOpenPicker: fn(),
   },
 });
 

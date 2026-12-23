@@ -16,7 +16,7 @@ import {
   PHRASES,
   TASKS,
 } from "../../../grimoires/grimoire-overview-fixtures.ts";
-import { savedWithHistory } from "../../../passages/saved-passage-change.ts";
+import { savedWithHistory } from "../../../passages/saved-passage-change-test-kit.ts";
 import {
   SKETCH,
   SKETCH_ID,
@@ -30,7 +30,7 @@ import {
 
 vi.mock(
   import("@/server/features/accounts/current-user.ts"),
-  () => import("../../../auth/current-user-test-kit.ts"),
+  () => import("../../../accounts/current-user-test-kit.ts"),
 );
 vi.mock(
   import("@/server/features/experience/experience-reads.ts"),
@@ -38,20 +38,20 @@ vi.mock(
 );
 vi.mock(
   import("next/navigation"),
-  () => import("../../../components/router-test-kit.ts"),
+  () => import("../../../../support/router-test-kit.ts"),
 );
 vi.mock(import("next/server"), () => ({
   connection: (): Promise<void> => Promise.resolve(),
 }));
 
-describe("quest Overview", () => {
+describe("grimoire Overview", () => {
   beforeEach(setUpGrimoirePage);
 
   function tasks(): ReturnType<typeof page.getByRole> {
     return page.getByRole(...named("region", TASKS.name));
   }
 
-  describe("use_case_open_grimoire: pinned list item dialogs", () => {
+  describe("the dialog that adds a task to a pinned passage", () => {
     const Adder = GRIMOIRE_OVERVIEW_COPY.adder;
     const TasksAdd = GRIMOIRE_OVERVIEW_COPY.addTo(TASKS.name);
 
@@ -76,7 +76,7 @@ describe("quest Overview", () => {
         );
     });
 
-    test("opens on an empty field, adds the task, closes and offers Undo and Redo in its list", {
+    test("opens on an empty field, adds the task, closes and offers Undo and Redo in its passage", {
       tags: ["keyboard-focus", "feedback-recovery"],
     }, async () => {
       await openGrimoirePage();
@@ -89,8 +89,8 @@ describe("quest Overview", () => {
       await userEvent.keyboard("{Enter}");
 
       expect(changeTaskAction).toHaveBeenLastCalledWith({
-        questId: FOX_GRIMOIRE.id,
-        listId: TASKS.id,
+        grimoireId: FOX_GRIMOIRE.id,
+        passageId: TASKS.id,
         change: { kind: "add", text: "Read a chapter aloud" },
       });
       await expect.element(dialog()).not.toBeInTheDocument();
@@ -106,8 +106,8 @@ describe("quest Overview", () => {
       await page.getByRole(...named("button", PASSAGES_COPY.undo)).click();
 
       expect(changeTaskAction).toHaveBeenLastCalledWith({
-        questId: FOX_GRIMOIRE.id,
-        listId: TASKS.id,
+        grimoireId: FOX_GRIMOIRE.id,
+        passageId: TASKS.id,
         change: { kind: "undo", version: TASKS.version + 1 },
       });
 
@@ -121,8 +121,8 @@ describe("quest Overview", () => {
       await page.getByRole(...named("button", PASSAGES_COPY.redo)).click();
 
       expect(changeTaskAction).toHaveBeenLastCalledWith({
-        questId: FOX_GRIMOIRE.id,
-        listId: TASKS.id,
+        grimoireId: FOX_GRIMOIRE.id,
+        passageId: TASKS.id,
         change: { kind: "redo", version: redoVersion },
       });
       await expect
@@ -131,7 +131,7 @@ describe("quest Overview", () => {
     });
   });
 
-  describe("use_case_open_grimoire: checked-off tasks in a pinned passage", () => {
+  describe("checked-off tasks in a pinned passage", () => {
     function checkboxOf(text: string): ReturnType<typeof page.getByRole> {
       return tasks()
         .getByRole("listitem")
@@ -171,8 +171,8 @@ describe("quest Overview", () => {
 
       await expect(check.called).resolves.toStrictEqual([
         {
-          questId: FOX_GRIMOIRE.id,
-          listId: TASKS.id,
+          grimoireId: FOX_GRIMOIRE.id,
+          passageId: TASKS.id,
           change: { kind: "check", id: SKETCH_ID, checkedOff: true },
         },
       ]);
@@ -189,7 +189,7 @@ describe("quest Overview", () => {
     });
   });
 
-  describe("use_case_open_grimoire: dragging a task to another pinned passage", () => {
+  describe("dragging a task to another pinned passage", () => {
     function handleOf(task: Task): ReturnType<typeof page.getByRole> {
       return tasks().getByRole(
         ...named("button", REORDER_COPY.reorder(task.text)),
@@ -219,8 +219,8 @@ describe("quest Overview", () => {
 
       await expect(move.called).resolves.toStrictEqual([
         {
-          questId: FOX_GRIMOIRE.id,
-          listId: TASKS.id,
+          grimoireId: FOX_GRIMOIRE.id,
+          passageId: TASKS.id,
           change: {
             kind: "move",
             id: FIRST_TASK.id,

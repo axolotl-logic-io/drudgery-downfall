@@ -1,5 +1,6 @@
 import { type RefObject, useEffect, useRef } from "react";
 import { playSound } from "@/components/features/sounds/sound-effects.ts";
+import { MS_PER_MINUTE } from "@/constants/shared/time.ts";
 import type {
   TimerPhase,
   TimerSchedule,
@@ -8,7 +9,7 @@ import { timerPath } from "@/util/features/timer/timer-path.ts";
 
 // How late the timer may notice a period's start and still play its sound.
 // A background tab may read its clock only once a minute.
-const LATE_LIMIT_MS = 60_000;
+const LATE_LIMIT_MS: number = MS_PER_MINUTE;
 
 interface Shown {
   readonly schedule: string;

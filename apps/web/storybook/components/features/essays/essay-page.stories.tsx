@@ -4,7 +4,7 @@ import { PASSAGE_ID } from "@/domain/features/passages/passage.ts";
 import { GRIMOIRE_ID, USER_ID } from "@/domain/shared/ids.ts";
 import preview from "../../../../.storybook/preview.tsx";
 
-const QUEST_ID = GRIMOIRE_ID.parse("22222222-2222-4222-8222-222222222201");
+const GRIMOIRE = GRIMOIRE_ID.parse("22222222-2222-4222-8222-222222222201");
 const ESSAY_ID = PASSAGE_ID.parse("22222222-2222-4222-8222-222222222202");
 const VIEWER = USER_ID.parse("22222222-2222-4222-8222-222222222203");
 
@@ -61,9 +61,8 @@ const POPULATED_NODES: readonly OutlineNode[] = [
 
 const meta = preview.meta({
   component: EssayPage,
-  tags: ["autodocs"],
   args: {
-    address: { questId: QUEST_ID, essayId: ESSAY_ID },
+    address: { grimoireId: GRIMOIRE, essayId: ESSAY_ID },
     viewer: VIEWER,
   },
 });

@@ -1,6 +1,6 @@
 import type { MonsterId } from "@/domain/features/fights/monsters.ts";
 
-export const MONSTER_MASK: Readonly<Record<MonsterId, string>> = {
+const MONSTER_MASK: Readonly<Record<MonsterId, string>> = {
   gnome: "mask-[url(/monsters/gnome.svg)]",
   glutton: "mask-[url(/monsters/glutton.svg)]",
   troglodyte: "mask-[url(/monsters/troglodyte.svg)]",
@@ -9,4 +9,6 @@ export const MONSTER_MASK: Readonly<Record<MonsterId, string>> = {
   daemon: "mask-[url(/monsters/daemon.svg)]",
 };
 
-export const MONSTER_INK = "text-monster-ink bg-monster-portrait";
+const MONSTER_INK = "text-monster-ink bg-monster-portrait";
+
+export { MONSTER_INK, MONSTER_MASK };

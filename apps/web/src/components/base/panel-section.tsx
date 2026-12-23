@@ -1,6 +1,6 @@
 import type { JSX, ReactNode } from "react";
 
-export function PanelLabel({
+function PanelLabel({
   as: Tag = "p",
   id,
   children,
@@ -19,20 +19,22 @@ export function PanelLabel({
   );
 }
 
-export function PanelRule(): JSX.Element {
+function PanelRule(): JSX.Element {
   return (
     <hr className="mx-1 my-2 h-(--panel-separator-size) border-0 bg-(image:--panel-separator)" />
   );
 }
 
-export function PanelRows({
+function PanelRows({
   children,
 }: {
   readonly children: ReactNode;
 }): JSX.Element {
   return (
-    <div className="divide-y divide-line/45 overflow-hidden rounded-action border border-line bg-action-paper [&>*]:rounded-none [&>*]:focus-visible:-outline-offset-(--focus-offset)">
+    <div className="divide-y divide-line-row overflow-hidden rounded-action border border-line bg-action-paper [&>*]:rounded-none [&>*]:focus-visible:-outline-offset-(--focus-offset)">
       {children}
     </div>
   );
 }
+
+export { PanelLabel, PanelRows, PanelRule };

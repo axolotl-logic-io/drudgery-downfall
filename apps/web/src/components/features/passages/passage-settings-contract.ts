@@ -5,16 +5,16 @@ import type { ZoteroPassage } from "@/domain/features/zotero/zotero-passage.ts";
 import type { GrimoireId } from "@/domain/shared/ids.ts";
 
 interface ListPassageSettings {
-  readonly questId: GrimoireId;
-  readonly list: Passage;
-  // The quests the list can move to, its own among them.
-  readonly quests: readonly MoveGrimoire[];
-  // How many items the list holds, for the move's notice.
+  readonly grimoireId: GrimoireId;
+  readonly passage: Passage;
+  // The grimoires the passage can move to, its own among them.
+  readonly grimoires: readonly MoveGrimoire[];
+  // How many tasks the passage holds, for the move's notice.
   readonly count: number;
 }
 
 interface ZoteroSettings {
-  readonly questId: GrimoireId;
+  readonly grimoireId: GrimoireId;
   readonly zotero: ZoteroPassage;
 }
 

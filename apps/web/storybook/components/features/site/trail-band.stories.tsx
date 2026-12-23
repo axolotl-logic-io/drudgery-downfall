@@ -1,9 +1,10 @@
-import type { ComponentType, JSX } from "react";
+import type { JSX } from "react";
 import type { Breadcrumb } from "@/components/features/site/breadcrumb.ts";
 import { TrailBand } from "@/components/features/site/trail-band.tsx";
 import { GRIMOIRES_PATH } from "@/constants/shared/routes.ts";
 import { grimoirePath } from "@/util/features/grimoires/grimoire-path.ts";
 import preview from "../../../../.storybook/preview.tsx";
+import { headerFrame } from "../../../fixtures/header-frame.tsx";
 import { THESIS_ID } from "../../../fixtures/passages.ts";
 
 const LONG_TITLE =
@@ -39,20 +40,10 @@ const LONG: readonly Breadcrumb[] = [
   { label: LONG_TITLE },
 ];
 
-// A header's frame, so the band takes the header's full width.
-function headerFrame(Story: ComponentType): JSX.Element {
-  return (
-    <header className="flex w-full min-w-0">
-      <Story />
-    </header>
-  );
-}
-
 // The trail band in a page's header: the links to the pages above the
 // current page, then the current page's name.
 const meta = preview.meta({
   component: TrailBand,
-  tags: ["autodocs"],
   args: { items: NESTED },
   decorators: [headerFrame],
 });

@@ -10,20 +10,20 @@ const DAYS_TO_STAY = -29;
 
 test("finds grimoires by name, the newest activity first, and marks those that rest", async () => {
   const owner = await testUser();
-  const resting = await testData(owner).quest(
+  const resting = await testData(owner).grimoire(
     "Fern garden",
     await testDatabaseTime(DAYS_TO_REST),
   );
-  const recent = await testData(owner).quest(
+  const recent = await testData(owner).grimoire(
     "FERN walk",
     await testDatabaseTime(DAYS_TO_STAY),
   );
-  await testData(owner).quest("Moss");
+  await testData(owner).grimoire("Moss");
 
   const { grimoires } = await searchGrimoires(owner.id, "fern");
 
   expect(grimoires).toMatchObject([
-    { quest: { id: recent.id }, resting: false },
-    { quest: { id: resting.id }, resting: true },
+    { grimoire: { id: recent.id }, resting: false },
+    { grimoire: { id: resting.id }, resting: true },
   ]);
 });

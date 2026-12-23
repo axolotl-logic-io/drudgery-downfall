@@ -3,10 +3,16 @@
 // throws instead of returning undefined, so a test reads like the fixture it
 // builds. Add a fixture for a new id type as one more `idFixture` line.
 
+import { NODE_ID, type NodeId } from "@/domain/features/essays/outline.ts";
 import {
   PASSAGE_ID,
   type PassageId,
 } from "@/domain/features/passages/passage.ts";
+import { TASK_ID, type TaskId } from "@/domain/features/passages/task.ts";
+import {
+  ZOTERO_REFERENCE_ID,
+  type ZoteroReferenceId,
+} from "@/domain/features/zotero/zotero.ts";
 import {
   GRIMOIRE_ID,
   type GrimoireId,
@@ -37,13 +43,35 @@ const userIdFixture: IdFixture<UserId> = idFixture(
   (value) => USER_ID.safeParse(value).data,
 );
 const grimoireIdFixture: IdFixture<GrimoireId> = idFixture(
-  "questIdFixture",
+  "grimoireIdFixture",
   (value) => GRIMOIRE_ID.safeParse(value).data,
 );
 
 const passageIdFixture: IdFixture<PassageId> = idFixture(
-  "listIdFixture",
+  "passageIdFixture",
   (value) => PASSAGE_ID.safeParse(value).data,
 );
 
-export { grimoireIdFixture, passageIdFixture, userIdFixture };
+const taskIdFixture: IdFixture<TaskId> = idFixture(
+  "taskIdFixture",
+  (value) => TASK_ID.safeParse(value).data,
+);
+
+const nodeIdFixture: IdFixture<NodeId> = idFixture(
+  "nodeIdFixture",
+  (value) => NODE_ID.safeParse(value).data,
+);
+
+const zoteroReferenceIdFixture: IdFixture<ZoteroReferenceId> = idFixture(
+  "zoteroReferenceIdFixture",
+  (value) => ZOTERO_REFERENCE_ID.safeParse(value).data,
+);
+
+export {
+  grimoireIdFixture,
+  nodeIdFixture,
+  passageIdFixture,
+  taskIdFixture,
+  userIdFixture,
+  zoteroReferenceIdFixture,
+};

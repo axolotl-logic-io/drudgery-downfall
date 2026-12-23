@@ -41,7 +41,7 @@ function changedTally(
   };
 }
 
-// A quest's tallies with one tally changed.
+// A grimoire's tallies with one tally changed.
 function withTallyChange(
   entry: TallyGrimoire,
   id: TaskId,

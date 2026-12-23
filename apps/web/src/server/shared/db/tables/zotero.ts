@@ -61,20 +61,20 @@ const zoteroAuthorizations = pgTable(
 );
 
 // The Zotero side of a Zotero List passage (a lists row of that type):
-// the collection it imports from its owner's personal library, and how its
-// last sync went. custom_name stops the list from following the
-// collection's renames. checkable says whether the references show
-// checkmarks. sync_started_at holds the time a running sync began.
+// the collection it imports from its owner's personal library, and how its last
+// sync went. custom_name stops the passage from following the collection's
+// renames. checkable says whether the references show checkmarks.
+// sync_started_at holds the time a running sync began.
 // unavailable says why the collection can't be reached, until a sync reaches
 // it. last_sync is the latest sync's result
-// (src/domain/features/zotero/zotero.ts). reordered says someone in the quest
-// has moved a reference, so syncs keep the references' order rather than
-// setting Works Cited order.
+// (src/domain/features/zotero/zotero.ts). reordered says someone in the
+// grimoire has moved a reference, so syncs keep the references' order rather
+// than setting Works Cited order.
 const zoteroPassages = pgTable(
   "zotero_lists",
   {
-    listId: uuid("list_id").$type<PassageId>().primaryKey(),
-    questId: uuid("quest_id").$type<GrimoireId>().notNull(),
+    passageId: uuid("list_id").$type<PassageId>().primaryKey(),
+    grimoireId: uuid("quest_id").$type<GrimoireId>().notNull(),
     zoteroUserId: text("zotero_user_id").notNull(),
     collectionKey: text("collection_key").notNull(),
     collectionName: text("collection_name").notNull(),
@@ -90,8 +90,8 @@ const zoteroPassages = pgTable(
   },
   (table) => [
     foreignKey({
-      columns: [table.questId, table.listId],
-      foreignColumns: [passages.questId, passages.id],
+      columns: [table.grimoireId, table.passageId],
+      foreignColumns: [passages.grimoireId, passages.id],
     }).onDelete("cascade"),
     check(
       "zotero_lists_unavailable_valid",
@@ -100,21 +100,21 @@ const zoteroPassages = pgTable(
   ],
 );
 
-// A reference that a Zotero List passage imported: one bibliographic
-// item directly in the collection, as its Works Cited entry. position is its
-// place in the list, which people in the quest may change. checked is its
-// checkmark. buried says someone in the quest set the reference aside under
-// the list's Buried section, and the reference keeps its position meanwhile.
+// A reference that a Zotero List passage imported: one bibliographic item
+// directly in the collection, as its Works Cited entry. position is its place
+// in the passage, which people in the grimoire may change. checked is its
+// checkmark. buried says someone in the grimoire set the reference aside under
+// the passage's Buried section, and the reference keeps its position meanwhile.
 // Zotero has neither: syncs keep both.
 const zoteroReferences = pgTable(
   "zotero_references",
   {
     id: uuid("id").$type<ZoteroReferenceId>().primaryKey().defaultRandom(),
-    questId: uuid("quest_id").$type<GrimoireId>().notNull(),
-    listId: uuid("list_id")
+    grimoireId: uuid("quest_id").$type<GrimoireId>().notNull(),
+    passageId: uuid("list_id")
       .$type<PassageId>()
       .notNull()
-      .references(() => zoteroPassages.listId, { onDelete: "cascade" }),
+      .references(() => zoteroPassages.passageId, { onDelete: "cascade" }),
     itemKey: text("item_key").notNull(),
     position: integer("position").notNull(),
     entry: jsonb("entry").$type<WorksCitedEntry>().notNull(),
@@ -126,11 +126,11 @@ const zoteroReferences = pgTable(
   },
   (table) => [
     uniqueIndex("zotero_references_list_item_idx").on(
-      table.listId,
+      table.passageId,
       table.itemKey,
     ),
     index("zotero_references_list_position_idx").on(
-      table.listId,
+      table.passageId,
       table.position,
     ),
   ],

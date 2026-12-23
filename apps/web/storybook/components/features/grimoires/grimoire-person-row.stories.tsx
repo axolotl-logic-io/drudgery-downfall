@@ -26,7 +26,6 @@ function listFrame(Story: ComponentType): JSX.Element {
 // One person in a grimoire, with the control that takes them out of it.
 const meta = preview.meta({
   component: PersonRow,
-  tags: ["autodocs"],
   args: {
     person: MEMBER,
     role: "member",

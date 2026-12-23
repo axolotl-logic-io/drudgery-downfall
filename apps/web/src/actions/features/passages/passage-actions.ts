@@ -18,13 +18,15 @@ import { grimoirePath } from "@/util/features/grimoires/grimoire-path.ts";
 interface PassageFormState {
   readonly draft?: Partial<Record<string, string>>;
   readonly error?: string;
-  readonly saved?: boolean;
-  readonly listId?: PassageId;
+  // What is wrong with the name, for its own field.
+  readonly nameProblem?: string;
+  readonly saved?: true;
+  readonly passageId?: PassageId;
 }
 
 const PASSAGE_FORM = NAMED_PASSAGE_SETTINGS.extend({
-  questId: GRIMOIRE_ID,
-  listId: PASSAGE_ID.optional(),
+  grimoireId: GRIMOIRE_ID,
+  passageId: PASSAGE_ID.optional(),
   destination: GRIMOIRE_ID.optional(),
 });
 
@@ -37,32 +39,32 @@ async function savePassageAction(
   const input = PASSAGE_FORM.safeParse(draft);
   if (!input.success) {
     const [issue] = input.error.issues;
-    if (issue === undefined) {
-      return { draft, error: PASSAGES_COPY.unavailable };
+    if (issue?.path[0] === "name") {
+      return { draft, nameProblem: PASSAGES_COPY.nameProblem(issue.message) };
     }
-    if (issue.path[0] === "wordGoal") {
+    if (issue?.path[0] === "wordGoal") {
       return { draft, error: ESSAY_COPY.invalidWordGoal };
     }
-    return { draft, error: `${issue.path.join(".")} — ${issue.message}` };
+    return { draft, error: PASSAGES_COPY.invalidChange };
   }
   return await refuseAppError(
     async (): Promise<PassageFormState> => {
-      const { questId, listId, destination, ...settings } = input.data;
-      const list = await savePassage(user.id, questId, settings, {
-        listId,
+      const { grimoireId, passageId, destination, ...settings } = input.data;
+      const passage = await savePassage(user.id, grimoireId, settings, {
+        passageId,
         destination,
       });
-      if (list === undefined) {
+      if (passage === "missing") {
         return { draft, error: PASSAGES_COPY.unavailable };
       }
-      if ("kind" in list) {
-        return { draft, error: PASSAGES_COPY.nameTaken(list) };
+      if ("kind" in passage) {
+        return { draft, nameProblem: PASSAGES_COPY.nameTaken(passage) };
       }
-      if (destination !== undefined && destination !== questId) {
-        redirect(grimoirePath(destination, list.id));
+      if (destination !== undefined && destination !== grimoireId) {
+        redirect(grimoirePath(destination, passage.id));
       }
-      if (list.type === "essay" && listId === undefined) {
-        return { saved: true, listId: list.id };
+      if (passage.type === "essay" && passageId === undefined) {
+        return { saved: true, passageId: passage.id };
       }
       return { saved: true };
     },

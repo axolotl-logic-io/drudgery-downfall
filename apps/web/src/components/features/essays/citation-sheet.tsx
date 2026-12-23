@@ -12,14 +12,19 @@ import {
 } from "react";
 import { Button } from "@/components/base/button.tsx";
 import { buttonAppearance } from "@/components/base/button-appearance.ts";
-import { DialogActions } from "@/components/base/dialog-actions.tsx";
+import {
+  DialogActions,
+  DialogCancel,
+} from "@/components/base/dialog-actions.tsx";
 import { TextField } from "@/components/base/field.tsx";
 import { FormDialog } from "@/components/base/form-dialog.tsx";
-import { FormStatus } from "@/components/base/form-message.tsx";
+import { FormStatus, Notice } from "@/components/base/form-message.tsx";
 import { SearchField } from "@/components/base/search-field.tsx";
 import { Stack } from "@/components/base/stack.tsx";
+import { Heading } from "@/components/base/typography.tsx";
 import { matchingReferences } from "@/components/features/essays/citation.ts";
 import { WorksCitedText } from "@/components/features/zotero/works-cited-text.tsx";
+import { CITATION_TEXT_MAX } from "@/constants/features/essays/essays.ts";
 import { ESSAY_COPY as COPY } from "@/copy/features/essays/essay.ts";
 import {
   CITATION_TEXT,
@@ -30,13 +35,13 @@ import {
 
 function ReferenceChoice({
   reference,
-  choose,
+  onChoose,
 }: {
   readonly reference: CitationReference;
-  readonly choose: (reference: CitationReference) => void;
+  readonly onChoose: (reference: CitationReference) => void;
 }): JSX.Element {
   function select(): void {
-    choose(reference);
+    onChoose(reference);
   }
   const { entry, defaultText } = reference;
   return (
@@ -60,10 +65,10 @@ function ReferenceChoice({
 
 function CitationGroups({
   groups,
-  choose,
+  onChoose,
 }: {
   readonly groups: readonly CitationCollection[];
-  readonly choose: (reference: CitationReference) => void;
+  readonly onChoose: (reference: CitationReference) => void;
 }): JSX.Element {
   return (
     <div>
@@ -71,14 +76,14 @@ function CitationGroups({
         .filter(({ references }) => references.length > 0)
         .map(({ id, name, references }) => (
           <section className="grid" key={id}>
-            <h3 className="mt-2 mb-1 text-sm font-semibold text-muted">
+            <Heading as="h3" size="group" className="mt-2 mb-1">
               {name}
-            </h3>
+            </Heading>
             {references.map((reference) => (
               <ReferenceChoice
                 key={reference.id}
                 reference={reference}
-                choose={choose}
+                onChoose={onChoose}
               />
             ))}
           </section>
@@ -89,10 +94,10 @@ function CitationGroups({
 
 function CitationPicker({
   collections,
-  choose,
+  onChoose,
 }: {
   readonly collections: readonly CitationCollection[];
-  readonly choose: (reference: CitationReference) => void;
+  readonly onChoose: (reference: CitationReference) => void;
 }): JSX.Element {
   const [search, setSearch] = useState("");
   const [showBuried, setShowBuried] = useState(false);
@@ -108,7 +113,7 @@ function CitationPicker({
     setShowBuried((shown) => !shown);
   }
   if (collections.length === 0) {
-    return <p>{COPY.noCitationCollections}</p>;
+    return <Notice>{COPY.noCitationCollections}</Notice>;
   }
   const { groups, buried, buriedCount } = matchingReferences(
     collections,
@@ -127,7 +132,7 @@ function CitationPicker({
         value={search}
         onValueChange={change}
       />
-      <CitationGroups groups={groups} choose={choose} />
+      <CitationGroups groups={groups} onChoose={onChoose} />
       {!hasVisibleReferences && buriedCount === 0 && (
         <FormStatus icon="search">
           {search.trim() !== "" && COPY.noMatchingReferences}
@@ -151,7 +156,7 @@ function CitationPicker({
         </FormStatus>
       )}
       {showBuried === true && (
-        <CitationGroups groups={buried} choose={choose} />
+        <CitationGroups groups={buried} onChoose={onChoose} />
       )}
     </>
   );
@@ -159,14 +164,14 @@ function CitationPicker({
 
 function CitationDetails({
   citation,
-  done,
-  remove,
-  replace,
+  onSave,
+  onRemove,
+  onReplace,
 }: {
   readonly citation: Citation;
-  readonly done: (ownText: string | null) => void;
-  readonly remove: () => void;
-  readonly replace: () => void;
+  readonly onSave: (ownText: string | null) => void;
+  readonly onRemove: () => void;
+  readonly onReplace: () => void;
 }): JSX.Element {
   const [draft, setDraft] = useState<string | undefined>(undefined);
   const text = draft ?? citation.text;
@@ -174,18 +179,18 @@ function CitationDetails({
   function submit(event: SubmitEvent<HTMLFormElement>): void {
     event.preventDefault();
     if (draft === undefined) {
-      done(citation.ownText);
+      onSave(citation.ownText);
       return;
     }
     if (draft.trim() === "") {
-      done(null);
+      onSave(null);
       return;
     }
     const own = CITATION_TEXT.safeParse(draft).data;
     if (own === undefined) {
       setProblem(COPY.citationLength);
     } else {
-      done(own);
+      onSave(own);
     }
   }
   function change(event: ChangeEvent<HTMLInputElement>): void {
@@ -206,9 +211,11 @@ function CitationDetails({
         value={text}
         onChange={change}
         error={problem}
+        maxLength={CITATION_TEXT_MAX}
       />
       <DialogActions>
-        <Button tone="danger" onClick={remove}>
+        <DialogCancel>{COPY.cancel}</DialogCancel>
+        <Button tone="danger" onClick={onRemove}>
           {COPY.remove}
         </Button>
         {citation.referenceId !== null && citation.href !== null && (
@@ -222,7 +229,7 @@ function CitationDetails({
           </a>
         )}
         {citation.referenceId === null && (
-          <Button variant="link" onClick={replace}>
+          <Button variant="link" onClick={onReplace}>
             {COPY.replaceCitation}
           </Button>
         )}
@@ -235,13 +242,13 @@ function CitationDetails({
 function CitationSheet({
   children,
   picker,
-  close,
-  restoreFocus,
+  onClose,
+  finalFocus,
 }: {
   readonly children: ReactNode;
   readonly picker: boolean;
-  readonly close: (open: boolean) => void;
-  readonly restoreFocus: () => boolean;
+  readonly onClose: () => void;
+  readonly finalFocus: () => boolean;
 }): JSX.Element {
   const title: string = picker ? COPY.citationPicker : COPY.citation;
   const focusInput = useCallback((popup: HTMLDivElement): boolean => {
@@ -254,6 +261,11 @@ function CitationSheet({
     }
     return true;
   }, []);
+  function onOpenChange(shouldOpen: boolean): void {
+    if (!shouldOpen) {
+      onClose();
+    }
+  }
   return (
     <FormDialog
       sheet={true}
@@ -261,9 +273,9 @@ function CitationSheet({
       closeLabel={COPY.close}
       trigger={null}
       open={true}
-      onOpenChange={close}
-      onCloseAutoFocus={restoreFocus}
-      onOpenAutoFocus={focusInput}
+      onOpenChange={onOpenChange}
+      finalFocus={finalFocus}
+      initialFocus={focusInput}
     >
       {children}
     </FormDialog>

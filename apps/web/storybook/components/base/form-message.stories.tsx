@@ -1,14 +1,19 @@
 import { fn } from "storybook/test";
 import { Button } from "@/components/base/button.tsx";
-import { Alert, FormStatus, Notice } from "@/components/base/form-message.tsx";
+import {
+  Alert,
+  EmptyText,
+  FormStatus,
+  LoadingStatus,
+  Notice,
+} from "@/components/base/form-message.tsx";
 import preview from "../../../.storybook/preview.tsx";
 
 const onUndo = fn();
 
-// Alert, FormStatus, and Notice are the messages for forms and pages.
+// The messages for forms, pages, and empty or loading lists.
 const meta = preview.meta({
   component: Alert,
-  tags: ["autodocs"],
   args: { children: "The grimoire could not be saved. Try again." },
 });
 
@@ -51,7 +56,7 @@ export const FormStatusWithActions = meta.story({
           />
         </>
       }
-      layout="notification"
+      variant="notification"
     >
       Your changes were saved.
     </FormStatus>
@@ -82,4 +87,12 @@ export const NoticeLongMessage = meta.story({
       shaping your draft.
     </Notice>
   ),
+});
+
+export const Empty = meta.story({
+  render: () => <EmptyText>No one else is here yet.</EmptyText>,
+});
+
+export const Loading = meta.story({
+  render: () => <LoadingStatus>Loading your grimoires…</LoadingStatus>,
 });

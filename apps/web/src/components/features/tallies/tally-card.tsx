@@ -1,15 +1,11 @@
 "use client";
 
-import { type JSX, useState } from "react";
+import { type JSX, useRef, useState } from "react";
 import { Button } from "@/components/base/button.tsx";
 import { mergeClasses } from "@/components/base/merge-classes.ts";
 import { Stack } from "@/components/base/stack.tsx";
 import {
-  dayOfMonth,
-  weekdayOf,
-} from "@/components/features/home/calendar-days.ts";
-import {
-  formatAmount,
+  formatTally,
   plainAmount,
 } from "@/components/features/tallies/amount.ts";
 import { tallyDays } from "@/components/features/tallies/tally.ts";
@@ -18,6 +14,8 @@ import { TALLY_DAYS } from "@/constants/features/tallies/tallies.ts";
 import { TALLIES_COPY } from "@/copy/features/tallies/tallies.ts";
 import type { Tally, TallyChanges } from "@/domain/features/tallies/tally.ts";
 import type { LocalDate } from "@/domain/shared/local-date.ts";
+import { useNextFocus } from "@/hooks/shared/use-next-focus.ts";
+import { dayOfMonth, weekdayOf } from "@/util/shared/calendar-days.ts";
 
 // How many heights a day's bar can have, past none.
 const BAR_LEVELS = 8;
@@ -79,16 +77,29 @@ function TallyCard({
   const [open, setOpen] = useState<
     { readonly form: keyof TallyChanges; readonly amount?: string } | undefined
   >();
+  const incrementRef = useRef<HTMLButtonElement>(null);
+  const editRef = useRef<HTMLButtonElement>(null);
+  // The buttons are disabled until a save is answered.
+  const focusNext = useNextFocus(!busy);
   function increment(): void {
     setOpen({ form: "increment" });
   }
   function edit(): void {
     setOpen({ form: "setToday" });
   }
+  const form = open?.form;
+  // The button that opened the form takes focus back, unless the user has
+  // moved it since.
   function close(): void {
+    const opener = form === "setToday" ? editRef : incrementRef;
+    focusNext(() => {
+      if (document.activeElement !== document.body) {
+        return null;
+      }
+      return opener.current;
+    });
     setOpen(undefined);
   }
-  const form = open?.form;
   function save(amount: string): void {
     if (form !== undefined) {
       changes[form](amount, () => {
@@ -101,10 +112,22 @@ function TallyCard({
   const largest = Math.max(...days.map(({ total }) => Math.abs(Number(total))));
   let controls = (
     <span className="flex flex-wrap gap-2">
-      <Button variant="secondary" onClick={increment} disabled={busy}>
+      <Button
+        ref={incrementRef}
+        variant="secondary"
+        aria-label={TALLIES_COPY.incrementOne(tally.text)}
+        onClick={increment}
+        disabled={busy}
+      >
         {TALLIES_COPY.increment}
       </Button>
-      <Button variant="link" onClick={edit} disabled={busy}>
+      <Button
+        ref={editRef}
+        variant="link"
+        aria-label={TALLIES_COPY.editTodayOf(tally.text)}
+        onClick={edit}
+        disabled={busy}
+      >
         {TALLIES_COPY.editToday}
       </Button>
     </span>
@@ -127,7 +150,7 @@ function TallyCard({
     <Stack gap={3}>
       <span className="flex flex-wrap items-baseline gap-2">
         <span className="text-3xl leading-none font-semibold wrap-anywhere tabular-nums">
-          {formatAmount(todayTotal)}
+          {formatTally(todayTotal)}
         </span>
         <span className="text-xs text-muted">{TALLIES_COPY.today}</span>
       </span>
@@ -154,15 +177,15 @@ function TallyCard({
               {TALLIES_COPY.day(
                 weekdayOf(date),
                 dayOfMonth(date),
-                formatAmount(total),
+                formatTally(total),
               )}
             </span>
           </li>
         ))}
       </ol>
-      <span className="flex items-baseline justify-between gap-2 border-t border-line/40 pt-2 tabular-nums">
+      <span className="flex items-baseline justify-between gap-2 border-t border-line-row pt-2 tabular-nums">
         <span className="text-xs text-muted">{TALLIES_COPY.total}</span>
-        <strong>{formatAmount(tally.sum)}</strong>
+        <strong>{formatTally(tally.sum)}</strong>
       </span>
       {controls}
     </Stack>
@@ -188,7 +211,7 @@ function CompactTally({
   const total = tallyDays(tally, today, 1).at(-1)?.total ?? "0";
   return (
     <span className="flex shrink-0 items-center gap-2 text-xs text-muted">
-      {TALLIES_COPY.todayAmount(formatAmount(total))}
+      {TALLIES_COPY.todayAmount(formatTally(total))}
       <Button
         variant="icon"
         icon="plus"

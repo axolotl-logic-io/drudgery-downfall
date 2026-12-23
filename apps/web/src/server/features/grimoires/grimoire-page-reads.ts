@@ -25,6 +25,10 @@ import {
 } from "@/server/features/essays/essay-content-reads.ts";
 import { folioColumn } from "@/server/features/grimoires/folio-columns.ts";
 import {
+  type Folio,
+  toFolio,
+} from "@/server/features/grimoires/folio-reads.ts";
+import {
   GRIMOIRE_FIELDS,
   toGrimoire,
 } from "@/server/features/grimoires/grimoire-reads.ts";
@@ -33,10 +37,6 @@ import {
   peopleColumn,
   toGrimoirePeople,
 } from "@/server/features/grimoires/membership-reads.ts";
-import {
-  type Folio,
-  toFolio,
-} from "@/server/features/grimoires/passage-summary-reads.ts";
 import {
   movesColumn,
   toMoveChoices,
@@ -58,7 +58,7 @@ import {
 } from "@/server/shared/db/owner-scope.ts";
 import { keepRead } from "@/server/shared/db/read-cache.ts";
 import { readObject, readWhen } from "@/server/shared/db/read-rows.ts";
-import { quests } from "@/server/shared/db/tables/grimoires.ts";
+import { grimoires } from "@/server/shared/db/tables/grimoires.ts";
 import { passages } from "@/server/shared/db/tables/passages.ts";
 import { users } from "@/server/shared/db/tables/users.ts";
 import { withAppErrors } from "@/server/shared/errors/to-app-error.ts";
@@ -82,7 +82,7 @@ type GrimoireSection =
       readonly passage: Passage;
       readonly contents: readonly Task[];
       readonly moveGrimoires: readonly MoveGrimoire[];
-      // The grimoire's tallies, when the passage is a tally list.
+      // The grimoire's tallies, when the passage is a tally passage.
       readonly tallies?: TallyGrimoire;
     }
   | {
@@ -130,7 +130,7 @@ interface Content {
     readonly tasks: ValueOf<typeof tasksColumn>;
     readonly moves: ValueOf<typeof movesColumn>;
     readonly today: string;
-    // Null unless the passage is a tally list.
+    // Null unless the passage is a tally passage.
     readonly tallies: ValueOf<typeof tallyColumn> | null;
   } | null;
   readonly essay: ValueOf<typeof essayContentColumn> | null;
@@ -229,7 +229,7 @@ function toSection(
       moveGrimoires: choices,
       ...(tallies !== null && {
         tallies: {
-          quest: { id: grimoire.id, name: grimoire.name },
+          grimoire: { id: grimoire.id, name: grimoire.name },
           today,
           tallies,
         },
@@ -266,7 +266,7 @@ async function readPage(
         view.section !== "overview" && view.section !== "members"
           ? and(
               eq(passages.id, view.section),
-              eq(passages.questId, quests.id),
+              eq(passages.grimoireId, grimoires.id),
               passageOpenTo(user),
             )
           : sql`false`;
@@ -278,10 +278,10 @@ async function readPage(
           passage: PASSAGE_FIELDS,
           ...contentColumns(user, id, view),
         })
-        .from(quests)
-        .innerJoin(users, eq(users.id, quests.userId))
+        .from(grimoires)
+        .innerJoin(users, eq(users.id, grimoires.userId))
         .leftJoin(passages, isPassageShown)
-        .where(and(eq(quests.id, id), grimoireOpenTo(user)));
+        .where(and(eq(grimoires.id, id), grimoireOpenTo(user)));
       if (row === undefined) {
         keepRead(user, [id]);
         return undefined;

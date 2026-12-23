@@ -5,13 +5,13 @@ import { Stack } from "@/components/base/stack.tsx";
 const GUTTERS = "px-4 pt-6 sm:px-8 sm:pt-8";
 const INSETS = {
   none: "",
-  quest: `${GUTTERS} pb-6 sm:pb-7`,
+  padded: `${GUTTERS} pb-6 sm:pb-7`,
   // Leaves room at the bottom of a narrow screen for the dock fixed there.
-  "quest-above-dock": `${GUTTERS} pb-paragraph-bottom sm:pb-0`,
+  "padded-above-dock": `${GUTTERS} pb-paragraph-bottom sm:pb-0`,
 };
 
-// The content below the trail band. Quest pages share an inset from the
-// quest frame.
+// The content below the trail band. Pages inside a grimoire share a padded
+// inset from its frame.
 function PageWorkspace({
   as = "div",
   inset = "none",

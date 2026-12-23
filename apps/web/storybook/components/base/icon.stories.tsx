@@ -9,7 +9,7 @@ const ICON_NAMES: readonly IconName[] = [
   "grip",
   "check",
   "filter",
-  "move-item",
+  "move-task",
   "arrow-left",
   "chevron-up",
   "chevron-down",
@@ -54,7 +54,6 @@ const ICON_NAMES: readonly IconName[] = [
 
 const meta = preview.meta({
   component: Icon,
-  tags: ["autodocs"],
   args: { name: "compass" },
 });
 

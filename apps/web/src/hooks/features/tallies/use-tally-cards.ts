@@ -21,8 +21,8 @@ import {
   useGrimoireActionNotification,
 } from "@/hooks/features/grimoires/use-grimoire-action.ts";
 
-// A tally list's counter card for a list item, with its quest's today and
-// the changes it runs.
+// A tally passage's counter card for a task, with its grimoire's today and the
+// changes it runs.
 interface TallyOf {
   readonly tally: Tally;
   readonly today: TallyGrimoire["today"];
@@ -47,18 +47,18 @@ function withChange(
 }
 
 function useTallyCards(
-  questId: GrimoireId,
+  grimoireId: GrimoireId,
   tallies: TallyGrimoire | undefined,
   isPassageBusy: boolean,
-): (item: Task) => TallyOf | undefined {
+): (task: Task) => TallyOf | undefined {
   const report = useGrimoireActionNotification();
   const { start, busy } = useGrimoireAction(
     ({ id, change }: ShownChange): Promise<ActionResult> => {
       if (change.kind === "increment") {
-        return incrementTallyAction({ questId, id, amount: change.amount });
+        return incrementTallyAction({ grimoireId, id, amount: change.amount });
       }
       return setTallyDayAction({
-        questId,
+        grimoireId,
         id,
         date: change.date,
         total: change.total,
@@ -66,15 +66,15 @@ function useTallyCards(
     },
   );
   const [shown, showChange] = useOptimistic(tallies, withChange);
-  return function cardOf(item: Task): TallyOf | undefined {
-    const tally = shown?.tallies.find((each) => each.id === item.id);
+  return function cardOf(task: Task): TallyOf | undefined {
+    const tally = shown?.tallies.find((each) => each.id === task.id);
     if (shown === undefined || tally === undefined) {
       return undefined;
     }
     const { today } = shown;
     function run(change: TallyChange, refused: () => void): void {
       report({});
-      const request = { id: item.id, change };
+      const request = { id: task.id, change };
       start(request, {
         savedStatus: TALLIES_COPY.saved,
         show: (): void => {

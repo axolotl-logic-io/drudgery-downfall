@@ -14,9 +14,9 @@ import { formatCount } from "@/copy/shared/count.ts";
 
 const COPY: typeof ZOTERO_COPY.filters = ZOTERO_COPY.filters;
 
-// The Filter button beside a checkable Zotero List passage's search, with
-// how many filters are on, and its menu of them. The filter is that page's
-// own: other people in the quest never see it.
+// The Filter button beside a checkable Zotero List passage's search, with how
+// many filters are on, and its menu of them. The filter is that page's own:
+// other people in the grimoire never see it.
 function ZoteroFilterMenu({
   hideChecked,
   onChange,

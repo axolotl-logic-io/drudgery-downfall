@@ -9,6 +9,7 @@ import {
   type NodeId,
   type OutlineNode,
 } from "@/domain/features/essays/outline.ts";
+import type { RefusedEssayWrite } from "@/domain/features/essays/refused-essay-write.ts";
 
 // A new paragraph goes after a node, at the end of a section (inside), or at
 // the end of the essay.
@@ -78,7 +79,12 @@ type ParagraphResult =
   | ParagraphConflict
   | { readonly kind: "unavailable" | "invalid" | "reference-unavailable" };
 
+// What the action for a paragraph save answers: the result, or the written
+// reason that the save never reached the essay.
+type ParagraphAnswer = ParagraphResult | RefusedEssayWrite;
+
 export type {
+  ParagraphAnswer,
   ParagraphConflict,
   ParagraphEditorView,
   ParagraphResult,

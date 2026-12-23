@@ -16,30 +16,35 @@ import {
 import { testUser } from "../../support/test-database/user-test-kit.ts";
 import { doesWriteExpireRead } from "../test-database/read-cache-test-kit.ts";
 
-// The quest's Tasks list.
-async function tasksOf(user: User, quest: Grimoire): Promise<PassageId> {
-  return (await startingPassages(user.id, quest.id)).tasks.id;
+// The grimoire's Tasks passage.
+async function tasksOf(user: User, grimoire: Grimoire): Promise<PassageId> {
+  return (await startingPassages(user.id, grimoire.id)).tasks.id;
 }
 
 async function checkOff(
   user: User,
-  quest: Grimoire,
+  grimoire: Grimoire,
   task: Task,
 ): Promise<void> {
-  await writePassageContents(user.id, quest.id, await tasksOf(user, quest), {
-    kind: "check",
-    id: task.id,
-    checkedOff: true,
-  });
+  await writePassageContents(
+    user.id,
+    grimoire.id,
+    await tasksOf(user, grimoire),
+    {
+      kind: "check",
+      id: task.id,
+      checkedOff: true,
+    },
+  );
 }
 
-describe("use_case_view_grimoires", () => {
+describe("the grimoires a user can open", () => {
   test("counts passages in the grimoires open to the reader", async () => {
     const owner = await testUser();
     const member = await testUser();
     const data = testData(owner);
-    const shared = await data.quest("Garden");
-    await data.quest("Private notes");
+    const shared = await data.grimoire("Garden");
+    await data.grimoire("Private notes");
     await addMember(owner, shared.id, member);
     function read(): ReturnType<typeof readGrimoireEntries> {
       return readGrimoireEntries(member.id);
@@ -52,7 +57,10 @@ describe("use_case_view_grimoires", () => {
     );
 
     expect(
-      before.map(({ quest, passageCount }) => ({ id: quest.id, passageCount })),
+      before.map(({ grimoire, passageCount }) => ({
+        id: grimoire.id,
+        passageCount,
+      })),
     ).toStrictEqual([
       {
         id: shared.id,
@@ -71,8 +79,8 @@ describe("use_case_view_grimoires", () => {
 
   test("lists each grimoire with its open tasks, newest activity first", async () => {
     const user = await testUser();
-    const older = await testData(user).quest("Older");
-    const newer = await testData(user).quest("Newer");
+    const older = await testData(user).grimoire("Older");
+    const newer = await testData(user).grimoire("Newer");
     const done = await testData(user).task(older, "Prune");
     await testData(user).task(older, "Plant");
     await checkOff(user, older, done);
@@ -80,7 +88,10 @@ describe("use_case_view_grimoires", () => {
     const entries = await readGrimoireEntries(user.id);
 
     expect(
-      entries.map(({ quest, openTasks }) => ({ id: quest.id, openTasks })),
+      entries.map(({ grimoire, openTasks }) => ({
+        id: grimoire.id,
+        openTasks,
+      })),
     ).toStrictEqual([
       { id: older.id, openTasks: 1 },
       { id: newer.id, openTasks: 0 },

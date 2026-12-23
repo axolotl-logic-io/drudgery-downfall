@@ -10,16 +10,15 @@ const PANELS = [
 
 const meta = preview.meta({
   component: TabList,
-  tags: ["autodocs"],
-  args: { appearance: "segmented" },
+  args: { variant: "segmented" },
 });
 
 export const Segmented = meta.story({
   render: () => (
     <Tabs.Root defaultValue="mla">
-      <TabList appearance="segmented" aria-label="Export formats">
+      <TabList variant="segmented" aria-label="Export formats">
         {PANELS.map((panel) => (
-          <Tab appearance="segmented" key={panel.value} value={panel.value}>
+          <Tab variant="segmented" key={panel.value} value={panel.value}>
             {panel.label}
           </Tab>
         ))}
@@ -36,9 +35,9 @@ export const Segmented = meta.story({
 export const Folder = meta.story({
   render: () => (
     <Tabs.Root defaultValue="markdown">
-      <TabList appearance="folder" aria-label="Panel">
+      <TabList variant="folder" aria-label="Panel">
         {PANELS.map((panel) => (
-          <Tab appearance="folder" key={panel.value} value={panel.value}>
+          <Tab variant="folder" key={panel.value} value={panel.value}>
             {panel.label}
           </Tab>
         ))}

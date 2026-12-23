@@ -63,7 +63,7 @@ describe("the Playwright configuration", () => {
   ])(
     "$suite selects its own specs and starts the site when needed",
     async ({ suite, files, serverCount }) => {
-      vi.stubEnv("PB_PLAYWRIGHT_SUITE", suite);
+      vi.stubEnv("DRUDGERY_DOWNFALL_PLAYWRIGHT_SUITE", suite);
       vi.resetModules();
       try {
         const { default: selected } = await import(

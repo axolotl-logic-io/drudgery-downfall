@@ -6,7 +6,7 @@ import {
   SIGNED_IN_USER,
   signInAs,
   signOut,
-} from "../auth/current-user-test-kit.ts";
+} from "../accounts/current-user-test-kit.ts";
 
 // One page as the phone checks render it.
 interface PhonePage {

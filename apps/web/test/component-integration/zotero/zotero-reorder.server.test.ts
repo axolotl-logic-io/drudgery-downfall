@@ -1,17 +1,17 @@
 // Reordering a Zotero List passage's references against the test
 // database and the run's fake Zotero (test/support/zotero/fake-zotero.ts):
-// who in a quest may move a reference, and the order a sync leaves.
+// who in a grimoire may move a reference, and the order a sync leaves.
 import { describe, expect, test } from "vitest";
 import { testUser } from "../../support/test-database/user-test-kit.ts";
 import { steerZotero } from "../../support/zotero/fake-zotero-kit.ts";
 import {
   bookBib,
-  type ZoteroGrimoire,
   zoteroGrimoire,
   zoteroPassageOf,
 } from "../../support/zotero/zotero-test-kit.ts";
 import { doesWriteExpireRead } from "../test-database/read-cache-test-kit.ts";
 import {
+  authorsIn,
   authorsOf,
   move,
   referenceBy,
@@ -26,93 +26,97 @@ const BOOKS = [
   { bib: bookBib("Brontë, Charlotte", "Jane Eyre") },
 ];
 
-// The authors in the quest's list, in its order.
-async function orderIn(quest: ZoteroGrimoire): Promise<string[]> {
-  return authorsOf((await zoteroPassageOf(quest.owner, quest)).references);
-}
-
-describe("use_case_reorder_zotero_references", () => {
+describe("reordering Zotero references", () => {
   test("the owner and members share one order; no one else can move", async () => {
     expect.hasAssertions();
 
-    const { quest, member, outsiders } = await sharedZoteroGrimoire({
+    const { grimoire, member, outsiders } = await sharedZoteroGrimoire({
       items: BOOKS,
     });
-    const { owner } = quest;
+    const { owner } = grimoire;
 
-    await expect(orderIn(quest)).resolves.toStrictEqual([
+    await expect(authorsIn(grimoire)).resolves.toStrictEqual([
       "Austen",
       "Brontë",
       "Carroll",
     ]);
 
-    const austen = await referenceBy(quest, "Austen");
-    const bronte = await referenceBy(quest, "Brontë");
-    const carroll = await referenceBy(quest, "Carroll");
+    const austen = await referenceBy(grimoire, "Austen");
+    const bronte = await referenceBy(grimoire, "Brontë");
+    const carroll = await referenceBy(grimoire, "Carroll");
 
     // The owner's move, which the member sees.
     await expect(
       doesWriteExpireRead(
-        () => zoteroPassageOf(member, quest),
+        () => zoteroPassageOf(member, grimoire),
         async () => {
-          await expect(move(owner, quest, carroll, austen)).resolves.toBe(
+          await expect(move(owner, grimoire, carroll, austen)).resolves.toBe(
             "saved",
           );
         },
       ),
     ).resolves.toBe(true);
     expect(
-      authorsOf((await zoteroPassageOf(member, quest)).references),
+      authorsOf((await zoteroPassageOf(member, grimoire)).references),
     ).toStrictEqual(["Carroll", "Austen", "Brontë"]);
 
     // A member's move to the end, which the owner sees.
     await expect(
       doesWriteExpireRead(
-        () => zoteroPassageOf(owner, quest),
+        () => zoteroPassageOf(owner, grimoire),
         async () => {
-          await expect(move(member, quest, carroll)).resolves.toBe("saved");
+          await expect(move(member, grimoire, carroll)).resolves.toBe("saved");
         },
       ),
     ).resolves.toBe(true);
-    await expect(orderIn(quest)).resolves.toStrictEqual([
+    await expect(authorsIn(grimoire)).resolves.toStrictEqual([
       "Austen",
       "Brontë",
       "Carroll",
     ]);
-    await expect(move(member, quest, bronte, carroll)).resolves.toBe(
-      "unchanged",
-    );
+    // Their page can show an older order, so a move that changes nothing reads
+    // the passage again.
+    await expect(
+      doesWriteExpireRead(
+        () => zoteroPassageOf(member, grimoire),
+        async () => {
+          await expect(move(member, grimoire, bronte, carroll)).resolves.toBe(
+            "unchanged",
+          );
+        },
+      ),
+    ).resolves.toBe(true);
 
     await expect(
       Promise.all(
-        outsiders.map((outsider) => move(outsider, quest, carroll, austen)),
+        outsiders.map((outsider) => move(outsider, grimoire, carroll, austen)),
       ),
     ).resolves.toStrictEqual(outsiders.map(() => "missing"));
-    await expect(orderIn(quest)).resolves.toStrictEqual([
+    await expect(authorsIn(grimoire)).resolves.toStrictEqual([
       "Austen",
       "Brontë",
       "Carroll",
     ]);
   });
 
-  test("a reference of another list, or a move before one, is not found", async () => {
+  test("a reference of another passage, or a move before one, is not found", async () => {
     const owner = await testUser();
-    const quest = await zoteroGrimoire(owner, { items: BOOKS });
+    const grimoire = await zoteroGrimoire(owner, { items: BOOKS });
     const other = await zoteroGrimoire(owner, { items: BOOKS });
     const [austen, carroll, theirAusten, theirCarroll] = await Promise.all([
-      referenceBy(quest, "Austen"),
-      referenceBy(quest, "Carroll"),
+      referenceBy(grimoire, "Austen"),
+      referenceBy(grimoire, "Carroll"),
       referenceBy(other, "Austen"),
       referenceBy(other, "Carroll"),
     ]);
 
-    await expect(move(owner, quest, theirCarroll, austen)).resolves.toBe(
+    await expect(move(owner, grimoire, theirCarroll, austen)).resolves.toBe(
       "missing",
     );
-    await expect(move(owner, quest, carroll, theirAusten)).resolves.toBe(
+    await expect(move(owner, grimoire, carroll, theirAusten)).resolves.toBe(
       "missing",
     );
-    await expect(orderIn(quest)).resolves.toStrictEqual([
+    await expect(authorsIn(grimoire)).resolves.toStrictEqual([
       "Austen",
       "Brontë",
       "Carroll",
@@ -120,18 +124,18 @@ describe("use_case_reorder_zotero_references", () => {
   });
 });
 
-describe("use_case_sync_zotero_list_passage: the order a sync leaves", () => {
-  test("a reordered list keeps its order, adding new works at the end in Works Cited order", async () => {
+describe("the order of a Zotero List passage after a sync", () => {
+  test("a reordered passage keeps its order, adding new works at the end in Works Cited order", async () => {
     const owner = await testUser();
-    const quest = await zoteroGrimoire(owner, { items: BOOKS });
-    const { username, collectionKey, itemKeys } = quest;
+    const grimoire = await zoteroGrimoire(owner, { items: BOOKS });
+    const { username, collectionKey, itemKeys } = grimoire;
 
     await expect(
       move(
         owner,
-        quest,
-        await referenceBy(quest, "Carroll"),
-        await referenceBy(quest, "Austen"),
+        grimoire,
+        await referenceBy(grimoire, "Carroll"),
+        await referenceBy(grimoire, "Austen"),
       ),
     ).resolves.toBe("saved");
 
@@ -152,9 +156,9 @@ describe("use_case_sync_zotero_list_passage: the order a sync leaves", () => {
       ),
     );
 
-    await expect(sync(quest)).resolves.toBe("synced");
+    await expect(sync(grimoire)).resolves.toBe("synced");
 
-    await expect(orderIn(quest)).resolves.toStrictEqual([
+    await expect(authorsIn(grimoire)).resolves.toStrictEqual([
       "Carroll",
       "Austen",
       "Defoe",

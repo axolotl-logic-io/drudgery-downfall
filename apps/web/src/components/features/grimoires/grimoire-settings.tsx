@@ -1,11 +1,9 @@
 "use client";
 
-import { unstable_rethrow } from "next/navigation";
 import {
   type JSX,
   type ReactNode,
   type SubmitEvent,
-  useActionState,
   useCallback,
   useRef,
   useState,
@@ -22,7 +20,7 @@ import { TextField } from "@/components/base/field.tsx";
 import { FormDialog } from "@/components/base/form-dialog.tsx";
 import { Alert } from "@/components/base/form-message.tsx";
 import { Stack } from "@/components/base/stack.tsx";
-import { GRIMOIRE_NAME_MAX_LENGTH } from "@/constants/features/grimoires/grimoires.ts";
+import { GRIMOIRE_NAME_MAX } from "@/constants/features/grimoires/grimoires.ts";
 import { GRIMOIRE_STATUS_COPY } from "@/copy/features/grimoires/grimoire-status.ts";
 import { GRIMOIRE_COPY } from "@/copy/features/grimoires/grimoires.ts";
 import { PASSAGES_COPY } from "@/copy/features/passages/passages.ts";
@@ -30,7 +28,6 @@ import type { Grimoire } from "@/domain/features/grimoires/grimoire.ts";
 import type { GrimoireStatus } from "@/domain/features/grimoires/grimoire-status.ts";
 import type { ActionResult } from "@/domain/shared/action-result.ts";
 import type { FormState } from "@/domain/shared/form-state.ts";
-import type { GrimoireId } from "@/domain/shared/ids.ts";
 import { useNotification } from "@/hooks/shared/use-notification.ts";
 import { useRequest } from "@/hooks/shared/use-request.ts";
 
@@ -40,54 +37,40 @@ const STATUS_CONTROL = {
     label: GRIMOIRE_STATUS_COPY.restore,
     variant: "secondary",
     tone: undefined,
+    saved: GRIMOIRE_STATUS_COPY.restored,
   },
   deleted: {
     label: GRIMOIRE_STATUS_COPY.delete,
     variant: "link",
     tone: "danger",
+    saved: GRIMOIRE_STATUS_COPY.deleted,
   },
 } as const;
 
+// Deletes or restores the grimoire. The dialog's Delete shows its problem here;
+// Restore, which is on the page, reports it in a notification.
 function GrimoireStatusButton({
-  questId,
   status,
-  onSaved,
+  busy,
+  disabled,
+  problem,
+  onChange,
 }: {
-  readonly questId: GrimoireId;
   readonly status: GrimoireStatus;
-  readonly onSaved: () => void;
+  readonly busy: boolean;
+  readonly disabled: boolean;
+  readonly problem?: string | undefined;
+  readonly onChange: () => void;
 }): JSX.Element {
   const { label, variant, tone } = STATUS_CONTROL[status];
-  const notify = useNotification();
-  const [problem, changeStatus, pending] = useActionState(
-    async (): Promise<string | undefined> => {
-      notify(undefined);
-      let answer: string | undefined;
-      try {
-        answer = await changeGrimoireStatusAction({ questId, status });
-      } catch (error) {
-        unstable_rethrow(error);
-        answer = GRIMOIRE_STATUS_COPY.failed;
-      }
-      if (answer === undefined) {
-        onSaved();
-      } else if (status === "active") {
-        notify(answer, { error: true });
-      } else {
-        return answer;
-      }
-      return undefined;
-    },
-    undefined,
-  );
   return (
-    <Stack as="form" action={changeStatus} gap={2} align="start">
+    <Stack gap={2} align="start">
       <Button
-        type="submit"
         variant={variant}
         tone={tone}
-        busy={pending}
-        disabled={pending}
+        busy={busy}
+        disabled={disabled}
+        onClick={onChange}
       >
         {label}
       </Button>
@@ -97,24 +80,31 @@ function GrimoireStatusButton({
 }
 
 function GrimoireSettings({
-  quest: { id, name, status },
+  grimoire: { id, name, status },
   membersLink,
 }: {
-  readonly quest: Pick<Grimoire, "id" | "name" | "status">;
+  readonly grimoire: Pick<Grimoire, "id" | "name" | "status">;
   readonly membersLink?: ReactNode;
 }): JSX.Element {
   const settingsRef = useRef<HTMLButtonElement>(null);
   const [editing, setEditing] = useState(false);
   const notify = useNotification();
   const [problem, setProblem] = useState<string | undefined>();
-  const { busy: pending, request } = useRequest(
+  const { busy: renaming, request } = useRequest(
     PASSAGES_COPY.saveFailed,
     setProblem,
   );
+  const [statusProblem, setStatusProblem] = useState<string | undefined>();
+  const { busy: changingStatus, request: requestStatus } = useRequest(
+    GRIMOIRE_STATUS_COPY.failed,
+    status === "active" ? setStatusProblem : undefined,
+  );
+  const pending = renaming || changingStatus;
   function changeOpen(shouldOpen: boolean): void {
     if (shouldOpen) {
       notify(undefined);
       setProblem(undefined);
+      setStatusProblem(undefined);
     }
     setEditing(shouldOpen);
   }
@@ -142,19 +132,40 @@ function GrimoireSettings({
     field?.select();
     return field === null;
   }, []);
-  function close(): void {
-    setEditing(false);
+  function changeStatus(next: GrimoireStatus): void {
+    reportAsyncEventFailure(
+      requestStatus(async (): Promise<ActionResult> => {
+        const result = await changeGrimoireStatusAction({
+          grimoireId: id,
+          status: next,
+        });
+        if (result.kind === "saved") {
+          notify(STATUS_CONTROL[next].saved);
+          // The Restore button goes, so focus moves to the settings button.
+          // Closing the dialog moves it there after a deletion.
+          setEditing(false);
+          if (next === "active") {
+            settingsRef.current?.focus({ preventScroll: true });
+          }
+        }
+        return result;
+      }),
+    );
   }
-  function restoreFocus(): void {
-    settingsRef.current?.focus({ preventScroll: true });
+  function deleteGrimoire(): void {
+    changeStatus("deleted");
+  }
+  function restore(): void {
+    changeStatus("active");
   }
   return (
     <div className="flex min-w-0 items-start gap-2">
       {status === "deleted" && (
         <GrimoireStatusButton
-          questId={id}
           status="active"
-          onSaved={restoreFocus}
+          busy={changingStatus}
+          disabled={pending}
+          onChange={restore}
         />
       )}
       {membersLink}
@@ -164,7 +175,7 @@ function GrimoireSettings({
         closeDisabled={pending}
         open={editing}
         onOpenChange={changeOpen}
-        onOpenAutoFocus={selectTitle}
+        initialFocus={selectTitle}
         trigger={
           <Button
             variant="icon"
@@ -175,12 +186,12 @@ function GrimoireSettings({
         }
       >
         <form className="grid gap-3" noValidate={true} onSubmit={saveTitle}>
-          <input type="hidden" name="questId" value={id} />
+          <input type="hidden" name="grimoireId" value={id} />
           <TextField
             label={GRIMOIRE_COPY.titleLabel}
             name="name"
             defaultValue={name}
-            maxLength={GRIMOIRE_NAME_MAX_LENGTH}
+            maxLength={GRIMOIRE_NAME_MAX}
             error={problem}
             readOnly={pending}
           />
@@ -188,13 +199,19 @@ function GrimoireSettings({
             <DialogCancel disabled={pending}>
               {GRIMOIRE_COPY.cancelTitle}
             </DialogCancel>
-            <Button type="submit" busy={pending} disabled={pending}>
+            <Button type="submit" busy={renaming} disabled={pending}>
               {GRIMOIRE_COPY.saveTitle}
             </Button>
           </DialogActions>
         </form>
         {status === "active" && (
-          <GrimoireStatusButton questId={id} status="deleted" onSaved={close} />
+          <GrimoireStatusButton
+            status="deleted"
+            busy={changingStatus}
+            disabled={pending}
+            problem={statusProblem}
+            onChange={deleteGrimoire}
+          />
         )}
       </FormDialog>
     </div>

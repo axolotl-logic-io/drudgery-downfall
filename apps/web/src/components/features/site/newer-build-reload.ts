@@ -6,6 +6,7 @@
 // case after it shows the unknown message instead of reloading again. Only
 // the browser imports this module.
 
+import { MS_PER_MINUTE } from "@/constants/shared/time.ts";
 import { systemNowMs } from "@/util/shared/clock.ts";
 
 type ReloadStampStorage = Pick<Storage, "getItem" | "setItem">;
@@ -15,7 +16,7 @@ type ReloadStampStorage = Pick<Storage, "getItem" | "setItem">;
 const RELOAD_STAMP_KEY = "newer-build-reload";
 
 // How long after a reload another is held back.
-const RELOAD_WINDOW_MS = 60_000;
+const RELOAD_WINDOW_MS: number = MS_PER_MINUTE;
 
 // The session's storage, or null if the browser blocks it.
 function sessionStorageOrNull(): ReloadStampStorage | null {

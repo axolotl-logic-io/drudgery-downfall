@@ -40,19 +40,19 @@ type SectionOf<Kind extends GrimoireSection["kind"]> = Extract<
 
 async function sectionAt(
   user: UserId,
-  questId: GrimoireId,
+  grimoireId: GrimoireId,
   section: GrimoireView["section"],
   isCiting = false,
 ): Promise<GrimoireSection | undefined> {
   const view = { section, citing: isCiting };
-  return (await readGrimoirePage(user, questId, view))?.section;
+  return (await readGrimoirePage(user, grimoireId, view))?.section;
 }
 
 async function overviewOf(
   user: UserId,
-  questId: GrimoireId,
+  grimoireId: GrimoireId,
 ): Promise<SectionOf<"overview"> | undefined> {
-  const section = await sectionAt(user, questId, "overview");
+  const section = await sectionAt(user, grimoireId, "overview");
   if (section?.kind !== "overview") {
     return undefined;
   }
@@ -61,10 +61,10 @@ async function overviewOf(
 
 async function essayAt(
   user: UserId,
-  { questId, essayId }: EssayAddress,
+  { grimoireId, essayId }: EssayAddress,
   isCiting?: boolean,
 ): Promise<SectionOf<"essay"> | undefined> {
-  const section = await sectionAt(user, questId, essayId, isCiting);
+  const section = await sectionAt(user, grimoireId, essayId, isCiting);
   if (section?.kind !== "essay") {
     return undefined;
   }
@@ -75,45 +75,45 @@ async function essayAt(
 // grimoire isn't open to user.
 async function readPassageSummaries(
   user: UserId,
-  questId: GrimoireId,
+  grimoireId: GrimoireId,
 ): Promise<SectionOf<"overview">["folio"] | undefined> {
-  return (await overviewOf(user, questId))?.folio;
+  return (await overviewOf(user, grimoireId))?.folio;
 }
 
 async function readGrimoireTallies(
   user: UserId,
-  questId: GrimoireId,
+  grimoireId: GrimoireId,
 ): Promise<TallyGrimoire | undefined> {
-  return (await readPassageSummaries(user, questId))?.tallies;
+  return (await readPassageSummaries(user, grimoireId))?.tallies;
 }
 
 async function readPassages(
   user: UserId,
-  questId: GrimoireId,
+  grimoireId: GrimoireId,
 ): Promise<Passage[]> {
-  const overview = await overviewOf(user, questId);
-  return overview?.folio.passages.map(({ list }) => list) ?? [];
+  const overview = await overviewOf(user, grimoireId);
+  return overview?.folio.passages.map(({ passage }) => passage) ?? [];
 }
 
-// The Tasks and Ideas passages that a test's quest starts with.
+// The Tasks and Ideas passages that a test's grimoire starts with.
 async function startingPassages(
   user: UserId,
-  questId: GrimoireId,
+  grimoireId: GrimoireId,
 ): Promise<{ readonly tasks: Passage; readonly ideas: Passage }> {
-  const [tasks, ideas] = await readPassages(user, questId);
+  const [tasks, ideas] = await readPassages(user, grimoireId);
   requireTestCondition(
     tasks !== undefined && ideas !== undefined,
-    "The quest has no Tasks and Ideas passages",
+    "The grimoire has no Tasks and Ideas passages",
   );
   return { tasks, ideas };
 }
 
 async function readGrimoirePassage(
   user: UserId,
-  questId: GrimoireId,
-  listId: PassageId,
+  grimoireId: GrimoireId,
+  passageId: PassageId,
 ): Promise<Passage | undefined> {
-  const section = await sectionAt(user, questId, listId);
+  const section = await sectionAt(user, grimoireId, passageId);
   if (section === undefined || !("passage" in section)) {
     return undefined;
   }
@@ -123,28 +123,28 @@ async function readGrimoirePassage(
 // The tasks on the passage's own page.
 async function readTasksNow(
   user: UserId,
-  questId: GrimoireId,
-  listId: PassageId,
+  grimoireId: GrimoireId,
+  passageId: PassageId,
 ): Promise<readonly Task[]> {
-  const section = await sectionAt(user, questId, listId);
+  const section = await sectionAt(user, grimoireId, passageId);
   if (section?.kind !== "list") {
     return [];
   }
   return section.contents;
 }
 
-// The tasks on Overview, by the lists that have any.
+// The tasks on Overview, by the passages that have any.
 async function readGrimoireTasks(
   user: UserId,
-  questId: GrimoireId,
+  grimoireId: GrimoireId,
 ): Promise<ReadonlyMap<PassageId, readonly Task[]>> {
-  const overview = await overviewOf(user, questId);
+  const overview = await overviewOf(user, grimoireId);
   return new Map(
-    overview?.folio.passages.flatMap(({ list, contents }) => {
+    overview?.folio.passages.flatMap(({ passage, contents }) => {
       if (contents.length === 0) {
         return [];
       }
-      return [[list.id, contents]];
+      return [[passage.id, contents]];
     }),
   );
 }
@@ -152,16 +152,16 @@ async function readGrimoireTasks(
 // The grimoires that a page's "Move to" offers.
 async function readMoveGrimoires(
   user: UserId,
-  questId: GrimoireId,
+  grimoireId: GrimoireId,
 ): Promise<readonly MoveGrimoire[]> {
-  return (await overviewOf(user, questId))?.moveGrimoires ?? [];
+  return (await overviewOf(user, grimoireId))?.moveGrimoires ?? [];
 }
 
 async function listGrimoirePeople(
   user: UserId,
-  questId: GrimoireId,
+  grimoireId: GrimoireId,
 ): Promise<GrimoirePeople | undefined> {
-  const section = await sectionAt(user, questId, "members");
+  const section = await sectionAt(user, grimoireId, "members");
   if (section?.kind !== "members") {
     return undefined;
   }
@@ -170,10 +170,10 @@ async function listGrimoirePeople(
 
 async function readZoteroPassage(
   user: UserId,
-  questId: GrimoireId,
-  listId: PassageId,
+  grimoireId: GrimoireId,
+  passageId: PassageId,
 ): Promise<ZoteroPassage | undefined> {
-  const section = await sectionAt(user, questId, listId);
+  const section = await sectionAt(user, grimoireId, passageId);
   if (section?.kind !== "zotero") {
     return undefined;
   }
@@ -183,15 +183,15 @@ async function readZoteroPassage(
 // The references on Overview, by the Zotero passages that have any.
 async function readGrimoireZoteroReferences(
   user: UserId,
-  questId: GrimoireId,
+  grimoireId: GrimoireId,
 ): Promise<ReadonlyMap<PassageId, readonly ZoteroReferenceSummary[]>> {
-  const overview = await overviewOf(user, questId);
+  const overview = await overviewOf(user, grimoireId);
   return new Map(
-    overview?.folio.passages.flatMap(({ list, zotero = [] }) => {
+    overview?.folio.passages.flatMap(({ passage, zotero = [] }) => {
       if (zotero.length === 0) {
         return [];
       }
-      return [[list.id, zotero]];
+      return [[passage.id, zotero]];
     }),
   );
 }
@@ -251,15 +251,15 @@ async function readEssayNotes(
 // The essays' outlines on Overview, by essay.
 async function readEssaySummaries(
   user: UserId,
-  questId: GrimoireId,
+  grimoireId: GrimoireId,
 ): Promise<ReadonlyMap<PassageId, ReturnType<typeof outlineSummary>>> {
-  const overview = await overviewOf(user, questId);
+  const overview = await overviewOf(user, grimoireId);
   return new Map(
-    overview?.folio.passages.flatMap(({ list, essay }) => {
+    overview?.folio.passages.flatMap(({ passage, essay }) => {
       if (essay === undefined) {
         return [];
       }
-      return [[list.id, essay]];
+      return [[passage.id, essay]];
     }),
   );
 }

@@ -14,7 +14,7 @@ const meta = preview.meta({
 
 export const Active = meta.story({
   args: {
-    quest: {
+    grimoire: {
       id: THESIS_ID,
       name: "Thesis",
       status: "active",
@@ -32,7 +32,7 @@ export const Active = meta.story({
 
 export const Deleted = meta.story({
   args: {
-    quest: {
+    grimoire: {
       id: THESIS_ID,
       name: "Old Drafts",
       status: "deleted",

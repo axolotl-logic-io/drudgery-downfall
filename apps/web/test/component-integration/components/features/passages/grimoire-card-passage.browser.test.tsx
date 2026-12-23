@@ -1,0 +1,155 @@
+// Pinned grimoires, in the browser: a Grimoires card lists every task its
+// passage's pinned card shows, and a check-off there keeps keyboard focus on a
+// task's checkbox.
+
+import { describe, expect, test, vi } from "vitest";
+import { page, userEvent } from "vitest/browser";
+import { render } from "vitest-browser-react";
+import { changeTaskAction } from "@/actions/features/passages/task-actions.ts";
+import { EditablePassage } from "@/components/features/passages/editable-passage.tsx";
+import { NO_MOVE_GRIMOIRES } from "@/constants/features/grimoires/grimoires.ts";
+import { GRIMOIRES_PAGE_COPY } from "@/copy/features/grimoires/grimoires-page.ts";
+import type { Passage } from "@/domain/features/passages/passage.ts";
+import type { Task } from "@/domain/features/passages/task.ts";
+import { holdAction } from "../../../../support/hold-action-test-kit.ts";
+import {
+  grimoireIdFixture,
+  passageIdFixture,
+  taskIdFixture,
+} from "../../../../support/id-fixtures.ts";
+import { named } from "../../../../support/stable/named.ts";
+import { savedWithHistory } from "../../../passages/saved-passage-change-test-kit.ts";
+
+const GRIMOIRE_ID = grimoireIdFixture();
+const GRIMOIRE_NAME = "Travel";
+const TASKS: Passage = {
+  id: passageIdFixture(),
+  position: 0,
+  name: "Tasks",
+  type: "task",
+  version: 3,
+};
+
+function task(text: string, more: Partial<Task> = {}): Task {
+  return {
+    id: taskIdFixture(),
+    text,
+    taskNumber: null,
+    checkedOff: false,
+    recurring: false,
+    cadence: "daily",
+    createdAt: new Date("2026-11-10T08:00:00Z"),
+    ...more,
+  };
+}
+
+const WATER = task("Water the plants", { recurring: true, checkedOff: true });
+const PASSPORT = task("Renew the passport");
+const DENTIST = task("Book the dentist");
+const STRETCH = task("Stretch for ten minutes", { recurring: true });
+const MAPS = task("Download the offline maps");
+const BAGS = task("Weigh the bags");
+const INK = task("Order printer ink", { checkedOff: true });
+const CONTENTS: readonly Task[] = [
+  WATER,
+  PASSPORT,
+  DENTIST,
+  STRETCH,
+  MAPS,
+  BAGS,
+  INK,
+];
+
+async function renderCard(): Promise<void> {
+  await render(
+    <EditablePassage
+      view="grimoires"
+      label={GRIMOIRES_PAGE_COPY.passageIn(TASKS.name, GRIMOIRE_NAME)}
+      grimoireId={GRIMOIRE_ID}
+      passage={TASKS}
+      contents={CONTENTS}
+      moveGrimoires={NO_MOVE_GRIMOIRES}
+    />,
+  );
+}
+
+function card(): ReturnType<typeof page.getByRole> {
+  return page.getByRole(
+    ...named(
+      "region",
+      GRIMOIRES_PAGE_COPY.passageIn(TASKS.name, GRIMOIRE_NAME),
+    ),
+  );
+}
+
+function checkboxOf({ text }: Task): ReturnType<typeof page.getByRole> {
+  return card()
+    .getByRole("listitem")
+    .filter({ hasText: text })
+    .getByRole("checkbox");
+}
+
+describe("the passage on a card of the Grimoires page", () => {
+  test("lists every open task and checked-off recurring task, past the first few", async () => {
+    await renderCard();
+
+    await expect.element(checkboxOf(BAGS)).toBeVisible();
+    await expect.element(checkboxOf(WATER)).toBeChecked();
+    await expect.element(card().getByText(INK.text)).not.toBeInTheDocument();
+    expect(card().getByRole("checkbox").elements()).toHaveLength(
+      CONTENTS.length - 1,
+    );
+  });
+
+  test("keeps focus on a recurring task's checkbox while its check-off saves", {
+    tags: ["keyboard-focus"],
+  }, async () => {
+    const check = holdAction(vi.mocked(changeTaskAction));
+    await renderCard();
+    checkboxOf(STRETCH).element().focus();
+
+    await userEvent.keyboard(" ");
+
+    await expect(check.called).resolves.toStrictEqual([
+      {
+        grimoireId: GRIMOIRE_ID,
+        passageId: TASKS.id,
+        change: { kind: "check", id: STRETCH.id, checkedOff: true },
+      },
+    ]);
+    await expect.element(checkboxOf(STRETCH)).toBeChecked();
+    await expect.element(checkboxOf(STRETCH)).toHaveFocus();
+    await expect
+      .element(checkboxOf(STRETCH))
+      .toHaveAttribute("aria-disabled", "true");
+
+    // A second press while the first saves changes nothing.
+    await userEvent.keyboard(" ");
+
+    expect(changeTaskAction).toHaveBeenCalledExactlyOnceWith({
+      grimoireId: GRIMOIRE_ID,
+      passageId: TASKS.id,
+      change: { kind: "check", id: STRETCH.id, checkedOff: true },
+    });
+
+    check.answer(savedWithHistory(GRIMOIRE_ID, TASKS.id, TASKS.version + 1));
+  });
+
+  test("moves focus to the next task's checkbox when a one-off task leaves", {
+    tags: ["keyboard-focus"],
+  }, async () => {
+    const check = holdAction(vi.mocked(changeTaskAction));
+    await renderCard();
+    checkboxOf(PASSPORT).element().focus();
+
+    await userEvent.keyboard(" ");
+
+    await expect(check.called).resolves.toHaveLength(1);
+    await expect
+      .element(card().getByText(PASSPORT.text))
+      .not.toBeInTheDocument();
+    await expect.element(checkboxOf(DENTIST)).toHaveFocus();
+
+    check.answer(savedWithHistory(GRIMOIRE_ID, TASKS.id, TASKS.version + 1));
+  });
+});

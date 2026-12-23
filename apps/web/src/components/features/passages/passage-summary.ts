@@ -1,9 +1,9 @@
-// One of a quest's lists as its Overview shows it, and the size the
+// One of a grimoire's passages as its Overview shows it, and the size the
 // Overview gives it.
 import type { Route } from "next";
 import {
   shownCount,
-  shownItems,
+  shownTasks,
 } from "@/components/features/passages/passage-filters.ts";
 import { splitReferences } from "@/components/features/zotero/reference-view.ts";
 import { ESSAY_COPY } from "@/copy/features/essays/essay.ts";
@@ -14,25 +14,26 @@ import type { Task } from "@/domain/features/passages/task.ts";
 import type { ZoteroReferenceSummary } from "@/domain/features/zotero/zotero-passage.ts";
 import type { outlineSummary } from "@/util/features/essays/outline.ts";
 
-// One of the quest's lists, with what it holds and where it opens.
+// One of the grimoire's passages, with what it holds and where it opens.
 interface PassageSummary {
-  readonly list: Passage;
-  // Every list item of an item list, done tasks too.
+  readonly passage: Passage;
+  // Every task of a task passage, done tasks too.
   readonly contents: readonly Task[];
   readonly href: Route;
-  // The list's references, when it is a Zotero List passage.
+  // The passage's references, when it is a Zotero List passage.
   readonly zotero?: readonly ZoteroReferenceSummary[] | undefined;
   readonly essay?: ReturnType<typeof outlineSummary> | undefined;
 }
 
-// Pins or unpins a list on its quest's Overview, for everyone in the quest.
-type PinChanger = (list: PassageId, pinned: boolean) => void;
+// Pins or unpins a passage on its grimoire's Overview, for everyone in the
+// grimoire.
+type PinChanger = (passage: PassageId, pinned: boolean) => void;
 
-// The list's size beside its name: an essay's word count, a Zotero List
-// passage's references outside Buried, and an item list's size as its
-// pinned section counts it.
+// The passage's size beside its name: an essay's word count, a Zotero List
+// passage's references outside Buried, and a task passage's size as its pinned
+// section counts it.
 function passageSize({
-  list,
+  passage,
   contents,
   zotero,
   essay,
@@ -44,8 +45,8 @@ function passageSize({
     return ZOTERO_COPY.list.count(splitReferences(zotero).open.length);
   }
   return GRIMOIRE_OVERVIEW_COPY.passageSize(
-    list.type,
-    shownCount(list, shownItems(list, contents)),
+    passage.type,
+    shownCount(passage, shownTasks(passage, contents)),
   );
 }
 

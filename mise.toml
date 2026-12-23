@@ -34,7 +34,7 @@ description = "Check automation, dependencies, repository scripts, workspace man
 depends = ["lint:workflows", "lint:shell"]
 run = [
   "npm query --workspace @drudgery-downfall/react-doctor-tool --expect-result-count=0 ':scope > :not([name=\"react-doctor\"][version=\"0.9.23\"][license=\"SEE LICENSE IN LICENSE\"])'",
-  "biome check --error-on-warnings scripts lint vitest.config.mts tsconfig.json package.json apps/*/package.json tools/react-doctor/package.json",
+  "biome check --error-on-warnings scripts lint .vscode biome.jsonc vitest.config.mts tsconfig.json package.json apps/*/package.json tools/react-doctor/package.json",
   "mise run '//apps/...:lint'",
 ]
 
@@ -57,9 +57,16 @@ git ls-files --cached --others --exclude-standard --deduplicate -z -- \
 description = "Audit the complete npm workspace lockfile"
 run = "npm audit --package-lock-only --audit-level=info --include=dev --include=optional --include=peer"
 
+[tasks."audit:production"]
+description = "Fail on a high or critical advisory in what production installs, as every pull request does"
+run = "npm audit --package-lock-only --omit=dev --audit-level=high"
+
 [tasks.format]
-description = "Format every app's files with Biome"
-run = "mise run '//apps/...:format'"
+description = "Format the repository scripts, workspace manifests, and every app's files with Biome"
+run = [
+  "biome format --write scripts lint .vscode biome.jsonc vitest.config.mts tsconfig.json package.json apps/*/package.json tools/react-doctor/package.json",
+  "mise run '//apps/...:format'",
+]
 
 [tasks.test]
 description = "Run the workflow script tests and the default test suites for all apps"
@@ -86,7 +93,7 @@ run = [
 [tasks.sign-in-link]
 description = "Print a sign-in link to the development site for EMAIL, or the developer account, making the account if it's missing"
 usage = 'arg "[email]" help="The address to sign in as; developer@drudgery-downfall.test without one"'
-run = "mise run '//apps/...:sign-in-link' {{usage.email}}"
+run = "mise run '//apps/...:sign-in-link' ${usage_email:+\"$usage_email\"}"
 
 # Vercel operations. They need a personal `vercel login`. Pulled environments
 # are written outside the checkout; see scripts/ops/project.sh.

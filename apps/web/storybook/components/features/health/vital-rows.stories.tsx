@@ -10,7 +10,6 @@ import preview from "../../../../.storybook/preview.tsx";
 
 const meta = preview.meta({
   component: VitalRows,
-  tags: ["autodocs"],
 });
 
 export const Default = meta.story({

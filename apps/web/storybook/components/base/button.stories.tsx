@@ -4,7 +4,6 @@ import preview from "../../../.storybook/preview.tsx";
 
 const meta = preview.meta({
   component: Button,
-  tags: ["autodocs"],
   args: { onClick: fn() },
 });
 
@@ -18,6 +17,10 @@ export const Secondary = meta.story({
 
 export const Danger = meta.story({
   args: { children: "Delete grimoire", tone: "danger" },
+});
+
+export const SecondaryDanger = meta.story({
+  args: { children: "Leave", tone: "danger", variant: "secondary" },
 });
 
 export const Small = meta.story({

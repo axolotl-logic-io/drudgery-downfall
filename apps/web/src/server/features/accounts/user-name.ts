@@ -1,11 +1,10 @@
-// A name is short, trimmed and on one line. Its validation matches the
-// users table's users_name_normalized check.
+// A name is short, trimmed, on one line and without braces. The users
+// table's users_name_normalized check is a little looser: it allows Unicode's
+// line and paragraph separators, which this refuses.
 
-import { USER_NAME_MAX_LENGTH } from "@/constants/features/accounts/accounts.ts";
+import { USER_NAME_MAX } from "@/constants/features/accounts/accounts.ts";
 import type { UserNameCheck } from "@/domain/features/accounts/user-name.ts";
-
-// Any line break, including Unicode's line and paragraph separators.
-const LINE_BREAK = /[\r\n\u2028\u2029]/u;
+import { isWithinLength, LINE_BREAK } from "@/domain/shared/one-line-text.ts";
 
 const BRACE = /[{}]/u;
 
@@ -19,7 +18,7 @@ function checkUserName(value: string): UserNameCheck {
   if (LINE_BREAK.test(name)) {
     return { kind: "refused", problem: "multi-line" };
   }
-  if (name.length > USER_NAME_MAX_LENGTH) {
+  if (!isWithinLength(name, USER_NAME_MAX)) {
     return { kind: "refused", problem: "too-long" };
   }
   if (BRACE.test(name)) {

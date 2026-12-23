@@ -6,16 +6,20 @@ import {
   TASK_LINE_MAX,
 } from "@/constants/features/passages/passages.ts";
 import { ESSAY_WORD_GOAL } from "@/domain/features/essays/essay-goal.ts";
+import { isWithinLength, LINE_BREAK } from "@/domain/shared/one-line-text.ts";
 import type { PASSAGE_FIELDS } from "@/server/features/passages/passage-reads.ts";
 import type { Row } from "@/server/shared/db/read-rows.ts";
 
-const LINE_BREAK = /[\r\n\u2028\u2029]/u;
+// A passage's name, trimmed. An issue's message is a code that
+// PASSAGES_COPY.nameProblem words, the first issue being the one to show.
 const PASSAGE_WORD = z
   .string()
   .trim()
-  .min(1)
-  .max(PASSAGE_WORD_MAX)
-  .refine((value) => !LINE_BREAK.test(value), "Use one line.");
+  .min(1, { error: "missing" })
+  .refine((name) => !LINE_BREAK.test(name), { error: "multiLine" })
+  .refine((name) => isWithinLength(name, PASSAGE_WORD_MAX), {
+    error: "tooLong",
+  });
 const PASSAGE_ID = z.guid().toLowerCase().brand<"PassageId">();
 type PassageId = z.infer<typeof PASSAGE_ID>;
 
@@ -26,7 +30,7 @@ type ListPassageKind = z.infer<typeof LIST_PASSAGE_KIND>;
 
 type PassageKind = (typeof PASSAGE_KINDS)[number];
 
-// One of a quest's lists, as the pages, reads and writes share it.
+// One of a grimoire's passages, as the pages, reads and writes share it.
 type Passage = Row<typeof PASSAGE_FIELDS>;
 
 interface PassageNameConflict {
@@ -54,8 +58,9 @@ const TASK_TEXT = z
   .string()
   .trim()
   .min(1)
-  .max(TASK_LINE_MAX)
-  .refine((value) => !LINE_BREAK.test(value), "Use one line.");
+  .refine(
+    (text) => !LINE_BREAK.test(text) && isWithinLength(text, TASK_LINE_MAX),
+  );
 
 export type {
   ListPassageKind,

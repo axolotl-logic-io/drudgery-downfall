@@ -18,7 +18,7 @@ import { users } from "@/server/shared/db/tables/users.ts";
 
 // The unexpired links that hold a token: at most one of the two.
 interface EmailedLink {
-  // Whom a quest invitation's acceptance link invites.
+  // Whom a grimoire invitation's acceptance link invites.
   readonly inviteeId: UserId | undefined;
   readonly signInLink: SignInLink | undefined;
 }

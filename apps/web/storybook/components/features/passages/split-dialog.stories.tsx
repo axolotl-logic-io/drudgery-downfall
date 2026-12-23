@@ -4,12 +4,11 @@ import preview from "../../../../.storybook/preview.tsx";
 
 const meta = preview.meta({
   component: SplitDialog,
-  tags: ["autodocs"],
   args: {
     text: "Draft the abstract and book the reading room",
     open: true,
     onOpenChange: () => undefined,
-    onCloseAutoFocus: () => true,
+    finalFocus: () => true,
     onSplit: fn(async () => true),
   },
 });

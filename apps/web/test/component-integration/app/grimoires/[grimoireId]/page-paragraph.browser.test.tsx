@@ -6,16 +6,16 @@ import { page } from "vitest/browser";
 import { render } from "vitest-browser-react";
 import GrimoirePage from "@/app/grimoires/[grimoireId]/page.tsx";
 import { ESSAY_COPY } from "@/copy/features/essays/essay.ts";
-import { NODE_ID } from "@/domain/features/essays/outline.ts";
+import { nodeIdFixture } from "../../../../support/id-fixtures.ts";
 import { named } from "../../../../support/stable/named.ts";
-import { mockEssayPage } from "../../../grimoires/grimoire-page-mock.ts";
+import { mockEssayPage } from "../../../grimoires/grimoire-page-test-kit.ts";
 import { FOX_GRIMOIRE } from "../../page-fixtures.ts";
 import { inPageFrame } from "../../page-frame-test-kit.tsx";
 import { PASSAGE, setUpGrimoirePage } from "./grimoire-page-test-kit.tsx";
 
 vi.mock(
   import("@/server/features/accounts/current-user.ts"),
-  () => import("../../../auth/current-user-test-kit.ts"),
+  () => import("../../../accounts/current-user-test-kit.ts"),
 );
 vi.mock(
   import("@/server/features/experience/experience-reads.ts"),
@@ -23,14 +23,14 @@ vi.mock(
 );
 vi.mock(
   import("next/navigation"),
-  () => import("../../../components/router-test-kit.ts"),
+  () => import("../../../../support/router-test-kit.ts"),
 );
 vi.mock(import("next/server"), () => ({
   connection: (): Promise<void> => Promise.resolve(),
 }));
 
 const PARAGRAPH = {
-  id: NODE_ID.parse(crypto.randomUUID()),
+  id: nodeIdFixture(),
   kind: "paragraph",
   parentId: null,
   content: "The roads closed.",

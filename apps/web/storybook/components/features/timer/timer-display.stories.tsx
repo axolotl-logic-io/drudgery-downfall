@@ -3,10 +3,10 @@ import {
   TimerDisplay,
   TimerFace,
 } from "@/components/features/timer/timer-display.tsx";
+import { MS_PER_MINUTE } from "@/constants/shared/time.ts";
 import type { TimerSchedule } from "@/domain/features/timer/schedule.ts";
 import preview from "../../../../.storybook/preview.tsx";
 
-const MINUTE_MS = 60_000;
 const WORK_ELAPSED_MINUTES = 10;
 const BREAK_ELAPSED_MINUTES = 27;
 const LONG_WORK_ELAPSED_MINUTES = 12;
@@ -26,22 +26,22 @@ function fixedClock(): number {
 const WORK_SCHEDULE: TimerSchedule = {
   workMinutes: 25,
   breakMinutes: 5,
-  startMs: FIXED_NOW_MS - WORK_ELAPSED_MINUTES * MINUTE_MS,
+  startMs: FIXED_NOW_MS - WORK_ELAPSED_MINUTES * MS_PER_MINUTE,
 };
 
 const BREAK_SCHEDULE: TimerSchedule = {
   workMinutes: 25,
   breakMinutes: 5,
-  startMs: FIXED_NOW_MS - BREAK_ELAPSED_MINUTES * MINUTE_MS,
+  startMs: FIXED_NOW_MS - BREAK_ELAPSED_MINUTES * MS_PER_MINUTE,
 };
 
 const LONG_WORK_SCHEDULE: TimerSchedule = {
   workMinutes: 90,
   breakMinutes: 15,
-  startMs: FIXED_NOW_MS - LONG_WORK_ELAPSED_MINUTES * MINUTE_MS,
+  startMs: FIXED_NOW_MS - LONG_WORK_ELAPSED_MINUTES * MS_PER_MINUTE,
 };
 
-// The timer's countdown display for a schedule, plus its dial on its own.
+// The timer's countdown display for a schedule, plus its face on its own.
 const meta = preview.meta({
   component: TimerDisplay,
   parameters: {
@@ -83,7 +83,7 @@ export const FaceWork = meta.story({
       phase={{
         kind: "work",
         startMs: START_MS,
-        remainingMs: WORK_LEFT_MINUTES * MINUTE_MS,
+        remainingMs: WORK_LEFT_MINUTES * MS_PER_MINUTE,
         elapsedFraction: WORK_DONE,
       }}
       words={undefined}
@@ -97,7 +97,7 @@ export const FaceWorkWithWords = meta.story({
       phase={{
         kind: "work",
         startMs: START_MS,
-        remainingMs: WORK_LEFT_MINUTES * MINUTE_MS,
+        remainingMs: WORK_LEFT_MINUTES * MS_PER_MINUTE,
         elapsedFraction: WORK_DONE,
       }}
       upcoming={NEXT_MINUTES}
@@ -112,7 +112,7 @@ export const FaceBreak = meta.story({
       phase={{
         kind: "break",
         startMs: START_MS,
-        remainingMs: BREAK_LEFT_MINUTES * MINUTE_MS,
+        remainingMs: BREAK_LEFT_MINUTES * MS_PER_MINUTE,
         elapsedFraction: BREAK_DONE,
       }}
       words={undefined}

@@ -34,7 +34,7 @@ function hasTrailHeadingOnServer(): boolean {
 // case message, read from the digest an AppError carries (see app-error.ts),
 // under the heading "Something went wrong": the page's heading, or a
 // section's under the trail band's. Any other error says only to
-// try again later, so the page doesn't say twice that something went
+// try again in a few minutes, so the page doesn't say twice that something went
 // wrong. A digest that names a case
 // this build doesn't know came from a newer build, mid-deploy: the page
 // reloads once to pick that build up, and shows the unknown message if it
@@ -44,10 +44,10 @@ function hasTrailHeadingOnServer(): boolean {
 function PageError({
   error,
   flush = false,
-  retry,
+  onRetry,
 }: {
   error: Error & { digest?: string };
-  retry: () => void;
+  onRetry: () => void;
   flush?: boolean;
 }): JSX.Element {
   useEffect(() => {
@@ -74,12 +74,12 @@ function PageError({
       announce={true}
       flush={flush}
       heading={PROBLEMS_COPY.errorHeading}
-      headingLevel={headingLevel}
+      as={headingLevel}
       message={message}
       settling={settling}
     >
       <SavedChoices />
-      <Button onClick={retry}>{PROBLEMS_COPY.retry}</Button>
+      <Button onClick={onRetry}>{PROBLEMS_COPY.retry}</Button>
     </ProblemPanel>
   );
 }

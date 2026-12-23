@@ -2,14 +2,18 @@
 // button can't do its work.
 import { describe, expect, test, vi } from "vitest";
 import {
+  changeZoteroReferenceAction,
   removeZoteroPassageAction,
   syncZoteroPassageAction,
 } from "@/actions/features/zotero/zotero-actions.ts";
 import {
+  connectZoteroAction,
   createZoteroPassageAction,
   disconnectZoteroAction,
   saveZoteroPassageSettingsAction,
 } from "@/actions/features/zotero/zotero-setup-actions.ts";
+import { PASSAGE_WORD_MAX } from "@/constants/features/passages/passages.ts";
+import { PASSAGES_COPY } from "@/copy/features/passages/passages.ts";
 import { ZOTERO_COPY } from "@/copy/features/zotero/zotero.ts";
 import { getDb } from "@/server/shared/db/client.ts";
 import { grimoirePath } from "@/util/features/grimoires/grimoire-path.ts";
@@ -19,22 +23,19 @@ import {
   type ZoteroGrimoire,
   zoteroGrimoire,
 } from "../../support/zotero/zotero-test-kit.ts";
-import { spyOnErrorLog } from "../errors/error-log-spy.ts";
+import { spyOnErrorLog } from "../errors/error-log-test-kit.ts";
+import { formOf } from "../test-database/form-test-kit.ts";
 import { expectRedirect } from "../test-database/navigation-test-kit.ts";
 import { signIn } from "../test-database/session-test-kit.ts";
-import { formOf, TWO_BOOKS } from "./zotero-sync-test-kit.ts";
-
-// The longest name a list may have.
-const PASSAGE_NAME_MAX = 80;
-const NAME_PROBLEM = /^name — /u;
+import { TWO_BOOKS, withOtherSessionSecret } from "./zotero-sync-test-kit.ts";
 
 async function signedInGrimoire(): Promise<ZoteroGrimoire> {
-  const quest = await zoteroGrimoire(await testUser(), { items: TWO_BOOKS });
-  await signIn(quest.owner);
-  return quest;
+  const grimoire = await zoteroGrimoire(await testUser(), { items: TWO_BOOKS });
+  await signIn(grimoire.owner);
+  return grimoire;
 }
 
-describe("use_case_storage_unavailable: Zotero buttons", () => {
+describe("a Zotero List passage's buttons", () => {
   test.each([
     ["Sync", syncZoteroPassageAction],
     ["Remove", removeZoteroPassageAction],
@@ -42,7 +43,7 @@ describe("use_case_storage_unavailable: Zotero buttons", () => {
   ])(
     "%s tells its user that the storage can't be reached",
     async (_name, act) => {
-      const { questId, listId } = await signedInGrimoire();
+      const { grimoireId, passageId } = await signedInGrimoire();
       const log = spyOnErrorLog();
       const outage = vi.spyOn(getDb(), "transaction").mockRejectedValueOnce(
         Object.assign(new Error("connect ECONNREFUSED"), {
@@ -50,7 +51,7 @@ describe("use_case_storage_unavailable: Zotero buttons", () => {
         }),
       );
       try {
-        await expect(act(questId, listId)).resolves.toStrictEqual({
+        await expect(act(grimoireId, passageId)).resolves.toStrictEqual({
           kind: "problem",
           text: userMessage("database-unreachable"),
         });
@@ -61,17 +62,17 @@ describe("use_case_storage_unavailable: Zotero buttons", () => {
     },
   );
 
-  test("removing opens the quest, or says that the list was gone already", async () => {
+  test("removing opens the grimoire, or says that the passage was gone already", async () => {
     expect.hasAssertions();
 
-    const { questId, listId } = await signedInGrimoire();
+    const { grimoireId, passageId } = await signedInGrimoire();
     await expectRedirect(
-      () => removeZoteroPassageAction(questId, listId),
-      grimoirePath(questId),
+      () => removeZoteroPassageAction(grimoireId, passageId),
+      grimoirePath(grimoireId),
     );
 
     await expect(
-      removeZoteroPassageAction(questId, listId),
+      removeZoteroPassageAction(grimoireId, passageId),
     ).resolves.toStrictEqual({
       kind: "problem",
       text: ZOTERO_COPY.settings.unavailable,
@@ -79,36 +80,104 @@ describe("use_case_storage_unavailable: Zotero buttons", () => {
   });
 });
 
-describe("use_case_change_zotero_passage_settings: what the form names", () => {
-  test("a name that is too long is the name's problem", async () => {
-    const { questId, listId } = await signedInGrimoire();
-    const name = "A name".repeat(PASSAGE_NAME_MAX);
+describe("a Zotero List passage's forms", () => {
+  test.each([
+    ["too long", "A".repeat(PASSAGE_WORD_MAX + 1), "tooLong"],
+    ["blank", " ", "missing"],
+    ["on two lines", "Floods\nDroughts", "multiLine"],
+  ])(
+    "a name that is %s is the name's problem",
+    async (_problem, name, problem) => {
+      const { grimoireId, passageId } = await signedInGrimoire();
 
-    const answer = await saveZoteroPassageSettingsAction(
-      {},
-      formOf({ questId, listId, name, checkable: "on" }),
-    );
+      await expect(
+        saveZoteroPassageSettingsAction(
+          {},
+          formOf({ grimoireId, passageId, name, checkable: "on" }),
+        ),
+      ).resolves.toMatchObject({
+        draft: { name, checkable: "on" },
+        nameProblem: PASSAGES_COPY.nameProblem(problem),
+      });
+    },
+  );
 
-    expect(answer.draft).toMatchObject({ name, checkable: "on" });
-    expect(answer.error).toMatch(NAME_PROBLEM);
-  });
-
-  test("a list that is gone is no longer available", async () => {
-    const { questId } = await signedInGrimoire();
+  test("a passage that is gone is no longer available", async () => {
+    const { grimoireId } = await signedInGrimoire();
 
     await expect(
       saveZoteroPassageSettingsAction(
         {},
-        formOf({ questId, listId: crypto.randomUUID(), name: "Reading" }),
+        formOf({ grimoireId, passageId: crypto.randomUUID(), name: "Reading" }),
       ),
     ).resolves.toMatchObject({ error: ZOTERO_COPY.settings.unavailable });
   });
 
-  test("a new list needs a collection", async () => {
-    const { questId } = await signedInGrimoire();
+  test("a new passage needs a collection", async () => {
+    const { grimoireId } = await signedInGrimoire();
 
     await expect(
-      createZoteroPassageAction({}, formOf({ questId })),
+      createZoteroPassageAction({}, formOf({ grimoireId })),
     ).resolves.toMatchObject({ error: ZOTERO_COPY.setup.chooseCollection });
+  });
+});
+
+describe("input that no Zotero form or button sends", () => {
+  const { unavailable } = ZOTERO_COPY.settings;
+
+  test("a form answers with a problem", async () => {
+    await signIn(await testUser());
+    const form = formOf({ grimoireId: "not-an-id" });
+
+    await expect(connectZoteroAction({}, form)).resolves.toStrictEqual({
+      error: unavailable,
+    });
+    await expect(createZoteroPassageAction({}, form)).resolves.toMatchObject({
+      error: unavailable,
+    });
+    await expect(
+      saveZoteroPassageSettingsAction({}, form),
+    ).resolves.toMatchObject({ error: unavailable });
+  });
+
+  test("a button answers with a problem", async () => {
+    const { grimoireId, passageId } = await signedInGrimoire();
+    const problem = { kind: "problem", text: unavailable };
+
+    await expect(
+      syncZoteroPassageAction(grimoireId, "not-an-id"),
+    ).resolves.toStrictEqual(problem);
+    await expect(
+      removeZoteroPassageAction(grimoireId, "not-an-id"),
+    ).resolves.toStrictEqual(problem);
+    await expect(
+      changeZoteroReferenceAction(grimoireId, passageId, {
+        kind: "mark",
+        id: "not-an-id",
+        checked: true,
+      }),
+    ).resolves.toStrictEqual(problem);
+  });
+});
+
+describe("a stored key that the site can't open", () => {
+  test("disconnecting tells its user to connect again first", async () => {
+    const { owner } = await zoteroGrimoire(await testUser(), {
+      items: TWO_BOOKS,
+    });
+    const log = spyOnErrorLog();
+    try {
+      await withOtherSessionSecret(async () => {
+        // The other secret signs the session too.
+        await signIn(owner);
+
+        await expect(disconnectZoteroAction()).resolves.toStrictEqual({
+          kind: "problem",
+          text: ZOTERO_COPY.setup.reconnectFirst,
+        });
+      });
+    } finally {
+      log.mockRestore();
+    }
   });
 });

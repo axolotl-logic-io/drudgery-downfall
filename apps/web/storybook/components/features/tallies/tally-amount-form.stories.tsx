@@ -23,7 +23,6 @@ const onClose = fn();
 // amount.
 const meta = preview.meta({
   component: TallyAmountForm,
-  tags: ["autodocs"],
   args: {
     label: INCREMENT_LABEL,
     submit: ADD,

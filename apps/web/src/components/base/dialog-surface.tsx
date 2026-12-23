@@ -1,7 +1,7 @@
 "use client";
 
 import { Dialog } from "@base-ui/react/dialog";
-import { type JSX, type ReactNode, useRef } from "react";
+import { type JSX, type ReactNode, type RefObject, useRef } from "react";
 import { FRAME_CLASSES } from "@/components/base/frame-classes.ts";
 import { FrameCorners } from "@/components/base/frame-corners.tsx";
 import { mergeClasses } from "@/components/base/merge-classes.ts";
@@ -25,12 +25,13 @@ function DialogSurface({
   sheet,
   children,
   className,
-  focusPopup,
-  initialFocus: initial,
+  initialFocus,
   ...content
-}: Omit<Dialog.Popup.Props, "className" | "render"> & {
+}: Omit<Dialog.Popup.Props, "className" | "initialFocus" | "render"> & {
   readonly className?: string | undefined;
-  readonly focusPopup?:
+  // The control that takes focus on open, or a function that finds it.
+  readonly initialFocus?:
+    | RefObject<HTMLElement | null>
     | ((popup: HTMLDivElement) => boolean | HTMLElement | null | undefined)
     | undefined;
   readonly title: string;
@@ -40,15 +41,15 @@ function DialogSurface({
   readonly sheet?: boolean | undefined;
 }): JSX.Element {
   const popupRef = useRef<HTMLDivElement>(null);
-  const initialFocus =
-    focusPopup === undefined
-      ? initial
-      : (): boolean | HTMLElement | null | undefined => {
+  const focusOnOpen =
+    typeof initialFocus === "function"
+      ? (): boolean | HTMLElement | null | undefined => {
           if (popupRef.current !== null) {
-            return focusPopup(popupRef.current);
+            return initialFocus(popupRef.current);
           }
           return true;
-        };
+        }
+      : initialFocus;
   const width = wide === true ? "max-w-5xl" : "max-w-md";
   let position = CENTERED_DIALOG;
   let shade = "bg-background/85";
@@ -68,7 +69,7 @@ function DialogSurface({
       />
       <Dialog.Popup
         {...content}
-        initialFocus={initialFocus}
+        initialFocus={focusOnOpen}
         ref={popupRef}
         className={mergeClasses(
           DIALOG_LAYOUT,

@@ -26,8 +26,8 @@ const SPLIT_WORDS = 6;
 describe("splitting and joining paragraphs", () => {
   test("splitting and joining move citation rows with their markers and keep the net word changes", async () => {
     const owner = await testUser();
-    const quest = await testData(owner).quest();
-    const address = await testEssay(owner.id, quest.id, "River records");
+    const grimoire = await testData(owner).grimoire();
+    const address = await testEssay(owner.id, grimoire.id, "River records");
     const citation = crypto.randomUUID();
     const marker = `\uFFFC${citation}\uFFFC`;
     const { id, version } = savedParagraph(
@@ -130,8 +130,8 @@ describe("splitting and joining paragraphs", () => {
 
   test("splitting a paragraph keeps its parts in order, in its place", async () => {
     const owner = await testUser();
-    const quest = await testData(owner).quest();
-    const address = await testEssay(owner.id, quest.id, "Floods and memory");
+    const grimoire = await testData(owner).grimoire();
+    const address = await testEssay(owner.id, grimoire.id, "Floods and memory");
     async function outline(): Promise<string[]> {
       const { nodes } = await readEssayOutline(owner.id, address);
       return nodes.map((node) => {
@@ -191,8 +191,8 @@ describe("splitting and joining paragraphs", () => {
 
   test("a joined paragraph whose text also splits keeps every part in place", async () => {
     const owner = await testUser();
-    const quest = await testData(owner).quest();
-    const address = await testEssay(owner.id, quest.id, "Tides");
+    const grimoire = await testData(owner).grimoire();
+    const address = await testEssay(owner.id, grimoire.id, "Tides");
     const first = savedParagraph(
       await saveParagraph(owner.id, address, {
         text: "A one.\n\nB one two.\n\nC.\n\nD.",

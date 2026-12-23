@@ -7,7 +7,6 @@ import preview from "../../../.storybook/preview.tsx";
 // any actions.
 const meta = preview.meta({
   component: ProblemPanel,
-  tags: ["autodocs"],
   args: {
     heading: PROBLEMS_COPY.notFoundHeading,
     message: PROBLEMS_COPY.pageNotFound,

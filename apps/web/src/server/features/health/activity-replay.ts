@@ -3,6 +3,7 @@
 // database, so the facts agree with each other.
 // src/server/features/fights/fight-writes.ts saves fights.
 import { type SQL, sql } from "drizzle-orm";
+import { MS_PER_SECOND } from "@/constants/shared/time.ts";
 import type { Fight } from "@/domain/features/fights/fight.ts";
 import type { ActivityReplay } from "@/domain/features/health/health.ts";
 import type { GrimoireId, UserId } from "@/domain/shared/ids.ts";
@@ -38,16 +39,14 @@ import {
 import type { Database } from "@/server/shared/db/client.ts";
 import { addDays, localDate, startOfDate } from "@/util/shared/local-date.ts";
 
-const MILLISECONDS_PER_SECOND = 1000;
-
 // A replay, the instant it goes to, whether the account exists, the fight
-// holding the user's one open slot, the quests the replay read, and how long
+// holding the user's one open slot, the grimoires the replay read, and how long
 // until a day ends in one of their time zones.
 interface ReplayRead extends ActivityReplay {
   readonly now: Date;
   readonly found: boolean;
   readonly openFight: Fight | undefined;
-  readonly questIds: readonly GrimoireId[];
+  readonly grimoireIds: readonly GrimoireId[];
   readonly secondsLeft: number;
 }
 
@@ -88,7 +87,7 @@ async function replayWith<T>(
   );
   const { now, found, open } = account;
   const fights = fightsOf(row.fights, now);
-  const { questIds, ...recorded } = eventFactsOf(row.events, account);
+  const { grimoireIds, ...recorded } = eventFactsOf(row.events, account);
   const midnights = [account.timeZone, ...open.values()].map((zone) =>
     startOfDate(addDays(localDate(now, zone), 1), zone).getTime(),
   );
@@ -107,11 +106,8 @@ async function replayWith<T>(
     now,
     found,
     openFight: fights.find(({ closedAt }) => closedAt === null),
-    questIds: [...new Set([...open.keys(), ...questIds])],
-    secondsLeft: Math.max(
-      1,
-      Math.floor(millisecondsLeft / MILLISECONDS_PER_SECOND),
-    ),
+    grimoireIds: [...new Set([...open.keys(), ...grimoireIds])],
+    secondsLeft: Math.max(1, Math.floor(millisecondsLeft / MS_PER_SECOND)),
   };
   return { replay, more: row.more };
 }

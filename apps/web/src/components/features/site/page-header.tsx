@@ -9,7 +9,16 @@ import {
   SitePanel,
 } from "@/components/features/site/site-panel.tsx";
 import { TimerSidePanel } from "@/components/features/timer/timer-side-panel.tsx";
-import { GRIMOIRES_PATH } from "@/constants/shared/routes.ts";
+import { TIMER_PATH } from "@/constants/features/timer/timer.ts";
+import {
+  BADLANDS_PATH,
+  GRIMOIRES_PATH,
+  HOME_PATH,
+  PROFILE_PATH,
+  SETTINGS_PATH,
+  SIGN_IN_PATH,
+  SIGN_UP_PATH,
+} from "@/constants/shared/routes.ts";
 import { LOGIN_COPY } from "@/copy/features/accounts/login.ts";
 import { PROFILE_COPY } from "@/copy/features/accounts/profile.ts";
 import { SETTINGS_COPY } from "@/copy/features/accounts/settings.ts";
@@ -28,16 +37,16 @@ interface PanelPage {
 
 // The links in the site panel's two groups, in order, and who sees each.
 const PLACES: readonly PanelPage[] = [
-  { href: "/", label: HOME_COPY.headerLink, opens: "signed-in" },
+  { href: HOME_PATH, label: HOME_COPY.headerLink, opens: "signed-in" },
   { href: GRIMOIRES_PATH, label: GRIMOIRES_PAGE_COPY.name, opens: "signed-in" },
-  { href: "/timer", label: TIMER_COPY.panelLink, opens: "anyone" },
-  { href: "/badlands", label: FIGHTS_COPY.badlands, opens: "signed-in" },
+  { href: TIMER_PATH, label: TIMER_COPY.panelLink, opens: "anyone" },
+  { href: BADLANDS_PATH, label: FIGHTS_COPY.badlands, opens: "signed-in" },
 ];
 const YOU: readonly PanelPage[] = [
-  { href: "/profile", label: PROFILE_COPY.headerLink, opens: "signed-in" },
-  { href: "/settings", label: SETTINGS_COPY.headerLink, opens: "signed-in" },
-  { href: "/signup", label: LOGIN_COPY.signUpLink, opens: "signed-out" },
-  { href: "/login", label: SIGNUP_COPY.signInLink, opens: "signed-out" },
+  { href: PROFILE_PATH, label: PROFILE_COPY.headerLink, opens: "signed-in" },
+  { href: SETTINGS_PATH, label: SETTINGS_COPY.headerLink, opens: "signed-in" },
+  { href: SIGN_UP_PATH, label: LOGIN_COPY.signUpLink, opens: "signed-out" },
+  { href: SIGN_IN_PATH, label: SIGNUP_COPY.signInLink, opens: "signed-out" },
 ];
 
 // The header is on every page once, so the ids of its groups' names are
@@ -127,7 +136,7 @@ function PageHeader({
         )}
         {showTimerPanel === true && <TimerSidePanel />}
         {/* The grimoire tab accepts clicks. Its host can outlive the active grimoire. */}
-        <HeaderPanelControl className="pointer-events-none absolute inset-y-0 end-0 empty:hidden has-[:is(button[data-side=right])]:w-panel-tab-width" />
+        <HeaderPanelControl className="pointer-events-none absolute inset-y-0 inset-e-0 empty:hidden has-[:is(button[data-side=right])]:w-panel-tab-width" />
       </PageChangeBand>
     </header>
   );

@@ -17,6 +17,7 @@ import {
   prerequisites,
   ROOT,
   reportFailure,
+  reportUsage,
   runCommand,
   type StepOutcome,
   WEB_ROOT,
@@ -72,7 +73,7 @@ async function setup(): Promise<void> {
 }
 
 if (process.argv.length > 2) {
-  reportFailure(new Error("Usage: mise run setup"));
+  reportUsage("mise run setup");
 } else {
   await setup().catch(reportFailure);
 }

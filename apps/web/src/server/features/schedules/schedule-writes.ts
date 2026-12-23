@@ -25,6 +25,8 @@ import {
 } from "@/server/shared/db/tables/passages.ts";
 import { writeTransaction } from "@/server/shared/db/write-transaction.ts";
 
+type SavedSchedules = readonly PassageSchedule[] | "missing";
+
 // What a change answers: whether it changed a schedule, and the passage's
 // schedules after it, in start-time order. It reads the statement's parts
 // named changed and schedule.
@@ -40,24 +42,24 @@ const CHANGED_FIELDS = {
   ),
 } as const;
 
-// Runs change once the passage's quest is locked, then answers with the
-// passage's schedules, or undefined when the passage or the schedule
-// isn't open to user. The change reads the passage's id from the part named
-// passage, and returns the schedule it saved or removed. No part sees what
-// another writes, so the answer puts the saved schedule beside the others.
+// Runs change once the passage's grimoire is locked, then answers with the
+// passage's schedules, or "missing" when the passage or the schedule isn't open
+// to user. The change reads the passage's id from the part named passage, and
+// returns the schedule it saved or removed. No part sees what another writes,
+// so the answer puts the saved schedule beside the others.
 async function changeSchedules(
   name: string,
   user: UserId,
-  { questId, listId }: PassageAddress,
+  { grimoireId, passageId }: PassageAddress,
   {
     change,
     removes = false,
   }: { readonly change: SQL; readonly removes?: boolean },
-): Promise<readonly PassageSchedule[] | undefined> {
+): Promise<SavedSchedules> {
   const saved = await writeTransaction(
     name,
     async (tx): Promise<Row<typeof CHANGED_FIELDS> | undefined> => {
-      if ((await lockGrimoires(tx, user, [questId])) === "missing") {
+      if ((await lockGrimoires(tx, user, [grimoireId])) === "missing") {
         return undefined;
       }
       const passage = tx
@@ -65,8 +67,8 @@ async function changeSchedules(
         .from(passages)
         .where(
           and(
-            eq(passages.questId, questId),
-            eq(passages.id, listId),
+            eq(passages.grimoireId, grimoireId),
+            eq(passages.id, passageId),
             passageOpenTo(user),
           ),
         );
@@ -90,9 +92,15 @@ async function changeSchedules(
     },
   );
   if (saved?.saved !== true) {
-    return undefined;
+    // The page is out of date, so a removal expires its reads. A refused save
+    // keeps them, because the page's update could close the form that holds
+    // what was typed.
+    if (removes) {
+      expireReads({ accounts: [user] });
+    }
+    return "missing";
   }
-  expireReads({ quests: [questId] });
+  expireReads({ grimoires: [grimoireId] });
   return saved.schedules;
 }
 
@@ -103,7 +111,7 @@ function savePassageSchedule(
   passage: PassageAddress,
   { days, startMinute, endMinute, color }: ScheduleRequest,
   id?: string,
-): Promise<readonly PassageSchedule[] | undefined> {
+): Promise<SavedSchedules> {
   const fields = sql`${sql.param(days)}::integer[], ${startMinute}::integer,
     ${endMinute}::integer, ${color}::integer`;
   const change =
@@ -125,7 +133,7 @@ function removePassageSchedule(
   user: UserId,
   passage: PassageAddress,
   id: string,
-): Promise<readonly PassageSchedule[] | undefined> {
+): Promise<SavedSchedules> {
   return changeSchedules("removePassageSchedule", user, passage, {
     change: sql`
       delete from passage_schedules

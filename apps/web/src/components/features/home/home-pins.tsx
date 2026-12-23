@@ -7,10 +7,10 @@ import { FolioSection } from "@/components/base/folio-section.tsx";
 import { Icon } from "@/components/base/icon.tsx";
 import { SectionHead } from "@/components/base/section-head.tsx";
 import type { HomeWidgetView } from "@/components/features/home/home-widget-view.ts";
-import { STREAKS_ID } from "@/components/features/home/streaks-id.ts";
 import { PinTable } from "@/components/features/pins/pin-table.tsx";
 import { PinnedCard } from "@/components/features/pins/pinned-card.tsx";
 import { PinnedSection } from "@/components/features/pins/pinned-section.tsx";
+import { STREAKS_ID } from "@/components/features/streaks/streaks-id.ts";
 import { HOME_COPY } from "@/copy/features/home/home.ts";
 import {
   HOME_WIDGET,
@@ -74,7 +74,7 @@ function HomePins({
                   name={name}
                   place="home-pinned"
                   onPin={pin}
-                  heading="h3"
+                  as="h3"
                   leading={<Icon name={ICONS[id]} tone="primary" />}
                   details={
                     <span className="min-w-0 text-sm text-muted">{detail}</span>

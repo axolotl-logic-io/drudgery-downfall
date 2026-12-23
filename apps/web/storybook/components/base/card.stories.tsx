@@ -4,7 +4,6 @@ import preview from "../../../.storybook/preview.tsx";
 
 const meta = preview.meta({
   component: Card,
-  tags: ["autodocs"],
   args: {
     children: (
       <>

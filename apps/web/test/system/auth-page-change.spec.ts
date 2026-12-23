@@ -12,12 +12,12 @@ import {
   reduceMotion,
   revisit,
 } from "../support/stable/playwright.ts";
-import { holdPageResponse } from "./hold-page-response.ts";
+import { holdPageResponse } from "./hold-page-response-test-kit.ts";
 
 const SIGNUP_REQUEST = /\/signup(?:\?|$)/u;
 
 test.describe("navigation between sign-in and sign-up", () => {
-  test("use_case_change_auth_page", {
+  test("the sign-in page stays, marked as loading, until the sign-up page arrives", {
     tag: "@feedback-recovery",
   }, async ({ page }) => {
     const signUp = page.getByRole(...named("link", LOGIN_COPY.signUpLink));

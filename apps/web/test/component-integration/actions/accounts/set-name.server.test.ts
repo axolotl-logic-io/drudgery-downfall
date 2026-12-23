@@ -1,5 +1,5 @@
 import { describe, expect, test } from "vitest";
-import { setNameAction } from "@/actions/features/accounts/profile.ts";
+import { setNameAction } from "@/actions/features/accounts/profile-actions.ts";
 import { ACCOUNT_COPY } from "@/copy/features/accounts/account.ts";
 import {
   findUserByEmail,
@@ -9,7 +9,7 @@ import { formOf } from "../../test-database/form-test-kit.ts";
 import { signIn } from "../../test-database/session-test-kit.ts";
 
 describe("set name", () => {
-  test("use_case_set_name", async () => {
+  test("a name is saved trimmed for the signed-in user alone, and an invalid or empty one is refused", async () => {
     const user = await testUser();
     const other = await testUser();
     await signIn(user);
@@ -43,6 +43,17 @@ describe("set name", () => {
     });
     await expect(findUserByEmail(user.email)).resolves.toMatchObject({
       name: "Mabel",
+    });
+  });
+
+  test("a form without a name is refused, not thrown", async () => {
+    await signIn(await testUser());
+
+    await expect(
+      setNameAction({ kind: "idle" }, new FormData()),
+    ).resolves.toStrictEqual({
+      kind: "invalid",
+      message: ACCOUNT_COPY.nameRequired,
     });
   });
 });

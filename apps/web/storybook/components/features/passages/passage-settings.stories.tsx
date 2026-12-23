@@ -30,7 +30,7 @@ const ESSAY_PASSAGE_ID = PASSAGE_ID.parse(
   "00000000-0000-4000-8000-000000000412",
 );
 const ZOTERO_PASSAGE: ZoteroPassage = {
-  list: {
+  passage: {
     id: PASSAGE_ID.parse("00000000-0000-4000-8000-000000000413"),
     name: "Primary Sources",
     type: "zotero-collection",
@@ -73,9 +73,9 @@ const meta = preview.meta({
 
 export const ListPassage = meta.story({
   args: {
-    questId: THESIS_GRIMOIRE_ID,
-    list: TASKS_PASSAGE,
-    quests: MOVE_GRIMOIRES,
+    grimoireId: THESIS_GRIMOIRE_ID,
+    passage: TASKS_PASSAGE,
+    grimoires: MOVE_GRIMOIRES,
     count: 5,
   },
 });
@@ -83,9 +83,9 @@ export const ListPassage = meta.story({
 // The settings open on the passage's schedules.
 export const Schedules = meta.story({
   args: {
-    questId: THESIS_GRIMOIRE_ID,
-    list: TASKS_PASSAGE,
-    quests: MOVE_GRIMOIRES,
+    grimoireId: THESIS_GRIMOIRE_ID,
+    passage: TASKS_PASSAGE,
+    grimoires: MOVE_GRIMOIRES,
     count: 5,
   },
   beforeEach: (): void => {
@@ -107,7 +107,7 @@ export const Schedules = meta.story({
 export const EssayPassage = meta.story({
   args: {
     essay: {
-      questId: THESIS_GRIMOIRE_ID,
+      grimoireId: THESIS_GRIMOIRE_ID,
       essayId: ESSAY_PASSAGE_ID,
     },
     title: "Chapter Two Draft",
@@ -117,7 +117,7 @@ export const EssayPassage = meta.story({
 
 export const ZoteroList = meta.story({
   args: {
-    questId: THESIS_GRIMOIRE_ID,
+    grimoireId: THESIS_GRIMOIRE_ID,
     zotero: ZOTERO_PASSAGE,
   },
 });

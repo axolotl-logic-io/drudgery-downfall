@@ -1,2 +1,4 @@
 // The fragment for direct links to Profile's experience card.
-export const EXPERIENCE_ID = "experience";
+const EXPERIENCE_ID = "experience";
+
+export { EXPERIENCE_ID };

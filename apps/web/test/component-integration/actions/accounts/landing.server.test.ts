@@ -1,5 +1,5 @@
 import { describe, expect, test } from "vitest";
-import { continueSignInAction } from "@/actions/features/accounts/continue-sign-in.ts";
+import { continueSignInAction } from "@/actions/features/accounts/continue-sign-in-action.ts";
 import { HOME_PATH } from "@/constants/shared/routes.ts";
 import { currentUser } from "@/server/features/accounts/current-user.ts";
 import { newToken } from "@/server/features/accounts/emailed-link.ts";
@@ -25,10 +25,10 @@ describe("sign-in landing destination", () => {
     expect((await currentUser())?.id).toBe(user.id);
   });
 
-  test("preserves an explicit return to an authorized quest", async () => {
+  test("preserves an explicit return to an authorized grimoire", async () => {
     const user = await testUser();
-    const quest = await testData(user).quest();
-    const destination = `/grimoires/${quest.id}`;
+    const grimoire = await testData(user).grimoire();
+    const destination = `/grimoires/${grimoire.id}`;
     const form = formOf({
       token: await emailedLoginToken(user),
       next: destination,

@@ -11,7 +11,7 @@ import {
 } from "../../support/zotero/zotero-test-kit.ts";
 import { testEssay } from "./essay-test-kit.ts";
 
-// An essay in a quest whose Zotero List has a book by Austen and one by
+// An essay in a grimoire whose Zotero List has a book by Austen and one by
 // Morrison.
 async function essayWithReferences(): Promise<{
   readonly owner: User;
@@ -20,13 +20,13 @@ async function essayWithReferences(): Promise<{
   readonly morrison: CitationReference;
 }> {
   const owner = await testUser();
-  const { questId } = await zoteroGrimoire(owner, {
+  const { grimoireId } = await zoteroGrimoire(owner, {
     items: [
       { bib: bookBib("Austen, Jane", "Emma"), citation: "(Austen)" },
       { bib: bookBib("Morrison, Toni", "Beloved"), citation: "(Morrison)" },
     ],
   });
-  const address = await testEssay(owner.id, questId, "River records");
+  const address = await testEssay(owner.id, grimoireId, "River records");
   const editor = await readParagraphEditor(owner.id, address, {});
   const references = (editor?.collections ?? []).flatMap((each) => [
     ...each.references,

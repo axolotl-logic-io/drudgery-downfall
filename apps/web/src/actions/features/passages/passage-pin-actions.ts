@@ -2,6 +2,7 @@
 
 import { z } from "zod";
 import { pinAction } from "@/actions/shared/pin-action.ts";
+import { PASSAGES_COPY } from "@/copy/features/passages/passages.ts";
 import {
   PASSAGE_ID,
   type PassageId,
@@ -16,20 +17,25 @@ import {
 } from "@/server/features/passages/passage-pin-writes.ts";
 
 const REQUEST = z.object({
-  questId: GRIMOIRE_ID,
+  grimoireId: GRIMOIRE_ID,
   change: pinChange<PassageId>(PASSAGE_ID),
 });
 
-// Pins, unpins or moves one of the quest's lists, for everyone in the quest.
+// Pins, unpins or moves one of the grimoire's passages, for everyone in the
+// grimoire.
 async function changePassagePinAction(request: unknown): Promise<ActionResult> {
   const user = await requireUser();
-  const { questId, change } = REQUEST.parse(request);
+  const input = REQUEST.safeParse(request);
+  if (!input.success) {
+    return { kind: "problem", text: PASSAGES_COPY.invalidChange };
+  }
+  const { grimoireId, change } = input.data;
   return await pinAction(() => {
     if (change.kind === "pin") {
-      return pinPassage(user.id, questId, change.id, change.pinned);
+      return pinPassage(user.id, grimoireId, change.id, change.pinned);
     }
-    const { id: listId, target, edge } = change;
-    return placePinnedPassage(user.id, questId, { listId, target, edge });
+    const { id: passageId, target, edge } = change;
+    return placePinnedPassage(user.id, grimoireId, { passageId, target, edge });
   });
 }
 

@@ -32,8 +32,8 @@ async function readShell(user: UserId): Promise<Shell> {
       {},
       SCHEDULES_COLUMN,
     );
-    const { activity, questIds, secondsLeft } = replay;
-    keepRead(user, questIds, { secondsLeft });
+    const { activity, grimoireIds, secondsLeft } = replay;
+    keepRead(user, grimoireIds, { secondsLeft });
     return { activity, schedules };
   });
 }

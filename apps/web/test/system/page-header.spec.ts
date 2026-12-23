@@ -2,12 +2,12 @@
 // App Router keeps a page the user left mounted but hidden.
 
 import { expect } from "@playwright/test";
-import { GRIMOIRE_OVERVIEW_COPY } from "@/copy/features/grimoires/grimoire-overview.ts";
 import { TIMER_COPY } from "@/copy/features/timer/timer.ts";
 import { readCurrentTimer } from "@/server/features/timer/current-timer-reads.ts";
 import { sharedTimerPath } from "@/util/features/timer/shared-timer-path.ts";
 import { activeTimer } from "@/util/features/timer/sprints.ts";
 import { grimoirePanel } from "../support/parts/grimoire-panel/playwright.ts";
+import { timerPanel } from "../support/parts/timer-panel/playwright.ts";
 import { test } from "../support/playwright/fixtures.ts";
 import { logIn } from "../support/playwright/log-in.ts";
 import { named } from "../support/stable/named.ts";
@@ -15,30 +15,26 @@ import { click, open, select } from "../support/stable/playwright.ts";
 
 import { requireTestCondition } from "../support/test-condition.ts";
 
-// Wide enough that a quest's panel docks beside the page.
+// Wide enough that a grimoire's panel docks beside the page.
 const WIDE_SCREEN = { width: 1280, height: 720 };
 
-test.describe("use_case_current_timer", () => {
-  test("a quest, the right panel on Home, and an open Focus URL use the account timer", async ({
+test.describe("the account's current timer", () => {
+  test("a timer started in a grimoire's panel shows at an open Focus URL and in the Timer panel on Home", async ({
     account,
     page,
     newDevice,
     testData,
   }) => {
     await page.setViewportSize(WIDE_SCREEN);
-    const quest = await testData.quest("Garden");
+    const grimoire = await testData.grimoire("Garden");
     const focus = await (await newDevice()).newPage();
     const focusLink = `${sharedTimerPath(account.id)}?mode=focus`;
     await logIn(focus, account, focusLink);
-    const focusPanel = focus.getByRole(
-      ...named("dialog", TIMER_COPY.panelLabel),
-    );
+    const focusPanel = timerPanel.dialog(focus);
     await expect(focusPanel).toBeHidden();
 
-    await logIn(page, account, `/grimoires/${quest.id}`);
-    const panel = page.getByRole(
-      ...named("dialog", GRIMOIRE_OVERVIEW_COPY.panel.label),
-    );
+    await logIn(page, account, `/grimoires/${grimoire.id}`);
+    const panel = grimoirePanel.dialog(page);
     await expect(panel).toBeHidden();
     await grimoirePanel.open(page);
     await expect(panel.getByRole("tablist")).toHaveCount(0);
@@ -57,7 +53,7 @@ test.describe("use_case_current_timer", () => {
     await focus.evaluate(() =>
       document.dispatchEvent(new Event("visibilitychange")),
     );
-    await click(focus.getByRole(...named("button", TIMER_COPY.openPanel)));
+    await timerPanel.open(focus);
     await expect(
       focusPanel.getByRole(...named("combobox", TIMER_COPY.workLabel)),
     ).toHaveValue("25");
@@ -70,9 +66,9 @@ test.describe("use_case_current_timer", () => {
     await expect(focus).toHaveURL(focusLink);
 
     await open(page, "/");
-    const homePanel = page.getByRole(...named("dialog", TIMER_COPY.panelLabel));
+    const homePanel = timerPanel.dialog(page);
     await expect(homePanel).toBeHidden();
-    await click(page.getByRole(...named("button", TIMER_COPY.openPanel)));
+    await timerPanel.open(page);
     await expect(homePanel.getByRole("tablist")).toHaveCount(0);
     await expect(
       homePanel.getByRole(...named("combobox", TIMER_COPY.workLabel)),

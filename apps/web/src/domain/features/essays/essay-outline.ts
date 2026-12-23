@@ -1,4 +1,5 @@
 import type { NodeId, OutlineNode } from "@/domain/features/essays/outline.ts";
+import type { RefusedEssayWrite } from "@/domain/features/essays/refused-essay-write.ts";
 
 // An essay's visible outline, with the paragraphs' previews and word goal.
 interface EssayOutline {
@@ -17,4 +18,8 @@ type OutlineResult =
     }
   | { readonly kind: "unavailable" | "destination" | "cycle" };
 
-export type { EssayOutline, OutlineResult };
+// What the action for an outline change answers: the result, or the written
+// reason that the change never reached the outline.
+type OutlineAnswer = OutlineResult | RefusedEssayWrite;
+
+export type { EssayOutline, OutlineAnswer, OutlineResult };

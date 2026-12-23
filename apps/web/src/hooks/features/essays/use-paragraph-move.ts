@@ -1,6 +1,7 @@
+import { unstable_rethrow } from "next/navigation";
 import { type RefObject, useCallback, useRef, useState } from "react";
 import { changeOutlineAction } from "@/actions/features/essays/essay-actions.ts";
-import { OUTLINE_PROBLEMS } from "@/components/features/essays/outline-view.ts";
+import { outlineProblem } from "@/components/features/essays/outline-view.ts";
 import { ESSAY_COPY as COPY } from "@/copy/features/essays/essay.ts";
 import type { EssayAddress } from "@/domain/features/essays/essay-address.ts";
 import type { OutlineChange } from "@/domain/features/essays/outline.ts";
@@ -12,7 +13,7 @@ interface ParagraphMove {
   readonly moveRef: RefObject<HTMLButtonElement | null>;
   readonly openMove: () => void;
   readonly moving: boolean;
-  readonly moveProblem: string;
+  readonly moveProblem: string | undefined;
   readonly closeMove: () => void;
   readonly restoreMoveFocus: () => boolean;
   readonly submitMove: (change: OutlineChange) => void;
@@ -24,12 +25,12 @@ function useParagraphMove(
   { busy, startSave }: Pick<ParagraphDraft, "busy" | "startSave">,
 ): ParagraphMove {
   const [moving, setMoving] = useState(false);
-  const [moveProblem, setMoveProblem] = useState("");
+  const [moveProblem, setMoveProblem] = useState<string>();
   const moveRef = useRef<HTMLButtonElement>(null);
   // The Move button is disabled until the move ends, so focus returns then.
   const focusNext = useNextFocus(!busy);
   function openMove(): void {
-    setMoveProblem("");
+    setMoveProblem(undefined);
     setMoving(true);
   }
   function closeMove(): void {
@@ -45,18 +46,19 @@ function useParagraphMove(
     if (busy) {
       return;
     }
-    setMoveProblem("");
+    setMoveProblem(undefined);
     show(undefined);
     startSave(async () => {
       let result: Awaited<ReturnType<typeof changeOutlineAction>>;
       try {
         result = await changeOutlineAction({ ...address, change });
-      } catch {
+      } catch (error) {
+        unstable_rethrow(error);
         setMoveProblem(COPY.failed);
         return;
       }
       if (result.kind !== "saved") {
-        setMoveProblem(OUTLINE_PROBLEMS[result.kind]);
+        setMoveProblem(outlineProblem(result));
         return;
       }
       focusNext(() => moveRef.current);

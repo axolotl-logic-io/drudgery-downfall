@@ -20,15 +20,14 @@ async function submit({
 // The form that adds a schedule to a passage, or edits one.
 const meta = preview.meta({
   component: ScheduleForm,
-  tags: ["autodocs"],
   args: {
     schedule: undefined,
     count: 0,
-    pending: false,
+    busy: false,
     problem: undefined,
-    save,
-    refuse,
-    cancel: fn(),
+    onSave: save,
+    onProblem: refuse,
+    onCancel: fn(),
   },
 });
 
@@ -38,7 +37,7 @@ export const EditSchedule = meta.story({
   args: { schedule: SCHEDULES[0], count: SCHEDULES.length },
 });
 
-export const Saving = meta.story({ args: { pending: true } });
+export const Saving = meta.story({ args: { busy: true } });
 
 export const Problem = meta.story({
   args: { problem: SCHEDULES_COPY.problems.times },

@@ -20,7 +20,7 @@ function timerOf(row: unknown): CurrentTimer {
 async function readCurrentTimer(user: UserId): Promise<CurrentTimer> {
   "use cache";
   keepOwnRead(user, "timer");
-  return await withAppErrors("read timer", async () => {
+  return await withAppErrors("readCurrentTimer", async () => {
     const [row] = await getDb()
       .select({
         revision: accountTimers.revision,

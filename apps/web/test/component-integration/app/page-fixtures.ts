@@ -1,4 +1,4 @@
-// Stored quests for the page tests, shaped as the quest reads return
+// Stored grimoires for the page tests, shaped as the grimoire reads return
 // them, with fixed canonical UUID ids from the id fixtures.
 
 import type { Grimoire } from "@/domain/features/grimoires/grimoire.ts";

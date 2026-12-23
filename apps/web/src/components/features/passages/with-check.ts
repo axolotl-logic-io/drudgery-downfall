@@ -4,15 +4,15 @@ interface Checkable {
 }
 
 // The tasks with one of them checked off or unchecked.
-function withCheck<Item extends Checkable>(
-  items: readonly Item[],
+function withCheck<Task extends Checkable>(
+  tasks: readonly Task[],
   { id, checkedOff }: Checkable,
-): readonly Item[] {
-  return items.map((item) => {
-    if (item.id === id) {
-      return { ...item, checkedOff };
+): readonly Task[] {
+  return tasks.map((task) => {
+    if (task.id === id) {
+      return { ...task, checkedOff };
     }
-    return item;
+    return task;
   });
 }
 

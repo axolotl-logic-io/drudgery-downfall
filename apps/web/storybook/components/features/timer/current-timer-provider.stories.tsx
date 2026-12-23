@@ -17,7 +17,6 @@ const CURRENT: CurrentTimer = {
 // The provider that gives the current account's timer to the timer panel below it.
 const meta = preview.meta({
   component: CurrentTimerProvider,
-  tags: ["autodocs"],
 });
 
 export const AccountTimer = meta.story({

@@ -11,7 +11,6 @@ const HIT_POINTS_LEFT = 9.5;
 // points.
 const meta = preview.meta({
   component: FightStatSheet,
-  tags: ["autodocs"],
   args: { monster: TROGLODYTE },
 });
 

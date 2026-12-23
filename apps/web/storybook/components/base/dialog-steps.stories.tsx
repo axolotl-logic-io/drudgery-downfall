@@ -53,7 +53,6 @@ function stepDialog(current: number, step: JSX.Element): JSX.Element {
 // A dialog that moves through steps, with each step's choices and footer.
 const meta = preview.meta({
   component: StepDialog,
-  tags: ["autodocs"],
 });
 
 export const StepKind = meta.story({

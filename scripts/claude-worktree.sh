@@ -1,18 +1,19 @@
 #!/usr/bin/env bash
-
-set -e
+# Starts Claude Code in a new worktree of its own:
+#
+#   scripts/claude-worktree.sh
+#
+# Makes a branch, named with three random dictionary words, from the commit
+# checked out here, merges the latest main into it, and sets up its worktree in
+# ~/workspace/.worktrees/.
+# Setup migrates the development database, which every checkout shares, and
+# empties it if it has a migration that main lacks.
+set -euo pipefail
 
 DICT_PATH=/usr/share/dict/words
 
-function random_word() {
-    cat "$DICT_PATH" | shuf -n 1
-}
-
-function random_id() {
-    echo "$(random_word)-$(random_word)-$(random_word)"
-}
-
-BRANCH_NAME="worktree/$(random_id)"
+words="$(shuf -n 3 "$DICT_PATH" | paste -s -d - -)"
+BRANCH_NAME="worktree/$words"
 WORKTREE_PATH="$HOME/workspace/.worktrees/$BRANCH_NAME"
 
 git fetch origin

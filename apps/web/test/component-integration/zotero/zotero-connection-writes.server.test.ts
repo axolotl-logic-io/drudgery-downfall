@@ -16,6 +16,8 @@ import {
 import { AppError } from "@/util/shared/app-error.ts";
 import { requireTestCondition } from "../../support/test-condition.ts";
 import { testUser } from "../../support/test-database/user-test-kit.ts";
+import { spyOnErrorLog } from "../errors/error-log-test-kit.ts";
+import { withOtherSessionSecret } from "./zotero-sync-test-kit.ts";
 
 // The user's API key as the database keeps it.
 async function sealedKeyOf(owner: UserId): Promise<string> {
@@ -65,6 +67,39 @@ describe("stored Zotero credentials", () => {
       endZoteroConnection(owner, await sealedKeyOf(owner)),
     ).resolves.toBe("ended");
     await expect(readZoteroKey(owner)).resolves.toBeUndefined();
+  });
+
+  test("connecting again replaces a key that can't be opened, and logs that it was not revoked", async () => {
+    const { id: owner } = await testUser();
+    const access = { zoteroUserId: "123", username: "reader" };
+    const earlierKey = "earlier-key";
+    const apiKey = "current-key";
+    await withOtherSessionSecret(() =>
+      saveZoteroConnection(owner, earlierKey, access),
+    );
+    const earlierSealedKey = await sealedKeyOf(owner);
+    const log = spyOnErrorLog();
+    try {
+      await expect(readZoteroKey(owner)).resolves.toBeUndefined();
+      await expect(
+        saveZoteroConnection(owner, apiKey, access),
+      ).resolves.toBeUndefined();
+
+      expect(log).toHaveBeenLastCalledWith(
+        "[zotero-error] key-not-revoked in saveZoteroConnection",
+        expect.stringContaining("ZoteroSecretError"),
+      );
+
+      const logged = JSON.stringify(log.mock.calls);
+
+      expect(logged).not.toContain(earlierKey);
+      expect(logged).not.toContain(apiKey);
+      expect(logged).not.toContain(earlierSealedKey);
+    } finally {
+      log.mockRestore();
+    }
+
+    await expect(readZoteroKey(owner)).resolves.toMatchObject({ apiKey });
   });
 
   test("temporarily stores an encrypted OAuth secret and prunes expired requests", async () => {

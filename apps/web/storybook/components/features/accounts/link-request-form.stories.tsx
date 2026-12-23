@@ -26,7 +26,6 @@ function sendLink(
 
 const meta = preview.meta({
   component: LinkRequestForm,
-  tags: ["autodocs"],
   args: {
     action: fn(sendLink),
     words: {

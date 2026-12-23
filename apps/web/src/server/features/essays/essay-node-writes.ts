@@ -101,7 +101,7 @@ async function writeOutline<T extends { readonly kind: string }>(
     },
   );
   if (result.kind === "saved") {
-    expireReads({ accounts: [user], quests: [address.questId] });
+    expireReads({ accounts: [user], grimoires: [address.grimoireId] });
   }
   return result;
 }

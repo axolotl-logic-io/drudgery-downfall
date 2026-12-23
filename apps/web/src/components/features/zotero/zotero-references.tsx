@@ -2,6 +2,7 @@
 
 import {
   type JSX,
+  type ReactNode,
   type Ref,
   useCallback,
   useEffect,
@@ -18,6 +19,12 @@ import {
   PassageEmpty,
   PassageSection,
 } from "@/components/features/passages/passage-heading.tsx";
+import { REFERENCE_LIST } from "@/components/features/zotero/reference-classes.ts";
+import { ReferenceRow } from "@/components/features/zotero/reference-row.tsx";
+import {
+  referencesInView,
+  splitReferences,
+} from "@/components/features/zotero/reference-view.ts";
 import { PASSAGES_COPY } from "@/copy/features/passages/passages.ts";
 import { ZOTERO_COPY } from "@/copy/features/zotero/zotero.ts";
 import type { PassageId } from "@/domain/features/passages/passage.ts";
@@ -25,9 +32,6 @@ import type { ReferenceChange } from "@/domain/features/zotero/zotero.ts";
 import type { ZoteroReference } from "@/domain/features/zotero/zotero-passage.ts";
 import type { GrimoireId } from "@/domain/shared/ids.ts";
 import { useRequest } from "@/hooks/shared/use-request.ts";
-import { REFERENCE_LIST } from "./reference-classes.ts";
-import { ReferenceRow } from "./reference-row.tsx";
-import { referencesInView, splitReferences } from "./reference-view.ts";
 
 const COPY: typeof ZOTERO_COPY.list = ZOTERO_COPY.list;
 const FILTERS_COPY: typeof ZOTERO_COPY.filters = ZOTERO_COPY.filters;
@@ -61,14 +65,14 @@ function FilterStatus({
   );
 }
 
-// A Zotero List passage's references in the list's order, narrowed by
-// the search and the filter, with the buried ones under Buried. Everyone
-// in the quest may reorder the others while nothing narrows them, bury and
-// unbury them, and mark them when the list is checkable. All of that stays
-// in Drudgery's Downfall.
+// A Zotero List passage's references in the passage's order, narrowed by the
+// search and the filter, with the buried ones under Buried. Everyone in the
+// grimoire may reorder the others while nothing narrows them, bury and unbury
+// them, and mark them when the passage is checkable. All of that stays in
+// Drudgery's Downfall.
 function ZoteroReferences({
-  questId,
-  listId,
+  grimoireId,
+  passageId,
   label,
   references,
   showChange,
@@ -77,8 +81,8 @@ function ZoteroReferences({
   hideChecked,
   onClearFilter,
 }: {
-  readonly questId: GrimoireId;
-  readonly listId: PassageId;
+  readonly grimoireId: GrimoireId;
+  readonly passageId: PassageId;
   readonly label: string;
   readonly references: readonly ZoteroReference[];
   readonly showChange: (change: ReferenceChange) => void;
@@ -107,12 +111,12 @@ function ZoteroReferences({
   const save = useCallback(
     (change: ReferenceChange): Promise<boolean> =>
       request(
-        () => changeZoteroReferenceAction(questId, listId, change),
+        () => changeZoteroReferenceAction(grimoireId, passageId, change),
         () => {
           showChange(change);
         },
       ),
-    [listId, questId, request, showChange],
+    [passageId, grimoireId, request, showChange],
   );
   function edit(change: ReferenceChange): void {
     if (change.kind === "bury") {
@@ -132,11 +136,16 @@ function ZoteroReferences({
     [save],
   );
   const { searched, inView, open, buried } = view;
+  let noMatch: ReactNode;
+  if (searched.length === 0 && search.trim() !== "") {
+    noMatch = <PassageEmpty>{COPY.noMatch(search.trim())}</PassageEmpty>;
+  }
   // Moving a reference among some of them would leave the hidden ones out
   // of place, so the references reorder only while nothing narrows them.
   const onMove: typeof move | undefined =
     search.trim() !== "" || hideChecked ? undefined : move;
-  // Wait for the reference's move to commit so the closing menu has released focus.
+  // Wait for the reference's move to commit so the closing menu has released
+  // focus.
   const readyFocus: typeof requestedFocus =
     requestedFocus !== undefined &&
     references.some(
@@ -160,7 +169,7 @@ function ZoteroReferences({
         reference={reference}
         checkable={checkable}
         actionsRef={actionsRef}
-        onEdit={edit}
+        onSave={edit}
       />
     );
   }
@@ -180,9 +189,11 @@ function ZoteroReferences({
           {open.map(row)}
         </ReorderableList>
       )}
-      {searched.length === 0 && search.trim() !== "" && (
-        <PassageEmpty>{COPY.noMatch(search.trim())}</PassageEmpty>
-      )}
+      {/* The region stays mounted while a search finds references, so a
+          screen reader hears when one finds none. */}
+      <div role="status" className="empty:sr-only">
+        {noMatch}
+      </div>
       {inView.length === 0 && searched.length > 0 && (
         <PassageEmpty>{FILTERS_COPY.noMatch}</PassageEmpty>
       )}

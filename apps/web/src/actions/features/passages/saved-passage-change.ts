@@ -5,13 +5,16 @@ import type {
 
 // A saved change to a passage's tasks, with the request that reverses it.
 function savedPassageChange(
-  { questId, listId }: Pick<PassageHistoryRequest, "questId" | "listId">,
+  {
+    grimoireId,
+    passageId,
+  }: Pick<PassageHistoryRequest, "grimoireId" | "passageId">,
   version: number,
   kind: PassageHistoryRequest["change"]["kind"] = "undo",
 ): SavedPassageChange {
   return {
     kind: "saved",
-    historyRequest: { questId, listId, change: { kind, version } },
+    historyRequest: { grimoireId, passageId, change: { kind, version } },
   };
 }
 

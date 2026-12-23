@@ -1,8 +1,9 @@
 import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
 import { userEvent } from "vitest/browser";
 import { saveEssayNoteAction } from "@/actions/features/essays/essay-actions.ts";
+import { MS_PER_SECOND } from "@/constants/shared/time.ts";
 import { ESSAY_COPY } from "@/copy/features/essays/essay.ts";
-import { GRIMOIRE_PANEL_COPY } from "@/copy/features/grimoires/grimoire-sidebar.ts";
+import { GRIMOIRE_PANEL_COPY } from "@/copy/features/grimoires/grimoire-panel.ts";
 import { TIMER_COPY } from "@/copy/features/timer/timer.ts";
 import { essayExportPath } from "@/util/features/essays/essay-path.ts";
 import { grimoirePanel } from "../../../../support/parts/grimoire-panel/browser.ts";
@@ -13,7 +14,7 @@ import {
   setViewport,
 } from "../../../../support/stable/browser.ts";
 import { named } from "../../../../support/stable/named.ts";
-import { mockEssayPage } from "../../../grimoires/grimoire-page-mock.ts";
+import { mockEssayPage } from "../../../grimoires/grimoire-page-test-kit.ts";
 import { applyTheme } from "../../../themes/theme-test-kit.ts";
 import { FOX_GRIMOIRE } from "../../page-fixtures.ts";
 import {
@@ -24,7 +25,7 @@ import {
 
 vi.mock(
   import("@/server/features/accounts/current-user.ts"),
-  () => import("../../../auth/current-user-test-kit.ts"),
+  () => import("../../../accounts/current-user-test-kit.ts"),
 );
 vi.mock(
   import("@/server/features/experience/experience-reads.ts"),
@@ -32,31 +33,30 @@ vi.mock(
 );
 vi.mock(
   import("next/navigation"),
-  () => import("../../../components/router-test-kit.ts"),
+  () => import("../../../../support/router-test-kit.ts"),
 );
 vi.mock(import("next/server"), () => ({
   connection: (): Promise<void> => Promise.resolve(),
 }));
 
-const ONE_SECOND_MS = 1000;
 const CHOSEN_BREAK_MINUTES = 15;
 const TODAY = "2026-11-18";
 
 const MINUTES_AND_SECONDS: string = String.raw`\d+:\d{2}`;
-// The pinned time left while the quest's Timer runs its first work.
+// The pinned time left while the grimoire's Timer runs its first work.
 const TIME_LEFT = new RegExp(
   `^${GRIMOIRE_PANEL_COPY.timeLeft(TIMER_COPY.phase("work"), MINUTES_AND_SECONDS)}$`,
   "u",
 );
 
-describe("quest Overview", () => {
+describe("grimoire Overview", () => {
   beforeEach(setUpGrimoirePage);
 
   afterEach(async () => {
     await setViewport(LAPTOP_VIEWPORT);
   });
 
-  test("use_case_grimoire_panel", {
+  test("the grimoire panel starts closed and opens from its button", {
     tags: ["discoverability"],
   }, async () => {
     await openGrimoirePage();
@@ -69,7 +69,9 @@ describe("quest Overview", () => {
     await expect.element(panel).toBeVisible();
   });
 
-  test("use_case_essay_tools", { tags: ["navigation-context"] }, async () => {
+  test("the grimoire panel shows an essay's word count, daily totals and export link, and reopens on the last tab used", {
+    tags: ["navigation-context"],
+  }, async () => {
     await setViewport(NARROWEST_VIEWPORT);
     // A day before the ones in the table counts toward the total.
     mockEssayPage(PASSAGE, {
@@ -101,7 +103,7 @@ describe("quest Overview", () => {
       .element(panel.getByRole(...named("link", ESSAY_COPY.export)))
       .toHaveAttribute(
         "href",
-        essayExportPath({ questId: FOX_GRIMOIRE.id, essayId: PASSAGE.id }),
+        essayExportPath({ grimoireId: FOX_GRIMOIRE.id, essayId: PASSAGE.id }),
       );
 
     await timer.click();
@@ -124,7 +126,9 @@ describe("quest Overview", () => {
     await expect.element(timer).toBeVisible();
   });
 
-  test("use_case_note_essay", { tags: ["navigation-context"] }, async () => {
+  test("the Notes tab shows an essay's notes, saves a new one, opens one to edit and removes one", {
+    tags: ["navigation-context"],
+  }, async () => {
     const note = {
       id: "0b9f8a52-6f39-4c1e-9d55-0c5a2f1c7e41",
       text: "Find the Allen figures",
@@ -134,7 +138,7 @@ describe("quest Overview", () => {
     const save = vi
       .mocked(saveEssayNoteAction)
       .mockResolvedValue({ kind: "saved" });
-    const address = { questId: FOX_GRIMOIRE.id, essayId: PASSAGE.id };
+    const address = { grimoireId: FOX_GRIMOIRE.id, essayId: PASSAGE.id };
     await openGrimoirePage(PASSAGE.id);
     const panel = grimoirePanel.dialog();
     await grimoirePanel.open();
@@ -156,14 +160,18 @@ describe("quest Overview", () => {
       text: "Ask about 1801",
     });
 
-    await notes.getByRole(...named("button", ESSAY_COPY.notes.edit)).click();
+    await notes
+      .getByRole(...named("button", ESSAY_COPY.notes.editNote(note.text)))
+      .click();
 
     await expect
       .element(panel.getByRole(...named("textbox", ESSAY_COPY.notes.field)))
       .toHaveValue(note.text);
 
     await panel.getByRole(...named("button", ESSAY_COPY.notes.cancel)).click();
-    await notes.getByRole(...named("button", ESSAY_COPY.notes.delete)).click();
+    await notes
+      .getByRole(...named("button", ESSAY_COPY.notes.removeNote(note.text)))
+      .click();
 
     expect(save).toHaveBeenLastCalledWith({
       ...address,
@@ -172,11 +180,11 @@ describe("quest Overview", () => {
     });
   });
 
-  describe("use_case_timer_grimoire_panel", () => {
+  describe("the Timer in the grimoire panel", () => {
     beforeEach(async () => {
       // The side panel slide tests cover motion with real pointer input.
       await reduceMotion();
-      applyTheme("espresso-leather");
+      applyTheme("dark");
     });
 
     afterEach(async () => {
@@ -223,8 +231,8 @@ describe("quest Overview", () => {
       await expect.element(expand).toHaveFocus();
       expect(expand.element()).toHaveAttribute("aria-expanded", "false");
 
-      clock.mockReturnValue(startedAt + ONE_SECOND_MS);
-      await vi.advanceTimersByTimeAsync(ONE_SECOND_MS);
+      clock.mockReturnValue(startedAt + MS_PER_SECOND);
+      await vi.advanceTimersByTimeAsync(MS_PER_SECOND);
       await userEvent.keyboard("{Enter}");
 
       await expect.element(countdown).toHaveTextContent("24:59");

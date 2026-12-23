@@ -5,7 +5,7 @@ import { readAccess } from "@/server/features/zotero/api/zotero-oauth.ts";
 import { saveZoteroConnection } from "@/server/features/zotero/zotero-connection-writes.ts";
 import { readZoteroOrigins } from "@/server/shared/env.ts";
 import { processSetting } from "../../../../scripts/node-environment.ts";
-import { newPassageKindName } from "../support/parts/new-list/names.ts";
+import { newPassageKindName } from "../support/parts/new-passage/names.ts";
 import { test } from "../support/playwright/fixtures.ts";
 import { logIn } from "../support/playwright/log-in.ts";
 import { containing, named } from "../support/stable/named.ts";
@@ -28,7 +28,7 @@ test.describe("collection import from the Zotero Web API", () => {
         collection !== "" &&
         reference !== undefined &&
         reference !== "",
-      "Set PB_ZOTERO_TEST_KEY, PB_ZOTERO_TEST_COLLECTION and PB_ZOTERO_TEST_REFERENCE.",
+      "Set DRUDGERY_DOWNFALL_ZOTERO_TEST_KEY, DRUDGERY_DOWNFALL_ZOTERO_TEST_COLLECTION and DRUDGERY_DOWNFALL_ZOTERO_TEST_REFERENCE.",
     );
     requireTestCondition(
       readZoteroOrigins().api === "https://api.zotero.org",
@@ -37,8 +37,8 @@ test.describe("collection import from the Zotero Web API", () => {
 
     const access = await readAccess(key);
     await saveZoteroConnection(account.id, key, access);
-    const quest = await testData.quest("Reading");
-    await logIn(page, account, `/grimoires/${quest.id}`);
+    const grimoire = await testData.grimoire("Reading");
+    await logIn(page, account, `/grimoires/${grimoire.id}`);
     await click(
       page.getByRole(
         ...named("button", GRIMOIRE_OVERVIEW_COPY.allPassages.newPassage),

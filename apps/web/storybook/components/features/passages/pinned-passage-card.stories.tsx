@@ -5,10 +5,9 @@ import preview from "../../../../.storybook/preview.tsx";
 
 const meta = preview.meta({
   component: PinnedPassageCard,
-  tags: ["autodocs"],
   args: {
     href: "/grimoires",
-    list: {
+    passage: {
       id: PASSAGE_ID.parse("00000000-0000-4000-8000-000000000901"),
       name: "Field Tasks",
       type: "task",

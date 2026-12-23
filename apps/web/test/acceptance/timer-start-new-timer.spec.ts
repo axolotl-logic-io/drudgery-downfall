@@ -3,7 +3,7 @@ import { TIMER_COPY } from "@/copy/features/timer/timer.ts";
 import { test } from "../support/playwright/fixtures.ts";
 import { open } from "../support/stable/playwright.ts";
 
-test.describe("use_case_timer_return_to_setup", () => {
+test.describe("old Timer addresses", () => {
   test("an old setup link opens the Timer page", {
     tag: "@navigation-context",
   }, async ({ page }) => {

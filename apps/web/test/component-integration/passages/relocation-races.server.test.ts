@@ -1,5 +1,5 @@
 // Changes that meet a passage's move, its new kind, a new order or a split.
-// Both wait for the quest, and the later one acts on what the first saved.
+// Both wait for the grimoire, and the later one acts on what the first saved.
 import { eq } from "drizzle-orm";
 import { describe, expect, test } from "vitest";
 import type { NamedPassageSettings } from "@/domain/features/passages/passage.ts";
@@ -15,11 +15,11 @@ import {
   inTurn,
   lockGrimoire,
 } from "../../support/test-database/lock-test-kit.ts";
-import { counts, itemsOf } from "./relocation-test-kit.ts";
+import { counts, tasksOf } from "./relocation-test-kit.ts";
 import { twoGrimoires } from "./two-grimoires-test-kit.ts";
 
 describe("a task added just before its passage", () => {
-  test("moves goes with it, and takes a number of the new quest", async () => {
+  test("moves goes with it, and takes a number of the new grimoire", async () => {
     const { owner, origin, destination, tasks, task } = await twoGrimoires();
 
     await expect(
@@ -35,17 +35,17 @@ describe("a task added just before its passage", () => {
             owner.id,
             origin.id,
             { name: "Trips", type: "task" },
-            { listId: tasks.id, destination: destination.id },
+            { passageId: tasks.id, destination: destination.id },
           ),
       ),
     ).resolves.toMatchObject([
-      { value: { result: "saved" } },
+      { value: { kind: "saved" } },
       { value: { id: tasks.id, name: "Trips" } },
     ]);
 
-    await expect(itemsOf(tasks)).resolves.toMatchObject([
-      { id: task.id, questId: destination.id, taskNumber: 1 },
-      { text: "Run", questId: destination.id, taskNumber: 2 },
+    await expect(tasksOf(tasks)).resolves.toMatchObject([
+      { id: task.id, grimoireId: destination.id, taskNumber: 1 },
+      { text: "Run", grimoireId: destination.id, taskNumber: 2 },
     ]);
   });
 
@@ -61,14 +61,15 @@ describe("a task added just before its passage", () => {
             kind: "add",
             text: "Run",
           }),
-        () => savePassage(owner.id, origin.id, settings, { listId: tasks.id }),
+        () =>
+          savePassage(owner.id, origin.id, settings, { passageId: tasks.id }),
       ),
     ).resolves.toMatchObject([
-      { value: { result: "saved" } },
+      { value: { kind: "saved" } },
       { value: settings },
     ]);
 
-    await expect(itemsOf(tasks)).resolves.toMatchObject([
+    await expect(tasksOf(tasks)).resolves.toMatchObject([
       { id: task.id, taskNumber: null },
       { text: "Run", taskNumber: null },
     ]);
@@ -77,8 +78,8 @@ describe("a task added just before its passage", () => {
 
 test("a tally's total saved just before its passage moves goes with it", async () => {
   const { owner, origin, destination } = await twoGrimoires();
-  const { list, tally } = await counts(owner.id, origin.id);
-  await getDb().delete(tallyDays).where(eq(tallyDays.listItemId, tally));
+  const { passage, tally } = await counts(owner.id, origin.id);
+  await getDb().delete(tallyDays).where(eq(tallyDays.taskId, tally));
 
   await expect(
     inTurn(
@@ -88,29 +89,29 @@ test("a tally's total saved just before its passage moves goes with it", async (
         savePassage(
           owner.id,
           origin.id,
-          { name: list.name, type: "tally" },
-          { listId: list.id, destination: destination.id },
+          { name: passage.name, type: "tally" },
+          { passageId: passage.id, destination: destination.id },
         ),
     ),
-  ).resolves.toMatchObject([{ value: "saved" }, { value: { id: list.id } }]);
+  ).resolves.toMatchObject([{ value: "saved" }, { value: { id: passage.id } }]);
 
   await expect(
     getDb()
-      .select({ questId: tallyDays.questId })
+      .select({ grimoireId: tallyDays.grimoireId })
       .from(tallyDays)
-      .where(eq(tallyDays.listItemId, tally)),
-  ).resolves.toStrictEqual([{ questId: destination.id }]);
+      .where(eq(tallyDays.taskId, tally)),
+  ).resolves.toStrictEqual([{ grimoireId: destination.id }]);
 });
 
-test("a passage that two moves send to different quests goes to the first", async () => {
+test("a passage that two moves send to different grimoires goes to the first", async () => {
   const { owner, origin, destination, tasks, task } = await twoGrimoires();
-  const other = await testData(owner).quest("Garden");
+  const other = await testData(owner).grimoire("Garden");
   function move(to: GrimoireId): Promise<unknown> {
     return savePassage(
       owner.id,
       origin.id,
       { name: "Trips", type: "task" },
-      { listId: tasks.id, destination: to },
+      { passageId: tasks.id, destination: to },
     );
   }
 
@@ -122,11 +123,11 @@ test("a passage that two moves send to different quests goes to the first", asyn
     ),
   ).resolves.toMatchObject([
     { value: { id: tasks.id } },
-    { status: "fulfilled", value: undefined },
+    { status: "fulfilled", value: "missing" },
   ]);
 
-  await expect(itemsOf(tasks)).resolves.toMatchObject([
-    { id: task.id, questId: destination.id },
+  await expect(tasksOf(tasks)).resolves.toMatchObject([
+    { id: task.id, grimoireId: destination.id },
   ]);
 });
 
@@ -154,7 +155,7 @@ describe("a change to the places in a passage", () => {
       together: ["One", "Two", "Three"],
     },
   ])(
-    "gives each item a place of its own beside adds: $name",
+    "gives each task a place of its own beside adds: $name",
     async ({ change, together }) => {
       const { owner, origin, tasks, task } = await twoGrimoires();
       function write(body: TaskChange): Promise<unknown> {
@@ -168,8 +169,8 @@ describe("a change to the places in a passage", () => {
         () => write(change(task.id)),
       );
 
-      const items = await itemsOf(tasks);
-      const texts = items.map(({ text }) => text);
+      const placed = await tasksOf(tasks);
+      const texts = placed.map(({ text }) => text);
       const start = texts.indexOf(together[0] ?? "");
 
       expect(texts).toHaveLength(together.length + 2);
@@ -179,7 +180,7 @@ describe("a change to the places in a passage", () => {
       expect(texts.slice(start, start + together.length)).toStrictEqual(
         together,
       );
-      expect(items.map(({ position }) => position)).toStrictEqual([
+      expect(placed.map(({ position }) => position)).toStrictEqual([
         ...texts.keys(),
       ]);
     },

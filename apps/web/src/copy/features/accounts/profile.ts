@@ -2,7 +2,7 @@ import { formatCount, formatQuantity } from "@/copy/shared/count.ts";
 import { pageTitle } from "@/copy/shared/site.ts";
 
 // The Profile page, and the site panel's link to it.
-export const PROFILE_COPY = {
+const PROFILE_COPY = {
   title: pageTitle("Profile"),
   headerLink: "Profile",
   heading: "Profile",
@@ -28,3 +28,5 @@ export const PROFILE_COPY = {
   startFightOn: "To start a fight, go to",
   chooseFight: (choose: string): string => `and choose ${choose}.`,
 } as const;
+
+export { PROFILE_COPY };

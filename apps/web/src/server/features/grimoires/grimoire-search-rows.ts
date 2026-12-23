@@ -34,7 +34,7 @@ import {
   tallyDayOpenTo,
 } from "@/server/shared/db/owner-scope.ts";
 import type { Row } from "@/server/shared/db/read-rows.ts";
-import { quests } from "@/server/shared/db/tables/grimoires.ts";
+import { grimoires } from "@/server/shared/db/tables/grimoires.ts";
 import { passages, tasks } from "@/server/shared/db/tables/passages.ts";
 import { tallyDays } from "@/server/shared/db/tables/tallies.ts";
 import { users } from "@/server/shared/db/tables/users.ts";
@@ -43,11 +43,11 @@ import { users } from "@/server/shared/db/tables/users.ts";
 const MAX_MATCHES = 200;
 
 const SEARCH_GRIMOIRE_FIELDS = {
-  id: quests.id,
-  name: quests.name,
-  status: quests.status,
-  createdAt: quests.createdAt,
-  nextTaskNumber: quests.nextTaskNumber,
+  id: grimoires.id,
+  name: grimoires.name,
+  status: grimoires.status,
+  createdAt: grimoires.createdAt,
+  nextTaskNumber: grimoires.nextTaskNumber,
 } as const;
 
 interface SearchGrimoire
@@ -60,9 +60,9 @@ interface SearchGrimoire
 }
 
 interface SearchRow {
-  // Null in the only row of a user with no open quest.
-  readonly quest: SearchGrimoire | null;
-  readonly list: Passage | null;
+  // Null in the only row of a user with no open grimoire.
+  readonly grimoire: SearchGrimoire | null;
+  readonly passage: Passage | null;
   readonly isNamed: boolean | null;
   readonly task: Task | null;
   readonly isFound: boolean | null;
@@ -73,17 +73,19 @@ interface SearchRow {
   readonly pending: PendingRows | null;
 }
 
-// A row for each quest open to the user, by each of its passages that holds
+// A row for each grimoire open to the user, by each of its passages that holds
 // tasks or whose name matches, by each task of a passage with a matching task.
 // The passages without a match are those that a task can move to. The rows
-// start from the reader, so a user with no open quest still gets one row, with
-// their invitations.
+// start from the reader, so a user with no open grimoire still gets one row,
+// with their invitations.
 async function readSearchRows(
   user: UserId,
   search: string,
 ): Promise<SearchRow[]> {
   const db = getDb();
-  const open = db.$with("open_quests").as(
+  // The search needs more of each grimoire than OPEN_GRIMOIRES holds, such as
+  // who shares it and its activity, so it has a part and a name of its own.
+  const open = db.$with("searched_grimoires").as(
     db
       .select({
         ...SEARCH_GRIMOIRE_FIELDS,
@@ -91,7 +93,7 @@ async function readSearchRows(
         ownerName: SHARING_COLUMNS.ownerName.as("owner_name"),
         hasMembers: SHARING_COLUMNS.hasMembers.as("has_members"),
         lastActive: lastActive(user).as("last_active"),
-        now: databaseInstant().mapWith(quests.createdAt).as("read_at"),
+        now: databaseInstant().mapWith(grimoires.createdAt).as("read_at"),
         today: dateInTimeZone(databaseInstant(), sql`${users.timeZone}`).as(
           "today",
         ),
@@ -99,16 +101,16 @@ async function readSearchRows(
           "seconds_left",
         ),
       })
-      .from(quests)
-      .innerJoin(users, eq(users.id, quests.userId))
+      .from(grimoires)
+      .innerJoin(users, eq(users.id, grimoires.userId))
       .where(grimoireOpenTo(user)),
   );
   const found = db.$with("found_tasks").as(
     db
-      .select({ id: tasks.id, listId: tasks.listId })
+      .select({ id: tasks.id, passageId: tasks.passageId })
       .from(tasks)
-      .innerJoin(passages, eq(passages.id, tasks.listId))
-      .innerJoin(open, eq(open.id, tasks.questId))
+      .innerJoin(passages, eq(passages.id, tasks.passageId))
+      .innerJoin(open, eq(open.id, tasks.grimoireId))
       .where(
         and(
           inArray(passages.type, LIST_PASSAGE_KIND.options),
@@ -129,32 +131,35 @@ async function readSearchRows(
     sql`${today} - ${TALLY_DAYS - 1}::int`,
     today,
   );
-  // One row for each tally of a found list that has a total on some date.
+  // One row for each tally of a found passage that has a total on some date.
   const totals = db.$with("totals").as(
     db
       .select({
-        tallyId: tallyDays.listItemId,
+        tallyId: tallyDays.taskId,
         days: days.as("days"),
         sum: sum.as("sum"),
       })
       .from(tallyDays)
-      .innerJoin(tasks, eq(tasks.id, tallyDays.listItemId))
-      .innerJoin(passages, eq(passages.id, tasks.listId))
-      .innerJoin(open, eq(open.id, tallyDays.questId))
+      .innerJoin(tasks, eq(tasks.id, tallyDays.taskId))
+      .innerJoin(passages, eq(passages.id, tasks.passageId))
+      .innerJoin(open, eq(open.id, tallyDays.grimoireId))
       .where(
         and(
           eq(passages.type, "tally"),
-          inArray(tasks.listId, db.select({ id: found.listId }).from(found)),
+          inArray(
+            tasks.passageId,
+            db.select({ id: found.passageId }).from(found),
+          ),
           tallyDayOpenTo(user),
         ),
       )
-      .groupBy(tallyDays.listItemId),
+      .groupBy(tallyDays.taskId),
   );
   const readers = alias(users, "readers");
   return await db
     .with(open, found, totals)
     .select({
-      quest: {
+      grimoire: {
         id: open.id,
         name: open.name,
         status: open.status,
@@ -168,7 +173,7 @@ async function readSearchRows(
         today: sql<string>`${today}::text`,
         secondsLeft: open.secondsLeft,
       },
-      list: PASSAGE_FIELDS,
+      passage: PASSAGE_FIELDS,
       isNamed: sql<boolean | null>`${containsText(passages.name, search)}`,
       task: {
         ...TASK_FIELDS,
@@ -184,7 +189,7 @@ async function readSearchRows(
     .leftJoin(
       passages,
       and(
-        eq(passages.questId, open.id),
+        eq(passages.grimoireId, open.id),
         or(
           inArray(passages.type, LIST_PASSAGE_KIND.options),
           containsText(passages.name, search),
@@ -194,8 +199,11 @@ async function readSearchRows(
     .leftJoin(
       tasks,
       and(
-        eq(tasks.listId, passages.id),
-        inArray(tasks.listId, db.select({ id: found.listId }).from(found)),
+        eq(tasks.passageId, passages.id),
+        inArray(
+          tasks.passageId,
+          db.select({ id: found.passageId }).from(found),
+        ),
       ),
     )
     .leftJoin(totals, eq(totals.tallyId, tasks.id))

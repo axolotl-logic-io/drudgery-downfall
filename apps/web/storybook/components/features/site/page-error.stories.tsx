@@ -9,7 +9,7 @@ const meta = preview.meta({
     layout: "padded",
   },
   args: {
-    retry: fn(),
+    onRetry: fn(),
   },
 });
 
@@ -27,9 +27,9 @@ export const DatabaseUnreachable = meta.story({
   },
 });
 
-export const SignedOut = meta.story({
+export const DatabaseQueryFailed = meta.story({
   args: {
-    error: new AppError("signed-out", { cause: "expired session" }),
+    error: new AppError("database-query-failed", { cause: "syntax error" }),
   },
 });
 

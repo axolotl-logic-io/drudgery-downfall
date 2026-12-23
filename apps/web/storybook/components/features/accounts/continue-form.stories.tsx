@@ -1,6 +1,6 @@
 import type { StoryContext } from "@storybook/nextjs-vite";
 import { expect, mocked } from "storybook/test";
-import { continueSignInAction } from "@/actions/features/accounts/continue-sign-in.ts";
+import { continueSignInAction } from "@/actions/features/accounts/continue-sign-in-action.ts";
 import { ContinueForm } from "@/components/features/accounts/continue-form.tsx";
 import { LINK_PAGE_COPY } from "@/copy/features/accounts/login.ts";
 import preview from "../../../../.storybook/preview.tsx";
@@ -15,7 +15,6 @@ const TIME_ZONES: readonly string[] = [
 
 const meta = preview.meta({
   component: ContinueForm,
-  tags: ["autodocs"],
   args: {
     token: "story-verification-token",
     destination: "/grimoires",

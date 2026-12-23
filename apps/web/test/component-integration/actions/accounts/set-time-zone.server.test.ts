@@ -2,7 +2,7 @@
 // name the site doesn't know.
 
 import { describe, expect, test } from "vitest";
-import { setTimeZoneAction } from "@/actions/features/accounts/settings.ts";
+import { setTimeZoneAction } from "@/actions/features/accounts/settings-actions.ts";
 import { ACCOUNT_COPY } from "@/copy/features/accounts/account.ts";
 import {
   findUserByEmail,
@@ -11,7 +11,7 @@ import {
 import { formOf } from "../../test-database/form-test-kit.ts";
 import { signIn } from "../../test-database/session-test-kit.ts";
 
-describe("use_case_set_time_zone", () => {
+describe("setting a time zone", () => {
   test("saves the signed-in user's time zone, and no one else's", async () => {
     const [user, other] = [await testUser(), await testUser()];
     await signIn(user);

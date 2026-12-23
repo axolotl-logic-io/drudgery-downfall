@@ -1,15 +1,11 @@
-import type { Metadata, Viewport } from "next";
+import type { Metadata } from "next";
 import type { JSX } from "react";
 import { SignedInHeader } from "@/components/features/site/signed-in-header.tsx";
-import {
-  SITE_METADATA,
-  SITE_VIEWPORT,
-} from "@/components/features/site/site-metadata.ts";
+import { SITE_METADATA } from "@/components/features/site/site-metadata.ts";
 import RootLayout from "./layout.tsx";
 import NotFound from "./not-found.tsx";
 
 export const metadata: Metadata = SITE_METADATA;
-export const viewport: Viewport = SITE_VIEWPORT;
 export const instant = false;
 
 // An unmatched address has no destination header slot.

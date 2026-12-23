@@ -10,17 +10,21 @@ import {
 // Relative imports: drizzle-kit loads this file without the @/ alias.
 import { CADENCES } from "../../../../constants/features/streaks/streaks.ts";
 import type { GrimoireId, UserId } from "../../../../domain/shared/ids.ts";
-import { quests } from "./grimoires.ts";
+import { grimoires } from "./grimoires.ts";
 import { users } from "./users.ts";
 
 // Each row records an event for its acting user. Deleting or restoring a
-// quest keeps its historical experience. Unchecking a task takes back
-// the newest event for its source. gained_at is when the event counts:
+// grimoire keeps its historical experience. Unchecking a task takes back the
+// newest event for its source. gained_at is when the event counts:
 // for a check-off, a moment in the period it checks the task off for.
 // recorded_at is when the user did it, later than gained_at for a
 // check-off made from Home's recurring task grids for an earlier period
 // (src/rules/features/health/replay-timeline.ts).
-export const events = pgTable(
+// The database checks neither event nor check_off_cadence. event has no list
+// of values here on purpose: a read skips a kind it doesn't know, so an older
+// build can run beside a newer one. check_off_cadence is limited to CADENCES
+// by its type alone, unlike list_items.cadence, which has a check.
+const events = pgTable(
   "events",
   {
     id: uuid("id").primaryKey().defaultRandom(),
@@ -29,14 +33,14 @@ export const events = pgTable(
       .notNull()
       .references(() => users.id, { onDelete: "cascade" }),
     event: text("event").notNull(),
-    questId: uuid("quest_id")
+    grimoireId: uuid("quest_id")
       .$type<GrimoireId>()
-      .references(() => quests.id, { onDelete: "set null" }),
+      .references(() => grimoires.id, { onDelete: "set null" }),
     source: text("source").notNull(),
     // A moved check-off still counts where it was earned for fight replay.
-    earnedQuestId: uuid("earned_quest_id")
+    earnedGrimoireId: uuid("earned_quest_id")
       .$type<GrimoireId>()
-      .references(() => quests.id, { onDelete: "set null" }),
+      .references(() => grimoires.id, { onDelete: "set null" }),
     earnedSource: text("earned_source"),
     checkOffDay: date("check_off_day", { mode: "string" }),
     checkOffCadence: text("check_off_cadence", {
@@ -52,7 +56,7 @@ export const events = pgTable(
   (table) => [
     index("events_user_id_event_idx").on(table.userId, table.event),
     index("events_quest_id_event_source_idx").on(
-      table.questId,
+      table.grimoireId,
       table.event,
       table.source,
     ),
@@ -61,7 +65,7 @@ export const events = pgTable(
 
 // Recipients other than the check-off's author. Membership at check-off
 // time determines who heals, and unchecking deletes the healing with its event.
-export const sharedHealing = pgTable(
+const sharedHealing = pgTable(
   "shared_healing",
   {
     userId: uuid("user_id")
@@ -80,3 +84,5 @@ export const sharedHealing = pgTable(
     index("shared_healing_event_id_idx").on(table.eventId),
   ],
 );
+
+export { events, sharedHealing };

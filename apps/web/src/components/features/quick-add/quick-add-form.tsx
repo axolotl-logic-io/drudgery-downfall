@@ -5,30 +5,28 @@ import {
   type JSX,
   useCallback,
   useEffect,
-  useId,
   useState,
 } from "react";
+import { ChoiceField } from "@/components/base/choice-input.tsx";
 import { SelectField } from "@/components/base/field.tsx";
-import { FieldHint } from "@/components/base/field-hint.tsx";
-import { Stack } from "@/components/base/stack.tsx";
 import { grimoireOption } from "@/components/features/grimoires/grimoire-option.ts";
-import type { EditorOptions } from "@/components/features/passages/editable-list-contract.ts";
+import type { EditorOptions } from "@/components/features/passages/editor-options.ts";
 import { TaskComposer } from "@/components/features/passages/task-composer.tsx";
 import type {
   Refuse,
   TaskDraft,
 } from "@/components/features/passages/task-draft.ts";
 import { QUICK_ADD_COPY } from "@/copy/features/quick-add/quick-add.ts";
+import type { SavedPassageChange } from "@/domain/features/passages/task.ts";
 import type {
   QuickAddGrimoire,
   QuickAddRequest,
-} from "@/domain/features/passages/quick-add.ts";
-import type { SavedPassageChange } from "@/domain/features/passages/task.ts";
+} from "@/domain/features/quick-add/quick-add.ts";
 import type { ActionResult } from "@/domain/shared/action-result.ts";
 import { useGrimoireAction } from "@/hooks/features/grimoires/use-grimoire-action.ts";
 import { usePassageChangeAction } from "@/hooks/features/passages/use-passage-changes.ts";
 import { usePassageDestination } from "@/hooks/features/passages/use-passage-destination.ts";
-import { checkQuickAddText } from "@/util/features/passages/quick-add.ts";
+import { checkQuickAddText } from "@/util/features/quick-add/quick-add.ts";
 
 type SaveQuickAdd = (
   request: QuickAddRequest,
@@ -42,65 +40,40 @@ function validateQuickAdd(text: string): ReturnType<EditorOptions["validate"]> {
   return checked;
 }
 
-// Whether a task is added checked off, as done already, which only a task
-// list offers.
-function QuickAddCheckedOff({
-  checked,
-  onChange,
-}: {
-  readonly checked: boolean;
-  readonly onChange: (event: ChangeEvent<HTMLInputElement>) => void;
-}): JSX.Element {
-  const hintId = useId();
-  return (
-    <Stack gap={1}>
-      <label className="flex min-h-target cursor-pointer items-center gap-2">
-        <input
-          aria-describedby={hintId}
-          checked={checked}
-          className="m-0 size-6 shrink-0 cursor-pointer accent-accent"
-          name="checkedOff"
-          onChange={onChange}
-          type="checkbox"
-        />
-        <span>{QUICK_ADD_COPY.checkedOffLabel}</span>
-      </label>
-      <FieldHint id={hintId}>{QUICK_ADD_COPY.checkedOffHint}</FieldHint>
-    </Stack>
-  );
-}
-
-// The text to add and the list to add it to, in a quest Quick Add offers.
-// Into a task list, the task can be added checked off.
+// The text to add and the passage to add it to, in a grimoire Quick Add offers.
+// Into a task passage, the task can be added checked off.
 // Saving shows where the text went beside the button and clears the text
 // at once; a refusal brings the text back, unless a new one has been
 // started, and says why.
 function QuickAddForm({
-  quests,
-  questId,
+  grimoires,
+  grimoireId,
   saveAction,
+  onBusy,
 }: {
-  readonly quests: readonly QuickAddGrimoire[];
-  readonly questId: string;
+  readonly grimoires: readonly QuickAddGrimoire[];
+  readonly grimoireId: string;
   readonly saveAction: SaveQuickAdd;
+  // Told as a save starts and ends, so the dialog stays open for its answer.
+  readonly onBusy: (busy: boolean) => void;
 }): JSX.Element {
   const {
-    questId: chosenId,
-    quest: chosen,
-    scroll: chosenPassage,
+    grimoireId: chosenId,
+    grimoire: chosen,
+    passage: chosenPassage,
     chooseGrimoire,
     passageField,
   } = usePassageDestination<
     QuickAddGrimoire["passages"][number],
     QuickAddGrimoire
-  >(quests, questId);
-  const { value: listId } = passageField;
+  >(grimoires, grimoireId);
+  const { value: passageId } = passageField;
   const passageKind = chosenPassage?.type;
-  // Kept as the list changes, like the quest and list, and sent only into
-  // a task list.
+  // Kept as the passage changes, like the grimoire and passage, and sent only
+  // into a task passage.
   const [checkedOff, setCheckedOff] = useState<boolean>(false);
   const addsCheckedOff = checkedOff && chosenPassage?.type === "task";
-  const { run } = useGrimoireAction(saveAction, QUICK_ADD_COPY.failed);
+  const { run, busy } = useGrimoireAction(saveAction, QUICK_ADD_COPY.failed);
   const { report } = usePassageChangeAction();
   useEffect(
     () => (): void => {
@@ -108,12 +81,15 @@ function QuickAddForm({
     },
     [report],
   );
+  useEffect(() => {
+    onBusy(busy);
+  }, [busy, onBusy]);
   function changeCheckedOff(event: ChangeEvent<HTMLInputElement>): void {
     setCheckedOff(event.target.checked);
   }
   const save = useCallback(
     ({ text }: TaskDraft, refuse: Refuse): Promise<boolean> => {
-      let request: QuickAddRequest = { questId: chosenId, listId, text };
+      let request: QuickAddRequest = { grimoireId: chosenId, passageId, text };
       let savedTo = QUICK_ADD_COPY.savedToPassage;
       if (addsCheckedOff) {
         request = { ...request, checkedOff: true };
@@ -126,7 +102,7 @@ function QuickAddForm({
         report,
       });
     },
-    [addsCheckedOff, chosen, chosenId, chosenPassage, listId, report, run],
+    [addsCheckedOff, chosen, chosenId, chosenPassage, passageId, report, run],
   );
   return (
     <TaskComposer
@@ -134,14 +110,14 @@ function QuickAddForm({
         <>
           <SelectField
             label={QUICK_ADD_COPY.grimoireLabel}
-            name="questId"
+            name="grimoireId"
             onValueChange={chooseGrimoire}
             value={chosenId}
-            options={quests.map((each) => grimoireOption(each))}
+            options={grimoires.map((each) => grimoireOption(each))}
           />
           <SelectField
             label={QUICK_ADD_COPY.passageLabel}
-            name="listId"
+            name="passageId"
             {...passageField}
           />
         </>
@@ -152,14 +128,18 @@ function QuickAddForm({
       }}
       after={
         passageKind === "task" && (
-          <QuickAddCheckedOff
+          <ChoiceField
+            type="checkbox"
+            name="checkedOff"
+            label={QUICK_ADD_COPY.checkedOffLabel}
+            hint={QUICK_ADD_COPY.checkedOffHint}
             checked={checkedOff}
             onChange={changeCheckedOff}
           />
         )
       }
       repeat={{ save: QUICK_ADD_COPY.save, saving: QUICK_ADD_COPY.saving }}
-      save={save}
+      onSave={save}
       validate={validateQuickAdd}
     />
   );

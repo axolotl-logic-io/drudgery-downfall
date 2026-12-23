@@ -43,8 +43,8 @@ function chooseFight(page: Page): Locator {
   );
 }
 
-function tasksPath({ quest, tasksId }: Life): string {
-  return `/grimoires/${quest.id}?section=${tasksId}`;
+function tasksPath({ grimoire, tasksId }: Life): string {
+  return `/grimoires/${grimoire.id}?section=${tasksId}`;
 }
 
 function uncheckedBank(page: Page): Locator {
@@ -63,8 +63,12 @@ async function checkOffBank(page: Page, setup: Life): Promise<void> {
   await open(page, "/");
 }
 
-test.describe("use_case_slay_monster", () => {
-  test("slaying a monster", async ({ account, page, testData: data }) => {
+test.describe("a monster with 1 hit point left", () => {
+  test("a check-off slays it, gives experience and lets a new fight start", async ({
+    account,
+    page,
+    testData: data,
+  }) => {
     const setup = await life(account, data);
     await seedFight(account, GLUTTON.id, daysAgo(setup, NEAR_SLAYING, 1));
     await seedHits(setup, NEAR_SLAYING);
@@ -82,7 +86,7 @@ test.describe("use_case_slay_monster", () => {
   });
 });
 
-test.describe("use_case_defeated", () => {
+test.describe("defeat in a fight", () => {
   test("check-offs restore health after defeat", {
     tag: "@feedback-recovery",
   }, async ({ account, page, testData: data }) => {
@@ -102,7 +106,7 @@ test.describe("use_case_defeated", () => {
   });
 });
 
-test.describe("use_case_flee", () => {
+test.describe("fleeing a fight", () => {
   test("fleeing stops the damage", async ({
     account,
     page,

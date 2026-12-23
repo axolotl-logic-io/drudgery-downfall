@@ -34,7 +34,7 @@ test("continuing from an invitation's link saves the new user's name and time zo
 });
 
 describe("completing a sign-in", () => {
-  test("expires the quests that show the user only at sign-up", async () => {
+  test("expires the grimoires that show the user only at sign-up", async () => {
     const { owner, first } = await ownerWithTwoGrimoires();
     const user = await testUser();
     await addInvitee(owner, first.id, user);

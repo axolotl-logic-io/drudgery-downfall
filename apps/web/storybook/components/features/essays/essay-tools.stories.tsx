@@ -41,7 +41,6 @@ const DRAFT_VIEW: EssayToolsView = {
 // each day, and a link to export the essay.
 const meta = preview.meta({
   component: EssayTools,
-  tags: ["autodocs"],
   args: {
     address: ADDRESS,
     view: DRAFT_VIEW,

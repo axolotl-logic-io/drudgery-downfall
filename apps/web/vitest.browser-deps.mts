@@ -57,7 +57,7 @@ const PLUGIN_NAME = "drudgery-downfall:prebundled-browser-deps";
 // The Vite environment a plugin is applied to, such as the browser's.
 type Environment = Parameters<NonNullable<Plugin["applyToEnvironment"]>>[0];
 
-interface DepPassages {
+interface DepLists {
   include?: string[] | undefined;
   exclude?: string[] | undefined;
 }
@@ -83,7 +83,7 @@ function isAppFile(importer: string, root: string): boolean {
 }
 
 // Whether the resolved lists pre-bundle source, or leave it out on purpose.
-function isListed(source: string, { include, exclude }: DepPassages): boolean {
+function isListed(source: string, { include, exclude }: DepLists): boolean {
   const isIncluded = (include ?? []).some(
     (entry) => entry.split(NESTED_DEP_SEPARATOR).at(-1)?.trim() === source,
   );

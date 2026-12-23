@@ -1,15 +1,15 @@
-// use_case_grimoire_member_access against the test database: the reads, writes
-// and Server Actions built on the access predicates let a shared quest's owner
-// and accepted member read and change it, while a pending invitee, a removed
-// member and a stranger read nothing and change nothing.
+// Access to a shared grimoire, against the test database: the reads, writes
+// and Server Actions built on the access predicates let its owner and accepted
+// member read and change it, while a pending invitee, a removed member and a
+// stranger read nothing and change nothing.
 
 import { describe, expect, test } from "vitest";
 import { savePassageAction } from "@/actions/features/passages/passage-actions.ts";
-import {
-  listQuickAddGrimoires,
-  saveQuickAdd,
-} from "@/actions/features/passages/quick-add-actions.ts";
 import { changeTaskAction } from "@/actions/features/passages/task-actions.ts";
+import {
+  listQuickAddGrimoiresAction,
+  saveQuickAddAction,
+} from "@/actions/features/quick-add/quick-add-actions.ts";
 import { markTaskPeriodAction } from "@/actions/features/streaks/streak-actions.ts";
 import {
   incrementTallyAction,
@@ -39,41 +39,41 @@ import {
   sharedGrimoire,
 } from "./shared-grimoire-test-kit.ts";
 
-// The roles the quest is closed to.
+// The roles the grimoire is closed to.
 const OUTSIDERS = ["pending invitee", "removed member", "stranger"] as const;
 
-// Everything of the shared quest, as its owner reads it.
+// Everything of the shared grimoire, as its owner reads it.
 function ownerView(shared: SharedGrimoire): Promise<unknown> {
-  const { users, quest, tasksPassage, ideas } = shared;
+  const { users, grimoire, tasksPassage, ideas } = shared;
   const owner = users.owner.id;
   return Promise.all([
-    getGrimoire(owner, quest.id),
-    readPassages(owner, quest.id),
-    readTasksNow(owner, quest.id, tasksPassage.id),
-    readTasksNow(owner, quest.id, ideas.id),
+    getGrimoire(owner, grimoire.id),
+    readPassages(owner, grimoire.id),
+    readTasksNow(owner, grimoire.id, tasksPassage.id),
+    readTasksNow(owner, grimoire.id, ideas.id),
     readExperience(owner),
   ]);
 }
 
-// The List settings form for a list of the quest, or a new one.
-function passageForm(shared: SharedGrimoire, listId?: string): FormData {
+// The Passage settings form for a passage of the grimoire, or a new one.
+function passageForm(shared: SharedGrimoire, passageId?: string): FormData {
   const form = formOf({
-    questId: shared.quest.id,
+    grimoireId: shared.grimoire.id,
     name: "Firings",
     type: "task",
   });
-  if (listId !== undefined) {
-    form.set("listId", listId);
+  if (passageId !== undefined) {
+    form.set("passageId", passageId);
   }
   return form;
 }
 
-describe("use_case_grimoire_member_access", () => {
+describe("access to a shared grimoire", () => {
   test.each(OUTSIDERS)(
-    "a %s reads nothing of the quest and changes nothing in it",
+    "a %s reads nothing of the grimoire and changes nothing in it",
     async (role) => {
       const shared = await sharedGrimoire();
-      const { quest, tasksPassage, ideas, first, second, version } = shared;
+      const { grimoire, tasksPassage, ideas, first, second, version } = shared;
       const outsider = shared.users[role];
       const before = await ownerView(shared);
       await signIn(outsider);
@@ -81,13 +81,13 @@ describe("use_case_grimoire_member_access", () => {
       await expect(
         Promise.all([
           listGrimoires(outsider.id),
-          getGrimoire(outsider.id, quest.id),
-          readPassages(outsider.id, quest.id),
-          readTasksNow(outsider.id, quest.id, tasksPassage.id),
-          readGrimoirePassage(outsider.id, quest.id, tasksPassage.id),
-          listQuickAddGrimoires(),
+          getGrimoire(outsider.id, grimoire.id),
+          readPassages(outsider.id, grimoire.id),
+          readTasksNow(outsider.id, grimoire.id, tasksPassage.id),
+          readGrimoirePassage(outsider.id, grimoire.id, tasksPassage.id),
+          listQuickAddGrimoiresAction(),
           readStreakGrimoires(outsider.id),
-          readGrimoireTallies(outsider.id, quest.id),
+          readGrimoireTallies(outsider.id, grimoire.id),
         ]),
       ).resolves.toStrictEqual([
         [],
@@ -95,13 +95,13 @@ describe("use_case_grimoire_member_access", () => {
         [],
         [],
         undefined,
-        [],
+        { kind: "saved", grimoires: [] },
         [],
         undefined,
       ]);
       await expect(
         markTaskPeriodAction({
-          questId: quest.id,
+          grimoireId: grimoire.id,
           date: localDate(await testDatabaseTime(-1), "UTC"),
           number: 1,
           done: true,
@@ -118,14 +118,14 @@ describe("use_case_grimoire_member_access", () => {
 
       await expect(
         incrementTallyAction({
-          questId: quest.id,
+          grimoireId: grimoire.id,
           id: first.id,
           amount: "1",
         }),
       ).resolves.toStrictEqual(tallyMissing);
       await expect(
         setTallyDayAction({
-          questId: quest.id,
+          grimoireId: grimoire.id,
           id: first.id,
           date: localDate(await testDatabaseTime(-1), "UTC"),
           total: "1",
@@ -151,8 +151,8 @@ describe("use_case_grimoire_member_access", () => {
         Promise.all(
           changes.map((change) =>
             changeTaskAction({
-              questId: quest.id,
-              listId: tasksPassage.id,
+              grimoireId: grimoire.id,
+              passageId: tasksPassage.id,
               change,
             }),
           ),
@@ -174,9 +174,9 @@ describe("use_case_grimoire_member_access", () => {
         { error: PASSAGES_COPY.unavailable },
       ]);
       await expect(
-        saveQuickAdd({
-          questId: quest.id,
-          listId: tasksPassage.id,
+        saveQuickAddAction({
+          grimoireId: grimoire.id,
+          passageId: tasksPassage.id,
           text: "Order more cones",
         }),
       ).resolves.toStrictEqual({
@@ -189,21 +189,21 @@ describe("use_case_grimoire_member_access", () => {
   );
 
   test.each(["owner", "member"] as const)(
-    "the %s changes the quest's lists",
+    "the %s changes the grimoire's passages",
     async (role) => {
       const shared = await sharedGrimoire();
-      const { quest, tasksPassage, ideas, first, second } = shared;
+      const { grimoire, tasksPassage, ideas, first, second } = shared;
       const user = shared.users[role];
       await signIn(user);
 
       expect((await listGrimoires(user.id)).map(({ id }) => id)).toContain(
-        quest.id,
+        grimoire.id,
       );
 
       function change(body: TaskChange): ReturnType<typeof changeTaskAction> {
         return changeTaskAction({
-          questId: quest.id,
-          listId: tasksPassage.id,
+          grimoireId: grimoire.id,
+          passageId: tasksPassage.id,
           change: body,
         });
       }
@@ -225,10 +225,10 @@ describe("use_case_grimoire_member_access", () => {
         change({ kind: "move", id: second.id, destination: ideas.id }),
       ).resolves.toStrictEqual(saved);
       await expect(
-        readTasksNow(user.id, quest.id, tasksPassage.id),
+        readTasksNow(user.id, grimoire.id, tasksPassage.id),
       ).resolves.toMatchObject([{ id: first.id, text: "Wedge porcelain" }]);
       await expect(
-        readTasksNow(user.id, quest.id, ideas.id),
+        readTasksNow(user.id, grimoire.id, ideas.id),
       ).resolves.toMatchObject([
         { text: "Bisque first" },
         { id: second.id, text: second.text },
@@ -240,7 +240,7 @@ describe("use_case_grimoire_member_access", () => {
         saved: true,
       });
       expect(
-        (await readPassages(shared.users.owner.id, quest.id)).map(
+        (await readPassages(shared.users.owner.id, grimoire.id)).map(
           ({ name }) => name,
         ),
       ).toStrictEqual(["Tasks", "Ideas", "Firings"]);

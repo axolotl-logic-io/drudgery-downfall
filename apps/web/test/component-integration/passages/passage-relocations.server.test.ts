@@ -1,7 +1,9 @@
-// What follows a passage or a task to another quest, or through a change of
+// What follows a passage or a task to another grimoire, or through a change of
 // kind: tallies, check-offs, pins, schedules and saved Undo.
+
 import { eq } from "drizzle-orm";
 import { describe, expect, test } from "vitest";
+import { MS_PER_DAY } from "@/constants/shared/time.ts";
 import type { Grimoire } from "@/domain/features/grimoires/grimoire.ts";
 import type { TaskId } from "@/domain/features/passages/task.ts";
 import { savePassage } from "@/server/features/passages/passage-writes.ts";
@@ -20,60 +22,63 @@ import {
   savedPassage,
   testData,
 } from "../../support/test-database/data-test-kit.ts";
-import { checkedNumbers, counts, itemsOf } from "./relocation-test-kit.ts";
+import { checkedNumbers, counts, tasksOf } from "./relocation-test-kit.ts";
 import { twoGrimoires } from "./two-grimoires-test-kit.ts";
 
 async function tallyGrimoires(tally: TaskId): Promise<string[]> {
   const rows = await getDb()
-    .select({ questId: tallyDays.questId })
+    .select({ grimoireId: tallyDays.grimoireId })
     .from(tallyDays)
-    .where(eq(tallyDays.listItemId, tally));
-  return rows.map(({ questId }) => questId);
+    .where(eq(tallyDays.taskId, tally));
+  return rows.map(({ grimoireId }) => grimoireId);
 }
 
-const YESTERDAY = 86_400_000;
-
-describe("use_case_move_passage: what a moved passage keeps", () => {
+describe("what a moved passage keeps", () => {
   test("a tally passage's totals go with it, and it stays a tally passage", async () => {
     const { owner, origin, destination } = await twoGrimoires();
-    const { list, tally } = await counts(owner.id, origin.id);
+    const { passage, tally } = await counts(owner.id, origin.id);
 
     await expect(
       savePassage(
         owner.id,
         origin.id,
-        { name: list.name, type: "tally" },
-        { listId: list.id, destination: destination.id },
+        { name: passage.name, type: "tally" },
+        { passageId: passage.id, destination: destination.id },
       ),
-    ).resolves.toMatchObject({ id: list.id, type: "tally" });
+    ).resolves.toMatchObject({ id: passage.id, type: "tally" });
 
     await expect(tallyGrimoires(tally)).resolves.toStrictEqual([
       destination.id,
     ]);
-    await expect(itemsOf(list)).resolves.toMatchObject([
-      { id: tally, questId: destination.id, taskNumber: null },
+    await expect(tasksOf(passage)).resolves.toMatchObject([
+      { id: tally, grimoireId: destination.id, taskNumber: null },
     ]);
   });
 
-  test("a tally passage that moves as Tasks takes the new quest's numbers, and keeps its totals", async () => {
+  test("a tally passage that moves as Tasks takes the new grimoire's numbers, and keeps its totals", async () => {
     const { owner, origin, destination } = await twoGrimoires();
     await testData(owner).task(destination, "Review flashcards");
-    const { list, tally } = await counts(owner.id, origin.id);
+    const { passage, tally } = await counts(owner.id, origin.id);
 
     await expect(
       savePassage(
         owner.id,
         origin.id,
-        { name: list.name, type: "task" },
-        { listId: list.id, destination: destination.id },
+        { name: passage.name, type: "task" },
+        { passageId: passage.id, destination: destination.id },
       ),
-    ).resolves.toMatchObject({ id: list.id, type: "task" });
+    ).resolves.toMatchObject({ id: passage.id, type: "task" });
 
     await expect(tallyGrimoires(tally)).resolves.toStrictEqual([
       destination.id,
     ]);
-    await expect(itemsOf(list)).resolves.toMatchObject([
-      { id: tally, questId: destination.id, taskNumber: 2, checkedOff: false },
+    await expect(tasksOf(passage)).resolves.toMatchObject([
+      {
+        id: tally,
+        grimoireId: destination.id,
+        taskNumber: 2,
+        checkedOff: false,
+      },
     ]);
   });
 
@@ -82,7 +87,7 @@ describe("use_case_move_passage: what a moved passage keeps", () => {
       owner,
       origin,
       destination,
-      tasks: list,
+      tasks: passage,
       task,
     } = await twoGrimoires("daily");
     const now = new Date();
@@ -90,7 +95,7 @@ describe("use_case_move_passage: what a moved passage keeps", () => {
       owner,
       origin,
       { id: task.id, number: 1 },
-      { at: new Date(now.getTime() - YESTERDAY), timeZone: "UTC" },
+      { at: new Date(now.getTime() - MS_PER_DAY), timeZone: "UTC" },
       { at: now, timeZone: "UTC" },
     );
     await testData(owner).task(origin, "Listen to the podcast");
@@ -100,16 +105,16 @@ describe("use_case_move_passage: what a moved passage keeps", () => {
         owner.id,
         origin.id,
         { name: "Practice", type: "tally" },
-        { listId: list.id, destination: destination.id },
+        { passageId: passage.id, destination: destination.id },
       ),
-    ).resolves.toMatchObject({ id: list.id, type: "tally" });
+    ).resolves.toMatchObject({ id: passage.id, type: "tally" });
 
     await expect(checkedNumbers(origin)).resolves.toStrictEqual(["1"]);
     await expect(checkedNumbers(destination)).resolves.toStrictEqual([]);
-    await expect(itemsOf(list)).resolves.toMatchObject([
+    await expect(tasksOf(passage)).resolves.toMatchObject([
       {
         id: task.id,
-        questId: destination.id,
+        grimoireId: destination.id,
         taskNumber: null,
         checkedOff: false,
         checkedOffOn: null,
@@ -120,10 +125,10 @@ describe("use_case_move_passage: what a moved passage keeps", () => {
   });
 
   test("it arrives last and unpinned, with its schedules and without the Undo of its earlier changes", async () => {
-    const { owner, origin, destination, tasks: list } = await twoGrimoires();
+    const { owner, origin, destination, tasks: passage } = await twoGrimoires();
     await savePassageSchedule(
       owner.id,
-      { questId: origin.id, listId: list.id },
+      { grimoireId: origin.id, passageId: passage.id },
       { days: [1], startMinute: 60, endMinute: 120, color: 1 },
     );
 
@@ -131,47 +136,47 @@ describe("use_case_move_passage: what a moved passage keeps", () => {
       owner.id,
       origin.id,
       { name: "Practice", type: "task" },
-      { listId: list.id, destination: destination.id },
+      { passageId: passage.id, destination: destination.id },
     );
 
     const db = getDb();
     const [row] = await db
       .select()
       .from(passages)
-      .where(eq(passages.id, list.id));
+      .where(eq(passages.id, passage.id));
 
     expect(row).toMatchObject({
-      questId: destination.id,
+      grimoireId: destination.id,
       position: 2,
       pinnedPosition: null,
       pinnedRow: null,
-      version: list.version + 1,
+      version: passage.version + 1,
     });
     expect(moved.position).toBe(2);
     await expect(
       db
         .select({ startMinute: passageSchedules.startMinute })
         .from(passageSchedules)
-        .where(eq(passageSchedules.listId, list.id)),
+        .where(eq(passageSchedules.passageId, passage.id)),
     ).resolves.toStrictEqual([{ startMinute: 60 }]);
     await expect(
       db
         .select({ inverse: passageChanges.inverse })
         .from(passageChanges)
-        .where(eq(passageChanges.listId, list.id)),
+        .where(eq(passageChanges.passageId, passage.id)),
     ).resolves.toStrictEqual([{ inverse: null }]);
   });
 
-  test("the first passage of a quest is pinned there", async () => {
-    const { owner, origin, destination, tasks: list } = await twoGrimoires();
+  test("the first passage of a grimoire is pinned there", async () => {
+    const { owner, origin, destination, tasks: passage } = await twoGrimoires();
     const db = getDb();
-    await db.delete(passages).where(eq(passages.questId, destination.id));
+    await db.delete(passages).where(eq(passages.grimoireId, destination.id));
 
     await savePassage(
       owner.id,
       origin.id,
       { name: "Practice", type: "task" },
-      { listId: list.id, destination: destination.id },
+      { passageId: passage.id, destination: destination.id },
     );
 
     await expect(
@@ -181,7 +186,7 @@ describe("use_case_move_passage: what a moved passage keeps", () => {
           pinnedPosition: passages.pinnedPosition,
         })
         .from(passages)
-        .where(eq(passages.id, list.id)),
+        .where(eq(passages.id, passage.id)),
     ).resolves.toStrictEqual([{ position: 0, pinnedPosition: 0 }]);
   });
 
@@ -190,12 +195,12 @@ describe("use_case_move_passage: what a moved passage keeps", () => {
       owner,
       origin,
       destination,
-      tasks: list,
+      tasks: passage,
       task,
     } = await twoGrimoires("daily");
     await testData(owner).task(destination, "Review flashcards");
-    const third = await testData(owner).quest("Travel");
-    await writePassageContents(owner.id, origin.id, list.id, {
+    const third = await testData(owner).grimoire("Travel");
+    await writePassageContents(owner.id, origin.id, passage.id, {
       kind: "check",
       id: task.id,
       checkedOff: true,
@@ -205,7 +210,7 @@ describe("use_case_move_passage: what a moved passage keeps", () => {
         owner.id,
         from.id,
         { name: "Practice", type: "task" },
-        { listId: list.id, destination: to.id },
+        { passageId: passage.id, destination: to.id },
       );
       const rows = await getDb()
         .select()
@@ -213,33 +218,33 @@ describe("use_case_move_passage: what a moved passage keeps", () => {
         .where(eq(events.event, "checking-off"));
       return rows
         .filter(({ userId }) => userId === owner.id)
-        .map(({ questId, source, earnedQuestId, earnedSource }) => ({
-          questId,
+        .map(({ grimoireId, source, earnedGrimoireId, earnedSource }) => ({
+          grimoireId,
           source,
-          earnedQuestId,
+          earnedGrimoireId,
           earnedSource,
         }));
     }
-    const earned = { earnedQuestId: origin.id, earnedSource: "1" };
+    const earned = { earnedGrimoireId: origin.id, earnedSource: "1" };
 
     await expect(moveTo(origin, destination)).resolves.toStrictEqual([
-      { questId: destination.id, source: "2", ...earned },
+      { grimoireId: destination.id, source: "2", ...earned },
     ]);
     await expect(moveTo(destination, third)).resolves.toStrictEqual([
-      { questId: third.id, source: "1", ...earned },
+      { grimoireId: third.id, source: "1", ...earned },
     ]);
   });
 });
 
 describe("a passage that changes kind", () => {
   test("keeps its place, pin and older check-offs, and ends the Undo of its earlier changes", async () => {
-    const { owner, origin, tasks: list, task } = await twoGrimoires("daily");
+    const { owner, origin, tasks: passage, task } = await twoGrimoires("daily");
     const now = new Date();
     await checkOffAt(
       owner,
       origin,
       { id: task.id, number: 1 },
-      { at: new Date(now.getTime() - YESTERDAY), timeZone: "UTC" },
+      { at: new Date(now.getTime() - MS_PER_DAY), timeZone: "UTC" },
       { at: now, timeZone: "UTC" },
     );
 
@@ -247,13 +252,13 @@ describe("a passage that changes kind", () => {
       owner.id,
       origin.id,
       { name: "Practice", type: "tally" },
-      { listId: list.id },
+      { passageId: passage.id },
     );
 
     const [row] = await getDb()
       .select()
       .from(passages)
-      .where(eq(passages.id, list.id));
+      .where(eq(passages.id, passage.id));
 
     expect(row).toMatchObject({
       name: "Practice",
@@ -263,27 +268,27 @@ describe("a passage that changes kind", () => {
     });
     await expect(checkedNumbers(origin)).resolves.toStrictEqual(["1"]);
     await expect(
-      writePassageContents(owner.id, origin.id, list.id, {
+      writePassageContents(owner.id, origin.id, passage.id, {
         kind: "undo",
         version: 1,
       }),
-    ).resolves.toStrictEqual({ result: "unchanged" });
+    ).resolves.toStrictEqual({ kind: "unchanged" });
 
     // Its tasks take new numbers when it becomes a Tasks passage again.
     await savePassage(
       owner.id,
       origin.id,
       { name: "Practice", type: "task" },
-      { listId: list.id },
+      { passageId: passage.id },
     );
 
-    await expect(itemsOf(list)).resolves.toMatchObject([
+    await expect(tasksOf(passage)).resolves.toMatchObject([
       { id: task.id, taskNumber: 2, recurring: false, movedAt: null },
     ]);
   });
 
   test("can't be an essay or a Zotero List, or become one", async () => {
-    const { owner, origin, tasks: list } = await twoGrimoires();
+    const { owner, origin, tasks: passage } = await twoGrimoires();
     const essay = await savedPassage(owner.id, origin.id, {
       name: "Draft",
       type: "essay",
@@ -294,24 +299,24 @@ describe("a passage that changes kind", () => {
         owner.id,
         origin.id,
         { name: "Draft", type: "task" },
-        { listId: essay.id },
+        { passageId: essay.id },
       ),
-    ).resolves.toBeUndefined();
+    ).resolves.toBe("missing");
     await expect(
       savePassage(
         owner.id,
         origin.id,
-        { name: list.name, type: "essay" },
-        { listId: list.id },
+        { name: passage.name, type: "essay" },
+        { passageId: passage.id },
       ),
-    ).resolves.toBeUndefined();
+    ).resolves.toBe("missing");
     // A name that is taken is the problem to show first.
     await expect(
       savePassage(
         owner.id,
         origin.id,
-        { name: list.name, type: "task" },
-        { listId: essay.id },
+        { name: passage.name, type: "task" },
+        { passageId: essay.id },
       ),
     ).resolves.toMatchObject({ kind: "name-taken" });
   });

@@ -1,7 +1,8 @@
-// A quest's overview as the quest page reads it: a task list, Tasks, with
-// four open one-off tasks, one checked off and STREAK_QUEST's two recurring
-// tasks, and a second task list, Phrases, with one task. Both lists are
-// pinned, Tasks first. mockGrimoireOverview supplies those scrolls and items.
+// A grimoire's overview as the grimoire page reads it: a task passage, Tasks,
+// with four open one-off tasks, one checked off and STREAK_GRIMOIRE's two
+// recurring tasks, and a second task passage, Phrases, with one task. Both
+// passages are pinned, Tasks first. mockGrimoireOverview supplies those
+// passages and tasks.
 import type { PassageSummary } from "@/components/features/passages/passage-summary.ts";
 import {
   PASSAGE_ID,
@@ -14,7 +15,7 @@ import {
   STREAK_GRIMOIRE,
   STREAK_PASSAGE_ID,
 } from "../streaks/streak-grimoire-fixtures.ts";
-import { mockGrimoirePage } from "./grimoire-page-mock.ts";
+import { mockGrimoirePage } from "./grimoire-page-test-kit.ts";
 
 const TASKS: Passage = {
   id: STREAK_PASSAGE_ID,
@@ -36,7 +37,7 @@ const ADDED = new Date("2026-11-20T09:00:00Z");
 // The one-off tasks' numbers count on from the recurring tasks'.
 let lastTaskNumber: number = STREAK_GRIMOIRE.tasks.length;
 
-function item(id: string, text: string, isCheckedOff = false): Task {
+function unnumberedTask(id: string, text: string, isCheckedOff = false): Task {
   return {
     id: TASK_ID.parse(id),
     text,
@@ -50,7 +51,10 @@ function item(id: string, text: string, isCheckedOff = false): Task {
 
 function task(id: string, text: string, isCheckedOff = false): Task {
   lastTaskNumber += 1;
-  return { ...item(id, text, isCheckedOff), taskNumber: lastTaskNumber };
+  return {
+    ...unnumberedTask(id, text, isCheckedOff),
+    taskNumber: lastTaskNumber,
+  };
 }
 
 const FIRST_TASK = task(
@@ -75,7 +79,7 @@ const DONE_TASK = task(
   true,
 );
 
-const RECURRING_ITEMS: readonly Task[] = STREAK_GRIMOIRE.tasks.map(
+const RECURRING_TASKS: readonly Task[] = STREAK_GRIMOIRE.tasks.map(
   ({ id, text, number, done, cadence, createdAt }) => ({
     id,
     text,
@@ -87,8 +91,8 @@ const RECURRING_ITEMS: readonly Task[] = STREAK_GRIMOIRE.tasks.map(
   }),
 );
 
-const TASK_ITEMS: readonly Task[] = [
-  ...RECURRING_ITEMS,
+const TASKS_SHOWN: readonly Task[] = [
+  ...RECURRING_TASKS,
   FIRST_TASK,
   SECOND_TASK,
   THIRD_TASK,
@@ -101,38 +105,39 @@ const PHRASE = task(
   "¿Me pones un café con leche?",
 );
 
-// The lists of an Overview with what they hold, and the lists pinned on it.
-interface OverviewLists {
-  readonly lists: readonly {
-    readonly list: Passage;
+// The passages of an Overview with what they hold, and the passages pinned on
+// it.
+interface OverviewPassages {
+  readonly passages: readonly {
+    readonly passage: Passage;
     readonly contents: readonly Task[];
   }[];
   readonly pinned: readonly Passage[];
 }
 
-const TASKS_AND_PHRASES: OverviewLists = {
-  lists: [
-    { list: TASKS, contents: TASK_ITEMS },
-    { list: PHRASES, contents: [PHRASE] },
+const TASKS_AND_PHRASES: OverviewPassages = {
+  passages: [
+    { passage: TASKS, contents: TASKS_SHOWN },
+    { passage: PHRASES, contents: [PHRASE] },
   ],
   pinned: [TASKS, PHRASES],
 };
 
 // Has the grimoire's page open Overview, with Tasks and Phrases, both pinned,
-// unless a test gives other lists.
+// unless a test gives other passages.
 function mockGrimoireOverview(
-  { lists, pinned }: OverviewLists = TASKS_AND_PHRASES,
+  { passages, pinned }: OverviewPassages = TASKS_AND_PHRASES,
   grimoire = FOX_GRIMOIRE,
 ): void {
   mockGrimoirePage(
     {
       kind: "overview",
       folio: {
-        passages: lists.map(
-          ({ list, contents }): PassageSummary => ({
-            list,
+        passages: passages.map(
+          ({ passage, contents }): PassageSummary => ({
+            passage,
             contents,
-            href: grimoirePath(grimoire.id, list.id),
+            href: grimoirePath(grimoire.id, passage.id),
           }),
         ),
         pins: pinned.map(({ id }) => ({ id, row: null })),

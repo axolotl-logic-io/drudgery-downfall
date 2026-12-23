@@ -1,6 +1,8 @@
 import type { JSX, ReactNode } from "react";
 
-// Mark each match using offsets into the original text.
+// Mark each match using offsets into the original text. A match takes the
+// foreground colour, which the theme tests check on the highlight, even inside
+// muted text.
 function SearchHighlight({
   text,
   query,
@@ -20,7 +22,10 @@ function SearchHighlight({
     const end = at + needle.length;
     parts.push(
       text.slice(from, at),
-      <mark className="rounded-bar bg-search-hit px-px text-inherit" key={at}>
+      <mark
+        className="rounded-bar bg-search-hit px-px text-foreground"
+        key={at}
+      >
         {text.slice(at, end)}
       </mark>,
     );

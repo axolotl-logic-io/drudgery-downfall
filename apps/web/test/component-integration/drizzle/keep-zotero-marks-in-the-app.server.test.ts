@@ -3,7 +3,7 @@
 import { expect, test } from "vitest";
 import { migrated } from "./migration-test-kit.ts";
 
-test("zotero marks migration keeps the marks each list shows and the ones that waited", async () => {
+test("zotero marks migration keeps the marks each passage shows and the ones that waited", async () => {
   expect.hasAssertions();
 
   await migrated(
@@ -18,13 +18,13 @@ test("zotero marks migration keeps the marks each list shows and the ones that w
         ), owner AS (
           INSERT INTO users (email, name) VALUES ('owner@example.test', 'Owner')
           RETURNING id
-        ), quest AS (
+        ), grimoire AS (
           INSERT INTO quests (user_id, name) SELECT id, 'Thesis' FROM owner
           RETURNING id
         ), added AS (
           INSERT INTO lists (quest_id, name, type, position)
-          SELECT quest.id, name, 'zotero-collection', row_number() OVER ()
-          FROM quest, cases
+          SELECT grimoire.id, name, 'zotero-collection', row_number() OVER ()
+          FROM grimoire, cases
           RETURNING id, quest_id, name
         ), zotero AS (
           INSERT INTO zotero_lists
@@ -70,8 +70,8 @@ test("zotero marks migration keeps the marks each list shows and the ones that w
             checkable: true,
             checked: ["checked", "waits checked"],
           },
-        ].map((list) => ({
-          ...list,
+        ].map((passage) => ({
+          ...passage,
           sync: { kind: "synced", at: "2026-12-01T10:00:00.000Z" },
         })),
       );

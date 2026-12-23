@@ -1,16 +1,15 @@
 import { ZoteroPassagePage } from "@/components/features/zotero/zotero-passage-page.tsx";
 import preview from "../../../../.storybook/preview.tsx";
 import {
+  GRIMOIRE,
   POPULATED_ZOTERO,
-  QUEST_ID,
   SYNCED_AT,
 } from "../../../fixtures/zotero.ts";
 
 const meta = preview.meta({
   component: ZoteroPassagePage,
-  tags: ["autodocs"],
   args: {
-    questId: QUEST_ID,
+    grimoireId: GRIMOIRE,
     owner: true,
   },
 });

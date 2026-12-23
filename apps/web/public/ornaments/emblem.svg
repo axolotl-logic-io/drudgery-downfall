@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" width="48" height="48">
+  <title>Emblem: the whole seal</title>
+  <g fill="none" stroke="#000">
+    <circle cx="24" cy="24" r="21.5" stroke-width="1.2"/>
+    <circle cx="24" cy="24" r="16" stroke-width=".7"/>
+    <path d="M24 4.5 43.5 24 24 43.5 4.5 24Z" stroke-width=".9"/>
+    <path d="M12.6 12.6h22.8v22.8H12.6Z" stroke-width=".9"/>
+  </g>
+</svg>

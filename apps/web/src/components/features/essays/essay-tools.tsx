@@ -4,14 +4,14 @@ import { buttonAppearance } from "@/components/base/button-appearance.ts";
 import { mergeClasses } from "@/components/base/merge-classes.ts";
 import { Heading } from "@/components/base/typography.tsx";
 import { EssayGoalProgress } from "@/components/features/essays/essay-goal-progress.tsx";
-import { longWeekdayOf } from "@/components/features/home/calendar-days.ts";
 import { ESSAY_COPY } from "@/copy/features/essays/essay.ts";
 import { signedWords } from "@/copy/shared/signed-words.ts";
 import type { EssayAddress } from "@/domain/features/essays/essay-address.ts";
 import type { EssayToolsView } from "@/domain/features/essays/essay-words.ts";
 import { essayExportPath } from "@/util/features/essays/essay-path.ts";
+import { longWeekdayOf } from "@/util/shared/calendar-days.ts";
 
-const DAY_CELL = "border-line/50 border-b px-2 py-1.5";
+const DAY_CELL = "border-line-soft border-b px-2 py-1.5";
 
 function EssayTools({
   address,
@@ -30,7 +30,7 @@ function EssayTools({
         </p>
       )}
       {wordGoal !== null && (
-        <section className="grid gap-2 border-b border-line/50 pb-2">
+        <section className="grid gap-2 border-b border-line-soft pb-2">
           <Heading size="part">{ESSAY_COPY.goals}</Heading>
           <EssayGoalProgress
             wordGoal={wordGoal}

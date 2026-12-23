@@ -8,7 +8,7 @@ import { Heading } from "@/components/base/typography.tsx";
 // header's site panel and trail band give the way elsewhere.
 function ProblemPanel({
   heading,
-  headingLevel = "h1",
+  as = "h1",
   message,
   announce = false,
   flush = false,
@@ -16,7 +16,7 @@ function ProblemPanel({
   children,
 }: {
   readonly heading: string;
-  readonly headingLevel?: "h1" | "h2";
+  readonly as?: "h1" | "h2";
   readonly message: string;
   // A failure that replaces the page is read out as soon as it shows.
   readonly announce?: boolean;
@@ -27,9 +27,9 @@ function ProblemPanel({
 }): JSX.Element {
   const role: "alert" | undefined = announce === true ? "alert" : undefined;
   return (
-    <Panel emphasis="feature" flush={flush} data-settling={settling}>
+    <Panel variant="feature" flush={flush} data-settling={settling}>
       <Stack align="start" gap={4}>
-        <Heading as={headingLevel} size="page">
+        <Heading as={as} size="page">
           {heading}
         </Heading>
         <p role={role}>{message}</p>

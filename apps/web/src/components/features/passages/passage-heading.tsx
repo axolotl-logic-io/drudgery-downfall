@@ -1,5 +1,7 @@
 import { type JSX, type ReactNode, useId } from "react";
 import { FolioDivider } from "@/components/base/folio-divider.tsx";
+import { EmptyText } from "@/components/base/form-message.tsx";
+import { Heading } from "@/components/base/typography.tsx";
 import { formatCount } from "@/copy/shared/count.ts";
 
 const COUNT_SEPARATOR = "·";
@@ -26,10 +28,14 @@ function PassageEmpty({
 }: {
   readonly children: ReactNode;
 }): JSX.Element {
-  return <p className="px-2.5 py-3 text-muted italic">{children}</p>;
+  return (
+    <div className="px-2.5 py-3">
+      <EmptyText>{children}</EmptyText>
+    </div>
+  );
 }
 
-// A scroll's separate group for done items or buried references.
+// A passage's separate group for done tasks or buried references.
 function PassageSection({
   title,
   count,
@@ -44,16 +50,17 @@ function PassageSection({
     <>
       <FolioDivider />
       <section aria-labelledby={id} className="flex min-w-0 flex-col">
-        <h3
-          id={id}
-          className="flex items-baseline gap-2 px-2.5 pb-1 font-heading text-lg font-semibold"
-        >
-          {title}
-          <span className="shrink-0 font-body font-normal text-muted">
-            <span aria-hidden={true}>{COUNT_SEPARATOR}</span>{" "}
-            <span>{formatCount(count)}</span>
-          </span>
-        </h3>
+        <div className="px-2.5 pb-1">
+          <Heading as="h3" size="subsection" id={id}>
+            <span className="flex items-baseline gap-2">
+              {title}
+              <span className="shrink-0 font-body font-normal text-muted">
+                <span aria-hidden={true}>{COUNT_SEPARATOR}</span>{" "}
+                <span>{formatCount(count)}</span>
+              </span>
+            </span>
+          </Heading>
+        </div>
         {children}
       </section>
     </>

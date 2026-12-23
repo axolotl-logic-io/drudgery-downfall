@@ -38,6 +38,7 @@ import {
 } from "@/server/features/essays/essay-word-writes.ts";
 import { splitParagraphs } from "@/server/features/essays/split-paragraphs.ts";
 import { wordCount } from "@/util/features/essays/prose.ts";
+import { systemNow } from "@/util/shared/clock.ts";
 
 function paragraphConflict(
   { citations, savedBy }: LockedEssay,
@@ -257,7 +258,7 @@ async function saveParagraph(
   user: UserId,
   address: EssayAddress,
   change: ParagraphWrite,
-  at = new Date(),
+  at = systemNow(),
 ): Promise<ParagraphResult> {
   const parts = splitParagraphs(change.text);
   if (parts === undefined) {

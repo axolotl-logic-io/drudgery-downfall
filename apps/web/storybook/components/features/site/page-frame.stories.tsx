@@ -5,7 +5,6 @@ import preview from "../../../../.storybook/preview.tsx";
 
 const meta = preview.meta({
   component: PageFrame,
-  tags: ["autodocs"],
   parameters: { layout: "fullscreen" },
   args: {
     children: (

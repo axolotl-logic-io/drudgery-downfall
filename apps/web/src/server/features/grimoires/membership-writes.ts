@@ -1,11 +1,12 @@
-// Quest membership, stored in Postgres. A quest is open to its owner and its
-// accepted members (src/server/shared/db/owner-scope.ts). Anyone the quest is
-// open to may invite people
+// Grimoire membership, stored in Postgres. A grimoire is open to its owner and
+// its accepted members (src/server/shared/db/owner-scope.ts). Anyone the
+// grimoire is open to may invite people
 // (src/server/features/grimoires/invitation-writes.ts), see who is in it and
 // remove a member or withdraw a pending invitation; no one can remove the
 // owner, who is never a member row. A pending invitation opens nothing of the
-// quest: only its invitee sees it, at the top of Quests, and only they accept
-// or decline it (src/server/features/grimoires/invitation-answers.ts).
+// grimoire: only its invitee sees it, at the top of Grimoires, and only they
+// accept or decline it
+// (src/server/features/grimoires/invitation-answer-writes.ts).
 
 import { and, eq, sql } from "drizzle-orm";
 import type { GrimoireId, UserId } from "@/domain/shared/ids.ts";
@@ -21,29 +22,29 @@ import {
 } from "@/server/shared/db/tables/grimoire-members.ts";
 import { writeTransaction } from "@/server/shared/db/write-transaction.ts";
 
-// Removes someone from the quest, as user: a member, user included, or a
-// pending invitee, whose invitation is withdrawn. Answers "missing" when
-// there is no one to remove: person is the owner or a stranger to the quest,
-// or the quest isn't open to user. What a removed member wrote stays in the
-// quest.
+// Removes someone from the grimoire, as user: a member, user included, or a
+// pending invitee, whose invitation is withdrawn. Answers "missing" when there
+// is no one to remove: person is the owner or a stranger to the grimoire, or
+// the grimoire isn't open to user. What a removed member wrote stays in the
+// grimoire.
 async function removeFromGrimoire(
   user: UserId,
-  request: { readonly questId: GrimoireId; readonly person: UserId },
+  request: { readonly grimoireId: GrimoireId; readonly person: UserId },
 ): Promise<"removed" | "missing"> {
-  const { questId, person } = request;
+  const { grimoireId, person } = request;
   const outcome = await writeTransaction(
-    "remove from quest",
+    "removeFromGrimoire",
     async (tx): Promise<"removed" | "missing"> => {
-      if ((await lockGrimoires(tx, user, [questId])) === "missing") {
+      if ((await lockGrimoires(tx, user, [grimoireId])) === "missing") {
         return "missing";
       }
       const member = and(
-        eq(grimoireMembers.questId, questId),
+        eq(grimoireMembers.grimoireId, grimoireId),
         eq(grimoireMembers.userId, person),
         grimoireMemberOpenTo(user),
       );
       const invitation = and(
-        eq(grimoireInvitations.questId, questId),
+        eq(grimoireInvitations.grimoireId, grimoireId),
         eq(grimoireInvitations.inviteeId, person),
         grimoireInvitationOpenTo(user),
       );
@@ -63,7 +64,11 @@ async function removeFromGrimoire(
     },
   );
   if (outcome === "removed") {
-    expireReads({ accounts: [person], quests: [questId] });
+    expireReads({ accounts: [person], grimoires: [grimoireId] });
+  } else {
+    // The person or the grimoire has already gone, so the user's page is out of
+    // date.
+    expireReads({ accounts: [user] });
   }
   return outcome;
 }

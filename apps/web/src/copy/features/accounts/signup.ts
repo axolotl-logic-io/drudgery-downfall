@@ -2,10 +2,12 @@
 // plain Node, which has no alias resolver.
 import { pageTitle } from "../../shared/site.ts";
 
-export const SIGNUP_COPY = {
+const SIGNUP_COPY = {
   title: pageTitle("Sign up"),
   intro:
     "Create your account with an emailed link. Enter your email address to get started.",
   signInPrompt: "Already have an account?",
-  signInLink: "Log in",
+  signInLink: "Sign in",
 } as const;
+
+export { SIGNUP_COPY };

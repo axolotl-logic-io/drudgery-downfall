@@ -4,17 +4,16 @@ import type { AppErrorCase } from "@/domain/shared/app-error.ts";
 // Static text shown to the user, never the upstream message.
 const USER_MESSAGES: Readonly<Record<AppErrorCase, string>> = {
   "database-unreachable":
-    "The database can't be reached right now. Try again in a few minutes.",
-  "database-query-failed":
-    "Your changes could not be saved. Please try again later.",
-  "signed-out": "You have been signed out. Sign in again to continue.",
+    "The database can’t be reached right now. Try again in a few minutes.",
+  "database-query-failed": "Your changes couldn’t be saved. Try again.",
   "not-found":
-    "That grimoire can't be found. The link may be wrong, or the grimoire isn't open to you.",
-  unknown: "Something went wrong. Please try again later.",
+    "That grimoire can’t be found. The link may be wrong, or the grimoire isn’t open to you.",
+  unknown: "Something went wrong. Try again.",
 };
 
-// The case that text from the server names: a response body or an error's digest. Any other text, such as a raw upstream
-// message or a digest Next made, is the unknown case.
+// The case that text from the server, such as an error's digest, names. Any
+// other text, such as a raw upstream message or a digest Next made, is the
+// unknown case.
 function readAppErrorCase(text: string | undefined): AppErrorCase {
   return APP_ERROR_CASES.find((errorCase) => errorCase === text) ?? "unknown";
 }
@@ -46,7 +45,7 @@ function userMessage(errorCase: AppErrorCase): string {
 // case's message. Next 16 keeps an existing digest as an implementation
 // detail, not a documented promise; the end-to-end tests, which run the
 // production build, check it.
-export class AppError extends Error {
+class AppError extends Error {
   readonly errorCase: AppErrorCase;
   readonly digest: AppErrorCase;
 
@@ -57,4 +56,5 @@ export class AppError extends Error {
     this.digest = errorCase;
   }
 }
-export { isUnrecognisedCaseName, readAppErrorCase, userMessage };
+
+export { AppError, isUnrecognisedCaseName, readAppErrorCase, userMessage };

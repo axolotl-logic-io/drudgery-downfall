@@ -1,17 +1,17 @@
-// Joining a quest by an invitation's emailed link, and what stops the link.
+// Joining a grimoire by an invitation's emailed link, and what stops the link.
 
 import { eq } from "drizzle-orm";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, test } from "vitest";
-import { continueSignInAction } from "@/actions/features/accounts/continue-sign-in.ts";
+import { continueSignInAction } from "@/actions/features/accounts/continue-sign-in-action.ts";
 import SignInLinkPage from "@/app/login/link/page.tsx";
 import { HOME_PATH } from "@/constants/shared/routes.ts";
 import { LINK_PAGE_COPY } from "@/copy/features/accounts/login.ts";
 import type { User } from "@/domain/features/accounts/user.ts";
 import { currentUser } from "@/server/features/accounts/current-user.ts";
-import { endEverySession } from "@/server/features/accounts/users-writes.ts";
+import { endEverySession } from "@/server/features/accounts/user-writes.ts";
 import { getGrimoire } from "@/server/features/grimoires/grimoire-reads.ts";
-import { acceptInvitationLink } from "@/server/features/grimoires/invitation-answers.ts";
+import { acceptInvitationLink } from "@/server/features/grimoires/invitation-answer-writes.ts";
 import { readInvitationLink } from "@/server/features/grimoires/membership-reads.ts";
 import { removeFromGrimoire } from "@/server/features/grimoires/membership-writes.ts";
 import type { Transaction } from "@/server/shared/db/client.ts";
@@ -49,8 +49,8 @@ async function linkPageHtml(token: string): Promise<string> {
   );
 }
 
-describe("use_case_join_grimoire_by_link", () => {
-  test("an invited account names itself, completes sign-up and joins only that quest", async () => {
+describe("joining a grimoire from an emailed link", () => {
+  test("an invited account names itself, completes sign-up and joins only that grimoire", async () => {
     const { owner, first, second } = await ownerWithTwoGrimoires();
     const email = testAddress();
     await invite(owner, first.id, email);
@@ -58,7 +58,7 @@ describe("use_case_join_grimoire_by_link", () => {
     const invited = await accountOf(email);
 
     await expect(readInvitationLink(token, new Date())).resolves.toMatchObject({
-      questId: second.id,
+      grimoireId: second.id,
       needsName: true,
     });
     await expect(
@@ -82,7 +82,7 @@ describe("use_case_join_grimoire_by_link", () => {
     await expect(getGrimoire(invited.id, second.id)).resolves.toBeDefined();
     await expect(getGrimoire(invited.id, first.id)).resolves.toBeUndefined();
     await expect(listPendingGrimoires(invited.id)).resolves.toMatchObject([
-      { questId: first.id },
+      { grimoireId: first.id },
     ]);
   });
 
@@ -99,7 +99,7 @@ describe("use_case_join_grimoire_by_link", () => {
 
     await expect(currentUser()).resolves.toStrictEqual(existing);
     await expect(listPendingGrimoires(existing.id)).resolves.toMatchObject([
-      { questId: second.id },
+      { grimoireId: second.id },
     ]);
   });
 
@@ -129,7 +129,10 @@ describe("use_case_join_grimoire_by_link", () => {
     );
     const replaced = await emailedInvitationToken(owner, second.id, user.email);
     const fresh = await emailedInvitationToken(owner, second.id, user.email);
-    await removeFromGrimoire(owner.id, { questId: second.id, person: user.id });
+    await removeFromGrimoire(owner.id, {
+      grimoireId: second.id,
+      person: user.id,
+    });
 
     const tokens = [used, replaced, fresh];
 
@@ -185,13 +188,13 @@ describe("use_case_join_grimoire_by_link", () => {
             }),
         ),
       ).resolves.toStrictEqual([
-        { status: "fulfilled", value: { kind: "gone" } },
+        { status: "fulfilled", value: { kind: "missing" } },
       ]);
       await expect(getGrimoire(user.id, first.id)).resolves.toBeUndefined();
     },
   );
 
-  test("a link reopened after joining says it no longer works, points to Quests only if pending, and names nothing", async () => {
+  test("a link reopened after joining says it no longer works, points to Grimoires only if pending, and names nothing", async () => {
     const { owner, first } = await ownerWithTwoGrimoires();
     const user = await testUser();
     const token = await emailedInvitationToken(owner, first.id, user.email);
@@ -216,7 +219,7 @@ describe("use_case_join_grimoire_by_link", () => {
     const signedOut = await linkPageHtml(token);
 
     expect(signedOut).toContain(LINK_PAGE_COPY.expired);
-    expect(signedOut).toContain(`href="/login">${LINK_PAGE_COPY.logIn}</a>`);
+    expect(signedOut).toContain(`href="/login">${LINK_PAGE_COPY.signIn}</a>`);
     expect(signedOut).not.toContain(LINK_PAGE_COPY.openGrimoires);
     expect(signedOut).not.toContain(first.name);
   });
@@ -244,7 +247,7 @@ describe("use_case_join_grimoire_by_link", () => {
       accountState: "signed_up",
     });
     await expect(listPendingGrimoires(invited.id)).resolves.toMatchObject([
-      { questId: first.id },
+      { grimoireId: first.id },
     ]);
   });
 });
@@ -261,7 +264,7 @@ describe("removal and sign-out leave no stuck state", () => {
       readInvitationLink(token, new Date()),
     ).resolves.toBeUndefined();
     await expect(listPendingGrimoires(user.id)).resolves.toMatchObject([
-      { questId: first.id },
+      { grimoireId: first.id },
     ]);
   });
 });

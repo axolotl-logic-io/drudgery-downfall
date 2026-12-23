@@ -183,12 +183,12 @@ async function changeFight(
   user: UserId,
   change: FightChange,
 ): Promise<"saved" | "unavailable"> {
-  const saved = await withAppErrors("change fight", () =>
+  const saved = await withAppErrors("changeFight", () =>
     saveFightChange(user, change, FIGHT_WRITE_RETRIES),
   );
-  if (saved === "saved") {
-    expireReads({ accounts: [user] });
-  }
+  // An "unavailable" result can mean the page is out of date, so its reads
+  // expire to show what is there now.
+  expireReads({ accounts: [user] });
   return saved;
 }
 

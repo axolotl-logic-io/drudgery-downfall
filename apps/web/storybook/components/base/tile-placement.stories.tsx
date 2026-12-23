@@ -18,7 +18,6 @@ const placeTile = fn();
 // selected shows none.
 const meta = preview.meta({
   component: TilePlacement,
-  tags: ["autodocs"],
   args: { id: SELECTED },
   decorators: [duringReorder({ selected: SELECTED, tiles: TILES, placeTile })],
 });

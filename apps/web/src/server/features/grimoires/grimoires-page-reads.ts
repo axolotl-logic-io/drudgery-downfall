@@ -2,32 +2,46 @@ import type {
   GrimoiresBrowsing,
   GrimoiresProps,
 } from "@/components/features/grimoires/grimoire-folios.ts";
+import { DAYS_PER_WEEK, MS_PER_DAY } from "@/constants/shared/time.ts";
 import { GRIMOIRES_PAGE_COPY } from "@/copy/features/grimoires/grimoires-page.ts";
 import type { GrimoireEntry } from "@/domain/features/grimoires/grimoire-entry.ts";
 import type { GrimoireListEntry } from "@/domain/features/grimoires/grimoire-list.ts";
 import type { PendingGrimoire } from "@/domain/features/grimoires/membership.ts";
 import type { UserId } from "@/domain/shared/ids.ts";
+import { isResting } from "@/rules/features/grimoires/resting.ts";
 import { readGrimoireIndex } from "@/server/features/grimoires/grimoire-index-reads.ts";
 import { searchGrimoires } from "@/server/features/grimoires/grimoire-search-reads.ts";
-import { daysQuiet, isResting } from "@/server/features/grimoires/resting.ts";
 import { systemNow } from "@/util/shared/clock.ts";
+import { localDate } from "@/util/shared/local-date.ts";
 
-const DAYS_IN_WEEK = 7;
 const RELATIVE = new Intl.RelativeTimeFormat("en", { numeric: "auto" });
 
-function grimoireListEntry(entry: GrimoireEntry, now: Date): GrimoireListEntry {
-  const { quest, lastActive } = entry;
-  const days = daysQuiet(lastActive, now);
+// How many dates ago a moment was, in the reader's time zone: 0 on the same
+// date, and 1 for 23:00 as soon as midnight has passed.
+function datesAgo(moment: Date, now: Date, timeZone: string): number {
+  const apart =
+    Date.parse(localDate(now, timeZone)) -
+    Date.parse(localDate(moment, timeZone));
+  return Math.max(0, apart / MS_PER_DAY);
+}
+
+function grimoireListEntry(
+  entry: GrimoireEntry,
+  now: Date,
+  timeZone: string,
+): GrimoireListEntry {
+  const { grimoire, lastActive } = entry;
+  const days = datesAgo(lastActive, now, timeZone);
   let activity = RELATIVE.format(-days, "day");
   if (days === 0) {
     activity = GRIMOIRES_PAGE_COPY.today;
-  } else if (days === DAYS_IN_WEEK) {
+  } else if (days === DAYS_PER_WEEK) {
     activity = GRIMOIRES_PAGE_COPY.lastWeek;
   }
   return {
     ...entry,
     activity,
-    resting: isResting({ status: quest.status, lastActive }, now),
+    resting: isResting({ status: grimoire.status, lastActive }, now),
   };
 }
 
@@ -38,11 +52,11 @@ async function readGrimoiresBrowse(user: UserId): Promise<{
   readonly browsing: GrimoiresBrowsing;
   readonly pending: readonly PendingGrimoire[];
 }> {
-  const { entries, pinned, pending } = await readGrimoireIndex(user);
+  const { entries, pinned, pending, timeZone } = await readGrimoireIndex(user);
   const now = systemNow();
   return {
     browsing: {
-      entries: entries.map((entry) => grimoireListEntry(entry, now)),
+      entries: entries.map((entry) => grimoireListEntry(entry, now, timeZone)),
       pins: pinned.map(({ pin }) => pin),
       folios: pinned.map(({ pin, folio: { passages, pins, tallies } }) => ({
         id: pin.id,

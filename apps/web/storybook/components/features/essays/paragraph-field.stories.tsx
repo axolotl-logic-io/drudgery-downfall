@@ -40,7 +40,6 @@ const BUSY = field("busy");
 
 const meta = preview.meta({
   component: ParagraphField,
-  tags: ["autodocs"],
 });
 
 export const WithCitation = meta.story({

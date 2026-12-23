@@ -20,7 +20,7 @@ interface ControlWiring {
 }
 
 // The ids of the field's parts, and the wiring for its control.
-function useFieldIds({ hint, error }: FieldWords): {
+function useFieldIds({ hint, error }: Pick<FieldWords, "hint" | "error">): {
   hintId: string;
   errorId: string;
   wiring: ControlWiring;

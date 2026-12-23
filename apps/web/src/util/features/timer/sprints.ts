@@ -1,3 +1,4 @@
+import { MS_PER_DAY, MS_PER_MINUTE } from "@/constants/shared/time.ts";
 import type { TimerSchedule } from "@/domain/features/timer/schedule.ts";
 import type { FollowedTimer } from "@/domain/features/timer/sprints.ts";
 
@@ -12,9 +13,7 @@ function isSameSchedule(a: TimerSchedule, b: TimerSchedule): boolean {
 // Two days cover today's writing in any time zone, including long days
 // when clocks go back. A replaced schedule may still be rejoined in the
 // same cycle, so its history stays for that length of time as well.
-const DAY_MS = 86_400_000;
-const MINUTE_MS = 60_000;
-const HISTORY_MS: number = 2 * DAY_MS;
+const HISTORY_MS: number = 2 * MS_PER_DAY;
 
 function changeFollowedTimer(
   timers: readonly FollowedTimer[],
@@ -29,7 +28,8 @@ function changeFollowedTimer(
   const history = timers.flatMap((timer) => {
     const untilMs = timer.untilMs ?? changedAt;
     const cycle =
-      (timer.schedule.workMinutes + timer.schedule.breakMinutes) * MINUTE_MS;
+      (timer.schedule.workMinutes + timer.schedule.breakMinutes) *
+      MS_PER_MINUTE;
     if (untilMs + cycle <= changedAt - HISTORY_MS || untilMs <= timer.fromMs) {
       return [];
     }

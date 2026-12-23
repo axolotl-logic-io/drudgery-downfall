@@ -5,8 +5,13 @@ import {
 } from "@/components/features/grimoires/grimoire-destination.ts";
 import type { Breadcrumb } from "@/components/features/site/breadcrumb.ts";
 import {
+  BADLANDS_PATH,
+  CREDITS_PATH,
   GRIMOIRES_PATH,
   GRIMOIRES_SEGMENT,
+  HOME_PATH,
+  PROFILE_PATH,
+  SETTINGS_PATH,
 } from "@/constants/shared/routes.ts";
 import { PROFILE_COPY } from "@/copy/features/accounts/profile.ts";
 import { SETTINGS_COPY } from "@/copy/features/accounts/settings.ts";
@@ -33,7 +38,7 @@ interface HeaderBreadcrumb extends Breadcrumb {
 
 const HOME: Breadcrumb & { readonly href: Route } = {
   label: HOME_COPY.heading,
-  href: "/",
+  href: HOME_PATH,
 };
 const GRIMOIRES: Breadcrumb & { readonly href: Route } = {
   label: GRIMOIRES_PAGE_COPY.name,
@@ -41,7 +46,7 @@ const GRIMOIRES: Breadcrumb & { readonly href: Route } = {
 };
 const BADLANDS: Breadcrumb & { readonly href: Route } = {
   label: FIGHTS_COPY.badlands,
-  href: "/badlands",
+  href: BADLANDS_PATH,
 };
 const TIMER: Breadcrumb = { label: TIMER_COPY.heading };
 
@@ -49,9 +54,9 @@ const ROOTS: ReadonlyMap<string, Breadcrumb & { readonly href: Route }> =
   new Map([
     ["grimoires", GRIMOIRES],
     ["badlands", BADLANDS],
-    ["profile", { label: PROFILE_COPY.heading, href: "/profile" }],
-    ["settings", { label: SETTINGS_COPY.heading, href: "/settings" }],
-    ["credits", { label: CREDITS_COPY.heading, href: "/credits" }],
+    ["profile", { label: PROFILE_COPY.heading, href: PROFILE_PATH }],
+    ["settings", { label: SETTINGS_COPY.heading, href: SETTINGS_PATH }],
+    ["credits", { label: CREDITS_COPY.heading, href: CREDITS_PATH }],
   ]);
 
 // The sections whose trails start at Home for a signed-in user. Profile
@@ -150,7 +155,7 @@ async function grimoireBreadcrumbs(
     {
       label: passage.name,
       essay: {
-        address: { questId: grimoire.id, essayId: passage.id },
+        address: { grimoireId: grimoire.id, essayId: passage.id },
         wordGoal: section.essay.wordGoal,
       },
     },

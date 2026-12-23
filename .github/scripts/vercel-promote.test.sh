@@ -72,6 +72,10 @@ grep -qxF 'https://api.vercel.com/v10/projects/prj_test/promote/dpl_new?teamId=t
 grep -qxF POST <<<"$log" || fail "the request is a POST: $log"
 grep -qxF 'Authorization: Bearer test-token' <<<"$log" ||
   fail "the request carries the token: $log"
+for limit in --connect-timeout --max-time --retry-max-time; do
+  grep -A 1 -xF -e "$limit" <<<"$log" | grep -qxE '[1-9][0-9]*' ||
+    fail "the request sets a time limit with $limit: $log"
+done
 
 promote dpl_new -- FAKE_STATUS=404 FAKE_BODY='{"error":{"message":"User not found."}}'
 [ "$code" -ne 0 ] || fail "HTTP 404 should fail"

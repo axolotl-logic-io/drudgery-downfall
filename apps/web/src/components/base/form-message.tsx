@@ -66,6 +66,18 @@ function Notice({
   return <p className={mergeClasses(NOTICE_SURFACE, look)}>{content}</p>;
 }
 
+// What a list or a section inside a card says while it holds nothing. className
+// adds the spacing of the rows it stands in for. An empty page or a whole
+// empty section uses a Notice.
+function EmptyText({
+  className = "",
+  ...props
+}: ComponentProps<"p">): JSX.Element {
+  return (
+    <p {...props} className={mergeClasses("text-muted italic", className)} />
+  );
+}
+
 const STATUS_SURFACE =
   "rounded-control border border-line bg-status-surface text-foreground";
 const STATUS_EMBLEM = "size-6 bg-status-emblem";
@@ -118,7 +130,7 @@ function FormStatus({
   actions,
   icon = "check",
   announce = true,
-  layout = "boxed",
+  variant = "boxed",
   error = false,
   ref,
   tabIndex,
@@ -127,7 +139,7 @@ function FormStatus({
   readonly actions?: ReactNode;
   readonly icon?: ComponentProps<typeof Icon>["name"];
   readonly announce?: boolean;
-  readonly layout?: keyof typeof STATUS_LAYOUTS;
+  readonly variant?: keyof typeof STATUS_LAYOUTS;
   readonly error?: boolean;
   readonly ref?: Ref<HTMLDivElement>;
   readonly tabIndex?: number;
@@ -139,15 +151,15 @@ function FormStatus({
     emblem = "alert";
   } else if (
     announce === true &&
-    (layout !== "notification" || children !== undefined)
+    (variant !== "notification" || children !== undefined)
   ) {
     role = "status";
   }
   const live: "polite" | undefined =
-    layout === "notification" && role !== "alert" ? "polite" : undefined;
-  const appearance = STATUS_LAYOUTS[layout];
+    variant === "notification" && role !== "alert" ? "polite" : undefined;
+  const appearance = STATUS_LAYOUTS[variant];
   const iconSize: ComponentProps<typeof Icon>["size"] =
-    layout === "banner" ? "banner" : "text";
+    variant === "banner" ? "banner" : "text";
   const hasActions = hasContent(actions);
   const isEmpty = !(hasContent(children) || hasActions);
   return (
@@ -155,7 +167,7 @@ function FormStatus({
       className={mergeClasses(
         "flex min-w-0 items-center gap-y-1 data-[empty=true]:sr-only",
         appearance.box,
-        hasActions && layout !== "banner" && "flex-wrap",
+        hasActions && variant !== "banner" && "flex-wrap",
       )}
       data-empty={isEmpty}
       data-error={error}
@@ -193,4 +205,13 @@ function FormStatus({
   );
 }
 
-export { Alert, FormStatus, Notice };
+// Says that something is loading, to the eye and to a screen reader.
+function LoadingStatus({
+  children,
+}: {
+  readonly children: ReactNode;
+}): JSX.Element {
+  return <FormStatus icon="more">{children}</FormStatus>;
+}
+
+export { Alert, EmptyText, FormStatus, LoadingStatus, Notice };

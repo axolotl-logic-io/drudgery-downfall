@@ -6,7 +6,7 @@ import type { EmailMessage } from "@/server/shared/email/email-message.ts";
 import { linkEmail } from "@/server/shared/email/link-email.ts";
 
 // The email to `to` holding the link at url, sent once per idempotencyKey.
-export function signInLinkEmail({
+function signInLinkEmail({
   to,
   url,
   idempotencyKey,
@@ -29,3 +29,5 @@ export function signInLinkEmail({
     idempotencyKey,
   });
 }
+
+export { signInLinkEmail };

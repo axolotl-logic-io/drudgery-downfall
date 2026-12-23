@@ -6,9 +6,9 @@ import { matching } from "../../support/matchers.mts";
 import { requireTestCondition } from "../../support/test-condition.ts";
 import { testData } from "../../support/test-database/data-test-kit.ts";
 import { testUser } from "../../support/test-database/user-test-kit.ts";
+import { DEV_SERVER_TEST_TIMEOUT_MS } from "../../support/test-timeouts.mts";
 import { withDevelopmentServer } from "./dev-server-test-kit.ts";
 
-const TEST_TIMEOUT_MS = 90_000;
 const VALIDATION_END = /<VALIDATION_MESSAGE>.*"type":"validation_end"/u;
 const HIGHLIGHTED_FOX = /<mark(?: [^>]*)?>fox<\/mark>/u;
 const URL_DATA_ERROR = "Next.js encountered URL data";
@@ -22,16 +22,16 @@ interface PageResponse {
 
 describe("dev server instant validation", () => {
   test("renders signed-in pages without instant navigation errors", {
-    timeout: TEST_TIMEOUT_MS,
+    timeout: DEV_SERVER_TEST_TIMEOUT_MS,
   }, async ({ signal }) => {
     const account = await testUser();
     const data = testData(account);
-    const quest = await data.quest("Open the den");
-    await data.task(quest, "Feed the fox");
+    const grimoire = await data.grimoire("Open the den");
+    await data.task(grimoire, "Feed the fox");
     const pages = [
       { path: "/", content: HEALTH_COPY.heading },
-      { path: `/grimoires/${quest.id}`, content: quest.name },
-      { path: "/grimoires", content: quest.name },
+      { path: `/grimoires/${grimoire.id}`, content: grimoire.name },
+      { path: "/grimoires", content: grimoire.name },
       { path: "/grimoires?q=fox", content: HIGHLIGHTED_FOX },
       { path: "/badlands", content: FIGHTS_COPY.badlands },
     ];
@@ -43,7 +43,8 @@ describe("dev server instant validation", () => {
       async (origin, waitForLogLine): Promise<readonly PageResponse[]> =>
         await pages.reduce(async (previous, { path }) => {
           const responses = await previous;
-          // Next validates after the response ends. Observe one request at a time.
+          // Next validates after the response ends. Observe one request at a
+          // time.
           const validated = waitForLogLine(
             (line) => VALIDATION_END.test(line) && line.includes(`${path}"`),
           );

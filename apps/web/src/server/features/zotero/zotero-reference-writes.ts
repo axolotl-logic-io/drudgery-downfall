@@ -1,6 +1,6 @@
-// What everyone in a quest may change about a reference of its Zotero List
-// passages: its checkmark and its Burial. zotero-reference-moves.ts changes its
-// place in the list.
+// What everyone in a grimoire may change about a reference of its Zotero List
+// passages: its checkmark and its Burial. zotero-reference-move-writes.ts
+// changes its place in the passage.
 
 import { and, eq } from "drizzle-orm";
 import type { ZoteroReferenceId } from "@/domain/features/zotero/zotero.ts";
@@ -21,13 +21,13 @@ interface ReferenceAddress extends PassageAddress {
   readonly referenceId: ZoteroReferenceId;
 }
 
-// Checks or unchecks the reference, or sets it aside under the list's Buried
-// section or takes it out again, for everyone in the quest. A buried
-// reference keeps its place in the list's order, so it comes back there.
-// "closed" when the list doesn't show the checkmark to change.
+// Checks or unchecks the reference, or sets it aside under the passage's Buried
+// section or takes it out again, for everyone in the grimoire. A buried
+// reference keeps its place in the passage's order, so it comes back there.
+// "closed" when the passage doesn't show the checkmark to change.
 async function editZoteroReference(
   user: UserId,
-  { questId, listId, referenceId }: ReferenceAddress,
+  { grimoireId, passageId, referenceId }: ReferenceAddress,
   edit: { readonly checked?: boolean; readonly buried?: boolean },
 ): Promise<"saved" | "unchanged" | "missing" | "closed"> {
   const outcome = await writeTransaction("editZoteroReference", async (tx) => {
@@ -44,13 +44,13 @@ async function editZoteroReference(
       .from(zoteroReferences)
       .innerJoin(
         zoteroPassages,
-        eq(zoteroPassages.listId, zoteroReferences.listId),
+        eq(zoteroPassages.passageId, zoteroReferences.passageId),
       )
       .where(
         and(
           isReference,
-          eq(zoteroPassages.listId, listId),
-          eq(zoteroPassages.questId, questId),
+          eq(zoteroPassages.passageId, passageId),
+          eq(zoteroPassages.grimoireId, grimoireId),
           zoteroPassageOpenTo(user),
         ),
       )
@@ -72,7 +72,11 @@ async function editZoteroReference(
     return "saved";
   });
   if (outcome === "saved") {
-    expireReads({ quests: [questId] });
+    expireReads({ grimoires: [grimoireId] });
+  } else {
+    // The user's page can be out of date, so their reads expire to show what
+    // is there now.
+    expireReads({ accounts: [user] });
   }
   return outcome;
 }

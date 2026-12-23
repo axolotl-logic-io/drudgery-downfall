@@ -1,8 +1,9 @@
-// Daily streaks, against the test database: a quest's history gives each
+// Daily streaks, against the test database: a grimoire's history gives each
 // task's check-off dates in its owner's time zone, and Home shows them.
 
 import { describe, expect, test } from "vitest";
-import { saveTimeZone } from "@/server/features/accounts/users-writes.ts";
+import { MS_PER_DAY } from "@/constants/shared/time.ts";
+import { saveTimeZone } from "@/server/features/accounts/user-writes.ts";
 import { addMember } from "../../support/grimoires/grimoire-members-test-kit.ts";
 import { matching } from "../../support/matchers.mts";
 import {
@@ -17,7 +18,6 @@ import { doesWriteExpireRead } from "../test-database/read-cache-test-kit.ts";
 import {
   ADDED,
   addedAt,
-  DAY_MS,
   historyOf,
   KIRITIMATI,
   KIRITIMATI_MIDNIGHT,
@@ -32,33 +32,35 @@ import {
   TOKYO_MIDNIGHT,
 } from "./streak-test-kit.ts";
 
-describe("use_case_daily_streaks", () => {
+describe("a grimoire's streak history", () => {
   test("the history gives each task's check-off dates, and today, in the owner's time zone", async () => {
-    const { owner, quest, stretch } = await morningTasks();
-    await addedAt(quest, ADDED);
+    const { owner, grimoire, stretch } = await morningTasks();
+    await addedAt(grimoire, ADDED);
     const task = { id: stretch.id, number: stretch.taskNumber ?? 0 };
-    await checkOffAt(owner, quest, task, {
-      at: new Date(NOW.getTime() - DAY_MS),
+    await checkOffAt(owner, grimoire, task, {
+      at: new Date(NOW.getTime() - MS_PER_DAY),
       timeZone: "UTC",
     });
-    await checkOffAt(owner, quest, task, { at: NOW, timeZone: "UTC" });
+    await checkOffAt(owner, grimoire, task, { at: NOW, timeZone: "UTC" });
 
-    await expect(historyOf(owner, quest, NOW)).resolves.toStrictEqual({
+    await expect(historyOf(owner, grimoire, NOW)).resolves.toStrictEqual({
       today: "2026-03-10",
       timeZone: "UTC",
       checkOffs: matching.arrayContaining([
         { number: stretch.taskNumber, dates: ["2026-03-09", "2026-03-10"] },
       ]),
     });
-    await expect(recurringTasksOf(owner, quest, NOW)).resolves.toStrictEqual([
-      {
-        number: stretch.taskNumber,
-        text: "Stretch",
-        cadence: "daily",
-        done: true,
-        createdAt: ADDED,
-      },
-    ]);
+    await expect(recurringTasksOf(owner, grimoire, NOW)).resolves.toStrictEqual(
+      [
+        {
+          number: stretch.taskNumber,
+          text: "Stretch",
+          cadence: "daily",
+          done: true,
+          createdAt: ADDED,
+        },
+      ],
+    );
   });
 
   // Each task is checked off at the instants in checkOffs, and read just before
@@ -118,34 +120,34 @@ describe("use_case_daily_streaks", () => {
     },
   ] as const)("$name", async (row) => {
     const { zone, midnight, before, after, again, last } = row;
-    const { owner, quest, stretch } = await morningTasks(row.cadence);
+    const { owner, grimoire, stretch } = await morningTasks(row.cadence);
 
     await expect(saveTimeZone(owner.id, zone)).resolves.toBe("saved");
 
-    await addedAt(quest, ADDED);
+    await addedAt(grimoire, ADDED);
     const task = taskIdentity(stretch);
     const moments = row.checkOffs.map((at) => ({
       at: new Date(at),
       timeZone: zone,
     }));
-    await checkOffAt(owner, quest, task, ...moments);
+    await checkOffAt(owner, grimoire, task, ...moments);
 
     await expect(
-      streakAt(owner, quest, new Date(midnight.getTime() - 1)),
+      streakAt(owner, grimoire, new Date(midnight.getTime() - 1)),
     ).resolves.toStrictEqual({ ...before, done: true });
-    await expect(streakAt(owner, quest, midnight)).resolves.toStrictEqual({
+    await expect(streakAt(owner, grimoire, midnight)).resolves.toStrictEqual({
       today: after,
       dates: before.dates,
       done: false,
     });
 
-    await checkOffAt(owner, quest, task, {
+    await checkOffAt(owner, grimoire, task, {
       at: new Date(again),
       timeZone: zone,
     });
 
     await expect(
-      streakAt(owner, quest, new Date(last.at)),
+      streakAt(owner, grimoire, new Date(last.at)),
     ).resolves.toStrictEqual({
       today: last.today,
       dates: [...before.dates, after],
@@ -154,37 +156,37 @@ describe("use_case_daily_streaks", () => {
   });
 
   test("a member reads the owner's history, with the member's check-offs, and a stranger reads none", async () => {
-    const { owner, quest, stretch } = await morningTasks();
+    const { owner, grimoire, stretch } = await morningTasks();
     const [member, stranger] = [await testUser(), await testUser()];
-    await addMember(owner, quest.id, member);
-    await addedAt(quest, ADDED);
+    await addMember(owner, grimoire.id, member);
+    await addedAt(grimoire, ADDED);
     const task = { id: stretch.id, number: stretch.taskNumber ?? 0 };
-    await checkOffAt(owner, quest, task, {
-      at: new Date(NOW.getTime() - DAY_MS),
+    await checkOffAt(owner, grimoire, task, {
+      at: new Date(NOW.getTime() - MS_PER_DAY),
       timeZone: "UTC",
     });
-    await checkOffAt(member, quest, task, { at: NOW, timeZone: "UTC" });
+    await checkOffAt(member, grimoire, task, { at: NOW, timeZone: "UTC" });
 
-    const history = await historyOf(member, quest, NOW);
+    const history = await historyOf(member, grimoire, NOW);
 
     expect(history?.checkOffs).toContainEqual({
       number: stretch.taskNumber,
       dates: ["2026-03-09", "2026-03-10"],
     });
-    await expect(historyOf(stranger, quest, NOW)).resolves.toBeUndefined();
-    await expect(recurringTasksOf(stranger, quest, NOW)).resolves.toStrictEqual(
-      [],
-    );
+    await expect(historyOf(stranger, grimoire, NOW)).resolves.toBeUndefined();
+    await expect(
+      recurringTasksOf(stranger, grimoire, NOW),
+    ).resolves.toStrictEqual([]);
   });
 });
 
-describe("use_case_home_streaks", () => {
-  test("reads each Active quest open to the user with a recurring task for Home", async () => {
-    const { owner, quest, stretch } = await morning();
+describe("the streaks Home reads", () => {
+  test("reads each Active grimoire open to the user with a recurring task for Home", async () => {
+    const { owner, grimoire, stretch } = await morning();
     const [member, stranger] = [await testUser(), await testUser()];
-    await addMember(owner, quest.id, member);
-    // A quest without a recurring task has no streaks to show.
-    await testData(owner).quest("Errands");
+    await addMember(owner, grimoire.id, member);
+    // A grimoire without a recurring task has no streaks to show.
+    await testData(owner).grimoire("Errands");
 
     const now = await testDatabaseTime();
     const [read] = await readStreakGrimoires(member.id, now);
@@ -193,7 +195,7 @@ describe("use_case_home_streaks", () => {
       read,
     ]);
     expect(read).toStrictEqual({
-      quest: { id: quest.id, name: "Morning" },
+      grimoire: { id: grimoire.id, name: "Morning" },
       history: matching.objectContaining({ timeZone: "UTC" }),
       tasks: [matching.objectContaining({ number: stretch.taskNumber })],
     });
@@ -203,9 +205,9 @@ describe("use_case_home_streaks", () => {
   });
 
   test("the first recurring task in an empty grimoire expires the read", async () => {
-    const { owner, quest } = await morningTasks();
+    const { owner, grimoire } = await morningTasks();
     const member = await testUser();
-    const empty = await testData(owner).quest("Errands");
+    const empty = await testData(owner).grimoire("Errands");
     await addMember(owner, empty.id, member);
 
     await expect(
@@ -215,19 +217,19 @@ describe("use_case_home_streaks", () => {
       ),
     ).resolves.toBe(true);
     expect(
-      (await readStreakGrimoires(owner.id)).map((read) => read.quest.id),
-    ).toStrictEqual([quest.id, empty.id]);
+      (await readStreakGrimoires(owner.id)).map((read) => read.grimoire.id),
+    ).toStrictEqual([grimoire.id, empty.id]);
   });
 
-  test("reads each quest's days in its own owner's time zone", async () => {
+  test("reads each grimoire's days in its own owner's time zone", async () => {
     const [first, second] = [await morningTasks(), await morningTasks()];
     await saveTimeZone(second.owner.id, "Asia/Tokyo");
-    await addMember(second.owner, second.quest.id, first.owner);
+    await addMember(second.owner, second.grimoire.id, first.owner);
     // 20:00 on 10 March in UTC is 05:00 on 11 March in Tokyo.
     const evening = new Date("2026-03-10T20:00:00Z");
     await Promise.all(
-      [first, second].map(({ owner, quest, stretch }) =>
-        checkOffAt(owner, quest, taskIdentity(stretch), {
+      [first, second].map(({ owner, grimoire, stretch }) =>
+        checkOffAt(owner, grimoire, taskIdentity(stretch), {
           at: evening,
           timeZone: "UTC",
         }),
@@ -237,10 +239,10 @@ describe("use_case_home_streaks", () => {
     const read = await readStreakGrimoires(first.owner.id, evening);
 
     expect(
-      read.map(({ quest, history }) => ({ id: quest.id, ...history })),
+      read.map(({ grimoire, history }) => ({ id: grimoire.id, ...history })),
     ).toStrictEqual([
       {
-        id: first.quest.id,
+        id: first.grimoire.id,
         timeZone: "UTC",
         today: "2026-03-10",
         checkOffs: [
@@ -248,7 +250,7 @@ describe("use_case_home_streaks", () => {
         ],
       },
       {
-        id: second.quest.id,
+        id: second.grimoire.id,
         timeZone: "Asia/Tokyo",
         today: "2026-03-11",
         checkOffs: [

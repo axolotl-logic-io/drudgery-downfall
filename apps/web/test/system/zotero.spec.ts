@@ -1,16 +1,17 @@
-import { expect } from "@playwright/test";
-import { GRIMOIRE_OVERVIEW_COPY } from "@/copy/features/grimoires/grimoire-overview.ts";
-import { ZOTERO_COPY } from "@/copy/features/zotero/zotero.ts";
-import { newPassageKindName } from "../support/parts/new-list/names.ts";
-import { syncZoteroPassage } from "../support/parts/zotero/playwright.ts";
-import { test } from "../support/playwright/fixtures.ts";
-import { logIn } from "../support/playwright/log-in.ts";
 // Connecting Zotero and importing a collection, through the built site and
 // the run's fake Zotero (test/support/zotero/fake-zotero.ts), whose origin
 // playwright.config.ts copies into ZOTERO_API_ORIGIN. The server tests
 // (test/component-integration/zotero/zotero-connect.server.test.ts) cover
 // each case's rules; this test covers the OAuth round trip through the
 // browser and the pages it lands on.
+
+import { expect } from "@playwright/test";
+import { GRIMOIRE_OVERVIEW_COPY } from "@/copy/features/grimoires/grimoire-overview.ts";
+import { ZOTERO_COPY } from "@/copy/features/zotero/zotero.ts";
+import { newPassageKindName } from "../support/parts/new-passage/names.ts";
+import { syncZoteroPassage } from "../support/parts/zotero/playwright.ts";
+import { test } from "../support/playwright/fixtures.ts";
+import { logIn } from "../support/playwright/log-in.ts";
 import { named } from "../support/stable/named.ts";
 import { check, click, fill, open } from "../support/stable/playwright.ts";
 import { steerZotero } from "../support/zotero/fake-zotero-kit.ts";
@@ -23,8 +24,8 @@ const READING = /^Reading/u;
 // The checkmark of the collection's one reference.
 const EMMA = /Emma/u;
 
-test.describe("use_case_create_zotero_list_passage", () => {
-  test("connect Zotero, then Create and sync a collection as a list", async ({
+test.describe("a new Zotero List passage", () => {
+  test("is created from a collection after connecting Zotero, and keeps a checkmark through a sync", async ({
     account,
     page,
     testData,
@@ -41,7 +42,7 @@ test.describe("use_case_create_zotero_list_passage", () => {
         collections: [reading],
       },
     });
-    const quest = await testData.quest("Thesis");
+    const grimoire = await testData.grimoire("Thesis");
     await logIn(page, account);
 
     // The dialog's second step, named for a Zotero List passage.
@@ -56,8 +57,8 @@ test.describe("use_case_create_zotero_list_passage", () => {
       ...named("button", ZOTERO_COPY.setup.connect),
     );
 
-    await test.step("declining in Zotero returns to the New list dialog to try again", async () => {
-      await open(page, `/grimoires/${quest.id}`);
+    await test.step("declining in Zotero returns to the New passage dialog to try again", async () => {
+      await open(page, `/grimoires/${grimoire.id}`);
       await click(
         page.getByRole(
           ...named("button", GRIMOIRE_OVERVIEW_COPY.allPassages.newPassage),
@@ -104,7 +105,7 @@ test.describe("use_case_create_zotero_list_passage", () => {
       ).toBeVisible();
     });
 
-    await test.step("creating and syncing opens the new list with its entries", async () => {
+    await test.step("creating and syncing opens the new passage with its entries", async () => {
       await page.setViewportSize({ width: 320, height: 640 });
       await check(setup.getByRole(...named("radio", READING)));
       await check(

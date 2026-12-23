@@ -66,7 +66,7 @@ const LIFE_CONTENTS: readonly Task[] = [
 ];
 
 const THESIS_TASKS_SUMMARY: PassageSummary = {
-  list: THESIS_TASKS,
+  passage: THESIS_TASKS,
   contents: THESIS_CONTENTS,
   href: grimoirePath(THESIS_ID, THESIS_TASKS.id),
 };
@@ -76,7 +76,7 @@ const FOLIOS: readonly GrimoireFolio[] = [
     id: LIFE_ID,
     passages: [
       {
-        list: LIFE_TASKS,
+        passage: LIFE_TASKS,
         contents: LIFE_CONTENTS,
         href: grimoirePath(LIFE_ID, LIFE_TASKS.id),
       },
@@ -101,13 +101,13 @@ const FOUND: GrimoireSearch = {
   grimoires: [],
   passages: [
     {
-      quest: {
+      grimoire: {
         id: THESIS_ID,
         name: "Thesis",
         status: "active",
         sharing: { kind: "shared" },
       },
-      list: THESIS_TASKS,
+      passage: THESIS_TASKS,
       matches: [MATCH_TASK_ID],
       contents: THESIS_CONTENTS,
       tallies: undefined,

@@ -13,7 +13,7 @@ const TONES: Readonly<Record<ProgressTone, string>> = {
     "bg-primary/15 [&::-moz-progress-bar]:bg-heal [&::-webkit-progress-value]:bg-heal",
 };
 
-export function ProgressBar({
+function ProgressBar({
   className = "",
   tone = "primary",
   ...props
@@ -29,3 +29,5 @@ export function ProgressBar({
     />
   );
 }
+
+export { ProgressBar };

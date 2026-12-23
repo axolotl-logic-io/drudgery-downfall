@@ -11,7 +11,6 @@ import preview from "../../../.storybook/preview.tsx";
 // dialog that holds it, so the stories sit inside an open dialog root.
 const meta = preview.meta({
   component: DialogActions,
-  tags: ["autodocs"],
   decorators: [
     (Story: ComponentType): JSX.Element => (
       <Dialog.Root defaultOpen={true}>

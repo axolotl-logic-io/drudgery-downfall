@@ -1,10 +1,13 @@
 // `mise run //apps/web:db:migrate`: makes the development database
-// if it's missing, and gives it this checkout's migrations. Drizzle's
-// migrator applies only migrations newer than the last one applied, so it
-// can't repair a history that differs from the checkout, such as one with a
-// migration renumbered or edited after a rebase. Then the database is
-// dropped and migrated afresh. Its data is lost; that is the price of a
-// database that matches the code. `dev` and `sign-in-link` run this first.
+// if it's missing, and gives it this checkout's migrations.
+//
+// This can erase the development data. Every checkout shares the database,
+// and Drizzle's migrator only adds migrations newer than the last one
+// applied. So when the database has a migration that this checkout lacks or
+// has changed, it is dropped and migrated afresh. That happens after
+// switching to a branch without another branch's new migration, and after a
+// rebase renumbers or edits one. `setup`, `dev` and `sign-in-link` run this
+// first, in every checkout.
 import process from "node:process";
 import { type LocalDatabase, localDatabase } from "./database-names.ts";
 import {
@@ -45,7 +48,7 @@ if (import.meta.main) {
     const database = localDatabase("dev");
     if ((await prepareDatabase(database)) === "reset") {
       console.log(
-        `Reset ${database.name}: its migrations differed from this checkout's, so its data is gone.`,
+        `Reset ${database.name}: it had a migration that this checkout lacks or has changed, so its data is gone. Every checkout shares this database, so switching between branches with different migrations resets it.`,
       );
     } else {
       console.log(`${database.name} has this checkout's migrations.`);

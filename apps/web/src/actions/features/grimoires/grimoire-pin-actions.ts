@@ -2,6 +2,8 @@
 
 import { z } from "zod";
 import { pinAction } from "@/actions/shared/pin-action.ts";
+import { PINNED_PASSAGES_MAX } from "@/constants/features/grimoires/grimoires.ts";
+import { GRIMOIRES_PAGE_COPY } from "@/copy/features/grimoires/grimoires-page.ts";
 import { PASSAGE_ID } from "@/domain/features/passages/passage.ts";
 import { pinChange } from "@/domain/features/passages/passage-pin-layout.ts";
 import type { ActionResult } from "@/domain/shared/action-result.ts";
@@ -13,35 +15,39 @@ import {
   setGrimoirePinPassages,
 } from "@/server/features/grimoires/grimoire-pin-writes.ts";
 
-const MAX_PINNED_PASSAGES = 200;
-
 const CHANGE = pinChange<GrimoireId>(GRIMOIRE_ID);
 const SHOW_ARGUMENTS = z.object({
-  questId: GRIMOIRE_ID,
-  listIds: PASSAGE_ID.array().max(MAX_PINNED_PASSAGES).nullable(),
+  grimoireId: GRIMOIRE_ID,
+  passageIds: PASSAGE_ID.array().max(PINNED_PASSAGES_MAX).nullable(),
 });
 
 // Pins, unpins or moves a grimoire on the user's Grimoires page.
 async function changeGrimoirePinAction(change: unknown): Promise<ActionResult> {
   const user = await requireUser();
-  const data = CHANGE.parse(change);
+  const { data } = CHANGE.safeParse(change);
+  if (data === undefined) {
+    return { kind: "problem", text: GRIMOIRES_PAGE_COPY.failed };
+  }
   return await pinAction(() => {
     if (data.kind === "pin") {
       return pinGrimoire(user.id, data.id, data.pinned);
     }
-    const { id: questId, target, edge } = data;
-    return placeGrimoirePin(user.id, { questId, target, edge });
+    const { id: grimoireId, target, edge } = data;
+    return placeGrimoirePin(user.id, { grimoireId, target, edge });
   });
 }
 
 async function setGrimoirePinPassagesAction(
-  questId: string,
-  listIds: readonly string[] | null,
+  grimoireId: string,
+  passageIds: readonly string[] | null,
 ): Promise<ActionResult> {
   const user = await requireUser();
-  const input = SHOW_ARGUMENTS.parse({ questId, listIds });
+  const input = SHOW_ARGUMENTS.safeParse({ grimoireId, passageIds }).data;
+  if (input === undefined) {
+    return { kind: "problem", text: GRIMOIRES_PAGE_COPY.failed };
+  }
   return await pinAction(() =>
-    setGrimoirePinPassages(user.id, input.questId, input.listIds),
+    setGrimoirePinPassages(user.id, input.grimoireId, input.passageIds),
   );
 }
 

@@ -1,9 +1,9 @@
 import { describe, expect, test } from "vitest";
 import { savePassageAction } from "@/actions/features/passages/passage-actions.ts";
-import { MAX_ESSAY_WORD_GOAL } from "@/constants/features/essays/essays.ts";
+import { ESSAY_WORD_GOAL_MAX } from "@/constants/features/essays/essays.ts";
 import { ESSAY_COPY } from "@/copy/features/essays/essay.ts";
 import { PASSAGES_COPY } from "@/copy/features/passages/passages.ts";
-import { sharedQuest } from "../../support/grimoires/grimoire-members-test-kit.ts";
+import { sharedGrimoire } from "../../support/grimoires/grimoire-members-test-kit.ts";
 import { testData } from "../../support/test-database/data-test-kit.ts";
 import {
   readEssayOutline,
@@ -22,11 +22,11 @@ describe("essay word goal", () => {
   test("members share the saved goal, and clearing it reaches both views", async () => {
     expect.hasAssertions();
 
-    const { owner, member, quest } = await sharedQuest("Transportation");
-    const address = await testEssay(owner.id, quest.id, "Night trains");
+    const { owner, member, grimoire } = await sharedGrimoire("Transportation");
+    const address = await testEssay(owner.id, grimoire.id, "Night trains");
     const fields = {
-      questId: quest.id,
-      listId: address.essayId,
+      grimoireId: grimoire.id,
+      passageId: address.essayId,
       type: "essay",
       name: "Night trains",
     };
@@ -81,17 +81,17 @@ describe("essay word goal", () => {
     expect.hasAssertions();
 
     const [owner, outsider] = await Promise.all([testUser(), testUser()]);
-    const { id: questId } = await testData(owner).quest("Design");
-    const address = await testEssay(owner.id, questId, "A chair");
+    const { id: grimoireId } = await testData(owner).grimoire("Design");
+    const address = await testEssay(owner.id, grimoireId, "A chair");
     const fields = {
-      questId,
-      listId: address.essayId,
+      grimoireId,
+      passageId: address.essayId,
       type: "essay",
       name: "Chairs",
     };
     await signIn(owner);
     await Promise.all(
-      ["0", "1.5", String(MAX_ESSAY_WORD_GOAL + 1)].map(
+      ["0", "1.5", String(ESSAY_WORD_GOAL_MAX + 1)].map(
         async (wordGoal): Promise<void> => {
           await expect(
             savePassageAction({}, formOf({ ...fields, wordGoal })),

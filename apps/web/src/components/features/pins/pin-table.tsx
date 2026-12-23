@@ -10,8 +10,8 @@ import { GRIMOIRE_OVERVIEW_COPY } from "@/copy/features/grimoires/grimoire-overv
 const COPY: typeof GRIMOIRE_OVERVIEW_COPY.allPassages =
   GRIMOIRE_OVERVIEW_COPY.allPassages;
 const HEADER_CELL =
-  "border-line/60 border-b py-1 font-normal text-muted text-xs tracking-wide";
-const BODY_CELL = "border-line/25 border-b align-middle";
+  "border-line-soft border-b py-1 font-normal text-muted text-xs tracking-wide";
+const BODY_CELL = "border-line-row border-b align-middle";
 const NAME =
   "inline-flex min-h-target items-center text-foreground no-underline";
 

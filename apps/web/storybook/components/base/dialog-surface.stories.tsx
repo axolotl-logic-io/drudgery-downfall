@@ -7,7 +7,6 @@ import preview from "../../../.storybook/preview.tsx";
 // the story keeps the dialog open.
 const meta = preview.meta({
   component: DialogSurface,
-  tags: ["autodocs"],
   args: {
     title: "Move to another passage",
     description: "Choose where Water the seedlings goes.",

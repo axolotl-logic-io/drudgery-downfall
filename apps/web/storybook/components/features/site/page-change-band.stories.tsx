@@ -20,7 +20,6 @@ const OTHER_BUSY_LABEL = "Saving draft";
 // on the page is busy (aria-busy="true").
 const meta = preview.meta({
   component: PageChangeBand,
-  tags: ["autodocs"],
   parameters: {
     layout: "fullscreen",
   },

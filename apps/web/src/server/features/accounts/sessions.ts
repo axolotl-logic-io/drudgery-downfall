@@ -119,7 +119,7 @@ async function newSessionCookie(
 }
 
 // Signs this browser in as the user, who the caller has checked, such as by
-// a quest invitation's acceptance link.
+// a grimoire invitation's acceptance link.
 async function signInAs(userId: UserId): Promise<void> {
   const cookie = await newSessionCookie(userId);
   if (cookie !== undefined) {

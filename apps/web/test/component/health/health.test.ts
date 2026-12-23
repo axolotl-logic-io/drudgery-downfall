@@ -18,11 +18,11 @@ const SPANISH: GrimoireRef = {
   id: grimoireIdFixture("2a3b4c5d-6e7f-4a8b-9c0d-1e2f3a4b5c6d"),
   name: "Learn Spanish",
 };
-// A daily task in another quest, whose owner's time zone the tests set.
-const SPANISH_DAILY = daily("Conjugate", { quest: SPANISH });
+// A daily task in another grimoire, whose owner's time zone the tests set.
+const SPANISH_DAILY = daily("Conjugate", { grimoire: SPANISH });
 
 describe("activity replay", () => {
-  test("applies damage when each quest reaches midnight in its time zone", () => {
+  test("applies damage when each grimoire reaches midnight in its time zone", () => {
     const tasks = [
       daily("Floss"),
       { ...SPANISH_DAILY, timeZone: "Asia/Tokyo" },
@@ -88,7 +88,7 @@ describe("activity replay", () => {
       tasks: [
         daily("Floss"),
         daily("Stretch", { done: true }),
-        daily("Repaso", { quest: SPANISH }),
+        daily("Repaso", { grimoire: SPANISH }),
         daily("Water plants", { cadence: "weekly" }),
         daily("Pay rent", { cadence: "monthly" }),
       ],
@@ -97,10 +97,10 @@ describe("activity replay", () => {
     expect(activity.atStake).toStrictEqual([
       {
         kind: "missing",
-        quest: LIFE,
+        grimoire: LIFE,
         tasks: [
-          { text: "Floss", list: HABITS },
-          { text: "Water plants", list: HABITS },
+          { text: "Floss", passage: HABITS },
+          { text: "Water plants", passage: HABITS },
         ],
         health: -2 * GLUTTON.missedRecurring,
         monster: GLUTTON,
@@ -108,8 +108,8 @@ describe("activity replay", () => {
       },
       {
         kind: "missing",
-        quest: SPANISH,
-        tasks: [{ text: "Repaso", list: HABITS }],
+        grimoire: SPANISH,
+        tasks: [{ text: "Repaso", passage: HABITS }],
         health: -GLUTTON.missedRecurring,
         monster: GLUTTON,
         fightId: fixtureFight(SINCE).id,

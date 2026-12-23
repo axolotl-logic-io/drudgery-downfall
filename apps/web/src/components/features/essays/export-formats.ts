@@ -58,9 +58,14 @@ function exportFilename(title: string, extension: "md" | "docx"): string {
   return `${name}.${extension}`;
 }
 
+// A section inside another is indented, as in the other formats. The outermost
+// sections have depth 1, and every other block 0.
 function exportPlain(blocks: readonly ExportBlock[]): string {
   return blocks
-    .map(({ depth, runs }) => `${"  ".repeat(depth)}${plainText(runs)}`)
+    .map(
+      ({ depth, runs }) =>
+        `${"  ".repeat(Math.max(0, depth - 1))}${plainText(runs)}`,
+    )
     .join("\n\n");
 }
 

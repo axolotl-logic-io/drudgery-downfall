@@ -66,8 +66,8 @@ function checkOff(
 function daily(text: string, rest: Partial<WatchedTask> = {}): WatchedTask {
   return {
     key: text,
-    quest: LIFE,
-    list: HABITS,
+    grimoire: LIFE,
+    passage: HABITS,
     text,
     cadence: "daily",
     recurringSince: undefined,

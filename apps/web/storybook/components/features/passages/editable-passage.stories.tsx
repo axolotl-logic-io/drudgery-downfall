@@ -127,12 +127,12 @@ const TALLY_TASKS: readonly Task[] = [
 ];
 
 const TALLIES: TallyGrimoire = {
-  quest: { id: THESIS_GRIMOIRE_ID, name: "Thesis" },
+  grimoire: { id: THESIS_GRIMOIRE_ID, name: "Thesis" },
   today: TODAY,
   tallies: [
     {
       id: WORDS_TALLY_ID,
-      listId: TALLIES_PASSAGE.id,
+      passageId: TALLIES_PASSAGE.id,
       text: "Draft words",
       sum: "4280",
       days: [
@@ -147,7 +147,7 @@ const TALLIES: TallyGrimoire = {
     },
     {
       id: PAGES_TALLY_ID,
-      listId: TALLIES_PASSAGE.id,
+      passageId: TALLIES_PASSAGE.id,
       text: "Annotated pages",
       sum: "34",
       days: [
@@ -175,8 +175,8 @@ const meta = preview.meta({
 export const Tasks = meta.story({
   args: {
     view: "page",
-    questId: THESIS_GRIMOIRE_ID,
-    list: TASKS_PASSAGE,
+    grimoireId: THESIS_GRIMOIRE_ID,
+    passage: TASKS_PASSAGE,
     contents: TASK_PASSAGE_TASKS,
     moveGrimoires: MOVE_GRIMOIRES,
   },
@@ -185,8 +185,8 @@ export const Tasks = meta.story({
 export const Tallies = meta.story({
   args: {
     view: "page",
-    questId: THESIS_GRIMOIRE_ID,
-    list: TALLIES_PASSAGE,
+    grimoireId: THESIS_GRIMOIRE_ID,
+    passage: TALLIES_PASSAGE,
     contents: TALLY_TASKS,
     moveGrimoires: MOVE_GRIMOIRES,
     tallies: TALLIES,
@@ -196,8 +196,8 @@ export const Tallies = meta.story({
 export const PinnedCard = meta.story({
   args: {
     view: "pinned",
-    questId: THESIS_GRIMOIRE_ID,
-    list: TASKS_PASSAGE,
+    grimoireId: THESIS_GRIMOIRE_ID,
+    passage: TASKS_PASSAGE,
     contents: TASK_PASSAGE_TASKS,
     moveGrimoires: MOVE_GRIMOIRES,
     href: PINNED_HREF,
@@ -208,8 +208,8 @@ export const PinnedCard = meta.story({
 export const Empty = meta.story({
   args: {
     view: "page",
-    questId: THESIS_GRIMOIRE_ID,
-    list: TASKS_PASSAGE,
+    grimoireId: THESIS_GRIMOIRE_ID,
+    passage: TASKS_PASSAGE,
     contents: [],
     moveGrimoires: MOVE_GRIMOIRES,
   },

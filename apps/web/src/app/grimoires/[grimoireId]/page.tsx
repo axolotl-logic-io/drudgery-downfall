@@ -1,4 +1,4 @@
-import type { Viewport } from "next";
+import type { Metadata, Viewport } from "next";
 import type { JSX } from "react";
 import { z } from "zod";
 import { PageWorkspace } from "@/components/base/page-workspace.tsx";
@@ -16,10 +16,14 @@ import { GrimoirePanel } from "@/components/features/grimoires/grimoire-panel.ts
 import { GrimoireSidePanel } from "@/components/features/grimoires/grimoire-side-panel.tsx";
 import type { NewPassageZotero } from "@/components/features/grimoires/new-passage-zotero.ts";
 import { EditablePassage } from "@/components/features/passages/editable-passage.tsx";
+import { PassageArrival } from "@/components/features/passages/passage-arrival.tsx";
 import { PageNotFound } from "@/components/features/site/page-not-found.tsx";
 import { ZoteroPassagePage } from "@/components/features/zotero/zotero-passage-page.tsx";
 import { ZoteroSetupPanel } from "@/components/features/zotero/zotero-setup.tsx";
+import { GRIMOIRE_MEMBERS_COPY } from "@/copy/features/grimoires/grimoire-members.ts";
 import { GRIMOIRE_OVERVIEW_COPY } from "@/copy/features/grimoires/grimoire-overview.ts";
+import { PROBLEMS_COPY } from "@/copy/shared/problems.ts";
+import { pageTitle } from "@/copy/shared/site.ts";
 import type { ParagraphTarget } from "@/domain/features/essays/paragraph.ts";
 import type { Grimoire } from "@/domain/features/grimoires/grimoire.ts";
 import type { GrimoireView } from "@/domain/features/grimoires/grimoire-view.ts";
@@ -41,7 +45,7 @@ import { readZoteroSetup } from "@/server/features/zotero/zotero-connection-read
 import { grimoirePath } from "@/util/features/grimoires/grimoire-path.ts";
 import { userMessage } from "@/util/shared/app-error.ts";
 
-// What Zotero answered when it sent the owner back to setup or a list.
+// What Zotero answered when it sent the owner back to setup or a passage.
 const ZOTERO_OUTCOME = z.enum(["connected", "failed"]);
 
 const OVERVIEW: GrimoireView = { section: "overview", citing: false };
@@ -61,56 +65,62 @@ function paragraphKey(essayId: PassageId, target: ParagraphTarget): string {
 
 async function newPassageSetup(
   user: UserId,
-  quest: Grimoire,
+  grimoire: Grimoire,
   isSettingUpZotero: boolean,
   outcome: unknown,
 ): Promise<NewPassageZotero | undefined> {
-  if (quest.sharing.kind === "joined") {
+  if (grimoire.sharing.kind === "joined") {
     return undefined;
   }
   let setup: JSX.Element | undefined;
   if (isSettingUpZotero) {
     setup = (
       <ZoteroSetupPanel
-        questId={quest.id}
+        grimoireId={grimoire.id}
         setup={await readZoteroSetup(user)}
         outcome={ZOTERO_OUTCOME.safeParse(outcome).data}
-        shared={quest.sharing.kind === "shared"}
+        shared={grimoire.sharing.kind === "shared"}
       />
     );
   }
   return {
-    href: grimoirePath(quest.id, "zotero"),
-    back: grimoirePath(quest.id),
+    href: grimoirePath(grimoire.id, "zotero"),
+    back: grimoirePath(grimoire.id),
     setup,
   };
 }
 
 async function overviewOf(
   user: UserId,
-  quest: Grimoire,
+  grimoire: Grimoire,
   { folio, moveGrimoires }: SectionOf<"overview">,
   zotero: { readonly isSettingUp: boolean; readonly outcome: unknown },
 ): Promise<JSX.Element> {
   return (
-    <PageWorkspace inset="quest">
-      {quest.startingContext !== undefined && quest.startingContext !== "" && (
-        <p className="max-w-prose wrap-anywhere whitespace-pre-line text-muted">
-          {quest.startingContext}
-        </p>
-      )}
+    <PageWorkspace inset="padded">
+      {grimoire.startingContext !== undefined &&
+        grimoire.startingContext !== "" && (
+          <p className="max-w-prose wrap-anywhere whitespace-pre-line text-muted">
+            {grimoire.startingContext}
+          </p>
+        )}
       <GrimoireOverview
         moveGrimoires={moveGrimoires}
-        questId={quest.id}
+        grimoireId={grimoire.id}
         pins={folio.pins}
         passages={folio.passages.toSorted(
           (left, right) =>
-            Number(left.list.type === "essay") -
-            Number(right.list.type === "essay"),
+            Number(left.passage.type === "essay") -
+            Number(right.passage.type === "essay"),
         )}
         tallies={folio.tallies}
         newPassageZotero={
-          await newPassageSetup(user, quest, zotero.isSettingUp, zotero.outcome)
+          await newPassageSetup(
+            user,
+            grimoire,
+            zotero.isSettingUp,
+            zotero.outcome,
+          )
         }
       />
     </PageWorkspace>
@@ -119,12 +129,12 @@ async function overviewOf(
 
 function essayPage(
   user: UserId,
-  questId: GrimoireId,
+  grimoireId: GrimoireId,
   { passage, essay }: SectionOf<"essay">,
   { target, exporting }: GrimoireDestination,
 ): JSX.Element {
   const { id: essayId, name: title } = passage;
-  const address = { questId, essayId };
+  const address = { grimoireId, essayId };
   if (exporting) {
     return <ExportPage key={essayId} essay={essayExport(title, essay)} />;
   }
@@ -155,7 +165,7 @@ function essayPage(
 }
 
 function panelEssay(
-  questId: GrimoireId,
+  grimoireId: GrimoireId,
   section: GrimoireSection,
 ): Parameters<typeof GrimoirePanel>[0]["essay"] {
   if (section.kind !== "essay") {
@@ -163,7 +173,7 @@ function panelEssay(
   }
   const { passage, essay } = section;
   return {
-    address: { questId, essayId: passage.id },
+    address: { grimoireId, essayId: passage.id },
     view: essayTools(passage, essay),
     notes: essay.notes,
   };
@@ -189,7 +199,7 @@ async function sectionContent(
   destination: GrimoireDestination,
   zoteroOutcome: unknown,
 ): Promise<JSX.Element | undefined> {
-  const { id: questId } = grimoire;
+  const { id: grimoireId } = grimoire;
   if (section.kind === "overview") {
     return await overviewOf(user, grimoire, section, {
       isSettingUp: destination.settingUpZotero,
@@ -198,17 +208,21 @@ async function sectionContent(
   }
   if (section.kind === "members" && section.people !== undefined) {
     return (
-      <GrimoireMembers viewer={user} people={section.people} quest={grimoire} />
+      <GrimoireMembers
+        viewer={user}
+        people={section.people}
+        grimoire={grimoire}
+      />
     );
   }
   if (section.kind === "essay") {
-    return essayPage(user, questId, section, destination);
+    return essayPage(user, grimoireId, section, destination);
   }
   if (section.kind === "zotero" && section.zotero !== undefined) {
     return (
       <ZoteroPassagePage
         key={section.passage.id}
-        questId={questId}
+        grimoireId={grimoireId}
         zotero={section.zotero}
         owner={grimoire.sharing.kind !== "joined"}
       />
@@ -219,8 +233,8 @@ async function sectionContent(
       <EditablePassage
         key={section.passage.id}
         view="page"
-        questId={questId}
-        list={section.passage}
+        grimoireId={grimoireId}
+        passage={section.passage}
         contents={section.contents}
         moveGrimoires={section.moveGrimoires}
         tallies={section.tallies}
@@ -230,7 +244,40 @@ async function sectionContent(
   return undefined;
 }
 
-// Keep grimoire editors and dialogs within the viewport when the keyboard opens.
+// What the browser's tab calls the page: the passage it shows, its members, or
+// the grimoire. Someone the grimoire isn't open to learns no name.
+function titleOf(page: GrimoirePageRead | undefined): string {
+  if (page === undefined) {
+    return PROBLEMS_COPY.notFoundHeading;
+  }
+  const { grimoire, section } = page;
+  if (section.kind === "members") {
+    return GRIMOIRE_MEMBERS_COPY.heading;
+  }
+  return "passage" in section ? section.passage.name : grimoire.name;
+}
+
+// Asks for the same page as GrimoirePage does, so Next answers both from one
+// read.
+export async function generateMetadata({
+  params,
+  searchParams,
+}: PageProps<"/grimoires/[grimoireId]">): Promise<Metadata> {
+  const [{ grimoireId }, query, { id: user }] = await Promise.all([
+    params,
+    searchParams,
+    requireUser(),
+  ]);
+  const page = await readDestination(
+    user,
+    grimoireId,
+    grimoireDestination(query),
+  );
+  return { title: pageTitle(titleOf(page)) };
+}
+
+// Keep grimoire editors and dialogs within the viewport when the keyboard
+// opens.
 export const viewport: Viewport = { interactiveWidget: "resizes-content" };
 
 export default async function GrimoirePage({
@@ -248,18 +295,19 @@ export default async function GrimoirePage({
   if (page === undefined) {
     return <PageNotFound message={userMessage("not-found")} />;
   }
-  const { id: questId } = page.grimoire;
+  const { grimoire } = page;
   return (
     <GrimoireSidePanel
       labels={GRIMOIRE_OVERVIEW_COPY.panel}
       panel={
         <GrimoirePanel
-          questId={questId}
-          essay={panelEssay(questId, page.section)}
+          grimoireId={grimoire.id}
+          essay={panelEssay(grimoire.id, page.section)}
         />
       }
     >
       <Stack data-grimoire-workspace="" gap={4} className="flex-1">
+        <PassageArrival />
         {await sectionContent(user, page, destination, zoteroOutcome)}
       </Stack>
     </GrimoireSidePanel>

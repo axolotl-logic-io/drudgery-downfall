@@ -14,16 +14,16 @@ import {
   phaseHeading,
   T,
 } from "../../../support/timer/timer-test-kit.tsx";
-import { signOut } from "../../auth/current-user-test-kit.ts";
+import { signOut } from "../../accounts/current-user-test-kit.ts";
 import { inSiteFrame } from "../site-frame-test-kit.tsx";
 
 vi.mock(
   import("next/navigation"),
-  () => import("../../../support/timer/timer-router.ts"),
+  () => import("../../../support/timer/timer-router-test-kit.ts"),
 );
 vi.mock(
   import("@/server/features/accounts/current-user.ts"),
-  () => import("../../auth/current-user-test-kit.ts"),
+  () => import("../../accounts/current-user-test-kit.ts"),
 );
 
 const FIFTY_TEN: TimerSchedule = {

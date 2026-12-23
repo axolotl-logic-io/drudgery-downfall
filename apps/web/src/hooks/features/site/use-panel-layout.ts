@@ -3,7 +3,7 @@ import { HeaderPanelContext } from "@/components/features/site/header-panel-cont
 
 // A panel publishes its layout state where the header and page content meet.
 function usePanelLayout(
-  panel: "site-timer" | "quest",
+  panel: "site-timer" | "grimoire",
   isOpen: boolean,
   canSlide: boolean,
 ): void {

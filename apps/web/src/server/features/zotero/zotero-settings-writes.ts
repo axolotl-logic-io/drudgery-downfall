@@ -22,15 +22,15 @@ import { passages } from "@/server/shared/db/tables/passages.ts";
 import { zoteroPassages } from "@/server/shared/db/tables/zotero.ts";
 import { writeTransaction } from "@/server/shared/db/write-transaction.ts";
 
-// Saves the owner's list name and whether the list is checkable. A name
-// other than the collection's stops the list following the collection's
-// renames. A list that stops being checkable keeps its checkmarks, unseen.
+// Saves the owner's passage name and whether the passage is checkable. A name
+// other than the collection's stops the passage following the collection's
+// renames. A passage that stops being checkable keeps its checkmarks, unseen.
 async function saveZoteroPassageSettings(
   owner: UserId,
   address: PassageAddress,
   { name, checkable }: { readonly name: string; readonly checkable: boolean },
 ): Promise<"saved" | "missing" | PassageNameConflict> {
-  const { questId, listId } = address;
+  const { grimoireId, passageId } = address;
   const outcome = await writeTransaction(
     "saveZoteroPassageSettings",
     async (tx) => {
@@ -47,19 +47,21 @@ async function saveZoteroPassageSettings(
         })
         .where(
           and(
-            eq(zoteroPassages.listId, listId),
+            eq(zoteroPassages.passageId, passageId),
             zoteroPassageOwnedBy(owner),
             isNameFree,
           ),
         );
-      const list = tx
+      const passage = tx
         .update(passages)
         .set({ name })
-        .where(and(eq(passages.id, listId), passageOwnedBy(owner), isNameFree));
+        .where(
+          and(eq(passages.id, passageId), passageOwnedBy(owner), isNameFree),
+        );
       const { rows } = await tx.execute<{ conflict: NameConflict }>(sql`
-        with conflict as ${nameConflict(tx, questId, name, listId)},
+        with conflict as ${nameConflict(tx, grimoireId, name, passageId)},
         zotero as ${zotero},
-        list as ${list}
+        passage as ${passage}
         select to_json(conflict) as conflict from conflict
       `);
       const [taken] = rows;
@@ -69,8 +71,10 @@ async function saveZoteroPassageSettings(
       return "saved";
     },
   );
+  // When the passage is missing, the owner's reads stay, because the settings
+  // form still holds what they typed.
   if (outcome === "saved") {
-    expireReads({ quests: [questId] });
+    expireReads({ grimoires: [grimoireId] });
   }
   return outcome;
 }

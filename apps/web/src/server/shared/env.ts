@@ -32,16 +32,17 @@ function readDatabaseUrl(): string {
   return readRequired("DATABASE_URL");
 }
 
-// DATABASE_URL as drizzle-kit takes it: empty when unset or blank, so
-// `db:generate` works offline. drizzle-kit rejects the empty url for commands
-// that connect, such as `db:migrate`.
+// DATABASE_URL for drizzle.config.ts and the release migration: empty when
+// unset or blank, so `db:generate` works offline. scripts/release/migrate.ts
+// refuses the empty value itself, because it has to connect.
 function readDatabaseUrlForTooling(): string {
   return readIfSet("DATABASE_URL") ?? "";
 }
 
-// The secret that Better Auth's key
-// (src/server/features/accounts/better-auth.ts), the rate limits' keys and the
-// Zotero credential key are derived from.
+// The secret behind Better Auth's key
+// (src/server/features/accounts/better-auth.ts), the rate limits' keys, the
+// signature on removed Essay notes and the Zotero credential key. Changing it
+// makes stored Zotero keys unreadable.
 function readSessionSecret(): string {
   return readRequired("SESSION_SECRET");
 }

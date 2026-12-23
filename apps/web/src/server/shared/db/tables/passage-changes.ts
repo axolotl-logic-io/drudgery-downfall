@@ -2,11 +2,15 @@ import { integer, jsonb, pgTable, unique, uuid } from "drizzle-orm/pg-core";
 import type { PassageId } from "../../../../domain/features/passages/passage.ts";
 import { passages } from "./passages.ts";
 
+// The changes to a passage that can be undone. inverse is null once it has been
+// used. It has no type, because its shape can be older than the build that
+// reads it: an undo checks it first
+// (src/server/features/passages/passage-undo.ts).
 const passageChanges = pgTable(
   "list_changes",
   {
     id: uuid("id").primaryKey().defaultRandom(),
-    listId: uuid("list_id")
+    passageId: uuid("list_id")
       .$type<PassageId>()
       .notNull()
       .references(() => passages.id, { onDelete: "cascade" }),
@@ -14,7 +18,7 @@ const passageChanges = pgTable(
     inverse: jsonb("inverse"),
   },
   (table) => [
-    unique("list_changes_version_key").on(table.listId, table.version),
+    unique("list_changes_version_key").on(table.passageId, table.version),
   ],
 );
 

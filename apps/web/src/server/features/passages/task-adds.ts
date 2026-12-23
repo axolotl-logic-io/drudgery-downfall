@@ -1,5 +1,5 @@
-// Adds of a list's items, each with an Undo, from the list and from Quick
-// Add. Each locks the list, and then saves the item in one statement.
+// Adds of a passage's tasks, each with an Undo, from the passage and from Quick
+// Add. Each locks the passage, and then saves the task in one statement.
 import { type SQL, sql } from "drizzle-orm";
 import {
   LIST_PASSAGE_KIND,
@@ -21,35 +21,36 @@ import type {
   RefusedChange,
 } from "@/server/features/passages/task-changes.ts";
 import type { Transaction } from "@/server/shared/db/client.ts";
+import { dateInTimeZone } from "@/server/shared/db/grimoire-today.ts";
 import {
   lockPassage,
   type PassageAddress,
 } from "@/server/shared/db/grimoire-write-lock.ts";
 
-// A list item added from Quick Add. It goes above the others, and a task can
-// start checked off.
+// A task added from Quick Add. It goes above the others, and in a task passage
+// it can start checked off.
 interface QuickAdd {
   readonly kind: "quick-add";
   readonly text: string;
   readonly checkedOff?: boolean | undefined;
 }
 
-interface NewItem {
+interface NewTask {
   readonly text: string;
   readonly cadence: Cadence | undefined;
   readonly isTask: boolean;
   readonly isQuickAdd: boolean;
 }
 
-// The parts that insert the item, with its event, at the end of the list, or
-// at the top from Quick Add. A task takes the quest's next number. A
-// repeating task goes only into a list where no item has its text. This
-// compares texts as hasSameText does: the collation gives every letter's
+// The parts that insert the task, with its event, at the end of the passage, or
+// at the top from Quick Add. In a task passage it takes the grimoire's next
+// number. A repeating task goes only into a passage where no task has its text.
+// This compares texts as hasSameText does: the collation gives every letter's
 // lower case, which the database's own does not.
-function insertedItem(
+function insertedTask(
   user: UserId,
-  { listId }: PassageAddress,
-  { text, cadence, isTask, isQuickAdd }: NewItem,
+  { passageId }: PassageAddress,
+  { text, cadence, isTask, isQuickAdd }: NewTask,
   { isCheckedOff }: { readonly isCheckedOff: boolean },
 ): SQL {
   const isRecurring = cadence !== undefined;
@@ -58,14 +59,14 @@ function insertedItem(
     : sql`greatest(max(position), -1) + 1`;
   return sql`
     room as (
-      select open_quest.id, (
-        select (now() at time zone time_zone)::date
-        from users where users.id = open_quest.user_id
+      select open_grimoire.id, (
+        select ${dateInTimeZone(sql`now()`, sql`time_zone`)}
+        from users where users.id = open_grimoire.user_id
       ) as today
-      from open_quest
+      from open_grimoire
       where not ${isRecurring}::boolean or not exists (
         select from list_items
-        where list_id = ${listId} and quest_id = open_quest.id
+        where list_id = ${passageId} and quest_id = open_grimoire.id
           and lower(text collate "und-x-icu")
             = lower(${text}::text collate "und-x-icu")
       )
@@ -76,19 +77,19 @@ function insertedItem(
       where id = (select id from room) and ${isTask}::boolean
       returning next_task_number - 1 as value
     ),
-    item as (
+    new_task as (
       insert into list_items (
         quest_id, list_id, text, task_number, position,
         recurring, cadence, recurring_since, checked_off, checked_off_on
       )
       select
         id,
-        ${listId},
+        ${passageId},
         ${text},
         (select value from number),
         (
           select ${position} from list_items
-          where list_id = ${listId} and quest_id = room.id
+          where list_id = ${passageId} and quest_id = room.id
         ),
         ${isRecurring},
         ${cadence ?? "daily"},
@@ -100,7 +101,7 @@ function insertedItem(
     ),
     adding as (
       insert into events (user_id, event, quest_id, source)
-      select ${user}::uuid, 'adding', quest_id, id::text from item
+      select ${user}::uuid, 'adding', quest_id, id::text from new_task
     )
   `;
 }
@@ -112,12 +113,12 @@ async function insertCheckedOff(
   tx: Transaction,
   user: UserId,
   target: PassageAddress,
-  item: NewItem,
+  task: NewTask,
 ): Promise<SavedChange | "missing"> {
-  const { questId, listId } = target;
+  const { grimoireId, passageId } = target;
   const { rows } = await tx.execute<{ version: number }>(sql`
-    with open_quest as (${openGrimoire(user, questId)}),
-    ${insertedItem(user, target, item, { isCheckedOff: true })},
+    with open_grimoire as (${openGrimoire(user, grimoireId)}),
+    ${insertedTask(user, target, task, { isCheckedOff: true })},
     ${newCheckOff(user, {
       source: sql`(select value::text from number)`,
       cadence: undefined,
@@ -125,14 +126,14 @@ async function insertCheckedOff(
     passage as (
       update lists
       set version = version + 2
-      where id = ${listId} and quest_id = (select quest_id from item)
+      where id = ${passageId} and quest_id = (select quest_id from new_task)
       returning id, version
     ),
     added as (
       select
         saved || '{"checkedOff": false, "checkedOffOn": null}' as unchecked,
         saved
-      from item
+      from new_task
     ),
     changes as (
       insert into list_changes (list_id, version, inverse)
@@ -179,15 +180,15 @@ async function addTask(
   if (text === undefined) {
     return "invalid-text";
   }
-  const item = { text, cadence, isTask: type === "task", isQuickAdd };
-  if (item.isTask && isQuickAdd && change.checkedOff === true) {
-    return await insertCheckedOff(tx, user, target, item);
+  const task = { text, cadence, isTask: type === "task", isQuickAdd };
+  if (task.isTask && isQuickAdd && change.checkedOff === true) {
+    return await insertCheckedOff(tx, user, target, task);
   }
   return await saveTaskChange(tx, user, target, {
     inverse: { kind: "add" },
     parts: sql`
-      ${insertedItem(user, target, item, { isCheckedOff: false })},
-      task as (select jsonb_build_object('after', saved) as saved from item)
+      ${insertedTask(user, target, task, { isCheckedOff: false })},
+      task as (select jsonb_build_object('after', saved) as saved from new_task)
     `,
   });
 }

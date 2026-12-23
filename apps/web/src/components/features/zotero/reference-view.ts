@@ -3,7 +3,7 @@ import type { ReferenceChange } from "@/domain/features/zotero/zotero.ts";
 import type { ZoteroReference } from "@/domain/features/zotero/zotero-passage.ts";
 
 // The references a search leaves, and of those, the ones that hiding the
-// checked ones leaves in view, each in the list's order.
+// checked ones leaves in view, each in the passage's order.
 function referencesInView(
   references: readonly ZoteroReference[],
   search: string,
@@ -24,7 +24,7 @@ function referencesInView(
   return { searched, inView };
 }
 
-// The list and its Buried section, each in saved order.
+// The passage and its Buried section, each in saved order.
 function splitReferences<Reference extends { readonly buried: boolean }>(
   references: readonly Reference[],
 ): {

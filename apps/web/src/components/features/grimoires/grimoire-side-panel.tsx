@@ -41,14 +41,14 @@ function GrimoireSidePanel({
       : false;
   const dialogRef = useRef<HTMLDialogElement>(null);
   const [slides, setSlides] = useState(false);
-  usePanelLayout("quest", open, slides);
+  usePanelLayout("grimoire", open, slides);
   function changeOpen(shouldOpen: boolean): void {
     setChoice({ location, expanded: shouldOpen });
     setSlides(dialogRef.current?.hasAttribute("data-slides") === true);
   }
   return (
     <div
-      className="quest-layout flex min-w-0 flex-1 flex-col motion-safe:data-[slides=true]:transition-panel-gutter lg:data-[sidebar-open=true]:pe-(--quest-dock-inset)"
+      className="grimoire-layout flex min-w-0 flex-1 flex-col motion-safe:data-[slides=true]:transition-panel-gutter lg:data-[sidebar-open=true]:pe-(--grimoire-dock-inset)"
       data-settling={settling}
       data-sidebar-open={open}
       data-slides={slides}
@@ -57,7 +57,7 @@ function GrimoireSidePanel({
         {children}
       </Stack>
       <SidePanel
-        className="side-panel-quest side-panel-sidebar lg:z-(--z-dock)"
+        className="side-panel-grimoire side-panel-sidebar lg:z-(--z-dock)"
         dialogRef={dialogRef}
         trigger={{
           className: "side-panel-sidebar pointer-events-auto end-0",

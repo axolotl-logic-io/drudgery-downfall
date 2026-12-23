@@ -10,7 +10,7 @@ import {
   endEverySession,
   saveTimeZone,
   saveUserName,
-} from "@/server/features/accounts/users-writes.ts";
+} from "@/server/features/accounts/user-writes.ts";
 import {
   addInvitee,
   addMember,
@@ -50,9 +50,9 @@ describe("users", () => {
       await statementsOf(() => saveUserName(user.id, "Mabel")),
       await statementsOf(() => saveTimeZone(user.id, "America/Chicago")),
     ];
-    const { id: own } = await testData(user).quest();
-    const { id: joined } = await testData(other).quest();
-    const { id: pending } = await testData(other).quest();
+    const { id: own } = await testData(user).grimoire();
+    const { id: joined } = await testData(other).grimoire();
+    const { id: pending } = await testData(other).grimoire();
     await addMember(other, joined, user);
     await addInvitee(other, pending, user);
 

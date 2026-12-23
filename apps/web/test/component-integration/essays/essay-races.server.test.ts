@@ -6,7 +6,10 @@ import { removeEssayAction } from "@/actions/features/essays/essay-actions.ts";
 import type { User } from "@/domain/features/accounts/user.ts";
 import type { EssayAddress } from "@/domain/features/essays/essay-address.ts";
 import type { ParagraphResult } from "@/domain/features/essays/paragraph.ts";
-import { changeOutline } from "@/server/features/essays/essay-writes.ts";
+import {
+  changeOutline,
+  removeEssay,
+} from "@/server/features/essays/essay-writes.ts";
 import { saveParagraph } from "@/server/features/essays/paragraph-writes.ts";
 import { removeZoteroPassage } from "@/server/features/zotero/zotero-passage-writes.ts";
 import { getDb } from "@/server/shared/db/client.ts";
@@ -33,7 +36,7 @@ import {
   bookBib,
   zoteroGrimoire,
 } from "../../support/zotero/zotero-test-kit.ts";
-import { spyOnErrorLog } from "../errors/error-log-spy.ts";
+import { spyOnErrorLog } from "../errors/error-log-test-kit.ts";
 import { signIn } from "../test-database/session-test-kit.ts";
 import {
   lockEssay,
@@ -107,7 +110,7 @@ describe("two saves of one essay", () => {
   });
 });
 
-describe("a write that waits while its writer leaves the quest", () => {
+describe("a write that waits while its writer leaves the grimoire", () => {
   test.each([
     {
       change: "a paragraph",
@@ -128,7 +131,7 @@ describe("a write that waits while its writer leaves the quest", () => {
     );
 
     await expect(
-      writeOnceRemoved(member.id, address.questId, () =>
+      writeOnceRemoved(member.id, address.grimoireId, () =>
         write(member, address),
       ),
     ).resolves.toStrictEqual([
@@ -142,18 +145,18 @@ describe("a write that waits while its writer leaves the quest", () => {
 });
 
 // An essay beside a Zotero List with one reference: a save that cites the
-// reference, the list's removal, and the citations that are stored.
+// reference, the passage's removal, and the citations that are stored.
 async function citingEssay(): Promise<{
   readonly address: EssayAddress;
   readonly save: () => Promise<ParagraphResult>;
-  readonly removeList: () => Promise<"removed" | "missing">;
+  readonly removePassage: () => Promise<"removed" | "missing">;
   readonly citations: () => Promise<unknown[]>;
 }> {
   const owner = await testUser();
-  const { questId, listId } = await zoteroGrimoire(owner, {
+  const { grimoireId, passageId } = await zoteroGrimoire(owner, {
     items: [{ bib: bookBib("Austen, Jane", "Emma"), citation: "(Austen)" }],
   });
-  const address = await testEssay(owner.id, questId, "Novels");
+  const address = await testEssay(owner.id, grimoireId, "Novels");
   const editor = await readParagraphEditor(owner.id, address, {});
   const reference = editor?.collections[0]?.references[0];
   requireTestCondition(
@@ -168,7 +171,7 @@ async function citingEssay(): Promise<{
         text: `Emma walks. ${citationMarker(id)}`,
         citations: [{ id, referenceId: reference.id, ownText: null }],
       }),
-    removeList: () => removeZoteroPassage(owner.id, questId, listId),
+    removePassage: () => removeZoteroPassage(owner.id, grimoireId, passageId),
     citations: () =>
       getDb()
         .select({
@@ -181,12 +184,12 @@ async function citingEssay(): Promise<{
   };
 }
 
-describe("a picked reference whose list is removed at the same time", () => {
+describe("a picked reference whose passage is removed at the same time", () => {
   test("is unavailable to a save that waits for the removal", async () => {
-    const { address, save, removeList, citations } = await citingEssay();
+    const { address, save, removePassage, citations } = await citingEssay();
 
     await expect(
-      inTurn((tx) => lockGrimoire(tx, address.questId), removeList, save),
+      inTurn((tx) => lockGrimoire(tx, address.grimoireId), removePassage, save),
     ).resolves.toStrictEqual([
       { status: "fulfilled", value: "removed" },
       { status: "fulfilled", value: { kind: "reference-unavailable" } },
@@ -195,15 +198,32 @@ describe("a picked reference whose list is removed at the same time", () => {
   });
 
   test("stays cited by a save that the removal waits for", async () => {
-    const { address, save, removeList, citations } = await citingEssay();
+    const { address, save, removePassage, citations } = await citingEssay();
 
-    // The save holds the quest while it waits for its essay.
-    await expect(writeInTurn(address, save, removeList)).resolves.toMatchObject(
-      [{ kind: "saved" }, "removed"],
-    );
+    // The save holds the grimoire while it waits for its essay.
+    await expect(
+      writeInTurn(address, save, removePassage),
+    ).resolves.toMatchObject([{ kind: "saved" }, "removed"]);
     await expect(citations()).resolves.toStrictEqual([
       { referenceId: null, defaultText: "Austen" },
     ]);
+  });
+});
+
+describe("an essay's removal that waits while its writer leaves the grimoire", () => {
+  test("keeps the essay", async () => {
+    const { owner, member, address, first } = await sharedEssay(
+      prose("river", FIRST_WORDS),
+    );
+
+    await expect(
+      writeOnceRemoved(member.id, address.grimoireId, () =>
+        removeEssay(member.id, address),
+      ),
+    ).resolves.toStrictEqual([{ status: "fulfilled", value: "missing" }]);
+    await expect(readEssayOutline(owner.id, address)).resolves.toMatchObject({
+      nodes: [{ id: first.id }],
+    });
   });
 });
 
@@ -229,7 +249,10 @@ describe("an essay's removal that fails", () => {
         () => removeEssayAction(address),
       ),
     ).resolves.toStrictEqual([
-      { status: "fulfilled", value: userMessage("database-query-failed") },
+      {
+        status: "fulfilled",
+        value: { kind: "problem", text: userMessage("database-query-failed") },
+      },
     ]);
     await expect(readEssayOutline(owner.id, address)).resolves.toMatchObject({
       nodes: [{ id: first.id }],

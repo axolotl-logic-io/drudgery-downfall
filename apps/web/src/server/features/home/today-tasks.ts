@@ -17,11 +17,11 @@ import {
   tasks,
 } from "@/server/shared/db/tables/passages.ts";
 
-// A task, checked off or not on its quest's date.
+// A task, checked off or not on its grimoire's date.
 const TODAY_TASK_FIELDS = {
   id: tasks.id,
   text: tasks.text,
-  listId: tasks.listId,
+  passageId: tasks.passageId,
   checkedOff: checkedOffOnDate(OPEN_GRIMOIRES.columns.today),
 } as const;
 
@@ -31,12 +31,12 @@ type TodayTask = Row<typeof TODAY_TASK_FIELDS>;
 // in order.
 function todayTasksColumn(today: SQL<string>): SQL<readonly TodayTask[]> {
   const scheduled = new QueryBuilder()
-    .select({ id: passageSchedules.listId })
+    .select({ id: passageSchedules.passageId })
     .from(passageSchedules)
-    .innerJoin(passages, eq(passages.id, passageSchedules.listId))
+    .innerJoin(passages, eq(passages.id, passageSchedules.passageId))
     .where(
       and(
-        inActiveGrimoire(passages.questId),
+        inActiveGrimoire(passages.grimoireId),
         eq(passages.type, "task"),
         sql`extract(dow from ${today}) = any(${passageSchedules.days})`,
       ),
@@ -46,9 +46,9 @@ function todayTasksColumn(today: SQL<string>): SQL<readonly TodayTask[]> {
       .from(tasks)
       .innerJoin(
         OPEN_GRIMOIRES.table,
-        eq(tasks.questId, OPEN_GRIMOIRES.columns.id),
+        eq(tasks.grimoireId, OPEN_GRIMOIRES.columns.id),
       )
-      .where(isAnyOf(tasks.listId, scheduled))
+      .where(isAnyOf(tasks.passageId, scheduled))
       .orderBy(tasks.position, tasks.id),
   );
 }

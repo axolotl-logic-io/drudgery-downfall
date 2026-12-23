@@ -3,7 +3,6 @@ import preview from "../../../../.storybook/preview.tsx";
 
 const meta = preview.meta({
   component: WorksCitedText,
-  tags: ["autodocs"],
   args: {
     entry: [
       { text: "Ellis, Mara. ", italic: false },

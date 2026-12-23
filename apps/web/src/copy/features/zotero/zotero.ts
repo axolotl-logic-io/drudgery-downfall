@@ -7,7 +7,7 @@ const SYNC = "Sync";
 // and its section on the grimoire's overview.
 const ZOTERO_COPY = {
   setup: {
-    title: "Add a Zotero List",
+    title: "Create a Zotero List",
     // The steps of Zotero setup in the New passage dialog.
     steps: {
       connect: "Connect",
@@ -36,15 +36,22 @@ const ZOTERO_COPY = {
       confirm: "Disconnect",
       cancel: "Cancel",
     },
+    // The site can no longer read the key that disconnecting revokes.
+    reconnectFirst:
+      "Zotero couldn’t be disconnected, because its saved access can’t be read any more. Connect Zotero again, then disconnect it.",
     // After Zotero sends the user back.
     connectedNow: "Zotero is connected.",
     connectFailed:
-      "Zotero didn’t connect. If you declined, nothing changed. You can try again.",
+      "Zotero couldn’t be connected. If you declined, nothing changed. Try again.",
+    // On the Grimoires page, when Zotero sends the user back too late or
+    // twice, so there is no page of theirs to return to.
+    requestEnded:
+      "Your request to connect Zotero expired or was already used. Open your grimoire, then connect Zotero again.",
     collection: "Collection",
     collectionHint:
       "The passage shows the works directly in this collection. Works only in its subcollections stay out.",
     noCollections:
-      "To make a Zotero List, first add a collection to your library in Zotero.",
+      "To create a Zotero List, first add a collection to your library in Zotero.",
     collectionsUnavailable:
       "Zotero didn’t return your collections just now. Try again in a few minutes.",
     chooseCollection: "Choose a collection.",
@@ -53,7 +60,7 @@ const ZOTERO_COPY = {
     shared:
       "Everyone in this grimoire can see this passage’s references and checkmarks, and mark them. Only you can sync the passage or change its settings.",
     create: "Create and sync",
-    creating: "Importing from Zotero…",
+    creating: "Creating and syncing…",
   },
   // Why a sync or an import stopped, and what to do next.
   problems: {
@@ -81,9 +88,9 @@ const ZOTERO_COPY = {
     // The last sync's result, under the time of the last successful one.
     synced: "Synced.",
     failed: "The last sync failed.",
-    // A checkmark changed after the owner turned checkmarks off.
-    marksClosed:
-      "This passage no longer has checkmarks. Reload the page to see it as it is now.",
+    // A checkmark changed after the owner turned checkmarks off. The page
+    // updates with the answer.
+    marksClosed: "This passage no longer has checkmarks.",
     search: "Search references",
     noMatch: (text: string): string => `No references match “${text}”.`,
     // While the collection has no works, for its owner, who can sync it,
@@ -96,9 +103,9 @@ const ZOTERO_COPY = {
     openInZoteroFor: (entry: string): string => `Open in Zotero: ${entry}`,
     check: (entry: string): string => `Checkmark for ${entry}`,
     // A move or burial whose reference, or the one it went before, left
-    // the passage, as a sync can make it.
+    // the passage, as a sync can make it. The page updates with the answer.
     referenceGone:
-      "That reference is no longer where it was. Reload the page to see the passage as it is now.",
+      "This passage’s references changed, so your change couldn’t be saved. The passage now shows its current references.",
     // A reference's actions menu, and the section of the references
     // set aside with it.
     actions: (entry: string): string => `Actions for ${entry}`,
@@ -135,10 +142,12 @@ const ZOTERO_COPY = {
     removeConfirm: {
       title: "Remove this passage?",
       description:
-        "The passage, its references and their checkmarks leave this grimoire. Your Zotero library stays as it is.",
+        "The passage, its references and their checkmarks leave this grimoire. Your Zotero library stays as it is. This can’t be undone.",
       confirm: "Remove",
       cancel: "Cancel",
     },
+    // On the grimoire's page, which opens once the passage is gone.
+    removed: "Passage removed.",
     unavailable: "This passage is no longer available.",
   },
 } as const;

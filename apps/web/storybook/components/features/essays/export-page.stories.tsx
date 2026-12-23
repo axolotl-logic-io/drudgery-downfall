@@ -4,7 +4,6 @@ import { POPULATED_ESSAY } from "../../../fixtures/essay-export.ts";
 
 const meta = preview.meta({
   component: ExportPage,
-  tags: ["autodocs"],
 });
 
 export const Populated = meta.story({

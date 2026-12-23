@@ -10,7 +10,6 @@ const NOTE =
 
 const meta = preview.meta({
   component: TextInput,
-  tags: ["autodocs"],
   args: { "aria-label": "Grimoire name", defaultValue: "Garden" },
 });
 
@@ -37,6 +36,16 @@ export const Select = meta.story({
         { value: "daily", label: "Every day" },
         { value: "weekdays", label: "Weekdays" },
       ]}
+    />
+  ),
+});
+
+export const DisabledSelect = meta.story({
+  render: () => (
+    <NativeSelect
+      aria-label="Cadence"
+      disabled={true}
+      options={[{ value: "daily", label: "Every day" }]}
     />
   ),
 });

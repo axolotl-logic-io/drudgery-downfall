@@ -13,36 +13,39 @@ import { grimoireOpenTo } from "@/server/shared/db/owner-scope.ts";
 import { expireReads } from "@/server/shared/db/read-cache.ts";
 import type { Row } from "@/server/shared/db/read-rows.ts";
 import { grimoirePins } from "@/server/shared/db/tables/grimoire-pins.ts";
-import { quests } from "@/server/shared/db/tables/grimoires.ts";
+import { grimoires } from "@/server/shared/db/tables/grimoires.ts";
 import { writeTransaction } from "@/server/shared/db/write-transaction.ts";
 import { withPinChange } from "@/util/features/passages/passage-pin-layout.ts";
 
 interface GrimoirePinPlacement {
-  readonly questId: GrimoireId;
+  readonly grimoireId: GrimoireId;
   readonly target?: GrimoireId | undefined;
   readonly edge?: PinEdge | undefined;
 }
 
 type PinWrite = "missing" | "unchanged" | readonly GrimoireId[];
 
-function pinOf(user: UserId, questId: GrimoireId): SQL | undefined {
-  return and(eq(grimoirePins.userId, user), eq(grimoirePins.questId, questId));
+function pinOf(user: UserId, grimoireId: GrimoireId): SQL | undefined {
+  return and(
+    eq(grimoirePins.userId, user),
+    eq(grimoirePins.grimoireId, grimoireId),
+  );
 }
 
-// The quests of ids that are still open to user.
+// The grimoires of ids that are still open to user.
 function openGrimoires(
   tx: Transaction,
   user: UserId,
   ids: readonly GrimoireId[],
 ): SQLWrapper {
   return tx
-    .select({ id: quests.id })
-    .from(quests)
-    .where(and(inArray(quests.id, [...ids]), grimoireOpenTo(user)));
+    .select({ id: grimoires.id })
+    .from(grimoires)
+    .where(and(inArray(grimoires.id, [...ids]), grimoireOpenTo(user)));
 }
 
 const PIN_FIELDS = {
-  questId: grimoirePins.questId,
+  grimoireId: grimoirePins.grimoireId,
   position: grimoirePins.position,
   row: grimoirePins.row,
 } as const;
@@ -51,7 +54,7 @@ type PinSlot = Row<typeof PIN_FIELDS> & {
   readonly open: boolean;
 };
 
-// Locks the account, the quests in ids and then all of the user's pins,
+// Locks the account, the grimoires in ids and then all of the user's pins,
 // which it answers in order. "missing" unless each of ids is Active, open to
 // user and pinned. The account's lock serializes changes to the order.
 async function lockPins(
@@ -59,22 +62,24 @@ async function lockPins(
   user: UserId,
   ids: readonly GrimoireId[],
 ): Promise<readonly PinSlot[] | "missing"> {
-  const quest = lockedGrimoires(tx, user, ids, { strength: "no key update" });
+  const grimoire = lockedGrimoires(tx, user, ids, {
+    strength: "no key update",
+  });
   const visible = tx
-    .select({ id: quests.id })
-    .from(quests)
-    .where(and(grimoireOpenTo(user), eq(quests.status, "active")));
+    .select({ id: grimoires.id })
+    .from(grimoires)
+    .where(and(grimoireOpenTo(user), eq(grimoires.status, "active")));
   const rows = await tx
-    .with(quest)
+    .with(grimoire)
     .select({
       ...PIN_FIELDS,
-      open: sql<boolean>`${inArray(grimoirePins.questId, visible)}`,
+      open: sql<boolean>`${inArray(grimoirePins.grimoireId, visible)}`,
     })
     .from(grimoirePins)
     .where(
       and(
         eq(grimoirePins.userId, user),
-        sql`(select count(*) from ${quest} where ${quest.status} = 'active') = ${ids.length}`,
+        sql`(select count(*) from ${grimoire} where ${grimoire.status} = 'active') = ${ids.length}`,
       ),
     )
     .for("no key update", { of: grimoirePins });
@@ -82,7 +87,7 @@ async function lockPins(
   // from the locked rows.
   const slots = rows.toSorted((one, other) => one.position - other.position);
   const open = new Set(
-    slots.filter((slot) => slot.open).map(({ questId }) => questId),
+    slots.filter((slot) => slot.open).map(({ grimoireId }) => grimoireId),
   );
   if (ids.every((id) => open.has(id))) {
     return slots;
@@ -99,13 +104,13 @@ interface PinChange {
 // The pins that a placement moves. Hidden pins keep their slots.
 function changedPins(
   all: readonly PinSlot[],
-  { questId, target, edge }: GrimoirePinPlacement,
+  { grimoireId, target, edge }: GrimoirePinPlacement,
 ): readonly PinChange[] {
   const slots = all.filter(({ open }) => open);
-  const pins = slots.map(({ questId: id, row }) => ({ id, row }));
+  const pins = slots.map(({ grimoireId: id, row }) => ({ id, row }));
   const arranged = withPinChange(pins, {
     kind: "move",
-    id: questId,
+    id: grimoireId,
     target,
     edge,
   });
@@ -129,7 +134,7 @@ function changedPins(
       return [];
     }
     const nextRow = row === null ? row : row + firstRow;
-    if (slot.questId === id && slot.row === nextRow) {
+    if (slot.grimoireId === id && slot.row === nextRow) {
       return [];
     }
     return [{ id, position: slot.position, row: nextRow }];
@@ -142,24 +147,29 @@ async function changeGrimoirePin(
 ): Promise<PinResult> {
   const outcome = await writeTransaction("changeGrimoirePin", write);
   if (typeof outcome === "string") {
+    if (outcome === "missing") {
+      // The grimoire or a pin beside it has gone, so the user's page is out of
+      // date.
+      expireReads({ accounts: [user] });
+    }
     return outcome;
   }
-  expireReads({ accounts: [user], quests: outcome });
+  expireReads({ accounts: [user], grimoires: outcome });
   return "saved";
 }
 
-// Locks the account and the quest, then runs one statement that selects
-// whether it found what it changes and whether it changed it. Quest locking
-// keeps membership, status and passage moves stable while that statement
-// checks them.
+// Locks the account and the grimoire, then runs one statement that selects
+// whether it found what it changes and whether it changed it. Grimoire locking
+// keeps membership, status and passage moves stable while that statement checks
+// them.
 function writeGrimoirePin(
   user: UserId,
-  questId: GrimoireId,
+  grimoireId: GrimoireId,
   statement: (tx: Transaction) => SQL,
 ): Promise<PinResult> {
   return changeGrimoirePin(user, async (tx) => {
-    const locked = await lockGrimoires(tx, user, [questId], {
-      active: [questId],
+    const locked = await lockGrimoires(tx, user, [grimoireId], {
+      active: [grimoireId],
       strength: "no key update",
     });
     if (locked === "missing") {
@@ -172,7 +182,7 @@ function writeGrimoirePin(
       return "missing";
     }
     if (rows[0].saved) {
-      return [questId];
+      return [grimoireId];
     }
     return "unchanged";
   });
@@ -180,10 +190,10 @@ function writeGrimoirePin(
 
 function pinGrimoire(
   user: UserId,
-  questId: GrimoireId,
+  grimoireId: GrimoireId,
   shouldBePinned: boolean,
 ): Promise<PinResult> {
-  return writeGrimoirePin(user, questId, (tx) => {
+  return writeGrimoirePin(user, grimoireId, (tx) => {
     let change: SQL;
     if (shouldBePinned) {
       // The account's lock keeps another pin from taking this place.
@@ -193,21 +203,21 @@ function pinGrimoire(
           select coalesce(max(position), -1) + 1
           from library_pins where user_id = ${user}
         )
-        from quest
+        from grimoire
         on conflict (user_id, quest_id) do nothing
         returning quest_id
       `;
     } else {
       change = sql`
         delete from library_pins
-        where user_id = ${user} and quest_id = (select id from quest)
+        where user_id = ${user} and quest_id = (select id from grimoire)
         returning quest_id
       `;
     }
     return sql`
-      with quest as (${openGrimoires(tx, user, [questId])}),
+      with grimoire as (${openGrimoires(tx, user, [grimoireId])}),
       saved as (${change})
-      select exists (select from quest) as found,
+      select exists (select from grimoire) as found,
         exists (select from saved) as saved
     `;
   });
@@ -218,12 +228,12 @@ function placeGrimoirePin(
   user: UserId,
   placement: GrimoirePinPlacement,
 ): Promise<PinResult> {
-  const { questId, target, edge } = placement;
+  const { grimoireId, target, edge } = placement;
   if (edge !== undefined && target === undefined) {
     return Promise.resolve("missing");
   }
-  const ids = [questId];
-  if (target !== undefined && target !== questId) {
+  const ids = [grimoireId];
+  if (target !== undefined && target !== grimoireId) {
     ids.push(target);
   }
   return changeGrimoirePin(user, async (tx) => {
@@ -245,22 +255,22 @@ function placeGrimoirePin(
       .update(grimoirePins)
       .set({
         position: integersById(
-          grimoirePins.questId,
+          grimoirePins.grimoireId,
           changes.map(({ id, position }) => [id, position]),
         ),
         row: integersById(
-          grimoirePins.questId,
+          grimoirePins.grimoireId,
           changes.map(({ id, row }) => [id, row]),
         ),
       })
       .where(
         and(
           eq(grimoirePins.userId, user),
-          inArray(grimoirePins.questId, changed),
-          sql`(select count(*) from ${open} as open_quest) = ${ids.length}`,
+          inArray(grimoirePins.grimoireId, changed),
+          sql`(select count(*) from ${open} as open_grimoire) = ${ids.length}`,
         ),
       )
-      .returning({ questId: grimoirePins.questId });
+      .returning({ grimoireId: grimoirePins.grimoireId });
     if (saved.length === 0) {
       return "missing";
     }
@@ -272,23 +282,23 @@ function placeGrimoirePin(
 // when passed null. A selection containing a missing passage changes nothing.
 function setGrimoirePinPassages(
   user: UserId,
-  questId: GrimoireId,
-  listIds: readonly PassageId[] | null,
+  grimoireId: GrimoireId,
+  passageIds: readonly PassageId[] | null,
 ): Promise<PinResult> {
   const chosen: PassageId[] | null =
-    listIds === null ? null : [...new Set(listIds)];
+    passageIds === null ? null : [...new Set(passageIds)];
   const selection = sql`${sql.param(chosen)}::uuid[]`;
   return writeGrimoirePin(
     user,
-    questId,
+    grimoireId,
     (tx) => sql`
       with pin as (
         select quest_id from library_pins
-        where ${pinOf(user, questId)}
-          and quest_id in (${openGrimoires(tx, user, [questId])})
+        where ${pinOf(user, grimoireId)}
+          and quest_id in (${openGrimoires(tx, user, [grimoireId])})
           and cardinality(coalesce(${selection}, '{}')) = (
             select count(*) from lists
-            where quest_id = ${questId} and id = any(${selection})
+            where quest_id = ${grimoireId} and id = any(${selection})
           )
       ),
       saved as (

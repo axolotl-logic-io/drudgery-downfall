@@ -4,7 +4,7 @@ import { mergeClasses } from "@/components/base/merge-classes.ts";
 // A card takes the primary border while the user places its tile (see
 // tile-placement.tsx).
 const CARD_STYLE =
-  "rounded-box border border-line/50 bg-card-paper shadow-control in-data-[tile-selected=true]:border-primary";
+  "rounded-box border border-line-soft bg-card-paper shadow-control in-data-[tile-selected=true]:border-primary";
 
 const TONES = {
   plain: "",
@@ -56,7 +56,7 @@ function CardHeader({
     <div
       {...props}
       className={mergeClasses(
-        "flex items-center gap-x-1 border-line/50 border-b px-1.5 py-1",
+        "flex items-center gap-x-1 border-line-soft border-b px-1.5 py-1",
         className,
       )}
     />

@@ -17,8 +17,8 @@ import {
 } from "@/hooks/features/grimoires/use-grimoire-action.ts";
 import { useNotification } from "@/hooks/shared/use-notification.ts";
 
-// The list a change is in.
-type ListOf = Pick<Passage, "id" | "type">;
+// The passage a change is in.
+type PassageOf = Pick<Passage, "id" | "type">;
 
 // What a change shows the moment it runs: its change to the page, and the
 // status that says what it saved.
@@ -29,13 +29,13 @@ interface ChangeShown {
   readonly formProblem?: (problem: string) => void;
 }
 
-// Changes to the quest's list items, with feedback and the available Undo
-// or Redo action.
+// Changes to the grimoire's tasks, with feedback and the available Undo or Redo
+// action.
 interface PassageChanges {
   // Runs a change, showing shown's change to the page and its status at
   // once: shown's status, or the change's own.
   readonly runOn: (
-    list: ListOf,
+    passage: PassageOf,
     change: TaskChange,
     shown?: ChangeShown,
   ) => Promise<boolean>;
@@ -94,11 +94,11 @@ function usePassageChangeAction(): PassageChangeAction {
   return { run, busy, report };
 }
 
-function usePassageChanges(questId: GrimoireId): PassageChanges {
+function usePassageChanges(grimoireId: GrimoireId): PassageChanges {
   const { run, busy } = usePassageChangeAction();
   const runOn = useCallback(
     (
-      list: ListOf,
+      passage: PassageOf,
       change: TaskChange,
       {
         show,
@@ -107,10 +107,10 @@ function usePassageChanges(questId: GrimoireId): PassageChanges {
       }: ChangeShown = {},
     ): Promise<boolean> =>
       run(
-        { questId, listId: list.id, change },
+        { grimoireId, passageId: passage.id, change },
         { savedStatus: status, formProblem, show },
       ),
-    [questId, run],
+    [grimoireId, run],
   );
   return { busy, runOn };
 }

@@ -14,12 +14,12 @@ const NAMES = ["First", "Second", "Third"] as const;
 
 // A grimoire with a daily task in a passage scheduled every day.
 async function scheduledGrimoire(owner: User, name: string): Promise<void> {
-  const quest = await testData(owner).quest(name);
-  await testData(owner).task(quest, "Water the fern", "daily");
-  const { tasks } = await startingPassages(owner.id, quest.id);
+  const grimoire = await testData(owner).grimoire(name);
+  await testData(owner).task(grimoire, "Water the fern", "daily");
+  const { tasks } = await startingPassages(owner.id, grimoire.id);
   await savePassageSchedule(
     owner.id,
-    { questId: quest.id, listId: tasks.id },
+    { grimoireId: grimoire.id, passageId: tasks.id },
     { days: [...EVERY_DAY], startMinute: 480, endMinute: 720, color: 0 },
   );
 }

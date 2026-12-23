@@ -1,10 +1,13 @@
-// The reads of a list's items and of a quest's, against the test database:
-// each is kept until the quest's next midnight, with items or without.
+// The reads of a passage's tasks and of a grimoire's, against the test
+// database:
+// each is kept until the grimoire's next midnight, with tasks or without.
+
 import { expect, test } from "vitest";
+import { MS_PER_SECOND, SECONDS_PER_MINUTE } from "@/constants/shared/time.ts";
 import type { User } from "@/domain/features/accounts/user.ts";
-import { saveTimeZone } from "@/server/features/accounts/users-writes.ts";
+import { saveTimeZone } from "@/server/features/accounts/user-writes.ts";
 import { addDays, localDate, startOfDate } from "@/util/shared/local-date.ts";
-import { sharedQuest } from "../../support/grimoires/grimoire-members-test-kit.ts";
+import { sharedGrimoire } from "../../support/grimoires/grimoire-members-test-kit.ts";
 import { requireTestCondition } from "../../support/test-condition.ts";
 import {
   noonZone,
@@ -20,31 +23,30 @@ import {
 import { testUser } from "../../support/test-database/user-test-kit.ts";
 import { lifetimesOf } from "../test-database/read-cache-test-kit.ts";
 
-const SECOND_MS = 1000;
 // More than the seconds between the test's clock and the reads'.
-const LATEST_READ_SECONDS = 60;
+const LATEST_READ_SECONDS: number = SECONDS_PER_MINUTE;
 const EVENING = 18;
 
-test("a list and a quest are kept until the owner's midnight, with items or without, and until the account changes for a stranger", async () => {
-  const { owner, member, quest } = await sharedQuest("Fox den");
+test("a passage and a grimoire are kept until the owner's midnight, with tasks or without, and until the account changes for a stranger", async () => {
+  const { owner, member, grimoire } = await sharedGrimoire("Fox den");
   const stranger = await testUser();
   const now = await testDatabaseTime();
   const zone = noonZone(now);
   await saveTimeZone(owner.id, zone);
   // The member's own midnight comes about six hours before the owner's.
   await saveTimeZone(member.id, zoneAt(now, EVENING));
-  const { tasks } = await startingPassages(owner.id, quest.id);
-  const listId = tasks.id;
+  const { tasks } = await startingPassages(owner.id, grimoire.id);
+  const passageId = tasks.id;
   const midnight = startOfDate(addDays(localDate(now, zone), 1), zone);
   const secondsLeft = Math.ceil(
-    (midnight.getTime() - now.getTime()) / SECOND_MS,
+    (midnight.getTime() - now.getTime()) / MS_PER_SECOND,
   );
 
   // The seconds each read is kept for, if it ends.
   async function endsFor(user: User): Promise<(number | undefined)[]> {
     const lifetimes = await lifetimesOf(async () => {
-      await readTasksNow(user.id, quest.id, listId);
-      await readGrimoireTasks(user.id, quest.id);
+      await readTasksNow(user.id, grimoire.id, passageId);
+      await readGrimoireTasks(user.id, grimoire.id);
     });
     return lifetimes.map((lifetime) => {
       requireTestCondition(typeof lifetime === "object", "It has seconds");
@@ -63,21 +65,21 @@ test("a list and a quest are kept until the owner's midnight, with items or with
   }
 
   await expect(
-    readTasksNow(member.id, quest.id, listId),
+    readTasksNow(member.id, grimoire.id, passageId),
   ).resolves.toStrictEqual([]);
-  await expect(readGrimoireTasks(member.id, quest.id)).resolves.toStrictEqual(
-    new Map(),
-  );
+  await expect(
+    readGrimoireTasks(member.id, grimoire.id),
+  ).resolves.toStrictEqual(new Map());
   await expectKeptToMidnight();
 
-  const task = await testData(owner).task(quest, "Sweep");
+  const task = await testData(owner).task(grimoire, "Sweep");
 
   await expect(
-    readTasksNow(member.id, quest.id, listId),
+    readTasksNow(member.id, grimoire.id, passageId),
   ).resolves.toStrictEqual([task]);
-  await expect(readGrimoireTasks(member.id, quest.id)).resolves.toStrictEqual(
-    new Map([[listId, [task]]]),
-  );
+  await expect(
+    readGrimoireTasks(member.id, grimoire.id),
+  ).resolves.toStrictEqual(new Map([[passageId, [task]]]));
   await expectKeptToMidnight();
 
   await expect(endsFor(stranger)).resolves.toStrictEqual([

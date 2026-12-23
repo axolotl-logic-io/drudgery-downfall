@@ -22,7 +22,6 @@ const OUTLINE_TREE = {
 
 const meta = preview.meta({
   component: EssayNode,
-  tags: ["autodocs"],
   decorators: [
     (Story: ComponentType): JSX.Element => (
       <ReorderableList
@@ -43,10 +42,10 @@ const meta = preview.meta({
     busy: false,
     up: undefined,
     down: { parentId: null },
-    toggle: fn(),
-    move: fn(),
-    open: fn(),
-    remove: fn(),
+    onToggle: fn(),
+    onMove: fn(),
+    onOpenDialog: fn(),
+    onRemove: fn(),
   },
 });
 

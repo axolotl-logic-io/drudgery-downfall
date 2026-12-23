@@ -9,19 +9,22 @@ import {
   AddBoxHint,
   AddBoxRow,
 } from "@/components/base/add-box.tsx";
+import { reportAsyncEventFailure } from "@/components/base/async-event.ts";
 import { Button } from "@/components/base/button.tsx";
 import { GRIMOIRE_MEMBERS_COPY } from "@/copy/features/grimoires/grimoire-members.ts";
 import type { SavedAction } from "@/domain/shared/action-result.ts";
 import type { GrimoireId } from "@/domain/shared/ids.ts";
 import { useGrimoireAction } from "@/hooks/features/grimoires/use-grimoire-action.ts";
+import { useNextFocus } from "@/hooks/shared/use-next-focus.ts";
 import { useNotification } from "@/hooks/shared/use-notification.ts";
 
 function InviteForm({
-  questId,
+  grimoireId,
 }: {
-  readonly questId: GrimoireId;
+  readonly grimoireId: GrimoireId;
 }): JSX.Element {
   const { run, busy, problem } = useGrimoireAction(inviteToGrimoireAction);
+  const focusNext = useNextFocus(!busy);
   const notify = useNotification();
   const emailRef = useRef<HTMLInputElement>(null);
   function submit(event: SubmitEvent<HTMLFormElement>): void {
@@ -29,25 +32,24 @@ function InviteForm({
     const form = event.currentTarget;
     const email = emailRef.current?.value.trim() ?? "";
     notify(undefined);
-    run(
-      { questId, email },
-      {
-        keep: ({ message }: SavedAction): void => {
-          notify(message);
+    // The Invite button is disabled while the invitation goes out, which
+    // would drop its focus, so each answer returns focus to the address.
+    focusNext(() => emailRef.current);
+    reportAsyncEventFailure(
+      run(
+        { grimoireId, email },
+        {
+          keep: ({ message }: SavedAction): void => {
+            notify(message);
+          },
         },
-      },
-    )
-      .then((saved) => {
+      ).then((saved) => {
         // Keep an address typed while the invitation went out.
         if (saved && emailRef.current?.value.trim() === email) {
           form.reset();
         }
-      })
-      .catch(() => undefined)
-      // The Invite button is disabled while the invitation goes out,
-      // which would drop its focus, so each answer returns focus to the
-      // address.
-      .finally(() => emailRef.current?.focus());
+      }),
+    );
   }
   const hintId = useId();
   const errorId = useId();
@@ -73,7 +75,7 @@ function InviteForm({
           autoComplete="off"
           required={true}
         />
-        <Button busy={busy} disabled={busy} type="submit">
+        <Button busy={busy} type="submit">
           {label}
         </Button>
       </AddBoxRow>

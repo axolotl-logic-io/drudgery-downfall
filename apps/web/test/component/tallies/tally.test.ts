@@ -1,10 +1,10 @@
-// "use_case_tally_passages": the amounts a tally takes, how they show, with
-// decimal places only when they aren't 0, and a change worked out in the
-// browser before the server saves it.
+// The amounts a tally takes, how they show, with decimal places only when
+// they aren't 0, and a change worked out in the browser before the server
+// saves it.
 
 import { describe, expect, test } from "vitest";
 import {
-  formatAmount,
+  formatTally,
   parseAmount,
   plainAmount,
 } from "@/components/features/tallies/amount.ts";
@@ -23,7 +23,7 @@ const WORDS = TASK_ID.parse("9c1d2e3f-4a5b-4c6d-9e7f-8a9b0c1d2e3f");
 const BOOKS = TASK_ID.parse("3e4f5a6b-7c8d-4e9f-8a0b-1c2d3e4f5a6b");
 
 const GRIMOIRE: TallyGrimoire = {
-  quest: {
+  grimoire: {
     id: grimoireIdFixture("7a2b3c4d-5e6f-4a7b-8c9d-0e1f2a3b4c5d"),
     name: "Writing",
   },
@@ -31,7 +31,7 @@ const GRIMOIRE: TallyGrimoire = {
   tallies: [
     {
       id: WORDS,
-      listId: PASSAGE,
+      passageId: PASSAGE,
       text: "Words written",
       days: [
         { date: "2026-11-23", total: "1500.500000" },
@@ -39,7 +39,7 @@ const GRIMOIRE: TallyGrimoire = {
       ],
       sum: "1750.500000",
     },
-    { id: BOOKS, listId: PASSAGE, text: "Books read", days: [], sum: "0" },
+    { id: BOOKS, passageId: PASSAGE, text: "Books read", days: [], sum: "0" },
   ],
 };
 
@@ -49,7 +49,7 @@ function words(
   return entry.tallies.find(({ id }) => id === WORDS);
 }
 
-describe("use_case_tally_passages", () => {
+describe("tallies", () => {
   test("an amount may be fractional or negative, with 12 digits before the point and 6 after", () => {
     expect(
       ["12", " 2.5 ", "-3", "+4", "-.25", "7.", "123456789012.123456"].map(
@@ -79,8 +79,8 @@ describe("use_case_tally_passages", () => {
         "-0.250000",
         "1234.5",
         "123456789012.123456",
-      ].map(formatAmount),
-    ).toStrictEqual(["2", "2.5", "-0.25", "1,234.5", "123,456,789,012.123456"]);
+      ].map(formatTally),
+    ).toStrictEqual(["2", "2.5", "−0.25", "1,234.5", "123,456,789,012.123456"]);
     expect(["2.000000", "-0.250000", "12", "0"].map(plainAmount)).toStrictEqual(
       ["2", "-0.25", "12", "0"],
     );

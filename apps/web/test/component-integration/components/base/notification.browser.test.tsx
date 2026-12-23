@@ -3,6 +3,7 @@ import { beforeEach, describe, expect, test, vi } from "vitest";
 import { page, userEvent } from "vitest/browser";
 import { render } from "vitest-browser-react";
 import { SITE_COPY } from "@/copy/shared/site.ts";
+import { usePathname } from "../../../support/router-test-kit.ts";
 import {
   boxOf,
   NARROWEST_VIEWPORT,
@@ -10,10 +11,12 @@ import {
   tabForward,
 } from "../../../support/stable/browser.ts";
 import { named } from "../../../support/stable/named.ts";
-import { usePathname } from "../router-test-kit.ts";
 import { NotificationExample } from "./notification-test-kit.tsx";
 
-vi.mock(import("next/navigation"), () => import("../router-test-kit.ts"));
+vi.mock(
+  import("next/navigation"),
+  () => import("../../../support/router-test-kit.ts"),
+);
 
 const SAVE = "Save task";
 const SAVED = "Task added.";
