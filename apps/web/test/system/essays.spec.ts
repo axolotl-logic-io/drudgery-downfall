@@ -281,7 +281,7 @@ test.describe("essays", () => {
     await click(outline);
     await click(page.getByRole(...named("link", ESSAY_COPY.paragraph)));
     await expect(
-      page.getByRole(...named("heading", ESSAY_COPY.root)),
+      page.getByRole(...named("heading", ESSAY_COPY.noSection)),
     ).toBeVisible();
     await expect(field).toBeEmpty();
   });
