@@ -23,10 +23,10 @@ import { isOneOf } from "../one-of.ts";
 // (src/server/features/accounts/better-auth.ts). The email is stored normalized
 // (trimmed and lower-cased; see src/server/features/accounts/email.ts), so each
 // address has one account however it was typed.
-// The name is trimmed and is null when the user has given none. Its check is a
-// little looser than the code's (src/server/features/accounts/user-name.ts):
-// it allows the line breaks U+2028 and U+2029, and it counts code points where
-// the code counts UTF-16 units.
+// The name is trimmed and is null when the user has given none. Its two checks
+// are a little looser than the code's
+// (src/server/features/accounts/user-name.ts): they count code points where the
+// code counts UTF-16 units.
 // account_state is "invited" until the user completes sign-up with a name:
 // for an account a grimoire invitation created, or one an emailed link just
 // verified. It is "signed_up" otherwise. It says nothing about which grimoire
@@ -84,6 +84,10 @@ const users = pgTable(
     check(
       "users_name_normalized",
       sql`${table.name} is null or (${table.name} = btrim(${table.name}) and ${table.name} <> '' and char_length(${table.name}) <= ${USER_NAME_MAX} and ${table.name} !~ '[{}\\r\\n]')`.inlineParams(),
+    ),
+    check(
+      "users_name_line_breaks_valid",
+      sql`${table.name} is null or ${table.name} !~ U&'[\\2028\\2029]'`,
     ),
   ],
 );

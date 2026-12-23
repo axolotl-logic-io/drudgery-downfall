@@ -14,7 +14,10 @@ import {
   uuid,
 } from "drizzle-orm/pg-core";
 // Relative imports: drizzle-kit loads this file without the @/ alias.
-import { PARAGRAPH_MAX } from "../../../../constants/features/essays/essays.ts";
+import {
+  CITATION_TEXT_MAX,
+  PARAGRAPH_MAX,
+} from "../../../../constants/features/essays/essays.ts";
 import { NOTE_MAX } from "../../../../constants/features/notes/notes.ts";
 import { PASSAGE_WORD_MAX } from "../../../../constants/features/passages/passages.ts";
 import type { NodeId } from "../../../../domain/features/essays/outline.ts";
@@ -24,9 +27,14 @@ import type {
   ZoteroReferenceId,
 } from "../../../../domain/features/zotero/zotero.ts";
 import type { UserId } from "../../../../domain/shared/ids.ts";
+import { isOneLine } from "../one-line.ts";
+import { isOneOf } from "../one-of.ts";
 import { passages } from "./passages.ts";
 import { users } from "./users.ts";
 import { zoteroReferences } from "./zotero.ts";
+
+// What a word change came from.
+const WORD_CHANGE_KINDS = ["save", "remove", "restore"] as const;
 
 // The database checks a node's position, its kind, a section's name and a
 // paragraph's content, so no write can save a node that the outline can't
@@ -58,13 +66,16 @@ const outlineNodes = pgTable(
     removal: uuid("removal"),
   },
   (table) => [
-    unique("essay_outline_nodes_essay_id_id_key").on(table.essayId, table.id),
+    unique("essay_outline_nodes_essay_id_id_unique").on(
+      table.essayId,
+      table.id,
+    ),
     foreignKey({
       name: "essay_outline_parent_fk",
       columns: [table.essayId, table.parentId],
       foreignColumns: [table.essayId, table.id],
     }).onDelete("cascade"),
-    index("essay_outline_siblings_idx").on(
+    index("essay_outline_nodes_essay_id_parent_id_position_idx").on(
       table.essayId,
       table.parentId,
       table.position,
@@ -85,8 +96,8 @@ const outlineNodes = pgTable(
 
 // Place citations in content with U+FFFC followed by the citation UUID
 // and a closing U+FFFC. The snapshot survives loss of the reference.
-// Only the code limits own_text (src/domain/features/essays/citation.ts); the
-// database has no check on it.
+// The code's rule for own_text is CITATION_TEXT
+// (src/domain/features/essays/citation.ts).
 const essayCitations = pgTable(
   "essay_citations",
   {
@@ -104,12 +115,17 @@ const essayCitations = pgTable(
     defaultText: text("default_text").notNull(),
     ownText: text("own_text"),
   },
-  (table) => [index("essay_citations_node_idx").on(table.nodeId)],
+  (table) => [
+    index("essay_citations_node_id_idx").on(table.nodeId),
+    check(
+      "essay_citations_own_text_valid",
+      sql`${table.ownText} is null or (${isOneLine(table.ownText, CITATION_TEXT_MAX)})`,
+    ),
+  ],
 );
 
 // One row per affected paragraph, including cuts and restored paragraphs.
 // Only prose saves have kind save; structural changes still count toward totals.
-// Only the column's type limits kind: the database has no check on it.
 const essayWordChanges = pgTable(
   "essay_word_changes",
   {
@@ -129,12 +145,16 @@ const essayWordChanges = pgTable(
     at: timestamp("at", { withTimezone: true }).notNull(),
     wordsBefore: integer("words_before").notNull(),
     wordsAfter: integer("words_after").notNull(),
-    kind: text("kind", { enum: ["save", "remove", "restore"] }).notNull(),
+    kind: text("kind", { enum: WORD_CHANGE_KINDS }).notNull(),
     endsChange: boolean("ends_change").notNull(),
   },
   (table) => [
-    index("essay_word_changes_essay_at_idx").on(table.essayId, table.at),
-    index("essay_word_changes_user_at_idx").on(table.userId, table.at),
+    index("essay_word_changes_essay_id_at_idx").on(table.essayId, table.at),
+    index("essay_word_changes_user_id_at_idx").on(table.userId, table.at),
+    check(
+      "essay_word_changes_kind_valid",
+      isOneOf(table.kind, WORD_CHANGE_KINDS),
+    ),
   ],
 );
 
@@ -153,7 +173,10 @@ const essayNotes = pgTable(
       .defaultNow(),
   },
   (table) => [
-    index("essay_notes_essay_idx").on(table.essayId, table.createdAt),
+    index("essay_notes_essay_id_created_at_idx").on(
+      table.essayId,
+      table.createdAt,
+    ),
     check(
       "essay_notes_text_valid",
       sql`char_length(${table.text}) between 1 and ${NOTE_MAX}`.inlineParams(),

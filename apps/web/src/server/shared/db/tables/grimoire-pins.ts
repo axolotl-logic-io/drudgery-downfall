@@ -20,7 +20,10 @@ const grimoirePins = pgTable(
     shownPassageIds: uuid("shown_list_ids").array().$type<PassageId[]>(),
   },
   (table) => [
-    unique("library_pins_user_quest_unique").on(table.userId, table.grimoireId),
+    unique("library_pins_user_id_quest_id_unique").on(
+      table.userId,
+      table.grimoireId,
+    ),
     index("library_pins_quest_id_idx").on(table.grimoireId),
   ],
 );

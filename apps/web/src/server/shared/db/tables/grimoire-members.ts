@@ -34,7 +34,7 @@ const grimoireMembers = pgTable(
       .defaultNow(),
   },
   (table) => [
-    uniqueIndex("quest_members_quest_user_idx").on(
+    uniqueIndex("quest_members_quest_id_user_id_idx").on(
       table.grimoireId,
       table.userId,
     ),
@@ -72,7 +72,7 @@ const grimoireInvitations = pgTable(
       .defaultNow(),
   },
   (table) => [
-    uniqueIndex("quest_invitations_quest_invitee_idx").on(
+    uniqueIndex("quest_invitations_quest_id_invitee_id_idx").on(
       table.grimoireId,
       table.inviteeId,
     ),

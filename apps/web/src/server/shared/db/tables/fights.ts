@@ -46,8 +46,11 @@ const fightRecords = pgTable(
       "fights_one_scope",
       sql`(${table.userId} is null) <> (${table.grimoireId} is null)`,
     ),
-    index("fights_user_started_idx").on(table.userId, table.startedAt),
-    index("fights_quest_started_idx").on(table.grimoireId, table.startedAt),
+    index("fights_user_id_started_at_idx").on(table.userId, table.startedAt),
+    index("fights_quest_id_started_at_idx").on(
+      table.grimoireId,
+      table.startedAt,
+    ),
     uniqueIndex("fights_one_open_home_idx")
       .on(table.userId)
       .where(sql`${table.closedAt} is null and ${table.grimoireId} is null`),

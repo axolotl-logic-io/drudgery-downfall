@@ -1002,6 +1002,13 @@
       "when": 1797990179057,
       "tag": "0142_start_without_life",
       "breakpoints": true
+    },
+    {
+      "idx": 143,
+      "version": "7",
+      "when": 1798057388272,
+      "tag": "0143_check_text_and_name_indexes",
+      "breakpoints": true
     }
   ]
 }

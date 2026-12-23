@@ -57,7 +57,7 @@ const zoteroAuthorizations = pgTable(
       .notNull()
       .defaultNow(),
   },
-  (table) => [index("zotero_authorizations_user_idx").on(table.userId)],
+  (table) => [index("zotero_authorizations_user_id_idx").on(table.userId)],
 );
 
 // The Zotero side of a Zotero List passage (a lists row of that type):
@@ -125,11 +125,11 @@ const zoteroReferences = pgTable(
     buried: boolean("buried").notNull().default(false),
   },
   (table) => [
-    uniqueIndex("zotero_references_list_item_idx").on(
+    uniqueIndex("zotero_references_list_id_item_key_idx").on(
       table.passageId,
       table.itemKey,
     ),
-    index("zotero_references_list_position_idx").on(
+    index("zotero_references_list_id_position_idx").on(
       table.passageId,
       table.position,
     ),

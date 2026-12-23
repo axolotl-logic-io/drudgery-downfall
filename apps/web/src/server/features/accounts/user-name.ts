@@ -1,6 +1,6 @@
-// A name is short, trimmed, on one line and without braces. The users
-// table's users_name_normalized check is a little looser: it allows Unicode's
-// line and paragraph separators, which this refuses.
+// A name is short, trimmed, on one line and without braces. The users table
+// checks the same, a little more loosely
+// (src/server/shared/db/tables/users.ts).
 
 import { USER_NAME_MAX } from "@/constants/features/accounts/accounts.ts";
 import type { UserNameCheck } from "@/domain/features/accounts/user-name.ts";

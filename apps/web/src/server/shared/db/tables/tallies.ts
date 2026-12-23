@@ -1,4 +1,11 @@
-import { date, numeric, pgTable, uniqueIndex, uuid } from "drizzle-orm/pg-core";
+import {
+  date,
+  index,
+  numeric,
+  pgTable,
+  uniqueIndex,
+  uuid,
+} from "drizzle-orm/pg-core";
 import type { TaskId } from "../../../../domain/features/passages/task.ts";
 import type { GrimoireId } from "../../../../domain/shared/ids.ts";
 import { grimoires } from "./grimoires.ts";
@@ -19,7 +26,11 @@ const tallyDays = pgTable(
     total: numeric("total", { precision: 18, scale: 6 }).notNull(),
   },
   (table) => [
-    uniqueIndex("tally_days_item_date_idx").on(table.taskId, table.localDate),
+    uniqueIndex("tally_days_list_item_id_local_date_idx").on(
+      table.taskId,
+      table.localDate,
+    ),
+    index("tally_days_quest_id_idx").on(table.grimoireId),
   ],
 );
 

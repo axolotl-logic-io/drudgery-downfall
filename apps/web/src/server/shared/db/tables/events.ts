@@ -1,4 +1,6 @@
+import { sql } from "drizzle-orm";
 import {
+  check,
   date,
   index,
   pgTable,
@@ -10,6 +12,7 @@ import {
 // Relative imports: drizzle-kit loads this file without the @/ alias.
 import { CADENCES } from "../../../../constants/features/streaks/streaks.ts";
 import type { GrimoireId, UserId } from "../../../../domain/shared/ids.ts";
+import { isOneOf } from "../one-of.ts";
 import { grimoires } from "./grimoires.ts";
 import { users } from "./users.ts";
 
@@ -20,10 +23,9 @@ import { users } from "./users.ts";
 // recorded_at is when the user did it, later than gained_at for a
 // check-off made from Home's recurring task grids for an earlier period
 // (src/rules/features/health/replay-timeline.ts).
-// The database checks neither event nor check_off_cadence. event has no list
-// of values here on purpose: a read skips a kind it doesn't know, so an older
-// build can run beside a newer one. check_off_cadence is limited to CADENCES
-// by its type alone, unlike list_items.cadence, which has a check.
+// The database checks check_off_cadence but not event. event has no list of
+// values here on purpose: a read skips a kind it doesn't know, so an older
+// build can run beside a newer one.
 const events = pgTable(
   "events",
   {
@@ -60,6 +62,10 @@ const events = pgTable(
       table.event,
       table.source,
     ),
+    check(
+      "events_check_off_cadence_valid",
+      sql`${table.checkOffCadence} is null or ${isOneOf(table.checkOffCadence, CADENCES)}`,
+    ),
   ],
 );
 
@@ -77,7 +83,7 @@ const sharedHealing = pgTable(
       .references(() => events.id, { onDelete: "cascade" }),
   },
   (table) => [
-    uniqueIndex("shared_healing_user_event_idx").on(
+    uniqueIndex("shared_healing_user_id_event_id_idx").on(
       table.userId,
       table.eventId,
     ),

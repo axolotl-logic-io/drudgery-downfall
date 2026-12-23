@@ -15,7 +15,11 @@ import {
   uuid,
 } from "drizzle-orm/pg-core";
 // Relative imports: drizzle-kit loads this file without the @/ alias.
-import { PASSAGE_KINDS } from "../../../../constants/features/passages/passages.ts";
+import {
+  PASSAGE_KINDS,
+  PASSAGE_WORD_MAX,
+  TASK_LINE_MAX,
+} from "../../../../constants/features/passages/passages.ts";
 import {
   EVERY_DAY,
   SCHEDULE_COLORS,
@@ -26,6 +30,7 @@ import type { PassageId } from "../../../../domain/features/passages/passage.ts"
 import type { TaskId } from "../../../../domain/features/passages/task.ts";
 import type { ScheduleColor } from "../../../../domain/features/schedules/passage-schedule.ts";
 import type { GrimoireId } from "../../../../domain/shared/ids.ts";
+import { isOneLine } from "../one-line.ts";
 import { isOneOf } from "../one-of.ts";
 import { grimoires } from "./grimoires.ts";
 
@@ -35,9 +40,8 @@ function passageNameKey(name: PgColumn | string): SQL<string> {
   return sql<string>`lower(btrim(${name}, U&'\\0009\\000A\\000B\\000C\\000D\\0020\\00A0\\1680\\2000\\2001\\2002\\2003\\2004\\2005\\2006\\2007\\2008\\2009\\200A\\2028\\2029\\202F\\205F\\3000\\FEFF'))`;
 }
 
-// The database checks type and an essay's word goal. Only the code limits the
-// length of name and keeps it to one line (PASSAGE_WORD in
-// src/domain/features/passages/passage.ts).
+// The database checks name, type and an essay's word goal. The code's rule for
+// name is PASSAGE_WORD (src/domain/features/passages/passage.ts).
 const passages = pgTable(
   "lists",
   {
@@ -58,15 +62,16 @@ const passages = pgTable(
     pinnedRow: integer("pinned_row"),
   },
   (table) => [
-    unique("lists_quest_id_id_key").on(table.grimoireId, table.id),
-    uniqueIndex("lists_quest_position_idx").on(
+    unique("lists_quest_id_id_unique").on(table.grimoireId, table.id),
+    uniqueIndex("lists_quest_id_position_idx").on(
       table.grimoireId,
       table.position,
     ),
-    uniqueIndex("lists_quest_name_idx").on(
+    uniqueIndex("lists_quest_id_name_idx").on(
       table.grimoireId,
       passageNameKey(table.name),
     ),
+    check("lists_name_valid", isOneLine(table.name, PASSAGE_WORD_MAX)),
     check("lists_type_valid", isOneOf(table.type, PASSAGE_KINDS)),
     check(
       "lists_essay_word_goal_valid",
@@ -75,8 +80,8 @@ const passages = pgTable(
   ],
 );
 
-// The database checks cadence. Only the code limits the length of text and
-// keeps it to one line (TASK_TEXT in src/domain/features/passages/passage.ts).
+// The database checks text and cadence. The code's rule for text is TASK_TEXT
+// (src/domain/features/passages/passage.ts).
 const tasks = pgTable(
   "list_items",
   {
@@ -106,11 +111,15 @@ const tasks = pgTable(
       columns: [table.grimoireId, table.passageId],
       foreignColumns: [passages.grimoireId, passages.id],
     }).onDelete("cascade"),
-    index("list_items_list_position_idx").on(table.passageId, table.position),
-    uniqueIndex("list_items_quest_task_number_idx").on(
+    index("list_items_list_id_position_idx").on(
+      table.passageId,
+      table.position,
+    ),
+    uniqueIndex("list_items_quest_id_task_number_idx").on(
       table.grimoireId,
       table.taskNumber,
     ),
+    check("list_items_text_valid", isOneLine(table.text, TASK_LINE_MAX)),
     check("list_items_cadence_valid", isOneOf(table.cadence, CADENCES)),
   ],
 );
@@ -136,7 +145,7 @@ const passageSchedules = pgTable(
       .defaultNow(),
   },
   (table) => [
-    index("passage_schedules_list_idx").on(table.passageId),
+    index("passage_schedules_list_id_idx").on(table.passageId),
     check(
       "passage_schedules_days_valid",
       sql`cardinality(${table.days}) > 0 and ${table.days} <@ ARRAY[${sql.raw(EVERY_DAY.join(","))}]`,
