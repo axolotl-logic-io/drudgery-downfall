@@ -2,12 +2,12 @@ import type { Route } from "next";
 import Link from "next/link";
 import type { JSX } from "react";
 import { Icon } from "@/components/base/icon.tsx";
+import { GRIMOIRES_PATH } from "@/constants/shared/routes.ts";
 import { FIGHTS_COPY } from "@/copy/features/fights/fights.ts";
 import { GRIMOIRES_PAGE_COPY } from "@/copy/features/grimoires/grimoires-page.ts";
 import { HOME_COPY } from "@/copy/features/home/home.ts";
 import { TIMER_COPY } from "@/copy/features/timer/timer.ts";
 import { SITE_PANEL_COPY } from "@/copy/shared/site.ts";
-import { GRIMOIRES_PATH } from "@/shared/constants/routes.ts";
 
 // The places Home links to, in order.
 const PLACES: readonly {

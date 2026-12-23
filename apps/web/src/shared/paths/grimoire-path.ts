@@ -1,6 +1,6 @@
 import type { Route } from "next";
+import { GRIMOIRES_SEGMENT } from "@/constants/shared/routes.ts";
 import type { GrimoireId } from "@/domain/shared/ids.ts";
-import { GRIMOIRES_SEGMENT } from "@/shared/constants/routes.ts";
 
 function grimoirePath(id: GrimoireId, section?: string): Route {
   const path = `/${GRIMOIRES_SEGMENT}/${id}` as const;

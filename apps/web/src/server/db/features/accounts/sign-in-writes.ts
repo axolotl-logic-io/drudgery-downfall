@@ -3,6 +3,7 @@
 
 import { eq, type SQL, sql } from "drizzle-orm";
 import type { WithSubquery } from "drizzle-orm/subquery";
+import { DEFAULT_TIME_ZONE } from "@/constants/features/accounts/accounts.ts";
 import type { UserId } from "@/domain/shared/ids.ts";
 import { lifeParts } from "@/server/db/features/grimoires/grimoire-writes.ts";
 import type { Transaction } from "@/server/db/shared/client.ts";
@@ -13,7 +14,6 @@ import {
 import { expireReads } from "@/server/db/shared/read-cache.ts";
 import { writeTransaction } from "@/server/db/shared/write-transaction.ts";
 import { users } from "@/server/db/tables/users.ts";
-import { DEFAULT_TIME_ZONE } from "@/shared/constants/accounts.ts";
 import { checkUserName } from "@/shared/rules/accounts/user-name.ts";
 import { parseGrimoireId } from "@/shared/text/ids.ts";
 

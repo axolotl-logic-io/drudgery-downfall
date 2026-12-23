@@ -1,5 +1,6 @@
 import { type SQL, sql } from "drizzle-orm";
 import { z } from "zod";
+import { CADENCES } from "@/constants/features/streaks/streaks.ts";
 import type { WatchedTask } from "@/domain/features/health/health.ts";
 import { PASSAGE_ID } from "@/domain/features/passages/passage.ts";
 import type { Cadence } from "@/domain/features/streaks/streaks.ts";
@@ -13,7 +14,6 @@ import { JSON_INSTANT, jsonRows } from "@/server/db/shared/one-statement.ts";
 import { events } from "@/server/db/tables/events.ts";
 import { grimoireMembers } from "@/server/db/tables/grimoire-members.ts";
 import { passages, tasks } from "@/server/db/tables/passages.ts";
-import { CADENCES } from "@/shared/constants/streaks.ts";
 import { parseGrimoireId } from "@/shared/text/ids.ts";
 
 // The longest period, a month, can start this many days before it ends, so

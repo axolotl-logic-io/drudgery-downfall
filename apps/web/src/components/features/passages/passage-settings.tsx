@@ -26,6 +26,7 @@ import type { Settings } from "@/components/features/passages/passage-settings-c
 import { PassageSettingsRemove } from "@/components/features/passages/passage-settings-remove.tsx";
 import { PassageSchedules } from "@/components/features/schedules/passage-schedules.tsx";
 import { CheckableFields } from "@/components/features/zotero/checkable-fields.tsx";
+import { PASSAGE_WORD_MAX } from "@/constants/features/passages/passages.ts";
 import { ESSAY_COPY } from "@/copy/features/essays/essay.ts";
 import { PASSAGES_COPY } from "@/copy/features/passages/passages.ts";
 import { ZOTERO_COPY } from "@/copy/features/zotero/zotero.ts";
@@ -36,7 +37,6 @@ import {
 import type { GrimoireId } from "@/domain/shared/ids.ts";
 import { useFormAction } from "@/hooks/shared/use-form-action.ts";
 import { useNotification } from "@/hooks/shared/use-notification.ts";
-import { PASSAGE_WORD_MAX } from "@/shared/constants/passages.ts";
 
 const ZOTERO: typeof ZOTERO_COPY.settings = ZOTERO_COPY.settings;
 

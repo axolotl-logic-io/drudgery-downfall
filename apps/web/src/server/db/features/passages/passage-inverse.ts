@@ -3,6 +3,7 @@
 // (src/server/db/features/passages/passage-undo.ts).
 import { type SQL, sql } from "drizzle-orm";
 import { z } from "zod";
+import { CADENCES } from "@/constants/features/streaks/streaks.ts";
 import { TASK_ID } from "@/domain/features/passages/task.ts";
 import {
   SAVED_INSTANT,
@@ -17,7 +18,6 @@ import type { Transaction } from "@/server/db/shared/client.ts";
 import { CHECKED_OFF_NOW } from "@/server/db/shared/grimoire-today.ts";
 import type { PassageAddress } from "@/server/db/shared/grimoire-write-lock.ts";
 import { tasks } from "@/server/db/tables/passages.ts";
-import { CADENCES } from "@/shared/constants/streaks.ts";
 
 const CHECK_OFF = z.object({
   id: z.guid(),

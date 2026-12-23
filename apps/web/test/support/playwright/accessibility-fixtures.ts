@@ -4,7 +4,7 @@ import {
   type Page,
   type PlaywrightTestOptions,
 } from "@playwright/test";
-import { HTTP_STATUS } from "@/shared/constants/http-status.ts";
+import { HTTP_STATUS } from "@/constants/shared/http-status.ts";
 import {
   APPEARANCE_PREFERENCE_PATH,
   THEME_ATTRIBUTE,

@@ -6,6 +6,7 @@
 import { eq } from "drizzle-orm";
 import { describe, expect, test } from "vitest";
 import { continueSignInAction } from "@/actions/features/accounts/continue-sign-in.ts";
+import { HOME_PATH, SIGN_IN_LINK_PATH } from "@/constants/shared/routes.ts";
 import type { User } from "@/domain/features/accounts/user.ts";
 import { authenticateEmailedLink } from "@/server/auth/authenticate-emailed-link.ts";
 import { signInLinkIdentifier } from "@/server/auth/better-auth.ts";
@@ -21,7 +22,6 @@ import {
 } from "@/server/db/tables/grimoire-members.ts";
 import { sessions, verifications } from "@/server/db/tables/sessions.ts";
 import { users } from "@/server/db/tables/users.ts";
-import { HOME_PATH, SIGN_IN_LINK_PATH } from "@/shared/constants/routes.ts";
 import { ownerWithTwoGrimoires } from "../../support/grimoires/grimoire-members-test-kit.ts";
 import { requireTestCondition } from "../../support/test-condition.ts";
 import { statementsOf } from "../../support/test-database/statement-test-kit.ts";

@@ -3,6 +3,7 @@
 import { redirect } from "next/navigation";
 import { z } from "zod";
 import { refuseAppError } from "@/actions/shared/refuse-app-error.ts";
+import { NOTE_MAX } from "@/constants/features/notes/notes.ts";
 import { ESSAY_COPY } from "@/copy/features/essays/essay.ts";
 import type { OutlineResult } from "@/domain/features/essays/essay-outline.ts";
 import { OUTLINE_CHANGE } from "@/domain/features/essays/outline.ts";
@@ -20,7 +21,6 @@ import {
   removeEssay,
 } from "@/server/db/features/essays/essay-writes.ts";
 import { saveParagraph } from "@/server/db/features/essays/paragraph-writes.ts";
-import { NOTE_MAX } from "@/shared/constants/notes.ts";
 import { grimoirePath } from "@/shared/paths/grimoire-path.ts";
 import { tidyNote } from "@/shared/text/notes/plain-note.ts";
 

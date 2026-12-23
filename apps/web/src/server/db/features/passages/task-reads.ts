@@ -2,6 +2,7 @@
 import { and, eq, type SQL } from "drizzle-orm";
 import { QueryBuilder } from "drizzle-orm/pg-core";
 import { z } from "zod";
+import { CADENCES } from "@/constants/features/streaks/streaks.ts";
 import { TASK_ID, type Task } from "@/domain/features/passages/task.ts";
 import type { UserId } from "@/domain/shared/ids.ts";
 import { CHECKED_OFF_NOW } from "@/server/db/shared/grimoire-today.ts";
@@ -9,7 +10,6 @@ import { namedColumns } from "@/server/db/shared/json-columns.ts";
 import { JSON_INSTANT, jsonRows } from "@/server/db/shared/one-statement.ts";
 import { taskOpenTo } from "@/server/db/shared/owner-scope.ts";
 import { passages, tasks } from "@/server/db/tables/passages.ts";
-import { CADENCES } from "@/shared/constants/streaks.ts";
 
 const TASKS: z.ZodType<readonly Task[]> = z.array(
   z.object({

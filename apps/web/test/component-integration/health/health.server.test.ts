@@ -2,6 +2,7 @@
 
 import { eq } from "drizzle-orm";
 import { describe, expect, test } from "vitest";
+import { NO_EVENTS } from "@/constants/features/experience/experience.ts";
 import { EVENT_KIND_WEIGHTS } from "@/data/features/experience/experience.ts";
 import { HEALING, MAX_HEALTH } from "@/data/features/health/health.ts";
 import { changeFight } from "@/server/db/features/fights/fight-writes.ts";
@@ -12,7 +13,6 @@ import { getDb } from "@/server/db/shared/client.ts";
 import { grimoireMembers } from "@/server/db/tables/grimoire-members.ts";
 import { tasks } from "@/server/db/tables/passages.ts";
 import { users } from "@/server/db/tables/users.ts";
-import { NO_EVENTS } from "@/shared/constants/experience.ts";
 import { parseUserId } from "@/shared/text/ids.ts";
 import { addDays } from "@/util/shared/local-date.ts";
 import { GLUTTON, GNOME } from "../../support/fights-test-kit.ts";

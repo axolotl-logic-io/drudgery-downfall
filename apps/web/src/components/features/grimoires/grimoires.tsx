@@ -20,10 +20,10 @@ import type {
 import { GrimoireSearchResults } from "@/components/features/grimoires/grimoire-search-results.tsx";
 import { GrimoiresBrowse } from "@/components/features/grimoires/grimoires-browse.tsx";
 import { takeLeftGrimoire } from "@/components/features/grimoires/left-grimoire.ts";
+import { GRIMOIRES_PATH } from "@/constants/shared/routes.ts";
 import { GRIMOIRE_MEMBERS_COPY } from "@/copy/features/grimoires/grimoire-members.ts";
 import { GRIMOIRES_PAGE_COPY } from "@/copy/features/grimoires/grimoires-page.ts";
 import { useNotification } from "@/hooks/shared/use-notification.ts";
-import { GRIMOIRES_PATH } from "@/shared/constants/routes.ts";
 
 const SEARCH_DELAY_MS = 250;
 

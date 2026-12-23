@@ -1,4 +1,4 @@
-import { WORDS_PER_PARAGRAPH } from "@/shared/constants/essays.ts";
+import { WORDS_PER_PARAGRAPH } from "@/constants/features/essays/essays.ts";
 
 function paragraphGoal(wordGoal: number): number {
   return Math.ceil(wordGoal / WORDS_PER_PARAGRAPH);

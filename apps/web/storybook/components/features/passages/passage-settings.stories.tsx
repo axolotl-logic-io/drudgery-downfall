@@ -2,6 +2,11 @@ import type { StoryContext } from "@storybook/nextjs-vite";
 import { mocked } from "storybook/test";
 import { readPassageSchedulesAction } from "@/actions/features/schedules/schedule-actions.ts";
 import { PassageSettings } from "@/components/features/passages/passage-settings.tsx";
+import {
+  EVERY_DAY,
+  FRIDAY,
+  MONDAY,
+} from "@/constants/features/schedules/schedules.ts";
 import { PASSAGES_COPY } from "@/copy/features/passages/passages.ts";
 import type { MoveGrimoire } from "@/domain/features/passages/move-choices.ts";
 import {
@@ -10,7 +15,6 @@ import {
 } from "@/domain/features/passages/passage.ts";
 import type { ZoteroPassage } from "@/domain/features/zotero/zotero-passage.ts";
 import { GRIMOIRE_ID } from "@/domain/shared/ids.ts";
-import { EVERY_DAY, FRIDAY, MONDAY } from "@/shared/constants/schedules.ts";
 import preview from "../../../../.storybook/preview.tsx";
 
 const THESIS_GRIMOIRE_ID = GRIMOIRE_ID.parse(

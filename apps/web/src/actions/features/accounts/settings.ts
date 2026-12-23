@@ -1,6 +1,7 @@
 "use server";
 
 import { redirect } from "next/navigation";
+import { SIGN_IN_PATH } from "@/constants/shared/routes.ts";
 import { ACCOUNT_COPY } from "@/copy/features/accounts/account.ts";
 import type { SetTimeZoneState } from "@/domain/features/accounts/set-time-zone-state.ts";
 import { TIME_ZONE } from "@/domain/features/accounts/time-zone.ts";
@@ -10,7 +11,6 @@ import {
   endEverySession,
   saveTimeZone,
 } from "@/server/db/features/accounts/users-writes.ts";
-import { SIGN_IN_PATH } from "@/shared/constants/routes.ts";
 
 const SAVED: SetTimeZoneState = { kind: "saved" };
 const UNKNOWN: SetTimeZoneState = {

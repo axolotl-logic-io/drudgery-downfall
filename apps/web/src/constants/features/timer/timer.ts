@@ -1,6 +1,6 @@
+import { MINUTES_PER_HOUR } from "@/constants/shared/time.ts";
 import type { CurrentTimer } from "@/domain/features/timer/current-timer.ts";
 import type { TimerDurations } from "@/domain/features/timer/schedule.ts";
-import { MINUTES_PER_HOUR } from "@/shared/constants/time.ts";
 
 const EMPTY_TIMER: CurrentTimer = { revision: 0, history: [] };
 

@@ -10,7 +10,7 @@ import {
   uniqueIndex,
   uuid,
 } from "drizzle-orm/pg-core";
-import { GRIMOIRE_STATUSES } from "../../../shared/constants/grimoires.ts";
+import { GRIMOIRE_STATUSES } from "../../../constants/features/grimoires/grimoires.ts";
 import { users } from "./users.ts";
 
 const VALID_STATUSES = sql

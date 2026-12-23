@@ -2,6 +2,7 @@
 // columns of Home's statement (src/server/db/features/home/home-reads.ts).
 import { type SQL, sql } from "drizzle-orm";
 import { z } from "zod";
+import { CADENCES } from "@/constants/features/streaks/streaks.ts";
 import {
   LEGACY_LIFE_TASKS_NAME,
   STARTING_TASKS_NAME,
@@ -18,7 +19,6 @@ import { jsonRows } from "@/server/db/shared/one-statement.ts";
 import { eventOwnedBy, taskOpenTo } from "@/server/db/shared/owner-scope.ts";
 import { events } from "@/server/db/tables/events.ts";
 import { passages, tasks } from "@/server/db/tables/passages.ts";
-import { CADENCES } from "@/shared/constants/streaks.ts";
 
 // All task lists in Active quests open to the user.
 const TASK_PASSAGES_COLUMN: SQL<unknown> = jsonRows(sql`(

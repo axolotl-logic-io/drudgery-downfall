@@ -16,10 +16,10 @@
 
 import { cacheLife } from "next/cache";
 import { redirect } from "next/navigation";
+import { SIGN_IN_PATH } from "@/constants/shared/routes.ts";
 import type { User } from "@/domain/features/accounts/user.ts";
 import { sessionUser } from "@/server/auth/sessions.ts";
 import { tagUserRead } from "@/server/db/shared/read-cache.ts";
-import { SIGN_IN_PATH } from "@/shared/constants/routes.ts";
 
 // The signed-in user, or undefined when the request has no valid session.
 async function currentUser(): Promise<User | undefined> {

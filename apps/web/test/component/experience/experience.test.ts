@@ -3,6 +3,7 @@
 // change to a quest's Tasks gains or takes back.
 
 import { describe, expect, test } from "vitest";
+import { NO_EVENTS } from "@/constants/features/experience/experience.ts";
 import type { CircleTitle } from "@/domain/features/experience/experience.ts";
 import {
   circleAt,
@@ -11,7 +12,6 @@ import {
   experienceOf,
   nextTitleOf,
 } from "@/rules/features/experience/experience.ts";
-import { NO_EVENTS } from "@/shared/constants/experience.ts";
 
 // Where circles start: circle n at 5 · n(n − 1) / 2.
 const STARTS = [

@@ -1,10 +1,10 @@
+import { GLOBAL_START_MS } from "@/constants/features/timer/timer.ts";
 import {
   DURATIONS,
   SCHEDULE,
   type TimerDurations,
   type TimerSchedule,
 } from "@/domain/features/timer/schedule.ts";
-import { GLOBAL_START_MS } from "@/shared/constants/timer.ts";
 
 const DIGITS = /^\d{1,15}$/u;
 

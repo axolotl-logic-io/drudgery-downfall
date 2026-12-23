@@ -1,5 +1,9 @@
 import type { Route } from "next";
 import type { Breadcrumb } from "@/components/features/site/breadcrumb.ts";
+import {
+  GRIMOIRES_PATH,
+  GRIMOIRES_SEGMENT,
+} from "@/constants/shared/routes.ts";
 import { PROFILE_COPY } from "@/copy/features/accounts/profile.ts";
 import { SETTINGS_COPY } from "@/copy/features/accounts/settings.ts";
 import { ESSAY_COPY } from "@/copy/features/essays/essay.ts";
@@ -13,10 +17,6 @@ import type { EssayAddress } from "@/domain/features/essays/essay-address.ts";
 import type { Grimoire } from "@/domain/features/grimoires/grimoire.ts";
 import type { UserId } from "@/domain/shared/ids.ts";
 import { readGrimoirePage } from "@/server/db/features/grimoires/grimoire-page-reads.ts";
-import {
-  GRIMOIRES_PATH,
-  GRIMOIRES_SEGMENT,
-} from "@/shared/constants/routes.ts";
 import {
   grimoireDestination,
   type SearchParameters,

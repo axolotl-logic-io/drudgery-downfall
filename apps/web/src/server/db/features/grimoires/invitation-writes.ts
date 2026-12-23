@@ -7,6 +7,11 @@
 // only once (src/server/db/features/grimoires/invitation-answers.ts).
 
 import { and, eq, type SQL, sql } from "drizzle-orm";
+import {
+  INVITATION_LINK_LIFETIME_DAYS,
+  INVITATIONS_PER_HOUR,
+} from "@/constants/features/grimoires/grimoires.ts";
+import { SIGN_IN_LINK_PATH } from "@/constants/shared/routes.ts";
 import type { GrimoireId, UserId } from "@/domain/shared/ids.ts";
 import { hashToken, newToken } from "@/server/auth/emailed-link.ts";
 import { invitationCounting } from "@/server/db/features/accounts/rate-limits.ts";
@@ -28,11 +33,6 @@ import {
 } from "@/server/email/shared/email-failure.ts";
 import { sendEmail } from "@/server/email/shared/send-email.ts";
 import { logEmailFailure } from "@/server/infrastructure/errors/error-log.ts";
-import {
-  INVITATION_LINK_LIFETIME_DAYS,
-  INVITATIONS_PER_HOUR,
-} from "@/shared/constants/grimoires.ts";
-import { SIGN_IN_LINK_PATH } from "@/shared/constants/routes.ts";
 import { displayName } from "@/shared/rules/accounts/display-name.ts";
 import { normalizeEmail } from "@/shared/text/accounts/email.ts";
 import { parseUserId } from "@/shared/text/ids.ts";

@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { MAX_ESSAY_WORD_GOAL } from "@/shared/constants/essays.ts";
+import { MAX_ESSAY_WORD_GOAL } from "@/constants/features/essays/essays.ts";
 
 const DECIMAL_NUMBER = /^(?:[0-9]*\.)?[0-9]+(?:e[+-]?[0-9]+)?$/iu;
 

@@ -4,10 +4,10 @@
 // test/component-integration/app/settings/.
 
 import { expect, type Locator, type Page } from "@playwright/test";
+import { HOME_PATH } from "@/constants/shared/routes.ts";
 import { ACCOUNT_COPY } from "@/copy/features/accounts/account.ts";
 import { LINK_PAGE_COPY } from "@/copy/features/accounts/login.ts";
 import type { User } from "@/domain/features/accounts/user.ts";
-import { HOME_PATH } from "@/shared/constants/routes.ts";
 import { APPEARANCE_PREFERENCE_PATH } from "@/shared/themes/theme-choice.ts";
 import { type NewDevice, test } from "../support/playwright/fixtures.ts";
 import { logIn } from "../support/playwright/log-in.ts";

@@ -5,7 +5,7 @@
 // server agree; an emoji takes 2 or more. A GrimoireName has passed it, so
 // only a checked name starts or renames a grimoire.
 import { z } from "zod";
-import { GRIMOIRE_NAME_MAX_LENGTH } from "@/shared/constants/grimoires.ts";
+import { GRIMOIRE_NAME_MAX_LENGTH } from "@/constants/features/grimoires/grimoires.ts";
 
 // C0 and C1 control characters (including CR, LF and tab) and Unicode's line
 // and paragraph separators.

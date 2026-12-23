@@ -3,6 +3,7 @@
 // (zotero-sync-writes.ts), which sends it to Zotero.
 
 import { and, eq, sql } from "drizzle-orm";
+import { NOTE_MAX } from "@/constants/features/notes/notes.ts";
 import { formatCount } from "@/copy/shared/count.ts";
 import { NOTE_TEXT } from "@/domain/features/notes/plain-note.ts";
 import type { ZoteroNoteId } from "@/domain/features/zotero/zotero.ts";
@@ -15,7 +16,6 @@ import {
 import type { Transaction } from "@/server/db/shared/client.ts";
 import { zoteroNoteOpenTo } from "@/server/db/shared/owner-scope.ts";
 import { zoteroNotes } from "@/server/db/tables/zotero.ts";
-import { NOTE_MAX } from "@/shared/constants/notes.ts";
 
 // Saves user's text as a note on the reference, waiting for the owner's
 // next sync: a new note, or the note given. A note back to the text Zotero

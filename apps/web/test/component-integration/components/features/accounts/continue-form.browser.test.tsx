@@ -3,9 +3,9 @@ import { page } from "vitest/browser";
 import { render } from "vitest-browser-react";
 import type { continueSignInAction } from "@/actions/features/accounts/continue-sign-in.ts";
 import { ContinueForm } from "@/components/features/accounts/continue-form.tsx";
+import { DEFAULT_TIME_ZONE } from "@/constants/features/accounts/accounts.ts";
 import { ACCOUNT_COPY } from "@/copy/features/accounts/account.ts";
 import { LINK_PAGE_COPY } from "@/copy/features/accounts/login.ts";
-import { DEFAULT_TIME_ZONE } from "@/shared/constants/accounts.ts";
 import {
   localTimeZone,
   timeZoneChoices,

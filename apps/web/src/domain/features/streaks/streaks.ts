@@ -1,5 +1,5 @@
+import type { CADENCES } from "@/constants/features/streaks/streaks.ts";
 import type { LocalDate } from "@/domain/shared/local-date.ts";
-import type { CADENCES } from "@/shared/constants/streaks.ts";
 
 type Cadence = (typeof CADENCES)[number];
 

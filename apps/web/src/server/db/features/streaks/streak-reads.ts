@@ -5,6 +5,10 @@
 
 import { type SQL, sql } from "drizzle-orm";
 import { z } from "zod";
+import {
+  CADENCES,
+  HISTORY_DAYS,
+} from "@/constants/features/streaks/streaks.ts";
 import type { StreakGrimoire } from "@/domain/features/streaks/streak-grimoire.ts";
 import type { TaskHistory } from "@/domain/features/streaks/streaks.ts";
 import { GRIMOIRE_ID, type UserId } from "@/domain/shared/ids.ts";
@@ -14,7 +18,6 @@ import { JSON_INSTANT, jsonRows } from "@/server/db/shared/one-statement.ts";
 import { checkOffInGrimoireOpenTo } from "@/server/db/shared/owner-scope.ts";
 import { events } from "@/server/db/tables/events.ts";
 import { passages, tasks } from "@/server/db/tables/passages.ts";
-import { CADENCES, HISTORY_DAYS } from "@/shared/constants/streaks.ts";
 
 // The Active quests' recurring tasks, each done or not on its quest's date.
 // The quests are oldest first, and their tasks in list order across their

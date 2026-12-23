@@ -4,6 +4,7 @@
 // asks the user to approve access, and Zotero sends it back to
 // /api/zotero/callback with the temporary token.
 
+import { GRIMOIRES_PATH } from "@/constants/shared/routes.ts";
 import type { UserId } from "@/domain/shared/ids.ts";
 import {
   saveZoteroAuthorization,
@@ -19,7 +20,6 @@ import {
   startAuthorization,
 } from "@/server/infrastructure/zotero/zotero-oauth.ts";
 import { ZoteroError } from "@/server/infrastructure/zotero/zotero-request.ts";
-import { GRIMOIRES_PATH } from "@/shared/constants/routes.ts";
 import { localPath } from "@/shared/paths/local-path.ts";
 
 // The path Zotero sends the user back to.

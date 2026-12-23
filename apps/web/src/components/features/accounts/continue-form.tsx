@@ -14,12 +14,12 @@ import { TextField } from "@/components/base/field.tsx";
 import { Alert } from "@/components/base/form-message.tsx";
 import { Stack } from "@/components/base/stack.tsx";
 import { TimeZoneField } from "@/components/features/accounts/time-zone-field.tsx";
+import { USER_NAME_MAX_LENGTH } from "@/constants/features/accounts/accounts.ts";
+import { SIGN_IN_DESTINATION_PARAMETER } from "@/constants/shared/routes.ts";
 import { ACCOUNT_COPY } from "@/copy/features/accounts/account.ts";
 import { LINK_PAGE_COPY } from "@/copy/features/accounts/login.ts";
 import type { ContinueSignInState } from "@/domain/features/accounts/continue-sign-in-state.ts";
 import { useFormAction } from "@/hooks/shared/use-form-action.ts";
-import { USER_NAME_MAX_LENGTH } from "@/shared/constants/accounts.ts";
-import { SIGN_IN_DESTINATION_PARAMETER } from "@/shared/constants/routes.ts";
 
 const IDLE: ContinueSignInState = { kind: "idle" };
 function continueSignIn(

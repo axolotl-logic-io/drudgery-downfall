@@ -2,11 +2,11 @@
 // creates an invited account at once.
 
 import { describe, expect, test, vi } from "vitest";
+import { INVITATIONS_PER_HOUR } from "@/constants/features/grimoires/grimoires.ts";
 import { GRIMOIRE_INVITATION_EMAIL_COPY } from "@/copy/features/grimoires/grimoire-members.ts";
 import { saveUserName } from "@/server/db/features/accounts/users-writes.ts";
 import { answerInvitation } from "@/server/db/features/grimoires/invitation-answers.ts";
 import { readEmailOutboxDir } from "@/server/infrastructure/env.ts";
-import { INVITATIONS_PER_HOUR } from "@/shared/constants/grimoires.ts";
 import { emailsTo } from "../../support/email/outbox-files.ts";
 import { listPendingGrimoires } from "../../support/grimoires/grimoire-list-test-kit.ts";
 import {

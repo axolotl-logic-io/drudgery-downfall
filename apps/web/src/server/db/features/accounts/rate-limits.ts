@@ -12,6 +12,7 @@
 // forever.
 
 import { type SQL, sql } from "drizzle-orm";
+import { INVITATIONS_PER_HOUR } from "@/constants/features/grimoires/grimoires.ts";
 import type { UserId } from "@/domain/shared/ids.ts";
 import {
   addressAndClientKey,
@@ -23,7 +24,6 @@ import { getDb } from "@/server/db/shared/client.ts";
 import { rateLimits } from "@/server/db/tables/rate-limits.ts";
 import { verifications } from "@/server/db/tables/sessions.ts";
 import { withAppErrors } from "@/server/infrastructure/errors/to-app-error.ts";
-import { INVITATIONS_PER_HOUR } from "@/shared/constants/grimoires.ts";
 
 const MS_PER_MINUTE = 60_000;
 

@@ -10,7 +10,7 @@ import {
   processSetting,
   updateProcessEnvironment,
 } from "../../../../scripts/node-environment.ts";
-import { HTTP_STATUS } from "../../src/shared/constants/http-status.ts";
+import { HTTP_STATUS } from "../../src/constants/shared/http-status.ts";
 import { countStatements } from "./statement-counter.mts";
 import {
   createSystemTestCertificate,

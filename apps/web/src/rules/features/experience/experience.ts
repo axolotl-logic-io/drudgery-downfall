@@ -1,4 +1,6 @@
 // The weighted sum of recorded events sets the user’s experience and circle.
+
+import { EVENTS } from "@/constants/features/experience/experience.ts";
 import {
   CIRCLE_STEP,
   CIRCLE_TITLES,
@@ -12,7 +14,6 @@ import type {
   EventStanding,
   Experience,
 } from "@/domain/features/experience/experience.ts";
-import { EVENTS } from "@/shared/constants/experience.ts";
 
 // The experience circle starts at; circle 1 starts at 0.
 function circleStart(circle: number): number {

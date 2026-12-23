@@ -3,6 +3,7 @@
 // hours, so a repeated request sends no second email.
 
 import { z } from "zod";
+import { HTTP_STATUS } from "@/constants/shared/http-status.ts";
 import {
   EmailError,
   type EmailProblem,
@@ -11,7 +12,6 @@ import {
   type EmailMessage,
   emailSender,
 } from "@/server/email/shared/email-message.ts";
-import { HTTP_STATUS } from "@/shared/constants/http-status.ts";
 
 const RESEND_EMAILS_URL = "https://api.resend.com/emails";
 // Resend refuses a request without a User-Agent.

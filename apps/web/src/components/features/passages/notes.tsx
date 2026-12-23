@@ -16,12 +16,12 @@ import {
   NoteEntry,
   NoteList,
 } from "@/components/features/notes/note-list.tsx";
+import { NOTE_MAX } from "@/constants/features/notes/notes.ts";
 import { ZOTERO_COPY } from "@/copy/features/zotero/zotero.ts";
 import type { PassageId } from "@/domain/features/passages/passage.ts";
 import type { ZoteroReferenceId } from "@/domain/features/zotero/zotero.ts";
 import type { ZoteroReferenceNote } from "@/domain/features/zotero/zotero-passage.ts";
 import type { GrimoireId } from "@/domain/shared/ids.ts";
-import { NOTE_MAX } from "@/shared/constants/notes.ts";
 
 const COPY: typeof ZOTERO_COPY.notes = ZOTERO_COPY.notes;
 

@@ -2,7 +2,7 @@ import {
   MS_PER_SECOND,
   SECONDS_PER_HOUR,
   SECONDS_PER_MINUTE,
-} from "@/shared/constants/time.ts";
+} from "@/constants/shared/time.ts";
 
 // Two digits, with a leading zero.
 function twoDigits(value: number): string {

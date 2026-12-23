@@ -8,6 +8,7 @@ import { named } from "../support/stable/named.ts";
 // through.
 
 import { expect, type Page } from "@playwright/test";
+import { HTTP_STATUS } from "@/constants/shared/http-status.ts";
 import {
   GRIMOIRE_COPY,
   NEW_GRIMOIRE_COPY,
@@ -15,7 +16,6 @@ import {
 import { HOME_COPY } from "@/copy/features/home/home.ts";
 import { PROBLEMS_COPY } from "@/copy/shared/problems.ts";
 import { SEARCH_COPY } from "@/copy/shared/search.ts";
-import { HTTP_STATUS } from "@/shared/constants/http-status.ts";
 import { test } from "../support/playwright/fixtures.ts";
 import { logIn } from "../support/playwright/log-in.ts";
 import {

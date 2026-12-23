@@ -1,9 +1,9 @@
 // The text of the Timer: its panel, the running timer, and the page for a
 // timer link that names no schedule.
 
+import { MINUTES_PER_HOUR } from "@/constants/shared/time.ts";
 import { formatCount } from "@/copy/shared/count.ts";
 import { pageTitle } from "@/copy/shared/site.ts";
-import { MINUTES_PER_HOUR } from "@/shared/constants/time.ts";
 import { signedWords } from "@/shared/format/signed-words.ts";
 
 // A duration in minutes as an option names it, with its hours when it is

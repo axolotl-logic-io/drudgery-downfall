@@ -14,6 +14,7 @@ import type {
 } from "@/components/features/passages/passage-summary.ts";
 import { PinnedSection } from "@/components/features/pins/pinned-section.tsx";
 import { PinnedZoteroReferences } from "@/components/features/zotero/pinned-zotero-references.tsx";
+import { NO_MOVE_GRIMOIRES } from "@/constants/features/grimoires/grimoires.ts";
 import { GRIMOIRE_OVERVIEW_COPY } from "@/copy/features/grimoires/grimoire-overview.ts";
 import { PASSAGES_COPY } from "@/copy/features/passages/passages.ts";
 import type { MoveGrimoire } from "@/domain/features/passages/move-choices.ts";
@@ -26,7 +27,6 @@ import type { TallyGrimoire } from "@/domain/features/tallies/tally.ts";
 import type { GrimoireId } from "@/domain/shared/ids.ts";
 import type { PinActionResult } from "@/domain/shared/pins.ts";
 import { usePinSaver } from "@/hooks/features/pins/use-pin-saver.ts";
-import { NO_MOVE_GRIMOIRES } from "@/shared/constants/grimoires.ts";
 import {
   pinRows,
   withPinChange,

@@ -25,6 +25,10 @@ import { TextAreaField, TextField } from "@/components/base/field.tsx";
 import { Alert } from "@/components/base/form-message.tsx";
 import { Icon } from "@/components/base/icon.tsx";
 import {
+  GRIMOIRE_NAME_MAX_LENGTH,
+  STARTING_CONTEXT_MAX_LENGTH,
+} from "@/constants/features/grimoires/grimoires.ts";
+import {
   GRIMOIRES_COPY,
   NEW_GRIMOIRE_COPY,
 } from "@/copy/features/grimoires/grimoires.ts";
@@ -33,10 +37,6 @@ import {
   GRIMOIRE_TEMPLATES,
 } from "@/data/features/grimoires/grimoire-templates.ts";
 import type { GrimoireTemplateId } from "@/domain/features/grimoires/grimoire-template.ts";
-import {
-  GRIMOIRE_NAME_MAX_LENGTH,
-  STARTING_CONTEXT_MAX_LENGTH,
-} from "@/shared/constants/grimoires.ts";
 import { checkGrimoireName } from "@/shared/rules/grimoires/grimoire-name.ts";
 
 // What the user entered in the dialog.

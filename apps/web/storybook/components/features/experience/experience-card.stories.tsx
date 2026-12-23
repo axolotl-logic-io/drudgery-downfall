@@ -2,8 +2,8 @@ import {
   CircleProgress,
   ExperienceCard,
 } from "@/components/features/experience/experience-card.tsx";
+import { NO_EVENTS } from "@/constants/features/experience/experience.ts";
 import { experienceOf } from "@/rules/features/experience/experience.ts";
-import { NO_EVENTS } from "@/shared/constants/experience.ts";
 import preview from "../../../../.storybook/preview.tsx";
 
 const ADDING_PARTIAL = 4;

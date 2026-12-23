@@ -1,4 +1,4 @@
-import type { SOUND_KINDS } from "@/shared/constants/sounds.ts";
+import type { SOUND_KINDS } from "@/constants/features/sounds/sounds.ts";
 
 type SoundKind = (typeof SOUND_KINDS)[number];
 

@@ -14,6 +14,7 @@ import { type SQL, sql } from "drizzle-orm";
 import type { Route } from "next";
 import { z } from "zod";
 import type { PassageSummary } from "@/components/features/passages/passage-summary.ts";
+import { CADENCES } from "@/constants/features/streaks/streaks.ts";
 import {
   PASSAGE_ID,
   PASSAGE_KIND,
@@ -44,7 +45,6 @@ import { dateInTimeZone } from "@/server/db/shared/grimoire-today.ts";
 import { JSON_INSTANT } from "@/server/db/shared/one-statement.ts";
 import { outlineNodes } from "@/server/db/tables/essays.ts";
 import { users } from "@/server/db/tables/users.ts";
-import { CADENCES } from "@/shared/constants/streaks.ts";
 import { grimoirePath } from "@/shared/paths/grimoire-path.ts";
 import {
   outlineBranch,

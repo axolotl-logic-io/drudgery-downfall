@@ -6,6 +6,7 @@ import { DialogActions } from "@/components/base/dialog-actions.tsx";
 import { SelectField, TextField } from "@/components/base/field.tsx";
 import { FormDialog } from "@/components/base/form-dialog.tsx";
 import { Alert } from "@/components/base/form-message.tsx";
+import { PASSAGE_WORD_MAX } from "@/constants/features/passages/passages.ts";
 import { ESSAY_COPY as COPY } from "@/copy/features/essays/essay.ts";
 import {
   NODE_ID,
@@ -13,7 +14,6 @@ import {
   type OutlineChange,
   type OutlineNode,
 } from "@/domain/features/essays/outline.ts";
-import { PASSAGE_WORD_MAX } from "@/shared/constants/passages.ts";
 import {
   outlineBranch,
   outlineChildren,

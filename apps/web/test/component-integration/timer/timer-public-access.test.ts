@@ -2,8 +2,8 @@
 // timer link through, and still sends other signed-out pages to sign in.
 import { NextRequest } from "next/server";
 import { describe, expect, test } from "vitest";
+import { HTTP_STATUS } from "@/constants/shared/http-status.ts";
 import { proxy } from "@/proxy.ts";
-import { HTTP_STATUS } from "@/shared/constants/http-status.ts";
 
 const SITE = "http://localhost:3494";
 

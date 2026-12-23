@@ -18,6 +18,7 @@ import {
   CompactTally,
   TallyCard,
 } from "@/components/features/tallies/tally-card.tsx";
+import { SPLIT_PARTS } from "@/constants/features/passages/passages.ts";
 import { GRIMOIRES_PAGE_COPY } from "@/copy/features/grimoires/grimoires-page.ts";
 import { PASSAGES_COPY } from "@/copy/features/passages/passages.ts";
 import { CADENCE_COPY } from "@/copy/features/streaks/cadence.ts";
@@ -26,7 +27,6 @@ import type { Task, TaskChange } from "@/domain/features/passages/task.ts";
 import type { ItemMove } from "@/hooks/features/passages/use-item-move.ts";
 import type { TallyOf } from "@/hooks/features/tallies/use-tally-cards.ts";
 import { reportAsyncEventFailure } from "@/shared/browser/async-event.ts";
-import { SPLIT_PARTS } from "@/shared/constants/passages.ts";
 
 type RunChange = (change: TaskChange) => Promise<boolean>;
 

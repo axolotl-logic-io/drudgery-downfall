@@ -8,6 +8,7 @@ import { TextLink } from "@/components/base/typography.tsx";
 import { StreakSquare } from "@/components/features/home/streak-square.tsx";
 import { PeriodHeading } from "@/components/features/passages/date-heading.tsx";
 import { HomeTaskAdd } from "@/components/features/passages/home-task-add.tsx";
+import { STREAK_TABLE_PERIODS } from "@/constants/features/streaks/streaks.ts";
 import { HOME_COPY } from "@/copy/features/home/home.ts";
 import { PASSAGES_COPY } from "@/copy/features/passages/passages.ts";
 import { CADENCE_COPY } from "@/copy/features/streaks/cadence.ts";
@@ -28,7 +29,6 @@ import {
   streakLengths,
   withMark,
 } from "@/rules/features/streaks/streaks.ts";
-import { STREAK_TABLE_PERIODS } from "@/shared/constants/streaks.ts";
 import { grimoirePath } from "@/shared/paths/grimoire-path.ts";
 
 // One task's mark in one period in one quest, checked or unchecked.

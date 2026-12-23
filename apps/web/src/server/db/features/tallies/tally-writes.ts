@@ -3,6 +3,7 @@
 // stay outside a list's undo.
 
 import { and, eq, sql } from "drizzle-orm";
+import { TALLY_DAYS } from "@/constants/features/tallies/tallies.ts";
 import type { TaskId } from "@/domain/features/passages/task.ts";
 import type { GrimoireId, UserId } from "@/domain/shared/ids.ts";
 import type { LocalDate } from "@/domain/shared/local-date.ts";
@@ -16,7 +17,6 @@ import { expireReads } from "@/server/db/shared/read-cache.ts";
 import { writeTransaction } from "@/server/db/shared/write-transaction.ts";
 import { passages, tasks } from "@/server/db/tables/passages.ts";
 import { tallyDays } from "@/server/db/tables/tallies.ts";
-import { TALLY_DAYS } from "@/shared/constants/tallies.ts";
 import { addDays } from "@/util/shared/local-date.ts";
 
 // What a change to a tally found: saved; no such tally open to the user;

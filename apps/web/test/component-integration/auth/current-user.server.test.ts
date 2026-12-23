@@ -1,6 +1,7 @@
 import { eq } from "drizzle-orm";
 import { Client } from "pg";
 import { describe, expect, test, vi } from "vitest";
+import { SIGN_IN_PATH } from "@/constants/shared/routes.ts";
 import { auth } from "@/server/auth/better-auth.ts";
 import { currentUser, requireUser } from "@/server/auth/current-user.ts";
 import {
@@ -11,7 +12,6 @@ import {
 import { getDb } from "@/server/db/shared/client.ts";
 import { sessions } from "@/server/db/tables/sessions.ts";
 import { users } from "@/server/db/tables/users.ts";
-import { SIGN_IN_PATH } from "@/shared/constants/routes.ts";
 import { testUser } from "../../support/test-database/user-test-kit.ts";
 import { expectRedirect } from "../test-database/navigation-test-kit.ts";
 import { doesWriteExpireRead } from "../test-database/read-cache-test-kit.ts";

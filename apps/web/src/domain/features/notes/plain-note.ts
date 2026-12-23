@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { NOTE_MAX } from "@/shared/constants/notes.ts";
+import { NOTE_MAX } from "@/constants/features/notes/notes.ts";
 import { tidyNote } from "@/shared/text/notes/plain-note.ts";
 
 interface NoteSaveResult {

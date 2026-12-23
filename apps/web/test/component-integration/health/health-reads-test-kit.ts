@@ -1,7 +1,7 @@
 import { vi } from "vitest";
+import { NO_EVENTS } from "@/constants/features/experience/experience.ts";
 import type { Activity } from "@/domain/features/health/health.ts";
 import type * as reads from "@/server/db/features/health/health-reads.ts";
-import { NO_EVENTS } from "@/shared/constants/experience.ts";
 import {
   checkOff,
   daily,

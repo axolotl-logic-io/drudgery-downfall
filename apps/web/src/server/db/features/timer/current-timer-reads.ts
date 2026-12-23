@@ -1,4 +1,5 @@
 import { eq } from "drizzle-orm";
+import { EMPTY_TIMER } from "@/constants/features/timer/timer.ts";
 import {
   CURRENT_TIMER,
   type CurrentTimer,
@@ -9,7 +10,6 @@ import { getDb } from "@/server/db/shared/client.ts";
 import { keepOwnRead } from "@/server/db/shared/read-cache.ts";
 import { accountTimers } from "@/server/db/tables/account-timers.ts";
 import { withAppErrors } from "@/server/infrastructure/errors/to-app-error.ts";
-import { EMPTY_TIMER } from "@/shared/constants/timer.ts";
 import { activeTimer } from "@/shared/rules/timer/sprints.ts";
 
 // The timer in an account_timers row, empty without a row that can be read.

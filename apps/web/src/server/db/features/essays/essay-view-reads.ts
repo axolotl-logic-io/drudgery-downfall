@@ -1,5 +1,7 @@
 // The views that an essay's pages, panel and header make of its content
 // (essay-content-reads.ts), so that one read serves them all.
+
+import { TALLY_DAYS } from "@/constants/features/tallies/tallies.ts";
 import type { EssayExport } from "@/domain/features/essays/essay-export.ts";
 import type { EssayOutline } from "@/domain/features/essays/essay-outline.ts";
 import type { EssayToolsView } from "@/domain/features/essays/essay-words.ts";
@@ -18,7 +20,6 @@ import {
   type ShownNode,
   sectionName,
 } from "@/server/db/features/essays/essay-nodes.ts";
-import { TALLY_DAYS } from "@/shared/constants/tallies.ts";
 import {
   outlineBranch,
   outlineChildren,

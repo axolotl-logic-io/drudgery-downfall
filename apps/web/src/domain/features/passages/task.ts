@@ -1,10 +1,10 @@
 import { z } from "zod";
+import { SPLIT_PARTS } from "@/constants/features/passages/passages.ts";
+import { CADENCES } from "@/constants/features/streaks/streaks.ts";
 import type { SavedGrimoireAction } from "@/domain/features/grimoires/grimoire-action.ts";
 import { PASSAGE_ID } from "@/domain/features/passages/passage.ts";
 import type { Cadence } from "@/domain/features/streaks/streaks.ts";
 import { GRIMOIRE_ID } from "@/domain/shared/ids.ts";
-import { SPLIT_PARTS } from "@/shared/constants/passages.ts";
-import { CADENCES } from "@/shared/constants/streaks.ts";
 
 const TASK_ID = z.guid().toLowerCase().brand<"TaskId">();
 type TaskId = z.infer<typeof TASK_ID>;

@@ -3,6 +3,10 @@
 import { RedirectType, redirect } from "next/navigation";
 import { z } from "zod";
 import { refuseAppError } from "@/actions/shared/refuse-app-error.ts";
+import {
+  GRIMOIRE_NAME_MAX_LENGTH,
+  STARTING_CONTEXT_MAX_LENGTH,
+} from "@/constants/features/grimoires/grimoires.ts";
 import { GRIMOIRE_STATUS_COPY } from "@/copy/features/grimoires/grimoire-status.ts";
 import {
   GRIMOIRES_COPY,
@@ -17,10 +21,6 @@ import {
   changeGrimoireStatus,
   startGrimoire,
 } from "@/server/db/features/grimoires/grimoire-writes.ts";
-import {
-  GRIMOIRE_NAME_MAX_LENGTH,
-  STARTING_CONTEXT_MAX_LENGTH,
-} from "@/shared/constants/grimoires.ts";
 import { grimoirePath } from "@/shared/paths/grimoire-path.ts";
 import { checkGrimoireName } from "@/shared/rules/grimoires/grimoire-name.ts";
 

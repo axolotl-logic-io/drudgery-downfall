@@ -2,15 +2,15 @@
 
 import { redirect } from "next/navigation";
 import { z } from "zod";
-import { LINK_PAGE_COPY } from "@/copy/features/accounts/login.ts";
-import type { ContinueSignInState } from "@/domain/features/accounts/continue-sign-in-state.ts";
-import { authenticateEmailedLink } from "@/server/auth/authenticate-emailed-link.ts";
-import { systemNow } from "@/shared/clock.ts";
 import {
   HOME_PATH,
   SIGN_IN_DESTINATION_PARAMETER,
   SIGN_IN_LINK_PATH,
-} from "@/shared/constants/routes.ts";
+} from "@/constants/shared/routes.ts";
+import { LINK_PAGE_COPY } from "@/copy/features/accounts/login.ts";
+import type { ContinueSignInState } from "@/domain/features/accounts/continue-sign-in-state.ts";
+import { authenticateEmailedLink } from "@/server/auth/authenticate-emailed-link.ts";
+import { systemNow } from "@/shared/clock.ts";
 import { grimoirePath } from "@/shared/paths/grimoire-path.ts";
 import { localPath } from "@/shared/paths/local-path.ts";
 

@@ -3,11 +3,12 @@
 // Times are minutes after midnight in the user's time zone. A schedule
 // ends before its end minute, so one from 8:00 to 12:00 and one from 12:00
 // to 20:00 never overlap.
+
+import { MINUTES_PER_HOUR } from "@/constants/shared/time.ts";
 import type {
   ScheduleHours,
   WeekTime,
 } from "@/domain/features/schedules/schedule-hours.ts";
-import { MINUTES_PER_HOUR } from "@/shared/constants/time.ts";
 
 // The weekday and minute of the day of a moment in a time zone.
 function weekTimeIn(moment: Date, timeZone: string): WeekTime {

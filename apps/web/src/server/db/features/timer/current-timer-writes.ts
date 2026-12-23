@@ -1,4 +1,5 @@
 import { eq, sql } from "drizzle-orm";
+import { GLOBAL_START_MS } from "@/constants/features/timer/timer.ts";
 import type { CurrentTimer } from "@/domain/features/timer/current-timer.ts";
 import type { TimerDurations } from "@/domain/features/timer/schedule.ts";
 import type { UserId } from "@/domain/shared/ids.ts";
@@ -9,7 +10,6 @@ import { accountTimers } from "@/server/db/tables/account-timers.ts";
 import { users } from "@/server/db/tables/users.ts";
 import { withAppErrors } from "@/server/infrastructure/errors/to-app-error.ts";
 import { systemNowMs } from "@/shared/clock.ts";
-import { GLOBAL_START_MS } from "@/shared/constants/timer.ts";
 import { changeFollowedTimer } from "@/shared/rules/timer/sprints.ts";
 
 // Each round of simultaneous starts saves at least one of them, so this

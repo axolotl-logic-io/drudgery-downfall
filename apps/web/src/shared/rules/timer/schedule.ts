@@ -5,12 +5,12 @@
 // ticks, so a refresh, a late join or a sleeping device shows the current
 // phase without replaying the ones it missed.
 
+import { MENU_MINUTES } from "@/constants/features/timer/timer.ts";
+import { MS_PER_MINUTE, MS_PER_SECOND } from "@/constants/shared/time.ts";
 import type {
   TimerPhase,
   TimerSchedule,
 } from "@/domain/features/timer/schedule.ts";
-import { MS_PER_MINUTE, MS_PER_SECOND } from "@/shared/constants/time.ts";
-import { MENU_MINUTES } from "@/shared/constants/timer.ts";
 
 // How far ahead of the viewer's clock a start may be and still count as
 // started now, for two devices whose clocks disagree a little. A start

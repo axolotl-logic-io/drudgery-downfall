@@ -12,12 +12,12 @@ import { setNameAction } from "@/actions/features/accounts/profile.ts";
 import { Button } from "@/components/base/button.tsx";
 import { TextField } from "@/components/base/field.tsx";
 import { Stack } from "@/components/base/stack.tsx";
+import { USER_NAME_MAX_LENGTH } from "@/constants/features/accounts/accounts.ts";
 import { ACCOUNT_COPY } from "@/copy/features/accounts/account.ts";
 import { PASSAGES_COPY } from "@/copy/features/passages/passages.ts";
 import type { SetNameState } from "@/domain/features/accounts/set-name-state.ts";
 import { useFormAction } from "@/hooks/shared/use-form-action.ts";
 import { useNotification } from "@/hooks/shared/use-notification.ts";
-import { USER_NAME_MAX_LENGTH } from "@/shared/constants/accounts.ts";
 
 const IDLE: SetNameState = { kind: "idle" };
 

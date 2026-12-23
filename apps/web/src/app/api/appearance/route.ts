@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { HTTP_STATUS } from "@/shared/constants/http-status.ts";
+import { HTTP_STATUS } from "@/constants/shared/http-status.ts";
 import { themeCookieHeader } from "@/shared/themes/theme-choice.ts";
 import { THEMES } from "@/shared/themes/themes.ts";
 

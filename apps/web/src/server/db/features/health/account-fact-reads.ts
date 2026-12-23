@@ -1,5 +1,6 @@
 import { type SQL, sql } from "drizzle-orm";
 import { z } from "zod";
+import { NO_EVENTS } from "@/constants/features/experience/experience.ts";
 import {
   EVENT_KIND,
   type Event,
@@ -17,7 +18,6 @@ import { events } from "@/server/db/tables/events.ts";
 import { quests } from "@/server/db/tables/grimoires.ts";
 import { passages } from "@/server/db/tables/passages.ts";
 import { users } from "@/server/db/tables/users.ts";
-import { NO_EVENTS } from "@/shared/constants/experience.ts";
 import { parseGrimoireId } from "@/shared/text/ids.ts";
 
 // Every quest open to a user, by id, with its owner's time zone.

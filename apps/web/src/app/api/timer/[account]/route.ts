@@ -1,5 +1,5 @@
+import { HTTP_STATUS } from "@/constants/shared/http-status.ts";
 import { readSharedTimer } from "@/server/db/features/timer/current-timer-reads.ts";
-import { HTTP_STATUS } from "@/shared/constants/http-status.ts";
 import { parseUserId } from "@/shared/text/ids.ts";
 
 export async function GET(

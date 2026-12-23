@@ -1,5 +1,5 @@
+import { QUICK_ADD_MAX_LENGTH } from "@/constants/features/passages/passages.ts";
 import type { QuickAddTextProblem } from "@/domain/features/passages/quick-add.ts";
-import { QUICK_ADD_MAX_LENGTH } from "@/shared/constants/passages.ts";
 
 // The typed text as it would be saved, trimmed, or why it can't be.
 function checkQuickAddText(

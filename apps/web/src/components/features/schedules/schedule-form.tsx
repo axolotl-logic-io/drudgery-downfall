@@ -5,6 +5,7 @@ import { Button } from "@/components/base/button.tsx";
 import { TextField } from "@/components/base/field.tsx";
 import { Alert } from "@/components/base/form-message.tsx";
 import { Stack } from "@/components/base/stack.tsx";
+import { SCHEDULE_COLORS } from "@/constants/features/schedules/schedules.ts";
 import { SCHEDULES_COPY as COPY } from "@/copy/features/schedules/schedules.ts";
 import {
   type PassageSchedule,
@@ -12,7 +13,6 @@ import {
   type ScheduleColor,
   type ScheduleRequest,
 } from "@/domain/features/schedules/passage-schedule.ts";
-import { SCHEDULE_COLORS } from "@/shared/constants/schedules.ts";
 import { scheduleColor } from "@/shared/rules/schedules/passage-schedule.ts";
 import {
   CLOCK_TIME,

@@ -9,6 +9,7 @@ import {
 } from "react";
 import { z } from "zod";
 import { startCurrentTimerAction } from "@/actions/features/timer/current-timer-actions.ts";
+import { GLOBAL_START_MS } from "@/constants/features/timer/timer.ts";
 import { TIMER_COPY } from "@/copy/features/timer/timer.ts";
 import {
   CURRENT_TIMER,
@@ -22,7 +23,6 @@ import { useTimerSounds } from "@/hooks/features/timer/use-timer-sounds.ts";
 import { useTimerSync } from "@/hooks/features/timer/use-timer-sync.ts";
 import { useNotification } from "@/hooks/shared/use-notification.ts";
 import { systemNowMs } from "@/shared/clock.ts";
-import { GLOBAL_START_MS } from "@/shared/constants/timer.ts";
 import { activeTimer } from "@/shared/rules/timer/sprints.ts";
 
 const TIMER_RESPONSE = z.object({ account: USER_ID, timer: CURRENT_TIMER });

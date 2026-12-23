@@ -8,10 +8,10 @@ import {
 } from "@/components/base/actions-menu.tsx";
 import { Button } from "@/components/base/button.tsx";
 import { Icon } from "@/components/base/icon.tsx";
+import { CADENCES } from "@/constants/features/streaks/streaks.ts";
 import { CADENCE_COPY } from "@/copy/features/streaks/cadence.ts";
 import type { Cadence } from "@/domain/features/streaks/streaks.ts";
 import { useIsWideScreen } from "@/hooks/shared/use-wide-screen.ts";
-import { CADENCES } from "@/shared/constants/streaks.ts";
 
 const ONE_OFF = "one-off";
 

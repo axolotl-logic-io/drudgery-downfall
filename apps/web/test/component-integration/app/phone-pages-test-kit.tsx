@@ -20,6 +20,7 @@ import SignUpPage from "@/app/signup/page.tsx";
 import FixedTimerPage from "@/app/timer/[work]/[break]/[start]/page.tsx";
 import TimerPage from "@/app/timer/page.tsx";
 import { SharedTimer } from "@/components/features/timer/shared-timer.tsx";
+import { EVERY_DAY } from "@/constants/features/schedules/schedules.ts";
 import { TIMER_COPY } from "@/copy/features/timer/timer.ts";
 import {
   readSignInLink,
@@ -31,7 +32,6 @@ import {
   readScheduledPassages,
   readScheduleHeader,
 } from "@/server/db/features/schedules/schedule-reads.ts";
-import { EVERY_DAY } from "@/shared/constants/schedules.ts";
 import { EVERY_HOME_PIN } from "../../support/home-pins-test-kit.ts";
 import { passageIdFixture } from "../../support/id-fixtures.ts";
 import { named } from "../../support/stable/named.ts";

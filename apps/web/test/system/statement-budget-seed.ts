@@ -1,6 +1,11 @@
 // The same site for a small account and a large one: a grimoire with every
 // passage kind, a Zotero grimoire, a fight and a running timer. Only the
 // number of things in it differs.
+
+import {
+  EVERY_DAY,
+  LAST_CLOCK_MINUTE,
+} from "@/constants/features/schedules/schedules.ts";
 import type { User } from "@/domain/features/accounts/user.ts";
 import type { ParagraphView } from "@/domain/features/essays/paragraph.ts";
 import type {
@@ -16,7 +21,6 @@ import { savePassage } from "@/server/db/features/passages/passage-writes.ts";
 import { savePassageSchedule } from "@/server/db/features/schedules/schedule-writes.ts";
 import { incrementTally } from "@/server/db/features/tallies/tally-writes.ts";
 import { startCurrentTimer } from "@/server/db/features/timer/current-timer-writes.ts";
-import { EVERY_DAY, LAST_CLOCK_MINUTE } from "@/shared/constants/schedules.ts";
 import { GNOME } from "../support/fights-test-kit.ts";
 import { addMember } from "../support/grimoires/grimoire-members-test-kit.ts";
 import { requireTestCondition } from "../support/test-condition.ts";

@@ -12,6 +12,7 @@ import {
 } from "drizzle-orm";
 import { QueryBuilder } from "drizzle-orm/pg-core";
 import { z } from "zod";
+import { TALLY_DAYS } from "@/constants/features/tallies/tallies.ts";
 import type { CitationCollection } from "@/domain/features/essays/citation.ts";
 import type { EssayNote } from "@/domain/features/essays/essay-note.ts";
 import { NODE_ID, type NodeId } from "@/domain/features/essays/outline.ts";
@@ -38,7 +39,6 @@ import {
 } from "@/server/db/tables/essays.ts";
 import { passages } from "@/server/db/tables/passages.ts";
 import { users } from "@/server/db/tables/users.ts";
-import { TALLY_DAYS } from "@/shared/constants/tallies.ts";
 
 interface EssayContent {
   readonly wordGoal: number | null;

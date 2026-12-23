@@ -1,10 +1,11 @@
 // The tallies of a quest's tally lists, with their totals on the last
-// TALLY_DAYS dates up to the quest's today (src/shared/constants/tallies.ts).
+// TALLY_DAYS dates up to the quest's today (src/constants/features/tallies/tallies.ts).
 // The changes to them are in src/server/db/features/tallies/tally-writes.ts.
 
 import { and, eq, gte, lte, type SQL, sql } from "drizzle-orm";
 import { QueryBuilder } from "drizzle-orm/pg-core";
 import { z } from "zod";
+import { TALLY_DAYS } from "@/constants/features/tallies/tallies.ts";
 import { PASSAGE_ID } from "@/domain/features/passages/passage.ts";
 import { TASK_ID } from "@/domain/features/passages/task.ts";
 import type { Tally, TallyDay } from "@/domain/features/tallies/tally.ts";
@@ -18,7 +19,6 @@ import {
 import { quests } from "@/server/db/tables/grimoires.ts";
 import { passages, tasks } from "@/server/db/tables/passages.ts";
 import { tallyDays } from "@/server/db/tables/tallies.ts";
-import { TALLY_DAYS } from "@/shared/constants/tallies.ts";
 
 // Postgres's JSON for a tally's totals on the dates shown.
 const TALLY_TOTAL_DAYS: z.ZodType<readonly TallyDay[]> = z.array(

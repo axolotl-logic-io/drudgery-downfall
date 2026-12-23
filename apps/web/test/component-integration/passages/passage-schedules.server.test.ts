@@ -4,6 +4,11 @@
 // passages in the user's Active grimoires.
 
 import { describe, expect, test, vi } from "vitest";
+import {
+  EVERY_DAY,
+  LAST_CLOCK_MINUTE,
+  WEEKDAYS,
+} from "@/constants/features/schedules/schedules.ts";
 import type { User } from "@/domain/features/accounts/user.ts";
 import type { Grimoire } from "@/domain/features/grimoires/grimoire.ts";
 import type { Passage } from "@/domain/features/passages/passage.ts";
@@ -22,11 +27,6 @@ import {
   removePassageSchedule,
   savePassageSchedule,
 } from "@/server/db/features/schedules/schedule-writes.ts";
-import {
-  EVERY_DAY,
-  LAST_CLOCK_MINUTE,
-  WEEKDAYS,
-} from "@/shared/constants/schedules.ts";
 import { todayPassages } from "@/shared/rules/schedules/today-passages.ts";
 import { addMember } from "../../support/grimoires/grimoire-members-test-kit.ts";
 import { requireTestCondition } from "../../support/test-condition.ts";

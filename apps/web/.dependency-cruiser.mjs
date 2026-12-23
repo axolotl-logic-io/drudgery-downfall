@@ -6,9 +6,9 @@
 // that an actions/ module declares a Server Action.
 
 const LAYERS =
-  "^src/(actions|app|components|copy|data|domain|hooks|rules|server|shared|util)/";
+  "^src/(actions|app|components|constants|copy|data|domain|hooks|rules|server|shared|util)/";
 // The categories whose modules live in features/<feature>/ or shared/.
-const SPLIT = "actions|copy|data|domain|hooks|rules|util";
+const SPLIT = "actions|constants|copy|data|domain|hooks|rules|util";
 const SPLIT_CATEGORY = `^src/(${SPLIT})/`;
 const SPLIT_FOLDER = `^src/(${SPLIT})/(features/[^/]+|shared)/`;
 // The entry points that Next.js loads from the source root.
@@ -54,15 +54,15 @@ function misplaced(name, comment, paths) {
 }
 
 const RULE_SOURCES = [
+  "constants",
   "data",
   "domain",
-  "shared/constants",
   "shared/rules",
   "shared/text",
   "util",
 ];
 const LAYER_COMMENT =
-  "Move this module into app/, actions/, components/, copy/, data/, domain/, hooks/, rules/, server/, shared/, or util/.";
+  "Move this module into app/, actions/, components/, constants/, copy/, data/, domain/, hooks/, rules/, server/, shared/, or util/.";
 const SPLIT_COMMENT =
   "Move this module into its category's features/<feature>/ folder, or into shared/ when no feature owns it.";
 const APP_COMMENT =
@@ -102,15 +102,16 @@ export default {
 
     // The lower layers, which the browser and the server both load.
     onlyFrom("copy", ["copy", "rules", ...RULE_SOURCES, "shared/format"]),
-    onlyFrom("data", ["data", "domain", "shared/constants"]),
-    onlyFrom("domain", ["domain", "shared/constants", "shared/text"]),
-    onlyFrom("rules", ["data", "domain", "rules", "shared/constants", "util"]),
-    onlyFrom("util", ["domain", "shared/constants", "util"]),
-    onlyFrom("shared/constants", ["domain", "shared/constants"]),
+    onlyFrom("data", ["constants", "data", "domain"]),
+    onlyFrom("domain", ["constants", "domain", "shared/text"]),
+    onlyFrom("rules", ["constants", "data", "domain", "rules", "util"]),
+    onlyFrom("util", ["constants", "domain", "util"]),
+    onlyFrom("constants", ["constants", "domain"]),
     onlyFrom("shared/rules", RULE_SOURCES),
     onlyFrom("shared/text", RULE_SOURCES),
     {
       ...onlyFrom("shared", [
+        "constants",
         "copy",
         "data",
         "domain",
@@ -120,7 +121,7 @@ export default {
       ]),
       from: {
         path: "^src/shared/",
-        pathNot: "^src/shared/(constants|rules|text)/",
+        pathNot: "^src/shared/(rules|text)/",
       },
     },
     {
@@ -137,7 +138,7 @@ export default {
       comment: "Keep React and Next.js out of this module.",
       severity: "error",
       from: {
-        path: "^src/(data|domain|rules|shared|util)/",
+        path: "^src/(constants|data|domain|rules|shared|util)/",
         pathNot: "^src/shared/(paths|themes)/",
       },
       to: { path: UI_FRAMEWORK },
@@ -146,14 +147,14 @@ export default {
       name: "lower-layers-without-server-packages",
       comment: "This module must be safe in the browser and on the server.",
       severity: "error",
-      from: { path: "^src/(copy|data|domain|rules|shared|util)/" },
+      from: { path: "^src/(constants|copy|data|domain|rules|shared|util)/" },
       to: { path: [STORAGE, SERVER_PACKAGE] },
     },
     {
       name: "lower-layers-without-node",
       comment: "This module must be safe in the browser and on the server.",
       severity: "error",
-      from: { path: "^src/(copy|data|domain|rules|shared|util)/" },
+      from: { path: "^src/(constants|copy|data|domain|rules|shared|util)/" },
       to: { dependencyTypes: ["core"] },
     },
 
@@ -197,7 +198,7 @@ export default {
         "Reusable components know nothing about the app's data. Move this component into components/features/.",
       severity: "error",
       from: { path: "^src/components/base/" },
-      to: { path: "^src/(domain|rules|shared/(constants|rules)|util)/" },
+      to: { path: "^src/(constants|domain|rules|shared/rules|util)/" },
     },
     {
       name: "hooks-without-components",

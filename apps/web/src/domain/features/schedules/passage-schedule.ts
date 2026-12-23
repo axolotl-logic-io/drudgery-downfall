@@ -1,13 +1,13 @@
 import { z } from "zod";
-import type { PassageKind } from "@/domain/features/passages/passage.ts";
-import type { GrimoireId } from "@/domain/shared/ids.ts";
 import {
   EVERY_DAY,
   LAST_CLOCK_MINUTE,
   SATURDAY,
   SCHEDULE_COLORS,
   SUNDAY,
-} from "@/shared/constants/schedules.ts";
+} from "@/constants/features/schedules/schedules.ts";
+import type { PassageKind } from "@/domain/features/passages/passage.ts";
+import type { GrimoireId } from "@/domain/shared/ids.ts";
 
 type ScheduleColor = (typeof SCHEDULE_COLORS)[number];
 const CLOCK_MINUTE = z.number().int().min(0).max(LAST_CLOCK_MINUTE);

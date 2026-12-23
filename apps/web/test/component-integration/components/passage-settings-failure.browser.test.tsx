@@ -17,6 +17,7 @@ import {
   removeZoteroPassageAction,
 } from "@/actions/features/zotero/zotero-actions.ts";
 import { PassageSettings } from "@/components/features/passages/passage-settings.tsx";
+import { EVERY_DAY, MONDAY } from "@/constants/features/schedules/schedules.ts";
 import { ESSAY_COPY } from "@/copy/features/essays/essay.ts";
 import { PASSAGES_COPY } from "@/copy/features/passages/passages.ts";
 import { SCHEDULES_COPY } from "@/copy/features/schedules/schedules.ts";
@@ -25,7 +26,6 @@ import {
   PASSAGE_ID,
   type Passage,
 } from "@/domain/features/passages/passage.ts";
-import { EVERY_DAY, MONDAY } from "@/shared/constants/schedules.ts";
 import { grimoireIdFixture } from "../../support/id-fixtures.ts";
 import { named } from "../../support/stable/named.ts";
 

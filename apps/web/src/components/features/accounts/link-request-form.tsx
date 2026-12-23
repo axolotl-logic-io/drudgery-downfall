@@ -5,10 +5,10 @@ import { Button } from "@/components/base/button.tsx";
 import { TextField } from "@/components/base/field.tsx";
 import { Alert, FormStatus } from "@/components/base/form-message.tsx";
 import { Stack } from "@/components/base/stack.tsx";
+import { IDLE } from "@/constants/features/accounts/link-request.ts";
 import { LOGIN_COPY } from "@/copy/features/accounts/login.ts";
 import type { LinkRequestState } from "@/domain/features/accounts/link-request-state.ts";
 import { useFormAction } from "@/hooks/shared/use-form-action.ts";
-import { IDLE } from "@/shared/constants/link-request.ts";
 
 interface LinkRequestFormWords {
   readonly emailLabel: string;

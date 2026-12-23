@@ -9,6 +9,7 @@ import {
   SitePanel,
 } from "@/components/features/site/site-panel.tsx";
 import { TimerSidePanel } from "@/components/features/timer/timer-side-panel.tsx";
+import { GRIMOIRES_PATH } from "@/constants/shared/routes.ts";
 import { LOGIN_COPY } from "@/copy/features/accounts/login.ts";
 import { PROFILE_COPY } from "@/copy/features/accounts/profile.ts";
 import { SETTINGS_COPY } from "@/copy/features/accounts/settings.ts";
@@ -18,7 +19,6 @@ import { GRIMOIRES_PAGE_COPY } from "@/copy/features/grimoires/grimoires-page.ts
 import { HOME_COPY } from "@/copy/features/home/home.ts";
 import { TIMER_COPY } from "@/copy/features/timer/timer.ts";
 import { SITE_PANEL_COPY } from "@/copy/shared/site.ts";
-import { GRIMOIRES_PATH } from "@/shared/constants/routes.ts";
 
 // The ids of the site panel's two groups' names. The header is on every
 // page once, so they are unique.

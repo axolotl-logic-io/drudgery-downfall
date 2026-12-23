@@ -2,15 +2,15 @@
 
 import { headers } from "next/headers";
 import { refuseAppError } from "@/actions/shared/refuse-app-error.ts";
-import { LOGIN_COPY } from "@/copy/features/accounts/login.ts";
-import { EMAIL_FIELD } from "@/domain/features/accounts/email.ts";
-import type { LinkRequestState } from "@/domain/features/accounts/link-request-state.ts";
-import { requestSignInLink } from "@/server/auth/sign-in-links.ts";
 import {
   PAGE_ADDRESS_HEADER,
   SIGN_IN_DESTINATION_PARAMETER,
   SIGN_IN_PATH,
-} from "@/shared/constants/routes.ts";
+} from "@/constants/shared/routes.ts";
+import { LOGIN_COPY } from "@/copy/features/accounts/login.ts";
+import { EMAIL_FIELD } from "@/domain/features/accounts/email.ts";
+import type { LinkRequestState } from "@/domain/features/accounts/link-request-state.ts";
+import { requestSignInLink } from "@/server/auth/sign-in-links.ts";
 import { localPath } from "@/shared/paths/local-path.ts";
 
 // Keep the address as typed so the form can show it again.

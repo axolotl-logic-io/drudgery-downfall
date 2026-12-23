@@ -2,6 +2,7 @@
 // again: the session check, a lock, and the write. Each row opens the
 // action's page and answers how to perform it.
 import { expect, type Page } from "@playwright/test";
+import { MONDAY } from "@/constants/features/schedules/schedules.ts";
 import { ACCOUNT_COPY } from "@/copy/features/accounts/account.ts";
 import { LINK_PAGE_COPY, LOGIN_COPY } from "@/copy/features/accounts/login.ts";
 import { ESSAY_COPY } from "@/copy/features/essays/essay.ts";
@@ -13,7 +14,6 @@ import type { User } from "@/domain/features/accounts/user.ts";
 import type { EssayAddress } from "@/domain/features/essays/essay-address.ts";
 import type { PassageId } from "@/domain/features/passages/passage.ts";
 import { savePassage } from "@/server/db/features/passages/passage-writes.ts";
-import { MONDAY } from "@/shared/constants/schedules.ts";
 import { essayPath, paragraphPath } from "@/shared/paths/essay-path.ts";
 import { grimoirePath } from "@/shared/paths/grimoire-path.ts";
 import { GNOME } from "../support/fights-test-kit.ts";

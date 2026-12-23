@@ -7,11 +7,11 @@ import { page } from "vitest/browser";
 import { render } from "vitest-browser-react";
 import { incrementTallyAction } from "@/actions/features/tallies/tally-actions.ts";
 import { EditablePassage } from "@/components/features/passages/editable-passage.tsx";
+import { TALLY_DAYS } from "@/constants/features/tallies/tallies.ts";
 import { PASSAGES_COPY } from "@/copy/features/passages/passages.ts";
 import { TALLIES_COPY } from "@/copy/features/tallies/tallies.ts";
 import type { Passage } from "@/domain/features/passages/passage.ts";
 import type { Task } from "@/domain/features/passages/task.ts";
-import { TALLY_DAYS } from "@/shared/constants/tallies.ts";
 import { holdAction } from "../../support/hold-action-test-kit.ts";
 import { named } from "../../support/stable/named.ts";
 import {

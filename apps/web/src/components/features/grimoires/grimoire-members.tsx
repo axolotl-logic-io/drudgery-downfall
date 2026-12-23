@@ -12,6 +12,7 @@ import { InviteForm } from "@/components/features/grimoires/grimoire-invite-form
 import { PersonRow } from "@/components/features/grimoires/grimoire-person-row.tsx";
 import { noteLeftGrimoire } from "@/components/features/grimoires/left-grimoire.ts";
 import { PassageHeader } from "@/components/features/passages/passage-heading.tsx";
+import { HOME_PATH } from "@/constants/shared/routes.ts";
 import { GRIMOIRE_MEMBERS_COPY } from "@/copy/features/grimoires/grimoire-members.ts";
 import type { SavedGrimoireAction } from "@/domain/features/grimoires/grimoire-action.ts";
 import type {
@@ -21,7 +22,6 @@ import type {
 import type { GrimoireId, UserId } from "@/domain/shared/ids.ts";
 import { useGrimoireAction } from "@/hooks/features/grimoires/use-grimoire-action.ts";
 import { useNotification } from "@/hooks/shared/use-notification.ts";
-import { HOME_PATH } from "@/shared/constants/routes.ts";
 
 // A quest's Members page, laid out like a list's page under its title in
 // the header: how many are in the quest, what members share, the invite

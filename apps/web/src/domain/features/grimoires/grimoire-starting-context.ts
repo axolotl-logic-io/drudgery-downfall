@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { STARTING_CONTEXT_MAX_LENGTH } from "@/shared/constants/grimoires.ts";
+import { STARTING_CONTEXT_MAX_LENGTH } from "@/constants/features/grimoires/grimoires.ts";
 
 // Count UTF-16 code units before trimming, as the Why field does.
 const STARTING_CONTEXT = z

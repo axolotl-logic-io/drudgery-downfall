@@ -1,9 +1,9 @@
 import { z } from "zod";
-import { ESSAY_WORD_GOAL } from "@/domain/features/essays/essay-goal.ts";
 import {
   PASSAGE_WORD_MAX,
   TASK_LINE_MAX,
-} from "@/shared/constants/passages.ts";
+} from "@/constants/features/passages/passages.ts";
+import { ESSAY_WORD_GOAL } from "@/domain/features/essays/essay-goal.ts";
 
 const LINE_BREAK = /[\r\n\u2028\u2029]/u;
 const PASSAGE_WORD = z

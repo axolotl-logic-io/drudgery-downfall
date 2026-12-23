@@ -1,11 +1,11 @@
 import { eq } from "drizzle-orm";
 import { describe, expect, test } from "vitest";
 import { continueSignInAction } from "@/actions/features/accounts/continue-sign-in.ts";
+import { HOME_PATH } from "@/constants/shared/routes.ts";
 import { currentUser } from "@/server/auth/current-user.ts";
 import { requestSignInLink } from "@/server/auth/sign-in-links.ts";
 import { getDb } from "@/server/db/shared/client.ts";
 import { sessions } from "@/server/db/tables/sessions.ts";
-import { HOME_PATH } from "@/shared/constants/routes.ts";
 import { requireTestCondition } from "../../support/test-condition.ts";
 import { endRateLimitWindowsFor } from "../../support/test-database/rate-limit-test-kit.ts";
 import { findUserByEmail } from "../../support/test-database/user-test-kit.ts";

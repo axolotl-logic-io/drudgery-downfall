@@ -1,5 +1,8 @@
 import { z } from "zod";
-import { GLOBAL_START_MS, LONGEST_MINUTES } from "@/shared/constants/timer.ts";
+import {
+  GLOBAL_START_MS,
+  LONGEST_MINUTES,
+} from "@/constants/features/timer/timer.ts";
 
 interface TimerSchedule {
   readonly workMinutes: number;

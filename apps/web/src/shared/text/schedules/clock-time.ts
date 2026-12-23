@@ -1,4 +1,4 @@
-import { MINUTES_PER_HOUR } from "@/shared/constants/time.ts";
+import { MINUTES_PER_HOUR } from "@/constants/shared/time.ts";
 
 const HOUR_DIGITS = 2;
 const MINUTE_START = 3;

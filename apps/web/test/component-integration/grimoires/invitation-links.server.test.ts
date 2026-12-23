@@ -5,6 +5,7 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, test, vi } from "vitest";
 import { continueSignInAction } from "@/actions/features/accounts/continue-sign-in.ts";
 import SignInLinkPage from "@/app/login/link/page.tsx";
+import { HOME_PATH } from "@/constants/shared/routes.ts";
 import { LINK_PAGE_COPY } from "@/copy/features/accounts/login.ts";
 import type { User } from "@/domain/features/accounts/user.ts";
 import { currentUser } from "@/server/auth/current-user.ts";
@@ -16,7 +17,6 @@ import { removeFromGrimoire } from "@/server/db/features/grimoires/membership-wr
 import type { Transaction } from "@/server/db/shared/client.ts";
 import { grimoireInvitations } from "@/server/db/tables/grimoire-members.ts";
 import { users } from "@/server/db/tables/users.ts";
-import { HOME_PATH } from "@/shared/constants/routes.ts";
 import { listPendingGrimoires } from "../../support/grimoires/grimoire-list-test-kit.ts";
 import {
   accountOf,

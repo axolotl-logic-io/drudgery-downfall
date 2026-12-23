@@ -1,5 +1,6 @@
 import { type SQL, sql } from "drizzle-orm";
 import { z } from "zod";
+import { CADENCES } from "@/constants/features/streaks/streaks.ts";
 import { EVENT_KIND } from "@/domain/features/experience/experience.ts";
 import type { RecordedEvent } from "@/domain/features/health/health.ts";
 import type { GrimoireId, UserId } from "@/domain/shared/ids.ts";
@@ -7,7 +8,6 @@ import type { AccountFacts } from "@/server/db/features/health/account-fact-read
 import { JSON_INSTANT, jsonRows } from "@/server/db/shared/one-statement.ts";
 import { eventOwnedBy } from "@/server/db/shared/owner-scope.ts";
 import { events, sharedHealing } from "@/server/db/tables/events.ts";
-import { CADENCES } from "@/shared/constants/streaks.ts";
 import { parseGrimoireId } from "@/shared/text/ids.ts";
 
 interface EventFacts {

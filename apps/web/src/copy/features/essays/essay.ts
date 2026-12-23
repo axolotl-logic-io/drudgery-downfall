@@ -1,11 +1,11 @@
+import {
+  MAX_ESSAY_WORD_GOAL,
+  WORDS_PER_PARAGRAPH,
+} from "@/constants/features/essays/essays.ts";
 import { GRIMOIRE_OVERVIEW_COPY } from "@/copy/features/grimoires/grimoire-overview.ts";
 import { PASSAGES_COPY } from "@/copy/features/passages/passages.ts";
 import { ZOTERO_COPY } from "@/copy/features/zotero/zotero.ts";
 import { formatCount } from "@/copy/shared/count.ts";
-import {
-  MAX_ESSAY_WORD_GOAL,
-  WORDS_PER_PARAGRAPH,
-} from "@/shared/constants/essays.ts";
 
 const PARAGRAPH = "+ Paragraph";
 const SECTION = "+ Section";

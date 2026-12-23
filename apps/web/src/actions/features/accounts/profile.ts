@@ -2,6 +2,7 @@
 
 import { notFound } from "next/navigation";
 import { z } from "zod";
+import { USER_NAME_MAX_LENGTH } from "@/constants/features/accounts/accounts.ts";
 import { ACCOUNT_COPY } from "@/copy/features/accounts/account.ts";
 import type {
   SetNameResult,
@@ -10,7 +11,6 @@ import type {
 import type { UserNameProblem } from "@/domain/features/accounts/user-name.ts";
 import { requireUser } from "@/server/auth/current-user.ts";
 import { saveUserName } from "@/server/db/features/accounts/users-writes.ts";
-import { USER_NAME_MAX_LENGTH } from "@/shared/constants/accounts.ts";
 import { checkUserName } from "@/shared/rules/accounts/user-name.ts";
 
 const SET_NAME_FORM = z.object({ name: z.string() });

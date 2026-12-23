@@ -6,13 +6,13 @@ import { buttonAppearance } from "@/components/base/button-appearance.ts";
 import { Notice } from "@/components/base/form-message.tsx";
 import { ContinueForm } from "@/components/features/accounts/continue-form.tsx";
 import { SignInPanel } from "@/components/features/accounts/sign-in-panel.tsx";
+import { GRIMOIRES_PATH, SIGN_IN_PATH } from "@/constants/shared/routes.ts";
 import { LINK_PAGE_COPY } from "@/copy/features/accounts/login.ts";
 import { INVITATION_LINK_COPY } from "@/copy/features/grimoires/grimoire-members.ts";
 import { currentUser } from "@/server/auth/current-user.ts";
 import { readSignInLink } from "@/server/db/features/accounts/sign-in-link-reads.ts";
 import { readInvitationLink } from "@/server/db/features/grimoires/membership-reads.ts";
 import { systemNow } from "@/shared/clock.ts";
-import { GRIMOIRES_PATH, SIGN_IN_PATH } from "@/shared/constants/routes.ts";
 import { localPath } from "@/shared/paths/local-path.ts";
 import { timeZoneChoices } from "@/shared/rules/accounts/time-zone.ts";
 

@@ -4,6 +4,7 @@
 
 import { eq } from "drizzle-orm";
 import { describe, expect, test } from "vitest";
+import { TALLY_DAYS } from "@/constants/features/tallies/tallies.ts";
 import type { User } from "@/domain/features/accounts/user.ts";
 import type { Grimoire } from "@/domain/features/grimoires/grimoire.ts";
 import type { Passage } from "@/domain/features/passages/passage.ts";
@@ -16,7 +17,6 @@ import {
 } from "@/server/db/features/tallies/tally-writes.ts";
 import { getDb } from "@/server/db/shared/client.ts";
 import { tallyDays } from "@/server/db/tables/tallies.ts";
-import { TALLY_DAYS } from "@/shared/constants/tallies.ts";
 import { addDays } from "@/util/shared/local-date.ts";
 import {
   addInvitee,

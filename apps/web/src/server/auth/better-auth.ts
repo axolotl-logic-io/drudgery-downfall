@@ -18,6 +18,10 @@ import { magicLink } from "better-auth/plugins/magic-link";
 import { drizzle } from "drizzle-orm/node-postgres";
 import { z } from "zod";
 import {
+  SIGN_IN_DESTINATION_PARAMETER,
+  SIGN_IN_LINK_PATH,
+} from "@/constants/shared/routes.ts";
+import {
   deriveKey,
   hashToken,
   linkOrigin,
@@ -35,10 +39,6 @@ import { users } from "@/server/db/tables/users.ts";
 import { signInLinkEmail } from "@/server/email/features/accounts/sign-in-link-email.ts";
 import { sendEmail } from "@/server/email/shared/send-email.ts";
 import { readSessionSecret } from "@/server/infrastructure/env.ts";
-import {
-  SIGN_IN_DESTINATION_PARAMETER,
-  SIGN_IN_LINK_PATH,
-} from "@/shared/constants/routes.ts";
 
 const SECONDS_PER_MINUTE = 60;
 const SECONDS_PER_DAY = 86_400;

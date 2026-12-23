@@ -1,4 +1,4 @@
-import { HOURS_PER_DAY, MINUTES_PER_HOUR } from "@/shared/constants/time.ts";
+import { HOURS_PER_DAY, MINUTES_PER_HOUR } from "@/constants/shared/time.ts";
 
 // A passage's schedule: the weekdays and hours it takes place, and the
 // header color it gives while it does. A passage can have several.

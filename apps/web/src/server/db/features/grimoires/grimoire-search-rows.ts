@@ -9,6 +9,7 @@ import {
   sql,
 } from "drizzle-orm";
 import { alias } from "drizzle-orm/pg-core";
+import { TALLY_DAYS } from "@/constants/features/tallies/tallies.ts";
 import type { GrimoireStatus } from "@/domain/features/grimoires/grimoire-status.ts";
 import { LIST_PASSAGE_KIND } from "@/domain/features/passages/passage.ts";
 import type { UserId } from "@/domain/shared/ids.ts";
@@ -35,7 +36,6 @@ import { quests } from "@/server/db/tables/grimoires.ts";
 import { passages, tasks } from "@/server/db/tables/passages.ts";
 import { tallyDays } from "@/server/db/tables/tallies.ts";
 import { users } from "@/server/db/tables/users.ts";
-import { TALLY_DAYS } from "@/shared/constants/tallies.ts";
 
 // The most passages found by name, and the most tasks found by text.
 const MAX_MATCHES = 200;
