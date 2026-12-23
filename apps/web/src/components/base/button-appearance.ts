@@ -104,10 +104,8 @@ function buttonAppearance({
     }
   }
 
-  let danger: string | undefined;
-  if (tone === "danger") {
-    danger = DANGER[variant];
-  }
+  const danger: string | undefined =
+    tone === "danger" ? DANGER[variant] : undefined;
   return {
     className: mergeClasses(
       BUTTON_BASE,

@@ -69,13 +69,12 @@ function ObsUrlGenerator({
   const theme = selected ?? preference;
   const query = { [TIMER_THEME_PARAM]: theme };
   const path = sharedTimerPath(account);
-  let url = "";
-  if (hydrated) {
-    url = new URL(
-      `${path}?${new URLSearchParams(query).toString()}`,
-      globalThis.location.origin,
-    ).href;
-  }
+  const url = hydrated
+    ? new URL(
+        `${path}?${new URLSearchParams(query).toString()}`,
+        globalThis.location.origin,
+      ).href
+    : "";
   const { copy, forget } = useCopyUrl(url, TIMER_COPY.obsCopyFailed);
   useLayoutEffect((): (() => void) | undefined => {
     if (opened === false || url === "") {

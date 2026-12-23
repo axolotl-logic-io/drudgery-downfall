@@ -85,14 +85,8 @@ function NoteEditor({
     },
     [onDone, saving],
   );
-  let description = hintId;
-  if (problem !== undefined) {
-    description = `${hintId} ${problemId}`;
-  }
-  let saveLabel: string = copy.save;
-  if (saving) {
-    saveLabel = copy.saving;
-  }
+  const description = problem === undefined ? hintId : `${hintId} ${problemId}`;
+  const saveLabel: string = saving ? copy.saving : copy.save;
   return (
     <Stack gap={2}>
       <TextArea

@@ -24,10 +24,8 @@ function nameConflict(
   name: string,
   except?: PassageId,
 ): SQLWrapper {
-  let otherPassage: ReturnType<typeof ne> | undefined;
-  if (except !== undefined) {
-    otherPassage = ne(passages.id, except);
-  }
+  const otherPassage: ReturnType<typeof ne> | undefined =
+    except === undefined ? undefined : ne(passages.id, except);
   return tx
     .select({
       grimoireName: sql`${quests.name}`.as("grimoireName"),

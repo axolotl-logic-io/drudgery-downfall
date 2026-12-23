@@ -129,17 +129,12 @@ function ScheduleList({
     },
     [notify],
   );
-  let edited: PassageSchedule | undefined;
-  if (editing !== "add") {
-    edited = editing;
-  }
+  const edited: PassageSchedule | undefined =
+    editing === "add" ? undefined : editing;
   const editedId = edited?.id;
   const save = useCallback(
     (schedule: ScheduleRequest): void => {
-      let done: string = COPY.added;
-      if (editedId !== undefined) {
-        done = COPY.saved;
-      }
+      const done: string = editedId === undefined ? COPY.added : COPY.saved;
       run(
         () => savePassageScheduleAction(questId, listId, schedule, editedId),
         done,

@@ -47,10 +47,8 @@ const NODE_ROW_COLUMNS: Readonly<Record<string, SQLWrapper>> = {
 function outlineNode(row: z.infer<typeof NODE_ROW>): OutlineNode {
   const { kind: storedKind } = row;
   // Existing rows store sections under the original kind.
-  let kind: OutlineNode["kind"] = "section";
-  if (storedKind !== "topic") {
-    kind = storedKind;
-  }
+  const kind: OutlineNode["kind"] =
+    storedKind === "topic" ? "section" : storedKind;
   return {
     ...CONTENT.parse({ ...row, kind }),
     id: row.id,

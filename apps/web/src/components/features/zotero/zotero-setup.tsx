@@ -50,10 +50,7 @@ function CreateForm({
   );
   const { collectionKey, checkable } = state.draft ?? {};
   const problem = state.error;
-  let createLabel: string = COPY.create;
-  if (pending) {
-    createLabel = COPY.creating;
-  }
+  const createLabel: string = pending ? COPY.creating : COPY.create;
   return (
     <Stack as="form" {...form} gap={3} aria-label={COPY.title}>
       <input name="questId" type="hidden" value={questId} />
@@ -119,10 +116,8 @@ function WaitingSteps({
       </SetupStep>
     );
   }
-  let collectionState: ComponentProps<typeof SetupStep>["state"] = "later";
-  if (setup.kind === "connected") {
-    collectionState = "now";
-  }
+  const collectionState: ComponentProps<typeof SetupStep>["state"] =
+    setup.kind === "connected" ? "now" : "later";
   return (
     <>
       <ol className="m-0 flex list-none flex-col p-0">
@@ -157,21 +152,19 @@ function ZoteroSetupPanel({
   // Whether others can see the quest.
   readonly shared: boolean;
 }): JSX.Element {
-  let steps = <WaitingSteps questId={questId} setup={setup} />;
-  if (
+  const steps =
     setup.kind === "connected" &&
     setup.collections !== undefined &&
-    setup.collections.length > 0
-  ) {
-    steps = (
+    setup.collections.length > 0 ? (
       <CreateForm
         questId={questId}
         username={setup.connection.username}
         collections={setup.collections}
         shared={shared}
       />
+    ) : (
+      <WaitingSteps questId={questId} setup={setup} />
     );
-  }
   return (
     <Stack gap={4}>
       {outcome === "connected" && setup.kind === "connected" && (

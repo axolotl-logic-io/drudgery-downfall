@@ -84,10 +84,7 @@ async function markWithin(
     // The period's first date, or the date the task was added when that
     // falls inside the period, so the check-off counts after it.
     const added = localDate(task.createdAt, timeZone);
-    let day = period;
-    if (periodOf(added, cadence) === period) {
-      day = added;
-    }
+    const day = periodOf(added, cadence) === period ? added : period;
     change = newCheckOff(user, {
       source,
       cadence,

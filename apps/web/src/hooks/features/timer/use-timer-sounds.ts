@@ -33,10 +33,10 @@ function useTimerSounds(
   const path = timerPath(schedule);
   const isFollowing = nowMs !== undefined;
   const kind = phase?.kind;
-  let periodStart = Number.NEGATIVE_INFINITY;
-  if (phase !== undefined && phase.kind !== "not-started") {
-    periodStart = phase.startMs;
-  }
+  const periodStart =
+    phase !== undefined && phase.kind !== "not-started"
+      ? phase.startMs
+      : Number.NEGATIVE_INFINITY;
   useEffect((): (() => void) | undefined => {
     if (!isFollowing) {
       return undefined;
@@ -54,10 +54,10 @@ function useTimerSounds(
     if (nowMs === undefined) {
       return;
     }
-    let before: number | undefined;
-    if (shownRef.current?.schedule === path) {
-      before = shownRef.current.periodStart;
-    }
+    const before: number | undefined =
+      shownRef.current?.schedule === path
+        ? shownRef.current.periodStart
+        : undefined;
     shownRef.current = {
       schedule: path,
       periodStart: Math.max(periodStart, before ?? periodStart),

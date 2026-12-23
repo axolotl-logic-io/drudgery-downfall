@@ -128,10 +128,8 @@ function essayPage(
   if (exporting) {
     return <ExportPage key={essayId} essay={essayExport(title, essay)} />;
   }
-  let view: ReturnType<typeof paragraphEditor>;
-  if (target !== undefined) {
-    view = paragraphEditor(essay, target);
-  }
+  const view: ReturnType<typeof paragraphEditor> =
+    target === undefined ? undefined : paragraphEditor(essay, target);
   const outline = view === undefined && (
     <EssayPage
       key={essayId}

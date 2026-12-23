@@ -202,10 +202,7 @@ function Icon({
     );
   } else {
     const paths: IconPaths = ICON_PATHS[name];
-    let fill = "none";
-    if (paths.filled === true) {
-      fill = "currentColor";
-    }
+    const fill = paths.filled === true ? "currentColor" : "none";
     drawing = (
       <svg
         aria-hidden="true"

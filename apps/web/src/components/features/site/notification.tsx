@@ -86,13 +86,11 @@ function NotificationProvider({
           }
           return current;
         }
-        let anchor = opener;
-        if (
+        const anchor =
           current.entry?.owner === owner &&
           opener?.closest("[data-notification]")
-        ) {
-          anchor = current.entry.opener;
-        }
+            ? current.entry.opener
+            : opener;
         return {
           ...current,
           entry: { ...options, owner, message, opener: anchor, target: origin },
@@ -147,10 +145,7 @@ function NotificationProvider({
     }
   }, [entry, busy]);
 
-  let position = PAGE_BAR;
-  if (target !== undefined) {
-    position = MODAL_BAR;
-  }
+  const position = target === undefined ? PAGE_BAR : MODAL_BAR;
   const bar = (
     <div
       className={mergeClasses("pointer-events-none", position)}
@@ -183,10 +178,7 @@ function NotificationProvider({
       </FormStatus>
     </div>
   );
-  let surface = bar;
-  if (target !== undefined) {
-    surface = createPortal(bar, target);
-  }
+  const surface = target === undefined ? bar : createPortal(bar, target);
   return (
     <NotificationContext value={publish}>
       <MountContext value={mount}>

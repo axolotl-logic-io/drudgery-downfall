@@ -65,10 +65,8 @@ function SplitPart({
   const remove = useCallback((): void => {
     onRemove(key);
   }, [key, onRemove]);
-  let describedBy: string | undefined;
-  if (part.problem !== undefined) {
-    describedBy = problemId;
-  }
+  const describedBy: string | undefined =
+    part.problem === undefined ? undefined : problemId;
   return (
     <li className="relative grid grid-cols-split-part items-start gap-x-2 gap-y-1">
       <span

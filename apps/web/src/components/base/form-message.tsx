@@ -22,10 +22,10 @@ function Alert({
   readonly className?: string;
   readonly children: ReactNode;
 }): JSX.Element {
-  let look = `${NOTICE_SURFACE} ${ALERT_TEXT} rounded-box border border-danger bg-surface px-4 py-3`;
-  if (variant === "inline") {
-    look = ALERT_TEXT;
-  }
+  const look =
+    variant === "inline"
+      ? ALERT_TEXT
+      : `${NOTICE_SURFACE} ${ALERT_TEXT} rounded-box border border-danger bg-surface px-4 py-3`;
   return (
     <p
       className={mergeClasses(look, "flex items-start gap-2", className)}
@@ -143,15 +143,11 @@ function FormStatus({
   ) {
     role = "status";
   }
-  let live: "polite" | undefined;
-  if (layout === "notification" && role !== "alert") {
-    live = "polite";
-  }
+  const live: "polite" | undefined =
+    layout === "notification" && role !== "alert" ? "polite" : undefined;
   const appearance = STATUS_LAYOUTS[layout];
-  let iconSize: ComponentProps<typeof Icon>["size"] = "text";
-  if (layout === "banner") {
-    iconSize = "banner";
-  }
+  const iconSize: ComponentProps<typeof Icon>["size"] =
+    layout === "banner" ? "banner" : "text";
   const hasActions = hasContent(actions);
   const isEmpty = !(hasContent(children) || hasActions);
   return (

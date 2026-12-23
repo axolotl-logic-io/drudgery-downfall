@@ -43,10 +43,8 @@ function FilterStatus({
   readonly of: number;
   readonly onClear: () => void;
 }): JSX.Element {
-  let text: string | undefined;
-  if (hidden > 0) {
-    text = FILTERS_COPY.hidden(hidden, of);
-  }
+  const text: string | undefined =
+    hidden > 0 ? FILTERS_COPY.hidden(hidden, of) : undefined;
   return (
     <FormStatus
       icon="search"
@@ -139,32 +137,26 @@ function ZoteroReferences({
   const { searched, inView, open, buried } = view;
   // Moving a reference among some of them would leave the hidden ones out
   // of place, so the references reorder only while nothing narrows them.
-  let onMove: typeof move | undefined = move;
-  if (search.trim() !== "" || hideChecked) {
-    onMove = undefined;
-  }
+  const onMove: typeof move | undefined =
+    search.trim() !== "" || hideChecked ? undefined : move;
   // Wait for the reference's move to commit so the closing menu has released focus.
-  let readyFocus: typeof requestedFocus;
-  if (
+  const readyFocus: typeof requestedFocus =
     requestedFocus !== undefined &&
     references.some(
       (reference) =>
         reference.id === requestedFocus.change.id &&
         reference.buried === requestedFocus.change.buried,
     )
-  ) {
-    readyFocus = requestedFocus;
-  }
+      ? requestedFocus
+      : undefined;
   useEffect(() => {
     if (readyFocus !== undefined) {
       targetRef.current?.focus({ preventScroll: readyFocus.change.buried });
     }
   }, [readyFocus]);
   function row(reference: ZoteroReference): JSX.Element {
-    let actionsRef: Ref<HTMLButtonElement> = null;
-    if (readyFocus?.targetId === reference.id) {
-      actionsRef = targetRef;
-    }
+    const actionsRef: Ref<HTMLButtonElement> =
+      readyFocus?.targetId === reference.id ? targetRef : null;
     return (
       <ReferenceRow
         key={reference.id}

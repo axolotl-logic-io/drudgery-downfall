@@ -42,10 +42,10 @@ function GrimoireSidePanel({
       }
     | undefined
   >(undefined);
-  let open = false;
-  if (choice !== undefined && (isWide || choice.location === location)) {
-    open = choice.expanded;
-  }
+  const open =
+    choice !== undefined && (isWide || choice.location === location)
+      ? choice.expanded
+      : false;
   const dialogRef = useRef<HTMLDialogElement>(null);
   const [slides, setSlides] = useState(false);
   usePanelLayout("quest", open, slides);

@@ -12,10 +12,7 @@ function TimerLayout({
   readonly focus?: boolean;
   readonly children: ReactNode;
 }): JSX.Element {
-  let viewport: "page" | undefined;
-  if (running === true) {
-    viewport = "page";
-  }
+  const viewport: "page" | undefined = running === true ? "page" : undefined;
   return (
     <div
       className={mergeClasses(

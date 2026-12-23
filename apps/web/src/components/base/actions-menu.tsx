@@ -55,10 +55,12 @@ function ActionsMenu({
   readonly portal?: boolean;
   readonly children: ReactNode;
 }): JSX.Element {
-  let choices = children;
-  if (selection !== undefined) {
-    choices = <Menu.RadioGroup value={selection}>{children}</Menu.RadioGroup>;
-  }
+  const choices =
+    selection === undefined ? (
+      children
+    ) : (
+      <Menu.RadioGroup value={selection}>{children}</Menu.RadioGroup>
+    );
   let position = "z-(--z-notification) min-w-40";
   let hostLayer = "fixed z-(--z-notification)";
   if (menu === "picker") {
@@ -85,10 +87,10 @@ function ActionsMenu({
     ): void => {
       if (isOpen) {
         const dialog = anchor?.closest<HTMLElement>("[role=dialog]");
-        let dialogPortal: HTMLElement | null | undefined;
-        if (dialog?.getAttribute("data-surface") === "dialog") {
-          dialogPortal = dialog.closest<HTMLElement>("[data-base-ui-portal]");
-        }
+        const dialogPortal: HTMLElement | null | undefined =
+          dialog?.getAttribute("data-surface") === "dialog"
+            ? dialog.closest<HTMLElement>("[data-base-ui-portal]")
+            : undefined;
         setContainer(
           dialogPortal ??
             anchor?.closest<HTMLElement>("dialog:modal") ??
@@ -159,10 +161,7 @@ function MenuAction({
   // A value makes this a radio choice inside a MenuRadioGroup.
   readonly value?: string | undefined;
 }): JSX.Element {
-  let ink = "text-primary";
-  if (tone === "danger") {
-    ink = "text-danger";
-  }
+  const ink = tone === "danger" ? "text-danger" : "text-primary";
   const drawing = icon !== undefined && <Icon className={ink} name={icon} />;
   if (value !== undefined) {
     return (
@@ -207,10 +206,8 @@ function MenuCheck({
 > & {
   readonly checked?: boolean;
 }): JSX.Element {
-  let mark: ComponentProps<typeof CheckSquare>["mark"] = "unchecked";
-  if (checked === true) {
-    mark = "checked";
-  }
+  const mark: ComponentProps<typeof CheckSquare>["mark"] =
+    checked === true ? "checked" : "unchecked";
   return (
     <Menu.CheckboxItem {...props} checked={checked} className={menuRow()}>
       <CheckSquare mark={mark} compact={true}>

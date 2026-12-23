@@ -20,10 +20,7 @@ export function Seal({
   readonly resting?: boolean;
   readonly children: ReactNode;
 }): JSX.Element {
-  let size = "size-8.5 text-seal";
-  if (compact === true) {
-    size = "size-6 text-sm";
-  }
+  const size = compact === true ? "size-6 text-sm" : "size-8.5 text-seal";
   return (
     <span
       className={mergeClasses(

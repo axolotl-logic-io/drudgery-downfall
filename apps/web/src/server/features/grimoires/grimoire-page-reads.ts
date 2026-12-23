@@ -241,14 +241,14 @@ async function readPage(
   return await withAppErrors(
     "readGrimoirePage",
     async (): Promise<GrimoirePage | undefined> => {
-      let isPassageShown: SQL | undefined = sql`false`;
-      if (view.section !== "overview" && view.section !== "members") {
-        isPassageShown = and(
-          eq(passages.id, view.section),
-          eq(passages.questId, quests.id),
-          passageOpenTo(user),
-        );
-      }
+      const isPassageShown: SQL | undefined =
+        view.section !== "overview" && view.section !== "members"
+          ? and(
+              eq(passages.id, view.section),
+              eq(passages.questId, quests.id),
+              passageOpenTo(user),
+            )
+          : sql`false`;
       const [row] = await getDb()
         .select({
           ...GRIMOIRE_COLUMNS,

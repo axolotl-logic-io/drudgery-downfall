@@ -117,10 +117,8 @@ function CitationPicker({
   const hasVisibleReferences = groups.some(
     ({ references }) => references.length > 0,
   );
-  let showLabel: string = COPY.showBuried;
-  if (showBuried === true) {
-    showLabel = COPY.hideBuried;
-  }
+  const showLabel: string =
+    showBuried === true ? COPY.hideBuried : COPY.showBuried;
   return (
     <>
       <SearchField
@@ -248,10 +246,7 @@ function CitationSheet({
   readonly close: (open: boolean) => void;
   readonly restoreFocus: () => boolean;
 }): JSX.Element {
-  let title: string = COPY.citation;
-  if (picker) {
-    title = COPY.citationPicker;
-  }
+  const title: string = picker ? COPY.citationPicker : COPY.citation;
   const focusInput = useCallback((popup: HTMLDivElement): boolean => {
     if (popup instanceof HTMLElement) {
       const input = popup.querySelector("input");

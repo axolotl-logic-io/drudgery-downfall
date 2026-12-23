@@ -26,10 +26,7 @@ function PinnedPassageCard({
   readonly ref?: Ref<HTMLElement>;
   readonly children: ReactNode;
 }): JSX.Element {
-  let tone: "plain" | "target" = "plain";
-  if (dropTarget === true) {
-    tone = "target";
-  }
+  const tone: "plain" | "target" = dropTarget === true ? "target" : "plain";
   return (
     <PinnedCard
       id={list.id}

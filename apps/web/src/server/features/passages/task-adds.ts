@@ -53,10 +53,9 @@ function insertedItem(
   { isCheckedOff }: { readonly isCheckedOff: boolean },
 ): SQL {
   const isRecurring = cadence !== undefined;
-  let position = sql`greatest(max(position), -1) + 1`;
-  if (isQuickAdd) {
-    position = sql`coalesce(min(position), 1) - 1`;
-  }
+  const position = isQuickAdd
+    ? sql`coalesce(min(position), 1) - 1`
+    : sql`greatest(max(position), -1) + 1`;
   return sql`
     room as (
       select open_quest.id, (

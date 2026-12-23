@@ -201,10 +201,10 @@ async function endConnection(
   owner: UserId,
   sealedKey?: string,
 ): Promise<EndedConnection | undefined> {
-  let hasKey: SQL | undefined;
-  if (sealedKey !== undefined) {
-    hasKey = eq(zoteroConnections.apiKey, sealedKey);
-  }
+  const hasKey: SQL | undefined =
+    sealedKey === undefined
+      ? undefined
+      : eq(zoteroConnections.apiKey, sealedKey);
   const ended = tx
     .delete(zoteroConnections)
     .where(and(zoteroConnectionOwnedBy(owner), hasKey))

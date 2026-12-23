@@ -56,10 +56,7 @@ function accountParts(
   user: UserId,
   { clock = databaseInstant(), isLocked = false }: ReplayMoment,
 ): SQL {
-  let lock = sql``;
-  if (isLocked) {
-    lock = sql`for update`;
-  }
+  const lock = isLocked ? sql`for update` : sql``;
   const today = dateInTimeZone(sql`me.now`, sql`owner.time_zone`);
   return sql`
     clock as materialized (

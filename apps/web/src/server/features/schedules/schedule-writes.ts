@@ -97,18 +97,18 @@ function savePassageSchedule(
 ): Promise<readonly PassageSchedule[] | undefined> {
   const fields = sql`${sql.param(days)}::integer[], ${startMinute}::integer,
     ${endMinute}::integer, ${color}::integer`;
-  let change = sql`
+  const change =
+    id === undefined
+      ? sql`
     insert into passage_schedules
       (list_id, days, start_minute, end_minute, color)
     select id, ${fields} from passage
-  `;
-  if (id !== undefined) {
-    change = sql`
+  `
+      : sql`
       update passage_schedules
       set (days, start_minute, end_minute, color) = row(${fields})
       where id = ${id} and list_id = (select id from passage)
     `;
-  }
   return changeSchedules("savePassageSchedule", user, passage, { change });
 }
 

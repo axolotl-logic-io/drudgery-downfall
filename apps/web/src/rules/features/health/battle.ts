@@ -127,10 +127,7 @@ function endBattle(
     return;
   }
   const { id: fightId, monster } = battle.fight;
-  let experience = 0;
-  if (outcome === "slaying") {
-    experience = monster.hitPoints;
-  }
+  const experience = outcome === "slaying" ? monster.hitPoints : 0;
   const ending = { fightId, monster, experience };
   place(player, { ...ending, kind: outcome, at, health: 0 });
   battle.result = { ...ending, outcome, health: battle.health };
@@ -226,10 +223,8 @@ function replayCheckOff(
       battle.checkOffsToday += 1;
     }
   }
-  let health = 0;
-  if (event.cadence !== undefined && at >= event.recordedAt) {
-    health = HEALING;
-  }
+  const health =
+    event.cadence !== undefined && at >= event.recordedAt ? HEALING : 0;
   replayWork(
     player,
     {

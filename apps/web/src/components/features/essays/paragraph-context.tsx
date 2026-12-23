@@ -92,10 +92,8 @@ function ContextParagraph({
     open(paragraph);
   }, [open, paragraph]);
   const section = paragraph.section ?? COPY.root;
-  let label = section;
-  if (position !== undefined) {
-    label = COPY.contextSection(position, section);
-  }
+  const label =
+    position === undefined ? section : COPY.contextSection(position, section);
   return (
     <Button
       variant="excerpt"

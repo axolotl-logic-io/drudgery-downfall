@@ -80,10 +80,7 @@ function ShowsMenu({
   if (text === "") {
     text = GRIMOIRES_PAGE_COPY.noPassages;
   }
-  let trigger = text;
-  if (shown.length !== 1) {
-    trigger = GRIMOIRES_PAGE_COPY.showing(text);
-  }
+  const trigger = shown.length === 1 ? text : GRIMOIRES_PAGE_COPY.showing(text);
   return (
     <ActionsMenu
       label={GRIMOIRES_PAGE_COPY.shows}
@@ -154,10 +151,10 @@ function PinnedGrimoireCard({
   if (first?.list.type === "task") {
     summary = GRIMOIRES_PAGE_COPY.taskCount(openTasks);
   }
-  let emptyText: string = GRIMOIRES_PAGE_COPY.noneShown;
-  if (passageCount === 0) {
-    emptyText = GRIMOIRES_PAGE_COPY.noPassagesHere;
-  }
+  const emptyText: string =
+    passageCount === 0
+      ? GRIMOIRES_PAGE_COPY.noPassagesHere
+      : GRIMOIRES_PAGE_COPY.noneShown;
   const overviewHref: Route = grimoirePath(id);
   const open = (
     <Link
@@ -213,17 +210,15 @@ function PinnedGrimoireCard({
               </div>
             );
           }
-          let footer: JSX.Element | undefined;
-          if (index === 0 && isFirstEditable) {
-            footer = (
+          const footer: JSX.Element | undefined =
+            index === 0 && isFirstEditable ? (
               <>
                 {shown.length === 1 && (
                   <span className="text-muted">{summary}</span>
                 )}
                 {open}
               </>
-            );
-          }
+            ) : undefined;
           return (
             <EditablePassage
               key={list.id}

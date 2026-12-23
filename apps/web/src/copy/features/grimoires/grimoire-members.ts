@@ -134,10 +134,10 @@ export const GRIMOIRE_INVITATION_EMAIL_COPY = {
     readonly owner: string | undefined;
     readonly grimoireName: string;
   }): string => {
-    let quest = `the grimoire "${grimoireName}"`;
-    if (owner !== undefined) {
-      quest = `${owner}'s grimoire "${grimoireName}"`;
-    }
+    const quest =
+      owner === undefined
+        ? `the grimoire "${grimoireName}"`
+        : `${owner}'s grimoire "${grimoireName}"`;
     return `${invitedBy} invited you to join ${quest} on ${SITE_COPY.name}. Everyone in the grimoire shares its passages. Open the link to join:`;
   },
   linkText: "Join the grimoire",

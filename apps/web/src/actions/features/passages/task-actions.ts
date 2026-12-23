@@ -41,10 +41,8 @@ async function changeTaskAction(
       if (change.kind === "move" || change.kind === "place") {
         return { kind: "saved" };
       }
-      let kind: PassageHistoryRequest["change"]["kind"] = "undo";
-      if (change.kind === "undo") {
-        kind = "redo";
-      }
+      const kind: PassageHistoryRequest["change"]["kind"] =
+        change.kind === "undo" ? "redo" : "undo";
       return savedPassageChange({ questId, listId }, written.version, kind);
     },
     (text) => ({ kind: "problem", text }),

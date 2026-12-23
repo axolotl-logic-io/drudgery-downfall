@@ -44,10 +44,7 @@ function cadenceUpdate(
   if (row.recurring === isRecurring && row.cadence === cadence) {
     return undefined;
   }
-  let recurringSince: SQL | null = null;
-  if (isRecurring) {
-    recurringSince = sql`now()`;
-  }
+  const recurringSince: SQL | null = isRecurring ? sql`now()` : null;
   return { recurring: isRecurring, cadence, recurringSince };
 }
 

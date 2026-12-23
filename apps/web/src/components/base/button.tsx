@@ -52,10 +52,8 @@ function Button({
     }),
     "aria-label": label ?? props["aria-label"],
   };
-  let settling: "" | undefined;
-  if (type === "button" && !hydrated) {
-    settling = "";
-  }
+  const settling: "" | undefined =
+    type === "button" && !hydrated ? "" : undefined;
   return (
     <button
       {...props}

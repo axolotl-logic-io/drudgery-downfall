@@ -93,10 +93,7 @@ function ReorderHandle({
     (event: KeyboardEvent<HTMLButtonElement>): void => {
       if (event.key === "ArrowUp" || event.key === "ArrowDown") {
         event.preventDefault();
-        let direction: Direction = "up";
-        if (event.key === "ArrowDown") {
-          direction = "down";
-        }
+        const direction: Direction = event.key === "ArrowDown" ? "down" : "up";
         reorder?.keyboard(id, direction);
       } else if (event.key === "Escape") {
         reorder?.cancel();

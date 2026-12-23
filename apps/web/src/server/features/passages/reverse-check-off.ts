@@ -70,11 +70,11 @@ function reversedCheckOff(
 ): SQL {
   const { redo, checkOff, checkOffAfter } = inverse;
   // Redo needs the row as Undo left it, even when its period has passed.
-  let isAsSaved = sql`${CHECKED_OFF_NOW} = ${after.checkedOff}`;
-  if (redo === true) {
-    isAsSaved = sql`checked_off = ${after.checkedOff}
-      and checked_off_on is not distinct from ${after.checkedOffOn}::date`;
-  }
+  const isAsSaved =
+    redo === true
+      ? sql`checked_off = ${after.checkedOff}
+      and checked_off_on is not distinct from ${after.checkedOffOn}::date`
+      : sql`${CHECKED_OFF_NOW} = ${after.checkedOff}`;
   const restored = restoredCheckOff(inverse);
   let event = sql``;
   if (restored !== undefined) {

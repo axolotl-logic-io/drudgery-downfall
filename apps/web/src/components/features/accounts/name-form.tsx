@@ -66,10 +66,8 @@ function NameEditor({
     },
     [focus],
   );
-  let error: string | undefined;
-  if (state.kind === "invalid") {
-    error = state.message;
-  }
+  const error: string | undefined =
+    state.kind === "invalid" ? state.message : undefined;
   return (
     <form {...form} className="flex w-full flex-col gap-3 text-start">
       <TextField

@@ -71,14 +71,10 @@ function CadenceMenu({
   }, [inputRef]);
   const label = CADENCE_COPY.choice(cadence);
   const wide = useIsWideScreen();
-  let align: "start" | "end" = "start";
-  if (wide && startAligned !== true) {
-    align = "end";
-  }
-  let triggerLayout = "";
-  if (inAddBox === true) {
-    triggerLayout = "max-sm:col-span-2 justify-start";
-  }
+  const align: "start" | "end" =
+    wide && startAligned !== true ? "end" : "start";
+  const triggerLayout =
+    inAddBox === true ? "max-sm:col-span-2 justify-start" : "";
   return (
     <ActionsMenu
       label={CADENCE_COPY.menu(label)}

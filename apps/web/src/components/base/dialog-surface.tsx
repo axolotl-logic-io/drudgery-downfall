@@ -40,19 +40,16 @@ function DialogSurface({
   readonly sheet?: boolean | undefined;
 }): JSX.Element {
   const popupRef = useRef<HTMLDivElement>(null);
-  let initialFocus = initial;
-  if (focusPopup !== undefined) {
-    initialFocus = (): boolean | HTMLElement | null | undefined => {
-      if (popupRef.current !== null) {
-        return focusPopup(popupRef.current);
-      }
-      return true;
-    };
-  }
-  let width = "max-w-md";
-  if (wide === true) {
-    width = "max-w-5xl";
-  }
+  const initialFocus =
+    focusPopup === undefined
+      ? initial
+      : (): boolean | HTMLElement | null | undefined => {
+          if (popupRef.current !== null) {
+            return focusPopup(popupRef.current);
+          }
+          return true;
+        };
+  const width = wide === true ? "max-w-5xl" : "max-w-md";
   let position = CENTERED_DIALOG;
   let shade = "bg-background/85";
   if (sheet === true) {

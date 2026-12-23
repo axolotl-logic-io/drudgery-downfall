@@ -127,10 +127,7 @@ function changedPins(
     if (slot === undefined) {
       return [];
     }
-    let nextRow = row;
-    if (row !== null) {
-      nextRow = row + firstRow;
-    }
+    const nextRow = row === null ? row : row + firstRow;
     if (slot.questId === id && slot.row === nextRow) {
       return [];
     }
@@ -277,10 +274,8 @@ function setGrimoirePinPassages(
   questId: GrimoireId,
   listIds: readonly PassageId[] | null,
 ): Promise<PinResult> {
-  let chosen: PassageId[] | null = null;
-  if (listIds !== null) {
-    chosen = [...new Set(listIds)];
-  }
+  const chosen: PassageId[] | null =
+    listIds === null ? null : [...new Set(listIds)];
   const selection = sql`${sql.param(chosen)}::uuid[]`;
   return writeGrimoirePin(
     user,

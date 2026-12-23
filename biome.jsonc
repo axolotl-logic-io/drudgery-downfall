@@ -199,6 +199,8 @@
             "noReactNativeDeepImports": "off"
           },
           "style": {
+            // A ternary is shorter than a variable and an if. Nested ones stay off.
+            "noTernary": "off",
             // Split a file, or find what it repeats, before it gets longer.
             "noExcessiveLinesPerFile": {
               "level": "error",

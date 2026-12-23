@@ -34,11 +34,8 @@ function useFormAction<State>(
     }
   }
   // Only the Server Action itself can be sent without scripts.
-  let send: (previous: Awaited<State>, form: FormData) => Promise<State> =
-    action;
-  if (useIsHydrated()) {
-    send = attempt;
-  }
+  const send: (previous: Awaited<State>, form: FormData) => Promise<State> =
+    useIsHydrated() ? attempt : action;
   const [state, dispatch, pending] = useActionState(send, initial);
   const onSubmit = useCallback(
     (event: SubmitEvent<HTMLFormElement>): void => {

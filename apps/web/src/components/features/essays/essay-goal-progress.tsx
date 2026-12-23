@@ -62,10 +62,7 @@ function EssayGoalProgress({
   readonly paragraphs: number;
   readonly stacked?: boolean;
 }): JSX.Element {
-  let columns = "grid-cols-2";
-  if (stacked === true) {
-    columns = "grid-cols-1";
-  }
+  const columns = stacked === true ? "grid-cols-1" : "grid-cols-2";
   return (
     <div className={mergeClasses("grid gap-3", columns)}>
       <GoalProgress

@@ -60,10 +60,10 @@ async function writeTallyDay(
       if (date > tally.today || date < addDays(tally.today, 1 - TALLY_DAYS)) {
         return "out-of-range";
       }
-      let total = sql`excluded.total`;
-      if (change.date === undefined) {
-        total = sql`${tallyDays.total} + excluded.total`;
-      }
+      const total =
+        change.date === undefined
+          ? sql`${tallyDays.total} + excluded.total`
+          : sql`excluded.total`;
       const saved = await tx
         .insert(tallyDays)
         .values({

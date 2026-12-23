@@ -81,10 +81,7 @@ function checkOffsOf(
       return [];
     }
     const counted = countedAt(event);
-    let at = counted;
-    if (counted < since) {
-      at = recordedAt;
-    }
+    const at = counted < since ? recordedAt : counted;
     const checkOff: Happening = {
       at,
       phase: WORKING,

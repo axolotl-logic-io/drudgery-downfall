@@ -44,14 +44,14 @@ function paragraphConflict(
   node: StoredParagraph,
   section: string | null,
 ): ParagraphResult {
-  let latest: ParagraphView | undefined;
-  if (node.removal === null) {
-    latest = paragraphView(
-      node,
-      section,
-      [...citations.values()].filter(({ nodeId }) => nodeId === node.id),
-    );
-  }
+  const latest: ParagraphView | undefined =
+    node.removal === null
+      ? paragraphView(
+          node,
+          section,
+          [...citations.values()].filter(({ nodeId }) => nodeId === node.id),
+        )
+      : undefined;
   return {
     kind: "conflict",
     latest,
@@ -197,10 +197,7 @@ function saveWithin(
     });
   }
   const [primary, ...others] = arranged.drafts;
-  let added = others;
-  if (first === undefined) {
-    added = [...arranged.drafts];
-  }
+  const added = first === undefined ? [...arranged.drafts] : others;
   // A split or join is one save. Its rows share the receipt time, and the
   // edited paragraph comes last so Write can resume there.
   words.push(

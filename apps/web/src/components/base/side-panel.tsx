@@ -49,14 +49,8 @@ function containDrawerFocus(event: KeyboardEvent<HTMLDialogElement>): void {
   );
   if (surface !== null && controls.length > 0) {
     const active = document.activeElement;
-    let index = -1;
-    if (active instanceof HTMLElement) {
-      index = controls.indexOf(active);
-    }
-    let offset = 1;
-    if (event.shiftKey) {
-      offset = -1;
-    }
+    const index = active instanceof HTMLElement ? controls.indexOf(active) : -1;
+    const offset = event.shiftKey ? -1 : 1;
     event.preventDefault();
     event.stopPropagation();
     controls.at((index + offset + controls.length) % controls.length)?.focus();
@@ -109,10 +103,7 @@ function SidePanel({
   const settling = useSettling();
   const panelId = useId();
   const closeId = `${panelId}-close`;
-  let closedBy: "any" | "closerequest" = "any";
-  if (wide) {
-    closedBy = "closerequest";
-  }
+  const closedBy: "any" | "closerequest" = wide ? "closerequest" : "any";
   const triggerRef = useRef<HTMLButtonElement>(null);
   const closeRef = useRef<HTMLButtonElement>(null);
   const focusOnChangeRef = useRef<"trigger" | "close" | undefined>(undefined);
@@ -212,10 +203,7 @@ function SidePanel({
     [onOpenChange, open],
   );
 
-  let icon: IconName = tabIcon ?? "sidebar";
-  if (side === "left") {
-    icon = "menu";
-  }
+  const icon: IconName = side === "left" ? "menu" : (tabIcon ?? "sidebar");
 
   const trigger = (
     <Button
@@ -235,15 +223,9 @@ function SidePanel({
       <Icon name={icon} size="panel" />
     </Button>
   );
-  let control = trigger;
-  if (triggerHost) {
-    control = createPortal(trigger, triggerHost);
-  }
+  const control = triggerHost ? createPortal(trigger, triggerHost) : trigger;
 
-  let Tag: "div" | "aside" = "div";
-  if (label !== undefined) {
-    Tag = "aside";
-  }
+  const Tag: "div" | "aside" = label === undefined ? "div" : "aside";
   return (
     <>
       {control}

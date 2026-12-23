@@ -80,10 +80,7 @@ function Grimoires({ browsing, found, query }: GrimoiresProps): JSX.Element {
   // A query that this field did not ask for comes from a link, such as the
   // site panel's, and replaces what the field holds.
   if (query !== shown) {
-    let kept: string | undefined;
-    if (query === asked) {
-      kept = draft;
-    }
+    const kept: string | undefined = query === asked ? draft : undefined;
     setField({ shown: query, asked: query, draft: kept });
   }
   const write = useCallback((text: string): void => {

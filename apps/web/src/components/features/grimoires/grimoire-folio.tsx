@@ -56,10 +56,7 @@ function PinnedPassages({
   readonly onPin: PinChanger;
   readonly onMove: ComponentProps<typeof PinnedSection>["onMove"];
 }): JSX.Element {
-  let empty: string | undefined;
-  if (hasPassages) {
-    empty = PINNED_COPY.none;
-  }
+  const empty: string | undefined = hasPassages ? PINNED_COPY.none : undefined;
   return (
     <ReorderGroup>
       <PinnedSection

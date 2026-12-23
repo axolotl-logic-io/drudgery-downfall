@@ -80,10 +80,8 @@ function eventFactsOf(
       scope = row.earnedQuestId;
       source = row.earnedSource;
     }
-    let questTimeZone: string | undefined;
-    if (scope !== null) {
-      questTimeZone = open.get(scope);
-    }
+    const questTimeZone: string | undefined =
+      scope === null ? undefined : open.get(scope);
     own.push({
       id,
       event,

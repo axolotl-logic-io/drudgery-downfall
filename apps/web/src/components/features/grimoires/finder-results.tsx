@@ -9,10 +9,10 @@ function FinderRow({
   readonly compact?: boolean;
   readonly children: ReactNode;
 }): JSX.Element {
-  let layout = "grid-cols-finder-row gap-x-3.5 gap-y-2 border-line/40 py-2.75";
-  if (compact === true) {
-    layout = "grid-cols-control-row gap-3 border-line/35 py-2.25";
-  }
+  const layout =
+    compact === true
+      ? "grid-cols-control-row gap-3 border-line/35 py-2.25"
+      : "grid-cols-finder-row gap-x-3.5 gap-y-2 border-line/40 py-2.75";
   return (
     <li
       className={mergeClasses(
@@ -29,10 +29,10 @@ function FinderLink({
   compact = false,
   ...props
 }: ComponentProps<typeof Link> & { readonly compact?: boolean }): JSX.Element {
-  let size = "inline-flex items-center text-finder-name leading-snug";
-  if (compact === true) {
-    size = "inline-block text-finder-name-compact leading-snug";
-  }
+  const size =
+    compact === true
+      ? "inline-block text-finder-name-compact leading-snug"
+      : "inline-flex items-center text-finder-name leading-snug";
   return (
     <Link
       {...props}

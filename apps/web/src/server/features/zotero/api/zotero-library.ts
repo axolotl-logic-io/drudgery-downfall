@@ -73,10 +73,10 @@ async function readCollections(key: ZoteroKey): Promise<ZoteroCollection[]> {
   });
   return objects.map((object) => {
     const collection = parsed(operation, COLLECTION_RESPONSE, object);
-    let parent: string | undefined;
-    if (typeof collection.data.parentCollection === "string") {
-      parent = collection.data.parentCollection;
-    }
+    const parent: string | undefined =
+      typeof collection.data.parentCollection === "string"
+        ? collection.data.parentCollection
+        : undefined;
     return {
       key: collection.key,
       name: collection.data.name,

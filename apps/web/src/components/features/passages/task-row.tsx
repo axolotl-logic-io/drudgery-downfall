@@ -84,10 +84,8 @@ function TaskActions({
       run({ kind: "split", id, texts: [...texts] }),
     [id, run],
   );
-  let heading: string | undefined;
-  if (taskNumber !== null) {
-    heading = PASSAGES_COPY.taskNumber(taskNumber);
-  }
+  const heading: string | undefined =
+    taskNumber === null ? undefined : PASSAGES_COPY.taskNumber(taskNumber);
   return (
     <>
       <ActionsMenu
@@ -183,10 +181,9 @@ function TaskRow({
     );
   }
   const isCard = layout === "cards";
-  let columns = "grid-cols-row-actions max-item-actions:grid-cols-1";
-  if (hasCheckbox) {
-    columns = "grid-cols-control-row max-item-actions:grid-cols-row-leading";
-  }
+  const columns = hasCheckbox
+    ? "grid-cols-control-row max-item-actions:grid-cols-row-leading"
+    : "grid-cols-row-actions max-item-actions:grid-cols-1";
   return (
     <ReorderableItem
       id={id}

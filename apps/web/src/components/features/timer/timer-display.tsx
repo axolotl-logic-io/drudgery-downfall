@@ -137,10 +137,7 @@ function DialFace({
   readonly phase: Extract<TimerPhase, { kind: "work" | "break" }>;
 }): JSX.Element {
   const giltId = useId();
-  let arc = "";
-  if (phase.kind === "break") {
-    arc = "stroke-accent";
-  }
+  const arc = phase.kind === "break" ? "stroke-accent" : "";
   return (
     <svg
       aria-hidden="true"
@@ -245,21 +242,16 @@ function TimerDisplay({
   readonly clock?: () => number;
 }): JSX.Element {
   const current = useAccountTimer();
-  let accountTimer: typeof current;
-  if (
+  const accountTimer: typeof current =
     shared === false &&
     current?.schedule !== undefined &&
     isSameSchedule(current.schedule, schedule)
-  ) {
-    accountTimer = current;
-  }
+      ? current
+      : undefined;
   const timer = useTimerNow(schedule, clock);
   const now = timer?.now;
   const phase = timer?.phase;
-  let soundTime = now;
-  if (current?.schedule !== undefined) {
-    soundTime = undefined;
-  }
+  const soundTime = current?.schedule === undefined ? now : undefined;
   useTimerSounds(schedule, soundTime, phase);
   const words = useSprintWords(
     accountTimer?.account,

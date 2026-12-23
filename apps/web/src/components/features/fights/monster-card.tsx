@@ -56,10 +56,8 @@ function CardAction({
   if (fightMonster === undefined) {
     return null;
   }
-  let description: string | undefined;
-  if (reason !== undefined) {
-    description = reasonId;
-  }
+  const description: string | undefined =
+    reason === undefined ? undefined : reasonId;
   return (
     <div className="mt-auto flex flex-col items-start gap-2 pt-3">
       <Button
@@ -96,17 +94,15 @@ function MonsterCard({
   readonly choose: ((monster: MonsterId) => void) | undefined;
   readonly busy: boolean;
 }): JSX.Element {
-  let fighting: FightInProgress | undefined;
-  if (fight?.monster.id === monster.id) {
-    fighting = fight;
-  }
+  const fighting: FightInProgress | undefined =
+    fight?.monster.id === monster.id ? fight : undefined;
   const { busy: fleeing, flee, headingRef } = useFlee(fighting);
-  let fightMonster: (() => void) | undefined;
-  if (choose !== undefined) {
-    fightMonster = (): void => {
-      choose(monster.id);
-    };
-  }
+  const fightMonster: (() => void) | undefined =
+    choose === undefined
+      ? undefined
+      : (): void => {
+          choose(monster.id);
+        };
   let label = FIGHTS_COPY.circle(monster.circle);
   let tone: "plain" | "health" = "plain";
   if (fighting !== undefined) {

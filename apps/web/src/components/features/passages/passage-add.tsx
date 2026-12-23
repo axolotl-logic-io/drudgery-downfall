@@ -92,10 +92,8 @@ function PassageAdd({
     [submit],
   );
   const field = PASSAGES_COPY.addTask;
-  let describedBy: string | undefined;
-  if (problem !== undefined) {
-    describedBy = problemId;
-  }
+  const describedBy: string | undefined =
+    problem === undefined ? undefined : problemId;
   return (
     <AddBox aria-label={field} onSubmit={submitEntry}>
       <AddBoxRow icon="plus" cadence={isTask}>

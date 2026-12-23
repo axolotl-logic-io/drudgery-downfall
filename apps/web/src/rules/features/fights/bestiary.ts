@@ -40,10 +40,10 @@ function bestiaryOf(
         };
       }
       const isLocked = monster.circle > circle;
-      let mastery: number | undefined;
-      if (!isLocked || slain !== undefined) {
-        mastery = Math.min(MASTERY_SLAYINGS, slain?.count ?? 0);
-      }
+      const mastery: number | undefined =
+        !isLocked || slain !== undefined
+          ? Math.min(MASTERY_SLAYINGS, slain?.count ?? 0)
+          : undefined;
       return { monster, locked: isLocked, slayings: slain, mastery };
     }),
   };

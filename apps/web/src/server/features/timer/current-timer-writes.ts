@@ -83,10 +83,7 @@ async function startCurrentTimer(
     }
     const { timer: previous, savedRevision } = read;
     const now = clock();
-    let startMs = now;
-    if (isGlobal) {
-      startMs = GLOBAL_START_MS;
-    }
+    const startMs = isGlobal ? GLOBAL_START_MS : now;
     const history = changeFollowedTimer(
       previous.history,
       { ...durations, startMs },

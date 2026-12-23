@@ -156,10 +156,10 @@ async function readInvitationLink(
   if (row === undefined) {
     return undefined;
   }
-  let invitedBy: string | undefined;
-  if (row.inviterEmail !== null) {
-    invitedBy = displayName(row.inviterName, row.inviterEmail);
-  }
+  const invitedBy: string | undefined =
+    row.inviterEmail === null
+      ? undefined
+      : displayName(row.inviterName, row.inviterEmail);
   return {
     questId: row.questId,
     grimoireName: row.grimoireName,

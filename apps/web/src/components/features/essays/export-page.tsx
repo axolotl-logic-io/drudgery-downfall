@@ -68,10 +68,7 @@ function ExportPage({ essay }: { readonly essay: EssayExport }): JSX.Element {
     [essay, headings],
   );
   const isCopy = format === "plain" || format === "rich";
-  let extension: "md" | "docx" = "md";
-  if (format === "word") {
-    extension = "docx";
-  }
+  const extension: "md" | "docx" = format === "word" ? "docx" : "md";
   const filename = exportFilename(essay.title, extension);
   let action: string = COPY.copy;
   if (!isCopy) {

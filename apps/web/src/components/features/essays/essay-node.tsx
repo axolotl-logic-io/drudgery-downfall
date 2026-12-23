@@ -83,10 +83,9 @@ function EssayNode({
     size = COPY.wordCount(count);
     sizeLabel = COPY.words(count);
   }
-  let chevron: "chevron-right" | "chevron-down" = "chevron-right";
-  if (!folded) {
-    chevron = "chevron-down";
-  }
+  const chevron: "chevron-right" | "chevron-down" = folded
+    ? "chevron-right"
+    : "chevron-down";
   return (
     <ReorderableItem
       id={node.id}

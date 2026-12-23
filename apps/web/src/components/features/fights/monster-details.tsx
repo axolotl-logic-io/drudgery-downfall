@@ -79,10 +79,9 @@ function MonsterStats({
   readonly monster: Monster;
   readonly children?: ReactNode;
 }): JSX.Element {
-  let pointsIcon: "heart" | "feather" = "heart";
-  if (FIGHTS_COPY.isWeakToWords(monster)) {
-    pointsIcon = "feather";
-  }
+  const pointsIcon: "heart" | "feather" = FIGHTS_COPY.isWeakToWords(monster)
+    ? "feather"
+    : "heart";
   return (
     <div className="flex flex-wrap gap-x-3 gap-y-0.5">
       <FightStat className="w-full" icon="crosshair" tone="foreground">

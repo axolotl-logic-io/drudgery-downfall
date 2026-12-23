@@ -25,10 +25,7 @@ function ProblemPanel({
   readonly settling?: "" | undefined;
   readonly children?: ReactNode;
 }): JSX.Element {
-  let role: "alert" | undefined;
-  if (announce === true) {
-    role = "alert";
-  }
+  const role: "alert" | undefined = announce === true ? "alert" : undefined;
   return (
     <Panel emphasis="feature" flush={flush} data-settling={settling}>
       <Stack align="start" gap={4}>

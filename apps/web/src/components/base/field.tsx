@@ -206,10 +206,8 @@ export function SelectControl({
     options.find((option) => option.value === defaultValue) ??
     options.find((option) => option.disabled !== true) ??
     null;
-  let selection: SelectOption | null | undefined;
-  if (value !== undefined) {
-    selection = selected;
-  }
+  const selection: SelectOption | null | undefined =
+    value === undefined ? undefined : selected;
   return (
     <Combobox.Root
       items={options}

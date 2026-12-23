@@ -37,10 +37,10 @@ function useOutlineFolds(key: string): OutlineFolds {
   const [chosen, setChosen] = useState<ReadonlySet<string> | undefined>(
     undefined,
   );
-  let folds = chosen ?? NO_FOLDS;
-  if (chosen === undefined && isHydrated) {
-    folds = preferences.decode(preferences.snapshot(key));
-  }
+  const folds =
+    chosen === undefined && isHydrated
+      ? preferences.decode(preferences.snapshot(key))
+      : (chosen ?? NO_FOLDS);
   // A save opens its section when it ends, by when the folds may have changed.
   const latestRef = useRef(folds);
   useLayoutEffect(() => {

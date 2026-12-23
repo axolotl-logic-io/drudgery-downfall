@@ -26,10 +26,10 @@ function EssayWordGoalField({
     setValue(event.currentTarget.value);
   }, []);
   const { data: wordGoal } = ESSAY_WORD_GOAL.safeParse(value);
-  let preview = "";
-  if (wordGoal !== undefined && wordGoal !== null) {
-    preview = ESSAY_COPY.paragraphGoalPreview(paragraphGoal(wordGoal));
-  }
+  const preview =
+    wordGoal !== undefined && wordGoal !== null
+      ? ESSAY_COPY.paragraphGoalPreview(paragraphGoal(wordGoal))
+      : "";
   return (
     <div className="grid gap-1">
       <TextField

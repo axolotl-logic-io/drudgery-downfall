@@ -90,10 +90,7 @@ function removeOrRestore(
   ) {
     return { result: { kind: "unavailable" } };
   }
-  let kind: "remove" | "restore" = "remove";
-  if (removal === null) {
-    kind = "restore";
-  }
+  const kind: "remove" | "restore" = removal === null ? "restore" : "remove";
   const words = [node, ...outlineBranch(children, node.id)].flatMap((each) => {
     if (each.kind !== "paragraph") {
       return [];

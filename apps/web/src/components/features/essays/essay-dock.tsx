@@ -17,10 +17,7 @@ function EssayDock({
   readonly paragraph?: boolean;
   readonly children: ReactNode;
 }): JSX.Element {
-  let layout = OUTLINE_DOCK;
-  if (paragraph === true) {
-    layout = PARAGRAPH_DOCK;
-  }
+  const layout = paragraph === true ? PARAGRAPH_DOCK : OUTLINE_DOCK;
   return (
     <fieldset className={mergeClasses(DOCK_LAYOUT, layout)} data-essay-dock="">
       <legend className="sr-only">{label}</legend>

@@ -62,10 +62,7 @@ function isSameCadence(a: Recurrence, b: Recurrence): boolean {
 
 // The inverse that makes the change again once inverse has reversed it.
 function flipped(inverse: Inverse): Inverse {
-  let redo: Inverse["redo"];
-  if (inverse.redo !== true) {
-    redo = true;
-  }
+  const redo: Inverse["redo"] = inverse.redo === true ? undefined : true;
   return {
     ...inverse,
     redo,

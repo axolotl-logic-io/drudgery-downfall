@@ -65,10 +65,8 @@ function ContinueForm({
       nameRef.current?.focus();
     }
   }, [state]);
-  let error: string | undefined;
-  if (state.kind === "invalid") {
-    error = state.message;
-  }
+  const error: string | undefined =
+    state.kind === "invalid" ? state.message : undefined;
   return (
     <Stack as="form" {...form} gap={4}>
       <input name="token" type="hidden" value={token} />

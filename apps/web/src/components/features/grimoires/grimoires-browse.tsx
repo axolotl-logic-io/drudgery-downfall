@@ -105,14 +105,14 @@ function GrimoiresBrowse({
   const listed = entries.filter(
     ({ quest }) => showDeleted || quest.status !== "deleted",
   );
-  let emptyText: string | undefined;
-  if (listed.some(({ quest }) => quest.status === "active")) {
-    emptyText = GRIMOIRES_PAGE_COPY.emptyPins;
-  }
-  let deletedLabel: string = GRIMOIRES_PAGE_COPY.showDeleted;
-  if (showDeleted) {
-    deletedLabel = GRIMOIRES_PAGE_COPY.hideDeleted;
-  }
+  const emptyText: string | undefined = listed.some(
+    ({ quest }) => quest.status === "active",
+  )
+    ? GRIMOIRES_PAGE_COPY.emptyPins
+    : undefined;
+  const deletedLabel: string = showDeleted
+    ? GRIMOIRES_PAGE_COPY.hideDeleted
+    : GRIMOIRES_PAGE_COPY.showDeleted;
   return (
     <>
       <PinnedSection

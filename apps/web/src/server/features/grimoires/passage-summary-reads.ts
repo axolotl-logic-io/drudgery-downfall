@@ -166,14 +166,15 @@ function toFolio(
     })
     .sort((left, right) => left.position - right.position)
     .map(({ pin }) => pin);
-  let tallies: TallyGrimoire | undefined;
-  if (saved.some(({ type }) => type === "tally")) {
-    tallies = {
-      quest: { id: questId, name },
-      today: row.today,
-      tallies: toTallies(row.tallies),
-    };
-  }
+  const tallies: TallyGrimoire | undefined = saved.some(
+    ({ type }) => type === "tally",
+  )
+    ? {
+        quest: { id: questId, name },
+        today: row.today,
+        tallies: toTallies(row.tallies),
+      }
+    : undefined;
   return { passages: summaries, pins, tallies };
 }
 

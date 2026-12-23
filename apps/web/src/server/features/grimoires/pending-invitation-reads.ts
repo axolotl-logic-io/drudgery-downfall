@@ -57,10 +57,10 @@ function toPendingGrimoires(
   const column = rows.find(({ pending }) => pending !== null)?.pending ?? [];
   return PENDING.parse(column).map(
     ({ inviterName, inviterEmail, ...invitation }) => {
-      let invitedBy: string | undefined;
-      if (inviterEmail !== null) {
-        invitedBy = displayName(inviterName, inviterEmail);
-      }
+      const invitedBy: string | undefined =
+        inviterEmail === null
+          ? undefined
+          : displayName(inviterName, inviterEmail);
       return { ...invitation, invitedBy };
     },
   );

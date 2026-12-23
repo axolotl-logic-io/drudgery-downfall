@@ -42,10 +42,9 @@ function useTimerSync(
         reportAsyncEventFailure(refresh());
       }
     }
-    let intervalMs = IDLE_SYNC_INTERVAL_MS;
-    if (shouldPollQuickly) {
-      intervalMs = SYNC_INTERVAL_MS;
-    }
+    const intervalMs = shouldPollQuickly
+      ? SYNC_INTERVAL_MS
+      : IDLE_SYNC_INTERVAL_MS;
     const interval = setInterval(sync, intervalMs);
     document.addEventListener("visibilitychange", sync);
     globalThis.addEventListener("focus", sync);

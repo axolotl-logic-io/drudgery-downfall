@@ -66,10 +66,10 @@ const LISTS: SQL<unknown> = jsonRows(
 // lists of those that are Active or the current one.
 function moveQuery(user: UserId, current?: GrimoireId): SQL {
   const active = sql`${quests.status} = 'active'`;
-  let offered = active;
-  if (current !== undefined) {
-    offered = sql`${active} or ${quests.id} = ${current}`;
-  }
+  const offered =
+    current === undefined
+      ? active
+      : sql`${active} or ${quests.id} = ${current}`;
   return sql`${new QueryBuilder()
     .select(
       namedColumns({

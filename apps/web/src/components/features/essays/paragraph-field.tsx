@@ -86,10 +86,8 @@ function dropRange(field: HTMLDivElement, x: number, y: number): Range {
     return range;
   }
   const { offsetNode: node, offset } = point;
-  let element: Element | null = node.parentElement;
-  if (node instanceof Element) {
-    element = node;
-  }
+  const element: Element | null =
+    node instanceof Element ? node : node.parentElement;
   const chip = element?.closest("[data-marker]");
   if (chip !== undefined && chip !== null && field.contains(chip)) {
     range.setStartAfter(chip);

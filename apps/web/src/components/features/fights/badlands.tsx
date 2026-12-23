@@ -50,10 +50,8 @@ function Badlands({ view }: { readonly view: BadlandsView }): JSX.Element {
     },
     [report, start],
   );
-  let fightChoice: typeof choose | undefined;
-  if (fight === undefined && blockers.length === 0) {
-    fightChoice = choose;
-  }
+  const fightChoice: typeof choose | undefined =
+    fight === undefined && blockers.length === 0 ? choose : undefined;
   return (
     <Stack className="@container" gap={4}>
       {fight !== undefined && (
@@ -73,10 +71,10 @@ function Badlands({ view }: { readonly view: BadlandsView }): JSX.Element {
         className="grid grid-cols-badlands-monsters gap-4"
       >
         {withinReach.map((row) => {
-          let reason: string | undefined;
-          if (fightChoice !== undefined && !canHit(row.monster, work)) {
-            reason = FIGHTS_COPY.requiredWork(row.monster);
-          }
+          const reason: string | undefined =
+            fightChoice !== undefined && !canHit(row.monster, work)
+              ? FIGHTS_COPY.requiredWork(row.monster)
+              : undefined;
           return (
             <MonsterCard
               busy={busy}

@@ -76,19 +76,15 @@ function useParagraphContext(
 ): ParagraphContext {
   const [context, setContext] = useState<ContextMode | undefined>(undefined);
   const [sheet, setSheet] = useState(false);
-  let previous: ParagraphView | undefined;
-  if (index > 0) {
-    previous = paragraphs.at(index - 1);
-  }
+  const previous: ParagraphView | undefined =
+    index > 0 ? paragraphs.at(index - 1) : undefined;
   let afterIndex = index;
   if (current !== undefined) {
     afterIndex += 1;
   }
   const next = paragraphs.at(afterIndex);
-  let mode = context ?? "none";
-  if (context === undefined && isHydrated) {
-    mode = readContext();
-  }
+  const mode =
+    context === undefined && isHydrated ? readContext() : (context ?? "none");
 
   const selectContext = useCallback((choice: ContextMode): void => {
     setContext(choice);

@@ -18,10 +18,7 @@ function minutesLabel(minutes: number): string {
 }
 
 function sprintWords(words: number): string {
-  let unit = "words";
-  if (Math.abs(words) === 1) {
-    unit = "word";
-  }
+  const unit = Math.abs(words) === 1 ? "word" : "words";
   return `${signedWords(words)} ${unit}`;
 }
 

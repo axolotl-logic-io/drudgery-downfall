@@ -90,10 +90,8 @@ function NamedPassageForm({
     },
     [onMade, grimoireId, router, kind, notify],
   );
-  let label: string = PASSAGES_COPY.fields.name;
-  if (kind === "essay") {
-    label = ESSAY_COPY.title;
-  }
+  const label: string =
+    kind === "essay" ? ESSAY_COPY.title : PASSAGES_COPY.fields.name;
   const submitNewPassage = useCallback(
     (event: SubmitEvent<HTMLFormElement>): void => {
       reportAsyncEventFailure(make(event));

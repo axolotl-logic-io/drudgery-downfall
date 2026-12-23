@@ -154,25 +154,27 @@ function EssayNotes({
       </NoteEntry>
     );
   }
-  let top = (
-    <Button
-      variant="secondary"
-      icon="plus"
-      className="justify-center"
-      data-note={ADD}
-      disabled={busy}
-      onClick={add}
-    >
-      {COPY.add}
-    </Button>
-  );
-  if (editor === "new") {
-    top = form("");
-  }
-  let list = <p className="text-muted">{COPY.empty}</p>;
-  if (notes.length > 0) {
-    list = <NoteList aria-label={COPY.heading}>{notes.map(row)}</NoteList>;
-  }
+  const top =
+    editor === "new" ? (
+      form("")
+    ) : (
+      <Button
+        variant="secondary"
+        icon="plus"
+        className="justify-center"
+        data-note={ADD}
+        disabled={busy}
+        onClick={add}
+      >
+        {COPY.add}
+      </Button>
+    );
+  const list =
+    notes.length > 0 ? (
+      <NoteList aria-label={COPY.heading}>{notes.map(row)}</NoteList>
+    ) : (
+      <p className="text-muted">{COPY.empty}</p>
+    );
   return (
     <div className="grid min-w-0 gap-4" ref={rootRef}>
       {top}

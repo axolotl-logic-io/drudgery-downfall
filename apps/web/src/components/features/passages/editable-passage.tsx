@@ -49,10 +49,7 @@ function PassageTasks(props: PassageProps): JSX.Element {
   const changes = usePassageChanges(questId);
   const { runOn, busy } = changes;
   const tallyCardOf = useTallyCards(questId, tallies, busy);
-  let fallback: RefObject<HTMLElement | null> = fieldRef;
-  if (isCard) {
-    fallback = addRef;
-  }
+  const fallback: RefObject<HTMLElement | null> = isCard ? addRef : fieldRef;
   const { show: showMove, dialog: moveDialog } = useItemMove({
     questId,
     list,
@@ -77,14 +74,8 @@ function PassageTasks(props: PassageProps): JSX.Element {
   const closeItemDialog = useCallback((): void => {
     setItemDialog(undefined);
   }, []);
-  let match = "";
-  if (props.view === "matches") {
-    match = props.query;
-  }
-  let layout: "rows" | "cards" = "rows";
-  if (type === "tally") {
-    layout = "cards";
-  }
+  const match = props.view === "matches" ? props.query : "";
+  const layout: "rows" | "cards" = type === "tally" ? "cards" : "rows";
   const row = useCallback(
     (item: Task): JSX.Element => (
       <TaskRow
@@ -223,10 +214,10 @@ function EditablePassage(props: PassageProps): JSX.Element {
   if (props.view !== "page") {
     return <PassageTasks {...props} />;
   }
-  let count = contents.length;
-  if (list.type === "task") {
-    count = contents.filter(({ checkedOff }) => !checkedOff).length;
-  }
+  const count =
+    list.type === "task"
+      ? contents.filter(({ checkedOff }) => !checkedOff).length
+      : contents.length;
   return (
     <PageWorkspace inset="quest">
       <PassageHeader

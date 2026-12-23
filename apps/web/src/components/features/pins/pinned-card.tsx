@@ -84,14 +84,14 @@ function PinnedCard<Id extends string>({
   readonly children: ReactNode;
 }): JSX.Element {
   const headingId = useId();
-  let title = <span className={TITLE}>{name}</span>;
-  if (href !== undefined) {
-    title = (
+  const title =
+    href === undefined ? (
+      <span className={TITLE}>{name}</span>
+    ) : (
       <Link href={href} className={mergeClasses(TITLE, "hover:underline")}>
         {name}
       </Link>
     );
-  }
   return (
     <Card
       aria-labelledby={headingId}

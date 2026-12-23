@@ -31,10 +31,8 @@ export function TimeZoneForm({
     IDLE,
     saveFailed,
   );
-  let error: string | undefined;
-  if (state.kind === "invalid") {
-    error = state.message;
-  }
+  const error: string | undefined =
+    state.kind === "invalid" ? state.message : undefined;
   const notify = useNotification();
   const notifiedRef = useRef<FormState>(undefined);
   useEffect(() => {

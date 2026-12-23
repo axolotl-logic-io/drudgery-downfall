@@ -86,10 +86,7 @@ async function addPassage(
     return "missing";
   }
   const isEssay = type === "essay";
-  let essayWordGoal: number | null = null;
-  if (isEssay) {
-    essayWordGoal = wordGoal ?? null;
-  }
+  const essayWordGoal: number | null = isEssay ? (wordGoal ?? null) : null;
   const { rows } = await tx.execute<{
     conflict: NameConflict | null;
     passage: unknown;
@@ -157,10 +154,7 @@ async function changePassage(
   const { name, type } = settings;
   const isChangingGrimoire = destination !== questId;
   const move = { source: questId, destination };
-  let kinds = sql`('task', 'tally')`;
-  if (type === "essay") {
-    kinds = sql`('essay')`;
-  }
+  const kinds = type === "essay" ? sql`('essay')` : sql`('task', 'tally')`;
   const relocating = sql`(
     select id from lists
     where id = ${listId} and type in ${kinds}

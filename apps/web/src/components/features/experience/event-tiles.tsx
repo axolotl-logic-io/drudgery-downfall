@@ -30,13 +30,13 @@ function EventTile({
   readonly standing: EventStanding;
 }): JSX.Element {
   const { event, counts, experience } = standing;
-  let hint: string = EXPERIENCE_COPY.untriedSlaying;
-  if (counts === 0 && event !== "slaying") {
-    hint = EXPERIENCE_COPY.untried(
-      EXPERIENCE_COPY.firstSteps[event],
-      EVENT_KIND_WEIGHTS[event],
-    );
-  }
+  const hint: string =
+    counts === 0 && event !== "slaying"
+      ? EXPERIENCE_COPY.untried(
+          EXPERIENCE_COPY.firstSteps[event],
+          EVENT_KIND_WEIGHTS[event],
+        )
+      : EXPERIENCE_COPY.untriedSlaying;
   return (
     <li
       className="group/event grid grid-cols-event items-center gap-x-3 rounded-box border-2 border-line/40 bg-field px-3 py-2.5 data-untried:border-dashed data-untried:border-line/60 data-untried:bg-transparent sm:gap-y-2 sm:p-3.5"

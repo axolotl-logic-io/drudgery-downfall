@@ -187,10 +187,8 @@ function useParagraphDraft(
         noteSavedWords();
         const { destination } = request;
         if (destination?.kind === "previous" || destination?.kind === "next") {
-          let id = result.next;
-          if (destination.kind === "previous") {
-            id = result.previous;
-          }
+          const id =
+            destination.kind === "previous" ? result.previous : result.next;
           if (id !== undefined) {
             open(id);
             return;

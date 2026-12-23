@@ -47,10 +47,7 @@ function SyncBar({
       request(() => syncZoteroPassageAction(questId, list.id)),
     );
   }, [list.id, questId, request]);
-  let label: string = COPY.sync;
-  if (syncing) {
-    label = COPY.syncing;
-  }
+  const label: string = syncing ? COPY.syncing : COPY.sync;
   return (
     <div className="flex flex-wrap items-center gap-3">
       {owner === true && (
@@ -78,10 +75,10 @@ function PassageNotices({
   readonly owner: boolean;
 }): JSX.Element {
   const { unavailable, lastSync, list } = zotero;
-  let summary: string = COPY.synced;
-  if (lastSync.kind === "failed") {
-    summary = `${COPY.failed} ${ZOTERO_COPY.problems[lastSync.problem]}`;
-  }
+  const summary: string =
+    lastSync.kind === "failed"
+      ? `${COPY.failed} ${ZOTERO_COPY.problems[lastSync.problem]}`
+      : COPY.synced;
   const reconnect =
     owner &&
     (unavailable === "access-ended" || unavailable === "other-account");
@@ -129,10 +126,7 @@ function ZoteroPassagePage({
   );
   const { open } = splitReferences(references);
   const { empty: ownerEmpty, emptyShared } = COPY;
-  let empty: string = emptyShared;
-  if (owner) {
-    empty = ownerEmpty;
-  }
+  const empty: string = owner ? ownerEmpty : emptyShared;
   return (
     <PageWorkspace inset="quest" gap={4} className="list-page">
       <PassageHeader

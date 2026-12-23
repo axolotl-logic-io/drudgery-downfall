@@ -172,10 +172,9 @@ function daysColumn(today: SQL<string>): SQL<unknown> {
 // midnight.
 function essayContentColumn(user: UserId, isCiting: boolean): SQL<unknown> {
   const today = dateInTimeZone(databaseInstant(), sql`${users.timeZone}`);
-  let collections = sql<unknown>`'[]'::json`;
-  if (isCiting) {
-    collections = citationCollectionsColumn(user);
-  }
+  const collections = isCiting
+    ? citationCollectionsColumn(user)
+    : sql<unknown>`'[]'::json`;
   return jsonObject({
     wordGoal: passages.essayWordGoal,
     today: sql`${today}::text`,

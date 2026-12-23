@@ -96,10 +96,7 @@ function ReorderableList({
   function report(saving: Promise<boolean>, saved: string): void {
     saving
       .then((ok) => {
-        let message = REORDER_COPY.failed;
-        if (ok) {
-          message = saved;
-        }
+        const message = ok ? saved : REORDER_COPY.failed;
         setAnnouncement(message);
       })
       .catch(() => {
@@ -159,10 +156,8 @@ function ReorderableList({
   }
   function drop(point: Point): void {
     const { current } = activeRef;
-    let across: Crossing | undefined;
-    if (current !== undefined) {
-      across = crossing(current.id, point);
-    }
+    const across: Crossing | undefined =
+      current === undefined ? undefined : crossing(current.id, point);
     if (current !== undefined && across !== undefined) {
       transfer(current.id, across.zone, across.drop.target);
     } else if (current !== undefined) {
@@ -212,10 +207,10 @@ function ReorderableList({
   }
 
   // A row of another list in the group, dragged over this one.
-  let shown = drag;
-  if (zoneKey !== undefined && group?.over?.zone === zoneKey) {
-    shown = { id: group.over.dragged, destination: group.over.drop };
-  }
+  const shown =
+    zoneKey !== undefined && group?.over?.zone === zoneKey
+      ? { id: group.over.dragged, destination: group.over.drop }
+      : drag;
   let context: Reorder | undefined;
   if (onMove !== undefined || tree !== undefined) {
     context = {

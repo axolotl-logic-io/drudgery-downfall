@@ -56,12 +56,11 @@ function SettingsForm({
 }): JSX.Element {
   const isEssay = "essay" in settings;
   const isZotero = "zotero" in settings;
-  let action:
+  const action:
     | typeof savePassageAction
-    | typeof saveZoteroPassageSettingsAction = savePassageAction;
-  if (isZotero) {
-    action = saveZoteroPassageSettingsAction;
-  }
+    | typeof saveZoteroPassageSettingsAction = isZotero
+    ? saveZoteroPassageSettingsAction
+    : savePassageAction;
   const save = useCallback(
     async (_previous: FormState, sent: FormData): Promise<FormState> => {
       const result: FormState = await action({}, sent);
@@ -94,10 +93,8 @@ function SettingsForm({
     name = settings.title;
     nameLabel = ESSAY_COPY.title;
     nameLimit = PASSAGE_WORD_MAX;
-    let initialGoal = "";
-    if (settings.wordGoal !== null) {
-      initialGoal = String(settings.wordGoal);
-    }
+    const initialGoal =
+      settings.wordGoal === null ? "" : String(settings.wordGoal);
     fields = (
       <>
         <input type="hidden" name="type" value="essay" />
@@ -192,10 +189,9 @@ function PassageSettings(settings: Settings): JSX.Element {
     setOpen(false);
   }, [notify]);
   const isEssay = "essay" in settings;
-  let closeLabel: string = PASSAGES_COPY.closeSettings;
-  if (isEssay) {
-    closeLabel = ESSAY_COPY.close;
-  }
+  const closeLabel: string = isEssay
+    ? ESSAY_COPY.close
+    : PASSAGES_COPY.closeSettings;
   return (
     <FormDialog
       title={PASSAGES_COPY.settings}

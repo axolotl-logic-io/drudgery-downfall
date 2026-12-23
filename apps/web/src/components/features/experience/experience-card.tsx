@@ -38,10 +38,7 @@ function CircleProgress({
   readonly experience: Experience;
   readonly compact?: boolean;
 }): JSX.Element {
-  let size = "mt-2 h-3.5";
-  if (compact === true) {
-    size = "h-2.5";
-  }
+  const size = compact === true ? "h-2.5" : "mt-2 h-3.5";
   const { circle, circleStart, nextCircleStart } = experience;
   return (
     <ProgressBar

@@ -63,10 +63,7 @@ function PageError({
     hasTrailHeading,
     hasTrailHeadingOnServer,
   );
-  let headingLevel: "h1" | "h2" = "h1";
-  if (banded) {
-    headingLevel = "h2";
-  }
+  const headingLevel: "h1" | "h2" = banded ? "h2" : "h1";
   const errorCase = readAppErrorCase(error.digest);
   let message = userMessage(errorCase);
   if (errorCase === "unknown") {

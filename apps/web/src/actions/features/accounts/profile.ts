@@ -24,10 +24,10 @@ async function setNameAction(
   }
   const check = checkUserName(form.data.name);
   if (check.kind !== "valid") {
-    let message: string = ACCOUNT_COPY.nameRequired;
-    if (check.kind === "refused") {
-      message = ACCOUNT_COPY.nameProblems[check.problem];
-    }
+    const message: string =
+      check.kind === "refused"
+        ? ACCOUNT_COPY.nameProblems[check.problem]
+        : ACCOUNT_COPY.nameRequired;
     return { kind: "invalid", message };
   }
   await saveUserName(user.id, check.name);

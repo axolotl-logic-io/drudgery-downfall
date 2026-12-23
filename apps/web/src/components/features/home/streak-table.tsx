@@ -238,10 +238,9 @@ function StreakTable({
   const { report } = changes;
   const onMark = useCallback(
     (change: Mark): void => {
-      let savedStatus: string = PASSAGES_COPY.unchecked;
-      if (change.done) {
-        savedStatus = PASSAGES_COPY.checkedOff;
-      }
+      const savedStatus: string = change.done
+        ? PASSAGES_COPY.checkedOff
+        : PASSAGES_COPY.unchecked;
       start(change, {
         savedStatus,
         show: () => {

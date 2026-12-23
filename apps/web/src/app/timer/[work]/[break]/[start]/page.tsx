@@ -28,10 +28,12 @@ export default async function GlobalTimerPage({
   const query = await searchParams;
   const theme = parseTimerTheme(query[TIMER_THEME_PARAM]);
   const timerOnly = isTimerFocus(query[TIMER_MODE_PARAM]);
-  let display = <InvalidTimer />;
-  if (schedule !== undefined) {
-    display = <TimerDisplay schedule={schedule} />;
-  }
+  const display =
+    schedule === undefined ? (
+      <InvalidTimer />
+    ) : (
+      <TimerDisplay schedule={schedule} />
+    );
   return (
     <>
       <TimerLayout running={schedule !== undefined} focus={timerOnly}>

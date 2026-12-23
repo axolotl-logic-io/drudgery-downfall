@@ -115,10 +115,7 @@ function PersonRow({
   readonly busy: boolean;
   readonly onRemove: (person: GrimoirePerson) => void;
 }): JSX.Element {
-  let tone: "filled" | "pending" = "filled";
-  if (role === "invited") {
-    tone = "pending";
-  }
+  const tone: "filled" | "pending" = role === "invited" ? "pending" : "filled";
   let name = person.displayName;
   if (person.id === viewer) {
     name = GRIMOIRE_MEMBERS_COPY.you(name);

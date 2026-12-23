@@ -63,10 +63,7 @@ function SiteLinks({
   readonly signedIn: boolean;
   readonly quickAdd?: ReactNode;
 }): JSX.Element {
-  let reader: PanelPage["opens"] = "signed-out";
-  if (signedIn) {
-    reader = "signed-in";
-  }
+  const reader: PanelPage["opens"] = signedIn ? "signed-in" : "signed-out";
   function isShown({ opens }: PanelPage): boolean {
     return opens === "anyone" || opens === reader;
   }

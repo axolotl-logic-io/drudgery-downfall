@@ -12,10 +12,9 @@ import { sharedTimerPath } from "@/util/features/timer/shared-timer-path.ts";
 // and follow the account's timer.
 function CopyTimerUrl({ account }: { readonly account: UserId }): JSX.Element {
   const hydrated = useIsHydrated();
-  let url = "";
-  if (hydrated) {
-    url = new URL(sharedTimerPath(account), globalThis.location.origin).href;
-  }
+  const url = hydrated
+    ? new URL(sharedTimerPath(account), globalThis.location.origin).href
+    : "";
   const { copy } = useCopyUrl(url, TIMER_COPY.copyTimerUrlFailed(url));
   return (
     <Button variant="row" icon="link" disabled={url === ""} onClick={copy}>

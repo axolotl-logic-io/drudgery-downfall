@@ -57,10 +57,8 @@ async function readSprintChanges(
   since: number,
 ): Promise<SprintChanges> {
   "use cache";
-  let isChosen = sql``;
-  if (questId !== undefined) {
-    isChosen = sql`and ${quests.id} = ${questId}`;
-  }
+  const isChosen =
+    questId === undefined ? sql`` : sql`and ${quests.id} = ${questId}`;
   const { rows } = await getDb().execute(sql`
     with open_quest as materialized (
       select ${quests.id}, ${users.timeZone}

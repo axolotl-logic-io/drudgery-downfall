@@ -114,10 +114,7 @@ function TallyCard({
   );
   if (open !== undefined) {
     const { label, submit } = AMOUNT_FORMS[open.form];
-    let initial = "";
-    if (open.form === "setToday") {
-      initial = plainAmount(todayTotal);
-    }
+    const initial = open.form === "setToday" ? plainAmount(todayTotal) : "";
     controls = (
       <TallyAmountForm
         label={label(tally.text)}

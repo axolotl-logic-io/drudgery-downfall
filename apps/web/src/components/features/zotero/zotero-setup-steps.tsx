@@ -30,10 +30,7 @@ function SetupStep({
   readonly title: ReactNode;
   readonly children?: ReactNode;
 }): JSX.Element {
-  let mark: string = numeral;
-  if (state === "done") {
-    mark = "✓";
-  }
+  const mark: string = state === "done" ? "✓" : numeral;
   return (
     <li
       className="group/setup-step relative grid grid-cols-row-leading gap-x-2.5 pb-3 not-last:after:absolute not-last:after:start-2.75 not-last:after:top-5.5 not-last:after:bottom-1 not-last:after:w-px not-last:after:bg-line/30"

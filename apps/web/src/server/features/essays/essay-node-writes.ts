@@ -143,10 +143,10 @@ function nodeWrites(
   { added, changed = [] }: NodeChanges,
 ): EssaySave & { readonly rows: readonly StoredNode[] } {
   const { parentId = null, after, nodes = [] } = added ?? {};
-  let index = rows.length;
-  if (after !== undefined) {
-    index = rows.findIndex(({ id }) => id === after) + 1;
-  }
+  const index =
+    after === undefined
+      ? rows.length
+      : rows.findIndex(({ id }) => id === after) + 1;
   const last = rows.findLast((each) => each.parentId === parentId);
   const next = rows.slice(index).find((each) => each.parentId === parentId);
   const position = next?.position ?? (last?.position ?? -1) + 1;
@@ -188,10 +188,7 @@ function nodeWrites(
     );
   }
   const inserted = nodes.map((node, offset): StoredNode => {
-    let savedBy: UserId | null = null;
-    if (node.kind === "paragraph") {
-      savedBy = user;
-    }
+    const savedBy: UserId | null = node.kind === "paragraph" ? user : null;
     return {
       ...node,
       parentId,
@@ -206,10 +203,8 @@ function nodeWrites(
     queries.push(
       tx.insert(outlineNodes).values(
         inserted.map((node): typeof outlineNodes.$inferInsert => {
-          let kind: Row["kind"] = "topic";
-          if (node.kind === "paragraph") {
-            kind = "paragraph";
-          }
+          const kind: Row["kind"] =
+            node.kind === "paragraph" ? "paragraph" : "topic";
           return { ...node, kind, essayId, createdAt: at };
         }),
       ),

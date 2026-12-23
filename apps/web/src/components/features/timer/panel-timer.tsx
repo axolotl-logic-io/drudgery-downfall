@@ -34,10 +34,8 @@ function TimerSettings({
   const start = useCallback((): void => {
     onStart({ ...durations, startMs: clock() });
   }, [durations, clock, onStart]);
-  let label: string = TIMER_COPY.start;
-  if (schedule !== undefined) {
-    label = TIMER_COPY.startAgain;
-  }
+  const label: string =
+    schedule === undefined ? TIMER_COPY.start : TIMER_COPY.startAgain;
   return (
     <Stack gap={3}>
       <div className="grid gap-4">

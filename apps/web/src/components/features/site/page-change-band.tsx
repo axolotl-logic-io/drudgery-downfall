@@ -86,10 +86,8 @@ function PageChangeBand({
   );
   // The animation runs for both; only a page change marks the band busy
   // and says so, since what else is loading says so itself.
-  let animating: "" | undefined;
-  if (changingPage || loadingElsewhere) {
-    animating = "";
-  }
+  const animating: "" | undefined =
+    changingPage || loadingElsewhere ? "" : undefined;
 
   return (
     <>

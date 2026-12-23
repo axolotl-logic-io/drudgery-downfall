@@ -228,10 +228,10 @@ async function inviteToGrimoire(
     return { kind: "limited" };
   }
   expireReads({ accounts: [inviteeId], quests: [questId] });
-  let owner: string | undefined;
-  if (saved.ownerEmail !== null) {
-    owner = displayName(saved.ownerName, saved.ownerEmail);
-  }
+  const owner: string | undefined =
+    saved.ownerEmail === null
+      ? undefined
+      : displayName(saved.ownerName, saved.ownerEmail);
   const url = new URL(SIGN_IN_LINK_PATH, origin);
   url.searchParams.set("token", token);
   try {

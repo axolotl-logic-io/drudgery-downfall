@@ -29,10 +29,7 @@ export function grimoireInvitationEmail({
 }): EmailMessage {
   const copy = GRIMOIRE_INVITATION_EMAIL_COPY;
   const { notExpected: setAside, notExpectedMember } = copy;
-  let notExpected: string = notExpectedMember;
-  if (invitedAccount) {
-    notExpected = setAside;
-  }
+  const notExpected: string = invitedAccount ? setAside : notExpectedMember;
   return linkEmail({
     to,
     subject: copy.subject(grimoireName),

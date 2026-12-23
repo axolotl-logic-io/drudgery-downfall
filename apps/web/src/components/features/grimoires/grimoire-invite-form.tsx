@@ -54,14 +54,10 @@ function InviteForm({
   );
   const hintId = useId();
   const errorId = useId();
-  let label: string = GRIMOIRE_MEMBERS_COPY.invite;
-  if (busy) {
-    label = GRIMOIRE_MEMBERS_COPY.inviting;
-  }
-  let describedBy = hintId;
-  if (problem !== undefined) {
-    describedBy = `${hintId} ${errorId}`;
-  }
+  const label: string = busy
+    ? GRIMOIRE_MEMBERS_COPY.inviting
+    : GRIMOIRE_MEMBERS_COPY.invite;
+  const describedBy = problem === undefined ? hintId : `${hintId} ${errorId}`;
   return (
     <AddBox
       aria-label={GRIMOIRE_MEMBERS_COPY.inviteLabel}

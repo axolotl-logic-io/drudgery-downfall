@@ -68,10 +68,10 @@ function usePassageChangeAction(): PassageChangeAction {
         return;
       }
       const { kind } = history.change;
-      let savedStatus: string = PASSAGES_COPY.undoneChange;
-      if (kind === "redo") {
-        savedStatus = PASSAGES_COPY.redoneChange;
-      }
+      const savedStatus: string =
+        kind === "redo"
+          ? PASSAGES_COPY.redoneChange
+          : PASSAGES_COPY.undoneChange;
       show(status ?? PASSAGES_COPY.savedChange, {
         action: {
           label: PASSAGES_COPY[kind],

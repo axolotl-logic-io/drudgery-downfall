@@ -25,10 +25,7 @@ function CheckSquare({
   readonly className?: string;
   readonly children?: ReactNode;
 }): JSX.Element {
-  let size = "size-6.5 border-2";
-  if (compact === true) {
-    size = "size-5 border";
-  }
+  const size = compact === true ? "size-5 border" : "size-6.5 border-2";
   return (
     <span
       className={mergeClasses(

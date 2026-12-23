@@ -75,10 +75,8 @@ async function emailSignInLink(
   email: string,
   destination: string | undefined,
 ): Promise<void> {
-  let metadata: { destination: string } | undefined;
-  if (destination !== undefined) {
-    metadata = { destination };
-  }
+  const metadata: { destination: string } | undefined =
+    destination === undefined ? undefined : { destination };
   await (await auth()).api.signInMagicLink({
     body: { email, metadata },
     headers: new Headers(),

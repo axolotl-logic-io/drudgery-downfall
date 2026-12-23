@@ -34,10 +34,10 @@ function PendingRow({
   const decline = useCallback((): void => {
     onAnswer(quest, "decline");
   }, [onAnswer, quest]);
-  let invited: ReactNode = PENDING_COPY.invited;
-  if (quest.invitedBy !== undefined) {
-    invited = PENDING_COPY.invitedBy(quest.invitedBy);
-  }
+  const invited: ReactNode =
+    quest.invitedBy === undefined
+      ? PENDING_COPY.invited
+      : PENDING_COPY.invitedBy(quest.invitedBy);
   return (
     <li className="flex flex-wrap items-center gap-x-3 gap-y-2 rounded-control border border-s-3 border-line border-s-(--rubric) bg-field px-3 py-2 text-sm">
       <SectionLabel>{PENDING_COPY.notice}</SectionLabel>

@@ -22,10 +22,7 @@ async function answerInvitationAction(
 ): Promise<MembershipResult> {
   const user = await requireUser();
   const { questId, accept } = ANSWER_REQUEST.parse(request);
-  let answer: "accept" | "decline" = "decline";
-  if (accept) {
-    answer = "accept";
-  }
+  const answer: "accept" | "decline" = accept ? "accept" : "decline";
   if ((await answerInvitation(user.id, questId, answer)) === "missing") {
     return { kind: "failed" };
   }

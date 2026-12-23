@@ -12,16 +12,15 @@ function referencesInView(
   readonly searched: readonly ZoteroReference[];
   readonly inView: readonly ZoteroReference[];
 } {
-  let searched = references;
-  if (search.trim() !== "") {
-    searched = references.filter((reference) =>
-      doesEntryMatch(reference.entry, search),
-    );
-  }
-  let inView = searched;
-  if (isHidingChecked) {
-    inView = searched.filter(({ checked }) => !checked);
-  }
+  const searched =
+    search.trim() === ""
+      ? references
+      : references.filter((reference) =>
+          doesEntryMatch(reference.entry, search),
+        );
+  const inView = isHidingChecked
+    ? searched.filter(({ checked }) => !checked)
+    : searched;
   return { searched, inView };
 }
 

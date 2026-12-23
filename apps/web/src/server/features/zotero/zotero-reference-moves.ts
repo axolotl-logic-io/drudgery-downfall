@@ -59,10 +59,10 @@ async function placeReference(
     .select({ id: zoteroReferences.id, position: zoteroReferences.position })
     .from(zoteroReferences)
     .where(and(isOfList, eq(zoteroReferences.id, referenceId)));
-  let target = sql`(select count(*) from others)`;
-  if (before !== undefined) {
-    target = sql`(select place from others where id = ${before})`;
-  }
+  const target =
+    before === undefined
+      ? sql`(select count(*) from others)`
+      : sql`(select place from others where id = ${before})`;
   const placed = tx
     .update(zoteroReferences)
     .set({ position: sql`places.place` })
