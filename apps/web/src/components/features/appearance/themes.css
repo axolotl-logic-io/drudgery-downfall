@@ -1,9 +1,7 @@
 /* Shared defaults precede theme overrides, including in nested previews. */
-@layer defaults, elements, themes, ornaments;
-@import "./ivory-vellum.css" layer(themes);
-@import "./soot-brass.css" layer(themes);
-@import "./espresso-leather.css" layer(themes);
-@import "./ornaments.generated.css" layer(ornaments);
+@layer defaults, elements, themes;
+@import "./light.css" layer(themes);
+@import "./dark.css" layer(themes);
 
 /* Themes set a palette and can override shared defaults. Components use
    semantic tokens directly or through the Tailwind utilities below. */
@@ -140,7 +138,6 @@
     --typeface-im-fell-english: Georgia, serif;
     --typeface-im-fell-english-italic: Georgia, serif;
     --typeface-cormorant-garamond: Georgia, serif;
-    --typeface-unifrakturmaguntia: Georgia, serif;
     --typeface-source-serif-4: Georgia, "Times New Roman", serif;
     --typeface-nunito: ui-rounded, system-ui, sans-serif;
     --typeface-jetbrains-mono: ui-monospace, monospace;
@@ -274,9 +271,21 @@
     --frame-keyline: 1px;
 
     /* Ornaments: each --orn-* image is a mask, painted with ornament-ink
-       and its -accent twin with ornament-accent-ink. design/build.py writes
-       them from design/themes/<theme>/ornaments.svg. A size of 0px hides
-       a slot. Corners belong on outer frames only. */
+       and its -accent twin with ornament-accent-ink. Only a drawing's
+       opacity counts. They are files in public/ornaments/, hand-drawn for
+       this project. A size of 0px hides a slot. Corners belong on outer
+       frames only. */
+    --orn-corner: url("/ornaments/corner.svg");
+    --orn-corner-accent: url("/ornaments/corner-accent.svg");
+    --orn-divider: url("/ornaments/divider.svg");
+    --orn-divider-accent: url("/ornaments/divider-accent.svg");
+    --orn-emblem: url("/ornaments/emblem.svg");
+    --orn-emblem-accent: url("/ornaments/emblem-accent.svg");
+    --orn-swatch: url("/ornaments/swatch.svg");
+    --orn-swatch-accent: url("/ornaments/swatch-accent.svg");
+    --orn-corner-size: 1.25rem;
+    --orn-corner-feature-size: 1.5rem;
+    --orn-divider-width: 2.5rem;
     --orn-corner-panel-size: var(--orn-corner-size);
     --orn-corner-dialog-size: var(--orn-corner-size);
     --orn-emblem-size: 3.5rem;

@@ -1,27 +1,23 @@
-// Installed app assets, sound effects and the licences Credits links to
+// The favicon's source, page images, sound effects and the licences Credits links to
 // remain public.
 
 import { unstable_doesMiddlewareMatch as doesProxyMatch } from "next/experimental/testing/server";
 import { describe, expect, test } from "vitest";
-import { APP_ICONS } from "@/components/features/site/web-app.ts";
 import { SOUNDS } from "@/components/features/sounds/sound-effects.ts";
 import { config } from "@/proxy.ts";
 
 const PUBLIC_FILES: readonly string[] = [
-  "/manifest.webmanifest",
-  "/textures/ivory-vellum.webp",
-  "/textures/soot-brass.webp",
-  "/textures/espresso-leather.webp",
+  "/icons/favicon.svg",
+  "/textures/parchment.webp",
+  "/textures/cloth.webp",
+  "/ornaments/corner.svg",
   ...Object.values(SOUNDS).map(({ file }) => file),
   "/licenses/lucide.txt",
   "/licenses/sound-effects.txt",
-  APP_ICONS.small.src,
-  APP_ICONS.large.src,
-  APP_ICONS.apple.src,
 ];
 
 describe("web app asset access", () => {
-  test("public app assets, textures, sounds and licences are available without a session", () => {
+  test("the icon, textures, ornaments, sounds and licences are available without a session", () => {
     expect.hasAssertions();
 
     for (const path of PUBLIC_FILES) {
@@ -42,6 +38,7 @@ describe("web app asset access", () => {
       "/sw.js",
       "/iconsettings",
       "/texturesettings",
+      "/ornamentsettings",
       "/soundsettings",
       "/licensesettings",
       "/api/images/private",

@@ -10,7 +10,7 @@ const TEST_TIMEOUT_MS = 90_000;
 // A public file: the server answers it without compiling a page or reaching
 // the database.
 const PUBLIC_FILE = "/icons/favicon.svg";
-const DARK_DOCUMENT = /<html\b[^>]*\bdata-theme="espresso-leather"/u;
+const DARK_DOCUMENT = /<html\b[^>]*\bdata-theme="dark"/u;
 
 describe("dev server", () => {
   test.for(["localhost", "127.0.0.1"])(
@@ -29,7 +29,7 @@ describe("dev server", () => {
           expect(response.ok).toBe(true);
 
           const login = await fetch(`${origin}/login`, {
-            headers: { cookie: "theme=espresso-leather" },
+            headers: { cookie: "theme=dark" },
             redirect: "manual",
             signal,
           });

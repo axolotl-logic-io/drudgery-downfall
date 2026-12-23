@@ -177,7 +177,7 @@ test.describe("account sessions", () => {
       const { origin } = new URL(page.url());
       const preference = await device.request.put(
         `${origin}${APPEARANCE_PREFERENCE_PATH}`,
-        { headers: { origin }, data: { theme: "espresso-leather" } },
+        { headers: { origin }, data: { theme: "dark" } },
       );
       await expect(preference).toBeOK();
       await click(page.getByRole(...named("button", ACCOUNT_COPY.signOut)), {
@@ -186,7 +186,7 @@ test.describe("account sessions", () => {
       await expect(page).toHaveURL("/login");
       await expect(page.getByRole("main")).toHaveCSS(
         "color",
-        "rgb(246, 228, 192)",
+        "rgb(238, 228, 210)",
       );
       await open(page, "/settings", { state: "server" });
       await expect(page).toHaveURL("/login");

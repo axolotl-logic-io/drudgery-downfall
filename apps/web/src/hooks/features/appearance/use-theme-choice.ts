@@ -5,7 +5,6 @@ import {
 } from "@/components/features/appearance/theme-choice.ts";
 import {
   DEFAULT_THEME,
-  findTheme,
   type Theme,
 } from "@/components/features/appearance/themes.ts";
 
@@ -16,10 +15,9 @@ function serverTheme(): Theme {
 // The browser's theme, kept current as it changes. A Timer link can change
 // what the page shows while the picker edits this.
 export function useThemeChoice(): Theme {
-  const theme = useSyncExternalStore(
+  return useSyncExternalStore(
     subscribeToThemeChoice,
     readPreferredTheme,
     serverTheme,
   );
-  return findTheme(theme) ?? DEFAULT_THEME;
 }

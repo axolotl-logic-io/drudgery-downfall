@@ -19,7 +19,7 @@ test.describe("use_case_timer_obs_url", () => {
   test("the Timer panel starts the current timer, and its OBS URL follows it while signed out", {
     tag: "@navigation-context",
   }, async ({ account, page, newDevice }) => {
-    const path = `${sharedTimerPath(account.id)}?theme=soot-brass`;
+    const path = `${sharedTimerPath(account.id)}?theme=dark`;
     const visitor = await (await newDevice()).newPage();
     await open(visitor, path);
     const shared = visitor.getByRole("main");
@@ -39,7 +39,7 @@ test.describe("use_case_timer_obs_url", () => {
     const generator = page.getByRole(...named("dialog", TIMER_COPY.copyObsUrl));
     await select(
       generator.getByRole(...named("combobox", TIMER_COPY.obsStyle)),
-      { label: THEME_COPY.themes["soot-brass"] },
+      { label: THEME_COPY.themes.dark },
     );
     await expect(
       generator.getByRole(...named("textbox", TIMER_COPY.obsUrl)),

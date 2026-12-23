@@ -20,10 +20,11 @@ const IMPORT =
   /@import\s+"\.\/(?<name>[\w.-]+)\.css"\s+layer\((?<layer>[\w-]+)\);/gu;
 // A colour utility's theme variable, such as `--color-surface: var(--surface)`.
 const COLOR_UTILITY = /^color-[\w-]+$/u;
+const IMAGE = /url\("(?<path>\/[^"]+)"\)/gu;
 const TOKEN_READ = /^var\(--(?<token>[\w-]+)\)$/u;
 
 // The name of every stylesheet in src/components/features/appearance, without
-// ".css", such as "themes" or "ivory-vellum".
+// ".css", such as "themes" or "light".
 const THEME_STYLESHEET_NAMES: readonly string[] = Object.keys(STYLESHEETS).map(
   (path) => path.slice("./".length, -".css".length),
 );
@@ -57,6 +58,18 @@ function themeImports(): ReadonlyMap<string, string> {
   return new Map(
     [...themeStylesheet("themes").matchAll(IMPORT)].map(
       ({ groups: { name = "", layer = "" } = {} }) => [name, layer],
+    ),
+  );
+}
+
+// The path of every image file the theme stylesheets show, such as
+// "/textures/parchment.webp".
+function themeImages(): ReadonlySet<string> {
+  return new Set(
+    THEME_STYLESHEET_NAMES.flatMap((name) =>
+      [...themeStylesheet(name).matchAll(IMAGE)].map(
+        ({ groups: { path = "" } = {} }) => path,
+      ),
     ),
   );
 }
@@ -114,4 +127,16 @@ function themeReads(theme: string): ReadonlySet<string> {
   );
 }
 
-export { colorTokens, THEME_STYLESHEET_NAMES, themeImports, themeReads };
+// The page background a theme's stylesheet sets, such as "rgb(33 23 26)".
+function themeBackground(theme: string): string | undefined {
+  return customProperties(themeStylesheet(theme)).get("background");
+}
+
+export {
+  colorTokens,
+  THEME_STYLESHEET_NAMES,
+  themeBackground,
+  themeImages,
+  themeImports,
+  themeReads,
+};

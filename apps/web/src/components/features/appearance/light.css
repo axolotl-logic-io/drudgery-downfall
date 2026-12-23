@@ -1,8 +1,7 @@
-/* Ivory Vellum: sepia ink on vellum, with an hourglass Timer. The
-   default theme. */
-@layer ivory-vellum {
+/* Parchment, the light theme: sepia ink on parchment. */
+@layer light {
   :root,
-  [data-theme="ivory-vellum"] {
+  [data-theme="light"] {
     color-scheme: light;
     --background: rgb(246 229 194);
     --surface: rgb(251 237 205);
@@ -32,23 +31,21 @@
     --header-gold: rgb(201 160 72);
     --rubric: rgb(150 50 32);
     --ornament-accent-ink: rgb(171 126 47);
-    --page-decoration: url("/textures/ivory-vellum.webp");
+    --page-decoration: url("/textures/parchment.webp");
     /* Keep translucent paper in sRGB for the theme colour contract. */
     --card-paper: color-mix(in srgb, var(--field) 55%, transparent);
 
     --body-font: var(--typeface-nunito);
     --label-ink: var(--rubric);
     --frame-radius: 2px;
-    --orn-corner-size: 1.125rem;
-    --orn-corner-dialog-size: 1.25rem;
-    --orn-corner-feature-size: 1.375rem;
-    --orn-divider-width: 2rem;
   }
 
-  :root:not([data-theme]),
-  [data-theme="ivory-vellum"] {
-    --action-fill: rgb(128 80 20);
-    --on-action: rgb(255 246 226);
-    --action-paper: var(--field);
+  :root,
+  [data-theme] {
+    @variant light-theme {
+      --action-fill: rgb(128 80 20);
+      --on-action: rgb(255 246 226);
+      --action-paper: var(--field);
+    }
   }
 }

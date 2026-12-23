@@ -1,60 +1,20 @@
 @layer base.defaults {
   :root,
   [data-theme] {
-    /* The Timer's illustrations: the hourglass's sand, and the dial's ring
-       and guides (radii in the face's 420-unit view). */
+    /* The sand in the Timer's hourglass. */
     --timer-sand: rgb(165 119 40);
     --timer-body-font: var(--typeface-im-fell-english);
     --timer-phase-font: var(--typeface-im-fell-english-italic);
     --timer-numeral-font: var(--typeface-cormorant-garamond);
-    --timer-blackletter-font: var(--typeface-unifrakturmaguntia);
-    --timer-arc: var(--primary);
-    --timer-track: var(--line);
-    --timer-ornament-ink: var(--muted);
-    --timer-marker-active: var(--foreground);
-    --timer-mark-glow: drop-shadow(
-      0 0 3px color-mix(in oklab, var(--timer-marker-active) 45%, transparent)
-    );
-    --timer-radius: 164px;
-    --timer-stroke: 10px;
-    --timer-hatch-opacity: 0;
-    --timer-guide-outer: 186px;
-    --timer-guide-middle: 176px;
-    --timer-guide-inner: 151px;
-    --timer-inscription-display: none;
-    --timer-sigil-display: none;
-    --timer-chapter-display: none;
-    --timer-seal-display: none;
     --timer-phase-size: clamp(1.25rem, 5vw, 2rem);
     --timer-number-size: clamp(4.25rem, 14vw, 6rem);
     --timer-hours-size: clamp(2.25rem, 10vw, 4.75rem);
-    --timer-hours-fit: var(--timer-hours-size);
-    --timer-panel-phase-size: 1.25rem;
-    --timer-panel-number-size: 2.5rem;
   }
 }
 
 @custom-variant timer-viewport ([data-timer-viewport] &);
 @custom-variant timer-viewport-compact (
   @container timer-viewport (width <= 28.75rem)
-);
-/* Themes with data-timer-face="dial" draw the Timer as a dial; other themes
-   draw it as an hourglass. The nearest theme decides, so a Timer link's
-   preview of one theme follows its own inside a page of another. */
-@custom-variant timer-dial (
-  [data-timer-face="dial"]
-    &:not(
-      [data-timer-face="dial"] [data-timer-face]:not([data-timer-face="dial"]) *
-    )
-);
-/* The same choice for the rules below. It adds no specificity, so their order
-   decides. */
-@custom-variant timer-dial-rule (
-  &:where([data-timer-face="dial"] *):not(
-    :where(
-      [data-timer-face="dial"] [data-timer-face]:not([data-timer-face="dial"]) *
-    )
-  )
 );
 @custom-variant timer-in-panel ([data-panel-timer] &);
 
@@ -69,10 +29,6 @@
     var(--page-frame-bottom)
   );
   --spacing-timer-face: var(--timer-face-width);
-  --spacing-timer-next-after-words: calc(
-    var(--timer-next-offset) +
-    var(--timer-words-height)
-  );
   --spacing-hourglass: 14.375rem;
   --spacing-hourglass-compact: 8.25rem;
   --spacing-timer-next-rule: calc(50% - 1.5rem);
@@ -82,43 +38,13 @@
   --font-timer-body: var(--timer-body-font);
   --font-timer-phase: var(--timer-phase-font);
   --font-timer-numeral: var(--timer-numeral-font);
-  --text-timer-hours: min(
-    var(--timer-hours-size),
-    var(--timer-hours-fit, var(--timer-hours-size))
-  );
-  --text-timer-page-hours: min(
-    var(--timer-hours-size),
-    var(--timer-hours-fit),
-    var(--timer-page-hours-fit)
-  );
+  --text-timer-hours: var(--timer-hours-size);
+  --text-timer-page-hours: min(var(--timer-hours-size), 16cqi);
   --text-timer-page-phase: min(var(--timer-phase-size), 8cqi);
-  --text-timer-page-number: min(
-    var(--timer-number-size),
-    var(--timer-page-number-fit)
-  );
+  --text-timer-page-number: min(var(--timer-number-size), 22cqi);
   --leading-timer-countdown: 0.8;
-  --text-timer-dial-label: 11px;
   --leading-timer-phase: 1.3;
   --tracking-timer-next: 0.08em;
-  --tracking-timer-inscription: 3px;
-  --transition-property-timer-marker: color, stroke-width;
-}
-
-@utility svg-radius-timer-outer {
-  r: var(--timer-guide-outer);
-}
-@utility svg-radius-timer-middle {
-  r: var(--timer-guide-middle);
-}
-@utility svg-radius-timer-inner {
-  r: var(--timer-guide-inner);
-}
-@utility svg-radius-timer-progress {
-  r: var(--timer-radius);
-}
-
-@utility stroke-timer-marker-active {
-  stroke-width: 2.2px;
 }
 
 @layer utilities {
@@ -129,13 +55,8 @@
     --timer-face-height: 35.625rem;
     --timer-face-padding: 2.5rem 3.4375rem;
     --timer-readout-align: start;
-    --timer-next-offset: auto;
     --timer-next-margin: 2.1875rem;
     --timer-next-padding: 1.0625rem;
-    --timer-words-height: 0px;
-    --timer-page-next-line: 0px;
-    --timer-page-number-fit: 22cqi;
-    --timer-page-hours-fit: 16cqi;
     --timer-page-hourglass-width: 100%;
     --timer-page-padding: 0px;
     --timer-page-room: 0px;
@@ -159,24 +80,6 @@
       --timer-next-padding: 0.5rem;
     }
 
-    /* The countdown sits at the dial's centre with the phase above it, and
-       the sprint's words and the next period below the dial. */
-    @variant timer-dial-rule {
-      --timer-face-columns: 1fr;
-      --timer-face-width: min(100%, 30rem);
-      --timer-face-height: auto;
-      --timer-face-padding: 0;
-      --timer-stage-padding: 1.5rem 4rem;
-      --timer-readout-align: center;
-      --timer-next-offset: calc(100% + 1.25rem);
-      --timer-next-margin: 0;
-      --timer-next-padding: 0;
-      --timer-words-height: 1.75rem;
-      --timer-page-next-line: 2.5rem;
-      --timer-page-number-fit: 18cqi;
-      --timer-page-hours-fit: 13cqi;
-    }
-
     &:where([data-panel-timer] *) {
       --timer-stage-padding: 0;
       --timer-face-columns: auto minmax(0, 1fr);
@@ -184,20 +87,11 @@
       --timer-face-height: auto;
       --timer-face-padding: 0;
       --timer-readout-align: start;
-      --timer-next-offset: 100%;
       --timer-next-margin: 0;
       --timer-next-padding: 0;
-      --timer-phase-size: var(--timer-panel-phase-size);
-      --timer-number-size: var(--timer-panel-number-size);
+      --timer-phase-size: 1.25rem;
+      --timer-number-size: 2.5rem;
       --timer-hours-size: 2rem;
-
-      @variant timer-dial-rule {
-        --timer-stage-padding: 0;
-        --timer-face-columns: 1fr;
-        --timer-face-width: min(100%, 15rem);
-        --timer-readout-align: center;
-        --timer-next-offset: 100%;
-      }
     }
 
     &:where([data-timer-viewport] *) {
@@ -235,16 +129,10 @@
       inline-size: var(--timer-page-face-width);
       min-block-size: 0;
       max-inline-size: 100%;
-      margin-block-end: var(--timer-page-footer);
       padding: 0;
       grid-template-columns: var(--timer-page-columns);
       gap: var(--timer-page-gap);
 
-      --timer-page-sprint-line: 0px;
-      --timer-page-footer: calc(
-        var(--timer-page-next-line) +
-        var(--timer-page-sprint-line)
-      );
       /* Reserve the countdown column while fonts load and the text changes. */
       --timer-page-columns: var(--timer-page-hourglass-width) minmax(0, 1fr);
       --timer-page-face-width: calc(
@@ -253,21 +141,8 @@
         16rem
       );
 
-      &[data-sprint="true"] {
-        --timer-page-sprint-line: var(--timer-words-height);
-      }
-
       @container timer-viewport (width <= 28.75rem) {
         --timer-page-columns: 1fr;
-      }
-
-      @variant timer-dial-rule {
-        container-type: inline-size;
-        --timer-page-columns: 1fr;
-        --timer-page-face-width: max(
-          8rem,
-          calc(var(--timer-page-room) - var(--timer-page-footer))
-        );
       }
     }
   }
@@ -281,21 +156,5 @@
     &:where([data-panel-timer] *) {
       text-align: var(--timer-readout-align);
     }
-  }
-
-  [data-timer-ornament="seal"] {
-    display: var(--timer-seal-display);
-  }
-
-  [data-timer-ornament="inscription"] {
-    display: var(--timer-inscription-display);
-  }
-
-  [data-timer-ornament="sigil"] {
-    display: var(--timer-sigil-display);
-  }
-
-  [data-timer-ornament="chapter"] {
-    display: var(--timer-chapter-display);
   }
 }

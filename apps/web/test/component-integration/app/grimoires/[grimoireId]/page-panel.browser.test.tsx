@@ -176,7 +176,7 @@ describe("quest Overview", () => {
     beforeEach(async () => {
       // The side panel slide tests cover motion with real pointer input.
       await reduceMotion();
-      applyTheme("espresso-leather");
+      applyTheme("dark");
     });
 
     afterEach(async () => {

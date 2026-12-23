@@ -20,6 +20,7 @@ import {
   countdown,
   minutesAfter,
   phaseHeading,
+  progressShown,
   renderTimer,
   T,
 } from "../../../support/timer/timer-test-kit.tsx";
@@ -34,6 +35,8 @@ const SCHEDULE = { workMinutes: 50, breakMinutes: 10, startMs: T } as const;
 const DESKTOP_WIDTH = 1280;
 const HEIGHT = 900;
 const PARTWAY = 25;
+const HALF_PASSED = 0.5;
+const FRACTION_DIGITS = 2;
 
 function selectedAppearance(name: string): ReturnType<typeof page.getByRole> {
   return page.getByRole(...named("radio", name));
@@ -66,13 +69,13 @@ describe("the Timer's appearance", () => {
     await openPanel();
 
     await expect
-      .element(selectedAppearance(THEME_COPY.themes["ivory-vellum"]))
+      .element(selectedAppearance(THEME_COPY.themes.light))
       .toBeChecked();
 
-    await selectSiteAppearance(THEME_COPY.themes["soot-brass"]);
+    await selectSiteAppearance(THEME_COPY.themes.dark);
 
     await expect
-      .element(selectedAppearance(THEME_COPY.themes["soot-brass"]))
+      .element(selectedAppearance(THEME_COPY.themes.dark))
       .toBeChecked();
     expect(getComputedStyle(countdown().element()).color).not.toBe(initialInk);
     expect(getComputedStyle(countdown().element()).color).toBe(
@@ -80,8 +83,9 @@ describe("the Timer's appearance", () => {
     );
     await expect
       .poll(() => document.cookie.split("; "))
-      .toContain("theme=soot-brass");
+      .toContain("theme=dark");
     await expect.element(countdown()).toHaveTextContent("25:00");
+    expect(progressShown()).toBeCloseTo(HALF_PASSED, FRACTION_DIGITS);
     await expect
       .element(page.getByText("Drudgery's Downfall · Timer", { exact: true }))
       .not.toBeInTheDocument();
@@ -94,7 +98,7 @@ describe("the Timer's appearance", () => {
     await openPanel();
 
     await expect
-      .element(selectedAppearance(THEME_COPY.themes["soot-brass"]))
+      .element(selectedAppearance(THEME_COPY.themes.dark))
       .toBeChecked();
     await expect.element(phaseHeading("Break")).toBeVisible();
     await expect.element(countdown()).toHaveTextContent("10:00");

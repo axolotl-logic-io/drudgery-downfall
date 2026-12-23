@@ -63,20 +63,10 @@ const cormorant = localFont({
   preload: false,
 });
 
-const blackletter = localFont({
-  src: "./fonts/unifrakturmaguntia/unifrakturmaguntia-latin-400-normal.woff2",
-  weight: "400",
-  style: "normal",
-  display: "swap",
-  variable: "--typeface-unifrakturmaguntia",
-  preload: false,
-});
-
 const THEME_FONT_VARIABLES = [
   fell.variable,
   fellItalic.variable,
   cormorant.variable,
-  blackletter.variable,
   sourceSerif.variable,
   nunito.variable,
   jetBrainsMono.variable,

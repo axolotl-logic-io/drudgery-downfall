@@ -8,8 +8,8 @@ const CORNERS = [
   "bottom-right",
 ] as const;
 
-// Ornaments are masked shapes. Some appearances draw none, so these stories
-// show nothing in them.
+// Ornaments are masked shapes. Light and dark mode share one set, painted in
+// each mode's own inks.
 const meta = preview.meta({
   component: Ornament,
   tags: ["autodocs"],
