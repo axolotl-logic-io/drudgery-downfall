@@ -8,10 +8,10 @@ import { HomeTaskAdd } from "@/components/features/passages/home-task-add.tsx";
 import { mergeClasses } from "@/components/ui/merge-classes.ts";
 import { Stack } from "@/components/ui/stack.tsx";
 import { TextLink } from "@/components/ui/typography.tsx";
-import { CADENCE_COPY } from "@/copy/cadence.ts";
-import { formatCount } from "@/copy/count.ts";
-import { HOME_COPY } from "@/copy/home.ts";
-import { PASSAGES_COPY } from "@/copy/passages.ts";
+import { HOME_COPY } from "@/copy/features/home/home.ts";
+import { PASSAGES_COPY } from "@/copy/features/passages/passages.ts";
+import { CADENCE_COPY } from "@/copy/features/streaks/cadence.ts";
+import { formatCount } from "@/copy/shared/count.ts";
 import type { StreakGrimoire } from "@/domain/features/streaks/streak-grimoire.ts";
 import type { StreakTaskPassages } from "@/domain/features/streaks/streak-task-passages.ts";
 import type {

@@ -1,10 +1,10 @@
 import type { Locator, Page } from "@playwright/test";
 import { eq } from "drizzle-orm";
-import { NEW_GRIMOIRE_COPY } from "@/copy/grimoires.ts";
-import { HOME_COPY } from "@/copy/home.ts";
-import { QUICK_ADD_COPY } from "@/copy/quick-add.ts";
-import { TALLIES_COPY } from "@/copy/tallies.ts";
-import { TIMER_COPY } from "@/copy/timer.ts";
+import { NEW_GRIMOIRE_COPY } from "@/copy/features/grimoires/grimoires.ts";
+import { HOME_COPY } from "@/copy/features/home/home.ts";
+import { QUICK_ADD_COPY } from "@/copy/features/quick-add/quick-add.ts";
+import { TALLIES_COPY } from "@/copy/features/tallies/tallies.ts";
+import { TIMER_COPY } from "@/copy/features/timer/timer.ts";
 import { pinPassage } from "@/server/db/features/passages/passage-pin-writes.ts";
 import { savePassage } from "@/server/db/features/passages/passage-writes.ts";
 import { writePassageContents } from "@/server/db/features/passages/task-writes.ts";

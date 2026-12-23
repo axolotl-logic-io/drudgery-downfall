@@ -1,4 +1,4 @@
-import { ESSAY_COPY as COPY } from "@/copy/essay.ts";
+import { ESSAY_COPY as COPY } from "@/copy/features/essays/essay.ts";
 import type {
   Destination,
   NodeId,

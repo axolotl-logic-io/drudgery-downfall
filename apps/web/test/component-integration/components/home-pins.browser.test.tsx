@@ -7,9 +7,9 @@ import { render } from "vitest-browser-react";
 import { changeHomePinAction } from "@/actions/features/home/home-pin-actions.ts";
 import { HomePins } from "@/components/features/home/home-pins.tsx";
 import type { HomeWidgetView } from "@/components/features/home/home-widget-view.ts";
-import { CADENCE_COPY } from "@/copy/cadence.ts";
-import { GRIMOIRE_OVERVIEW_COPY } from "@/copy/grimoire-overview.ts";
-import { HOME_COPY } from "@/copy/home.ts";
+import { GRIMOIRE_OVERVIEW_COPY } from "@/copy/features/grimoires/grimoire-overview.ts";
+import { HOME_COPY } from "@/copy/features/home/home.ts";
+import { CADENCE_COPY } from "@/copy/features/streaks/cadence.ts";
 import {
   HOME_WIDGET,
   type HomePin,

@@ -20,8 +20,8 @@ import { takeLeftGrimoire } from "@/components/features/grimoires/left-grimoire.
 import { FormStatus } from "@/components/ui/form-message.tsx";
 import { SearchField } from "@/components/ui/search-field.tsx";
 import { Stack } from "@/components/ui/stack.tsx";
-import { GRIMOIRE_MEMBERS_COPY } from "@/copy/grimoire-members.ts";
-import { GRIMOIRES_PAGE_COPY } from "@/copy/grimoires-page.ts";
+import { GRIMOIRE_MEMBERS_COPY } from "@/copy/features/grimoires/grimoire-members.ts";
+import { GRIMOIRES_PAGE_COPY } from "@/copy/features/grimoires/grimoires-page.ts";
 import { useNotification } from "@/hooks/use-notification.ts";
 import { GRIMOIRES_PATH } from "@/shared/constants/routes.ts";
 

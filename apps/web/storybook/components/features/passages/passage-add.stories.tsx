@@ -5,8 +5,8 @@ import {
   PassageAdd,
   PassageTaskGroups,
 } from "@/components/features/passages/passage-add.tsx";
-import { CADENCE_COPY } from "@/copy/cadence.ts";
-import { PASSAGES_COPY } from "@/copy/passages.ts";
+import { PASSAGES_COPY } from "@/copy/features/passages/passages.ts";
+import { CADENCE_COPY } from "@/copy/features/streaks/cadence.ts";
 import type { Task } from "@/domain/features/passages/task.ts";
 import preview from "../../../../.storybook/preview.tsx";
 import {

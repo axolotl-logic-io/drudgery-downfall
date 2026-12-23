@@ -6,8 +6,11 @@ import { vi } from "vitest";
 import { page } from "vitest/browser";
 import GrimoirePage from "@/app/grimoires/[grimoireId]/page.tsx";
 import GrimoiresPage from "@/app/grimoires/page.tsx";
-import { GRIMOIRE_COPY, NEW_GRIMOIRE_COPY } from "@/copy/grimoires.ts";
-import { TIMER_COPY } from "@/copy/timer.ts";
+import {
+  GRIMOIRE_COPY,
+  NEW_GRIMOIRE_COPY,
+} from "@/copy/features/grimoires/grimoires.ts";
+import { TIMER_COPY } from "@/copy/features/timer/timer.ts";
 import { NODE_ID } from "@/domain/features/essays/outline.ts";
 import type { Grimoire } from "@/domain/features/grimoires/grimoire.ts";
 import type { GrimoirePeople } from "@/domain/features/grimoires/membership.ts";

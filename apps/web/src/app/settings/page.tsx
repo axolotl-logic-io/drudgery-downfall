@@ -6,10 +6,10 @@ import { TimeZoneForm } from "@/components/features/accounts/time-zone-form.tsx"
 import { AppearanceChoices } from "@/components/features/appearance/appearance-choices.tsx";
 import { SoundChoices } from "@/components/features/sounds/sound-choices.tsx";
 import { Stack } from "@/components/ui/stack.tsx";
-import { ACCOUNT_COPY } from "@/copy/account.ts";
-import { SETTINGS_COPY } from "@/copy/settings.ts";
-import { SOUNDS_COPY } from "@/copy/sounds.ts";
-import { WORKSPACES_COPY } from "@/copy/workspaces.ts";
+import { ACCOUNT_COPY } from "@/copy/features/accounts/account.ts";
+import { SETTINGS_COPY } from "@/copy/features/accounts/settings.ts";
+import { WORKSPACES_COPY } from "@/copy/features/accounts/workspaces.ts";
+import { SOUNDS_COPY } from "@/copy/features/sounds/sounds.ts";
 import { requireUser } from "@/server/auth/current-user.ts";
 import { timeZoneChoices } from "@/shared/rules/accounts/time-zone.ts";
 

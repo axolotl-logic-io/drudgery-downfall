@@ -1,8 +1,8 @@
-import { formatCount } from "./count.ts";
-import { GRIMOIRE_OVERVIEW_COPY } from "./grimoire-overview.ts";
-import { NEW_GRIMOIRE_COPY } from "./grimoires.ts";
-import { PASSAGES_COPY } from "./passages.ts";
-import { pageTitle } from "./site.ts";
+import { GRIMOIRE_OVERVIEW_COPY } from "@/copy/features/grimoires/grimoire-overview.ts";
+import { NEW_GRIMOIRE_COPY } from "@/copy/features/grimoires/grimoires.ts";
+import { PASSAGES_COPY } from "@/copy/features/passages/passages.ts";
+import { formatCount } from "@/copy/shared/count.ts";
+import { pageTitle } from "@/copy/shared/site.ts";
 
 const NAME = "Grimoires";
 const ALL = "All grimoires";

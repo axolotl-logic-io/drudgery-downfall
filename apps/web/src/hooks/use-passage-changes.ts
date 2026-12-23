@@ -2,7 +2,7 @@
 
 import { useCallback } from "react";
 import { changeTaskAction } from "@/actions/features/passages/task-actions.ts";
-import { PASSAGES_COPY } from "@/copy/passages.ts";
+import { PASSAGES_COPY } from "@/copy/features/passages/passages.ts";
 import type { Passage } from "@/domain/features/passages/passage.ts";
 import type {
   PassageChangeRequest,

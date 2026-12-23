@@ -1,7 +1,7 @@
 // The text of Grimoires, the New grimoire form and a grimoire's overview page.
 
+import { formatCount } from "@/copy/shared/count.ts";
 import type { GrimoireNameProblem } from "@/domain/features/grimoires/grimoire-name.ts";
-import { formatCount } from "./count.ts";
 
 export const GRIMOIRES_COPY = {
   needsName: "A grimoire needs a name.",

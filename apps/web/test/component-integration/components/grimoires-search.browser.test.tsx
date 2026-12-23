@@ -2,7 +2,7 @@ import { expect, test, vi } from "vitest";
 import { page } from "vitest/browser";
 import { render } from "vitest-browser-react";
 import { Grimoires } from "@/components/features/grimoires/grimoires.tsx";
-import { GRIMOIRES_PAGE_COPY } from "@/copy/grimoires-page.ts";
+import { GRIMOIRES_PAGE_COPY } from "@/copy/features/grimoires/grimoires-page.ts";
 import { named } from "../../support/stable/named.ts";
 import { replace } from "./router-test-kit.ts";
 

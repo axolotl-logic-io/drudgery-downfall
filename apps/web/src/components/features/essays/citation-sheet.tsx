@@ -20,7 +20,7 @@ import { FormDialog } from "@/components/ui/form-dialog.tsx";
 import { Alert, FormStatus } from "@/components/ui/form-message.tsx";
 import { SearchField } from "@/components/ui/search-field.tsx";
 import { Stack } from "@/components/ui/stack.tsx";
-import { ESSAY_COPY as COPY } from "@/copy/essay.ts";
+import { ESSAY_COPY as COPY } from "@/copy/features/essays/essay.ts";
 import {
   CITATION_TEXT,
   type Citation,

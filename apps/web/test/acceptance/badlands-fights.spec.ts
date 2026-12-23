@@ -1,11 +1,11 @@
 // Issues #1386 and #1446, one acceptance test per scenario.
 import { expect, type Locator, type Page } from "@playwright/test";
 import { eq } from "drizzle-orm";
-import { CADENCE_COPY } from "@/copy/cadence.ts";
-import { EXPERIENCE_COPY } from "@/copy/experience.ts";
-import { FIGHTS_COPY } from "@/copy/fights.ts";
-import { HEALTH_COPY } from "@/copy/health.ts";
-import { PASSAGES_COPY } from "@/copy/passages.ts";
+import { EXPERIENCE_COPY } from "@/copy/features/experience/experience.ts";
+import { FIGHTS_COPY } from "@/copy/features/fights/fights.ts";
+import { HEALTH_COPY } from "@/copy/features/health/health.ts";
+import { PASSAGES_COPY } from "@/copy/features/passages/passages.ts";
+import { CADENCE_COPY } from "@/copy/features/streaks/cadence.ts";
 import type { Monster } from "@/domain/features/fights/monsters.ts";
 import { getDb } from "@/server/db/shared/client.ts";
 import { fightRecords } from "@/server/db/tables/fights.ts";

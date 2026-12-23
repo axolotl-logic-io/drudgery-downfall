@@ -3,7 +3,7 @@ import type { JSX } from "react";
 import { SharedTimer } from "@/components/features/timer/shared-timer.tsx";
 import { InvalidTimer } from "@/components/features/timer/timer-display.tsx";
 import { TimerLayout } from "@/components/features/timer/timer-layout.tsx";
-import { TIMER_COPY } from "@/copy/timer.ts";
+import { TIMER_COPY } from "@/copy/features/timer/timer.ts";
 import { readSharedTimer } from "@/server/db/features/timer/current-timer-reads.ts";
 import { TIMER_MODE_PARAM } from "@/shared/constants/timer.ts";
 import { parseUserId } from "@/shared/text/ids.ts";

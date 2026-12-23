@@ -12,7 +12,7 @@ import { MonsterMedallion } from "@/components/features/fights/monster-details.t
 import { Notice } from "@/components/ui/form-message.tsx";
 import { Stack } from "@/components/ui/stack.tsx";
 import { TextLink } from "@/components/ui/typography.tsx";
-import { FIGHTS_COPY } from "@/copy/fights.ts";
+import { FIGHTS_COPY } from "@/copy/features/fights/fights.ts";
 import type { MonsterId } from "@/domain/features/fights/monsters.ts";
 import {
   useGrimoireAction,

@@ -6,7 +6,7 @@ import { page, userEvent } from "vitest/browser";
 import { render } from "vitest-browser-react";
 import { changeTaskAction } from "@/actions/features/passages/task-actions.ts";
 import { EditablePassage } from "@/components/features/passages/editable-passage.tsx";
-import { GRIMOIRES_PAGE_COPY } from "@/copy/grimoires-page.ts";
+import { GRIMOIRES_PAGE_COPY } from "@/copy/features/grimoires/grimoires-page.ts";
 import {
   PASSAGE_ID,
   type Passage,

@@ -16,8 +16,8 @@ import {
   saveZoteroPassageSettingsAction,
 } from "@/actions/features/zotero/zotero-setup-actions.ts";
 import { GET as zoteroCallback } from "@/app/api/zotero/callback/route.ts";
-import { PASSAGES_COPY } from "@/copy/passages.ts";
-import { ZOTERO_COPY } from "@/copy/zotero.ts";
+import { PASSAGES_COPY } from "@/copy/features/passages/passages.ts";
+import { ZOTERO_COPY } from "@/copy/features/zotero/zotero.ts";
 import type { ZoteroReference } from "@/domain/features/zotero/zotero-passage.ts";
 import { saveZoteroNote } from "@/server/db/features/zotero/zotero-note-writes.ts";
 import { beginZoteroConnection } from "@/server/zotero/zotero-connection.ts";

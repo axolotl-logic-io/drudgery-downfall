@@ -17,8 +17,8 @@ import {
 import { Button } from "@/components/ui/button.tsx";
 import { FormStatus } from "@/components/ui/form-message.tsx";
 import { ReorderableList } from "@/components/ui/reorderable-list.tsx";
-import { PASSAGES_COPY } from "@/copy/passages.ts";
-import { ZOTERO_COPY } from "@/copy/zotero.ts";
+import { PASSAGES_COPY } from "@/copy/features/passages/passages.ts";
+import { ZOTERO_COPY } from "@/copy/features/zotero/zotero.ts";
 import type { PassageId } from "@/domain/features/passages/passage.ts";
 import type { ReferenceChange } from "@/domain/features/zotero/zotero.ts";
 import type { ZoteroReference } from "@/domain/features/zotero/zotero-passage.ts";

@@ -2,7 +2,7 @@
 
 import { notFound } from "next/navigation";
 import { z } from "zod";
-import { ACCOUNT_COPY } from "@/copy/account.ts";
+import { ACCOUNT_COPY } from "@/copy/features/accounts/account.ts";
 import type {
   SetNameResult,
   SetNameState,

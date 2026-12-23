@@ -4,8 +4,8 @@ import type { Route } from "next";
 import type { JSX } from "react";
 import type { PinChanger } from "@/components/features/passages/passage-summary.ts";
 import { PinnedPassageCard } from "@/components/features/passages/pinned-passage-card.tsx";
-import { ESSAY_COPY } from "@/copy/essay.ts";
-import { GRIMOIRE_OVERVIEW_COPY } from "@/copy/grimoire-overview.ts";
+import { ESSAY_COPY } from "@/copy/features/essays/essay.ts";
+import { GRIMOIRE_OVERVIEW_COPY } from "@/copy/features/grimoires/grimoire-overview.ts";
 import type { Passage } from "@/domain/features/passages/passage.ts";
 import type { outlineSummary } from "@/shared/rules/essays/outline.ts";
 

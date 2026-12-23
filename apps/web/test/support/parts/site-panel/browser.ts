@@ -4,7 +4,7 @@ import { swatchLabel } from "../appearance/browser.ts";
 // docks over the page; narrower, it is a modal drawer.
 
 import { type Locator, page } from "vitest/browser";
-import { SITE_PANEL_COPY } from "@/copy/site.ts";
+import { SITE_PANEL_COPY } from "@/copy/shared/site.ts";
 import { THEME_ATTRIBUTE } from "@/shared/themes/theme-choice.ts";
 import {
   checked,

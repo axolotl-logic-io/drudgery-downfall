@@ -2,9 +2,9 @@
 // Overview gives it.
 import type { Route } from "next";
 import { splitReferences } from "@/components/features/zotero/reference-view.ts";
-import { ESSAY_COPY } from "@/copy/essay.ts";
-import { GRIMOIRE_OVERVIEW_COPY } from "@/copy/grimoire-overview.ts";
-import { ZOTERO_COPY } from "@/copy/zotero.ts";
+import { ESSAY_COPY } from "@/copy/features/essays/essay.ts";
+import { GRIMOIRE_OVERVIEW_COPY } from "@/copy/features/grimoires/grimoire-overview.ts";
+import { ZOTERO_COPY } from "@/copy/features/zotero/zotero.ts";
 import type { Passage, PassageId } from "@/domain/features/passages/passage.ts";
 import type { Task } from "@/domain/features/passages/task.ts";
 import type { ZoteroReferenceSummary } from "@/domain/features/zotero/zotero-passage.ts";

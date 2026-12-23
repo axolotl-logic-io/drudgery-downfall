@@ -1,7 +1,7 @@
 import { type RefObject, useCallback, useLayoutEffect, useRef } from "react";
 import { changeFightAction } from "@/actions/features/fights/fight-actions.ts";
-import { FIGHTS_COPY } from "@/copy/fights.ts";
-import { PASSAGES_COPY } from "@/copy/passages.ts";
+import { FIGHTS_COPY } from "@/copy/features/fights/fights.ts";
+import { PASSAGES_COPY } from "@/copy/features/passages/passages.ts";
 import type { FightInProgress } from "@/domain/features/fights/fight.ts";
 import { useGrimoireAction } from "@/hooks/use-grimoire-action.ts";
 import { useNotification } from "@/hooks/use-notification.ts";

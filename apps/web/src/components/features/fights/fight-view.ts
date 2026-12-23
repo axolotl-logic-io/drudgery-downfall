@@ -1,6 +1,6 @@
 import type { Route } from "next";
 import { STREAKS_ID } from "@/components/features/home/streaks-id.ts";
-import { FIGHTS_COPY } from "@/copy/fights.ts";
+import { FIGHTS_COPY } from "@/copy/features/fights/fights.ts";
 import type { FightInProgress } from "@/domain/features/fights/fight.ts";
 import type { DamageKinds } from "@/domain/features/fights/monsters.ts";
 import type {

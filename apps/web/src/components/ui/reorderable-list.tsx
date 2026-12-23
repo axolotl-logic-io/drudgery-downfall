@@ -16,7 +16,7 @@ import {
   ReorderContext,
   type ReorderTile,
 } from "@/components/ui/reorder-context.ts";
-import { REORDER_COPY } from "@/copy/reorder.ts";
+import { REORDER_COPY } from "@/copy/shared/reorder.ts";
 import { useReorderFocus } from "@/hooks/use-reorder-focus.ts";
 import {
   type Crossing,

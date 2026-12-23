@@ -15,7 +15,7 @@ import {
   type Direction,
   ReorderContext,
 } from "@/components/ui/reorder-context.ts";
-import { REORDER_COPY } from "@/copy/reorder.ts";
+import { REORDER_COPY } from "@/copy/shared/reorder.ts";
 
 const DRAG_THRESHOLD = 4;
 

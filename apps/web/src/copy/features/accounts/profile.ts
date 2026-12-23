@@ -1,5 +1,5 @@
-import { pageTitle } from "@/copy/site.ts";
-import { formatCount } from "./count.ts";
+import { formatCount } from "@/copy/shared/count.ts";
+import { pageTitle } from "@/copy/shared/site.ts";
 
 // The Profile page, and the site panel's link to it.
 export const PROFILE_COPY = {

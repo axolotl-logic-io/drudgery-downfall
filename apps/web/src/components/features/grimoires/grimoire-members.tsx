@@ -12,7 +12,7 @@ import { FolioSection } from "@/components/ui/folio-section.tsx";
 import { PageWorkspace } from "@/components/ui/page-workspace.tsx";
 import { SectionHead } from "@/components/ui/section-head.tsx";
 import { Stack } from "@/components/ui/stack.tsx";
-import { GRIMOIRE_MEMBERS_COPY } from "@/copy/grimoire-members.ts";
+import { GRIMOIRE_MEMBERS_COPY } from "@/copy/features/grimoires/grimoire-members.ts";
 import type { SavedGrimoireAction } from "@/domain/features/grimoires/grimoire-action.ts";
 import type {
   GrimoirePeople,

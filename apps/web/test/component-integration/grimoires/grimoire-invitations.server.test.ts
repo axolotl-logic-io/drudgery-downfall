@@ -2,7 +2,7 @@
 // creates an invited account at once.
 
 import { describe, expect, test, vi } from "vitest";
-import { GRIMOIRE_INVITATION_EMAIL_COPY } from "@/copy/grimoire-members.ts";
+import { GRIMOIRE_INVITATION_EMAIL_COPY } from "@/copy/features/grimoires/grimoire-members.ts";
 import { saveUserName } from "@/server/db/features/accounts/users-writes.ts";
 import { answerInvitation } from "@/server/db/features/grimoires/invitation-answers.ts";
 import { readEmailOutboxDir } from "@/server/infrastructure/env.ts";

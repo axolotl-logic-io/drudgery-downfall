@@ -5,7 +5,7 @@ import { TallyAmountForm } from "@/components/features/tallies/tally-amount-form
 import { Button } from "@/components/ui/button.tsx";
 import { mergeClasses } from "@/components/ui/merge-classes.ts";
 import { Stack } from "@/components/ui/stack.tsx";
-import { TALLIES_COPY } from "@/copy/tallies.ts";
+import { TALLIES_COPY } from "@/copy/features/tallies/tallies.ts";
 import type { LocalDate } from "@/domain/features/streaks/streaks.ts";
 import type { Tally, TallyChanges } from "@/domain/features/tallies/tally.ts";
 import { TALLY_DAYS } from "@/shared/constants/tallies.ts";

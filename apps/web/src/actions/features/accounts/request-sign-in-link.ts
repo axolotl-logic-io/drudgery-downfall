@@ -2,7 +2,7 @@
 
 import { headers } from "next/headers";
 import { refuseAppError } from "@/actions/shared/refuse-app-error.ts";
-import { LOGIN_COPY } from "@/copy/login.ts";
+import { LOGIN_COPY } from "@/copy/features/accounts/login.ts";
 import { EMAIL_FIELD } from "@/domain/features/accounts/email.ts";
 import type { LinkRequestState } from "@/domain/features/accounts/link-request-state.ts";
 import { requestSignInLink } from "@/server/auth/sign-in-links.ts";

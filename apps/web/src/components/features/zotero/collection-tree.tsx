@@ -1,7 +1,7 @@
 import type { JSX } from "react";
 import { mergeClasses } from "@/components/ui/merge-classes.ts";
-import { formatCount } from "@/copy/count.ts";
-import { ZOTERO_COPY } from "@/copy/zotero.ts";
+import { ZOTERO_COPY } from "@/copy/features/zotero/zotero.ts";
+import { formatCount } from "@/copy/shared/count.ts";
 import type { CollectionNode } from "@/domain/features/zotero/zotero-setup.ts";
 
 // The library's collections as radio buttons, each with how many works it

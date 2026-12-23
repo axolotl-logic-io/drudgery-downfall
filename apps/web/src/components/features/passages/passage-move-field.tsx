@@ -5,7 +5,7 @@ import { grimoireOption } from "@/components/features/grimoires/grimoire-option.
 import type { ListPassageSettings } from "@/components/features/passages/passage-settings-contract.ts";
 import { SelectField } from "@/components/ui/field.tsx";
 import { Notice } from "@/components/ui/form-message.tsx";
-import { PASSAGES_COPY } from "@/copy/passages.ts";
+import { PASSAGES_COPY } from "@/copy/features/passages/passages.ts";
 
 function PassageMoveField({
   questId,

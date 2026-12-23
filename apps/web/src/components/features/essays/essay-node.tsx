@@ -11,7 +11,7 @@ import { Button } from "@/components/ui/button.tsx";
 import { Icon } from "@/components/ui/icon.tsx";
 import { ReorderHandle } from "@/components/ui/reorder-handle.tsx";
 import { ReorderableItem } from "@/components/ui/reorderable-item.tsx";
-import { ESSAY_COPY as COPY } from "@/copy/essay.ts";
+import { ESSAY_COPY as COPY } from "@/copy/features/essays/essay.ts";
 import type { EssayAddress } from "@/domain/features/essays/essay-address.ts";
 import type { Destination, NodeId } from "@/domain/features/essays/outline.ts";
 import { paragraphPath } from "@/shared/paths/essay-path.ts";

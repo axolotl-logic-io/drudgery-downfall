@@ -3,7 +3,7 @@ import {
   listQuickAddGrimoires,
   saveQuickAdd,
 } from "@/actions/features/passages/quick-add-actions.ts";
-import { QUICK_ADD_COPY } from "@/copy/quick-add.ts";
+import { QUICK_ADD_COPY } from "@/copy/features/quick-add/quick-add.ts";
 import type { Grimoire } from "@/domain/features/grimoires/grimoire.ts";
 import { PASSAGE_ID } from "@/domain/features/passages/passage.ts";
 import { changeGrimoireStatus } from "@/server/db/features/grimoires/grimoire-writes.ts";

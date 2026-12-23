@@ -12,7 +12,7 @@ import {
   useLayoutEffect,
   useRef,
 } from "react";
-import { ESSAY_COPY as COPY } from "@/copy/essay.ts";
+import { ESSAY_COPY as COPY } from "@/copy/features/essays/essay.ts";
 import type { Citation } from "@/domain/features/essays/citation.ts";
 import { citationMarker } from "@/shared/text/essays/citation-marker.ts";
 import { citationParts } from "@/shared/text/essays/paragraph.ts";

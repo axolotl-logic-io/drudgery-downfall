@@ -10,9 +10,9 @@ import {
   TASK_EDITOR,
   validateNewText,
 } from "@/components/features/passages/task-editor.ts";
-import { EDITABLE_LIST_COPY } from "@/copy/editable-list.ts";
-import { GRIMOIRE_OVERVIEW_COPY } from "@/copy/grimoire-overview.ts";
-import { PASSAGES_COPY } from "@/copy/passages.ts";
+import { GRIMOIRE_OVERVIEW_COPY } from "@/copy/features/grimoires/grimoire-overview.ts";
+import { EDITABLE_LIST_COPY } from "@/copy/features/passages/editable-list.ts";
+import { PASSAGES_COPY } from "@/copy/features/passages/passages.ts";
 import type { Passage } from "@/domain/features/passages/passage.ts";
 import type { Task, TaskChange } from "@/domain/features/passages/task.ts";
 import type { Cadence } from "@/domain/features/streaks/streaks.ts";

@@ -2,13 +2,13 @@
 // again: the session check, a lock, and the write. Each row opens the
 // action's page and answers how to perform it.
 import { expect, type Page } from "@playwright/test";
-import { ACCOUNT_COPY } from "@/copy/account.ts";
-import { ESSAY_COPY } from "@/copy/essay.ts";
-import { FIGHTS_COPY } from "@/copy/fights.ts";
-import { GRIMOIRE_OVERVIEW_COPY } from "@/copy/grimoire-overview.ts";
-import { LINK_PAGE_COPY, LOGIN_COPY } from "@/copy/login.ts";
-import { PASSAGES_COPY } from "@/copy/passages.ts";
-import { SCHEDULES_COPY } from "@/copy/schedules.ts";
+import { ACCOUNT_COPY } from "@/copy/features/accounts/account.ts";
+import { LINK_PAGE_COPY, LOGIN_COPY } from "@/copy/features/accounts/login.ts";
+import { ESSAY_COPY } from "@/copy/features/essays/essay.ts";
+import { FIGHTS_COPY } from "@/copy/features/fights/fights.ts";
+import { GRIMOIRE_OVERVIEW_COPY } from "@/copy/features/grimoires/grimoire-overview.ts";
+import { PASSAGES_COPY } from "@/copy/features/passages/passages.ts";
+import { SCHEDULES_COPY } from "@/copy/features/schedules/schedules.ts";
 import type { User } from "@/domain/features/accounts/user.ts";
 import type { EssayAddress } from "@/domain/features/essays/essay-address.ts";
 import type { PassageId } from "@/domain/features/passages/passage.ts";

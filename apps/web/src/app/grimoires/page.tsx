@@ -4,7 +4,7 @@ import { answerInvitationAction } from "@/actions/features/grimoires/membership-
 import { Grimoires } from "@/components/features/grimoires/grimoires.tsx";
 import { PendingGrimoires } from "@/components/features/grimoires/pending-grimoires.tsx";
 import { PageWorkspace } from "@/components/ui/page-workspace.tsx";
-import { GRIMOIRES_PAGE_COPY } from "@/copy/grimoires-page.ts";
+import { GRIMOIRES_PAGE_COPY } from "@/copy/features/grimoires/grimoires-page.ts";
 import { requireUser } from "@/server/auth/current-user.ts";
 import { readGrimoiresPage } from "@/server/db/features/grimoires/grimoires-page-reads.ts";
 

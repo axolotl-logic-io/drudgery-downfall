@@ -1,11 +1,11 @@
 import { expect, type Locator, type Page } from "@playwright/test";
-import { GRIMOIRE_MEMBERS_COPY } from "@/copy/grimoire-members.ts";
-import { GRIMOIRE_STATUS_COPY } from "@/copy/grimoire-status.ts";
-import { GRIMOIRE_COPY } from "@/copy/grimoires.ts";
-import { LINK_PAGE_COPY } from "@/copy/login.ts";
-import { PASSAGES_COPY } from "@/copy/passages.ts";
-import { QUICK_ADD_COPY } from "@/copy/quick-add.ts";
-import { SITE_COPY } from "@/copy/site.ts";
+import { LINK_PAGE_COPY } from "@/copy/features/accounts/login.ts";
+import { GRIMOIRE_MEMBERS_COPY } from "@/copy/features/grimoires/grimoire-members.ts";
+import { GRIMOIRE_STATUS_COPY } from "@/copy/features/grimoires/grimoire-status.ts";
+import { GRIMOIRE_COPY } from "@/copy/features/grimoires/grimoires.ts";
+import { PASSAGES_COPY } from "@/copy/features/passages/passages.ts";
+import { QUICK_ADD_COPY } from "@/copy/features/quick-add/quick-add.ts";
+import { SITE_COPY } from "@/copy/shared/site.ts";
 import type { User } from "@/domain/features/accounts/user.ts";
 import type { GrimoireId } from "@/domain/shared/ids.ts";
 import { pinPassage } from "@/server/db/features/passages/passage-pin-writes.ts";

@@ -18,7 +18,7 @@ import type {
 import { SelectField } from "@/components/ui/field.tsx";
 import { FieldHint } from "@/components/ui/field-hint.tsx";
 import { Stack } from "@/components/ui/stack.tsx";
-import { QUICK_ADD_COPY } from "@/copy/quick-add.ts";
+import { QUICK_ADD_COPY } from "@/copy/features/quick-add/quick-add.ts";
 import type { GrimoireActionResult } from "@/domain/features/grimoires/grimoire-action.ts";
 import type {
   QuickAddGrimoire,

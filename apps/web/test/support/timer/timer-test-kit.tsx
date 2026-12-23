@@ -10,7 +10,7 @@ import { PageHeader } from "@/components/features/site/page-header.tsx";
 import { TrailBand } from "@/components/features/site/trail-band.tsx";
 import { PanelTimer } from "@/components/features/timer/panel-timer.tsx";
 import { TimerDisplay } from "@/components/features/timer/timer-display.tsx";
-import { TIMER_COPY } from "@/copy/timer.ts";
+import { TIMER_COPY } from "@/copy/features/timer/timer.ts";
 import type { TimerSchedule } from "@/domain/features/timer/schedule.ts";
 import { USER_ID } from "@/domain/shared/ids.ts";
 import { TimerContext } from "@/hooks/use-account-timer.ts";

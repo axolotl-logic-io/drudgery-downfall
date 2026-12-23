@@ -24,7 +24,7 @@ import { Notice } from "@/components/ui/form-message.tsx";
 import { PageWorkspace } from "@/components/ui/page-workspace.tsx";
 import { Switch } from "@/components/ui/switch.tsx";
 import { Tab, TabList } from "@/components/ui/tabs.tsx";
-import { ESSAY_COPY as COPY } from "@/copy/essay.ts";
+import { ESSAY_COPY as COPY } from "@/copy/features/essays/essay.ts";
 import type { EssayExport } from "@/domain/features/essays/essay-export.ts";
 import { useNotification } from "@/hooks/use-notification.ts";
 import { reportAsyncEventFailure } from "@/shared/browser/async-event.ts";

@@ -4,7 +4,7 @@ import type { JSX } from "react";
 import { connectZoteroAction } from "@/actions/features/zotero/zotero-setup-actions.ts";
 import { Button } from "@/components/ui/button.tsx";
 import { Alert } from "@/components/ui/form-message.tsx";
-import { ZOTERO_COPY } from "@/copy/zotero.ts";
+import { ZOTERO_COPY } from "@/copy/features/zotero/zotero.ts";
 import type { GrimoireId } from "@/domain/shared/ids.ts";
 import { useFormAction } from "@/hooks/use-form-action.ts";
 

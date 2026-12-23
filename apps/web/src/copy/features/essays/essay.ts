@@ -1,7 +1,7 @@
-import { formatCount } from "@/copy/count.ts";
-import { GRIMOIRE_OVERVIEW_COPY } from "@/copy/grimoire-overview.ts";
-import { PASSAGES_COPY } from "@/copy/passages.ts";
-import { ZOTERO_COPY } from "@/copy/zotero.ts";
+import { GRIMOIRE_OVERVIEW_COPY } from "@/copy/features/grimoires/grimoire-overview.ts";
+import { PASSAGES_COPY } from "@/copy/features/passages/passages.ts";
+import { ZOTERO_COPY } from "@/copy/features/zotero/zotero.ts";
+import { formatCount } from "@/copy/shared/count.ts";
 import {
   MAX_ESSAY_WORD_GOAL,
   WORDS_PER_PARAGRAPH,

@@ -7,7 +7,7 @@ import {
   VisitorLinks,
 } from "@/components/features/site/page-header.tsx";
 import { SitePanel } from "@/components/features/site/site-panel.tsx";
-import { SITE_COPY } from "@/copy/site.ts";
+import { SITE_COPY } from "@/copy/shared/site.ts";
 import preview from "../../../../.storybook/preview.tsx";
 
 function renderTrail(

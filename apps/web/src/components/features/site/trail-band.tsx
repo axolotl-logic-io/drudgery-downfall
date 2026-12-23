@@ -4,7 +4,7 @@ import type { JSX } from "react";
 import type { Breadcrumb } from "@/components/features/site/breadcrumb.ts";
 import { INITIAL_LETTER_STYLE } from "@/components/features/site/initial-letter-classes.ts";
 import { mergeClasses } from "@/components/ui/merge-classes.ts";
-import { SITE_COPY } from "@/copy/site.ts";
+import { SITE_COPY } from "@/copy/shared/site.ts";
 
 // A breadcrumb that leads somewhere: every one but the current page.
 function isLink(item: Breadcrumb): item is Breadcrumb & { href: Route } {

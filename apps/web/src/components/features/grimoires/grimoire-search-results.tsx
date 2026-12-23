@@ -17,7 +17,7 @@ import { SearchHighlight } from "@/components/ui/search-highlight.tsx";
 import { SectionHead } from "@/components/ui/section-head.tsx";
 import { Stack } from "@/components/ui/stack.tsx";
 import { Heading } from "@/components/ui/typography.tsx";
-import { GRIMOIRES_PAGE_COPY } from "@/copy/grimoires-page.ts";
+import { GRIMOIRES_PAGE_COPY } from "@/copy/features/grimoires/grimoires-page.ts";
 import type { GrimoireSearch } from "@/domain/features/grimoires/grimoire-search.ts";
 import { grimoirePath } from "@/shared/paths/grimoire-path.ts";
 

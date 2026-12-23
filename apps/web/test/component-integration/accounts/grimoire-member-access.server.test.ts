@@ -15,10 +15,10 @@ import {
   incrementTallyAction,
   setTallyDayAction,
 } from "@/actions/features/tallies/tally-actions.ts";
-import { HOME_COPY } from "@/copy/home.ts";
-import { PASSAGES_COPY } from "@/copy/passages.ts";
-import { QUICK_ADD_COPY } from "@/copy/quick-add.ts";
-import { TALLIES_COPY } from "@/copy/tallies.ts";
+import { HOME_COPY } from "@/copy/features/home/home.ts";
+import { PASSAGES_COPY } from "@/copy/features/passages/passages.ts";
+import { QUICK_ADD_COPY } from "@/copy/features/quick-add/quick-add.ts";
+import { TALLIES_COPY } from "@/copy/features/tallies/tallies.ts";
 import type { TaskChange } from "@/domain/features/passages/task.ts";
 import { getGrimoire } from "@/server/db/features/grimoires/grimoire-reads.ts";
 import { localDate } from "@/shared/rules/streaks/streaks.ts";

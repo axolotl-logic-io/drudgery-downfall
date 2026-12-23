@@ -1,4 +1,4 @@
-import { formatCount } from "./count.ts";
+import { formatCount } from "@/copy/shared/count.ts";
 
 // The name form in Profile, the time zone field at sign-up and in Settings,
 // and the security forms in Settings.

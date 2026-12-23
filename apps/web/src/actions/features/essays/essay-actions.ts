@@ -3,7 +3,7 @@
 import { redirect } from "next/navigation";
 import { z } from "zod";
 import { refuseAppError } from "@/actions/shared/refuse-app-error.ts";
-import { ESSAY_COPY } from "@/copy/essay.ts";
+import { ESSAY_COPY } from "@/copy/features/essays/essay.ts";
 import type { OutlineResult } from "@/domain/features/essays/essay-outline.ts";
 import { OUTLINE_CHANGE } from "@/domain/features/essays/outline.ts";
 import {

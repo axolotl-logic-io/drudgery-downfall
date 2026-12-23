@@ -8,7 +8,7 @@ import {
 } from "@/components/ui/actions-menu.tsx";
 import { Button } from "@/components/ui/button.tsx";
 import { Icon } from "@/components/ui/icon.tsx";
-import { CADENCE_COPY } from "@/copy/cadence.ts";
+import { CADENCE_COPY } from "@/copy/features/streaks/cadence.ts";
 import type { Cadence } from "@/domain/features/streaks/streaks.ts";
 import { useIsWideScreen } from "@/hooks/use-wide-screen.ts";
 import { CADENCES } from "@/shared/constants/streaks.ts";

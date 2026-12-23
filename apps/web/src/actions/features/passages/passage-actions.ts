@@ -3,8 +3,8 @@
 import { redirect } from "next/navigation";
 import { draftOf } from "@/actions/shared/form-draft.ts";
 import { refuseAppError } from "@/actions/shared/refuse-app-error.ts";
-import { ESSAY_COPY } from "@/copy/essay.ts";
-import { PASSAGES_COPY } from "@/copy/passages.ts";
+import { ESSAY_COPY } from "@/copy/features/essays/essay.ts";
+import { PASSAGES_COPY } from "@/copy/features/passages/passages.ts";
 import {
   NAMED_PASSAGE_SETTINGS,
   PASSAGE_ID,

@@ -15,7 +15,7 @@ import { Button } from "@/components/ui/button.tsx";
 import { FIELD_CONTROL } from "@/components/ui/field-control-classes.ts";
 import { Alert } from "@/components/ui/form-message.tsx";
 import { mergeClasses } from "@/components/ui/merge-classes.ts";
-import { formatCount } from "@/copy/count.ts";
+import { formatCount } from "@/copy/shared/count.ts";
 
 import type { Part } from "@/hooks/use-split-parts.ts";
 

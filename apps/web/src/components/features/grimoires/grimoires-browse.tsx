@@ -19,7 +19,7 @@ import { Button } from "@/components/ui/button.tsx";
 import { FolioSection } from "@/components/ui/folio-section.tsx";
 import { Notice } from "@/components/ui/form-message.tsx";
 import { SectionHead } from "@/components/ui/section-head.tsx";
-import { GRIMOIRES_PAGE_COPY } from "@/copy/grimoires-page.ts";
+import { GRIMOIRES_PAGE_COPY } from "@/copy/features/grimoires/grimoires-page.ts";
 import type { GrimoireListEntry } from "@/domain/features/grimoires/grimoire-list.ts";
 import type { GrimoirePin } from "@/domain/features/grimoires/grimoire-pin.ts";
 import type { PassageId } from "@/domain/features/passages/passage.ts";

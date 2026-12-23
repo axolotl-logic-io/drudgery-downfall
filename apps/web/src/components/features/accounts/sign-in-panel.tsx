@@ -4,7 +4,7 @@ import { Ornament } from "@/components/ui/ornament.tsx";
 import { Panel } from "@/components/ui/panel.tsx";
 import { Stack } from "@/components/ui/stack.tsx";
 import { Heading } from "@/components/ui/typography.tsx";
-import { SITE_COPY } from "@/copy/site.ts";
+import { SITE_COPY } from "@/copy/shared/site.ts";
 
 // The frame of the pages a signed-out visitor sees: the sign-in page, the
 // sign-up page and the page a sign-in link opens. A narrow panel in the

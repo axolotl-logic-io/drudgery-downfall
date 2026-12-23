@@ -19,7 +19,7 @@ import { buttonAppearance } from "@/components/ui/button-appearance.ts";
 import { Icon } from "@/components/ui/icon.tsx";
 import { mergeClasses } from "@/components/ui/merge-classes.ts";
 import { NoticeSlot } from "@/components/ui/notice-slot.tsx";
-import { FIGHTS_COPY } from "@/copy/fights.ts";
+import { FIGHTS_COPY } from "@/copy/features/fights/fights.ts";
 import type { FightInProgress } from "@/domain/features/fights/fight.ts";
 import type { FightResult } from "@/domain/features/health/health.ts";
 import { useFlee } from "@/hooks/use-flee.ts";

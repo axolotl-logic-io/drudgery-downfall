@@ -10,8 +10,8 @@ import { FolioSection } from "@/components/ui/folio-section.tsx";
 import { Notice } from "@/components/ui/form-message.tsx";
 import { Icon } from "@/components/ui/icon.tsx";
 import { SectionHead } from "@/components/ui/section-head.tsx";
-import { GRIMOIRE_OVERVIEW_COPY } from "@/copy/grimoire-overview.ts";
-import { PASSAGES_COPY } from "@/copy/passages.ts";
+import { GRIMOIRE_OVERVIEW_COPY } from "@/copy/features/grimoires/grimoire-overview.ts";
+import { PASSAGES_COPY } from "@/copy/features/passages/passages.ts";
 import type { PassageId } from "@/domain/features/passages/passage.ts";
 
 const COPY: typeof GRIMOIRE_OVERVIEW_COPY.allPassages =

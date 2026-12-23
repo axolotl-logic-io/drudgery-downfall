@@ -5,8 +5,8 @@ import { Icon } from "@/components/ui/icon.tsx";
 import { Panel } from "@/components/ui/panel.tsx";
 import { ProgressBar } from "@/components/ui/progress-bar.tsx";
 import { Stack } from "@/components/ui/stack.tsx";
-import { formatCount } from "@/copy/count.ts";
-import { EXPERIENCE_COPY } from "@/copy/experience.ts";
+import { EXPERIENCE_COPY } from "@/copy/features/experience/experience.ts";
+import { formatCount } from "@/copy/shared/count.ts";
 import type { Experience } from "@/domain/features/experience/experience.ts";
 import { nextTitleOf } from "@/shared/rules/experience/experience.ts";
 

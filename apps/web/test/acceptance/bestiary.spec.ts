@@ -1,8 +1,8 @@
 // Issues #1388 and #1447, one acceptance test per scenario, through the built site.
 import { expect, type Locator, type Page } from "@playwright/test";
-import { FIGHTS_COPY } from "@/copy/fights.ts";
-import { HOME_COPY } from "@/copy/home.ts";
-import { PROFILE_COPY } from "@/copy/profile.ts";
+import { PROFILE_COPY } from "@/copy/features/accounts/profile.ts";
+import { FIGHTS_COPY } from "@/copy/features/fights/fights.ts";
+import { HOME_COPY } from "@/copy/features/home/home.ts";
 import { MONSTERS } from "@/data/features/fights/monsters.ts";
 import {
   addDays,

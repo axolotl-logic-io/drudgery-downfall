@@ -2,7 +2,7 @@
 
 import { z } from "zod";
 import { savedPassageChange } from "@/actions/features/passages/saved-passage-change.ts";
-import { QUICK_ADD_COPY } from "@/copy/quick-add.ts";
+import { QUICK_ADD_COPY } from "@/copy/features/quick-add/quick-add.ts";
 import {
   LIST_PASSAGE_KIND,
   PASSAGE_ID,

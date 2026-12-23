@@ -1,6 +1,6 @@
 import { fn } from "storybook/test";
 import { LinkRequestForm } from "@/components/features/accounts/link-request-form.tsx";
-import { LOGIN_COPY } from "@/copy/login.ts";
+import { LOGIN_COPY } from "@/copy/features/accounts/login.ts";
 import type { LinkRequestState } from "@/domain/features/accounts/link-request-state.ts";
 import preview from "../../../../.storybook/preview.tsx";
 

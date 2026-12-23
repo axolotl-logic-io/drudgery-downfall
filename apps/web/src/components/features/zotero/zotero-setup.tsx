@@ -8,8 +8,8 @@ import { DialogStepFoot } from "@/components/ui/dialog-steps.tsx";
 import { FieldHint } from "@/components/ui/field-hint.tsx";
 import { Alert, Notice } from "@/components/ui/form-message.tsx";
 import { Stack } from "@/components/ui/stack.tsx";
-import { GRIMOIRE_OVERVIEW_COPY } from "@/copy/grimoire-overview.ts";
-import { ZOTERO_COPY } from "@/copy/zotero.ts";
+import { GRIMOIRE_OVERVIEW_COPY } from "@/copy/features/grimoires/grimoire-overview.ts";
+import { ZOTERO_COPY } from "@/copy/features/zotero/zotero.ts";
 import type {
   CollectionNode,
   ZoteroSetup,

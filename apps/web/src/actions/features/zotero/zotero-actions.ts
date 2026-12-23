@@ -3,7 +3,7 @@
 import { redirect } from "next/navigation";
 import { z } from "zod";
 import { refuseAppError } from "@/actions/shared/refuse-app-error.ts";
-import { ZOTERO_COPY } from "@/copy/zotero.ts";
+import { ZOTERO_COPY } from "@/copy/features/zotero/zotero.ts";
 import { NOTE_TEXT } from "@/domain/features/notes/plain-note.ts";
 import { PASSAGE_ID } from "@/domain/features/passages/passage.ts";
 import {

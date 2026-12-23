@@ -5,9 +5,9 @@ import {
 } from "@/components/features/fights/monster-details.tsx";
 import { FolioSection } from "@/components/ui/folio-section.tsx";
 import { Heading, TextLink } from "@/components/ui/typography.tsx";
-import { FIGHTS_COPY } from "@/copy/fights.ts";
-import { HOME_COPY } from "@/copy/home.ts";
-import { PROFILE_COPY } from "@/copy/profile.ts";
+import { PROFILE_COPY } from "@/copy/features/accounts/profile.ts";
+import { FIGHTS_COPY } from "@/copy/features/fights/fights.ts";
+import { HOME_COPY } from "@/copy/features/home/home.ts";
 import { MASTERY_SLAYINGS } from "@/data/features/fights/monsters.ts";
 import type {
   Bestiary,

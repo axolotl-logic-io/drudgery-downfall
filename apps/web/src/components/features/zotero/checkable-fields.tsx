@@ -4,7 +4,7 @@ import { type ChangeEvent, type JSX, useCallback } from "react";
 import { TextField } from "@/components/ui/field.tsx";
 import { FieldHint } from "@/components/ui/field-hint.tsx";
 import { Stack } from "@/components/ui/stack.tsx";
-import { ZOTERO_COPY } from "@/copy/zotero.ts";
+import { ZOTERO_COPY } from "@/copy/features/zotero/zotero.ts";
 
 // The checkbox that makes a list checkable, and the tag field it shows.
 function CheckableFields({

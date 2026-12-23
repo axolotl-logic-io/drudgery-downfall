@@ -2,14 +2,14 @@
 // invitation notices, the page an invitation's acceptance link opens, and the
 // invitation email.
 
-import { EMAIL_SENDER_COPY, SITE_COPY } from "@/copy/site.ts";
+import { LINK_PAGE_COPY } from "@/copy/features/accounts/login.ts";
+import { formatCount } from "@/copy/shared/count.ts";
+import { EMAIL_SENDER_COPY, SITE_COPY } from "@/copy/shared/site.ts";
 import type { GrimoireSharing } from "@/domain/features/grimoires/membership.ts";
 import {
   INVITATION_LINK_LIFETIME_DAYS,
   INVITATIONS_PER_HOUR,
 } from "@/shared/constants/grimoires.ts";
-import { formatCount } from "./count.ts";
-import { LINK_PAGE_COPY } from "./login.ts";
 
 const EMAIL_LABEL = "Invite by email";
 const INVITE = "Invite";

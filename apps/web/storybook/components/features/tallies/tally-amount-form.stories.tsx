@@ -1,7 +1,7 @@
 import type { StoryContext } from "@storybook/nextjs-vite";
 import { expect, fn } from "storybook/test";
 import { TallyAmountForm } from "@/components/features/tallies/tally-amount-form.tsx";
-import { TALLIES_COPY } from "@/copy/tallies.ts";
+import { TALLIES_COPY } from "@/copy/features/tallies/tallies.ts";
 import preview from "../../../../.storybook/preview.tsx";
 import { SEVEN_DAY_TALLY } from "../../../fixtures/tallies.ts";
 

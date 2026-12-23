@@ -1,6 +1,6 @@
 import { describe, expect, test } from "vitest";
-import { FIGHTS_COPY } from "@/copy/fights.ts";
-import { HEALTH_COPY } from "@/copy/health.ts";
+import { FIGHTS_COPY } from "@/copy/features/fights/fights.ts";
+import { HEALTH_COPY } from "@/copy/features/health/health.ts";
 import { newSessionCookie } from "@/server/auth/sessions.ts";
 import { matching } from "../../support/matchers.mts";
 import { requireTestCondition } from "../../support/test-condition.ts";

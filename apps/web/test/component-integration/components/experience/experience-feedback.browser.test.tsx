@@ -5,7 +5,7 @@ import { render } from "vitest-browser-react";
 import { ExperienceFeedback } from "@/components/features/experience/experience-feedback.tsx";
 import { SignedInHeader } from "@/components/features/site/signed-in-header.tsx";
 import { TrailBand } from "@/components/features/site/trail-band.tsx";
-import { EXPERIENCE_COPY } from "@/copy/experience.ts";
+import { EXPERIENCE_COPY } from "@/copy/features/experience/experience.ts";
 import type { Experience } from "@/domain/features/experience/experience.ts";
 import type {
   MonsterDamage,

@@ -4,7 +4,7 @@ import { Tabs } from "@base-ui/react/tabs";
 import type { JSX, ReactNode } from "react";
 import { Icon } from "@/components/ui/icon.tsx";
 import { Tab, TabList } from "@/components/ui/tabs.tsx";
-import { GRIMOIRE_PANEL_COPY } from "@/copy/grimoire-sidebar.ts";
+import { GRIMOIRE_PANEL_COPY } from "@/copy/features/grimoires/grimoire-sidebar.ts";
 import {
   type GrimoirePanelTab,
   selectGrimoirePanelTab,

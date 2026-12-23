@@ -24,7 +24,10 @@ import {
 import { TextAreaField, TextField } from "@/components/ui/field.tsx";
 import { Alert } from "@/components/ui/form-message.tsx";
 import { Icon } from "@/components/ui/icon.tsx";
-import { GRIMOIRES_COPY, NEW_GRIMOIRE_COPY } from "@/copy/grimoires.ts";
+import {
+  GRIMOIRES_COPY,
+  NEW_GRIMOIRE_COPY,
+} from "@/copy/features/grimoires/grimoires.ts";
 import {
   DEFAULT_GRIMOIRE_TEMPLATE,
   GRIMOIRE_TEMPLATES,

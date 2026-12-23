@@ -14,8 +14,8 @@ import {
 } from "@/components/ui/actions-menu.tsx";
 import { Button } from "@/components/ui/button.tsx";
 import { Icon } from "@/components/ui/icon.tsx";
-import { formatCount } from "@/copy/count.ts";
-import { ZOTERO_COPY } from "@/copy/zotero.ts";
+import { ZOTERO_COPY } from "@/copy/features/zotero/zotero.ts";
+import { formatCount } from "@/copy/shared/count.ts";
 
 const COPY: typeof ZOTERO_COPY.filters = ZOTERO_COPY.filters;
 

@@ -1,5 +1,5 @@
-import { formatCount, formatQuantity } from "./count.ts";
-import { SITE_COPY } from "./site.ts";
+import { formatCount, formatQuantity } from "@/copy/shared/count.ts";
+import { SITE_COPY } from "@/copy/shared/site.ts";
 
 const SYNC = "Sync";
 

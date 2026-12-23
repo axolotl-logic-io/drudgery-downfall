@@ -1,7 +1,7 @@
 "use client";
 
 import type { JSX } from "react";
-import { HOME_COPY } from "@/copy/home.ts";
+import { HOME_COPY } from "@/copy/features/home/home.ts";
 import type { Cadence, LocalDate } from "@/domain/features/streaks/streaks.ts";
 import {
   dayOfMonth,

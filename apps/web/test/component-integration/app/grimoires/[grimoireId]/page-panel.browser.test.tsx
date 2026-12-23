@@ -1,9 +1,9 @@
 import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
 import { userEvent } from "vitest/browser";
 import { saveEssayNoteAction } from "@/actions/features/essays/essay-actions.ts";
-import { ESSAY_COPY } from "@/copy/essay.ts";
-import { GRIMOIRE_PANEL_COPY } from "@/copy/grimoire-sidebar.ts";
-import { TIMER_COPY } from "@/copy/timer.ts";
+import { ESSAY_COPY } from "@/copy/features/essays/essay.ts";
+import { GRIMOIRE_PANEL_COPY } from "@/copy/features/grimoires/grimoire-sidebar.ts";
+import { TIMER_COPY } from "@/copy/features/timer/timer.ts";
 import { essayExportPath } from "@/shared/paths/essay-path.ts";
 import { grimoirePanel } from "../../../../support/parts/grimoire-panel/browser.ts";
 import {

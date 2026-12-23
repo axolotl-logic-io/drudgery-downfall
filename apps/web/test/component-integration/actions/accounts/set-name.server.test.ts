@@ -1,6 +1,6 @@
 import { describe, expect, test } from "vitest";
 import { setNameAction } from "@/actions/features/accounts/profile.ts";
-import { ACCOUNT_COPY } from "@/copy/account.ts";
+import { ACCOUNT_COPY } from "@/copy/features/accounts/account.ts";
 import {
   findUserByEmail,
   testUser,

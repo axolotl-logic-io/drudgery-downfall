@@ -1,7 +1,7 @@
 "use server";
 
 import { z } from "zod";
-import { GRIMOIRE_MEMBERS_COPY } from "@/copy/grimoire-members.ts";
+import { GRIMOIRE_MEMBERS_COPY } from "@/copy/features/grimoires/grimoire-members.ts";
 import { EMAIL_FIELD } from "@/domain/features/accounts/email.ts";
 import type { GrimoireActionResult } from "@/domain/features/grimoires/grimoire-action.ts";
 import type { MembershipResult } from "@/domain/features/grimoires/membership.ts";

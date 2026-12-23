@@ -10,7 +10,7 @@ import {
 } from "react";
 import { Button } from "@/components/ui/button.tsx";
 import { TextField } from "@/components/ui/field.tsx";
-import { TALLIES_COPY } from "@/copy/tallies.ts";
+import { TALLIES_COPY } from "@/copy/features/tallies/tallies.ts";
 import { parseAmount } from "@/shared/text/tallies/amount.ts";
 
 function focusField(input: HTMLInputElement | null): void {

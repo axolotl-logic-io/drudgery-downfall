@@ -6,7 +6,7 @@ import { ActionsMenu, MenuAction } from "@/components/ui/actions-menu.tsx";
 import { ReorderHandle } from "@/components/ui/reorder-handle.tsx";
 import { ReorderableItem } from "@/components/ui/reorderable-item.tsx";
 import { TaskCheck } from "@/components/ui/task-check.tsx";
-import { ZOTERO_COPY } from "@/copy/zotero.ts";
+import { ZOTERO_COPY } from "@/copy/features/zotero/zotero.ts";
 import type { PassageId } from "@/domain/features/passages/passage.ts";
 import type { ReferenceChange } from "@/domain/features/zotero/zotero.ts";
 import type { ZoteroReference } from "@/domain/features/zotero/zotero-passage.ts";

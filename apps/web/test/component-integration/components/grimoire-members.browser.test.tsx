@@ -11,8 +11,8 @@ import { PendingGrimoires } from "@/components/features/grimoires/pending-grimoi
 import {
   GRIMOIRE_MEMBERS_COPY,
   PENDING_COPY,
-} from "@/copy/grimoire-members.ts";
-import { GRIMOIRE_STATUS_COPY } from "@/copy/grimoire-status.ts";
+} from "@/copy/features/grimoires/grimoire-members.ts";
+import { GRIMOIRE_STATUS_COPY } from "@/copy/features/grimoires/grimoire-status.ts";
 import type {
   GrimoirePeople,
   MembershipResult,

@@ -5,8 +5,8 @@ import { Button } from "@/components/ui/button.tsx";
 import { SectionLabel } from "@/components/ui/section-label.tsx";
 import { Stack } from "@/components/ui/stack.tsx";
 import { TextLink } from "@/components/ui/typography.tsx";
-import { PENDING_COPY } from "@/copy/grimoire-members.ts";
-import { GRIMOIRE_STATUS_COPY } from "@/copy/grimoire-status.ts";
+import { PENDING_COPY } from "@/copy/features/grimoires/grimoire-members.ts";
+import { GRIMOIRE_STATUS_COPY } from "@/copy/features/grimoires/grimoire-status.ts";
 import type {
   AnswerInvitation,
   PendingGrimoire,

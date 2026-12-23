@@ -4,7 +4,7 @@ import {
   CompactTally,
   TallyCard,
 } from "@/components/features/tallies/tally-card.tsx";
-import { TALLIES_COPY } from "@/copy/tallies.ts";
+import { TALLIES_COPY } from "@/copy/features/tallies/tallies.ts";
 import type { TallyChanges } from "@/domain/features/tallies/tally.ts";
 import preview from "../../../../.storybook/preview.tsx";
 import {

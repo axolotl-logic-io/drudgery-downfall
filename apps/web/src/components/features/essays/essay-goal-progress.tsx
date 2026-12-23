@@ -1,7 +1,7 @@
 import type { JSX } from "react";
 import { mergeClasses } from "@/components/ui/merge-classes.ts";
 import { ProgressBar } from "@/components/ui/progress-bar.tsx";
-import { ESSAY_COPY } from "@/copy/essay.ts";
+import { ESSAY_COPY } from "@/copy/features/essays/essay.ts";
 import { paragraphGoal } from "@/shared/rules/essays/essay-goal.ts";
 
 interface GoalProgressProps {

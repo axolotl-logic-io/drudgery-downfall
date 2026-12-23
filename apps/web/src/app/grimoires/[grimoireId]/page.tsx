@@ -15,7 +15,7 @@ import { ZoteroPassagePage } from "@/components/features/zotero/zotero-passage-p
 import { ZoteroSetupPanel } from "@/components/features/zotero/zotero-setup.tsx";
 import { PageWorkspace } from "@/components/ui/page-workspace.tsx";
 import { Stack } from "@/components/ui/stack.tsx";
-import { GRIMOIRE_OVERVIEW_COPY } from "@/copy/grimoire-overview.ts";
+import { GRIMOIRE_OVERVIEW_COPY } from "@/copy/features/grimoires/grimoire-overview.ts";
 import type { ParagraphTarget } from "@/domain/features/essays/paragraph.ts";
 import type { Grimoire } from "@/domain/features/grimoires/grimoire.ts";
 import type { GrimoireView } from "@/domain/features/grimoires/grimoire-view.ts";

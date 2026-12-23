@@ -26,9 +26,9 @@ import { FieldHint } from "@/components/ui/field-hint.tsx";
 import { FormDialog } from "@/components/ui/form-dialog.tsx";
 import { Alert } from "@/components/ui/form-message.tsx";
 import { Stack } from "@/components/ui/stack.tsx";
-import { ESSAY_COPY } from "@/copy/essay.ts";
-import { PASSAGES_COPY } from "@/copy/passages.ts";
-import { ZOTERO_COPY } from "@/copy/zotero.ts";
+import { ESSAY_COPY } from "@/copy/features/essays/essay.ts";
+import { PASSAGES_COPY } from "@/copy/features/passages/passages.ts";
+import { ZOTERO_COPY } from "@/copy/features/zotero/zotero.ts";
 import {
   LIST_PASSAGE_KIND,
   type Passage,

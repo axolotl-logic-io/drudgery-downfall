@@ -1,5 +1,5 @@
+import { PASSAGES_COPY } from "@/copy/features/passages/passages.ts";
 import type { PassageKind } from "@/domain/features/passages/passage.ts";
-import { PASSAGES_COPY } from "./passages.ts";
 
 const ADD = "Add";
 

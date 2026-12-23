@@ -11,7 +11,7 @@ import { CardBody } from "@/components/ui/card.tsx";
 import { FolioSection } from "@/components/ui/folio-section.tsx";
 import { Icon } from "@/components/ui/icon.tsx";
 import { SectionHead } from "@/components/ui/section-head.tsx";
-import { HOME_COPY } from "@/copy/home.ts";
+import { HOME_COPY } from "@/copy/features/home/home.ts";
 import {
   HOME_WIDGET,
   type HomePin,

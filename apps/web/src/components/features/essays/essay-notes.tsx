@@ -17,7 +17,7 @@ import {
 } from "@/components/features/notes/note-list.tsx";
 import { Button } from "@/components/ui/button.tsx";
 import { LocalTime } from "@/components/ui/local-time.tsx";
-import { ESSAY_COPY } from "@/copy/essay.ts";
+import { ESSAY_COPY } from "@/copy/features/essays/essay.ts";
 import type { EssayAddress } from "@/domain/features/essays/essay-address.ts";
 import type { EssayNote } from "@/domain/features/essays/essay-note.ts";
 import type { NoteSaveResult } from "@/domain/features/notes/plain-note.ts";

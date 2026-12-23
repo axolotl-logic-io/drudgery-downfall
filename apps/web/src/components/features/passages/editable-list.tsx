@@ -13,7 +13,7 @@ import { ReorderHandle } from "@/components/ui/reorder-handle.tsx";
 import { ReorderableItem } from "@/components/ui/reorderable-item.tsx";
 import { SearchHighlight } from "@/components/ui/search-highlight.tsx";
 import { TaskCheck } from "@/components/ui/task-check.tsx";
-import { EDITABLE_LIST_COPY } from "@/copy/editable-list.ts";
+import { EDITABLE_LIST_COPY } from "@/copy/features/passages/editable-list.ts";
 import { reportAsyncEventFailure } from "@/shared/browser/async-event.ts";
 
 function EditableListRow({

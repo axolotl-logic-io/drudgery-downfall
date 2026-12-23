@@ -4,7 +4,7 @@ import { page, userEvent } from "vitest/browser";
 import { render } from "vitest-browser-react";
 import { saveParagraphAction } from "@/actions/features/essays/essay-actions.ts";
 import { ParagraphEditor } from "@/components/features/essays/paragraph-editor.tsx";
-import { ESSAY_COPY as COPY } from "@/copy/essay.ts";
+import { ESSAY_COPY as COPY } from "@/copy/features/essays/essay.ts";
 import type {
   CitationCollection,
   CitationReference,

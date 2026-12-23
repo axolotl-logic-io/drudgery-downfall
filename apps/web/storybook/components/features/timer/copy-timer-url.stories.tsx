@@ -1,7 +1,7 @@
 import type { StoryContext } from "@storybook/nextjs-vite";
 import { expect, spyOn, within } from "storybook/test";
 import { CopyTimerUrl } from "@/components/features/timer/copy-timer-url.tsx";
-import { TIMER_COPY } from "@/copy/timer.ts";
+import { TIMER_COPY } from "@/copy/features/timer/timer.ts";
 import { USER_ID } from "@/domain/shared/ids.ts";
 import { sharedTimerPath } from "@/shared/paths/shared-timer.ts";
 import preview from "../../../../.storybook/preview.tsx";

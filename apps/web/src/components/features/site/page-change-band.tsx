@@ -9,7 +9,7 @@ import {
   useRef,
   useSyncExternalStore,
 } from "react";
-import { SITE_COPY } from "@/copy/site.ts";
+import { SITE_COPY } from "@/copy/shared/site.ts";
 import { useSettling } from "@/hooks/use-hydrated.ts";
 import { subscribeToPageChanges } from "@/instrumentation-client.ts";
 

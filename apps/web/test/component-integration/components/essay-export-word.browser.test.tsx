@@ -7,7 +7,7 @@ import { render } from "vitest-browser-react";
 import { exportFilename } from "@/components/features/essays/export-formats.ts";
 import { ExportPage } from "@/components/features/essays/export-page.tsx";
 import type { exportWord as makeWord } from "@/components/features/essays/export-word.ts";
-import { ESSAY_COPY } from "@/copy/essay.ts";
+import { ESSAY_COPY } from "@/copy/features/essays/essay.ts";
 import { holdAction } from "../../support/hold-action-test-kit.ts";
 import { named } from "../../support/stable/named.ts";
 

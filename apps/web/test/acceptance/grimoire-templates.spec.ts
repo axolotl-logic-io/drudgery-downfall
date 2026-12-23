@@ -2,9 +2,9 @@
 // for Life is in life-dates-list.spec.ts.
 
 import { expect, type Locator, type Page } from "@playwright/test";
-import { GRIMOIRE_OVERVIEW_COPY } from "@/copy/grimoire-overview.ts";
-import { NEW_GRIMOIRE_COPY } from "@/copy/grimoires.ts";
-import { PASSAGES_COPY } from "@/copy/passages.ts";
+import { GRIMOIRE_OVERVIEW_COPY } from "@/copy/features/grimoires/grimoire-overview.ts";
+import { NEW_GRIMOIRE_COPY } from "@/copy/features/grimoires/grimoires.ts";
+import { PASSAGES_COPY } from "@/copy/features/passages/passages.ts";
 import { parseGrimoireId } from "@/shared/text/ids.ts";
 import { test } from "../support/playwright/fixtures.ts";
 import { logIn } from "../support/playwright/log-in.ts";

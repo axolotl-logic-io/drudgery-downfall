@@ -17,7 +17,7 @@ import { mergeClasses } from "@/components/ui/merge-classes.ts";
 import { ReorderHandle } from "@/components/ui/reorder-handle.tsx";
 import { TilePlacement } from "@/components/ui/tile-placement.tsx";
 import { Heading } from "@/components/ui/typography.tsx";
-import { GRIMOIRE_OVERVIEW_COPY } from "@/copy/grimoire-overview.ts";
+import { GRIMOIRE_OVERVIEW_COPY } from "@/copy/features/grimoires/grimoire-overview.ts";
 
 interface FolioPinProps<Id extends string> {
   readonly id: Id;

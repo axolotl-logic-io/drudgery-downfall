@@ -14,8 +14,8 @@ import type {
 import { PinnedSection } from "@/components/features/pins/pinned-section.tsx";
 import { PinnedZoteroReferences } from "@/components/features/zotero/pinned-zotero-references.tsx";
 import { ReorderGroup } from "@/components/ui/reorder-group.tsx";
-import { GRIMOIRE_OVERVIEW_COPY } from "@/copy/grimoire-overview.ts";
-import { PASSAGES_COPY } from "@/copy/passages.ts";
+import { GRIMOIRE_OVERVIEW_COPY } from "@/copy/features/grimoires/grimoire-overview.ts";
+import { PASSAGES_COPY } from "@/copy/features/passages/passages.ts";
 import type { MoveGrimoire } from "@/domain/features/passages/move-choices.ts";
 import type { PassageId } from "@/domain/features/passages/passage.ts";
 import type {

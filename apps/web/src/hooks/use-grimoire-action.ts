@@ -5,7 +5,7 @@ import {
   useRef,
   useState,
 } from "react";
-import { PASSAGES_COPY } from "@/copy/passages.ts";
+import { PASSAGES_COPY } from "@/copy/features/passages/passages.ts";
 import type {
   GrimoireActionResult,
   SavedGrimoireAction,

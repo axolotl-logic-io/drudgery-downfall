@@ -8,7 +8,7 @@ import {
   vi,
 } from "vitest";
 import { commands, page, userEvent } from "vitest/browser";
-import { THEME_COPY } from "@/copy/theme.ts";
+import { THEME_COPY } from "@/copy/features/appearance/theme.ts";
 import { swatchLabel } from "../../../support/parts/appearance/browser.ts";
 import {
   openPanel,

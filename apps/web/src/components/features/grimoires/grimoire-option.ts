@@ -1,4 +1,4 @@
-import { GRIMOIRE_SHARING_COPY } from "@/copy/grimoire-members.ts";
+import { GRIMOIRE_SHARING_COPY } from "@/copy/features/grimoires/grimoire-members.ts";
 import type { GrimoireSharing } from "@/domain/features/grimoires/membership.ts";
 
 interface GrimoireChoice {

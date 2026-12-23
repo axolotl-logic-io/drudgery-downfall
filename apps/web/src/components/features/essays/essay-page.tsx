@@ -4,7 +4,7 @@ import { type JSX, useCallback, useRef } from "react";
 import { PassageEmpty } from "@/components/features/passages/passage-heading.tsx";
 import { PageWorkspace } from "@/components/ui/page-workspace.tsx";
 import { ReorderableList } from "@/components/ui/reorderable-list.tsx";
-import { ESSAY_COPY as COPY } from "@/copy/essay.ts";
+import { ESSAY_COPY as COPY } from "@/copy/features/essays/essay.ts";
 import type { EssayAddress } from "@/domain/features/essays/essay-address.ts";
 import type { EssayOutline } from "@/domain/features/essays/essay-outline.ts";
 import {

@@ -10,7 +10,7 @@ import { ConfirmDialog } from "@/components/ui/confirm-dialog.tsx";
 import { FolioDivider } from "@/components/ui/folio-divider.tsx";
 import { Alert } from "@/components/ui/form-message.tsx";
 import { Stack } from "@/components/ui/stack.tsx";
-import { ACCOUNT_COPY } from "@/copy/account.ts";
+import { ACCOUNT_COPY } from "@/copy/features/accounts/account.ts";
 import { useFormAction } from "@/hooks/use-form-action.ts";
 
 function signOutFailed(): string {

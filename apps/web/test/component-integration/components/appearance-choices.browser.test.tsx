@@ -12,8 +12,8 @@ import { commands, userEvent } from "vitest/browser";
 import { render } from "vitest-browser-react";
 import { SignInPanel } from "@/components/features/accounts/sign-in-panel.tsx";
 import { SitePanel } from "@/components/features/site/site-panel.tsx";
-import { SITE_COPY } from "@/copy/site.ts";
-import { THEME_COPY } from "@/copy/theme.ts";
+import { THEME_COPY } from "@/copy/features/appearance/theme.ts";
+import { SITE_COPY } from "@/copy/shared/site.ts";
 import {
   DEFAULT_THEME_ATTRIBUTES,
   THEME_ATTRIBUTE,

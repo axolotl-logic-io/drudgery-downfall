@@ -4,8 +4,8 @@ import { redirect } from "next/navigation";
 import { z } from "zod";
 import { draftOf } from "@/actions/shared/form-draft.ts";
 import { refuseAppError } from "@/actions/shared/refuse-app-error.ts";
-import { PASSAGES_COPY } from "@/copy/passages.ts";
-import { ZOTERO_COPY } from "@/copy/zotero.ts";
+import { PASSAGES_COPY } from "@/copy/features/passages/passages.ts";
+import { ZOTERO_COPY } from "@/copy/features/zotero/zotero.ts";
 import {
   PASSAGE_ID,
   PASSAGE_WORD,

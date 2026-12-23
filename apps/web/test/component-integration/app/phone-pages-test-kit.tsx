@@ -20,7 +20,7 @@ import SignUpPage from "@/app/signup/page.tsx";
 import FixedTimerPage from "@/app/timer/[work]/[break]/[start]/page.tsx";
 import TimerPage from "@/app/timer/page.tsx";
 import { SharedTimer } from "@/components/features/timer/shared-timer.tsx";
-import { TIMER_COPY } from "@/copy/timer.ts";
+import { TIMER_COPY } from "@/copy/features/timer/timer.ts";
 import {
   readSignInLink,
   type SignInLink,

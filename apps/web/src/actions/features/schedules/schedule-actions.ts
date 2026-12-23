@@ -1,7 +1,7 @@
 "use server";
 
 import { z } from "zod";
-import { SCHEDULES_COPY } from "@/copy/schedules.ts";
+import { SCHEDULES_COPY } from "@/copy/features/schedules/schedules.ts";
 import { PASSAGE_ID } from "@/domain/features/passages/passage.ts";
 import {
   type PassageSchedule,

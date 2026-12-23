@@ -1,5 +1,5 @@
+import { formatCount } from "@/copy/shared/count.ts";
 import type { Cadence } from "@/domain/features/streaks/streaks.ts";
-import { formatCount } from "./count.ts";
 
 interface CadenceWords {
   // The cadence on its own, as in "Repeats weekly" or "2 weekly".

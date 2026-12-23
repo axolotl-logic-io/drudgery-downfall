@@ -1,8 +1,8 @@
 import { expect } from "@playwright/test";
-import { HOME_COPY } from "@/copy/home.ts";
-import { PASSAGES_COPY } from "@/copy/passages.ts";
-import { SCHEDULES_COPY } from "@/copy/schedules.ts";
-import { SITE_COPY } from "@/copy/site.ts";
+import { HOME_COPY } from "@/copy/features/home/home.ts";
+import { PASSAGES_COPY } from "@/copy/features/passages/passages.ts";
+import { SCHEDULES_COPY } from "@/copy/features/schedules/schedules.ts";
+import { SITE_COPY } from "@/copy/shared/site.ts";
 import type { User } from "@/domain/features/accounts/user.ts";
 import type { Passage } from "@/domain/features/passages/passage.ts";
 import type { ScheduleRequest } from "@/domain/features/schedules/passage-schedule.ts";

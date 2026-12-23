@@ -2,7 +2,7 @@
 
 import { z } from "zod";
 import { savedPassageChange } from "@/actions/features/passages/saved-passage-change.ts";
-import { HOME_COPY } from "@/copy/home.ts";
+import { HOME_COPY } from "@/copy/features/home/home.ts";
 import type { GrimoireActionResult } from "@/domain/features/grimoires/grimoire-action.ts";
 import type { SavedPassageChange } from "@/domain/features/passages/task.ts";
 import { GRIMOIRE_ID } from "@/domain/shared/ids.ts";

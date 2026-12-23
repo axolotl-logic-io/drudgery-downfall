@@ -15,7 +15,7 @@ import { Button } from "@/components/ui/button.tsx";
 import { Card, CardBody } from "@/components/ui/card.tsx";
 import { Icon } from "@/components/ui/icon.tsx";
 import { mergeClasses } from "@/components/ui/merge-classes.ts";
-import { FIGHTS_COPY } from "@/copy/fights.ts";
+import { FIGHTS_COPY } from "@/copy/features/fights/fights.ts";
 import type { BestiaryRow } from "@/domain/features/fights/bestiary.ts";
 import type { FightInProgress } from "@/domain/features/fights/fight.ts";
 import type { Monster, MonsterId } from "@/domain/features/fights/monsters.ts";

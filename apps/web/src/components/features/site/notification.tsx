@@ -17,7 +17,7 @@ import {
   type Mount,
   MountContext,
 } from "@/components/ui/notification-mount.ts";
-import { SITE_COPY } from "@/copy/site.ts";
+import { SITE_COPY } from "@/copy/shared/site.ts";
 import {
   NotificationContext,
   type NotificationOptions,

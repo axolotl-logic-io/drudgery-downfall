@@ -1,6 +1,6 @@
 import { FightCard } from "@/components/features/fights/fight-card.tsx";
 import { STREAKS_ID } from "@/components/features/home/streaks-id.ts";
-import { FIGHTS_COPY } from "@/copy/fights.ts";
+import { FIGHTS_COPY } from "@/copy/features/fights/fights.ts";
 import { FIGHT_ID } from "@/domain/features/fights/fight.ts";
 import type { Monster, MonsterId } from "@/domain/features/fights/monsters.ts";
 import { monsterById } from "@/shared/rules/fights/monsters.ts";

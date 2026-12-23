@@ -1,7 +1,7 @@
 // The days, weeks and months Home's tables, a tally's card and a date
 // show: their weekdays, days of the month, months and names.
 
-import { CADENCE_COPY } from "@/copy/cadence.ts";
+import { CADENCE_COPY } from "@/copy/features/streaks/cadence.ts";
 import type { Cadence, LocalDate } from "@/domain/features/streaks/streaks.ts";
 
 // Each part of a calendar date, the same on the server and in every

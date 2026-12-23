@@ -2,8 +2,8 @@ import type { Metadata } from "next";
 import type { JSX } from "react";
 import { Badlands } from "@/components/features/fights/badlands.tsx";
 import { readBadlands } from "@/components/features/fights/badlands-reads.ts";
-import { FIGHTS_COPY } from "@/copy/fights.ts";
-import { pageTitle } from "@/copy/site.ts";
+import { FIGHTS_COPY } from "@/copy/features/fights/fights.ts";
+import { pageTitle } from "@/copy/shared/site.ts";
 import { requireUser } from "@/server/auth/current-user.ts";
 
 export const metadata: Metadata = { title: pageTitle(FIGHTS_COPY.badlands) };

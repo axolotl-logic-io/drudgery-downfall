@@ -1,6 +1,6 @@
 import { Button } from "@/components/ui/button.tsx";
 import { ProblemPanel } from "@/components/ui/problem-panel.tsx";
-import { PROBLEMS_COPY } from "@/copy/problems.ts";
+import { PROBLEMS_COPY } from "@/copy/shared/problems.ts";
 import preview from "../../../.storybook/preview.tsx";
 
 // What a page shows when it fails or isn't found: a heading, a message and

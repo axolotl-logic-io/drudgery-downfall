@@ -2,7 +2,7 @@
 
 import type { JSX } from "react";
 import { Button } from "@/components/ui/button.tsx";
-import { TIMER_COPY } from "@/copy/timer.ts";
+import { TIMER_COPY } from "@/copy/features/timer/timer.ts";
 import type { UserId } from "@/domain/shared/ids.ts";
 import { useCopyUrl } from "@/hooks/use-copy-url.ts";
 import { useIsHydrated } from "@/hooks/use-hydrated.ts";

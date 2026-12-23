@@ -1,4 +1,4 @@
-import { pageTitle } from "./site.ts";
+import { pageTitle } from "@/copy/shared/site.ts";
 
 export const SIGNUP_COPY = {
   title: pageTitle("Sign up"),

@@ -9,8 +9,8 @@ import {
 } from "@/components/features/health/vital-rows.tsx";
 import { Icon } from "@/components/ui/icon.tsx";
 import { mergeClasses } from "@/components/ui/merge-classes.ts";
-import { formatAmount, formatCount } from "@/copy/count.ts";
-import { FIGHTS_COPY } from "@/copy/fights.ts";
+import { FIGHTS_COPY } from "@/copy/features/fights/fights.ts";
+import { formatAmount, formatCount } from "@/copy/shared/count.ts";
 import type { FightInProgress } from "@/domain/features/fights/fight.ts";
 import type { Monster } from "@/domain/features/fights/monsters.ts";
 

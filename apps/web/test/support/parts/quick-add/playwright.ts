@@ -1,5 +1,5 @@
 import { expect, type Locator, type Page, test } from "@playwright/test";
-import { QUICK_ADD_COPY } from "@/copy/quick-add.ts";
+import { QUICK_ADD_COPY } from "@/copy/features/quick-add/quick-add.ts";
 import { named } from "../../stable/named.ts";
 import { click, fill, select } from "../../stable/playwright.ts";
 import { sitePanel } from "../site-panel/playwright.ts";

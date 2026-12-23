@@ -2,7 +2,7 @@ import type {
   GrimoiresBrowsing,
   GrimoiresProps,
 } from "@/components/features/grimoires/grimoire-folios.ts";
-import { GRIMOIRES_PAGE_COPY } from "@/copy/grimoires-page.ts";
+import { GRIMOIRES_PAGE_COPY } from "@/copy/features/grimoires/grimoires-page.ts";
 import type { GrimoireEntry } from "@/domain/features/grimoires/grimoire-entry.ts";
 import type { GrimoireListEntry } from "@/domain/features/grimoires/grimoire-list.ts";
 import type { PendingGrimoire } from "@/domain/features/grimoires/membership.ts";

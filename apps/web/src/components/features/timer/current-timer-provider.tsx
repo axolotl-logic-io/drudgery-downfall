@@ -9,7 +9,7 @@ import {
 } from "react";
 import { z } from "zod";
 import { startCurrentTimerAction } from "@/actions/features/timer/current-timer-actions.ts";
-import { TIMER_COPY } from "@/copy/timer.ts";
+import { TIMER_COPY } from "@/copy/features/timer/timer.ts";
 import {
   CURRENT_TIMER,
   type CurrentTimer,

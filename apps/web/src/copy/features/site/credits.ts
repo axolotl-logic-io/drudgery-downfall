@@ -1,6 +1,6 @@
 // The text of the Credits page.
 import type { ReactNode } from "react";
-import { pageTitle } from "./site.ts";
+import { pageTitle } from "@/copy/shared/site.ts";
 
 // Runs items as a list: "A, B and C".
 function listOf(items: readonly ReactNode[]): ReactNode[] {

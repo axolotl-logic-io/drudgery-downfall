@@ -3,7 +3,7 @@
 import { notFound } from "next/navigation";
 import { z } from "zod";
 import { refuseAppError } from "@/actions/shared/refuse-app-error.ts";
-import { GRIMOIRES_COPY } from "@/copy/grimoires.ts";
+import { GRIMOIRES_COPY } from "@/copy/features/grimoires/grimoires.ts";
 import type { RenameState } from "@/domain/features/grimoires/rename-state.ts";
 import { GRIMOIRE_ID } from "@/domain/shared/ids.ts";
 import { requireUser } from "@/server/auth/current-user.ts";

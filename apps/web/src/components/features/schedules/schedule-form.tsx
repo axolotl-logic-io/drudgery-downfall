@@ -5,7 +5,7 @@ import { Button } from "@/components/ui/button.tsx";
 import { TextField } from "@/components/ui/field.tsx";
 import { Alert } from "@/components/ui/form-message.tsx";
 import { Stack } from "@/components/ui/stack.tsx";
-import { SCHEDULES_COPY as COPY } from "@/copy/schedules.ts";
+import { SCHEDULES_COPY as COPY } from "@/copy/features/schedules/schedules.ts";
 import {
   type PassageSchedule,
   SCHEDULE_REQUEST,

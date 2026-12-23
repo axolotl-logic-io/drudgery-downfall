@@ -17,10 +17,10 @@ import {
   removeZoteroPassageAction,
 } from "@/actions/features/zotero/zotero-actions.ts";
 import { PassageSettings } from "@/components/features/passages/passage-settings.tsx";
-import { ESSAY_COPY } from "@/copy/essay.ts";
-import { PASSAGES_COPY } from "@/copy/passages.ts";
-import { SCHEDULES_COPY } from "@/copy/schedules.ts";
-import { ZOTERO_COPY } from "@/copy/zotero.ts";
+import { ESSAY_COPY } from "@/copy/features/essays/essay.ts";
+import { PASSAGES_COPY } from "@/copy/features/passages/passages.ts";
+import { SCHEDULES_COPY } from "@/copy/features/schedules/schedules.ts";
+import { ZOTERO_COPY } from "@/copy/features/zotero/zotero.ts";
 import {
   PASSAGE_ID,
   type Passage,

@@ -3,7 +3,7 @@
 // (zotero-sync-writes.ts), which sends it to Zotero.
 
 import { and, eq, sql } from "drizzle-orm";
-import { formatCount } from "@/copy/count.ts";
+import { formatCount } from "@/copy/shared/count.ts";
 import { NOTE_TEXT } from "@/domain/features/notes/plain-note.ts";
 import type { ZoteroNoteId } from "@/domain/features/zotero/zotero.ts";
 import type { UserId } from "@/domain/shared/ids.ts";

@@ -1,5 +1,5 @@
 import { type JSX, useId } from "react";
-import { TIMER_COPY } from "@/copy/timer.ts";
+import { TIMER_COPY } from "@/copy/features/timer/timer.ts";
 
 const MARKER_COUNT = 12;
 const FULL_TURN = 360;

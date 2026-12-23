@@ -19,7 +19,7 @@ import { Notice } from "@/components/ui/form-message.tsx";
 import { LocalTime } from "@/components/ui/local-time.tsx";
 import { PageWorkspace } from "@/components/ui/page-workspace.tsx";
 import { SearchField } from "@/components/ui/search-field.tsx";
-import { ZOTERO_COPY } from "@/copy/zotero.ts";
+import { ZOTERO_COPY } from "@/copy/features/zotero/zotero.ts";
 import type { ZoteroPassage } from "@/domain/features/zotero/zotero-passage.ts";
 import type { GrimoireId } from "@/domain/shared/ids.ts";
 import { useRequest } from "@/hooks/use-request.ts";

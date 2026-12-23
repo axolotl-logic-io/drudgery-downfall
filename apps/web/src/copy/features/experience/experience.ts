@@ -1,8 +1,8 @@
+import { formatAmount, formatCount } from "@/copy/shared/count.ts";
 import type {
   Event,
   RecordedEventKind,
 } from "@/domain/features/experience/experience.ts";
-import { formatAmount, formatCount } from "./count.ts";
 
 // Home's experience strip and Profile's experience card and Events:
 // the user's circle and its title, their experience, and their event counts.

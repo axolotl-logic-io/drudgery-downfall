@@ -2,7 +2,7 @@
 
 import type { JSX } from "react";
 import { Button } from "@/components/ui/button.tsx";
-import { ESSAY_COPY as COPY } from "@/copy/essay.ts";
+import { ESSAY_COPY as COPY } from "@/copy/features/essays/essay.ts";
 import type { ParagraphCitations } from "@/hooks/use-paragraph-citations.ts";
 import type { ParagraphContext } from "@/hooks/use-paragraph-context.ts";
 import { EssayDock } from "./essay-dock.tsx";

@@ -20,7 +20,7 @@ import { Alert } from "@/components/ui/form-message.tsx";
 import { Icon } from "@/components/ui/icon.tsx";
 import { mergeClasses } from "@/components/ui/merge-classes.ts";
 import { Stack } from "@/components/ui/stack.tsx";
-import { COMBOBOX_COPY } from "@/copy/combobox.ts";
+import { COMBOBOX_COPY } from "@/copy/shared/combobox.ts";
 import {
   type ControlWiring,
   type FieldWords,

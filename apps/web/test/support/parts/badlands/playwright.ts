@@ -1,5 +1,5 @@
 import type { Locator, Page } from "@playwright/test";
-import { FIGHTS_COPY } from "@/copy/fights.ts";
+import { FIGHTS_COPY } from "@/copy/features/fights/fights.ts";
 import { named } from "../../stable/named.ts";
 
 function monsterGrid(page: Page): Locator {

@@ -1,6 +1,6 @@
+import type { SplitCopy } from "@/copy/features/passages/split.ts";
+import { formatCount } from "@/copy/shared/count.ts";
 import type { TaskChange } from "@/domain/features/passages/task.ts";
-import { formatCount } from "./count.ts";
-import type { SplitCopy } from "./split.ts";
 
 // Every passage kind calls its items tasks.
 function itemCount(count: number): string {

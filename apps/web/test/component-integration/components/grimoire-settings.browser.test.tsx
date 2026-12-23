@@ -4,9 +4,9 @@ import { render } from "vitest-browser-react";
 import { changeGrimoireStatusAction } from "@/actions/features/grimoires/grimoire-actions.ts";
 import { renameGrimoireAction } from "@/actions/features/grimoires/rename-grimoire-action.ts";
 import { GrimoireSettings } from "@/components/features/grimoires/grimoire-settings.tsx";
-import { GRIMOIRE_STATUS_COPY } from "@/copy/grimoire-status.ts";
-import { GRIMOIRE_COPY } from "@/copy/grimoires.ts";
-import { PASSAGES_COPY } from "@/copy/passages.ts";
+import { GRIMOIRE_STATUS_COPY } from "@/copy/features/grimoires/grimoire-status.ts";
+import { GRIMOIRE_COPY } from "@/copy/features/grimoires/grimoires.ts";
+import { PASSAGES_COPY } from "@/copy/features/passages/passages.ts";
 import { named } from "../../support/stable/named.ts";
 import { FOX_GRIMOIRE } from "../app/page-fixtures.ts";
 

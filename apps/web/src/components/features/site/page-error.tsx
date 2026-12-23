@@ -5,7 +5,7 @@ import { SavedChoices } from "@/components/features/appearance/saved-choices.tsx
 import { reloadForNewerBuild } from "@/components/features/site/newer-build-reload.ts";
 import { Button } from "@/components/ui/button.tsx";
 import { ProblemPanel } from "@/components/ui/problem-panel.tsx";
-import { PROBLEMS_COPY } from "@/copy/problems.ts";
+import { PROBLEMS_COPY } from "@/copy/shared/problems.ts";
 import { useSettling } from "@/hooks/use-hydrated.ts";
 import {
   isUnrecognisedCaseName,

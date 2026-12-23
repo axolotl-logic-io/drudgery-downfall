@@ -1,10 +1,10 @@
+import { GRIMOIRE_OVERVIEW_COPY } from "@/copy/features/grimoires/grimoire-overview.ts";
+import { NEW_GRIMOIRE_COPY } from "@/copy/features/grimoires/grimoires.ts";
+import { GRIMOIRES_PAGE_COPY } from "@/copy/features/grimoires/grimoires-page.ts";
+import { PASSAGES_COPY } from "@/copy/features/passages/passages.ts";
+import { formatCount } from "@/copy/shared/count.ts";
 import type { QuickAddTextProblem } from "@/domain/features/passages/quick-add.ts";
 import { QUICK_ADD_MAX_LENGTH } from "@/shared/constants/passages.ts";
-import { formatCount } from "./count.ts";
-import { GRIMOIRE_OVERVIEW_COPY } from "./grimoire-overview.ts";
-import { NEW_GRIMOIRE_COPY } from "./grimoires.ts";
-import { GRIMOIRES_PAGE_COPY } from "./grimoires-page.ts";
-import { PASSAGES_COPY } from "./passages.ts";
 
 const EMPTY = "Write something to add. Empty text can't be saved.";
 const TOO_LONG: `Quick Add takes at most ${string} characters. Shorten it.` = `Quick Add takes at most ${formatCount(QUICK_ADD_MAX_LENGTH)} characters. Shorten it.`;

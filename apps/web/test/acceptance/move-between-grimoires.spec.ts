@@ -1,9 +1,9 @@
 // The scenarios in issue #1529, through the built site.
 import { expect } from "@playwright/test";
-import { EDITABLE_LIST_COPY } from "@/copy/editable-list.ts";
-import { GRIMOIRE_OVERVIEW_COPY } from "@/copy/grimoire-overview.ts";
-import { PASSAGES_COPY } from "@/copy/passages.ts";
-import { SITE_COPY } from "@/copy/site.ts";
+import { GRIMOIRE_OVERVIEW_COPY } from "@/copy/features/grimoires/grimoire-overview.ts";
+import { EDITABLE_LIST_COPY } from "@/copy/features/passages/editable-list.ts";
+import { PASSAGES_COPY } from "@/copy/features/passages/passages.ts";
+import { SITE_COPY } from "@/copy/shared/site.ts";
 import { STARTING_TASKS_NAME } from "@/data/features/grimoires/grimoire-templates.ts";
 import type { User } from "@/domain/features/accounts/user.ts";
 import { writePassageContents } from "@/server/db/features/passages/task-writes.ts";

@@ -7,7 +7,7 @@ import {
 } from "@/components/features/timer/timer-display.tsx";
 import { TimerLayout } from "@/components/features/timer/timer-layout.tsx";
 import { TimerSidePanel } from "@/components/features/timer/timer-side-panel.tsx";
-import { TIMER_COPY } from "@/copy/timer.ts";
+import { TIMER_COPY } from "@/copy/features/timer/timer.ts";
 import { TIMER_MODE_PARAM } from "@/shared/constants/timer.ts";
 import { parseGlobalTimerSchedule } from "@/shared/text/timer/schedule.ts";
 import { isTimerFocus } from "@/shared/text/timer/timer-mode.ts";

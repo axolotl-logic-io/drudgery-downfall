@@ -1,7 +1,7 @@
 "use server";
 
 import { z } from "zod";
-import { TALLIES_COPY } from "@/copy/tallies.ts";
+import { TALLIES_COPY } from "@/copy/features/tallies/tallies.ts";
 import type { GrimoireActionResult } from "@/domain/features/grimoires/grimoire-action.ts";
 import { TASK_ID } from "@/domain/features/passages/task.ts";
 import { TALLY_AMOUNT } from "@/domain/features/tallies/tally.ts";

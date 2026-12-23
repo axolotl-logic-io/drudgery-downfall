@@ -2,7 +2,7 @@
 // Written out here rather than by Intl, whose spacing differs between
 // engines, so the server and every browser give the same text.
 
-import { SCHEDULES_COPY } from "@/copy/schedules.ts";
+import { SCHEDULES_COPY } from "@/copy/features/schedules/schedules.ts";
 import { MINUTES_PER_HOUR } from "@/shared/constants/time.ts";
 
 const HOURS_PER_HALF_DAY = 12;

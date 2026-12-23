@@ -4,7 +4,7 @@ import { type ComponentProps, type JSX, useCallback } from "react";
 import { Button } from "@/components/ui/button.tsx";
 import { CheckSquare } from "@/components/ui/check-square.tsx";
 import { Icon } from "@/components/ui/icon.tsx";
-import { HOME_COPY } from "@/copy/home.ts";
+import { HOME_COPY } from "@/copy/features/home/home.ts";
 import type {
   Cadence,
   DayMark,

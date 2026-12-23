@@ -17,8 +17,8 @@ import { ScheduleForm } from "@/components/features/schedules/schedule-form.tsx"
 import { Button } from "@/components/ui/button.tsx";
 import { Alert } from "@/components/ui/form-message.tsx";
 import { SectionLabel } from "@/components/ui/section-label.tsx";
-import { PASSAGES_COPY } from "@/copy/passages.ts";
-import { SCHEDULES_COPY as COPY } from "@/copy/schedules.ts";
+import { PASSAGES_COPY } from "@/copy/features/passages/passages.ts";
+import { SCHEDULES_COPY as COPY } from "@/copy/features/schedules/schedules.ts";
 import type {
   PassageSchedule,
   ScheduleRequest,

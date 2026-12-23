@@ -10,11 +10,11 @@ import { page, userEvent } from "vitest/browser";
 import { render } from "vitest-browser-react";
 import { changeTaskAction } from "@/actions/features/passages/task-actions.ts";
 import { EditablePassage } from "@/components/features/passages/editable-passage.tsx";
-import { GRIMOIRE_OVERVIEW_COPY } from "@/copy/grimoire-overview.ts";
-import { PASSAGE_PAGE_COPY } from "@/copy/passage-page.ts";
-import { PASSAGES_COPY } from "@/copy/passages.ts";
-import { REORDER_COPY } from "@/copy/reorder.ts";
-import { SITE_COPY } from "@/copy/site.ts";
+import { GRIMOIRE_OVERVIEW_COPY } from "@/copy/features/grimoires/grimoire-overview.ts";
+import { PASSAGE_PAGE_COPY } from "@/copy/features/passages/passage-page.ts";
+import { PASSAGES_COPY } from "@/copy/features/passages/passages.ts";
+import { REORDER_COPY } from "@/copy/shared/reorder.ts";
+import { SITE_COPY } from "@/copy/shared/site.ts";
 import {
   PASSAGE_ID,
   type Passage,

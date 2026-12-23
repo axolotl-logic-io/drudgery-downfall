@@ -12,7 +12,7 @@ import {
   OUTLINE_PROBLEMS,
   type OutlineDialogMode,
 } from "@/components/features/essays/outline-view.ts";
-import { ESSAY_COPY as COPY } from "@/copy/essay.ts";
+import { ESSAY_COPY as COPY } from "@/copy/features/essays/essay.ts";
 import type { EssayAddress } from "@/domain/features/essays/essay-address.ts";
 import type {
   EssayOutline,

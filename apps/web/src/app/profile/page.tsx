@@ -5,7 +5,7 @@ import { EventTiles } from "@/components/features/experience/event-tiles.tsx";
 import { ExperienceCard } from "@/components/features/experience/experience-card.tsx";
 import { BestiaryCard } from "@/components/features/fights/bestiary-card.tsx";
 import { Stack } from "@/components/ui/stack.tsx";
-import { PROFILE_COPY } from "@/copy/profile.ts";
+import { PROFILE_COPY } from "@/copy/features/accounts/profile.ts";
 import { requireUser } from "@/server/auth/current-user.ts";
 import { readActivityNow } from "@/server/db/features/health/health-reads.ts";
 

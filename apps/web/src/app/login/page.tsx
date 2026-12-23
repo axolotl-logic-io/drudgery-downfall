@@ -4,7 +4,7 @@ import { requestSignInLinkAction } from "@/actions/features/accounts/request-sig
 import { LinkRequestForm } from "@/components/features/accounts/link-request-form.tsx";
 import { SignInPanel } from "@/components/features/accounts/sign-in-panel.tsx";
 import { TextLink } from "@/components/ui/typography.tsx";
-import { LOGIN_COPY } from "@/copy/login.ts";
+import { LOGIN_COPY } from "@/copy/features/accounts/login.ts";
 
 export const metadata: Metadata = {
   title: LOGIN_COPY.title,

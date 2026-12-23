@@ -13,9 +13,9 @@ import {
   PageHeader,
 } from "@/components/features/site/page-header.tsx";
 import { SitePanel } from "@/components/features/site/site-panel.tsx";
-import { PASSAGES_COPY } from "@/copy/passages.ts";
-import { QUICK_ADD_COPY } from "@/copy/quick-add.ts";
-import { SITE_COPY } from "@/copy/site.ts";
+import { PASSAGES_COPY } from "@/copy/features/passages/passages.ts";
+import { QUICK_ADD_COPY } from "@/copy/features/quick-add/quick-add.ts";
+import { SITE_COPY } from "@/copy/shared/site.ts";
 import { PASSAGE_ID } from "@/domain/features/passages/passage.ts";
 import type { QuickAddGrimoire } from "@/domain/features/passages/quick-add.ts";
 import { quickAdd } from "../../support/parts/quick-add/browser.ts";

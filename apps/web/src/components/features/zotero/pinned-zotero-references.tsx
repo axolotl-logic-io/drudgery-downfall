@@ -6,8 +6,8 @@ import type { PinChanger } from "@/components/features/passages/passage-summary.
 import { PinnedPassageCard } from "@/components/features/passages/pinned-passage-card.tsx";
 import { Button } from "@/components/ui/button.tsx";
 import { Icon } from "@/components/ui/icon.tsx";
-import { GRIMOIRE_OVERVIEW_COPY } from "@/copy/grimoire-overview.ts";
-import { ZOTERO_COPY } from "@/copy/zotero.ts";
+import { GRIMOIRE_OVERVIEW_COPY } from "@/copy/features/grimoires/grimoire-overview.ts";
+import { ZOTERO_COPY } from "@/copy/features/zotero/zotero.ts";
 import type { Passage } from "@/domain/features/passages/passage.ts";
 import type { ZoteroReferenceSummary } from "@/domain/features/zotero/zotero-passage.ts";
 import { REFERENCE_LIST, REFERENCE_ROW } from "./reference-classes.ts";

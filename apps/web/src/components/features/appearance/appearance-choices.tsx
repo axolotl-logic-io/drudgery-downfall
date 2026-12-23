@@ -11,7 +11,7 @@ import { chooseTheme } from "@/components/features/appearance/choose-theme.ts";
 import { mergeClasses } from "@/components/ui/merge-classes.ts";
 import { ORNAMENT_MASK } from "@/components/ui/ornament-classes.ts";
 import { PanelLabel } from "@/components/ui/panel-section.tsx";
-import { THEME_COPY } from "@/copy/theme.ts";
+import { THEME_COPY } from "@/copy/features/appearance/theme.ts";
 import { useSettling } from "@/hooks/use-hydrated.ts";
 import { useThemeChoice } from "@/hooks/use-theme-choice.ts";
 import { THEME_SWATCHES } from "@/shared/themes/theme-choice.ts";

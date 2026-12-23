@@ -11,7 +11,7 @@ import {
 import { Button } from "@/components/ui/button.tsx";
 import { Icon } from "@/components/ui/icon.tsx";
 import { mergeClasses } from "@/components/ui/merge-classes.ts";
-import { SEARCH_COPY } from "@/copy/search.ts";
+import { SEARCH_COPY } from "@/copy/shared/search.ts";
 
 function SearchField({
   label,

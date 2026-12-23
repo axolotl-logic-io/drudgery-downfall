@@ -17,7 +17,7 @@ import { FormDialog } from "@/components/ui/form-dialog.tsx";
 import { Icon } from "@/components/ui/icon.tsx";
 import { mergeClasses } from "@/components/ui/merge-classes.ts";
 import { Stack } from "@/components/ui/stack.tsx";
-import { formatCount } from "@/copy/count.ts";
+import { formatCount } from "@/copy/shared/count.ts";
 
 interface Back {
   readonly label: string;

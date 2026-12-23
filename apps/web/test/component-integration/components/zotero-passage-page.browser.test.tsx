@@ -15,9 +15,9 @@ import {
 } from "@/actions/features/zotero/zotero-actions.ts";
 import { saveZoteroPassageSettingsAction } from "@/actions/features/zotero/zotero-setup-actions.ts";
 import { ZoteroPassagePage } from "@/components/features/zotero/zotero-passage-page.tsx";
-import { PASSAGES_COPY } from "@/copy/passages.ts";
-import { REORDER_COPY } from "@/copy/reorder.ts";
-import { ZOTERO_COPY } from "@/copy/zotero.ts";
+import { PASSAGES_COPY } from "@/copy/features/passages/passages.ts";
+import { ZOTERO_COPY } from "@/copy/features/zotero/zotero.ts";
+import { REORDER_COPY } from "@/copy/shared/reorder.ts";
 import { PASSAGE_ID } from "@/domain/features/passages/passage.ts";
 import type {
   ZoteroPassage,

@@ -3,7 +3,7 @@
 
 import { describe, expect, test } from "vitest";
 import { setTimeZoneAction } from "@/actions/features/accounts/settings.ts";
-import { ACCOUNT_COPY } from "@/copy/account.ts";
+import { ACCOUNT_COPY } from "@/copy/features/accounts/account.ts";
 import {
   findUserByEmail,
   testUser,

@@ -1,7 +1,7 @@
 "use server";
 
 import { z } from "zod";
-import { FIGHTS_COPY } from "@/copy/fights.ts";
+import { FIGHTS_COPY } from "@/copy/features/fights/fights.ts";
 import { FIGHT_ID } from "@/domain/features/fights/fight.ts";
 import { MONSTER_ID } from "@/domain/features/fights/monsters.ts";
 import type { GrimoireActionResult } from "@/domain/features/grimoires/grimoire-action.ts";

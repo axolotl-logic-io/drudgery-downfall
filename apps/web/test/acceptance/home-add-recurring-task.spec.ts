@@ -1,7 +1,7 @@
 // Home's recurring task scenarios through the built site.
 import { expect, type Locator, type Page } from "@playwright/test";
-import { CADENCE_COPY } from "@/copy/cadence.ts";
-import { HOME_COPY } from "@/copy/home.ts";
+import { HOME_COPY } from "@/copy/features/home/home.ts";
+import { CADENCE_COPY } from "@/copy/features/streaks/cadence.ts";
 import type { User } from "@/domain/features/accounts/user.ts";
 import type { PassageId } from "@/domain/features/passages/passage.ts";
 import type { Cadence } from "@/domain/features/streaks/streaks.ts";

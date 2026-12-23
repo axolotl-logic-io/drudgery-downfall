@@ -4,8 +4,8 @@ import Link from "next/link";
 import { type JSX, useCallback, useId, useOptimistic } from "react";
 import { Stack } from "@/components/ui/stack.tsx";
 import { TaskCheck } from "@/components/ui/task-check.tsx";
-import { HOME_COPY } from "@/copy/home.ts";
-import { PASSAGES_COPY } from "@/copy/passages.ts";
+import { HOME_COPY } from "@/copy/features/home/home.ts";
+import { PASSAGES_COPY } from "@/copy/features/passages/passages.ts";
 import { PASSAGE_ID } from "@/domain/features/passages/passage.ts";
 import { TASK_ID } from "@/domain/features/passages/task.ts";
 import type {

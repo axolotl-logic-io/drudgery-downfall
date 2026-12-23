@@ -2,7 +2,7 @@
 
 import { type JSX, useCallback, useState } from "react";
 import { SelectField } from "@/components/ui/field.tsx";
-import { ACCOUNT_COPY } from "@/copy/account.ts";
+import { ACCOUNT_COPY } from "@/copy/features/accounts/account.ts";
 import { useIsHydrated, useSettling } from "@/hooks/use-hydrated.ts";
 import { DEFAULT_TIME_ZONE } from "@/shared/constants/accounts.ts";
 import { localTimeZone } from "@/shared/rules/accounts/time-zone.ts";

@@ -4,7 +4,7 @@ import { type JSX, type ReactElement, useCallback } from "react";
 import { Button } from "@/components/ui/button.tsx";
 import { FormDialog } from "@/components/ui/form-dialog.tsx";
 import { Icon } from "@/components/ui/icon.tsx";
-import { ESSAY_COPY as COPY } from "@/copy/essay.ts";
+import { ESSAY_COPY as COPY } from "@/copy/features/essays/essay.ts";
 import type { ParagraphView } from "@/domain/features/essays/paragraph.ts";
 import {
   CONTEXT_MODE,

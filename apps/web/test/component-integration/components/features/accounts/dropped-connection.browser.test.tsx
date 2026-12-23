@@ -22,9 +22,9 @@ import { LinkRequestForm } from "@/components/features/accounts/link-request-for
 import { NameForm } from "@/components/features/accounts/name-form.tsx";
 import { SignOutButtons } from "@/components/features/accounts/sign-out-buttons.tsx";
 import { TimeZoneForm } from "@/components/features/accounts/time-zone-form.tsx";
-import { ACCOUNT_COPY } from "@/copy/account.ts";
-import { LINK_PAGE_COPY, LOGIN_COPY } from "@/copy/login.ts";
-import { PASSAGES_COPY } from "@/copy/passages.ts";
+import { ACCOUNT_COPY } from "@/copy/features/accounts/account.ts";
+import { LINK_PAGE_COPY, LOGIN_COPY } from "@/copy/features/accounts/login.ts";
+import { PASSAGES_COPY } from "@/copy/features/passages/passages.ts";
 import type { ContinueSignInState } from "@/domain/features/accounts/continue-sign-in-state.ts";
 import { chooseOption } from "../../../../support/stable/combobox.browser.ts";
 import { named } from "../../../../support/stable/named.ts";

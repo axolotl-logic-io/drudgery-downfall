@@ -10,7 +10,7 @@ import {
   AddBoxRow,
 } from "@/components/ui/add-box.tsx";
 import { Button } from "@/components/ui/button.tsx";
-import { GRIMOIRE_MEMBERS_COPY } from "@/copy/grimoire-members.ts";
+import { GRIMOIRE_MEMBERS_COPY } from "@/copy/features/grimoires/grimoire-members.ts";
 import type { SavedGrimoireAction } from "@/domain/features/grimoires/grimoire-action.ts";
 import type { GrimoireId } from "@/domain/shared/ids.ts";
 import { useGrimoireAction } from "@/hooks/use-grimoire-action.ts";

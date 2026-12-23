@@ -4,7 +4,7 @@ import { EssayGoalProgress } from "@/components/features/essays/essay-goal-progr
 import { buttonAppearance } from "@/components/ui/button-appearance.ts";
 import { mergeClasses } from "@/components/ui/merge-classes.ts";
 import { Heading } from "@/components/ui/typography.tsx";
-import { ESSAY_COPY } from "@/copy/essay.ts";
+import { ESSAY_COPY } from "@/copy/features/essays/essay.ts";
 import type { EssayAddress } from "@/domain/features/essays/essay-address.ts";
 import type { EssayToolsView } from "@/domain/features/essays/essay-words.ts";
 import { longWeekdayOf } from "@/shared/format/calendar-days.ts";

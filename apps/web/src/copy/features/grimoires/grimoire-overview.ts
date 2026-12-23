@@ -1,7 +1,7 @@
+import { PASSAGES_COPY } from "@/copy/features/passages/passages.ts";
+import { ZOTERO_COPY } from "@/copy/features/zotero/zotero.ts";
+import { formatCount } from "@/copy/shared/count.ts";
 import type { PassageKind } from "@/domain/features/passages/passage.ts";
-import { formatCount } from "./count.ts";
-import { PASSAGES_COPY } from "./passages.ts";
-import { ZOTERO_COPY } from "./zotero.ts";
 
 // Under each kind's name in the New passage dialog.
 const NEW_PASSAGE_HINTS: Readonly<Record<PassageKind, string>> = {

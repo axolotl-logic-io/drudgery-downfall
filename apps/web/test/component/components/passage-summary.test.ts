@@ -5,8 +5,8 @@ import {
   type PassageSummary,
   passageSize,
 } from "@/components/features/passages/passage-summary.ts";
-import { ESSAY_COPY } from "@/copy/essay.ts";
-import { GRIMOIRE_OVERVIEW_COPY } from "@/copy/grimoire-overview.ts";
+import { ESSAY_COPY } from "@/copy/features/essays/essay.ts";
+import { GRIMOIRE_OVERVIEW_COPY } from "@/copy/features/grimoires/grimoire-overview.ts";
 import {
   PASSAGE_ID,
   type Passage,
