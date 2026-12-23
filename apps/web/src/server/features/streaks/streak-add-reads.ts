@@ -4,10 +4,6 @@ import { type SQL, sql } from "drizzle-orm";
 import { z } from "zod";
 import { CADENCES } from "@/constants/features/streaks/streaks.ts";
 import {
-  LEGACY_LIFE_TASKS_NAME,
-  STARTING_TASKS_NAME,
-} from "@/data/features/grimoires/grimoire-templates.ts";
-import {
   PASSAGE_ID,
   type PassageId,
 } from "@/domain/features/passages/passage.ts";
@@ -23,7 +19,7 @@ import { passages, tasks } from "@/server/shared/db/tables/passages.ts";
 // All task lists in Active quests open to the user.
 const TASK_PASSAGES_COLUMN: SQL<unknown> = jsonRows(sql`(
   select q.id as "questId", q.name as "grimoireName", ${passages.id},
-         ${passages.name}, q.life, q.user_id as owner
+         ${passages.name}
   from ${passages}
   join open_quest q on q.id = ${passages.questId}
   where ${passages.questId} = ${ANY_ACTIVE_GRIMOIRE} and ${passages.type} = 'task'
@@ -51,8 +47,6 @@ const TASK_PASSAGES = z.array(
     grimoireName: z.string(),
     id: PASSAGE_ID,
     name: z.string(),
-    life: z.boolean(),
-    owner: z.string(),
   }),
 );
 
@@ -61,26 +55,13 @@ const LAST_ADDED = z.array(
 );
 
 // The task lists and each cadence's default: the list the user last added to,
-// or else their Life's task list, or the first list.
-function toStreakTaskPassages(
-  user: UserId,
-  columns: { readonly taskPassages: unknown; readonly lastAdded: unknown },
-): StreakTaskPassages {
-  const rows = TASK_PASSAGES.parse(columns.taskPassages);
-  const choices = rows.map(({ questId, grimoireName, id, name }) => ({
-    questId,
-    grimoireName,
-    id,
-    name,
-  }));
-  // Existing Life passages can still have the original default name.
-  const life = rows.find(
-    ({ life: isLife, owner, name }) =>
-      isLife &&
-      owner === user &&
-      (name === STARTING_TASKS_NAME || name === LEGACY_LIFE_TASKS_NAME),
-  );
-  const fallback = life ?? rows[0];
+// or else the first list.
+function toStreakTaskPassages(columns: {
+  readonly taskPassages: unknown;
+  readonly lastAdded: unknown;
+}): StreakTaskPassages {
+  const choices = TASK_PASSAGES.parse(columns.taskPassages);
+  const [fallback] = choices;
   const defaults: Partial<Record<Cadence, PassageId>> = {};
   if (fallback !== undefined) {
     defaults.daily = fallback.id;

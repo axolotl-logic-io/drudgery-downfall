@@ -22,9 +22,7 @@ type LinkAuthentication =
 // invitation's acceptance link also accepts that invitation and opens its
 // quest. Sign-up, for an address with no account or an invited one,
 // completes only with a valid name, and a name that isn't valid leaves the
-// link unused. A time zone Postgres doesn't know saves as UTC. Either link
-// also makes the user's Life unless they have one, so every signed-in user
-// has a Life before any page reads it.
+// link unused. A time zone Postgres doesn't know saves as UTC.
 async function authenticateEmailedLink(
   token: string,
   details: SignUpDetails,

@@ -6,7 +6,6 @@ import type { User } from "@/domain/features/accounts/user.ts";
 import type { PassageId } from "@/domain/features/passages/passage.ts";
 import type { Cadence } from "@/domain/features/streaks/streaks.ts";
 import type { GrimoireId } from "@/domain/shared/ids.ts";
-import { ensureLife } from "@/server/features/grimoires/grimoire-writes.ts";
 import { savePassage } from "@/server/features/passages/passage-writes.ts";
 import { writePassageContents } from "@/server/features/passages/task-writes.ts";
 import { test as base } from "../support/playwright/fixtures.ts";
@@ -19,8 +18,8 @@ import {
   type TestData,
 } from "../support/test-database/data-test-kit.ts";
 import { readPassages } from "../support/test-database/page-reads-test-kit.ts";
-import { ownLife } from "./life-test-kit.ts";
 
+const HOUSE = "House";
 const CALL = "Call Mum";
 const CLEAN = "Clean the bathroom";
 
@@ -56,10 +55,7 @@ async function makeRecurring(
 }
 
 interface Background {
-  readonly tasksLabel: string;
-  readonly choresLabel: string;
   readonly tasks: Destination;
-  readonly chores: Destination;
 }
 
 const test = base.extend<{ background: Background }>({
@@ -70,15 +66,14 @@ const test = base.extend<{ background: Background }>({
     }: { readonly account: User; readonly testData: TestData },
     use: (background: Background) => Promise<void>,
   ): Promise<void> => {
-    await ensureLife(account.id);
-    const life = await ownLife(account.id);
-    const tasks = await passageNamed(account, life.id, "Tasks");
+    const house = await testData.quest(HOUSE);
+    const tasks = await passageNamed(account, house.id, "Tasks");
     await makeRecurring(account, tasks, CALL, "weekly");
 
     const garden = await testData.quest("Garden");
     const starting = await passageNamed(account, garden.id, "Tasks");
     const ideas = await passageNamed(account, garden.id, "Ideas");
-    const chores = await savedPassage(
+    await savedPassage(
       account.id,
       garden.id,
       { name: "Chores", type: "task" },
@@ -94,12 +89,7 @@ const test = base.extend<{ background: Background }>({
       { name: "Seeds", type: "tally" },
       { listId: ideas.id },
     );
-    await use({
-      tasksLabel: HOME_COPY.passageName(life.name, "Tasks"),
-      choresLabel: HOME_COPY.passageName(garden.name, chores.name),
-      tasks,
-      chores: { id: chores.id, questId: garden.id },
-    });
+    await use({ tasks });
   },
 });
 
@@ -135,15 +125,15 @@ test.describe("use_case_home_add_recurring_task", () => {
     await fill(field(row), CLEAN);
     await click(row.getByRole(...named("button", HOME_COPY.add)));
 
-    const life = card(page, "weekly")
+    const house = card(page, "weekly")
       .getByRole("rowgroup")
-      .filter({ has: page.getByRole(...named("link", "Life")) });
-    await expect(life.getByRole(...named("rowheader", CLEAN))).toBeVisible();
+      .filter({ has: page.getByRole(...named("link", HOUSE)) });
+    await expect(house.getByRole(...named("rowheader", CLEAN))).toBeVisible();
     await expect(
       page
         .getByRole("status")
-        .filter({ hasText: HOME_COPY.taskAdded(CLEAN, "Life", "Tasks") }),
-    ).toHaveText(HOME_COPY.taskAdded(CLEAN, "Life", "Tasks"));
+        .filter({ hasText: HOME_COPY.taskAdded(CLEAN, HOUSE, "Tasks") }),
+    ).toHaveText(HOME_COPY.taskAdded(CLEAN, HOUSE, "Tasks"));
     await expect(row).toBeHidden();
     await expect(
       card(page, "weekly").getByRole(

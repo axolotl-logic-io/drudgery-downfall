@@ -95,10 +95,10 @@ function GrimoireStatusButton({
 }
 
 function GrimoireSettings({
-  quest: { id, name, life, status },
+  quest: { id, name, status },
   membersLink,
 }: {
-  readonly quest: Pick<Grimoire, "id" | "name" | "life" | "status">;
+  readonly quest: Pick<Grimoire, "id" | "name" | "status">;
   readonly membersLink?: ReactNode;
 }): JSX.Element {
   const settingsRef = useRef<HTMLButtonElement>(null);
@@ -198,7 +198,7 @@ function GrimoireSettings({
             </Button>
           </DialogActions>
         </form>
-        {!life && status === "active" && (
+        {status === "active" && (
           <GrimoireStatusButton questId={id} status="deleted" onSaved={close} />
         )}
       </FormDialog>

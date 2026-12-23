@@ -185,7 +185,12 @@ const TUTORIALS: readonly (readonly [string, string, readonly string[]])[] = [
   [
     "HOME_COPY.noTasks(weekly, false)",
     HOME_COPY.noTasks("weekly", false),
-    [PASSAGES_COPY.kinds.task, GRIMOIRES_PAGE_COPY.name, NEW_PASSAGE],
+    [
+      PASSAGES_COPY.kinds.task,
+      GRIMOIRES_PAGE_COPY.name,
+      NEW_GRIMOIRE_COPY.open,
+      NEW_PASSAGE,
+    ],
   ],
   [
     "GRIMOIRES_PAGE_COPY.emptyPins",

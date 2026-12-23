@@ -70,7 +70,6 @@ function toFoundGrimoire(user: UserId, row: SearchGrimoire): FoundGrimoire {
     quest: {
       id: row.id,
       name: row.name,
-      life: row.life,
       status: row.status,
       sharing: sharingOf(user, row),
     },

@@ -1,13 +1,11 @@
 import { sql } from "drizzle-orm";
 import {
-  boolean,
   check,
   index,
   integer,
   pgTable,
   text,
   timestamp,
-  uniqueIndex,
   uuid,
 } from "drizzle-orm/pg-core";
 import { GRIMOIRE_STATUSES } from "../../../../constants/features/grimoires/grimoires.ts";
@@ -40,15 +38,9 @@ export const quests = pgTable(
       .notNull()
       .defaultNow(),
     nextTaskNumber: integer("next_task_number").notNull().default(1),
-    // Life: the one quest every user always has, for everyday tasks. It
-    // stays Active.
-    life: boolean("life").notNull().default(false),
   },
   (table) => [
     index("quests_user_id_idx").on(table.userId),
-    uniqueIndex("quests_life_user_idx")
-      .on(table.userId)
-      .where(sql`${table.life}`),
     check("quests_status_valid", sql`${table.status} in (${VALID_STATUSES})`),
   ],
 );

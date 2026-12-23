@@ -12,7 +12,6 @@ import {
   placeGrimoirePin,
   setGrimoirePinPassages,
 } from "@/server/features/grimoires/grimoire-pin-writes.ts";
-import { ensureLife } from "@/server/features/grimoires/grimoire-writes.ts";
 
 const MAX_PINNED_PASSAGES = 200;
 
@@ -48,13 +47,4 @@ async function setGrimoirePinPassagesAction(
   );
 }
 
-async function prepareGrimoiresLifeAction(): Promise<void> {
-  const user = await requireUser();
-  await ensureLife(user.id);
-}
-
-export {
-  changeGrimoirePinAction,
-  prepareGrimoiresLifeAction,
-  setGrimoirePinPassagesAction,
-};
+export { changeGrimoirePinAction, setGrimoirePinPassagesAction };

@@ -1,13 +1,11 @@
-// A new grimoire with empty Tasks and Ideas passages.
+// A new grimoire with empty Tasks and Ideas passages, Tasks pinned.
 
-import { eq } from "drizzle-orm";
 import type { Grimoire } from "@/domain/features/grimoires/grimoire.ts";
 import type { GrimoireName } from "@/domain/features/grimoires/grimoire-name.ts";
 import type { UserId } from "@/domain/shared/ids.ts";
 import { startGrimoire } from "@/server/features/grimoires/grimoire-writes.ts";
-import { startingPassageParts } from "@/server/features/passages/seed-passages.ts";
-import { inTransaction } from "@/server/shared/db/client.ts";
-import { quests } from "@/server/shared/db/tables/grimoires.ts";
+import { getDb } from "@/server/shared/db/client.ts";
+import { passages } from "@/server/shared/db/tables/passages.ts";
 import { requireTestCondition } from "../test-condition.ts";
 
 async function createGrimoire(
@@ -18,27 +16,20 @@ async function createGrimoire(
   const quest = await startGrimoire(owner, name, {
     ...options,
     submissionId: crypto.randomUUID(),
-    templateId: "blank",
   });
   requireTestCondition(quest !== undefined, "The grimoire was made");
-  await inTransaction(async (tx) => {
-    const made = tx
-      .$with("quest")
-      .as(
-        tx
-          .select({ id: quests.id })
-          .from(quests)
-          .where(eq(quests.id, quest.id)),
-      );
-    const parts = startingPassageParts(tx, "quest", [
-      { name: "Tasks", type: "task" },
-      { name: "Ideas", type: "task" },
+  await getDb()
+    .insert(passages)
+    .values([
+      {
+        questId: quest.id,
+        name: "Tasks",
+        type: "task",
+        position: 0,
+        pinnedPosition: 0,
+      },
+      { questId: quest.id, name: "Ideas", type: "task", position: 1 },
     ]);
-    await tx
-      .with(made, ...parts)
-      .select()
-      .from(made);
-  });
   return quest;
 }
 

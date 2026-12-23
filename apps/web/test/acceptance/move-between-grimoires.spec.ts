@@ -4,7 +4,6 @@ import { GRIMOIRE_OVERVIEW_COPY } from "@/copy/features/grimoires/grimoire-overv
 import { EDITABLE_LIST_COPY } from "@/copy/features/passages/editable-list.ts";
 import { PASSAGES_COPY } from "@/copy/features/passages/passages.ts";
 import { SITE_COPY } from "@/copy/shared/site.ts";
-import { STARTING_TASKS_NAME } from "@/data/features/grimoires/grimoire-templates.ts";
 import type { User } from "@/domain/features/accounts/user.ts";
 import { writePassageContents } from "@/server/features/passages/task-writes.ts";
 import { test as base } from "../support/playwright/fixtures.ts";
@@ -138,12 +137,12 @@ test.describe("use_case_move_passage", () => {
     );
     const passageNames = allPassages.getByRole("rowheader").getByRole("link");
     await expect(passageNames).toHaveText([
-      STARTING_TASKS_NAME,
+      PASSAGES_COPY.kinds.task,
       "Ideas",
       "Poetry",
     ]);
     await expect(
-      page.getByRole(...named("region", STARTING_TASKS_NAME)),
+      page.getByRole(...named("region", PASSAGES_COPY.kinds.task)),
     ).toContainText("3 open");
     await click(passageNames.filter({ hasText: "Ideas" }));
     await expect(

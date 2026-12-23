@@ -1,14 +1,8 @@
 import { describe, expect, test } from "vitest";
-import { LEGACY_LIFE_TASKS_NAME } from "@/data/features/grimoires/grimoire-templates.ts";
 import type { User } from "@/domain/features/accounts/user.ts";
 import type { PassageId } from "@/domain/features/passages/passage.ts";
 import type { GrimoireId } from "@/domain/shared/ids.ts";
-import {
-  changeGrimoireStatus,
-  ensureLife,
-} from "@/server/features/grimoires/grimoire-writes.ts";
-import { savePassage } from "@/server/features/passages/passage-writes.ts";
-import { listGrimoires } from "../../support/grimoires/grimoire-list-test-kit.ts";
+import { changeGrimoireStatus } from "@/server/features/grimoires/grimoire-writes.ts";
 import { addMember } from "../../support/grimoires/grimoire-members-test-kit.ts";
 import { matching } from "../../support/matchers.mts";
 import { requireTestCondition } from "../../support/test-condition.ts";
@@ -21,10 +15,7 @@ import {
   readStreakGrimoires,
   readStreakTaskPassages,
 } from "../../support/test-database/home-reads-test-kit.ts";
-import {
-  readPassages,
-  startingPassages,
-} from "../../support/test-database/page-reads-test-kit.ts";
+import { startingPassages } from "../../support/test-database/page-reads-test-kit.ts";
 import { testUser } from "../../support/test-database/user-test-kit.ts";
 import { doesWriteExpireRead } from "../test-database/read-cache-test-kit.ts";
 
@@ -137,29 +128,6 @@ describe("use_case_home_add_recurring_task", () => {
     await expect(
       addMonthly(owner, tasks, "Prune the roses"),
     ).resolves.toStrictEqual({ result: "missing" });
-  });
-
-  test("defaults to the previously named Spells passage in Life ahead of an older grimoire", async () => {
-    const owner = await testUser();
-    await newGrimoirePassages(owner);
-    await ensureLife(owner.id);
-    const life = (await listGrimoires(owner.id)).find((quest) => quest.life);
-    requireTestCondition(life !== undefined, "No Life was made");
-    const passages = await readPassages(owner.id, life.id);
-    const tasks = passages.find(({ type }) => type === "task");
-    requireTestCondition(tasks !== undefined, "Life has no Tasks passage");
-
-    await expect(
-      savePassage(
-        owner.id,
-        life.id,
-        { name: LEGACY_LIFE_TASKS_NAME, type: "task" },
-        { listId: tasks.id },
-      ),
-    ).resolves.toMatchObject({ id: tasks.id });
-    expect((await readStreakTaskPassages(owner.id)).defaults.daily).toBe(
-      tasks.id,
-    );
   });
 
   test("the default ignores other people's adds and falls back when the user's newest list is unavailable", async () => {

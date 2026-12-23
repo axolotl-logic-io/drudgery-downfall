@@ -15,7 +15,6 @@ const meta = preview.meta({
     entries: ENTRIES,
     savedPins: PINS,
     folios: FOLIOS,
-    preparingLife: false,
   },
 });
 
@@ -35,8 +34,4 @@ export const WithDeleted = meta.story({
       canvas.getByRole("link", { name: "Old Drafts" }),
     ).toBeVisible();
   },
-});
-
-export const PreparingLife = meta.story({
-  args: { entries: [], savedPins: [], folios: [], preparingLife: true },
 });

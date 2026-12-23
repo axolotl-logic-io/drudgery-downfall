@@ -19,7 +19,6 @@ interface GrimoireFolio {
 // The page without a search.
 interface GrimoiresBrowsing {
   readonly entries: readonly GrimoireListEntry[];
-  readonly needsLife: boolean;
   readonly pins: readonly GrimoirePin[];
   readonly folios: readonly GrimoireFolio[];
 }

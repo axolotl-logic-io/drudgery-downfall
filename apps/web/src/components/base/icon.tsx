@@ -82,7 +82,6 @@ const ICON_PATHS = {
   // tally marks for Tallies, and a written page for a Zotero List. The
   // Zotero List icon is named for the stored kind, "zotero-collection".
   "list-task": { stroke: "M2.5 2.5h11v11h-11zM5 8l2 2 4-4" },
-  "blank-page": { stroke: "M3 2.5h7l3 3v8H3zM10 2.5v3h3" },
   "list-tally": {
     stroke: "M3.5 3v10M6.25 3v10M9 3v10M11.75 3v10M2 10.5l11.5-5.5",
   },
@@ -120,11 +119,6 @@ const ICON_PATHS = {
   },
   // A bin, for deleting something.
   trash: { stroke: "M2.5 4h11M6 4V2.5h4V4M4 4l.75 9.5h6.5L12 4" },
-  // A sun, for starting the day.
-  sun: {
-    stroke:
-      "M8 5a3 3 0 1 1 0 6 3 3 0 0 1 0-6zM8 1v1.5M8 13.5V15M1 8h1.5M13.5 8H15M3.05 3.05l1.06 1.06M11.89 11.89l1.06 1.06M12.95 3.05l-1.06 1.06M4.11 11.89l-1.06 1.06",
-  },
   // Two crossed swords, for fights.
   swords: {
     stroke:

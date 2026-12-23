@@ -1,5 +1,6 @@
 import { FIGHTS_COPY } from "@/copy/features/fights/fights.ts";
 import { GRIMOIRE_OVERVIEW_COPY } from "@/copy/features/grimoires/grimoire-overview.ts";
+import { NEW_GRIMOIRE_COPY } from "@/copy/features/grimoires/grimoires.ts";
 import { GRIMOIRES_PAGE_COPY } from "@/copy/features/grimoires/grimoires-page.ts";
 import { HEALTH_COPY } from "@/copy/features/health/health.ts";
 import { PASSAGES_COPY } from "@/copy/features/passages/passages.ts";
@@ -110,7 +111,7 @@ const HOME_COPY = {
     if (canAdd) {
       return `To add a ${adverb} task, select ${addTask(cadence)} below.`;
     }
-    return `To add a ${adverb} task, first add a ${PASSAGES_COPY.kinds.task} passage. Go to ${GRIMOIRES_PAGE_COPY.name}, open a grimoire and select ${GRIMOIRE_OVERVIEW_COPY.allPassages.newPassage}.`;
+    return `To add a ${adverb} task, first add a ${PASSAGES_COPY.kinds.task} passage. Go to ${GRIMOIRES_PAGE_COPY.name}, open a grimoire or select ${NEW_GRIMOIRE_COPY.open}, then select ${GRIMOIRE_OVERVIEW_COPY.allPassages.newPassage}.`;
   },
   addTask,
   add: "Add",

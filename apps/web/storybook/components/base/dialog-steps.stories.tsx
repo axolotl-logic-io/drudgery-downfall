@@ -33,7 +33,7 @@ const KINDS: readonly {
   },
 ];
 
-const ACTIONS = { back: fn(), choose: fn(), submit: fn() };
+const ACTIONS = { choose: fn(), submit: fn() };
 
 function stepDialog(current: number, step: JSX.Element): JSX.Element {
   return (
@@ -88,7 +88,7 @@ export const StepName = meta.story({
       1,
       <DialogStepForm onSubmit={ACTIONS.submit}>
         <TextField label="Name" name="name" />
-        <DialogStepFoot backLabel="Back" onBack={ACTIONS.back}>
+        <DialogStepFoot>
           <Button type="submit">Create</Button>
         </DialogStepFoot>
       </DialogStepForm>,

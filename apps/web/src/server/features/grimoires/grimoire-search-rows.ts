@@ -43,7 +43,6 @@ const MAX_MATCHES = 200;
 interface SearchGrimoire extends SharingRow {
   readonly id: GrimoireId;
   readonly name: string;
-  readonly life: boolean;
   readonly status: GrimoireStatus;
   readonly createdAt: Date;
   readonly nextTaskNumber: number;
@@ -82,7 +81,6 @@ async function readSearchRows(
       .select({
         id: quests.id,
         name: quests.name,
-        life: quests.life,
         status: quests.status,
         createdAt: quests.createdAt,
         nextTaskNumber: quests.nextTaskNumber,
@@ -156,7 +154,6 @@ async function readSearchRows(
       quest: {
         id: open.id,
         name: open.name,
-        life: open.life,
         status: open.status,
         createdAt: open.createdAt,
         nextTaskNumber: open.nextTaskNumber,

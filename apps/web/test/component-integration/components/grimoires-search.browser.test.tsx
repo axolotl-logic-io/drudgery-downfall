@@ -12,7 +12,7 @@ vi.mock(import("next/navigation"), async (importOriginal) => ({
 }));
 
 const BROWSING = {
-  browsing: { entries: [], needsLife: false, pins: [], folios: [] },
+  browsing: { entries: [], pins: [], folios: [] },
   found: undefined,
 };
 const NOTHING_FOUND = {

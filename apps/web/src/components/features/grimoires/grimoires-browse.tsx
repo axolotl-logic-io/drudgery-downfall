@@ -62,12 +62,10 @@ function GrimoiresBrowse({
   entries,
   savedPins,
   folios,
-  preparingLife,
 }: {
   readonly entries: readonly GrimoireListEntry[];
   readonly savedPins: readonly GrimoirePin[];
   readonly folios: readonly GrimoireFolio[];
-  readonly preparingLife: boolean;
 }): JSX.Element {
   const { pins, save, pin, move } = usePinSaver<
     GrimoireId,
@@ -178,7 +176,7 @@ function GrimoiresBrowse({
           })}
         />
         <div className="flex flex-wrap items-center justify-between gap-2">
-          <NewGrimoire disabled={preparingLife} />
+          <NewGrimoire />
           <Button
             variant="link"
             size="sm"

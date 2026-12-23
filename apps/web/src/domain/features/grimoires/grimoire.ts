@@ -9,8 +9,6 @@ interface Grimoire {
   createdAt: Date;
   status: GrimoireStatus;
   startingContext?: string | undefined;
-  // Whether it is its owner's Life, which stays Active.
-  life: boolean;
   // How it is shared, as the user reading it sees it.
   sharing: GrimoireSharing;
 }

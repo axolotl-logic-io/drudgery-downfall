@@ -17,7 +17,6 @@ export const Populated = meta.story({
     query: "",
     browsing: {
       entries: ENTRIES,
-      needsLife: false,
       pins: PINS,
       folios: FOLIOS,
     },
@@ -40,7 +39,7 @@ export const NoSearchMatches = meta.story({
 export const NoGrimoires = meta.story({
   args: {
     query: "",
-    browsing: { entries: [], needsLife: false, pins: [], folios: [] },
+    browsing: { entries: [], pins: [], folios: [] },
     found: undefined,
   },
 });

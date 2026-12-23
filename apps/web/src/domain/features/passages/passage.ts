@@ -58,10 +58,6 @@ const NAMED_PASSAGE_SETTINGS = PASSAGE_SETTINGS.extend({
 });
 type NamedPassageSettings = z.infer<typeof NAMED_PASSAGE_SETTINGS>;
 
-type StartingPassage = PassageSettings & {
-  readonly items?: readonly { readonly text: string }[];
-};
-
 // A task's text: one line of up to TASK_LINE_MAX characters, trimmed.
 const TASK_TEXT = z
   .string()
@@ -78,7 +74,6 @@ export type {
   PassageKind,
   PassageNameConflict,
   PassageSettings,
-  StartingPassage,
 };
 export {
   LIST_PASSAGE_KIND,

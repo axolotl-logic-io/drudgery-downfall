@@ -8,7 +8,6 @@ import {
   use,
   useCallback,
   useEffect,
-  useId,
   useRef,
 } from "react";
 import { Button } from "@/components/base/button.tsx";
@@ -69,16 +68,14 @@ function StepDialog({
   current,
   children,
   back,
-  focusFirstStep = false,
   firstField,
   open,
   ...dialog
-}: Omit<ComponentProps<typeof FormDialog>, "onOpenAutoFocus"> & {
+}: ComponentProps<typeof FormDialog> & {
   readonly label: string;
   readonly steps: readonly string[];
   readonly current: number;
   readonly back?: Back | undefined;
-  readonly focusFirstStep?: boolean;
   readonly firstField?: string;
 }): JSX.Element {
   const stepRef = useRef<HTMLDivElement>(null);
@@ -92,15 +89,8 @@ function StepDialog({
       focusDialogStepStart(stepRef.current, firstField);
     }
   }, [current, open, firstField]);
-  const focusOnOpen = useCallback((): boolean => {
-    if (focusFirstStep === true && current === 0) {
-      focusDialogStepStart(stepRef.current, firstField);
-      return false;
-    }
-    return true;
-  }, [current, firstField, focusFirstStep]);
   return (
-    <FormDialog {...dialog} open={open} onOpenAutoFocus={focusOnOpen}>
+    <FormDialog {...dialog} open={open}>
       <Stack data-dialog-steps="" gap={4} ref={stepRef}>
         <ol
           className="-mt-1 flex list-none items-center gap-2 p-0 font-label text-sm font-semibold tracking-(--label-tracking) text-muted all-small-caps"
@@ -147,7 +137,6 @@ function DialogChoice<Value extends string>({
   name,
   hint,
   icon,
-  contents,
   className = "",
   onChoose,
 }: {
@@ -157,35 +146,20 @@ function DialogChoice<Value extends string>({
   readonly name: string;
   readonly hint: string;
   readonly icon: ComponentProps<typeof Icon>["name"];
-  readonly contents?: string;
   readonly className?: string;
   readonly onChoose: (value: Value) => void;
 }): JSX.Element {
-  const id = useId();
   const choose = useCallback((): void => {
     onChoose(value);
   }, [onChoose, value]);
-  let label: string | undefined;
-  let description: string | undefined;
-  let layout = "flex-col gap-1 px-2 pt-3 pb-2.5 text-center";
-  let hintSize = "text-xs";
-  if (contents !== undefined) {
-    label = name;
-    description = `${id}-hint ${id}-contents`;
-    layout = "flex-row gap-2.5 p-3 text-start";
-    hintSize = "text-dense";
-  }
   return (
     <label
       className={mergeClasses(
-        "relative flex min-h-target cursor-pointer items-center rounded-control border border-line/45 bg-field hover:border-primary has-checked:inset-ring has-checked:inset-ring-line has-checked:border-line has-checked:bg-secondary-surface has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-focus has-[:focus-visible]:outline-offset-(--focus-offset)",
-        layout,
+        "relative flex min-h-target cursor-pointer flex-col items-center gap-1 rounded-control border border-line/45 bg-field px-2 pt-3 pb-2.5 text-center hover:border-primary has-checked:inset-ring has-checked:inset-ring-line has-checked:border-line has-checked:bg-secondary-surface has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-focus has-[:focus-visible]:outline-offset-(--focus-offset)",
         className,
       )}
     >
       <input
-        aria-label={label}
-        aria-describedby={description}
         type="radio"
         name={group}
         value={value}
@@ -201,20 +175,7 @@ function DialogChoice<Value extends string>({
           )}
           {name}
         </span>
-        <span
-          className={mergeClasses(hintSize, "leading-snug text-muted")}
-          id={`${id}-hint`}
-        >
-          {hint}
-        </span>
-        {contents !== undefined && (
-          <span
-            className="mt-0.5 text-dense font-bold text-foreground"
-            id={`${id}-contents`}
-          >
-            {contents}
-          </span>
-        )}
+        <span className="text-xs leading-snug text-muted">{hint}</span>
       </Stack>
     </label>
   );
@@ -222,25 +183,20 @@ function DialogChoice<Value extends string>({
 
 function DialogStepFoot({
   children,
-  backLabel,
-  onBack,
 }: {
   readonly children?: ReactNode;
-  readonly backLabel?: string;
-  readonly onBack?: (() => void) | undefined;
 }): JSX.Element {
   const back = use(StepBackContext);
-  const goBack = onBack ?? back?.run;
   return (
     <DialogActions sticky={true}>
-      {goBack !== undefined && (
+      {back !== undefined && (
         <Button
           variant="back"
           icon="chevron-left"
           className="sm:me-auto"
-          onClick={goBack}
+          onClick={back.run}
         >
-          {backLabel ?? back?.label}
+          {back.label}
         </Button>
       )}
       {children}

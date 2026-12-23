@@ -65,8 +65,8 @@ const GRIMOIRE_PEOPLE: GrimoirePeople = {
   ],
 };
 
-// The Quests page, with nothing pinned: Life, renamed to a long name, and
-// one shared quest under a long name.
+// The Quests page, with nothing pinned: a private quest and a shared one,
+// each under a long name.
 const grimoiresPage = signedInPage(
   () => {
     vi.mocked(readGrimoireIndex).mockResolvedValue({
@@ -78,7 +78,6 @@ const grimoiresPage = signedInPage(
             ...FOX_GRIMOIRE,
             id: grimoireIdFixture(),
             name: LONG_GRIMOIRE_NAME,
-            life: true,
           },
           lastActive: FOX_GRIMOIRE.createdAt,
           openTasks: 3,
@@ -176,33 +175,17 @@ function essayPage(
   };
 }
 
-// Opens the New quest dialog, on its Template step.
-async function openNewGrimoire(): Promise<ReturnType<typeof page.getByRole>> {
-  await page.getByRole(...named("button", NEW_GRIMOIRE_COPY.open)).click();
-  const dialog = page.getByRole(...named("dialog", NEW_GRIMOIRE_COPY.title));
-  await dialog.findElement();
-  return dialog;
-}
-
 const GRIMOIRE_PHONE_PAGES: readonly PhonePage[] = [
   { name: "Grimoires", path: GRIMOIRES_PATH, render: grimoiresPage },
   {
-    name: "the Template step of New quest",
+    name: "Grimoires with New quest open",
     path: GRIMOIRES_PATH,
     render: grimoiresPage,
     open: async (): Promise<void> => {
-      await openNewGrimoire();
-    },
-  },
-  {
-    name: "the Details step of New quest",
-    path: GRIMOIRES_PATH,
-    render: grimoiresPage,
-    open: async (): Promise<void> => {
-      const dialog = await openNewGrimoire();
-      await dialog
-        .getByRole(...named("button", NEW_GRIMOIRE_COPY.next))
-        .click();
+      await page.getByRole(...named("button", NEW_GRIMOIRE_COPY.open)).click();
+      await page
+        .getByRole(...named("dialog", NEW_GRIMOIRE_COPY.title))
+        .findElement();
     },
   },
   { name: "a quest", path: QUEST_PATH, render: grimoirePage },

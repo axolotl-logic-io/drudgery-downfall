@@ -9,9 +9,3 @@ const meta = preview.meta({
 });
 
 export const Default = meta.story({});
-
-export const Disabled = meta.story({
-  args: {
-    disabled: true,
-  },
-});

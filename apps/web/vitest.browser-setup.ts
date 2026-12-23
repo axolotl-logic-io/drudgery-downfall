@@ -36,10 +36,9 @@ vi.mock(import("vitest-browser-react"), async (importOriginal) => {
 // Server Actions are RPC boundaries in the site. Keep their server imports
 // out of browser component tests. Every action's default throws, naming
 // it, so a test that reaches an action supplies its own answer, in the test
-// or its beforeEach, rather than passing on a silent default. Only the two
-// that a page calls as it opens answer: readPassageSchedulesAction and
-// prepareGrimoiresLifeAction. Each test starts from these defaults again
-// (vitest.config.mts).
+// or its beforeEach, rather than passing on a silent default. Only
+// readPassageSchedulesAction, which passage settings call as they open,
+// answers. Each test starts from these defaults again (vitest.config.mts).
 function unmocked(name: string): () => never {
   return (): never => {
     throw new Error(`Mock ${name} in this test`);
@@ -191,7 +190,8 @@ vi.mock(import("@/server/features/grimoires/grimoire-index-reads.ts"), () => ({
   ),
 }));
 vi.mock(import("@/actions/features/grimoires/grimoire-pin-actions.ts"), () => ({
-  prepareGrimoiresLifeAction: vi.fn(() => Promise.resolve()),
+  changeGrimoirePinAction: vi.fn(unmocked("changeGrimoirePinAction")),
+  setGrimoirePinPassagesAction: vi.fn(unmocked("setGrimoirePinPassagesAction")),
 }));
 vi.mock(import("@/server/features/grimoires/grimoire-search-reads.ts"), () => ({
   searchGrimoires: vi.fn(() =>

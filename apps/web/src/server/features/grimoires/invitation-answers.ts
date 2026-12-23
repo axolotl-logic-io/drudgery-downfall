@@ -10,8 +10,8 @@ import { findEmailedLink } from "@/server/features/accounts/emailed-link-reads.t
 import type { SignInLink } from "@/server/features/accounts/sign-in-link-reads.ts";
 import {
   type SignUpDetails,
-  signInParts,
   signUpName,
+  signUpPart,
 } from "@/server/features/accounts/sign-in-writes.ts";
 import { hexSha256 } from "@/server/shared/crypto/hexadecimal.ts";
 import type { Transaction } from "@/server/shared/db/client.ts";
@@ -94,14 +94,12 @@ interface AcceptedRow {
   readonly questId: GrimoireId;
   // Whether the invitee is, or has just been, signed up.
   readonly ready: boolean;
-  // Their new Life.
-  readonly lifeId: GrimoireId | null;
 }
 
 // Accepts the invitation whose acceptance link has the token hash, for the
-// invitee, whose account tx has locked: deletes it, makes them a member,
-// completes an invited account's sign-up, and makes their Life, all in one
-// statement. An invited account without a valid name changes nothing.
+// invitee, whose account tx has locked: deletes it, makes them a member, and
+// completes an invited account's sign-up, all in one statement. An invited
+// account without a valid name changes nothing.
 // Undefined when the link no longer works, as when the invitation went while
 // tx waited for the account.
 async function acceptIn(
@@ -135,21 +133,20 @@ async function acceptIn(
         where ${quests.userId} <> accepted.invitee_id
         on conflict do nothing
       `),
-      ...signInParts(tx, "account", details),
+      signUpPart(tx, "account", details),
     )
     .select({
       questId: sql<GrimoireId>`link.quest_id`,
       ready: sql<boolean>`account.id is not null`,
-      lifeId: sql<GrimoireId | null>`life.id`,
     })
-    .from(sql`link left join account on true left join life on true`);
+    .from(sql`link left join account on true`);
   return accepted;
 }
 
 // Continues from the acceptance link holding the token: completes an
 // invited account's sign-up with its details, accepts that one quest
-// invitation, makes the invitee's Life unless they have one, and answers the
-// invitee to sign in. A signed-up invitee needs no details and keeps theirs.
+// invitation, and answers the invitee to sign in. A signed-up invitee needs no
+// details and keeps theirs.
 // All or nothing. The same query finds a sign-in link that holds the token.
 async function acceptInvitationLink(
   token: string,
@@ -185,11 +182,8 @@ async function acceptInvitationLink(
   if (!accepted.ready) {
     return { kind: "needs-name" };
   }
-  const { questId, lifeId } = accepted;
-  expireReads({
-    accounts: [inviteeId],
-    quests: [questId, lifeId].filter((id) => id !== null),
-  });
+  const { questId } = accepted;
+  expireReads({ accounts: [inviteeId], quests: [questId] });
   return { kind: "accepted", userId: inviteeId, questId };
 }
 

@@ -13,6 +13,7 @@ import {
 import { savePassageAction } from "@/actions/features/passages/passage-actions.ts";
 import { reportAsyncEventFailure } from "@/components/base/async-event.ts";
 import { Button } from "@/components/base/button.tsx";
+import { DialogCancel } from "@/components/base/dialog-actions.tsx";
 import {
   DialogChoice,
   DialogStepFoot,
@@ -21,7 +22,7 @@ import {
 } from "@/components/base/dialog-steps.tsx";
 import { TextField } from "@/components/base/field.tsx";
 import { Alert, FormStatus } from "@/components/base/form-message.tsx";
-import { ChoiceStep } from "@/components/features/grimoires/choice-step.tsx";
+import { Icon } from "@/components/base/icon.tsx";
 import type { NewPassageZotero } from "@/components/features/grimoires/new-passage-zotero.ts";
 import { ESSAY_COPY } from "@/copy/features/essays/essay.ts";
 import { GRIMOIRE_OVERVIEW_COPY } from "@/copy/features/grimoires/grimoire-overview.ts";
@@ -164,18 +165,22 @@ function NewPassageDialog({
     },
     [router, zotero],
   );
-  const toDetails = useCallback((): void => {
-    setStep("details");
-    if (
-      kind === "zotero-collection" &&
-      zotero !== undefined &&
-      zotero.setup === undefined
-    ) {
-      startLoading(() => {
-        router.replace(zotero.href, { scroll: false });
-      });
-    }
-  }, [router, kind, zotero]);
+  const toDetails = useCallback(
+    (event: SubmitEvent<HTMLFormElement>): void => {
+      event.preventDefault();
+      setStep("details");
+      if (
+        kind === "zotero-collection" &&
+        zotero !== undefined &&
+        zotero.setup === undefined
+      ) {
+        startLoading(() => {
+          router.replace(zotero.href, { scroll: false });
+        });
+      }
+    },
+    [router, kind, zotero],
+  );
   const toKind = useCallback((): void => {
     setStep("kind");
   }, []);
@@ -190,7 +195,7 @@ function NewPassageDialog({
   let body: ReactNode;
   if (step === "kind") {
     body = (
-      <ChoiceStep copy={COPY} onNext={toDetails}>
+      <DialogStepForm onSubmit={toDetails}>
         <fieldset className="m-0 grid grid-cols-2 gap-2 border-0 p-0">
           <legend className="sr-only">{COPY.kindLegend}</legend>
           {kinds.map((option) => (
@@ -206,7 +211,14 @@ function NewPassageDialog({
             />
           ))}
         </fieldset>
-      </ChoiceStep>
+        <DialogStepFoot>
+          <DialogCancel>{COPY.cancel}</DialogCancel>
+          <Button type="submit">
+            {COPY.next}
+            <Icon name="chevron-right" />
+          </Button>
+        </DialogStepFoot>
+      </DialogStepForm>
     );
   } else if (kind !== "zotero-collection") {
     body = (

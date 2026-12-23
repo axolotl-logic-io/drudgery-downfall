@@ -24,7 +24,7 @@ function homeParts(user: UserId, timeZone: string, instant: SQL): SQL {
       from (select date_trunc('milliseconds', ${instant}) as now) clock
     ), open_quest as materialized (
       select ${quests.id}, ${quests.name}, ${quests.status}, ${quests.createdAt},
-             ${quests.life}, ${quests.userId}, owner.time_zone,
+             owner.time_zone,
              ${dateInTimeZone(now, sql`owner.time_zone`)} as today,
              ${secondsToMidnight(now, sql`owner.time_zone`)} as seconds_left
       from ${quests}

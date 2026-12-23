@@ -12,7 +12,6 @@ import {
 import { GRIMOIRE_NAME } from "@/domain/features/grimoires/grimoire-name.ts";
 import { STARTING_CONTEXT } from "@/domain/features/grimoires/grimoire-starting-context.ts";
 import { GRIMOIRE_STATUS } from "@/domain/features/grimoires/grimoire-status.ts";
-import { GRIMOIRE_TEMPLATE_ID } from "@/domain/features/grimoires/grimoire-template.ts";
 import { GRIMOIRE_ID } from "@/domain/shared/ids.ts";
 import { requireUser } from "@/server/features/accounts/current-user.ts";
 import {
@@ -25,7 +24,6 @@ const START_REQUEST = z.object({
   submissionId: z.uuid(),
   name: z.string(),
   motivation: STARTING_CONTEXT,
-  templateId: GRIMOIRE_TEMPLATE_ID,
 });
 const STATUS_REQUEST = z.object({
   questId: GRIMOIRE_ID,
@@ -39,9 +37,6 @@ async function startGrimoireAction(request: unknown): Promise<string> {
   const user = await requireUser();
   const parsed = START_REQUEST.safeParse(request);
   if (!parsed.success) {
-    if (parsed.error.issues.some(({ path }) => path[0] === "templateId")) {
-      return NEW_GRIMOIRE_COPY.invalidTemplate;
-    }
     if (
       parsed.error.issues.some(
         ({ code, path }) => code === "custom" && path[0] === "motivation",
@@ -51,14 +46,13 @@ async function startGrimoireAction(request: unknown): Promise<string> {
     }
     return NEW_GRIMOIRE_COPY.invalid;
   }
-  const { submissionId, name, motivation, templateId } = parsed.data;
+  const { submissionId, name, motivation } = parsed.data;
   const checked = GRIMOIRE_NAME.safeParse(name);
   if (!checked.success) {
     return GRIMOIRES_COPY.nameProblem(checked.error.issues[0]?.message);
   }
   const quest = await startGrimoire(user.id, checked.data, {
     submissionId,
-    templateId,
     startingContext: motivation,
   });
   if (quest === undefined) {

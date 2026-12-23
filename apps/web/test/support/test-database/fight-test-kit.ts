@@ -1,9 +1,8 @@
-import { and, eq, sql } from "drizzle-orm";
+import { eq, sql } from "drizzle-orm";
 import type { User } from "@/domain/features/accounts/user.ts";
 import { FIGHT_ID, type FightId } from "@/domain/features/fights/fight.ts";
 import type { MonsterId } from "@/domain/features/fights/monsters.ts";
 import { monsterById } from "@/rules/features/fights/monsters.ts";
-import { ensureLife } from "@/server/features/grimoires/grimoire-writes.ts";
 import { getDb } from "@/server/shared/db/client.ts";
 import { events } from "@/server/shared/db/tables/events.ts";
 import { fightRecords } from "@/server/shared/db/tables/fights.ts";
@@ -22,9 +21,6 @@ async function seedFight(
     readonly slainAt?: Date;
   } = {},
 ): Promise<FightId> {
-  if (slainAt !== undefined) {
-    await ensureLife(user.id);
-  }
   return await getDb().transaction(async (tx) => {
     await tx
       .update(users)
@@ -50,20 +46,18 @@ async function seedFight(
       .returning({ id: fightRecords.id });
     const id = FIGHT_ID.parse(record?.id);
     if (slainAt !== undefined) {
-      const [life] = await tx
-        .select({ id: quests.id })
-        .from(quests)
-        .where(and(eq(quests.userId, user.id), eq(quests.life, true)));
-      if (life === undefined) {
-        throw new Error("Missing Life grimoire for fight fixture check-offs");
-      }
+      // A check-off hits only from a grimoire that is open to the user.
+      const [quest] = await tx
+        .insert(quests)
+        .values({ userId: user.id, name: "Garden" })
+        .returning({ id: quests.id });
       await tx.insert(events).values(
         Array.from(
           { length: sheet.hitPoints },
           (): typeof events.$inferInsert => ({
             userId: user.id,
             event: "checking-off",
-            questId: life.id,
+            questId: quest?.id,
             source: crypto.randomUUID(),
             gainedAt: slainAt,
             recordedAt: slainAt,

@@ -68,7 +68,6 @@ describe("storage unavailability", () => {
         startGrimoireAction({
           submissionId: crypto.randomUUID(),
           name: `Unsaved quest ${crypto.randomUUID()}`,
-          templateId: "starter",
           motivation: "To see it fail.",
         }),
       ).rejects.toMatchObject(UNREACHABLE);

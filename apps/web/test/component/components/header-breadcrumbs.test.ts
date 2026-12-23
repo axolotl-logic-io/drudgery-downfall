@@ -22,7 +22,6 @@ const MORNINGS: Grimoire = {
   name: "Mornings",
   createdAt: new Date("2026-10-09T12:00:00Z"),
   status: "active",
-  life: false,
   sharing: { kind: "private" },
 };
 

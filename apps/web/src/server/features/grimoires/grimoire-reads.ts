@@ -23,7 +23,6 @@ interface GrimoireRow {
   readonly createdAt: Date;
   readonly status: GrimoireStatus;
   readonly startingContext: string | null;
-  readonly life: boolean;
 }
 
 // The columns a quest is read from: only the fields a Grimoire needs.
@@ -33,14 +32,12 @@ const GRIMOIRE_COLUMNS: {
   readonly id: typeof quests.id;
   readonly name: typeof quests.name;
   readonly createdAt: typeof quests.createdAt;
-  readonly life: typeof quests.life;
 } = {
   startingContext: quests.startingContext,
   status: quests.status,
   id: quests.id,
   name: quests.name,
   createdAt: quests.createdAt,
-  life: quests.life,
 };
 
 // Rows as quests, as viewer reads them.
@@ -54,7 +51,6 @@ function toGrimoires(
     startingContext: row.startingContext ?? undefined,
     createdAt: row.createdAt,
     status: row.status,
-    life: row.life,
     sharing: sharingOf(viewer, row),
   }));
 }

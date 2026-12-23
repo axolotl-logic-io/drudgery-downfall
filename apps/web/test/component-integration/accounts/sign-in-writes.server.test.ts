@@ -3,7 +3,6 @@ import { eq } from "drizzle-orm";
 import { describe, expect, test } from "vitest";
 import { authenticateEmailedLink } from "@/server/features/accounts/authenticate-emailed-link.ts";
 import { completeSignIn } from "@/server/features/accounts/sign-in-writes.ts";
-import { ensureLife } from "@/server/features/grimoires/grimoire-writes.ts";
 import { getDb } from "@/server/shared/db/client.ts";
 import { users } from "@/server/shared/db/tables/users.ts";
 import {
@@ -35,10 +34,9 @@ test("continuing from an invitation's link saves the new user's name and time zo
 });
 
 describe("completing a sign-in", () => {
-  test("expires the quests that show the user only at sign-up, and nothing once they have a Life", async () => {
+  test("expires the quests that show the user only at sign-up", async () => {
     const { owner, first } = await ownerWithTwoGrimoires();
     const user = await testUser();
-    await ensureLife(user.id);
     await addInvitee(owner, first.id, user);
 
     await expect(

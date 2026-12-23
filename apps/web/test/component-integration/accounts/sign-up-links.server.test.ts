@@ -3,17 +3,14 @@ import { afterEach, describe, expect, test } from "vitest";
 import { continueSignInAction } from "@/actions/features/accounts/continue-sign-in.ts";
 import { USER_NAME_MAX_LENGTH } from "@/constants/features/accounts/accounts.ts";
 import { LINK_PAGE_COPY } from "@/copy/features/accounts/login.ts";
-import type { UserId } from "@/domain/shared/ids.ts";
 import { authenticateEmailedLink } from "@/server/features/accounts/authenticate-emailed-link.ts";
 import { readSignInLink } from "@/server/features/accounts/sign-in-link-reads.ts";
 import { requestSignInLink } from "@/server/features/accounts/sign-in-links.ts";
 import type { SignUpDetails } from "@/server/features/accounts/sign-in-writes.ts";
 import { endEverySession } from "@/server/features/accounts/users-writes.ts";
-import { LIFE_NAME } from "@/server/features/grimoires/grimoire-writes.ts";
 import { getDb } from "@/server/shared/db/client.ts";
 import { users } from "@/server/shared/db/tables/users.ts";
 import { emailsTo } from "../../support/email/outbox-files.ts";
-import { listGrimoires } from "../../support/grimoires/grimoire-list-test-kit.ts";
 import { requireTestCondition } from "../../support/test-condition.ts";
 import { endRateLimitWindowsFor } from "../../support/test-database/rate-limit-test-kit.ts";
 import {
@@ -38,12 +35,6 @@ function newAddress(): string {
   const email = `signup-${crypto.randomUUID()}@example.test`;
   addresses.push(email);
   return email;
-}
-
-// The names of the user's Lives.
-async function livesOf(user: UserId): Promise<string[]> {
-  const quests = await listGrimoires(user);
-  return quests.filter(({ life }) => life).map(({ name }) => name);
 }
 
 async function request(email: string): Promise<string> {
@@ -253,25 +244,4 @@ describe("sign up links", () => {
       expect((await findUserByEmail(email))?.timeZone).toBe("UTC");
     },
   );
-
-  test("use_case_life signing up or in makes one Life, before any page reads it", async () => {
-    const email = newAddress();
-    await continueSignIn(await request(email));
-    const user = await findUserByEmail(email);
-    requireTestCondition(user !== undefined, "No verified account was created");
-
-    await expect(livesOf(user.id)).resolves.toStrictEqual([LIFE_NAME]);
-
-    await continueSignIn(await emailedLoginToken(user));
-
-    await expect(livesOf(user.id)).resolves.toStrictEqual([LIFE_NAME]);
-
-    const earlier = await testUser();
-
-    await expect(livesOf(earlier.id)).resolves.toStrictEqual([]);
-
-    await continueSignIn(await emailedLoginToken(earlier));
-
-    await expect(livesOf(earlier.id)).resolves.toStrictEqual([LIFE_NAME]);
-  });
 });

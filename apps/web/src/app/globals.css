@@ -128,7 +128,6 @@
     inset 0 0 0 calc(var(--frame-inset) + var(--frame-keyline)) var(--frame-ink),
     var(--raised-shadow);
   --text-step-number: 0.6875rem;
-  --text-dense: 0.8125rem;
   --text-folio-initial: calc(var(--initial-size) * 0.8);
   --text-month-label: 0.5625rem;
   --text-month-label--line-height: 1.6;

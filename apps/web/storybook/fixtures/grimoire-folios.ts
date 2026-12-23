@@ -104,7 +104,6 @@ const FOUND: GrimoireSearch = {
       quest: {
         id: THESIS_ID,
         name: "Thesis",
-        life: false,
         status: "active",
         sharing: { kind: "shared" },
       },

@@ -43,9 +43,6 @@ async function readGrimoiresBrowse(user: UserId): Promise<{
   return {
     browsing: {
       entries: entries.map((entry) => grimoireListEntry(entry, now)),
-      needsLife: !entries.some(
-        ({ quest }) => quest.life && quest.sharing.kind !== "joined",
-      ),
       pins: pinned.map(({ pin }) => pin),
       folios: pinned.map(({ pin, folio: { passages, pins, tallies } }) => ({
         id: pin.id,

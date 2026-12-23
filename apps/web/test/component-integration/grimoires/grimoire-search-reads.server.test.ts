@@ -9,11 +9,7 @@ import type { Task } from "@/domain/features/passages/task.ts";
 import { saveTimeZone } from "@/server/features/accounts/users-writes.ts";
 import { saveParagraph } from "@/server/features/essays/paragraph-writes.ts";
 import { searchGrimoires } from "@/server/features/grimoires/grimoire-search-reads.ts";
-import {
-  changeGrimoireStatus,
-  ensureLife,
-} from "@/server/features/grimoires/grimoire-writes.ts";
-import { listGrimoires } from "../../support/grimoires/grimoire-list-test-kit.ts";
+import { changeGrimoireStatus } from "@/server/features/grimoires/grimoire-writes.ts";
 import {
   addInvitee,
   addMember,
@@ -104,7 +100,7 @@ describe("search across a user's quests", () => {
     const result = await searchGrimoires(owner.id, "rain");
 
     const { tasks: starting } = await startingPassages(owner.id, quest.id);
-    const at = { quest: { id: quest.id, name: "Garden", life: false } };
+    const at = { quest: { id: quest.id, name: "Garden" } };
 
     expect(result.passages).toMatchObject([
       {
@@ -185,11 +181,9 @@ describe("search across a user's quests", () => {
 
   test("groups across grimoires open to the user", async () => {
     const [viewer, owner] = await Promise.all([testUser(), testUser()]);
-    await ensureLife(viewer.id);
-    const life = (await listGrimoires(viewer.id)).find((quest) => quest.life);
-    requireTestCondition(life !== undefined, "Life was not created");
-    const own = await passage(viewer, life, "Garden", "task");
-    const ownTask = await addTask(viewer, life, own, {
+    const ownGrimoire = await testData(viewer).quest("Own");
+    const own = await passage(viewer, ownGrimoire, "Garden", "task");
+    const ownTask = await addTask(viewer, ownGrimoire, own, {
       text: "Garden advice",
     });
     const shared = await testData(owner).quest(
@@ -219,12 +213,12 @@ describe("search across a user's quests", () => {
 
     expect(search.passages).toMatchObject([
       {
-        quest: { id: life.id, life: true, sharing: { kind: "private" } },
+        quest: { id: ownGrimoire.id, sharing: { kind: "private" } },
         list: { id: own.id },
         matches: [ownTask.id],
       },
       {
-        quest: { id: shared.id, life: false, sharing: { kind: "joined" } },
+        quest: { id: shared.id, sharing: { kind: "joined" } },
         list: { id: joined.id },
         matches: [sharedTask.id],
       },

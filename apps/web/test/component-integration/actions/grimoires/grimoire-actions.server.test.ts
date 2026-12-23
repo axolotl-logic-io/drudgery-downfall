@@ -23,7 +23,6 @@ const WHY_FIELD_LIMIT = 2000;
 interface StartRequest {
   readonly submissionId: string;
   readonly name: string;
-  readonly templateId: string;
   readonly motivation?: string;
 }
 
@@ -34,7 +33,6 @@ function startRequest(
   return {
     submissionId: crypto.randomUUID(),
     name,
-    templateId: "starter",
     ...others,
   };
 }
@@ -74,7 +72,7 @@ describe("use_case_view_grimoires", () => {
 });
 
 describe("use_case_new_grimoire", () => {
-  test("opens its quest with the starting scrolls", async () => {
+  test("opens its quest without passages", async () => {
     const user = await signedInUser();
 
     const started = await startGrimoire(user, startRequest("Learn Spanish"));
@@ -82,17 +80,8 @@ describe("use_case_new_grimoire", () => {
     expect(started).toMatchObject({
       name: "Learn Spanish",
       status: "active",
-      life: false,
     });
-    expect(
-      (await readPassages(user.id, started.id)).map(({ name, type }) => ({
-        name,
-        type,
-      })),
-    ).toStrictEqual([
-      { name: "Tasks", type: "task" },
-      { name: "Ideas", type: "task" },
-    ]);
+    await expect(readPassages(user.id, started.id)).resolves.toStrictEqual([]);
   });
 
   test("keeps the optional Why, trimmed, as its starting context", async () => {

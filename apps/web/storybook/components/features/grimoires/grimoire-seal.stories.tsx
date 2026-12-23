@@ -1,7 +1,7 @@
 import { GrimoireSeal } from "@/components/features/grimoires/grimoire-seal.tsx";
 import preview from "../../../../.storybook/preview.tsx";
 
-// A grimoire's seal, which is a sun for Life and otherwise its initial.
+// A grimoire's seal, which is its name's initial.
 const meta = preview.meta({
   component: GrimoireSeal,
   tags: ["autodocs"],
@@ -10,12 +10,9 @@ const meta = preview.meta({
 export const Seals = meta.story({
   render: () => (
     <div className="flex gap-3">
-      <GrimoireSeal quest={{ life: true, name: "Life" }} />
-      <GrimoireSeal quest={{ life: false, name: "Thesis" }} />
-      <GrimoireSeal
-        quest={{ life: false, name: "Autumn Seminar" }}
-        resting={true}
-      />
+      <GrimoireSeal quest={{ name: "Life" }} />
+      <GrimoireSeal quest={{ name: "Thesis" }} />
+      <GrimoireSeal quest={{ name: "Autumn Seminar" }} resting={true} />
     </div>
   ),
 });

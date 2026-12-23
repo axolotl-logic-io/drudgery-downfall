@@ -2,6 +2,7 @@ import { expect, type Locator, type Page } from "@playwright/test";
 import { GRIMOIRE_OVERVIEW_COPY } from "@/copy/features/grimoires/grimoire-overview.ts";
 import { GRIMOIRES_PAGE_COPY } from "@/copy/features/grimoires/grimoires-page.ts";
 import { REORDER_COPY } from "@/copy/shared/reorder.ts";
+import { pinGrimoire } from "@/server/features/grimoires/grimoire-pin-writes.ts";
 import { writePassageContents } from "@/server/features/passages/task-writes.ts";
 import { test } from "../support/playwright/fixtures.ts";
 import { logIn } from "../support/playwright/log-in.ts";
@@ -19,6 +20,8 @@ test.describe("use_case_pin_grimoires", () => {
     page,
     testData,
   }) => {
+    const orchard = await testData.quest("Orchard");
+    await pinGrimoire(account.id, orchard.id, true);
     const garden = await testData.quest("Garden");
     await testData.task(garden, "Order seeds");
     const { ideas } = await startingPassages(account.id, garden.id);
@@ -55,7 +58,7 @@ test.describe("use_case_pin_grimoires", () => {
     await open(page, "/grimoires");
     await expect(pinned(page).getByRole("heading", { level: 3 })).toHaveText([
       garden.name,
-      "Life",
+      orchard.name,
     ]);
     await expect(
       card.getByRole(...named("button", "Try raised beds")),

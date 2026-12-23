@@ -86,7 +86,7 @@ async function readHome(
       today: row.today,
       pins: homePins(row.pins),
       streaks: toStreakGrimoires(row),
-      taskPassages: toStreakTaskPassages(user, row),
+      taskPassages: toStreakTaskPassages(row),
       todayTasks: row.todayTasks,
     };
   });

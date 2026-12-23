@@ -3,19 +3,9 @@ import type { User } from "@/domain/features/accounts/user.ts";
 import type { Grimoire } from "@/domain/features/grimoires/grimoire.ts";
 import type { PassageId } from "@/domain/features/passages/passage.ts";
 import type { Task } from "@/domain/features/passages/task.ts";
-import { pinGrimoire } from "@/server/features/grimoires/grimoire-pin-writes.ts";
-import {
-  changeGrimoireStatus,
-  ensureLife,
-  LIFE_NAME,
-} from "@/server/features/grimoires/grimoire-writes.ts";
 import { savePassage } from "@/server/features/passages/passage-writes.ts";
 import { writePassageContents } from "@/server/features/passages/task-writes.ts";
-import {
-  listGrimoires,
-  readGrimoireEntries,
-  readGrimoirePins,
-} from "../../support/grimoires/grimoire-list-test-kit.ts";
+import { readGrimoireEntries } from "../../support/grimoires/grimoire-list-test-kit.ts";
 import { addMember } from "../../support/grimoires/grimoire-members-test-kit.ts";
 import { requireTestCondition } from "../../support/test-condition.ts";
 import { testData } from "../../support/test-database/data-test-kit.ts";
@@ -25,16 +15,6 @@ import {
 } from "../../support/test-database/page-reads-test-kit.ts";
 import { testUser } from "../../support/test-database/user-test-kit.ts";
 import { doesWriteExpireRead } from "../test-database/read-cache-test-kit.ts";
-
-// The user's Life, made if they have none.
-async function lifeOf(user: User): Promise<Grimoire> {
-  await ensureLife(user.id);
-  const life = (await listGrimoires(user.id)).find((quest) => quest.life);
-  if (life === undefined) {
-    throw new Error("No Life was made");
-  }
-  return life;
-}
 
 // The quest's Tasks list.
 async function tasksOf(user: User, quest: Grimoire): Promise<PassageId> {
@@ -52,63 +32,6 @@ async function checkOff(
     checkedOff: true,
   });
 }
-
-describe("use_case_life", () => {
-  test("each user gets one Life with Tasks, however often it is asked for", async () => {
-    const user = await testUser();
-
-    await Promise.all([ensureLife(user.id), ensureLife(user.id)]);
-    await ensureLife(user.id);
-
-    const quests = await listGrimoires(user.id);
-
-    expect(quests).toMatchObject([
-      { name: LIFE_NAME, life: true, status: "active" },
-    ]);
-
-    const [life] = quests;
-    requireTestCondition(life !== undefined, "No Life was made");
-
-    expect(
-      (await readPassages(user.id, life.id)).map(({ name, type }) => ({
-        name,
-        type,
-      })),
-    ).toStrictEqual([{ name: "Tasks", type: "task" }]);
-  });
-
-  test("pins new Life and keeps it unpinned after the user removes the pin", async () => {
-    const user = await testUser();
-    function read(): ReturnType<typeof readGrimoirePins> {
-      return readGrimoirePins(user.id);
-    }
-
-    await expect(
-      doesWriteExpireRead(read, () => ensureLife(user.id)),
-    ).resolves.toBe(true);
-
-    const life = await lifeOf(user);
-
-    await expect(read()).resolves.toStrictEqual([
-      { id: life.id, row: null, shownPassageIds: null },
-    ]);
-
-    await pinGrimoire(user.id, life.id, false);
-    await ensureLife(user.id);
-
-    await expect(read()).resolves.toStrictEqual([]);
-  });
-
-  test("refuses to complete Life", async () => {
-    const user = await testUser();
-    const life = await lifeOf(user);
-
-    await expect(
-      changeGrimoireStatus(user.id, life.id, "deleted"),
-    ).resolves.toBe("missing");
-    expect((await lifeOf(user)).status).toBe("active");
-  });
-});
 
 describe("use_case_view_grimoires", () => {
   test("counts passages in the grimoires open to the reader", async () => {

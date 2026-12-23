@@ -112,19 +112,12 @@ async function startTimer(page: Page): Promise<Action> {
 async function startGrimoire(page: Page): Promise<Action> {
   await click(button(page, NEW_GRIMOIRE_COPY.open));
   const dialog = page.getByRole(...named("dialog", NEW_GRIMOIRE_COPY.title));
-  await click(dialog.getByRole(...named("button", NEW_GRIMOIRE_COPY.next)));
-  const details = page.getByRole(
-    ...named(
-      "dialog",
-      NEW_GRIMOIRE_COPY.detailsTitle(NEW_GRIMOIRE_COPY.templates.starter.name),
-    ),
-  );
   await fill(
-    details.getByRole(...named("textbox", NEW_GRIMOIRE_COPY.nameLabel)),
+    dialog.getByRole(...named("textbox", NEW_GRIMOIRE_COPY.nameLabel)),
     NEW_GRIMOIRE,
   );
   return {
-    target: button(details, NEW_GRIMOIRE_COPY.start),
+    target: button(dialog, NEW_GRIMOIRE_COPY.start),
     outcome: async (): Promise<void> => {
       const heading = page.getByRole(
         ...named("heading", NEW_GRIMOIRE, { level: 1 }),

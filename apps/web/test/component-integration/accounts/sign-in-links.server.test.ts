@@ -71,10 +71,9 @@ describe("sign in links", () => {
     );
   });
 
-  test("signing in to an account with a Life keeps what its grimoires' readers have read", async () => {
+  test("signing in keeps what the account's grimoires' readers have read", async () => {
     const user = await testUser();
     const { id } = await testData(user).quest("Fox den");
-    await continueSignIn(await emailedLoginToken(user));
     const token = await emailedLoginToken(user);
 
     await expect(

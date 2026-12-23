@@ -8,7 +8,7 @@ import type { TallyGrimoire } from "@/domain/features/tallies/tally.ts";
 
 type GrimoireSearchGrimoire = Pick<
   Grimoire,
-  "id" | "name" | "life" | "status" | "sharing"
+  "id" | "name" | "status" | "sharing"
 >;
 
 // A grimoire whose name matches.

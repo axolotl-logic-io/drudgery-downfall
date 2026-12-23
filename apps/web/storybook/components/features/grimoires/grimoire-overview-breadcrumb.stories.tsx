@@ -11,7 +11,6 @@ const THESIS: Grimoire = {
   name: "Thesis",
   createdAt: CREATED_AT,
   status: "active",
-  life: false,
   sharing: { kind: "private" },
 };
 

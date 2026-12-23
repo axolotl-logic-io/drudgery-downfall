@@ -9,7 +9,6 @@ import {
   useState,
   useTransition,
 } from "react";
-import { prepareGrimoiresLifeAction } from "@/actions/features/grimoires/grimoire-pin-actions.ts";
 import { FormStatus } from "@/components/base/form-message.tsx";
 import { SearchField } from "@/components/base/search-field.tsx";
 import { Stack } from "@/components/base/stack.tsx";
@@ -40,10 +39,8 @@ function GrimoiresContent({
   found,
   query,
   search,
-  preparingLife,
 }: GrimoiresProps & {
   readonly search: string;
-  readonly preparingLife: boolean;
 }): JSX.Element {
   // A search loads its results alone. Keep what the page browsed before it, so
   // clearing the field shows that at once, while the page loads it again.
@@ -67,7 +64,6 @@ function GrimoiresContent({
       entries={browsed.entries}
       savedPins={browsed.pins}
       folios={browsed.folios}
-      preparingLife={preparingLife}
     />
   );
 }
@@ -80,9 +76,6 @@ function Grimoires({ browsing, found, query }: GrimoiresProps): JSX.Element {
     shown: query,
     asked: query,
   });
-  const [lifePreparationFinished, setLifePreparationFinished] =
-    useState<boolean>(false);
-  const [refreshingLife, startLifePreparation] = useTransition();
   const [, startSearch] = useTransition();
   // A query that this field did not ask for comes from a link, such as the
   // site panel's, and replaces what the field holds.
@@ -98,28 +91,6 @@ function Grimoires({ browsing, found, query }: GrimoiresProps): JSX.Element {
   }, []);
   const value = draft ?? query;
   const search = value.trim();
-  const shouldPrepareLife =
-    browsing?.needsLife === true && !lifePreparationFinished;
-  // The action can resolve before Grimoires renders the new Life card.
-  const preparingLife = shouldPrepareLife || refreshingLife;
-  let settling: "" | undefined;
-  if (preparingLife) {
-    settling = "";
-  }
-
-  useEffect(() => {
-    if (shouldPrepareLife) {
-      startLifePreparation(async () => {
-        try {
-          await prepareGrimoiresLifeAction();
-        } catch {
-          notify(GRIMOIRES_PAGE_COPY.failed, { error: true });
-        } finally {
-          setLifePreparationFinished(true);
-        }
-      });
-    }
-  }, [shouldPrepareLife, notify]);
   useEffect(() => {
     const left = takeLeftGrimoire();
     if (left !== undefined) {
@@ -167,7 +138,7 @@ function Grimoires({ browsing, found, query }: GrimoiresProps): JSX.Element {
     };
   }, [query, router, search]);
   return (
-    <Stack gap={6} data-settling={settling}>
+    <Stack gap={6}>
       <SearchField
         frame="grimoires"
         label={GRIMOIRES_PAGE_COPY.search}
@@ -181,7 +152,6 @@ function Grimoires({ browsing, found, query }: GrimoiresProps): JSX.Element {
         found={found}
         query={query}
         search={search}
-        preparingLife={preparingLife}
       />
     </Stack>
   );

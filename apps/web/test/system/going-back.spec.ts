@@ -146,7 +146,7 @@ test.describe("use_case_find_grimoire", () => {
 });
 
 test.describe("use_case_view_grimoires", () => {
-  test("the Grimoires page lists a grimoire with no open tasks and starts with Life pinned", async ({
+  test("the Grimoires page lists a grimoire with no open tasks and starts with nothing pinned", async ({
     account,
     page,
     testData,
@@ -160,7 +160,7 @@ test.describe("use_case_view_grimoires", () => {
     await expect(
       page
         .getByRole(...named("region", GRIMOIRES_PAGE_COPY.pinned))
-        .getByRole(...named("link", "Life")),
+        .getByText(GRIMOIRES_PAGE_COPY.emptyPins),
     ).toBeVisible();
     await expect(
       page.getByRole(...named("button", NEW_GRIMOIRE_COPY.open)),
