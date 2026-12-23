@@ -4,14 +4,28 @@ import { render } from "vitest-browser-react";
 import { changeTaskAction } from "@/actions/features/passages/task-actions.ts";
 import { EditablePassage } from "@/components/features/passages/editable-passage.tsx";
 import { PASSAGES_COPY } from "@/copy/features/passages/passages.ts";
+import { TASK_EDIT_COPY } from "@/copy/features/passages/task-edit.ts";
 import { CADENCE_COPY } from "@/copy/features/streaks/cadence.ts";
+import { REORDER_COPY } from "@/copy/shared/reorder.ts";
 import type { Passage } from "@/domain/features/passages/passage.ts";
 import type { Task } from "@/domain/features/passages/task.ts";
 import {
   grimoireIdFixture,
   passageIdFixture,
+  taskIdFixture,
 } from "../../../../support/id-fixtures.ts";
+import {
+  boxOf,
+  NARROWEST_VIEWPORT,
+  setViewport,
+} from "../../../../support/stable/browser.ts";
 import { named } from "../../../../support/stable/named.ts";
+import { inPageFrame } from "../../../app/page-frame-test-kit.tsx";
+import {
+  measureTargets,
+  pagePassageWidth,
+  smallTargets,
+} from "../../../touch-targets-test-kit.ts";
 
 const GRIMOIRE_ID = grimoireIdFixture();
 const PASSAGE: Passage = {
@@ -115,5 +129,37 @@ describe("tasks", () => {
         )
         .toBeChecked();
     });
+  });
+
+  test("a task's handle and menu stay beside its text on the narrowest phone", async () => {
+    await setViewport(NARROWEST_VIEWPORT);
+    const text = "Pneumonoultramicroscopicsilicovolcanoconiosis";
+    const task: Task = {
+      id: taskIdFixture(),
+      text,
+      taskNumber: 1,
+      checkedOff: false,
+      recurring: true,
+      cadence: "daily",
+      createdAt: new Date("2026-11-10T08:00:00Z"),
+    };
+    await render(inPageFrame(passage([task])));
+    const words = await boxOf(
+      page.getByRole(
+        ...named("button", TASK_EDIT_COPY.edit(PASSAGES_COPY.editTask, text)),
+      ),
+    );
+    const handle = await boxOf(
+      page.getByRole(...named("button", REORDER_COPY.reorder(text))),
+    );
+    const menu = await boxOf(
+      page.getByRole(...named("button", PASSAGES_COPY.actions(text))),
+    );
+
+    expect(handle.left).toBeGreaterThanOrEqual(words.right);
+    expect(menu.left).toBeGreaterThanOrEqual(handle.right);
+    expect(menu.top).toBe(words.top);
+    expect(pagePassageWidth()).toBe(NARROWEST_VIEWPORT.width);
+    expect(smallTargets(await measureTargets())).toStrictEqual([]);
   });
 });

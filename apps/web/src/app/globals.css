@@ -90,7 +90,6 @@
   --text-finder-name: 1.03rem;
   --text-finder-name-compact: 0.94rem;
   --grid-template-columns-finder-row: auto minmax(0, 1fr) auto 0.875rem;
-  --breakpoint-task-actions: 26.25rem;
   --color-notice: color-mix(in oklab, var(--surface) 85%, var(--action-paper));
   --inset-shadow-collection-field: 0 1px 2px
     color-mix(in oklab, var(--foreground) 12%, transparent);
@@ -130,7 +129,6 @@
   --text-folio-initial: calc(var(--initial-size) * 0.8);
   --radius-bar: 2px;
   --grid-template-columns-control-row: auto minmax(0, 1fr) auto;
-  --grid-template-columns-row-actions: minmax(0, 1fr) auto;
   --grid-template-columns-row-leading: auto minmax(0, 1fr);
   --grid-template-columns-quick-add-action: 1rem auto;
   --grid-template-columns-event: auto 1fr auto;
