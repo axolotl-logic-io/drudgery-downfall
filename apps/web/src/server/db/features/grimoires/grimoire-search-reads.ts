@@ -6,6 +6,7 @@ import type {
   GrimoireSearchGrimoire,
   PassageMatch,
 } from "@/domain/grimoires/grimoire-search.ts";
+import type { PendingGrimoire } from "@/domain/grimoires/membership.ts";
 import type { GrimoireId, UserId } from "@/domain/ids.ts";
 import type { MoveGrimoire } from "@/domain/passages/move-choices.ts";
 import {
@@ -18,9 +19,11 @@ import type { Tally } from "@/domain/tallies/tally.ts";
 import {
   MAX_MATCHES,
   readSearchRows,
+  type SearchGrimoire,
   type SearchRow,
 } from "@/server/db/features/grimoires/grimoire-search-rows.ts";
 import { sharingOf } from "@/server/db/features/grimoires/grimoire-sharing.ts";
+import { toPendingGrimoires } from "@/server/db/features/grimoires/pending-invitation-reads.ts";
 import { toPassage } from "@/server/db/features/passages/passage-reads.ts";
 import { toTask } from "@/server/db/features/passages/task-reads.ts";
 import { TALLY_TOTAL_DAYS } from "@/server/db/features/tallies/tally-reads.ts";
@@ -29,7 +32,17 @@ import { withAppErrors } from "@/server/infrastructure/errors/to-app-error.ts";
 import { isResting, secondsToRest } from "@/shared/rules/grimoires/resting.ts";
 import { parseGrimoireId } from "@/shared/text/ids.ts";
 
-const NOTHING_FOUND: GrimoireSearch = { grimoires: [], passages: [] };
+// What a search found, and the invitations that the page shows above it.
+interface GrimoireSearchPage extends GrimoireSearch {
+  readonly pending: readonly PendingGrimoire[];
+}
+
+// The page never searches for blank text.
+const NOTHING_FOUND: GrimoireSearchPage = {
+  grimoires: [],
+  passages: [],
+  pending: [],
+};
 
 interface FoundPassage {
   readonly list: Passage;
@@ -53,7 +66,7 @@ interface FoundGrimoire {
 function toFoundGrimoire(
   user: UserId,
   id: GrimoireId,
-  row: SearchRow["quest"],
+  row: SearchGrimoire,
 ): FoundGrimoire {
   return {
     quest: {
@@ -106,7 +119,7 @@ function addPassage(
       id: task.id,
       listId: list.id,
       text: task.text,
-      days: TALLY_TOTAL_DAYS.parse(days),
+      days: TALLY_TOTAL_DAYS.parse(days ?? []),
       sum: sum ?? "0",
     });
   }
@@ -119,8 +132,8 @@ function foundGrimoires(
 ): FoundGrimoire[] {
   const grimoires = new Map<GrimoireId, FoundGrimoire>();
   for (const row of rows) {
-    const id = parseGrimoireId(row.quest.id);
-    if (id === undefined) {
+    const id = parseGrimoireId(row.quest?.id ?? "");
+    if (row.quest === null || id === undefined) {
       continue;
     }
     const grimoire = grimoires.get(id) ?? toFoundGrimoire(user, id, row.quest);
@@ -208,24 +221,28 @@ function nameMatches(
 async function searchGrimoires(
   user: UserId,
   query: string,
-): Promise<GrimoireSearch> {
+): Promise<GrimoireSearchPage> {
   "use cache";
   const search = query.trim();
   if (search === "") {
     return NOTHING_FOUND;
   }
   return await withAppErrors("searchGrimoires", async () => {
-    const grimoires = foundGrimoires(user, await readSearchRows(user, search));
+    const rows = await readSearchRows(user, search);
+    const grimoires = foundGrimoires(user, rows);
+    const pending = toPendingGrimoires(rows);
     keepReadToday(
       user,
       grimoires.map(({ quest, secondsLeft }) => ({
         id: quest.id,
         secondsLeft,
       })),
+      pending.map(({ questId }) => questId),
     );
     return {
       grimoires: nameMatches(grimoires, search),
       passages: passageMatches(grimoires),
+      pending,
     };
   });
 }

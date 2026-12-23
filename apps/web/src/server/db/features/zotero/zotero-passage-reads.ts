@@ -1,12 +1,12 @@
-// The Zotero List passages a quest's pages show, as the viewer sees them:
-// each list, its references with their checkmarks and notes, and the notes
-// waiting for the next sync. zotero-passage-writes.ts names the files with
-// the writes that change them.
-
-import { and, eq } from "drizzle-orm";
-import { alias } from "drizzle-orm/pg-core";
-import type { GrimoireId, UserId } from "@/domain/ids.ts";
-import { PASSAGE_ID, type PassageId } from "@/domain/passages/passage.ts";
+// A Zotero List passage as its page shows it to the viewer: the list, its
+// references with their checkmarks and notes, and the notes waiting for the
+// next sync. zotero-passage-writes.ts names the files with the writes that
+// change them.
+import { and, eq, type SQL, sql } from "drizzle-orm";
+import { alias, QueryBuilder } from "drizzle-orm/pg-core";
+import { z } from "zod";
+import type { UserId } from "@/domain/ids.ts";
+import type { Passage } from "@/domain/passages/passage.ts";
 import {
   SYNC_RESULT,
   UNAVAILABLE,
@@ -18,18 +18,15 @@ import type {
   ZoteroPassage,
   ZoteroReference,
   ZoteroReferenceNote,
-  ZoteroReferenceSummary,
 } from "@/domain/zotero/zotero-passage.ts";
 import { orUndefined } from "@/server/db/features/zotero/zotero-values.ts";
-import { type Database, getDb } from "@/server/db/shared/client.ts";
+import { jsonObject, namedColumns } from "@/server/db/shared/json-columns.ts";
+import { JSON_INSTANT, jsonRows } from "@/server/db/shared/one-statement.ts";
 import {
-  passageOpenTo,
   zoteroNoteOpenTo,
   zoteroPassageOpenTo,
   zoteroReferenceOpenTo,
 } from "@/server/db/shared/owner-scope.ts";
-import { keepRead } from "@/server/db/shared/read-cache.ts";
-import { quests } from "@/server/db/tables/grimoires.ts";
 import { passages } from "@/server/db/tables/passages.ts";
 import { users } from "@/server/db/tables/users.ts";
 import {
@@ -37,181 +34,161 @@ import {
   zoteroPassages,
   zoteroReferences,
 } from "@/server/db/tables/zotero.ts";
-import { withAppErrors } from "@/server/infrastructure/errors/to-app-error.ts";
 
 type ReferenceRow = typeof zoteroReferences.$inferSelect;
 
-function toReference(
-  row: ReferenceRow,
-  notes: readonly ZoteroReferenceNote[],
-): ZoteroReference {
-  return {
-    ...referenceSummary(row),
-    href: orUndefined(row.href),
-    checked: orUndefined(row.checked),
-    pending: orUndefined(row.pending),
-    notes,
-  };
-}
+const STORED = z
+  .object({
+    collectionName: z.string(),
+    checkmarkTag: z.string().nullable(),
+    tagRead: z.string().nullable(),
+    syncedAt: JSON_INSTANT,
+    unavailable: z.string().nullable(),
+    lastSync: SYNC_RESULT,
+    references: z.array(
+      z.object({
+        id: ZOTERO_REFERENCE_ID,
+        itemKey: z.string(),
+        entry: WORKS_CITED_ENTRY,
+        buried: z.boolean(),
+        href: z.string().nullable(),
+        checked: z.boolean().nullable(),
+        pending: z.boolean().nullable(),
+      }),
+    ),
+    notes: z.array(
+      z.object({
+        id: ZOTERO_NOTE_ID,
+        itemKey: z.string(),
+        text: z.string(),
+        waiting: z.boolean(),
+        editable: z.boolean(),
+        author: z.string().nullable(),
+      }),
+    ),
+  })
+  .nullable();
 
-function referenceSummary({
-  id,
-  entry,
-  buried,
-}: Pick<ReferenceRow, "id" | "entry" | "buried">): ZoteroReferenceSummary {
-  return {
-    id: ZOTERO_REFERENCE_ID.parse(id),
-    entry: WORKS_CITED_ENTRY.parse(entry),
-    buried,
-  };
-}
-
-// The references of every Zotero List passage of the quest that has any, by
-// list.
-async function readGrimoireZoteroReferences(
-  user: UserId,
-  questId: GrimoireId,
-): Promise<ReadonlyMap<PassageId, ZoteroReferenceSummary[]>> {
-  "use cache";
-  keepRead(user, [questId]);
-  return await withAppErrors("readGrimoireZoteroReferences", async () => {
-    const rows = await getDb()
-      .select({
-        id: zoteroReferences.id,
-        listId: zoteroReferences.listId,
-        entry: zoteroReferences.entry,
-        buried: zoteroReferences.buried,
-      })
-      .from(zoteroReferences)
-      .where(
-        and(eq(zoteroReferences.questId, questId), zoteroReferenceOpenTo(user)),
+function referencesColumn(user: UserId): SQL<unknown> {
+  return jsonRows(
+    new QueryBuilder()
+      .select(
+        namedColumns({
+          id: zoteroReferences.id,
+          itemKey: zoteroReferences.itemKey,
+          entry: zoteroReferences.entry,
+          buried: zoteroReferences.buried,
+          href: zoteroReferences.href,
+          checked: zoteroReferences.checked,
+          pending: zoteroReferences.pending,
+        }),
       )
-      .orderBy(zoteroReferences.position, zoteroReferences.id);
-    return new Map(
-      Array.from(
-        Map.groupBy(rows, ({ listId }) => listId),
-        ([listId, references]) => [
-          PASSAGE_ID.parse(listId),
-          references.map(referenceSummary),
-        ],
-      ),
-    );
-  });
-}
-
-const noteOwners = alias(users, "note_owners");
-
-// The list's notes as user sees them, by their item's key.
-async function readNotes(
-  db: Database,
-  user: UserId,
-  listId: PassageId,
-): Promise<Map<string, ZoteroReferenceNote[]>> {
-  const rows = await db
-    .select({ note: zoteroNotes, author: users.name, owner: noteOwners.name })
-    .from(zoteroNotes)
-    .innerJoin(quests, eq(quests.id, zoteroNotes.questId))
-    .innerJoin(noteOwners, eq(noteOwners.id, quests.userId))
-    .leftJoin(users, eq(users.id, zoteroNotes.writtenBy))
-    .where(and(eq(zoteroNotes.listId, listId), zoteroNoteOpenTo(user)))
-    .orderBy(zoteroNotes.position, zoteroNotes.id);
-  const byItem = new Map<string, ZoteroReferenceNote[]>();
-  for (const { note, author, owner } of rows) {
-    let by = owner ?? undefined;
-    if (note.writtenBy !== null) {
-      by = author ?? undefined;
-    }
-    byItem.set(note.itemKey, [
-      ...(byItem.get(note.itemKey) ?? []),
-      {
-        id: ZOTERO_NOTE_ID.parse(note.id),
-        text: note.pending ?? note.text,
-        waiting: note.pending !== null,
-        editable: note.plain,
-        author: by,
-      },
-    ]);
-  }
-  return byItem;
-}
-
-async function readOne(
-  db: Database,
-  user: UserId,
-  questId: GrimoireId,
-  listId: PassageId,
-): Promise<ZoteroPassage | undefined> {
-  const [row] = await db
-    .select({ list: passages, zotero: zoteroPassages })
-    .from(zoteroPassages)
-    .innerJoin(passages, eq(passages.id, zoteroPassages.listId))
-    .where(
-      and(
-        eq(zoteroPassages.listId, listId),
-        eq(zoteroPassages.questId, questId),
-        zoteroPassageOpenTo(user),
-        passageOpenTo(user),
-      ),
-    );
-  if (row === undefined) {
-    return undefined;
-  }
-  const [rows, notes] = await Promise.all([
-    db
-      .select()
       .from(zoteroReferences)
       .where(
-        and(eq(zoteroReferences.listId, listId), zoteroReferenceOpenTo(user)),
+        and(
+          eq(zoteroReferences.listId, passages.id),
+          zoteroReferenceOpenTo(user),
+        ),
       )
       .orderBy(zoteroReferences.position, zoteroReferences.id),
-    readNotes(db, user, listId),
-  ]);
-  const references = rows.map((reference) =>
-    toReference(reference, notes.get(reference.itemKey) ?? []),
   );
-  const waitingNotes = [...notes.values()]
-    .flat()
-    .filter(({ waiting }) => waiting).length;
-  const { zotero } = row;
-  const checkmarkTag = orUndefined(zotero.checkmarkTag);
+}
+
+function notesColumn(user: UserId): SQL<unknown> {
+  const authors = alias(users, "authors");
+  return jsonRows(
+    new QueryBuilder()
+      .select(
+        namedColumns({
+          id: zoteroNotes.id,
+          itemKey: zoteroNotes.itemKey,
+          text: sql`coalesce(${zoteroNotes.pending}, ${zoteroNotes.text})`,
+          waiting: sql`${zoteroNotes.pending} is not null`,
+          editable: zoteroNotes.plain,
+          // A note written in Zotero is by the quest's owner.
+          author: sql`case when ${zoteroNotes.writtenBy} is null then ${users.name} else ${authors.name} end`,
+        }),
+      )
+      .from(zoteroNotes)
+      .leftJoin(authors, eq(authors.id, zoteroNotes.writtenBy))
+      .where(and(eq(zoteroNotes.listId, passages.id), zoteroNoteOpenTo(user)))
+      .orderBy(zoteroNotes.position, zoteroNotes.id),
+  );
+}
+
+// The Zotero List of a query's `lists` row as one JSON column, or null when
+// the row isn't one. The query must join the quest's owner as `users`.
+// toZoteroPassage parses the column.
+function zoteroColumn(user: UserId): SQL<unknown> {
+  const list = jsonObject({
+    collectionName: zoteroPassages.collectionName,
+    checkmarkTag: zoteroPassages.checkmarkTag,
+    tagRead: zoteroPassages.tagRead,
+    syncedAt: zoteroPassages.syncedAt,
+    unavailable: zoteroPassages.unavailable,
+    lastSync: zoteroPassages.lastSync,
+    references: referencesColumn(user),
+    notes: notesColumn(user),
+  });
+  return sql<unknown>`(select ${list} from ${zoteroPassages} where ${and(
+    eq(zoteroPassages.listId, passages.id),
+    eq(zoteroPassages.questId, passages.questId),
+    zoteroPassageOpenTo(user),
+  )})`;
+}
+
+function toZoteroPassage(
+  list: Passage,
+  column: unknown,
+): ZoteroPassage | undefined {
+  const row = STORED.parse(column);
+  if (row === null) {
+    return undefined;
+  }
+  const byItem = Map.groupBy(row.notes, ({ itemKey }) => itemKey);
+  const references = row.references.map(
+    ({
+      id,
+      itemKey,
+      entry,
+      buried,
+      href,
+      checked,
+      pending,
+    }): ZoteroReference => ({
+      id,
+      entry,
+      buried,
+      href: orUndefined(href),
+      checked: orUndefined(checked),
+      pending: orUndefined(pending),
+      notes: (byItem.get(itemKey) ?? []).map(
+        ({ itemKey: _key, author, ...note }): ZoteroReferenceNote => ({
+          ...note,
+          author: orUndefined(author),
+        }),
+      ),
+    }),
+  );
+  const checkmarkTag = orUndefined(row.checkmarkTag);
   const areCheckmarksShown =
-    checkmarkTag !== undefined && zotero.tagRead === checkmarkTag;
-  const unavailable = UNAVAILABLE.safeParse(zotero.unavailable).data;
+    checkmarkTag !== undefined && row.tagRead === checkmarkTag;
+  const unavailable = UNAVAILABLE.safeParse(row.unavailable).data;
   return {
-    list: {
-      id: PASSAGE_ID.parse(row.list.id),
-      name: row.list.name,
-      type: "zotero-collection",
-      position: row.list.position,
-      version: row.list.version,
-    },
-    collectionName: zotero.collectionName,
+    list,
+    collectionName: row.collectionName,
     checkmarkTag,
     checkmarksShown: areCheckmarksShown,
     markable: areCheckmarksShown && unavailable === undefined,
-    syncedAt: zotero.syncedAt,
+    syncedAt: row.syncedAt,
     unavailable,
-    lastSync: SYNC_RESULT.parse(zotero.lastSync),
+    lastSync: row.lastSync,
     references,
     pending:
       references.filter(({ pending }) => pending !== undefined).length +
-      waitingNotes,
+      row.notes.filter(({ waiting }) => waiting).length,
   };
 }
 
-// The quest's Zotero List passage, as user sees it, or undefined when it
-// isn't one or isn't open to them.
-async function readZoteroPassage(
-  user: UserId,
-  questId: GrimoireId,
-  listId: PassageId,
-): Promise<ZoteroPassage | undefined> {
-  "use cache";
-  keepRead(user, [questId]);
-  return await withAppErrors("readZoteroPassage", () =>
-    readOne(getDb(), user, questId, listId),
-  );
-}
-
 export type { ReferenceRow };
-export { readGrimoireZoteroReferences, readZoteroPassage };
+export { toZoteroPassage, zoteroColumn };

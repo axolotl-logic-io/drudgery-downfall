@@ -77,23 +77,32 @@ async function saveZoteroNote(
         eq(zoteroNotes.itemKey, itemKey),
         zoteroNoteOpenTo(user),
       );
-      const saved = await tx
-        .update(zoteroNotes)
-        .set({
-          pending: sql`case when ${zoteroNotes.noteKey} is null or ${zoteroNotes.text} <> ${text} then ${text} end`,
-          revision: sql`${zoteroNotes.revision} + 1`,
-          writtenBy: user,
-        })
-        .where(and(its, zoteroNotes.plain))
-        .returning({ id: zoteroNotes.id });
-      if (saved.length > 0) {
+      const saved = tx.$with("saved").as(
+        tx
+          .update(zoteroNotes)
+          .set({
+            pending: sql`case when ${zoteroNotes.noteKey} is null or ${zoteroNotes.text} <> ${text} then ${text} end`,
+            revision: sql`${zoteroNotes.revision} + 1`,
+            writtenBy: user,
+          })
+          .where(and(its, zoteroNotes.plain))
+          .returning({ id: zoteroNotes.id }),
+      );
+      const [note] = await tx
+        .with(saved)
+        .select({ plain: zoteroNotes.plain, savedId: saved.id })
+        .from(zoteroNotes)
+        .leftJoin(saved, eq(saved.id, zoteroNotes.id))
+        .where(its);
+      if (note === undefined) {
+        return "missing";
+      }
+      if (note.savedId !== null) {
         return "saved";
       }
-      const [formatted] = await tx
-        .select({ id: zoteroNotes.id })
-        .from(zoteroNotes)
-        .where(its);
-      if (formatted === undefined) {
+      // A plain note that this write couldn't save went while it waited: its
+      // owner discarded it.
+      if (note.plain) {
         return "missing";
       }
       return "formatted";

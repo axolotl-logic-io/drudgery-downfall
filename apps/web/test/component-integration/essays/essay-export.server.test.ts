@@ -1,10 +1,5 @@
 import { eq } from "drizzle-orm";
 import { describe, expect, test } from "vitest";
-import {
-  readEssayExport,
-  readEssayOutline,
-  readParagraphEditor,
-} from "@/server/db/features/essays/essay-reads.ts";
 import { changeOutline } from "@/server/db/features/essays/essay-writes.ts";
 import { saveParagraph } from "@/server/db/features/essays/paragraph-writes.ts";
 import { getDb } from "@/server/db/shared/client.ts";
@@ -14,6 +9,11 @@ import { entryFromBib } from "@/shared/text/zotero/works-cited.ts";
 import { addMember } from "../../support/grimoires/grimoire-members-test-kit.ts";
 import { requireTestCondition } from "../../support/test-condition.ts";
 import { testData } from "../../support/test-database/data-test-kit.ts";
+import {
+  readEssayExport,
+  readEssayOutline,
+  readParagraphEditor,
+} from "../../support/test-database/page-reads-test-kit.ts";
 import { testUser } from "../../support/test-database/user-test-kit.ts";
 import { doesWriteExpireRead } from "../test-database/read-cache-test-kit.ts";
 import { savedParagraph, testEssay } from "./essay-test-kit.ts";

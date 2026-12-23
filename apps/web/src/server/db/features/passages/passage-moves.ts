@@ -1,248 +1,233 @@
-import {
-  and,
-  asc,
-  desc,
-  eq,
-  gt,
-  gte,
-  inArray,
-  type SQL,
-  sql,
-} from "drizzle-orm";
-import { QueryBuilder } from "drizzle-orm/pg-core";
+// Moves of list items to another list, quest or kind of list, for a passage
+// that moves or changes kind and for one item that moves. Each takes two
+// statements. The first locks the quests and the items that may move. The
+// second reads what it needs, checks it and saves everything, because the
+// first can't see what another write saved while it waited.
+import { type SQL, sql } from "drizzle-orm";
 import type { GrimoireId, UserId } from "@/domain/ids.ts";
-import type { TaskId } from "@/domain/passages/task.ts";
+import { openGrimoire } from "@/server/db/features/experience/check-off-parts.ts";
 import type { Transaction } from "@/server/db/shared/client.ts";
-import { TASK_COLUMNS } from "@/server/db/shared/grimoire-today.ts";
-import type { PassageAddress } from "@/server/db/shared/grimoire-write-lock.ts";
-import { integersById } from "@/server/db/shared/integers-by-id.ts";
-import { taskOpenTo } from "@/server/db/shared/owner-scope.ts";
-import { events } from "@/server/db/tables/events.ts";
-import { quests } from "@/server/db/tables/grimoires.ts";
-import { tasks } from "@/server/db/tables/passages.ts";
-import { tallyDays } from "@/server/db/tables/tallies.ts";
-import { users } from "@/server/db/tables/users.ts";
+import { CHECKED_OFF_NOW } from "@/server/db/shared/grimoire-today.ts";
+import { lockedGrimoires } from "@/server/db/shared/grimoire-write-lock.ts";
 
-type SplitPart = Omit<typeof tasks.$inferInsert, "position">;
-type Row = typeof tasks.$inferSelect;
-type PassagePosition = Pick<Row, "listId" | "position">;
-
-function passageScope(user: UserId, listId: string): ReturnType<typeof and> {
-  return and(eq(tasks.listId, listId), taskOpenTo(user));
+interface Relocation {
+  // The quest that the items leave, and the one they go to, which may be the
+  // same.
+  readonly source: GrimoireId;
+  readonly destination: GrimoireId;
+  // The list_items rows that may move, as a condition.
+  readonly items: SQL;
 }
 
-// Locks the list's items, or only the one, and answers them in order. The
-// caller holds the quest's lock.
-async function lockItems(
+// Locks the acting account, the quests and the items, and answers the ids of
+// the items. A tally's new total locks its item but not its quest, so without
+// the items' locks a total could stay behind in the source. "missing" when a
+// quest is gone or isn't open to user, or isn't Active when it gains items.
+async function lockRelocation(
   tx: Transaction,
   user: UserId,
-  { questId, listId }: PassageAddress,
-  id?: TaskId,
-): Promise<Row[]> {
-  let item: SQL | undefined;
-  if (id !== undefined) {
-    item = eq(tasks.id, id);
-  }
-  return await tx
-    .select(TASK_COLUMNS)
-    .from(tasks)
-    .where(and(passageScope(user, listId), eq(tasks.questId, questId), item))
-    .orderBy(asc(tasks.position), asc(tasks.id))
-    .for("update");
-}
-
-// The id of the item after the position in its list, or null, as a subquery.
-function nextItem(user: UserId, { listId, position }: PassagePosition): SQL {
-  return sql`${new QueryBuilder()
-    .select({ id: tasks.id })
-    .from(tasks)
-    .where(and(passageScope(user, listId), gt(tasks.position, position)))
-    .orderBy(asc(tasks.position), asc(tasks.id))
-    .limit(1)}`;
-}
-
-// Inserts before the saved neighbour if it is still in the list, or at
-// the end. Callers hold the quest lock while they make room and write.
-async function insertionPosition(
-  tx: Transaction,
-  user: UserId,
-  listId: string,
-  neighbour?: TaskId,
-): Promise<number> {
-  const scope = passageScope(user, listId);
-  if (neighbour !== undefined) {
-    const [anchor] = await tx
-      .select({ position: tasks.position })
-      .from(tasks)
-      .where(and(scope, eq(tasks.id, neighbour)));
-    if (anchor !== undefined) {
-      await tx
-        .update(tasks)
-        .set({ position: sql`${tasks.position} + 1` })
-        .where(and(scope, gte(tasks.position, anchor.position)));
-      return anchor.position;
-    }
-  }
-  const [last] = await tx
-    .select({ position: tasks.position })
-    .from(tasks)
-    .where(scope)
-    .orderBy(desc(tasks.position))
-    .limit(1);
-  return (last?.position ?? -1) + 1;
-}
-
-// Both a new split and Redo insert consecutive parts after the first one.
-async function insertSplitParts(
-  tx: Transaction,
-  user: UserId,
-  { listId, position }: PassagePosition,
-  parts: readonly SplitPart[],
-): Promise<Row[]> {
-  await tx
-    .update(tasks)
-    .set({ position: sql`${tasks.position} + ${parts.length}::integer` })
-    .where(and(passageScope(user, listId), gt(tasks.position, position)));
-  const added = await tx
-    .insert(tasks)
-    .values(
-      parts.map((part, offset) => ({
-        ...part,
-        position: position + 1 + offset,
-      })),
+  { source, destination, items }: Relocation,
+  { needsActive }: { readonly needsActive: boolean },
+): Promise<readonly string[] | "missing"> {
+  const quest = lockedGrimoires(tx, user, [source, destination]);
+  const { rows } = await tx.execute<{ isOpen: boolean; items: string[] }>(sql`
+    with quest as (${quest._.sql}),
+    item as (
+      select id from list_items
+      where ${items} and quest_id = any(array(select id from quest))
+      order by id
+      for update
     )
-    .returning();
-  return added.sort((a, b) => a.position - b.position);
-}
-
-async function reserveTaskNumbers(
-  tx: Transaction,
-  questId: GrimoireId,
-  count: number,
-): Promise<number> {
-  const [quest] = await tx
-    .update(quests)
-    .set({ nextTaskNumber: sql`${quests.nextTaskNumber} + ${count}` })
-    .where(eq(quests.id, questId))
-    .returning({ next: quests.nextTaskNumber });
-  if (quest === undefined) {
-    throw new Error("The locked quest is missing");
+    select
+      exists (select from quest where id = ${source}) and exists (
+        select from quest where id = ${destination}
+          and (status = 'active' or not ${needsActive}::boolean)
+      ) as "isOpen",
+      array(select id::text from item) as items
+  `);
+  const [row] = rows;
+  if (row?.isOpen !== true) {
+    return "missing";
   }
-  return quest.next - count;
+  return row.items;
 }
 
-interface MovingItem {
-  readonly id: string;
-  // Its number in the destination, or null when it has none there.
-  readonly taskNumber: number | null;
-}
-
-// Moves the items' tallies and check-offs to the destination, under their
-// numbers there. Call it before the items move, while they still have the
-// numbers their check-offs were saved under. Check-offs keep their owner and
-// times. Their calendar dates serve the moved task's streak, while fight
-// replay uses where they were earned.
-async function moveItemHistory(
-  tx: Transaction,
-  {
-    source,
-    destination,
-  }: { readonly source: GrimoireId; readonly destination: GrimoireId },
-  items: readonly MovingItem[],
-): Promise<void> {
-  if (items.length === 0) {
-    return;
+// Locks what a relocation needs and saves it, given the ids of the locked
+// items. save answers "unlocked", saving nothing, when another write put an
+// item in the list while the lock waited for the quest. This then does both
+// again: the transaction holds the quest by now, so the lock finds every item.
+async function lockAndRelocate<Saved>(
+  lock: () => Promise<readonly string[] | "missing">,
+  save: (locked: readonly string[]) => Promise<Saved | "unlocked">,
+): Promise<Saved | "missing"> {
+  async function attempt(): Promise<Saved | "missing" | "unlocked"> {
+    const locked = await lock();
+    if (locked === "missing") {
+      return locked;
+    }
+    return await save(locked);
   }
-  await tx
-    .update(tallyDays)
-    .set({ questId: destination })
-    .where(
-      and(
-        eq(tallyDays.questId, source),
-        inArray(
-          tallyDays.listItemId,
-          items.map(({ id }) => id),
-        ),
-      ),
-    );
-  const numbered = items.filter(({ taskNumber }) => taskNumber !== null);
-  if (numbered.length === 0) {
-    return;
+  const saved = await attempt();
+  if (saved !== "unlocked") {
+    return saved;
   }
-  const numbers = integersById(
-    tasks.id,
-    numbered.map(({ id, taskNumber }) => [id, taskNumber]),
-  );
-  const zone = tx
-    .select({ zone: users.timeZone })
-    .from(quests)
-    .innerJoin(users, eq(quests.userId, users.id))
-    .where(eq(quests.id, source));
-  await tx
-    .update(events)
-    .set({
-      questId: destination,
-      source: sql`(${numbers})::text`,
-      earnedQuestId: sql`case when ${events.earnedSource} is null then ${events.questId} else ${events.earnedQuestId} end`,
-      earnedSource: sql`coalesce(${events.earnedSource}, ${events.source})`,
-      checkOffDay: sql`coalesce(${events.checkOffDay}, (${events.gainedAt} at time zone (${zone}))::date)`,
-    })
-    .from(tasks)
-    .where(
-      and(
-        eq(tasks.questId, source),
-        inArray(
-          tasks.id,
-          numbered.map(({ id }) => id),
-        ),
-        eq(events.questId, source),
-        eq(events.event, "checking-off"),
-        eq(events.source, sql`${tasks.taskNumber}::text`),
-      ),
-    );
+  const savedAgain = await attempt();
+  if (savedAgain === "unlocked") {
+    throw new Error("The items to move could not be locked");
+  }
+  return savedAgain;
 }
 
-// Moves a list's items, in order, to the destination with their history.
-// Numbered ones take the destination's next task numbers.
-async function moveItems(
-  tx: Transaction,
+// The condition that a list_items row is among those that lockRelocation
+// locked.
+function isLocked(locked: readonly string[]): SQL {
+  const ids = `{${locked.join(",")}}`;
+  return sql`list_items.id = any(${ids}::uuid[])`;
+}
+
+// The items that a relocation moves, for its part named moving, with what
+// they are before it. They keep their order in the numbers they take.
+function movingItems(condition: SQL): SQL {
+  return sql`
+    moving as (
+      select
+        id,
+        position,
+        task_number as number,
+        ${CHECKED_OFF_NOW} as is_checked_off,
+        row_number() over (order by position, id) as place
+      from list_items
+      where ${condition} and quest_id = (select id from open_quest)
+    )
+  `;
+}
+
+// The parts of one statement that moves the items in moving, with everything
+// that belongs to them. The statement has these parts before them:
+//
+// - open_quest and destination, the quests that the items leave and go to
+//   (openGrimoire);
+// - moving (movingItems);
+// - kind, one row whose is_task tells whether the items go to a Tasks
+//   passage;
+// - placed, with the id, list_id and position of each item to save, which can
+//   include items that only make room.
+//
+// An item that becomes a task takes the next number of the destination, and
+// one that becomes a tally loses its number, its repeat and its check-off:
+// the check-off's event goes, and older ones stay in the quest. A task that
+// changes quests takes a new number there, and its check-offs go with it.
+// They keep their owner and times. Their calendar dates serve the moved
+// task's streak, while fight replay uses where they were earned.
+function relocatedItems({
+  isChangingGrimoire,
+}: {
+  readonly isChangingGrimoire: boolean;
+}): SQL {
+  return sql`
+    renumbered as (
+      select moving.id, row_number() over (order by place) as place
+      from moving cross join kind
+      where is_task and (${isChangingGrimoire}::boolean or number is null)
+    ),
+    numbers as (
+      update quests
+      set next_task_number = next_task_number
+        + (select count(*)::integer from renumbered)
+      where id = (select id from destination)
+        and exists (select from renumbered)
+      returning next_task_number as next
+    ),
+    numbered as (
+      select
+        id,
+        next - (count(*) over () - place + 1)::integer as number
+      from renumbered cross join numbers
+    ),
+    taken_back as (
+      delete from events
+      where id in (
+        select distinct on (source) id from events
+        where quest_id = (select id from open_quest)
+          and event = 'checking-off'
+          and source in (
+            select number::text from moving cross join kind
+            where is_checked_off and number is not null and not is_task
+          )
+        order by source, gained_at desc, id desc
+      )
+    ),
+    totals as (
+      update tally_days
+      set quest_id = (select id from destination)
+      where ${isChangingGrimoire}::boolean
+        and quest_id = (select id from open_quest)
+        and list_item_id = any(array(select id from moving))
+    ),
+    history as (
+      update events
+      set
+        quest_id = (select id from destination),
+        source = numbered.number::text,
+        earned_quest_id = case when events.earned_source is null
+          then events.quest_id else events.earned_quest_id end,
+        earned_source = coalesce(events.earned_source, events.source),
+        check_off_day = coalesce(events.check_off_day, (
+          select (events.gained_at at time zone time_zone)::date
+          from users where id = (select user_id from open_quest)
+        ))
+      from moving join numbered on numbered.id = moving.id
+      where ${isChangingGrimoire}::boolean
+        and events.quest_id = (select id from open_quest)
+        and events.event = 'checking-off'
+        and events.source = moving.number::text
+    ),
+    item as (
+      update list_items
+      set
+        list_id = placed.list_id,
+        position = placed.position,
+        quest_id = (select id from destination),
+        task_number = case
+          when moving.id is null then list_items.task_number
+          when is_task then coalesce(numbered.number, moving.number)
+        end,
+        checked_off = checked_off and not is_converting,
+        checked_off_on = case when not is_converting then checked_off_on end,
+        recurring = recurring and not is_converting,
+        moved_at = case
+          when ${isChangingGrimoire}::boolean and moving.id is not null
+          then now() else moved_at
+        end
+      from placed
+        left join moving on moving.id = placed.id
+        left join numbered on numbered.id = placed.id
+        cross join kind
+        cross join lateral (
+          select moving.id is not null
+            and (moving.number is not null) <> is_task as is_converting
+        ) as conversion
+      where list_items.id = placed.id
+    )
+  `;
+}
+
+// The quest that the items go to, for the part named destination.
+function destinationGrimoire(
   user: UserId,
-  move: { readonly source: GrimoireId; readonly destination: GrimoireId },
-  {
-    ids,
-    areNumbered,
-  }: { readonly ids: readonly string[]; readonly areNumbered: boolean },
-): Promise<void> {
-  if (ids.length === 0) {
-    return;
+  { source, destination }: Pick<Relocation, "source" | "destination">,
+): SQL {
+  if (source === destination) {
+    return sql`select id, user_id from open_quest`;
   }
-  const { destination } = move;
-  let items = ids.map((id): { id: string; taskNumber: number | null } => ({
-    id,
-    taskNumber: null,
-  }));
-  let numbers: SQL | null = null;
-  if (areNumbered) {
-    const first = await reserveTaskNumbers(tx, destination, ids.length);
-    items = ids.map((id, index) => ({ id, taskNumber: first + index }));
-    numbers = integersById(
-      tasks.id,
-      items.map(({ id, taskNumber }) => [id, taskNumber]),
-    );
-  }
-  await moveItemHistory(tx, move, items);
-  await tx
-    .update(tasks)
-    .set({ questId: destination, taskNumber: numbers, movedAt: sql`now()` })
-    .where(and(inArray(tasks.id, [...ids]), taskOpenTo(user)));
+  return openGrimoire(user, destination);
 }
 
 export {
-  insertionPosition,
-  insertSplitParts,
-  lockItems,
-  moveItemHistory,
-  moveItems,
-  nextItem,
-  reserveTaskNumbers,
+  destinationGrimoire,
+  isLocked,
+  lockAndRelocate,
+  lockRelocation,
+  movingItems,
+  relocatedItems,
 };

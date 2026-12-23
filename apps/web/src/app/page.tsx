@@ -16,10 +16,9 @@ import type { StreakTaskPassages } from "@/domain/streaks/streak-task-passages.t
 import type { Cadence } from "@/domain/streaks/streaks.ts";
 import { requireUser } from "@/server/auth/current-user.ts";
 import { readActivityNow } from "@/server/db/features/health/health-reads.ts";
-import { readHomePins } from "@/server/db/features/home/home-pin-reads.ts";
-import { readTodaySchedules } from "@/server/db/features/schedules/schedule-reads.ts";
-import { readStreakTaskPassages } from "@/server/db/features/streaks/streak-add-reads.ts";
-import { readStreakGrimoires } from "@/server/db/features/streaks/streak-reads.ts";
+import { readHome } from "@/server/db/features/home/home-reads.ts";
+import { readScheduledPassages } from "@/server/db/features/schedules/schedule-reads.ts";
+import { todayPassages } from "@/shared/rules/schedules/today-passages.ts";
 
 // One cadence's Home widget: its streak table and when its streaks start.
 function streaks(
@@ -47,13 +46,13 @@ export const metadata: Metadata = { title: HOME_COPY.title };
 // scheduled today, and recurring tasks of each cadence.
 export default async function HomePage(): Promise<JSX.Element> {
   const user = await requireUser();
-  const [activity, quests, taskPassages, today, pins] = await Promise.all([
+  const [activity, schedules, home] = await Promise.all([
     readActivityNow(user.id),
-    readStreakGrimoires(user.id),
-    readStreakTaskPassages(user.id),
-    readTodaySchedules(user.id, user.timeZone),
-    readHomePins(user.id),
+    readScheduledPassages(user.id),
+    readHome(user.id, user.timeZone),
   ]);
+  const { pins, streaks: quests, taskPassages, today } = home;
+  const scheduled = todayPassages(schedules, home);
   const fight = fightView(activity);
   return (
     <PageWorkspace>
@@ -74,10 +73,8 @@ export default async function HomePage(): Promise<JSX.Element> {
             detail: fight.fight?.monster.name ?? HOME_COPY.noFight,
           },
           activities: {
-            body: (
-              <HomeSchedules passages={today.passages} date={today.today} />
-            ),
-            detail: HOME_COPY.scheduleCount(today.passages.length),
+            body: <HomeSchedules passages={scheduled} date={today} />,
+            detail: HOME_COPY.scheduleCount(scheduled.length),
           },
           daily: streaks("daily", quests, taskPassages),
           weekly: streaks("weekly", quests, taskPassages),

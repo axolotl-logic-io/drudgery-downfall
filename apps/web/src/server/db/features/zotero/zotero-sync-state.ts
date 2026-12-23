@@ -8,6 +8,7 @@ import type { Clock } from "@/domain/clock.ts";
 import type { GrimoireId } from "@/domain/ids.ts";
 import type { PassageId } from "@/domain/passages/passage.ts";
 import type { SyncProblem, WorksCitedEntry } from "@/domain/zotero/zotero.ts";
+import type { SealedConnection } from "@/server/db/features/zotero/zotero-sealed-keys.ts";
 import type { SyncedReference } from "@/server/db/features/zotero/zotero-synced-values.ts";
 import type { ZoteroNote } from "@/server/infrastructure/zotero/zotero-library-notes.ts";
 
@@ -34,8 +35,9 @@ interface SentNote {
 }
 
 // What a sync starts from: when it took hold of the list, the list's
-// collection and checkmark tag, each reference's pending change and mark
-// count, and each note, when it began.
+// collection and checkmark tag, the owner's connection if they have one,
+// each reference's pending change and mark count, and each note, when it
+// began.
 interface SyncStart {
   readonly questId: GrimoireId;
   readonly listId: PassageId;
@@ -43,6 +45,7 @@ interface SyncStart {
   readonly zoteroUserId: string;
   readonly collectionKey: string;
   readonly checkmarkTag: string | undefined;
+  readonly connection: SealedConnection | undefined;
   readonly references: readonly {
     readonly id: string;
     readonly itemKey: string;

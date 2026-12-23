@@ -10,13 +10,14 @@ import {
 import { renameGrimoireAction } from "@/actions/grimoires/rename-grimoire-action.ts";
 import type { Grimoire } from "@/domain/grimoires/grimoire.ts";
 import { saveUserName } from "@/server/db/features/accounts/users-writes.ts";
-import { readGrimoireEntries } from "@/server/db/features/grimoires/grimoire-index-reads.ts";
 import { getGrimoire } from "@/server/db/features/grimoires/grimoire-reads.ts";
-import { listPendingGrimoires } from "@/server/db/features/grimoires/membership-reads.ts";
 import { removeFromGrimoire } from "@/server/db/features/grimoires/membership-writes.ts";
-import { readPassages } from "@/server/db/features/passages/passage-reads.ts";
 import { writePassageContents } from "@/server/db/features/passages/task-writes.ts";
-import { listGrimoires } from "../../support/grimoires/grimoire-list-test-kit.ts";
+import {
+  listGrimoires,
+  listPendingGrimoires,
+  readGrimoireEntries,
+} from "../../support/grimoires/grimoire-list-test-kit.ts";
 import {
   accountOf,
   addMember,
@@ -24,6 +25,7 @@ import {
 } from "../../support/grimoires/grimoire-members-test-kit.ts";
 import { requireTestCondition } from "../../support/test-condition.ts";
 import { testData } from "../../support/test-database/data-test-kit.ts";
+import { readPassages } from "../../support/test-database/page-reads-test-kit.ts";
 import {
   testAddress,
   testUser,

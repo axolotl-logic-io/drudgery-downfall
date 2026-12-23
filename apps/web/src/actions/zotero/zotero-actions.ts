@@ -19,10 +19,10 @@ import {
   discardZoteroChanges,
   removeZoteroPassage,
 } from "@/server/db/features/zotero/zotero-passage-writes.ts";
+import { moveZoteroReference } from "@/server/db/features/zotero/zotero-reference-moves.ts";
 import {
   buryZoteroReference,
   markZoteroReference,
-  moveZoteroReference,
 } from "@/server/db/features/zotero/zotero-reference-writes.ts";
 import { syncZoteroPassage } from "@/server/zotero/zotero-sync.ts";
 import { grimoirePath } from "@/shared/paths/grimoire-path.ts";

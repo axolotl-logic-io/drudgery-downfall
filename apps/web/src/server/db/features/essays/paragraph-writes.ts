@@ -1,4 +1,3 @@
-import { eq } from "drizzle-orm";
 import type { EssayAddress } from "@/domain/essays/essay-address.ts";
 import { type NodeId, PARAGRAPH_TEXT } from "@/domain/essays/outline.ts";
 import type {
@@ -9,13 +8,15 @@ import type {
 import type { UserId } from "@/domain/ids.ts";
 import {
   arrangeCitations,
+  citationIds,
   citationWrites,
 } from "@/server/db/features/essays/citation-writes.ts";
+import type { LockedEssay } from "@/server/db/features/essays/essay-lock-reads.ts";
 import {
+  type EssayOutcome,
   newNodeId,
   nodeWrites,
   revised,
-  saveTogether,
   writeOutline,
 } from "@/server/db/features/essays/essay-node-writes.ts";
 import {
@@ -32,32 +33,21 @@ import {
   type WordChange,
   wordWrites,
 } from "@/server/db/features/essays/essay-word-writes.ts";
-import type { Transaction } from "@/server/db/shared/client.ts";
-import { essayCitations } from "@/server/db/tables/essays.ts";
-import { users } from "@/server/db/tables/users.ts";
 import { splitParagraphs } from "@/shared/text/essays/paragraph.ts";
 import { wordCount } from "@/shared/text/essays/prose.ts";
 
-async function paragraphConflict(
-  tx: Transaction,
+function paragraphConflict(
+  { citations, savedBy }: LockedEssay,
   node: StoredParagraph,
   section: string | null,
-): Promise<ParagraphResult> {
-  let savedBy: string | null = null;
-  if (node.savedBy !== null) {
-    const [author] = await tx
-      .select({ name: users.name })
-      .from(users)
-      .where(eq(users.id, node.savedBy));
-    savedBy = author?.name ?? null;
-  }
+): ParagraphResult {
   let latest: ParagraphView | undefined;
   if (node.removal === null) {
-    const citations = await tx
-      .select()
-      .from(essayCitations)
-      .where(eq(essayCitations.nodeId, node.id));
-    latest = paragraphView(node, section, citations);
+    latest = paragraphView(
+      node,
+      section,
+      [...citations.values()].filter(({ nodeId }) => nodeId === node.id),
+    );
   }
   return {
     kind: "conflict",
@@ -150,16 +140,17 @@ function paragraphEdit(
   return { first, removed: existing, texts: [joined, ...parts.slice(1)] };
 }
 
-async function saveWithin(
+function saveWithin(
   write: EssayWrite,
-  rows: readonly StoredNode[],
+  essay: LockedEssay,
   change: ParagraphWrite,
   parts: readonly string[],
-): Promise<ParagraphResult> {
+): EssayOutcome<ParagraphResult> {
+  const { rows } = essay;
   const visible = activeOutline(rows);
   const place = paragraphPlace(rows, visible, change);
   if (place === undefined) {
-    return { kind: "unavailable" };
+    return { result: { kind: "unavailable" } };
   }
   const { parentId, index, existing } = place;
   const byId = new Map(visible.map((node) => [node.id, node]));
@@ -169,15 +160,15 @@ async function saveWithin(
     change.id !== undefined &&
     existing.version !== change.version
   ) {
-    return paragraphConflict(write.tx, existing, section);
+    return { result: paragraphConflict(essay, existing, section) };
   }
   const edit = paragraphEdit(visible, existing, parts, change.join === true);
   if (typeof edit === "string") {
-    return { kind: edit };
+    return { result: { kind: edit } };
   }
   const { first, removed, texts } = edit;
-  const arranged = await arrangeCitations(
-    write,
+  const arranged = arrangeCitations(
+    essay,
     texts.map((content, part) => {
       let id = first?.id;
       if (id === undefined || part > 0) {
@@ -189,7 +180,7 @@ async function saveWithin(
     change.citations,
   );
   if (arranged === undefined) {
-    return { kind: "reference-unavailable" };
+    return { result: { kind: "reference-unavailable" } };
   }
 
   const words: WordChange[] = [];
@@ -235,25 +226,31 @@ async function saveWithin(
     },
     changed,
   });
-  await saveTogether(write.tx, [
-    ...saved.queries,
-    ...citationWrites(write.tx, arranged.changed),
-    ...wordWrites(write, "save", words),
-  ]);
+  const save = {
+    updates: saved.updates,
+    queries: [
+      ...saved.queries,
+      ...citationWrites(write.tx, arranged.changed),
+      ...wordWrites(write, "save", words),
+    ],
+  };
 
   const active = activeOutline(saved.rows);
   if (primary === undefined) {
-    return editorPosition(active, index, undefined);
+    return { result: editorPosition(active, index, undefined), save };
   }
   const current = active.find(({ id }) => id === primary.id);
   if (current?.kind !== "paragraph") {
     throw new Error("The saved paragraph was not found");
   }
-  return editorPosition(
-    active,
-    active.indexOf(current),
-    paragraphView(current, section, arranged.citations),
-  );
+  return {
+    result: editorPosition(
+      active,
+      active.indexOf(current),
+      paragraphView(current, section, arranged.citations),
+    ),
+    save,
+  };
 }
 
 async function saveParagraph(
@@ -269,7 +266,15 @@ async function saveParagraph(
   return await writeOutline(
     "saveParagraph",
     { user, address, at },
-    (write, rows) => saveWithin(write, rows, change, parts),
+    (write, essay) => saveWithin(write, essay, change, parts),
+    {
+      paragraph: change.id,
+      citations: citationIds(change.text),
+      references: (change.citations ?? []).flatMap(
+        ({ referenceId }) => referenceId ?? [],
+      ),
+      join: change.join === true,
+    },
   );
 }
 

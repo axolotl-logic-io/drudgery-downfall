@@ -5,6 +5,7 @@
 // malformed, unknown or another user's is not found.
 
 import { and, eq, sql } from "drizzle-orm";
+import type { WithSubquery } from "drizzle-orm/subquery";
 import {
   GRIMOIRE_TEMPLATES,
   LIFE_STARTING_PASSAGES,
@@ -18,14 +19,15 @@ import {
   GRIMOIRE_COLUMNS,
   toGrimoires,
 } from "@/server/db/features/grimoires/grimoire-reads.ts";
-import { seedPassages } from "@/server/db/features/passages/seed-passages.ts";
-import { getDb } from "@/server/db/shared/client.ts";
+import {
+  nextStartingTaskNumber,
+  startingPassageParts,
+} from "@/server/db/features/passages/seed-passages.ts";
+import { getDb, type Transaction } from "@/server/db/shared/client.ts";
+import { lockGrimoires } from "@/server/db/shared/grimoire-write-lock.ts";
 import { grimoireOpenTo } from "@/server/db/shared/owner-scope.ts";
 import { expireReads } from "@/server/db/shared/read-cache.ts";
-import {
-  accountWrite,
-  writeTransaction,
-} from "@/server/db/shared/write-transaction.ts";
+import { writeTransaction } from "@/server/db/shared/write-transaction.ts";
 import { quests } from "@/server/db/tables/grimoires.ts";
 import { hexSha256 } from "@/server/infrastructure/crypto/hexadecimal.ts";
 import { withAppErrors } from "@/server/infrastructure/errors/to-app-error.ts";
@@ -72,13 +74,25 @@ async function startGrimoire(
   }
   const id = await submittedGrimoireId(owner, submissionId);
   const created = await writeTransaction("startGrimoire", async (tx) => {
+    const quest = tx.$with("quest").as(
+      tx
+        .insert(quests)
+        .values({
+          id,
+          startingContext,
+          userId: owner,
+          name,
+          nextTaskNumber: nextStartingTaskNumber(template.passages),
+        })
+        .onConflictDoNothing({ target: quests.id })
+        .returning(GRIMOIRE_COLUMNS),
+    );
     const inserted = await tx
-      .insert(quests)
-      .values({ id, startingContext, userId: owner, name })
-      .onConflictDoNothing({ target: quests.id })
-      .returning(GRIMOIRE_COLUMNS);
+      .with(quest, ...startingPassageParts(tx, "quest", template.passages))
+      .select()
+      .from(quest);
     // A new quest is its owner's own, with no members yet.
-    const [quest] = toGrimoires(
+    const [made] = toGrimoires(
       owner,
       inserted.map((row) => ({
         ...row,
@@ -87,10 +101,7 @@ async function startGrimoire(
         hasMembers: false,
       })),
     );
-    if (quest !== undefined) {
-      await seedPassages(tx, quest.id, template.passages);
-    }
-    return quest;
+    return made;
   });
   if (created !== undefined) {
     expireReads({ accounts: [owner] });
@@ -101,23 +112,35 @@ async function startGrimoire(
 // The name a new Life starts with.
 const LIFE_NAME = "Life";
 
+// The parts of a statement that make the Life, in a part named life, of the
+// account in its part named `account`, with its starting lists, unless it has
+// one. Inserting Life also creates its personal pin in this transaction.
+function lifeParts(tx: Transaction, account: string): WithSubquery[] {
+  const accountPart = sql.identifier(account);
+  return [
+    tx.$with("life", {}).as(sql`
+      insert into ${quests} (user_id, name, life, next_task_number)
+      select ${accountPart}.id, ${LIFE_NAME}, true,
+        ${nextStartingTaskNumber(LIFE_STARTING_PASSAGES)}::integer
+      from ${accountPart}
+      on conflict (user_id) where life do nothing
+      returning id
+    `),
+    ...startingPassageParts(tx, "life", LIFE_STARTING_PASSAGES),
+  ];
+}
+
 // Makes the owner's Life with its starting lists unless they have one.
-// Inserting Life also creates its personal pin in this transaction.
 async function ensureLife(owner: UserId): Promise<void> {
   const made = await writeTransaction("ensureLife", async (tx) => {
+    const account = tx
+      .$with("account", {})
+      .as(sql`select ${owner}::uuid as id`);
     const [life] = await tx
-      .insert(quests)
-      .values({ userId: owner, name: LIFE_NAME, life: true })
-      .onConflictDoNothing({
-        target: quests.userId,
-        where: sql`${quests.life}`,
-      })
-      .returning({ id: quests.id });
-    const id = parseGrimoireId(life?.id ?? "");
-    if (id !== undefined) {
-      await seedPassages(tx, id, LIFE_STARTING_PASSAGES);
-    }
-    return id;
+      .with(account, ...lifeParts(tx, "account"))
+      .select({ id: sql<string>`id` })
+      .from(sql`life`);
+    return parseGrimoireId(life?.id ?? "");
   });
   if (made !== undefined) {
     expireReads({ accounts: [owner], quests: [made] });
@@ -153,28 +176,19 @@ async function changeGrimoireStatus(
   id: GrimoireId,
   status: GrimoireStatus,
 ): Promise<"saved" | "missing"> {
-  const outcome = await accountWrite(
+  const outcome = await writeTransaction(
     "changeGrimoireStatus",
-    user,
     async (tx): Promise<"saved" | "missing"> => {
-      const available = and(
-        eq(quests.id, id),
-        eq(quests.life, false),
-        grimoireOpenTo(user),
-      );
-      const [quest] = await tx
-        .select({ id: quests.id })
-        .from(quests)
-        .where(available)
-        .for("no key update");
-      if (quest === undefined) {
+      if ((await lockGrimoires(tx, user, [id])) === "missing") {
         return "missing";
       }
       // Recheck membership after obtaining the lock used by member removal.
       const updated = await tx
         .update(quests)
         .set({ status })
-        .where(available)
+        .where(
+          and(eq(quests.id, id), eq(quests.life, false), grimoireOpenTo(user)),
+        )
         .returning({ id: quests.id });
       if (updated.length === 0) {
         return "missing";
@@ -192,6 +206,7 @@ export {
   changeGrimoireStatus,
   ensureLife,
   LIFE_NAME,
+  lifeParts,
   renameGrimoire,
   startGrimoire,
 };

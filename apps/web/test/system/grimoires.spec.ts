@@ -2,13 +2,13 @@ import { expect, type Locator, type Page } from "@playwright/test";
 import { GRIMOIRE_OVERVIEW_COPY } from "@/copy/grimoire-overview.ts";
 import { GRIMOIRES_PAGE_COPY } from "@/copy/grimoires-page.ts";
 import { REORDER_COPY } from "@/copy/reorder.ts";
-import { readPassages } from "@/server/db/features/passages/passage-reads.ts";
 import { writePassageContents } from "@/server/db/features/passages/task-writes.ts";
 import { test } from "../support/playwright/fixtures.ts";
 import { logIn } from "../support/playwright/log-in.ts";
 import { named } from "../support/stable/named.ts";
 import { click, focus, open, press } from "../support/stable/playwright.ts";
 import { requireTestCondition } from "../support/test-condition.ts";
+import { readPassages } from "../support/test-database/page-reads-test-kit.ts";
 
 function pinned(page: Page): Locator {
   return page.getByRole(...named("region", GRIMOIRES_PAGE_COPY.pinned));

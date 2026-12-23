@@ -1,7 +1,13 @@
-// Each grimoire open to the user, with its passage count, open tasks and last activity.
-import { and, desc, eq, not, sql } from "drizzle-orm";
+// What the Grimoires page shows without a search, in one statement: each
+// grimoire open to the user, their pins with each pinned grimoire's folio, and
+// their invitations.
+import { and, desc, eq, not, type SQL, sql } from "drizzle-orm";
+import { alias } from "drizzle-orm/pg-core";
 import type { GrimoireEntry } from "@/domain/grimoires/grimoire-entry.ts";
-import type { UserId } from "@/domain/ids.ts";
+import type { GrimoirePin } from "@/domain/grimoires/grimoire-pin.ts";
+import type { PendingGrimoire } from "@/domain/grimoires/membership.ts";
+import type { GrimoireId, UserId } from "@/domain/ids.ts";
+import { PASSAGE_ID } from "@/domain/passages/passage.ts";
 import {
   lastActive,
   OUTER_GRIMOIRE,
@@ -11,94 +17,226 @@ import {
   toGrimoires,
 } from "@/server/db/features/grimoires/grimoire-reads.ts";
 import { SHARING_COLUMNS } from "@/server/db/features/grimoires/grimoire-sharing.ts";
-import { getDb } from "@/server/db/shared/client.ts";
 import {
-  databaseInstant,
-  databaseNow,
-} from "@/server/db/shared/database-clock.ts";
+  FOLIO_ROW,
+  type Folio,
+  folioColumns,
+  toFolio,
+} from "@/server/db/features/grimoires/passage-summary-reads.ts";
+import {
+  pendingColumn,
+  toPendingGrimoires,
+} from "@/server/db/features/grimoires/pending-invitation-reads.ts";
+import { getDb } from "@/server/db/shared/client.ts";
+import { databaseInstant } from "@/server/db/shared/database-clock.ts";
 import {
   keepReadToday,
   secondsToMidnight,
 } from "@/server/db/shared/grimoire-read-cache.ts";
-import { CHECKED_OFF_NOW } from "@/server/db/shared/grimoire-today.ts";
+import {
+  checkedOffOnDate,
+  dateInTimeZone,
+} from "@/server/db/shared/grimoire-today.ts";
+import { jsonObject } from "@/server/db/shared/json-columns.ts";
 import {
   grimoireOpenTo,
   passageOpenTo,
   taskOpenTo,
 } from "@/server/db/shared/owner-scope.ts";
-import { keepRead } from "@/server/db/shared/read-cache.ts";
+import { grimoirePins } from "@/server/db/tables/grimoire-pins.ts";
 import { quests } from "@/server/db/tables/grimoires.ts";
 import { passages, tasks } from "@/server/db/tables/passages.ts";
 import { users } from "@/server/db/tables/users.ts";
 import { withAppErrors } from "@/server/infrastructure/errors/to-app-error.ts";
 
-// Keep the Grimoires page's activity clock for one minute.
-const COUNTED_TO_SECONDS = 60;
+interface IndexRow {
+  // Null in the only row of a user with no open quest.
+  readonly quest:
+    | (Parameters<typeof toGrimoires>[1][number] & {
+        readonly lastActive: Date;
+        readonly openTasks: number;
+        readonly passageCount: number;
+        readonly secondsLeft: number;
+      })
+    | null;
+  readonly pin: {
+    readonly position: number;
+    readonly row: number | null;
+    readonly shownPassageIds: unknown;
+    // As folioColumns gives it.
+    readonly folio: unknown;
+  } | null;
+  readonly pending: unknown;
+}
 
-// Every quest open to the user, newest activity first.
-async function readGrimoireEntries(
-  user: UserId,
-): Promise<readonly GrimoireEntry[]> {
-  "use cache";
-  return await withAppErrors("readGrimoireEntries", async () => {
-    const db = getDb();
-    const open = db
-      .select({ count: sql`count(*)` })
-      .from(tasks)
-      .innerJoin(passages, eq(passages.id, tasks.listId))
+interface PinnedGrimoire {
+  readonly pin: GrimoirePin;
+  readonly folio: Folio;
+}
+
+interface GrimoireIndex {
+  // Every quest open to the user, newest activity first.
+  readonly entries: readonly GrimoireEntry[];
+  // The user's Active pins, in order.
+  readonly pinned: readonly PinnedGrimoire[];
+  // The quests the user is invited to, newest invitation first.
+  readonly pending: readonly PendingGrimoire[];
+}
+
+// The tasks not checked off on the quest's date.
+function countOpenTasks(user: UserId): SQL<number> {
+  const today = dateInTimeZone(databaseInstant(), sql`${users.timeZone}`);
+  const open = getDb()
+    .select({ count: sql`count(*)` })
+    .from(tasks)
+    .innerJoin(passages, eq(passages.id, tasks.listId))
+    .where(
+      and(
+        sql`${tasks.questId} = ${OUTER_GRIMOIRE}`,
+        taskOpenTo(user),
+        passageOpenTo(user),
+        eq(passages.type, "task"),
+        not(checkedOffOnDate(today)),
+      ),
+    );
+  return sql`(${open})`.mapWith(Number);
+}
+
+function countPassages(user: UserId): SQL<number> {
+  const count = getDb()
+    .select({ count: sql`count(*)` })
+    .from(passages)
+    .where(
+      and(sql`${passages.questId} = ${OUTER_GRIMOIRE}`, passageOpenTo(user)),
+    );
+  return sql`(${count})`.mapWith(Number);
+}
+
+// A pin's own choice of passages, without those that have left the grimoire.
+const SHOWN_PASSAGE_IDS: SQL<unknown> = sql`case when ${grimoirePins.shownPassageIds} is not null then
+  to_json(array(
+    select selected.id
+    from unnest(${grimoirePins.shownPassageIds}) with ordinality as selected(id, position)
+    join ${passages} on ${passages.id} = selected.id
+    where ${passages.questId} = ${grimoirePins.questId}
+    order by selected.position
+  ))
+end`;
+
+// The rows start from the reader, so a user with no open quest still gets one
+// row, with their invitations. Closed and Deleted grimoires keep their saved
+// pins and reappear if reopened or restored.
+async function readIndexRows(user: UserId): Promise<IndexRow[]> {
+  const db = getDb();
+  const readers = alias(users, "readers");
+  const pinned = db.$with("pinned").as(
+    db
+      .select({
+        questId: sql`${quests.id}`.as("pinned_quest_id"),
+        position: grimoirePins.position,
+        row: grimoirePins.row,
+        shownPassageIds: SHOWN_PASSAGE_IDS.as("shown_passage_ids"),
+        folio: jsonObject({ ...folioColumns(user) }).as("folio"),
+      })
+      .from(grimoirePins)
+      .innerJoin(quests, eq(quests.id, grimoirePins.questId))
+      .innerJoin(users, eq(users.id, quests.userId))
       .where(
         and(
-          sql`${tasks.questId} = ${OUTER_GRIMOIRE}`,
-          taskOpenTo(user),
-          passageOpenTo(user),
-          eq(passages.type, "task"),
-          not(CHECKED_OFF_NOW),
+          eq(grimoirePins.userId, user),
+          eq(quests.status, "active"),
+          grimoireOpenTo(user),
         ),
-      );
-    const passageCount = db
-      .select({ count: sql`count(*)` })
-      .from(passages)
-      .where(
-        and(sql`${passages.questId} = ${OUTER_GRIMOIRE}`, passageOpenTo(user)),
-      );
-    const active = lastActive(user);
-    const rows = await db
-      .select({
+      ),
+  );
+  return await db
+    .with(pinned)
+    .select({
+      quest: {
+        questId: quests.id,
         ...GRIMOIRE_COLUMNS,
         ...SHARING_COLUMNS,
-        lastActive: active,
-        openTasks: sql`(${open})`.mapWith(Number),
-        passageCount: sql`(${passageCount})`.mapWith(Number),
+        lastActive: lastActive(user).as("last_active"),
+        openTasks: countOpenTasks(user),
+        passageCount: countPassages(user),
         secondsLeft: secondsToMidnight(databaseInstant(), users.timeZone),
-      })
-      .from(quests)
-      .innerJoin(users, eq(users.id, quests.userId))
-      .where(grimoireOpenTo(user))
-      .orderBy(desc(active), desc(quests.id));
-    keepReadToday(user, rows);
-    const read = toGrimoires(user, rows);
-    return rows.flatMap((row) => {
-      const quest = read.find(({ id }) => id === row.id);
-      if (quest === undefined) {
+      },
+      pin: {
+        position: pinned.position,
+        row: pinned.row,
+        shownPassageIds: pinned.shownPassageIds,
+        folio: pinned.folio,
+      },
+      pending: pendingColumn(user),
+    })
+    .from(readers)
+    .leftJoin(quests, grimoireOpenTo(user))
+    .leftJoin(users, eq(users.id, quests.userId))
+    .leftJoin(pinned, eq(pinned.questId, quests.id))
+    .where(eq(readers.id, user))
+    .orderBy(sql`last_active desc`, desc(quests.id));
+}
+
+function toPinned(
+  quest: { readonly id: GrimoireId; readonly name: string },
+  { pin }: IndexRow,
+): { readonly position: number; readonly pinned: PinnedGrimoire }[] {
+  if (pin === null) {
+    return [];
+  }
+  const shownPassageIds = PASSAGE_ID.array()
+    .nullable()
+    .parse(pin.shownPassageIds);
+  return [
+    {
+      position: pin.position,
+      pinned: {
+        pin: { id: quest.id, row: pin.row, shownPassageIds },
+        folio: toFolio(quest, FOLIO_ROW.parse(pin.folio)),
+      },
+    },
+  ];
+}
+
+async function readGrimoireIndex(user: UserId): Promise<GrimoireIndex> {
+  "use cache";
+  return await withAppErrors("readGrimoireIndex", async () => {
+    const rows = await readIndexRows(user);
+    const pending = toPendingGrimoires(rows);
+    const found = rows.flatMap((row) => {
+      if (row.quest === null) {
         return [];
       }
-      return [
-        {
+      const { secondsLeft, ...read } = row.quest;
+      return toGrimoires(user, [read]).map((quest) => ({
+        entry: {
           quest,
-          lastActive: row.lastActive,
-          openTasks: row.openTasks,
-          passageCount: row.passageCount,
+          lastActive: read.lastActive,
+          openTasks: read.openTasks,
+          passageCount: read.passageCount,
         },
-      ];
+        secondsLeft,
+        pinned: toPinned(quest, row),
+      }));
     });
+    keepReadToday(
+      user,
+      found.map(({ entry, secondsLeft }) => ({
+        id: entry.quest.id,
+        secondsLeft,
+      })),
+      pending.map(({ questId }) => questId),
+    );
+    return {
+      entries: found.map(({ entry }) => entry),
+      pinned: found
+        .flatMap(({ pinned }) => pinned)
+        .toSorted((left, right) => left.position - right.position)
+        .map(({ pinned }) => pinned),
+      pending,
+    };
   });
 }
 
-// Use the same clock as the stored activity timestamps.
-async function readGrimoiresTime(user: UserId): Promise<Date> {
-  "use cache";
-  keepRead(user, [], COUNTED_TO_SECONDS);
-  return await databaseNow();
-}
-
-export { readGrimoireEntries, readGrimoiresTime };
+export type { GrimoireIndex };
+export { readGrimoireIndex };

@@ -14,8 +14,14 @@ import {
   type PassageNameConflict,
 } from "@/domain/passages/passage.ts";
 import type { SyncResult } from "@/domain/zotero/zotero.ts";
-import { findPassageNameConflict } from "@/server/db/features/passages/passage-name-reads.ts";
-import { arrivingPassagePlacement } from "@/server/db/features/passages/passage-pin-writes.ts";
+import {
+  type NameConflict,
+  nameConflict,
+} from "@/server/db/features/zotero/zotero-passage-names.ts";
+import {
+  noteParts,
+  referenceParts,
+} from "@/server/db/features/zotero/zotero-synced-rows.ts";
 import {
   positionNotes,
   readNoteValues,
@@ -24,9 +30,11 @@ import {
 } from "@/server/db/features/zotero/zotero-synced-values.ts";
 import { passageNameOf } from "@/server/db/features/zotero/zotero-values.ts";
 import {
+  lockingOwnedGrimoire,
   lockOwnedGrimoire,
   lockOwnedZoteroPassage,
 } from "@/server/db/features/zotero/zotero-write-locks.ts";
+import type { Transaction } from "@/server/db/shared/client.ts";
 import {
   passageOwnedBy,
   zoteroNoteOwnedBy,
@@ -35,98 +43,115 @@ import {
 import { expireReads } from "@/server/db/shared/read-cache.ts";
 import { writeTransaction } from "@/server/db/shared/write-transaction.ts";
 import { passages } from "@/server/db/tables/passages.ts";
-import {
-  zoteroNotes,
-  zoteroPassages,
-  zoteroReferences,
-} from "@/server/db/tables/zotero.ts";
+import { zoteroNotes, zoteroReferences } from "@/server/db/tables/zotero.ts";
 import type { ZoteroNote } from "@/server/infrastructure/zotero/zotero-library-notes.ts";
+
+interface ImportSource {
+  readonly zoteroUserId: string;
+  readonly collectionKey: string;
+  readonly collectionName: string;
+  readonly checkmarkTag: string | undefined;
+}
+
+interface ImportedItems {
+  readonly items: readonly SyncedReference[];
+  readonly notes: readonly ZoteroNote[];
+  readonly syncedAt: Date;
+}
+
+// Adds the list with what it imported, in one statement. Undefined when
+// another list took its place or its name while the statement waited for the
+// quest: tx holds the quest from then on, so the next try sees that list.
+async function addPassage(
+  tx: Transaction,
+  { owner, questId }: { readonly owner: UserId; readonly questId: GrimoireId },
+  source: ImportSource,
+  { items, notes, syncedAt }: ImportedItems,
+): Promise<PassageId | PassageNameConflict | "missing" | undefined> {
+  const name = passageNameOf(source.collectionName);
+  const tag = source.checkmarkTag ?? null;
+  const at = syncedAt.toISOString();
+  const result: SyncResult = {
+    kind: "synced",
+    at,
+    sent: 0,
+    notesSent: 0,
+    skipped: [],
+    waiting: 0,
+  };
+  const notesByItem = positionNotes(
+    notes.map(readNoteValues),
+    new Set(items.map(({ key }) => key)),
+  );
+  const contents = [
+    ...referenceParts(owner, referenceValues(items)),
+    ...noteParts(owner, notesByItem),
+  ];
+  const { rows } = await tx.execute<{
+    id: string | null;
+    conflict: NameConflict | null;
+  }>(sql`
+    with quest as ${lockingOwnedGrimoire(tx, owner, questId)},
+    conflict as ${nameConflict(tx, questId, name)},
+    list as (
+      insert into lists (quest_id, name, type, position, pinned_position)
+      select quest.id, ${name}, 'zotero-collection',
+        coalesce(last.position + 1, 0),
+        case when last.position is null then 0 end
+      from quest, lateral (
+        select max(position) as position from lists where quest_id = quest.id
+      ) last
+      where not exists (select from conflict)
+      on conflict do nothing
+      returning id, quest_id
+    ),
+    zotero as (
+      insert into zotero_lists (
+        list_id, quest_id, zotero_user_id, collection_key, collection_name,
+        checkmark_tag, tag_read, synced_at, last_sync
+      )
+      select id, quest_id, ${source.zoteroUserId}, ${source.collectionKey},
+        ${source.collectionName}, ${tag}, ${tag}, ${at}::timestamptz,
+        ${JSON.stringify(result)}::jsonb
+      from list
+    ),
+    ${sql.join(contents, sql.raw(", "))}
+    select (select id from list) as id,
+      (select to_json(conflict) from conflict) as conflict
+    from quest
+  `);
+  const [row] = rows;
+  if (row === undefined) {
+    return "missing";
+  }
+  if (row.conflict !== null) {
+    return { kind: "name-taken", ...row.conflict };
+  }
+  if (row.id === null) {
+    return undefined;
+  }
+  return PASSAGE_ID.parse(row.id);
+}
 
 // Adds a Zotero List passage at the end of the owner's quest, holding
 // the items in their order with their notes, as one successful import.
-// Undefined when the quest isn't the owner's.
+// "missing" when the quest isn't the owner's.
 async function insertZoteroPassage(
   owner: UserId,
   questId: GrimoireId,
-  source: {
-    readonly zoteroUserId: string;
-    readonly collectionKey: string;
-    readonly collectionName: string;
-    readonly checkmarkTag: string | undefined;
-  },
-  {
-    items,
-    notes,
-    syncedAt,
-  }: {
-    readonly items: readonly SyncedReference[];
-    readonly notes: readonly ZoteroNote[];
-    readonly syncedAt: Date;
-  },
-): Promise<PassageId | PassageNameConflict | undefined> {
-  const created = await writeTransaction(
-    "insertZoteroPassage",
-    async (tx): Promise<PassageId | PassageNameConflict | undefined> => {
-      if ((await lockOwnedGrimoire(tx, owner, questId)) === "missing") {
-        return undefined;
-      }
-      const name = passageNameOf(source.collectionName);
-      const conflict = await findPassageNameConflict(tx, questId, name);
-      if (conflict !== undefined) {
-        return conflict;
-      }
-      const { position, pinnedPosition } = await arrivingPassagePlacement(
-        tx,
-        questId,
-      );
-      const [added] = await tx
-        .insert(passages)
-        .values({
-          questId,
-          name,
-          type: "zotero-collection",
-          position,
-          pinnedPosition,
-        })
-        .returning({ id: passages.id });
-      if (added === undefined) {
-        throw new Error("Inserting a list returned no list");
-      }
-      const listId = PASSAGE_ID.parse(added.id);
-      const result: SyncResult = {
-        kind: "synced",
-        at: syncedAt.toISOString(),
-        sent: 0,
-        notesSent: 0,
-        skipped: [],
-        waiting: 0,
-      };
-      await tx.insert(zoteroPassages).values({
-        listId,
-        questId,
-        zoteroUserId: source.zoteroUserId,
-        collectionKey: source.collectionKey,
-        collectionName: source.collectionName,
-        checkmarkTag: source.checkmarkTag ?? null,
-        tagRead: source.checkmarkTag ?? null,
-        syncedAt,
-        lastSync: result,
-      });
-      const values = referenceValues({ questId, listId }, items);
-      if (values.length > 0) {
-        await tx.insert(zoteroReferences).values(values);
-      }
-      const noteRows = positionNotes(
-        notes.map(readNoteValues),
-        new Set(items.map(({ key }) => key)),
-      ).map((note) => ({ ...note, questId, listId }));
-      if (noteRows.length > 0) {
-        await tx.insert(zoteroNotes).values(noteRows);
-      }
-      return listId;
-    },
-  );
-  if (typeof created === "string") {
+  source: ImportSource,
+  imported: ImportedItems,
+): Promise<PassageId | PassageNameConflict | "missing"> {
+  const created = await writeTransaction("insertZoteroPassage", async (tx) => {
+    const added =
+      (await addPassage(tx, { owner, questId }, source, imported)) ??
+      (await addPassage(tx, { owner, questId }, source, imported));
+    if (added === undefined) {
+      throw new Error("Inserting a list returned no list");
+    }
+    return added;
+  });
+  if (typeof created === "string" && created !== "missing") {
     expireReads({ quests: [questId] });
   }
   return created;
@@ -146,7 +171,11 @@ async function discardZoteroChanges(
     ) {
       return "missing";
     }
-    await tx
+    // A member's edit holds a reference before it changes the reference's
+    // notes. The notes wait for the count of the marks here, so this write
+    // takes its rows in the same order. Each note is in one part only: when
+    // two parts change one row, Postgres runs just one of them.
+    const marks = tx
       .update(zoteroReferences)
       .set({
         pending: null,
@@ -158,17 +187,17 @@ async function discardZoteroChanges(
           isNotNull(zoteroReferences.pending),
           zoteroReferenceOwnedBy(owner),
         ),
-      );
-    await tx
+      )
+      .returning({ id: zoteroReferences.id });
+    const isNoteOfList = and(
+      eq(zoteroNotes.listId, listId),
+      zoteroNoteOwnedBy(owner),
+      sql`(select count(*) from marks) >= 0`,
+    );
+    const added = tx
       .delete(zoteroNotes)
-      .where(
-        and(
-          eq(zoteroNotes.listId, listId),
-          isNull(zoteroNotes.noteKey),
-          zoteroNoteOwnedBy(owner),
-        ),
-      );
-    await tx
+      .where(and(isNoteOfList, isNull(zoteroNotes.noteKey)));
+    const edited = tx
       .update(zoteroNotes)
       .set({
         pending: null,
@@ -176,11 +205,14 @@ async function discardZoteroChanges(
       })
       .where(
         and(
-          eq(zoteroNotes.listId, listId),
+          isNoteOfList,
+          isNotNull(zoteroNotes.noteKey),
           isNotNull(zoteroNotes.pending),
-          zoteroNoteOwnedBy(owner),
         ),
       );
+    await tx.execute(
+      sql`with marks as ${marks}, added as ${added}, edited as ${edited} select 1`,
+    );
     return "discarded";
   });
   if (outcome === "discarded") {

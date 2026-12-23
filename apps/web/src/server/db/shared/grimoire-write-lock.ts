@@ -184,4 +184,4 @@ async function lockTask(
 }
 
 export type { LockedTask, PassageAddress };
-export { lockGrimoires, lockPassage, lockTask };
+export { lockedGrimoires, lockGrimoires, lockPassage, lockTask };

@@ -3,17 +3,17 @@
 import { describe, expect, test } from "vitest";
 import { answerInvitationAction } from "@/actions/grimoires/membership-actions.ts";
 import { getGrimoire } from "@/server/db/features/grimoires/grimoire-reads.ts";
-import {
-  listGrimoirePeople,
-  listPendingGrimoires,
-} from "@/server/db/features/grimoires/membership-reads.ts";
 import { removeFromGrimoire } from "@/server/db/features/grimoires/membership-writes.ts";
-import { listGrimoires } from "../../support/grimoires/grimoire-list-test-kit.ts";
+import {
+  listGrimoires,
+  listPendingGrimoires,
+} from "../../support/grimoires/grimoire-list-test-kit.ts";
 import {
   addInvitee,
   ownerWithTwoGrimoires,
 } from "../../support/grimoires/grimoire-members-test-kit.ts";
 import { matching } from "../../support/matchers.mts";
+import { listGrimoirePeople } from "../../support/test-database/page-reads-test-kit.ts";
 import { testUser } from "../../support/test-database/user-test-kit.ts";
 import { doesWriteExpireRead } from "../test-database/read-cache-test-kit.ts";
 import { signIn } from "../test-database/session-test-kit.ts";

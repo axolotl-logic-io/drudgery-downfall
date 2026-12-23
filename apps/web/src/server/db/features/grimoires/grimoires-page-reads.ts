@@ -1,22 +1,16 @@
 import type {
-  GrimoireFolio,
   GrimoiresBrowsing,
   GrimoiresProps,
 } from "@/components/features/grimoires/grimoire-folios.ts";
 import { GRIMOIRES_PAGE_COPY } from "@/copy/grimoires-page.ts";
 import type { GrimoireEntry } from "@/domain/grimoires/grimoire-entry.ts";
 import type { GrimoireListEntry } from "@/domain/grimoires/grimoire-list.ts";
-import type { GrimoireId, UserId } from "@/domain/ids.ts";
-import {
-  readGrimoireEntries,
-  readGrimoiresTime,
-} from "@/server/db/features/grimoires/grimoire-index-reads.ts";
-import { readGrimoirePins } from "@/server/db/features/grimoires/grimoire-pin-reads.ts";
+import type { PendingGrimoire } from "@/domain/grimoires/membership.ts";
+import type { UserId } from "@/domain/ids.ts";
+import { readGrimoireIndex } from "@/server/db/features/grimoires/grimoire-index-reads.ts";
 import { searchGrimoires } from "@/server/db/features/grimoires/grimoire-search-reads.ts";
-import { listPendingGrimoires } from "@/server/db/features/grimoires/membership-reads.ts";
-import { readWhen } from "@/shared/read-when.ts";
+import { systemNow } from "@/shared/clock.ts";
 import { daysQuiet, isResting } from "@/shared/rules/grimoires/resting.ts";
-import { readPassageSummaries } from "./passage-summary-reads.ts";
 
 const DAYS_IN_WEEK = 7;
 const RELATIVE = new Intl.RelativeTimeFormat("en", { numeric: "auto" });
@@ -37,49 +31,48 @@ function grimoireListEntry(entry: GrimoireEntry, now: Date): GrimoireListEntry {
   };
 }
 
-async function readFolio(user: UserId, id: GrimoireId): Promise<GrimoireFolio> {
-  const { passages, pins, tallies } = await readPassageSummaries(user, id);
+// The page without a search: the pinned grimoires and every grimoire. The
+// kept read holds when each was last active, and every request compares that
+// with the time now.
+async function readGrimoiresBrowse(user: UserId): Promise<{
+  readonly browsing: GrimoiresBrowsing;
+  readonly pending: readonly PendingGrimoire[];
+}> {
+  const { entries, pinned, pending } = await readGrimoireIndex(user);
+  const now = systemNow();
   return {
-    id,
-    passages,
-    defaultPassages: pins.map((pin) => pin.id),
-    tallies,
+    browsing: {
+      entries: entries.map((entry) => grimoireListEntry(entry, now)),
+      needsLife: !entries.some(
+        ({ quest }) => quest.life && quest.sharing.kind !== "joined",
+      ),
+      pins: pinned.map(({ pin }) => pin),
+      folios: pinned.map(({ pin, folio: { passages, pins, tallies } }) => ({
+        id: pin.id,
+        passages,
+        defaultPassages: pins.map(({ id }) => id),
+        tallies,
+      })),
+    },
+    pending,
   };
 }
 
-// The page without a search: the pinned grimoires and every grimoire.
-async function readGrimoiresBrowse(user: UserId): Promise<GrimoiresBrowsing> {
-  const [entries, pins, now] = await Promise.all([
-    readGrimoireEntries(user),
-    readGrimoirePins(user),
-    readGrimoiresTime(user),
-  ]);
-  return {
-    entries: entries.map((entry) => grimoireListEntry(entry, now)),
-    needsLife: !entries.some(
-      ({ quest }) => quest.life && quest.sharing.kind !== "joined",
-    ),
-    pins,
-    folios: await Promise.all(pins.map(({ id }) => readFolio(user, id))),
-  };
-}
-
-// A search reads only what its results show, in one statement. The
-// invitations above them are a kept read of their own.
+// The page has the invitations above what it browses or found, from one
+// statement either way.
 async function readGrimoiresPage(
   user: UserId,
   query: string,
 ): Promise<
   Omit<GrimoiresProps, "query"> & {
-    readonly pending: Awaited<ReturnType<typeof listPendingGrimoires>>;
+    readonly pending: readonly PendingGrimoire[];
   }
 > {
-  const [pending, browsing, found] = await Promise.all([
-    listPendingGrimoires(user),
-    readWhen(query === "", () => readGrimoiresBrowse(user)),
-    readWhen(query !== "", () => searchGrimoires(user, query)),
-  ]);
-  return { pending, browsing, found };
+  if (query === "") {
+    return { ...(await readGrimoiresBrowse(user)), found: undefined };
+  }
+  const { pending, ...found } = await searchGrimoires(user, query);
+  return { pending, browsing: undefined, found };
 }
 
 export { readGrimoiresPage };

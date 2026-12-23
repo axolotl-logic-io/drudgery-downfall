@@ -1,51 +1,94 @@
 // Adds, changes and removes a passage's schedules. Everyone a passage is
 // open to may change its schedules.
 
-import { and, eq } from "drizzle-orm";
+import { and, eq, type SQL, sql } from "drizzle-orm";
 import type { UserId } from "@/domain/ids.ts";
 import type {
   PassageSchedule,
   ScheduleRequest,
 } from "@/domain/schedules/passage-schedule.ts";
-import { readPassage } from "@/server/db/features/passages/passage-reads.ts";
-import { schedulesOf } from "@/server/db/features/schedules/passage-schedule-reads.ts";
-import type { Transaction } from "@/server/db/shared/client.ts";
+import {
+  type ScheduleRow,
+  toSchedules,
+} from "@/server/db/features/schedules/passage-schedule-reads.ts";
 import {
   lockGrimoires,
   type PassageAddress,
 } from "@/server/db/shared/grimoire-write-lock.ts";
-import { passageScheduleOpenTo } from "@/server/db/shared/owner-scope.ts";
+import { passageOpenTo } from "@/server/db/shared/owner-scope.ts";
 import { expireReads } from "@/server/db/shared/read-cache.ts";
 import { writeTransaction } from "@/server/db/shared/write-transaction.ts";
-import { passageSchedules } from "@/server/db/tables/passages.ts";
+import { passages } from "@/server/db/tables/passages.ts";
+
+interface SavedSchedules extends Record<string, unknown> {
+  readonly saved: boolean;
+  readonly schedules: readonly ScheduleRow[];
+}
 
 // Runs change once the passage's quest is locked, then answers with the
 // passage's schedules, or undefined when the passage or the schedule
-// isn't open to user.
+// isn't open to user. The change reads the passage's id from the part named
+// passage, and returns the schedule it saved or removed. No part sees what
+// another writes, so the answer puts the saved schedule beside the others.
 async function changeSchedules(
   name: string,
   user: UserId,
-  passage: PassageAddress,
-  change: (tx: Transaction) => Promise<"saved" | "missing">,
+  { questId, listId }: PassageAddress,
+  {
+    change,
+    removes = false,
+  }: { readonly change: SQL; readonly removes?: boolean },
 ): Promise<readonly PassageSchedule[] | undefined> {
-  const { questId, listId } = passage;
-  const schedules = await writeTransaction(
+  const saved = await writeTransaction(
     name,
-    async (tx): Promise<readonly PassageSchedule[] | undefined> => {
-      if (
-        (await lockGrimoires(tx, user, [questId])) === "missing" ||
-        (await readPassage(tx, user, questId, listId)) === undefined ||
-        (await change(tx)) === "missing"
-      ) {
+    async (tx): Promise<SavedSchedules | undefined> => {
+      if ((await lockGrimoires(tx, user, [questId])) === "missing") {
         return undefined;
       }
-      return await schedulesOf(tx, user, passage);
+      const passage = tx
+        .select({ id: passages.id })
+        .from(passages)
+        .where(
+          and(
+            eq(passages.questId, questId),
+            eq(passages.id, listId),
+            passageOpenTo(user),
+          ),
+        );
+      const { rows } = await tx.execute<SavedSchedules>(sql`
+        with passage as (${passage}),
+        changed as (${change} returning passage_schedules.*),
+        schedule as (
+          select * from changed where not ${removes}::boolean
+          union all
+          select * from passage_schedules
+          where list_id = (select id from passage)
+            and id not in (select id from changed)
+        )
+        select exists (select from changed) as saved,
+          coalesce(
+            json_agg(
+              json_build_object(
+                'id', id,
+                'days', days,
+                'startMinute', start_minute,
+                'endMinute', end_minute,
+                'color', color
+              )
+              order by start_minute, created_at, id
+            ),
+            '[]'
+          ) as schedules
+        from schedule
+      `);
+      return rows[0];
     },
   );
-  if (schedules !== undefined) {
-    expireReads({ quests: [questId] });
+  if (saved?.saved !== true) {
+    return undefined;
   }
-  return schedules;
+  expireReads({ quests: [questId] });
+  return toSchedules(saved.schedules);
 }
 
 // Adds a schedule to the passage, or, with an id, changes that one of its
@@ -53,38 +96,24 @@ async function changeSchedules(
 function savePassageSchedule(
   user: UserId,
   passage: PassageAddress,
-  schedule: ScheduleRequest,
+  { days, startMinute, endMinute, color }: ScheduleRequest,
   id?: string,
 ): Promise<readonly PassageSchedule[] | undefined> {
-  const fields = {
-    days: schedule.days,
-    startMinute: schedule.startMinute,
-    endMinute: schedule.endMinute,
-    color: schedule.color,
-  };
-  return changeSchedules("savePassageSchedule", user, passage, async (tx) => {
-    if (id === undefined) {
-      await tx
-        .insert(passageSchedules)
-        .values({ listId: passage.listId, ...fields });
-      return "saved";
-    }
-    const updated = await tx
-      .update(passageSchedules)
-      .set(fields)
-      .where(
-        and(
-          eq(passageSchedules.id, id),
-          eq(passageSchedules.listId, passage.listId),
-          passageScheduleOpenTo(user),
-        ),
-      )
-      .returning({ id: passageSchedules.id });
-    if (updated.length === 0) {
-      return "missing";
-    }
-    return "saved";
-  });
+  const fields = sql`${sql.param(days)}::integer[], ${startMinute}::integer,
+    ${endMinute}::integer, ${color}::integer`;
+  let change = sql`
+    insert into passage_schedules
+      (list_id, days, start_minute, end_minute, color)
+    select id, ${fields} from passage
+  `;
+  if (id !== undefined) {
+    change = sql`
+      update passage_schedules
+      set (days, start_minute, end_minute, color) = row(${fields})
+      where id = ${id} and list_id = (select id from passage)
+    `;
+  }
+  return changeSchedules("savePassageSchedule", user, passage, { change });
 }
 
 function removePassageSchedule(
@@ -92,21 +121,12 @@ function removePassageSchedule(
   passage: PassageAddress,
   id: string,
 ): Promise<readonly PassageSchedule[] | undefined> {
-  return changeSchedules("removePassageSchedule", user, passage, async (tx) => {
-    const removed = await tx
-      .delete(passageSchedules)
-      .where(
-        and(
-          eq(passageSchedules.id, id),
-          eq(passageSchedules.listId, passage.listId),
-          passageScheduleOpenTo(user),
-        ),
-      )
-      .returning({ id: passageSchedules.id });
-    if (removed.length === 0) {
-      return "missing";
-    }
-    return "saved";
+  return changeSchedules("removePassageSchedule", user, passage, {
+    change: sql`
+      delete from passage_schedules
+      where id = ${id} and list_id = (select id from passage)
+    `,
+    removes: true,
   });
 }
 

@@ -2,8 +2,8 @@
 import { expect, type Locator, type Page } from "@playwright/test";
 import { FIGHTS_COPY } from "@/copy/fights.ts";
 import type { User } from "@/domain/accounts/user.ts";
-import { recordEvents } from "@/server/db/features/experience/experience-writes.ts";
 import { getDb } from "@/server/db/shared/client.ts";
+import { events } from "@/server/db/tables/events.ts";
 import { GNOME } from "../support/fights-test-kit.ts";
 import {
   monsterCard,
@@ -38,14 +38,16 @@ async function prepare(account: User, data: TestData): Promise<Life> {
     at: daysAgo(setup, 1, MORNING),
     timeZone,
   });
-  await getDb().transaction((tx) =>
-    recordEvents(
-      tx,
-      { user: account.id, questId: quest.id },
-      "adding",
-      Array.from({ length: EXTRA_ADDITIONS }, () => crypto.randomUUID()),
-    ),
-  );
+  await getDb()
+    .insert(events)
+    .values(
+      Array.from({ length: EXTRA_ADDITIONS }, () => ({
+        userId: account.id,
+        event: "adding" as const,
+        questId: quest.id,
+        source: crypto.randomUUID(),
+      })),
+    );
   return setup;
 }
 

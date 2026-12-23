@@ -6,9 +6,7 @@ import {
   createZoteroPassageAction,
   saveZoteroPassageSettingsAction,
 } from "@/actions/zotero/zotero-setup-actions.ts";
-import { readPassages } from "@/server/db/features/passages/passage-reads.ts";
 import { readZoteroKey } from "@/server/db/features/zotero/zotero-key-reads.ts";
-import { readZoteroPassage } from "@/server/db/features/zotero/zotero-passage-reads.ts";
 import {
   discardZoteroChanges,
   removeZoteroPassage,
@@ -18,6 +16,10 @@ import {
   importZoteroCollection,
   syncZoteroPassage,
 } from "@/server/zotero/zotero-sync.ts";
+import {
+  readPassages,
+  readZoteroPassage,
+} from "../../support/test-database/page-reads-test-kit.ts";
 import { testUser } from "../../support/test-database/user-test-kit.ts";
 import {
   addZoteroCollection,
@@ -121,8 +123,7 @@ describe("access to a Zotero List passage", () => {
         settings: "missing",
         discard: "missing",
         remove: "missing",
-        // None of them connected Zotero.
-        import: "access-ended",
+        import: "missing",
       })),
     );
     await expect(

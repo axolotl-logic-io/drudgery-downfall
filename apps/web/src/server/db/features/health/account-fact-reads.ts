@@ -1,16 +1,14 @@
-import { and, eq, sql } from "drizzle-orm";
-import { alias } from "drizzle-orm/pg-core";
+import { type SQL, sql } from "drizzle-orm";
+import { z } from "zod";
 import {
   EVENT_KIND,
   type Event,
   type EventCounts,
 } from "@/domain/experience/experience.ts";
 import type { GrimoireId, UserId } from "@/domain/ids.ts";
-import type { Database } from "@/server/db/shared/client.ts";
-import {
-  databaseInstant,
-  databaseNow,
-} from "@/server/db/shared/database-clock.ts";
+import { databaseInstant } from "@/server/db/shared/database-clock.ts";
+import { dateInTimeZone } from "@/server/db/shared/grimoire-today.ts";
+import { JSON_INSTANT, jsonRows } from "@/server/db/shared/one-statement.ts";
 import {
   eventOwnedBy,
   grimoireOpenTo,
@@ -29,12 +27,99 @@ interface AccountFacts {
   readonly now: Date;
   readonly since: Date;
   readonly timeZone: string;
+  // Whether the account exists.
+  readonly found: boolean;
   readonly open: OpenGrimoires;
   readonly counts: EventCounts;
-  readonly hasEssays: boolean;
   readonly activeEssays: number;
 }
 
+interface ReplayMoment {
+  // The instant to replay to, the database's clock unless given.
+  readonly clock?: SQL;
+  // Whether to hold the account until the transaction ends.
+  readonly isLocked?: boolean;
+}
+
+// The quests the statement reads through, for a table's indexed column.
+const ANY_OPEN_GRIMOIRE: SQL = sql`any(array(select id from open_quest))`;
+
+// The parts the rest of the replay reads from. me is always one row: the
+// time; when the user's health began, or the same time for an account that
+// is gone; and their time zone. open_quest is every quest open to them,
+// with its owner's time zone and date. JavaScript dates hold milliseconds,
+// so the times are cut to those before SQL compares anything with them.
+function accountParts(
+  user: UserId,
+  { clock = databaseInstant(), isLocked = false }: ReplayMoment,
+): SQL {
+  let lock = sql``;
+  if (isLocked) {
+    lock = sql`for update`;
+  }
+  const today = dateInTimeZone(sql`me.now`, sql`owner.time_zone`);
+  return sql`
+    clock as materialized (
+      select date_trunc('milliseconds', ${clock}) as now
+    ), account as materialized (
+      select id, time_zone, date_trunc('milliseconds', health_since) as since
+      from ${users} where ${users.id} = ${user} ${lock}
+    ), me as materialized (
+      select clock.now, coalesce(account.since, clock.now) as since,
+             coalesce(account.time_zone, 'UTC') as time_zone,
+             account.id is not null as found
+      from clock left join account on true
+    ), open_quest as materialized (
+      select ${quests.id}, ${quests.name}, ${quests.status}, ${quests.createdAt},
+             owner.time_zone, ${today} as today
+      from ${quests}
+      join ${users} owner on owner.id = ${quests.userId}
+      cross join me
+      where ${grimoireOpenTo(user)}
+    )`;
+}
+
+// Each quest open to the user, with how many essays it holds.
+const OPEN_COLUMN: SQL = jsonRows(sql`(
+  select q.id, q.status, q.time_zone as "timeZone", (
+    select count(*)::int from ${passages}
+    where ${passages.questId} = q.id and ${passages.type} = 'essay'
+  ) as essays
+  from open_quest q order by q.id
+)`);
+
+// Lifetime experience includes events from before health began.
+function accountColumns(user: UserId): SQL {
+  return sql`
+    (select json_build_object(
+      'now', now, 'since', since, 'timeZone', time_zone, 'found', found
+    ) from me) as account,
+    (select json_object_agg(event, count) from (
+      select ${events.event}, count(*)::int as count
+      from ${events} where ${eventOwnedBy(user)} group by ${events.event}
+    ) counted) as counts,
+    ${OPEN_COLUMN} as open`;
+}
+
+const ACCOUNT_ROW = z.object({
+  account: z.object({
+    now: JSON_INSTANT,
+    since: JSON_INSTANT,
+    timeZone: z.string(),
+    found: z.boolean(),
+  }),
+  counts: z.record(z.string(), z.number()).nullable(),
+  open: z.array(
+    z.object({
+      id: z.string(),
+      status: z.string(),
+      timeZone: z.string(),
+      essays: z.number(),
+    }),
+  ),
+});
+
+// Slaying comes from replay.
 function eventCounts(
   counted: Readonly<Record<string, number>> | null,
 ): EventCounts {
@@ -49,70 +134,34 @@ function eventCounts(
   return counts;
 }
 
-// What the rest of the replay starts from, in one query: the time, unless
-// the caller gives one; when the user's health began and their time zone;
-// every quest open to them, with its owner's time zone; how many essays
-// those quests have; and how many events of each kind they have gained.
-// Lifetime experience includes events from before health began. Slaying
-// comes from replay.
-async function readAccountFacts(
-  db: Database,
-  user: UserId,
-  at?: Date,
-): Promise<AccountFacts> {
-  const owner = alias(users, "owner");
-  const counted = db
-    .select({
-      event: events.event,
-      count: sql<number>`count(*)::int`.as("count"),
-    })
-    .from(events)
-    .where(eventOwnedBy(user))
-    .groupBy(events.event)
-    .as("counted");
-  // One row for each open quest, or a single row without a quest.
-  const rows = await db
-    .select({
-      now: databaseInstant(at).mapWith(users.healthSince),
-      since: users.healthSince,
-      timeZone: users.timeZone,
-      counts: sql<Readonly<
-        Record<string, number>
-      > | null>`(select jsonb_object_agg(${counted.event}, ${counted.count}) from ${counted})`,
-      questId: quests.id,
-      questStatus: quests.status,
-      questTimeZone: owner.timeZone,
-      essays: db.$count(
-        passages,
-        and(eq(passages.questId, quests.id), eq(passages.type, "essay")),
-      ),
-    })
-    .from(users)
-    .leftJoin(quests, grimoireOpenTo(user))
-    .leftJoin(owner, eq(owner.id, quests.userId))
-    .where(eq(users.id, user));
-  const [me] = rows;
-  const now = at ?? me?.now ?? (await databaseNow(db));
+function accountFactsOf({
+  account,
+  counts,
+  open,
+}: z.infer<typeof ACCOUNT_ROW>): AccountFacts {
   return {
-    now,
-    since: me?.since ?? now,
-    timeZone: me?.timeZone ?? "UTC",
+    ...account,
     open: new Map(
-      rows.flatMap(({ questId, questTimeZone }) => {
-        const id = parseGrimoireId(questId ?? "");
-        if (id === undefined || questTimeZone === null) {
+      open.flatMap(({ id, timeZone }) => {
+        const questId = parseGrimoireId(id);
+        if (questId === undefined) {
           return [];
         }
-        return [[id, questTimeZone]];
+        return [[questId, timeZone]];
       }),
     ),
-    counts: eventCounts(me?.counts ?? null),
-    hasEssays: rows.some(({ essays }) => essays > 0),
-    activeEssays: rows
-      .filter(({ questStatus }) => questStatus === "active")
+    counts: eventCounts(counts),
+    activeEssays: open
+      .filter(({ status }) => status === "active")
       .reduce((total, { essays }) => total + essays, 0),
   };
 }
 
-export type { AccountFacts, OpenGrimoires };
-export { readAccountFacts };
+export type { AccountFacts, ReplayMoment };
+export {
+  ACCOUNT_ROW,
+  ANY_OPEN_GRIMOIRE,
+  accountColumns,
+  accountFactsOf,
+  accountParts,
+};

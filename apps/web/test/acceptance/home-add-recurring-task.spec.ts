@@ -7,7 +7,6 @@ import type { GrimoireId } from "@/domain/ids.ts";
 import type { PassageId } from "@/domain/passages/passage.ts";
 import type { Cadence } from "@/domain/streaks/streaks.ts";
 import { ensureLife } from "@/server/db/features/grimoires/grimoire-writes.ts";
-import { readPassages } from "@/server/db/features/passages/passage-reads.ts";
 import { savePassage } from "@/server/db/features/passages/passage-writes.ts";
 import { writePassageContents } from "@/server/db/features/passages/task-writes.ts";
 import { test as base } from "../support/playwright/fixtures.ts";
@@ -16,6 +15,7 @@ import { named } from "../support/stable/named.ts";
 import { click, fill, open } from "../support/stable/playwright.ts";
 import { requireTestCondition } from "../support/test-condition.ts";
 import type { TestData } from "../support/test-database/data-test-kit.ts";
+import { readPassages } from "../support/test-database/page-reads-test-kit.ts";
 import { ownLife } from "./life-test-kit.ts";
 
 const CALL = "Call Mum";

@@ -6,12 +6,11 @@
 
 import type { UserId } from "@/domain/ids.ts";
 import {
-  endZoteroConnection,
   saveZoteroAuthorization,
   saveZoteroConnection,
   takeZoteroAuthorization,
+  takeZoteroConnection,
 } from "@/server/db/features/zotero/zotero-connection-writes.ts";
-import { readZoteroKey } from "@/server/db/features/zotero/zotero-key-reads.ts";
 import { readZoteroClientIfSet } from "@/server/infrastructure/env.ts";
 import {
   deleteKey,
@@ -125,12 +124,10 @@ async function finishZoteroConnection(
 // Ends the user's Zotero connection and revokes its key. Their Zotero
 // Collection lists stay, unavailable until they connect again.
 async function disconnectZotero(owner: UserId): Promise<void> {
-  const key = await readZoteroKey(owner);
-  if (key === undefined) {
-    return;
+  const apiKey = await takeZoteroConnection(owner);
+  if (apiKey !== undefined) {
+    await deleteKey(apiKey);
   }
-  await endZoteroConnection(owner, key.apiKey);
-  await deleteKey(key.apiKey);
 }
 
 export { beginZoteroConnection, disconnectZotero, finishZoteroConnection };

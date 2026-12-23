@@ -3,7 +3,6 @@ import { saveQuickAdd } from "@/actions/passages/quick-add-actions.ts";
 import { removeEssay } from "@/server/db/features/essays/essay-writes.ts";
 import { saveParagraph } from "@/server/db/features/essays/paragraph-writes.ts";
 import { changeGrimoireStatus } from "@/server/db/features/grimoires/grimoire-writes.ts";
-import { readPassages } from "@/server/db/features/passages/passage-reads.ts";
 import { savePassage } from "@/server/db/features/passages/passage-writes.ts";
 import { NO_EVENTS } from "@/shared/constants/experience.ts";
 import { addMember } from "../../support/grimoires/grimoire-members-test-kit.ts";
@@ -13,6 +12,7 @@ import {
   writeAndReadPassage,
 } from "../../support/test-database/data-test-kit.ts";
 import { readExperience } from "../../support/test-database/experience-test-kit.ts";
+import { readPassages } from "../../support/test-database/page-reads-test-kit.ts";
 import { testUser } from "../../support/test-database/user-test-kit.ts";
 import { signIn } from "../test-database/session-test-kit.ts";
 

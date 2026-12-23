@@ -1,11 +1,13 @@
-import { and, asc, eq, gte, sql } from "drizzle-orm";
+import { type SQL, sql } from "drizzle-orm";
+import { z } from "zod";
 import { EVENT_KIND } from "@/domain/experience/experience.ts";
 import type { RecordedEvent } from "@/domain/health/health.ts";
 import type { GrimoireId, UserId } from "@/domain/ids.ts";
 import type { AccountFacts } from "@/server/db/features/health/account-fact-reads.ts";
-import type { Database } from "@/server/db/shared/client.ts";
+import { JSON_INSTANT, jsonRows } from "@/server/db/shared/one-statement.ts";
 import { eventOwnedBy } from "@/server/db/shared/owner-scope.ts";
 import { events, sharedHealing } from "@/server/db/tables/events.ts";
+import { CADENCES } from "@/shared/constants/streaks.ts";
 import { parseGrimoireId } from "@/shared/text/ids.ts";
 
 interface EventFacts {
@@ -16,36 +18,43 @@ interface EventFacts {
 }
 
 // The user's events and healing they received from shared check-offs.
-async function readEventFacts(
-  db: Database,
-  user: UserId,
-  { since, timeZone, open }: AccountFacts,
-): Promise<EventFacts> {
-  const fields = {
-    id: events.id,
-    event: events.event,
-    cadence: events.checkOffCadence,
-    questId: events.questId,
-    source: events.source,
-    earnedQuestId: events.earnedQuestId,
-    earnedSource: events.earnedSource,
-    gainedAt: events.gainedAt,
-    recordedAt: events.recordedAt,
-  };
-  const rows = await db
-    .select({ ...fields, received: sql<boolean>`false` })
-    .from(events)
-    .where(and(eventOwnedBy(user), gte(events.recordedAt, since)))
-    .unionAll(
-      db
-        .select({ ...fields, received: sql<boolean>`true` })
-        .from(sharedHealing)
-        .innerJoin(events, eq(events.id, sharedHealing.eventId))
-        .where(
-          and(eq(sharedHealing.userId, user), gte(events.recordedAt, since)),
-        ),
-    )
-    .orderBy(asc(events.gainedAt), asc(events.id));
+function eventsColumn(user: UserId): SQL {
+  const fields = sql`${events.id}, ${events.event}, ${events.source},
+    ${events.checkOffCadence} as cadence, ${events.questId} as "questId",
+    ${events.earnedQuestId} as "earnedQuestId",
+    ${events.earnedSource} as "earnedSource",
+    ${events.gainedAt} as "gainedAt", ${events.recordedAt} as "recordedAt"`;
+  const isRecent = sql`${events.recordedAt} >= (select since from me)`;
+  return jsonRows(sql`(
+    select ${fields}, false as received
+    from ${events} where ${eventOwnedBy(user)} and ${isRecent}
+    union all
+    select ${fields}, true as received
+    from ${sharedHealing} join ${events} on ${events.id} = ${sharedHealing.eventId}
+    where ${sharedHealing.userId} = ${user} and ${isRecent}
+    order by "gainedAt", id
+  )`);
+}
+
+const EVENT_ROWS = z.array(
+  z.object({
+    id: z.string(),
+    event: z.string(),
+    source: z.string(),
+    cadence: z.enum(CADENCES).nullable(),
+    questId: z.string().nullable(),
+    earnedQuestId: z.string().nullable(),
+    earnedSource: z.string().nullable(),
+    gainedAt: JSON_INSTANT,
+    recordedAt: JSON_INSTANT,
+    received: z.boolean(),
+  }),
+);
+
+function eventFactsOf(
+  rows: z.infer<typeof EVENT_ROWS>,
+  { timeZone, open }: AccountFacts,
+): EventFacts {
   const own: RecordedEvent[] = [];
   const receivedHealing: Date[] = [];
   const questIds: GrimoireId[] = [];
@@ -89,4 +98,4 @@ async function readEventFacts(
   return { events: own, receivedHealing, questIds };
 }
 
-export { readEventFacts };
+export { EVENT_ROWS, eventFactsOf, eventsColumn };

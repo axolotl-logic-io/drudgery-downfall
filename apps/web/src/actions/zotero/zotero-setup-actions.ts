@@ -7,16 +7,10 @@ import { refuseAppError } from "@/actions/shared/refuse-app-error.ts";
 import { PASSAGES_COPY } from "@/copy/passages.ts";
 import { ZOTERO_COPY } from "@/copy/zotero.ts";
 import { GRIMOIRE_ID, type GrimoireId, type UserId } from "@/domain/ids.ts";
-import {
-  PASSAGE_ID,
-  PASSAGE_WORD,
-  type PassageId,
-  type PassageNameConflict,
-} from "@/domain/passages/passage.ts";
+import { PASSAGE_ID, PASSAGE_WORD } from "@/domain/passages/passage.ts";
 import {
   CHECKMARK_TAG,
   SYNC_PROBLEM,
-  type SyncProblem,
   ZOTERO_KEY,
 } from "@/domain/zotero/zotero.ts";
 import { requireUser } from "@/server/auth/current-user.ts";
@@ -65,7 +59,7 @@ const SETTINGS_FORM = z.object({
   tag: z.string().optional(),
 });
 
-// Whether the user owns the quest: only its owner sets up its lists.
+// Whether the user owns the quest: only its owner connects Zotero from it.
 async function isGrimoireOwner(
   user: UserId,
   questId: GrimoireId,
@@ -139,17 +133,11 @@ async function createZoteroPassageAction(
     return { draft, error: ZOTERO_COPY.setup.tagProblem };
   }
   const outcome = await refuseAppError(
-    async (): Promise<
-      PassageId | PassageNameConflict | "missing" | SyncProblem
-    > => {
-      if (!(await isGrimoireOwner(user.id, questId))) {
-        return "missing";
-      }
-      return importZoteroCollection(user.id, questId, {
+    () =>
+      importZoteroCollection(user.id, questId, {
         collectionKey,
         checkmarkTag,
-      });
-    },
+      }),
     (error) => ({ draft, error }),
   );
   if (typeof outcome !== "string") {

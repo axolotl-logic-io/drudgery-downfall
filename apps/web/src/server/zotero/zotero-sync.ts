@@ -12,15 +12,15 @@ import type {
 } from "@/domain/passages/passage.ts";
 import type { SyncProblem } from "@/domain/zotero/zotero.ts";
 import { endZoteroConnection } from "@/server/db/features/zotero/zotero-connection-writes.ts";
-import {
-  readZoteroKey,
-  type ZoteroConnectionKey,
-} from "@/server/db/features/zotero/zotero-key-reads.ts";
+import type { ZoteroConnectionKey } from "@/server/db/features/zotero/zotero-key-reads.ts";
 import { insertZoteroPassage } from "@/server/db/features/zotero/zotero-passage-writes.ts";
 import {
-  beginZoteroSync,
-  finishZoteroSync,
-} from "@/server/db/features/zotero/zotero-sync-writes.ts";
+  openConnection,
+  readImportConnection,
+  type SealedConnection,
+} from "@/server/db/features/zotero/zotero-sealed-keys.ts";
+import { beginZoteroSync } from "@/server/db/features/zotero/zotero-sync-begin.ts";
+import { finishZoteroSync } from "@/server/db/features/zotero/zotero-sync-writes.ts";
 import type { SyncedReference } from "@/server/db/features/zotero/zotero-synced-values.ts";
 import {
   readCollectionItems,
@@ -40,28 +40,28 @@ import { nothingSent, sendChanges } from "@/server/zotero/zotero-sync-send.ts";
 import { systemNow } from "@/shared/clock.ts";
 import { inWorksCitedOrder } from "@/shared/text/zotero/works-cited.ts";
 
-// The connection the owner's list syncs through: SyncStoppedError when
-// there is none, or it is to another Zotero account than the list's
-// collection.
-async function connectionFor(
+// The connection with its key, once it is to the Zotero account given, if
+// one is: SyncStoppedError when there is none, or it is to another account
+// than the list's collection.
+function connectionFor(
   owner: UserId,
-  zoteroUserId: string | undefined,
+  connection: SealedConnection | undefined,
+  zoteroUserId?: string,
 ): Promise<ZoteroConnectionKey> {
-  const key = await readZoteroKey(owner);
-  if (key === undefined) {
+  if (connection === undefined) {
     throw new SyncStoppedError("access-ended");
   }
-  if (zoteroUserId !== undefined && key.zoteroUserId !== zoteroUserId) {
+  if (zoteroUserId !== undefined && connection.zoteroUserId !== zoteroUserId) {
     throw new SyncStoppedError("other-account");
   }
-  return key;
+  return openConnection(owner, connection);
 }
 
 // The sync's problem for what Zotero answered; ends the owner's connection
-// when Zotero refused the key.
+// when Zotero refused its key.
 async function problemOf(
   owner: UserId,
-  key: ZoteroConnectionKey | undefined,
+  connection: SealedConnection | undefined,
   error: unknown,
 ): Promise<SyncProblem> {
   if (error instanceof SyncStoppedError) {
@@ -71,8 +71,8 @@ async function problemOf(
     throw error;
   }
   if (error.kind === "access-ended") {
-    if (key !== undefined) {
-      await endZoteroConnection(owner, key.apiKey);
+    if (connection !== undefined) {
+      await endZoteroConnection(owner, connection.sealedKey);
     }
     return "access-ended";
   }
@@ -151,10 +151,13 @@ async function syncZoteroPassage(
     return start;
   }
   const sent = nothingSent(start);
-  let key: ZoteroConnectionKey | undefined;
   let hasReached = false;
   try {
-    key = await connectionFor(owner, start.zoteroUserId);
+    const key = await connectionFor(
+      owner,
+      start.connection,
+      start.zoteroUserId,
+    );
     const { collectionName, items, notes } = await readCollection(
       key,
       start.collectionKey,
@@ -180,7 +183,7 @@ async function syncZoteroPassage(
   } catch (error) {
     let problem: SyncProblem = "zotero-unavailable";
     try {
-      problem = await problemOf(owner, key, error);
+      problem = await problemOf(owner, start.connection, error);
     } finally {
       await finishZoteroSync(owner, start, {
         kind: "failed",
@@ -207,9 +210,12 @@ async function importZoteroCollection(
   },
   now: Clock = systemNow,
 ): Promise<PassageId | PassageNameConflict | "missing" | SyncProblem> {
-  let key: ZoteroConnectionKey | undefined;
+  const connection = await readImportConnection(owner, questId);
+  if (connection === "missing") {
+    return "missing";
+  }
   try {
-    key = await connectionFor(owner, undefined);
+    const key = await connectionFor(owner, connection);
     if (source.checkmarkTag !== undefined && !key.writeAccess) {
       return "no-write-access";
     }
@@ -217,7 +223,7 @@ async function importZoteroCollection(
       key,
       source.collectionKey,
     );
-    const listId = await insertZoteroPassage(
+    return await insertZoteroPassage(
       owner,
       questId,
       {
@@ -232,9 +238,8 @@ async function importZoteroCollection(
         syncedAt: now(),
       },
     );
-    return listId ?? "missing";
   } catch (error) {
-    return problemOf(owner, key, error);
+    return problemOf(owner, connection, error);
   }
 }
 

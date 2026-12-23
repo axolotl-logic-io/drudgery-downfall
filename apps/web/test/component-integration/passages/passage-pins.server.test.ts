@@ -11,17 +11,19 @@ import type { User } from "@/domain/accounts/user.ts";
 import type { Grimoire } from "@/domain/grimoires/grimoire.ts";
 import type { Passage } from "@/domain/passages/passage.ts";
 import type { PassagePin } from "@/domain/passages/passage-pin-layout.ts";
-import { readPassageSummaries } from "@/server/db/features/grimoires/passage-summary-reads.ts";
 import {
   pinPassage,
   placePinnedPassage,
 } from "@/server/db/features/passages/passage-pin-writes.ts";
-import { readPassages } from "@/server/db/features/passages/passage-reads.ts";
 import { savePassage } from "@/server/db/features/passages/passage-writes.ts";
 import { pinRows } from "@/shared/rules/passages/passage-pin-layout.ts";
 import { addMember } from "../../support/grimoires/grimoire-members-test-kit.ts";
 import { requireTestCondition } from "../../support/test-condition.ts";
 import { testData } from "../../support/test-database/data-test-kit.ts";
+import {
+  readPassageSummaries,
+  readPassages,
+} from "../../support/test-database/page-reads-test-kit.ts";
 import { testUser } from "../../support/test-database/user-test-kit.ts";
 import { doesWriteExpireRead } from "../test-database/read-cache-test-kit.ts";
 import { twoUsers } from "../test-database/two-users-test-kit.ts";
@@ -62,7 +64,7 @@ async function readPins(
   user: User,
   quest: Grimoire,
 ): Promise<readonly PassagePin[]> {
-  return (await readPassageSummaries(user.id, quest.id)).pins;
+  return (await readPassageSummaries(user.id, quest.id))?.pins ?? [];
 }
 
 // The names of the quest's pinned lists, in their pinned order.

@@ -12,13 +12,15 @@ import { TIMER_COPY } from "@/copy/timer.ts";
 import type { EssayAddress } from "@/domain/essays/essay-address.ts";
 import type { Grimoire } from "@/domain/grimoires/grimoire.ts";
 import type { UserId } from "@/domain/ids.ts";
-import { readEssayTools } from "@/server/db/features/essays/essay-word-reads.ts";
-import { getGrimoire } from "@/server/db/features/grimoires/grimoire-reads.ts";
-import { readGrimoireSection } from "@/server/db/features/grimoires/grimoire-section-reads.ts";
+import { readGrimoirePage } from "@/server/db/features/grimoires/grimoire-page-reads.ts";
 import {
   GRIMOIRES_PATH,
   GRIMOIRES_SEGMENT,
 } from "@/shared/constants/routes.ts";
+import {
+  grimoireDestination,
+  type SearchParameters,
+} from "@/shared/paths/grimoire-destination.ts";
 import { grimoirePath } from "@/shared/paths/grimoire-path.ts";
 
 interface HeaderBreadcrumb extends Breadcrumb {
@@ -81,15 +83,7 @@ function publicBreadcrumbs(
 async function headerBreadcrumbs(
   user: { readonly id: UserId },
   path: readonly string[],
-  {
-    section: passageSection,
-    showEssaySettings = false,
-    exporting = false,
-  }: {
-    readonly section?: string | undefined;
-    readonly showEssaySettings?: boolean;
-    readonly exporting?: boolean;
-  } = {},
+  query: SearchParameters = {},
 ): Promise<readonly HeaderBreadcrumb[]> {
   const [section = "", id] = path;
   if (section === "timer") {
@@ -106,56 +100,61 @@ async function headerBreadcrumbs(
     return [{ label: root.label }];
   }
   if (section === GRIMOIRES_SEGMENT && path.length === 2) {
-    const grimoire = await getGrimoire(user.id, id);
-    if (grimoire === undefined) {
-      return [];
-    }
-    const current = await readGrimoireSection(
-      user.id,
-      grimoire.id,
-      passageSection,
-    );
-    const grimoireCrumb = {
-      label: grimoire.name,
-      href: grimoirePath(grimoire.id),
-    };
-    if (current.kind === "passage") {
-      const { passage } = current;
-      if (exporting === true && passage.type === "essay") {
-        return [
-          HOME,
-          GRIMOIRES,
-          grimoireCrumb,
-          { label: passage.name, href: grimoirePath(grimoire.id, passage.id) },
-          { label: ESSAY_COPY.export },
-        ];
-      }
-      let essay: HeaderBreadcrumb["essay"];
-      if (showEssaySettings === true && passage.type === "essay") {
-        const address = { questId: grimoire.id, essayId: passage.id };
-        const tools = await readEssayTools(user.id, address);
-        if (tools !== undefined) {
-          essay = { address, wordGoal: tools.wordGoal };
-        }
-      }
-      return [
-        HOME,
-        GRIMOIRES,
-        grimoireCrumb,
-        { label: passage.name, ...(essay !== undefined && { essay }) },
-      ];
-    }
-    if (current.kind === "members") {
-      return [
-        HOME,
-        GRIMOIRES,
-        grimoireCrumb,
-        { label: GRIMOIRE_MEMBERS_COPY.heading },
-      ];
-    }
-    return [HOME, GRIMOIRES, { label: grimoire.name, overview: grimoire }];
+    return await grimoireBreadcrumbs(user.id, id, query);
   }
   return [];
+}
+
+// The trail of a grimoire's page. It comes from the read that the page itself
+// makes, so it sends no statement of its own.
+async function grimoireBreadcrumbs(
+  user: UserId,
+  id: string,
+  query: SearchParameters,
+): Promise<readonly HeaderBreadcrumb[]> {
+  const { view, target, exporting } = grimoireDestination(query);
+  const page = await readGrimoirePage(user, id, view);
+  if (page === undefined) {
+    return [];
+  }
+  const { grimoire, section } = page;
+  // A missing passage's page is Overview.
+  if (section.kind === "overview" || section.kind === "missing") {
+    return [HOME, GRIMOIRES, { label: grimoire.name, overview: grimoire }];
+  }
+  const trail = [
+    HOME,
+    GRIMOIRES,
+    { label: grimoire.name, href: grimoirePath(grimoire.id) },
+  ];
+  if (section.kind === "members") {
+    return [...trail, { label: GRIMOIRE_MEMBERS_COPY.heading }];
+  }
+  const { passage } = section;
+  if (section.kind !== "essay") {
+    return [...trail, { label: passage.name }];
+  }
+  if (exporting) {
+    return [
+      ...trail,
+      { label: passage.name, href: grimoirePath(grimoire.id, passage.id) },
+      { label: ESSAY_COPY.export },
+    ];
+  }
+  // A paragraph's editor has no essay settings.
+  if (target !== undefined) {
+    return [...trail, { label: passage.name }];
+  }
+  return [
+    ...trail,
+    {
+      label: passage.name,
+      essay: {
+        address: { questId: grimoire.id, essayId: passage.id },
+        wordGoal: section.essay.wordGoal,
+      },
+    },
+  ];
 }
 
 export type { HeaderBreadcrumb };

@@ -1,9 +1,5 @@
 import { eq } from "drizzle-orm";
 import { describe, expect, test } from "vitest";
-import {
-  readEssayOutline,
-  readParagraphEditor,
-} from "@/server/db/features/essays/essay-reads.ts";
 import { changeOutline } from "@/server/db/features/essays/essay-writes.ts";
 import { saveParagraph } from "@/server/db/features/essays/paragraph-writes.ts";
 import { getDb } from "@/server/db/shared/client.ts";
@@ -15,6 +11,10 @@ import {
 import { outlineSummary } from "@/shared/rules/essays/outline.ts";
 import { requireTestCondition } from "../../support/test-condition.ts";
 import { testData } from "../../support/test-database/data-test-kit.ts";
+import {
+  readEssayOutline,
+  readParagraphEditor,
+} from "../../support/test-database/page-reads-test-kit.ts";
 import { testUser } from "../../support/test-database/user-test-kit.ts";
 import { savedParagraph, testEssay } from "./essay-test-kit.ts";
 

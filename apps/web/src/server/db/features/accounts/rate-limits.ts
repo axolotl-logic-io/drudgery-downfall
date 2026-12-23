@@ -7,11 +7,11 @@
 // within one fixed window per key that starts at the key's first request,
 // with one atomic upsert per key. A key names a client by its client key,
 // and an address only by the address's HMAC, keyed by
-// SESSION_SECRET, so the table holds no address. Counting also deletes rows whose windows have
-// passed, a few at a time, so the table doesn't grow forever.
+// SESSION_SECRET, so the table holds no address. Counting also deletes rows
+// whose windows have passed, a few at a time, so the table doesn't grow
+// forever.
 
-import { inArray, lte, type SQL, sql } from "drizzle-orm";
-import type { PgInsertValue } from "drizzle-orm/pg-core";
+import { type SQL, sql } from "drizzle-orm";
 import type { UserId } from "@/domain/ids.ts";
 import {
   addressAndClientKey,
@@ -19,9 +19,10 @@ import {
   addressKey,
   clientKeyOf,
 } from "@/server/db/features/accounts/rate-limit-keys.ts";
-import type { Database } from "@/server/db/shared/client.ts";
-import { writeTransaction } from "@/server/db/shared/write-transaction.ts";
+import { getDb } from "@/server/db/shared/client.ts";
 import { rateLimits } from "@/server/db/tables/rate-limits.ts";
+import { verifications } from "@/server/db/tables/sessions.ts";
+import { withAppErrors } from "@/server/infrastructure/errors/to-app-error.ts";
 import { INVITATIONS_PER_HOUR } from "@/shared/constants/grimoires.ts";
 
 const MS_PER_MINUTE = 60_000;
@@ -59,66 +60,85 @@ const EXPIRED_ROWS_PER_COUNT = 100;
 // An inviter's keys start with this.
 const INVITER_PREFIX = "quest-invitation:";
 
-function windowStartCutoff(limit: RateLimit, now: Date): Date {
-  return new Date(now.getTime() - limit.windowMinutes * MS_PER_MINUTE);
+// The latest start of a window that has passed at `now`.
+function passedStart(windowMinutes: number, now: Date): SQL {
+  const start = new Date(now.getTime() - windowMinutes * MS_PER_MINUTE);
+  return sql`${start.toISOString()}::timestamptz`;
 }
 
-// The upsert that counts requests under a key.
 interface Counting {
-  // The key's row when it has none: the request, in a window starting now.
-  readonly values: PgInsertValue<typeof rateLimits>;
-  // The key's row when it has one: the request in its window, or in a new
-  // one starting now if the last one has passed.
-  readonly set: { readonly count: SQL; readonly windowStartedAt: SQL };
+  readonly key: string;
+  readonly limit: RateLimit;
+  readonly now: Date;
+  // How many requests to count, from the row of `from`: 1 unless given.
+  readonly increment?: SQL;
+  // What the statement counts from: one row to count, or none not to.
+  readonly from: SQL;
 }
 
-// Counts `increment` (1 unless given) requests under the key at `now`.
-function counting(
-  key: string,
-  limit: RateLimit,
-  { now, increment = sql`1` }: { readonly now: Date; readonly increment?: SQL },
-): Counting {
-  const windowPassed = sql`${rateLimits.windowStartedAt} <= ${windowStartCutoff(limit, now).toISOString()}::timestamptz`;
-  return {
-    values: { key, count: increment, windowStartedAt: now },
-    set: {
-      count: sql`case when ${windowPassed} then ${increment} else ${rateLimits.count} + ${increment} end`,
-      windowStartedAt: sql`case when ${windowPassed} then ${now.toISOString()}::timestamptz else ${rateLimits.windowStartedAt} end`,
-    },
-  };
+// The part of a statement that counts requests under the key at `now`, in
+// its window, or in a new one starting now if the last one has passed. It
+// answers the key's count.
+function counted({ key, limit, now, increment = sql`1`, from }: Counting): SQL {
+  const passed = sql`${rateLimits.windowStartedAt} <= ${passedStart(limit.windowMinutes, now)}`;
+  return sql`
+    insert into ${rateLimits} (key, count, window_started_at)
+    select ${key}, ${increment}, ${now.toISOString()}::timestamptz
+    from ${from}
+    on conflict (key) do update set
+      count = case when ${passed} then excluded.count
+        else ${rateLimits.count} + excluded.count end,
+      window_started_at = case when ${passed} then excluded.window_started_at
+        else ${rateLimits.windowStartedAt} end
+    returning count
+  `;
 }
 
-// Up to EXPIRED_ROWS_PER_COUNT rows whose windows have passed, skipping any
-// another request holds, so that deleting them never waits.
-function expiredRows(db: Database, now: Date): SQL {
-  const cutoff = new Date(
-    now.getTime() - LONGEST_WINDOW_MINUTES * MS_PER_MINUTE,
-  );
-  return inArray(
-    rateLimits.key,
-    db
-      .select({ key: rateLimits.key })
-      .from(rateLimits)
-      .where(lte(rateLimits.windowStartedAt, cutoff))
-      .limit(EXPIRED_ROWS_PER_COUNT)
-      .for("update", { skipLocked: true }),
-  );
+// The part of a statement that deletes up to EXPIRED_ROWS_PER_COUNT rows
+// whose windows have passed, skipping any another request holds, so that it
+// never waits. It leaves the statement's own keys, which the statement may be
+// starting new windows for.
+function expiredCounts(keys: readonly string[], now: Date): SQL {
+  return sql`
+    delete from ${rateLimits} where key = any(array(
+      select key from ${rateLimits}
+      where window_started_at <= ${passedStart(LONGEST_WINDOW_MINUTES, now)}
+        and key <> all(${sql.param(keys)}::text[])
+      limit ${EXPIRED_ROWS_PER_COUNT}
+      for update skip locked
+    ))
+  `;
 }
+
+// The part of a statement that deletes up to EXPIRED_ROWS_PER_COUNT sign-in
+// links that expired over an hour ago. Better Auth's own cleanup is off
+// (src/server/auth/better-auth.ts), as it deletes them all while someone
+// signs in.
+const EXPIRED_LINKS: SQL = sql`
+  delete from ${verifications} where id = any(array(
+    select id from ${verifications}
+    where expires_at < statement_timestamp() - interval '1 hour'
+    limit ${EXPIRED_ROWS_PER_COUNT}
+    for update skip locked
+  ))
+`;
 
 // Whether a request that has just been counted may go ahead.
 type LimitAnswer = "allowed" | "limited";
 
-// Whether the count under the key, as this transaction sees it, is within
-// the limit.
-function isWithin(key: string, limit: RateLimit): SQL {
-  return sql`exists (select 1 from ${rateLimits} "counted" where "counted"."key" = ${key} and "counted"."count" <= ${limit.requests})`;
+interface RequestCounts extends Record<string, unknown> {
+  readonly pair: number;
+  readonly client: number;
+  readonly address: number;
 }
 
 // Counts a request for a sign-in link to the address from the client, and
 // answers "allowed" when it is within every limit. Every request counts
 // against the address-and-client and the client limits; it counts against the
-// address's only when it is within those two. The same queries run whatever
-// the answer, so the time taken reveals nothing.
+// address's only when it is within those two. The same statement runs
+// whatever the answer, so the time taken reveals nothing. Each count selects
+// from the ones before it, so that every request takes their rows in one
+// order.
 async function countSignInLinkRequest(
   address: string,
   clientKey: string,
@@ -127,67 +147,72 @@ async function countSignInLinkRequest(
   const hmac = await addressHmac(address);
   const pairKey = addressAndClientKey(hmac, clientKey);
   const clientRowKey = clientKeyOf(clientKey);
-  const withinOthers = sql`case when ${isWithin(pairKey, ADDRESS_AND_CLIENT_LIMIT)} and ${isWithin(clientRowKey, CLIENT_LIMIT)} then 1 else 0 end`;
-  const byPair = counting(pairKey, ADDRESS_AND_CLIENT_LIMIT, { now });
-  const byClient = counting(clientRowKey, CLIENT_LIMIT, { now });
-  const byAddress = counting(addressKey(hmac), ADDRESS_LIMIT, {
+  const addressRowKey = addressKey(hmac);
+  const byPair = counted({
+    key: pairKey,
+    limit: ADDRESS_AND_CLIENT_LIMIT,
     now,
-    increment: withinOthers,
+    from: sql`(select) as request`,
   });
-  const counts = await writeTransaction(
-    "countSignInLinkRequest",
-    async (tx) => {
-      const [forPair] = await tx
-        .insert(rateLimits)
-        .values(byPair.values)
-        .onConflictDoUpdate({ target: rateLimits.key, set: byPair.set })
-        .returning({ count: rateLimits.count });
-      const [forClient] = await tx
-        .insert(rateLimits)
-        .values(byClient.values)
-        .onConflictDoUpdate({ target: rateLimits.key, set: byClient.set })
-        .returning({ count: rateLimits.count });
-      // Last of the counts, as it reads the two before it.
-      const [forAddress] = await tx
-        .insert(rateLimits)
-        .values(byAddress.values)
-        .onConflictDoUpdate({ target: rateLimits.key, set: byAddress.set })
-        .returning({ count: rateLimits.count });
-      await tx.delete(rateLimits).where(expiredRows(tx, now));
-      return { forPair, forClient, forAddress };
-    },
+  const byClient = counted({
+    key: clientRowKey,
+    limit: CLIENT_LIMIT,
+    now,
+    from: sql`by_pair`,
+  });
+  const byAddress = counted({
+    key: addressRowKey,
+    limit: ADDRESS_LIMIT,
+    now,
+    increment: sql`case when by_pair.count <= ${ADDRESS_AND_CLIENT_LIMIT.requests}
+      and by_client.count <= ${CLIENT_LIMIT.requests} then 1 else 0 end`,
+    from: sql`by_pair, by_client`,
+  });
+  const { rows } = await withAppErrors("countSignInLinkRequest", () =>
+    getDb().execute<RequestCounts>(sql`
+      with by_pair as (${byPair}),
+      by_client as (${byClient}),
+      by_address as (${byAddress}),
+      expired_counts as (${expiredCounts([pairKey, clientRowKey, addressRowKey], now)}),
+      expired_links as (${EXPIRED_LINKS})
+      select by_pair.count as pair, by_client.count as client,
+        by_address.count as address
+      from by_pair, by_client, by_address
+    `),
   );
+  const [counts] = rows;
   if (
-    (counts.forPair?.count ?? 0) <= ADDRESS_AND_CLIENT_LIMIT.requests &&
-    (counts.forClient?.count ?? 0) <= CLIENT_LIMIT.requests &&
-    (counts.forAddress?.count ?? 0) <= ADDRESS_LIMIT.requests
+    counts !== undefined &&
+    counts.pair <= ADDRESS_AND_CLIENT_LIMIT.requests &&
+    counts.client <= CLIENT_LIMIT.requests &&
+    counts.address <= ADDRESS_LIMIT.requests
   ) {
     return "allowed";
   }
   return "limited";
 }
 
-// Counts a quest invitation the inviter sends, inside tx, the transaction
-// that saves it, and answers "allowed" when it is within the inviter's limit.
-async function countGrimoireInvitation(
-  tx: Database,
+interface InvitationCounting {
+  // Counts an invitation for each row of `from`, one or none.
+  readonly counted: SQL;
+  readonly expired: SQL;
+  readonly limit: number;
+}
+
+// The parts of the statement that saves a quest invitation that count it
+// against its inviter's limit and delete expired counts.
+function invitationCounting(
   inviter: UserId,
   now: Date,
-): Promise<LimitAnswer> {
-  const byInviter = counting(`${INVITER_PREFIX}${inviter}`, INVITATION_LIMIT, {
-    now,
-  });
-  const [counted] = await tx
-    .insert(rateLimits)
-    .values(byInviter.values)
-    .onConflictDoUpdate({ target: rateLimits.key, set: byInviter.set })
-    .returning({ count: rateLimits.count });
-  await tx.delete(rateLimits).where(expiredRows(tx, now));
-  if ((counted?.count ?? 0) <= INVITATION_LIMIT.requests) {
-    return "allowed";
-  }
-  return "limited";
+  { increment, from }: Required<Pick<Counting, "increment" | "from">>,
+): InvitationCounting {
+  const key = `${INVITER_PREFIX}${inviter}`;
+  return {
+    counted: counted({ key, limit: INVITATION_LIMIT, now, increment, from }),
+    expired: expiredCounts([key], now),
+    limit: INVITATION_LIMIT.requests,
+  };
 }
 
 export type { LimitAnswer };
-export { countGrimoireInvitation, countSignInLinkRequest };
+export { countSignInLinkRequest, invitationCounting };

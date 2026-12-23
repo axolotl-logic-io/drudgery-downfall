@@ -58,11 +58,6 @@ function checkedOffOnDate(date: SQL<string>): SQL<boolean> {
 // Whether a list item counts as checked off now, by the database's clock.
 const CHECKED_OFF_NOW: SQL<boolean> = checkedOffOnDate(GRIMOIRE_TODAY);
 
-// Whether a list item counts as checked off at the instant now.
-function checkedOffAt(now: Date): SQL<boolean> {
-  return checkedOffOnDate(grimoireDateAt(databaseInstant(now)));
-}
-
 // Every list_items column, with checkedOff as it counts on some date.
 type TaskColumns = Omit<
   ReturnType<typeof getTableColumns<typeof tasks>>,
@@ -95,7 +90,6 @@ function checkedOffOn({
 
 export {
   CHECKED_OFF_NOW,
-  checkedOffAt,
   checkedOffOn,
   checkedOffOnDate,
   dateInTimeZone,

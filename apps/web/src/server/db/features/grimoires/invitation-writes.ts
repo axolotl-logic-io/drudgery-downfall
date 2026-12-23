@@ -6,11 +6,10 @@
 // acceptance link of its own, which works for INVITATION_LINK_LIFETIME_DAYS and
 // only once (src/server/db/features/grimoires/invitation-answers.ts).
 
-import { and, eq, exists, inArray, or } from "drizzle-orm";
+import { and, eq, type SQL, sql } from "drizzle-orm";
 import type { GrimoireId, UserId } from "@/domain/ids.ts";
 import { hashToken, newToken } from "@/server/auth/emailed-link.ts";
-import { countGrimoireInvitation } from "@/server/db/features/accounts/rate-limits.ts";
-import { findOrInviteAccount } from "@/server/db/features/accounts/users-writes.ts";
+import { invitationCounting } from "@/server/db/features/accounts/rate-limits.ts";
 import type { Transaction } from "@/server/db/shared/client.ts";
 import { lockGrimoires } from "@/server/db/shared/grimoire-write-lock.ts";
 import { grimoireOpenTo } from "@/server/db/shared/owner-scope.ts";
@@ -29,10 +28,14 @@ import {
 } from "@/server/email/shared/email-failure.ts";
 import { sendEmail } from "@/server/email/shared/send-email.ts";
 import { logEmailFailure } from "@/server/infrastructure/errors/error-log.ts";
-import { INVITATION_LINK_LIFETIME_DAYS } from "@/shared/constants/grimoires.ts";
+import {
+  INVITATION_LINK_LIFETIME_DAYS,
+  INVITATIONS_PER_HOUR,
+} from "@/shared/constants/grimoires.ts";
 import { SIGN_IN_LINK_PATH } from "@/shared/constants/routes.ts";
 import { displayName } from "@/shared/rules/accounts/display-name.ts";
 import { normalizeEmail } from "@/shared/text/accounts/email.ts";
+import { parseUserId } from "@/shared/text/ids.ts";
 
 const MS_PER_DAY = 86_400_000;
 
@@ -49,121 +52,137 @@ type InviteResult =
   | { readonly kind: "invited" | "unsent" | "in-quest" }
   | { readonly kind: "limited" | "not-found" };
 
-// What inviteToGrimoire's transaction saved: a pending invitation with its
-// new link, ready to email, or an answer with nothing to send.
-type SavedInvitation =
-  | {
-      readonly kind: "pending";
-      readonly inviteeId: UserId;
-      readonly grimoireName: string;
-      readonly invitedBy: string;
-      // The owner's display name when someone else invites.
-      readonly owner: string | undefined;
-      // Whether the invitee's account is an invited one, not signed up.
-      readonly invitedAccount: boolean;
-      readonly token: string;
-      readonly tokenHash: string;
-    }
-  | { readonly kind: "in-quest" | "limited" };
-
-// The locked quest as inviter sees it, with whether the normalized address is
-// already the account of its owner or of one of its members. Looks the address
-// up without creating an account for it. Undefined when the quest isn't open
-// to inviter.
-async function readQuestFor(
-  tx: Transaction,
-  inviter: UserId,
-  questId: GrimoireId,
-  email: string,
-): Promise<
-  | {
-      readonly name: string;
-      readonly ownerId: string;
-      readonly person: string | null;
-    }
-  | undefined
-> {
-  const membership = tx
-    .select({ userId: grimoireMembers.userId })
-    .from(grimoireMembers)
-    .where(
-      and(
-        eq(grimoireMembers.questId, quests.id),
-        eq(grimoireMembers.userId, users.id),
-      ),
-    );
-  const [quest] = await tx
-    .select({ name: quests.name, ownerId: quests.userId, person: users.id })
-    .from(quests)
-    .leftJoin(
-      users,
-      and(
-        eq(users.email, email),
-        or(eq(users.id, quests.userId), exists(membership)),
-      ),
-    )
-    .where(and(eq(quests.id, questId), grimoireOpenTo(inviter)));
-  return quest;
+// The parts of saveInvitation's answer. Null accounts belong to an invitation
+// that wasn't saved.
+interface InvitationRow extends Record<string, unknown> {
+  readonly name: string;
+  readonly inQuest: boolean;
+  // The inviter's invitations this hour, null when this one isn't counted.
+  readonly count: number | null;
+  readonly inviteeId: string | null;
+  readonly inviteeState: string | null;
+  readonly inviterName: string | null;
+  readonly inviterEmail: string;
+  // Null when the owner invites.
+  readonly ownerName: string | null;
+  readonly ownerEmail: string | null;
 }
 
-// The people on an invitation, read together within the transaction.
-async function invitationAccounts(
-  tx: Transaction,
-  ids: {
-    readonly inviter: UserId;
-    readonly owner: typeof users.$inferSelect.id;
-    readonly invitee: UserId;
-  },
-): Promise<{
-  readonly invitedBy: string;
-  readonly owner: string | undefined;
-  readonly invitedAccount: boolean;
-}> {
-  const rows = await tx
-    .select({
-      id: users.id,
-      name: users.name,
-      email: users.email,
-      accountState: users.accountState,
-    })
-    .from(users)
-    .where(inArray(users.id, [ids.inviter, ids.owner, ids.invitee]));
-  const byId = new Map(rows.map((row) => [row.id, row]));
-  const inviter = byId.get(ids.inviter);
-  const invitee = byId.get(ids.invitee);
-  let ownerName: string | undefined;
-  if (ids.owner !== ids.inviter) {
-    const owner = byId.get(ids.owner);
-    ownerName = displayName(owner?.name ?? null, owner?.email ?? "");
-  }
-  return {
-    invitedBy: displayName(inviter?.name ?? null, inviter?.email ?? ""),
-    owner: ownerName,
-    invitedAccount: invitee?.accountState === "invited",
-  };
+interface Invitation {
+  readonly questId: GrimoireId;
+  readonly inviter: UserId;
+  // Normalized.
+  readonly email: string;
+  readonly tokenHash: string;
+  readonly now: Date;
 }
 
-// Creates or replaces the pending invitation and its acceptance link.
-async function savePendingInvitation(
+// Saves the invitation with its acceptance link, in one statement, as far as
+// its rules allow. An address that is already the owner's or a member's saves
+// nothing and counts nothing. An invitation over the inviter's limit is
+// counted, and saves nothing else. Otherwise the address's account, invited
+// if it has none, gets the invitation, new or replaced. Undefined when the
+// quest, which tx has locked, isn't open to the inviter.
+//
+// The statement can't see an account that another request made for the address
+// after it began, so it then saves no invitation. An existing account is never
+// updated to find it.
+async function saveInvitation(
   tx: Transaction,
-  invitation: {
-    readonly questId: GrimoireId;
-    readonly inviteeId: UserId;
-    readonly inviterId: UserId;
-  },
-  tokenHash: string,
-  now: Date,
-): Promise<void> {
+  { questId, inviter, email, tokenHash, now }: Invitation,
+  increment: SQL,
+): Promise<InvitationRow | undefined> {
+  const counting = invitationCounting(inviter, now, {
+    increment,
+    from: sql`quest where not in_quest`,
+  });
   const linkExpiresAt = new Date(
     now.getTime() + INVITATION_LINK_LIFETIME_DAYS * MS_PER_DAY,
   );
-  await tx
-    .insert(grimoireInvitations)
-    .values({ ...invitation, tokenHash, linkExpiresAt })
-    .onConflictDoUpdate({
-      target: [grimoireInvitations.questId, grimoireInvitations.inviteeId],
-      set: { tokenHash, linkExpiresAt, inviterId: invitation.inviterId },
-    });
+  const { rows } = await tx.execute<InvitationRow>(sql`
+    with existing as (
+      select id, account_state from ${users} where email = ${email}
+    ),
+    quest as (
+      select ${quests.id}, ${quests.name}, ${quests.userId} as owner_id,
+        exists (
+          select from existing
+          where existing.id = ${quests.userId} or existing.id in (
+            select user_id from ${grimoireMembers} where quest_id = ${quests.id}
+          )
+        ) as in_quest
+      from ${quests}
+      where ${and(eq(quests.id, questId), grimoireOpenTo(inviter))}
+    ),
+    counted as (${counting.counted}),
+    created as (
+      insert into ${users} (email, account_state)
+      select ${email}, 'invited' from counted
+      where count <= ${counting.limit} and not exists (select from existing)
+      on conflict (email) do nothing
+      returning id, account_state
+    ),
+    invitee as (
+      select existing.* from existing, counted
+      where count <= ${counting.limit}
+      union all select * from created
+    ),
+    invitation as (
+      insert into ${grimoireInvitations}
+        (quest_id, invitee_id, inviter_id, token_hash, link_expires_at)
+      select quest.id, invitee.id, ${inviter}::uuid, ${tokenHash},
+        ${linkExpiresAt.toISOString()}::timestamptz
+      from quest, invitee
+      on conflict (quest_id, invitee_id) do update set
+        token_hash = excluded.token_hash,
+        link_expires_at = excluded.link_expires_at,
+        inviter_id = excluded.inviter_id
+      returning invitee_id
+    ),
+    expired_counts as (${counting.expired})
+    select quest.name, quest.in_quest as "inQuest", counted.count,
+      invitation.invitee_id as "inviteeId",
+      invitee.account_state as "inviteeState",
+      inviter.name as "inviterName", inviter.email as "inviterEmail",
+      owner.name as "ownerName", owner.email as "ownerEmail"
+    from quest
+    join ${users} as inviter on inviter.id = ${inviter}
+    left join ${users} as owner
+      on owner.id = quest.owner_id and owner.id <> inviter.id
+    left join counted on true
+    left join invitation on true
+    left join invitee on invitee.id = invitation.invitee_id
+  `);
+  return rows[0];
+}
+
+// Locks the quest and saves the invitation. When another request makes the
+// address's account at the same time, this tries once more, without counting
+// the invitation again, and then finds the account. "missing" when the quest
+// isn't open to the inviter.
+function lockAndSaveInvitation(
+  invitation: Invitation,
+): Promise<InvitationRow | "missing"> {
+  return writeTransaction("invite to quest", async (tx) => {
+    const { inviter, questId } = invitation;
+    if ((await lockGrimoires(tx, inviter, [questId])) === "missing") {
+      return "missing";
+    }
+    const saved = await saveInvitation(tx, invitation, sql`1`);
+    if (saved?.inviteeId !== null || !isAllowed(saved)) {
+      return saved ?? "missing";
+    }
+    const retried = await saveInvitation(tx, invitation, sql`0`);
+    if (retried?.inviteeId === null && isAllowed(retried)) {
+      throw new Error("An invited account was not saved");
+    }
+    return retried ?? "missing";
+  });
+}
+
+// Whether the invitation was counted and is within the inviter's limit.
+function isAllowed({ count }: InvitationRow): boolean {
+  return count !== null && count <= INVITATIONS_PER_HOUR;
 }
 
 // What to log an unsent invitation email as.
@@ -189,68 +208,42 @@ async function inviteToGrimoire(
 ): Promise<InviteResult> {
   const { questId, origin } = request;
   const email = normalizeEmail(request.email);
-  const saved = await writeTransaction(
-    "invite to quest",
-    async (tx): Promise<SavedInvitation | "missing"> => {
-      if ((await lockGrimoires(tx, inviter, [questId])) === "missing") {
-        return "missing";
-      }
-      const quest = await readQuestFor(tx, inviter, questId, email);
-      if (quest === undefined) {
-        return "missing";
-      }
-      if (quest.person !== null) {
-        return { kind: "in-quest" };
-      }
-      // Only an invitation that would go out counts against the limit.
-      if ((await countGrimoireInvitation(tx, inviter, now)) === "limited") {
-        return { kind: "limited" };
-      }
-      const inviteeId = await findOrInviteAccount(tx, email);
-      const token = newToken();
-      const [tokenHash, accounts] = await Promise.all([
-        hashToken(token),
-        invitationAccounts(tx, {
-          inviter,
-          owner: quest.ownerId,
-          invitee: inviteeId,
-        }),
-      ]);
-      await savePendingInvitation(
-        tx,
-        { questId, inviteeId, inviterId: inviter },
-        tokenHash,
-        now,
-      );
-      return {
-        kind: "pending",
-        inviteeId,
-        grimoireName: quest.name,
-        ...accounts,
-        token,
-        tokenHash,
-      };
-    },
-  );
+  const token = newToken();
+  const tokenHash = await hashToken(token);
+  const saved = await lockAndSaveInvitation({
+    questId,
+    inviter,
+    email,
+    tokenHash,
+    now,
+  });
   if (saved === "missing") {
     return { kind: "not-found" };
   }
-  if (saved.kind !== "pending") {
-    return saved;
+  if (saved.inQuest) {
+    return { kind: "in-quest" };
   }
-  expireReads({ accounts: [saved.inviteeId], quests: [questId] });
+  const inviteeId = parseUserId(saved.inviteeId ?? "");
+  if (inviteeId === undefined) {
+    return { kind: "limited" };
+  }
+  expireReads({ accounts: [inviteeId], quests: [questId] });
+  let owner: string | undefined;
+  if (saved.ownerEmail !== null) {
+    owner = displayName(saved.ownerName, saved.ownerEmail);
+  }
   const url = new URL(SIGN_IN_LINK_PATH, origin);
-  url.searchParams.set("token", saved.token);
+  url.searchParams.set("token", token);
   try {
     await sendEmail(
       grimoireInvitationEmail({
         to: email,
         url: url.href,
-        grimoireName: saved.grimoireName,
-        invitedBy: saved.invitedBy,
-        owner: saved.owner,
-        invitedAccount: saved.invitedAccount,
-        idempotencyKey: `quest-invitation/${saved.tokenHash}`,
+        grimoireName: saved.name,
+        invitedBy: displayName(saved.inviterName, saved.inviterEmail),
+        owner,
+        invitedAccount: saved.inviteeState === "invited",
+        idempotencyKey: `quest-invitation/${tokenHash}`,
       }),
     );
   } catch (error) {

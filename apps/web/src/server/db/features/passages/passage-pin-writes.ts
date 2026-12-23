@@ -1,5 +1,5 @@
 // Which lists a quest pins and how they are arranged on its Overview.
-import { and, asc, desc, eq, isNotNull } from "drizzle-orm";
+import { and, asc, eq, inArray, sql } from "drizzle-orm";
 import type { GrimoireId, UserId } from "@/domain/ids.ts";
 import { PASSAGE_ID, type PassageId } from "@/domain/passages/passage.ts";
 import type {
@@ -7,7 +7,10 @@ import type {
   PinEdge,
 } from "@/domain/passages/passage-pin-layout.ts";
 import type { Transaction } from "@/server/db/shared/client.ts";
-import { lockGrimoires } from "@/server/db/shared/grimoire-write-lock.ts";
+import {
+  lockedGrimoires,
+  lockGrimoires,
+} from "@/server/db/shared/grimoire-write-lock.ts";
 import { integersById } from "@/server/db/shared/integers-by-id.ts";
 import { passageOpenTo } from "@/server/db/shared/owner-scope.ts";
 import { expireReads } from "@/server/db/shared/read-cache.ts";
@@ -15,70 +18,16 @@ import { writeTransaction } from "@/server/db/shared/write-transaction.ts";
 import { passages } from "@/server/db/tables/passages.ts";
 import { withPinChange } from "@/shared/rules/passages/passage-pin-layout.ts";
 
-// The next list position in a locked quest. Its first list starts pinned.
-async function arrivingPassagePlacement(
-  tx: Transaction,
-  questId: GrimoireId,
-): Promise<{ readonly position: number; readonly pinnedPosition: 0 | null }> {
-  const [last] = await tx
-    .select({ position: passages.position })
-    .from(passages)
-    .where(eq(passages.questId, questId))
-    .orderBy(desc(passages.position))
-    .limit(1);
-  if (last === undefined) {
-    return { position: 0, pinnedPosition: 0 };
-  }
-  return { position: last.position + 1, pinnedPosition: null };
-}
+type PinOutcome = "saved" | "unchanged" | "missing";
 
-interface GrimoirePassages {
-  readonly ids: ReadonlySet<PassageId>;
-  // The pinned lists, in order.
-  readonly pins: readonly PassagePin[];
-  // The place after the last pinned list.
-  readonly nextPinnedPosition: number;
-}
-
-// Runs change on the quest's lists once the quest is locked against other
-// pin changes, and expires the quest's reads when it changed them.
-// "missing" when the quest isn't open to user.
+// Runs a pin change in a transaction, and expires the quest's reads when it
+// changed the quest's lists.
 async function changePins(
   name: string,
-  user: UserId,
   questId: GrimoireId,
-  change: (
-    tx: Transaction,
-    lists: GrimoirePassages,
-  ) => Promise<"saved" | "unchanged" | "missing">,
-): Promise<"saved" | "unchanged" | "missing"> {
-  const outcome = await writeTransaction(name, async (tx) => {
-    if ((await lockGrimoires(tx, user, [questId])) === "missing") {
-      return "missing";
-    }
-    const rows = await tx
-      .select({
-        id: passages.id,
-        pinnedPosition: passages.pinnedPosition,
-        row: passages.pinnedRow,
-      })
-      .from(passages)
-      .where(and(eq(passages.questId, questId), passageOpenTo(user)))
-      .orderBy(asc(passages.pinnedPosition), asc(passages.position));
-    const ids = new Set<PassageId>();
-    const pins: PassagePin[] = [];
-    let nextPinnedPosition = 0;
-    for (const { id: saved, pinnedPosition, row } of rows) {
-      const id = PASSAGE_ID.parse(saved);
-      ids.add(id);
-      if (pinnedPosition === null) {
-        continue;
-      }
-      pins.push({ id, row });
-      nextPinnedPosition = pinnedPosition + 1;
-    }
-    return await change(tx, { ids, pins, nextPinnedPosition });
-  });
+  change: (tx: Transaction) => Promise<PinOutcome>,
+): Promise<PinOutcome> {
+  const outcome = await writeTransaction(name, change);
   if (outcome === "saved") {
     expireReads({ quests: [questId] });
   }
@@ -93,24 +42,87 @@ function pinPassage(
   questId: GrimoireId,
   listId: PassageId,
   shouldPin: boolean,
-): Promise<"saved" | "unchanged" | "missing"> {
-  return changePins("pinList", user, questId, async (tx, lists) => {
-    if (!lists.ids.has(listId)) {
+): Promise<PinOutcome> {
+  return changePins("pinList", questId, async (tx) => {
+    if ((await lockGrimoires(tx, user, [questId])) === "missing") {
       return "missing";
     }
-    if (lists.pins.some(({ id }) => id === listId) === shouldPin) {
-      return "unchanged";
-    }
-    let pinnedPosition: number | null = null;
+    let pinnedPosition = sql`null`;
     if (shouldPin) {
-      pinnedPosition = lists.nextPinnedPosition;
+      // The quest's lock keeps another pin from taking this place.
+      pinnedPosition = sql`(
+        select coalesce(max(pinned_position), -1) + 1
+        from lists where quest_id = ${questId}
+      )`;
     }
-    await tx
-      .update(passages)
-      .set({ pinnedPosition, pinnedRow: null })
-      .where(and(eq(passages.questId, questId), eq(passages.id, listId)));
-    return "saved";
+    const found = tx
+      .select({ id: passages.id, pinnedPosition: passages.pinnedPosition })
+      .from(passages)
+      .where(
+        and(
+          eq(passages.questId, questId),
+          eq(passages.id, listId),
+          passageOpenTo(user),
+        ),
+      );
+    const { rows } = await tx.execute<{ saved: boolean }>(sql`
+      with list as (${found}),
+      saved as (
+        update lists set pinned_position = ${pinnedPosition}, pinned_row = null
+        where id = (
+          select id from list
+          where (pinned_position is not null) <> ${shouldPin}::boolean
+        )
+        returning id
+      )
+      select exists (select from saved) as saved from list
+    `);
+    const [row] = rows;
+    if (row === undefined) {
+      return "missing";
+    }
+    if (row.saved) {
+      return "saved";
+    }
+    return "unchanged";
   });
+}
+
+// Locks the account, the quest and its lists, and answers its pinned lists
+// in order. Empty when the quest isn't open to user.
+async function lockPins(
+  tx: Transaction,
+  user: UserId,
+  questId: GrimoireId,
+): Promise<readonly PassagePin[]> {
+  const quest = lockedGrimoires(tx, user, [questId]);
+  // Every list is locked, not only the pinned ones, because another write
+  // can pin one while this one waits.
+  const rows = await tx
+    .with(quest)
+    .select({
+      id: passages.id,
+      position: passages.position,
+      pinnedPosition: passages.pinnedPosition,
+      row: passages.pinnedRow,
+    })
+    .from(passages)
+    .where(sql`${passages.questId} = any(array(select id from ${quest}))`)
+    .orderBy(asc(passages.id))
+    .for("no key update", { of: passages });
+  return rows
+    .flatMap(({ id, position, pinnedPosition, row }) => {
+      if (pinnedPosition === null) {
+        return [];
+      }
+      return [{ id: PASSAGE_ID.parse(id), position, pinnedPosition, row }];
+    })
+    .toSorted(
+      (one, other) =>
+        one.pinnedPosition - other.pinnedPosition ||
+        one.position - other.position,
+    )
+    .map(({ id, row }) => ({ id, row }));
 }
 
 // Places a pinned list at an edge of the target, or, without an edge,
@@ -127,10 +139,14 @@ function placePinnedPassage(
     readonly target?: PassageId | undefined;
     readonly edge?: PinEdge | undefined;
   },
-): Promise<"saved" | "unchanged" | "missing"> {
-  return changePins("placePinnedList", user, questId, async (tx, { pins }) => {
-    const ids = new Set(pins.map(({ id }) => id));
-    if (!ids.has(listId) || (target !== undefined && !ids.has(target))) {
+): Promise<PinOutcome> {
+  return changePins("placePinnedList", questId, async (tx) => {
+    const pins = await lockPins(tx, user, questId);
+    const ids = pins.map(({ id }) => id);
+    if (
+      !ids.includes(listId) ||
+      (target !== undefined && !ids.includes(target))
+    ) {
       return "missing";
     }
     const arranged = withPinChange(pins, {
@@ -139,10 +155,22 @@ function placePinnedPassage(
       target,
       edge,
     });
+    const open = and(
+      eq(passages.questId, questId),
+      inArray(passages.id, ids),
+      passageOpenTo(user),
+    );
     if (arranged === pins) {
+      const still = await tx
+        .select({ id: passages.id })
+        .from(passages)
+        .where(open);
+      if (still.length === 0) {
+        return "missing";
+      }
       return "unchanged";
     }
-    await tx
+    const saved = await tx
       .update(passages)
       .set({
         pinnedPosition: integersById(
@@ -154,11 +182,13 @@ function placePinnedPassage(
           arranged.map(({ id, row }) => [id, row]),
         ),
       })
-      .where(
-        and(eq(passages.questId, questId), isNotNull(passages.pinnedPosition)),
-      );
+      .where(open)
+      .returning({ id: passages.id });
+    if (saved.length === 0) {
+      return "missing";
+    }
     return "saved";
   });
 }
 
-export { arrivingPassagePlacement, pinPassage, placePinnedPassage };
+export { pinPassage, placePinnedPassage };

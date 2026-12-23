@@ -2,7 +2,6 @@ import { eq, type SQL, type SQLWrapper, sql } from "drizzle-orm";
 import { WORDS_PER_EXPERIENCE } from "@/data/experience.ts";
 import type { NodeId } from "@/domain/essays/outline.ts";
 import type { EssayWrite } from "@/server/db/features/essays/essay-scope.ts";
-import { DELTA } from "@/server/db/features/essays/essay-word-reads.ts";
 import { databaseInstant } from "@/server/db/shared/database-clock.ts";
 import { dateInTimeZone } from "@/server/db/shared/grimoire-today.ts";
 import { essayWordChanges } from "@/server/db/tables/essays.ts";
@@ -14,6 +13,8 @@ interface WordChange {
   readonly wordsBefore: number;
   readonly wordsAfter: number;
 }
+
+const DELTA: SQL = sql`${essayWordChanges.wordsAfter} - ${essayWordChanges.wordsBefore}`;
 
 type ChangeKind = (typeof essayWordChanges.$inferInsert)["kind"];
 
@@ -62,10 +63,9 @@ function writingEvents(
   )`;
 }
 
-// The queries that record the changes, for saveTogether under the essay
-// lock. A split, join or restored branch has many rows but only one effect
-// on the day's high point. Restoring prose changes the count without earning
-// an event.
+// The queries that record the changes, to save under the essay lock. A split,
+// join or restored branch has many rows but only one effect on the day's high
+// point. Restoring prose changes the count without earning an event.
 function wordWrites(
   write: EssayWrite,
   kind: ChangeKind,

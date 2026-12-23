@@ -8,6 +8,7 @@ import { readSignInLink } from "@/server/db/features/accounts/sign-in-link-reads
 import { getGrimoire } from "@/server/db/features/grimoires/grimoire-reads.ts";
 import { SIGN_IN_LINK_PATH } from "@/shared/constants/routes.ts";
 import { testData } from "../../support/test-database/data-test-kit.ts";
+import { statementsOf } from "../../support/test-database/statement-test-kit.ts";
 import { testUser } from "../../support/test-database/user-test-kit.ts";
 import { expectRedirect } from "../test-database/navigation-test-kit.ts";
 import { doesWriteExpireRead } from "../test-database/read-cache-test-kit.ts";
@@ -33,6 +34,26 @@ describe("sign in links", () => {
     await expect(
       readSignInLink(token, new Date(after + LIFETIME_MS)),
     ).resolves.toBeUndefined();
+  });
+
+  test("a link's page sends as many queries for an address without an account as for one with an account", async () => {
+    const user = await testUser();
+    async function countFor(email: string): Promise<number> {
+      const token = await emailedLoginToken({ ...user, email });
+      const statements = await statementsOf(async () => {
+        await expect(readSignInLink(token, new Date())).resolves.toStrictEqual({
+          needsName: email !== user.email,
+        });
+      });
+      return statements.length;
+    }
+
+    const counts = [
+      await countFor(user.email),
+      await countFor(`new-${user.email}`),
+    ];
+
+    expect(counts).toStrictEqual([1, 1]);
   });
 
   test("use_case_sign_in_link_reused: a sign-in link signs in once", async () => {

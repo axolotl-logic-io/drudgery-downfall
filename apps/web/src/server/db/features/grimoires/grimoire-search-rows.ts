@@ -1,5 +1,14 @@
 // The statement that a search across the user's grimoires sends.
-import { and, eq, inArray, or, type SQL, sql } from "drizzle-orm";
+import {
+  and,
+  eq,
+  getTableColumns,
+  inArray,
+  or,
+  type SQL,
+  sql,
+} from "drizzle-orm";
+import { alias } from "drizzle-orm/pg-core";
 import type { GrimoireStatus } from "@/domain/grimoires/grimoire-status.ts";
 import type { UserId } from "@/domain/ids.ts";
 import { LIST_PASSAGE_KIND } from "@/domain/passages/passage.ts";
@@ -9,13 +18,14 @@ import {
   SHARING_COLUMNS,
   type SharingRow,
 } from "@/server/db/features/grimoires/grimoire-sharing.ts";
+import { pendingColumn } from "@/server/db/features/grimoires/pending-invitation-reads.ts";
 import { totalsColumns } from "@/server/db/features/tallies/tally-reads.ts";
 import { getDb } from "@/server/db/shared/client.ts";
 import { databaseInstant } from "@/server/db/shared/database-clock.ts";
 import { secondsToMidnight } from "@/server/db/shared/grimoire-read-cache.ts";
 import {
+  checkedOffOnDate,
   dateInTimeZone,
-  TASK_COLUMNS,
 } from "@/server/db/shared/grimoire-today.ts";
 import {
   grimoireOpenTo,
@@ -30,31 +40,38 @@ import { TALLY_DAYS } from "@/shared/constants/tallies.ts";
 // The most passages found by name, and the most tasks found by text.
 const MAX_MATCHES = 200;
 
+interface SearchGrimoire extends SharingRow {
+  readonly id: string;
+  readonly name: string;
+  readonly life: boolean;
+  readonly status: GrimoireStatus;
+  readonly createdAt: Date;
+  readonly nextTaskNumber: number;
+  readonly lastActive: Date;
+  readonly now: Date;
+  readonly today: string;
+  readonly secondsLeft: number;
+}
+
 interface SearchRow {
-  readonly quest: SharingRow & {
-    readonly id: string;
-    readonly name: string;
-    readonly life: boolean;
-    readonly status: GrimoireStatus;
-    readonly createdAt: Date;
-    readonly nextTaskNumber: number;
-    readonly lastActive: Date;
-    readonly now: Date;
-    readonly today: string;
-    readonly secondsLeft: number;
-  };
+  // Null in the only row of a user with no open quest.
+  readonly quest: SearchGrimoire | null;
   readonly list: typeof passages.$inferSelect | null;
   readonly isNamed: boolean | null;
   readonly task: typeof tasks.$inferSelect | null;
   readonly isFound: boolean | null;
-  // A tally's totals, as totalsColumns gives them.
+  // A tally's totals, as totalsColumns gives them, or null without any.
   readonly days: unknown;
   readonly sum: string | null;
+  // The user's invitations, as pendingColumn gives them.
+  readonly pending: unknown;
 }
 
 // A row for each quest open to the user, by each of its passages that holds
 // tasks or whose name matches, by each task of a passage with a matching task.
-// The passages without a match are those that a task can move to.
+// The passages without a match are those that a task can move to. The rows
+// start from the reader, so a user with no open quest still gets one row, with
+// their invitations.
 async function readSearchRows(
   user: UserId,
   search: string,
@@ -106,24 +123,35 @@ async function readSearchRows(
       )
       .limit(MAX_MATCHES),
   );
-  const today: SQL = sql`${open.today}`;
+  const today: SQL<string> = sql<string>`${open.today}`;
   const { days, sum } = totalsColumns(
     sql`${today} - ${TALLY_DAYS - 1}::int`,
     today,
   );
-  const totals = db
-    .select({ days: days.as("days"), sum: sum.as("sum") })
-    .from(tallyDays)
-    .where(
-      and(
-        eq(passages.type, "tally"),
-        eq(tallyDays.listItemId, tasks.id),
-        tallyDayOpenTo(user),
-      ),
-    )
-    .as("totals");
+  // One row for each tally of a found list that has a total on some date.
+  const totals = db.$with("totals").as(
+    db
+      .select({
+        tallyId: tallyDays.listItemId,
+        days: days.as("days"),
+        sum: sum.as("sum"),
+      })
+      .from(tallyDays)
+      .innerJoin(tasks, eq(tasks.id, tallyDays.listItemId))
+      .innerJoin(passages, eq(passages.id, tasks.listId))
+      .innerJoin(open, eq(open.id, tallyDays.questId))
+      .where(
+        and(
+          eq(passages.type, "tally"),
+          inArray(tasks.listId, db.select({ id: found.listId }).from(found)),
+          tallyDayOpenTo(user),
+        ),
+      )
+      .groupBy(tallyDays.listItemId),
+  );
+  const readers = alias(users, "readers");
   return await db
-    .with(open, found)
+    .with(open, found, totals)
     .select({
       quest: {
         id: open.id,
@@ -142,12 +170,17 @@ async function readSearchRows(
       },
       list: passages,
       isNamed: sql<boolean | null>`${containsText(passages.name, search)}`,
-      task: TASK_COLUMNS,
+      task: {
+        ...getTableColumns(tasks),
+        checkedOff: checkedOffOnDate(today).mapWith(Boolean),
+      },
       isFound: sql<boolean>`${inArray(tasks.id, db.select({ id: found.id }).from(found))}`,
       days: totals.days,
       sum: totals.sum,
+      pending: pendingColumn(user),
     })
-    .from(open)
+    .from(readers)
+    .leftJoin(open, sql`true`)
     .leftJoin(
       passages,
       and(
@@ -165,7 +198,8 @@ async function readSearchRows(
         inArray(tasks.listId, db.select({ id: found.listId }).from(found)),
       ),
     )
-    .leftJoinLateral(totals, sql`true`)
+    .leftJoin(totals, eq(totals.tallyId, tasks.id))
+    .where(eq(readers.id, user))
     .orderBy(
       open.createdAt,
       open.id,
@@ -175,5 +209,5 @@ async function readSearchRows(
     );
 }
 
-export type { SearchRow };
+export type { SearchGrimoire, SearchRow };
 export { MAX_MATCHES, readSearchRows };

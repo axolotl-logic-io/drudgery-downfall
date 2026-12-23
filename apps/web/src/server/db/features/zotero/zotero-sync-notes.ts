@@ -1,26 +1,31 @@
-// What finishing a sync does to the notes on a Zotero List passage's
+// What finishing a sync makes of the notes on a Zotero List passage's
 // references: they become the notes Zotero has, and an edit made here while
 // the sync ran keeps waiting.
 
-import { and, eq, inArray, sql } from "drizzle-orm";
-import type { UserId } from "@/domain/ids.ts";
+import type { LockedNote } from "@/server/db/features/zotero/zotero-sync-locks.ts";
 import {
   editAfterSync,
   type StartNote,
   type SyncEnd,
   type SyncStart,
 } from "@/server/db/features/zotero/zotero-sync-state.ts";
+import type { SyncedNoteValues } from "@/server/db/features/zotero/zotero-synced-rows.ts";
 import {
   type ObservedNote,
   positionNotes,
   readNoteValues,
 } from "@/server/db/features/zotero/zotero-synced-values.ts";
-import type { Transaction } from "@/server/db/shared/client.ts";
-import { zoteroNoteOwnedBy } from "@/server/db/shared/owner-scope.ts";
-import { zoteroNotes } from "@/server/db/tables/zotero.ts";
 
-type NoteRow = typeof zoteroNotes.$inferSelect;
-type NoteValues = typeof zoteroNotes.$inferInsert;
+// How a sync leaves the notes.
+interface NoteChanges {
+  // The ids of the notes that go.
+  readonly dropped: readonly string[];
+  readonly written: readonly SyncedNoteValues[];
+  readonly waiting: number;
+  // Whether the sync read every note, so that a note on an item that left
+  // the collection goes.
+  readonly isComplete: boolean;
+}
 
 // A note Zotero has once the sync is over, with the id of the row the sync
 // sent it from, if it did, and its place when the sync read every note.
@@ -30,7 +35,7 @@ interface NoteFound extends ObservedNote {
 }
 
 // What a sync changes about a note that the list has already.
-const SYNCED_FIELDS: readonly (keyof NoteRow)[] = [
+const SYNCED_FIELDS: readonly (keyof LockedNote)[] = [
   "itemKey",
   "noteKey",
   "version",
@@ -73,10 +78,10 @@ function notesFound(
 
 // The list's note as Zotero has it, with the edit that still waits.
 function mergedNote(
-  row: NoteRow,
+  row: LockedNote,
   start: StartNote | undefined,
   { sentId, position = row.position, ...values }: NoteFound,
-): NoteRow {
+): LockedNote {
   let edit = row.pending;
   let known: string | undefined = row.text;
   let sentRevision: number | undefined;
@@ -99,11 +104,11 @@ function mergedNote(
 // goes. Only a complete read, which gives membership, shows that Zotero has
 // no such note.
 function unfoundNote(
-  row: NoteRow,
+  row: LockedNote,
   start: StartNote | undefined,
   end: SyncEnd,
   membership: ReadonlySet<string> | undefined,
-): NoteRow | undefined {
+): LockedNote | undefined {
   const hasNewRevision = row.revision !== start?.revision;
   if (end.gone.has(row.id) && !hasNewRevision) {
     return undefined;
@@ -130,20 +135,12 @@ function unfoundNote(
   return undefined;
 }
 
-// Merges what the sync found and did into the list's notes, and answers how
-// many still wait. The caller holds the list and its references.
-async function applyNotes(
-  tx: Transaction,
-  owner: UserId,
+// Merges what the sync found and did into the list's notes.
+function mergeNotes(
   start: SyncStart,
   end: SyncEnd,
-): Promise<number> {
-  const { questId, listId } = start;
-  const rows = await tx
-    .select()
-    .from(zoteroNotes)
-    .where(and(eq(zoteroNotes.listId, listId), zoteroNoteOwnedBy(owner)))
-    .for("update");
+  rows: readonly LockedNote[],
+): NoteChanges {
   const rowById = new Map(rows.map((row) => [row.id, row]));
   const rowByKey = new Map(rows.map((row) => [row.noteKey, row]));
   const started = new Map(start.notes.map((note) => [note.id, note]));
@@ -152,8 +149,8 @@ async function applyNotes(
     membership = new Set(end.items.map(({ key }) => key));
   }
 
-  const merged = new Map<string, NoteRow | undefined>();
-  const added: NoteValues[] = [];
+  const merged = new Map<string, LockedNote | undefined>();
+  const added: SyncedNoteValues[] = [];
   for (const note of notesFound(started, end, membership)) {
     let row = rowByKey.get(note.noteKey);
     if (note.sentId !== undefined) {
@@ -163,11 +160,11 @@ async function applyNotes(
       merged.set(row.id, mergedNote(row, started.get(row.id), note));
     } else if (note.position !== undefined) {
       const { sentId: _sentId, position, ...values } = note;
-      added.push({ ...values, position, questId, listId });
+      added.push({ ...values, position });
     }
   }
   const dropped: string[] = [];
-  const changed: NoteRow[] = [];
+  const changed: LockedNote[] = [];
   let waiting = 0;
   for (const row of rows) {
     let after = merged.get(row.id);
@@ -185,33 +182,13 @@ async function applyNotes(
     }
   }
 
-  // The dropped notes first: a note's Zotero key is unique in its list.
-  if (dropped.length > 0) {
-    await tx
-      .delete(zoteroNotes)
-      .where(and(inArray(zoteroNotes.id, dropped), zoteroNoteOwnedBy(owner)));
-  }
-  const written: NoteValues[] = [...changed, ...added];
-  if (written.length > 0) {
-    await tx
-      .insert(zoteroNotes)
-      .values(written)
-      .onConflictDoUpdate({
-        target: zoteroNotes.id,
-        set: {
-          itemKey: sql`excluded.item_key`,
-          noteKey: sql`excluded.note_key`,
-          version: sql`excluded.version`,
-          position: sql`excluded.position`,
-          text: sql`excluded.text`,
-          plain: sql`excluded.plain`,
-          pending: sql`excluded.pending`,
-          writtenBy: sql`excluded.written_by`,
-        },
-        setWhere: zoteroNoteOwnedBy(owner),
-      });
-  }
-  return waiting;
+  return {
+    dropped,
+    written: [...changed, ...added],
+    waiting,
+    isComplete: membership !== undefined,
+  };
 }
 
-export { applyNotes };
+export type { NoteChanges };
+export { mergeNotes };

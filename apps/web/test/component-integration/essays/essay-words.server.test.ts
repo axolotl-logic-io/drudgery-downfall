@@ -1,6 +1,5 @@
 import { describe, expect, test } from "vitest";
 import { saveTimeZone } from "@/server/db/features/accounts/users-writes.ts";
-import { readEssayTools } from "@/server/db/features/essays/essay-word-reads.ts";
 import { changeOutline } from "@/server/db/features/essays/essay-writes.ts";
 import { saveParagraph } from "@/server/db/features/essays/paragraph-writes.ts";
 import { getDb } from "@/server/db/shared/client.ts";
@@ -15,6 +14,7 @@ import { addMember } from "../../support/grimoires/grimoire-members-test-kit.ts"
 import { testDatabaseTime } from "../../support/test-database/clock-test-kit.ts";
 import { testData } from "../../support/test-database/data-test-kit.ts";
 import { readExperience } from "../../support/test-database/experience-test-kit.ts";
+import { readEssayTools } from "../../support/test-database/page-reads-test-kit.ts";
 import { testUser } from "../../support/test-database/user-test-kit.ts";
 import { doesWriteExpireRead } from "../test-database/read-cache-test-kit.ts";
 import { savedParagraph, testEssay } from "./essay-test-kit.ts";
@@ -90,7 +90,7 @@ describe("essay words", () => {
     expect(cut.citations).toMatchObject([{ id: citation, text: "Barry" }]);
 
     function readTools(): ReturnType<typeof readEssayTools> {
-      return readEssayTools(member.id, address, midnight);
+      return readEssayTools(member.id, address);
     }
 
     await expect(readTools()).resolves.toMatchObject({
@@ -102,9 +102,7 @@ describe("essay words", () => {
       total: AFTER_CUT - FIRST_SAVE,
     });
     expect((await readExperience(owner.id)).counts.writing).toBe(2);
-    await expect(
-      readEssayTools(outsider.id, address, midnight),
-    ).resolves.toBeUndefined();
+    await expect(readEssayTools(outsider.id, address)).resolves.toBeUndefined();
 
     await expect(
       doesWriteExpireRead(

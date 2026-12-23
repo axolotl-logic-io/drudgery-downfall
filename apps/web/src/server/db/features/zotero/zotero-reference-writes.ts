@@ -1,5 +1,6 @@
 // What everyone in a quest may change about a reference of its Zotero List
-// passages: its checkmark, its place in the list and its Burial.
+// passages: its checkmark and its Burial. zotero-reference-moves.ts changes its
+// place in the list.
 
 import { and, eq, exists, sql } from "drizzle-orm";
 import type { GrimoireId, UserId } from "@/domain/ids.ts";
@@ -7,7 +8,6 @@ import type { PassageId } from "@/domain/passages/passage.ts";
 import type { ZoteroReferenceId } from "@/domain/zotero/zotero.ts";
 import type { ReferenceRow } from "@/server/db/features/zotero/zotero-passage-reads.ts";
 import type { Transaction } from "@/server/db/shared/client.ts";
-import { moveBefore } from "@/server/db/shared/move-before.ts";
 import {
   zoteroPassageOpenTo,
   zoteroReferenceOpenTo,
@@ -37,7 +37,7 @@ interface LockedReference {
 // Member edits share one lock and access check. The writer's account and then
 // the list stay until tx finishes: a new note refers to both, and removing
 // either takes its lock before the reference's. Both locks let moves and
-// syncs go on. Reordering locks the list alone and keeps its own transaction.
+// syncs go on. A move locks the list alone (zotero-reference-moves.ts).
 async function editReference<Result extends string>(
   operation: "markZoteroReference" | "buryZoteroReference" | "saveZoteroNote",
   user: UserId,
@@ -151,68 +151,6 @@ function markZoteroReference(
   );
 }
 
-// Moves the reference to just before the reference before, or to the end
-// of the list when before is undefined, for everyone in the quest. From
-// then on a sync keeps the list's order. The order stays in Drudgery's Downfall:
-// a Zotero collection has none.
-async function moveZoteroReference(
-  user: UserId,
-  { questId, listId, referenceId }: ReferenceAddress,
-  before: ZoteroReferenceId | undefined,
-): Promise<"saved" | "unchanged" | "missing"> {
-  const outcome = await writeTransaction("moveZoteroReference", async (tx) => {
-    // The list's row first, as a sync's finish locks it, so neither waits
-    // on the other's references. This lock lets a member's edit have its key
-    // share of the list.
-    const [zotero] = await tx
-      .select({ listId: zoteroPassages.listId })
-      .from(zoteroPassages)
-      .where(
-        and(
-          eq(zoteroPassages.listId, listId),
-          eq(zoteroPassages.questId, questId),
-          zoteroPassageOpenTo(user),
-        ),
-      )
-      .for("no key update");
-    if (zotero === undefined) {
-      return "missing";
-    }
-    const rows = await tx
-      .select({ id: zoteroReferences.id })
-      .from(zoteroReferences)
-      .where(
-        and(eq(zoteroReferences.listId, listId), zoteroReferenceOpenTo(user)),
-      )
-      .orderBy(zoteroReferences.position, zoteroReferences.id)
-      .for("update");
-    const position = moveBefore(
-      zoteroReferences.id,
-      rows.map(({ id }) => id),
-      referenceId,
-      before,
-    );
-    if (typeof position === "string") {
-      return position;
-    }
-    await tx
-      .update(zoteroReferences)
-      .set({ position })
-      .where(
-        and(eq(zoteroReferences.listId, listId), zoteroReferenceOpenTo(user)),
-      );
-    await tx
-      .update(zoteroPassages)
-      .set({ reordered: true })
-      .where(and(eq(zoteroPassages.listId, listId), zoteroPassageOpenTo(user)));
-    return "saved";
-  });
-  if (outcome === "saved") {
-    expireReads({ quests: [questId] });
-  }
-  return outcome;
-}
-
 // Buries the reference, setting it aside under the list's Buried section,
 // or unburies it, for everyone in the quest. The reference keeps its place
 // in the list's order throughout, so it comes back there. Burial stays in
@@ -248,9 +186,4 @@ function buryZoteroReference(
 }
 
 export type { LockedReference, ReferenceAddress };
-export {
-  buryZoteroReference,
-  editReference,
-  markZoteroReference,
-  moveZoteroReference,
-};
+export { buryZoteroReference, editReference, markZoteroReference };

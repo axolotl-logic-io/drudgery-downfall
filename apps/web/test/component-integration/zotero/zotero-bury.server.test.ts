@@ -6,11 +6,11 @@ import { describe, expect, test } from "vitest";
 import type { User } from "@/domain/accounts/user.ts";
 import type { ZoteroReferenceId } from "@/domain/zotero/zotero.ts";
 import type { ZoteroReferenceSummary } from "@/domain/zotero/zotero-passage.ts";
+import { buryZoteroReference } from "@/server/db/features/zotero/zotero-reference-writes.ts";
 import {
   readGrimoireZoteroReferences,
   readZoteroPassage,
-} from "@/server/db/features/zotero/zotero-passage-reads.ts";
-import { buryZoteroReference } from "@/server/db/features/zotero/zotero-reference-writes.ts";
+} from "../../support/test-database/page-reads-test-kit.ts";
 import { testUser } from "../../support/test-database/user-test-kit.ts";
 import {
   zoteroNoteWrites,

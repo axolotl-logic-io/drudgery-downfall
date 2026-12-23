@@ -41,7 +41,7 @@ describe("read cache keys", () => {
   test("every cached read takes its reader first", () => {
     const cached = sharedCachedFunctions();
 
-    expect(cached.map(({ name }) => name)).toContain("readGrimoireEntries");
+    expect(cached.map(({ name }) => name)).toContain("readGrimoireIndex");
     expect(
       cached.filter(({ parameters }) => !READER_FIRST.test(parameters)),
     ).toStrictEqual([]);

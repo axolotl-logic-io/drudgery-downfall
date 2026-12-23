@@ -22,6 +22,9 @@ type Row = typeof outlineNodes.$inferSelect;
 type StoredNode = OutlineNode &
   Pick<Row, "position" | "removal" | "version" | "savedBy" | "updatedAt">;
 type StoredParagraph = Extract<StoredNode, { kind: "paragraph" }>;
+// A node as the essay's pages read it, which show none that are removed.
+type ShownNode = OutlineNode & Pick<Row, "version">;
+type ShownParagraph = Extract<ShownNode, { kind: "paragraph" }>;
 
 type ContentRow = Pick<Row, "id" | "parentId" | "kind" | "name" | "content">;
 
@@ -39,17 +42,6 @@ function outlineNode(row: ContentRow): OutlineNode {
   };
 }
 
-function toNode(row: Row): StoredNode {
-  return {
-    ...outlineNode(row),
-    position: row.position,
-    removal: row.removal,
-    version: row.version,
-    savedBy: row.savedBy,
-    updatedAt: row.updatedAt,
-  };
-}
-
 function activeOutline(rows: readonly StoredNode[]): StoredNode[] {
   return outlineBranch(
     outlineChildren(rows.filter(({ removal }) => removal === null)),
@@ -58,7 +50,7 @@ function activeOutline(rows: readonly StoredNode[]): StoredNode[] {
 }
 
 function paragraphView(
-  node: StoredParagraph,
+  node: ShownParagraph,
   section: string | null,
   citations: readonly StoredCitation[],
 ): ParagraphView {
@@ -76,7 +68,7 @@ function paragraphView(
 // Where a new paragraph goes in essay order: after a node and its branch, at
 // the end of a section, or at the end of the essay.
 function insertion(
-  visible: readonly StoredNode[],
+  visible: readonly OutlineNode[],
   {
     after,
     inside,
@@ -107,20 +99,20 @@ function insertion(
   };
 }
 
-function previousInSection(
-  nodes: readonly StoredNode[],
-  current: StoredParagraph,
-): StoredParagraph | undefined {
+function previousInSection<T extends ShownNode>(
+  nodes: readonly T[],
+  current: T,
+): Extract<T, { kind: "paragraph" }> | undefined {
   return nodes
     .slice(0, nodes.indexOf(current))
     .findLast(
-      (node): node is StoredParagraph =>
+      (node): node is Extract<T, { kind: "paragraph" }> =>
         node.kind === "paragraph" && node.parentId === current.parentId,
     );
 }
 
 function sectionName(
-  nodes: ReadonlyMap<string, StoredNode>,
+  nodes: ReadonlyMap<string, OutlineNode>,
   parentId: NodeId | null,
 ): string | null {
   if (parentId !== null) {
@@ -132,7 +124,7 @@ function sectionName(
   return null;
 }
 
-export type { Row, StoredNode, StoredParagraph };
+export type { Row, ShownNode, StoredNode, StoredParagraph };
 export {
   activeOutline,
   insertion,
@@ -140,5 +132,4 @@ export {
   paragraphView,
   previousInSection,
   sectionName,
-  toNode,
 };

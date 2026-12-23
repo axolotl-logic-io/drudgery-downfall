@@ -3,13 +3,18 @@ import { Client } from "pg";
 import { describe, expect, test, vi } from "vitest";
 import { auth } from "@/server/auth/better-auth.ts";
 import { currentUser, requireUser } from "@/server/auth/current-user.ts";
-import { endEverySession } from "@/server/db/features/accounts/users-writes.ts";
+import {
+  endEverySession,
+  saveTimeZone,
+  saveUserName,
+} from "@/server/db/features/accounts/users-writes.ts";
 import { getDb } from "@/server/db/shared/client.ts";
 import { sessions } from "@/server/db/tables/sessions.ts";
 import { users } from "@/server/db/tables/users.ts";
 import { SIGN_IN_PATH } from "@/shared/constants/routes.ts";
 import { testUser } from "../../support/test-database/user-test-kit.ts";
 import { expectRedirect } from "../test-database/navigation-test-kit.ts";
+import { doesWriteExpireRead } from "../test-database/read-cache-test-kit.ts";
 import {
   lapsed,
   sessionCookies,
@@ -58,6 +63,22 @@ describe("the signed-in user", () => {
       email: user.email,
       ...changed,
     });
+  });
+
+  // Without this, the page an action renders shows the user as they were
+  // before it.
+  test("is read again once they save a name or a time zone", async () => {
+    const user = await testUser();
+    await signIn(user);
+
+    await expect(
+      doesWriteExpireRead(currentUser, () => saveUserName(user.id, "Mabel")),
+    ).resolves.toBe(true);
+    await expect(
+      doesWriteExpireRead(currentUser, () =>
+        saveTimeZone(user.id, "America/Los_Angeles"),
+      ),
+    ).resolves.toBe(true);
   });
 
   // Better Auth falls back to a query each for the session and its user when

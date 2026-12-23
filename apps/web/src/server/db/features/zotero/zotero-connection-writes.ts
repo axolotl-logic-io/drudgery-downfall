@@ -1,13 +1,15 @@
 // Users' Zotero connections and the OAuth requests that become them, in
 // Postgres. Each belongs to its user alone
 // (src/server/db/shared/owner-scope.ts). The API key stays in this module,
-// zotero-key-reads.ts and src/server/zotero/: what pages read is a
-// ZoteroConnection, which holds no key.
+// zotero-key-reads.ts, zotero-sealed-keys.ts and src/server/zotero/: what
+// pages read is a ZoteroConnection, which holds no key.
 
 import { and, eq, lte, or, type SQL, sql } from "drizzle-orm";
 import type { UserId } from "@/domain/ids.ts";
 import { lockAccountForWrite } from "@/server/db/shared/account-write-lock.ts";
+import type { Transaction } from "@/server/db/shared/client.ts";
 import { databaseInstant } from "@/server/db/shared/database-clock.ts";
+import { saveTogether } from "@/server/db/shared/one-statement.ts";
 import {
   zoteroAuthorizationOwnedBy,
   zoteroConnectionOwnedBy,
@@ -56,7 +58,7 @@ function saveZoteroAuthorization(
     // The account's own row makes two replacements wait for each other even
     // before a Zotero row exists.
     await lockAccountForWrite(tx, owner, "no key update");
-    await tx
+    const replaced = tx
       .delete(zoteroAuthorizations)
       .where(
         or(
@@ -67,9 +69,10 @@ function saveZoteroAuthorization(
           ),
         ),
       );
-    await tx
+    const added = tx
       .insert(zoteroAuthorizations)
       .values({ ...request, secret, userId: owner });
+    await saveTogether(tx, [replaced, added]);
   });
 }
 
@@ -110,6 +113,43 @@ function takeZoteroAuthorization(
   );
 }
 
+// Puts the sealed key and its access in place of the user's connection, and
+// answers the sealed key that was there, or null. Undefined when another
+// connection was added after this statement began: its key isn't known yet,
+// so the statement leaves it, and tx holds it for the next try.
+async function replaceConnection(
+  tx: Transaction,
+  owner: UserId,
+  connection: {
+    readonly apiKey: string;
+    readonly zoteroUserId: string;
+    readonly username: string;
+    readonly writeAccess: boolean;
+  },
+): Promise<string | null | undefined> {
+  const earlier = tx
+    .$with("earlier")
+    .as(
+      tx
+        .select({ apiKey: zoteroConnections.apiKey })
+        .from(zoteroConnections)
+        .where(zoteroConnectionOwnedBy(owner))
+        .for("update"),
+    );
+  const earlierKey = sql<string | null>`(select api_key from earlier)`;
+  const [saved] = await tx
+    .with(earlier)
+    .insert(zoteroConnections)
+    .values({ ...connection, userId: owner })
+    .onConflictDoUpdate({
+      target: zoteroConnections.userId,
+      set: { ...connection, connectedAt: databaseInstant() },
+      setWhere: eq(zoteroConnections.apiKey, earlierKey),
+    })
+    .returning({ earlierKey });
+  return saved?.earlierKey;
+}
+
 // Saves the user's connection with its key, in place of any earlier one,
 // and answers the earlier key, which no longer serves. Undefined when there
 // was none, or it is the same key.
@@ -121,40 +161,27 @@ async function saveZoteroConnection(
   const earlierKey = await writeTransaction(
     "saveZoteroConnection",
     async (tx): Promise<string | undefined> => {
-      const sealedApiKey = await sealZoteroSecret(apiKey, {
-        kind: "connection",
-        owner,
-      });
-      await lockAccountForWrite(tx, owner, "no key update");
-      const [earlier] = await tx
-        .select({ apiKey: zoteroConnections.apiKey })
-        .from(zoteroConnections)
-        .where(zoteroConnectionOwnedBy(owner))
-        .for("update");
-      let previousApiKey: string | undefined;
-      if (earlier !== undefined) {
-        previousApiKey = await openZoteroSecret(earlier.apiKey, {
-          kind: "connection",
-          owner,
-        });
-      }
       const connection = {
-        apiKey: sealedApiKey,
+        apiKey: await sealZoteroSecret(apiKey, { kind: "connection", owner }),
         zoteroUserId: access.zoteroUserId,
         username: access.username,
         writeAccess: access.write,
       };
-      await tx
-        .insert(zoteroConnections)
-        .values({ ...connection, userId: owner })
-        .onConflictDoUpdate({
-          target: zoteroConnections.userId,
-          set: { ...connection, connectedAt: databaseInstant() },
-        });
-      if (
-        previousApiKey === undefined ||
-        (await isEqualInConstantTime(previousApiKey, apiKey))
-      ) {
+      let earlier = await replaceConnection(tx, owner, connection);
+      if (earlier === undefined) {
+        earlier = await replaceConnection(tx, owner, connection);
+      }
+      if (earlier === undefined) {
+        throw new Error("Saving a Zotero connection saved nothing");
+      }
+      if (earlier === null) {
+        return undefined;
+      }
+      const previousApiKey = await openZoteroSecret(earlier, {
+        kind: "connection",
+        owner,
+      });
+      if (await isEqualInConstantTime(previousApiKey, apiKey)) {
         return undefined;
       }
       return previousApiKey;
@@ -164,55 +191,101 @@ async function saveZoteroConnection(
   return earlierKey;
 }
 
-// Ends the user's connection, if it still has the key, and marks the
-// collections of the lists in quests they own unavailable until a sync
-// reaches them again. "missing" when they have no connection with the key.
+interface EndedConnection {
+  readonly sealedKey: string;
+  readonly quests: readonly string[];
+}
+
+// Ends the user's connection, or only the one with the sealed key when one
+// is given, and marks the collections of the lists in quests they own
+// unavailable until a sync reaches them again. Undefined when there was no
+// such connection.
+async function endConnection(
+  tx: Transaction,
+  owner: UserId,
+  sealedKey?: string,
+): Promise<EndedConnection | undefined> {
+  let hasKey: SQL | undefined;
+  if (sealedKey !== undefined) {
+    hasKey = eq(zoteroConnections.apiKey, sealedKey);
+  }
+  const ended = tx
+    .delete(zoteroConnections)
+    .where(and(zoteroConnectionOwnedBy(owner), hasKey))
+    .returning({
+      zoteroUserId: zoteroConnections.zoteroUserId,
+      apiKey: zoteroConnections.apiKey,
+    });
+  const closed = tx
+    .update(zoteroPassages)
+    .set({ unavailable: "access-ended" })
+    .where(
+      and(
+        zoteroPassageOwnedBy(owner),
+        eq(
+          zoteroPassages.zoteroUserId,
+          sql`(select zotero_user_id from ended)`,
+        ),
+      ),
+    )
+    .returning({ questId: zoteroPassages.questId });
+  const { rows } = await tx.execute<{
+    sealedKey: string;
+    quests: readonly string[];
+  }>(sql`
+    with ended as ${ended}, closed as ${closed}
+    select api_key as "sealedKey",
+      array(select distinct quest_id::text from closed) as quests
+    from ended
+  `);
+  return rows[0];
+}
+
+function expireConnection(owner: UserId, { quests }: EndedConnection): void {
+  expireReads({
+    accounts: [owner],
+    quests: quests.flatMap((questId) => parseGrimoireId(questId) ?? []),
+  });
+}
+
+// Ends the user's connection once Zotero refused its key, unless they
+// connected again since. "missing" when they have no connection with the
+// key, given as it is stored (zotero-sealed-keys.ts).
 async function endZoteroConnection(
   owner: UserId,
-  apiKey: string,
+  sealedKey: string,
 ): Promise<"ended" | "missing"> {
-  const changed = await writeTransaction(
-    "endZoteroConnection",
-    async (tx): Promise<{ readonly questId: string }[] | undefined> => {
-      const [stored] = await tx
-        .select({
-          zoteroUserId: zoteroConnections.zoteroUserId,
-          apiKey: zoteroConnections.apiKey,
-        })
-        .from(zoteroConnections)
-        .where(zoteroConnectionOwnedBy(owner))
-        .for("update");
-      if (stored === undefined) {
-        return undefined;
-      }
-      const storedApiKey = await openZoteroSecret(stored.apiKey, {
+  const ended = await writeTransaction("endZoteroConnection", (tx) =>
+    endConnection(tx, owner, sealedKey),
+  );
+  if (ended === undefined) {
+    return "missing";
+  }
+  expireConnection(owner, ended);
+  return "ended";
+}
+
+// Ends the user's connection and answers its key, for Zotero to revoke.
+// Undefined when they have none.
+async function takeZoteroConnection(
+  owner: UserId,
+): Promise<string | undefined> {
+  let apiKey: string | undefined;
+  const ended = await writeTransaction("takeZoteroConnection", async (tx) => {
+    const connection = await endConnection(tx, owner);
+    if (connection !== undefined) {
+      // If the deployment cannot open the key, the connection stays.
+      apiKey = await openZoteroSecret(connection.sealedKey, {
         kind: "connection",
         owner,
       });
-      if (!(await isEqualInConstantTime(storedApiKey, apiKey))) {
-        return undefined;
-      }
-      await tx.delete(zoteroConnections).where(zoteroConnectionOwnedBy(owner));
-      return tx
-        .update(zoteroPassages)
-        .set({ unavailable: "access-ended" })
-        .where(
-          and(
-            zoteroPassageOwnedBy(owner),
-            eq(zoteroPassages.zoteroUserId, stored.zoteroUserId),
-          ),
-        )
-        .returning({ questId: zoteroPassages.questId });
-    },
-  );
-  if (changed === undefined) {
-    return "missing";
-  }
-  expireReads({
-    accounts: [owner],
-    quests: changed.flatMap(({ questId }) => parseGrimoireId(questId) ?? []),
+    }
+    return connection;
   });
-  return "ended";
+  if (ended !== undefined) {
+    expireConnection(owner, ended);
+  }
+  return apiKey;
 }
 
 export {
@@ -220,4 +293,5 @@ export {
   saveZoteroAuthorization,
   saveZoteroConnection,
   takeZoteroAuthorization,
+  takeZoteroConnection,
 };

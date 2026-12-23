@@ -7,7 +7,6 @@ import { markTaskPeriodAction } from "@/actions/streaks/streak-actions.ts";
 import type { MarkChange } from "@/domain/streaks/streaks.ts";
 import { saveTimeZone } from "@/server/db/features/accounts/users-writes.ts";
 import { changeGrimoireStatus } from "@/server/db/features/grimoires/grimoire-writes.ts";
-import { readTasksNow } from "@/server/db/features/passages/task-reads.ts";
 import { markTaskPeriod } from "@/server/db/features/streaks/streak-writes.ts";
 import { STREAK_TABLE_PERIODS } from "@/shared/constants/streaks.ts";
 import {
@@ -23,6 +22,7 @@ import {
 } from "../../support/test-database/check-off-test-kit.ts";
 import { testDatabaseTime } from "../../support/test-database/clock-test-kit.ts";
 import { readExperience } from "../../support/test-database/experience-test-kit.ts";
+import { readTasksNow } from "../../support/test-database/page-reads-test-kit.ts";
 import { testUser } from "../../support/test-database/user-test-kit.ts";
 import { signIn } from "../test-database/session-test-kit.ts";
 import {

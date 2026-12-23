@@ -12,7 +12,7 @@
 
 import { drizzleAdapter } from "better-auth/adapters/drizzle";
 import { createAuthEndpoint } from "better-auth/api";
-import { setSessionCookie } from "better-auth/cookies";
+import { deleteSessionCookie } from "better-auth/cookies";
 import { type BetterAuthOptions, betterAuth } from "better-auth/minimal";
 import { magicLink } from "better-auth/plugins/magic-link";
 import { drizzle } from "drizzle-orm/node-postgres";
@@ -59,8 +59,8 @@ const LINK_METADATA = z
   .optional();
 
 // Starts a session for an existing user and sets its cookie: for a quest
-// invitation's acceptance link, which the site checks itself. Server code
-// alone can call it.
+// invitation's acceptance link, which the site checks itself. Fails if the
+// user no longer exists. Server code alone can call it.
 const startSession = createAuthEndpoint(
   "/start-session",
   {
@@ -69,15 +69,45 @@ const startSession = createAuthEndpoint(
     metadata: { SERVER_ONLY: true },
   },
   async (ctx) => {
-    const user = await ctx.context.internalAdapter.findUserById(
-      ctx.body.userId,
-    );
-    if (user === null) {
-      return ctx.json({ started: false });
-    }
-    const session = await ctx.context.internalAdapter.createSession(user.id);
-    await setSessionCookie(ctx, { session, user });
+    const { authCookies, internalAdapter, secret, sessionConfig } = ctx.context;
+    const { token } = await internalAdapter.createSession(ctx.body.userId);
+    const { name, attributes } = authCookies.sessionToken;
+    await ctx.setSignedCookie(name, token, secret, {
+      ...attributes,
+      maxAge: sessionConfig.expiresIn,
+    });
     return ctx.json({ started: true });
+  },
+);
+
+// Ends the session that the request's cookie signs in, and deletes the
+// cookie. A cookie that Better Auth didn't sign ends nothing. Unlike Better
+// Auth's own sign-out, it reads neither the session nor the user's accounts
+// first: only providers' sign-outs and database hooks on deleted sessions
+// need them, and the site has neither. As in that one, the browser
+// loses its cookie even when the session can't be deleted. Server code alone
+// can call it.
+const endSession = createAuthEndpoint(
+  "/end-session",
+  { method: "POST", requireHeaders: true, metadata: { SERVER_ONLY: true } },
+  async (ctx) => {
+    const { adapter, authCookies, logger, secret } = ctx.context;
+    const token = await ctx.getSignedCookie(
+      authCookies.sessionToken.name,
+      secret,
+    );
+    if (typeof token === "string" && token !== "") {
+      try {
+        await adapter.delete({
+          model: "session",
+          where: [{ field: "token", value: token }],
+        });
+      } catch (error) {
+        logger.error("Failed to delete session from database", error);
+      }
+    }
+    deleteSessionCookie(ctx);
+    return ctx.json({ ended: true });
   },
 );
 
@@ -112,8 +142,11 @@ async function sendSignInLink({
 type SitePlugins = [
   ReturnType<typeof magicLink>,
   {
-    readonly id: "start-session";
-    readonly endpoints: { readonly startSession: typeof startSession };
+    readonly id: "site-sessions";
+    readonly endpoints: {
+      readonly startSession: typeof startSession;
+      readonly endSession: typeof endSession;
+    };
   },
 ];
 // The site's own columns of users, typed exactly, so a session's user has
@@ -163,6 +196,10 @@ const OPTIONS: Omit<AuthOptions, "secret" | "baseURL"> = {
     expiresIn: SESSION_DAYS * SECONDS_PER_DAY,
     disableSessionRefresh: true,
   },
+  // Reading a link would delete every expired one, however many. Asking for
+  // a link deletes a limited number instead
+  // (src/server/db/features/accounts/rate-limits.ts).
+  verification: { disableCleanup: true },
   // Verifying a link to an address with no account makes one, which asks
   // for no name: it stays invited until continuing completes its sign-up.
   databaseHooks: {
@@ -194,7 +231,7 @@ const OPTIONS: Omit<AuthOptions, "secret" | "baseURL"> = {
       storeToken: { type: "custom-hasher", hash: hashToken },
       sendMagicLink: sendSignInLink,
     }),
-    { id: "start-session", endpoints: { startSession } },
+    { id: "site-sessions", endpoints: { startSession, endSession } },
   ],
 };
 

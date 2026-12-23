@@ -7,7 +7,7 @@
 // quest: only its invitee sees it, at the top of Quests, and only they accept
 // or decline it (src/server/db/features/grimoires/invitation-answers.ts).
 
-import { and, eq } from "drizzle-orm";
+import { and, eq, sql } from "drizzle-orm";
 import type { GrimoireId, UserId } from "@/domain/ids.ts";
 import { lockGrimoires } from "@/server/db/shared/grimoire-write-lock.ts";
 import {
@@ -30,39 +30,40 @@ async function removeFromGrimoire(
   user: UserId,
   request: { readonly questId: GrimoireId; readonly person: UserId },
 ): Promise<"removed" | "missing"> {
+  const { questId, person } = request;
   const outcome = await writeTransaction(
     "remove from quest",
     async (tx): Promise<"removed" | "missing"> => {
-      if ((await lockGrimoires(tx, user, [request.questId])) === "missing") {
+      if ((await lockGrimoires(tx, user, [questId])) === "missing") {
         return "missing";
       }
       const member = and(
-        eq(grimoireMembers.questId, request.questId),
-        eq(grimoireMembers.userId, request.person),
+        eq(grimoireMembers.questId, questId),
+        eq(grimoireMembers.userId, person),
         grimoireMemberOpenTo(user),
       );
-      const members = await tx
-        .delete(grimoireMembers)
-        .where(member)
-        .returning({ userId: grimoireMembers.userId });
-      const invitations = await tx
-        .delete(grimoireInvitations)
-        .where(
-          and(
-            eq(grimoireInvitations.questId, request.questId),
-            eq(grimoireInvitations.inviteeId, request.person),
-            grimoireInvitationOpenTo(user),
-          ),
+      const invitation = and(
+        eq(grimoireInvitations.questId, questId),
+        eq(grimoireInvitations.inviteeId, person),
+        grimoireInvitationOpenTo(user),
+      );
+      const { rows } = await tx.execute(sql`
+        with member as (
+          delete from ${grimoireMembers} where ${member} returning user_id
+        ),
+        invitation as (
+          delete from ${grimoireInvitations} where ${invitation} returning id
         )
-        .returning({ id: grimoireInvitations.id });
-      if (members.length + invitations.length === 0) {
+        select from member union all select from invitation
+      `);
+      if (rows.length === 0) {
         return "missing";
       }
       return "removed";
     },
   );
   if (outcome === "removed") {
-    expireReads({ accounts: [request.person], quests: [request.questId] });
+    expireReads({ accounts: [person], quests: [questId] });
   }
   return outcome;
 }

@@ -10,13 +10,15 @@ import type {
   TaskHistory,
   TrackedTask,
 } from "@/domain/streaks/streaks.ts";
-import { readPassages } from "@/server/db/features/passages/passage-reads.ts";
-import { readTasksNow } from "@/server/db/features/passages/task-reads.ts";
 import { writePassageContents } from "@/server/db/features/passages/task-writes.ts";
-import { readStreakGrimoires } from "@/server/db/features/streaks/streak-reads.ts";
 import { getDb } from "@/server/db/shared/client.ts";
 import { tasks } from "@/server/db/tables/passages.ts";
 import { testData } from "../../support/test-database/data-test-kit.ts";
+import { readStreakGrimoires } from "../../support/test-database/home-reads-test-kit.ts";
+import {
+  readPassages,
+  readTasksNow,
+} from "../../support/test-database/page-reads-test-kit.ts";
 import { testUser } from "../../support/test-database/user-test-kit.ts";
 
 interface Morning {

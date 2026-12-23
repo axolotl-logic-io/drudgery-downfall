@@ -4,8 +4,7 @@
 import { expect } from "@playwright/test";
 import { GRIMOIRE_OVERVIEW_COPY } from "@/copy/grimoire-overview.ts";
 import { TIMER_COPY } from "@/copy/timer.ts";
-import { readTimer } from "@/server/db/features/timer/current-timer-reads.ts";
-import { getDb } from "@/server/db/shared/client.ts";
+import { readCurrentTimer } from "@/server/db/features/timer/current-timer-reads.ts";
 import { sharedTimerPath } from "@/shared/paths/shared-timer.ts";
 import { activeTimer } from "@/shared/rules/timer/sprints.ts";
 import { grimoirePanel } from "../support/parts/grimoire-panel/playwright.ts";
@@ -50,7 +49,7 @@ test.describe("use_case_current_timer", () => {
       panel.getByRole(...named("button", TIMER_COPY.startAgain)),
     ).toBeVisible();
 
-    const { history } = await readTimer(getDb(), account.id);
+    const { history } = await readCurrentTimer(account.id);
     const schedule = activeTimer(history);
     requireTestCondition(schedule !== undefined, "The timer was not saved");
     await focus.bringToFront();

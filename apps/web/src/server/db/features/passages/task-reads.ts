@@ -1,22 +1,29 @@
-// The reads of a list's items.
-import { and, eq } from "drizzle-orm";
-import type { GrimoireId, UserId } from "@/domain/ids.ts";
-import { PASSAGE_ID, type PassageId } from "@/domain/passages/passage.ts";
+// A list's items, for a page to read with the rest of itself.
+import { and, eq, type SQL } from "drizzle-orm";
+import { QueryBuilder } from "drizzle-orm/pg-core";
+import { z } from "zod";
+import type { UserId } from "@/domain/ids.ts";
 import { TASK_ID, type Task } from "@/domain/passages/task.ts";
-import { getDb } from "@/server/db/shared/client.ts";
-import { databaseInstant } from "@/server/db/shared/database-clock.ts";
-import { secondsToMidnight } from "@/server/db/shared/grimoire-read-cache.ts";
-import { TASK_COLUMNS } from "@/server/db/shared/grimoire-today.ts";
-import { grimoireOpenTo, taskOpenTo } from "@/server/db/shared/owner-scope.ts";
-import { keepRead } from "@/server/db/shared/read-cache.ts";
-import { quests } from "@/server/db/tables/grimoires.ts";
-import { tasks } from "@/server/db/tables/passages.ts";
-import { users } from "@/server/db/tables/users.ts";
-import { withAppErrors } from "@/server/infrastructure/errors/to-app-error.ts";
+import { CHECKED_OFF_NOW } from "@/server/db/shared/grimoire-today.ts";
+import { namedColumns } from "@/server/db/shared/json-columns.ts";
+import { JSON_INSTANT, jsonRows } from "@/server/db/shared/one-statement.ts";
+import { taskOpenTo } from "@/server/db/shared/owner-scope.ts";
+import { passages, tasks } from "@/server/db/tables/passages.ts";
+import { CADENCES } from "@/shared/constants/streaks.ts";
 
-type Row = typeof tasks.$inferSelect;
+const TASKS: z.ZodType<readonly Task[]> = z.array(
+  z.object({
+    id: TASK_ID,
+    text: z.string(),
+    taskNumber: z.number().nullable(),
+    checkedOff: z.boolean(),
+    recurring: z.boolean(),
+    cadence: z.enum(CADENCES),
+    createdAt: JSON_INSTANT,
+  }),
+);
 
-function toTask(row: Row): Task {
+function toTask(row: typeof tasks.$inferSelect): Task {
   return {
     id: TASK_ID.parse(row.id),
     text: row.text,
@@ -28,64 +35,38 @@ function toTask(row: Row): Task {
   };
 }
 
-// The items of the quest, or of only one of its lists, in their saved order
-// and as they count now, by the database's clock. Keeps the read in progress
-// until the quest's next midnight. The query starts from the quest, so one
-// without items still gives a row to take that midnight from.
-async function keptRows(
-  user: UserId,
-  questId: GrimoireId,
-  listId?: PassageId,
-): Promise<Row[]> {
-  let list: ReturnType<typeof eq> | undefined;
-  if (listId !== undefined) {
-    list = eq(tasks.listId, listId);
-  }
-  const rows = await getDb()
-    .select({
-      secondsLeft: secondsToMidnight(databaseInstant(), users.timeZone),
-      task: TASK_COLUMNS,
-    })
-    .from(quests)
-    .innerJoin(users, eq(users.id, quests.userId))
-    .leftJoin(tasks, and(eq(tasks.questId, quests.id), list, taskOpenTo(user)))
-    .where(and(eq(quests.id, questId), grimoireOpenTo(user)))
-    .orderBy(tasks.position, tasks.id);
-  // A quest not open to user gives no row, and is kept until their account
-  // changes, as any read is.
-  keepRead(user, [questId], rows[0]?.secondsLeft);
-  return rows.flatMap(({ task }) => task ?? []);
+// The items of a query's `lists` row as one JSON column, in their saved order
+// and as they count now, by the database's clock. toTasks parses the column.
+// A check-off depends on the quest's date, so keep the read until the
+// quest's next midnight.
+function tasksColumn(user: UserId): SQL<unknown> {
+  return jsonRows(
+    new QueryBuilder()
+      .select(
+        namedColumns({
+          id: tasks.id,
+          text: tasks.text,
+          taskNumber: tasks.taskNumber,
+          checkedOff: CHECKED_OFF_NOW,
+          recurring: tasks.recurring,
+          cadence: tasks.cadence,
+          createdAt: tasks.createdAt,
+        }),
+      )
+      .from(tasks)
+      .where(
+        and(
+          eq(tasks.listId, passages.id),
+          eq(tasks.questId, passages.questId),
+          taskOpenTo(user),
+        ),
+      )
+      .orderBy(tasks.position, tasks.id),
+  );
 }
 
-// The list's items now, for the quest's page.
-async function readTasksNow(
-  user: UserId,
-  questId: GrimoireId,
-  listId: PassageId,
-): Promise<Task[]> {
-  "use cache";
-  return await withAppErrors("readTasksNow", async () => {
-    const rows = await keptRows(user, questId, listId);
-    return rows.map(toTask);
-  });
+function toTasks(column: unknown): readonly Task[] {
+  return TASKS.parse(column);
 }
 
-// The items of every list of the quest that has any, by list, as
-// readTasksNow gives each list's.
-async function readGrimoireTasks(
-  user: UserId,
-  questId: GrimoireId,
-): Promise<ReadonlyMap<PassageId, Task[]>> {
-  "use cache";
-  return await withAppErrors("readGrimoireTasks", async () => {
-    const rows = await keptRows(user, questId);
-    return new Map(
-      Array.from(
-        Map.groupBy(rows, ({ listId }) => listId),
-        ([listId, items]) => [PASSAGE_ID.parse(listId), items.map(toTask)],
-      ),
-    );
-  });
-}
-
-export { readGrimoireTasks, readTasksNow, toTask };
+export { tasksColumn, toTask, toTasks };

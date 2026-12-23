@@ -1,18 +1,17 @@
 // Starts, flees and resumes a user's fights. Each change checks the user's
-// replayed activity (src/server/db/features/health/health-reads.ts) in the
+// replayed activity (src/server/db/features/health/activity-replay.ts) in the
 // transaction that saves it.
 import { DrizzleQueryError, eq, sql } from "drizzle-orm";
 import { z } from "zod";
-import type { FightId } from "@/domain/fights/fight.ts";
+import type { Fight, FightId } from "@/domain/fights/fight.ts";
 import type { MonsterId } from "@/domain/fights/monsters.ts";
 import type { UserId } from "@/domain/ids.ts";
 import {
   type ReplayRead,
   replayFrom,
-} from "@/server/db/features/health/health-reads.ts";
-import { lockAccountForWrite } from "@/server/db/shared/account-write-lock.ts";
+} from "@/server/db/features/health/activity-replay.ts";
 import { getDb, type Transaction } from "@/server/db/shared/client.ts";
-import { databaseNow } from "@/server/db/shared/database-clock.ts";
+import { databaseInstant } from "@/server/db/shared/database-clock.ts";
 import { expireReads } from "@/server/db/shared/read-cache.ts";
 import { fightRecords } from "@/server/db/tables/fights.ts";
 import { withAppErrors } from "@/server/infrastructure/errors/to-app-error.ts";
@@ -28,65 +27,67 @@ type FightChange =
       readonly fight: FightId;
     };
 
-interface FightWrite {
-  readonly user: UserId;
-  readonly now: Date;
-  readonly replay: ReplayRead;
-}
-
-// A fight that ended by a slaying or a defeat, or that the user fled, keeps
-// its database slot until another fight needs it, so close it here. The
+// When a fight that ended by a slaying or a defeat, or that the user fled,
+// closes. It keeps its database slot until another fight needs it. The
 // closing time bounds replay even if a check-off that ended the fight is
 // undone.
-async function closeOpenFight(
-  tx: Transaction,
-  { openFight, results }: ReplayRead,
-): Promise<"free" | "taken"> {
-  if (openFight === undefined) {
-    return "free";
-  }
-  const result = results.get(openFight.id);
-  if (result === undefined) {
-    return "taken";
-  }
-  const closedAt = new Date(result.endedAt.getTime() + 1);
-  await tx
-    .update(fightRecords)
-    .set({ closedAt })
-    .where(eq(fightRecords.id, openFight.id));
-  return "free";
+function closingTime(
+  { id }: Fight,
+  results: ReplayRead["results"],
+): Date | undefined {
+  const result = results.get(id);
+  return result && new Date(result.endedAt.getTime() + 1);
 }
 
 async function startFight(
   tx: Transaction,
-  { user, now, replay }: FightWrite,
+  user: UserId,
+  { now, activity, openFight, results }: ReplayRead,
   monsterId: MonsterId,
 ): Promise<"saved" | "unavailable"> {
-  const { activity } = replay;
   const monster = monsterById(monsterId);
   if (
     activity.fight !== undefined ||
     activity.health === 0 ||
     monster === undefined ||
     !canHit(monster, activity.badlandsFightWork) ||
-    monster.circle > activity.experience.circle ||
-    (await closeOpenFight(tx, replay)) === "taken"
+    monster.circle > activity.experience.circle
   ) {
     return "unavailable";
   }
-  await tx.insert(fightRecords).values({
+  const fight = {
     userId: user,
     startedBy: user,
     monster: monster.id,
     startedAt: now,
-  });
+  };
+  if (openFight === undefined) {
+    await tx.insert(fightRecords).values(fight);
+    return "saved";
+  }
+  const closedAt = closingTime(openFight, results);
+  if (closedAt === undefined) {
+    return "unavailable";
+  }
+  // The new fight reads the closed one, so the slot is free by then
+  // (fights_one_open_home_idx).
+  const close = tx
+    .update(fightRecords)
+    .set({ closedAt })
+    .where(eq(fightRecords.id, openFight.id))
+    .returning({ id: fightRecords.id });
+  await tx.execute(sql`
+    with closed as ${close}
+    insert into ${fightRecords} (user_id, started_by, monster, started_at)
+    select ${user}, ${user}, ${monster.id}, ${databaseInstant(now)} from closed
+  `);
   return "saved";
 }
 
 // Flees the fight the user is in, or resumes the one they fled last.
 async function changeOpenFight(
   tx: Transaction,
-  { now, replay: { activity, openFight, results } }: FightWrite,
+  { now, activity, openFight, results }: ReplayRead,
   change: Extract<FightChange, { kind: "flee" | "undo-flee" }>,
 ): Promise<"saved" | "unavailable"> {
   if (openFight?.id !== change.fight) {
@@ -117,15 +118,19 @@ async function changeWithin(
   user: UserId,
   change: FightChange,
 ): Promise<"saved" | "unavailable"> {
-  if ((await lockAccountForWrite(tx, user, "update")) === "missing") {
+  // Serializable isolation reads one snapshot, taken before this waits for
+  // the account. A change saved meanwhile fails the write, which retries.
+  const replay = await replayFrom(tx, user, {
+    clock: sql`statement_timestamp()`,
+    isLocked: true,
+  });
+  if (!replay.found) {
     return "unavailable";
   }
-  const now = await databaseNow(tx, sql`statement_timestamp()`);
-  const replay = await replayFrom(tx, user, now);
   if (change.kind === "start") {
-    return startFight(tx, { user, now, replay }, change.monster);
+    return startFight(tx, user, replay, change.monster);
   }
-  return changeOpenFight(tx, { user, now, replay }, change);
+  return changeOpenFight(tx, replay, change);
 }
 
 const FIGHT_WRITE_RETRIES = 3;

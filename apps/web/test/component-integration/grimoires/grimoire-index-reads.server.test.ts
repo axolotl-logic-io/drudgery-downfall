@@ -3,21 +3,23 @@ import type { User } from "@/domain/accounts/user.ts";
 import type { Grimoire } from "@/domain/grimoires/grimoire.ts";
 import type { PassageId } from "@/domain/passages/passage.ts";
 import type { Task } from "@/domain/passages/task.ts";
-import { readGrimoireEntries } from "@/server/db/features/grimoires/grimoire-index-reads.ts";
-import { readGrimoirePins } from "@/server/db/features/grimoires/grimoire-pin-reads.ts";
 import { pinGrimoire } from "@/server/db/features/grimoires/grimoire-pin-writes.ts";
 import {
   changeGrimoireStatus,
   ensureLife,
   LIFE_NAME,
 } from "@/server/db/features/grimoires/grimoire-writes.ts";
-import { readPassages } from "@/server/db/features/passages/passage-reads.ts";
 import { savePassage } from "@/server/db/features/passages/passage-writes.ts";
 import { writePassageContents } from "@/server/db/features/passages/task-writes.ts";
-import { listGrimoires } from "../../support/grimoires/grimoire-list-test-kit.ts";
+import {
+  listGrimoires,
+  readGrimoireEntries,
+  readGrimoirePins,
+} from "../../support/grimoires/grimoire-list-test-kit.ts";
 import { addMember } from "../../support/grimoires/grimoire-members-test-kit.ts";
 import { requireTestCondition } from "../../support/test-condition.ts";
 import { testData } from "../../support/test-database/data-test-kit.ts";
+import { readPassages } from "../../support/test-database/page-reads-test-kit.ts";
 import { testUser } from "../../support/test-database/user-test-kit.ts";
 import { doesWriteExpireRead } from "../test-database/read-cache-test-kit.ts";
 

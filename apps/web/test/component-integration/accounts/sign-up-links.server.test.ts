@@ -6,11 +6,8 @@ import type { UserId } from "@/domain/ids.ts";
 import { authenticateEmailedLink } from "@/server/auth/authenticate-emailed-link.ts";
 import { requestSignInLink } from "@/server/auth/sign-in-links.ts";
 import { readSignInLink } from "@/server/db/features/accounts/sign-in-link-reads.ts";
-import {
-  endEverySession,
-  findOrInviteAccount,
-  type SignUpDetails,
-} from "@/server/db/features/accounts/users-writes.ts";
+import type { SignUpDetails } from "@/server/db/features/accounts/sign-in-writes.ts";
+import { endEverySession } from "@/server/db/features/accounts/users-writes.ts";
 import { LIFE_NAME } from "@/server/db/features/grimoires/grimoire-writes.ts";
 import { getDb } from "@/server/db/shared/client.ts";
 import { users } from "@/server/db/tables/users.ts";
@@ -164,7 +161,7 @@ describe("sign up links", () => {
   test("verification completes the account a quest invitation made before confirmation, naming it", async () => {
     const email = newAddress();
     const token = await request(email);
-    await getDb().transaction((tx) => findOrInviteAccount(tx, email));
+    await getDb().insert(users).values({ email, accountState: "invited" });
     const existing = await findUserByEmail(email);
     requireTestCondition(existing !== undefined, "No invited account");
 

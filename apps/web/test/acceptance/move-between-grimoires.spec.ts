@@ -6,7 +6,6 @@ import { PASSAGES_COPY } from "@/copy/passages.ts";
 import { SITE_COPY } from "@/copy/site.ts";
 import { STARTING_TASKS_NAME } from "@/data/grimoire-templates.ts";
 import type { User } from "@/domain/accounts/user.ts";
-import { readPassages } from "@/server/db/features/passages/passage-reads.ts";
 import { writePassageContents } from "@/server/db/features/passages/task-writes.ts";
 import { test as base } from "../support/playwright/fixtures.ts";
 import { logIn } from "../support/playwright/log-in.ts";
@@ -14,6 +13,7 @@ import { named } from "../support/stable/named.ts";
 import { click, fill, open, select } from "../support/stable/playwright.ts";
 import { requireTestCondition } from "../support/test-condition.ts";
 import type { TestData } from "../support/test-database/data-test-kit.ts";
+import { readPassages } from "../support/test-database/page-reads-test-kit.ts";
 
 const PHRASEBOOK = "Buy a Portuguese phrasebook";
 

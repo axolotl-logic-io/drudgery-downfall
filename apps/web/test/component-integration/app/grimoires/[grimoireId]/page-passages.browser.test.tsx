@@ -11,19 +11,15 @@ import {
   type PassageKind,
 } from "@/domain/passages/passage.ts";
 import { TASK_ID, type Task } from "@/domain/passages/task.ts";
-import { readPassages } from "@/server/db/features/passages/passage-reads.ts";
-import { readGrimoireTasks } from "@/server/db/features/passages/task-reads.ts";
 import { holdAction } from "../../../../support/hold-action-test-kit.ts";
 import { newPassageKindName } from "../../../../support/parts/new-list/names.ts";
 import { named } from "../../../../support/stable/named.ts";
 import { replace } from "../../../components/router-test-kit.ts";
 import {
   mockGrimoireOverview,
-  OVERVIEW_TASKS,
   PHRASES,
-  PINNED_PHRASES,
-  PINNED_TASKS,
   TASKS,
+  TASKS_AND_PHRASES,
 } from "../../../grimoires/grimoire-overview-fixtures.ts";
 import { FOX_GRIMOIRE } from "../../page-fixtures.ts";
 import {
@@ -39,9 +35,6 @@ vi.mock(
   import("@/server/db/features/experience/experience-reads.ts"),
   () => import("../../../experience/experience-reads-test-kit.ts"),
 );
-vi.mock(import("@/server/db/features/grimoires/grimoire-reads.ts"), () => ({
-  getGrimoire: vi.fn(),
-}));
 vi.mock(
   import("next/navigation"),
   () => import("../../../components/router-test-kit.ts"),
@@ -71,15 +64,10 @@ const CHORE: Task = {
 // Has the quest's Overview hold Tasks and Phrases, pinned, and Chores,
 // unpinned.
 function mockChores(): void {
-  mockGrimoireOverview();
-  vi.mocked(readPassages).mockResolvedValue([
-    PINNED_TASKS,
-    PINNED_PHRASES,
-    CHORES,
-  ]);
-  vi.mocked(readGrimoireTasks).mockResolvedValue(
-    new Map([...OVERVIEW_TASKS, [CHORES.id, [CHORE]]]),
-  );
+  mockGrimoireOverview({
+    ...TASKS_AND_PHRASES,
+    lists: [...TASKS_AND_PHRASES.lists, { list: CHORES, contents: [CHORE] }],
+  });
 }
 
 // The names of the pinned lists, in their order.

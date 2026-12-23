@@ -1,9 +1,7 @@
 import { describe, expect, test } from "vitest";
 import { saveTimeZone } from "@/server/db/features/accounts/users-writes.ts";
 import { changeGrimoireStatus } from "@/server/db/features/grimoires/grimoire-writes.ts";
-import { readPassages } from "@/server/db/features/passages/passage-reads.ts";
 import { savePassage } from "@/server/db/features/passages/passage-writes.ts";
-import { readTasksNow } from "@/server/db/features/passages/task-reads.ts";
 import { writePassageContents } from "@/server/db/features/passages/task-writes.ts";
 import { GNOME } from "../../support/fights-test-kit.ts";
 import {
@@ -18,6 +16,10 @@ import {
 import { testData } from "../../support/test-database/data-test-kit.ts";
 import { readActivity } from "../../support/test-database/experience-test-kit.ts";
 import { seedFight } from "../../support/test-database/fight-test-kit.ts";
+import {
+  readPassages,
+  readTasksNow,
+} from "../../support/test-database/page-reads-test-kit.ts";
 import { testUser } from "../../support/test-database/user-test-kit.ts";
 import { historyOf } from "../streaks/streak-test-kit.ts";
 import {

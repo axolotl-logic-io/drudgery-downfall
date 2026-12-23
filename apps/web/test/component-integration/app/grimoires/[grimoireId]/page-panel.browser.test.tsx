@@ -4,10 +4,6 @@ import { saveEssayNoteAction } from "@/actions/essays/essay-actions.ts";
 import { ESSAY_COPY } from "@/copy/essay.ts";
 import { GRIMOIRE_PANEL_COPY } from "@/copy/grimoire-sidebar.ts";
 import { TIMER_COPY } from "@/copy/timer.ts";
-import { readEssayNotes } from "@/server/db/features/essays/essay-note-reads.ts";
-import { readEssayOutline } from "@/server/db/features/essays/essay-reads.ts";
-import { readEssayTools } from "@/server/db/features/essays/essay-word-reads.ts";
-import { readPassages } from "@/server/db/features/passages/passage-reads.ts";
 import { essayExportPath } from "@/shared/paths/essay-path.ts";
 import { grimoirePanel } from "../../../../support/parts/grimoire-panel/browser.ts";
 import {
@@ -17,6 +13,7 @@ import {
   setViewport,
 } from "../../../../support/stable/browser.ts";
 import { named } from "../../../../support/stable/named.ts";
+import { mockEssayPage } from "../../../grimoires/grimoire-page-mock.ts";
 import { applyTheme } from "../../../themes/theme-test-kit.ts";
 import { FOX_GRIMOIRE } from "../../page-fixtures.ts";
 import {
@@ -33,9 +30,6 @@ vi.mock(
   import("@/server/db/features/experience/experience-reads.ts"),
   () => import("../../../experience/experience-reads-test-kit.ts"),
 );
-vi.mock(import("@/server/db/features/grimoires/grimoire-reads.ts"), () => ({
-  getGrimoire: vi.fn(),
-}));
 vi.mock(
   import("next/navigation"),
   () => import("../../../components/router-test-kit.ts"),
@@ -54,27 +48,6 @@ const TIME_LEFT = new RegExp(
   `^${GRIMOIRE_PANEL_COPY.timeLeft(TIMER_COPY.phase("work"), MINUTES_AND_SECONDS)}$`,
   "u",
 );
-
-type EssayTools = NonNullable<Awaited<ReturnType<typeof readEssayTools>>>;
-
-// Has PASSAGE be an essay with an empty outline and these words.
-function mockEssay(
-  words: Pick<EssayTools, "count" | "paragraphCount" | "days">,
-): void {
-  vi.mocked(readPassages).mockResolvedValue([{ ...PASSAGE, type: "essay" }]);
-  vi.mocked(readEssayOutline).mockResolvedValue({
-    nodes: [],
-    lastEdited: undefined,
-    wordGoal: null,
-  });
-  vi.mocked(readEssayTools).mockResolvedValue({
-    id: PASSAGE.id,
-    title: PASSAGE.name,
-    today: TODAY,
-    wordGoal: null,
-    ...words,
-  });
-}
 
 describe("quest Overview", () => {
   beforeEach(setUpGrimoirePage);
@@ -98,10 +71,13 @@ describe("quest Overview", () => {
 
   test("use_case_essay_tools", { tags: ["navigation-context"] }, async () => {
     await setViewport(NARROWEST_VIEWPORT);
-    mockEssay({
-      count: 340,
-      paragraphCount: 3,
-      days: [{ date: TODAY, total: 140 }],
+    // A day before the ones in the table counts toward the total.
+    mockEssayPage(PASSAGE, {
+      today: TODAY,
+      days: [
+        { date: "2026-11-01", total: 200 },
+        { date: TODAY, total: 140 },
+      ],
     });
     await openGrimoirePage(PASSAGE.id);
     const panel = grimoirePanel.dialog();
@@ -149,13 +125,12 @@ describe("quest Overview", () => {
   });
 
   test("use_case_note_essay", { tags: ["navigation-context"] }, async () => {
-    mockEssay({ count: 0, paragraphCount: 0, days: [] });
     const note = {
       id: "0b9f8a52-6f39-4c1e-9d55-0c5a2f1c7e41",
       text: "Find the Allen figures",
       createdAt: new Date("2026-11-18T12:00:00Z"),
     };
-    vi.mocked(readEssayNotes).mockResolvedValue([note]);
+    mockEssayPage(PASSAGE, { today: TODAY, notes: [note] });
     const save = vi.mocked(saveEssayNoteAction).mockResolvedValue({ ok: true });
     const address = { questId: FOX_GRIMOIRE.id, essayId: PASSAGE.id };
     await openGrimoirePage(PASSAGE.id);

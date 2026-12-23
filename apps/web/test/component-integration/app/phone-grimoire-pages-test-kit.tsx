@@ -9,24 +9,20 @@ import GrimoiresPage from "@/app/grimoires/page.tsx";
 import { GRIMOIRE_COPY, NEW_GRIMOIRE_COPY } from "@/copy/grimoires.ts";
 import { TIMER_COPY } from "@/copy/timer.ts";
 import { NODE_ID } from "@/domain/essays/outline.ts";
+import type { Grimoire } from "@/domain/grimoires/grimoire.ts";
 import type { GrimoirePeople } from "@/domain/grimoires/membership.ts";
 import { PASSAGE_ID, type Passage } from "@/domain/passages/passage.ts";
-import {
-  readEssayExport,
-  readEssayOutline,
-  readParagraphEditor,
-} from "@/server/db/features/essays/essay-reads.ts";
-import { readGrimoireEntries } from "@/server/db/features/grimoires/grimoire-index-reads.ts";
-import { readGrimoirePins } from "@/server/db/features/grimoires/grimoire-pin-reads.ts";
-import { getGrimoire } from "@/server/db/features/grimoires/grimoire-reads.ts";
-import { listGrimoirePeople } from "@/server/db/features/grimoires/membership-reads.ts";
+import { readGrimoireIndex } from "@/server/db/features/grimoires/grimoire-index-reads.ts";
 import { readActivityNow } from "@/server/db/features/health/health-reads.ts";
-import { readPassages } from "@/server/db/features/passages/passage-reads.ts";
 import { grimoireIdFixture, userIdFixture } from "../../support/id-fixtures.ts";
 import { grimoirePanel } from "../../support/parts/grimoire-panel/browser.ts";
 import { named } from "../../support/stable/named.ts";
 import { SIGNED_IN_USER } from "../auth/current-user-test-kit.ts";
 import { mockGrimoireOverview } from "../grimoires/grimoire-overview-fixtures.ts";
+import {
+  mockEssayPage,
+  mockGrimoirePage,
+} from "../grimoires/grimoire-page-mock.ts";
 import { MABEL_ACTIVITY } from "../health/health-reads-test-kit.ts";
 import { FOX_GRIMOIRE } from "./page-fixtures.ts";
 import {
@@ -41,6 +37,8 @@ import {
 const GRIMOIRE_PARAMS = Promise.resolve({ grimoireId: FOX_GRIMOIRE.id });
 const GRIMOIRES_PATH = ["grimoires"] as const;
 const QUEST_PATH = ["grimoires", FOX_GRIMOIRE.id] as const;
+
+const LONG_GRIMOIRE: Grimoire = { ...FOX_GRIMOIRE, name: LONG_GRIMOIRE_NAME };
 
 // The quest's people, with a member and an invitation whose names run long.
 const GRIMOIRE_PEOPLE: GrimoirePeople = {
@@ -65,30 +63,33 @@ const GRIMOIRE_PEOPLE: GrimoirePeople = {
 // one shared quest under a long name.
 const grimoiresPage = signedInPage(
   () => {
-    vi.mocked(readGrimoirePins).mockResolvedValue([]);
-    vi.mocked(readGrimoireEntries).mockResolvedValue([
-      {
-        quest: {
-          ...FOX_GRIMOIRE,
-          id: grimoireIdFixture(),
-          name: LONG_GRIMOIRE_NAME,
-          life: true,
+    vi.mocked(readGrimoireIndex).mockResolvedValue({
+      pinned: [],
+      pending: [],
+      entries: [
+        {
+          quest: {
+            ...FOX_GRIMOIRE,
+            id: grimoireIdFixture(),
+            name: LONG_GRIMOIRE_NAME,
+            life: true,
+          },
+          lastActive: FOX_GRIMOIRE.createdAt,
+          openTasks: 3,
+          passageCount: 3,
         },
-        lastActive: FOX_GRIMOIRE.createdAt,
-        openTasks: 3,
-        passageCount: 3,
-      },
-      {
-        quest: {
-          ...FOX_GRIMOIRE,
-          name: LONG_GRIMOIRE_NAME,
-          sharing: { kind: "joined", owner: "Rowan Hollingsworth-Abernathy" },
+        {
+          quest: {
+            ...FOX_GRIMOIRE,
+            name: LONG_GRIMOIRE_NAME,
+            sharing: { kind: "joined", owner: "Rowan Hollingsworth-Abernathy" },
+          },
+          lastActive: FOX_GRIMOIRE.createdAt,
+          openTasks: 12,
+          passageCount: 2,
         },
-        lastActive: FOX_GRIMOIRE.createdAt,
-        openTasks: 12,
-        passageCount: 2,
-      },
-    ]);
+      ],
+    });
   },
   () => GrimoiresPage({ params: NO_PARAMS, searchParams: NO_PARAMS }),
 );
@@ -108,13 +109,8 @@ function grimoirePageFor(
 ): () => Promise<JSX.Element> {
   return signedInPage(
     () => {
-      vi.mocked(getGrimoire).mockResolvedValue({
-        ...FOX_GRIMOIRE,
-        name: LONG_GRIMOIRE_NAME,
-      });
-      vi.mocked(listGrimoirePeople).mockResolvedValue(GRIMOIRE_PEOPLE);
       vi.mocked(readActivityNow).mockResolvedValue(MABEL_ACTIVITY);
-      mockGrimoireOverview();
+      mockGrimoireOverview(undefined, LONG_GRIMOIRE);
       setup();
     },
     () =>
@@ -139,12 +135,26 @@ const ESSAY: Passage = {
   version: 0,
 };
 
-const PARAGRAPH = NODE_ID.parse(crypto.randomUUID());
+const SECTION = {
+  id: NODE_ID.parse(crypto.randomUUID()),
+  parentId: null,
+  kind: "section",
+  name: LONG_GRIMOIRE_NAME,
+  version: 0,
+} as const;
+const EMPTY_SECTION = NODE_ID.parse(crypto.randomUUID());
+const PARAGRAPH = {
+  id: NODE_ID.parse(crypto.randomUUID()),
+  parentId: SECTION.id,
+  kind: "paragraph",
+  content: LONG_GRIMOIRE_NAME,
+  version: 0,
+} as const;
 
-// A page of ESSAY, with what setup adds to its quest's reads.
+// A page of ESSAY, with these nodes in its outline.
 function essayPage(
   name: string,
-  setup: () => void,
+  nodes: readonly (typeof PARAGRAPH | typeof SECTION)[],
   search: { readonly paragraph?: string; readonly exporting?: string } = {},
 ): PhonePage {
   return {
@@ -153,8 +163,7 @@ function essayPage(
     section: ESSAY.id,
     render: grimoirePageFor(ESSAY.id, {
       setup: () => {
-        vi.mocked(readPassages).mockResolvedValue([ESSAY]);
-        setup();
+        mockEssayPage(ESSAY, { nodes, wordGoal: 2000 }, LONG_GRIMOIRE);
       },
       ...search,
     }),
@@ -191,53 +200,14 @@ const GRIMOIRE_PHONE_PAGES: readonly PhonePage[] = [
     },
   },
   { name: "a quest", path: QUEST_PATH, render: grimoirePage },
-  essayPage("an essay with an outline", () => {
-    vi.mocked(readEssayOutline).mockResolvedValue({
-      nodes: [
-        {
-          id: NODE_ID.parse(crypto.randomUUID()),
-          parentId: null,
-          kind: "section",
-          name: LONG_GRIMOIRE_NAME,
-        },
-      ],
-      lastEdited: undefined,
-      wordGoal: 2000,
-    });
+  essayPage("an essay with an outline", [SECTION]),
+  essayPage("an essay's paragraph editor", [SECTION, PARAGRAPH], {
+    paragraph: PARAGRAPH.id,
   }),
-  essayPage(
-    "an essay's paragraph editor",
-    () => {
-      const current = {
-        id: PARAGRAPH,
-        section: LONG_GRIMOIRE_NAME,
-        text: LONG_GRIMOIRE_NAME,
-        version: 0,
-        citations: [],
-      };
-      vi.mocked(readParagraphEditor).mockResolvedValue({
-        paragraphs: [current],
-        current,
-        index: 0,
-        section: current.section,
-        sectionId: null,
-        sections: [],
-        canJoin: false,
-        collections: [],
-      });
-    },
-    { paragraph: PARAGRAPH },
-  ),
+  // The export names the empty section as left out.
   essayPage(
     "an essay's Export page",
-    () => {
-      vi.mocked(readEssayExport).mockResolvedValue({
-        title: LONG_GRIMOIRE_NAME,
-        body: [{ id: PARAGRAPH, kind: "paragraph", text: LONG_GRIMOIRE_NAME }],
-        omitted: [LONG_GRIMOIRE_NAME],
-        worksCited: [],
-      });
-    },
+    [{ ...SECTION, id: EMPTY_SECTION }, SECTION, PARAGRAPH],
     { exporting: "1" },
   ),
   {
@@ -253,7 +223,14 @@ const GRIMOIRE_PHONE_PAGES: readonly PhonePage[] = [
     name: "a quest's Members",
     path: QUEST_PATH,
     section: "members",
-    render: grimoirePageFor("members"),
+    render: grimoirePageFor("members", {
+      setup: () => {
+        mockGrimoirePage(
+          { kind: "members", people: GRIMOIRE_PEOPLE },
+          LONG_GRIMOIRE,
+        );
+      },
+    }),
   },
   {
     name: "a quest with its title editor open",

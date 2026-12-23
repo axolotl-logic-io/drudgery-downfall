@@ -1,8 +1,6 @@
 import { and, eq, sql } from "drizzle-orm";
 import { describe, expect, test } from "vitest";
 import type { Task } from "@/domain/passages/task.ts";
-import { readPassages } from "@/server/db/features/passages/passage-reads.ts";
-import { readTasksNow } from "@/server/db/features/passages/task-reads.ts";
 import { writePassageContents } from "@/server/db/features/passages/task-writes.ts";
 import { markTaskPeriod } from "@/server/db/features/streaks/streak-writes.ts";
 import { getDb } from "@/server/db/shared/client.ts";
@@ -10,6 +8,10 @@ import { passageChanges } from "@/server/db/tables/passage-changes.ts";
 import { addDays } from "@/shared/rules/streaks/streaks.ts";
 import { requireTestCondition } from "../../support/test-condition.ts";
 import { taskIdentity } from "../../support/test-database/check-off-test-kit.ts";
+import {
+  readPassages,
+  readTasksNow,
+} from "../../support/test-database/page-reads-test-kit.ts";
 import { statementsOf } from "../../support/test-database/statement-test-kit.ts";
 import {
   checkOffsIn,
@@ -113,9 +115,8 @@ describe("the statements another change sends", () => {
       undone: ["Stretch"],
     },
     {
-      // One more reads the texts that a repeating task can't have again.
       name: "an add of a repeating task",
-      count: 3,
+      count: 2,
       change: () => ({ kind: "add", text: "Run", cadence: "daily" }) as const,
       after: ["Stretch", "Run"],
       undone: ["Stretch"],
@@ -123,7 +124,7 @@ describe("the statements another change sends", () => {
     {
       // Undo takes back the check-off alone.
       name: "a Quick Add of a task checked off",
-      count: 3,
+      count: 2,
       change: () =>
         ({ kind: "quick-add", text: "Run", checkedOff: true }) as const,
       after: ["Run", "Stretch"],

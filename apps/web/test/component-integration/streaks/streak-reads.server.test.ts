@@ -3,7 +3,6 @@
 
 import { describe, expect, test } from "vitest";
 import { saveTimeZone } from "@/server/db/features/accounts/users-writes.ts";
-import { readStreakGrimoires } from "@/server/db/features/streaks/streak-reads.ts";
 import { addMember } from "../../support/grimoires/grimoire-members-test-kit.ts";
 import { matching } from "../../support/matchers.mts";
 import {
@@ -12,6 +11,7 @@ import {
 } from "../../support/test-database/check-off-test-kit.ts";
 import { testDatabaseTime } from "../../support/test-database/clock-test-kit.ts";
 import { testData } from "../../support/test-database/data-test-kit.ts";
+import { readStreakGrimoires } from "../../support/test-database/home-reads-test-kit.ts";
 import { testUser } from "../../support/test-database/user-test-kit.ts";
 import { doesWriteExpireRead } from "../test-database/read-cache-test-kit.ts";
 import {

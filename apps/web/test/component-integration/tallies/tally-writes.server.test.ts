@@ -2,6 +2,7 @@
 // tally's today, a day's total can be set on the last seven days, amounts
 // keep every digit, and only the quest's people can read or change them.
 
+import { eq } from "drizzle-orm";
 import { describe, expect, test } from "vitest";
 import type { User } from "@/domain/accounts/user.ts";
 import type { Grimoire } from "@/domain/grimoires/grimoire.ts";
@@ -9,11 +10,12 @@ import type { Passage } from "@/domain/passages/passage.ts";
 import type { Tally } from "@/domain/tallies/tally.ts";
 import { savePassage } from "@/server/db/features/passages/passage-writes.ts";
 import { writePassageContents } from "@/server/db/features/passages/task-writes.ts";
-import { readGrimoireTallies } from "@/server/db/features/tallies/tally-reads.ts";
 import {
   incrementTally,
   setTallyDay,
 } from "@/server/db/features/tallies/tally-writes.ts";
+import { getDb } from "@/server/db/shared/client.ts";
+import { tallyDays } from "@/server/db/tables/tallies.ts";
 import { TALLY_DAYS } from "@/shared/constants/tallies.ts";
 import { addDays } from "@/shared/rules/streaks/streaks.ts";
 import {
@@ -24,6 +26,7 @@ import {
 import { requireTestCondition } from "../../support/test-condition.ts";
 import { testData } from "../../support/test-database/data-test-kit.ts";
 import { readExperience } from "../../support/test-database/experience-test-kit.ts";
+import { readGrimoireTallies } from "../../support/test-database/page-reads-test-kit.ts";
 import { testUser } from "../../support/test-database/user-test-kit.ts";
 import { tagsExpiredBy } from "../test-database/read-cache-test-kit.ts";
 
@@ -174,12 +177,12 @@ describe("use_case_tally_passages", () => {
     await incrementTally(owner.id, quest.id, { id: words.id, amount: "3" });
     await incrementTally(owner.id, quest.id, { id: pages.id, amount: "4" });
 
-    // A week later, today's totals are no longer shown.
-    const later = await readGrimoireTallies(
-      owner.id,
-      quest.id,
-      new Date(`${addDays(read.today, TALLY_DAYS + 1)}T12:00:00Z`),
-    );
+    // Added more than a week ago, the totals are no longer shown.
+    await getDb()
+      .update(tallyDays)
+      .set({ localDate: addDays(read.today, -(TALLY_DAYS + 1)) })
+      .where(eq(tallyDays.questId, quest.id));
+    const later = await readGrimoireTallies(owner.id, quest.id);
 
     expect(
       later?.tallies.map(({ id, days, sum }) => ({ id, days, sum })),
@@ -259,6 +262,7 @@ describe("use_case_tally_passages", () => {
   test("a tally can't be changed through another grimoire or passage kind", async () => {
     const { owner, words } = await writing();
     const other = await testData(owner).quest("Other");
+    await savePassage(owner.id, other.id, { name: "Counts", type: "tally" });
 
     await expect(
       incrementTally(owner.id, other.id, { id: words.id, amount: "1" }),

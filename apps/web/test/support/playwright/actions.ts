@@ -13,6 +13,7 @@ import { tasks } from "@/server/db/tables/passages.ts";
 import { periodName } from "@/shared/format/calendar-days.ts";
 import { localDate } from "@/shared/rules/streaks/streaks.ts";
 import { quickAdd } from "../parts/quick-add/playwright.ts";
+import { timerPanel } from "../parts/timer-panel/playwright.ts";
 import { named } from "../stable/named.ts";
 import { click, fill, measureVisibility } from "../stable/playwright.ts";
 import { testDatabaseTime } from "../test-database/clock-test-kit.ts";
@@ -100,10 +101,11 @@ async function addTask(page: Page): Promise<Action> {
   );
 }
 
-function startTimer(page: Page): Action {
+async function startTimer(page: Page): Promise<Action> {
+  const panel = await timerPanel.open(page);
   return visible(
-    button(page, TIMER_COPY.start),
-    page.getByRole(...named("region", TIMER_COPY.displayLabel)),
+    button(panel, TIMER_COPY.start),
+    button(panel, TIMER_COPY.startAgain),
   );
 }
 

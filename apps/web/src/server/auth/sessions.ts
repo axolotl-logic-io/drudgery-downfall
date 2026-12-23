@@ -8,16 +8,12 @@
 
 import { isAPIError } from "better-auth/api";
 import { parseSetCookieHeader, toCookieOptions } from "better-auth/cookies";
-import { and, eq, like, sql } from "drizzle-orm";
 import { cookies } from "next/headers";
 import type { User } from "@/domain/accounts/user.ts";
 import type { UserId } from "@/domain/ids.ts";
-import { auth, SIGN_IN_LINK_PREFIX } from "@/server/auth/better-auth.ts";
+import { auth } from "@/server/auth/better-auth.ts";
 import { SESSION_COOKIE_NAME } from "@/server/auth/session-cookie.ts";
 import { toUser } from "@/server/db/features/accounts/user-rows.ts";
-import type { Transaction } from "@/server/db/shared/client.ts";
-import { sessions, verifications } from "@/server/db/tables/sessions.ts";
-import { users } from "@/server/db/tables/users.ts";
 import { toAppError } from "@/server/infrastructure/errors/to-app-error.ts";
 import { parseUserId } from "@/shared/text/ids.ts";
 
@@ -92,7 +88,7 @@ async function emailSignInLink(
 
 // Signs this browser in through the sign-in link that holds token, using the
 // link up, and answers whom it signed in. For an address with no account,
-// the account is made, invited, for completeSignUp. Answers undefined,
+// the account is made, invited, for completeSignIn. Answers undefined,
 // signing no one in, for a token of no unused, unexpired link.
 async function signInWithLink(token: string): Promise<UserId | undefined> {
   try {
@@ -112,18 +108,14 @@ async function signInWithLink(token: string): Promise<UserId | undefined> {
   }
 }
 
-// A new session for the user, as the cookie that carries it, or undefined
-// if the user no longer exists.
+// A new session for the user, as the cookie that carries it.
 async function newSessionCookie(
   userId: UserId,
 ): Promise<SessionCookie | undefined> {
-  const { headers, response } = await (await auth()).api.startSession({
+  const { headers } = await (await auth()).api.startSession({
     body: { userId },
     returnHeaders: true,
   });
-  if (!response.started) {
-    return undefined;
-  }
   return cookiesSetBy(headers).find(
     (cookie) => cookie.name === SESSION_COOKIE_NAME,
   );
@@ -160,7 +152,7 @@ async function sessionUser(): Promise<User | undefined> {
 // cookie. The user's other sessions and links keep working.
 async function signOutHere(): Promise<void> {
   try {
-    const { headers } = await (await auth()).api.signOut({
+    const { headers } = await (await auth()).api.endSession({
       headers: await requestHeaders(),
       returnHeaders: true,
     });
@@ -171,33 +163,18 @@ async function signOutHere(): Promise<void> {
       throw error;
     }
   } finally {
-    (await cookies()).delete(SESSION_COOKIE_NAME);
+    await forgetSession();
   }
 }
 
-// Ends, in tx, every session of the user and the sign-in links sent to
-// their address. Their browsers' cookies then sign no one in.
-async function endSessionsAndLinksIn(
-  tx: Transaction,
-  userId: UserId,
-): Promise<void> {
-  await tx.delete(sessions).where(eq(sessions.userId, userId));
-  await tx
-    .delete(verifications)
-    .where(
-      and(
-        like(verifications.identifier, `${SIGN_IN_LINK_PREFIX}%`),
-        eq(
-          sql`(${verifications.value})::jsonb ->> 'email'`,
-          sql`(select ${users.email} from ${users} where ${users.id} = ${userId})`,
-        ),
-      ),
-    );
+// Deletes this browser's session cookie, once its session has ended.
+async function forgetSession(): Promise<void> {
+  (await cookies()).delete(SESSION_COOKIE_NAME);
 }
 
 export {
   emailSignInLink,
-  endSessionsAndLinksIn,
+  forgetSession,
   newSessionCookie,
   sessionUser,
   signInAs,

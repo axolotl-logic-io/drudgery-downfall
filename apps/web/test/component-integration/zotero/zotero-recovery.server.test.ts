@@ -2,11 +2,11 @@
 // database and the run's fake Zotero (test/support/zotero/fake-zotero.ts):
 // what closes them and what opens them again.
 import { describe, expect, test } from "vitest";
-import { readPassages } from "@/server/db/features/passages/passage-reads.ts";
 import { readZoteroKey } from "@/server/db/features/zotero/zotero-key-reads.ts";
 import { removeZoteroPassage } from "@/server/db/features/zotero/zotero-passage-writes.ts";
 import { disconnectZotero } from "@/server/zotero/zotero-connection.ts";
 import { addMember } from "../../support/grimoires/grimoire-members-test-kit.ts";
+import { readPassages } from "../../support/test-database/page-reads-test-kit.ts";
 import { testUser } from "../../support/test-database/user-test-kit.ts";
 import {
   deleteZoteroCollection,

@@ -4,10 +4,10 @@ import type { OutlineResult } from "@/domain/essays/essay-outline.ts";
 import type { OutlineChange } from "@/domain/essays/outline.ts";
 import type { UserId } from "@/domain/ids.ts";
 import {
+  type EssayOutcome,
   newNodeId,
   nodeWrites,
   revised,
-  saveTogether,
   writeOutline,
 } from "@/server/db/features/essays/essay-node-writes.ts";
 import {
@@ -38,19 +38,19 @@ type Change<Kind extends OutlineChange["kind"]> = Extract<
   { kind: Kind }
 >;
 
-async function moveNode(
+function moveNode(
   { tx }: EssayWrite,
   rows: readonly StoredNode[],
   { id, to }: Change<"move">,
-): Promise<OutlineResult> {
+): EssayOutcome<OutlineResult> {
   const moved = moveOutline(rows, id, to);
   if (typeof moved === "string") {
-    return { kind: moved };
+    return { result: { kind: moved } };
   }
   const ids = moved
     .filter(({ parentId }) => parentId === to.parentId)
     .map((node) => node.id);
-  await tx
+  const placed = tx
     .update(outlineNodes)
     .set({
       parentId: to.parentId,
@@ -60,15 +60,18 @@ async function moveNode(
       ),
     })
     .where(inArray(outlineNodes.id, ids));
-  return { kind: "saved" };
+  return {
+    result: { kind: "saved" },
+    save: { updates: [], queries: [placed] },
+  };
 }
 
 // Removing a node hides its branch, and Undo brings the branch back.
-async function removeOrRestore(
+function removeOrRestore(
   write: EssayWrite,
   rows: readonly StoredNode[],
   change: Change<"remove" | "undo">,
-): Promise<OutlineResult> {
+): EssayOutcome<OutlineResult> {
   let expected: string | null = null;
   let removal: string | null = null;
   if (change.kind === "undo") {
@@ -85,7 +88,7 @@ async function removeOrRestore(
     (node.parentId !== null &&
       !outlineBranch(children, null).some(({ id }) => id === node.parentId))
   ) {
-    return { kind: "unavailable" };
+    return { result: { kind: "unavailable" } };
   }
   let kind: "remove" | "restore" = "remove";
   if (removal === null) {
@@ -101,21 +104,24 @@ async function removeOrRestore(
     }
     return [{ nodeId: each.id, wordsBefore: 0, wordsAfter: count }];
   });
-  const { queries } = nodeWrites(write, rows, {
+  const { updates, queries } = nodeWrites(write, rows, {
     changed: [revised(write, node, { removal })],
   });
-  await saveTogether(write.tx, [...queries, ...wordWrites(write, kind, words)]);
+  const save = {
+    updates,
+    queries: [...queries, ...wordWrites(write, kind, words)],
+  };
   if (removal === null) {
-    return { kind: "saved" };
+    return { result: { kind: "saved" }, save };
   }
-  return { kind: "saved", undo: { id: node.id, removal } };
+  return { result: { kind: "saved", undo: { id: node.id, removal } }, save };
 }
 
-async function changeWithin(
+function changeWithin(
   write: EssayWrite,
   rows: readonly StoredNode[],
   change: OutlineChange,
-): Promise<OutlineResult> {
+): EssayOutcome<OutlineResult> {
   if (change.kind === "move") {
     return moveNode(write, rows, change);
   }
@@ -126,27 +132,29 @@ async function changeWithin(
   if (change.kind === "add") {
     const place = insertion(visible, change);
     if (place === undefined) {
-      return { kind: "destination" };
+      return { result: { kind: "destination" } };
     }
-    const { queries } = nodeWrites(write, rows, {
+    const save = nodeWrites(write, rows, {
       added: {
         parentId: place.parentId,
         after: change.after,
         nodes: [{ ...change.node, id: newNodeId() }],
       },
     });
-    await saveTogether(write.tx, queries);
-    return { kind: "saved" };
+    return { result: { kind: "saved" }, save };
   }
   const node = visible.find(({ id }) => id === change.id);
   if (node?.kind !== "section") {
-    return { kind: "unavailable" };
+    return { result: { kind: "unavailable" } };
   }
-  await write.tx
+  const renamed = write.tx
     .update(outlineNodes)
     .set({ name: change.name, updatedAt: write.at })
     .where(eq(outlineNodes.id, node.id));
-  return { kind: "saved" };
+  return {
+    result: { kind: "saved" },
+    save: { updates: [], queries: [renamed] },
+  };
 }
 
 async function changeOutline(
@@ -158,7 +166,7 @@ async function changeOutline(
   const result = await writeOutline(
     "changeOutline",
     { user, address, at },
-    (write, rows) => changeWithin(write, rows, change),
+    (write, { rows }) => changeWithin(write, rows, change),
   );
   if (result.kind !== "saved") {
     // The page the change came from is out of date, so the user's own reads

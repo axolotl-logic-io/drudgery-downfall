@@ -3,11 +3,6 @@
 import { expect, test } from "vitest";
 import type { User } from "@/domain/accounts/user.ts";
 import { saveTimeZone } from "@/server/db/features/accounts/users-writes.ts";
-import { readPassages } from "@/server/db/features/passages/passage-reads.ts";
-import {
-  readGrimoireTasks,
-  readTasksNow,
-} from "@/server/db/features/passages/task-reads.ts";
 import {
   addDays,
   localDate,
@@ -21,6 +16,11 @@ import {
   zoneAt,
 } from "../../support/test-database/clock-test-kit.ts";
 import { testData } from "../../support/test-database/data-test-kit.ts";
+import {
+  readGrimoireTasks,
+  readPassages,
+  readTasksNow,
+} from "../../support/test-database/page-reads-test-kit.ts";
 import { testUser } from "../../support/test-database/user-test-kit.ts";
 import { lifetimesOf } from "../test-database/read-cache-test-kit.ts";
 

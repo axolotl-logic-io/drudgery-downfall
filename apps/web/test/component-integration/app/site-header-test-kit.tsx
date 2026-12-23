@@ -6,7 +6,7 @@ function siteHeaderAt(
   path: readonly string[],
   section?: string,
 ): Promise<JSX.Element> {
-  return HeaderLinksAt({ path, section });
+  return HeaderLinksAt({ path, query: { section } });
 }
 
 export { siteHeaderAt };

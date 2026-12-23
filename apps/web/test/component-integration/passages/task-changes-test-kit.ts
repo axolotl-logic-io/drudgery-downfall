@@ -2,12 +2,12 @@
 import type { User } from "@/domain/accounts/user.ts";
 import type { Grimoire } from "@/domain/grimoires/grimoire.ts";
 import type { PassageId } from "@/domain/passages/passage.ts";
-import { readPassages } from "@/server/db/features/passages/passage-reads.ts";
 import { requireTestCondition } from "../../support/test-condition.ts";
 import {
   testData,
   writeAndReadPassage,
 } from "../../support/test-database/data-test-kit.ts";
+import { readPassages } from "../../support/test-database/page-reads-test-kit.ts";
 import { testUser } from "../../support/test-database/user-test-kit.ts";
 
 // Change makes one change to the passage as its owner, and answers with the

@@ -1,22 +1,17 @@
-import { and, eq, inArray, type SQLWrapper, sql } from "drizzle-orm";
+import { type SQLWrapper, sql } from "drizzle-orm";
 import type { CitationChange } from "@/domain/essays/citation.ts";
 import type { NodeId } from "@/domain/essays/outline.ts";
-import type { ZoteroReferenceId } from "@/domain/zotero/zotero.ts";
-import {
-  type StoredCitation,
-  workKey,
-} from "@/server/db/features/essays/citation-reads.ts";
-import type { EssayWrite } from "@/server/db/features/essays/essay-scope.ts";
+import type { StoredCitation } from "@/server/db/features/essays/citation-reads.ts";
+import type {
+  CitationSource,
+  LockedEssay,
+} from "@/server/db/features/essays/essay-lock-reads.ts";
 import type { Transaction } from "@/server/db/shared/client.ts";
-import { essayCitations, outlineNodes } from "@/server/db/tables/essays.ts";
-import { zoteroPassages, zoteroReferences } from "@/server/db/tables/zotero.ts";
+import { essayCitations } from "@/server/db/tables/essays.ts";
 import {
   CITATION_MARKER,
   citationMarker,
 } from "@/shared/text/essays/citation-marker.ts";
-
-// What a citation copies from the reference it cites.
-type CitationSource = Omit<StoredCitation, "id" | "nodeId" | "ownText">;
 
 // A paragraph about to be saved.
 interface ParagraphDraft {
@@ -35,106 +30,38 @@ function markerId(marker: string): string {
   return marker.slice(1, -1).toLowerCase();
 }
 
-// The picked references that can be cited, by id. The save holds the quest,
-// so a sync, or the removal of a Zotero List, that takes a reference away
-// has either finished before this or waits for the save.
-async function citationSources(
-  { tx, address: { questId } }: EssayWrite,
-  pickedIds: readonly ZoteroReferenceId[],
-): Promise<ReadonlyMap<string, CitationSource>> {
-  if (pickedIds.length === 0) {
-    return new Map();
-  }
-  const rows = await tx
-    .select({
-      reference: zoteroReferences,
-      library: zoteroPassages.zoteroUserId,
-    })
-    .from(zoteroReferences)
-    .innerJoin(
-      zoteroPassages,
-      eq(zoteroPassages.listId, zoteroReferences.listId),
-    )
-    .where(
-      and(
-        eq(zoteroReferences.questId, questId),
-        inArray(zoteroReferences.id, pickedIds),
-      ),
-    );
-  return new Map(
-    rows.flatMap(({ reference, library }): [string, CitationSource][] => {
-      const { id, href, entry, defaultCitationText } = reference;
-      if (defaultCitationText === null) {
-        return [];
-      }
-      return [
-        [
-          id,
-          {
-            referenceId: id,
-            referenceHref: href,
-            workKey: workKey(library, reference.itemKey),
-            worksCited: entry,
-            defaultText: defaultCitationText,
-          },
-        ],
-      ];
-    }),
+// The ids of the citations that content holds.
+function citationIds(content: string): string[] {
+  return Array.from(content.matchAll(CITATION_MARKER), ([marker]) =>
+    markerId(marker),
   );
-}
-
-// The essay's stored citations among ids, by id.
-async function storedCitations(
-  { tx, address: { essayId } }: EssayWrite,
-  ids: readonly string[],
-): Promise<ReadonlyMap<string, StoredCitation>> {
-  if (ids.length === 0) {
-    return new Map();
-  }
-  const rows = await tx
-    .select({ citation: essayCitations })
-    .from(essayCitations)
-    .innerJoin(outlineNodes, eq(outlineNodes.id, essayCitations.nodeId))
-    .where(
-      and(eq(outlineNodes.essayId, essayId), inArray(essayCitations.id, ids)),
-    );
-  return new Map(rows.map(({ citation }) => [citation.id, citation]));
 }
 
 // Gives each marker in drafts its own citation, without writing any. A
 // citation moves with its marker out of the paragraphs in sources; a marker
 // that repeats one, or that another paragraph holds, gets a copy. undefined
 // when a picked reference can't be cited.
-async function arrangeCitations(
-  write: EssayWrite,
+function arrangeCitations(
+  { citations: stored, references }: LockedEssay,
   drafts: readonly ParagraphDraft[],
   sources: ReadonlySet<string | undefined>,
   changes: readonly CitationChange[] = [],
-): Promise<ArrangedCitations | undefined> {
-  const ids = new Set(
-    drafts.flatMap(({ content }) =>
-      Array.from(content.matchAll(CITATION_MARKER), ([marker]) =>
-        markerId(marker),
-      ),
-    ),
-  );
+): ArrangedCitations | undefined {
+  const ids = new Set(drafts.flatMap(({ content }) => citationIds(content)));
   if (ids.size === 0) {
     return { drafts, citations: [], changed: [] };
   }
   const changeById = new Map(
     changes.filter(({ id }) => ids.has(id)).map((each) => [each.id, each]),
   );
-  const pickedIds = [...changeById.values()].flatMap(
-    ({ referenceId }) => referenceId ?? [],
-  );
-  const keptIds = [...ids].filter(
-    (id) => changeById.get(id)?.referenceId === undefined,
-  );
-  const picked = await citationSources(write, pickedIds);
-  if (pickedIds.some((id) => !picked.has(id))) {
+  if (
+    [...changeById.values()].some(
+      ({ referenceId }) =>
+        referenceId !== undefined && !references.has(referenceId),
+    )
+  ) {
     return undefined;
   }
-  const stored = await storedCitations(write, keptIds);
   const citations: StoredCitation[] = [];
   const changed: StoredCitation[] = [];
   const used = new Set<string>();
@@ -142,8 +69,14 @@ async function arrangeCitations(
   function cite(marker: string, nodeId: NodeId): string {
     const key = markerId(marker);
     const change = changeById.get(key);
-    const kept = stored.get(key);
-    const source = picked.get(change?.referenceId ?? "") ?? kept;
+    let kept: StoredCitation | undefined;
+    let source: CitationSource | undefined;
+    if (change?.referenceId === undefined) {
+      kept = stored.get(key);
+      source = kept;
+    } else {
+      source = references.get(change.referenceId);
+    }
     if (source === undefined) {
       return marker;
     }
@@ -178,8 +111,8 @@ async function arrangeCitations(
   };
 }
 
-// The query that adds new citations and updates moved or edited ones, for
-// saveTogether, if there are any.
+// The query that adds new citations and updates moved or edited ones, if
+// there are any.
 function citationWrites(
   tx: Transaction,
   citations: readonly StoredCitation[],
@@ -201,4 +134,4 @@ function citationWrites(
   ];
 }
 
-export { arrangeCitations, citationWrites };
+export { arrangeCitations, citationIds, citationWrites };

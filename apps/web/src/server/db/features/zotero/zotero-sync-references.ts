@@ -1,11 +1,9 @@
-// What finishing a sync does to a Zotero List passage's references: a
+// What finishing a sync makes of a Zotero List passage's references: a
 // successful one replaces them with the collection's items, and a failed one
 // records the checkmarks Zotero confirmed. Both keep a mark made while the
 // sync ran.
 
-import { and, eq, notInArray, sql } from "drizzle-orm";
-import type { UserId } from "@/domain/ids.ts";
-import type { ReferenceRow } from "@/server/db/features/zotero/zotero-passage-reads.ts";
+import type { LockedReference } from "@/server/db/features/zotero/zotero-sync-locks.ts";
 import {
   editAfterSync,
   type SyncEnd,
@@ -14,13 +12,26 @@ import {
 import {
   referenceValues,
   type SyncedReference,
+  type SyncedReferenceValues,
 } from "@/server/db/features/zotero/zotero-synced-values.ts";
-import type { Transaction } from "@/server/db/shared/client.ts";
-import { zoteroReferenceOwnedBy } from "@/server/db/shared/owner-scope.ts";
-import { essayCitations } from "@/server/db/tables/essays.ts";
-import { zoteroReferences } from "@/server/db/tables/zotero.ts";
 
-type ReferenceValues = typeof zoteroReferences.$inferInsert;
+// The checkmarks that a failed sync settled, by item.
+interface SettledMark {
+  readonly itemKey: string;
+  readonly checked: boolean | null;
+  readonly pending: boolean | null;
+}
+
+// How a sync leaves the references, and how many marks still wait.
+type ReferenceChanges = {
+  readonly waiting: number;
+} & (
+  | {
+      readonly kind: "replaced";
+      readonly values: readonly SyncedReferenceValues[];
+    }
+  | { readonly kind: "settled"; readonly marks: readonly SettledMark[] }
+);
 
 // Each item's place once a sync leaves the list: its Works Cited place, or
 // once someone reordered the list, its place among the references the list
@@ -28,7 +39,7 @@ type ReferenceValues = typeof zoteroReferences.$inferInsert;
 // Works Cited order.
 function syncedPlaces(
   items: readonly SyncedReference[],
-  kept: readonly ReferenceRow[] | undefined,
+  kept: readonly LockedReference[] | undefined,
 ): ReadonlyMap<string, number> {
   if (kept === undefined) {
     return new Map(items.map(({ key }, index) => [key, index]));
@@ -42,131 +53,82 @@ function syncedPlaces(
   return places;
 }
 
-// The references a successful sync leaves, with the list's rows by item.
-function importedReferences(
-  start: SyncStart,
-  items: readonly SyncedReference[],
-  current: readonly ReferenceRow[],
-  isReordered: boolean,
-): (readonly [ReferenceRow | undefined, ReferenceValues])[] {
-  const byKey = new Map(current.map((row) => [row.itemKey, row]));
-  let kept: readonly ReferenceRow[] | undefined;
-  if (isReordered) {
-    kept = current;
+// A reference's checkmark as the sync settled it, with the mark that still
+// waits beside it.
+function settledMark<Values extends { readonly checked: boolean | null }>(
+  row: LockedReference | undefined,
+  revisions: ReadonlyMap<string, number>,
+  values: Values,
+): Values & { readonly pending: boolean | null } {
+  if (row === undefined) {
+    return { ...values, pending: null };
   }
-  const places = syncedPlaces(items, kept);
-  return referenceValues(start, items).map((value) => [
-    byKey.get(value.itemKey),
-    { ...value, position: places.get(value.itemKey) ?? value.position },
-  ]);
+  return {
+    ...values,
+    pending: editAfterSync(
+      row.pending ?? row.checked,
+      row.markRevision,
+      revisions.get(row.id),
+      values.checked,
+    ),
+  };
 }
 
-// Merges what the sync found and did into the list's references, and answers
-// how many marks still wait. The caller holds the list.
-async function applyReferences(
-  tx: Transaction,
-  owner: UserId,
-  {
-    start,
-    reordered,
-  }: { readonly start: SyncStart; readonly reordered: boolean },
+function countWaiting(
+  marks: readonly { readonly pending: boolean | null }[],
+): number {
+  return marks.filter(({ pending }) => pending !== null).length;
+}
+
+// Merges what the sync found and did into the list's references, given in
+// the list's order.
+function mergeReferences(
+  start: SyncStart,
   end: SyncEnd,
-): Promise<number> {
-  const inList = and(
-    eq(zoteroReferences.listId, start.listId),
-    zoteroReferenceOwnedBy(owner),
-  );
-  if (end.kind === "synced") {
-    await tx.delete(zoteroReferences).where(
-      and(
-        inList,
-        notInArray(
-          zoteroReferences.itemKey,
-          end.items.map(({ key }) => key),
-        ),
-      ),
-    );
-  }
-  const current = await tx
-    .select()
-    .from(zoteroReferences)
-    .where(inList)
-    .orderBy(zoteroReferences.position, zoteroReferences.id)
-    .for("update");
+  {
+    references,
+    reordered,
+  }: {
+    readonly references: readonly LockedReference[];
+    readonly reordered: boolean;
+  },
+): ReferenceChanges {
   const revisions = new Map(
     start.references.map(({ id, markRevision }) => [id, markRevision]),
   );
-  // Whether a failed sync still handled the item's mark.
-  function isSettled({ itemKey }: ReferenceRow): boolean {
-    return end.confirmed.has(itemKey) || end.skipped.has(itemKey);
-  }
-  // The reference with its settled checkmark, and the mark that waits beside
-  // it.
-  function settledReference(
-    row: ReferenceRow | undefined,
-    values: ReferenceValues,
-  ): ReferenceValues {
-    if (row === undefined) {
-      return { ...values, pending: null };
-    }
-    return {
-      ...values,
-      pending: editAfterSync(
-        row.pending ?? row.checked,
-        row.markRevision,
-        revisions.get(row.id),
-        values.checked ?? null,
-      ),
-    };
-  }
-
-  let written: ReferenceValues[];
-  let waiting = 0;
   if (end.kind === "synced") {
-    written = importedReferences(start, end.items, current, reordered).map(
-      ([row, values]) => settledReference(row, values),
-    );
-  } else {
-    written = current.filter(isSettled).map((row) =>
-      settledReference(row, {
-        ...row,
-        checked: end.confirmed.get(row.itemKey) ?? row.checked,
+    const byKey = new Map(references.map((row) => [row.itemKey, row]));
+    let kept: readonly LockedReference[] | undefined;
+    if (reordered) {
+      const items = new Set(end.items.map(({ key }) => key));
+      kept = references.filter(({ itemKey }) => items.has(itemKey));
+    }
+    const places = syncedPlaces(end.items, kept);
+    const values = referenceValues(end.items).map((value) =>
+      settledMark(byKey.get(value.itemKey), revisions, {
+        ...value,
+        position: places.get(value.itemKey) ?? value.position,
       }),
     );
-    waiting = current.filter(
-      (row) => row.pending !== null && !isSettled(row),
-    ).length;
+    return { kind: "replaced", values, waiting: countWaiting(values) };
   }
-  if (written.length > 0) {
-    await tx
-      .insert(zoteroReferences)
-      .values(written)
-      .onConflictDoUpdate({
-        target: [zoteroReferences.listId, zoteroReferences.itemKey],
-        set: {
-          position: sql`excluded.position`,
-          entry: sql`excluded.entry`,
-          searchText: sql`excluded.search_text`,
-          defaultCitationText: sql`excluded.default_citation_text`,
-          href: sql`excluded.href`,
-          checked: sql`excluded.checked`,
-          pending: sql`excluded.pending`,
-        },
-        setWhere: zoteroReferenceOwnedBy(owner),
-      });
+  // Whether the failed sync still handled the item's mark.
+  function isSettled({ itemKey }: LockedReference): boolean {
+    return end.confirmed.has(itemKey) || end.skipped.has(itemKey);
   }
-  if (end.kind === "synced") {
-    await tx
-      .update(essayCitations)
-      .set({
-        defaultText: sql`coalesce(${zoteroReferences.defaultCitationText}, ${essayCitations.defaultText})`,
-        worksCited: zoteroReferences.entry,
-        referenceHref: zoteroReferences.href,
-      })
-      .from(zoteroReferences)
-      .where(and(inList, eq(essayCitations.referenceId, zoteroReferences.id)));
-  }
-  return waiting + written.filter(({ pending }) => pending !== null).length;
+  const marks = references.filter(isSettled).map((row) =>
+    settledMark(row, revisions, {
+      itemKey: row.itemKey,
+      checked: end.confirmed.get(row.itemKey) ?? row.checked,
+    }),
+  );
+  const others = references.filter((row) => !isSettled(row));
+  return {
+    kind: "settled",
+    marks,
+    waiting: countWaiting(marks) + countWaiting(others),
+  };
 }
 
-export { applyReferences };
+export type { ReferenceChanges };
+export { mergeReferences };

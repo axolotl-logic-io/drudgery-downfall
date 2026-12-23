@@ -14,7 +14,10 @@ import {
   passages,
   tasks,
 } from "@/server/db/tables/passages.ts";
+import { requireTestCondition } from "../../support/test-condition.ts";
+import { testData } from "../../support/test-database/data-test-kit.ts";
 import { writeOnceRemoved } from "../../support/test-database/lock-test-kit.ts";
+import { readPassages } from "../../support/test-database/page-reads-test-kit.ts";
 import {
   changeAsMember,
   fromHome,
@@ -23,10 +26,11 @@ import {
   sharedTask,
 } from "./check-off-test-kit.ts";
 
-// What the quest's tables hold, and who pinned it.
+// What the quest's tables hold, and who pinned it, each table's rows in an
+// order of their own: Postgres gives them in any order.
 async function rowsIn({ quest, listId }: SharedTask): Promise<unknown> {
   const db = getDb();
-  return await Promise.all([
+  const tables: readonly (readonly unknown[])[] = await Promise.all([
     db.select().from(tasks).where(eq(tasks.questId, quest.id)),
     db.select().from(passages).where(eq(passages.questId, quest.id)),
     db
@@ -36,6 +40,9 @@ async function rowsIn({ quest, listId }: SharedTask): Promise<unknown> {
     db.select().from(events).where(eq(events.questId, quest.id)),
     db.select().from(grimoirePins).where(eq(grimoirePins.questId, quest.id)),
   ]);
+  return tables.map((rows) =>
+    rows.map((row) => JSON.stringify(row)).toSorted(),
+  );
 }
 
 const SCHEDULE: ScheduleRequest = {
@@ -117,6 +124,45 @@ describe("a write that waits for the quest", () => {
           { listId },
         ),
       answer: undefined,
+    },
+    {
+      write: "a passage's new kind",
+      start: ({ member, quest, listId }: SharedTask) =>
+        savePassage(
+          member.id,
+          quest.id,
+          { name: "Runs", type: "tally" },
+          { listId },
+        ),
+      answer: undefined,
+    },
+    {
+      write: "a passage that moves to the member's own quest",
+      start: async ({ member, quest, listId }: SharedTask) => {
+        const { id } = await testData(member).quest();
+        return await savePassage(
+          member.id,
+          quest.id,
+          { name: "Runs", type: "task" },
+          { listId, destination: id },
+        );
+      },
+      answer: undefined,
+    },
+    {
+      write: "a task that moves to the member's own quest",
+      start: async (shared: SharedTask) => {
+        const { id } = await testData(shared.member).quest();
+        const [list] = await readPassages(shared.member.id, id);
+        requireTestCondition(list !== undefined, "Missing list");
+        return await changeAsMember(shared, {
+          kind: "move",
+          id: shared.task.id,
+          destination: list.id,
+          destinationGrimoire: id,
+        });
+      },
+      answer: { result: "missing" },
     },
     {
       write: "a passage's pin",

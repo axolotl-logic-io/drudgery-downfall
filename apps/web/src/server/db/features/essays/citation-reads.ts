@@ -1,18 +1,22 @@
-import { and, eq } from "drizzle-orm";
+import { and, eq, type SQL, sql } from "drizzle-orm";
+import { QueryBuilder } from "drizzle-orm/pg-core";
+import { z } from "zod";
 import type {
   Citation,
   CitationCollection,
   CitationReference,
 } from "@/domain/essays/citation.ts";
-import type { GrimoireId, UserId } from "@/domain/ids.ts";
+import type { UserId } from "@/domain/ids.ts";
 import { PASSAGE_ID } from "@/domain/passages/passage.ts";
 import {
   WORKS_CITED_ENTRY,
   ZOTERO_REFERENCE_ID,
 } from "@/domain/zotero/zotero.ts";
-import { getDb } from "@/server/db/shared/client.ts";
+import { jsonObject, namedColumns } from "@/server/db/shared/json-columns.ts";
+import { jsonRows } from "@/server/db/shared/one-statement.ts";
 import { passageOpenTo } from "@/server/db/shared/owner-scope.ts";
 import type { essayCitations } from "@/server/db/tables/essays.ts";
+import { quests } from "@/server/db/tables/grimoires.ts";
 import { passages } from "@/server/db/tables/passages.ts";
 import { zoteroPassages, zoteroReferences } from "@/server/db/tables/zotero.ts";
 
@@ -34,43 +38,84 @@ function toCitation(row: StoredCitation): Citation {
   };
 }
 
-// The quest's imported references, including empty collections.
-async function citationCollections(
-  user: UserId,
-  questId: GrimoireId,
-): Promise<CitationCollection[]> {
-  const rows = await getDb()
-    .select({
-      id: passages.id,
-      name: passages.name,
-      library: zoteroPassages.zoteroUserId,
-      reference: zoteroReferences,
-    })
-    .from(passages)
-    .innerJoin(zoteroPassages, eq(zoteroPassages.listId, passages.id))
-    .leftJoin(zoteroReferences, eq(zoteroReferences.listId, passages.id))
-    .where(and(eq(passages.questId, questId), passageOpenTo(user)))
-    .orderBy(passages.name, passages.id, zoteroReferences.position);
+// A citation as a grimoire's page reads it, in Postgres's JSON.
+const STORED_CITATION: z.ZodType<StoredCitation> = z.object({
+  id: z.string(),
+  nodeId: z.string(),
+  referenceId: z.string().nullable(),
+  referenceHref: z.string().nullable(),
+  workKey: z.string(),
+  worksCited: z.unknown(),
+  defaultText: z.string(),
+  ownText: z.string().nullable(),
+});
+
+const COLLECTION_ROWS = z.array(
+  z.object({
+    id: PASSAGE_ID,
+    name: z.string(),
+    library: z.string(),
+    reference: z
+      .object({
+        id: ZOTERO_REFERENCE_ID,
+        itemKey: z.string(),
+        entry: WORKS_CITED_ENTRY,
+        defaultText: z.string().nullable(),
+        href: z.string().nullable(),
+        buried: z.boolean(),
+      })
+      .nullable(),
+  }),
+);
+
+// The imported references of a query's `quests` row as one JSON column,
+// including empty collections. toCitationCollections parses it.
+function citationCollectionsColumn(user: UserId): SQL<unknown> {
+  const reference = jsonObject({
+    id: zoteroReferences.id,
+    itemKey: zoteroReferences.itemKey,
+    entry: zoteroReferences.entry,
+    defaultText: zoteroReferences.defaultCitationText,
+    href: zoteroReferences.href,
+    buried: zoteroReferences.buried,
+  });
+  return jsonRows(
+    new QueryBuilder()
+      .select(
+        namedColumns({
+          id: passages.id,
+          name: passages.name,
+          library: zoteroPassages.zoteroUserId,
+          reference: sql`case when ${zoteroReferences.id} is not null then ${reference} end`,
+        }),
+      )
+      .from(passages)
+      .innerJoin(zoteroPassages, eq(zoteroPassages.listId, passages.id))
+      .leftJoin(zoteroReferences, eq(zoteroReferences.listId, passages.id))
+      .where(and(eq(passages.questId, quests.id), passageOpenTo(user)))
+      .orderBy(
+        passages.name,
+        passages.id,
+        zoteroReferences.position,
+        zoteroReferences.id,
+      ),
+  );
+}
+
+function toCitationCollections(column: unknown): CitationCollection[] {
+  const rows = COLLECTION_ROWS.parse(column);
   return Array.from(
     Map.groupBy(rows, ({ id }) => id),
     ([id, group]) => ({
-      id: PASSAGE_ID.parse(id),
+      id,
       name: group[0]?.name ?? "",
       references: group.flatMap(
         ({ reference, library }): CitationReference[] => {
           if (reference === null) {
             return [];
           }
-          return [
-            {
-              id: ZOTERO_REFERENCE_ID.parse(reference.id),
-              work: workKey(library, reference.itemKey),
-              entry: WORKS_CITED_ENTRY.parse(reference.entry),
-              defaultText: reference.defaultCitationText,
-              href: reference.href,
-              buried: reference.buried,
-            },
-          ];
+          const { itemKey, ...shown } = reference;
+          return [{ ...shown, work: workKey(library, itemKey) }];
         },
       ),
     }),
@@ -78,4 +123,10 @@ async function citationCollections(
 }
 
 export type { StoredCitation };
-export { citationCollections, toCitation, workKey };
+export {
+  citationCollectionsColumn,
+  STORED_CITATION,
+  toCitation,
+  toCitationCollections,
+  workKey,
+};

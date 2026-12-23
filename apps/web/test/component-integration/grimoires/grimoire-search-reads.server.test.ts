@@ -11,10 +11,7 @@ import {
   ensureLife,
 } from "@/server/db/features/grimoires/grimoire-writes.ts";
 import { readGrimoiresPage } from "@/server/db/features/grimoires/grimoires-page-reads.ts";
-import { readMoveGrimoires } from "@/server/db/features/passages/passage-move-reads.ts";
-import { readPassages } from "@/server/db/features/passages/passage-reads.ts";
 import { savePassage } from "@/server/db/features/passages/passage-writes.ts";
-import { readGrimoireTallies } from "@/server/db/features/tallies/tally-reads.ts";
 import { listGrimoires } from "../../support/grimoires/grimoire-list-test-kit.ts";
 import {
   addInvitee,
@@ -33,6 +30,11 @@ import {
   testData,
   writeAndReadPassage,
 } from "../../support/test-database/data-test-kit.ts";
+import {
+  readGrimoireTallies,
+  readMoveGrimoires,
+  readPassages,
+} from "../../support/test-database/page-reads-test-kit.ts";
 import { statementsOf } from "../../support/test-database/statement-test-kit.ts";
 import { testUser } from "../../support/test-database/user-test-kit.ts";
 import {
@@ -42,7 +44,7 @@ import {
 import { savedParagraph, testEssay } from "../essays/essay-test-kit.ts";
 import { doesWriteExpireRead } from "../test-database/read-cache-test-kit.ts";
 
-const NOTHING_FOUND = { grimoires: [], passages: [] };
+const NOTHING_FOUND = { grimoires: [], passages: [], pending: [] };
 
 async function passage(
   owner: User,
@@ -302,9 +304,8 @@ describe("search across a user's quests", () => {
     await expect(
       statementsOf(() => searchGrimoires(owner.id, "fern")),
     ).resolves.toHaveLength(1);
-    // The page adds only its invitations.
     await expect(
       statementsOf(() => readGrimoiresPage(owner.id, "fern")),
-    ).resolves.toHaveLength(2);
+    ).resolves.toHaveLength(1);
   });
 });

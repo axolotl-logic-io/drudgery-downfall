@@ -11,15 +11,13 @@ import { currentUser } from "@/server/auth/current-user.ts";
 import { endEverySession } from "@/server/db/features/accounts/users-writes.ts";
 import { getGrimoire } from "@/server/db/features/grimoires/grimoire-reads.ts";
 import { acceptInvitationLink } from "@/server/db/features/grimoires/invitation-answers.ts";
-import {
-  listPendingGrimoires,
-  readInvitationLink,
-} from "@/server/db/features/grimoires/membership-reads.ts";
+import { readInvitationLink } from "@/server/db/features/grimoires/membership-reads.ts";
 import { removeFromGrimoire } from "@/server/db/features/grimoires/membership-writes.ts";
 import type { Transaction } from "@/server/db/shared/client.ts";
 import { grimoireInvitations } from "@/server/db/tables/grimoire-members.ts";
 import { users } from "@/server/db/tables/users.ts";
 import { HOME_PATH } from "@/shared/constants/routes.ts";
+import { listPendingGrimoires } from "../../support/grimoires/grimoire-list-test-kit.ts";
 import {
   accountOf,
   invite,

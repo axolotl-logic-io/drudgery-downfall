@@ -21,17 +21,17 @@ import { QUICK_ADD_COPY } from "@/copy/quick-add.ts";
 import { TALLIES_COPY } from "@/copy/tallies.ts";
 import type { TaskChange } from "@/domain/passages/task.ts";
 import { getGrimoire } from "@/server/db/features/grimoires/grimoire-reads.ts";
-import {
-  readGrimoirePassage,
-  readPassages,
-} from "@/server/db/features/passages/passage-reads.ts";
-import { readTasksNow } from "@/server/db/features/passages/task-reads.ts";
-import { readStreakGrimoires } from "@/server/db/features/streaks/streak-reads.ts";
-import { readGrimoireTallies } from "@/server/db/features/tallies/tally-reads.ts";
 import { localDate } from "@/shared/rules/streaks/streaks.ts";
 import { listGrimoires } from "../../support/grimoires/grimoire-list-test-kit.ts";
 import { testDatabaseTime } from "../../support/test-database/clock-test-kit.ts";
 import { readExperience } from "../../support/test-database/experience-test-kit.ts";
+import { readStreakGrimoires } from "../../support/test-database/home-reads-test-kit.ts";
+import {
+  readGrimoirePassage,
+  readGrimoireTallies,
+  readPassages,
+  readTasksNow,
+} from "../../support/test-database/page-reads-test-kit.ts";
 import { formOf } from "../test-database/form-test-kit.ts";
 import { signIn } from "../test-database/session-test-kit.ts";
 import {

@@ -26,12 +26,14 @@ import {
   type SignInLink,
 } from "@/server/db/features/accounts/sign-in-link-reads.ts";
 import { readActivityNow } from "@/server/db/features/health/health-reads.ts";
+import { readHome } from "@/server/db/features/home/home-reads.ts";
 import {
+  readScheduledPassages,
   readScheduleHeader,
-  readTodaySchedules,
 } from "@/server/db/features/schedules/schedule-reads.ts";
-import { readStreakTaskPassages } from "@/server/db/features/streaks/streak-add-reads.ts";
-import { readStreakGrimoires } from "@/server/db/features/streaks/streak-reads.ts";
+import { EVERY_DAY } from "@/shared/constants/schedules.ts";
+import { EVERY_HOME_PIN } from "../../support/home-pins-test-kit.ts";
+import { passageIdFixture } from "../../support/id-fixtures.ts";
 import { named } from "../../support/stable/named.ts";
 import { SIGNED_IN_USER } from "../auth/current-user-test-kit.ts";
 import { MABEL_ACTIVITY } from "../health/health-reads-test-kit.ts";
@@ -82,43 +84,37 @@ const PHONE_PAGES: readonly PhonePage[] = [
     render: signedInPage(
       () => {
         scheduleData();
-        vi.mocked(readTodaySchedules).mockResolvedValue({
+        const listId = passageIdFixture();
+        vi.mocked(readScheduledPassages).mockResolvedValue([
+          {
+            ...PHONE_SCHEDULE,
+            days: EVERY_DAY,
+            type: "task",
+            grimoire: LONG_GRIMOIRE_NAME,
+            questId: STREAK_GRIMOIRE.quest.id,
+            listId,
+            ownerTimeZone: "UTC",
+          },
+        ]);
+        vi.mocked(readHome).mockResolvedValue({
           today: "2026-12-18",
-          passages: [
+          pins: EVERY_HOME_PIN,
+          streaks: [
             {
-              name: PHONE_SCHEDULE.name,
-              color: PHONE_SCHEDULE.color,
-              hours: [
-                {
-                  id: PHONE_SCHEDULE.id,
-                  startMinute: PHONE_SCHEDULE.startMinute,
-                  endMinute: PHONE_SCHEDULE.endMinute,
-                },
-              ],
-              type: "task",
-              grimoire: LONG_GRIMOIRE_NAME,
-              questId: STREAK_GRIMOIRE.quest.id,
-              listId: "8c3e6a0d-4f7b-4c1e-9d5a-2b8f4e6c0a3d",
-              tasks: [
-                {
-                  id: "6a1d4f8b-2c5e-4a9d-8b3f-7e0c2d5a9b4e",
-                  text: "Outline the next section",
-                  checkedOff: false,
-                },
-              ],
+              ...STREAK_GRIMOIRE,
+              quest: { ...STREAK_GRIMOIRE.quest, name: LONG_GRIMOIRE_NAME },
+            },
+          ],
+          taskPassages: { choices: [], defaults: {} },
+          todayTasks: [
+            {
+              id: "6a1d4f8b-2c5e-4a9d-8b3f-7e0c2d5a9b4e",
+              text: "Outline the next section",
+              listId,
+              checkedOff: false,
             },
           ],
         });
-        vi.mocked(readStreakTaskPassages).mockResolvedValue({
-          choices: [],
-          defaults: {},
-        });
-        vi.mocked(readStreakGrimoires).mockResolvedValue([
-          {
-            ...STREAK_GRIMOIRE,
-            quest: { ...STREAK_GRIMOIRE.quest, name: LONG_GRIMOIRE_NAME },
-          },
-        ]);
       },
       () => HomePage(),
     ),

@@ -1,19 +1,17 @@
 // A quest's overview as the quest page reads it: a task list, Tasks, with
 // four open one-off tasks, one checked off and STREAK_QUEST's two recurring
 // tasks, and a second task list, Phrases, with one task. Both lists are
-// pinned, Tasks first. mockQuestOverview supplies those scrolls and items.
-import { vi } from "vitest";
+// pinned, Tasks first. mockGrimoireOverview supplies those scrolls and items.
+import type { PassageSummary } from "@/components/features/passages/passage-summary.ts";
 import { PASSAGE_ID, type Passage } from "@/domain/passages/passage.ts";
 import { TASK_ID, type Task } from "@/domain/passages/task.ts";
-import {
-  type PinnablePassage,
-  readPassages,
-} from "@/server/db/features/passages/passage-reads.ts";
-import { readGrimoireTasks } from "@/server/db/features/passages/task-reads.ts";
+import { grimoirePath } from "@/shared/paths/grimoire-path.ts";
+import { FOX_GRIMOIRE } from "../app/page-fixtures.ts";
 import {
   STREAK_GRIMOIRE,
   STREAK_PASSAGE_ID,
 } from "../streaks/streak-grimoire-fixtures.ts";
+import { mockGrimoirePage } from "./grimoire-page-mock.ts";
 
 const TASKS: Passage = {
   id: STREAK_PASSAGE_ID,
@@ -100,33 +98,55 @@ const PHRASE = task(
   "¿Me pones un café con leche?",
 );
 
-const PINNED_TASKS: PinnablePassage = {
-  ...TASKS,
-  pin: { position: 0, row: null },
-};
-const PINNED_PHRASES: PinnablePassage = {
-  ...PHRASES,
-  pin: { position: 1, row: null },
-};
-const OVERVIEW_TASKS: readonly (readonly [Passage["id"], Task[]])[] = [
-  [TASKS.id, [...TASK_ITEMS]],
-  [PHRASES.id, [PHRASE]],
-];
+// The lists of an Overview with what they hold, and the lists pinned on it.
+interface OverviewLists {
+  readonly lists: readonly {
+    readonly list: Passage;
+    readonly contents: readonly Task[];
+  }[];
+  readonly pinned: readonly Passage[];
+}
 
-// Has the quest's Overview hold Tasks and Phrases, both pinned.
-function mockGrimoireOverview(): void {
-  vi.mocked(readPassages).mockResolvedValue([PINNED_TASKS, PINNED_PHRASES]);
-  vi.mocked(readGrimoireTasks).mockResolvedValue(new Map(OVERVIEW_TASKS));
+const TASKS_AND_PHRASES: OverviewLists = {
+  lists: [
+    { list: TASKS, contents: TASK_ITEMS },
+    { list: PHRASES, contents: [PHRASE] },
+  ],
+  pinned: [TASKS, PHRASES],
+};
+
+// Has the grimoire's page open Overview, with Tasks and Phrases, both pinned,
+// unless a test gives other lists.
+function mockGrimoireOverview(
+  { lists, pinned }: OverviewLists = TASKS_AND_PHRASES,
+  grimoire = FOX_GRIMOIRE,
+): void {
+  mockGrimoirePage(
+    {
+      kind: "overview",
+      folio: {
+        passages: lists.map(
+          ({ list, contents }): PassageSummary => ({
+            list,
+            contents,
+            href: grimoirePath(grimoire.id, list.id),
+          }),
+        ),
+        pins: pinned.map(({ id }) => ({ id, row: null })),
+        tallies: undefined,
+      },
+      moveGrimoires: [],
+    },
+    grimoire,
+  );
 }
 
 export {
   DONE_TASK,
   FIRST_TASK,
   mockGrimoireOverview,
-  OVERVIEW_TASKS,
   PHRASE,
   PHRASES,
-  PINNED_PHRASES,
-  PINNED_TASKS,
   TASKS,
+  TASKS_AND_PHRASES,
 };

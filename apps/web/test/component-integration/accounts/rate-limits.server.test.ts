@@ -7,7 +7,7 @@
 // another test's live reservations. Vitest runs these tests sequentially;
 // each test still exercises concurrent submissions explicitly.
 
-import { like } from "drizzle-orm";
+import { eq, like } from "drizzle-orm";
 import { afterEach, describe, expect, test, vi } from "vitest";
 import {
   countSignInLinkRequest,
@@ -15,7 +15,9 @@ import {
 } from "@/server/db/features/accounts/rate-limits.ts";
 import { getDb } from "@/server/db/shared/client.ts";
 import { rateLimits } from "@/server/db/tables/rate-limits.ts";
+import { verifications } from "@/server/db/tables/sessions.ts";
 import { readSessionSecret } from "@/server/infrastructure/env.ts";
+import { statementsOf } from "../../support/test-database/statement-test-kit.ts";
 
 vi.mock(import("next/headers"), async () => {
   const { sessionCookies } = await import(
@@ -30,7 +32,10 @@ vi.mock(import("next/headers"), async () => {
 
 // The sign-in limits, and their windows.
 const PER_ADDRESS_AND_CLIENT = 3;
+const PER_ADDRESS = 10;
 const PER_CLIENT = 20;
+// Requests made at once beyond a limit.
+const OVER = 3;
 const MS_PER_MINUTE = 60_000;
 const ADDRESS_WINDOW_MINUTES = 15;
 const CLIENT_WINDOW_MINUTES = 60;
@@ -147,6 +152,98 @@ describe("rate limits", () => {
       await expect(
         countSignInLinkRequest(newAddress(), newClient(), now),
       ).resolves.toBe("allowed");
+    });
+  });
+
+  describe("use_case_too_many_sign_in_requests at once", () => {
+    // How many of the requests, all made at once, are allowed.
+    async function allowedOf(
+      requests: readonly {
+        readonly address: string;
+        readonly client: string;
+      }[],
+    ): Promise<number> {
+      const now = new Date();
+      const answers = await Promise.all(
+        requests.map(({ address, client }) =>
+          countSignInLinkRequest(address, client, now),
+        ),
+      );
+      return answers.filter((answer) => answer === "allowed").length;
+    }
+
+    test("allows no more than each limit", async () => {
+      const [address, client] = [newAddress(), newClient()];
+      const [busyAddress, busyClient] = [newAddress(), newClient()];
+
+      await expect(
+        allowedOf(
+          Array.from({ length: PER_ADDRESS_AND_CLIENT + OVER }, () => ({
+            address,
+            client,
+          })),
+        ),
+      ).resolves.toBe(PER_ADDRESS_AND_CLIENT);
+      await expect(
+        allowedOf(
+          Array.from({ length: PER_ADDRESS + OVER }, () => ({
+            address: busyAddress,
+            client: newClient(),
+          })),
+        ),
+      ).resolves.toBe(PER_ADDRESS);
+      await expect(
+        allowedOf(
+          Array.from({ length: PER_CLIENT + OVER }, () => ({
+            address: newAddress(),
+            client: busyClient,
+          })),
+        ),
+      ).resolves.toBe(PER_CLIENT);
+    });
+  });
+
+  describe("a sign-in request's count", () => {
+    test("is one statement, whatever it answers", async () => {
+      const now = new Date();
+      const [address, client] = [newAddress(), newClient()];
+      const allowed = await statementsOf(() =>
+        countSignInLinkRequest(address, client, now),
+      );
+      await fillPair(address, client, now);
+      const limited = await statementsOf(() =>
+        countSignInLinkRequest(address, client, now),
+      );
+
+      expect(allowed).toHaveLength(1);
+      expect(limited).toStrictEqual(allowed);
+    });
+
+    test("deletes sign-in links that expired over an hour ago, and no others", async () => {
+      const identifier = `magic-link:${crypto.randomUUID()}`;
+      const now = new Date();
+      const { stale, recent, live } = {
+        stale: minutesLater(now, -2 * CLIENT_WINDOW_MINUTES),
+        recent: minutesLater(now, -ADDRESS_WINDOW_MINUTES),
+        live: minutesLater(now, ADDRESS_WINDOW_MINUTES),
+      };
+      await getDb()
+        .insert(verifications)
+        .values(
+          [stale, recent, live].map((expiresAt) => ({
+            identifier,
+            value: "{}",
+            expiresAt,
+          })),
+        );
+      await countSignInLinkRequest(newAddress(), newClient(), now);
+
+      await expect(
+        getDb()
+          .delete(verifications)
+          .where(eq(verifications.identifier, identifier))
+          .returning({ expiresAt: verifications.expiresAt }),
+      ).resolves.toStrictEqual([{ expiresAt: recent }, { expiresAt: live }]);
     });
   });
 

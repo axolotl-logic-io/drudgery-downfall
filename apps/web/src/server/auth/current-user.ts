@@ -9,18 +9,27 @@
 // keep a prefetched page for its stale time. A
 // session signed out everywhere can still see such a page it already has
 // for that long, and nothing it sends is accepted.
+//
+// Within one request Next keeps the answer, so an action's re-render would
+// show the user as they were before it. The tag lets a saved name or time
+// zone (src/server/db/features/accounts/users-writes.ts) make it read again.
 
 import { cacheLife } from "next/cache";
 import { redirect } from "next/navigation";
 import type { User } from "@/domain/accounts/user.ts";
 import { sessionUser } from "@/server/auth/sessions.ts";
+import { tagUserRead } from "@/server/db/shared/read-cache.ts";
 import { SIGN_IN_PATH } from "@/shared/constants/routes.ts";
 
 // The signed-in user, or undefined when the request has no valid session.
 async function currentUser(): Promise<User | undefined> {
   "use cache: private";
   cacheLife("default");
-  return await sessionUser();
+  const user = await sessionUser();
+  if (user !== undefined) {
+    tagUserRead(user.id);
+  }
+  return user;
 }
 
 // The signed-in user. A signed-out request is redirected to the sign-in

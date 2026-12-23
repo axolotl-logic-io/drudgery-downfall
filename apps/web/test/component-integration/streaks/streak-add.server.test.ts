@@ -7,10 +7,7 @@ import {
   changeGrimoireStatus,
   ensureLife,
 } from "@/server/db/features/grimoires/grimoire-writes.ts";
-import { readPassages } from "@/server/db/features/passages/passage-reads.ts";
 import { savePassage } from "@/server/db/features/passages/passage-writes.ts";
-import { readStreakTaskPassages } from "@/server/db/features/streaks/streak-add-reads.ts";
-import { readStreakGrimoires } from "@/server/db/features/streaks/streak-reads.ts";
 import { listGrimoires } from "../../support/grimoires/grimoire-list-test-kit.ts";
 import { addMember } from "../../support/grimoires/grimoire-members-test-kit.ts";
 import { matching } from "../../support/matchers.mts";
@@ -20,6 +17,11 @@ import {
   writeAndReadPassage,
 } from "../../support/test-database/data-test-kit.ts";
 import { readExperience } from "../../support/test-database/experience-test-kit.ts";
+import {
+  readStreakGrimoires,
+  readStreakTaskPassages,
+} from "../../support/test-database/home-reads-test-kit.ts";
+import { readPassages } from "../../support/test-database/page-reads-test-kit.ts";
 import { testUser } from "../../support/test-database/user-test-kit.ts";
 import { doesWriteExpireRead } from "../test-database/read-cache-test-kit.ts";
 

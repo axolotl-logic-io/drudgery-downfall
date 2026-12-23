@@ -1,57 +1,74 @@
-import type { GrimoireId } from "@/domain/ids.ts";
+import { type SQL, sql } from "drizzle-orm";
+import type { WithSubquery } from "drizzle-orm/subquery";
 import type { StartingPassage } from "@/domain/passages/passage.ts";
 import type { Transaction } from "@/server/db/shared/client.ts";
-import { passages, tasks } from "@/server/db/tables/passages.ts";
-import { reserveTaskNumbers } from "./passage-moves.ts";
 
-// Gives a new quest its starting lists and items in order, with consecutive
-// task numbers. The first list starts pinned. Starting items earn no
-// experience.
-async function seedPassages(
-  tx: Transaction,
-  questId: GrimoireId,
-  starting: readonly StartingPassage[],
-): Promise<void> {
-  if (starting.length === 0) {
-    return;
-  }
-  const inserted = await tx
-    .insert(passages)
-    .values(
-      starting.map(({ name, type }, position) => {
-        let pinnedPosition: number | null = null;
-        if (position === 0) {
-          pinnedPosition = 0;
-        }
-        return { name, type, questId, position, pinnedPosition };
-      }),
-    )
-    .returning({ id: passages.id, position: passages.position });
-  const ids = new Map(inserted.map(({ id, position }) => [position, id]));
-  const taskCount = starting
-    .filter(({ type }) => type === "task")
-    .reduce((count, { items }) => count + (items?.length ?? 0), 0);
-  let nextTaskNumber = 0;
-  if (taskCount > 0) {
-    nextTaskNumber = await reserveTaskNumbers(tx, questId, taskCount);
-  }
-  const rows = starting.flatMap(({ items, type }, passagePosition) => {
-    const listId = ids.get(passagePosition);
-    if (listId === undefined) {
-      throw new Error("Inserting a starting list returned no list");
-    }
-    return (items ?? []).map(({ text }, position) => {
-      let taskNumber: number | undefined;
-      if (type === "task") {
-        taskNumber = nextTaskNumber;
-        nextTaskNumber += 1;
-      }
-      return { questId, listId, position, text, taskNumber };
-    });
-  });
-  if (rows.length > 0) {
-    await tx.insert(tasks).values(rows);
-  }
+const FIRST_TASK_NUMBER = 1;
+
+interface StartingTask {
+  // The place of its passage.
+  readonly list: number;
+  readonly position: number;
+  readonly text: string;
+  readonly number: number | null;
 }
 
-export { seedPassages };
+// The items of the starting passages, whose tasks have consecutive numbers.
+function startingTasks(starting: readonly StartingPassage[]): StartingTask[] {
+  let nextNumber = FIRST_TASK_NUMBER;
+  return starting.flatMap(({ items = [], type }, list) =>
+    items.map(({ text }, position) => {
+      let number: number | null = null;
+      if (type === "task") {
+        number = nextNumber;
+        nextNumber += 1;
+      }
+      return { list, position, text, number };
+    }),
+  );
+}
+
+// The next task number of a new quest with the starting passages.
+function nextStartingTaskNumber(starting: readonly StartingPassage[]): number {
+  const numbered = startingTasks(starting).filter(
+    ({ number }) => number !== null,
+  );
+  return FIRST_TASK_NUMBER + numbered.length;
+}
+
+// The parts of a statement that give the new quest in its part named quest
+// the starting lists and items, in order. They add nothing when that part is
+// empty. The first list starts pinned. Starting items earn no experience.
+function startingPassageParts(
+  tx: Transaction,
+  quest: string,
+  starting: readonly StartingPassage[],
+): [WithSubquery, WithSubquery] {
+  const lists = starting.map(({ name, type }, position) => ({
+    name,
+    type,
+    position,
+  }));
+  const questPart: SQL = sql`${sql.identifier(quest)}`;
+  return [
+    tx.$with("new_lists", {}).as(sql`
+      insert into lists (quest_id, name, type, position, pinned_position)
+      select ${questPart}.id, starting.name, starting.type, starting.position,
+        case starting.position when 0 then 0 end
+      from ${questPart}, jsonb_to_recordset(${JSON.stringify(lists)}::jsonb)
+        as starting (name text, type text, position integer)
+      returning id, quest_id, position
+    `),
+    tx.$with("new_items", {}).as(sql`
+      insert into list_items (quest_id, list_id, position, text, task_number)
+      select new_lists.quest_id, new_lists.id, starting.position,
+        starting.text, starting.number
+      from new_lists
+      join jsonb_to_recordset(${JSON.stringify(startingTasks(starting))}::jsonb)
+        as starting (list integer, position integer, text text, number integer)
+        on starting.list = new_lists.position
+    `),
+  ];
+}
+
+export { nextStartingTaskNumber, startingPassageParts };

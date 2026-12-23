@@ -7,7 +7,6 @@ import { HEALING, MAX_HEALTH } from "@/data/health.ts";
 import { changeFight } from "@/server/db/features/fights/fight-writes.ts";
 import { changeGrimoireStatus } from "@/server/db/features/grimoires/grimoire-writes.ts";
 import { readActivityNow } from "@/server/db/features/health/health-reads.ts";
-import { readPassages } from "@/server/db/features/passages/passage-reads.ts";
 import { writePassageContents } from "@/server/db/features/passages/task-writes.ts";
 import { getDb } from "@/server/db/shared/client.ts";
 import { grimoireMembers } from "@/server/db/tables/grimoire-members.ts";
@@ -26,6 +25,7 @@ import {
   readExperience,
 } from "../../support/test-database/experience-test-kit.ts";
 import { seedFight } from "../../support/test-database/fight-test-kit.ts";
+import { readPassages } from "../../support/test-database/page-reads-test-kit.ts";
 import { testUser } from "../../support/test-database/user-test-kit.ts";
 import { doesWriteExpireRead } from "../test-database/read-cache-test-kit.ts";
 import {

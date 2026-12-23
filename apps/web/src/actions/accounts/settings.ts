@@ -5,7 +5,7 @@ import { ACCOUNT_COPY } from "@/copy/account.ts";
 import type { SetTimeZoneState } from "@/domain/accounts/set-time-zone-state.ts";
 import { TIME_ZONE } from "@/domain/accounts/time-zone.ts";
 import { requireUser } from "@/server/auth/current-user.ts";
-import { signOutHere } from "@/server/auth/sessions.ts";
+import { forgetSession, signOutHere } from "@/server/auth/sessions.ts";
 import {
   endEverySession,
   saveTimeZone,
@@ -46,9 +46,12 @@ async function signOutEverywhereAction(): Promise<never> {
   const user = await requireUser();
   try {
     await endEverySession(user.id);
-  } finally {
+  } catch (error) {
+    // This browser signs out even when the others can't be.
     await signOutHere();
+    throw error;
   }
+  await forgetSession();
   return redirect(SIGN_IN_PATH);
 }
 

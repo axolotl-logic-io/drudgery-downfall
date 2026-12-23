@@ -7,7 +7,6 @@ import type { PassageId } from "@/domain/passages/passage.ts";
 import type { Task } from "@/domain/passages/task.ts";
 import type { Cadence, LocalDate } from "@/domain/streaks/streaks.ts";
 import { saveTimeZone } from "@/server/db/features/accounts/users-writes.ts";
-import { readPassages } from "@/server/db/features/passages/passage-reads.ts";
 import { writePassageContents } from "@/server/db/features/passages/task-writes.ts";
 import { markTaskPeriod } from "@/server/db/features/streaks/streak-writes.ts";
 import { getDb } from "@/server/db/shared/client.ts";
@@ -20,6 +19,7 @@ import {
   testDatabaseTime,
 } from "../../support/test-database/clock-test-kit.ts";
 import { testData } from "../../support/test-database/data-test-kit.ts";
+import { readPassages } from "../../support/test-database/page-reads-test-kit.ts";
 import { testUser } from "../../support/test-database/user-test-kit.ts";
 
 interface SharedTask {

@@ -4,10 +4,7 @@ import type { Grimoire } from "@/domain/grimoires/grimoire.ts";
 import type { Task } from "@/domain/passages/task.ts";
 import { saveTimeZone } from "@/server/db/features/accounts/users-writes.ts";
 import { changeGrimoireStatus } from "@/server/db/features/grimoires/grimoire-writes.ts";
-import { readMoveGrimoires } from "@/server/db/features/passages/passage-move-reads.ts";
-import { readPassages } from "@/server/db/features/passages/passage-reads.ts";
 import { savePassage } from "@/server/db/features/passages/passage-writes.ts";
-import { readTasksNow } from "@/server/db/features/passages/task-reads.ts";
 import { writePassageContents } from "@/server/db/features/passages/task-writes.ts";
 import { markTaskPeriod } from "@/server/db/features/streaks/streak-writes.ts";
 import { getDb } from "@/server/db/shared/client.ts";
@@ -20,6 +17,11 @@ import {
   testDatabaseTime,
 } from "../../support/test-database/clock-test-kit.ts";
 import { testData } from "../../support/test-database/data-test-kit.ts";
+import {
+  readMoveGrimoires,
+  readPassages,
+  readTasksNow,
+} from "../../support/test-database/page-reads-test-kit.ts";
 import { testUser } from "../../support/test-database/user-test-kit.ts";
 import { historyOf } from "../streaks/streak-test-kit.ts";
 import { doesWriteExpireRead } from "../test-database/read-cache-test-kit.ts";

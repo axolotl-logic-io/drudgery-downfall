@@ -13,20 +13,18 @@ import type {
   ZoteroPassage,
   ZoteroReference,
 } from "@/domain/zotero/zotero-passage.ts";
-import { readParagraphEditor } from "@/server/db/features/essays/essay-reads.ts";
 import { saveParagraph } from "@/server/db/features/essays/paragraph-writes.ts";
 import { savePassage } from "@/server/db/features/passages/passage-writes.ts";
 import { saveZoteroNote } from "@/server/db/features/zotero/zotero-note-writes.ts";
-import {
-  markZoteroReference,
-  moveZoteroReference,
-} from "@/server/db/features/zotero/zotero-reference-writes.ts";
+import { moveZoteroReference } from "@/server/db/features/zotero/zotero-reference-moves.ts";
+import { markZoteroReference } from "@/server/db/features/zotero/zotero-reference-writes.ts";
 import { getDb } from "@/server/db/shared/client.ts";
 import { users } from "@/server/db/tables/users.ts";
 import { syncZoteroPassage } from "@/server/zotero/zotero-sync.ts";
 import { citationMarker } from "@/shared/text/essays/citation-marker.ts";
 import { plainText } from "@/shared/text/zotero/works-cited.ts";
 import { requireTestCondition } from "../../support/test-condition.ts";
+import { readParagraphEditor } from "../../support/test-database/page-reads-test-kit.ts";
 import {
   zoteroItemNow,
   zoteroNoteWrites,

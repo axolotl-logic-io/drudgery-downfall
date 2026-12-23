@@ -42,8 +42,7 @@ async function checkOff(
     side = "checkOffAfter";
   }
   return await saveTaskChange(tx, user, task, {
-    kind: "check",
-    before: task,
+    inverse: { kind: "check", before: task },
     parts: sql`
       ${event},
       task as (

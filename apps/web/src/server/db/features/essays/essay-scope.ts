@@ -34,4 +34,4 @@ function essayScope(
 }
 
 export type { EssayWrite };
-export { essayScope, grimoireEssayScope };
+export { essayScope };

@@ -3,7 +3,6 @@
 import { eq } from "drizzle-orm";
 import { describe, expect, test } from "vitest";
 import { savePassage } from "@/server/db/features/passages/passage-writes.ts";
-import { readTasksNow } from "@/server/db/features/passages/task-reads.ts";
 import { writePassageContents } from "@/server/db/features/passages/task-writes.ts";
 import { incrementTally } from "@/server/db/features/tallies/tally-writes.ts";
 import { getDb, type Transaction } from "@/server/db/shared/client.ts";
@@ -19,6 +18,7 @@ import {
   lockGrimoire,
   writeWhileHeld,
 } from "../../support/test-database/lock-test-kit.ts";
+import { readTasksNow } from "../../support/test-database/page-reads-test-kit.ts";
 import { testUser } from "../../support/test-database/user-test-kit.ts";
 import {
   changeAsMember,

@@ -1,5 +1,7 @@
-// Home's destinations for a recurring task, in grimoire and passage order.
-import { and, desc, eq, sql } from "drizzle-orm";
+// Home's destinations for a recurring task, in grimoire and passage order, as
+// columns of Home's statement (src/server/db/features/home/home-reads.ts).
+import { type SQL, sql } from "drizzle-orm";
+import { z } from "zod";
 import {
   LEGACY_LIFE_TASKS_NAME,
   STARTING_TASKS_NAME,
@@ -8,98 +10,87 @@ import { GRIMOIRE_ID, type UserId } from "@/domain/ids.ts";
 import { PASSAGE_ID, type PassageId } from "@/domain/passages/passage.ts";
 import type { StreakTaskPassages } from "@/domain/streaks/streak-task-passages.ts";
 import type { Cadence } from "@/domain/streaks/streaks.ts";
-import { getDb } from "@/server/db/shared/client.ts";
-import { keepGrimoiresRead } from "@/server/db/shared/grimoire-read-cache.ts";
-import {
-  eventOwnedBy,
-  grimoireOpenTo,
-  passageOpenTo,
-  taskOpenTo,
-} from "@/server/db/shared/owner-scope.ts";
+import { ANY_ACTIVE_GRIMOIRE } from "@/server/db/features/home/home-parts.ts";
+import { jsonRows } from "@/server/db/shared/one-statement.ts";
+import { eventOwnedBy, taskOpenTo } from "@/server/db/shared/owner-scope.ts";
 import { events } from "@/server/db/tables/events.ts";
-import { quests } from "@/server/db/tables/grimoires.ts";
 import { passages, tasks } from "@/server/db/tables/passages.ts";
-import { withAppErrors } from "@/server/infrastructure/errors/to-app-error.ts";
+import { CADENCES } from "@/shared/constants/streaks.ts";
 
-// All task lists in Active quests open to the user and each cadence's
-// default. The adding event identifies who added a task, including in
-// shared quests. A task that moved counts toward its current list.
-async function readStreakTaskPassages(
-  user: UserId,
-): Promise<StreakTaskPassages> {
-  "use cache";
-  await keepGrimoiresRead(user);
-  return await withAppErrors("readStreakTaskPassages", async () => {
-    const db = getDb();
-    const rows = await db
-      .select({
-        questId: quests.id,
-        grimoireName: quests.name,
-        id: passages.id,
-        name: passages.name,
-        life: quests.life,
-        owner: quests.userId,
-      })
-      .from(passages)
-      .innerJoin(quests, eq(quests.id, passages.questId))
-      .where(
-        and(
-          eq(passages.type, "task"),
-          eq(quests.status, "active"),
-          grimoireOpenTo(user),
-          passageOpenTo(user),
-        ),
-      )
-      .orderBy(quests.createdAt, quests.id, passages.position);
-    const choices = rows.map(({ questId, grimoireName, id, name }) => ({
-      questId: GRIMOIRE_ID.parse(questId),
-      grimoireName,
-      id: PASSAGE_ID.parse(id),
-      name,
-    }));
-    if (choices.length === 0) {
-      return { choices, defaults: {} };
-    }
-    const latest = await db
-      .selectDistinctOn([tasks.cadence], {
-        cadence: tasks.cadence,
-        id: tasks.listId,
-      })
-      .from(tasks)
-      .innerJoin(
-        events,
-        and(
-          eq(events.source, sql`${tasks.id}::text`),
-          eq(events.questId, tasks.questId),
-          eq(events.event, "adding"),
-          eventOwnedBy(user),
-        ),
-      )
-      .where(and(eq(tasks.recurring, true), taskOpenTo(user)))
-      .orderBy(tasks.cadence, desc(events.recordedAt), desc(tasks.id));
-    // Existing Life passages can still have the original default name.
-    const life = rows.find(
-      ({ life: ownLife, owner, name }) =>
-        ownLife &&
-        owner === user &&
-        (name === STARTING_TASKS_NAME || name === LEGACY_LIFE_TASKS_NAME),
-    );
-    const fallback = choices.find(({ id }) => id === life?.id) ?? choices[0];
-    const defaults: Partial<Record<Cadence, PassageId>> = {};
-    if (fallback !== undefined) {
-      defaults.daily = fallback.id;
-      defaults.weekly = fallback.id;
-      defaults.monthly = fallback.id;
-    }
-    const offered = new Set(choices.map(({ id }) => id));
-    for (const { cadence, id } of latest) {
-      const listId = PASSAGE_ID.parse(id);
-      if (offered.has(listId)) {
-        defaults[cadence] = listId;
-      }
-    }
-    return { choices, defaults };
-  });
+// All task lists in Active quests open to the user.
+const TASK_PASSAGES_COLUMN: SQL<unknown> = jsonRows(sql`(
+  select q.id as "questId", q.name as "grimoireName", ${passages.id},
+         ${passages.name}, q.life, q.user_id as owner
+  from ${passages}
+  join open_quest q on q.id = ${passages.questId}
+  where ${passages.questId} = ${ANY_ACTIVE_GRIMOIRE} and ${passages.type} = 'task'
+  order by q.created_at, q.id, ${passages.position}
+)`);
+
+// The list of the recurring task that the user added last with each cadence.
+// The adding event identifies who added a task, including in shared quests.
+// A task that moved counts toward its current list.
+function lastAddedColumn(user: UserId): SQL<unknown> {
+  return jsonRows(sql`(
+    select distinct on (${tasks.cadence}) ${tasks.cadence}, ${tasks.listId} as "listId"
+    from ${tasks}
+    join ${events} on ${events.source} = ${tasks.id}::text
+      and ${events.questId} = ${tasks.questId}
+      and ${events.event} = 'adding' and ${eventOwnedBy(user)}
+    where ${tasks.recurring} and ${taskOpenTo(user)}
+    order by ${tasks.cadence}, ${events.recordedAt} desc, ${tasks.id} desc
+  )`);
 }
 
-export { readStreakTaskPassages };
+const TASK_PASSAGES = z.array(
+  z.object({
+    questId: GRIMOIRE_ID,
+    grimoireName: z.string(),
+    id: PASSAGE_ID,
+    name: z.string(),
+    life: z.boolean(),
+    owner: z.string(),
+  }),
+);
+
+const LAST_ADDED = z.array(
+  z.object({ cadence: z.enum(CADENCES), listId: PASSAGE_ID }),
+);
+
+// The task lists and each cadence's default: the list the user last added to,
+// or else their Life's task list, or the first list.
+function toStreakTaskPassages(
+  user: UserId,
+  columns: { readonly taskPassages: unknown; readonly lastAdded: unknown },
+): StreakTaskPassages {
+  const rows = TASK_PASSAGES.parse(columns.taskPassages);
+  const choices = rows.map(({ questId, grimoireName, id, name }) => ({
+    questId,
+    grimoireName,
+    id,
+    name,
+  }));
+  // Existing Life passages can still have the original default name.
+  const life = rows.find(
+    ({ life: isLife, owner, name }) =>
+      isLife &&
+      owner === user &&
+      (name === STARTING_TASKS_NAME || name === LEGACY_LIFE_TASKS_NAME),
+  );
+  const fallback = life ?? rows[0];
+  const defaults: Partial<Record<Cadence, PassageId>> = {};
+  if (fallback !== undefined) {
+    defaults.daily = fallback.id;
+    defaults.weekly = fallback.id;
+    defaults.monthly = fallback.id;
+  }
+  const offered = new Set(choices.map(({ id }) => id));
+  for (const { cadence, listId } of LAST_ADDED.parse(columns.lastAdded)) {
+    if (offered.has(listId)) {
+      defaults[cadence] = listId;
+    }
+  }
+  return { choices, defaults };
+}
+
+export { lastAddedColumn, TASK_PASSAGES_COLUMN, toStreakTaskPassages };

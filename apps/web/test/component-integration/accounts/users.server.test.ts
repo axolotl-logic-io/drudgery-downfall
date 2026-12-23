@@ -6,11 +6,22 @@ import type { User } from "@/domain/accounts/user.ts";
 import { auth } from "@/server/auth/better-auth.ts";
 import { newSessionCookie } from "@/server/auth/sessions.ts";
 import { readSignInLink } from "@/server/db/features/accounts/sign-in-link-reads.ts";
-import { endEverySession } from "@/server/db/features/accounts/users-writes.ts";
+import {
+  endEverySession,
+  saveTimeZone,
+  saveUserName,
+} from "@/server/db/features/accounts/users-writes.ts";
+import {
+  addInvitee,
+  addMember,
+} from "../../support/grimoires/grimoire-members-test-kit.ts";
+import { testData } from "../../support/test-database/data-test-kit.ts";
+import { statementsOf } from "../../support/test-database/statement-test-kit.ts";
 import {
   findUserByEmail,
   testUser,
 } from "../../support/test-database/user-test-kit.ts";
+import { tagsExpiredBy } from "../test-database/read-cache-test-kit.ts";
 import { emailedLoginToken } from "../test-database/sign-in-link-test-kit.ts";
 
 // Starts a session for user, and gives a way to read whose it is later.
@@ -31,6 +42,46 @@ describe("users", () => {
     expect((await findUserByEmail(` ${user.email.toUpperCase()}\n`))?.id).toBe(
       user.id,
     );
+  });
+
+  test("a name and a time zone each take one statement, however many grimoires show them", async () => {
+    const [user, other] = [await testUser(), await testUser()];
+    const alone = [
+      await statementsOf(() => saveUserName(user.id, "Mabel")),
+      await statementsOf(() => saveTimeZone(user.id, "America/Chicago")),
+    ];
+    const { id: own } = await testData(user).quest();
+    const { id: joined } = await testData(other).quest();
+    const { id: pending } = await testData(other).quest();
+    await addMember(other, joined, user);
+    await addInvitee(other, pending, user);
+
+    expect(alone.map(({ length }) => length)).toStrictEqual([1, 1]);
+    await expect(
+      statementsOf(() => saveUserName(user.id, "Mabel")),
+    ).resolves.toHaveLength(1);
+    await expect(
+      statementsOf(() => saveTimeZone(user.id, "America/Chicago")),
+    ).resolves.toHaveLength(1);
+
+    const affected = new Set([
+      `account:${user.id}`,
+      `user:${user.id}`,
+      `quest:${own}`,
+      `quest:${joined}`,
+      `quest:${pending}`,
+      "wide-quest-reads",
+    ]);
+
+    await expect(
+      tagsExpiredBy(() => saveUserName(user.id, "Dipper")),
+    ).resolves.toStrictEqual(affected);
+    await expect(
+      tagsExpiredBy(() => saveTimeZone(user.id, "UTC")),
+    ).resolves.toStrictEqual(affected);
+    await expect(
+      tagsExpiredBy(() => saveTimeZone(user.id, "Mars/Olympus_Mons")),
+    ).resolves.toStrictEqual(new Set());
   });
 
   test("endEverySession ends the user's sessions and sign-in links, and no one else's", async () => {

@@ -5,13 +5,10 @@ import { describe, expect, test, vi } from "vitest";
 import { GRIMOIRE_INVITATION_EMAIL_COPY } from "@/copy/grimoire-members.ts";
 import { saveUserName } from "@/server/db/features/accounts/users-writes.ts";
 import { answerInvitation } from "@/server/db/features/grimoires/invitation-answers.ts";
-import {
-  listGrimoirePeople,
-  listPendingGrimoires,
-} from "@/server/db/features/grimoires/membership-reads.ts";
 import { readEmailOutboxDir } from "@/server/infrastructure/env.ts";
 import { INVITATIONS_PER_HOUR } from "@/shared/constants/grimoires.ts";
 import { emailsTo } from "../../support/email/outbox-files.ts";
+import { listPendingGrimoires } from "../../support/grimoires/grimoire-list-test-kit.ts";
 import {
   addInvitee,
   addMember,
@@ -20,6 +17,7 @@ import {
 } from "../../support/grimoires/grimoire-members-test-kit.ts";
 import { matching } from "../../support/matchers.mts";
 import { writeOnceRemoved } from "../../support/test-database/lock-test-kit.ts";
+import { listGrimoirePeople } from "../../support/test-database/page-reads-test-kit.ts";
 import {
   findUserByEmail,
   testAddress,

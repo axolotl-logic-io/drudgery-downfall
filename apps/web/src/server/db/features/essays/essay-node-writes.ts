@@ -1,15 +1,7 @@
 // The writes that outline changes and paragraph saves share. Each change
-// locks its essay, reads the outline once it holds the locks, and saves
-// everything it does in one statement (saveTogether).
-import {
-  and,
-  eq,
-  exists,
-  gte,
-  notInArray,
-  type SQLWrapper,
-  sql,
-} from "drizzle-orm";
+// locks its essay and reads what it needs in one statement
+// (essay-lock-reads.ts), and saves everything it does in one more.
+import { and, eq, gte, notInArray, type SQLWrapper, sql } from "drizzle-orm";
 import {
   NODE_ID,
   type NodeContent,
@@ -17,145 +9,104 @@ import {
 } from "@/domain/essays/outline.ts";
 import type { UserId } from "@/domain/ids.ts";
 import {
-  type Row,
-  type StoredNode,
-  toNode,
+  type LockedEssay,
+  lockEssay,
+  type ParagraphReads,
+} from "@/server/db/features/essays/essay-lock-reads.ts";
+import type {
+  Row,
+  StoredNode,
 } from "@/server/db/features/essays/essay-nodes.ts";
 import {
   type EssayWrite,
   essayScope,
 } from "@/server/db/features/essays/essay-scope.ts";
-import type { Transaction } from "@/server/db/shared/client.ts";
-import { grimoireOpenTo } from "@/server/db/shared/owner-scope.ts";
 import { expireReads } from "@/server/db/shared/read-cache.ts";
 import { writeTransaction } from "@/server/db/shared/write-transaction.ts";
 import { outlineNodes } from "@/server/db/tables/essays.ts";
-import { quests } from "@/server/db/tables/grimoires.ts";
 import { passages } from "@/server/db/tables/passages.ts";
-import { users } from "@/server/db/tables/users.ts";
 
-// Locks the acting account, the quest and the essay, in that order, as the
-// first statement of tx. A Writing event references its quest, so the quest
-// is locked before its essay and a concurrent quest deletion can cascade
-// without a lock cycle. "missing" when one of them is gone or the quest is
-// not open to user.
+// What a change saves, all in one statement.
+interface EssaySave {
+  // Updates of one node each, which must find it as the change read it.
+  readonly updates: readonly SQLWrapper[];
+  readonly queries: readonly SQLWrapper[];
+}
+
+// Saves the change and raises the essay's version, which tells a write that
+// waited for this one to read the outline again (essay-lock-reads.ts). The
+// queries run in no fixed order, none sees what another writes, and no two
+// may write the same row. Postgres checks their references at the end, so
+// one can add a row that another's row names.
 //
-// When another write made this one wait, the statement sees everything but
-// the locked rows as it was before the wait. Read anything else, membership
-// included, in a later statement.
-async function lockEssay({
-  tx,
-  user,
-  address,
-}: EssayWrite): Promise<"locked" | "missing"> {
-  // Postgres runs a part that locks on its own, when another part reads it,
-  // so each lock waits for the one before.
-  const account = tx
-    .$with("account")
-    .as(
-      tx
-        .select({ id: users.id })
-        .from(users)
-        .where(eq(users.id, user))
-        .for("key share"),
-    );
-  const quest = tx.$with("quest").as(
-    tx
-      .select({ id: quests.id })
-      .from(quests)
-      .where(
-        and(
-          eq(quests.id, address.questId),
-          grimoireOpenTo(user),
-          exists(tx.select({ id: account.id }).from(account)),
-        ),
-      )
-      .for("key share"),
-  );
-  const [essay] = await tx
-    .with(account, quest)
-    .select({ id: passages.id })
-    .from(passages)
-    .where(
-      and(
-        essayScope(user, address),
-        exists(tx.select({ id: quest.id }).from(quest)),
-      ),
-    )
-    .for("update");
-  if (essay === undefined) {
-    return "missing";
+// The locks keep the essay and its nodes as the change read them, so each
+// update finds its row. If one doesn't, the save fails instead of replacing
+// text that no one has seen.
+async function saveEssay(
+  { tx, user, address }: EssayWrite,
+  { updates, queries }: EssaySave,
+): Promise<void> {
+  if (updates.length + queries.length === 0) {
+    return;
   }
-  return "locked";
-}
-
-// The essay's nodes, removed ones included, in their saved order. undefined
-// when the essay is gone or not open to the user.
-async function readOutline({
-  tx,
-  user,
-  address,
-}: EssayWrite): Promise<StoredNode[] | undefined> {
-  const rows = await tx
-    .select({ node: outlineNodes })
-    .from(passages)
-    .leftJoin(outlineNodes, eq(outlineNodes.essayId, passages.id))
+  const essay = tx
+    .update(passages)
+    .set({ version: sql`${passages.version} + 1` })
     .where(essayScope(user, address))
-    .orderBy(outlineNodes.position);
-  if (rows.length === 0) {
-    return undefined;
+    .returning({ id: passages.id });
+  const checked = [essay, ...updates];
+  const names = [...checked, ...queries].map((_, index) =>
+    sql.identifier(`write_${index}`),
+  );
+  const parts = [...checked, ...queries].map(
+    (query, index) => sql`${names[index]} as ${query}`,
+  );
+  const found = names
+    .slice(0, checked.length)
+    .map((name) => sql`(select count(*) from ${name})`);
+  const { rows } = await tx.execute<{ found: number }>(sql`
+    with ${sql.join(parts, sql.raw(", "))}
+    select (${sql.join(found, sql.raw(" + "))})::int as found
+  `);
+  if (rows[0]?.found !== checked.length) {
+    throw new Error("The essay changed while it was locked");
   }
-  return rows.flatMap(({ node }) => {
-    if (node === null) {
-      return [];
-    }
-    return [toNode(node)];
-  });
 }
 
-// Runs work with the essay locked and its outline read, and expires what the
-// change shows once it is saved.
+// What a change to an essay answers, and what it saves, if anything.
+interface EssayOutcome<T> {
+  readonly result: T;
+  readonly save?: EssaySave;
+}
+
+// Works out a change with the essay locked, saves it, and expires what it
+// shows. The lock is one statement, or two when another change to the
+// outline made it wait, and the save is one more.
 async function writeOutline<T extends { readonly kind: string }>(
   name: string,
   { user, address, at }: Omit<EssayWrite, "tx">,
-  work: (write: EssayWrite, rows: readonly StoredNode[]) => Promise<T>,
+  work: (write: EssayWrite, essay: LockedEssay) => EssayOutcome<T>,
+  reads?: ParagraphReads,
 ): Promise<T | { readonly kind: "unavailable" }> {
   const result = await writeTransaction(
     name,
     async (tx): Promise<T | { readonly kind: "unavailable" }> => {
       const write = { tx, user, address, at };
-      if ((await lockEssay(write)) === "missing") {
+      const essay = await lockEssay(write, reads);
+      if (essay === undefined) {
         return { kind: "unavailable" };
       }
-      const rows = await readOutline(write);
-      if (rows === undefined) {
-        return { kind: "unavailable" };
+      const outcome = work(write, essay);
+      if (outcome.save !== undefined) {
+        await saveEssay(write, outcome.save);
       }
-      return await work(write, rows);
+      return outcome.result;
     },
   );
   if (result.kind === "saved") {
     expireReads({ accounts: [user], quests: [address.questId] });
   }
   return result;
-}
-
-// Runs the queries as one statement. None sees what another writes, and no
-// two may write the same row. Postgres checks their references at its end,
-// so one can add a row that another's row names.
-async function saveTogether(
-  tx: Transaction,
-  queries: readonly SQLWrapper[],
-): Promise<void> {
-  if (queries.length === 0) {
-    return;
-  }
-  const parts = queries.map((query, index) => {
-    const name = sql.identifier(`write_${index}`);
-    return sql`${name} as ${query}`;
-  });
-  const list = sql.join(parts, sql.raw(", "));
-  await tx.execute(sql`with ${list} select 1`);
 }
 
 function newNodeId(): NodeId {
@@ -184,20 +135,16 @@ interface NodeChanges {
     readonly after: NodeId | undefined;
     readonly nodes: readonly (NodeContent & { readonly id: NodeId })[];
   };
-  // Nodes that are there already, as they will be.
+  // Nodes that are there already, as revised leaves them.
   readonly changed?: readonly StoredNode[];
 }
 
-// The queries that save the changes, for saveTogether, and the outline's
-// rows after them.
+// What saves the changes, and the outline's rows after them.
 function nodeWrites(
   { tx, user, at, address: { essayId } }: EssayWrite,
   rows: readonly StoredNode[],
   { added, changed = [] }: NodeChanges,
-): {
-  readonly queries: readonly SQLWrapper[];
-  readonly rows: readonly StoredNode[];
-} {
+): EssaySave & { readonly rows: readonly StoredNode[] } {
   const { parentId = null, after, nodes = [] } = added ?? {};
   let index = rows.length;
   if (after !== undefined) {
@@ -206,6 +153,7 @@ function nodeWrites(
   const last = rows.findLast((each) => each.parentId === parentId);
   const next = rows.slice(index).find((each) => each.parentId === parentId);
   const position = next?.position ?? (last?.position ?? -1) + 1;
+  const updates: SQLWrapper[] = [];
   const queries: SQLWrapper[] = [];
   if (nodes.length > 0 && next !== undefined) {
     queries.push(
@@ -227,15 +175,19 @@ function nodeWrites(
     );
   }
   for (const { id, kind, parentId: parent, ...values } of changed) {
+    const { version } = values;
     let { position: place } = values;
     if (parent === parentId && place >= position) {
       place += nodes.length;
     }
-    queries.push(
+    updates.push(
       tx
         .update(outlineNodes)
         .set({ ...values, position: place })
-        .where(eq(outlineNodes.id, id)),
+        .where(
+          and(eq(outlineNodes.id, id), eq(outlineNodes.version, version - 1)),
+        )
+        .returning({ id: outlineNodes.id }),
     );
   }
   const inserted = nodes.map((node, offset): StoredNode => {
@@ -268,6 +220,7 @@ function nodeWrites(
   }
   const changedById = new Map(changed.map((node) => [node.id, node]));
   return {
+    updates,
     queries,
     rows: rows
       .map((node) => changedById.get(node.id) ?? node)
@@ -275,4 +228,5 @@ function nodeWrites(
   };
 }
 
-export { newNodeId, nodeWrites, revised, saveTogether, writeOutline };
+export type { EssayOutcome };
+export { newNodeId, nodeWrites, revised, writeOutline };

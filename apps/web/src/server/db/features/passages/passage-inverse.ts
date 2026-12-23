@@ -1,10 +1,9 @@
 // What a change to a list's items leaves behind: the list's next version,
 // and the inverse that reverses the change
 // (src/server/db/features/passages/passage-undo.ts).
-import { and, inArray, type SQL, sql } from "drizzle-orm";
+import { type SQL, sql } from "drizzle-orm";
 import { z } from "zod";
 import { GRIMOIRE_ID, USER_ID, type UserId } from "@/domain/ids.ts";
-import type { PassageId } from "@/domain/passages/passage.ts";
 import { TASK_ID } from "@/domain/passages/task.ts";
 import { SAVED_INSTANT, TASK_RECORD } from "@/domain/passages/task-record.ts";
 import {
@@ -14,9 +13,7 @@ import {
 import type { Transaction } from "@/server/db/shared/client.ts";
 import { CHECKED_OFF_NOW } from "@/server/db/shared/grimoire-today.ts";
 import type { PassageAddress } from "@/server/db/shared/grimoire-write-lock.ts";
-import { passageOpenTo } from "@/server/db/shared/owner-scope.ts";
-import { passageChanges } from "@/server/db/tables/passage-changes.ts";
-import { passages, tasks } from "@/server/db/tables/passages.ts";
+import { tasks } from "@/server/db/tables/passages.ts";
 import { CADENCES } from "@/shared/constants/streaks.ts";
 
 const CHECK_OFF = z.object({
@@ -81,35 +78,9 @@ function flipped(inverse: Inverse): Inverse {
 interface SavedChange {
   // The changed list's version.
   readonly version: number;
-  // The item, as TASK_RECORD reads it.
-  readonly after?: unknown;
   // The people that a check-off heals now that Undo has given it back. They
   // may have left the quest, so expiring it can miss their reads.
   readonly healed?: readonly UserId[] | undefined;
-}
-
-// Gives the changed list and any other lists the change reached their next
-// version, which expires their open Redo. Saves the inverse, when the change
-// has one, under the changed list's version.
-async function savePassageVersion(
-  tx: Transaction,
-  user: UserId,
-  [listId, ...others]: readonly [PassageId, ...PassageId[]],
-  inverse?: Inverse,
-): Promise<SavedChange> {
-  const versions = await tx
-    .update(passages)
-    .set({ version: sql`${passages.version} + 1` })
-    .where(and(inArray(passages.id, [listId, ...others]), passageOpenTo(user)))
-    .returning({ id: passages.id, version: passages.version });
-  const version = versions.find(({ id }) => id === listId)?.version;
-  if (version === undefined) {
-    throw new Error("The changed list has no version");
-  }
-  if (inverse !== undefined) {
-    await tx.insert(passageChanges).values({ listId, version, inverse });
-  }
-  return { version };
 }
 
 // The list_items row that a part of one statement saves, as an inverse holds
@@ -131,51 +102,56 @@ const SAVED_ROW: SQL = sql`jsonb_build_object(
 )`;
 
 interface TaskStatement {
-  readonly kind: Inverse["kind"];
-  // The item before the change, unless the change adds it.
-  readonly before?: SavedRow;
+  // What the inverse holds that is known before the change, such as the item
+  // as it was.
+  readonly inverse: Inverse;
   // The parts that make the change. They follow open_quest (openGrimoire).
-  // The one named task changes the item, and answers the rest of the inverse
-  // as saved.
+  // The one named task answers a row when it changes the item, with the rest
+  // of the inverse as saved.
   readonly parts: SQL;
 }
 
 // Changes one of the list's items in one statement, with the list's next
 // version and the inverse. No part sees what another writes, so each takes it
-// from the rows that the other returns. "missing", saving nothing, when the
-// quest is no longer open to user.
+// from the rows that the other returns. When task answers no row, this saves
+// nothing: "missing" when the quest is no longer open to user, and otherwise
+// "unchanged".
 async function saveTaskChange(
   tx: Transaction,
   user: UserId,
   { questId, listId }: PassageAddress,
-  { kind, before, parts }: TaskStatement,
-): Promise<SavedChange | "missing"> {
-  const { rows } = await tx.execute<{ version: number; after: unknown }>(sql`
+  { inverse, parts }: TaskStatement,
+): Promise<SavedChange | "missing" | "unchanged"> {
+  const { rows } = await tx.execute<{ version: number | null }>(sql`
     with open_quest as (${openGrimoire(user, questId)}),
     ${parts},
     passage as (
       update lists
       set version = version + 1
       where id = ${listId} and quest_id = (select id from open_quest)
+        and exists (select from task)
       returning id, version
+    ),
+    change as (
+      insert into list_changes (list_id, version, inverse)
+      select
+        passage.id,
+        passage.version,
+        ${JSON.stringify(inverse)}::jsonb || task.saved
+      from passage cross join task
+      returning version
     )
-    insert into list_changes (list_id, version, inverse)
-    select
-      passage.id,
-      passage.version,
-      ${JSON.stringify({ kind, before })}::jsonb || task.saved
-    from passage cross join task
-    returning version, inverse -> 'after' as after
+    select change.version from open_quest left join change on true
   `);
-  return rows[0] ?? "missing";
+  const [row] = rows;
+  if (row === undefined) {
+    return "missing";
+  }
+  if (row.version === null) {
+    return "unchanged";
+  }
+  return { version: row.version };
 }
 
 export type { Inverse, SavedChange, SavedRow };
-export {
-  flipped,
-  isSameCadence,
-  PASSAGE_INVERSE,
-  SAVED_ROW,
-  savePassageVersion,
-  saveTaskChange,
-};
+export { flipped, isSameCadence, PASSAGE_INVERSE, SAVED_ROW, saveTaskChange };

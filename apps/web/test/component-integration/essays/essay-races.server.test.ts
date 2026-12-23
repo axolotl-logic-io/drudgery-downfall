@@ -5,14 +5,7 @@ import { describe, expect, test } from "vitest";
 import { removeEssayAction } from "@/actions/essays/essay-actions.ts";
 import type { User } from "@/domain/accounts/user.ts";
 import type { EssayAddress } from "@/domain/essays/essay-address.ts";
-import type {
-  ParagraphResult,
-  ParagraphView,
-} from "@/domain/essays/paragraph.ts";
-import {
-  readEssayOutline,
-  readParagraphEditor,
-} from "@/server/db/features/essays/essay-reads.ts";
+import type { ParagraphResult } from "@/domain/essays/paragraph.ts";
 import { changeOutline } from "@/server/db/features/essays/essay-writes.ts";
 import { saveParagraph } from "@/server/db/features/essays/paragraph-writes.ts";
 import { removeZoteroPassage } from "@/server/db/features/zotero/zotero-passage-writes.ts";
@@ -20,14 +13,15 @@ import { getDb, type Transaction } from "@/server/db/shared/client.ts";
 import { essayCitations, outlineNodes } from "@/server/db/tables/essays.ts";
 import { grimoireMembers } from "@/server/db/tables/grimoire-members.ts";
 import { quests } from "@/server/db/tables/grimoires.ts";
-import { passages } from "@/server/db/tables/passages.ts";
 import { userMessage } from "@/shared/errors/app-error.ts";
 import { citationMarker } from "@/shared/text/essays/citation-marker.ts";
-import { addMember } from "../../support/grimoires/grimoire-members-test-kit.ts";
 import { requireTestCondition } from "../../support/test-condition.ts";
-import { testData } from "../../support/test-database/data-test-kit.ts";
 import { readExperience } from "../../support/test-database/experience-test-kit.ts";
 import { writeWhileHeld } from "../../support/test-database/lock-test-kit.ts";
+import {
+  readEssayOutline,
+  readParagraphEditor,
+} from "../../support/test-database/page-reads-test-kit.ts";
 import { testUser } from "../../support/test-database/user-test-kit.ts";
 import {
   bookBib,
@@ -35,7 +29,7 @@ import {
 } from "../../support/zotero/zotero-test-kit.ts";
 import { spyOnErrorLog } from "../errors/error-log-spy.ts";
 import { signIn } from "../test-database/session-test-kit.ts";
-import { savedParagraph, testEssay } from "./essay-test-kit.ts";
+import { lockEssay, sharedEssay, testEssay } from "./essay-test-kit.ts";
 
 // Under a hundred on its own; one more save of LATER_WORDS passes a hundred,
 // and a second one doesn't reach the next.
@@ -44,18 +38,6 @@ const LATER_WORDS = 80;
 
 function prose(word: string, count: number): string {
   return `${word} `.repeat(count).trim();
-}
-
-function lockEssay(
-  tx: Transaction,
-  { essayId }: EssayAddress,
-): Promise<unknown> {
-  return tx
-    .select()
-    .from(passages)
-    .where(eq(passages.id, essayId))
-    .for("update")
-    .execute();
 }
 
 function lockGrimoire(
@@ -70,32 +52,13 @@ function lockGrimoire(
     .execute();
 }
 
-// An essay with one paragraph, in a quest that its owner shares with member.
-async function sharedEssay(at: Date): Promise<{
-  readonly owner: User;
-  readonly member: User;
-  readonly address: EssayAddress;
-  readonly first: ParagraphView;
-}> {
-  const [owner, member] = await Promise.all([testUser(), testUser()]);
-  const { id: questId } = await testData(owner).quest();
-  await addMember(owner, questId, member);
-  const address = await testEssay(owner.id, questId, "River records");
-  const first = savedParagraph(
-    await saveParagraph(
-      owner.id,
-      address,
-      { text: prose("river", FIRST_WORDS) },
-      at,
-    ),
-  );
-  return { owner, member, address, first };
-}
-
 describe("two saves of one essay", () => {
   test("keep both new paragraphs in order and earn each hundred words once", async () => {
     const at = new Date();
-    const { owner, member, address, first } = await sharedEssay(at);
+    const { owner, member, address, first } = await sharedEssay(
+      prose("river", FIRST_WORDS),
+      at,
+    );
     const texts = [prose("flood", LATER_WORDS), prose("delta", LATER_WORDS)];
 
     await expect(
@@ -132,7 +95,9 @@ describe("two saves of one essay", () => {
   });
 
   test("that change the same paragraph keep the first and show the second a conflict", async () => {
-    const { owner, member, address, first } = await sharedEssay(new Date());
+    const { owner, member, address, first } = await sharedEssay(
+      prose("river", FIRST_WORDS),
+    );
     const { id, version } = first;
 
     await expect(
@@ -171,7 +136,9 @@ describe("a write that waits while its writer leaves the quest", () => {
         }),
     },
   ])("saves nothing of $change", async ({ write }) => {
-    const { owner, member, address, first } = await sharedEssay(new Date());
+    const { owner, member, address, first } = await sharedEssay(
+      prose("river", FIRST_WORDS),
+    );
 
     await expect(
       writeWhileHeld(
@@ -285,7 +252,9 @@ describe("a picked reference whose list is removed at the same time", () => {
 describe("an essay's removal that fails", () => {
   test("answers with the failure's message and keeps the essay", async () => {
     spyOnErrorLog();
-    const { owner, address, first } = await sharedEssay(new Date());
+    const { owner, address, first } = await sharedEssay(
+      prose("river", FIRST_WORDS),
+    );
     await signIn(owner);
 
     await expect(

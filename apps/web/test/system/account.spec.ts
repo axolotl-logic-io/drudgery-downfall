@@ -1,5 +1,5 @@
 // Signing out of one browser or of every one, from
-// Settings. Another browser is one from newDevice, which shares
+// Settings, and saving a name on Profile. Another browser is one from newDevice, which shares
 // nothing with the test's. The Settings page has its own browser tests in
 // test/component-integration/app/settings/.
 
@@ -12,7 +12,7 @@ import { APPEARANCE_PREFERENCE_PATH } from "@/shared/themes/theme-choice.ts";
 import { type NewDevice, test } from "../support/playwright/fixtures.ts";
 import { logIn } from "../support/playwright/log-in.ts";
 import { named } from "../support/stable/named.ts";
-import { click, open, revisit } from "../support/stable/playwright.ts";
+import { click, fill, open, revisit } from "../support/stable/playwright.ts";
 import { newSignInLink, signInByLink } from "./sign-in-pages.ts";
 
 // A page in another browser, signed in as account, at address.
@@ -33,6 +33,19 @@ const SECURITY_PATH = "/settings#security";
 async function openSecurity(page: Page): Promise<void> {
   await open(page, SECURITY_PATH);
 }
+
+test("a saved name replaces the open form, without a reload", async ({
+  account,
+  page,
+}) => {
+  await logIn(page, account, "/profile");
+  const field = page.getByRole(...named("textbox", ACCOUNT_COPY.nameLabel));
+  await fill(field, "Waddles");
+  await click(page.getByRole(...named("button", ACCOUNT_COPY.saveName)));
+
+  await expect(page.getByRole(...named("heading", "Waddles"))).toBeVisible();
+  await expect(field).toHaveCount(0);
+});
 
 test.describe("account sessions", () => {
   test("use_case_sign_out", async ({ account, newDevice, page }) => {

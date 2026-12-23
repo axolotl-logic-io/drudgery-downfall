@@ -1,28 +1,25 @@
 // Quest membership as its pages and link pages read it: who a quest is open
-// to, the invitations waiting for a user, and what an acceptance link
-// invites to. The writes that change them are in
+// to, and what an acceptance link invites to. A user's own invitations are in
+// pending-invitation-reads.ts. The writes that change them are in
 // src/server/db/features/grimoires/: invitation-writes.ts,
 // invitation-answers.ts and membership-writes.ts.
 
-import { and, asc, desc, eq, gt } from "drizzle-orm";
-import { alias } from "drizzle-orm/pg-core";
+import { and, asc, eq, gt, type SQL } from "drizzle-orm";
+import { alias, QueryBuilder } from "drizzle-orm/pg-core";
+import { z } from "zod";
 import type {
   GrimoirePeople,
   GrimoirePerson,
-  PendingGrimoire,
 } from "@/domain/grimoires/membership.ts";
 import type { GrimoireId, UserId } from "@/domain/ids.ts";
 import { hashToken, TOKEN_FORMAT } from "@/server/auth/emailed-link.ts";
 import { getDb } from "@/server/db/shared/client.ts";
-import { keepGrimoireRead } from "@/server/db/shared/grimoire-read-cache.ts";
+import { jsonObject, namedColumns } from "@/server/db/shared/json-columns.ts";
+import { JSON_INSTANT, jsonRows } from "@/server/db/shared/one-statement.ts";
 import {
   grimoireInvitationOpenTo,
-  grimoireInvitationTo,
   grimoireMemberOpenTo,
-  grimoireOpenTo,
-  grimoirePendingFor,
 } from "@/server/db/shared/owner-scope.ts";
-import { keepRead } from "@/server/db/shared/read-cache.ts";
 import {
   grimoireInvitations,
   grimoireMembers,
@@ -60,127 +57,92 @@ interface InvitationLink {
   readonly needsName: boolean;
 }
 
-// The quest's owner, members and pending invitees, as user sees them;
-// undefined unless the quest is open to user.
-async function listGrimoirePeople(
-  user: UserId,
-  questId: GrimoireId,
-): Promise<GrimoirePeople | undefined> {
-  "use cache";
-  keepGrimoireRead(user, questId);
-  return await withAppErrors(
-    "list quest people",
-    async (): Promise<GrimoirePeople | undefined> => {
-      const db = getDb();
-      const [[owner], members, invited] = await Promise.all([
-        db
-          .select({ id: users.id, name: users.name, email: users.email })
-          .from(quests)
-          .innerJoin(users, eq(users.id, quests.userId))
-          .where(and(eq(quests.id, questId), grimoireOpenTo(user))),
-        db
-          .select({
-            id: users.id,
-            name: users.name,
-            email: users.email,
-            joinedAt: grimoireMembers.joinedAt,
-          })
-          .from(grimoireMembers)
-          .innerJoin(users, eq(users.id, grimoireMembers.userId))
-          .where(
-            and(
-              eq(grimoireMembers.questId, questId),
-              grimoireMemberOpenTo(user),
-            ),
-          )
-          .orderBy(asc(grimoireMembers.joinedAt), asc(users.email)),
-        db
-          .select({
-            id: users.id,
-            email: users.email,
-            invitedAt: grimoireInvitations.createdAt,
-          })
-          .from(grimoireInvitations)
-          .innerJoin(users, eq(users.id, grimoireInvitations.inviteeId))
-          .where(
-            and(
-              eq(grimoireInvitations.questId, questId),
-              grimoireInvitationOpenTo(user),
-            ),
-          )
-          .orderBy(asc(grimoireInvitations.createdAt), asc(users.email)),
-      ]);
-      if (owner === undefined) {
-        return undefined;
-      }
-      const ownerPerson = person(owner);
-      if (ownerPerson === undefined) {
-        return undefined;
-      }
-      return {
-        owner: ownerPerson,
-        members: members.flatMap((row) => {
-          const found = person(row);
-          if (found === undefined) {
-            return [];
-          }
-          return [{ ...found, joinedAt: row.joinedAt }];
-        }),
-        invited: invited.flatMap((row) => {
-          const id = parseUserId(row.id);
-          if (id === undefined) {
-            return [];
-          }
-          return [{ id, displayName: row.email, invitedAt: row.invitedAt }];
-        }),
-      };
-    },
-  );
+const PEOPLE = z.object({
+  owner: z.object({
+    id: z.string(),
+    name: z.string().nullable(),
+    email: z.string(),
+  }),
+  members: z.array(
+    z.object({
+      id: z.string(),
+      name: z.string().nullable(),
+      email: z.string(),
+      joinedAt: JSON_INSTANT,
+    }),
+  ),
+  invited: z.array(
+    z.object({ id: z.string(), email: z.string(), invitedAt: JSON_INSTANT }),
+  ),
+});
+
+// The owner, members and pending invitees of a query's `quests` row as one
+// JSON column. The query must check that the quest is open to user, and join
+// its owner as `users`. toGrimoirePeople parses the column.
+function peopleColumn(user: UserId): SQL<unknown> {
+  const people = alias(users, "people");
+  const members = new QueryBuilder()
+    .select(
+      namedColumns({
+        id: people.id,
+        name: people.name,
+        email: people.email,
+        joinedAt: grimoireMembers.joinedAt,
+      }),
+    )
+    .from(grimoireMembers)
+    .innerJoin(people, eq(people.id, grimoireMembers.userId))
+    .where(
+      and(eq(grimoireMembers.questId, quests.id), grimoireMemberOpenTo(user)),
+    )
+    .orderBy(asc(grimoireMembers.joinedAt), asc(people.email));
+  const invited = new QueryBuilder()
+    .select(
+      namedColumns({
+        id: people.id,
+        email: people.email,
+        invitedAt: grimoireInvitations.createdAt,
+      }),
+    )
+    .from(grimoireInvitations)
+    .innerJoin(people, eq(people.id, grimoireInvitations.inviteeId))
+    .where(
+      and(
+        eq(grimoireInvitations.questId, quests.id),
+        grimoireInvitationOpenTo(user),
+      ),
+    )
+    .orderBy(asc(grimoireInvitations.createdAt), asc(people.email));
+  return jsonObject({
+    owner: jsonObject({ id: users.id, name: users.name, email: users.email }),
+    members: jsonRows(members),
+    invited: jsonRows(invited),
+  });
 }
 
-// The quests the user is invited to and hasn't accepted, newest invitation
-// first.
-async function listPendingGrimoires(user: UserId): Promise<PendingGrimoire[]> {
-  "use cache";
-  return await withAppErrors("list pending quests", async () => {
-    const rows = await getDb()
-      .select({
-        questId: quests.id,
-        name: quests.name,
-        status: quests.status,
-        invitedAt: grimoireInvitations.createdAt,
-        inviterName: inviters.name,
-        inviterEmail: inviters.email,
-      })
-      .from(grimoireInvitations)
-      .innerJoin(quests, eq(quests.id, grimoireInvitations.questId))
-      .leftJoin(inviters, eq(inviters.id, grimoireInvitations.inviterId))
-      .where(and(grimoireInvitationTo(user), grimoirePendingFor(user)))
-      .orderBy(desc(grimoireInvitations.createdAt), asc(quests.id));
-    keepRead(
-      user,
-      rows.flatMap(({ questId }) => parseGrimoireId(questId) ?? []),
-    );
-    return rows.flatMap((row) => {
-      const questId = parseGrimoireId(row.questId);
-      if (questId === undefined) {
+function toGrimoirePeople(column: unknown): GrimoirePeople | undefined {
+  const { owner, members, invited } = PEOPLE.parse(column);
+  const ownerPerson = person(owner);
+  if (ownerPerson === undefined) {
+    return undefined;
+  }
+  return {
+    owner: ownerPerson,
+    members: members.flatMap((row) => {
+      const found = person(row);
+      if (found === undefined) {
         return [];
       }
-      let invitedBy: string | undefined;
-      if (row.inviterEmail !== null) {
-        invitedBy = displayName(row.inviterName, row.inviterEmail);
+      return [{ ...found, joinedAt: row.joinedAt }];
+    }),
+    invited: invited.flatMap((row) => {
+      const id = parseUserId(row.id);
+      if (id === undefined) {
+        return [];
       }
-      return [
-        {
-          questId,
-          name: row.name,
-          status: row.status,
-          invitedBy,
-          invitedAt: row.invitedAt,
-        },
-      ];
-    });
-  });
+      return [{ id, displayName: row.email, invitedAt: row.invitedAt }];
+    }),
+  };
 }
 
 // The acceptance link holding the token, or undefined if it isn't one the
@@ -235,4 +197,4 @@ async function readInvitationLink(
   };
 }
 
-export { listGrimoirePeople, listPendingGrimoires, readInvitationLink };
+export { peopleColumn, readInvitationLink, toGrimoirePeople };

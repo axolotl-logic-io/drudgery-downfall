@@ -31,7 +31,7 @@ export PATH="$work/bin:$PATH" VERCEL_CALLS="$work/calls"
 
 # Linking names the project and team, from apps/web.
 bash "$checkout/scripts/ops/link.sh" > /dev/null
-contains "$work/calls" "$checkout/apps/web|link --yes --project drudgery-downfall --scope modest-progress"
+contains "$work/calls" "$checkout/apps/web|link --yes --project project-buddy --scope modest-progress"
 
 # Pulling writes a private file outside the checkout and prints names only.
 : > "$work/calls"

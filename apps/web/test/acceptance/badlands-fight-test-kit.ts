@@ -7,7 +7,6 @@ import type { PassageId } from "@/domain/passages/passage.ts";
 import type { Task } from "@/domain/passages/task.ts";
 import type { Cadence, LocalDate } from "@/domain/streaks/streaks.ts";
 import { saveTimeZone } from "@/server/db/features/accounts/users-writes.ts";
-import { readPassages } from "@/server/db/features/passages/passage-reads.ts";
 import { getDb } from "@/server/db/shared/client.ts";
 import { tasks } from "@/server/db/tables/passages.ts";
 import { periodName } from "@/shared/format/calendar-days.ts";
@@ -29,6 +28,7 @@ import {
 } from "../support/test-database/clock-test-kit.ts";
 import type { TestData } from "../support/test-database/data-test-kit.ts";
 import { seedFight } from "../support/test-database/fight-test-kit.ts";
+import { readPassages } from "../support/test-database/page-reads-test-kit.ts";
 
 const HOUR = 3_600_000;
 const WEEK = 7;

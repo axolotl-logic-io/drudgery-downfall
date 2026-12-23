@@ -3,7 +3,6 @@ import { ESSAY_COPY } from "@/copy/essay.ts";
 import { GRIMOIRE_OVERVIEW_COPY } from "@/copy/grimoire-overview.ts";
 import { PASSAGES_COPY } from "@/copy/passages.ts";
 import { SITE_COPY } from "@/copy/site.ts";
-import { readEssayOutline } from "@/server/db/features/essays/essay-reads.ts";
 import { changeOutline } from "@/server/db/features/essays/essay-writes.ts";
 import { saveParagraph } from "@/server/db/features/essays/paragraph-writes.ts";
 import { savePassage } from "@/server/db/features/passages/passage-writes.ts";
@@ -23,6 +22,7 @@ import {
 } from "../support/stable/playwright.ts";
 import { requireTestCondition } from "../support/test-condition.ts";
 import { readExperience } from "../support/test-database/experience-test-kit.ts";
+import { readEssayOutline } from "../support/test-database/page-reads-test-kit.ts";
 
 const NEW_PASSAGE: typeof GRIMOIRE_OVERVIEW_COPY.newPassage =
   GRIMOIRE_OVERVIEW_COPY.newPassage;

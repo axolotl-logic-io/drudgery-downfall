@@ -5,36 +5,41 @@ import {
   type PassageSchedule,
   SCHEDULE_REQUEST,
 } from "@/domain/schedules/passage-schedule.ts";
-import { readPassage } from "@/server/db/features/passages/passage-reads.ts";
-import { type Database, getDb } from "@/server/db/shared/client.ts";
+import { getDb } from "@/server/db/shared/client.ts";
 import type { PassageAddress } from "@/server/db/shared/grimoire-write-lock.ts";
-import { passageScheduleOpenTo } from "@/server/db/shared/owner-scope.ts";
-import { passageSchedules } from "@/server/db/tables/passages.ts";
+import {
+  passageOpenTo,
+  passageScheduleOpenTo,
+} from "@/server/db/shared/owner-scope.ts";
+import { passageSchedules, passages } from "@/server/db/tables/passages.ts";
 import { withAppErrors } from "@/server/infrastructure/errors/to-app-error.ts";
 
-// The schedules of a passage open to user, in start-time order.
-async function schedulesOf(
-  db: Database,
-  user: UserId,
-  { listId }: PassageAddress,
-): Promise<readonly PassageSchedule[]> {
-  const rows = await db
-    .select({
-      id: passageSchedules.id,
-      days: passageSchedules.days,
-      startMinute: passageSchedules.startMinute,
-      endMinute: passageSchedules.endMinute,
-      color: passageSchedules.color,
-    })
-    .from(passageSchedules)
-    .where(
-      and(eq(passageSchedules.listId, listId), passageScheduleOpenTo(user)),
-    )
-    .orderBy(
-      asc(passageSchedules.startMinute),
-      asc(passageSchedules.createdAt),
-      asc(passageSchedules.id),
-    );
+const SCHEDULE_COLUMNS: {
+  readonly id: typeof passageSchedules.id;
+  readonly days: typeof passageSchedules.days;
+  readonly startMinute: typeof passageSchedules.startMinute;
+  readonly endMinute: typeof passageSchedules.endMinute;
+  readonly color: typeof passageSchedules.color;
+} = {
+  id: passageSchedules.id,
+  days: passageSchedules.days,
+  startMinute: passageSchedules.startMinute,
+  endMinute: passageSchedules.endMinute,
+  color: passageSchedules.color,
+};
+
+const START_ORDER = [
+  asc(passageSchedules.startMinute),
+  asc(passageSchedules.createdAt),
+  asc(passageSchedules.id),
+] as const;
+
+type ScheduleRow = Pick<
+  typeof passageSchedules.$inferSelect,
+  keyof typeof SCHEDULE_COLUMNS
+>;
+
+function toSchedules(rows: readonly ScheduleRow[]): PassageSchedule[] {
   return rows.flatMap(({ id, ...fields }) => {
     const schedule = SCHEDULE_REQUEST.safeParse(fields).data;
     if (schedule === undefined) {
@@ -45,22 +50,37 @@ async function schedulesOf(
 }
 
 // The passage's schedules in start-time order, or undefined when the
-// passage isn't open to user.
-function readPassageSchedules(
+// passage isn't open to user. The query starts from the passage, so one
+// without schedules still gives a row.
+async function readPassageSchedules(
   user: UserId,
-  passage: PassageAddress,
+  { questId, listId }: PassageAddress,
 ): Promise<readonly PassageSchedule[] | undefined> {
-  return withAppErrors(
-    "readPassageSchedules",
-    async (): Promise<readonly PassageSchedule[] | undefined> => {
-      const db = getDb();
-      const { questId, listId } = passage;
-      if ((await readPassage(db, user, questId, listId)) === undefined) {
-        return undefined;
-      }
-      return await schedulesOf(db, user, passage);
-    },
+  const rows = await withAppErrors("readPassageSchedules", () =>
+    getDb()
+      .select({ schedule: SCHEDULE_COLUMNS })
+      .from(passages)
+      .leftJoin(
+        passageSchedules,
+        and(
+          eq(passageSchedules.listId, passages.id),
+          passageScheduleOpenTo(user),
+        ),
+      )
+      .where(
+        and(
+          eq(passages.questId, questId),
+          eq(passages.id, listId),
+          passageOpenTo(user),
+        ),
+      )
+      .orderBy(...START_ORDER),
   );
+  if (rows.length === 0) {
+    return undefined;
+  }
+  return toSchedules(rows.flatMap(({ schedule }) => schedule ?? []));
 }
 
-export { readPassageSchedules, schedulesOf };
+export type { ScheduleRow };
+export { readPassageSchedules, toSchedules };

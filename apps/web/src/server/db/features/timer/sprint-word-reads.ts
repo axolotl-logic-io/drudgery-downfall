@@ -1,20 +1,17 @@
-import { and, eq, gte, lt, ne, type SQL, sql } from "drizzle-orm";
+import { sql } from "drizzle-orm";
+import { z } from "zod";
 import type { User } from "@/domain/accounts/user.ts";
-import type { GrimoireId, UserId } from "@/domain/ids.ts";
+import { GRIMOIRE_ID, type GrimoireId, type UserId } from "@/domain/ids.ts";
 import type {
   FollowedTimer,
   Sprint,
   SprintWords,
 } from "@/domain/timer/sprints.ts";
 import { getDb } from "@/server/db/shared/client.ts";
-import {
-  keepGrimoireRead,
-  keepGrimoiresRead,
-} from "@/server/db/shared/grimoire-read-cache.ts";
-import {
-  grimoireOpenTo,
-  passageOpenTo,
-} from "@/server/db/shared/owner-scope.ts";
+import { databaseInstant } from "@/server/db/shared/database-clock.ts";
+import { JSON_INSTANT, jsonRows } from "@/server/db/shared/one-statement.ts";
+import { grimoireOpenTo } from "@/server/db/shared/owner-scope.ts";
+import { keepRead } from "@/server/db/shared/read-cache.ts";
 import { essayWordChanges } from "@/server/db/tables/essays.ts";
 import { quests } from "@/server/db/tables/grimoires.ts";
 import { passages } from "@/server/db/tables/passages.ts";
@@ -29,81 +26,71 @@ import {
 import { sprintStartMs, timerPhaseAt } from "@/shared/rules/timer/schedule.ts";
 import { isSameSchedule } from "@/shared/rules/timer/sprints.ts";
 
-// The time zone of the owner of a quest open to user.
-async function ownerTimeZone(
-  user: UserId,
-  questId: GrimoireId,
-): Promise<string | undefined> {
-  "use cache";
-  keepGrimoireRead(user, questId);
-  const [owner] = await getDb()
-    .select({ timeZone: users.timeZone })
-    .from(quests)
-    .innerJoin(users, eq(users.id, quests.userId))
-    .where(and(eq(quests.id, questId), grimoireOpenTo(user)));
-  return owner?.timeZone;
-}
+const HOUR_MS = 3_600_000;
+const DAY_MS: number = 24 * HOUR_MS;
+// A day when the clocks go back an hour.
+const LONGEST_DAY_MS: number = DAY_MS + HOUR_MS;
 
 interface SaveDelta {
   readonly at: number;
   readonly words: number;
 }
 
-async function sprintChanges(
+interface SprintChanges {
+  // The time zone of each quest read, its owner's.
+  readonly timeZones: readonly string[];
+  readonly hasEssays: boolean;
+  readonly changes: readonly SaveDelta[];
+}
+
+const SPRINT_CHANGES = z.object({
+  quests: z.array(z.object({ id: GRIMOIRE_ID, timeZone: z.string() })),
+  hasEssays: z.boolean(),
+  changes: z.array(z.object({ at: JSON_INSTANT, words: z.coerce.number() })),
+});
+
+// The user's saves since an instant in the essays of one quest, or of every
+// quest open to them, with what else the count of sprints needs.
+async function readSprintChanges(
   user: UserId,
   questId: GrimoireId | undefined,
   since: number,
-  until: number,
-): Promise<readonly SaveDelta[] | undefined> {
+): Promise<SprintChanges> {
   "use cache";
-  if (questId === undefined) {
-    await keepGrimoiresRead(user);
-  } else {
-    keepGrimoireRead(user, questId);
-  }
-  const db = getDb();
-  let scopedGrimoire: SQL | undefined;
+  let isChosen = sql``;
   if (questId !== undefined) {
-    scopedGrimoire = eq(passages.questId, questId);
+    isChosen = sql`and ${quests.id} = ${questId}`;
   }
-  const scope = and(
-    passageOpenTo(user),
-    eq(passages.type, "essay"),
-    scopedGrimoire,
-  );
-  const rows = await db
-    .select({
-      at: essayWordChanges.at,
-      words:
-        sql<number>`sum(${essayWordChanges.wordsAfter} - ${essayWordChanges.wordsBefore})`.mapWith(
-          Number,
-        ),
-    })
-    .from(essayWordChanges)
-    .innerJoin(passages, eq(passages.id, essayWordChanges.essayId))
-    .where(
-      and(
-        scope,
-        eq(essayWordChanges.userId, user),
-        eq(essayWordChanges.kind, "save"),
-        ne(essayWordChanges.wordsBefore, essayWordChanges.wordsAfter),
-        gte(essayWordChanges.at, new Date(since)),
-        lt(essayWordChanges.at, new Date(until)),
-      ),
+  const { rows } = await getDb().execute(sql`
+    with open_quest as materialized (
+      select ${quests.id}, ${users.timeZone}
+      from ${quests} join ${users} on ${users.id} = ${quests.userId}
+      where ${grimoireOpenTo(user)} ${isChosen}
+    ), essay as materialized (
+      select id from ${passages}
+      where quest_id = any(array(select id from open_quest)) and type = 'essay'
     )
-    .groupBy(essayWordChanges.at)
-    .orderBy(essayWordChanges.at);
-  if (rows.length === 0) {
-    const [essay] = await db
-      .select({ id: passages.id })
-      .from(passages)
-      .where(scope)
-      .limit(1);
-    if (essay === undefined) {
-      return undefined;
-    }
-  }
-  return rows.map(({ at, words }) => ({ at: at.getTime(), words }));
+    select ${jsonRows(sql`(select id, time_zone as "timeZone" from open_quest)`)} as quests,
+           exists(select from essay) as "hasEssays",
+           ${jsonRows(sql`(
+             select at, sum(words_after - words_before)::text as words
+             from ${essayWordChanges}
+             where user_id = ${user} and kind = 'save' and words_before <> words_after
+               and at >= ${databaseInstant(new Date(since))}
+               and essay_id = any(array(select id from essay))
+             group by at order by at
+           )`)} as changes
+  `);
+  const read = SPRINT_CHANGES.parse(rows[0]);
+  keepRead(
+    user,
+    read.quests.map(({ id }) => id),
+  );
+  return {
+    timeZones: read.quests.map(({ timeZone }) => timeZone),
+    hasEssays: read.hasEssays,
+    changes: read.changes.map(({ at, words }) => ({ at: at.getTime(), words })),
+  };
 }
 
 // The earliest work needed may precede midnight. A break that crosses
@@ -171,9 +158,34 @@ function countSprints(
   return [...sprints.values()].sort((a, b) => a.startMs - b.startMs);
 }
 
+// The earliest instant whose saves the sprints of a day can hold.
+function firstSaveMs(
+  timers: readonly FollowedTimer[],
+  dayStart: number,
+  nowMs: number,
+): number {
+  return timers.reduce((earliest, followed) => {
+    if (
+      followed.fromMs <= nowMs &&
+      (followed.untilMs ?? Number.POSITIVE_INFINITY) > dayStart
+    ) {
+      return Math.min(earliest, readFrom(timers, followed, dayStart));
+    }
+    return earliest;
+  }, dayStart);
+}
+
+// An instant no later than the start of today in any time zone. It stays the
+// same for a whole UTC day, so the saves read from it can stay cached.
+function earliestDayStart(nowMs: number): number {
+  return nowMs - (nowMs % DAY_MS) - LONGEST_DAY_MS;
+}
+
 // A window bounds when its schedule was followed. Each receipt belongs to
 // its window's half-open work period. The same ledger serves both scopes: a
 // quest's day is its owner's, and the day across quests is the user's own.
+// The owner's time zone comes with the saves, so the read starts early
+// enough for any time zone and the exact start is applied here.
 function readSprintWords(
   user: Pick<User, "id" | "timeZone">,
   questId: GrimoireId | undefined,
@@ -183,34 +195,32 @@ function readSprintWords(
   return withAppErrors(
     "readSprintWords",
     async (): Promise<SprintWords | undefined> => {
+      const nowMs = now.getTime();
+      const { timeZones, hasEssays, changes } = await readSprintChanges(
+        user.id,
+        questId,
+        firstSaveMs(timers, earliestDayStart(nowMs), nowMs),
+      );
       let timeZone: string | undefined = user.timeZone;
       if (questId !== undefined) {
-        timeZone = await ownerTimeZone(user.id, questId);
+        [timeZone] = timeZones;
       }
-      if (timeZone === undefined) {
+      if (timeZone === undefined || !hasEssays) {
         return undefined;
       }
       const day = localDate(now, timeZone);
       const dayStart = startOfDate(day, timeZone).getTime();
       const nextDayMs = startOfDate(addDays(day, 1), timeZone).getTime();
-      const nowMs = now.getTime();
-      const since = timers.reduce((earliest, followed) => {
-        if (
-          followed.fromMs <= nowMs &&
-          (followed.untilMs ?? Number.POSITIVE_INFINITY) > dayStart
-        ) {
-          return Math.min(earliest, readFrom(timers, followed, dayStart));
-        }
-        return earliest;
-      }, dayStart);
-      const changes = await sprintChanges(user.id, questId, since, nextDayMs);
-      if (changes === undefined) {
-        return undefined;
-      }
+      const since = firstSaveMs(timers, dayStart, nowMs);
       return {
         msUntilNextDay: nextDayMs - nowMs,
         timeZone,
-        sprints: countSprints(timers, changes, dayStart, nowMs),
+        sprints: countSprints(
+          timers,
+          changes.filter(({ at }) => at >= since),
+          dayStart,
+          nowMs,
+        ),
       };
     },
   );

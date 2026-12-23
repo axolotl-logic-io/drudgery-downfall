@@ -3,8 +3,6 @@
 // the item back.
 
 import { describe, expect, test } from "vitest";
-import { readPassages } from "@/server/db/features/passages/passage-reads.ts";
-import { readTasksNow } from "@/server/db/features/passages/task-reads.ts";
 import {
   addInvitee,
   addMember,
@@ -16,6 +14,10 @@ import {
   writeAndReadPassage,
 } from "../../support/test-database/data-test-kit.ts";
 import { readExperience } from "../../support/test-database/experience-test-kit.ts";
+import {
+  readPassages,
+  readTasksNow,
+} from "../../support/test-database/page-reads-test-kit.ts";
 import { testUser } from "../../support/test-database/user-test-kit.ts";
 
 describe("list split", () => {

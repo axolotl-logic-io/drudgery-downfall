@@ -1,5 +1,6 @@
 import { eq } from "drizzle-orm";
 import { describe, expect, test, vi } from "vitest";
+import type { UserId } from "@/domain/ids.ts";
 import {
   endZoteroConnection,
   saveZoteroAuthorization,
@@ -15,6 +16,16 @@ import {
 import { AppError } from "@/shared/errors/app-error.ts";
 import { requireTestCondition } from "../../support/test-condition.ts";
 import { testUser } from "../../support/test-database/user-test-kit.ts";
+
+// The user's API key as the database keeps it.
+async function sealedKeyOf(owner: UserId): Promise<string> {
+  const [stored] = await getDb()
+    .select({ apiKey: zoteroConnections.apiKey })
+    .from(zoteroConnections)
+    .where(eq(zoteroConnections.userId, owner));
+  requireTestCondition(stored !== undefined, "The connection must be stored");
+  return stored.apiKey;
+}
 
 describe("stored Zotero credentials", () => {
   test("writes an encrypted key and can still use a connection saved before encryption", async () => {
@@ -37,13 +48,9 @@ describe("stored Zotero credentials", () => {
       earlierKey,
     );
 
-    const [stored] = await getDb()
-      .select({ apiKey: zoteroConnections.apiKey })
-      .from(zoteroConnections)
-      .where(eq(zoteroConnections.userId, owner));
-    requireTestCondition(stored !== undefined, "The connection must be stored");
+    const replacedKey = await sealedKeyOf(owner);
 
-    expect(stored.apiKey).not.toContain(apiKey);
+    expect(replacedKey).not.toContain(apiKey);
     await expect(
       saveZoteroConnection(owner, apiKey, access),
     ).resolves.toBeUndefined();
@@ -51,7 +58,13 @@ describe("stored Zotero credentials", () => {
       "missing",
     );
     await expect(readZoteroKey(owner)).resolves.toMatchObject({ apiKey });
-    await expect(endZoteroConnection(owner, apiKey)).resolves.toBe("ended");
+    // A sync names the connection by the key as it is stored.
+    await expect(endZoteroConnection(owner, replacedKey)).resolves.toBe(
+      "missing",
+    );
+    await expect(
+      endZoteroConnection(owner, await sealedKeyOf(owner)),
+    ).resolves.toBe("ended");
     await expect(readZoteroKey(owner)).resolves.toBeUndefined();
   });
 

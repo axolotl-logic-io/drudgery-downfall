@@ -4,7 +4,6 @@ import { describe, expect, test } from "vitest";
 import { listQuickAddGrimoires } from "@/actions/passages/quick-add-actions.ts";
 import { GET as zoteroCallback } from "@/app/api/zotero/callback/route.ts";
 import { PASSAGE_ID } from "@/domain/passages/passage.ts";
-import { readPassages } from "@/server/db/features/passages/passage-reads.ts";
 import { writePassageContents } from "@/server/db/features/passages/task-writes.ts";
 import { readZoteroKey } from "@/server/db/features/zotero/zotero-key-reads.ts";
 import {
@@ -15,6 +14,7 @@ import { readZoteroSetup } from "@/server/zotero/zotero-connection-reads.ts";
 import { importZoteroCollection } from "@/server/zotero/zotero-sync.ts";
 import { HTTP_STATUS } from "@/shared/constants/http-status.ts";
 import { requireTestCondition } from "../../support/test-condition.ts";
+import { readPassages } from "../../support/test-database/page-reads-test-kit.ts";
 import { testUser } from "../../support/test-database/user-test-kit.ts";
 import {
   addZoteroCollection,

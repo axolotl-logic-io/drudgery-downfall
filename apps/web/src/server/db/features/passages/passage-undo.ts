@@ -1,17 +1,15 @@
 // Undo and Redo of a list's changes. Each reverses a change from the inverse
 // it left (src/server/db/features/passages/passage-inverse.ts), and leaves
-// one in turn.
-import { and, eq, inArray, sql } from "drizzle-orm";
-import { type GrimoireId, USER_ID, type UserId } from "@/domain/ids.ts";
+// one in turn. It takes two statements: the locks, and then the reversal,
+// which checks what it reverses.
+import { and, eq, inArray, or, type SQL, sql } from "drizzle-orm";
+import type { UserId } from "@/domain/ids.ts";
 import type { Transaction } from "@/server/db/shared/client.ts";
 import {
-  lockGrimoires,
+  lockedGrimoires,
   type PassageAddress,
 } from "@/server/db/shared/grimoire-write-lock.ts";
-import {
-  passageChangeOpenTo,
-  passageOpenTo,
-} from "@/server/db/shared/owner-scope.ts";
+import { passageChangeOpenTo } from "@/server/db/shared/owner-scope.ts";
 import { passageChanges } from "@/server/db/tables/passage-changes.ts";
 import { passages } from "@/server/db/tables/passages.ts";
 import { users } from "@/server/db/tables/users.ts";
@@ -20,77 +18,68 @@ import {
   isSameCadence,
   PASSAGE_INVERSE,
   type SavedChange,
-  savePassageVersion,
+  saveTaskChange,
 } from "./passage-inverse.ts";
-import { type RestorableCheckOff, reverseTask } from "./reverse-task.ts";
+import { restoredCheckOff } from "./reverse-check-off.ts";
+import { reversalOf } from "./reverse-task.ts";
 import type { ChangeOf, RefusedChange } from "./task-changes.ts";
 
-interface PassageChange {
+interface LockedChange {
   readonly id: string;
   readonly inverse: unknown;
   readonly isLatest: boolean;
+  // The quest's.
+  readonly status: string;
 }
 
-async function readPassageChange(
+// The accounts that reversing the change can give a check-off or its healing
+// back to, as a subquery.
+function checkOffAccounts(tx: Transaction, change: SQL | undefined): SQL {
+  const checkOff = sql`${passageChanges.inverse} -> 'checkOff'`;
+  const people = tx
+    .select({
+      id: sql`jsonb_array_elements_text(
+        coalesce(${checkOff} -> 'recipients', '[]')
+          || jsonb_build_array(${checkOff} -> 'userId')
+      )::uuid`,
+    })
+    .from(passageChanges)
+    .where(change);
+  return sql`${people}`;
+}
+
+// Locks the acting account and those that the change's check-off names, the
+// quest, the list and the change. Undefined when the change is gone or its
+// quest isn't open to user. Another request can reverse the change while this
+// waits. The lock then answers the change as that request left it.
+async function lockChange(
   tx: Transaction,
   user: UserId,
   { questId, listId }: PassageAddress,
   version: number,
-): Promise<PassageChange | undefined> {
+): Promise<LockedChange | undefined> {
+  const isChange = and(
+    eq(passageChanges.listId, listId),
+    eq(passageChanges.version, version),
+  );
+  const people = checkOffAccounts(tx, and(isChange, passageChangeOpenTo(user)));
+  const quest = lockedGrimoires(tx, user, [questId], {
+    accounts: or(eq(users.id, user), inArray(users.id, people)),
+  });
   const [row] = await tx
+    .with(quest)
     .select({
       id: passageChanges.id,
       inverse: passageChanges.inverse,
       isLatest: sql<boolean>`${passages.version} = ${passageChanges.version}`,
+      status: quest.status,
     })
-    .from(passageChanges)
-    .innerJoin(passages, eq(passages.id, passageChanges.listId))
-    .where(
-      and(
-        eq(passageChanges.listId, listId),
-        eq(passageChanges.version, version),
-        eq(passages.questId, questId),
-        passageOpenTo(user),
-      ),
-    );
+    .from(quest)
+    .innerJoin(passages, eq(passages.questId, quest.id))
+    .innerJoin(passageChanges, eq(passageChanges.listId, passages.id))
+    .where(isChange)
+    .for("no key update", { of: [passages, passageChanges] });
   return row;
-}
-
-// The check-off that reversing the change gives back, if its author still
-// has an account. Locks the other people's accounts it needs. Call it before
-// locking the quest, in the order that account deletion takes locks. That
-// lock takes the acting account's too.
-async function lockRestorableCheckOff(
-  tx: Transaction,
-  user: UserId,
-  { after, checkOff, checkOffAfter }: Inverse,
-): Promise<RestorableCheckOff | undefined> {
-  if (
-    checkOff === undefined ||
-    after?.checkedOff === true ||
-    checkOff.id === checkOffAfter?.id
-  ) {
-    return undefined;
-  }
-  const { recipients = [], ...event } = checkOff;
-  const present = new Set([user]);
-  const others = new Set([event.userId, ...recipients]);
-  others.delete(user);
-  if (others.size > 0) {
-    const locked = await tx
-      .select({ id: users.id })
-      .from(users)
-      .where(inArray(users.id, [...others]))
-      .orderBy(users.id)
-      .for("key share");
-    for (const { id } of locked) {
-      present.add(USER_ID.parse(id));
-    }
-  }
-  if (!present.has(event.userId)) {
-    return undefined;
-  }
-  return { event, recipients: recipients.filter((id) => present.has(id)) };
 }
 
 function isRecurrenceStarting({ kind, before, after }: Inverse): boolean {
@@ -112,7 +101,7 @@ async function reversePassageChange(
   { kind, version }: ChangeOf<"undo" | "redo">,
 ): Promise<RefusedChange | SavedChange> {
   const isRedo = kind === "redo";
-  const change = await readPassageChange(tx, user, target, version);
+  const change = await lockChange(tx, user, target, version);
   if (change === undefined) {
     return "missing";
   }
@@ -121,32 +110,29 @@ async function reversePassageChange(
   if (inverse === undefined || isRedoInverse !== isRedo) {
     return "unchanged";
   }
-  const restorable = await lockRestorableCheckOff(tx, user, inverse);
   // A task repeats again only in an Active quest.
-  const active: GrimoireId[] = [];
-  if (isRedo && isRecurrenceStarting(inverse)) {
-    active.push(target.questId);
-  }
-  const locked = await lockGrimoires(tx, user, [target.questId], { active });
-  // Another request can consume the inverse while we wait for the quest.
-  const current = await readPassageChange(tx, user, target, version);
-  if (locked === "missing" || current === undefined) {
+  if (isRedo && isRecurrenceStarting(inverse) && change.status !== "active") {
     return "missing";
   }
+  const reversal = reversalOf(inverse);
   // Redo only while this is the list's latest change.
-  if (current.inverse === null || (isRedo && !current.isLatest)) {
+  if (reversal === undefined || (isRedo && !change.isLatest)) {
     return "unchanged";
   }
-  const next = await reverseTask({ tx, user, restorable }, inverse);
-  if (next === undefined) {
-    return "unchanged";
+  const saved = await saveTaskChange(tx, user, target, {
+    inverse: reversal.inverse,
+    parts: sql`
+      ${reversal.parts},
+      used as (
+        update list_changes set inverse = null
+        where id = ${change.id} and exists (select from task)
+      )
+    `,
+  });
+  if (typeof saved === "string") {
+    return saved;
   }
-  await tx
-    .update(passageChanges)
-    .set({ inverse: null })
-    .where(and(eq(passageChanges.id, current.id), passageChangeOpenTo(user)));
-  const saved = await savePassageVersion(tx, user, [target.listId], next);
-  return { ...saved, healed: restorable?.recipients };
+  return { ...saved, healed: restoredCheckOff(inverse)?.recipients };
 }
 
 export { reversePassageChange };

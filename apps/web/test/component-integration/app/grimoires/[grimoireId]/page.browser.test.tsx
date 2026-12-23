@@ -36,9 +36,6 @@ vi.mock(
   import("@/server/db/features/experience/experience-reads.ts"),
   () => import("../../../experience/experience-reads-test-kit.ts"),
 );
-vi.mock(import("@/server/db/features/grimoires/grimoire-reads.ts"), () => ({
-  getGrimoire: vi.fn(),
-}));
 vi.mock(
   import("next/navigation"),
   () => import("../../../components/router-test-kit.ts"),

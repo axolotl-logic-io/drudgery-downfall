@@ -7,7 +7,7 @@ import { describe, expect, test } from "vitest";
 import type { ZoteroReferenceId } from "@/domain/zotero/zotero.ts";
 import { saveZoteroNote } from "@/server/db/features/zotero/zotero-note-writes.ts";
 import { removeZoteroPassage } from "@/server/db/features/zotero/zotero-passage-writes.ts";
-import { moveZoteroReference } from "@/server/db/features/zotero/zotero-reference-writes.ts";
+import { moveZoteroReference } from "@/server/db/features/zotero/zotero-reference-moves.ts";
 import { getDb } from "@/server/db/shared/client.ts";
 import { users } from "@/server/db/tables/users.ts";
 import {

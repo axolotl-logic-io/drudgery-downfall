@@ -1,10 +1,7 @@
 // The rows that what a sync or an import read in Zotero makes: references
 // in their order, and notes in their order under each reference.
 
-import type { GrimoireId } from "@/domain/ids.ts";
-import type { PassageId } from "@/domain/passages/passage.ts";
 import type { WorksCitedEntry } from "@/domain/zotero/zotero.ts";
-import type { zoteroReferences } from "@/server/db/tables/zotero.ts";
 import type { ZoteroNote } from "@/server/infrastructure/zotero/zotero-library-notes.ts";
 import { noteFromHtml } from "@/shared/text/zotero/note-text.ts";
 import { plainText } from "@/shared/text/zotero/works-cited.ts";
@@ -18,17 +15,20 @@ interface SyncedReference {
   readonly checked: boolean | null;
 }
 
+// What a sync or an import saves of a reference. pending is the mark that
+// still waits.
+interface SyncedReferenceValues extends Omit<SyncedReference, "key"> {
+  readonly itemKey: string;
+  readonly position: number;
+  readonly searchText: string;
+  readonly pending?: boolean | null;
+}
+
 function referenceValues(
-  {
-    questId,
-    listId,
-  }: { readonly questId: GrimoireId; readonly listId: PassageId },
   items: readonly SyncedReference[],
-): (typeof zoteroReferences.$inferInsert)[] {
+): SyncedReferenceValues[] {
   return items.map(({ key, ...item }, position) => ({
     ...item,
-    questId,
-    listId,
     itemKey: key,
     position,
     searchText: plainText(item.entry),
@@ -71,5 +71,5 @@ function positionNotes<Note extends ObservedNote>(
   return positioned;
 }
 
-export type { ObservedNote, SyncedReference };
+export type { ObservedNote, SyncedReference, SyncedReferenceValues };
 export { positionNotes, readNoteValues, referenceValues };

@@ -7,7 +7,6 @@ import { and, eq, type SQL } from "drizzle-orm";
 import type { PgTable } from "drizzle-orm/pg-core";
 import { describe, expect, test } from "vitest";
 import type { UserId } from "@/domain/ids.ts";
-import { readTasksNow } from "@/server/db/features/passages/task-reads.ts";
 import { getDb } from "@/server/db/shared/client.ts";
 import {
   checkOffInGrimoireOpenTo,
@@ -32,6 +31,7 @@ import { quests } from "@/server/db/tables/grimoires.ts";
 import { passageChanges } from "@/server/db/tables/passage-changes.ts";
 import { passages, tasks } from "@/server/db/tables/passages.ts";
 import { tallyDays } from "@/server/db/tables/tallies.ts";
+import { readTasksNow } from "../../support/test-database/page-reads-test-kit.ts";
 import {
   ROLES,
   type Role,

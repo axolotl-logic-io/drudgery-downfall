@@ -44,8 +44,8 @@ const SAVED_CHECK_OFF: SQL = sql`
 `;
 
 interface NewCheckOff {
-  // The task's number.
-  readonly source: string;
+  // The task's number, as text.
+  readonly source: string | SQL;
   // How often the task repeats, when it does.
   readonly cadence: Cadence | undefined;
   readonly gainedAt?: SQL;

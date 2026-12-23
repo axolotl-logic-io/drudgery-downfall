@@ -7,12 +7,7 @@ import { QUICK_ADD_COPY } from "@/copy/quick-add.ts";
 import type { Grimoire } from "@/domain/grimoires/grimoire.ts";
 import { PASSAGE_ID } from "@/domain/passages/passage.ts";
 import { changeGrimoireStatus } from "@/server/db/features/grimoires/grimoire-writes.ts";
-import {
-  readGrimoirePassage,
-  readPassages,
-} from "@/server/db/features/passages/passage-reads.ts";
 import { savePassage } from "@/server/db/features/passages/passage-writes.ts";
-import { readTasksNow } from "@/server/db/features/passages/task-reads.ts";
 import { NO_EVENTS } from "@/shared/constants/experience.ts";
 import { QUICK_ADD_MAX_LENGTH } from "@/shared/constants/passages.ts";
 import { addMember } from "../../support/grimoires/grimoire-members-test-kit.ts";
@@ -23,6 +18,11 @@ import {
   writeAndReadPassage,
 } from "../../support/test-database/data-test-kit.ts";
 import { readExperience } from "../../support/test-database/experience-test-kit.ts";
+import {
+  readGrimoirePassage,
+  readPassages,
+  readTasksNow,
+} from "../../support/test-database/page-reads-test-kit.ts";
 import { testUser } from "../../support/test-database/user-test-kit.ts";
 import { doesWriteExpireRead } from "../test-database/read-cache-test-kit.ts";
 import { signIn } from "../test-database/session-test-kit.ts";

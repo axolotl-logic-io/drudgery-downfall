@@ -2,8 +2,6 @@ import { eq } from "drizzle-orm";
 import { describe, expect, test } from "vitest";
 import { changeTaskAction } from "@/actions/passages/task-actions.ts";
 import { PASSAGES_COPY } from "@/copy/passages.ts";
-import { readPassages } from "@/server/db/features/passages/passage-reads.ts";
-import { readTasksNow } from "@/server/db/features/passages/task-reads.ts";
 import { getDb } from "@/server/db/shared/client.ts";
 import { passageChanges } from "@/server/db/tables/passage-changes.ts";
 import { tasks } from "@/server/db/tables/passages.ts";
@@ -18,6 +16,10 @@ import {
   writeAndReadPassage,
 } from "../../support/test-database/data-test-kit.ts";
 import { readExperience } from "../../support/test-database/experience-test-kit.ts";
+import {
+  readPassages,
+  readTasksNow,
+} from "../../support/test-database/page-reads-test-kit.ts";
 import { testUser } from "../../support/test-database/user-test-kit.ts";
 import { signIn } from "../test-database/session-test-kit.ts";
 import { taskChanges } from "./task-changes-test-kit.ts";

@@ -46,7 +46,7 @@ function grimoireTag(quest: GrimoireId): string {
 }
 
 // The user's reads that have a tag of their own.
-type OwnRead = "timer" | "home-pins";
+type OwnRead = "timer" | "home-pins" | "user";
 
 function ownReadTag(user: UserId, read: OwnRead): string {
   return `${read}:${user}`;
@@ -59,27 +59,37 @@ function keepUntilChanged(): void {
   });
 }
 
+interface KeptRead {
+  // How long the read stays right, when it depends on the date, such as
+  // which tasks are checked off today.
+  readonly secondsLeft?: number | undefined;
+  // The other accounts it depends on.
+  readonly accounts?: readonly UserId[];
+  // The user's own reads that it includes, so their writes expire it.
+  readonly ownReads?: readonly OwnRead[];
+}
+
 // Tags the read in progress with its reader's account, the quests it reads
-// through and any other accounts it depends on. Keeps it until secondsLeft, when it depends on the
-// date, such as which tasks are checked off today. Called from inside a
-// "use cache" function. Outside the Next server, as in a system test
-// seeding data, nothing is kept.
+// through and whatever else it depends on, and keeps it until secondsLeft.
+// Called from inside a "use cache" function. Outside the Next server, as in
+// a system test seeding data, nothing is kept.
 function keepRead(
   user: UserId,
   quests: readonly GrimoireId[],
-  secondsLeft?: number,
-  accounts: readonly UserId[] = [],
+  { secondsLeft, accounts = [], ownReads = [] }: KeptRead = {},
 ): void {
   if (!isNextServer()) {
     return;
   }
+  const own = ownReads.map((read) => ownReadTag(user, read));
   const tags = new Set([
     accountTag(user),
+    ...own,
     ...accounts.map(accountTag),
     ...quests.map(grimoireTag),
   ]);
   if (tags.size > MAX_TAGS) {
-    cacheTag(accountTag(user), WIDE_READ_TAG);
+    cacheTag(accountTag(user), ...own, WIDE_READ_TAG);
   } else {
     cacheTag(...tags);
   }
@@ -102,6 +112,14 @@ function keepOwnRead(user: UserId, read: OwnRead): void {
   }
   cacheTag(accountTag(user), ownReadTag(user, read));
   keepUntilChanged();
+}
+
+// Lets a write to the signed-in user's own row expire the read in progress,
+// and nothing else: every other write leaves the user as they were.
+function tagUserRead(user: UserId): void {
+  if (isNextServer()) {
+    cacheTag(ownReadTag(user, "user"));
+  }
 }
 
 // What a write changed: the accounts and quests whose reads it expires.
@@ -139,4 +157,4 @@ function expireOwnRead(user: UserId, read: OwnRead): void {
   revalidateTag(ownReadTag(user, read), { expire: 0 });
 }
 
-export { expireOwnRead, expireReads, keepOwnRead, keepRead };
+export { expireOwnRead, expireReads, keepOwnRead, keepRead, tagUserRead };
