@@ -8,14 +8,15 @@ import {
   useId,
   useRef,
   useState,
-  useTransition,
 } from "react";
+import { reportAsyncEventFailure } from "@/components/base/async-event.ts";
 import { Button } from "@/components/base/button.tsx";
 import { TextArea } from "@/components/base/field-control.tsx";
 import { FieldHint } from "@/components/base/field-hint.tsx";
 import { Alert } from "@/components/base/form-message.tsx";
 import { Stack } from "@/components/base/stack.tsx";
-import type { NoteSaveResult } from "@/domain/features/notes/plain-note.ts";
+import type { ActionResult } from "@/domain/shared/action-result.ts";
+import { useRequest } from "@/hooks/shared/use-request.ts";
 
 const NOTE_ROWS = 3;
 
@@ -28,7 +29,7 @@ function NoteEditor({
   label,
   onDone,
 }: {
-  readonly onSave: (text: string) => Promise<NoteSaveResult>;
+  readonly onSave: (text: string) => Promise<ActionResult>;
   readonly copy: {
     readonly hint: string;
     readonly save: string;
@@ -45,7 +46,7 @@ function NoteEditor({
   const problemId = useId();
   const [text, setText] = useState(initial);
   const [problem, setProblem] = useState<string | undefined>();
-  const [saving, startSaving] = useTransition();
+  const { busy: saving, request } = useRequest(copy.failed, setProblem);
   const fieldRef = useRef<HTMLTextAreaElement>(null);
   // The field opens because someone asked to write in it, from the Add or
   // Edit button that is now gone.
@@ -57,19 +58,15 @@ function NoteEditor({
     setProblem(undefined);
   }
   function save(): void {
-    setProblem(undefined);
-    startSaving(async () => {
-      try {
+    reportAsyncEventFailure(
+      request(async () => {
         const result = await onSave(text);
-        if (result.ok) {
+        if (result.kind === "saved") {
           onDone();
-        } else {
-          setProblem(result.message ?? copy.failed);
         }
-      } catch {
-        setProblem(copy.failed);
-      }
-    });
+        return result;
+      }),
+    );
   }
   function cancelOnEscape(event: KeyboardEvent<HTMLTextAreaElement>): void {
     if (event.key === "Escape" && !saving) {

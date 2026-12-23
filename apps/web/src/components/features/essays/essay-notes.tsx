@@ -21,7 +21,7 @@ import { NOTE_MAX } from "@/constants/features/notes/notes.ts";
 import { ESSAY_COPY } from "@/copy/features/essays/essay.ts";
 import type { EssayAddress } from "@/domain/features/essays/essay-address.ts";
 import type { EssayNote } from "@/domain/features/essays/essay-note.ts";
-import type { NoteSaveResult } from "@/domain/features/notes/plain-note.ts";
+import type { ActionResult } from "@/domain/shared/action-result.ts";
 import { useRequest } from "@/hooks/shared/use-request.ts";
 
 const COPY: typeof ESSAY_COPY.notes = ESSAY_COPY.notes;
@@ -66,7 +66,7 @@ function EssayNotes({
         ?.focus();
     }
   }, [busy]);
-  function save(text: string): Promise<NoteSaveResult> {
+  function save(text: string): Promise<ActionResult> {
     let id: string | undefined;
     if (editor !== undefined && editor !== "new") {
       ({ id } = editor);
@@ -88,7 +88,7 @@ function EssayNotes({
           id,
           text: "",
         });
-        if (result.ok) {
+        if (result.kind === "saved") {
           refocusRef.current = (notes[at + 1] ?? notes[at - 1])?.id ?? ADD;
         }
         return result;

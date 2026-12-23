@@ -53,7 +53,7 @@ vi.mock(import("@/server/features/schedules/schedule-reads.ts"), () => ({
 // Passage settings read their schedules when they open.
 vi.mock(import("@/actions/features/schedules/schedule-actions.ts"), () => ({
   readPassageSchedulesAction: vi.fn(() =>
-    Promise.resolve({ ok: true as const, schedules: [] }),
+    Promise.resolve({ kind: "saved" as const, schedules: [] }),
   ),
   savePassageScheduleAction: vi.fn(unmocked("save passage schedule")),
   removePassageScheduleAction: vi.fn(unmocked("remove passage schedule")),

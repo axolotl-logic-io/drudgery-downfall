@@ -131,7 +131,9 @@ describe("quest Overview", () => {
       createdAt: new Date("2026-11-18T12:00:00Z"),
     };
     mockEssayPage(PASSAGE, { today: TODAY, notes: [note] });
-    const save = vi.mocked(saveEssayNoteAction).mockResolvedValue({ ok: true });
+    const save = vi
+      .mocked(saveEssayNoteAction)
+      .mockResolvedValue({ kind: "saved" });
     const address = { questId: FOX_GRIMOIRE.id, essayId: PASSAGE.id };
     await openGrimoirePage(PASSAGE.id);
     const panel = grimoirePanel.dialog();

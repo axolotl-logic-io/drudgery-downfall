@@ -33,16 +33,16 @@ describe("use_case_home_pins", () => {
     ).resolves.toBe(true);
     await expect(
       changeHomePinAction({ kind: "pin", id: "activities", pinned: true }),
-    ).resolves.toStrictEqual({ ok: true });
+    ).resolves.toStrictEqual({ kind: "saved" });
     await expect(
       changeHomePins(her.id, { kind: "pin", id: "vitals", pinned: true }),
     ).resolves.toBe("unchanged");
     await expect(
       changeHomePinAction({ kind: "pin", id: "vitals", pinned: false }),
-    ).resolves.toStrictEqual({ ok: true });
+    ).resolves.toStrictEqual({ kind: "saved" });
     await expect(
       changeHomePinAction({ kind: "pin", id: "daily", pinned: true }),
-    ).resolves.toStrictEqual({ ok: true });
+    ).resolves.toStrictEqual({ kind: "saved" });
     await expect(
       changeHomePinAction({
         kind: "move",
@@ -50,7 +50,7 @@ describe("use_case_home_pins", () => {
         target: "activities",
         edge: "above",
       }),
-    ).resolves.toStrictEqual({ ok: true });
+    ).resolves.toStrictEqual({ kind: "saved" });
 
     expect(pinRows(await read())).toStrictEqual([["daily"], ["activities"]]);
     await expect(readHomePins(other.id)).resolves.toStrictEqual([]);

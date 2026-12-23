@@ -14,11 +14,11 @@ import { noteLeftGrimoire } from "@/components/features/grimoires/left-grimoire.
 import { PassageHeader } from "@/components/features/passages/passage-heading.tsx";
 import { GRIMOIRES_PATH } from "@/constants/shared/routes.ts";
 import { GRIMOIRE_MEMBERS_COPY } from "@/copy/features/grimoires/grimoire-members.ts";
-import type { SavedGrimoireAction } from "@/domain/features/grimoires/grimoire-action.ts";
 import type {
   GrimoirePeople,
   GrimoirePerson,
 } from "@/domain/features/grimoires/membership.ts";
+import type { SavedAction } from "@/domain/shared/action-result.ts";
 import type { GrimoireId, UserId } from "@/domain/shared/ids.ts";
 import { useGrimoireAction } from "@/hooks/features/grimoires/use-grimoire-action.ts";
 import { useNotification } from "@/hooks/shared/use-notification.ts";
@@ -49,7 +49,7 @@ function GrimoireMembers({
     run(
       { questId: quest.id, person: person.id },
       {
-        keep: ({ message }: SavedGrimoireAction): void => {
+        keep: ({ message }: SavedAction): void => {
           if (person.id !== viewer) {
             notify(message);
           }

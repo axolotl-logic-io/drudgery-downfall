@@ -24,7 +24,7 @@ import type {
   OutlineChange,
   OutlineNode,
 } from "@/domain/features/essays/outline.ts";
-import type { GrimoireActionResult } from "@/domain/features/grimoires/grimoire-action.ts";
+import type { ActionResult } from "@/domain/shared/action-result.ts";
 import { useOutlineFolds } from "@/hooks/features/essays/use-outline-folds.ts";
 import { useGrimoireAction } from "@/hooks/features/grimoires/use-grimoire-action.ts";
 import { useNotification } from "@/hooks/shared/use-notification.ts";
@@ -33,7 +33,7 @@ type SavedOutline = Extract<OutlineResult, { kind: "saved" }>;
 
 async function editOutline(
   request: EssayAddress & { readonly change: OutlineChange },
-): Promise<GrimoireActionResult<SavedOutline>> {
+): Promise<ActionResult<SavedOutline>> {
   const result = await changeOutlineAction(request);
   if (result.kind === "saved") {
     return result;

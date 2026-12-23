@@ -6,7 +6,7 @@ import type {
   PinChange,
   PinEdge,
 } from "@/domain/features/passages/passage-pin-layout.ts";
-import type { PinActionResult } from "@/domain/shared/pins.ts";
+import type { ActionResult } from "@/domain/shared/action-result.ts";
 import { useRequest } from "@/hooks/shared/use-request.ts";
 
 interface PinSaver<Id extends string, Pin, Change> {
@@ -15,7 +15,7 @@ interface PinSaver<Id extends string, Pin, Change> {
   // it saved, after notifying why when it did not.
   readonly save: (
     change: Change | PinChange<Id>,
-    write: () => Promise<PinActionResult>,
+    write: () => Promise<ActionResult>,
   ) => Promise<boolean>;
   readonly pin: (id: Id, isPinned: boolean) => void;
   readonly move: (
@@ -43,7 +43,7 @@ function usePinSaver<
     pins: readonly Pin[],
     change: Change | PinChange<Id>,
   ) => readonly Pin[];
-  readonly write: (change: PinChange<Id>) => Promise<PinActionResult>;
+  readonly write: (change: PinChange<Id>) => Promise<ActionResult>;
   // The table's place, where focus goes once an unpinned card is gone.
   readonly place: string;
   readonly failed: string;
@@ -68,7 +68,7 @@ function usePinSaver<
   const save = useCallback(
     (
       change: Change | PinChange<Id>,
-      send: () => Promise<PinActionResult>,
+      send: () => Promise<ActionResult>,
     ): Promise<boolean> =>
       request(send, () => {
         changePins(change);

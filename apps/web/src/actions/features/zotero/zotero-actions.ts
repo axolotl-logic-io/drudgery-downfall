@@ -9,6 +9,7 @@ import {
   REFERENCE_CHANGE,
   type ReferenceChange,
 } from "@/domain/features/zotero/zotero.ts";
+import type { ActionResult } from "@/domain/shared/action-result.ts";
 import { GRIMOIRE_ID, type UserId } from "@/domain/shared/ids.ts";
 import { requireUser } from "@/server/features/accounts/current-user.ts";
 import { removeZoteroPassage } from "@/server/features/zotero/zotero-passage-writes.ts";
@@ -16,12 +17,6 @@ import { moveZoteroReference } from "@/server/features/zotero/zotero-reference-m
 import { editZoteroReference } from "@/server/features/zotero/zotero-reference-writes.ts";
 import { syncZoteroPassage } from "@/server/features/zotero/zotero-sync.ts";
 import { grimoirePath } from "@/util/features/grimoires/grimoire-path.ts";
-
-// What a Zotero button shows once it was pressed.
-interface ZoteroResult {
-  readonly ok: boolean;
-  readonly message?: string;
-}
 
 const PASSAGE_ARGUMENTS = z.object({
   questId: GRIMOIRE_ID,
@@ -39,18 +34,18 @@ async function zoteroResult<Input, Outcome extends string>(
   raw: unknown,
   run: (user: UserId, input: Input) => Promise<Outcome>,
   messages: Record<NoInfer<Outcome>, string | undefined>,
-): Promise<ZoteroResult> {
+): Promise<ActionResult> {
   const { id: user } = await requireUser();
   const input = schema.parse(raw);
   return await refuseAppError(
-    async (): Promise<ZoteroResult> => {
+    async (): Promise<ActionResult> => {
       const message = messages[await run(user, input)];
       if (message !== undefined) {
-        return { ok: false, message };
+        return { kind: "problem", text: message };
       }
-      return { ok: true };
+      return { kind: "saved" };
     },
-    (message) => ({ ok: false, message }),
+    (text) => ({ kind: "problem", text }),
   );
 }
 
@@ -58,7 +53,7 @@ async function zoteroResult<Input, Outcome extends string>(
 async function syncZoteroPassageAction(
   questId: string,
   listId: string,
-): Promise<ZoteroResult> {
+): Promise<ActionResult> {
   return await zoteroResult(
     PASSAGE_ARGUMENTS,
     { questId, listId },
@@ -76,7 +71,7 @@ async function changeZoteroReferenceAction(
   questId: string,
   listId: string,
   change: ReferenceChange,
-): Promise<ZoteroResult> {
+): Promise<ActionResult> {
   return await zoteroResult(
     REFERENCE_CHANGE_ARGUMENTS,
     { questId, listId, change },
@@ -112,14 +107,14 @@ async function changeZoteroReferenceAction(
 async function removeZoteroPassageAction(
   questId: string,
   listId: string,
-): Promise<ZoteroResult> {
+): Promise<ActionResult> {
   const result = await zoteroResult(
     PASSAGE_ARGUMENTS,
     { questId, listId },
     (user, where) => removeZoteroPassage(user, where.questId, where.listId),
     { removed: undefined, missing: ZOTERO_COPY.settings.unavailable },
   );
-  if (!result.ok) {
+  if (result.kind === "problem") {
     return result;
   }
   return redirect(grimoirePath(GRIMOIRE_ID.parse(questId)));

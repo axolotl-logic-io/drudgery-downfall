@@ -276,13 +276,13 @@ describe("use_case_pin_passages", () => {
         questId: foreign.id,
         change: { kind: "pin", id: ideas.id, pinned: true },
       }),
-    ).resolves.toStrictEqual({ ok: false });
+    ).resolves.toStrictEqual({ kind: "problem" });
     await expect(
       changePassagePinAction({
         questId: foreign.id,
         change: { kind: "move", id: tasks.id },
       }),
-    ).resolves.toStrictEqual({ ok: false });
+    ).resolves.toStrictEqual({ kind: "problem" });
     await expect(readPins(other, foreign)).resolves.toStrictEqual([
       { id: tasks.id, row: null },
     ]);

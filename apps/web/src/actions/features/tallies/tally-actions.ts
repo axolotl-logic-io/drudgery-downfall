@@ -2,9 +2,9 @@
 
 import { z } from "zod";
 import { TALLIES_COPY } from "@/copy/features/tallies/tallies.ts";
-import type { GrimoireActionResult } from "@/domain/features/grimoires/grimoire-action.ts";
 import { TASK_ID } from "@/domain/features/passages/task.ts";
 import { TALLY_AMOUNT } from "@/domain/features/tallies/tally.ts";
+import type { ActionResult } from "@/domain/shared/action-result.ts";
 import { GRIMOIRE_ID } from "@/domain/shared/ids.ts";
 import { requireUser } from "@/server/features/accounts/current-user.ts";
 import {
@@ -25,7 +25,7 @@ const SET_REQUEST = z.object({
   total: TALLY_AMOUNT,
 });
 
-function answer(result: TallyResult): GrimoireActionResult {
+function answer(result: TallyResult): ActionResult {
   if (result === "saved") {
     return { kind: "saved" };
   }
@@ -33,9 +33,7 @@ function answer(result: TallyResult): GrimoireActionResult {
 }
 
 // Adds an amount to a tally's total on its quest's today.
-async function incrementTallyAction(
-  request: unknown,
-): Promise<GrimoireActionResult> {
+async function incrementTallyAction(request: unknown): Promise<ActionResult> {
   const user = await requireUser();
   const change = INCREMENT_REQUEST.parse(request);
   const result = await writeTallyDay(user.id, change.questId, change);
@@ -43,9 +41,7 @@ async function incrementTallyAction(
 }
 
 // Sets a tally's total on one of its last seven days.
-async function setTallyDayAction(
-  request: unknown,
-): Promise<GrimoireActionResult> {
+async function setTallyDayAction(request: unknown): Promise<ActionResult> {
   const user = await requireUser();
   const change = SET_REQUEST.parse(request);
   const result = await writeTallyDay(user.id, change.questId, {

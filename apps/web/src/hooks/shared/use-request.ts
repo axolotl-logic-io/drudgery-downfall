@@ -1,18 +1,22 @@
-import { unstable_rethrow } from "next/navigation";
 import { useCallback, useTransition } from "react";
+import type { ActionResult } from "@/domain/shared/action-result.ts";
+import { answer } from "@/hooks/shared/answer.ts";
 import { useNotification } from "@/hooks/shared/use-notification.ts";
 
 // Sends a change, after show puts it on the page. Resolves to whether it
-// saved, after notifying why when it did not.
+// saved, after reporting why when it did not.
 type SendRequest = (
-  send: () => Promise<{ readonly ok: boolean; readonly message?: string }>,
+  send: () => Promise<ActionResult>,
   show?: () => void,
 ) => Promise<boolean>;
 
-// Server Actions that answer whether they saved. failed is what the page
-// says when an answer gives no reason, or when none comes, such as when the
-// connection drops.
-function useRequest(failed: string): {
+// Server Actions that answer whether they saved. failed is the problem when
+// an answer gives no reason, or when none comes. A notification shows the
+// problem, unless report keeps it for a form to show.
+function useRequest(
+  failed: string,
+  report?: (problem: string | undefined) => void,
+): {
   readonly busy: boolean;
   readonly request: SendRequest;
 } {
@@ -21,24 +25,24 @@ function useRequest(failed: string): {
   const request = useCallback<SendRequest>(
     (send, show) =>
       new Promise<boolean>((resolve) => {
-        notify(undefined);
+        const tell =
+          report ??
+          ((problem: string | undefined): void => {
+            notify(problem, { error: true });
+          });
+        tell(undefined);
         start(async () => {
           show?.();
-          try {
-            const { ok, message } = await send();
-            if (!ok) {
-              notify(message ?? failed, { error: true });
-            }
-            resolve(ok);
-          } catch (error) {
+          const result = await answer(send, failed, () => {
             resolve(false);
-            // Next answers with an error too, such as a redirect to sign in.
-            unstable_rethrow(error);
-            notify(failed, { error: true });
+          });
+          if (result.kind === "problem") {
+            tell(result.text);
           }
+          resolve(result.kind === "saved");
         });
       }),
-    [failed, notify],
+    [failed, notify, report],
   );
   return { busy, request };
 }

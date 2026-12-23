@@ -7,7 +7,6 @@ import {
 } from "@/actions/features/tallies/tally-actions.ts";
 import { withTallyChange } from "@/components/features/tallies/tally.ts";
 import { TALLIES_COPY } from "@/copy/features/tallies/tallies.ts";
-import type { GrimoireActionResult } from "@/domain/features/grimoires/grimoire-action.ts";
 import type { Task, TaskId } from "@/domain/features/passages/task.ts";
 import type {
   Tally,
@@ -15,6 +14,7 @@ import type {
   TallyChanges,
   TallyGrimoire,
 } from "@/domain/features/tallies/tally.ts";
+import type { ActionResult } from "@/domain/shared/action-result.ts";
 import type { GrimoireId } from "@/domain/shared/ids.ts";
 import {
   useGrimoireAction,
@@ -53,7 +53,7 @@ function useTallyCards(
 ): (item: Task) => TallyOf | undefined {
   const report = useGrimoireActionNotification();
   const { start, busy } = useGrimoireAction(
-    ({ id, change }: ShownChange): Promise<GrimoireActionResult> => {
+    ({ id, change }: ShownChange): Promise<ActionResult> => {
       if (change.kind === "increment") {
         return incrementTallyAction({ questId, id, amount: change.amount });
       }

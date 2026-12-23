@@ -74,7 +74,7 @@ describe("use_case_note_essay", () => {
       await expect.element(button).toBeDisabled();
 
       await view.rerender(notesView(of.filter((text) => text !== deleted)));
-      save.answer({ ok: true });
+      save.answer({ kind: "saved" });
 
       await expect.element(target).toHaveFocus();
     },
@@ -86,7 +86,7 @@ describe("use_case_note_essay", () => {
     noteButton("Second", COPY.delete).element().focus();
     await userEvent.keyboard("{Enter}");
     await save.called;
-    save.answer({ ok: false, message: COPY.unavailable });
+    save.answer({ kind: "problem", text: COPY.unavailable });
 
     await expect.element(page.getByText(COPY.unavailable)).toBeVisible();
 

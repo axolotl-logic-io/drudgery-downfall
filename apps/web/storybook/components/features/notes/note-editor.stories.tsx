@@ -16,7 +16,7 @@ const meta = preview.meta({
       cancel: "Cancel",
       failed: "The note could not be saved.",
     },
-    onSave: fn(async () => ({ ok: true })),
+    onSave: fn(async () => ({ kind: "saved" as const })),
     onDone: fn(),
   },
 });
@@ -29,6 +29,9 @@ export const Empty = meta.story({
 
 export const SaveFails = meta.story({
   args: {
-    onSave: fn(async () => ({ ok: false, message: "The note is too long." })),
+    onSave: fn(async () => ({
+      kind: "problem" as const,
+      text: "The note is too long.",
+    })),
   },
 });

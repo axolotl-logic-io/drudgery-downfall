@@ -125,8 +125,8 @@ describe("the page of a Zotero List passage", () => {
 
     test("the owner syncs from the page", async () => {
       vi.mocked(syncZoteroPassageAction).mockResolvedValue({
-        ok: false,
-        message: ZOTERO_COPY.problems["zotero-unavailable"],
+        kind: "problem",
+        text: ZOTERO_COPY.problems["zotero-unavailable"],
       });
       await renderPage(reading(), true);
 
@@ -166,7 +166,7 @@ describe("the page of a Zotero List passage", () => {
       await expect.element(handleOf(UNCHECKED_AUSTEN)).toHaveFocus();
 
       await view.rerender(listed([BRONTE, UNCHECKED_AUSTEN, CARROLL]));
-      move.answer({ ok: true });
+      move.answer({ kind: "saved" });
 
       await expect
         .element(page.getByText(REORDER_COPY.reordered))
@@ -224,7 +224,7 @@ describe("the page of a Zotero List passage", () => {
           ...later,
         ]),
       );
-      bury.answer({ ok: true });
+      bury.answer({ kind: "saved" });
 
       await expect.element(buried).toMatchTextContent(BRONTE_TEXT);
       await expect.element(actionsOf(CARROLL)).toHaveFocus();

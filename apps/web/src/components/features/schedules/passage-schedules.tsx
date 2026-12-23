@@ -1,12 +1,12 @@
 "use client";
 
-import { unstable_rethrow } from "next/navigation";
-import { type JSX, useEffect, useState, useTransition } from "react";
+import { type JSX, useEffect, useState } from "react";
 import {
   readPassageSchedulesAction,
   removePassageScheduleAction,
   savePassageScheduleAction,
 } from "@/actions/features/schedules/schedule-actions.ts";
+import { reportAsyncEventFailure } from "@/components/base/async-event.ts";
 import { Button } from "@/components/base/button.tsx";
 import { Alert } from "@/components/base/form-message.tsx";
 import { SectionLabel } from "@/components/base/section-label.tsx";
@@ -20,6 +20,7 @@ import type {
 } from "@/domain/features/schedules/passage-schedule.ts";
 import type { GrimoireId } from "@/domain/shared/ids.ts";
 import { useNotification } from "@/hooks/shared/use-notification.ts";
+import { useRequest } from "@/hooks/shared/use-request.ts";
 
 // The passage whose schedules these are.
 interface PassageAddress {
@@ -93,8 +94,11 @@ function ScheduleList({
   const [changed, setChanged] = useState<readonly PassageSchedule[]>();
   // The form shows for a new schedule, or for the one being edited.
   const [editing, setEditing] = useState<PassageSchedule | "add">();
-  const [problem, setProblem] = useState<string | undefined>(undefined);
-  const [pending, startWork] = useTransition();
+  const [problem, setProblem] = useState<string | undefined>();
+  const { busy: pending, request } = useRequest(
+    PASSAGES_COPY.saveFailed,
+    setProblem,
+  );
   const notify = useNotification();
   const { questId, listId } = passage;
   function run(
@@ -102,23 +106,17 @@ function ScheduleList({
     done: string,
     after?: () => void,
   ): void {
-    setProblem(undefined);
-    startWork(async () => {
-      let result: ScheduleResult;
-      try {
-        result = await action();
-      } catch (error) {
-        unstable_rethrow(error);
-        result = { ok: false, message: PASSAGES_COPY.saveFailed };
-      }
-      if (!result.ok) {
-        setProblem(result.message);
-        return;
-      }
-      setChanged(result.schedules);
-      after?.();
-      notify(done);
-    });
+    reportAsyncEventFailure(
+      request(async () => {
+        const result = await action();
+        if (result.kind === "saved") {
+          setChanged(result.schedules);
+          after?.();
+          notify(done);
+        }
+        return result;
+      }),
+    );
   }
   const edited: PassageSchedule | undefined =
     editing === "add" ? undefined : editing;
@@ -151,7 +149,7 @@ function ScheduleList({
     setProblem(undefined);
     setEditing(undefined);
   }
-  if (!first.ok) {
+  if (first.kind === "problem") {
     return <Alert>{COPY.loadProblem}</Alert>;
   }
   const schedules = changed ?? first.schedules;
@@ -215,7 +213,7 @@ function PassageSchedules({ questId, listId }: PassageAddress): JSX.Element {
       try {
         result = await readPassageSchedulesAction(questId, listId);
       } catch {
-        result = { ok: false, message: COPY.loadProblem };
+        result = { kind: "problem" };
       }
       if (isCurrent) {
         setLoaded(result);

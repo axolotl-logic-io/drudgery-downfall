@@ -1,12 +1,15 @@
-import type { PinActionResult, PinResult } from "@/domain/shared/pins.ts";
+import type { ActionResult } from "@/domain/shared/action-result.ts";
+import type { PinResult } from "@/domain/shared/pins.ts";
 import { refuseAppError } from "./refuse-app-error.ts";
 
-// Runs a pin write for a Server Action: ok unless its pin is missing, with
+// Runs a pin write for a Server Action: saved unless its pin is missing, with
 // the message of an AppError it throws.
-function pinAction(write: () => Promise<PinResult>): Promise<PinActionResult> {
+function pinAction(write: () => Promise<PinResult>): Promise<ActionResult> {
   return refuseAppError(
-    async () => ({ ok: (await write()) !== "missing" }),
-    (message) => ({ ok: false, message }),
+    async (): Promise<ActionResult> => ({
+      kind: (await write()) === "missing" ? "problem" : "saved",
+    }),
+    (text) => ({ kind: "problem", text }),
   );
 }
 

@@ -7,6 +7,10 @@ import {
   type PassageSchedule,
   SCHEDULE_REQUEST,
 } from "@/domain/features/schedules/passage-schedule.ts";
+import type {
+  ActionResult,
+  SavedAction,
+} from "@/domain/shared/action-result.ts";
 import { GRIMOIRE_ID } from "@/domain/shared/ids.ts";
 import { requireUser } from "@/server/features/accounts/current-user.ts";
 import { readPassageSchedules } from "@/server/features/schedules/passage-schedule-reads.ts";
@@ -16,9 +20,10 @@ import {
 } from "@/server/features/schedules/schedule-writes.ts";
 
 // The passage's schedules after the action, or why it couldn't run.
-type ScheduleResult =
-  | { readonly ok: true; readonly schedules: readonly PassageSchedule[] }
-  | { readonly ok: false; readonly message: string };
+interface SavedSchedules extends SavedAction {
+  readonly schedules: readonly PassageSchedule[];
+}
+type ScheduleResult = ActionResult<SavedSchedules>;
 
 const PASSAGE = z.object({ questId: GRIMOIRE_ID, listId: PASSAGE_ID });
 const SCHEDULE_ID = z.guid().toLowerCase();
@@ -27,9 +32,9 @@ function answer(
   schedules: readonly PassageSchedule[] | undefined,
 ): ScheduleResult {
   if (schedules === undefined) {
-    return { ok: false, message: SCHEDULES_COPY.unavailable };
+    return { kind: "problem", text: SCHEDULES_COPY.unavailable };
   }
-  return { ok: true, schedules };
+  return { kind: "saved", schedules };
 }
 
 async function readPassageSchedulesAction(

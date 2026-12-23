@@ -11,9 +11,9 @@ import {
   PARAGRAPH_WRITE,
   type ParagraphResult,
 } from "@/domain/features/essays/paragraph.ts";
-import type { NoteSaveResult } from "@/domain/features/notes/plain-note.ts";
 import { TIDY_NOTE } from "@/domain/features/notes/plain-note.ts";
 import { PASSAGE_ID } from "@/domain/features/passages/passage.ts";
+import type { ActionResult } from "@/domain/shared/action-result.ts";
 import { GRIMOIRE_ID } from "@/domain/shared/ids.ts";
 import { requireUser } from "@/server/features/accounts/current-user.ts";
 import { saveEssayNote } from "@/server/features/essays/essay-note-writes.ts";
@@ -69,17 +69,17 @@ async function saveParagraphAction(request: unknown): Promise<ParagraphResult> {
 }
 
 // Adds, edits or, with empty text, deletes one of the essay's notes.
-async function saveEssayNoteAction(request: unknown): Promise<NoteSaveResult> {
+async function saveEssayNoteAction(request: unknown): Promise<ActionResult> {
   const user = await requireUser();
   const input = NOTE_WRITE.safeParse(request).data;
   if (input === undefined || (input.id === undefined && input.text === "")) {
-    return { ok: false, message: ESSAY_COPY.notes.problem };
+    return { kind: "problem", text: ESSAY_COPY.notes.problem };
   }
   const outcome = await saveEssayNote(user.id, input, input.id, input.text);
   if (outcome === "missing") {
-    return { ok: false, message: ESSAY_COPY.notes.unavailable };
+    return { kind: "problem", text: ESSAY_COPY.notes.unavailable };
   }
-  return { ok: true };
+  return { kind: "saved" };
 }
 
 export {

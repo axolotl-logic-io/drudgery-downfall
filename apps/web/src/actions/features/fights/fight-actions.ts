@@ -4,7 +4,7 @@ import { z } from "zod";
 import { FIGHTS_COPY } from "@/copy/features/fights/fights.ts";
 import { FIGHT_ID } from "@/domain/features/fights/fight.ts";
 import { MONSTER_ID } from "@/domain/features/fights/monsters.ts";
-import type { GrimoireActionResult } from "@/domain/features/grimoires/grimoire-action.ts";
+import type { ActionResult } from "@/domain/shared/action-result.ts";
 import { requireUser } from "@/server/features/accounts/current-user.ts";
 import { changeFight } from "@/server/features/fights/fight-writes.ts";
 
@@ -19,9 +19,7 @@ const CHANGE = z.discriminatedUnion("kind", [
   }),
 ]);
 
-async function changeFightAction(
-  request: unknown,
-): Promise<GrimoireActionResult> {
+async function changeFightAction(request: unknown): Promise<ActionResult> {
   const change = CHANGE.safeParse(request).data;
   const user = await requireUser();
   if (

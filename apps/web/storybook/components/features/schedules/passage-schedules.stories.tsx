@@ -9,7 +9,7 @@ import { SCHEDULES } from "../../../fixtures/schedules.ts";
 
 function readSchedules(): void {
   mocked(readPassageSchedulesAction).mockResolvedValue({
-    ok: true,
+    kind: "saved",
     schedules: SCHEDULES,
   });
 }
@@ -26,7 +26,7 @@ export const Listed = meta.story({ beforeEach: readSchedules });
 export const None = meta.story({
   beforeEach: (): void => {
     mocked(readPassageSchedulesAction).mockResolvedValue({
-      ok: true,
+      kind: "saved",
       schedules: [],
     });
   },

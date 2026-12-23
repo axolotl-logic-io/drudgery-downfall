@@ -3,25 +3,25 @@
 import { savedPassageChange } from "@/actions/features/passages/saved-passage-change.ts";
 import { refuseAppError } from "@/actions/shared/refuse-app-error.ts";
 import { PASSAGES_COPY } from "@/copy/features/passages/passages.ts";
-import type { GrimoireActionResult } from "@/domain/features/grimoires/grimoire-action.ts";
 import {
   PASSAGE_CHANGE_REQUEST,
   type PassageHistoryRequest,
   type SavedPassageChange,
 } from "@/domain/features/passages/task.ts";
+import type { ActionResult } from "@/domain/shared/action-result.ts";
 import { requireUser } from "@/server/features/accounts/current-user.ts";
 import { writePassageContents } from "@/server/features/passages/task-writes.ts";
 
 async function changeTaskAction(
   request: unknown,
-): Promise<GrimoireActionResult<SavedPassageChange>> {
+): Promise<ActionResult<SavedPassageChange>> {
   const user = await requireUser();
   const input = PASSAGE_CHANGE_REQUEST.safeParse(request);
   if (!input.success) {
     return { kind: "problem", text: PASSAGES_COPY.invalidChange };
   }
   return await refuseAppError(
-    async (): Promise<GrimoireActionResult<SavedPassageChange>> => {
+    async (): Promise<ActionResult<SavedPassageChange>> => {
       const { questId, listId, change } = input.data;
       const written = await writePassageContents(
         user.id,

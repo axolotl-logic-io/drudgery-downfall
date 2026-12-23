@@ -29,13 +29,13 @@ describe("essay notes", () => {
           ...address,
           text: "  Find the Allen figures\r\n",
         }),
-      ).resolves.toStrictEqual({ ok: true });
+      ).resolves.toStrictEqual({ kind: "saved" });
     });
 
     expect([...kept].some((tag) => expired.has(tag))).toBe(true);
     await expect(
       saveEssayNoteAction({ ...address, text: "Ask about 1801" }),
-    ).resolves.toStrictEqual({ ok: true });
+    ).resolves.toStrictEqual({ kind: "saved" });
 
     const notes = await readEssayNotes(owner.id, address);
 
@@ -49,18 +49,18 @@ describe("essay notes", () => {
 
     await expect(
       saveEssayNoteAction({ ...address, id: oldest?.id, text: "Allen, p. 40" }),
-    ).resolves.toStrictEqual({ ok: true });
+    ).resolves.toStrictEqual({ kind: "saved" });
     await expect(
       saveEssayNoteAction({ ...address, id: newest?.id, text: "" }),
-    ).resolves.toStrictEqual({ ok: true });
+    ).resolves.toStrictEqual({ kind: "saved" });
     await expect(readEssayNotes(member.id, address)).resolves.toMatchObject([
       { id: oldest?.id, text: "Allen, p. 40" },
     ]);
     await expect(
       saveEssayNoteAction({ ...address, id: newest?.id, text: "Back again" }),
     ).resolves.toStrictEqual({
-      ok: false,
-      message: ESSAY_COPY.notes.unavailable,
+      kind: "problem",
+      text: ESSAY_COPY.notes.unavailable,
     });
 
     // The owner's page may still show the note, so its reads expire.
@@ -71,8 +71,8 @@ describe("essay notes", () => {
           await expect(
             saveEssayNoteAction({ ...address, id: newest?.id, text: "" }),
           ).resolves.toStrictEqual({
-            ok: false,
-            message: ESSAY_COPY.notes.unavailable,
+            kind: "problem",
+            text: ESSAY_COPY.notes.unavailable,
           });
         },
       ),
@@ -91,10 +91,16 @@ describe("essay notes", () => {
 
     await expect(
       saveEssayNoteAction({ ...address, text: " \n " }),
-    ).resolves.toStrictEqual({ ok: false, message: ESSAY_COPY.notes.problem });
+    ).resolves.toStrictEqual({
+      kind: "problem",
+      text: ESSAY_COPY.notes.problem,
+    });
     await expect(
       saveEssayNoteAction({ ...address, text: "x".repeat(NOTE_MAX + 1) }),
-    ).resolves.toStrictEqual({ ok: false, message: ESSAY_COPY.notes.problem });
+    ).resolves.toStrictEqual({
+      kind: "problem",
+      text: ESSAY_COPY.notes.problem,
+    });
 
     await signIn(outsider);
 
@@ -104,21 +110,21 @@ describe("essay notes", () => {
     await expect(
       saveEssayNoteAction({ ...address, text: "Mine now" }),
     ).resolves.toStrictEqual({
-      ok: false,
-      message: ESSAY_COPY.notes.unavailable,
+      kind: "problem",
+      text: ESSAY_COPY.notes.unavailable,
     });
     await expect(
       saveEssayNoteAction({ ...address, id: note?.id, text: "Changed" }),
     ).resolves.toStrictEqual({
-      ok: false,
-      message: ESSAY_COPY.notes.unavailable,
+      kind: "problem",
+      text: ESSAY_COPY.notes.unavailable,
     });
 
     await expect(
       saveEssayNoteAction({ ...address, id: note?.id, text: "" }),
     ).resolves.toStrictEqual({
-      ok: false,
-      message: ESSAY_COPY.notes.unavailable,
+      kind: "problem",
+      text: ESSAY_COPY.notes.unavailable,
     });
     await expect(readEssayNotes(owner.id, address)).resolves.toMatchObject([
       { text: "Measure the stool" },

@@ -24,8 +24,8 @@ import type {
   PinChange,
 } from "@/domain/features/passages/passage-pin-layout.ts";
 import type { TallyGrimoire } from "@/domain/features/tallies/tally.ts";
+import type { ActionResult } from "@/domain/shared/action-result.ts";
 import type { GrimoireId } from "@/domain/shared/ids.ts";
-import type { PinActionResult } from "@/domain/shared/pins.ts";
 import { usePinSaver } from "@/hooks/features/pins/use-pin-saver.ts";
 import {
   pinRows,
@@ -130,7 +130,7 @@ function GrimoireOverview({
   // Zotero setup in New list, for the quest's owner alone.
   readonly newPassageZotero: NewPassageZotero | undefined;
 }): JSX.Element {
-  function write(change: PinChange<PassageId>): Promise<PinActionResult> {
+  function write(change: PinChange<PassageId>): Promise<ActionResult> {
     return changePassagePinAction({ questId, change });
   }
   const { pins, pin, move } = usePinSaver({

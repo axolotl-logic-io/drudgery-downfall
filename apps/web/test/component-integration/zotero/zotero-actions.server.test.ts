@@ -51,8 +51,8 @@ describe("use_case_storage_unavailable: Zotero buttons", () => {
       );
       try {
         await expect(act(questId, listId)).resolves.toStrictEqual({
-          ok: false,
-          message: userMessage("database-unreachable"),
+          kind: "problem",
+          text: userMessage("database-unreachable"),
         });
       } finally {
         outage.mockRestore();
@@ -73,8 +73,8 @@ describe("use_case_storage_unavailable: Zotero buttons", () => {
     await expect(
       removeZoteroPassageAction(questId, listId),
     ).resolves.toStrictEqual({
-      ok: false,
-      message: ZOTERO_COPY.settings.unavailable,
+      kind: "problem",
+      text: ZOTERO_COPY.settings.unavailable,
     });
   });
 });

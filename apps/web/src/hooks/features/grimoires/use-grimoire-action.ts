@@ -8,13 +8,15 @@ import {
 import { reportAsyncEventFailure } from "@/components/base/async-event.ts";
 import { PASSAGES_COPY } from "@/copy/features/passages/passages.ts";
 import type {
-  GrimoireActionResult,
-  SavedGrimoireAction,
-} from "@/domain/features/grimoires/grimoire-action.ts";
+  ActionProblem,
+  ActionResult,
+  SavedAction,
+} from "@/domain/shared/action-result.ts";
+import { answer } from "@/hooks/shared/answer.ts";
 import { useNotification } from "@/hooks/shared/use-notification.ts";
 import { usePanelLocation } from "@/hooks/shared/use-panel-location.ts";
 
-interface Outcome<Saved extends SavedGrimoireAction = SavedGrimoireAction> {
+interface Outcome<Saved extends SavedAction = SavedAction> {
   readonly show?: (() => void) | undefined;
   readonly savedStatus?: string | undefined;
   readonly keep?: (result: Saved) => void;
@@ -36,7 +38,7 @@ interface Feedback<Saved> {
   readonly saved?: Saved;
 }
 
-interface GrimoireAction<Request, Saved extends SavedGrimoireAction> {
+interface GrimoireAction<Request, Saved extends SavedAction> {
   readonly visit: Visit;
   readonly busy: boolean;
   readonly problem: string | undefined;
@@ -54,8 +56,8 @@ interface EditState {
   readonly problem?: string | undefined;
 }
 
-function answered<Saved extends SavedGrimoireAction>(
-  result: GrimoireActionResult<Saved>,
+function answered<Saved extends SavedAction>(
+  result: Saved | Required<ActionProblem>,
   { savedStatus, formProblem }: Outcome<Saved>,
 ): Feedback<Saved> {
   if (result.kind === "saved") {
@@ -67,25 +69,10 @@ function answered<Saved extends SavedGrimoireAction>(
   return {};
 }
 
-async function send<Request, Saved extends SavedGrimoireAction>(
-  action: (request: Request) => Promise<GrimoireActionResult<Saved>>,
-  request: Request,
-  failed: string,
-): Promise<GrimoireActionResult<Saved>> {
-  try {
-    return await action(request);
-  } catch {
-    return { kind: "problem", text: failed };
-  }
-}
-
 // Feedback and local effects belong to the visit that submitted the edit.
 // The promise reports the server outcome even after that visit ends.
-function useGrimoireAction<
-  Request,
-  Saved extends SavedGrimoireAction = SavedGrimoireAction,
->(
-  action: (request: Request) => Promise<GrimoireActionResult<Saved>>,
+function useGrimoireAction<Request, Saved extends SavedAction = SavedAction>(
+  action: (request: Request) => Promise<ActionResult<Saved>>,
   failed: string = PASSAGES_COPY.saveFailed,
 ): GrimoireAction<Request, Saved> {
   const location = usePanelLocation();
@@ -134,7 +121,13 @@ function useGrimoireAction<
         }));
         startTransition(async () => {
           outcome.show?.();
-          const result = await send(action, request, failed);
+          const result = await answer(
+            () => action(request),
+            failed,
+            () => {
+              resolve(false);
+            },
+          );
           if (
             activeVisit?.visit === visit &&
             activeRef.current === activeVisit

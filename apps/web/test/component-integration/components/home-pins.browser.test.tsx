@@ -137,9 +137,9 @@ describe("use_case_home_pins", () => {
       )
       .toBeVisible();
 
-    pinVitals.answer({ ok: true });
-    pinFight.answer({ ok: true });
-    pinActivities.answer({ ok: true });
+    pinVitals.answer({ kind: "saved" });
+    pinFight.answer({ kind: "saved" });
+    pinActivities.answer({ kind: "saved" });
   });
 
   test("wraps a card's name and detail between words on a phone", async () => {

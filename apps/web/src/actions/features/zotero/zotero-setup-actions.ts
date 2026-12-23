@@ -12,6 +12,7 @@ import {
   type PassageNameConflict,
 } from "@/domain/features/passages/passage.ts";
 import { SYNC_PROBLEM, ZOTERO_KEY } from "@/domain/features/zotero/zotero.ts";
+import type { ActionResult } from "@/domain/shared/action-result.ts";
 import {
   GRIMOIRE_ID,
   type GrimoireId,
@@ -171,17 +172,14 @@ async function saveZoteroPassageSettingsAction(
 }
 
 // Ends the user's Zotero connection and revokes its key.
-async function disconnectZoteroAction(): Promise<{
-  readonly ok: boolean;
-  readonly message?: string;
-}> {
+async function disconnectZoteroAction(): Promise<ActionResult> {
   const user = await requireUser();
   return await refuseAppError(
-    async (): Promise<{ readonly ok: true }> => {
+    async (): Promise<ActionResult> => {
       await disconnectZotero(user.id);
-      return { ok: true };
+      return { kind: "saved" };
     },
-    (message) => ({ ok: false, message }),
+    (text) => ({ kind: "problem", text }),
   );
 }
 

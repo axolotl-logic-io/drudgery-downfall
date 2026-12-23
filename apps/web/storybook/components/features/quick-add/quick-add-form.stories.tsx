@@ -2,8 +2,8 @@ import type { StoryContext } from "@storybook/nextjs-vite";
 import { expect, fn, screen } from "storybook/test";
 import { QuickAddForm } from "@/components/features/quick-add/quick-add-form.tsx";
 import { QUICK_ADD_COPY } from "@/copy/features/quick-add/quick-add.ts";
-import type { GrimoireActionResult } from "@/domain/features/grimoires/grimoire-action.ts";
 import type { SavedPassageChange } from "@/domain/features/passages/task.ts";
+import type { ActionResult } from "@/domain/shared/action-result.ts";
 import preview from "../../../../.storybook/preview.tsx";
 import { GRIMOIRES } from "../../../fixtures/quick-add.ts";
 
@@ -14,7 +14,7 @@ const LIFE_ID = "55555555-5555-4555-8555-555555555501";
 const FIELD_GUIDE_ID = "55555555-5555-4555-8555-555555555502";
 const TEXT = "Renew library card";
 
-type Result = GrimoireActionResult<SavedPassageChange>;
+type Result = ActionResult<SavedPassageChange>;
 
 function save(): Promise<Result> {
   return Promise.resolve({ kind: "saved" });

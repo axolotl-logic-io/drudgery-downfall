@@ -7,8 +7,8 @@ import {
   type PassageId,
 } from "@/domain/features/passages/passage.ts";
 import { pinChange } from "@/domain/features/passages/passage-pin-layout.ts";
+import type { ActionResult } from "@/domain/shared/action-result.ts";
 import { GRIMOIRE_ID } from "@/domain/shared/ids.ts";
-import type { PinActionResult } from "@/domain/shared/pins.ts";
 import { requireUser } from "@/server/features/accounts/current-user.ts";
 import {
   pinPassage,
@@ -21,9 +21,7 @@ const REQUEST = z.object({
 });
 
 // Pins, unpins or moves one of the quest's lists, for everyone in the quest.
-async function changePassagePinAction(
-  request: unknown,
-): Promise<PinActionResult> {
+async function changePassagePinAction(request: unknown): Promise<ActionResult> {
   const user = await requireUser();
   const { questId, change } = REQUEST.parse(request);
   return await pinAction(() => {

@@ -90,7 +90,7 @@ export const Schedules = meta.story({
   },
   beforeEach: (): void => {
     mocked(readPassageSchedulesAction).mockResolvedValue({
-      ok: true,
+      kind: "saved",
       schedules: SCHEDULES,
     });
   },

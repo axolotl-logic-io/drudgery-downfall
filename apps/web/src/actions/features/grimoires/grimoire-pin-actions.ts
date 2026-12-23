@@ -4,8 +4,8 @@ import { z } from "zod";
 import { pinAction } from "@/actions/shared/pin-action.ts";
 import { PASSAGE_ID } from "@/domain/features/passages/passage.ts";
 import { pinChange } from "@/domain/features/passages/passage-pin-layout.ts";
+import type { ActionResult } from "@/domain/shared/action-result.ts";
 import { GRIMOIRE_ID, type GrimoireId } from "@/domain/shared/ids.ts";
-import type { PinActionResult } from "@/domain/shared/pins.ts";
 import { requireUser } from "@/server/features/accounts/current-user.ts";
 import {
   pinGrimoire,
@@ -22,9 +22,7 @@ const SHOW_ARGUMENTS = z.object({
 });
 
 // Pins, unpins or moves a grimoire on the user's Grimoires page.
-async function changeGrimoirePinAction(
-  change: unknown,
-): Promise<PinActionResult> {
+async function changeGrimoirePinAction(change: unknown): Promise<ActionResult> {
   const user = await requireUser();
   const data = CHANGE.parse(change);
   return await pinAction(() => {
@@ -39,7 +37,7 @@ async function changeGrimoirePinAction(
 async function setGrimoirePinPassagesAction(
   questId: string,
   listIds: readonly string[] | null,
-): Promise<PinActionResult> {
+): Promise<ActionResult> {
   const user = await requireUser();
   const input = SHOW_ARGUMENTS.parse({ questId, listIds });
   return await pinAction(() =>

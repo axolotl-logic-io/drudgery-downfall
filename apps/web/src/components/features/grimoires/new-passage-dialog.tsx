@@ -27,8 +27,10 @@ import { ESSAY_COPY } from "@/copy/features/essays/essay.ts";
 import { GRIMOIRE_OVERVIEW_COPY } from "@/copy/features/grimoires/grimoire-overview.ts";
 import { PASSAGES_COPY } from "@/copy/features/passages/passages.ts";
 import type { PassageKind } from "@/domain/features/passages/passage.ts";
+import type { ActionResult } from "@/domain/shared/action-result.ts";
 import type { GrimoireId } from "@/domain/shared/ids.ts";
 import { useNotification } from "@/hooks/shared/use-notification.ts";
+import { useRequest } from "@/hooks/shared/use-request.ts";
 import { grimoirePath } from "@/util/features/grimoires/grimoire-path.ts";
 
 const COPY: typeof GRIMOIRE_OVERVIEW_COPY.newPassage =
@@ -58,41 +60,34 @@ function NamedPassageForm({
 }): JSX.Element {
   const router = useRouter();
   const notify = useNotification();
-  const [making, setMaking] = useState<boolean>(false);
   const [refused, setRefused] = useState<string | undefined>();
-  async function make(event: SubmitEvent<HTMLFormElement>): Promise<void> {
+  const { busy: making, request } = useRequest(COPY.failed, setRefused);
+  function make(event: SubmitEvent<HTMLFormElement>): void {
     event.preventDefault();
     const form = new FormData(event.currentTarget);
     form.set("questId", grimoireId);
     form.set("type", kind);
     const name = String(form.get("name") ?? "").trim();
-    setRefused(undefined);
-    setMaking(true);
-    let result: Awaited<ReturnType<typeof savePassageAction>>;
-    try {
-      result = await savePassageAction({}, form);
-    } catch {
-      result = { error: COPY.failed };
-    }
-    setMaking(false);
-    if (result.saved !== true) {
-      setRefused(result.error);
-      return;
-    }
-    onMade();
-    if (kind === "essay" && result.listId !== undefined) {
-      router.push(grimoirePath(grimoireId, result.listId));
-      return;
-    }
-    notify(GRIMOIRE_OVERVIEW_COPY.allPassages.made(name));
+    reportAsyncEventFailure(
+      request(async (): Promise<ActionResult> => {
+        const { saved, error, listId } = await savePassageAction({}, form);
+        if (saved !== true) {
+          return { kind: "problem", text: error ?? COPY.failed };
+        }
+        onMade();
+        if (kind === "essay" && listId !== undefined) {
+          router.push(grimoirePath(grimoireId, listId));
+        } else {
+          notify(GRIMOIRE_OVERVIEW_COPY.allPassages.made(name));
+        }
+        return { kind: "saved" };
+      }),
+    );
   }
   const label: string =
     kind === "essay" ? ESSAY_COPY.title : PASSAGES_COPY.fields.name;
-  function submitNewPassage(event: SubmitEvent<HTMLFormElement>): void {
-    reportAsyncEventFailure(make(event));
-  }
   return (
-    <DialogStepForm onSubmit={submitNewPassage}>
+    <DialogStepForm onSubmit={make}>
       <TextField
         autoComplete="off"
         label={label}

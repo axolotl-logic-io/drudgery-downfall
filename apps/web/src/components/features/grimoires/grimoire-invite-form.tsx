@@ -11,7 +11,7 @@ import {
 } from "@/components/base/add-box.tsx";
 import { Button } from "@/components/base/button.tsx";
 import { GRIMOIRE_MEMBERS_COPY } from "@/copy/features/grimoires/grimoire-members.ts";
-import type { SavedGrimoireAction } from "@/domain/features/grimoires/grimoire-action.ts";
+import type { SavedAction } from "@/domain/shared/action-result.ts";
 import type { GrimoireId } from "@/domain/shared/ids.ts";
 import { useGrimoireAction } from "@/hooks/features/grimoires/use-grimoire-action.ts";
 import { useNotification } from "@/hooks/shared/use-notification.ts";
@@ -32,7 +32,7 @@ function InviteForm({
     run(
       { questId, email },
       {
-        keep: ({ message }: SavedGrimoireAction): void => {
+        keep: ({ message }: SavedAction): void => {
           notify(message);
         },
       },

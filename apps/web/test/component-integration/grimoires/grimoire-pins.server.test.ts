@@ -37,7 +37,7 @@ describe("personal grimoire pins", () => {
     await expect(
       changeGrimoirePinAction({ kind: "pin", id: second.id, pinned: true }),
     ).resolves.toStrictEqual({
-      ok: true,
+      kind: "saved",
     });
     await expect(pinGrimoire(her.id, first.id, true)).resolves.toBe(
       "unchanged",
@@ -110,7 +110,7 @@ describe("personal grimoire pins", () => {
     ).resolves.toBe(true);
     await expect(
       setGrimoirePinPassagesAction(source.id, [foreign.tasks.id]),
-    ).resolves.toStrictEqual({ ok: false });
+    ).resolves.toStrictEqual({ kind: "problem" });
     await expect(read()).resolves.toStrictEqual([
       { id: source.id, row: null, shownPassageIds: [ideas.id, tasks.id] },
     ]);
@@ -129,7 +129,7 @@ describe("personal grimoire pins", () => {
     ]);
     await expect(
       setGrimoirePinPassagesAction(source.id, []),
-    ).resolves.toStrictEqual({ ok: true });
+    ).resolves.toStrictEqual({ kind: "saved" });
     await expect(read()).resolves.toStrictEqual([
       { id: source.id, row: null, shownPassageIds: [] },
     ]);
@@ -161,7 +161,7 @@ describe("personal grimoire pins", () => {
     await expect(
       changeGrimoirePinAction({ kind: "pin", id: quest.id, pinned: false }),
     ).resolves.toStrictEqual({
-      ok: false,
+      kind: "problem",
     });
     await expect(
       doesWriteExpireRead(read, () =>
@@ -181,16 +181,16 @@ describe("personal grimoire pins", () => {
     await expect(
       changeGrimoirePinAction({ kind: "pin", id: quest.id, pinned: true }),
     ).resolves.toStrictEqual({
-      ok: false,
+      kind: "problem",
     });
     await expect(
       changeGrimoirePinAction({ kind: "move", id: quest.id }),
     ).resolves.toStrictEqual({
-      ok: false,
+      kind: "problem",
     });
     await expect(
       setGrimoirePinPassagesAction(quest.id, null),
-    ).resolves.toStrictEqual({ ok: false });
+    ).resolves.toStrictEqual({ kind: "problem" });
 
     await addMember(other, quest.id, her);
 
@@ -210,7 +210,7 @@ describe("personal grimoire pins", () => {
         grimoire.id,
         Array.from({ length: 200 }, () => tasks.id),
       ),
-    ).resolves.toStrictEqual({ ok: true });
+    ).resolves.toStrictEqual({ kind: "saved" });
     await expect(
       setGrimoirePinPassagesAction(
         grimoire.id,
@@ -230,12 +230,12 @@ describe("personal grimoire pins", () => {
     await expect(
       changeGrimoirePinAction({ kind: "pin", id: unknown, pinned: true }),
     ).resolves.toStrictEqual({
-      ok: false,
+      kind: "problem",
     });
     await expect(
       changeGrimoirePinAction({ kind: "pin", id: quest.id, pinned: true }),
     ).resolves.toStrictEqual({
-      ok: true,
+      kind: "saved",
     });
     await expect(
       changeGrimoirePinAction({
@@ -244,6 +244,6 @@ describe("personal grimoire pins", () => {
         target: unknown,
         edge: "right",
       }),
-    ).resolves.toStrictEqual({ ok: false });
+    ).resolves.toStrictEqual({ kind: "problem" });
   });
 });

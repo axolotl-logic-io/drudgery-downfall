@@ -139,7 +139,7 @@ describe("quest Overview", () => {
         )
         .toBeVisible();
 
-      pin.answer({ ok: true });
+      pin.answer({ kind: "saved" });
     });
 
     test("unpinning from a card focuses the passage's pin in the table, and a refusal pins it again", async () => {
@@ -160,7 +160,7 @@ describe("quest Overview", () => {
         )
         .toHaveFocus();
 
-      pin.answer({ ok: false });
+      pin.answer({ kind: "problem" });
 
       await expect
         .element(page.getByText(PASSAGES_COPY.unavailable))

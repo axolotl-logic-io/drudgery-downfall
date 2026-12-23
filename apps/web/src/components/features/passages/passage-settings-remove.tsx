@@ -57,8 +57,8 @@ function RemoveEssay({ essay }: { readonly essay: EssayAddress }): JSX.Element {
     // Once the essay is gone, Next opens the quest instead of an answer.
     reportAsyncEventFailure(
       request(async () => ({
-        ok: false,
-        message: await removeEssayAction(essay),
+        kind: "problem",
+        text: await removeEssayAction(essay),
       })),
     );
   }

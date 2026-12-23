@@ -9,10 +9,10 @@ import {
   useCallback,
   useRef,
   useState,
-  useTransition,
 } from "react";
 import { changeGrimoireStatusAction } from "@/actions/features/grimoires/grimoire-actions.ts";
 import { renameGrimoireAction } from "@/actions/features/grimoires/rename-grimoire-action.ts";
+import { reportAsyncEventFailure } from "@/components/base/async-event.ts";
 import { Button } from "@/components/base/button.tsx";
 import {
   DialogActions,
@@ -28,9 +28,11 @@ import { GRIMOIRE_COPY } from "@/copy/features/grimoires/grimoires.ts";
 import { PASSAGES_COPY } from "@/copy/features/passages/passages.ts";
 import type { Grimoire } from "@/domain/features/grimoires/grimoire.ts";
 import type { GrimoireStatus } from "@/domain/features/grimoires/grimoire-status.ts";
+import type { ActionResult } from "@/domain/shared/action-result.ts";
 import type { FormState } from "@/domain/shared/form-state.ts";
 import type { GrimoireId } from "@/domain/shared/ids.ts";
 import { useNotification } from "@/hooks/shared/use-notification.ts";
+import { useRequest } from "@/hooks/shared/use-request.ts";
 
 const IDLE: FormState = { kind: "idle" };
 const STATUS_CONTROL = {
@@ -105,7 +107,10 @@ function GrimoireSettings({
   const [editing, setEditing] = useState(false);
   const notify = useNotification();
   const [problem, setProblem] = useState<string | undefined>();
-  const [pending, startSaving] = useTransition();
+  const { busy: pending, request } = useRequest(
+    PASSAGES_COPY.saveFailed,
+    setProblem,
+  );
   function changeOpen(shouldOpen: boolean): void {
     if (shouldOpen) {
       notify(undefined);
@@ -119,21 +124,17 @@ function GrimoireSettings({
       return;
     }
     const form = new FormData(event.currentTarget);
-    startSaving(async (): Promise<void> => {
-      let result: FormState;
-      try {
-        result = await renameGrimoireAction(IDLE, form);
-      } catch (error) {
-        unstable_rethrow(error);
-        result = { kind: "invalid", message: PASSAGES_COPY.saveFailed };
-      }
-      if (result.kind === "saved") {
+    reportAsyncEventFailure(
+      request(async (): Promise<ActionResult> => {
+        const result = await renameGrimoireAction(IDLE, form);
+        if (result.kind === "invalid") {
+          return { kind: "problem", text: result.message };
+        }
         notify(GRIMOIRE_COPY.titleSaved);
         setEditing(false);
-      } else if (result.kind === "invalid") {
-        setProblem(result.message);
-      }
-    });
+        return { kind: "saved" };
+      }),
+    );
   }
   const selectTitle = useCallback((popup: HTMLDivElement): boolean => {
     const field = popup.querySelector<HTMLInputElement>("[name=name]");

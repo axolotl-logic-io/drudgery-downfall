@@ -19,12 +19,12 @@ import type {
   TaskDraft,
 } from "@/components/features/passages/task-draft.ts";
 import { QUICK_ADD_COPY } from "@/copy/features/quick-add/quick-add.ts";
-import type { GrimoireActionResult } from "@/domain/features/grimoires/grimoire-action.ts";
 import type {
   QuickAddGrimoire,
   QuickAddRequest,
 } from "@/domain/features/passages/quick-add.ts";
 import type { SavedPassageChange } from "@/domain/features/passages/task.ts";
+import type { ActionResult } from "@/domain/shared/action-result.ts";
 import { useGrimoireAction } from "@/hooks/features/grimoires/use-grimoire-action.ts";
 import { usePassageChangeAction } from "@/hooks/features/passages/use-passage-changes.ts";
 import { usePassageDestination } from "@/hooks/features/passages/use-passage-destination.ts";
@@ -32,7 +32,7 @@ import { checkQuickAddText } from "@/util/features/passages/quick-add.ts";
 
 type SaveQuickAdd = (
   request: QuickAddRequest,
-) => Promise<GrimoireActionResult<SavedPassageChange>>;
+) => Promise<ActionResult<SavedPassageChange>>;
 
 function validateQuickAdd(text: string): ReturnType<EditorOptions["validate"]> {
   const checked = checkQuickAddText(text);

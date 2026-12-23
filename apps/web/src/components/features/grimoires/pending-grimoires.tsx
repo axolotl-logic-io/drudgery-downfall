@@ -1,6 +1,7 @@
 "use client";
 
 import { type JSX, type ReactNode, useRef, useState } from "react";
+import { reportAsyncEventFailure } from "@/components/base/async-event.ts";
 import { Button } from "@/components/base/button.tsx";
 import { SectionLabel } from "@/components/base/section-label.tsx";
 import { Stack } from "@/components/base/stack.tsx";
@@ -11,8 +12,10 @@ import type {
   AnswerInvitation,
   PendingGrimoire,
 } from "@/domain/features/grimoires/membership.ts";
+import type { ActionResult } from "@/domain/shared/action-result.ts";
 import type { GrimoireId } from "@/domain/shared/ids.ts";
 import { useNotification } from "@/hooks/shared/use-notification.ts";
+import { useRequest } from "@/hooks/shared/use-request.ts";
 import { grimoirePath } from "@/util/features/grimoires/grimoire-path.ts";
 
 type InvitationReply = "accept" | "decline";
@@ -67,6 +70,23 @@ function PendingRow({
   );
 }
 
+function answered(quest: PendingGrimoire, reply: InvitationReply): ReactNode {
+  if (reply !== "accept") {
+    return PENDING_COPY.declined(quest.name);
+  }
+  return (
+    <>
+      {PENDING_COPY.accepted(
+        quest.name,
+        GRIMOIRE_STATUS_COPY.labels[quest.status],
+      )}{" "}
+      <TextLink href={grimoirePath(quest.questId)}>
+        {PENDING_COPY.open}
+      </TextLink>
+    </>
+  );
+}
+
 // The quests the user is invited to and hasn't accepted, as notices at
 // the top of Quests, each with Accept and Decline. Answering one leaves
 // the others pending. Its notice goes with the answer, so focus moves to
@@ -84,45 +104,27 @@ function PendingGrimoires({
     () => new Set(),
   );
   const shown = quests.filter(({ questId }) => !settled.has(questId));
-  const [busy, setBusy] = useState(false);
+  const { busy, request } = useRequest(PENDING_COPY.failed);
   const notify = useNotification();
   const headingRef = useRef<HTMLParagraphElement>(null);
   function onAnswer(quest: PendingGrimoire, reply: InvitationReply): void {
-    setBusy(true);
     notify(undefined);
-    answer({ questId: quest.questId, accept: reply === "accept" })
-      .then((result) => {
-        setSettled((before) => new Set(before).add(quest.questId));
-        if (result.kind === "failed") {
-          notify(PENDING_COPY.failed, { error: true });
-          return;
-        }
-        if (reply === "accept") {
-          notify(
-            <>
-              {PENDING_COPY.accepted(
-                quest.name,
-                GRIMOIRE_STATUS_COPY.labels[quest.status],
-              )}{" "}
-              <TextLink href={grimoirePath(quest.questId)}>
-                {PENDING_COPY.open}
-              </TextLink>
-            </>,
-          );
-        } else {
-          notify(PENDING_COPY.declined(quest.name));
-        }
-      })
-      .catch(() => {
-        notify(PENDING_COPY.failed, {
-          error: true,
+    reportAsyncEventFailure(
+      request(async (): Promise<ActionResult> => {
+        const { kind } = await answer({
+          questId: quest.questId,
+          accept: reply === "accept",
         });
-      })
-      .finally(() => {
-        setBusy(false);
+        setSettled((before) => new Set(before).add(quest.questId));
+        return { kind: kind === "done" ? "saved" : "problem" };
+      }).then((isSaved) => {
         // The answered row is gone, or its buttons were disabled.
         headingRef.current?.focus();
-      });
+        if (isSaved) {
+          notify(answered(quest, reply));
+        }
+      }),
+    );
   }
   return (
     <Stack gap={2}>

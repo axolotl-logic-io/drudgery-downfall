@@ -3,8 +3,8 @@
 import { z } from "zod";
 import { savedPassageChange } from "@/actions/features/passages/saved-passage-change.ts";
 import { HOME_COPY } from "@/copy/features/home/home.ts";
-import type { GrimoireActionResult } from "@/domain/features/grimoires/grimoire-action.ts";
 import type { SavedPassageChange } from "@/domain/features/passages/task.ts";
+import type { ActionResult } from "@/domain/shared/action-result.ts";
 import { GRIMOIRE_ID } from "@/domain/shared/ids.ts";
 import { requireUser } from "@/server/features/accounts/current-user.ts";
 import { markTaskPeriod } from "@/server/features/streaks/streak-writes.ts";
@@ -18,7 +18,7 @@ const MARK_REQUEST = z.object({
 
 async function markTaskPeriodAction(
   request: unknown,
-): Promise<GrimoireActionResult<SavedPassageChange>> {
+): Promise<ActionResult<SavedPassageChange>> {
   const user = await requireUser();
   const mark = MARK_REQUEST.parse(request);
   const { questId } = mark;

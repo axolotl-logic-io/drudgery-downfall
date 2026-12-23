@@ -134,7 +134,7 @@ describe("use_case_schedule_passage", () => {
 
   test("keeps the schedule when removing it gets no answer", async () => {
     vi.mocked(readPassageSchedulesAction).mockResolvedValueOnce({
-      ok: true,
+      kind: "saved",
       schedules: [
         {
           id: crypto.randomUUID(),

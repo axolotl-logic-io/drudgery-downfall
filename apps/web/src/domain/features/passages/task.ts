@@ -1,9 +1,9 @@
 import { z } from "zod";
 import { SPLIT_PARTS } from "@/constants/features/passages/passages.ts";
 import { CADENCES } from "@/constants/features/streaks/streaks.ts";
-import type { SavedGrimoireAction } from "@/domain/features/grimoires/grimoire-action.ts";
 import { PASSAGE_ID } from "@/domain/features/passages/passage.ts";
 import type { Cadence } from "@/domain/features/streaks/streaks.ts";
+import type { SavedAction } from "@/domain/shared/action-result.ts";
 import { GRIMOIRE_ID } from "@/domain/shared/ids.ts";
 
 const TASK_ID = z.guid().toLowerCase().brand<"TaskId">();
@@ -83,7 +83,7 @@ type PassageHistoryRequest = Pick<
 
 // A saved action, with the request for changeTaskAction that reverses what
 // it saved, when that can be reversed.
-interface SavedPassageChange extends SavedGrimoireAction {
+interface SavedPassageChange extends SavedAction {
   readonly historyRequest?: PassageHistoryRequest;
 }
 

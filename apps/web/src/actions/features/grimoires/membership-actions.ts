@@ -3,8 +3,8 @@
 import { z } from "zod";
 import { GRIMOIRE_MEMBERS_COPY } from "@/copy/features/grimoires/grimoire-members.ts";
 import { EMAIL_FIELD } from "@/domain/features/accounts/email.ts";
-import type { GrimoireActionResult } from "@/domain/features/grimoires/grimoire-action.ts";
 import type { MembershipResult } from "@/domain/features/grimoires/membership.ts";
+import type { ActionResult } from "@/domain/shared/action-result.ts";
 import { GRIMOIRE_ID, USER_ID } from "@/domain/shared/ids.ts";
 import { requireUser } from "@/server/features/accounts/current-user.ts";
 import { linkOrigin } from "@/server/features/accounts/emailed-link.ts";
@@ -32,9 +32,7 @@ async function answerInvitationAction(
 const INVITE_REQUEST = z.object({ questId: GRIMOIRE_ID, email: EMAIL_FIELD });
 const REMOVE_REQUEST = z.object({ questId: GRIMOIRE_ID, person: USER_ID });
 
-async function inviteToGrimoireAction(
-  request: unknown,
-): Promise<GrimoireActionResult> {
+async function inviteToGrimoireAction(request: unknown): Promise<ActionResult> {
   const user = await requireUser();
   const invite = INVITE_REQUEST.safeParse(request).data;
   if (invite === undefined) {
@@ -73,7 +71,7 @@ async function inviteToGrimoireAction(
 
 async function removeFromGrimoireAction(
   request: unknown,
-): Promise<GrimoireActionResult> {
+): Promise<ActionResult> {
   const user = await requireUser();
   const remove = REMOVE_REQUEST.parse(request);
   if ((await removeFromGrimoire(user.id, remove)) === "missing") {
