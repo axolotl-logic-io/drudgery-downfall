@@ -4,8 +4,12 @@ import { render } from "vitest-browser-react";
 import { changeGrimoireStatusAction } from "@/actions/features/grimoires/grimoire-actions.ts";
 import { renameGrimoireAction } from "@/actions/features/grimoires/rename-grimoire-action.ts";
 import { GrimoireSettings } from "@/components/features/grimoires/grimoire-settings.tsx";
+import { GRIMOIRE_NAME_MAX } from "@/constants/features/grimoires/grimoires.ts";
 import { GRIMOIRE_STATUS_COPY } from "@/copy/features/grimoires/grimoire-status.ts";
-import { GRIMOIRE_COPY } from "@/copy/features/grimoires/grimoires.ts";
+import {
+  GRIMOIRE_COPY,
+  GRIMOIRES_COPY,
+} from "@/copy/features/grimoires/grimoires.ts";
 import { PASSAGES_COPY } from "@/copy/features/passages/passages.ts";
 import { holdAction } from "../../../../support/hold-action-test-kit.ts";
 import { named } from "../../../../support/stable/named.ts";
@@ -46,6 +50,30 @@ describe("renaming a grimoire", () => {
 
     expect(sent?.get("grimoireId")).toBe(FOX_GRIMOIRE.id);
     expect(sent?.get("name")).toBe("Fox den");
+  });
+
+  test("a name over the limit stays in the field, which says how to fix it", async () => {
+    vi.mocked(renameGrimoireAction).mockReset();
+    const long = "f".repeat(GRIMOIRE_NAME_MAX + 1);
+    await render(<GrimoireSettings grimoire={FOX_GRIMOIRE} />);
+    await settings().click();
+
+    await expect
+      .element(field())
+      .toHaveAccessibleDescription(GRIMOIRES_COPY.nameHint);
+
+    await field().fill(long);
+    await page.getByRole(...named("button", GRIMOIRE_COPY.saveTitle)).click();
+
+    await expect
+      .element(field())
+      .toHaveAccessibleDescription(
+        `${GRIMOIRES_COPY.nameHint} ${GRIMOIRES_COPY.nameTooLong(GRIMOIRE_NAME_MAX)}`,
+      );
+    await expect.element(field()).toBeInvalid();
+    await expect.element(field()).toHaveValue(long);
+    await expect.element(field()).toHaveFocus();
+    expect(renameGrimoireAction).not.toHaveBeenCalled();
   });
 
   test("keeps the draft when the request gets no answer", async () => {

@@ -6,6 +6,7 @@ import { formatCount } from "@/copy/shared/count.ts";
 const GRIMOIRES_COPY = {
   needsName: "A grimoire needs a name.",
   singleLineName: "Keep the grimoire name on one line.",
+  nameHint: `Up to ${formatCount(GRIMOIRE_NAME_MAX)} characters.`,
   nameTooLong: (maxLength: number): string =>
     `Use a shorter name, of at most ${formatCount(maxLength)} characters.`,
   // Words the message of an issue from GRIMOIRE_NAME.

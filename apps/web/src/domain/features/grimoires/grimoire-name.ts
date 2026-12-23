@@ -1,11 +1,10 @@
 // The rule for a grimoire's name, shared by the New grimoire form and
 // Grimoire settings: trimmed, on one line without control characters, at least
 // one character and at most GRIMOIRE_NAME_MAX. Lengths are counted in
-// UTF-16 code units, as an input's maxLength counts, so the browser and the
-// server agree; an emoji takes 2 or more. A GrimoireName has passed it, so
-// only a checked name starts or renames a grimoire. An issue's message is a
-// code that GRIMOIRES_COPY.nameProblem words, the first issue being the one to
-// show.
+// UTF-16 code units, so an emoji takes 2 or more. A GrimoireName has passed
+// it, so only a checked name starts or renames a grimoire. An issue's message
+// is a code that GRIMOIRES_COPY.nameProblem words, the first issue being the
+// one to show.
 import { z } from "zod";
 import { GRIMOIRE_NAME_MAX } from "@/constants/features/grimoires/grimoires.ts";
 
