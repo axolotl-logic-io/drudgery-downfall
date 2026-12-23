@@ -3,7 +3,7 @@ import type { NativeSelectField } from "@/components/base/field.tsx";
 import { TIMER_COPY } from "@/copy/features/timer/timer.ts";
 import type { TimerDurations } from "@/domain/features/timer/schedule.ts";
 import { useRememberedDurations } from "@/hooks/features/timer/use-remembered-durations.ts";
-import { menuMinutes } from "@/shared/rules/timer/schedule.ts";
+import { menuMinutes } from "@/util/features/timer/schedule.ts";
 
 type DurationField = ComponentProps<typeof NativeSelectField>;
 

@@ -21,7 +21,7 @@ import { usePinSaver } from "@/hooks/features/pins/use-pin-saver.ts";
 import {
   pinRows,
   withPinChange,
-} from "@/shared/rules/passages/passage-pin-layout.ts";
+} from "@/util/features/passages/passage-pin-layout.ts";
 
 const PLACE = "home-table";
 

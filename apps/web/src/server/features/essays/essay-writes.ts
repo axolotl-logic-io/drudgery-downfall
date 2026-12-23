@@ -30,8 +30,8 @@ import {
   moveOutline,
   outlineBranch,
   outlineChildren,
-} from "@/shared/rules/essays/outline.ts";
-import { wordCount } from "@/shared/text/essays/prose.ts";
+} from "@/util/features/essays/outline.ts";
+import { wordCount } from "@/util/features/essays/prose.ts";
 
 type Change<Kind extends OutlineChange["kind"]> = Extract<
   OutlineChange,

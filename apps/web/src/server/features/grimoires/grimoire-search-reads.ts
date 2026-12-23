@@ -28,12 +28,15 @@ import {
 } from "@/server/features/grimoires/grimoire-search-rows.ts";
 import { sharingOf } from "@/server/features/grimoires/grimoire-sharing.ts";
 import { toPendingGrimoires } from "@/server/features/grimoires/pending-invitation-reads.ts";
+import {
+  isResting,
+  secondsToRest,
+} from "@/server/features/grimoires/resting.ts";
 import { toPassage } from "@/server/features/passages/passage-reads.ts";
 import { toTask } from "@/server/features/passages/task-reads.ts";
 import { TALLY_TOTAL_DAYS } from "@/server/features/tallies/tally-reads.ts";
 import { keepReadToday } from "@/server/shared/db/grimoire-read-cache.ts";
 import { withAppErrors } from "@/server/shared/errors/to-app-error.ts";
-import { isResting, secondsToRest } from "@/shared/rules/grimoires/resting.ts";
 
 // What a search found, and the invitations that the page shows above it.
 interface GrimoireSearchPage extends GrimoireSearch {

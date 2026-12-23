@@ -2,7 +2,10 @@
 // plain HTML Zotero keeps, and reading Zotero's HTML back as text.
 import { describe, expect, test } from "vitest";
 import { TIDY_NOTE } from "@/domain/features/notes/plain-note.ts";
-import { noteFromHtml, noteHtml } from "@/shared/text/zotero/note-text.ts";
+import {
+  noteFromHtml,
+  noteHtml,
+} from "@/server/features/zotero/api/note-text.ts";
 
 describe("a tidied note", () => {
   test("trims, ends lines the same way and keeps at most one blank line", () => {

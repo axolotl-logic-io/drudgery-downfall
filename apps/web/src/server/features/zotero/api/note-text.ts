@@ -3,7 +3,7 @@
 // lets someone edit a note here only while it is still that plain: a note
 // with any other formatting shows as its text, to edit in Zotero.
 import { TIDY_NOTE } from "@/domain/features/notes/plain-note.ts";
-import { decoded } from "@/shared/text/zotero/works-cited.ts";
+import { decoded } from "@/server/features/zotero/api/works-cited.ts";
 
 // Zotero's wrapper around a note it saved: a div naming its note schema.
 const SCHEMA_WRAPPER =

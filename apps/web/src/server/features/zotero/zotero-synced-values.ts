@@ -2,9 +2,9 @@
 // in their order, and notes in their order under each reference.
 
 import type { WorksCitedEntry } from "@/domain/features/zotero/zotero.ts";
+import { noteFromHtml } from "@/server/features/zotero/api/note-text.ts";
 import type { ZoteroNote } from "@/server/features/zotero/api/zotero-library-notes.ts";
-import { noteFromHtml } from "@/shared/text/zotero/note-text.ts";
-import { plainText } from "@/shared/text/zotero/works-cited.ts";
+import { plainText } from "@/util/features/zotero/entry-text.ts";
 
 // A bibliographic item as its reference keeps it.
 interface SyncedReference {

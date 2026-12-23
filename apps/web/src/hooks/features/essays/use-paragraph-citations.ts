@@ -11,7 +11,7 @@ import type {
 import {
   CITATION_MARKER,
   citationMarker,
-} from "@/shared/text/essays/citation-marker.ts";
+} from "@/util/features/essays/citation-marker.ts";
 
 type CitationSheetMode =
   | { readonly kind: "picker"; readonly marker?: string }

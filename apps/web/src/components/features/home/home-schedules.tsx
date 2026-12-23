@@ -4,6 +4,7 @@ import Link from "next/link";
 import { type JSX, useCallback, useId, useOptimistic } from "react";
 import { Stack } from "@/components/base/stack.tsx";
 import { TaskCheck } from "@/components/base/task-check.tsx";
+import { withCheck } from "@/components/features/passages/with-check.ts";
 import { HOME_COPY } from "@/copy/features/home/home.ts";
 import { PASSAGES_COPY } from "@/copy/features/passages/passages.ts";
 import { PASSAGE_ID } from "@/domain/features/passages/passage.ts";
@@ -21,7 +22,6 @@ import {
   longWeekdayOf,
 } from "@/shared/format/calendar-days.ts";
 import { hoursLabel } from "@/shared/format/clock-times.ts";
-import { withCheck } from "@/shared/rules/passages/with-check.ts";
 import { grimoirePath } from "@/util/features/grimoires/grimoire-path.ts";
 
 // The task of a scheduled passage, with the passage it sits in.

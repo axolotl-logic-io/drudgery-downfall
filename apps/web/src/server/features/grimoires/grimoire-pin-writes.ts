@@ -18,7 +18,7 @@ import { expireReads } from "@/server/shared/db/read-cache.ts";
 import { grimoirePins } from "@/server/shared/db/tables/grimoire-pins.ts";
 import { quests } from "@/server/shared/db/tables/grimoires.ts";
 import { writeTransaction } from "@/server/shared/db/write-transaction.ts";
-import { withPinChange } from "@/shared/rules/passages/passage-pin-layout.ts";
+import { withPinChange } from "@/util/features/passages/passage-pin-layout.ts";
 
 interface GrimoirePinPlacement {
   readonly questId: GrimoireId;

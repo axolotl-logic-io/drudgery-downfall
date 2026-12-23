@@ -16,7 +16,7 @@ import {
   placePinnedPassage,
 } from "@/server/features/passages/passage-pin-writes.ts";
 import { savePassage } from "@/server/features/passages/passage-writes.ts";
-import { pinRows } from "@/shared/rules/passages/passage-pin-layout.ts";
+import { pinRows } from "@/util/features/passages/passage-pin-layout.ts";
 import { addMember } from "../../support/grimoires/grimoire-members-test-kit.ts";
 import { requireTestCondition } from "../../support/test-condition.ts";
 import { testData } from "../../support/test-database/data-test-kit.ts";

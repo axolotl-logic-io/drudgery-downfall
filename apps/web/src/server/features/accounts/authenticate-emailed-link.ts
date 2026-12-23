@@ -7,8 +7,8 @@ import {
   completeSignIn,
   type SignUpDetails,
 } from "@/server/features/accounts/sign-in-writes.ts";
+import { checkUserName } from "@/server/features/accounts/user-name.ts";
 import { acceptInvitationLink } from "@/server/features/grimoires/invitation-answers.ts";
-import { checkUserName } from "@/shared/rules/accounts/user-name.ts";
 
 type LinkAuthentication =
   | { readonly kind: "invalid" | "needs-name" }

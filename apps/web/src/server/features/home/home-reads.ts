@@ -10,6 +10,7 @@ import type { StreakTaskPassages } from "@/domain/features/streaks/streak-task-p
 import { GRIMOIRE_ID, type UserId } from "@/domain/shared/ids.ts";
 import type { LocalDate } from "@/domain/shared/local-date.ts";
 import { homeParts } from "@/server/features/home/home-parts.ts";
+import { homePins } from "@/server/features/home/home-pins.ts";
 import {
   TODAY_TASKS,
   TODAY_TASKS_COLUMN,
@@ -30,7 +31,6 @@ import { databaseInstant } from "@/server/shared/db/database-clock.ts";
 import { keepRead } from "@/server/shared/db/read-cache.ts";
 import { users } from "@/server/shared/db/tables/users.ts";
 import { withAppErrors } from "@/server/shared/errors/to-app-error.ts";
-import { homePins } from "@/shared/rules/home/home-pins.ts";
 
 interface Home {
   // The date in the user's time zone.

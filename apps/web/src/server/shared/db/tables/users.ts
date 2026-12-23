@@ -12,7 +12,7 @@ import {
 
 // One row per account, and Better Auth's user model
 // (src/server/features/accounts/better-auth.ts). The email is stored normalized
-// (trimmed and lower-cased; see src/shared/text/accounts/email.ts), so each
+// (trimmed and lower-cased; see src/server/features/accounts/email.ts), so each
 // address has one account however it was typed. The name is trimmed and is null
 // when the user has given none. account_state is "invited" until the user
 // completes sign-up with a name: for an account a quest invitation created, or

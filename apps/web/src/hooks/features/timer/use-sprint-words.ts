@@ -7,8 +7,8 @@ import type {
 } from "@/domain/features/timer/sprints.ts";
 import type { GrimoireId, UserId } from "@/domain/shared/ids.ts";
 import { useSavedWords } from "@/hooks/features/essays/use-saved-words.ts";
-import { sprintStartMs } from "@/shared/rules/timer/schedule.ts";
-import { isSameSchedule } from "@/shared/rules/timer/sprints.ts";
+import { sprintStartMs } from "@/util/features/timer/schedule.ts";
+import { isSameSchedule } from "@/util/features/timer/sprints.ts";
 
 interface SprintRead {
   readonly account: UserId;

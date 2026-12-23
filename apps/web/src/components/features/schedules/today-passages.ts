@@ -1,7 +1,6 @@
 // The passages scheduled today, as Home shows them.
 import type { TodayPassage } from "@/domain/features/schedules/passage-schedule.ts";
 import type { LocalDate } from "@/domain/shared/local-date.ts";
-import { isOnWeekday } from "@/shared/rules/schedules/schedule-hours.ts";
 
 // A passage's schedule, with the weekdays it is on.
 type DaySchedule = Omit<TodayPassage, "hours" | "tasks"> &
@@ -23,7 +22,7 @@ function todayPassages(
   // The schedules come in start order, so each passage's first one is its
   // earliest, and the passages follow their earliest start.
   const byPassage = Map.groupBy(
-    schedules.filter((schedule) => isOnWeekday(schedule, weekday)),
+    schedules.filter((schedule) => schedule.days.includes(weekday)),
     ({ listId }) => listId,
   );
   const tasksByPassage = Map.groupBy(todayTasks, ({ listId }) => listId);

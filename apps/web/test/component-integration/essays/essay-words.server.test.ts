@@ -4,7 +4,7 @@ import { changeOutline } from "@/server/features/essays/essay-writes.ts";
 import { saveParagraph } from "@/server/features/essays/paragraph-writes.ts";
 import { getDb } from "@/server/shared/db/client.ts";
 import { essayCitations } from "@/server/shared/db/tables/essays.ts";
-import { citationMarker } from "@/shared/text/essays/citation-marker.ts";
+import { citationMarker } from "@/util/features/essays/citation-marker.ts";
 import { addDays, localDate, startOfDate } from "@/util/shared/local-date.ts";
 import { addMember } from "../../support/grimoires/grimoire-members-test-kit.ts";
 import { testDatabaseTime } from "../../support/test-database/clock-test-kit.ts";

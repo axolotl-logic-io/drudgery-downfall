@@ -2,6 +2,7 @@
 
 import { type RefObject, useCallback, useOptimistic } from "react";
 import { keepFocus } from "@/components/features/passages/keep-focus.ts";
+import { withCheck } from "@/components/features/passages/with-check.ts";
 import type { Passage } from "@/domain/features/passages/passage.ts";
 import {
   TASK_CHANGE,
@@ -9,7 +10,6 @@ import {
   type TaskChange,
 } from "@/domain/features/passages/task.ts";
 import type { PassageChanges } from "@/hooks/features/passages/use-passage-changes.ts";
-import { withCheck } from "@/shared/rules/passages/with-check.ts";
 
 interface TaskRuns {
   // The passage's tasks, with a check shown before the server saves it.

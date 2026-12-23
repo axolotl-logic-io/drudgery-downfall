@@ -55,14 +55,6 @@ function misplaced(name, comment, paths) {
   ];
 }
 
-const RULE_SOURCES = [
-  "constants",
-  "data",
-  "domain",
-  "shared/rules",
-  "shared/text",
-  "util",
-];
 const LAYER_COMMENT =
   "Move this module into app/, actions/, components/, constants/, copy/, data/, domain/, hooks/, rules/, server/, shared/, or util/.";
 const SPLIT_COMMENT =
@@ -103,29 +95,29 @@ export default {
     },
 
     // The lower layers, which the browser and the server both load.
-    onlyFrom("copy", ["copy", "rules", ...RULE_SOURCES, "shared/format"]),
+    onlyFrom("copy", [
+      "constants",
+      "copy",
+      "data",
+      "domain",
+      "rules",
+      "shared/format",
+      "util",
+    ]),
     onlyFrom("data", ["constants", "data", "domain"]),
     onlyFrom("domain", ["constants", "domain"]),
     onlyFrom("rules", ["constants", "data", "domain", "rules", "util"]),
     onlyFrom("util", ["constants", "domain", "util"]),
     onlyFrom("constants", ["constants", "domain"]),
-    onlyFrom("shared/rules", RULE_SOURCES),
-    onlyFrom("shared/text", RULE_SOURCES),
-    {
-      ...onlyFrom("shared", [
-        "constants",
-        "copy",
-        "data",
-        "domain",
-        "rules",
-        "shared",
-        "util",
-      ]),
-      from: {
-        path: "^src/shared/",
-        pathNot: "^src/shared/(rules|text)/",
-      },
-    },
+    onlyFrom("shared", [
+      "constants",
+      "copy",
+      "data",
+      "domain",
+      "rules",
+      "shared",
+      "util",
+    ]),
     {
       name: "shared-without-browser-helpers",
       comment:
@@ -200,7 +192,7 @@ export default {
         "Reusable components know nothing about the app's data. Move this component into components/features/.",
       severity: "error",
       from: { path: "^src/components/base/" },
-      to: { path: "^src/(constants|domain|rules|shared/rules|util)/" },
+      to: { path: "^src/(constants|domain|rules|util)/" },
     },
     {
       name: "hooks-without-components",

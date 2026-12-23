@@ -104,7 +104,7 @@ const tasks = pgTable(
 
 // When a passage takes place: every week on its days, from its start minute
 // up to its end minute, in its owner's time zone
-// (src/shared/rules/schedules/schedule-hours.ts). While it does, the
+// (src/server/features/schedules/schedule-hours.ts). While it does, the
 // header shows the passage's name in the schedule's color.
 const passageSchedules = pgTable(
   "passage_schedules",

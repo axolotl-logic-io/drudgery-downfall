@@ -11,12 +11,12 @@ import {
 } from "@/domain/features/schedules/passage-schedule.ts";
 import { GRIMOIRE_ID } from "@/domain/shared/ids.ts";
 import { ANY_OPEN_GRIMOIRE } from "@/server/features/health/account-fact-reads.ts";
+import { byStartTime } from "@/server/features/schedules/schedule-hours.ts";
 import { jsonRows } from "@/server/shared/db/one-statement.ts";
 import {
   passageSchedules,
   passages,
 } from "@/server/shared/db/tables/passages.ts";
-import { byStartTime } from "@/shared/rules/schedules/schedule-hours.ts";
 
 type ScheduledPassage = Omit<TodayPassage, "hours" | "tasks"> & {
   readonly id: string;

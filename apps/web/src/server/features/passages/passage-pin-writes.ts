@@ -19,7 +19,7 @@ import { passageOpenTo } from "@/server/shared/db/owner-scope.ts";
 import { expireReads } from "@/server/shared/db/read-cache.ts";
 import { passages } from "@/server/shared/db/tables/passages.ts";
 import { writeTransaction } from "@/server/shared/db/write-transaction.ts";
-import { withPinChange } from "@/shared/rules/passages/passage-pin-layout.ts";
+import { withPinChange } from "@/util/features/passages/passage-pin-layout.ts";
 
 type PinOutcome = "saved" | "unchanged" | "missing";
 

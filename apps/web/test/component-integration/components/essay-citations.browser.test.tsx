@@ -13,7 +13,7 @@ import { NODE_ID } from "@/domain/features/essays/outline.ts";
 import type { ParagraphView } from "@/domain/features/essays/paragraph.ts";
 import { PASSAGE_ID } from "@/domain/features/passages/passage.ts";
 import { ZOTERO_REFERENCE_ID } from "@/domain/features/zotero/zotero.ts";
-import { citationMarker } from "@/shared/text/essays/citation-marker.ts";
+import { citationMarker } from "@/util/features/essays/citation-marker.ts";
 import { holdAction } from "../../support/hold-action-test-kit.ts";
 import { grimoireIdFixture } from "../../support/id-fixtures.ts";
 import { pasteText } from "../../support/stable/browser.ts";

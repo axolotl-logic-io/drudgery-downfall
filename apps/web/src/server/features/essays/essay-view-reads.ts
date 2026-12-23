@@ -13,6 +13,7 @@ import type {
 import type { Passage } from "@/domain/features/passages/passage.ts";
 import { toCitation } from "@/server/features/essays/citation-reads.ts";
 import type { EssayContent } from "@/server/features/essays/essay-content-reads.ts";
+import { flattenEssay } from "@/server/features/essays/essay-export.ts";
 import {
   insertion,
   paragraphView,
@@ -20,14 +21,13 @@ import {
   type ShownNode,
   sectionName,
 } from "@/server/features/essays/essay-nodes.ts";
+import { CITATION_MARKER } from "@/util/features/essays/citation-marker.ts";
 import {
   outlineBranch,
   outlineChildren,
-} from "@/shared/rules/essays/outline.ts";
-import { CITATION_MARKER } from "@/shared/text/essays/citation-marker.ts";
-import { flattenEssay } from "@/shared/text/essays/essay-export.ts";
-import { paragraphText } from "@/shared/text/essays/paragraph.ts";
-import { prosePreview } from "@/shared/text/essays/prose.ts";
+} from "@/util/features/essays/outline.ts";
+import { paragraphText } from "@/util/features/essays/paragraph.ts";
+import { prosePreview } from "@/util/features/essays/prose.ts";
 import { datesUpTo } from "@/util/shared/local-date.ts";
 
 // The nodes in outline order. A removed section hides its descendants even

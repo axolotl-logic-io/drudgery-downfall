@@ -1,13 +1,16 @@
 import { describe, expect, test } from "vitest";
+import {
+  clockMinutes,
+  clockTime,
+} from "@/components/features/schedules/clock-time.ts";
 import { LAST_CLOCK_MINUTE } from "@/constants/features/schedules/schedules.ts";
 import type { ScheduleHours } from "@/domain/features/schedules/schedule-hours.ts";
-import { hoursLabel } from "@/shared/format/clock-times.ts";
 import {
   byStartTime,
   isActiveAt,
   weekTimeIn,
-} from "@/shared/rules/schedules/schedule-hours.ts";
-import { clockMinutes, clockTime } from "@/shared/text/schedules/clock-time.ts";
+} from "@/server/features/schedules/schedule-hours.ts";
+import { hoursLabel } from "@/shared/format/clock-times.ts";
 
 const SUNDAY = 0;
 const MONDAY = 1;

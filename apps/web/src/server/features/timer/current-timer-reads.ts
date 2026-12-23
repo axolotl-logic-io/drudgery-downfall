@@ -10,7 +10,7 @@ import { getDb } from "@/server/shared/db/client.ts";
 import { keepOwnRead } from "@/server/shared/db/read-cache.ts";
 import { accountTimers } from "@/server/shared/db/tables/account-timers.ts";
 import { withAppErrors } from "@/server/shared/errors/to-app-error.ts";
-import { activeTimer } from "@/shared/rules/timer/sprints.ts";
+import { activeTimer } from "@/util/features/timer/sprints.ts";
 
 // The timer in an account_timers row, empty without a row that can be read.
 function timerOf(row: unknown): CurrentTimer {

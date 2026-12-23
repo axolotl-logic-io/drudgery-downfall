@@ -1,10 +1,10 @@
 import type { EditorOptions } from "@/components/features/passages/editable-list-contract.ts";
+import { hasSameText } from "@/components/features/passages/task-text.ts";
 import { TASK_LINE_MAX } from "@/constants/features/passages/passages.ts";
 import { GRIMOIRE_OVERVIEW_COPY } from "@/copy/features/grimoires/grimoire-overview.ts";
 import { PASSAGES_COPY } from "@/copy/features/passages/passages.ts";
 import { TASK_TEXT } from "@/domain/features/passages/passage.ts";
 import type { Task } from "@/domain/features/passages/task.ts";
-import { hasSameText } from "@/shared/rules/passages/task-text.ts";
 
 // How a task's text is edited and checked, in every passage kind.
 const TASK_EDITOR: EditorOptions = {

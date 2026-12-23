@@ -10,7 +10,7 @@ import {
   CONTEXT_MODE,
   type ContextMode,
 } from "@/hooks/features/essays/use-paragraph-context.ts";
-import { paragraphText } from "@/shared/text/essays/paragraph.ts";
+import { paragraphText } from "@/util/features/essays/paragraph.ts";
 
 function ContextChoice({
   choice,

@@ -5,7 +5,7 @@ import { saveTimeZone } from "@/server/features/accounts/users-writes.ts";
 import { saveParagraph } from "@/server/features/essays/paragraph-writes.ts";
 import { startCurrentTimer } from "@/server/features/timer/current-timer-writes.ts";
 import { readSprintWords } from "@/server/features/timer/sprint-word-reads.ts";
-import { changeFollowedTimer } from "@/shared/rules/timer/sprints.ts";
+import { changeFollowedTimer } from "@/util/features/timer/sprints.ts";
 import { addMember } from "../../support/grimoires/grimoire-members-test-kit.ts";
 import { testData } from "../../support/test-database/data-test-kit.ts";
 import { readExperience } from "../../support/test-database/experience-test-kit.ts";

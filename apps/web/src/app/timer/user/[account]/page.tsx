@@ -7,11 +7,11 @@ import { TIMER_MODE_PARAM } from "@/constants/features/timer/timer.ts";
 import { TIMER_COPY } from "@/copy/features/timer/timer.ts";
 import { USER_ID } from "@/domain/shared/ids.ts";
 import { readSharedTimer } from "@/server/features/timer/current-timer-reads.ts";
-import { isTimerFocus } from "@/shared/text/timer/timer-mode.ts";
 import {
   parseTimerTheme,
   TIMER_THEME_PARAM,
 } from "@/shared/themes/theme-choice.ts";
+import { isTimerFocus } from "@/util/features/timer/timer-path.ts";
 
 export const metadata: Metadata = { title: TIMER_COPY.sharedTitle };
 

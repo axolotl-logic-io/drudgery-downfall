@@ -6,11 +6,11 @@
 //
 import { eq, inArray } from "drizzle-orm";
 import type { User } from "@/domain/features/accounts/user.ts";
+import { normalizeEmail } from "@/server/features/accounts/email.ts";
 import { toUser } from "@/server/features/accounts/user-rows.ts";
 import { getDb } from "@/server/shared/db/client.ts";
 import { quests } from "@/server/shared/db/tables/grimoires.ts";
 import { users } from "@/server/shared/db/tables/users.ts";
-import { normalizeEmail } from "@/shared/text/accounts/email.ts";
 import { endRateLimitWindowsFor } from "./rate-limit-test-kit.ts";
 
 // The users this test has made and not yet deleted.

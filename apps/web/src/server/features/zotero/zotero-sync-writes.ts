@@ -47,7 +47,7 @@ import {
   zoteroReferences,
 } from "@/server/shared/db/tables/zotero.ts";
 import { writeTransaction } from "@/server/shared/db/write-transaction.ts";
-import { plainText } from "@/shared/text/zotero/works-cited.ts";
+import { plainText } from "@/util/features/zotero/entry-text.ts";
 
 // One sync's write to its list, inside tx.
 interface SyncWrite {

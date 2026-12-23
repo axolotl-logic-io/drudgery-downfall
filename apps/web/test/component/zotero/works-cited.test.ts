@@ -1,12 +1,12 @@
 // Zotero's bibliography HTML as the Works Cited entries Drudgery's Downfall shows,
 // the order it lists them in, and how a search matches them.
 import { describe, expect, test } from "vitest";
+import { doesEntryMatch } from "@/components/features/zotero/entry-search.ts";
 import {
-  doesEntryMatch,
   entryFromBib,
   inWorksCitedOrder,
-  plainText,
-} from "@/shared/text/zotero/works-cited.ts";
+} from "@/server/features/zotero/api/works-cited.ts";
+import { plainText } from "@/util/features/zotero/entry-text.ts";
 
 // An entry as Zotero's MLA bib HTML wraps it.
 function bib(entry: string): string {

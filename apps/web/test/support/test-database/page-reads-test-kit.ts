@@ -30,7 +30,7 @@ import {
   type GrimoireSection,
   readGrimoirePage,
 } from "@/server/features/grimoires/grimoire-page-reads.ts";
-import type { outlineSummary } from "@/shared/rules/essays/outline.ts";
+import type { outlineSummary } from "@/util/features/essays/outline.ts";
 
 type SectionOf<Kind extends GrimoireSection["kind"]> = Extract<
   GrimoireSection,

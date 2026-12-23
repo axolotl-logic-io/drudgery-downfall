@@ -8,7 +8,7 @@ import { changeHomePinAction } from "@/actions/features/home/home-pin-actions.ts
 import { saveTimeZone } from "@/server/features/accounts/users-writes.ts";
 import { readActivityNow } from "@/server/features/health/health-reads.ts";
 import { changeHomePins } from "@/server/features/home/home-pin-writes.ts";
-import { pinRows } from "@/shared/rules/passages/passage-pin-layout.ts";
+import { pinRows } from "@/util/features/passages/passage-pin-layout.ts";
 import { readHomePins } from "../../support/test-database/home-reads-test-kit.ts";
 import { doesWriteExpireRead } from "../test-database/read-cache-test-kit.ts";
 import { twoUsers } from "../test-database/two-users-test-kit.ts";

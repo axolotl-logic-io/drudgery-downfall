@@ -1,8 +1,8 @@
 import type { JSX } from "react";
 import { mergeClasses } from "@/components/base/merge-classes.ts";
 import { ProgressBar } from "@/components/base/progress-bar.tsx";
+import { paragraphGoal } from "@/components/features/essays/essay-goal.ts";
 import { ESSAY_COPY } from "@/copy/features/essays/essay.ts";
-import { paragraphGoal } from "@/shared/rules/essays/essay-goal.ts";
 
 interface GoalProgressProps {
   readonly label: string;

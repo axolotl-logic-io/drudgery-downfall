@@ -12,11 +12,11 @@ import {
   toCitation,
 } from "@/server/features/essays/citation-reads.ts";
 import type { outlineNodes } from "@/server/shared/db/tables/essays.ts";
+import { citationMarker } from "@/util/features/essays/citation-marker.ts";
 import {
   outlineBranch,
   outlineChildren,
-} from "@/shared/rules/essays/outline.ts";
-import { citationMarker } from "@/shared/text/essays/citation-marker.ts";
+} from "@/util/features/essays/outline.ts";
 
 type Row = typeof outlineNodes.$inferSelect;
 type StoredNode = OutlineNode &

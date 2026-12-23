@@ -8,7 +8,7 @@ import {
   essayWordChanges,
   outlineNodes,
 } from "@/server/shared/db/tables/essays.ts";
-import { outlineSummary } from "@/shared/rules/essays/outline.ts";
+import { outlineSummary } from "@/util/features/essays/outline.ts";
 import { requireTestCondition } from "../../support/test-condition.ts";
 import { testData } from "../../support/test-database/data-test-kit.ts";
 import {

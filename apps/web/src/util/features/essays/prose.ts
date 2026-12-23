@@ -1,5 +1,5 @@
 import type { OutlineNode } from "@/domain/features/essays/outline.ts";
-import { CITATION_MARKER } from "@/shared/text/essays/citation-marker.ts";
+import { CITATION_MARKER } from "@/util/features/essays/citation-marker.ts";
 
 const WORD =
   /[\p{L}\p{N}][\p{L}\p{M}\p{N}]*(?:['’-][\p{L}\p{N}][\p{L}\p{M}\p{N}]*)*/gu;

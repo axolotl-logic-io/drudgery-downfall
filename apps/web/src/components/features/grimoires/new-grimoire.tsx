@@ -37,7 +37,7 @@ import {
   GRIMOIRE_TEMPLATES,
 } from "@/data/features/grimoires/grimoire-templates.ts";
 import type { GrimoireTemplateId } from "@/domain/features/grimoires/grimoire-template.ts";
-import { checkGrimoireName } from "@/shared/rules/grimoires/grimoire-name.ts";
+import { checkGrimoireName } from "@/util/features/grimoires/grimoire-name.ts";
 
 // What the user entered in the dialog.
 interface Entered {

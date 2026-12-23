@@ -23,7 +23,7 @@ import type {
   ZoteroPassage,
   ZoteroReference,
 } from "@/domain/features/zotero/zotero-passage.ts";
-import { plainText } from "@/shared/text/zotero/works-cited.ts";
+import { plainText } from "@/util/features/zotero/entry-text.ts";
 import { holdAction } from "../../support/hold-action-test-kit.ts";
 import { grimoireIdFixture } from "../../support/id-fixtures.ts";
 import { LAPTOP_VIEWPORT, setViewport } from "../../support/stable/browser.ts";

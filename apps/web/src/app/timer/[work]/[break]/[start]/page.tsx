@@ -9,12 +9,14 @@ import { TimerLayout } from "@/components/features/timer/timer-layout.tsx";
 import { TimerSidePanel } from "@/components/features/timer/timer-side-panel.tsx";
 import { TIMER_MODE_PARAM } from "@/constants/features/timer/timer.ts";
 import { TIMER_COPY } from "@/copy/features/timer/timer.ts";
-import { parseGlobalTimerSchedule } from "@/shared/text/timer/schedule.ts";
-import { isTimerFocus } from "@/shared/text/timer/timer-mode.ts";
 import {
   parseTimerTheme,
   TIMER_THEME_PARAM,
 } from "@/shared/themes/theme-choice.ts";
+import {
+  isTimerFocus,
+  parseGlobalTimerSchedule,
+} from "@/util/features/timer/timer-path.ts";
 
 export const metadata: Metadata = { title: TIMER_COPY.runningTitle };
 

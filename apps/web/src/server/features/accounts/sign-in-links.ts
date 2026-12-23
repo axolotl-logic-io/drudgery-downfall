@@ -5,6 +5,7 @@
 import { after } from "next/server";
 import type { Clock } from "@/domain/shared/clock.ts";
 import { clientKeyFromHeaders } from "@/server/features/accounts/client-key.ts";
+import { normalizeEmail } from "@/server/features/accounts/email.ts";
 import { countSignInLinkRequest } from "@/server/features/accounts/rate-limits.ts";
 import { emailSignInLink } from "@/server/features/accounts/sessions.ts";
 import {
@@ -15,7 +16,6 @@ import { withholdEmail } from "@/server/shared/email/withheld-email.ts";
 import { logEmailFailure } from "@/server/shared/errors/error-log.ts";
 import { toAppError } from "@/server/shared/errors/to-app-error.ts";
 import { systemNow } from "@/shared/clock.ts";
-import { normalizeEmail } from "@/shared/text/accounts/email.ts";
 
 interface SignInLinkRequest {
   readonly email: string;

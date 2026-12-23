@@ -1,8 +1,8 @@
+import { doesEntryMatch } from "@/components/features/zotero/entry-search.ts";
 import type {
   CitationCollection,
   CitationReference,
 } from "@/domain/features/essays/citation.ts";
-import { doesEntryMatch } from "@/shared/text/zotero/works-cited.ts";
 
 function matchingReferences(
   collections: readonly CitationCollection[],

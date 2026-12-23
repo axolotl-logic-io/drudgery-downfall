@@ -1,7 +1,7 @@
 // Today's tasks in the user's scheduled passages, as a column of Home's
 // statement (src/server/features/home/home-reads.ts). The schedules come
 // from the read that every page's header makes, and todayPassages joins the
-// two (src/shared/rules/schedules/today-passages.ts).
+// two (src/components/features/schedules/today-passages.ts).
 import { type SQL, sql } from "drizzle-orm";
 import { z } from "zod";
 import { ANY_ACTIVE_GRIMOIRE } from "@/server/features/home/home-parts.ts";

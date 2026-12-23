@@ -4,6 +4,7 @@ import { alias, QueryBuilder } from "drizzle-orm/pg-core";
 import { z } from "zod";
 import type { PendingGrimoire } from "@/domain/features/grimoires/membership.ts";
 import { GRIMOIRE_ID, type UserId } from "@/domain/shared/ids.ts";
+import { displayName } from "@/server/features/accounts/display-name.ts";
 import { namedColumns } from "@/server/shared/db/json-columns.ts";
 import { JSON_INSTANT, jsonRows } from "@/server/shared/db/one-statement.ts";
 import {
@@ -13,7 +14,6 @@ import {
 import { grimoireInvitations } from "@/server/shared/db/tables/grimoire-members.ts";
 import { quests } from "@/server/shared/db/tables/grimoires.ts";
 import { users } from "@/server/shared/db/tables/users.ts";
-import { displayName } from "@/shared/rules/accounts/display-name.ts";
 
 const PENDING = z.array(
   z.object({

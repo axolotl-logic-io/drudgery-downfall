@@ -19,6 +19,7 @@ import { FormDialog } from "@/components/base/form-dialog.tsx";
 import { Alert, FormStatus } from "@/components/base/form-message.tsx";
 import { SearchField } from "@/components/base/search-field.tsx";
 import { Stack } from "@/components/base/stack.tsx";
+import { matchingReferences } from "@/components/features/essays/citation.ts";
 import { WorksCitedText } from "@/components/features/zotero/works-cited-text.tsx";
 import { ESSAY_COPY as COPY } from "@/copy/features/essays/essay.ts";
 import {
@@ -27,7 +28,6 @@ import {
   type CitationCollection,
   type CitationReference,
 } from "@/domain/features/essays/citation.ts";
-import { matchingReferences } from "@/shared/rules/essays/citation.ts";
 
 function ReferenceChoice({
   reference,

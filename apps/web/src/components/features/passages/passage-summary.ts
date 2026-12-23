@@ -1,6 +1,10 @@
 // One of a quest's lists as its Overview shows it, and the size the
 // Overview gives it.
 import type { Route } from "next";
+import {
+  shownCount,
+  shownItems,
+} from "@/components/features/passages/passage-filters.ts";
 import { splitReferences } from "@/components/features/zotero/reference-view.ts";
 import { ESSAY_COPY } from "@/copy/features/essays/essay.ts";
 import { GRIMOIRE_OVERVIEW_COPY } from "@/copy/features/grimoires/grimoire-overview.ts";
@@ -8,11 +12,7 @@ import { ZOTERO_COPY } from "@/copy/features/zotero/zotero.ts";
 import type { Passage, PassageId } from "@/domain/features/passages/passage.ts";
 import type { Task } from "@/domain/features/passages/task.ts";
 import type { ZoteroReferenceSummary } from "@/domain/features/zotero/zotero-passage.ts";
-import type { outlineSummary } from "@/shared/rules/essays/outline.ts";
-import {
-  shownCount,
-  shownItems,
-} from "@/shared/rules/passages/passage-filters.ts";
+import type { outlineSummary } from "@/util/features/essays/outline.ts";
 
 // One of the quest's lists, with what it holds and where it opens.
 interface PassageSummary {

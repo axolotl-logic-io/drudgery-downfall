@@ -6,6 +6,7 @@ import { buttonAppearance } from "@/components/base/button-appearance.ts";
 import { Notice } from "@/components/base/form-message.tsx";
 import { ContinueForm } from "@/components/features/accounts/continue-form.tsx";
 import { SignInPanel } from "@/components/features/accounts/sign-in-panel.tsx";
+import { timeZoneChoices } from "@/components/features/accounts/time-zone.ts";
 import { GRIMOIRES_PATH, SIGN_IN_PATH } from "@/constants/shared/routes.ts";
 import { LINK_PAGE_COPY } from "@/copy/features/accounts/login.ts";
 import { INVITATION_LINK_COPY } from "@/copy/features/grimoires/grimoire-members.ts";
@@ -14,7 +15,6 @@ import { readSignInLink } from "@/server/features/accounts/sign-in-link-reads.ts
 import { readInvitationLink } from "@/server/features/grimoires/membership-reads.ts";
 import { systemNow } from "@/shared/clock.ts";
 import { localPath } from "@/shared/paths/local-path.ts";
-import { timeZoneChoices } from "@/shared/rules/accounts/time-zone.ts";
 
 // The token a link gives once; a repeated or missing one reads as empty,
 // which no link holds.

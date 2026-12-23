@@ -49,7 +49,7 @@ import {
   outlineBranch,
   outlineChildren,
   outlineSummary,
-} from "@/shared/rules/essays/outline.ts";
+} from "@/util/features/essays/outline.ts";
 import { grimoirePath } from "@/util/features/grimoires/grimoire-path.ts";
 
 interface Folio {

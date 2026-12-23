@@ -12,7 +12,7 @@ import {
   essayWordChanges,
   outlineNodes,
 } from "@/server/shared/db/tables/essays.ts";
-import { wordCount } from "@/shared/text/essays/prose.ts";
+import { wordCount } from "@/util/features/essays/prose.ts";
 import { requireTestCondition } from "../../support/test-condition.ts";
 import { readEssayOutline } from "../../support/test-database/page-reads-test-kit.ts";
 import { inTurn, savedParagraph, sharedEssay } from "./essay-test-kit.ts";

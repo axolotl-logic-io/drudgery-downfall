@@ -11,7 +11,7 @@ import {
   zoteroPassages,
   zoteroReferences,
 } from "@/server/shared/db/tables/zotero.ts";
-import { citationMarker } from "@/shared/text/essays/citation-marker.ts";
+import { citationMarker } from "@/util/features/essays/citation-marker.ts";
 import {
   lockGrimoire,
   writeOnceRemoved,

@@ -21,8 +21,8 @@ import { markZoteroReference } from "@/server/features/zotero/zotero-reference-w
 import { syncZoteroPassage } from "@/server/features/zotero/zotero-sync.ts";
 import { getDb } from "@/server/shared/db/client.ts";
 import { users } from "@/server/shared/db/tables/users.ts";
-import { citationMarker } from "@/shared/text/essays/citation-marker.ts";
-import { plainText } from "@/shared/text/zotero/works-cited.ts";
+import { citationMarker } from "@/util/features/essays/citation-marker.ts";
+import { plainText } from "@/util/features/zotero/entry-text.ts";
 import { requireTestCondition } from "../../support/test-condition.ts";
 import { readParagraphEditor } from "../../support/test-database/page-reads-test-kit.ts";
 import {

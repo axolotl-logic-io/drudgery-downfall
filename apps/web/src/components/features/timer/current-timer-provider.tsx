@@ -23,7 +23,7 @@ import { useTimerSounds } from "@/hooks/features/timer/use-timer-sounds.ts";
 import { useTimerSync } from "@/hooks/features/timer/use-timer-sync.ts";
 import { useNotification } from "@/hooks/shared/use-notification.ts";
 import { systemNowMs } from "@/shared/clock.ts";
-import { activeTimer } from "@/shared/rules/timer/sprints.ts";
+import { activeTimer } from "@/util/features/timer/sprints.ts";
 
 const TIMER_RESPONSE = z.object({ account: USER_ID, timer: CURRENT_TIMER });
 

@@ -21,8 +21,8 @@ import { quests } from "@/server/shared/db/tables/grimoires.ts";
 import { passages } from "@/server/shared/db/tables/passages.ts";
 import { users } from "@/server/shared/db/tables/users.ts";
 import { withAppErrors } from "@/server/shared/errors/to-app-error.ts";
-import { sprintStartMs, timerPhaseAt } from "@/shared/rules/timer/schedule.ts";
-import { isSameSchedule } from "@/shared/rules/timer/sprints.ts";
+import { sprintStartMs, timerPhaseAt } from "@/util/features/timer/schedule.ts";
+import { isSameSchedule } from "@/util/features/timer/sprints.ts";
 import { timerPath } from "@/util/features/timer/timer-path.ts";
 import { addDays, localDate, startOfDate } from "@/util/shared/local-date.ts";
 

@@ -17,6 +17,7 @@ import {
   USER_ID,
   type UserId,
 } from "@/domain/shared/ids.ts";
+import { displayName } from "@/server/features/accounts/display-name.ts";
 import {
   hashToken,
   TOKEN_FORMAT,
@@ -35,7 +36,6 @@ import {
 import { quests } from "@/server/shared/db/tables/grimoires.ts";
 import { users } from "@/server/shared/db/tables/users.ts";
 import { withAppErrors } from "@/server/shared/errors/to-app-error.ts";
-import { displayName } from "@/shared/rules/accounts/display-name.ts";
 
 // The inviter, joined beside the invitee when a query reads both.
 const inviters = alias(users, "inviters");

@@ -2,11 +2,11 @@ import { eq } from "drizzle-orm";
 import type { HomePinChange } from "@/domain/features/home/home-pins.ts";
 import type { UserId } from "@/domain/shared/ids.ts";
 import type { PinResult } from "@/domain/shared/pins.ts";
+import { homePins } from "@/server/features/home/home-pins.ts";
 import { expireOwnRead } from "@/server/shared/db/read-cache.ts";
 import { users } from "@/server/shared/db/tables/users.ts";
 import { writeTransaction } from "@/server/shared/db/write-transaction.ts";
-import { homePins } from "@/shared/rules/home/home-pins.ts";
-import { withPinChange } from "@/shared/rules/passages/passage-pin-layout.ts";
+import { withPinChange } from "@/util/features/passages/passage-pin-layout.ts";
 
 // Pins, unpins or moves a Home widget. The account's row lock keeps two
 // changes from saving over each other.

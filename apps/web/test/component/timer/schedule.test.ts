@@ -9,9 +9,11 @@ import {
   msUntilNextSecond,
   sprintStartMs,
   timerPhaseAt,
-} from "@/shared/rules/timer/schedule.ts";
-import { parseTimerSchedule } from "@/shared/text/timer/schedule.ts";
-import { timerPath } from "@/util/features/timer/timer-path.ts";
+} from "@/util/features/timer/schedule.ts";
+import {
+  parseTimerSchedule,
+  timerPath,
+} from "@/util/features/timer/timer-path.ts";
 
 const MS_PER_SECOND = 1000;
 const MS_PER_MINUTE = 60_000;

@@ -4,6 +4,7 @@
 
 import { z } from "zod";
 import type { WorksCitedEntry } from "@/domain/features/zotero/zotero.ts";
+import { entryFromBib } from "@/server/features/zotero/api/works-cited.ts";
 import {
   allPages,
   apiJson,
@@ -13,7 +14,7 @@ import {
   parsed,
   type ZoteroKey,
 } from "@/server/features/zotero/api/zotero-request.ts";
-import { entryFromBib, plainText } from "@/shared/text/zotero/works-cited.ts";
+import { plainText } from "@/util/features/zotero/entry-text.ts";
 
 // The Works Cited style: Zotero's name for MLA's CSL style.
 const STYLE = "modern-language-association";

@@ -21,7 +21,7 @@ import {
   changeGrimoireStatus,
   startGrimoire,
 } from "@/server/features/grimoires/grimoire-writes.ts";
-import { checkGrimoireName } from "@/shared/rules/grimoires/grimoire-name.ts";
+import { checkGrimoireName } from "@/util/features/grimoires/grimoire-name.ts";
 import { grimoirePath } from "@/util/features/grimoires/grimoire-path.ts";
 
 const START_REQUEST = z.object({

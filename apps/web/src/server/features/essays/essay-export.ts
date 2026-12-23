@@ -5,12 +5,12 @@ import type {
 } from "@/domain/features/essays/essay-export.ts";
 import type { NodeId, OutlineNode } from "@/domain/features/essays/outline.ts";
 import type { WorksCitedEntry } from "@/domain/features/zotero/zotero.ts";
+import { inWorksCitedOrder } from "@/server/features/zotero/api/works-cited.ts";
+import { CITATION_MARKER } from "@/util/features/essays/citation-marker.ts";
 import {
   outlineBranch,
   outlineChildren,
-} from "@/shared/rules/essays/outline.ts";
-import { CITATION_MARKER } from "@/shared/text/essays/citation-marker.ts";
-import { inWorksCitedOrder } from "@/shared/text/zotero/works-cited.ts";
+} from "@/util/features/essays/outline.ts";
 
 const SENTENCE_END = /[.!?]+["'’”»›)\]}]*$/u;
 

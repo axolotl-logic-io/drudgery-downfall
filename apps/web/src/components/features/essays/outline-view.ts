@@ -8,8 +8,8 @@ import {
   moveOutline,
   outlineBranch,
   outlineChildren,
-} from "@/shared/rules/essays/outline.ts";
-import { wordCount } from "@/shared/text/essays/prose.ts";
+} from "@/util/features/essays/outline.ts";
+import { wordCount } from "@/util/features/essays/prose.ts";
 
 // What the page says when the server refuses an outline change.
 const OUTLINE_PROBLEMS: Readonly<

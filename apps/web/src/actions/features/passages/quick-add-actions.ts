@@ -13,7 +13,7 @@ import { GRIMOIRE_ID } from "@/domain/shared/ids.ts";
 import { requireUser } from "@/server/features/accounts/current-user.ts";
 import { readActiveGrimoires } from "@/server/features/passages/passage-move-reads.ts";
 import { writePassageContents } from "@/server/features/passages/task-writes.ts";
-import { checkQuickAddText } from "@/shared/rules/passages/quick-add.ts";
+import { checkQuickAddText } from "@/util/features/passages/quick-add.ts";
 
 type QuickAddResult =
   | SavedPassageChange

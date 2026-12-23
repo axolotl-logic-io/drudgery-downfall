@@ -1,3 +1,7 @@
+import {
+  fromMillionths,
+  millionths,
+} from "@/components/features/tallies/amount.ts";
 import type { TaskId } from "@/domain/features/passages/task.ts";
 import type {
   Tally,
@@ -6,7 +10,6 @@ import type {
   TallyGrimoire,
 } from "@/domain/features/tallies/tally.ts";
 import type { LocalDate } from "@/domain/shared/local-date.ts";
-import { fromMillionths, millionths } from "@/shared/text/tallies/amount.ts";
 import { datesUpTo } from "@/util/shared/local-date.ts";
 
 // A tally as a change leaves it, worked out in the browser before the

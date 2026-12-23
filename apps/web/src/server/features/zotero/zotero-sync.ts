@@ -11,6 +11,7 @@ import type {
 import type { SyncProblem } from "@/domain/features/zotero/zotero.ts";
 import type { Clock } from "@/domain/shared/clock.ts";
 import type { GrimoireId, UserId } from "@/domain/shared/ids.ts";
+import { inWorksCitedOrder } from "@/server/features/zotero/api/works-cited.ts";
 import {
   readCollectionItems,
   readCollectionName,
@@ -41,7 +42,6 @@ import {
 import { finishZoteroSync } from "@/server/features/zotero/zotero-sync-writes.ts";
 import type { SyncedReference } from "@/server/features/zotero/zotero-synced-values.ts";
 import { systemNow } from "@/shared/clock.ts";
-import { inWorksCitedOrder } from "@/shared/text/zotero/works-cited.ts";
 
 // The connection with its key, once it is to the Zotero account given, if
 // one is: SyncStoppedError when there is none, or it is to another account

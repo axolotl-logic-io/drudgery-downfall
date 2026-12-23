@@ -36,8 +36,8 @@ import {
   type WordChange,
   wordWrites,
 } from "@/server/features/essays/essay-word-writes.ts";
-import { splitParagraphs } from "@/shared/text/essays/paragraph.ts";
-import { wordCount } from "@/shared/text/essays/prose.ts";
+import { splitParagraphs } from "@/server/features/essays/split-paragraphs.ts";
+import { wordCount } from "@/util/features/essays/prose.ts";
 
 function paragraphConflict(
   { citations, savedBy }: LockedEssay,

@@ -3,6 +3,7 @@ import type { JSX } from "react";
 import { Stack } from "@/components/base/stack.tsx";
 import { SettingsSection } from "@/components/features/accounts/settings-section.tsx";
 import { SignOutButtons } from "@/components/features/accounts/sign-out-buttons.tsx";
+import { timeZoneChoices } from "@/components/features/accounts/time-zone.ts";
 import { TimeZoneForm } from "@/components/features/accounts/time-zone-form.tsx";
 import { AppearanceChoices } from "@/components/features/appearance/appearance-choices.tsx";
 import { SoundChoices } from "@/components/features/sounds/sound-choices.tsx";
@@ -11,7 +12,6 @@ import { SETTINGS_COPY } from "@/copy/features/accounts/settings.ts";
 import { WORKSPACES_COPY } from "@/copy/features/accounts/workspaces.ts";
 import { SOUNDS_COPY } from "@/copy/features/sounds/sounds.ts";
 import { requireUser } from "@/server/features/accounts/current-user.ts";
-import { timeZoneChoices } from "@/shared/rules/accounts/time-zone.ts";
 
 const APPEARANCE_ID = "appearance";
 const SOUNDS_ID = "sounds";

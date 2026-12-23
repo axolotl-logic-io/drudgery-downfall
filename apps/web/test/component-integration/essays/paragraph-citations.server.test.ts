@@ -8,7 +8,7 @@ import {
   essayCitations,
   outlineNodes,
 } from "@/server/shared/db/tables/essays.ts";
-import { citationMarker } from "@/shared/text/essays/citation-marker.ts";
+import { citationMarker } from "@/util/features/essays/citation-marker.ts";
 import { requireTestCondition } from "../../support/test-condition.ts";
 import { readParagraphEditor } from "../../support/test-database/page-reads-test-kit.ts";
 import { essayWithReferences } from "./citation-test-kit.ts";

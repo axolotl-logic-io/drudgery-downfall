@@ -25,7 +25,6 @@ import { useTimerNow } from "@/hooks/features/timer/use-timer-now.ts";
 import { useTimerSounds } from "@/hooks/features/timer/use-timer-sounds.ts";
 import { systemNowMs } from "@/shared/clock.ts";
 import { formatRemaining } from "@/shared/format/countdown.ts";
-import { isSameSchedule } from "@/shared/rules/timer/sprints.ts";
 import {
   readAppliedTheme,
   subscribeToThemeChoice,
@@ -36,6 +35,7 @@ import {
   THEME_TIMER_FACES,
   type Theme,
 } from "@/shared/themes/themes.ts";
+import { isSameSchedule } from "@/util/features/timer/sprints.ts";
 
 // The ring's centre in the face's view. Each theme sets the ring's radius
 // and stroke in CSS; this radius is the contract's default.

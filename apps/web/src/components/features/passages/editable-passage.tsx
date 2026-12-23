@@ -15,6 +15,10 @@ import { PageWorkspace } from "@/components/base/page-workspace.tsx";
 import { ReorderableList } from "@/components/base/reorderable-list.tsx";
 import { ItemMoveDialog } from "@/components/features/passages/move-item-dialog.tsx";
 import { PassageCardTasks } from "@/components/features/passages/passage-card-tasks.tsx";
+import {
+  shownCount,
+  shownItems,
+} from "@/components/features/passages/passage-filters.ts";
 import { PassageHeader } from "@/components/features/passages/passage-heading.tsx";
 import { PassageSettings } from "@/components/features/passages/passage-settings.tsx";
 import type { PassageProps } from "@/components/features/passages/passage-view.ts";
@@ -26,10 +30,6 @@ import { usePassageChanges } from "@/hooks/features/passages/use-passage-changes
 import { useTaskRuns } from "@/hooks/features/passages/use-task-runs.ts";
 import { useTallyCards } from "@/hooks/features/tallies/use-tally-cards.ts";
 import type { ReorderZone } from "@/hooks/shared/use-reorder-group.ts";
-import {
-  shownCount,
-  shownItems,
-} from "@/shared/rules/passages/passage-filters.ts";
 
 import { PassageAdd, PassageTaskGroups } from "./passage-add.tsx";
 import { TaskRow } from "./task-row.tsx";

@@ -24,7 +24,7 @@ import { GRIMOIRE_OVERVIEW_COPY } from "@/copy/features/grimoires/grimoire-overv
 import { PASSAGES_COPY } from "@/copy/features/passages/passages.ts";
 import { ZOTERO_COPY } from "@/copy/features/zotero/zotero.ts";
 import type { ZoteroSetup } from "@/domain/features/zotero/zotero-setup.ts";
-import { plainText } from "@/shared/text/zotero/works-cited.ts";
+import { plainText } from "@/util/features/zotero/entry-text.ts";
 import { grimoireIdFixture } from "../../support/id-fixtures.ts";
 import { named } from "../../support/stable/named.ts";
 import {

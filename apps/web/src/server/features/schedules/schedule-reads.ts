@@ -1,16 +1,16 @@
 // The schedules of the passages in the user's Active grimoires, and the one
 // that colors the header now. Home shows today's with their tasks
-// (src/shared/rules/schedules/today-passages.ts).
+// (src/components/features/schedules/today-passages.ts).
 
 import type { ScheduleColor } from "@/domain/features/schedules/passage-schedule.ts";
 import type { UserId } from "@/domain/shared/ids.ts";
-import type { ScheduledPassage } from "@/server/features/schedules/scheduled-passages.ts";
-import { readShell } from "@/server/features/site/shell-reads.ts";
-import { systemNow } from "@/shared/clock.ts";
 import {
   isActiveAt,
   weekTimeIn,
-} from "@/shared/rules/schedules/schedule-hours.ts";
+} from "@/server/features/schedules/schedule-hours.ts";
+import type { ScheduledPassage } from "@/server/features/schedules/scheduled-passages.ts";
+import { readShell } from "@/server/features/site/shell-reads.ts";
+import { systemNow } from "@/shared/clock.ts";
 
 // The schedules of the passages in the user's Active grimoires, in the
 // order of their day, from the read that every page's header makes.

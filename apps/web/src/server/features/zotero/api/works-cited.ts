@@ -5,6 +5,7 @@ import type {
   EntryRun,
   WorksCitedEntry,
 } from "@/domain/features/zotero/zotero.ts";
+import { plainText } from "@/util/features/zotero/entry-text.ts";
 
 const TAG = /<(?<closing>\/?)(?<name>[a-z][a-z0-9]*)(?<attributes>[^>]*)>/giu;
 const ENTITY = /&(?<name>#x[\da-f]+|#\d+|[a-z]+);/giu;
@@ -134,11 +135,6 @@ function entryFromBib(html: string): WorksCitedEntry {
   return tidied(runs);
 }
 
-// The entry's text without its italics.
-function plainText(entry: readonly EntryRun[]): string {
-  return entry.map(({ text }) => text).join("");
-}
-
 const COLLATOR = new Intl.Collator("en", {
   sensitivity: "base",
   numeric: true,
@@ -173,12 +169,4 @@ function inWorksCitedOrder<
   return keyed.map(({ reference }) => reference);
 }
 
-// Whether the entry's text holds the search, ignoring case and the
-// search's surrounding spaces.
-function doesEntryMatch(entry: WorksCitedEntry, search: string): boolean {
-  return plainText(entry)
-    .toLocaleLowerCase()
-    .includes(search.trim().toLocaleLowerCase());
-}
-
-export { decoded, doesEntryMatch, entryFromBib, inWorksCitedOrder, plainText };
+export { decoded, entryFromBib, inWorksCitedOrder };

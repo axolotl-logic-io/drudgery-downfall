@@ -5,6 +5,12 @@ import { Button } from "@/components/base/button.tsx";
 import { TextField } from "@/components/base/field.tsx";
 import { Alert } from "@/components/base/form-message.tsx";
 import { Stack } from "@/components/base/stack.tsx";
+import {
+  CLOCK_TIME,
+  clockMinutes,
+  clockTime,
+} from "@/components/features/schedules/clock-time.ts";
+import { scheduleColor } from "@/components/features/schedules/passage-schedule.ts";
 import { SCHEDULE_COLORS } from "@/constants/features/schedules/schedules.ts";
 import { SCHEDULES_COPY as COPY } from "@/copy/features/schedules/schedules.ts";
 import {
@@ -13,12 +19,6 @@ import {
   type ScheduleColor,
   type ScheduleRequest,
 } from "@/domain/features/schedules/passage-schedule.ts";
-import { scheduleColor } from "@/shared/rules/schedules/passage-schedule.ts";
-import {
-  CLOCK_TIME,
-  clockMinutes,
-  clockTime,
-} from "@/shared/text/schedules/clock-time.ts";
 
 // A new schedule's hours until the user chooses others: 9:00 to 10:00 AM.
 const NEW_START = "09:00";

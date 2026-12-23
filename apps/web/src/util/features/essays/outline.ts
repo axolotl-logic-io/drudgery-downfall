@@ -3,7 +3,7 @@ import type {
   NodeId,
   OutlineNode,
 } from "@/domain/features/essays/outline.ts";
-import { wordCount } from "@/shared/text/essays/prose.ts";
+import { wordCount } from "@/util/features/essays/prose.ts";
 
 // Index the ordered outline by parent. Rows with an unreachable parent
 // (including descendants of a removed section) stay out of the outline.

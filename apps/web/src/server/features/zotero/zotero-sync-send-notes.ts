@@ -8,6 +8,10 @@
 // adding it twice.
 
 import {
+  noteFromHtml,
+  noteHtml,
+} from "@/server/features/zotero/api/note-text.ts";
+import {
   createNote,
   readNote,
   writeNote,
@@ -22,7 +26,6 @@ import {
   type WaitingNote,
 } from "@/server/features/zotero/zotero-sending.ts";
 import type { SentNote } from "@/server/features/zotero/zotero-sync-state.ts";
-import { noteFromHtml, noteHtml } from "@/shared/text/zotero/note-text.ts";
 
 // What the note's write answers, unless Zotero refused it for lack of
 // permission: then SyncStoppedError, without ending the connection, which

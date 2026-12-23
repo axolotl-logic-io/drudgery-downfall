@@ -6,7 +6,7 @@ import type {
 import {
   msUntilNextSecond,
   timerPhaseAt,
-} from "@/shared/rules/timer/schedule.ts";
+} from "@/util/features/timer/schedule.ts";
 
 interface TimerNow {
   readonly now: number;

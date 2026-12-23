@@ -9,10 +9,10 @@ import {
 } from "react";
 import { TextField } from "@/components/base/field.tsx";
 import { FieldHint } from "@/components/base/field-hint.tsx";
+import { paragraphGoal } from "@/components/features/essays/essay-goal.ts";
 import { MAX_ESSAY_WORD_GOAL } from "@/constants/features/essays/essays.ts";
 import { ESSAY_COPY } from "@/copy/features/essays/essay.ts";
 import { ESSAY_WORD_GOAL } from "@/domain/features/essays/essay-goal.ts";
-import { paragraphGoal } from "@/shared/rules/essays/essay-goal.ts";
 
 function EssayWordGoalField({
   goalRef,

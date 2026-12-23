@@ -5,6 +5,7 @@ import { eq, type SQL, sql } from "drizzle-orm";
 import type { WithSubquery } from "drizzle-orm/subquery";
 import { DEFAULT_TIME_ZONE } from "@/constants/features/accounts/accounts.ts";
 import { GRIMOIRE_ID, type UserId } from "@/domain/shared/ids.ts";
+import { checkUserName } from "@/server/features/accounts/user-name.ts";
 import { lifeParts } from "@/server/features/grimoires/grimoire-writes.ts";
 import type { Transaction } from "@/server/shared/db/client.ts";
 import {
@@ -14,7 +15,6 @@ import {
 import { expireReads } from "@/server/shared/db/read-cache.ts";
 import { users } from "@/server/shared/db/tables/users.ts";
 import { writeTransaction } from "@/server/shared/db/write-transaction.ts";
-import { checkUserName } from "@/shared/rules/accounts/user-name.ts";
 
 // The name and time zone given at sign-up.
 interface SignUpDetails {

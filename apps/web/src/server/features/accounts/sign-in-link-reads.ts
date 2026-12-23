@@ -19,7 +19,7 @@ interface SignInLink {
 }
 
 // The address in a link's stored value, as an account's is stored
-// (src/shared/text/accounts/email.ts), or null for a value of another form.
+// (src/server/features/accounts/email.ts), or null for a value of another form.
 const LINK_EMAIL: SQL = sql`case when ${verifications.value} is json object
   then lower(btrim(${verifications.value}::json ->> 'email')) end`;
 

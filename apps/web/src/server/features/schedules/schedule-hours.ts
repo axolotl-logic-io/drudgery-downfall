@@ -31,13 +31,9 @@ function weekTimeIn(moment: Date, timeZone: string): WeekTime {
   };
 }
 
-function isOnWeekday(hours: ScheduleHours, weekday: number): boolean {
-  return hours.days.includes(weekday);
-}
-
 function isActiveAt(hours: ScheduleHours, at: WeekTime): boolean {
   return (
-    isOnWeekday(hours, at.weekday) &&
+    hours.days.includes(at.weekday) &&
     hours.startMinute <= at.minute &&
     at.minute < hours.endMinute
   );
@@ -52,4 +48,4 @@ function byStartTime<Hours extends ScheduleHours>(
   );
 }
 
-export { byStartTime, isActiveAt, isOnWeekday, weekTimeIn };
+export { byStartTime, isActiveAt, weekTimeIn };

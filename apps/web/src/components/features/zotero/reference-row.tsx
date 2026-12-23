@@ -11,7 +11,7 @@ import type { PassageId } from "@/domain/features/passages/passage.ts";
 import type { ReferenceChange } from "@/domain/features/zotero/zotero.ts";
 import type { ZoteroReference } from "@/domain/features/zotero/zotero-passage.ts";
 import type { GrimoireId } from "@/domain/shared/ids.ts";
-import { plainText } from "@/shared/text/zotero/works-cited.ts";
+import { plainText } from "@/util/features/zotero/entry-text.ts";
 import { REFERENCE_ROW } from "./reference-classes.ts";
 import { ReferenceEntry } from "./reference-entry.tsx";
 import { isShownChecked } from "./reference-view.ts";

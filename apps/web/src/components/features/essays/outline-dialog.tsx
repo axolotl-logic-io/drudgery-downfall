@@ -17,7 +17,7 @@ import {
 import {
   outlineBranch,
   outlineChildren,
-} from "@/shared/rules/essays/outline.ts";
+} from "@/util/features/essays/outline.ts";
 
 import type { OutlineDialogMode } from "./outline-view.ts";
 

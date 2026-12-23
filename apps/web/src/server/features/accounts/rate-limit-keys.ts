@@ -3,10 +3,10 @@
 // only by the address's HMAC, keyed by SESSION_SECRET, so the table holds no
 // address.
 
+import { normalizeEmail } from "@/server/features/accounts/email.ts";
 import { hexadecimal } from "@/server/shared/crypto/hexadecimal.ts";
 import { hmacSha256 } from "@/server/shared/crypto/hmac.ts";
 import { readSessionSecret } from "@/server/shared/env.ts";
-import { normalizeEmail } from "@/shared/text/accounts/email.ts";
 
 // Sets the address HMAC apart from every other use of SESSION_SECRET.
 const ADDRESS_KEY_LABEL = "drudgery-downfall rate-limit address\n";

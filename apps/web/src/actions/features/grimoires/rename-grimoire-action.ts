@@ -9,7 +9,7 @@ import type { RenameState } from "@/domain/features/grimoires/rename-state.ts";
 import { GRIMOIRE_ID } from "@/domain/shared/ids.ts";
 import { requireUser } from "@/server/features/accounts/current-user.ts";
 import { renameGrimoire } from "@/server/features/grimoires/grimoire-writes.ts";
-import { checkGrimoireName } from "@/shared/rules/grimoires/grimoire-name.ts";
+import { checkGrimoireName } from "@/util/features/grimoires/grimoire-name.ts";
 
 const RENAME_FORM = z.object({ questId: GRIMOIRE_ID, name: z.string() });
 

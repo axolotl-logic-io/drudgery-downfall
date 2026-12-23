@@ -8,6 +8,7 @@ import { HomePins } from "@/components/features/home/home-pins.tsx";
 import { HomeSchedules } from "@/components/features/home/home-schedules.tsx";
 import type { HomeWidgetView } from "@/components/features/home/home-widget-view.ts";
 import { StreakTable } from "@/components/features/home/streak-table.tsx";
+import { todayPassages } from "@/components/features/schedules/today-passages.ts";
 import { HEALTH_COPY } from "@/copy/features/health/health.ts";
 import { HOME_COPY } from "@/copy/features/home/home.ts";
 import { CADENCE_COPY } from "@/copy/features/streaks/cadence.ts";
@@ -18,7 +19,6 @@ import { requireUser } from "@/server/features/accounts/current-user.ts";
 import { readActivityNow } from "@/server/features/health/health-reads.ts";
 import { readHome } from "@/server/features/home/home-reads.ts";
 import { readScheduledPassages } from "@/server/features/schedules/schedule-reads.ts";
-import { todayPassages } from "@/shared/rules/schedules/today-passages.ts";
 
 // One cadence's Home widget: its streak table and when its streaks start.
 function streaks(

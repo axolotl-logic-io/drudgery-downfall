@@ -11,7 +11,7 @@ import { essayCitations } from "@/server/shared/db/tables/essays.ts";
 import {
   CITATION_MARKER,
   citationMarker,
-} from "@/shared/text/essays/citation-marker.ts";
+} from "@/util/features/essays/citation-marker.ts";
 
 // A paragraph about to be saved.
 interface ParagraphDraft {

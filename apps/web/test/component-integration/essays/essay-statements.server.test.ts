@@ -18,7 +18,7 @@ import { changeOutline } from "@/server/features/essays/essay-writes.ts";
 import { saveParagraph } from "@/server/features/essays/paragraph-writes.ts";
 import { getDb } from "@/server/shared/db/client.ts";
 import { outlineNodes } from "@/server/shared/db/tables/essays.ts";
-import { citationMarker } from "@/shared/text/essays/citation-marker.ts";
+import { citationMarker } from "@/util/features/essays/citation-marker.ts";
 import { requireTestCondition } from "../../support/test-condition.ts";
 import { readEssayOutline } from "../../support/test-database/page-reads-test-kit.ts";
 import { statementsOf } from "../../support/test-database/statement-test-kit.ts";

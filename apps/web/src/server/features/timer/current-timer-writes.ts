@@ -10,7 +10,7 @@ import { accountTimers } from "@/server/shared/db/tables/account-timers.ts";
 import { users } from "@/server/shared/db/tables/users.ts";
 import { withAppErrors } from "@/server/shared/errors/to-app-error.ts";
 import { systemNowMs } from "@/shared/clock.ts";
-import { changeFollowedTimer } from "@/shared/rules/timer/sprints.ts";
+import { changeFollowedTimer } from "@/util/features/timer/sprints.ts";
 
 // Each round of simultaneous starts saves at least one of them, so this
 // many can happen at once before one fails.

@@ -7,9 +7,9 @@ import {
 } from "@/components/features/essays/export-formats.ts";
 import type { ExportCitation } from "@/domain/features/essays/essay-export.ts";
 import { NODE_ID, type OutlineNode } from "@/domain/features/essays/outline.ts";
-import { citationMarker } from "@/shared/text/essays/citation-marker.ts";
-import { flattenEssay } from "@/shared/text/essays/essay-export.ts";
-import { entryFromBib } from "@/shared/text/zotero/works-cited.ts";
+import { flattenEssay } from "@/server/features/essays/essay-export.ts";
+import { entryFromBib } from "@/server/features/zotero/api/works-cited.ts";
+import { citationMarker } from "@/util/features/essays/citation-marker.ts";
 
 function section(name: string, parentId: OutlineNode["parentId"]): OutlineNode {
   return {

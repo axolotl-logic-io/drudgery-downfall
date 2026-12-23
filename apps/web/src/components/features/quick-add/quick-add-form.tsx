@@ -29,7 +29,7 @@ import { useGrimoireAction } from "@/hooks/features/grimoires/use-grimoire-actio
 import { usePassageChangeAction } from "@/hooks/features/passages/use-passage-changes.ts";
 import { usePassageDestination } from "@/hooks/features/passages/use-passage-destination.ts";
 import { useNotification } from "@/hooks/shared/use-notification.ts";
-import { checkQuickAddText } from "@/shared/rules/passages/quick-add.ts";
+import { checkQuickAddText } from "@/util/features/passages/quick-add.ts";
 
 type SaveQuickAdd = (
   request: QuickAddRequest,

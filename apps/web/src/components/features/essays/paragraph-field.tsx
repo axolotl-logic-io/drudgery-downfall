@@ -14,9 +14,9 @@ import {
 } from "react";
 import { ESSAY_COPY as COPY } from "@/copy/features/essays/essay.ts";
 import type { Citation } from "@/domain/features/essays/citation.ts";
-import { citationMarker } from "@/shared/text/essays/citation-marker.ts";
-import { citationParts } from "@/shared/text/essays/paragraph.ts";
-import { wordCount } from "@/shared/text/essays/prose.ts";
+import { citationMarker } from "@/util/features/essays/citation-marker.ts";
+import { citationParts } from "@/util/features/essays/paragraph.ts";
+import { wordCount } from "@/util/features/essays/prose.ts";
 
 import {
   paragraphCaret,
