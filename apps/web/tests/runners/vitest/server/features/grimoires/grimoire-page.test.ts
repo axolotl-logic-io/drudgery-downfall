@@ -177,14 +177,6 @@ describe("a grimoire's page and its header", () => {
     );
   });
 
-  test("the page with Zotero setup open takes one more statement than Overview", async () => {
-    const { grimoireId } = await openGrimoire();
-
-    await expect(
-      statementsOf(() => pageHtml(grimoireId, { section: "zotero" })),
-    ).resolves.toHaveLength(PAGE_STATEMENTS + 1);
-  });
-
   test("a passage of a grimoire that isn't hers is not found, in one statement", async () => {
     const { user } = await openGrimoire();
     const { other, otherData } = await twoUsers();

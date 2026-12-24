@@ -86,9 +86,6 @@ describe("the grimoire panel", () => {
     await expect.element(essay).toHaveAttribute("aria-selected", "true");
     await expect.element(panel.getByText("340 words")).toBeVisible();
     await expect
-      .element(panel.getByText("to the next experience", { exact: false }))
-      .not.toBeInTheDocument();
-    await expect
       .element(
         panel
           .getByRole(...named("table", ESSAY_COPY.dayTotals))

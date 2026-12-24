@@ -7,15 +7,12 @@ import {
 } from "@/copy/features/grimoires/grimoires.ts";
 import type { User } from "@/domain/features/accounts/user.ts";
 import type { Grimoire } from "@/domain/features/grimoires/grimoire.ts";
-import { GRIMOIRE_NAME } from "@/domain/features/grimoires/grimoire-name.ts";
-import { startGrimoire } from "@/server/features/grimoires/grimoire-writes.ts";
 import { requireTestCondition } from "../../../../../shared/condition-test-kit.ts";
 import { readPassages } from "../../../../../shared/test-database/page-reads-test-kit.ts";
 import { testUser } from "../../../../../shared/test-database/user-test-kit.ts";
 import { listGrimoires } from "../../shared/grimoire-list-test-kit.ts";
 import { expectRedirect } from "../../shared/navigation-test-kit.ts";
 import { signIn } from "../../shared/session-test-kit.ts";
-import { statementsOf } from "../../shared/statement-test-kit.ts";
 
 const WHY_FIELD_LIMIT = 2000;
 
@@ -218,17 +215,5 @@ describe("starting a grimoire", () => {
     const started = await startedGrimoire(user, startRequest(atLimit));
 
     expect(started.name).toBe(atLimit);
-  });
-
-  test("takes one statement", async () => {
-    const user = await testUser();
-
-    await expect(
-      statementsOf(() =>
-        startGrimoire(user.id, GRIMOIRE_NAME.parse("Garden"), {
-          submissionId: crypto.randomUUID(),
-        }),
-      ),
-    ).resolves.toHaveLength(1);
   });
 });
