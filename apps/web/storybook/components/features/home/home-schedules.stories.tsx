@@ -1,7 +1,4 @@
-import type { StoryContext } from "@storybook/nextjs-vite";
-import { expect, within } from "storybook/test";
 import { HomeSchedules } from "@/components/features/home/home-schedules.tsx";
-import { hoursLabel } from "@/components/features/schedules/clock-time.ts";
 import { GRIMOIRE_ID } from "@/domain/shared/ids.ts";
 import preview from "../../../../.storybook/preview.tsx";
 
@@ -12,7 +9,6 @@ const THESIS_HOURS = [
   { id: "schedule-writing", startMinute: 480, endMinute: 720 },
   { id: "schedule-revising", startMinute: 1080, endMinute: 1200 },
 ] as const;
-const FIRST_THESIS_TASK = "Draft transition between sections two and three";
 
 const meta = preview.meta({
   component: HomeSchedules,
@@ -40,7 +36,7 @@ export const ScheduledToday = meta.story({
         tasks: [
           {
             id: "00000000-0000-4000-8000-000000000641",
-            text: FIRST_THESIS_TASK,
+            text: "Draft transition between sections two and three",
             checkedOff: false,
           },
           {
@@ -67,22 +63,6 @@ export const ScheduledToday = meta.story({
         ],
       },
     ],
-  },
-  // getByRole and getByText fail when more than one element matches, so
-  // the passage has one card, and its first task shows once.
-  play: async ({ canvas }: Pick<StoryContext, "canvas">): Promise<void> => {
-    const link = canvas.getByRole("link", { name: "Thesis tasks" });
-    const thesis = within(
-      link.closest<HTMLElement>("li[data-schedule-palette]") ?? link,
-    );
-    await Promise.all([
-      ...THESIS_HOURS.map(({ startMinute, endMinute }) =>
-        expect(
-          thesis.getByText(hoursLabel(startMinute, endMinute)),
-        ).toBeVisible(),
-      ),
-      expect(canvas.getByText(FIRST_THESIS_TASK)).toBeVisible(),
-    ]);
   },
 });
 

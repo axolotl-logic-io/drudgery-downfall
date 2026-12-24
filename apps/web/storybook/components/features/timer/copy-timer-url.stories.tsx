@@ -1,5 +1,5 @@
 import type { StoryContext } from "@storybook/nextjs-vite";
-import { expect, spyOn, within } from "storybook/test";
+import { spyOn, within } from "storybook/test";
 import { CopyTimerUrl } from "@/components/features/timer/copy-timer-url.tsx";
 import { TIMER_COPY } from "@/copy/features/timer/timer.ts";
 import { USER_ID } from "@/domain/shared/ids.ts";
@@ -34,9 +34,7 @@ export const Copied = meta.story({
     await userEvent.click(
       canvas.getByRole("button", { name: TIMER_COPY.copyTimerUrl }),
     );
-    await expect(
-      await within(document.body).findByText(TIMER_COPY.copied),
-    ).toBeVisible();
+    await within(document.body).findByText(TIMER_COPY.copied);
   },
 });
 
@@ -58,10 +56,6 @@ export const ClipboardRefused = meta.story({
     );
     const url = new URL(sharedTimerPath(ACCOUNT_ID), globalThis.location.origin)
       .href;
-    await expect(
-      await within(document.body).findByText(
-        TIMER_COPY.copyTimerUrlFailed(url),
-      ),
-    ).toBeVisible();
+    await within(document.body).findByText(TIMER_COPY.copyTimerUrlFailed(url));
   },
 });

@@ -1,4 +1,4 @@
-// `mise run //apps/web:db:reset [dev|server|system]`: drops the local
+// `mise run //apps/web:db:reset [dev|server|playwright]`: drops the local
 // database for that role, the development one by default, and makes it
 // afresh with the checkout's migrations and no rows. Refuses a test database
 // that a run is using. The test suites reset their own.
@@ -8,7 +8,8 @@ import { DatabaseInUseError, holdDatabase } from "./database-lock.ts";
 import { type DatabaseRole, localDatabase } from "./database-names.ts";
 import { resetDatabase } from "./local-databases.ts";
 
-const ROLE = z.enum(["dev", "server", "system"]).default("dev");
+const ROLES = ["dev", "server", "playwright"] as const;
+const ROLE = z.enum(ROLES).default("dev");
 
 async function resetRole(role: DatabaseRole): Promise<void> {
   const database = localDatabase(role);
@@ -38,6 +39,6 @@ if (parsed.success && rest.length === 0) {
     process.exitCode = 1;
   }
 } else {
-  console.error("Usage: mise run //apps/web:db:reset [dev|server|system]");
+  console.error(`Usage: mise run //apps/web:db:reset [${ROLES.join("|")}]`);
   process.exitCode = 2;
 }

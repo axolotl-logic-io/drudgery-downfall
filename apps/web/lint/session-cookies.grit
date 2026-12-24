@@ -5,5 +5,5 @@ or {
   `$_.addCookies`,
   `$_["addCookies"]`
 } as $member where {
-  register_diagnostic(span=$member, message="Set session cookies through the log-in kit in test/support/playwright/log-in.ts.")
+  register_diagnostic(span=$member, message="Set session cookies through the log-in kit in tests/runners/playwright/shared/log-in-test-kit.ts.")
 }

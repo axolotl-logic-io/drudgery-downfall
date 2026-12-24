@@ -2,7 +2,7 @@ import { EssayTools } from "@/components/features/essays/essay-tools.tsx";
 import type { EssayToolsView } from "@/domain/features/essays/essay-words.ts";
 import { PASSAGE_ID } from "@/domain/features/passages/passage.ts";
 import preview from "../../../../.storybook/preview.tsx";
-import { ADDRESS } from "../../../fixtures/essays.ts";
+import { ADDRESS } from "../../../shared/essays.ts";
 
 const TODAY = "2026-12-19";
 const ESSAY_ID = PASSAGE_ID.parse("22222222-2222-4222-8222-222222222702");

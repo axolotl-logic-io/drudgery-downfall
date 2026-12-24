@@ -10,7 +10,11 @@ import {
   type FightInProgress,
 } from "@/domain/features/fights/fight.ts";
 import preview from "../../../../.storybook/preview.tsx";
-import { GLUTTON, GNOME, TROGLODYTE } from "../../../fixtures/monsters.ts";
+import {
+  GLUTTON,
+  GNOME,
+  TROGLODYTE,
+} from "../../../../tests/shared/fight-view-test-kit.ts";
 
 const FIGHT: FightInProgress = {
   id: FIGHT_ID.parse("11111111-1111-4111-8111-111111111113"),

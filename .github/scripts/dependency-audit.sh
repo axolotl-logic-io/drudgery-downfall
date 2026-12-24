@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-report="${RUNNER_TEMP:?}/npm-audit.json"
+report="${RUNNER_TEMP:?}/dependency-audit.json"
 case "${1:-}" in
   scan)
     status=0
@@ -27,7 +27,7 @@ case "${1:-}" in
     {
       printf 'npm audit reported vulnerable dependencies on %s at %s.\n\n' "$GITHUB_REF_NAME" "$GITHUB_SHA"
       jq -r '.metadata.vulnerabilities | to_entries[] | "- \(.key): \(.value)"' "$report"
-      printf '\nDownload the npm-audit JSON artifact from the [workflow run](%s/%s/actions/runs/%s) for the advisories and affected packages.\n' "$GITHUB_SERVER_URL" "$GITHUB_REPOSITORY" "$GITHUB_RUN_ID"
+      printf '\nDownload the audit-dependencies artifact from the [workflow run](%s/%s/actions/runs/%s) for the advisories and affected packages.\n' "$GITHUB_SERVER_URL" "$GITHUB_REPOSITORY" "$GITHUB_RUN_ID"
     } > "$body"
     existing="$(gh issue list --state open --search "in:title \"$title\"" --json number,title |
       jq -r --arg title "$title" '[.[] | select(.title == $title)][0].number // empty')"

@@ -5,10 +5,17 @@ import { PanelTimer } from "@/components/features/timer/panel-timer.tsx";
 import { GRIMOIRE_ID, USER_ID } from "@/domain/shared/ids.ts";
 import { TimerContext } from "@/hooks/features/timer/use-account-timer.ts";
 import preview from "../../../../.storybook/preview.tsx";
-import { startTimer } from "../../../fixtures/timer.ts";
+import { playOpen } from "../../../shared/play-open.ts";
+import { startTimer } from "../../../shared/timer.ts";
 
 const GRIMOIRE = GRIMOIRE_ID.parse("00000000-0000-4000-8000-000000000591");
 const ACCOUNT = USER_ID.parse("00000000-0000-4000-8000-000000000592");
+
+const LABELS = {
+  label: "Grimoire panel",
+  expand: "Open grimoire panel",
+  collapse: "Close grimoire panel",
+};
 
 const meta = preview.meta({
   component: GrimoireSidePanel,
@@ -32,23 +39,19 @@ const meta = preview.meta({
     ),
   ],
   args: {
-    labels: {
-      label: "Grimoire panel",
-      expand: "Open grimoire panel",
-      collapse: "Close grimoire panel",
-    },
+    labels: LABELS,
     children: (
       <div className="rounded-box border border-line bg-field p-6">
         <h2 className="font-heading text-lg font-semibold">
           Grimoire workspace
         </h2>
         <p className="mt-2 text-sm text-muted">
-          Use the side panel trigger to open the grimoire sidebar with Essay,
-          Notes, and Timer tabs.
+          The side panel opens beside the grimoire's page.
         </p>
       </div>
     ),
   },
+  play: playOpen("complementary", LABELS.expand),
 });
 
 export const TabbedPanel = meta.story({

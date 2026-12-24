@@ -1,0 +1,164 @@
+// An essay's notes: where the focus goes once a note is removed, what each
+// change says, and Undo.
+
+import { describe, expect, test, vi } from "vitest";
+import { page, userEvent } from "vitest/browser";
+import { render } from "vitest-browser-react";
+import { saveEssayNoteAction } from "@/actions/features/essays/essay-actions.ts";
+import { EssayNotes } from "@/components/features/essays/essay-notes.tsx";
+import { ESSAY_COPY } from "@/copy/features/essays/essay.ts";
+import type { RemovedNote } from "@/domain/features/essays/essay-note.ts";
+import { PASSAGE_ID } from "@/domain/features/passages/passage.ts";
+import { GRIMOIRE_ID } from "@/domain/shared/ids.ts";
+import { named } from "../../../../../shared/stable/named.ts";
+import { holdAction } from "../../shared/hold-action-test-kit.ts";
+
+const COPY: typeof ESSAY_COPY.notes = ESSAY_COPY.notes;
+const ADDRESS = {
+  grimoireId: GRIMOIRE_ID.parse("22222222-2222-4222-8222-222222222501"),
+  essayId: PASSAGE_ID.parse("22222222-2222-4222-8222-222222222502"),
+};
+const NOTES = ["First", "Second", "Third"].map((text) => ({
+  id: text,
+  text,
+  createdAt: new Date("2026-11-18T12:00:00Z"),
+}));
+
+const UNDO: RemovedNote = {
+  id: crypto.randomUUID(),
+  text: "Second",
+  createdAt: "2026-11-18 12:00:00+00",
+  signature: "signed",
+};
+
+function notesView(texts: readonly string[]): React.JSX.Element {
+  return (
+    <EssayNotes
+      address={ADDRESS}
+      notes={NOTES.filter(({ text }) => texts.includes(text))}
+    />
+  );
+}
+
+function noteButton(
+  text: string,
+  name: (excerpt: string) => string,
+): ReturnType<typeof page.getByRole> {
+  return page
+    .getByRole("listitem")
+    .filter({ hasText: text })
+    .getByRole(...named("button", name(text)));
+}
+
+describe("an essay's notes", () => {
+  test.for([
+    {
+      of: ["First", "Second", "Third"],
+      removed: "Second",
+      where: "the next note",
+      target: noteButton("Third", COPY.editNote),
+    },
+    {
+      of: ["First", "Second"],
+      removed: "Second",
+      where: "the note before it, after the last",
+      target: noteButton("First", COPY.editNote),
+    },
+    {
+      of: ["First"],
+      removed: "First",
+      where: "Add a note, after the only one",
+      target: page.getByRole(...named("button", COPY.add)),
+    },
+  ])(
+    "removing a note by keyboard moves the focus to $where",
+    async ({ of, removed, target }) => {
+      const save = holdAction(vi.mocked(saveEssayNoteAction));
+      const view = await render(notesView(of));
+      const button = noteButton(removed, COPY.removeNote);
+      button.element().focus();
+      await userEvent.keyboard("{Enter}");
+      await save.called;
+
+      await expect.element(button).toBeDisabled();
+
+      await view.rerender(notesView(of.filter((text) => text !== removed)));
+      save.answer({ kind: "saved" });
+
+      await expect.element(target).toHaveFocus();
+    },
+  );
+
+  test("a refused removal says why and keeps the focus on its note", async () => {
+    const save = holdAction(vi.mocked(saveEssayNoteAction));
+    await render(notesView(["First", "Second"]));
+    noteButton("Second", COPY.removeNote).element().focus();
+    await userEvent.keyboard("{Enter}");
+    await save.called;
+    save.answer({ kind: "problem", text: COPY.unavailable });
+
+    await expect.element(page.getByText(COPY.unavailable)).toBeVisible();
+
+    const note = page.getByRole("listitem").filter({ hasText: "Second" });
+
+    await expect
+      .poll(() => note.element().contains(document.activeElement))
+      .toBe(true);
+  });
+
+  test("a removed note can be put back with Undo", async () => {
+    const save = holdAction(vi.mocked(saveEssayNoteAction));
+    const view = await render(notesView(["First", "Second"]));
+    await noteButton("Second", COPY.removeNote).click();
+    await save.called;
+    await view.rerender(notesView(["First"]));
+    save.answer({ kind: "saved", undo: UNDO });
+
+    await expect.element(page.getByText(COPY.removed)).toBeVisible();
+
+    const undo = page.getByRole(...named("button", ESSAY_COPY.undo));
+    const lost = holdAction(vi.mocked(saveEssayNoteAction));
+    await undo.click();
+
+    await expect(lost.called).resolves.toStrictEqual([
+      { ...ADDRESS, undo: UNDO },
+    ]);
+
+    await view.rerender(notesView(["First", "Second"]));
+    lost.answer({ kind: "saved" });
+
+    await expect.element(page.getByText(COPY.restored)).toBeVisible();
+    await expect.element(undo).not.toBeInTheDocument();
+  });
+
+  test("an Undo that gets no answer says so", async () => {
+    vi.mocked(saveEssayNoteAction)
+      .mockResolvedValueOnce({ kind: "saved", undo: UNDO })
+      .mockRejectedValueOnce(new TypeError("Failed to fetch"));
+    await render(notesView(["First"]));
+    await noteButton("First", COPY.removeNote).click();
+    await page.getByRole(...named("button", ESSAY_COPY.undo)).click();
+
+    await expect
+      .element(page.getByRole("alert"))
+      .toHaveTextContent(COPY.restoreFailed);
+  });
+
+  test("adding and editing a note say that it saved", async () => {
+    vi.mocked(saveEssayNoteAction).mockResolvedValue({ kind: "saved" });
+    await render(notesView(["First"]));
+    const field = page.getByRole(...named("textbox", COPY.field));
+    const save = page.getByRole(...named("button", COPY.save));
+    await page.getByRole(...named("button", COPY.add)).click();
+    await field.fill("Second");
+    await save.click();
+
+    await expect.element(page.getByText(COPY.added)).toBeVisible();
+
+    await noteButton("First", COPY.editNote).click();
+    await field.fill("First, checked");
+    await save.click();
+
+    await expect.element(page.getByText(COPY.saved)).toBeVisible();
+  });
+});

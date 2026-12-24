@@ -1,4 +1,4 @@
-// These commands run in the networked CI lane, where a cold runner can be slow.
+// These commands run in CI jobs that use the network, where a cold runner can be slow.
 const SCHEMA_CHECK_BUDGET = { name: "schema lint", timeout: 60_000 };
 const BRANCH_PROTECTION_BUDGET = { name: "branch protection", timeout: 60_000 };
 

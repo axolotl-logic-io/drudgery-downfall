@@ -7,7 +7,7 @@ import {
   OPEN_TASK,
   RECURRING_TASK,
   TASKS,
-} from "../../../fixtures/passages.ts";
+} from "../../../shared/passages.ts";
 
 const meta = preview.meta({
   component: TaskRow,

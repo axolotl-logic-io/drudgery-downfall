@@ -1,10 +1,11 @@
 # The local PostgreSQL test server. Every checkout on this machine shares its
-# server and system test databases (scripts/db/database-names.ts), and one run
-# at a time uses each (scripts/db/database-lock.ts).
+# server and Playwright test databases (scripts/db/database-names.ts), and one
+# run at a time uses each (scripts/db/database-lock.ts).
 # Test data is held in memory and disappears when the server stops.
+
 # The PostgreSQL version of the pinned image below, as server_version reports
-# it. Change it with the image: the local database scripts and the test
-# setup refuse a server on this port that reports another version.
+# it. Change it with the image: the local database scripts and the test setup
+# refuse a server on this port that reports another version.
 x-server-version: "17.11"
 name: drudgery-downfall-test-db
 services:
@@ -19,7 +20,8 @@ services:
       - /var/lib/postgresql/data
     ports:
       - "127.0.0.1:5433:5432"
-    # Every checkout's suites share this server. Each application pool is bounded.
+    # Every checkout's suites share this server. Each application pool is
+    # bounded.
     command: ["postgres", "-c", "max_connections=300"]
     healthcheck:
       test: ["CMD-SHELL", "pg_isready --username=postgres --dbname=main"]

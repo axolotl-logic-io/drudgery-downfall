@@ -8,8 +8,8 @@ import type { TimerSchedule } from "@/domain/features/timer/schedule.ts";
 import { USER_ID } from "@/domain/shared/ids.ts";
 import { TimerContext } from "@/hooks/features/timer/use-account-timer.ts";
 import preview from "../../../../.storybook/preview.tsx";
-import { ADDRESS } from "../../../fixtures/essays.ts";
-import { startTimer } from "../../../fixtures/timer.ts";
+import { ADDRESS } from "../../../shared/essays.ts";
+import { startTimer } from "../../../shared/timer.ts";
 
 const WORK_ELAPSED_MINUTES = 10;
 const ACCOUNT = USER_ID.parse("00000000-0000-4000-8000-000000000593");

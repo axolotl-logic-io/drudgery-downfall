@@ -121,8 +121,8 @@ interface SubprocessBudget {
   readonly timeout: number;
 }
 
-// Bind the subprocess deadline to the owning test or lane. Successful waits
-// always end on process output or exit.
+// Bind the subprocess deadline to the test or task that owns it. Successful
+// waits always end on process output or exit.
 function createSubprocesses({ name, timeout }: SubprocessBudget): Subprocesses {
   const budget = `"${name}" budget (${timeout} ms)`;
 

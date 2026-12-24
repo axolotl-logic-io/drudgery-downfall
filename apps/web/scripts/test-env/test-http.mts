@@ -16,7 +16,7 @@ async function listenForTests(server: Server): Promise<string> {
     await listening;
     const address = server.address();
     if (address === null || typeof address === "string") {
-      throw new Error("The test server did not open a local port");
+      throw new Error("The site did not open a local port");
     }
     return `http://${LOOPBACK}:${address.port}`;
   } catch (error) {

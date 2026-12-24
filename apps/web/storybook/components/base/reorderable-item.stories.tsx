@@ -1,7 +1,7 @@
 import type { ComponentType, JSX } from "react";
 import { ReorderableItem } from "@/components/base/reorderable-item.tsx";
 import preview from "../../../.storybook/preview.tsx";
-import { duringReorder } from "../../fixtures/reorder-frame.tsx";
+import { duringReorder } from "../../shared/reorder-frame.tsx";
 
 const ITEM = "Draft the abstract";
 const DRAGGED = "Book the reading room";

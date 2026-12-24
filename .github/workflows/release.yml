@@ -103,7 +103,7 @@ jobs:
         env:
           DATABASE_URL: ${{ secrets.PRODUCTION_DATABASE_URL }}
           PRODUCTION_DATABASE_ISOLATED: ${{ vars.PRODUCTION_DATABASE_ISOLATED }}
-        run: mise run release:migrate
+        run: mise run //apps/web:release:migrate
 
       - name: Go live
         id: promote
@@ -120,7 +120,7 @@ jobs:
         timeout-minutes: 5
         env:
           VERCEL_AUTOMATION_BYPASS_SECRET: ${{ secrets.VERCEL_AUTOMATION_BYPASS_SECRET }}
-        run: mise run release:smoke -- "https://$PRODUCTION_HOST"
+        run: mise run //apps/web:release:smoke -- "https://$PRODUCTION_HOST"
 
       # Open an issue for this commit, or comment on the one already open.
       - name: Report the failure

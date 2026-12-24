@@ -2,7 +2,7 @@ import type { StoryContext } from "@storybook/nextjs-vite";
 import type { JSX } from "react";
 import { NotificationProvider } from "@/components/features/site/notification.tsx";
 import preview from "../../../../.storybook/preview.tsx";
-import { NoticeButton } from "../../../fixtures/site-notice.tsx";
+import { NoticeButton } from "../../../shared/site-notice.tsx";
 
 const COPY_LABEL = "Copy link";
 const COPIED_NOTICE = "Link copied to the clipboard.";

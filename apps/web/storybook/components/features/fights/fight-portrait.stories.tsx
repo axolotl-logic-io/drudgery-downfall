@@ -2,7 +2,7 @@ import type { ComponentType, JSX } from "react";
 import { fn } from "storybook/test";
 import { FightPortrait } from "@/components/features/fights/fight-portrait.tsx";
 import preview from "../../../../.storybook/preview.tsx";
-import { GLUTTON } from "../../../fixtures/monsters.ts";
+import { GLUTTON } from "../../../../tests/shared/fight-view-test-kit.ts";
 
 // A card's height, which a portrait beside a stat sheet takes.
 function cardFrame(Story: ComponentType): JSX.Element {

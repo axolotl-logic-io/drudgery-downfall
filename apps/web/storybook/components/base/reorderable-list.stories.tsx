@@ -4,9 +4,9 @@ import { ReorderableItem } from "@/components/base/reorderable-item.tsx";
 import { ReorderableList } from "@/components/base/reorderable-list.tsx";
 import { TilePlacement } from "@/components/base/tile-placement.tsx";
 import preview from "../../../.storybook/preview.tsx";
-import { reorderBy } from "../../fixtures/reorder.ts";
-import { StoryState } from "../../fixtures/story-state.tsx";
-import { TASK_NAMES } from "../../fixtures/tasks.ts";
+import { reorderBy } from "../../shared/reorder.ts";
+import { StoryState } from "../../shared/story-state.tsx";
+import { TASK_NAMES } from "../../shared/tasks.ts";
 
 function rows(
   order: readonly string[],

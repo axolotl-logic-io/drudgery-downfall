@@ -1,7 +1,7 @@
 import type { NextConfig } from "next";
 import {
   isDevelopmentEnvironment,
-  isSystemTestBuild,
+  isPlaywrightBuild,
 } from "./src/server/shared/env.ts";
 import { securityHeaders } from "./src/server/shared/security-headers.ts";
 
@@ -72,12 +72,12 @@ const nextConfig: NextConfig = {
   },
 };
 
-// The build the system tests run against skips Next's type check, which the
+// The build the Playwright tests run against skips Next's type check, which the
 // required CI lint job runs (`mise run lint`: `next typegen`, then
 // `tsc --noEmit` over the same files and more), and writes no server source
 // maps, which `next start` doesn't read. What it serves is the production
 // build's.
-if (isSystemTestBuild()) {
+if (isPlaywrightBuild()) {
   nextConfig.typescript = { ignoreBuildErrors: true };
   nextConfig.experimental = {
     ...nextConfig.experimental,

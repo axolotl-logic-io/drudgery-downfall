@@ -10,7 +10,7 @@ import {
   SECTION_ID,
   SECTION_NODE,
   SUBSECTION_NODE,
-} from "../../../fixtures/essays.ts";
+} from "../../../shared/essays.ts";
 
 // The outline's own reordering, as the essay page gives it to its list.
 const OUTLINE_TREE = {

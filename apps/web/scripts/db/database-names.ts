@@ -6,8 +6,8 @@
 // import.meta either: Playwright loads its config as CommonJS.
 
 // What a database is for. The development database keeps its data; the
-// server and system test databases are emptied before each run.
-type DatabaseRole = "dev" | "server" | "system";
+// server and Playwright test databases are emptied before each run.
+type DatabaseRole = "dev" | "server" | "playwright";
 
 interface LocalDatabase {
   readonly name: string;
@@ -21,7 +21,7 @@ const TEST_SERVER = "127.0.0.1:5433";
 const MAX_NAME_LENGTH = 63;
 // The only names this module makes, so the only ones a reset may drop: a
 // role's database, or a scratch database beside it.
-const DATABASE_NAME = /^pb_(?:dev|server|system)(?:_[\da-z_]+)?$/u;
+const DATABASE_NAME = /^pb_(?:dev|server|playwright)(?:_[\da-z_]+)?$/u;
 
 function databaseOn(server: string, name: string): LocalDatabase {
   const url = new URL(`postgres://${server}/${name}`);

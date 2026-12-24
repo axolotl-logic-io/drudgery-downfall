@@ -1,4 +1,4 @@
-// The browser tests (*.browser.test.tsx) render with the site's stylesheet,
+// The browser tests render with the site's stylesheet,
 // Tailwind utilities included, as the root layout does.
 import { createElement, type ReactNode } from "react";
 import { beforeEach, vi } from "vitest";
@@ -74,7 +74,8 @@ vi.mock(
 // Home and grimoire panels read the same health and fight replay.
 vi.mock(
   import("@/server/features/health/health-reads.ts"),
-  () => import("./test/component-integration/health/health-reads-test-kit.ts"),
+  () =>
+    import("./tests/runners/vitest/browser/shared/health-reads-test-kit.ts"),
 );
 
 vi.mock(import("@/actions/features/fights/fight-actions.ts"), () => ({
@@ -106,8 +107,9 @@ function keepRunnerPageStill(): void {
 // The site's sound effects play muted, so a test that crosses a timer
 // period or earns experience makes no sound. Muted, a sound
 // still plays, or is refused, as it would be aloud, and listenForSounds
-// (test/support/sound-test-kit.ts) still hears it. This is a wrapper rather
-// than a spy so that restoring mocks between tests leaves it in place.
+// (tests/runners/vitest/browser/shared/sound-test-kit.ts) still hears it. This
+// is a wrapper rather than a spy so that restoring mocks between tests leaves
+// it in place.
 const mediaPlay: unknown = Object.getOwnPropertyDescriptor(
   HTMLMediaElement.prototype,
   "play",
@@ -204,7 +206,7 @@ vi.mock(import("@/server/features/grimoires/grimoire-search-reads.ts"), () => ({
 // row of its own.
 vi.mock(import("@/server/features/home/home-reads.ts"), async () => {
   const { EVERY_HOME_PIN } = await import(
-    "./test/support/home-pins-test-kit.ts"
+    "./tests/shared/home-pins-samples.ts"
   );
   return {
     readHome: vi.fn(() =>

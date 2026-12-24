@@ -1,0 +1,31 @@
+// Content stays still: a notice takes the room of the content it replaces, and what
+// follows the slot stays put as the notice comes and goes.
+
+import { describe, expect, test } from "vitest";
+import { page } from "vitest/browser";
+import { render } from "vitest-browser-react";
+import { boxOf, boxOfNow } from "../shared/stable/browser.ts";
+import { SlotPart } from "./notice-slot-test-kit.tsx";
+
+const SAVED = "Saved.";
+const AFTER_SLOT = "After the slot";
+
+function afterTop(): number {
+  return boxOfNow(page.getByText(AFTER_SLOT, { exact: true })).top;
+}
+
+describe("the notice slot", () => {
+  test("a notice taking the place of a form that closes moves nothing after it", async () => {
+    const screen = await render(
+      <SlotPart after={AFTER_SLOT} form={true} status={undefined} />,
+    );
+    const { top } = await boxOf(page.getByText(AFTER_SLOT, { exact: true }));
+
+    await screen.rerender(
+      <SlotPart after={AFTER_SLOT} form={false} status={SAVED} />,
+    );
+
+    await expect.element(page.getByRole("status")).toHaveTextContent(SAVED);
+    expect(afterTop()).toBe(top);
+  });
+});

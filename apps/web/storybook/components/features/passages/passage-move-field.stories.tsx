@@ -3,11 +3,7 @@ import { expect, screen } from "storybook/test";
 import { PassageMoveField } from "@/components/features/passages/passage-move-field.tsx";
 import { PASSAGES_COPY } from "@/copy/features/passages/passages.ts";
 import preview from "../../../../.storybook/preview.tsx";
-import {
-  MOVE_GRIMOIRES,
-  TASKS,
-  THESIS_ID,
-} from "../../../fixtures/passages.ts";
+import { MOVE_GRIMOIRES, TASKS, THESIS_ID } from "../../../shared/passages.ts";
 
 const TASK_COUNT = 3;
 

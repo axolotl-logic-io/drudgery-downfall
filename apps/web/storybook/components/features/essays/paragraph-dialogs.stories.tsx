@@ -1,7 +1,7 @@
 import { fn } from "storybook/test";
 import { ParagraphLeaveDialog } from "@/components/features/essays/paragraph-dialogs.tsx";
 import preview from "../../../../.storybook/preview.tsx";
-import { shouldReturnFocus } from "../../../fixtures/callbacks.ts";
+import { shouldReturnFocus } from "../../../shared/callbacks.ts";
 
 const meta = preview.meta({
   component: ParagraphLeaveDialog,

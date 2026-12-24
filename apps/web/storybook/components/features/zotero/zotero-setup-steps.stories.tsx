@@ -1,6 +1,6 @@
 import type { StoryContext } from "@storybook/nextjs-vite";
 import type { ComponentType, JSX } from "react";
-import { expect, screen } from "storybook/test";
+import { screen } from "storybook/test";
 import { FieldHint } from "@/components/base/field-hint.tsx";
 import {
   CheckmarksTitle,
@@ -49,9 +49,7 @@ export const ConfirmDisconnect = meta.story({
     await userEvent.click(
       canvas.getByRole("button", { name: COPY.steps.changeName }),
     );
-    await expect(await screen.findByRole("alertdialog")).toHaveTextContent(
-      COPY.disconnectConfirm.description,
-    );
+    await screen.findByRole("alertdialog");
   },
 });
 

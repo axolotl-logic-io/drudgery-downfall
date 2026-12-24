@@ -1,5 +1,5 @@
-// Counts the database statements of each labelled request to the system test
-// server (statement-report.mts). Only the test server loads this file.
+// Counts the database statements of each labelled request to the site
+// that Playwright tests (statement-report.mts). Only that site loads this file.
 
 // Next's storage modules need the globals that this one sets.
 import "next/dist/server/node-environment-baseline.js";

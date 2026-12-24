@@ -3,7 +3,11 @@ import { STREAKS_ID } from "@/components/features/streaks/streaks-id.ts";
 import { FIGHTS_COPY } from "@/copy/features/fights/fights.ts";
 import { FIGHT_ID } from "@/domain/features/fights/fight.ts";
 import preview from "../../../../.storybook/preview.tsx";
-import { GLUTTON, GNOME, TROGLODYTE } from "../../../fixtures/monsters.ts";
+import {
+  GLUTTON,
+  GNOME,
+  TROGLODYTE,
+} from "../../../../tests/shared/fight-view-test-kit.ts";
 
 const FIGHT = FIGHT_ID.parse("11111111-1111-4111-8111-111111111111");
 

@@ -1,0 +1,94 @@
+import { beforeEach, describe, expect, test, vi } from "vitest";
+import { continueSignInAction } from "@/actions/features/accounts/continue-sign-in-action.ts";
+import { setNameAction } from "@/actions/features/accounts/profile-actions.ts";
+import {
+  HOME_PATH,
+  PAGE_ADDRESS_HEADER,
+  SIGN_IN_PATH,
+} from "@/constants/shared/routes.ts";
+import {
+  currentUser,
+  requireUser,
+} from "@/server/features/accounts/current-user.ts";
+import { testData } from "../../../../../shared/test-database/data-test-kit.ts";
+import { testUser } from "../../../../../shared/test-database/user-test-kit.ts";
+import { formOf } from "../../shared/form-test-kit.ts";
+import { expectRedirect } from "../../shared/navigation-test-kit.ts";
+import { lapsed } from "../../shared/session-test-kit.ts";
+import { emailedLoginToken } from "../../shared/sign-in-link-test-kit.ts";
+
+const request = vi.hoisted(() => ({ headers: new Headers() }));
+// This replaces the setup file's mock, so it keeps the session kit's cookies.
+vi.mock(import("next/headers"), async (importOriginal) => {
+  const { sessionCookies } = await import("../../shared/session-test-kit.ts");
+  return {
+    ...(await importOriginal()),
+    cookies: sessionCookies,
+    headers: (): Promise<Headers> => Promise.resolve(request.headers),
+  };
+});
+
+// The request came for address, as the proxy tells it.
+function cameFor(address: string): void {
+  request.headers = new Headers({ [PAGE_ADDRESS_HEADER]: address });
+}
+
+describe("a page opened after the session ended", () => {
+  beforeEach(async () => {
+    await lapsed(await testUser());
+  });
+
+  test("leads to sign-in that comes back to it", async () => {
+    cameFor("/settings?token=secret");
+
+    await expect(
+      expectRedirect(() => requireUser(), SIGN_IN_PATH, { next: "/settings" }),
+    ).resolves.toBeUndefined();
+  });
+
+  test("sends a Server Action's page there too", async () => {
+    cameFor("/profile");
+
+    await expect(
+      expectRedirect(
+        () => setNameAction({ kind: "idle" }, formOf({ name: "Mabel" })),
+        SIGN_IN_PATH,
+        { next: "/profile" },
+      ),
+    ).resolves.toBeUndefined();
+  });
+
+  test("names no destination for an unsafe address", async () => {
+    cameFor("//evil.example");
+
+    await expect(
+      expectRedirect(() => requireUser(), SIGN_IN_PATH),
+    ).resolves.toBeUndefined();
+  });
+});
+
+describe("continuing from a sign-in link", () => {
+  test.for([
+    { destination: "no destination", fields: {} },
+    { destination: "an unsafe one", fields: { next: "//evil.example" } },
+  ])("opens Home when the form names $destination", async ({ fields }) => {
+    const user = await testUser();
+    const form = formOf({ ...fields, token: await emailedLoginToken(user) });
+    await expectRedirect(() => continueSignInAction(form), HOME_PATH);
+
+    expect((await currentUser())?.id).toBe(user.id);
+  });
+
+  test("opens the page the form names", async () => {
+    const user = await testUser();
+    const grimoire = await testData(user).grimoire();
+    const destination = `/grimoires/${grimoire.id}`;
+    const form = formOf({
+      token: await emailedLoginToken(user),
+      next: destination,
+    });
+    await expectRedirect(() => continueSignInAction(form), destination);
+
+    expect((await currentUser())?.id).toBe(user.id);
+  });
+});

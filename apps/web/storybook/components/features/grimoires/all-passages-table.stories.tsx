@@ -2,7 +2,7 @@ import { fn } from "storybook/test";
 import { Button } from "@/components/base/button.tsx";
 import { AllPassagesTable } from "@/components/features/grimoires/all-passages-table.tsx";
 import preview from "../../../../.storybook/preview.tsx";
-import { PASSAGES, PINS } from "../../../fixtures/grimoires.ts";
+import { PASSAGES, PINS } from "../../../shared/grimoires.ts";
 
 const pinPassage = fn();
 

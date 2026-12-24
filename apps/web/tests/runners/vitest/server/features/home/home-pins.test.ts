@@ -1,0 +1,82 @@
+import { describe, expect, test } from "vitest";
+import { changeHomePinAction } from "@/actions/features/home/home-pin-actions.ts";
+import { HOME_COPY } from "@/copy/features/home/home.ts";
+import { saveTimeZone } from "@/server/features/accounts/user-writes.ts";
+import { readActivityNow } from "@/server/features/health/health-reads.ts";
+import { changeHomePins } from "@/server/features/home/home-pin-writes.ts";
+import { pinRows } from "@/util/features/passages/passage-pin-layout.ts";
+import { readHomePins } from "../../shared/home-reads-test-kit.ts";
+import { doesWriteExpireRead } from "../../shared/read-cache-test-kit.ts";
+import { twoUsers } from "../../shared/two-users-test-kit.ts";
+
+describe("the pins on Home", () => {
+  test("nothing starts pinned", async () => {
+    const { her } = await twoUsers();
+
+    await expect(readHomePins(her.id)).resolves.toStrictEqual([]);
+  });
+
+  test("pins, unpins and moves only the user's own sections", async () => {
+    const { her, other } = await twoUsers();
+    function read(): ReturnType<typeof readHomePins> {
+      return readHomePins(her.id);
+    }
+
+    await expect(
+      doesWriteExpireRead(read, () =>
+        changeHomePinAction({ kind: "pin", id: "vitals", pinned: true }),
+      ),
+    ).resolves.toBe(true);
+    await expect(
+      changeHomePinAction({ kind: "pin", id: "activities", pinned: true }),
+    ).resolves.toStrictEqual({ kind: "saved" });
+    await expect(
+      changeHomePins(her.id, { kind: "pin", id: "vitals", pinned: true }),
+    ).resolves.toBe("unchanged");
+    await expect(
+      changeHomePinAction({ kind: "pin", id: "vitals", pinned: false }),
+    ).resolves.toStrictEqual({ kind: "saved" });
+    await expect(
+      changeHomePinAction({ kind: "pin", id: "daily", pinned: true }),
+    ).resolves.toStrictEqual({ kind: "saved" });
+    await expect(
+      changeHomePinAction({
+        kind: "move",
+        id: "daily",
+        target: "activities",
+        edge: "above",
+      }),
+    ).resolves.toStrictEqual({ kind: "saved" });
+
+    expect(pinRows(await read())).toStrictEqual([["daily"], ["activities"]]);
+    await expect(readHomePins(other.id)).resolves.toStrictEqual([]);
+  });
+
+  test("a change leaves the user's other reads kept, and a change to the account expires the pins", async () => {
+    const { her } = await twoUsers();
+
+    await expect(
+      doesWriteExpireRead(
+        () => readActivityNow(her.id),
+        () =>
+          changeHomePins(her.id, { kind: "pin", id: "vitals", pinned: true }),
+      ),
+    ).resolves.toBe(false);
+    await expect(
+      doesWriteExpireRead(
+        () => readHomePins(her.id),
+        () => saveTimeZone(her.id, "Asia/Tokyo"),
+      ),
+    ).resolves.toBe(true);
+    expect(pinRows(await readHomePins(her.id))).toStrictEqual([["vitals"]]);
+  });
+
+  test("a change that names no section of Home is refused", async () => {
+    const { her } = await twoUsers();
+
+    await expect(
+      changeHomePinAction({ kind: "pin", id: "attic", pinned: true }),
+    ).resolves.toStrictEqual({ kind: "problem", text: HOME_COPY.pinFailed });
+    await expect(readHomePins(her.id)).resolves.toStrictEqual([]);
+  });
+});

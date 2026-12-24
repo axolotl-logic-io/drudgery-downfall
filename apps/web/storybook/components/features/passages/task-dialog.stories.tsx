@@ -2,7 +2,7 @@ import { createRef } from "react";
 import { fn } from "storybook/test";
 import { TaskDialog } from "@/components/features/passages/task-dialog.tsx";
 import preview from "../../../../.storybook/preview.tsx";
-import { TASK_PASSAGE_TASKS, TASKS } from "../../../fixtures/passages.ts";
+import { TASK_PASSAGE_TASKS, TASKS } from "../../../shared/passages.ts";
 
 const save = fn((): Promise<boolean> => Promise.resolve(true));
 const setOpen = fn();

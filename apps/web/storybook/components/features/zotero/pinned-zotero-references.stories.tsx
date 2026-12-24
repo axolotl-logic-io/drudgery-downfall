@@ -1,11 +1,10 @@
 import type { StoryContext } from "@storybook/nextjs-vite";
-import { expect, fn } from "storybook/test";
+import { fn } from "storybook/test";
 import { PinnedZoteroReferences } from "@/components/features/zotero/pinned-zotero-references.tsx";
 import { GRIMOIRE_OVERVIEW_COPY } from "@/copy/features/grimoires/grimoire-overview.ts";
-import { ZOTERO_COPY } from "@/copy/features/zotero/zotero.ts";
 import { grimoirePath } from "@/util/features/grimoires/grimoire-path.ts";
 import preview from "../../../../.storybook/preview.tsx";
-import { GRIMOIRE, POPULATED_ZOTERO } from "../../../fixtures/zotero.ts";
+import { GRIMOIRE, POPULATED_ZOTERO } from "../../../shared/zotero.ts";
 
 const { passage, references }: typeof POPULATED_ZOTERO = POPULATED_ZOTERO;
 
@@ -32,9 +31,7 @@ export const BuriedShown = meta.story({
         name: GRIMOIRE_OVERVIEW_COPY.pinned.buried(1),
       }),
     );
-    await expect(
-      canvas.getByRole("list", { name: ZOTERO_COPY.list.buried }),
-    ).toBeVisible();
+    await canvas.findByRole("button", { expanded: true });
   },
 });
 

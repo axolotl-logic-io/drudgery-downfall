@@ -1,6 +1,4 @@
-// System and acceptance tests share a built site and test database.
-// Playwright helper tests exercise intercepted pages. Every suite runs in
-// Chromium only.
+// The specs share a built site and test database, and run in Chromium only.
 import { availableParallelism } from "node:os";
 import {
   defineConfig,
@@ -8,7 +6,6 @@ import {
   type PlaywrightTestConfig,
   type ReporterDescription,
 } from "@playwright/test";
-import { processSetting } from "../../scripts/node-environment.ts";
 import {
   applySuiteEnvironment,
   playwrightRunId,
@@ -20,34 +17,10 @@ import {
   isContinuousIntegration,
   readEmailFromAddress,
 } from "./src/server/shared/env.ts";
-import { SYSTEM_TEST_TIMEOUT_MS } from "./test/support/test-timeouts.mts";
+import { PLAYWRIGHT_TIMEOUT_MS } from "./tests/shared/test-timeouts.mts";
 
 const CPUS_PER_WORKER = 2;
 const SERVER_START_TIMEOUT_MS = 180_000;
-const SYSTEM_SPECS = "system/**/*.spec.ts";
-const ACCEPTANCE_SPECS = "acceptance/**/*.spec.ts";
-const selection = processSetting("playwrightSuite");
-
-function testFiles(): string[] {
-  switch (selection) {
-    case "system":
-      return [SYSTEM_SPECS];
-    case "acceptance":
-      return [ACCEPTANCE_SPECS];
-    case "system-integration":
-      return ["system-integration/**/*.spec.ts"];
-    case "playwright-helpers":
-      return ["component-integration/stable/*.spec.ts"];
-    case "built-site":
-    case undefined:
-      return [SYSTEM_SPECS, ACCEPTANCE_SPECS];
-    default:
-      throw new Error(`Unknown Playwright suite: ${selection}`);
-  }
-}
-
-const isHelperRun = selection === "playwright-helpers";
-const isLiveServiceRun = selection === "system-integration";
 // Playwright clears test output before starting web servers and replaces
 // HTML output when writing the report. Both directories belong to this run.
 const runId = playwrightRunId();
@@ -83,18 +56,16 @@ function runSettings(): RunSettings {
   return LOCAL_RUN;
 }
 
-// The runner, its workers and the web server all use the system suite's
+// The runner, its workers and the web server all use the Playwright suite's
 // database and email outbox.
-if (!isHelperRun) {
-  applySuiteEnvironment("system", runId);
-}
+applySuiteEnvironment("playwright", runId);
 
 const run = runSettings();
 
 // Playwright captures both values before launching its workers. Node reads
 // the extra CA file when each worker starts.
 const OWN_SERVER_LISTENING =
-  /DRUDGERY_DOWNFALL_SYSTEM_TEST_ORIGIN=(?<drudgery_downfall_system_test_origin>https:\/\/localhost:\d+) NODE_EXTRA_CA_CERTS=(?<node_extra_ca_certs>[^\n]+)\n/u;
+  /DRUDGERY_DOWNFALL_PLAYWRIGHT_ORIGIN=(?<drudgery_downfall_playwright_origin>https:\/\/localhost:\d+) NODE_EXTRA_CA_CERTS=(?<node_extra_ca_certs>[^\n]+)\n/u;
 const FAKE_ZOTERO_LISTENING =
   /ZOTERO_API_ORIGIN=(?<zotero_api_origin>\S+) ZOTERO_OAUTH_ORIGIN=(?<zotero_oauth_origin>\S+)/u;
 function testWebServers(): NonNullable<PlaywrightTestConfig["webServer"]> {
@@ -103,7 +74,7 @@ function testWebServers(): NonNullable<PlaywrightTestConfig["webServer"]> {
     readEmailFromAddress(),
   );
   const site = {
-    command: "bash scripts/test-env/start-system-server.sh",
+    command: "bash scripts/test-env/start-playwright-site.sh",
     wait: { stdout: OWN_SERVER_LISTENING },
     stdout: "pipe",
     stderr: "pipe",
@@ -111,17 +82,14 @@ function testWebServers(): NonNullable<PlaywrightTestConfig["webServer"]> {
     timeout: SERVER_START_TIMEOUT_MS,
     env: serverEmailEnvironment,
   } as const;
-  if (isLiveServiceRun) {
-    return [site];
-  }
   return [
-    // The fake Zotero (test/support/zotero/fake-zotero.ts) starts first.
+    // The fake Zotero (tests/shared/zotero/fake-zotero.ts) starts first.
     // Playwright copies its origin from the line it prints into
     // ZOTERO_API_ORIGIN and ZOTERO_OAUTH_ORIGIN, which the site's server
     // below and the tests then read.
     {
       command:
-        "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON test/support/zotero/serve-fake-zotero.ts",
+        "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON tests/shared/zotero/serve-fake-zotero.ts",
       wait: { stdout: FAKE_ZOTERO_LISTENING },
       stdout: "pipe",
       stderr: "pipe",
@@ -133,23 +101,8 @@ function testWebServers(): NonNullable<PlaywrightTestConfig["webServer"]> {
   ];
 }
 
-function suiteBaseUrl(): string | undefined {
-  if (isHelperRun) {
-    return "https://playwright-helpers.test";
-  }
-  return playwrightSiteOrigin();
-}
-
-function suiteWebServers(): NonNullable<PlaywrightTestConfig["webServer"]> {
-  if (isHelperRun) {
-    return [];
-  }
-  return testWebServers();
-}
-
 export default defineConfig({
-  testDir: "./test",
-  testMatch: testFiles(),
+  testDir: "./tests/runners/playwright",
   outputDir: `${runDirectory}/results`,
   fullyParallel: true,
   forbidOnly: run.forbidOnly,
@@ -160,15 +113,15 @@ export default defineConfig({
   // Playwright resolves percentages against all OS CPUs. Size the pool
   // against the CPUs this process can use.
   workers: Math.max(1, Math.floor(availableParallelism() / CPUS_PER_WORKER)),
-  timeout: SYSTEM_TEST_TIMEOUT_MS,
+  timeout: PLAYWRIGHT_TIMEOUT_MS,
   // A web-first assertion can use the rest of the test's budget.
-  expect: { timeout: SYSTEM_TEST_TIMEOUT_MS },
+  expect: { timeout: PLAYWRIGHT_TIMEOUT_MS },
   use: {
-    baseURL: suiteBaseUrl(),
+    baseURL: playwrightSiteOrigin(),
     extraHTTPHeaders: testRequestHeaders(runId),
     // Every run keeps a failing test's trace, in its run's results.
     trace: "retain-on-failure",
   },
   projects: [{ name: "chromium", use: { ...devices["Desktop Chrome"] } }],
-  webServer: suiteWebServers(),
+  webServer: testWebServers(),
 });

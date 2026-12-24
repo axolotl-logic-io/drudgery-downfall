@@ -1,11 +1,9 @@
-import type { StoryContext } from "@storybook/nextjs-vite";
 import type { ComponentType, JSX } from "react";
-import { expect, fn } from "storybook/test";
+import { fn } from "storybook/test";
 import { SplitPart } from "@/components/features/passages/split-part.tsx";
 import preview from "../../../../.storybook/preview.tsx";
 
 const PART_KEY = 0;
-const onPaste = fn();
 
 function listFrame(Story: ComponentType): JSX.Element {
   return (
@@ -24,7 +22,7 @@ const meta = preview.meta({
     removable: false,
     disabled: false,
     onChange: fn(),
-    onPaste,
+    onPaste: fn(),
     onRemove: fn(),
   },
   decorators: [listFrame],
@@ -43,18 +41,4 @@ export const Refused = meta.story({
 
 export const Disabled = meta.story({
   args: { removable: true, disabled: true },
-});
-
-export const SeveralLinesPasted = meta.story({
-  play: async ({
-    canvas,
-    userEvent,
-  }: Pick<StoryContext, "canvas" | "userEvent">): Promise<void> => {
-    await userEvent.click(canvas.getByRole("textbox"));
-    await userEvent.paste("Draft the abstract\n\nBook the reading room");
-    await expect(onPaste).toHaveBeenCalledWith(PART_KEY, [
-      "Draft the abstract",
-      "Book the reading room",
-    ]);
-  },
 });

@@ -2,9 +2,9 @@ import { grimoireOverviewBreadcrumb } from "@/components/features/grimoires/grim
 import { TrailBand } from "@/components/features/site/trail-band.tsx";
 import type { Grimoire } from "@/domain/features/grimoires/grimoire.ts";
 import preview from "../../../../.storybook/preview.tsx";
-import { CREATED_AT } from "../../../fixtures/grimoire-entries.ts";
-import { headerFrame } from "../../../fixtures/header-frame.tsx";
-import { THESIS_ID } from "../../../fixtures/passages.ts";
+import { CREATED_AT } from "../../../shared/grimoire-entries.ts";
+import { headerFrame } from "../../../shared/header-frame.tsx";
+import { THESIS_ID } from "../../../shared/passages.ts";
 
 const THESIS: Grimoire = {
   id: THESIS_ID,

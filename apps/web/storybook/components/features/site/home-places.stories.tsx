@@ -1,7 +1,7 @@
 import type { ComponentType, JSX } from "react";
 import { HomePlaces } from "@/components/features/site/home-places.tsx";
 import preview from "../../../../.storybook/preview.tsx";
-import { headerFrame } from "../../../fixtures/header-frame.tsx";
+import { headerFrame } from "../../../shared/header-frame.tsx";
 
 // A narrow header, where the links shrink and drop their icons.
 function narrowFrame(Story: ComponentType): JSX.Element {

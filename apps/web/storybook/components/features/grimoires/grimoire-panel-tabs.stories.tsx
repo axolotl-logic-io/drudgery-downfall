@@ -6,7 +6,7 @@ import { TIMER_COPY } from "@/copy/features/timer/timer.ts";
 import { GRIMOIRE_ID, USER_ID } from "@/domain/shared/ids.ts";
 import { TimerContext } from "@/hooks/features/timer/use-account-timer.ts";
 import preview from "../../../../.storybook/preview.tsx";
-import { startTimer } from "../../../fixtures/timer.ts";
+import { startTimer } from "../../../shared/timer.ts";
 
 const GRIMOIRE = GRIMOIRE_ID.parse("00000000-0000-4000-8000-000000000593");
 const ACCOUNT = USER_ID.parse("00000000-0000-4000-8000-000000000594");

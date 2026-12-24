@@ -2,7 +2,7 @@ import { fn } from "storybook/test";
 import { ParagraphConflictPanel } from "@/components/features/essays/paragraph-conflict.tsx";
 import type { ParagraphConflict } from "@/domain/features/essays/paragraph.ts";
 import preview from "../../../../.storybook/preview.tsx";
-import { CURRENT_PARAGRAPH } from "../../../fixtures/essays.ts";
+import { CURRENT_PARAGRAPH } from "../../../shared/essays.ts";
 
 const CONFLICT: ParagraphConflict = {
   kind: "conflict",

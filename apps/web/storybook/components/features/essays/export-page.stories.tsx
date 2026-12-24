@@ -1,6 +1,6 @@
 import { ExportPage } from "@/components/features/essays/export-page.tsx";
 import preview from "../../../../.storybook/preview.tsx";
-import { POPULATED_ESSAY } from "../../../fixtures/essay-export.ts";
+import { POPULATED_ESSAY } from "../../../shared/essay-export.ts";
 
 const meta = preview.meta({
   component: ExportPage,

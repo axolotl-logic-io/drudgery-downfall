@@ -2,7 +2,7 @@ name: Dependency audit
 
 on:
   schedule:
-    - cron: '23 10 * * *'
+    - cron: "23 10 * * *"
   push:
     branches: [main]
     paths: [package-lock.json]
@@ -18,8 +18,8 @@ env:
   MISE_TRUSTED_CONFIG_PATHS: ${{ github.workspace }}
 
 jobs:
-  npm-audit:
-    name: npm-audit
+  audit-dependencies:
+    name: audit-dependencies
     runs-on: ubuntu-latest
     timeout-minutes: 10
     permissions:
@@ -40,8 +40,8 @@ jobs:
         if: always() && steps.audit.outcome != 'skipped'
         uses: actions/upload-artifact@330a01c490aca151604b8cf639adc76d48f6c5d4 # v5.0.0
         with:
-          name: npm-audit
-          path: ${{ runner.temp }}/npm-audit.json
+          name: audit-dependencies
+          path: ${{ runner.temp }}/dependency-audit.json
           retention-days: 30
           overwrite: true
       - name: File advisories

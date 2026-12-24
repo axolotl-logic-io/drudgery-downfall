@@ -6,8 +6,8 @@ import {
   CITATION,
   CURRENT_PARAGRAPH,
   INTRO_PARAGRAPH,
-} from "../../../fixtures/essays.ts";
-import { StoryState } from "../../../fixtures/story-state.tsx";
+} from "../../../shared/essays.ts";
+import { StoryState } from "../../../shared/story-state.tsx";
 
 const ACTIONS = { onCaret: fn(), onCitation: fn() };
 

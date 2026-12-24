@@ -30,12 +30,13 @@ description = "Build every app"
 run = "mise run '//apps/...:build'"
 
 [tasks.lint]
-description = "Check automation, dependencies, repository scripts, workspace manifests, and every app"
+description = "Check automation, dependencies, repository scripts and tests, workspace manifests, and every app"
 depends = ["lint:workflows", "lint:shell"]
 run = [
   "npm query --workspace @drudgery-downfall/react-doctor-tool --expect-result-count=0 ':scope > :not([name=\"react-doctor\"][version=\"0.9.23\"][license=\"SEE LICENSE IN LICENSE\"])'",
-  "biome check --error-on-warnings scripts lint .vscode biome.jsonc vitest.config.mts tsconfig.json package.json apps/*/package.json tools/react-doctor/package.json",
+  "biome check --error-on-warnings scripts lint tests .vscode biome.jsonc vitest.config.mts tsconfig.json package.json apps/*/package.json tools/react-doctor/package.json",
   "mise run '//apps/...:lint'",
+  "tsc --noEmit",
 ]
 
 [tasks."lint:workflows"]
@@ -64,31 +65,53 @@ run = "npm audit --package-lock-only --omit=dev --audit-level=high"
 [tasks.format]
 description = "Format the repository scripts, workspace manifests, and every app's files with Biome"
 run = [
-  "biome format --write scripts lint .vscode biome.jsonc vitest.config.mts tsconfig.json package.json apps/*/package.json tools/react-doctor/package.json",
+  "biome format --write scripts lint tests .vscode biome.jsonc vitest.config.mts tsconfig.json package.json apps/*/package.json tools/react-doctor/package.json",
   "mise run '//apps/...:format'",
 ]
 
+# Each test task is named for its runner, as every app's are.
+
 [tasks.test]
-description = "Run the workflow script tests and the default test suites for all apps"
-depends = ["test:workflows"]
-run = "mise run '//apps/...:test'"
-
-[tasks."test:e2e"]
-description = "Run the end-to-end Playwright suites for all apps"
-run = "mise run '//apps/...:test:e2e'"
-
-[tasks."test:scripts"]
-description = "Test the workflow scripts and every app's scripts"
-depends = ["test:workflows"]
-run = "mise run '//apps/...:test:scripts'"
-
-[tasks."test:workflows"]
-description = "Test the GitHub workflow scripts"
-run = [
-  "bash .github/scripts/applied-migrations.test.sh",
-  "bash .github/scripts/vercel-promote.test.sh",
-  "bash .github/scripts/deployment-workflows.test.sh",
+description = "Run every test that doesn't need a built site"
+depends = [
+  "test:shell",
+  "test:vitest",
+  "test:storybook",
 ]
+
+[tasks."test:shell"]
+description = "Test the ops and GitHub workflow shell scripts"
+run = 'for test in tests/runners/shell/*.test.sh; do bash "$test" || exit 1; done'
+
+[tasks."test:vitest"]
+description = "Run the repository's and every app's Vitest tests"
+depends = ["test:vitest:node", "test:vitest:server", "test:vitest:browser"]
+
+[tasks."test:vitest:node"]
+description = "Run the repository's and every app's Node tests"
+run = [
+  "vitest run --project root-node --reporter=default",
+  "mise run '//apps/...:test:vitest:node'",
+]
+
+[tasks."test:vitest:server"]
+description = "Run the repository's and every app's tests against the server test database"
+run = [
+  "vitest run --project root-server --reporter=default",
+  "mise run '//apps/...:test:vitest:server'",
+]
+
+[tasks."test:vitest:browser"]
+description = "Run every app's browser tests"
+run = "mise run '//apps/...:test:vitest:browser'"
+
+[tasks."test:storybook"]
+description = "Render every app's Storybook stories as tests"
+run = "mise run '//apps/...:test:storybook'"
+
+[tasks."test:playwright"]
+description = "Run every app's Playwright tests against its built site"
+run = "mise run '//apps/...:test:playwright'"
 
 [tasks.sign-in-link]
 description = "Print a sign-in link to the development site for EMAIL, or the developer account, making the account if it's missing"
@@ -106,7 +129,7 @@ description = "Pull one environment's variables to a private file outside the ch
 usage = '''
 arg "[environment]" help="production, preview or development"
 '''
-run = 'bash scripts/ops/pull-env.sh "$usage_environment"'
+run = 'bash scripts/ops/env.sh "$usage_environment"'
 
 [tasks."ops:query"]
 description = "Run one read-only SQL statement against an environment's database, and print the rows as JSON"

@@ -2,7 +2,7 @@ import { fn } from "storybook/test";
 import { ParagraphDock } from "@/components/features/essays/paragraph-dock.tsx";
 import type { ParagraphContext } from "@/hooks/features/essays/use-paragraph-context.ts";
 import preview from "../../../../.storybook/preview.tsx";
-import { INTRO_PARAGRAPH, NEXT_PARAGRAPH } from "../../../fixtures/essays.ts";
+import { INTRO_PARAGRAPH, NEXT_PARAGRAPH } from "../../../shared/essays.ts";
 
 const CONTEXT: ParagraphContext = {
   previous: INTRO_PARAGRAPH,

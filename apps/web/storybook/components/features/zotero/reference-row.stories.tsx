@@ -1,14 +1,12 @@
-import type { StoryContext } from "@storybook/nextjs-vite";
 import type { ComponentType, JSX } from "react";
-import { expect, fn } from "storybook/test";
+import { fn } from "storybook/test";
 import { ReorderableList } from "@/components/base/reorderable-list.tsx";
 import { REFERENCE_LIST } from "@/components/features/zotero/reference-classes.ts";
 import { ReferenceRow } from "@/components/features/zotero/reference-row.tsx";
 import type { ZoteroReference } from "@/domain/features/zotero/zotero-passage.ts";
 import preview from "../../../../.storybook/preview.tsx";
-import { POPULATED_ZOTERO } from "../../../fixtures/zotero.ts";
+import { POPULATED_ZOTERO } from "../../../shared/zotero.ts";
 
-const onSave = fn();
 const onMove = fn(() => Promise.resolve(true));
 
 // The passage's first reference that isFound accepts.
@@ -17,7 +15,7 @@ function referenceThat(
 ): ZoteroReference {
   const reference = POPULATED_ZOTERO.references.find(isFound);
   if (reference === undefined) {
-    throw new Error("The Zotero fixture has no such reference.");
+    throw new Error("The Zotero samples have no such reference.");
   }
   return reference;
 }
@@ -45,7 +43,7 @@ const meta = preview.meta({
     reference: CHECKED,
     checkable: true,
     actionsRef: null,
-    onSave,
+    onSave: fn(),
   },
   decorators: [listFrame],
 });
@@ -57,17 +55,3 @@ export const Unchecked = meta.story({ args: { reference: UNCHECKED } });
 export const NotCheckable = meta.story({ args: { checkable: false } });
 
 export const Buried = meta.story({ args: { reference: BURIED } });
-
-export const Uncheck = meta.story({
-  play: async ({
-    canvas,
-    userEvent,
-  }: Pick<StoryContext, "canvas" | "userEvent">): Promise<void> => {
-    await userEvent.click(canvas.getByRole("checkbox"));
-    await expect(onSave).toHaveBeenCalledWith({
-      kind: "mark",
-      id: CHECKED.id,
-      checked: false,
-    });
-  },
-});

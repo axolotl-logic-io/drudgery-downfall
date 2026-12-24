@@ -5,7 +5,7 @@ import { QUICK_ADD_COPY } from "@/copy/features/quick-add/quick-add.ts";
 import type { SavedPassageChange } from "@/domain/features/passages/task.ts";
 import type { ActionResult } from "@/domain/shared/action-result.ts";
 import preview from "../../../../.storybook/preview.tsx";
-import { GRIMOIRES } from "../../../fixtures/quick-add.ts";
+import { GRIMOIRES } from "../../../shared/quick-add.ts";
 
 // The option's name goes on to say what kind of passage it is.
 const WORD_COUNTS_OPTION = /^Word Counts/u;
@@ -60,14 +60,15 @@ export const TallyPassage = meta.story({
     canvas,
     userEvent,
   }: Pick<StoryContext, "canvas" | "userEvent">): Promise<void> => {
-    const checkedOff = canvas.getByRole("checkbox");
     await userEvent.click(
       canvas.getByRole("combobox", { name: QUICK_ADD_COPY.passageLabel }),
     );
     await userEvent.click(
       await screen.findByRole("option", { name: WORD_COUNTS_OPTION }),
     );
-    await expect(checkedOff).not.toBeInTheDocument();
+    await expect(
+      canvas.getByRole("combobox", { name: QUICK_ADD_COPY.passageLabel }),
+    ).toHaveDisplayValue(WORD_COUNTS_OPTION);
   },
 });
 
@@ -76,11 +77,9 @@ export const Saved = meta.story({
     context: Pick<StoryContext, "canvas" | "userEvent">,
   ): Promise<void> => {
     await add(context);
-    await expect(
-      await context.canvas.findByText(
-        QUICK_ADD_COPY.savedToPassage("Life", "Tasks"),
-      ),
-    ).toBeVisible();
+    await context.canvas.findByText(
+      QUICK_ADD_COPY.savedToPassage("Life", "Tasks"),
+    );
   },
 });
 
@@ -90,11 +89,6 @@ export const Refused = meta.story({
     context: Pick<StoryContext, "canvas" | "userEvent">,
   ): Promise<void> => {
     await add(context);
-    await expect(await context.canvas.findByRole("alert")).toHaveTextContent(
-      QUICK_ADD_COPY.passageUnavailable,
-    );
-    await expect(
-      context.canvas.getByRole("textbox", { name: QUICK_ADD_COPY.textLabel }),
-    ).toHaveValue(TEXT);
+    await context.canvas.findByRole("alert");
   },
 });

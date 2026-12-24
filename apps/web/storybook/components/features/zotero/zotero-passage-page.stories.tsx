@@ -4,7 +4,7 @@ import {
   GRIMOIRE,
   POPULATED_ZOTERO,
   SYNCED_AT,
-} from "../../../fixtures/zotero.ts";
+} from "../../../shared/zotero.ts";
 
 const meta = preview.meta({
   component: ZoteroPassagePage,

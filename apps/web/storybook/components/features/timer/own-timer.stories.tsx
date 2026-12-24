@@ -3,7 +3,7 @@ import { OwnTimer } from "@/components/features/timer/own-timer.tsx";
 import { USER_ID } from "@/domain/shared/ids.ts";
 import { TimerContext } from "@/hooks/features/timer/use-account-timer.ts";
 import preview from "../../../../.storybook/preview.tsx";
-import { SHARED_TIMER_SCHEDULE, startTimer } from "../../../fixtures/timer.ts";
+import { SHARED_TIMER_SCHEDULE, startTimer } from "../../../shared/timer.ts";
 
 const ACCOUNT_ID = USER_ID.parse("00000000-0000-4000-8000-000000000813");
 

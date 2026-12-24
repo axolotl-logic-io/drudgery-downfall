@@ -3,7 +3,8 @@ import { QuickAdd } from "@/components/features/quick-add/quick-add.tsx";
 import type { QuickAddGrimoires } from "@/domain/features/quick-add/quick-add.ts";
 import type { ActionResult } from "@/domain/shared/action-result.ts";
 import preview from "../../../../.storybook/preview.tsx";
-import { GRIMOIRES } from "../../../fixtures/quick-add.ts";
+import { playOpen } from "../../../shared/play-open.ts";
+import { GRIMOIRES } from "../../../shared/quick-add.ts";
 
 function saveQuickAdd(): Promise<{ readonly kind: "saved" }> {
   return Promise.resolve({ kind: "saved" });
@@ -22,6 +23,7 @@ const meta = preview.meta({
   args: {
     saveAction: fn(saveQuickAdd),
   },
+  play: playOpen("dialog"),
 });
 
 export const ActiveGrimoires = meta.story({
