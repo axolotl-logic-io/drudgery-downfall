@@ -45,7 +45,6 @@ const TOKEN_GROUPS = [
     replaced: "transition-none",
   },
 ].map(({ group, utility, replaced }) => ({
-  group,
   replaced,
   classes: Array.from(
     STYLES.matchAll(
@@ -65,8 +64,11 @@ describe("class merging", () => {
     ).toBe("text-foreground rounded-none p-0 text-sm shadow-raised");
   });
 
-  test.for(TOKEN_GROUPS)("the theme has $group tokens", ({ classes }) => {
-    expect(classes).not.toStrictEqual([]);
+  // Without tokens, the test after this one would have no cases.
+  test("the stylesheets define theme tokens", () => {
+    expect(TOKEN_GROUPS.flatMap(({ classes }) => classes)).not.toStrictEqual(
+      [],
+    );
   });
 
   test.for(

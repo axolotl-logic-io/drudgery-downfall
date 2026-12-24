@@ -36,7 +36,6 @@ describe("the proxy's matcher", () => {
 
     for (const path of [
       "/",
-      "/profile",
       "/settings",
       "/sw.js",
       "/iconsettings",

@@ -23,6 +23,4 @@ export const Tight = meta.story({ args: { gap: 1 } });
 
 export const Loose = meta.story({ args: { gap: 6 } });
 
-export const Centered = meta.story({ args: { align: "center" } });
-
 export const Start = meta.story({ args: { align: "start" } });

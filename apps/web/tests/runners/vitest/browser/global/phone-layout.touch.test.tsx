@@ -81,10 +81,8 @@ vi.mock(
     continueSignInAction: vi.fn(),
   }),
 );
-vi.mock(import("@/actions/features/accounts/profile-actions.ts"), () => ({
-  setNameAction: vi.fn(),
-}));
 vi.mock(import("@/actions/features/accounts/settings-actions.ts"), () => ({
+  setNameAction: vi.fn(),
   setTimeZoneAction: vi.fn(),
   signOutAction: vi.fn(),
   signOutEverywhereAction: vi.fn(),

@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, test, vi } from "vitest";
 import { continueSignInAction } from "@/actions/features/accounts/continue-sign-in-action.ts";
-import { setNameAction } from "@/actions/features/accounts/profile-actions.ts";
+import { setNameAction } from "@/actions/features/accounts/settings-actions.ts";
 import {
   HOME_PATH,
   PAGE_ADDRESS_HEADER,
@@ -47,13 +47,13 @@ describe("a page opened after the session ended", () => {
   });
 
   test("sends a Server Action's page there too", async () => {
-    cameFor("/profile");
+    cameFor("/settings");
 
     await expect(
       expectRedirect(
         () => setNameAction({ kind: "idle" }, formOf({ name: "Mabel" })),
         SIGN_IN_PATH,
-        { next: "/profile" },
+        { next: "/settings" },
       ),
     ).resolves.toBeUndefined();
   });

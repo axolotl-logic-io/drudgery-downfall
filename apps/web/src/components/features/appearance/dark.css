@@ -43,7 +43,6 @@
       );
 
       --label-tracking: 0.06em;
-      --numeral-font: var(--heading-font);
       --initial-font: var(--typeface-cormorant-garamond);
       --control-radius: 2px;
     }

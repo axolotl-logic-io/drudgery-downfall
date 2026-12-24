@@ -115,7 +115,7 @@ function replayActivity(
     activity: {
       health: player.health,
       experience,
-      bestiary: bestiaryOf(slayings, experience.circle, timeZone),
+      bestiary: bestiaryOf(slayings, experience.circle),
       fight: inProgress.at(-1),
       fightResult: player.latest?.result,
       atStake: inProgress.flatMap((fight) => atStakeTonight(fight, facts)),

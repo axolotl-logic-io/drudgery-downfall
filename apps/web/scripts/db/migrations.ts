@@ -93,4 +93,4 @@ async function applyMigrations(
   }
 }
 
-export { applyMigrations, MIGRATIONS_FOLDER, migrationState };
+export { applyMigrations, migrationState };

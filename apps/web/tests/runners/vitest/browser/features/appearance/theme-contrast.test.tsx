@@ -64,9 +64,7 @@ const PAIRS: readonly Pair[] = [
   ...pairs("line", TEXT_SURFACES, BOUNDARY_CONTRAST),
   ...pairs("focus", TEXT_SURFACES, BOUNDARY_CONTRAST),
   ...pairs("label-ink", ["background", "field", "surface"], TEXT_CONTRAST),
-  ...pairs("ring-ink", ["ring-disc"], TEXT_CONTRAST),
-  ...pairs("experience-ink", ["ring-disc"], BOUNDARY_CONTRAST),
-  // Seals and experience labels use gold text on header ink.
+  // Seals use gold text on header ink.
   ...pairs("header-gold", ["header-ink"], TEXT_CONTRAST),
   // A monster's art is a mask painted in monster-ink over its portrait, a
   // graphic rather than text, so it needs the boundary ratio at the glow
@@ -95,8 +93,6 @@ const COLOR_TOKENS: readonly string[] = [
   "card-paper",
   "label-ink",
   "rubric",
-  "ring-ink",
-  "ring-disc",
   "monster-portrait-glow",
   "monster-portrait-surface",
 ];

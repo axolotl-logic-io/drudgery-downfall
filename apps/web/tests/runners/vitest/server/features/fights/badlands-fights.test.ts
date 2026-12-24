@@ -83,7 +83,7 @@ describe("a fight in the Badlands", () => {
     const slain = await readActivityNow(owner.id);
 
     expect(slain.fightResult?.outcome).toBe("slaying");
-    expect(slain.experience.slayingExperience).toBe(GLUTTON.hitPoints);
+    expect(slain.experience.counts.slaying).toBe(1);
     await expect(
       changeFight(owner.id, {
         kind: "start",
@@ -95,7 +95,7 @@ describe("a fight in the Badlands", () => {
     const { fight, experience, health } = await readActivityNow(owner.id);
 
     expect(fight?.monster.id).toBe(GNOME.id);
-    expect(experience.slayingExperience).toBe(0);
+    expect(experience.counts.slaying).toBe(0);
     expect(experience.experience).toBe(
       slain.experience.experience -
         EVENT_KIND_WEIGHTS["checking-off"] -

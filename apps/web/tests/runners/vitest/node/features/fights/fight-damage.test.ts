@@ -103,8 +103,7 @@ describe("check-off damage replay", () => {
     const card = fightView(restored);
 
     expect(card.result).toBeUndefined();
-    expect(restored.bestiary.total).toBe(0);
-    expect(restored.experience.slayingExperience).toBe(0);
+    expect(restored.experience.counts.slaying).toBe(0);
   });
 
   test("a one-off check-off before the fight cannot hit", () => {
@@ -235,6 +234,6 @@ describe("stat sheet replay", () => {
     });
 
     expect(activity.fight).toBeUndefined();
-    expect(activity.experience.slayingExperience).toBe(monster.hitPoints);
+    expect(activity.experience.experience).toBe(monster.hitPoints);
   });
 });

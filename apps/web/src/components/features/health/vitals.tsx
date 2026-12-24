@@ -1,6 +1,6 @@
 import type { JSX } from "react";
 import { Icon } from "@/components/base/icon.tsx";
-import { CircleProgress } from "@/components/features/experience/experience-card.tsx";
+import { CircleProgress } from "@/components/features/experience/circle-progress.tsx";
 import { HealthMeter } from "@/components/features/health/health-meter.tsx";
 import {
   VitalLabel,
@@ -40,7 +40,7 @@ function Vitals({
         <Icon name="sparkle" tone="experience" />
         {HEALTH_COPY.circle(experience.circle)}
       </VitalLabel>
-      <CircleProgress experience={experience} compact={true} />
+      <CircleProgress experience={experience} />
       <VitalValue>
         <strong className="text-experience">
           {formatCount(experience.experience)}

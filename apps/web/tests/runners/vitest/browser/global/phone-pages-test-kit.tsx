@@ -13,7 +13,6 @@ import CreditsPage from "@/app/credits/page.tsx";
 import SignInLinkPage from "@/app/login/link/page.tsx";
 import SignInPage from "@/app/login/page.tsx";
 import HomePage from "@/app/page.tsx";
-import ProfilePage from "@/app/profile/page.tsx";
 import SettingsPage from "@/app/settings/page.tsx";
 import SignUpPage from "@/app/signup/page.tsx";
 import FixedTimerPage from "@/app/timer/[work]/[break]/[start]/page.tsx";
@@ -38,7 +37,7 @@ import {
   signedInPage,
   signedOut,
 } from "../shared/phone-page-parts-test-kit.tsx";
-import { STREAK_GRIMOIRE } from "../shared/streak-grimoire-samples.ts";
+import { FERN, STREAK_GRIMOIRE } from "../shared/streak-grimoire-samples.ts";
 import { GRIMOIRE_PHONE_PAGES } from "./phone-grimoire-pages-test-kit.tsx";
 
 // A sign-in link's token, in the shape links have.
@@ -70,6 +69,12 @@ const PHONE_PAGES: readonly PhonePage[] = [
                 ...STREAK_GRIMOIRE.grimoire,
                 name: LONG_GRIMOIRE_NAME,
               },
+            },
+          ],
+          oneOffs: [
+            {
+              ...FERN,
+              grimoire: { ...FERN.grimoire, name: LONG_GRIMOIRE_NAME },
             },
           ],
           snoozes: [],
@@ -134,11 +139,6 @@ const PHONE_PAGES: readonly PhonePage[] = [
         .getByRole(...named("timer", TIMER_COPY.remainingLabel))
         .findElement();
     },
-  },
-  {
-    name: "the Profile page",
-    path: ["profile"],
-    render: signedInPage(noData, ProfilePage),
   },
   {
     name: "the Settings page",

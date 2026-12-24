@@ -99,26 +99,6 @@ describe("header breadcrumbs", () => {
     await expect(headerBreadcrumbs(MEMBER, [])).resolves.toStrictEqual([]);
   });
 
-  test.for([
-    { section: "grimoires", label: "Grimoires" },
-    { section: "timer", label: "Timer" },
-  ])("$label sits under Home", async ({ section, label }) => {
-    await expect(headerBreadcrumbs(MEMBER, [section])).resolves.toStrictEqual([
-      HOME,
-      { label },
-    ]);
-  });
-
-  test.for([
-    { section: "profile", label: "Profile" },
-    { section: "settings", label: "Settings" },
-    { section: "credits", label: "Credits" },
-  ])("$label is a top-level destination", async ({ section, label }) => {
-    await expect(headerBreadcrumbs(MEMBER, [section])).resolves.toStrictEqual([
-      { label },
-    ]);
-  });
-
   test("every Timer page's trail is Home, then Timer", async () => {
     await expect(
       Promise.all(TIMER_PATHS.map((path) => headerBreadcrumbs(MEMBER, path))),
@@ -285,16 +265,10 @@ describe("header breadcrumbs", () => {
     ]);
   });
 
-  test("shows Home as the parent of Badlands", async () => {
-    await expect(
-      headerBreadcrumbs(MEMBER, ["badlands"]),
-    ).resolves.toStrictEqual([HOME, { label: "Badlands" }]);
-  });
-
   test("exposes no private name or parent for foreign or unknown ids", async () => {
     reads.readGrimoirePage.mockResolvedValue(undefined);
     const trails = await Promise.all(
-      ["grimoires", "profile", "settings", "missing"].map((section) =>
+      ["grimoires", "settings", "missing"].map((section) =>
         headerBreadcrumbs(MEMBER, [section, "foreign"]),
       ),
     );

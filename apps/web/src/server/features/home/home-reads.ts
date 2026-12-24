@@ -1,14 +1,19 @@
 // What Home shows beyond the read that every page's header makes: the user's
-// pinned widgets, the streaks of their recurring tasks, the ones they snoozed
-// and where a new one can go. One statement reads it all.
+// pinned widgets, the streaks of their recurring tasks and where a new one can
+// go, their other unfinished tasks, and the tasks they snoozed. One statement
+// reads it all.
 import { eq, min, sql } from "drizzle-orm";
 import { QueryBuilder } from "drizzle-orm/pg-core";
 import type { HomePin } from "@/domain/features/home/home-pins.ts";
-import type { InboxTaskAddress } from "@/domain/features/inbox/inbox-task.ts";
+import type {
+  InboxTaskAddress,
+  OneOffTask,
+} from "@/domain/features/inbox/inbox-task.ts";
 import type { StreakGrimoire } from "@/domain/features/streaks/streak-grimoire.ts";
 import type { StreakTaskPassages } from "@/domain/features/streaks/streak-task-passages.ts";
 import type { GrimoireId, UserId } from "@/domain/shared/ids.ts";
 import { homePins } from "@/server/features/home/home-pins.ts";
+import { ONE_OFFS_COLUMN } from "@/server/features/inbox/one-off-reads.ts";
 import { snoozesColumn } from "@/server/features/inbox/snooze-reads.ts";
 import {
   lastAddedColumn,
@@ -37,6 +42,8 @@ interface Home {
   // The user's pinned Home widgets, in order.
   readonly pins: readonly HomePin[];
   readonly streaks: readonly StreakGrimoire[];
+  // The unfinished tasks that don't repeat.
+  readonly oneOffs: readonly OneOffTask[];
   // The tasks the user snoozed today.
   readonly snoozes: readonly InboxTaskAddress[];
   readonly taskPassages: StreakTaskPassages;
@@ -73,6 +80,7 @@ async function readHome(user: UserId, at?: Date): Promise<Home> {
           .where(eq(users.id, user))}`,
         recurring: RECURRING_COLUMN,
         checkOffs: checkOffsColumn(user),
+        oneOffs: ONE_OFFS_COLUMN,
         snoozes: snoozesColumn(user),
         taskPassages: TASK_PASSAGES_COLUMN,
         lastAdded: lastAddedColumn(user),
@@ -88,6 +96,7 @@ async function readHome(user: UserId, at?: Date): Promise<Home> {
     return {
       pins: homePins(row.pins),
       streaks: toStreakGrimoires(row),
+      oneOffs: row.oneOffs,
       snoozes: row.snoozes,
       taskPassages: toStreakTaskPassages(row.taskPassages, row.lastAdded),
     };

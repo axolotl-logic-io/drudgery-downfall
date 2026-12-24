@@ -1,12 +1,9 @@
 import { describe, expect, test } from "vitest";
-import { NO_EVENTS } from "@/constants/features/experience/experience.ts";
-import type { CircleTitle } from "@/domain/features/experience/experience.ts";
 import {
   circleAt,
   circleStart,
-  eventsByExperience,
   experienceOf,
-  nextTitleOf,
+  titleOf,
 } from "@/rules/features/experience/experience.ts";
 
 // Where circles start: circle n at 5 · n(n − 1) / 2.
@@ -31,10 +28,6 @@ const TITLES = [
   { first: 150, last: 200, title: "Transcendent" },
 ] as const;
 
-function titleAt(circle: number): CircleTitle {
-  return experienceOf({ ...NO_EVENTS, adding: circleStart(circle) }).title;
-}
-
 describe("circles", () => {
   test("each circle needs five more experience than the one before", () => {
     expect(STARTS.map(({ circle }) => circleStart(circle))).toStrictEqual(
@@ -55,49 +48,12 @@ describe("circles", () => {
     expect.hasAssertions();
 
     for (const { first, last, title } of TITLES) {
-      expect([titleAt(first), titleAt(last)]).toStrictEqual([title, title]);
+      expect([titleOf(first), titleOf(last)]).toStrictEqual([title, title]);
     }
   });
-
-  const laterTitles = TITLES.slice(1).map(({ first, title }) => ({
-    circle: first,
-    title,
-  }));
-
-  test.for(
-    TITLES.map(({ first, last }, index) => ({
-      first,
-      last,
-      next: laterTitles[index],
-    })),
-  )(
-    "finds the next title from circles $first through $last",
-    ({ first, last, next }) => {
-      expect([nextTitleOf(first), nextTitleOf(last)]).toStrictEqual([
-        next,
-        next,
-      ]);
-    },
-  );
 });
 
 describe("experience", () => {
-  test("events line up by the experience they earned, ties in their usual order", () => {
-    const standings = eventsByExperience({
-      adding: 6,
-      "checking-off": 2,
-      writing: 1,
-      slaying: 0,
-    });
-
-    expect(standings).toStrictEqual([
-      { event: "adding", counts: 6, experience: 6 },
-      { event: "checking-off", counts: 2, experience: 6 },
-      { event: "writing", counts: 1, experience: 1 },
-      { event: "slaying", counts: 0, experience: 0 },
-    ]);
-  });
-
   test("events weigh into experience: a task three and a hundred words one", () => {
     const experience = experienceOf({
       adding: 4,
@@ -109,7 +65,6 @@ describe("experience", () => {
     expect(experience).toMatchObject({
       experience: 8,
       circle: 2,
-      title: "Initiate",
       circleStart: 5,
       nextCircleStart: 15,
     });

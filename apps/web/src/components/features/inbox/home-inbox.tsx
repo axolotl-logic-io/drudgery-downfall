@@ -3,6 +3,7 @@
 import { type JSX, useOptimistic } from "react";
 import { changeSnoozesAction } from "@/actions/features/inbox/snooze-actions.ts";
 import { markTaskPeriodAction } from "@/actions/features/streaks/streak-actions.ts";
+import { reportAsyncEventFailure } from "@/components/base/async-event.ts";
 import { Inbox } from "@/components/features/inbox/inbox.tsx";
 import { INBOX_COPY } from "@/copy/features/inbox/inbox.ts";
 import { PASSAGES_COPY } from "@/copy/features/passages/passages.ts";
@@ -31,23 +32,37 @@ function HomeInbox({
   const notify = useNotification();
   const reportPlainly = useGrimoireActionNotification();
   const { start: mark } = useGrimoireAction(markTaskPeriodAction);
-  const { report } = usePassageChangeAction();
+  const { run: changeTask, report } = usePassageChangeAction();
   const { start, run } = useGrimoireAction(
     changeSnoozesAction,
     INBOX_COPY.failed,
   );
 
-  function checkOff({ grimoire, number, today }: InboxTask): void {
-    const address = { grimoireId: grimoire.id, number };
-    mark(
-      { ...address, date: today, done: true },
-      {
-        savedStatus: PASSAGES_COPY.checkedOff,
-        show: () => {
-          showChange({ kind: "check-off", ...address });
-        },
-        report,
+  function checkOff(task: InboxTask): void {
+    const address = { grimoireId: task.grimoire.id, number: task.number };
+    const outcome = {
+      savedStatus: PASSAGES_COPY.checkedOff,
+      show: (): void => {
+        showChange({ kind: "check-off", ...address });
       },
+    };
+    if (task.kind === "recurring") {
+      mark(
+        { ...address, date: task.today, done: true },
+        { ...outcome, report },
+      );
+      return;
+    }
+    const { id, passageId } = task;
+    reportAsyncEventFailure(
+      changeTask(
+        {
+          grimoireId: address.grimoireId,
+          passageId,
+          change: { kind: "check", id, checkedOff: true },
+        },
+        outcome,
+      ),
     );
   }
 

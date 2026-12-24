@@ -1,39 +1,12 @@
 import { formatAmount, formatCount } from "@/copy/shared/count.ts";
-import type {
-  Event,
-  RecordedEventKind,
-} from "@/domain/features/experience/experience.ts";
 
-// Home's experience strip and Profile's experience card and Events:
-// the user's circle and its title, their experience, and their event counts.
+// The notice of a gain, and the bar toward the user's next circle.
 const EXPERIENCE_COPY = {
-  // The experience card's accessible name.
+  // The notice's accessible name.
   heading: "Experience",
-  // The card's ring says "Circle" above the circle's number.
-  circleLabel: "Circle",
-  experience: (experience: number): string =>
-    `${formatCount(experience)} experience`,
-  toNext: (needed: number, next: number): string =>
-    `${formatCount(needed)} to circle ${formatCount(next)}`,
-  // The card's progress bar, by its accessible name.
+  // The bar's accessible name.
   progressLabel: (next: number): string =>
     `Progress to circle ${formatCount(next)}`,
-  nextTitle: (title: string, circle: number): string =>
-    `${title} awaits at circle ${formatCount(circle)}`,
-  eventsLabel: "Events",
-  events: {
-    adding: "Adding",
-    "checking-off": "Checking off",
-    writing: "Writing",
-    slaying: "Slaying",
-  } satisfies Record<Event, string>,
-  eventUnit: (counts: number): "event" | "events" => {
-    if (counts === 1) {
-      return "event";
-    }
-    return "events";
-  },
-  // The experience an event's counts are worth, on its tile.
   worth: (experience: number): string =>
     `+${formatCount(experience)} experience`,
   healthRestored: (health: number): string => `+${formatCount(health)} health`,
@@ -45,18 +18,6 @@ const EXPERIENCE_COPY = {
   slew: (monster: string): string => `Slew the ${monster}`,
   // Ends each message of a gain, for a screen reader.
   messageEnd: ". ",
-  // The first thing to do in each event, for an untried event's tile.
-  firstSteps: {
-    adding: "Add your first task",
-    "checking-off": "Check off your first task",
-    writing: "Write your first hundred words in an essay today",
-  } satisfies Record<RecordedEventKind, string>,
-  untriedSlaying:
-    "Not yet tried. Slay your first monster for experience equal to its hit points.",
-  // What an event with no counts says: its first step (from firstSteps)
-  // and what that first event is worth.
-  untried: (firstStep: string, worth: number): string =>
-    `Not yet tried. ${firstStep} for +${formatCount(worth)}.`,
 } as const;
 
 export { EXPERIENCE_COPY };

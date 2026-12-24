@@ -55,4 +55,13 @@ const STREAK_GRIMOIRE = {
   ],
 } as const;
 
-export { SKETCH, SKETCH_ID, STREAK_GRIMOIRE, STREAK_PASSAGE_ID, STRETCH };
+// An unfinished task of the same grimoire that doesn't repeat.
+const FERN = {
+  id: TASK_ID.parse("c3f7a2d4-6e1b-4a59-8d0c-7b9e2f4a6c81"),
+  passageId: STREAK_PASSAGE_ID,
+  number: 3,
+  text: "Repot the fern",
+  grimoire: STREAK_GRIMOIRE.grimoire,
+} as const;
+
+export { FERN, SKETCH, SKETCH_ID, STREAK_GRIMOIRE, STREAK_PASSAGE_ID, STRETCH };

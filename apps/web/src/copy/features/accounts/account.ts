@@ -2,9 +2,10 @@ import { USER_NAME_MAX } from "@/constants/features/accounts/accounts.ts";
 import { characterLimit, formatCount } from "@/copy/shared/count.ts";
 import type { UserNameCheck } from "@/domain/features/accounts/user-name.ts";
 
-// The name form in Profile, the time zone field at sign-up and in Settings,
-// and the security forms in Settings.
+// The name and time zone fields at sign-up and in Settings, and the security
+// forms in Settings.
 const ACCOUNT_COPY = {
+  nameHeading: "Name",
   nameLabel: "Name",
   nameLimit: characterLimit(USER_NAME_MAX),
   nameHint: `People in grimoires you share see your name in Members. ${characterLimit(USER_NAME_MAX)}`,
@@ -36,7 +37,7 @@ const ACCOUNT_COPY = {
   cancel: "Cancel",
 } as const;
 
-// Why a name can't be saved, in words, or undefined when it can. Profile and
+// Why a name can't be saved, in words, or undefined when it can. Settings and
 // the page that finishes a sign-up say the same.
 function nameProblem(check: UserNameCheck): string | undefined {
   switch (check.kind) {

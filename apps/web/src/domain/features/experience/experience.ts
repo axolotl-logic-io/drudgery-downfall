@@ -26,22 +26,13 @@ interface CircleTitleStart {
 type EventCounts = Readonly<Record<Event, number>>;
 
 // Where a user stands: their counts in each event, their experience, their
-// circle and its title, and the experience its first and next circles start at.
+// circle, and the experience that it and the next circle start at.
 interface Experience {
   readonly counts: EventCounts;
   readonly experience: number;
-  readonly slayingExperience: number;
   readonly circle: number;
-  readonly title: CircleTitle;
   readonly circleStart: number;
   readonly nextCircleStart: number;
-}
-
-// One event's counts and the experience they're worth.
-interface EventStanding {
-  readonly event: Event;
-  readonly counts: number;
-  readonly experience: number;
 }
 
 export type {
@@ -49,7 +40,6 @@ export type {
   CircleTitleStart,
   Event,
   EventCounts,
-  EventStanding,
   Experience,
   RecordedEventKind,
 };

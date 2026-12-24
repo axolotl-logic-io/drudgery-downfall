@@ -3,7 +3,7 @@ import type {
   RecordedEventKind,
 } from "@/domain/features/experience/experience.ts";
 import type { FeedbackTotals } from "@/domain/features/experience/feedback-totals.ts";
-import type { Bestiary } from "@/domain/features/fights/bestiary.ts";
+import type { BestiaryRow } from "@/domain/features/fights/bestiary.ts";
 import type {
   Fight,
   FightId,
@@ -151,7 +151,7 @@ interface FightResult {
 
 interface Activity {
   readonly experience: Experience;
-  readonly bestiary: Bestiary;
+  readonly bestiary: readonly BestiaryRow[];
   readonly fight: FightInProgress | undefined;
   // The reader's latest fight once it has ended for them.
   readonly fightResult: FightResult | undefined;

@@ -1,7 +1,7 @@
 // The user's activity: the experience and health behind the header's notices
-// on every signed-in page, and what Home, Profile and the Badlands show of
-// them. One cache entry keeps it, so the header and the page share it. The
-// timer is a read of its own
+// on every signed-in page, and what Home and the Badlands show of them. One
+// cache entry keeps it, so the header and the page share it. The timer is a
+// read of its own
 // (src/server/features/timer/current-timer-reads.ts), so a timer that starts
 // doesn't make the activity replay again.
 

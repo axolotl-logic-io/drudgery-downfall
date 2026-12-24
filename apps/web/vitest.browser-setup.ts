@@ -191,7 +191,7 @@ vi.mock(import("@/server/features/grimoires/grimoire-search-reads.ts"), () => ({
 }));
 
 // Home reads all it shows of its own here. By default the user has no
-// recurring task, and page tests show every section, in a row of its own.
+// task, and page tests show every section, in a row of its own.
 vi.mock(import("@/server/features/home/home-reads.ts"), async () => {
   const { EVERY_HOME_PIN } = await import(
     "./tests/shared/home-pins-samples.ts"
@@ -201,6 +201,7 @@ vi.mock(import("@/server/features/home/home-reads.ts"), async () => {
       Promise.resolve({
         pins: EVERY_HOME_PIN,
         streaks: [],
+        oneOffs: [],
         snoozes: [],
         taskPassages: { choices: [], defaultId: undefined },
       }),

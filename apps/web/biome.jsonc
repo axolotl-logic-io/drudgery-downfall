@@ -450,10 +450,9 @@
     },
 
     // These tests run shell and Node commands in child processes or use
-    // temporary repositories, migration folders and test artifacts.
+    // temporary repositories and test artifacts.
     {
       "includes": [
-        "tests/runners/vitest/server/global/migrations/migration-test-kit.ts",
         "tests/runners/vitest/shared/lint-test-kit.ts",
         "tests/runners/vitest/server/global/scripts/*.test.ts",
         "tests/runners/vitest/node/global/scripts/database-servers.test.ts",

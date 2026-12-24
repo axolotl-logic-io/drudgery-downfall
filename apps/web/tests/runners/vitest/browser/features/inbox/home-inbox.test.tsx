@@ -2,21 +2,29 @@ import { describe, expect, test, vi } from "vitest";
 import { page } from "vitest/browser";
 import { render } from "vitest-browser-react";
 import { changeSnoozesAction } from "@/actions/features/inbox/snooze-actions.ts";
+import { changeTaskAction } from "@/actions/features/passages/task-actions.ts";
 import { markTaskPeriodAction } from "@/actions/features/streaks/streak-actions.ts";
 import { HomeInbox } from "@/components/features/inbox/home-inbox.tsx";
 import { INBOX_COPY } from "@/copy/features/inbox/inbox.ts";
 import { PASSAGES_COPY } from "@/copy/features/passages/passages.ts";
 import { inboxTasks } from "@/rules/features/inbox/inbox.ts";
 import { named } from "../../../../../shared/stable/named.ts";
+import { savedWithHistory } from "../../../shared/saved-passage-change-test-kit.ts";
 import { holdAction } from "../../shared/hold-action-test-kit.ts";
 import {
+  FERN,
   SKETCH,
   STREAK_GRIMOIRE,
 } from "../../shared/streak-grimoire-samples.ts";
 
 const ADDRESS = { grimoireId: STREAK_GRIMOIRE.grimoire.id, number: 2 } as const;
-const AWAKE = inboxTasks([STREAK_GRIMOIRE], []);
-const SNOOZED = inboxTasks([STREAK_GRIMOIRE], [ADDRESS]);
+const HOME: Parameters<typeof inboxTasks>[0] = {
+  streaks: [STREAK_GRIMOIRE],
+  oneOffs: [],
+  snoozes: [],
+};
+const AWAKE = inboxTasks(HOME);
+const SNOOZED = inboxTasks({ ...HOME, snoozes: [ADDRESS] });
 
 function button(name: string): ReturnType<typeof page.getByRole> {
   return page.getByRole(...named("button", name));
@@ -99,7 +107,7 @@ describe("the Inbox on Home", () => {
     await expect.element(sketch()).toBeVisible();
   });
 
-  test("checking off a task marks it done today", async () => {
+  test("checking off a recurring task marks it done today", async () => {
     vi.mocked(markTaskPeriodAction).mockResolvedValueOnce({ kind: "saved" });
     await render(<HomeInbox tasks={AWAKE} />);
     await sketch().click();
@@ -112,5 +120,34 @@ describe("the Inbox on Home", () => {
       date: STREAK_GRIMOIRE.history.today,
       done: true,
     });
+  });
+
+  test("checking off a one-off task takes it from the Inbox, with its Undo", async () => {
+    const { id, passageId, grimoire, text } = FERN;
+    const passage = { grimoireId: grimoire.id, passageId };
+    const check = holdAction(vi.mocked(changeTaskAction));
+    await render(
+      <HomeInbox tasks={inboxTasks({ ...HOME, oneOffs: [FERN] })} />,
+    );
+    const fern = page.getByRole(
+      ...named("checkbox", PASSAGES_COPY.toggle(text, false)),
+    );
+    await fern.click();
+
+    await expect.element(fern).not.toBeInTheDocument();
+    await expect.element(sketch()).toBeVisible();
+    await expect(check.called).resolves.toStrictEqual([
+      { ...passage, change: { kind: "check", id, checkedOff: true } },
+    ]);
+
+    const undo = holdAction(vi.mocked(changeTaskAction));
+    check.answer(savedWithHistory(grimoire.id, passageId, 1));
+    await button(PASSAGES_COPY.undo).click();
+
+    await expect(undo.called).resolves.toStrictEqual([
+      { ...passage, change: { kind: "undo", version: 1 } },
+    ]);
+
+    undo.answer({ kind: "saved" });
   });
 });

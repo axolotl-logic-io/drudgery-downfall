@@ -98,7 +98,7 @@ const mergeClasses = extendTailwindMerge({
         "timer-page-number",
         "timer-page-phase",
       ],
-      tracking: ["circle-title", "timer-next"],
+      tracking: ["timer-next"],
     },
     classGroups: {
       "bg-image": [
@@ -117,11 +117,8 @@ const mergeClasses = extendTailwindMerge({
           "grid-cols": [
             "add-box-cadence",
             "badlands-monsters",
-            "bestiary",
             "control-row",
             "editable-cards",
-            "event",
-            "event-tiles",
             "fight-stats",
             "finder-row",
             "folio-tiles",

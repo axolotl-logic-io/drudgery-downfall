@@ -8,12 +8,11 @@ import {
   useRef,
   useState,
 } from "react";
-import { setNameAction } from "@/actions/features/accounts/profile-actions.ts";
+import { setNameAction } from "@/actions/features/accounts/settings-actions.ts";
 import { Button } from "@/components/base/button.tsx";
 import { TextField } from "@/components/base/field.tsx";
 import { Alert } from "@/components/base/form-message.tsx";
 import { Stack } from "@/components/base/stack.tsx";
-import { Heading } from "@/components/base/typography.tsx";
 import { ACCOUNT_COPY } from "@/copy/features/accounts/account.ts";
 import type { FormState } from "@/domain/shared/form-state.ts";
 import { useFormAction } from "@/hooks/shared/use-form-action.ts";
@@ -83,7 +82,7 @@ function NameEditor({
   const error: string | undefined =
     state.kind === "invalid" ? state.message : undefined;
   return (
-    <form {...form} className="flex w-full flex-col gap-3 text-start">
+    <Stack as="form" {...form} gap={3}>
       <TextField
         error={error}
         hint={ACCOUNT_COPY.nameHint}
@@ -107,14 +106,13 @@ function NameEditor({
           </Button>
         )}
       </div>
-    </form>
+    </Stack>
   );
 }
 
-// The user's name as Profile's heading, with Rename opening the form that
-// changes the name other members see. A user with no saved
-// name sees the form open. When the form closes, focus goes back to Rename,
-// and a saved name says so.
+// The user's name, with Rename opening the form that changes the name other
+// members see. A user with no saved name sees the form open. When the form
+// closes, focus goes back to Rename, and a saved name says so.
 function NameForm({
   name,
 }: {
@@ -136,9 +134,8 @@ function NameForm({
     notify(ACCOUNT_COPY.nameSaved);
     close();
   }
-  let shown: JSX.Element;
   if (editing === true || name === undefined) {
-    shown = (
+    return (
       <NameEditor
         focus={editing}
         name={name}
@@ -146,20 +143,14 @@ function NameForm({
         onSaved={closeSaved}
       />
     );
-  } else {
-    shown = (
-      <div className="flex flex-wrap items-center justify-center gap-x-3 sm:justify-start">
-        <Heading size="page">{name}</Heading>
-        <Button onClick={open} ref={renameRef} variant="link" icon="pencil">
-          {ACCOUNT_COPY.rename}
-        </Button>
-      </div>
-    );
   }
   return (
-    <Stack align="center" className="w-full sm:items-start" gap={2}>
-      {shown}
-    </Stack>
+    <div className="flex flex-wrap items-center gap-x-3">
+      <p className="min-w-0 font-semibold wrap-anywhere">{name}</p>
+      <Button onClick={open} ref={renameRef} variant="link" icon="pencil">
+        {ACCOUNT_COPY.rename}
+      </Button>
+    </div>
   );
 }
 

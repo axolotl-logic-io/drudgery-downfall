@@ -134,7 +134,6 @@ const PAGES: Readonly<Record<string, readonly PageRow[]>> = {
       isSignedOut: true,
     },
   ],
-  "profile/page.tsx": [{ name: "Profile", path: fixedPath("/profile") }],
   "settings/page.tsx": [{ name: "Settings", path: fixedPath("/settings") }],
   "signup/page.tsx": [
     { name: "Sign up", path: fixedPath("/signup") },

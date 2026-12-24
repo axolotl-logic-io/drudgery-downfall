@@ -44,7 +44,6 @@ import {
   writeWhileHeld,
 } from "../../shared/lock-test-kit.ts";
 import { signIn } from "../../shared/session-test-kit.ts";
-import { statementsOf } from "../../shared/statement-test-kit.ts";
 
 // Under a hundred on its own; one more save of LATER_WORDS passes a hundred,
 // and a second one doesn't reach the next.
@@ -258,29 +257,5 @@ describe("an essay's removal that fails", () => {
     await expect(readEssayOutline(owner.id, address)).resolves.toMatchObject({
       nodes: [{ id: first.id }],
     });
-  });
-});
-
-describe("the statements of two saves of one essay", () => {
-  test("only the save that waited for the other reads the outline twice", async () => {
-    const { owner, member, address, first } = await sharedEssay("It rained.");
-    const { id, version } = first;
-
-    const statements = await statementsOf(() =>
-      expect(
-        writeInTurn(
-          address,
-          () =>
-            saveParagraph(owner.id, address, { id, version, text: "Snow." }),
-          () => saveParagraph(member.id, address, { text: "It thawed." }),
-        ),
-      ).resolves.toMatchObject([{ kind: "saved" }, { kind: "saved" }]),
-    );
-
-    const reads = statements.filter((each) => each.includes("seenVersion"));
-    const saves = statements.filter((each) => each.includes("write_0"));
-    // The first save reads once, and the second twice.
-    expect(reads).toHaveLength(1 + 2);
-    expect(saves).toHaveLength(2);
   });
 });

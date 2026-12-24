@@ -62,7 +62,7 @@ const WIDGETS: Readonly<Record<HomeWidget, WidgetCopy>> = {
   inbox: {
     name: INBOX_COPY.heading,
     type: "Tasks",
-    shows: "Your recurring tasks that aren’t checked off yet",
+    shows: "Your tasks that aren’t checked off yet, recurring ones first",
   },
 };
 
@@ -72,8 +72,7 @@ const HOME_COPY = {
   headerLink: "Home",
   streakColumn: "Streak",
   today: "Today",
-  recurringCount: (count: number): string =>
-    formatQuantity(count, "task", "tasks"),
+  taskCount: (count: number): string => formatQuantity(count, "task", "tasks"),
   // A recurring task's streak unit, after its number.
   streakUnit: (streak: number, cadence: Cadence): string => {
     const { one, many } = CADENCE_COPY.words(cadence);

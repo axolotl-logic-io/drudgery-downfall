@@ -6,7 +6,7 @@ import type {
 
 // Home's own widgets, which the user pins and arranges like a grimoire's
 // passages: health and experience, Fight card, the streaks of recurring tasks,
-// and the Inbox of unfinished ones.
+// and the Inbox of every unfinished task.
 const HOME_WIDGET = z.enum(["vitals", "fight", "recurring", "inbox"]);
 
 type HomeWidget = z.infer<typeof HOME_WIDGET>;

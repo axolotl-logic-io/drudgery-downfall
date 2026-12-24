@@ -3,8 +3,8 @@ import { describe, expect, test, vi } from "vitest";
 import { page } from "vitest/browser";
 import { render } from "vitest-browser-react";
 import { continueSignInAction } from "@/actions/features/accounts/continue-sign-in-action.ts";
-import { setNameAction } from "@/actions/features/accounts/profile-actions.ts";
 import {
+  setNameAction,
   setTimeZoneAction,
   signOutAction,
   signOutEverywhereAction,
@@ -21,10 +21,6 @@ import { chooseOption } from "../../shared/stable/combobox.browser.ts";
 
 vi.mock(
   import("@/actions/features/accounts/continue-sign-in-action.ts"),
-  () => import("./account-actions-test-kit.ts"),
-);
-vi.mock(
-  import("@/actions/features/accounts/profile-actions.ts"),
   () => import("./account-actions-test-kit.ts"),
 );
 vi.mock(
