@@ -27,13 +27,6 @@ JetBrains Mono
 
   jetbrains-mono-latin-wght-normal.woff2
 
-Nunito
-
-  Copyright 2014 The Nunito Project Authors
-  (https://github.com/googlefonts/nunito)
-
-  nunito-latin-wght-normal.woff2
-
 Source Serif 4
 
   Copyright 2014 The Source Serif 4 Project Authors

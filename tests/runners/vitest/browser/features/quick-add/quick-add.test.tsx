@@ -1,6 +1,6 @@
 import { usePathname } from "next/navigation";
 import type { ComponentProps, JSX } from "react";
-import { beforeEach, describe, expect, onTestFinished, test, vi } from "vitest";
+import { describe, expect, onTestFinished, test, vi } from "vitest";
 import { userEvent } from "vitest/browser";
 import { render } from "vitest-browser-react";
 import { FOX_GRIMOIRE } from "#tests/runners/vitest/browser/shared/grimoire-samples.ts";
@@ -11,7 +11,6 @@ import {
   setViewport,
   tabForward,
 } from "#tests/runners/vitest/browser/shared/stable/browser.ts";
-import { applyTheme } from "#tests/runners/vitest/browser/shared/theme-test-kit.ts";
 import { containing, named } from "#tests/shared/stable/named.ts";
 import { changeTaskAction } from "@/actions/features/passages/task-actions.ts";
 import { QuickAdd } from "@/components/features/quick-add/quick-add.tsx";
@@ -88,10 +87,6 @@ async function openQuickAdd(
 }
 
 describe("the Quick Add dialog", () => {
-  beforeEach(() => {
-    applyTheme();
-  });
-
   describe("adding a task", () => {
     test("shows pending and saved feedback and keeps the chosen grimoire and passage", async () => {
       vi.mocked(usePathname).mockReturnValue(`/grimoires/${FOX_GRIMOIRE.id}`);

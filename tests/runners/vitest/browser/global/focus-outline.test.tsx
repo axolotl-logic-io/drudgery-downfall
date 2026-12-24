@@ -5,7 +5,6 @@ import type { JSX } from "react";
 import { describe, expect, test } from "vitest";
 import { render } from "vitest-browser-react";
 import { tabForward } from "#tests/runners/vitest/browser/shared/stable/browser.ts";
-import { applyTheme } from "#tests/runners/vitest/browser/shared/theme-test-kit.ts";
 import { requireTestCondition } from "#tests/shared/condition-test-kit.ts";
 import { AddBoxField } from "@/components/base/add-box.tsx";
 import { ChoiceField } from "@/components/base/choice-input.tsx";
@@ -13,7 +12,6 @@ import { DialogChoice } from "@/components/base/dialog-steps.tsx";
 import { SearchField } from "@/components/base/search-field.tsx";
 import { Switch } from "@/components/base/switch.tsx";
 import { TaskCheck } from "@/components/base/task-check.tsx";
-import { THEMES } from "@/components/features/appearance/themes.ts";
 
 const LABEL = "Water the seedlings";
 
@@ -102,15 +100,10 @@ function isOutlined(part: Element): boolean {
   return opacity !== "0" && outlineStyle !== "none";
 }
 
-const CASES = CONTROLS.flatMap((entry) =>
-  THEMES.map((theme) => ({ ...entry, theme })),
-);
-
 describe("the focus outline", () => {
-  test.for(CASES)(
-    "$name shows the outline of $theme once",
-    async ({ control, outlined, theme }) => {
-      applyTheme(theme);
+  test.for(CONTROLS)(
+    "$name shows the theme's outline once",
+    async ({ control, outlined }) => {
       await render(control);
       await tabForward();
       const parts = focusedParts();

@@ -3,13 +3,11 @@ import { afterEach, describe, expect, test } from "vitest";
 import { type Locator, page } from "vitest/browser";
 import { render } from "vitest-browser-react";
 import { reduceMotion } from "#tests/runners/vitest/browser/shared/stable/browser.ts";
-import { applyTheme } from "#tests/runners/vitest/browser/shared/theme-test-kit.ts";
 import { named } from "#tests/shared/stable/named.ts";
 import { BackLink } from "@/components/base/back-link.tsx";
 import { Button } from "@/components/base/button.tsx";
 import { PanelRows } from "@/components/base/panel-section.tsx";
 import { Tab, TabList } from "@/components/base/tabs.tsx";
-import { DEFAULT_THEME } from "@/components/features/appearance/themes.ts";
 import { SETTINGS_COPY } from "@/copy/features/accounts/settings.ts";
 import { ESSAY_COPY } from "@/copy/features/essays/essay.ts";
 import { GRIMOIRE_OVERVIEW_COPY } from "@/copy/features/grimoires/grimoire-overview.ts";
@@ -78,7 +76,6 @@ describe("controls on touch", () => {
   });
 
   test("buttons, rows, items, links and tabs keep their look when hovered", async () => {
-    applyTheme(DEFAULT_THEME);
     await reduceMotion();
     await render(
       <div>

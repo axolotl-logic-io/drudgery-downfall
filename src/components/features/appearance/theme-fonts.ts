@@ -1,13 +1,13 @@
-// Every theme's fonts, self-hosted from
+// The theme's fonts, self-hosted from
 // src/components/features/appearance/fonts/<family>/ through next/font/local.
 // Each font is a latin, wght-only variable woff2 copied from
 // @fontsource-variable/<family>, with its licence (SIL Open Font License)
 // beside it as OFL.txt. The site serves every font's copyright and licence at
 // /licenses/fonts.txt, so a new font needs an entry there. Each font sets a CSS
-// variable on <html>, named after the typeface rather than a theme, and a
-// theme's CSS file points its font tokens at the variables it uses. A browser
-// downloads a font only once the page uses it. Preloads compete with the
-// stylesheet on a cold load, so next/font leaves them off (`preload: false`).
+// variable on <html>, named after the typeface, and theme.css points its font
+// tokens at those variables. A browser downloads a font only once the page
+// uses it. Preloads compete with the stylesheet on a cold load, so next/font
+// leaves them off (`preload: false`).
 import localFont from "next/font/local";
 
 const sourceSerif = localFont({
@@ -16,15 +16,6 @@ const sourceSerif = localFont({
   style: "normal",
   display: "swap",
   variable: "--typeface-source-serif-4",
-  preload: false,
-});
-
-const nunito = localFont({
-  src: "./fonts/nunito/nunito-latin-wght-normal.woff2",
-  weight: "200 1000",
-  style: "normal",
-  display: "swap",
-  variable: "--typeface-nunito",
   preload: false,
 });
 
@@ -69,7 +60,6 @@ const THEME_FONT_VARIABLES = [
   fellItalic.variable,
   cormorant.variable,
   sourceSerif.variable,
-  nunito.variable,
   jetBrainsMono.variable,
 ].join(" ");
 

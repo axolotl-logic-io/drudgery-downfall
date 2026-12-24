@@ -1,22 +1,19 @@
-/* Shared defaults precede theme overrides, including in nested previews. */
-@layer defaults, elements, themes;
-@import "./light.css" layer(themes);
-@import "./dark.css" layer(themes);
+@layer defaults, elements;
 
-/* Themes set a palette and can override shared defaults. Components use
-   semantic tokens directly or through the Tailwind utilities below. */
+/* The site's one theme, which is dark. Components use its semantic tokens
+   directly or through the Tailwind utilities below. */
 
 /* Tailwind's own scales of colours (--color-*), corner radii (--radius-*),
    shadows (--shadow-*, --inset-shadow-*, --drop-shadow-*, --text-shadow-*)
    and font families (--font-*) are cleared, so bg-red-500, shadow-md,
    drop-shadow-md and font-serif don't compile, and the semantic utilities
-   below take their place.
-   Text sizes, font weights and other scales
-   stay. transparent, current and rounded-full don't depend on a scale, so
-   they still work. */
+   below take their place. Text sizes, font weights and other scales stay.
+   transparent, current and rounded-full don't depend on a scale, so they
+   still work. */
 @theme {
   --color-*: initial;
   --radius-*: initial;
+  /* biome-ignore lint/correctness/noMissingVarFunction: This clears Tailwind's shadow scale; it does not read --shadow. */
   --shadow-*: initial;
   --inset-shadow-*: initial;
   --drop-shadow-*: initial;
@@ -24,7 +21,8 @@
   --font-*: initial;
 }
 
-/* Inline utilities read the tokens in the element's own theme scope. */
+/* Inline utilities read a token where they are used, so a component can set
+   its own value. */
 @theme inline {
   --color-background: var(--background);
   --color-surface: var(--surface);
@@ -32,19 +30,17 @@
   --color-side-panel-surface: var(--side-panel-surface);
   --color-card-paper: var(--card-paper);
   --color-rubric: var(--rubric);
-  --color-label-ink: var(--label-ink);
   --color-trail-surface: var(--trail-surface);
   --color-secondary-surface: var(--secondary-surface);
   --color-header-ink: var(--header-ink);
   --color-header-gold: var(--header-gold);
 
-  --color-action-paper: var(--action-paper);
   --color-action-ink: var(--action-ink);
   /* The row of a menu or a list of options that Enter would choose. */
   --color-row-highlight: color-mix(
     in oklab,
     var(--primary) 12%,
-    var(--action-paper)
+    var(--surface)
   );
   --color-search-hit: var(--search-hit);
   --font-action: var(--action-font);
@@ -76,7 +72,6 @@
 
   --radius-control: var(--control-radius);
   --radius-box: var(--box-radius);
-  --radius-frame: var(--frame-radius);
   --spacing-target: var(--target-size);
   --spacing-header-gutter: var(--header-gutter);
   --default-border-width: var(--line-width);
@@ -129,8 +124,6 @@
   }
 }
 
-/* Shared defaults apply at the document root and at each [data-theme]
-   boundary so swatches and previews resolve them against their own palette. */
 @layer defaults {
   /* next/font sets the typefaces on <html> (theme-fonts.ts); these are the
      fallbacks until it does. */
@@ -139,14 +132,35 @@
     --typeface-im-fell-english-italic: Georgia, serif;
     --typeface-cormorant-garamond: Georgia, serif;
     --typeface-source-serif-4: Georgia, "Times New Roman", serif;
-    --typeface-nunito: ui-rounded, system-ui, sans-serif;
     --typeface-jetbrains-mono: ui-monospace, monospace;
-  }
 
-  :root,
-  [data-theme] {
-    /* Each on- colour is the text on the fill it names. The theme tests
-       check these pairs for WCAG AA. */
+    color-scheme: dark;
+
+    /* The palette. Each on- colour is the text on the fill it names. The
+       theme tests check these pairs for WCAG AA. The browser's own bar takes
+       the background's colour too, in src/app/layout.tsx. */
+    --background: rgb(33 23 26);
+    --surface: rgb(37 29 32);
+    --navigation-surface: rgb(40 29 33);
+    --trail-surface: rgb(50 33 38);
+    --sidebar-surface: rgb(42 33 36);
+    --secondary-surface: rgb(58 42 46);
+    --field: rgb(24 19 21);
+    --foreground: rgb(238 228 210);
+    --muted: rgb(206 192 166);
+    --line: rgb(172 150 108);
+    --primary: rgb(208 180 122);
+    --on-primary: rgb(38 30 20);
+    --accent: rgb(196 182 152);
+    --on-accent: rgb(43 35 32);
+    --danger: rgb(236 168 148);
+    --on-danger: rgb(45 22 22);
+    --focus: rgb(236 214 160);
+    --shadow: rgb(12 9 10);
+    --experience-ink: rgb(244 207 125);
+    --heal-ink: rgb(153 217 178);
+    --header-ink: rgb(27 22 24);
+    --header-gold: rgb(190 162 104);
     --highlight-ink: rgb(255 255 255);
     --health-ink: var(--danger);
     --hud-gold: var(--header-gold);
@@ -157,15 +171,16 @@
     );
     --health-track: color-mix(in oklab, var(--health-ink) 14%, transparent);
     /* Behind the words that a search matches, over any surface. */
-    --search-hit: color-mix(in oklab, var(--header-gold) 50%, transparent);
-    --rubric: var(--accent);
-    --ornament-ink: var(--line);
-    --ornament-accent-ink: var(--primary);
+    --search-hit: color-mix(in oklab, var(--header-gold) 40%, transparent);
+    --rubric: rgb(226 196 132);
+    --ornament-ink: rgb(170 145 98);
+    --ornament-accent-ink: var(--rubric);
     --rule-ink: var(--line);
     --frame-ink: var(--line);
 
     /* The tint over the page's texture, and the fills of content on it.
        Text must meet WCAG AA over the texture's full range. */
+    --page-decoration: url("/textures/cloth.webp");
     --page-veil: color-mix(in oklab, var(--surface) 50%, transparent);
     --content-surface: color-mix(in oklab, var(--surface) 55%, transparent);
     --card-paper: color-mix(
@@ -173,8 +188,16 @@
       color-mix(in oklab, var(--surface), var(--foreground) 7%) 55%,
       transparent
     );
-    --trail-decoration: none;
-    --frame-decoration: none;
+    --trail-decoration: linear-gradient(
+      to bottom,
+      color-mix(in oklab, var(--primary) 6%, transparent),
+      transparent 70%
+    );
+    --frame-decoration: linear-gradient(
+      to bottom,
+      color-mix(in oklab, var(--primary) 4%, transparent),
+      transparent 9rem
+    );
     --panel-decoration: linear-gradient(
       110deg,
       transparent,
@@ -199,14 +222,10 @@
     /* Small labels: the current grimoire, a menu's label and the site
        panel's groups. */
     --label-font: var(--heading-font);
-    --label-ink: var(--muted);
-    --label-case: none;
-    --label-caps: all-small-caps;
-    --label-tracking: 0.08em;
-    --panel-label-case: none;
+    --label-tracking: 0.06em;
     --panel-label-tracking: 0.04em;
     /* The rubricated first letter of an empty state's or sign-in's lede. */
-    --initial-font: var(--display-font);
+    --initial-font: var(--typeface-cormorant-garamond);
     --initial-size: 1.75em;
     --initial-gap: 0.08em;
     /* Sizes in rem, each larger than body text, a page's heading at least
@@ -222,8 +241,7 @@
     --space-unit: 0.25rem;
     --line-width: 1px;
     --rule-width: 1px;
-    --rule-style: solid;
-    --control-radius: 3px;
+    --control-radius: 2px;
     --box-radius: 3px;
     --control-shadow: 0 2px 0
       color-mix(in oklab, var(--shadow) 22%, transparent);
@@ -235,9 +253,6 @@
     --focus-outline: 2px solid var(--focus);
     --focus-offset: 2px;
     /* Letterpress actions: buttons and action links. */
-    --action-fill: var(--primary);
-    --on-action: var(--on-primary);
-    --action-paper: var(--surface);
     --action-ink: var(--foreground);
     --action-font: var(--typeface-source-serif-4);
     --action-radius: 5px;
@@ -261,9 +276,7 @@
 
     /* A framed component (card, panel, dialog): its border and an inner
        keyline frame-inset inside it. */
-    --frame-style: solid;
     --frame-width: var(--line-width);
-    --frame-radius: var(--box-radius);
     --frame-inset: 3px;
     --frame-keyline: 1px;
 
@@ -278,8 +291,6 @@
     --orn-divider-accent: url("/ornaments/divider-accent.svg");
     --orn-emblem: url("/ornaments/emblem.svg");
     --orn-emblem-accent: url("/ornaments/emblem-accent.svg");
-    --orn-swatch: url("/ornaments/swatch.svg");
-    --orn-swatch-accent: url("/ornaments/swatch-accent.svg");
     --orn-corner-size: 1.25rem;
     --orn-corner-feature-size: 1.5rem;
     --orn-divider-width: 2.5rem;
@@ -304,11 +315,6 @@
     background-size: auto, max(100vw, 100lvh);
     color: var(--foreground);
     font-family: var(--body-font);
-  }
-
-  /* Keep the swatch texture sharp while WebKit resizes its panel. */
-  [data-theme-swatch] {
-    image-rendering: optimizeQuality;
   }
 
   h1,

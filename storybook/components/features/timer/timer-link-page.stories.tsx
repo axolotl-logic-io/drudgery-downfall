@@ -23,8 +23,8 @@ function signedIn(Story: ComponentType): JSX.Element {
   );
 }
 
-// The page a timer link opens. The link's query chooses the theme, and whether
-// the page shows the timer only.
+// The page a timer link opens. The link's query chooses whether the page shows
+// the timer only.
 const meta = preview.meta({
   component: TimerLinkPage,
   args: { query: {}, children: <p>25:00</p> },

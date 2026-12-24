@@ -11,7 +11,7 @@ export const Paragraph = meta.story({});
 export const FigureCaption = meta.story({
   render: () => (
     <figure>
-      <div className="h-16 rounded-box border border-line" />
+      <div className="h-target rounded-box border border-line" />
       <FieldHint as="figcaption">The timer as your stream shows it.</FieldHint>
     </figure>
   ),

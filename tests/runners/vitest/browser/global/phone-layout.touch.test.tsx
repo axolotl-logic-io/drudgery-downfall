@@ -1,4 +1,4 @@
-// Every page at 320 CSS px wide on a touch screen, in the default theme: each
+// Every page at 320 CSS px wide on a touch screen: each
 // visible control is at least 24×24 CSS px (WCAG 2.2's 2.5.8, Target Size
 // (Minimum)), a row of tabs stays one row, and the page has one heading of the
 // first level.
@@ -21,17 +21,12 @@ import {
   installThemeFonts,
   loadFonts,
 } from "#tests/runners/vitest/browser/shared/theme-fonts-test-kit.ts";
-import { applyTheme } from "#tests/runners/vitest/browser/shared/theme-test-kit.ts";
 import {
   type MeasuredTarget,
   measureTargets,
   smallTargets,
 } from "#tests/runners/vitest/browser/shared/touch-targets-test-kit.ts";
 import { NARROWEST_VIEWPORT } from "#tests/shared/sideways-scroll-test-kit.ts";
-import {
-  DEFAULT_THEME,
-  type Theme,
-} from "@/components/features/appearance/themes.ts";
 import { TIMER_COPY } from "@/copy/features/timer/timer.ts";
 import { PHONE_PAGES } from "./phone-pages-test-kit.tsx";
 
@@ -154,14 +149,12 @@ function measureWrappedTabRows(): string[] {
   });
 }
 
-// Renders phonePage in theme at viewport, once its content and fonts have
+// Renders phonePage at viewport, once its content and fonts have
 // loaded, and measures it.
 async function measureOnPhone(
   phonePage: PhonePage,
   viewport: ViewportSize,
-  theme: Theme,
 ): Promise<PhoneMeasures> {
-  applyTheme(theme);
   await setViewport(viewport);
   const content = await phonePage.render();
   let header: JSX.Element | undefined;
@@ -198,7 +191,7 @@ describe("controls on a phone", () => {
       expect(matchMedia(COARSE_POINTER).matches).toBe(true);
     });
 
-    // The narrowest phone, in the default theme.
+    // The narrowest phone.
     const viewport = NARROWEST_VIEWPORT;
     const phonePages = PHONE_PAGES.map((phonePage) => ({
       phonePage,
@@ -209,7 +202,6 @@ describe("controls on a phone", () => {
       const { targets, wrappedTabRows, pageHeadings } = await measureOnPhone(
         phonePage,
         viewport,
-        DEFAULT_THEME,
       );
 
       expect(

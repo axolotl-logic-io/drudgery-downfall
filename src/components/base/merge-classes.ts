@@ -30,7 +30,7 @@ const mergeClasses = extendTailwindMerge({
       ],
       "inset-shadow": ["add-box", "collection-field", "outline-marked"],
       leading: ["export-code", "timer-countdown", "timer-phase"],
-      radius: ["action", "bar", "box", "control", "frame"],
+      radius: ["action", "bar", "box", "control"],
       spacing: [
         "bibliography",
         "citation",

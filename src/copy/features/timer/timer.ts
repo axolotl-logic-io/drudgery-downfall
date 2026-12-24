@@ -62,7 +62,6 @@ const TIMER_COPY = {
     `The URL couldn’t be copied. Copy it from here: ${url}`,
   copyObsUrl: "Copy OBS URL",
   closeObsUrl: "Close Copy OBS URL",
-  obsStyle: "Style",
   obsUrl: "OBS URL",
   obsCopy: "Copy URL",
   obsCopyFailed:

@@ -2,11 +2,11 @@ import { describe, expect, test, vi } from "vitest";
 import { smokeChecks } from "#scripts/release/smoke-checks.ts";
 
 describe("smoke checks", () => {
-  test("rejects an appearance texture redirected to sign-in", async () => {
+  test("rejects the page texture redirected to sign-in", async () => {
     const failures = await smokeChecks(
       "https://example.test",
       (url: string): Promise<Response> => {
-        if (new URL(url).pathname === "/textures/parchment.webp") {
+        if (new URL(url).pathname === "/textures/cloth.webp") {
           return Promise.resolve(
             new Response(null, {
               status: 307,
@@ -19,31 +19,28 @@ describe("smoke checks", () => {
     );
 
     expect(failures).toContain(
-      "GET /textures/parchment.webp: answered 307, expected 200",
+      "GET /textures/cloth.webp: answered 307, expected 200",
     );
   });
 
-  test.for(["parchment", "cloth"])(
-    "requires the %s material to be publicly served as WebP",
-    async (material) => {
-      const path = `/textures/${material}.webp`;
-      const failures = await smokeChecks(
-        "https://example.test",
-        (url: string): Promise<Response> => {
-          if (new URL(url).pathname === path) {
-            return Promise.resolve(
-              new Response("sign in", {
-                headers: { "content-type": "text/html" },
-              }),
-            );
-          }
-          return Promise.resolve(new Response(null, { status: 503 }));
-        },
-      );
+  test("requires the page texture to be publicly served as WebP", async () => {
+    const path = "/textures/cloth.webp";
+    const failures = await smokeChecks(
+      "https://example.test",
+      (url: string): Promise<Response> => {
+        if (new URL(url).pathname === path) {
+          return Promise.resolve(
+            new Response("sign in", {
+              headers: { "content-type": "text/html" },
+            }),
+          );
+        }
+        return Promise.resolve(new Response(null, { status: 503 }));
+      },
+    );
 
-      expect(failures).toContain(`GET ${path}: expected a WebP image`);
-    },
-  );
+    expect(failures).toContain(`GET ${path}: expected a WebP image`);
+  });
 
   test("reads or cancels every response body, so no connection stays open", async () => {
     const responses: Response[] = [];

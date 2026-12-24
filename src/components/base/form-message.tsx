@@ -50,7 +50,7 @@ function Notice({
 }): JSX.Element {
   let content = children;
   let look =
-    "rounded-box border-s-3 border-primary bg-notice px-4 py-1.5 text-foreground";
+    "rounded-box border-s-3 border-primary bg-surface px-4 py-1.5 text-foreground";
   if (variant === "plain") {
     look = "text-muted";
   }
@@ -79,7 +79,7 @@ function EmptyText({
 }
 
 const STATUS_SURFACE =
-  "rounded-control border border-line bg-status-surface text-foreground";
+  "rounded-control border border-line bg-surface text-foreground";
 const STATUS_EMBLEM = "size-6 bg-status-emblem";
 const BOXED_STATUS_LAYOUT = `${STATUS_SURFACE} gap-x-2.5 px-3 text-sm`;
 const BOXED_STATUS = {

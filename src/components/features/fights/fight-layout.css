@@ -1,6 +1,5 @@
 @layer base.defaults {
-  :root,
-  [data-theme] {
+  :root {
     /* A monster's art and the stripe, glow and surface it sits on. */
     --monster-ink: rgb(246 229 189);
     --monster-portrait-stripe: rgb(48 27 35 / 31%);

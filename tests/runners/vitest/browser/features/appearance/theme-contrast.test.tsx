@@ -1,19 +1,9 @@
-// Check theme tokens through the browser cascade, including colour contrast
-// over the lightest and darkest parts of the page texture and the hierarchy
-// of heading sizes. Read the set of tokens from the source stylesheets.
+// Checks the contrast of the theme's colour tokens, as the browser computes
+// them. The set of tokens comes from the source stylesheets.
 
 import { blend, wcagContrast } from "culori";
 import { afterEach, beforeEach, describe, expect, test } from "vitest";
-import {
-  colorTokens,
-  themeTokens,
-} from "#tests/runners/vitest/browser/shared/theme-stylesheets-test-kit.ts";
-import { applyTheme } from "#tests/runners/vitest/browser/shared/theme-test-kit.ts";
-import { THEME_ATTRIBUTE } from "@/components/features/appearance/theme-choice.ts";
-import {
-  DEFAULT_THEME,
-  THEMES,
-} from "@/components/features/appearance/themes.ts";
+import { colorTokens } from "#tests/runners/vitest/browser/shared/theme-stylesheets-test-kit.ts";
 
 interface Pair {
   // The token in front: text, an icon, a border or the focus outline.
@@ -52,10 +42,7 @@ const PAIRS: readonly Pair[] = [
   ...pairs("health-ink", TEXT_SURFACES, TEXT_CONTRAST),
   ...pairs("heal-ink", TEXT_SURFACES, TEXT_CONTRAST),
   ...pairs("primary", TEXT_SURFACES, TEXT_CONTRAST),
-  ...pairs("action-ink", ["action-paper", ...TEXT_SURFACES], TEXT_CONTRAST),
-  ...pairs("on-action", ["action-fill"], TEXT_CONTRAST),
-  ...pairs("line", ["action-paper"], BOUNDARY_CONTRAST),
-  ...pairs("focus", ["action-paper"], BOUNDARY_CONTRAST),
+  ...pairs("action-ink", TEXT_SURFACES, TEXT_CONTRAST),
   ...pairs("on-primary", ["primary"], TEXT_CONTRAST),
   ...pairs("on-danger", ["danger"], TEXT_CONTRAST),
   ...pairs("on-accent", ["accent"], TEXT_CONTRAST),
@@ -63,7 +50,6 @@ const PAIRS: readonly Pair[] = [
   ...pairs("accent", ["surface"], BOUNDARY_CONTRAST),
   ...pairs("line", TEXT_SURFACES, BOUNDARY_CONTRAST),
   ...pairs("focus", TEXT_SURFACES, BOUNDARY_CONTRAST),
-  ...pairs("label-ink", ["background", "field", "surface"], TEXT_CONTRAST),
   // Seals use gold text on header ink.
   ...pairs("header-gold", ["header-ink"], TEXT_CONTRAST),
   // A monster's art is a mask painted in monster-ink over its portrait, a
@@ -76,7 +62,7 @@ const PAIRS: readonly Pair[] = [
   ),
 ];
 
-const THIS_FILE = "theme-tokens.test.tsx";
+const THIS_FILE = "theme-contrast.test.tsx";
 // The colour tokens: those the colour utilities read, and those that only other
 // tokens and stylesheets read.
 const COLOR_TOKENS: readonly string[] = [
@@ -84,14 +70,11 @@ const COLOR_TOKENS: readonly string[] = [
   "focus",
   "navigation-surface",
   "sidebar-surface",
-  "action-fill",
-  "on-action",
   "on-danger",
   "shadow",
   "page-veil",
   "content-surface",
   "card-paper",
-  "label-ink",
   "rubric",
   "monster-portrait-glow",
   "monster-portrait-surface",
@@ -110,17 +93,6 @@ function color(token: string): string {
   return getComputedStyle(probe).backgroundColor;
 }
 
-// The value of every theme token on an element.
-function tokenValues(element: Element): Record<string, string> {
-  const style = getComputedStyle(element);
-  return Object.fromEntries(
-    themeTokens().map((token) => [
-      token,
-      style.getPropertyValue(`--${token}`).trim(),
-    ]),
-  );
-}
-
 describe("theme tokens", () => {
   beforeEach(() => {
     probe = document.createElement("div");
@@ -131,48 +103,23 @@ describe("theme tokens", () => {
     probe.remove();
   });
 
-  describe.each(THEMES)("the %s theme", (theme) => {
-    beforeEach(() => {
-      applyTheme(theme);
-    });
+  test("passes WCAG AA", () => {
+    for (const { front, back, minimum } of PAIRS) {
+      const ratio = wcagContrast(color(front), color(back));
 
-    test("passes WCAG AA", () => {
-      for (const { front, back, minimum } of PAIRS) {
-        const ratio = wcagContrast(color(front), color(back));
-
-        expect(ratio, `${front} on ${back}`).toBeGreaterThanOrEqual(minimum);
-      }
-    });
-
-    // The highlight is translucent, so what lies under it shows through.
-    test("keeps words that a search matches readable", () => {
-      for (const surface of TEXT_SURFACES) {
-        const highlight = blend([color(surface), color("search-hit")]);
-        const ratio = wcagContrast(color("foreground"), highlight);
-
-        expect(ratio, `a match on ${surface}`).toBeGreaterThanOrEqual(
-          TEXT_CONTRAST,
-        );
-      }
-    });
-
-    // The appearance choices preview each theme inside a page with another.
-    test("has the same values on a page as in a preview on any other page", () => {
-      const onPage = tokenValues(document.documentElement);
-      probe.setAttribute(THEME_ATTRIBUTE, theme);
-      for (const pageTheme of THEMES) {
-        applyTheme(pageTheme);
-
-        expect(tokenValues(probe), `inside ${pageTheme}`).toStrictEqual(onPage);
-      }
-    });
+      expect(ratio, `${front} on ${back}`).toBeGreaterThanOrEqual(minimum);
+    }
   });
 
-  test("a page that names no theme shows the default one", () => {
-    applyTheme(DEFAULT_THEME);
-    const named = tokenValues(document.documentElement);
-    document.documentElement.removeAttribute(THEME_ATTRIBUTE);
+  // The highlight is translucent, so what lies under it shows through.
+  test("keeps words that a search matches readable", () => {
+    for (const surface of TEXT_SURFACES) {
+      const highlight = blend([color(surface), color("search-hit")]);
+      const ratio = wcagContrast(color("foreground"), highlight);
 
-    expect(tokenValues(document.documentElement)).toStrictEqual(named);
+      expect(ratio, `a match on ${surface}`).toBeGreaterThanOrEqual(
+        TEXT_CONTRAST,
+      );
+    }
   });
 });
