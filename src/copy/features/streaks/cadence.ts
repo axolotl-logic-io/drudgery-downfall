@@ -28,7 +28,7 @@ const WORDS: Readonly<Record<Cadence, CadenceWords>> = {
     one: "week",
     many: "weeks",
     heading: "Weekly tasks",
-    starts: "Resets Sunday at midnight",
+    starts: "Resets Monday at midnight",
   },
   monthly: {
     adverb: "monthly",
@@ -54,8 +54,8 @@ const CADENCE_COPY = {
     return WORDS[cadence].label;
   },
   menu: (choice: string): string => `Repeat: ${choice}`,
-  // A week by its Sunday, for screen readers and labels.
-  weekOf: (sunday: string): string => `week of ${sunday}`,
+  // A week by its Monday, for screen readers and labels.
+  weekOf: (monday: string): string => `week of ${monday}`,
 } as const;
 
 export { CADENCE_COPY };

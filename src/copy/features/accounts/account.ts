@@ -22,7 +22,7 @@ const ACCOUNT_COPY = {
   timeZoneHeading: "Time zone",
   timeZoneLabel: "Time zone",
   timeZoneHint:
-    "Each day starts at midnight here. Daily tasks become unchecked for the new day, weekly tasks on Sunday and monthly tasks on the 1st.",
+    "Each day starts at midnight here. Daily tasks become unchecked for the new day, weekly tasks on Monday and monthly tasks on the 1st.",
   saveTimeZone: "Save time zone",
   timeZoneSaved: "Time zone saved.",
   timeZoneFailed: "Your time zone couldn’t be saved. Try again.",

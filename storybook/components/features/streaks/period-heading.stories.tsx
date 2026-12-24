@@ -28,7 +28,7 @@ export const Today = meta.story({});
 export const OtherDay = meta.story({ args: { start: "2026-04-10" } });
 
 export const Week = meta.story({
-  args: { cadence: "weekly", start: "2026-04-12" },
+  args: { cadence: "weekly", start: "2026-04-06" },
 });
 
 export const Month = meta.story({

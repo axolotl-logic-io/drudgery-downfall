@@ -15,7 +15,7 @@ const MONTH_AND_YEAR = new Intl.DateTimeFormat("en", {
 });
 
 // The day, week or month whose first date is start, by name: "Wed, Nov 25",
-// "week of Sun, Nov 22" or "November 2026".
+// "week of Mon, Nov 23" or "November 2026".
 function periodName(cadence: Cadence, start: LocalDate): string {
   if (cadence === "monthly") {
     return MONTH_AND_YEAR.format(dateMoment(start));

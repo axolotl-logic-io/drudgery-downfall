@@ -105,16 +105,17 @@ describe("a grimoire's streak history", () => {
       last: { at: "2026-03-09T04:30:00Z", today: "2026-03-09" },
     },
     {
-      name: "a weekly task resets at the owner's Sunday midnight",
+      name: "a weekly task resets at the owner's Monday midnight",
       zone: NEW_YORK,
       cadence: "weekly",
-      checkOffs: ["2026-03-07T17:00:00Z"],
-      midnight: new Date("2026-03-08T05:00:00Z"),
-      before: { today: "2026-03-07", dates: ["2026-03-07"] },
-      after: "2026-03-08",
-      again: "2026-03-08T05:00:00Z",
-      // It stays done on the Monday of its new week.
-      last: { at: "2026-03-09T04:00:00Z", today: "2026-03-09" },
+      // Noon on Sunday 8 March, EDT, the last day of its week.
+      checkOffs: ["2026-03-08T16:00:00Z"],
+      midnight: NEW_YORK_MONDAY,
+      before: { today: "2026-03-08", dates: ["2026-03-08"] },
+      after: "2026-03-09",
+      again: "2026-03-09T04:00:00Z",
+      // It stays done until the Sunday of its new week.
+      last: { at: "2026-03-15T16:00:00Z", today: "2026-03-15" },
     },
   ] as const)("$name", async (row) => {
     const { zone, midnight, before, after, again, last } = row;

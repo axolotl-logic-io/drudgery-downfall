@@ -1,5 +1,5 @@
 // A grimoire's day starts at midnight in its owner's time zone (users.
-// time_zone), for every member alike, and so do its weeks, from Sunday, and
+// time_zone), for every member alike, and so do its weeks, from Monday, and
 // its months. Nothing runs at midnight: a recurring task stays checked off
 // only in the day, week or month, by its cadence, that holds the date it
 // was checked off (tasks.checked_off_on), so each read after that
@@ -34,14 +34,12 @@ function grimoireDateAt(instant: SQL): SQL<string> {
 // Today's date by the database's clock, as grimoireDateAt gives it.
 const GRIMOIRE_TODAY: SQL<string> = grimoireDateAt(databaseInstant());
 
-// The Sunday of the week containing a local calendar date.
-function sundayOf(date: SQL): SQL<string> {
-  return sql<string>`(${date}::date - extract(dow from ${date}::date)::int)`;
-}
-
+// The first date of the task's period that holds a local calendar date. Postgres
+// starts a week on Monday, as periodOf does
+// (src/rules/features/streaks/streaks.ts).
 function periodStart(date: SQL): SQL<string> {
   return sql<string>`(case ${tasks.cadence}
-    when 'weekly' then ${sundayOf(date)}
+    when 'weekly' then date_trunc('week', ${date}::timestamp)::date
     when 'monthly' then date_trunc('month', ${date}::timestamp)::date
     else ${date}::date
   end)`;

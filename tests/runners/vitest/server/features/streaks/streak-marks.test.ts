@@ -15,8 +15,8 @@ import {
   type Morning,
   morningTasks,
   NOW,
-  SATURDAY,
   STREAKS_ADDED,
+  SUNDAY,
   streakAt,
   THURSDAY,
   TOKYO,
@@ -231,7 +231,7 @@ describe("marking weeks in Home's streaks", () => {
     const today = localDate(now, "UTC");
     const lastWeek = addPeriods(today, "weekly", -1);
 
-    // Any date in the week marks it, at its Sunday.
+    // Any date in the week marks it, at its Monday.
     await expect(
       mark(morning, { date: addDays(lastWeek, THURSDAY), done: true }, now),
     ).resolves.toStrictEqual({ kind: "saved" });
@@ -261,7 +261,7 @@ describe("marking weeks in Home's streaks", () => {
     ]);
 
     await expect(
-      mark(morning, { date: addDays(lastWeek, SATURDAY), done: false }, now),
+      mark(morning, { date: addDays(lastWeek, SUNDAY), done: false }, now),
     ).resolves.toStrictEqual({ kind: "saved" });
     await expect(
       checkOffDates(owner, grimoire, number, now),
