@@ -5,6 +5,7 @@
 
 import { expect, type Page } from "@playwright/test";
 import { HTTP_STATUS } from "@/constants/shared/http-status.ts";
+import { ESSAY_COPY } from "@/copy/features/essays/essay.ts";
 import {
   GRIMOIRE_COPY,
   NEW_GRIMOIRE_COPY,
@@ -14,15 +15,19 @@ import { HOME_COPY } from "@/copy/features/home/home.ts";
 import { PROBLEMS_COPY } from "@/copy/shared/problems.ts";
 import { SEARCH_COPY } from "@/copy/shared/search.ts";
 import { SITE_COPY } from "@/copy/shared/site.ts";
+import { saveParagraph } from "@/server/features/essays/paragraph-writes.ts";
+import { essayPath } from "@/util/features/essays/essay-path.ts";
 import { test } from "../support/playwright/fixtures.ts";
 import { logIn } from "../support/playwright/log-in.ts";
 import { named } from "../support/stable/named.ts";
 import {
   click,
   open as openPage,
+  press,
   revisit,
   settled,
 } from "../support/stable/playwright.ts";
+import { savedPassage } from "../support/test-database/data-test-kit.ts";
 
 // Tab names, which end in their counts, and addresses the tests wait for.
 const GARD_SEARCH = /[?&]q=Gard(?:&|$)/u;
@@ -194,5 +199,33 @@ test.describe("an address that names no grimoire", () => {
     await expect(
       listedGrimoires(page).getByRole(...named("link", "Garden")),
     ).toBeVisible();
+  });
+});
+
+test.describe("a paragraph of an essay", () => {
+  test("going Back to it from another page returns the caret to its place", {
+    tag: "@navigation-context",
+  }, async ({ account, page, testData }) => {
+    const grimoire = await testData.grimoire("Delta history");
+    const essay = await savedPassage(account.id, grimoire.id, {
+      type: "essay",
+      name: "River towns",
+    });
+    const address = { grimoireId: grimoire.id, essayId: essay.id };
+    await saveParagraph(account.id, address, { text: "Levees held" });
+    await logIn(page, account, essayPath(address));
+    await click(page.getByRole(...named("link", "Levees held")));
+    const field = page.getByRole(...named("textbox", ESSAY_COPY.paragraphText));
+    await expect(field).toBeFocused();
+    await press(field, "Home");
+    await press(field, "ArrowRight");
+    await click(page.getByRole(...named("link", HOME_COPY.headerLink)));
+    await expectTrail(page, HOME_COPY.heading, []);
+
+    await revisit(page, "back");
+    await expect(field).toBeFocused();
+    await page.keyboard.type("+");
+
+    await expect(field).toHaveText("L+evees held");
   });
 });
