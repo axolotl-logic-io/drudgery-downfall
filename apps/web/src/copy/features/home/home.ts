@@ -3,6 +3,7 @@ import { GRIMOIRE_OVERVIEW_COPY } from "@/copy/features/grimoires/grimoire-overv
 import { NEW_GRIMOIRE_COPY } from "@/copy/features/grimoires/grimoires.ts";
 import { GRIMOIRES_PAGE_COPY } from "@/copy/features/grimoires/grimoires-page.ts";
 import { HEALTH_COPY } from "@/copy/features/health/health.ts";
+import { INBOX_COPY } from "@/copy/features/inbox/inbox.ts";
 import { PASSAGES_COPY } from "@/copy/features/passages/passages.ts";
 import { CADENCE_COPY } from "@/copy/features/streaks/cadence.ts";
 import { formatQuantity } from "@/copy/shared/count.ts";
@@ -12,8 +13,9 @@ import type { Cadence, DayMark } from "@/domain/features/streaks/streaks.ts";
 
 // Home, the signed-in landing page: the widgets the user pins, which are their
 // health and experience (src/copy/features/health/health.ts), their Fight card
-// (src/copy/features/fights/fights.ts), and the streaks of every recurring task
-// across their grimoires, by cadence (src/copy/features/streaks/cadence.ts).
+// (src/copy/features/fights/fights.ts), the streaks of every recurring task
+// across their grimoires, by cadence (src/copy/features/streaks/cadence.ts), and
+// their Inbox (src/copy/features/inbox/inbox.ts).
 // Then the site panel's link to it.
 const MARK_TEXT: Readonly<Record<DayMark, string>> = {
   done: "checked off",
@@ -56,6 +58,11 @@ const WIDGETS: Readonly<Record<HomeWidget, WidgetCopy>> = {
     name: "Recurring tasks",
     type: "Streaks",
     shows: "The last seven days, weeks or months of each recurring task",
+  },
+  inbox: {
+    name: INBOX_COPY.heading,
+    type: "Tasks",
+    shows: "Your recurring tasks that aren’t checked off yet",
   },
 };
 

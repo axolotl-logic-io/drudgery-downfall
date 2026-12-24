@@ -72,6 +72,7 @@ const PHONE_PAGES: readonly PhonePage[] = [
               },
             },
           ],
+          snoozes: [],
           taskPassages: { choices: [], defaultId: undefined },
         });
       },

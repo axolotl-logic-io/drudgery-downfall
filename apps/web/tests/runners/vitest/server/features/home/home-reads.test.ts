@@ -21,6 +21,7 @@ describe("the read of what only Home shows", () => {
     await expect(readHome(user.id)).resolves.toMatchObject({
       pins: [],
       streaks: [],
+      snoozes: [],
       taskPassages: { choices: [], defaultId: undefined },
     });
 

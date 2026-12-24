@@ -1,13 +1,15 @@
 // What Home shows beyond the read that every page's header makes: the user's
-// pinned widgets, the streaks of their recurring tasks and where a new one can
-// go. One statement reads it all.
+// pinned widgets, the streaks of their recurring tasks, the ones they snoozed
+// and where a new one can go. One statement reads it all.
 import { eq, min, sql } from "drizzle-orm";
 import { QueryBuilder } from "drizzle-orm/pg-core";
 import type { HomePin } from "@/domain/features/home/home-pins.ts";
+import type { InboxTaskAddress } from "@/domain/features/inbox/inbox-task.ts";
 import type { StreakGrimoire } from "@/domain/features/streaks/streak-grimoire.ts";
 import type { StreakTaskPassages } from "@/domain/features/streaks/streak-task-passages.ts";
 import type { GrimoireId, UserId } from "@/domain/shared/ids.ts";
 import { homePins } from "@/server/features/home/home-pins.ts";
+import { snoozesColumn } from "@/server/features/inbox/snooze-reads.ts";
 import {
   lastAddedColumn,
   TASK_PASSAGES_COLUMN,
@@ -35,6 +37,8 @@ interface Home {
   // The user's pinned Home widgets, in order.
   readonly pins: readonly HomePin[];
   readonly streaks: readonly StreakGrimoire[];
+  // The tasks the user snoozed today.
+  readonly snoozes: readonly InboxTaskAddress[];
   readonly taskPassages: StreakTaskPassages;
 }
 
@@ -54,7 +58,7 @@ const SOONEST_MIDNIGHT = new QueryBuilder()
 
 // Home for the user at an instant, now unless given. Kept until the first
 // midnight of an owner whose grimoire is open to them, and until a write to
-// any of those grimoires, the account or the pins.
+// any of those grimoires, the account, the pins or the snoozes.
 async function readHome(user: UserId, at?: Date): Promise<Home> {
   "use cache";
   return await withAppErrors("readHome", async () => {
@@ -69,6 +73,7 @@ async function readHome(user: UserId, at?: Date): Promise<Home> {
           .where(eq(users.id, user))}`,
         recurring: RECURRING_COLUMN,
         checkOffs: checkOffsColumn(user),
+        snoozes: snoozesColumn(user),
         taskPassages: TASK_PASSAGES_COLUMN,
         lastAdded: lastAddedColumn(user),
       })
@@ -78,11 +83,12 @@ async function readHome(user: UserId, at?: Date): Promise<Home> {
     }
     keepRead(user, row.grimoireIds, {
       secondsLeft: row.secondsLeft ?? undefined,
-      ownReads: ["home-pins"],
+      ownReads: ["home-pins", "snoozes"],
     });
     return {
       pins: homePins(row.pins),
       streaks: toStreakGrimoires(row),
+      snoozes: row.snoozes,
       taskPassages: toStreakTaskPassages(row.taskPassages, row.lastAdded),
     };
   });

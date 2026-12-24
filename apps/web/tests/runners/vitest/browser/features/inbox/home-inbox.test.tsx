@@ -1,0 +1,116 @@
+import { describe, expect, test, vi } from "vitest";
+import { page } from "vitest/browser";
+import { render } from "vitest-browser-react";
+import { changeSnoozesAction } from "@/actions/features/inbox/snooze-actions.ts";
+import { markTaskPeriodAction } from "@/actions/features/streaks/streak-actions.ts";
+import { HomeInbox } from "@/components/features/inbox/home-inbox.tsx";
+import { INBOX_COPY } from "@/copy/features/inbox/inbox.ts";
+import { PASSAGES_COPY } from "@/copy/features/passages/passages.ts";
+import { inboxTasks } from "@/rules/features/inbox/inbox.ts";
+import { named } from "../../../../../shared/stable/named.ts";
+import { holdAction } from "../../shared/hold-action-test-kit.ts";
+import {
+  SKETCH,
+  STREAK_GRIMOIRE,
+} from "../../shared/streak-grimoire-samples.ts";
+
+const ADDRESS = { grimoireId: STREAK_GRIMOIRE.grimoire.id, number: 2 } as const;
+const AWAKE = inboxTasks([STREAK_GRIMOIRE], []);
+const SNOOZED = inboxTasks([STREAK_GRIMOIRE], [ADDRESS]);
+
+function button(name: string): ReturnType<typeof page.getByRole> {
+  return page.getByRole(...named("button", name));
+}
+
+function sketch(): ReturnType<typeof page.getByRole> {
+  return page.getByRole(
+    ...named("checkbox", PASSAGES_COPY.toggle(SKETCH, false)),
+  );
+}
+
+describe("the Inbox on Home", () => {
+  test("snoozing a task hides it at once, and Undo ends the snooze", async () => {
+    const snooze = holdAction(vi.mocked(changeSnoozesAction));
+    await render(<HomeInbox tasks={AWAKE} />);
+    await button(INBOX_COPY.snoozeTask(SKETCH)).click();
+
+    await expect.element(page.getByText(INBOX_COPY.empty)).toBeVisible();
+    await expect(snooze.called).resolves.toStrictEqual([
+      { kind: "snooze", ...ADDRESS, snoozed: true },
+    ]);
+
+    const undo = holdAction(vi.mocked(changeSnoozesAction));
+    snooze.answer({ kind: "saved" });
+
+    await expect
+      .element(page.getByText(INBOX_COPY.snoozed(SKETCH)))
+      .toBeVisible();
+
+    await button(PASSAGES_COPY.undo).click();
+
+    await expect(undo.called).resolves.toStrictEqual([
+      { kind: "snooze", ...ADDRESS, snoozed: false },
+    ]);
+
+    undo.answer({ kind: "saved" });
+
+    await expect
+      .element(page.getByText(INBOX_COPY.unsnoozed(SKETCH)))
+      .toBeVisible();
+  });
+
+  test("selecting Unsnooze all in the empty Inbox brings the tasks back", async () => {
+    const unsnooze = holdAction(vi.mocked(changeSnoozesAction));
+    await render(<HomeInbox tasks={SNOOZED} />);
+
+    await expect.element(page.getByText(INBOX_COPY.empty)).toBeVisible();
+
+    await button(INBOX_COPY.unsnoozeAll).click();
+
+    await expect.element(sketch()).toHaveFocus();
+    await expect(unsnooze.called).resolves.toStrictEqual([
+      { kind: "unsnooze-all" },
+    ]);
+
+    unsnooze.answer({ kind: "saved" });
+
+    await expect.element(page.getByText(INBOX_COPY.unsnoozedAll)).toBeVisible();
+  });
+
+  test("an Inbox with nothing snoozed offers no Unsnooze all", async () => {
+    await render(<HomeInbox tasks={[]} />);
+
+    await expect.element(page.getByText(INBOX_COPY.empty)).toBeVisible();
+    await expect
+      .element(button(INBOX_COPY.unsnoozeAll))
+      .not.toBeInTheDocument();
+  });
+
+  test("a snooze that can't be saved says so and keeps the task", async () => {
+    vi.mocked(changeSnoozesAction).mockRejectedValueOnce(
+      new TypeError("Failed to fetch"),
+    );
+    await render(<HomeInbox tasks={AWAKE} />);
+    await button(INBOX_COPY.snoozeTask(SKETCH)).click();
+
+    await expect
+      .element(page.getByRole("alert"))
+      .toHaveTextContent(INBOX_COPY.failed);
+    await expect.element(sketch()).toBeVisible();
+  });
+
+  test("checking off a task marks it done today", async () => {
+    vi.mocked(markTaskPeriodAction).mockResolvedValueOnce({ kind: "saved" });
+    await render(<HomeInbox tasks={AWAKE} />);
+    await sketch().click();
+
+    await expect
+      .element(page.getByText(PASSAGES_COPY.checkedOff))
+      .toBeVisible();
+    expect(markTaskPeriodAction).toHaveBeenCalledExactlyOnceWith({
+      ...ADDRESS,
+      date: STREAK_GRIMOIRE.history.today,
+      done: true,
+    });
+  });
+});

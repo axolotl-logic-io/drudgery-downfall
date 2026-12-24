@@ -5,9 +5,9 @@
 // unknown id does.
 //
 // The other rows that belong to one account are its pinned grimoires, its
-// timer, its own fights, its word changes and the healing it shares in. They
-// have no predicate here: their queries compare the table's user_id with the
-// acting user themselves. A new query on them must do the same.
+// timer, its own fights, its word changes, its snoozed tasks and the healing it
+// shares in. They have no predicate here: their queries compare the table's
+// user_id with the acting user themselves. A new query on them must do the same.
 //
 // A grimoire belongs to its owner, the user who made it, and is open to its
 // owner and its accepted members (grimoire_members). Everything reached through a

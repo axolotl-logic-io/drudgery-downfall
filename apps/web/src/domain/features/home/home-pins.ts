@@ -5,9 +5,9 @@ import type {
 } from "@/domain/features/passages/passage-pin-layout.ts";
 
 // Home's own widgets, which the user pins and arranges like a grimoire's
-// passages: health and experience, Fight card, and the streaks of recurring
-// tasks.
-const HOME_WIDGET = z.enum(["vitals", "fight", "recurring"]);
+// passages: health and experience, Fight card, the streaks of recurring tasks,
+// and the Inbox of unfinished ones.
+const HOME_WIDGET = z.enum(["vitals", "fight", "recurring", "inbox"]);
 
 type HomeWidget = z.infer<typeof HOME_WIDGET>;
 type HomePin = PassagePin<HomeWidget>;

@@ -25,10 +25,13 @@ import {
 
 const PLACE = "home-table";
 
-const ICONS: Readonly<Record<HomeWidget, "heart" | "repeat" | "swords">> = {
+const ICONS: Readonly<
+  Record<HomeWidget, "heart" | "list-task" | "repeat" | "swords">
+> = {
   vitals: "heart",
   fight: "swords",
   recurring: "repeat",
+  inbox: "list-task",
 };
 
 // Home's widgets: the pinned ones as cards the user arranges like the

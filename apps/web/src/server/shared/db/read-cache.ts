@@ -9,8 +9,8 @@
 //                    invitations are open to them. Every cached read has
 //                    its reader's.
 //   an own-read tag  one of the user's reads that a single write changes
-//                    and no other read depends on: their timer or their
-//                    Home pins. That write expires this tag alone, so it
+//                    and no other read depends on: their timer, their
+//                    Home pins or their snoozes. That write expires this tag alone, so it
 //                    leaves the user's other reads kept. The read has the
 //                    account tag too, so expiring the account expires it.
 //   a grimoire's tag
@@ -47,7 +47,7 @@ function grimoireTag(grimoire: GrimoireId): string {
 }
 
 // The user's reads that have a tag of their own.
-type OwnRead = "timer" | "home-pins" | "user";
+type OwnRead = "timer" | "home-pins" | "snoozes" | "user";
 
 function ownReadTag(user: UserId, read: OwnRead): string {
   return `${read}:${user}`;

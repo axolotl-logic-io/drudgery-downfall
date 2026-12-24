@@ -37,6 +37,7 @@ const WIDGETS: Readonly<Record<HomeWidget, HomeWidgetView>> = {
   vitals: widget("vitals"),
   fight: widget("fight"),
   recurring: widget("recurring"),
+  inbox: widget("inbox"),
 };
 // A row for each widget, under the header row.
 const TABLE_ROWS: number = HOME_WIDGET.options.length + 1;

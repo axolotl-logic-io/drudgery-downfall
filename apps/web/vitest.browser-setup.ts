@@ -147,6 +147,10 @@ vi.mock(import("@/actions/features/passages/passage-pin-actions.ts"), () => ({
   changePassagePinAction: vi.fn(unmocked("changePassagePinAction")),
 }));
 
+vi.mock(import("@/actions/features/inbox/snooze-actions.ts"), () => ({
+  changeSnoozesAction: vi.fn(unmocked("changeSnoozesAction")),
+}));
+
 vi.mock(import("@/actions/features/passages/passage-actions.ts"), () => ({
   savePassageAction: vi.fn(unmocked("savePassageAction")),
 }));
@@ -197,6 +201,7 @@ vi.mock(import("@/server/features/home/home-reads.ts"), async () => {
       Promise.resolve({
         pins: EVERY_HOME_PIN,
         streaks: [],
+        snoozes: [],
         taskPassages: { choices: [], defaultId: undefined },
       }),
     ),

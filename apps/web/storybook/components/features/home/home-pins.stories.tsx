@@ -29,12 +29,21 @@ const WIDGETS: Readonly<Record<HomeWidget, HomeWidgetView>> = {
       </p>
     ),
   },
+  inbox: {
+    detail: "2 tasks",
+    body: (
+      <p className="text-sm text-muted">
+        Still to do: Morning walk and Back up Zotero library.
+      </p>
+    ),
+  },
 };
 
 const DEFAULT_PINS: readonly HomePin[] = [
   { id: "vitals", row: 0 },
   { id: "fight", row: 0 },
   { id: "recurring", row: 1 },
+  { id: "inbox", row: 2 },
 ];
 
 const meta = preview.meta({
