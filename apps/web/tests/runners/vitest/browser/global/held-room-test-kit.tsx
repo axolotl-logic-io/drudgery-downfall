@@ -1,6 +1,6 @@
 import type { JSX } from "react";
 import { FormStatus } from "@/components/base/form-message.tsx";
-import { NoticeSlot } from "@/components/base/notice-slot.tsx";
+import { HeldRoom } from "@/components/base/held-room.tsx";
 
 const FORM_LINES: readonly string[] = [
   "Amount",
@@ -11,7 +11,7 @@ const FORM_LINES: readonly string[] = [
 
 // A part of a page with a form that saving closes, its notice, and what
 // comes after them, which reads after.
-function SlotPart({
+function HeldRoomPart({
   form,
   status,
   fresh,
@@ -34,13 +34,13 @@ function SlotPart({
   }
   return (
     <div className="flex flex-col gap-3">
-      <NoticeSlot fresh={fresh ?? ""}>
+      <HeldRoom fresh={fresh ?? ""}>
         {content}
         <FormStatus>{status}</FormStatus>
-      </NoticeSlot>
+      </HeldRoom>
       <p>{after}</p>
     </div>
   );
 }
 
-export { SlotPart };
+export { HeldRoomPart };

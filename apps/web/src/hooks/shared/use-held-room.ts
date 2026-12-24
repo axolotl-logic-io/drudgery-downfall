@@ -2,9 +2,9 @@
 
 import { type RefObject, useLayoutEffect, useRef } from "react";
 
-// The custom property the slot's min-height reads. The slot sets it, and
+// The custom property HeldRoom's min-height reads. This hook sets it, and
 // the stylesheet declares its fallback.
-const SLOT_HEIGHT = "--notice-slot-height";
+const ROOM_HEIGHT = "--held-room-height";
 
 interface MeasuredSize {
   readonly width: number;
@@ -22,23 +22,23 @@ function measuredSize(entry: ResizeObserverEntry): MeasuredSize {
   };
 }
 
-function holdHeight(slot: HTMLElement, height: number): void {
+function holdHeight(room: HTMLElement, height: number): void {
   if (height > 0) {
-    slot.style.setProperty(SLOT_HEIGHT, `${height}px`);
+    room.style.setProperty(ROOM_HEIGHT, `${height}px`);
   } else {
-    slot.style.removeProperty(SLOT_HEIGHT);
+    room.style.removeProperty(ROOM_HEIGHT);
   }
 }
 
-// Keeps a slot at the tallest its content has been at its current width since
+// Keeps an element at the tallest its content has been at its current width since
 // fresh last changed. Observing an inner content wrapper reports the content's
 // natural size before paint without clearing min-height or forcing layout on
 // unrelated subtree mutations.
 function useHeldRoom(fresh: string): {
-  readonly slotRef: RefObject<HTMLDivElement | null>;
+  readonly roomRef: RefObject<HTMLDivElement | null>;
   readonly contentRef: RefObject<HTMLDivElement | null>;
 } {
-  const slotRef = useRef<HTMLDivElement>(null);
+  const roomRef = useRef<HTMLDivElement>(null);
   const contentRef = useRef<HTMLDivElement>(null);
   const freshRef = useRef(fresh);
   const widthRef = useRef(-1);
@@ -46,9 +46,9 @@ function useHeldRoom(fresh: string): {
   const resetRef = useRef<() => void>(() => undefined);
 
   useLayoutEffect((): (() => void) | undefined => {
-    const slot = slotRef.current;
+    const room = roomRef.current;
     const content = contentRef.current;
-    if (slot === null || content === null) {
+    if (room === null || content === null) {
       return undefined;
     }
     widthRef.current = -1;
@@ -68,13 +68,13 @@ function useHeldRoom(fresh: string): {
       } else {
         return;
       }
-      holdHeight(slot, mostRef.current);
+      holdHeight(room, mostRef.current);
     });
 
     resetRef.current = (): void => {
       widthRef.current = -1;
       mostRef.current = 0;
-      holdHeight(slot, 0);
+      holdHeight(room, 0);
       observer.unobserve(content);
       observer.observe(content, { box: "border-box" });
     };
@@ -82,7 +82,7 @@ function useHeldRoom(fresh: string): {
     observer.observe(content, { box: "border-box" });
     return (): void => {
       observer.disconnect();
-      holdHeight(slot, 0);
+      holdHeight(room, 0);
       resetRef.current = (): void => undefined;
     };
   }, []);
@@ -96,7 +96,7 @@ function useHeldRoom(fresh: string): {
     }
   }, [fresh]);
 
-  return { slotRef, contentRef };
+  return { roomRef, contentRef };
 }
 
 export { useHeldRoom };

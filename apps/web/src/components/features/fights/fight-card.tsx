@@ -3,9 +3,9 @@
 import Link from "next/link";
 import { type JSX, type ReactNode, useId } from "react";
 import { buttonAppearance } from "@/components/base/button-appearance.ts";
+import { HeldRoom } from "@/components/base/held-room.tsx";
 import { Icon } from "@/components/base/icon.tsx";
 import { mergeClasses } from "@/components/base/merge-classes.ts";
-import { NoticeSlot } from "@/components/base/notice-slot.tsx";
 import { FightBlockers } from "@/components/features/fights/fight-blockers.tsx";
 import {
   FIGHT_HEADING_CLASSES,
@@ -131,7 +131,7 @@ function FightCardLayout({
       )}
       data-stat-sheet={showStatSheet}
     >
-      <NoticeSlot>
+      <HeldRoom>
         <div className={layout}>
           {showStatSheet === true && figure}
           <div className={details}>
@@ -146,7 +146,7 @@ function FightCardLayout({
             {children}
           </div>
         </div>
-      </NoticeSlot>
+      </HeldRoom>
     </Surface>
   );
 }

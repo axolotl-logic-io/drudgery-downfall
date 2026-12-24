@@ -1,9 +1,9 @@
 import { Notice } from "@/components/base/form-message.tsx";
-import { NoticeSlot } from "@/components/base/notice-slot.tsx";
+import { HeldRoom } from "@/components/base/held-room.tsx";
 import preview from "../../../.storybook/preview.tsx";
 
 const meta = preview.meta({
-  component: NoticeSlot,
+  component: HeldRoom,
   args: {
     children: <Notice>Saved. Your grimoire is up to date.</Notice>,
   },
