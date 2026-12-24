@@ -62,6 +62,20 @@ run = "npm audit --package-lock-only --audit-level=info --include=dev --include=
 description = "Fail on a high or critical advisory in what production installs, as every pull request does"
 run = "npm audit --package-lock-only --omit=dev --audit-level=high"
 
+# Writes the report outside the checkout. scc reads each commit slowly: 1,000
+# commits take several minutes.
+[tasks.code-report]
+description = "Report the repository's size, complexity, hotspots, coupling and timeline as a web page, and open it (macOS)"
+usage = 'flag "--depth <commits>" help="How many recent commits to read; 0 reads them all" default="100"'
+tools = { "aqua:boyter/scc" = "4.1.0" }
+shell = "bash -euo pipefail -c"
+run = '''
+report="$(mktemp -d)/code-report.html"
+scc --report="$report" --report-title "Drudgery's Downfall" \
+  --exclude-file package-lock.json --depth "$usage_depth" .
+open "$report"
+'''
+
 [tasks.format]
 description = "Format the repository scripts, workspace manifests, and every app's files with Biome"
 run = [
