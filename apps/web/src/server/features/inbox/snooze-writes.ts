@@ -1,4 +1,4 @@
-// Snoozes a recurring task, which hides it from the user's own Inbox until the
+// Snoozes a task, which hides it from the user's own Inbox until the
 // next midnight in its grimoire. It writes the user's snoozes alone, so the
 // task, its streak and everyone else's Inbox stay as they were.
 import { and, eq } from "drizzle-orm";
@@ -23,7 +23,7 @@ async function changeWithin(
     return "saved";
   }
   const locked = await lockTask(tx, user, change, now);
-  if (locked?.status !== "active" || !locked.task.recurring) {
+  if (locked?.status !== "active") {
     return "unavailable";
   }
   const { task, today: snoozedOn } = locked;
@@ -46,7 +46,7 @@ async function changeWithin(
 }
 
 // "unavailable" when the task can't be snoozed: it or its grimoire is gone or
-// not open to user, the grimoire isn't Active, or the task no longer repeats.
+// not open to user, or the grimoire isn't Active.
 async function changeSnoozes(
   user: UserId,
   change: SnoozeChange,

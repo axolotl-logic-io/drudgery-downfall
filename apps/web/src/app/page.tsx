@@ -22,10 +22,10 @@ export const metadata: Metadata = { title: HOME_COPY.title };
 // and their Inbox.
 export default async function HomePage(): Promise<JSX.Element> {
   const user = await requireUser();
-  const [activity, { pins, streaks, snoozes, taskPassages }] =
+  const [activity, { pins, streaks, oneOffs, snoozes, taskPassages }] =
     await Promise.all([readActivityNow(user.id), readHome(user.id)]);
   const fight = fightView(activity);
-  const inbox = inboxTasks(streaks, snoozes);
+  const inbox = inboxTasks({ streaks, oneOffs, snoozes });
   return (
     <PageWorkspace>
       <HomePins
@@ -48,13 +48,13 @@ export default async function HomePage(): Promise<JSX.Element> {
             body: (
               <RecurringTasks grimoires={streaks} taskPassages={taskPassages} />
             ),
-            detail: HOME_COPY.recurringCount(
+            detail: HOME_COPY.taskCount(
               streaks.flatMap(({ tasks }) => tasks).length,
             ),
           },
           inbox: {
             body: <HomeInbox tasks={inbox} />,
-            detail: HOME_COPY.recurringCount(awakeTasks(inbox).length),
+            detail: HOME_COPY.taskCount(awakeTasks(inbox).length),
           },
         }}
       />

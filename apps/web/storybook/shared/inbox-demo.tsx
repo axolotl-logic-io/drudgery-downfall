@@ -71,7 +71,7 @@ function InboxDemo({
             </span>
           </Heading>
           <span className="me-1.5 text-sm text-muted">
-            {HOME_COPY.recurringCount(awakeTasks(shown).length)}
+            {HOME_COPY.taskCount(awakeTasks(shown).length)}
           </span>
         </CardHeader>
         <CardBody>

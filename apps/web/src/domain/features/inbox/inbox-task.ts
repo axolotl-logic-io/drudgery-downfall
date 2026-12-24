@@ -2,6 +2,8 @@ import { z } from "zod";
 import type { Cadence } from "@/domain/features/streaks/streaks.ts";
 import { GRIMOIRE_ID, type GrimoireId } from "@/domain/shared/ids.ts";
 import type { LocalDate } from "@/domain/shared/local-date.ts";
+import type { ONE_OFF_FIELDS } from "@/server/features/inbox/one-off-reads.ts";
+import type { Row } from "@/server/shared/db/read-rows.ts";
 
 // A task by its grimoire and its number there.
 const INBOX_TASK_ADDRESS = z.object({
@@ -26,16 +28,31 @@ type SnoozeChange = z.infer<typeof SNOOZE_CHANGE>;
 type InboxChange =
   SnoozeChange | (InboxTaskAddress & { readonly kind: "check-off" });
 
-// An unfinished recurring task, with the grimoire it is in, today's date there,
-// and whether the user snoozed it today, which hides it from their Inbox.
-interface InboxTask {
+// An unfinished task that doesn't repeat, with the grimoire it is in.
+type OneOffTask = Row<typeof ONE_OFF_FIELDS>;
+
+// An unfinished recurring task, with the grimoire it is in and today's date
+// there, which its check-off is for.
+interface RecurringTask {
   readonly number: number;
   readonly text: string;
   readonly cadence: Cadence;
   readonly grimoire: { readonly id: GrimoireId; readonly name: string };
   readonly today: LocalDate;
-  readonly snoozed: boolean;
 }
 
-export type { InboxChange, InboxTask, InboxTaskAddress, SnoozeChange };
+// An unfinished task, and whether the user snoozed it today, which hides it from
+// their Inbox.
+type InboxTask = (
+  | (RecurringTask & { readonly kind: "recurring" })
+  | (OneOffTask & { readonly kind: "one-off" })
+) & { readonly snoozed: boolean };
+
+export type {
+  InboxChange,
+  InboxTask,
+  InboxTaskAddress,
+  OneOffTask,
+  SnoozeChange,
+};
 export { SNOOZE_CHANGE };

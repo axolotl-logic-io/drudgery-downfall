@@ -1,4 +1,6 @@
 import type { InboxTask } from "@/domain/features/inbox/inbox-task.ts";
+import { PASSAGE_ID } from "@/domain/features/passages/passage.ts";
+import { TASK_ID } from "@/domain/features/passages/task.ts";
 import { GRIMOIRE_ID } from "@/domain/shared/ids.ts";
 
 const THESIS = {
@@ -13,6 +15,7 @@ const TODAY = "2026-12-23";
 
 const INBOX_TASKS: readonly InboxTask[] = [
   {
+    kind: "recurring",
     number: 1,
     text: "Draft 300 words",
     cadence: "daily",
@@ -21,6 +24,7 @@ const INBOX_TASKS: readonly InboxTask[] = [
     snoozed: false,
   },
   {
+    kind: "recurring",
     number: 1,
     text: "Morning walk",
     cadence: "daily",
@@ -29,6 +33,7 @@ const INBOX_TASKS: readonly InboxTask[] = [
     snoozed: false,
   },
   {
+    kind: "recurring",
     number: 2,
     text: "Send weekly progress note to adviser",
     cadence: "weekly",
@@ -37,11 +42,30 @@ const INBOX_TASKS: readonly InboxTask[] = [
     snoozed: false,
   },
   {
+    kind: "recurring",
     number: 3,
     text: "Back up Zotero library",
     cadence: "monthly",
     grimoire: THESIS,
     today: TODAY,
+    snoozed: false,
+  },
+  {
+    kind: "one-off",
+    id: TASK_ID.parse("00000000-0000-4000-8000-000000000911"),
+    passageId: PASSAGE_ID.parse("00000000-0000-4000-8000-000000000921"),
+    number: 4,
+    text: "Email the librarian about the missing volume",
+    grimoire: THESIS,
+    snoozed: false,
+  },
+  {
+    kind: "one-off",
+    id: TASK_ID.parse("00000000-0000-4000-8000-000000000912"),
+    passageId: PASSAGE_ID.parse("00000000-0000-4000-8000-000000000922"),
+    number: 2,
+    text: "Renew passport",
+    grimoire: LIFE,
     snoozed: false,
   },
 ];

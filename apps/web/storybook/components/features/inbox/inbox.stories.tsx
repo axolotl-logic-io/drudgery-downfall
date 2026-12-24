@@ -10,8 +10,8 @@ import { InboxDemo } from "../../../shared/inbox-demo.tsx";
 const WALK = "Morning walk";
 const WORDS = "Draft 300 words";
 
-// Unfinished recurring tasks from every grimoire. Check one off, or snooze it
-// until midnight. The button under the card passes midnight.
+// Unfinished tasks from every grimoire, recurring ones first. Check one off, or
+// snooze it until midnight. The button under the card passes midnight.
 const meta = preview.meta({
   component: InboxDemo,
   parameters: {
@@ -44,7 +44,7 @@ export const UnsnoozeAll = meta.story({
       await canvas.findByRole("button", { name: INBOX_COPY.unsnoozeAll }),
     );
     await expect(
-      canvas.getByText(HOME_COPY.recurringCount(INBOX_TASKS.length)),
+      canvas.getByText(HOME_COPY.taskCount(INBOX_TASKS.length)),
     ).toBeVisible();
     await expect(
       canvas.getByRole("checkbox", {
@@ -64,7 +64,7 @@ export const SnoozeAndReturn = meta.story({
     const snoozeWords = { name: INBOX_COPY.snoozeTask(WORDS) };
     await userEvent.click(await canvas.findByRole("button", snoozeWords));
     await expect(
-      canvas.getByText(HOME_COPY.recurringCount(INBOX_TASKS.length - 1)),
+      canvas.getByText(HOME_COPY.taskCount(INBOX_TASKS.length - 1)),
     ).toBeVisible();
     await expect(
       canvas.getByRole("button", { name: INBOX_COPY.snoozeTask(WALK) }),
@@ -74,7 +74,7 @@ export const SnoozeAndReturn = meta.story({
     );
     await userEvent.click(await canvas.findByRole("button", snoozeWords));
     await expect(
-      canvas.getByText(HOME_COPY.recurringCount(INBOX_TASKS.length - 1)),
+      canvas.getByText(HOME_COPY.taskCount(INBOX_TASKS.length - 1)),
     ).toBeVisible();
     await userEvent.click(canvas.getByRole("button", { name: MIDNIGHT }));
     await expect(canvas.getByText(WORDS)).toBeVisible();

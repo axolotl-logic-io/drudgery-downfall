@@ -20,14 +20,13 @@ async function readStreakGrimoires(
   return (await readHome(user, at)).streaks;
 }
 
-// The user's unfinished recurring tasks, each snoozed or not, at an instant, now
+// The user's unfinished tasks, each snoozed or not, at an instant, now
 // unless given.
 async function readInbox(
   user: UserId,
   at?: Date,
 ): Promise<readonly InboxTask[]> {
-  const { streaks, snoozes } = await readHome(user, at);
-  return inboxTasks(streaks, snoozes);
+  return inboxTasks(await readHome(user, at));
 }
 
 async function readStreakTaskPassages(

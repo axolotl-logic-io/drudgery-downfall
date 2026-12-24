@@ -37,7 +37,7 @@ import {
   signedInPage,
   signedOut,
 } from "../shared/phone-page-parts-test-kit.tsx";
-import { STREAK_GRIMOIRE } from "../shared/streak-grimoire-samples.ts";
+import { FERN, STREAK_GRIMOIRE } from "../shared/streak-grimoire-samples.ts";
 import { GRIMOIRE_PHONE_PAGES } from "./phone-grimoire-pages-test-kit.tsx";
 
 // A sign-in link's token, in the shape links have.
@@ -69,6 +69,12 @@ const PHONE_PAGES: readonly PhonePage[] = [
                 ...STREAK_GRIMOIRE.grimoire,
                 name: LONG_GRIMOIRE_NAME,
               },
+            },
+          ],
+          oneOffs: [
+            {
+              ...FERN,
+              grimoire: { ...FERN.grimoire, name: LONG_GRIMOIRE_NAME },
             },
           ],
           snoozes: [],

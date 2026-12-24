@@ -29,7 +29,7 @@ function InboxRow({
   readonly onSnooze: (task: InboxTask) => void;
 }): JSX.Element {
   const checkId = useId();
-  const { text, cadence, grimoire } = task;
+  const { text, grimoire } = task;
   function checkOff(): void {
     onCheckOff(task);
   }
@@ -52,7 +52,8 @@ function InboxRow({
           {text}
         </label>
         <span className="text-xs text-muted">
-          {`${CADENCE_COPY.words(cadence).label} · `}
+          {task.kind === "recurring" &&
+            `${CADENCE_COPY.words(task.cadence).label} · `}
           <TextLink href={grimoirePath(grimoire.id)}>{grimoire.name}</TextLink>
         </span>
       </div>
