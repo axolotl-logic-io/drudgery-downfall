@@ -1,7 +1,7 @@
 import { extendTailwindMerge } from "tailwind-merge";
 
 // The theme's own tokens, which tailwind-merge can't tell from a class of
-// another kind. It takes an unknown bg-* class for a background color.
+// another kind. It takes an unknown bg-* or border-* class for a color.
 const mergeClasses = extendTailwindMerge({
   extend: {
     theme: {
@@ -111,6 +111,7 @@ const mergeClasses = extendTailwindMerge({
           ],
         },
       ],
+      "border-w": [{ border: ["medallion"] }],
       "grid-cols": [
         {
           "grid-cols": [
@@ -139,6 +140,7 @@ const mergeClasses = extendTailwindMerge({
           transition: ["switch"],
         },
       ],
+      "translate-x": [{ "translate-x": ["panel-left", "panel-right"] }],
     },
   },
 });

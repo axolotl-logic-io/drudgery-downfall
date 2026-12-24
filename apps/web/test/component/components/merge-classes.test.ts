@@ -16,6 +16,7 @@ const TOKEN_GROUPS = [
   { group: "animate", utility: "animate", replaced: "animate-none" },
   { group: "aspect", utility: "aspect", replaced: "aspect-square" },
   { group: "background-image", utility: "bg", replaced: "bg-none" },
+  { group: "border-width", utility: "border", replaced: "border-2" },
   { group: "container", utility: "max-w", replaced: "max-w-full" },
   {
     group: "grid-template-columns",
@@ -33,6 +34,11 @@ const TOKEN_GROUPS = [
   { group: "spacing", utility: "p", replaced: "p-0" },
   { group: "text", utility: "text", replaced: "text-base" },
   { group: "tracking", utility: "tracking", replaced: "tracking-normal" },
+  {
+    group: "translate",
+    utility: "translate-x",
+    replaced: "translate-x-0",
+  },
   {
     group: "transition-property",
     utility: "transition",
@@ -69,6 +75,11 @@ describe("class merging", () => {
     ),
   )("$token replaces $replaced", ({ token, replaced }) => {
     expect(mergeClasses(replaced, token)).toBe(token);
+  });
+
+  test("a border width keeps the border color", () => {
+    const classes = "border-medallion border-line";
+    expect(mergeClasses(classes)).toBe(classes);
   });
 
   test("a background image keeps the background color and size", () => {
