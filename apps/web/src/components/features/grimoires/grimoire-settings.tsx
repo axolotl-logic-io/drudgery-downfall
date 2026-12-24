@@ -51,7 +51,8 @@ const STATUS_CONTROL = {
 } as const;
 
 // Deletes or restores the grimoire. The dialog's Delete shows its problem here;
-// Restore, which is on the page, reports it in a notification.
+// Restore, which is on the page, reports it in a notification. The button keeps
+// focus while it is busy, for the user to try again.
 function GrimoireStatusButton({
   status,
   busy,
@@ -72,6 +73,7 @@ function GrimoireStatusButton({
         variant={variant}
         tone={tone}
         busy={busy}
+        aria-disabled={busy}
         disabled={disabled}
         onClick={onChange}
       >
@@ -111,6 +113,24 @@ function GrimoireSettings({
     }
     setEditing(shouldOpen);
   }
+  async function rename(
+    form: FormData,
+    field: HTMLInputElement | null,
+  ): Promise<void> {
+    const isSaved = await request(async (): Promise<ActionResult> => {
+      const result = await renameGrimoireAction(IDLE, form);
+      if (result.kind === "invalid") {
+        return { kind: "problem", text: result.message };
+      }
+      notify(GRIMOIRE_COPY.titleSaved);
+      setEditing(false);
+      return { kind: "saved" };
+    });
+    // The field shows the problem. The busy Save button lost its focus.
+    if (!isSaved) {
+      field?.focus();
+    }
+  }
   function saveTitle(event: SubmitEvent<HTMLFormElement>): void {
     event.preventDefault();
     if (pending) {
@@ -121,17 +141,11 @@ function GrimoireSettings({
       setProblem(refusedName);
       return;
     }
-    const form = new FormData(event.currentTarget);
     reportAsyncEventFailure(
-      request(async (): Promise<ActionResult> => {
-        const result = await renameGrimoireAction(IDLE, form);
-        if (result.kind === "invalid") {
-          return { kind: "problem", text: result.message };
-        }
-        notify(GRIMOIRE_COPY.titleSaved);
-        setEditing(false);
-        return { kind: "saved" };
-      }),
+      rename(
+        new FormData(event.currentTarget),
+        grimoireNameInput(event.currentTarget),
+      ),
     );
   }
   const selectTitle = useCallback((popup: HTMLDivElement): boolean => {
@@ -141,6 +155,9 @@ function GrimoireSettings({
     return field === null;
   }, []);
   function changeStatus(next: GrimoireStatus): void {
+    if (pending) {
+      return;
+    }
     reportAsyncEventFailure(
       requestStatus(async (): Promise<ActionResult> => {
         const result = await changeGrimoireStatusAction({
@@ -172,7 +189,7 @@ function GrimoireSettings({
         <GrimoireStatusButton
           status="active"
           busy={changingStatus}
-          disabled={pending}
+          disabled={renaming}
           onChange={restore}
         />
       )}
@@ -214,7 +231,7 @@ function GrimoireSettings({
           <GrimoireStatusButton
             status="deleted"
             busy={changingStatus}
-            disabled={pending}
+            disabled={renaming}
             problem={statusProblem}
             onChange={deleteGrimoire}
           />
