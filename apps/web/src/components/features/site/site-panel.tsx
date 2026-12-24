@@ -107,7 +107,8 @@ function SitePanelShell({
 
   // The docked site panel closes when a press or keyboard focus lands beside
   // it, so it never covers the focused control, unless a dialog is in front. A
-  // pressed link keeps the breadcrumbs' room until its page shows.
+  // pressed link keeps the breadcrumbs' room until its page shows, so a
+  // breadcrumb doesn't move away from the press that follows it.
   useEffect((): (() => void) | undefined => {
     if (!(isOpen && wide)) {
       return undefined;
@@ -123,7 +124,8 @@ function SitePanelShell({
       ) {
         return;
       }
-      const link = target.parentElement?.closest("a[href]");
+      const pressed = target instanceof Element ? target : target.parentElement;
+      const link = pressed?.closest("a[href]");
       if (
         link instanceof HTMLAnchorElement &&
         event instanceof PointerEvent &&

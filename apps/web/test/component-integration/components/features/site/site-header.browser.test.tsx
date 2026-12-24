@@ -241,6 +241,30 @@ describe("site header", () => {
         expect(boxOfNow(breadcrumb).left).toBe(left);
       });
 
+      test("keeps the breadcrumbs' room when one is pressed, until its page shows", {
+        tags: ["navigation-context"],
+      }, async () => {
+        // Notes what the press lands on, and stays on this page.
+        let followed: EventTarget | null = null;
+        function stay(event: MouseEvent): void {
+          followed = event.target;
+          event.preventDefault();
+        }
+        await render(bandedHeader([GRIMOIRES, { label: "Our grimoire" }]));
+        const breadcrumb = trailNavigation().getByRole("link");
+        await openFromKeyboard();
+
+        await expect.element(sitePanel.closeButton()).toHaveFocus();
+
+        const { left } = boxOfNow(breadcrumb);
+        document.addEventListener("click", stay, { capture: true, once: true });
+        await breadcrumb.click();
+
+        expect(followed).toBe(breadcrumb.element());
+        await expect.element(sitePanel.dialog()).not.toBeInTheDocument();
+        expect(boxOfNow(breadcrumb).left).toBe(left);
+      });
+
       test("stays open behind Quick Add, which returns focus to it", {
         tags: ["keyboard-focus"],
       }, async () => {
