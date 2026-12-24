@@ -24,7 +24,6 @@ const PLACES: readonly {
 // Home's header band: links to Grimoires, Timer and Badlands, centered
 // between the panel tabs, in place of a trail. Home's heading is for
 // assistive technology only; page-error.tsx finds it by data-trail-heading.
-// schedule-colors.css colors the links by data-home-places.
 // In a narrow band the links shrink, then drop their icons.
 function HomePlaces(): JSX.Element {
   return (
@@ -35,7 +34,6 @@ function HomePlaces(): JSX.Element {
       <nav
         aria-label={SITE_PANEL_COPY.placesLabel}
         className="@container min-w-0 flex-1"
-        data-home-places=""
       >
         <ul className="flex flex-wrap items-center justify-center gap-x-1.5">
           {PLACES.map(({ href, icon, label }) => (

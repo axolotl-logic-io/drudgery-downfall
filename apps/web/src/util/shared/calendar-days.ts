@@ -17,10 +17,6 @@ const LONG_WEEKDAY = new Intl.DateTimeFormat("en", {
   weekday: "long",
   timeZone: "UTC",
 });
-const LONG_MONTH = new Intl.DateTimeFormat("en", {
-  month: "long",
-  timeZone: "UTC",
-});
 
 // The start of a date in UTC, the zone the formats use.
 function dateMoment(date: LocalDate): Date {
@@ -45,16 +41,4 @@ function longWeekdayOf(date: LocalDate): string {
   return LONG_WEEKDAY.format(dateMoment(date));
 }
 
-// A date's month in full: "December".
-function longMonthOf(date: LocalDate): string {
-  return LONG_MONTH.format(dateMoment(date));
-}
-
-export {
-  dateMoment,
-  dayOfMonth,
-  longMonthOf,
-  longWeekdayOf,
-  monthOf,
-  weekdayOf,
-};
+export { dateMoment, dayOfMonth, longWeekdayOf, monthOf, weekdayOf };

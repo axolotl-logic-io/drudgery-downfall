@@ -108,32 +108,20 @@ function PageHeader({
   trail,
   showTimerPanel = true,
   timerFocus = false,
-  schedule,
 }: {
   readonly panel?: ReactNode;
   readonly trail?: ReactNode;
   readonly showTimerPanel?: boolean;
   readonly timerFocus?: boolean;
-  readonly schedule?: { readonly name: string; readonly color: 0 | 1 | 2 };
 }): JSX.Element {
   return (
     <header
       className="sticky top-0 z-(--z-header) shadow-raised"
-      data-schedule-color={schedule?.color}
       hidden={timerFocus}
     >
       <PageChangeBand>
         {panel}
         {trail}
-        {schedule !== undefined && (
-          <span
-            className="ms-auto me-(--trail-end) hidden max-w-1/3 shrink-0 truncate rounded-control border border-current/40 px-3 py-1 text-sm font-semibold sm:block"
-            data-schedule-label=""
-            title={schedule.name}
-          >
-            {schedule.name}
-          </span>
-        )}
         {showTimerPanel === true && <TimerSidePanel />}
         {/* The grimoire tab accepts clicks. Its host can outlive the active grimoire. */}
         <HeaderPanelControl className="pointer-events-none absolute inset-y-0 inset-e-0 empty:hidden has-[:is(button[data-side=right])]:w-panel-tab-width" />

@@ -1,6 +1,5 @@
 import Link from "next/link";
 import type { JSX } from "react";
-import { HomePlaces } from "@/components/features/site/home-places.tsx";
 import {
   PageHeader,
   SiteLinks,
@@ -58,15 +57,6 @@ export const SignedIn = meta.story({
       { label: "Thesis", href: "/grimoires/thesis" },
       { label: "Tasks" },
     ]),
-    showTimerPanel: true,
-  },
-});
-
-export const RunningSchedule = meta.story({
-  args: {
-    panel: <SitePanel links={<SiteLinks signedIn={true} />} />,
-    trail: <HomePlaces />,
-    schedule: { name: "Thesis tasks", color: 1 },
     showTimerPanel: true,
   },
 });

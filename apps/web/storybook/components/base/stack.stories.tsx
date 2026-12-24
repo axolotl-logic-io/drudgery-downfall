@@ -11,7 +11,7 @@ const meta = preview.meta({
       <>
         <Panel>Tasks</Panel>
         <Panel>Notes</Panel>
-        <Panel>Schedules</Panel>
+        <Panel>Members</Panel>
       </>
     ),
   },

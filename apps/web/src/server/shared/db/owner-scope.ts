@@ -5,9 +5,9 @@
 // unknown id does.
 //
 // The other rows that belong to one account are its pinned grimoires, its
-// timer, its own fights, its word changes and the healing it shares in. They
-// have no predicate here: their queries compare the table's user_id with the
-// acting user themselves. A new query on them must do the same.
+// timer, its own fights, its word changes, its snoozed tasks and the healing it
+// shares in. They have no predicate here: their queries compare the table's
+// user_id with the acting user themselves. A new query on them must do the same.
 //
 // A grimoire belongs to its owner, the user who made it, and is open to its
 // owner and its accepted members (grimoire_members). Everything reached through a
@@ -43,11 +43,7 @@ import {
 } from "@/server/shared/db/tables/grimoire-members.ts";
 import { grimoires } from "@/server/shared/db/tables/grimoires.ts";
 import { passageChanges } from "@/server/shared/db/tables/passage-changes.ts";
-import {
-  passageSchedules,
-  passages,
-  tasks,
-} from "@/server/shared/db/tables/passages.ts";
+import { passages, tasks } from "@/server/shared/db/tables/passages.ts";
 import { tallyDays } from "@/server/shared/db/tables/tallies.ts";
 import {
   zoteroAuthorizations,
@@ -173,12 +169,6 @@ function passageChangeOpenTo(user: UserId): SQL {
   return inArray(passageChanges.passageId, openPassageIds(user));
 }
 
-// A `passage_schedules` row of a passage open to user, who may see and change
-// it.
-function passageScheduleOpenTo(user: UserId): SQL {
-  return inArray(passageSchedules.passageId, openPassageIds(user));
-}
-
 // A `grimoire_members` row of a grimoire open to user, who may see the member and
 // remove them, themselves included.
 function grimoireMemberOpenTo(user: UserId): SQL {
@@ -224,7 +214,6 @@ export {
   passageChangeOpenTo,
   passageOpenTo,
   passageOwnedBy,
-  passageScheduleOpenTo,
   tallyDayOpenTo,
   taskOpenTo,
   zoteroAuthorizationOwnedBy,

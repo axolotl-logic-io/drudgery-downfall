@@ -141,14 +141,10 @@ describe("adding a recurring task from Home", () => {
     await addMonthly(member, latest, "Prune the roses");
     await addMonthly(owner, shared, "Check the trellis");
 
-    expect((await readStreakTaskPassages(member.id)).defaults.monthly).toBe(
-      latest.id,
-    );
+    expect((await readStreakTaskPassages(member.id)).defaultId).toBe(latest.id);
 
     await changeGrimoireStatus(member.id, latest.grimoireId, "deleted");
 
-    expect((await readStreakTaskPassages(member.id)).defaults.monthly).toBe(
-      first.id,
-    );
+    expect((await readStreakTaskPassages(member.id)).defaultId).toBe(first.id);
   });
 });

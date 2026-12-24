@@ -1,6 +1,6 @@
 @layer base {
-  [data-notice-slot] {
-    --notice-slot-height: 0px;
+  [data-held-room] {
+    --held-room-height: 0px;
   }
 
   [data-combobox="positioner"] {

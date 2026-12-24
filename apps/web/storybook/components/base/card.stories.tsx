@@ -24,16 +24,6 @@ export const Group = meta.story({
   args: { as: "div" },
 });
 
-export const Dense = meta.story({
-  args: {
-    children: (
-      <CardBody padding="dense">
-        <p>Water the seedlings.</p>
-      </CardBody>
-    ),
-  },
-});
-
 export const Health = meta.story({ args: { tone: "health" } });
 
 export const Locked = meta.story({ args: { tone: "locked" } });

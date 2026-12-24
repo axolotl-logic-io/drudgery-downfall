@@ -1,4 +1,5 @@
 import { describe, expect, test } from "vitest";
+import { changeSnoozesAction } from "@/actions/features/inbox/snooze-actions.ts";
 import { savePassageAction } from "@/actions/features/passages/passage-actions.ts";
 import { changeTaskAction } from "@/actions/features/passages/task-actions.ts";
 import {
@@ -11,6 +12,7 @@ import {
   setTallyDayAction,
 } from "@/actions/features/tallies/tally-actions.ts";
 import { HOME_COPY } from "@/copy/features/home/home.ts";
+import { INBOX_COPY } from "@/copy/features/inbox/inbox.ts";
 import { PASSAGES_COPY } from "@/copy/features/passages/passages.ts";
 import { QUICK_ADD_COPY } from "@/copy/features/quick-add/quick-add.ts";
 import { TALLIES_COPY } from "@/copy/features/tallies/tallies.ts";
@@ -104,6 +106,17 @@ describe("access to a shared grimoire", () => {
       ).resolves.toStrictEqual({
         kind: "problem",
         text: HOME_COPY.markUnavailable,
+      });
+      await expect(
+        changeSnoozesAction({
+          kind: "snooze",
+          grimoireId: grimoire.id,
+          number: 1,
+          snoozed: true,
+        }),
+      ).resolves.toStrictEqual({
+        kind: "problem",
+        text: INBOX_COPY.unavailable,
       });
 
       const tallyMissing = {

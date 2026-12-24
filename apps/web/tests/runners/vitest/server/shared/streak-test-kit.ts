@@ -185,6 +185,7 @@ export {
   SATURDAY,
   STREAKS_ADDED,
   streakAt,
+  streakGrimoireOf,
   THURSDAY,
   TOKYO,
   TOKYO_MIDNIGHT,

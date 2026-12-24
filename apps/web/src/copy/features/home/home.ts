@@ -3,20 +3,20 @@ import { GRIMOIRE_OVERVIEW_COPY } from "@/copy/features/grimoires/grimoire-overv
 import { NEW_GRIMOIRE_COPY } from "@/copy/features/grimoires/grimoires.ts";
 import { GRIMOIRES_PAGE_COPY } from "@/copy/features/grimoires/grimoires-page.ts";
 import { HEALTH_COPY } from "@/copy/features/health/health.ts";
+import { INBOX_COPY } from "@/copy/features/inbox/inbox.ts";
 import { PASSAGES_COPY } from "@/copy/features/passages/passages.ts";
-import { SCHEDULES_COPY } from "@/copy/features/schedules/schedules.ts";
 import { CADENCE_COPY } from "@/copy/features/streaks/cadence.ts";
-import { formatCount } from "@/copy/shared/count.ts";
+import { formatQuantity } from "@/copy/shared/count.ts";
 import { pageTitle } from "@/copy/shared/site.ts";
 import type { HomeWidget } from "@/domain/features/home/home-pins.ts";
 import type { Cadence, DayMark } from "@/domain/features/streaks/streaks.ts";
 
 // Home, the signed-in landing page: the widgets the user pins, which are their
 // health and experience (src/copy/features/health/health.ts), their Fight card
-// (src/copy/features/fights/fights.ts), the passages scheduled today, the
-// streaks of every recurring task across their grimoires in a grid for each
-// cadence (src/copy/features/streaks/cadence.ts). Then the site panel's link to
-// it.
+// (src/copy/features/fights/fights.ts), the streaks of every recurring task
+// across their grimoires, by cadence (src/copy/features/streaks/cadence.ts), and
+// their Inbox (src/copy/features/inbox/inbox.ts).
+// Then the site panel's link to it.
 const MARK_TEXT: Readonly<Record<DayMark, string>> = {
   done: "checked off",
   missed: "not checked off",
@@ -38,18 +38,8 @@ interface WidgetCopy {
   readonly shows: string;
 }
 
-function streaksWidget(cadence: Cadence): WidgetCopy {
-  const { heading, many, adverb } = CADENCE_COPY.words(cadence);
-  return {
-    name: heading,
-    type: "Recurring tasks",
-    shows: `The last seven ${many} of each ${adverb} task`,
-  };
-}
-
-function addTask(cadence: Cadence): string {
-  return `Add ${CADENCE_COPY.words(cadence).adverb} task`;
-}
+const ADD_TASK = "Add recurring task";
+const REPEATING_TASK = "a task that repeats daily, weekly or monthly";
 
 const ALL_WIDGETS = "All widgets";
 
@@ -64,33 +54,26 @@ const WIDGETS: Readonly<Record<HomeWidget, WidgetCopy>> = {
     type: "Fight",
     shows: "Your Badlands fight, or how the last one ended",
   },
-  activities: {
-    name: "Today’s schedule",
-    type: "Schedule",
-    shows: "The passages scheduled for today, with their tasks",
+  recurring: {
+    name: "Recurring tasks",
+    type: "Streaks",
+    shows: "The last seven days, weeks or months of each recurring task",
   },
-  daily: streaksWidget("daily"),
-  weekly: streaksWidget("weekly"),
-  monthly: streaksWidget("monthly"),
+  inbox: {
+    name: INBOX_COPY.heading,
+    type: "Tasks",
+    shows: "Your recurring tasks that aren’t checked off yet",
+  },
 };
 
 const HOME_COPY = {
   title: pageTitle("Home"),
   heading: "Home",
   headerLink: "Home",
-  // The table's first column, which names each recurring task, for screen
-  // readers.
-  taskColumn: "Recurring task",
   streakColumn: "Streak",
   today: "Today",
-  noSchedules: `To list a passage here, open it, select ${PASSAGES_COPY.settings}, then select ${SCHEDULES_COPY.add}.`,
-  scheduleDate: (weekday: string, month: string, day: string): string =>
-    `${weekday}, ${month} ${day}`,
-  scheduleCount: (count: number): string => `${formatCount(count)} scheduled`,
-  checkedOffCount: (checked: number, total: number): string =>
-    `${formatCount(checked)} of ${formatCount(total)} checked off`,
-  checkScheduledTask: (task: string): string => `Check off ${task}`,
-  uncheckScheduledTask: (task: string): string => `Uncheck ${task}`,
+  recurringCount: (count: number): string =>
+    formatQuantity(count, "task", "tasks"),
   // A recurring task's streak unit, after its number.
   streakUnit: (streak: number, cadence: Cadence): string => {
     const { one, many } = CADENCE_COPY.words(cadence);
@@ -105,16 +88,15 @@ const HOME_COPY = {
   // A square's period and mark, for screen readers.
   period: (period: string, mark: DayMark): string =>
     `${period}: ${MARK_TEXT[mark]}`,
-  // In place of a streak table with no task: how to add one, below the
-  // table, or, with no Tasks passage to add it to, how to make one first.
-  noTasks: (cadence: Cadence, canAdd: boolean): string => {
-    const { adverb } = CADENCE_COPY.words(cadence);
+  // In place of the streaks with no recurring task: how to add one, below
+  // this, or, with no Tasks passage to add it to, how to make one first.
+  noTasks: (canAdd: boolean): string => {
     if (canAdd) {
-      return `To add a ${adverb} task, select ${addTask(cadence)} below.`;
+      return `To add ${REPEATING_TASK}, select ${ADD_TASK} below.`;
     }
-    return `To add a ${adverb} task, first add a ${PASSAGES_COPY.kinds.task} passage. Go to ${GRIMOIRES_PAGE_COPY.name}, open a grimoire or select ${NEW_GRIMOIRE_COPY.open}, then select ${GRIMOIRE_OVERVIEW_COPY.allPassages.newPassage}.`;
+    return `To add ${REPEATING_TASK}, first add a ${PASSAGES_COPY.kinds.task} passage. Go to ${GRIMOIRES_PAGE_COPY.name}, open a grimoire or select ${NEW_GRIMOIRE_COPY.open}, then select ${GRIMOIRE_OVERVIEW_COPY.allPassages.newPassage}.`;
   },
-  addTask,
+  addTask: ADD_TASK,
   add: "Add",
   cancel: "Cancel",
   close: "Close",

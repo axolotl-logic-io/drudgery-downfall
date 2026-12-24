@@ -28,7 +28,7 @@ describe("the pins on Home", () => {
       ),
     ).resolves.toBe(true);
     await expect(
-      changeHomePinAction({ kind: "pin", id: "activities", pinned: true }),
+      changeHomePinAction({ kind: "pin", id: "fight", pinned: true }),
     ).resolves.toStrictEqual({ kind: "saved" });
     await expect(
       changeHomePins(her.id, { kind: "pin", id: "vitals", pinned: true }),
@@ -37,18 +37,18 @@ describe("the pins on Home", () => {
       changeHomePinAction({ kind: "pin", id: "vitals", pinned: false }),
     ).resolves.toStrictEqual({ kind: "saved" });
     await expect(
-      changeHomePinAction({ kind: "pin", id: "daily", pinned: true }),
+      changeHomePinAction({ kind: "pin", id: "recurring", pinned: true }),
     ).resolves.toStrictEqual({ kind: "saved" });
     await expect(
       changeHomePinAction({
         kind: "move",
-        id: "daily",
-        target: "activities",
+        id: "recurring",
+        target: "fight",
         edge: "above",
       }),
     ).resolves.toStrictEqual({ kind: "saved" });
 
-    expect(pinRows(await read())).toStrictEqual([["daily"], ["activities"]]);
+    expect(pinRows(await read())).toStrictEqual([["recurring"], ["fight"]]);
     await expect(readHomePins(other.id)).resolves.toStrictEqual([]);
   });
 

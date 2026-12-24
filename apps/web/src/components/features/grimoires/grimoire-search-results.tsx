@@ -45,7 +45,7 @@ function GrimoireSearchResults({
             detail={GRIMOIRES_PAGE_COPY.pinCount(grimoires.length)}
           />
           <Card as="div">
-            <CardBody padding="dense">
+            <CardBody>
               <ul aria-label={GRIMOIRES_PAGE_COPY.grimoires}>
                 {grimoires.map(({ grimoire, resting }) => (
                   <FinderRow key={grimoire.id} compact={true}>
@@ -89,7 +89,7 @@ function GrimoireSearchResults({
               moveGrimoires,
             }) => (
               <Card key={passage.id}>
-                <CardBody padding="dense">
+                <CardBody>
                   <Heading as="h3" size="group">
                     <span className="flex flex-wrap items-center gap-x-2">
                       <GrimoireSeal grimoire={grimoire} />

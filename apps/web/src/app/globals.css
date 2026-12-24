@@ -19,8 +19,6 @@
 @import "../components/features/passages/passage-layout.css";
 /* biome-ignore lint/nursery/useLayeredStyles: Tailwind registers custom utilities at the top level and emits them in the utilities layer. */
 @import "../components/features/pins/pin-layout.css";
-/* biome-ignore lint/nursery/useLayeredStyles: Schedule colors declare their own base layer. */
-@import "../components/features/schedules/schedule-colors.css";
 /* biome-ignore lint/nursery/useLayeredStyles: Tailwind registers custom utilities at the top level and emits them in the utilities layer. */
 @import "../components/features/site/site-layout.css";
 /* biome-ignore lint/nursery/useLayeredStyles: Tailwind registers custom utilities at the top level and emits them in the utilities layer. */

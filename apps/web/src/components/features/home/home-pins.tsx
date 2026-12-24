@@ -26,14 +26,12 @@ import {
 const PLACE = "home-table";
 
 const ICONS: Readonly<
-  Record<HomeWidget, "checklist" | "heart" | "repeat" | "swords">
+  Record<HomeWidget, "heart" | "list-task" | "repeat" | "swords">
 > = {
   vitals: "heart",
   fight: "swords",
-  activities: "checklist",
-  daily: "repeat",
-  weekly: "repeat",
-  monthly: "repeat",
+  recurring: "repeat",
+  inbox: "list-task",
 };
 
 // Home's widgets: the pinned ones as cards the user arranges like the
@@ -80,7 +78,7 @@ function HomePins({
                     <span className="min-w-0 text-sm text-muted">{detail}</span>
                   }
                 >
-                  <CardBody padding="dense">{body}</CardBody>
+                  <CardBody>{body}</CardBody>
                 </PinnedCard>
               ),
             };

@@ -36,28 +36,13 @@ vi.mock(import("vitest-browser-react"), async (importOriginal) => {
 // Server Actions are RPC boundaries in the site. Keep their server imports
 // out of browser component tests. Every action's default throws, naming
 // it, so a test that reaches an action supplies its own answer, in the test
-// or its beforeEach, rather than passing on a silent default. Only
-// readPassageSchedulesAction, which passage settings call as they open,
-// answers. Each test starts from these defaults again (vitest.config.mts).
+// or its beforeEach, rather than passing on a silent default. Each test starts
+// from these defaults again (vitest.config.mts).
 function unmocked(name: string): () => never {
   return (): never => {
     throw new Error(`Mock ${name} in this test`);
   };
 }
-
-vi.mock(import("@/server/features/schedules/schedule-reads.ts"), () => ({
-  readScheduleHeader: vi.fn(() => Promise.resolve(undefined)),
-  readScheduledPassages: vi.fn(() => Promise.resolve([])),
-}));
-
-// Passage settings read their schedules when they open.
-vi.mock(import("@/actions/features/schedules/schedule-actions.ts"), () => ({
-  readPassageSchedulesAction: vi.fn(() =>
-    Promise.resolve({ kind: "saved" as const, schedules: [] }),
-  ),
-  savePassageScheduleAction: vi.fn(unmocked("save passage schedule")),
-  removePassageScheduleAction: vi.fn(unmocked("remove passage schedule")),
-}));
 
 vi.mock(import("@/actions/features/grimoires/grimoire-actions.ts"), () => ({
   changeGrimoireStatusAction: vi.fn(unmocked("changeGrimoireStatusAction")),
@@ -162,6 +147,10 @@ vi.mock(import("@/actions/features/passages/passage-pin-actions.ts"), () => ({
   changePassagePinAction: vi.fn(unmocked("changePassagePinAction")),
 }));
 
+vi.mock(import("@/actions/features/inbox/snooze-actions.ts"), () => ({
+  changeSnoozesAction: vi.fn(unmocked("changeSnoozesAction")),
+}));
+
 vi.mock(import("@/actions/features/passages/passage-actions.ts"), () => ({
   savePassageAction: vi.fn(unmocked("savePassageAction")),
 }));
@@ -201,9 +190,8 @@ vi.mock(import("@/server/features/grimoires/grimoire-search-reads.ts"), () => ({
   ),
 }));
 
-// Home reads all it shows of its own here. By default nothing is scheduled
-// and the user has no recurring task, and page tests show every section, in a
-// row of its own.
+// Home reads all it shows of its own here. By default the user has no
+// recurring task, and page tests show every section, in a row of its own.
 vi.mock(import("@/server/features/home/home-reads.ts"), async () => {
   const { EVERY_HOME_PIN } = await import(
     "./tests/shared/home-pins-samples.ts"
@@ -211,11 +199,10 @@ vi.mock(import("@/server/features/home/home-reads.ts"), async () => {
   return {
     readHome: vi.fn(() =>
       Promise.resolve({
-        today: "2026-12-18",
         pins: EVERY_HOME_PIN,
         streaks: [],
-        taskPassages: { choices: [], defaults: {} },
-        todayTasks: [],
+        snoozes: [],
+        taskPassages: { choices: [], defaultId: undefined },
       }),
     ),
   };

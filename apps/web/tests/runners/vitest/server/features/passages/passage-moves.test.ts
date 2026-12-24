@@ -5,13 +5,9 @@ import type { GrimoireId } from "@/domain/shared/ids.ts";
 import { changeGrimoireStatus } from "@/server/features/grimoires/grimoire-writes.ts";
 import { savePassage } from "@/server/features/passages/passage-writes.ts";
 import { writePassageContents } from "@/server/features/passages/task-writes.ts";
-import { savePassageSchedule } from "@/server/features/schedules/schedule-writes.ts";
 import { getDb } from "@/server/shared/db/client.ts";
 import { passageChanges } from "@/server/shared/db/tables/passage-changes.ts";
-import {
-  passageSchedules,
-  passages,
-} from "@/server/shared/db/tables/passages.ts";
+import { passages } from "@/server/shared/db/tables/passages.ts";
 import {
   addInvitee,
   addMember,
@@ -158,14 +154,8 @@ describe("moving a passage to another grimoire", () => {
     ).resolves.toMatchObject([{ text: "Review flashcards" }]);
   });
 
-  test("puts it last and unpinned, with its schedules and without the Undo of its earlier changes", async () => {
+  test("puts it last and unpinned, without the Undo of its earlier changes", async () => {
     const { owner, origin, destination, tasks: passage } = await twoGrimoires();
-    await savePassageSchedule(
-      owner.id,
-      { grimoireId: origin.id, passageId: passage.id },
-      { days: [1], startMinute: 60, endMinute: 120, color: 1 },
-    );
-
     const moved = await savedPassage(
       owner.id,
       origin.id,
@@ -187,12 +177,6 @@ describe("moving a passage to another grimoire", () => {
       version: passage.version + 1,
     });
     expect(moved.position).toBe(2);
-    await expect(
-      db
-        .select({ startMinute: passageSchedules.startMinute })
-        .from(passageSchedules)
-        .where(eq(passageSchedules.passageId, passage.id)),
-    ).resolves.toStrictEqual([{ startMinute: 60 }]);
     await expect(
       db
         .select({ inverse: passageChanges.inverse })

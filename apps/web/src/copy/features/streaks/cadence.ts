@@ -7,8 +7,8 @@ interface CadenceWords {
   // The period, as in "3-week streak".
   readonly one: string;
   readonly many: string;
-  // Home's grid of the recurring tasks with this cadence, and when their
-  // periods start.
+  // Home's table of the recurring tasks with this cadence, for screen
+  // readers, and when their periods start.
   readonly heading: string;
   readonly starts: string;
 }

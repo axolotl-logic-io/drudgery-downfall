@@ -1,7 +1,6 @@
 import { expect, type Locator, type Page } from "@playwright/test";
 import { HOME_COPY } from "@/copy/features/home/home.ts";
 import { CADENCE_COPY } from "@/copy/features/streaks/cadence.ts";
-import type { Cadence } from "@/domain/features/streaks/streaks.ts";
 import { grimoirePath } from "@/util/features/grimoires/grimoire-path.ts";
 import { named } from "../../../../shared/stable/named.ts";
 import { startingPassages } from "../../../../shared/test-database/page-reads-test-kit.ts";
@@ -13,18 +12,25 @@ const HOUSE = "House";
 const CALL = "Call Mum";
 const CLEAN = "Clean the bathroom";
 
-function card(page: Page, cadence: Cadence): Locator {
-  return page.getByRole(
-    ...named("region", CADENCE_COPY.words(cadence).heading),
-  );
+function card(page: Page): Locator {
+  return page.getByRole(...named("region", HOME_COPY.widgets.recurring.name));
 }
 
-async function addDialog(page: Page, cadence: Cadence): Promise<Locator> {
-  const selected = card(page, cadence);
+async function addDialog(page: Page): Promise<Locator> {
+  await click(card(page).getByRole(...named("button", HOME_COPY.addTask)));
+  return page.getByRole(...named("dialog", HOME_COPY.addTask));
+}
+
+// Picks how often the dialog's task repeats, which starts as daily.
+async function repeatWeekly(page: Page, dialog: Locator): Promise<void> {
   await click(
-    selected.getByRole(...named("button", HOME_COPY.addTask(cadence))),
+    dialog.getByRole(
+      ...named("button", CADENCE_COPY.menu(CADENCE_COPY.choice("daily"))),
+    ),
   );
-  return page.getByRole(...named("dialog", HOME_COPY.addTask(cadence)));
+  await click(
+    page.getByRole(...named("menuitemradio", CADENCE_COPY.repeat("weekly"))),
+  );
 }
 
 function field(row: Locator): Locator {
@@ -41,15 +47,17 @@ test.describe("adding a recurring task on Home", () => {
     await testData.task(grimoire, CALL, "weekly");
     const { tasks } = await startingPassages(account.id, grimoire.id);
     await logIn(page, account);
-    const row = await addDialog(page, "weekly");
+    const row = await addDialog(page);
     await expect(field(row)).toBeFocused();
+    await repeatWeekly(page, row);
     await fill(field(row), CLEAN);
     await click(row.getByRole(...named("button", HOME_COPY.add)));
 
-    const house = card(page, "weekly")
-      .getByRole("rowgroup")
-      .filter({ has: page.getByRole(...named("link", HOUSE)) });
-    await expect(house.getByRole(...named("rowheader", CLEAN))).toBeVisible();
+    const weekly = card(page).getByRole(
+      ...named("table", CADENCE_COPY.words("weekly").heading),
+    );
+    const added = weekly.getByRole("row").filter({ hasText: CLEAN });
+    await expect(added.getByRole(...named("link", HOUSE))).toBeVisible();
     await expect(
       page
         .getByRole("status")
@@ -57,9 +65,7 @@ test.describe("adding a recurring task on Home", () => {
     ).toHaveText(HOME_COPY.taskAdded(CLEAN, HOUSE, "Tasks"));
     await expect(row).toBeHidden();
     await expect(
-      card(page, "weekly").getByRole(
-        ...named("button", HOME_COPY.addTask("weekly")),
-      ),
+      card(page).getByRole(...named("button", HOME_COPY.addTask)),
     ).toBeFocused();
 
     await open(page, grimoirePath(grimoire.id, tasks.id));

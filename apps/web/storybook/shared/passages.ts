@@ -110,7 +110,7 @@ const STREAK_PASSAGES: StreakTaskPassages = {
       name: INBOX.name,
     },
   ],
-  defaults: { daily: TASKS.id },
+  defaultId: TASKS.id,
 };
 
 export {

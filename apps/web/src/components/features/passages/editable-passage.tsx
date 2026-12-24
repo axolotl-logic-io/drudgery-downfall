@@ -8,8 +8,8 @@ import {
   useState,
 } from "react";
 import { FolioDivider } from "@/components/base/folio-divider.tsx";
+import { HeldRoom } from "@/components/base/held-room.tsx";
 import { mergeClasses } from "@/components/base/merge-classes.ts";
-import { NoticeSlot } from "@/components/base/notice-slot.tsx";
 import { PageWorkspace } from "@/components/base/page-workspace.tsx";
 import { ReorderableList } from "@/components/base/reorderable-list.tsx";
 import { TaskMoveDialog } from "@/components/features/passages/move-task-dialog.tsx";
@@ -137,7 +137,7 @@ function PassageTasks(props: PassageProps): JSX.Element {
     let taskRows: ReactNode;
     if (props.view === "pinned") {
       taskRows = (
-        <NoticeSlot>{group(shown, passage.name, "reorderable")}</NoticeSlot>
+        <HeldRoom>{group(shown, passage.name, "reorderable")}</HeldRoom>
       );
     } else {
       taskRows = shown.map(row);

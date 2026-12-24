@@ -4,14 +4,11 @@
 // essays are large, so a change that sends a statement for each thing in one
 // goes over its limit.
 import { expect, type Page } from "@playwright/test";
-import { MONDAY } from "@/constants/features/schedules/schedules.ts";
 import { ACCOUNT_COPY } from "@/copy/features/accounts/account.ts";
 import { LINK_PAGE_COPY, LOGIN_COPY } from "@/copy/features/accounts/login.ts";
 import { ESSAY_COPY } from "@/copy/features/essays/essay.ts";
 import { FIGHTS_COPY } from "@/copy/features/fights/fights.ts";
 import { GRIMOIRE_OVERVIEW_COPY } from "@/copy/features/grimoires/grimoire-overview.ts";
-import { PASSAGES_COPY } from "@/copy/features/passages/passages.ts";
-import { SCHEDULES_COPY } from "@/copy/features/schedules/schedules.ts";
 import type { User } from "@/domain/features/accounts/user.ts";
 import type { EssayAddress } from "@/domain/features/essays/essay-address.ts";
 import type { PassageAddress } from "@/server/shared/db/grimoire-write-lock.ts";
@@ -37,7 +34,6 @@ import { grimoirePanel } from "../shared/parts/grimoire-panel/playwright.ts";
 import { syncZoteroPassage } from "../shared/parts/zotero/playwright.ts";
 import { formStatus, newSignInLink } from "../shared/sign-in-pages-test-kit.ts";
 import {
-  check,
   click,
   fill,
   fillEditable,
@@ -77,7 +73,7 @@ function pageChange(name: keyof typeof PAGE_CHANGES): ChangeRow {
   };
 }
 
-// A task passage with many tasks and schedules, in a large grimoire.
+// A task passage with many tasks, in a large grimoire.
 async function largeTaskPassage({
   account,
   testData,
@@ -144,24 +140,6 @@ async function pinPassage(setup: Setup): Promise<Perform> {
       page.getByRole(...named("button", GRIMOIRE_OVERVIEW_COPY.pin("Rivers"))),
     );
     await expect(page.getByRole(...named("heading", "Rivers"))).toBeVisible();
-  };
-}
-
-async function addSchedule(setup: Setup): Promise<Perform> {
-  const { page, account } = setup;
-  const { grimoireId, passageId } = await largeTaskPassage(setup);
-  await logIn(page, account, grimoirePath(grimoireId, passageId));
-  await click(page.getByRole(...named("button", PASSAGES_COPY.settings)));
-  const settings = page.getByRole(...named("dialog", PASSAGES_COPY.settings));
-  await click(settings.getByRole(...named("button", SCHEDULES_COPY.add)));
-  const add = settings.getByRole(...named("form", SCHEDULES_COPY.addForm));
-  await fill(add.getByLabel(SCHEDULES_COPY.start), "20:00");
-  await fill(add.getByLabel(SCHEDULES_COPY.end), "23:59");
-  const [monday] = SCHEDULES_COPY.weekdays[MONDAY];
-  await check(add.getByRole(...named("checkbox", monday)));
-  return async (): Promise<void> => {
-    await click(add.getByRole(...named("button", SCHEDULES_COPY.add)));
-    await expect(add).toHaveCount(0);
   };
 }
 
@@ -233,7 +211,6 @@ const CHANGE_ROWS: readonly ChangeRow[] = [
   { name: "save a paragraph", prepare: saveParagraph },
   { name: "add an essay note", prepare: addEssayNote },
   { name: "pin a passage", prepare: pinPassage },
-  { name: "add a schedule", prepare: addSchedule },
   { name: "start a fight", prepare: startFight },
   { name: "change the account name", prepare: setName },
   {

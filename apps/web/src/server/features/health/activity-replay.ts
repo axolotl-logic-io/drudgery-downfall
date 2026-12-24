@@ -2,7 +2,6 @@
 // replays them into a user's activity. One statement sees one moment of the
 // database, so the facts agree with each other.
 // src/server/features/fights/fight-writes.ts saves fights.
-import { type SQL, sql } from "drizzle-orm";
 import { MS_PER_SECOND } from "@/constants/shared/time.ts";
 import type { Fight } from "@/domain/features/fights/fight.ts";
 import type { ActivityReplay } from "@/domain/features/health/health.ts";
@@ -50,14 +49,12 @@ interface ReplayRead extends ActivityReplay {
   readonly secondsLeft: number;
 }
 
-// The user's activity at a moment, on the caller's connection, with one more
-// column beside its facts, which may read the statement's OPEN_GRIMOIRES.
-async function replayWith<T>(
+// The user's activity at a moment, on the caller's connection.
+async function replayFrom(
   db: Pick<Database, "with">,
   user: UserId,
   moment: ReplayMoment,
-  more: SQL<T>,
-): Promise<{ readonly replay: ReplayRead; readonly more: T }> {
+): Promise<ReplayRead> {
   const [row] = await db
     .with(
       ...accountParts(user, moment),
@@ -73,7 +70,6 @@ async function replayWith<T>(
       events: eventsColumn(user),
       tasks: tasksColumn(user),
       words: wordsColumn(user),
-      more,
     })
     .from(ME.table);
   if (row === undefined) {
@@ -92,7 +88,7 @@ async function replayWith<T>(
     startOfDate(addDays(localDate(now, zone), 1), zone).getTime(),
   );
   const millisecondsLeft = Math.min(...midnights) - now.getTime();
-  const replay = {
+  return {
     ...replayActivity(
       {
         ...account,
@@ -109,17 +105,6 @@ async function replayWith<T>(
     grimoireIds: [...new Set([...open.keys(), ...grimoireIds])],
     secondsLeft: Math.max(1, Math.floor(millisecondsLeft / MS_PER_SECOND)),
   };
-  return { replay, more: row.more };
 }
 
-// The user's activity alone.
-async function replayFrom(
-  db: Pick<Database, "with">,
-  user: UserId,
-  moment: ReplayMoment,
-): Promise<ReplayRead> {
-  const { replay } = await replayWith(db, user, moment, sql`null`);
-  return replay;
-}
-
-export { type ReplayRead, replayFrom, replayWith };
+export { type ReplayRead, replayFrom };

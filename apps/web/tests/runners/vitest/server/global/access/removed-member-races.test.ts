@@ -1,19 +1,13 @@
 // Writes of a member who is removed while they wait for the grimoire.
 import { eq } from "drizzle-orm";
 import { describe, expect, test } from "vitest";
-import type { ScheduleRequest } from "@/domain/features/schedules/passage-schedule.ts";
 import { pinGrimoire } from "@/server/features/grimoires/grimoire-pin-writes.ts";
 import { pinPassage } from "@/server/features/passages/passage-pin-writes.ts";
 import { savePassage } from "@/server/features/passages/passage-writes.ts";
-import { savePassageSchedule } from "@/server/features/schedules/schedule-writes.ts";
 import { getDb } from "@/server/shared/db/client.ts";
 import { events } from "@/server/shared/db/tables/events.ts";
 import { grimoirePins } from "@/server/shared/db/tables/grimoire-pins.ts";
-import {
-  passageSchedules,
-  passages,
-  tasks,
-} from "@/server/shared/db/tables/passages.ts";
+import { passages, tasks } from "@/server/shared/db/tables/passages.ts";
 import { testData } from "../../../../../shared/test-database/data-test-kit.ts";
 import { startingPassages } from "../../../../../shared/test-database/page-reads-test-kit.ts";
 import { writeOnceRemoved } from "../../shared/lock-test-kit.ts";
@@ -27,15 +21,11 @@ import {
 
 // What the grimoire's tables hold, and who pinned it, each table's rows in an
 // order of their own: Postgres gives them in any order.
-async function rowsIn({ grimoire, passageId }: SharedTask): Promise<unknown> {
+async function rowsIn({ grimoire }: SharedTask): Promise<unknown> {
   const db = getDb();
   const tables: readonly (readonly unknown[])[] = await Promise.all([
     db.select().from(tasks).where(eq(tasks.grimoireId, grimoire.id)),
     db.select().from(passages).where(eq(passages.grimoireId, grimoire.id)),
-    db
-      .select()
-      .from(passageSchedules)
-      .where(eq(passageSchedules.passageId, passageId)),
     db.select().from(events).where(eq(events.grimoireId, grimoire.id)),
     db
       .select()
@@ -46,13 +36,6 @@ async function rowsIn({ grimoire, passageId }: SharedTask): Promise<unknown> {
     rows.map((row) => JSON.stringify(row)).toSorted(),
   );
 }
-
-const SCHEDULE: ScheduleRequest = {
-  days: [1],
-  startMinute: 60,
-  endMinute: 120,
-  color: 1,
-};
 
 describe("a write that waits for the grimoire", () => {
   test.for([
@@ -175,16 +158,6 @@ describe("a write that waits for the grimoire", () => {
       write: "a grimoire's pin",
       start: ({ member, grimoire }: SharedTask) =>
         pinGrimoire(member.id, grimoire.id, true),
-      answer: "missing",
-    },
-    {
-      write: "a schedule",
-      start: ({ member, grimoire, passageId }: SharedTask) =>
-        savePassageSchedule(
-          member.id,
-          { grimoireId: grimoire.id, passageId },
-          SCHEDULE,
-        ),
       answer: "missing",
     },
   ])(

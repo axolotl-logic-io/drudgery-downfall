@@ -42,7 +42,7 @@ function PinnedPassageCard({
       tone={tone}
       ref={ref}
     >
-      <CardBody padding="dense">{children}</CardBody>
+      <CardBody>{children}</CardBody>
     </PinnedCard>
   );
 }
