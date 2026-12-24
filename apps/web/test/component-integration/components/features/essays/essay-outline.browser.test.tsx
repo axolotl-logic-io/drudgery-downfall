@@ -15,6 +15,7 @@ import {
   passageIdFixture,
   userIdFixture,
 } from "../../../../support/id-fixtures.ts";
+import { retype } from "../../../../support/stable/browser.ts";
 import { named } from "../../../../support/stable/named.ts";
 
 vi.mock(
@@ -186,16 +187,26 @@ describe("essay outline", () => {
     const dialog = page.getByRole(...named("dialog", ESSAY_COPY.addSection));
     const name = dialog.getByRole(...named("textbox", ESSAY_COPY.sectionName));
 
-    await expect
-      .element(name)
-      .toHaveAttribute("maxlength", `${PASSAGE_WORD_MAX}`);
-
     await name.fill(" ");
     await dialog.getByRole(...named("button", ESSAY_COPY.save)).click();
 
     await expect
       .element(name)
-      .toHaveAccessibleDescription(ESSAY_COPY.sectionNameProblem("missing"));
+      .toHaveAccessibleDescription(
+        `${ESSAY_COPY.sectionNameHint} ${ESSAY_COPY.sectionNameProblem("missing")}`,
+      );
+    await expect.element(name).toHaveFocus();
+
+    const long = "f".repeat(PASSAGE_WORD_MAX + 1);
+    await retype(name, long);
+    await dialog.getByRole(...named("button", ESSAY_COPY.save)).click();
+
+    await expect
+      .element(name)
+      .toHaveAccessibleDescription(
+        `${ESSAY_COPY.sectionNameHint} ${ESSAY_COPY.sectionNameProblem("tooLong")}`,
+      );
+    await expect.element(name).toHaveValue(long);
     await expect.element(name).toHaveFocus();
     expect(change).not.toHaveBeenCalled();
 

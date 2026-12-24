@@ -16,7 +16,6 @@ import { SelectField, TextField } from "@/components/base/field.tsx";
 import { FormDialog } from "@/components/base/form-dialog.tsx";
 import { Alert } from "@/components/base/form-message.tsx";
 import type { OutlineDialogMode } from "@/components/features/essays/outline-view.ts";
-import { PASSAGE_WORD_MAX } from "@/constants/features/passages/passages.ts";
 import { ESSAY_COPY as COPY } from "@/copy/features/essays/essay.ts";
 import {
   NODE_ID,
@@ -134,10 +133,10 @@ function OutlineDialog({
         {(kind === "section" || kind === "rename") && (
           <TextField
             label={COPY.sectionName}
+            hint={COPY.sectionNameHint}
             name="name"
             defaultValue={initialName}
             required={true}
-            maxLength={PASSAGE_WORD_MAX}
             error={nameProblem}
           />
         )}

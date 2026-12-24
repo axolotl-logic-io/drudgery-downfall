@@ -1,12 +1,12 @@
 // The text of Grimoires, the New grimoire form and a grimoire's overview page.
 
 import { GRIMOIRE_NAME_MAX } from "@/constants/features/grimoires/grimoires.ts";
-import { formatCount } from "@/copy/shared/count.ts";
+import { characterLimit, formatCount } from "@/copy/shared/count.ts";
 
 const GRIMOIRES_COPY = {
   needsName: "A grimoire needs a name.",
   singleLineName: "Keep the grimoire name on one line.",
-  nameHint: `Up to ${formatCount(GRIMOIRE_NAME_MAX)} characters.`,
+  nameHint: characterLimit(GRIMOIRE_NAME_MAX),
   nameTooLong: (maxLength: number): string =>
     `Use a shorter name, of at most ${formatCount(maxLength)} characters.`,
   // Words the message of an issue from GRIMOIRE_NAME.

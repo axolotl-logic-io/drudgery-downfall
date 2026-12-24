@@ -14,10 +14,12 @@ import type {
 import { LinkRequestForm } from "@/components/features/accounts/link-request-form.tsx";
 import { NameForm } from "@/components/features/accounts/name-form.tsx";
 import { SignOutButtons } from "@/components/features/accounts/sign-out-buttons.tsx";
+import { USER_NAME_MAX } from "@/constants/features/accounts/accounts.ts";
 import { ACCOUNT_COPY } from "@/copy/features/accounts/account.ts";
 import { LOGIN_COPY } from "@/copy/features/accounts/login.ts";
 import type { LinkRequestState } from "@/domain/features/accounts/link-request-state.ts";
 import { holdAction } from "../../../../support/hold-action-test-kit.ts";
+import { retype } from "../../../../support/stable/browser.ts";
 import { named } from "../../../../support/stable/named.ts";
 
 const profile = vi.hoisted(() => ({
@@ -53,19 +55,23 @@ describe("the name form", () => {
     await button(ACCOUNT_COPY.rename).click();
   });
 
-  test("a refused name takes focus, with its problem on the field", async () => {
+  test("a name over the limit stays in the field, which says how to fix it", async () => {
+    const long = "f".repeat(USER_NAME_MAX + 1);
     profile.setNameAction.mockResolvedValueOnce({
       kind: "invalid",
-      message: ACCOUNT_COPY.nameProblems.braces,
+      message: ACCOUNT_COPY.nameProblems["too-long"],
     });
-    await nameField().fill("{Mabel}");
+    await retype(nameField(), long);
     await button(ACCOUNT_COPY.saveName).click();
 
     await expect.element(nameField()).toBeInvalid();
     await expect.element(nameField()).toHaveFocus();
     await expect
-      .element(page.getByText(ACCOUNT_COPY.nameProblems.braces))
-      .toBeVisible();
+      .element(nameField())
+      .toHaveAccessibleDescription(
+        `${ACCOUNT_COPY.nameHint} ${ACCOUNT_COPY.nameProblems["too-long"]}`,
+      );
+    await expect.element(nameField()).toHaveValue(long);
   });
 
   test("a failure is announced, and Save takes focus back", async () => {

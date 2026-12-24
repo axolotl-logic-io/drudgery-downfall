@@ -14,7 +14,6 @@ import { TextField } from "@/components/base/field.tsx";
 import { Alert } from "@/components/base/form-message.tsx";
 import { Stack } from "@/components/base/stack.tsx";
 import { Heading } from "@/components/base/typography.tsx";
-import { USER_NAME_MAX } from "@/constants/features/accounts/accounts.ts";
 import { ACCOUNT_COPY } from "@/copy/features/accounts/account.ts";
 import type { FormState } from "@/domain/shared/form-state.ts";
 import { useFormAction } from "@/hooks/shared/use-form-action.ts";
@@ -89,7 +88,6 @@ function NameEditor({
         error={error}
         hint={ACCOUNT_COPY.nameHint}
         label={ACCOUNT_COPY.nameLabel}
-        maxLength={USER_NAME_MAX}
         name="name"
         onChange={updateDraft}
         onKeyDown={cancelOnEscape}

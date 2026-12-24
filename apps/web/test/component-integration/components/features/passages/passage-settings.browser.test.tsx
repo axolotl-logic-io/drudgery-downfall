@@ -18,6 +18,7 @@ import {
 import { PassageArrival } from "@/components/features/passages/passage-arrival.tsx";
 import { PassageSettings } from "@/components/features/passages/passage-settings.tsx";
 import { NotificationProvider } from "@/components/features/site/notification.tsx";
+import { PASSAGE_WORD_MAX } from "@/constants/features/passages/passages.ts";
 import { EVERY_DAY } from "@/constants/features/schedules/schedules.ts";
 import { ESSAY_COPY } from "@/copy/features/essays/essay.ts";
 import { PASSAGES_COPY } from "@/copy/features/passages/passages.ts";
@@ -31,6 +32,7 @@ import {
   passageIdFixture,
 } from "../../../../support/id-fixtures.ts";
 import { usePathname } from "../../../../support/router-test-kit.ts";
+import { retype } from "../../../../support/stable/browser.ts";
 import { named } from "../../../../support/stable/named.ts";
 
 vi.mock(
@@ -84,20 +86,24 @@ async function openSettings(settings: JSX.Element): Promise<void> {
 }
 
 describe("a passage's settings", () => {
-  test("the name's field says what is wrong with a refused name", async () => {
+  test("a name over the limit stays in the field, which says how to fix it", async () => {
+    const long = "f".repeat(PASSAGE_WORD_MAX + 1);
     vi.mocked(savePassageAction).mockResolvedValueOnce({
-      draft: { name: "Errands", type: "task" },
+      draft: { name: long, type: "task" },
       nameProblem: PASSAGES_COPY.nameProblem("tooLong"),
     });
     await openSettings(passage());
     const name = page.getByRole(...named("textbox", PASSAGES_COPY.fields.name));
-    await name.fill("Errands");
+    await retype(name, long);
     await button(PASSAGES_COPY.save).click();
 
     await expect
       .element(name)
-      .toHaveAccessibleDescription(PASSAGES_COPY.nameProblem("tooLong"));
-    await expect.element(name).toHaveValue("Errands");
+      .toHaveAccessibleDescription(
+        `${PASSAGES_COPY.nameHint} ${PASSAGES_COPY.nameProblem("tooLong")}`,
+      );
+    await expect.element(name).toHaveValue(long);
+    await expect.element(name).toHaveFocus();
   });
 
   test("the dialog stays open until its save is answered", async () => {

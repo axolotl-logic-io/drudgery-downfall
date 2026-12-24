@@ -28,7 +28,6 @@ import {
 import { Icon } from "@/components/base/icon.tsx";
 import type { NewPassageZotero } from "@/components/features/grimoires/new-passage-zotero.ts";
 import { ZoteroSetupBusy } from "@/components/features/zotero/zotero-setup-busy.ts";
-import { PASSAGE_WORD_MAX } from "@/constants/features/passages/passages.ts";
 import { ESSAY_COPY } from "@/copy/features/essays/essay.ts";
 import { GRIMOIRE_OVERVIEW_COPY } from "@/copy/features/grimoires/grimoire-overview.ts";
 import { PASSAGES_COPY } from "@/copy/features/passages/passages.ts";
@@ -119,9 +118,8 @@ function NamedPassageForm({
       <TextField
         autoComplete="off"
         label={label}
-        hint={COPY.hints(kind)}
+        hint={`${COPY.hints(kind)} ${PASSAGES_COPY.nameHint}`}
         name="name"
-        maxLength={PASSAGE_WORD_MAX}
         error={nameProblem}
         required={true}
       />
