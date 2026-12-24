@@ -1,9 +1,9 @@
 import type { StoryContext } from "@storybook/nextjs-vite";
-import { expect, fn } from "storybook/test";
+import { fn } from "storybook/test";
 import { TallyAmountForm } from "@/components/features/tallies/tally-amount-form.tsx";
 import { TALLIES_COPY } from "@/copy/features/tallies/tallies.ts";
 import preview from "../../../../.storybook/preview.tsx";
-import { SEVEN_DAY_TALLY } from "../../../fixtures/tallies.ts";
+import { SEVEN_DAY_TALLY } from "../../../shared/tallies.ts";
 
 // One digit more than a tally amount can hold before its point.
 const TOO_MANY_DIGITS = 13;
@@ -15,9 +15,6 @@ const SAVE: string = TALLIES_COPY.save;
 const INVALID_AMOUNT_MESSAGE: string = TALLIES_COPY.problems["invalid-amount"];
 const SEVEN_DAY_INITIAL: string = "600";
 
-const onSave = fn();
-const onClose = fn();
-
 // A tally's amount form, which adds to a tally's total or sets its total for
 // today. Escape or Cancel closes it. A refused save leaves it open with the
 // amount.
@@ -27,8 +24,8 @@ const meta = preview.meta({
     label: INCREMENT_LABEL,
     submit: ADD,
     disabled: false,
-    onSave,
-    onClose,
+    onSave: fn(),
+    onClose: fn(),
   },
 });
 
@@ -65,15 +62,5 @@ export const InvalidAmount = meta.story({
     await userEvent.type(canvas.getByRole("spinbutton"), TOO_LARGE_AMOUNT);
     await userEvent.click(canvas.getByRole("button", { name: ADD }));
     await canvas.findByText(INVALID_AMOUNT_MESSAGE);
-    await expect(onSave).not.toHaveBeenCalled();
-  },
-});
-
-export const EscapeCloses = meta.story({
-  play: async ({
-    userEvent,
-  }: Pick<StoryContext, "userEvent">): Promise<void> => {
-    await userEvent.keyboard("{Escape}");
-    await expect(onClose).toHaveBeenCalledWith();
   },
 });

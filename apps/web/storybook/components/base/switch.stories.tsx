@@ -2,8 +2,8 @@ import type { JSX } from "react";
 import { fn } from "storybook/test";
 import { Switch } from "@/components/base/switch.tsx";
 import preview from "../../../.storybook/preview.tsx";
-import { checkedBy } from "../../fixtures/callbacks.ts";
-import { StoryState } from "../../fixtures/story-state.tsx";
+import { checkedBy } from "../../shared/callbacks.ts";
+import { StoryState } from "../../shared/story-state.tsx";
 
 // A two-state setting drawn as a switch, with no label beside it.
 const meta = preview.meta({

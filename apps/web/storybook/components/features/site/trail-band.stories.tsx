@@ -4,8 +4,8 @@ import { TrailBand } from "@/components/features/site/trail-band.tsx";
 import { GRIMOIRES_PATH } from "@/constants/shared/routes.ts";
 import { grimoirePath } from "@/util/features/grimoires/grimoire-path.ts";
 import preview from "../../../../.storybook/preview.tsx";
-import { headerFrame } from "../../../fixtures/header-frame.tsx";
-import { THESIS_ID } from "../../../fixtures/passages.ts";
+import { headerFrame } from "../../../shared/header-frame.tsx";
+import { THESIS_ID } from "../../../shared/passages.ts";
 
 const LONG_TITLE =
   "Chapter two: the argument for a longer, more careful account of the sources";

@@ -2,11 +2,7 @@ import { fn } from "storybook/test";
 import { OutlineDialog } from "@/components/features/essays/outline-dialog.tsx";
 import { ESSAY_COPY } from "@/copy/features/essays/essay.ts";
 import preview from "../../../../.storybook/preview.tsx";
-import {
-  CURRENT_ID,
-  NODES,
-  SUBSECTION_NODE,
-} from "../../../fixtures/essays.ts";
+import { CURRENT_ID, NODES, SUBSECTION_NODE } from "../../../shared/essays.ts";
 
 const meta = preview.meta({
   component: OutlineDialog,

@@ -81,7 +81,8 @@ function serverActionsLabel(pathname: string): string {
 }
 
 // Replaces `"use server"` modules under `src/actions/` with `storybook/test`
-// mock functions before Vite follows their server-only database imports.
+// mock functions before Vite follows their server-only database imports. An
+// action throws unless the story gives it an answer.
 function storybookServerActionsPlugin(): Plugin {
   return {
     name: "storybook-mock-server-actions",
@@ -105,7 +106,8 @@ function storybookServerActionsPlugin(): Plugin {
       const exports = collectExportedValueNames(sourceFile);
       const declarations = exports.map((name) => {
         const mockName = JSON.stringify(`${label}::${name}`);
-        return `export const ${name} = fn().mockName(${mockName});`;
+        const problem = JSON.stringify(`Mock ${name} in this story`);
+        return `export const ${name} = fn(() => { throw new Error(${problem}); }).mockName(${mockName});`;
       });
       return [`import { fn } from "storybook/test";`, ...declarations].join(
         "\n",

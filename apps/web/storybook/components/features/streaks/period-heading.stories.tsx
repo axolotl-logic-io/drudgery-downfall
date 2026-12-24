@@ -1,7 +1,7 @@
 import type { ComponentType, JSX } from "react";
 import { PeriodHeading } from "@/components/features/streaks/period-heading.tsx";
 import preview from "../../../../.storybook/preview.tsx";
-import { TODAY } from "../../../fixtures/passages.ts";
+import { TODAY } from "../../../shared/passages.ts";
 
 // A period's column heading in Home's streak tables, in a table row of its
 // own.

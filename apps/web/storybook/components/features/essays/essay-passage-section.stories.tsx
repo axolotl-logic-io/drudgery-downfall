@@ -2,7 +2,7 @@ import { fn } from "storybook/test";
 import { EssayPassageSection } from "@/components/features/essays/essay-passage-section.tsx";
 import { outlineSummary } from "@/util/features/essays/outline.ts";
 import preview from "../../../../.storybook/preview.tsx";
-import { ADDRESS, NODES } from "../../../fixtures/essays.ts";
+import { ADDRESS, NODES } from "../../../shared/essays.ts";
 
 const meta = preview.meta({
   component: EssayPassageSection,

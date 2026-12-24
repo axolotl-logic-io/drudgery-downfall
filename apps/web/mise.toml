@@ -42,7 +42,7 @@ run = "storybook build --output-dir build/storybook"
 
 [tasks.lint]
 description = "Biome, import boundaries, React Doctor, the type check, schema drift, and the Storybook build"
-depends = ["db:check", "lint:doctor", "storybook:build"]
+depends = ["db:check", "lint:react-doctor", "storybook:build"]
 run = [
   "biome check --error-on-warnings",
   "next typegen",
@@ -50,7 +50,7 @@ run = [
   "depcruise --config .dependency-cruiser.mjs src",
 ]
 
-[tasks."lint:doctor"]
+[tasks."lint:react-doctor"]
 description = "React Doctor"
 run = "../../node_modules/.bin/react-doctor --yes --no-score --no-supply-chain"
 
@@ -58,73 +58,40 @@ run = "../../node_modules/.bin/react-doctor --yes --no-score --no-supply-chain"
 description = "Format the site's files with Biome"
 run = "biome format --write"
 
-# `test` runs every suite that doesn't need a built site; `test:e2e` runs
-# the Playwright suites. mise runs a task's dependencies in parallel. Each
-# suite also runs on its own and takes a file filter and its runner's
-# options. Only `test:system-integration` calls real external services, and
-# nothing else runs it.
+# Each test task is named for the runner of the tests in tests/runners/, and
+# takes a file filter and its runner's options. `test` runs every one that
+# doesn't need a built site. mise runs a task's dependencies in parallel.
 
 [tasks.test]
-description = "Run the script, repository, server, UI integration and story tests"
-depends = [
-  "test:scripts",
-  "test:repository",
-  "test:server",
-  "test:ui-integration",
-  "test:stories",
-]
+description = "Run the Node, server, browser and story tests"
+depends = ["test:vitest", "test:storybook"]
 
-[tasks."test:e2e"]
-description = "Run the Playwright helper tests, then the system and acceptance tests against one built site"
-depends = ["test:playwright-helpers", "test:built-site"]
+[tasks."test:vitest"]
+description = "Run the Node, server and browser tests"
+depends = ["test:vitest:node", "test:vitest:server", "test:vitest:browser"]
 
-[tasks."test:scripts"]
-description = "Test the operations scripts"
-run = "bash test/component-integration/scripts/ops/ops.test.sh"
+[tasks."test:vitest:node"]
+description = "The tests that need only Node"
+run = "vitest run --project node --reporter=default"
 
-[tasks."test:repository"]
-description = "The repository guards and the in-process Vite checks"
-run = "vitest run --project repository --project vite-integration --reporter=default"
-
-[tasks."test:ui-integration"]
-description = "Render and interact with the UI in Chromium"
-depends = ["browsers:install"]
-run = "vitest run --project 'ui-integration*' --reporter=default"
-
-[tasks."test:stories"]
-description = "Render every Storybook story in Chromium and fail on an error or an axe-core accessibility violation"
-depends = ["browsers:install"]
-run = "vitest run --project stories --reporter=default"
-
-[tasks."test:server"]
+[tasks."test:vitest:server"]
 description = "The server tests, against the server test database, which they empty and migrate first"
 run = "vitest run --project server --reporter=default"
 
-[tasks."test:system"]
-description = "Test application behavior against the built site"
+[tasks."test:vitest:browser"]
+description = "Render and interact with the UI in Chromium"
 depends = ["browsers:install"]
-run = "DRUDGERY_DOWNFALL_PLAYWRIGHT_SUITE=system playwright test"
+run = "vitest run --project 'browser*' --reporter=default"
 
-[tasks."test:acceptance"]
-description = "Test acceptance scenarios against the built site"
+[tasks."test:storybook"]
+description = "Render every Storybook story in Chromium and fail on an error or an axe-core accessibility violation"
 depends = ["browsers:install"]
-run = "DRUDGERY_DOWNFALL_PLAYWRIGHT_SUITE=acceptance playwright test"
+run = "vitest run --project storybook --reporter=default"
 
-[tasks."test:built-site"]
-description = "Run system and acceptance tests together with one built site"
+[tasks."test:playwright"]
+description = "Build the site and test it in Chromium, against the Playwright test database"
 depends = ["browsers:install"]
-run = "DRUDGERY_DOWNFALL_PLAYWRIGHT_SUITE=built-site playwright test"
-
-[tasks."test:system-integration"]
-description = "Test the built site against the real Zotero, with DRUDGERY_DOWNFALL_ZOTERO_TEST_KEY, _COLLECTION and _REFERENCE set"
-depends = ["browsers:install"]
-env = { ZOTERO_API_ORIGIN = "https://api.zotero.org", ZOTERO_OAUTH_ORIGIN = "https://www.zotero.org" }
-run = "DRUDGERY_DOWNFALL_PLAYWRIGHT_SUITE=system-integration playwright test"
-
-[tasks."test:playwright-helpers"]
-description = "Test Playwright helper behavior in real browsers"
-depends = ["browsers:install"]
-run = "DRUDGERY_DOWNFALL_PLAYWRIGHT_SUITE=playwright-helpers playwright test"
+run = "playwright test"
 
 [tasks."browsers:install"]
 description = "Install Playwright's Chromium"
@@ -150,7 +117,7 @@ run = "node scripts/db/migrate.ts"
 
 [tasks."db:reset"]
 description = "Empty one of the local databases and migrate it; refuses a test database that a run is using"
-usage = 'arg "[role]" help="The database to empty; dev without one" { choices "dev" "server" "system"; }'
+usage = 'arg "[role]" help="The database to empty; dev without one" { choices "dev" "server" "playwright"; }'
 run = 'node scripts/db/reset.ts ${usage_role:+"$usage_role"}'
 
 [tasks."db:generate"]
@@ -159,7 +126,7 @@ run = "drizzle-kit generate"
 
 [tasks."db:check"]
 description = "Check whether the site tables need a migration"
-run = "node scripts/db/check-schema.ts"
+run = "node scripts/db/check.ts"
 
 [tasks."release:migrate"]
 description = "Apply pending production migrations and verify the applied migration history"

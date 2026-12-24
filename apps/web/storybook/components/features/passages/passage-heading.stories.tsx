@@ -1,3 +1,5 @@
+import type { JSX } from "react";
+import type { PartialStoryFn } from "storybook/internal/csf";
 import {
   PassageEmpty,
   PassageHeader,
@@ -8,6 +10,14 @@ import preview from "../../../../.storybook/preview.tsx";
 
 const meta = preview.meta({
   component: PassageHeader,
+  // The header reaches into its page's side padding.
+  decorators: [
+    (Story: PartialStoryFn): JSX.Element => (
+      <div className="px-4">
+        <Story />
+      </div>
+    ),
+  ],
   args: {
     count: "4 tasks",
     actions: (

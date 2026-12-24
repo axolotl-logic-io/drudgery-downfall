@@ -9,7 +9,7 @@ import {
   TASK_PASSAGE_TASKS,
   TASKS,
   THESIS_ID,
-} from "../../../fixtures/passages.ts";
+} from "../../../shared/passages.ts";
 
 const PASSAGE = {
   grimoireId: THESIS_ID,

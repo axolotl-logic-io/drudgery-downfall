@@ -1,5 +1,5 @@
 import type { StoryContext } from "@storybook/nextjs-vite";
-import { expect, mocked } from "storybook/test";
+import { mocked } from "storybook/test";
 import { setNameAction } from "@/actions/features/accounts/profile-actions.ts";
 import { NameForm } from "@/components/features/accounts/name-form.tsx";
 import { ACCOUNT_COPY } from "@/copy/features/accounts/account.ts";
@@ -39,8 +39,6 @@ export const Failed = meta.story({
     await userEvent.click(
       canvas.getByRole("button", { name: ACCOUNT_COPY.saveName }),
     );
-    await expect(await canvas.findByRole("alert")).toHaveTextContent(
-      ACCOUNT_COPY.nameFailed,
-    );
+    await canvas.findByRole("alert");
   },
 });

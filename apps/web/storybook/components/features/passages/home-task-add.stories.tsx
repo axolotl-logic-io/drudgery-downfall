@@ -1,7 +1,7 @@
 import { fn } from "storybook/test";
 import { HomeTaskAdd } from "@/components/features/passages/home-task-add.tsx";
 import preview from "../../../../.storybook/preview.tsx";
-import { STREAK_PASSAGES } from "../../../fixtures/passages.ts";
+import { STREAK_PASSAGES } from "../../../shared/passages.ts";
 
 // Home's add button, which adds a task to a streak table.
 const meta = preview.meta({

@@ -54,7 +54,7 @@ function readVercelBypassSecretIfSet(): string | undefined {
 
 // How the site sends email: through Resend, unless EMAIL_TRANSPORT is
 // "outbox", which writes each email to a file in EMAIL_OUTBOX_DIR for the
-// end-to-end tests to read. A production deployment (VERCEL_ENV
+// Playwright tests to read. A production deployment (VERCEL_ENV
 // "production") refuses the outbox, so no real sign-in email is ever
 // written to a file instead of sent.
 function readEmailTransport(): "resend" | "outbox" {
@@ -73,8 +73,8 @@ function readEmailTransport(): "resend" | "outbox" {
 }
 
 // The address the site's email is sent from, on a domain verified in Resend.
-// The outbox transport defaults it to vellum@example.test, so test settings need
-// none.
+// The outbox transport defaults it to vellum@example.test, so test settings
+// need none.
 function readEmailFromAddress(): string {
   const value = readIfSet("EMAIL_FROM_ADDRESS");
   if (value === undefined && readEmailTransport() === "outbox") {
@@ -84,7 +84,7 @@ function readEmailFromAddress(): string {
 }
 
 // The environment variables that make readEmailFromAddress return address,
-// for a server this process starts, such as the end-to-end tests' servers.
+// for a server this process starts, such as Playwright's site.
 function emailFromAddressEnvironment(
   address: string,
 ): Readonly<Record<string, string>> {
@@ -142,11 +142,11 @@ function isContinuousIntegration(): boolean {
   return readIfSet("CI") !== undefined;
 }
 
-// Whether `next build` is making the site the system tests run against:
-// start-system-server.sh sets DRUDGERY_DOWNFALL_SYSTEM_TEST_BUILD=1 for it, and
-// next.config.ts says what that build leaves out.
-function isSystemTestBuild(): boolean {
-  return readIfSet("DRUDGERY_DOWNFALL_SYSTEM_TEST_BUILD") === "1";
+// Whether `next build` is making the site the Playwright tests run against:
+// start-playwright-site.sh sets DRUDGERY_DOWNFALL_PLAYWRIGHT_BUILD=1 for it,
+// and next.config.ts says what that build leaves out.
+function isPlaywrightBuild(): boolean {
+  return readIfSet("DRUDGERY_DOWNFALL_PLAYWRIGHT_BUILD") === "1";
 }
 
 // The variable naming the runtime the Next server runs code in. Next sets it
@@ -203,7 +203,7 @@ export {
   isContinuousIntegration,
   isDevelopmentEnvironment,
   isNextServer,
-  isSystemTestBuild,
+  isPlaywrightBuild,
   isVercelDeployment,
   readDatabaseUrl,
   readDatabaseUrlForTooling,

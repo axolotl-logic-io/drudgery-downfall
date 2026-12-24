@@ -1,5 +1,5 @@
 // The site's one way to send an email. EMAIL_TRANSPORT chooses how: through
-// Resend, as production does, or into the end-to-end tests' file outbox.
+// Resend, as production does, or into the Playwright tests' file outbox.
 import type { EmailMessage } from "@/server/shared/email/email-message.ts";
 import { writeToOutbox } from "@/server/shared/email/outbox.ts";
 import { sendWithResend } from "@/server/shared/email/resend.ts";

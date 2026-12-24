@@ -7,46 +7,23 @@
   "extends": "//",
   // Plugin globs resolve from this folder, like the other globs here.
   "plugins": [
-    {
-      "path": "./lint/no-conditional-in-test.grit",
-      "includes": ["test/**", "**/*.test.{ts,tsx}"]
-    },
-    {
-      "path": "./lint/test-fixture-scope.grit",
-      "includes": ["test/**"]
-    },
-    {
-      "path": "./lint/test-scratch-directory.grit",
-      "includes": [
-        "test/**",
-        "**/*.{test,spec}.{js,jsx,ts,tsx,cjs,mjs,cts,mts}",
-        "!test/support/scratch-directory.mts"
-      ]
-    },
-    {
-      "path": "./lint/grit-fixtures.grit",
-      "includes": [
-        "test/**",
-        "!test/component-integration/lint/lint-fixtures.ts"
-      ]
-    },
     "./lint/unique-test-locators.grit",
     {
       "path": "./lint/role-test-locators.grit",
       "includes": [
         "**",
         // The touch target audit enumerates controls across all roles.
-        "!test/component-integration/touch-targets-test-kit.ts",
+        "!tests/runners/vitest/browser/shared/touch-targets-test-kit.ts",
         // The browser bar's colour is in <meta> tags, which have no role or text.
-        "!test/support/parts/browser-bar/playwright.ts",
+        "!tests/runners/playwright/shared/parts/browser-bar/playwright.ts",
         // The kit measures the closed frame and the portal slot without roles.
-        "!test/support/parts/grimoire-panel/browser.ts",
+        "!tests/runners/vitest/browser/shared/parts/grimoire-panel/browser.ts",
         // An empty side panel header has no role or text to locate.
-        "!test/support/parts/side-panel/{browser,playwright}.ts",
+        "!tests/runners/vitest/browser/shared/parts/side-panel/browser.ts",
         // The hydration helper finds the document marker and intersects locators.
-        "!test/support/stable/playwright.ts",
+        "!tests/runners/playwright/shared/stable/playwright.ts",
         // The timer kit measures unlabelled SVG shapes and their clip paths.
-        "!test/support/timer/timer-test-kit.tsx"
+        "!tests/runners/vitest/browser/features/timer/timer-test-kit.tsx"
       ]
     },
     {
@@ -54,30 +31,30 @@
       "includes": [
         "**",
         // The measurement primitive implements boxOfNow with boundingBox.
-        "!test/support/stable/box.mts",
+        "!tests/runners/vitest/browser/shared/stable/box.mts",
         // These verbs implement the stable Playwright API using the raw API.
-        "!test/support/stable/playwright.ts"
+        "!tests/runners/playwright/shared/stable/playwright.ts"
       ]
     },
     "./lint/playwright-assertion-helpers.grit",
     "./lint/playwright-web-first.grit",
     "./lint/playwright-browser-references.grit",
-    // These rules validate the system runner configuration itself.
+    // These rules check the Playwright configuration itself.
     {
       "path": "./lint/playwright-worker-count.grit",
       "includes": ["**/playwright.config.ts"]
     },
     {
-      "path": "./lint/playwright-system-budget.grit",
+      "path": "./lint/playwright-config-deadlines.grit",
       "includes": ["**/playwright.config.ts"]
     },
     "./lint/playwright-test-deadline.grit",
     {
-      "path": "./lint/system-test-deadline.grit",
+      "path": "./lint/playwright-wait-deadline.grit",
       "includes": [
         "**",
         // Negative contract tests need readiness to fail before the test deadline.
-        "!test/component-integration/stable/stable-playwright.spec.ts"
+        "!tests/runners/playwright/global/test-kits/stable-playwright.spec.ts"
       ]
     },
     "./lint/browser-dom-assertions.grit",
@@ -90,15 +67,15 @@
       "includes": [
         "**",
         // The font kit explicitly registers and verifies each theme's test fonts.
-        "!test/component-integration/themes/theme-fonts-test-kit.ts",
+        "!tests/runners/vitest/browser/shared/theme-fonts-test-kit.ts",
         // These verbs implement the stable browser API using the raw API.
-        "!test/support/stable/browser.ts"
+        "!tests/runners/vitest/browser/shared/stable/browser.ts"
       ]
     },
     // Part kits must use their runner's stable API for actions.
     {
       "path": "./lint/stable-parts.grit",
-      "includes": ["test/support/parts/**"]
+      "includes": ["tests/shared/parts/**", "tests/runners/**/shared/parts/**"]
     },
     {
       "path": "./lint/server-route.grit",
@@ -114,22 +91,22 @@
     },
     {
       "path": "./lint/session-cookies.grit",
-      "includes": ["**", "!test/support/playwright/log-in.ts"]
+      "includes": ["**", "!tests/runners/playwright/shared/log-in-test-kit.ts"]
     },
     {
-      "path": "./lint/system-test-devices.grit",
+      "path": "./lint/playwright-devices.grit",
       "includes": [
-        "test/**",
+        "tests/**",
         // The newDevice fixture owns context creation and cleanup.
-        "!test/support/playwright/fixtures.ts"
+        "!tests/runners/playwright/shared/fixtures.ts"
       ]
     },
     {
       "path": "./lint/zotero-sync.grit",
       "includes": [
-        "test/**",
+        "tests/**",
         // The Zotero part kit owns the Sync action and the wait for its reply.
-        "!test/support/parts/zotero/playwright.ts"
+        "!tests/runners/playwright/shared/parts/zotero/playwright.ts"
       ]
     }
   ],
@@ -145,22 +122,20 @@
     {
       "includes": [
         "scripts/development/dev-address.ts",
-        "scripts/development/sign-in-link.ts",
-        "test/component-integration/scripts/ops/query.server.test.ts"
+        "scripts/development/sign-in-link.ts"
       ],
       "linter": { "rules": { "nursery": { "noUnsafeMemberAccess": "off" } } }
     },
     {
       "includes": [
-        "test/acceptance/move-between-grimoires.spec.ts",
-        "test/component-integration/app/dev-server.server.test.ts"
+        "tests/runners/vitest/server/global/instant-validation.test.ts"
       ],
       "linter": { "rules": { "nursery": { "useAwaitThenable": "off" } } }
     },
     {
       "includes": [
-        "test/component-integration/essays/essay-words.server.test.ts",
-        "test/component-integration/essays/sprint-words.server.test.ts"
+        "tests/runners/vitest/server/features/essays/essay-words.test.ts",
+        "tests/runners/vitest/server/features/timer/sprint-words.test.ts"
       ],
       "linter": {
         "rules": { "suspicious": { "noUnnecessaryConditions": "off" } }
@@ -191,7 +166,7 @@
       }
     },
     {
-      "includes": ["test/support/scratch-directory.mts"],
+      "includes": ["tests/shared/scratch-directory.mts"],
       "linter": {
         "rules": { "correctness": { "noNodejsModules": "off" } }
       }
@@ -199,10 +174,8 @@
     // Subprocess fixtures use the platform's environment variable names.
     {
       "includes": [
-        "test/component-integration/app/dev-server-test-kit.ts",
-        "test/component-integration/scripts/dependencies/patch-next-cache.test.ts",
-        "test/component-integration/scripts/development/*.test.ts",
-        "test/component-integration/scripts/release/migrate.server.test.ts"
+        "tests/runners/vitest/shared/dev-server-test-kit.ts",
+        "tests/runners/vitest/node/global/scripts/patch-next-cache.test.ts"
       ],
       "linter": {
         "rules": {
@@ -346,7 +319,11 @@
 
     // Playwright supplies the names of its browser and request options.
     {
-      "includes": ["playwright.config.ts", "vitest.config.mts"],
+      "includes": [
+        "playwright.config.ts",
+        "vitest.config.mts",
+        "tests/runners/playwright/global/test-kits/stable-playwright.spec.ts"
+      ],
       "linter": {
         "rules": {
           "style": {
@@ -373,7 +350,7 @@
       "includes": [
         "src/server/shared/env.ts",
         "scripts/test-env/suite-environment.ts",
-        "scripts/test-env/serve-system.ts"
+        "scripts/test-env/serve-playwright-site.ts"
       ],
       "linter": {
         "rules": {
@@ -445,12 +422,10 @@
     // the origin it listens on for Playwright to read.
     {
       "includes": [
-        "test/support/zotero/fake-zotero.ts",
-        "test/support/zotero/fake-zotero-global-setup.ts",
-        "test/support/zotero/fake-zotero-http.ts",
-        "test/support/zotero/fake-zotero-oauth.ts",
-        "test/support/zotero/fake-zotero-state.ts",
-        "test/support/zotero/serve-fake-zotero.ts"
+        "tests/shared/zotero/fake-zotero.ts",
+        "tests/shared/zotero/fake-zotero-oauth.ts",
+        "tests/shared/zotero/fake-zotero-state.ts",
+        "tests/shared/zotero/serve-fake-zotero.ts"
       ],
       "linter": {
         "rules": {
@@ -478,12 +453,11 @@
     // temporary repositories, migration folders and test artifacts.
     {
       "includes": [
-        "test/component-integration/drizzle/*.test.ts",
-        "test/component-integration/drizzle/migration-test-kit.ts",
-        "test/component-integration/lint/lint-fixtures.ts",
-        "test/component-integration/scripts/development/*.test.ts",
-        "test/component-integration/scripts/db/*.test.ts",
-        "test/component-integration/scripts/release/smoke.test.ts"
+        "tests/runners/vitest/server/global/migrations/migration-test-kit.ts",
+        "tests/runners/vitest/shared/lint-test-kit.ts",
+        "tests/runners/vitest/server/global/scripts/*.test.ts",
+        "tests/runners/vitest/node/global/scripts/database-servers.test.ts",
+        "tests/runners/vitest/node/global/scripts/smoke-usage.test.ts"
       ],
       "linter": {
         "rules": {
@@ -494,15 +468,12 @@
       }
     },
 
-    // The ops query and release commands get test settings through the
-    // environment of their child processes, as do the Next cache fixture and
-    // the development server's.
+    // The Next cache fixture and the development server get test settings
+    // through the environment of their child processes.
     {
       "includes": [
-        "test/component-integration/app/dev-server-test-kit.ts",
-        "test/component-integration/scripts/dependencies/patch-next-cache.test.ts",
-        "test/component-integration/scripts/ops/query.server.test.ts",
-        "test/component-integration/scripts/release/migrate.server.test.ts"
+        "tests/runners/vitest/shared/dev-server-test-kit.ts",
+        "tests/runners/vitest/node/global/scripts/patch-next-cache.test.ts"
       ],
       "linter": {
         "rules": {
@@ -518,15 +489,15 @@
 
     // The tests' email transport writes each email to a file, and the tests
     // read and watch them: src/server/shared/email/outbox.ts and
-    // test/support/email/outbox-files.ts, the smallest platform boundary for
+    // tests/shared/outbox-files-test-kit.ts, the smallest platform boundary for
     // that file access, use Node's file system, and the reader's test makes
     // a real outbox folder. Only src/server/shared/email/send-email.ts and
     // src/server/shared/email/withheld-email.ts write through the first.
     {
       "includes": [
         "src/server/shared/email/outbox.ts",
-        "test/support/email/outbox-files.ts",
-        "test/component-integration/support/email/outbox-files.test.ts"
+        "tests/shared/outbox-files-test-kit.ts",
+        "tests/runners/vitest/node/global/test-kits/outbox-files.test.ts"
       ],
       "linter": {
         "rules": {

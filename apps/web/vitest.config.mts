@@ -14,37 +14,35 @@ import type { BrowserCommandContext, BrowserInstanceOption } from "vitest/node";
 import { browserServerGate } from "./scripts/test-env/browser-server-gate.mts";
 import { suiteEnvironment } from "./scripts/test-env/suite-environment.ts";
 import { testRequestHeaders } from "./scripts/test-env/test-http.mts";
-import { materialPixels } from "./test/component-integration/components/features/appearance/appearance-material-test-kit.mts";
-import { serveAppearancePreference } from "./test/component-integration/components/features/appearance/appearance-preference-test-kit.mts";
+import { materialPixels } from "./tests/runners/vitest/browser/shared/appearance-material-test-kit.mts";
+import { serveAppearancePreference } from "./tests/runners/vitest/browser/shared/appearance-preference-test-kit.mts";
 import {
-  REPOSITORY_TEST_BUDGET,
+  NODE_TEST_BUDGET,
   SERVER_TEST_BUDGET,
-} from "./test/support/test-timeouts.mts";
+} from "./tests/shared/test-timeouts.mts";
 import { prebundledBrowserDeps } from "./vitest.browser-deps.mts";
 
 // The site's folder. The repository root's vitest.config.mts uses this config
 // too, so no path here may depend on the working directory.
 const WEB_ROOT: string = import.meta.dirname;
 
-// Keep source CSS for the repository guards and the browser integrations.
+// Checks every browser test and story at a phone's width.
+const PHONE_WIDTH_SETUP = "./vitest.phone-width-setup.ts";
+
+// Keep the text of the source CSS, for the browser tests and for the node
+// tests that read it.
 const SRC_CSS = { include: [/\/src\/.+\.css/u] };
-const BROWSER_TESTS = "test/component-integration/**/*.browser.test.tsx";
-// Tests against the test database, which the server project runs.
-const SERVER_TESTS = "test/component-integration/**/*.server.test.ts";
-// These in-process Vite guards run with the repository tests.
-const VITE_INTEGRATION_TESTS = [
-  "test/component-integration/vitest.browser-deps.test.mts",
-];
-// Browser tests that need the browser's time zone, run by a ui-integration-<zone>
+const NODE_TESTS = "tests/runners/vitest/node/**/*.test.{ts,mts}";
+const SERVER_TESTS = "tests/runners/vitest/server/**/*.test.ts";
+const BROWSER_TESTS = "tests/runners/vitest/browser/**/*.test.tsx";
+// Browser tests that need the browser's time zone, run by a browser-<zone>
 // project for each of ZONES rather than in the machine's zone.
-const ZONED_BROWSER_TESTS =
-  "test/component-integration/**/*.zoned.browser.test.tsx";
+const ZONED_BROWSER_TESTS = "tests/runners/vitest/browser/**/*.zoned.test.tsx";
 // Browser tests that need a touch screen, such as the phone checks, run by
-// the ui-integration-touch project, whose pages have touch on (hasTouch). Touch
+// the browser-touch project, whose pages have touch on (hasTouch). Touch
 // can't be turned on per test. isMobile stays off: Vitest renders the test
 // in an iframe, so it would scale the runner's page, not the page under test.
-const TOUCH_BROWSER_TESTS =
-  "test/component-integration/**/*.touch.browser.test.tsx";
+const TOUCH_BROWSER_TESTS = "tests/runners/vitest/browser/**/*.touch.test.tsx";
 
 // The zones the zoned browser tests run in, each with a locale used there:
 // two zones on either side of UTC, where the server renders times, so the
@@ -55,7 +53,8 @@ const ZONES = [
 ] as const;
 
 // Switches the system color scheme the page under test sees
-// (test/component-integration/browser-test-kit.ts declares it for the tests).
+// (tests/runners/vitest/browser/shared/browser-commands.ts declares it for the
+// tests).
 async function emulateColorScheme(
   context: BrowserCommandContext,
   colorScheme: "light" | "dark",
@@ -121,20 +120,20 @@ function chromiumOnly(): BrowserInstanceOption[] {
 const SERVER_TEST_FILES_AT_ONCE = 3;
 
 // When a run has several projects, these run one after another, after the
-// repository projects, so only one project's browsers run at once. Vitest
+// node project, so only one project's browsers run at once. Vitest
 // also needs projects with different maxWorkers to be in different groups.
 const GROUP_ORDERS = {
-  "ui-integration": 1,
-  "ui-integration-America/New_York": 2,
-  "ui-integration-Asia/Tokyo": 3,
-  "ui-integration-touch": 4,
+  browser: 1,
+  "browser-America/New_York": 2,
+  "browser-Asia/Tokyo": 3,
+  "browser-touch": 4,
   server: 5,
-  stories: 6,
+  storybook: 6,
 } as const;
 
 type BrowserProjectName = Exclude<
   keyof typeof GROUP_ORDERS,
-  "server" | "stories"
+  "server" | "storybook"
 >;
 
 // The site's stylesheet and Next's client code, for every browser project.
@@ -180,7 +179,7 @@ function contextBrowserProject(
       api: BROWSER_API,
       include: [include],
       exclude: [...configDefaults.exclude, ...exclude],
-      setupFiles: ["./vitest.browser-setup.ts"],
+      setupFiles: ["./vitest.browser-setup.ts", PHONE_WIDTH_SETUP],
       css: SRC_CSS,
       maxWorkers: BROWSER_FILES_AT_ONCE,
       sequence: { groupOrder: GROUP_ORDERS[name] },
@@ -208,24 +207,20 @@ function zonedBrowserProject({
   timezoneId,
   locale,
 }: (typeof ZONES)[number]): TestProjectInlineConfiguration {
-  return contextBrowserProject(
-    `ui-integration-${timezoneId}`,
-    ZONED_BROWSER_TESTS,
-    {
-      timezoneId,
-      locale,
-    },
-  );
+  return contextBrowserProject(`browser-${timezoneId}`, ZONED_BROWSER_TESTS, {
+    timezoneId,
+    locale,
+  });
 }
 
-const uiIntegrationProjects: TestProjectInlineConfiguration[] = [
-  // The ui-integration-<zone> and ui-integration-touch projects run the rest.
-  contextBrowserProject("ui-integration", BROWSER_TESTS, {}, [
+const browserProjects: TestProjectInlineConfiguration[] = [
+  // The browser-<zone> and browser-touch projects run the rest.
+  contextBrowserProject("browser", BROWSER_TESTS, {}, [
     ZONED_BROWSER_TESTS,
     TOUCH_BROWSER_TESTS,
   ]),
   ...ZONES.map(zonedBrowserProject),
-  contextBrowserProject("ui-integration-touch", TOUCH_BROWSER_TESTS, {
+  contextBrowserProject("browser-touch", TOUCH_BROWSER_TESTS, {
     hasTouch: true,
   }),
 ];
@@ -234,7 +229,8 @@ const serverEnvironment = suiteEnvironment("server");
 serverEnvironment.EMAIL_OUTBOX_DIR = `${WEB_ROOT}/${serverEnvironment.EMAIL_OUTBOX_DIR}`;
 
 // The server tests, in Node against the server test database, with real
-// users and sessions from the kit in test/*/test-database/. Vitest runs a
+// users and sessions from the kits in tests/shared/test-database/ and
+// tests/runners/vitest/server/shared/. Vitest runs a
 // project's global setup only when the run includes that project's tests, so
 // no other suite resets the database.
 const serverProject: TestProjectInlineConfiguration = {
@@ -247,7 +243,7 @@ const serverProject: TestProjectInlineConfiguration = {
     // Reset the database and start one fake Zotero for the run.
     globalSetup: [
       "./vitest.server-reset.ts",
-      "./test/support/zotero/fake-zotero-global-setup.ts",
+      "./tests/shared/zotero/fake-zotero-global-setup.ts",
     ],
     maxWorkers: SERVER_TEST_FILES_AT_ONCE,
     sequence: { groupOrder: GROUP_ORDERS.server },
@@ -259,10 +255,10 @@ const serverProject: TestProjectInlineConfiguration = {
 // Renders every story in Chromium as a test. A story fails when it throws,
 // when its play function fails, or when axe-core finds an accessibility
 // violation in it, since .storybook/preview.tsx sets the a11y addon's test
-// to "error". The stories run in the default theme; the theme-tokens UI
-// integration test checks each theme's contrast. Storybook supplies its own
+// to "error". The stories run in the default theme; the theme-tokens browser
+// test checks each theme's contrast. Storybook supplies its own
 // Vite plugins, so this project doesn't inherit the root options.
-const storiesProject: TestProjectInlineConfiguration = {
+const storybookProject: TestProjectInlineConfiguration = {
   extends: false,
   root: WEB_ROOT,
   plugins: [storybookTest({ configDir: `${WEB_ROOT}/.storybook` })],
@@ -270,8 +266,9 @@ const storiesProject: TestProjectInlineConfiguration = {
     tsconfigPaths: true,
   },
   test: {
-    name: "stories",
-    sequence: { groupOrder: GROUP_ORDERS.stories },
+    name: "storybook",
+    setupFiles: [PHONE_WIDTH_SETUP],
+    sequence: { groupOrder: GROUP_ORDERS.storybook },
     browser: {
       enabled: true,
       headless: true,
@@ -298,41 +295,19 @@ export default defineConfig({
     // top or in beforeAll is gone by the first test.
     mockReset: true,
     restoreMocks: true,
-    tags: [
-      { name: "discoverability" },
-      { name: "keyboard-focus" },
-      { name: "feedback-recovery" },
-      { name: "navigation-context" },
-      { name: "visual-pointer" },
-    ],
     projects: [
       {
         test: {
-          name: "repository",
-          testTimeout: REPOSITORY_TEST_BUDGET.timeout,
+          name: "node",
+          testTimeout: NODE_TEST_BUDGET.timeout,
           environment: "node",
-          include: [
-            "test/{component,component-integration}/**/*.test.{ts,mts}",
-          ],
+          include: [NODE_TESTS],
           css: SRC_CSS,
-          exclude: [
-            ...configDefaults.exclude,
-            SERVER_TESTS,
-            ...VITE_INTEGRATION_TESTS,
-          ],
         },
       },
-      {
-        test: {
-          name: "vite-integration",
-          testTimeout: REPOSITORY_TEST_BUDGET.timeout,
-          environment: "node",
-          include: VITE_INTEGRATION_TESTS,
-        },
-      },
-      ...uiIntegrationProjects,
+      ...browserProjects,
       serverProject,
-      storiesProject,
+      storybookProject,
     ],
   },
 });

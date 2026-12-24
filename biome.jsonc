@@ -16,9 +16,28 @@
     {
       "path": "./lint/subprocess-budget.grit",
       "includes": [
-        "**/test/**",
-        "**/apps/web/vitest.config.mts",
-        "!**/test/support/subprocess-test-kit.mts"
+        "**/tests/**",
+        "**/vitest.config.mts",
+        "!**/tests/runners/vitest/shared/subprocess-test-kit.mts"
+      ]
+    },
+    {
+      "path": "./lint/no-conditional-in-test.grit",
+      "includes": ["**/tests/**"]
+    },
+    {
+      "path": "./lint/test-fixture-scope.grit",
+      "includes": ["**/tests/**"]
+    },
+    {
+      "path": "./lint/test-scratch-directory.grit",
+      "includes": ["**/tests/**", "!**/tests/shared/scratch-directory.mts"]
+    },
+    {
+      "path": "./lint/lint-test-kit.grit",
+      "includes": [
+        "**/tests/**",
+        "!**/tests/runners/vitest/shared/lint-test-kit.ts"
       ]
     }
   ],
@@ -93,15 +112,15 @@
   // A rule group can be a severity or a rule map, not both, so rule-level
   // settings live in an override that applies to every file.
   "overrides": [
-    // Vitest loads the site's config through this file at the repository root.
+    // Vitest reads its config from the default export.
     {
       "includes": ["vitest.config.mts"],
-      "linter": { "rules": { "performance": { "noBarrelFile": "off" } } }
+      "linter": { "rules": { "style": { "noDefaultExport": "off" } } }
     },
     // Tests and their kits use the shared subprocess runner for deadlines
     // and process diagnostics.
     {
-      "includes": ["**/test/**"],
+      "includes": ["**/tests/**"],
       "linter": {
         "rules": {
           "style": {
@@ -109,8 +128,8 @@
               "level": "error",
               "options": {
                 "paths": {
-                  "node:child_process": "Use test/support/subprocess-test-kit.mts.",
-                  "child_process": "Use test/support/subprocess-test-kit.mts."
+                  "node:child_process": "Use apps/web/tests/runners/vitest/shared/subprocess-test-kit.mts.",
+                  "child_process": "Use apps/web/tests/runners/vitest/shared/subprocess-test-kit.mts."
                 }
               }
             }
@@ -378,6 +397,41 @@
           }
         }
       }
+    },
+
+    // These tests run the ops query and the release commands in child
+    // processes, with test settings in their environment.
+    {
+      "includes": [
+        "tests/runners/vitest/server/query.test.ts",
+        "tests/runners/vitest/server/release-migrate.test.ts"
+      ],
+      "linter": {
+        "rules": {
+          "correctness": { "noNodejsModules": "off" },
+          "style": {
+            "noProcessEnv": "off",
+            "useNamingConvention": {
+              "level": "error",
+              "options": {
+                "conventions": [
+                  {
+                    "selector": { "kind": "objectLiteralProperty" },
+                    "match": "PATH|DATABASE_URL|DEPLOYMENT_ID|DEPLOYMENT_URL|GITHUB_OUTPUT|MISE_TRUSTED_CONFIG_PATHS|PRODUCTION_(?:HOST|DATABASE_ISOLATED)|VERCEL_(?:AUTOMATION_BYPASS_SECRET|ORG_ID|TOKEN)|(.+)"
+                  }
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+
+    // Biome's type inference doesn't follow the query's generic result here.
+    // tsc still checks the types.
+    {
+      "includes": ["tests/runners/vitest/server/query.test.ts"],
+      "linter": { "rules": { "nursery": { "noUnsafeMemberAccess": "off" } } }
     }
   ]
 }

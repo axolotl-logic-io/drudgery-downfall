@@ -1,6 +1,6 @@
-// How a system test asks the test server for the database statements of its
+// How a Playwright test asks the site for the database statements of its
 // own requests. The test marks its requests with a label of its own, then
-// reads what they sent. statement-counter.mts answers on the server.
+// reads what they sent. statement-counter.mts answers there.
 
 const STATEMENT_LABEL_HEADER = "x-drudgery-downfall-statement-label";
 // Marks a request that must read everything from the database, as a user

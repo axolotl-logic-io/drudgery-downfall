@@ -1,7 +1,7 @@
 import { createRef, type JSX } from "react";
 import { SidePanel } from "@/components/base/side-panel.tsx";
 import preview from "../../../.storybook/preview.tsx";
-import { StoryState } from "../../fixtures/story-state.tsx";
+import { StoryState } from "../../shared/story-state.tsx";
 
 const meta = preview.meta({
   component: SidePanel,

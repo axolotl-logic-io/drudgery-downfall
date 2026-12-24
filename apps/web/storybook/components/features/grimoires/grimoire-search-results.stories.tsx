@@ -1,8 +1,8 @@
 import { GrimoireSearchResults } from "@/components/features/grimoires/grimoire-search-results.tsx";
 import type { GrimoireNameMatch } from "@/domain/features/grimoires/grimoire-search.ts";
 import preview from "../../../../.storybook/preview.tsx";
-import { ENTRIES } from "../../../fixtures/grimoire-entries.ts";
-import { FOUND } from "../../../fixtures/grimoire-folios.ts";
+import { ENTRIES } from "../../../shared/grimoire-entries.ts";
+import { FOUND } from "../../../shared/grimoire-folios.ts";
 
 const NAME_MATCHES: readonly GrimoireNameMatch[] = ENTRIES.map(
   ({ grimoire, resting }) => ({ grimoire, resting }),

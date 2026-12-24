@@ -8,6 +8,7 @@ import {
   MenuSeparator,
 } from "@/components/base/actions-menu.tsx";
 import preview from "../../../.storybook/preview.tsx";
+import { playOpen } from "../../shared/play-open.ts";
 
 const meta = preview.meta({
   component: ActionsMenu,
@@ -38,6 +39,7 @@ export const RowActions = meta.story({
       </MenuAction>
     </ActionsMenu>
   ),
+  play: playOpen("menu"),
 });
 
 export const Checks = meta.story({
@@ -51,6 +53,7 @@ export const Checks = meta.story({
       </MenuAction>
     </ActionsMenu>
   ),
+  play: playOpen("menu"),
 });
 
 export const Disabled = meta.story({

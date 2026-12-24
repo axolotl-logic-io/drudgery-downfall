@@ -10,8 +10,8 @@ import {
   CURRENT_PARAGRAPH,
   INTRO_PARAGRAPH,
   NEXT_PARAGRAPH,
-} from "../../../fixtures/essays.ts";
-import { StoryState } from "../../../fixtures/story-state.tsx";
+} from "../../../shared/essays.ts";
+import { StoryState } from "../../../shared/story-state.tsx";
 
 const START_MODE: ContextMode = "both";
 const openChange = fn();

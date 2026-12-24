@@ -2,7 +2,7 @@ import type { ComponentType, JSX } from "react";
 import { CollectionTree } from "@/components/features/zotero/collection-tree.tsx";
 import { ZOTERO_COPY } from "@/copy/features/zotero/zotero.ts";
 import preview from "../../../../.storybook/preview.tsx";
-import { COLLECTIONS } from "../../../fixtures/zotero.ts";
+import { COLLECTIONS } from "../../../shared/zotero.ts";
 
 function fieldsetFrame(Story: ComponentType): JSX.Element {
   return (

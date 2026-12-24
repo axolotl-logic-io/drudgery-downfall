@@ -1,0 +1,90 @@
+import { describe, expect, test, vi } from "vitest";
+import { page } from "vitest/browser";
+import { render } from "vitest-browser-react";
+import { ExportPage } from "@/components/features/essays/export-page.tsx";
+import { ESSAY_COPY } from "@/copy/features/essays/essay.ts";
+import type { EssayExport } from "@/domain/features/essays/essay-export.ts";
+import { requireTestCondition } from "../../../../../shared/condition-test-kit.ts";
+import { named } from "../../../../../shared/stable/named.ts";
+import { sampleNodeId } from "../../../shared/id-test-kit.ts";
+
+describe("an essay's rich text copy", () => {
+  test("puts the title, headings, paragraphs and italic works on the clipboard as formatted HTML", async () => {
+    const write = vi.spyOn(navigator.clipboard, "write").mockResolvedValue();
+    const essay: EssayExport = {
+      title: "River towns",
+      body: [
+        {
+          id: sampleNodeId(),
+          kind: "section",
+          depth: 1,
+          text: "Floods",
+        },
+        {
+          id: sampleNodeId(),
+          kind: "paragraph",
+          text: "The river rose each spring.",
+        },
+      ],
+      omitted: [],
+      worksCited: [
+        {
+          key: "delta-voices",
+          entry: [
+            { text: "Lee, Ana. ", italic: false },
+            { text: "Delta Voices", italic: true },
+            { text: ", 2004.", italic: false },
+          ],
+        },
+      ],
+    };
+    await render(<ExportPage essay={essay} />);
+    await page.getByText(ESSAY_COPY.sectionHeadings, { exact: true }).click();
+
+    await page.getByRole(...named("button", ESSAY_COPY.copy)).click();
+
+    await expect
+      .element(page.getByRole("status").filter({ hasText: ESSAY_COPY.copied }))
+      .toBeVisible();
+
+    const [call] = write.mock.calls;
+    requireTestCondition(call !== undefined, "Copy wrote nothing");
+    const [items] = call;
+    const [item] = items;
+    requireTestCondition(item !== undefined, "Copy wrote no clipboard item");
+    const html = await (await item.getType("text/html")).text();
+    const parsed = new DOMParser().parseFromString(html, "text/html");
+    const root = parsed.body.firstElementChild;
+    requireTestCondition(root instanceof HTMLElement, "No pasted root");
+    document.body.append(root);
+    try {
+      const pasted = page.elementLocator(root);
+
+      await expect
+        .element(pasted.getByText("River towns", { exact: true }))
+        .toHaveStyle({ textAlign: "center" });
+      await expect
+        .element(pasted.getByText("Floods", { exact: true }))
+        .toHaveStyle({ fontStyle: "italic" });
+      await expect
+        .element(
+          pasted.getByText("The river rose each spring.", { exact: true }),
+        )
+        .toHaveStyle({ fontSize: "16px" });
+      await expect
+        .element(pasted.getByText(ESSAY_COPY.worksCited, { exact: true }))
+        .toHaveStyle({ textAlign: "center" });
+      await expect
+        .element(pasted.getByText("Delta Voices", { exact: true }))
+        .toHaveStyle({ fontStyle: "italic" });
+      await expect
+        .element(
+          pasted.getByText("Lee, Ana. Delta Voices, 2004.", { exact: true }),
+        )
+        .toBeVisible();
+    } finally {
+      root.remove();
+      write.mockRestore();
+    }
+  });
+});

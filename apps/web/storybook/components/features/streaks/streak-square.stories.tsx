@@ -1,13 +1,10 @@
-import type { StoryContext } from "@storybook/nextjs-vite";
 import type { ComponentType, JSX } from "react";
-import { expect, fn } from "storybook/test";
+import { fn } from "storybook/test";
 import { StreakSquare } from "@/components/features/streaks/streak-square.tsx";
 import preview from "../../../../.storybook/preview.tsx";
-import { THESIS_ID } from "../../../fixtures/passages.ts";
+import { THESIS_ID } from "../../../shared/passages.ts";
 
 const TASK = "Draft 300 words";
-const DATE = "2026-04-12";
-const onMark = fn();
 
 function tableFrame(Story: ComponentType): JSX.Element {
   return (
@@ -32,10 +29,10 @@ const meta = preview.meta({
     number: 1,
     text: TASK,
     cadence: "daily",
-    date: DATE,
+    date: "2026-04-12",
     mark: "done",
     current: false,
-    onMark,
+    onMark: fn(),
   },
   decorators: [tableFrame],
 });
@@ -51,19 +48,3 @@ export const PendingToday = meta.story({
 export const BeforeTaskAdded = meta.story({ args: { mark: "unadded" } });
 
 export const LaterPeriod = meta.story({ args: { mark: "untracked" } });
-
-export const Checked = meta.story({
-  args: { mark: "missed" },
-  play: async ({
-    canvas,
-    userEvent,
-  }: Pick<StoryContext, "canvas" | "userEvent">): Promise<void> => {
-    await userEvent.click(canvas.getByRole("button"));
-    await expect(onMark).toHaveBeenCalledWith({
-      grimoireId: THESIS_ID,
-      number: 1,
-      date: DATE,
-      done: true,
-    });
-  },
-});

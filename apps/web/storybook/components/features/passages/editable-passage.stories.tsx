@@ -1,32 +1,22 @@
 import type { Route } from "next";
 import { fn } from "storybook/test";
 import { EditablePassage } from "@/components/features/passages/editable-passage.tsx";
-import type { MoveGrimoire } from "@/domain/features/passages/move-choices.ts";
 import {
   PASSAGE_ID,
   type Passage,
 } from "@/domain/features/passages/passage.ts";
 import { TASK_ID, type Task } from "@/domain/features/passages/task.ts";
 import type { TallyGrimoire } from "@/domain/features/tallies/tally.ts";
-import { GRIMOIRE_ID } from "@/domain/shared/ids.ts";
 import preview from "../../../../.storybook/preview.tsx";
+import {
+  MOVE_GRIMOIRES,
+  TASK_PASSAGE_TASKS,
+  TASKS,
+  THESIS_ID,
+  TODAY,
+} from "../../../shared/passages.ts";
 
-const THESIS_GRIMOIRE_ID = GRIMOIRE_ID.parse(
-  "00000000-0000-4000-8000-000000000301",
-);
-const LIFE_GRIMOIRE_ID = GRIMOIRE_ID.parse(
-  "00000000-0000-4000-8000-000000000302",
-);
-const TODAY = "2026-04-12";
 const CREATED_AT = new Date("2026-04-01T14:00:00Z");
-
-const TASKS_PASSAGE: Passage = {
-  id: PASSAGE_ID.parse("00000000-0000-4000-8000-000000000311"),
-  name: "Tasks",
-  type: "task",
-  position: 0,
-  version: 4,
-};
 
 const TALLIES_PASSAGE: Passage = {
   id: PASSAGE_ID.parse("00000000-0000-4000-8000-000000000313"),
@@ -36,61 +26,8 @@ const TALLIES_PASSAGE: Passage = {
   version: 1,
 };
 
-const MOVE_GRIMOIRES: readonly MoveGrimoire[] = [
-  {
-    id: THESIS_GRIMOIRE_ID,
-    name: "Thesis",
-    active: true,
-    sharing: { kind: "private" },
-    nextTaskNumber: 6,
-    passages: [TASKS_PASSAGE, TALLIES_PASSAGE],
-  },
-  {
-    id: LIFE_GRIMOIRE_ID,
-    name: "Life",
-    active: true,
-    sharing: { kind: "private" },
-    nextTaskNumber: 3,
-    passages: [
-      {
-        id: PASSAGE_ID.parse("00000000-0000-4000-8000-000000000321"),
-        name: "Inbox",
-        type: "task",
-        position: 0,
-        version: 1,
-      },
-    ],
-  },
-];
-
-const TASK_PASSAGE_TASKS: readonly Task[] = [
-  {
-    id: TASK_ID.parse("00000000-0000-4000-8000-000000000331"),
-    text: "Tighten the opening argument in section two",
-    taskNumber: 1,
-    checkedOff: false,
-    recurring: false,
-    cadence: "daily",
-    createdAt: CREATED_AT,
-  },
-  {
-    id: TASK_ID.parse("00000000-0000-4000-8000-000000000332"),
-    text: "Write 300 words before noon",
-    taskNumber: 2,
-    checkedOff: false,
-    recurring: true,
-    cadence: "daily",
-    createdAt: CREATED_AT,
-  },
-  {
-    id: TASK_ID.parse("00000000-0000-4000-8000-000000000333"),
-    text: "Send weekly progress note to adviser",
-    taskNumber: 3,
-    checkedOff: true,
-    recurring: true,
-    cadence: "weekly",
-    createdAt: CREATED_AT,
-  },
+const CONTENTS: readonly Task[] = [
+  ...TASK_PASSAGE_TASKS,
   {
     id: TASK_ID.parse("00000000-0000-4000-8000-000000000334"),
     text: "Verify citation page numbers for chapter one",
@@ -127,7 +64,7 @@ const TALLY_TASKS: readonly Task[] = [
 ];
 
 const TALLIES: TallyGrimoire = {
-  grimoire: { id: THESIS_GRIMOIRE_ID, name: "Thesis" },
+  grimoire: { id: THESIS_ID, name: "Thesis" },
   today: TODAY,
   tallies: [
     {
@@ -163,7 +100,7 @@ const TALLIES: TallyGrimoire = {
   ],
 };
 
-const PINNED_HREF: Route = `/grimoires/${THESIS_GRIMOIRE_ID}/${TASKS_PASSAGE.id}`;
+const PINNED_HREF: Route = `/grimoires/${THESIS_ID}/${TASKS.id}`;
 
 const meta = preview.meta({
   component: EditablePassage,
@@ -175,9 +112,9 @@ const meta = preview.meta({
 export const Tasks = meta.story({
   args: {
     view: "page",
-    grimoireId: THESIS_GRIMOIRE_ID,
-    passage: TASKS_PASSAGE,
-    contents: TASK_PASSAGE_TASKS,
+    grimoireId: THESIS_ID,
+    passage: TASKS,
+    contents: CONTENTS,
     moveGrimoires: MOVE_GRIMOIRES,
   },
 });
@@ -185,7 +122,7 @@ export const Tasks = meta.story({
 export const Tallies = meta.story({
   args: {
     view: "page",
-    grimoireId: THESIS_GRIMOIRE_ID,
+    grimoireId: THESIS_ID,
     passage: TALLIES_PASSAGE,
     contents: TALLY_TASKS,
     moveGrimoires: MOVE_GRIMOIRES,
@@ -196,9 +133,9 @@ export const Tallies = meta.story({
 export const PinnedCard = meta.story({
   args: {
     view: "pinned",
-    grimoireId: THESIS_GRIMOIRE_ID,
-    passage: TASKS_PASSAGE,
-    contents: TASK_PASSAGE_TASKS,
+    grimoireId: THESIS_ID,
+    passage: TASKS,
+    contents: CONTENTS,
     moveGrimoires: MOVE_GRIMOIRES,
     href: PINNED_HREF,
     onPin: fn(),
@@ -208,8 +145,8 @@ export const PinnedCard = meta.story({
 export const Empty = meta.story({
   args: {
     view: "page",
-    grimoireId: THESIS_GRIMOIRE_ID,
-    passage: TASKS_PASSAGE,
+    grimoireId: THESIS_ID,
+    passage: TASKS,
     contents: [],
     moveGrimoires: MOVE_GRIMOIRES,
   },

@@ -4,13 +4,9 @@ import { ReorderHandle } from "@/components/base/reorder-handle.tsx";
 import { ReorderableItem } from "@/components/base/reorderable-item.tsx";
 import { ReorderableList } from "@/components/base/reorderable-list.tsx";
 import preview from "../../../.storybook/preview.tsx";
-import {
-  type Lists,
-  reorderWithin,
-  transferBy,
-} from "../../fixtures/reorder.ts";
-import { StoryState } from "../../fixtures/story-state.tsx";
-import { TASK_NAMES } from "../../fixtures/tasks.ts";
+import { type Lists, reorderWithin, transferBy } from "../../shared/reorder.ts";
+import { StoryState } from "../../shared/story-state.tsx";
+import { TASK_NAMES } from "../../shared/tasks.ts";
 
 const LISTS: Lists = {
   today: TASK_NAMES.slice(0, 2),

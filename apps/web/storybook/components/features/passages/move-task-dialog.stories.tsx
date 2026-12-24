@@ -6,7 +6,7 @@ import {
   OPEN_TASK,
   TALLIES,
   THESIS_ID,
-} from "../../../fixtures/passages.ts";
+} from "../../../shared/passages.ts";
 
 const meta = preview.meta({
   component: TaskMoveDialog,

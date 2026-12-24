@@ -1,6 +1,6 @@
 import { GrimoireMarks } from "@/components/features/grimoires/grimoire-marks.tsx";
 import preview from "../../../../.storybook/preview.tsx";
-import { ENTRIES } from "../../../fixtures/grimoire-entries.ts";
+import { ENTRIES } from "../../../shared/grimoire-entries.ts";
 
 // The marks beside a grimoire's name: sharing, resting and deleted.
 const meta = preview.meta({

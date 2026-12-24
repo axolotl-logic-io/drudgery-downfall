@@ -1,110 +1,38 @@
 import { ParagraphEditor } from "@/components/features/essays/paragraph-editor.tsx";
-import type {
-  Citation,
-  CitationCollection,
-} from "@/domain/features/essays/citation.ts";
-import { NODE_ID, type OutlineNode } from "@/domain/features/essays/outline.ts";
 import type { ParagraphView } from "@/domain/features/essays/paragraph.ts";
-import { PASSAGE_ID } from "@/domain/features/passages/passage.ts";
-import { ZOTERO_REFERENCE_ID } from "@/domain/features/zotero/zotero.ts";
-import { GRIMOIRE_ID } from "@/domain/shared/ids.ts";
 import preview from "../../../../.storybook/preview.tsx";
-
-const GRIMOIRE = GRIMOIRE_ID.parse("22222222-2222-4222-8222-222222222301");
-const ESSAY_ID = PASSAGE_ID.parse("22222222-2222-4222-8222-222222222302");
-const ZOTERO_PASSAGE_ID = PASSAGE_ID.parse(
-  "22222222-2222-4222-8222-222222222303",
-);
-const SECTION_ID = NODE_ID.parse("22222222-2222-4222-8222-222222222310");
-const FIRST_PARA_ID = NODE_ID.parse("22222222-2222-4222-8222-222222222311");
-const CURRENT_PARA_ID = NODE_ID.parse("22222222-2222-4222-8222-222222222312");
-const NEXT_PARA_ID = NODE_ID.parse("22222222-2222-4222-8222-222222222313");
-const CITATION_ID = "22222222-2222-4222-8222-222222222320";
-const REF_ID = ZOTERO_REFERENCE_ID.parse(
-  "22222222-2222-4222-8222-222222222321",
-);
-
-const CITATION_MARKER = `\uFFFC${CITATION_ID}\uFFFC`;
-
-const CITATION: Citation = {
-  id: CITATION_ID,
-  text: "Shteir 112",
-  referenceId: REF_ID,
-  href: "https://www.zotero.org/groups/example/items/ABC12345",
-  entry: [
-    { text: "Shteir, Ann B. ", italic: false },
-    { text: "Cultivating Women, Cultivating Science", italic: true },
-    { text: ". Johns Hopkins UP, 1996.", italic: false },
-  ],
-  defaultText: "Shteir",
-  ownText: "Shteir 112",
-};
-
-const COLLECTIONS: readonly CitationCollection[] = [
-  {
-    id: ZOTERO_PASSAGE_ID,
-    name: "Botanical Sources",
-    references: [
-      {
-        id: REF_ID,
-        work: "work-shteir",
-        entry: CITATION.entry,
-        defaultText: "Shteir",
-        href: CITATION.href,
-        buried: false,
-      },
-    ],
-  },
-];
-
-const SECTIONS: readonly OutlineNode[] = [
-  {
-    id: SECTION_ID,
-    parentId: null,
-    kind: "section",
-    name: "Field Notes and Pressed Specimens",
-  },
-];
+import {
+  ADDRESS,
+  COLLECTIONS,
+  CURRENT_ID,
+  CURRENT_PARAGRAPH,
+  INTRO_PARAGRAPH,
+  NEXT_PARAGRAPH,
+  SECTION_ID,
+  SECTIONS,
+} from "../../../shared/essays.ts";
 
 const PARAGRAPHS: readonly ParagraphView[] = [
-  {
-    id: FIRST_PARA_ID,
-    section: "Introduction",
-    text: "Botanical correspondence networks linked provincial collectors with urban herbariums across Britain.",
-    version: 1,
-    citations: [],
-  },
-  {
-    id: CURRENT_PARA_ID,
-    section: "Field Notes and Pressed Specimens",
-    text: `Popular introductions to botany framed field collecting as both disciplined study and domestic craft ${CITATION_MARKER}.`,
-    version: 3,
-    citations: [CITATION],
-  },
-  {
-    id: NEXT_PARA_ID,
-    section: "Field Notes and Pressed Specimens",
-    text: "Surviving herbarium sheets preserve handwritten ink notes alongside each dried specimen.",
-    version: 1,
-    citations: [],
-  },
+  INTRO_PARAGRAPH,
+  CURRENT_PARAGRAPH,
+  NEXT_PARAGRAPH,
 ];
 
 const meta = preview.meta({
   component: ParagraphEditor,
   args: {
-    address: { grimoireId: GRIMOIRE, essayId: ESSAY_ID },
+    address: ADDRESS,
     title: "Herbariums and Local Knowledge",
   },
 });
 
 export const EditingWithCitation = meta.story({
   args: {
-    target: { id: CURRENT_PARA_ID },
+    target: { id: CURRENT_ID },
     view: {
       paragraphs: PARAGRAPHS,
       index: 1,
-      current: PARAGRAPHS[1],
+      current: CURRENT_PARAGRAPH,
       section: "Field Notes and Pressed Specimens",
       sectionId: SECTION_ID,
       sections: SECTIONS,

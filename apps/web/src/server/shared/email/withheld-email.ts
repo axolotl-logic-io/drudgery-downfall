@@ -1,5 +1,5 @@
 // An email the site was asked for and chose not to send, such as a sign-in
-// link past its rate limit. Resend is told nothing; the end-to-end tests'
+// link past its rate limit. Resend is told nothing; the Playwright tests'
 // outbox keeps a note of it, so a test can see the request's work finish
 // with no email.
 import { writeWithheldToOutbox } from "@/server/shared/email/outbox.ts";

@@ -6,6 +6,7 @@ import {
 import { TextField } from "@/components/base/field.tsx";
 import { FormDialog } from "@/components/base/form-dialog.tsx";
 import preview from "../../../.storybook/preview.tsx";
+import { playOpen } from "../../shared/play-open.ts";
 
 const meta = preview.meta({
   component: FormDialog,
@@ -24,6 +25,7 @@ const meta = preview.meta({
       </form>
     ),
   },
+  play: playOpen("dialog"),
 });
 
 export const Form = meta.story({});

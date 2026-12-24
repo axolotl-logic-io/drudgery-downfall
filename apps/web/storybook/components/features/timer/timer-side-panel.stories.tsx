@@ -6,7 +6,7 @@ import {
   startTimer,
   TRAIL_ACCOUNT,
   TRAIL_SCHEDULE,
-} from "../../../fixtures/timer.ts";
+} from "../../../shared/timer.ts";
 
 function signedIn(Story: ComponentType): JSX.Element {
   return (

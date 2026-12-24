@@ -2,8 +2,8 @@ import type { JSX } from "react";
 import { fn } from "storybook/test";
 import { TaskCheck } from "@/components/base/task-check.tsx";
 import preview from "../../../.storybook/preview.tsx";
-import { toggleBy } from "../../fixtures/callbacks.ts";
-import { StoryState } from "../../fixtures/story-state.tsx";
+import { toggleBy } from "../../shared/callbacks.ts";
+import { StoryState } from "../../shared/story-state.tsx";
 
 function taskCheck(
   isChecked: boolean,

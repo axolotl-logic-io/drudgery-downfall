@@ -2,7 +2,7 @@ import type { JSX } from "react";
 import { ReferenceEntry } from "@/components/features/zotero/reference-entry.tsx";
 import { ZOTERO_COPY } from "@/copy/features/zotero/zotero.ts";
 import preview from "../../../../.storybook/preview.tsx";
-import { CITATION } from "../../../fixtures/essays.ts";
+import { CITATION } from "../../../shared/essays.ts";
 
 const DETAILS: JSX.Element = (
   <span className="text-sm text-muted">{ZOTERO_COPY.list.openInZotero}</span>

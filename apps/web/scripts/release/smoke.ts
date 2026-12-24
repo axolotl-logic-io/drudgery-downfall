@@ -1,5 +1,5 @@
 // The smoke test command of the release and preview workflows:
-// `mise run release:smoke -- <base url>`. A protected preview needs
+// `mise run //apps/web:release:smoke -- <base url>`. A protected preview needs
 // VERCEL_AUTOMATION_BYPASS_SECRET in the environment. Prints each failed check and
 // exits with status 1 if any failed. As the command's entry point, it is the
 // one place here that prints to the terminal.
@@ -9,7 +9,7 @@ import { smokeChecks, withProtectionBypass } from "./smoke-checks.ts";
 
 const [, , baseUrl]: readonly (string | undefined)[] = argv;
 if (baseUrl === undefined) {
-  console.error("Usage: mise run release:smoke -- <base url>");
+  console.error("Usage: mise run //apps/web:release:smoke -- <base url>");
   exit(2);
 }
 

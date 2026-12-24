@@ -1,90 +1,41 @@
-import type { StoryContext } from "@storybook/nextjs-vite";
 import { mocked } from "storybook/test";
 import { readPassageSchedulesAction } from "@/actions/features/schedules/schedule-actions.ts";
 import { PassageSettings } from "@/components/features/passages/passage-settings.tsx";
-import { PASSAGES_COPY } from "@/copy/features/passages/passages.ts";
-import type { MoveGrimoire } from "@/domain/features/passages/move-choices.ts";
-import {
-  PASSAGE_ID,
-  type Passage,
-} from "@/domain/features/passages/passage.ts";
-import type { ZoteroPassage } from "@/domain/features/zotero/zotero-passage.ts";
-import { GRIMOIRE_ID } from "@/domain/shared/ids.ts";
 import preview from "../../../../.storybook/preview.tsx";
-import { SCHEDULES } from "../../../fixtures/schedules.ts";
-
-const THESIS_GRIMOIRE_ID = GRIMOIRE_ID.parse(
-  "00000000-0000-4000-8000-000000000401",
-);
-const LIFE_GRIMOIRE_ID = GRIMOIRE_ID.parse(
-  "00000000-0000-4000-8000-000000000402",
-);
-const TASKS_PASSAGE: Passage = {
-  id: PASSAGE_ID.parse("00000000-0000-4000-8000-000000000411"),
-  name: "Tasks",
-  type: "task",
-  position: 0,
-  version: 2,
-};
-const ESSAY_PASSAGE_ID = PASSAGE_ID.parse(
-  "00000000-0000-4000-8000-000000000412",
-);
-const ZOTERO_PASSAGE: ZoteroPassage = {
-  passage: {
-    id: PASSAGE_ID.parse("00000000-0000-4000-8000-000000000413"),
-    name: "Primary Sources",
-    type: "zotero-collection",
-    position: 2,
-    version: 1,
-  },
-  collectionName: "Early Modern Archives",
-  checkable: true,
-  syncedAt: new Date("2026-04-12T10:00:00Z"),
-  unavailable: undefined,
-  lastSync: { kind: "synced", at: "2026-04-12T10:00:00Z" },
-  references: [],
-};
-
-const MOVE_GRIMOIRES: readonly MoveGrimoire[] = [
-  {
-    id: THESIS_GRIMOIRE_ID,
-    name: "Thesis",
-    active: true,
-    sharing: { kind: "private" },
-    nextTaskNumber: 4,
-    passages: [TASKS_PASSAGE],
-  },
-  {
-    id: LIFE_GRIMOIRE_ID,
-    name: "Life",
-    active: true,
-    sharing: { kind: "private" },
-    nextTaskNumber: 2,
-    passages: [],
-  },
-];
+import { ADDRESS } from "../../../shared/essays.ts";
+import { MOVE_GRIMOIRES, TASKS, THESIS_ID } from "../../../shared/passages.ts";
+import { playOpen } from "../../../shared/play-open.ts";
+import { SCHEDULES } from "../../../shared/schedules.ts";
+import { GRIMOIRE, POPULATED_ZOTERO } from "../../../shared/zotero.ts";
 
 const meta = preview.meta({
   component: PassageSettings,
   parameters: {
     layout: "centered",
   },
+  beforeEach: (): void => {
+    mocked(readPassageSchedulesAction).mockResolvedValue({
+      kind: "saved",
+      schedules: [],
+    });
+  },
 });
 
 export const ListPassage = meta.story({
   args: {
-    grimoireId: THESIS_GRIMOIRE_ID,
-    passage: TASKS_PASSAGE,
+    grimoireId: THESIS_ID,
+    passage: TASKS,
     grimoires: MOVE_GRIMOIRES,
     count: 5,
   },
+  play: playOpen("dialog"),
 });
 
 // The settings open on the passage's schedules.
 export const Schedules = meta.story({
   args: {
-    grimoireId: THESIS_GRIMOIRE_ID,
-    passage: TASKS_PASSAGE,
+    grimoireId: THESIS_ID,
+    passage: TASKS,
     grimoires: MOVE_GRIMOIRES,
     count: 5,
   },
@@ -94,30 +45,22 @@ export const Schedules = meta.story({
       schedules: SCHEDULES,
     });
   },
-  play: async ({
-    canvas,
-    userEvent,
-  }: Pick<StoryContext, "canvas" | "userEvent">): Promise<void> => {
-    await userEvent.click(
-      canvas.getByRole("button", { name: PASSAGES_COPY.settings }),
-    );
-  },
+  play: playOpen("dialog"),
 });
 
 export const EssayPassage = meta.story({
   args: {
-    essay: {
-      grimoireId: THESIS_GRIMOIRE_ID,
-      essayId: ESSAY_PASSAGE_ID,
-    },
+    essay: ADDRESS,
     title: "Chapter Two Draft",
     wordGoal: 2500,
   },
+  play: playOpen("dialog"),
 });
 
 export const ZoteroList = meta.story({
   args: {
-    grimoireId: THESIS_GRIMOIRE_ID,
-    zotero: ZOTERO_PASSAGE,
+    grimoireId: GRIMOIRE,
+    zotero: POPULATED_ZOTERO,
   },
+  play: playOpen("dialog"),
 });

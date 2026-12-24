@@ -3,7 +3,7 @@ language js(typescript, jsx)
 
 pattern playwrightFile() {
   within JsModule(items=some JsImport(import_clause=contains JsModuleSource() as $source where {
-    $source <: r"^['\x22](?:@playwright/test|[^'\x22]*/playwright/(?:accessibility-|request-)?fixtures[.]ts)['\x22]$"
+    $source <: r"^['\x22](?:@playwright/test|[^'\x22]*/shared/(?:request-)?fixtures[.]ts)['\x22]$"
   }))
 }
 
@@ -17,5 +17,5 @@ JsCallExpression(callee=JsStaticMemberExpression(member=`getByRole`)) as $locato
   },
   $locator <: playwrightFile(),
   $locator <: not within `expect($locator)`,
-  register_diagnostic(span=$locator, message="Use syncZoteroList to click Sync and wait for the List page to apply its reply.")
+  register_diagnostic(span=$locator, message="Use syncZoteroPassage to click Sync and wait for the List page to apply its reply.")
 }

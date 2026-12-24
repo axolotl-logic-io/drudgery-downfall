@@ -46,7 +46,7 @@ export default definePreview({
     },
   ],
   parameters: {
-    // An axe-core violation fails the story's test (mise run test:stories)
+    // An axe-core violation fails the story's test (mise run test:storybook)
     // and shows in the Accessibility panel.
     a11y: { test: "error" },
     nextjs: { appDirectory: true },

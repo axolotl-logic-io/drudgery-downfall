@@ -5,7 +5,7 @@ import preview from "../../../../.storybook/preview.tsx";
 import {
   SHARED_TIMER_ACCOUNT,
   SHARED_TIMER_SCHEDULE,
-} from "../../../fixtures/timer.ts";
+} from "../../../shared/timer.ts";
 
 const CURRENT: CurrentTimer = {
   revision: 1,

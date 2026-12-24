@@ -73,7 +73,7 @@ interface KeptRead {
 // Tags the read in progress with its reader's account, the grimoires it reads
 // through and whatever else it depends on, and keeps it until secondsLeft.
 // Called from inside a "use cache" function. Outside the Next server, as in a
-// system test seeding data, nothing is kept.
+// Playwright test seeding data, nothing is kept.
 function keepRead(
   user: UserId,
   grimoires: readonly GrimoireId[],
@@ -132,7 +132,7 @@ interface Changed {
 // Expires every kept read of the changed accounts and grimoires. Inside a
 // Server Action this is updateTag's immediate expiry, so the action's own
 // re-render reads the change; it also works in route handlers, where updateTag
-// is not allowed. Outside the Next server, as in a script or a system test
+// is not allowed. Outside the Next server, as in a script or a Playwright test
 // seeding data, there is no Next cache to expire.
 function expireReads({ accounts = [], grimoires = [] }: Changed): void {
   if (!isNextServer()) {

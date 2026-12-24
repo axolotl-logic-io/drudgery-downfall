@@ -2,11 +2,7 @@ import { GrimoireMembers } from "@/components/features/grimoires/grimoire-member
 import type { GrimoirePeople } from "@/domain/features/grimoires/membership.ts";
 import { GRIMOIRE_ID } from "@/domain/shared/ids.ts";
 import preview from "../../../../.storybook/preview.tsx";
-import {
-  MEMBER_ID,
-  OWNER_ID,
-  SHARED_PEOPLE,
-} from "../../../fixtures/people.ts";
+import { MEMBER_ID, OWNER_ID, SHARED_PEOPLE } from "../../../shared/people.ts";
 
 const GRIMOIRE = {
   id: GRIMOIRE_ID.parse("00000000-0000-4000-8000-000000000551"),

@@ -6,7 +6,7 @@ import {
 } from "@/components/features/essays/outline-controls.tsx";
 import type { NodeId, OutlineNode } from "@/domain/features/essays/outline.ts";
 import preview from "../../../../.storybook/preview.tsx";
-import { ADDRESS, CURRENT_ID, NODES } from "../../../fixtures/essays.ts";
+import { ADDRESS, CURRENT_ID, NODES } from "../../../shared/essays.ts";
 
 const SECTION_REF = createRef<HTMLButtonElement>();
 const addSection = fn();

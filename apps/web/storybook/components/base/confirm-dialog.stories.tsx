@@ -2,6 +2,7 @@ import { fn } from "storybook/test";
 import { Button } from "@/components/base/button.tsx";
 import { ConfirmDialog } from "@/components/base/confirm-dialog.tsx";
 import preview from "../../../.storybook/preview.tsx";
+import { playOpen } from "../../shared/play-open.ts";
 
 const meta = preview.meta({
   component: ConfirmDialog,
@@ -13,6 +14,7 @@ const meta = preview.meta({
     cancelLabel: "Cancel",
     onConfirm: fn(),
   },
+  play: playOpen("alertdialog"),
 });
 
 export const Replace = meta.story({});

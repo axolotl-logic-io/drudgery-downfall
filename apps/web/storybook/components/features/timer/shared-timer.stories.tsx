@@ -3,7 +3,7 @@ import preview from "../../../../.storybook/preview.tsx";
 import {
   SHARED_TIMER_ACCOUNT,
   SHARED_TIMER_SCHEDULE,
-} from "../../../fixtures/timer.ts";
+} from "../../../shared/timer.ts";
 
 // Another account's timer, as a stream link shows it. It polls that
 // account's timer for changes.

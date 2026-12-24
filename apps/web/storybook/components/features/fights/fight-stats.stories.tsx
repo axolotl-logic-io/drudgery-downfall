@@ -3,7 +3,7 @@ import {
   FightStatSheet,
 } from "@/components/features/fights/fight-stats.tsx";
 import preview from "../../../../.storybook/preview.tsx";
-import { TROGLODYTE } from "../../../fixtures/monsters.ts";
+import { TROGLODYTE } from "../../../../tests/shared/fight-view-test-kit.ts";
 
 const HIT_POINTS_LEFT = 9.5;
 

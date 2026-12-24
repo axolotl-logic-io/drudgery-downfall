@@ -8,11 +8,10 @@ import { BRANCH_PROTECTION_BUDGET } from "../subprocess-budgets.ts";
 const GITHUB_ACTIONS = 15_368;
 const REQUIRED_WORKFLOWS = [
   "lint.yml",
-  "repository-tests.yml",
-  "script-tests.yml",
-  "server-tests.yml",
-  "ui-integration-tests.yml",
-  "built-site-tests.yml",
+  "shell-tests.yml",
+  "vitest-tests.yml",
+  "storybook-tests.yml",
+  "playwright-tests.yml",
   "preview.yml",
 ];
 const AUDIT = "dependency-audit.yml";

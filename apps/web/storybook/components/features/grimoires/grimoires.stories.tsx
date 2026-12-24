@@ -1,7 +1,7 @@
 import { Grimoires } from "@/components/features/grimoires/grimoires.tsx";
 import preview from "../../../../.storybook/preview.tsx";
-import { ENTRIES } from "../../../fixtures/grimoire-entries.ts";
-import { FOLIOS, FOUND, PINS } from "../../../fixtures/grimoire-folios.ts";
+import { ENTRIES } from "../../../shared/grimoire-entries.ts";
+import { FOLIOS, FOUND, PINS } from "../../../shared/grimoire-folios.ts";
 
 const meta = preview.meta({
   // Without a title, Storybook drops a file name that repeats its folder's.

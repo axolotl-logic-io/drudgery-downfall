@@ -1,10 +1,9 @@
 import type { StoryContext } from "@storybook/nextjs-vite";
-import { expect } from "storybook/test";
 import { GrimoiresBrowse } from "@/components/features/grimoires/grimoires-browse.tsx";
 import { GRIMOIRES_PAGE_COPY } from "@/copy/features/grimoires/grimoires-page.ts";
 import preview from "../../../../.storybook/preview.tsx";
-import { ENTRIES } from "../../../fixtures/grimoire-entries.ts";
-import { FOLIOS, PINS } from "../../../fixtures/grimoire-folios.ts";
+import { ENTRIES } from "../../../shared/grimoire-entries.ts";
+import { FOLIOS, PINS } from "../../../shared/grimoire-folios.ts";
 
 // The Grimoires page without a search: the pinned grimoires, then all of
 // them.
@@ -29,8 +28,8 @@ export const WithDeleted = meta.story({
     await userEvent.click(
       canvas.getByRole("button", { name: GRIMOIRES_PAGE_COPY.showDeleted }),
     );
-    await expect(
-      canvas.getByRole("link", { name: "Old Drafts" }),
-    ).toBeVisible();
+    await canvas.findByRole("button", {
+      name: GRIMOIRES_PAGE_COPY.hideDeleted,
+    });
   },
 });

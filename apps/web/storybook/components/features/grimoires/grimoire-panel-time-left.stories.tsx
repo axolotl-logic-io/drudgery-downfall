@@ -5,7 +5,7 @@ import type { TimerSchedule } from "@/domain/features/timer/schedule.ts";
 import { USER_ID } from "@/domain/shared/ids.ts";
 import { TimerContext } from "@/hooks/features/timer/use-account-timer.ts";
 import preview from "../../../../.storybook/preview.tsx";
-import { startTimer } from "../../../fixtures/timer.ts";
+import { startTimer } from "../../../shared/timer.ts";
 
 const WORK_ELAPSED_MINUTES = 10;
 const BREAK_ELAPSED_MINUTES = 27;

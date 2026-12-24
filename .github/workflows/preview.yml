@@ -82,7 +82,7 @@ jobs:
         env:
           PREVIEW_URL: ${{ steps.build.outputs.url }}
           VERCEL_AUTOMATION_BYPASS_SECRET: ${{ secrets.VERCEL_AUTOMATION_BYPASS_SECRET }}
-        run: mise run release:smoke -- "https://$PREVIEW_URL"
+        run: mise run //apps/web:release:smoke -- "https://$PREVIEW_URL"
 
       # 3. Open an issue for this commit, or comment on the open one.
       - name: Report the failure

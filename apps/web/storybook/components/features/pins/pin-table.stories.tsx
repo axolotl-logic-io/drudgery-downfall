@@ -1,7 +1,7 @@
 import { fn } from "storybook/test";
 import { PinTable } from "@/components/features/pins/pin-table.tsx";
 import preview from "../../../../.storybook/preview.tsx";
-import { PIN_ROWS } from "../../../fixtures/pins.ts";
+import { PIN_ROWS } from "../../../shared/pins.ts";
 
 const TASKS_ID = "tasks";
 const TABLE_HEADING = "pin-table-heading";

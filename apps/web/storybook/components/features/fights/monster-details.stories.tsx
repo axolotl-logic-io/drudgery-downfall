@@ -27,7 +27,7 @@ export const Details = meta.story({
 
 export const Medallions = meta.story({
   render: () => (
-    <div className="flex items-center gap-3">
+    <div className="flex flex-wrap items-center gap-3">
       {MONSTERS.map((monster) => (
         <MonsterMedallion key={monster.id} monster={monster} />
       ))}

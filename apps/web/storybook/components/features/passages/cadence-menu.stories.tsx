@@ -2,7 +2,8 @@ import { createRef, type JSX } from "react";
 import { CadenceMenu } from "@/components/features/passages/cadence-menu.tsx";
 import type { Cadence } from "@/domain/features/streaks/streaks.ts";
 import preview from "../../../../.storybook/preview.tsx";
-import { StoryState } from "../../../fixtures/story-state.tsx";
+import { playOpen } from "../../../shared/play-open.ts";
+import { StoryState } from "../../../shared/story-state.tsx";
 
 // The menu that picks how often a task repeats, beside its own text field.
 function cadenceMenu(
@@ -26,6 +27,7 @@ function cadenceMenu(
 // The menu that picks whether and how often a task repeats.
 const meta = preview.meta({
   component: CadenceMenu,
+  play: playOpen("menu"),
 });
 
 export const RepeatMenu = meta.story({

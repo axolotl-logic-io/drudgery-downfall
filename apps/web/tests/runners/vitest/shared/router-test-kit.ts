@@ -1,0 +1,56 @@
+// App Router state for tests of components and pages. Unexpected methods
+// fail so tests exercise only the navigation they deliberately provide.
+// Next's own unstable_rethrow comes with it, because the code that sends a
+// Server Action calls it when the action rejects.
+
+import { ReadonlyURLSearchParams } from "next/dist/client/components/readonly-url-search-params.js";
+import type { useRouter as useNextRouter } from "next/navigation";
+import { vi } from "vitest";
+
+type Navigation = typeof import("next/navigation");
+
+const { unstable_rethrow }: Pick<Navigation, "unstable_rethrow"> =
+  await vi.importActual<Navigation>("next/navigation");
+
+type AppRouter = ReturnType<typeof useNextRouter>;
+
+function unexpectedNavigation(): never {
+  throw new Error("Configure the router method used by this test");
+}
+
+function createRouter(overrides: Partial<AppRouter>): AppRouter {
+  return {
+    back: unexpectedNavigation,
+    forward: unexpectedNavigation,
+    refresh: unexpectedNavigation,
+    push: unexpectedNavigation,
+    replace: unexpectedNavigation,
+    prefetch: unexpectedNavigation,
+    bfcacheId: "test-route",
+    ...overrides,
+  };
+}
+
+const refresh = vi.fn<AppRouter["refresh"]>();
+const push = vi.fn<AppRouter["push"]>();
+const replace = vi.fn<AppRouter["replace"]>();
+
+function router(): AppRouter {
+  return createRouter({ refresh, push, replace });
+}
+
+const usePathname = vi.fn<() => string>(() => "/");
+const useSearchParams = vi.fn<() => ReadonlyURLSearchParams>(
+  () => new ReadonlyURLSearchParams(),
+);
+
+export {
+  createRouter,
+  push,
+  refresh,
+  replace,
+  router as useRouter,
+  unstable_rethrow,
+  usePathname,
+  useSearchParams,
+};

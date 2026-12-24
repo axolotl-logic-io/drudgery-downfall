@@ -12,8 +12,8 @@ import type {
 import { PASSAGE_ID } from "@/domain/features/passages/passage.ts";
 import { ZOTERO_REFERENCE_ID } from "@/domain/features/zotero/zotero.ts";
 import preview from "../../../../.storybook/preview.tsx";
-import { shouldReturnFocus } from "../../../fixtures/callbacks.ts";
-import { CITATION } from "../../../fixtures/essays.ts";
+import { shouldReturnFocus } from "../../../shared/callbacks.ts";
+import { CITATION } from "../../../shared/essays.ts";
 
 const PASSAGE_ONE = PASSAGE_ID.parse("22222222-2222-4222-8222-222222222601");
 const PASSAGE_TWO = PASSAGE_ID.parse("22222222-2222-4222-8222-222222222602");
