@@ -2,12 +2,11 @@
 # `mise run ops:env production|preview|development`: pulls that Vercel
 # environment's variables to OPS_ENV_DIR/<environment>.env (see project.sh),
 # readable only by you, and prints the variable names, never their values.
-# Links apps/web first if it isn't linked. Refuses a directory inside the
+# Links the checkout first if it isn't linked. Refuses a directory inside the
 # checkout, where `next build` or a test command could load the file.
 set -euo pipefail
 here="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
 repo_root="$(cd -- "$here/../.." && pwd)"
-web_root="$repo_root/apps/web"
 # shellcheck source=project.sh
 . "$here/project.sh"
 
@@ -39,14 +38,14 @@ mkdir -p -- "$OPS_ENV_DIR"
 dir="$(cd -- "$OPS_ENV_DIR" && pwd -P)"
 chmod 700 "$dir"
 
-if [[ ! -f "$web_root/.vercel/project.json" ]]; then
+if [[ ! -f "$repo_root/.vercel/project.json" ]]; then
   bash "$here/link.sh"
 fi
 target="$dir/$environment.env"
 # A fresh file: an old one could be a symlink into a checkout, or readable by
 # others while vercel writes it.
 rm -f -- "$target"
-cd -- "$web_root"
+cd -- "$repo_root"
 vercel env pull "$target" --environment="$environment" --yes > /dev/null
 chmod 600 "$target"
 echo "Pulled $environment to $target. Variables:"

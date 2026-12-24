@@ -42,9 +42,6 @@ jobs:
       # The Vercel CLI links to the project through these two.
       VERCEL_ORG_ID: ${{ vars.VERCEL_ORG_ID }}
       VERCEL_PROJECT_ID: ${{ vars.VERCEL_PROJECT_ID }}
-    defaults:
-      run:
-        working-directory: apps/web
     steps:
       # Checkout took at most 4 seconds in the seven recent successful runs.
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
@@ -57,19 +54,15 @@ jobs:
         env:
           MISE_GITHUB_TOKEN: ${{ github.token }}
 
-      # Installs the Vercel CLI that apps/web/package.json pins. This job holds
+      # Installs the Vercel CLI that package.json pins. This job holds
       # the deployment secrets, so it doesn't restore a shared npm cache.
       - run: npm ci --no-audit --no-fund
         timeout-minutes: 5
-        working-directory: .
 
-      # 1. Build a preview with the Preview environment variables. From the
-      # repository root, as in release.yml: the project's Root Directory is
-      # apps/web.
+      # 1. Build a preview with the Preview environment variables.
       - name: Build the preview
         id: build
         timeout-minutes: 25
-        working-directory: .
         env:
           VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
         run: mise exec -- bash .github/scripts/vercel-build.sh preview
@@ -82,13 +75,12 @@ jobs:
         env:
           PREVIEW_URL: ${{ steps.build.outputs.url }}
           VERCEL_AUTOMATION_BYPASS_SECRET: ${{ secrets.VERCEL_AUTOMATION_BYPASS_SECRET }}
-        run: mise run //apps/web:release:smoke -- "https://$PREVIEW_URL"
+        run: mise run release:smoke -- "https://$PREVIEW_URL"
 
       # 3. Open an issue for this commit, or comment on the open one.
       - name: Report the failure
         if: failure()
         timeout-minutes: 3
-        working-directory: .
         env:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}

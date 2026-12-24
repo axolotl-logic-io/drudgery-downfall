@@ -10,7 +10,7 @@ on:
 permissions:
   contents: read
 
-# The checkout's mise.toml files define the tasks, so mise runs them unasked.
+# The checkout's mise.toml defines the tasks, so mise runs them unasked.
 env:
   MISE_TRUSTED_CONFIG_PATHS: ${{ github.workspace }}
 
@@ -73,7 +73,6 @@ jobs:
       - run: npm ci --no-audit --no-fund
 
       - run: docker compose --file compose.test-db.yml up --detach --wait
-        working-directory: apps/web
 
       - id: server
         run: mise run test:vitest:server -- --reporter=json --outputFile.json="$RUNNER_TEMP/server.json"
@@ -131,7 +130,7 @@ jobs:
         uses: actions/upload-artifact@330a01c490aca151604b8cf639adc76d48f6c5d4 # v5.0.0
         with:
           name: vitest-attachments-browser
-          path: apps/web/.vitest/attachments/
+          path: .vitest/attachments/
           include-hidden-files: true
           retention-days: 30
           overwrite: true

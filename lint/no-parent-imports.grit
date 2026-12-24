@@ -1,0 +1,18 @@
+engine biome(1.0)
+language js(typescript, jsx)
+
+// Static imports and re-exports, import() and import types, and the calls that
+// take a module's path, such as vi.mock().
+or {
+  JsModuleSource() as $path,
+  JsImportCallExpression(arguments=JsCallArguments(args=[$path, ...])),
+  TsImportType(arguments=TsImportTypeArguments(argument=$path)),
+  `vi.$method($path, $...)` where {
+    $method <: r"^(?:mock|unmock|doMock|doUnmock|importActual|importMock)$"
+  },
+  `import.meta.resolve($path)`,
+  `require($path)`
+} where {
+  $path <: r"^['\x22\x60](?:\./)*\.\.(?:/.*)?['\x22\x60]$",
+  register_diagnostic(span=$path, message="Import another folder by its alias: @/ for src/, or # for a path from the repository root.")
+}

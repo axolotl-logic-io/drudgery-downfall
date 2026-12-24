@@ -1,0 +1,22 @@
+import preview from "#.storybook/preview.tsx";
+import { PageNotFound } from "@/components/features/site/page-not-found.tsx";
+import { PROBLEMS_COPY } from "@/copy/shared/problems.ts";
+
+const MISSING_GRIMOIRE_MESSAGE =
+  "That grimoire can't be found. It may have been deleted, or the link may be wrong.";
+const LONG_MESSAGE =
+  "That page can't be found, and the address you followed may point to a page that was moved, renamed, or removed. Check the address, or use the menu to find what you were looking for.";
+
+// What a page that isn't found shows: its heading and message.
+const meta = preview.meta({
+  component: PageNotFound,
+  args: { message: PROBLEMS_COPY.pageNotFound },
+});
+
+export const Default = meta.story({});
+
+export const MissingGrimoire = meta.story({
+  args: { message: MISSING_GRIMOIRE_MESSAGE },
+});
+
+export const LongMessage = meta.story({ args: { message: LONG_MESSAGE } });

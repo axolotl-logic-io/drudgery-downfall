@@ -1,0 +1,9 @@
+import preview from "#.storybook/preview.tsx";
+import { FolioDivider } from "@/components/base/folio-divider.tsx";
+
+// An ornamented rule between the parts of a page's folio.
+const meta = preview.meta({
+  component: FolioDivider,
+});
+
+export const Divider = meta.story({});

@@ -1,8 +1,6 @@
-# `vercel deploy` from the repository root, as the release workflow runs it,
-# uploads every file these lines don't name. Unlike a Git deployment it never
-# reads .gitignore, and its own defaults leave out only .env.local and
-# .env.*.local, so without this file any .env, which holds secrets,
-# would be uploaded. apps/web/.vercelignore covers a deploy from that folder.
+# `vercel deploy` uploads every file these lines don't name. Unlike a Git
+# deployment it never reads .gitignore, and its own defaults leave out only
+# .env.local and .env.*.local, so without this file any .env, which holds
+# secrets, would be uploaded.
 .env*
-**/.env*
-!**/.env.example
+!.env.example

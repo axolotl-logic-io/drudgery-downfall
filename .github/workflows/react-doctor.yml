@@ -38,6 +38,5 @@ jobs:
 
       - uses: millionco/react-doctor@695e46eee203a5d1855020191aa7e9c010a1250e # v2.4.0
         with:
-          directory: apps/web
           # Keep this the version in tools/react-doctor/package.json.
           version: "0.9.23"

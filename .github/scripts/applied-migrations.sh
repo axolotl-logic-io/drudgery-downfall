@@ -15,7 +15,7 @@ set -euo pipefail
 
 base="${1:?usage: applied-migrations.sh <base commit> <head commit>}"
 head="${2:?usage: applied-migrations.sh <base commit> <head commit>}"
-folder="apps/web/drizzle"
+folder="drizzle"
 journal="$folder/meta/_journal.json"
 
 problems=0

@@ -35,11 +35,6 @@ jobs:
       VERCEL_ORG_ID: ${{ vars.VERCEL_ORG_ID }}
       VERCEL_PROJECT_ID: ${{ vars.VERCEL_PROJECT_ID }}
       PRODUCTION_HOST: drudgery.fun
-    defaults:
-      run:
-        # The site's folder, which holds vercel.json, .vercelignore and the
-        # migrations.
-        working-directory: apps/web
     steps:
       # Pin the build and report to the push that started this release.
       # Checkout took at most 4 seconds in the seven recent successful runs.
@@ -57,13 +52,11 @@ jobs:
         env:
           MISE_GITHUB_TOKEN: ${{ github.token }}
 
-      # Installs the Vercel CLI and the migrator that apps/web/package.json
-      # pins, for every workspace from the root package-lock.json. This job
-      # holds production secrets, so it doesn't restore a shared npm cache.
+      # Installs the Vercel CLI and the migrator that package.json pins. This
+      # job holds production secrets, so it doesn't restore a shared npm cache.
       # The recent installs took at most 24 seconds. Allow a cold npm cache.
       - run: npm ci --no-audit --no-fund
         timeout-minutes: 5
-        working-directory: .
 
       # 1. Build on Vercel with the production environment variables, without
       # giving the build the production domain. If this fails, nothing is
@@ -72,12 +65,6 @@ jobs:
         id: build
         # vercel deploy, then up to 20 minutes waiting for READY.
         timeout-minutes: 25
-        # From the repository root, not apps/web. The Vercel project's Root
-        # Directory is apps/web, and the CLI resolves it against the folder it
-        # runs in, so from apps/web it looks for apps/web/apps/web and stops.
-        # The root also holds the package-lock.json that the build installs
-        # from.
-        working-directory: .
         env:
           VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
         run: mise exec -- bash .github/scripts/vercel-build.sh production
@@ -85,7 +72,6 @@ jobs:
       - name: Check the live commit
         id: check
         timeout-minutes: 2
-        working-directory: .
         env:
           VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
         run: |
@@ -103,7 +89,7 @@ jobs:
         env:
           DATABASE_URL: ${{ secrets.PRODUCTION_DATABASE_URL }}
           PRODUCTION_DATABASE_ISOLATED: ${{ vars.PRODUCTION_DATABASE_ISOLATED }}
-        run: mise run //apps/web:release:migrate
+        run: mise run release:migrate
 
       - name: Go live
         id: promote
@@ -112,7 +98,7 @@ jobs:
           VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
           DEPLOYMENT_URL: ${{ steps.build.outputs.url }}
           DEPLOYMENT_ID: ${{ steps.build.outputs.id }}
-        run: bash "$GITHUB_WORKSPACE/.github/scripts/vercel-go-live.sh"
+        run: bash .github/scripts/vercel-go-live.sh
 
       # Signed-out requests only: no database writes.
       - name: Smoke test
@@ -120,7 +106,7 @@ jobs:
         timeout-minutes: 5
         env:
           VERCEL_AUTOMATION_BYPASS_SECRET: ${{ secrets.VERCEL_AUTOMATION_BYPASS_SECRET }}
-        run: mise run //apps/web:release:smoke -- "https://$PRODUCTION_HOST"
+        run: mise run release:smoke -- "https://$PRODUCTION_HOST"
 
       # Open an issue for this commit, or comment on the one already open.
       - name: Report the failure
@@ -137,4 +123,4 @@ jobs:
           SMOKE: ${{ steps.smoke.outcome }}
           DEPLOYMENT_URL: ${{ steps.build.outputs.url }}
           DEPLOYMENT_ID: ${{ steps.build.outputs.id }}
-        run: bash "$GITHUB_WORKSPACE/.github/scripts/report-deployment-failure.sh" production
+        run: bash .github/scripts/report-deployment-failure.sh production

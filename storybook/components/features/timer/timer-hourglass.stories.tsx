@@ -1,0 +1,17 @@
+import preview from "#.storybook/preview.tsx";
+import { TimerHourglass } from "@/components/features/timer/timer-hourglass.tsx";
+
+const meta = preview.meta({
+  component: TimerHourglass,
+  args: { elapsedFraction: 0.4 },
+});
+
+export const Hourglass = meta.story({});
+
+export const HourglassFull = meta.story({
+  args: { elapsedFraction: 0 },
+});
+
+export const HourglassEmpty = meta.story({
+  args: { elapsedFraction: 1 },
+});

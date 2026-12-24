@@ -1,0 +1,90 @@
+import preview from "#.storybook/preview.tsx";
+import {
+  GLUTTON,
+  GNOME,
+  TROGLODYTE,
+} from "#tests/shared/fight-view-test-kit.ts";
+import { Badlands } from "@/components/features/fights/badlands.tsx";
+import { STREAKS_ID } from "@/components/features/streaks/streaks-id.ts";
+import { FIGHTS_COPY } from "@/copy/features/fights/fights.ts";
+import { MONSTERS } from "@/data/features/fights/monsters.ts";
+import type { BestiaryRow } from "@/domain/features/fights/bestiary.ts";
+import { FIGHT_ID } from "@/domain/features/fights/fight.ts";
+
+const FIGHT = FIGHT_ID.parse("11111111-1111-4111-8111-111111111112");
+
+const WITHIN_REACH: readonly BestiaryRow[] = [
+  {
+    monster: GNOME,
+    locked: false,
+    slayings: 4,
+  },
+  {
+    monster: GLUTTON,
+    locked: false,
+    slayings: 1,
+  },
+  {
+    monster: TROGLODYTE,
+    locked: false,
+    slayings: 0,
+  },
+];
+
+const LOCKED_CIRCLES: readonly number[] = MONSTERS.slice(
+  WITHIN_REACH.length,
+).map(({ circle }) => circle);
+
+const FULL_WORK = { recurring: 3, oneOff: 5, words: 420 };
+
+const meta = preview.meta({
+  component: Badlands,
+});
+
+export const Available = meta.story({
+  args: {
+    view: {
+      fight: undefined,
+      withinReach: WITHIN_REACH,
+      lockedCircles: LOCKED_CIRCLES,
+      work: FULL_WORK,
+      blockers: [],
+    },
+  },
+});
+
+export const ActiveFight = meta.story({
+  args: {
+    view: {
+      fight: {
+        id: FIGHT,
+        monster: GLUTTON,
+        hitPointsLeft: 5,
+        wordsToday: 0,
+        checkOffsToday: 2,
+        healingToday: 6,
+      },
+      withinReach: WITHIN_REACH,
+      lockedCircles: LOCKED_CIRCLES,
+      work: FULL_WORK,
+      blockers: [],
+    },
+  },
+});
+
+export const BlockedWithoutHealth = meta.story({
+  args: {
+    view: {
+      fight: undefined,
+      withinReach: WITHIN_REACH,
+      lockedCircles: LOCKED_CIRCLES,
+      work: { recurring: 2, oneOff: 0, words: 0 },
+      blockers: [
+        {
+          text: FIGHTS_COPY.noHealth,
+          action: { label: FIGHTS_COPY.healAction, href: `/#${STREAKS_ID}` },
+        },
+      ],
+    },
+  },
+});

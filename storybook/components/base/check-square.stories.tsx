@@ -1,0 +1,36 @@
+import preview from "#.storybook/preview.tsx";
+import { CheckSquare } from "@/components/base/check-square.tsx";
+import { Icon } from "@/components/base/icon.tsx";
+
+const MARKS = [
+  "checked",
+  "unchecked",
+  "pending",
+  "unadded",
+  "untracked",
+] as const;
+
+const meta = preview.meta({
+  component: CheckSquare,
+  args: { mark: "unchecked" },
+});
+
+export const Unchecked = meta.story({});
+
+export const Checked = meta.story({
+  args: { mark: "checked", children: <Icon name="check" /> },
+});
+
+export const EveryMark = meta.story({
+  render: () => (
+    <ul className="flex flex-col gap-2">
+      {MARKS.map((mark) => (
+        <li className="flex items-center gap-3" key={mark}>
+          <CheckSquare mark={mark} />
+          <CheckSquare compact={true} mark={mark} />
+          <span>{mark}</span>
+        </li>
+      ))}
+    </ul>
+  ),
+});

@@ -8,17 +8,16 @@ node_modules/
 !.yarn/releases
 !.yarn/versions
 
-# Next.js build output
+# Next.js and Storybook build output
 .next/
-out/
-/apps/web/build
+/build/
 
 # environment
 .env*
 !.env.example
 
-# Vercel
-.vercel/
+# Vercel. `vercel link` (mise run ops:link) adds this line when it is missing.
+.vercel
 
 # test output
 /.test-scratch/
