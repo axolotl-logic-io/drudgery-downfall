@@ -26,7 +26,6 @@ import { EssayWordGoalField } from "@/components/features/passages/essay-word-go
 import { PassageMoveField } from "@/components/features/passages/passage-move-field.tsx";
 import type { Settings } from "@/components/features/passages/passage-settings-contract.ts";
 import { PassageSettingsRemove } from "@/components/features/passages/passage-settings-remove.tsx";
-import { PassageSchedules } from "@/components/features/schedules/passage-schedules.tsx";
 import { CheckableFields } from "@/components/features/zotero/checkable-fields.tsx";
 import { ESSAY_COPY } from "@/copy/features/essays/essay.ts";
 import { PASSAGES_COPY } from "@/copy/features/passages/passages.ts";
@@ -106,9 +105,8 @@ function SettingsForm({
     ...previous,
     error: PASSAGES_COPY.saveFailed,
   }));
-  const [scheduleBusy, setScheduleBusy] = useState<boolean>(false);
   const [removalBusy, setRemovalBusy] = useState<boolean>(false);
-  const isBusy = busy || scheduleBusy || removalBusy;
+  const isBusy = busy || removalBusy;
   useEffect(() => {
     onBusy(isBusy);
     return (): void => {
@@ -203,11 +201,6 @@ function SettingsForm({
           </Button>
         </DialogActions>
       </form>
-      <PassageSchedules
-        grimoireId={grimoireId}
-        passageId={passageId}
-        onBusy={setScheduleBusy}
-      />
       <PassageSettingsRemove settings={settings} onBusy={setRemovalBusy} />
     </Stack>
   );

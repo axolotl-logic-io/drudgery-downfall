@@ -20,14 +20,6 @@ const WIDGETS: Readonly<Record<HomeWidget, HomeWidgetView>> = {
       </p>
     ),
   },
-  activities: {
-    detail: "2 scheduled",
-    body: (
-      <p className="text-sm text-muted">
-        Thesis tasks (2 open) and Errands (1 open).
-      </p>
-    ),
-  },
   recurring: {
     detail: "4 tasks",
     body: (
@@ -42,8 +34,7 @@ const WIDGETS: Readonly<Record<HomeWidget, HomeWidgetView>> = {
 const DEFAULT_PINS: readonly HomePin[] = [
   { id: "vitals", row: 0 },
   { id: "fight", row: 0 },
-  { id: "activities", row: 1 },
-  { id: "recurring", row: 2 },
+  { id: "recurring", row: 1 },
 ];
 
 const meta = preview.meta({

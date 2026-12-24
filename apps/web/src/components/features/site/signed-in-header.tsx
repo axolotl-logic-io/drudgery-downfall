@@ -12,12 +12,10 @@ import {
 import { SitePanel } from "@/components/features/site/site-panel.tsx";
 import { currentUser } from "@/server/features/accounts/current-user.ts";
 import { readFeedbackTotals } from "@/server/features/experience/experience-reads.ts";
-import { readScheduleHeader } from "@/server/features/schedules/schedule-reads.ts";
 
 interface HeaderAccount {
   readonly links: JSX.Element;
   readonly feedback: JSX.Element;
-  readonly schedule?: { readonly name: string; readonly color: 0 | 1 | 2 };
 }
 
 async function readHeaderAccount(): Promise<HeaderAccount> {
@@ -28,12 +26,8 @@ async function readHeaderAccount(): Promise<HeaderAccount> {
       feedback: <ReportExperienceTotal />,
     };
   }
-  const [totals, schedule] = await Promise.all([
-    readFeedbackTotals(user.id),
-    readScheduleHeader(user.id, user.timeZone),
-  ]);
+  const totals = await readFeedbackTotals(user.id);
   return {
-    ...(schedule !== undefined && { schedule }),
     links: (
       <SiteLinks
         signedIn={true}
@@ -64,7 +58,7 @@ async function SignedInHeader({
   readonly showTimerPanel?: boolean;
   readonly timerFocus?: boolean;
 } = {}): Promise<JSX.Element> {
-  const { links, feedback, schedule } = await readHeaderAccount();
+  const { links, feedback } = await readHeaderAccount();
   return (
     <>
       <PageHeader
@@ -72,7 +66,6 @@ async function SignedInHeader({
         trail={trail}
         showTimerPanel={showTimerPanel}
         timerFocus={timerFocus}
-        {...(schedule !== undefined && { schedule })}
       />
       {feedback}
     </>

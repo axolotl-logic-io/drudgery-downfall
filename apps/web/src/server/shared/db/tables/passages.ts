@@ -20,15 +20,10 @@ import {
   PASSAGE_WORD_MAX,
   TASK_LINE_MAX,
 } from "../../../../constants/features/passages/passages.ts";
-import {
-  EVERY_DAY,
-  SCHEDULE_COLORS,
-} from "../../../../constants/features/schedules/schedules.ts";
 import { CADENCES } from "../../../../constants/features/streaks/streaks.ts";
 import { MINUTES_PER_DAY } from "../../../../constants/shared/time.ts";
 import type { PassageId } from "../../../../domain/features/passages/passage.ts";
 import type { TaskId } from "../../../../domain/features/passages/task.ts";
-import type { ScheduleColor } from "../../../../domain/features/schedules/passage-schedule.ts";
 import type { GrimoireId } from "../../../../domain/shared/ids.ts";
 import { isOneLine } from "../one-line.ts";
 import { isOneOf } from "../one-of.ts";
@@ -121,10 +116,9 @@ const tasks = pgTable(
   ],
 );
 
-// When a passage takes place: every week on its days, from its start minute
-// up to its end minute, in its owner's time zone
-// (src/server/features/schedules/schedule-hours.ts). While it does, the
-// header shows the passage's name in the schedule's color.
+// The schedules that passages had. Nothing reads or writes them any more. A
+// release migrates before the new build goes live, so drop the table once no
+// live build reads it.
 const passageSchedules = pgTable(
   "passage_schedules",
   {
@@ -136,7 +130,7 @@ const passageSchedules = pgTable(
     days: integer("days").array().notNull(),
     startMinute: integer("start_minute").notNull(),
     endMinute: integer("end_minute").notNull(),
-    color: integer("color").$type<ScheduleColor>().notNull(),
+    color: integer("color").notNull(),
     createdAt: timestamp("created_at", { withTimezone: true })
       .notNull()
       .defaultNow(),
@@ -145,16 +139,13 @@ const passageSchedules = pgTable(
     index("passage_schedules_passage_id_idx").on(table.passageId),
     check(
       "passage_schedules_days_valid",
-      sql`cardinality(${table.days}) > 0 and ${table.days} <@ ARRAY[${sql.raw(EVERY_DAY.join(","))}]`,
+      sql`cardinality(${table.days}) > 0 and ${table.days} <@ ARRAY[0,1,2,3,4,5,6]`,
     ),
     check(
       "passage_schedules_minutes_valid",
       sql`${table.startMinute} >= 0 and ${table.startMinute} < ${table.endMinute} and ${table.endMinute} < ${MINUTES_PER_DAY}`.inlineParams(),
     ),
-    check(
-      "passage_schedules_color_valid",
-      isOneOf(table.color, SCHEDULE_COLORS),
-    ),
+    check("passage_schedules_color_valid", isOneOf(table.color, [0, 1, 2])),
   ],
 );
 

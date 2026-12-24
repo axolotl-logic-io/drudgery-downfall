@@ -25,12 +25,9 @@ import {
 
 const PLACE = "home-table";
 
-const ICONS: Readonly<
-  Record<HomeWidget, "checklist" | "heart" | "repeat" | "swords">
-> = {
+const ICONS: Readonly<Record<HomeWidget, "heart" | "repeat" | "swords">> = {
   vitals: "heart",
   fight: "swords",
-  activities: "checklist",
   recurring: "repeat",
 };
 

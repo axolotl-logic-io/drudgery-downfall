@@ -29,7 +29,6 @@ const ICON_NAMES: readonly IconName[] = [
   "list-task",
   "list-tally",
   "section",
-  "clock",
   "list-essay",
   "list-zotero-collection",
   "pin",
@@ -45,7 +44,6 @@ const ICON_NAMES: readonly IconName[] = [
   "lock",
   "bury",
   "unbury",
-  "checklist",
   "pencil",
   "repeat",
   "settings",
@@ -82,7 +80,7 @@ export const Tones = meta.story({
       <Icon name="heart" tone="health" />
       <Icon name="sparkle" tone="experience" />
       <Icon name="pin" tone="primary" />
-      <Icon name="clock" tone="muted" />
+      <Icon name="hourglass" tone="muted" />
       <Icon name="compass" tone="line" />
     </div>
   ),

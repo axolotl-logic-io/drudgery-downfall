@@ -8,8 +8,7 @@ import { sharedTimerPath } from "@/util/features/timer/shared-timer-path.ts";
 import type { SeededSite } from "./seeded-site-test-kit.ts";
 
 // The most statements that a page may send with an empty cache: the session
-// check, the timer, the shell around the page (activity and schedules), and
-// the page's own read. The number must not grow with what an account holds.
+// check, the timer, the user's activity, and the page's own read. The number must not grow with what an account holds.
 const PAGE_LIMIT = 4;
 const MISSING_ID = "00000000-0000-4000-8000-000000000000";
 // The right form for a link's token, so the page looks for it.

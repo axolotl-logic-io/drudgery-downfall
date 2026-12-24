@@ -21,7 +21,7 @@ test("the recurring tasks migration puts one widget where the first of the three
             {"id":"monthly","row":2}
           ]'),
           ('one@example.test', 'Only monthly', '[{"id":"monthly","row":null}]'),
-          ('other@example.test', 'Other pins', '[{"id":"activities","row":3}]'),
+          ('other@example.test', 'Other pins', '[{"id":"fight","row":3}]'),
           ('none@example.test', 'No pins', '[]'),
           ('new@example.test', 'Unchanged', NULL)
       `);
@@ -40,7 +40,7 @@ test("the recurring tasks migration puts one widget where the first of the three
             ],
           },
           { name: "Only monthly", pins: [{ id: "recurring", row: null }] },
-          { name: "Other pins", pins: [{ id: "activities", row: 3 }] },
+          { name: "Other pins", pins: [{ id: "fight", row: 3 }] },
           { name: "No pins", pins: [] },
           { name: "Unchanged", pins: null },
         ]),

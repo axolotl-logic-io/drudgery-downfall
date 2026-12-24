@@ -8,10 +8,6 @@ import {
   PASSAGE_WORD_MAX,
   TASK_LINE_MAX,
 } from "@/constants/features/passages/passages.ts";
-import {
-  EVERY_DAY,
-  LAST_CLOCK_MINUTE,
-} from "@/constants/features/schedules/schedules.ts";
 import type { User } from "@/domain/features/accounts/user.ts";
 import type { EssayAddress } from "@/domain/features/essays/essay-address.ts";
 import type { ParagraphView } from "@/domain/features/essays/paragraph.ts";
@@ -22,7 +18,6 @@ import { saveUserName } from "@/server/features/accounts/user-writes.ts";
 import { saveEssayNote } from "@/server/features/essays/essay-note-writes.ts";
 import { changeOutline } from "@/server/features/essays/essay-writes.ts";
 import { saveParagraph } from "@/server/features/essays/paragraph-writes.ts";
-import { savePassageSchedule } from "@/server/features/schedules/schedule-writes.ts";
 import { writeTallyDay } from "@/server/features/tallies/tally-writes.ts";
 import { startCurrentTimer } from "@/server/features/timer/current-timer-writes.ts";
 import type { PassageAddress } from "@/server/shared/db/grimoire-write-lock.ts";
@@ -184,7 +179,7 @@ async function seedEssays(
   });
 }
 
-// Adds daily tasks to a passage, and a schedule for each.
+// Adds daily tasks to a passage.
 async function fillTasks(
   account: User,
   address: PassageAddress,
@@ -196,12 +191,6 @@ async function fillTasks(
       kind: "add",
       text: named(`Water the ferns ${number}`, TASK_LINE_MAX),
       cadence: "daily",
-    });
-    await savePassageSchedule(account.id, address, {
-      days: [...EVERY_DAY],
-      startMinute: number,
-      endMinute: LAST_CLOCK_MINUTE,
-      color: 0,
     });
   });
 }

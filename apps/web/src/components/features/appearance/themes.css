@@ -147,8 +147,6 @@
   [data-theme] {
     /* Each on- colour is the text on the fill it names. The theme tests
        check these pairs for WCAG AA. */
-    --schedule-on-color-0: rgb(255 245 225);
-    --schedule-on-color-2: rgb(255 246 224);
     --highlight-ink: rgb(255 255 255);
     --health-ink: var(--danger);
     --hud-ink: var(--header-ink);

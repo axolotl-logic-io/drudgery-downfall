@@ -47,11 +47,6 @@ const STYLE_SUPPRESSIONS: readonly Suppression[] = [
   { path: GLOBAL_STYLES, rule: LAYERS, reason: UTILITIES },
   { path: GLOBAL_STYLES, rule: LAYERS, reason: UTILITIES },
   { path: GLOBAL_STYLES, rule: LAYERS, reason: UTILITIES },
-  {
-    path: GLOBAL_STYLES,
-    rule: LAYERS,
-    reason: "Schedule colors declare their own base layer.",
-  },
   { path: GLOBAL_STYLES, rule: LAYERS, reason: UTILITIES },
   { path: GLOBAL_STYLES, rule: LAYERS, reason: UTILITIES },
   { path: GLOBAL_STYLES, rule: LAYERS, reason: UTILITIES },

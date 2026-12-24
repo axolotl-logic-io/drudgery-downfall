@@ -19,23 +19,16 @@ import SignUpPage from "@/app/signup/page.tsx";
 import FixedTimerPage from "@/app/timer/[work]/[break]/[start]/page.tsx";
 import TimerPage from "@/app/timer/page.tsx";
 import { SharedTimer } from "@/components/features/timer/shared-timer.tsx";
-import { EVERY_DAY } from "@/constants/features/schedules/schedules.ts";
 import { TIMER_COPY } from "@/copy/features/timer/timer.ts";
-import { TASK_ID } from "@/domain/features/passages/task.ts";
 import {
   readSignInLink,
   type SignInLink,
 } from "@/server/features/accounts/sign-in-link-reads.ts";
 import { readActivityNow } from "@/server/features/health/health-reads.ts";
 import { readHome } from "@/server/features/home/home-reads.ts";
-import {
-  readScheduledPassages,
-  readScheduleHeader,
-} from "@/server/features/schedules/schedule-reads.ts";
 import { EVERY_HOME_PIN } from "../../../../shared/home-pins-samples.ts";
 import { named } from "../../../../shared/stable/named.ts";
 import { SIGNED_IN_USER } from "../../shared/current-user-test-kit.ts";
-import { samplePassageId } from "../../shared/id-test-kit.ts";
 import { MABEL_ACTIVITY } from "../shared/health-reads-test-kit.ts";
 import {
   LONG_GRIMOIRE_NAME,
@@ -62,42 +55,13 @@ function linkPage(link: SignInLink | undefined): () => Promise<JSX.Element> {
   });
 }
 
-const PHONE_SCHEDULE = {
-  id: "writing",
-  name: "Essay draft",
-  startMinute: 480,
-  endMinute: 720,
-  color: 0,
-} as const;
-
-function scheduleData(): void {
-  vi.mocked(readScheduleHeader).mockResolvedValue({
-    name: PHONE_SCHEDULE.name,
-    color: PHONE_SCHEDULE.color,
-  });
-}
-
 const PHONE_PAGES: readonly PhonePage[] = [
   {
-    name: "Home, with a grimoire's streaks and dates coming up",
+    name: "Home, with a grimoire's streaks",
     path: [],
     render: signedInPage(
       () => {
-        scheduleData();
-        const passageId = samplePassageId();
-        vi.mocked(readScheduledPassages).mockResolvedValue([
-          {
-            ...PHONE_SCHEDULE,
-            days: EVERY_DAY,
-            type: "task",
-            grimoire: LONG_GRIMOIRE_NAME,
-            grimoireId: STREAK_GRIMOIRE.grimoire.id,
-            passageId,
-            ownerTimeZone: "UTC",
-          },
-        ]);
         vi.mocked(readHome).mockResolvedValue({
-          today: "2026-12-18",
           pins: EVERY_HOME_PIN,
           streaks: [
             {
@@ -109,14 +73,6 @@ const PHONE_PAGES: readonly PhonePage[] = [
             },
           ],
           taskPassages: { choices: [], defaultId: undefined },
-          todayTasks: [
-            {
-              id: TASK_ID.parse("6a1d4f8b-2c5e-4a9d-8b3f-7e0c2d5a9b4e"),
-              text: "Outline the next section",
-              passageId,
-              checkedOff: false,
-            },
-          ],
         });
       },
       () => HomePage(),

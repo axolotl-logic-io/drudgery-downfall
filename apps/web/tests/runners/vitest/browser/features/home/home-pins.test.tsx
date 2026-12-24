@@ -24,7 +24,6 @@ import {
 
 const VITALS: string = HOME_COPY.widgets.vitals.name;
 const FIGHT: string = HOME_COPY.widgets.fight.name;
-const ACTIVITIES: string = HOME_COPY.widgets.activities.name;
 const RECURRING: string = HOME_COPY.widgets.recurring.name;
 
 const DETAIL = "2 things";
@@ -37,7 +36,6 @@ function widget(id: HomeWidget): HomeWidgetView {
 const WIDGETS: Readonly<Record<HomeWidget, HomeWidgetView>> = {
   vitals: widget("vitals"),
   fight: widget("fight"),
-  activities: widget("activities"),
   recurring: widget("recurring"),
 };
 // A row for each widget, under the header row.
@@ -75,10 +73,10 @@ function allWidgets(): ReturnType<typeof page.getByRole> {
 }
 
 describe("the pinned widgets on Home", () => {
-  test("starts empty and pins Vitals, Fight, and Today's activities from All widgets", async () => {
+  test("starts empty and pins Vitals, Fight, and Recurring tasks from All widgets", async () => {
     const pinVitals = holdAction(vi.mocked(changeHomePinAction));
     const pinFight = holdAction(vi.mocked(changeHomePinAction));
-    const pinActivities = holdAction(vi.mocked(changeHomePinAction));
+    const pinRecurring = holdAction(vi.mocked(changeHomePinAction));
     await renderPins([]);
 
     await expect.element(pinned().getByText(HOME_COPY.noPins)).toBeVisible();
@@ -117,23 +115,23 @@ describe("the pinned widgets on Home", () => {
       .toBeVisible();
 
     await allWidgets()
-      .getByRole(...named("button", GRIMOIRE_OVERVIEW_COPY.pin(ACTIVITIES)))
+      .getByRole(...named("button", GRIMOIRE_OVERVIEW_COPY.pin(RECURRING)))
       .click();
 
-    await expect(pinActivities.called).resolves.toStrictEqual([
-      { kind: "pin", id: "activities", pinned: true },
+    await expect(pinRecurring.called).resolves.toStrictEqual([
+      { kind: "pin", id: "recurring", pinned: true },
     ]);
     await expect
       .element(
         pinned()
-          .getByRole(...named("region", ACTIVITIES))
-          .getByText("activities body"),
+          .getByRole(...named("region", RECURRING))
+          .getByText("recurring body"),
       )
       .toBeVisible();
 
     pinVitals.answer({ kind: "saved" });
     pinFight.answer({ kind: "saved" });
-    pinActivities.answer({ kind: "saved" });
+    pinRecurring.answer({ kind: "saved" });
   });
 
   test("a pin that can't be saved says so and what to do next", async () => {
