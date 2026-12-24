@@ -32,14 +32,14 @@ journal() {
 # Makes a fresh repository whose first commit has migrations 0000 and 0001.
 fresh() {
   rm -rf "$work/repo"
-  mkdir -p "$work/repo/apps/web/drizzle/meta"
+  mkdir -p "$work/repo/drizzle/meta"
   cd "$work/repo"
   git init -q
   git config user.email test@example.test
   git config user.name Test
-  echo "CREATE TABLE a (id int);" > apps/web/drizzle/0000_a.sql
-  echo "CREATE TABLE b (id int);" > apps/web/drizzle/0001_b.sql
-  journal 1:0000_a 2:0001_b > apps/web/drizzle/meta/_journal.json
+  echo "CREATE TABLE a (id int);" > drizzle/0000_a.sql
+  echo "CREATE TABLE b (id int);" > drizzle/0001_b.sql
+  journal 1:0000_a 2:0001_b > drizzle/meta/_journal.json
   git add -A
   git commit -qm base
 }
@@ -59,30 +59,30 @@ expect() {
 }
 
 fresh
-echo "CREATE TABLE c (id int);" > apps/web/drizzle/0002_c.sql
-journal 1:0000_a 2:0001_b 3:0002_c > apps/web/drizzle/meta/_journal.json
+echo "CREATE TABLE c (id int);" > drizzle/0002_c.sql
+journal 1:0000_a 2:0001_b 3:0002_c > drizzle/meta/_journal.json
 expect 0 "adding a migration passes"
 
 fresh
-echo "-- unrelated" > apps/web/README.md
+echo "-- unrelated" > README.md
 expect 0 "a change without migrations passes"
 
 fresh
-echo "-- a comment" >> apps/web/drizzle/0001_b.sql
+echo "-- a comment" >> drizzle/0001_b.sql
 expect 1 "editing an applied migration fails"
 
 fresh
-rm apps/web/drizzle/0001_b.sql
-journal 1:0000_a > apps/web/drizzle/meta/_journal.json
+rm drizzle/0001_b.sql
+journal 1:0000_a > drizzle/meta/_journal.json
 expect 1 "deleting an applied migration fails"
 
 fresh
-git mv apps/web/drizzle/0001_b.sql apps/web/drizzle/0002_b.sql
-journal 1:0000_a 2:0002_b > apps/web/drizzle/meta/_journal.json
+git mv drizzle/0001_b.sql drizzle/0002_b.sql
+journal 1:0000_a 2:0002_b > drizzle/meta/_journal.json
 expect 1 "renaming an applied migration fails"
 
 fresh
-journal 1:0000_a 5:0001_b > apps/web/drizzle/meta/_journal.json
+journal 1:0000_a 5:0001_b > drizzle/meta/_journal.json
 expect 1 "changing an applied journal entry fails"
 
 if [ "$failures" -gt 0 ]; then

@@ -1,8 +1,8 @@
 // Compare main's branch protection with the required workflow jobs.
 import { readFile } from "node:fs/promises";
 import process from "node:process";
-import { createSubprocesses } from "../../apps/web/scripts/subprocesses.mts";
-import { BRANCH_PROTECTION_BUDGET } from "../subprocess-budgets.ts";
+import { BRANCH_PROTECTION_BUDGET } from "#scripts/subprocess-budgets.ts";
+import { createSubprocesses } from "#scripts/subprocesses.mts";
 
 // The GitHub Actions app, which reports every workflow job's check.
 const GITHUB_ACTIONS = 15_368;

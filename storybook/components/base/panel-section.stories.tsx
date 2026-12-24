@@ -1,0 +1,35 @@
+import preview from "#.storybook/preview.tsx";
+import {
+  PanelLabel,
+  PanelRows,
+  PanelRule,
+} from "@/components/base/panel-section.tsx";
+
+const meta = preview.meta({
+  component: PanelRows,
+});
+
+export const Sections = meta.story({
+  render: () => (
+    <div className="max-w-xs">
+      <PanelLabel>Places</PanelLabel>
+      <PanelRows>
+        <a className="block min-h-target px-3 py-2" href="/grimoires">
+          Grimoires
+        </a>
+        <a className="block min-h-target px-3 py-2" href="/badlands">
+          Badlands
+        </a>
+      </PanelRows>
+      <PanelRule />
+      <fieldset>
+        <PanelLabel as="legend">Account</PanelLabel>
+        <PanelRows>
+          <a className="block min-h-target px-3 py-2" href="/settings">
+            Settings
+          </a>
+        </PanelRows>
+      </fieldset>
+    </div>
+  ),
+});

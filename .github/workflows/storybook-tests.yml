@@ -10,7 +10,7 @@ on:
 permissions:
   contents: read
 
-# The checkout's mise.toml files define the tasks, so mise runs them unasked.
+# The checkout's mise.toml defines the tasks, so mise runs them unasked.
 env:
   MISE_TRUSTED_CONFIG_PATHS: ${{ github.workspace }}
 

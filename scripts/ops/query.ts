@@ -14,8 +14,8 @@ import { homedir } from "node:os";
 import { join } from "node:path";
 import process from "node:process";
 import { parseEnv } from "node:util";
-import { openPool } from "../../apps/web/src/server/shared/db/client.ts";
-import { processSetting } from "../node-environment.ts";
+import { processSetting } from "#scripts/node-environment.ts";
+import { openPool } from "#src/server/shared/db/client.ts";
 
 // A variable's value, or undefined when it's unset or empty. A pulled sensitive
 // variable can come back as an empty string.

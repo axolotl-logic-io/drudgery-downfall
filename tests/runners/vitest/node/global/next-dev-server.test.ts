@@ -1,0 +1,46 @@
+// `next dev` on the site's routes answers its first request, with no file
+// changed after it starts. It runs on a copy of the site, so it never meets
+// the checkout's own development server or its lock.
+import { describe, expect, test } from "vitest";
+import { withDevelopmentServer } from "#tests/runners/vitest/shared/dev-server-test-kit.ts";
+import { DEV_SERVER_TEST_TIMEOUT_MS } from "#tests/shared/test-timeouts.mts";
+import { HTTP_STATUS } from "@/constants/shared/http-status.ts";
+
+// A public file: the server answers it without compiling a page or reaching
+// the database.
+const PUBLIC_FILE = "/icons/favicon.svg";
+const DARK_DOCUMENT = /<html\b[^>]*\bdata-theme="dark"/u;
+
+describe("next dev", () => {
+  test.for(["localhost", "127.0.0.1"])(
+    "the development server on %s serves public files and the sign-in page without a file change",
+    { timeout: DEV_SERVER_TEST_TIMEOUT_MS },
+    async (hostname, { signal }) => {
+      expect.hasAssertions();
+
+      await withDevelopmentServer(
+        { hostname, signal },
+        async (origin): Promise<void> => {
+          const response = await fetch(`${origin}${PUBLIC_FILE}`, {
+            signal,
+          });
+
+          expect(response.ok).toBe(true);
+
+          const login = await fetch(`${origin}/login`, {
+            headers: { cookie: "theme=dark" },
+            redirect: "manual",
+            signal,
+          });
+
+          expect(login.status).toBe(HTTP_STATUS.ok);
+
+          const html = await login.text();
+
+          expect(html).toMatch(DARK_DOCUMENT);
+          expect(html).toContain(">Email me a link</button>");
+        },
+      );
+    },
+  );
+});

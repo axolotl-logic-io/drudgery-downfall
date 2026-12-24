@@ -27,7 +27,7 @@ The site runs at <http://localhost:3000>. To sign in, run `mise run sign-in-link
 
 ## Where code goes
 
-In `apps/web/`, a `features/` folder holds one folder per feature. A feature has the same name everywhere.
+A `features/` folder holds one folder per feature. A feature has the same name everywhere.
 
 ```text
 src/
@@ -49,6 +49,9 @@ src/
   constants/        limits and other fixed values
   util/             small plain functions
 
+scripts/            commands behind the mise tasks
+lint/               this project's own Biome rules
+drizzle/            database migrations
 storybook/          stories, for design review
 
 tests/
@@ -63,7 +66,16 @@ tests/
     vitest/browser/ interaction with components
     vitest/shared/  helpers for more than one of the three
     playwright/     what only the built site can show
+    shell/          the shell scripts
   shared/           helpers for every runner
 ```
 
-Tests of the repository's own scripts and workflows go in the root `tests/`.
+## Import a module
+
+Never start an import with `../`. The linter reports it. Use one of these paths instead:
+
+- `./` for a file in the same folder or below it.
+- `@/` for a file in `src/`, such as `@/rules/features/health/battle.ts`.
+- `#` for a path from the repository root, such as `#tests/shared/scratch-directory.mts`.
+
+Node, Next's config, Playwright's config and drizzle-kit can't read `@/`. A module that one of them loads, such as a script, imports from `src/` with `#src/`.

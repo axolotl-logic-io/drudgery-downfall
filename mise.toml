@@ -1,43 +1,75 @@
 min_version = "2026.9.4"
-monorepo_root = true
-
-[monorepo]
-config_roots = ["apps/web"]
 
 [tools]
 node = "24"
 
-# Every task finds the workspace's command-line tools, such as biome, vitest
-# and next, as npm scripts would.
 [env]
+# Tasks find the installed command-line tools, such as biome, vitest and next,
+# as npm scripts would.
 _.path = ["{{config_root}}/node_modules/.bin"]
+# package.json has no "type": Next and Playwright load the TypeScript here as
+# their own modules, and Playwright can't load it as Node's ES modules. So
+# Node warns about each script it reads as an ES module; that is expected.
+NODE_OPTIONS = "--disable-warning=MODULE_TYPELESS_PACKAGE_JSON"
 
-# The tasks every app may have. Each runs the app task of the same name in
-# every app that has it (`mise run //apps/web:test` runs only the site's),
-# plus the repository's own part, if any. An app's task runs one tool, or
-# the script named like it in the app's scripts/.
+# A task runs one tool, or the script in scripts/ named like it.
 
 [tasks.setup]
-description = "Install dependencies and prepare every app for development and tests"
-run = "mise run '//apps/...:setup'"
+description = "Install dependencies, start the database servers, migrate the development database and install the test browsers"
+run = "node scripts/setup.ts"
 
 [tasks.dev]
-description = "Serve the site on the development database"
-run = "mise run '//apps/...:dev'"
+description = "Serve the site on the development database, on PORT or port 3000; arguments go to next dev"
+depends = ["db:migrate"]
+# Matches localDatabase("dev") in scripts/db/database-names.ts. The task's
+# setting wins over a DATABASE_URL in .env.local.
+env = { DATABASE_URL = "postgres://postgres:postgres@127.0.0.1:5434/pb_dev" }
+run = "next dev"
+
+[tasks.sign-in-link]
+description = "Print a sign-in link for EMAIL, or the developer account, making the account if it's missing"
+usage = 'arg "[email]" help="The address to sign in as; developer@drudgery-downfall.test without one"'
+depends = ["db:migrate"]
+run = 'node scripts/sign-in-link.ts ${usage_email:+"$usage_email"}'
 
 [tasks.build]
-description = "Build every app"
-run = "mise run '//apps/...:build'"
+description = "Build the site for production"
+run = "next build"
+
+[tasks.storybook]
+description = "Serve Storybook on port 6006; arguments go to storybook dev"
+run = "storybook dev --port 6006"
+
+[tasks."storybook:build"]
+description = "Build the static Storybook site into build/storybook"
+run = "storybook build --output-dir build/storybook"
 
 [tasks.lint]
-description = "Check automation, dependencies, repository scripts and tests, workspace manifests, and every app"
-depends = ["lint:workflows", "lint:shell"]
-run = [
-  "npm query --workspace @drudgery-downfall/react-doctor-tool --expect-result-count=0 ':scope > :not([name=\"react-doctor\"][version=\"0.9.23\"][license=\"SEE LICENSE IN LICENSE\"])'",
-  "biome check --error-on-warnings scripts lint tests .vscode biome.jsonc vitest.config.mts tsconfig.json package.json apps/*/package.json tools/react-doctor/package.json",
-  "mise run '//apps/...:lint'",
-  "tsc --noEmit",
+description = "Check formatting, lint rules, types, import boundaries, React Doctor, schema drift, the Storybook build, the workflows and the shell scripts"
+depends = [
+  "db:check",
+  "lint:react-doctor",
+  "lint:react-doctor-license",
+  "lint:shell",
+  "lint:workflows",
+  "storybook:build",
 ]
+run = [
+  "biome check --error-on-warnings",
+  "next typegen",
+  "tsc --noEmit",
+  "depcruise --config .dependency-cruiser.mjs src",
+]
+
+[tasks."lint:react-doctor"]
+description = "React Doctor"
+run = "react-doctor --yes --no-score --no-supply-chain"
+
+# tools/react-doctor is a workspace of its own, so that biome.jsonc can allow
+# this one license there and nowhere else.
+[tasks."lint:react-doctor-license"]
+description = "Check that React Doctor is the release whose license was reviewed"
+run = "npm query --workspace @drudgery-downfall/react-doctor-tool --expect-result-count=0 ':scope > :not([name=\"react-doctor\"][version=\"0.9.23\"][license=\"SEE LICENSE IN LICENSE\"])'"
 
 [tasks."lint:workflows"]
 description = "Check workflow syntax and security"
@@ -45,7 +77,7 @@ tools = { actionlint = "1.7.12", shellcheck = "0.11.0", zizmor = "1.33.1" }
 run = ["actionlint", "zizmor --offline .github/workflows .github/actions"]
 
 [tasks."lint:shell"]
-description = "Check repository shell scripts"
+description = "Check the shell scripts"
 tools = { shellcheck = "0.11.0" }
 shell = "bash -e -o pipefail -c"
 run = '''
@@ -54,8 +86,12 @@ git ls-files --cached --others --exclude-standard --deduplicate -z -- \
   xargs -0 shellcheck --external-sources --source-path=SCRIPTDIR --
 '''
 
+[tasks.format]
+description = "Format every file with Biome"
+run = "biome format --write"
+
 [tasks."audit:dependencies"]
-description = "Audit the complete npm workspace lockfile"
+description = "Audit every package in package-lock.json"
 run = "npm audit --package-lock-only --audit-level=info --include=dev --include=optional --include=peer"
 
 [tasks."audit:production"]
@@ -76,61 +112,88 @@ scc --report="$report" --report-title "Drudgery's Downfall" \
 open "$report"
 '''
 
-[tasks.format]
-description = "Format the repository scripts, workspace manifests, and every app's files with Biome"
-run = [
-  "biome format --write scripts lint tests .vscode biome.jsonc vitest.config.mts tsconfig.json package.json apps/*/package.json tools/react-doctor/package.json",
-  "mise run '//apps/...:format'",
-]
-
-# Each test task is named for its runner, as every app's are.
+# Each test task is named for the runner of the tests in tests/runners/, and
+# takes a file filter and its runner's options. `test` runs every one that
+# doesn't need a built site. mise runs a task's dependencies in parallel.
 
 [tasks.test]
 description = "Run every test that doesn't need a built site"
-depends = [
-  "test:shell",
-  "test:vitest",
-  "test:storybook",
-]
+depends = ["test:shell", "test:vitest", "test:storybook"]
 
 [tasks."test:shell"]
 description = "Test the ops and GitHub workflow shell scripts"
 run = 'for test in tests/runners/shell/*.test.sh; do bash "$test" || exit 1; done'
 
 [tasks."test:vitest"]
-description = "Run the repository's and every app's Vitest tests"
+description = "Run the Node, server and browser tests"
 depends = ["test:vitest:node", "test:vitest:server", "test:vitest:browser"]
 
 [tasks."test:vitest:node"]
-description = "Run the repository's and every app's Node tests"
-run = [
-  "vitest run --project root-node --reporter=default",
-  "mise run '//apps/...:test:vitest:node'",
-]
+description = "The tests that need only Node"
+run = "vitest run --project node --reporter=default"
 
 [tasks."test:vitest:server"]
-description = "Run the repository's and every app's tests against the server test database"
-run = [
-  "vitest run --project root-server --reporter=default",
-  "mise run '//apps/...:test:vitest:server'",
-]
+description = "The server tests, against the server test database, which they empty and migrate first"
+run = "vitest run --project server --reporter=default"
 
 [tasks."test:vitest:browser"]
-description = "Run every app's browser tests"
-run = "mise run '//apps/...:test:vitest:browser'"
+description = "Render and interact with the UI in Chromium"
+depends = ["browsers:install"]
+run = "vitest run --project 'browser*' --reporter=default"
 
 [tasks."test:storybook"]
-description = "Render every app's Storybook stories as tests"
-run = "mise run '//apps/...:test:storybook'"
+description = "Render every Storybook story in Chromium and fail on an error or an axe-core accessibility violation"
+depends = ["browsers:install"]
+run = "vitest run --project storybook --reporter=default"
 
 [tasks."test:playwright"]
-description = "Run every app's Playwright tests against its built site"
-run = "mise run '//apps/...:test:playwright'"
+description = "Build the site and test it in Chromium, against the Playwright test database"
+depends = ["browsers:install"]
+run = "playwright test"
 
-[tasks.sign-in-link]
-description = "Print a sign-in link to the development site for EMAIL, or the developer account, making the account if it's missing"
-usage = 'arg "[email]" help="The address to sign in as; developer@drudgery-downfall.test without one"'
-run = "mise run '//apps/...:sign-in-link' ${usage_email:+\"$usage_email\"}"
+[tasks."browsers:install"]
+description = "Install Playwright's Chromium"
+run = "playwright install chromium"
+
+# The local databases (scripts/db/database-names.ts names them).
+# Every checkout on this machine shares them.
+
+[tasks."db:up"]
+description = "Start the development and test database servers, or say what stops them"
+run = "node scripts/db/up.ts"
+
+[tasks."db:down"]
+description = "Stop the database servers; the test server's databases go with it"
+run = [
+  "docker compose --file compose.dev-db.yml down",
+  "docker compose --file compose.test-db.yml down",
+]
+
+[tasks."db:migrate"]
+description = "Make the development database if it's missing and give it the checkout's migrations, emptying it first if it has a migration this checkout lacks or has changed"
+run = "node scripts/db/migrate.ts"
+
+[tasks."db:reset"]
+description = "Empty one of the local databases and migrate it; refuses a test database that a run is using"
+usage = 'arg "[role]" help="The database to empty; dev without one" { choices "dev" "server" "playwright"; }'
+run = 'node scripts/db/reset.ts ${usage_role:+"$usage_role"}'
+
+[tasks."db:generate"]
+description = "Generate a migration from the changed tables in src/server/shared/db/tables/"
+run = "drizzle-kit generate"
+
+[tasks."db:check"]
+description = "Check whether the site tables need a migration"
+run = "node scripts/db/check.ts"
+
+[tasks."release:migrate"]
+description = "Apply pending production migrations and verify the applied migration history"
+run = "node scripts/release/migrate.ts"
+
+[tasks."release:smoke"]
+description = "Smoke-test a deployment of the site"
+usage = 'arg "[url]" help="The origin to check, such as https://drudgery.fun"'
+run = 'node scripts/release/smoke.ts ${usage_url:+"$usage_url"}'
 
 # Vercel operations. They need a personal `vercel login`. Pulled environments
 # are written outside the checkout; see scripts/ops/project.sh.

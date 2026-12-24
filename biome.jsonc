@@ -9,6 +9,8 @@
 {
   "$schema": "https://biomejs.dev/schemas/2.6.11/schema.json",
   "plugins": [
+    // Every import from another folder uses an alias (README.md).
+    "./lint/no-parent-imports.grit",
     {
       "path": "./lint/mise-tasks.grit",
       "includes": ["**/package.json"]
@@ -39,6 +41,108 @@
         "**/tests/**",
         "!**/tests/runners/vitest/shared/lint-test-kit.ts"
       ]
+    },
+    "./lint/unique-test-locators.grit",
+    {
+      "path": "./lint/role-test-locators.grit",
+      "includes": [
+        "**",
+        // The touch target audit enumerates controls across all roles.
+        "!tests/runners/vitest/browser/shared/touch-targets-test-kit.ts",
+        // The browser bar's colour is in <meta> tags, which have no role or text.
+        "!tests/runners/playwright/shared/parts/browser-bar/playwright.ts",
+        // The kit measures the closed frame and the portal slot without roles.
+        "!tests/runners/vitest/browser/shared/parts/grimoire-panel/browser.ts",
+        // An empty side panel header has no role or text to locate.
+        "!tests/runners/vitest/browser/shared/parts/side-panel/browser.ts",
+        // The hydration helper finds the document marker and intersects locators.
+        "!tests/runners/playwright/shared/stable/playwright.ts",
+        // The timer kit measures unlabelled SVG shapes and their clip paths.
+        "!tests/runners/vitest/browser/features/timer/timer-test-kit.tsx"
+      ]
+    },
+    {
+      "path": "./lint/stable-playwright.grit",
+      "includes": [
+        "**",
+        // The measurement primitive implements boxOfNow with boundingBox.
+        "!tests/runners/vitest/browser/shared/stable/box.mts",
+        // These verbs implement the stable Playwright API using the raw API.
+        "!tests/runners/playwright/shared/stable/playwright.ts"
+      ]
+    },
+    "./lint/playwright-assertion-helpers.grit",
+    "./lint/playwright-web-first.grit",
+    "./lint/playwright-browser-references.grit",
+    // These rules check the Playwright configuration itself.
+    {
+      "path": "./lint/playwright-worker-count.grit",
+      "includes": ["**/playwright.config.ts"]
+    },
+    {
+      "path": "./lint/playwright-config-deadlines.grit",
+      "includes": ["**/playwright.config.ts"]
+    },
+    "./lint/playwright-test-deadline.grit",
+    {
+      "path": "./lint/playwright-wait-deadline.grit",
+      "includes": [
+        "**",
+        // Negative contract tests need readiness to fail before the test deadline.
+        "!tests/runners/playwright/global/test-kits/stable-playwright.spec.ts"
+      ]
+    },
+    "./lint/browser-dom-assertions.grit",
+    {
+      "path": "./lint/react-context-aliases.grit",
+      "includes": ["**/*.{ts,tsx,mts}"]
+    },
+    {
+      "path": "./lint/stable-browser.grit",
+      "includes": [
+        "**",
+        // The font kit explicitly registers and verifies each theme's test fonts.
+        "!tests/runners/vitest/browser/shared/theme-fonts-test-kit.ts",
+        // These verbs implement the stable browser API using the raw API.
+        "!tests/runners/vitest/browser/shared/stable/browser.ts"
+      ]
+    },
+    // Part kits must use their runner's stable API for actions.
+    {
+      "path": "./lint/stable-parts.grit",
+      "includes": ["tests/shared/parts/**", "tests/runners/**/shared/parts/**"]
+    },
+    {
+      "path": "./lint/server-route.grit",
+      "includes": ["src/app/**/page.tsx", "src/app/**/layout.tsx"]
+    },
+    {
+      "path": "./lint/streamed-not-found.grit",
+      "includes": ["src/**/*.{js,jsx,ts,tsx}"]
+    },
+    {
+      "path": "./lint/css-constructs.grit",
+      "includes": ["src/**/*.css"]
+    },
+    {
+      "path": "./lint/session-cookies.grit",
+      "includes": ["**", "!tests/runners/playwright/shared/log-in-test-kit.ts"]
+    },
+    {
+      "path": "./lint/playwright-devices.grit",
+      "includes": [
+        "tests/**",
+        // The newDevice fixture owns context creation and cleanup.
+        "!tests/runners/playwright/shared/fixtures.ts"
+      ]
+    },
+    {
+      "path": "./lint/zotero-sync.grit",
+      "includes": [
+        "tests/**",
+        // The Zotero part kit owns the Sync action and the wait for its reply.
+        "!tests/runners/playwright/shared/parts/zotero/playwright.ts"
+      ]
     }
   ],
   "vcs": {
@@ -48,8 +152,8 @@
   },
   "files": {
     "ignoreUnknown": true,
-    // apps/web/biome.jsonc narrows this for the site.
-    "includes": ["**"]
+    // drizzle/meta is rewritten by drizzle-kit on every generate.
+    "includes": ["**", "!drizzle/meta"]
   },
   "formatter": {
     "enabled": true,
@@ -68,9 +172,9 @@
       "bracketSpacing": true
     }
   },
-  // Class sorting reads the site's theme and utilities from its stylesheet.
+  // Class sorting reads the theme and utilities from this stylesheet.
   "tailwind": {
-    "stylesheet": "./apps/web/src/app/globals.css"
+    "stylesheet": "./src/app/globals.css"
   },
   "css": {
     "parser": {
@@ -112,11 +216,6 @@
   // A rule group can be a severity or a rule map, not both, so rule-level
   // settings live in an override that applies to every file.
   "overrides": [
-    // Vitest reads its config from the default export.
-    {
-      "includes": ["vitest.config.mts"],
-      "linter": { "rules": { "style": { "noDefaultExport": "off" } } }
-    },
     // Tests and their kits use the shared subprocess runner for deadlines
     // and process diagnostics.
     {
@@ -128,8 +227,8 @@
               "level": "error",
               "options": {
                 "paths": {
-                  "node:child_process": "Use apps/web/tests/runners/vitest/shared/subprocess-test-kit.mts.",
-                  "child_process": "Use apps/web/tests/runners/vitest/shared/subprocess-test-kit.mts."
+                  "node:child_process": "Use tests/runners/vitest/shared/subprocess-test-kit.mts.",
+                  "child_process": "Use tests/runners/vitest/shared/subprocess-test-kit.mts."
                 }
               }
             }
@@ -352,59 +451,23 @@
     // Biome skips files over `files.maxSize` (1 MiB by default), dependencies
     // included. Playwright's API types are one 1.15 MB file, so without this
     // noUnresolvedImports reports every name it declares, such as `devices`.
-    // npm hoists it to the root node_modules.
     {
       "includes": ["**/node_modules/playwright-core/types/types.d.ts"],
       "files": { "maxSize": 2097152 }
     },
 
-    // Standalone commands share this Node environment boundary.
+    // The scripts read the process environment through this module.
     {
       "includes": ["scripts/node-environment.ts"],
-      "linter": {
-        "rules": {
-          "correctness": { "noNodejsModules": "off" },
-          "style": { "noProcessEnv": "off" }
-        }
-      }
-    },
-
-    // The production query is a standalone Node command. It reads pulled
-    // settings outside the checkout and reports results on the terminal, so
-    // it needs Node modules, process settings and console output.
-    {
-      "includes": ["scripts/ops/query.ts"],
-      "linter": {
-        "rules": {
-          "correctness": {
-            "noNodejsModules": "off"
-          },
-          "suspicious": {
-            "noConsole": "off"
-          }
-        }
-      }
-    },
-
-    // `mise run ops:required-checks` is a standalone Node command that reads
-    // the workflows and runs gh, so it needs Node modules.
-    {
-      "includes": ["scripts/ops/required-checks.ts"],
-      "linter": {
-        "rules": {
-          "correctness": {
-            "noNodejsModules": "off"
-          }
-        }
-      }
+      "linter": { "rules": { "style": { "noProcessEnv": "off" } } }
     },
 
     // These tests run the ops query and the release commands in child
     // processes, with test settings in their environment.
     {
       "includes": [
-        "tests/runners/vitest/server/query.test.ts",
-        "tests/runners/vitest/server/release-migrate.test.ts"
+        "tests/runners/vitest/server/global/scripts/query.test.ts",
+        "tests/runners/vitest/server/global/scripts/release-migrate.test.ts"
       ],
       "linter": {
         "rules": {
@@ -430,8 +493,406 @@
     // Biome's type inference doesn't follow the query's generic result here.
     // tsc still checks the types.
     {
-      "includes": ["tests/runners/vitest/server/query.test.ts"],
+      "includes": ["tests/runners/vitest/server/global/scripts/query.test.ts"],
       "linter": { "rules": { "nursery": { "noUnsafeMemberAccess": "off" } } }
+    },
+
+    // Biome's type inference doesn't follow these files' type guards and
+    // generic results, so these typed rules report correct code there. tsc
+    // still checks the types.
+    {
+      "includes": [
+        "scripts/development/dev-address.ts",
+        "scripts/development/sign-in-link.ts"
+      ],
+      "linter": { "rules": { "nursery": { "noUnsafeMemberAccess": "off" } } }
+    },
+    {
+      "includes": [
+        "tests/runners/vitest/server/global/instant-validation.test.ts"
+      ],
+      "linter": { "rules": { "nursery": { "useAwaitThenable": "off" } } }
+    },
+    {
+      "includes": [
+        "tests/runners/vitest/server/features/essays/essay-words.test.ts",
+        "tests/runners/vitest/server/features/timer/sprint-words.test.ts"
+      ],
+      "linter": {
+        "rules": { "suspicious": { "noUnnecessaryConditions": "off" } }
+      }
+    },
+    // Each page of a Zotero reply starts where the last one ended, so the
+    // pages are read one after another.
+    {
+      "includes": ["src/server/features/zotero/api/zotero-request.ts"],
+      "linter": { "rules": { "performance": { "noAwaitInLoops": "off" } } }
+    },
+    // dependency-cruiser loads its rules from this default export, and
+    // noSecrets takes their path patterns for secrets.
+    {
+      "includes": [".dependency-cruiser.mjs"],
+      "linter": {
+        "rules": {
+          "security": { "noSecrets": "off" },
+          "style": { "noDefaultExport": "off" }
+        }
+      }
+    },
+    // Playwright loads this configuration in Node.
+    {
+      "includes": ["playwright.config.ts"],
+      "linter": {
+        "rules": { "correctness": { "noNodejsModules": "off" } }
+      }
+    },
+    {
+      "includes": ["tests/shared/scratch-directory.mts"],
+      "linter": {
+        "rules": { "correctness": { "noNodejsModules": "off" } }
+      }
+    },
+    // Subprocess fixtures use the platform's environment variable names.
+    {
+      "includes": [
+        "tests/runners/vitest/shared/dev-server-test-kit.ts",
+        "tests/runners/vitest/node/global/scripts/patch-next-cache.test.ts"
+      ],
+      "linter": {
+        "rules": {
+          "style": {
+            "useNamingConvention": {
+              "level": "error",
+              "options": {
+                "conventions": [
+                  {
+                    "selector": { "kind": "objectLiteralProperty" },
+                    "match": "PATH|NODE_NO_WARNINGS|NODE_ENV|NEXT_TELEMETRY_DISABLED|NEXT_PRIVATE_DEBUG_CACHE|__NEXT_TEST_MODE|NEXT_TEST_LOG_VALIDATION|DATABASE_URL|DEPLOYMENT_ID|DEPLOYMENT_URL|GITHUB_OUTPUT|MISE_TRUSTED_CONFIG_PATHS|PRODUCTION_(?:HOST|DATABASE_ISOLATED)|VERCEL_(?:AUTOMATION_BYPASS_SECRET|ORG_ID|TOKEN)|(.+)"
+                  }
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    // The overrides below are the only exceptions to the policy. Each covers a
+    // pattern that the framework or tool documents as the way to use it, and
+    // names the exact files that need it.
+
+    // Next.js finds a route's UI through the default export of these special
+    // files, and Next, drizzle-kit, Playwright, Storybook and Vitest read their
+    // config from a default export.
+    {
+      "includes": [
+        "src/app/**/default.tsx",
+        "src/app/**/error.tsx",
+        "src/app/**/forbidden.tsx",
+        "src/app/**/layout.tsx",
+        "src/app/**/loading.tsx",
+        "src/app/**/not-found.tsx",
+        "src/app/**/page.tsx",
+        "src/app/**/template.tsx",
+        "src/app/**/unauthorized.tsx",
+        "src/app/global-not-found.tsx",
+        ".storybook/main.ts",
+        ".storybook/preview.tsx",
+        "*.config.*"
+      ],
+      "linter": {
+        "rules": {
+          "style": {
+            "noDefaultExport": "off"
+          }
+        }
+      }
+    },
+
+    // Stories hold presentational fixture text inline instead of product copy.
+    {
+      "includes": ["storybook/**/*.stories.tsx"],
+      "linter": {
+        "rules": {
+          "style": {
+            "noJsxLiterals": "off"
+          }
+        }
+      }
+    },
+
+    // Next's Metadata API and route segment config: layouts and pages
+    // export `metadata`, `generateMetadata`, `viewport` or `instant` next to
+    // their component. Next.js reads `instant`, a boolean, by that name.
+    {
+      "includes": [
+        "src/app/**/layout.tsx",
+        "src/app/**/page.tsx",
+        "src/app/global-not-found.tsx"
+      ],
+      "linter": {
+        "rules": {
+          "nursery": {
+            "useConsistentBooleanName": {
+              "level": "error",
+              "options": { "ignore": ["instant"] }
+            }
+          },
+          "style": {
+            "useComponentExportOnlyModules": {
+              "level": "error",
+              "options": {
+                "allowExportNames": [
+                  "metadata",
+                  "generateMetadata",
+                  "viewport",
+                  "instant"
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+
+    // The site frame uses Tailwind utilities like every other file. This rule
+    // follows imports, so it checks only the root layout's document and the
+    // frame it renders, and reports the utilities it can't see declared.
+    {
+      "includes": [
+        "src/app/layout.tsx",
+        "src/components/features/site/page-frame.tsx",
+        "src/components/features/site/notification.tsx",
+        "src/components/features/experience/experience-feedback.tsx",
+        "src/components/base/form-message.tsx",
+        "src/components/base/icon.tsx"
+      ],
+      "linter": {
+        "rules": {
+          "nursery": {
+            "noUndeclaredClasses": "off"
+          }
+        }
+      }
+    },
+
+    // Better Auth supplies the names of its base URL option, its session
+    // cookie's settings key and its server-only endpoint flag.
+    {
+      "includes": ["src/server/features/accounts/better-auth.ts"],
+      "linter": {
+        "rules": {
+          "style": {
+            "useNamingConvention": {
+              "level": "error",
+              "options": {
+                "conventions": [
+                  {
+                    "selector": { "kind": "objectLiteralProperty" },
+                    "match": "baseURL|session_token|SERVER_ONLY|(.+)"
+                  }
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+
+    // Playwright supplies the names of its browser and request options.
+    {
+      "includes": [
+        "playwright.config.ts",
+        "vitest.config.mts",
+        "tests/runners/playwright/global/test-kits/stable-playwright.spec.ts"
+      ],
+      "linter": {
+        "rules": {
+          "style": {
+            "useNamingConvention": {
+              "level": "error",
+              "options": {
+                "conventions": [
+                  {
+                    "selector": { "kind": "objectLiteralProperty" },
+                    "match": "baseURL|browserURL|extraHTTPHeaders|ignore(?:HTTPS)Errors|(.+)"
+                  }
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+
+    // Process environment names are SCREAMING_CASE by platform convention:
+    // `emailFromAddressEnvironment` builds the server sender setting, and the
+    // test suites' settings are built too.
+    {
+      "includes": [
+        "src/server/shared/env.ts",
+        "scripts/test-env/suite-environment.ts",
+        "scripts/test-env/serve-playwright-site.ts"
+      ],
+      "linter": {
+        "rules": {
+          "style": {
+            "useNamingConvention": {
+              "level": "error",
+              "options": {
+                "conventions": [
+                  {
+                    "selector": { "kind": "objectLiteralProperty" },
+                    "match": "APP_ORIGIN|DRUDGERY_DOWNFALL_PLAYWRIGHT_RUN_ID|DATABASE_URL|EMAIL_FROM_ADDRESS|EMAIL_TRANSPORT|EMAIL_OUTBOX_DIR|SESSION_SECRET|TRUST_FORWARDED_FOR|VERCEL|(.+)"
+                  }
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+
+    // The platform boundary: the only files that touch the process or the
+    // console, so that all other code depends on them through plain
+    // functions.
+
+    // The one module that reads environment variables. Next.js and Vercel
+    // provide them only as the global `process.env`.
+    {
+      "includes": ["src/server/shared/env.ts"],
+      "linter": {
+        "rules": {
+          "correctness": {
+            "noProcessGlobal": "off"
+          },
+          "style": {
+            "noProcessEnv": "off"
+          }
+        }
+      }
+    },
+
+    // The app's error log. Vercel collects function logs from the console.
+    {
+      "includes": ["src/server/shared/errors/error-log.ts"],
+      "linter": {
+        "rules": {
+          "suspicious": {
+            "noConsole": "off"
+          }
+        }
+      }
+    },
+
+    // Everything in scripts/ is a Node command behind a mise task, or a
+    // module only those commands and the test configs import: they use
+    // Node's platform APIs and report on the terminal.
+    // None is imported by the site.
+    {
+      "includes": ["scripts/**"],
+      "linter": {
+        "rules": {
+          "correctness": { "noNodejsModules": "off" },
+          "suspicious": { "noConsole": "off" }
+        }
+      }
+    },
+
+    // The fake Zotero is an HTTP server of its own, as the real one is, so
+    // the tests reach it the way the site reaches Zotero. Its command prints
+    // the origin it listens on for Playwright to read.
+    {
+      "includes": [
+        "tests/shared/zotero/fake-zotero.ts",
+        "tests/shared/zotero/fake-zotero-oauth.ts",
+        "tests/shared/zotero/fake-zotero-state.ts",
+        "tests/shared/zotero/serve-fake-zotero.ts"
+      ],
+      "linter": {
+        "rules": {
+          "correctness": { "noNodejsModules": "off" }
+        }
+      }
+    },
+
+    // Turbopack loaders and global setup use the
+    // default export their runners load.
+    {
+      "includes": [
+        "scripts/dependencies/configure-browser-zod.mts",
+        "scripts/dependencies/patch-next-cache.mts",
+        "vitest.server-reset.ts"
+      ],
+      "linter": {
+        "rules": {
+          "style": { "noDefaultExport": "off" }
+        }
+      }
+    },
+
+    // These tests run shell and Node commands in child processes or use
+    // temporary repositories and test artifacts.
+    {
+      "includes": [
+        "tests/runners/vitest/shared/lint-test-kit.ts",
+        "tests/runners/vitest/server/global/scripts/*.test.ts",
+        "tests/runners/vitest/node/global/scripts/database-servers.test.ts",
+        "tests/runners/vitest/node/global/scripts/smoke-usage.test.ts"
+      ],
+      "linter": {
+        "rules": {
+          "correctness": {
+            "noNodejsModules": "off"
+          }
+        }
+      }
+    },
+
+    // The Next cache fixture and the development server get test settings
+    // through the environment of their child processes.
+    {
+      "includes": [
+        "tests/runners/vitest/shared/dev-server-test-kit.ts",
+        "tests/runners/vitest/node/global/scripts/patch-next-cache.test.ts"
+      ],
+      "linter": {
+        "rules": {
+          "correctness": {
+            "noNodejsModules": "off"
+          },
+          "style": {
+            "noProcessEnv": "off"
+          }
+        }
+      }
+    },
+
+    // The tests' email transport writes each email to a file, and the tests
+    // read and watch them: src/server/shared/email/outbox.ts and
+    // tests/shared/outbox-files-test-kit.ts, the smallest platform boundary for
+    // that file access, use Node's file system, and the reader's test makes
+    // a real outbox folder. Only src/server/shared/email/send-email.ts and
+    // src/server/shared/email/withheld-email.ts write through the first.
+    {
+      "includes": [
+        "src/server/shared/email/outbox.ts",
+        "tests/shared/outbox-files-test-kit.ts",
+        "tests/runners/vitest/node/global/test-kits/outbox-files.test.ts"
+      ],
+      "linter": {
+        "rules": {
+          "correctness": {
+            "noNodejsModules": "off"
+          }
+        }
+      }
+    },
+
+    // Storybook's Vite plugin runs only in Node during `storybook dev` and
+    // `storybook build` to read Server Action files before replacing them.
+    {
+      "includes": [".storybook/server-actions-plugin.ts"],
+      "linter": { "rules": { "correctness": { "noNodejsModules": "off" } } }
     }
   ]
 }

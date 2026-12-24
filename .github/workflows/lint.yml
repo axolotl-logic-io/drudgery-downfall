@@ -11,7 +11,7 @@ on:
 permissions:
   contents: read
 
-# The checkout's mise.toml files define the tasks, so mise runs them unasked.
+# The checkout's mise.toml defines the tasks, so mise runs them unasked.
 env:
   MISE_TRUSTED_CONFIG_PATHS: ${{ github.workspace }}
 
@@ -46,7 +46,7 @@ jobs:
         if: github.event_name == 'pull_request' && !contains(github.event.pull_request.labels.*.name, 'applied-migration-repair')
         run: bash .github/scripts/applied-migrations.sh HEAD^1 HEAD
 
-      # Node and the tasks, from the root mise.toml.
+      # Node and the tasks, from mise.toml.
       - uses: jdx/mise-action@3277a0f272901982804abc53abd93520db809be4 # v5.4.0
         env:
           MISE_GITHUB_TOKEN: ${{ github.token }}

@@ -19,5 +19,5 @@ or {
     $binding <: fixtureMethod()
   }
 } as $site where {
-  register_diagnostic(span=$site, message="Use scratchDirectory, ensureScratchDirectory or copyScratchTree from apps/web/tests/shared/scratch-directory.mts.")
+  register_diagnostic(span=$site, message="Use scratchDirectory, ensureScratchDirectory or copyScratchTree from tests/shared/scratch-directory.mts.")
 }

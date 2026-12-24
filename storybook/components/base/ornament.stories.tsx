@@ -1,0 +1,37 @@
+import preview from "#.storybook/preview.tsx";
+import { CornerOrnament, Ornament } from "@/components/base/ornament.tsx";
+
+const CORNERS = [
+  "top-left",
+  "top-right",
+  "bottom-left",
+  "bottom-right",
+] as const;
+
+// Ornaments are masked shapes. Light and dark mode share one set, painted in
+// each mode's own inks.
+const meta = preview.meta({
+  component: Ornament,
+});
+
+export const Emblem = meta.story({
+  render: () => <Ornament kind="emblem" />,
+});
+
+export const Divider = meta.story({
+  render: () => (
+    <div className="flex justify-center">
+      <Ornament kind="divider" />
+    </div>
+  ),
+});
+
+export const Corners = meta.story({
+  render: () => (
+    <div className="relative h-32 rounded-box border border-line">
+      {CORNERS.map((corner) => (
+        <CornerOrnament corner={corner} key={corner} />
+      ))}
+    </div>
+  ),
+});

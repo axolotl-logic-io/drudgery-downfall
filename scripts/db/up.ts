@@ -1,0 +1,19 @@
+// `mise run db:up`: starts the development and test database
+// servers from their Compose files and waits until both are healthy. A
+// server whose port something else holds, or that won't start, fails the
+// task with the reason and what to do.
+import process from "node:process";
+import { reportFailure, reportUsage } from "#scripts/development/steps.ts";
+import { databaseServers, startServer } from "./servers.ts";
+
+if (process.argv.length > 2) {
+  reportUsage("mise run db:up");
+} else {
+  try {
+    for (const server of databaseServers()) {
+      startServer(server);
+    }
+  } catch (error) {
+    reportFailure(error);
+  }
+}

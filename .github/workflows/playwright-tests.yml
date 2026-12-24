@@ -10,7 +10,7 @@ on:
 permissions:
   contents: read
 
-# The checkout's mise.toml files define the tasks, so mise runs them unasked.
+# The checkout's mise.toml defines the tasks, so mise runs them unasked.
 env:
   MISE_TRUSTED_CONFIG_PATHS: ${{ github.workspace }}
 
@@ -53,7 +53,6 @@ jobs:
       - uses: ./.github/actions/setup-playwright # zizmor: ignore[self-repository]
 
       - run: docker compose --file compose.test-db.yml up --detach --wait
-        working-directory: apps/web
 
       - id: playwright
         run: mise run test:playwright -- "--shard=$SHARD/$SHARD_TOTAL"
@@ -69,7 +68,7 @@ jobs:
         uses: actions/upload-artifact@330a01c490aca151604b8cf639adc76d48f6c5d4 # v5.0.0
         with:
           name: test-timings-playwright-${{ matrix.shard }}
-          path: apps/web/playwright-runs/*/timings.json
+          path: playwright-runs/*/timings.json
           if-no-files-found: error
           retention-days: 30
           overwrite: true
@@ -81,8 +80,8 @@ jobs:
         with:
           name: playwright-report-${{ matrix.shard }}
           path: |
-            apps/web/playwright-runs/*/report/
-            apps/web/playwright-runs/*/results/
+            playwright-runs/*/report/
+            playwright-runs/*/results/
           retention-days: 30
           overwrite: true
 
