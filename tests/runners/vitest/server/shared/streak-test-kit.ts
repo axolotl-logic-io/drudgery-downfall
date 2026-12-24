@@ -153,9 +153,9 @@ const TOKYO_MIDNIGHT = new Date("2026-03-10T15:00:00Z");
 // UTC on the 9th, not 05:00 as the midnight that started it was.
 const NEW_YORK = "America/New_York";
 const NEW_YORK_MONDAY = new Date("2026-03-09T04:00:00Z");
-// Days after a week's Sunday.
-const THURSDAY = 4;
-const SATURDAY = 6;
+// Days after a week's Monday.
+const THURSDAY = 3;
+const SUNDAY = 6;
 
 // The dates of a task's check-offs in the grimoire's history, read at the
 // instant now, NOW unless given.
@@ -182,8 +182,8 @@ export {
   NEW_YORK_MONDAY,
   NOW,
   recurringTasksOf,
-  SATURDAY,
   STREAKS_ADDED,
+  SUNDAY,
   streakAt,
   streakGrimoireOf,
   THURSDAY,

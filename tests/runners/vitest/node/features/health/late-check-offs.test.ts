@@ -74,7 +74,7 @@ describe("late check-off replay", () => {
       expect(checkedOff.fight?.hitPointsLeft).toBe(GLUTTON.hitPoints - 2);
     });
 
-    test("for a week sits at the end of that week, on its Saturday", () => {
+    test("for a week sits at the end of that week, on its Sunday", () => {
       const { entries } = sampleReplay({
         since: new Date("2026-11-09T00:00:00Z"),
         tasks: [weekly(["2026-11-10"])],
@@ -93,7 +93,7 @@ describe("late check-off replay", () => {
       expect(entries).toContainEqual(
         expect.objectContaining({
           kind: "checking-off",
-          at: new Date("2026-11-14T23:59:59.999Z"),
+          at: new Date("2026-11-15T23:59:59.999Z"),
         }),
       );
     });

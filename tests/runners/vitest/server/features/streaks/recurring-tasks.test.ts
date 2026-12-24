@@ -96,7 +96,7 @@ describe("recurring tasks", () => {
     "a %s task stays checked off until its period ends",
     async (cadence) => {
       const { owner, grimoire } = await checkedOffMorning(cadence);
-      // The Sunday or the 1st this period started on.
+      // The Monday or the 1st this period started on.
       const start = periodOf(localDate(NOW, "UTC"), cadence);
       async function isStillCheckedOffFrom(
         date: string,

@@ -83,8 +83,9 @@ describe("activity replay", () => {
     expect(entries).toStrictEqual([]);
   });
 
-  test("puts unchecked daily and weekly tasks at stake on Saturday night by grimoire", () => {
+  test("puts unchecked daily and weekly tasks at stake on Sunday night by grimoire", () => {
     const activity = sampleActivity({
+      now: new Date("2026-11-29T15:00:00Z"),
       tasks: [
         daily("Floss"),
         daily("Stretch", { done: true }),

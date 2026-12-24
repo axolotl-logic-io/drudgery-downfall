@@ -1030,6 +1030,13 @@
       "when": 1798086643859,
       "tag": "0146_task_snoozes",
       "breakpoints": true
+    },
+    {
+      "idx": 147,
+      "version": "7",
+      "when": 1798132562937,
+      "tag": "0147_start_weeks_on_monday",
+      "breakpoints": true
     }
   ]
 }

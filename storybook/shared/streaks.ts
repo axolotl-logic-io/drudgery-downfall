@@ -27,7 +27,7 @@ const STREAK_GRIMOIRES: readonly StreakGrimoire[] = [
         },
         {
           number: 2,
-          dates: ["2026-03-16", "2026-03-23", "2026-03-30", "2026-04-06"],
+          dates: ["2026-03-09", "2026-03-16", "2026-03-23", "2026-03-30"],
         },
         {
           number: 3,

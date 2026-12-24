@@ -1,5 +1,5 @@
 // The streaks of a grimoire's recurring tasks. A recurring task repeats daily,
-// weekly or monthly: its cadence. Its period is the day, the week from Sunday
+// weekly or monthly: its cadence. Its period is the day, the week from Monday
 // or the month that holds a date, each starting at midnight in the grimoire
 // owner's time zone (src/server/shared/db/grimoire-today.ts). A task was done
 // in a period when someone checked it off on a date in it. A streak is a
@@ -22,11 +22,13 @@ import { addDays, localDate } from "@/util/shared/local-date.ts";
 const YEAR_AND_MONTH: number = "YYYY-MM".length;
 
 // The first date of the period that holds date: the date itself, the
-// Sunday of its week, or the 1st of its month.
+// Monday of its week, or the 1st of its month.
 function periodOf(date: LocalDate, cadence: Cadence): LocalDate {
   if (cadence === "weekly") {
-    const weekday = new Date(`${date}T00:00:00Z`).getUTCDay();
-    return addDays(date, -weekday);
+    // getUTCDay counts from Sunday, so the day before gives the days since
+    // Monday.
+    const dayBefore = new Date(`${addDays(date, -1)}T00:00:00Z`);
+    return addDays(date, -dayBefore.getUTCDay());
   }
   if (cadence === "monthly") {
     return `${date.slice(0, YEAR_AND_MONTH)}-01`;
