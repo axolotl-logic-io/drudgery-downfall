@@ -24,6 +24,7 @@ interface ButtonLook {
   readonly busy?: boolean | undefined;
   readonly pressed?: boolean | undefined;
   readonly attached?: boolean | undefined;
+  readonly docked?: boolean | undefined;
   readonly className?: string | undefined;
 }
 
@@ -89,6 +90,10 @@ const COMPACT =
 const ATTACHED =
   "w-full shrink-0 rounded-t-none border-t-0 px-2 text-sm focus-visible:-outline-offset-(--focus-offset)";
 
+// Stacks the icon over the words on a phone, so a row of buttons fits a dock.
+const DOCKED =
+  "max-sm:flex-col max-sm:gap-0 max-sm:px-0.5 max-sm:text-xs max-sm:whitespace-nowrap";
+
 // Shared styles and accessible state for buttons and links. Icon labels
 // name their control. Callers may choose a tooltip with the title attribute.
 function buttonAppearance({
@@ -99,6 +104,7 @@ function buttonAppearance({
   busy,
   pressed,
   attached,
+  docked,
   className,
 }: ButtonLook): ButtonAppearance {
   let compact = "";
@@ -122,6 +128,7 @@ function buttonAppearance({
       compact,
       danger,
       attached === true && ATTACHED,
+      docked === true && DOCKED,
       className,
     ),
     "data-button": variant,

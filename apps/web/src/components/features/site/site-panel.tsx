@@ -20,9 +20,9 @@ import { SITE_PANEL_COPY } from "@/copy/shared/site.ts";
 import { usePanelLocation } from "@/hooks/shared/use-panel-location.ts";
 import { useIsWideScreen } from "@/hooks/shared/use-wide-screen.ts";
 
-// Whether a plain click follows a panel link in this tab, which closes the
-// panel at once. A click that opens the link elsewhere leaves it open.
-function willOpenHere(event: MouseEvent<HTMLAnchorElement>): boolean {
+// Whether a plain click or press follows a link in this tab, rather than
+// opening it elsewhere.
+function willOpenHere(event: MouseEvent | PointerEvent): boolean {
   return !(
     event.defaultPrevented ||
     event.button !== 0 ||
@@ -105,13 +105,15 @@ function SitePanelShell({
     }
   }
 
-  // A click beside the docked site panel closes it unless a dialog is in
-  // front. A link keeps the breadcrumbs' room until its page shows.
+  // The docked site panel closes when a press or keyboard focus lands beside
+  // it, so it never covers the focused control, unless a dialog is in front. A
+  // pressed link keeps the breadcrumbs' room until its page shows, so a
+  // breadcrumb doesn't move away from the press that follows it.
   useEffect((): (() => void) | undefined => {
     if (!(isOpen && wide)) {
       return undefined;
     }
-    function closeFromBeside(event: PointerEvent): void {
+    function closeFromBeside(event: PointerEvent | FocusEvent): void {
       const { target } = event;
       const dialog = dialogRef.current;
       if (
@@ -122,14 +124,12 @@ function SitePanelShell({
       ) {
         return;
       }
-      const link = target.parentElement?.closest("a[href]");
+      const pressed = target instanceof Element ? target : target.parentElement;
+      const link = pressed?.closest("a[href]");
       if (
         link instanceof HTMLAnchorElement &&
-        event.button === 0 &&
-        !event.metaKey &&
-        !event.ctrlKey &&
-        !event.shiftKey &&
-        !event.altKey
+        event instanceof PointerEvent &&
+        willOpenHere(event)
       ) {
         keepRoomFor(link, dialog);
       }
@@ -137,8 +137,10 @@ function SitePanelShell({
       setOpenedAt(undefined);
     }
     document.addEventListener("pointerdown", closeFromBeside, true);
+    document.addEventListener("focusin", closeFromBeside, true);
     return (): void => {
       document.removeEventListener("pointerdown", closeFromBeside, true);
+      document.removeEventListener("focusin", closeFromBeside, true);
     };
   }, [isOpen, wide]);
 

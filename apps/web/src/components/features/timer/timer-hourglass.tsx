@@ -34,7 +34,7 @@ function TimerHourglass({
           height="7"
           patternUnits="userSpaceOnUse"
         >
-          <rect className="fill-(--timer-sand)" width="7" height="7" />
+          <rect className="fill-timer-sand" width="7" height="7" />
           <path
             className="stroke-background opacity-35"
             strokeWidth="0.7"
@@ -73,14 +73,14 @@ function TimerHourglass({
       />
       {elapsedFraction > 0 && elapsedFraction < 1 && (
         <path
-          className="fill-none stroke-(--timer-sand)"
+          className="fill-none stroke-timer-sand"
           strokeWidth="1.7"
           strokeDasharray="1 4"
           d={`M115 203V${bottomLevel}`}
         />
       )}
       <path
-        className="fill-(--timer-sand)"
+        className="fill-timer-sand"
         d="m32 17 4 6-4 6-4-6Zm166 0 4 6-4 6-4-6ZM32 373l4 6-4 6-4-6Zm166 0 4 6-4 6-4-6Z"
       />
     </svg>

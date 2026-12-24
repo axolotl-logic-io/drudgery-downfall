@@ -14,7 +14,7 @@ function OriginalText({
   return (
     <Stack as="figure" gap={2}>
       <SectionLabel as="figcaption">{label}</SectionLabel>
-      <blockquote className="border-s-3 border-(color:--rubric) py-1 ps-3 wrap-anywhere whitespace-pre-wrap">
+      <blockquote className="border-s-3 border-rubric py-1 ps-3 wrap-anywhere whitespace-pre-wrap">
         {text}
       </blockquote>
     </Stack>

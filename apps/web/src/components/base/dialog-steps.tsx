@@ -107,7 +107,7 @@ function StepDialog({
             let number = "border-current";
             if (index === current) {
               mark = "step";
-              number = "border-(--rubric) bg-(--rubric) text-field";
+              number = "border-rubric bg-rubric text-field";
             }
             return (
               <li

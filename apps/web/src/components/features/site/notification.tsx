@@ -29,13 +29,14 @@ interface Entry extends NotificationOptions {
   readonly owner: string;
   readonly message: ReactNode;
   readonly opener: Element | null;
-  readonly target: HTMLDivElement | undefined;
 }
 
 interface Visit {
   readonly location: string;
   readonly id: symbol;
   readonly entry?: Entry;
+  // The dialog or panel whose bar shows the entry, or undefined for the page's.
+  readonly target?: HTMLDivElement | undefined;
 }
 
 const PAGE_BAR =
@@ -65,7 +66,15 @@ function NotificationProvider({
     }
     targetsRef.current = [...targetsRef.current, element];
     setTarget(element);
+    // A message outlives its dialog: it moves to what the dialog opened over.
     return (): void => {
+      const under = targetsRef.current[targetsRef.current.indexOf(element) - 1];
+      setVisit((current) => {
+        if (current.target === element) {
+          return { ...current, target: under };
+        }
+        return current;
+      });
       targetsRef.current = targetsRef.current.filter(
         (item) => item !== element,
       );
@@ -93,14 +102,15 @@ function NotificationProvider({
             : opener;
         return {
           ...current,
-          entry: { ...options, owner, message, opener: anchor, target: origin },
+          entry: { ...options, owner, message, opener: anchor },
+          target: origin,
         };
       });
     },
     [id],
   );
   let { entry } = visit;
-  if (target !== undefined && target !== entry?.target) {
+  if (target !== undefined && target !== visit.target) {
     entry = undefined;
   }
   const ref = useRef<HTMLDivElement>(null);

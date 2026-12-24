@@ -6,12 +6,14 @@ import {
   type JSX,
   type RefObject,
   type SyntheticEvent,
+  useEffect,
   useEffectEvent,
   useId,
   useLayoutEffect,
   useRef,
 } from "react";
 import {
+  focusParagraph,
   paragraphCaret,
   plainProse,
   readProse,
@@ -117,6 +119,8 @@ function ParagraphField({
 }): JSX.Element {
   const countId = useId();
   const composingRef = useRef<boolean>(false);
+  // Where the caret was when focus last left the text.
+  const caretRef = useRef<number | undefined>(undefined);
   useLayoutEffect(() => {
     const field = fieldRef.current;
     if (field === null || composingRef.current) {
@@ -154,6 +158,18 @@ function ParagraphField({
       ),
     );
   }, [busy, citations, draft, fieldRef, selectedMarker]);
+  // Someone who opens a paragraph from the site is about to edit it. A page
+  // that loads at a paragraph's address is busy until it hydrates, and leaves
+  // focus alone. Back shows the page again as it was, and runs this again, so
+  // the caret returns to its place.
+  const focusOpened = useEffectEvent((): void => {
+    if (!busy && fieldRef.current !== null) {
+      focusParagraph(fieldRef.current, caretRef.current ?? draft.length);
+    }
+  });
+  useEffect(() => {
+    focusOpened();
+  }, []);
 
   function input(event: SyntheticEvent<HTMLDivElement>): void {
     if (composingRef.current === false) {
@@ -201,7 +217,9 @@ function ParagraphField({
     onText(readProse(field));
   }
   function rememberCaret(event: SyntheticEvent<HTMLDivElement>): void {
-    onCaret(paragraphCaret(event.currentTarget));
+    const offset = paragraphCaret(event.currentTarget);
+    caretRef.current = offset;
+    onCaret(offset);
   }
   const activateCitation = useEffectEvent((event: MouseEvent): void => {
     if (event.target instanceof Element) {

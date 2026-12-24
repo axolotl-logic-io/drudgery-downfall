@@ -32,7 +32,7 @@ function RunningTimeLeft({
       )}
       variant="link"
       icon="hourglass"
-      className="me-(--header-gutter) self-end tabular-nums"
+      className="me-header-gutter self-end tabular-nums"
       onClick={showTimer}
     >
       {left}

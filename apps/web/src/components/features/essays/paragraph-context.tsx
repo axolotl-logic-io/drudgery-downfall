@@ -56,7 +56,13 @@ function ContextSheet({
       title={COPY.contextTitle}
       closeLabel={COPY.close}
       trigger={
-        <Button size="sm" variant="secondary" disabled={busy} icon="sidebar">
+        <Button
+          size="sm"
+          docked={true}
+          variant="secondary"
+          disabled={busy}
+          icon="sidebar"
+        >
           {COPY.context}
         </Button>
       }
@@ -91,7 +97,7 @@ function ContextParagraph({
   function select(): void {
     onOpen(paragraph);
   }
-  const section = paragraph.section ?? COPY.root;
+  const section = paragraph.section ?? COPY.noSection;
   const label =
     position === undefined ? section : COPY.contextSection(position, section);
   return (

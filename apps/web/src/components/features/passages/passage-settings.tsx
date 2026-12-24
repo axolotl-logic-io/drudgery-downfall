@@ -28,7 +28,6 @@ import type { Settings } from "@/components/features/passages/passage-settings-c
 import { PassageSettingsRemove } from "@/components/features/passages/passage-settings-remove.tsx";
 import { PassageSchedules } from "@/components/features/schedules/passage-schedules.tsx";
 import { CheckableFields } from "@/components/features/zotero/checkable-fields.tsx";
-import { PASSAGE_WORD_MAX } from "@/constants/features/passages/passages.ts";
 import { ESSAY_COPY } from "@/copy/features/essays/essay.ts";
 import { PASSAGES_COPY } from "@/copy/features/passages/passages.ts";
 import { ZOTERO_COPY } from "@/copy/features/zotero/zotero.ts";
@@ -38,6 +37,7 @@ import {
 } from "@/domain/features/passages/passage.ts";
 import { GRIMOIRE_ID, type GrimoireId } from "@/domain/shared/ids.ts";
 import { useFormAction } from "@/hooks/shared/use-form-action.ts";
+import { useNextFocus } from "@/hooks/shared/use-next-focus.ts";
 import { useNotification } from "@/hooks/shared/use-notification.ts";
 import { grimoirePath } from "@/util/features/grimoires/grimoire-path.ts";
 
@@ -83,9 +83,13 @@ function SettingsForm({
 }): JSX.Element {
   const isEssay = "essay" in settings;
   const isZotero = "zotero" in settings;
+  const nameRef = useRef<HTMLInputElement>(null);
+  const focusNext = useNextFocus();
   const action: SaveSettings = isZotero
     ? saveZoteroPassageSettingsAction
     : savePassageSettings;
+  // Save is disabled while it runs, which drops its focus. A refused name
+  // takes focus, so its error, which describes the field, is read.
   async function save(
     _previous: FormState,
     sent: FormData,
@@ -93,6 +97,8 @@ function SettingsForm({
     const result: FormState = await action({}, sent);
     if (result.saved === true) {
       onSaved();
+    } else if (result.nameProblem !== undefined) {
+      focusNext(() => nameRef.current);
     }
     return result;
   }
@@ -119,7 +125,7 @@ function SettingsForm({
   let passageId: Passage["id"];
   let name: string;
   let nameLabel: string = PASSAGES_COPY.fields.name;
-  let nameHint: string | undefined;
+  let nameHint: string = PASSAGES_COPY.nameHint;
   let fields: ReactNode;
   if (isEssay) {
     ({ grimoireId, essayId: passageId } = settings.essay);
@@ -140,7 +146,8 @@ function SettingsForm({
     ({ grimoireId } = settings);
     const { zotero } = settings;
     ({ id: passageId, name } = zotero.passage);
-    ({ name: nameLabel, nameHint } = ZOTERO);
+    nameLabel = ZOTERO.name;
+    nameHint = `${ZOTERO.nameHint} ${nameHint}`;
     let { checkable } = zotero;
     if (state.draft !== undefined) {
       checkable = draftCheckable === "on";
@@ -179,12 +186,12 @@ function SettingsForm({
         <input name="grimoireId" type="hidden" value={grimoireId} />
         <input name="passageId" type="hidden" value={passageId} />
         <TextField
+          ref={nameRef}
           label={nameLabel}
           hint={nameHint}
           name="name"
           defaultValue={draftName ?? name}
           required={true}
-          maxLength={PASSAGE_WORD_MAX}
           error={state.nameProblem}
         />
         {fields}

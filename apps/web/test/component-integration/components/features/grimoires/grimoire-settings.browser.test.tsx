@@ -4,8 +4,12 @@ import { render } from "vitest-browser-react";
 import { changeGrimoireStatusAction } from "@/actions/features/grimoires/grimoire-actions.ts";
 import { renameGrimoireAction } from "@/actions/features/grimoires/rename-grimoire-action.ts";
 import { GrimoireSettings } from "@/components/features/grimoires/grimoire-settings.tsx";
+import { GRIMOIRE_NAME_MAX } from "@/constants/features/grimoires/grimoires.ts";
 import { GRIMOIRE_STATUS_COPY } from "@/copy/features/grimoires/grimoire-status.ts";
-import { GRIMOIRE_COPY } from "@/copy/features/grimoires/grimoires.ts";
+import {
+  GRIMOIRE_COPY,
+  GRIMOIRES_COPY,
+} from "@/copy/features/grimoires/grimoires.ts";
 import { PASSAGES_COPY } from "@/copy/features/passages/passages.ts";
 import { holdAction } from "../../../../support/hold-action-test-kit.ts";
 import { named } from "../../../../support/stable/named.ts";
@@ -48,17 +52,61 @@ describe("renaming a grimoire", () => {
     expect(sent?.get("name")).toBe("Fox den");
   });
 
+  test("a name over the limit stays in the field, which says how to fix it", async () => {
+    vi.mocked(renameGrimoireAction).mockReset();
+    const long = "f".repeat(GRIMOIRE_NAME_MAX + 1);
+    await render(<GrimoireSettings grimoire={FOX_GRIMOIRE} />);
+    await settings().click();
+
+    await expect
+      .element(field())
+      .toHaveAccessibleDescription(GRIMOIRES_COPY.nameHint);
+
+    await field().fill(long);
+    await page.getByRole(...named("button", GRIMOIRE_COPY.saveTitle)).click();
+
+    await expect
+      .element(field())
+      .toHaveAccessibleDescription(
+        `${GRIMOIRES_COPY.nameHint} ${GRIMOIRES_COPY.nameTooLong(GRIMOIRE_NAME_MAX)}`,
+      );
+    await expect.element(field()).toBeInvalid();
+    await expect.element(field()).toHaveValue(long);
+    await expect.element(field()).toHaveFocus();
+    expect(renameGrimoireAction).not.toHaveBeenCalled();
+  });
+
+  test("returns focus to a name that the server refuses", {
+    tags: ["keyboard-focus"],
+  }, async () => {
+    const refusal = GRIMOIRES_COPY.nameTooLong(GRIMOIRE_NAME_MAX);
+    const renaming = holdAction(vi.mocked(renameGrimoireAction));
+    await render(<GrimoireSettings grimoire={FOX_GRIMOIRE} />);
+    await settings().click();
+    await field().fill("Fox den");
+    await page.getByRole(...named("button", GRIMOIRE_COPY.saveTitle)).click();
+    await renaming.called;
+    renaming.answer({ kind: "invalid", message: refusal });
+
+    await expect
+      .element(field())
+      .toHaveAccessibleDescription(`${GRIMOIRES_COPY.nameHint} ${refusal}`);
+    await expect.element(field()).toHaveFocus();
+    await expect.element(field()).toHaveValue("Fox den");
+  });
+
   test("keeps the draft when the request gets no answer", async () => {
     vi.mocked(renameGrimoireAction).mockRejectedValueOnce(DROPPED);
     await render(<GrimoireSettings grimoire={FOX_GRIMOIRE} />);
     await settings().click();
     await field().fill("Fox den");
-    await userEvent.keyboard("{Enter}");
+    await page.getByRole(...named("button", GRIMOIRE_COPY.saveTitle)).click();
 
     await expect
       .element(page.getByText(PASSAGES_COPY.saveFailed))
       .toBeVisible();
     await expect.element(field()).toHaveValue("Fox den");
+    await expect.element(field()).toHaveFocus();
   });
 });
 
@@ -105,6 +153,28 @@ describe("deleting and restoring a grimoire", () => {
     deleting.answer({ kind: "saved" });
 
     await expect.element(field()).not.toBeInTheDocument();
+  });
+
+  test("a refused deletion keeps focus on its button", {
+    tags: ["keyboard-focus"],
+  }, async () => {
+    const deleting = holdAction(vi.mocked(changeGrimoireStatusAction));
+    await render(<GrimoireSettings grimoire={FOX_GRIMOIRE} />);
+    await settings().click();
+    const button = page.getByRole(
+      ...named("button", GRIMOIRE_STATUS_COPY.delete),
+    );
+    await button.click();
+    await deleting.called;
+
+    await expect.element(button).toHaveAttribute("aria-busy", "true");
+
+    deleting.answer({ kind: "problem", text: GRIMOIRE_STATUS_COPY.failed });
+
+    await expect
+      .element(page.getByRole("alert"))
+      .toHaveTextContent(GRIMOIRE_STATUS_COPY.failed);
+    await expect.element(button).toHaveFocus();
   });
 
   test("says so when deleting gets no answer", async () => {

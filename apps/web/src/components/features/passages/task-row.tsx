@@ -27,6 +27,7 @@ import type { Passage } from "@/domain/features/passages/passage.ts";
 import type { Task, TaskChange } from "@/domain/features/passages/task.ts";
 import type { TaskMove } from "@/hooks/features/passages/use-task-move.ts";
 import type { TallyOf } from "@/hooks/features/tallies/use-tally-cards.ts";
+import { useFocusReturn } from "@/hooks/shared/use-focus-return.ts";
 
 interface TaskActionsProps {
   readonly task: Task;
@@ -49,6 +50,7 @@ function TaskActions({
   const [splitDraft, setSplitDraft] = useState(0);
   const moreRef = useRef<HTMLButtonElement>(null);
   const focusTakenRef = useRef(false);
+  const returnFocusTo = useFocusReturn(!busy);
   function startSplitting(): void {
     setSplitDraft((draft) => draft + 1);
     setSplitting(true);
@@ -76,7 +78,9 @@ function TaskActions({
     focusTakenRef.current = true;
     onOpenMove(task, moreRef.current);
   }
+  // A refused removal leaves the task, and its button takes focus back.
   function removeTask(): void {
+    returnFocusTo(moreRef);
     reportAsyncEventFailure(onSave({ kind: "remove", id }));
   }
   const split = useCallback(
@@ -175,15 +179,11 @@ function TaskRow({
     );
   }
   const isCard = layout === "cards";
-  const columns = hasCheckbox
-    ? "grid-cols-control-row max-task-actions:grid-cols-row-leading"
-    : "grid-cols-row-actions max-task-actions:grid-cols-1";
   return (
     <ReorderableItem
       id={id}
       className={mergeClasses(
-        "relative grid min-w-0 items-start rounded-control hover:bg-field/60 focus-within:bg-field/60",
-        columns,
+        "relative grid min-w-0 grid-cols-control-row items-start rounded-control hover:bg-field/60 focus-within:bg-field/60",
         isCard &&
           "border border-line-soft bg-surface px-3 pb-3 hover:bg-surface focus-within:bg-surface",
       )}
@@ -203,7 +203,7 @@ function TaskRow({
         data-completed={hasCheckbox && checkedOff}
         className={mergeClasses(
           "min-w-0 whitespace-pre-wrap",
-          hasCheckbox && "max-task-actions:font-semibold",
+          !hasCheckbox && "col-span-2",
           isCard && "font-semibold",
         )}
         aria-label={TASK_EDIT_COPY.edit(PASSAGES_COPY.editTask, text)}
@@ -213,7 +213,7 @@ function TaskRow({
       >
         {words}
       </Button>
-      <span className="flex items-center max-task-actions:col-start-1 max-task-actions:-col-end-1 max-task-actions:justify-end">
+      <span className="flex items-center">
         <RepeatBadge task={task} />
         <ReorderHandle id={id} text={text} disabled={busy} />
         <TaskActions
@@ -227,7 +227,7 @@ function TaskRow({
       {card !== undefined && (
         <span
           className={mergeClasses(
-            "col-start-1 -col-end-1 min-w-0 max-task-actions:-col-end-1",
+            "col-start-1 -col-end-1 min-w-0",
             !isCard && "-mt-1.5 pb-2.5",
           )}
         >

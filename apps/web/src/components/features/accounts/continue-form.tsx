@@ -7,7 +7,6 @@ import { TextField } from "@/components/base/field.tsx";
 import { Alert } from "@/components/base/form-message.tsx";
 import { Stack } from "@/components/base/stack.tsx";
 import { TimeZoneField } from "@/components/features/accounts/time-zone-field.tsx";
-import { USER_NAME_MAX } from "@/constants/features/accounts/accounts.ts";
 import { SIGN_IN_DESTINATION_PARAMETER } from "@/constants/shared/routes.ts";
 import { ACCOUNT_COPY } from "@/copy/features/accounts/account.ts";
 import { LINK_PAGE_COPY } from "@/copy/features/accounts/login.ts";
@@ -76,12 +75,12 @@ function ContinueForm({
         <TextField
           ref={nameRef}
           label={ACCOUNT_COPY.nameLabel}
+          hint={ACCOUNT_COPY.nameLimit}
           name="name"
           value={name}
           onChange={changeName}
           autoComplete="name"
           required={true}
-          maxLength={USER_NAME_MAX}
           error={error}
         />
       )}
