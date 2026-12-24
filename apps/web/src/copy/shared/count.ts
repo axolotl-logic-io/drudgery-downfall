@@ -17,10 +17,15 @@ function formatQuantity(
   return `${formatCount(count)} ${plural}`;
 }
 
+// What a field says about the longest text it takes.
+function characterLimit(max: number): string {
+  return `Up to ${formatCount(max)} characters.`;
+}
+
 const AMOUNT = new Intl.NumberFormat("en", { maximumFractionDigits: 3 });
 
 function formatAmount(amount: number): string {
   return AMOUNT.format(amount);
 }
 
-export { formatAmount, formatCount, formatQuantity };
+export { characterLimit, formatAmount, formatCount, formatQuantity };

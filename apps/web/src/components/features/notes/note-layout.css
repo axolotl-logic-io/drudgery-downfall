@@ -1,0 +1,7 @@
+/* The dot between the parts of a note's details. */
+@utility note-separator {
+  display: inline-block;
+  margin-inline-end: --spacing(1.5);
+  text-decoration-line: none;
+  content: "·";
+}

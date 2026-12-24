@@ -1,6 +1,5 @@
 "use client";
 
-import { unstable_rethrow } from "next/navigation";
 import {
   type JSX,
   type SubmitEvent,
@@ -16,19 +15,24 @@ import {
   DialogActions,
   DialogCancel,
 } from "@/components/base/dialog-actions.tsx";
-import { TextAreaField, TextField } from "@/components/base/field.tsx";
+import { TextAreaField } from "@/components/base/field.tsx";
 import { FormDialog } from "@/components/base/form-dialog.tsx";
 import { Alert } from "@/components/base/form-message.tsx";
 import { Stack } from "@/components/base/stack.tsx";
+import { GrimoireNameField } from "@/components/features/grimoires/grimoire-name-field.tsx";
 import {
-  GRIMOIRE_NAME_MAX,
-  STARTING_CONTEXT_MAX,
-} from "@/constants/features/grimoires/grimoires.ts";
+  grimoireNameInput,
+  refuseGrimoireName,
+} from "@/components/features/grimoires/grimoire-name-input.ts";
+import {
+  focusStarted,
+  isHandledByNext,
+} from "@/components/features/passages/arrival-note.ts";
+import { STARTING_CONTEXT_MAX } from "@/constants/features/grimoires/grimoires.ts";
 import {
   GRIMOIRES_COPY,
   NEW_GRIMOIRE_COPY,
 } from "@/copy/features/grimoires/grimoires.ts";
-import { GRIMOIRE_NAME } from "@/domain/features/grimoires/grimoire-name.ts";
 import type { StartGrimoireProblem } from "@/domain/features/grimoires/start-grimoire.ts";
 
 // What the user entered in the dialog.
@@ -43,27 +47,12 @@ const FAILED: StartGrimoireProblem = {
 };
 const NOTHING_ENTERED: Entered = { name: "", motivation: "" };
 
-// Whether the action's error is Next's own answer, such as the redirect that
-// opens the started grimoire, which the router has already followed.
-function isAnsweredByNext(error: unknown): boolean {
-  try {
-    unstable_rethrow(error);
-  } catch {
-    return true;
-  }
-  return false;
-}
-
 function enteredIn(form: HTMLFormElement): Entered {
   const data = new FormData(form);
   return {
     name: String(data.get("name") ?? ""),
     motivation: String(data.get("motivation") ?? ""),
   };
-}
-
-function nameField(container: HTMLElement): HTMLElement | null {
-  return container.querySelector("input");
 }
 
 // Starting a grimoire closes the dialog until the server opens the grimoire.
@@ -90,17 +79,12 @@ function NewGrimoire(): JSX.Element {
   }
   const start = useCallback((event: SubmitEvent<HTMLFormElement>): void => {
     event.preventDefault();
-    const details = enteredIn(event.currentTarget);
-    const name = GRIMOIRE_NAME.safeParse(details.name);
-    if (!name.success) {
-      setProblem({
-        kind: "problem",
-        text: GRIMOIRES_COPY.nameProblem(name.error.issues[0]?.message),
-        field: "name",
-      });
-      nameField(event.currentTarget)?.focus();
+    const refusedName = refuseGrimoireName(event.currentTarget);
+    if (refusedName !== undefined) {
+      setProblem({ kind: "problem", text: refusedName, field: "name" });
       return;
     }
+    const details = enteredIn(event.currentTarget);
     const submissionId = submissionRef.current ?? crypto.randomUUID();
     submissionRef.current = submissionId;
     setOpen(false);
@@ -108,9 +92,12 @@ function NewGrimoire(): JSX.Element {
     startGrimoire(async () => {
       let refusal: StartGrimoireProblem | undefined = FAILED;
       try {
-        refusal = await startGrimoireAction({ ...details, submissionId });
+        refusal = await focusStarted(() =>
+          startGrimoireAction({ ...details, submissionId }),
+        );
       } catch (error) {
-        if (isAnsweredByNext(error)) {
+        // The router has already followed the redirect to the grimoire.
+        if (isHandledByNext(error)) {
           refusal = undefined;
         }
       }
@@ -133,7 +120,7 @@ function NewGrimoire(): JSX.Element {
       closeLabel={NEW_GRIMOIRE_COPY.close}
       open={open}
       onOpenChange={changeOpen}
-      initialFocus={nameField}
+      initialFocus={grimoireNameInput}
       trigger={
         <Button
           busy={starting}
@@ -148,13 +135,11 @@ function NewGrimoire(): JSX.Element {
       }
     >
       <Stack as="form" gap={4} noValidate={true} onSubmit={start}>
-        <TextField
+        <GrimoireNameField
           autoComplete="off"
           defaultValue={entered.name}
           error={problem?.field === "name" ? problem.text : undefined}
           label={NEW_GRIMOIRE_COPY.nameLabel}
-          maxLength={GRIMOIRE_NAME_MAX}
-          name="name"
           required={true}
         />
         <TextAreaField

@@ -9,7 +9,11 @@ import { PASSAGE_WORD_MAX } from "@/constants/features/passages/passages.ts";
 import { GRIMOIRE_OVERVIEW_COPY } from "@/copy/features/grimoires/grimoire-overview.ts";
 import { PASSAGES_COPY } from "@/copy/features/passages/passages.ts";
 import { ZOTERO_COPY } from "@/copy/features/zotero/zotero.ts";
-import { formatCount, formatQuantity } from "@/copy/shared/count.ts";
+import {
+  characterLimit,
+  formatCount,
+  formatQuantity,
+} from "@/copy/shared/count.ts";
 
 const PARAGRAPH = "+ Paragraph";
 const SECTION = "+ Section";
@@ -87,6 +91,7 @@ const ESSAY_COPY = Object.freeze({
   dock: "Essay actions",
   addSection: "Add section",
   sectionName: "Section name",
+  sectionNameHint: characterLimit(PASSAGE_WORD_MAX),
   // Words the message of an issue from PASSAGE_WORD.
   sectionNameProblem: (problem: string | undefined): string => {
     if (problem === "multiLine") {
@@ -169,7 +174,7 @@ const ESSAY_COPY = Object.freeze({
   down: "Move down",
   moveTo: "Move to section",
   destination: "Destination",
-  root: "Essay root",
+  noSection: "No section",
   rename: "Rename",
   insertAfter: "Insert paragraph after",
   insertParagraphInside: "Insert paragraph inside",

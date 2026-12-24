@@ -102,9 +102,10 @@ function AppearanceChoices({
             <span
               aria-hidden="true"
               className={mergeClasses(
-                "theme-swatch relative block h-16 w-full transform-gpu rounded-control bg-(image:--page-decoration) bg-background bg-cover image-quality before:inset-swatch-ornament before:hidden before:mask-(--orn-swatch) after:inset-swatch-ornament after:hidden after:mask-(--orn-swatch-accent) supports-[mask:none]:before:block supports-[mask:none]:after:block",
+                "relative block h-16 w-full transform-gpu rounded-control bg-(image:--page-decoration) bg-background bg-cover before:inset-1 before:hidden before:mask-(--orn-swatch) after:inset-1 after:hidden after:mask-(--orn-swatch-accent) supports-[mask:none]:before:block supports-[mask:none]:after:block",
                 ORNAMENT_MASK,
               )}
+              data-theme-swatch=""
               {...attributes}
             />
             <span

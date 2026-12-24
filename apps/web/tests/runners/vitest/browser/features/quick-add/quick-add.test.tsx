@@ -108,6 +108,9 @@ describe("the Quick Add dialog", () => {
       await expect.element(grimoire).toHaveValue(FOX_GRIMOIRE.name);
 
       const text = quickAdd.text();
+
+      await expect.element(text).toHaveFocus();
+
       await quickAdd.submitButton().click();
 
       await expect
@@ -230,7 +233,25 @@ describe("the Quick Add dialog", () => {
       await expect
         .element(quickAdd.dialog().getByRole("alert"))
         .toHaveTextContent(QUICK_ADD_COPY.loadFailed);
+      await expect.element(quickAdd.closeButton()).toHaveFocus();
     });
+
+    test.for([
+      { missing: "grimoires", grimoires: [] },
+      {
+        missing: "passages",
+        grimoires: [{ ...OTHER_GRIMOIRE, passages: [] }],
+      },
+    ])(
+      "focus starts on Close when there are no $missing to add to",
+      async ({ grimoires }) => {
+        await openQuickAdd({
+          loadAction: () => Promise.resolve({ kind: "saved", grimoires }),
+        });
+
+        await expect.element(quickAdd.closeButton()).toHaveFocus();
+      },
+    );
 
     test("the dialog stays open until its save is answered", async () => {
       const reply = Promise.withResolvers<QuickAddResult>();
@@ -238,7 +259,7 @@ describe("the Quick Add dialog", () => {
       const dialog = quickAdd.dialog();
       await quickAdd.text().fill("Glaze the blue bowl");
       await quickAdd.submitButton().click();
-      const close = dialog.getByRole(...named("button", QUICK_ADD_COPY.close));
+      const close = quickAdd.closeButton();
 
       await expect.element(close).toBeDisabled();
 

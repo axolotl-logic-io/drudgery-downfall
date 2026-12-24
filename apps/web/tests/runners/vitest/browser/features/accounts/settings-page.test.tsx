@@ -84,4 +84,24 @@ describe("the Settings page", () => {
 
     expect(form?.get("timeZone")).toBe("Europe/Lisbon");
   });
+
+  test("a time zone saved by its old name shows and saves by its current one", async () => {
+    signInAs({ ...SIGNED_IN_USER, timeZone: "Asia/Calcutta" });
+    setTimeZoneAction.mockResolvedValue({ kind: "saved" });
+    await render(inPageFrame(await SettingsPage()));
+
+    await expect
+      .element(page.getByRole(...named("combobox", ACCOUNT_COPY.timeZoneLabel)))
+      .toHaveValue("Asia/Kolkata");
+
+    await page.getByRole(...named("button", ACCOUNT_COPY.saveTimeZone)).click();
+
+    await expect
+      .element(page.getByText(ACCOUNT_COPY.timeZoneSaved))
+      .toBeVisible();
+
+    const [, form] = setTimeZoneAction.mock.calls[0] ?? [];
+
+    expect(form?.get("timeZone")).toBe("Asia/Kolkata");
+  });
 });

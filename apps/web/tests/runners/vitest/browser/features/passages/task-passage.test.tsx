@@ -8,10 +8,12 @@ import { TASK_LINE_MAX } from "@/constants/features/passages/passages.ts";
 import { GRIMOIRE_OVERVIEW_COPY } from "@/copy/features/grimoires/grimoire-overview.ts";
 import { PASSAGE_PAGE_COPY } from "@/copy/features/passages/passage-page.ts";
 import { PASSAGES_COPY } from "@/copy/features/passages/passages.ts";
+import { TASK_EDIT_COPY } from "@/copy/features/passages/task-edit.ts";
 import { REORDER_COPY } from "@/copy/shared/reorder.ts";
 import { SITE_COPY } from "@/copy/shared/site.ts";
 import type { Passage } from "@/domain/features/passages/passage.ts";
 import type { Task } from "@/domain/features/passages/task.ts";
+import { NARROWEST_VIEWPORT } from "../../../../../shared/sideways-scroll-test-kit.ts";
 import { containing, named } from "../../../../../shared/stable/named.ts";
 import {
   sampleGrimoireId,
@@ -20,7 +22,12 @@ import {
 } from "../../../shared/id-test-kit.ts";
 import { savedWithHistory } from "../../../shared/saved-passage-change-test-kit.ts";
 import { holdAction } from "../../shared/hold-action-test-kit.ts";
-import { tabForward } from "../../shared/stable/browser.ts";
+import { inPageFrame } from "../../shared/page-frame-test-kit.tsx";
+import { boxOf, setViewport, tabForward } from "../../shared/stable/browser.ts";
+import {
+  measureTargets,
+  smallTargets,
+} from "../../shared/touch-targets-test-kit.ts";
 
 const GRIMOIRE_ID = sampleGrimoireId();
 const TASKS: Passage = {
@@ -254,5 +261,29 @@ describe("a passage's page", () => {
       .toHaveTextContent(GRIMOIRE_OVERVIEW_COPY.adder.already(DENTIST, false));
     await expect.element(addBox()).toHaveValue(DENTIST);
     expect(changeTaskAction).not.toHaveBeenCalled();
+  });
+
+  test("a task's handle and menu stay beside its text on the narrowest phone", async () => {
+    await setViewport(NARROWEST_VIEWPORT);
+    const text = "Pneumonoultramicroscopicsilicovolcanoconiosis";
+    await render(
+      inPageFrame(shownPassage([task(text, 1, { recurring: true })])),
+    );
+    const words = await boxOf(
+      page.getByRole(
+        ...named("button", TASK_EDIT_COPY.edit(PASSAGES_COPY.editTask, text)),
+      ),
+    );
+    const handle = await boxOf(
+      page.getByRole(...named("button", REORDER_COPY.reorder(text))),
+    );
+    const menu = await boxOf(
+      page.getByRole(...named("button", PASSAGES_COPY.actions(text))),
+    );
+
+    expect(handle.left).toBeGreaterThanOrEqual(words.right);
+    expect(menu.left).toBeGreaterThanOrEqual(handle.right);
+    expect(menu.top).toBe(words.top);
+    expect(smallTargets(await measureTargets())).toStrictEqual([]);
   });
 });

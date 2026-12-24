@@ -32,6 +32,7 @@ function ParagraphDock({
     <EssayDock label={COPY.paragraphDock} paragraph={true}>
       <Button
         size="sm"
+        docked={true}
         variant="secondary"
         disabled={busy || previous === undefined}
         onClick={onMovePrevious}
@@ -46,11 +47,18 @@ function ParagraphDock({
         onOpenChange={setContextOpen}
         onChoose={selectContext}
       />
-      <Button size="sm" disabled={busy} onClick={onOpenPicker} icon="sparkle">
+      <Button
+        size="sm"
+        docked={true}
+        disabled={busy}
+        onClick={onOpenPicker}
+        icon="sparkle"
+      >
         {COPY.cite}
       </Button>
       <Button
         size="sm"
+        docked={true}
         variant="secondary"
         disabled={busy || next === undefined}
         onClick={onMoveNext}

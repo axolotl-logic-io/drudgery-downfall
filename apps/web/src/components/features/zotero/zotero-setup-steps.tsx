@@ -37,7 +37,7 @@ function SetupStep({
       data-state={state}
     >
       <span
-        className="relative grid size-5.5 place-items-center rounded-full border border-line bg-field font-heading text-xs font-semibold group-data-[state=done]/setup-step:border-primary group-data-[state=done]/setup-step:bg-primary group-data-[state=done]/setup-step:text-on-primary group-data-[state=now]/setup-step:border-(--rubric) group-data-[state=now]/setup-step:bg-(--rubric) group-data-[state=now]/setup-step:text-field"
+        className="relative grid size-5.5 place-items-center rounded-full border border-line bg-field font-heading text-xs font-semibold group-data-[state=done]/setup-step:border-primary group-data-[state=done]/setup-step:bg-primary group-data-[state=done]/setup-step:text-on-primary group-data-[state=now]/setup-step:border-rubric group-data-[state=now]/setup-step:bg-rubric group-data-[state=now]/setup-step:text-field"
         aria-hidden="true"
       >
         {mark}

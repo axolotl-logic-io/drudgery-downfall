@@ -257,7 +257,7 @@ function SidePanel({
           data-side-panel-body=""
         >
           <div
-            className="sticky top-0 z-(--z-sticky-control) -mx-(--header-gutter) flex min-h-panel-tab-height items-center gap-4 border-b border-line bg-side-panel-surface px-header-gutter"
+            className="sticky top-0 z-(--z-sticky-control) -mx-header-gutter flex min-h-panel-tab-height items-center gap-4 border-b border-line bg-side-panel-surface px-header-gutter"
             data-side-panel-heading=""
           >
             <label

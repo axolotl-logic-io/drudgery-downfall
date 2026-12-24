@@ -135,6 +135,8 @@ describe("requests to Zotero that get no answer", () => {
       .getByRole(...named("button", SETUP.disconnectConfirm.confirm))
       .click();
 
+    // The message stays after the confirmation that it came from has closed.
+    await expect.element(page.getByRole("alertdialog")).not.toBeInTheDocument();
     await expect
       .element(page.getByText(PASSAGES_COPY.saveFailed))
       .toBeVisible();

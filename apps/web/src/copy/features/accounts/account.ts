@@ -1,12 +1,13 @@
 import { USER_NAME_MAX } from "@/constants/features/accounts/accounts.ts";
-import { formatCount } from "@/copy/shared/count.ts";
+import { characterLimit, formatCount } from "@/copy/shared/count.ts";
 import type { UserNameCheck } from "@/domain/features/accounts/user-name.ts";
 
 // The name form in Profile, the time zone field at sign-up and in Settings,
 // and the security forms in Settings.
 const ACCOUNT_COPY = {
   nameLabel: "Name",
-  nameHint: "People in grimoires you share see your name in Members.",
+  nameLimit: characterLimit(USER_NAME_MAX),
+  nameHint: `People in grimoires you share see your name in Members. ${characterLimit(USER_NAME_MAX)}`,
   saveName: "Save",
   rename: "Rename",
   nameRequired: "Enter your name.",

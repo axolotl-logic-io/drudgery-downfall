@@ -45,7 +45,7 @@ function SectionHeading({
 }): JSX.Element {
   return (
     <div className="flex items-center justify-between gap-2">
-      <Heading className="wrap-anywhere">{section ?? COPY.root}</Heading>
+      <Heading className="wrap-anywhere">{section ?? COPY.noSection}</Heading>
       {current !== undefined && (
         <Button
           ref={moveRef}

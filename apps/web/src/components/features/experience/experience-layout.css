@@ -1,0 +1,11 @@
+@theme inline {
+  --tracking-circle-title: 0.2em;
+  --grid-template-columns-event: auto 1fr auto;
+  --grid-template-columns-event-tiles: repeat(auto-fill, minmax(15rem, 1fr));
+}
+
+@utility circle-number {
+  @supports (text-box: trim-both cap alphabetic) {
+    text-box: trim-both cap alphabetic;
+  }
+}

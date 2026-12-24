@@ -16,11 +16,14 @@ import {
   DialogActions,
   DialogCancel,
 } from "@/components/base/dialog-actions.tsx";
-import { TextField } from "@/components/base/field.tsx";
 import { FormDialog } from "@/components/base/form-dialog.tsx";
 import { Alert } from "@/components/base/form-message.tsx";
 import { Stack } from "@/components/base/stack.tsx";
-import { GRIMOIRE_NAME_MAX } from "@/constants/features/grimoires/grimoires.ts";
+import { GrimoireNameField } from "@/components/features/grimoires/grimoire-name-field.tsx";
+import {
+  grimoireNameInput,
+  refuseGrimoireName,
+} from "@/components/features/grimoires/grimoire-name-input.ts";
 import { GRIMOIRE_STATUS_COPY } from "@/copy/features/grimoires/grimoire-status.ts";
 import { GRIMOIRE_COPY } from "@/copy/features/grimoires/grimoires.ts";
 import { PASSAGES_COPY } from "@/copy/features/passages/passages.ts";
@@ -48,7 +51,8 @@ const STATUS_CONTROL = {
 } as const;
 
 // Deletes or restores the grimoire. The dialog's Delete shows its problem here;
-// Restore, which is on the page, reports it in a notification.
+// Restore, which is on the page, reports it in a notification. The button keeps
+// focus while it is busy, for the user to try again.
 function GrimoireStatusButton({
   status,
   busy,
@@ -69,6 +73,7 @@ function GrimoireStatusButton({
         variant={variant}
         tone={tone}
         busy={busy}
+        aria-disabled={busy}
         disabled={disabled}
         onClick={onChange}
       >
@@ -108,31 +113,51 @@ function GrimoireSettings({
     }
     setEditing(shouldOpen);
   }
+  async function rename(
+    form: FormData,
+    field: HTMLInputElement | null,
+  ): Promise<void> {
+    const isSaved = await request(async (): Promise<ActionResult> => {
+      const result = await renameGrimoireAction(IDLE, form);
+      if (result.kind === "invalid") {
+        return { kind: "problem", text: result.message };
+      }
+      notify(GRIMOIRE_COPY.titleSaved);
+      setEditing(false);
+      return { kind: "saved" };
+    });
+    // The field shows the problem. The busy Save button lost its focus.
+    if (!isSaved) {
+      field?.focus();
+    }
+  }
   function saveTitle(event: SubmitEvent<HTMLFormElement>): void {
     event.preventDefault();
     if (pending) {
       return;
     }
-    const form = new FormData(event.currentTarget);
+    const refusedName = refuseGrimoireName(event.currentTarget);
+    if (refusedName !== undefined) {
+      setProblem(refusedName);
+      return;
+    }
     reportAsyncEventFailure(
-      request(async (): Promise<ActionResult> => {
-        const result = await renameGrimoireAction(IDLE, form);
-        if (result.kind === "invalid") {
-          return { kind: "problem", text: result.message };
-        }
-        notify(GRIMOIRE_COPY.titleSaved);
-        setEditing(false);
-        return { kind: "saved" };
-      }),
+      rename(
+        new FormData(event.currentTarget),
+        grimoireNameInput(event.currentTarget),
+      ),
     );
   }
   const selectTitle = useCallback((popup: HTMLDivElement): boolean => {
-    const field = popup.querySelector<HTMLInputElement>("[name=name]");
+    const field = grimoireNameInput(popup);
     field?.focus();
     field?.select();
     return field === null;
   }, []);
   function changeStatus(next: GrimoireStatus): void {
+    if (pending) {
+      return;
+    }
     reportAsyncEventFailure(
       requestStatus(async (): Promise<ActionResult> => {
         const result = await changeGrimoireStatusAction({
@@ -164,7 +189,7 @@ function GrimoireSettings({
         <GrimoireStatusButton
           status="active"
           busy={changingStatus}
-          disabled={pending}
+          disabled={renaming}
           onChange={restore}
         />
       )}
@@ -187,11 +212,9 @@ function GrimoireSettings({
       >
         <form className="grid gap-3" noValidate={true} onSubmit={saveTitle}>
           <input type="hidden" name="grimoireId" value={id} />
-          <TextField
+          <GrimoireNameField
             label={GRIMOIRE_COPY.titleLabel}
-            name="name"
             defaultValue={name}
-            maxLength={GRIMOIRE_NAME_MAX}
             error={problem}
             readOnly={pending}
           />
@@ -208,7 +231,7 @@ function GrimoireSettings({
           <GrimoireStatusButton
             status="deleted"
             busy={changingStatus}
-            disabled={pending}
+            disabled={renaming}
             problem={statusProblem}
             onChange={deleteGrimoire}
           />

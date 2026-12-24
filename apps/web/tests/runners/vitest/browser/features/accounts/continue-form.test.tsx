@@ -9,12 +9,16 @@ import {
   localTimeZone,
   timeZoneChoices,
 } from "@/components/features/accounts/time-zone.ts";
-import { DEFAULT_TIME_ZONE } from "@/constants/features/accounts/accounts.ts";
+import {
+  DEFAULT_TIME_ZONE,
+  USER_NAME_MAX,
+} from "@/constants/features/accounts/accounts.ts";
 import { ACCOUNT_COPY } from "@/copy/features/accounts/account.ts";
 import { LINK_PAGE_COPY } from "@/copy/features/accounts/login.ts";
 import type { FormState } from "@/domain/shared/form-state.ts";
 import { named } from "../../../../../shared/stable/named.ts";
 import { holdAction } from "../../shared/hold-action-test-kit.ts";
+import { retype } from "../../shared/stable/browser.ts";
 import { chooseOption } from "../../shared/stable/combobox.browser.ts";
 import { continueSignInAction } from "./account-actions-test-kit.ts";
 
@@ -62,21 +66,28 @@ describe("the form that continues from a link", () => {
     sent.answer({ kind: "idle" });
   });
 
-  test("a refused name takes focus, with its problem on the field", async () => {
+  test("a name over the limit stays in the field, which says how to fix it", async () => {
+    const long = "f".repeat(USER_NAME_MAX + 1);
     continueSignInAction.mockResolvedValueOnce({
       kind: "invalid",
-      message: ACCOUNT_COPY.nameProblems.braces,
+      message: ACCOUNT_COPY.nameProblems["too-long"],
     });
     await render(signUpForm());
     const name = page.getByRole(...named("textbox", ACCOUNT_COPY.nameLabel));
-    await name.fill("{Mabel}");
+
+    await expect
+      .element(name)
+      .toHaveAccessibleDescription(ACCOUNT_COPY.nameLimit);
+    await retype(name, long);
     await page.getByRole(...named("button", LINK_PAGE_COPY.continue)).click();
 
     await expect.element(name).toHaveFocus();
     await expect
       .element(name)
-      .toHaveAccessibleDescription(ACCOUNT_COPY.nameProblems.braces);
-    await expect.element(name).toHaveValue("{Mabel}");
+      .toHaveAccessibleDescription(
+        `${ACCOUNT_COPY.nameLimit} ${ACCOUNT_COPY.nameProblems["too-long"]}`,
+      );
+    await expect.element(name).toHaveValue(long);
   });
 
   test.for([

@@ -45,6 +45,11 @@ interface ExperienceGain extends Gain {
 }
 
 const GAIN_DISPLAY_MS = 2500;
+// The notice's messages stand apart by spacing alone, so each one also ends as
+// a sentence for a screen reader, which would run them together.
+const MESSAGE_END: JSX.Element = (
+  <span className="sr-only">{EXPERIENCE_COPY.messageEnd}</span>
+);
 const ExperienceContext = createContext<
   ((snapshot: ExperienceSnapshot | undefined) => void) | undefined
 >(undefined);
@@ -166,7 +171,7 @@ function ExperienceFeedback({
       {children}
       <div
         aria-label={EXPERIENCE_COPY.heading}
-        className="pointer-events-none fixed inset-x-1.5 top-trail-feedback z-(--z-notification) flex justify-end sm:inset-x-(--header-gutter) lg:grimoire-panel-open:end-grimoire-feedback"
+        className="pointer-events-none fixed inset-x-1.5 top-trail-feedback z-(--z-notification) flex justify-end sm:inset-x-header-gutter lg:grimoire-panel-open:end-grimoire-feedback"
         role="status"
       >
         {gain !== undefined && (
@@ -180,6 +185,7 @@ function ExperienceFeedback({
               <span className="flex items-start gap-0.5 text-experience sm:gap-2">
                 <Icon name="sparkle" size="banner" />
                 {EXPERIENCE_COPY.worth(gain.experience)}
+                {MESSAGE_END}
               </span>
             )}
             {gain.circle !== undefined && (
@@ -188,12 +194,14 @@ function ExperienceFeedback({
                   gain.circle,
                   titleOf(gain.circle),
                 )}
+                {MESSAGE_END}
               </span>
             )}
             {gain.healing > 0 && (
               <span className="flex items-start gap-0.5 text-heal sm:gap-2">
                 <Icon name="heart" size="banner" />
                 {EXPERIENCE_COPY.healthRestored(gain.healing)}
+                {MESSAGE_END}
               </span>
             )}
             {gain.damage.map(({ monster, amount }) => (
@@ -207,6 +215,7 @@ function ExperienceFeedback({
                   monster={monster}
                 />
                 {EXPERIENCE_COPY.damageDealt(amount)}
+                {MESSAGE_END}
               </span>
             ))}
             {gain.slain.map((monster) => (
@@ -216,6 +225,7 @@ function ExperienceFeedback({
               >
                 <MonsterArt variant="feedback" monster={monster} />
                 {EXPERIENCE_COPY.slew(monster.name)}
+                {MESSAGE_END}
               </span>
             ))}
           </FormStatus>

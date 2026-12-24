@@ -86,6 +86,7 @@ const THIS_FILE = "theme-tokens.test.tsx";
 // tokens and stylesheets read.
 const COLOR_TOKENS: readonly string[] = [
   ...colorTokens(),
+  "focus",
   "navigation-surface",
   "sidebar-surface",
   "action-fill",

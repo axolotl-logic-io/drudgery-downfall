@@ -64,7 +64,7 @@ function PassageTasks(props: PassageProps): JSX.Element {
     runOn,
     isCard,
     sectionRef,
-    addRef,
+    fallback,
   });
   function startAdding(): void {
     setTaskDialog({ kind: "add" });

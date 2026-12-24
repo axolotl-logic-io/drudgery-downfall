@@ -23,6 +23,7 @@ import {
 } from "../../shared/grimoire-overview-test-kit.ts";
 import { FOX_GRIMOIRE } from "../../shared/grimoire-samples.ts";
 import { holdAction } from "../../shared/hold-action-test-kit.ts";
+import { retype } from "../../shared/stable/browser.ts";
 import {
   openGrimoirePage,
   setUpGrimoirePage,
@@ -277,12 +278,8 @@ describe("grimoire Overview", () => {
       const back = dialog().getByRole(...named("button", dialogCopy.back));
       const cancel = dialog().getByRole(...named("button", dialogCopy.cancel));
       const close = dialog().getByRole(...named("button", dialogCopy.close));
-
-      await expect
-        .element(name)
-        .toHaveAttribute("maxlength", String(PASSAGE_WORD_MAX));
-
-      await name.fill("Words");
+      const long = "f".repeat(PASSAGE_WORD_MAX + 1);
+      await retype(name, long);
       await userEvent.keyboard("{Enter}");
       await saving.called;
 
@@ -294,14 +291,16 @@ describe("grimoire Overview", () => {
 
       await expect.element(name).toBeVisible();
 
-      const problem = PASSAGES_COPY.nameProblem("multiLine");
+      const problem = PASSAGES_COPY.nameProblem("tooLong");
       saving.answer({ nameProblem: problem });
 
       await expect
         .element(name)
-        .toHaveAccessibleDescription(expect.stringContaining(problem));
+        .toHaveAccessibleDescription(
+          `${dialogCopy.hints("tally")} ${PASSAGES_COPY.nameHint} ${problem}`,
+        );
       await expect.element(name).toHaveFocus();
-      await expect.element(name).toHaveValue("Words");
+      await expect.element(name).toHaveValue(long);
       await expect.element(back).toBeEnabled();
       await expect.element(close).toBeEnabled();
     });

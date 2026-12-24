@@ -23,7 +23,7 @@ const ERROR_ENTRY = "/(global-)?error[.]tsx$";
 const PATH_MODULE = "^src/util/features/.*-path[.]ts$";
 // Hooks, and the plain modules that only the browser can run.
 const BROWSER_CODE =
-  "^src/(hooks/|components/base/async-event[.]|components/features/(essays/paragraph-dom|passages/keep-focus|sounds/sound-effects)[.])";
+  "^src/(hooks/|components/base/async-event[.]|components/features/(essays/paragraph-dom|sounds/sound-effects)[.])";
 const FEATURE_READS = "^src/server/features/.*-reads[.]ts$";
 const STORAGE = "(^|node_modules/)(@types/)?(pg|drizzle-orm)(/|$)";
 const UI_FRAMEWORK = "(^|node_modules/)(@types/)?(react|react-dom|next)(/|$)";

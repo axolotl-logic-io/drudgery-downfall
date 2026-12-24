@@ -110,6 +110,13 @@ async function press(key: string): Promise<void> {
   await userEvent.keyboard(key);
 }
 
+// Replace a field's text by typing, as a user would. A maxLength cuts typed
+// text, and fill passes over it.
+async function retype(field: Locator, text: string): Promise<void> {
+  await field.fill("");
+  await userEvent.type(field, text);
+}
+
 // Paste text into target as a paste from the clipboard would, without
 // touching the clipboard, which tests running at once share, and with html
 // as the copy's rich text when given.
@@ -161,6 +168,7 @@ export {
   pasteText,
   press,
   reduceMotion,
+  retype,
   settled,
   setViewport,
   shown,

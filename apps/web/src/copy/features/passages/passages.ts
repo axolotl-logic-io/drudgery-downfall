@@ -2,7 +2,11 @@ import {
   PASSAGE_WORD_MAX,
   TASK_LINE_MAX,
 } from "@/constants/features/passages/passages.ts";
-import { formatCount, formatQuantity } from "@/copy/shared/count.ts";
+import {
+  characterLimit,
+  formatCount,
+  formatQuantity,
+} from "@/copy/shared/count.ts";
 import type { TaskChange } from "@/domain/features/passages/task.ts";
 
 // Every kind of passage calls what it holds tasks.
@@ -42,6 +46,7 @@ const PASSAGES_COPY = {
     readonly passageName: string;
   }): string =>
     `${grimoireName} already has a passage named ${passageName.trim()}.`,
+  nameHint: characterLimit(PASSAGE_WORD_MAX),
   // Words the message of an issue from PASSAGE_WORD.
   nameProblem: (problem: string | undefined): string => {
     if (problem === "multiLine") {

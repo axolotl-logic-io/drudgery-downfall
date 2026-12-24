@@ -40,7 +40,7 @@ function HomePlaces(): JSX.Element {
         <ul className="flex flex-wrap items-center justify-center gap-x-1.5">
           {PLACES.map(({ href, icon, label }) => (
             <li
-              className="flex items-center not-first:before:h-5 not-first:before:border-l not-first:before:border-line @max-sm:not-first:before:hidden"
+              className="flex items-center not-first:before:h-5 not-first:before:border-s not-first:before:border-line @max-sm:not-first:before:hidden"
               key={href}
             >
               <Link

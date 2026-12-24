@@ -30,6 +30,10 @@ function submitButton(): Locator {
   return dialog().getByRole(...named("button", QUICK_ADD_COPY.save));
 }
 
+function closeButton(): Locator {
+  return dialog().getByRole(...named("button", QUICK_ADD_COPY.close));
+}
+
 async function open({ loading = false } = {}): Promise<void> {
   await sitePanel.open();
   await click(trigger());
@@ -39,6 +43,7 @@ async function open({ loading = false } = {}): Promise<void> {
 }
 
 const quickAdd: {
+  readonly closeButton: typeof closeButton;
   readonly dialog: typeof dialog;
   readonly grimoire: typeof grimoire;
   readonly open: typeof open;
@@ -46,6 +51,15 @@ const quickAdd: {
   readonly submitButton: typeof submitButton;
   readonly text: typeof text;
   readonly trigger: typeof trigger;
-} = { dialog, grimoire, open, passage, submitButton, text, trigger };
+} = {
+  closeButton,
+  dialog,
+  grimoire,
+  open,
+  passage,
+  submitButton,
+  text,
+  trigger,
+};
 
 export { quickAdd };

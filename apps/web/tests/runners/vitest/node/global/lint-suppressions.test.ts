@@ -43,6 +43,10 @@ const STYLE_SUPPRESSIONS: readonly Suppression[] = [
     reason: "Tailwind registers custom variants at the top level.",
   },
   { path: GLOBAL_STYLES, rule: LAYERS, reason: UTILITIES },
+  { path: GLOBAL_STYLES, rule: LAYERS, reason: UTILITIES },
+  { path: GLOBAL_STYLES, rule: LAYERS, reason: UTILITIES },
+  { path: GLOBAL_STYLES, rule: LAYERS, reason: UTILITIES },
+  { path: GLOBAL_STYLES, rule: LAYERS, reason: UTILITIES },
   {
     path: GLOBAL_STYLES,
     rule: LAYERS,

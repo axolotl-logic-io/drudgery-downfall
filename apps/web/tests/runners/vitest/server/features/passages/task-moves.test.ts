@@ -1,5 +1,5 @@
 import { describe, expect, test } from "vitest";
-import { MS_PER_DAY } from "@/constants/shared/time.ts";
+import { MS_PER_DAY, MS_PER_MINUTE } from "@/constants/shared/time.ts";
 import { changeGrimoireStatus } from "@/server/features/grimoires/grimoire-writes.ts";
 import { writePassageContents } from "@/server/features/passages/task-writes.ts";
 import { requireTestCondition } from "../../../../../shared/condition-test-kit.ts";
@@ -104,19 +104,21 @@ describe("moving a task to another grimoire", () => {
   test("keeps a recurring check-off's streak and experience, and counts only in the original fight", async () => {
     const { owner, origin, destination, tasks, incoming, task } =
       await twoGrimoires("weekly");
-    const now = new Date();
+    // The database stamps the check-off. A minute on each side keeps it after
+    // the fight's start and before the read, however far its clock is from ours.
+    const fightStart = new Date(Date.now() - MS_PER_MINUTE);
     const member = await testUser();
     await addMember(owner, destination.id, member);
     await testData(owner).task(destination, "Review flashcards");
-    await seedFight(owner, GNOME.id, now);
-    await seedFight(member, GNOME.id, now);
+    await seedFight(owner, GNOME.id, fightStart);
+    await seedFight(member, GNOME.id, fightStart);
 
     await writePassageContents(owner.id, origin.id, tasks.id, {
       kind: "check",
       id: task.id,
       checkedOff: true,
     });
-    const afterCheck = new Date();
+    const afterCheck = new Date(Date.now() + MS_PER_MINUTE);
     const original = await readActivity(owner.id, afterCheck);
     const oldHistory = await historyOf(owner, origin, afterCheck);
     const checkOff = oldHistory?.checkOffs[0];
@@ -143,7 +145,7 @@ describe("moving a task to another grimoire", () => {
 
     expect(sourceAfterMove?.version).toBe(moved.version);
 
-    const afterMove = new Date();
+    const afterMove = new Date(Date.now() + MS_PER_MINUTE);
     const oldFight = await readActivity(owner.id, afterMove);
     const newFight = await readActivity(member.id, afterMove);
 

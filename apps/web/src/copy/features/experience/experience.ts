@@ -43,6 +43,8 @@ const EXPERIENCE_COPY = {
   circleReached: (circle: number, title: string): string =>
     `Reached circle ${formatCount(circle)} · ${title}`,
   slew: (monster: string): string => `Slew the ${monster}`,
+  // Ends each message of a gain, for a screen reader.
+  messageEnd: ". ",
   // The first thing to do in each event, for an untried event's tile.
   firstSteps: {
     adding: "Add your first task",
