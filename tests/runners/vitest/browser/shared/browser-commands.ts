@@ -1,13 +1,8 @@
-import type { MaterialPixels } from "./appearance-material-test-kit.mts";
-
 // For the browser tests: the types of the commands
 // vitest.config.mts gives them, which run in the test runner, outside the
 // page. A browser test calls them through `commands` from vitest/browser.
 declare module "vitest/browser" {
   interface BrowserCommands {
-    serveAppearancePreference: () => Promise<void>;
-    // Composite pixels inside a material, excluding rounded transparent edges.
-    materialPixels: (selectors: readonly string[]) => Promise<MaterialPixels[]>;
     // Native touch input, in a touch-enabled browser project.
     tap: (selector: string) => Promise<void>;
     // Native upward wheel input over the rendered list.
@@ -15,10 +10,9 @@ declare module "vitest/browser" {
     // Switches the system's motion preference, as prefers-reduced-motion
     // reports it.
     reduceMotion: (reducedMotion: "reduce" | "no-preference") => Promise<void>;
-    // Switches the system color scheme the page sees, as
-    // prefers-color-scheme reports it.
-    emulateColorScheme: (colorScheme: "light" | "dark") => Promise<void>;
-    // Switches the forced-colors media feature the page sees.
-    emulateForcedColors: (forcedColors: "active" | "none") => Promise<void>;
   }
 }
+
+// Makes this file a module, so the declaration adds to vitest/browser's types
+// instead of replacing them.
+export {};

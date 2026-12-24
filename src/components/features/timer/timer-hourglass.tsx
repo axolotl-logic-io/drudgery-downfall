@@ -42,7 +42,10 @@ function TimerHourglass({
           />
         </pattern>
       </defs>
-      <path className="fill-foreground" d="M27 28h176v8H27ZM27 365h176v8H27Z" />
+      <path
+        className="fill-header-gold"
+        d="M27 28h176v8H27ZM27 365h176v8H27Z"
+      />
       <path
         className="fill-none stroke-line"
         strokeWidth="2"

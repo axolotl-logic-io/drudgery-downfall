@@ -12,7 +12,6 @@ const meta = preview.meta({
   args: {
     account: SHARED_TIMER_ACCOUNT,
     initial: SHARED_TIMER_SCHEDULE,
-    theme: undefined,
   },
 });
 

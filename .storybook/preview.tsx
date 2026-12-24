@@ -1,49 +1,20 @@
 import addonA11y from "@storybook/addon-a11y";
 import addonDocs from "@storybook/addon-docs";
 import { definePreview } from "@storybook/nextjs-vite";
-import type { PartialStoryFn, StoryContext } from "storybook/internal/csf";
-import {
-  DEFAULT_THEME,
-  findTheme,
-  THEMES,
-} from "@/components/features/appearance/themes.ts";
-import { ThemedStory } from "./themed-story.tsx";
+import type { PartialStoryFn } from "storybook/internal/csf";
+import { SiteStory } from "./site-story.tsx";
 import "@/app/globals.css";
-
-function readThemeGlobal(globals: Record<string, unknown>): string | undefined {
-  const value = new Map(Object.entries(globals)).get("theme");
-  if (typeof value === "string") {
-    return value;
-  }
-  return undefined;
-}
 
 export default definePreview({
   addons: [addonA11y(), addonDocs()],
   // Every component gets a page of documentation.
   tags: ["autodocs"],
-  initialGlobals: { theme: DEFAULT_THEME },
-  globalTypes: {
-    theme: {
-      description: "Application theme",
-      toolbar: {
-        title: "Theme",
-        icon: "paintbrush",
-        items: [...THEMES],
-        dynamicTitle: true,
-      },
-    },
-  },
   decorators: [
-    (Story: PartialStoryFn, context: StoryContext) => {
-      const theme =
-        findTheme(readThemeGlobal(context.globals)) ?? DEFAULT_THEME;
-      return (
-        <ThemedStory theme={theme}>
-          <Story />
-        </ThemedStory>
-      );
-    },
+    (Story: PartialStoryFn) => (
+      <SiteStory>
+        <Story />
+      </SiteStory>
+    ),
   ],
   parameters: {
     // An axe-core violation fails the story's test (mise run test:storybook)

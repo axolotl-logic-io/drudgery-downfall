@@ -1,39 +1,13 @@
 /// <reference types="vite/client" />
-// For theme-tokens.test.tsx: what its stylesheets declare, read from the CSS
-// itself. Each theme's values are in
-// src/components/features/appearance/<theme>.css, and themes.css imports every
-// stylesheet there. The values each theme shows are read in the browser,
-// through the real cascade. Vitest loads the
-// CSS (vitest.config.mts lets it through); the app never imports this file.
-
-const STYLESHEETS = import.meta.glob<string>("./*.css", {
-  base: "/src/components/features/appearance",
-  query: "?raw",
-  import: "default",
-  eager: true,
-});
+// For theme-contrast.test.tsx: the colour tokens that the stylesheets give
+// Tailwind, read from the CSS itself. Vitest loads the CSS (vitest.config.mts
+// lets it through); the app never imports this file.
 
 const COMMENT = /\/\*[\s\S]*?\*\//gu;
 const DECLARATION = /--(?<name>[\w-]+):\s*(?<value>[^;]+);/gu;
 // A colour utility's theme variable, such as `--color-surface: var(--surface)`.
 const COLOR_UTILITY = /^color-[\w-]+$/u;
-// A block of names for Tailwind's utilities, up to its closing brace at the
-// start of a line.
-const UTILITY_NAMES = /^@theme[\s\S]*?^\}/gmu;
 const TOKEN_READ = /^var\(--(?<token>[\w-]+)\)$/u;
-
-// The name of every stylesheet in src/components/features/appearance, without
-// ".css", such as "themes" or "light".
-const THEME_STYLESHEET_NAMES: readonly string[] = Object.keys(STYLESHEETS).map(
-  (path) => path.slice("./".length, -".css".length),
-);
-
-// src/components/features/appearance/<name>.css without its comments, or "" if
-// there is none.
-function themeStylesheet(name: string): string {
-  const { [`./${name}.css`]: css = "" } = STYLESHEETS;
-  return css.replace(COMMENT, "");
-}
 
 // Every custom property `css` sets, by name without "--", to its value (the
 // last one, if it sets it more than once).
@@ -45,19 +19,10 @@ function customProperties(css: string): ReadonlyMap<string, string> {
   );
 }
 
-// The shared colour utilities, such as "color-surface", to the value
-// each one shows, such as "var(--surface)".
-function colorUtilities(): ReadonlyMap<string, string> {
-  return new Map(
-    [...customProperties(themeStylesheet("themes"))].filter(([name]) =>
-      COLOR_UTILITY.test(name),
-    ),
-  );
-}
-
-const FEATURE_STYLES = Object.values(
+const STYLES = Object.values(
   import.meta.glob<string>(
     [
+      "/src/components/features/appearance/theme.css",
       "/src/components/features/fights/fight-layout.css",
       "/src/components/features/timer/timer-layout.css",
     ],
@@ -67,38 +32,16 @@ const FEATURE_STYLES = Object.values(
   .join("\n")
   .replace(COMMENT, "");
 
-// The tokens shared and feature colour utilities read, such as "surface".
+// The tokens that the colour utilities read, such as "surface".
 function colorTokens(): readonly string[] {
-  const properties = customProperties(FEATURE_STYLES);
-  const featureColors = [...properties].filter(([name]) =>
-    COLOR_UTILITY.test(name),
-  );
-  const values = [
-    ...colorUtilities().values(),
-    ...featureColors.map(([, value]) => value),
-  ];
-  return [
-    ...new Set(
-      values.flatMap((value) => {
-        const { groups: { token = "" } = {} } = TOKEN_READ.exec(value) ?? {};
-        if (token === "") {
-          return [];
-        }
-        return [token];
-      }),
-    ),
-  ];
+  const tokens = [...customProperties(STYLES)].flatMap(([name, value]) => {
+    const { groups: { token = "" } = {} } = TOKEN_READ.exec(value) ?? {};
+    if (!COLOR_UTILITY.test(name) || token === "") {
+      return [];
+    }
+    return [token];
+  });
+  return [...new Set(tokens)];
 }
 
-// Every token that the themes and their defaults set, by name without "--". The
-// names in a @theme block only build utilities, so they are not tokens.
-function themeTokens(): readonly string[] {
-  const css = THEME_STYLESHEET_NAMES.map(themeStylesheet).join("\n");
-  return [
-    ...customProperties(
-      `${css}\n${FEATURE_STYLES}`.replace(UTILITY_NAMES, ""),
-    ).keys(),
-  ];
-}
-
-export { colorTokens, themeTokens };
+export { colorTokens };

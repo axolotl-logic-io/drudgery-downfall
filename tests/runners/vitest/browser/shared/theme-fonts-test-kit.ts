@@ -1,12 +1,12 @@
 /// <reference types="vite/client" />
 import { settled } from "#tests/runners/vitest/browser/shared/stable/browser.ts";
 
-// For the browser tests: every theme's fonts, which
+// For the browser tests: the theme's fonts, which
 // next/font/local (theme-fonts.ts) sets up on the site but which can't run
 // under Vitest. installThemeFonts loads each
 // src/components/features/appearance/fonts/<family>/ woff2 as a FontFace and
 // sets --typeface-<family> on <html> to it, the variable theme-fonts.ts gives
-// that family, so a new font needs no edit here. A theme's font token that
+// that family, so a new font needs no edit here. A font token that
 // names a variable no font defines is left empty, and fails fontsLoaded.
 
 // Each font's URL, by its path under this folder.
@@ -22,7 +22,7 @@ const ANY_WEIGHT = "1 1000";
 
 const FONT_TOKENS = ["body-font", "heading-font", "mono-font"] as const;
 
-// Loads every theme's fonts into the page and points each --typeface-*
+// Loads the theme's fonts into the page and points each --typeface-*
 // variable on <html> at its font. Each face is named after its folder, as
 // a quoted family, so it can't be mistaken for a font on the computer.
 function installThemeFonts(): void {
@@ -43,7 +43,7 @@ function installThemeFonts(): void {
 }
 
 // For each font token, whether the page has loaded the first family it
-// names: a theme's typeface, not a fallback. A token that names no family
+// names: the theme's typeface, not a fallback. A token that names no family
 // counts as not loaded.
 async function fontsLoaded(): Promise<Record<string, boolean>> {
   const style = getComputedStyle(document.documentElement);

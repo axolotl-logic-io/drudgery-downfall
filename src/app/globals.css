@@ -6,9 +6,7 @@
 @import "tailwindcss/preflight.css" layer(base);
 @import "tailwindcss/utilities.css" layer(utilities);
 
-/* biome-ignore lint/nursery/useLayeredStyles: Tailwind registers custom variants at the top level. */
-@import "#src/components/features/appearance/theme-variants.css";
-@import "#src/components/features/appearance/themes.css" layer(base);
+@import "#src/components/features/appearance/theme.css" layer(base);
 /* biome-ignore lint/nursery/useLayeredStyles: Tailwind registers custom utilities at the top level and emits them in the utilities layer. */
 @import "#src/components/base/buttons.css";
 /* biome-ignore lint/nursery/useLayeredStyles: Tailwind registers custom utilities at the top level and emits them in the utilities layer. */
@@ -60,11 +58,6 @@
 
 @theme inline {
   --animate-experience-arrival: experience-arrival 360ms ease-out;
-  --color-status-surface: color-mix(
-    in oklab,
-    var(--surface) 78%,
-    var(--action-paper)
-  );
   --color-status-emblem: color-mix(
     in oklab,
     var(--surface) 86%,
@@ -87,7 +80,6 @@
   --inset-shadow-add-box:
     0 0 0 3px var(--field),
     0 0 0 4px color-mix(in oklab, var(--line) 40%, transparent);
-  --color-notice: color-mix(in oklab, var(--surface) 85%, var(--action-paper));
   --spacing-dialog-viewport-height: calc(100dvh - 2rem);
   --spacing-dialog-sheet-height: calc(100dvh - var(--keyboard-inset));
   --spacing-dialog-sheet-bottom: max(1rem, env(safe-area-inset-bottom));
@@ -137,28 +129,12 @@
   gap: inherit;
 }
 
-@utility panel-label-case {
-  text-transform: var(--panel-label-case);
-}
-
 @utility normal-caps {
   font-variant-caps: normal;
 }
 
 @utility label-caps {
-  font-variant-caps: var(--label-caps);
-}
-
-@utility label-case {
-  text-transform: var(--label-case);
-}
-
-@utility border-frame-style {
-  border-style: var(--frame-style);
-}
-
-@utility border-rule-style {
-  border-block-start-style: var(--rule-style);
+  font-variant-caps: all-small-caps;
 }
 
 @utility frame-corners-panel {

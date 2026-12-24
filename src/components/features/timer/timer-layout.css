@@ -1,6 +1,5 @@
 @layer base.defaults {
-  :root,
-  [data-theme] {
+  :root {
     /* The sand in the Timer's hourglass. */
     --timer-sand: rgb(165 119 40);
     --timer-body-font: var(--typeface-im-fell-english);

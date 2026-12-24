@@ -8,7 +8,6 @@ import {
   reduceMotion,
   setViewport,
 } from "#tests/runners/vitest/browser/shared/stable/browser.ts";
-import { applyTheme } from "#tests/runners/vitest/browser/shared/theme-test-kit.ts";
 import { NARROWEST_VIEWPORT } from "#tests/shared/sideways-scroll-test-kit.ts";
 import { named } from "#tests/shared/stable/named.ts";
 import { saveEssayNoteAction } from "@/actions/features/essays/essay-actions.ts";
@@ -176,7 +175,6 @@ describe("the grimoire panel", () => {
     beforeEach(async () => {
       // The side panel tests cover motion with real pointer input.
       await reduceMotion();
-      applyTheme("dark");
     });
 
     afterEach(async () => {

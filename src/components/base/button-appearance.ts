@@ -47,8 +47,8 @@ const MOTION =
   "button-motion not-disabled:not-aria-disabled:not-aria-busy:motion-safe:hover:-translate-y-px not-disabled:not-aria-disabled:not-aria-busy:motion-safe:active:translate-y-px not-disabled:not-aria-disabled:not-aria-busy:active:shadow-(--action-pressed-shadow)";
 
 const SELECTED =
-  "[&:is([aria-pressed=true],[data-selected=true])]:border-primary [&:is([aria-pressed=true],[data-selected=true])]:bg-[color-mix(in_oklab,var(--primary)_18%,var(--action-paper))] [&:is([aria-pressed=true],[data-selected=true])]:text-foreground [&:is([aria-pressed=true],[data-selected=true])]:shadow-[inset_0_2px_3px_var(--action-edge)]";
-const PAPER = "border-line bg-action-paper text-action-ink";
+  "[&:is([aria-pressed=true],[data-selected=true])]:border-primary [&:is([aria-pressed=true],[data-selected=true])]:bg-[color-mix(in_oklab,var(--primary)_18%,var(--surface))] [&:is([aria-pressed=true],[data-selected=true])]:text-foreground [&:is([aria-pressed=true],[data-selected=true])]:shadow-[inset_0_2px_3px_var(--action-edge)]";
+const PAPER = "border-line bg-surface text-action-ink";
 const PAPER_SHADOW =
   "not-disabled:not-aria-busy:hover:shadow-[var(--action-paper-edge),var(--action-hover-shadow)]";
 const LEFT_ALIGNED = "w-full justify-start py-1.5 text-start";
@@ -57,9 +57,9 @@ const ROW_HIGHLIGHT =
 const ITEM = `${LEFT_ALIGNED} px-2 font-body font-normal text-foreground text-sm/[1.35] not-disabled:hover:bg-primary/10 data-[completed=true]:text-muted data-[completed=true]:line-through`;
 
 const VARIANTS: Record<ButtonVariant, string> = {
-  primary: `${MOTION} action-fill border-[color-mix(in_oklab,var(--button-fill,var(--action-fill))_72%,var(--shadow))] not-disabled:not-aria-disabled:not-aria-busy:hover:brightness-106 not-disabled:not-aria-disabled:not-aria-busy:hover:shadow-[var(--action-highlight),var(--action-fill-edge),var(--action-hover-shadow)] not-disabled:not-aria-disabled:not-aria-busy:active:brightness-100`,
+  primary: `${MOTION} action-fill border-[color-mix(in_oklab,var(--button-fill,var(--primary))_72%,var(--shadow))] not-disabled:not-aria-disabled:not-aria-busy:hover:brightness-106 not-disabled:not-aria-disabled:not-aria-busy:hover:shadow-[var(--action-highlight),var(--action-fill-edge),var(--action-hover-shadow)] not-disabled:not-aria-disabled:not-aria-busy:active:brightness-100`,
   secondary: `${MOTION} ${PAPER} ${PAPER_SHADOW} ${SELECTED} shadow-[var(--action-paper-edge),var(--action-shadow)] not-disabled:not-aria-busy:hover:border-primary`,
-  icon: `${MOTION} aria-expanded:border-primary aria-expanded:bg-[color-mix(in_oklab,var(--primary)_18%,var(--action-paper))] aria-expanded:text-foreground aria-expanded:shadow-[inset_0_2px_3px_var(--action-edge)] ${PAPER_SHADOW} ${SELECTED} w-target shrink-0 p-0 text-muted not-disabled:not-aria-busy:hover:border-line not-disabled:not-aria-busy:hover:bg-action-paper not-disabled:not-aria-busy:hover:text-action-ink not-disabled:not-aria-busy:active:border-line not-disabled:not-aria-busy:active:bg-action-paper not-disabled:not-aria-busy:active:text-action-ink`,
+  icon: `${MOTION} aria-expanded:border-primary aria-expanded:bg-[color-mix(in_oklab,var(--primary)_18%,var(--surface))] aria-expanded:text-foreground aria-expanded:shadow-[inset_0_2px_3px_var(--action-edge)] ${PAPER_SHADOW} ${SELECTED} w-target shrink-0 p-0 text-muted not-disabled:not-aria-busy:hover:border-line not-disabled:not-aria-busy:hover:bg-surface not-disabled:not-aria-busy:hover:text-action-ink not-disabled:not-aria-busy:active:border-line not-disabled:not-aria-busy:active:bg-surface not-disabled:not-aria-busy:active:text-action-ink`,
   link: "min-w-0 px-1 text-action-ink underline underline-offset-4 not-disabled:hover:text-primary not-disabled:hover:decoration-2",
   back: "min-w-0 gap-1 ps-0.5 pe-1.5 font-medium text-muted hover:text-foreground hover:underline",
   chip: `${MOTION} ${PAPER} rounded-full border-line-soft font-medium shadow-(--action-shadow) not-disabled:not-aria-busy:hover:border-primary aria-pressed:border-primary aria-pressed:bg-primary aria-pressed:text-on-primary data-add:border-dashed data-add:bg-transparent data-add:text-muted data-add:shadow-none`,

@@ -21,8 +21,8 @@
   .action-fill,
   /* biome-ignore lint/nursery/noUnusedClasses: Shared button appearance supplies this class through its class map. */
   .active-tab[aria-selected="true"] {
-    --button-fill: var(--action-fill);
-    --button-ink: var(--on-action);
+    --button-fill: var(--primary);
+    --button-ink: var(--on-primary);
     background-color: var(--button-fill);
     background-image: linear-gradient(
       to bottom,

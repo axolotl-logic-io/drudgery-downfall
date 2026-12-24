@@ -8,7 +8,6 @@ import { config } from "@/proxy.ts";
 
 const PUBLIC_FILES: readonly string[] = [
   "/icons/favicon.svg",
-  "/textures/parchment.webp",
   "/textures/cloth.webp",
   "/ornaments/corner.svg",
   ...Object.values(SOUNDS).map(({ file }) => file),

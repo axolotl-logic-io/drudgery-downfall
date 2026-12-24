@@ -13,7 +13,6 @@ import {
 import { PanelRule } from "@/components/base/panel-section.tsx";
 import { slideFromNow } from "@/components/base/panel-slide.ts";
 import { SidePanel } from "@/components/base/side-panel.tsx";
-import { AppearanceChoices } from "@/components/features/appearance/appearance-choices.tsx";
 import { CREDITS_PATH } from "@/constants/shared/routes.ts";
 import { CREDITS_COPY } from "@/copy/features/site/credits.ts";
 import { SITE_PANEL_COPY } from "@/copy/shared/site.ts";
@@ -159,8 +158,6 @@ function SitePanelShell({
       }}
     >
       {links}
-      <PanelRule />
-      <AppearanceChoices />
       <PanelRule />
       <PanelLink href={CREDITS_PATH}>{CREDITS_COPY.panelLink}</PanelLink>
     </SidePanel>

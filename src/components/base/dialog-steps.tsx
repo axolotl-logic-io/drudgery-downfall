@@ -99,7 +99,7 @@ function StepDialog({
     <FormDialog {...dialog} open={open} closeDisabled={closeDisabled}>
       <Stack data-dialog-steps="" gap={4} ref={stepRef}>
         <ol
-          className="-mt-1 flex list-none items-center gap-2 p-0 font-label text-sm font-semibold tracking-(--label-tracking) text-muted label-case label-caps"
+          className="-mt-1 flex list-none items-center gap-2 p-0 font-label text-sm font-semibold tracking-(--label-tracking) text-muted label-caps"
           aria-label={label}
         >
           {steps.map((name, index) => {

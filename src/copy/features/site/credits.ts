@@ -89,7 +89,6 @@ const CREDITS_COPY = {
       name: "JetBrains Mono",
       href: "https://github.com/JetBrains/JetBrainsMono",
     },
-    { name: "Nunito", href: "https://github.com/googlefonts/nunito" },
     {
       name: "Source Serif 4",
       href: "https://github.com/adobe-fonts/source-serif",

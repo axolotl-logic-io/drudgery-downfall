@@ -6,7 +6,6 @@ const SETTINGS_COPY = {
   headerLink: "Settings",
   heading: "Settings",
   security: "Security",
-  appearance: "Appearance",
 } as const;
 
 export { SETTINGS_COPY };

@@ -25,7 +25,6 @@ import {
   installThemeFonts,
   loadFonts,
 } from "#tests/runners/vitest/browser/shared/theme-fonts-test-kit.ts";
-import { applyTheme } from "#tests/runners/vitest/browser/shared/theme-test-kit.ts";
 import {
   usePathname,
   useSearchParams,
@@ -116,7 +115,6 @@ describe("site header", () => {
   });
 
   beforeEach(() => {
-    applyTheme();
     usePathname.mockReset();
     useSearchParams.mockReset();
   });
@@ -286,7 +284,6 @@ describe("site header", () => {
 
   describe("the trail band", () => {
     test("leads the parent links into the page's one heading", async () => {
-      applyTheme();
       await setViewport(LAPTOP_VIEWPORT);
       await render(
         bandedHeader([

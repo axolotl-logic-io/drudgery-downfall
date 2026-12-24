@@ -9,9 +9,7 @@ import {
   press,
   select,
 } from "#tests/runners/playwright/shared/stable/playwright.ts";
-import { DARK_INK } from "#tests/runners/playwright/shared/theme-ink-test-kit.ts";
 import { named } from "#tests/shared/stable/named.ts";
-import { THEME_COPY } from "@/copy/features/appearance/theme.ts";
 import { TIMER_COPY } from "@/copy/features/timer/timer.ts";
 import { sharedTimerPath } from "@/util/features/timer/shared-timer-path.ts";
 
@@ -25,7 +23,7 @@ test.describe("the timer's OBS URL", () => {
     page,
     newDevice,
   }) => {
-    const path = `${sharedTimerPath(account.id)}?theme=dark`;
+    const path = sharedTimerPath(account.id);
     const visitor = await (await newDevice()).newPage();
     await open(visitor, path);
     const shared = visitor.getByRole("main");
@@ -42,16 +40,11 @@ test.describe("the timer's OBS URL", () => {
     const opener = panel.getByRole(...named("button", TIMER_COPY.copyObsUrl));
     await click(opener);
     const generator = page.getByRole(...named("dialog", TIMER_COPY.copyObsUrl));
-    await select(
-      generator.getByRole(...named("combobox", TIMER_COPY.obsStyle)),
-      { label: THEME_COPY.themes.dark },
-    );
     await expect(
       generator.getByRole(...named("textbox", TIMER_COPY.obsUrl)),
     ).toHaveValue(new URL(path, page.url()).href);
 
     await expect(shared.getByRole("timer")).toBeVisible();
-    await expect(shared).toHaveCSS("color", DARK_INK);
     await expect(
       shared.getByText(
         TIMER_COPY.nextWithMinutes(

@@ -15,8 +15,6 @@ import { ROOT } from "#scripts/repository-root.mts";
 import { browserServerGate } from "#scripts/test-env/browser-server-gate.mts";
 import { suiteEnvironment } from "#scripts/test-env/suite-environment.ts";
 import { testRequestHeaders } from "#scripts/test-env/test-http.mts";
-import { materialPixels } from "#tests/runners/vitest/browser/shared/appearance-material-test-kit.mts";
-import { serveAppearancePreference } from "#tests/runners/vitest/browser/shared/appearance-preference-test-kit.mts";
 import {
   NODE_TEST_BUDGET,
   SERVER_TEST_BUDGET,
@@ -49,23 +47,9 @@ const ZONES = [
   { timezoneId: "Asia/Tokyo", locale: "ja-JP" },
 ] as const;
 
-// Switches the system color scheme the page under test sees
-// (tests/runners/vitest/browser/shared/browser-commands.ts declares it for the
-// tests).
-async function emulateColorScheme(
-  context: BrowserCommandContext,
-  colorScheme: "light" | "dark",
-): Promise<void> {
-  await context.page.emulateMedia({ colorScheme });
-}
-
-async function emulateForcedColors(
-  context: BrowserCommandContext,
-  forcedColors: "active" | "none",
-): Promise<void> {
-  await context.page.emulateMedia({ forcedColors });
-}
-
+// Switches the system's motion preference
+// (tests/runners/vitest/browser/shared/browser-commands.ts declares each
+// command for the tests).
 async function reduceMotion(
   context: BrowserCommandContext,
   reducedMotion: "reduce" | "no-preference",
@@ -100,8 +84,8 @@ async function wheelUp(context: BrowserCommandContext): Promise<void> {
 // How many test files each browser runs at once, per browser project. Every
 // action a test takes (a click, a hover, a key) waits on the page's frames,
 // and pages that start together starve each other's: with Vitest's default
-// of one file per core but one, 9 pages per browser, the theme picker's
-// first tests, which start in that first batch, took up to 3.4 s, and
+// of one file per core but one, 9 pages per browser, the first tests of a
+// file that started in that first batch took up to 3.4 s, and
 // failed the 15 s test timeout when the machine was about 4 times busier
 // (#351's verify). With 2 the slowest browser test took 0.9-1.1 s, the
 // browser projects alone took the same 24 s as with 9, since their longest
@@ -186,13 +170,9 @@ function contextBrowserProject(
         provider: browserProvider(contextOptions),
         instances: chromiumOnly(),
         commands: {
-          emulateColorScheme,
-          emulateForcedColors,
           reduceMotion,
           wheelUp,
           tap,
-          materialPixels,
-          serveAppearancePreference,
         },
       },
     },
@@ -252,8 +232,8 @@ const serverProject: TestProjectInlineConfiguration = {
 // Renders every story in Chromium as a test. A story fails when it throws,
 // when its play function fails, or when axe-core finds an accessibility
 // violation in it, since .storybook/preview.tsx sets the a11y addon's test
-// to "error". The stories run in the default theme; the theme-tokens browser
-// test checks each theme's contrast. Storybook supplies its own
+// to "error". The theme-contrast browser test checks the theme's own
+// pairs of colours. Storybook supplies its own
 // Vite plugins, so this project doesn't inherit the root options.
 const storybookProject: TestProjectInlineConfiguration = {
   extends: false,

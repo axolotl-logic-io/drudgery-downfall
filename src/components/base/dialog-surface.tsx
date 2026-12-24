@@ -13,7 +13,7 @@ const DIALOG_APPEARANCE =
 const DIALOG_LAYOUT =
   "fixed left-1/2 z-(--z-dialog) flex -translate-x-1/2 flex-col gap-3 overflow-y-auto bg-surface p-5 has-[>[data-dialog-steps]]:scroll-pb-two-targets sm:p-6";
 const CENTERED_DIALOG =
-  "top-1/2 max-h-dialog-viewport-height w-dialog-viewport-width -translate-y-1/2 rounded-frame";
+  "top-1/2 max-h-dialog-viewport-height w-dialog-viewport-width -translate-y-1/2 rounded-box";
 const BOTTOM_SHEET =
   "bottom-(--keyboard-inset) max-h-dialog-sheet-height w-full rounded-t-box pb-dialog-sheet-bottom sm:top-1/2 sm:bottom-auto sm:w-dialog-viewport-width sm:-translate-y-1/2 sm:rounded-box sm:pb-dialog-sheet-bottom";
 

@@ -76,7 +76,7 @@ describe("a server test's request", () => {
     const user = await testUser();
     await signIn(user);
 
-    const request = requestWithSession("http://localhost/api/appearance", {
+    const request = requestWithSession("http://localhost/api/timer", {
       method: "POST",
       headers: { "content-type": "application/json" },
     });
@@ -91,9 +91,7 @@ describe("a server test's request", () => {
 
   test("carries no cookie when signed out", () => {
     expect(
-      requestWithSession("http://localhost/api/appearance").headers.get(
-        "cookie",
-      ),
+      requestWithSession("http://localhost/api/timer").headers.get("cookie"),
     ).toBeNull();
   });
 });

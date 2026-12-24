@@ -1,5 +1,5 @@
-// A timer link that names no timer says so, in the theme and mode that its
-// query asks for, under the header that its address gets.
+// A timer link that names no timer says so, in the mode that its query
+// asks for, under the header that its address gets.
 
 import type { JSX } from "react";
 import { describe, expect, test, vi } from "vitest";
@@ -11,7 +11,6 @@ import { named } from "#tests/shared/stable/named.ts";
 import InvalidTimerPage from "@/app/timer/[...invalid]/page.tsx";
 import GlobalTimerPage from "@/app/timer/[work]/[break]/[start]/page.tsx";
 import StreamTimerPage from "@/app/timer/user/[account]/page.tsx";
-import { THEME_ATTRIBUTE } from "@/components/features/appearance/theme-choice.ts";
 import { HeaderLinksAt } from "@/components/features/site/header-links.tsx";
 import { TIMER_COPY } from "@/copy/features/timer/timer.ts";
 import { isTimerFocus } from "@/util/features/timer/timer-path.ts";
@@ -26,7 +25,6 @@ vi.mock(import("@/server/features/timer/current-timer-reads.ts"), () => ({
 }));
 
 interface Query {
-  readonly theme: string;
   readonly mode?: string;
 }
 
@@ -82,13 +80,12 @@ async function openLink(
 }
 
 describe("a timer link that names no timer", () => {
-  test.for(LINKS)("$link keeps its theme", async (link) => {
-    await openLink(link, { theme: "dark" });
+  test.for(LINKS)("$link says so under the header", async (link) => {
+    await openLink(link, {});
 
     await expect
       .element(page.getByRole(...named("heading", TIMER_COPY.invalidHeading)))
       .toBeVisible();
-    expect(document.documentElement).toHaveAttribute(THEME_ATTRIBUTE, "dark");
     await expect
       .element(
         page
@@ -100,7 +97,7 @@ describe("a timer link that names no timer", () => {
 
   // The Focus Timer hides the header, so the page has the one Timer panel.
   test.for(LINKS)("$link keeps the Focus Timer", async (link) => {
-    await openLink(link, { theme: "dark", mode: "focus" });
+    await openLink(link, { mode: "focus" });
 
     await expect.element(page.getByRole("banner")).not.toBeInTheDocument();
     await expect

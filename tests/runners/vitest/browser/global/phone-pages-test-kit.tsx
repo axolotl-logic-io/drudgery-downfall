@@ -124,7 +124,6 @@ const PHONE_PAGES: readonly PhonePage[] = [
       <SharedTimer
         account={SIGNED_IN_USER.id}
         initial={{ workMinutes: 120, breakMinutes: 60, startMs: 0 }}
-        theme={undefined}
       />
     )),
   },

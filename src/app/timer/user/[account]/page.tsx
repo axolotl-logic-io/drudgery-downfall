@@ -1,9 +1,5 @@
 import type { Metadata } from "next";
 import type { JSX } from "react";
-import {
-  parseTimerTheme,
-  TIMER_THEME_PARAM,
-} from "@/components/features/appearance/theme-choice.ts";
 import { SharedTimer } from "@/components/features/timer/shared-timer.tsx";
 import { InvalidTimer } from "@/components/features/timer/timer-display.tsx";
 import { TimerLinkPage } from "@/components/features/timer/timer-link-page.tsx";
@@ -36,7 +32,6 @@ export default async function StreamTimerPage({
       key={account}
       account={account}
       initial={schedule}
-      theme={parseTimerTheme(query[TIMER_THEME_PARAM])}
       focus={isTimerFocus(query[TIMER_MODE_PARAM])}
     />
   );

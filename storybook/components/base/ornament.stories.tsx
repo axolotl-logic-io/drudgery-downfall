@@ -8,8 +8,7 @@ const CORNERS = [
   "bottom-right",
 ] as const;
 
-// Ornaments are masked shapes. Light and dark mode share one set, painted in
-// each mode's own inks.
+// Ornaments are masked shapes, painted in the theme's inks.
 const meta = preview.meta({
   component: Ornament,
 });

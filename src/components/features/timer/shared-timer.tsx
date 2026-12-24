@@ -2,8 +2,6 @@
 
 import { type JSX, useCallback, useState } from "react";
 import { Notice } from "@/components/base/form-message.tsx";
-import type { Theme } from "@/components/features/appearance/themes.ts";
-import { TimerLinkTheme } from "@/components/features/appearance/timer-link-theme.tsx";
 import { TimerDisplay } from "@/components/features/timer/timer-display.tsx";
 import { TimerLayout } from "@/components/features/timer/timer-layout.tsx";
 import { TimerSidePanel } from "@/components/features/timer/timer-side-panel.tsx";
@@ -21,12 +19,10 @@ const SHARED_SCHEDULE = SCHEDULE.nullable();
 function SharedTimer({
   account,
   initial,
-  theme,
   focus = false,
 }: {
   readonly account: UserId;
   readonly initial: TimerSchedule | null;
-  readonly theme: Theme | undefined;
   readonly focus?: boolean;
 }): JSX.Element {
   const [received, setReceived] = useState<TimerSchedule | null>();
@@ -53,7 +49,6 @@ function SharedTimer({
   return (
     <>
       <TimerLayout running={schedule !== null} focus={focus}>
-        {theme !== undefined && <TimerLinkTheme theme={theme} />}
         {schedule === null && <Notice>{TIMER_COPY.sharedWaiting}</Notice>}
         {schedule !== null && (
           <TimerDisplay

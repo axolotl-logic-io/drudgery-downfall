@@ -2,7 +2,6 @@
 // Tailwind utilities included, as the root layout does.
 import { createElement, type ReactNode } from "react";
 import { beforeEach, vi } from "vitest";
-import { DEFAULT_THEME_ATTRIBUTES } from "@/components/features/appearance/theme-choice.ts";
 import "#src/app/globals.css";
 
 vi.mock(import("vitest-browser-react"), async (importOriginal) => {
@@ -112,10 +111,6 @@ HTMLMediaElement.prototype.play = function play(
 };
 
 beforeEach(() => {
-  // Component tests skip RootLayout, which supplies these theme tokens.
-  for (const [name, value] of Object.entries(DEFAULT_THEME_ATTRIBUTES)) {
-    document.documentElement.setAttribute(name, value);
-  }
   keepRunnerPageStill();
   localStorage.clear();
   sessionStorage.clear();

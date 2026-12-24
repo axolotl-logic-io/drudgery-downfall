@@ -25,7 +25,7 @@ function Panel({
   readonly className?: string;
   readonly children?: ReactNode;
 }): JSX.Element {
-  let surface = "rounded-frame bg-content-surface p-5 sm:p-6";
+  let surface = "rounded-box bg-content-surface p-5 sm:p-6";
   let corners = "frame-corners-panel";
   if (variant === "feature") {
     corners = "frame-corners-feature";

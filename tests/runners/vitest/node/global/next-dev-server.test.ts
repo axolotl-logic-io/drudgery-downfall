@@ -9,7 +9,6 @@ import { HTTP_STATUS } from "@/constants/shared/http-status.ts";
 // A public file: the server answers it without compiling a page or reaching
 // the database.
 const PUBLIC_FILE = "/icons/favicon.svg";
-const DARK_DOCUMENT = /<html\b[^>]*\bdata-theme="dark"/u;
 
 describe("next dev", () => {
   test.for(["localhost", "127.0.0.1"])(
@@ -28,17 +27,13 @@ describe("next dev", () => {
           expect(response.ok).toBe(true);
 
           const login = await fetch(`${origin}/login`, {
-            headers: { cookie: "theme=dark" },
             redirect: "manual",
             signal,
           });
 
           expect(login.status).toBe(HTTP_STATUS.ok);
 
-          const html = await login.text();
-
-          expect(html).toMatch(DARK_DOCUMENT);
-          expect(html).toContain(">Email me a link</button>");
+          expect(await login.text()).toContain(">Email me a link</button>");
         },
       );
     },

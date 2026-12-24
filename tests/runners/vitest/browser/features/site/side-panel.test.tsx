@@ -13,7 +13,6 @@ import {
   setViewport,
   tabForward,
 } from "#tests/runners/vitest/browser/shared/stable/browser.ts";
-import { applyTheme } from "#tests/runners/vitest/browser/shared/theme-test-kit.ts";
 import { named } from "#tests/shared/stable/named.ts";
 import { GrimoireSidePanel } from "@/components/features/grimoires/grimoire-side-panel.tsx";
 import type { Breadcrumb } from "@/components/features/site/breadcrumb.ts";
@@ -68,10 +67,6 @@ function timerFrame(): JSX.Element {
 }
 
 describe("a side panel", () => {
-  beforeEach(() => {
-    applyTheme();
-  });
-
   test("on a laptop, the page slides back into the space of a closing Timer panel", async () => {
     await reduceMotion("no-preference");
     await setViewport(LAPTOP_VIEWPORT);

@@ -113,12 +113,12 @@ function checkHome(
 
 const CHECKS: readonly SmokeCheck[] = [
   { name: "GET /login", path: "/login", init: {}, check: checkLogin },
-  ...["parchment", "cloth"].map((material) => ({
-    name: `GET /textures/${material}.webp`,
-    path: `/textures/${material}.webp`,
+  {
+    name: "GET /textures/cloth.webp",
+    path: "/textures/cloth.webp",
     init: {},
     check: checkMaterialTexture,
-  })),
+  },
   {
     name: "GET /signup",
     path: "/signup",

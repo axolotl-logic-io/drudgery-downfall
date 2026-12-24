@@ -9,9 +9,7 @@ import {
   open,
   revisit,
 } from "#tests/runners/playwright/shared/stable/playwright.ts";
-import { DARK_INK } from "#tests/runners/playwright/shared/theme-ink-test-kit.ts";
 import { named } from "#tests/shared/stable/named.ts";
-import { APPEARANCE_PREFERENCE_PATH } from "@/components/features/appearance/theme-choice.ts";
 import { ACCOUNT_COPY } from "@/copy/features/accounts/account.ts";
 import type { User } from "@/domain/features/accounts/user.ts";
 import { signInPath } from "@/server/features/accounts/local-path.ts";
@@ -91,24 +89,14 @@ test.describe("signing out", () => {
   });
 
   test.describe("without JavaScript", () => {
-    test("signing out works and keeps the saved theme", async ({
-      account,
-      newDevice,
-    }) => {
+    test("signing out works", async ({ account, newDevice }) => {
       const device = await newDevice({ javaScriptEnabled: false });
       const page = await device.newPage();
       await logIn(page, account, "/settings", { state: "server" });
-      const { origin } = new URL(page.url());
-      const preference = await device.request.put(
-        `${origin}${APPEARANCE_PREFERENCE_PATH}`,
-        { headers: { origin }, data: { theme: "dark" } },
-      );
-      await expect(preference).toBeOK();
       await click(page.getByRole(...named("button", ACCOUNT_COPY.signOut)), {
         state: "server",
       });
       await expect(page).toHaveURL("/login");
-      await expect(page.getByRole("main")).toHaveCSS("color", DARK_INK);
       await open(page, "/settings", { state: "server" });
       await expect(page).toHaveURL(signInPath("/settings"));
     });
