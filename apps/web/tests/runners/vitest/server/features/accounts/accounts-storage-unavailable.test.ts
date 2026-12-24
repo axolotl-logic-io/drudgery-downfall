@@ -7,9 +7,11 @@ import {
   test,
   vi,
 } from "vitest";
-import { setNameAction } from "@/actions/features/accounts/profile-actions.ts";
 import { requestSignInLinkAction } from "@/actions/features/accounts/request-sign-in-link-action.ts";
-import { setTimeZoneAction } from "@/actions/features/accounts/settings-actions.ts";
+import {
+  setNameAction,
+  setTimeZoneAction,
+} from "@/actions/features/accounts/settings-actions.ts";
 import { userMessage } from "@/util/shared/app-error.ts";
 import { spyOnErrorLog } from "../../shared/error-log-test-kit.ts";
 import { formOf } from "../../shared/form-test-kit.ts";

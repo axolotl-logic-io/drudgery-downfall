@@ -2,8 +2,8 @@
 // throws until a test gives its answer.
 import { vi } from "vitest";
 import type { continueSignInAction as continueSignIn } from "@/actions/features/accounts/continue-sign-in-action.ts";
-import type { setNameAction as setName } from "@/actions/features/accounts/profile-actions.ts";
 import type {
+  setNameAction as setName,
   setTimeZoneAction as setTimeZone,
   signOutAction as signOut,
   signOutEverywhereAction as signOutEverywhere,

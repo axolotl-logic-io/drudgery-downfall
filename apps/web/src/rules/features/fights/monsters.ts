@@ -26,18 +26,8 @@ function canHit(monster: Monster, work: DamageKinds): boolean {
   );
 }
 
-function isWeakToWords(monster: Monster): boolean {
-  return monster.weakness === "essay-words";
-}
-
 function shortfallDamage({ goal }: WordShortfall, words: number): number {
   return Math.ceil(Math.max(0, goal - words) / SHORTFALL_WORDS_PER_DAMAGE);
 }
 
-export {
-  canHit,
-  damageMultipliers,
-  isWeakToWords,
-  monsterById,
-  shortfallDamage,
-};
+export { canHit, damageMultipliers, monsterById, shortfallDamage };

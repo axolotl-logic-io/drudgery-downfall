@@ -4,8 +4,6 @@ import type {
   Weakness,
 } from "@/domain/features/fights/monsters.ts";
 
-const MASTERY_SLAYINGS = 10;
-
 const SHORTFALL_WORDS_PER_DAMAGE = 50;
 
 const DAMAGE_BY_WEAKNESS: Readonly<Record<Weakness, DamageKinds>> = {
@@ -73,9 +71,4 @@ const MONSTERS: readonly Monster[] = [
   },
 ];
 
-export {
-  DAMAGE_BY_WEAKNESS,
-  MASTERY_SLAYINGS,
-  MONSTERS,
-  SHORTFALL_WORDS_PER_DAMAGE,
-};
+export { DAMAGE_BY_WEAKNESS, MONSTERS, SHORTFALL_WORDS_PER_DAMAGE };

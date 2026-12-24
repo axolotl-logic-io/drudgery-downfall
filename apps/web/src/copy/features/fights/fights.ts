@@ -1,13 +1,8 @@
 import type { ReactNode } from "react";
 import { formatAmount, formatCount } from "@/copy/shared/count.ts";
 import { pageTitle } from "@/copy/shared/site.ts";
-import { WORDS_PER_EXPERIENCE } from "@/data/features/experience/experience.ts";
 import { SHORTFALL_WORDS_PER_DAMAGE } from "@/data/features/fights/monsters.ts";
 import type { Monster, Weakness } from "@/domain/features/fights/monsters.ts";
-import {
-  damageMultipliers,
-  isWeakToWords,
-} from "@/rules/features/fights/monsters.ts";
 
 const WEAKNESSES: Readonly<Record<Weakness, string>> = {
   "any-check-off": "Any check-off",
@@ -17,10 +12,6 @@ const WEAKNESSES: Readonly<Record<Weakness, string>> = {
 
 function weakness(monster: Monster): string {
   return WEAKNESSES[monster.weakness];
-}
-
-function hitBy(monster: Monster): string {
-  return `Weak against ${weakness(monster).toLowerCase()}`;
 }
 
 function attackRules(monster: Monster): readonly string[] {
@@ -53,16 +44,6 @@ function requiredWork(monster: Monster): string {
   return `Add ${REQUIRED_WORK[monster.weakness]} to a grimoire to fight the ${monster.name}.`;
 }
 
-function capacity(monster: Monster): string {
-  if (isWeakToWords(monster)) {
-    const words =
-      (monster.hitPoints * WORDS_PER_EXPERIENCE) /
-      damageMultipliers(monster).words;
-    return `${formatAmount(words)} words`;
-  }
-  return `${formatAmount(monster.hitPoints)} hit points`;
-}
-
 // A word for each way a fight ends, as its result shows it.
 const OUTCOME_NAMES = {
   slaying: "Slain",
@@ -93,12 +74,9 @@ const FIGHTS_COPY = {
   choose: CHOOSE,
   fight: "Fight",
   fightMonster: (monster: string): string => `Fight ${monster}`,
-  hitBy,
   attackRules,
   attackLabel: "Attack",
   requiredWork,
-  isWeakToWords,
-  capacity,
   outOf: (total: number): string => `/ ${formatAmount(total)}`,
   hitPointsLabel: "Hit points",
   outcome: OUTCOME_NAMES,

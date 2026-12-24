@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import type { JSX } from "react";
 import { Stack } from "@/components/base/stack.tsx";
+import { NameForm } from "@/components/features/accounts/name-form.tsx";
 import { SettingsSection } from "@/components/features/accounts/settings-section.tsx";
 import { SignOutButtons } from "@/components/features/accounts/sign-out-buttons.tsx";
 import {
@@ -15,6 +16,7 @@ import { SETTINGS_COPY } from "@/copy/features/accounts/settings.ts";
 import { SOUNDS_COPY } from "@/copy/features/sounds/sounds.ts";
 import { requireUser } from "@/server/features/accounts/current-user.ts";
 
+const NAME_ID = "name";
 const APPEARANCE_ID = "appearance";
 const SOUNDS_ID = "sounds";
 const TIME_ZONE_ID = "time-zone";
@@ -28,6 +30,9 @@ export default async function SettingsPage(): Promise<JSX.Element> {
   const user = await requireUser();
   return (
     <Stack gap={4}>
+      <SettingsSection id={NAME_ID} heading={ACCOUNT_COPY.nameHeading}>
+        <NameForm name={user.name} />
+      </SettingsSection>
       <SettingsSection id={APPEARANCE_ID} heading={SETTINGS_COPY.appearance}>
         <AppearanceChoices settings={true} />
       </SettingsSection>

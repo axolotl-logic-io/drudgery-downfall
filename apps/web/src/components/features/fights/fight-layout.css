@@ -43,7 +43,6 @@
   );
   --container-fight-progress: 22rem;
   --color-bestiary-locked: color-mix(in oklab, var(--muted) 6%, var(--surface));
-  --grid-template-columns-bestiary: minmax(0, 3fr) minmax(0, 2fr);
 }
 
 @utility grid-fight-summary {

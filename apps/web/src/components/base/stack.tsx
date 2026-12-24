@@ -13,7 +13,6 @@ const GAPS = {
 const ALIGNMENTS = {
   stretch: "",
   start: "items-start",
-  center: "items-center",
 };
 
 type StackElement =

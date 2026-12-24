@@ -159,7 +159,7 @@ async function startFight(setup: Setup): Promise<Perform> {
 }
 
 async function setName({ page, account }: Setup): Promise<Perform> {
-  await logIn(page, account, "/profile");
+  await logIn(page, account, "/settings");
   await fill(
     page.getByRole(...named("textbox", ACCOUNT_COPY.nameLabel)),
     "Waddles",

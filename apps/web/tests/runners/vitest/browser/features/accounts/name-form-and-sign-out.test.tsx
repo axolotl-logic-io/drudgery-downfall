@@ -16,10 +16,6 @@ import {
 } from "./account-actions-test-kit.ts";
 
 vi.mock(
-  import("@/actions/features/accounts/profile-actions.ts"),
-  () => import("./account-actions-test-kit.ts"),
-);
-vi.mock(
   import("@/actions/features/accounts/settings-actions.ts"),
   () => import("./account-actions-test-kit.ts"),
 );
@@ -78,7 +74,7 @@ describe("the name form", () => {
 
     await expect.element(button(ACCOUNT_COPY.rename)).toHaveFocus();
     await expect
-      .element(page.getByRole(...named("heading", "Mabel")))
+      .element(page.getByText("Mabel", { exact: true }))
       .toBeVisible();
     expect(setNameAction).not.toHaveBeenCalled();
   });

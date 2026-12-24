@@ -149,7 +149,6 @@
        check these pairs for WCAG AA. */
     --highlight-ink: rgb(255 255 255);
     --health-ink: var(--danger);
-    --hud-ink: var(--header-ink);
     --hud-gold: var(--header-gold);
     --experience-track: color-mix(
       in oklab,
@@ -197,8 +196,8 @@
     --display-font: var(--typeface-im-fell-english);
     --display-weight: 400;
     --display-tracking: 0.01em;
-    /* Small labels: the current grimoire, a menu's label, the progress
-       ring's caption and the site panel's groups. */
+    /* Small labels: the current grimoire, a menu's label and the site
+       panel's groups. */
     --label-font: var(--heading-font);
     --label-ink: var(--muted);
     --label-case: none;
@@ -206,8 +205,6 @@
     --label-tracking: 0.08em;
     --panel-label-case: none;
     --panel-label-tracking: 0.04em;
-    /* Figures: the progress ring's circle, an event's points, a tab's count. */
-    --numeral-font: var(--typeface-cormorant-garamond);
     /* The rubricated first letter of an empty state's or sign-in's lede. */
     --initial-font: var(--display-font);
     --initial-size: 1.75em;
@@ -289,10 +286,6 @@
     --orn-corner-panel-size: var(--orn-corner-size);
     --orn-corner-dialog-size: var(--orn-corner-size);
     --orn-emblem-size: 3.5rem;
-
-    /* The experience ring on Home and Profile. */
-    --ring-disc: var(--surface);
-    --ring-ink: var(--foreground);
   }
 }
 

@@ -38,7 +38,7 @@ test.describe("signing up and signing in", () => {
 
       await expect(phone).toHaveURL(HOME_PATH);
       await expectSignedInFor30Days(device);
-      await open(phone, "/profile");
+      await open(phone, "/settings");
       await expect(phone.getByRole("main")).toContainText("Mabel");
     });
   });

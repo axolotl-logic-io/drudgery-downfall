@@ -14,13 +14,11 @@ import {
   BADLANDS_PATH,
   GRIMOIRES_PATH,
   HOME_PATH,
-  PROFILE_PATH,
   SETTINGS_PATH,
   SIGN_IN_PATH,
   SIGN_UP_PATH,
 } from "@/constants/shared/routes.ts";
 import { LOGIN_COPY } from "@/copy/features/accounts/login.ts";
-import { PROFILE_COPY } from "@/copy/features/accounts/profile.ts";
 import { SETTINGS_COPY } from "@/copy/features/accounts/settings.ts";
 import { SIGNUP_COPY } from "@/copy/features/accounts/signup.ts";
 import { FIGHTS_COPY } from "@/copy/features/fights/fights.ts";
@@ -43,7 +41,6 @@ const PLACES: readonly PanelPage[] = [
   { href: BADLANDS_PATH, label: FIGHTS_COPY.badlands, opens: "signed-in" },
 ];
 const YOU: readonly PanelPage[] = [
-  { href: PROFILE_PATH, label: PROFILE_COPY.headerLink, opens: "signed-in" },
   { href: SETTINGS_PATH, label: SETTINGS_COPY.headerLink, opens: "signed-in" },
   { href: SIGN_UP_PATH, label: LOGIN_COPY.signUpLink, opens: "signed-out" },
   { href: SIGN_IN_PATH, label: SIGNUP_COPY.signInLink, opens: "signed-out" },

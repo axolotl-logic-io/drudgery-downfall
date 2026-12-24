@@ -1,6 +1,6 @@
 import type { StoryContext } from "@storybook/nextjs-vite";
 import { mocked } from "storybook/test";
-import { setNameAction } from "@/actions/features/accounts/profile-actions.ts";
+import { setNameAction } from "@/actions/features/accounts/settings-actions.ts";
 import { NameForm } from "@/components/features/accounts/name-form.tsx";
 import { ACCOUNT_COPY } from "@/copy/features/accounts/account.ts";
 import preview from "../../../../.storybook/preview.tsx";

@@ -1,21 +1,11 @@
 import type { Monster } from "@/domain/features/fights/monsters.ts";
-import type { LocalDate } from "@/domain/shared/local-date.ts";
 
-interface BestiaryRecord {
-  readonly count: number;
-  readonly date: LocalDate;
-}
-
+// A monster, whether the user has yet to reach its circle, and how many times
+// they have slain it.
 interface BestiaryRow {
   readonly monster: Monster;
   readonly locked: boolean;
-  readonly slayings: BestiaryRecord | undefined;
-  readonly mastery: number | undefined;
+  readonly slayings: number;
 }
 
-interface Bestiary {
-  readonly total: number;
-  readonly rows: readonly BestiaryRow[];
-}
-
-export type { Bestiary, BestiaryRecord, BestiaryRow };
+export type { BestiaryRow };

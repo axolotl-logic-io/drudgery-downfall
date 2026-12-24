@@ -113,15 +113,13 @@ describe("experience", () => {
     });
   });
 
-  test("a new user starts at Circle 1 · Initiate with no events", async () => {
+  test("a new user starts at Circle 1 with no events", async () => {
     const user = await testUser();
 
     await expect(readExperience(user.id)).resolves.toStrictEqual({
       counts: NO_EVENTS,
       experience: 0,
-      slayingExperience: 0,
       circle: 1,
-      title: "Initiate",
       circleStart: 0,
       nextCircleStart: SECOND_CIRCLE_START,
     });

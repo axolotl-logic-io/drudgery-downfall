@@ -40,8 +40,7 @@ const meta = preview.meta({
     row: {
       monster: GLUTTON,
       locked: false,
-      slayings: undefined,
-      mastery: 0,
+      slayings: 0,
     },
     fight: undefined,
     reason: undefined,
@@ -59,8 +58,7 @@ export const SlainBefore = meta.story({
     row: {
       monster: GNOME,
       locked: false,
-      slayings: { count: 4, date: "2026-12-16" },
-      mastery: 4,
+      slayings: 4,
     },
   },
 });
@@ -77,8 +75,7 @@ export const FightingAnother = meta.story({
     row: {
       monster: TROGLODYTE,
       locked: false,
-      slayings: undefined,
-      mastery: 0,
+      slayings: 0,
     },
     fight: FIGHT,
   },

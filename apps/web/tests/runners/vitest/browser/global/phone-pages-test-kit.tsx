@@ -13,7 +13,6 @@ import CreditsPage from "@/app/credits/page.tsx";
 import SignInLinkPage from "@/app/login/link/page.tsx";
 import SignInPage from "@/app/login/page.tsx";
 import HomePage from "@/app/page.tsx";
-import ProfilePage from "@/app/profile/page.tsx";
 import SettingsPage from "@/app/settings/page.tsx";
 import SignUpPage from "@/app/signup/page.tsx";
 import FixedTimerPage from "@/app/timer/[work]/[break]/[start]/page.tsx";
@@ -134,11 +133,6 @@ const PHONE_PAGES: readonly PhonePage[] = [
         .getByRole(...named("timer", TIMER_COPY.remainingLabel))
         .findElement();
     },
-  },
-  {
-    name: "the Profile page",
-    path: ["profile"],
-    render: signedInPage(noData, ProfilePage),
   },
   {
     name: "the Settings page",

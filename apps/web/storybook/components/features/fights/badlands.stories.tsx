@@ -4,7 +4,6 @@ import { FIGHTS_COPY } from "@/copy/features/fights/fights.ts";
 import { MONSTERS } from "@/data/features/fights/monsters.ts";
 import type { BestiaryRow } from "@/domain/features/fights/bestiary.ts";
 import { FIGHT_ID } from "@/domain/features/fights/fight.ts";
-import type { LocalDate } from "@/domain/shared/local-date.ts";
 import preview from "../../../../.storybook/preview.tsx";
 import {
   GLUTTON,
@@ -13,26 +12,22 @@ import {
 } from "../../../../tests/shared/fight-view-test-kit.ts";
 
 const FIGHT = FIGHT_ID.parse("11111111-1111-4111-8111-111111111112");
-const RECENT_SLAY: LocalDate = "2026-12-16";
 
 const WITHIN_REACH: readonly BestiaryRow[] = [
   {
     monster: GNOME,
     locked: false,
-    slayings: { count: 4, date: RECENT_SLAY },
-    mastery: 4,
+    slayings: 4,
   },
   {
     monster: GLUTTON,
     locked: false,
-    slayings: { count: 1, date: RECENT_SLAY },
-    mastery: 1,
+    slayings: 1,
   },
   {
     monster: TROGLODYTE,
     locked: false,
-    slayings: undefined,
-    mastery: 0,
+    slayings: 0,
   },
 ];
 

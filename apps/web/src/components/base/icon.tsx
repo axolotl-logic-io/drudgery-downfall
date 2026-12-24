@@ -1,8 +1,6 @@
 import {
   ArchiveRestore,
   ArrowRight,
-  Crosshair,
-  Feather,
   LockKeyhole,
   Pencil,
   Repeat,
@@ -46,8 +44,6 @@ const ICON_PATHS = {
   "chevron-left": { stroke: "m10 4-4 4 4 4" },
   // A cross, for closing a panel.
   close: { stroke: "M4 4l8 8M12 4l-8 8" },
-  // A flag on its pole, for the next title to reach.
-  flag: { stroke: "M3.5 14V2.5M3.5 3h8.5l-2.25 3 2.25 3H3.5" },
   // A page with a panel docked on its right, for the grimoire panel.
   sidebar: { stroke: "M2 2.5h12v11H2zM10 2.5v11" },
   // Three stacked lines, a hamburger menu, for the site panel.
@@ -130,8 +126,6 @@ const ICON_PATHS = {
 // a Zotero reference, and a box opening unburies it.
 const LUCIDE_ICONS = {
   "arrow-right": ArrowRight,
-  crosshair: Crosshair,
-  feather: Feather,
   lock: LockKeyhole,
   bury: Shovel,
   unbury: ArchiveRestore,
@@ -156,7 +150,6 @@ const ICON_SIZES = {
   heading: "size-5",
   banner: "size-3 sm:size-4",
   panel: "size-7",
-  tile: "size-4.5",
   choice: "size-6",
 };
 

@@ -10,10 +10,8 @@ import {
   GRIMOIRES_PATH,
   GRIMOIRES_SEGMENT,
   HOME_PATH,
-  PROFILE_PATH,
   SETTINGS_PATH,
 } from "@/constants/shared/routes.ts";
-import { PROFILE_COPY } from "@/copy/features/accounts/profile.ts";
 import { SETTINGS_COPY } from "@/copy/features/accounts/settings.ts";
 import { ESSAY_COPY } from "@/copy/features/essays/essay.ts";
 import { FIGHTS_COPY } from "@/copy/features/fights/fights.ts";
@@ -54,13 +52,12 @@ const ROOTS: ReadonlyMap<string, Breadcrumb & { readonly href: Route }> =
   new Map([
     ["grimoires", GRIMOIRES],
     ["badlands", BADLANDS],
-    ["profile", { label: PROFILE_COPY.heading, href: PROFILE_PATH }],
     ["settings", { label: SETTINGS_COPY.heading, href: SETTINGS_PATH }],
     ["credits", { label: CREDITS_COPY.heading, href: CREDITS_PATH }],
   ]);
 
-// The sections whose trails start at Home for a signed-in user. Profile
-// and Settings stand alone.
+// The sections whose trails start at Home for a signed-in user.
+// Settings and Credits stand alone.
 const UNDER_HOME: ReadonlySet<Breadcrumb> = new Set([GRIMOIRES, BADLANDS]);
 
 // The trail of a page anyone may open, signed in or not: the Credits, and
@@ -79,7 +76,7 @@ function publicBreadcrumbs(
 }
 
 // Grimoires, each grimoire, Timer and Badlands start their trail at Home.
-// Profile and Settings stand alone.
+// Settings and Credits stand alone.
 // Resolve names only through the same acting-user reads as the page. Unknown
 // or inaccessible destinations expose no trail. The last item is the page's heading, so it is worded as
 // the page names itself. The header slot calls this on
