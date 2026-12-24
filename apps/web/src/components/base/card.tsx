@@ -16,11 +16,6 @@ const TONES = {
   target: "border-primary ring-2 ring-primary",
 };
 
-const BODY_PADDING = {
-  roomy: "p-3.5",
-  dense: "px-3 py-1",
-};
-
 interface CardLook {
   readonly tone?: keyof typeof TONES | undefined;
 }
@@ -63,20 +58,12 @@ function CardHeader({
   );
 }
 
-// What a card holds. Rows that bring their own height go in a dense body.
+// What a card holds.
 function CardBody({
-  padding = "roomy",
   className,
   ...props
-}: ComponentPropsWithRef<"div"> & {
-  readonly padding?: keyof typeof BODY_PADDING;
-}): JSX.Element {
-  return (
-    <div
-      {...props}
-      className={mergeClasses("min-w-0", BODY_PADDING[padding], className)}
-    />
-  );
+}: ComponentPropsWithRef<"div">): JSX.Element {
+  return <div {...props} className={mergeClasses("min-w-0 p-3", className)} />;
 }
 
 export { Card, CardBody, CardHeader };

@@ -80,7 +80,7 @@ function HomePins({
                     <span className="min-w-0 text-sm text-muted">{detail}</span>
                   }
                 >
-                  <CardBody padding="dense">{body}</CardBody>
+                  <CardBody>{body}</CardBody>
                 </PinnedCard>
               ),
             };
