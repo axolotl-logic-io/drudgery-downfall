@@ -7,14 +7,13 @@ import type {
   StreakTaskPassage,
   StreakTaskPassages,
 } from "@/domain/features/streaks/streak-task-passages.ts";
-import type { Cadence } from "@/domain/features/streaks/streaks.ts";
 import type { UserId } from "@/domain/shared/ids.ts";
 import {
   inActiveGrimoire,
   OPEN_GRIMOIRES,
 } from "@/server/shared/db/open-grimoires.ts";
 import { eventOwnedBy, taskOpenTo } from "@/server/shared/db/owner-scope.ts";
-import { type Row, readRows } from "@/server/shared/db/read-rows.ts";
+import { readRows } from "@/server/shared/db/read-rows.ts";
 import { events } from "@/server/shared/db/tables/events.ts";
 import { passages, tasks } from "@/server/shared/db/tables/passages.ts";
 
@@ -45,19 +44,12 @@ const TASK_PASSAGES_COLUMN: SQL<readonly StreakTaskPassage[]> = readRows(
       ),
 );
 
-const LAST_ADDED_FIELDS = {
-  cadence: tasks.cadence,
-  passageId: tasks.passageId,
-} as const;
-
-type LastAdded = Row<typeof LAST_ADDED_FIELDS>;
-
-// The passage of the recurring task that the user added last with each cadence.
-// The adding event identifies who added a task, including in shared grimoires.
-// A task that moved counts toward its current passage.
-function lastAddedColumn(user: UserId): SQL<readonly LastAdded[]> {
-  const lastAdded = new QueryBuilder()
-    .selectDistinctOn([tasks.cadence], LAST_ADDED_FIELDS)
+// The passage of the recurring task that the user added last, or null. The
+// adding event identifies who added a task, including in shared grimoires. A
+// task that moved counts toward its current passage.
+function lastAddedColumn(user: UserId): SQL<PassageId | null> {
+  return sql`${new QueryBuilder()
+    .select({ passageId: tasks.passageId })
     .from(tasks)
     .innerJoin(
       events,
@@ -69,33 +61,18 @@ function lastAddedColumn(user: UserId): SQL<readonly LastAdded[]> {
       ),
     )
     .where(and(tasks.recurring, taskOpenTo(user)))
-    .orderBy(tasks.cadence, desc(events.recordedAt), desc(tasks.id))
-    .as("last_added");
-  // A select from one table names its columns without their table, so the same
-  // fields read them from last_added.
-  return readRows(LAST_ADDED_FIELDS, (select) => select.from(lastAdded));
+    .orderBy(desc(events.recordedAt), desc(tasks.id))
+    .limit(1)}`;
 }
 
-// The task passages and each cadence's default: the passage the user last added
-// to, or else the first passage.
+// The task passages and the default among them: the passage the user last added
+// a recurring task to, or else the first passage.
 function toStreakTaskPassages(
   choices: readonly StreakTaskPassage[],
-  lastAdded: readonly LastAdded[],
+  lastAdded: PassageId | null,
 ): StreakTaskPassages {
-  const [fallback] = choices;
-  const defaults: Partial<Record<Cadence, PassageId>> = {};
-  if (fallback !== undefined) {
-    defaults.daily = fallback.id;
-    defaults.weekly = fallback.id;
-    defaults.monthly = fallback.id;
-  }
-  const offered = new Set(choices.map(({ id }) => id));
-  for (const { cadence, passageId } of lastAdded) {
-    if (offered.has(passageId)) {
-      defaults[cadence] = passageId;
-    }
-  }
-  return { choices, defaults };
+  const offered = choices.find(({ id }) => id === lastAdded) ?? choices[0];
+  return { choices, defaultId: offered?.id };
 }
 
 export {

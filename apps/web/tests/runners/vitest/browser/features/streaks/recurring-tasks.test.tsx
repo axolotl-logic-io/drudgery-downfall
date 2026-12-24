@@ -4,7 +4,7 @@ import { render } from "vitest-browser-react";
 import { changeTaskAction } from "@/actions/features/passages/task-actions.ts";
 import { markTaskPeriodAction } from "@/actions/features/streaks/streak-actions.ts";
 import { periodName } from "@/components/features/streaks/period-name.ts";
-import { StreakTable } from "@/components/features/streaks/streak-table.tsx";
+import { RecurringTasks } from "@/components/features/streaks/recurring-tasks.tsx";
 import { HOME_COPY } from "@/copy/features/home/home.ts";
 import { PASSAGES_COPY } from "@/copy/features/passages/passages.ts";
 import type { StreakTaskPassages } from "@/domain/features/streaks/streak-task-passages.ts";
@@ -24,14 +24,14 @@ const TASK_PASSAGES: StreakTaskPassages = {
       name: "Tasks",
     },
   ],
-  defaults: { daily: STREAK_PASSAGE_ID },
+  defaultId: STREAK_PASSAGE_ID,
 };
 
 const CALL = "Call grandma";
 const EARLIER = "2026-11-23";
 
-function addDaily(): ReturnType<typeof page.getByRole> {
-  return page.getByRole(...named("button", HOME_COPY.addTask("daily")));
+function addButton(): ReturnType<typeof page.getByRole> {
+  return page.getByRole(...named("button", HOME_COPY.addTask));
 }
 
 function taskField(): ReturnType<typeof page.getByRole> {
@@ -41,23 +41,20 @@ function taskField(): ReturnType<typeof page.getByRole> {
 describe("adding a recurring task from Home", () => {
   test("canceling discards the draft and restores focus to Add", async () => {
     await render(
-      <StreakTable
-        cadence="daily"
+      <RecurringTasks
         grimoires={[STREAK_GRIMOIRE]}
         taskPassages={TASK_PASSAGES}
       />,
     );
-    await addDaily().click();
+    await addButton().click();
     await taskField().fill(CALL);
-    const dialog = page.getByRole(
-      ...named("dialog", HOME_COPY.addTask("daily")),
-    );
+    const dialog = page.getByRole(...named("dialog", HOME_COPY.addTask));
     await dialog.getByRole(...named("button", HOME_COPY.cancel)).click();
 
     await expect.element(dialog).not.toBeInTheDocument();
-    await expect.element(addDaily()).toHaveFocus();
+    await expect.element(addButton()).toHaveFocus();
 
-    await addDaily().click();
+    await addButton().click();
 
     await expect.element(taskField()).toHaveValue("");
   });
@@ -87,8 +84,7 @@ describe("checking off a square of a streak", () => {
     });
     vi.mocked(changeTaskAction).mockResolvedValueOnce({ kind: "saved" });
     await render(
-      <StreakTable
-        cadence="daily"
+      <RecurringTasks
         grimoires={[STREAK_GRIMOIRE]}
         taskPassages={TASK_PASSAGES}
       />,
@@ -110,8 +106,7 @@ describe("checking off a square of a streak", () => {
   test("checking an earlier square says so, without Undo", async () => {
     vi.mocked(markTaskPeriodAction).mockResolvedValueOnce({ kind: "saved" });
     await render(
-      <StreakTable
-        cadence="daily"
+      <RecurringTasks
         grimoires={[STREAK_GRIMOIRE]}
         taskPassages={TASK_PASSAGES}
       />,

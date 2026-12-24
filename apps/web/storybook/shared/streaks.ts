@@ -1,19 +1,12 @@
-import { StreakTable } from "@/components/features/streaks/streak-table.tsx";
-import { PASSAGE_ID } from "@/domain/features/passages/passage.ts";
 import type { StreakGrimoire } from "@/domain/features/streaks/streak-grimoire.ts";
-import type { StreakTaskPassages } from "@/domain/features/streaks/streak-task-passages.ts";
 import { GRIMOIRE_ID } from "@/domain/shared/ids.ts";
-import preview from "../../../../.storybook/preview.tsx";
+import { TODAY } from "./passages.ts";
 
 const THESIS_ID = GRIMOIRE_ID.parse("00000000-0000-4000-8000-000000000601");
 const LIFE_ID = GRIMOIRE_ID.parse("00000000-0000-4000-8000-000000000602");
-const THESIS_TASKS_ID = PASSAGE_ID.parse(
-  "00000000-0000-4000-8000-000000000611",
-);
-const LIFE_TASKS_ID = PASSAGE_ID.parse("00000000-0000-4000-8000-000000000612");
-const TODAY = "2026-04-12";
 const STARTED = new Date("2026-01-10T12:00:00Z");
 
+// Two grimoires with recurring tasks of every cadence between them.
 const STREAK_GRIMOIRES: readonly StreakGrimoire[] = [
   {
     grimoire: { id: THESIS_ID, name: "Thesis" },
@@ -90,60 +83,4 @@ const STREAK_GRIMOIRES: readonly StreakGrimoire[] = [
   },
 ];
 
-const TASK_PASSAGES: StreakTaskPassages = {
-  choices: [
-    {
-      grimoireId: THESIS_ID,
-      grimoireName: "Thesis",
-      id: THESIS_TASKS_ID,
-      name: "Tasks",
-    },
-    {
-      grimoireId: LIFE_ID,
-      grimoireName: "Life",
-      id: LIFE_TASKS_ID,
-      name: "Daily Routines",
-    },
-  ],
-  defaults: {
-    daily: THESIS_TASKS_ID,
-    weekly: THESIS_TASKS_ID,
-    monthly: THESIS_TASKS_ID,
-  },
-};
-
-const meta = preview.meta({
-  component: StreakTable,
-  parameters: {
-    layout: "padded",
-  },
-  args: {
-    grimoires: STREAK_GRIMOIRES,
-    taskPassages: TASK_PASSAGES,
-  },
-});
-
-export const Daily = meta.story({
-  args: {
-    cadence: "daily",
-  },
-});
-
-export const Weekly = meta.story({
-  args: {
-    cadence: "weekly",
-  },
-});
-
-export const Monthly = meta.story({
-  args: {
-    cadence: "monthly",
-  },
-});
-
-export const Empty = meta.story({
-  args: {
-    cadence: "daily",
-    grimoires: [],
-  },
-});
+export { STREAK_GRIMOIRES };

@@ -214,7 +214,7 @@ vi.mock(import("@/server/features/home/home-reads.ts"), async () => {
         today: "2026-12-18",
         pins: EVERY_HOME_PIN,
         streaks: [],
-        taskPassages: { choices: [], defaults: {} },
+        taskPassages: { choices: [], defaultId: undefined },
         todayTasks: [],
       }),
     ),

@@ -7,7 +7,6 @@ import type { HomeWidgetView } from "@/components/features/home/home-widget-view
 import { NotificationProvider } from "@/components/features/site/notification.tsx";
 import { GRIMOIRE_OVERVIEW_COPY } from "@/copy/features/grimoires/grimoire-overview.ts";
 import { HOME_COPY } from "@/copy/features/home/home.ts";
-import { CADENCE_COPY } from "@/copy/features/streaks/cadence.ts";
 import {
   HOME_WIDGET,
   type HomePin,
@@ -26,23 +25,20 @@ import {
 const VITALS: string = HOME_COPY.widgets.vitals.name;
 const FIGHT: string = HOME_COPY.widgets.fight.name;
 const ACTIVITIES: string = HOME_COPY.widgets.activities.name;
-const MONTHLY: string = HOME_COPY.widgets.monthly.name;
+const RECURRING: string = HOME_COPY.widgets.recurring.name;
+
+const DETAIL = "2 things";
 
 // Each widget's card body names it, and it holds two of whatever it shows.
 function widget(id: HomeWidget): HomeWidgetView {
-  return { body: <p>{`${id} body`}</p>, detail: "2 things" };
+  return { body: <p>{`${id} body`}</p>, detail: DETAIL };
 }
 
 const WIDGETS: Readonly<Record<HomeWidget, HomeWidgetView>> = {
   vitals: widget("vitals"),
   fight: widget("fight"),
   activities: widget("activities"),
-  daily: widget("daily"),
-  weekly: widget("weekly"),
-  monthly: {
-    ...widget("monthly"),
-    detail: CADENCE_COPY.words("monthly").starts,
-  },
+  recurring: widget("recurring"),
 };
 // A row for each widget, under the header row.
 const TABLE_ROWS: number = HOME_WIDGET.options.length + 1;
@@ -163,17 +159,16 @@ describe("the pinned widgets on Home", () => {
   test("wraps a card's name and detail between words on a phone", async () => {
     await setViewport(PHONE_VIEWPORT);
     try {
-      await renderPins([{ id: "monthly", row: null }]);
-      const card = pinned().getByRole(...named("region", MONTHLY));
+      await renderPins([{ id: "recurring", row: null }]);
+      const card = pinned().getByRole(...named("region", RECURRING));
       const name = await card
-        .getByRole(...named("heading", MONTHLY))
+        .getByRole(...named("heading", RECURRING))
         .findElement();
-      const { starts } = CADENCE_COPY.words("monthly");
-      const detail = await card.getByText(starts).findElement();
+      const detail = await card.getByText(DETAIL).findElement();
       await settled();
 
-      expect(lineCount(name)).toBeLessThanOrEqual(wordCount(MONTHLY));
-      expect(lineCount(detail)).toBeLessThanOrEqual(wordCount(starts));
+      expect(lineCount(name)).toBeLessThanOrEqual(wordCount(RECURRING));
+      expect(lineCount(detail)).toBeLessThanOrEqual(wordCount(DETAIL));
     } finally {
       await setViewport(LAPTOP_VIEWPORT);
     }

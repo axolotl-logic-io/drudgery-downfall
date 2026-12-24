@@ -108,7 +108,7 @@ const PHONE_PAGES: readonly PhonePage[] = [
               },
             },
           ],
-          taskPassages: { choices: [], defaults: {} },
+          taskPassages: { choices: [], defaultId: undefined },
           todayTasks: [
             {
               id: TASK_ID.parse("6a1d4f8b-2c5e-4a9d-8b3f-7e0c2d5a9b4e"),

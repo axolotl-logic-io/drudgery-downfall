@@ -31,9 +31,7 @@ const ICONS: Readonly<
   vitals: "heart",
   fight: "swords",
   activities: "checklist",
-  daily: "repeat",
-  weekly: "repeat",
-  monthly: "repeat",
+  recurring: "repeat",
 };
 
 // Home's widgets: the pinned ones as cards the user arranges like the

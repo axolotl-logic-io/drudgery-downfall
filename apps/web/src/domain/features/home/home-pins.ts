@@ -6,15 +6,8 @@ import type {
 
 // Home's own widgets, which the user pins and arranges like a grimoire's
 // passages: health and experience, Fight card, the passages scheduled today,
-// and a grid of streaks for each cadence.
-const HOME_WIDGET = z.enum([
-  "vitals",
-  "fight",
-  "activities",
-  "daily",
-  "weekly",
-  "monthly",
-]);
+// and the streaks of recurring tasks.
+const HOME_WIDGET = z.enum(["vitals", "fight", "activities", "recurring"]);
 
 type HomeWidget = z.infer<typeof HOME_WIDGET>;
 type HomePin = PassagePin<HomeWidget>;

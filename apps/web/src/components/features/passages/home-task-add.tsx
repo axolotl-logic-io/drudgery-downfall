@@ -11,25 +11,20 @@ import type {
 import { TASK_EDITOR } from "@/components/features/passages/task-editor.ts";
 import { HOME_COPY } from "@/copy/features/home/home.ts";
 import type { StreakTaskPassages } from "@/domain/features/streaks/streak-task-passages.ts";
-import type { Cadence } from "@/domain/features/streaks/streaks.ts";
 import type { PassageChangeAction } from "@/hooks/features/passages/use-passage-changes.ts";
 
-// The add row under one of Home's streak tables: a recurring task of the
-// table's cadence, added to the task passage the user picks.
+// The add button under Home's recurring tasks: a daily task unless the user
+// picks another cadence, added to the task passage they pick.
 function HomeTaskAdd({
-  passages: { choices, defaults },
-  cadence,
+  passages: { choices, defaultId },
   action: { run, busy },
 }: {
   readonly passages: StreakTaskPassages;
-  readonly cadence: Cadence;
   readonly action: Omit<PassageChangeAction, "report">;
 }): JSX.Element | null {
   const [picked, setPicked] = useState<string | undefined>();
-  const title = HOME_COPY.addTask(cadence);
   const passage =
-    choices.find(({ id }) => id === (picked ?? defaults[cadence])) ??
-    choices[0];
+    choices.find(({ id }) => id === (picked ?? defaultId)) ?? choices[0];
   const save = useCallback(
     (draft: TaskDraft, refuse: Refuse): Promise<boolean> => {
       if (passage === undefined) {
@@ -57,7 +52,7 @@ function HomeTaskAdd({
       dialog={{
         cancelLabel: HOME_COPY.cancel,
         submitLabel: HOME_COPY.add,
-        title,
+        title: HOME_COPY.addTask,
         closeLabel: HOME_COPY.close,
         finalFocus: (): true => {
           setPicked(undefined);
@@ -65,7 +60,7 @@ function HomeTaskAdd({
         },
         trigger: (
           <Button className="self-start" variant="link" icon="plus">
-            {title}
+            {HOME_COPY.addTask}
           </Button>
         ),
       }}
@@ -81,7 +76,7 @@ function HomeTaskAdd({
           }))}
         />
       }
-      defaultCadence={cadence}
+      defaultCadence="daily"
       offerCadence={true}
       onSave={save}
     />

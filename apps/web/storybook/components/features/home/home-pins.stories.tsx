@@ -28,27 +28,12 @@ const WIDGETS: Readonly<Record<HomeWidget, HomeWidgetView>> = {
       </p>
     ),
   },
-  daily: {
-    detail: "Resets at midnight",
+  recurring: {
+    detail: "4 tasks",
     body: (
       <p className="text-sm text-muted">
-        Draft 300 words (6-day streak) and Morning walk.
-      </p>
-    ),
-  },
-  weekly: {
-    detail: "Resets Sunday at midnight",
-    body: (
-      <p className="text-sm text-muted">
-        Send weekly progress note (4-week streak).
-      </p>
-    ),
-  },
-  monthly: {
-    detail: "Resets the 1st of each month",
-    body: (
-      <p className="text-sm text-muted">
-        Back up Zotero library (3-month streak).
+        Draft 300 words (6-day streak) and Send weekly progress note (4-week
+        streak).
       </p>
     ),
   },
@@ -58,8 +43,7 @@ const DEFAULT_PINS: readonly HomePin[] = [
   { id: "vitals", row: 0 },
   { id: "fight", row: 0 },
   { id: "activities", row: 1 },
-  { id: "daily", row: 2 },
-  { id: "weekly", row: 2 },
+  { id: "recurring", row: 2 },
 ];
 
 const meta = preview.meta({
