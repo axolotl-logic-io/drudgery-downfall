@@ -74,7 +74,7 @@ async function setup(): Promise<void> {
     "Playwright's Chromium wasn't installed. The output of mise run browsers:install is above.",
   );
   console.log(
-    `Ready. Run mise run dev, then open ${devOrigin()}.\nSign-in emails are JSON files in the configured EMAIL_OUTBOX_DIR. Or run mise run sign-in-link EMAIL to print a sign-in link at once.\nRun mise run test for every test but the Playwright tests, which build the site: mise run test:playwright.`,
+    `Ready. Run mise run dev, then open ${await devOrigin()}.\nSign-in emails are JSON files in the configured EMAIL_OUTBOX_DIR. Or run mise run sign-in-link EMAIL to print a sign-in link at once.\nRun mise run test for every test but the Playwright tests, which build the site: mise run test:playwright.`,
   );
 }
 

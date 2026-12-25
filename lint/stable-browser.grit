@@ -1,12 +1,6 @@
 engine biome(1.0)
 language js(typescript, jsx)
 
-pattern vitestBrowserFile() {
-  within JsModule(items=some JsImport(import_clause=contains JsModuleSource() as $source where {
-    $source <: r"^['\x22](?:vitest/browser|vitest-browser-react|@vitest/browser(?:/[^'\x22]+)?|[^'\x22]*/stable/browser[.]ts)['\x22]$"
-  }))
-}
-
 or {
   or {
     `$_.getBoundingClientRect($...)`,
@@ -28,7 +22,4 @@ or {
     $message = "Use tabForward to move focus to the next control."
   },
   `new ClipboardEvent($...)` where { $message = "Use pasteText to paste." }
-} as $site where {
-  $site <: vitestBrowserFile(),
-  register_diagnostic(span=$site, message=$message)
-}
+} as $site where { register_diagnostic(span=$site, message=$message) }

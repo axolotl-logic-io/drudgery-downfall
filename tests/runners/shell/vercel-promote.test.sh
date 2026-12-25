@@ -7,7 +7,10 @@
 # fails with FAKE_EXIT) and logs its arguments, so no test reaches Vercel.
 set -euo pipefail
 
-script="$(cd "$(dirname "${BASH_SOURCE[0]}")/../../../.github/scripts" && pwd)/vercel-promote.sh"
+here="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+# shellcheck source=output-test-kit.sh
+source "$here/output-test-kit.sh"
+script="$(cd "$here/../../../.github/scripts" && pwd)/vercel-promote.sh"
 work="$(mktemp -d)"
 trap 'rm -rf "$work"' EXIT
 
@@ -31,12 +34,6 @@ printf '%s' "$FAKE_BODY" > "$output"
 printf '%s' "$FAKE_STATUS"
 FAKE
 chmod +x "$work/bin/curl"
-
-failures=0
-fail() {
-  echo "FAIL: $1" >&2
-  failures=$((failures + 1))
-}
 
 # Runs the script with the stand-in curl and the Vercel variables set, then
 # with any NAME=value arguments after `--` applied on top (an empty value
@@ -105,8 +102,4 @@ for name in VERCEL_TOKEN VERCEL_ORG_ID VERCEL_PROJECT_ID; do
   [ ! -e "$work/curl.log" ] || fail "a missing $name calls no API"
 done
 
-if [ "$failures" -ne 0 ]; then
-  echo "$failures vercel-promote.sh test(s) failed" >&2
-  exit 1
-fi
-echo "vercel-promote.sh: all tests passed"
+finish vercel-promote.sh

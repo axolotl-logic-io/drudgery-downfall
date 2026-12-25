@@ -1,12 +1,6 @@
 engine biome(1.0)
 language js(typescript, jsx)
 
-pattern playwrightFile() {
-  within JsModule(items=some JsImport(import_clause=contains JsModuleSource() as $source where {
-    $source <: r"^['\x22](?:@playwright/test|[^'\x22]*/shared/(?:request-)?fixtures[.]ts)['\x22]$"
-  }))
-}
-
 pattern testBinding() {
   or {
     `test`,
@@ -20,7 +14,6 @@ or {
   JsStaticMemberExpression(object=$test, member=r"^(?:setTimeout|slow)$"),
   JsComputedMemberExpression(object=$test, member=r"^['\x22](?:setTimeout|slow)['\x22]$")
 } as $site where {
-  $site <: playwrightFile(),
   $test <: testBinding(),
   register_diagnostic(span=$site, message="Keep the shared Playwright deadline for every test.")
 }

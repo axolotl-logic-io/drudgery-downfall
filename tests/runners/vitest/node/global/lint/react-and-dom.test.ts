@@ -11,8 +11,7 @@ const cases: readonly LintCase[] = [
     name: "browser assertions find direct DOM reads",
     rules: ["browser-dom-assertions"],
     samples: {
-      "tests/example/sample.tsx": [
-        ['import { page } from "vitest/browser";'],
+      "tests/runners/vitest/browser/sample.tsx": [
         ['expect(p.textContent).toBe("A");', DOM_ASSERTION],
         [
           'expect(svg?.getAttribute("aria-hidden")).toBe("true");',

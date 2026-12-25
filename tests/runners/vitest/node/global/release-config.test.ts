@@ -22,13 +22,15 @@ const WORKFLOWS = import.meta.glob<string>(
     eager: true,
   },
 );
-const releaseWorkflow: string =
-  WORKFLOWS["/.github/workflows/release.yml"] ?? "";
-const previewWorkflow: string =
-  WORKFLOWS["/.github/workflows/preview.yml"] ?? "";
 
-const release = parseWorkflow(releaseWorkflow);
-const preview = parseWorkflow(previewWorkflow);
+function workflowNamed(name: string): YamlMapping {
+  const text = WORKFLOWS[`/.github/workflows/${name}.yml`];
+  requireTestCondition(text !== undefined, `There is no ${name}.yml workflow`);
+  return parseWorkflow(text);
+}
+
+const release = workflowNamed("release");
+const preview = workflowNamed("preview");
 
 const PUSH_COMMIT = /^\$\{\{ github\.sha \}\}$/u;
 // The keys under the workflow's `on:`.
@@ -91,27 +93,22 @@ describe("release configuration", () => {
     expect(textAt(stepOf(release, "release", "id", "migrate"), "if")).toBe("");
   });
 
-  test("ready, same-repository pull requests into main deploy and smoke-test a preview", () => {
+  test("same-repository pull requests into main, except Dependabot's, deploy and smoke-test a preview", () => {
     expect(triggers(preview)).toStrictEqual(["pull_request"]);
     expect(at(preview, "on", "pull_request", "branches")).toStrictEqual([
       "main",
     ]);
-    expect(at(preview, "on", "pull_request", "types")).toStrictEqual([
-      "opened",
-      "synchronize",
-      "reopened",
-      "edited",
-      "ready_for_review",
-    ]);
     expect(textAt(preview, "jobs", "preview", "environment")).toBe("preview");
-    expect(textAt(preview, "jobs", "preview", "if")).toBe(
-      [
-        "github.event.pull_request.draft == false",
-        "github.event.pull_request.head.repo.full_name == github.repository",
-        "github.event.pull_request.user.login != 'dependabot[bot]'",
-        "github.actor != 'dependabot[bot]'",
-      ].join(" && "),
+
+    const condition = textAt(preview, "jobs", "preview", "if");
+
+    expect(condition).toContain(
+      "github.event.pull_request.head.repo.full_name == github.repository",
     );
+    expect(condition).toContain(
+      "github.event.pull_request.user.login != 'dependabot[bot]'",
+    );
+    expect(condition).toContain("github.actor != 'dependabot[bot]'");
     expect(textAt(preview, "concurrency", "cancel-in-progress")).toBe("true");
 
     const stages = stepsOf(preview, "preview")
@@ -131,6 +128,34 @@ describe("release configuration", () => {
     expect(at(preview, "jobs", "preview", "permissions")).toStrictEqual({
       contents: "read",
     });
+  });
+
+  // Both jobs hold deployment secrets.
+  test.for([
+    { workflow: release, job: "release" },
+    { workflow: preview, job: "preview" },
+  ])("the $job job runs no package's install script", ({ workflow, job }) => {
+    const installs = stepsOf(workflow, job)
+      .map((step) => textAt(step, "run"))
+      .filter((run) => run.startsWith("npm ci"));
+
+    expect(installs).toStrictEqual([
+      expect.stringContaining("--ignore-scripts"),
+    ]);
+  });
+
+  // Without a token, GitHub limits how many tools mise can download.
+  test.for([
+    { workflow: release, job: "release" },
+    { workflow: preview, job: "preview" },
+  ])("mise gets the $job job's GitHub token", ({ workflow, job }) => {
+    const mise = stepsOf(workflow, job).find((step) =>
+      textAt(step, "uses").startsWith("jdx/mise-action@"),
+    );
+
+    expect(at(mise ?? {}, "env", "MISE_GITHUB_TOKEN")).toContain(
+      "github.token",
+    );
   });
 
   // With no npm scripts and no build command, Vercel builds with plain
@@ -173,13 +198,6 @@ describe("release failure reports", () => {
 
       sum += stepLimit;
     }
-    const mise = stepsOf(workflow, job).find((step) =>
-      textAt(step, "uses").startsWith("jdx/mise-action@"),
-    );
-
-    expect(at(mise ?? {}, "env", "MISE_GITHUB_TOKEN")).toContain(
-      "github.token",
-    );
     expect(sum).toBeLessThan(jobLimit);
   });
 

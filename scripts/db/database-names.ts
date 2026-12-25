@@ -9,8 +9,10 @@ import { createHash } from "node:crypto";
 import { realpathSync, statSync } from "node:fs";
 import { basename, join } from "node:path";
 
-// The suite that a test database is for. Each run empties its database first.
-type DatabaseRole = "server" | "playwright";
+// What a local database is for: a checkout's development, or a test suite. Each
+// run of a suite empties its database first.
+const DATABASE_ROLES = ["dev", "server", "playwright"] as const;
+type DatabaseRole = (typeof DATABASE_ROLES)[number];
 
 interface LocalDatabase {
   readonly name: string;
@@ -33,7 +35,10 @@ const NAME_SEPARATORS = /[^\da-z]+/gu;
 // The only names this module makes, so the only ones a reset may drop: a
 // checkout's development database, a role's test database, or a scratch
 // database beside that.
-const DATABASE_NAME = /^pb_(?:dev|server|playwright)(?:_[\da-z_]+)?$/u;
+const DATABASE_NAME = new RegExp(
+  `^pb_(?:${DATABASE_ROLES.join("|")})(?:_[\\da-z_]+)?$`,
+  "u",
+);
 
 function databaseOn(server: string, name: string): LocalDatabase {
   const url = new URL(`postgres://${server}/${name}`);
@@ -43,7 +48,7 @@ function databaseOn(server: string, name: string): LocalDatabase {
 }
 
 // The test database for role.
-function localDatabase(role: DatabaseRole): LocalDatabase {
+function localDatabase(role: Exclude<DatabaseRole, "dev">): LocalDatabase {
   return databaseOn(TEST_SERVER, `pb_${role}`);
 }
 
@@ -89,6 +94,7 @@ function isLocalDatabaseName(name: string): boolean {
 
 export type { DatabaseRole, LocalDatabase };
 export {
+  DATABASE_ROLES,
   developmentDatabase,
   isLocalDatabaseName,
   localDatabase,

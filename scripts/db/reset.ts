@@ -7,16 +7,17 @@ import { z } from "zod";
 import { ROOT } from "#scripts/repository-root.mts";
 import { DatabaseInUseError, holdDatabase } from "./database-lock.ts";
 import {
+  DATABASE_ROLES,
+  type DatabaseRole,
   developmentDatabase,
   type LocalDatabase,
   localDatabase,
 } from "./database-names.ts";
 import { resetDatabase } from "./local-databases.ts";
 
-const ROLES = ["dev", "server", "playwright"] as const;
-const ROLE = z.enum(ROLES).default("dev");
+const ROLE = z.enum(DATABASE_ROLES).default("dev");
 
-async function resetRole(role: (typeof ROLES)[number]): Promise<void> {
+async function resetRole(role: DatabaseRole): Promise<void> {
   let database: LocalDatabase;
   if (role === "dev") {
     database = developmentDatabase(ROOT);
@@ -46,6 +47,6 @@ if (parsed.success && rest.length === 0) {
     process.exitCode = 1;
   }
 } else {
-  console.error(`Usage: mise run db:reset [${ROLES.join("|")}]`);
+  console.error(`Usage: mise run db:reset [${DATABASE_ROLES.join("|")}]`);
   process.exitCode = 2;
 }

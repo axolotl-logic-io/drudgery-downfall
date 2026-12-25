@@ -36,7 +36,10 @@
     {
       "path": "./lint/role-test-locators.grit",
       "includes": [
-        "**",
+        "tests/runners/playwright/**",
+        "tests/runners/vitest/browser/**",
+        "tests/shared/stable/named.ts",
+        "vitest.phone-width-setup.ts",
         // The touch target audit enumerates controls across all roles.
         "!tests/runners/vitest/browser/shared/touch-targets-test-kit.ts",
         // The kit measures the closed frame and the portal slot without roles.
@@ -49,27 +52,60 @@
         "!tests/runners/vitest/browser/features/timer/timer-test-kit.tsx"
       ]
     },
+    // named.ts is the one shared kit that uses Playwright's types.
     {
       "path": "./lint/stable-playwright.grit",
       "includes": [
-        "**",
+        "tests/runners/playwright/**",
+        "tests/shared/stable/named.ts",
         // These verbs implement the stable Playwright API using the raw API.
         "!tests/runners/playwright/shared/stable/playwright.ts"
       ]
     },
-    "./lint/playwright-assertion-helpers.grit",
-    "./lint/playwright-web-first.grit",
-    "./lint/playwright-browser-references.grit",
-    "./lint/playwright-test-deadline.grit",
+    {
+      "path": "./lint/playwright-assertion-helpers.grit",
+      "includes": [
+        "tests/runners/playwright/**",
+        "tests/shared/stable/named.ts"
+      ]
+    },
+    {
+      "path": "./lint/playwright-web-first.grit",
+      "includes": [
+        "tests/runners/playwright/**",
+        "tests/shared/stable/named.ts"
+      ]
+    },
+    {
+      "path": "./lint/playwright-browser-references.grit",
+      "includes": [
+        "tests/runners/playwright/**",
+        "tests/shared/stable/named.ts"
+      ]
+    },
+    {
+      "path": "./lint/playwright-test-deadline.grit",
+      "includes": [
+        "tests/runners/playwright/**",
+        "tests/shared/stable/named.ts"
+      ]
+    },
     {
       "path": "./lint/playwright-wait-deadline.grit",
       "includes": [
-        "**",
+        "tests/runners/playwright/**",
+        "tests/shared/stable/named.ts",
         // Negative contract tests need readiness to fail before the test deadline.
         "!tests/runners/playwright/global/test-kits/stable-playwright.spec.ts"
       ]
     },
-    "./lint/browser-dom-assertions.grit",
+    {
+      "path": "./lint/browser-dom-assertions.grit",
+      "includes": [
+        "tests/runners/vitest/browser/**",
+        "vitest.phone-width-setup.ts"
+      ]
+    },
     {
       "path": "./lint/react-context-aliases.grit",
       "includes": ["**/*.{ts,tsx,mts}"]
@@ -77,7 +113,8 @@
     {
       "path": "./lint/stable-browser.grit",
       "includes": [
-        "**",
+        "tests/runners/vitest/browser/**",
+        "vitest.phone-width-setup.ts",
         // The font kit explicitly registers and verifies the theme's test fonts.
         "!tests/runners/vitest/browser/shared/theme-fonts-test-kit.ts",
         // These verbs implement the stable browser API using the raw API.
@@ -371,14 +408,10 @@
       "linter": { "rules": { "nursery": { "noUnsafeMemberAccess": "off" } } }
     },
 
-    // Biome's type inference doesn't follow these files' type guards and
-    // generic results, so these typed rules report correct code there. tsc
-    // still checks the types.
+    // Biome's type inference doesn't follow this file's generic results, so
+    // this typed rule reports correct code there. tsc still checks the types.
     {
-      "includes": [
-        "scripts/development/dev-address.ts",
-        "scripts/development/sign-in-link.ts"
-      ],
+      "includes": ["scripts/development/sign-in-link.ts"],
       "linter": { "rules": { "nursery": { "noUnsafeMemberAccess": "off" } } }
     },
     {
@@ -709,6 +742,7 @@
         "tests/runners/vitest/shared/lint-test-kit.ts",
         "tests/runners/vitest/server/global/scripts/*.test.ts",
         "tests/runners/vitest/node/global/scripts/database-servers.test.ts",
+        "tests/runners/vitest/node/global/scripts/dev-address.test.ts",
         "tests/runners/vitest/node/global/scripts/smoke-usage.test.ts"
       ],
       "linter": {

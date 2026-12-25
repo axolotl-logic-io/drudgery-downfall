@@ -50,13 +50,13 @@ scan() {
 }
 found() {
   advise "$@"
-  scan || die "The scan must pass for: $2"
-  grep -Fqx findings=true "$GITHUB_OUTPUT" || die "The scan must report: $2 (fixed in: $3)"
+  scan || fail "The scan must pass for: $2"
+  grep -Fqx findings=true "$GITHUB_OUTPUT" || fail "The scan must report: $2 (fixed in: $3)"
 }
 not_found() {
   advise "$@"
-  scan || die "The scan must pass for: $2"
-  [[ ! -s "$GITHUB_OUTPUT" ]] || die "The scan must not report: $2 (fixed in: $3)"
+  scan || fail "The scan must pass for: $2"
+  [[ ! -s "$GITHUB_OUTPUT" ]] || fail "The scan must not report: $2 (fixed in: $3)"
 }
 
 # These are the forms that the two repositories write.
@@ -78,13 +78,13 @@ not_found next '>=15, >=16' '15.5.8, 16.0.9'
 not_found @next/other '>= 16.0.0, <= 16.5.1' 16.5.2
 
 # npm's findings alone also open an issue.
-NPM_TOTAL=1 scan || die "npm's findings must not fail the scan"
+NPM_TOTAL=1 scan || fail "npm's findings must not fail the scan"
 contains "$GITHUB_OUTPUT" findings=true
 
 # A failed request fails the scan, for either repository.
 for repository in vercel/next.js better-auth/better-auth; do
   if FAILS="repos/$repository" scan; then
-    die "A failed request for $repository must fail the scan"
+    fail "A failed request for $repository must fail the scan"
   fi
   not_contains "$GITHUB_OUTPUT" findings=true
 done
@@ -100,4 +100,4 @@ not_contains "$ISSUE_BODY" "Outside text"
 ISSUES='[{"number":7,"title":"Dependency audit found vulnerable dependencies"}]' bash "$script" report
 contains "$GH_CALLS" "issue edit 7"
 
-echo "dependency-audit.sh: all tests passed"
+finish dependency-audit.sh

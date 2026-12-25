@@ -14,7 +14,7 @@ import { processSetting } from "./node-environment.ts";
 
 async function signInLink(address?: string): Promise<URL> {
   const email = linkEmail(address);
-  const siteUrl = processSetting("siteUrl") ?? devOrigin();
+  const siteUrl = processSetting("siteUrl") ?? (await devOrigin());
   return await createSignInLink(developmentDatabase(ROOT).url, siteUrl, email);
 }
 

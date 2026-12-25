@@ -7,16 +7,13 @@
 # checks the script's answer for that commit against its parent.
 set -euo pipefail
 
-scripts="$(cd "$(dirname "${BASH_SOURCE[0]}")/../../../.github/scripts" && pwd)"
+here="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+# shellcheck source=output-test-kit.sh
+source "$here/output-test-kit.sh"
+scripts="$(cd "$here/../../../.github/scripts" && pwd)"
 script="$scripts/applied-migrations.sh"
 work="$(mktemp -d)"
 trap 'rm -rf "$work"' EXIT
-
-failures=0
-fail() {
-  echo "FAIL: $1" >&2
-  failures=$((failures + 1))
-}
 
 journal() {
   local entries=""
@@ -53,7 +50,6 @@ expect() {
   bash "$script" HEAD^ HEAD > "$work/out" 2>&1 || code=$?
   if [ "$code" -ne "$want" ]; then
     fail "$name: exit $code, expected $want"
-    cat "$work/out" >&2
   fi
   cd "$scripts"
 }
@@ -85,8 +81,4 @@ fresh
 journal 1:0000_a 5:0001_b > drizzle/meta/_journal.json
 expect 1 "changing an applied journal entry fails"
 
-if [ "$failures" -gt 0 ]; then
-  echo "$failures applied-migrations test(s) failed" >&2
-  exit 1
-fi
-echo "applied-migrations tests passed"
+finish applied-migrations.sh

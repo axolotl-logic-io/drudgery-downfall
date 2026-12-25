@@ -2,12 +2,15 @@
 # Run the deployment scripts with stand-ins for Vercel and GitHub on PATH.
 set -euo pipefail
 
-scripts="$(cd "$(dirname "${BASH_SOURCE[0]}")/../../../.github/scripts" && pwd)"
+here="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+# shellcheck source=output-test-kit.sh
+source "$here/output-test-kit.sh"
+scripts="$(cd "$here/../../../.github/scripts" && pwd)"
+bin="$(mktemp -d)"
 work="$(mktemp -d)"
-trap 'rm -rf "$work"' EXIT
-mkdir "$work/bin"
+trap 'rm -rf "$bin" "$work"' EXIT
 
-cat > "$work/bin/vercel" <<'FAKE'
+cat > "$bin/vercel" <<'FAKE'
 #!/usr/bin/env bash
 set -euo pipefail
 printf '%s\n' "$@" > "$FAKE_DIR/vercel.log"
@@ -28,7 +31,7 @@ printf '%s\n' "$FAKE_DEPLOY"
 exit "${FAKE_DEPLOY_EXIT:-0}"
 FAKE
 
-cat > "$work/bin/curl" <<'FAKE'
+cat > "$bin/curl" <<'FAKE'
 #!/usr/bin/env bash
 set -euo pipefail
 output=
@@ -63,13 +66,13 @@ case "$method $1" in
 esac
 FAKE
 
-cat > "$work/bin/sleep" <<'FAKE'
+cat > "$bin/sleep" <<'FAKE'
 #!/usr/bin/env bash
 set -euo pipefail
 printf 'sleep %s\n' "$1" >> "$FAKE_DIR/events"
 FAKE
 
-cat > "$work/bin/gh" <<'FAKE'
+cat > "$bin/gh" <<'FAKE'
 #!/usr/bin/env bash
 set -euo pipefail
 printf '%s\n' "$*" >> "$FAKE_DIR/gh.log"
@@ -96,8 +99,8 @@ case "$1 $2" in
 esac
 FAKE
 
-chmod +x "$work/bin/"*
-export PATH="$work/bin:$PATH" FAKE_DIR="$work"
+chmod +x "$bin/"*
+export PATH="$bin:$PATH" FAKE_DIR="$work"
 export VERCEL_TOKEN=test-token VERCEL_ORG_ID=team_test VERCEL_PROJECT_ID=prj_test
 export GITHUB_HEAD_REF=feature/test-preview
 export GITHUB_SHA=abcdef123456 GITHUB_OUTPUT="$work/github-output"
@@ -108,16 +111,15 @@ export PRODUCTION_HOST=live.example.test
 export LIVE_ATTEMPTS=2 LIVE_DELAY_SECONDS=3
 export BUILD=success CHECK=success MIGRATE=success PROMOTE=cancelled SMOKE=skipped
 
-run() {
-  rm -f "$GITHUB_OUTPUT" "$work/events" "$work/gh.log" "$work/issue.md" "$work/deploys"
-  code=0
-  "$@" > "$work/out" 2> "$work/err" || code=$?
+# Starts a test with an empty work folder.
+fresh() {
+  rm -rf "$work"
+  mkdir "$work"
 }
 
-fail() {
-  echo "FAIL: $*" >&2
-  cat "$work/out" "$work/err" >&2
-  exit 1
+run() {
+  code=0
+  "$@" > "$work/out" 2> "$work/err" || code=$?
 }
 
 for file in "$scripts"/*.sh; do
@@ -128,6 +130,9 @@ done
 ready='200 {"id":"dpl_new","readyState":"READY"}'
 old='200 {"id":"dpl_old","readyState":"READY"}'
 missing='404 {"error":{"message":"not found"}}'
+preview_deploy='{"url":"new.example.test"}'
+
+fresh
 printf '%s\n' "$missing" '200 {"readyState":"BUILDING"}' "$ready" > "$work/replies"
 run env FAKE_DEPLOY='{"deployment":{"url":"https://new.example.test"}}' \
   bash "$scripts/vercel-build.sh" production
@@ -139,49 +144,58 @@ grep -qxF "githubCommitSha=$GITHUB_SHA" "$work/vercel.log" || fail "tag the buil
 grep -qxF 'url=new.example.test' "$GITHUB_OUTPUT" || fail "publish the production candidate URL"
 grep -qxF 'id=dpl_new' "$GITHUB_OUTPUT" || fail "publish the production candidate ID"
 
+fresh
 printf '%s\n' "$ready" > "$work/replies"
-preview_deploy='{"url":"new.example.test"}'
 run env FAKE_DEPLOY="$preview_deploy" bash "$scripts/vercel-build.sh" preview
 [ "$code" -eq 0 ] || fail "the preview build should succeed"
 if grep -qxF -- '--prod' "$work/vercel.log"; then fail "preview must use the preview environment"; fi
 grep -qxF 'githubCommitRef=feature/test-preview' "$work/vercel.log" || fail "tag the preview with the pull request head branch"
 [ "$(cat "$GITHUB_OUTPUT")" = 'url=new.example.test' ] || fail "publish the preview URL"
 
+fresh
+printf '%s\n' "$ready" > "$work/replies"
 run env FAKE_DEPLOY="$preview_deploy" FAKE_DEPLOY_FAILURE=transient bash "$scripts/vercel-build.sh" preview
 [ "$code" -eq 0 ] || fail "recover from one deploy network failure"
 [ "$(wc -l < "$work/deploys")" -eq 2 ] || fail "deploy twice after one network failure"
 grep -qF 'Retrying once.' "$work/out" || fail "log the deploy retry"
 [ "$(cat "$GITHUB_OUTPUT")" = 'url=new.example.test' ] || fail "publish the retry candidate"
 
+fresh
 run env FAKE_DEPLOY="$preview_deploy" FAKE_DEPLOY_FAILURE=network bash "$scripts/vercel-build.sh" production
 [ "$code" -eq 9 ] || fail "keep the second network failure status"
 [ "$(wc -l < "$work/deploys")" -eq 2 ] || fail "stop after one deploy retry"
 
+fresh
 run env FAKE_DEPLOY="$preview_deploy" FAKE_DEPLOY_EXIT=9 bash "$scripts/vercel-build.sh" preview
 [ "$code" -eq 9 ] || fail "keep the CLI failure status"
 [ "$(wc -l < "$work/deploys")" -eq 1 ] || fail "do not retry a failed deployment with a URL"
 [ "$(cat "$GITHUB_OUTPUT")" = 'url=new.example.test' ] || fail "publish the URL of a failed deploy"
 [ ! -e "$work/events" ] || fail "skip the deployment lookup when the CLI fails"
 
+fresh
 run env FAKE_DEPLOY='{}' bash "$scripts/vercel-build.sh" preview
 [ "$code" -ne 0 ] && [ ! -e "$work/events" ] || fail "reject a build without a URL"
 
+fresh
 printf '%s\n' '200 {"id":"dpl_new","readyState":"ERROR"}' > "$work/replies"
 run env FAKE_DEPLOY="$preview_deploy" bash "$scripts/vercel-build.sh" production
 [ "$code" -ne 0 ] || fail "reject a production build that failed on Vercel"
 [ "$(cat "$GITHUB_OUTPUT")" = 'url=new.example.test' ] || fail "omit the ID of an unready build"
 
+fresh
 printf '%s\n' '401 {"error":{"message":"Unauthorized"}}' > "$work/replies"
 run bash "$scripts/vercel-deployment.sh" "$DEPLOYMENT_URL" 1200
 [ "$code" -ne 0 ] || fail "an unauthorized lookup should fail"
 [ "$(wc -l < "$work/events")" -eq 1 ] || fail "an unauthorized lookup should not poll"
 grep -qF 'Unauthorized' "$work/err" || fail "surface the API error"
 
+fresh
 printf '%s\n' "$missing" > "$work/replies"
 run bash "$scripts/vercel-deployment.sh" "$DEPLOYMENT_URL"
 [ "$code" -ne 0 ] || fail "a missing deployment should fail without a wait budget"
 grep -qF 'HTTP 404' "$work/err" || fail "surface the missing deployment status"
 
+fresh
 printf '%s\n' "$old" "$ready" > "$work/replies"
 run bash "$scripts/vercel-go-live.sh"
 [ "$code" -eq 0 ] || fail "wait for the production domain to move"
@@ -192,15 +206,18 @@ expected="$(printf '%s\n' \
   'GET https://api.vercel.com/v13/deployments/live.example.test?teamId=team_test')"
 [ "$(cat "$work/events")" = "$expected" ] || fail "promote and poll the domain"
 
+fresh
 printf '%s\n' "$old" "$old" "$ready" > "$work/replies"
 run bash "$scripts/vercel-go-live.sh"
 [ "$code" -ne 0 ] || fail "the domain must move within the attempt limit"
 [ "$(grep -c '^GET ' "$work/events")" -eq 2 ] || fail "honor the configured attempt limit"
 
+fresh
 run env FAKE_PROMOTE_HTTP=403 bash "$scripts/vercel-go-live.sh"
 [ "$code" -ne 0 ] || fail "surface a promotion rejection"
 [ "$(wc -l < "$work/events")" -eq 1 ] || fail "skip domain checks after a rejected promotion"
 
+fresh
 issues='[{"number":9,"title":"Production release failed: abcdef1 followup"},{"number":23,"title":"Production release failed: abcdef1"}]'
 run env FAKE_ISSUES="$issues" bash "$scripts/report-deployment-failure.sh" production
 [ "$code" -eq 0 ] || fail "report a cancelled promotion"
@@ -210,18 +227,21 @@ grep -qF 'was cancelled at step **Go live' "$work/issue.md" || fail "identify th
 grep -qF "$DEPLOYMENT_URL ($DEPLOYMENT_ID)" "$work/issue.md" || fail "identify the production candidate"
 grep -qF 'Migrations passed.' "$work/issue.md" || fail "explain the migration state"
 
+fresh
 run env PROMOTE=success SMOKE=failure bash "$scripts/report-deployment-failure.sh" production
 [ "$code" -eq 0 ] || fail "open a release failure issue"
 grep -qF 'issue create --title Production release failed: abcdef1 --label ops' "$work/gh.log" || fail "label the release issue"
 grep -qF 'failed at step **Smoke test**' "$work/issue.md" || fail "identify the failed release step"
 grep -qF -- "- Deployment: $DEPLOYMENT_URL" "$work/issue.md" || fail "name the release's deployment"
 
+fresh
 run bash "$scripts/report-deployment-failure.sh" preview
 [ "$code" -eq 2 ] && [ ! -e "$work/gh.log" ] || fail "open no issue for a preview"
 
+fresh
 run env FAKE_LABEL_EXIT=17 bash "$scripts/report-deployment-failure.sh" production
 [ "$code" -eq 17 ] || fail "surface a label authentication failure"
 grep -qF 'Bad credentials' "$work/err" || fail "keep the authentication diagnostic"
 if grep -q '^issue create ' "$work/gh.log"; then fail "stop after the label API rejects authentication"; fi
 
-echo "deployment scripts: all tests passed"
+finish "deployment scripts"

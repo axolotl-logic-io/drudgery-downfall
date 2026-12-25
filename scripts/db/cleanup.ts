@@ -57,9 +57,9 @@ if (import.meta.main) {
       if (error instanceof WrongServerError) {
         console.error(error.message);
       } else {
-        // The error may hold connection details, so it isn't printed.
         console.error(
           "The development database server is unavailable: check that Docker is running, then run mise run db:up.",
+          error,
         );
       }
       process.exitCode = 1;

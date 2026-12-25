@@ -53,9 +53,10 @@ jobs:
         env:
           MISE_GITHUB_TOKEN: ${{ github.token }}
 
-      # Installs the Vercel CLI that package.json pins. This job holds
-      # the deployment secrets, so it doesn't restore a shared npm cache.
-      - run: npm ci --no-audit --no-fund
+      # Installs the Vercel CLI that package.json pins. This job holds the
+      # deployment secrets, so it runs no package's install script and doesn't
+      # restore a shared npm cache.
+      - run: npm ci --ignore-scripts --no-audit --no-fund
         timeout-minutes: 5
 
       # 1. Build a preview with the Preview environment variables.

@@ -1,12 +1,6 @@
 engine biome(1.0)
 language js(typescript, jsx)
 
-pattern playwrightFile() {
-  within JsModule(items=some JsImport(import_clause=contains JsModuleSource() as $source where {
-    $source <: r"^['\x22](?:@playwright/test|[^'\x22]*/shared/(?:request-)?fixtures[.]ts)['\x22]$"
-  }))
-}
-
 pattern pageName() { r"^(?:page|[a-zA-Z_$][a-zA-Z0-9_$]*Page)$" }
 
 pattern pageDeclaration($receiver) {
@@ -137,7 +131,4 @@ or {
   } where {
     $message = "Use revisit for a page reload or browser history navigation."
   }
-} as $site where {
-  $site <: playwrightFile(),
-  register_diagnostic(span=$site, message=$message)
-}
+} as $site where { register_diagnostic(span=$site, message=$message) }

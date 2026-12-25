@@ -4,15 +4,12 @@ import {
   type LintCase,
 } from "#tests/runners/vitest/shared/lint-test-kit.ts";
 
-const PLAYWRIGHT_IMPORT = 'import type { Page } from "@playwright/test";';
-
 const cases: readonly LintCase[] = [
   {
     name: "stable Playwright verbs redirect raw page and locator actions",
     rules: ["stable-playwright"],
     samples: {
-      "tests/example/stable-reads.ts": [
-        [PLAYWRIGHT_IMPORT],
+      "tests/runners/playwright/stable-reads.ts": [
         ["const box = await add.boundingBox();", "Vitest browser test"],
         ["control.isVisible();", "toBeVisible"],
         ["page.waitForLoadState();", "web-first assertion"],
@@ -30,8 +27,7 @@ const cases: readonly LintCase[] = [
     name: "stable browser verbs redirect raw reads, tab navigation and pastes",
     rules: ["stable-browser"],
     samples: {
-      "tests/example/stable-reads.tsx": [
-        ['import { page } from "vitest/browser";'],
+      "tests/runners/vitest/browser/stable-reads.tsx": [
         ["control.getBoundingClientRect();", "boxOf"],
         ["await vi.waitFor(() => ready());", "waitForCondition"],
         [
@@ -61,8 +57,7 @@ const cases: readonly LintCase[] = [
     name: "locator lint requires accessible locators",
     rules: ["role-test-locators"],
     samples: {
-      "tests/example/date-lists.spec.ts": [
-        [PLAYWRIGHT_IMPORT],
+      "tests/runners/playwright/date-lists.spec.ts": [
         ['page.locator("main");', "part kit"],
         ['page.getByRole("button", { name: label });', "named"],
         ['page.getByRole(...named("button", label));'],
