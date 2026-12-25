@@ -307,6 +307,10 @@
     },
     "artCredit": "Monster art by Cathelineau, Lorc and Delapouite, from <source>game-icons.net</source>, <license>CC BY 3.0</license>"
   },
+  "firstGrimoire": {
+    "name": "Primary",
+    "passage": "Tasks"
+  },
   "forms": {
     "characterLimit": "Up to {max, number} characters."
   },
@@ -603,6 +607,7 @@
   "newGrimoire": {
     "open": "New grimoire",
     "title": "New grimoire",
+    "description": "Grimoires are a place to organize your tasks, tallies, and reading lists.",
     "close": "Close",
     "cancel": "Cancel",
     "nameLabel": "Name",
@@ -748,7 +753,7 @@
     "closeNotification": "Dismiss notification",
     "loading": "Loading page…",
     "name": "Drudgery's Downfall",
-    "tagline": "Fight monsters. Complete tasks. Stay organized.",
+    "tagline": "Fight monsters. Build habits. Stay organized.",
     "pageTitle": "{page} · Drudgery's Downfall"
   },
   "sitePanel": {
