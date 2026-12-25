@@ -17,8 +17,15 @@ import { GrimoireMarks } from "@/components/features/grimoires/grimoire-marks.ts
 import { GrimoireSeal } from "@/components/features/grimoires/grimoire-seal.tsx";
 import { EditablePassage } from "@/components/features/passages/editable-passage.tsx";
 import { GRIMOIRES_PAGE_COPY } from "@/copy/features/grimoires/grimoires-page.ts";
-import type { GrimoireSearch } from "@/domain/features/grimoires/grimoire-search.ts";
+import type {
+  GrimoireSearch,
+  PassageMatch,
+} from "@/domain/features/grimoires/grimoire-search.ts";
 import { grimoirePath } from "@/util/features/grimoires/grimoire-path.ts";
+
+function countMatches(passages: readonly PassageMatch[]): number {
+  return passages.reduce((count, { matches }) => count + matches.length, 0);
+}
 
 // What a search found. The page says so when that is nothing.
 function GrimoireSearchResults({
@@ -31,9 +38,8 @@ function GrimoireSearchResults({
   const { grimoires, passages } = found;
   const grimoiresHeadingId = useId();
   const passagesHeadingId = useId();
-  const matchHits = passages.reduce(
-    (count, match) => count + match.matches.length,
-    0,
+  const tallyMatches = countMatches(
+    passages.filter(({ passage }) => passage.type === "tally"),
   );
   return (
     <Stack as="section" aria-label={GRIMOIRES_PAGE_COPY.results} gap={4}>
@@ -72,7 +78,10 @@ function GrimoireSearchResults({
               <>
                 {GRIMOIRES_PAGE_COPY.passageCount(passages.length)}
                 {GRIMOIRES_PAGE_COPY.separator}
-                {GRIMOIRES_PAGE_COPY.matchCount(matchHits)}
+                {GRIMOIRES_PAGE_COPY.matchCount(
+                  countMatches(passages) - tallyMatches,
+                  tallyMatches,
+                )}
               </>
             }
           />

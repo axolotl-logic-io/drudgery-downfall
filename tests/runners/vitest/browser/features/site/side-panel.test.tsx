@@ -16,7 +16,7 @@ import {
 import { named } from "#tests/shared/stable/named.ts";
 import { GrimoireSidePanel } from "@/components/features/grimoires/grimoire-side-panel.tsx";
 import type { Breadcrumb } from "@/components/features/site/breadcrumb.ts";
-import { HeaderPanel } from "@/components/features/site/header-panel-control.tsx";
+import { HeaderPanelProvider } from "@/components/features/site/header-panel-control.tsx";
 import {
   PageHeader,
   SiteLinks,
@@ -48,7 +48,7 @@ const VISITOR_PANEL: JSX.Element = (
 
 function grimoireFrame(): JSX.Element {
   return (
-    <HeaderPanel>
+    <HeaderPanelProvider>
       <PageHeader
         panel={VISITOR_PANEL}
         showTimerPanel={false}
@@ -62,19 +62,19 @@ function grimoireFrame(): JSX.Element {
           <p>{OVERVIEW_TEXT}</p>
         </GrimoireSidePanel>,
       )}
-    </HeaderPanel>
+    </HeaderPanelProvider>
   );
 }
 
 function timerFrame(): JSX.Element {
   return (
-    <HeaderPanel>
+    <HeaderPanelProvider>
       <PageHeader
         panel={VISITOR_PANEL}
         trail={<TrailBand items={GRIMOIRE_TRAIL} />}
       />
-      {inPageFrame(<p>{OVERVIEW_TEXT}</p>, true)}
-    </HeaderPanel>
+      {inPageFrame(<p>{OVERVIEW_TEXT}</p>)}
+    </HeaderPanelProvider>
   );
 }
 

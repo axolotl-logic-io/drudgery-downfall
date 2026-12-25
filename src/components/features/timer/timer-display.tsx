@@ -25,7 +25,6 @@ import {
 import { useTimerNow } from "@/hooks/features/timer/use-timer-now.ts";
 import { useTimerSounds } from "@/hooks/features/timer/use-timer-sounds.ts";
 import { isSameSchedule } from "@/util/features/timer/sprints.ts";
-import { systemNowMs } from "@/util/shared/clock.ts";
 
 const FACE_CLASSES =
   "@container grid min-h-(--timer-face-height) w-timer-face grid-cols-timer-face place-items-center gap-2.5 p-(--timer-face-padding) timer-in-panel:gap-0";
@@ -99,22 +98,6 @@ function TimerFace({
   );
 }
 
-const SPRINT_CLOCKS = new Map<string, Intl.DateTimeFormat>();
-
-function sprintClock(timeZone: string): Intl.DateTimeFormat {
-  const cached = SPRINT_CLOCKS.get(timeZone);
-  if (cached !== undefined) {
-    return cached;
-  }
-  const clock = new Intl.DateTimeFormat("en", {
-    timeZone,
-    hour: "numeric",
-    minute: "numeric",
-  });
-  SPRINT_CLOCKS.set(timeZone, clock);
-  return clock;
-}
-
 function SprintPassage({
   words,
 }: {
@@ -124,7 +107,11 @@ function SprintPassage({
   if (today.length === 0) {
     return null;
   }
-  const time = sprintClock(words.timeZone);
+  const time = new Intl.DateTimeFormat("en", {
+    timeZone: words.timeZone,
+    hour: "numeric",
+    minute: "numeric",
+  });
   return (
     <section
       className="w-full max-w-80 border-t border-line-soft pt-3 text-sm tabular-nums"
@@ -172,7 +159,6 @@ function PhaseAnnouncement({
 // Timer panel in this tab, unless they are another account's.
 function TimerDisplay({
   schedule,
-  clock = systemNowMs,
   grimoireId,
   shared = false,
   announcedElsewhere = false,
@@ -182,8 +168,6 @@ function TimerDisplay({
   // Whether the page has another display of this timer that announces it.
   readonly announcedElsewhere?: boolean;
   readonly grimoireId?: GrimoireId | undefined;
-  // The current time in milliseconds since the epoch.
-  readonly clock?: () => number;
 }): JSX.Element {
   const current = useAccountTimer();
   const accountTimer: typeof current =
@@ -192,7 +176,7 @@ function TimerDisplay({
     isSameSchedule(current.schedule, schedule)
       ? current
       : undefined;
-  const timer = useTimerNow(schedule, clock);
+  const timer = useTimerNow(schedule);
   const now = timer?.now;
   const phase = timer?.phase;
   const soundTime = shared || current?.schedule === undefined ? now : undefined;

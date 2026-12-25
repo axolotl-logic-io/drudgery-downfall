@@ -26,8 +26,8 @@ import type {
 import type { Cadence } from "@/domain/features/streaks/streaks.ts";
 import { damageMultipliers } from "@/rules/features/fights/monsters.ts";
 
-// Damage is counted in half-word units so repeated fractional hits add exactly.
-const DAMAGE_PER_POINT: number = WORDS_PER_EXPERIENCE * 2;
+// Damage is counted in words, which are whole, so repeated hits add exactly.
+const DAMAGE_PER_POINT: number = WORDS_PER_EXPERIENCE;
 
 interface Battle {
   readonly fight: Fight;
@@ -246,7 +246,7 @@ function replayWords(
     player,
     { kind: "word-save", at, health: 0, experience },
     [...player.engaged].filter(({ fight }) => active && at > fight.startedAt),
-    (monster) => words * 2 * damageMultipliers(monster).words,
+    (monster) => words * damageMultipliers(monster).words,
   );
 }
 

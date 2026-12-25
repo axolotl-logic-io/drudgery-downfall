@@ -3,7 +3,10 @@
 // experience, and stay outside a passage's undo.
 
 import { and, eq, type SQL, sql } from "drizzle-orm";
-import { TALLY_DAYS } from "@/constants/features/tallies/tallies.ts";
+import {
+  AMOUNT_WHOLE_DIGITS,
+  TALLY_DAYS,
+} from "@/constants/features/tallies/tallies.ts";
 import type { TaskId } from "@/domain/features/passages/task.ts";
 import type { TallyChange } from "@/domain/features/tallies/tally.ts";
 import type { GrimoireId, UserId } from "@/domain/shared/ids.ts";
@@ -95,7 +98,7 @@ async function writeTallyDay(
           .onConflictDoUpdate({
             target: [tallyDays.taskId, tallyDays.localDate],
             set: { total },
-            setWhere: sql`abs(${total}) < 1e12`,
+            setWhere: sql`abs(${total}) < ${10 ** AMOUNT_WHOLE_DIGITS}::numeric`,
           })
           .returning({ total: tallyDays.total }),
       );

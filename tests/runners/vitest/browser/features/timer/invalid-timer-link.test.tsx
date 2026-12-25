@@ -9,11 +9,14 @@ import { inSiteFrame } from "#tests/runners/vitest/browser/shared/site-frame-tes
 import { signOut } from "#tests/runners/vitest/shared/current-user-test-kit.ts";
 import { named } from "#tests/shared/stable/named.ts";
 import InvalidTimerPage, { metadata } from "@/app/timer/[...invalid]/page.tsx";
-import StreamTimerPage from "@/app/timer/user/[account]/page.tsx";
-import { HeaderLinksAt } from "@/components/features/site/header-links.tsx";
+import StreamTimerPage, {
+  generateMetadata,
+} from "@/app/timer/user/[account]/page.tsx";
+import { HeaderAt } from "@/components/features/site/header-at.tsx";
 import { TIMER_COPY } from "@/copy/features/timer/timer.ts";
 import { pageTitle } from "@/copy/shared/site.ts";
 import { isTimerFocus } from "@/util/features/timer/timer-path.ts";
+import { PANEL_ACCOUNT } from "./timer-test-kit.tsx";
 
 vi.mock(import("next/navigation"), () => import("./timer-router-test-kit.ts"));
 vi.mock(
@@ -74,7 +77,7 @@ async function openLink(
   await render(
     await inSiteFrame(
       await open(query),
-      await HeaderLinksAt({ path, timerFocus: isTimerFocus(query.mode) }),
+      await HeaderAt({ path, timerFocus: isTimerFocus(query.mode) }),
     ),
   );
 }
@@ -82,6 +85,18 @@ async function openLink(
 describe("a timer link that names no timer", () => {
   test("names the problem in the page's title", () => {
     expect(metadata.title).toBe(pageTitle(TIMER_COPY.invalidHeading));
+  });
+
+  test.for([
+    { account: "nobody", title: TIMER_COPY.invalidTitle },
+    { account: PANEL_ACCOUNT, title: TIMER_COPY.sharedTitle },
+  ])("a link to $account has the title $title", async ({ account, title }) => {
+    const metadataOfLink = await generateMetadata({
+      params: Promise.resolve({ account }),
+      searchParams: Promise.resolve({}),
+    });
+
+    expect(metadataOfLink.title).toBe(title);
   });
 
   test.for(LINKS)("$link says so under the header", async (link) => {

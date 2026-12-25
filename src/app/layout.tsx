@@ -3,7 +3,7 @@ import type { JSX, ReactNode } from "react";
 import { mergeClasses } from "@/components/base/merge-classes.ts";
 import { THEME_FONT_VARIABLES } from "@/components/features/appearance/theme-fonts.ts";
 import { ExperienceFeedback } from "@/components/features/experience/experience-feedback.tsx";
-import { HeaderPanel } from "@/components/features/site/header-panel-control.tsx";
+import { HeaderPanelProvider } from "@/components/features/site/header-panel-control.tsx";
 import { HydrationMark } from "@/components/features/site/hydration-mark.tsx";
 import { NotificationProvider } from "@/components/features/site/notification.tsx";
 import { PageFrame } from "@/components/features/site/page-frame.tsx";
@@ -28,12 +28,12 @@ export default async function RootLayout({
 }): Promise<JSX.Element> {
   const user = await currentUser();
   let workspace = (
-    <HeaderPanel>
+    <HeaderPanelProvider>
       <ExperienceFeedback>{header}</ExperienceFeedback>
       <main className="flex flex-1 flex-col" tabIndex={-1}>
         <PageFrame>{children}</PageFrame>
       </main>
-    </HeaderPanel>
+    </HeaderPanelProvider>
   );
   if (user !== undefined) {
     workspace = (

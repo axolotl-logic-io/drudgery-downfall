@@ -11,7 +11,7 @@ import {
 import { settled } from "#tests/runners/vitest/browser/shared/stable/browser.ts";
 import { signOut } from "#tests/runners/vitest/shared/current-user-test-kit.ts";
 import TimerPage from "@/app/timer/page.tsx";
-import { HeaderLinksAt } from "@/components/features/site/header-links.tsx";
+import { HeaderAt } from "@/components/features/site/header-at.tsx";
 import type { TimerSchedule } from "@/domain/features/timer/schedule.ts";
 import { startBrowserTimer } from "@/hooks/features/timer/use-panel-schedule.ts";
 import { minutesAfter, phaseHeading, T } from "./timer-test-kit.tsx";
@@ -41,7 +41,7 @@ describe("a guest's Timer page", () => {
     await render(
       await inSiteFrame(
         <TimerPage />,
-        await HeaderLinksAt({ path: ["timer"], timerFocus }),
+        await HeaderAt({ path: ["timer"], timerFocus }),
       ),
     );
     await expect.element(phaseHeading("Work")).toBeVisible();

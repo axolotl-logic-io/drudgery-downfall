@@ -2,7 +2,7 @@
 // timer link that names no schedule.
 
 import { MINUTES_PER_HOUR } from "@/constants/shared/time.ts";
-import { formatCount, formatQuantity } from "@/copy/shared/count.ts";
+import { formatCount, formatQuantity, unitFor } from "@/copy/shared/count.ts";
 import { signedWords } from "@/copy/shared/signed-words.ts";
 import { pageTitle } from "@/copy/shared/site.ts";
 
@@ -18,8 +18,7 @@ function minutesLabel(minutes: number): string {
 }
 
 function sprintWords(words: number): string {
-  const unit = Math.abs(words) === 1 ? "word" : "words";
-  return `${signedWords(words)} ${unit}`;
+  return `${signedWords(words)} ${unitFor(Math.abs(words), "word", "words")}`;
 }
 
 const PHASES = { work: "Work", break: "Break" } as const;

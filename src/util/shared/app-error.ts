@@ -48,8 +48,7 @@ function userMessage(errorCase: AppErrorCase): string {
 // else: a production build hides a server error's message from error.tsx
 // but passes on a digest the error already has, so the boundary can show the
 // case's message. Next 16 keeps an existing digest as an implementation
-// detail, not a documented promise; the Playwright tests, which run the
-// production build, check it.
+// detail, not a documented promise, and no test checks it.
 class AppError extends Error {
   readonly errorCase: AppErrorCase;
   readonly digest: AppErrorCase;

@@ -45,7 +45,7 @@ async function changeTask(
   }
   switch (change.kind) {
     case "check":
-      return await checkOff(tx, user, locked, change.checkedOff);
+      return await checkOff(tx, user, locked, change);
     case "edit":
       return await editTask(tx, user, locked, change);
     case "remove":

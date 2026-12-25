@@ -9,7 +9,7 @@ import { named } from "#tests/shared/stable/named.ts";
 import { readSprintWordsAction } from "@/actions/features/timer/sprint-action.ts";
 import { CurrentTimerProvider } from "@/components/features/timer/current-timer-provider.tsx";
 import { TimerDisplay } from "@/components/features/timer/timer-display.tsx";
-import { MS_PER_HOUR, MS_PER_SECOND } from "@/constants/shared/time.ts";
+import { MS_PER_MINUTE, MS_PER_SECOND } from "@/constants/shared/time.ts";
 import { TIMER_COPY } from "@/copy/features/timer/timer.ts";
 import type { CurrentTimer } from "@/domain/features/timer/current-timer.ts";
 import type { TimerSchedule } from "@/domain/features/timer/schedule.ts";
@@ -20,6 +20,9 @@ import { PANEL_ACCOUNT, T } from "./timer-test-kit.tsx";
 vi.mock(import("next/navigation"), () => import("./timer-router-test-kit.ts"));
 
 const WORDS = 120;
+// Midnight falls within the work period of the sprint that runs.
+const MINUTES_UNTIL_MIDNIGHT = 20;
+const MS_UNTIL_MIDNIGHT: number = MINUTES_UNTIL_MIDNIGHT * MS_PER_MINUTE;
 const FIFTY_TEN: TimerSchedule = {
   workMinutes: 50,
   breakMinutes: 10,
@@ -34,14 +37,10 @@ const ACCOUNT_TIMER: ContextType<typeof TimerContext> = {
   stop: (): Promise<void> => Promise.resolve(),
 };
 
-function atStart(): number {
-  return T;
-}
-
 function sprintWords(isWrittenToday: boolean): SprintWords {
   return {
     timeZone: "UTC",
-    msUntilNextDay: MS_PER_HOUR,
+    msUntilNextDay: MS_UNTIL_MIDNIGHT,
     sprints: [
       {
         startMs: T,
@@ -75,7 +74,7 @@ function siteTimer(): JSX.Element {
       account={PANEL_ACCOUNT}
       initial={{ revision: 1, history: [...HISTORY] }}
     >
-      <TimerDisplay clock={atStart} schedule={FIFTY_TEN} />
+      <TimerDisplay schedule={FIFTY_TEN} />
     </CurrentTimerProvider>
   );
 }
@@ -85,7 +84,7 @@ function keptPage(mode: "visible" | "hidden"): JSX.Element {
   return (
     <TimerContext value={ACCOUNT_TIMER}>
       <React.Activity mode={mode}>
-        <TimerDisplay clock={atStart} schedule={FIFTY_TEN} />
+        <TimerDisplay schedule={FIFTY_TEN} />
       </React.Activity>
     </TimerContext>
   );
@@ -93,6 +92,7 @@ function keptPage(mode: "visible" | "hidden"): JSX.Element {
 
 describe("sprint words", () => {
   test("stay beside the timer while a refreshed page reads them again", async () => {
+    vi.spyOn(Date, "now").mockReturnValue(T);
     const reread = Promise.withResolvers<SprintWords>();
     onTestFinished(() => {
       reread.resolve(sprintWords(true));
@@ -121,7 +121,7 @@ describe("sprint words", () => {
     await expect.element(today).toBeVisible();
 
     await rerender(keptPage("hidden"));
-    await vi.advanceTimersByTimeAsync(2 * MS_PER_HOUR);
+    await vi.advanceTimersByTimeAsync(2 * MS_UNTIL_MIDNIGHT);
     await rerender(keptPage("visible"));
     await vi.advanceTimersByTimeAsync(MS_PER_SECOND);
 
@@ -171,7 +171,7 @@ describe("sprint words", () => {
 
     await expect.element(today).toBeVisible();
 
-    vi.setSystemTime(T + 2 * MS_PER_HOUR);
+    vi.setSystemTime(T + 2 * MS_UNTIL_MIDNIGHT);
     document.dispatchEvent(new Event("visibilitychange"));
 
     await expect.element(today).not.toBeInTheDocument();

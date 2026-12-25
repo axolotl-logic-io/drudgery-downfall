@@ -30,18 +30,16 @@ import { TimerContext } from "@/hooks/features/timer/use-account-timer.ts";
 const T: number = Date.parse("2026-11-15T09:00:00Z");
 
 interface TestClock {
-  readonly read: () => number;
   readonly returnToTabAt: (nowMs: number) => void;
 }
 
-// Each render owns the time it reads, including when the tab returns from
-// the background or a sleeping device.
+// Holds the browser's clock at a time, until the tab returns from the
+// background or a sleeping device at another.
 function createTimerClock(initialMs: number): TestClock {
-  let nowMs = initialMs;
+  const now = vi.spyOn(Date, "now").mockReturnValue(initialMs);
   return {
-    read: (): number => nowMs,
     returnToTabAt: (nextMs: number): void => {
-      nowMs = nextMs;
+      now.mockReturnValue(nextMs);
       document.dispatchEvent(new Event("visibilitychange"));
     },
   };
@@ -53,11 +51,11 @@ const PANEL_ACCOUNT: UserId = sampleUserId(
 
 // The Timer panel's controls for a signed-in account with no timer running.
 async function renderPanelTimer(): Promise<
-  Pick<TestClock, "returnToTabAt"> & {
+  TestClock & {
     readonly startTimer: (durations: TimerDurations) => Promise<void>;
   }
 > {
-  const { read, returnToTabAt } = createTimerClock(T);
+  const { returnToTabAt } = createTimerClock(T);
   const startTimer = vi.fn(
     (_durations: TimerDurations): Promise<void> => Promise.resolve(),
   );
@@ -71,7 +69,7 @@ async function renderPanelTimer(): Promise<
         stop: () => Promise.resolve(),
       }}
     >
-      <PanelTimer clock={read} />
+      <PanelTimer />
     </TimerContext>,
   );
   return { returnToTabAt, startTimer };
@@ -82,8 +80,8 @@ async function renderPanelTimer(): Promise<
 async function renderTimer(
   schedule: TimerSchedule,
   nowMs: number = schedule.startMs,
-): Promise<Pick<TestClock, "returnToTabAt">> {
-  const { read, returnToTabAt } = createTimerClock(nowMs);
+): Promise<TestClock> {
+  const { returnToTabAt } = createTimerClock(nowMs);
   await render(
     <>
       <PageHeader
@@ -91,7 +89,7 @@ async function renderTimer(
         showTimerPanel={false}
         trail={<TrailBand items={[{ label: TIMER_COPY.heading }]} />}
       />
-      <TimerDisplay clock={read} schedule={schedule} />
+      <TimerDisplay schedule={schedule} />
     </>,
   );
   return { returnToTabAt };

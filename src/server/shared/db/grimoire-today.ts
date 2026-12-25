@@ -79,22 +79,8 @@ const TASK_COLUMNS: TaskColumns = {
   checkedOff: CHECKED_OFF_NOW.mapWith(Boolean),
 };
 
-// The date a check-off change saves: today for a check-off, and none for
-// an uncheck.
-function checkedOffOn({
-  checkedOff,
-}: {
-  readonly checkedOff: boolean;
-}): SQL<string> | null {
-  if (checkedOff) {
-    return GRIMOIRE_TODAY;
-  }
-  return null;
-}
-
 export {
   CHECKED_OFF_NOW,
-  checkedOffOn,
   checkedOffOnDate,
   checkOffDay,
   dateInTimeZone,

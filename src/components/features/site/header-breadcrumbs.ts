@@ -5,12 +5,9 @@ import {
 } from "@/components/features/grimoires/grimoire-destination.ts";
 import type { Breadcrumb } from "@/components/features/site/breadcrumb.ts";
 import {
-  BADLANDS_PATH,
-  CREDITS_PATH,
   GRIMOIRES_PATH,
   GRIMOIRES_SEGMENT,
   HOME_PATH,
-  SETTINGS_PATH,
 } from "@/constants/shared/routes.ts";
 import { SETTINGS_COPY } from "@/copy/features/accounts/settings.ts";
 import { ESSAY_COPY } from "@/copy/features/essays/essay.ts";
@@ -34,6 +31,12 @@ interface HeaderBreadcrumb extends Breadcrumb {
   };
 }
 
+interface HeaderTrail {
+  readonly breadcrumbs: readonly HeaderBreadcrumb[];
+  // Whether the page shows a grimoire that the user may open.
+  readonly hasGrimoire: boolean;
+}
+
 const HOME: Breadcrumb & { readonly href: Route } = {
   label: HOME_COPY.heading,
   href: HOME_PATH,
@@ -42,23 +45,18 @@ const GRIMOIRES: Breadcrumb & { readonly href: Route } = {
   label: GRIMOIRES_PAGE_COPY.name,
   href: GRIMOIRES_PATH,
 };
-const BADLANDS: Breadcrumb & { readonly href: Route } = {
-  label: FIGHTS_COPY.badlands,
-  href: BADLANDS_PATH,
-};
 const TIMER: Breadcrumb = { label: TIMER_COPY.heading };
+const CREDITS: Breadcrumb = { label: CREDITS_COPY.heading };
 
-const ROOTS: ReadonlyMap<string, Breadcrumb & { readonly href: Route }> =
+// The trail of each section's own page for a signed-in user. Settings and
+// Credits stand alone.
+const SECTION_TRAILS: ReadonlyMap<string, readonly HeaderBreadcrumb[]> =
   new Map([
-    ["grimoires", GRIMOIRES],
-    ["badlands", BADLANDS],
-    ["settings", { label: SETTINGS_COPY.heading, href: SETTINGS_PATH }],
-    ["credits", { label: CREDITS_COPY.heading, href: CREDITS_PATH }],
+    [GRIMOIRES_SEGMENT, [HOME, { label: GRIMOIRES.label }]],
+    ["badlands", [HOME, { label: FIGHTS_COPY.badlands }]],
+    ["settings", [{ label: SETTINGS_COPY.heading }]],
+    ["credits", [CREDITS]],
   ]);
-
-// The sections whose trails start at Home for a signed-in user.
-// Settings and Credits stand alone.
-const UNDER_HOME: ReadonlySet<Breadcrumb> = new Set([GRIMOIRES, BADLANDS]);
 
 // The trail of a page anyone may open, signed in or not: the Credits, and
 // every Timer page, which the trail names Timer alone. Any other path has
@@ -67,7 +65,7 @@ function publicBreadcrumbs(
   path: readonly string[],
 ): readonly HeaderBreadcrumb[] {
   if (path.length === 1 && path[0] === "credits") {
-    return [{ label: CREDITS_COPY.heading }];
+    return [CREDITS];
   }
   if (path[0] !== "timer") {
     return [];
@@ -75,36 +73,28 @@ function publicBreadcrumbs(
   return [TIMER];
 }
 
-// Grimoires, each grimoire, Timer and Badlands start their trail at Home.
-// Settings and Credits stand alone.
-// Resolve names only through the same acting-user reads as the page. Unknown
-// or inaccessible destinations expose no trail. The last item is the page's heading, so it is worded as
-// the page names itself. The header slot calls this on
-// each matched navigation, including history restoration, rather than keeping
-// page registrations in client state.
+// The trail of a page for a signed-in user, whose last item is the page's
+// heading, worded as the page names itself. Names come only from the reads that
+// the page makes for the same user, so an unknown or inaccessible destination
+// has no trail. The header slot calls this on each matched navigation,
+// including history restoration, rather than keeping page registrations in
+// client state.
 async function headerBreadcrumbs(
   user: { readonly id: UserId },
   path: readonly string[],
   query: SearchParameters = {},
-): Promise<readonly HeaderBreadcrumb[]> {
+): Promise<HeaderTrail> {
   const [section = "", id] = path;
   if (section === "timer") {
-    return [HOME, TIMER];
+    return { breadcrumbs: [HOME, TIMER], hasGrimoire: false };
   }
-  const root = ROOTS.get(section);
-  if (id === undefined) {
-    if (root === undefined) {
-      return [];
-    }
-    if (UNDER_HOME.has(root)) {
-      return [HOME, { label: root.label }];
-    }
-    return [{ label: root.label }];
+  if (section === GRIMOIRES_SEGMENT && id !== undefined && path.length === 2) {
+    const breadcrumbs = await grimoireBreadcrumbs(user.id, id, query);
+    return { breadcrumbs, hasGrimoire: breadcrumbs.length > 0 };
   }
-  if (section === GRIMOIRES_SEGMENT && path.length === 2) {
-    return await grimoireBreadcrumbs(user.id, id, query);
-  }
-  return [];
+  const breadcrumbs =
+    id === undefined ? SECTION_TRAILS.get(section) : undefined;
+  return { breadcrumbs: breadcrumbs ?? [], hasGrimoire: false };
 }
 
 // The trail of a grimoire's page. It comes from the read that the page itself
@@ -159,5 +149,5 @@ async function grimoireBreadcrumbs(
   ];
 }
 
-export type { HeaderBreadcrumb };
+export type { HeaderTrail };
 export { headerBreadcrumbs, publicBreadcrumbs };

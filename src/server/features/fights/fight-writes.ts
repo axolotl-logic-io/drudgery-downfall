@@ -11,7 +11,6 @@ import {
   replayFrom,
 } from "@/server/features/health/activity-replay.ts";
 import { inTransaction, type Transaction } from "@/server/shared/db/client.ts";
-import { databaseInstant } from "@/server/shared/db/database-clock.ts";
 import { expireReads } from "@/server/shared/db/read-cache.ts";
 import { fightRecords } from "@/server/shared/db/tables/fights.ts";
 import {
@@ -57,31 +56,20 @@ async function startFight(
   ) {
     return "unavailable";
   }
-  const fight = {
-    userId: user,
-    monster: monster.id,
-    startedAt: now,
-  };
-  if (openFight === undefined) {
-    await tx.insert(fightRecords).values(fight);
-    return "saved";
+  if (openFight !== undefined) {
+    const closedAt = closingTime(openFight, results);
+    if (closedAt === undefined) {
+      return "unavailable";
+    }
+    // This frees the slot for the new fight (fights_one_open_home_idx).
+    await tx
+      .update(fightRecords)
+      .set({ closedAt })
+      .where(eq(fightRecords.id, openFight.id));
   }
-  const closedAt = closingTime(openFight, results);
-  if (closedAt === undefined) {
-    return "unavailable";
-  }
-  // The new fight reads the closed one, so the slot is free by then
-  // (fights_one_open_home_idx).
-  const close = tx
-    .update(fightRecords)
-    .set({ closedAt })
-    .where(eq(fightRecords.id, openFight.id))
-    .returning({ id: fightRecords.id });
-  await tx.execute(sql`
-    with closed as ${close}
-    insert into ${fightRecords} (user_id, monster, started_at)
-    select ${user}, ${monster.id}, ${databaseInstant(now)} from closed
-  `);
+  await tx
+    .insert(fightRecords)
+    .values({ userId: user, monster: monster.id, startedAt: now });
   return "saved";
 }
 

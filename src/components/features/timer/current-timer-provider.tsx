@@ -40,14 +40,13 @@ import { answer } from "@/hooks/shared/answer.ts";
 import { useNotification } from "@/hooks/shared/use-notification.ts";
 import { sharedTimerPath } from "@/util/features/timer/shared-timer-path.ts";
 import { activeTimer } from "@/util/features/timer/sprints.ts";
-import { systemNowMs } from "@/util/shared/clock.ts";
 
 const TIMER_RESPONSE = z.object({ account: USER_ID, timer: CURRENT_TIMER });
 
 // Plays the account's timer in one of the site's open tabs. A tab that shows
 // another account's timer plays that one, and leaves this one to the others.
 function TimerSounds({ schedule }: { readonly schedule: TimerSchedule }): null {
-  const time = useTimerNow(schedule, systemNowMs);
+  const time = useTimerNow(schedule);
   const isSoundTab = useIsSoundTab(!useHasSoloTimer());
   useTimerSounds(
     schedule,

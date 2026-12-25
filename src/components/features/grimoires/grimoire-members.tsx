@@ -19,10 +19,9 @@ import { PASSAGES_COPY } from "@/copy/features/passages/passages.ts";
 import type {
   GrimoirePeople,
   GrimoirePerson,
-  RemovedPerson,
 } from "@/domain/features/grimoires/membership.ts";
+import type { ActionResult } from "@/domain/shared/action-result.ts";
 import type { GrimoireId, UserId } from "@/domain/shared/ids.ts";
-import { useGrimoireAction } from "@/hooks/features/grimoires/use-grimoire-action.ts";
 import { useNextFocus } from "@/hooks/shared/use-next-focus.ts";
 import { useNotification } from "@/hooks/shared/use-notification.ts";
 import { useRequest } from "@/hooks/shared/use-request.ts";
@@ -43,39 +42,37 @@ function GrimoireMembers({
     readonly name: string;
   };
 }): JSX.Element {
-  const removal = useGrimoireAction(removeFromGrimoireAction);
-  const leaving = useRequest(PASSAGES_COPY.saveFailed);
-  const busy = removal.busy || leaving.busy;
+  const { busy, request } = useRequest(PASSAGES_COPY.saveFailed);
   const focusNext = useNextFocus(!busy);
   const notify = useNotification();
   const headingRef = useRef<HTMLHeadingElement>(null);
   const peopleId = useId();
   function removePerson({ id, displayName }: GrimoirePerson): void {
-    notify(undefined);
     // The control that was used goes with the person's row.
     focusNext(() => headingRef.current);
-    const request = { grimoireId: grimoire.id, person: id };
+    const removal = { grimoireId: grimoire.id, person: id };
     if (id === viewer) {
       // Once the viewer has left, Next opens Grimoires instead of an answer.
       reportAsyncEventFailure(
-        leaving.request(() =>
+        request(() =>
           announceOn(
             GRIMOIRES_PATH,
             GRIMOIRE_MEMBERS_COPY.left(grimoire.name),
-            () => removeFromGrimoireAction(request),
+            () => removeFromGrimoireAction(removal),
           ),
         ),
       );
       return;
     }
-    removal.start(request, {
-      keep: ({ removed }: RemovedPerson): void => {
-        notify(GRIMOIRE_MEMBERS_COPY.removed[removed](displayName));
-      },
-      formProblem: (message: string): void => {
-        notify(message, { error: true });
-      },
-    });
+    reportAsyncEventFailure(
+      request(async (): Promise<ActionResult> => {
+        const result = await removeFromGrimoireAction(removal);
+        if (result.kind === "saved") {
+          notify(GRIMOIRE_MEMBERS_COPY.removed[result.removed](displayName));
+        }
+        return result;
+      }),
+    );
   }
   const rows = [
     { person: people.owner, role: "owner" as const },

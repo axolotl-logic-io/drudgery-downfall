@@ -17,6 +17,17 @@ function taskCount(count: number): string {
   return formatQuantity(count, "open task", "open tasks");
 }
 
+// The matching tasks and tallies, each counted by its own name. A search
+// that finds only the names of passages counts no tasks.
+function matchCount(tasks: number, tallies: number): string {
+  const taskMatches = PASSAGES_COPY.taskCount(tasks);
+  const tallyMatches = PASSAGES_COPY.wordsOf("tally").taskCount(tallies);
+  if (tallies === 0) {
+    return taskMatches;
+  }
+  return tasks === 0 ? tallyMatches : `${taskMatches} · ${tallyMatches}`;
+}
+
 const GRIMOIRES_PAGE_COPY = {
   title: pageTitle(NAME),
   name: NAME,
@@ -28,7 +39,7 @@ const GRIMOIRES_PAGE_COPY = {
   results: "Search results",
   grimoires: "Grimoires",
   passageMatches: "Passages and tasks",
-  matchCount: PASSAGES_COPY.taskCount,
+  matchCount,
   pinned: "Pinned grimoires",
   grimoireCount: (count: number): string =>
     formatQuantity(count, "grimoire", "grimoires"),

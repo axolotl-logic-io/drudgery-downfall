@@ -7,6 +7,7 @@ import {
   msUntilNextSecond,
   timerPhaseAt,
 } from "@/util/features/timer/schedule.ts";
+import { systemNowMs } from "@/util/shared/clock.ts";
 
 interface TimerNow {
   readonly now: number;
@@ -17,10 +18,7 @@ interface TimerNow {
 // shows: read again as each second of the schedule passes and as the tab
 // comes back into view, so a sleeping device shows the current phase at
 // once. Undefined until the page is in the browser, whose clock it follows.
-function useTimerNow(
-  schedule: TimerSchedule,
-  clock: () => number,
-): TimerNow | undefined {
+function useTimerNow(schedule: TimerSchedule): TimerNow | undefined {
   const [now, setNow] = useState<number | undefined>();
   const { workMinutes, breakMinutes, startMs } = schedule;
   useEffect(() => {
@@ -28,7 +26,7 @@ function useTimerNow(
     let timeout: ReturnType<typeof setTimeout> | undefined;
     function tick(): void {
       clearTimeout(timeout);
-      const time = clock();
+      const time = systemNowMs();
       setNow(time);
       timeout = setTimeout(tick, msUntilNextSecond(periods, time));
     }
@@ -43,7 +41,7 @@ function useTimerNow(
       clearTimeout(timeout);
       document.removeEventListener("visibilitychange", tickWhenShown);
     };
-  }, [workMinutes, breakMinutes, startMs, clock]);
+  }, [workMinutes, breakMinutes, startMs]);
   if (now === undefined) {
     return undefined;
   }

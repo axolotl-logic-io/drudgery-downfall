@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import type { JSX } from "react";
-import { SignedInHeader } from "@/components/features/site/signed-in-header.tsx";
+import { SiteHeader } from "@/components/features/site/site-header.tsx";
 import { SITE_METADATA } from "@/components/features/site/site-metadata.ts";
 import RootLayout from "./layout.tsx";
 import NotFound from "./not-found.tsx";
@@ -11,7 +11,7 @@ export const instant = false;
 // An unmatched address has no destination header slot.
 export default function GlobalNotFound(): JSX.Element {
   return (
-    <RootLayout header={<SignedInHeader />}>
+    <RootLayout header={<SiteHeader />}>
       <NotFound />
     </RootLayout>
   );

@@ -2,8 +2,8 @@ import type { JSX } from "react";
 import preview from "#.storybook/preview.tsx";
 import { GrimoireSidePanel } from "@/components/features/grimoires/grimoire-side-panel.tsx";
 import {
-  HeaderPanel,
   HeaderPanelControl,
+  HeaderPanelProvider,
 } from "@/components/features/site/header-panel-control.tsx";
 
 const PANEL_LABELS: {
@@ -28,11 +28,11 @@ const PANEL: JSX.Element = (
 const HEADER_ROW_CLASS =
   "relative flex min-h-14 items-center border-b border-line px-4 font-heading font-semibold";
 
-// The site header's panel host. HeaderPanel gives a portal target to the
+// The site header's panel host. HeaderPanelProvider gives a portal target to the
 // header's HeaderPanelControl, and a GrimoireSidePanel portals its trigger
 // into that target.
 const meta = preview.meta({
-  component: HeaderPanel,
+  component: HeaderPanelProvider,
   parameters: {
     layout: "fullscreen",
   },
@@ -43,7 +43,7 @@ const meta = preview.meta({
 
 export const WithSidePanel = meta.story({
   render: (): JSX.Element => (
-    <HeaderPanel>
+    <HeaderPanelProvider>
       <div className={HEADER_ROW_CLASS}>
         <span>Grimoire</span>
         <HeaderPanelControl className="pointer-events-none absolute inset-y-0 inset-e-0 empty:hidden has-[:is(button[data-side=right])]:w-panel-tab-width" />
@@ -55,6 +55,6 @@ export const WithSidePanel = meta.story({
           </p>
         </div>
       </GrimoireSidePanel>
-    </HeaderPanel>
+    </HeaderPanelProvider>
   ),
 });

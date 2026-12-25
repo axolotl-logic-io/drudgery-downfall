@@ -4,19 +4,18 @@ import { grimoireOverviewBreadcrumb } from "@/components/features/grimoires/grim
 import { PassageSettings } from "@/components/features/passages/passage-settings.tsx";
 import type { Breadcrumb } from "@/components/features/site/breadcrumb.ts";
 import {
-  type HeaderBreadcrumb,
+  type HeaderTrail,
   headerBreadcrumbs,
   publicBreadcrumbs,
 } from "@/components/features/site/header-breadcrumbs.ts";
 import { HomePlaces } from "@/components/features/site/home-places.tsx";
-import { SignedInHeader } from "@/components/features/site/signed-in-header.tsx";
+import { SiteHeader } from "@/components/features/site/site-header.tsx";
 import { TrailBand } from "@/components/features/site/trail-band.tsx";
-import { GRIMOIRES_SEGMENT } from "@/constants/shared/routes.ts";
 import { currentUser } from "@/server/features/accounts/current-user.ts";
 
 // A signed-out visitor gets the trail of a page anyone may open,
 // such as a timer link.
-async function HeaderLinksAt({
+async function HeaderAt({
   path,
   query,
   timerFocus = false,
@@ -29,15 +28,16 @@ async function HeaderLinksAt({
   const user = await currentUser();
   // Home's band links to the places under it instead of naming it.
   if (user !== undefined && path.length === 0) {
-    return SignedInHeader({ trail: <HomePlaces /> });
+    return SiteHeader({ trail: <HomePlaces /> });
   }
-  let resolved: readonly HeaderBreadcrumb[];
-  if (user === undefined) {
-    resolved = publicBreadcrumbs(path);
-  } else {
+  let resolved: HeaderTrail = {
+    breadcrumbs: publicBreadcrumbs(path),
+    hasGrimoire: false,
+  };
+  if (user !== undefined) {
     resolved = await headerBreadcrumbs(user, path, query);
   }
-  const breadcrumbs: readonly Breadcrumb[] = resolved.map(
+  const breadcrumbs: readonly Breadcrumb[] = resolved.breadcrumbs.map(
     ({ essay, overview, ...item }) => {
       if (overview !== undefined) {
         return grimoireOverviewBreadcrumb(overview);
@@ -59,17 +59,12 @@ async function HeaderLinksAt({
       return item;
     },
   );
-  const [, , grimoire] = resolved;
-  const hasGrimoirePanel =
-    path.length === 2 &&
-    path[0] === GRIMOIRES_SEGMENT &&
-    grimoire !== undefined;
-  // The Focus Timer has no panels.
-  return SignedInHeader({
+  // A grimoire has its own panel, and the Focus Timer has none.
+  return SiteHeader({
     trail: <TrailBand items={breadcrumbs} />,
-    showTimerPanel: !hasGrimoirePanel && timerFocus !== true,
+    showTimerPanel: !(resolved.hasGrimoire || timerFocus),
     timerFocus,
   });
 }
 
-export { HeaderLinksAt };
+export { HeaderAt };

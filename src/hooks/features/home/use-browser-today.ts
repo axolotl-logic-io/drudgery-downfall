@@ -14,14 +14,10 @@ function browserToday(): LocalDate {
   );
 }
 
-// The browser's own date, once the page is in the browser, and "" before: the
-// server can't know the browser's date, so it marks no column Today.
-function useBrowserToday(): string {
-  const isHydrated = useIsHydrated();
-  if (!isHydrated) {
-    return "";
-  }
-  return browserToday();
+// The browser's own date, once the page is in the browser, and undefined
+// before: the server can't know the browser's date, so it marks no column Today.
+function useBrowserToday(): LocalDate | undefined {
+  return useIsHydrated() ? browserToday() : undefined;
 }
 
 export { useBrowserToday };

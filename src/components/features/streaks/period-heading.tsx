@@ -18,7 +18,7 @@ function DateHeading({
   today,
 }: {
   readonly date: LocalDate;
-  readonly today: LocalDate;
+  readonly today: LocalDate | undefined;
 }): JSX.Element {
   const weekday = weekdayOf(date);
   let name = (
@@ -52,12 +52,13 @@ function PeriodHeading({
 }: {
   readonly cadence: Cadence;
   readonly start: LocalDate;
-  readonly today: LocalDate;
+  readonly today: LocalDate | undefined;
 }): JSX.Element {
   if (cadence === "daily") {
     return <DateHeading date={start} today={today} />;
   }
-  const isCurrentPeriod = today !== "" && periodOf(today, cadence) === start;
+  const isCurrentPeriod =
+    today !== undefined && periodOf(today, cadence) === start;
   let name = <span>{monthOf(start)}</span>;
   if (cadence === "weekly") {
     name = (

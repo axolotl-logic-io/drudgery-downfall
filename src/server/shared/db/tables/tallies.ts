@@ -6,6 +6,10 @@ import {
   uniqueIndex,
   uuid,
 } from "drizzle-orm/pg-core";
+import {
+  AMOUNT_DECIMAL_PLACES,
+  AMOUNT_WHOLE_DIGITS,
+} from "#src/constants/features/tallies/tallies.ts";
 import type { TaskId } from "#src/domain/features/passages/task.ts";
 import type { GrimoireId } from "#src/domain/shared/ids.ts";
 import { grimoires } from "./grimoires.ts";
@@ -23,7 +27,10 @@ const tallyDays = pgTable(
       .references(() => grimoires.id, { onDelete: "cascade" }),
     taskId: uuid("task_id").$type<TaskId>().notNull(),
     localDate: date("local_date", { mode: "string" }).notNull(),
-    total: numeric("total", { precision: 18, scale: 6 }).notNull(),
+    total: numeric("total", {
+      precision: AMOUNT_WHOLE_DIGITS + AMOUNT_DECIMAL_PLACES,
+      scale: AMOUNT_DECIMAL_PLACES,
+    }).notNull(),
   },
   (table) => [
     uniqueIndex("tally_days_task_id_local_date_idx").on(

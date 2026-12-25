@@ -160,7 +160,6 @@ describe("site header", () => {
                   worksCited: [],
                 }}
               />,
-              true,
             )}
           </>,
         );

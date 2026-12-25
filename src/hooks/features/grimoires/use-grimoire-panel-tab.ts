@@ -11,7 +11,7 @@ const preferences = createBrowserPreferences(
 );
 
 // Save the selected grimoire panel tab in this browser.
-function selectGrimoirePanelTab(value: string): void {
+function selectGrimoirePanelTab(value: unknown): void {
   const tab = GRIMOIRE_PANEL_TAB.safeParse(value).data;
   if (tab === undefined) {
     return;
@@ -24,4 +24,4 @@ function useGrimoirePanelTab(): GrimoirePanelTab {
 }
 
 export type { GrimoirePanelTab };
-export { selectGrimoirePanelTab, useGrimoirePanelTab };
+export { GRIMOIRE_PANEL_TAB, selectGrimoirePanelTab, useGrimoirePanelTab };

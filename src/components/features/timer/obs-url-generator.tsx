@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { type JSX, useLayoutEffect, useState } from "react";
+import { type JSX, useEffect, useState } from "react";
 import { Button } from "@/components/base/button.tsx";
 import { buttonAppearance } from "@/components/base/button-appearance.ts";
 import { DialogActions } from "@/components/base/dialog-actions.tsx";
@@ -55,15 +55,17 @@ function ObsUrlGenerator({
   const path = obsTimerPath(account);
   const url = hydrated ? new URL(path, globalThis.location.origin).href : "";
   const { copy, forget } = useCopyUrl(url, TIMER_COPY.obsCopyFailed);
-  useLayoutEffect((): (() => void) | undefined => {
-    if (opened === false || url === "") {
-      return undefined;
-    }
-    return forget;
-  }, [opened, forget, url]);
+  // The page can go away while the dialog is open.
+  useEffect(() => forget, [forget]);
 
+  function changeOpened(shouldOpen: boolean): void {
+    setOpened(shouldOpen);
+    if (!shouldOpen) {
+      forget();
+    }
+  }
   function close(): void {
-    setOpened(false);
+    changeOpened(false);
   }
 
   return (
@@ -78,7 +80,7 @@ function ObsUrlGenerator({
         </Button>
       }
       open={opened}
-      onOpenChange={setOpened}
+      onOpenChange={changeOpened}
     >
       <div className="grid min-w-0 gap-4 md:grid-cols-2">
         <Stack gap={3}>

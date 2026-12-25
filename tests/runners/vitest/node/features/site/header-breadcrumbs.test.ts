@@ -78,6 +78,15 @@ function openMornings(section: GrimoireSection): void {
 }
 
 const MEMBER = { id: USER_ID.parse("00000000-0000-4000-8000-000000000001") };
+// The trail that a signed-in user gets at a path.
+async function trailAt(
+  path: readonly string[],
+  query?: Readonly<Record<string, string>>,
+): Promise<readonly unknown[]> {
+  const { breadcrumbs } = await headerBreadcrumbs(MEMBER, path, query);
+  return breadcrumbs;
+}
+
 const HOME = { label: "Home", href: "/" };
 const GRIMOIRES = { label: "Grimoires", href: "/grimoires" };
 // Every Timer page: the page, a link to the former global timer, a link that
@@ -92,12 +101,12 @@ const TIMER_PATHS = [
 
 describe("header breadcrumbs", () => {
   test("gives Home no trail, since its band shows places", async () => {
-    await expect(headerBreadcrumbs(MEMBER, [])).resolves.toStrictEqual([]);
+    await expect(trailAt([])).resolves.toStrictEqual([]);
   });
 
   test("every Timer page's trail is Home, then Timer", async () => {
     await expect(
-      Promise.all(TIMER_PATHS.map((path) => headerBreadcrumbs(MEMBER, path))),
+      Promise.all(TIMER_PATHS.map((path) => trailAt(path))),
     ).resolves.toStrictEqual(TIMER_PATHS.map(() => [HOME, { label: "Timer" }]));
   });
 
@@ -128,9 +137,7 @@ describe("header breadcrumbs", () => {
         section: OVERVIEW,
       });
 
-      await expect(
-        headerBreadcrumbs(MEMBER, ["grimoires", MORNINGS_ID]),
-      ).resolves.toStrictEqual([
+      await expect(trailAt(["grimoires", MORNINGS_ID])).resolves.toStrictEqual([
         HOME,
         GRIMOIRES,
         { label: "Mornings", overview: grimoire },
@@ -173,7 +180,7 @@ describe("header breadcrumbs", () => {
       openMornings(section);
 
       await expect(
-        headerBreadcrumbs(MEMBER, ["grimoires", MORNINGS_ID], {
+        trailAt(["grimoires", MORNINGS_ID], {
           section: passage.id,
         }),
       ).resolves.toStrictEqual([
@@ -197,7 +204,7 @@ describe("header breadcrumbs", () => {
     openMornings({ kind: "missing" });
 
     await expect(
-      headerBreadcrumbs(MEMBER, ["grimoires", MORNINGS_ID], {
+      trailAt(["grimoires", MORNINGS_ID], {
         section: CHORES.id,
       }),
     ).resolves.toStrictEqual([
@@ -213,11 +220,10 @@ describe("header breadcrumbs", () => {
     async function lastCrumb(
       query: Readonly<Record<string, string>>,
     ): Promise<unknown> {
-      const trail = await headerBreadcrumbs(
-        MEMBER,
-        ["grimoires", MORNINGS_ID],
-        { section: essay.id, ...query },
-      );
+      const trail = await trailAt(["grimoires", MORNINGS_ID], {
+        section: essay.id,
+        ...query,
+      });
       return trail.at(-1);
     }
 
@@ -244,7 +250,7 @@ describe("header breadcrumbs", () => {
     });
 
     await expect(
-      headerBreadcrumbs(MEMBER, ["grimoires", MORNINGS_ID], {
+      trailAt(["grimoires", MORNINGS_ID], {
         section: "members",
       }),
     ).resolves.toStrictEqual([
@@ -260,7 +266,7 @@ describe("header breadcrumbs", () => {
     openMornings(essaySection(essay));
 
     await expect(
-      headerBreadcrumbs(MEMBER, ["grimoires", MORNINGS_ID], {
+      trailAt(["grimoires", MORNINGS_ID], {
         section: essay.id,
         export: "1",
       }),
@@ -280,7 +286,7 @@ describe("header breadcrumbs", () => {
     reads.readGrimoirePage.mockResolvedValue(undefined);
     const trails = await Promise.all(
       ["grimoires", "settings", "missing"].map((section) =>
-        headerBreadcrumbs(MEMBER, [section, "foreign"]),
+        trailAt([section, "foreign"]),
       ),
     );
 
@@ -289,14 +295,12 @@ describe("header breadcrumbs", () => {
       section: "overview",
       citing: false,
     });
-    await expect(headerBreadcrumbs(MEMBER, ["missing"])).resolves.toStrictEqual(
-      [],
-    );
+    await expect(trailAt(["missing"])).resolves.toStrictEqual([]);
   });
 
   test("deeper grimoire paths have no trail", async () => {
     await expect(
-      headerBreadcrumbs(MEMBER, ["grimoires", "grimoire", "notes"]),
+      trailAt(["grimoires", "grimoire", "notes"]),
     ).resolves.toStrictEqual([]);
     expect(reads.readGrimoirePage).not.toHaveBeenCalled();
   });

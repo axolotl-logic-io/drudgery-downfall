@@ -54,7 +54,10 @@ async function markWithin(
   const period = periodOf(date, cadence);
   const current = periodOf(today, cadence);
   if (period === current) {
-    const saved = await checkOff(tx, user, locked, done);
+    const saved = await checkOff(tx, user, locked, {
+      checkedOff: done,
+      now,
+    });
     if (saved === "missing") {
       return { kind: "missing" };
     }

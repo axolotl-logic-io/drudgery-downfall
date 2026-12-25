@@ -13,22 +13,23 @@ import { SitePanel } from "@/components/features/site/site-panel.tsx";
 import { currentUser } from "@/server/features/accounts/current-user.ts";
 import { readFeedbackTotals } from "@/server/features/experience/experience-reads.ts";
 
-interface HeaderAccount {
-  readonly links: JSX.Element;
-  readonly feedback: JSX.Element;
-}
-
-async function readHeaderAccount(): Promise<HeaderAccount> {
+// The site's header for the current session, signed in or not, with the page's
+// trail band, such as a TrailBand, and the Site panel.
+async function SiteHeader({
+  trail,
+  showTimerPanel = true,
+  timerFocus = false,
+}: {
+  readonly trail?: ReactNode;
+  readonly showTimerPanel?: boolean;
+  readonly timerFocus?: boolean;
+} = {}): Promise<JSX.Element> {
   const user = await currentUser();
-  if (user === undefined) {
-    return {
-      links: <SiteLinks signedIn={false} />,
-      feedback: <ReportExperienceTotal />,
-    };
-  }
-  const totals = await readFeedbackTotals(user.id);
-  return {
-    links: (
+  let links = <SiteLinks signedIn={false} />;
+  let feedback = <ReportExperienceTotal />;
+  if (user !== undefined) {
+    const totals = await readFeedbackTotals(user.id);
+    links = (
       <SiteLinks
         signedIn={true}
         quickAdd={
@@ -38,27 +39,11 @@ async function readHeaderAccount(): Promise<HeaderAccount> {
           />
         }
       />
-    ),
-    feedback: (
-      <>
-        <ReportExperienceTotal snapshot={{ user: user.id, ...totals }} />
-      </>
-    ),
-  };
-}
-
-// Attach the page's trail band, such as a TrailBand, and the Site panel for
-// the current session.
-async function SignedInHeader({
-  trail,
-  showTimerPanel = true,
-  timerFocus = false,
-}: {
-  readonly trail?: ReactNode;
-  readonly showTimerPanel?: boolean;
-  readonly timerFocus?: boolean;
-} = {}): Promise<JSX.Element> {
-  const { links, feedback } = await readHeaderAccount();
+    );
+    feedback = (
+      <ReportExperienceTotal snapshot={{ user: user.id, ...totals }} />
+    );
+  }
   return (
     <>
       <PageHeader
@@ -72,4 +57,4 @@ async function SignedInHeader({
   );
 }
 
-export { SignedInHeader };
+export { SiteHeader };

@@ -33,10 +33,6 @@ function workSelect(): ReturnType<typeof page.getByRole> {
   return page.getByRole(...named("combobox", TIMER_COPY.workLabel));
 }
 
-function atStart(): number {
-  return T;
-}
-
 const TWENTY_FIVE_FIFTEEN: TimerSchedule = {
   workMinutes: 25,
   breakMinutes: 15,
@@ -52,7 +48,7 @@ async function renderRunningTimer(): Promise<void> {
   vi.mocked(readSprintWordsAction).mockResolvedValue(undefined);
   await render(
     <CurrentTimerProvider account={PANEL_ACCOUNT} initial={RUNNING}>
-      <PanelTimer clock={atStart} />
+      <PanelTimer />
     </CurrentTimerProvider>,
   );
 }
@@ -95,7 +91,6 @@ describe("the Timer panel", () => {
       expect(startTimer).toHaveBeenCalledWith({
         workMinutes: 25,
         breakMinutes: 15,
-        startMs: T,
       });
     });
 
@@ -122,7 +117,7 @@ describe("the Timer panel", () => {
       await render(
         <NotificationProvider>
           <CurrentTimerProvider account={PANEL_ACCOUNT} initial={EMPTY_TIMER}>
-            <PanelTimer clock={atStart} />
+            <PanelTimer />
           </CurrentTimerProvider>
         </NotificationProvider>,
       );
@@ -190,7 +185,7 @@ describe("the Timer panel", () => {
     test("stops a guest's timer", async () => {
       vi.spyOn(Date, "now").mockReturnValue(T);
       startBrowserTimer(TWENTY_FIVE_FIFTEEN);
-      await render(<PanelTimer clock={atStart} />);
+      await render(<PanelTimer />);
       await expect.element(countdown()).toBeVisible();
 
       await stopButton().click();

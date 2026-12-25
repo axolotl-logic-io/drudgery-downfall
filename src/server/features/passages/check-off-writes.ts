@@ -15,7 +15,7 @@ import {
   saveTaskChange,
 } from "@/server/features/passages/passage-inverse.ts";
 import type { Transaction } from "@/server/shared/db/client.ts";
-import { checkedOffOn } from "@/server/shared/db/grimoire-today.ts";
+import { databaseInstant } from "@/server/shared/db/database-clock.ts";
 import type { LockedTask } from "@/server/shared/db/grimoire-write-lock.ts";
 
 // Checks a locked task off or unchecks it: its check-off, with the healing that
@@ -24,22 +24,30 @@ import type { LockedTask } from "@/server/shared/db/grimoire-write-lock.ts";
 async function checkOff(
   tx: Transaction,
   user: UserId,
-  { task, fighters }: LockedTask,
-  isCheckedOff: boolean,
+  { task, today, fighters }: LockedTask,
+  {
+    checkedOff,
+    now,
+  }: { readonly checkedOff: boolean; readonly now?: Date | undefined },
 ): Promise<SavedChange | "missing" | "unchanged"> {
   // Only a task of a Tasks passage has a number and can be checked off.
-  if (task.taskNumber === null || task.checkedOff === isCheckedOff) {
+  if (task.taskNumber === null || task.checkedOff === checkedOff) {
     return "unchanged";
   }
   const source = String(task.taskNumber);
   let event = takenBackCheckOff(source);
   let side: keyof InverseOf<"check"> = "checkOff";
-  if (isCheckedOff) {
+  if (checkedOff) {
     let cadence: LockedTask["task"]["cadence"] | undefined;
     if (task.recurring) {
       ({ cadence } = task);
     }
-    event = newCheckOff(user, { source, cadence });
+    event = newCheckOff(user, {
+      source,
+      cadence,
+      gainedAt: databaseInstant(now),
+      recordedAt: databaseInstant(now),
+    });
     side = "checkOffAfter";
   } else {
     await saveEndedFights(tx, fighters);
@@ -51,8 +59,8 @@ async function checkOff(
       task as (
         update tasks
         set
-          checked_off = ${isCheckedOff},
-          checked_off_on = ${checkedOffOn({ checkedOff: isCheckedOff })}
+          checked_off = ${checkedOff},
+          checked_off_on = ${checkedOff ? today : null}::date
         where id = ${task.id} and grimoire_id = (select id from open_grimoire)
         returning jsonb_build_object('after', ${SAVED_ROW}) || coalesce(
           (select jsonb_build_object(${side}::text, saved) from saved_check_off),

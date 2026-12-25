@@ -167,6 +167,22 @@ describe("marking days in Home's streaks", () => {
     });
   });
 
+  test("marking the current square saves the check-off on that date", async () => {
+    const morning = await morningTasks();
+    const { owner, grimoire } = morning;
+    await addedAt(grimoire, STREAKS_ADDED);
+    const today = localDate(NOW, "UTC");
+
+    await expect(
+      mark(morning, { date: today, done: true }),
+    ).resolves.toMatchObject({ kind: "saved" });
+    await expect(streakAt(owner, grimoire, NOW)).resolves.toStrictEqual({
+      today,
+      dates: [today],
+      done: true,
+    });
+  });
+
   test("a date before the task was added can be marked", async () => {
     const morning = await morningTasks();
     const { owner, grimoire, stretch } = morning;

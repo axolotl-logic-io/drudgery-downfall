@@ -11,7 +11,10 @@ import { ObsUrlGenerator } from "@/components/features/timer/obs-url-generator.t
 import { TimerDisplay } from "@/components/features/timer/timer-display.tsx";
 import { TIMER_PATH } from "@/constants/features/timer/timer.ts";
 import { TIMER_COPY } from "@/copy/features/timer/timer.ts";
-import type { TimerSchedule } from "@/domain/features/timer/schedule.ts";
+import type {
+  TimerDurations,
+  TimerSchedule,
+} from "@/domain/features/timer/schedule.ts";
 import type { GrimoireId } from "@/domain/shared/ids.ts";
 import { useAccountTimer } from "@/hooks/features/timer/use-account-timer.ts";
 import {
@@ -22,19 +25,16 @@ import {
 import { useTimerDurationFields } from "@/hooks/features/timer/use-timer-duration-fields.ts";
 import { useIsWideScreen } from "@/hooks/shared/use-wide-screen.ts";
 import { sharedTimerPath } from "@/util/features/timer/shared-timer-path.ts";
-import { systemNowMs } from "@/util/shared/clock.ts";
 
 // Work and break lengths, a button that starts a schedule of them now, and
 // one that stops the running schedule. A button is busy until its change
 // settles, and the other one waits for it.
 function TimerSettings({
-  clock = systemNowMs,
   onStart,
   onStop,
   schedule,
 }: {
-  readonly clock?: (() => number) | undefined;
-  readonly onStart: (schedule: TimerSchedule) => Promise<unknown>;
+  readonly onStart: (durations: TimerDurations) => Promise<unknown>;
   readonly onStop: () => Promise<unknown>;
   readonly schedule?: TimerSchedule | undefined;
 }): JSX.Element {
@@ -42,11 +42,10 @@ function TimerSettings({
   const [isStarting, startSaving] = useTransition();
   const [isStopping, startStopping] = useTransition();
   const start = useCallback((): void => {
-    const next = { ...durations, startMs: clock() };
     startSaving(async () => {
-      await onStart(next);
+      await onStart(durations);
     });
-  }, [durations, clock, onStart]);
+  }, [durations, onStart]);
   const stop = useCallback((): void => {
     startStopping(async () => {
       await onStop();
@@ -80,12 +79,10 @@ function TimerSettings({
 // The Timer panel's contents: the current timer, its controls, and, for a
 // signed-in user, an OBS URL and a link to copy that follow it.
 function PanelTimer({
-  clock,
   grimoireId,
 }: {
-  readonly clock?: () => number;
   readonly grimoireId?: GrimoireId;
-} = {}): JSX.Element {
+}): JSX.Element {
   const timer = useAccountTimer();
   const schedule = usePanelSchedule();
   const pathname = usePathname();
@@ -95,12 +92,12 @@ function PanelTimer({
     pathname === TIMER_PATH ||
     (timer !== undefined && pathname === sharedTimerPath(timer.account));
   const start = useCallback(
-    async (next: TimerSchedule): Promise<void> => {
+    async (durations: TimerDurations): Promise<void> => {
       if (timer === undefined) {
-        startBrowserTimer(next);
+        startBrowserTimer(durations);
         return;
       }
-      await timer.start(next);
+      await timer.start(durations);
     },
     [timer],
   );
@@ -123,12 +120,7 @@ function PanelTimer({
           announcedElsewhere={isBesidePage && isOnTimerPage}
         />
       )}
-      <TimerSettings
-        clock={clock}
-        onStart={start}
-        onStop={stop}
-        schedule={schedule}
-      />
+      <TimerSettings onStart={start} onStop={stop} schedule={schedule} />
       {timer !== undefined && (
         <div className="flex min-w-0 flex-col">
           <PanelLabel>{TIMER_COPY.share}</PanelLabel>
