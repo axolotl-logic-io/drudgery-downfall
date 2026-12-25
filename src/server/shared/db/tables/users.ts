@@ -24,10 +24,10 @@ import { isOneOf } from "#src/server/shared/db/one-of.ts";
 // address has one account however it was typed.
 // The name is trimmed and is null when the user has given none. The code's rule
 // for it is checkUserName (src/server/features/accounts/user-name.ts).
-// account_state is "invited" until the user completes sign-up with a name:
-// for an account a grimoire invitation created, or one an emailed link just
-// verified. It is "signed_up" otherwise. It says nothing about which grimoire
-// invitations the user has accepted (grimoire_invitations, grimoire_members).
+// account_state is "invited" for an account a grimoire invitation created,
+// until the user completes sign-up with a name. It is "signed_up" otherwise.
+// It says nothing about which grimoire invitations the user has accepted
+// (grimoire_invitations, grimoire_members).
 // email_verified, image and updated_at are Better Auth's. Every address here
 // was verified by an emailed link or is an invitee's, so email_verified
 // defaults to true. The site shows no image.

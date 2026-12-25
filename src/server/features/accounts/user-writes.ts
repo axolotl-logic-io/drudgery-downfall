@@ -2,9 +2,8 @@
 // signed up with, stored normalized (normalizeEmail), so each address has
 // one account however it is typed.
 //
-// An account is invited when a grimoire invitation created it, or an emailed
-// link to an address with none just did, until its user completes sign-up by
-// continuing from an emailed link with a name and a time zone
+// An account is invited when a grimoire invitation created it, until its user
+// completes sign-up by continuing from an emailed link with a name and a time zone
 // (src/server/features/accounts/sign-in-writes.ts); every other account is
 // signed up. Account state says nothing about which grimoire invitations the
 // user has accepted.

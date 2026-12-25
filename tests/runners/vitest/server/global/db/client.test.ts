@@ -1,8 +1,8 @@
-import { eq } from "drizzle-orm";
-import { describe, expect, test } from "vitest";
+import { eq, sql } from "drizzle-orm";
+import { describe, expect, test, vi } from "vitest";
 import { sampleUserId } from "#tests/runners/vitest/shared/id-test-kit.ts";
 import { testUser } from "#tests/shared/test-database/user-test-kit.ts";
-import { getDb, inTransaction } from "@/server/shared/db/client.ts";
+import { getDb, getPool, inTransaction } from "@/server/shared/db/client.ts";
 import { sessions } from "@/server/shared/db/tables/sessions.ts";
 import { users } from "@/server/shared/db/tables/users.ts";
 import { databaseErrorCase } from "@/server/shared/errors/database-errors.ts";
@@ -42,6 +42,35 @@ describe("database client", () => {
       .where(eq(users.id, user.id));
 
     expect(saved?.name).toBe("Committed");
+  });
+
+  test("a transaction's statements have a limit, and other statements don't", async () => {
+    const shown = sql`select current_setting('statement_timeout') as "limit"`;
+    const { rows: inside } = await inTransaction((tx) => tx.execute(shown));
+    const { rows: outside } = await getDb().execute(shown);
+
+    expect(inside).toStrictEqual([{ limit: "20s" }]);
+    expect(outside).toStrictEqual([{ limit: "0" }]);
+  });
+
+  test("a wait for a connection of a full pool ends", async () => {
+    const pool = getPool();
+    const clients = await Promise.all(
+      Array.from({ length: pool.options.max }, () => pool.connect()),
+    );
+    vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
+    try {
+      const waiting = expect(
+        inTransaction(() => Promise.resolve()).catch(databaseErrorCase),
+      ).resolves.toBe("database-unreachable");
+      await vi.runAllTimersAsync();
+      await waiting;
+    } finally {
+      vi.useRealTimers();
+      for (const client of clients) {
+        client.release();
+      }
+    }
   });
 
   test("a native PostgreSQL constraint error is a failed query", async () => {

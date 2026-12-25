@@ -12,12 +12,14 @@ const CHANGE = pinChange(HOME_WIDGET);
 
 // Pins, unpins or moves one of the user's Home widgets.
 async function changeHomePinAction(change: unknown): Promise<ActionResult> {
-  const user = await requireUser();
   const input = CHANGE.safeParse(change).data;
   if (input === undefined) {
     return { kind: "problem", text: HOME_COPY.pinFailed };
   }
-  return await pinAction(() => changeHomePins(user.id, input));
+  return await pinAction(async () => {
+    const user = await requireUser();
+    return await changeHomePins(user.id, input);
+  });
 }
 
 export { changeHomePinAction };

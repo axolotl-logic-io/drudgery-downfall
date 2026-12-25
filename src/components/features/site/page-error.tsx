@@ -32,7 +32,8 @@ function hasTrailHeadingOnServer(): boolean {
 // What any page or Server Action that failed shows instead: the failure's
 // case message, read from the digest an AppError carries (see app-error.ts),
 // under the heading "Something went wrong": the page's heading, or a
-// section's under the trail band's. Any other error says only to
+// section's under the trail band's. A failed query has its own words here,
+// because the case's message is about saving. Any other error says only to
 // try again in a few minutes, so the page doesn't say twice that something went
 // wrong. A digest that names a case
 // this build doesn't know came from a newer build, mid-deploy: the page
@@ -65,6 +66,8 @@ function PageError({
   let message = userMessage(errorCase);
   if (errorCase === "unknown") {
     message = PROBLEMS_COPY.unknownError;
+  } else if (errorCase === "database-query-failed") {
+    message = PROBLEMS_COPY.queryFailed;
   }
   return (
     <ProblemPanel

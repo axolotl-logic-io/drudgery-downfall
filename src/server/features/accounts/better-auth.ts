@@ -43,6 +43,8 @@ import {
 import { users } from "@/server/shared/db/tables/users.ts";
 import { sendEmailWithRetries } from "@/server/shared/email/send-email.ts";
 import { readSessionSecret } from "@/server/shared/env.ts";
+import { databaseErrorCase } from "@/server/shared/errors/database-errors.ts";
+import { logFailure } from "@/server/shared/errors/error-log.ts";
 
 const SESSION_DAYS = 30;
 // What Better Auth's magic-link plugin names a link's verification row by,
@@ -91,7 +93,7 @@ const endSession = createAuthEndpoint(
   "/end-session",
   { method: "POST", requireHeaders: true, metadata: { SERVER_ONLY: true } },
   async (ctx) => {
-    const { adapter, authCookies, logger, secret } = ctx.context;
+    const { adapter, authCookies, secret } = ctx.context;
     const token = await ctx.getSignedCookie(
       authCookies.sessionToken.name,
       secret,
@@ -103,7 +105,12 @@ const endSession = createAuthEndpoint(
           where: [{ field: "token", value: token }],
         });
       } catch (error) {
-        logger.error("Failed to delete session from database", error);
+        logFailure(
+          "app-error",
+          databaseErrorCase(error) ?? "unknown",
+          "endSession",
+          error,
+        );
       }
     }
     return ctx.json({ ended: true });
@@ -149,8 +156,7 @@ type SitePlugins = [
   },
 ];
 // The site's own columns of users, typed exactly, so a session's user has
-// them. No request can set them (input: false), and the database fills in
-// those that a new account is made without.
+// them. No request can set them (input: false).
 type UserFields = Record<
   "accountState" | "timeZone",
   { readonly type: "string"; readonly input: false }
@@ -160,6 +166,23 @@ type AuthOptions = Omit<BetterAuthOptions, "user"> & {
   user: { additionalFields: UserFields };
   plugins: SitePlugins;
 };
+
+// What getSession logs its failed read with, before it throws it.
+const FAILED_SESSION_READ = "INTERNAL_SERVER_ERROR";
+
+// Better Auth's own lines, in the site's log, which leaves out a query's
+// parameters, such as a session's token. sessionUser logs a failed session read.
+function logBetterAuth(
+  level: string,
+  message: string,
+  ...details: readonly unknown[]
+): void {
+  if (message === FAILED_SESSION_READ) {
+    return;
+  }
+  const cause = details.find((detail) => detail instanceof Error);
+  logFailure("app-error", level, "Better Auth", new Error(message, { cause }));
+}
 
 // The options read their settings and the database when Better Auth is made,
 // on first use, never at import, so builds need neither. makeAuth adds the
@@ -180,6 +203,7 @@ const OPTIONS: Omit<AuthOptions, "secret" | "baseURL"> = {
     const db = drizzle({ client: getPool(), schema });
     return drizzleAdapter(db, { provider: "pg", schema });
   },
+  logger: { log: logBetterAuth },
   telemetry: { enabled: false },
   // The site's own limits (src/server/features/accounts/rate-limits.ts)
   // count requests before any endpoint runs.
@@ -198,20 +222,6 @@ const OPTIONS: Omit<AuthOptions, "secret" | "baseURL"> = {
   // a link deletes a limited number instead
   // (src/server/features/accounts/rate-limits.ts).
   verification: { disableCleanup: true },
-  // Verifying a link to an address with no account makes one, which asks
-  // for no name: it stays invited until continuing completes its sign-up.
-  databaseHooks: {
-    user: {
-      create: {
-        before: (
-          user: Record<string, unknown>,
-        ): Promise<{ data: Record<string, unknown> }> =>
-          Promise.resolve({
-            data: { ...user, name: undefined, accountState: "invited" },
-          }),
-      },
-    },
-  },
   advanced: {
     database: { generateId: "uuid", joins: true },
     useSecureCookies: false,
@@ -225,6 +235,9 @@ const OPTIONS: Omit<AuthOptions, "secret" | "baseURL"> = {
   plugins: [
     magicLink({
       expiresIn: SIGN_IN_LINK_MINUTES * SECONDS_PER_MINUTE,
+      // The site makes the account, with its name, before it uses the link
+      // (src/server/features/accounts/sign-in-writes.ts).
+      disableSignUp: true,
       generateToken: newToken,
       storeToken: {
         type: "custom-hasher",

@@ -1,19 +1,24 @@
 // What signing up and signing in save, and which reads they expire.
 import { describe, expect, test } from "vitest";
+import { spyOnErrorLog } from "#tests/runners/vitest/server/shared/error-log-test-kit.ts";
 import { emailedInvitationToken } from "#tests/runners/vitest/server/shared/grimoire-members-test-kit.ts";
 import { tagsExpiredBy } from "#tests/runners/vitest/server/shared/read-cache-test-kit.ts";
 import {
+  continueForm,
+  emailedLoginToken,
+} from "#tests/runners/vitest/server/shared/sign-in-link-test-kit.ts";
+import { failStatements } from "#tests/runners/vitest/server/shared/statement-test-kit.ts";
+import {
   accountOf,
-  addInvitee,
+  invite,
   ownerWithTwoGrimoires,
 } from "#tests/shared/stored-members-test-kit.ts";
-import {
-  testAddress,
-  testUser,
-} from "#tests/shared/test-database/user-test-kit.ts";
+import { testAddress } from "#tests/shared/test-database/user-test-kit.ts";
+import { continueSignInAction } from "@/actions/features/accounts/continue-sign-in-action.ts";
 import { authenticateEmailedLink } from "@/server/features/accounts/authenticate-emailed-link.ts";
-import { completeSignIn } from "@/server/features/accounts/sign-in-writes.ts";
+import { userMessage } from "@/util/shared/app-error.ts";
 
+const SAVE_SESSION = /^insert into "sessions"/u;
 const DETAILS = { name: "Mabel", timeZone: "America/Chicago" };
 
 test("continuing from an invitation's link saves the new user's name and time zone", async () => {
@@ -30,21 +35,52 @@ test("continuing from an invitation's link saves the new user's name and time zo
   });
 });
 
-describe("completing a sign-in", () => {
+describe("continuing from a sign-in link", () => {
   test("expires the grimoires that show the user only at sign-up", async () => {
     const { owner, first } = await ownerWithTwoGrimoires();
-    const user = await testUser();
-    await addInvitee(owner, first.id, user);
-
-    await expect(
-      tagsExpiredBy(() => completeSignIn(user.id, DETAILS, false)),
-    ).resolves.toStrictEqual(new Set());
-
-    const signUp = await tagsExpiredBy(() =>
-      completeSignIn(user.id, DETAILS, true),
+    const address = testAddress();
+    await invite(owner, first.id, address);
+    const invited = await accountOf(address);
+    const signUp = await tagsExpiredBy(async () =>
+      authenticateEmailedLink(
+        await emailedLoginToken(invited),
+        DETAILS,
+        new Date(),
+      ),
     );
 
-    expect(signUp.has(`account:${user.id}`)).toBe(true);
+    expect(signUp.has(`account:${invited.id}`)).toBe(true);
     expect(signUp.has(`grimoire:${first.id}`)).toBe(true);
+
+    const token = await emailedLoginToken(invited);
+
+    await expect(
+      tagsExpiredBy(() => authenticateEmailedLink(token, DETAILS, new Date())),
+    ).resolves.toStrictEqual(new Set());
+  });
+
+  test("completes the sign-up even when the session can't be saved, and says so", async () => {
+    const { owner, first } = await ownerWithTwoGrimoires();
+    const address = testAddress();
+    await invite(owner, first.id, address);
+    const token = await emailedLoginToken(await accountOf(address));
+    const log = spyOnErrorLog();
+    const failing = failStatements(SAVE_SESSION);
+    try {
+      await expect(
+        continueSignInAction(continueForm(token, DETAILS.name)),
+      ).resolves.toStrictEqual({
+        kind: "error",
+        message: userMessage("database-unreachable"),
+      });
+      expect(log).toHaveBeenCalledTimes(1);
+    } finally {
+      failing.mockRestore();
+    }
+
+    await expect(accountOf(address)).resolves.toMatchObject({
+      name: DETAILS.name,
+      accountState: "signed_up",
+    });
   });
 });

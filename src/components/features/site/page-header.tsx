@@ -4,10 +4,7 @@ import type { JSX, ReactNode } from "react";
 import { PanelLabel, PanelRule } from "@/components/base/panel-section.tsx";
 import { HeaderPanelControl } from "@/components/features/site/header-panel-control.tsx";
 import { PageChangeBand } from "@/components/features/site/page-change-band.tsx";
-import {
-  PanelLink,
-  SitePanel,
-} from "@/components/features/site/site-panel.tsx";
+import { PanelLink } from "@/components/features/site/site-panel.tsx";
 import { TimerSidePanel } from "@/components/features/timer/timer-side-panel.tsx";
 import { TIMER_PATH } from "@/constants/features/timer/timer.ts";
 import {
@@ -94,19 +91,14 @@ function SiteLinks({
 }
 
 // Every page has a site panel, including public pages and the not-found
-// page.
-const VISITOR_PANEL: JSX.Element = (
-  <SitePanel links={<SiteLinks signedIn={false} />} />
-);
-
-// The Focus Timer hides the header and trail, so its page shows only the Timer.
+// page. The Focus Timer hides the header and trail, so its page shows only the Timer.
 function PageHeader({
-  panel = VISITOR_PANEL,
+  panel,
   trail,
   showTimerPanel = true,
   timerFocus = false,
 }: {
-  readonly panel?: ReactNode;
+  readonly panel: ReactNode;
   readonly trail?: ReactNode;
   readonly showTimerPanel?: boolean;
   readonly timerFocus?: boolean;

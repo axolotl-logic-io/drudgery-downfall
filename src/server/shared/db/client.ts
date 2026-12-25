@@ -3,8 +3,13 @@
 // same driver its tests do. Hosted Neon is reached through its pooler URL,
 // which shares a few Postgres connections among every function instance.
 import { attachDatabasePool } from "@vercel/functions";
+import { sql } from "drizzle-orm";
 import { drizzle } from "drizzle-orm/node-postgres";
-import type { PgDatabase, PgQueryResultHKT } from "drizzle-orm/pg-core";
+import type {
+  PgDatabase,
+  PgQueryResultHKT,
+  PgTransactionConfig,
+} from "drizzle-orm/pg-core";
 import { Pool } from "pg";
 import { readDatabaseUrl } from "#src/server/shared/env.ts";
 import { logFailure } from "#src/server/shared/errors/error-log.ts";
@@ -20,6 +25,11 @@ interface QueryResult extends PgQueryResultHKT {
 type Database = PgDatabase<QueryResult>;
 type Transaction = Parameters<Parameters<Database["transaction"]>[0]>[0];
 
+// How long a request waits for a connection, and a transaction's statement for
+// its locks and its answer. A request can meet both and still answer within
+// the 60 seconds that Vercel gives it (vercel.json).
+const WAIT_LIMIT_MS = 20_000;
+
 let database: Database | undefined;
 let appPool: Pool | undefined;
 
@@ -32,6 +42,7 @@ function getPool(): Pool {
     appPool = new Pool({
       connectionString: readDatabaseUrl(),
       allowExitOnIdle: true,
+      connectionTimeoutMillis: WAIT_LIMIT_MS,
     });
     appPool.on("error", logIdleConnectionError);
     attachDatabasePool(appPool);
@@ -70,9 +81,16 @@ function openPool(databaseUrl: string): Pool {
 }
 
 // Commits on success and rolls back on failure, on one checked-out
-// connection of the app's pool.
-function inTransaction<T>(work: (tx: Transaction) => Promise<T>): Promise<T> {
-  return getDb().transaction(work);
+// connection of the app's pool. Its statements' limit is local to it, because
+// the pooler gives the same Postgres connection to other transactions.
+function inTransaction<T>(
+  work: (tx: Transaction) => Promise<T>,
+  config?: PgTransactionConfig,
+): Promise<T> {
+  return getDb().transaction(async (tx) => {
+    await tx.execute(sql.raw(`set local statement_timeout = ${WAIT_LIMIT_MS}`));
+    return await work(tx);
+  }, config);
 }
 
 export type { Database, Transaction };

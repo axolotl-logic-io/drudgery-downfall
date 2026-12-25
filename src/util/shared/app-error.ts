@@ -12,10 +12,14 @@ const USER_MESSAGES: Readonly<Record<AppErrorCase, string>> = {
 };
 
 // The case that text from the server, such as an error's digest, names. Any
-// other text, such as a raw upstream message or a digest Next made, is the
-// unknown case.
+// other text, such as a raw upstream message or a digest Next made, names none.
+function namedAppErrorCase(text: unknown): AppErrorCase | undefined {
+  return APP_ERROR_CASES.find((errorCase) => errorCase === text);
+}
+
+// The same, with the unknown case for text that names none.
 function readAppErrorCase(text: string | undefined): AppErrorCase {
-  return APP_ERROR_CASES.find((errorCase) => errorCase === text) ?? "unknown";
+  return namedAppErrorCase(text) ?? "unknown";
 }
 
 // A case name in form: lowercase words joined by hyphens.
@@ -39,7 +43,8 @@ function userMessage(errorCase: AppErrorCase): string {
 }
 
 // A failure with its case. The message is the case's static text, and the
-// original error is the cause. `digest` holds the case name and nothing
+// cause is the original error, unless a server log could show too much of it
+// (src/server/shared/errors/to-app-error.ts). `digest` holds the case name and nothing
 // else: a production build hides a server error's message from error.tsx
 // but passes on a digest the error already has, so the boundary can show the
 // case's message. Next 16 keeps an existing digest as an implementation
@@ -49,7 +54,7 @@ class AppError extends Error {
   readonly errorCase: AppErrorCase;
   readonly digest: AppErrorCase;
 
-  constructor(errorCase: AppErrorCase, options: { readonly cause: unknown }) {
+  constructor(errorCase: AppErrorCase, options?: { readonly cause: unknown }) {
     super(USER_MESSAGES[errorCase], options);
     this.name = "AppError";
     this.errorCase = errorCase;
@@ -57,4 +62,10 @@ class AppError extends Error {
   }
 }
 
-export { AppError, isUnrecognisedCaseName, readAppErrorCase, userMessage };
+export {
+  AppError,
+  isUnrecognisedCaseName,
+  namedAppErrorCase,
+  readAppErrorCase,
+  userMessage,
+};

@@ -74,7 +74,8 @@ interface WorkerFixtures {
 
 const HEXADECIMAL = 16;
 
-// Each worker allocates addresses from IPv6's documentation range.
+// Each worker allocates addresses from IPv6's documentation range. A client
+// is counted by the first half of its address, so each address has its own.
 async function useClientAddresses(
   { database: _database }: { database: Database },
   use: (nextClientAddress: () => string) => Promise<void>,
@@ -84,7 +85,7 @@ async function useClientAddresses(
   let addresses = 0;
   await use(() => {
     addresses += 1;
-    return `2001:db8:${worker}::${addresses.toString(HEXADECIMAL)}`;
+    return `2001:db8:${worker}:${addresses.toString(HEXADECIMAL)}::1`;
   });
 }
 

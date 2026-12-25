@@ -11,7 +11,7 @@ import {
   type ReplayRead,
   replayFrom,
 } from "@/server/features/health/activity-replay.ts";
-import { getDb, type Transaction } from "@/server/shared/db/client.ts";
+import { inTransaction, type Transaction } from "@/server/shared/db/client.ts";
 import { databaseInstant } from "@/server/shared/db/database-clock.ts";
 import { expireReads } from "@/server/shared/db/read-cache.ts";
 import { fightRecords } from "@/server/shared/db/tables/fights.ts";
@@ -168,7 +168,7 @@ async function saveFightChange(
   retries: number,
 ): Promise<"saved" | "unavailable"> {
   try {
-    return await getDb().transaction((tx) => changeWithin(tx, user, change), {
+    return await inTransaction((tx) => changeWithin(tx, user, change), {
       isolationLevel: "serializable",
     });
   } catch (error) {

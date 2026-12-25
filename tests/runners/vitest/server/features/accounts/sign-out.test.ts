@@ -1,12 +1,15 @@
-import pg from "pg";
-import { describe, expect, test, vi } from "vitest";
+import { describe, expect, test } from "vitest";
+import { spyOnErrorLog } from "#tests/runners/vitest/server/shared/error-log-test-kit.ts";
 import { expectRedirect } from "#tests/runners/vitest/server/shared/navigation-test-kit.ts";
 import {
   lapsed,
   sessionCookies,
   signIn,
 } from "#tests/runners/vitest/server/shared/session-test-kit.ts";
-import { statementsOf } from "#tests/runners/vitest/server/shared/statement-test-kit.ts";
+import {
+  failStatements,
+  statementsOf,
+} from "#tests/runners/vitest/server/shared/statement-test-kit.ts";
 import { requireTestCondition } from "#tests/shared/condition-test-kit.ts";
 import { testUser } from "#tests/shared/test-database/user-test-kit.ts";
 import {
@@ -21,6 +24,7 @@ import { AppError } from "@/util/shared/app-error.ts";
 // What altering a signature changes its start to.
 const ALTERED = "AAAAAAAA";
 const MANY_SESSIONS = 6;
+const ANY = /./u;
 const WRITE = /^\s*(?:with|delete|update|insert)\b/iu;
 
 // The token and the signature of a session cookie, as Better Auth joins them.
@@ -29,33 +33,6 @@ function signedParts(
 ): [string, string] {
   const [token = "", signature = ""] = (cookie?.value ?? "").split(".");
   return [token, signature];
-}
-
-// Makes every write fail, as when the database goes away, until restored.
-function failWrites(): { readonly mockRestore: () => void } {
-  const send = pg.Client.prototype.query;
-  return vi
-    .spyOn(pg.Client.prototype, "query")
-    .mockImplementation(function query(
-      this: pg.Client,
-      ...args: readonly unknown[]
-    ) {
-      const [statement] = args;
-      let text = statement;
-      if (typeof statement === "object" && statement !== null) {
-        text = Reflect.get(statement, "text");
-      }
-      if (typeof text === "string" && WRITE.test(text)) {
-        const error = new Error("The database is away");
-        const done = args.at(-1);
-        // The pool's own queries hear of a failure through a callback.
-        if (typeof done === "function") {
-          return done(error);
-        }
-        return Promise.reject(error);
-      }
-      return Reflect.apply(send, this, args);
-    });
 }
 
 describe("signing out", () => {
@@ -198,7 +175,7 @@ describe("signing out", () => {
     await signIn(user);
     const session = cookies.get(SESSION_COOKIE_NAME);
     requireTestCondition(session !== undefined, "Missing session");
-    const failing = failWrites();
+    const failing = failStatements(WRITE);
     try {
       await expectRedirect(signOutAction, SIGN_IN_PATH);
 
@@ -214,5 +191,25 @@ describe("signing out", () => {
     cookies.set(session);
 
     await expect(currentUser()).resolves.toStrictEqual(user);
+  });
+
+  test("a session that can't be read or ended keeps its token out of the log", async () => {
+    await signIn(await testUser());
+    const cookies = await sessionCookies();
+    const [token] = signedParts(cookies.get(SESSION_COOKIE_NAME));
+    const log = spyOnErrorLog();
+    const failing = failStatements(ANY);
+    try {
+      await expect(currentUser()).rejects.toThrow(AppError);
+
+      expect(log).toHaveBeenCalledTimes(1);
+
+      await expectRedirect(signOutAction, SIGN_IN_PATH);
+
+      expect(log).toHaveBeenCalledTimes(2);
+      expect(JSON.stringify(log.mock.calls)).not.toContain(token);
+    } finally {
+      failing.mockRestore();
+    }
   });
 });

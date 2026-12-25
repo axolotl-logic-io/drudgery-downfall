@@ -1,14 +1,20 @@
-// What continuing from an emailed link saves besides the session: an invited
-// account's sign-up.
+// What continuing from an emailed link saves besides the session: the sign-up
+// of an address with no account, or an invited one.
 
 import { eq, type SQL, sql } from "drizzle-orm";
 import type { WithSubquery } from "drizzle-orm/subquery";
 import { DEFAULT_TIME_ZONE } from "@/constants/features/accounts/accounts.ts";
 import type { UserId } from "@/domain/shared/ids.ts";
+import { signInLinkIdentifier } from "@/server/features/accounts/better-auth.ts";
+import {
+  isUnexpiredLink,
+  LINK_EMAIL,
+} from "@/server/features/accounts/sign-in-link-reads.ts";
 import { checkUserName } from "@/server/features/accounts/user-name.ts";
 import type { Transaction } from "@/server/shared/db/client.ts";
 import { accountGrimoireIds } from "@/server/shared/db/grimoire-read-cache.ts";
 import { expireReads } from "@/server/shared/db/read-cache.ts";
+import { verifications } from "@/server/shared/db/tables/sessions.ts";
 import { users } from "@/server/shared/db/tables/users.ts";
 import { writeTransaction } from "@/server/shared/db/write-transaction.ts";
 
@@ -53,26 +59,39 @@ function signUpPart(
   `);
 }
 
-// Completes what a sign-in link leaves to do once it has signed the user in.
-async function completeSignIn(
-  user: UserId,
+// Signs up the address of the unexpired sign-in link that holds token, with a
+// valid name: makes its account, or completes an invited one. A signed-up
+// account keeps its name and time zone. The link stays unused.
+async function signUpWithLink(
+  token: string,
   details: SignUpDetails,
-  isSignUp: boolean,
+  now: Date,
 ): Promise<void> {
-  const saved = await writeTransaction("completeSignIn", async (tx) => {
-    const account = tx
-      .$with("account")
-      .as(tx.select({ id: users.id }).from(users).where(eq(users.id, user)));
-    const [row] = await tx
-      .with(account, signUpPart(tx, "account", details))
-      .select({ grimoires: accountGrimoireIds(user) })
-      .from(account);
-    return row;
+  const link = isUnexpiredLink(signInLinkIdentifier(token), now);
+  const saved = await writeTransaction("signUp", async (tx) => {
+    const { rows } = await tx.execute<{ id: UserId }>(sql`
+      insert into ${users} (email, name, time_zone)
+      select ${LINK_EMAIL}, ${signUpName(details)}, ${signUpTimeZone(details)}
+      from ${verifications} where ${link}
+      on conflict (email) do update set account_state = excluded.account_state,
+        name = coalesce(${users.name}, excluded.name),
+        time_zone = excluded.time_zone
+      where ${users.accountState} = 'invited'
+      returning id
+    `);
+    const [account] = rows;
+    if (account === undefined) {
+      return [];
+    }
+    return await tx
+      .select({ user: users.id, grimoires: accountGrimoireIds(account.id) })
+      .from(users)
+      .where(eq(users.id, account.id));
   });
-  if (isSignUp) {
-    expireReads({ accounts: [user], grimoires: saved?.grimoires ?? [] });
+  for (const { user, grimoires } of saved) {
+    expireReads({ accounts: [user], grimoires });
   }
 }
 
 export type { SignUpDetails };
-export { completeSignIn, signUpName, signUpPart };
+export { signUpName, signUpPart, signUpWithLink };

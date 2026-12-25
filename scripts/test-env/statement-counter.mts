@@ -34,7 +34,8 @@ interface CountedRequest extends RequestStatements {
   store?: RequestStore;
 }
 
-const TRANSACTION_EDGE = /^\s*(?:begin|commit)\b/iu;
+// What every transaction sends around its own statements.
+const TRANSACTION_EDGE = /^\s*(?:begin|commit|set local)\b/iu;
 
 const currentRequest = new AsyncLocalStorage<CountedRequest>();
 const requestsByLabel = new Map<string, CountedRequest[]>();

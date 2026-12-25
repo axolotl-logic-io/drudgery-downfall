@@ -9,7 +9,11 @@ import { render } from "vitest-browser-react";
 import { boxOfNow } from "#tests/runners/vitest/browser/shared/stable/browser.ts";
 import { sampleUserId } from "#tests/runners/vitest/shared/id-test-kit.ts";
 import { named } from "#tests/shared/stable/named.ts";
-import { PageHeader } from "@/components/features/site/page-header.tsx";
+import {
+  PageHeader,
+  SiteLinks,
+} from "@/components/features/site/page-header.tsx";
+import { SitePanel } from "@/components/features/site/site-panel.tsx";
 import { TrailBand } from "@/components/features/site/trail-band.tsx";
 import { PanelTimer } from "@/components/features/timer/panel-timer.tsx";
 import { TimerDisplay } from "@/components/features/timer/timer-display.tsx";
@@ -83,6 +87,7 @@ async function renderTimer(
   await render(
     <>
       <PageHeader
+        panel={<SitePanel links={<SiteLinks signedIn={false} />} />}
         showTimerPanel={false}
         trail={<TrailBand items={[{ label: TIMER_COPY.heading }]} />}
       />
