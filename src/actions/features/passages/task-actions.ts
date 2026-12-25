@@ -62,6 +62,7 @@ async function changeTaskAction(
       return savedPassageChange({ grimoireId, passageId }, written.version);
     },
     (text) => ({ kind: "problem", text }),
+    PASSAGES_COPY.saveFailed,
   );
 }
 

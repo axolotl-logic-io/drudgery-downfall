@@ -225,6 +225,9 @@ const ESSAY_COPY = Object.freeze({
     unavailable: "This note is no longer available.",
     changed: "This note changed while you were writing.",
     failed: "The note couldn’t be saved. Try again.",
+    // The database couldn’t add, edit, remove or restore a note.
+    changeFailed:
+      "The change to your essay’s notes couldn’t be saved. Try again.",
     removeFailed: "The note couldn’t be removed. Try again.",
     restoreFailed: "The note couldn’t be restored.",
   },

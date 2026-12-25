@@ -19,7 +19,7 @@ async function changeHomePinAction(change: unknown): Promise<ActionResult> {
   return await pinAction(async () => {
     const user = await requireUser();
     return await changeHomePins(user.id, input);
-  });
+  }, HOME_COPY.pinFailed);
 }
 
 export { changeHomePinAction };

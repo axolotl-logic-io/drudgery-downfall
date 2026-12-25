@@ -41,6 +41,7 @@ async function startCurrentTimerAction(
       return { kind: "saved", timer };
     },
     (text) => ({ kind: "problem", text }),
+    TIMER_COPY.startFailed,
   );
 }
 
@@ -63,6 +64,7 @@ async function stopCurrentTimerAction(
       return { kind: "saved", timer };
     },
     (text) => ({ kind: "problem", text }),
+    TIMER_COPY.stopFailed,
   );
 }
 

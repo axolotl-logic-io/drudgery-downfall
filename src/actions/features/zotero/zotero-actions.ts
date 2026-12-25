@@ -3,6 +3,7 @@
 import { redirect } from "next/navigation";
 import { z } from "zod";
 import { refuseAppError } from "@/actions/shared/refuse-app-error.ts";
+import { PASSAGES_COPY } from "@/copy/features/passages/passages.ts";
 import { ZOTERO_COPY } from "@/copy/features/zotero/zotero.ts";
 import { PASSAGE_ID } from "@/domain/features/passages/passage.ts";
 import {
@@ -31,12 +32,15 @@ const REFERENCE_CHANGE_ARGUMENTS = PASSAGE_ARGUMENTS.extend({
 
 // Validates the button's input and translates each write's outcome into
 // feedback. An undefined message means the action succeeded. Input that no
-// button sends answers as a passage that is gone does.
+// button sends answers as a passage that is gone does. "failed" is the message
+// of a failed query.
 async function zoteroResult<Input, Outcome extends string>(
   schema: z.ZodType<Input>,
   raw: unknown,
   run: (user: UserId, input: Input) => Promise<Outcome>,
-  messages: Record<NoInfer<Outcome>, string | undefined>,
+  messages: Record<NoInfer<Outcome>, string | undefined> & {
+    readonly failed: string;
+  },
 ): Promise<ActionResult> {
   const input = schema.safeParse(raw);
   if (!input.success) {
@@ -52,6 +56,7 @@ async function zoteroResult<Input, Outcome extends string>(
       return { kind: "saved" };
     },
     (text) => ({ kind: "problem", text }),
+    messages.failed,
   );
 }
 
@@ -66,6 +71,7 @@ async function syncZoteroPassageAction(
     (user, where) => syncZoteroPassage(user, where.grimoireId, where.passageId),
     {
       ...ZOTERO_COPY.problems,
+      failed: ZOTERO_COPY.problems["site-fault"],
       synced: undefined,
       "already-syncing": ZOTERO_COPY.list.alreadySyncing,
       missing: ZOTERO_COPY.settings.unavailable,
@@ -97,6 +103,7 @@ async function changeZoteroReferenceAction(
       unchanged: undefined,
       missing: ZOTERO_COPY.list.referenceGone,
       closed: ZOTERO_COPY.list.marksClosed,
+      failed: PASSAGES_COPY.saveFailed,
     },
   );
 }
@@ -111,7 +118,11 @@ async function removeZoteroPassageAction(
     { grimoireId, passageId },
     (user, where) =>
       removeZoteroPassage(user, where.grimoireId, where.passageId),
-    { removed: undefined, missing: ZOTERO_COPY.settings.unavailable },
+    {
+      removed: undefined,
+      missing: ZOTERO_COPY.settings.unavailable,
+      failed: PASSAGES_COPY.saveFailed,
+    },
   );
   if (result.kind === "problem") {
     return result;

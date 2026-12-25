@@ -40,7 +40,7 @@ async function changePassagePinAction(request: unknown): Promise<ActionResult> {
       target,
       edge,
     });
-  });
+  }, PASSAGES_COPY.saveFailed);
 }
 
 export { changePassagePinAction };

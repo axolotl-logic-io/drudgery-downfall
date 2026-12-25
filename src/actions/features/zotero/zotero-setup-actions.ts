@@ -4,6 +4,7 @@ import { redirect } from "next/navigation";
 import { z } from "zod";
 import { draftOf } from "@/actions/shared/form-draft.ts";
 import { refuseAppError } from "@/actions/shared/refuse-app-error.ts";
+import { GRIMOIRE_OVERVIEW_COPY } from "@/copy/features/grimoires/grimoire-overview.ts";
 import { GRIMOIRE_COPY } from "@/copy/features/grimoires/grimoires.ts";
 import { PASSAGES_COPY } from "@/copy/features/passages/passages.ts";
 import { ZOTERO_COPY } from "@/copy/features/zotero/zotero.ts";
@@ -119,6 +120,7 @@ async function connectZoteroAction(
       });
     },
     (error) => ({ error }),
+    ZOTERO_COPY.setup.connectFailed,
   );
   if ("error" in started) {
     return started;
@@ -158,6 +160,7 @@ async function createZoteroPassageAction(
       });
     },
     (error) => ({ error }),
+    GRIMOIRE_OVERVIEW_COPY.newPassage.failed,
   );
   if ("error" in outcome || outcome.kind === "name-taken") {
     return { draft, error: refusal(outcome) };
@@ -205,6 +208,7 @@ async function saveZoteroPassageSettingsAction(
       );
     },
     (error) => ({ error }),
+    PASSAGES_COPY.saveFailed,
   );
   if (outcome !== "saved") {
     return { kind: "problem", draft, error: refusal(outcome) };
@@ -226,6 +230,7 @@ async function disconnectZoteroAction(): Promise<
       return { kind: "saved", revoked: outcome === "disconnected" };
     },
     (text) => ({ kind: "problem", text }),
+    ZOTERO_COPY.setup.disconnectFailed,
   );
 }
 

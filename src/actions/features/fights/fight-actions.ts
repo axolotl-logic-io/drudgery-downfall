@@ -34,6 +34,7 @@ async function changeFightAction(request: unknown): Promise<ActionResult> {
       return { kind: "saved" };
     },
     (text) => ({ kind: "problem", text }),
+    FIGHTS_COPY.unavailable,
   );
 }
 

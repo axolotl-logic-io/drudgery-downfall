@@ -23,6 +23,7 @@ async function changeSnoozesAction(request: unknown): Promise<ActionResult> {
       return { kind: "saved" };
     },
     (text) => ({ kind: "problem", text }),
+    INBOX_COPY.failed,
   );
 }
 

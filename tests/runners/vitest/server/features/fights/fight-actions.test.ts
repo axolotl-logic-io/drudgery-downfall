@@ -8,7 +8,7 @@ import { testUser } from "#tests/shared/test-database/user-test-kit.ts";
 import { changeFightAction } from "@/actions/features/fights/fight-actions.ts";
 import { FIGHTS_COPY } from "@/copy/features/fights/fights.ts";
 import { changeFight } from "@/server/features/fights/fight-writes.ts";
-import { AppError } from "@/util/shared/app-error.ts";
+import { AppError, userMessage } from "@/util/shared/app-error.ts";
 
 vi.mock(
   import("@/server/features/accounts/current-user.ts"),
@@ -45,6 +45,9 @@ describe("a fight change that can't be saved", () => {
 
     await expect(
       changeFightAction({ kind: "flee", fight: FIGHT_ID }),
-    ).resolves.toStrictEqual({ kind: "problem", text: refused.message });
+    ).resolves.toStrictEqual({
+      kind: "problem",
+      text: userMessage("database-unreachable"),
+    });
   });
 });

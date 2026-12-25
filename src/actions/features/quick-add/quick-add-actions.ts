@@ -34,6 +34,7 @@ async function listQuickAddGrimoiresAction(): Promise<
       };
     },
     (text) => ({ kind: "problem", text }),
+    QUICK_ADD_COPY.loadFailed,
   );
 }
 
@@ -76,6 +77,7 @@ async function saveQuickAddAction(
       return savedPassageChange({ grimoireId, passageId }, written.version);
     },
     (text) => ({ kind: "problem", text }),
+    QUICK_ADD_COPY.failed,
   );
 }
 

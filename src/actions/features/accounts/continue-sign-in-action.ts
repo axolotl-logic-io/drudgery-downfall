@@ -9,6 +9,7 @@ import {
   SIGN_IN_LINK_PATH,
 } from "@/constants/shared/routes.ts";
 import { ACCOUNT_COPY, nameProblem } from "@/copy/features/accounts/account.ts";
+import { LINK_PAGE_COPY } from "@/copy/features/accounts/login.ts";
 import type { FormState } from "@/domain/shared/form-state.ts";
 import { authenticateEmailedLink } from "@/server/features/accounts/authenticate-emailed-link.ts";
 import { localPath } from "@/server/features/accounts/local-path.ts";
@@ -57,6 +58,7 @@ async function continueSignInAction(
       return redirect(destination ?? HOME_PATH);
     },
     (message) => ({ kind: "error", message }),
+    LINK_PAGE_COPY.continueFailed,
   );
 }
 

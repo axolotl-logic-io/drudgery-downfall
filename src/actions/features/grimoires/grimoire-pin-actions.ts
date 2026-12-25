@@ -34,7 +34,7 @@ async function changeGrimoirePinAction(change: unknown): Promise<ActionResult> {
     }
     const { id: grimoireId, target, edge } = data;
     return await placeGrimoirePin(user.id, { grimoireId, target, edge });
-  });
+  }, GRIMOIRES_PAGE_COPY.failed);
 }
 
 async function setGrimoirePinPassagesAction(
@@ -52,7 +52,7 @@ async function setGrimoirePinPassagesAction(
       input.grimoireId,
       input.passageIds,
     );
-  });
+  }, GRIMOIRES_PAGE_COPY.failed);
 }
 
 export { changeGrimoirePinAction, setGrimoirePinPassagesAction };

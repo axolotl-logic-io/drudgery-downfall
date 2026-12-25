@@ -47,6 +47,7 @@ async function setNameAction(
       return { kind: "saved" };
     },
     (message) => ({ kind: "error", message }),
+    ACCOUNT_COPY.nameFailed,
   );
 }
 
@@ -69,6 +70,7 @@ async function setTimeZoneAction(
       return SAVED;
     },
     (message) => ({ kind: "error", message }),
+    ACCOUNT_COPY.timeZoneFailed,
   );
 }
 
@@ -80,7 +82,11 @@ async function signOutAction(): Promise<never> {
 
 // Ends every session and invalidates existing sign-in links for this user.
 async function signOutEverywhereAction(): Promise<string> {
-  const user = await refuseAppError(requireUser, (message) => message);
+  const user = await refuseAppError(
+    requireUser,
+    (message) => message,
+    ACCOUNT_COPY.signOutFailed,
+  );
   if (typeof user === "string") {
     return user;
   }

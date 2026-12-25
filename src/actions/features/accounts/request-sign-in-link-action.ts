@@ -45,6 +45,7 @@ async function requestSignInLinkAction(
       };
     },
     (message) => ({ kind: "error", message, email: email.data }),
+    LOGIN_COPY.sendFailed,
   );
 }
 

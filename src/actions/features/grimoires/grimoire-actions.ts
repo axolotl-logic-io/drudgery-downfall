@@ -4,6 +4,7 @@ import { RedirectType, redirect } from "next/navigation";
 import { z } from "zod";
 import { refuseAppError } from "@/actions/shared/refuse-app-error.ts";
 import { MOTIVATION_MAX } from "@/constants/features/grimoires/grimoires.ts";
+import { GRIMOIRE_STATUS_COPY } from "@/copy/features/grimoires/grimoire-status.ts";
 import {
   GRIMOIRE_COPY,
   GRIMOIRES_COPY,
@@ -68,6 +69,7 @@ async function startGrimoireAction(
       return redirect(grimoirePath(id), RedirectType.push);
     },
     (text) => ({ kind: "problem", text }),
+    NEW_GRIMOIRE_COPY.failed,
   );
 }
 
@@ -92,6 +94,7 @@ async function changeGrimoireStatusAction(
       return { kind: "saved" };
     },
     (text) => ({ kind: "problem", text }),
+    GRIMOIRE_STATUS_COPY.failed,
   );
 }
 

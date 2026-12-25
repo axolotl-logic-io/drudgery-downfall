@@ -18,6 +18,7 @@ import {
 import { signIn } from "#tests/runners/vitest/server/shared/session-test-kit.ts";
 import { readEssayOutline } from "#tests/shared/test-database/page-reads-test-kit.ts";
 import { removeEssayAction } from "@/actions/features/essays/essay-actions.ts";
+import { ESSAY_COPY } from "@/copy/features/essays/essay.ts";
 import type { User } from "@/domain/features/accounts/user.ts";
 import type { EssayAddress } from "@/domain/features/essays/essay-address.ts";
 import type { ParagraphResult } from "@/domain/features/essays/paragraph.ts";
@@ -33,7 +34,6 @@ import {
   outlineNodes,
 } from "@/server/shared/db/tables/essays.ts";
 import { citationMarker } from "@/util/features/essays/citation-marker.ts";
-import { userMessage } from "@/util/shared/app-error.ts";
 import { essayWithReferences } from "./citation-test-kit.ts";
 
 // Under a hundred on its own; one more save of LATER_WORDS passes a hundred,
@@ -227,7 +227,7 @@ describe("an essay's removal that waits while its writer leaves the grimoire", (
 });
 
 describe("an essay's removal that fails", () => {
-  test("answers with the failure's message and keeps the essay", async () => {
+  test("answers with what couldn't be saved and keeps the essay", async () => {
     spyOnErrorLog();
     const { owner, address, first } = await sharedEssay(
       prose("river", FIRST_WORDS),
@@ -250,7 +250,7 @@ describe("an essay's removal that fails", () => {
     ).resolves.toStrictEqual([
       {
         status: "fulfilled",
-        value: { kind: "problem", text: userMessage("database-query-failed") },
+        value: { kind: "problem", text: ESSAY_COPY.failed },
       },
     ]);
     await expect(readEssayOutline(owner.id, address)).resolves.toMatchObject({

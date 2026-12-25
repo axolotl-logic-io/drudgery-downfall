@@ -74,6 +74,7 @@ async function savePassageAction(form: FormData): Promise<PassageFormResult> {
       return { kind: "saved" };
     },
     (error) => ({ kind: "problem", draft, error }),
+    PASSAGES_COPY.saveFailed,
   );
 }
 

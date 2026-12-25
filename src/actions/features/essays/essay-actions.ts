@@ -75,7 +75,13 @@ const NOTE_REQUEST = z.union([
 async function essayWrite<Input, Result>(
   schema: z.ZodType<Input>,
   request: unknown,
-  invalid: (error: z.ZodError) => string,
+  {
+    invalid,
+    failed,
+  }: {
+    readonly invalid: (error: z.ZodError) => string;
+    readonly failed: string;
+  },
   run: (user: UserId, input: Input) => Promise<Result>,
 ): Promise<Result | ActionProblem> {
   return await refuseAppError(
@@ -91,6 +97,7 @@ async function essayWrite<Input, Result>(
       return await run(user.id, input.data);
     },
     (text): ActionProblem => ({ kind: "problem", text }),
+    failed,
   );
 }
 
@@ -108,7 +115,7 @@ async function changeOutlineAction(
   return await essayWrite(
     OUTLINE_REQUEST,
     request,
-    outlineProblem,
+    { invalid: outlineProblem, failed: ESSAY_COPY.failed },
     async (user, input): Promise<ActionResult<SavedOutline>> => {
       const result = await changeOutline(user, input, input.change);
       if (result.kind === "saved") {
@@ -133,6 +140,7 @@ async function removeEssayAction(request: unknown): Promise<ActionResult> {
       return redirect(grimoirePath(address.grimoireId));
     },
     (text) => ({ kind: "problem", text }),
+    ESSAY_COPY.failed,
   );
 }
 
@@ -143,7 +151,10 @@ async function saveParagraphAction(request: unknown): Promise<ParagraphAnswer> {
   return await essayWrite(
     PARAGRAPH_REQUEST,
     request,
-    () => ESSAY_COPY.paragraphFailed,
+    {
+      invalid: () => ESSAY_COPY.paragraphFailed,
+      failed: ESSAY_COPY.paragraphFailed,
+    },
     (user, input) => saveParagraph(user, input, input.change, receivedAt),
   );
 }
@@ -154,7 +165,7 @@ async function saveEssayNoteAction(request: unknown): Promise<NoteAnswer> {
   return await essayWrite(
     NOTE_REQUEST,
     request,
-    () => NOTES.problem,
+    { invalid: () => NOTES.problem, failed: NOTES.changeFailed },
     async (user, input): Promise<NoteAnswer> => {
       if ("undo" in input) {
         if ((await restoreEssayNote(user, input, input.undo)) === "missing") {
