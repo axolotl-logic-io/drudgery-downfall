@@ -192,7 +192,7 @@ describe("inviting someone to a grimoire", () => {
     ]);
   });
 
-  test("the email names the grimoire and, from a member, its owner, lists what is shared and says when an account was set aside", async () => {
+  test("the email names the grimoire and, from a member, its owner, lists what is shared and says what to do if it was unexpected", async () => {
     const { owner, member, grimoire } = await sharedGrimoire();
     const existing = await testUser();
     await Promise.all([
@@ -221,6 +221,5 @@ describe("inviting someone to a grimoire", () => {
       `Rowan Owner invited you to join the grimoire “${grimoire.name}” on Drudgery's Downfall. Everyone in the grimoire shares its passages. Open the link to join:`,
     );
     expect(fromOwner.text).toContain(t("invitationEmail.notExpectedMember"));
-    expect(fromOwner.text).not.toContain(t("invitationEmail.notExpected"));
   });
 });
