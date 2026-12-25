@@ -1,9 +1,11 @@
 // The release and preview workflows' smoke test: a few
-// signed-out requests to the live site that show the new build is serving.
+// signed-out requests to the live site that show the new build is serving and
+// can read its database.
 // Only signed-out GET requests, so it never writes to the database.
 // Node runs it directly and can't read the @/ alias, so it imports from src/
 // with #src/.
 
+import { randomUUID } from "node:crypto";
 import { SIGNUP_COPY } from "#src/copy/features/accounts/signup.ts";
 
 // The part of fetch the checks use, so a test can pass a fake.
@@ -48,7 +50,7 @@ function statusProblem(
   return `answered ${response.status}, expected ${expected}`;
 }
 
-function checkLogin(response: Response): string | undefined {
+function checkOk(response: Response): string | undefined {
   return statusProblem(response, OK);
 }
 
@@ -108,7 +110,7 @@ function checkHome(response: Response, baseUrl: string): string | undefined {
 }
 
 const CHECKS: readonly SmokeCheck[] = [
-  { name: "GET /login", path: "/login", check: checkLogin },
+  { name: "GET /login", path: "/login", check: checkOk },
   {
     name: "GET /textures/cloth.webp",
     path: "/textures/cloth.webp",
@@ -121,6 +123,13 @@ const CHECKS: readonly SmokeCheck[] = [
       checkSignUpPage(response, SIGNUP_COPY.intro, SIGNUP_COPY.signInLink),
   },
   { name: "GET /", path: "/", check: checkHome },
+  // The site looks for the timer in its database before it answers that this
+  // new account has none.
+  {
+    name: "GET /api/timer/[account]",
+    path: `/api/timer/${randomUUID()}`,
+    check: checkOk,
+  },
 ];
 
 function describeError(error: unknown): string {

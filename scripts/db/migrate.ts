@@ -67,9 +67,9 @@ if (import.meta.main) {
     if (error instanceof WrongServerError) {
       console.error(error.message);
     } else {
-      // The error may hold connection details, so it isn't printed.
       console.error(
         "The development database is unavailable or its migrations failed: check that Docker is running, then run mise run setup.",
+        error,
       );
     }
     process.exitCode = 1;

@@ -1,10 +1,11 @@
 import { copyFile, readFile, rm, symlink, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import process from "node:process";
-import { describe, expect, test } from "vitest";
+import pg from "pg";
+import { describe, expect, test, vi } from "vitest";
 import { scratchDatabase } from "#scripts/db/database-names.ts";
 import { dropDatabase, resetDatabase } from "#scripts/db/local-databases.ts";
-import { migrationState } from "#scripts/db/migrations.ts";
+import { applyMigrations, migrationState } from "#scripts/db/migrations.ts";
 import { ROOT } from "#scripts/repository-root.mts";
 import { matching } from "#tests/runners/vitest/shared/matchers.mts";
 import {
@@ -23,6 +24,7 @@ import {
 import { openPool } from "@/server/shared/db/client.ts";
 
 const UNKNOWN_HISTORY = /could not verify the applied migration history/u;
+const LOCK_NOT_AVAILABLE = "55P03";
 const MIGRATION_FAILURE = /Applying the pending migrations failed/u;
 
 async function releaseStep(id: string): Promise<string> {
@@ -91,10 +93,16 @@ describe("the release's migration step", () => {
       await pool.query("insert into release_notes values ('')");
       await writeMigrations(migrations, true);
 
-      await expect(runMigration(database.url, true)).resolves.toMatchObject({
+      const failed = await runMigration(database.url, true);
+
+      expect(failed).toMatchObject({
         status: 1,
         stderr: matching.stringMatching(MIGRATION_FAILURE),
       });
+      // PostgreSQL's code and constraint, without the statement.
+      expect(failed.stderr).toContain("23514");
+      expect(failed.stderr).toContain("release_notes_nonempty");
+      expect(failed.stderr).not.toContain("alter table");
       await expect(migrationState(database.url, migrations)).resolves.toBe(
         "pending",
       );
@@ -126,6 +134,65 @@ describe("the release's migration step", () => {
       await expect(runMigration()).resolves.toMatchObject({
         stdout: matching.stringContaining("already applied"),
       });
+    } finally {
+      await pool.end();
+      await Promise.all([
+        dropDatabase(database),
+        rm(root, { recursive: true, force: true }),
+      ]);
+    }
+  });
+
+  test("a migration stops waiting for a lock, and leaves no limit on its connection", async () => {
+    const root = scratchDirectory("pb-release-lock");
+    const database = scratchDatabase("release_lock");
+    const pool = openPool(database.url);
+    const limits: unknown[] = [];
+    try {
+      const migrations = join(root, "drizzle");
+      await writeMigrations(migrations, false);
+      await resetDatabase(database, migrations);
+      await writeMigrations(migrations, true);
+
+      const reader = await pool.connect();
+      try {
+        await reader.query("begin");
+        await reader.query("select body from release_notes");
+        // Reads the limits that a pooler would pass on with the connection.
+        const end: (this: pg.Client) => Promise<void> = pg.Client.prototype.end;
+        const ending = vi.spyOn(pg.Client.prototype, "end");
+        ending.mockImplementation(async function readLimits(this: pg.Client) {
+          const { rows } = await this.query(
+            "select current_setting('lock_timeout') as lock, current_setting('statement_timeout') as statement",
+          );
+          limits.push(...rows);
+          await end.call(this);
+        });
+        try {
+          await expect(
+            applyMigrations(database.url, migrations),
+          ).rejects.toMatchObject({ cause: { code: LOCK_NOT_AVAILABLE } });
+          await expect(migrationState(database.url, migrations)).resolves.toBe(
+            "pending",
+          );
+        } finally {
+          ending.mockRestore();
+        }
+
+        expect(limits).toStrictEqual([
+          { lock: "0", statement: "0" },
+          { lock: "0", statement: "0" },
+        ]);
+
+        await reader.query("rollback");
+      } finally {
+        reader.release();
+      }
+      await applyMigrations(database.url, migrations);
+
+      await expect(migrationState(database.url, migrations)).resolves.toBe(
+        "current",
+      );
     } finally {
       await pool.end();
       await Promise.all([

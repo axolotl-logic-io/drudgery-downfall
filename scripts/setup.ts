@@ -25,9 +25,13 @@ import { ROOT } from "#scripts/repository-root.mts";
 // The first browser install downloads Chromium.
 const BROWSER_INSTALL_TIMEOUT_MS = 600_000;
 
-function requireStep(outcome: StepOutcome, message: string): void {
+function requireStep(
+  outcome: StepOutcome,
+  message: string,
+  failure: string = message,
+): void {
   if (outcome === "failed") {
-    throw new Error(message);
+    throw new Error(failure);
   }
   console.log(`OK: ${message}`);
 }
@@ -45,21 +49,29 @@ async function setup(): Promise<void> {
   }
   await stopDevelopmentServer(ROOT);
   console.log("Installing dependencies (npm ci)...");
-  requireStep(runCommand("npm", ["ci"]), "Dependency install: npm ci.");
+  requireStep(
+    runCommand("npm", ["ci"], { show: true }),
+    "Dependency install: npm ci.",
+    "npm ci failed. Its output is above.",
+  );
   requireStep(
     runCommand("mise", ["run", "db:up"], { show: true }),
-    "Database servers: the development and test servers are up; when they aren't, mise run db:up says why above.",
+    "Database servers: the development and test servers are up.",
+    "The database servers didn't start. The output of mise run db:up is above.",
   );
   requireStep(
     runCommand("mise", ["run", "db:migrate"], { show: true }),
-    "Development database: migrated to this checkout's migrations; when it isn't, mise run db:migrate says why above.",
+    "Development database: migrated to this checkout's migrations.",
+    "The development database wasn't migrated. The output of mise run db:migrate is above.",
   );
   console.log("Installing test browsers (mise run browsers:install)...");
   requireStep(
     runCommand("mise", ["run", "browsers:install"], {
       timeout: BROWSER_INSTALL_TIMEOUT_MS,
+      show: true,
     }),
     "Test browsers: Playwright's Chromium is installed.",
+    "Playwright's Chromium wasn't installed. The output of mise run browsers:install is above.",
   );
   console.log(
     `Ready. Run mise run dev, then open ${devOrigin()}.\nSign-in emails are JSON files in the configured EMAIL_OUTBOX_DIR. Or run mise run sign-in-link EMAIL to print a sign-in link at once.\nRun mise run test for every test but the Playwright tests, which build the site: mise run test:playwright.`,

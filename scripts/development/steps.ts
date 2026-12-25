@@ -12,12 +12,13 @@ type StepOutcome = "succeeded" | "failed";
 
 interface CommandOptions {
   readonly timeout?: number;
-  // Shows the command's output, for one that prints only its own messages.
+  // Shows the command's output, for one that prints no credentials.
   readonly show?: boolean;
 }
 
-// Runs the command to its end. Its output is hidden unless shown, since a
-// tool's output may hold connection credentials.
+// Runs the command to its end, and says so if it was stopped at its time limit.
+// Its output is hidden unless shown, since a tool's output may hold connection
+// credentials.
 function runCommand(
   program: string,
   args: readonly string[],
@@ -36,6 +37,15 @@ function runCommand(
   });
   if (result.status === 0) {
     return "succeeded";
+  }
+  if (
+    result.error !== undefined &&
+    "code" in result.error &&
+    result.error.code === "ETIMEDOUT"
+  ) {
+    console.error(
+      `${program} ${args.join(" ")} was stopped at its time limit.`,
+    );
   }
   return "failed";
 }

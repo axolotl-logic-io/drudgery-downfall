@@ -53,9 +53,9 @@ jobs:
           MISE_GITHUB_TOKEN: ${{ github.token }}
 
       # Installs the Vercel CLI and the migrator that package.json pins. This
-      # job holds production secrets, so it doesn't restore a shared npm cache.
-      # Allow a cold npm cache.
-      - run: npm ci --no-audit --no-fund
+      # job holds production secrets, so it runs no package's install script and
+      # doesn't restore a shared npm cache. Allow a cold npm cache.
+      - run: npm ci --ignore-scripts --no-audit --no-fund
         timeout-minutes: 5
 
       # 1. Build on Vercel with the production environment variables, without

@@ -8,6 +8,7 @@ import { ROOT } from "#scripts/repository-root.mts";
 
 const MIGRATIONS_FOLDER = join(ROOT, "drizzle");
 const DATABASE_TIMEOUT_MS = 3000;
+const LOCK_TIMEOUT_MS = 5000;
 const UNDEFINED_TABLE = "42P01";
 
 const APPLIED_MIGRATIONS = z.array(
@@ -15,6 +16,11 @@ const APPLIED_MIGRATIONS = z.array(
 );
 
 type MigrationState = "current" | "pending" | "diverged";
+
+// Both functions below set their time limit with SET LOCAL, which ends with
+// the transaction. The address may be a connection pooler's, which refuses
+// limits in the connection options, and would pass a session's limit on to
+// the next client.
 
 async function appliedMigrations(
   databaseUrl: string,
@@ -25,10 +31,12 @@ async function appliedMigrations(
   });
   try {
     await client.connect();
-    await client.query(`SET statement_timeout = ${DATABASE_TIMEOUT_MS}`);
+    await client.query("BEGIN READ ONLY");
+    await client.query(`SET LOCAL statement_timeout = ${DATABASE_TIMEOUT_MS}`);
     const { rows } = await client.query(
       "SELECT hash, created_at::text AS timestamp FROM drizzle.__drizzle_migrations ORDER BY created_at, id",
     );
+    await client.query("COMMIT");
     return APPLIED_MIGRATIONS.parse(rows);
   } catch (error) {
     if (
@@ -76,19 +84,26 @@ async function migrationState(
   return "current";
 }
 
+// Applies every pending migration, or none if one fails. A migration that
+// waits longer than LOCK_TIMEOUT_MS for a lock fails, because every later query
+// on the table would wait behind it.
 async function applyMigrations(
   databaseUrl: string,
   migrationsFolder = MIGRATIONS_FOLDER,
 ): Promise<void> {
-  const pool = new pg.Pool({
+  const client = new pg.Client({
     connectionString: databaseUrl,
     connectionTimeoutMillis: DATABASE_TIMEOUT_MS,
-    max: 1,
   });
   try {
-    await migrate(drizzle({ client: pool }), { migrationsFolder });
+    await client.connect();
+    // Drizzle's own BEGIN joins this transaction, and its COMMIT or ROLLBACK
+    // ends it.
+    await client.query("BEGIN");
+    await client.query(`SET LOCAL lock_timeout = ${LOCK_TIMEOUT_MS}`);
+    await migrate(drizzle({ client }), { migrationsFolder });
   } finally {
-    await pool.end();
+    await client.end();
   }
 }
 
