@@ -71,11 +71,6 @@ const GRIMOIRE_OVERVIEW_COPY = {
     cancel: "Cancel",
     loadingZotero: "Opening Zotero setup…",
   },
-  panel: {
-    label: "Grimoire panel",
-    expand: "Open grimoire panel",
-    collapse: "Close grimoire panel",
-  },
   passageSize: (kind: PassageKind, count: number): string => {
     if (kind === "task") {
       return `${formatCount(count)} open`;

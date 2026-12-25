@@ -1,8 +1,9 @@
 import { beforeEach, describe, expect, test, vi } from "vitest";
-import { userEvent } from "vitest/browser";
+import { page, userEvent } from "vitest/browser";
+import { cleanup } from "vitest-browser-react";
 import { mockEssayPage } from "#tests/runners/vitest/browser/shared/grimoire-page-test-kit.ts";
 import { FOX_GRIMOIRE } from "#tests/runners/vitest/browser/shared/grimoire-samples.ts";
-import { grimoirePanel } from "#tests/runners/vitest/browser/shared/parts/grimoire-panel/browser.ts";
+import { essayPanel } from "#tests/runners/vitest/browser/shared/parts/essay-panel/browser.ts";
 import {
   LAPTOP_VIEWPORT,
   reduceMotion,
@@ -12,9 +13,10 @@ import { sampleNodeId } from "#tests/runners/vitest/shared/id-test-kit.ts";
 import { NARROWEST_VIEWPORT } from "#tests/shared/sideways-scroll-test-kit.ts";
 import { named } from "#tests/shared/stable/named.ts";
 import { saveEssayNoteAction } from "@/actions/features/essays/essay-actions.ts";
+import { HeaderAt } from "@/components/features/site/header-at.tsx";
 import { MS_PER_SECOND } from "@/constants/shared/time.ts";
 import { ESSAY_COPY } from "@/copy/features/essays/essay.ts";
-import { GRIMOIRE_PANEL_COPY } from "@/copy/features/grimoires/grimoire-panel.ts";
+import { ESSAY_PANEL_COPY } from "@/copy/features/essays/essay-panel.ts";
 import { TIMER_COPY } from "@/copy/features/timer/timer.ts";
 import { essayExportPath } from "@/util/features/essays/essay-path.ts";
 import {
@@ -36,20 +38,39 @@ const PARAGRAPH = {
 
 const MINUTES_AND_SECONDS = String.raw`\d+:\d{2}`;
 const TIME_LEFT = new RegExp(
-  `^${GRIMOIRE_PANEL_COPY.timeLeft(TIMER_COPY.phase("work"), MINUTES_AND_SECONDS)}$`,
+  `^${ESSAY_PANEL_COPY.timeLeft(TIMER_COPY.phase("work"), MINUTES_AND_SECONDS)}$`,
   "u",
 );
 
-describe("the grimoire panel", () => {
+describe("the Essay panel", () => {
   beforeEach(setUpGrimoirePage);
 
+  test("takes the Timer panel's place on an essay's page, but not on the overview", async () => {
+    const path = ["grimoires", FOX_GRIMOIRE.id];
+    const timer = page.getByRole(...named("button", TIMER_COPY.openPanel));
+    const essay = essayPanel.trigger();
+    const query = { section: PASSAGE.id };
+    await openGrimoirePage(undefined, await HeaderAt({ path }));
+
+    await expect.element(timer).toBeVisible();
+    await expect.element(essay).not.toBeInTheDocument();
+
+    await cleanup();
+    mockEssayPage(PASSAGE, { today: TODAY });
+    await openGrimoirePage(PASSAGE.id, await HeaderAt({ path, query }));
+
+    await expect.element(essay).toBeVisible();
+    await expect.element(timer).not.toBeInTheDocument();
+  });
+
   test("starts closed and opens from its button", async () => {
-    await openGrimoirePage();
-    const panel = grimoirePanel.dialog();
+    mockEssayPage(PASSAGE, { today: TODAY });
+    await openGrimoirePage(PASSAGE.id);
+    const panel = essayPanel.dialog();
 
     await expect.element(panel).not.toBeInTheDocument();
 
-    await grimoirePanel.open();
+    await essayPanel.open();
 
     await expect.element(panel).toBeVisible();
   });
@@ -62,10 +83,10 @@ describe("the grimoire panel", () => {
       days: [{ date: TODAY, total: 140 }],
     });
     await openGrimoirePage(PASSAGE.id);
-    const panel = grimoirePanel.dialog();
-    const essay = grimoirePanel.tab(GRIMOIRE_PANEL_COPY.tabNames.essay);
-    const timer = grimoirePanel.tab(GRIMOIRE_PANEL_COPY.tabNames.timer);
-    await grimoirePanel.open();
+    const panel = essayPanel.dialog();
+    const essay = essayPanel.tab(ESSAY_PANEL_COPY.tabNames.essay);
+    const timer = essayPanel.tab(ESSAY_PANEL_COPY.tabNames.timer);
+    await essayPanel.open();
 
     await expect.element(essay).toHaveAttribute("aria-selected", "true");
     await expect.element(panel.getByText("3 words")).toBeVisible();
@@ -93,8 +114,8 @@ describe("the grimoire panel", () => {
     await essay.click();
     await panel.getByRole(...named("button", TIME_LEFT)).click();
 
-    await grimoirePanel.closeButton().click();
-    await grimoirePanel.open();
+    await essayPanel.closeButton().click();
+    await essayPanel.open();
 
     await expect.element(timer).toHaveAttribute("aria-selected", "true");
 
@@ -114,9 +135,9 @@ describe("the grimoire panel", () => {
       .mocked(saveEssayNoteAction)
       .mockResolvedValue({ kind: "saved" });
     await openGrimoirePage(PASSAGE.id);
-    const panel = grimoirePanel.dialog();
-    await grimoirePanel.open();
-    await grimoirePanel.tab(GRIMOIRE_PANEL_COPY.tabNames.notes).click();
+    const panel = essayPanel.dialog();
+    await essayPanel.open();
+    await essayPanel.tab(ESSAY_PANEL_COPY.tabNames.notes).click();
 
     await expect
       .element(
@@ -146,8 +167,8 @@ describe("the grimoire panel", () => {
       await reduceMotion();
     });
 
-    const panel = grimoirePanel.dialog();
-    const expand = grimoirePanel.trigger();
+    const panel = essayPanel.dialog();
+    const expand = essayPanel.trigger();
     const start = panel.getByRole(...named("button", TIMER_COPY.start));
     const countdown = panel.getByRole(
       ...named("timer", TIMER_COPY.remainingLabel),
@@ -156,9 +177,11 @@ describe("the grimoire panel", () => {
     test("keeps the Timer schedule when the dock closes and reopens by keyboard", async ({
       onTestFinished,
     }) => {
-      await openGrimoirePage();
+      mockEssayPage(PASSAGE, { today: TODAY });
+      await openGrimoirePage(PASSAGE.id);
 
-      await grimoirePanel.open();
+      await essayPanel.open();
+      await essayPanel.tab(ESSAY_PANEL_COPY.tabNames.timer).click();
       await panel
         .getByLabelText(TIMER_COPY.workLabel)
         .selectOptions("25 minutes");
@@ -178,7 +201,7 @@ describe("the grimoire panel", () => {
       await expect.element(countdown).toHaveTextContent("25:00");
 
       const dialog = panel.element();
-      grimoirePanel.closeButton().element().focus();
+      essayPanel.closeButton().element().focus();
       await userEvent.keyboard("{Enter}");
 
       await expect.element(dialog).not.toBeVisible();

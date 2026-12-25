@@ -2,8 +2,9 @@ import type { JSX } from "react";
 import { beforeEach, describe, expect, onTestFinished, test } from "vitest";
 import { page, userEvent } from "vitest/browser";
 import { render } from "vitest-browser-react";
+import { FOX_GRIMOIRE } from "#tests/runners/vitest/browser/shared/grimoire-samples.ts";
 import { inPageFrame } from "#tests/runners/vitest/browser/shared/page-frame-test-kit.tsx";
-import { grimoirePanel } from "#tests/runners/vitest/browser/shared/parts/grimoire-panel/browser.ts";
+import { essayPanel } from "#tests/runners/vitest/browser/shared/parts/essay-panel/browser.ts";
 import {
   boxOf,
   boxOfNow,
@@ -12,8 +13,9 @@ import {
   reduceMotion,
   setViewport,
 } from "#tests/runners/vitest/browser/shared/stable/browser.ts";
+import { samplePassageId } from "#tests/runners/vitest/shared/id-test-kit.ts";
 import { named } from "#tests/shared/stable/named.ts";
-import { GrimoireSidePanel } from "@/components/features/grimoires/grimoire-side-panel.tsx";
+import { EssayPanel } from "@/components/features/essays/essay-panel.tsx";
 import type { Breadcrumb } from "@/components/features/site/breadcrumb.ts";
 import { HeaderPanelProvider } from "@/components/features/site/header-panel-control.tsx";
 import {
@@ -22,25 +24,31 @@ import {
 } from "@/components/features/site/page-header.tsx";
 import { SitePanel } from "@/components/features/site/site-panel.tsx";
 import { TrailBand } from "@/components/features/site/trail-band.tsx";
+import { ESSAY_COPY } from "@/copy/features/essays/essay.ts";
 import { TIMER_COPY } from "@/copy/features/timer/timer.ts";
 
-const PANEL_TEXT = "Members";
 const OVERVIEW_TEXT = "Overview";
 
 const GRIMOIRE_TITLE = "Fox grimoire";
 const GRIMOIRE_TRAIL: readonly Breadcrumb[] = [{ label: GRIMOIRE_TITLE }];
 
-const GRIMOIRE_PANEL_LABELS = {
-  label: "Grimoire panel",
-  expand: "Open grimoire panel",
-  collapse: "Close grimoire panel",
+const ESSAY = {
+  address: { grimoireId: FOX_GRIMOIRE.id, essayId: samplePassageId() },
+  view: {
+    count: 0,
+    wordGoal: null,
+    paragraphCount: 0,
+    days: [],
+    today: "2026-11-18",
+  },
+  notes: [],
 };
 
 const VISITOR_PANEL: JSX.Element = (
   <SitePanel links={<SiteLinks signedIn={false} />} />
 );
 
-function grimoireFrame(): JSX.Element {
+function essayFrame(): JSX.Element {
   return (
     <HeaderPanelProvider>
       <PageHeader
@@ -49,12 +57,9 @@ function grimoireFrame(): JSX.Element {
         trail={<TrailBand items={GRIMOIRE_TRAIL} />}
       />
       {inPageFrame(
-        <GrimoireSidePanel
-          labels={GRIMOIRE_PANEL_LABELS}
-          panel={<a href="/grimoires">{PANEL_TEXT}</a>}
-        >
+        <EssayPanel {...ESSAY}>
           <p>{OVERVIEW_TEXT}</p>
-        </GrimoireSidePanel>,
+        </EssayPanel>,
       )}
     </HeaderPanelProvider>
   );
@@ -100,25 +105,25 @@ describe("a side panel", () => {
     expect(sliding).toContain("padding-right");
   });
 
-  describe("the grimoire panel's drawer on a phone", () => {
+  describe("the Essay panel's drawer on a phone", () => {
     beforeEach(async () => {
       await reduceMotion();
       await setViewport(PHONE_VIEWPORT);
-      await render(grimoireFrame());
+      await render(essayFrame());
     });
 
     test("wraps keyboard focus and returns it to the opening tab on Escape", async () => {
-      await grimoirePanel.open();
-      const close = grimoirePanel.closeButton(GRIMOIRE_PANEL_LABELS.collapse);
-      const members = grimoirePanel
-        .dialog(GRIMOIRE_PANEL_LABELS.label)
-        .getByRole(...named("link", PANEL_TEXT));
+      await essayPanel.open();
+      const close = essayPanel.closeButton();
+      const last = essayPanel
+        .dialog()
+        .getByRole(...named("link", ESSAY_COPY.export));
 
       await expect.element(close).toHaveFocus();
 
-      await userEvent.tab();
+      await userEvent.tab({ shift: true });
 
-      await expect.element(members).toHaveFocus();
+      await expect.element(last).toHaveFocus();
 
       await userEvent.tab();
 
@@ -126,14 +131,12 @@ describe("a side panel", () => {
 
       await userEvent.keyboard("{Escape}");
 
-      await expect
-        .element(grimoirePanel.trigger(GRIMOIRE_PANEL_LABELS.expand))
-        .toHaveFocus();
+      await expect.element(essayPanel.trigger()).toHaveFocus();
     });
 
     test("closes when the user taps beside it", async () => {
-      await grimoirePanel.open();
-      const panel = grimoirePanel.dialog(GRIMOIRE_PANEL_LABELS.label);
+      await essayPanel.open();
+      const panel = essayPanel.dialog();
       const bounds = boxOfNow(panel);
       await userEvent.click(page.elementLocator(document.documentElement), {
         force: true,
@@ -144,9 +147,7 @@ describe("a side panel", () => {
       });
 
       await expect.element(panel).not.toBeInTheDocument();
-      await expect
-        .element(grimoirePanel.trigger(GRIMOIRE_PANEL_LABELS.expand))
-        .toHaveFocus();
+      await expect.element(essayPanel.trigger()).toHaveFocus();
     });
   });
 });

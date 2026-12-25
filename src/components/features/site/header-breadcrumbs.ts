@@ -1,8 +1,10 @@
 import type { Route } from "next";
 import {
+  type GrimoireDestination,
   grimoireDestination,
   type SearchParameters,
 } from "@/components/features/grimoires/grimoire-destination.ts";
+import type { Settings } from "@/components/features/passages/passage-settings-contract.ts";
 import type { Breadcrumb } from "@/components/features/site/breadcrumb.ts";
 import {
   GRIMOIRES_PATH,
@@ -17,23 +19,30 @@ import { GRIMOIRES_PAGE_COPY } from "@/copy/features/grimoires/grimoires-page.ts
 import { HOME_COPY } from "@/copy/features/home/home.ts";
 import { CREDITS_COPY } from "@/copy/features/site/credits.ts";
 import { TIMER_COPY } from "@/copy/features/timer/timer.ts";
-import type { EssayAddress } from "@/domain/features/essays/essay-address.ts";
+import type { ParagraphTarget } from "@/domain/features/essays/paragraph.ts";
 import type { Grimoire } from "@/domain/features/grimoires/grimoire.ts";
-import type { UserId } from "@/domain/shared/ids.ts";
-import { readGrimoirePage } from "@/server/features/grimoires/grimoire-page-reads.ts";
+import type { Passage, PassageId } from "@/domain/features/passages/passage.ts";
+import type { GrimoireId, UserId } from "@/domain/shared/ids.ts";
+import { paragraphEditor } from "@/server/features/essays/essay-view-reads.ts";
+import {
+  type GrimoirePage,
+  type GrimoireSection,
+  readGrimoirePage,
+} from "@/server/features/grimoires/grimoire-page-reads.ts";
 import { grimoirePath } from "@/util/features/grimoires/grimoire-path.ts";
 
 interface HeaderBreadcrumb extends Breadcrumb {
   readonly overview?: Grimoire;
-  readonly essay?: {
-    readonly address: EssayAddress;
-    readonly wordGoal: number | null;
+  readonly passage?: {
+    readonly id: PassageId;
+    readonly settings: Settings;
   };
 }
 
 interface HeaderTrail {
   readonly breadcrumbs: readonly HeaderBreadcrumb[];
-  readonly hasGrimoire: boolean;
+  readonly grimoireId?: GrimoireId;
+  readonly hasEssayPanel?: boolean;
 }
 
 const HOME: Breadcrumb & { readonly href: Route } = {
@@ -74,28 +83,84 @@ async function headerBreadcrumbs(
 ): Promise<HeaderTrail> {
   const [section = "", id] = path;
   if (section === "timer") {
-    return { breadcrumbs: [HOME, TIMER], hasGrimoire: false };
+    return { breadcrumbs: [HOME, TIMER] };
   }
   if (section === GRIMOIRES_SEGMENT && id !== undefined && path.length === 2) {
-    const breadcrumbs = await grimoireBreadcrumbs(user.id, id, query);
-    return { breadcrumbs, hasGrimoire: breadcrumbs.length > 0 };
+    return await grimoireTrail(user.id, id, query);
   }
   const breadcrumbs =
     id === undefined ? SECTION_TRAILS.get(section) : undefined;
-  return { breadcrumbs: breadcrumbs ?? [], hasGrimoire: false };
+  return { breadcrumbs: breadcrumbs ?? [] };
 }
 
-async function grimoireBreadcrumbs(
+function passageSettings(
+  { id: grimoireId, sharing }: Grimoire,
+  section: Extract<GrimoireSection, { readonly passage: Passage }>,
+): Settings | undefined {
+  const { passage } = section;
+  switch (section.kind) {
+    case "essay":
+      return {
+        essay: { grimoireId, essayId: passage.id },
+        title: passage.name,
+        wordGoal: section.essay.wordGoal,
+      };
+    case "zotero": {
+      if (sharing.kind === "joined") {
+        return undefined;
+      }
+      // Leaves out the references, which the header would send to the browser.
+      const { collectionName, checkable } = section.zotero;
+      return { grimoireId, zotero: { passage, collectionName, checkable } };
+    }
+    case "list":
+      return {
+        grimoireId,
+        passage,
+        grimoires: section.moveGrimoires,
+        count: section.contents.length,
+      };
+    default:
+      return section satisfies never;
+  }
+}
+
+function essayPageHeading(
+  essay: Extract<GrimoireSection, { readonly kind: "essay" }>["essay"],
+  target: ParagraphTarget | undefined,
+  isExporting: boolean,
+): string | undefined {
+  if (isExporting) {
+    return ESSAY_COPY.export;
+  }
+  // The page shows the essay's outline when the paragraph is gone.
+  if (target === undefined || paragraphEditor(essay, target) === undefined) {
+    return undefined;
+  }
+  return ESSAY_COPY.paragraphHeading;
+}
+
+async function grimoireTrail(
   user: UserId,
   id: string,
   query: SearchParameters,
-): Promise<readonly HeaderBreadcrumb[]> {
-  const { view, target, exporting } = grimoireDestination(query);
-  const page = await readGrimoirePage(user, id, view);
+): Promise<HeaderTrail> {
+  const destination = grimoireDestination(query);
+  const page = await readGrimoirePage(user, id, destination.view);
   if (page === undefined) {
-    return [];
+    return { breadcrumbs: [] };
   }
-  const { grimoire, section } = page;
+  return {
+    breadcrumbs: grimoireBreadcrumbs(page, destination),
+    grimoireId: page.grimoire.id,
+    hasEssayPanel: page.section.kind === "essay",
+  };
+}
+
+function grimoireBreadcrumbs(
+  { grimoire, section }: GrimoirePage,
+  { target, exporting }: GrimoireDestination,
+): readonly HeaderBreadcrumb[] {
   if (section.kind === "overview" || section.kind === "missing") {
     return [HOME, GRIMOIRES, { label: grimoire.name, overview: grimoire }];
   }
@@ -108,28 +173,24 @@ async function grimoireBreadcrumbs(
     return [...trail, { label: GRIMOIRE_MEMBERS_COPY.heading }];
   }
   const { passage } = section;
-  if (section.kind !== "essay") {
-    return [...trail, { label: passage.name }];
-  }
-  if (exporting) {
+  const inside =
+    section.kind === "essay"
+      ? essayPageHeading(section.essay, target, exporting)
+      : undefined;
+  if (inside !== undefined) {
     return [
       ...trail,
       { label: passage.name, href: grimoirePath(grimoire.id, passage.id) },
-      { label: ESSAY_COPY.export },
+      { label: inside },
     ];
   }
-  if (target !== undefined) {
+  const settings = passageSettings(grimoire, section);
+  if (settings === undefined) {
     return [...trail, { label: passage.name }];
   }
   return [
     ...trail,
-    {
-      label: passage.name,
-      essay: {
-        address: { grimoireId: grimoire.id, essayId: passage.id },
-        wordGoal: section.essay.wordGoal,
-      },
-    },
+    { label: passage.name, passage: { id: passage.id, settings } },
   ];
 }
 

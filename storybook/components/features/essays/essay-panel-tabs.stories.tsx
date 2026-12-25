@@ -2,12 +2,12 @@ import preview from "#.storybook/preview.tsx";
 import { ADDRESS, PANEL_ESSAY } from "#storybook/shared/essays.ts";
 import { withTimer } from "#storybook/shared/with-timer.tsx";
 import { EssayNotes } from "@/components/features/essays/essay-notes.tsx";
+import { EssayPanelTabs } from "@/components/features/essays/essay-panel-tabs.tsx";
 import { EssayTools } from "@/components/features/essays/essay-tools.tsx";
-import { GrimoirePanelTabs } from "@/components/features/grimoires/grimoire-panel-tabs.tsx";
 import { PanelTimer } from "@/components/features/timer/panel-timer.tsx";
 
 const meta = preview.meta({
-  component: GrimoirePanelTabs,
+  component: EssayPanelTabs,
   decorators: [withTimer()],
 });
 

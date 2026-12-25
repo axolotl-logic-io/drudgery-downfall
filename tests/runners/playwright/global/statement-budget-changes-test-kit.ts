@@ -6,7 +6,7 @@ import {
   PAGE_CHANGES,
   seedPageChange,
 } from "#tests/runners/playwright/shared/page-changes-test-kit.ts";
-import { grimoirePanel } from "#tests/runners/playwright/shared/parts/grimoire-panel/playwright.ts";
+import { essayPanel } from "#tests/runners/playwright/shared/parts/essay-panel/playwright.ts";
 import { syncZoteroPassage } from "#tests/runners/playwright/shared/parts/zotero/playwright.ts";
 import {
   formStatus,
@@ -140,8 +140,8 @@ async function saveParagraph(setup: Setup): Promise<Perform> {
 async function addEssayNote(setup: Setup): Promise<Perform> {
   const { page, account } = setup;
   await logIn(page, account, essayPath(await largeEssay(setup)));
-  await grimoirePanel.open(page);
-  await grimoirePanel.show(page, "notes");
+  await essayPanel.open(page);
+  await essayPanel.show(page, "notes");
   await click(page.getByRole(...named("button", ESSAY_COPY.notes.add)));
   await fill(
     page.getByRole(...named("textbox", ESSAY_COPY.notes.field)),

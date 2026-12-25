@@ -2,10 +2,10 @@ import type { ComponentType, JSX } from "react";
 import preview from "#.storybook/preview.tsx";
 import { stopClock, WORKING } from "#storybook/shared/timer.ts";
 import { withTimer } from "#storybook/shared/with-timer.tsx";
-import { TimerSidePanel } from "@/components/features/timer/timer-side-panel.tsx";
+import { TimerPanel } from "@/components/features/timer/timer-panel.tsx";
 
 const meta = preview.meta({
-  component: TimerSidePanel,
+  component: TimerPanel,
   beforeEach: stopClock,
   decorators: [
     withTimer(WORKING),
@@ -17,4 +17,4 @@ const meta = preview.meta({
   ],
 });
 
-export const SitePanel = meta.story({});
+export const Working = meta.story({});

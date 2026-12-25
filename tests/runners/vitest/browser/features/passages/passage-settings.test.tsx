@@ -22,6 +22,7 @@ import { named } from "#tests/shared/stable/named.ts";
 import { removeEssayAction } from "@/actions/features/essays/essay-actions.ts";
 import { savePassageAction } from "@/actions/features/passages/passage-actions.ts";
 import { removeZoteroPassageAction } from "@/actions/features/zotero/zotero-actions.ts";
+import { saveZoteroPassageSettingsAction } from "@/actions/features/zotero/zotero-setup-actions.ts";
 import { PassageArrival } from "@/components/features/passages/passage-arrival.tsx";
 import { PassageSettings } from "@/components/features/passages/passage-settings.tsx";
 import { PASSAGE_WORD_MAX } from "@/constants/features/passages/passages.ts";
@@ -50,7 +51,6 @@ const LIFE: MoveGrimoire = {
   name: "Life",
   passages: [],
 };
-const SYNCED_AT = "2026-11-10T08:00:00Z";
 const TASK_COUNT = 3;
 const WORD_GOAL = 1200;
 const DROPPED = new TypeError("Failed to fetch");
@@ -60,10 +60,6 @@ const ZOTERO_LIST: ComponentProps<typeof PassageSettings> = {
     passage: { ...TASKS, type: "zotero-collection" },
     collectionName: "Kites",
     checkable: false,
-    syncedAt: new Date(SYNCED_AT),
-    unavailable: null,
-    lastSyncProblem: null,
-    references: [],
   },
 };
 
@@ -172,6 +168,18 @@ describe("a passage's settings", () => {
     save.answer({ kind: "saved" });
 
     await expect.element(dialog()).not.toBeInTheDocument();
+    await expect.element(page.getByText(PASSAGES_COPY.saved)).toBeVisible();
+  });
+
+  test("saving a Zotero List's settings closes them and focuses their button", async () => {
+    vi.mocked(saveZoteroPassageSettingsAction).mockResolvedValueOnce({
+      kind: "saved",
+    });
+    await openSettings(<PassageSettings {...ZOTERO_LIST} />);
+    await button(PASSAGES_COPY.save).click();
+
+    await expect.element(dialog()).not.toBeInTheDocument();
+    await expect.element(button(PASSAGES_COPY.settings)).toHaveFocus();
     await expect.element(page.getByText(PASSAGES_COPY.saved)).toBeVisible();
   });
 

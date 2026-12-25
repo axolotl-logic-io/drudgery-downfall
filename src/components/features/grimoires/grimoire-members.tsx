@@ -12,7 +12,6 @@ import { Stack } from "@/components/base/stack.tsx";
 import { InviteForm } from "@/components/features/grimoires/grimoire-invite-form.tsx";
 import { PersonRow } from "@/components/features/grimoires/grimoire-person-row.tsx";
 import { announceOn } from "@/components/features/passages/arrival-note.ts";
-import { PassageHeader } from "@/components/features/passages/passage-heading.tsx";
 import { GRIMOIRES_PATH } from "@/constants/shared/routes.ts";
 import { GRIMOIRE_MEMBERS_COPY } from "@/copy/features/grimoires/grimoire-members.ts";
 import type {
@@ -75,7 +74,9 @@ function GrimoireMembers({
   return (
     <PageWorkspace inset="padded">
       <Stack as="header" gap={2}>
-        <PassageHeader count={GRIMOIRE_MEMBERS_COPY.peopleCount(rows.length)} />
+        <p className="flex min-h-target items-center text-muted">
+          {GRIMOIRE_MEMBERS_COPY.peopleCount(rows.length)}
+        </p>
         <p className="max-w-prose wrap-anywhere whitespace-pre-line text-muted">
           {GRIMOIRE_MEMBERS_COPY.intro}
         </p>

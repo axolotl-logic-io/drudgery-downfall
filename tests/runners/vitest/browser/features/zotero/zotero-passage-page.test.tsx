@@ -16,9 +16,7 @@ import {
   changeZoteroReferenceAction,
   syncZoteroPassageAction,
 } from "@/actions/features/zotero/zotero-actions.ts";
-import { saveZoteroPassageSettingsAction } from "@/actions/features/zotero/zotero-setup-actions.ts";
 import { ZoteroPassagePage } from "@/components/features/zotero/zotero-passage-page.tsx";
-import { PASSAGES_COPY } from "@/copy/features/passages/passages.ts";
 import { ZOTERO_COPY } from "@/copy/features/zotero/zotero.ts";
 import { REORDER_COPY } from "@/copy/shared/reorder.ts";
 import type {
@@ -85,15 +83,11 @@ async function renderPage(
 }
 
 describe("the page of a Zotero List passage", () => {
-  describe("search, settings and Sync", () => {
-    test("shows Works Cited entries and offers search and settings", async () => {
-      vi.mocked(saveZoteroPassageSettingsAction).mockResolvedValue({
-        kind: "saved",
-      });
+  describe("search and Sync", () => {
+    test("shows Works Cited entries and offers search", async () => {
       await renderPage(reading(), true);
 
       await expect.element(references.getByRole("listitem")).toHaveLength(2);
-      await expect.element(page.getByText("2 references")).toBeVisible();
 
       await userEvent.fill(page.getByRole("searchbox"), "giovanni");
 
@@ -106,19 +100,6 @@ describe("the page of a Zotero List passage", () => {
         .filter({ hasText: "No references match “Beloved”." });
 
       await expect.element(noMatch).toBeVisible();
-
-      const gear = page.getByRole(...named("button", PASSAGES_COPY.settings));
-      await userEvent.click(gear);
-      const dialog = page.getByRole(...named("dialog", PASSAGES_COPY.settings));
-      await userEvent.click(
-        dialog.getByRole(...named("button", PASSAGES_COPY.save)),
-      );
-
-      await expect.element(dialog).not.toBeInTheDocument();
-      await expect.element(gear).toHaveFocus();
-      await expect
-        .element(page.getByText(PASSAGES_COPY.saved))
-        .toBeInTheDocument();
     });
 
     test("the owner syncs from the page", async () => {
@@ -214,7 +195,6 @@ describe("the page of a Zotero List passage", () => {
         PASSAGE,
         { kind: "bury", id: BRONTE.id, buried: true },
       ]);
-      await expect.element(page.getByText("26 references")).toBeVisible();
       await expect.element(references).toMatchTextContent(AUSTEN_THEN_CARROLL);
       await expect.element(references).not.toMatchTextContent(BRONTE_TEXT);
       await expect

@@ -2,7 +2,7 @@ import { use, useLayoutEffect } from "react";
 import { HeaderPanelContext } from "@/components/features/site/header-panel-context.ts";
 
 function usePanelLayout(
-  panel: "site-timer" | "grimoire",
+  panel: "timer" | "essay",
   isOpen: boolean,
   canSlide: boolean,
 ): void {

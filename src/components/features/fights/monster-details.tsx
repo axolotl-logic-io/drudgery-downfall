@@ -1,4 +1,5 @@
 import type { JSX } from "react";
+import { Medallion } from "@/components/base/medallion.tsx";
 import { MonsterArt } from "@/components/features/fights/monster-art.tsx";
 import { FIGHTS_COPY } from "@/copy/features/fights/fights.ts";
 import type { Monster } from "@/domain/features/fights/monsters.ts";
@@ -26,9 +27,9 @@ function MonsterMedallion({
   readonly monster: Monster;
 }): JSX.Element {
   return (
-    <span className="border-medallion block size-13 shrink-0 rounded-full border-line bg-background p-2 text-foreground">
+    <Medallion>
       <MonsterArt monster={monster} />
-    </span>
+    </Medallion>
   );
 }
 

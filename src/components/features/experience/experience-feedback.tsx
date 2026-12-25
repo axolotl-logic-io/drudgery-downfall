@@ -176,7 +176,7 @@ function ExperienceFeedback({
       {children}
       <div
         aria-label={EXPERIENCE_COPY.heading}
-        className="pointer-events-none fixed inset-x-1.5 top-trail-feedback z-(--z-notification) flex justify-end sm:inset-x-header-gutter lg:grimoire-panel-open:end-grimoire-feedback"
+        className="pointer-events-none fixed inset-x-1.5 top-trail-feedback z-(--z-notification) flex justify-end sm:inset-x-header-gutter lg:timer-panel-open:end-timer-feedback lg:essay-panel-open:end-essay-feedback"
         role="status"
       >
         {gain !== undefined && (

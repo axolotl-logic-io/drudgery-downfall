@@ -10,8 +10,6 @@ import {
   shownCount,
   shownTasks,
 } from "@/components/features/passages/passage-filters.ts";
-import { PassageHeader } from "@/components/features/passages/passage-heading.tsx";
-import { PassageSettings } from "@/components/features/passages/passage-settings.tsx";
 import type {
   PassageDialog,
   PassageProps,
@@ -25,7 +23,6 @@ import {
   TaskGroup,
 } from "@/components/features/passages/task-groups.tsx";
 import { TaskRow } from "@/components/features/passages/task-row.tsx";
-import { GRIMOIRE_OVERVIEW_COPY } from "@/copy/features/grimoires/grimoire-overview.ts";
 import type { Task } from "@/domain/features/passages/task.ts";
 import { usePassageChanges } from "@/hooks/features/passages/use-passage-changes.ts";
 import { useTaskRuns } from "@/hooks/features/passages/use-task-runs.ts";
@@ -177,26 +174,11 @@ function PassageTasks(props: PassageProps): JSX.Element {
 }
 
 function EditablePassage(props: PassageProps): JSX.Element {
-  const { passage, contents, moveGrimoires, grimoireId } = props;
   if (props.view !== "page") {
     return <PassageTasks {...props} />;
   }
   return (
     <PageWorkspace inset="padded">
-      <PassageHeader
-        count={GRIMOIRE_OVERVIEW_COPY.passageSize(
-          passage.type,
-          shownCount(passage, contents),
-        )}
-        actions={
-          <PassageSettings
-            grimoireId={grimoireId}
-            passage={passage}
-            grimoires={moveGrimoires}
-            count={contents.length}
-          />
-        }
-      />
       <PassageTasks {...props} />
     </PageWorkspace>
   );

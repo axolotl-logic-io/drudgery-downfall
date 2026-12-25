@@ -1,7 +1,7 @@
 import { expect, type Locator, type Page } from "@playwright/test";
 import { test } from "#tests/runners/playwright/shared/fixtures.ts";
 import { addSession } from "#tests/runners/playwright/shared/log-in-test-kit.ts";
-import { grimoirePanel } from "#tests/runners/playwright/shared/parts/grimoire-panel/playwright.ts";
+import { essayPanel } from "#tests/runners/playwright/shared/parts/essay-panel/playwright.ts";
 import { timerPanel } from "#tests/runners/playwright/shared/parts/timer-panel/playwright.ts";
 import { phoneFaultsOf } from "#tests/runners/playwright/shared/phone-width-test-kit.ts";
 import { newSignInLink } from "#tests/runners/playwright/shared/sign-in-pages-test-kit.ts";
@@ -98,9 +98,9 @@ test.describe("on a phone 320 px wide", () => {
       expect(await phoneFaultsOf(page)).toStrictEqual([]);
     });
 
-    await test.step("the panel, with a running timer", async () => {
+    await test.step("the Timer panel, with a running timer", async () => {
       await open(page, grimoirePath(grimoire));
-      await grimoirePanel.open(page);
+      await timerPanel.open(page);
       await expect(
         page.getByRole(...named("button", TIMER_COPY.startAgain)),
       ).toBeVisible();
@@ -109,8 +109,8 @@ test.describe("on a phone 320 px wide", () => {
 
     await test.step("an essay's panel, with its tabs", async () => {
       await open(page, grimoirePath(grimoire, essay));
-      await grimoirePanel.open(page);
-      await grimoirePanel.show(page, "essay");
+      await essayPanel.open(page);
+      await essayPanel.show(page, "essay");
       expect(await phoneFaultsOf(page)).toStrictEqual([]);
     });
   });

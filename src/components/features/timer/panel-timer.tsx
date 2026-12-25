@@ -76,7 +76,7 @@ function TimerSettings({
 function PanelTimer({
   grimoireId,
 }: {
-  readonly grimoireId?: GrimoireId;
+  readonly grimoireId?: GrimoireId | undefined;
 }): JSX.Element {
   const timer = useAccountTimer();
   const schedule = usePanelSchedule();

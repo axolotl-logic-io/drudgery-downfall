@@ -104,7 +104,6 @@ describe("a tally passage", () => {
   test("the page, a tally's menu and its dialogs call it a tally", async () => {
     vi.mocked(changeTaskAction).mockResolvedValueOnce({ kind: "saved" });
     await renderPassage();
-    await expect.element(page.getByText("2 tallies")).toBeVisible();
     await expect
       .element(page.getByRole(...named("textbox", "Add tally")))
       .toBeVisible();

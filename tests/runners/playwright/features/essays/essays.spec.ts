@@ -12,6 +12,7 @@ import { named } from "#tests/shared/stable/named.ts";
 import { savedPassage } from "#tests/shared/test-database/data-test-kit.ts";
 import { readEssayOutline } from "#tests/shared/test-database/page-reads-test-kit.ts";
 import { ESSAY_COPY } from "@/copy/features/essays/essay.ts";
+import { SITE_COPY } from "@/copy/shared/site.ts";
 import { changeOutline } from "@/server/features/essays/essay-writes.ts";
 import { saveParagraph } from "@/server/features/essays/paragraph-writes.ts";
 import { essayPath } from "@/util/features/essays/essay-path.ts";
@@ -65,9 +66,9 @@ test.describe("essays", () => {
     const save = page.getByRole(...named("button", ESSAY_COPY.save));
     const previous = page.getByRole(...named("button", ESSAY_COPY.previous));
     const next = page.getByRole(...named("button", ESSAY_COPY.next));
-    const outline = page.getByRole(
-      ...named("link", ESSAY_COPY.backToEssay(TITLE)),
-    );
+    const outline = page
+      .getByRole(...named("navigation", SITE_COPY.breadcrumbs))
+      .getByRole(...named("link", TITLE));
     const join = page.getByRole(...named("button", ESSAY_COPY.join));
     await expect(
       page.getByRole(...named("heading", "Downstream")),

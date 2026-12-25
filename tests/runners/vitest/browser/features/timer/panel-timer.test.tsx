@@ -1,5 +1,6 @@
 import { describe, expect, test, vi } from "vitest";
 import { type Locator, page } from "vitest/browser";
+import { FOX_GRIMOIRE } from "#tests/runners/vitest/browser/shared/grimoire-samples.ts";
 import { holdAction } from "#tests/runners/vitest/browser/shared/hold-action-test-kit.ts";
 import { renderInSite } from "#tests/runners/vitest/browser/shared/render-in-site-test-kit.tsx";
 import { named } from "#tests/shared/stable/named.ts";
@@ -8,6 +9,7 @@ import {
   stopCurrentTimerAction,
 } from "@/actions/features/timer/current-timer-actions.ts";
 import { readSprintWordsAction } from "@/actions/features/timer/sprint-action.ts";
+import { PageHeader } from "@/components/features/site/page-header.tsx";
 import { CurrentTimerProvider } from "@/components/features/timer/current-timer-provider.tsx";
 import { ObsUrlGenerator } from "@/components/features/timer/obs-url-generator.tsx";
 import { PanelTimer } from "@/components/features/timer/panel-timer.tsx";
@@ -71,6 +73,23 @@ function breakSelect(): Locator {
 }
 
 describe("the Timer panel", () => {
+  test("in a grimoire's header, counts the words written in that grimoire", async () => {
+    vi.spyOn(Date, "now").mockReturnValue(T);
+    const readWords = vi
+      .mocked(readSprintWordsAction)
+      .mockResolvedValue(undefined);
+    await renderInSite(
+      <CurrentTimerProvider account={PANEL_ACCOUNT} initial={RUNNING}>
+        <PageHeader panel={null} grimoireId={FOX_GRIMOIRE.id} />
+      </CurrentTimerProvider>,
+    );
+    await page.getByRole(...named("button", TIMER_COPY.openPanel)).click();
+
+    await expect
+      .poll(() => readWords.mock.lastCall?.[0])
+      .toMatchObject({ grimoireId: FOX_GRIMOIRE.id });
+  });
+
   describe("starting a timer", () => {
     test("starts a new schedule on Start with the chosen durations and begins with work immediately", async () => {
       const { startTimer } = await renderPanelTimer();

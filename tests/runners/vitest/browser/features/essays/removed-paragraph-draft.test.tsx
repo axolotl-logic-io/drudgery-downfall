@@ -37,8 +37,11 @@ async function paragraphPage(): Promise<JSX.Element> {
 describe("a paragraph's page", () => {
   beforeEach(setUpGrimoirePage);
 
-  test("keeps an unsaved draft when someone else removes the paragraph", async () => {
+  test("keeps an unsaved draft and links back to the essay when someone else removes the paragraph", async () => {
     const draft = "The roads flooded, and the bridge went with them.";
+    const back = page.getByRole(
+      ...named("link", ESSAY_COPY.backToEssay(PASSAGE.name)),
+    );
     mockEssayPage(PASSAGE, { nodes: [PARAGRAPH] });
     const { rerender } = await render(await paragraphPage());
     await page
@@ -46,10 +49,12 @@ describe("a paragraph's page", () => {
       .fill(draft);
 
     await expect.element(page.getByText(draft)).toBeVisible();
+    await expect.element(back).not.toBeInTheDocument();
 
     mockEssayPage(PASSAGE, { nodes: [] });
     await rerender(await paragraphPage());
 
     await expect.element(page.getByText(draft)).toBeVisible();
+    await expect.element(back).toBeVisible();
   });
 });

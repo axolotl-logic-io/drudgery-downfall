@@ -12,6 +12,7 @@ import {
   reduceMotion,
   setViewport,
 } from "#tests/runners/vitest/browser/shared/stable/browser.ts";
+import { NARROWEST_VIEWPORT } from "#tests/shared/sideways-scroll-test-kit.ts";
 import { named } from "#tests/shared/stable/named.ts";
 import {
   listQuickAddGrimoiresAction,
@@ -25,7 +26,9 @@ import {
 } from "@/components/features/site/page-header.tsx";
 import { SitePanel } from "@/components/features/site/site-panel.tsx";
 import { TrailBand } from "@/components/features/site/trail-band.tsx";
+import { ESSAY_COPY } from "@/copy/features/essays/essay.ts";
 import { GRIMOIRES_PAGE_COPY } from "@/copy/features/grimoires/grimoires-page.ts";
+import { HOME_COPY } from "@/copy/features/home/home.ts";
 import { CREDITS_COPY } from "@/copy/features/site/credits.ts";
 import { SITE_COPY } from "@/copy/shared/site.ts";
 
@@ -50,6 +53,7 @@ function signedInPanel(): JSX.Element {
 function renderSignedIn(): ReturnType<typeof render> {
   return render(<PageHeader panel={signedInPanel()} />);
 }
+const HOME: Breadcrumb = { label: HOME_COPY.heading, href: "/" };
 const GRIMOIRES: Breadcrumb = {
   label: GRIMOIRES_PAGE_COPY.name,
   href: "/grimoires",
@@ -244,5 +248,37 @@ describe("site header", () => {
         "the links come before the heading, which isn't one of them",
       ).toBe(Node.DOCUMENT_POSITION_FOLLOWING);
     });
+
+    test.each([
+      { width: "a phone", viewport: PHONE_VIEWPORT },
+      { width: "the narrowest phone", viewport: NARROWEST_VIEWPORT },
+    ])(
+      "on $width, keeps a one-word heading on one line beside its two nearest parents",
+      async ({ viewport }) => {
+        await setViewport(viewport);
+        await render(
+          bandedHeader([
+            HOME,
+            GRIMOIRES,
+            { label: "The history of the delta", href: "/grimoires/grimoire" },
+            {
+              label: "Rivers Remembered",
+              href: "/grimoires/grimoire?section=1",
+            },
+            { label: ESSAY_COPY.paragraphHeading },
+          ]),
+        );
+        await document.fonts.ready;
+        const heading = pageHeading().element();
+        const { height } = heading.getBoundingClientRect();
+
+        expect(trailNavigation().getByRole("link").elements()).toHaveLength(2);
+        expect(
+          Math.round(
+            height / Number.parseFloat(getComputedStyle(heading).lineHeight),
+          ),
+        ).toBe(1);
+      },
+    );
   });
 });

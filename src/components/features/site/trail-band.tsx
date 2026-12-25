@@ -38,12 +38,12 @@ function TrailBand({
       {parents.length > 0 && (
         <nav
           aria-label={SITE_COPY.breadcrumbs}
-          className="shrink-1000 text-sm text-muted"
+          className="shrink-1000000 text-sm text-muted"
         >
           <ol className="grid auto-cols-breadcrumbs grid-flow-col items-baseline gap-1.5">
             {parents.map((parent) => (
               <li
-                className="flex min-w-0 items-baseline gap-1.5 max-trail-compact:first:not-last:hidden"
+                className="flex min-w-0 items-baseline gap-1.5 max-trail-compact:first:not-last:hidden max-trail-compact:nth-last-[n+3]:hidden"
                 key={`${parent.href}/${parent.label}`}
               >
                 <Link

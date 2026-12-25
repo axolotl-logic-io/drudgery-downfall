@@ -9,17 +9,10 @@ import { Notice } from "@/components/base/form-message.tsx";
 import { LocalTime } from "@/components/base/local-time.tsx";
 import { PageWorkspace } from "@/components/base/page-workspace.tsx";
 import { SearchField } from "@/components/base/search-field.tsx";
-import {
-  PassageEmpty,
-  PassageHeader,
-} from "@/components/features/passages/passage-heading.tsx";
-import { PassageSettings } from "@/components/features/passages/passage-settings.tsx";
+import { PassageEmpty } from "@/components/features/passages/passage-heading.tsx";
 import { ConnectProblem } from "@/components/features/zotero/connect-problem.tsx";
 import { ReconnectForm } from "@/components/features/zotero/reconnect-form.tsx";
-import {
-  splitReferences,
-  withReferenceChange,
-} from "@/components/features/zotero/reference-view.ts";
+import { withReferenceChange } from "@/components/features/zotero/reference-view.ts";
 import { ZoteroReferences } from "@/components/features/zotero/zotero-references.tsx";
 import { ZOTERO_COPY } from "@/copy/features/zotero/zotero.ts";
 import type { ZoteroPassage } from "@/domain/features/zotero/zotero-passage.ts";
@@ -134,19 +127,10 @@ function ZoteroPassagePage({
     zotero.references,
     withReferenceChange,
   );
-  const { open } = splitReferences(references);
   const { empty: ownerEmpty, emptyShared } = COPY;
   const empty: string = owner ? ownerEmpty : emptyShared;
   return (
     <PageWorkspace inset="padded" gap={4}>
-      <PassageHeader
-        count={COPY.count(open.length)}
-        actions={
-          owner === true && (
-            <PassageSettings grimoireId={grimoireId} zotero={zotero} />
-          )
-        }
-      />
       <SyncBar grimoireId={grimoireId} zotero={zotero} owner={owner} />
       <PassageNotices
         grimoireId={grimoireId}

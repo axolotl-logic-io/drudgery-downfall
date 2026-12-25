@@ -1,7 +1,9 @@
+import type { JSX } from "react";
 import { mockGrimoireOverview } from "#tests/runners/vitest/browser/shared/grimoire-overview-test-kit.ts";
 import { FOX_GRIMOIRE } from "#tests/runners/vitest/browser/shared/grimoire-samples.ts";
 import { inPageFrame } from "#tests/runners/vitest/browser/shared/page-frame-test-kit.tsx";
 import { renderInSite } from "#tests/runners/vitest/browser/shared/render-in-site-test-kit.tsx";
+import { inSiteFrame } from "#tests/runners/vitest/browser/shared/site-frame-test-kit.tsx";
 import {
   LAPTOP_VIEWPORT,
   setViewport,
@@ -31,12 +33,19 @@ async function setUpGrimoirePage(): Promise<void> {
   });
 }
 
-async function openGrimoirePage(section?: string): Promise<void> {
+async function openGrimoirePage(
+  section?: string,
+  header?: JSX.Element,
+): Promise<void> {
   const content = await GrimoirePage({
     params: Promise.resolve({ grimoireId: FOX_GRIMOIRE.id }),
     searchParams: Promise.resolve({ section }),
   });
-  await renderInSite(inPageFrame(content));
+  await renderInSite(
+    header === undefined
+      ? inPageFrame(content)
+      : await inSiteFrame(content, header),
+  );
 }
 
 export { openGrimoirePage, PASSAGE, setUpGrimoirePage };

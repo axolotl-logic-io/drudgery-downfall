@@ -5,7 +5,7 @@ import { PanelLabel, PanelRule } from "@/components/base/panel-section.tsx";
 import { HeaderPanelControl } from "@/components/features/site/header-panel-control.tsx";
 import { PageChangeBand } from "@/components/features/site/page-change-band.tsx";
 import { PanelLink } from "@/components/features/site/site-panel.tsx";
-import { TimerSidePanel } from "@/components/features/timer/timer-side-panel.tsx";
+import { TimerPanel } from "@/components/features/timer/timer-panel.tsx";
 import { TIMER_PATH } from "@/constants/features/timer/timer.ts";
 import {
   BADLANDS_PATH,
@@ -23,6 +23,7 @@ import { GRIMOIRES_PAGE_COPY } from "@/copy/features/grimoires/grimoires-page.ts
 import { HOME_COPY } from "@/copy/features/home/home.ts";
 import { TIMER_COPY } from "@/copy/features/timer/timer.ts";
 import { SITE_PANEL_COPY } from "@/copy/shared/site.ts";
+import type { GrimoireId } from "@/domain/shared/ids.ts";
 
 interface PanelPage {
   readonly href: string;
@@ -90,11 +91,13 @@ function PageHeader({
   panel,
   trail,
   showTimerPanel = true,
+  grimoireId,
   timerFocus = false,
 }: {
   readonly panel: ReactNode;
   readonly trail?: ReactNode;
   readonly showTimerPanel?: boolean;
+  readonly grimoireId?: GrimoireId | undefined;
   readonly timerFocus?: boolean;
 }): JSX.Element {
   return (
@@ -105,7 +108,7 @@ function PageHeader({
       <PageChangeBand>
         {panel}
         {trail}
-        {showTimerPanel === true && <TimerSidePanel />}
+        {showTimerPanel === true && <TimerPanel grimoireId={grimoireId} />}
         <HeaderPanelControl className="pointer-events-none absolute inset-y-0 inset-e-0 empty:hidden has-[:is(button[data-side=right])]:w-panel-tab-width" />
       </PageChangeBand>
     </header>

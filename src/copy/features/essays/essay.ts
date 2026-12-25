@@ -102,6 +102,7 @@ const ESSAY_COPY = Object.freeze({
   },
   sectionAdded: "Section added.",
   sectionRenamed: "Section renamed.",
+  paragraphHeading: "Paragraph",
   paragraphText: "Paragraph text",
   paragraphPlace: (place: number, count: number): string =>
     `¶ ${formatCount(place)} / ${formatCount(count)}`,

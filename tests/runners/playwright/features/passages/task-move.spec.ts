@@ -39,6 +39,9 @@ test.describe("moving a task", () => {
       .getByRole(...named("link", grimoire.name));
     await expect(back).toBeVisible();
     await expect(settings).toHaveCount(0);
+    await expect(
+      header.getByRole(...named("button", PASSAGES_COPY.settings)),
+    ).toBeVisible();
     const tasks = page.getByRole(...named("list", PASSAGES_COPY.kinds.task));
     const taskRow = tasks.getByRole("listitem").filter({ hasText: task.text });
     const actions = taskRow.getByRole(

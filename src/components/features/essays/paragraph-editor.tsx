@@ -1,6 +1,6 @@
 "use client";
 
-import { type JSX, type RefObject, useRef } from "react";
+import { type JSX, type ReactNode, type RefObject, useRef } from "react";
 import { BackLink } from "@/components/base/back-link.tsx";
 import { Button } from "@/components/base/button.tsx";
 import { Alert } from "@/components/base/form-message.tsx";
@@ -107,18 +107,22 @@ function ParagraphProblem({
   problem,
   removed,
   target,
+  children,
 }: {
   readonly problem: string | undefined;
   readonly removed: boolean;
   readonly target: ParagraphTarget;
+  readonly children: ReactNode;
 }): JSX.Element | undefined {
-  if (problem !== undefined) {
-    return <Alert>{problem}</Alert>;
+  if (removed) {
+    return (
+      <>
+        <Alert>{problem ?? paragraphGone(target)}</Alert>
+        {children}
+      </>
+    );
   }
-  if (!removed) {
-    return undefined;
-  }
-  return <Alert>{paragraphGone(target)}</Alert>;
+  return problem === undefined ? undefined : <Alert>{problem}</Alert>;
 }
 
 function ParagraphEditor({
@@ -178,25 +182,16 @@ function ParagraphEditor({
   const total = paragraphs.length + Number(current === undefined);
   return (
     <PageWorkspace inset="padded-above-dock" gap={3}>
-      <header className="flex min-w-0 items-center justify-between gap-2">
-        <BackLink
-          className="min-w-0"
-          href={essayPath(address)}
-          aria-label={COPY.backToEssay(title)}
+      <div className="flex items-center justify-between gap-2 font-heading whitespace-nowrap text-muted tabular-nums">
+        <span>{COPY.paragraphPlace(index + 1, total)}</span>
+        <Button
+          busy={busy && conflict === undefined}
+          disabled={!canSave}
+          onClick={saveHere}
         >
-          {title}
-        </BackLink>
-        <div className="flex min-w-0 shrink-0 items-center justify-between gap-2 font-heading whitespace-nowrap text-muted tabular-nums">
-          <span>{COPY.paragraphPlace(index + 1, total)}</span>
-          <Button
-            busy={busy && conflict === undefined}
-            disabled={!canSave}
-            onClick={saveHere}
-          >
-            {COPY.save}
-          </Button>
-        </div>
-      </header>
+          {COPY.save}
+        </Button>
+      </div>
       <SectionHeading
         view={view}
         busy={busy}
@@ -232,7 +227,15 @@ function ParagraphEditor({
         problem={problem}
         removed={removed && !busy && conflict === undefined}
         target={target}
-      />
+      >
+        {/* The header stops linking to the essay when the paragraph is gone. */}
+        <BackLink
+          href={essayPath(address)}
+          aria-label={COPY.backToEssay(title)}
+        >
+          {title}
+        </BackLink>
+      </ParagraphProblem>
       <ParagraphDock
         view={view}
         busy={busy}

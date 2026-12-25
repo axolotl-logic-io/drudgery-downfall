@@ -7,6 +7,7 @@ import { sampleNodeId } from "#tests/runners/vitest/shared/id-test-kit.ts";
 import { push, replace } from "#tests/runners/vitest/shared/router-test-kit.ts";
 import { named } from "#tests/shared/stable/named.ts";
 import { saveParagraphAction } from "@/actions/features/essays/essay-actions.ts";
+import { TrailBand } from "@/components/features/site/trail-band.tsx";
 import { ESSAY_COPY as COPY } from "@/copy/features/essays/essay.ts";
 import type { ParagraphView } from "@/domain/features/essays/paragraph.ts";
 import { essayPath } from "@/util/features/essays/essay-path.ts";
@@ -44,7 +45,15 @@ const CONFLICT = {
 
 function keptEditor(mode: "visible" | "hidden"): JSX.Element {
   return (
-    <React.Activity mode={mode}>{paragraphEditor(PARAGRAPH)}</React.Activity>
+    <>
+      <TrailBand
+        items={[
+          { label: ESSAY_TITLE, href: essayPath(ESSAY_ADDRESS) },
+          { label: COPY.paragraphHeading },
+        ]}
+      />
+      <React.Activity mode={mode}>{paragraphEditor(PARAGRAPH)}</React.Activity>
+    </>
   );
 }
 
@@ -148,9 +157,7 @@ describe("paragraph draft", () => {
   test("discarded changes stay discarded when the user returns", async () => {
     const { rerender } = await renderInSite(keptEditor("visible"));
     await field.fill("The roads flooded.");
-    await page
-      .getByRole(...named("link", COPY.backToEssay(ESSAY_TITLE)))
-      .click();
+    await page.getByRole(...named("link", ESSAY_TITLE)).click();
     await page.getByRole(...named("button", COPY.discard)).click();
 
     expect(push).toHaveBeenCalledWith(essayPath(ESSAY_ADDRESS));
@@ -174,9 +181,7 @@ describe("paragraph draft", () => {
 
     await expect.element(saveAnyway).toBeVisible();
 
-    await page
-      .getByRole(...named("link", COPY.backToEssay(ESSAY_TITLE)))
-      .click();
+    await page.getByRole(...named("link", ESSAY_TITLE)).click();
     await page.getByRole(...named("button", COPY.discard)).click();
     await rerender(keptEditor("hidden"));
     await rerender(keptEditor("visible"));
