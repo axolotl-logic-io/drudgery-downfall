@@ -1,7 +1,3 @@
-// Snoozes a task, which hides it from the user's own Inbox until the
-// next midnight in its grimoire. It writes the user's snoozes alone, so the
-// task, its streak and everyone else's Inbox stay as they were.
-
 import { and, eq, sql } from "drizzle-orm";
 import type {
   InboxTaskAddress,
@@ -23,10 +19,6 @@ import { writeTransaction } from "@/server/shared/db/write-transaction.ts";
 
 type SnoozeResult = "saved" | "missing";
 
-// Holds the task until tx finishes, so it can't be deleted before the snooze is
-// saved, and answers its id and the date in its grimoire. Only the user's
-// snoozes change, so this waits for no change to the grimoire, and none waits
-// for it. Undefined when the task can't be snoozed.
 async function snoozableTask(
   tx: Transaction,
   user: UserId,
@@ -84,8 +76,6 @@ async function changeWithin(
   return "saved";
 }
 
-// "missing" when the task can't be snoozed: it or its grimoire is gone or
-// not open to user, or the grimoire isn't Active.
 async function changeSnoozes(
   user: UserId,
   change: SnoozeChange,

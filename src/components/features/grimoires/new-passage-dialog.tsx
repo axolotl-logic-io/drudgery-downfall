@@ -37,7 +37,6 @@ import { grimoirePath } from "@/util/features/grimoires/grimoire-path.ts";
 const COPY: typeof GRIMOIRE_OVERVIEW_COPY.newPassage =
   GRIMOIRE_OVERVIEW_COPY.newPassage;
 
-// Zotero List is available to the grimoire owner.
 const KINDS: readonly PassageKind[] = [
   "task",
   "tally",
@@ -45,12 +44,8 @@ const KINDS: readonly PassageKind[] = [
   "essay",
 ];
 
-// The dialog's two steps: the passage kind, then what that kind needs.
 type Step = "kind" | "details";
 
-// Name the passage. A new essay opens, and any other passage stays on this
-// page, where a notification says that it was created. onBusy hears when the
-// save starts and ends, so that the dialog stays open until then.
 function NamedPassageForm({
   grimoireId,
   kind,
@@ -65,7 +60,6 @@ function NamedPassageForm({
   const router = useRouter();
   const notify = useNotification();
   const [refused, setRefused] = useState<string | undefined>();
-  // What is wrong with the name, which its own field shows.
   const [nameProblem, setNameProblem] = useState<string | undefined>();
   const { busy: making, request } = useRequest(COPY.failed, setRefused);
   async function save(form: FormData, field: Element | null): Promise<void> {
@@ -135,14 +129,11 @@ function NamedPassageForm({
   );
 }
 
-// Choose a passage kind, then name it or set up the Zotero List.
-// Reopen the Zotero setup step when Zotero sends the owner back.
 function NewPassageDialog({
   grimoireId,
   zotero,
 }: {
   readonly grimoireId: GrimoireId;
-  // Zotero setup, for the grimoire owner.
   readonly zotero: NewPassageZotero | undefined;
 }): JSX.Element {
   const router = useRouter();
@@ -162,7 +153,6 @@ function NewPassageDialog({
     return "kind";
   });
   const [loading, startLoading] = useTransition();
-  // While a step saves, neither closing the dialog nor Back is available.
   const [saving, setSaving] = useState(false);
   function changeOpen(shouldOpen: boolean): void {
     setOpen(shouldOpen);
@@ -182,8 +172,6 @@ function NewPassageDialog({
       return;
     }
     if (kind !== "zotero-collection") {
-      // Another kind leaves the Zotero setup, which would open the dialog again
-      // when the page next loads.
       if (zotero.setup !== undefined) {
         router.replace(zotero.back, { scroll: false });
       }

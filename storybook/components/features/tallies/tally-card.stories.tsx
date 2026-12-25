@@ -8,8 +8,6 @@ import {
 } from "#storybook/shared/tallies.ts";
 import { TallyCard } from "@/components/features/tallies/tally-card.tsx";
 
-// A tally's counter card, with its last seven days, its total, and the
-// controls that change today's total.
 const meta = preview.meta({
   component: TallyCard,
   args: {

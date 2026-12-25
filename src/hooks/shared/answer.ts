@@ -5,8 +5,6 @@ import type {
 } from "@/domain/shared/action-result.ts";
 import { attempt } from "@/hooks/shared/attempt.ts";
 
-// What a Server Action answers. failed is the problem's text when the answer
-// gives no reason, or when none comes.
 async function answer<Saved extends SavedAction>(
   send: () => Promise<ActionResult<Saved>>,
   failed: string,

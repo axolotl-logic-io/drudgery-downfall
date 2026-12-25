@@ -1,6 +1,3 @@
-// The writes that outline changes and paragraph saves share. Each change
-// locks its essay and then reads what it needs (essay-lock-reads.ts), and saves
-// everything it does in one statement.
 import { and, eq, gte, notInArray, type SQLWrapper, sql } from "drizzle-orm";
 import {
   NODE_ID,
@@ -20,20 +17,12 @@ import { expireReads } from "@/server/shared/db/read-cache.ts";
 import { outlineNodes } from "@/server/shared/db/tables/essays.ts";
 import { writeTransaction } from "@/server/shared/db/write-transaction.ts";
 
-// What a change saves, all in one statement.
 interface EssaySave {
-  // Updates of one node each, which must find it as the change read it.
   readonly updates: readonly SQLWrapper[];
   readonly queries: readonly SQLWrapper[];
 }
 
-// Saves the change. The queries run in no fixed order, none sees what another
-// writes, and no two may write the same row. Postgres checks their references
-// at the end, so one can add a row that another's row names.
-//
-// The locks keep the essay and its nodes as the change read them, so each
-// update finds its row. If one doesn't, the save fails instead of replacing
-// text that no one has seen.
+// These run as parts of one statement: none sees what another writes.
 async function saveEssay(
   tx: Transaction,
   { updates, queries }: EssaySave,
@@ -56,15 +45,11 @@ async function saveEssay(
   }
 }
 
-// What a change to an essay answers, and what it saves, if anything.
 interface EssayOutcome<T> {
   readonly result: T;
   readonly save?: EssaySave;
 }
 
-// Works out a change with the essay locked, saves it, and expires what it
-// shows. A change that leaves the essay as it is saves nothing, and only the
-// user's own page can be out of date.
 async function writeOutline<T extends { readonly kind: string }>(
   name: string,
   { user, address, at }: Omit<EssayWrite, "tx">,
@@ -98,7 +83,6 @@ function newNodeId(): NodeId {
   return NODE_ID.parse(crypto.randomUUID());
 }
 
-// The node removed or restored, with new prose when change has content.
 function revised<T extends StoredNode>(
   { user, at }: EssayWrite,
   node: T,
@@ -114,17 +98,14 @@ function revised<T extends StoredNode>(
 }
 
 interface NodeChanges {
-  // Nodes to add under parentId, after one of its children or last.
   readonly added?: {
     readonly parentId: NodeId | null;
     readonly after: NodeId | undefined;
     readonly nodes: readonly (NodeContent & { readonly id: NodeId })[];
   };
-  // Nodes that are there already, as revised leaves them.
   readonly changed?: readonly StoredNode[];
 }
 
-// What saves the changes, and the outline's rows after them.
 function nodeWrites(
   { tx, user, at, address: { essayId } }: EssayWrite,
   rows: readonly StoredNode[],
@@ -150,7 +131,6 @@ function nodeWrites(
             eq(outlineNodes.essayId, essayId),
             sql`${outlineNodes.parentId} is not distinct from ${parentId}`,
             gte(outlineNodes.position, position),
-            // Each changed node takes its new position below.
             notInArray(
               outlineNodes.id,
               changed.map(({ id }) => id),

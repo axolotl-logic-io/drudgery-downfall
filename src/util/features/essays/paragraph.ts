@@ -7,7 +7,6 @@ import {
   markerId,
 } from "@/util/features/essays/citation-marker.ts";
 
-// What a citation shows: the user's own text, or else the reference's.
 function citationText({
   ownText,
   defaultText,
@@ -15,7 +14,6 @@ function citationText({
   return ownText ?? defaultText;
 }
 
-// A marker without a citation shows nothing, as in the export.
 function citationParts(
   text: string,
   citations: readonly CitationText[],

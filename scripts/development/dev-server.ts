@@ -14,13 +14,10 @@ interface DevelopmentServer {
   readonly appUrl: string;
 }
 
-// The server that the lock names. It may have stopped.
 async function lockedServer(
   root: string,
 ): Promise<DevelopmentServer | undefined> {
   try {
-    // Next writes its server's PID and address to the lock in the development
-    // output directory.
     const lock: unknown = JSON.parse(
       await readFile(join(root, ".next/dev/lock"), "utf8"),
     );
@@ -81,8 +78,6 @@ async function isCheckoutServer(pid: number, root: string): Promise<boolean> {
   return result?.status === 0 && result.stdout.split("\n").includes(`n${cwd}`);
 }
 
-// This checkout's development server, if it is running. A stale lock can name a
-// PID that now belongs to another process.
 async function runningDevelopmentServer(
   root: string,
 ): Promise<DevelopmentServer | undefined> {
@@ -93,7 +88,6 @@ async function runningDevelopmentServer(
   return undefined;
 }
 
-// Signal 0 only checks that the server is still there.
 function signalServer(
   pid: number,
   signal: NodeJS.Signals | 0,

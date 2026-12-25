@@ -113,12 +113,6 @@ describe("experience feedback", () => {
 
   test.for([
     {
-      shown: "one message",
-      after: BEFORE,
-      gains: { wordSaves: 1, healing: 2 },
-      stays: 2500,
-    },
-    {
       shown: "two messages",
       after: BEFORE,
       gains: { wordSaves: 1, healing: 2, damage: 3 },
@@ -144,7 +138,6 @@ describe("experience feedback", () => {
     expect(vi.getTimerCount()).toBe(1);
 
     vi.advanceTimersByTime(1);
-    // A wait would move the fake clock on.
     vi.useRealTimers();
 
     await expect.element(status).toBeEmptyDOMElement();

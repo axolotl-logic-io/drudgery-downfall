@@ -1,6 +1,3 @@
-// Marking a recurring task done for a day, week or month in Home's streak
-// table, against the test database.
-
 import { describe, expect, test } from "vitest";
 import { readExperience } from "#tests/runners/vitest/server/shared/experience-test-kit.ts";
 import {
@@ -37,14 +34,10 @@ import { changeGrimoireStatus } from "@/server/features/grimoires/grimoire-write
 import { markTaskPeriod } from "@/server/features/streaks/streak-writes.ts";
 import { addDays, localDate } from "@/util/shared/local-date.ts";
 
-// Above what the database keeps for a task's number.
 const HUGE_NUMBER = 3_000_000_000;
-// Days after a week's Monday.
 const THURSDAY = 3;
 const SUNDAY = 6;
 
-// Marks Stretch, unless another task's number is given, as the grimoire's owner
-// at the instant now, NOW unless given.
 async function mark(
   { owner, grimoire, stretch }: Morning,
   change: Omit<MarkChange, "number"> & Partial<MarkChange>,
@@ -77,7 +70,6 @@ describe("marking days in Home's streaks", () => {
     await expect(
       mark(morning, { date: earlier, done: true }),
     ).resolves.toStrictEqual({ kind: "saved" });
-    // Marking it again adds no other check-off.
     await expect(
       mark(morning, { date: earlier, done: true }),
     ).resolves.toStrictEqual({ kind: "saved" });
@@ -144,7 +136,6 @@ describe("marking days in Home's streaks", () => {
       checkOffDates(owner, grimoire, number, now),
     ).resolves.toStrictEqual([today]);
 
-    // A page that has not seen the check-off yet asks for it again.
     await expect(markTaskPeriodAction(square)).resolves.toStrictEqual({
       kind: "saved",
     });
@@ -188,7 +179,6 @@ describe("marking days in Home's streaks", () => {
   test("a date before the task was added can be marked", async () => {
     const morning = await morningTasks();
     const { owner, grimoire, stretch } = morning;
-    // Added today.
     await addedAt(grimoire, NOW);
     const earlier = addDays(localDate(NOW, "UTC"), -2);
 
@@ -235,7 +225,6 @@ describe("marking days in Home's streaks", () => {
       kind: "missing",
     });
 
-    // Home shows only Active grimoires, so the grimoire comes back to be read.
     await changeGrimoireStatus(owner.id, grimoire.id, "active");
 
     await expect(
@@ -249,7 +238,6 @@ describe("marking weeks in Home's streaks", () => {
     const morning = await morningTasks("weekly");
     const { owner, grimoire, stretch } = morning;
     await addedAt(grimoire, STREAKS_ADDED);
-    // Thursday 12 March 2026.
     const now = new Date(NOW.getTime() + 2 * MS_PER_DAY);
     const { number } = taskIdentity(stretch);
     await checkOffAt(owner, grimoire, taskIdentity(stretch), {
@@ -259,7 +247,6 @@ describe("marking weeks in Home's streaks", () => {
     const today = localDate(now, "UTC");
     const lastWeek = addPeriods(today, "weekly", -1);
 
-    // Any date in the week marks it, at its Monday.
     await expect(
       mark(morning, { date: addDays(lastWeek, THURSDAY), done: true }, now),
     ).resolves.toStrictEqual({ kind: "saved" });

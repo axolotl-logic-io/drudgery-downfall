@@ -1,5 +1,3 @@
-// After each browser test and story, narrows the page to a phone's width and
-// fails the test if what it left on the page scrolls sideways.
 import { afterEach } from "vitest";
 import { setViewport } from "#tests/runners/vitest/browser/shared/stable/browser.ts";
 import {
@@ -8,7 +6,6 @@ import {
 } from "#tests/shared/sideways-scroll-test-kit.ts";
 
 afterEach(async ({ task }) => {
-  // A failed test's page says nothing more.
   if (task.result?.state === "fail") {
     return;
   }

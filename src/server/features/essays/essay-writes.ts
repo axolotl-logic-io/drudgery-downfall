@@ -71,7 +71,6 @@ function moveNode(
   };
 }
 
-// Removing a node hides its branch, and Undo brings the branch back.
 function removeOrRestore(
   write: EssayWrite,
   rows: readonly StoredNode[],
@@ -170,23 +169,16 @@ async function changeOutline(
     (write, { rows }) => changeWithin(write, rows, change),
   );
   if (result.kind !== "saved") {
-    // The page the change came from is out of date, so the user's own reads
-    // expire to show the outline as it is now.
     expireReads({ accounts: [user] });
   }
   return result;
 }
 
-// Removes the essay with its outline, notes and word history. "missing" when
-// it is gone, or not open to the user.
 async function removeEssay(
   user: UserId,
   address: EssayAddress,
 ): Promise<"removed" | "missing"> {
   const removed = await writeTransaction("removeEssay", async (tx) => {
-    // The locks come in the order that every other write takes them, so a
-    // removal waits for a change to the grimoire or the essay to finish, and
-    // the two never wait for each other.
     const locked = await lockPassage(tx, user, {
       grimoireId: address.grimoireId,
       passageId: address.essayId,
@@ -201,8 +193,6 @@ async function removeEssay(
       .returning({ id: passages.id });
   });
   if (removed.length === 0) {
-    // The page still shows an essay that is gone already, so the user's own
-    // reads expire.
     expireReads({ accounts: [user] });
     return "missing";
   }

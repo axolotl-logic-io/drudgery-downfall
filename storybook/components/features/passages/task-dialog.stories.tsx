@@ -3,7 +3,6 @@ import preview from "#.storybook/preview.tsx";
 import { TASK_PASSAGE_TASKS, TASKS } from "#storybook/shared/passages.ts";
 import { TaskDialog } from "@/components/features/passages/task-dialog.tsx";
 
-// The dialog that writes a task into a passage.
 const meta = preview.meta({
   component: TaskDialog,
   args: {

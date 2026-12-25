@@ -43,8 +43,6 @@ import { activeTimer } from "@/util/features/timer/sprints.ts";
 
 const TIMER_RESPONSE = z.object({ account: USER_ID, timer: CURRENT_TIMER });
 
-// Plays the account's timer in one of the site's open tabs. A tab that shows
-// another account's timer plays that one, and leaves this one to the others.
 function TimerSounds({ schedule }: { readonly schedule: TimerSchedule }): null {
   const time = useTimerNow(schedule);
   const isSoundTab = useIsSoundTab(!useHasSoloTimer());
@@ -93,7 +91,6 @@ function CurrentTimerProvider({
         TIMER_COPY.startFailed,
       );
       if (result.kind === "problem") {
-        // The current timer keeps running.
         notify(result.text, { error: true });
         return;
       }
@@ -102,8 +99,6 @@ function CurrentTimerProvider({
     [account, accept, notify],
   );
 
-  // At the same revision, keep the timer that is already shown, so its sprint
-  // words stay.
   const timer = received.revision >= initial.revision ? received : initial;
   const { revision, history } = timer;
   const stop = useCallback(async (): Promise<void> => {

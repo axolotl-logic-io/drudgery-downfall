@@ -1,13 +1,3 @@
-// The settings the server and Playwright suites run with. Their configs
-// (vitest.config.mts, playwright.config.ts) apply them over the
-// inherited environment, so no settings file is needed and a shell's
-// DATABASE_URL or a real email setting never reaches a test.
-//
-// Each suite has a database of its own (scripts/db/database-names.ts), so
-// the two run at once. Each run's outbox stays outside runner-managed output.
-// Both talk to the run's fake Zotero (tests/shared/zotero/fake-zotero.ts) as
-// the client it knows.
-
 import process from "node:process";
 import { localDatabase } from "#scripts/db/database-names.ts";
 import {
@@ -28,7 +18,6 @@ type SuiteEnvironment = Record<
   string
 >;
 
-// Signs the tests' session cookies only; nothing outside a test trusts it.
 const TEST_SESSION_SECRET = "test-only-session-secret-not-for-any-real-site";
 
 function suiteEnvironment(
@@ -47,14 +36,10 @@ function suiteEnvironment(
   };
 }
 
-// Applies suite's settings to this process, and so to the processes it
-// starts, such as Playwright's workers and web server.
 function applySuiteEnvironment(suite: Suite, runId: string): void {
   updateProcessEnvironment(suiteEnvironment(suite, runId));
 }
 
-// Playwright reloads the config in forked workers. They write to the
-// runner's directory, while a new runner always claims a new directory.
 function playwrightRunId(): string {
   const inherited = processSetting("runId");
   if (process.send !== undefined && inherited?.startsWith(`${process.ppid}-`)) {
@@ -65,14 +50,11 @@ function playwrightRunId(): string {
   return id;
 }
 
-// Playwright receives the address from the listening server after loading
-// its config. Only the workers, which reload it, need the address.
 function playwrightSiteOrigin(): string | undefined {
   const origin = processSetting("playwrightOrigin");
   return origin;
 }
 
-// The public certificate captured from the site's output.
 function playwrightCertificatePath(): string {
   const certificatePath = processSetting("nodeExtraCaCerts");
   if (certificatePath === undefined) {
@@ -81,8 +63,6 @@ function playwrightCertificatePath(): string {
   return certificatePath;
 }
 
-// Throws unless this process has one suite's settings, so no test runs
-// against the development database or sends real email.
 function checkSuiteEnvironment(): void {
   const databaseUrl = processSetting("databaseUrl");
   const emailTransport = processSetting("emailTransport");

@@ -18,8 +18,6 @@ const meta = preview.meta({
   args: { mark: "unchecked" },
 });
 
-export const Unchecked = meta.story({});
-
 export const Checked = meta.story({
   args: { mark: "checked", children: <Icon name="check" /> },
 });

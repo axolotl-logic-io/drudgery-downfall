@@ -63,7 +63,6 @@ function SectionHeading({
   );
 }
 
-// The sheet that picks a citation's reference or edits the citation.
 function CitationDialog({
   editor,
   collections,
@@ -104,7 +103,6 @@ function CitationDialog({
   );
 }
 
-// Why the last save or join failed, or that a refresh found the paragraph gone.
 function ParagraphProblem({
   problem,
   removed,
@@ -134,7 +132,6 @@ function ParagraphEditor({
   readonly title: string;
   readonly target: ParagraphTarget;
   readonly view: ParagraphEditorView;
-  // The essay no longer has the paragraph, or the place for a new one.
   readonly removed?: boolean;
 }): JSX.Element {
   const show = useNotification();

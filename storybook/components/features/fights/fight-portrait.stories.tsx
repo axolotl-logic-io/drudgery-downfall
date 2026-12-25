@@ -5,7 +5,6 @@ import { Button } from "@/components/base/button.tsx";
 import { FightPortrait } from "@/components/features/fights/fight-portrait.tsx";
 import { FIGHTS_COPY } from "@/copy/features/fights/fights.ts";
 
-// A card's height, which a portrait beside a stat sheet takes.
 function cardFrame(Story: ComponentType): JSX.Element {
   return (
     <div className="flex min-h-48">
@@ -22,7 +21,6 @@ function fleeButton(isFleeing: boolean): JSX.Element {
   );
 }
 
-// A monster's drawing, as each fight card sets it.
 const meta = preview.meta({
   component: FightPortrait,
   args: { monster: GLUTTON, variant: "sheet" },

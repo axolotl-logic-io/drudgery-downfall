@@ -32,8 +32,6 @@ const MABEL: SignUpDetails = {
   timeZone: "UTC",
 };
 
-// Continues from the link with details, as the link page's form does, and
-// answers what came of it.
 async function confirm(
   token: string,
   details: SignUpDetails = MABEL,

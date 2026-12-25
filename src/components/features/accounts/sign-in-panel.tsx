@@ -6,9 +6,6 @@ import { Stack } from "@/components/base/stack.tsx";
 import { Heading } from "@/components/base/typography.tsx";
 import { SITE_COPY } from "@/copy/shared/site.ts";
 
-// The frame of the pages a signed-out visitor sees: the sign-in page, the
-// sign-up page and the page a sign-in link opens. A narrow panel in the
-// middle of the page, under the site's name and the page's intro.
 function SignInPanel({
   intro,
   children,

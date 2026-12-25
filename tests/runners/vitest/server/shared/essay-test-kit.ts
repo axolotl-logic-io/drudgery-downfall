@@ -1,5 +1,3 @@
-// Essays for server tests, what they hold, and the lock that holds up their
-// writes.
 import { eq } from "drizzle-orm";
 import { requireTestCondition } from "#tests/shared/condition-test-kit.ts";
 import { sharedGrimoire } from "#tests/shared/stored-members-test-kit.ts";
@@ -32,7 +30,6 @@ async function testEssay(
   return { grimoireId, essayId: essay.id };
 }
 
-// Adds a section at the end of the essay, and answers its id.
 async function addSection(
   user: UserId,
   address: EssayAddress,
@@ -59,8 +56,6 @@ function savedParagraph(result: ParagraphResult): ParagraphView {
   return result.current;
 }
 
-// An essay whose one paragraph is text, in a grimoire that its owner shares
-// with member.
 async function sharedEssay(
   text: string,
   at = new Date(),
@@ -83,7 +78,6 @@ async function sharedEssay(
   return { owner, member, address, first };
 }
 
-// The words that the essay's saves, removals and restorations add up to.
 async function countedWords({ essayId }: EssayAddress): Promise<number> {
   const changes = await getDb()
     .select()
@@ -107,8 +101,6 @@ function lockEssay(
     .execute();
 }
 
-// Runs the writes while another transaction holds the essay, so each waits
-// for the one before it. Answers their results.
 async function writeInTurn(
   address: EssayAddress,
   ...writes: readonly (() => Promise<unknown>)[]

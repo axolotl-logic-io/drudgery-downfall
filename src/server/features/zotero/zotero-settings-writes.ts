@@ -1,6 +1,3 @@
-// The settings of a Zotero List passage, which are its owner's: its name and
-// whether its references show checkmarks.
-
 import { and, eq, sql } from "drizzle-orm";
 import type { PassageNameConflict } from "@/domain/features/passages/passage.ts";
 import type { UserId } from "@/domain/shared/ids.ts";
@@ -20,9 +17,6 @@ import { passages } from "@/server/shared/db/tables/passages.ts";
 import { zoteroPassages } from "@/server/shared/db/tables/zotero.ts";
 import { writeTransaction } from "@/server/shared/db/write-transaction.ts";
 
-// Saves the owner's passage name and whether the passage is checkable. A name
-// other than the collection's stops the passage following the collection's
-// renames. A passage that stops being checkable keeps its checkmarks, unseen.
 async function saveZoteroPassageSettings(
   owner: UserId,
   address: PassageAddress,
@@ -74,8 +68,6 @@ async function saveZoteroPassageSettings(
       return "saved";
     },
   );
-  // When the passage is missing, the owner's reads stay, because the settings
-  // form still holds what they typed.
   if (outcome === "saved") {
     expireReads({ grimoires: [grimoireId] });
   }

@@ -62,13 +62,11 @@ function field(number: number): HTMLInputElement {
   return input;
 }
 
-// Where the caret or the selection of a part starts and ends.
 function selection(number: number): (number | null)[] {
   const { selectionStart, selectionEnd } = field(number);
   return [selectionStart, selectionEnd];
 }
 
-// Lines of text, from "Line 1".
 function lines(count: number): string {
   return Array.from({ length: count }, (_, index) => `Line ${index + 1}`).join(
     "\n",
@@ -185,7 +183,6 @@ describe("the Split dialog", () => {
         "1 pasted line wasn’t added. You can split a task into at most 20 tasks.",
       );
 
-    // Only the first line fits now, in the part itself.
     field(2).setSelectionRange(0, 0);
     pasteText(part(2), lines(3));
 
@@ -229,7 +226,6 @@ describe("the Split dialog", () => {
       .getByRole(...named("button", PASSAGES_COPY.split.submit(2)))
       .click();
     await split.called;
-    // The refusal redraws the page without the task.
     await view.rerender(passage([]));
     split.answer({
       kind: "problem",

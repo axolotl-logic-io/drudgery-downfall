@@ -1,7 +1,3 @@
-// The reads that the cache keeps (src/server/shared/db/read-cache.ts). A change
-// one person makes expires what everyone else the grimoire is open to has kept
-// of it, so each sees the change on their next render.
-
 import { sql } from "drizzle-orm";
 import { describe, expect, test } from "vitest";
 import { readExperience } from "#tests/runners/vitest/server/shared/experience-test-kit.ts";
@@ -46,7 +42,6 @@ import { secondsToMidnight } from "@/server/shared/db/grimoire-read-cache.ts";
 
 const GRIMOIRES_OVER_TAG_LIMIT = 128;
 
-// The Tasks passage of the grimoire, as user reads it.
 async function tasksPassageOf(
   user: UserId,
   grimoire: Grimoire,
@@ -54,7 +49,6 @@ async function tasksPassageOf(
   return (await startingPassages(user, grimoire.id)).tasks.id;
 }
 
-// Whether the lifetime ends within a day, as one kept to midnight does.
 function doesEndWithinDay(profile: CacheLifeProfile): boolean {
   if (typeof profile !== "object") {
     return false;
@@ -248,9 +242,7 @@ describe("a shared grimoire's kept reads", () => {
   });
 
   test.for([
-    // The clocks go forward, so the day is 23 hours long.
     ["2027-03-14T05:30:00Z", "22:30:00"],
-    // The clocks go back, so the day is 25 hours long.
     ["2027-11-07T04:30:00Z", "24:30:00"],
     ["2027-06-01T04:30:00Z", "23:30:00"],
   ] as const)(

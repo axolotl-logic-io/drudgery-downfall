@@ -26,9 +26,6 @@ import { useTimerDurationFields } from "@/hooks/features/timer/use-timer-duratio
 import { useIsWideScreen } from "@/hooks/shared/use-wide-screen.ts";
 import { sharedTimerPath } from "@/util/features/timer/shared-timer-path.ts";
 
-// Work and break lengths, a button that starts a schedule of them now, and
-// one that stops the running schedule. A button is busy until its change
-// settles, and the other one waits for it.
 function TimerSettings({
   onStart,
   onStop,
@@ -76,8 +73,6 @@ function TimerSettings({
   );
 }
 
-// The Timer panel's contents: the current timer, its controls, and, for a
-// signed-in user, an OBS URL and a link to copy that follow it.
 function PanelTimer({
   grimoireId,
 }: {
@@ -86,7 +81,6 @@ function PanelTimer({
   const timer = useAccountTimer();
   const schedule = usePanelSchedule();
   const pathname = usePathname();
-  // On a narrow screen, the panel covers the page and is the one to announce.
   const isBesidePage = useIsWideScreen();
   const isOnTimerPage =
     pathname === TIMER_PATH ||

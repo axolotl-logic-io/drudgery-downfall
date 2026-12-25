@@ -1,5 +1,4 @@
-// The checks and steps of `mise run setup`. Node
-// built-ins only: setup runs them before npm ci.
+// Runs before npm ci.
 
 import { spawnSync } from "node:child_process";
 import process from "node:process";
@@ -12,13 +11,9 @@ type StepOutcome = "succeeded" | "failed";
 
 interface CommandOptions {
   readonly timeout?: number;
-  // Shows the command's output, for one that prints no credentials.
   readonly show?: boolean;
 }
 
-// Runs the command to its end, and says so if it was stopped at its time limit.
-// Its output is hidden unless shown, since a tool's output may hold connection
-// credentials.
 function runCommand(
   program: string,
   args: readonly string[],
@@ -57,7 +52,6 @@ function checkNodeVersion(): StepOutcome {
   return "failed";
 }
 
-// The tools every task needs, each with what to do when it's missing.
 function prerequisites(): [StepOutcome, string][] {
   return [
     [checkNodeVersion(), "Node 24: run mise install."],
@@ -73,8 +67,6 @@ function prerequisites(): [StepOutcome, string][] {
   ];
 }
 
-// Prints the failure and sets the exit code; prints no error details, which
-// may hold credentials.
 function reportFailure(error: unknown): void {
   if (error instanceof Error) {
     console.error(error.message);
@@ -86,7 +78,6 @@ function reportFailure(error: unknown): void {
   process.exitCode = 1;
 }
 
-// Prints how to run the command, for arguments it doesn't take.
 function reportUsage(usage: string): void {
   console.error(`Usage: ${usage}`);
   process.exitCode = 2;

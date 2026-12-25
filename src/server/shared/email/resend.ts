@@ -1,7 +1,3 @@
-// Sending an email through Resend's HTTP API, with plain fetch. Each request
-// carries the message's idempotency key, which Resend remembers for 24
-// hours, so a repeated request sends no second email.
-
 import { z } from "zod";
 import { HTTP_STATUS } from "@/constants/shared/http-status.ts";
 import {
@@ -14,17 +10,12 @@ import {
 } from "@/server/shared/email/email-message.ts";
 
 const RESEND_EMAILS_URL = "https://api.resend.com/emails";
-// Resend refuses a request without a User-Agent.
 const USER_AGENT = "drudgery-downfall";
-// How long one request may take, its answer's body included: far longer than
-// Resend needs, and well within the time the platform lets a request run.
 const REQUEST_DEADLINE_MS = 10_000;
 
-// What Resend answers when it accepts an email, and when it refuses one.
 const SENT = z.object({ id: z.string().min(1) });
 const REFUSED = z.object({ name: z.string(), message: z.string() });
 
-// Resend's error names, by problem. Anything else is sorted by its status.
 const QUOTA_ERRORS: ReadonlySet<string> = new Set([
   "daily_quota_exceeded",
   "monthly_quota_exceeded",
@@ -44,9 +35,6 @@ const CONFIGURATION_ERRORS: ReadonlySet<string> = new Set([
   "invalid_from_address",
 ]);
 
-// What to do about Resend's refusal. A 403 `validation_error` means the
-// sending domain isn't verified, so it is a configuration problem, unlike
-// a 400 or 422 one.
 function resendProblem(status: number, name: string): EmailProblem {
   if (QUOTA_ERRORS.has(name)) {
     return "quota";
@@ -70,8 +58,6 @@ function resendProblem(status: number, name: string): EmailProblem {
   return "our-bug";
 }
 
-// The failure of a request that got no whole answer: the network failed, or
-// the deadline passed.
 function unreachable(cause: unknown): EmailError {
   return new EmailError("Resend could not be reached", {
     problem: "retryable",
@@ -79,7 +65,6 @@ function unreachable(cause: unknown): EmailError {
   });
 }
 
-// What Resend's answer holds, or null when it isn't JSON.
 async function readAnswer(response: Response): Promise<unknown> {
   try {
     return await response.json();
@@ -91,8 +76,6 @@ async function readAnswer(response: Response): Promise<unknown> {
   }
 }
 
-// The failure that Resend's refusal stands for, its message without the
-// recipient's address, which Resend may quote.
 async function refusal(
   response: Response,
   message: EmailMessage,
@@ -105,11 +88,6 @@ async function refusal(
   });
 }
 
-// Sends the message from emailSender(), with apiKey. Throws an EmailError
-// when Resend can't be reached or takes too long, refuses the email, or
-// answers with something other than the email's id. A missing
-// EMAIL_FROM_ADDRESS throws its own "is not set" error before Resend is
-// called.
 async function sendWithResend(
   message: EmailMessage,
   apiKey: string,

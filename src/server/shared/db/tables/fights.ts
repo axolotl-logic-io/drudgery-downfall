@@ -12,8 +12,7 @@ import type { FightId } from "#src/domain/features/fights/fight.ts";
 import type { UserId } from "#src/domain/shared/ids.ts";
 import { users } from "./users.ts";
 
-// The database doesn't check which monster a fight has: reads skip a monster
-// they don't know, so one can leave the bestiary without breaking old fights.
+// The database doesn't check monster. Reads skip one they don't know.
 const fightRecords = pgTable(
   "fights",
   {
@@ -26,9 +25,6 @@ const fightRecords = pgTable(
     startedAt: timestamp("started_at", { withTimezone: true }).notNull(),
     fledAt: timestamp("fled_at", { withTimezone: true }),
     closedAt: timestamp("closed_at", { withTimezone: true }),
-    // How the fight ended (SAVED_RESULT in src/domain/features/fights/fight.ts),
-    // once a write that could change it has saved it
-    // (src/server/features/fights/fight-results.ts).
     result: jsonb("result"),
   },
   (table) => [

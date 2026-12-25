@@ -9,9 +9,6 @@ const STYLES = Object.values(
   }),
 ).join("\n");
 
-// Each group of theme tokens, the utility that takes one, and a class that the
-// utility replaces. Background sizes aren't here: Tailwind makes no utility for
-// them, and the helper knows any bg-size-(--name).
 const TOKEN_GROUPS = [
   { group: "animate", utility: "animate", replaced: "animate-none" },
   { group: "aspect", utility: "aspect", replaced: "aspect-square" },
@@ -64,7 +61,6 @@ describe("class merging", () => {
     ).toBe("text-foreground rounded-none p-0 text-sm shadow-raised");
   });
 
-  // Without tokens, the test after this one would have no cases.
   test("the stylesheets define theme tokens", () => {
     expect(TOKEN_GROUPS.flatMap(({ classes }) => classes)).not.toStrictEqual(
       [],

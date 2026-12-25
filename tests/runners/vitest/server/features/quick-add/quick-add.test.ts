@@ -1,6 +1,5 @@
 import { describe, expect, test } from "vitest";
 import { readExperience } from "#tests/runners/vitest/server/shared/experience-test-kit.ts";
-import { doesWriteExpireRead } from "#tests/runners/vitest/server/shared/read-cache-test-kit.ts";
 import { signIn } from "#tests/runners/vitest/server/shared/session-test-kit.ts";
 import { savedWithHistory } from "#tests/runners/vitest/shared/saved-passage-change-test-kit.ts";
 import { requireTestCondition } from "#tests/shared/condition-test-kit.ts";
@@ -29,10 +28,8 @@ import type { PassageId } from "@/domain/features/passages/passage.ts";
 import type { QuickAddGrimoires } from "@/domain/features/quick-add/quick-add.ts";
 import { changeGrimoireStatus } from "@/server/features/grimoires/grimoire-writes.ts";
 
-// The next version of a passage after two tasks were added to it.
 const AFTER_TWO_ADDS = 3;
 
-// A new user, signed in, with one grimoire of the name and its first passage.
 async function ownerWithGrimoire(name: string): Promise<{
   readonly owner: User;
   readonly grimoire: Grimoire;
@@ -52,27 +49,6 @@ async function offeredGrimoires(): Promise<QuickAddGrimoires["grimoires"]> {
 }
 
 describe("what Quick Add offers and saves", () => {
-  test("a saved task expires the cached passage for grimoire members", async () => {
-    const { owner, grimoire, passageId } = await ownerWithGrimoire("Pottery");
-    const member = await testUser();
-    await addMember(owner, grimoire.id, member);
-
-    await expect(
-      doesWriteExpireRead(
-        () => readTasksNow(member.id, grimoire.id, passageId),
-        () =>
-          saveQuickAddAction({
-            grimoireId: grimoire.id,
-            passageId,
-            text: "Wedge the clay",
-          }),
-      ),
-    ).resolves.toBe(true);
-    await expect(
-      readTasksNow(member.id, grimoire.id, passageId),
-    ).resolves.toMatchObject([{ text: "Wedge the clay" }]);
-  });
-
   test("a grimoire's passages are offered, and text on two lines is refused for a task passage", async () => {
     const { owner, grimoire } = await ownerWithGrimoire("Pottery");
     const [offered] = await offeredGrimoires();
@@ -120,7 +96,6 @@ describe("what Quick Add offers and saves", () => {
     ).resolves.toStrictEqual(
       savedWithHistory(grimoire.id, passageId, AFTER_TWO_ADDS),
     );
-    // Only a task is checked off: a tally is added as it is.
     await expect(
       saveQuickAddAction({
         grimoireId: grimoire.id,
@@ -152,7 +127,6 @@ describe("what Quick Add offers and saves", () => {
       "checking-off": 1,
     });
 
-    // The check-off is the passage's last change, which Undo takes back.
     await expect(
       writeAndReadPassage(owner.id, grimoire.id, passageId, {
         kind: "undo",

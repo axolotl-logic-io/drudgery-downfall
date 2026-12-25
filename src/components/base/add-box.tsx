@@ -46,14 +46,12 @@ function AddBoxField(
   );
 }
 
-// What to write in the box.
 function AddBoxHint(
   props: Omit<ComponentProps<"p">, "className">,
 ): JSX.Element {
   return <p {...props} className="mt-4 text-sm text-muted" />;
 }
 
-// Why the box didn't take what the user wrote.
 function AddBoxError(
   props: Pick<ComponentProps<typeof Alert>, "id" | "children">,
 ): JSX.Element {

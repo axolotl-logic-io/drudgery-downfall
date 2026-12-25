@@ -4,19 +4,15 @@ import {
   settle,
 } from "#tests/shared/stable/in-page.ts";
 
-// A screen's size, in CSS px.
 interface ViewportSize {
   readonly width: number;
   readonly height: number;
 }
 
-// A laptop's screen: the tests' own, Playwright's Desktop Chrome.
 const LAPTOP_VIEWPORT: ViewportSize = { width: 1280, height: 720 };
 
-// A phone's screen.
 const PHONE_VIEWPORT: ViewportSize = { width: 390, height: 844 };
 
-// Wait for the document or, when supplied, a particular part's animations.
 async function settled(
   target?: Locator | Element | Document,
   description = "The page",
@@ -30,7 +26,6 @@ async function settled(
   }
 }
 
-// Sample a box without waiting. An absent element has no box.
 function boxOfNow(target: Element | Locator): DOMRect {
   if (target instanceof Element) {
     return target.getBoundingClientRect();
@@ -47,7 +42,6 @@ async function nextRenderingUpdate(): Promise<void> {
   await renderFrame();
 }
 
-// Pass "no-preference" to bring motion back.
 async function reduceMotion(
   reducedMotion: "reduce" | "no-preference" = "reduce",
 ): Promise<void> {
@@ -94,16 +88,12 @@ async function press(key: string): Promise<void> {
   await userEvent.keyboard(key);
 }
 
-// Replace a field's text by typing, as a user would. A maxLength cuts typed
-// text, and fill passes over it.
+// maxLength cuts typed text, but not fill's.
 async function retype(field: Locator, text: string): Promise<void> {
   await field.fill("");
   await userEvent.type(field, text);
 }
 
-// Paste text into target as a paste from the clipboard would, without
-// touching the clipboard, which tests running at once share, and with html
-// as the copy's rich text when given.
 function pasteText(target: Locator, text: string, html?: string): void {
   const types = new Map([["text/plain", text]]);
   if (html !== undefined) {
@@ -121,7 +111,6 @@ function pasteText(target: Locator, text: string, html?: string): void {
   target.element().dispatchEvent(paste);
 }
 
-// Role locators only match controls exposed to the user.
 async function shown(target: Locator): Promise<void> {
   await target.findElement();
 }

@@ -1,6 +1,3 @@
-// Content stays still: a notice takes the room of the content it replaces, and what
-// follows the held room stays put as the notice comes and goes.
-
 import type { JSX } from "react";
 import { describe, expect, test } from "vitest";
 import { page } from "vitest/browser";
@@ -21,8 +18,6 @@ const FORM_LINES: readonly string[] = [
   "Cancel",
 ];
 
-// A part of a page with a form that saving closes, its notice, and what
-// comes after them.
 function heldRoomPart(hasForm: boolean, status?: string): JSX.Element {
   let content: JSX.Element | undefined;
   if (hasForm) {

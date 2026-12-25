@@ -12,9 +12,6 @@ import { PASSAGES_COPY } from "@/copy/features/passages/passages.ts";
 import type { Passage } from "@/domain/features/passages/passage.ts";
 import type { Task } from "@/domain/features/passages/task.ts";
 
-// A list of a passage's tasks, which their handles reorder if onMove is given.
-// A pinned passage's list takes tasks from the other pinned passages through
-// its zone, so it stays on the page even while it has none.
 function TaskGroup({
   tasks,
   row,
@@ -47,8 +44,6 @@ function TaskGroup({
   );
 }
 
-// The passage page's tasks: the open ones, which can be reordered, then the
-// ones done.
 function PassageTaskGroups({
   passage: { type, name },
   contents,

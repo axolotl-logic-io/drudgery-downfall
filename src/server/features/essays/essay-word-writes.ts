@@ -23,8 +23,6 @@ interface WordChange {
 
 type ChangeKind = (typeof essayWordChanges.$inferInsert)["kind"];
 
-// The essay's words so far on a day, and its high. The day comes from the
-// receipt time, which also puts each row in its sprint.
 function dayProgress(essay: SQL, day: SQL): SQL {
   const timeZone = sql`${users.timeZone}`;
   return sql`
@@ -40,8 +38,6 @@ function dayProgress(essay: SQL, day: SQL): SQL {
   `;
 }
 
-// Gives user a Writing event for each hundred words that takes the essay
-// past its high point of the day.
 function writingEvents(
   { address: { essayId, grimoireId }, user, at }: EssayWrite,
   delta: number,
@@ -68,9 +64,6 @@ function writingEvents(
   )`;
 }
 
-// The queries that record the changes, to save under the essay lock. A split,
-// join or restored branch has many rows but only one effect on the day's high
-// point. Restoring prose changes the count without earning an event.
 function wordWrites(
   write: EssayWrite,
   kind: ChangeKind,

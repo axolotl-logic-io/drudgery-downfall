@@ -1,5 +1,3 @@
-// Reads what the test's own requests sent to the database, and says what
-// went over a limit.
 import type { APIRequestContext } from "@playwright/test";
 import {
   EMPTY_CACHE_HEADER,
@@ -26,8 +24,6 @@ interface PageLoad {
   readonly statements: readonly SentStatement[];
 }
 
-// Loads one page as if the site kept no reads. A redirect is the answer, not
-// a second page.
 async function loadWithEmptyCache(
   request: APIRequestContext,
   path: string,
@@ -46,8 +42,6 @@ async function loadWithEmptyCache(
   return { status: response.status(), statements: load.statements };
 }
 
-// What to print when a count is wrong: each statement on one line, in the
-// order sent.
 function describeStatements(
   name: string,
   limit: number,

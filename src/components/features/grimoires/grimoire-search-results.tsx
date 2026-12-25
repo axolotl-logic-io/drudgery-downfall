@@ -27,7 +27,6 @@ function countMatches(passages: readonly PassageMatch[]): number {
   return passages.reduce((count, { matches }) => count + matches.length, 0);
 }
 
-// What a search found. The page says so when that is nothing.
 function GrimoireSearchResults({
   query,
   found,

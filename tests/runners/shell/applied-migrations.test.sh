@@ -1,10 +1,4 @@
 #!/usr/bin/env bash
-# Tests for applied-migrations.sh, run by the root `mise run test:shell`:
-#
-#   bash tests/runners/shell/applied-migrations.test.sh
-#
-# Each test commits a change to a throwaway repository with two migrations and
-# checks the script's answer for that commit against its parent.
 set -euo pipefail
 
 here="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
@@ -26,7 +20,6 @@ journal() {
   printf '{"version":"7","entries":[%s]}\n' "$entries"
 }
 
-# Makes a fresh repository whose first commit has migrations 0000 and 0001.
 fresh() {
   rm -rf "$work/repo"
   mkdir -p "$work/repo/drizzle/meta"
@@ -41,8 +34,6 @@ fresh() {
   git commit -qm base
 }
 
-# Commits the working tree, runs the script on HEAD^ and HEAD, and checks its
-# exit status: 0 to pass, 1 to fail.
 expect() {
   local want="$1" name="$2" code=0
   git add -A

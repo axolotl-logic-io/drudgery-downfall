@@ -1,4 +1,3 @@
-// Which essays a query may reach, and what a write to one essay carries.
 import { and, eq } from "drizzle-orm";
 import type { EssayAddress } from "@/domain/features/essays/essay-address.ts";
 import type { GrimoireId, UserId } from "@/domain/shared/ids.ts";
@@ -13,7 +12,6 @@ interface EssayWrite {
   readonly at: Date;
 }
 
-// The grimoire's essays, when it is open to user.
 function grimoireEssayScope(
   user: UserId,
   grimoireId: GrimoireId,
@@ -25,7 +23,6 @@ function grimoireEssayScope(
   );
 }
 
-// The essay at address, when it is open to user.
 function essayScope(
   user: UserId,
   { grimoireId, essayId }: EssayAddress,

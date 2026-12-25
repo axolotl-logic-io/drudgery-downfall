@@ -17,11 +17,9 @@ import { removeEssay } from "@/server/features/essays/essay-writes.ts";
 import { saveParagraph } from "@/server/features/essays/paragraph-writes.ts";
 import { changeGrimoireStatus } from "@/server/features/grimoires/grimoire-writes.ts";
 
-// The experience the first circle ends at, where the second starts.
 const SECOND_CIRCLE_START = 5;
 const FIRST_WRITING_EVENT_WORDS = 100;
 
-// A new user's grimoire and its two starting passages.
 async function ownGrimoire(): Promise<{
   readonly owner: User;
   readonly grimoire: Grimoire;

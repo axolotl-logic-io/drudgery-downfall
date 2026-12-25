@@ -36,10 +36,8 @@ import {
   grimoireWithEveryRole,
 } from "./grimoire-roles-test-kit.ts";
 
-// The roles the grimoire is closed to.
 const OUTSIDERS = ["pending invitee", "removed member", "stranger"] as const;
 
-// Everything of the shared grimoire, as its owner reads it.
 function ownerView(shared: GrimoireRoles): Promise<unknown> {
   const { users, grimoire, tasksPassage, ideas } = shared;
   const owner = users.owner.id;
@@ -52,7 +50,6 @@ function ownerView(shared: GrimoireRoles): Promise<unknown> {
   ]);
 }
 
-// The Passage settings form for a passage of the grimoire, or a new one.
 function passageForm(shared: GrimoireRoles, passageId?: string): FormData {
   const form = formOf({
     grimoireId: shared.grimoire.id,

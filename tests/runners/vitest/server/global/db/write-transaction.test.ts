@@ -1,4 +1,3 @@
-// Which failed writes run again.
 import { sql } from "drizzle-orm";
 import { expect, test, vi } from "vitest";
 import { spyOnErrorLog } from "#tests/runners/vitest/server/shared/error-log-test-kit.ts";
@@ -8,7 +7,6 @@ import { AppError } from "@/util/shared/app-error.ts";
 
 const DEADLOCK = "40P01";
 
-// Fails the transaction as Postgres does, with the SQLSTATE code.
 async function failWith(tx: Transaction, code: string): Promise<never> {
   await tx.execute(
     sql.raw(`do $$ begin raise exception using errcode = '${code}'; end $$`),

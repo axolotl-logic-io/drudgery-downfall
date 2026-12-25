@@ -1,6 +1,3 @@
-// The grimoires a task can be added or moved to, with their passages that hold
-// tasks: the move dialogs offer the Active ones and the current one, and Quick
-// Add offers the Active ones.
 import { and, asc, desc, eq, inArray, type SQL, sql } from "drizzle-orm";
 import type { MoveGrimoire } from "@/domain/features/passages/move-choices.ts";
 import {
@@ -33,7 +30,6 @@ const MOVE_FIELDS = {
 } as const;
 
 type MoveRow = Row<typeof MOVE_FIELDS> & {
-  // Null unless the grimoire is Active or the current one.
   readonly passages: readonly ListPassage[] | null;
 };
 
@@ -41,9 +37,6 @@ interface MoveChoice extends MoveGrimoire {
   readonly passages: readonly ListPassage[];
 }
 
-// The move dialogs' choices, and every grimoire open to the user. Each of those
-// can become a choice, so a read that shows the choices is kept with all of
-// them (src/server/shared/db/read-cache.ts).
 interface MoveChoices {
   readonly choices: readonly MoveChoice[];
   readonly open: readonly GrimoireId[];
@@ -65,9 +58,6 @@ const PASSAGES: SQL<readonly ListPassage[]> = readRows(
 
 const NEWEST_FIRST = [desc(grimoires.createdAt), asc(grimoires.id)] as const;
 
-// Every grimoire open to the user, whatever its status, newest first, with the
-// passages of those that are Active or the current one. toMoveChoices gives the
-// choices.
 function movesColumn(
   user: UserId,
   current: GrimoireId,
@@ -98,7 +88,6 @@ function toMoveChoices(user: UserId, rows: readonly MoveRow[]): MoveChoices {
   };
 }
 
-// The user's Active grimoires.
 async function readActiveGrimoires(
   user: UserId,
 ): Promise<readonly MoveChoice[]> {

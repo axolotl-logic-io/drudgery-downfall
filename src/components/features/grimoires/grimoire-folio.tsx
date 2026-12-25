@@ -35,9 +35,6 @@ import {
 const PINNED_COPY: typeof GRIMOIRE_OVERVIEW_COPY.pinned =
   GRIMOIRE_OVERVIEW_COPY.pinned;
 
-// Pinned passages in their shared arrangement, stacked in reading order when
-// the page is too narrow for paired cards. A task's handle drags it within its
-// pinned passage or into another.
 function PinnedPassages({
   grimoireId,
   pinned,
@@ -51,7 +48,6 @@ function PinnedPassages({
   readonly pinned: readonly (readonly PassageSummary[])[];
   readonly moveGrimoires: readonly MoveGrimoire[];
   readonly tallies: TallyGrimoire | undefined;
-  // Whether the grimoire has any passage to pin, which the hint needs.
   readonly hasPassages: boolean;
   readonly onPin: PinChanger;
   readonly onMove: ComponentProps<typeof PinnedSection>["onMove"];
@@ -117,9 +113,6 @@ function PinnedPassages({
   );
 }
 
-// The grimoire's passages on its Overview, under its name: the pinned passages
-// in full, then a table of all the passages, with New passage under it. pins
-// are the pinned passages' saved arrangement.
 function GrimoireOverview({
   grimoireId,
   passages,
@@ -133,7 +126,6 @@ function GrimoireOverview({
   readonly pins: readonly PassagePin[];
   readonly moveGrimoires?: readonly MoveGrimoire[];
   readonly tallies: TallyGrimoire | undefined;
-  // Zotero setup in New passage, for the grimoire's owner alone.
   readonly newPassageZotero: NewPassageZotero | undefined;
 }): JSX.Element {
   function write(change: PinChange<PassageId>): Promise<ActionResult> {

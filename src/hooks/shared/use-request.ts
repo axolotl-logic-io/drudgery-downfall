@@ -3,16 +3,11 @@ import type { ActionResult } from "@/domain/shared/action-result.ts";
 import { answer } from "@/hooks/shared/answer.ts";
 import { useNotification } from "@/hooks/shared/use-notification.ts";
 
-// Sends a change, after show puts it on the page. Resolves to whether it
-// saved, after reporting why when it did not.
 type SendRequest = (
   send: () => Promise<ActionResult>,
   show?: () => void,
 ) => Promise<boolean>;
 
-// Server Actions that answer whether they saved. failed is the problem when
-// an answer gives no reason, or when none comes. A notification shows the
-// problem, unless onProblem keeps it for a form to show.
 function useRequest(
   failed: string,
   onProblem?: (problem: string | undefined) => void,

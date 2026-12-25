@@ -82,7 +82,6 @@ describe("undoing a removal", () => {
     await savedChange(kit, { kind: "remove", id: bake.id });
     await savedChange(kit, { kind: "remove", id: mix.id });
 
-    // Proof's old neighbour, Bake, is gone, so Proof goes back at the end.
     const restored = await savedChange(kit, {
       kind: "undo",
       version: removed.version,
@@ -91,7 +90,6 @@ describe("undoing a removal", () => {
     expect(restored.tasks).toMatchObject([
       { id: proof.id, text: "Proof", taskNumber: proof.taskNumber },
     ]);
-    // Mix was removed after its edit, so undoing the edit leaves it removed.
     await expect(
       kit.change({ kind: "undo", version: edited.version }),
     ).resolves.toStrictEqual({ kind: "unchanged" });

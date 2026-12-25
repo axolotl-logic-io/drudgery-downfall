@@ -1,5 +1,3 @@
-// What a grimoire's page and header read in a browser test, which has no
-// database: the grimoire and the section that is open.
 import { vi } from "vitest";
 import type { Grimoire } from "@/domain/features/grimoires/grimoire.ts";
 import type { Passage } from "@/domain/features/passages/passage.ts";
@@ -18,7 +16,6 @@ function mockGrimoirePage(
   vi.mocked(readGrimoirePage).mockResolvedValue({ grimoire, section });
 }
 
-// Has the page open an essay that is empty but for the content given.
 function mockEssayPage(
   passage: Passage,
   content: Partial<EssaySection["essay"]>,

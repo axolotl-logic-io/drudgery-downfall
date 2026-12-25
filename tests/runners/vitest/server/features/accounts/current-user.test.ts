@@ -64,8 +64,6 @@ describe("the signed-in user", () => {
     });
   });
 
-  // Without this, the page an action renders shows the user as they were
-  // before it.
   test("is read again once they save a name or a time zone", async () => {
     const user = await testUser();
     await signIn(user);
@@ -80,8 +78,6 @@ describe("the signed-in user", () => {
     ).resolves.toBe(true);
   });
 
-  // Better Auth falls back to a query each for the session and its user when
-  // it can't find the relation between them.
   test("is read with their session in one query", async () => {
     const user = await testUser();
     await signIn(user);

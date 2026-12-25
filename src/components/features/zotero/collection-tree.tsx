@@ -5,8 +5,6 @@ import { ZOTERO_COPY } from "@/copy/features/zotero/zotero.ts";
 import { formatCount } from "@/copy/shared/count.ts";
 import type { CollectionNode } from "@/domain/features/zotero/zotero-setup.ts";
 
-// The library's collections as radio buttons, each with how many works it
-// holds and each subcollection under its parent.
 function CollectionTree({
   nodes,
   chosen,

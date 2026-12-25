@@ -13,10 +13,6 @@ const BODY_CELL = "border-line-row border-b align-middle";
 const NAME =
   "inline-flex min-h-target items-center text-foreground no-underline";
 
-// One thing a pin table can pin: its glyph and, for screen readers, the
-// type the glyph names; its name, linked to href when it has a page, and
-// marks beside the name; and what it shows, under the name. A row that
-// can't be pinned has no pin.
 interface PinTableRow<Id extends string> {
   readonly id: Id;
   readonly name: string;
@@ -28,9 +24,6 @@ interface PinTableRow<Id extends string> {
   readonly pinnable?: boolean | undefined;
 }
 
-// Everything a page can pin, under its pinned cards, as a table: each
-// row's pin, which pins it after the pinned cards or unpins it, its glyph
-// and its name.
 function PinTable<Id extends string>({
   rows,
   pinned,

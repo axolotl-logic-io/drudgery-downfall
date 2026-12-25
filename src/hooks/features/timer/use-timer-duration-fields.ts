@@ -7,9 +7,6 @@ import { menuMinutes } from "@/util/features/timer/schedule.ts";
 
 type DurationField = ComponentProps<typeof NativeSelectField>;
 
-// One period's length: the presets, plus the starting length when it is not
-// one of them, so the field never shows blank. Until the user chooses, the
-// field follows the starting length.
 function useTimerLength(
   period: "work" | "break",
   label: string,

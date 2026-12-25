@@ -1,4 +1,3 @@
-// What the app makes of a failed query, and what it says about it.
 import { DrizzleQueryError } from "drizzle-orm";
 import { expect, test } from "vitest";
 import { spyOnErrorLog } from "#tests/runners/vitest/server/shared/error-log-test-kit.ts";
@@ -30,6 +29,5 @@ test("a failed query names its constraint and none of its values", async () => {
   expect(logged).toContain("users_email_unique");
   expect(logged).not.toContain(email);
   expect(failure).toBeInstanceOf(AppError);
-  // Next prints a thrown error with its causes.
   expect(failure).not.toHaveProperty("cause");
 });

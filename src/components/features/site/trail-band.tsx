@@ -6,20 +6,10 @@ import type { Breadcrumb } from "@/components/features/site/breadcrumb.ts";
 import { INITIAL_LETTER_STYLE } from "@/components/features/site/initial-letter-classes.ts";
 import { SITE_COPY } from "@/copy/shared/site.ts";
 
-// A breadcrumb that leads somewhere: every one but the current page.
 function isLink(item: Breadcrumb): item is Breadcrumb & { href: Route } {
   return item.href !== undefined;
 }
 
-// The links to the pages above the current page, small and muted, lead
-// into the current page's name, one even gap apart. Each parent's padding
-// reaches into the gaps beside it, so it stays a full-size target without
-// widening the trail. A long parent name shrinks to a target's width and
-// truncates, with its whole name available to assistive technology. Only
-// the current page shows its details and action.
-// The last item is the current page; an empty trail draws no content.
-// The current page's name is the page's only title, at the same size on
-// every page, with a rubricated first letter.
 function TrailBand({
   items,
 }: {
@@ -71,7 +61,6 @@ function TrailBand({
           </ol>
         </nav>
       )}
-      {/* page-error.tsx finds the band's heading by data-trail-heading. */}
       <h1
         className={mergeClasses(
           "min-w-0 trail-title-clamp font-(--display-weight) font-display text-section-heading leading-(--trail-heading-leading) tracking-(--display-tracking) wrap-anywhere max-sm:group-data-[has-details=true]/trail:flex-1 max-trail-compact:group-data-[has-details=true]/trail:ms-2 sm:text-page-heading-phone",

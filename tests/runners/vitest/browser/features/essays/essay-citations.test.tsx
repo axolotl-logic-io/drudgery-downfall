@@ -226,7 +226,6 @@ describe("essay citations", () => {
       .element(ownText)
       .toHaveAttribute("maxlength", `${CITATION_TEXT_MAX}`);
 
-    // A line separator passes through an input, which drops other line breaks.
     await ownText.fill("Barry\u2028112");
     await done.click();
 

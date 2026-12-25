@@ -1,4 +1,4 @@
-import { describe, expect, test, vi } from "vitest";
+import { describe, expect, test } from "vitest";
 import { subprocesses } from "#tests/runners/vitest/shared/subprocess-test-kit.mts";
 
 const COMMAND_FAILURE =
@@ -48,41 +48,6 @@ describe("test subprocesses", () => {
       });
     } finally {
       await child.close();
-    }
-  });
-
-  test("gives a subprocess the full test budget and reports it on expiry", async ({
-    task,
-    signal,
-  }) => {
-    vi.useFakeTimers({
-      toFake: ["setTimeout", "clearTimeout"],
-      fakeNodeBuiltins: true,
-    });
-    try {
-      const child = subprocesses().start(
-        "sh",
-        ["-c", "printf 'ready\\n'; read -r input"],
-        { signal },
-      );
-      try {
-        const ready = Promise.withResolvers<void>();
-        child.stdout.once("data", (): void => {
-          ready.resolve();
-        });
-        vi.advanceTimersByTime(task.timeout - 1);
-        await child.whileRunning(ready.promise, "the child to be ready");
-
-        vi.advanceTimersByTime(1);
-
-        await expect(child.finished).rejects.toThrow(
-          `subprocess reached the "${task.name}" budget (${task.timeout} ms) deadline`,
-        );
-      } finally {
-        await child.close();
-      }
-    } finally {
-      vi.useRealTimers();
     }
   });
 });

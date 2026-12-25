@@ -3,7 +3,6 @@ import { LONGEST_MINUTES } from "@/constants/features/timer/timer.ts";
 
 const INSTANT_MS = z.number().int().min(0).max(Number.MAX_SAFE_INTEGER);
 
-// A period's length: a whole number of minutes from 1 up to LONGEST_MINUTES.
 const MINUTES = z.coerce.number().int().min(1).max(LONGEST_MINUTES);
 
 const PERIOD_LENGTHS: {
@@ -14,18 +13,14 @@ const PERIOD_LENGTHS: {
 const SCHEDULE = z
   .object({
     ...PERIOD_LENGTHS,
-    // Milliseconds since the Unix epoch, a whole number from 0.
     startMs: INSTANT_MS,
   })
   .readonly();
 type TimerSchedule = z.infer<typeof SCHEDULE>;
 
-// The durations a schedule is set up with, without its start.
 const DURATIONS = z.object(PERIOD_LENGTHS).readonly();
 type TimerDurations = z.infer<typeof DURATIONS>;
 
-// Where a timer is at one instant: when its phase began, how long is left,
-// and how much has passed, from 0 up to but not including 1.
 interface TimerPhase {
   readonly kind: "work" | "break";
   readonly startMs: number;

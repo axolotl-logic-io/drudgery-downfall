@@ -1,8 +1,3 @@
-// The tallies of a grimoire's tally passages, with their totals on the last
-// TALLY_DAYS dates up to the grimoire's today
-// (src/constants/features/tallies/tallies.ts). The changes to them are in
-// src/server/features/tallies/tally-writes.ts.
-
 import { and, eq, gte, lte, type SQL, sql } from "drizzle-orm";
 import { QueryBuilder } from "drizzle-orm/pg-core";
 import { TALLY_DAYS } from "@/constants/features/tallies/tallies.ts";
@@ -18,21 +13,17 @@ import { grimoires } from "@/server/shared/db/tables/grimoires.ts";
 import { passages, tasks } from "@/server/shared/db/tables/passages.ts";
 import { tallyDays } from "@/server/shared/db/tables/tallies.ts";
 
-// A tally's total on a date, as text, so its JSON keeps every digit.
 const TALLY_DAY_FIELDS = {
   date: tallyDays.localDate,
   total: sql`${tallyDays.total}::text`.mapWith(tallyDays.total),
 } as const;
 
-// A tally's own fields. tallyColumn adds its totals.
 const TALLY_FIELDS = {
   id: tasks.id,
   passageId: tasks.passageId,
   text: tasks.text,
 } as const;
 
-// A tally's totals on the dates from first to last, and the sum of its
-// totals over every date, for a query that reads its days.
 function totalsColumns(
   first: SQL,
   last: SQL,
@@ -48,9 +39,6 @@ function totalsColumns(
   };
 }
 
-// The tallies of a query's `grimoires` row, in passage order across its tally
-// passages, with their totals on the last TALLY_DAYS dates up to today, the
-// grimoire's date. The query must join the grimoire's owner as `users`.
 function tallyColumn(user: UserId, today: SQL): SQL<readonly Tally[]> {
   const { days, sum } = totalsColumns(
     sql`${today} - ${TALLY_DAYS - 1}::int`,

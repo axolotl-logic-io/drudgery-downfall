@@ -9,7 +9,6 @@ const ORNAMENT_MASKS = {
     "h-ornament-divider w-(--orn-divider-width) before:mask-(--orn-divider) after:mask-(--orn-divider-accent)",
 };
 
-// The corner is drawn for the top left, and flipped for the others.
 const CORNERS = {
   "top-left": "start-0 top-0",
   "top-right": "end-0 top-0 -scale-x-100",

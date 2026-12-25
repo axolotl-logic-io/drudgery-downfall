@@ -3,10 +3,8 @@ import { GRIMOIRE_NAME_MAX } from "@/constants/features/grimoires/grimoires.ts";
 import { GRIMOIRE_NAME } from "@/domain/features/grimoires/grimoire-name.ts";
 
 const AT_LIMIT = "f".repeat(GRIMOIRE_NAME_MAX);
-// An emoji counts as two UTF-16 code units, as in the name field.
 const EMOJI_AT_LIMIT = "🦊".repeat(GRIMOIRE_NAME_MAX / 2);
 
-// The problem to show for a name that is refused.
 function problemOf(value: string): string | undefined {
   return GRIMOIRE_NAME.safeParse(value).error?.issues[0]?.message;
 }

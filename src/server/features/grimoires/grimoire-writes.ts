@@ -1,7 +1,3 @@
-// Grimoires, stored in Postgres. A grimoire is open to its owner and its
-// accepted members (src/server/shared/db/owner-scope.ts): every function takes
-// the acting user first and changes only grimoires open to them.
-
 import { and, eq } from "drizzle-orm";
 import type { GrimoireName } from "@/domain/features/grimoires/grimoire-name.ts";
 import type { GrimoireStatus } from "@/domain/features/grimoires/grimoire-status.ts";
@@ -26,8 +22,6 @@ import { withAppErrors } from "@/server/shared/errors/to-app-error.ts";
 const UUID_HASH =
   /^(?<first>[\da-f]{8})(?<second>[\da-f]{4}).(?<version>[\da-f]{3}).(?<variant>[\da-f]{3})(?<last>[\da-f]{12}).*$/u;
 
-// Assign the same UUIDv8 to every retry of this owner's submission so the
-// primary key prevents a retry from creating another grimoire.
 function submittedGrimoireId(owner: UserId, submissionId: string): GrimoireId {
   const hex = hexSha256(
     `start-grimoire:${owner}:${submissionId.toLowerCase()}`,
@@ -40,8 +34,6 @@ function submittedGrimoireId(owner: UserId, submissionId: string): GrimoireId {
   );
 }
 
-// Starts an empty grimoire, once per submission, and answers its id. A repeated
-// submission leaves the grimoire that it already started alone.
 async function startGrimoire(
   owner: UserId,
   name: GrimoireName,
@@ -57,14 +49,10 @@ async function startGrimoire(
       .values({ id, motivation, userId: owner, name })
       .onConflictDoNothing({ target: grimoires.id }),
   );
-  // Also for a repeated submission: the first can save the grimoire and then
-  // fail before it gets here.
   expireReads({ accounts: [owner] });
   return id;
 }
 
-// Updates a grimoire that tx has locked. It checks membership again, because a
-// removal can have held the lock before.
 async function updateLockedGrimoire(
   tx: Transaction,
   user: UserId,
@@ -82,8 +70,6 @@ async function updateLockedGrimoire(
   return "saved";
 }
 
-// The owner or a member can rename a grimoire. An unknown or inaccessible id is
-// "missing" and changes nothing.
 async function renameGrimoire(
   user: UserId,
   id: GrimoireId,
@@ -98,16 +84,12 @@ async function renameGrimoire(
       return await updateLockedGrimoire(tx, user, id, { name });
     },
   );
-  // When it is missing, the user's reads stay, because the settings dialog is
-  // open with the name they wrote, and a refresh would take it away with the
-  // page.
   if (outcome === "saved") {
     expireReads({ accounts: [user], grimoires: [id] });
   }
   return outcome;
 }
 
-// Deletes or restores an open grimoire, keeping its contents and membership.
 async function changeGrimoireStatus(
   user: UserId,
   id: GrimoireId,

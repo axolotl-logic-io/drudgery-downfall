@@ -1,6 +1,3 @@
-// A page shows its server's HTML before its scripts arrive. Hold the
-// scripts to check what the user can read or do in that window.
-
 import { expect } from "@playwright/test";
 import { test } from "#tests/runners/playwright/shared/fixtures.ts";
 import { addSession } from "#tests/runners/playwright/shared/log-in-test-kit.ts";
@@ -12,8 +9,6 @@ import { named } from "#tests/shared/stable/named.ts";
 import { GRIMOIRES_PATH } from "@/constants/shared/routes.ts";
 import { NEW_GRIMOIRE_COPY } from "@/copy/features/grimoires/grimoires.ts";
 
-// The site's scripts, but not its stylesheets, which hold the page's own
-// inline scripts back.
 const SCRIPT_CHUNK = /\/_next\/static\/chunks\/[^?]+\.js(?:\?|$)/u;
 
 test.describe("the Grimoires page while its scripts load", () => {
@@ -23,8 +18,6 @@ test.describe("the Grimoires page while its scripts load", () => {
     page,
   }) => {
     await addSession(page, account);
-    // Routing turns off the browser's cache, so the page asks for every
-    // script again. The held scripts hold the load event too.
     const releaseScripts = await holdRequests(SCRIPT_CHUNK);
     await openPage(page, GRIMOIRES_PATH, {
       waitUntil: "commit",

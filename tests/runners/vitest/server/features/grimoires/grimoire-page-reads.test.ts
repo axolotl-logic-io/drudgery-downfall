@@ -60,8 +60,6 @@ async function addTasks(
   await addTasks({ owner, grimoireId }, passage, rest);
 }
 
-// A grimoire with a passage of every kind, each holding size things, and with
-// size members and other grimoires of its owner.
 async function fullGrimoire(size: number): Promise<FullGrimoire> {
   const owner = await testUser();
   const names = numbered(size);
@@ -136,7 +134,6 @@ const VIEWS: [string, (full: FullGrimoire) => GrimoireView][] = [
   ],
 ];
 
-// How many things the page's section holds.
 function sizeOf(page: GrimoirePage | undefined): number | undefined {
   const section = page?.section;
   switch (section?.kind) {
@@ -157,7 +154,6 @@ function sizeOf(page: GrimoirePage | undefined): number | undefined {
   }
 }
 
-// Whether a read of the view is kept no longer than a day.
 async function isKeptToMidnight(
   { owner, grimoireId }: FullGrimoire,
   view: GrimoireView,

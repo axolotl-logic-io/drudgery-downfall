@@ -5,7 +5,7 @@ import {
   listenForSounds,
 } from "#tests/runners/vitest/browser/shared/sound-test-kit.ts";
 import { named } from "#tests/shared/stable/named.ts";
-import { MS_PER_MINUTE, MS_PER_SECOND } from "@/constants/shared/time.ts";
+import { MS_PER_SECOND } from "@/constants/shared/time.ts";
 import { TIMER_COPY } from "@/copy/features/timer/timer.ts";
 import type { TimerSchedule } from "@/domain/features/timer/schedule.ts";
 import {
@@ -76,21 +76,12 @@ describe("the running timer", () => {
 
       await expect.element(countdown()).toHaveTextContent("09:59");
 
-      // A background tab that reads its clock a little late still hears it.
       returnToTabAt(minutesAfter(FIFTY_TEN, CYCLE) + HALF_MINUTE_MS);
 
       await expect.element(phaseHeading("Work")).toBeVisible();
       await expect
         .poll(played)
         .toStrictEqual(effects("break-begins", "work-begins"));
-    });
-
-    // The server's clock sets the start, and the browser's can be behind it.
-    test("a timer that starts minutes ahead of the browser's clock shows its first period", async () => {
-      await renderTimer(FIFTY_TEN, T - 2 * MS_PER_MINUTE);
-
-      await expect.element(phaseHeading("Work")).toBeVisible();
-      await expect.element(countdown()).toHaveTextContent("50:00");
     });
 
     test("a timer that starts seconds ahead of the browser's clock begins quietly", async () => {

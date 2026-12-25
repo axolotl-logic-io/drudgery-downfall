@@ -1,13 +1,6 @@
-// `mise run db:migrate`: makes this checkout's development database
-// if it's missing, and gives it this checkout's migrations.
-//
-// This can erase a worktree's development data. Drizzle's migrator only adds
-// migrations newer than the last one applied. So when a worktree's database
-// has a migration that the worktree lacks or has changed, it is dropped and
-// migrated afresh. That happens after switching to a branch without another
-// branch's new migration, and after a rebase renumbers or edits one. The main
-// checkout's pb_dev is never dropped here: this stops and names db:reset.
-// `setup`, `dev` and `sign-in-link` run this first, in every checkout.
+// This can erase a worktree's data: a database with a migration that the
+// worktree lacks or changed is dropped and made afresh. pb_dev is never
+// dropped.
 import process from "node:process";
 import { ROOT } from "#scripts/repository-root.mts";
 import { developmentDatabase, type LocalDatabase } from "./database-names.ts";
@@ -19,10 +12,6 @@ import {
 } from "./local-databases.ts";
 import { migrationState } from "./migrations.ts";
 
-// Brings the database to the checkout's migrations. "reset" means that this
-// dropped a worktree's database with a different history, and its data with
-// it. "refused" means that another database has a different history and keeps
-// its data.
 async function prepareDatabase(
   database: LocalDatabase,
 ): Promise<"ready" | "reset" | "refused"> {

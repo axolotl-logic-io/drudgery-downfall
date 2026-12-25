@@ -1,6 +1,3 @@
-/* The root layouts load the theme, shared dimensions and Tailwind utilities. */
-
-/* Tailwind's entry point, split so each part sits in its cascade layer. */
 @layer theme, base, components, utilities;
 @import "tailwindcss/theme.css" layer(theme);
 @import "tailwindcss/preflight.css" layer(base);
@@ -30,14 +27,12 @@
 @import "#src/components/features/streaks/streak-table.css" layer(theme);
 @import "#src/components/features/zotero/zotero-layout.css" layer(theme);
 
-/* Keep classes used only by tests and stories out of the site's CSS. */
 @source not "../**/*.test.{ts,tsx}";
 @source not "../../storybook/**/*.stories.{ts,tsx}";
 
 @custom-variant hover-capable (@media (hover: hover));
 @layer base {
   html {
-    /* Keep controls at 44 CSS px. */
     --target-size: 2.75rem;
     --page-column-width: 64rem;
     --page-column-wide-gutter: --spacing(6);
@@ -48,7 +43,6 @@
     --keyboard-inset: 0px;
   }
 
-  /* Base UI's visually-hidden focus guards omit pointer-events: none and stay 1px x 1px, which triggers axe-core aria-hidden-focus when modal={false}. */
   [data-base-ui-focus-guard] {
     max-inline-size: 0;
     max-block-size: 0;

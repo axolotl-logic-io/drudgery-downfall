@@ -1,5 +1,3 @@
-// The tasks the user snoozed today, as a column of Home's statement
-// (src/server/features/home/home-reads.ts).
 import { and, eq, type SQL, sql } from "drizzle-orm";
 import type { InboxTaskAddress } from "@/domain/features/inbox/inbox-task.ts";
 import type { UserId } from "@/domain/shared/ids.ts";
@@ -13,7 +11,6 @@ const SNOOZE_FIELDS = {
   number: sql`${tasks.taskNumber}`.mapWith(Number),
 } as const;
 
-// A snooze counts on the date it was made, in the task's grimoire.
 function snoozesColumn(user: UserId): SQL<readonly InboxTaskAddress[]> {
   return readRows(SNOOZE_FIELDS, (select) =>
     select

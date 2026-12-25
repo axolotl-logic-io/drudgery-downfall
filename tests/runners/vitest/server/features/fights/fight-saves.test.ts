@@ -1,5 +1,3 @@
-// Saves of a finished fight beside each other, and beside the Undo of a Flee.
-
 import { eq } from "drizzle-orm";
 import { describe, expect, test } from "vitest";
 import { missedMorning } from "#tests/runners/vitest/server/shared/health-morning-test-kit.ts";

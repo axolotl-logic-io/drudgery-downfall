@@ -1,5 +1,3 @@
-// An owner's first passage, and changes to its tasks.
-
 import { requireTestCondition } from "#tests/shared/condition-test-kit.ts";
 import {
   testData,
@@ -12,8 +10,6 @@ import type { Grimoire } from "@/domain/features/grimoires/grimoire.ts";
 import type { PassageId } from "@/domain/features/passages/passage.ts";
 import type { Task } from "@/domain/features/passages/task.ts";
 
-// Change makes one change to the passage as its owner, and answers with the
-// passage after it.
 async function taskChanges(): Promise<{
   readonly owner: User;
   readonly grimoire: Grimoire;
@@ -37,7 +33,6 @@ async function taskChanges(): Promise<{
 type Changes = Awaited<ReturnType<typeof taskChanges>>;
 type Change = Parameters<Changes["change"]>[0];
 
-// Saves the change, and answers its version with the passage's tasks.
 async function savedChange(
   { change }: Pick<Changes, "change">,
   body: Change,
@@ -49,7 +44,6 @@ async function savedChange(
   return passage;
 }
 
-// A passage with Mix, Proof and Bake.
 async function threeTasks(): Promise<
   Changes & { readonly mix: Task; readonly proof: Task; readonly bake: Task }
 > {

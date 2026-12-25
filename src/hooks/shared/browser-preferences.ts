@@ -1,6 +1,5 @@
 type StorageScope = "localStorage" | "sessionStorage";
 
-// A value that storage refused, and the stored value it stands in for.
 interface RefusedWrite {
   readonly value: string;
   readonly replaces: string | null;
@@ -21,8 +20,6 @@ function parsePreferenceJson(stored: string | null): unknown {
   }
 }
 
-// Owns the string snapshot and storage failures. Callers decode their own
-// values, and can share one subscription across a family of keys.
 function createBrowserPreferences<Value>(
   decode: (stored: string | null) => Value,
   scope: StorageScope = "localStorage",
@@ -47,8 +44,6 @@ function createBrowserPreferences<Value>(
     }
   }
 
-  // A refused value lasts until the page reloads, or until another tab
-  // changes the stored one.
   function snapshot(key: string): string | null {
     const stored = readStored(key);
     const kept = refused.get(key);

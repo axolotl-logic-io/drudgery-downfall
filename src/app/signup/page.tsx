@@ -11,7 +11,6 @@ export const metadata: Metadata = {
   title: SIGNUP_COPY.title,
 };
 
-// Anyone can request email verification to create an account.
 export default function SignUpPage(): JSX.Element {
   return (
     <SignInPanel intro={SIGNUP_COPY.intro}>

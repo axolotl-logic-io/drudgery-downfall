@@ -6,7 +6,6 @@ import { GRIMOIRES } from "#storybook/shared/quick-add.ts";
 import { QuickAddForm } from "@/components/features/quick-add/quick-add-form.tsx";
 import { QUICK_ADD_COPY } from "@/copy/features/quick-add/quick-add.ts";
 
-// The option's name goes on to say what kind of passage it is.
 const WORD_COUNTS_OPTION = /^Word Counts/u;
 
 const LIFE_ID = "55555555-5555-4555-8555-555555555501";
@@ -35,7 +34,6 @@ async function add({ canvas, userEvent }: PlayContext): Promise<void> {
   );
 }
 
-// Quick Add's form: the text to add, and the passage to add it to.
 const meta = preview.meta({
   component: QuickAddForm,
   args: {
@@ -48,7 +46,6 @@ const meta = preview.meta({
 
 export const TaskPassage = meta.story({});
 
-// A tally has no check-off, so the form leaves that choice out.
 export const TallyPassage = meta.story({
   args: { grimoireId: FIELD_GUIDE_ID },
   play: async ({ canvas, userEvent }: PlayContext): Promise<void> => {

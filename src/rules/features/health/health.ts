@@ -1,7 +1,3 @@
-// Replays health and fights from their facts, and a fight whose result is saved
-// from that result alone. Missed periods replay at their original times. A late
-// check-off counts inside its period, with healing at the time it was made.
-
 import { MAX_HEALTH } from "@/data/features/health/health.ts";
 import type { EventCounts } from "@/domain/features/experience/experience.ts";
 import type {
@@ -33,7 +29,6 @@ import {
 } from "@/rules/features/health/midnight-damage.ts";
 import { replayTimeline } from "@/rules/features/health/replay-timeline.ts";
 
-// The user's work that can hit a monster in the Badlands.
 function badlandsFightWorkOf(facts: ActivityFacts): DamageKinds {
   const tasks = activeTasks(facts.tasks);
   return {
@@ -44,8 +39,6 @@ function badlandsFightWorkOf(facts: ActivityFacts): DamageKinds {
   };
 }
 
-// Healing is the amount actually restored after the cap, and a hit can deal
-// fractional damage.
 function workTotals(
   { entries, healing }: Player,
   battles: readonly Battle[],

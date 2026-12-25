@@ -27,7 +27,6 @@ function DialogSurface({
   initialFocus,
   ...content
 }: Omit<Dialog.Popup.Props, "className" | "initialFocus" | "render"> & {
-  // The control that takes focus on open, or a function that finds it.
   readonly initialFocus?:
     | RefObject<HTMLElement | null>
     | ((popup: HTMLDivElement) => boolean | HTMLElement | null | undefined)

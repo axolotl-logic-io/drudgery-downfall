@@ -27,7 +27,6 @@ import { isSameSchedule } from "@/util/features/timer/sprints.ts";
 import { timerPath } from "@/util/features/timer/timer-path.ts";
 import { addDays, localDate, startOfDate } from "@/util/shared/local-date.ts";
 
-// A day when the clocks go back an hour.
 const LONGEST_DAY_MS: number = MS_PER_DAY + MS_PER_HOUR;
 
 interface SaveDelta {
@@ -36,7 +35,6 @@ interface SaveDelta {
 }
 
 interface SprintChanges {
-  // The time zone of each grimoire read, its owner's.
   readonly timeZones: readonly string[];
   readonly hasEssays: boolean;
   readonly changes: readonly SaveDelta[];
@@ -44,10 +42,6 @@ interface SprintChanges {
 
 const GRIMOIRE_FIELDS = { id: grimoires.id, timeZone: users.timeZone } as const;
 
-// The grimoires whose essays count. This isn't OPEN_GRIMOIRES
-// (src/server/shared/db/open-grimoires.ts), which can't be narrowed to one
-// grimoire and reads the clock: the caller works out the day here, so that the
-// read stays the same, and kept, for the whole day.
 const GRIMOIRES: StatementPart<typeof GRIMOIRE_FIELDS> = statementPart(
   "sprint_grimoire",
   GRIMOIRE_FIELDS,
@@ -68,8 +62,6 @@ const CHANGE_FIELDS = {
     ),
 } as const;
 
-// The user's saves since an instant in the essays of one grimoire, or of every
-// grimoire open to them, with what else the count of sprints needs.
 async function readSprintChanges(
   user: UserId,
   grimoireId: GrimoireId | undefined,
@@ -122,7 +114,6 @@ async function readSprintChanges(
           .orderBy(essayWordChanges.at),
       ),
     })
-    // One row without columns, so the read answers even with no open grimoire.
     .from(sql`(select) as one`);
   if (read === undefined) {
     throw new Error("The sprints' saves came back empty");
@@ -138,8 +129,6 @@ async function readSprintChanges(
   };
 }
 
-// The earliest work needed may precede midnight. A break that crosses
-// midnight still displays the words of the work period just ended.
 function readFrom(
   timers: readonly FollowedTimer[],
   followed: FollowedTimer,
@@ -156,7 +145,6 @@ function readFrom(
   return Math.max(sprintStart, first?.fromMs ?? fromMs);
 }
 
-// The work period under way at an instant, on the schedule followed then.
 function sprintAt(
   timers: readonly FollowedTimer[],
   at: number,
@@ -203,7 +191,6 @@ function countSprints(
   return [...sprints.values()].sort((a, b) => a.startMs - b.startMs);
 }
 
-// The earliest instant whose saves the sprints of a day can hold.
 function firstSaveMs(
   timers: readonly FollowedTimer[],
   dayStart: number,
@@ -220,18 +207,10 @@ function firstSaveMs(
   }, dayStart);
 }
 
-// An instant no later than the start of today in any time zone. It stays the
-// same for a whole UTC day, so the saves read from it can stay cached.
 function earliestDayStart(nowMs: number): number {
   return nowMs - (nowMs % MS_PER_DAY) - LONGEST_DAY_MS;
 }
 
-// A window bounds when its schedule was followed. Each receipt belongs to its
-// window's half-open work period. The same ledger serves both scopes: a
-// grimoire's day is its owner's, and the day across grimoires is the user's
-// own.
-// The owner's time zone comes with the saves, so the read starts early
-// enough for any time zone and the exact start is applied here.
 function readSprintWords(
   user: Pick<User, "id" | "timeZone">,
   grimoireId: GrimoireId | undefined,

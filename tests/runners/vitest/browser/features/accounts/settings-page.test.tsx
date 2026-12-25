@@ -47,7 +47,6 @@ describe("the Settings page", () => {
 
     expect(played()).toStrictEqual(effects("work-begins"));
 
-    // The browser keeps the choices for the next page.
     await screen.unmount();
     await renderInSite(inPageFrame(await SettingsPage()));
 

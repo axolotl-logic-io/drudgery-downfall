@@ -1,5 +1,3 @@
-// A grimoire that isn't deleted rests once nothing has happened in it for
-// RESTING_DAYS.
 import { RESTING_DAYS } from "@/constants/features/grimoires/grimoires.ts";
 import { MS_PER_DAY, MS_PER_SECOND } from "@/constants/shared/time.ts";
 import type { GrimoireStatus } from "@/domain/features/grimoires/grimoire-status.ts";
@@ -16,8 +14,6 @@ function isResting({ status, lastActive }: Activity, now: Date): boolean {
   );
 }
 
-// Seconds until the grimoire starts to rest, or undefined when it already
-// rests or never will.
 function secondsToRest(
   { status, lastActive }: Activity,
   now: Date,

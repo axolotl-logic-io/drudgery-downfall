@@ -6,10 +6,8 @@ import { requireTestCondition } from "#tests/shared/condition-test-kit.ts";
 import { FormStatus } from "@/components/base/form-message.tsx";
 
 const SAVING = "Saving your task";
-// A visually hidden box is at most this many pixels across.
 const HIDDEN_WIDTH = 1;
 
-// The box the status draws around its live region.
 async function statusBox(): Promise<DOMRect> {
   const live = page.getByRole("status").element();
   requireTestCondition(

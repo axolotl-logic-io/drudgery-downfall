@@ -1,9 +1,3 @@
-// The session of a server test: the cookies its request carries. The setup file
-// (vitest.server-setup.ts) serves sessionCookies() as next/headers'
-// `cookies()`, so src/server/features/accounts/current-user.ts runs unmocked,
-// and requestWithSession makes a route handler's request carry the same
-// cookies. What code under test sets or deletes through `cookies()` is what
-// later reads see. Each test starts signed out, with no cookies.
 import { eq } from "drizzle-orm";
 import type { cookies as nextCookies } from "next/headers";
 import type { User } from "@/domain/features/accounts/user.ts";
@@ -79,7 +73,6 @@ function nameOf(cookie: string | { readonly name: string }): string {
 
 let session: TestCookieStore | undefined;
 
-// The server setup starts a fresh browser session for each test.
 function beginTestSession(): void {
   session = new TestCookieStore();
 }
@@ -95,18 +88,14 @@ function testSession(): TestCookieStore {
   return session;
 }
 
-// The cookie store that next/headers' `cookies()` returns in server tests.
 function sessionCookies(): Promise<TestCookieStore> {
   return Promise.resolve(testSession());
 }
 
-// Signs user in, with a new session like the one signing in starts.
 async function signIn(user: User): Promise<void> {
   testSession().set(await newSessionCookie(user.id));
 }
 
-// Gives the test a session of user's that expired long ago, in a cookie
-// signed properly. Every session of theirs expires with it.
 async function lapsed(user: User): Promise<void> {
   await signIn(user);
   await getDb()
@@ -115,13 +104,10 @@ async function lapsed(user: User): Promise<void> {
     .where(eq(sessions.userId, user.id));
 }
 
-// Deletes the test's session cookie. The session stays in the database.
 function forgetSessionCookie(): void {
   testSession().delete(SESSION_COOKIE_NAME);
 }
 
-// A request to url, as fetch would send it with init, that carries the
-// test's cookies, session included, in its Cookie header.
 function requestWithSession(url: string, init: RequestInit = {}): Request {
   const headers = new Headers(init.headers);
   const cookie = testSession().toString();

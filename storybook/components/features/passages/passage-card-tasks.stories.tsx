@@ -19,7 +19,6 @@ const ROWS: JSX.Element = (
   </ul>
 );
 
-// A pinned passage's tasks in a card on its grimoire's overview.
 const meta = preview.meta({
   component: PassageCardTasks,
   args: {
@@ -33,7 +32,5 @@ const meta = preview.meta({
     children: ROWS,
   },
 });
-
-export const Pinned = meta.story({});
 
 export const PinnedEmpty = meta.story({ args: { count: 0, children: null } });

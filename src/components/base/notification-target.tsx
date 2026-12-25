@@ -3,7 +3,6 @@
 import { type JSX, use } from "react";
 import { MountContext } from "@/components/base/notification-mount.ts";
 
-// Keep the same notification reachable when a modal makes the page inert.
 function NotificationTarget({
   className,
 }: {

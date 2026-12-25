@@ -8,9 +8,6 @@ import { TASK_ID, type Task } from "@/domain/features/passages/task.ts";
 import type { StreakTaskPassages } from "@/domain/features/streaks/streak-task-passages.ts";
 import { GRIMOIRE_ID } from "@/domain/shared/ids.ts";
 
-// Shared passage data for the stories of a passage's parts: its rows, its
-// search, and its dialogs.
-
 const TODAY = "2026-04-12";
 
 const THESIS_ID = GRIMOIRE_ID.parse("00000000-0000-4000-8000-000000000801");

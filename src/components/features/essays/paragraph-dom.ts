@@ -9,8 +9,6 @@ interface Point {
   readonly offset: number;
 }
 
-// Native edits may introduce blocks or line breaks. A terminal BR is the
-// browser's placeholder to keep the empty line editable.
 function readProse(container: ParentNode, end?: Point): string {
   let prose = "";
   let hasEarlierContent = false;
@@ -66,7 +64,6 @@ function paragraphCaret(field: HTMLElement): number {
   return readProse(field, { node: endContainer, offset: endOffset }).length;
 }
 
-// Programmatic changes render a flat sequence of text nodes and chips.
 function setCaret(field: HTMLElement, offset: number): void {
   const selection = document.getSelection();
   if (selection === null) {
@@ -93,7 +90,6 @@ function focusParagraph(field: HTMLElement, offset: number): void {
   setCaret(field, offset);
 }
 
-// The selection's place, when all of it is in the field.
 function selectedRange(field: HTMLElement): Range | undefined {
   const selection = document.getSelection();
   if (selection === null || selection.rangeCount === 0) {
@@ -132,8 +128,7 @@ function dropRange(field: HTMLDivElement, x: number, y: number): Range {
   return range;
 }
 
-// Edits go through the browser's commands, so that Undo takes them back. Each
-// one sends an input event.
+// The browser's commands let Undo take edits back.
 function selectRange(range: Range): void {
   const selection = document.getSelection();
   selection?.removeAllRanges();

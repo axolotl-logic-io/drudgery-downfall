@@ -2,7 +2,6 @@ import preview from "#.storybook/preview.tsx";
 import { Heading, TextLink } from "@/components/base/typography.tsx";
 import { SITE_COPY } from "@/copy/shared/site.ts";
 
-// Text links and headings, the shared type styles for page text.
 const meta = preview.meta({
   component: TextLink,
   args: { href: "/grimoires", children: "Open Grimoires" },

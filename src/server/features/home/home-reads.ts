@@ -1,7 +1,3 @@
-// What Home shows beyond the read that every page's header makes: the user's
-// pinned widgets, the streaks of their recurring tasks and where a new one can
-// go, their other unfinished tasks, and the tasks they snoozed. One statement
-// reads it all.
 import { eq, min, sql } from "drizzle-orm";
 import { QueryBuilder } from "drizzle-orm/pg-core";
 import type { HomePin } from "@/domain/features/home/home-pins.ts";
@@ -39,12 +35,9 @@ import { users } from "@/server/shared/db/tables/users.ts";
 import { withAppErrors } from "@/server/shared/errors/to-app-error.ts";
 
 interface Home {
-  // The user's pinned Home widgets, in order.
   readonly pins: readonly HomePin[];
   readonly streaks: readonly StreakGrimoire[];
-  // The unfinished tasks that don't repeat.
   readonly oneOffs: readonly OneOffTask[];
-  // The tasks the user snoozed today.
   readonly snoozes: readonly InboxTaskAddress[];
   readonly taskPassages: StreakTaskPassages;
 }
@@ -53,8 +46,6 @@ const OPEN_IDS = new QueryBuilder()
   .select({ id: OPEN_GRIMOIRES.columns.id })
   .from(OPEN_GRIMOIRES.table);
 
-// The seconds to the first midnight of the grimoires open to the user, or null
-// when none is.
 const SOONEST_MIDNIGHT = new QueryBuilder()
   .select({
     seconds: min(
@@ -63,9 +54,6 @@ const SOONEST_MIDNIGHT = new QueryBuilder()
   })
   .from(OPEN_GRIMOIRES.table);
 
-// Home for the user at an instant, now unless given. Kept until the first
-// midnight of an owner whose grimoire is open to them, and until a write to
-// any of those grimoires, the account, the pins or the snoozes.
 async function readHome(user: UserId, at?: Date): Promise<Home> {
   "use cache";
   return await withAppErrors("readHome", async () => {

@@ -1,5 +1,3 @@
-// Health replay through the real reads and writes.
-
 import { eq } from "drizzle-orm";
 import { describe, expect, test } from "vitest";
 import {
@@ -71,7 +69,6 @@ describe("a user's health", () => {
     const damaged = MAX_HEALTH - 2 * 2 * GLUTTON.missedRecurring;
     const { experience } = await readExperience(owner.id);
 
-    // Yesterday, and the day before it, two days late.
     await markFloss(morningGrimoire, addDays(today, -1), true);
     await markFloss(morningGrimoire, addDays(today, -2), true);
     let activity = await readActivity(owner.id, NOW);
@@ -103,8 +100,6 @@ describe("a user's health", () => {
     const { owner, grimoire } = morningGrimoire;
     const member = await testUser();
     await addMember(owner, grimoire.id, member);
-    // The member's health, like the owner's, began on the 8th, when they
-    // had already joined, so both missed tasks damaged them too.
     await healthFrom(member, HEALTH_SINCE);
     await getDb()
       .update(grimoireMembers)

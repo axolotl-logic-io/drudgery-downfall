@@ -4,16 +4,8 @@ min_version = "2026.9.4"
 node = "24"
 
 [env]
-# Tasks find the installed command-line tools, such as biome, vitest and next,
-# as npm scripts would.
 _.path = ["{{config_root}}/node_modules/.bin"]
-# package.json has no "type": Next and Playwright load the TypeScript here as
-# their own modules, and Playwright can't load it as Node's ES modules. So
-# Node warns about each script it reads as an ES module; that is expected.
 NODE_OPTIONS = "--disable-warning=MODULE_TYPELESS_PACKAGE_JSON"
-
-# A script that a task is named for is in scripts/, in a folder for the task's
-# prefix: db:up runs scripts/db/up.ts.
 
 [tasks.setup]
 description = "Install dependencies, start the database servers, migrate this checkout's development database, which empties a worktree's if its migrations differ, and install the test browsers"
@@ -22,7 +14,6 @@ run = "node scripts/setup.ts"
 [tasks.dev]
 description = "Serve the site on this checkout's development database, on PORT or port 3000; arguments go to next dev. Migrates the database first, which empties a worktree's if its migrations differ"
 depends = ["db:migrate"]
-# The exported setting wins over a DATABASE_URL in .env.local.
 run = 'DATABASE_URL="$(node scripts/db/development-url.ts)" && export DATABASE_URL && exec next dev'
 
 [tasks.sign-in-link]
@@ -63,8 +54,6 @@ run = [
 description = "React Doctor"
 run = "react-doctor --yes --no-score --no-supply-chain"
 
-# tools/react-doctor is a workspace of its own, so that biome.jsonc can allow
-# this one license there and nowhere else.
 [tasks."lint:react-doctor-license"]
 description = "Check that React Doctor is the release whose license was reviewed"
 run = "npm query --workspace @drudgery-downfall/react-doctor-tool --expect-result-count=0 ':scope > :not([name=\"react-doctor\"][version=\"0.9.23\"][license=\"SEE LICENSE IN LICENSE\"])'"
@@ -96,8 +85,6 @@ run = "npm audit --package-lock-only --audit-level=info --include=dev --include=
 description = "Fail on a high or critical advisory in what production installs, as every pull request does"
 run = "npm audit --package-lock-only --omit=dev --audit-level=high"
 
-# Writes the report outside the checkout. scc reads each commit slowly: 1,000
-# commits take several minutes.
 [tasks.code-report]
 description = "Report the repository's size, complexity, hotspots, coupling and timeline as a web page, and open it (macOS)"
 usage = 'flag "--depth <commits>" help="How many recent commits to read; 0 reads them all" default="100"'
@@ -109,10 +96,6 @@ scc --report="$report" --report-title "Drudgery's Downfall" \
   --exclude-file package-lock.json --depth "$usage_depth" .
 open "$report"
 '''
-
-# Each test task is named for the runner of the tests in tests/runners/, and
-# takes a file filter and its runner's options. `test` runs every one that
-# doesn't need a built site. mise runs a task's dependencies in parallel.
 
 [tasks.test]
 description = "Run every test that doesn't need a built site"
@@ -153,9 +136,6 @@ run = "playwright test"
 description = "Install Playwright's Chromium"
 run = "playwright install chromium"
 
-# The local databases (scripts/db/database-names.ts names them). Each checkout
-# has its own development database, and every checkout shares the test ones.
-
 [tasks."db:up"]
 description = "Start the development and test database servers"
 run = "node scripts/db/up.ts"
@@ -182,7 +162,7 @@ usage = 'flag "--drop" help="Drop the listed databases"'
 run = 'node scripts/db/cleanup.ts ${usage_drop:+--drop}'
 
 [tasks."db:generate"]
-description = "Generate a migration from the changed tables in src/server/shared/db/tables/; keep every snapshot in drizzle/meta/, because db:check compares them"
+description = "Generate a migration from the changed tables in src/server/shared/db/tables/"
 run = "drizzle-kit generate"
 
 [tasks."db:check"]
@@ -198,8 +178,6 @@ description = "Smoke-test a deployment of the site"
 usage = 'arg "[url]" help="The origin to check, such as https://drudgery.fun"'
 run = 'node scripts/release/smoke.ts ${usage_url:+"$usage_url"}'
 
-# Vercel operations. They need a personal `vercel login`. Pulled environments
-# are written outside the checkout; see scripts/ops/project.sh.
 [tasks."ops:link"]
 description = "Link this checkout to the site's Vercel project, so the other ops tasks and the vercel CLI work without --scope"
 run = 'bash scripts/ops/link.sh'
@@ -211,14 +189,6 @@ arg "[environment]" help="production, preview or development"
 '''
 run = 'bash scripts/ops/env.sh "$usage_environment"'
 
-[tasks."ops:query"]
-description = "Run one read-only SQL statement against an environment's database, and print the rows as JSON"
-usage = '''
-arg "[environment]" help="production, preview or development"
-arg "[sql]" help="One SQL statement, quoted"
-'''
-run = 'node scripts/ops/query.ts "$usage_environment" "$usage_sql"'
-
 [tasks."ops:seal-zotero-keys"]
 description = "Seal an environment's stored Zotero keys with its ZOTERO_KEY_SECRET, and print counts"
 usage = '''
@@ -226,9 +196,3 @@ arg "[environment]" help="production, preview or development"
 flag "--count" help="Only count the keys by how they are stored, and change nothing"
 '''
 run = 'node scripts/ops/seal-zotero-keys.ts "$usage_environment" $([ "${usage_count:-}" = "true" ] && echo --count)'
-
-# Compares the workflow jobs with the checks branch protection requires on
-# main. Needs `gh auth login`; see scripts/ops/required-checks.ts.
-[tasks."ops:required-checks"]
-description = "List the CI and preview jobs that main's branch protection doesn't require, and print the commands that fix it; changes nothing"
-run = 'node scripts/ops/required-checks.ts'

@@ -14,7 +14,6 @@ import { ACCOUNT_COPY } from "@/copy/features/accounts/account.ts";
 import type { User } from "@/domain/features/accounts/user.ts";
 import { signInPath } from "@/server/features/accounts/local-path.ts";
 
-// A page in another browser, signed in as account, at address.
 async function anotherBrowser(
   newDevice: NewDevice,
   account: User,
@@ -25,7 +24,6 @@ async function anotherBrowser(
   return other;
 }
 
-// Settings at its security section, where both sign-out actions are visible.
 const SECURITY_PATH = "/settings#security";
 
 test.describe("signing out", () => {
@@ -40,7 +38,6 @@ test.describe("signing out", () => {
     await test.step("signing out shows the sign-in page", async () => {
       await click(page.getByRole(...named("button", ACCOUNT_COPY.signOut)));
 
-      // A native form redirect inherits the current section anchor.
       const signInUrl = new URL("/login", page.url());
       await expect(page).toHaveURL(
         (url: URL): boolean =>

@@ -7,21 +7,16 @@ import type {
 } from "@/domain/features/timer/schedule.ts";
 import { timerPath } from "@/util/features/timer/timer-path.ts";
 
-// How late the timer may notice a period's start and still play its sound.
 // A background tab may read its clock only once a minute.
 const LATE_LIMIT_MS: number = MS_PER_MINUTE;
 
 interface Shown {
   readonly schedule: string;
-  // When the latest period shown began.
   readonly periodStart: number;
 }
 
-// The timers on the page that follow each schedule. The Timer page and the
-// Timer panel can show the same one, and only the first of them plays.
 const followers = new Map<string, Set<RefObject<Shown | undefined>>>();
 
-// The timers on the page that silence every other one.
 const soloists = new Set<RefObject<Shown | undefined>>();
 const soloListeners = new Set<() => void>();
 
@@ -46,17 +41,10 @@ function hasSoloistOnServer(): boolean {
   return false;
 }
 
-// Whether a solo timer shows on the page.
 function useHasSoloTimer(): boolean {
   return useSyncExternalStore(subscribeSolo, hasSoloist, hasSoloistOnServer);
 }
 
-// Plays the timer's sound as a period begins: when the timer first shows a
-// later period than the one before, at most a minute after it began. The
-// first time a schedule shows plays nothing, and neither does coming back to
-// a period that began longer ago, so missed periods are never replayed. While
-// a solo timer shows, no other timer plays. A silent timer keeps track of its
-// periods and plays nothing.
 function useTimerSounds(
   schedule: TimerSchedule,
   nowMs: number | undefined,

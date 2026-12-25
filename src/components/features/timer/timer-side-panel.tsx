@@ -7,7 +7,6 @@ import { TIMER_COPY } from "@/copy/features/timer/timer.ts";
 import { usePanelLayout } from "@/hooks/features/site/use-panel-layout.ts";
 import { useIsWideScreen } from "@/hooks/shared/use-wide-screen.ts";
 
-// The Timer panel at the header's right, with the timer's controls.
 function TimerSidePanel(): JSX.Element {
   const dialogRef = useRef<HTMLDialogElement>(null);
   const wide = useIsWideScreen();

@@ -1,5 +1,3 @@
-// Paragraph saves that wait while a citation, or who may write, changes.
-// Neither the save nor its answer may use what it read before the wait.
 import { eq, sql } from "drizzle-orm";
 import { describe, expect, test } from "vitest";
 import {
@@ -22,7 +20,6 @@ import {
 import { citationMarker } from "@/util/features/essays/citation-marker.ts";
 import { essayWithReferences, storedCitation } from "./citation-test-kit.ts";
 
-// A paragraph with one citation, and the citation's id.
 async function citedEssay(): Promise<
   Awaited<ReturnType<typeof sharedEssay>> & { readonly citation: string }
 > {
@@ -85,7 +82,6 @@ describe("a citation that changes while a save waits", () => {
     await expect(
       writeWhileHeld(
         async (tx, startWrites) => {
-          // A sync holds the grimoire while it changes the citations.
           await lockGrimoire(tx, address.grimoireId);
           await startWrites();
           await tx
@@ -143,7 +139,6 @@ describe("a picked reference that changes while a save waits", () => {
     await expect(
       writeWhileHeld(
         async (tx, startWrites) => {
-          // A move locks the passage, and then changes many of its references.
           await tx
             .select()
             .from(zoteroPassages)

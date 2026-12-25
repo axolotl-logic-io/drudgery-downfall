@@ -26,15 +26,11 @@ const COPY: typeof ESSAY_COPY.notes = ESSAY_COPY.notes;
 
 const NOTE_ROWS = 3;
 
-// A plain-text note's field, with Save note and Cancel. When the note changed
-// since it was opened, its newer text shows below the field, and Save anyway
-// replaces that text.
 function NoteEditor({
   onSave,
   initial,
   onClose,
 }: {
-  // newer is the newer text on show, which this save replaces.
   readonly onSave: (text: string, newer?: string) => Promise<NoteAnswer>;
   readonly initial: string;
   readonly onClose: () => void;
@@ -45,8 +41,6 @@ function NoteEditor({
   const { busy: saving, request } = useRequest(COPY.failed, setProblem);
   const fieldRef = useRef<HTMLTextAreaElement>(null);
   const focusNext = useNextFocus(!saving);
-  // The field opens because someone asked to write in it, from the Add or
-  // Edit button that is now gone.
   useEffect(() => {
     fieldRef.current?.focus();
   }, []);

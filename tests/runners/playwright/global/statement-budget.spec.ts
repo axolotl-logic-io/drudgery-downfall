@@ -1,6 +1,3 @@
-// How many database statements each page and action sends through the built
-// site. The number must stay within its limit and must not depend on how much
-// an account holds.
 import { type APIRequestContext, expect } from "@playwright/test";
 import { sitePages } from "#scripts/test-env/site-pages.ts";
 import { STATEMENT_LABEL_HEADER } from "#scripts/test-env/statement-report.mts";
@@ -41,7 +38,6 @@ function requestsOf(visitor: Visitor, row: PageRow): APIRequestContext {
   return visitor.signedIn;
 }
 
-// Loads the row's page for both accounts.
 async function loadForBoth(
   row: PageRow,
   small: Visitor,
@@ -86,8 +82,7 @@ test.describe("the statement budget", () => {
     const signedOut = visitor.request;
     const small = { site: smallSite, signedIn: page.request, signedOut };
     const large = { site: largeSite, signedIn: phone.request, signedOut };
-    // One at a time, because Next shares a read between requests that ask for
-    // it together.
+    // Next shares a read between requests that ask for it together.
     const loads = await Array.fromAsync(Object.values(PAGES).flat(), (row) =>
       loadForBoth(row, small, large),
     );

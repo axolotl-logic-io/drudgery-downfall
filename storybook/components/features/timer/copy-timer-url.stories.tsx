@@ -8,8 +8,6 @@ import { sharedTimerPath } from "@/util/features/timer/shared-timer-path.ts";
 
 const ACCOUNT_ID = USER_ID.parse("00000000-0000-4000-8000-000000000831");
 
-// Copy Timer URL in the Timer panel's Share group: it copies the link to
-// the account's own timer page.
 const meta = preview.meta({
   component: CopyTimerUrl,
   parameters: { layout: "centered" },
@@ -17,23 +15,6 @@ const meta = preview.meta({
 });
 
 export const Default = meta.story({});
-
-export const Copied = meta.story({
-  beforeEach: (): (() => void) => {
-    const write = spyOn(navigator.clipboard, "writeText").mockResolvedValue(
-      undefined,
-    );
-    return (): void => {
-      write.mockRestore();
-    };
-  },
-  play: async ({ canvas, userEvent }: PlayContext): Promise<void> => {
-    await userEvent.click(
-      canvas.getByRole("button", { name: TIMER_COPY.copyTimerUrl }),
-    );
-    await within(document.body).findByText(TIMER_COPY.copied);
-  },
-});
 
 export const ClipboardRefused = meta.story({
   beforeEach: (): (() => void) => {

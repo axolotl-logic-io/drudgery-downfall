@@ -1,7 +1,3 @@
-// Reads the facts for health, experience and fights in one statement, and
-// replays them into a user's activity. One statement sees one moment of the
-// database, so the facts agree with each other.
-// src/server/features/fights/fight-writes.ts saves fights.
 import { MS_PER_SECOND } from "@/constants/shared/time.ts";
 import type { Fight } from "@/domain/features/fights/fight.ts";
 import type { ActivityReplay } from "@/domain/features/health/health.ts";
@@ -38,9 +34,6 @@ import {
 import type { Database } from "@/server/shared/db/client.ts";
 import { addDays, localDate, startOfDate } from "@/util/shared/local-date.ts";
 
-// A replay, the instant it goes to, its fights, the one holding the user's slot,
-// the grimoires the replay read, and how long until a day ends in one of their
-// time zones.
 interface ReplayRead extends ActivityReplay {
   readonly now: Date;
   readonly fights: readonly Fight[];
@@ -49,7 +42,6 @@ interface ReplayRead extends ActivityReplay {
   readonly secondsLeft: number;
 }
 
-// The user's activity at a moment, on the caller's connection.
 async function replayFrom(
   db: Pick<Database, "with">,
   user: UserId,

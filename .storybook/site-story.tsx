@@ -5,8 +5,6 @@ import { NotificationProvider } from "@/components/features/site/notification.ts
 
 const FONT_CLASSES = THEME_FONT_VARIABLES.split(" ");
 
-// Gives a story what the root layout gives every page: the theme's fonts,
-// notifications and the header's panel.
 function SiteStory({ children }: { readonly children: ReactNode }): ReactNode {
   useEffect(() => {
     document.documentElement.classList.add(...FONT_CLASSES);

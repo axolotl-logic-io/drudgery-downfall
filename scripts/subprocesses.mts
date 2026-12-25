@@ -25,13 +25,11 @@ interface CompletedSubprocessResult extends SubprocessResult {
   readonly status: number;
 }
 
-// Why a command failed, with the error behind it when there is one.
 interface SubprocessProblem extends ErrorOptions {
   readonly reason: string;
 }
 
 interface SubprocessErrorOptions extends SubprocessProblem {
-  // Whether this runner killed the command, rather than it ending by itself.
   readonly killed: boolean;
 }
 
@@ -65,9 +63,6 @@ function outputTail(output: string): string {
   );
 }
 
-// Kills the command and its descendants: shells and tools such as mise can
-// leave some holding pipes or locks. The group is "gone" if the command never
-// started or everything in it has exited.
 function killGroup(child: ChildProcess): "killed" | "gone" {
   const { pid } = child;
   if (pid === undefined) {
@@ -121,8 +116,6 @@ interface SubprocessBudget {
   readonly timeout: number;
 }
 
-// Bind the subprocess deadline to the test or task that owns it. Successful
-// waits always end on process output or exit.
 function createSubprocesses({ name, timeout }: SubprocessBudget): Subprocesses {
   const budget = `"${name}" budget (${timeout} ms)`;
 

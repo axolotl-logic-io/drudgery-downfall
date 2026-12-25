@@ -1,5 +1,3 @@
-// The statement that a search across the user's grimoires sends.
-
 import { and, eq, inArray, or, type SQL, sql } from "drizzle-orm";
 import { alias } from "drizzle-orm/pg-core";
 import { TALLY_DAYS } from "@/constants/features/tallies/tallies.ts";
@@ -41,7 +39,6 @@ import { passages, tasks } from "@/server/shared/db/tables/passages.ts";
 import { tallyDays } from "@/server/shared/db/tables/tallies.ts";
 import { users } from "@/server/shared/db/tables/users.ts";
 
-// The most passages found by name, and the most tasks found by text.
 const MAX_MATCHES = 200;
 
 const SEARCH_GRIMOIRE_FIELDS = {
@@ -62,31 +59,21 @@ interface SearchGrimoire
 }
 
 interface SearchRow {
-  // Null in the only row of a user with no open grimoire.
   readonly grimoire: SearchGrimoire | null;
   readonly passage: Passage | null;
   readonly isNamed: boolean | null;
   readonly task: Task | null;
   readonly isFound: boolean | null;
-  // A tally's totals, or null without any.
   readonly days: readonly TallyDay[] | null;
   readonly sum: string | null;
-  // The user's invitations, in the first row only.
   readonly pending: PendingRows | null;
 }
 
-// A row for each grimoire open to the user, by each of its passages that holds
-// tasks or whose name matches, by each task of a passage with a matching task.
-// The passages without a match are those that a task can move to. The rows
-// start from the reader, so a user with no open grimoire still gets one row,
-// with their invitations.
 async function readSearchRows(
   user: UserId,
   search: string,
 ): Promise<SearchRow[]> {
   const db = getDb();
-  // The search needs more of each grimoire than OPEN_GRIMOIRES holds, such as
-  // who shares it and its activity, so it has a part and a name of its own.
   const open = db.$with("searched_grimoires").as(
     db
       .select({
@@ -133,7 +120,6 @@ async function readSearchRows(
     sql`${today} - ${TALLY_DAYS - 1}::int`,
     today,
   );
-  // One row for each tally of a found passage that has a total on some date.
   const totals = db.$with("totals").as(
     db
       .select({

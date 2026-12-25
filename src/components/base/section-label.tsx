@@ -12,7 +12,6 @@ function SectionLabel({
     <Tag
       className={mergeClasses(
         "shrink-0 font-label text-sm font-semibold tracking-(--label-tracking) text-muted label-caps",
-        // A stack's gap doesn't reach a legend.
         Tag === "legend" && "mb-2",
       )}
     >

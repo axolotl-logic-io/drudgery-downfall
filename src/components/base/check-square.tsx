@@ -9,8 +9,6 @@ const MARK_STYLE = {
   untracked: "border-line bg-transparent opacity-40",
 };
 
-// The square of a task the user can check off, under their pointer (see
-// task-check.tsx).
 const TASK_HOVER =
   "group-has-[:enabled:not([aria-disabled]):hover]/task:border-primary";
 

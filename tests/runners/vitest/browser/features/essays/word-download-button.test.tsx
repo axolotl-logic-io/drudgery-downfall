@@ -1,6 +1,3 @@
-// The page makes the Word file in the browser, so the user can change what to
-// export while it is under way. These tests replace the file's generator.
-
 import { beforeEach, describe, expect, test, vi } from "vitest";
 import { page } from "vitest/browser";
 import { render } from "vitest-browser-react";
@@ -23,7 +20,6 @@ const download = page.getByRole(
   ...named("button", ESSAY_COPY.download(FILENAME)),
 );
 
-// The names of the files the page saved.
 let saved: string[] = [];
 
 async function openWord(): Promise<void> {
@@ -69,7 +65,6 @@ describe("an essay's Word download", () => {
     await stale.called;
     await page.getByRole(...named("tab", ESSAY_COPY.markdown)).click();
     stale.answer(new Blob(["stale paper"]));
-    // The next Word file is saved after the stale one would have been.
     const current = holdAction(exportWord);
     await page.getByRole(...named("tab", ESSAY_COPY.word)).click();
     await download.click();

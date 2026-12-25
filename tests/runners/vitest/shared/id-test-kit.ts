@@ -1,6 +1,3 @@
-// Domain ids for tests, which cannot write a branded id as a literal. Each
-// function makes a new random id, or the id that a given value names.
-
 import { NODE_ID, type NodeId } from "@/domain/features/essays/outline.ts";
 import {
   PASSAGE_ID,

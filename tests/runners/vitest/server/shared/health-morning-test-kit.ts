@@ -1,6 +1,3 @@
-// A morning with two daily tasks that nobody checked off, for the health and
-// Badlands fight tests, now and at fixed instants.
-
 import { eq } from "drizzle-orm";
 import { GLUTTON } from "#tests/shared/fight-view-test-kit.ts";
 import { testData } from "#tests/shared/test-database/data-test-kit.ts";
@@ -26,7 +23,6 @@ interface MissedMorning extends Morning {
   readonly floss: Task;
 }
 
-// The Morning grimoire with a second daily task, Floss.
 async function twoDailyTasks(): Promise<MissedMorning> {
   const found = await morning();
   const floss = await testData(found.owner).task(
@@ -44,7 +40,6 @@ async function healthFrom(user: User, since: Date): Promise<void> {
     .where(eq(users.id, user.id));
 }
 
-// The user's health began at the start of the day before yesterday.
 function healthFromTwoDaysAgo(user: User): Promise<void> {
   return healthFrom(
     user,
@@ -52,8 +47,6 @@ function healthFromTwoDaysAgo(user: User): Promise<void> {
   );
 }
 
-// The two tasks added weeks ago and repeating since now, with the owner's
-// health begun two days ago.
 async function missedMorning(): Promise<MissedMorning> {
   const found = await twoDailyTasks();
   await getDb()
@@ -64,9 +57,6 @@ async function missedMorning(): Promise<MissedMorning> {
   return found;
 }
 
-// The fixed-instant tests read at NOW, with the owner's health begun at the
-// start of the 8th and their tasks added weeks before, so two midnights have
-// passed with both missed.
 const HEALTH_SINCE = new Date("2026-03-08T00:00:00Z");
 const ADDED = new Date("2026-02-18T00:00:00Z");
 
@@ -77,15 +67,12 @@ async function fixedMorning(): Promise<MissedMorning> {
   return found;
 }
 
-// The same, with the owner fighting the Glutton since their health began.
 async function gluttonMorning(): Promise<MissedMorning> {
   const found = await fixedMorning();
   await seedFight(found.owner, GLUTTON.id, HEALTH_SINCE);
   return found;
 }
 
-// Checks Floss off, or unchecks it, for the day from Home's Streaks, at the
-// fixed instant NOW.
 async function markFloss(
   setup: MissedMorning,
   day: string,

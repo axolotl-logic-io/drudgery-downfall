@@ -1,16 +1,11 @@
 import type { BrowserContext, Page } from "@playwright/test";
 
-// What a document tells the runner about itself.
 type DocumentMark = "started" | "leaving";
 
 declare global {
-  // The binding watchPageProblems gives every page of its context.
   function markPageDocument(mark: DocumentMark): Promise<void>;
 }
 
-// Runs in the page, at the start of every document, before its own
-// scripts. beforeunload comes before the browser cancels the document's
-// requests.
 function markDocument(): void {
   async function tellRunner(mark: DocumentMark): Promise<void> {
     try {
@@ -25,10 +20,6 @@ function markDocument(): void {
   });
 }
 
-// Records each error page logs to its console, with where it was logged, or
-// throws uncaught, with its stack, so a failure names its source, except
-// from a document the browser is leaving, whose rejected requests the user
-// never sees.
 function watchForProblems(
   page: Page,
   problems: string[],
@@ -48,7 +39,6 @@ function watchForProblems(
   });
 }
 
-// Returns the live record of errors from every page in the context.
 async function watchPageProblems(
   context: BrowserContext,
 ): Promise<readonly string[]> {

@@ -5,8 +5,6 @@ import { HOME_COPY } from "@/copy/features/home/home.ts";
 import { grimoirePath } from "@/util/features/grimoires/grimoire-path.ts";
 import { THESIS_ID } from "./passages.ts";
 
-// The links that lead to a page of the Thesis grimoire, as the site's header
-// shows them.
 const THESIS_TRAIL: readonly Breadcrumb[] = [
   { label: HOME_COPY.heading, href: HOME_PATH },
   { label: GRIMOIRES_PAGE_COPY.name, href: GRIMOIRES_PATH },

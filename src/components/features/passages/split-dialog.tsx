@@ -21,8 +21,6 @@ import type { PassageKind } from "@/domain/features/passages/passage.ts";
 import { useOneSave } from "@/hooks/features/passages/use-one-save.ts";
 import { useSplitParts } from "@/hooks/features/passages/use-split-parts.ts";
 
-// Replaces a task with parts. It is open from the start, and the caller mounts
-// a new one for each split so a cancelled draft is discarded.
 function SplitDialog({
   kind,
   finalFocus,
@@ -30,7 +28,6 @@ function SplitDialog({
   text,
   onSplit,
 }: {
-  // The kind of the passage that holds the task.
   readonly kind: PassageKind;
   readonly finalFocus: () => boolean;
   readonly onClosed: () => void;
@@ -76,7 +73,6 @@ function SplitDialog({
       onOpenChange={setOpen}
       onClosed={onClosed}
       initialFocus={(popup: HTMLDivElement): false => {
-        // The first part takes focus, ready to write in.
         popup.querySelector<HTMLElement>("[data-part]")?.focus();
         return false;
       }}

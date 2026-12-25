@@ -30,7 +30,6 @@ function listFrame(Story: ComponentType): JSX.Element {
   );
 }
 
-// One circle's card in the Badlands: an unlocked monster, or a padlock.
 const meta = preview.meta({
   component: MonsterCard,
   args: {
@@ -64,7 +63,6 @@ export const Blocked = meta.story({
   args: { reason: FIGHTS_COPY.requiredWork(GLUTTON) },
 });
 
-// While the fight is being saved.
 export const Starting = meta.story({ args: { busy: true, starting: true } });
 
 export const Fighting = meta.story({ args: { fight: FIGHT } });

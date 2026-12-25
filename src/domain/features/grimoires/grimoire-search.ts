@@ -1,5 +1,3 @@
-// What a search across the user's grimoires finds, as the Grimoires page
-// shows it.
 import type { Grimoire } from "@/domain/features/grimoires/grimoire.ts";
 import type { MoveGrimoire } from "@/domain/features/passages/move-choices.ts";
 import type { Passage } from "@/domain/features/passages/passage.ts";
@@ -11,20 +9,15 @@ type GrimoireSearchGrimoire = Pick<
   "id" | "name" | "status" | "sharing"
 >;
 
-// A grimoire whose name matches.
 interface GrimoireNameMatch {
   readonly grimoire: GrimoireSearchGrimoire;
   readonly resting: boolean;
 }
 
-// A passage whose name matches, or with a task or tally whose text does.
 interface PassageMatch {
   readonly grimoire: GrimoireSearchGrimoire;
   readonly passage: Passage;
-  // The matching tasks. Without one, the passage matches by its name alone,
-  // and its contents, tallies and move choices are left out.
   readonly matches: readonly TaskId[];
-  // Every task of the passage, which a changed task's text is checked against.
   readonly contents: readonly Task[];
   readonly tallies: TallyGrimoire | undefined;
   readonly moveGrimoires: readonly MoveGrimoire[];
@@ -32,7 +25,6 @@ interface PassageMatch {
 
 interface GrimoireSearch {
   readonly grimoires: readonly GrimoireNameMatch[];
-  // Those whose names match, then the others.
   readonly passages: readonly PassageMatch[];
 }
 

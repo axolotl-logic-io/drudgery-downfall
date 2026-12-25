@@ -1,5 +1,3 @@
-// Moves id in order to just before target, or to the end with no target, as a
-// reorderable list's onMove does.
 function moveBefore(
   order: readonly string[],
   id: string,
@@ -13,8 +11,6 @@ function moveBefore(
   return [...rest.slice(0, at), id, ...rest.slice(at)];
 }
 
-// An onMove for a story's list: it moves the row in order and hands the new
-// order to change.
 function reorderBy(
   order: readonly string[],
   change: (next: readonly string[]) => void,
@@ -27,8 +23,6 @@ function reorderBy(
 
 type Lists = Readonly<Record<string, readonly string[]>>;
 
-// A transfer for a story's group of lists: it takes the row out of every list
-// and puts it in the list named to, before the row before.
 function transferBy(
   lists: Lists,
   change: (next: Lists) => void,
@@ -48,8 +42,6 @@ function transferBy(
   };
 }
 
-// An onMove for one list in a story's group: it moves the row within the
-// list named name.
 function reorderWithin(
   lists: Lists,
   name: string,

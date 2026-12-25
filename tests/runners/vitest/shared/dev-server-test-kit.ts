@@ -13,8 +13,6 @@ import {
 import { nextOrigin } from "./next-origin-test-kit.ts";
 import { type SubprocessResult, subprocesses } from "./subprocess-test-kit.mts";
 
-// What Next reads to start: the route tree, the config with the modules it
-// imports and loads, and the public files.
 const SITE_FILES = [
   "src",
   "public",
@@ -62,7 +60,6 @@ async function withDevelopmentServer<T>(
     const site = subprocesses().start(
       process.execPath,
       // Next can bind localhost to ::1 while the caller tries 127.0.0.1.
-      // Keep the localhost URL and let Next resolve its bind address to IPv4.
       [
         "--dns-result-order=ipv4first",
         next,

@@ -1,7 +1,3 @@
-// What Drudgery's Downfall reads in a personal Zotero library: its
-// collections, and the bibliographic items in one with their Works Cited
-// entries.
-
 import { z } from "zod";
 import type { WorksCitedEntry } from "@/domain/features/zotero/zotero.ts";
 import { entryFromBib } from "@/server/features/zotero/api/works-cited.ts";
@@ -12,9 +8,7 @@ import {
 } from "@/server/features/zotero/api/zotero-request.ts";
 import { plainText } from "@/util/features/zotero/entry-text.ts";
 
-// The Works Cited style: Zotero's name for MLA's CSL style.
 const STYLE = "modern-language-association";
-// Item types that hold no bibliographic work of their own.
 const NOT_WORKS: ReadonlySet<string> = new Set([
   "attachment",
   "annotation",
@@ -24,29 +18,20 @@ const NOT_WORKS: ReadonlySet<string> = new Set([
 interface ZoteroCollection {
   readonly key: string;
   readonly name: string;
-  // The key of the collection it is in, if any.
   readonly parent: string | undefined;
-  // How many items are directly in it, if Zotero said.
   readonly count: number | undefined;
 }
 
-// A bibliographic item directly in a collection.
 interface ZoteroItem {
   readonly key: string;
   readonly entry: WorksCitedEntry;
   readonly defaultCitationText: string | null;
-  // The item's page on zotero.org, if Zotero gave one.
   readonly href: string | undefined;
 }
 
-// A collection's name, and the bibliographic items directly in it.
 interface CollectionWithItems {
   readonly name: string;
-  // Undefined when the library hasn't changed since the items were last read.
   readonly items: readonly ZoteroItem[] | undefined;
-  // The Works Cited style and the library's version that the items come from,
-  // for the next read. Null when Zotero sent an item without its entry or its
-  // citation, which it may send next time.
   readonly itemsVersion: string | null;
 }
 
@@ -73,7 +58,6 @@ const ITEM_RESPONSE = z.object({
   data: z.object({ itemType: z.string() }),
 });
 
-// Every collection in the personal library, subcollections included.
 async function readCollections(key: ZoteroKey): Promise<ZoteroCollection[]> {
   const operation = "readCollections";
   const reading = new LibraryReading(key);
@@ -114,9 +98,6 @@ function toItem(operation: string, object: unknown): ZoteroItem | undefined {
   };
 }
 
-// The collection, whose items Zotero sends only when the library has changed
-// since earlier, the itemsVersion of the last read; missing when the collection
-// is gone. Another style changes the entries, so it reads the items again.
 async function readCollectionWithItems(
   key: ZoteroKey,
   collectionKey: string,

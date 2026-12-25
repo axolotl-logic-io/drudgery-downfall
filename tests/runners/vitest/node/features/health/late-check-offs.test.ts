@@ -11,12 +11,10 @@ import {
 import { GLUTTON } from "#tests/shared/fight-view-test-kit.ts";
 import { HEALING, MAX_HEALTH } from "@/data/features/health/health.ts";
 
-// Health before and after yesterday's damage.
 const WORN = 60;
 const WORN_AND_MISSED: number = WORN - GLUTTON.missedRecurring;
 
 describe("late check-off replay", () => {
-  // The check-offs below are made today; each counts for an earlier day.
   test("does no damage for a period checked off after it ended, however long after", () => {
     const activity = sampleActivity({
       fights: [sampleFight(SINCE)],
@@ -43,13 +41,10 @@ describe("late check-off replay", () => {
     );
   });
 
-  // A daily task, Stretch, added on the 27th and missed that day, and a user
-  // worn down to 60 by other damage.
   describe("a check-off made after its period ended", () => {
     const stretch = daily("Stretch", {
       createdAt: new Date("2026-11-27T08:00:00Z"),
     });
-    // Ten periods of an older task, missed on the 18th to the 27th, cost 40 health.
     const worn = daily("Floss", {
       watchedFrom: new Date("2026-11-18T00:00:00Z"),
     });

@@ -10,13 +10,8 @@ function isSameSchedule(a: TimerSchedule, b: TimerSchedule): boolean {
   );
 }
 
-// Two days cover today's writing in any time zone, including long days
-// when clocks go back. A replaced schedule may still be rejoined in the
-// same cycle, so its history stays for that length of time as well.
 const HISTORY_MS: number = 2 * MS_PER_DAY;
 
-// When a change made at `at` takes effect: never before the latest one, which
-// a server whose clock is ahead may have saved.
 function changeMs(timers: readonly FollowedTimer[], at: number): number {
   const latest = timers.at(-1);
   return Math.max(at, latest?.untilMs ?? latest?.fromMs ?? at);
@@ -39,7 +34,6 @@ function stopFollowedTimer(
   });
 }
 
-// The schedule that runs now: the latest one, unless it was stopped.
 function activeTimer(
   timers: readonly FollowedTimer[],
 ): TimerSchedule | undefined {

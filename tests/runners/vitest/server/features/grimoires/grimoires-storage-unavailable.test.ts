@@ -18,7 +18,6 @@ import GrimoirePage from "@/app/grimoires/[grimoireId]/page.tsx";
 import GrimoiresPage from "@/app/grimoires/page.tsx";
 import { userMessage } from "@/util/shared/app-error.ts";
 
-// The storage failure, as the error boundary reads it.
 const UNREACHABLE = {
   errorCase: "database-unreachable",
   digest: "database-unreachable",
@@ -29,8 +28,6 @@ describe("grimoires while the database is unreachable", () => {
     stubStorageDown();
   });
 
-  // Failures are logged; the tests read what each call did instead. The
-  // browser holds the session it got before the storage went down.
   beforeEach(async () => {
     spyOnErrorLog();
     (await sessionCookies()).set(await heldSessionCookie());

@@ -1,6 +1,3 @@
-// The names that a write to a passage checks inside its own statement, once it
-// holds the grimoire.
-
 import { and, eq, ne, type SQLWrapper, sql } from "drizzle-orm";
 import type {
   PassageId,
@@ -16,8 +13,6 @@ import {
 
 type NameConflict = Omit<PassageNameConflict, "kind">;
 
-// The query for the passage of the grimoire, other than except, that has the
-// name already. Its one row has a NameConflict's fields.
 function nameConflict(
   tx: Transaction,
   grimoireId: GrimoireId,

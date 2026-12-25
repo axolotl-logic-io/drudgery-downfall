@@ -1,9 +1,3 @@
-// Puts a task back as it was before a change
-// (src/server/features/passages/passage-undo.ts), unless what the change saved
-// has changed since. Each reversal is the parts of one statement
-// (saveTaskChange in src/server/features/passages/passage-inverse.ts). Its part
-// named ready or task checks the rows, so a reversal that is refused saves
-// nothing.
 import { getTableColumns, type SQL, sql } from "drizzle-orm";
 import type { PgColumn } from "drizzle-orm/pg-core";
 import {
@@ -18,12 +12,10 @@ import { placeBefore } from "@/server/features/passages/task-places.ts";
 import { CHECKED_OFF_NOW } from "@/server/shared/db/grimoire-today.ts";
 import { tasks } from "@/server/shared/db/tables/passages.ts";
 
-// The tasks columns, by the keys of SavedRow.
 const COLUMNS: readonly (readonly [string, PgColumn])[] = Object.entries(
   getTableColumns(tasks),
 );
 
-// One part of a statement for each column, separated by commas.
 function eachColumn(part: (name: string, column: PgColumn) => SQL): SQL {
   return sql.join(
     COLUMNS.map(([name, column]) => part(name, column)),
@@ -31,7 +23,6 @@ function eachColumn(part: (name: string, column: PgColumn) => SQL): SQL {
   );
 }
 
-// The saved tasks as rows, whose columns have the names of SavedRow.
 function savedRows(rows: readonly SavedRow[]): SQL {
   return sql`
     jsonb_to_recordset(${JSON.stringify(rows)}::jsonb) as saved (${eachColumn(
@@ -41,8 +32,6 @@ function savedRows(rows: readonly SavedRow[]): SQL {
   `;
 }
 
-// Whether the tasks row still has the content and task state of the
-// saved row.
 const IS_AS_SAVED: SQL = sql`(
   tasks.text = saved.text
   and tasks.passage_id = saved."passageId"
@@ -52,7 +41,6 @@ const IS_AS_SAVED: SQL = sql`(
   and tasks.cadence = saved.cadence
 )`;
 
-// The task in the change's grimoire, for a where clause on tasks.
 function isTask({ id }: SavedRow): SQL {
   return sql`(
     tasks.id = ${id}
@@ -60,8 +48,6 @@ function isTask({ id }: SavedRow): SQL {
   )`;
 }
 
-// Whether a tasks row, other than those that the reversal replaces, has the text
-// that it gives back. No row does when the change left the text as it was.
 function hasRestoredText(inverse: Inverse): SQL {
   if (inverse.kind === "remove") {
     const { id, passageId, text } = inverse.before;
@@ -81,13 +67,10 @@ function hasRestoredText(inverse: Inverse): SQL {
   return sql`false`;
 }
 
-// The condition that the text which the reversal gives back is free.
 function isTextFree(inverse: Inverse): SQL {
   return sql`not exists (select from tasks where ${hasRestoredText(inverse)})`;
 }
 
-// Puts back a task that isn't there: before the task that followed it, if that
-// is still in the passage, or at the end.
 function restoredTask(inverse: InverseOf<"remove">): SQL {
   const { before, neighbour } = inverse;
   const passageId = sql`(select passage_id from ready)`;
@@ -120,7 +103,6 @@ function restoredTask(inverse: InverseOf<"remove">): SQL {
   `;
 }
 
-// Removes a task that is still as the change saved it.
 function removedTask(after: SavedRow): SQL {
   return sql`
     task as (
@@ -132,10 +114,6 @@ function removedTask(after: SavedRow): SQL {
   `;
 }
 
-// Gives an edited task its text and cadence back, unless anyone has changed it
-// since. Two of its values can differ without a change to it: its position when
-// other tasks move, and checkedOff when its period passes. A check-off or an
-// uncheck also changes checkedOffOn.
 function unedited(inverse: InverseOf<"edit">): SQL {
   const { before, after } = inverse;
   const varying = sql`'{position,checkedOff}'::text[]`;
@@ -157,8 +135,6 @@ function unedited(inverse: InverseOf<"edit">): SQL {
   `;
 }
 
-// Gives a split task its text back and removes the parts that the split added,
-// if all of them are still as it saved them.
 function unsplit(inverse: InverseOf<"split">): SQL {
   const { before, after, added } = inverse;
   return sql`
@@ -188,7 +164,6 @@ function unsplit(inverse: InverseOf<"split">): SQL {
   `;
 }
 
-// The parts that reverse the change.
 function reversalOf(inverse: Inverse): SQL {
   switch (inverse.kind) {
     case "add":

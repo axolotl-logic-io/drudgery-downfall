@@ -1,7 +1,3 @@
-// Who an emailed link signs in, and who it doesn't: expired, altered and
-// contested links, and links opened as someone else. The ordinary paths are in
-// sign-in-links, sign-up-links and invitation-links.
-
 import { eq } from "drizzle-orm";
 import { describe, expect, test } from "vitest";
 import { afterTasksDone } from "#tests/runners/vitest/server/shared/after-test-kit.ts";
@@ -42,12 +38,10 @@ import {
 } from "@/server/shared/db/tables/grimoire-members.ts";
 import { sessions, verifications } from "@/server/shared/db/tables/sessions.ts";
 
-// What altering a token changes its start to.
 const ALTERED = "AAAAAAAA";
 const LONG_AGO = new Date(0);
 const DETAILS = { name: checkUserName("Mabel"), timeZone: "UTC" };
 
-// Continues from a link that no longer works, which signs no one in.
 async function expectRefused(token: string): Promise<void> {
   await expectRedirect(
     () => continueSignInAction(continueForm(token, "Mabel")),
@@ -62,7 +56,6 @@ function sessionsOf(user: User): Promise<{ readonly id: string }[]> {
     .where(eq(sessions.userId, user.id));
 }
 
-// The sign-in link's token, once its link has expired.
 async function expired(token: string): Promise<string> {
   await getDb()
     .update(verifications)
@@ -71,8 +64,6 @@ async function expired(token: string): Promise<string> {
   return token;
 }
 
-// The statements of a request for a sign-in link, the ones after its response
-// included.
 async function requestStatements(email: string): Promise<string[]> {
   return await statementsOf(async () => {
     await requestSignInLink({
@@ -85,7 +76,6 @@ async function requestStatements(email: string): Promise<string[]> {
   });
 }
 
-// Continues twice from the link at once, and answers both outcomes in order.
 async function continueTwice(token: string): Promise<string[]> {
   const both = await Promise.all([
     authenticateEmailedLink(token, DETAILS, new Date()),

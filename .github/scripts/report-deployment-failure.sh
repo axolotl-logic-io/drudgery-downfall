@@ -1,5 +1,4 @@
 #!/usr/bin/env bash
-# Comment on the open failure issue for this commit, or create it.
 set -euo pipefail
 
 short_sha="${GITHUB_SHA::7}"
@@ -14,9 +13,6 @@ case "${1:-}" in
 esac
 
 production_report() {
-  # A step stopped the release if it failed (a step past its own
-  # timeout-minutes counts as failed) or was cancelled (the job hit
-  # its time limit, or someone cancelled the run).
   stopped() { [ "$1" = failure ] || [ "$1" = cancelled ]; }
   verb_of() { if [ "$1" = cancelled ]; then echo "was cancelled"; else echo failed; fi; }
   if stopped "$BUILD"; then
@@ -64,7 +60,6 @@ trap 'rm -f "$body"' EXIT
   echo "Push a fix to main through a pull request, or rerun this workflow once the cause is fixed. A Vercel rollback restores the code but never the schema."
 } > "$body"
 
-# Match the full title to avoid duplicates even if someone removed the label.
 existing="$(gh issue list --state open \
   --search "\"$title\" in:title" --json number,title \
   | jq -r --arg title "$title" 'map(select(.title == $title)) | .[0].number // empty')"

@@ -26,8 +26,6 @@ import type { Cadence } from "@/domain/features/streaks/streaks.ts";
 import { useOneSave } from "@/hooks/features/passages/use-one-save.ts";
 import { useTaskText } from "@/hooks/features/passages/use-task-text.ts";
 
-// Writes a task's text and saves it through the caller. The dialog closes once
-// the text is saved, and a refusal keeps it open with the reason.
 function TaskFormDialog({
   label,
   initial = "",

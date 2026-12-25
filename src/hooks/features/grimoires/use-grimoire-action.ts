@@ -22,8 +22,6 @@ interface Outcome<Saved extends SavedAction = SavedAction> {
   readonly refused?: (() => void) | undefined;
   readonly formProblem?: ((problem: string) => void) | undefined;
   readonly report?: (feedback: Feedback<Saved>) => void;
-  // Reports a saved change even after the visit ends, for Undo in a
-  // notification that outlasts the control that made the change.
   readonly reportsLate?: boolean;
 }
 
@@ -68,9 +66,6 @@ function answered<Saved extends SavedAction>(
   return {};
 }
 
-// Feedback and local effects belong to the visit that submitted the edit. After
-// that visit ends, a notification shows the problem of an edit that failed. The
-// promise reports the server outcome even after that visit ends.
 function useGrimoireAction<Request, Saved extends SavedAction = SavedAction>(
   action: (request: Request) => Promise<ActionResult<Saved>>,
   failed: string,
@@ -91,7 +86,6 @@ function useGrimoireAction<Request, Saved extends SavedAction = SavedAction>(
     activeRef.current = { visit };
     return (): void => {
       activeRef.current = undefined;
-      // Next can hide an Activity and restore it at the same URL.
       setState((current) => {
         if (current.visit !== visit) {
           return current;
@@ -133,7 +127,6 @@ function useGrimoireAction<Request, Saved extends SavedAction = SavedAction>(
             activeVisit?.visit === visit &&
             activeRef.current === activeVisit
           ) {
-            // Enable the control before a closing dialog restores focus.
             setState((current) => {
               if (current.visit !== visit) {
                 return current;

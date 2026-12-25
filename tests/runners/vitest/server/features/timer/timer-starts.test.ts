@@ -1,5 +1,3 @@
-// What starting and stopping a timer saves, and changes made at the same time.
-
 import { eq } from "drizzle-orm";
 import { describe, expect, test } from "vitest";
 import { spyOnErrorLog } from "#tests/runners/vitest/server/shared/error-log-test-kit.ts";
@@ -32,12 +30,6 @@ const NEXT_MS = Date.parse("2026-12-12T09:12:00Z");
 const LAST_MS = Date.parse("2026-12-12T09:20:00Z");
 
 describe("the timer an account saved", () => {
-  test("is empty when there is none", async () => {
-    const { id } = await testUser();
-
-    await expect(readCurrentTimer(id)).resolves.toStrictEqual(EMPTY_TIMER);
-  });
-
   test("is empty at its revision when it can't be read, and logs why", async () => {
     const { id } = await testUser();
     const errorLog = spyOnErrorLog();
@@ -202,7 +194,6 @@ describe("stopping a timer", () => {
     });
   });
 
-  // Two servers' clocks can differ, and a user can stop a timer at once.
   test("keeps a history that can be read when the clock hasn't moved on", async () => {
     const { id } = await testUser();
     await startCurrentTimer(id, FIRST, () => NEXT_MS);

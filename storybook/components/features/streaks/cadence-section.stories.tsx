@@ -5,7 +5,6 @@ import { TODAY } from "#storybook/shared/passages.ts";
 import { STREAK_GRIMOIRES } from "#storybook/shared/streaks.ts";
 import { CadenceSection } from "@/components/features/streaks/cadence-section.tsx";
 
-// One cadence's tasks in the Recurring tasks widget.
 const meta = preview.meta({
   component: CadenceSection,
   parameters: {

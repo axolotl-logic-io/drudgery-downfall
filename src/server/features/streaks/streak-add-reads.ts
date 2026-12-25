@@ -1,5 +1,3 @@
-// Home's destinations for a recurring task, in grimoire and passage order, as
-// columns of Home's statement (src/server/features/home/home-reads.ts).
 import { and, desc, eq, type SQL, sql } from "drizzle-orm";
 import { QueryBuilder } from "drizzle-orm/pg-core";
 import type { PassageId } from "@/domain/features/passages/passage.ts";
@@ -24,7 +22,6 @@ const TASK_PASSAGE_FIELDS = {
   name: passages.name,
 } as const;
 
-// All task passages in Active grimoires open to the user.
 const TASK_PASSAGES_COLUMN: SQL<readonly StreakTaskPassage[]> = readRows(
   TASK_PASSAGE_FIELDS,
   (select) =>
@@ -44,9 +41,6 @@ const TASK_PASSAGES_COLUMN: SQL<readonly StreakTaskPassage[]> = readRows(
       ),
 );
 
-// The passage of the recurring task that the user added last, or null. The
-// adding event identifies who added a task, including in shared grimoires. A
-// task that moved counts toward its current passage.
 function lastAddedColumn(user: UserId): SQL<PassageId | null> {
   return sql`${new QueryBuilder()
     .select({ passageId: tasks.passageId })
@@ -65,8 +59,6 @@ function lastAddedColumn(user: UserId): SQL<PassageId | null> {
     .limit(1)}`;
 }
 
-// The task passages and the default among them: the passage the user last added
-// a recurring task to, or else the first passage.
 function toStreakTaskPassages(
   choices: readonly StreakTaskPassage[],
   lastAdded: PassageId | null,

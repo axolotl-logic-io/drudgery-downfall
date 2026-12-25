@@ -61,7 +61,6 @@ describe("access to a Zotero List passage", () => {
       zoteroPassageOf(grimoire.owner, grimoire),
     ).resolves.toStrictEqual(before);
 
-    // A member's own Zotero connection imports nothing into the grimoire.
     const username = zoteroUsername();
     await connectZotero(member, username);
 
@@ -79,7 +78,6 @@ describe("access to a Zotero List passage", () => {
 });
 
 describe("a Zotero List passage that is gone", () => {
-  // Another tab can still show the passage after this one removed it.
   test("syncing or removing it again refreshes the owner's page", async () => {
     const owner = await testUser();
     const { grimoireId, passageId } = await zoteroGrimoire(owner, {

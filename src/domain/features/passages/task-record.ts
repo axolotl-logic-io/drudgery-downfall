@@ -10,10 +10,6 @@ const SAVED_INSTANT = z.union([
   z.iso.datetime().transform((value) => new Date(value)),
 ]);
 
-// A tasks row as passage_changes.inverse stores it, with every column. Make a
-// new column optional here, because the rows saved before it lack it. A new
-// timestamp also needs savedInstant in SAVED_ROW
-// (src/server/features/passages/passage-inverse.ts).
 const TASK_RECORD = z.object({
   id: TASK_ID,
   grimoireId: GRIMOIRE_ID,

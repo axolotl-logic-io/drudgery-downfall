@@ -51,8 +51,6 @@ const meta = preview.meta({
   args: { name: "compass" },
 });
 
-export const Default = meta.story({});
-
 export const Panel = meta.story({
   args: { size: "panel" },
 });

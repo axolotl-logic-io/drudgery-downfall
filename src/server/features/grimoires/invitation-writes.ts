@@ -1,11 +1,3 @@
-// Invites an address to a grimoire by email.
-//
-// Inviting an address with no account creates an invited account for it at once
-// (src/server/features/accounts/user-writes.ts), and every later invitation
-// to the address uses that account. Each invitation is emailed with an
-// acceptance link of its own, which works for INVITATION_LINK_LIFETIME_DAYS and
-// only once (src/server/features/grimoires/invitation-answer-writes.ts).
-
 import { and, eq, type SQL, sql } from "drizzle-orm";
 import {
   INVITATION_LINK_LIFETIME_DAYS,
@@ -39,16 +31,6 @@ import {
 import { sendEmail } from "@/server/shared/email/send-email.ts";
 import { logFailure } from "@/server/shared/errors/error-log.ts";
 
-// What came of inviting an address to a grimoire:
-// - invited: the invitation is pending and its link was emailed; a pending
-//   invitation is sent again with a fresh link.
-// - unsent: the invitation is pending but its email failed; inviting again
-//   resends it.
-// - in-grimoire: the address is the owner's or a member's; nothing changed.
-// - limited: the inviter has sent too many invitations lately, so this
-//   one wasn't saved. Every invitation to an address outside the grimoire
-//   counts, also one over the limit or one whose email fails.
-// - missing: the grimoire isn't open to the inviter.
 interface InviteResult {
   readonly kind: "invited" | "unsent" | "in-grimoire" | "limited" | "missing";
 }
@@ -56,18 +38,14 @@ interface InviteResult {
 type AccountRow = typeof users.$inferSelect;
 type GrimoireRow = typeof grimoires.$inferSelect;
 
-// The parts of saveInvitation's answer. Null accounts belong to an invitation
-// that wasn't saved.
 interface InvitationRow extends Record<string, unknown> {
   readonly name: GrimoireRow["name"];
   readonly inGrimoire: boolean;
-  // The inviter's invitations this hour, null when this one isn't counted.
   readonly count: number | null;
   readonly inviteeId: AccountRow["id"] | null;
   readonly inviteeState: AccountRow["accountState"] | null;
   readonly inviterName: AccountRow["name"];
   readonly inviterEmail: AccountRow["email"];
-  // Null when the owner invites.
   readonly ownerName: AccountRow["name"];
   readonly ownerEmail: AccountRow["email"] | null;
 }
@@ -75,22 +53,11 @@ interface InvitationRow extends Record<string, unknown> {
 interface Invitation {
   readonly grimoireId: GrimoireId;
   readonly inviter: UserId;
-  // Normalized.
   readonly email: string;
   readonly tokenHash: string;
   readonly now: Date;
 }
 
-// Saves the invitation with its acceptance link, in one statement, as far as
-// its rules allow. An address that is already the owner's or a member's saves
-// nothing and counts nothing. An invitation over the inviter's limit is
-// counted, and saves nothing else. Otherwise the address's account, invited if
-// it has none, gets the invitation, new or replaced. Undefined when the
-// grimoire, which tx has locked, isn't open to the inviter.
-//
-// The statement can't see an account that another request made for the address
-// after it began, so it then saves no invitation. An existing account is never
-// updated to find it.
 async function saveInvitation(
   tx: Transaction,
   { grimoireId, inviter, email, tokenHash, now }: Invitation,
@@ -160,10 +127,6 @@ async function saveInvitation(
   return rows[0];
 }
 
-// Locks the grimoire and saves the invitation. When another request makes the
-// address's account at the same time, this tries once more, without counting
-// the invitation again, and then finds the account. "missing" when the grimoire
-// isn't open to the inviter.
 function lockAndSaveInvitation(
   invitation: Invitation,
 ): Promise<InvitationRow | "missing"> {
@@ -187,12 +150,10 @@ function lockAndSaveInvitation(
   });
 }
 
-// Whether the invitation was counted and is within the inviter's limit.
 function isAllowed({ count }: InvitationRow): boolean {
   return count !== null && count <= INVITATIONS_PER_HOUR;
 }
 
-// What to log an unsent invitation email as.
 function emailProblem(error: unknown): EmailProblem {
   if (error instanceof EmailError) {
     const { problem } = error;
@@ -201,9 +162,6 @@ function emailProblem(error: unknown): EmailProblem {
   return "our-bug";
 }
 
-// Invites the address to the grimoire, as inviter, and emails the invitee an
-// acceptance link at origin. Creates an invited account for an address with
-// none. See InviteResult.
 async function inviteToGrimoire(
   inviter: UserId,
   request: {
@@ -225,7 +183,6 @@ async function inviteToGrimoire(
     now,
   });
   if (saved === "missing") {
-    // The grimoire went, or the inviter left it, while the page showed it.
     expireReads({ accounts: [inviter] });
     return { kind: "missing" };
   }

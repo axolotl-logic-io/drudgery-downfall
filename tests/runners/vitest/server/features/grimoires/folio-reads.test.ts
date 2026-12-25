@@ -1,4 +1,3 @@
-// What a grimoire's Overview and folio read of all its passages at once.
 import { describe, expect, test } from "vitest";
 import {
   savedParagraph,

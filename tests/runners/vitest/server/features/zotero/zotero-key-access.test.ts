@@ -71,7 +71,6 @@ describe("a Zotero key's access", () => {
         "1",
       );
 
-      // The connection from before stays.
       await expect(readZoteroKey(owner.id)).resolves.toMatchObject({
         apiKey: earlier,
       });
@@ -160,7 +159,6 @@ describe("a Zotero key's access", () => {
       expect.stringContaining("HTTP 503"),
     );
 
-    // A key that Zotero no longer has needs no warning.
     await steerZotero(username, { kind: "keep-keys", isKeeping: false });
     await connectZotero(owner, username);
     await steerZotero(username, { kind: "revoke-keys" });

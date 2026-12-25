@@ -23,7 +23,6 @@ function listFrame(Story: ComponentType): JSX.Element {
   );
 }
 
-// The numbered steps of Zotero setup.
 const meta = preview.meta({
   component: SetupStep,
   args: { numeral: "ii", state: "now", title: COPY.steps.collection },
@@ -48,16 +47,4 @@ export const ConfirmDisconnect = meta.story({
     );
     await screen.findByRole("alertdialog");
   },
-});
-
-export const AllSteps = meta.story({
-  render: () => (
-    <>
-      <ConnectedStep username={USERNAME} />
-      <SetupStep numeral="ii" state="now" title={COPY.steps.collection}>
-        {HINT}
-      </SetupStep>
-      <SetupStep numeral="iii" state="later" title={CHECKMARKS_TITLE} />
-    </>
-  ),
 });

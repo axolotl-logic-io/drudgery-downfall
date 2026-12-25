@@ -1,4 +1,3 @@
-// What only Home shows, for a user with nothing and for one with grimoires.
 import { describe, expect, test } from "vitest";
 import { testData } from "#tests/shared/test-database/data-test-kit.ts";
 import { testUser } from "#tests/shared/test-database/user-test-kit.ts";
@@ -8,7 +7,6 @@ import { readHome } from "@/server/features/home/home-reads.ts";
 
 const NAMES = ["First", "Second", "Third"] as const;
 
-// A grimoire with a daily task.
 async function dailyGrimoire(owner: User, name: string): Promise<void> {
   const grimoire = await testData(owner).grimoire(name);
   await testData(owner).task(grimoire, "Water the fern", "daily");

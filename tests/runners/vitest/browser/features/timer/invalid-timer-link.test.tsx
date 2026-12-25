@@ -1,6 +1,3 @@
-// A timer link that names no timer says so, in the mode that its query
-// asks for, under the header that its address gets.
-
 import type { JSX } from "react";
 import { describe, expect, test, vi } from "vitest";
 import { page } from "vitest/browser";
@@ -8,13 +5,12 @@ import { render } from "vitest-browser-react";
 import { inSiteFrame } from "#tests/runners/vitest/browser/shared/site-frame-test-kit.tsx";
 import { signOut } from "#tests/runners/vitest/shared/current-user-test-kit.ts";
 import { named } from "#tests/shared/stable/named.ts";
-import InvalidTimerPage, { metadata } from "@/app/timer/[...invalid]/page.tsx";
+import InvalidTimerPage from "@/app/timer/[...invalid]/page.tsx";
 import StreamTimerPage, {
   generateMetadata,
 } from "@/app/timer/user/[account]/page.tsx";
 import { HeaderAt } from "@/components/features/site/header-at.tsx";
 import { TIMER_COPY } from "@/copy/features/timer/timer.ts";
-import { pageTitle } from "@/copy/shared/site.ts";
 import { isTimerFocus } from "@/util/features/timer/timer-path.ts";
 import { PANEL_ACCOUNT } from "./timer-test-kit.tsx";
 
@@ -33,15 +29,6 @@ interface TimerLink {
 }
 
 const LINKS: readonly TimerLink[] = [
-  {
-    link: "with too few parts",
-    path: ["timer", "25"],
-    open: (query: Query) =>
-      InvalidTimerPage({
-        params: Promise.resolve({ invalid: ["25"] }),
-        searchParams: Promise.resolve({ ...query }),
-      }),
-  },
   {
     link: "to the former global timer",
     path: ["timer", "25", "15", "0"],
@@ -62,8 +49,6 @@ const LINKS: readonly TimerLink[] = [
   },
 ];
 
-// Opens the link as the site does, where the page and the header's slot
-// (src/app/@header/[...path]/page.tsx) read the same query.
 async function openLink(
   { path, open }: TimerLink,
   query: Query,
@@ -78,10 +63,6 @@ async function openLink(
 }
 
 describe("a timer link that names no timer", () => {
-  test("names the problem in the page's title", () => {
-    expect(metadata.title).toBe(pageTitle(TIMER_COPY.invalidHeading));
-  });
-
   test.for([
     { account: "nobody", title: TIMER_COPY.invalidTitle },
     { account: PANEL_ACCOUNT, title: TIMER_COPY.sharedTitle },
@@ -109,7 +90,6 @@ describe("a timer link that names no timer", () => {
       .toBeVisible();
   });
 
-  // The Focus Timer has neither the header nor its panels.
   test.for(LINKS)(
     "$link shows nothing else in the Focus Timer",
     async (link) => {

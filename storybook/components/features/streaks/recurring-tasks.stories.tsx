@@ -20,7 +20,6 @@ export const Phone = meta.story({
   globals: { viewport: { value: "phone", isRotated: false } },
 });
 
-// A cadence without tasks takes no room.
 export const OnlyDaily = meta.story({
   args: {
     grimoires: STREAK_GRIMOIRES.map((entry) => ({

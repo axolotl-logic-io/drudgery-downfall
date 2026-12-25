@@ -7,8 +7,6 @@ interface FieldState {
   readonly value: string;
 }
 
-// What a text field tells its user. Poll it, because the site shows the
-// server's answer in more than one step.
 function fieldState(field: Locator): FieldState {
   const input = field.element();
   if (!(input instanceof HTMLInputElement)) {
@@ -24,8 +22,6 @@ function fieldState(field: Locator): FieldState {
   };
 }
 
-// The state of a field whose text was refused: it keeps the text, takes the
-// focus and says how to fix it.
 function refusedField(value: string, description: string): FieldState {
   return { description, hasFocus: true, isInvalid: true, value };
 }

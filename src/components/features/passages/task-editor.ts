@@ -6,9 +6,6 @@ import type { Task } from "@/domain/features/passages/task.ts";
 
 type ValidateText = (text: string) => { text: string } | { problem: string };
 
-// Checks a task's text, in every passage kind. The fields have no maxLength:
-// it would cut a pasted text short without a word, where this says what the
-// limit is.
 function validateTaskText(value: string): ReturnType<ValidateText> {
   const text = TASK_TEXT.safeParse(value).data;
   if (text === undefined) {
@@ -17,8 +14,6 @@ function validateTaskText(value: string): ReturnType<ValidateText> {
   return { text };
 }
 
-// Checks a task's text as validateTaskText does, and refuses one that the
-// passage already has, saying why. A task can keep its own text, current.
 function validateNewText(
   contents: readonly Task[],
   value: string,

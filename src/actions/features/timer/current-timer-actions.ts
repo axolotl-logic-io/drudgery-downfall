@@ -23,7 +23,6 @@ interface SavedTimer extends SavedAction {
   readonly timer: CurrentTimer;
 }
 
-// Starts a timer, unless another account has signed in since the page opened.
 async function startCurrentTimerAction(
   request: unknown,
 ): Promise<ActionResult<SavedTimer>> {
@@ -45,8 +44,6 @@ async function startCurrentTimerAction(
   );
 }
 
-// Stops the timer the page shows, unless another account has signed in since
-// the page opened.
 async function stopCurrentTimerAction(
   request: unknown,
 ): Promise<ActionResult<SavedTimer>> {

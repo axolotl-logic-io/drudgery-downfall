@@ -135,7 +135,6 @@ describe("a side panel", () => {
       await grimoirePanel.open();
       const panel = grimoirePanel.dialog(GRIMOIRE_PANEL_LABELS.label);
       const bounds = boxOfNow(panel);
-      // Below the drawer's tab, which stands beside its top edge.
       await userEvent.click(page.elementLocator(document.documentElement), {
         force: true,
         position: {

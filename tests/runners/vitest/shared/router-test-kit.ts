@@ -1,8 +1,3 @@
-// App Router state for tests of components and pages. Unexpected methods
-// fail so tests exercise only the navigation they deliberately provide.
-// Next's own unstable_rethrow comes with it, because the code that sends a
-// Server Action calls it when the action rejects.
-
 import { ReadonlyURLSearchParams } from "next/dist/client/components/readonly-url-search-params.js";
 import type { useRouter as useNextRouter } from "next/navigation";
 import { vi } from "vitest";

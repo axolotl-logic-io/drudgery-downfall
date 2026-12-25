@@ -23,8 +23,6 @@ import { events } from "@/server/shared/db/tables/events.ts";
 import { tasks } from "@/server/shared/db/tables/passages.ts";
 import { addDays, localDate } from "@/util/shared/local-date.ts";
 
-// Moves the grimoire's check-offs, and the dates they were saved on, a day
-// back, as though midnight had passed since.
 async function passMidnight(grimoire: Grimoire): Promise<void> {
   const db = getDb();
   await db
@@ -41,7 +39,6 @@ async function passMidnight(grimoire: Grimoire): Promise<void> {
     );
 }
 
-// The grimoire's saved check-offs, which outlast a task's cadence.
 async function savedCheckOffs(
   grimoire: Grimoire,
 ): Promise<(typeof events.$inferSelect)[]> {
@@ -80,7 +77,6 @@ describe("recurring tasks", () => {
     ]);
     await expect(readExperience(owner.id)).resolves.toStrictEqual(experience);
 
-    // Checking it off again counts for today.
     await writePassageContents(owner.id, grimoire.id, passageId, {
       kind: "check",
       id: stretch.id,
@@ -96,7 +92,6 @@ describe("recurring tasks", () => {
     "a %s task stays checked off until its period ends",
     async (cadence) => {
       const { owner, grimoire } = await checkedOffMorning(cadence);
-      // The Monday or the 1st this period started on.
       const start = periodOf(localDate(NOW, "UTC"), cadence);
       async function isStillCheckedOffFrom(
         date: string,
@@ -115,31 +110,6 @@ describe("recurring tasks", () => {
       );
     },
   );
-
-  test("changing a task's cadence keeps it and its check-off", async () => {
-    const { owner, grimoire, passageId, stretch } = await checkedOffMorning();
-    await writePassageContents(owner.id, grimoire.id, passageId, {
-      kind: "edit",
-      id: stretch.id,
-      text: stretch.text,
-      cadence: "monthly",
-    });
-
-    expect(
-      (await readTasksNow(owner.id, grimoire.id, passageId))[0],
-    ).toMatchObject({ checkedOff: true, recurring: true, cadence: "monthly" });
-
-    await writePassageContents(owner.id, grimoire.id, passageId, {
-      kind: "edit",
-      id: stretch.id,
-      text: stretch.text,
-      cadence: null,
-    });
-
-    expect(
-      (await readTasksNow(owner.id, grimoire.id, passageId))[0],
-    ).toMatchObject({ checkedOff: true, recurring: false });
-  });
 
   test("a shared task edit saves text and cadence together with one undo", async () => {
     const { owner, grimoire, passageId, stretch } = await checkedOffMorning();

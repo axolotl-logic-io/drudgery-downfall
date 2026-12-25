@@ -25,11 +25,9 @@ const ROW =
 interface TaskRow extends MarkRow {
   readonly grimoire: StreakGrimoire["grimoire"];
   readonly streak: number;
-  // The first date of the grimoire's own current period.
   readonly current: LocalDate;
 }
 
-// Every grimoire's tasks of one cadence, in one run of rows.
 function taskRows(
   grimoires: readonly StreakGrimoire[],
   cadence: Cadence,
@@ -47,9 +45,6 @@ function taskRows(
   });
 }
 
-// One task: its name and grimoire, its squares, and its streak with the unit,
-// since the units differ down the widget. On a phone the name stands above the
-// squares.
 function RecurringTaskRow({
   row,
   cadence,
@@ -105,9 +100,6 @@ function RecurringTaskRow({
   );
 }
 
-// One cadence's part of the Recurring tasks widget: its name and when it resets, on the same
-// line as its last seven periods, then its tasks. A cadence without tasks
-// takes no room.
 function CadenceSection({
   cadence,
   grimoires,

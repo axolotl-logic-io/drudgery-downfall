@@ -1,5 +1,3 @@
-// What Zotero setup shows the owner, with only display data in the cache. The
-// connection's writes are in src/server/features/zotero/zotero-connection.ts.
 import { cacheLife } from "next/cache";
 import type {
   CollectionNode,
@@ -16,8 +14,6 @@ import { readZoteroKey } from "@/server/features/zotero/zotero-sealed-keys.ts";
 import { keepRead } from "@/server/shared/db/read-cache.ts";
 import { isNextServer, readZoteroClientIfSet } from "@/server/shared/env.ts";
 
-// Collections can change in Zotero without a Drudgery's Downfall write. Refresh
-// them after a minute.
 const COLLECTIONS_CACHE_LIFE = { revalidate: 60, expire: 300 };
 
 const COLLATOR = new Intl.Collator("en", {
@@ -42,8 +38,6 @@ function treeOf(
     }));
 }
 
-// The collections of a library, each under its parent. A collection whose
-// parent isn't in the library shows at the top.
 function collectionTree(
   collections: readonly ZoteroCollection[],
 ): CollectionNode[] {
@@ -57,7 +51,6 @@ function collectionTree(
   return treeOf(rooted, undefined);
 }
 
-// What Zotero setup shows the owner, with only display data in the cache.
 async function readZoteroSetup(owner: UserId): Promise<ZoteroSetup> {
   "use cache";
   keepRead(owner, []);
@@ -80,8 +73,6 @@ async function readZoteroSetup(owner: UserId): Promise<ZoteroSetup> {
       throw error;
     }
     if (error.kind === "access-ended") {
-      // Offer to reconnect. Sync and disconnect record the loss on saved
-      // passages, outside the render.
       return { kind: "not-connected" };
     }
     return {

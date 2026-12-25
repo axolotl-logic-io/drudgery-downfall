@@ -30,10 +30,8 @@ interface ExperienceSnapshot extends FeedbackTotals {
   readonly user: UserId;
 }
 
-// What one action changed, for the notice.
 interface Gain {
   readonly experience: number;
-  // The circle the gain reached, when it reached a new one.
   readonly circle: number | undefined;
   readonly healing: number;
   readonly damage: readonly MonsterDamage[];
@@ -44,13 +42,9 @@ interface ExperienceGain extends Gain {
   readonly revision: number;
 }
 
-// How long the notice stays: the time for its first message, more for each
-// further one, and more again for a new circle or a slain monster.
 const FIRST_MESSAGE_MS = 2500;
 const FURTHER_MESSAGE_MS = 1500;
 const BIG_NEWS_MS = 2000;
-// The notice's messages stand apart by spacing alone, so each one also ends as
-// a sentence for a screen reader, which would run them together.
 const MESSAGE_END: JSX.Element = (
   <span className="sr-only">{EXPERIENCE_COPY.messageEnd}</span>
 );
@@ -67,7 +61,6 @@ function circleReached(before: number, after: number): number | undefined {
   return undefined;
 }
 
-// The damage the user dealt each monster since before, only the monsters hit.
 function damageSince(
   before: readonly MonsterDamage[],
   after: readonly MonsterDamage[],
@@ -99,8 +92,6 @@ function slainSince(
   });
 }
 
-// Healing and damage count only after the user's own check-off or word save,
-// so a replay that moves them for another reason stays quiet.
 function gainBetween(before: FeedbackTotals, after: FeedbackTotals): Gain {
   const hasActed =
     after.checkOffs > before.checkOffs || after.wordSaves > before.wordSaves;
@@ -132,9 +123,6 @@ function displayMs({
   return circle !== undefined || slain.length > 0 ? time + BIG_NEWS_MS : time;
 }
 
-// Keep the previous total in the shared site layout so replacing a route's header
-// preserves the baseline. The first total for each account sets that baseline.
-// Gains share one notice. Only experience gains play a sound.
 function ExperienceFeedback({
   children,
 }: {
@@ -252,7 +240,6 @@ function ExperienceFeedback({
   );
 }
 
-// The signed-in header already reads experience after saves and replies.
 function ReportExperienceTotal({
   snapshot,
 }: {

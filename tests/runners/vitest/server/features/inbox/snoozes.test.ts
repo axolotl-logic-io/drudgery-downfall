@@ -1,4 +1,3 @@
-// Snoozing a task in the Inbox, against the test database.
 import { describe, expect, test } from "vitest";
 import { readInbox } from "#tests/runners/vitest/server/shared/home-reads-test-kit.ts";
 import { lockGrimoire } from "#tests/runners/vitest/server/shared/lock-test-kit.ts";
@@ -34,7 +33,6 @@ const STRETCH = "Stretch";
 const WATER = "Water the plants";
 const BEFORE_MIDNIGHT = new Date(TOKYO_MIDNIGHT.getTime() - 1);
 
-// Above what the database keeps for a task's number.
 const HUGE_NUMBER = 3_000_000_000;
 
 function snoozeOf(
@@ -50,7 +48,6 @@ function snoozeOf(
   };
 }
 
-// The tasks the user's Inbox lists at an instant, now unless given.
 async function listed(user: User, at?: Date): Promise<readonly string[]> {
   return awakeTasks(await readInbox(user.id, at)).map(({ text }) => text);
 }
@@ -78,7 +75,6 @@ describe("snoozing a task", () => {
       WATER,
     ]);
 
-    // Snoozing it again the next day hides it for that day.
     await changeSnoozes(owner.id, snoozeOf(morning), TOKYO_MIDNIGHT);
 
     await expect(listed(owner, TOKYO_MIDNIGHT)).resolves.toStrictEqual([WATER]);

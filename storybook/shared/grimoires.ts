@@ -10,8 +10,6 @@ import { grimoirePath } from "@/util/features/grimoires/grimoire-path.ts";
 import { NODES } from "./essays.ts";
 import { TASK_PASSAGE_TASKS, TASKS, THESIS_ID } from "./passages.ts";
 
-// Shared grimoire data for the stories of a grimoire's passages.
-
 const ESSAY_PASSAGE: Passage = samplePassage({
   id: PASSAGE_ID.parse("00000000-0000-4000-8000-000000000512"),
   name: "Chapter Two Draft",

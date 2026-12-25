@@ -20,19 +20,14 @@ import { NEXT_BUILD_TEST_TIMEOUT_MS } from "#tests/shared/test-timeouts.mts";
 import { HTTP_STATUS } from "@/constants/shared/http-status.ts";
 
 const EXPECTED_SOURCE_READS = 2;
-// The site's real config and its imports, at their paths in the site.
 const CONFIG_FILES = [
   "next.config.ts",
   "src/server/shared/env.ts",
   "src/server/shared/security-headers.ts",
 ];
-// The site's tsconfig.json setting the config's `.ts` imports need. Next's
-// type check adds its defaults to the rest.
 const TSCONFIG = JSON.stringify({
   compilerOptions: { allowImportingTsExtensions: true },
 });
-// Next looks for a proxy in the folders above the project too, where it would
-// find the site's. This one runs for no request that the test makes.
 const PROXY = `
 export const config = { matcher: "/unused" };
 export function proxy(): void {}
@@ -64,8 +59,6 @@ describe("patch next cache", () => {
     const runPath = randomUUID();
     const route = join(project, "app", runPath);
     const selected = Promise.withResolvers<ServerResponse>();
-    // Other programs may request any port that opens on this machine. Only a
-    // request for this path is the site's fill.
     const fillPath = `/${randomUUID()}`;
     let value = "old";
     let sourceReads = 0;
@@ -128,8 +121,6 @@ describe("patch next cache", () => {
         "The test value server has no port",
       );
       const sourceOrigin = `http://127.0.0.1:${address.port}`;
-      // A request from outside the site, sent first as a port probe would be,
-      // must not be taken for the site's fill.
       const probe = await fetch(sourceOrigin, { signal });
 
       expect(probe.status).toBe(HTTP_STATUS.notFound);

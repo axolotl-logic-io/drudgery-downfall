@@ -7,7 +7,6 @@ type PinEdge = z.infer<typeof PIN_EDGE>;
 
 interface PassagePin<Id extends string = PassageId> {
   readonly id: Id;
-  // Explicit rows share a number. Unarranged pins use consecutive pairs.
   readonly row: number | null;
 }
 
@@ -20,7 +19,6 @@ type PinChange<Id extends string> =
       readonly edge?: PinEdge | undefined;
     };
 
-// A pin or a move of what id names, as withPinChange applies it.
 function pinChange<Id extends string>(
   id: z.core.$ZodType<Id>,
 ): z.ZodType<PinChange<Id>> {

@@ -2,7 +2,6 @@ import preview from "#.storybook/preview.tsx";
 import { MonsterArt } from "@/components/features/fights/monster-art.tsx";
 import { MONSTERS } from "@/data/features/fights/monsters.ts";
 
-// A monster's drawing, which a name or a feedback icon labels.
 const meta = preview.meta({
   component: MonsterArt,
 });

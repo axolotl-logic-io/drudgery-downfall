@@ -1,5 +1,3 @@
-// What an emailed sign-in link would do, read without using it up.
-
 import { and, eq, gt, type SQL } from "drizzle-orm";
 import type { User } from "@/domain/features/accounts/user.ts";
 import {
@@ -12,14 +10,10 @@ import { verifications } from "@/server/shared/db/tables/sessions.ts";
 import { users } from "@/server/shared/db/tables/users.ts";
 import { withAppErrors } from "@/server/shared/errors/to-app-error.ts";
 
-// An unused, unexpired sign-in link: whether continuing from it needs a
-// name, as it does when its address has no account, which continuing
-// creates, or an invited one, whose sign-up continuing completes.
 interface SignInLink {
   readonly needsName: boolean;
 }
 
-// What signInLinkOf reads, from a link and its address's account.
 const SIGN_IN_LINK_FIELDS = {
   email: LINK_EMAIL,
   accountState: users.accountState,
@@ -46,12 +40,6 @@ function signInLinkOf(
   return { needsName: link.accountState !== "signed_up" };
 }
 
-// The sign-in link that holds token, or undefined if the token is not one
-// the site sent, or its link has expired or been used. Opening a link reads
-// it only, so a mail program that opens it to check it signs no one in.
-// Reads nothing for a token of the wrong form. One query reads the link and its
-// address's account, so how many a page sends doesn't tell whether the address
-// has an account.
 async function readSignInLink(
   token: string,
   now: Date,

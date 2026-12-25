@@ -8,7 +8,6 @@ import { TaskFormDialog } from "@/components/features/passages/task-form-dialog.
 const save = fn((): Promise<boolean> => Promise.resolve(true));
 const TRIGGER: JSX.Element = <Button>Add a task</Button>;
 
-// The dialog that writes a task. Home and the task dialogs open it.
 const meta = preview.meta({
   component: TaskFormDialog,
   args: {

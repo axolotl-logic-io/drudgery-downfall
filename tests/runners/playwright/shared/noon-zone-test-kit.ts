@@ -1,8 +1,6 @@
 const NOON = 12;
 
-// The time zone where it is about noon now. The site keeps the computer's
-// time, so an account there meets no midnight during its test. Etc/GMT-3 is 3
-// hours ahead of UTC.
+// The signs are reversed: Etc/GMT-3 is 3 hours ahead of UTC.
 function noonZone(): string {
   const ahead = NOON - new Date().getUTCHours();
   if (ahead > 0) {

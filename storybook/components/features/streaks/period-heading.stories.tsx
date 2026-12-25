@@ -3,8 +3,6 @@ import preview from "#.storybook/preview.tsx";
 import { TODAY } from "#storybook/shared/passages.ts";
 import { PeriodHeading } from "@/components/features/streaks/period-heading.tsx";
 
-// A period's column heading in Home's streak tables, in a table row of its
-// own.
 const meta = preview.meta({
   component: PeriodHeading,
   args: { cadence: "daily", start: TODAY, today: TODAY },

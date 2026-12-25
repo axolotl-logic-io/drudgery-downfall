@@ -24,13 +24,11 @@ import { GRIMOIRES_PAGE_COPY } from "@/copy/features/grimoires/grimoires-page.ts
 const SEARCH_DELAY_MS = 250;
 
 interface FieldState {
-  // The query of the results on the page, and the last one searched for.
   readonly shown: string;
   readonly asked: string;
   readonly draft?: string | undefined;
 }
 
-// The results of the search in the field or, without one, the grimoires.
 function GrimoiresContent({
   browsing,
   found,
@@ -39,8 +37,6 @@ function GrimoiresContent({
 }: GrimoiresProps & {
   readonly search: string;
 }): JSX.Element {
-  // A search loads its results alone. Keep what the page browsed before it, so
-  // clearing the field shows that at once, while the page loads it again.
   const [browsed, setBrowsed] = useState<GrimoiresBrowsing | undefined>(
     browsing,
   );
@@ -71,7 +67,6 @@ function GrimoiresContent({
       />
     );
   }
-  // One status stays on the page, so a screen reader hears each change to it.
   return (
     <>
       <FormStatus icon={isLoading ? "more" : "search"}>{status}</FormStatus>
@@ -87,8 +82,6 @@ function Grimoires({ browsing, found, query }: GrimoiresProps): JSX.Element {
     asked: query,
   });
   const [, startSearch] = useTransition();
-  // A query that this field did not ask for comes from a link, such as the
-  // site panel's, and replaces what the field holds.
   if (query !== shown) {
     const kept: string | undefined = query === asked ? draft : undefined;
     setField({ shown: query, asked: query, draft: kept });

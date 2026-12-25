@@ -1,6 +1,3 @@
-// The HTTP status codes the app sends, checks in tests, or classifies in
-// upstream responses, by name. It has no imports, so the proxy, the Playwright
-// specs and the tool configs can all use it.
 const HTTP_STATUS = {
   ok: 200,
   noContent: 204,

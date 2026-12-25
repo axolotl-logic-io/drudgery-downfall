@@ -4,7 +4,6 @@
   }
 
   [data-combobox="positioner"] {
-    /* Base UI replaces these fallbacks with its measured dimensions. */
     --available-width: 100vw;
     --anchor-width: 12rem;
     --available-height: 100dvh;

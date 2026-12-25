@@ -1,7 +1,3 @@
-// Answers from Zotero that can't be read, lists in several pages, and a Zotero
-// that wants fewer requests. A call that can't be read fails as when Zotero is
-// unavailable, and the log says why without quoting the answer, which can hold
-// someone's library.
 import { describe, expect, test, vi } from "vitest";
 import { spyOnErrorLog } from "#tests/runners/vitest/server/shared/error-log-test-kit.ts";
 import { HTTP_STATUS } from "@/constants/shared/http-status.ts";
@@ -9,17 +5,12 @@ import { MS_PER_SECOND } from "@/constants/shared/time.ts";
 import { ZoteroError } from "@/server/features/zotero/api/zotero-error.ts";
 import { readCollections } from "@/server/features/zotero/api/zotero-library.ts";
 
-// How often a list is read while its library keeps changing, and how many pages
-// each time.
 const PASSES = 3;
 const PAGES = 2;
-// The pause that Zotero asks for between two pages.
 const PAUSE_MS = 5000;
 const PRIVATE = "Letters-to-Ada";
 const KEY = { apiKey: "secret-api-key", zoteroUserId: "123" };
 
-// How a read of the user's collections fails when Zotero gives this answer, and
-// what it logs.
 async function readWith(
   answer: Response,
 ): Promise<{ readonly failure: unknown; readonly logged: string }> {
@@ -32,7 +23,6 @@ async function readWith(
   };
 }
 
-// A page of the user's collections as Zotero sends it: one of two pages.
 function pageOf(
   names: readonly string[],
   headers: Readonly<Record<string, string>> = {},
@@ -149,7 +139,6 @@ describe("a list that Zotero gives in pages", () => {
   test("the pages share one deadline", async () => {
     spyOnErrorLog();
     const deadline = new AbortController();
-    // The reading's own deadline is the first one made.
     vi.spyOn(AbortSignal, "timeout").mockReturnValueOnce(deadline.signal);
     vi.spyOn(globalThis, "fetch")
       .mockResolvedValueOnce(pageOf(["Botany"]))

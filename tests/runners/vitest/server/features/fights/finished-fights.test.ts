@@ -1,6 +1,3 @@
-// A finished fight never changes, whatever a later write does to the tasks,
-// words, members and time zones it was fought with.
-
 import { eq } from "drizzle-orm";
 import { describe, expect, test } from "vitest";
 import {
@@ -66,7 +63,6 @@ async function moveStretch(setup: MissedMorning): Promise<unknown> {
 interface PastChange {
   readonly change: string;
   readonly write: (setup: FinishedFights) => Promise<unknown>;
-  // The check-offs it leaves each person with, when it changes them.
   readonly owners?: CheckOffs;
   readonly members?: CheckOffs;
 }
@@ -178,8 +174,6 @@ describe("a finished fight", () => {
         owner.id,
         address,
         { place: { kind: "end" }, text: "river ".repeat(words).trim() },
-        // The read uses the database's clock, which can be slightly behind
-        // this one, and leaves out words from its future.
         new Date(Date.now() - MS_PER_MINUTE),
       ),
     );

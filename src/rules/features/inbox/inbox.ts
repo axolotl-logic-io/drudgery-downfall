@@ -1,7 +1,3 @@
-// What the Inbox shows: the user's tasks that aren't checked off, or for a
-// recurring one, not in its current period, less the ones the user snoozed
-// today. A snooze hides the task there and leaves its streak alone. The browser
-// imports this module, so it imports nothing from the server.
 import { CADENCES } from "@/constants/features/streaks/streaks.ts";
 import type {
   InboxChange,
@@ -18,8 +14,6 @@ function isAt(
   return grimoire.id === address.grimoireId && number === address.number;
 }
 
-// The unfinished tasks, snoozed ones included: daily, then weekly, then
-// monthly, then the ones that don't repeat, each in the grimoires' order.
 function inboxTasks({
   streaks,
   oneOffs,
@@ -52,7 +46,6 @@ function inboxTasks({
   }));
 }
 
-// The tasks that aren't snoozed, which the Inbox lists.
 function awakeTasks(tasks: readonly InboxTask[]): readonly InboxTask[] {
   return tasks.filter(({ snoozed }) => !snoozed);
 }

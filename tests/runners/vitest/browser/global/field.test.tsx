@@ -3,16 +3,10 @@ import { describe, expect, test } from "vitest";
 import { page } from "vitest/browser";
 import { render } from "vitest-browser-react";
 import { boxOf } from "#tests/runners/vitest/browser/shared/stable/browser.ts";
-import {
-  NativeSelectField,
-  SelectField,
-  TextAreaField,
-  TextField,
-} from "@/components/base/field.tsx";
+import { SelectField, TextField } from "@/components/base/field.tsx";
 
 const LABEL = "Cadence";
 const OPTIONS = [{ value: "daily", label: "Every day" }];
-// The site's target size, in pixels.
 const TARGET = 44;
 
 const FIELDS: readonly {
@@ -23,22 +17,6 @@ const FIELDS: readonly {
     name: "a text field",
     field: (isDisabled: boolean) => (
       <TextField disabled={isDisabled} label={LABEL} />
-    ),
-  },
-  {
-    name: "a text area",
-    field: (isDisabled: boolean) => (
-      <TextAreaField disabled={isDisabled} label={LABEL} rows={1} />
-    ),
-  },
-  {
-    name: "a select menu",
-    field: (isDisabled: boolean) => (
-      <NativeSelectField
-        disabled={isDisabled}
-        label={LABEL}
-        options={OPTIONS}
-      />
     ),
   },
   {

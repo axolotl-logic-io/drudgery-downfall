@@ -14,10 +14,6 @@ interface TimerNow {
   readonly phase: TimerPhase;
 }
 
-// The time now and its phase, kept current to the second the countdown
-// shows: read again as each second of the schedule passes and as the tab
-// comes back into view, so a sleeping device shows the current phase at
-// once. Undefined until the page is in the browser, whose clock it follows.
 function useTimerNow(schedule: TimerSchedule): TimerNow | undefined {
   const [now, setNow] = useState<number | undefined>();
   const { workMinutes, breakMinutes, startMs } = schedule;

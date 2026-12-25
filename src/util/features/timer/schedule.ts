@@ -1,10 +1,3 @@
-// A timer schedule: work and break periods that repeat forever from a fixed
-// start instant. A schedule is immutable, so everyone who follows a timer
-// sees those same periods. The phase is worked out from the time elapsed
-// since the start, never from counted ticks, so a refresh, a late join or a
-// sleeping device shows the current phase without replaying the ones it
-// missed.
-
 import { MENU_MINUTES } from "@/constants/features/timer/timer.ts";
 import { MS_PER_MINUTE, MS_PER_SECOND } from "@/constants/shared/time.ts";
 import type {
@@ -18,10 +11,6 @@ function timeIntoCycle(schedule: TimerSchedule, elapsedMs: number): number {
   return Math.max(elapsedMs, 0) % cycleMs;
 }
 
-// Where schedule is at nowMs. The work period runs from each cycle's start
-// up to, not including, its length; the break runs from there up to, not
-// including, the next cycle. A start ahead of nowMs, from a device whose clock
-// is ahead, counts as now.
 function timerPhaseAt(schedule: TimerSchedule, nowMs: number): TimerPhase {
   const workMs = schedule.workMinutes * MS_PER_MINUTE;
   const breakMs = schedule.breakMinutes * MS_PER_MINUTE;
@@ -45,8 +34,6 @@ function timerPhaseAt(schedule: TimerSchedule, nowMs: number): TimerPhase {
   };
 }
 
-// The start of the work period at nowMs, or the preceding work period
-// when nowMs falls in a break.
 function sprintStartMs(
   schedule: TimerSchedule,
   nowMs: number,
@@ -57,15 +44,11 @@ function sprintStartMs(
   return nowMs - timeIntoCycle(schedule, nowMs - schedule.startMs);
 }
 
-// How long until the phase at nowMs next shows a different whole second.
 function msUntilNextSecond(schedule: TimerSchedule, nowMs: number): number {
-  // Every period is a whole number of minutes, so its seconds line up
-  // with the schedule's start. A future start keeps the one-second retry.
   const elapsedMs = Math.max(nowMs - schedule.startMs, 0);
   return MS_PER_SECOND - (elapsedMs % MS_PER_SECOND);
 }
 
-// The presets and any extra lengths for a period, shortest first.
 function menuMinutes(
   period: keyof typeof MENU_MINUTES,
   ...extra: readonly number[]

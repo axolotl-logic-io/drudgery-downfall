@@ -7,7 +7,6 @@ import "@/app/globals.css";
 
 export default definePreview({
   addons: [addonA11y(), addonDocs()],
-  // Every component gets a page of documentation.
   tags: ["autodocs"],
   decorators: [
     (Story: PartialStoryFn) => (
@@ -17,8 +16,6 @@ export default definePreview({
     ),
   ],
   parameters: {
-    // An axe-core violation fails the story's test (mise run test:storybook)
-    // and shows in the Accessibility panel.
     a11y: { test: "error" },
     nextjs: { appDirectory: true },
     controls: {

@@ -1,7 +1,6 @@
 import preview from "#.storybook/preview.tsx";
 import { TimerLayout } from "@/components/features/timer/timer-layout.tsx";
 
-// The timer page's frame: a reading column, or a full viewport while running.
 const meta = preview.meta({
   component: TimerLayout,
   args: { children: <p>25:00</p> },

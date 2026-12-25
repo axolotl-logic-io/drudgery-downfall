@@ -26,7 +26,6 @@ function dialogFrame(Story: ComponentType): JSX.Element {
   );
 }
 
-// Zotero setup, as the New passage dialog shows it.
 const meta = preview.meta({
   component: ZoteroSetupPanel,
   args: {
@@ -40,24 +39,6 @@ const meta = preview.meta({
 export const Disconnected = meta.story({
   args: {
     setup: { kind: "not-connected" },
-  },
-});
-
-export const NoLibraryAccess = meta.story({
-  args: {
-    outcome: "no-library",
-    setup: { kind: "not-connected" },
-  },
-});
-
-export const EarlierKeyKept = meta.story({
-  args: {
-    outcome: "earlier-key-kept",
-    setup: {
-      kind: "connected",
-      connection: { username: "maren.ashford" },
-      collections: LIBRARY_COLLECTIONS,
-    },
   },
 });
 

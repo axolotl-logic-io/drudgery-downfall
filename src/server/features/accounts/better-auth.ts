@@ -1,16 +1,3 @@
-// The site's Better Auth instance: the one module that configures Better Auth
-// and knows how it stores sessions and emailed sign-in links.
-// src/server/features/accounts/sessions.ts is the interface the rest of the
-// site uses.
-//
-// Better Auth keeps users in users, sessions in sessions and unused sign-in
-// links in verifications (src/server/shared/db/tables/). Its accounts table
-// stays empty: the site offers no other way to sign in. No route handler serves
-// its HTTP API, so its endpoints run only when the site's server code calls
-// them, after the site's own checks, such as the sign-in rate limits. A session
-// lasts 30 days from sign-in and is never extended. A sign-in link works once,
-// for 30 minutes.
-
 import { drizzleAdapter } from "better-auth/adapters/drizzle";
 import { createAuthEndpoint } from "better-auth/api";
 import { type BetterAuthOptions, betterAuth } from "better-auth/minimal";
@@ -48,17 +35,10 @@ import { databaseErrorCase } from "@/server/shared/errors/database-errors.ts";
 import { logFailure } from "@/server/shared/errors/error-log.ts";
 
 const SESSION_DAYS = 30;
-// What Better Auth's magic-link plugin names a link's verification row by,
-// before the stored form of its token.
 const SIGN_IN_LINK_PREFIX = "magic-link:";
-// The address in the value the plugin stores for a link, as an account's is
-// stored (src/server/features/accounts/email.ts), or null for a value of
-// another form.
 const LINK_EMAIL: SQL<string | null> =
   sql`case when ${verifications.value} is json object
   then lower(btrim(${verifications.value}::json ->> 'email')) end`;
-// Better Auth's secret is derived from SESSION_SECRET, so a deployment needs
-// no new setting, and it differs from the Zotero and rate-limit keys.
 const SECRET_PURPOSE = "better-auth secret";
 
 const START_SESSION_BODY = z.object({ userId: z.uuid() });
@@ -66,9 +46,6 @@ const LINK_METADATA = z
   .object({ destination: z.string().optional() })
   .optional();
 
-// Starts a session for an existing user and sets its cookie: for a grimoire
-// invitation's acceptance link, which the site checks itself. Server code alone
-// can call it.
 const startSession = createAuthEndpoint(
   "/start-session",
   {
@@ -88,12 +65,6 @@ const startSession = createAuthEndpoint(
   },
 );
 
-// Ends the session that the request's cookie signs in, and leaves the cookie
-// for the caller to delete. A cookie that Better Auth didn't sign ends nothing.
-// Unlike Better Auth's own sign-out, it reads neither the session nor the
-// user's accounts first: only providers' sign-outs and database hooks on
-// deleted sessions need them, and the site has neither. As in that one, a
-// session that can't be deleted is only logged. Server code alone can call it.
 const endSession = createAuthEndpoint(
   "/end-session",
   { method: "POST", requireHeaders: true, metadata: { SERVER_ONLY: true } },
@@ -122,8 +93,6 @@ const endSession = createAuthEndpoint(
   },
 );
 
-// Emails the link that holds token to email. Continuing from it opens
-// destination, a local path, when the request gave one.
 async function sendSignInLink({
   email,
   token,
@@ -148,8 +117,6 @@ async function sendSignInLink({
   );
 }
 
-// The plugins, typed exactly, since the endpoints Better Auth offers follow
-// from them.
 type SitePlugins = [
   ReturnType<typeof magicLink>,
   {
@@ -160,8 +127,6 @@ type SitePlugins = [
     };
   },
 ];
-// The site's own columns of users, typed exactly, so a session's user has
-// them. No request can set them (input: false).
 type UserFields = Record<
   "accountState" | "timeZone",
   { readonly type: "string"; readonly input: false }
@@ -172,11 +137,8 @@ type AuthOptions = Omit<BetterAuthOptions, "user"> & {
   plugins: SitePlugins;
 };
 
-// What getSession logs its failed read with, before it throws it.
 const FAILED_SESSION_READ = "INTERNAL_SERVER_ERROR";
 
-// Better Auth's own lines, in the site's log, which leaves out a query's
-// parameters, such as a session's token. sessionUser logs a failed session read.
 function logBetterAuth(
   level: string,
   message: string,
@@ -189,13 +151,8 @@ function logBetterAuth(
   logFailure("app-error", level, "Better Auth", new Error(message, { cause }));
 }
 
-// The options read their settings and the database when Better Auth is made,
-// on first use, never at import, so builds need neither. makeAuth adds the
-// secret and the site's origin.
 const OPTIONS: Omit<AuthOptions, "secret" | "baseURL"> = {
   get database(): ReturnType<typeof drizzleAdapter> {
-    // The tables, by Better Auth's names for them, and the relation it joins a
-    // session to its user by.
     const schema = {
       user: users,
       session: sessions,
@@ -203,15 +160,11 @@ const OPTIONS: Omit<AuthOptions, "secret" | "baseURL"> = {
       verification: verifications,
       sessionRelations,
     };
-    // Its own Drizzle client, on the app's pool: only one made with the
-    // relation can join.
     const db = drizzle({ client: getPool(), schema });
     return drizzleAdapter(db, { provider: "pg", schema });
   },
   logger: { log: logBetterAuth },
   telemetry: { enabled: false },
-  // The site's own limits (src/server/features/accounts/rate-limits.ts)
-  // count requests before any endpoint runs.
   rateLimit: { enabled: false },
   user: {
     additionalFields: {
@@ -223,9 +176,8 @@ const OPTIONS: Omit<AuthOptions, "secret" | "baseURL"> = {
     expiresIn: SESSION_DAYS * SECONDS_PER_DAY,
     disableSessionRefresh: true,
   },
-  // Reading a link would delete every expired one, however many. Asking for
-  // a link deletes a limited number instead
-  // (src/server/features/accounts/rate-limits.ts).
+  // Better Auth would delete every expired link on each read. rate-limits.ts
+  // deletes a few at a time.
   verification: { disableCleanup: true },
   advanced: {
     database: { generateId: "uuid", joins: true },
@@ -240,8 +192,6 @@ const OPTIONS: Omit<AuthOptions, "secret" | "baseURL"> = {
   plugins: [
     magicLink({
       expiresIn: SIGN_IN_LINK_MINUTES * SECONDS_PER_MINUTE,
-      // The site makes the account, with its name, before it uses the link
-      // (src/server/features/accounts/sign-in-writes.ts).
       disableSignUp: true,
       generateToken: newToken,
       storeToken: {
@@ -258,7 +208,6 @@ type Auth = ReturnType<typeof betterAuth<AuthOptions>>;
 
 let instance: Auth | undefined;
 
-// The key Better Auth signs session cookies with.
 function authSecret(): string {
   return hexHmacSha256(readSessionSecret(), SECRET_PURPOSE);
 }
@@ -271,14 +220,11 @@ function makeAuth(): Auth {
   });
 }
 
-// The site's Better Auth instance, made on first use. A failure to make it
-// is not kept, so the next use tries again.
 function auth(): Auth {
   instance ??= makeAuth();
   return instance;
 }
 
-// The verifications row identifier of the link that holds token.
 function signInLinkIdentifier(token: string): string {
   return `${SIGN_IN_LINK_PREFIX}${hexSha256(token)}`;
 }

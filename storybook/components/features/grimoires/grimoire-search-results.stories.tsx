@@ -8,8 +8,6 @@ const NAME_MATCHES: readonly GrimoireNameMatch[] = ENTRIES.map(
   ({ grimoire, resting }) => ({ grimoire, resting }),
 );
 
-// What a search of the Grimoires page finds: grimoires by name, and passages
-// by name or by a task in them.
 const meta = preview.meta({
   component: GrimoireSearchResults,
   args: { query: "chapter", found: FOUND },

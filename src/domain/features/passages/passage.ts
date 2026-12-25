@@ -10,8 +10,6 @@ import { isWithinLength, LINE_BREAK } from "@/domain/shared/one-line-text.ts";
 import type { PASSAGE_FIELDS } from "@/server/features/passages/passage-reads.ts";
 import type { Row } from "@/server/shared/db/read-rows.ts";
 
-// One line of up to max characters, trimmed. An issue's message is a code for
-// the copy to word, the first issue being the one to show.
 function oneLine(max: number): z.ZodString {
   return z
     .string()
@@ -27,12 +25,9 @@ const TASK_TEXT: z.ZodString = oneLine(TASK_LINE_MAX);
 const PASSAGE_ID = z.guid().toLowerCase().brand<"PassageId">();
 type PassageId = z.infer<typeof PASSAGE_ID>;
 
-// Editable passages give their tasks the passage's kind. Tasks move
-// between these kinds, and a passage can change from one to the other.
 const LIST_PASSAGE_KIND = z.enum(LIST_PASSAGE_KINDS);
 type ListPassageKind = z.infer<typeof LIST_PASSAGE_KIND>;
 
-// What a passage of each kind holds.
 const CONTENT_OF: Readonly<Record<PassageKind, "list" | "essay" | "zotero">> = {
   task: "list",
   tally: "list",
@@ -42,10 +37,8 @@ const CONTENT_OF: Readonly<Record<PassageKind, "list" | "essay" | "zotero">> = {
 
 type PassageKind = (typeof PASSAGE_KINDS)[number];
 
-// One of a grimoire's passages, as the pages, reads and writes share it.
 type Passage = Row<typeof PASSAGE_FIELDS>;
 
-// A passage that holds tasks.
 type ListPassage = Passage & { readonly type: ListPassageKind };
 
 interface PassageNameConflict {
@@ -54,17 +47,13 @@ interface PassageNameConflict {
   readonly passageName: string;
 }
 
-// What saving a passage's form answers. A refused form keeps what it was sent
-// with, for another try.
 type PassageFormResult =
-  // A new essay's id, to open it.
   | { readonly kind: "saved"; readonly passageId?: PassageId }
   | {
       readonly kind: "problem";
       readonly draft: Readonly<Record<string, string>>;
       readonly error: string;
     }
-  // What is wrong with the name, for its own field.
   | {
       readonly kind: "name-problem";
       readonly draft: Readonly<Record<string, string>>;

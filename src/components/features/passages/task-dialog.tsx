@@ -21,8 +21,6 @@ import type { PassageChanges } from "@/hooks/features/passages/use-passage-chang
 const ADD_COPY: typeof GRIMOIRE_OVERVIEW_COPY.adder =
   GRIMOIRE_OVERVIEW_COPY.adder;
 
-// A refusal stays in the passage's dialog. A successful mutation publishes its
-// feedback and Undo through the passage's action.
 function TaskDialog({
   task,
   passage,
@@ -31,7 +29,6 @@ function TaskDialog({
   finalFocus,
   onClosed,
 }: {
-  // The task to edit. Without one, the dialog adds a task.
   readonly task?: Task | undefined;
   readonly passage: Passage;
   readonly contents: readonly Task[];
@@ -59,7 +56,6 @@ function TaskDialog({
   function validate(text: string): ReturnType<ValidateText> {
     return validateNewText(contents, text, initial);
   }
-  // The change that saves a draft, or undefined when it changes nothing.
   function changeOf({ text, cadence }: TaskDraft): TaskChange | undefined {
     if (task === undefined) {
       return {

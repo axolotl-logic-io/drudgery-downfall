@@ -1,8 +1,6 @@
 import type { ComponentProps, JSX, ReactNode } from "react";
 import { Heading } from "@/components/base/typography.tsx";
 
-// A page section's heading, with a rule that runs to the end of the line
-// after it and after its quiet detail, if it has one.
 function SectionHead({
   title,
   detail,

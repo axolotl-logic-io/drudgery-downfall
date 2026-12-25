@@ -22,7 +22,6 @@ const NOTHING_FOUND = {
   found: { grimoires: [], passages: [] },
 };
 
-// A passage with a task or tally for each text, all of which match.
 function matchOf(
   type: ListPassageKind,
   texts: readonly string[],
@@ -55,7 +54,6 @@ function field(): Locator {
   return page.getByRole(...named("searchbox", GRIMOIRES_PAGE_COPY.search));
 }
 
-// Types text and waits for the address its search asks for.
 async function searchFor(text: string): Promise<string> {
   const requested = Promise.withResolvers<string>();
   replace.mockImplementationOnce((href) => {

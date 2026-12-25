@@ -55,7 +55,6 @@ type SectionOf<Kind extends GrimoireSection["kind"]> = Extract<
   { kind: Kind }
 >;
 
-// Key a new paragraph's editor by its anchor so each new place starts fresh.
 function paragraphKey(essayId: PassageId, target: ParagraphTarget): string {
   if ("id" in target) {
     return target.id;
@@ -181,8 +180,6 @@ function panelEssay(
   };
 }
 
-// The page that the address opens. A section whose passage is gone, or never
-// was in the grimoire, opens Overview, which takes one more read.
 async function readDestination(
   user: UserId,
   grimoireId: string,
@@ -240,7 +237,6 @@ async function sectionContent(
           tallies={section.tallies}
         />
       );
-    // readDestination opens Overview instead.
     case "missing":
       return undefined;
     default:
@@ -248,8 +244,6 @@ async function sectionContent(
   }
 }
 
-// What the browser's tab calls the page: the passage it shows, its members, or
-// the grimoire. Someone the grimoire isn't open to learns no name.
 function titleOf(page: GrimoirePageRead | undefined): string {
   if (page === undefined) {
     return PROBLEMS_COPY.notFoundHeading;
@@ -261,8 +255,6 @@ function titleOf(page: GrimoirePageRead | undefined): string {
   return "passage" in section ? section.passage.name : grimoire.name;
 }
 
-// Asks for the same page as GrimoirePage does, so Next answers both from one
-// read.
 export async function generateMetadata({
   params,
   searchParams,
@@ -280,8 +272,6 @@ export async function generateMetadata({
   return { title: pageTitle(titleOf(page)) };
 }
 
-// Keep grimoire editors and dialogs within the viewport when the keyboard
-// opens.
 export const viewport: Viewport = { interactiveWidget: "resizes-content" };
 
 export default async function GrimoirePage({
@@ -293,8 +283,6 @@ export default async function GrimoirePage({
     searchParams,
     requireUser(),
   ]);
-  // How connecting Zotero went, when it sent the owner back to setup or a
-  // passage.
   const { zotero } = query;
   const zoteroOutcome = ZOTERO_OUTCOME.safeParse(zotero).data;
   const destination = grimoireDestination(query);

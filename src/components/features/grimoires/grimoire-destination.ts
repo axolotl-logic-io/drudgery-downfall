@@ -5,13 +5,10 @@ import { PASSAGE_ID } from "@/domain/features/passages/passage.ts";
 
 type SearchParameters = Readonly<Record<string, unknown>>;
 
-// What the address of a grimoire's page opens.
 interface GrimoireDestination {
   readonly view: GrimoireView;
-  // The paragraph to edit, or where a new one goes, in an essay.
   readonly target: ParagraphTarget | undefined;
   readonly exporting: boolean;
-  // Overview with its Zotero setup open.
   readonly settingUpZotero: boolean;
 }
 
@@ -47,8 +44,6 @@ function parseParagraphTarget(
   return undefined;
 }
 
-// The page and its header both take their destination from here. Their equal
-// views let Next answer both from one read, so neither may build its own.
 function grimoireDestination({
   section,
   paragraph,

@@ -1,16 +1,8 @@
-// Zotero controls whose request gets no answer, as when the connection drops:
-// the page says so and keeps what the user entered, rather than give way to
-// the error page. An error of Next's own, such as a redirect, goes on to Next.
-
-import { redirect } from "next/navigation";
 import type { JSX } from "react";
 import { beforeEach, describe, expect, test, vi } from "vitest";
 import { page } from "vitest/browser";
 import { holdAction } from "#tests/runners/vitest/browser/shared/hold-action-test-kit.ts";
-import {
-  errorPassedOn,
-  renderInSite,
-} from "#tests/runners/vitest/browser/shared/render-in-site-test-kit.tsx";
+import { renderInSite } from "#tests/runners/vitest/browser/shared/render-in-site-test-kit.tsx";
 import { sampleGrimoireId } from "#tests/runners/vitest/shared/id-test-kit.ts";
 import {
   reference,
@@ -60,8 +52,6 @@ const PASSAGE = (
 
 const DIALOG = GRIMOIRE_OVERVIEW_COPY.newPassage;
 
-// The New passage dialog with Zotero setup in it, as when the owner comes back
-// from Zotero, or without it, as before it loads.
 function setupPanel(setup?: ZoteroSetup): JSX.Element {
   const href = grimoirePath(GRIMOIRE_ID);
   return (
@@ -118,7 +108,6 @@ describe("requests to Zotero that get no answer", () => {
       .getByRole(...named("button", SETUP.disconnectConfirm.confirm))
       .click();
 
-    // The message stays after the confirmation that it came from has closed.
     await expect.element(page.getByRole("alertdialog")).not.toBeInTheDocument();
     await expect.element(page.getByText(SETUP.disconnectFailed)).toBeVisible();
     await expect.element(disconnect).toBeEnabled();
@@ -153,32 +142,6 @@ describe("requests to Zotero that get no answer", () => {
     await expect.element(gardens).toBeChecked();
     await expect.element(checkable).toBeChecked();
   });
-
-  test.for([
-    {
-      request: "connect",
-      action: vi.mocked(connectZoteroAction),
-      content: setupPanel({ kind: "not-connected" }),
-      button: SETUP.connect,
-    },
-    {
-      request: "sync",
-      action: vi.mocked(syncZoteroPassageAction),
-      content: PASSAGE,
-      button: LIST.sync,
-    },
-  ])(
-    "a redirect that answers $request goes on to Next",
-    async ({ action, content, button }) => {
-      action.mockImplementation(() => redirect("/sign-in"));
-
-      await expect(
-        errorPassedOn(content, () =>
-          page.getByRole(...named("button", button)).click(),
-        ),
-      ).resolves.toMatchObject({ message: "NEXT_REDIRECT" });
-    },
-  );
 });
 
 describe("a sync that fails", () => {

@@ -8,7 +8,6 @@ const TONES: Readonly<Record<ProgressTone, string>> = {
     "bg-primary/15 [&::-moz-progress-bar]:bg-primary [&::-webkit-progress-value]:bg-primary",
   experience:
     "bg-(--experience-track) [&::-moz-progress-bar]:bg-experience [&::-webkit-progress-value]:bg-experience",
-  // A goal met.
   reached:
     "bg-primary/15 [&::-moz-progress-bar]:bg-heal [&::-webkit-progress-value]:bg-heal",
 };

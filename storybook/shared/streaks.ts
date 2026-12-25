@@ -3,7 +3,6 @@ import { LIFE_ID, THESIS_ID, TODAY } from "./passages.ts";
 
 const STARTED = new Date("2026-01-10T12:00:00Z");
 
-// Two grimoires with recurring tasks of every cadence between them.
 const STREAK_GRIMOIRES: readonly StreakGrimoire[] = [
   {
     grimoire: { id: THESIS_ID, name: "Thesis" },

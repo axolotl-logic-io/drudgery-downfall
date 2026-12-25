@@ -1,6 +1,4 @@
 #!/usr/bin/env bash
-# Deploy from the repository root and wait for the build to be ready.
-# Publish the URL for failure reports even when Vercel reports a failed build.
 set -euo pipefail
 
 here="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
@@ -28,8 +26,6 @@ for attempt in 1 2; do
   "${deploy[@]}" --meta "githubCommitSha=$GITHUB_SHA" \
     --token "$VERCEL_TOKEN" > "$work/deploy.json" 2> "$work/deploy.err" || status=$?
   cat "$work/deploy.err" >&2
-  # The CLI prints either the deployment or a status wrapping it. A URL
-  # means Vercel accepted a deployment, so keep it for the failure report.
   url="$(jq -r '(.deployment // .).url // empty' "$work/deploy.json" 2>/dev/null || true)"
   if [[ "$status" -eq 0 || -n "$url" || "$attempt" -eq 2 ]] ||
     ! grep -Eiq '^Error: (fetch failed|Reached the max retries per request limit)' "$work/deploy.err"; then

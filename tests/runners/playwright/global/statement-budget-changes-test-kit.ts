@@ -1,8 +1,3 @@
-// The most statements that each change may send before the page renders
-// again: the session check, a lock, and the write. Each row opens the
-// change's page and answers how to perform it. The grimoires, passages and
-// essays are large, so a change that sends a statement for each thing in one
-// goes over its limit.
 import { expect, type Page } from "@playwright/test";
 import { STATEMENT_LABEL_HEADER } from "#scripts/test-env/statement-report.mts";
 import { logIn } from "#tests/runners/playwright/shared/log-in-test-kit.ts";
@@ -56,13 +51,11 @@ interface Setup {
   readonly testData: TestData;
 }
 
-// Makes the change and waits for the outcome that the user sees.
 type Perform = () => Promise<void>;
 
 interface ChangeRow {
   readonly name: string;
   readonly prepare: (setup: Setup) => Promise<Perform>;
-  // Only for a change that may send more than CHANGE_LIMIT, with the reason.
   readonly exception?: { readonly limit: number; readonly reason: string };
 }
 
@@ -80,9 +73,6 @@ function pageChange(name: keyof typeof PAGE_CHANGES): ChangeRow {
   };
 }
 
-// A streak square changes before the site answers, and the change's own
-// request, without a label, can still be open. So this also waits for the
-// answer.
 function squareChange(name: "check-off-task" | "uncheck-task"): ChangeRow {
   const { prepare } = pageChange(name);
   return {
@@ -104,7 +94,6 @@ function squareChange(name: "check-off-task" | "uncheck-task"): ChangeRow {
   };
 }
 
-// A task passage with many tasks, in a large grimoire.
 async function largeTaskPassage({
   account,
   testData,
@@ -119,7 +108,6 @@ async function largeTaskPassage({
   return address;
 }
 
-// An essay with many sections, notes and paragraphs, in a large grimoire.
 async function largeEssay({ account, testData }: Setup): Promise<EssayAddress> {
   const { id: grimoireId } = await testData.grimoire("Delta history");
   const { id: essayId } = await savedPassage(account.id, grimoireId, {
@@ -200,7 +188,6 @@ async function uncheckDuringFight(setup: Setup): Promise<Perform> {
 
 async function startFight(setup: Setup): Promise<Perform> {
   const { page, account, testData } = setup;
-  // A fight needs a task to check off.
   await testData.task(await testData.grimoire(), "Stretch");
   await logIn(page, account, "/badlands");
   return async (): Promise<void> => {
@@ -243,7 +230,6 @@ async function requestSignInLink({ page, account }: Setup): Promise<Perform> {
   return async (): Promise<void> => {
     await click(page.getByRole(...named("button", LOGIN_COPY.send)));
     await expect(formStatus(page)).toHaveText(LOGIN_COPY.checkEmail);
-    // The site emails the link after its response, and that work counts too.
     await waitForOutboxEntriesTo(account.email, 1);
   };
 }

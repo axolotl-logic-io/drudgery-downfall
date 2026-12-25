@@ -80,7 +80,6 @@ describe("syncing a Zotero List passage", () => {
       ]),
     );
 
-    // Two distinct items with the same citation each appear.
     const baldwin = {
       bib: bookBib("Baldwin, James", "Giovanni's Room"),
       collections: [collectionKey],
@@ -144,7 +143,6 @@ describe("syncing a Zotero List passage", () => {
       "Baldwin, James. Giovanni's Room. Example Press, 2020.",
       "Zola, Émile. Germinal. Example Press, 2020.",
     ]);
-    // The retitled work keeps its identity.
     expect(after.references[0]?.id).toBe(emma.id);
     expect(new Set(after.references.map(({ id }) => id)).size).toBe(
       after.references.length,
@@ -154,7 +152,6 @@ describe("syncing a Zotero List passage", () => {
     expect(after.lastSyncProblem).toBeNull();
     expect(after.syncedAt).toStrictEqual(syncedAt);
 
-    // A custom name stays through later renames.
     await expect(
       saveZoteroPassageSettings(
         owner.id,

@@ -30,9 +30,6 @@ function previewAppearance(format: ExportFormat): string {
   return `${PREVIEW_SURFACE} px-4 py-3`;
 }
 
-// The rich preview takes the look of each kind of block from essay-layout.css,
-// which matches the copied text. Only the indent of a section inside another
-// is set here.
 function richLayout({ kind, depth }: ExportBlock): string | undefined {
   if (kind !== "section" || depth < 2) {
     return undefined;
@@ -40,7 +37,6 @@ function richLayout({ kind, depth }: ExportBlock): string | undefined {
   return RICH_INDENT[Math.min(depth, RICH_INDENT.length - 1)];
 }
 
-// The Word preview follows the paper's own layout, block by block.
 function wordLayout({ kind, depth }: ExportBlock): string {
   if (kind === "section") {
     return `italic ${SECTION_INDENT[Math.min(depth, SECTION_INDENT.length - 1)] ?? ""}`;
@@ -73,7 +69,6 @@ function previewBlock(
   );
 }
 
-// The works cited start a sheet of their own.
 function wordSheets(blocks: readonly ExportBlock[]): readonly ExportBlock[][] {
   const works = blocks.findIndex(({ kind }) => kind === "works-cited");
   if (works === -1) {

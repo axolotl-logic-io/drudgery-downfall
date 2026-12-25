@@ -1,16 +1,3 @@
-// The locks a write takes before it reads or changes what a grimoire holds:
-// the acting account, the grimoires in id order, and then the one passage or
-// task it changes. Each lock here is one statement.
-//
-// Only the locked rows are sure to be current: when another write made the
-// statement wait, it sees the rest as it was before the wait. So a write reads
-// anything else in a later statement, membership included, through a predicate
-// from src/server/shared/db/owner-scope.ts. Removing a member takes the
-// grimoire's lock, so what that statement finds holds until tx ends.
-//
-// The grimoire locks wait for each other, but not for the key shares that
-// paragraph saves and foreign-key checks take.
-
 import { and, asc, eq, inArray, type SQL, sql } from "drizzle-orm";
 import type { WithSubqueryWithSelection } from "drizzle-orm/pg-core";
 import type { PassageId } from "@/domain/features/passages/passage.ts";
@@ -32,16 +19,13 @@ import { grimoires } from "@/server/shared/db/tables/grimoires.ts";
 import { passages, tasks } from "@/server/shared/db/tables/passages.ts";
 import { users } from "@/server/shared/db/tables/users.ts";
 
-// The part of a lock that takes the account's row and then the grimoires', and
-// holds the grimoires that are open to user. Postgres runs it on its own, so
-// whatever joins it is locked after it.
 function lockedGrimoires(
   tx: Transaction,
   user: UserId,
   ids: readonly GrimoireId[],
   strength: AccountLock = "key share",
 ): WithSubqueryWithSelection<typeof grimoires._.columns, "grimoire"> {
-  // An array reads, and so locks, the account before the first grimoire.
+  // The array makes Postgres lock the account before the first grimoire.
   const locked = tx
     .select({ id: users.id })
     .from(users)
@@ -63,8 +47,6 @@ function lockedGrimoires(
   );
 }
 
-// The owners and members of the grimoires, for unsavedFighters, with the people
-// whom the check-offs of the source belong to or healed, who may have left.
 function peopleOf(
   ids: readonly GrimoireId[],
   source: SQL = sql`select null`,
@@ -83,9 +65,6 @@ function peopleOf(
   `;
 }
 
-// Locks the acting account and the grimoires, and answers the people of the
-// grimoires with fights to save first. "missing" when a grimoire is gone or not
-// open to user, or when one of active isn't Active.
 async function lockGrimoires(
   tx: Transaction,
   user: UserId,
@@ -127,12 +106,9 @@ interface PassageAddress {
 interface LockedPassage {
   readonly type: (typeof passages.$inferSelect)["type"];
   readonly status: GrimoireStatus;
-  // The people of the grimoire with fights to save first.
   readonly fighters: readonly UserId[];
 }
 
-// Locks the acting account, the grimoire and the passage. Undefined when the
-// passage is gone or the grimoire isn't open to user.
 async function lockPassage(
   tx: Transaction,
   user: UserId,
@@ -153,20 +129,15 @@ async function lockPassage(
   return row;
 }
 
-// A task of a grimoire, by its row in one passage or by its number.
 type TaskAddress =
   | (PassageAddress & { readonly id: TaskId })
   | { readonly grimoireId: GrimoireId; readonly number: number };
 
 interface LockedTask {
-  // The task as it counts now.
   readonly task: typeof tasks.$inferSelect;
   readonly status: GrimoireStatus;
-  // The grimoire owner's, and the date there.
   readonly timeZone: string;
   readonly today: LocalDate;
-  // The people of the grimoire, and those with a check-off of the task, who
-  // have fights to save first.
   readonly fighters: readonly UserId[];
 }
 
@@ -177,8 +148,6 @@ function isAt(address: TaskAddress): SQL | undefined {
   return and(eq(tasks.id, address.id), eq(tasks.passageId, address.passageId));
 }
 
-// Locks the acting account, the grimoire and the task. Undefined when the task
-// is gone or the grimoire isn't open to user.
 async function lockTask(
   tx: Transaction,
   user: UserId,

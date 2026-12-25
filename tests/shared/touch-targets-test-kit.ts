@@ -1,13 +1,4 @@
-// The controls on the page smaller than WCAG 2.2's 2.5.8 (Target Size
-// (Minimum)) asks, with their sizes. Left out are those that it exempts or
-// that are not targets:
-// - A link in a sentence, where the line of text sets its size: an inline
-//   link whose nearest block ancestor is a paragraph, list item or table cell
-//   with other text.
-// - Disabled controls, such as a task list's read-only checkboxes.
-// - Hidden inputs that mirror a picker's value for a form.
-// Call it once the page is still. Runs in the page, so it can use nothing from
-// outside itself.
+// Runs in the page, so it can use nothing from outside itself.
 async function smallTargets(): Promise<string[]> {
   const MinimumPx = 24;
 
@@ -49,7 +40,6 @@ async function smallTargets(): Promise<string[]> {
     );
   }
 
-  // Brings a control whose layout the browser has deferred into view first.
   async function sizeOf(control: Element): Promise<DOMRect> {
     if (!control.checkVisibility({ contentVisibilityAuto: true })) {
       control.scrollIntoView({ block: "center" });
@@ -67,7 +57,6 @@ async function smallTargets(): Promise<string[]> {
       "a[href], button, input, select, textarea, summary",
     ),
   ].filter(isTarget);
-  // One at a time, so that no scroll moves a control before it is measured.
   const small = await Array.fromAsync(targets, async (control) => {
     const { width, height } = await sizeOf(control);
     if (width >= MinimumPx && height >= MinimumPx) {

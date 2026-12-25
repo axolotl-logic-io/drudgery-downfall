@@ -5,8 +5,6 @@ import type { PlayContext } from "#storybook/shared/play-open.ts";
 import { GrimoiresBrowse } from "@/components/features/grimoires/grimoires-browse.tsx";
 import { GRIMOIRES_PAGE_COPY } from "@/copy/features/grimoires/grimoires-page.ts";
 
-// The Grimoires page without a search: the pinned grimoires, then all of
-// them.
 const meta = preview.meta({
   component: GrimoiresBrowse,
   args: {

@@ -14,7 +14,6 @@ import { useNextFocus } from "@/hooks/shared/use-next-focus.ts";
 import { awakeTasks } from "@/rules/features/inbox/inbox.ts";
 import { grimoirePath } from "@/util/features/grimoires/grimoire-path.ts";
 
-// A task's key among every grimoire's.
 function rowKey({ grimoire, number }: InboxTask): string {
   return `${grimoire.id}-${number}`;
 }
@@ -69,17 +68,12 @@ function InboxRow({
   );
 }
 
-// The user's unfinished tasks that they haven't snoozed, in the order given.
-// Checking off or snoozing a task takes its row away, so the same control of
-// the next row takes the focus. With every row gone, Unsnooze all brings back
-// the tasks they snoozed, if any.
 function Inbox({
   tasks,
   onCheckOff,
   onSnooze,
   onUnsnoozeAll,
 }: {
-  // Snoozed tasks included.
   readonly tasks: readonly InboxTask[];
   readonly onCheckOff: (task: InboxTask) => void;
   readonly onSnooze: (task: InboxTask) => void;

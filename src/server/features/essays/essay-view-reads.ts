@@ -1,6 +1,3 @@
-// The views that an essay's pages, panel and header make of its content
-// (essay-content-reads.ts), so that one read serves them all.
-
 import { TALLY_DAYS } from "@/constants/features/tallies/tallies.ts";
 import type { EssayExport } from "@/domain/features/essays/essay-export.ts";
 import type { EssayOutline } from "@/domain/features/essays/essay-outline.ts";
@@ -32,8 +29,6 @@ import {
 import { prosePreview } from "@/util/features/essays/prose.ts";
 import { datesUpTo } from "@/util/shared/local-date.ts";
 
-// The nodes in outline order. A removed section hides its descendants even
-// though their own rows stay.
 function visibleNodes({ nodes }: EssayContent): ShownNode[] {
   return outlineBranch(outlineChildren(nodes), null);
 }
@@ -79,8 +74,6 @@ function essayExport(title: string, content: EssayContent): EssayExport {
   return flattenEssay(title, content.nodes, citations);
 }
 
-// The editor of the target paragraph or of a new one, or undefined when the
-// essay no longer has the paragraph or the place.
 function paragraphEditor(
   content: EssayContent,
   target: ParagraphTarget,
@@ -140,7 +133,6 @@ function paragraphEditor(
   };
 }
 
-// The essay's words and goal, as its side panel shows them.
 function essayTools(content: EssayContent): EssayToolsView {
   const { today, wordGoal, days } = content;
   const { words, paragraphs } = outlineSummary(visibleNodes(content));

@@ -2,24 +2,18 @@
 
 import { useId } from "react";
 
-// The words around a field's control: its label, an optional hint, and the
-// error that the form's last answer found in it, if any.
 interface FieldWords {
   readonly label: string;
   readonly hint?: string | undefined;
   readonly error?: string | undefined;
 }
 
-// The attributes a field gives its control, so the control is named by the
-// label, described by the hint and the error, and marked invalid while the
-// error shows.
 interface ControlWiring {
   readonly id: string;
   "aria-describedby"?: string;
   "aria-invalid"?: true;
 }
 
-// The ids of the field's parts, and the wiring for its control.
 function useFieldIds({ hint, error }: Pick<FieldWords, "hint" | "error">): {
   hintId: string;
   errorId: string;

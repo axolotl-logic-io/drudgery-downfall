@@ -9,7 +9,6 @@ import type { ZoteroReference } from "@/domain/features/zotero/zotero-passage.ts
 
 const onMove = fn(() => Promise.resolve(true));
 
-// The passage's first reference that isFound accepts.
 function referenceThat(
   isFound: (reference: ZoteroReference) => boolean,
 ): ZoteroReference {
@@ -36,7 +35,6 @@ function listFrame(Story: ComponentType): JSX.Element {
   );
 }
 
-// One reference of a Zotero List, with its checkmark and actions.
 const meta = preview.meta({
   component: ReferenceRow,
   args: {

@@ -1,5 +1,3 @@
-// The facts a user's activity is replayed from, which one statement reads.
-
 import { eq, sql } from "drizzle-orm";
 import { describe, expect, test } from "vitest";
 import { testEssay } from "#tests/runners/vitest/server/shared/essay-test-kit.ts";
@@ -30,12 +28,10 @@ import { grimoireMembers } from "@/server/shared/db/tables/grimoire-members.ts";
 import { users } from "@/server/shared/db/tables/users.ts";
 
 const TASKS = 2;
-// The midnights between HEALTH_SINCE and NOW in a time zone.
 const TWO_MIDNIGHTS = 2;
 const THREE_MIDNIGHTS = 3;
 
 describe("the facts of a user's activity", () => {
-  // Los Angeles changed its clocks on 2026-03-08.
   test.for([
     ["UTC", TWO_MIDNIGHTS],
     ["Asia/Kolkata", TWO_MIDNIGHTS],
@@ -129,7 +125,6 @@ describe("the facts of a user's activity", () => {
       { at: NOW, timeZone: "UTC", cadence: "daily" },
     );
 
-    // One statement sees one moment of the database, so the facts agree.
     await expect(
       statementsOf(() => readActivityNow(owner.id)),
     ).resolves.toHaveLength(1);

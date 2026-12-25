@@ -1,11 +1,3 @@
-// The streaks of a grimoire's recurring tasks. A recurring task repeats daily,
-// weekly or monthly: its cadence. Its period is the day, the week from Monday
-// or the month that holds a date, each starting at midnight in the grimoire
-// owner's time zone (src/server/shared/db/grimoire-today.ts). A task was done
-// in a period when someone checked it off on a date in it. A streak is a
-// recurring task's run of consecutive periods with it done. This file imports
-// nothing from the server, because the browser shows the streaks of the tasks as
-// they change.
 import { DAYS_PER_WEEK } from "@/constants/shared/time.ts";
 import type {
   Cadence,
@@ -18,15 +10,10 @@ import type {
 import type { LocalDate } from "@/domain/shared/local-date.ts";
 import { addDays, dateMoment, localDate } from "@/util/shared/local-date.ts";
 
-// A date's year and month, as YYYY-MM.
 const YEAR_AND_MONTH: number = "YYYY-MM".length;
 
-// The first date of the period that holds date: the date itself, the
-// Monday of its week, or the 1st of its month.
 function periodOf(date: LocalDate, cadence: Cadence): LocalDate {
   if (cadence === "weekly") {
-    // getUTCDay counts from Sunday, so the day before gives the days since
-    // Monday.
     const dayBefore = dateMoment(addDays(date, -1));
     return addDays(date, -dayBefore.getUTCDay());
   }
@@ -36,8 +23,6 @@ function periodOf(date: LocalDate, cadence: Cadence): LocalDate {
   return date;
 }
 
-// The first date of the period count periods after the one that holds
-// date, or before it when count is negative.
 function addPeriods(
   date: LocalDate,
   cadence: Cadence,
@@ -54,9 +39,6 @@ function addPeriods(
   return addDays(date, count);
 }
 
-// The first date of a task's first period: the one it was added in, or first
-// repeated in if that is later. A task saved without the moment it first
-// repeated counts from when it was added.
 function firstPeriod(
   {
     createdAt,
@@ -74,10 +56,6 @@ function firstPeriod(
   return periodOf(localDate(new Date(first), timeZone), cadence);
 }
 
-// A task's mark in the period that holds a date: after the grimoire's current
-// one, untracked; in the current period, done once checked off and pending
-// until then; before it, done when someone checked it off on a date in it, and
-// otherwise unadded before the task's first period and missed from it.
 function markOn(
   history: TaskHistory,
   done: ReadonlySet<LocalDate>,
@@ -104,7 +82,6 @@ function markOn(
   return "missed";
 }
 
-// The first dates of the periods someone checked off a task in.
 function donePeriods(
   history: TaskHistory,
   { number, cadence }: Pick<TrackedTask, "number" | "cadence">,
@@ -123,8 +100,6 @@ function checkOffDates(
   return history.checkOffs.find((each) => each.number === number)?.dates ?? [];
 }
 
-// Each recurring task's streak length, by its number. A period before the
-// current one without a check-off ends a streak.
 function streakLengths(
   history: TaskHistory,
   tasks: readonly TrackedTask[],
@@ -146,8 +121,6 @@ function streakLengths(
   return found;
 }
 
-// The first dates of the count periods up to the one that holds last,
-// oldest first.
 function periodsUpTo(
   last: LocalDate,
   cadence: Cadence,
@@ -158,7 +131,6 @@ function periodsUpTo(
   );
 }
 
-// Each recurring task's mark in the period that holds each date.
 function markRows(
   history: TaskHistory,
   tasks: readonly TrackedTask[],
@@ -174,9 +146,6 @@ function markRows(
   });
 }
 
-// The periods of a cadence several grimoires' rows share: count of them, up to
-// the one that holds the newest of the grimoires' todays, which differ when
-// their owners' time zones do. With no grimoires there are none.
 function sharedPeriods(
   todays: readonly LocalDate[],
   cadence: Cadence,
@@ -189,9 +158,6 @@ function sharedPeriods(
   return periodsUpTo(newest, cadence, count);
 }
 
-// A grimoire's history and recurring tasks after a change of one task's mark in
-// one period: in the current period it is the task's own check, and in an
-// earlier one it is whether someone checked it off in it.
 function withMark<Task extends TrackedTask>(
   history: TaskHistory,
   tasks: readonly Task[],

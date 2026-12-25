@@ -1,7 +1,3 @@
-// A grimoire's streaks as Home reads them: today is 2026-11-24 in UTC, and two
-// recurring tasks, one done today and one with a long name, added on
-// 2026-11-19, so earlier dates are before it was added.
-
 import { sampleGrimoireId } from "#tests/runners/vitest/shared/id-test-kit.ts";
 import { PASSAGE_ID } from "@/domain/features/passages/passage.ts";
 import { TASK_ID } from "@/domain/features/passages/task.ts";
@@ -58,7 +54,6 @@ const STREAK_GRIMOIRE = {
   ],
 } as const;
 
-// An unfinished task of the same grimoire that doesn't repeat.
 const FERN = {
   id: TASK_ID.parse("c3f7a2d4-6e1b-4a59-8d0c-7b9e2f4a6c81"),
   passageId: STREAK_PASSAGE_ID,

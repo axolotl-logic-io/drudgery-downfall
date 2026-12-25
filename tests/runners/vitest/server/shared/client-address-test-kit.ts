@@ -2,7 +2,6 @@ const ADDRESS_WORDS = /.{4}/gu;
 const IPV6_SUFFIX_LENGTH = 24;
 const clientAddresses = new Map<string, string>();
 
-// Gives a test client a stable IPv6 address from the documentation range.
 function testClientAddress(key: string = crypto.randomUUID()): string {
   const previous = clientAddresses.get(key);
   if (previous !== undefined) {

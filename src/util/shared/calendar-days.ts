@@ -1,11 +1,6 @@
-// The parts of a calendar date as the site writes them: its weekday, day of
-// the month and month.
-
 import type { LocalDate } from "@/domain/shared/local-date.ts";
 import { dateMoment } from "@/util/shared/local-date.ts";
 
-// Each part of a calendar date, the same on the server and in every
-// browser, since the date already is the user's own.
 const WEEKDAY = new Intl.DateTimeFormat("en", {
   weekday: "short",
   timeZone: "UTC",
@@ -27,12 +22,10 @@ function dayOfMonth(date: LocalDate): string {
   return String(Number(date.slice(-2)));
 }
 
-// A date's month, shortened: "Nov".
 function monthOf(date: LocalDate): string {
   return MONTH.format(dateMoment(date));
 }
 
-// A date's weekday in full: "Thursday".
 function longWeekdayOf(date: LocalDate): string {
   return LONG_WEEKDAY.format(dateMoment(date));
 }

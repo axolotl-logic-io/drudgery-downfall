@@ -1,6 +1,3 @@
-// The words of a signed-in user's sprints beside their running timer, with
-// controlled replies from the server.
-
 import React, { type ContextType, type JSX } from "react";
 import { describe, expect, onTestFinished, test, vi } from "vitest";
 import { page } from "vitest/browser";
@@ -18,7 +15,6 @@ import { TimerContext } from "@/hooks/features/timer/use-account-timer.ts";
 import { PANEL_ACCOUNT, T } from "./timer-test-kit.tsx";
 
 const WORDS = 120;
-// Midnight falls within the work period of the sprint that runs.
 const MINUTES_UNTIL_MIDNIGHT = 20;
 const MS_UNTIL_MIDNIGHT = MINUTES_UNTIL_MIDNIGHT * MS_PER_MINUTE;
 const FIFTY_TEN: TimerSchedule = {
@@ -54,7 +50,6 @@ const LATER_SPRINTS: SprintWords["sprints"] = [
   { startMs: T, schedule: FIFTY_TEN, words: 150, writtenToday: true },
 ];
 
-// Time moves only as the test moves it.
 function freezeTime(): void {
   vi.useFakeTimers({
     now: T,
@@ -65,7 +60,6 @@ function freezeTime(): void {
   });
 }
 
-// The site's timer as each page's read brings it, in a new object.
 function siteTimer(): JSX.Element {
   return (
     <CurrentTimerProvider
@@ -77,7 +71,6 @@ function siteTimer(): JSX.Element {
   );
 }
 
-// The Timer page, which Next.js keeps while another page shows.
 function keptPage(mode: "visible" | "hidden"): JSX.Element {
   return (
     <TimerContext value={ACCOUNT_TIMER}>

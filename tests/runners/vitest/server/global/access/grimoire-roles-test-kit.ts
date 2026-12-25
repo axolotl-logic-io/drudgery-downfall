@@ -1,5 +1,3 @@
-// A grimoire and a user in each of the five roles one can have toward it.
-
 import {
   addInvitee,
   addMember,
@@ -21,7 +19,6 @@ import { events } from "@/server/shared/db/tables/events.ts";
 import { tallyDays } from "@/server/shared/db/tables/tallies.ts";
 import { localDate } from "@/util/shared/local-date.ts";
 
-// The five ways a user can stand toward a grimoire.
 const ROLES = [
   "owner",
   "member",
@@ -31,10 +28,6 @@ const ROLES = [
 ] as const;
 type Role = (typeof ROLES)[number];
 
-// The owner's grimoire shared with a member, with a pending invitee and a
-// removed member, and a stranger beside it: two tasks in its Tasks passage, the
-// change version of the second, a task the removed member added to Ideas before
-// their removal, and the member's check-off of the first task.
 async function grimoireWithEveryRole(): Promise<{
   readonly users: Readonly<Record<Role, User>>;
   readonly grimoire: Grimoire;
@@ -107,15 +100,12 @@ async function grimoireWithEveryRole(): Promise<{
   ) {
     throw new Error("The member was not removed");
   }
-  // The test writes the member's check-off itself, so the tasks stay as
-  // they are for the tests that change them.
   await getDb().insert(events).values({
     userId: member.id,
     event: "checking-off",
     grimoireId: grimoire.id,
     source: "1",
   });
-  // A day's total, written directly, so the passages stay as they are.
   await getDb()
     .insert(tallyDays)
     .values({

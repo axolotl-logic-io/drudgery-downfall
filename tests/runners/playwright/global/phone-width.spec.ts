@@ -1,8 +1,3 @@
-// Every page at a phone's width, with one-word names as long as the site
-// allows: nothing scrolls sideways, every control is large enough to touch,
-// a row of tabs stays one row, and the page shows one first-level heading. The
-// page each test ends on is checked as every test's is (usePhoneWidth in
-// fixtures.ts).
 import { expect, type Locator, type Page } from "@playwright/test";
 import { test } from "#tests/runners/playwright/shared/fixtures.ts";
 import { addSession } from "#tests/runners/playwright/shared/log-in-test-kit.ts";
@@ -33,18 +28,12 @@ import {
 
 const ROWS = Object.values(PAGES).flat();
 
-// The first-level headings that the page displays. A dialog that opens with its
-// page, such as the Zotero settings, hides the heading from screen readers only.
-// After a redirect in the browser, the first address's header stays in the
-// document, but isn't displayed.
 function pageHeading(page: Page): Locator {
   return page
     .getByRole("heading", { level: 1, includeHidden: true })
     .filter({ visible: true });
 }
 
-// Opens each row's address in turn, and answers what is wrong with it on a
-// phone.
 async function phoneFaultsAt(
   page: Page,
   site: SeededSite,

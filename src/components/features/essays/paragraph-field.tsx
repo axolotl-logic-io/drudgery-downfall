@@ -69,7 +69,6 @@ function paintChips(
 const CITATION_CHIP =
   "inline-block min-h-citation max-w-full cursor-pointer wrap-anywhere rounded-control bg-primary/15 px-1.5 align-baseline font-semibold text-foreground data-[missing=true]:bg-field/70 data-[missing=true]:text-muted data-[selected=true]:outline-2 data-[selected=true]:outline-primary data-[selected=true]:outline-offset-1";
 
-// Prose as text and chips. paintChips gives the chips their labels.
 function proseContent(
   prose: string,
   citations: readonly Citation[],
@@ -90,7 +89,6 @@ function proseContent(
   return content;
 }
 
-// The clipboard type that keeps the citation markers of cut prose.
 const PROSE_TYPE = "application/x-paragraph-prose";
 
 function ParagraphField({
@@ -114,9 +112,7 @@ function ParagraphField({
 }): JSX.Element {
   const countId = useId();
   const composingRef = useRef<boolean>(false);
-  // Where the caret was when focus last left the text.
   const caretRef = useRef<number | undefined>(undefined);
-  // The text being dragged, while the drag started in this field.
   const draggedRef = useRef<Range | undefined>(undefined);
   useLayoutEffect(() => {
     const field = fieldRef.current;
@@ -143,10 +139,6 @@ function ParagraphField({
       ),
     );
   }, [busy, citations, draft, fieldRef, selectedMarker]);
-  // Someone who opens a paragraph from the site is about to edit it. A page
-  // that loads at a paragraph's address is busy until it hydrates, and leaves
-  // focus alone. Back shows the page again as it was, and runs this again, so
-  // the caret returns to its place.
   const focusOpened = useEffectEvent((): void => {
     if (!busy && fieldRef.current !== null) {
       focusParagraph(fieldRef.current, caretRef.current ?? draft.length);
@@ -168,7 +160,6 @@ function ParagraphField({
     composingRef.current = false;
     input(event);
   }
-  // Cut keeps a citation, so that Paste can put it back.
   function cut(event: ClipboardEvent<HTMLDivElement>): void {
     const range = selectedRange(event.currentTarget);
     if (busy || range === undefined) {
@@ -185,8 +176,6 @@ function ParagraphField({
       deleteRange(range);
     }
   }
-  // The prose of an earlier cut, unless one of its citations is unknown here or
-  // is back in the text.
   function cutProse(data: DataTransfer): string | undefined {
     const prose = data.getData(PROSE_TYPE);
     const known = new Set(citations.map(({ id }) => citationMarker(id)));
@@ -202,8 +191,6 @@ function ParagraphField({
     if (busy || range === undefined) {
       return;
     }
-    // Paste plain text at the selection, or an earlier cut with its citations.
-    // Strip marker delimiters from external text.
     const prose =
       cutProse(event.clipboardData) ??
       plainProse(event.clipboardData.getData("text/plain"));

@@ -13,8 +13,6 @@ const TRAIL: JSX.Element = (
 
 const OTHER_BUSY_LABEL = "Saving draft";
 
-// The breadcrumb band that animates while a page changes or another control
-// on the page is busy (aria-busy="true").
 const meta = preview.meta({
   component: PageChangeBand,
   parameters: {

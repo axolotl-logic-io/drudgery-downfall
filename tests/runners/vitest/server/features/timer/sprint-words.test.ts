@@ -153,8 +153,6 @@ describe("sprint words", () => {
     expect((await readExperience(writer.id)).counts.writing).toBe(0);
   });
 
-  // Kiritimati's day starts 14 hours before UTC's, and the day of the zone
-  // west of it all 12 hours after.
   test.for([
     ["Pacific/Kiritimati", "2026-11-14T10:00:00Z"],
     ["Etc/GMT+12", "2026-11-14T12:00:00Z"],

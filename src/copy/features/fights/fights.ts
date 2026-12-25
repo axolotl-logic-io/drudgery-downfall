@@ -49,7 +49,6 @@ function requiredWork(monster: Monster): string {
   return `Add ${REQUIRED_WORK[monster.weakness]} to a grimoire to fight the ${monster.name}.`;
 }
 
-// A word for each way a fight ends, as its result shows it.
 const OUTCOME_NAMES = {
   slaying: "Slain",
   defeated: "Defeated",
@@ -99,8 +98,6 @@ const FIGHTS_COPY = {
   finishFight: (monster: string): string =>
     `Finish your fight with the ${monster} to choose another.`,
   slain: (count: number): string => `Slain ${formatCount(count)}`,
-  // The credit at the foot of the Badlands. The links need keys, because the
-  // sentence comes back as a list.
   artCredit: (sourceLink: ReactNode, licenseLink: ReactNode): ReactNode[] => [
     `Monster art by ${MONSTER_ARTIST_NAMES}, from `,
     sourceLink,

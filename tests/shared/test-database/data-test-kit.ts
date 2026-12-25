@@ -17,7 +17,6 @@ import { readTasksNow, startingPassages } from "./page-reads-test-kit.ts";
 
 interface TestData {
   readonly grimoire: (name?: string, createdAt?: Date) => Promise<Grimoire>;
-  // A task at the end of the grimoire's Tasks passage.
   readonly task: (
     grimoire: Grimoire,
     text: string,
@@ -41,7 +40,6 @@ async function testGrimoire(
   return { ...grimoire, createdAt };
 }
 
-// The passage as saved, for a save that the grimoire must take.
 async function savedPassage(
   ...save: Parameters<typeof savePassage>
 ): Promise<Passage> {

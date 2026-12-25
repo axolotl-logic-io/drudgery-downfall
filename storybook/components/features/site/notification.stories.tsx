@@ -8,8 +8,6 @@ const COPY_LABEL = "Copy link";
 const COPIED_NOTICE = "Link copied to the clipboard.";
 const FAILED_NOTICE = "The link could not be copied.";
 
-// The bar that shows a message from any control on the page, such as a
-// button that calls useNotification(). A notice closes with its close button.
 const meta = preview.meta({
   component: NotificationProvider,
   args: {

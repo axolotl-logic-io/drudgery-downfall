@@ -19,10 +19,6 @@ function saveFailed(): TimeZoneState {
   return { kind: "error", message: ACCOUNT_COPY.timeZoneFailed };
 }
 
-// The form that changes the time zone whose midnight starts the user's
-// days. It opens at the saved time zone, and says when it saved. The notice
-// comes from an effect because the form sends the Server Action itself, so
-// that it also works without scripts.
 function TimeZoneForm({
   saved,
   choices,

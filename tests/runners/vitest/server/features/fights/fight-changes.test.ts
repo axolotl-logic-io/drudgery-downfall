@@ -1,5 +1,3 @@
-// What a start does to a fled fight, and starts made at the same time.
-
 import { asc, eq } from "drizzle-orm";
 import { describe, expect, test } from "vitest";
 import { missedMorning } from "#tests/runners/vitest/server/shared/health-morning-test-kit.ts";
@@ -36,7 +34,6 @@ async function noFight(): Promise<void> {
   // The user starts with none.
 }
 
-// Starts a fight and flees it, which keeps its database slot.
 async function fledFight(user: UserId): Promise<FightId> {
   await changeFight(user, START);
   const id = await lastFightId(user);

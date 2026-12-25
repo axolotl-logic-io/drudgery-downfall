@@ -15,14 +15,6 @@ const meta = preview.meta({
 
 export const Input = meta.story({});
 
-export const InvalidInput = meta.story({
-  args: { "aria-invalid": true, defaultValue: "" },
-});
-
-export const DisabledInput = meta.story({
-  args: { disabled: true },
-});
-
 export const Area = meta.story({
   render: () => <TextArea aria-label="Note" defaultValue={NOTE} rows={4} />,
 });
@@ -36,16 +28,6 @@ export const Select = meta.story({
         { value: "daily", label: "Every day" },
         { value: "weekdays", label: "Weekdays" },
       ]}
-    />
-  ),
-});
-
-export const DisabledSelect = meta.story({
-  render: () => (
-    <NativeSelect
-      aria-label="Cadence"
-      disabled={true}
-      options={[{ value: "daily", label: "Every day" }]}
     />
   ),
 });

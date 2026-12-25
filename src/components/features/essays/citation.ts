@@ -33,7 +33,6 @@ function matchingReferences(
       return true;
     }),
   }));
-  // Without a search, buried references stay out unless nothing else shows.
   const areBuriedListed = search.trim() !== "" || seen.size === 0;
   const buried = collections.map((collection) => ({
     ...collection,

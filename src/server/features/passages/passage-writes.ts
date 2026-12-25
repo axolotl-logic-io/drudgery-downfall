@@ -1,6 +1,3 @@
-// Adds a passage to a grimoire, and changes one's settings: its name, its kind,
-// its word goal and the grimoire it is in. Each locks first, and then one
-// statement checks and saves everything.
 import { type SQL, sql } from "drizzle-orm";
 import {
   LIST_PASSAGE_KIND,
@@ -38,8 +35,6 @@ interface PassageEdit {
   readonly destination?: GrimoireId | undefined;
 }
 
-// Who saves a passage, the grimoire it is in, and the grimoire it goes to,
-// which is the same one unless it moves.
 interface PassageSave {
   readonly user: UserId;
   readonly grimoireId: GrimoireId;
@@ -51,12 +46,8 @@ type SavedPassage =
   | PassageNameConflict
   | { readonly kind: "missing" | "inactive" | "invalid" };
 
-// The saved passage, for the part named passage to return as saved.
 const SAVED_PASSAGE: SQL<Passage> = readObject(PASSAGE_FIELDS);
 
-// What a statement that saves a passage answers: a name that is taken, or the
-// passage it saved. No row when a grimoire or the passage isn't open to the
-// user.
 const SAVED_FIELDS = {
   conflict: sql<NameConflict | null>`(select to_json(conflict) from conflict)`,
   passage: orNull(
@@ -77,8 +68,6 @@ function savedPassage(row: Row<typeof SAVED_FIELDS> | undefined): SavedPassage {
   return { kind: "saved", passage: row.passage };
 }
 
-// Where a passage goes in the grimoire it arrives in: last, and pinned when it
-// is the grimoire's first. The grimoire's row is in the part named grimoire.
 function arrival(grimoire: SQL): SQL {
   return sql`(
     select
@@ -126,9 +115,6 @@ async function addPassage(
   return savedPassage(row);
 }
 
-// What a change saves in the passage. An essay keeps its goal when settings
-// doesn't give one, and null clears it. A passage keeps its pin in its
-// grimoire, and arrives in another as a new passage does.
 function changedColumns(
   { grimoireId, destination }: PassageSave,
   { name, type, wordGoal }: NamedPassageSettings,
@@ -151,8 +137,6 @@ function changedColumns(
   `;
 }
 
-// Changes a passage. Only one that contains tasks can change kind or grimoire,
-// and then its tasks change with it.
 async function changePassage(
   tx: Transaction,
   save: PassageSave,
@@ -173,7 +157,6 @@ async function changePassage(
     tx,
     user,
     { ...move, tasks: sql`passage_id = ${relocating}` },
-    // A passage moves only to an Active grimoire.
     { needsActive: isChangingGrimoire },
   );
   if (locked !== "locked") {
@@ -226,12 +209,6 @@ async function changePassage(
   return savedPassage(row);
 }
 
-// Adds a passage to the grimoire, or, with a passageId, changes that one and
-// moves it to the destination. An essay stays in its grimoire and stays an
-// essay. "missing" when the passage or a grimoire isn't open to user, "inactive"
-// when the passage would move to a grimoire that isn't Active, and "invalid" when
-// it can't move. Its reads stay as they were then, because the page's update
-// could close the form that holds what was typed.
 async function savePassage(
   user: UserId,
   grimoireId: GrimoireId,

@@ -45,7 +45,6 @@ export const PairedPassages = meta.story({
   },
 });
 
-// A grimoire just after the user pins it, before its passages arrive.
 export const JustPinned = meta.story({
   args: {
     entry: LIFE_ENTRY,

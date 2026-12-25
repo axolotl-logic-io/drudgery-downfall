@@ -19,13 +19,10 @@ const MARK_TEXT: Readonly<Record<DayMark, string>> = {
   untracked: "not started yet",
 };
 
-// A passage in a Home add row's menu, by its grimoire.
 function passageName(grimoire: string, passage: string): string {
   return `${grimoire} › ${passage}`;
 }
 
-// A Home widget's name and type, and what it shows, in the All widgets
-// table.
 interface WidgetCopy {
   readonly name: string;
   readonly type: string;
@@ -60,11 +57,6 @@ const WIDGETS: Readonly<Record<HomeWidget, WidgetCopy>> = {
   },
 };
 
-// Home, the signed-in landing page: the widgets the user pins, which are their
-// health and experience (src/copy/features/health/health.ts), their Fight card
-// (src/copy/features/fights/fights.ts), the streaks of every recurring task
-// across their grimoires, by cadence (src/copy/features/streaks/cadence.ts), and
-// their Inbox (src/copy/features/inbox/inbox.ts).
 const HOME_COPY = {
   title: pageTitle("Home"),
   heading: "Home",
@@ -72,7 +64,6 @@ const HOME_COPY = {
   streakColumn: "Streak",
   today: "Today",
   taskCount: (count: number): string => formatQuantity(count, "task", "tasks"),
-  // A recurring task's streak unit, after its number.
   streakUnit: (streak: number, cadence: Cadence): string => {
     const { one, many } = CADENCE_COPY.words(cadence);
     if (streak === 1) {
@@ -80,17 +71,11 @@ const HOME_COPY = {
     }
     return many;
   },
-  // A square, by its accessible name; whether it is checked says whether
-  // the recurring task was checked off.
   square: (task: string, period: string): string => `${task}, ${period}`,
-  // The same for an unchecked square from before the task repeated.
   unaddedSquare: (task: string, period: string): string =>
     `${task}, ${period}, ${MARK_TEXT.unadded}`,
-  // A square's period and mark, for screen readers.
   period: (period: string, mark: DayMark): string =>
     `${period}: ${MARK_TEXT[mark]}`,
-  // In place of the streaks with no recurring task: how to add one, below
-  // this, or, with no Tasks passage to add it to, how to make one first.
   noTasks: (canAdd: boolean): string => {
     if (canAdd) {
       return `To add ${REPEATING_TASK}, select ${ADD_TASK} below.`;
@@ -106,15 +91,12 @@ const HOME_COPY = {
   passageName,
   taskAdded: (text: string, grimoire: string, passage: string): string =>
     `Added “${text}” to ${passageName(grimoire, passage)}.`,
-  // The pinned widgets, and the table of every widget under them.
   pinned: "Pinned widgets",
   noPins: `To show a widget here, select ${GRIMOIRE_OVERVIEW_COPY.pinAction} next to it in ${ALL_WIDGETS}.`,
-  // On another page, where a widget would show what the page tells of.
   canPin: (widget: HomeWidget): string =>
     `You can pin the ${WIDGETS[widget].name} widget on Home.`,
   all: ALL_WIDGETS,
   widgets: WIDGETS,
-  // A Fight widget's size while no fight runs.
   noFight: "No fight",
   pinFailed: "The change to Home couldn’t be saved. Try again.",
   markFailed: "The checkmark couldn’t be saved. Try again.",

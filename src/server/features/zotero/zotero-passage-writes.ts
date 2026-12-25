@@ -1,8 +1,3 @@
-// Adding a Zotero List passage to its owner's grimoire with the references it
-// imported, and removing it. Everyone a grimoire is open to may read its Zotero
-// List passages and change their references; the rest is its owner's
-// (src/server/shared/db/owner-scope.ts).
-
 import { and, eq, sql } from "drizzle-orm";
 import type {
   PassageId,
@@ -31,14 +26,11 @@ interface ImportedCollection extends FoundCollection {
   readonly checkable: boolean;
 }
 
-// How adding a passage went: "missing" when the grimoire isn't the owner's.
 type AddedPassage =
   | { readonly kind: "added"; readonly id: PassageId }
   | { readonly kind: "missing" }
   | PassageNameConflict;
 
-// Adds the passage with what it imported, once tx holds the grimoire, which
-// every change of a passage's name or place locks.
 async function addPassage(
   tx: Transaction,
   owner: UserId,
@@ -95,8 +87,6 @@ async function addPassage(
   return { kind: "added", id: row.id };
 }
 
-// Adds a Zotero List passage at the end of the owner's grimoire, holding the
-// items in their order, as one successful import.
 async function insertZoteroPassage(
   owner: UserId,
   grimoireId: GrimoireId,
@@ -105,24 +95,18 @@ async function insertZoteroPassage(
   const outcome = await writeTransaction("insertZoteroPassage", (tx) =>
     addPassage(tx, owner, grimoireId, imported),
   );
-  // When the grimoire is missing, the owner's reads stay: setup still holds the
-  // collection they chose.
   if (outcome.kind === "added") {
     expireReads({ grimoires: [grimoireId] });
   }
   return outcome;
 }
 
-// Removes the owner's Zotero List passage with its references. "missing"
-// when there was none.
 async function removeZoteroPassage(
   owner: UserId,
   grimoireId: GrimoireId,
   passageId: PassageId,
 ): Promise<"removed" | "missing"> {
   const outcome = await writeTransaction("removeZoteroPassage", async (tx) => {
-    // A paragraph save that cites one of the passage's references holds the
-    // grimoire, so it finishes before the references go.
     const locked = await lockOwnedGrimoire(tx, owner, grimoireId, "update");
     if (locked === "missing") {
       return "missing";
@@ -146,8 +130,6 @@ async function removeZoteroPassage(
   if (outcome === "removed") {
     expireReads({ grimoires: [grimoireId] });
   } else {
-    // The owner's page is out of date, so their reads expire to show what is
-    // there now.
     expireReads({ accounts: [owner] });
   }
   return outcome;

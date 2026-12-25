@@ -1,6 +1,3 @@
-// Adds of a passage's tasks, each with an Undo, from the passage, Home and Quick
-// Add. Each locks the passage, and then saves the task in one statement, unless a
-// task there has its text.
 import { type SQL, sql } from "drizzle-orm";
 import { LIST_PASSAGE_KIND } from "@/domain/features/passages/passage.ts";
 import type { Cadence } from "@/domain/features/streaks/streaks.ts";
@@ -30,8 +27,6 @@ import {
 import { readStatement } from "@/server/shared/db/read-rows.ts";
 import { passages } from "@/server/shared/db/tables/passages.ts";
 
-// A task added from Quick Add. It goes above the others, and in a task passage
-// it can start checked off.
 interface QuickAdd {
   readonly kind: "quick-add";
   readonly text: string;
@@ -40,16 +35,12 @@ interface QuickAdd {
 
 interface NewTask {
   readonly text: string;
-  // Whether a tasks row keeps the new task out (hasTextIn).
   readonly hasText: SQL;
   readonly cadence: Cadence | undefined;
   readonly isTask: boolean;
   readonly isQuickAdd: boolean;
 }
 
-// The parts that insert the task, with its event, at the end of the passage, or
-// at the top from Quick Add. In a task passage it takes the grimoire's next
-// number.
 function insertedTask(
   user: UserId,
   { passageId }: PassageAddress,
@@ -104,10 +95,6 @@ function insertedTask(
   `;
 }
 
-// Adds a task that is already checked off, in one statement. It leaves the
-// changes of an add and then a check, so Undo reverses the check-off first,
-// as it does for a manual check. The check-off takes its grimoire from
-// open_grimoire, so a task with the same text leaves that empty.
 async function insertCheckedOff(
   tx: Transaction,
   user: UserId,
@@ -172,7 +159,6 @@ async function addTask(
     ({ cadence } = change);
   }
   const passage = await lockPassage(tx, user, target);
-  // A Zotero List passage's references are read-only.
   const type = LIST_PASSAGE_KIND.safeParse(passage?.type).data;
   const isRecurring = cadence !== undefined;
   if (passage === undefined || type === undefined) {

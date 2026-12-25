@@ -5,9 +5,6 @@ import { reportAsyncEventFailure } from "@/components/base/async-event.ts";
 import { TIMER_COPY } from "@/copy/features/timer/timer.ts";
 import { useNotification } from "@/hooks/shared/use-notification.ts";
 
-// Copies url to the clipboard, then says in a notice whether it worked.
-// failed is the notice for a clipboard that refuses. A later copy, or
-// forget, drops the notice of a copy still in progress.
 function useCopyUrl(
   url: string,
   failed: string,

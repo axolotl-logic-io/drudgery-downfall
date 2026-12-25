@@ -5,11 +5,7 @@ import {
   INTRO_PARAGRAPH,
   NEXT_PARAGRAPH,
 } from "#storybook/shared/essays.ts";
-import { playOpen } from "#storybook/shared/play-open.ts";
-import {
-  ContextParagraph,
-  ContextSheet,
-} from "@/components/features/essays/paragraph-context.tsx";
+import { ContextParagraph } from "@/components/features/essays/paragraph-context.tsx";
 import { ESSAY_COPY } from "@/copy/features/essays/essay.ts";
 
 const meta = preview.meta({
@@ -36,8 +32,3 @@ export const WithCitation = meta.story({
 });
 
 export const Busy = meta.story({ args: { busy: true } });
-
-export const Sheet = meta.story({
-  render: () => <ContextSheet busy={false} />,
-  play: playOpen("dialog"),
-});

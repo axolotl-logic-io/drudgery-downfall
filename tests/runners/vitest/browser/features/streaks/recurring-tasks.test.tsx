@@ -29,7 +29,6 @@ const TASK_PASSAGES: StreakTaskPassages = {
 
 const CALL = "Call grandma";
 const EARLIER = "2026-11-23";
-// The day before the task was added, repeating.
 const BEFORE_REPEATING = "2026-11-18";
 
 function addButton(): Locator {

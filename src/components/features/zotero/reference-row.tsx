@@ -14,8 +14,6 @@ import { plainText } from "@/util/features/zotero/entry-text.ts";
 
 const COPY: typeof ZOTERO_COPY.list = ZOTERO_COPY.list;
 
-// One reference: its checkmark, when the passage is checkable, its entry, a
-// link to the item in Zotero, and its actions.
 function ReferenceRow({
   reference,
   checkable,

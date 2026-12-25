@@ -1,6 +1,3 @@
-// An email built around one link, in Vellum's voice, as plain text and as
-// simple HTML: paragraphs before the link, the link, paragraphs after it,
-// and a sign-off. Every text is escaped for the HTML.
 import type { EmailMessage } from "@/server/shared/email/email-message.ts";
 
 const HTML_ESCAPES: Readonly<Record<string, string>> = {
@@ -25,7 +22,6 @@ interface LinkEmail {
   readonly subject: string;
   readonly before: readonly string[];
   readonly url: string;
-  // What the HTML's link says; the plain text shows the address itself.
   readonly linkText: string;
   readonly after: readonly string[];
   readonly signOff: string;

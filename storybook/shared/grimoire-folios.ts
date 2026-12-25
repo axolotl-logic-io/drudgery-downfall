@@ -11,9 +11,6 @@ import { TASK_ID, type Task } from "@/domain/features/passages/task.ts";
 import { grimoirePath } from "@/util/features/grimoires/grimoire-path.ts";
 import { LIFE_ID, RECURRING_TASK, TASKS, THESIS_ID } from "./passages.ts";
 
-// The pinned grimoires, their passages, and a search's matches, for the
-// stories of the Grimoires page and its parts.
-
 const LIFE_TASKS: Passage = samplePassage({
   id: PASSAGE_ID.parse("00000000-0000-4000-8000-000000000711"),
   name: "Tasks",
@@ -21,7 +18,6 @@ const LIFE_TASKS: Passage = samplePassage({
 
 const MATCH_TASK_ID = TASK_ID.parse("00000000-0000-4000-8000-000000000721");
 
-// The first of these has the word that the search looks for.
 const THESIS_CONTENTS: readonly Task[] = [
   sampleTask({
     id: MATCH_TASK_ID,

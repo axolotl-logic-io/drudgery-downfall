@@ -1,5 +1,3 @@
-// The plan of a paragraph save: which stored paragraphs it changes, the texts
-// it leaves, and the nodes and words that change with them.
 import { PARAGRAPH_TEXT } from "@/domain/features/essays/outline.ts";
 import type { ParagraphDraft } from "@/server/features/essays/citation-writes.ts";
 import { revised } from "@/server/features/essays/essay-node-writes.ts";
@@ -12,8 +10,6 @@ import type { EssayWrite } from "@/server/features/essays/essay-scope.ts";
 import type { WordChange } from "@/server/features/essays/essay-word-writes.ts";
 import { wordCount } from "@/util/features/essays/prose.ts";
 
-// The first text goes in first, when there is one, and each other gets a new
-// paragraph.
 interface ParagraphEdit {
   readonly first: StoredParagraph | undefined;
   readonly removed: StoredParagraph | undefined;
@@ -45,8 +41,6 @@ function paragraphEdit(
   return { first, removed: existing, texts: [joined, ...parts.slice(1)] };
 }
 
-// The stored nodes and the words that the edit changes, once its texts are
-// drafts.
 function editChanges(
   write: EssayWrite,
   { first, removed }: ParagraphEdit,
@@ -65,8 +59,6 @@ function editChanges(
       wordsAfter: 0,
     });
   }
-  // A split or join is one save. Its rows share the receipt time, and the
-  // edited paragraph comes last so Write can resume there.
   for (const { id, content } of [...drafts.slice(1), ...drafts.slice(0, 1)]) {
     let wordsBefore = 0;
     if (id === first?.id) {

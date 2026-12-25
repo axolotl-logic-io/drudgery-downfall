@@ -1,4 +1,3 @@
-// A Zotero List's references, on its own page and pinned to the grimoire.
 const REFERENCE_LIST = "flex flex-col";
 
 const REFERENCE_ROW =

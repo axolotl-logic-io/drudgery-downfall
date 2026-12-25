@@ -2,7 +2,6 @@ import type { JSX } from "react";
 import { ChoiceField } from "@/components/base/choice-input.tsx";
 import { ZOTERO_COPY } from "@/copy/features/zotero/zotero.ts";
 
-// The checkbox that makes a passage checkable.
 function CheckableFields({
   defaultChecked,
 }: {

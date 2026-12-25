@@ -41,8 +41,6 @@ function ObsPreview({
   );
 }
 
-// Gives the URL that shows only the account's current timer, for a browser
-// source.
 function ObsUrlGenerator({
   account,
   schedule,
@@ -55,7 +53,6 @@ function ObsUrlGenerator({
   const path = obsTimerPath(account);
   const url = hydrated ? new URL(path, globalThis.location.origin).href : "";
   const { copy, forget } = useCopyUrl(url, TIMER_COPY.obsCopyFailed);
-  // The page can go away while the dialog is open.
   useEffect(() => forget, [forget]);
 
   function changeOpened(shouldOpen: boolean): void {

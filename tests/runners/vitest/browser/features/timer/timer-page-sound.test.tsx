@@ -1,6 +1,3 @@
-// The Timer page under the site's header, as a guest sees it: the timer that
-// this tab started runs on the page and in the header's Timer panel.
-
 import { describe, expect, test, vi } from "vitest";
 import { render } from "vitest-browser-react";
 import { inSiteFrame } from "#tests/runners/vitest/browser/shared/site-frame-test-kit.tsx";
@@ -23,7 +20,6 @@ const FIFTY_TEN: TimerSchedule = {
 };
 
 describe("a guest's Timer page", () => {
-  // The Focus Timer has no Timer panel, so the page's timer runs alone.
   test.for([
     { place: "in the Focus Timer", timerFocus: true },
     { place: "beside the header's Timer panel", timerFocus: false },

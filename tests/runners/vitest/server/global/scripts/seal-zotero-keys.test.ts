@@ -1,8 +1,3 @@
-// `mise run ops:seal-zotero-keys` changes stored Zotero keys beside a live
-// site. Each test runs the real command, scripts/ops/seal-zotero-keys.ts, in its
-// own Node process against a scratch database of this test's own, named by a
-// pulled-style env file in a temporary directory.
-
 import { rm, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import process from "node:process";
@@ -33,7 +28,6 @@ import {
 import { openPool } from "@/server/shared/db/client.ts";
 
 const SCRIPT = join(ROOT, "scripts/ops/seal-zotero-keys.ts");
-// The setting the script reads its env file's directory from.
 const OPS_DIR_SETTING = "DRUDGERY_DOWNFALL_OPS_DIR";
 const SESSION_SECRET = "session-secret-of-the-sealing-test";
 const KEY_SECRET = "zotero-key-secret-of-the-sealing-test";
@@ -53,7 +47,6 @@ interface Run {
 async function run(...args: readonly string[]): Promise<Run> {
   const { status, stdout, stderr } = await subprocesses().run(
     process.execPath,
-    // package.json has no "type", so Node warns when it loads its scripts.
     [
       "--disable-warning=MODULE_TYPELESS_PACKAGE_JSON",
       SCRIPT,
@@ -76,7 +69,6 @@ async function saveSettings(...lines: readonly string[]): Promise<void> {
   );
 }
 
-// Stores the key as it is given, for a new user.
 async function store(stored: (owner: UserId) => Promise<string>): Promise<{
   readonly owner: UserId;
   readonly stored: string;
@@ -94,7 +86,6 @@ async function store(stored: (owner: UserId) => Promise<string>): Promise<{
   return { owner, stored: value };
 }
 
-// The key as the site would store it with these secrets.
 async function sealed(
   owner: UserId,
   apiKey: string,
@@ -172,7 +163,6 @@ describe("sealing the stored Zotero keys again", () => {
       stderr: "",
     });
 
-    // The new secret alone opens them.
     vi.stubEnv("SESSION_SECRET", "the-next-session-secret");
     vi.stubEnv("ZOTERO_KEY_SECRET", KEY_SECRET);
     const resealed = await Promise.all(
@@ -198,7 +188,6 @@ describe("sealing the stored Zotero keys again", () => {
       unreadable.stored,
     );
 
-    // A second run changes nothing.
     await expect(run()).resolves.toMatchObject({
       status: 0,
       stdout: expect.stringContaining(

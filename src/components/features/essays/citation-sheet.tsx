@@ -102,8 +102,6 @@ function CitationPicker({
   const [search, setSearch] = useState("");
   const [showBuried, setShowBuried] = useState(false);
   const searchRef = useRef<HTMLInputElement>(null);
-  // "Find a replacement" puts the picker in a sheet that is already open, where
-  // the sheet's own first focus is over.
   useLayoutEffect(() => {
     searchRef.current?.focus();
   }, []);
@@ -245,8 +243,6 @@ function CitationDetails({
   );
 }
 
-// fieldRef is the field that takes the focus when the sheet opens, unless its
-// content has taken it.
 function CitationSheet({
   children,
   title,

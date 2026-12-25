@@ -15,7 +15,6 @@ function TextInput({
   );
 }
 
-// How the text in a TextArea looks. A note uses italic, as its reader sees it.
 const TEXT_VARIANTS = {
   plain: "",
   italic: "font-heading text-sm italic",
@@ -36,8 +35,6 @@ function TextArea({
   );
 }
 
-// The site's arrow at the end of a select menu, in place of the browser's. It
-// fades with a disabled select, its peer.
 function SelectArrow({
   children,
 }: {
@@ -53,14 +50,11 @@ function SelectArrow({
   );
 }
 
-// One choice in a NativeSelect.
 interface NativeSelectOption {
   readonly value: string | number;
   readonly label: string;
 }
 
-// A browser select menu of fixed options: the user picks one and cannot
-// type.
 function NativeSelect({
   className = "",
   options,

@@ -17,8 +17,6 @@ const ESSAY_ADDRESS = {
 };
 const ESSAY_TITLE = "Rivers Remembered";
 
-// The editor open on current, the essay's one paragraph. Pass each value that
-// the test needs to differ.
 function paragraphEditor(
   current: ParagraphView,
   view: Partial<ParagraphEditorView> = {},

@@ -12,7 +12,6 @@ import { formatCount } from "@/copy/shared/count.ts";
 import { MAX_HEALTH } from "@/data/features/health/health.ts";
 import type { Experience } from "@/domain/features/experience/experience.ts";
 
-// The user's health and experience as two bars with labels and values.
 function Vitals({
   health,
   experience,

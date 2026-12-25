@@ -1,8 +1,3 @@
-// What a sync of a Zotero List passage writes: it holds the passage, then saves
-// what it found or why it failed. Between the two, the sync
-// (src/server/features/zotero/zotero-sync.ts) reads Zotero outside any
-// transaction.
-
 import { and, eq, notExists, notInArray, type SQL, sql } from "drizzle-orm";
 import {
   isUnavailable,
@@ -38,37 +33,27 @@ import {
 } from "@/server/shared/db/tables/zotero.ts";
 import { writeTransaction } from "@/server/shared/db/write-transaction.ts";
 
-// How long a sync may hold its passage before another may start: as long as
-// Vercel lets a function run (vercel.json), so that one that never finished
-// doesn't keep it.
+// As long as Vercel lets a function run (vercel.json).
 const SYNC_HOLD: SQL = sql`interval '1 minute'`;
 
 const HELD_PASSAGE_FIELDS = {
-  // When this sync took hold of it. Another time there means that another sync
-  // took the passage over.
   heldSince: sql<string>`${zoteroPassages.syncStartedAt}::text`,
   zoteroUserId: zoteroPassages.zoteroUserId,
   collectionKey: zoteroPassages.collectionKey,
   itemsVersion: zoteroPassages.itemsVersion,
 } as const;
 
-// A passage that a sync holds, with what the sync reads Zotero with.
 interface HeldPassage extends PassageAddress, Row<typeof HELD_PASSAGE_FIELDS> {
   readonly connection: SealedConnection | undefined;
 }
 
-// A collection as a sync or an import read it, with its items in Works
-// Cited order.
 interface FoundCollection {
   readonly collectionName: string;
-  // Undefined when they are the ones that the passage holds.
   readonly items: readonly ZoteroItem[] | undefined;
   readonly itemsVersion: string | null;
   readonly syncedAt: Date;
 }
 
-// Holds the owner's passage for a sync; "already-syncing" while another sync
-// holds it.
 function beginZoteroSync(
   owner: UserId,
   { grimoireId, passageId }: PassageAddress,
@@ -107,8 +92,6 @@ function beginZoteroSync(
   });
 }
 
-// Lets the passage go after a failed sync, unless another sync took it over.
-// The references stay as they were.
 async function failZoteroSync(
   owner: UserId,
   { grimoireId, passageId, heldSince }: HeldPassage,
@@ -119,7 +102,6 @@ async function failZoteroSync(
       .update(zoteroPassages)
       .set({
         syncStartedAt: null,
-        // A problem that says nothing of the collection leaves this as it was.
         unavailable: isUnavailable(problem) ? problem : undefined,
         lastSyncProblem: problem,
       })
@@ -134,10 +116,6 @@ async function failZoteroSync(
   expireReads({ grimoires: [grimoireId] });
 }
 
-// The parts that make the passage's references the collection's items, and
-// bring the citations of those references up to date where they differ. The
-// citations take their text from the items, because no part sees what another
-// one writes. An item without an entry leaves the one that they have.
 function savedReferences(
   tx: Transaction,
   owner: UserId,
@@ -192,8 +170,6 @@ function savedReferences(
   ];
 }
 
-// The part that gives the passage its collection's name, when no other passage
-// has it.
 function renamed(
   tx: Transaction,
   owner: UserId,
@@ -215,20 +191,12 @@ function renamed(
   return sql`renamed as ${update}`;
 }
 
-// Saves what the sync found, and lets the passage go for the next sync. If the
-// sync read the items, the references become them: in Works Cited order, or
-// once someone reordered the passage, in the passage's order with new items at
-// the end. Nothing changes when the passage went while the sync ran: "missing".
-// Nor does it when the sync took so long that another one took the passage
-// over: "already-syncing".
 async function finishZoteroSync(
   owner: UserId,
   held: HeldPassage,
   { collectionName, items, itemsVersion, syncedAt }: FoundCollection,
 ): Promise<"synced" | "missing" | "already-syncing"> {
   const outcome = await writeTransaction("finishZoteroSync", async (tx) => {
-    // A paragraph save locks the citations that it keeps, but not the passage.
-    // It holds the grimoire, so it finishes before this updates them.
     const locked = await lockOwnedZoteroPassage(tx, owner, held, "update");
     if (locked === undefined) {
       return "missing";

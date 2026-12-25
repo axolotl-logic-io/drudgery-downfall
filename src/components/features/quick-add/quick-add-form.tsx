@@ -36,11 +36,6 @@ function validateQuickAdd(text: string): ReturnType<ValidateText> {
   return { text: checked.data };
 }
 
-// The text to add and the passage to add it to, in a grimoire Quick Add offers.
-// Into a task passage, the task can be added checked off.
-// Saving shows where the text went beside the button and clears the text
-// at once; a refusal brings the text back, unless a new one has been
-// started, and says why.
 function QuickAddForm({
   grimoires,
   grimoireId,
@@ -65,8 +60,6 @@ function QuickAddForm({
     QuickAddGrimoire["passages"][number],
     QuickAddGrimoire
   >(grimoires, grimoireId);
-  // Kept as the passage changes, like the grimoire and passage, and sent only
-  // into a task passage.
   const [checkedOff, setCheckedOff] = useState<boolean>(false);
   const addsCheckedOff = checkedOff && chosenPassage?.type === "task";
   const {

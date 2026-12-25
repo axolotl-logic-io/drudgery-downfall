@@ -47,10 +47,6 @@ function DialogStepForm(
   return <Stack {...props} as="form" gap={4} />;
 }
 
-// While closeDisabled is true, such as while a step saves, the dialog can't
-// close and Back does nothing. Focus moves to the control marked with
-// data-step-start, or else to the first button, when the step changes and when
-// the focused control gives way to other content, such as once a step loads.
 function StepDialog({
   label,
   steps,

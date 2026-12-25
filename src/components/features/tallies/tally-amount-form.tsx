@@ -17,10 +17,6 @@ function focusField(input: HTMLInputElement | null): void {
   input?.select();
 }
 
-// A number field for a tally's amount, such as one to add to today's total
-// or a day's new total. Fractions and negatives are fine. Saving closes it
-// at once, and a refused save opens it again with the amount, from
-// initial; Escape or Cancel closes it without saving.
 function TallyAmountForm({
   label,
   submit,

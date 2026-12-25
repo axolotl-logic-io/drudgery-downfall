@@ -5,7 +5,6 @@ import { twoUsers } from "#tests/runners/vitest/server/shared/two-users-test-kit
 import GrimoiresPage from "@/app/grimoires/page.tsx";
 import { ZOTERO_COPY } from "@/copy/features/zotero/zotero.ts";
 
-// The page renders here outside Next's App Router.
 vi.mock(import("next/navigation"), async (importOriginal) => {
   const { usePathname, useRouter, useSearchParams } = await import(
     "#tests/runners/vitest/shared/router-test-kit.ts"

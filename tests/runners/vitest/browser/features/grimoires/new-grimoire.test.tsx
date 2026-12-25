@@ -81,7 +81,6 @@ test("a name over the limit stays in the field, which says how to fix it", async
   expect(startGrimoireAction).not.toHaveBeenCalled();
 });
 
-// Sends a new grimoire that the server answers with a redirect to path.
 async function startThenRedirect(path: string): Promise<void> {
   vi.mocked(startGrimoireAction).mockImplementationOnce(() =>
     redirect(path, RedirectType.push),
@@ -96,7 +95,6 @@ function newGrimoire(): Locator {
   return page.getByRole(...named("button", NEW_GRIMOIRE_COPY.open));
 }
 
-// Opens the page of a grimoire, and returns its New passage button.
 async function openGrimoire(): Promise<Locator> {
   usePathname.mockReturnValue(STARTED);
   await render(

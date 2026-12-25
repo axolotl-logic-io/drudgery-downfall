@@ -58,7 +58,6 @@ const GRIMOIRES: readonly StreakGrimoire[] = [
     tracked(2, "Walk", "daily"),
   ]),
 ];
-// Life's one-off task has the number of a recurring task in Thesis.
 const ONE_OFFS: readonly OneOffTask[] = [
   {
     id: TASK_ID.parse("00000000-0000-4000-8000-000000000911"),

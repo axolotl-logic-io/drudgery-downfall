@@ -19,8 +19,6 @@ import { SITE_PANEL_COPY } from "@/copy/shared/site.ts";
 import { usePanelLocation } from "@/hooks/shared/use-panel-location.ts";
 import { useIsWideScreen } from "@/hooks/shared/use-wide-screen.ts";
 
-// Whether a plain click or press follows a link in this tab, rather than
-// opening it elsewhere.
 function willOpenHere(event: MouseEvent | PointerEvent): boolean {
   return !(
     event.defaultPrevented ||
@@ -32,9 +30,6 @@ function willOpenHere(event: MouseEvent | PointerEvent): boolean {
   );
 }
 
-// A docked site panel closing for a link to another page keeps the
-// breadcrumbs' room until that page shows, so the page
-// header doesn't move before the page does. SidePanel clears it then.
 function keepRoomFor(link: HTMLAnchorElement, dialog: HTMLDialogElement): void {
   const { pathname, search } = globalThis.location;
   if (`${link.pathname}${link.search}` !== `${pathname}${search}`) {
@@ -42,7 +37,6 @@ function keepRoomFor(link: HTMLAnchorElement, dialog: HTMLDialogElement): void {
   }
 }
 
-// Closes the panel when followed, even to the page already shown.
 function closeOnFollow(event: MouseEvent<HTMLAnchorElement>): void {
   const dialog = event.currentTarget.closest("dialog");
   if (dialog === null || !willOpenHere(event)) {
@@ -70,10 +64,8 @@ function PanelLink({
   );
 }
 
-// A dialog like Quick Add can sit in front of the docked site panel.
 const DIALOG_IN_FRONT = "[data-surface=dialog][data-open]";
 
-// The panel closes when the address changes.
 function SitePanel({ links }: { readonly links: ReactNode }): JSX.Element {
   const location = usePanelLocation();
   const dialogRef = useRef<HTMLDialogElement>(null);
@@ -97,10 +89,6 @@ function SitePanel({ links }: { readonly links: ReactNode }): JSX.Element {
     }
   }
 
-  // The docked site panel closes when a press or keyboard focus lands beside
-  // it, so it never covers the focused control, unless a dialog is in front. A
-  // pressed link keeps the breadcrumbs' room until its page shows, so a
-  // breadcrumb doesn't move away from the press that follows it.
   useEffect((): (() => void) | undefined => {
     if (!(isOpen && wide)) {
       return undefined;

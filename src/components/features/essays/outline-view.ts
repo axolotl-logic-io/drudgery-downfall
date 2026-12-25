@@ -19,13 +19,10 @@ interface OutlineRow {
   readonly node: OutlineNode;
   readonly depth: number;
   readonly count: number;
-  // Where Move up and Move down put the node, unless it is first or last.
   readonly up: Destination | undefined;
   readonly down: Destination | undefined;
 }
 
-// How deep each node in view sits. Everything below a folded node is out of
-// view, so it has no depth. The nodes list every parent before its children.
 function depthsInView(
   nodes: readonly OutlineNode[],
   folded: ReadonlySet<string>,
@@ -122,7 +119,6 @@ function movePreview(
   return nodes;
 }
 
-// The folds with a section and every section around it open.
 function foldsShowing(
   folded: ReadonlySet<string>,
   nodes: readonly OutlineNode[],

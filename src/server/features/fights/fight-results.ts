@@ -1,14 +1,3 @@
-// Saves how fights ended. A finished fight never changes, but a replay follows
-// every edit to the past. So a write that can change what a replay reads from
-// the past first saves the results of the fights that have ended
-// (saveEndedFights), after its lock. A replay then shows those fights from
-// their results.
-//
-// Checking a task off now, adding or splitting tasks, saving an essay, and
-// starting or fleeing a fight only add to the present, so they save none.
-//
-// A fight can end between an edit's replay and its commit. It has no result
-// yet, so that one edit can still change it.
 import { inArray, sql } from "drizzle-orm";
 import type { FightId, SavedResult } from "@/domain/features/fights/fight.ts";
 import type { UserId } from "@/domain/shared/ids.ts";
@@ -38,14 +27,6 @@ async function endedFights(
   return [...ended, ...(await endedFights(tx, others))];
 }
 
-// Saves the results of these people's ended fights that have none: those that
-// the write's lock found (unsavedFighters in
-// src/server/shared/db/account-write-lock.ts).
-//
-// The update takes the accounts before the fights, as a fight's own change
-// does, so the two never wait for each other. Another save, or an Undo of Flee,
-// can commit while this waits. This then finds a result, or a fight that isn't
-// fled any more, and leaves it.
 async function saveEndedFights(
   tx: Transaction,
   people: readonly UserId[],

@@ -1,13 +1,3 @@
-// Grimoire membership, stored in Postgres. A grimoire is open to its owner and
-// its accepted members (src/server/shared/db/owner-scope.ts). Anyone the
-// grimoire is open to may invite people
-// (src/server/features/grimoires/invitation-writes.ts), see who is in it and
-// remove a member or withdraw a pending invitation; no one can remove the
-// owner, who is never a member row. A pending invitation opens nothing of the
-// grimoire: only its invitee sees it, at the top of Grimoires, and only they
-// accept or decline it
-// (src/server/features/grimoires/invitation-answer-writes.ts).
-
 import { and, eq, sql } from "drizzle-orm";
 import type { RemovedPerson } from "@/domain/features/grimoires/membership.ts";
 import type { GrimoireId, UserId } from "@/domain/shared/ids.ts";
@@ -24,12 +14,6 @@ import {
 } from "@/server/shared/db/tables/grimoire-members.ts";
 import { writeTransaction } from "@/server/shared/db/write-transaction.ts";
 
-// Removes someone from the grimoire, as user: a member, user included, or a
-// pending invitee, whose invitation is withdrawn. Answers which of the two they
-// were: someone can accept while a page still shows them as invited. "missing"
-// when there is no one to remove: person is the owner or a stranger to the
-// grimoire, or the grimoire isn't open to user. What a removed member wrote
-// stays in the grimoire.
 async function removeFromGrimoire(
   user: UserId,
   request: { readonly grimoireId: GrimoireId; readonly person: UserId },

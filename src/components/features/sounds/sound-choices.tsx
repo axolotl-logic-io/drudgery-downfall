@@ -12,9 +12,6 @@ function chooseSoundOf(event: ChangeEvent<HTMLInputElement>): void {
   chooseSound(event.currentTarget.name, event.currentTarget.checked);
 }
 
-// A switch for each kind of sound, applied at once and remembered in this
-// browser. The Settings section's heading names them, so their legend is
-// for screen readers alone.
 function SoundChoices(): JSX.Element {
   const choices = useSoundChoices();
   return (

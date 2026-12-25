@@ -12,10 +12,6 @@ export const Reached = meta.story({
   args: { words: 2150, paragraphs: 16 },
 });
 
-export const Stacked = meta.story({
-  args: { className: "grid-cols-1" },
-});
-
 export const NotStarted = meta.story({
   args: { words: 0, paragraphs: 0 },
 });

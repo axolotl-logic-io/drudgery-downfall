@@ -13,7 +13,6 @@ type TextVariant =
   | "panel-tab";
 
 type ButtonVariant = TextVariant | "icon";
-// The variants that have a look for a control that removes something.
 type DangerVariant = "primary" | "secondary" | "icon" | "link" | "row";
 
 interface ButtonLook {
@@ -65,9 +64,7 @@ const VARIANTS: Record<ButtonVariant, string> = {
   chip: `${MOTION} ${PAPER} rounded-full border-line-soft font-medium shadow-(--action-shadow) usable:hover:border-primary aria-pressed:border-primary aria-pressed:bg-primary aria-pressed:text-on-primary data-add:border-dashed data-add:bg-transparent data-add:text-muted data-add:shadow-none`,
   row: `${LEFT_ALIGNED} ${ROW_HIGHLIGHT} flex gap-2.5 border-0 px-3 font-medium text-action-ink`,
   item: ITEM,
-  // Words quoted from somewhere else, in a box marked along its start edge.
   excerpt: `${ITEM} border-s-2 border-line-soft`,
-  // The tab at the edge of a side panel, which opens and closes it.
   "panel-tab":
     "m-0 h-panel-tab-height w-panel-tab-width shrink-0 cursor-pointer justify-center rounded-none rounded-ee-box border-0 border-line border-e border-b bg-side-panel-surface p-0 ps-(--line-width) text-foreground focus-visible:-outline-offset-(--focus-offset) usable:hover:text-primary data-[side=right]:rounded-ee-none data-[side=right]:rounded-es-box data-[side=right]:border-e-0 data-[side=right]:border-s data-[side=right]:ps-0 data-[side=right]:pe-(--line-width) usable:hover-capable:panel-heading-hover:text-primary",
   cell: "focus-visible:-outline-offset-(--focus-offset) w-full min-w-0 appearance-none p-0 font-body font-medium text-foreground text-sm tabular-nums",
@@ -85,16 +82,12 @@ const DANGER: Record<DangerVariant, string> &
 const COMPACT =
   "button-hit-area m-(--button-inset) min-h-(--action-small-size) min-w-(--action-small-size) gap-1.5 px-3 text-sm";
 
-// Closes the bottom of the picture or panel it sits under, as wide as it is.
 const ATTACHED =
   "w-full shrink-0 rounded-t-none border-t-0 px-2 text-sm focus-visible:-outline-offset-(--focus-offset)";
 
-// Stacks the icon over the words on a phone, so a row of buttons fits a dock.
 const DOCKED =
   "max-sm:flex-col max-sm:gap-0 max-sm:px-0.5 max-sm:text-xs max-sm:whitespace-nowrap";
 
-// Shared styles and accessible state for buttons and links. Icon labels
-// name their control. Callers may choose a tooltip with the title attribute.
 function buttonAppearance({
   variant = "primary",
   size,

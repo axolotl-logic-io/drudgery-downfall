@@ -8,11 +8,8 @@ import { settle } from "#tests/shared/stable/in-page.ts";
 import { HYDRATED_ATTRIBUTE } from "@/hooks/shared/use-hydrated.ts";
 
 interface OpenOptions {
-  // Use server when testing HTML that never hydrates.
   readonly state?: "server";
-  // Use commit for a blank document or when a test holds scripts.
   readonly waitUntil?: "commit";
-  // The URL to wait for after a redirect.
   readonly destinationUrl?: string;
 }
 
@@ -20,7 +17,6 @@ async function whenHydrated(page: Page): Promise<void> {
   await expect(page.locator(`html[${HYDRATED_ATTRIBUTE}]`)).toBeAttached();
 }
 
-// Waits until nothing on the page moves, for a test that measures positions.
 async function settled(page: Page): Promise<void> {
   await page.evaluate(settle, {});
 }
@@ -73,8 +69,6 @@ async function select(
   }
   await click(target);
   await fill(target, choice.label);
-  // An option's name also holds its description, if it has one, which comes
-  // after its label and may be the same as another option's label.
   const label = target
     .page()
     .getByText(choice.label, { exact: true })

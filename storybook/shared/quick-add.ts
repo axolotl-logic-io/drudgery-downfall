@@ -2,7 +2,6 @@ import { PASSAGE_ID } from "@/domain/features/passages/passage.ts";
 import type { QuickAddGrimoire } from "@/domain/features/quick-add/quick-add.ts";
 import { GRIMOIRE_ID } from "@/domain/shared/ids.ts";
 
-// The grimoires Quick Add offers in its stories.
 const GRIMOIRES: readonly QuickAddGrimoire[] = [
   {
     id: GRIMOIRE_ID.parse("55555555-5555-4555-8555-555555555501"),

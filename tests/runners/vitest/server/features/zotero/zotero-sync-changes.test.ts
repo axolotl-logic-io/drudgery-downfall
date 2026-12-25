@@ -1,5 +1,3 @@
-// A sync reads the items only when the library or the style has changed since,
-// and writes only what differs.
 import { eq, sql } from "drizzle-orm";
 import { describe, expect, test } from "vitest";
 import { testUser } from "#tests/shared/test-database/user-test-kit.ts";
@@ -24,8 +22,6 @@ import {
   TWO_BOOKS,
 } from "./zotero-sync-test-kit.ts";
 
-// Changes the stored entry of every reference in the passage, which only a sync
-// that reads the items again puts right.
 async function spoilEntries({ passageId }: ZoteroGrimoire): Promise<void> {
   await getDb()
     .update(zoteroReferences)
@@ -33,8 +29,6 @@ async function spoilEntries({ passageId }: ZoteroGrimoire): Promise<void> {
     .where(eq(zoteroReferences.passageId, passageId));
 }
 
-// The transaction that last wrote each of the passage's references and their
-// citations, by the reference's item.
 async function lastWrites({
   passageId,
 }: ZoteroGrimoire): Promise<

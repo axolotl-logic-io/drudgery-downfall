@@ -1,5 +1,3 @@
-// The text of Grimoires, the New grimoire form and a grimoire's overview page.
-
 import { GRIMOIRE_NAME_MAX } from "@/constants/features/grimoires/grimoires.ts";
 import { characterLimit, formatCount } from "@/copy/shared/count.ts";
 
@@ -9,7 +7,6 @@ const GRIMOIRES_COPY = {
   nameHint: characterLimit(GRIMOIRE_NAME_MAX),
   nameTooLong: (maxLength: number): string =>
     `Use a shorter name, of at most ${formatCount(maxLength)} characters.`,
-  // Words the message of an issue from GRIMOIRE_NAME.
   nameProblem: (problem: string | undefined): string => {
     if (problem === "multiLine") {
       return GRIMOIRES_COPY.singleLineName;
@@ -34,7 +31,6 @@ const GRIMOIRE_COPY = {
   nameFailed: "The grimoire’s name couldn’t be saved. Try again.",
 } as const;
 
-// Starting a new grimoire (src/components/features/grimoires/new-grimoire.tsx).
 const NEW_GRIMOIRE_COPY = {
   open: "New grimoire",
   title: "New grimoire",

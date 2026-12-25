@@ -17,7 +17,6 @@ function offer(
 }
 
 const meta = preview.meta({
-  // Without a title, Storybook drops a file name that repeats its folder's.
   title: "components/features/quick-add/quick-add",
   component: QuickAdd,
   args: {

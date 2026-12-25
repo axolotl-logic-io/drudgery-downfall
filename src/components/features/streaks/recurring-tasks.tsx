@@ -30,11 +30,6 @@ function marked(
   });
 }
 
-// The streaks of the user's recurring tasks across their active grimoires: a
-// table of the last seven periods for each cadence that has a task, and a
-// button for adding a recurring task to a chosen Tasks passage. Checking a
-// square in its grimoire's current period checks off the task. In an earlier
-// period, the square adds or takes back that period's check-off.
 function RecurringTasks({
   grimoires,
   taskPassages,
@@ -44,7 +39,6 @@ function RecurringTasks({
 }): JSX.Element {
   const [shown, showMark] = useOptimistic(grimoires, marked);
   const today = useBrowserToday();
-  // Today, in the browser's time zone, is known once hydrated.
   const settling = useSettling();
   const { start } = useGrimoireAction(
     markTaskPeriodAction,

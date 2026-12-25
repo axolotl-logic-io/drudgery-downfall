@@ -127,7 +127,6 @@ describe("an essay's removal", () => {
       grimoirePath(address.grimoireId),
     );
 
-    // The owner's page may still show the essay, so its reads expire.
     await expect(
       doesWriteExpireRead(
         () => readEssayOutline(owner.id, address),

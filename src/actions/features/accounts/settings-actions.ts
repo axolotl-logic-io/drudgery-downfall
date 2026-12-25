@@ -27,8 +27,6 @@ const UNKNOWN: SettingState = {
   message: ACCOUNT_COPY.timeZoneUnknown,
 };
 
-// Saves their name, trimmed, or says why the name won't do. It saves only
-// the signed-in user's own name: the form names no user.
 async function setNameAction(
   _state: SettingState,
   formData: FormData,
@@ -51,8 +49,6 @@ async function setNameAction(
   );
 }
 
-// Saves the time zone whose midnight starts the signed-in user's
-// days, and those of the grimoires they own. The form names no user.
 async function setTimeZoneAction(
   _state: SettingState,
   formData: FormData,
@@ -74,13 +70,11 @@ async function setTimeZoneAction(
   );
 }
 
-// Signs this browser out, keeping other sessions and sign-in links valid.
 async function signOutAction(): Promise<never> {
   await signOutHere();
   return redirect(SIGN_IN_PATH);
 }
 
-// Ends every session and invalidates existing sign-in links for this user.
 async function signOutEverywhereAction(): Promise<string> {
   const user = await refuseAppError(
     requireUser,
@@ -93,7 +87,6 @@ async function signOutEverywhereAction(): Promise<string> {
   try {
     await endEverySession(user.id);
   } catch (error) {
-    // This browser signs out even when the others can't be.
     await signOutHere();
     throw error;
   }

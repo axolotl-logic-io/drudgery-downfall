@@ -1,4 +1,3 @@
-// Writes of a member who is removed while they wait for the grimoire.
 import { eq } from "drizzle-orm";
 import { describe, expect, test } from "vitest";
 import { writeOnceRemoved } from "#tests/runners/vitest/server/shared/lock-test-kit.ts";
@@ -28,8 +27,6 @@ import { grimoirePins } from "@/server/shared/db/tables/grimoire-pins.ts";
 import { passages, tasks } from "@/server/shared/db/tables/passages.ts";
 import { tallyDays } from "@/server/shared/db/tables/tallies.ts";
 
-// What the grimoire's tables hold, and who pinned it, each table's rows in an
-// order of their own: Postgres gives them in any order.
 async function rowsIn({ grimoire }: SharedTask): Promise<unknown> {
   const db = getDb();
   const tables: readonly (readonly unknown[])[] = await Promise.all([

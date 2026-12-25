@@ -58,8 +58,6 @@ describe("splitting a task", () => {
       split,
     );
 
-    // The first part keeps the task, and the rest follow it with new numbers,
-    // repeating as it does.
     expect(saved.passage?.tasks).toMatchObject([
       { id: mix.id, text: "Mix" },
       { id: shop.id, text: "Shop for flour", taskNumber: shop.taskNumber },

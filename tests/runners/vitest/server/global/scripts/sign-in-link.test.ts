@@ -1,7 +1,3 @@
-// The development command's sign-in links, against the test database: the
-// site reads each link as one for its account. A new address gets an invited
-// account, so the link asks for a name, and an existing account keeps its
-// state.
 import { describe, expect, test } from "vitest";
 import { createSignInLink } from "#scripts/development/sign-in-link.ts";
 import { listGrimoires } from "#tests/runners/vitest/server/shared/grimoire-list-test-kit.ts";

@@ -42,7 +42,6 @@ describe("editing a task to a text that is taken", () => {
   test("saves the cadence of a task whose text another one already has", async () => {
     const kit = await threeTasks();
     const { mix, bake } = kit;
-    // Earlier releases saved such tasks.
     await getDb()
       .update(tasks)
       .set({ text: "Mix" })
@@ -81,7 +80,6 @@ describe("undoing an edit", () => {
 
     expect(undone.tasks).toStrictEqual(before);
 
-    // Mix repeats for the first time, so its Undo stops it repeating.
     const repeating = await savedChange(kit, {
       kind: "edit",
       id: mix.id,
@@ -233,7 +231,6 @@ describe("undoing an edit", () => {
   test("goes on once the period of the task's check-off has passed", async () => {
     const kit = await threeTasks();
     const { owner, proof } = kit;
-    // Today's date in the first zone is always later than in the second.
     async function setTimeZone(timeZone: string): Promise<void> {
       await getDb()
         .update(users)

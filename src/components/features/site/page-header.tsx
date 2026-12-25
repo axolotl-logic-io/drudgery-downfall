@@ -30,7 +30,6 @@ interface PanelPage {
   readonly opens: "anyone" | "signed-in" | "signed-out";
 }
 
-// The links in the site panel's two groups, in order, and who sees each.
 const PLACES: readonly PanelPage[] = [
   { href: HOME_PATH, label: HOME_COPY.headerLink, opens: "signed-in" },
   { href: GRIMOIRES_PATH, label: GRIMOIRES_PAGE_COPY.name, opens: "signed-in" },
@@ -43,8 +42,6 @@ const YOU: readonly PanelPage[] = [
   { href: SIGN_IN_PATH, label: SIGNUP_COPY.signInLink, opens: "signed-out" },
 ];
 
-// The header is on every page once, so the ids of its groups' names are
-// unique.
 const GROUPS: readonly {
   readonly id: string;
   readonly label: string;
@@ -58,7 +55,6 @@ const GROUPS: readonly {
   { id: "site-panel-you", label: SITE_PANEL_COPY.youLabel, pages: YOU },
 ];
 
-// Quick Add, then the links that a signed-in user or a visitor sees.
 function SiteLinks({
   signedIn,
   quickAdd,
@@ -90,8 +86,6 @@ function SiteLinks({
   );
 }
 
-// Every page has a site panel, including public pages and the not-found
-// page. The Focus Timer hides the header and trail, so its page shows only the Timer.
 function PageHeader({
   panel,
   trail,
@@ -112,7 +106,6 @@ function PageHeader({
         {panel}
         {trail}
         {showTimerPanel === true && <TimerSidePanel />}
-        {/* The grimoire tab accepts clicks. Its host can outlive the active grimoire. */}
         <HeaderPanelControl className="pointer-events-none absolute inset-y-0 inset-e-0 empty:hidden has-[:is(button[data-side=right])]:w-panel-tab-width" />
       </PageChangeBand>
     </header>

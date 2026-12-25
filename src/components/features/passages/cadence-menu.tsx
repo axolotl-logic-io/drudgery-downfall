@@ -31,8 +31,6 @@ function RepeatAction({
   );
 }
 
-// Chooses whether and how often a task repeats. A choice returns focus to the entry
-// field, while dismissing the menu uses the standard menu focus behavior.
 function CadenceMenu({
   cadence,
   onChange,

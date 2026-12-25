@@ -5,7 +5,6 @@ import { SEVEN_DAY_TALLY } from "#storybook/shared/tallies.ts";
 import { TallyAmountForm } from "@/components/features/tallies/tally-amount-form.tsx";
 import { TALLIES_COPY } from "@/copy/features/tallies/tallies.ts";
 
-// One digit more than a tally amount can hold before its point.
 const TOO_MANY_DIGITS = 13;
 const TOO_LARGE_AMOUNT = "1".repeat(TOO_MANY_DIGITS);
 const INCREMENT_LABEL = TALLIES_COPY.incrementBy(SEVEN_DAY_TALLY.text);
@@ -15,9 +14,6 @@ const SAVE: string = TALLIES_COPY.save;
 const INVALID_AMOUNT_MESSAGE: string = TALLIES_COPY.problems["invalid-amount"];
 const SEVEN_DAY_INITIAL: string = "600";
 
-// A tally's amount form, which adds to a tally's total or sets its total for
-// today. Escape or Cancel closes it. A refused save leaves it open with the
-// amount.
 const meta = preview.meta({
   component: TallyAmountForm,
   args: {
@@ -36,14 +32,6 @@ export const EditToday = meta.story({
     label: EDIT_LABEL,
     submit: SAVE,
     initial: SEVEN_DAY_INITIAL,
-  },
-});
-
-export const FractionalAmount = meta.story({
-  args: {
-    label: EDIT_LABEL,
-    submit: SAVE,
-    initial: "-0.5",
   },
 });
 

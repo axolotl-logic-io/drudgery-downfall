@@ -6,7 +6,6 @@ const NEWLINE = /\r\n?|[\u2028\u2029]/gu;
 const BLANK_LINES = /\n{3,}/gu;
 const TRAILING_SPACE = /[ \t]+\n/gu;
 
-// A note has one paragraph per line, with room for a blank line between them.
 const TIDY_NOTE = z
   .string()
   .transform((text) =>
@@ -17,7 +16,6 @@ const TIDY_NOTE = z
       .trim(),
   );
 
-// A tidy note that fits. It may be empty, which removes a note.
 const NOTE_TEXT = TIDY_NOTE.refine((text) => isWithinLength(text, NOTE_MAX));
 
 export { NOTE_TEXT };

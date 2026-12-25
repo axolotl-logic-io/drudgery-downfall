@@ -6,8 +6,6 @@ import { formatCount } from "@/copy/shared/count.ts";
 
 const COUNT_SEPARATOR = "·";
 
-// The bar above a passage's contents: how much it holds and its tools. The
-// passage's name is the page's title, in the header.
 function PassageHeader({
   count,
   actions,
@@ -35,7 +33,6 @@ function PassageEmpty({
   );
 }
 
-// A passage's separate group for done tasks or buried references.
 function PassageSection({
   title,
   count,

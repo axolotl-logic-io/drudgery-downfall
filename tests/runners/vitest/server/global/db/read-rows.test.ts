@@ -23,7 +23,6 @@ const SAMPLE_ID = "123e4567-e89b-42d3-a456-426614174001";
 const CREATED_AT = new Date("2026-03-04T05:06:07.089Z");
 
 describe("rows inside a row", () => {
-  // A value of each column type that the tables use, in Postgres's text form.
   test.for([
     [grimoires.id, SAMPLE_ID, SAMPLE_ID],
     [passages.name, "Attic", "Attic"],

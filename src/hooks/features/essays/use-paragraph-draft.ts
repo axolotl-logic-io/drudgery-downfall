@@ -31,8 +31,6 @@ import { useFocusReturn } from "@/hooks/shared/use-focus-return.ts";
 import type { useNotification } from "@/hooks/shared/use-notification.ts";
 import { essayPath, paragraphPath } from "@/util/features/essays/essay-path.ts";
 
-// Where to go from the paragraph. id is the paragraph before or after it when
-// the page last loaded.
 type Destination =
   LeaveTarget | { readonly kind: "previous" | "next"; readonly id: NodeId };
 
@@ -41,8 +39,6 @@ interface SaveIntent {
   readonly destination?: Destination | undefined;
 }
 
-// What the page says when the server refuses to save the paragraph, besides
-// what paragraphGone says.
 const SAVE_PROBLEMS: Readonly<
   Record<
     Exclude<ParagraphResult["kind"], "saved" | "conflict" | "missing">,
@@ -53,7 +49,6 @@ const SAVE_PROBLEMS: Readonly<
   "reference-unavailable": COPY.referenceUnavailable,
 };
 
-// Says what a target no longer has: the paragraph, or the place for a new one.
 function paragraphGone(target: ParagraphTarget): string {
   return "id" in target
     ? COPY.paragraphUnavailable
@@ -82,8 +77,6 @@ interface ParagraphDraft {
 
 type ExistingWrite = Extract<ParagraphWrite, { id: NodeId }>;
 
-// What to save, or nothing when the paragraph to change is gone. A new
-// paragraph has an id once its first save lands.
 function paragraphWrite(
   target: ParagraphTarget,
   id: NodeId | undefined,
@@ -128,7 +121,6 @@ function useParagraphDraft(
     setConflict(undefined);
     setProblem(undefined);
   }
-  // A refresh may bring text that someone else saved.
   if (
     view.current !== undefined &&
     view.current.id === saved?.id &&
@@ -155,7 +147,6 @@ function useParagraphDraft(
       destination.kind === "route"
         ? destination.href
         : paragraphPath(address, { id: destination.id });
-    // The text stays read-only until the next page shows.
     startSave(() => {
       router.push(href);
     });
@@ -237,8 +228,6 @@ function useParagraphDraft(
     });
   }
 
-  // Unsaved text and a conflict go through a save first, which goes on once
-  // the text is safe.
   function goTo(destination: Destination): void {
     if (hasUnsavedChanges || conflict !== undefined) {
       save({ destination });

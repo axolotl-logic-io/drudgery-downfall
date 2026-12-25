@@ -13,8 +13,6 @@ import { HOME_COPY } from "@/copy/features/home/home.ts";
 import type { StreakTaskPassages } from "@/domain/features/streaks/streak-task-passages.ts";
 import type { PassageChangeAction } from "@/hooks/features/passages/use-passage-changes.ts";
 
-// The add button under Home's recurring tasks: a daily task unless the user
-// picks another cadence, added to the task passage they pick.
 function HomeTaskAdd({
   passages: { choices, defaultId },
   action: { run, busy },

@@ -1,7 +1,6 @@
 import type { ComponentProps, JSX } from "react";
 import { mergeClasses } from "@/components/base/merge-classes.ts";
 
-// A two-state setting with the browser's checkbox keyboard and label behavior.
 function Switch({
   checked,
   className = "",

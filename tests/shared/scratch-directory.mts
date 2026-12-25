@@ -18,9 +18,6 @@ function isInside(directory: string, parent: string): boolean {
   );
 }
 
-// Make an isolated fixture directory. The caller owns its lifetime. Next.js
-// and Playwright fixtures can opt into the checkout's tools and dependencies.
-// Git and the test globs ignore the checkout's scratch folder.
 function scratchDirectory(
   label: string,
   { inCheckout = false }: { inCheckout?: boolean } = {},
@@ -45,7 +42,6 @@ function isScratchPath(directory: string): boolean {
   );
 }
 
-// Create a fixture's subdirectory.
 function ensureScratchDirectory(path: string): void {
   const directory = resolve(path);
   if (!isScratchPath(directory)) {
@@ -54,8 +50,6 @@ function ensureScratchDirectory(path: string): void {
   mkdirSync(directory, { recursive: true });
 }
 
-// Copy files or trees into a fixture directory made by scratchDirectory. A
-// link is copied as a link.
 async function copyScratchTree(
   source: string,
   destination: string,

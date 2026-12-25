@@ -1,5 +1,3 @@
-// Making, migrating and dropping the local databases that
-// database-names.ts names.
 import { statSync } from "node:fs";
 import pg from "pg";
 import {
@@ -10,9 +8,7 @@ import {
 } from "./database-names.ts";
 import { applyMigrations } from "./migrations.ts";
 
-// The database a client connects to while it makes or drops another.
 const MAINTENANCE_DATABASE = "postgres";
-// Bound an unavailable server or a stuck statement.
 const OPERATION_TIMEOUT_MS = 30_000;
 
 function checkedName({ name }: LocalDatabase): string {
@@ -28,14 +24,10 @@ function urlOn(database: LocalDatabase, name: string): string {
   return url.href;
 }
 
-// A local server that isn't the pinned image of the Compose server on its
-// port. Its message holds no credentials, so callers may print it.
 class WrongServerError extends Error {
   override name = "WrongServerError";
 }
 
-// Why the database's server, which reports version, isn't the pinned image's,
-// or undefined if it is.
 function pinnedVersionProblem(
   { url }: LocalDatabase,
   version: string,
@@ -46,10 +38,6 @@ function pinnedVersionProblem(
   return `The server on ${new URL(url).host} runs PostgreSQL ${version}, but the image that the Compose files pin runs ${SERVER_VERSION}: some other server holds its port. Stop it, or free the port. Don't start a PostgreSQL server of your own in its place: the tests need the pinned image.`;
 }
 
-// Connects to the maintenance database of database's server, refusing a
-// server that isn't the Compose image's version. The check rides on the
-// statement-timeout query each connection makes anyway. The caller ends the
-// connection. The server shows applicationName beside it.
 async function connectToServer(
   database: LocalDatabase,
   applicationName?: string,
@@ -82,7 +70,6 @@ async function connectToServer(
   }
 }
 
-// Runs work on the maintenance database of database's server.
 async function onServer<T>(
   database: LocalDatabase,
   work: (client: pg.Client) => Promise<T>,
@@ -105,14 +92,11 @@ async function doesDatabaseExist(database: LocalDatabase): Promise<boolean> {
   });
 }
 
-// Applies the checkout's migrations that the database doesn't have yet.
 async function migrateDatabase(database: LocalDatabase): Promise<void> {
   checkedName(database);
   await applyMigrations(database.url);
 }
 
-// Drops the database if it exists, closing its connections. Dropping one
-// that is already gone does nothing.
 async function dropDatabase(database: LocalDatabase): Promise<void> {
   const name = checkedName(database);
   await onServer(database, async (client) => {
@@ -120,9 +104,6 @@ async function dropDatabase(database: LocalDatabase): Promise<void> {
   });
 }
 
-// The development databases on database's server whose worktree is gone. A name
-// that wasn't made from the saved path is never one: pb_dev, a test database
-// or a database without a saved path.
 async function abandonedDatabases(
   database: LocalDatabase,
 ): Promise<LocalDatabase[]> {
@@ -147,9 +128,6 @@ async function abandonedDatabases(
   });
 }
 
-// Drops the database if it exists and makes it afresh, with the checkout's
-// migrations and no rows. Saves a worktree's path as the database's comment,
-// for abandonedDatabases.
 async function resetDatabase(
   database: LocalDatabase,
   migrationsFolder?: string,

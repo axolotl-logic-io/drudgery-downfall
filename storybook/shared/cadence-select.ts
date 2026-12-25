@@ -10,8 +10,6 @@ const CADENCE_OPTIONS: ComponentProps<typeof SelectField>["options"] = [
   { value: "monthly", label: "Once a month", disabled: true },
 ];
 
-// Opens the select and leaves its list open, so the accessibility check
-// covers the list.
 async function openCadenceList({
   canvas,
   userEvent,

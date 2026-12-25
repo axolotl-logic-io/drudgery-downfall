@@ -35,7 +35,6 @@ const meta = preview.meta({
 
 export const Move = meta.story({});
 
-// No grimoire has another passage to move the task to.
 export const NoDestination = meta.story({
   args: {
     grimoires: MOVE_GRIMOIRES.map((grimoire) => ({

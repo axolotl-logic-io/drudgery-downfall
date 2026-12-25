@@ -1,6 +1,3 @@
-// What the Grimoires page shows: the folios with each passage's summary as the
-// Overview shows it, or what a search found.
-
 import type { PassageSummary } from "@/components/features/passages/passage-summary.ts";
 import type { GrimoireListEntry } from "@/domain/features/grimoires/grimoire-list.ts";
 import type { GrimoirePin } from "@/domain/features/grimoires/grimoire-pin.ts";
@@ -16,14 +13,12 @@ interface GrimoireFolio {
   readonly tallies: TallyGrimoire | undefined;
 }
 
-// The page without a search.
 interface GrimoiresBrowsing {
   readonly entries: readonly GrimoireListEntry[];
   readonly pins: readonly GrimoirePin[];
   readonly folios: readonly GrimoireFolio[];
 }
 
-// The page has what the query found or, without a query, what to browse.
 interface GrimoiresProps {
   readonly query: string;
   readonly browsing: GrimoiresBrowsing | undefined;

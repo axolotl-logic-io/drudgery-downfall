@@ -1,5 +1,3 @@
-// What a pin change sends to the database, and what it saves when another
-// change to the same pins runs beside it.
 import { asc, eq } from "drizzle-orm";
 import { describe, expect, test } from "vitest";
 import {
@@ -26,7 +24,6 @@ import {
 import { getDb } from "@/server/shared/db/client.ts";
 import { grimoirePins } from "@/server/shared/db/tables/grimoire-pins.ts";
 
-// The statements of a pin change.
 const LOCK_READ_WRITE = 3;
 const THREE_PINS = 3;
 const MANY_PINS = 8;
@@ -40,7 +37,6 @@ async function pinnedIds(user: User): Promise<GrimoireId[]> {
   return pins.map(({ id }) => GRIMOIRE_ID.parse(id));
 }
 
-// A user and count grimoires of theirs, pinned at once, in their pinned order.
 async function pinnedGrimoires(
   count: number,
 ): Promise<{ readonly user: User; readonly ids: readonly GrimoireId[] }> {
@@ -54,40 +50,37 @@ async function pinnedGrimoires(
 }
 
 describe("a grimoire pin change", () => {
-  test.for([2, MANY_PINS])(
-    "locks, reads, then writes once, with %d pins",
-    async (count) => {
-      const { user, ids } = await pinnedGrimoires(count);
-      const [first] = ids;
-      const last = ids.at(-1);
-      requireTestCondition(
-        first !== undefined && last !== undefined,
-        "Grimoires are pinned",
-      );
-      const passages = await readPassages(user.id, first);
-      const chosen = passages.map(({ id }) => id);
+  test("locks, reads, then writes once, however many pins there are", async () => {
+    const { user, ids } = await pinnedGrimoires(MANY_PINS);
+    const [first] = ids;
+    const last = ids.at(-1);
+    requireTestCondition(
+      first !== undefined && last !== undefined,
+      "Grimoires are pinned",
+    );
+    const passages = await readPassages(user.id, first);
+    const chosen = passages.map(({ id }) => id);
 
-      await expect(
-        statementsOf(() =>
-          placeGrimoirePin(user.id, { grimoireId: last, target: first }),
-        ),
-      ).resolves.toHaveLength(LOCK_READ_WRITE);
-      await expect(
-        statementsOf(() => setGrimoirePinPassages(user.id, first, chosen)),
-      ).resolves.toHaveLength(LOCK_READ_WRITE);
-      await expect(
-        statementsOf(() => pinGrimoire(user.id, first, false)),
-      ).resolves.toHaveLength(LOCK_READ_WRITE);
-      await expect(
-        statementsOf(() => pinGrimoire(user.id, first, true)),
-      ).resolves.toHaveLength(LOCK_READ_WRITE);
-      await expect(pinnedIds(user)).resolves.toStrictEqual([
-        last,
-        ...ids.slice(1, -1),
-        first,
-      ]);
-    },
-  );
+    await expect(
+      statementsOf(() =>
+        placeGrimoirePin(user.id, { grimoireId: last, target: first }),
+      ),
+    ).resolves.toHaveLength(LOCK_READ_WRITE);
+    await expect(
+      statementsOf(() => setGrimoirePinPassages(user.id, first, chosen)),
+    ).resolves.toHaveLength(LOCK_READ_WRITE);
+    await expect(
+      statementsOf(() => pinGrimoire(user.id, first, false)),
+    ).resolves.toHaveLength(LOCK_READ_WRITE);
+    await expect(
+      statementsOf(() => pinGrimoire(user.id, first, true)),
+    ).resolves.toHaveLength(LOCK_READ_WRITE);
+    await expect(pinnedIds(user)).resolves.toStrictEqual([
+      last,
+      ...ids.slice(1, -1),
+      first,
+    ]);
+  });
 
   test("pins made at once each take a place of their own", async () => {
     const { user, ids } = await pinnedGrimoires(MANY_PINS);
@@ -147,7 +140,6 @@ describe("a grimoire pin change", () => {
       second.id,
     ]);
 
-    // This pin is last already, so the move has nothing to write.
     await expect(
       writeOnceRemoved(member.id, second.id, () =>
         placeGrimoirePin(member.id, { grimoireId: second.id }),

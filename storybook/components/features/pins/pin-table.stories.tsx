@@ -8,7 +8,6 @@ const TABLE_HEADING = "pin-table-heading";
 const PINNED: ReadonlySet<string> = new Set([TASKS_ID]);
 const onPin = fn();
 
-// A table of everything a page can pin, with a pin button on each row.
 const meta = preview.meta({
   component: PinTable,
 });

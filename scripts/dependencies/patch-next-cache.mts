@@ -1,6 +1,4 @@
-// A pending fill can outlast its HTTP response and be joined after a
-// write expired its tags. Apply Next's built-in expiry check before
-// sharing that fill. Remove this loader when Next.js #100345 is fixed.
+// A pending fill can be joined after a write expired its tags: Next.js #100345.
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 
@@ -36,7 +34,6 @@ export default function patchNextCache(
   let patched = source;
   for (const hunk of hunks) {
     const lines = hunk.trimEnd().split("\n");
-    // A hunk keeps its context and replaces only its removed lines.
     const before = lines
       .filter((line) => !line.startsWith("+"))
       .map((line) => line.slice(1))

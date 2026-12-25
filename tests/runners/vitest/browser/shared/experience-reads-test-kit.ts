@@ -1,8 +1,3 @@
-// For browser tests of pages that show experience: a stand-in for
-// src/server/features/experience/experience-reads.ts.
-// Every user stands at MABEL_EXPERIENCE: counts in each event, partway
-// through a circle.
-
 import { vi } from "vitest";
 import type { Experience } from "@/domain/features/experience/experience.ts";
 import { experienceOf } from "@/rules/features/experience/experience.ts";

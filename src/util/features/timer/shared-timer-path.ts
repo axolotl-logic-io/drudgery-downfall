@@ -10,8 +10,6 @@ function sharedTimerPath(account: UserId): Route {
   return `${TIMER_PATH}/user/${account}`;
 }
 
-// The account's timer alone, for an OBS browser source: the Focus Timer,
-// without the header or its panels.
 function obsTimerPath(account: UserId): Route {
   return `${TIMER_PATH}/user/${account}?${TIMER_MODE_PARAM}=${TIMER_ONLY_VALUE}`;
 }

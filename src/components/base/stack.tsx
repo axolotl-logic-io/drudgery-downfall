@@ -1,7 +1,6 @@
 import type { ComponentPropsWithRef, ElementType, JSX } from "react";
 import { mergeClasses } from "@/components/base/merge-classes.ts";
 
-// The spaces a stack can leave between its parts.
 const GAPS = {
   1: "gap-1",
   2: "gap-2",
@@ -36,8 +35,6 @@ interface StackLook {
 type StackProps<Name extends StackElement> = ComponentPropsWithRef<Name> &
   StackLook & { readonly as?: Name };
 
-// Parts one under another with the same space between each. as names the
-// element, and className adds layout, such as a width.
 function Stack<Name extends StackElement = "div">(
   props: StackProps<Name>,
 ): JSX.Element;

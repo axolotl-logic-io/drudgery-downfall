@@ -8,7 +8,6 @@ import type {
 import type { GrimoireId } from "@/domain/shared/ids.ts";
 import { pinPassage } from "@/server/features/passages/passage-pin-writes.ts";
 
-// A new passage in the grimoire, pinned on its Overview after the others.
 async function pinnedPassage(
   owner: User,
   grimoireId: GrimoireId,

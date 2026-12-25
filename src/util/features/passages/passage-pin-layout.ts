@@ -20,9 +20,6 @@ function pinRows<Id extends string>(pins: readonly PassagePin<Id>[]): Id[][] {
   return rows;
 }
 
-// Moves a pin to a row above or below its target, or pairs it with the
-// target. When the target already has a neighbor, that neighbor keeps
-// its side of the new pair in reading order, in a row of its own.
 function tilePin<Id extends string>(
   pins: readonly PassagePin<Id>[],
   id: Id,
@@ -57,7 +54,6 @@ function tilePin<Id extends string>(
   return rows.flatMap((ids, row) => ids.map((pin) => ({ id: pin, row })));
 }
 
-// Applies the same layout change on Overview and during the save.
 function withPinChange<Id extends string>(
   pins: readonly PassagePin<Id>[],
   change: PinChange<Id>,

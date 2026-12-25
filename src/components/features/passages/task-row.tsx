@@ -28,7 +28,6 @@ interface TaskActionsProps {
   readonly onOpen: (dialog: TaskDialogChoice) => void;
 }
 
-// A task's menu.
 function TaskActions({
   task,
   passage,
@@ -41,7 +40,6 @@ function TaskActions({
   const moreRef = useRef<HTMLButtonElement>(null);
   const focusTakenRef = useRef(false);
   const returnFocusTo = useFocusReturn(!busy);
-  // A dialog takes focus from the closing menu.
   function shouldReturnFocus(): boolean {
     const shouldRestoreFocus = !focusTakenRef.current;
     focusTakenRef.current = false;
@@ -53,7 +51,6 @@ function TaskActions({
       onOpen({ kind, task, opener: moreRef.current });
     }
   }
-  // A refused removal leaves the task, and its button takes focus back.
   function removeTask(): void {
     returnFocusTo(moreRef);
     reportAsyncEventFailure(onSave({ kind: "remove", id }));
@@ -101,7 +98,6 @@ function TaskActions({
   );
 }
 
-// A task of a passage: a row or card with a drag handle and a menu.
 function TaskRow({
   task,
   passage,
@@ -113,7 +109,6 @@ function TaskRow({
   layout,
 }: TaskActionsProps & {
   readonly card?: TallyOf | undefined;
-  // Text being searched for, marked in the task's text.
   readonly match: string;
   readonly layout: "rows" | "cards";
 }): JSX.Element {

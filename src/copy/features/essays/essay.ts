@@ -79,7 +79,6 @@ const ESSAY_COPY = Object.freeze({
   download: (filename: string): string => `Download ${filename}`,
   preparingDownload: "Preparing download…",
   downloadFailed: "Couldn’t prepare the download. Try again.",
-  // In place of an empty outline, on the essay's page and its pinned card.
   empty: `To start writing, select ${PARAGRAPH} or ${SECTION} below.`,
   pinnedEmpty: `To start writing, open this essay and select ${PARAGRAPH} or ${SECTION}.`,
   lastEdited: "Last edited paragraph",
@@ -92,7 +91,6 @@ const ESSAY_COPY = Object.freeze({
   addSection: "Add section",
   sectionName: "Section name",
   sectionNameHint: characterLimit(PASSAGE_WORD_MAX),
-  // Words the message of an issue from PASSAGE_WORD.
   sectionNameProblem: (problem: string | undefined): string => {
     if (problem === "multiLine") {
       return "Keep the section name on one line.";
@@ -199,17 +197,14 @@ const ESSAY_COPY = Object.freeze({
   destinationMissing: "The destination is no longer available.",
   cycle: "A section can’t move into itself or a section inside it.",
   failed: "The change to your essay couldn’t be saved. Try again.",
-  // The page stays open with any text the user hasn't saved.
   signedOut:
     "You’re signed out, so this couldn’t be saved. Sign in again in another tab, then try again here.",
-  // The Notes tab of the grimoire panel on an essay's pages.
   notes: {
     heading: "Essay notes",
     add: ADD_NOTE,
     field: "Note",
     edit: "Edit",
     remove: "Remove",
-    // The visible word comes first, so voice control finds the button by it.
     editNote: (excerpt: string): string => `Edit note “${excerpt}”`,
     removeNote: (excerpt: string): string => `Remove note “${excerpt}”`,
     save: "Save note",
@@ -225,7 +220,6 @@ const ESSAY_COPY = Object.freeze({
     unavailable: "This note is no longer available.",
     changed: "This note changed while you were writing.",
     failed: "The note couldn’t be saved. Try again.",
-    // The database couldn’t add, edit, remove or restore a note.
     changeFailed:
       "The change to your essay’s notes couldn’t be saved. Try again.",
     removeFailed: "The note couldn’t be removed. Try again.",

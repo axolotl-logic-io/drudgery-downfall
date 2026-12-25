@@ -14,8 +14,6 @@ function connectUnsent(): { readonly error: string } {
   return { error: ZOTERO_COPY.setup.connectUnsent };
 }
 
-// The owner's button that sends them to Zotero to connect again, then back to
-// this passage.
 function ReconnectForm({
   grimoireId,
   section,

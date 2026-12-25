@@ -14,9 +14,6 @@ import {
 } from "@/server/features/accounts/local-path.ts";
 import { SESSION_COOKIE_NAME } from "@/server/features/accounts/session-cookie.ts";
 
-// The pages anyone may open: signing in, signing up, and the link a
-// sign-in email holds, plus Credits. Their Server Actions post to the same
-// paths.
 const PUBLIC_PATHS: ReadonlySet<string> = new Set([
   SIGN_IN_PATH,
   CREDITS_PATH,
@@ -24,9 +21,6 @@ const PUBLIC_PATHS: ReadonlySet<string> = new Set([
   SIGN_IN_LINK_PATH,
 ]);
 
-// Whether anyone may open pathname: a page of PUBLIC_PATHS, or the Timer,
-// its setup and every timer link, which people share with others who may
-// have no account. A shared timer publishes the account’s current schedule.
 function isPublicPath(pathname: string): boolean {
   return (
     PUBLIC_PATHS.has(pathname) ||
@@ -35,12 +29,6 @@ function isPublicPath(pathname: string): boolean {
   );
 }
 
-// Private pages require a session cookie. The page checks that the cookie holds
-// a session that is still the user's
-// (src/server/features/accounts/current-user.ts), which needs the database, so
-// the proxy only looks for it. A visitor without one goes to the sign-in page,
-// whose address names the page they opened, so signing in leads there. API
-// routes handle their own sessions.
 export function proxy(request: NextRequest): Response {
   const { pathname, search } = request.nextUrl;
   if (pathname.startsWith("/api/")) {
@@ -56,7 +44,6 @@ export function proxy(request: NextRequest): Response {
     return NextResponse.next({ request: { headers } });
   }
 
-  // A private page segment has no counterpart on the sign-in page.
   if (request.method === "GET" && headers.has("next-router-segment-prefetch")) {
     return new Response(null, {
       status: HTTP_STATUS.noContent,
@@ -67,10 +54,7 @@ export function proxy(request: NextRequest): Response {
   return NextResponse.redirect(new URL(signIn, request.url));
 }
 
-// Files the proxy never sees, which anyone may fetch: Next's assets, the
-// favicon and its source in icons/. Page textures and ornaments are public too,
-// including on sign-in, and so are the sound effects, which a signed-out timer
-// plays, the monster drawings, and the licenses that Credits links to.
+// Anyone may fetch the paths left out here, signed in or not.
 export const config = {
   matcher: [
     "/((?!_next/static|_next/image|favicon.ico|icons/|textures/|ornaments/|sounds/|monsters/|licenses/).*)",

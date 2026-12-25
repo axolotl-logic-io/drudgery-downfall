@@ -30,8 +30,6 @@ const INVITE_REQUEST = z.object({
 });
 const REMOVE_REQUEST = z.object({ grimoireId: GRIMOIRE_ID, person: USER_ID });
 
-// Accepts or declines the signed-in user's pending invitation to one grimoire,
-// leaving their other invitations pending.
 async function answerInvitationAction(request: unknown): Promise<ActionResult> {
   return await refuseAppError(
     async (): Promise<ActionResult> => {
@@ -101,8 +99,6 @@ async function inviteToGrimoireAction(request: unknown): Promise<ActionResult> {
   );
 }
 
-// Someone who leaves the grimoire opens Grimoires, because the grimoire is no
-// longer open to them.
 async function removeFromGrimoireAction(
   request: unknown,
 ): Promise<ActionResult<RemovedPerson>> {

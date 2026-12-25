@@ -61,7 +61,6 @@ describe("connecting Zotero and adding a Zotero List passage", () => {
       kind: "not-connected",
     });
 
-    // Declining on Zotero's page returns to setup, which offers Connect again.
     const started = await beginZoteroConnection(owner.id, {
       origin: SITE,
       grimoireId,
@@ -93,7 +92,6 @@ describe("connecting Zotero and adding a Zotero List passage", () => {
     expect(returned.searchParams.get("zotero")).toBe("failed");
     await expect(readZoteroKey(owner.id)).resolves.toBeUndefined();
 
-    // Accepting connects the account and lists its collections, nested.
     const first = await connectZotero(owner, username);
 
     await expect(readZoteroKey(owner.id)).resolves.toMatchObject({ username });
@@ -118,13 +116,11 @@ describe("connecting Zotero and adding a Zotero List passage", () => {
       ],
     });
 
-    // Connecting again revokes the earlier key at Zotero.
     const second = await connectZotero(owner, username);
 
     await expect(isZoteroKeyLive(first)).resolves.toBe(false);
     await expect(isZoteroKeyLive(second)).resolves.toBe(true);
 
-    // Disconnecting revokes the key too.
     await disconnectZotero(owner.id);
 
     await expect(isZoteroKeyLive(second)).resolves.toBe(false);
@@ -188,7 +184,6 @@ describe("connecting Zotero and adding a Zotero List passage", () => {
     });
   });
 
-  // So a sync or a connection that passes a test only read Zotero.
   test("the fake Zotero refuses writes, and a request for more than reading", async () => {
     const owner = await testUser();
     const apiKey = await connectZotero(owner, zoteroUsername());
@@ -229,7 +224,6 @@ describe("connecting Zotero and adding a Zotero List passage", () => {
       name: "Reading",
       type: "zotero-collection",
     });
-    // One entry per bibliographic item, in Works Cited order, with italics.
     expect(entriesOf(zotero)).toStrictEqual([
       "Austen, Jane. Emma. Example Press, 2020.",
       "Morrison, Toni. Beloved. Example Press, 2020.",
@@ -249,7 +243,6 @@ describe("connecting Zotero and adding a Zotero List passage", () => {
 
     expect(passages.at(-1)?.id).toBe(grimoire.passageId);
 
-    // The passage takes no new tasks and stays out of Quick Add.
     expect(
       (
         await writePassageContents(
@@ -280,8 +273,6 @@ describe("connecting Zotero and adding a Zotero List passage", () => {
       grimoire.passageId,
     );
 
-    // An empty collection makes an empty passage; a subcollection its own
-    // passage.
     const { username } = grimoire;
     const empty = await steerZotero(username, {
       kind: "add-collection",
@@ -329,7 +320,6 @@ describe("connecting Zotero and adding a Zotero List passage", () => {
       }),
     ).resolves.toMatchObject({ checkable: true, references: [] });
 
-    // A missing collection adds nothing.
     await expect(
       importZoteroCollection(owner.id, grimoire.grimoireId, {
         collectionKey: "ZZZZZZZZ",

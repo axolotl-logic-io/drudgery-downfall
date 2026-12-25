@@ -2,8 +2,6 @@ import type { GrimoireListEntry } from "@/domain/features/grimoires/grimoire-lis
 import { GRIMOIRE_ID } from "@/domain/shared/ids.ts";
 import { LIFE_ID, THESIS_ID } from "./passages.ts";
 
-// Shared data for the stories of the Grimoires page and its table.
-
 const SEMINAR_ID = GRIMOIRE_ID.parse("00000000-0000-4000-8000-000000000703");
 const ARCHIVE_ID = GRIMOIRE_ID.parse("00000000-0000-4000-8000-000000000704");
 const CREATED_AT = new Date("2026-03-01T12:00:00Z");

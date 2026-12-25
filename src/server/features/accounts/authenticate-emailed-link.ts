@@ -17,12 +17,6 @@ type LinkAuthentication =
       readonly grimoireId?: GrimoireId;
     };
 
-// Signs this browser in as the holder of an unexpired emailed link. A grimoire
-// invitation's acceptance link also accepts that invitation and opens its
-// grimoire. Sign-up, for an address with no account or an invited one,
-// completes only with a valid name, and a name that isn't valid leaves the
-// link unused. A time zone Postgres doesn't know saves as UTC. Sign-up is saved
-// before the link is used, so an account is never left without its name.
 async function authenticateEmailedLink(
   token: string,
   details: SignUpDetails,

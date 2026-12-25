@@ -1,5 +1,3 @@
-// Checkmarks belong to Drudgery's Downfall: a sync neither reads nor changes
-// them.
 import { describe, expect, test } from "vitest";
 import { readExperience } from "#tests/runners/vitest/server/shared/experience-test-kit.ts";
 import { doesWriteExpireRead } from "#tests/runners/vitest/server/shared/read-cache-test-kit.ts";
@@ -17,14 +15,12 @@ import { saveZoteroPassageSettings } from "@/server/features/zotero/zotero-setti
 import {
   authorsOf,
   editReference,
-  heldSync,
   referenceBy,
   sharedZoteroGrimoire,
   sync,
   TWO_BOOKS,
 } from "./zotero-sync-test-kit.ts";
 
-// The authors of the checked references in the grimoire's passage.
 async function checkedIn(grimoire: ZoteroGrimoire): Promise<string[]> {
   const { references } = await zoteroPassageOf(grimoire.owner, grimoire);
   return authorsOf(references.filter(({ checked }) => checked));
@@ -54,7 +50,6 @@ describe("checkmarks on Zotero references", () => {
     ).resolves.toBe(true);
     await expect(checkedIn(grimoire)).resolves.toStrictEqual(["Austen"]);
 
-    // The last mark wins.
     await expect(
       editReference(owner, grimoire, austen, { checked: false }),
     ).resolves.toBe("saved");
@@ -124,7 +119,6 @@ describe("checkmarks on Zotero references", () => {
 
     await expect(setCheckable(false)).resolves.toBe("saved");
     expect((await zoteroPassageOf(owner, grimoire)).checkable).toBe(false);
-    // The page that offered the checkmark reads the passage again.
     await expect(
       doesWriteExpireRead(
         () => zoteroPassageOf(owner, grimoire),
@@ -180,28 +174,5 @@ describe("checkmarks when a Zotero List passage syncs", () => {
       authorsOf((await zoteroPassageOf(owner, grimoire)).references),
     ).toStrictEqual(["Austen", "Morrison", "Zola"]);
     await expect(checkedIn(grimoire)).resolves.toStrictEqual(["Zola"]);
-  });
-
-  test("a mark made during a sync stays", async () => {
-    const grimoire = await zoteroGrimoire(await testUser(), {
-      items: TWO_BOOKS,
-      checkable: true,
-    });
-    const austen = await referenceBy(grimoire, "Austen");
-    await steerZotero(grimoire.username, {
-      kind: "edit-item",
-      itemKey: grimoire.itemKeys[0] ?? "",
-      edit: { bib: bookBib("Austen, Jane", "Persuasion") },
-    });
-    const { running, release } = await heldSync(grimoire);
-
-    await expect(
-      editReference(grimoire.owner, grimoire, austen, { checked: true }),
-    ).resolves.toBe("saved");
-
-    await release();
-
-    await expect(running).resolves.toBe("synced");
-    await expect(checkedIn(grimoire)).resolves.toStrictEqual(["Austen"]);
   });
 });

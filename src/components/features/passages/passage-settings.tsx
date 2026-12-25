@@ -51,14 +51,11 @@ import { grimoirePath } from "@/util/features/grimoires/grimoire-path.ts";
 
 const ZOTERO: typeof ZOTERO_COPY.settings = ZOTERO_COPY.settings;
 
-// What the dialog shows once its form was sent.
 interface FormState {
   readonly error?: string;
   readonly nameProblem?: string;
 }
 
-// Saves a task passage, an essay or a tally passage. Moving it opens it in its
-// new grimoire, which then says so.
 function savePassageSettings(sent: FormData): Promise<PassageFormResult> {
   function send(): Promise<PassageFormResult> {
     return savePassageAction(sent);
@@ -71,8 +68,6 @@ function savePassageSettings(sent: FormData): Promise<PassageFormResult> {
   return announceOn(path, PASSAGES_COPY.moved, send);
 }
 
-// The dialog that every kind of passage's settings share: its name, the fields
-// of its kind, and its removal if the kind has one.
 function SettingsDialog({
   grimoireId,
   passageId,
@@ -91,7 +86,6 @@ function SettingsDialog({
   readonly nameLabel: string;
   readonly nameHint?: string;
   readonly closeLabel?: string;
-  // The field that takes focus as the dialog opens, if not the first control.
   readonly focusRef?: RefObject<HTMLInputElement | null>;
   readonly action: (sent: FormData) => Promise<PassageFormResult>;
   readonly removal?: Pick<
@@ -103,14 +97,11 @@ function SettingsDialog({
   readonly children: ReactNode;
 }): JSX.Element {
   const [open, setOpen] = useState(false);
-  // The last answer from before the dialog opened, which it no longer shows.
   const [dismissed, setDismissed] = useState<FormState | undefined>();
   const nameRef = useRef<HTMLInputElement>(null);
   const focusNext = useNextFocus();
   const notify = useNotification();
   const { busy: removing, request } = useRequest(PASSAGES_COPY.removeFailed);
-  // A refused name takes focus, so its error, which describes the field, is
-  // read.
   async function save(
     _previous: FormState,
     sent: FormData,
@@ -223,7 +214,6 @@ function EssaySettingsDialog({
           confirm: ESSAY_COPY.removeEssay,
           cancel: ESSAY_COPY.cancel,
         },
-        // Once the essay is gone, Next opens the grimoire instead of an answer.
         remove: (): Promise<ActionResult> =>
           announceOn(grimoirePath(grimoireId), PASSAGES_COPY.removed, () =>
             removeEssayAction(essay),

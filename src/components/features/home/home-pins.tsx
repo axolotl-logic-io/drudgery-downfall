@@ -35,8 +35,6 @@ const ICONS: Readonly<
   inbox: "list-task",
 };
 
-// Home's widgets: the pinned ones as cards the user arranges like the
-// Grimoires page's, then a table of every widget with its pin.
 function HomePins({
   savedPins,
   widgets,

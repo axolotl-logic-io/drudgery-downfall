@@ -5,7 +5,6 @@ import GlobalError from "@/app/global-error.tsx";
 import { PROBLEMS_COPY } from "@/copy/shared/problems.ts";
 import { AppError, userMessage } from "@/util/shared/app-error.ts";
 
-// Only Next's own build can load a font.
 vi.mock(import("next/font/local"), () => ({
   default: () => ({ className: "", style: { fontFamily: "" }, variable: "" }),
 }));

@@ -1,5 +1,3 @@
-// Undo of changes that another release stored
-// (stored-changes-test-kit.ts).
 import { eq } from "drizzle-orm";
 import { describe, expect, test } from "vitest";
 import { spyOnErrorLog } from "#tests/runners/vitest/server/shared/error-log-test-kit.ts";
@@ -15,10 +13,8 @@ const REPEATING_SINCE = "2026-11-03T09:00:00.456Z";
 const GAINED = "2026-11-04T10:00:00.789Z";
 const RECORDED = "2026-11-05T11:00:00.012Z";
 
-// What is stored once an Undo has used a change: nothing that can be undone.
 const USED = { change: null, undo: undefined };
 
-// A task that repeats weekly.
 function weekly(task: StoredTask): StoredTask {
   return {
     ...task,
@@ -179,7 +175,6 @@ describe("a change that another release stored", () => {
     ]);
   });
 
-  // Changes saved before these kinds lost their Undo still have one stored.
   test.for(["recurring", "move", "place"])(
     "can no longer be undone when its kind is %s",
     async (kind) => {
@@ -218,7 +213,6 @@ describe("a change that another release stored", () => {
         after: oldNames(after),
       }),
     ).rejects.toThrow("The change was refused");
-    // The log says what couldn't be read, without the task's text.
     expect(errorLog.mock.calls).toStrictEqual([
       [
         "[app-error] unreadable-inverse in undoPassageChange",

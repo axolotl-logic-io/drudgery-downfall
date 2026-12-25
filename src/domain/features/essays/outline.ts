@@ -23,8 +23,6 @@ const DESTINATION = z.object({
 });
 type Destination = z.infer<typeof DESTINATION>;
 
-// Where a new node goes: at the end of the essay, after a node and its branch,
-// or at the end of a section.
 const NODE_PLACE = z.discriminatedUnion("kind", [
   z.object({ kind: z.literal("end") }),
   z.object({ kind: z.literal(["after", "inside"]), id: NODE_ID }),

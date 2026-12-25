@@ -1,13 +1,8 @@
-// `next dev` on the site's routes answers its first request, with no file
-// changed after it starts. It runs on a copy of the site, so it never meets
-// the checkout's own development server or its lock.
 import { describe, expect, test } from "vitest";
 import { withDevelopmentServer } from "#tests/runners/vitest/shared/dev-server-test-kit.ts";
 import { DEV_SERVER_TEST_TIMEOUT_MS } from "#tests/shared/test-timeouts.mts";
 import { HTTP_STATUS } from "@/constants/shared/http-status.ts";
 
-// A public file: the server answers it without compiling a page or reaching
-// the database.
 const PUBLIC_FILE = "/icons/favicon.svg";
 
 describe("next dev", () => {

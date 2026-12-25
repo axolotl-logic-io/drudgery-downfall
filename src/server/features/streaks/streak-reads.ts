@@ -1,8 +1,3 @@
-// Each Active grimoire's check-off history and recurring tasks, for Home's
-// table of streaks across grimoires, as columns of Home's statement
-// (src/server/features/home/home-reads.ts). The check-off that writes them is
-// in src/server/features/streaks/streak-writes.ts.
-
 import { and, eq, gte, type SQL, sql } from "drizzle-orm";
 import { HISTORY_DAYS } from "@/constants/features/streaks/streaks.ts";
 import type { StreakGrimoire } from "@/domain/features/streaks/streak-grimoire.ts";
@@ -28,7 +23,6 @@ import {
 import { events } from "@/server/shared/db/tables/events.ts";
 import { tasks } from "@/server/shared/db/tables/passages.ts";
 
-// A recurring task, done or not on its grimoire's date.
 const TRACKED_TASK_FIELDS = {
   number: sql`${tasks.taskNumber}`.mapWith(tasks.taskNumber),
   text: tasks.text,
@@ -48,8 +42,6 @@ const RECURRING_FIELDS = {
 
 type RecurringRow = Row<typeof RECURRING_FIELDS>;
 
-// The Active grimoires' recurring tasks. The grimoires are oldest first, and
-// their tasks in passage order across their task passages.
 const RECURRING_COLUMN: SQL<readonly RecurringRow[]> = readRows(
   RECURRING_FIELDS,
   (select) => activeTasks(select, tasks.recurring),
@@ -67,8 +59,6 @@ const CHECK_OFF_FIELDS = {
 
 type CheckOffRow = Row<typeof CHECK_OFF_FIELDS>;
 
-// The dates each task of the Active grimoires was checked off on, in its
-// owner's time zone, over the history's days up to now.
 function checkOffsColumn(user: UserId): SQL<readonly CheckOffRow[]> {
   const start = sql`${CLOCK.only.now} - make_interval(days => ${HISTORY_DAYS + 1})`;
   return readRows(CHECK_OFF_FIELDS, (select) =>
@@ -96,8 +86,6 @@ function toCheckOffs(rows: readonly CheckOffRow[]): TaskHistory["checkOffs"] {
     .filter(({ number }) => Number.isInteger(number));
 }
 
-// Every Active grimoire open to the user that has a recurring task, oldest
-// first, with those tasks and its check-off history.
 function toStreakGrimoires(columns: {
   readonly recurring: readonly RecurringRow[];
   readonly checkOffs: readonly CheckOffRow[];

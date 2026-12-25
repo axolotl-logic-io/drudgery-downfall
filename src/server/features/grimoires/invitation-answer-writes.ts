@@ -1,8 +1,3 @@
-// Answers a pending grimoire invitation: from Grimoires, one grimoire at a
-// time, or by its emailed acceptance link. Following the link signs the browser
-// in as the invitee, completes an invited account's sign-up with the name they
-// give, and accepts that one grimoire invitation.
-
 import { and, eq, gt, inArray, type SQL, sql } from "drizzle-orm";
 import type { GrimoireId, UserId } from "@/domain/shared/ids.ts";
 import { TOKEN_FORMAT } from "@/server/features/accounts/emailed-link.ts";
@@ -34,10 +29,6 @@ import { writeTransaction } from "@/server/shared/db/write-transaction.ts";
 type InvitationAnswer = "accept" | "decline";
 type AnswerOutcome = "accepted" | "declined" | "missing";
 
-// What came of continuing from an acceptance link: the invitee to sign in and
-// the grimoire they joined; or that an invited account needs a valid name
-// first; or that a sign-in link holds the token instead; or that no link that
-// works does.
 type AcceptLinkResult =
   | {
       readonly kind: "accepted";
@@ -48,9 +39,6 @@ type AcceptLinkResult =
   | { readonly kind: "sign-in-link"; readonly link: SignInLink }
   | { readonly kind: "missing" };
 
-// Locks the grimoire of a pending invitation, which isn't open to its invitee
-// yet, so an invitation or a removal there waits until the invitee has joined.
-// A later statement must check the invitation again: it can go while this waits.
 async function lockInvitingGrimoire(
   tx: Transaction,
   invitation: SQL | undefined,
@@ -70,8 +58,6 @@ async function lockInvitingGrimoire(
     .for("no key update");
 }
 
-// Makes the invitee of an invitation, which the statement's part "accepted"
-// deleted, a member. An owner never becomes one.
 const JOINED: SQL = sql`
   insert into ${grimoireMembers} (grimoire_id, user_id)
   select ${grimoires.id}, accepted.invitee_id
@@ -80,9 +66,6 @@ const JOINED: SQL = sql`
   on conflict do nothing
 `;
 
-// Answers the user's pending invitation to the grimoire: accepting makes them a
-// member, declining deletes it. Either way their other invitations stay
-// pending. "missing" when there was none to answer.
 async function answerInvitation(
   user: UserId,
   grimoireId: GrimoireId,
@@ -128,16 +111,9 @@ async function answerInvitation(
 
 const ACCEPTED_FIELDS = {
   grimoireId: sql`link.grimoire_id`.mapWith(grimoires.id),
-  // Whether the invitee is, or has just been, signed up.
   ready: sql<boolean>`account.id is not null`,
 } as const;
 
-// Accepts the invitation whose acceptance link has the token hash, once tx has
-// locked the invitee's account and the grimoire: deletes it, makes them a
-// member, and completes an invited account's sign-up, all in one statement. An
-// invited account without a valid name changes nothing.
-// Undefined when the link no longer works, as when the invitation went while
-// tx waited for a lock.
 async function acceptIn(
   tx: Transaction,
   invitation: SQL | undefined,
@@ -169,11 +145,6 @@ async function acceptIn(
   return accepted;
 }
 
-// Continues from the acceptance link holding the token: completes an invited
-// account's sign-up with its details, accepts that one grimoire invitation, and
-// answers the invitee to sign in. A signed-up invitee needs no details and
-// keeps theirs.
-// All or nothing. The same query finds a sign-in link that holds the token.
 async function acceptInvitationLink(
   token: string,
   now: Date,

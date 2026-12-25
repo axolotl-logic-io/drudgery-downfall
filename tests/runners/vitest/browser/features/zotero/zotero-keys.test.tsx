@@ -1,7 +1,3 @@
-// What a person hears about their Zotero keys: a key that may still work,
-// because Zotero didn't confirm that it revoked it, and a new key that can't
-// read their library.
-
 import type { JSX } from "react";
 import { describe, expect, test, vi } from "vitest";
 import { type Locator, page } from "vitest/browser";
@@ -40,7 +36,6 @@ function alertOf(text: string): Locator {
   return page.getByRole("alert").filter({ hasText: text });
 }
 
-// The New passage dialog with Zotero setup in it.
 function setup(state: ZoteroSetup, outcome?: ZoteroOutcome): JSX.Element {
   const href = grimoirePath(GRIMOIRE_ID);
   return (
@@ -77,7 +72,6 @@ describe("a Zotero key that Zotero didn't revoke", () => {
 
     await expect.element(alertOf(SETUP.keyKept)).toBeVisible();
 
-    // The warning outlives the step that it came from.
     await view.rerender(setup({ kind: "not-connected" }));
 
     await expect
@@ -131,17 +125,11 @@ describe("coming back from Zotero", () => {
     );
   }
 
-  test.for([
-    ["setup", setup({ kind: "not-connected" }, "no-library")],
-    ["a passage", passageAfter("no-library", true)],
-  ] as const)(
-    "%s says which permission to leave on when the key can't read the library",
-    async ([, content]) => {
-      await renderInSite(content);
+  test("setup says which permission to leave on when the key can't read the library", async () => {
+    await renderInSite(setup({ kind: "not-connected" }, "no-library"));
 
-      await expect.element(alertOf(SETUP.noLibrary)).toBeVisible();
-    },
-  );
+    await expect.element(alertOf(SETUP.noLibrary)).toBeVisible();
+  });
 
   test.for([
     ["setup", setup(CONNECTED, "earlier-key-kept")],

@@ -17,8 +17,6 @@ import { localDate } from "@/util/shared/local-date.ts";
 
 const RELATIVE = new Intl.RelativeTimeFormat("en", { numeric: "auto" });
 
-// How many dates ago a moment was, in the reader's time zone: 0 on the same
-// date, and 1 for 23:00 as soon as midnight has passed.
 function datesAgo(moment: Date, now: Date, timeZone: string): number {
   const apart =
     Date.parse(localDate(now, timeZone)) -
@@ -46,9 +44,6 @@ function grimoireListEntry(
   };
 }
 
-// The page without a search: the pinned grimoires and every grimoire. The
-// kept read holds when each was last active, and every request compares that
-// with the time now.
 async function readGrimoiresBrowse(user: UserId): Promise<{
   readonly browsing: GrimoiresBrowsing;
   readonly pending: readonly PendingGrimoire[];
@@ -70,8 +65,6 @@ async function readGrimoiresBrowse(user: UserId): Promise<{
   };
 }
 
-// The page has the invitations above what it browses or found, from one
-// statement either way.
 async function readGrimoiresPage(
   user: UserId,
   query: string,
@@ -83,8 +76,6 @@ async function readGrimoiresPage(
   if (query === "") {
     return { ...(await readGrimoiresBrowse(user)), found: undefined };
   }
-  // Each text searched for is a cached read of its own, and no name or task is
-  // this long. Postgres counts a character that takes two UTF-16 units as one.
   if (query.length > 2 * TASK_LINE_MAX) {
     const { pending } = await readGrimoireIndex(user);
     const found = { grimoires: [], passages: [] };

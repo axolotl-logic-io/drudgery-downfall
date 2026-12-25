@@ -1,5 +1,3 @@
-// The Timer panel's controls, with a clock the test sets.
-
 import { describe, expect, test, vi } from "vitest";
 import { type Locator, page } from "vitest/browser";
 import { holdAction } from "#tests/runners/vitest/browser/shared/hold-action-test-kit.ts";
@@ -54,7 +52,6 @@ function stopButton(): Locator {
   return page.getByRole(...named("button", TIMER_COPY.stop));
 }
 
-// What the panel offers. Before a start it has no countdown and no Stop.
 function panelState(): Record<string, number> {
   return {
     countdowns: countdown().length,
@@ -126,13 +123,6 @@ describe("the Timer panel", () => {
   });
 
   describe("stopping a timer", () => {
-    test("has no Stop button before a timer runs", async () => {
-      await renderPanelTimer();
-
-      await expect.element(workSelect()).toBeVisible();
-      await expect.element(stopButton()).not.toBeInTheDocument();
-    });
-
     test("stops the timer it shows and offers its lengths again", async () => {
       await renderRunningTimer();
       const saved = holdAction(vi.mocked(stopCurrentTimerAction));

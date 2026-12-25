@@ -7,8 +7,6 @@ import {
   DialogCancel,
 } from "@/components/base/dialog-actions.tsx";
 
-// The row of buttons at the foot of a dialog. Its Cancel button closes the
-// dialog that holds it, so the stories sit inside an open dialog root.
 const meta = preview.meta({
   component: DialogActions,
   decorators: [
@@ -23,15 +21,6 @@ const meta = preview.meta({
 export const Default = meta.story({
   render: () => (
     <DialogActions>
-      <DialogCancel>Cancel</DialogCancel>
-      <Button type="submit">Save</Button>
-    </DialogActions>
-  ),
-});
-
-export const Sticky = meta.story({
-  render: () => (
-    <DialogActions sticky={true}>
       <DialogCancel>Cancel</DialogCancel>
       <Button type="submit">Save</Button>
     </DialogActions>

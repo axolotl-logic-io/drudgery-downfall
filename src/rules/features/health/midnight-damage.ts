@@ -1,6 +1,3 @@
-// The health a fight costs at midnight: recurring tasks not checked off in
-// the periods that end then, and the monster's own attacks.
-
 import type { Fight } from "@/domain/features/fights/fight.ts";
 import type {
   ActivityFacts,
@@ -23,7 +20,6 @@ function activeTasks(tasks: readonly WatchedTask[]): readonly WatchedTask[] {
   return tasks.filter(({ active }) => active);
 }
 
-// The words saved in active grimoires on each day.
 function wordsByDay(
   words: readonly EssayWords[],
   timeZone: string,
@@ -39,10 +35,6 @@ function wordsByDay(
   return totals;
 }
 
-// The periods a task missed that damage the user: each period, from the
-// task's first to the one before its current period, that ended after
-// watchedFrom with no check-off for it, whenever made. Each comes as
-// the moment it ended.
 function missedPeriodEnds(
   task: WatchedTask,
   cadence: Cadence,
@@ -77,8 +69,6 @@ function missedPeriodEnds(
   return ends;
 }
 
-// The damage of every period missed from since to until, together for the
-// periods that ended at one moment.
 function missedDamage(
   { id: fightId, monster: { missedRecurring } }: Fight,
   tasks: readonly WatchedTask[],
@@ -129,8 +119,6 @@ function nightlyAttacks(
   return attacks;
 }
 
-// All the damage a fight can do from its start until it ended or now. A
-// fight already over by a midnight does none then.
 function midnightDamage(
   fight: Fight,
   { now, timeZone, tasks }: ActivityFacts,

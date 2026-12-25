@@ -133,7 +133,6 @@ function PinnedGrimoireCard({
     onShow(id, passages);
   }
   const [first] = shown;
-  // An editable passage carries the card's summary and link in its own footer.
   const isFirstEditable = first?.content.kind === "list";
   let summary = GRIMOIRES_PAGE_COPY.passageCount(passageCount);
   if (first?.passage.type === "task") {
@@ -143,7 +142,6 @@ function PinnedGrimoireCard({
   if (passageCount === 0) {
     emptyText = GRIMOIRES_PAGE_COPY.noPassagesHere;
   } else if (folio !== undefined && shown.length === 0) {
-    // The folio brings Shows, and arrives just after a new pin.
     emptyText = GRIMOIRES_PAGE_COPY.noneShown;
   }
   const overviewHref: Route = grimoirePath(id);

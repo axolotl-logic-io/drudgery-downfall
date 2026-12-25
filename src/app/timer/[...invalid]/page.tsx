@@ -6,7 +6,6 @@ import { TIMER_COPY } from "@/copy/features/timer/timer.ts";
 
 export const metadata: Metadata = { title: TIMER_COPY.invalidTitle };
 
-// Any other link under the Timer's path says that it isn't a timer link.
 export default async function InvalidTimerPage({
   searchParams,
 }: PageProps<"/timer/[...invalid]">): Promise<JSX.Element> {

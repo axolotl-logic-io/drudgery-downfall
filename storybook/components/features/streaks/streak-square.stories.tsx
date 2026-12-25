@@ -21,7 +21,6 @@ function tableFrame(Story: ComponentType): JSX.Element {
   );
 }
 
-// One recurring task's square in one period of a streak table.
 const meta = preview.meta({
   component: StreakSquare,
   args: {

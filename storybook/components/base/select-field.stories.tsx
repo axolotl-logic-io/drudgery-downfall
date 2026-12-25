@@ -21,10 +21,6 @@ export const Default = meta.story({});
 
 export const Open = meta.story({ play: openCadenceList });
 
-export const WithHint = meta.story({
-  args: { hint: "How often the task comes back." },
-});
-
 export const WithError = meta.story({
   args: {
     defaultValue: undefined,

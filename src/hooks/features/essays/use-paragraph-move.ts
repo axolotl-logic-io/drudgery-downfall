@@ -26,7 +26,6 @@ function useParagraphMove(
   const [moving, setMoving] = useState(false);
   const [moveProblem, setMoveProblem] = useState<string>();
   const moveRef = useRef<HTMLButtonElement>(null);
-  // The Move button is disabled until the move ends, so focus returns then.
   const focusNext = useNextFocus(!busy);
   function openMove(): void {
     setMoveProblem(undefined);
@@ -38,8 +37,6 @@ function useParagraphMove(
   function restoreMoveFocus(): undefined {
     moveRef.current?.focus();
   }
-  // Moving keeps the draft: the action's answer brings the page with the new
-  // section and place, and any unsaved text stays in the field.
   function submitMove(change: OutlineChange): void {
     if (busy) {
       return;

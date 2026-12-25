@@ -8,11 +8,6 @@ import {
 } from "@/server/features/zotero/zotero-connection.ts";
 import { AppError } from "@/util/shared/app-error.ts";
 
-// Where Zotero sends the user once they approved or declined access to
-// their library, with the temporary token this site gave them. Finishes
-// connecting their account on the server, then sends them back to the
-// page they started from, or to the Grimoires page when this site failed. A
-// signed-out visitor goes to the sign-in page, which says to connect again.
 export async function GET(request: Request): Promise<Response> {
   const user = await currentUser();
   if (user === undefined) {

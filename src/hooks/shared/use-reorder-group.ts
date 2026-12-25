@@ -15,10 +15,6 @@ import {
   rowAt,
 } from "@/components/base/placement-target.ts";
 
-// A list's place in its ReorderGroup (reorder-group.tsx): key names the
-// list, area is the element a drag over it targets, such as its card, and
-// transfer moves the row id to the list to, just before the row before, or
-// to its end.
 interface ReorderZone {
   readonly key: string;
   readonly area: RefObject<HTMLElement | null>;
@@ -34,7 +30,6 @@ interface Zone {
   readonly list: () => HTMLUListElement | null;
 }
 
-// Where the row dragged, out of its own list, would land: in zone, at drop.
 interface Crossing {
   readonly zone: string;
   readonly dragged: string;
@@ -42,18 +37,14 @@ interface Crossing {
 }
 
 interface ReorderGroupState {
-  // The crossing every list of the group shows.
   readonly over: Crossing | undefined;
   readonly join: (key: string, zone: Zone) => () => void;
-  // Where the row dragged out of from would land at point, which the
-  // group then shows: undefined over from itself or no list.
   readonly cross: (
     from: string,
     dragged: string,
     point: Point,
   ) => Crossing | undefined;
   readonly end: () => void;
-  // The row moving into zone, which takes focus once it arrives there.
   readonly arrive: (zone: string, id: string | undefined) => void;
   readonly arriving: (zone: string) => string | undefined;
 }
@@ -92,8 +83,6 @@ function crossingAt(
       if (key === from) {
         return undefined;
       }
-      // The row's place follows the pointer's height anywhere in the area,
-      // and is the end of a list without rows.
       const list = zone.list();
       let drop: Drop | undefined;
       if (list !== null) {
@@ -163,7 +152,6 @@ function useReorderGroup(): ReorderGroupState | undefined {
   return use(ReorderGroupContext);
 }
 
-// Whether a row from another list of the group is dragged over zone.
 function useHasCrossingInto(zone: string): boolean {
   return use(ReorderGroupContext)?.over?.zone === zone;
 }

@@ -52,7 +52,6 @@ function answer(
   );
 }
 
-// Adds an amount to a tally's total on its grimoire's today.
 async function incrementTallyAction(request: unknown): Promise<ActionResult> {
   const change = INCREMENT_REQUEST.safeParse(request).data;
   if (change === undefined) {
@@ -63,7 +62,6 @@ async function incrementTallyAction(request: unknown): Promise<ActionResult> {
   );
 }
 
-// Sets a tally's total on one of its last seven days.
 async function setTallyDayAction(request: unknown): Promise<ActionResult> {
   const change = SET_REQUEST.safeParse(request).data;
   if (change === undefined) {

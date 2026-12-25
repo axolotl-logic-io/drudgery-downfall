@@ -34,16 +34,11 @@ type ButtonProps = Omit<
       }
   );
 
-// Cancels the click, so that it doesn't submit a form.
 function ignorePress(event: MouseEvent): void {
   event.preventDefault();
   event.stopPropagation();
 }
 
-// Ordinary buttons wait for their handlers to hydrate. Submit buttons can
-// submit immediately, while links use the same appearance without a hydration gate.
-// A busy button ignores presses, so a second one can't repeat its work. It isn't
-// disabled, which would drop its focus.
 function Button({
   variant = "primary",
   size,

@@ -6,7 +6,6 @@ import { connectZoteroAction } from "@/actions/features/zotero/zotero-setup-acti
 import { ReconnectForm } from "@/components/features/zotero/reconnect-form.tsx";
 import { ZOTERO_COPY } from "@/copy/features/zotero/zotero.ts";
 
-// The button that sends a passage's owner to Zotero to connect again.
 const meta = preview.meta({
   component: ReconnectForm,
   args: {

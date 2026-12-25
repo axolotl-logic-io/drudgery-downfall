@@ -1,14 +1,8 @@
 import { useEffect, useState } from "react";
 import { canPlaySounds } from "@/components/features/sounds/sound-effects.ts";
 
-// The lock that the tab which plays holds. Every tab of the site asks for it.
 const SOUND_LOCK = "timer-sounds";
 
-// Whether this tab plays the sounds of the account's timer, which every open
-// tab follows. The tab that holds SOUND_LOCK does, until it closes or no
-// longer wants to, and then another takes over. A tab asks for the lock once
-// the browser lets it play sounds, which may wait for a click or a key. In a
-// browser without the Web Locks API, every tab plays.
 function useIsSoundTab(isWanted: boolean): boolean {
   const [isHolder, setHolder] = useState(false);
   useEffect((): (() => void) | undefined => {

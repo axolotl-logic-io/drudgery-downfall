@@ -12,8 +12,6 @@ import type {
 import type { LocalDate } from "@/domain/shared/local-date.ts";
 import { datesUpTo } from "@/util/shared/local-date.ts";
 
-// A tally as a change leaves it, worked out in the browser before the
-// server saves it: the date's new total, and the sum moved by as much.
 function changedTally(
   tally: Tally,
   today: LocalDate,
@@ -41,7 +39,6 @@ function changedTally(
   };
 }
 
-// A grimoire's tallies with one tally changed.
 function withTallyChange(
   entry: TallyGrimoire,
   id: TaskId,
@@ -58,8 +55,6 @@ function withTallyChange(
   };
 }
 
-// The tally's total on each of the count dates up to today, oldest first,
-// 0 where it has none.
 function tallyDays(
   tally: Pick<Tally, "days">,
   today: LocalDate,

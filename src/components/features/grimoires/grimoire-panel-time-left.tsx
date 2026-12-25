@@ -39,7 +39,6 @@ function RunningTimeLeft({
   );
 }
 
-// The time left in the grimoire's running Timer, as a button to the Timer tab.
 function GrimoirePanelTimeLeft(): JSX.Element | null {
   const schedule = usePanelSchedule();
   if (schedule === undefined) {

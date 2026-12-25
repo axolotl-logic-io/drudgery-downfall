@@ -22,9 +22,6 @@ import {
 } from "@/actions/features/accounts/settings-actions.ts";
 import { userMessage } from "@/util/shared/app-error.ts";
 
-// The action reads the request's headers, for the link's address and the
-// rate limit's client; this replaces the setup file's mock, so it keeps the
-// session kit's cookies.
 vi.mock(import("next/headers"), async (importOriginal) => {
   const session = await import(
     "#tests/runners/vitest/server/shared/session-test-kit.ts"
@@ -42,7 +39,6 @@ describe("account actions while the database is unreachable", () => {
     stubStorageDown();
   });
 
-  // Failures are logged; the test reads what the action answered instead.
   beforeEach(() => {
     spyOnErrorLog();
   });

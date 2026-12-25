@@ -39,7 +39,6 @@ interface Writing {
   readonly words: Tally;
 }
 
-// The owner's grimoire with a tally passage counting words written.
 async function writing(): Promise<Writing> {
   const owner = await testUser();
   const grimoire = await testData(owner).grimoire("Novel");
@@ -108,10 +107,8 @@ describe("tally passages", () => {
       { date: today, total: "750.250000" },
     ]);
     expect(tally?.sum).toBe("749.750000");
-    // Changing a tally earns nothing.
     await expect(readExperience(owner.id)).resolves.toStrictEqual(experience);
 
-    // Edit today replaces today's total.
     await writeTallyDay(owner.id, grimoire.id, {
       kind: "set",
       id: words.id,
@@ -170,7 +167,6 @@ describe("tally passages", () => {
     const today =
       (await readGrimoireTallies(owner.id, grimoire.id))?.today ?? "";
     const set = { kind: "set", id: words.id, date: today, total: "1" } as const;
-    // Whether the change expires the owner's read, and the member's.
     function expiredBy(
       change: Parameters<typeof writeTallyDay>[2],
     ): Promise<boolean[]> {
@@ -214,7 +210,6 @@ describe("tally passages", () => {
     await increment(owner.id, grimoire.id, words.id, "3");
     await increment(owner.id, grimoire.id, pages.id, "4");
 
-    // Added more than a week ago, the totals are no longer shown.
     await getDb()
       .update(tallyDays)
       .set({ localDate: addDays(read.today, -(TALLY_DAYS + 1)) })
@@ -300,7 +295,6 @@ describe("tally passages", () => {
     expect((await tallyOf(owner, grimoire))?.sum).toBe("2.000000");
   });
 
-  // Both lock the grimoire first, so neither holds what the other waits for.
   test("a tally's first total of the day is saved while another tally is added to its passage", async () => {
     const { owner, grimoire, passage, words } = await writing();
 
@@ -329,7 +323,6 @@ describe("tally passages", () => {
       "missing",
     );
 
-    // The starting task passage's tasks aren't tallies.
     const tasks = await readGrimoireTallies(owner.id, other.id);
 
     expect(tasks?.tallies).toStrictEqual([]);

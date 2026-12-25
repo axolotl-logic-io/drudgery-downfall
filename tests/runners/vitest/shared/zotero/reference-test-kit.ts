@@ -26,8 +26,6 @@ function reference(
   };
 }
 
-// A Zotero List passage named Reading, imported from a collection of the same
-// name. more says what differs, its references above all.
 function zoteroPassage(more: Partial<ZoteroPassage> = {}): ZoteroPassage {
   return {
     passage: {

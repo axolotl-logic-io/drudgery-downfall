@@ -1,5 +1,3 @@
-// What cut, paste, drag and undo do to a paragraph's text and its citations.
-
 import { describe, expect, test, vi } from "vitest";
 import { page, userEvent } from "vitest/browser";
 import { render } from "vitest-browser-react";
@@ -68,8 +66,6 @@ function select(first: string, last: string): Selection {
   return selection;
 }
 
-// Drags the selection to the start of a word, with the events that a mouse
-// sends. On macOS, Chromium starts a real drag only after a pause.
 async function drag(selection: Selection, to: string): Promise<void> {
   await settled();
   const dataTransfer = new DataTransfer();

@@ -1,6 +1,5 @@
 @layer base.defaults {
   :root {
-    /* The sand in the Timer's hourglass. */
     --timer-sand: rgb(165 119 40);
     --timer-phase-size: clamp(1.25rem, 5vw, 2rem);
     --timer-number-size: clamp(4.25rem, 14vw, 6rem);
@@ -58,8 +57,6 @@
     --timer-page-room: 0px;
     --timer-page-gap: 0px;
 
-    /* The hourglass stacks above its readout on a narrow page, and keeps the
-       whole readout below the header on a short phone. */
     @media (width <= 28.75rem) {
       --timer-face-columns: 1fr;
       --timer-face-height: 32.5rem;
@@ -129,7 +126,6 @@
       grid-template-columns: var(--timer-page-columns);
       gap: var(--timer-page-gap);
 
-      /* Reserve the countdown column while fonts load and the text changes. */
       --timer-page-columns: var(--timer-page-hourglass-width) minmax(0, 1fr);
       --timer-page-face-width: calc(
         var(--timer-page-hourglass-width) +

@@ -4,7 +4,6 @@ import { POPULATED_ESSAY } from "#storybook/shared/essay-export.ts";
 import { exportBlocks } from "@/components/features/essays/export-formats.ts";
 import { ExportPreview } from "@/components/features/essays/export-preview.tsx";
 
-// An essay as each export format sets it.
 const meta = preview.meta({
   component: ExportPreview,
   args: {

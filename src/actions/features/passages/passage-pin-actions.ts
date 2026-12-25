@@ -21,8 +21,6 @@ const REQUEST = z.object({
   change: pinChange<PassageId>(PASSAGE_ID),
 });
 
-// Pins, unpins or moves one of the grimoire's passages, for everyone in the
-// grimoire.
 async function changePassagePinAction(request: unknown): Promise<ActionResult> {
   const input = REQUEST.safeParse(request);
   if (!input.success) {

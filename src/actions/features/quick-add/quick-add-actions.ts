@@ -15,7 +15,6 @@ import { requireUser } from "@/server/features/accounts/current-user.ts";
 import { readActiveGrimoires } from "@/server/features/passages/passage-move-reads.ts";
 import { writePassageContents } from "@/server/features/passages/task-writes.ts";
 
-// The user's active grimoires, each with the passages that take a task.
 async function listQuickAddGrimoiresAction(): Promise<
   ActionResult<QuickAddGrimoires>
 > {

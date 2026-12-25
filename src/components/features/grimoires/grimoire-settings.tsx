@@ -47,8 +47,6 @@ const STATUS_CONTROL = {
   },
 } as const;
 
-// Deletes or restores the grimoire. The dialog's Delete shows its problem here;
-// Restore, which is on the page, reports it in a notification.
 function GrimoireStatusButton({
   status,
   busy,
@@ -120,7 +118,6 @@ function GrimoireSettings({
       }
       return result;
     });
-    // The field shows the problem.
     if (!isSaved) {
       field?.focus();
     }
@@ -157,8 +154,6 @@ function GrimoireSettings({
         });
         if (result.kind === "saved") {
           notify(STATUS_CONTROL[next].saved);
-          // The Restore button goes, so focus moves to the settings button.
-          // Closing the dialog moves it there after a deletion.
           setEditing(false);
           if (next === "active") {
             settingsRef.current?.focus({ preventScroll: true });

@@ -3,7 +3,6 @@ import { USER_NAME_MAX } from "@/constants/features/accounts/accounts.ts";
 import { checkUserName } from "@/server/features/accounts/user-name.ts";
 
 const AT_LIMIT = "m".repeat(USER_NAME_MAX);
-// An emoji counts as two UTF-16 code units.
 const EMOJI_AT_LIMIT = "🦊".repeat(USER_NAME_MAX / 2);
 
 test.for([

@@ -62,7 +62,6 @@ describe("inviting someone to a grimoire", () => {
     const user = await testUser();
     const errorLog = spyOnErrorLog();
     const outbox = readEmailOutboxDir();
-    // A regular file cannot serve as an outbox directory.
     vi.stubEnv("EMAIL_OUTBOX_DIR", import.meta.filename);
     try {
       await expect(invite(owner, first.id, user.email)).resolves.toStrictEqual({
@@ -106,7 +105,6 @@ describe("inviting someone to a grimoire", () => {
     ).resolves.toStrictEqual([{ kind: "missing" }, { kind: "missing" }]);
   });
 
-  // The invitation waits for the removal, which commits first.
   test("a member removed while their invitation waits can't invite anyone", async () => {
     const { member, grimoire } = await sharedGrimoire();
     const address = testAddress();

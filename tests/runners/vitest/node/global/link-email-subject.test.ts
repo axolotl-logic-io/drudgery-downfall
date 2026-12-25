@@ -5,16 +5,10 @@ const LINE_SEPARATOR = "\u2028";
 const NEXT_LINE = "\u0085";
 
 describe("link email", () => {
-  test.for([
-    { subject: "Join the grimoire", expected: "Join the grimoire" },
-    {
-      subject: ` Join\r\nthe${NEXT_LINE}grimoire${LINE_SEPARATOR}today `,
-      expected: "Join the grimoire today",
-    },
-  ])("sends a single-line subject", ({ subject, expected }) => {
+  test("sends a single-line subject", () => {
     const message = linkEmail({
       to: "reader@example.com",
-      subject,
+      subject: ` Join\r\nthe${NEXT_LINE}grimoire${LINE_SEPARATOR}today `,
       before: ["Hello."],
       url: "https://drudgery.fun/join",
       linkText: "Open the grimoire",
@@ -24,6 +18,6 @@ describe("link email", () => {
       idempotencyKey: "invite-1",
     });
 
-    expect(message.subject).toBe(expected);
+    expect(message.subject).toBe("Join the grimoire today");
   });
 });

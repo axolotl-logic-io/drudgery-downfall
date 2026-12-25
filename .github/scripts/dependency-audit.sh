@@ -4,8 +4,7 @@ set -euo pipefail
 report="${RUNNER_TEMP:?}/dependency-audit.json"
 advisories="$RUNNER_TEMP/repository-advisories.md"
 
-# Lists the advisories that Next.js and Better Auth published on GitHub for a
-# version in package-lock.json. npm's data can lack them for days.
+# npm's data can lack these GitHub advisories for days.
 repository_advisories() {
   local repository
   for repository in vercel/next.js better-auth/better-auth; do
@@ -13,7 +12,6 @@ repository_advisories() {
   done | jq -rs --slurpfile lock package-lock.json '
     def comparator: "(?<operator>[<>]=?|=|)\\s*v?(?<version>[0-9]+(?:\\.[0-9]+)*)[^\\s<>=]*";
     def numbers: split(".") | map(tonumber);
-    # Compares as many numbers as the advisory gives, so 16.3.8 is at 16.3.
     def meets($operator; $version):
       .[:$version | length] as $installed |
       if $operator == ">=" then $installed >= $version
@@ -21,9 +19,8 @@ repository_advisories() {
       elif $operator == "<=" then $installed <= $version
       elif $operator == "<" then $installed < $version
       else $installed == $version end;
-    # Publishers write ranges by hand, some of which semver rejects or reads as
-    # empty, such as ">= 15.0 < 15.5.16, >= 16.0 < 16.2.5". Each lower bound
-    # starts a range of its own. A range that has other text covers everything.
+    # Some published ranges are invalid or empty in semver, such as ">= 15.0 <
+    # 15.5.16, >= 16.0 < 16.2.5". Each lower bound starts its own range.
     def covers($range):
       . as $installed |
       $range | gsub("=>"; ">=") | gsub("(?<low>[0-9.]+) - "; ">=\(.low) <=") |
@@ -33,8 +30,6 @@ repository_advisories() {
         (gsub(comparator; "") | test("\\S")) or
         all(capture(comparator; "g"); . as $bound |
           $installed | meets($bound.operator; $bound.version | numbers)));
-    # Some ranges have no upper bound. The fixed versions then end them. One
-    # that is written "16.3.?" counts as the last 16.3 release.
     def fixed($range; $patched):
       . as $installed |
       [$patched | gsub("[?]"; "999") | scan("[0-9]+(?:\\.[0-9]+)+") | numbers] |
@@ -57,8 +52,7 @@ case "${1:-}" in
   scan)
     status=0
     mise run --quiet audit:dependencies -- --json > "$report" || status=$?
-    # npm exits 1 both for findings and for registry errors. Only a valid
-    # advisory report may open or update an issue.
+    # npm exits 1 for findings and for registry errors alike.
     if ! total="$(jq -er 'select(.auditReportVersion == 2 and (.vulnerabilities | type == "object")) | .metadata.vulnerabilities.total | numbers' "$report")"; then
       echo "::error::npm audit did not return an advisory report (exit $status)." >&2
       exit 1

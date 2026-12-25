@@ -6,7 +6,6 @@ import { AllPassagesTable } from "@/components/features/grimoires/all-passages-t
 
 const pinPassage = fn();
 
-// Every passage of a grimoire, in a table that pins and unpins each one.
 const meta = preview.meta({
   component: AllPassagesTable,
 });

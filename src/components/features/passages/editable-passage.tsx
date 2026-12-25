@@ -31,7 +31,6 @@ import { usePassageChanges } from "@/hooks/features/passages/use-passage-changes
 import { useTaskRuns } from "@/hooks/features/passages/use-task-runs.ts";
 import { useTallyCards } from "@/hooks/features/tallies/use-tally-cards.ts";
 
-// Overview and the Passage page share the task groups and their dialogs.
 function PassageTasks(props: PassageProps): JSX.Element {
   const { grimoireId, passage, contents, moveGrimoires, tallies, view } = props;
   const { type } = passage;

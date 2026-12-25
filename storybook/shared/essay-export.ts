@@ -1,8 +1,6 @@
 import type { EssayExport } from "@/domain/features/essays/essay-export.ts";
 import { NODE_ID } from "@/domain/features/essays/outline.ts";
 
-// An essay with two sections and its works cited, as its export reads it.
-
 const SECTION_ONE = NODE_ID.parse("22222222-2222-4222-8222-222222222411");
 const PARA_ONE = NODE_ID.parse("22222222-2222-4222-8222-222222222412");
 const SECTION_TWO = NODE_ID.parse("22222222-2222-4222-8222-222222222413");

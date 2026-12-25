@@ -30,7 +30,6 @@ const current: ParagraphView = {
   ],
 };
 
-// Places the caret before the first occurrence of text in the field.
 function caretBefore(field: Element, text: string): void {
   const walker = document.createTreeWalker(field, NodeFilter.SHOW_TEXT);
   for (let node = walker.nextNode(); node !== null; node = walker.nextNode()) {

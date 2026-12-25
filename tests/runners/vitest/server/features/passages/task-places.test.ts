@@ -29,9 +29,6 @@ describe("placing a task", () => {
 });
 
 describe("a change to the places in a passage", () => {
-  // Postgres can let waiting writes through in any order, so this checks only
-  // what holds in every order. together are the texts that must stay side by
-  // side.
   test.for<{
     readonly name: string;
     readonly change: (id: TaskId) => TaskChange;

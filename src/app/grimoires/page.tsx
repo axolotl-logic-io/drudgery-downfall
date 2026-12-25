@@ -28,10 +28,7 @@ export default async function GrimoiresPage({
   const { pending, ...grimoires } = await readGrimoiresPage(user.id, query);
   return (
     <PageWorkspace gap={4}>
-      {/* A request to connect Zotero that expired or was used already returns
-          here, because it no longer says which grimoire it came from. */}
       {zotero === "failed" && <Alert>{ZOTERO_COPY.setup.requestEnded}</Alert>}
-      {/* So does one that failed because of a fault in this site. */}
       {zotero === "site-fault" && (
         <Alert>{ZOTERO_COPY.setup.connectFault}</Alert>
       )}

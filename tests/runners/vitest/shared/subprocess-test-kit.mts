@@ -5,8 +5,8 @@ import {
 } from "#scripts/subprocesses.mts";
 
 function subprocesses(): Subprocesses {
-  // Vitest's current test is worker-wide. Concurrent tests can overlap in
-  // one worker and would otherwise pick up each other's deadlines.
+  // Vitest's current test is worker-wide, so concurrent tests could take each
+  // other's deadlines.
   const task = TestRunner.getCurrentTest();
   if (task === undefined || task.concurrent === true) {
     throw new Error(

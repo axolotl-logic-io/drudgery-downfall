@@ -14,15 +14,6 @@ import { DialogSurface } from "@/components/base/dialog-surface.tsx";
 import { Icon } from "@/components/base/icon.tsx";
 import { useDialogPortal } from "@/hooks/shared/use-dialog-portal.ts";
 
-// Asks the user to confirm an action that replaces or removes something
-// before it runs. trigger (a Button) opens the dialog. The dialog says what
-// will happen, focuses the cancel button first, and calls onConfirm only when
-// the user confirms. Escape and the cancel button dismiss it.
-// The confirm button is primary, or danger for a removal, such as deleting
-// or revoking something. A danger button shows a bin. Pass hasBin={false} for
-// an action that ends something but deletes nothing.
-// Opened from inside a modal <dialog>, it opens inside that dialog, so it shows
-// above it and that dialog's controls stay out of reach until it closes.
 function ConfirmDialog({
   trigger,
   title,
@@ -40,8 +31,6 @@ function ConfirmDialog({
   readonly confirmLabel: string;
   readonly cancelLabel: string;
   readonly onConfirm: () => void;
-  // The caller moves focus after a confirmation, so the closing dialog must
-  // not take it back to the trigger. Cancel still returns it there.
   readonly focusHandledOnConfirm?: boolean;
   readonly tone?: "danger" | undefined;
   readonly hasBin?: boolean;

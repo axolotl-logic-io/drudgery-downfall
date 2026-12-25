@@ -1,9 +1,4 @@
-// Time zones the tz database has renamed, by the old name that some engines
-// still give. The old names are those Intl.supportedValuesOf("timeZone") gives
-// in Node 24 that zone.tab in tz 2026f doesn't list. Each new name is where the
-// old one's link in the database's "backward" file points, or the "#=" name
-// beside a link to another place's zone. Coral Harbour's has neither, so its
-// new name is the zone.tab one that covers it.
+// The old names that Node 24's Intl still gives.
 const RENAMED_TIME_ZONES: ReadonlyMap<string, string> = new Map([
   ["Africa/Asmera", "Africa/Asmara"],
   ["America/Buenos_Aires", "America/Argentina/Buenos_Aires"],

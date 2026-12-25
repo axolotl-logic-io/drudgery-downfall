@@ -9,9 +9,6 @@ import { ESSAY_COPY as COPY } from "@/copy/features/essays/essay.ts";
 import type { ParagraphConflict } from "@/domain/features/essays/paragraph.ts";
 import { paragraphText } from "@/util/features/essays/paragraph.ts";
 
-// The newer text that a save found, beside the user's own. The conflict
-// disables the button that started the save, so the panel's heading takes the
-// focus that the button loses.
 function ParagraphConflictPanel({
   conflict,
   busy,

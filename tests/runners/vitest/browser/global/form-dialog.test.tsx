@@ -44,7 +44,6 @@ async function pressEscape(): Promise<void> {
   await userEvent.keyboard("{Escape}");
 }
 
-// Clicks the page's corner, which the dialog's shade covers.
 async function pressOutside(): Promise<void> {
   await userEvent.click(document.documentElement, {
     force: true,

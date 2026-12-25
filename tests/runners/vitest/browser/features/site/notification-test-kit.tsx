@@ -35,7 +35,6 @@ function NotificationExample({
   );
 }
 
-// A control whose request is answered later, through the show that it had then.
 function Requester({
   label,
   onRequest,

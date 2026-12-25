@@ -1,7 +1,3 @@
-// The development site's address. A running `next dev` records its address
-// in .next/dev/lock, whatever port it was given, so the sign-in link points
-// at the server that is actually running. Without one, the address is the
-// one `next dev` would take: PORT, or Next's default.
 import { developmentPortSetting } from "#scripts/node-environment.ts";
 import { ROOT } from "#scripts/repository-root.mts";
 import { runningDevelopmentServer } from "./dev-server.ts";

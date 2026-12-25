@@ -1,5 +1,3 @@
-// Drudgery's Downfall’s copy uses English. Keep thousands grouping consistent
-// across visible counts and their accessible names.
 const COUNT = new Intl.NumberFormat("en", { maximumFractionDigits: 0 });
 
 function formatCount(count: number): string {
@@ -18,7 +16,6 @@ function formatQuantity(
   return `${formatCount(count)} ${unitFor(count, singular, plural)}`;
 }
 
-// What a field says about the longest text it takes.
 function characterLimit(max: number): string {
   return `Up to ${formatCount(max)} characters.`;
 }

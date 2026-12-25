@@ -1,7 +1,3 @@
-// The browser's own date, for marking Today in Home's tables. Only client
-// components can use it, so it stays apart from calendar-days.ts, which the
-// server uses too.
-
 import type { LocalDate } from "@/domain/shared/local-date.ts";
 import { useIsHydrated } from "@/hooks/shared/use-hydrated.ts";
 import { systemNow } from "@/util/shared/clock.ts";
@@ -14,8 +10,6 @@ function browserToday(): LocalDate {
   );
 }
 
-// The browser's own date, once the page is in the browser, and undefined
-// before: the server can't know the browser's date, so it marks no column Today.
 function useBrowserToday(): LocalDate | undefined {
   return useIsHydrated() ? browserToday() : undefined;
 }

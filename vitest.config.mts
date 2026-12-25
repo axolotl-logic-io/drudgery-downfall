@@ -22,35 +22,20 @@ import { compiledReactPlugin } from "./.storybook/compiled-react-plugin.ts";
 import { mockServerActionsPlugin } from "./.storybook/server-actions-plugin.ts";
 import { prebundledBrowserDeps } from "./vitest.browser-deps.mts";
 
-// Checks every browser test and story at a phone's width.
 const PHONE_WIDTH_SETUP = "./vitest.phone-width-setup.ts";
 
-// Keep the text of the source CSS, for the browser tests and for the node
-// tests that read it.
 const SRC_CSS = { include: [/\/src\/.+\.css/u] };
 const NODE_TESTS = "tests/runners/vitest/node/**/*.test.{ts,mts}";
 const SERVER_TESTS = "tests/runners/vitest/server/**/*.test.ts";
 const BROWSER_TESTS = "tests/runners/vitest/browser/**/*.test.tsx";
-// Browser tests that need the browser's time zone, run by a browser-<zone>
-// project for each of ZONES rather than in the machine's zone.
 const ZONED_BROWSER_TESTS = "tests/runners/vitest/browser/**/*.zoned.test.tsx";
-// Browser tests that need a touch screen, run by the browser-touch project,
-// whose pages have touch on (hasTouch). Touch can't be turned on per test.
-// isMobile stays off: Vitest renders the test in an iframe, so it would scale
-// the runner's page, not the page under test.
 const TOUCH_BROWSER_TESTS = "tests/runners/vitest/browser/**/*.touch.test.tsx";
 
-// The zones the zoned browser tests run in, each with a locale used there:
-// two zones on either side of UTC, where the server renders times, so the
-// browser's zone is told apart from the server's and from the machine's.
 const ZONES = [
   { timezoneId: "America/New_York", locale: "en-US" },
   { timezoneId: "Asia/Tokyo", locale: "ja-JP" },
 ] as const;
 
-// Switches the system's motion preference
-// (tests/runners/vitest/browser/shared/browser-commands.ts declares each
-// command for the tests).
 async function reduceMotion(
   context: BrowserCommandContext,
   reducedMotion: "reduce" | "no-preference",
@@ -58,7 +43,6 @@ async function reduceMotion(
   await context.page.emulateMedia({ reducedMotion });
 }
 
-// Real touch input for a locator supplied by a browser test.
 async function tap(
   context: BrowserCommandContext,
   selector: string,
@@ -68,13 +52,11 @@ async function tap(
 
 const WHEEL_UP_PIXELS = -400;
 
-// Deliver wheel input through the browser, including its native default scroll.
 async function wheelUp(context: BrowserCommandContext): Promise<void> {
   const frame = await context.page.locator("iframe[data-vitest]").boundingBox();
   if (frame === null) {
     throw new Error("The browser test iframe is not visible");
   }
-  // Hovering a locator scrolls it into view. Move within the visible iframe.
   await context.page.mouse.move(
     frame.x + frame.width / 2,
     frame.y + frame.height / 2,
@@ -82,21 +64,15 @@ async function wheelUp(context: BrowserCommandContext): Promise<void> {
   await context.page.mouse.wheel(0, WHEEL_UP_PIXELS);
 }
 
-// How many test files each browser project runs at once. With more, the first
-// tests can exceed their timeout on a busy machine.
 const BROWSER_FILES_AT_ONCE = 2;
 
-// Every browser project runs its tests in Chromium only.
 function chromiumOnly(): BrowserInstanceOption[] {
   return [{ browser: "chromium" }];
 }
 
-// Bound concurrent server-test files on the shared local PostgreSQL server.
 const SERVER_TEST_FILES_AT_ONCE = 3;
 
-// When a run has several projects, these run one after another, after the
-// node project, so only one project's browsers run at once. Vitest
-// also needs projects with different maxWorkers to be in different groups.
+// Vitest needs projects with different maxWorkers in different groups.
 const GROUP_ORDERS = {
   browser: 1,
   "browser-America/New_York": 2,
@@ -114,15 +90,8 @@ type BrowserProjectName = Exclude<
 const browserRun = crypto.randomUUID();
 const browserHeaders = testRequestHeaders(browserRun);
 const BROWSER_API = { port: 0, host: "127.0.0.1" };
-// The site's stylesheet and Next's client code, for every browser project.
-// The site is styled by Tailwind utilities generated from globals.css; Next
-// builds them with @tailwindcss/turbopack. Next's client code, such as
-// next/link, reads process.env, which only Node defines. Vite still replaces
-// process.env.NODE_ENV. prebundledBrowserDeps fixes the dependencies Vite
-// pre-bundles, so none is optimized mid-run.
+// Next's client code reads process.env, which a browser lacks.
 const BROWSER_PROJECT = {
-  // Wait for Vitest to substitute the mocks of server reads before following
-  // imports.
   server: { preTransformRequests: false },
   plugins: [
     browserServerGate(browserRun),
@@ -145,8 +114,6 @@ function browserProvider(
   });
 }
 
-// A browser project whose pages are opened with the given context options.
-// It skips the files that exclude matches, which another project runs.
 function contextBrowserProject(
   name: BrowserProjectName,
   include: string,
@@ -179,7 +146,6 @@ function contextBrowserProject(
   };
 }
 
-// A browser project for the zoned browser tests in zone.
 function zonedBrowserProject({
   timezoneId,
   locale,
@@ -191,7 +157,6 @@ function zonedBrowserProject({
 }
 
 const browserProjects: TestProjectInlineConfiguration[] = [
-  // The browser-<zone> and browser-touch projects run the rest.
   contextBrowserProject("browser", BROWSER_TESTS, {}, [
     ZONED_BROWSER_TESTS,
     TOUCH_BROWSER_TESTS,
@@ -205,11 +170,6 @@ const browserProjects: TestProjectInlineConfiguration[] = [
 const serverEnvironment = suiteEnvironment("server");
 serverEnvironment.EMAIL_OUTBOX_DIR = `${ROOT}/${serverEnvironment.EMAIL_OUTBOX_DIR}`;
 
-// The server tests, in Node against the server test database, with real
-// users and sessions from the kits in tests/shared/test-database/ and
-// tests/runners/vitest/server/shared/. Vitest runs a
-// project's global setup only when the run includes that project's tests, so
-// no other suite resets the database.
 const serverProject: TestProjectInlineConfiguration = {
   test: {
     name: "server",
@@ -217,7 +177,6 @@ const serverProject: TestProjectInlineConfiguration = {
     include: [SERVER_TESTS],
     env: serverEnvironment,
     setupFiles: ["./vitest.server-setup.ts"],
-    // Reset the database and start one fake Zotero for the run.
     globalSetup: [
       "./vitest.server-reset.ts",
       "./tests/shared/zotero/fake-zotero-global-setup.ts",
@@ -229,12 +188,6 @@ const serverProject: TestProjectInlineConfiguration = {
   },
 };
 
-// Renders every story in Chromium as a test. A story fails when it throws,
-// when its play function fails, or when axe-core finds an accessibility
-// violation in it, since .storybook/preview.tsx sets the a11y addon's test
-// to "error". The theme-contrast browser test checks the theme's own
-// pairs of colours. Storybook supplies its own
-// Vite plugins, so this project doesn't inherit the root options.
 const storybookProject: TestProjectInlineConfiguration = {
   extends: false,
   root: ROOT,
@@ -255,12 +208,6 @@ const storybookProject: TestProjectInlineConfiguration = {
   },
 };
 
-// compiledReactPlugin compiles only for a browser, so the node and server
-// projects run without the React Compiler.
-//
-// Each test task in mise.toml selects its projects by name. Projects inherit
-// these root options unless they set `extends: false`; arrays such as
-// setupFiles would be concatenated, so each project sets its own.
 export default defineConfig({
   root: ROOT,
   plugins: [compiledReactPlugin()],
@@ -268,15 +215,8 @@ export default defineConfig({
     tsconfigPaths: true,
   },
   test: {
-    // Before each test, every mock goes back to the implementation it was made
-    // with, and every vi.spyOn spy is taken off its object, so no test's
-    // result depends on the tests that ran before it. A test, or its
-    // beforeEach, sets up every answer it relies on: one set up at a file's
-    // top or in beforeAll is gone by the first test.
     mockReset: true,
     restoreMocks: true,
-    // A test without an assertion fails: a callback may never run, and a loop
-    // may have no rows.
     expect: { requireAssertions: true },
     projects: [
       {

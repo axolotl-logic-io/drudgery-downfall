@@ -10,8 +10,6 @@ import { GRIMOIRE_OVERVIEW_COPY } from "@/copy/features/grimoires/grimoire-overv
 import type { Passage } from "@/domain/features/passages/passage.ts";
 import type { outlineSummary } from "@/util/features/essays/outline.ts";
 
-// The sections' names, each keyed by its name and how many sections before it
-// share that name, as names can repeat.
 function keyedSections(
   sections: readonly string[],
 ): { readonly key: string; readonly section: string }[] {
@@ -23,8 +21,6 @@ function keyedSections(
   });
 }
 
-// A pinned essay on the grimoire's Overview: its heading row, with its word
-// count, and the names of its outline's top sections, in order.
 function EssayPassageSection({
   passage,
   href,

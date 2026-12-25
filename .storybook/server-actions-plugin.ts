@@ -82,17 +82,11 @@ function serverActionsLabel(pathname: string): string {
 }
 
 interface ActionMocks {
-  // The statement that imports mock.
   readonly mockImport: string;
-  // Makes a mock function from its default implementation.
   readonly mock: string;
-  // What must give a mocked action its answer, for the default's message.
   readonly caller: "story" | "test";
 }
 
-// Replaces `"use server"` modules under `src/actions/` with mock functions
-// before Vite follows their server-only database imports. An action throws
-// unless the story or test gives it an answer.
 function mockServerActionsPlugin({
   mockImport,
   mock,

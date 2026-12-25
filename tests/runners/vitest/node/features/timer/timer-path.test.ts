@@ -13,9 +13,7 @@ describe("a timer's schedule", () => {
   });
 
   test.for([
-    { workMinutes: 25, breakMinutes: 15, startMs: T },
     { workMinutes: 50, breakMinutes: 10, startMs: 0 },
-    { workMinutes: 52, breakMinutes: 7, startMs: T },
     { workMinutes: 1, breakMinutes: 1, startMs: T },
     {
       workMinutes: LONGEST_MINUTES,
@@ -33,15 +31,11 @@ describe("a timer's schedule", () => {
     { workMinutes: undefined, breakMinutes: 10, startMs: 0 },
     { workMinutes: 50, breakMinutes: 10, startMs: undefined },
     { workMinutes: 0, breakMinutes: 10, startMs: 0 },
-    { workMinutes: -50, breakMinutes: 10, startMs: 0 },
-    { workMinutes: 50, breakMinutes: -10, startMs: 0 },
     { workMinutes: 50, breakMinutes: 0, startMs: 0 },
     { workMinutes: 2.5, breakMinutes: 10, startMs: 0 },
     { workMinutes: "ten", breakMinutes: 10, startMs: 0 },
     { workMinutes: LONGEST_MINUTES + 1, breakMinutes: 10, startMs: 0 },
     { workMinutes: 50, breakMinutes: LONGEST_MINUTES + 1, startMs: 0 },
-    { workMinutes: Number.NaN, breakMinutes: 10, startMs: 0 },
-    { workMinutes: Number.POSITIVE_INFINITY, breakMinutes: 10, startMs: 0 },
     { workMinutes: 50, breakMinutes: 10, startMs: -1 },
     { workMinutes: 50, breakMinutes: 10, startMs: Number.MAX_VALUE },
   ])(

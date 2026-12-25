@@ -16,7 +16,6 @@ import {
   sync,
 } from "./zotero-sync-test-kit.ts";
 
-// Austen, Brontë and Carroll, in that Works Cited order.
 const BOOKS = [
   { bib: bookBib("Carroll, Lewis", "Alice's Adventures in Wonderland") },
   { bib: bookBib("Austen, Jane", "Emma") },
@@ -40,7 +39,6 @@ describe("reordering Zotero references", () => {
     const bronte = await referenceBy(grimoire, "Brontë");
     const carroll = await referenceBy(grimoire, "Carroll");
 
-    // The owner's move, which the member sees.
     await expect(
       doesWriteExpireRead(
         () => zoteroPassageOf(member, grimoire),
@@ -55,7 +53,6 @@ describe("reordering Zotero references", () => {
       authorsOf((await zoteroPassageOf(member, grimoire)).references),
     ).toStrictEqual(["Carroll", "Austen", "Brontë"]);
 
-    // A member's move to the end, which the owner sees.
     await expect(
       doesWriteExpireRead(
         () => zoteroPassageOf(owner, grimoire),
@@ -69,8 +66,6 @@ describe("reordering Zotero references", () => {
       "Brontë",
       "Carroll",
     ]);
-    // Their page can show an older order, so a move that changes nothing reads
-    // the passage again.
     await expect(
       doesWriteExpireRead(
         () => zoteroPassageOf(member, grimoire),

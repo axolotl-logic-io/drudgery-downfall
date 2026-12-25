@@ -15,17 +15,11 @@ import { sessions } from "@/server/shared/db/tables/sessions.ts";
 const SESSION_DAYS = 30;
 const SESSION_MS: number = SESSION_DAYS * MS_PER_DAY;
 
-// The session token that a signed session cookie value holds before the
-// dot that starts its signature.
 function sessionToken(value: string): string {
   const [token = ""] = decodeURIComponent(value).split(".");
   return token;
 }
 
-// Signs the page's browser in as account, without opening a page, with a
-// new session that started at signedInAt. A session lasts 30 days, and so
-// does its cookie, so for a session that has since ended the browser has
-// dropped the cookie: it then holds none.
 async function addSession(
   page: Page,
   account: Pick<User, "id">,
@@ -59,10 +53,6 @@ async function addSession(
   ]);
 }
 
-// Signs the page's browser in as account, and opens path, Home by default,
-// which a signed-in browser stays on. A test that starts on another page
-// passes its path rather than opening Home first: that one page load proves
-// the session as well.
 async function logIn(
   page: Page,
   account: Pick<User, "id">,

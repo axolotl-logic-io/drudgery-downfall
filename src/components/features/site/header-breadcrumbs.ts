@@ -33,7 +33,6 @@ interface HeaderBreadcrumb extends Breadcrumb {
 
 interface HeaderTrail {
   readonly breadcrumbs: readonly HeaderBreadcrumb[];
-  // Whether the page shows a grimoire that the user may open.
   readonly hasGrimoire: boolean;
 }
 
@@ -48,8 +47,6 @@ const GRIMOIRES: Breadcrumb & { readonly href: Route } = {
 const TIMER: Breadcrumb = { label: TIMER_COPY.heading };
 const CREDITS: Breadcrumb = { label: CREDITS_COPY.heading };
 
-// The trail of each section's own page for a signed-in user. Settings and
-// Credits stand alone.
 const SECTION_TRAILS: ReadonlyMap<string, readonly HeaderBreadcrumb[]> =
   new Map([
     [GRIMOIRES_SEGMENT, [HOME, { label: GRIMOIRES.label }]],
@@ -58,9 +55,6 @@ const SECTION_TRAILS: ReadonlyMap<string, readonly HeaderBreadcrumb[]> =
     ["credits", [CREDITS]],
   ]);
 
-// The trail of a page anyone may open, signed in or not: the Credits, and
-// every Timer page, which the trail names Timer alone. Any other path has
-// none.
 function publicBreadcrumbs(
   path: readonly string[],
 ): readonly HeaderBreadcrumb[] {
@@ -73,12 +67,6 @@ function publicBreadcrumbs(
   return [TIMER];
 }
 
-// The trail of a page for a signed-in user, whose last item is the page's
-// heading, worded as the page names itself. Names come only from the reads that
-// the page makes for the same user, so an unknown or inaccessible destination
-// has no trail. The header slot calls this on each matched navigation,
-// including history restoration, rather than keeping page registrations in
-// client state.
 async function headerBreadcrumbs(
   user: { readonly id: UserId },
   path: readonly string[],
@@ -97,8 +85,6 @@ async function headerBreadcrumbs(
   return { breadcrumbs: breadcrumbs ?? [], hasGrimoire: false };
 }
 
-// The trail of a grimoire's page. It comes from the read that the page itself
-// makes, so it sends no statement of its own.
 async function grimoireBreadcrumbs(
   user: UserId,
   id: string,
@@ -110,7 +96,6 @@ async function grimoireBreadcrumbs(
     return [];
   }
   const { grimoire, section } = page;
-  // A missing passage's page is Overview.
   if (section.kind === "overview" || section.kind === "missing") {
     return [HOME, GRIMOIRES, { label: grimoire.name, overview: grimoire }];
   }
@@ -133,7 +118,6 @@ async function grimoireBreadcrumbs(
       { label: ESSAY_COPY.export },
     ];
   }
-  // A paragraph's editor has no essay settings.
   if (target !== undefined) {
     return [...trail, { label: passage.name }];
   }

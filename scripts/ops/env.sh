@@ -1,9 +1,4 @@
 #!/usr/bin/env bash
-# `mise run ops:env production|preview|development`: pulls that Vercel
-# environment's variables to OPS_ENV_DIR/<environment>.env (see project.sh),
-# readable only by you, and prints the variable names, never their values.
-# Links the checkout first if it isn't linked. Refuses a directory inside the
-# checkout, where `next build` or a test command could load the file.
 set -euo pipefail
 here="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
 repo_root="$(cd -- "$here/../.." && pwd)"
@@ -17,8 +12,6 @@ case "$environment" in
 esac
 
 umask 077
-# The nearest directory of OPS_ENV_DIR that exists, so the check runs before
-# anything is made.
 existing="$OPS_ENV_DIR"
 while [[ ! -d "$existing" ]]; do existing="$(dirname -- "$existing")"; done
 existing="$(cd -- "$existing" && pwd -P)"
@@ -26,7 +19,6 @@ inside_checkout=false
 case "$existing/" in
   "$(cd -- "$repo_root" && pwd -P)/"*) inside_checkout=true ;;
 esac
-# Any git checkout counts, such as a sibling worktree of this one.
 if git -C "$existing" rev-parse --is-inside-work-tree > /dev/null 2>&1; then
   inside_checkout=true
 fi
@@ -42,8 +34,6 @@ if [[ ! -f "$repo_root/.vercel/project.json" ]]; then
   bash "$here/link.sh"
 fi
 target="$dir/$environment.env"
-# A fresh file: an old one could be a symlink into a checkout, or readable by
-# others while vercel writes it.
 rm -f -- "$target"
 cd -- "$repo_root"
 vercel env pull "$target" --environment="$environment" --yes > /dev/null

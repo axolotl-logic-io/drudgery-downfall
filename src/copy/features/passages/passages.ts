@@ -16,7 +16,6 @@ import type { Task, TaskChange } from "@/domain/features/passages/task.ts";
 
 type CheckOffs = Pick<Task, "recurring" | "checkedOff">;
 
-// How many pasted lines a full Split dialog left out.
 function notAdded(count: number, limit: string): string {
   if (count === 1) {
     return `1 pasted line wasn’t added. ${limit}`;
@@ -24,7 +23,6 @@ function notAdded(count: number, limit: string): string {
   return `${formatCount(count)} pasted lines weren’t added. ${limit}`;
 }
 
-// A Tasks passage's words for what it holds.
 const TASK_COPY = {
   task: "Task",
   taskCount: (count: number): string => formatQuantity(count, "task", "tasks"),
@@ -64,7 +62,6 @@ const TASK_COPY = {
   },
 };
 
-// A Tallies passage's words for the same things.
 const TALLY_COPY: typeof TASK_COPY = {
   task: "Tally",
   taskCount: (count: number): string =>
@@ -110,7 +107,6 @@ const INVALID_CHANGE =
 
 const PASSAGES_COPY = {
   ...TASK_COPY,
-  // The words for what a passage holds, by its kind.
   wordsOf: (kind: PassageKind): typeof TASK_COPY => {
     if (kind === "tally") {
       return TALLY_COPY;
@@ -132,7 +128,6 @@ const PASSAGES_COPY = {
   }): string =>
     `${grimoireName} already has a passage named ${passageName.trim()}.`,
   nameHint: characterLimit(PASSAGE_WORD_MAX),
-  // Words the message of an issue from PASSAGE_WORD.
   nameProblem: (problem: string | undefined): string => {
     if (problem === "multiLine") {
       return "Keep the passage name on one line.";
@@ -152,21 +147,17 @@ const PASSAGES_COPY = {
     "equal-parts": "Two of the parts have the same text. Change one of them.",
     unchanged: "Nothing changed.",
   },
-  // Why a task can't move to the passage that the user chose.
   alreadyThere: (text: string, isCheckedOff: boolean): string => {
     if (isCheckedOff) {
       return `“${text}” is already checked off in that passage.`;
     }
     return `“${text}” is already in that passage.`;
   },
-  // A failed save of a passage's settings, a removal, a pin or a move among
-  // the pinned passages, and a change to a task or tally.
   saveFailed: "The passage couldn’t be saved. Try again.",
   removeFailed: "The passage couldn’t be removed. Try again.",
   pinFailed: "The change to the pinned passages couldn’t be saved. Try again.",
   changeFailed: "The change to the task or tally couldn’t be saved. Try again.",
   undo: "Undo",
-  // The checkbox of a task, checked off or not.
   toggle: (text: string, isCheckedOff: boolean): string => {
     if (isCheckedOff) {
       return `Uncheck ${text}`;
@@ -177,7 +168,6 @@ const PASSAGES_COPY = {
   unchecked: "Task unchecked.",
   savedChange: "Change saved.",
   undoneChange: "Change undone.",
-  // What to say once a change is saved. A move says nothing.
   changed: (change: TaskChange, kind: PassageKind): string | undefined => {
     if (change.kind === "move" || change.kind === "place") {
       return undefined;
@@ -204,7 +194,6 @@ const PASSAGES_COPY = {
   noMovePassages: "No passages available.",
   sameTaskNumber: (name: string, number: number): string =>
     `It stays task #${formatCount(number)} in ${name}.`,
-  // The hints name only what the task has.
   newTaskNumber: (name: string, number: number, task: CheckOffs): string => {
     const becomes = PASSAGES_COPY.becomesTask(name, number);
     if (task.recurring) {
@@ -254,7 +243,6 @@ const PASSAGES_COPY = {
     essay: "Essay",
     task: "Tasks",
     tally: "Tallies",
-    // The Zotero List kind, stored as "zotero-collection".
     "zotero-collection": "Zotero List",
   },
 } as const;

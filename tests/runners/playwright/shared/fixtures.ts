@@ -32,57 +32,40 @@ import { noonZone } from "./noon-zone-test-kit.ts";
 import { watchPageProblems } from "./page-problems-test-kit.ts";
 import { expectPhoneWidth } from "./phone-width-test-kit.ts";
 
-// Makes one account's grimoires and tasks through the app's writes, and names
-// the account.
 interface TestData extends AccountData {
   readonly account: User;
 }
 
-// The settings of another browser. Its x-forwarded-for header is its own
-// client address, so it takes no other headers.
 type DeviceOptions = Omit<BrowserContextOptions, "extraHTTPHeaders">;
 
-// Opens another browser.
 type NewDevice = (options?: DeviceOptions) => Promise<BrowserContext>;
 
-// Holds matching requests, and answers how to release them.
 type HoldRequests = (
   match: Parameters<Page["route"]>[0],
 ) => Promise<() => void>;
 
 interface Fixtures {
-  // The test's account, which logIn signs in as.
   readonly account: User;
-  // The account's grimoires.
   readonly testData: TestData;
-  // A second account, for tests of more than one account.
   readonly otherAccount: User;
-  // The client address the test's browser sends, in x-forwarded-for.
   readonly clientAddress: string;
-  // An email address no account has yet, for signing up through the site.
   readonly newAddress: string;
-  // Opens another browser, with its own client address.
   readonly newDevice: NewDevice;
   readonly holdRequests: HoldRequests;
 }
 
 interface AutoFixtures {
-  // The errors the test's pages logged or threw, which must be none.
   readonly pageProblems: readonly string[];
-  // Checks the pages the test leaves open at a phone's width.
   readonly phoneWidth: undefined;
 }
 
 interface WorkerFixtures {
-  // The run's test database, which DATABASE_URL names.
   readonly database: Database;
   readonly nextClientAddress: () => string;
 }
 
 const HEXADECIMAL = 16;
 
-// Each worker allocates addresses from IPv6's documentation range. A client
-// is counted by the first half of its address, so each address has its own.
 async function useClientAddresses(
   { database: _database }: { database: Database },
   use: (nextClientAddress: () => string) => Promise<void>,
@@ -96,10 +79,6 @@ async function useClientAddresses(
   });
 }
 
-// A new account, under an address no other test uses, deleted with its
-// grimoires and rate-limit rows when the test ends, together with any other
-// account the test made. It starts with every Home widget pinned, so tests that
-// use Home's sections find them there, and in a time zone where it is noon.
 async function useAccount(
   { database }: { database: Database },
   use: (account: User) => Promise<void>,
@@ -120,8 +99,6 @@ async function useTestData(
   await use({ account, ...testData(account) });
 }
 
-// The run's own header travels with every request, including from a
-// browser the test opens itself.
 function testClientHeaders(clientAddress: string): Record<string, string> {
   return {
     ...testRequestHeaders(playwrightRunId()),
@@ -129,7 +106,6 @@ function testClientHeaders(clientAddress: string): Record<string, string> {
   };
 }
 
-// Gives the test's browser its own client address.
 async function useUniqueClientAddress(
   {
     context,
@@ -141,8 +117,6 @@ async function useUniqueClientAddress(
   await use(context);
 }
 
-// A client address of the test's own, whose rate-limit rows are deleted when
-// the test ends.
 async function useClientAddress(
   { nextClientAddress }: Pick<WorkerFixtures, "nextClientAddress">,
   use: (clientAddress: string) => Promise<void>,
@@ -152,8 +126,6 @@ async function useClientAddress(
   await endRateLimitWindowsFor({ clientKey: clientAddress });
 }
 
-// An address no account has, whose account, if the site makes one, and
-// rate-limit rows are deleted when the test ends.
 async function useNewAddress(
   { database }: { database: Database },
   use: (address: string) => Promise<void>,
@@ -173,10 +145,6 @@ function hasPassed({ status, expectedStatus }: TestInfo): boolean {
   return status === expectedStatus;
 }
 
-// Opens browsers that share nothing with the test's, each with a client
-// address of its own. When the test ends, whether it passed or not, closes
-// them, deletes their addresses' rate-limit rows, and fails the test if a
-// page of one logged or threw an error.
 async function useNewDevice(
   {
     browser,
@@ -218,9 +186,6 @@ async function useNewDevice(
   ).toStrictEqual([]);
 }
 
-// Pause matching requests before they reach the server. Releasing a hold
-// lets every request through. Teardown releases outstanding holds and drains
-// the handlers even when a test fails before reaching the release.
 async function useRequestHolds(
   { page }: { page: Page },
   use: (holdRequests: HoldRequests) => Promise<void>,
@@ -244,8 +209,6 @@ async function useRequestHolds(
   }
 }
 
-// Records the errors of every page of the test's browser, and fails the
-// test if there were any.
 async function usePageProblems(
   { context }: { context: BrowserContext },
   use: (problems: readonly string[]) => Promise<void>,
@@ -255,7 +218,6 @@ async function usePageProblems(
   expect(problems, "errors the pages logged or threw").toStrictEqual([]);
 }
 
-// Once the test has passed, checks that every page it left open fits a phone.
 async function usePhoneWidth(
   { context }: { context: BrowserContext },
   use: (value: undefined) => Promise<void>,
@@ -267,7 +229,6 @@ async function usePhoneWidth(
   }
 }
 
-// The server publishes its certificate before Playwright starts its workers.
 async function useBrowserLaunchOptions(
   { launchOptions }: { launchOptions: LaunchOptions },
   use: (options: LaunchOptions) => Promise<void>,

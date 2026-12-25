@@ -8,7 +8,6 @@ import {
   timestamp,
   uuid,
 } from "drizzle-orm/pg-core";
-// drizzle-kit loads this file and can't read @/, so it imports with #src/.
 import {
   ACCOUNT_STATES,
   DEFAULT_TIME_ZONE,
@@ -18,30 +17,8 @@ import type { UserId } from "#src/domain/shared/ids.ts";
 import { isOneLine } from "#src/server/shared/db/one-line.ts";
 import { isOneOf } from "#src/server/shared/db/one-of.ts";
 
-// One row per account, and Better Auth's user model
-// (src/server/features/accounts/better-auth.ts). The email is stored normalized
-// (trimmed and lower-cased; see src/server/features/accounts/email.ts), so each
-// address has one account however it was typed.
-// The name is trimmed and is null when the user has given none. The code's rule
-// for it is checkUserName (src/server/features/accounts/user-name.ts).
-// account_state is "invited" for an account a grimoire invitation created,
-// until the user completes sign-up with a name. It is "signed_up" otherwise.
-// It says nothing about which grimoire invitations the user has accepted
-// (grimoire_invitations, grimoire_members).
-// email_verified, image and updated_at are Better Auth's. Every address here
-// was verified by an emailed link or is an invitee's, so email_verified
-// defaults to true. The site shows no image.
-// time_zone is the IANA time zone the user chose at sign-up or in Settings.
-// Their grimoires' days start at midnight there
-// (src/server/shared/db/grimoire-today.ts). It is UTC until they choose one.
-// health_since is when the user's health started, full: when the account was
-// made, or when health began for an account made before it
-// (src/rules/features/health/health.ts).
-// home_pins is the user's pinned Home widgets in order, each with its row
-// (src/domain/features/home/home-pins.ts). It is null until they change them.
-// The column has no type, because its shape can be older than the build that
-// reads it: the read leaves out each pin that doesn't fit, and the user's next
-// change to their pins saves the list without it.
+// home_pins has no type, because its shape can be older than the build that
+// reads it.
 const users = pgTable(
   "users",
   {

@@ -33,8 +33,6 @@ interface Reorder {
   readonly keyboard: (id: string, direction: Direction) => void;
 }
 
-// What a ReorderableList gives the items and handles in it: undefined while
-// the list takes no moves.
 const ReorderContext = createContext<Reorder | undefined>(undefined);
 ReorderContext.displayName = "Reorder";
 

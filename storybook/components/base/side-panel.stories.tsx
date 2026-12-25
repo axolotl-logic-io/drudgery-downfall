@@ -8,8 +8,6 @@ const meta = preview.meta({
   parameters: { layout: "fullscreen" },
 });
 
-// A view of a side panel on one side, with its own dialog ref, so each story
-// on the docs page has a panel of its own.
 function panel(
   side: "left" | "right",
   layout: "docked" | "drawer",

@@ -1,8 +1,3 @@
-// `mise run sign-in-link [EMAIL]`: prints a sign-in link to the development
-// site for EMAIL, or the developer account, making the account if it's
-// missing. The link points at the running development server's port. The
-// task migrates the development database first.
-
 import process from "node:process";
 import { developmentDatabase } from "#scripts/db/database-names.ts";
 import { devOrigin } from "#scripts/development/dev-address.ts";

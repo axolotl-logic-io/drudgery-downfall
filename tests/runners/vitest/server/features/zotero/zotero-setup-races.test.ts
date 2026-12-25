@@ -1,6 +1,3 @@
-// Connections to Zotero, and passages added from it, that meet each other in
-// the database: each test holds a row until the writes wait for it, and then
-// lets them go on.
 import { eq } from "drizzle-orm";
 import { describe, expect, test } from "vitest";
 import {
@@ -49,7 +46,6 @@ async function holdConnection(tx: Transaction, owner: UserId): Promise<void> {
     .for("update");
 }
 
-// The places of the grimoire's passages, in their order.
 function placesIn(
   grimoireId: GrimoireId,
 ): Promise<{ position: number; pinned: number | null }[]> {
@@ -77,7 +73,6 @@ describe("new Zotero List passages at the same time", () => {
         checkable: false,
       });
     }
-    // In a grimoire with no passages, the first one is pinned.
     await getDb().delete(passages).where(eq(passages.grimoireId, grimoireId));
 
     const [floods, droughts, again] = await writeWhileHeld(
@@ -164,7 +159,6 @@ describe("changes to Zotero Lists while a paragraph save is open", () => {
       await zoteroGrimoire(await testUser(), { items: TWO_BOOKS });
 
     await inTransaction(async (tx) => {
-      // The lock that a paragraph save holds.
       await tx
         .select({ id: grimoires.id })
         .from(grimoires)

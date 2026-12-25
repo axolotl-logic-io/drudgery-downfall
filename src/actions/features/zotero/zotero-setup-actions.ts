@@ -36,15 +36,12 @@ import { saveZoteroPassageSettings } from "@/server/features/zotero/zotero-setti
 import { importZoteroCollection } from "@/server/features/zotero/zotero-sync.ts";
 import { grimoirePath } from "@/util/features/grimoires/grimoire-path.ts";
 
-// What a Zotero form shows once it was sent: the values it was sent with,
-// when they stay for another try, and what happened.
 interface ZoteroFormState {
   readonly draft?: Partial<Record<string, string>>;
   readonly error?: string;
 }
 
 interface DisconnectedZotero extends SavedAction {
-  // Whether Zotero confirmed that the key no longer works.
   readonly revoked: boolean;
 }
 
@@ -55,13 +52,11 @@ const CHECKBOX = z
 
 const CONNECT_FORM = z.object({
   grimoireId: GRIMOIRE_ID,
-  // The section of the grimoire's page to come back to: setup or a passage.
   section: z.union([z.literal("zotero"), PASSAGE_ID]),
 });
 
 const CREATE_FORM = z.object({
   grimoireId: GRIMOIRE_ID,
-  // Undefined while no collection is chosen.
   collectionKey: ZOTERO_KEY.optional(),
   checkable: CHECKBOX,
 });
@@ -73,7 +68,6 @@ const SETTINGS_FORM = z.object({
   checkable: CHECKBOX,
 });
 
-// Whether the user owns the grimoire: only its owner connects Zotero from it.
 async function isGrimoireOwner(
   user: UserId,
   grimoireId: GrimoireId,
@@ -82,8 +76,6 @@ async function isGrimoireOwner(
   return grimoire !== undefined && grimoire.sharing.kind !== "joined";
 }
 
-// Why a passage wasn't added or saved: what an AppError says, the passage that
-// has its name, or that it is gone.
 function refusal(
   outcome: { readonly error: string } | PassageNameConflict | "missing",
 ): string {
@@ -96,8 +88,6 @@ function refusal(
   return outcome.error;
 }
 
-// Sends the grimoire's owner to Zotero to approve access to their personal
-// library. Zotero sends them back to the section they came from.
 async function connectZoteroAction(
   _previous: ZoteroFormState,
   form: FormData,
@@ -136,8 +126,6 @@ async function connectZoteroAction(
   return redirect(started.url);
 }
 
-// Imports the chosen collection as a new passage at the end of the owner's
-// grimoire, then opens it. A failed import keeps the choices for another try.
 async function createZoteroPassageAction(
   _previous: ZoteroFormState,
   form: FormData,
@@ -173,13 +161,11 @@ async function createZoteroPassageAction(
   }
   const { problem } = outcome;
   if (problem === "access-ended") {
-    // Setup goes back to its first step, so the page says why, not this form.
     return redirect(withOutcome(grimoirePath(grimoireId, "zotero"), problem));
   }
   return { draft, error: ZOTERO_COPY.setup.importProblems[problem] };
 }
 
-// Saves the owner's passage name and whether the passage is checkable.
 async function saveZoteroPassageSettingsAction(
   form: FormData,
 ): Promise<PassageFormResult> {
@@ -216,7 +202,6 @@ async function saveZoteroPassageSettingsAction(
   return { kind: "saved" };
 }
 
-// Ends the user's Zotero connection and revokes its key.
 async function disconnectZoteroAction(): Promise<
   ActionResult<DisconnectedZotero>
 > {

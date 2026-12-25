@@ -9,9 +9,6 @@ import type { EssayNote } from "@/domain/features/essays/essay-note.ts";
 import type { EssayToolsView } from "@/domain/features/essays/essay-words.ts";
 import type { GrimoireId } from "@/domain/shared/ids.ts";
 
-// The panel beside a grimoire. It shows a shortcut to the running Timer and the
-// Timer, with Essay tools and the essay's notes in their own tabs beside an
-// essay.
 function GrimoirePanel({
   grimoireId,
   essay,

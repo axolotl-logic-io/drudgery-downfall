@@ -1,9 +1,3 @@
-// Connecting a user's Zotero account through OAuth 1.0a, and what setup
-// shows of it. The temporary token, its secret and the API key Zotero
-// issues stay on the server: the browser only visits Zotero's page that
-// asks the user to approve access, and Zotero sends it back to
-// /api/zotero/callback with the temporary token.
-
 import { GRIMOIRES_PATH } from "@/constants/shared/routes.ts";
 import type { PassageId } from "@/domain/features/passages/passage.ts";
 import type { ZoteroOutcome } from "@/domain/features/zotero/zotero-setup.ts";
@@ -29,12 +23,8 @@ import { logFailure } from "@/server/shared/errors/error-log.ts";
 import { grimoirePath } from "@/util/features/grimoires/grimoire-path.ts";
 import { AppError } from "@/util/shared/app-error.ts";
 
-// The path Zotero sends the user back to.
 const CALLBACK_PATH = "/api/zotero/callback";
 
-// Starts connecting the user's Zotero account from a section of a grimoire's
-// page, which Zotero sends them back to: the Zotero page to send them to, or why
-// that can't happen now.
 async function beginZoteroConnection(
   owner: UserId,
   {
@@ -71,16 +61,12 @@ async function beginZoteroConnection(
   }
 }
 
-// The path returnTo with how connecting went, for its page to show.
 function withOutcome(returnTo: string, outcome: ZoteroOutcome): string {
   const url = new URL(returnTo, "http://return.invalid");
   url.searchParams.set("zotero", outcome);
   return `${url.pathname}${url.search}`;
 }
 
-// Revokes a key that Zotero issued for a connection that then failed. The key
-// stays when the user's connection holds it all the same, as when only the
-// answer to its save was lost.
 async function revokeUnsavedKey(owner: UserId, apiKey: string): Promise<void> {
   try {
     const saved = await readZoteroKey(owner);
@@ -92,11 +78,6 @@ async function revokeUnsavedKey(owner: UserId, apiKey: string): Promise<void> {
   }
 }
 
-// Finishes connecting once Zotero sent the user back with the temporary
-// token: saves the account and its key in place of any earlier one, which
-// it revokes. A key that can't read the user's library is revoked, not saved.
-// An empty verifier means that the user declined. The page to send the user
-// back to, telling it how connecting went.
 async function finishZoteroConnection(
   owner: UserId,
   { token, verifier }: { readonly token: string; readonly verifier: string },
@@ -137,12 +118,6 @@ async function finishZoteroConnection(
   }
 }
 
-// Ends the user's Zotero connection and revokes its key. Their Zotero List
-// passages stay, unavailable until they connect again. "not-revoked" when the
-// connection ended, but Zotero didn't confirm that it revoked the key.
-// "key-unreadable" when this deployment can't open the key to revoke it: the
-// connection stays until the user connects again, which gives it a key that can
-// be opened.
 async function disconnectZotero(
   owner: UserId,
 ): Promise<"disconnected" | "not-revoked" | "key-unreadable"> {
@@ -151,7 +126,6 @@ async function disconnectZotero(
     apiKey = await takeZoteroConnection(owner);
   } catch (error) {
     if (error instanceof AppError && error.cause instanceof ZoteroSecretError) {
-      // Setup may still show the connection. It offers Connect once reread.
       expireReads({ accounts: [owner] });
       return "key-unreadable";
     }

@@ -15,11 +15,8 @@ import { useRequest } from "@/hooks/shared/use-request.ts";
 const COPY: typeof ZOTERO_COPY.setup = ZOTERO_COPY.setup;
 const STEPS: typeof ZOTERO_COPY.setup.steps = ZOTERO_COPY.setup.steps;
 
-// Where a setup step stands: finished, the one to do now, or one to come.
 type StepState = "done" | "now" | "later";
 
-// One numbered step of setup, with a rubric numeral, or a check once it
-// is done, on a rail down to the next.
 function SetupStep({
   numeral,
   state,
@@ -53,8 +50,6 @@ function SetupStep({
   );
 }
 
-// The first step, done: the connected account, which the owner can disconnect to
-// connect another.
 function ConnectedStep({
   username,
 }: {
@@ -106,7 +101,6 @@ function ConnectedStep({
   );
 }
 
-// The Checkmarks step's title: its name, and that it is optional.
 function CheckmarksTitle(): JSX.Element {
   return (
     <>

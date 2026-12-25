@@ -1,6 +1,3 @@
-// What Quick Add is: a task the user adds to a passage in one of their
-// grimoires without opening it. It imports nothing from the server, so forms
-// and tests can use it.
 import { z } from "zod";
 import type { GrimoireSharing } from "@/domain/features/grimoires/membership.ts";
 import {
@@ -11,8 +8,6 @@ import {
 import type { SavedAction } from "@/domain/shared/action-result.ts";
 import { GRIMOIRE_ID, type GrimoireId } from "@/domain/shared/ids.ts";
 
-// An active grimoire Quick Add can add to, how it is shared, and its passages
-// that hold tasks, with their kinds.
 interface QuickAddGrimoire {
   readonly id: GrimoireId;
   readonly name: string;
@@ -20,13 +15,10 @@ interface QuickAddGrimoire {
   readonly passages: readonly ListPassage[];
 }
 
-// The grimoires Quick Add offers, as its Server Action answers them.
 interface QuickAddGrimoires extends SavedAction {
   readonly grimoires: readonly QuickAddGrimoire[];
 }
 
-// The text to add to a passage. A task can be added checked off, as done
-// already.
 const QUICK_ADD_REQUEST = z.object({
   grimoireId: GRIMOIRE_ID,
   passageId: PASSAGE_ID,

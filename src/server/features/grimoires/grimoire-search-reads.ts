@@ -1,6 +1,3 @@
-// The search across the user's grimoires. One statement reads all that its
-// results show, and the grimoires and midnights that the kept read depends on.
-
 import type {
   GrimoireNameMatch,
   GrimoireSearch,
@@ -33,7 +30,6 @@ import { toPendingGrimoires } from "@/server/features/grimoires/pending-invitati
 import { keepReadToday } from "@/server/shared/db/grimoire-read-cache.ts";
 import { withAppErrors } from "@/server/shared/errors/to-app-error.ts";
 
-// What a search found, and the invitations that the page shows above it.
 interface GrimoireSearchPage extends GrimoireSearch {
   readonly pending: readonly PendingGrimoire[];
 }
@@ -70,7 +66,6 @@ function toFoundGrimoire(user: UserId, row: SearchGrimoire): FoundGrimoire {
     nextTaskNumber: row.nextTaskNumber,
     today: row.today,
     resting: isResting(row, row.now),
-    // A grimoire that starts to rest before midnight changes the read then.
     secondsLeft: Math.min(
       row.secondsLeft,
       secondsToRest(row, row.now) ?? row.secondsLeft,
@@ -112,7 +107,6 @@ function addPassage(
   }
 }
 
-// Every grimoire open to the user, oldest first, with the passages read.
 function foundGrimoires(
   user: UserId,
   rows: readonly SearchRow[],
@@ -130,8 +124,6 @@ function foundGrimoires(
   return [...grimoires.values()];
 }
 
-// The grimoires that a task can move to, newest first, as the move dialogs
-// list them.
 function moveChoices(grimoires: readonly FoundGrimoire[]): MoveGrimoire[] {
   return grimoires
     .toSorted(
@@ -153,8 +145,6 @@ function passageMatches(grimoires: readonly FoundGrimoire[]): PassageMatch[] {
   const choices = moveChoices(grimoires);
   const all = grimoires.flatMap((found) => {
     const { grimoire, today } = found;
-    // A task can move within its own grimoire, whatever its status, and to
-    // the Active ones.
     const moveGrimoires = choices.filter(
       ({ id, active }) => active || id === grimoire.id,
     );
@@ -188,7 +178,6 @@ function passageMatches(grimoires: readonly FoundGrimoire[]): PassageMatch[] {
   return [...named, ...others].map(({ match }) => match);
 }
 
-// The newest activity first, as All grimoires lists them.
 function nameMatches(
   grimoires: readonly FoundGrimoire[],
   search: string,
@@ -202,8 +191,6 @@ function nameMatches(
     .map(({ grimoire, resting }) => ({ grimoire, resting }));
 }
 
-// Finds grimoire names, passage names and task text across the grimoires open
-// to the user. Passages are in grimoire and passage order.
 async function searchGrimoires(
   user: UserId,
   search: string,

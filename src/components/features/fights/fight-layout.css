@@ -1,6 +1,5 @@
 @layer base.defaults {
   :root {
-    /* A monster's art and the stripe, glow and surface it sits on. */
     --monster-ink: rgb(246 229 189);
     --monster-portrait-stripe: rgb(48 27 35 / 31%);
     --monster-portrait-glow: rgb(170 98 82);
@@ -13,7 +12,6 @@
   --container-fight-summary: 16rem;
   --spacing-fight-portrait: clamp(3.5rem, 15cqi, 6.5rem);
   --spacing-fight-illustration: clamp(4rem, 20cqi, 7.25rem);
-  /* Reserve at least 70% of the card for the details, including on phones. */
   --spacing-fight-illustration-max-height: 42cqi;
   --aspect-trading-card: 5 / 7;
   --breakpoint-fight-feedback: 22.5rem;

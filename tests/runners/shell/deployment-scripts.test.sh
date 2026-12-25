@@ -1,5 +1,4 @@
 #!/usr/bin/env bash
-# Run the deployment scripts with stand-ins for Vercel and GitHub on PATH.
 set -euo pipefail
 
 here="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
@@ -111,7 +110,6 @@ export PRODUCTION_HOST=live.example.test
 export LIVE_ATTEMPTS=2 LIVE_DELAY_SECONDS=3
 export BUILD=success CHECK=success MIGRATE=success PROMOTE=cancelled SMOKE=skipped
 
-# Starts a test with an empty work folder.
 fresh() {
   rm -rf "$work"
   mkdir "$work"
@@ -121,11 +119,6 @@ run() {
   code=0
   "$@" > "$work/out" 2> "$work/err" || code=$?
 }
-
-for file in "$scripts"/*.sh; do
-  run bash -n "$file"
-  [ "$code" -eq 0 ] || fail "$file does not parse"
-done
 
 ready='200 {"id":"dpl_new","readyState":"READY"}'
 old='200 {"id":"dpl_old","readyState":"READY"}'

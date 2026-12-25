@@ -1,7 +1,3 @@
-// The text of multi-user grimoires: a grimoire's Members page, the Grimoires
-// page's invitation notices, the page an invitation's acceptance link opens,
-// and the invitation email.
-
 import {
   INVITATION_LINK_LIFETIME_DAYS,
   INVITATIONS_PER_HOUR,
@@ -16,7 +12,6 @@ const INVITE = "Invite";
 
 const GRIMOIRE_MEMBERS_COPY = {
   heading: "Members",
-  // The people section's heading, and how many are in the grimoire.
   people: "People",
   peopleCount: (count: number): string =>
     formatQuantity(count, "person", "people"),
@@ -38,7 +33,6 @@ const GRIMOIRE_MEMBERS_COPY = {
   emailHint:
     "They’ll get an email with a link to join. People without an account get one when you invite them.",
   invite: INVITE,
-  // Under the people while the owner is alone in the grimoire.
   alone: `To share this grimoire, write an email address in ${EMAIL_LABEL} above, then select ${INVITE}.`,
   inviting: "Inviting…",
   inGrimoire: (email: string): string =>
@@ -60,18 +54,14 @@ const GRIMOIRE_MEMBERS_COPY = {
   leaveTitle: "Leave this grimoire?",
   leaveConfirm:
     "You’ll lose access to it. What you wrote stays. Someone in the grimoire can invite you again.",
-  // When removing someone, withdrawing an invitation or leaving fails.
   removeFailed:
     "The change to the grimoire’s members couldn’t be saved. Try again.",
-  // The way out of either question.
   cancel: "Cancel",
   failed:
     "The change to the grimoire’s members couldn’t be made. Reload the page and try again.",
   left: (name: string): string => `You left the grimoire “${name}”.`,
 } as const;
 
-// The marker a multi-user grimoire carries wherever grimoires are listed or
-// chosen; a private grimoire has none.
 const GRIMOIRE_SHARING_COPY = {
   mark: (sharing: GrimoireSharing): string | undefined => {
     switch (sharing.kind) {
@@ -111,9 +101,7 @@ const PENDING_COPY = {
     `You joined ${name}. It’s now one of your grimoires.`,
   open: "Open the grimoire",
   declined: (name: string): string => `Declined the invitation to ${name}.`,
-  // The answer didn't reach the invitation, which is still there to answer.
   unanswered: "The invitation couldn’t be answered. Try again.",
-  // The invitation is gone.
   failed:
     "This invitation is no longer available. It may have been withdrawn or answered elsewhere.",
 } as const;

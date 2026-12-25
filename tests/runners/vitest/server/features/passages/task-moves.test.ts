@@ -126,8 +126,6 @@ describe("moving a task to another grimoire", () => {
   test("keeps a recurring check-off's streak and experience, and counts only in the original fight", async () => {
     const { owner, origin, destination, tasks, incoming, task } =
       await twoGrimoires("weekly");
-    // The database stamps the check-off. A minute on each side keeps it after
-    // the fight's start and before the read, however far its clock is from ours.
     const fightStart = new Date(Date.now() - MS_PER_MINUTE);
     const member = await testUser();
     await addMember(owner, destination.id, member);
@@ -253,7 +251,6 @@ describe("moving a task to another grimoire", () => {
 
     await expect(tasksOf(tallies)).resolves.toMatchObject([{ id: tally }]);
 
-    // It is no longer in the tally passage to move from there.
     await expect(
       writePassageContents(owner.id, destination.id, tallies.id, {
         kind: "move",

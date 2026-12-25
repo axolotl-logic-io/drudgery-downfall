@@ -4,7 +4,6 @@ import type { TimerDurations } from "@/domain/features/timer/schedule.ts";
 
 const EMPTY_TIMER: CurrentTimer = { revision: 0, history: [] };
 
-// The menus' lengths, in minutes, named where the name says more.
 const STRETCH = 3;
 const SHORT_BREAK = 5;
 const QUARTER_HOUR = 15;
@@ -15,7 +14,6 @@ const DEFAULT_WORK_MINUTES = 50;
 const DEFAULT_BREAK_MINUTES = 10;
 const TWO_HOURS = 120;
 
-// The preset lengths each setup menu offers, shortest first.
 const MENU_MINUTES: Readonly<Record<"work" | "break", readonly number[]>> = {
   work: [
     DEFAULT_BREAK_MINUTES,
@@ -41,13 +39,8 @@ const MENU_MINUTES: Readonly<Record<"work" | "break", readonly number[]>> = {
   ],
 };
 
-// The longest a period may be, in minutes: the largest 32-bit integer,
-// some 4,000 years. Each length fits a 32-bit integer wherever it is kept,
-// and a cycle of two such periods is far within a safe integer of
-// milliseconds, so the phase arithmetic stays exact.
 const LONGEST_MINUTES = 2_147_483_647;
 
-// The Timer page's path, which every timer link starts with.
 const TIMER_PATH = "/timer";
 
 const DEFAULT_DURATIONS: TimerDurations = {
@@ -55,7 +48,6 @@ const DEFAULT_DURATIONS: TimerDurations = {
   breakMinutes: DEFAULT_BREAK_MINUTES,
 };
 
-// The query that chooses the view for a timer schedule.
 const TIMER_MODE_PARAM = "mode";
 
 export {

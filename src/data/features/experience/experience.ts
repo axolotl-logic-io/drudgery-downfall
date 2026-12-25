@@ -11,11 +11,8 @@ const EVENT_KIND_WEIGHTS: Readonly<Record<RecordedEventKind, number>> = {
   writing: 1,
 };
 
-// Each circle needs CIRCLE_STEP more experience than the one before it did:
-// circle n starts at CIRCLE_STEP · n(n − 1) / 2.
 const CIRCLE_STEP = 5;
 
-// The circles that start a new title, from the first.
 const CIRCLE_TITLES: readonly [CircleTitleStart, ...CircleTitleStart[]] = [
   { circle: 1, title: "Initiate" },
   { circle: 10, title: "Apprentice" },

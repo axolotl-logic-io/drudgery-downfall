@@ -14,8 +14,6 @@ function listFrame(Story: ComponentType): JSX.Element {
   );
 }
 
-// One item of a reorderable list, and the marks that show where a dragged
-// item would go.
 const meta = preview.meta({
   component: ReorderableItem,
   args: { id: ITEM, children: ITEM, className: "py-2" },

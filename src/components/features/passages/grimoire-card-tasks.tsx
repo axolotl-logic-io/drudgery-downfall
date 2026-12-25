@@ -21,8 +21,6 @@ import { usePassageChanges } from "@/hooks/features/passages/use-passage-changes
 import { useTaskRuns } from "@/hooks/features/passages/use-task-runs.ts";
 import { useTallyCards } from "@/hooks/features/tallies/use-tally-cards.ts";
 
-// A passage's tasks on its grimoire's card on Grimoires: a short line for
-// each, which checks off, counts and edits it.
 function GrimoireCardTasks({
   grimoireId,
   passage,
@@ -33,8 +31,6 @@ function GrimoireCardTasks({
   className,
   footer,
 }: Omit<PassageData, "moveGrimoires"> & {
-  // The section's name, which tells it from another grimoire's passage of
-  // the same name on the page.
   readonly label: string;
   readonly heading?: boolean;
   readonly className?: string;

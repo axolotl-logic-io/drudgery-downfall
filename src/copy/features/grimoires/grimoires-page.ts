@@ -17,8 +17,6 @@ function taskCount(count: number): string {
   return formatQuantity(count, "open task", "open tasks");
 }
 
-// The matching tasks and tallies, each counted by its own name. A search
-// that finds only the names of passages counts no tasks.
 function matchCount(tasks: number, tallies: number): string {
   const taskMatches = PASSAGES_COPY.taskCount(tasks);
   const tallyMatches = PASSAGES_COPY.wordsOf("tally").taskCount(tallies);
@@ -45,11 +43,9 @@ const GRIMOIRES_PAGE_COPY = {
     formatQuantity(count, "grimoire", "grimoires"),
   emptyPins: `To show a grimoire here, select ${GRIMOIRE_OVERVIEW_COPY.pinAction} next to it in ${ALL}.`,
   all: ALL,
-  // In place of the table while there is no grimoire.
   none: `To add a grimoire, select ${NEW_GRIMOIRE_COPY.open} below.`,
   passageCount,
   taskCount,
-  // What a grimoire's row in All grimoires shows under its name.
   contents: (passages: number, tasks: number, activity: string): string =>
     `${passageCount(passages)} · ${taskCount(tasks)} · ${activity}`,
   resting: "Resting",
@@ -66,8 +62,6 @@ const GRIMOIRES_PAGE_COPY = {
     `${passage} in ${grimoire}`,
   followsPins: "Grimoire’s pinned passages",
   noPassages: "No passages",
-  // In a pinned grimoire's card that shows no passage: how to make one,
-  // or, when it has some, how to show them.
   noPassagesHere: `To add a passage, select ${OPEN}, then select ${GRIMOIRE_OVERVIEW_COPY.allPassages.newPassage}.`,
   noneShown: `To show a passage here, select it in ${SHOWS} above.`,
   taskNumber: (number: number): string => `#${formatCount(number)}`,

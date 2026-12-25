@@ -1,6 +1,3 @@
-// Marks a grimoire's recurring task done or not for a period, for its streaks
-// (src/rules/features/streaks/streaks.ts). The history and tasks Home reads are
-// in src/server/features/streaks/streak-reads.ts.
 import { and, eq, gte, lt, type SQL, sql } from "drizzle-orm";
 import { STREAK_TABLE_PERIODS } from "@/constants/features/streaks/streaks.ts";
 import type { PassageId } from "@/domain/features/passages/passage.ts";
@@ -26,8 +23,6 @@ type MarkResult =
   | { readonly kind: "missing" | "out-of-range" }
   | {
       readonly kind: "saved";
-      // The change to the task's passage that an Undo reverses. None when the
-      // task was marked so already, or for an earlier period.
       readonly change?: {
         readonly passageId: PassageId;
         readonly version: number;
@@ -85,14 +80,11 @@ async function markWithin(
   );
   let change: SQL;
   if (done) {
-    // The period's first date, or the date the task was added when that
-    // falls inside the period, so the check-off counts after it.
     const added = localDate(task.createdAt, timeZone);
     const day = periodOf(added, cadence) === period ? added : period;
     change = newCheckOff(user, {
       source,
       cadence,
-      // Noon that day, well inside it in the owner's time zone.
       gainedAt: sql`(${day}::date + time '12:00') at time zone ${timeZone}`,
       recordedAt: databaseInstant(now),
       unless: inPeriod,
@@ -116,11 +108,6 @@ async function markWithin(
   return { kind: "saved" };
 }
 
-// Mark the selected period by the grimoire owner's clock. The current period
-// uses the ordinary check-off and its Undo. Earlier periods edit history.
-// "missing" when the task can't be marked: it or its grimoire is gone or not
-// open to user, it doesn't repeat, or the grimoire isn't Active. "out-of-range"
-// when the period is outside the table Home shows.
 async function markTaskPeriod(
   user: UserId,
   grimoireId: GrimoireId,
@@ -130,8 +117,6 @@ async function markTaskPeriod(
   const outcome = await writeTransaction("markTaskPeriod", (tx) =>
     markWithin(tx, { user, grimoireId, now }, change),
   );
-  // A refusal can mean the page is out of date, so its reads expire to show what
-  // can be marked now.
   expireReads({ accounts: [user], grimoires: [grimoireId] });
   return outcome;
 }

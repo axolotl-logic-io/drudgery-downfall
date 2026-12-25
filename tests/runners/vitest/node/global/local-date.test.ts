@@ -18,7 +18,6 @@ describe(startOfDate, () => {
   test.for([
     ["2026-11-20", "Pacific/Auckland", "2026-11-19T11:00:00.000Z"],
     ["2027-03-15", "America/New_York", "2027-03-15T04:00:00.000Z"],
-    // The clocks go forward at midnight, so the date starts at 01:00.
     ["2027-09-05", "America/Santiago", "2027-09-05T04:00:00.000Z"],
     ["2027-03-14", "America/Havana", "2027-03-14T05:00:00.000Z"],
     ["2027-03-28", "Atlantic/Azores", "2027-03-28T01:00:00.000Z"],

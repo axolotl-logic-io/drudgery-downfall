@@ -17,7 +17,6 @@ type CircleTitle =
   | "Legendary"
   | "Transcendent";
 
-// A title and the circle that starts it.
 interface CircleTitleStart {
   readonly circle: number;
   readonly title: CircleTitle;
@@ -25,8 +24,6 @@ interface CircleTitleStart {
 
 type EventCounts = Readonly<Record<Event, number>>;
 
-// Where a user stands: their counts in each event, their experience, their
-// circle, and the experience that it and the next circle start at.
 interface Experience {
   readonly counts: EventCounts;
   readonly experience: number;

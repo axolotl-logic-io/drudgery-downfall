@@ -1,5 +1,3 @@
-// Zotero's bibliography HTML as the Works Cited entries Drudgery's Downfall shows,
-// the order it lists them in, and how a search matches them.
 import { describe, expect, test } from "vitest";
 import { doesEntryMatch } from "@/components/features/zotero/entry-search.ts";
 import {
@@ -8,7 +6,6 @@ import {
 } from "@/server/features/zotero/api/works-cited.ts";
 import { plainText } from "@/util/features/zotero/entry-text.ts";
 
-// An entry as Zotero's MLA bib HTML wraps it.
 function bib(entry: string): string {
   return `<div class="csl-bib-body" style="line-height: 2; padding-left: 1em; text-indent:-1em;">
   <div class="csl-entry">${entry}</div>
@@ -95,7 +92,6 @@ describe(inWorksCitedOrder, () => {
       reference("K7", "Article 9 of Something."),
     ]);
 
-    // Numbers sort by value, and "Article" is no article.
     expect(ordered.map(({ key }) => key)).toStrictEqual([
       "K7",
       "K6",

@@ -6,8 +6,6 @@ import type { ZoteroOutcome } from "@/domain/features/zotero/zotero-setup.ts";
 
 const COPY: typeof ZOTERO_COPY.setup = ZOTERO_COPY.setup;
 
-// What the user has to do about their Zotero keys once Zotero sent them back:
-// connect again with library access, or check that their earlier key is revoked.
 function ConnectProblem({
   outcome,
 }: {

@@ -28,7 +28,6 @@ const RECURRING = HOME_COPY.widgets.recurring.name;
 
 const DETAIL = "2 things";
 
-// Each widget's card body names it, and it holds two of whatever it shows.
 function widget(id: HomeWidget): HomeWidgetView {
   return { body: <p>{`${id} body`}</p>, detail: DETAIL };
 }
@@ -39,14 +38,12 @@ const WIDGETS: Readonly<Record<HomeWidget, HomeWidgetView>> = {
   recurring: widget("recurring"),
   inbox: widget("inbox"),
 };
-// A row for each widget, under the header row.
 const TABLE_ROWS = HOME_WIDGET.options.length + 1;
 
 async function renderPins(pins: readonly HomePin[]): Promise<void> {
   await render(inPageFrame(<HomePins savedPins={pins} widgets={WIDGETS} />));
 }
 
-// The number of lines the text in element takes up.
 function lineCount(element: Element): number {
   const tops = new Set<number>();
   const walker = document.createTreeWalker(element, NodeFilter.SHOW_TEXT);
@@ -60,7 +57,6 @@ function lineCount(element: Element): number {
   return tops.size;
 }
 
-// The number of words in text.
 function wordCount(text: string): number {
   return text.split(" ").length;
 }

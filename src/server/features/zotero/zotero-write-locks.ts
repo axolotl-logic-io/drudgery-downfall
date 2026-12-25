@@ -1,6 +1,3 @@
-// The locks that the owner's writes to a Zotero List passage take: the grimoire
-// first, then the passage, and then its references.
-
 import { and, eq, type SQLWrapper, sql } from "drizzle-orm";
 import type { GrimoireId, UserId } from "@/domain/shared/ids.ts";
 import type { AccountLock } from "@/server/shared/db/account-write-lock.ts";
@@ -14,20 +11,15 @@ import type { Row } from "@/server/shared/db/read-rows.ts";
 import { grimoires } from "@/server/shared/db/tables/grimoires.ts";
 import { zoteroPassages } from "@/server/shared/db/tables/zotero.ts";
 
-// How strongly a write holds the grimoire. A paragraph save holds its key
-// share, so only "update" waits for the open ones.
 type GrimoireLock = Exclude<AccountLock, "key share">;
 
 const LOCKED_PASSAGE_FIELDS = {
   collectionName: zoteroPassages.collectionName,
   customName: zoteroPassages.customName,
-  // When a sync took hold of it, as text in full precision.
   heldSince: sql<string | null>`${zoteroPassages.syncStartedAt}::text`,
 } as const;
 type LockedPassage = Row<typeof LOCKED_PASSAGE_FIELDS>;
 
-// The query that locks the owner's grimoire until tx finishes: its id, or no
-// row when it isn't theirs.
 function lockingOwnedGrimoire(
   tx: Transaction,
   owner: UserId,
@@ -41,7 +33,6 @@ function lockingOwnedGrimoire(
     .for(strength);
 }
 
-// Locks the owner's grimoire until tx finishes. "missing" when it isn't theirs.
 async function lockOwnedGrimoire(
   tx: Transaction,
   owner: UserId,
@@ -60,8 +51,6 @@ async function lockOwnedGrimoire(
   return "locked";
 }
 
-// Locks the owner's grimoire, which every change of a passage's name locks, and
-// then the passage, until tx finishes. Undefined when the passage isn't theirs.
 async function lockOwnedZoteroPassage(
   tx: Transaction,
   owner: UserId,

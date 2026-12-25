@@ -1,5 +1,3 @@
-// Node commands read their settings at the point of use. The environment can
-// change while a test suite prepares its workers.
 import { env } from "node:process";
 
 const TCP_PORT = /^\d+$/u;
@@ -37,13 +35,10 @@ function developmentPortSetting(): string | undefined {
   return PORT;
 }
 
-// Copy all OS settings when a child or a configuration reader needs to inherit
-// them, including settings the command itself never reads.
 function inheritedEnvironment(): NodeJS.ProcessEnv {
   return { ...env };
 }
 
-// Apply settings before the runner loads modules and launches workers.
 function updateProcessEnvironment(settings: Record<string, string>): void {
   Object.assign(env, settings);
 }

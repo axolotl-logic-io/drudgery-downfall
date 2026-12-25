@@ -64,7 +64,6 @@ describe("syncs and changes to a Zotero List passage at the same time", () => {
 
     await expect(sync(grimoire)).resolves.toBe("synced");
 
-    // The first sync finds one more book, and leaves the newer result.
     await addBook(grimoire, "Morrison, Toni");
     await release();
 
@@ -107,7 +106,6 @@ describe("syncs and changes to a Zotero List passage at the same time", () => {
       edit: { tags: ["read"] },
     });
 
-    // Zola moves from the second page to the first, which the sync has read.
     const { running, release } = await heldSync(grimoire, 1);
     await steerZotero(username, {
       kind: "edit-item",

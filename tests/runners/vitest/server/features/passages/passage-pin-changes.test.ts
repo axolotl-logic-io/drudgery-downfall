@@ -1,5 +1,3 @@
-// What a passage's pin change sends to the database, and what it saves when
-// its member is removed, or another pin changes, while it waits.
 import { describe, expect, test } from "vitest";
 import {
   inTurn,
@@ -40,7 +38,6 @@ interface PinnedPassages {
   readonly last: PassageId;
 }
 
-// A grimoire with count more passages than it starts with, all of them pinned.
 async function pinnedPassages(count: number): Promise<PinnedPassages> {
   const owner = await testUser();
   const { id: grimoireId } = await testData(owner).grimoire();
@@ -86,7 +83,6 @@ describe("a passage pin change", () => {
   });
 
   test("takes as many statements in a large grimoire as in a small one", async () => {
-    // How many statements a move, an unpin and a pin take.
     async function statementCounts(count: number): Promise<number[]> {
       const { owner, grimoireId, first, last } = await pinnedPassages(count);
       const move = await statementsOf(() =>
@@ -160,7 +156,6 @@ describe("a passage pin change", () => {
 
     await addMember(owner, grimoireId, member);
 
-    // This pin is last already, so the move has nothing to write.
     await expect(
       writeOnceRemoved(member.id, grimoireId, () =>
         placePinnedPassage(member.id, grimoireId, { passageId: last }),

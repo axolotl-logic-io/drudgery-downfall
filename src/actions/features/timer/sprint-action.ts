@@ -13,8 +13,6 @@ const REQUEST = z.object({
   grimoireId: GRIMOIRE_ID.optional(),
 });
 
-// Only reads. A read that fails throws, and the browser keeps showing the
-// words it has.
 async function readSprintWordsAction(
   request: unknown,
 ): Promise<SprintWords | undefined> {

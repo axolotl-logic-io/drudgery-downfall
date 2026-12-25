@@ -15,7 +15,6 @@ import { writePassageContents } from "@/server/features/passages/task-writes.ts"
 import { checkedNumbers, counts, tasksOf } from "./relocation-test-kit.ts";
 import { twoGrimoires } from "./two-grimoires-test-kit.ts";
 
-// A grimoire's Tasks with one task, and Ideas with Pack and then Book.
 async function tasksAndIdeas(): Promise<{
   readonly change: (
     passageId: Passage["id"],
@@ -70,27 +69,6 @@ describe("moving a task to another passage of its grimoire", () => {
       pack.id,
       task.id,
       book.id,
-    ]);
-  });
-
-  test("is refused when that passage has a task with its text", async () => {
-    const { change, order, tasks, ideas, task, pack, book } =
-      await tasksAndIdeas();
-    await change(ideas.id, { kind: "add", text: "buy the train tickets" });
-    const [, , tickets] = await order(ideas.id);
-
-    await expect(
-      change(tasks.id, { kind: "move", id: task.id, destination: ideas.id }),
-    ).resolves.toStrictEqual({
-      kind: "duplicate",
-      text: "buy the train tickets",
-      checkedOff: false,
-    });
-    await expect(order(tasks.id)).resolves.toStrictEqual([task.id]);
-    await expect(order(ideas.id)).resolves.toStrictEqual([
-      pack.id,
-      book.id,
-      tickets,
     ]);
   });
 

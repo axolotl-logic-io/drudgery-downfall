@@ -45,7 +45,6 @@ async function seedFight(
       .returning({ id: fightRecords.id });
     const id = FIGHT_ID.parse(record?.id);
     if (slainAt !== undefined) {
-      // A check-off hits only from a grimoire that is open to the user.
       const [grimoire] = await tx
         .insert(grimoires)
         .values({ userId: user.id, name: "Garden" })

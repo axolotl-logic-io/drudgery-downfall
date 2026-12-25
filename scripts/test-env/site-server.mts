@@ -3,8 +3,7 @@ import { createServer, type Server } from "node:https";
 import { HTTP_STATUS } from "#src/constants/shared/http-status.ts";
 import { isTestRequest, listenForTests } from "./test-http.mts";
 
-// Next normalizes loopback IPs to localhost in proxy URLs. Use the
-// same hostname for the router's origin and the browser's.
+// Next normalizes loopback IPs to localhost, so the browser must use it too.
 const HOSTNAME = "localhost";
 
 interface SiteServer {

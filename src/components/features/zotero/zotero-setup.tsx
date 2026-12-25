@@ -31,8 +31,6 @@ import { useFormAction } from "@/hooks/shared/use-form-action.ts";
 const COPY: typeof ZOTERO_COPY.setup = ZOTERO_COPY.setup;
 const STEPS: typeof ZOTERO_COPY.setup.steps = ZOTERO_COPY.setup.steps;
 
-// Once Zotero is connected: the three steps, the collection to import and
-// whether it is checkable, with Back, Cancel and Create and sync at the foot.
 function CreateForm({
   grimoireId,
   username,
@@ -88,8 +86,6 @@ function CreateForm({
   );
 }
 
-// Before Zotero is connected, or without collections to choose: the
-// steps, with what stops the owner going on, and Back and Cancel at the foot.
 function WaitingSteps({
   grimoireId,
   setup,
@@ -150,9 +146,6 @@ function WaitingSteps({
   );
 }
 
-// Zotero setup in the New passage dialog, for the grimoire's owner, as three
-// numbered steps: connect Zotero, choose a collection, and choose whether its
-// references get checkmarks.
 function ZoteroSetupPanel({
   grimoireId,
   setup,
@@ -161,9 +154,7 @@ function ZoteroSetupPanel({
 }: {
   readonly grimoireId: GrimoireId;
   readonly setup: ZoteroSetup;
-  // How connecting went, if Zotero just sent the user back.
   readonly outcome: ZoteroOutcome | undefined;
-  // Whether others can see the grimoire.
   readonly shared: boolean;
 }): JSX.Element {
   const isNew = outcome === "connected" || outcome === "earlier-key-kept";
@@ -183,7 +174,6 @@ function ZoteroSetupPanel({
   return (
     <Stack gap={4}>
       {isNew && setup.kind === "connected" && (
-        // The Connected step shows it; a screen reader hears it once.
         <p role="status" className="sr-only">
           {COPY.connectedNow}
         </p>

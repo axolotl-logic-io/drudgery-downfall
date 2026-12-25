@@ -1,6 +1,3 @@
-// `mise run db:up`: starts the development and test database
-// servers from their Compose files and waits until both are healthy. Compose
-// says why one won't start.
 import process from "node:process";
 import {
   reportFailure,

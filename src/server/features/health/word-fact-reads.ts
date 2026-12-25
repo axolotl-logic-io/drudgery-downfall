@@ -31,7 +31,6 @@ import { passages } from "@/server/shared/db/tables/passages.ts";
 
 const GRIMOIRE: typeof OPEN_GRIMOIRES.columns = OPEN_GRIMOIRES.columns;
 
-// Each paragraph's change, and its essay's total for the day so far.
 const CHANGE_FIELDS = {
   id: essayWordChanges.id,
   essay: essayWordChanges.essayId,
@@ -49,8 +48,6 @@ const CHANGES: StatementPart<typeof CHANGE_FIELDS> = statementPart(
   CHANGE_FIELDS,
 );
 
-// The words that the essay's total passes the day's high by at each change.
-// Other writers' changes affect the high for the essay.
 const CHANGE: typeof CHANGES.columns = CHANGES.columns;
 const GAIN_FIELDS = {
   ...CHANGE,
@@ -96,8 +93,6 @@ const WORD_GAIN_PARTS: readonly WithSubquery[] = [
   GAINS.as((select) => select.from(CHANGES.table)),
 ];
 
-// One save of an essay and the words it gained. active is whether the essay's
-// grimoire is.
 const WORD_FIELDS = {
   essay: GAINS.columns.essay,
   at: GAINS.columns.at,
@@ -105,8 +100,6 @@ const WORD_FIELDS = {
   active: GAINS.columns.active,
 } as const;
 
-// The user's saves that gained words, in essays of grimoires open to them. A
-// save of many paragraphs gains what its last change ends with.
 function wordsColumn(user: UserId): SQL<readonly EssayWords[]> {
   const { id, userId, kind, endsChange, words } = GAINS.columns;
   return readRows(WORD_FIELDS, (select) =>

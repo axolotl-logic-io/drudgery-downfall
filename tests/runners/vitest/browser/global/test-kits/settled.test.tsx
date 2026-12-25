@@ -15,7 +15,6 @@ function appendBox(): HTMLElement {
   return box;
 }
 
-// Two rendering updates are past the first paint.
 async function growLate(box: HTMLElement): Promise<Animation> {
   await nextRenderingUpdate();
   await nextRenderingUpdate();

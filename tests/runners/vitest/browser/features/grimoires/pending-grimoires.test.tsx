@@ -64,7 +64,6 @@ describe("invitations on Grimoires", () => {
       .element(page.getByRole("status").filter({ hasText: accepted }))
       .toBeVisible();
 
-    // The answer's own refresh of the page.
     await rerender(invitations([GRIMOIRE_B], answer));
 
     await expect
@@ -86,7 +85,6 @@ describe("invitations on Grimoires", () => {
       accept: true,
     });
 
-    // Invited to the same grimoire again.
     await rerender(invitations([GRIMOIRE_A, GRIMOIRE_B], answer));
 
     await expect

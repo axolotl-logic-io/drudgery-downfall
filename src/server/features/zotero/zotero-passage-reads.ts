@@ -1,5 +1,3 @@
-// A Zotero List passage as its page shows it to the viewer: the passage, and
-// its references with their checkmarks.
 import { and, eq, type SQL, sql } from "drizzle-orm";
 import { QueryBuilder } from "drizzle-orm/pg-core";
 import type { Passage } from "@/domain/features/passages/passage.ts";
@@ -22,30 +20,23 @@ import {
   zoteroReferences,
 } from "@/server/shared/db/tables/zotero.ts";
 
-// The fields of a reference that Overview shows.
 const REFERENCE_SUMMARY_FIELDS = {
   id: zoteroReferences.id,
   entry: sql`${zoteroReferences.entry}`.mapWith(WORKS_CITED_ENTRY.parse),
   buried: zoteroReferences.buried,
 } as const;
 
-// The fields of a reference that its passage's page shows.
 const REFERENCE_FIELDS = {
   ...REFERENCE_SUMMARY_FIELDS,
-  // The item's page on zotero.org, if Zotero gave one.
   href: zoteroReferences.href,
   checked: zoteroReferences.checked,
 } as const;
 
-// The fields of a Zotero List that its page shows beside its references.
 const ZOTERO_FIELDS = {
   collectionName: zoteroPassages.collectionName,
-  // Whether its references show checkmarks.
   checkable: zoteroPassages.checkable,
-  // The end of the last successful sync.
   syncedAt: zoteroPassages.syncedAt,
   unavailable: zoteroPassages.unavailable,
-  // Why the latest sync failed, if it did.
   lastSyncProblem: zoteroPassages.lastSyncProblem,
 } as const;
 
@@ -53,7 +44,6 @@ type ZoteroRow = Row<typeof ZOTERO_FIELDS> & {
   readonly references: readonly Row<typeof REFERENCE_FIELDS>[];
 };
 
-// The Zotero List of a query's `passages` row, or null when the row isn't one.
 function zoteroColumn(user: UserId): SQL<ZoteroRow | null> {
   const references = readRows(REFERENCE_FIELDS, (select) =>
     select

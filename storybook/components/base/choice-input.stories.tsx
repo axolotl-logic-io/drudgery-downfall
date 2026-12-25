@@ -4,7 +4,6 @@ import { ChoiceField } from "@/components/base/choice-input.tsx";
 
 const COLORS = ["Red", "Green", "Gold"];
 
-// A checkbox with its label and hint, and radio buttons in the same look.
 const meta = preview.meta({
   component: ChoiceField,
   args: {

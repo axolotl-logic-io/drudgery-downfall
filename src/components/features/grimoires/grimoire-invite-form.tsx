@@ -36,7 +36,6 @@ function InviteForm({
     const form = event.currentTarget;
     const email = emailRef.current?.value.trim() ?? "";
     notify(undefined);
-    // Each answer moves focus to the address, to fix it or to invite another.
     focusNext(() => emailRef.current);
     reportAsyncEventFailure(
       request(async (): Promise<ActionResult> => {
@@ -46,7 +45,6 @@ function InviteForm({
         }
         return result;
       }).then((saved) => {
-        // Keep an address typed while the invitation went out.
         if (saved && emailRef.current?.value.trim() === email) {
           form.reset();
         }

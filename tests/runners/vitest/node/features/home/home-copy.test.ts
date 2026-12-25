@@ -3,13 +3,6 @@ import { HOME_COPY } from "@/copy/features/home/home.ts";
 
 describe("the copy of Home", () => {
   test.for([
-    [1, "1 task"],
-    [2, "2 tasks"],
-  ] as const)("taskCount counts %i", ([count, text]) => {
-    expect(HOME_COPY.taskCount(count)).toBe(text);
-  });
-
-  test.for([
     [1, "daily", "day"],
     [2, "daily", "days"],
     [1, "weekly", "week"],

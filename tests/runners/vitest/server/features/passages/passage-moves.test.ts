@@ -174,7 +174,6 @@ describe("moving a passage to another grimoire", () => {
       position: 2,
       pinnedPosition: null,
       pinnedRow: null,
-      // From adding its task: the move keeps it.
       version: 1,
     });
     await expect(

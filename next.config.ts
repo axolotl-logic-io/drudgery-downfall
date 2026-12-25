@@ -21,8 +21,6 @@ const nextConfig: NextConfig = {
       },
     ]);
   },
-  // The Grimoires page was the Library. Old links and bookmarks keep
-  // working, with their query strings.
   redirects(): ReturnType<NonNullable<NextConfig["redirects"]>> {
     return Promise.resolve([
       { source: "/library", destination: "/grimoires", permanent: true },
@@ -30,26 +28,14 @@ const nextConfig: NextConfig = {
   },
   cacheComponents: true,
   partialPrefetching: false,
-  // Memoizes components and hooks, so the source needs a useCallback only where
-  // an effect or a store depends on the function's identity.
   reactCompiler: true,
-  // The session gate needs to distinguish a segment prefetch from navigation.
+  // src/proxy.ts needs to tell a segment prefetch from a navigation.
   skipProxyUrlNormalize: true,
-  // `next dev` would otherwise write its Next.js rules into AGENTS.md
-  // whenever it detects an AI coding agent. This repository keeps no
-  // AGENTS.md.
   agentRules: false,
   experimental: {
-    // `next dev` would otherwise write upgrade reminders for coding agents
-    // into the same file and check npm's advisories at startup. Next.js
-    // upgrades are deliberate changes. The daily dependency audit reads npm's
-    // advisories and those that Next.js publishes on GitHub.
     agentUpgrade: false,
     globalNotFound: true,
-    // Runs React Compiler inside Turbopack, without its Babel plugin.
     turbopackRustReactCompiler: true,
-    // The header and page render together. Validate instant navigation only
-    // for segments that explicitly opt in.
     instantInsights: { validationLevel: "manual-warning" },
   },
   turbopack: {
@@ -68,11 +54,6 @@ const nextConfig: NextConfig = {
   },
 };
 
-// The build the Playwright tests run against skips Next's type check, which the
-// required CI lint job runs (`mise run lint`: `next typegen`, then
-// `tsc --noEmit` over the same files and more), and writes no server source
-// maps, which `next start` doesn't read. What it serves is the production
-// build's.
 if (isPlaywrightBuild()) {
   nextConfig.typescript = { ignoreBuildErrors: true };
   nextConfig.experimental = {

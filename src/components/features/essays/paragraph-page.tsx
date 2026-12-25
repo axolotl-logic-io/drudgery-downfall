@@ -8,10 +8,6 @@ import type {
   ParagraphTarget,
 } from "@/domain/features/essays/paragraph.ts";
 
-// The page at a paragraph's address. A refresh may no longer find the
-// paragraph, or the place of a new one, because someone else removed it. The
-// editor then stays as it last showed, with any unsaved text. An address that
-// never had a paragraph shows the children, which are the essay's outline.
 function ParagraphPage({
   address,
   title,

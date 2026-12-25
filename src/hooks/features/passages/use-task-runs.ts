@@ -14,14 +14,9 @@ import { useKeptFocus } from "@/hooks/features/passages/use-kept-focus.ts";
 import type { PassageChanges } from "@/hooks/features/passages/use-passage-changes.ts";
 
 interface TaskRuns {
-  // The passage's tasks, with a check shown before the server saves it.
   readonly tasks: readonly Task[];
-  // Runs a change. A form that shows its own refusal takes it with refuse.
   readonly run: (change: TaskChange, refuse?: Refuse) => Promise<boolean>;
-  // Moves a task just before the task before, or to the passage's end.
   readonly place: (id: string, before: string | undefined) => Promise<boolean>;
-  // Moves a task dragged here to another pinned passage, just before the
-  // task before there, or to its end.
   readonly transfer: (
     id: string,
     to: string,
@@ -29,8 +24,6 @@ interface TaskRuns {
   ) => Promise<boolean>;
 }
 
-// The changes a passage's rows make to its tasks. A card shows a check at
-// once. Focus stays in the list when a checked or removed task leaves it.
 function useTaskRuns({
   passage,
   contents,
@@ -44,7 +37,6 @@ function useTaskRuns({
   readonly runOn: PassageChanges["runOn"];
   readonly isCard: boolean;
   readonly sectionRef: RefObject<HTMLElement | null>;
-  // The control that adds a task, if the passage shows one.
   readonly fallback: RefObject<HTMLElement | null>;
 }): TaskRuns {
   const [tasks, showCheck] = useOptimistic(contents, withCheck<Task>);
@@ -62,7 +54,6 @@ function useTaskRuns({
       },
     });
   }
-  // A dragged row's ids are read from the page, so they are checked here.
   function didRunParsed(request: unknown): Promise<boolean> {
     const change = TASK_CHANGE.safeParse(request).data;
     if (change === undefined) {

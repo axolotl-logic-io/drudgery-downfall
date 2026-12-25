@@ -6,11 +6,6 @@ import { mergeClasses } from "@/components/base/merge-classes.ts";
 import { Stack } from "@/components/base/stack.tsx";
 import { useFieldIds } from "@/hooks/shared/use-field-ids.ts";
 
-// A checkbox or radio button that shows, in the theme's colour. It is the
-// browser's own control, so its keyboard use and its look in forced colors
-// come with it. A <label> around it, at least min-h-target tall, gives it a
-// large enough target. A task has its own checkbox (task-check.tsx), and a
-// setting that applies at once has a Switch.
 function ChoiceInput({
   className = "",
   ...props
@@ -28,8 +23,6 @@ function ChoiceInput({
   );
 }
 
-// A checkbox or radio button with its label beside it, and an optional hint
-// under both that describes it. The other attributes go to the control.
 function ChoiceField({
   label,
   hint,

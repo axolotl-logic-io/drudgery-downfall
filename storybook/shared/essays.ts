@@ -11,9 +11,6 @@ import { PASSAGE_ID } from "@/domain/features/passages/passage.ts";
 import { ZOTERO_REFERENCE_ID } from "@/domain/features/zotero/zotero.ts";
 import { GRIMOIRE_ID } from "@/domain/shared/ids.ts";
 
-// Shared essay data for the stories of the essay outline and paragraph
-// editor parts.
-
 const ADDRESS: EssayAddress = {
   grimoireId: GRIMOIRE_ID.parse("22222222-2222-4222-8222-222222222701"),
   essayId: PASSAGE_ID.parse("22222222-2222-4222-8222-222222222702"),
@@ -136,8 +133,6 @@ const NEXT_PARAGRAPH: ParagraphView = {
   citations: [],
 };
 
-// An essay without a word goal, with seven days of totals, oldest first. The
-// tools show the newest day first.
 const DRAFT_VIEW: EssayToolsView = {
   count: 640,
   wordGoal: null,
@@ -154,7 +149,6 @@ const DRAFT_VIEW: EssayToolsView = {
   today: "2026-12-19",
 };
 
-// An essay with a word goal and a note, as the panel beside it takes them.
 const PANEL_ESSAY: {
   readonly address: EssayAddress;
   readonly view: EssayToolsView;

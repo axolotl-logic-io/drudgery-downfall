@@ -14,8 +14,6 @@ import type {
 } from "@/hooks/features/passages/use-split-parts.ts";
 import { useFieldIds } from "@/hooks/shared/use-field-ids.ts";
 
-// One part's number, field, problem and, beyond the first two, its remove
-// button.
 function SplitPart({
   copy,
   part,

@@ -13,7 +13,6 @@ import { SITE_COPY } from "@/copy/shared/site.ts";
 import { useSettling } from "@/hooks/shared/use-hydrated.ts";
 import { subscribeToPageChanges } from "@/instrumentation-client.ts";
 
-// Controls mark themselves aria-busy while they work.
 const BUSY_ELSEWHERE = '[aria-busy="true"]:not([data-trail-band])';
 
 function subscribeToBusy(notify: () => void): () => void {
@@ -36,19 +35,14 @@ function isBusyOnServer(): boolean {
   return false;
 }
 
-// The trail band's loading animation runs during navigation and while another
-// control on the page is busy.
 function PageChangeBand({
   children,
 }: {
   readonly children: ReactNode;
 }): JSX.Element {
   const bandRef = useRef<HTMLElement>(null);
-  // The header's measurements are on the page once it has hydrated.
   const settling = useSettling();
 
-  // Message jumps clear the pinned header, and the panel controls match
-  // the breadcrumb row even when the page title wraps.
   useLayoutEffect((): (() => void) | undefined => {
     const band = bandRef.current;
     if (band === null) {
@@ -84,8 +78,6 @@ function PageChangeBand({
     isBusyElsewhere,
     isBusyOnServer,
   );
-  // The animation runs for both; only a page change marks the band busy
-  // and says so, since what else is loading says so itself.
   const animating: "" | undefined =
     changingPage || loadingElsewhere ? "" : undefined;
 
@@ -102,7 +94,6 @@ function PageChangeBand({
       >
         {children}
       </section>
-      {/* A busy region can defer live announcements from its children. */}
       <div
         className="pointer-events-none absolute inset-x-0 bottom-(--line-width) z-1 h-trail-loading overflow-hidden peer-data-loading/band:after:block peer-data-loading/band:after:h-full peer-data-loading/band:after:w-trail-loading-mark peer-data-loading/band:after:bg-header-gold motion-safe:peer-data-loading/band:after:animate-trail-loading"
         role="status"

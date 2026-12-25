@@ -1,7 +1,6 @@
 import preview from "#.storybook/preview.tsx";
 import { OriginalText } from "@/components/features/passages/original-text.tsx";
 
-// The text a dialog is about to change, quoted above its form.
 const meta = preview.meta({
   component: OriginalText,
   args: {
@@ -9,8 +8,6 @@ const meta = preview.meta({
     text: "Draft the abstract and book the reading room",
   },
 });
-
-export const OneLine = meta.story({});
 
 export const SeveralLines = meta.story({
   args: {

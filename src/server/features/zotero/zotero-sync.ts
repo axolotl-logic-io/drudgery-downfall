@@ -1,8 +1,3 @@
-// Importing a Zotero collection as a passage, and syncing the passage with it.
-// Both only read Zotero, outside any transaction. A sync holds the passage in
-// the database meanwhile, then saves what it found
-// (src/server/features/zotero/zotero-sync-writes.ts).
-
 import type { PassageId } from "@/domain/features/passages/passage.ts";
 import type {
   ImportProblem,
@@ -32,10 +27,6 @@ import {
 import { expireReads } from "@/server/shared/db/read-cache.ts";
 import { systemNow } from "@/util/shared/clock.ts";
 
-// Reads the collection through the owner's connection, or says why it
-// can't. Ends the connection when Zotero refused its key. A key that this
-// deployment can't open leaves the connection for the owner to replace. earlier
-// is the version of the items that the passage holds.
 async function readCollection(
   owner: UserId,
   connection: SealedConnection,
@@ -82,10 +73,6 @@ async function readCollection(
   }
 }
 
-// Syncs the owner's Zotero List passage with its collection: reads its name and
-// items, and saves them. "synced", or the problem that stopped it;
-// "already-syncing" when another sync holds the passage or took it over from
-// this one, and "missing" when the passage isn't the owner's.
 async function syncZoteroPassage(
   owner: UserId,
   grimoireId: GrimoireId,
@@ -95,8 +82,6 @@ async function syncZoteroPassage(
   const held = await beginZoteroSync(owner, { grimoireId, passageId });
   if (typeof held === "string") {
     if (held === "missing") {
-      // The owner's page is out of date, so their reads expire to show what
-      // is there now.
       expireReads({ accounts: [owner] });
     }
     return held;
@@ -117,16 +102,11 @@ async function syncZoteroPassage(
     }
     return await finishZoteroSync(owner, held, found);
   } catch (error) {
-    // Let the passage go, so that the next sync needn't wait to take it over.
-    // When that fails too, the first error is still the one to throw.
     await Promise.allSettled([failZoteroSync(owner, held, "site-fault")]);
     throw error;
   }
 }
 
-// Imports the collection from the owner's connected Zotero library as a new
-// passage at the end of their grimoire, or says which problem stopped the
-// import; "missing" when the grimoire isn't the owner's.
 async function importZoteroCollection(
   owner: UserId,
   grimoireId: GrimoireId,
@@ -152,7 +132,6 @@ async function importZoteroCollection(
   if (typeof found === "string") {
     return { kind: "problem", problem: found };
   }
-  // Zotero always sends the items to a read that names no version.
   const { items = [] } = found;
   return insertZoteroPassage(owner, grimoireId, {
     ...source,
