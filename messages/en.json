@@ -603,6 +603,7 @@
   "newGrimoire": {
     "open": "New grimoire",
     "title": "New grimoire",
+    "description": "Grimoires are a place to organize your tasks, tallies, and reading lists.",
     "close": "Close",
     "cancel": "Cancel",
     "nameLabel": "Name",

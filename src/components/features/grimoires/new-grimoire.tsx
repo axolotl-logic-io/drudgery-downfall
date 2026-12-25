@@ -106,6 +106,7 @@ function NewGrimoire(): JSX.Element {
     <FormDialog
       key={refusals}
       title={t("newGrimoire.title")}
+      description={t("newGrimoire.description")}
       closeLabel={t("newGrimoire.close")}
       open={open}
       onOpenChange={changeOpen}
