@@ -28,7 +28,7 @@ function redirectPath(error: unknown): string {
 }
 
 async function keepArrival<Answer>(
-  arrivalAt: (path: string) => Arrival,
+  arrivalAt: (path: string) => Arrival | undefined,
   send: () => Promise<Answer>,
 ): Promise<Answer> {
   try {
@@ -46,7 +46,11 @@ function announceOn<Answer>(
   message: string,
   send: () => Promise<Answer>,
 ): Promise<Answer> {
-  return keepArrival(() => ({ kind: "message", path, message }), send);
+  return keepArrival(
+    (redirected) =>
+      redirected === path ? { kind: "message", path, message } : undefined,
+    send,
+  );
 }
 
 function focusStarted<Answer>(send: () => Promise<Answer>): Promise<Answer> {
@@ -55,14 +59,14 @@ function focusStarted<Answer>(send: () => Promise<Answer>): Promise<Answer> {
 
 function takeArrival(location: string): Arrival | undefined {
   const kept = arrival;
-  arrival = undefined;
+  // The page being left can run its effects again before the next page opens.
   if (
-    kept !== undefined &&
-    location !== kept.path &&
-    location !== `${kept.path}?`
+    kept === undefined ||
+    (location !== kept.path && location !== `${kept.path}?`)
   ) {
     return undefined;
   }
+  arrival = undefined;
   return kept;
 }
 
