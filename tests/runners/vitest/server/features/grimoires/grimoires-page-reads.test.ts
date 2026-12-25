@@ -26,15 +26,11 @@ import { getDb } from "@/server/shared/db/client.ts";
 import { grimoires } from "@/server/shared/db/tables/grimoires.ts";
 import { users } from "@/server/shared/db/tables/users.ts";
 
-// Each search, with how many folios or found passages four of the grimoires
-// below give.
 const SEARCHES = [
   { query: "", shown: 4 },
   { query: "fern", shown: 12 },
 ] as const;
 
-// A pinned grimoire with a task, a tally passage and an essay, all found by
-// "fern".
 async function pinnedGrimoire(owner: User, name: string): Promise<void> {
   const grimoire = await testData(owner).grimoire(name);
   await testData(owner).task(grimoire, "Water the fern", "daily");
@@ -51,7 +47,6 @@ afterEach(() => {
 });
 
 describe("the Grimoires page", () => {
-  // An hour apart: 23:30 and 00:30 in New York, and one date in UTC.
   test.for([
     { timeZone: "America/New_York", activity: "yesterday" },
     { timeZone: "UTC", activity: GRIMOIRES_PAGE_COPY.today },

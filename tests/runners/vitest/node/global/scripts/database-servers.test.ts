@@ -1,6 +1,3 @@
-// The pinned-version check the local database scripts and the test setup
-// make on each connection, which development database a checkout has, and what
-// db:up and setup say when a step fails.
 import { copyFileSync, rmSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import process from "node:process";
@@ -25,7 +22,6 @@ import {
 const DATABASE_UP = join(ROOT, "scripts/db/up.ts");
 
 const STEP_LIMIT_MS = 50;
-// Stands in for npm, docker and mise, and fails at one command.
 const TOOL = `#!/bin/sh
 echo "output of $*"
 [ "$*" != "$FAILING_COMMAND" ]
@@ -96,7 +92,6 @@ describe("a checkout's development database", () => {
     expect(worktreeDatabaseName("/two/Noel-recheer")).not.toBe(name);
   });
 
-  // isLocalDatabaseName also refuses a name that PostgreSQL would cut.
   test.for([
     `/worktrees/${"long-name-".repeat(10)}`,
     "/worktrees/été; drop",
@@ -108,7 +103,6 @@ describe("a checkout's development database", () => {
 
 describe("db:up", () => {
   test("says what to check when a server doesn't start", async () => {
-    // No docker command is on this PATH, so nothing can start.
     const run = await subprocesses().run(
       "env",
       [`PATH=${join(ROOT, "no-such-folder")}`, process.execPath, DATABASE_UP],
@@ -125,13 +119,7 @@ describe("db:up", () => {
   test("says how to run it and exits 2 when it gets an argument", async () => {
     const run = await subprocesses().run(
       process.execPath,
-      [
-        // package.json has no "type", so Node warns when it loads its
-        // scripts.
-        "--disable-warning=MODULE_TYPELESS_PACKAGE_JSON",
-        DATABASE_UP,
-        "extra",
-      ],
+      ["--disable-warning=MODULE_TYPELESS_PACKAGE_JSON", DATABASE_UP, "extra"],
       { allowFailure: true },
     );
 

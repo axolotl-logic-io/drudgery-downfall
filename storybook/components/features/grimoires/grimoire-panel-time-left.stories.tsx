@@ -4,8 +4,6 @@ import { ON_BREAK, stopClock, WORKING } from "#storybook/shared/timer.ts";
 import { withTimer } from "#storybook/shared/with-timer.tsx";
 import { GrimoirePanelTimeLeft } from "@/components/features/grimoires/grimoire-panel-time-left.tsx";
 
-// The time left in the grimoire's running timer, shown in the grimoire
-// panel's header as a link to the Timer tab.
 const meta = preview.meta({
   component: GrimoirePanelTimeLeft,
   beforeEach: stopClock,

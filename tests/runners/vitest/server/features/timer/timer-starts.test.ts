@@ -1,5 +1,3 @@
-// What starting and stopping a timer saves, and changes made at the same time.
-
 import { eq } from "drizzle-orm";
 import { describe, expect, test } from "vitest";
 import { spyOnErrorLog } from "#tests/runners/vitest/server/shared/error-log-test-kit.ts";
@@ -202,7 +200,6 @@ describe("stopping a timer", () => {
     });
   });
 
-  // Two servers' clocks can differ, and a user can stop a timer at once.
   test("keeps a history that can be read when the clock hasn't moved on", async () => {
     const { id } = await testUser();
     await startCurrentTimer(id, FIRST, () => NEXT_MS);

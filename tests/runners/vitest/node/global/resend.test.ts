@@ -1,7 +1,3 @@
-// Sending through Resend, with a stand-in for its HTTP API: a request that
-// takes too long is given up, and counts as one that may work when asked
-// again.
-
 import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
 import { HTTP_STATUS } from "@/constants/shared/http-status.ts";
 import type { EmailMessage } from "@/server/shared/email/email-message.ts";
@@ -15,7 +11,6 @@ const MESSAGE: EmailMessage = {
   idempotencyKey: "sign-in-1",
 };
 
-// How long the platform lets one request run.
 const FUNCTION_LIMIT_MS = 60_000;
 
 const EXPIRED = new DOMException("Deadline expired", "TimeoutError");

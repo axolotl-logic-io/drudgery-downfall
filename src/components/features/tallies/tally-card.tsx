@@ -18,7 +18,6 @@ import type { TallyChanges } from "@/hooks/features/tallies/use-tally-cards.ts";
 import { useFocusReturn } from "@/hooks/shared/use-focus-return.ts";
 import { dayOfMonth, weekdayOf } from "@/util/shared/calendar-days.ts";
 
-// How many heights a day's bar can have, past none.
 const BAR_LEVELS = 8;
 const BAR_HEIGHTS = [
   "h-0",
@@ -32,7 +31,6 @@ const BAR_HEIGHTS = [
   "h-full",
 ];
 
-// What each amount form says. Each is named for the change that it makes.
 const AMOUNT_FORMS: Readonly<
   Record<
     keyof TallyChanges,
@@ -43,8 +41,6 @@ const AMOUNT_FORMS: Readonly<
   setToday: { label: TALLIES_COPY.todayTotal, submit: TALLIES_COPY.save },
 };
 
-// A day's bar height, from 0 to BAR_LEVELS, by its total's size against
-// the largest of the days shown.
 function barLevel(total: string, largest: number): number {
   const size = Math.abs(Number(total));
   if (size === 0 || largest === 0) {
@@ -60,9 +56,6 @@ function signOf(total: string): "negative" | "positive" {
   return "positive";
 }
 
-// A tally's counter card: today's total, a bar for each of its last seven
-// days, its total over every day, Increment, which adds to today's total,
-// and Edit today, which sets it.
 function TallyCard({
   tally,
   today,
@@ -74,7 +67,6 @@ function TallyCard({
   readonly changes: TallyChanges;
   readonly busy: boolean;
 }): JSX.Element {
-  // The form open, with the amount a refused save left in it.
   const [open, setOpen] = useState<
     { readonly form: keyof TallyChanges; readonly amount?: string } | undefined
   >();

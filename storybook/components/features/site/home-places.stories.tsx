@@ -3,7 +3,6 @@ import preview from "#.storybook/preview.tsx";
 import { headerFrame } from "#storybook/shared/header-frame.tsx";
 import { HomePlaces } from "@/components/features/site/home-places.tsx";
 
-// A narrow header, where the links shrink and drop their icons.
 function narrowFrame(Story: ComponentType): JSX.Element {
   return (
     <div className="w-80">
@@ -12,8 +11,6 @@ function narrowFrame(Story: ComponentType): JSX.Element {
   );
 }
 
-// Home's header band: the links to Grimoires, the Timer, and the
-// Badlands, centered.
 const meta = preview.meta({
   component: HomePlaces,
   decorators: [headerFrame],

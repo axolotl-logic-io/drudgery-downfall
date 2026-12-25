@@ -24,7 +24,6 @@ function section(
   );
 }
 
-// A page's pinned cards under their heading.
 const meta = preview.meta({
   component: PinnedSection,
   args: {

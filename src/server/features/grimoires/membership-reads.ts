@@ -1,9 +1,3 @@
-// Grimoire membership as its pages and link pages read it: who a grimoire is
-// open to, and what an acceptance link invites to. A user's own invitations are
-// in pending-invitation-reads.ts. The writes that change them are in
-// src/server/features/grimoires/: invitation-writes.ts,
-// invitation-answer-writes.ts and membership-writes.ts.
-
 import { and, asc, eq, gt, type SQL } from "drizzle-orm";
 import { alias } from "drizzle-orm/pg-core";
 import type {
@@ -35,7 +29,6 @@ import { withAppErrors } from "@/server/shared/errors/to-app-error.ts";
 
 const people = alias(users, "people");
 
-// The grimoire an acceptance link invites to, and the invitee's account.
 const LINK_FIELDS = {
   grimoireId: grimoires.id,
   grimoireName: grimoires.name,
@@ -43,10 +36,8 @@ const LINK_FIELDS = {
   inviteeEmail: users.email,
 } as const;
 
-// What an acceptance link reads as before anyone continues.
 type InvitationLink = Row<typeof LINK_FIELDS> & {
   readonly invitedBy: string;
-  // Whether the invitee's account needs a name to continue.
   readonly needsName: boolean;
 };
 
@@ -62,7 +53,6 @@ const MEMBER_FIELDS = {
   email: people.email,
 } as const;
 
-// An invitee is shown by address only, even when their account has a name.
 const INVITED_FIELDS = {
   id: people.id,
   displayName: people.email,
@@ -78,9 +68,6 @@ function person({ id, name, email }: PeopleRow["owner"]): GrimoirePerson {
   return { id, displayName: displayName(name, email) };
 }
 
-// The owner, members and pending invitees of a query's `grimoires` row as one JSON
-// column. The query must check that the grimoire is open to user, and join its
-// owner as `users`. toGrimoirePeople gives their display names.
 function peopleColumn(user: UserId): SQL<PeopleRow> {
   return readObject({
     owner: readObject(OWNER_FIELDS),
@@ -123,9 +110,6 @@ function toGrimoirePeople({
   };
 }
 
-// The acceptance link holding the token, or undefined if it isn't one the
-// site made, or has expired, been used, replaced or withdrawn. Opening a
-// link reads it only.
 async function readInvitationLink(
   token: string,
   now: Date,

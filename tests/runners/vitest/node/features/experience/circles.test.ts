@@ -6,7 +6,6 @@ import {
   titleOf,
 } from "@/rules/features/experience/experience.ts";
 
-// Where circles start: circle n at 5 · n(n − 1) / 2.
 const STARTS = [
   { circle: 1, start: 0 },
   { circle: 2, start: 5 },
@@ -15,7 +14,6 @@ const STARTS = [
   { circle: 10, start: 225 },
 ];
 
-// The first and last circle each title covers, with the title.
 const TITLES = [
   { first: 1, last: 9, title: "Initiate" },
   { first: 10, last: 19, title: "Apprentice" },

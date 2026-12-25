@@ -21,13 +21,11 @@ import { currentUser } from "@/server/features/accounts/current-user.ts";
 import { SESSION_COOKIE_NAME } from "@/server/features/accounts/session-cookie.ts";
 import { AppError } from "@/util/shared/app-error.ts";
 
-// What altering a signature changes its start to.
 const ALTERED = "AAAAAAAA";
 const MANY_SESSIONS = 6;
 const ANY = /./u;
 const WRITE = /^\s*(?:with|delete|update|insert)\b/iu;
 
-// The token and the signature of a session cookie, as Better Auth joins them.
 function signedParts(
   cookie: { readonly value: string } | undefined,
 ): [string, string] {
@@ -99,8 +97,6 @@ describe("signing out", () => {
     expect(cookies.get(SESSION_COOKIE_NAME)).toBeUndefined();
   });
 
-  // Better Auth signs the cookie's token, so no one can end a session whose
-  // token they only guess or read.
   test.for([
     {
       cookie: "has a token signed for another session",

@@ -15,7 +15,6 @@ import { writePassageContents } from "@/server/features/passages/task-writes.ts"
 import { checkedNumbers, counts, tasksOf } from "./relocation-test-kit.ts";
 import { twoGrimoires } from "./two-grimoires-test-kit.ts";
 
-// A grimoire's Tasks with one task, and Ideas with Pack and then Book.
 async function tasksAndIdeas(): Promise<{
   readonly change: (
     passageId: Passage["id"],

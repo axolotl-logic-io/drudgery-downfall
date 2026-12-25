@@ -20,8 +20,6 @@ import {
 import { pinRows } from "@/util/features/passages/passage-pin-layout.ts";
 import { readPins } from "./passage-pins-test-kit.ts";
 
-// A new grimoire of the owner's, its Tasks and Ideas, and two passages made
-// after them, Quotes and Counts.
 async function grimoireOfFour(owner: User): Promise<{
   readonly grimoire: Grimoire;
   readonly tasks: Passage;
@@ -42,7 +40,6 @@ async function grimoireOfFour(owner: User): Promise<{
   return { grimoire, ...starting, quotes, counts };
 }
 
-// The names of the grimoire's pinned passages, in their pinned order.
 async function pinnedNames(
   user: User,
   grimoire: Grimoire,
@@ -107,7 +104,6 @@ describe("a grimoire's pinned passages", () => {
     const { grimoire, tasks, ideas, quotes, counts } =
       await grimoireOfFour(owner);
     const all = [tasks, ideas, quotes, counts];
-    // Each pin goes after the one before it.
     await pinPassage(owner.id, grimoire.id, ideas.id, true);
     await pinPassage(owner.id, grimoire.id, quotes.id, true);
     await pinPassage(owner.id, grimoire.id, counts.id, true);

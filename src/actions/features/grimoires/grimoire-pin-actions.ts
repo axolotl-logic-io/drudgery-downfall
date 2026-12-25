@@ -21,7 +21,6 @@ const SHOW_ARGUMENTS = z.object({
   passageIds: PASSAGE_ID.array().max(PINNED_PASSAGES_MAX).nullable(),
 });
 
-// Pins, unpins or moves a grimoire on the user's Grimoires page.
 async function changeGrimoirePinAction(change: unknown): Promise<ActionResult> {
   const { data } = CHANGE.safeParse(change);
   if (data === undefined) {

@@ -1,4 +1,3 @@
-// A case-insensitive substring match that treats SQL pattern characters literally.
 import { type SQL, sql } from "drizzle-orm";
 import type { PgColumn } from "drizzle-orm/pg-core";
 

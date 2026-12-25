@@ -25,7 +25,6 @@ interface Destination<Grimoire, Passage> {
   };
 }
 
-// When the grimoire changes, select its first available passage.
 function usePassageDestination<
   Passage extends PassageChoice,
   Grimoire extends GrimoireChoice & { readonly passages: readonly Passage[] },

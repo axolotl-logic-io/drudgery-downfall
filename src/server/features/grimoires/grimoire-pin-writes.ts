@@ -26,7 +26,6 @@ const PIN_FIELDS = {
   row: grimoirePins.row,
 } as const;
 type PinSlot = Row<typeof PIN_FIELDS> & {
-  // Whether the user sees the pin now.
   readonly open: boolean;
 };
 
@@ -36,7 +35,6 @@ interface PinChange {
   readonly row: number | null;
 }
 
-// The pins that a placement moves. Hidden pins keep their slots.
 function changedPins(
   all: readonly PinSlot[],
   { grimoireId, target, edge }: GrimoirePinPlacement,
@@ -53,8 +51,6 @@ function changedPins(
     return [];
   }
 
-  // An edge move creates new row numbers that stay distinct from rows a
-  // hidden pin can bring back.
   let firstRow = 0;
   if (edge !== undefined) {
     for (const pin of all) {
@@ -76,11 +72,6 @@ function changedPins(
   });
 }
 
-// Locks the account and then the grimoires in ids, and runs write. "missing"
-// unless each of ids is Active and open to user. The account's lock makes the
-// changes to a user's pins wait for each other. write checks in a statement of
-// its own that the grimoires are still open to user, because a removal can have
-// held their locks before.
 function changeGrimoirePin(
   user: UserId,
   ids: readonly GrimoireId[],
@@ -134,7 +125,6 @@ function pinGrimoire(
   });
 }
 
-// Without an edge, places the pin before its target, or last if omitted.
 function placeGrimoirePin(
   user: UserId,
   placement: GrimoirePinPlacement,
@@ -185,8 +175,6 @@ function placeGrimoirePin(
   });
 }
 
-// Saves an ordered selection of passages, or follows the grimoire's pins
-// when passed null. A selection containing a missing passage changes nothing.
 function setGrimoirePinPassages(
   user: UserId,
   grimoireId: GrimoireId,

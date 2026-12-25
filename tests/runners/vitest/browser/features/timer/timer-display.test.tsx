@@ -76,7 +76,6 @@ describe("the running timer", () => {
 
       await expect.element(countdown()).toHaveTextContent("09:59");
 
-      // A background tab that reads its clock a little late still hears it.
       returnToTabAt(minutesAfter(FIFTY_TEN, CYCLE) + HALF_MINUTE_MS);
 
       await expect.element(phaseHeading("Work")).toBeVisible();
@@ -85,7 +84,6 @@ describe("the running timer", () => {
         .toStrictEqual(effects("break-begins", "work-begins"));
     });
 
-    // The server's clock sets the start, and the browser's can be behind it.
     test("a timer that starts minutes ahead of the browser's clock shows its first period", async () => {
       await renderTimer(FIFTY_TEN, T - 2 * MS_PER_MINUTE);
 

@@ -1,8 +1,6 @@
 import preview from "#.storybook/preview.tsx";
 import { NotificationTarget } from "@/components/base/notification-target.tsx";
 
-// The spot where a notification shows while a modal makes the rest of the page
-// inert.
 const meta = preview.meta({
   component: NotificationTarget,
 });

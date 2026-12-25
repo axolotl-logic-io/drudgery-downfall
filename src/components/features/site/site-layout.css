@@ -43,8 +43,6 @@
       var(--line-width)
     );
     --trail-heading-leading: 1.15;
-    /* Every header carries the trail band, whose height the page-change band
-       measures once it hydrates. */
     --page-header-height: var(--trail-band-min-height);
     --site-panel-width: 18rem;
     --grimoire-panel-width: 22rem;
@@ -160,19 +158,12 @@
   );
 }
 
-/* Two lines of the page's title at most, in every browser. The title stays
-   a block, not line-clamp's -webkit-box, because Safari draws no
-   ::first-letter in a -webkit-box. The first line also holds the larger
-   initial letter, so it may be up to 1.5em tall. Where the browser clamps a
-   block, as Safari does, the clamp adds an ellipsis. */
 @utility trail-title-clamp {
   -webkit-line-clamp: 2;
   max-block-size: calc(1lh + 1.5em);
   overflow: hidden;
 }
 
-/* A breadcrumb's column: as wide as its name and separator, down to a tap
-   target's width when the trail runs short of room. */
 @utility auto-cols-breadcrumbs {
   grid-auto-columns: minmax(var(--target-size), max-content);
 }

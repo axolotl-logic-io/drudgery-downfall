@@ -1,5 +1,4 @@
 /// <reference types="vite/client" />
-// Guard production push releases, preview isolation and staged release safety.
 import { describe, expect, test } from "vitest";
 import packageJson from "#package.json" with { type: "json" };
 import {
@@ -33,7 +32,6 @@ const release = workflowNamed("release");
 const preview = workflowNamed("preview");
 
 const PUSH_COMMIT = /^\$\{\{ github\.sha \}\}$/u;
-// The keys under the workflow's `on:`.
 function triggers(workflow: YamlMapping): readonly string[] {
   const on = at(workflow, "on");
   if (!isMapping(on)) {
@@ -42,7 +40,6 @@ function triggers(workflow: YamlMapping): readonly string[] {
   return Object.keys(on);
 }
 
-// A step's or job's `timeout-minutes`, or NaN when it has none.
 function minutes(mapping: YamlMapping): number {
   const text = textAt(mapping, "timeout-minutes");
   if (text === "") {
@@ -139,7 +136,6 @@ describe("release configuration", () => {
     });
   });
 
-  // Both jobs hold deployment secrets.
   test.for([
     { workflow: release, job: "release" },
     { workflow: preview, job: "preview" },
@@ -153,7 +149,6 @@ describe("release configuration", () => {
     ]);
   });
 
-  // Without a token, GitHub limits how many tools mise can download.
   test.for([
     { workflow: release, job: "release" },
     { workflow: preview, job: "preview" },
@@ -167,18 +162,13 @@ describe("release configuration", () => {
     );
   });
 
-  // With no npm scripts and no build command, Vercel builds with plain
-  // `next build`, which runs no migrations.
   test("the Vercel build is plain next build", () => {
     expect(packageJson).not.toHaveProperty("scripts");
     expect(vercelJson).not.toHaveProperty("buildCommand");
   });
 });
 
-// The failure report must run however a release stops.
 describe("release failure reports", () => {
-  // A step past its own limit fails while the job still runs, so the
-  // failure report runs too.
   test.for([
     { workflow: release, job: "release" },
     { workflow: preview, job: "preview" },

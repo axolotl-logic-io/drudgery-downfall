@@ -14,9 +14,6 @@ import { SitePanel } from "@/components/features/site/site-panel.tsx";
 import { TrailBand } from "@/components/features/site/trail-band.tsx";
 import { GRIMOIRE_OVERVIEW_COPY } from "@/copy/features/grimoires/grimoire-overview.ts";
 
-// The site header's panel host. HeaderPanelProvider gives a portal target to the
-// header's HeaderPanelControl, and a GrimoireSidePanel portals its trigger
-// into that target.
 const meta = preview.meta({
   component: HeaderPanelProvider,
   parameters: {

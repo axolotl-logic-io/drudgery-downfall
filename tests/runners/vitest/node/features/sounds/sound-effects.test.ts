@@ -1,13 +1,9 @@
-// Which sound a gain in experience plays: a chime by the range the gain
-// falls in, or a swell for a new circle.
 import { describe, expect, test } from "vitest";
 import { experienceSound } from "@/components/features/sounds/sound-effects.ts";
 import { circleStart } from "@/rules/features/experience/experience.ts";
 
-// Experience well inside circle 10, so gains up to 20 stay in it.
 const INSIDE_A_CIRCLE: number = circleStart(10) + 1;
 const NEXT_CIRCLE: number = circleStart(11);
-// The gain that a check-off gives.
 const CHECKED_OFF = 3;
 
 describe("the sound for a gain in experience", () => {

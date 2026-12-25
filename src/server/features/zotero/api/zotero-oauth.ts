@@ -1,7 +1,3 @@
-// Connecting a Zotero account: the OAuth 1.0a flow
-// (https://www.zotero.org/support/dev/web_api/v3/oauth) with its signatures,
-// and the API key it gives.
-
 import { z } from "zod";
 import { MS_PER_SECOND } from "@/constants/shared/time.ts";
 import { SITE_COPY } from "@/copy/shared/site.ts";
@@ -20,9 +16,7 @@ import {
 } from "@/server/shared/env.ts";
 import { systemNow } from "@/util/shared/clock.ts";
 
-// What RFC 3986 reserves beyond encodeURIComponent's escapes.
 const UNRESERVED_EXTRA = /[!'()*]/gu;
-// How many random bytes make an OAuth nonce.
 const NONCE_BYTES = 16;
 const HEX = 16;
 
@@ -40,8 +34,6 @@ const KEY_RESPONSE = z.object({
   // biome-ignore lint/style/useNamingConvention: Zotero names the user's id userID.
   userID: z.union([z.number().int(), z.string().min(1)]),
   username: z.string(),
-  // What the user let the key do in their personal library. An answer without
-  // this part gives no access.
   access: z
     .object({ user: z.object({ library: z.literal(true) }) })
     .optional()
@@ -71,8 +63,7 @@ function nonce(): string {
   return randomText(NONCE_BYTES, "hex");
 }
 
-// OAuth's order for encoded parameters: by name, then by value, comparing
-// their characters' codes, which for encoded text are its bytes.
+// OAuth 1.0a sorts encoded parameters by byte value.
 function byteOrder(
   [firstName, firstValue]: readonly [string, string],
   [secondName, secondValue]: readonly [string, string],
@@ -88,8 +79,6 @@ function byteOrder(
   return 0;
 }
 
-// The Authorization header that signs an OAuth 1.0a POST to url with
-// HMAC-SHA1, carrying params and the token secret's half of the key.
 function signedHeader(
   url: string,
   params: readonly (readonly [string, string])[],
@@ -154,9 +143,6 @@ function tokensOf(
   });
 }
 
-// Starts connecting an account: a temporary token and its secret, and the
-// Zotero page where the user approves reading their personal library. Zotero
-// sends the user back to callback.
 async function startAuthorization(callback: string): Promise<{
   readonly token: string;
   readonly secret: string;
@@ -185,7 +171,6 @@ async function startAuthorization(callback: string): Promise<{
   };
 }
 
-// The API key Zotero issues once the user approved the temporary token.
 async function finishAuthorization({
   token,
   secret,
@@ -207,12 +192,10 @@ async function finishAuthorization({
       secret,
     ),
   );
-  // Zotero's key is the token secret.
+  // Zotero gives the API key as the token secret.
   return tokens.oauthTokenSecret;
 }
 
-// Whom the key belongs to, or "no-library" when it can't read their personal
-// library: Zotero's page lets the user turn that off.
 async function readAccess(
   apiKey: string,
 ): Promise<ZoteroAccess | "no-library"> {
@@ -233,9 +216,6 @@ async function readAccess(
   return { zoteroUserId: String(userId), username };
 }
 
-// Deletes the key at Zotero, as disconnecting does. "not-revoked" when Zotero
-// didn't confirm it, so the key may still work. A key that Zotero refuses or no
-// longer has is revoked already.
 async function deleteKey(apiKey: string): Promise<"revoked" | "not-revoked"> {
   try {
     await send("deleteKey", `${readZoteroOrigins().api}/keys/current`, {

@@ -2,7 +2,6 @@ import preview from "#.storybook/preview.tsx";
 import { Panel } from "@/components/base/panel.tsx";
 import { Stack } from "@/components/base/stack.tsx";
 
-// Parts one under another, with the same space between each.
 const meta = preview.meta({
   component: Stack,
   args: {

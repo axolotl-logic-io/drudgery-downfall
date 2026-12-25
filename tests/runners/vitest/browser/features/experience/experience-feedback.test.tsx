@@ -144,7 +144,6 @@ describe("experience feedback", () => {
     expect(vi.getTimerCount()).toBe(1);
 
     vi.advanceTimersByTime(1);
-    // A wait would move the fake clock on.
     vi.useRealTimers();
 
     await expect.element(status).toBeEmptyDOMElement();

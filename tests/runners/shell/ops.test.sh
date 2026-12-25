@@ -1,18 +1,13 @@
 #!/usr/bin/env bash
-# Contract tests for the ops scripts, against a fake `vercel` that records its
-# arguments and writes a fake environment file. No network or real login.
 set -euo pipefail
 here="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
 # shellcheck source=output-test-kit.sh
 source "$here/output-test-kit.sh"
 scripts="$(cd -- "$here/../../../scripts/ops" && pwd)"
-# The scripts print paths, so no fake secret value may appear in this one.
 work="$(mktemp -d "${TMPDIR:-/tmp}/pb-ops.XXXXXX")"
 work="$(cd -- "$work" && pwd -P)"
 trap 'rm -rf -- "$work"' EXIT
 
-# A disposable checkout: repo/scripts/ops, with a fake vercel on PATH. The
-# scripts run vercel from the checkout's root.
 checkout="$work/repo"
 mkdir -p "$checkout/scripts/ops" "$work/bin"
 cp "$scripts/"*.sh "$checkout/scripts/ops/"
@@ -28,11 +23,9 @@ SH
 chmod +x "$work/bin/vercel"
 export PATH="$work/bin:$PATH" VERCEL_CALLS="$work/calls"
 
-# Linking names the project and team, from the root.
 bash "$checkout/scripts/ops/link.sh" > /dev/null
 contains "$work/calls" "$checkout|link --yes --project drudgery-downfall --scope modest-progress"
 
-# Pulling writes a private file outside the checkout and prints names only.
 : > "$work/calls"
 export DRUDGERY_DOWNFALL_OPS_DIR="$work/ops"
 bash "$checkout/scripts/ops/env.sh" production > "$work/out"
@@ -46,14 +39,12 @@ not_contains "$work/out" "test-session-secret-value"
 [[ "$(stat -c %a "$work/ops" 2>/dev/null || stat -f %Lp "$work/ops")" == 700 ]] ||
   fail "The ops directory must be private"
 
-# Pulling links first when the checkout isn't linked.
 rm -rf "$checkout/.vercel"
 : > "$work/calls"
 bash "$checkout/scripts/ops/env.sh" preview > /dev/null
 contains "$work/calls" "|link --yes"
 contains "$work/calls" "--environment=preview"
 
-# A directory inside the checkout is refused, before any vercel call.
 : > "$work/calls"
 if DRUDGERY_DOWNFALL_OPS_DIR="$work/repo/secrets" bash "$checkout/scripts/ops/env.sh" production > "$work/out" 2>&1; then
   fail "Pulling into the checkout must fail"
@@ -62,7 +53,6 @@ contains "$work/out" "Refusing to pull secrets into the checkout"
 [[ ! -s "$work/calls" ]] || fail "A refused pull must not call vercel"
 [[ ! -e "$work/repo/secrets" ]] || fail "A refused pull must not make its directory"
 
-# So is a directory in any other git checkout, such as a sibling worktree.
 git init -q "$work/sibling"
 if DRUDGERY_DOWNFALL_OPS_DIR="$work/sibling/secrets" bash "$checkout/scripts/ops/env.sh" production > "$work/out" 2>&1; then
   fail "Pulling into another checkout must fail"
@@ -70,8 +60,6 @@ fi
 contains "$work/out" "Refusing to pull secrets into the checkout"
 [[ ! -e "$work/sibling/secrets" ]] || fail "A refused pull must not make its directory"
 
-# An old file is replaced, not written through: a symlink into the checkout
-# keeps its target untouched, and a loose file is never written loose.
 echo "untouched" > "$work/repo/leak.env"
 ln -sf "$work/repo/leak.env" "$work/ops/production.env"
 bash "$checkout/scripts/ops/env.sh" production > /dev/null
@@ -90,7 +78,6 @@ if bash "$checkout/scripts/ops/env.sh" production > /dev/null 2>&1; then
 fi
 [[ "$(cat "$work/calls")" == 600 ]] || fail "The pulled file must be private while vercel writes it"
 
-# An unknown environment is a usage error.
 if bash "$checkout/scripts/ops/env.sh" staging > "$work/out" 2>&1; then
   fail "An unknown environment must fail"
 fi

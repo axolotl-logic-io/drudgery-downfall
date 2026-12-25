@@ -41,7 +41,6 @@ const DENTIST = "Book the dentist";
 const INK = "Order printer ink";
 const ANOTHER_PAGE = "Another page";
 
-// Renewing the passport and booking the dentist are open; the ink is done.
 const TASKS_SHOWN = [PASSPORT, DENTIST, INK].map((text, index) =>
   sampleTask({
     id: sampleTaskId(),
@@ -275,7 +274,6 @@ describe("a passage's page", () => {
     await expect.element(addBox()).toHaveAccessibleDescription(reason);
     await expect.element(addBox()).toBeInvalid();
     await expect.element(addBox()).toHaveValue("Call the bank");
-    // The field alone says it, so it is announced once.
     expect(page.getByText(reason).elements()).toHaveLength(1);
 
     vi.mocked(changeTaskAction).mockResolvedValueOnce(

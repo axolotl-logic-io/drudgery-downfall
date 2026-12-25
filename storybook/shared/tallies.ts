@@ -3,9 +3,6 @@ import { TASK_ID } from "@/domain/features/passages/task.ts";
 import type { Tally } from "@/domain/features/tallies/tally.ts";
 import type { LocalDate } from "@/domain/shared/local-date.ts";
 
-// Shared tally data for the stories of a tally's parts: its card and its
-// preview and amount form.
-
 const TALLY_PASSAGE_ID = PASSAGE_ID.parse(
   "44444444-4444-4444-8444-444444444401",
 );

@@ -6,8 +6,6 @@ import { Button } from "@/components/base/button.tsx";
 import { DialogSurface } from "@/components/base/dialog-surface.tsx";
 import { useDialogPortal } from "@/hooks/shared/use-dialog-portal.ts";
 
-// The dialog wraps focus with preventScroll. Reveal controls inside this panel
-// without moving focus or changing the browser's selection in a field.
 function revealFocusedControl(event: FocusEvent<HTMLDivElement>): void {
   const { target, currentTarget } = event;
   if (target instanceof HTMLElement && currentTarget.contains(target)) {
@@ -19,7 +17,6 @@ function revealFocusedControl(event: FocusEvent<HTMLDivElement>): void {
   }
 }
 
-// An expanded combobox or a populated search handles Escape.
 function willFieldHandleEscape(target: EventTarget | null): boolean {
   return (
     target instanceof HTMLElement &&
@@ -31,10 +28,6 @@ function willFieldHandleEscape(target: EventTarget | null): boolean {
   );
 }
 
-// A modal form with a supplied trigger.
-// Focus stays inside while open and returns to the trigger on close.
-// Without a trigger, callers control open and can place focus using
-// initialFocus and finalFocus.
 function FormDialog({
   title,
   sheet,
@@ -60,7 +53,6 @@ function FormDialog({
   trigger?: ReactElement | undefined;
   open?: boolean | undefined;
   onOpenChange?: ((open: boolean) => void) | undefined;
-  // Runs once the closed dialog is gone from the page.
   onClosed?: (() => void) | undefined;
   initialFocus?:
     | ((popup: HTMLDivElement) => boolean | HTMLElement | null | undefined)

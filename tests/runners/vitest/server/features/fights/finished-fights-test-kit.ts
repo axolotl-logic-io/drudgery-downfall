@@ -1,5 +1,3 @@
-// Two finished fights that nothing has saved, and what their users see of them.
-
 import { eq } from "drizzle-orm";
 import {
   type MissedMorning,
@@ -36,7 +34,6 @@ const MEMBER_FIGHT_DAYS = 30;
 interface FinishedFights extends MissedMorning {
   readonly member: User;
   readonly fight: FightId;
-  // The change that checked Floss off, for an Undo.
   readonly version: number;
 }
 
@@ -54,8 +51,6 @@ function bothOutcomes({
   return Promise.all([outcomeFor(owner), outcomeFor(member)]);
 }
 
-// How many more check-offs have healed a user since their fight, and how many
-// more they made.
 interface CheckOffs {
   readonly healed?: number;
   readonly earned?: number;
@@ -78,8 +73,6 @@ function withCheckOffs(
   };
 }
 
-// The owner's check-off of Floss slew their Glutton just now. Missed tasks
-// defeated the member at a midnight weeks ago, and nothing has saved either.
 async function finishedFights(): Promise<FinishedFights> {
   const setup = await missedMorning();
   const { owner, grimoire, stretch, floss } = setup;

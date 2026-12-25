@@ -3,7 +3,6 @@ import type { User } from "@/domain/features/accounts/user.ts";
 import type { PassagePin } from "@/domain/features/passages/passage-pin-layout.ts";
 import type { GrimoireId } from "@/domain/shared/ids.ts";
 
-// The grimoire's pins, as its Overview reads them for user.
 async function readPins(
   user: User,
   grimoireId: GrimoireId,

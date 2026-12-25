@@ -1,13 +1,3 @@
-// What a grimoire's folio reads, as one field of a query on `grimoires`.
-//
-// Select folioColumn(user) from `grimoires` joined to the grimoire's owner as
-// `users`, under a where clause with grimoireOpenTo(user), and pass each row's
-// value to toFolio in folio-reads.ts. The select can read one grimoire or many.
-// To read the folios of some of a statement's grimoires, read them in a part of
-// their own, as grimoire-index-reads.ts does, rather than in a case: Postgres
-// plans for the work of a case on every row. A task's check-off depends on the
-// grimoire's date, so keep the read until the grimoire's next midnight.
-
 import { and, eq, isNull, type SQL, sql } from "drizzle-orm";
 import type { Task } from "@/domain/features/passages/task.ts";
 import type { Tally } from "@/domain/features/tallies/tally.ts";
@@ -55,7 +45,6 @@ const FOLIO_REFERENCE_FIELDS = {
   passageId: zoteroReferences.passageId,
 } as const;
 
-// What the passages hold, each kind of content apart, and the grimoire's date.
 interface FolioRow {
   readonly today: LocalDate;
   readonly passages: readonly Row<typeof FOLIO_PASSAGE_FIELDS>[];
@@ -75,7 +64,6 @@ function passagesColumn(user: UserId): SQL<FolioRow["passages"]> {
   );
 }
 
-// Each task is checked off or not on today, the grimoire's date.
 function tasksColumn(user: UserId, today: SQL<string>): SQL<FolioRow["tasks"]> {
   return readRows(
     {
@@ -122,8 +110,6 @@ function referencesColumn(user: UserId): SQL<FolioRow["references"]> {
   );
 }
 
-// The folio of a query's `grimoires` row, as the comment at the top of this file
-// explains.
 function folioColumn(user: UserId): SQL<FolioRow> {
   const today = dateInTimeZone(databaseInstant(), sql`${users.timeZone}`);
   return readObject({

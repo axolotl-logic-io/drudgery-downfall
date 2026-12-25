@@ -1,5 +1,3 @@
-// The parts of what Home reads, for a test to check what a write saved as its
-// user sees it.
 import type { HomePin } from "@/domain/features/home/home-pins.ts";
 import type { InboxTask } from "@/domain/features/inbox/inbox-task.ts";
 import type { StreakGrimoire } from "@/domain/features/streaks/streak-grimoire.ts";
@@ -12,7 +10,6 @@ async function readHomePins(user: UserId): Promise<readonly HomePin[]> {
   return (await readHome(user)).pins;
 }
 
-// The streaks at an instant, now unless given.
 async function readStreakGrimoires(
   user: UserId,
   at?: Date,
@@ -20,8 +17,6 @@ async function readStreakGrimoires(
   return (await readHome(user, at)).streaks;
 }
 
-// The user's unfinished tasks, each snoozed or not, at an instant, now
-// unless given.
 async function readInbox(
   user: UserId,
   at?: Date,

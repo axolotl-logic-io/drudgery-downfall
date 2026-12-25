@@ -1,5 +1,3 @@
-// The rows of an essay's outline as nodes, and where paragraphs sit among
-// them.
 import {
   CONTENT,
   type NodeContent,
@@ -20,7 +18,6 @@ import {
   outlineChildren,
 } from "@/util/features/essays/outline.ts";
 
-// The fields of a node that make it an outline node.
 const NODE_FIELDS = {
   id: outlineNodes.id,
   parentId: outlineNodes.parentId,
@@ -29,13 +26,11 @@ const NODE_FIELDS = {
   content: outlineNodes.content,
 } as const;
 
-// A node as the essay's pages read it, which show none that are removed.
 const SHOWN_NODE_FIELDS = {
   ...NODE_FIELDS,
   version: outlineNodes.version,
 } as const;
 
-// A node as a change to the essay reads it.
 const STORED_NODE_FIELDS = {
   ...SHOWN_NODE_FIELDS,
   position: outlineNodes.position,
@@ -45,7 +40,6 @@ const STORED_NODE_FIELDS = {
 } as const;
 
 type NodeRow = Row<typeof NODE_FIELDS>;
-// The row with its kind, name and content as the outline has them.
 type NodeOf<T extends NodeRow> = NodeContent &
   Omit<T, "kind" | "name" | "content">;
 type ShownNode = NodeOf<Row<typeof SHOWN_NODE_FIELDS>>;
@@ -59,7 +53,6 @@ function outlineNode<T extends NodeRow>({
   content,
   ...rest
 }: T): NodeOf<T> {
-  // Existing rows store sections under the original kind.
   const kind: NodeContent["kind"] =
     storedKind === "topic" ? "section" : storedKind;
   return { ...rest, ...CONTENT.parse({ kind, name, content }) };
@@ -90,13 +83,10 @@ function paragraphView(
 
 interface Insertion {
   readonly parentId: NodeId | null;
-  // The child of the parent that the new node follows, unless it goes last.
   readonly after: NodeId | undefined;
-  // Where the new node goes in essay order.
   readonly index: number;
 }
 
-// undefined when the outline doesn't have the place.
 function insertion(
   visible: readonly OutlineNode[],
   place: NodePlace,

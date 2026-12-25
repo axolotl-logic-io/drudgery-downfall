@@ -1,5 +1,3 @@
-// A new grimoire with empty Tasks and Ideas passages, Tasks pinned.
-
 import type { Grimoire } from "@/domain/features/grimoires/grimoire.ts";
 import type { GrimoireName } from "@/domain/features/grimoires/grimoire-name.ts";
 import type { UserId } from "@/domain/shared/ids.ts";

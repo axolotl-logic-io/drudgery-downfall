@@ -11,7 +11,6 @@ import { PASSAGES_COPY } from "@/copy/features/passages/passages.ts";
 
 const TASK_COUNT = 3;
 
-// The grimoire a passage is in, which its settings can change.
 const meta = preview.meta({
   component: PassageMoveField,
   args: {

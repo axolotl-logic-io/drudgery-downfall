@@ -1,6 +1,3 @@
-// A paragraph's save or move that can't go through: the editor says why, and
-// the text that the user is writing stays in the field.
-
 import { redirect } from "next/navigation";
 import type { JSX } from "react";
 import { describe, expect, test, vi } from "vitest";

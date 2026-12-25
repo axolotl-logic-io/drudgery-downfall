@@ -55,7 +55,6 @@ function members(viewer = OWNER.id): JSX.Element {
   );
 }
 
-// Leaves the grimoire, until Next opens another page.
 async function leaveGrimoire(): Promise<void> {
   remove.mockImplementationOnce(() =>
     redirect(GRIMOIRES_PATH, RedirectType.replace),
@@ -152,7 +151,6 @@ describe("grimoire members", () => {
       expect(remove).not.toHaveBeenCalled();
     });
 
-    // The invitee may have joined since the page was drawn.
     test.for([
       {
         removed: "invitation" as const,

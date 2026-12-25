@@ -1,6 +1,3 @@
-// What the Grimoires page shows without a search, in one statement: each
-// grimoire open to the user, their pins with each pinned grimoire's folio, and
-// their invitations.
 import { and, desc, eq, isNotNull, not, type SQL, sql } from "drizzle-orm";
 import { alias, QueryBuilder } from "drizzle-orm/pg-core";
 import { DEFAULT_TIME_ZONE } from "@/constants/features/accounts/accounts.ts";
@@ -51,7 +48,6 @@ import { users } from "@/server/shared/db/tables/users.ts";
 import { withAppErrors } from "@/server/shared/errors/to-app-error.ts";
 
 interface IndexRow {
-  // Null in the only row of a user with no open grimoire.
   readonly grimoire:
     | (Parameters<typeof toGrimoire>[1] & {
         readonly lastActive: Date;
@@ -67,7 +63,6 @@ interface IndexRow {
     readonly folio: FolioRow;
   } | null;
   readonly timeZone: string;
-  // The user's invitations, in the first row only.
   readonly pending: PendingRows | null;
 }
 
@@ -77,17 +72,12 @@ interface PinnedGrimoire {
 }
 
 interface GrimoireIndex {
-  // Every grimoire open to the user, newest activity first.
   readonly entries: readonly GrimoireEntry[];
-  // The user's time zone, for dates that are theirs rather than a grimoire's.
   readonly timeZone: string;
-  // The user's pins of grimoires that aren't deleted, in order.
   readonly pinned: readonly PinnedGrimoire[];
-  // The grimoires the user is invited to, newest invitation first.
   readonly pending: readonly PendingGrimoire[];
 }
 
-// The tasks not checked off on the grimoire's date.
 function countOpenTasks(user: UserId): SQL<number> {
   const today = dateInTimeZone(databaseInstant(), sql`${users.timeZone}`);
   const open = getDb()
@@ -114,7 +104,6 @@ function countPassages(user: UserId): SQL<number> {
   return sql`(${count})`.mapWith(Number);
 }
 
-// A pin's own choice of passages, without those that have left the grimoire.
 const SHOWN_PASSAGE_IDS: SQL<PassageId[] | null> = readWhen(
   isNotNull(grimoirePins.shownPassageIds),
   sql<PassageId[]>`to_json(array(${new QueryBuilder()
@@ -129,9 +118,6 @@ const SHOWN_PASSAGE_IDS: SQL<PassageId[] | null> = readWhen(
     .getSQL()}))`,
 );
 
-// The rows start from the reader, so a user with no open grimoire still gets
-// one row, with their invitations. Deleted grimoires keep their saved pins and
-// reappear if restored.
 async function readIndexRows(user: UserId): Promise<IndexRow[]> {
   const db = getDb();
   const readers = alias(users, "readers");
@@ -240,7 +226,6 @@ async function readGrimoireIndex(user: UserId): Promise<GrimoireIndex> {
         .toSorted((left, right) => left.position - right.position)
         .map(({ pinned }) => pinned),
       pending,
-      // Every row has it.
       timeZone: rows[0]?.timeZone ?? DEFAULT_TIME_ZONE,
     };
   });

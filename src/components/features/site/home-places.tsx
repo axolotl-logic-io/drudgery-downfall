@@ -10,7 +10,6 @@ import { HOME_COPY } from "@/copy/features/home/home.ts";
 import { TIMER_COPY } from "@/copy/features/timer/timer.ts";
 import { SITE_PANEL_COPY } from "@/copy/shared/site.ts";
 
-// The places Home links to, in order.
 const PLACES: readonly {
   readonly href: Route;
   readonly icon: "compass" | "hourglass" | "swords";
@@ -21,10 +20,6 @@ const PLACES: readonly {
   { href: BADLANDS_PATH, icon: "swords", label: FIGHTS_COPY.badlands },
 ];
 
-// Home's header band: links to Grimoires, Timer and Badlands, centered
-// between the panel tabs, in place of a trail. Home's heading is for
-// assistive technology only; page-error.tsx finds it by data-trail-heading.
-// In a narrow band the links shrink, then drop their icons.
 function HomePlaces(): JSX.Element {
   return (
     <div className="ms-trail-start me-(--trail-end) flex min-w-0 flex-1 items-center max-trail-compact:ms-trail-compact-inset motion-safe:trail-shell-slide:transition-trail-panels lg:trail-site-docked:ms-trail-docked-start">

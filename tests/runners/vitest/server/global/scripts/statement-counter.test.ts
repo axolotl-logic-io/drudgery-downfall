@@ -1,5 +1,3 @@
-// The Playwright site's statement counter, over HTTP and against the test
-// database.
 import { AsyncLocalStorage } from "node:async_hooks";
 import {
   createServer,
@@ -28,7 +26,6 @@ import { listenForTests } from "#scripts/test-env/test-http.mts";
 import { SECONDS_PER_DAY } from "@/constants/shared/time.ts";
 import { readDatabaseUrl } from "@/server/shared/env.ts";
 
-// Outside its server, Next's own storage throws.
 vi.mock(
   import("next/dist/server/app-render/work-unit-async-storage.external.js"),
   async (importOriginal) => ({
@@ -40,7 +37,6 @@ vi.mock(
 const CACHE_BYTES = 10_000;
 const REQUESTS_AT_ONCE = 8;
 
-// One client, so every request waits for another's.
 const pool = new pg.Pool({
   connectionString: readDatabaseUrl(),
   allowExitOnIdle: true,
@@ -74,7 +70,6 @@ async function actThenRender(request: IncomingMessage): Promise<void> {
   await workUnitAsyncStorage.run(store, () => writeInTransaction("action"));
   store.phase = "render";
   await workUnitAsyncStorage.run(store, () => pool.query("select 'page'"));
-  // Next leaves its records to log an error. The site must still answer.
   await workUnitAsyncStorage.exit(() => pool.query("select 'log'"));
 }
 

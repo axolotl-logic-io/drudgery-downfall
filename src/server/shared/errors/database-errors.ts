@@ -1,8 +1,4 @@
-// What the errors of a query to PostgreSQL look like: drizzle's
-// DrizzleQueryError around a native PostgreSQL error, which carries
-// PostgreSQL's fields, or around the connection failure that stopped the
-// driver. This module knows their cases and which fields are safe to log:
-// not PostgreSQL's detail, which can hold a row's values.
+// Never log PostgreSQL's detail, which can hold a row's values.
 
 import { DrizzleQueryError } from "drizzle-orm";
 import { z } from "zod";
@@ -13,12 +9,8 @@ type DatabaseErrorCase = Extract<
   "database-unreachable" | "database-query-failed"
 >;
 
-// A text field of PostgreSQL's error, which the driver leaves undefined when
-// PostgreSQL didn't send it.
 const POSTGRES_FIELD = z.string().optional().catch(undefined);
 
-// The fields of a native PostgreSQL error, checked by shape so that no
-// driver class needs loading to recognize one.
 const POSTGRES_ERROR = z.object({
   name: z.literal("error"),
   message: z.string(),
@@ -30,17 +22,11 @@ const POSTGRES_ERROR = z.object({
   constraint: POSTGRES_FIELD,
 });
 
-// PostgreSQL ends a transaction with one of these when it conflicts with
-// another, and expects it to run again.
 const SERIALIZATION_FAILURE = "40001";
 const DEADLOCK_DETECTED = "40P01";
 const UNIQUE_VIOLATION = "23505";
 
-// SQLSTATE classes 08 connection exception, 28 invalid authorization,
-// 53 insufficient resources and 57P operator intervention (shutdown).
 const UNREACHABLE_SQLSTATE = /^(?:08|28|53|57P)/u;
-// A failure to get a connection from the pool, as a transaction does before
-// its first query: Node's, or the driver's own, which has no code.
 const CONNECTION_FAILURE = z.union([
   z.object({
     code: z.enum([
@@ -60,8 +46,6 @@ const CONNECTION_FAILURE = z.union([
   }),
 ]);
 
-// PostgreSQL's own error, under the query error Drizzle wraps it in, or
-// undefined for any other error.
 function postgresError(
   error: unknown,
 ): z.infer<typeof POSTGRES_ERROR> | undefined {
@@ -70,16 +54,11 @@ function postgresError(
   ).data;
 }
 
-// Whether PostgreSQL ended the transaction for a conflict with another one, so
-// that running it again can succeed.
 function isTransactionConflict(error: unknown): boolean {
   const code = postgresError(error)?.code;
   return code === SERIALIZATION_FAILURE || code === DEADLOCK_DETECTED;
 }
 
-// The case of a failed database query, or undefined if error didn't come
-// from one. A query that failed without an answer from PostgreSQL lost its
-// connection.
 function databaseErrorCase(error: unknown): DatabaseErrorCase | undefined {
   if (error instanceof DrizzleQueryError) {
     return databaseErrorCase(error.cause) ?? "database-unreachable";
@@ -97,8 +76,6 @@ function databaseErrorCase(error: unknown): DatabaseErrorCase | undefined {
   return "database-query-failed";
 }
 
-// PostgreSQL's fields worth logging beside an error's name, message and code.
-// Each is undefined on any other error.
 function postgresDetails(
   error: Error,
 ): Readonly<

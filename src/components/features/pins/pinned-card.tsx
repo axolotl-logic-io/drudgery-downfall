@@ -72,7 +72,6 @@ function PinnedCard<Id extends string>({
   ref,
   children,
 }: Omit<FolioPinProps<Id>, "pinned"> & {
-  // The name links to href, when the card's subject has a page of its own.
   readonly href?: Route | undefined;
   readonly as: "h3" | "h4";
   readonly leading: ReactNode;

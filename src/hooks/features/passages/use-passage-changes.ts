@@ -17,19 +17,13 @@ import {
 } from "@/hooks/features/grimoires/use-grimoire-action.ts";
 import { useNotification } from "@/hooks/shared/use-notification.ts";
 
-// What a change shows the moment it runs: its change to the page, and the
-// status that says what it saved.
 interface ChangeShown {
   readonly show?: () => void;
   readonly status?: string | undefined;
-  // The submitting form shows its own pending status and refusal.
   readonly formProblem?: ((problem: string) => void) | undefined;
 }
 
-// Changes to the grimoire's tasks, with feedback and the available Undo.
 interface PassageChanges {
-  // Runs a change, showing shown's change to the page at once, and its status
-  // once the change is saved.
   readonly runOn: (
     passageId: Passage["id"],
     change: TaskChange,
@@ -43,12 +37,9 @@ interface PassageChangeAction extends Omit<PassageChanges, "runOn"> {
     request: PassageChangeRequest,
     outcome?: Outcome,
   ) => Promise<boolean>;
-  // Shows what an action saved, with Undo when it can be reversed.
   readonly report: (feedback: Feedback<SavedPassageChange>) => void;
 }
 
-// A task change's action, with its report, which any other action that
-// saves a task change can use too.
 function usePassageChangeAction(): PassageChangeAction {
   const show = useNotification();
   const { run: save, busy } = useGrimoireAction(

@@ -1,6 +1,3 @@
-// The parts of what the Grimoires page reads: which grimoires someone
-// has, has pinned or is invited to.
-
 import type { Grimoire } from "@/domain/features/grimoires/grimoire.ts";
 import type { GrimoireEntry } from "@/domain/features/grimoires/grimoire-entry.ts";
 import type { GrimoirePin } from "@/domain/features/grimoires/grimoire-pin.ts";
@@ -24,7 +21,6 @@ async function listPendingGrimoires(
   return (await readGrimoireIndex(user)).pending;
 }
 
-// The user's own grimoires and those they are a member of, newest first.
 async function listGrimoires(user: UserId): Promise<Grimoire[]> {
   const entries = await readGrimoireEntries(user);
   return entries

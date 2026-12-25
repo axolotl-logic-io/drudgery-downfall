@@ -32,7 +32,6 @@ import {
 
 const NO_TILES: readonly ReorderTile[] = [];
 
-// Only items displayed in a flat list participate in keyboard ordering.
 function itemIds(list: HTMLUListElement | null): string[] {
   return Array.from(list?.children ?? [], (row) =>
     row.getAttribute("data-reorder-item"),
@@ -50,13 +49,10 @@ function ReorderableList({
   zone,
   tree,
 }: {
-  // For a caller that moves focus to a row's handle itself.
   readonly ref?: RefObject<HTMLUListElement | null>;
   readonly children: ReactNode;
   readonly label: string;
   readonly className: string;
-  // Joins the ReorderGroup around the list, if any, so its rows can be
-  // dragged to the group's other lists, and theirs to it.
   readonly zone?: ReorderZone | undefined;
   readonly layout?: "rows" | "cards" | "tiles";
   readonly tiles?: readonly ReorderTile[];
@@ -82,7 +78,6 @@ function ReorderableList({
   const [drag, setDrag] = useState<Drag | undefined>(undefined);
   const [selected, setSelected] = useState<string | undefined>(undefined);
   const [announcement, setAnnouncement] = useState("");
-  // Pointer-up can arrive before React renders the destination.
   const activeRef = useRef<Drag | undefined>(undefined);
   const focusRef = useReorderFocus(listRef, zone);
   const group = useReorderGroup();
@@ -141,8 +136,6 @@ function ReorderableList({
       );
     }
   }
-  // Where a row of this list dragged to point would land in another list of
-  // its group, which that list shows; nothing over this list or none.
   function crossing(id: string, point: Point): Crossing | undefined {
     if (zoneKey === undefined || layout === "tiles") {
       return undefined;
@@ -215,7 +208,6 @@ function ReorderableList({
     }
   }
 
-  // A row of another list in the group, dragged over this one.
   const shown =
     zoneKey !== undefined && group?.over?.zone === zoneKey
       ? { id: group.over.dragged, destination: group.over.drop }

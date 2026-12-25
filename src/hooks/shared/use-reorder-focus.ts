@@ -6,7 +6,6 @@ import {
   useReorderGroup,
 } from "@/hooks/shared/use-reorder-group.ts";
 
-// The handle that reorders a row, unless it is disabled or not in the list.
 function reorderHandle(
   list: HTMLUListElement | null,
   item: string,
@@ -20,9 +19,6 @@ function reorderHandle(
   );
 }
 
-// Joins the list to the ReorderGroup around it as zone, if it has one, and
-// gives a moved row's handle focus once the row is in its new place. The
-// caller puts the id of a row moved within the list in the ref returned.
 function useReorderFocus(
   listRef: RefObject<HTMLUListElement | null>,
   zone: ReorderZone | undefined,
@@ -51,8 +47,6 @@ function useReorderFocus(
       }
       return;
     }
-    // A row moved in from another list takes focus once it is here, unless
-    // the user has moved focus on since it left.
     if (zoneKey === undefined) {
       return;
     }

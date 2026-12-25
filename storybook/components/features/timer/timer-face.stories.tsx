@@ -8,7 +8,6 @@ const BREAK_LEFT_MINUTES = 3;
 const PHASE_DONE = 0.4;
 const SPRINT_WORDS = 320;
 
-// The timer's face on its own.
 const meta = preview.meta({
   component: TimerFace,
   parameters: {

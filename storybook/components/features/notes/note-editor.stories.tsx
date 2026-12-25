@@ -37,7 +37,6 @@ export const SaveFails = meta.story({
   },
 });
 
-// Another member saved the note first: their text, and Save anyway.
 export const Changed = meta.story({
   args: {
     onSave: fn(async () => ({

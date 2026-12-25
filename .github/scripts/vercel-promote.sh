@@ -1,19 +1,6 @@
 #!/usr/bin/env bash
-# Make a deployment the project's production deployment through Vercel's REST
-# API:
-#
-#   .github/scripts/vercel-promote.sh <deployment id>
-#
-# Exits 0 once Vercel accepts the promotion (any 2xx; Vercel documents 201 and
-# 202). Otherwise prints the HTTP status and Vercel's answer to stderr and
-# exits non-zero. Vercel may finish the promotion after it answers, so the
-# caller checks the production domain with vercel-deployment.sh. Needs
-# VERCEL_TOKEN, VERCEL_ORG_ID (the team) and VERCEL_PROJECT_ID.
-#
-# The release workflow uses this rather than `vercel promote`, which first looks
-# up the token's user (GET /v2/user) and fails with "User not found" for the
-# workflows' token. Try the command again when the CLI no longer makes that
-# request for a token.
+# `vercel promote` fails with "User not found" for the workflows' token, so this
+# uses the REST API.
 set -euo pipefail
 
 id="${1:?usage: vercel-promote.sh <deployment id>}"
@@ -24,8 +11,6 @@ id="${1:?usage: vercel-promote.sh <deployment id>}"
 answer="$(mktemp)"
 trap 'rm -f "$answer"' EXIT
 
-# The time limits keep a stalled connection from using up the workflow step:
-# without them, curl waits as long as the connection stays open.
 curl_status=0
 http_status="$(curl --silent --show-error --retry 3 --retry-max-time 60 \
   --connect-timeout 5 --max-time 20 --request POST \

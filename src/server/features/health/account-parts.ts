@@ -1,5 +1,3 @@
-// The parts that the replay's columns read from
-// (src/server/features/health/activity-replay.ts).
 import { eq, type SQL, sql, type WithSubquery } from "drizzle-orm";
 import type { UserId } from "@/domain/shared/ids.ts";
 import {
@@ -14,15 +12,12 @@ import {
 import { users } from "@/server/shared/db/tables/users.ts";
 
 interface ReplayMoment {
-  // The instant to replay to, the database's clock unless given.
   readonly clock?: SQL;
-  // Whether to hold the account until the transaction ends.
   readonly isLocked?: boolean;
 }
 
 const ACCOUNT_FIELDS = {
   timeZone: users.timeZone,
-  // JavaScript dates hold milliseconds, so the time is cut to those.
   since: sql`date_trunc('milliseconds', ${users.healthSince})`.mapWith(
     users.healthSince,
   ),
@@ -35,16 +30,12 @@ const ACCOUNT: StatementPart<typeof ACCOUNT_FIELDS> = statementPart(
 
 const ME_FIELDS = {
   now: CLOCK.columns.now,
-  // When the user's health began.
   since: ACCOUNT.columns.since,
   timeZone: ACCOUNT.columns.timeZone,
 } as const;
 
-// The user at the replay's moment, always one row.
 const ME: StatementPart<typeof ME_FIELDS> = statementPart("me", ME_FIELDS);
 
-// The clock, the account, ME, and OPEN_GRIMOIRES
-// (src/server/shared/db/open-grimoires.ts), in the order they read each other.
 function accountParts(
   user: UserId,
   { clock: instant, isLocked = false }: ReplayMoment,

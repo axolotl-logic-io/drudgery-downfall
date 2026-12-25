@@ -6,7 +6,6 @@ const LISTEN_TIMEOUT_MS = 5000;
 const TEST_RUN_HEADER = "x-drudgery-downfall-test-run";
 const LOOPBACK = "127.0.0.1";
 
-// Listen on a port assigned by the OS. The caller owns the listening server.
 async function listenForTests(server: Server): Promise<string> {
   try {
     const listening = once(server, "listening", {
@@ -25,8 +24,6 @@ async function listenForTests(server: Server): Promise<string> {
   }
 }
 
-// A private URL prefix for HTTP fakes, carried in the URL passed to their
-// clients. Only requests with the prefix get a route in the fake.
 function testRequestPath(): {
   readonly prefix: string;
   readonly route: (request: IncomingMessage, origin: string) => URL | undefined;

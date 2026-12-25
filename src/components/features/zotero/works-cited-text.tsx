@@ -1,8 +1,6 @@
 import type { JSX } from "react";
 import type { WorksCitedEntry } from "@/domain/features/zotero/zotero.ts";
 
-// A Works Cited entry as MLA sets it: its titles in italics, wrapping
-// anywhere a long address needs to.
 function WorksCitedText({
   entry,
   hanging = true,

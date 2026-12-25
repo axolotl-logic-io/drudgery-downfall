@@ -31,10 +31,8 @@ const COPY = ZOTERO_COPY.list;
 const GRIMOIRE_ID = sampleGrimoireId();
 const PASSAGE = samplePassageId();
 const AUSTEN_SECOND = /Brontë.*Austen.*Carroll/su;
-// The bury tests' passage with Brontë buried.
 const AUSTEN_THEN_CARROLL = /Austen.*Carroll/su;
 const BRONTE_TEXT = /Brontë/u;
-// The filter tests' unchecked references, in order.
 const UNCHECKED = /Carroll.*Dickens/su;
 
 const AUSTEN = reference("Austen, Jane", "Emma", { checked: true });
@@ -42,7 +40,6 @@ const BALDWIN = reference("Baldwin, James", "Giovanni's Room", {
   checked: true,
 });
 
-// The reorder and bury tests' references, none of them checked.
 const UNCHECKED_AUSTEN = reference("Austen, Jane", "Emma");
 const BRONTE = reference("Brontë, Charlotte", "Jane Eyre");
 const CARROLL = reference("Carroll, Lewis", "Alice's Adventures in Wonderland");
@@ -104,7 +101,6 @@ describe("the page of a Zotero List passage", () => {
 
       await userEvent.fill(page.getByRole("searchbox"), "Beloved");
 
-      // A live region, so a screen reader hears that nothing matches.
       const noMatch = page
         .getByRole("status")
         .filter({ hasText: "No references match “Beloved”." });

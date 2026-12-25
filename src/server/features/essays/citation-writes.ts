@@ -15,7 +15,6 @@ import {
   markerId,
 } from "@/util/features/essays/citation-marker.ts";
 
-// A paragraph about to be saved.
 interface ParagraphDraft {
   readonly id: NodeId;
   readonly content: string;
@@ -23,13 +22,10 @@ interface ParagraphDraft {
 
 interface ArrangedCitations {
   readonly drafts: readonly ParagraphDraft[];
-  // Every citation the drafts carry, and those that are new or changed.
   readonly citations: readonly StoredCitation[];
   readonly changed: readonly StoredCitation[];
 }
 
-// The texts without the markers that have no citation to keep or copy, and
-// without a text that held nothing else.
 function withoutLostMarkers(
   { citations }: LockedEssay,
   texts: readonly string[],
@@ -52,10 +48,6 @@ function withoutLostMarkers(
     .filter(Boolean);
 }
 
-// Gives each marker in drafts its own citation, without writing any. A
-// citation moves with its marker out of the paragraphs in sources; a marker
-// that repeats one, or that another paragraph holds, gets a copy. undefined
-// when a picked reference can't be cited.
 function arrangeCitations(
   { citations: stored, references }: LockedEssay,
   drafts: readonly ParagraphDraft[],
@@ -99,8 +91,6 @@ function arrangeCitations(
     if (change !== undefined) {
       ({ ownText } = change);
     }
-    // A stale draft can still carry a citation split into another paragraph
-    // by the winning save. Keep that paragraph's citation in place.
     let id: string = crypto.randomUUID();
     if (kept !== undefined && sources.has(kept.nodeId) && !used.has(key)) {
       ({ id } = kept);
@@ -126,8 +116,6 @@ function arrangeCitations(
   };
 }
 
-// The query that adds new citations and updates moved or edited ones, if
-// there are any.
 function citationWrites(
   tx: Transaction,
   citations: readonly StoredCitation[],

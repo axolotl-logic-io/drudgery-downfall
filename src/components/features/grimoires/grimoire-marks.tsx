@@ -5,8 +5,6 @@ import { GRIMOIRE_STATUS_COPY } from "@/copy/features/grimoires/grimoire-status.
 import { GRIMOIRES_PAGE_COPY } from "@/copy/features/grimoires/grimoires-page.ts";
 import type { Grimoire } from "@/domain/features/grimoires/grimoire.ts";
 
-// A grimoire's marks beside its name: who it's shared with, whether it
-// rests, and whether it was deleted.
 function GrimoireMarks({
   grimoire,
   resting = false,

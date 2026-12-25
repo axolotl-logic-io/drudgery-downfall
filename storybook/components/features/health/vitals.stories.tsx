@@ -17,7 +17,6 @@ const EXPERIENCED = experienceOf(
   0,
 );
 
-// The user's health and experience as two bars with their values.
 const meta = preview.meta({
   component: Vitals,
   args: { health: MAX_HEALTH, experience: EXPERIENCED },

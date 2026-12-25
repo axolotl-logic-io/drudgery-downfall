@@ -1,6 +1,3 @@
-// Counts the database statements of each labelled request to the site
-// that Playwright tests (statement-report.mts). Only that site loads this file.
-
 // Next's storage modules need the globals that this one sets.
 import "next/dist/server/node-environment-baseline.js";
 import { AsyncLocalStorage } from "node:async_hooks";
@@ -29,12 +26,9 @@ interface CountedRequest extends RequestStatements {
   readonly finished: Promise<void>;
   readonly startedAt: number;
   readonly hasEmptyCache: boolean;
-  // Next's own record of the request, which says whether the action or the
-  // page is running.
   store?: RequestStore;
 }
 
-// What every transaction sends around its own statements.
 const TRANSACTION_EDGE = /^\s*(?:begin|commit|set local)\b/iu;
 
 const currentRequest = new AsyncLocalStorage<CountedRequest>();
@@ -57,8 +51,6 @@ function count(request: CountedRequest | undefined, query: unknown): void {
   }
 }
 
-// Counts a checked-out client's statements for the request that asked for
-// it, until the client returns to the pool.
 function countClient(client: pg.PoolClient, request: CountedRequest): void {
   const { query, release } = client;
   Object.assign(client, {
@@ -73,8 +65,8 @@ function countClient(client: pg.PoolClient, request: CountedRequest): void {
   });
 }
 
-// Counts at the pool rather than at its clients. When the pool is full, a
-// client's callback can run in the context of the request that released it.
+// When the pool is full, a client's callback can run in the context of the
+// request that released it, so this counts at the pool.
 function countPoolStatements(): void {
   const { query } = pg.Pool.prototype;
   const connect: (this: pg.Pool, ...args: unknown[]) => Promise<pg.PoolClient> =
@@ -86,7 +78,6 @@ function countPoolStatements(): void {
     },
     connect(this: pg.Pool, ...args: unknown[]): unknown {
       const request = currentRequest.getStore();
-      // The pool passes a callback when it connects for its own query.
       if (request === undefined || args.length > 0) {
         return connect.apply(this, args);
       }
@@ -98,12 +89,9 @@ function countPoolStatements(): void {
   });
 }
 
-// Next enters its record of the request before the action and before the
-// page. Cached reads enter records of their own, which don't name it.
 function watchRequestStores(): void {
   const { run } = workUnitAsyncStorage;
   Object.assign(workUnitAsyncStorage, {
-    // Leaving every record, as Next does to log, enters undefined.
     run(store: WorkUnitStore | undefined, ...rest: unknown[]): unknown {
       const request = currentRequest.getStore();
       if (request !== undefined && store?.type === "request") {
@@ -114,8 +102,6 @@ function watchRequestStores(): void {
   });
 }
 
-// Hides what earlier requests kept from a request that asks for an empty
-// cache. It still shares its own reads between its components.
 function hideKeptReads(): void {
   const cache = getCacheHandler("default");
   if (cache === undefined) {
@@ -161,8 +147,6 @@ function countedRequest(
   };
 }
 
-// Answers a label's requests once each has its whole response, and forgets
-// them.
 async function report(label: string, response: ServerResponse): Promise<void> {
   const requests = requestsByLabel.get(label) ?? [];
   await Promise.all(requests.map(({ finished }) => finished));
@@ -181,8 +165,6 @@ async function report(label: string, response: ServerResponse): Promise<void> {
   );
 }
 
-// Handles requests as handle does, and counts the statements of the
-// labelled ones. Called once, when the site is ready.
 function countStatements(handle: RequestListener): RequestListener {
   countPoolStatements();
   watchRequestStores();

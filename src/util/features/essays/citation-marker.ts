@@ -9,7 +9,6 @@ function markerId(marker: string): string {
   return marker.slice(1, -1).toLowerCase();
 }
 
-// The ids of the citations that content holds.
 function citationIds(content: string): string[] {
   return Array.from(content.matchAll(CITATION_MARKER), ([marker]) =>
     markerId(marker),

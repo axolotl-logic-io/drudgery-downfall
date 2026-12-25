@@ -1,7 +1,3 @@
-// What the server tests of Zotero List passages share: a grimoire with members
-// and outsiders, finding a reference in a passage, changing it as someone in
-// the grimoire would, syncing, and holding a sync at the fake Zotero
-// (tests/shared/zotero/fake-zotero.ts).
 import { vi } from "vitest";
 import { requireTestCondition } from "#tests/shared/condition-test-kit.ts";
 import {
@@ -45,8 +41,6 @@ const THREE_BOOKS = [
   { bib: bookBib("Morrison, Toni", "Beloved") },
 ];
 
-// A Zotero grimoire with a member, and people it isn't open to: someone
-// invited, someone removed and a stranger.
 async function sharedZoteroGrimoire(
   options: Parameters<typeof zoteroGrimoire>[1],
 ): Promise<{
@@ -74,7 +68,6 @@ function entriesOf({
   return references.map(({ entry }) => plainText(entry));
 }
 
-// Each reference's author, in the order given.
 function authorsOf(
   references: readonly Pick<ZoteroReference, "entry">[],
 ): string[] {
@@ -84,15 +77,12 @@ function authorsOf(
   });
 }
 
-// The authors in the grimoire's passage, in its order, as the owner sees it.
 async function authorsIn(grimoire: ZoteroGrimoire): Promise<string[]> {
   return authorsOf(
     (await zoteroPassageOf(grimoire.owner, grimoire)).references,
   );
 }
 
-// The reference in the passage whose entry starts with author, as the owner
-// sees it.
 async function referenceBy(
   grimoire: ZoteroGrimoire,
   author: string,
@@ -105,8 +95,6 @@ async function referenceBy(
   return reference;
 }
 
-// Makes Zotero answer the next read of a collection with more items than the
-// site reads.
 function answerWithTooManyItems(): void {
   vi.spyOn(globalThis, "fetch")
     .mockResolvedValueOnce(
@@ -122,7 +110,6 @@ function answerWithTooManyItems(): void {
     );
 }
 
-// Moves the reference before another, or to the end of its passage.
 function move(
   user: User,
   { grimoireId, passageId }: ZoteroGrimoire,
@@ -156,9 +143,6 @@ function sync(
   return syncZoteroPassage(owner.id, grimoireId, passageId, now);
 }
 
-// A sync that waits for the items of its collection until release, when
-// Zotero answers with what the collection holds by then. It reads this many
-// pages of them before the one that it waits for.
 async function heldSync(
   grimoire: ZoteroGrimoire,
   pagesRead = 0,
@@ -178,13 +162,10 @@ async function heldSync(
   };
 }
 
-// How a write that answered value ended (writeWhileHeld).
 function saved(value: unknown): PromiseSettledResult<unknown> {
   return { status: "fulfilled", value };
 }
 
-// An essay in the grimoire whose one paragraph cites the references: reads the
-// paragraph again with its citations.
 async function citedParagraph(
   { owner, grimoireId }: ZoteroGrimoire,
   references: readonly {

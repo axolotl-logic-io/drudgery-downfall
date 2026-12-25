@@ -10,7 +10,6 @@ const preferences = createBrowserPreferences(
   (stored) => GRIMOIRE_PANEL_TAB.safeParse(stored).data,
 );
 
-// Save the selected grimoire panel tab in this browser.
 function selectGrimoirePanelTab(value: unknown): void {
   const tab = GRIMOIRE_PANEL_TAB.safeParse(value).data;
   if (tab === undefined) {

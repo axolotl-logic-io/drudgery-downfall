@@ -13,12 +13,8 @@ import {
 } from "@/util/features/timer/sprints.ts";
 import { systemNowMs } from "@/util/shared/clock.ts";
 
-// Each round of simultaneous changes saves at least one of them, so this
-// many can happen at once before a start fails.
 const START_ATTEMPTS = 8;
 
-// The account's saved timer, with the revision its row holds, or null without
-// a row.
 async function readSavedTimer(account: UserId): Promise<{
   readonly timer: CurrentTimer;
   readonly savedRevision: number | null;
@@ -33,7 +29,6 @@ async function readSavedTimer(account: UserId): Promise<{
   return { timer: timerOf(row), savedRevision: row?.revision ?? null };
 }
 
-// Saves the timer unless its row changed since it held savedRevision.
 async function wasTimerSaved(
   account: UserId,
   timer: CurrentTimer,
@@ -45,7 +40,6 @@ async function wasTimerSaved(
     .onConflictDoUpdate({
       target: accountTimers.userId,
       set: timer,
-      // Without a row to start from, a row found now is another start's.
       setWhere: sql`${accountTimers.revision} = ${savedRevision}::integer`,
     })
     .returning({ revision: accountTimers.revision });
@@ -84,9 +78,6 @@ async function startCurrentTimer(
   return saved;
 }
 
-// Stops the timer that revision shows. A timer that has changed since, as
-// another device can start or stop one, stays as it is. Answers with the
-// account's timer either way.
 async function stopCurrentTimer(
   account: UserId,
   revision: number,

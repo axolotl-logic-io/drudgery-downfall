@@ -50,7 +50,6 @@ export const EditingWithCitation = meta.story({
   },
 });
 
-// A paragraph with another before it in its section, which it can join.
 export const EditingWithJoin = meta.story({
   args: {
     target: { id: NEXT_PARAGRAPH.id },

@@ -1,4 +1,3 @@
-// The text of the Credits page.
 import type { ReactNode } from "react";
 import {
   MONSTER_ART_SOURCE,
@@ -8,7 +7,6 @@ import {
 } from "@/copy/features/fights/monster-art.ts";
 import { pageTitle } from "@/copy/shared/site.ts";
 
-// Runs items as a list: "A, B and C".
 function listOf(items: readonly ReactNode[]): ReactNode[] {
   return items.flatMap((item, index): ReactNode[] => {
     if (index === 0) {
@@ -24,9 +22,6 @@ function listOf(items: readonly ReactNode[]): ReactNode[] {
 const CREDITS_COPY = {
   title: pageTitle("Credits"),
   heading: "Credits",
-  // A sentence that contains a link is a function of the link, so the
-  // sentence reads whole here and its spacing stays in the sentence. Elements
-  // passed in need keys, because the sentence comes back as a list.
   iconCredit: (libraryLink: ReactNode, licenseLink: ReactNode): ReactNode[] => [
     "Icons by ",
     libraryLink,
@@ -36,7 +31,6 @@ const CREDITS_COPY = {
   ],
   iconLibrary: "Lucide",
   iconLicense: "ISC License",
-  // The packs, each a link and its author, run as a list.
   soundCredit: (
     packs: readonly ReactNode[],
     licenseLink: ReactNode,
@@ -69,7 +63,6 @@ const CREDITS_COPY = {
     },
   ],
   soundLicense: "Creative Commons Attribution 4.0 International License",
-  // The fonts, each a link, run as a list.
   fontCredit: (
     fonts: readonly ReactNode[],
     licenseLink: ReactNode,
@@ -106,7 +99,6 @@ const CREDITS_COPY = {
     licenseLink,
     ".",
   ],
-  // Each artist's drawings, each a link to its page, run as a list.
   artistDrawings: (
     artist: string,
     drawings: readonly ReactNode[],

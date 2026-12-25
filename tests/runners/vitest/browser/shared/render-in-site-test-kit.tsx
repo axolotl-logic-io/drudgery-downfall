@@ -3,14 +3,10 @@ import { createRoot } from "react-dom/client";
 import { render } from "vitest-browser-react";
 import { NotificationProvider } from "@/components/features/site/notification.tsx";
 
-// Renders a component under the provider that shows the site's notifications,
-// as the root layout does.
 function renderInSite(ui: ReactNode): ReturnType<typeof render> {
   return render(ui, { wrapper: NotificationProvider });
 }
 
-// Runs act on a component whose action answers with a redirect. Answers the
-// error that goes on past the component, which is how Next gets the redirect.
 async function errorPassedOn(
   ui: ReactNode,
   act: () => Promise<void>,

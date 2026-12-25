@@ -1,4 +1,3 @@
-// The metadata every root layout exports.
 import type { Metadata } from "next";
 import { SITE_COPY } from "@/copy/shared/site.ts";
 

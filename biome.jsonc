@@ -1,8 +1,3 @@
-// Lint policy: Biome's `all` preset with every rule group, nursery included,
-// raised to "error", so any diagnostic fails `mise run lint`. The domains of
-// frameworks this app does not use are off, and scoped overrides name their
-// files and the framework or platform practice that needs them. The override
-// for every file names each rule that is off everywhere, with its reason.
 {
   "$schema": "https://biomejs.dev/schemas/2.6.11/schema.json",
   "vcs": {
@@ -12,7 +7,6 @@
   },
   "files": {
     "ignoreUnknown": true,
-    // drizzle/meta is rewritten by drizzle-kit on every generate.
     "includes": ["**", "!drizzle/meta"]
   },
   "formatter": {
@@ -32,7 +26,6 @@
       "bracketSpacing": true
     }
   },
-  // Class sorting reads the theme and utilities from this stylesheet.
   "tailwind": {
     "stylesheet": "./src/app/globals.css"
   },
@@ -52,7 +45,6 @@
       "tailwind": "all",
       "test": "all",
       "types": "all",
-      // Frameworks and tools this app does not use.
       "astro": "none",
       "qwik": "none",
       "reactNative": "none",
@@ -73,11 +65,7 @@
       "suspicious": "error"
     }
   },
-  // A rule group can be a severity or a rule map, not both, so rule-level
-  // settings live in an override that applies to every file.
   "overrides": [
-    // Tests and their kits use the shared subprocess runner for deadlines
-    // and process diagnostics.
     {
       "includes": ["**/tests/**"],
       "linter": {
@@ -96,8 +84,6 @@
         }
       }
     },
-    // A test's own constants and helpers show their types and meaning where
-    // the test uses them.
     {
       "includes": ["**/tests/**"],
       "linter": {
@@ -112,7 +98,6 @@
       "linter": {
         "rules": {
           "suspicious": {
-            // The lint task checks the sole dependency against the reviewed release.
             "noUntrustedLicenses": "off"
           }
         }
@@ -122,63 +107,38 @@
       "includes": ["**"],
       "linter": {
         "rules": {
-          // Function length and cognitive complexity are design signals, not
-          // reasons to fail the lint task. File length has its own limit under
-          // "style". Biome has no separate cyclomatic complexity rule.
           "complexity": {
             "noExcessiveCognitiveComplexity": "off",
             "noExcessiveLinesPerFunction": "off"
           },
           "performance": {
-            // React Compiler keeps functions stable where that saves a render.
             "noJsxPropsBind": "off"
           },
           "style": {
-            // A ternary is shorter than a variable and an if. Nested ones stay off.
             "noTernary": "off",
-            // Split a file, or find what it repeats, before it gets longer.
             "noExcessiveLinesPerFile": {
               "level": "error",
               "options": { "maxLines": 300, "skipBlankLines": true }
             },
-            // The opposite of useEarlyContinue below: loops skip an item
-            // first, with `continue`, so the work stays at the top level.
             "noContinue": "off",
-            // Playwright names its test function `test` and has no `it`, so
-            // Vitest specs use `test` too.
             "useConsistentTestIt": {
               "level": "error",
               "options": { "function": "test", "withinDescribe": "test" }
             }
           },
           "nursery": {
-            // The codebase declares named functions with `function`.
             "useConsistentFunctionStyle": {
               "level": "error",
               "options": { "style": "declaration" }
             },
 
-            // The `all` preset and the domains set to "all" turn on every
-            // nursery rule of this stack without naming it, including
-            // noTailwindRawColors, noUnsafeTypeAssertion and
-            // useTailwindSortedClasses.
-
-            // A size metric, as for complexity above.
             "noExcessiveStatementsPerFunction": "off",
 
-            // Test conventions. Tests share setup through hooks, and Node test
-            // helpers and commands make synchronous calls. useTopLevelDescribe
-            // also takes Next.js's `after` for a test hook. useValidTestTitle
-            // only accepts strings, and useDescribeFunctionTitle asks for the
-            // function itself, so its title follows a rename.
             "noSyncMethods": "off",
             "noTestHooks": "off",
             "useTopLevelDescribe": "off",
             "useValidTestTitle": "off",
 
-            // Conventions this codebase doesn't follow. React and PostgreSQL
-            // use null, components take layout classes from their callers, and
-            // server code passes promises along with then and catch.
             "noArrayReduce": "off",
             "noDisabledAttribute": "off",
             "noMapSpread": "off",
@@ -189,10 +149,6 @@
               "options": {
                 "allow": [
                   {
-                    // Parts that carry no look of their own: Next.js links,
-                    // Base UI parts and the wrappers that make an item
-                    // movable. Tag is a component's local name for the plain
-                    // element its caller chooses with `as`.
                     "components": [
                       "Link",
                       "Combobox",
@@ -217,17 +173,11 @@
             },
             "useAwaitInsteadOfThen": "off",
 
-            // Rules that report correct code here. calc() needs the unit in
-            // the custom properties set to 0px, a Server Component can call
-            // another as a function, and the shared state reported is
-            // deliberate.
             "noMisleadingReturnType": "off",
             "noZeroLengthUnit": "off",
             "useAtomicUpdates": "off",
             "useCapitalizedConstructors": "off",
 
-            // For packages published to a registry. These are private, and
-            // mise pins Node.
             "usePackageJsonCpu": "off",
             "usePackageJsonEngines": "off"
           }
@@ -235,28 +185,22 @@
       }
     },
 
-    // Biome skips files over `files.maxSize` (1 MiB by default), dependencies
-    // included. Playwright's API types are one 1.15 MB file, so without this
-    // noUnresolvedImports reports every name it declares, such as `devices`.
+    // Playwright's API types are one 1.15 MB file, over the 1 MiB default.
     {
       "includes": ["**/node_modules/playwright-core/types/types.d.ts"],
       "files": { "maxSize": 2097152 }
     },
 
-    // The scripts read the process environment through this module.
     {
       "includes": ["scripts/node-environment.ts"],
       "linter": { "rules": { "style": { "noProcessEnv": "off" } } }
     },
 
-    // A test's title and its table explain the numbers in it.
     {
       "includes": ["tests/**"],
       "linter": { "rules": { "style": { "noMagicNumbers": "off" } } }
     },
 
-    // This test runs the release command in a child process, with test
-    // settings in its environment.
     {
       "includes": [
         "tests/runners/vitest/server/global/scripts/release-migrate.test.ts"
@@ -269,8 +213,6 @@
       }
     },
 
-    // Biome's type inference doesn't follow this file's generic results, so
-    // this typed rule reports correct code there. tsc still checks the types.
     {
       "includes": ["scripts/development/sign-in-link.ts"],
       "linter": { "rules": { "nursery": { "noUnsafeMemberAccess": "off" } } }
@@ -290,14 +232,10 @@
         "rules": { "suspicious": { "noUnnecessaryConditions": "off" } }
       }
     },
-    // Each page of a Zotero reply starts where the last one ended, so the
-    // pages are read one after another.
     {
       "includes": ["src/server/features/zotero/api/zotero-request.ts"],
       "linter": { "rules": { "performance": { "noAwaitInLoops": "off" } } }
     },
-    // dependency-cruiser loads its rules from this default export, and
-    // noSecrets takes their path patterns for secrets.
     {
       "includes": [".dependency-cruiser.mjs"],
       "linter": {
@@ -307,7 +245,6 @@
         }
       }
     },
-    // Playwright loads this configuration in Node.
     {
       "includes": ["playwright.config.ts"],
       "linter": {
@@ -320,7 +257,6 @@
         "rules": { "correctness": { "noNodejsModules": "off" } }
       }
     },
-    // Subprocess fixtures use the platform's environment variable names.
     {
       "includes": [
         "tests/runners/vitest/server/global/scripts/release-migrate.test.ts",
@@ -346,9 +282,6 @@
       }
     },
 
-    // Next.js finds a route's UI through the default export of these special
-    // files, and Next, drizzle-kit, Playwright, Storybook and Vitest read their
-    // config from a default export.
     {
       "includes": [
         "src/app/**/default.tsx",
@@ -375,7 +308,6 @@
       }
     },
 
-    // Stories hold presentational fixture text inline instead of product copy.
     {
       "includes": ["storybook/**/*.stories.tsx"],
       "linter": {
@@ -387,9 +319,6 @@
       }
     },
 
-    // Next's Metadata API and route segment config: layouts and pages
-    // export `metadata`, `generateMetadata`, `viewport` or `instant` next to
-    // their component. Next.js reads `instant`, a boolean, by that name.
     {
       "includes": [
         "src/app/**/layout.tsx",
@@ -421,9 +350,6 @@
       }
     },
 
-    // The site frame uses Tailwind utilities like every other file. This rule
-    // follows imports, so it checks only the root layout, its error page and the
-    // components they render, and reports the utilities it can't see declared.
     {
       "includes": [
         "src/app/global-error.tsx",
@@ -448,8 +374,6 @@
       }
     },
 
-    // Better Auth supplies the names of its base URL option, its session
-    // cookie's settings key and its server-only endpoint flag.
     {
       "includes": ["src/server/features/accounts/better-auth.ts"],
       "linter": {
@@ -471,7 +395,6 @@
       }
     },
 
-    // Playwright supplies the names of its browser and request options.
     {
       "includes": [
         "playwright.config.ts",
@@ -497,9 +420,6 @@
       }
     },
 
-    // Process environment names are SCREAMING_CASE by platform convention:
-    // `emailFromAddressEnvironment` builds the server sender setting, and the
-    // test suites' settings are built too.
     {
       "includes": [
         "src/server/shared/env.ts",
@@ -525,12 +445,6 @@
       }
     },
 
-    // The platform boundary: the only files that touch the process or the
-    // console, so that all other code depends on them through plain
-    // functions.
-
-    // The one module that reads environment variables. Next.js and Vercel
-    // provide them only as the global `process.env`.
     {
       "includes": ["src/server/shared/env.ts"],
       "linter": {
@@ -545,7 +459,6 @@
       }
     },
 
-    // The app's error log. Vercel collects function logs from the console.
     {
       "includes": ["src/server/shared/errors/error-log.ts"],
       "linter": {
@@ -557,10 +470,6 @@
       }
     },
 
-    // Everything in scripts/ is a Node command behind a mise task, or a
-    // module only those commands and the test configs import: they use
-    // Node's platform APIs and report on the terminal.
-    // None is imported by the site.
     {
       "includes": ["scripts/**"],
       "linter": {
@@ -571,9 +480,6 @@
       }
     },
 
-    // The fake Zotero is an HTTP server of its own, as the real one is, so
-    // the tests reach it the way the site reaches Zotero. Its command prints
-    // the origin it listens on for Playwright to read.
     {
       "includes": [
         "tests/shared/zotero/fake-zotero.ts",
@@ -588,8 +494,6 @@
       }
     },
 
-    // Turbopack loaders and global setup use the
-    // default export their runners load.
     {
       "includes": [
         "scripts/dependencies/patch-next-cache.mts",
@@ -602,8 +506,6 @@
       }
     },
 
-    // These tests run shell and Node commands in child processes or use
-    // temporary repositories and test artifacts.
     {
       "includes": [
         "tests/runners/vitest/server/global/scripts/*.test.ts",
@@ -620,8 +522,6 @@
       }
     },
 
-    // The Next cache fixture and the development server get test settings
-    // through the environment of their child processes.
     {
       "includes": [
         "tests/runners/vitest/shared/dev-server-test-kit.ts",
@@ -639,8 +539,6 @@
       }
     },
 
-    // The site's hashes and signatures use Node's crypto module, in
-    // src/server/shared/crypto.ts alone.
     {
       "includes": ["src/server/shared/crypto.ts"],
       "linter": {
@@ -652,12 +550,6 @@
       }
     },
 
-    // The tests' email transport writes each email to a file, and the tests
-    // read them: src/server/shared/email/outbox.ts and
-    // tests/shared/outbox-files-test-kit.ts, the smallest platform boundary for
-    // that file access, use Node's file system. Only
-    // src/server/shared/email/send-email.ts and
-    // src/server/shared/email/withheld-email.ts write through the first.
     {
       "includes": [
         "src/server/shared/email/outbox.ts",
@@ -672,7 +564,6 @@
       }
     },
 
-    // Storybook's Vite plugin runs in Node, never in the browser.
     {
       "includes": [".storybook/server-actions-plugin.ts"],
       "linter": { "rules": { "correctness": { "noNodejsModules": "off" } } }

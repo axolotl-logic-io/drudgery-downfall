@@ -13,7 +13,6 @@ function fieldsetFrame(Story: ComponentType): JSX.Element {
   );
 }
 
-// A Zotero library's collections, each subcollection under its parent.
 const meta = preview.meta({
   component: CollectionTree,
   args: { nodes: LIBRARY_COLLECTIONS, chosen: undefined },

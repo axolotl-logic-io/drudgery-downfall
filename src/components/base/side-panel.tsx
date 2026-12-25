@@ -22,7 +22,6 @@ type IconName = Parameters<typeof Icon>[0]["name"];
 
 const PANEL_CONTROLS = "button, a[href], input, select, textarea, [tabindex]";
 
-// Native dialogs can send the last Tab to the document body.
 function containDrawerFocus(event: KeyboardEvent<HTMLDialogElement>): void {
   if (
     event.defaultPrevented ||
@@ -67,8 +66,6 @@ function containDrawerFocus(event: KeyboardEvent<HTMLDialogElement>): void {
   }
 }
 
-// A controlled panel with docked and modal modes. It owns the drawer,
-// both tabs, animation, and focus. The caller owns its open state.
 function SidePanel({
   children,
   className,
@@ -109,7 +106,6 @@ function SidePanel({
   useLayoutEffect(() => {
     const dialog = dialogRef.current;
     activeRef.current = true;
-    // Next can hide a kept page. Release its modal before the next page shows.
     return (): void => {
       activeRef.current = false;
       dialog?.close();
@@ -138,7 +134,6 @@ function SidePanel({
       dialog.close();
     }
     if (wide) {
-      // A dock restored on arrival leaves focus wherever the page put it.
       dialog.setAttribute("open", "");
       if (focusOnChangeRef.current === "close") {
         closeRef.current?.focus({ preventScroll: true });
@@ -173,7 +168,6 @@ function SidePanel({
     }
   }
 
-  // Links and Quick Add can close the dialog before their next action.
   function syncClosed(event: SyntheticEvent<HTMLDialogElement>): void {
     if (
       activeRef.current &&
@@ -227,9 +221,6 @@ function SidePanel({
         onKeyDown={containDrawerFocus}
         ref={dialogRef}
       >
-        {/* The handle: the open panel's tab, out past its inner edge. It
-            stands where the trigger stood as the panel slides, so the user
-            pulls the drawer out by it and pushes it back. */}
         <Button
           aria-controls={panelId}
           aria-expanded={open}

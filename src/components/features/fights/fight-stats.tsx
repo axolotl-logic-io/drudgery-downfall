@@ -14,8 +14,6 @@ import { formatAmount, formatCount } from "@/copy/shared/count.ts";
 import type { FightInProgress } from "@/domain/features/fights/fight.ts";
 import type { Monster } from "@/domain/features/fights/monsters.ts";
 
-// What a fighter should know about a monster. hitPoints adds the monster's
-// hit points, for a card without their meter.
 function FightStatSheet({
   monster,
   hitPoints = false,
@@ -42,7 +40,6 @@ function FightStatSheet({
   );
 }
 
-// The monster's hit points, as a labelled meter.
 function FightHitPoints({
   monster,
   hitPointsLeft,

@@ -23,8 +23,6 @@ import { localDate } from "@/util/shared/local-date.ts";
 import { noonZone } from "./noon-zone-test-kit.ts";
 import { pinnedPassage } from "./stored-passages-test-kit.ts";
 
-// Changes a user makes on a page, which a test can seed and perform: each opens
-// on its page, acts on a target, and waits for the outcome the user sees.
 type PageChangeName =
   | "check-off-task"
   | "uncheck-task"
@@ -164,7 +162,6 @@ async function seedPageChange(
     await testData.task(grimoire, TASK);
   }
   if (change === "increment-tally") {
-    // Pinned, its tallies show on the Overview.
     const passage = await pinnedPassage(owner, grimoire.id, {
       name: TALLY_PASSAGE,
       type: "tally",

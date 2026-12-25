@@ -1,6 +1,3 @@
-// What everyone in a grimoire may change about a reference of its Zotero List
-// passages: its checkmark, its Burial and its place in the passage.
-
 import { and, eq, ne, sql } from "drizzle-orm";
 import type { PassageId } from "@/domain/features/passages/passage.ts";
 import type { ZoteroReferenceId } from "@/domain/features/zotero/zotero.ts";
@@ -22,10 +19,6 @@ interface ReferenceAddress extends PassageAddress {
   readonly referenceId: ZoteroReferenceId;
 }
 
-// Checks or unchecks the reference, or sets it aside under the passage's Buried
-// section or takes it out again, for everyone in the grimoire. A buried
-// reference keeps its place in the passage's order, so it comes back there.
-// "closed" when the passage doesn't show the checkmark to change.
 async function editZoteroReference(
   user: UserId,
   { grimoireId, passageId, referenceId }: ReferenceAddress,
@@ -75,17 +68,11 @@ async function editZoteroReference(
   if (outcome === "saved") {
     expireReads({ grimoires: [grimoireId] });
   } else {
-    // The user's page can be out of date, so their reads expire to show what
-    // is there now.
     expireReads({ accounts: [user] });
   }
   return outcome;
 }
 
-// Puts the reference in its new place, in one statement, once tx holds the
-// passage, which every change to its order locks. The statement reads the order
-// and the member's access itself, because both may have changed while tx waited
-// for the passage.
 async function placeReference(
   tx: Transaction,
   user: UserId,
@@ -103,8 +90,6 @@ async function placeReference(
     eq(zoteroReferences.passageId, passageId),
     zoteroReferenceOpenTo(user),
   );
-  // The other references in their order, from 0, and how many of them come
-  // before the reference now.
   const others = tx
     .select({
       id: zoteroReferences.id,
@@ -172,18 +157,12 @@ async function placeReference(
   return rows[0]?.outcome ?? "missing";
 }
 
-// Moves the reference to just before the reference before, or to the end of the
-// passage when before is undefined, for everyone in the grimoire. From then on
-// a sync keeps the passage's order. The order stays in Drudgery's Downfall: a
-// Zotero collection has none.
 async function moveZoteroReference(
   user: UserId,
   { grimoireId, passageId, referenceId }: ReferenceAddress,
   before: ZoteroReferenceId | undefined,
 ): Promise<"saved" | "unchanged" | "missing"> {
   const outcome = await writeTransaction("moveZoteroReference", async (tx) => {
-    // The passage's row first, as a sync's finish locks it, so neither waits on
-    // the other's references.
     const [zotero] = await tx
       .select({ passageId: zoteroPassages.passageId })
       .from(zoteroPassages)
@@ -203,8 +182,6 @@ async function moveZoteroReference(
   if (outcome === "saved") {
     expireReads({ grimoires: [grimoireId] });
   } else {
-    // The user's page can be out of date, so their reads expire to show what
-    // is there now.
     expireReads({ accounts: [user] });
   }
   return outcome;

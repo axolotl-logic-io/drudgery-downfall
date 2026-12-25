@@ -1,10 +1,3 @@
-// The named parts of one statement, `with name as (…)`, which its other parts
-// and its columns read from. A part's fields say what it selects, so its
-// columns keep their types and are named once.
-//
-// The fields are constants, and a part's query takes what changes between
-// calls, such as the user. A constant can then name a part's columns before
-// any query is written.
 import { type SQL, type SQLWrapper, sql, type WithSubquery } from "drizzle-orm";
 import { QueryBuilder } from "drizzle-orm/pg-core";
 import type { SelectResultField } from "drizzle-orm/query-builders/select.types";
@@ -20,13 +13,9 @@ type PartColumns<F> = {
 };
 
 interface StatementPart<F extends Fields> {
-  // The part, for from and for joins.
   readonly table: SQL;
   readonly columns: PartColumns<F>;
-  // Each column of a part that is always one row, for a query that doesn't
-  // join it.
   readonly only: PartColumns<F>;
-  // The part itself, for the statement's with.
   readonly as: (from: (select: NamedSelect) => SQLWrapper) => WithSubquery;
 }
 
@@ -67,8 +56,6 @@ function statementPart<F extends Fields>(
   };
 }
 
-// Whether a column holds one of the ids that a query finds. Postgres finds
-// the ids first, and then looks each one up in the column's index.
 function isAnyOf(column: SQLWrapper, ids: SQLWrapper): SQL<boolean> {
   return sql<boolean>`${column} = any(array(${ids.getSQL()}))`;
 }

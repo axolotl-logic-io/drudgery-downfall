@@ -53,8 +53,6 @@ function slew(before: Snapshot): Snapshot {
   };
 }
 
-// The header reports the account's totals after each save. The buttons stand
-// in for a save that changes them, so the notice shows what changed.
 function feedback(
   snapshot: Snapshot,
   change: (next: Snapshot) => void,
@@ -82,7 +80,6 @@ function feedback(
   );
 }
 
-// The notice that shows the experience, healing, and damage one save earned.
 const meta = preview.meta({
   component: ExperienceFeedback,
   args: { children: null },

@@ -29,10 +29,8 @@ import type { PassageId } from "@/domain/features/passages/passage.ts";
 import type { QuickAddGrimoires } from "@/domain/features/quick-add/quick-add.ts";
 import { changeGrimoireStatus } from "@/server/features/grimoires/grimoire-writes.ts";
 
-// The next version of a passage after two tasks were added to it.
 const AFTER_TWO_ADDS = 3;
 
-// A new user, signed in, with one grimoire of the name and its first passage.
 async function ownerWithGrimoire(name: string): Promise<{
   readonly owner: User;
   readonly grimoire: Grimoire;
@@ -120,7 +118,6 @@ describe("what Quick Add offers and saves", () => {
     ).resolves.toStrictEqual(
       savedWithHistory(grimoire.id, passageId, AFTER_TWO_ADDS),
     );
-    // Only a task is checked off: a tally is added as it is.
     await expect(
       saveQuickAddAction({
         grimoireId: grimoire.id,
@@ -152,7 +149,6 @@ describe("what Quick Add offers and saves", () => {
       "checking-off": 1,
     });
 
-    // The check-off is the passage's last change, which Undo takes back.
     await expect(
       writeAndReadPassage(owner.id, grimoire.id, passageId, {
         kind: "undo",

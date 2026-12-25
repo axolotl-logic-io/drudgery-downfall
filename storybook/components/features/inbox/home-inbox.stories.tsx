@@ -6,7 +6,6 @@ import { changeSnoozesAction } from "@/actions/features/inbox/snooze-actions.ts"
 import { HomeInbox } from "@/components/features/inbox/home-inbox.tsx";
 import { INBOX_COPY } from "@/copy/features/inbox/inbox.ts";
 
-// The Inbox widget's contents on Home, which save each change.
 const meta = preview.meta({
   component: HomeInbox,
   parameters: {
@@ -17,7 +16,6 @@ const meta = preview.meta({
 
 export const Default = meta.story({});
 
-// The task comes back, and a notification says why.
 export const SnoozeFailed = meta.story({
   beforeEach: (): void => {
     mocked(changeSnoozesAction).mockRejectedValueOnce(new Error("No answer"));

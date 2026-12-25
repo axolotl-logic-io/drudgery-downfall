@@ -1,7 +1,5 @@
 import { extendTailwindMerge } from "tailwind-merge";
 
-// The theme's own tokens, which tailwind-merge can't tell from a class of
-// another kind. It takes an unknown bg-* or border-* class for a color.
 const mergeClasses = extendTailwindMerge({
   extend: {
     theme: {

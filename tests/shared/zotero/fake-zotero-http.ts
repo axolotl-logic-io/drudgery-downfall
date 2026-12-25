@@ -1,4 +1,3 @@
-// How the fake Zotero (fake-zotero.ts) reads requests and answers them.
 import type { IncomingMessage, ServerResponse } from "node:http";
 import type { FakeState } from "./fake-zotero-state.ts";
 
@@ -15,7 +14,6 @@ const STATUS = {
   unavailable: 503,
 } as const;
 
-// One request and what the fake answers it with.
 interface Exchange {
   readonly state: FakeState;
   readonly origin: string;

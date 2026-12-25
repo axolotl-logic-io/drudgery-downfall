@@ -2,8 +2,6 @@ import type { JSX } from "react";
 import { SectionLabel } from "@/components/base/section-label.tsx";
 import { Stack } from "@/components/base/stack.tsx";
 
-// The text a dialog is about to change, quoted above the form that changes
-// it.
 function OriginalText({
   label,
   text,

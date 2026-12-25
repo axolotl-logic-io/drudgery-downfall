@@ -1,7 +1,3 @@
-// An Active grimoire's recurring tasks and its check-off history, for Home's
-// table of streaks across grimoires. The browser imports this module, so it
-// imports nothing server-only.
-
 import type {
   TaskHistory,
   TrackedTask,

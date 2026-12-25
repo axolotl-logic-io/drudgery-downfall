@@ -22,14 +22,9 @@ import type { FightInProgress } from "@/domain/features/fights/fight.ts";
 import type { Monster, MonsterId } from "@/domain/features/fights/monsters.ts";
 import { useFlee } from "@/hooks/features/fights/use-flee.ts";
 
-// A monster's card, laid out as the fight card on Home lays out a fight in
-// progress: the portrait beside the name and stat sheet.
 const CARD_LAYOUT = "grid h-full grid-cols-row-leading overflow-hidden";
 const NOTE_CLASS = "text-muted text-sm";
 
-// What a card offers: Fight for a monster the user can choose, or why they
-// can't. The card of the monster they are fighting offers Flee beneath its
-// portrait.
 function CardAction({
   monster,
   fight,
@@ -83,8 +78,6 @@ function CardAction({
   );
 }
 
-// An unlocked monster's card: its portrait, name and stat sheet, and the
-// fight's meter while the user fights it.
 function MonsterCard({
   row: { monster, slayings },
   fight,
@@ -97,9 +90,7 @@ function MonsterCard({
   readonly fight: FightInProgress | undefined;
   readonly reason: string | undefined;
   readonly onFight: ((monster: MonsterId) => void) | undefined;
-  // Whether a fight with any monster is being saved.
   readonly busy: boolean;
-  // Whether that fight is with this monster.
   readonly starting: boolean;
 }): JSX.Element {
   const fighting: FightInProgress | undefined =
@@ -168,7 +159,6 @@ function MonsterCard({
   );
 }
 
-// A circle the user hasn't reached: a padlock where the portrait would be.
 function LockedCard({ circle }: { readonly circle: number }): JSX.Element {
   return (
     <li className="@container min-w-0">

@@ -22,8 +22,6 @@ const SECURITY_ID = "security";
 
 export const metadata: Metadata = { title: SETTINGS_COPY.title };
 
-// Every section stays visible, so a bookmarked section always opens. A
-// visitor, or a session that has ended, goes to sign in.
 export default async function SettingsPage(): Promise<JSX.Element> {
   const user = await requireUser();
   return (

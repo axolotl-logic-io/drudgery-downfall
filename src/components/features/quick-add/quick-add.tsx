@@ -22,8 +22,6 @@ import { answer } from "@/hooks/shared/answer.ts";
 
 const GRIMOIRE_PATH = /^\/grimoires\/(?<grimoireId>[^/]+)$/u;
 
-// The grimoire Quick Add adds to: the grimoire whose page is open, if it is one
-// of the offered grimoires, or else the newest.
 function chosenGrimoire(
   grimoires: readonly QuickAddGrimoire[],
   pathname: string,
@@ -38,13 +36,10 @@ function chosenGrimoire(
   return grimoires[0]?.id ?? "";
 }
 
-// Focus opens on the text to add. A dialog with nothing to fill in opens as
-// other dialogs do, on its first control.
 function textField(popup: HTMLElement): HTMLElement | true {
   return popup.querySelector<HTMLElement>("[name=text]") ?? true;
 }
 
-// What loading the grimoires came to.
 type QuickAddState =
   | { readonly kind: "closed" }
   | { readonly kind: "loading" }
@@ -55,12 +50,6 @@ type QuickAddState =
     }
   | { readonly kind: "failed"; readonly message: string };
 
-// The site panel's Quick Add item and its dialog. Choosing the item loads the
-// user's active grimoires while the item shows it is busy, then closes the
-// panel's drawer and opens a modal dialog, whole, with a choice of those
-// grimoires and the text to add. Saving clears the text and keeps the grimoire
-// chosen, ready for the next one. Closing the dialog returns focus to the
-// panel's button, or to Quick Add in a docked panel.
 function QuickAdd({
   loadAction,
   saveAction,
@@ -80,15 +69,10 @@ function QuickAdd({
     const item = event.currentTarget;
     const drawer = item.closest("dialog");
     function show(result: QuickAddState): void {
-      // Closing the drawer while the grimoires load leaves Quick Add shut.
       if (drawer !== null && !drawer.open) {
         setState({ kind: "closed" });
         return;
       }
-      // The site panel (site-panel.tsx) is modal as a drawer over the page.
-      // Closing the drawer gives focus back to its button, where closing
-      // this dialog returns it. A docked panel stays open, and focus
-      // returns to Quick Add, which a click doesn't focus in Safari.
       returnFocusRef.current = item;
       if (drawer?.matches(":modal") === true) {
         drawer.close();
@@ -120,12 +104,9 @@ function QuickAdd({
   function restoreFocus(): HTMLElement | true {
     return returnFocusRef.current ?? true;
   }
-  // The state stays, so the dialog keeps its content through its closing
-  // animation.
   function closeDialog(): void {
     setOpen(false);
   }
-  // Quick Add needs a grimoire with a passage to add to.
   let content: JSX.Element | undefined;
   if (state.kind === "failed") {
     content = <Alert>{state.message}</Alert>;

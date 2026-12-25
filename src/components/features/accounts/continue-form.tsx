@@ -29,7 +29,6 @@ function ContinueForm({
 }: {
   readonly token: string;
   readonly destination: string | undefined;
-  // The time zones to choose from at sign-up.
   readonly signup?: { readonly timeZones: readonly string[] } | undefined;
 }): JSX.Element {
   const [name, setName] = useState("");
@@ -38,8 +37,6 @@ function ContinueForm({
   }
   const nameRef = useRef<HTMLInputElement>(null);
   const focusNext = useNextFocus();
-  // A refused name takes focus, so its error, which describes the field, is
-  // read.
   async function continueSignIn(
     _previous: ContinueState,
     sent: FormData,

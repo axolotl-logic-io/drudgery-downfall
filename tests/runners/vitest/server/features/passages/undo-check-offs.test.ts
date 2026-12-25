@@ -21,7 +21,6 @@ import { grimoires } from "@/server/shared/db/tables/grimoires.ts";
 import { tasks as taskRows } from "@/server/shared/db/tables/passages.ts";
 import { twoGrimoires } from "./two-grimoires-test-kit.ts";
 
-// Undoes the change of the version as the grimoire's owner.
 async function undo(
   { owner, grimoire, passageId }: SharedTask,
   version: number,

@@ -110,7 +110,6 @@ describe("the form that continues from a link", () => {
     async ({ reply, message }) => {
       vi.mocked(continueSignInAction).mockImplementationOnce(reply);
       const container = document.createElement("div");
-      // A fragment's scripts run, unlike innerHTML's. React's holds the form.
       container.append(
         document
           .createRange()

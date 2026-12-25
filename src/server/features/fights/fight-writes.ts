@@ -1,6 +1,3 @@
-// Starts, flees and resumes a user's fights. Each change checks the user's
-// replayed activity (src/server/features/health/activity-replay.ts) in the
-// transaction that saves it.
 import { eq, sql } from "drizzle-orm";
 import type { Fight, FightId } from "@/domain/features/fights/fight.ts";
 import type { MonsterId } from "@/domain/features/fights/monsters.ts";
@@ -30,8 +27,6 @@ type FightChange =
       readonly fight: FightId;
     };
 
-// When a fight that ended by a slaying or a defeat, or that the user fled,
-// closes. It keeps its database slot until another fight needs it.
 function closingTime(
   { id }: Fight,
   results: ReplayRead["results"],
@@ -61,7 +56,6 @@ async function startFight(
     if (closedAt === undefined) {
       return "unavailable";
     }
-    // This frees the slot for the new fight (fights_one_open_home_idx).
     await tx
       .update(fightRecords)
       .set({ closedAt })
@@ -73,7 +67,6 @@ async function startFight(
   return "saved";
 }
 
-// Flees the fight the user is in, or resumes the one they fled last.
 async function changeOpenFight(
   tx: Transaction,
   { now, activity, openFight, results }: ReplayRead,
@@ -98,9 +91,6 @@ async function changeOpenFight(
   ) {
     return "unavailable";
   }
-  // The fight runs again, so its result goes. A build without results leaves it
-  // there during a release, and the fight then shows as fled until the user
-  // starts another.
   await tx
     .update(fightRecords)
     .set({ fledAt: null, result: null })
@@ -113,8 +103,6 @@ async function changeWithin(
   user: UserId,
   change: FightChange,
 ): Promise<"saved" | "unavailable"> {
-  // Serializable isolation reads one snapshot, taken before this waits for
-  // the account. A change saved meanwhile fails the write, which retries.
   const replay = await replayFrom(tx, user, {
     clock: sql`statement_timestamp()`,
     isLocked: true,
@@ -128,8 +116,6 @@ async function changeWithin(
 const FIGHT_WRITE_RETRIES = 3;
 
 function canRetryFightWrite(error: unknown): boolean {
-  // Concurrent starts can also surface as a uniqueness conflict when both
-  // transactions took their snapshots before either acquired the account lock.
   const conflict = postgresError(error);
   return (
     isTransactionConflict(error) ||
@@ -162,8 +148,6 @@ async function changeFight(
   const saved = await withAppErrors("changeFight", () =>
     saveFightChange(user, change, FIGHT_WRITE_RETRIES),
   );
-  // An "unavailable" result can mean the page is out of date, so its reads
-  // expire to show what is there now.
   expireReads({ accounts: [user] });
   return saved;
 }

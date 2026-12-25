@@ -18,7 +18,6 @@ async function invite({ canvas, userEvent }: PlayContext): Promise<void> {
   );
 }
 
-// The form that invites someone to a grimoire by email.
 const meta = preview.meta({
   component: InviteForm,
   args: { grimoireId: THESIS_ID },

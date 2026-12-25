@@ -19,13 +19,9 @@ interface SprintRead {
   readonly saved: string;
   readonly day: number;
   readonly words: SprintWords | undefined;
-  // When the day the words are for ends, by the browser's clock.
   readonly dayEndsMs: number;
 }
 
-// The account's sprint words, read again after each save and each midnight. A
-// read that fails is tried again as the device reconnects or the tab comes
-// back into view, and until then the previous totals stay.
 function useSprintWords(
   account: UserId | undefined,
   history: readonly FollowedTimer[] | undefined,
@@ -52,7 +48,6 @@ function useSprintWords(
     function endDay(): void {
       setDay(readDay + 1);
     }
-    // A timeout stops while the device sleeps.
     function checkDay(): void {
       if (systemNowMs() >= dayEndsMs) {
         endDay();
@@ -99,7 +94,7 @@ function useSprintWords(
           });
         }
       } catch {
-        // A failed read leaves the countdown and previous totals visible.
+        // Keep the previous totals visible.
       }
       isReading = false;
     }

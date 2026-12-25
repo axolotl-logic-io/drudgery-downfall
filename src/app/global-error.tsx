@@ -8,8 +8,6 @@ import { PageFrame } from "@/components/features/site/page-frame.tsx";
 import { SITE_COPY } from "@/copy/shared/site.ts";
 import "./globals.css";
 
-// Replaces the whole document when the root layout fails, as when it can't read
-// the session, so it brings its own styles and fonts.
 export default function GlobalError({
   error,
   retry,

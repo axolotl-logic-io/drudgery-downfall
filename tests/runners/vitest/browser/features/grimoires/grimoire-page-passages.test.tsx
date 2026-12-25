@@ -32,10 +32,8 @@ import {
   setUpGrimoirePage,
 } from "./render-grimoire-page-test-kit.tsx";
 
-// What fetch throws for an action's request that gets no answer.
 const DROPPED = new TypeError("Failed to fetch");
 
-// An unpinned task passage after Tasks and Phrases, with one open task.
 const CHORES: Passage = {
   id: PASSAGE_ID.parse("6a1f0c2e-3b4d-4e5f-8a9b-0c1d2e3f4a5b"),
   name: "Chores",
@@ -51,8 +49,6 @@ const CHORE: Task = {
   createdAt: new Date("2026-11-20T09:00:00Z"),
 };
 
-// Has the grimoire's Overview hold Tasks and Phrases, pinned, and Chores,
-// unpinned.
 function mockChores(): void {
   mockGrimoireOverview({
     ...TASKS_AND_PHRASES,
@@ -63,7 +59,6 @@ function mockChores(): void {
   });
 }
 
-// The names of the pinned passages, in their order.
 function pinnedNames(): (string | null)[] {
   return page
     .getByRole(...named("list", GRIMOIRE_OVERVIEW_COPY.pinned.title))
@@ -72,7 +67,6 @@ function pinnedNames(): (string | null)[] {
     .map((heading) => heading.textContent);
 }
 
-// The New passage dialog's title on either step.
 const NEW_PASSAGE_TITLE = /^New /u;
 
 describe("grimoire Overview", () => {
@@ -178,8 +172,6 @@ describe("grimoire Overview", () => {
   describe("the New passage dialog", () => {
     const dialogCopy = GRIMOIRE_OVERVIEW_COPY.newPassage;
 
-    // The dialog, named New passage on its first step and for the kind chosen
-    // on its second.
     function dialog(): Locator {
       return page.getByRole(...named("dialog", NEW_PASSAGE_TITLE));
     }
@@ -194,12 +186,10 @@ describe("grimoire Overview", () => {
       await dialog().findElement();
     }
 
-    // A kind's tile, named for the kind and then what it is for.
     function typeChoice(type: PassageKind): Locator {
       return dialog().getByRole(...named("radio", newPassageKindName(type)));
     }
 
-    // Chooses the kind on the first step, then goes on with Next.
     async function chooseKind(type: PassageKind): Promise<void> {
       await typeChoice(type).click();
       await dialog()
@@ -207,7 +197,6 @@ describe("grimoire Overview", () => {
         .click();
     }
 
-    // The step the dialog is on, as its step marks say.
     function currentStep(): string | undefined {
       const steps = dialog()
         .getByRole(...named("list", dialogCopy.steps))

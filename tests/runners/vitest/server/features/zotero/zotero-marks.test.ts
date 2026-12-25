@@ -1,5 +1,3 @@
-// Checkmarks belong to Drudgery's Downfall: a sync neither reads nor changes
-// them.
 import { describe, expect, test } from "vitest";
 import { readExperience } from "#tests/runners/vitest/server/shared/experience-test-kit.ts";
 import { doesWriteExpireRead } from "#tests/runners/vitest/server/shared/read-cache-test-kit.ts";
@@ -24,7 +22,6 @@ import {
   TWO_BOOKS,
 } from "./zotero-sync-test-kit.ts";
 
-// The authors of the checked references in the grimoire's passage.
 async function checkedIn(grimoire: ZoteroGrimoire): Promise<string[]> {
   const { references } = await zoteroPassageOf(grimoire.owner, grimoire);
   return authorsOf(references.filter(({ checked }) => checked));
@@ -54,7 +51,6 @@ describe("checkmarks on Zotero references", () => {
     ).resolves.toBe(true);
     await expect(checkedIn(grimoire)).resolves.toStrictEqual(["Austen"]);
 
-    // The last mark wins.
     await expect(
       editReference(owner, grimoire, austen, { checked: false }),
     ).resolves.toBe("saved");
@@ -124,7 +120,6 @@ describe("checkmarks on Zotero references", () => {
 
     await expect(setCheckable(false)).resolves.toBe("saved");
     expect((await zoteroPassageOf(owner, grimoire)).checkable).toBe(false);
-    // The page that offered the checkmark reads the passage again.
     await expect(
       doesWriteExpireRead(
         () => zoteroPassageOf(owner, grimoire),

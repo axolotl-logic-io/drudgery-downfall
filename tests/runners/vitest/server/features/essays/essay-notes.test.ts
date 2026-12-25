@@ -18,7 +18,6 @@ import type {
 } from "@/domain/features/essays/essay-note.ts";
 import { removeFromGrimoire } from "@/server/features/grimoires/membership-writes.ts";
 
-// Removes a note as the signed-in user, and answers what Undo needs.
 async function removeNote(
   address: EssayAddress,
   id: string | undefined,
@@ -31,8 +30,6 @@ async function removeNote(
   return { undo: result.undo };
 }
 
-// A shared essay with three notes, of which its signed-in owner has removed
-// the second.
 async function removedNote(): Promise<{
   readonly owner: User;
   readonly member: User;
@@ -113,7 +110,6 @@ describe("essay notes", () => {
       text: ESSAY_COPY.notes.unavailable,
     });
 
-    // The owner's page may still show the note, so its reads expire.
     await expect(
       doesWriteExpireRead(
         () => readEssayNotes(owner.id, address),
@@ -206,7 +202,6 @@ describe("essay notes", () => {
       removed.before,
     );
 
-    // A second Undo leaves a note that was edited since as it is.
     await saveEssayNoteAction({
       ...address,
       id: removed.undo.id,

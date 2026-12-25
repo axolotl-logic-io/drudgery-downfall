@@ -17,9 +17,7 @@ import {
 const TODAY = "2026-11-20";
 const STRETCH = 1;
 const SKETCH = 2;
-// Home's table's dates: a week, ending today.
 const WEEK = 7;
-// Longer than the periods visible on Home.
 const LONG_STREAK = 44;
 
 function history(
@@ -53,13 +51,11 @@ function tracked(
 
 const ADDED = new Date("2026-01-01T00:00:00Z");
 
-// A task that was a one-off until the morning of a date.
 function madeRecurring(date: string, cadence?: Cadence): TrackedTask {
   const recurringSince = new Date(`${date}T09:00:00Z`);
   return { ...tracked(STRETCH, false, ADDED, cadence), recurringSince };
 }
 
-// The dates count days before today, newest last.
 function daysBefore(count: number): string[] {
   return Array.from({ length: count }, (_, index) => {
     const moment =
@@ -110,8 +106,6 @@ describe(streakLengths, () => {
   });
 
   test("a weekly task counts weeks, with any day of each week", () => {
-    // Today is Friday 20 November, in the week that started on Monday the 16th.
-    // The two previous weeks have check-offs. The week before them has none.
     const checkOffs = history({
       [STRETCH]: ["2026-10-25", "2026-11-02", "2026-11-15"],
     });

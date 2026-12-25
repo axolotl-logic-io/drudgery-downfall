@@ -1,6 +1,3 @@
-// One player's fights as they replay: what their work does to a monster,
-// what it does to their health, and how each fight ends.
-
 import {
   EVENT_KIND_WEIGHTS,
   WORDS_PER_EXPERIENCE,
@@ -26,27 +23,21 @@ import type {
 import type { Cadence } from "@/domain/features/streaks/streaks.ts";
 import { damageMultipliers } from "@/rules/features/fights/monsters.ts";
 
-// Damage is counted in words, which are whole, so repeated hits add exactly.
 const DAMAGE_PER_POINT: number = WORDS_PER_EXPERIENCE;
 
 interface Battle {
   readonly fight: Fight;
   damage: number;
-  // The health the monster's damage took, as a negative change.
   health: number;
-  // How the fight ended, and what to show for it if the player was in it then.
   ended?: SavedResult;
   result?: FightResult;
 }
 
 interface Player {
   readonly entries: ActivityEntry[];
-  // The battles the player is fighting in now, in the order they started.
   readonly engaged: Set<Battle>;
-  // The battle the player started last.
   latest?: Battle;
   health: number;
-  // All the health they got back, after the cap.
   healing: number;
 }
 
@@ -142,9 +133,6 @@ function takeDamage(
   }
 }
 
-// Hits each battle for the damage given, then ends the ones it won. The
-// work's own healing counts before a battle ends. A battle whose result is saved
-// takes no more damage.
 function replayWork(
   player: Player,
   work: Omit<WorkEntry, "hits">,
@@ -210,8 +198,6 @@ function checkOffDamage(
   return recurring * DAMAGE_PER_POINT;
 }
 
-// Replays a check-off at the moment at. It reaches the fights it counted in,
-// and heals now unless it was made later.
 function replayCheckOff(
   player: Player,
   event: RecordedEvent,
@@ -236,7 +222,6 @@ function replayCheckOff(
   );
 }
 
-// Only words saved after the fight started, in an active grimoire, hit.
 function replayWords(
   player: Player,
   { at, words, active }: EssayWords,

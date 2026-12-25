@@ -11,8 +11,6 @@ import { useRequest } from "@/hooks/shared/use-request.ts";
 
 interface PinSaver<Id extends string, Pin, Change> {
   readonly pins: readonly Pin[];
-  // Shows the change at once and saves it with write. Resolves to whether
-  // it saved, after notifying why when it did not.
   readonly save: (
     change: Change | PinChange<Id>,
     write: () => Promise<ActionResult>,
@@ -25,8 +23,6 @@ interface PinSaver<Id extends string, Pin, Change> {
   ) => Promise<boolean>;
 }
 
-// The pins of a page of pinned cards over a table of everything that can
-// be pinned. Change is any change the page makes besides pins and moves.
 function usePinSaver<
   Id extends string,
   Pin extends { readonly id: Id },
@@ -44,7 +40,6 @@ function usePinSaver<
     change: Change | PinChange<Id>,
   ) => readonly Pin[];
   readonly write: (change: PinChange<Id>) => Promise<ActionResult>;
-  // The table's place, where focus goes once an unpinned card is gone.
   readonly place: string;
   readonly failed: string;
 }): PinSaver<Id, Pin, Change> {

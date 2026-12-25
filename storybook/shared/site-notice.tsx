@@ -2,7 +2,6 @@ import type { JSX } from "react";
 import { Button } from "@/components/base/button.tsx";
 import { useNotification } from "@/hooks/shared/use-notification.ts";
 
-// A button that shows its message in the notification bar when clicked.
 function NoticeButton({
   label,
   message,

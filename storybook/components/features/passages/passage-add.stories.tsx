@@ -11,7 +11,6 @@ import { PassageAdd } from "@/components/features/passages/passage-add.tsx";
 import { PASSAGES_COPY } from "@/copy/features/passages/passages.ts";
 import { CADENCE_COPY } from "@/copy/features/streaks/cadence.ts";
 
-// Types text in the box.
 async function type(
   { canvas, userEvent }: PlayContext,
   text: string,

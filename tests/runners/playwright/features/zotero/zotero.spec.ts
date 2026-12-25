@@ -15,7 +15,6 @@ import { zoteroUsername } from "#tests/shared/zotero/zotero-test-kit.ts";
 import { GRIMOIRE_OVERVIEW_COPY } from "@/copy/features/grimoires/grimoire-overview.ts";
 import { ZOTERO_COPY } from "@/copy/features/zotero/zotero.ts";
 
-// The Reading collection's choice, named for it and then its count.
 const READING = /^Reading/u;
 
 test.describe("a new Zotero List passage", () => {
@@ -39,7 +38,6 @@ test.describe("a new Zotero List passage", () => {
     const grimoire = await testData.grimoire("Thesis");
     await logIn(page, account);
 
-    // The dialog's second step, named for a Zotero List passage.
     const setup = page.getByRole(
       ...named(
         "dialog",

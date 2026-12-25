@@ -1,13 +1,3 @@
-// Accounts, stored in Postgres. A user is found by the email address they
-// signed up with, stored normalized (normalizeEmail), so each address has
-// one account however it is typed.
-//
-// An account is invited when a grimoire invitation created it, until its user
-// completes sign-up by continuing from an emailed link with a name and a time zone
-// (src/server/features/accounts/sign-in-writes.ts); every other account is
-// signed up. Account state says nothing about which grimoire invitations the
-// user has accepted.
-
 import { and, eq, isNotNull, like, type SQL, sql } from "drizzle-orm";
 import type { UserId } from "@/domain/shared/ids.ts";
 import {
@@ -26,16 +16,10 @@ import { users } from "@/server/shared/db/tables/users.ts";
 import { writeTransaction } from "@/server/shared/db/write-transaction.ts";
 import { withAppErrors } from "@/server/shared/errors/to-app-error.ts";
 
-// The time zone when Postgres knows it, for the time_zone column, or null.
 function knownTimeZone(timeZone: string): SQL {
   return sql`(select name from pg_timezone_names where name = ${timeZone} limit 1)`;
 }
 
-// Signs the user out everywhere, in one statement: ends every session of
-// theirs, so their browsers' cookies sign no one in, and deletes the sign-in
-// links sent to them. Their pending grimoire invitations stay pending, at
-// the top of Grimoires, but their emailed acceptance links, which sign in, stop
-// working.
 async function endEverySession(id: UserId): Promise<void> {
   await withAppErrors("endEverySession", () =>
     getDb().execute(sql`
@@ -55,8 +39,6 @@ async function endEverySession(id: UserId): Promise<void> {
   );
 }
 
-// Saves name as the signed-in user's own name. The name must already be checked
-// (checkUserName), because the column's check is a little looser.
 async function saveUserName(owner: UserId, name: string): Promise<void> {
   const [saved] = await withAppErrors("saveUserName", () =>
     getDb()
@@ -69,9 +51,6 @@ async function saveUserName(owner: UserId, name: string): Promise<void> {
   expireOwnRead(owner, "user");
 }
 
-// Saves the signed-in user's own time zone. Answers "missing", saving nothing,
-// when Postgres has no zone of that name. A time zone moves the midnights of the
-// user and of everyone in the grimoires they own.
 async function saveTimeZone(
   owner: UserId,
   timeZone: string,

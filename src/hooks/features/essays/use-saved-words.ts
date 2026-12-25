@@ -1,5 +1,3 @@
-// The save action expires the ledger's cached reads. Timers that are
-// already mounted can then read the new totals, including in another tab.
 import { useSyncExternalStore } from "react";
 
 const KEY = "essay:saved-words";

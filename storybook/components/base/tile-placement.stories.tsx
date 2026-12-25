@@ -10,8 +10,6 @@ const TILES: readonly ReorderTile[] = [
   { id: "reading", label: "Reading" },
 ];
 
-// The controls that place a selected tile next to another. A tile that isn't
-// selected shows none.
 const meta = preview.meta({
   component: TilePlacement,
   args: { id: SELECTED },

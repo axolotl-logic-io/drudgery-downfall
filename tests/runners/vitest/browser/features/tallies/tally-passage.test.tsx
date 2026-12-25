@@ -30,7 +30,6 @@ const PASSAGE = samplePassage({
   name: "Counts",
   type: "tally",
 });
-// One digit more than an amount can hold before its point.
 const TOO_MANY_DIGITS = 13;
 const TOO_LARGE = "1".repeat(TOO_MANY_DIGITS);
 const status = page.getByRole("status").filter({ hasText: TALLIES_COPY.saved });
@@ -91,7 +90,6 @@ describe("a tally passage", () => {
     await expect
       .element(card(BOOKS).getByText(`0${TALLIES_COPY.today}`))
       .toBeVisible();
-    // A tally has no check-off and can't be made recurring.
     await expect.element(page.getByRole("checkbox")).not.toBeInTheDocument();
 
     await words
@@ -243,7 +241,6 @@ describe("a tally passage", () => {
       .click();
     await page.getByRole(...named("menuitem", TALLY_WORDS.removeTask)).click();
     await remove.called;
-    // The card leaves while its neighbors' controls still wait for the save.
     await view.rerender(
       shownPassage(CONTENTS.filter(({ id }) => id !== WORDS_ID)),
     );

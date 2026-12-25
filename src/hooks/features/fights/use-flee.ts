@@ -12,8 +12,6 @@ interface Flee {
   readonly headingRef: RefObject<HTMLHeadingElement | null>;
 }
 
-// Flees the fight in progress and offers Undo in the notification. Flee's
-// button goes away with the fight, so focus moves to the card's heading.
 function useFlee(fight: FightInProgress | undefined): Flee {
   const headingRef = useRef<HTMLHeadingElement>(null);
   const show = useNotification();

@@ -1,13 +1,3 @@
-// Makes a sign-in link in the development database for `mise run
-// sign-in-link [EMAIL]`, without the site or the email outbox. EMAIL defaults
-// to the developer account. An address with no account gets one: the
-// developer account is signed up and named Developer. Other addresses are invited and
-// continuing from the link asks for a name, as sign-up does.
-//
-// The link is saved as Better Auth's magic-link plugin saves one
-// (src/server/features/accounts/better-auth.ts): its token's hash in
-// verifications, working once, within 30 minutes. Runs after npm ci, so it may
-// import pg.
 import pg from "pg";
 import { DEVELOPER_EMAIL, DEVELOPER_NAME } from "./environment.ts";
 import {
@@ -18,7 +8,6 @@ import {
 
 const CONNECTION_TIMEOUT_MS = 3000;
 
-// The account's id, after making the account if it's missing.
 async function accountFor(client: pg.Client, email: string): Promise<string> {
   let name: string | null = null;
   let accountState = "invited";
@@ -41,7 +30,6 @@ async function accountFor(client: pg.Client, email: string): Promise<string> {
   return row.id;
 }
 
-// A new sign-in link at origin for the email, normalized by linkEmail.
 async function createSignInLink(
   databaseUrl: string,
   origin: string,

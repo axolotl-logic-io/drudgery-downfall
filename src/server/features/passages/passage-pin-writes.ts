@@ -1,4 +1,3 @@
-// Which passages a grimoire pins and how they are arranged on its Overview.
 import { and, asc, eq, inArray, sql } from "drizzle-orm";
 import type { PassageId } from "@/domain/features/passages/passage.ts";
 import type {
@@ -18,9 +17,6 @@ import { writePins } from "@/server/shared/db/pin-write.ts";
 import { passages } from "@/server/shared/db/tables/passages.ts";
 import { withPinChange } from "@/util/features/passages/passage-pin-layout.ts";
 
-// Pins the passage after the grimoire's other pinned passages, or unpins it.
-// Pinning a pinned passage or unpinning an unpinned one leaves it as it is.
-// "missing" when the passage isn't in a grimoire open to user.
 function pinPassage(
   user: UserId,
   grimoireId: GrimoireId,
@@ -34,7 +30,6 @@ function pinPassage(
     }
     let pinnedPosition = sql`null`;
     if (shouldPin) {
-      // The grimoire's lock keeps another pin from taking this place.
       pinnedPosition = sql`(
         select coalesce(max(pinned_position), -1) + 1
         from passages where grimoire_id = ${grimoireId}
@@ -73,16 +68,12 @@ function pinPassage(
   });
 }
 
-// Locks the account, the grimoire and its passages, and answers its pinned
-// passages in order. Empty when the grimoire isn't open to user.
 async function lockPins(
   tx: Transaction,
   user: UserId,
   grimoireId: GrimoireId,
 ): Promise<readonly PassagePin[]> {
   const grimoire = lockedGrimoires(tx, user, [grimoireId]);
-  // Every passage is locked, not only the pinned ones, because another write
-  // can pin one while this one waits.
   const rows = await tx
     .with(grimoire)
     .select({
@@ -110,8 +101,6 @@ async function lockPins(
     .map(({ id, row }) => ({ id, row }));
 }
 
-// Places a pinned passage at an edge of the target, or, without an edge,
-// reorders it before the target (last when the target is omitted).
 function placePinnedPassage(
   user: UserId,
   grimoireId: GrimoireId,

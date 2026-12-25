@@ -1,6 +1,3 @@
-// The owner's Zotero connection with its API key. The key stays sealed
-// beside other rows, and opens only where a request to Zotero needs it.
-
 import { and, eq } from "drizzle-orm";
 import type { ZoteroConnection } from "@/domain/features/zotero/zotero-setup.ts";
 import type { GrimoireId, UserId } from "@/domain/shared/ids.ts";
@@ -28,9 +25,6 @@ const SEALED_CONNECTION_FIELDS = {
 type SealedConnection = Row<typeof SEALED_CONNECTION_FIELDS>;
 type OpenConnection = ZoteroConnection & ZoteroKey;
 
-// The connection with its key open. Undefined, and logged, when this
-// deployment can't open the key, as after its secret changed: the
-// connection is no use until the user connects again.
 function openConnection(
   owner: UserId,
   { sealedKey, ...connection }: SealedConnection,
@@ -56,8 +50,6 @@ function openConnection(
   );
 }
 
-// The user's connection with its key open, or undefined when they have none
-// or its key can't be opened.
 async function readZoteroKey(
   owner: UserId,
 ): Promise<OpenConnection | undefined> {
@@ -73,8 +65,6 @@ async function readZoteroKey(
   return openConnection(owner, connection);
 }
 
-// The connection an import into the owner's grimoire reads through, or
-// undefined when they have none. "missing" when the grimoire isn't theirs.
 async function readImportConnection(
   owner: UserId,
   grimoireId: GrimoireId,

@@ -28,7 +28,6 @@ function RepeatBadge({
   );
 }
 
-// A task's short line on its grimoire's card on Grimoires.
 function CompactTaskRow({
   task,
   hasCheckbox,

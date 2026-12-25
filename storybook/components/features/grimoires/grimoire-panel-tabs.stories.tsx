@@ -6,7 +6,6 @@ import { EssayTools } from "@/components/features/essays/essay-tools.tsx";
 import { GrimoirePanelTabs } from "@/components/features/grimoires/grimoire-panel-tabs.tsx";
 import { PanelTimer } from "@/components/features/timer/panel-timer.tsx";
 
-// The essay, notes, and timer tabs of the grimoire side panel.
 const meta = preview.meta({
   component: GrimoirePanelTabs,
   decorators: [withTimer()],

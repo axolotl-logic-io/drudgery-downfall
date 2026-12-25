@@ -1,8 +1,3 @@
-// Moves of tasks to another passage, grimoire or kind of passage, for a passage
-// that moves or changes kind and for one task that moves. The first statement
-// locks the grimoires, and every write to a task or its tally days takes that
-// lock. The later ones read what they need, check it and save everything, because
-// the first can't see what another write saved while it waited.
 import { and, eq, type SQL, sql } from "drizzle-orm";
 import type { GrimoireId, UserId } from "@/domain/shared/ids.ts";
 import { openGrimoire } from "@/server/features/experience/check-off-parts.ts";
@@ -20,17 +15,11 @@ import {
 import { tasks } from "@/server/shared/db/tables/passages.ts";
 
 interface Relocation {
-  // The grimoire that the tasks leave, and the one they go to, which may be the
-  // same.
   readonly source: GrimoireId;
   readonly destination: GrimoireId;
-  // The tasks rows that may move, as a condition.
   readonly tasks: SQL;
 }
 
-// Locks the acting account and the grimoires, and saves the ended fights that
-// the tasks' check-offs count in. "missing" when a grimoire is gone or isn't
-// open to user, and "inactive" when the destination must be Active and isn't.
 async function lockRelocation(
   tx: Transaction,
   user: UserId,
@@ -64,8 +53,6 @@ async function lockRelocation(
   return "locked";
 }
 
-// The tasks that a relocation moves, for its part named moving, with what they
-// are before it. They keep their order in the numbers they take.
 function movingTasks(condition: SQL): SQL {
   return sql`
     moving as (
@@ -81,24 +68,6 @@ function movingTasks(condition: SQL): SQL {
   `;
 }
 
-// The parts of one statement that moves the tasks in moving, with everything
-// that belongs to them. The statement has these parts before them:
-//
-// - open_grimoire and destination, the grimoires that the tasks leave and go to
-//   (openGrimoire);
-// - moving (movingTasks).
-//
-// kind is a query for one row whose is_task tells whether the tasks go to a
-// Tasks passage. placed is a query for the id, passage_id and position of each
-// task to save, which can include tasks that only make room.
-//
-// A tally that goes to a Tasks passage takes the next number of the
-// destination, and a task that becomes a tally loses its number, its repeat and
-// its check-off: the check-off's event goes, and older ones stay in the
-// grimoire. A task that changes grimoires takes a new number there, and its
-// check-offs go with it. They keep their owner and times. Their calendar dates
-// serve the moved task's streak, while fight replay uses where they were
-// earned.
 function relocatedTasks({
   isChangingGrimoire,
   kind,
@@ -199,7 +168,6 @@ function relocatedTasks({
   `;
 }
 
-// The grimoire that the tasks go to, for the part named destination.
 function destinationGrimoire(
   user: UserId,
   { source, destination }: Pick<Relocation, "source" | "destination">,

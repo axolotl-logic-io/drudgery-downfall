@@ -1,8 +1,3 @@
-// The changes to one of a passage's tasks, each with an Undo: editing,
-// splitting and removing it. They start from the task that their caller locked.
-// Adds are in src/server/features/passages/task-adds.ts, check-offs in
-// src/server/features/passages/check-off-writes.ts, and moves in
-// src/server/features/passages/task-moves.ts.
 import { and, eq, inArray, notInArray, type SQL, sql } from "drizzle-orm";
 import type { PgUpdateSetSource } from "drizzle-orm/pg-core";
 import type { TaskChange, TaskId } from "@/domain/features/passages/task.ts";
@@ -27,13 +22,9 @@ import type {
 import { taskOpenTo } from "@/server/shared/db/owner-scope.ts";
 import { tasks } from "@/server/shared/db/tables/passages.ts";
 
-// Why a change saved nothing. "missing": its task or passage is gone or not open
-// to the user. "inactive": the grimoire isn't Active, and the change needs it to
-// be. "invalid": the interface offers no such change.
 type RefusedChange =
   "missing" | "inactive" | "invalid" | "equal-parts" | "unchanged";
 
-// The task that keeps another one with the same text out of its passage.
 interface DuplicateTask {
   readonly kind: "duplicate";
   readonly text: string;
@@ -45,10 +36,6 @@ type ChangeOf<Kind extends TaskChange["kind"]> = Extract<
   { kind: Kind }
 >;
 
-// Whether a tasks row is in the passage, isn't one that the change replaces, and
-// has one of the texts. This compares texts as hasSameText does
-// (src/components/features/passages/task-text.ts): the collation gives every
-// letter's lower case, which the database's own does not.
 function hasTextIn(
   passageId: PassageAddress["passageId"],
   texts: readonly (string | SQL)[],
@@ -64,8 +51,6 @@ function hasTextIn(
   )}`;
 }
 
-// The first task that hasText matches, which explains why a write that matches
-// none saved nothing. The caller still holds the grimoire's lock.
 async function findDuplicate(
   tx: Transaction,
   user: UserId,
@@ -80,8 +65,6 @@ async function findDuplicate(
   return same && { kind: "duplicate", ...same };
 }
 
-// What to save so the row repeats as requested: null stops it repeating.
-// Undefined when nothing was requested or the row already does.
 function cadenceUpdate(
   row: LockedTask["task"],
   requested: Cadence | null | undefined,
@@ -105,7 +88,6 @@ async function editTask(
   change: ChangeOf<"edit">,
 ): Promise<RefusedChange | DuplicateTask | SavedChange> {
   if (change.cadence !== undefined) {
-    // Only a task of a Tasks passage has a number and can repeat.
     if (task.taskNumber === null) {
       return "invalid";
     }
@@ -118,8 +100,6 @@ async function editTask(
   if (text === task.text && recurrence === undefined) {
     return "unchanged";
   }
-  // Tasks from before this rule can have the same text. Their cadence can still
-  // change.
   const hasText =
     text === task.text
       ? sql`false`
@@ -150,7 +130,6 @@ async function editTask(
   return saved;
 }
 
-// Undo puts the task back before the one that follows it now, if any.
 async function removeTask(
   tx: Transaction,
   user: UserId,
@@ -172,9 +151,6 @@ async function removeTask(
   });
 }
 
-// The task's text becomes the first of texts, and the rest become new tasks
-// right after it. A new task takes the next task numbers and repeats as the
-// first does, unchecked.
 async function splitTask(
   tx: Transaction,
   user: UserId,

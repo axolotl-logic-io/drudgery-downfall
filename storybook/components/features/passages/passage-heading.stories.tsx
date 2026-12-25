@@ -10,7 +10,6 @@ import { PASSAGE_PAGE_COPY } from "@/copy/features/passages/passage-page.ts";
 
 const meta = preview.meta({
   component: PassageHeader,
-  // The header reaches into its page's side padding.
   decorators: [
     (Story: PartialStoryFn): JSX.Element => (
       <div className="px-4">

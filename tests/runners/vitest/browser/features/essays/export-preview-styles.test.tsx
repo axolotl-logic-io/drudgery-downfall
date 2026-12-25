@@ -19,12 +19,10 @@ const { indent, sectionIndent, sectionIndentLevels }: typeof WORD_PAPER =
 interface Layout {
   readonly kind: ExportBlock["kind"];
   readonly depth: number;
-  // In inches, as Word lays it out.
   readonly start: number;
   readonly firstLine: number;
 }
 
-// Sections go one level deeper than the last indent.
 const LAYOUTS: readonly Layout[] = [
   { kind: "title", depth: 0, start: 0, firstLine: 0 },
   ...Array.from(
@@ -77,7 +75,6 @@ function stylesIn(root: Element, names: readonly string[]): string[][] {
 }
 
 async function showPreview(format: ExportFormat): Promise<HTMLElement> {
-  // The Word preview narrows its indents and margins on a small screen.
   await setViewport(VIEWPORT);
   const previewRef: RefObject<HTMLDivElement | null> = createRef();
   await render(

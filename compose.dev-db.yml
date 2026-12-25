@@ -1,10 +1,5 @@
-# Persistent development data, separate from the disposable test databases.
-# Every checkout on this machine shares this server, and each has a database of
-# its own on it (scripts/db/database-names.ts). `mise run db:migrate` makes the
-# checkout's database, and can empty a worktree's (scripts/db/migrate.ts).
-# When you change the pinned image, change SERVER_VERSION in
-# scripts/db/database-names.ts too: the local database scripts and the test
-# setup refuse a server on this port that reports another version.
+# When you change the image, change SERVER_VERSION in
+# scripts/db/database-names.ts too.
 name: drudgery-downfall-dev-db
 services:
   postgres:
@@ -12,7 +7,6 @@ services:
     environment:
       POSTGRES_USER: postgres
       POSTGRES_PASSWORD: postgres
-      # The server needs a first database. The scripts make their own beside it.
       POSTGRES_DB: drudgery_downfall_dev
     ports:
       - "127.0.0.1:5434:5432"

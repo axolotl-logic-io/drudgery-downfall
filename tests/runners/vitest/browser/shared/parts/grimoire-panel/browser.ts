@@ -25,7 +25,6 @@ function dialog(name: string = panel.label): Locator {
   return page.getByRole(...named("dialog", name));
 }
 
-// One of the panel's folder tabs, such as Timer.
 function tab(
   name: (typeof GRIMOIRE_PANEL_COPY.tabNames)[keyof typeof GRIMOIRE_PANEL_COPY.tabNames],
 ): Locator {
@@ -36,7 +35,6 @@ function sidebar(): Locator {
   return page.getByRole(...named("complementary", panel.label));
 }
 
-// The motion test records transitions on the dialog even while closed.
 function frame(): HTMLDialogElement {
   const element = document.querySelector(
     ".grimoire-layout > dialog[data-side-panel]",

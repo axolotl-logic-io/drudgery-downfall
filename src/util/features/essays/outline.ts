@@ -5,8 +5,6 @@ import type {
 } from "@/domain/features/essays/outline.ts";
 import { wordCount } from "@/util/features/essays/prose.ts";
 
-// Index the ordered outline by parent. Rows with an unreachable parent
-// (including descendants of a removed section) stay out of the outline.
 function outlineChildren<T extends { readonly parentId: NodeId | null }>(
   nodes: readonly T[],
 ): Map<NodeId | null, T[]> {
@@ -17,7 +15,6 @@ function outlineBranch<T extends { readonly id: NodeId }>(
   children: ReadonlyMap<NodeId | null, readonly T[]>,
   parentId: NodeId | null,
 ): T[] {
-  // pop takes the last node, so siblings wait from last to first.
   function childrenLastFirst(id: NodeId | null): T[] {
     return (children.get(id) ?? []).toReversed();
   }
@@ -32,7 +29,6 @@ function outlineBranch<T extends { readonly id: NodeId }>(
   return branch;
 }
 
-// The returned rows keep sibling order, including rows hidden by removal.
 function moveOutline<
   T extends OutlineNode & { readonly removal?: string | null },
 >(
@@ -64,7 +60,6 @@ function moveOutline<
   ) {
     return { kind: "destination" };
   }
-  // Look past other branches, but keep removed siblings in the order for Undo.
   const next = nodes
     .slice(nodes.indexOf(node) + 1)
     .find((each) => each.parentId === parentId);

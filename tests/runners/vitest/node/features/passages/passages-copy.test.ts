@@ -78,7 +78,6 @@ describe("passage copy", () => {
     expect(PASSAGES_COPY.changed(change, "tally")).toBe(text);
   });
 
-  // Each task that a move's hint describes, with what the hints then say.
   test.for([
     {
       recurring: false,

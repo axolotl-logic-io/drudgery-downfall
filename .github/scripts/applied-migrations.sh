@@ -1,16 +1,7 @@
 #!/usr/bin/env bash
-# Fail when a change rewrites a migration that main already has:
-#
-#   .github/scripts/applied-migrations.sh <base commit> <head commit>
-#
-# Every merge into main releases, and the release applies main's migrations to
-# production. Drizzle stores each applied file's hash and timestamp, so editing,
-# deleting or renaming an applied .sql file, or changing its journal entry,
-# makes the release refuse to migrate. New migrations are fine.
-#
-# The lint workflow runs this on pull requests. A pull request that must
-# rewrite an applied migration, such as one restoring what production ran,
-# takes the applied-migration-repair label to skip it.
+# Fails when a change rewrites a migration that main already has. Drizzle stores
+# each applied file's hash, so the release would refuse to migrate. The
+# applied-migration-repair label skips this.
 set -euo pipefail
 
 base="${1:?usage: applied-migrations.sh <base commit> <head commit>}"
@@ -20,7 +11,6 @@ journal="$folder/meta/_journal.json"
 
 problems=0
 
-# Every changed .sql file that is not a new one: M, D, T or anything else.
 while IFS=$'\t' read -r status path; do
   [ -n "$status" ] || continue
   if [ "$status" != A ]; then
@@ -29,8 +19,6 @@ while IFS=$'\t' read -r status path; do
   fi
 done < <(git diff --name-status --no-renames "$base" "$head" -- "$folder/*.sql")
 
-# The base journal's entries must stay, unchanged and in order, at the start of
-# the head journal.
 if git cat-file -e "$base:$journal" 2>/dev/null; then
   base_journal="$(git show "$base:$journal")"
   head_journal="$(git show "$head:$journal" 2>/dev/null || echo '{"entries":[]}')"

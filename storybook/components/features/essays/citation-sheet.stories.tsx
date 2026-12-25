@@ -84,7 +84,6 @@ const PICKER_COLLECTIONS: readonly CitationCollection[] = [
   },
 ];
 
-// The details close their sheet, so they only show inside one.
 function detailsSheet(citation: Citation): JSX.Element {
   const fieldRef = createRef<HTMLInputElement>();
   return (

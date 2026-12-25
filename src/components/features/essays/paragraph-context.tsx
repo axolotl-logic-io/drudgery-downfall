@@ -41,7 +41,6 @@ function ContextChoice({
   );
 }
 
-// Chooses which paragraphs show around the one being edited.
 function ContextSheet({ busy }: { readonly busy: boolean }): JSX.Element {
   const [open, setOpen] = useState(false);
   const mode = useContextMode();
@@ -114,7 +113,6 @@ function ContextParagraph({
   );
 }
 
-// The paragraphs that the user chose to see, around the one being edited.
 function SurroundingParagraphs({
   view,
   busy,

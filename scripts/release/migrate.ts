@@ -1,18 +1,10 @@
-// Applies the release's migrations to the production database. The release
-// workflow runs this after the new build passes its checks and before it goes
-// live, so the site that is already live runs on the migrated database until
-// then. Nothing checks that it can: a migration that drops or renames
-// something the live site uses can break it until Go live finishes.
-
 import process from "node:process";
 import { DrizzleQueryError } from "drizzle-orm/errors";
 import pg from "pg";
 import { applyMigrations, migrationState } from "#scripts/db/migrations.ts";
 import { readDatabaseUrlForTooling } from "#src/server/shared/env.ts";
 
-// Where a migration failed: PostgreSQL's code for the failure, and the table and
-// constraint. The log is public, so it leaves out the message, which can quote a
-// value or name the database's user, and prints nothing for any other error.
+// The log is public, and the message can quote a value or name the user.
 function printDatabaseError(failure: unknown): void {
   let error = failure;
   if (error instanceof DrizzleQueryError) {

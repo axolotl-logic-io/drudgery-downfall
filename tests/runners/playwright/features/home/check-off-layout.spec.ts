@@ -17,12 +17,9 @@ import {
 } from "#tests/runners/playwright/shared/stable/playwright.ts";
 import { nextRenderingUpdate } from "#tests/shared/stable/in-page.ts";
 
-// The largest shift allowed: a fraction of a pixel's move.
 const MOST_SHIFT = 0.001;
-// How much of a moved element a failure shows.
 const SHOWN_LENGTH = 160;
 
-// The phone's profile, without the browser type that a describe can't set.
 const {
   viewport,
   deviceScaleFactor,
@@ -43,7 +40,6 @@ interface Recorder {
   readonly observer: PerformanceObserver;
 }
 
-// Starts recording the page's layout shifts from now on.
 async function recordShifts(page: Page): Promise<JSHandle<Recorder>> {
   return await page.evaluateHandle(() => {
     const entries: PerformanceEntry[] = [];
@@ -55,7 +51,6 @@ async function recordShifts(page: Page): Promise<JSHandle<Recorder>> {
   });
 }
 
-// The shifts recorded so far, once the page has painted its last change.
 async function recordedShifts(
   recorder: JSHandle<Recorder>,
 ): Promise<readonly Shift[]> {
@@ -102,8 +97,6 @@ async function recordedShifts(
   );
 }
 
-// Resolves once every request the page started since this call has
-// finished, so the server's answer to an action has landed.
 function requestsSettle(page: Page): () => Promise<void> {
   const open = new Set<unknown>();
   let answered = Promise.withResolvers<void>();
@@ -131,8 +124,6 @@ function requestsSettle(page: Page): () => Promise<void> {
   };
 }
 
-// Clicks target and records the layout shifts until shown has happened and
-// the page's requests have settled.
 async function shiftsOf(
   page: Page,
   target: Locator,

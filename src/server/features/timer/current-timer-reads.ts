@@ -13,9 +13,6 @@ import { logFailure } from "@/server/shared/errors/error-log.ts";
 import { withAppErrors } from "@/server/shared/errors/to-app-error.ts";
 import { activeTimer } from "@/util/features/timer/sprints.ts";
 
-// The timer in an account_timers row, empty without a row. A row that can't be
-// read keeps its revision, so that a page that shows the timer takes the next
-// change to it.
 function timerOf(
   row: { readonly revision: number; readonly history: unknown } | undefined,
 ): CurrentTimer {
@@ -45,7 +42,6 @@ async function readCurrentTimer(user: UserId): Promise<CurrentTimer> {
   });
 }
 
-// The account publishes one schedule. Sprint history stays in its private read.
 async function readSharedTimer(account: UserId): Promise<TimerSchedule | null> {
   const { history } = await readCurrentTimer(account);
   return activeTimer(history) ?? null;

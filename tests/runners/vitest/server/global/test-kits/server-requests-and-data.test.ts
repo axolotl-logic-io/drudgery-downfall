@@ -114,8 +114,6 @@ describe("the redirect check", () => {
   });
 });
 
-// Starts, through after(), a task that starts another, each recording its
-// name in done, and a task that fails.
 function startAfterTasks(done: string[]): void {
   after(async () => {
     await Promise.resolve();
@@ -144,7 +142,6 @@ describe("a server test's grimoires", () => {
     const data = testData(owner);
     const newerDate = daysFromNow(-1);
     const olderDate = daysFromNow(-2);
-    // Insert the newer grimoire first: insertion order cannot prove chronology.
     const newer = await data.grimoire("Newer grimoire", newerDate);
     const older = await data.grimoire("Older grimoire", olderDate);
     const otherOwner = await testUser();

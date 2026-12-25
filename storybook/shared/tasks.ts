@@ -1,4 +1,3 @@
-// The task names that list and reorder stories share.
 const TASK_NAMES: readonly string[] = [
   "Draft the abstract",
   "Book the reading room",

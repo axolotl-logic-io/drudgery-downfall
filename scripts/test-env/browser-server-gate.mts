@@ -3,8 +3,6 @@ import { isTestRequest } from "./test-http.mts";
 
 const NOT_FOUND = 404;
 
-// Install ahead of Vitest's routes so a localhost probe cannot open its
-// runner page or reach the test modules.
 function browserServerGate(token: string): Plugin {
   return {
     name: "drudgery-downfall-browser-server-gate",

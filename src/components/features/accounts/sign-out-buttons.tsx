@@ -17,7 +17,6 @@ function signOutFailed(): string {
   return ACCOUNT_COPY.signOutFailed;
 }
 
-// Sign out of this browser, or confirm ending every session.
 function SignOutButtons(): JSX.Element {
   const here = useFormAction<string | undefined>(
     signOutAction,

@@ -1,5 +1,3 @@
-// Another account's timer page, for a reader whose own timer runs too.
-
 import { expect, test, vi } from "vitest";
 import { render } from "vitest-browser-react";
 import {

@@ -1,4 +1,3 @@
-// When something last happened in a grimoire, for a query that reads grimoires.
 import { and, eq, type SQL, sql } from "drizzle-orm";
 import { QueryBuilder } from "drizzle-orm/pg-core";
 import type { UserId } from "@/domain/shared/ids.ts";
@@ -7,8 +6,6 @@ import { events } from "@/server/shared/db/tables/events.ts";
 import { grimoires } from "@/server/shared/db/tables/grimoires.ts";
 import { tasks } from "@/server/shared/db/tables/passages.ts";
 
-// The newest of the grimoire's start, a task added, or the user's own activity
-// in the grimoire.
 function lastActive(user: UserId): SQL<Date> {
   const taskAdded = new QueryBuilder()
     .select({ time: sql`max(${tasks.createdAt})` })

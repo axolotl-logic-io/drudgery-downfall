@@ -1,7 +1,5 @@
-// All email-limit tests that advance time register in this file. Both
-// limiters clean the shared table, so separate worker clocks could delete
-// another test's live reservations. Vitest runs these tests sequentially;
-// each test still exercises concurrent submissions explicitly.
+// Keep every test that advances time here. Files share the table, and another
+// file's clock could delete live rows.
 
 import { eq, like } from "drizzle-orm";
 import { describe, expect, test } from "vitest";
@@ -16,16 +14,12 @@ import { getDb } from "@/server/shared/db/client.ts";
 import { rateLimits } from "@/server/shared/db/tables/rate-limits.ts";
 import { verifications } from "@/server/shared/db/tables/sessions.ts";
 
-// The sign-in limits, and their windows.
 const PER_ADDRESS_AND_CLIENT = 3;
 const PER_ADDRESS = 10;
 const PER_CLIENT = 20;
-// Requests made at once beyond a limit.
 const OVER = 3;
 const ADDRESS_WINDOW_MINUTES = 15;
 const CLIENT_WINDOW_MINUTES = 60;
-// Clients that each fill their limit for one address: nine of the ten the
-// address allows.
 const FULL_CLIENTS = 3;
 
 function newAddress(): string {
@@ -36,8 +30,6 @@ function newClient(): string {
   return `client-${crypto.randomUUID()}`;
 }
 
-// The answers to count requests for the address from the client, one after
-// another, at now.
 async function askTimes(
   address: string,
   client: string,
@@ -51,15 +43,11 @@ async function askTimes(
   return [answer, ...(await askTimes(address, client, count - 1, now))];
 }
 
-// The answers to asking for the address from the client up to their limit,
-// and once more.
 const FILLED: readonly LimitAnswer[] = [
   ...Array.from({ length: PER_ADDRESS_AND_CLIENT }, () => "allowed" as const),
   "limited",
 ];
 
-// Asks for the address from the client up to their limit, and once more,
-// answering the answers, which are FILLED.
 function fillPair(
   address: string,
   client: string,
@@ -93,8 +81,6 @@ describe("rate limits", () => {
     test("allows ten requests for an address from every client, not counting refused ones", async () => {
       const now = new Date();
       const address = newAddress();
-      // Three clients' worth, each with one refused request, which doesn't
-      // count against the address.
       const clients = Array.from({ length: FULL_CLIENTS }, newClient);
 
       await expect(
@@ -136,7 +122,6 @@ describe("rate limits", () => {
   });
 
   describe("requests for a sign-in link made at once", () => {
-    // How many of the requests, all made at once, are allowed.
     async function allowedOf(
       requests: readonly {
         readonly address: string;

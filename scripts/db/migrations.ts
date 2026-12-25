@@ -17,10 +17,8 @@ const APPLIED_MIGRATIONS = z.array(
 
 type MigrationState = "current" | "pending" | "diverged";
 
-// Both functions below set their time limit with SET LOCAL, which ends with
-// the transaction. The address may be a connection pooler's, which refuses
-// limits in the connection options, and would pass a session's limit on to
-// the next client.
+// SET LOCAL ends with the transaction. A connection pooler would pass a
+// session's limit to the next client.
 
 async function appliedMigrations(
   databaseUrl: string,
@@ -52,9 +50,6 @@ async function appliedMigrations(
   }
 }
 
-// A database is ready only when its journal matches the candidate's. Drizzle
-// uses the latest timestamp to decide what to apply, so a gap or a changed
-// timestamp in the applied history cannot be repaired by running migrate.
 async function migrationState(
   databaseUrl: string,
   migrationsFolder = MIGRATIONS_FOLDER,
@@ -84,10 +79,6 @@ async function migrationState(
   return "current";
 }
 
-// Applies every pending migration, or none if one fails. A migration that
-// waits longer than LOCK_TIMEOUT_MS for a lock fails, because every later query
-// on the table would wait behind it. Its statements may take as long as they
-// need, whatever limit the database role sets.
 async function applyMigrations(
   databaseUrl: string,
   migrationsFolder = MIGRATIONS_FOLDER,
@@ -98,8 +89,8 @@ async function applyMigrations(
   });
   try {
     await client.connect();
-    // Drizzle's own BEGIN joins this transaction, and its COMMIT or ROLLBACK
-    // ends it.
+    // Drizzle's BEGIN joins this transaction, and its COMMIT or ROLLBACK ends
+    // it.
     await client.query("BEGIN");
     await client.query(`SET LOCAL lock_timeout = ${LOCK_TIMEOUT_MS}`);
     await client.query("SET LOCAL statement_timeout = 0");

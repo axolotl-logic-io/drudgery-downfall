@@ -1,5 +1,3 @@
-// Writes that wait while another changes the same outline. Each must act on
-// what the earlier one left, so no text, place or word count is lost.
 import { asc, eq } from "drizzle-orm";
 import { describe, expect, test } from "vitest";
 import {
@@ -20,7 +18,6 @@ import { saveParagraph } from "@/server/features/essays/paragraph-writes.ts";
 import { getDb } from "@/server/shared/db/client.ts";
 import { outlineNodes } from "@/server/shared/db/tables/essays.ts";
 
-// The words of "Preface." alone, and with "Water rose a whole foot."
 const PREFACE_WORDS = 1;
 const ALL_WORDS = 6;
 
@@ -40,7 +37,6 @@ async function undoRemoval(
   await changeOutline(user, address, { kind: "undo", id, removal });
 }
 
-// Each visible node's name or text, with its parent.
 async function outline(
   user: UserId,
   address: EssayAddress,
@@ -100,8 +96,6 @@ describe("a save and a move of its paragraph", () => {
   );
 });
 
-// An essay of one paragraph, and after it the section Records with a paragraph
-// inside.
 async function essayWithSection(): Promise<
   Awaited<ReturnType<typeof sharedEssay>> & {
     readonly records: NodeId;
@@ -186,8 +180,6 @@ describe("a save and a removal of its section", () => {
 });
 
 describe("changes that insert at the same place", () => {
-  // Postgres can let waiting writes through in any order, so this checks only
-  // what holds in every order.
   test("all go between it and the next node, and no two nodes share a position", async () => {
     const { owner, member, address, first } = await sharedEssay("One.");
     const { id, version, text } = first;

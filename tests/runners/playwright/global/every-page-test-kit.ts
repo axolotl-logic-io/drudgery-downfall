@@ -1,4 +1,3 @@
-// An address or more of every page, for the specs that visit them all.
 import {
   essayExportPath,
   paragraphPath,
@@ -7,11 +6,8 @@ import { grimoirePath } from "@/util/features/grimoires/grimoire-path.ts";
 import { sharedTimerPath } from "@/util/features/timer/shared-timer-path.ts";
 import type { SeededSite } from "./seeded-site-test-kit.ts";
 
-// The most statements that a page may send with an empty cache: the session
-// check, the timer, the user's activity, and the page's own read. The number must not grow with what an account holds.
 const PAGE_LIMIT = 4;
 const MISSING_ID = "00000000-0000-4000-8000-000000000000";
-// The right form for a link's token, so the page looks for it.
 const TOKEN_LENGTH = 43;
 const UNKNOWN_TOKEN = "a".repeat(TOKEN_LENGTH);
 
@@ -19,7 +15,6 @@ interface PageRow {
   readonly name: string;
   readonly path: (site: SeededSite) => string;
   readonly isSignedOut?: boolean;
-  // Only for a page that may send more than PAGE_LIMIT, with the reason.
   readonly exception?: { readonly limit: number; readonly reason: string };
 }
 
@@ -34,10 +29,7 @@ function essayAddress({ grimoire, essay }: SeededSite): {
   return { grimoireId: grimoire, essayId: essay };
 }
 
-// Keyed by the page's file under src/app. The spec fails when a page has no
-// key here.
 const PAGES: Readonly<Record<string, readonly PageRow[]>> = {
-  // The header renders beside every page, so each row below counts it.
   "@header/page.tsx": [],
   "@header/[...path]/page.tsx": [],
   "page.tsx": [

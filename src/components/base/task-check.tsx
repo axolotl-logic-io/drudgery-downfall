@@ -4,17 +4,10 @@ import { LABEL_FOCUS } from "@/components/base/focus-classes.ts";
 import { Icon } from "@/components/base/icon.tsx";
 import { mergeClasses } from "@/components/base/merge-classes.ts";
 
-// Stops a click on a busy checkbox from changing it.
 function refuse(event: MouseEvent<HTMLInputElement>): void {
   event.preventDefault();
 }
 
-// A task's checkbox: the same square as a streak's day on Home, filled and
-// checked when the task is checked off. The native checkbox covers the
-// whole target, unseen, so it keeps its role, label and keyboard use. id
-// lets a <label> around the task's text name it. While busy, such as while
-// a check-off saves, it refuses changes but keeps focus, which a disabled
-// checkbox would drop.
 function TaskCheck({
   id,
   checked,

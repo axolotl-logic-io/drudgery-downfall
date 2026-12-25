@@ -1,6 +1,3 @@
-// Facts for the health replay: a grimoire's tasks, check-offs and
-// words, and a Glutton fought since health began on 26 November 2026.
-
 import { GLUTTON } from "#tests/shared/fight-view-test-kit.ts";
 import { NO_EVENTS } from "@/constants/features/experience/experience.ts";
 import type { EventCounts } from "@/domain/features/experience/experience.ts";
@@ -19,7 +16,6 @@ import { samplePassageId } from "./id-test-kit.ts";
 const NOW = new Date("2026-11-28T15:00:00Z");
 const NOW_START = new Date("2026-11-28T00:00:00Z");
 const SINCE = new Date("2026-11-26T00:00:00Z");
-// The essay the tests' words are in.
 const ESSAY = samplePassageId();
 const EXAMPLE_FIGHT_ID = FIGHT_ID.parse("6a12f405-0462-4ef5-b12a-fdec8273ed22");
 
@@ -70,7 +66,6 @@ function daily(key: string, rest: Partial<WatchedTask> = {}): WatchedTask {
   };
 }
 
-// A weekly task watched since Monday 9 November, checked off on checkOffDays.
 function weekly(checkOffDays: WatchedTask["checkOffDays"]): WatchedTask {
   return daily("Water plants", {
     cadence: "weekly",

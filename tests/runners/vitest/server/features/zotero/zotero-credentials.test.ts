@@ -19,7 +19,6 @@ import {
 } from "@/server/shared/db/tables/zotero.ts";
 import { AppError } from "@/util/shared/app-error.ts";
 
-// The user's API key as the database keeps it.
 async function sealedKeyOf(owner: UserId): Promise<string> {
   const [stored] = await getDb()
     .select({ apiKey: zoteroConnections.apiKey })
@@ -59,7 +58,6 @@ describe("stored Zotero credentials", () => {
       "missing",
     );
     await expect(readZoteroKey(owner)).resolves.toMatchObject({ apiKey });
-    // A sync names the connection by the key as it is stored.
     await expect(endZoteroConnection(owner, replacedKey)).resolves.toBe(
       "missing",
     );

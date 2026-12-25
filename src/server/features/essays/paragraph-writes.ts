@@ -61,11 +61,9 @@ function paragraphConflict(
 
 interface ParagraphPlace extends Insertion {
   readonly existing?: StoredParagraph;
-  // Whether the paragraph changed after the version that the save knows.
   readonly isStale?: boolean;
 }
 
-// undefined when the paragraph, its section or its neighbor is gone.
 function paragraphPlace(
   rows: readonly StoredNode[],
   visible: readonly StoredNode[],
@@ -90,8 +88,6 @@ function paragraphPlace(
   return { parentId, after: undefined, index, existing, isStale };
 }
 
-// The answer for the saved rows: the paragraph that the first draft became, or
-// the place of the one that the save removed, and the paragraphs beside it.
 function savedAnswer(
   rows: readonly StoredNode[],
   {

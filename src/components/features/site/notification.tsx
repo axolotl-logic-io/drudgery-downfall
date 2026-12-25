@@ -35,7 +35,6 @@ interface Visit {
   readonly location: string;
   readonly id: symbol;
   readonly entry?: Entry;
-  // The dialog or panel whose bar shows the entry, or undefined for the page's.
   readonly target?: HTMLDivElement | undefined;
 }
 
@@ -66,7 +65,6 @@ function NotificationProvider({
     }
     targetsRef.current = [...targetsRef.current, element];
     setTarget(element);
-    // A message outlives its dialog: it moves to what the dialog opened over.
     return (): void => {
       const under = targetsRef.current[targetsRef.current.indexOf(element) - 1];
       setVisit((current) => {
@@ -88,7 +86,6 @@ function NotificationProvider({
       setVisit((current) => {
         const isEmpty =
           message === undefined || message === null || message === "";
-        // After the address changes, only a new problem still shows.
         if (current.id !== id && (isEmpty || options?.error !== true)) {
           return current;
         }

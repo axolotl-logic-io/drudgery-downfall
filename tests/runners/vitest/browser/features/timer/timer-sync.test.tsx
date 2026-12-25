@@ -1,5 +1,3 @@
-// How often an open page asks the server for the timer it shows.
-
 import { usePathname } from "next/navigation";
 import type { JSX } from "react";
 import {
@@ -48,7 +46,6 @@ beforeEach(() => {
   });
 });
 
-// How often the page asks each address in the next minute.
 async function asksPerMinute(): Promise<Record<string, number>> {
   server.mockClear();
   await vi.advanceTimersByTimeAsync(MS_PER_MINUTE);

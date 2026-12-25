@@ -19,16 +19,6 @@ import { systemNow } from "@/util/shared/clock.ts";
 
 type ContinueState = FormState<never, "invalid" | "error">;
 
-// Signs the browser in for 30 days as the user whose emailed link holds the
-// form's token, using up a sign-in link, then opens where the link leads:
-// - A grimoire invitation's acceptance link accepts that one invitation and
-//   opens its grimoire.
-// - A sign-in or sign-up link opens its local destination, if it has one, or
-//   else Home. A sign-up link creates the account first.
-// An invited account completes its sign-up with the name and time zone the
-// form gives, whichever link it continues from.
-// If the link has expired since its page opened, or no longer works, shows
-// that page again, which says so.
 async function continueSignInAction(
   formData: FormData,
 ): Promise<ContinueState> {

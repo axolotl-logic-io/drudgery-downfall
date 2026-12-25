@@ -1,6 +1,3 @@
-// The parts of a grimoire's page, for a test to check what a write saved as
-// its user sees it. Each reads the page, as the site does, and gives one part.
-
 import { requireTestCondition } from "#tests/shared/condition-test-kit.ts";
 import type { EssayAddress } from "@/domain/features/essays/essay-address.ts";
 import type { EssayExport } from "@/domain/features/essays/essay-export.ts";
@@ -72,8 +69,6 @@ async function essayAt(
   return section;
 }
 
-// Every passage of the grimoire as its folio shows it. Undefined when the
-// grimoire isn't open to user.
 async function readPassageSummaries(
   user: UserId,
   grimoireId: GrimoireId,
@@ -96,7 +91,6 @@ async function readPassages(
   return overview?.folio.passages.map(({ passage }) => passage) ?? [];
 }
 
-// The Tasks and Ideas passages that a test's grimoire starts with.
 async function startingPassages(
   user: UserId,
   grimoireId: GrimoireId,
@@ -121,7 +115,6 @@ async function readGrimoirePassage(
   return section.passage;
 }
 
-// The tasks on the passage's own page.
 async function readTasksNow(
   user: UserId,
   grimoireId: GrimoireId,
@@ -134,7 +127,6 @@ async function readTasksNow(
   return section.contents;
 }
 
-// The tasks on Overview, by the passages that have any.
 async function readGrimoireTasks(
   user: UserId,
   grimoireId: GrimoireId,
@@ -150,7 +142,6 @@ async function readGrimoireTasks(
   );
 }
 
-// The grimoires that a page's "Move to" offers.
 async function readMoveGrimoires(
   user: UserId,
   grimoireId: GrimoireId,
@@ -181,7 +172,6 @@ async function readZoteroPassage(
   return section.zotero;
 }
 
-// The references on Overview, by the Zotero passages that have any.
 async function readGrimoireZoteroReferences(
   user: UserId,
   grimoireId: GrimoireId,
@@ -249,7 +239,6 @@ async function readEssayNotes(
   return (await essayAt(user, address))?.essay.notes ?? [];
 }
 
-// The essays' outlines on Overview, by essay.
 async function readEssaySummaries(
   user: UserId,
   grimoireId: GrimoireId,

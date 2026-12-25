@@ -6,7 +6,6 @@ import { PIN_ROWS } from "./pins.ts";
 
 const onPin = fn();
 
-// The pin rows named in order, each as a tile that holds its card.
 function pinnedTiles(
   order: readonly string[],
 ): ComponentProps<typeof PinnedTiles>["tiles"] {

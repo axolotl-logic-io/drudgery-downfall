@@ -32,7 +32,6 @@ const MANY = 5;
 interface Joining {
   readonly user: User;
   readonly grimoire: Grimoire;
-  // Of the invitation's emailed link.
   readonly token: string;
 }
 
@@ -63,7 +62,6 @@ describe("an invitation sent while its invitee joins", () => {
 
     const [, invited] = await writeWhileHeld(
       async (tx, startWrites) => {
-        // Accepting waits to save the membership until this one goes again.
         await tx
           .insert(grimoireMembers)
           .values({ grimoireId: grimoire.id, userId: user.id });

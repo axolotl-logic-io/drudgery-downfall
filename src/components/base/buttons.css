@@ -48,7 +48,6 @@
         color var(--action-transition),
         filter var(--action-transition);
 
-      /* Firefox keeps transitions running inside collapsed details. */
       :where(details:not([open]) > :not(summary)) & {
         transition: none;
       }

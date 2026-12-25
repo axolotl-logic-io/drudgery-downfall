@@ -1,6 +1,5 @@
 import type { SoundKind } from "@/domain/features/sounds/sound-kinds.ts";
 
-// The words for the sound effects' switches in Settings.
 const SOUNDS_COPY = {
   heading: "Sounds",
   kinds: {

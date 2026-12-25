@@ -12,8 +12,6 @@ const CONFLICT: ParagraphConflict = {
   savedAt: new Date("2026-04-12T14:20:00Z"),
 };
 
-// What the paragraph editor shows when someone else saved the paragraph
-// first: their text, and the choice between the two.
 const meta = preview.meta({
   component: ParagraphConflictPanel,
   args: {

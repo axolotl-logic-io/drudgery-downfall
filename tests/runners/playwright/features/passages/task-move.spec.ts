@@ -34,9 +34,6 @@ test.describe("moving a task", () => {
         .getByRole(...named("region", PASSAGES_COPY.kinds.task))
         .getByRole(...named("link", PASSAGES_COPY.kinds.task)),
     );
-    // The overview shows the same Tasks passage and row, so the passage page
-    // must have replaced it before the row's menu opens, or the menu goes with
-    // it.
     const back = page
       .getByRole(...named("navigation", SITE_COPY.breadcrumbs))
       .getByRole(...named("link", grimoire.name));

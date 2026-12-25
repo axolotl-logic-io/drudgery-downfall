@@ -1,15 +1,8 @@
-// A side panel, the site panel or the grimoire panel, shows or goes at once
-// when the page opens or closes it, such as a docked panel restored as the page
-// loads, and slides in and out once the user has opened or closed it (the side
-// panel and surrounding layout). Call this as the user opens or closes the
-// panel's dialog, before the dialog changes.
 function slideFromNow(dialog: HTMLDialogElement | null): void {
   if (dialog === null || dialog.hasAttribute("data-slides")) {
     return;
   }
   dialog.setAttribute("data-slides", "");
-  // A closed panel now waits beyond its edge. Styling it there before it
-  // opens gives the first slide in its start.
   getComputedStyle(dialog).getPropertyValue("translate");
 }
 

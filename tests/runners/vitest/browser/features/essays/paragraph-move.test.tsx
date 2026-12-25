@@ -35,7 +35,6 @@ const current: ParagraphView = {
   citations: [],
 };
 
-// The editor as the page renders it while the paragraph is in section.
 function editor(section: Section): JSX.Element {
   return paragraphEditor(
     { ...current, section: section.name },
@@ -74,7 +73,6 @@ describe("moving a paragraph from its editor", () => {
     await expect.element(page.getByText(COPY.moved)).toBeInTheDocument();
     await expect.element(open).toHaveFocus();
 
-    // The action's answer carries the page again, so nothing asks for it.
     expect(refresh).not.toHaveBeenCalled();
 
     await rerender(editor(AFTERMATH));

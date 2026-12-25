@@ -10,9 +10,6 @@ import { dayOfMonth, monthOf, weekdayOf } from "@/util/shared/calendar-days.ts";
 const DATE_HEADING =
   "flex flex-col items-center self-stretch py-1 text-muted text-xs leading-tight nth-last-2:bg-period-current data-[today=true]:font-bold data-[today=true]:text-foreground";
 
-// A date's column heading in Home's tables: its weekday and day of the
-// month, or Today on the browser's own date. On a phone the weekday shrinks
-// to its letter.
 function DateHeading({
   date,
   today,
@@ -40,11 +37,6 @@ function DateHeading({
   );
 }
 
-// A period's column heading in Home's tables of streaks, by its first
-// date: a day as DateHeading names it, a week by its Monday's weekday, day
-// and month, and a month by its name. The period that holds the browser's
-// own date stands out. On a phone a week drops its weekday, since every
-// week starts on Monday.
 function PeriodHeading({
   cadence,
   start,

@@ -19,8 +19,6 @@ const preferences = createBrowserPreferences(
   (stored) => CONTEXT_MODE.safeParse(stored).data ?? "none",
 );
 
-// The paragraphs that a mode shows before and after the one being edited. Only
-// the nearest ones are labelled as such.
 function contextParagraphs(
   mode: ContextMode,
   { current, paragraphs, index }: ParagraphPlace,

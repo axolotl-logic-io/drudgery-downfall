@@ -10,9 +10,6 @@ import { LOGIN_COPY } from "@/copy/features/accounts/login.ts";
 import { SIGNUP_COPY } from "@/copy/features/accounts/signup.ts";
 import { INVITATION_LINK_COPY } from "@/copy/features/grimoires/grimoire-members.ts";
 
-// The frame of the signed-out pages: the sign-in page, the sign-up page, and
-// the page a sign-in link opens. It holds the site name, the page's intro,
-// and the page's form.
 const meta = preview.meta({
   component: SignInPanel,
   parameters: {
@@ -43,7 +40,6 @@ export const SignUp = meta.story({
   },
 });
 
-// The longest intro: an invitation for someone without an account.
 export const Invitation = meta.story({
   args: {
     intro: `${INVITATION_LINK_COPY.intro("Ada Lovelace", "Autumn Seminar")} ${INVITATION_LINK_COPY.needsName}`,

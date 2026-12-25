@@ -22,14 +22,12 @@ import { essayPath } from "@/util/features/essays/essay-path.ts";
 
 const GARD_SEARCH = /[?&]q=Gard(?:&|$)/u;
 
-// The trail band's heading, which names the page.
 function trailHeading(page: Page): ReturnType<Page["getByRole"]> {
   return page
     .getByRole(...named("region", SITE_COPY.breadcrumbs))
     .getByRole("heading", { level: 1 });
 }
 
-// Checks the trail band names the page heading, under the parents given.
 async function expectTrail(
   page: Page,
   heading: string,
@@ -42,7 +40,6 @@ async function expectTrail(
   await expect(links).toHaveText([...parents]);
 }
 
-// The grimoire rows in the finder.
 function listedGrimoires(page: Page): ReturnType<Page["getByRole"]> {
   return page.getByRole(...named("region", GRIMOIRES_PAGE_COPY.all));
 }

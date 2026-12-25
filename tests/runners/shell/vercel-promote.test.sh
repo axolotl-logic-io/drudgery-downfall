@@ -1,10 +1,4 @@
 #!/usr/bin/env bash
-# Tests for vercel-promote.sh, run by the root `mise run test:shell`:
-#
-#   bash tests/runners/shell/vercel-promote.test.sh
-#
-# A stand-in curl, first on PATH, answers with FAKE_STATUS and FAKE_BODY (or
-# fails with FAKE_EXIT) and logs its arguments, so no test reaches Vercel.
 set -euo pipefail
 
 here="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
@@ -35,9 +29,6 @@ printf '%s' "$FAKE_STATUS"
 FAKE
 chmod +x "$work/bin/curl"
 
-# Runs the script with the stand-in curl and the Vercel variables set, then
-# with any NAME=value arguments after `--` applied on top (an empty value
-# unsets the variable). Sets `code`, `out` and `err`.
 promote() {
   local -a args=()
   while [ "$#" -gt 0 ] && [ "$1" != -- ]; do

@@ -14,7 +14,6 @@ import {
   uniqueIndex,
   uuid,
 } from "drizzle-orm/pg-core";
-// drizzle-kit loads this file and can't read @/, so it imports with #src/.
 import {
   PASSAGE_KINDS,
   PASSAGE_WORD_MAX,
@@ -28,14 +27,10 @@ import { isOneLine } from "#src/server/shared/db/one-line.ts";
 import { isOneOf } from "#src/server/shared/db/one-of.ts";
 import { grimoires } from "./grimoires.ts";
 
-// Trim the same whitespace as the passage name form, including nonbreaking
-// spaces.
 function passageNameKey(name: PgColumn | string): SQL<string> {
   return sql<string>`lower(btrim(${name}, U&'\\0009\\000A\\000B\\000C\\000D\\0020\\00A0\\1680\\2000\\2001\\2002\\2003\\2004\\2005\\2006\\2007\\2008\\2009\\200A\\2028\\2029\\202F\\205F\\3000\\FEFF'))`;
 }
 
-// The database checks name, type and an essay's word goal. The code's rule for
-// name is PASSAGE_WORD (src/domain/features/passages/passage.ts).
 const passages = pgTable(
   "passages",
   {
@@ -49,9 +44,6 @@ const passages = pgTable(
     type: text("type", { enum: PASSAGE_KINDS }).notNull(),
     essayWordGoal: integer("essay_word_goal"),
     version: integer("version").notNull().default(0),
-    // The passage's place among the grimoire's pinned passages, which its
-    // Overview shows in full, for everyone in the grimoire; null while it isn't
-    // pinned. Only the order matters, so the places may have gaps.
     pinnedPosition: integer("pinned_position"),
     pinnedRow: integer("pinned_row"),
   },
@@ -74,8 +66,6 @@ const passages = pgTable(
   ],
 );
 
-// The database checks text and cadence. The code's rule for text is TASK_TEXT
-// (src/domain/features/passages/passage.ts).
 const tasks = pgTable(
   "tasks",
   {
@@ -86,14 +76,9 @@ const tasks = pgTable(
     text: text("text").notNull(),
     taskNumber: integer("task_number"),
     checkedOff: boolean("checked_off").notNull().default(false),
-    // The grimoire owner's calendar date when the task was checked off. A
-    // recurring task counts as checked off only in the day, week or month that
-    // holds that date, by its cadence.
     checkedOffOn: date("checked_off_on", { mode: "string" }),
     recurring: boolean("recurring").notNull().default(false),
     recurringSince: timestamp("recurring_since", { withTimezone: true }),
-    // How often a recurring task repeats. A one-off task keeps the cadence
-    // it last had, which it takes again if it is made recurring.
     cadence: text("cadence", { enum: CADENCES }).notNull().default("daily"),
     movedAt: timestamp("moved_at", { withTimezone: true }),
     createdAt: timestamp("created_at", { withTimezone: true })

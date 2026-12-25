@@ -29,7 +29,6 @@ import { useRequest } from "@/hooks/shared/use-request.ts";
 
 const COPY: typeof ZOTERO_COPY.list = ZOTERO_COPY.list;
 
-// The last successful sync time. The owner also sees the Sync button.
 function SyncBar({
   grimoireId,
   zotero,
@@ -62,9 +61,6 @@ function SyncBar({
   );
 }
 
-// Why the references may be out of date, if they are: the collection can't be
-// reached, or the last sync failed. The owner reads what to do about each, and
-// everyone else whom to ask.
 function syncProblem(
   { unavailable, lastSyncProblem }: ZoteroPassage,
   isOwner: boolean,
@@ -87,8 +83,6 @@ function syncProblem(
   return texts.join(" ");
 }
 
-// Why the references may be out of date, and for the owner, the way to
-// reconnect and what went wrong with that.
 function PassageNotices({
   grimoireId,
   zotero,
@@ -115,11 +109,6 @@ function PassageNotices({
   );
 }
 
-// A Zotero List passage on its own page, under its name in the header: the
-// passage's size, and for the grimoire's owner its settings and Sync;
-// then why the references may be out of date, a search field, with Hide checked
-// when the passage is checkable, and the references in the passage's order.
-// Hide checked is that page's own: other people in the grimoire never see it.
 function ZoteroPassagePage({
   grimoireId,
   zotero,
@@ -128,9 +117,7 @@ function ZoteroPassagePage({
 }: {
   readonly grimoireId: GrimoireId;
   readonly zotero: ZoteroPassage;
-  // Whether the viewer owns the grimoire.
   readonly owner: boolean;
-  // How connecting went, if Zotero just sent the owner back.
   readonly outcome?: ZoteroOutcome | undefined;
 }): JSX.Element {
   const [search, setSearch] = useState("");

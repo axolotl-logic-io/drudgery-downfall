@@ -26,7 +26,6 @@ function dialogFrame(Story: ComponentType): JSX.Element {
   );
 }
 
-// Zotero setup, as the New passage dialog shows it.
 const meta = preview.meta({
   component: ZoteroSetupPanel,
   args: {

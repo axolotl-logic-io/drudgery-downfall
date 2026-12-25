@@ -11,7 +11,6 @@ import {
 
 import { HeaderPanelContext } from "@/components/features/site/header-panel-context.ts";
 
-// The header and content route slots share their portal target here.
 function HeaderPanelProvider({
   children,
 }: {
@@ -35,8 +34,6 @@ function HeaderPanelControl({
   readonly className: string;
 }): JSX.Element {
   const setHost = use(HeaderPanelContext)?.setHost;
-  // React attaches this ref when the header hydrates or returns to view.
-  // A header leaving after its successor arrived must leave that host alone.
   const register = useCallback(
     (host: HTMLDivElement | null): (() => void) | undefined => {
       if (host === null || setHost === undefined) {

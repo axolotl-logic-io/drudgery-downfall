@@ -1,17 +1,8 @@
-// The import boundaries between the folders of src/. `mise run lint` checks
-// them with dependency-cruiser, which matches paths by regular expression.
-//
-// dependency-cruiser doesn't read "use client" or "use server", so these rules
-// go by folder. They can't tell whether a component runs in the browser, or
-// that an actions/ module declares a Server Action.
-
 const LAYERS =
   "^src/(actions|app|components|constants|copy|data|domain|hooks|rules|server|util)/";
-// The categories whose modules live in features/<feature>/ or shared/.
 const SPLIT = "actions|constants|copy|data|domain|hooks|rules|server|util";
 const SPLIT_CATEGORY = `^src/(${SPLIT})/`;
 const SPLIT_FOLDER = `^src/(${SPLIT})/(features/[^/]+|shared)/`;
-// The entry points that Next.js loads from the source root.
 const ROOT_ENTRY =
   "^src/(proxy|middleware|instrumentation|instrumentation-client)[.]ts$";
 const APP_ENTRY =
@@ -19,9 +10,7 @@ const APP_ENTRY =
 const APP_CODE = "^src/app/.*[.][cm]?[jt]sx?$";
 const ERROR_ENTRY = "/(global-)?error[.]tsx$";
 
-// The modules that build the paths of Next.js routes.
 const PATH_MODULE = "^src/util/features/.*-path[.]ts$";
-// Hooks, and the plain modules that only the browser can run.
 const BROWSER_CODE =
   "^src/(hooks/|components/base/async-event[.]|components/features/(essays/paragraph-dom|sounds/sound-effects)[.])";
 const FEATURE_READS = "^src/server/features/.*-reads[.]ts$";
@@ -30,7 +19,6 @@ const UI_FRAMEWORK = "(^|node_modules/)(@types/)?(react|react-dom|next)(/|$)";
 const SERVER_PACKAGE =
   "(^|node_modules/)(server-only|@vercel/functions|next/(cache|headers|server)([.]js|$))";
 
-// Modules in folder can import from the source folders only.
 function onlyFrom(folder, sources) {
   const sourceFolders = sources.map((source) => `${source}/`).join(", ");
   return {
@@ -42,8 +30,6 @@ function onlyFrom(folder, sources) {
   };
 }
 
-// No module can be at the matched paths. A module is found by its imports, by
-// the modules that import it, or by having neither.
 function misplaced(name, comment, paths) {
   const rule = { comment, severity: "error" };
   return [
@@ -69,7 +55,6 @@ const APP_COMMENT =
 
 export default {
   forbidden: [
-    // Where modules live.
     ...misplaced("outside-layers", LAYER_COMMENT, {
       path: "^src/",
       pathNot: [LAYERS, ROOT_ENTRY],
@@ -103,7 +88,6 @@ export default {
       to: { path: "^src/app/" },
     },
 
-    // The lower layers, which the browser and the server both load.
     onlyFrom("copy", ["constants", "copy", "data", "domain", "rules"]),
     onlyFrom("data", ["constants", "data", "domain"]),
     onlyFrom("domain", ["constants", "domain", "server"]),
@@ -151,7 +135,6 @@ export default {
       to: { dependencyTypes: ["core"] },
     },
 
-    // Helpers that belong to one layer.
     {
       name: "actions-shared-is-private",
       comment: "actions/shared/ is private to its layer.",
@@ -168,7 +151,6 @@ export default {
       to: { dependencyTypes: ["export"] },
     },
 
-    // Components and hooks.
     {
       name: "base-without-features",
       comment:
@@ -219,7 +201,6 @@ export default {
       to: { path: "^src/actions/", dependencyTypes: ["type-only"] },
     },
 
-    // The server.
     {
       name: "server-without-actions",
       comment:
@@ -279,7 +260,6 @@ export default {
       },
     },
     {
-      // Zotero completes its OAuth handshake with a browser redirect.
       name: "rendering-without-writes",
       comment:
         "Rendering cannot import server writes. Rendering can import current-user.ts, local-path.ts, and the modules named *-reads.ts. Submit writes through an action. Name a route handler that writes in this rule.",
@@ -299,7 +279,6 @@ export default {
   ],
   options: {
     doNotFollow: { path: "node_modules" },
-    // Boundaries apply to type-only imports too.
     tsPreCompilationDeps: true,
     tsConfig: { fileName: "tsconfig.json" },
     enhancedResolveOptions: {

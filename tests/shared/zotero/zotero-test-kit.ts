@@ -1,8 +1,3 @@
-// Zotero List passages for a server or Playwright test: a Zotero
-// account of the test's own in the run's fake Zotero (fake-zotero.ts),
-// connected through the OAuth flow the site uses, and a grimoire with a passage
-// imported from one of its collections, made through the site's writes.
-
 import { createGrimoire } from "#tests/shared/create-grimoire-test-kit.ts";
 import { readZoteroPassage } from "#tests/shared/test-database/page-reads-test-kit.ts";
 import type { User } from "@/domain/features/accounts/user.ts";
@@ -24,14 +19,10 @@ import {
 
 const SITE = "http://localhost:3494";
 
-// The username of a Zotero account of the test's own.
 function zoteroUsername(): string {
   return `reader-${crypto.randomUUID()}`;
 }
 
-// Goes through OAuth for the user with the Zotero account with username, as
-// Connect Zotero and accepting on Zotero's page do. The address of the site
-// that they come back to.
 async function returnFromZotero(user: User, username: string): Promise<string> {
   const started = await beginZoteroConnection(user.id, {
     origin: SITE,
@@ -48,8 +39,6 @@ async function returnFromZotero(user: User, username: string): Promise<string> {
   });
 }
 
-// Connects the user's Drudgery's Downfall account to the Zotero account with
-// username. The API key the site saved.
 async function connectZotero(user: User, username: string): Promise<string> {
   const returned = await returnFromZotero(user, username);
   if (!returned.includes("zotero=connected")) {
@@ -62,12 +51,10 @@ async function connectZotero(user: User, username: string): Promise<string> {
   return key.apiKey;
 }
 
-// The bib HTML of a book's MLA entry, with its title in italics.
 function bookBib(author: string, title: string): string {
   return `${author}. <i>${title}</i>. Example Press, 2020.`;
 }
 
-// Imports the collection, which must add a passage.
 async function importPassage(
   ...source: Parameters<typeof importZoteroCollection>
 ): Promise<PassageId> {
@@ -80,11 +67,8 @@ async function importPassage(
   return imported.id;
 }
 
-// A connected owner's grimoire with a passage imported from a new collection of
-// these items.
 interface ZoteroGrimoire {
   readonly owner: User;
-  // The owner's username at Zotero.
   readonly username: string;
   readonly grimoireId: GrimoireId;
   readonly collectionKey: string;
@@ -133,7 +117,6 @@ async function zoteroGrimoire(
   return { owner, username, grimoireId, collectionKey, passageId, itemKeys };
 }
 
-// The passage as the user sees it, which must exist.
 async function zoteroPassageOf(
   user: User,
   {

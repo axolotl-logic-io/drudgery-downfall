@@ -36,8 +36,6 @@ import {
 
 type Probe = (user: UserId) => Promise<boolean>;
 
-// For each predicate, whether it opens the shared grimoire's rows of its table
-// to the user.
 function predicateProbes({
   grimoire,
   otherGrimoire,
@@ -45,7 +43,6 @@ function predicateProbes({
   first,
   users,
 }: GrimoireRoles): Readonly<Record<string, Probe>> {
-  // Whether the predicate opens any of the table's rows that match.
   function opens(
     table: PgTable,
     rows: SQL | undefined,
@@ -90,7 +87,6 @@ function predicateProbes({
       eq(grimoireInvitations.grimoireId, grimoire.id),
       grimoireInvitationTo,
     ),
-    // The member's check-off, which streaks read for everyone in the grimoire.
     checkOffInGrimoireOpenTo: opens(
       events,
       eq(events.grimoireId, grimoire.id),
@@ -101,7 +97,6 @@ function predicateProbes({
       eq(tallyDays.grimoireId, grimoire.id),
       tallyDayOpenTo,
     ),
-    // The owner's event for adding the first task.
     eventOwnedBy: opens(
       events,
       and(
@@ -114,8 +109,6 @@ function predicateProbes({
   };
 }
 
-// Who each predicate opens the shared grimoire's rows to: the owner and
-// accepted members, unless the predicate says otherwise.
 const OPEN_TO_OWNER_AND_MEMBER: readonly Role[] = ["owner", "member"];
 const EXPECTED_REACH: Readonly<Record<string, readonly Role[]>> = {
   grimoireOwnedBy: ["owner"],

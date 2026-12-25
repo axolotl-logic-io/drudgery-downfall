@@ -1,6 +1,3 @@
-// The owner's Morning grimoire with a recurring task, Stretch, and the two
-// places that check a task off now: its passage and Home. The streak, health
-// and shared task kits add their own history to it.
 import { eq } from "drizzle-orm";
 import { testData } from "#tests/shared/test-database/data-test-kit.ts";
 import { startingPassages } from "#tests/shared/test-database/page-reads-test-kit.ts";
@@ -17,8 +14,6 @@ import { tasks } from "@/server/shared/db/tables/passages.ts";
 import { localDate } from "@/util/shared/local-date.ts";
 import { taskIdentity } from "./stored-check-off-test-kit.ts";
 
-// The instant that the fixed-instant tests read at: noon UTC on Tuesday 10
-// March 2026.
 const NOW = new Date("2026-03-10T12:00:00Z");
 
 interface Morning {
@@ -28,7 +23,6 @@ interface Morning {
   readonly stretch: Task;
 }
 
-// Stretch is daily unless given another cadence, and has the first task number.
 async function morning(cadence: Cadence = "daily"): Promise<Morning> {
   const owner = await testUser();
   const data = testData(owner);
@@ -38,8 +32,6 @@ async function morning(cadence: Cadence = "daily"): Promise<Morning> {
   return { owner, grimoire, passageId: passage.id, stretch };
 }
 
-// The grimoire's tasks, in the owner's time zone, as though added at the
-// moment, and repeating since then unless given another.
 async function addedAt(
   grimoire: Grimoire,
   moment: Date,
@@ -51,7 +43,6 @@ async function addedAt(
     .where(eq(tasks.grimoireId, grimoire.id));
 }
 
-// Checks the task off or unchecks it, Stretch unless given another.
 function fromPassage(
   user: User,
   { grimoire, passageId, stretch }: Morning,
@@ -71,7 +62,6 @@ interface HomeMark {
   readonly date?: string;
 }
 
-// The same, for the day of now unless given another date.
 function fromHome(
   user: User,
   { grimoire, stretch }: Morning,

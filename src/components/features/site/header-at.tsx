@@ -13,20 +13,16 @@ import { SiteHeader } from "@/components/features/site/site-header.tsx";
 import { TrailBand } from "@/components/features/site/trail-band.tsx";
 import { currentUser } from "@/server/features/accounts/current-user.ts";
 
-// A signed-out visitor gets the trail of a page anyone may open,
-// such as a timer link.
 async function HeaderAt({
   path,
   query,
   timerFocus = false,
 }: {
   readonly path: readonly string[];
-  // The address's search parameters.
   readonly query?: SearchParameters;
   readonly timerFocus?: boolean;
 }): Promise<JSX.Element> {
   const user = await currentUser();
-  // Home's band links to the places under it instead of naming it.
   if (user !== undefined && path.length === 0) {
     return SiteHeader({ trail: <HomePlaces /> });
   }
@@ -59,7 +55,6 @@ async function HeaderAt({
       return item;
     },
   );
-  // A grimoire has its own panel, and the Focus Timer has none.
   return SiteHeader({
     trail: <TrailBand items={breadcrumbs} />,
     showTimerPanel: !(resolved.hasGrimoire || timerFocus),

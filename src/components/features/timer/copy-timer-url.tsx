@@ -8,8 +8,6 @@ import { useCopyUrl } from "@/hooks/features/timer/use-copy-url.ts";
 import { useIsHydrated } from "@/hooks/shared/use-hydrated.ts";
 import { sharedTimerPath } from "@/util/features/timer/shared-timer-path.ts";
 
-// Copies the link to the account's own timer page, so others can open it
-// and follow the account's timer.
 function CopyTimerUrl({ account }: { readonly account: UserId }): JSX.Element {
   const hydrated = useIsHydrated();
   const url = hydrated

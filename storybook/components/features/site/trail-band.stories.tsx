@@ -20,7 +20,6 @@ const ESSAY_SETTINGS: JSX.Element = (
 );
 const SINGLE: readonly Breadcrumb[] = [{ label: TIMER_COPY.heading }];
 const NESTED: readonly Breadcrumb[] = [...THESIS_TRAIL, { label: ESSAY_TITLE }];
-// A shared grimoire's own page, with its marks and controls.
 const WITH_DETAILS: readonly Breadcrumb[] = [
   ...THESIS_TRAIL.slice(0, -1),
   grimoireOverviewBreadcrumb(THESIS_ENTRY.grimoire),
@@ -31,8 +30,6 @@ const WITH_ACTION: readonly Breadcrumb[] = [
 ];
 const LONG: readonly Breadcrumb[] = [...THESIS_TRAIL, { label: LONG_TITLE }];
 
-// The trail band in a page's header: the links to the pages above the
-// current page, then the current page's name.
 const meta = preview.meta({
   component: TrailBand,
   args: { items: NESTED },

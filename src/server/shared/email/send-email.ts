@@ -1,5 +1,3 @@
-// The site's one way to send an email. EMAIL_TRANSPORT chooses how: through
-// Resend, as production does, or into the Playwright tests' file outbox.
 import { EmailError } from "@/server/shared/email/email-failure.ts";
 import type { EmailMessage } from "@/server/shared/email/email-message.ts";
 import { writeToOutbox } from "@/server/shared/email/outbox.ts";
@@ -17,8 +15,6 @@ const RETRY_WAITS_MS: readonly number[] = [
   THIRD_TRY_WAIT_MS,
 ];
 
-// Sends the message, once per idempotency key. Throws an EmailError,
-// with its problem, when Resend doesn't take the email.
 async function sendEmail(message: EmailMessage): Promise<void> {
   if (readEmailTransport() === "outbox") {
     await writeToOutbox(message, readEmailOutboxDir());
@@ -33,9 +29,6 @@ function waitFor(milliseconds: number): Promise<void> {
   });
 }
 
-// Sends the message, trying again while its problem is retryable and a wait is
-// left. Every try carries the same idempotency key, so a try whose answer was
-// lost sends no second email.
 async function sendEmailWithRetries(
   message: EmailMessage,
   waits: readonly number[] = RETRY_WAITS_MS,

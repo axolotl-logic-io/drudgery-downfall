@@ -1,19 +1,6 @@
 #!/usr/bin/env bash
-# Print a Vercel deployment's JSON from the REST API:
-#
-#   .github/scripts/vercel-deployment.sh <url or host> [<seconds to wait>]
-#
-# The host may be a deployment's own URL or an alias such as the production
-# domain. With a wait, it polls until the deployment is READY, ERROR or
-# CANCELED, or the time runs out, and prints the last deployment answer;
-# the caller checks .readyState. A 404 is retried while waiting, since
-# a new deployment may take time to appear. Other errors fail the lookup.
-# Needs VERCEL_TOKEN and VERCEL_ORG_ID (the team).
-#
-# The release and preview workflows use this rather than `vercel inspect`,
-# which answered "User not found" with the workflows' token in Vercel CLI
-# 64.0.1: the command looks up the token's user (GET /v2/user) first. Test it
-# again when the CLI no longer makes that request for a token.
+# `vercel inspect` answered "User not found" with the workflows' token in Vercel
+# CLI 64.0.1, so this uses the REST API.
 set -euo pipefail
 
 host="${1:?usage: vercel-deployment.sh <url or host> [<seconds to wait>]}"

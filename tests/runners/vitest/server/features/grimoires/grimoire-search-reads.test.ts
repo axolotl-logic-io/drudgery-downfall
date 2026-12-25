@@ -40,7 +40,6 @@ import { saveParagraph } from "@/server/features/essays/paragraph-writes.ts";
 import { searchGrimoires } from "@/server/features/grimoires/grimoire-search-reads.ts";
 import { changeGrimoireStatus } from "@/server/features/grimoires/grimoire-writes.ts";
 
-// Days from now, on either side of the 30 quiet days that make one rest.
 const DAYS_TO_REST = -31;
 const DAYS_TO_STAY = -29;
 
@@ -130,7 +129,6 @@ describe("search across a user's grimoires", () => {
         ],
       },
     ]);
-    // A passage found by its name alone comes without its contents.
     expect((await searchGrimoires(owner.id, "tasks")).passages).toMatchObject([
       { passage: { id: starting.id }, matches: [], contents: [] },
     ]);
@@ -248,7 +246,6 @@ describe("search across a user's grimoires", () => {
 
     const { passages } = await searchGrimoires(owner.id, "ferns");
 
-    // The passage whose own name matches comes first.
     expect(passages).toMatchObject([
       {
         grimoire: { id: old.id },
@@ -264,11 +261,9 @@ describe("search across a user's grimoires", () => {
         tallies: undefined,
       },
     ]);
-    // The statement gives what the passage's own reads give.
     expect(passages[0]?.tallies).toStrictEqual(
       await readGrimoireTallies(owner.id, old.id),
     );
-    // A task can move within its own grimoire and to the Active ones.
     expect(passages.map(({ moveGrimoires }) => moveGrimoires)).toStrictEqual([
       await readMoveGrimoires(owner.id, old.id),
       await readMoveGrimoires(owner.id, garden.id),

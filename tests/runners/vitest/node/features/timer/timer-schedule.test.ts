@@ -17,14 +17,11 @@ const FIFTY_TEN: TimerSchedule = {
   breakMinutes: BREAK,
   startMs: T,
 };
-// Minutes into a period, for a phase seen partway through.
 const PARTWAY = 5;
-// Three years of 60-minute cycles.
 const CYCLES_IN_THREE_YEARS = 26_280;
 const QUARTER_SECOND_MS = 250;
 const HALF_MINUTE_MS = 30_000;
 
-// The schedule's phase the given minutes after its start.
 function at(
   minutes: number,
   schedule = FIFTY_TEN,

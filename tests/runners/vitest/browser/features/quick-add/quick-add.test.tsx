@@ -116,7 +116,6 @@ describe("the Quick Add dialog", () => {
 
       await expect.element(passage).toHaveValue("Sketches");
       await expect.element(text).toHaveAccessibleName(QUICK_ADD_COPY.textLabel);
-      // Sketches holds tallies, which have no check-off.
       await expect
         .element(dialog.getByRole("checkbox"))
         .not.toBeInTheDocument();
@@ -292,7 +291,6 @@ describe("the Quick Add dialog", () => {
 
       await expect.element(text).toHaveFocus();
 
-      // Plans is a task passage, so its checked-off choice comes before Add.
       await userEvent.tab();
 
       await expect

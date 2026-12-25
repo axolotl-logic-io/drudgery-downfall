@@ -14,7 +14,6 @@ import type { User } from "@/domain/features/accounts/user.ts";
 import { saveTimeZone } from "@/server/features/accounts/user-writes.ts";
 import { addDays, localDate, startOfDate } from "@/util/shared/local-date.ts";
 
-// More than the seconds between the test's clock and the reads'.
 const LATEST_READ_SECONDS: number = SECONDS_PER_MINUTE;
 const SIX_HOURS_AHEAD = "Etc/GMT-6";
 
@@ -22,7 +21,6 @@ test("a passage and a grimoire are kept until the owner's midnight, with tasks o
   const { owner, member, grimoire } = await sharedGrimoire("Fox den");
   const stranger = await testUser();
   const now = new Date();
-  // The member's own midnight comes six hours before the owner's.
   await saveTimeZone(member.id, SIX_HOURS_AHEAD);
   const { tasks } = await startingPassages(owner.id, grimoire.id);
   const passageId = tasks.id;
@@ -31,7 +29,6 @@ test("a passage and a grimoire are kept until the owner's midnight, with tasks o
     (midnight.getTime() - now.getTime()) / MS_PER_SECOND,
   );
 
-  // The seconds each read is kept for, if it ends.
   async function endsFor(user: User): Promise<(number | undefined)[]> {
     const lifetimes = await lifetimesOf(async () => {
       await readTasksNow(user.id, grimoire.id, passageId);

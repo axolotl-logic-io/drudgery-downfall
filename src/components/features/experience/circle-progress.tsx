@@ -3,7 +3,6 @@ import { ProgressBar } from "@/components/base/progress-bar.tsx";
 import { EXPERIENCE_COPY } from "@/copy/features/experience/experience.ts";
 import type { Experience } from "@/domain/features/experience/experience.ts";
 
-// The bar toward the next circle.
 function CircleProgress({
   experience: { circle, circleStart, experience, nextCircleStart },
 }: {

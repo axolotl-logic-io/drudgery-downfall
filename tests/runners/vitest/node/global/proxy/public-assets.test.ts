@@ -1,6 +1,3 @@
-// The favicon's source, page images, sound effects, monster drawings and the
-// licences Credits links to remain public.
-
 import { unstable_doesMiddlewareMatch as doesProxyMatch } from "next/experimental/testing/server";
 import { describe, expect, test } from "vitest";
 import { SOUNDS } from "@/components/features/sounds/sound-effects.ts";

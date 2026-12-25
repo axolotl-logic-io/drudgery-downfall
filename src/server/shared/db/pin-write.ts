@@ -8,8 +8,6 @@ import {
 } from "@/server/shared/db/read-cache.ts";
 import { writeTransaction } from "@/server/shared/db/write-transaction.ts";
 
-// Runs user's change to some pins in a transaction, then expires the reads that
-// show those pins when it saved.
 async function writePins(
   name: string,
   user: UserId,

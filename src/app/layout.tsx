@@ -14,8 +14,7 @@ import { readCurrentTimer } from "@/server/features/timer/current-timer-reads.ts
 import "./globals.css";
 
 export const metadata: Metadata = SITE_METADATA;
-// Colours the browser's own bar like the page: --background in
-// src/components/features/appearance/theme.css. Change them together.
+// Must match --background in theme.css.
 export const viewport: Viewport = { themeColor: "rgb(33, 23, 26)" };
 export const instant = false;
 

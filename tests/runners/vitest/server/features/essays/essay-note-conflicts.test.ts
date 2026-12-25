@@ -32,7 +32,6 @@ describe("essay note conflicts", () => {
 
     await signIn(member);
 
-    // The user's page stays as it is, with the field and its text.
     await expect(
       doesWriteExpireRead(
         () => readEssayNotes(member.id, address),

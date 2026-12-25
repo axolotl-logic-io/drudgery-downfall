@@ -1,15 +1,7 @@
-// The email that invites someone to a grimoire, holding its acceptance link, in
-// Vellum's voice, as plain text and as simple HTML.
-
 import { GRIMOIRE_INVITATION_EMAIL_COPY } from "@/copy/features/grimoires/grimoire-members.ts";
 import type { EmailMessage } from "@/server/shared/email/email-message.ts";
 import { linkEmail } from "@/server/shared/email/link-email.ts";
 
-// The email to `to` inviting them to the grimoire named grimoireName, from
-// invitedBy, holding the acceptance link at url, sent once per
-// idempotencyKey. It names the grimoire's owner when someone else invites,
-// and says when an account was set aside for the address, since an
-// invitation to an address with no account creates one.
 function grimoireInvitationEmail({
   to,
   url,

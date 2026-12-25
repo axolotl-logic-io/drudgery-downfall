@@ -1,9 +1,3 @@
-// The Playwright tests' email transport: each email, and each email the site
-// chose not to send, becomes a JSON file in the outbox folder, which
-// tests/shared/outbox-files-test-kit.ts reads. One of the two files that may
-// use Node's file system (biome.jsonc); only send-email.ts and
-// withheld-email.ts write with it.
-
 import { mkdir, rename, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import {
@@ -12,29 +6,20 @@ import {
 } from "@/server/shared/email/email-message.ts";
 import { systemNow } from "@/util/shared/clock.ts";
 
-// What an idempotency key may keep in a file name.
 const UNSAFE_FILE_NAME_CHARACTERS = /[^\w.-]/gu;
 
-// Where the process keeps the number of entries it has written, shared by
-// every copy of this module its bundles load.
 const ENTRIES_WRITTEN = Symbol.for(
   "drudgery-downfall.email-outbox.entries-written",
 );
 
-// The next entry's sequence: one more than the last entry this process
-// wrote, starting at 1.
 function nextSequence(): number {
   const sequence = Number(Reflect.get(globalThis, ENTRIES_WRITTEN) ?? 0) + 1;
   Reflect.set(globalThis, ENTRIES_WRITTEN, sequence);
   return sequence;
 }
 
-// Writes entry to `<directory>/<fileName>`, whole or not at all: it is
-// written to a temporary file of its own (`<fileName>.<uuid>.tmp`) and
-// renamed into place, because the tests read the outbox while other tests'
-// emails are being written, and a plain write shows them an empty or
-// half-written file. Two writes under one name each rename their own file,
-// so the last one wins.
+// Renamed into place, because tests read the folder while other emails are
+// being written.
 async function writeEntry(
   directory: string,
   fileName: string,
@@ -47,12 +32,6 @@ async function writeEntry(
   await rename(writingPath, path);
 }
 
-// Writes the message to `<directory>/<its idempotency key>.json`, as
-// `{ kind: "email", sequence, from, to, subject, text, html, sentAt }`,
-// sentAt in ISO 8601. Each entry's sequence is greater than every earlier
-// entry's from this process, however close in time. A message sent again
-// with the same key overwrites its file, so the outbox holds it once, as
-// Resend sends it once.
 async function writeToOutbox(
   message: EmailMessage,
   directory: string,
@@ -73,9 +52,6 @@ async function writeToOutbox(
   );
 }
 
-// Writes a note that the site sent no email to `to` for a request it
-// refused, as `{ kind: "withheld", sequence, to, withheldAt }` in a file of
-// its own, `<directory>/withheld-<uuid>.json`.
 async function writeWithheldToOutbox(
   to: string,
   directory: string,

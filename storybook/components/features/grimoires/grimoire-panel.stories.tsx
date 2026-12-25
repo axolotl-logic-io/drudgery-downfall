@@ -5,8 +5,6 @@ import { stopClock, WORKING } from "#storybook/shared/timer.ts";
 import { withTimer } from "#storybook/shared/with-timer.tsx";
 import { GrimoirePanel } from "@/components/features/grimoires/grimoire-panel.tsx";
 
-// The panel beside a grimoire. With an essay, it shows the essay's tabs and
-// the time left in the running timer. Without one, it shows the timer alone.
 const meta = preview.meta({
   component: GrimoirePanel,
   beforeEach: stopClock,

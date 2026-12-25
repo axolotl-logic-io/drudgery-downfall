@@ -30,10 +30,6 @@ import { useTaskText } from "@/hooks/features/passages/use-task-text.ts";
 import { useFieldIds } from "@/hooks/shared/use-field-ids.ts";
 import { useIsWideScreen } from "@/hooks/shared/use-wide-screen.ts";
 
-// The page's add box, which adds tasks one after another: Enter or its button
-// adds the text, then empties the field and keeps focus in it, so the next task
-// can follow at once. A refused text stays, with the reason. fieldRef gives the
-// page its field to return focus to.
 function PassageAdd({
   passage,
   contents,
@@ -88,7 +84,6 @@ function PassageAdd({
       },
     );
     if (wasSaved) {
-      // Keep what was typed while the task saved.
       setText((current) => (current === text ? "" : current));
     }
     if (document.activeElement === document.body) {

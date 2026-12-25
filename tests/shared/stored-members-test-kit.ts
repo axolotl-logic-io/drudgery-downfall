@@ -1,6 +1,3 @@
-// Multi-user grimoires made through the membership writes, as on the Members
-// page and in invitations on Grimoires, for the server and Playwright tests.
-
 import { testData } from "#tests/shared/test-database/data-test-kit.ts";
 import {
   findUserByEmail,
@@ -18,7 +15,6 @@ import { removeFromGrimoire } from "@/server/features/grimoires/membership-write
 
 const SITE = "http://localhost:3494";
 
-// Invites the address to the grimoire as inviter, now.
 function invite(
   inviter: User,
   grimoireId: GrimoireId,
@@ -31,7 +27,6 @@ function invite(
   );
 }
 
-// The account the address has, which inviting it made if it had none.
 async function accountOf(email: string): Promise<User> {
   const user = await findUserByEmail(email);
   if (user === undefined) {
@@ -40,7 +35,6 @@ async function accountOf(email: string): Promise<User> {
   return user;
 }
 
-// Leaves user with a pending invitation to the owner's grimoire.
 async function addInvitee(
   owner: User,
   grimoireId: GrimoireId,
@@ -52,8 +46,6 @@ async function addInvitee(
   }
 }
 
-// Makes user an accepted member of the owner's grimoire, as inviting them and
-// their accepting from Grimoires does.
 async function addMember(
   owner: User,
   grimoireId: GrimoireId,
@@ -65,8 +57,6 @@ async function addMember(
   }
 }
 
-// Makes user a member of the owner's grimoire, then removes them, as the
-// owner's Remove does: a former member.
 async function addRemovedMember(
   owner: User,
   grimoireId: GrimoireId,
@@ -82,7 +72,6 @@ async function addRemovedMember(
   }
 }
 
-// A user who owns two grimoires.
 async function ownerWithTwoGrimoires(): Promise<{
   readonly owner: User;
   readonly first: Grimoire;
@@ -94,7 +83,6 @@ async function ownerWithTwoGrimoires(): Promise<{
   return { owner, first, second };
 }
 
-// A grimoire with its owner and one member.
 async function sharedGrimoire(name?: string): Promise<{
   readonly owner: User;
   readonly member: User;

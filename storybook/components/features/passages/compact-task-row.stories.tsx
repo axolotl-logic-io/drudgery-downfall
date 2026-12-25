@@ -5,7 +5,6 @@ import { OPEN_TASK, RECURRING_TASK } from "#storybook/shared/passages.ts";
 import { SEVEN_DAY_TALLY, TALLY_TODAY } from "#storybook/shared/tallies.ts";
 import { CompactTaskRow } from "@/components/features/passages/compact-task-row.tsx";
 
-// A task's short line on its grimoire's card on Grimoires.
 const meta = preview.meta({
   component: CompactTaskRow,
   args: {

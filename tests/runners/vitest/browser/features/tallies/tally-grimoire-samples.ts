@@ -1,7 +1,3 @@
-// A grimoire's tallies as a tally passage reads them: today is 2026-11-24 in
-// UTC, with words written over the last days, one below zero, and books read
-// with no day yet.
-
 import { PASSAGE_ID } from "@/domain/features/passages/passage.ts";
 import { TASK_ID } from "@/domain/features/passages/task.ts";
 import type { TallyGrimoire } from "@/domain/features/tallies/tally.ts";

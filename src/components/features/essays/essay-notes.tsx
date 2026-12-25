@@ -27,10 +27,8 @@ import { noteExcerpt } from "@/util/features/notes/note-excerpt.ts";
 
 const COPY: typeof ESSAY_COPY.notes = ESSAY_COPY.notes;
 
-// Add a note's place among the notes' ids.
 const ADD = "add";
 
-// A note with Edit and Remove. Edit takes the focus by the note's id.
 function EssayNoteRow({
   note,
   busy,
@@ -83,8 +81,6 @@ function EssayNoteRow({
   );
 }
 
-// The Notes tab of an essay's grimoire panel: the essay's notes, newest
-// first, with Add a note, Edit and Remove. A removal offers Undo.
 function EssayNotes({
   address,
   notes,
@@ -104,8 +100,6 @@ function EssayNotes({
   const rootRef = useRef<HTMLDivElement>(null);
   const busy = editor !== undefined || removing;
   const focusNext = useNextFocus(!busy);
-  // The focus lost with an editor or a note goes to a note's Edit, by the
-  // note's id, or to Add a note.
   function refocus(target: string | undefined): void {
     focusNext(() =>
       document.activeElement === document.body
@@ -120,7 +114,6 @@ function EssayNotes({
     refocus(editor === undefined || editor === "new" ? ADD : editor.id);
     setEditor(undefined);
   }
-  // newer is the text that the editor showed after another member's change.
   async function save(text: string, newer?: string): Promise<NoteAnswer> {
     let id: string | undefined;
     let opened: string | undefined;

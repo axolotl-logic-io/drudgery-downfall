@@ -1,14 +1,11 @@
 // @vitest-environment node
-// An .mts file, as the vitest.browser-deps.mts it tests is.
 import { afterEach, describe, expect, test } from "vitest";
 import type { ViteUserConfig } from "vitest/config";
 import { createViteServer } from "vitest/node";
 import { ROOT } from "#scripts/repository-root.mts";
 import { prebundledBrowserDeps } from "#vitest.browser-deps.mts";
 
-// One of the site's own files, as the importer.
 const APP_FILE = `${ROOT}/src/x.tsx`;
-// This installed entry point is not imported by browser tests or pre-bundled.
 const UNLISTED_PACKAGE = "memfs";
 const MISSING_DEP_ERROR =
   /"memfs", imported by src\/x\.tsx.+vitest\.browser-deps\.mts/u;
@@ -17,8 +14,6 @@ type ViteServer = Awaited<ReturnType<typeof createViteServer>>;
 
 const servers: ViteServer[] = [];
 
-// A dev server with the plugin, as a browser project has, plus config, with
-// an optimizer cache of its own, named name.
 async function serverWith(
   name: string,
   config: ViteUserConfig = {},

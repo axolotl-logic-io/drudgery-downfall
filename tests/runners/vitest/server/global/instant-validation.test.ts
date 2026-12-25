@@ -13,8 +13,6 @@ import { sessions } from "@/server/shared/db/tables/sessions.ts";
 const VALIDATION_END = /<VALIDATION_MESSAGE>.*"type":"validation_end"/u;
 const HIGHLIGHTED_FOX = /<mark(?: [^>]*)?>fox<\/mark>/u;
 const URL_DATA_ERROR = "Next.js encountered URL data";
-// The development server is a process of its own and keeps the computer's
-// time, not the tests', so its session must last at any time.
 const NEVER = new Date("9999-01-01T00:00:00Z");
 const RUNTIME_DATA_ERROR = "Next.js encountered runtime data";
 
@@ -50,8 +48,6 @@ describe("next dev's instant validation", () => {
       async (origin, waitForLogLine): Promise<readonly PageResponse[]> =>
         await pages.reduce(async (previous, { path }) => {
           const responses = await previous;
-          // Next validates after the response ends. Observe one request at a
-          // time.
           const validated = waitForLogLine(
             (line) => VALIDATION_END.test(line) && line.includes(`${path}"`),
           );

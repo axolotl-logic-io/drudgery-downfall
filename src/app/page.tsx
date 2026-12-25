@@ -16,10 +16,6 @@ import { readHome } from "@/server/features/home/home-reads.ts";
 
 export const metadata: Metadata = { title: HOME_COPY.title };
 
-// Home, where a signed-in user lands. Its header links to Grimoires, Timer
-// and Badlands (home-places.tsx). The page shows the Home widgets the user
-// pins: their health and experience, their Fight card, their recurring tasks
-// and their Inbox.
 export default async function HomePage(): Promise<JSX.Element> {
   const user = await requireUser();
   const [activity, { pins, streaks, oneOffs, snoozes, taskPassages }] =

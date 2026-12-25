@@ -1,6 +1,3 @@
-// What continuing from an emailed link saves besides the session: the sign-up
-// of an address with no account, or an invited one.
-
 import { eq, type SQL, sql } from "drizzle-orm";
 import type { WithSubquery } from "drizzle-orm/subquery";
 import { DEFAULT_TIME_ZONE } from "@/constants/features/accounts/accounts.ts";
@@ -19,26 +16,19 @@ import { verifications } from "@/server/shared/db/tables/sessions.ts";
 import { users } from "@/server/shared/db/tables/users.ts";
 import { writeTransaction } from "@/server/shared/db/write-transaction.ts";
 
-// The name given at sign-up, checked (checkUserName), and the time zone.
 interface SignUpDetails {
   readonly name: UserNameCheck;
   readonly timeZone: string;
 }
 
-// The name to save at sign-up, or null when the one given isn't valid.
 function signUpName({ name }: SignUpDetails): string | null {
   return name.kind === "valid" ? name.name : null;
 }
 
-// The time zone to save at sign-up: the one given when Postgres knows it,
-// or else UTC.
 function signUpTimeZone({ timeZone }: SignUpDetails): SQL {
   return sql`coalesce(${knownTimeZone(timeZone)}, ${DEFAULT_TIME_ZONE})`;
 }
 
-// The part of a statement that completes the sign-up of the account in its
-// part named `account`. A signed-up account keeps its name and time zone, and
-// an invited one stays invited without a valid name.
 function signUpPart(
   tx: Transaction,
   account: string,
@@ -56,9 +46,6 @@ function signUpPart(
   `);
 }
 
-// Signs up the address of the unexpired sign-in link that holds token, with a
-// valid name: makes its account, or completes an invited one. A signed-up
-// account keeps its name and time zone. The link stays unused.
 async function signUpWithLink(
   token: string,
   details: SignUpDetails,

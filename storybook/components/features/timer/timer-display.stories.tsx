@@ -12,7 +12,6 @@ const LONG_WORK: TimerSchedule = {
   startMs: Date.parse("2026-04-12T13:58:00Z"),
 };
 
-// The timer's countdown display for a schedule.
 const meta = preview.meta({
   component: TimerDisplay,
   beforeEach: stopClock,

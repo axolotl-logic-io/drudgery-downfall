@@ -9,9 +9,6 @@ import { playOpen } from "#storybook/shared/play-open.ts";
 import { ParagraphDock } from "@/components/features/essays/paragraph-dock.tsx";
 import { ESSAY_COPY as COPY } from "@/copy/features/essays/essay.ts";
 
-// The paragraph editor's actions: the paragraphs before and after, the
-// context to show around this one, and a citation. A phone keeps them at the
-// foot of the screen.
 const meta = preview.meta({
   component: ParagraphDock,
   args: {

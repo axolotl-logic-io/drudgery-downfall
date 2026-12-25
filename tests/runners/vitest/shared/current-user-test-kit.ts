@@ -1,16 +1,8 @@
-// For tests of pages, Server Actions and routes: a stand-in for
-// current-user.ts, which vitest.browser-setup.ts mounts for browser tests and
-// a server test file mounts itself. Each test signs in with
-// signInAs(SIGNED_IN_USER). Both functions
-// answer with the user it signed in; signOut() leaves currentUser answering
-// undefined and requireUser throwing, as the real one redirects.
-
 import { vi } from "vitest";
 import type { User } from "@/domain/features/accounts/user.ts";
 import type * as currentUserModule from "@/server/features/accounts/current-user.ts";
 import { sampleUserId } from "./id-test-kit.ts";
 
-// The signed-in user for browser tests.
 const SIGNED_IN_USER: User = {
   id: sampleUserId("7a6b5c4d-3e2f-4a1b-9c8d-7e6f5a4b3c2d"),
   email: "fox@example.com",
@@ -19,7 +11,6 @@ const SIGNED_IN_USER: User = {
   timeZone: "UTC",
 };
 
-// What requireUser throws for a signed-out request, as redirect() would.
 const SIGNED_OUT_REDIRECT = "NEXT_REDIRECT to the sign-in page";
 
 const currentUser = vi.fn<typeof currentUserModule.currentUser>();

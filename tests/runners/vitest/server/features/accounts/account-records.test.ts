@@ -1,6 +1,3 @@
-// Users against the test database: what saving a name or a time zone expires,
-// what ending every session leaves, and the cookie of a new session.
-
 import { eq } from "drizzle-orm";
 import { describe, expect, test, vi } from "vitest";
 import {
@@ -35,7 +32,6 @@ import { readCurrentTimer } from "@/server/features/timer/current-timer-reads.ts
 import { getDb } from "@/server/shared/db/client.ts";
 import { verifications } from "@/server/shared/db/tables/sessions.ts";
 
-// Starts a session for user, and gives a way to read whose it is later.
 async function startSession(user: User): Promise<() => Promise<string>> {
   const cookie = await newSessionCookie(user.id);
   const headers = new Headers({ cookie: `${cookie.name}=${cookie.value}` });
@@ -43,8 +39,6 @@ async function startSession(user: User): Promise<() => Promise<string>> {
     (await (await auth()).api.getSession({ headers }))?.user.id ?? "none";
 }
 
-// Grimoires that show the user to other: one of the user's own, one of other's
-// that the user joined, and one they are invited to.
 async function grimoiresShowing(
   user: User,
   other: User,

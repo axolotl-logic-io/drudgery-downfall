@@ -3,7 +3,6 @@ import type {
   SavedPassageChange,
 } from "@/domain/features/passages/task.ts";
 
-// A saved change to a passage's tasks, with the request that reverses it.
 function savedPassageChange(
   {
     grimoireId,

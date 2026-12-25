@@ -27,10 +27,6 @@ function saveFailed(): NameState {
   return { kind: "error", message: ACCOUNT_COPY.nameFailed };
 }
 
-// The form that changes the user's name. The user's text stays in the field
-// whatever the action answers, so a refused name can be fixed; a saved name
-// calls onSaved. Cancel and Escape, once there is a name to go back to, drop
-// the draft. When it opens at the user's request, focus moves to the field.
 function NameEditor({
   name,
   focus,
@@ -45,8 +41,6 @@ function NameEditor({
   const [draft, setDraft] = useState(name ?? "");
   const fieldRef = useRef<HTMLInputElement>(null);
   const focusNext = useNextFocus();
-  // A refused name takes focus, so its error, which describes the field, is
-  // read.
   async function save(previous: NameState, sent: FormData): Promise<NameState> {
     const result = await setNameAction(previous, sent);
     if (result.kind === "saved") {
@@ -106,9 +100,6 @@ function NameEditor({
   );
 }
 
-// The user's name, with Rename opening the form that changes the name other
-// members see. A user with no saved name sees the form open. When the form
-// closes, focus goes back to Rename, and a saved name says so.
 function NameForm({
   name,
 }: {

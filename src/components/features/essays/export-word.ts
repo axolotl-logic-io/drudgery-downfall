@@ -9,8 +9,6 @@ import {
 } from "docx";
 import type { ExportBlock } from "@/components/features/essays/export-formats.ts";
 
-// The paper's measurements. Its preview shows the same ones in CSS. Lengths are
-// in inches, the text size in points, and the line height in lines.
 const WORD_PAPER = {
   textSize: 12,
   lineHeight: 2,
@@ -19,7 +17,6 @@ const WORD_PAPER = {
   sectionIndent: 0.25,
   sectionIndentLevels: 5,
 } as const;
-// Word's own units for an inch, a point of text size and a single line.
 const INCH = 1440;
 const POINT = 2;
 const LINE = 240;

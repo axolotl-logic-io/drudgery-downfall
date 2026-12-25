@@ -1,11 +1,3 @@
-// Sessions and emailed sign-in links, as the site uses them, through Better
-// Auth (src/server/features/accounts/better-auth.ts). A session belongs to one
-// browser, lives in its session cookie, and lasts 30 days from sign-in. A
-// sign-in link signs in once, within 30 minutes of being sent. Callers check
-// the site's own rules, such as rate limits and names, before calling these.
-//
-// Each function reads and sets the request's cookies through next/headers.
-
 import { isAPIError } from "better-auth/api";
 import { parseSetCookieHeader, toCookieOptions } from "better-auth/cookies";
 import { cookies } from "next/headers";
@@ -19,13 +11,11 @@ import {
   withAppErrors,
 } from "@/server/shared/errors/to-app-error.ts";
 
-// A cookie as Next's `cookies().set` takes it.
 type SessionCookie = ReturnType<typeof toCookieOptions> & {
   readonly name: string;
   readonly value: string;
 };
 
-// The request's cookies, as the Cookie header Better Auth reads them from.
 async function requestHeaders(): Promise<Headers> {
   const cookieHeader = (await cookies()).toString();
   const headers = new Headers();
@@ -35,7 +25,6 @@ async function requestHeaders(): Promise<Headers> {
   return headers;
 }
 
-// The cookies a Better Auth response sets, for Next's `cookies().set`.
 function cookiesSetBy(headers: Headers): SessionCookie[] {
   const parsed = parseSetCookieHeader(headers.get("set-cookie") ?? "");
   return [...parsed].map(([name, attributes]) => ({
@@ -45,8 +34,6 @@ function cookiesSetBy(headers: Headers): SessionCookie[] {
   }));
 }
 
-// Sets or deletes, for this response, each cookie a Better Auth response
-// sets. A cookie that expires at once is deleted.
 async function applyCookies(headers: Headers): Promise<void> {
   const store = await cookies();
   for (const cookie of cookiesSetBy(headers)) {
@@ -58,9 +45,6 @@ async function applyCookies(headers: Headers): Promise<void> {
   }
 }
 
-// Emails a link that signs in the account of the address, normalized, which
-// continuing from it makes first for an address with none. Continuing opens
-// destination, a local path, when given.
 async function emailSignInLink(
   email: string,
   destination: string | undefined,
@@ -73,9 +57,6 @@ async function emailSignInLink(
   });
 }
 
-// Signs this browser in through the sign-in link that holds token, using the
-// link up, and answers whom it signed in. Answers undefined, signing no one
-// in, for a token of no unused, unexpired link, or an address with no account.
 async function signInWithLink(token: string): Promise<UserId | undefined> {
   return await withAppErrors(
     "signIn",
@@ -99,7 +80,6 @@ async function signInWithLink(token: string): Promise<UserId | undefined> {
   );
 }
 
-// A new session for the user, as the cookie that carries it.
 async function newSessionCookie(userId: UserId): Promise<SessionCookie> {
   const { headers } = await withAppErrors("newSessionCookie", () =>
     auth().api.startSession({ body: { userId }, returnHeaders: true }),
@@ -113,14 +93,10 @@ async function newSessionCookie(userId: UserId): Promise<SessionCookie> {
   return session;
 }
 
-// Signs this browser in as the user, who the caller has checked, such as by
-// a grimoire invitation's acceptance link.
 async function signInAs(userId: UserId): Promise<void> {
   (await cookies()).set(await newSessionCookie(userId));
 }
 
-// Whom this browser's session signs in, or undefined without an unexpired
-// session.
 async function sessionUser(): Promise<User | undefined> {
   try {
     const session = await auth().api.getSession({
@@ -128,8 +104,6 @@ async function sessionUser(): Promise<User | undefined> {
     });
     return toUser(session?.user);
   } catch (error) {
-    // Better Auth wraps a failed read, such as of an unreachable database,
-    // in its own error; the error it wraps says what went wrong.
     if (isAPIError(error) && error.cause !== undefined) {
       throw toAppError(error.cause, "sessionUser");
     }
@@ -137,8 +111,6 @@ async function sessionUser(): Promise<User | undefined> {
   }
 }
 
-// Signs this browser out: ends its session, if it has one, and deletes its
-// cookie. The user's other sessions and links keep working.
 async function signOutHere(): Promise<void> {
   try {
     await auth().api.endSession({ headers: await requestHeaders() });
@@ -147,7 +119,6 @@ async function signOutHere(): Promise<void> {
   }
 }
 
-// Deletes this browser's session cookie, once its session has ended.
 async function forgetSession(): Promise<void> {
   (await cookies()).delete(SESSION_COOKIE_NAME);
 }

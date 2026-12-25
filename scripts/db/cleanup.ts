@@ -1,5 +1,3 @@
-// `mise run db:cleanup [--drop]`: lists the development databases whose
-// worktree no longer exists, and drops them only with --drop.
 import process from "node:process";
 import { reportUsage } from "#scripts/development/steps.ts";
 import { ROOT } from "#scripts/repository-root.mts";
@@ -12,7 +10,6 @@ import {
 
 const DROP_FLAG = "--drop";
 
-// The abandoned databases on database's server, after dropping them if asked.
 async function cleanUpDatabases(
   database: LocalDatabase,
   shouldDrop: boolean,

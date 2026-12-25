@@ -1,6 +1,3 @@
-// The lock that keeps two runs from using one test database at once, against
-// a scratch database's name. The run these tests belong to holds the server
-// test database itself.
 import { once } from "node:events";
 import { join } from "node:path";
 import process from "node:process";
@@ -16,7 +13,6 @@ const LOCK_MODULE: string = pathToFileURL(
   join(ROOT, "scripts/db/database-lock.ts"),
 ).href;
 
-// Names the database, the run that has it and what to do.
 const REFUSAL =
   /pb_server_held: PID 4242 in [^.]+\. .*Retry after that run stops\./u;
 
@@ -73,7 +69,6 @@ describe("the test database lock", () => {
       await run.close();
     }
 
-    // PostgreSQL notices the closed connection a moment after the kill.
     await expect
       .poll(async () => {
         const next = await holdDatabase(database);

@@ -1,5 +1,3 @@
-// Writes to one essay that meet each other, or a change to who may write or
-// what they cite: the later one waits, and then acts on what it finds.
 import { eq, sql } from "drizzle-orm";
 import { describe, expect, test } from "vitest";
 import { spyOnErrorLog } from "#tests/runners/vitest/server/shared/error-log-test-kit.ts";
@@ -36,8 +34,6 @@ import {
 import { citationMarker } from "@/util/features/essays/citation-marker.ts";
 import { essayWithReferences } from "./citation-test-kit.ts";
 
-// Under a hundred on its own; one more save of LATER_WORDS passes a hundred,
-// and a second one doesn't reach the next.
 const FIRST_WORDS = 30;
 const LATER_WORDS = 80;
 
@@ -151,8 +147,6 @@ describe("a write that waits while its writer leaves the grimoire", () => {
   });
 });
 
-// An essay beside a Zotero List: a save that cites one of its references, the
-// passage's removal, and the citations that are stored.
 async function citingEssay(): Promise<{
   readonly address: EssayAddress;
   readonly save: () => Promise<ParagraphResult>;
@@ -199,7 +193,6 @@ describe("a picked reference whose passage is removed at the same time", () => {
   test("stays cited by a save that the removal waits for", async () => {
     const { address, save, removePassage, citations } = await citingEssay();
 
-    // The save holds the grimoire while it waits for its essay.
     await expect(
       writeInTurn(address, save, removePassage),
     ).resolves.toMatchObject([{ kind: "saved" }, "removed"]);
@@ -239,7 +232,6 @@ describe("an essay's removal that fails", () => {
         async (tx, startWrites) => {
           await lockEssay(tx, address);
           await startWrites();
-          // Postgres stops the removal that waits for this transaction.
           await tx.execute(sql`
             select pg_cancel_backend(pid) from pg_stat_activity
             where pg_backend_pid() = any(pg_blocking_pids(pid))

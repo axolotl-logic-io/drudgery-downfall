@@ -18,8 +18,6 @@ import { REORDER_COPY } from "@/copy/shared/reorder.ts";
 
 const DRAG_THRESHOLD = 4;
 
-// The handle that moves the item id of the ReorderableList it is in, named
-// for the item's text; nothing while the list takes no moves.
 function ReorderHandle({
   id,
   text,

@@ -1,8 +1,3 @@
-// Soft fantasy sound effects, from three CC BY 4.0 packs (Credits and
-// /licenses/sound-effects.txt). Each sound belongs to a kind that the user
-// switches on or off, and this browser keeps their choices. A sound that
-// the browser refuses to play, or that fails to load, changes nothing else.
-// Only the browser imports this module's players.
 import { z } from "zod";
 import { SOUND_KINDS } from "@/constants/features/sounds/sounds.ts";
 import { EVENT_KIND_WEIGHTS } from "@/data/features/experience/experience.ts";
@@ -25,17 +20,11 @@ const SOUND_EFFECTS = [
 ] as const;
 type SoundEffect = (typeof SOUND_EFFECTS)[number];
 
-// The sounds a gain in experience plays.
 type ExperienceSound = Extract<
   SoundEffect,
   "small-gain" | "middle-gain" | "large-gain" | "circle-reached"
 >;
 
-// A sound's file in public/sounds/, which the licence notice names, its
-// kind and how loudly it plays, from 0 to 1. The volumes even out the
-// files' own loudness: the timer's sounds carry from a background tab, a
-// gain plays softer, a bigger gain a little louder, and a new circle as
-// loudly as a break.
 interface Sound {
   readonly file: string;
   readonly kind: SoundKind;
@@ -75,7 +64,6 @@ const SOUNDS: Readonly<Record<SoundEffect, Sound>> = {
   },
 };
 
-// Which kinds are on. A new visitor hears both.
 type SoundChoices = Readonly<Record<SoundKind, boolean>>;
 
 const DEFAULT_SOUND_CHOICES: SoundChoices = { timer: true, experience: true };
@@ -89,10 +77,6 @@ const STORED_CHOICES = z.object({
   experience: z.boolean().catch(DEFAULT_SOUND_CHOICES.experience),
 });
 
-// The sound for a gain from experience `before` to `after`: a slow swell
-// when it reaches a new circle, otherwise a chime that grows with the gain.
-// The ranges follow the event weights: less than a check-off is worth, less
-// than FULL_CHIME_EXPERIENCE, and the rest. No gain plays nothing.
 function experienceSound(
   before: number,
   after: number,
@@ -119,8 +103,6 @@ const SOUND_PREFERENCES = createBrowserPreferences(
     DEFAULT_SOUND_CHOICES,
 );
 
-// Switches kind on or off for this browser. A choice that the browser refuses
-// to store lasts until the page reloads. An unknown kind changes nothing.
 function chooseSound(kind: string, isOn: boolean): void {
   if (!SOUND_KIND.safeParse(kind).success) {
     return;
@@ -137,13 +119,9 @@ function chooseSound(kind: string, isOn: boolean): void {
 }
 
 function stayQuiet(): void {
-  // The browser refused, as before the user has acted on the page, or the
-  // file failed to load. The page shows what the sound would have said.
+  // The page shows what the sound would have said.
 }
 
-// Whether the browser lets this tab play sounds now. A browser that refuses
-// does so before it looks for a file, so the audio needs none. pause() ends
-// the play of a browser that allows it.
 async function canPlaySounds(): Promise<boolean> {
   const audio = new Audio();
   const play = audio.play();
@@ -156,7 +134,6 @@ async function canPlaySounds(): Promise<boolean> {
   return true;
 }
 
-// Plays effect if its kind is on. Nothing plays for undefined.
 function playSound(effect: SoundEffect | undefined): void {
   if (effect === undefined) {
     return;

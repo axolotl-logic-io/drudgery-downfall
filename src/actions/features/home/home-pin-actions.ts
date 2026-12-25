@@ -10,7 +10,6 @@ import { changeHomePins } from "@/server/features/home/home-pin-writes.ts";
 
 const CHANGE = pinChange(HOME_WIDGET);
 
-// Pins, unpins or moves one of the user's Home widgets.
 async function changeHomePinAction(change: unknown): Promise<ActionResult> {
   const input = CHANGE.safeParse(change).data;
   if (input === undefined) {

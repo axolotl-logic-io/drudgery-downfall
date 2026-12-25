@@ -3,8 +3,6 @@ import { TextLink } from "@/components/base/typography.tsx";
 import { ZOTERO_KEYS_URL } from "@/constants/features/zotero/zotero.ts";
 import { ZOTERO_COPY } from "@/copy/features/zotero/zotero.ts";
 
-// Says that a key the site gave up may still work, and links to where its owner
-// can revoke it.
 function KeyWarning({ children }: { readonly children: string }): JSX.Element {
   return (
     <>

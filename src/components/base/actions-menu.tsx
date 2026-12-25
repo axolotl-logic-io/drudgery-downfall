@@ -29,13 +29,6 @@ function menuRow(tone?: "danger"): string {
   }).className;
 }
 
-// A row's actions: a ⋯ button, named label, that opens a menu of them,
-// under heading when given. triggerRef reaches the button, and
-// finalFocus may keep focus from returning to it as the menu closes,
-// such as when an action opens a dialog. The popup follows the button in the
-// page, so it stays in its row's landmark. With portal, it goes at the end of
-// the page, beside the open dialog or inside the modal drawer. Use portal where
-// a box around the button clips or shifts fixed content, as a dialog does.
 function ActionsMenu({
   label,
   heading,
@@ -135,7 +128,6 @@ function ActionsMenu({
   );
 }
 
-// One choice in an actions menu, with its icon.
 function MenuAction({
   children,
   icon,
@@ -149,7 +141,6 @@ function MenuAction({
   readonly tone?: "danger";
   readonly onSelect: () => void;
   readonly disabled?: boolean;
-  // A value makes this a radio choice in a menu that has a selection.
   readonly value?: string | undefined;
 }): JSX.Element {
   const ink = tone === "danger" ? "text-danger" : "text-primary";

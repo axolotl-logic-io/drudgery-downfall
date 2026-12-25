@@ -34,8 +34,6 @@ import { useRequest } from "@/hooks/shared/use-request.ts";
 const COPY: typeof ZOTERO_COPY.list = ZOTERO_COPY.list;
 const FILTERS_COPY: typeof ZOTERO_COPY.filters = ZOTERO_COPY.filters;
 
-// How many references the filter hides from the search's, with a way to
-// clear it. Its status region stays mounted while nothing is hidden.
 function FilterStatus({
   hidden,
   of,
@@ -63,11 +61,6 @@ function FilterStatus({
   );
 }
 
-// A Zotero List passage's references in the passage's order, narrowed by the
-// search and the filter, with the buried ones under Buried. Everyone in the
-// grimoire may reorder the others while nothing narrows them, bury and unbury
-// them, and mark them when the passage is checkable. All of that stays in
-// Drudgery's Downfall.
 function ZoteroReferences({
   grimoireId,
   passageId,
@@ -98,7 +91,6 @@ function ZoteroReferences({
     | undefined
   >(undefined);
   const targetRef = useRef<HTMLButtonElement>(null);
-  // The last request that moved focus. Each one moves it only once.
   const movedFocusRef = useRef<typeof requestedFocus>(undefined);
   const { searched, inView } = referencesInView(
     references,
@@ -136,12 +128,8 @@ function ZoteroReferences({
   if (searched.length === 0 && search.trim() !== "") {
     noMatch = <PassageEmpty>{COPY.noMatch(search.trim())}</PassageEmpty>;
   }
-  // Moving a reference among some of them would leave the hidden ones out
-  // of place, so the references reorder only while nothing narrows them.
   const onMove: typeof move | undefined =
     search.trim() !== "" || hideChecked ? undefined : move;
-  // Wait for the reference's move to commit so the closing menu has released
-  // focus.
   const readyFocus: typeof requestedFocus =
     requestedFocus !== undefined &&
     references.some(
@@ -186,8 +174,6 @@ function ZoteroReferences({
           {open.map(row)}
         </ReorderableList>
       )}
-      {/* The region stays mounted while a search finds references, so a
-          screen reader hears when one finds none. */}
       <div role="status" className="empty:sr-only">
         {noMatch}
       </div>

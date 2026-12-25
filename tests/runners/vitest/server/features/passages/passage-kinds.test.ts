@@ -71,7 +71,6 @@ describe("a passage that changes kind", () => {
       }),
     ).resolves.toStrictEqual({ kind: "unchanged" });
 
-    // Its tasks take new numbers when it becomes a Tasks passage again.
     await savePassage(
       owner.id,
       origin.id,
@@ -133,7 +132,6 @@ describe("a passage that changes kind", () => {
         { passageId: passage.id },
       ),
     ).resolves.toStrictEqual({ kind: "missing" });
-    // A name that is taken is the problem to show first.
     await expect(
       savePassage(
         owner.id,

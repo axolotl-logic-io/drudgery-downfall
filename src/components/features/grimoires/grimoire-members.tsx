@@ -25,10 +25,6 @@ import { useNextFocus } from "@/hooks/shared/use-next-focus.ts";
 import { useNotification } from "@/hooks/shared/use-notification.ts";
 import { useRequest } from "@/hooks/shared/use-request.ts";
 
-// A grimoire's Members page, laid out like a passage's page under its title in
-// the header: how many are in the grimoire, what members share, the invite box,
-// then each person under an ornamented rule: the owner first, then members,
-// then invitations not accepted yet.
 function GrimoireMembers({
   viewer,
   people,
@@ -47,11 +43,9 @@ function GrimoireMembers({
   const headingRef = useRef<HTMLHeadingElement>(null);
   const peopleId = useId();
   function removePerson({ id, displayName }: GrimoirePerson): void {
-    // The control that was used goes with the person's row.
     focusNext(() => headingRef.current);
     const removal = { grimoireId: grimoire.id, person: id };
     if (id === viewer) {
-      // Once the viewer has left, Next opens Grimoires instead of an answer.
       reportAsyncEventFailure(
         request(() =>
           announceOn(

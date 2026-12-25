@@ -30,8 +30,6 @@ const TILE_EDGES: readonly {
   { edge: "below", icon: "chevron-down" },
 ];
 
-// The controls that place the selected tile id next to another tile;
-// nothing while id isn't selected.
 function TilePlacement({ id }: { readonly id: string }): JSX.Element | null {
   const reorder = use(ReorderContext);
   if (reorder?.selected !== id) {

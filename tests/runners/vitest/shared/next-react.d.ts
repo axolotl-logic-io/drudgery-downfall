@@ -1,4 +1,3 @@
-// Next bundles its own App Router runtime without separate type declarations.
 declare module "next/dist/compiled/react" {
   export { Activity, act, createElement, use } from "react";
 }

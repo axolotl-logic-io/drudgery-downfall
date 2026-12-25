@@ -20,11 +20,6 @@ import type { LocalDate } from "@/domain/shared/local-date.ts";
 import type { WORD_FIELDS } from "@/server/features/health/word-fact-reads.ts";
 import type { Row } from "@/server/shared/db/read-rows.ts";
 
-// One of the user's events since their health began. gainedAt is when it
-// counts, recordedAt when they did it. A check-off of a recurring task carries
-// the cadence it had at the time. timeZone is the grimoire owner's, whose
-// midnights end its periods. Only a Writing event has an essay. open is whether
-// the grimoire it was earned in is still open to the user.
 interface RecordedEvent {
   readonly id: string;
   readonly event: RecordedEventKind;
@@ -37,12 +32,6 @@ interface RecordedEvent {
   readonly open: boolean;
 }
 
-// A task in a grimoire open to the user, in one of its task passages. Only
-// recurring tasks have a cadence and can cost health. watchedFrom marks when
-// health began, or when the user joined the grimoire or the task moved, if
-// later. done describes the current period for recurring tasks. active is
-// whether its grimoire is. checkOffDays holds the day each check-off counts
-// for.
 interface WatchedTask {
   readonly key: string;
   readonly cadence: Cadence | undefined;
@@ -55,11 +44,8 @@ interface WatchedTask {
   readonly checkOffDays: readonly LocalDate[];
 }
 
-// One save of an essay and the words it gained.
 type EssayWords = Row<typeof WORD_FIELDS>;
 
-// receivedHealing holds when others' shared check-offs healed the user, and
-// activeEssays how many essays are in the active grimoires open to them.
 interface ActivityFacts {
   readonly now: Date;
   readonly since: Date;
@@ -72,7 +58,6 @@ interface ActivityFacts {
   readonly fights: readonly Fight[];
 }
 
-// What an entry did: health and experience it gave, or took when negative.
 interface EntryChange {
   readonly at: Date;
   readonly health: number;
@@ -100,7 +85,6 @@ interface Hit {
   readonly monster: Monster;
 }
 
-// The health a night's missed periods took.
 type MissedDamage = EntryChange & {
   readonly kind: "missing";
   readonly fightId: FightId;
@@ -130,14 +114,12 @@ interface Activity {
   readonly experience: Experience;
   readonly bestiary: readonly BestiaryRow[];
   readonly fight: FightInProgress | undefined;
-  // The reader's latest fight once it has ended for them.
   readonly fightResult: FightResult | undefined;
   readonly badlandsFightWork: DamageKinds;
   readonly health: number;
   readonly feedback: FeedbackTotals;
 }
 
-// The activity shown, every entry it came from, and how each fight ended.
 interface ActivityReplay {
   readonly activity: Activity;
   readonly entries: readonly ActivityEntry[];

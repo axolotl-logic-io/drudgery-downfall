@@ -1,6 +1,3 @@
-// What the proxy answers a visitor without a session: the sign-in page, whose
-// address names the page they opened, so signing in leads there.
-
 import { NextRequest } from "next/server";
 import { describe, expect, test } from "vitest";
 import { HTTP_STATUS } from "@/constants/shared/http-status.ts";
@@ -84,7 +81,6 @@ describe("signed-out visits", () => {
     expect(response.headers.has("location")).toBe(false);
   });
 
-  // The browser repeats the post at the address it is redirected to.
   test("send a Server Action's post to the sign-in page as a post", () => {
     const response = visit("/grimoires", {
       method: "POST",

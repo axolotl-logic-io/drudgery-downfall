@@ -21,7 +21,6 @@ import {
   sync,
 } from "./zotero-sync-test-kit.ts";
 
-// Austen, Brontë, Carroll and Dickens, in that Works Cited order.
 const FOUR_BOOKS = [
   { bib: bookBib("Dickens, Charles", "Great Expectations") },
   { bib: bookBib("Carroll, Lewis", "Alice's Adventures in Wonderland") },
@@ -29,8 +28,6 @@ const FOUR_BOOKS = [
   { bib: bookBib("Brontë, Charlotte", "Jane Eyre") },
 ];
 
-// Each reference's author, in the passage's order, the open ones and the buried
-// ones apart.
 function sections(zotero: {
   readonly references: readonly ZoteroReferenceSummary[];
 }): {
@@ -55,7 +52,6 @@ describe("burying Zotero references", () => {
       return readGrimoireZoteroReferences(member.id, grimoire.grimoireId);
     }
 
-    // The owner's burial, which the member sees.
     await expect(
       doesWriteExpireRead(overview, async () => {
         await expect(
@@ -75,7 +71,6 @@ describe("burying Zotero references", () => {
       editReference(member, grimoire, bronte, { buried: true }),
     ).resolves.toBe("unchanged");
 
-    // A member's unburial, which the owner sees.
     await expect(
       doesWriteExpireRead(
         () => zoteroPassageOf(owner, grimoire),

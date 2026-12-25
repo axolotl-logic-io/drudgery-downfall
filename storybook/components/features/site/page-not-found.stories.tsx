@@ -3,7 +3,6 @@ import { PageNotFound } from "@/components/features/site/page-not-found.tsx";
 import { PROBLEMS_COPY } from "@/copy/shared/problems.ts";
 import { userMessage } from "@/util/shared/app-error.ts";
 
-// What a page that isn't found shows: its heading and message.
 const meta = preview.meta({
   component: PageNotFound,
   args: { message: PROBLEMS_COPY.pageNotFound },

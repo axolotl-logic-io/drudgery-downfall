@@ -1,13 +1,3 @@
-// `mise run ops:seal-zotero-keys <environment> [--count]`: seals that
-// environment's stored Zotero keys with its ZOTERO_KEY_SECRET, both those that
-// SESSION_SECRET sealed and those in plain text. With --count it changes
-// nothing and needs no secret. The settings come from the file that
-// `mise run ops:env` pulled. Prints counts, never a key.
-//
-// Run it once the release that has ZOTERO_KEY_SECRET is live, because an
-// earlier build can't open what this seals. The site can stay up: a row changes
-// only if it still holds the key that was read. A second run seals what is left.
-
 import { readFile } from "node:fs/promises";
 import { homedir } from "node:os";
 import { join } from "node:path";
@@ -36,8 +26,7 @@ const USAGE =
   "Usage: mise run ops:seal-zotero-keys production|preview|development [--count]";
 const SEALED = /^enc:/u;
 
-// A variable's trimmed value, or undefined when it's unset or blank. A pulled
-// sensitive variable can come back as an empty string.
+// A pulled sensitive variable can come back as an empty string.
 function nonempty(value: string | undefined): string | undefined {
   const trimmed = value?.trim();
   return trimmed === "" ? undefined : trimmed;
@@ -59,7 +48,6 @@ async function storedKeys(pool: Pool): Promise<StoredKey[]> {
   }));
 }
 
-// The key, or undefined when these secrets can't open it.
 async function openKey({
   owner,
   stored,
@@ -150,7 +138,6 @@ async function run(args: readonly string[]): Promise<void> {
     return;
   }
 
-  // The same directory as scripts/ops/project.sh's OPS_ENV_DIR.
   const dir =
     nonempty(processSetting("opsDir")) ??
     join(homedir(), ".config/drudgery-downfall");

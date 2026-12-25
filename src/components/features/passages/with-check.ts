@@ -3,7 +3,6 @@ interface Checkable {
   readonly checkedOff: boolean;
 }
 
-// The tasks with one of them checked off or unchecked.
 function withCheck<Task extends Checkable>(
   tasks: readonly Task[],
   { id, checkedOff }: Checkable,

@@ -1,13 +1,3 @@
-// What every change to an essay's outline or paragraphs does first: one
-// statement locks what the change depends on, and the next reads the essay, so
-// the change can be worked out in memory and saved in one more statement
-// (essay-node-writes.ts).
-//
-// The read comes later because only the locked rows are sure to be current
-// when another write makes a lock wait. A Zotero sync changes references and
-// citations without the essay's lock, so the read locks those rows as well,
-// with a share lock: a key share can answer a changed row as it was before the
-// wait.
 import {
   and,
   eq,
@@ -53,32 +43,22 @@ import {
   zoteroReferences,
 } from "@/server/shared/db/tables/zotero.ts";
 
-// What a citation copies from the reference it cites.
 type CitationSource = Omit<StoredCitation, "id" | "nodeId" | "ownText">;
 
-// What a paragraph save reads beside the outline.
 interface ParagraphReads {
-  // The paragraph it changes, unless it adds one.
   readonly paragraph: NodeId | undefined;
   readonly citations: readonly string[];
   readonly references: readonly ZoteroReferenceId[];
-  // Reads all the essay's citations. A join also keeps those of the paragraph
-  // before, which only the outline tells.
   readonly join: boolean;
 }
 
 interface LockedEssay {
-  // The essay's nodes, removed ones included, in their saved order.
   readonly rows: readonly StoredNode[];
-  // The citations asked for, and those of the paragraph, by id.
   readonly citations: ReadonlyMap<string, StoredCitation>;
-  // The references that can be cited, by id.
   readonly references: ReadonlyMap<string, CitationSource>;
-  // The name of the person who last saved the paragraph.
   readonly savedBy: string | null;
 }
 
-// What a citation copies from a reference in the read's cited_passages.
 const CITATION_SOURCE_FIELDS = {
   referenceId: zoteroReferences.id,
   referenceHref: zoteroReferences.href,
@@ -87,7 +67,6 @@ const CITATION_SOURCE_FIELDS = {
     zoteroReferences.itemKey,
   ),
   worksCited: zoteroReferences.entry,
-  // The query leaves out references that have none.
   defaultText: sql`${zoteroReferences.defaultCitationText}`.mapWith(
     zoteroReferences.defaultCitationText,
   ),
@@ -140,9 +119,6 @@ function citationsColumn(
   );
 }
 
-// The passages of the picked references. A move or a sync holds its passage
-// while it changes many references, so each passage is locked before the
-// references and neither waits for the other's.
 function citedPassages(
   { grimoireId }: EssayAddress,
   { references }: ParagraphReads,
@@ -164,8 +140,6 @@ function citedPassages(
     )`;
 }
 
-// The lock keeps each picked reference until the save cites it. A reference
-// that a sync, or its passage's removal, took away during the wait is left out.
 function referencesColumn(
   { grimoireId }: EssayAddress,
   { references }: ParagraphReads,
@@ -210,12 +184,8 @@ const OUTLINE_ONLY: ParagraphReads = {
   join: false,
 };
 
-// Locks the grimoire, the essay and the user's membership, in that order. A
-// Writing event references its grimoire, so the grimoire is locked before its
-// essay and a concurrent grimoire deletion can cascade without a lock cycle.
-// The membership comes after the essay, so a member can be removed while their
-// save waits, and the save then finds no one to save for. "missing" when the
-// essay is gone or not open to user.
+// Lock the grimoire before its essay, or a concurrent grimoire deletion can
+// deadlock.
 async function lockRows({
   tx,
   user,
@@ -247,8 +217,6 @@ async function lockRows({
   return rows.length > 0 ? "locked" : "missing";
 }
 
-// Locks the essay and reads what a change to it needs. undefined when the
-// essay is gone or not open to user.
 async function lockEssay(
   write: EssayWrite,
   reads: ParagraphReads = OUTLINE_ONLY,

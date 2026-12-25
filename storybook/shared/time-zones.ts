@@ -1,4 +1,3 @@
-// Some of the time zones that an account can choose.
 const TIME_ZONES: readonly string[] = [
   "America/New_York",
   "America/Chicago",

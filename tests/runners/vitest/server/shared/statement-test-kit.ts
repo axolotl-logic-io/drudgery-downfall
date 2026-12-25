@@ -1,4 +1,3 @@
-// The SQL statements that server tests count or make fail.
 import pg from "pg";
 import { vi } from "vitest";
 
@@ -11,8 +10,6 @@ function textOf(query: unknown): string {
   return String(query).trim();
 }
 
-// Runs work, and answers its statements without the ones that begin, limit
-// and commit its transactions.
 async function statementsOf(work: () => Promise<unknown>): Promise<string[]> {
   const query = vi.spyOn(pg.Client.prototype, "query");
   try {
@@ -25,8 +22,6 @@ async function statementsOf(work: () => Promise<unknown>): Promise<string[]> {
   }
 }
 
-// Makes every statement that matches pattern fail, as when the database can't be
-// reached, until restored.
 function failStatements(pattern: RegExp): { readonly mockRestore: () => void } {
   const send = pg.Client.prototype.query;
   return vi
@@ -40,7 +35,6 @@ function failStatements(pattern: RegExp): { readonly mockRestore: () => void } {
           code: "ECONNREFUSED",
         });
         const done = args.at(-1);
-        // The pool's own queries hear of a failure through a callback.
         if (typeof done === "function") {
           return done(error);
         }

@@ -7,8 +7,6 @@ import { writePins } from "@/server/shared/db/pin-write.ts";
 import { users } from "@/server/shared/db/tables/users.ts";
 import { withPinChange } from "@/util/features/passages/passage-pin-layout.ts";
 
-// Pins, unpins or moves a Home widget. The account's row lock keeps two
-// changes from saving over each other.
 function changeHomePins(
   user: UserId,
   change: HomePinChange,

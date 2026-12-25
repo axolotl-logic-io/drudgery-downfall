@@ -11,8 +11,6 @@ interface SiteCertificate {
   readonly key: Buffer;
 }
 
-// Keep the public certificate beside the results directory. Only the
-// server uses the private key, so remove its file after reading it.
 async function createSiteCertificate(
   runDirectory: string,
 ): Promise<SiteCertificate> {

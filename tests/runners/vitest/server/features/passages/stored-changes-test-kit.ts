@@ -1,8 +1,5 @@
-// A shared grimoire's Tasks passage, and the JSON in passage_changes.inverse for
-// it. One release writes that JSON and another reads it: a newer one after a
-// deploy, and an older one after a rollback. So its keys stay as they are
-// here, whatever the code calls the same things. StoredTask and the fixtures
-// that use it spell them out, and must never follow a rename.
+// One release reads the JSON that another wrote, so these keys must never
+// follow a rename.
 import { and, asc, eq } from "drizzle-orm";
 import { requireTestCondition } from "#tests/shared/condition-test-kit.ts";
 import { sharedGrimoire } from "#tests/shared/stored-members-test-kit.ts";
@@ -36,19 +33,13 @@ interface StoredChangesKit {
   readonly owner: User;
   readonly member: User;
   readonly grimoire: Grimoire;
-  // A task as passage_changes stores it, at its place from 0.
   readonly storedTask: (place: number, text: string) => StoredTask;
-  // Puts tasks in the passage, as a stored change left them.
   readonly putTasks: (...stored: readonly StoredTask[]) => Promise<void>;
-  // The passage's tasks, as passage_changes stores them.
   readonly savedTasks: () => Promise<StoredTask[]>;
-  // Makes a change as the owner, and answers its version.
   readonly change: (
     body: Parameters<typeof writePassageContents>[3],
   ) => Promise<number>;
   readonly storedChange: (version: number) => Promise<unknown>;
-  // Undoes a change that another release stored, and answers what is then
-  // stored for that change and for the Undo.
   readonly undoStored: (
     inverse: unknown,
   ) => Promise<{ readonly change: unknown; readonly undo: unknown }>;

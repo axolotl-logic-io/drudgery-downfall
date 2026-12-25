@@ -114,7 +114,6 @@ describe("the tasks on a card of the Grimoires page", () => {
       .element(checkboxOf(STRETCH))
       .toHaveAttribute("aria-disabled", "true");
 
-    // A second press while the first saves changes nothing.
     await userEvent.keyboard(" ");
 
     expect(changeTaskAction).toHaveBeenCalledExactlyOnceWith({

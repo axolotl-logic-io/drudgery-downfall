@@ -14,7 +14,6 @@ interface PassageData {
   readonly tallies?: TallyGrimoire | undefined;
 }
 
-// Where a passage's tasks show, and what each place adds to them.
 type PassageView =
   | { readonly view: "page" }
   | {
@@ -30,15 +29,12 @@ type PassageView =
 
 type PassageProps = PassageData & PassageView;
 
-// A dialog for one of the passage's tasks. Focus returns to opener once it
-// closes.
 interface TaskDialogChoice {
   readonly kind: "edit" | "split" | "move";
   readonly task: Task;
   readonly opener: HTMLElement;
 }
 
-// The dialog open in a passage: one of a task's, or the one that adds a task.
 type PassageDialog =
   | TaskDialogChoice
   | {

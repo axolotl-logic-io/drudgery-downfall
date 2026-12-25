@@ -17,9 +17,8 @@ import type { Row } from "@/server/shared/db/read-rows.ts";
 import { grimoires } from "@/server/shared/db/tables/grimoires.ts";
 import { withAppErrors } from "@/server/shared/errors/to-app-error.ts";
 
-// The fields a Grimoire needs of its grimoire. The first must be a column that
-// is never null: Drizzle answers null for all of a left join's fields when the
-// first one is null.
+// The first column must never be null: Drizzle gives null for all of a left
+// join's fields when the first one is.
 const GRIMOIRE_FIELDS = {
   id: grimoires.id,
   motivation: grimoires.motivation,
@@ -28,7 +27,6 @@ const GRIMOIRE_FIELDS = {
   createdAt: grimoires.createdAt,
 } as const;
 
-// A row as a grimoire, as viewer reads it.
 function toGrimoire(
   viewer: UserId,
   row: Row<typeof GRIMOIRE_FIELDS> & SharingRow,
@@ -43,8 +41,6 @@ function toGrimoire(
   };
 }
 
-// The grimoire with this id, or undefined if the id is malformed, unknown or
-// not open to the user.
 async function getGrimoire(
   user: UserId,
   id: string,

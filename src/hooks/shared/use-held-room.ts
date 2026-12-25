@@ -2,8 +2,6 @@
 
 import { type RefObject, useLayoutEffect, useRef } from "react";
 
-// The custom property HeldRoom's min-height reads. This hook sets it, and
-// the stylesheet declares its fallback.
 const ROOM_HEIGHT = "--held-room-height";
 
 interface MeasuredSize {
@@ -30,10 +28,6 @@ function holdHeight(room: HTMLElement, height: number): void {
   }
 }
 
-// Keeps an element at the tallest its content has been at its current width.
-// Observing an inner content wrapper reports the content's natural size before
-// paint without clearing min-height or forcing layout on unrelated subtree
-// mutations.
 function useHeldRoom(): {
   readonly roomRef: RefObject<HTMLDivElement | null>;
   readonly contentRef: RefObject<HTMLDivElement | null>;

@@ -7,8 +7,6 @@ import {
 
 const HIT_POINTS_LEFT = 9.5;
 
-// What a fighter should know about a monster, and the meter of its hit
-// points.
 const meta = preview.meta({
   component: FightStatSheet,
   args: { monster: TROGLODYTE },

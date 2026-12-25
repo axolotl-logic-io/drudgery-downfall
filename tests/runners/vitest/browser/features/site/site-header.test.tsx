@@ -29,7 +29,6 @@ import { GRIMOIRES_PAGE_COPY } from "@/copy/features/grimoires/grimoires-page.ts
 import { CREDITS_COPY } from "@/copy/features/site/credits.ts";
 import { SITE_COPY } from "@/copy/shared/site.ts";
 
-// The panel of a signed-in user.
 function signedInPanel(): JSX.Element {
   return (
     <SitePanel
@@ -56,8 +55,6 @@ const GRIMOIRES: Breadcrumb = {
   href: "/grimoires",
 };
 
-// The signed-in header with the trail band of items, as the @header slot
-// renders it.
 function bandedHeader(items: readonly Breadcrumb[]): JSX.Element {
   return (
     <PageHeader panel={signedInPanel()} trail={<TrailBand items={items} />} />
@@ -76,7 +73,6 @@ const ON_THE_PAGE = "On the page";
 
 describe("site header", () => {
   beforeEach(async () => {
-    // The layout assertions measure the drawer at rest.
     await reduceMotion();
     await setViewport(LAPTOP_VIEWPORT);
   });
@@ -153,7 +149,6 @@ describe("site header", () => {
         ).toBe(true);
 
         focusLastControl();
-        // Past the Timer panel's button.
         await userEvent.tab();
         await userEvent.tab();
 
@@ -182,7 +177,6 @@ describe("site header", () => {
       });
 
       test("keeps the breadcrumbs' room when one is pressed, until its page shows", async () => {
-        // Notes what the press lands on, and stays on this page.
         let followed: EventTarget | null = null;
         function stay(event: MouseEvent): void {
           followed = event.target;

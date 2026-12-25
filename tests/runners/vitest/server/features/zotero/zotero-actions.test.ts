@@ -1,5 +1,3 @@
-// The messages that the Zotero Server Actions answer with when a form or
-// button can't do its work.
 import { describe, expect, test, vi } from "vitest";
 import { spyOnErrorLog } from "#tests/runners/vitest/server/shared/error-log-test-kit.ts";
 import { formOf } from "#tests/runners/vitest/server/shared/form-test-kit.ts";
@@ -267,7 +265,6 @@ describe("a stored key that the site can't open", () => {
     });
     spyOnErrorLog();
     await withOtherSessionSecret(async () => {
-      // The other secret signs the session too.
       await signIn(owner);
 
       await expect(disconnectZoteroAction()).resolves.toStrictEqual({

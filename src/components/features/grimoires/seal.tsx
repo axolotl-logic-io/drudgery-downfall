@@ -4,8 +4,6 @@ import { mergeClasses } from "@/components/base/merge-classes.ts";
 const TONES = {
   filled: "bg-header-ink text-header-gold",
   outline: "border border-primary text-primary",
-  // Stands for something that hasn't happened yet, such as a person who
-  // hasn't joined.
   pending: "border border-line border-dashed text-muted",
 };
 

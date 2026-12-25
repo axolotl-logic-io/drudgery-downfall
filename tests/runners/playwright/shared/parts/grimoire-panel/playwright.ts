@@ -14,7 +14,6 @@ async function open(page: Page): Promise<void> {
   });
 }
 
-// Opens one of the panel's folder tabs, such as Timer.
 async function show(
   page: Page,
   tab: keyof typeof GRIMOIRE_PANEL_COPY.tabNames,

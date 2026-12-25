@@ -1,7 +1,3 @@
-// The tallies of a grimoire's tally passages and their totals on each date
-// (src/domain/features/tallies/tally.ts). Increments and day totals earn no
-// experience, and stay outside a passage's undo.
-
 import { and, eq, type SQL, sql } from "drizzle-orm";
 import {
   AMOUNT_WHOLE_DIGITS,
@@ -18,15 +14,11 @@ import { passages, tasks } from "@/server/shared/db/tables/passages.ts";
 import { tallyDays } from "@/server/shared/db/tables/tallies.ts";
 import { writeTransaction } from "@/server/shared/db/write-transaction.ts";
 
-// What a change to a tally found: saved; no such tally open to the user;
-// a date outside the last TALLY_DAYS up to the grimoire's today; or a total
-// past what a day can hold.
 type TallyResult = "saved" | "missing" | "out-of-range" | "too-large";
 
 interface DayWrite {
   readonly date: SQL<string>;
   readonly amount: string;
-  // The new total of a date that already has one.
   readonly total: SQL;
 }
 
@@ -45,9 +37,6 @@ function dayWrite(change: TallyChange): DayWrite {
   };
 }
 
-// Sets a tally's total on a date, or adds to its total on the grimoire's today.
-// The date must be one of the last TALLY_DAYS up to that today, and the new
-// total must fit a day.
 async function writeTallyDay(
   user: UserId,
   grimoireId: GrimoireId,
@@ -124,8 +113,6 @@ async function writeTallyDay(
   if (result === "saved") {
     expireReads({ accounts: [user], grimoires: [grimoireId] });
   } else if (result === "missing" || result === "out-of-range") {
-    // The page is out of date, so its reads expire to show the tallies and
-    // the days there are now.
     expireReads({ accounts: [user] });
   }
   return result;

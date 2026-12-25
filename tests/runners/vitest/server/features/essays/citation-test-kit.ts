@@ -1,6 +1,3 @@
-// Essays that can cite Zotero references, and stored citations, for server
-// tests.
-
 import { testEssay } from "#tests/runners/vitest/server/shared/essay-test-kit.ts";
 import { requireTestCondition } from "#tests/shared/condition-test-kit.ts";
 import { readParagraphEditor } from "#tests/shared/test-database/page-reads-test-kit.ts";
@@ -17,8 +14,6 @@ import type { PassageId } from "@/domain/features/passages/passage.ts";
 import { getDb } from "@/server/shared/db/client.ts";
 import { essayCitations } from "@/server/shared/db/tables/essays.ts";
 
-// An essay in a grimoire whose Zotero List, the passage passageId, has a book by
-// Austen and one by Morrison.
 async function essayWithReferences(): Promise<{
   readonly owner: User;
   readonly address: EssayAddress;
@@ -51,8 +46,6 @@ async function essayWithReferences(): Promise<{
   return { owner, address, passageId, austen, morrison };
 }
 
-// Stores a citation in the paragraph nodeId, and answers its id. The
-// paragraph's text gets no marker.
 async function storedCitation(
   nodeId: NodeId,
   values: Partial<typeof essayCitations.$inferInsert> = {},

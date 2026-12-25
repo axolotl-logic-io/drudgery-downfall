@@ -12,7 +12,6 @@ import {
 
 const LABEL = "Cadence";
 const OPTIONS = [{ value: "daily", label: "Every day" }];
-// The site's target size, in pixels.
 const TARGET = 44;
 
 const FIELDS: readonly {

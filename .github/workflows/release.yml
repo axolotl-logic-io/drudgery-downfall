@@ -1,13 +1,9 @@
-# Build, migrate, promote, and smoke-test each main push.
-# Vercel Git deployments stay disabled to avoid duplicate releases.
 name: Release
 
 on:
   push:
     branches: [main]
 
-# Releases never overlap. A newer request waiting here replaces an older one
-# that hasn't started yet; a release that has started always finishes.
 concurrency:
   group: production-release
   cancel-in-progress: false
@@ -25,45 +21,31 @@ jobs:
       contents: read
       issues: write # Report release failures.
     runs-on: ubuntu-latest
-    # Keep this above the sum of the step limits below plus setup and
-    # the report, so a slow step fails on its own limit and the failure
-    # report still runs.
     timeout-minutes: 85
     env:
-      # The Vercel CLI links to the project through these two, and the REST
-      # API scripts in .github/scripts name the team and project with them.
       VERCEL_ORG_ID: ${{ vars.VERCEL_ORG_ID }}
       VERCEL_PROJECT_ID: ${{ vars.VERCEL_PROJECT_ID }}
       PRODUCTION_HOST: drudgery.fun
     steps:
-      # Pin the build and report to the push that started this release.
-      # The limit stops a stalled checkout.
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
         timeout-minutes: 2
         with:
           persist-credentials: false
           ref: ${{ github.sha }}
-          # The release checks that the candidate includes the live commit.
           fetch-depth: 0
 
-      # Allow a cold tool download.
       - uses: jdx/mise-action@3277a0f272901982804abc53abd93520db809be4 # v5.4.0
         timeout-minutes: 5
         env:
           MISE_GITHUB_TOKEN: ${{ github.token }}
 
-      # Installs the Vercel CLI and the migrator that package.json pins. This
-      # job holds production secrets, so it runs no package's install script and
-      # doesn't restore a shared npm cache. Allow a cold npm cache.
+      # This job holds secrets, so run no install scripts and restore no shared
+      # cache.
       - run: npm ci --ignore-scripts --no-audit --no-fund
         timeout-minutes: 5
 
-      # 1. Build on Vercel with the production environment variables, without
-      # giving the build the production domain. If this fails, nothing is
-      # migrated and production is unchanged.
       - name: Build, not live
         id: build
-        # vercel deploy, then up to 20 minutes waiting for READY.
         timeout-minutes: 25
         env:
           VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
@@ -82,7 +64,6 @@ jobs:
             exit 1
           fi
 
-      # The live build stays on the production domain during migration.
       - name: Migrate
         id: migrate
         timeout-minutes: 5
@@ -99,7 +80,6 @@ jobs:
           DEPLOYMENT_ID: ${{ steps.build.outputs.id }}
         run: bash .github/scripts/vercel-go-live.sh
 
-      # Signed-out requests only: no database writes.
       - name: Smoke test
         id: smoke
         timeout-minutes: 5
@@ -107,9 +87,7 @@ jobs:
           VERCEL_AUTOMATION_BYPASS_SECRET: ${{ secrets.VERCEL_AUTOMATION_BYPASS_SECRET }}
         run: mise run release:smoke -- "https://$PRODUCTION_HOST"
 
-      # Open an issue for this commit, or comment on the one already open.
       - name: Report the failure
-        # Also report a cancelled release.
         if: failure() || cancelled()
         timeout-minutes: 3
         env:

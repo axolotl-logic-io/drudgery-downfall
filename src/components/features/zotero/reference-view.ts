@@ -3,8 +3,6 @@ import type { ReferenceChange } from "@/domain/features/zotero/zotero.ts";
 import type { ZoteroReference } from "@/domain/features/zotero/zotero-passage.ts";
 import { movedOrder } from "@/util/shared/moved-order.ts";
 
-// The references a search leaves, and of those, the ones that hiding the
-// checked ones leaves in view, each in the passage's order.
 function referencesInView(
   references: readonly ZoteroReference[],
   search: string,
@@ -25,7 +23,6 @@ function referencesInView(
   return { searched, inView };
 }
 
-// The passage and its Buried section, each in saved order.
 function splitReferences<Reference extends { readonly buried: boolean }>(
   references: readonly Reference[],
 ): {
@@ -55,7 +52,6 @@ function withMove(
   return order?.flatMap((each) => byId.get(each) ?? []) ?? references;
 }
 
-// The references as the page shows them while a change saves.
 function withReferenceChange(
   references: readonly ZoteroReference[],
   change: ReferenceChange,

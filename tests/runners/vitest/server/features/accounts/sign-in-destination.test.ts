@@ -23,7 +23,6 @@ import {
 const SIGN_IN_TO_SETTINGS = `${SIGN_IN_PATH}?next=%2Fsettings`;
 
 const request = vi.hoisted(() => ({ headers: new Headers() }));
-// This replaces the setup file's mock, so it keeps the session kit's cookies.
 vi.mock(import("next/headers"), async (importOriginal) => {
   const { sessionCookies } = await import(
     "#tests/runners/vitest/server/shared/session-test-kit.ts"
@@ -35,7 +34,6 @@ vi.mock(import("next/headers"), async (importOriginal) => {
   };
 });
 
-// The request came for address, as the proxy tells it.
 function cameFor(address: string): void {
   request.headers = new Headers({ [PAGE_ADDRESS_HEADER]: address });
 }

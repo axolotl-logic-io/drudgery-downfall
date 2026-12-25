@@ -1,5 +1,3 @@
-// Each passage's size in the grimoire Overview's All passages table.
-
 import { describe, expect, test } from "vitest";
 import { samplePassage, sampleTask } from "#tests/shared/passage-test-kit.ts";
 import {

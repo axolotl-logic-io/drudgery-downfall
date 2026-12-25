@@ -1,9 +1,3 @@
-// Users' Zotero connections and the OAuth requests that become them, in
-// Postgres. Each belongs to its user alone
-// (src/server/shared/db/owner-scope.ts). The API key stays inside
-// src/server/features/zotero/: what pages read is a ZoteroConnection, which
-// holds no key.
-
 import { and, eq, lte, or, type SQL, sql } from "drizzle-orm";
 import type { GrimoireId, UserId } from "@/domain/shared/ids.ts";
 import type { ZoteroAccess } from "@/server/features/zotero/api/zotero-oauth.ts";
@@ -30,17 +24,13 @@ import {
 import { writeTransaction } from "@/server/shared/db/write-transaction.ts";
 import { logFailure } from "@/server/shared/errors/error-log.ts";
 
-// How long a user has to approve access on Zotero's site.
 const AUTHORIZATION_LIFETIME: SQL = sql`interval '1 hour'`;
 
-// What finishing an approved OAuth request needs.
 interface ZoteroAuthorization {
   readonly secret: string;
   readonly returnTo: string;
 }
 
-// Keeps an OAuth request while the user approves it on Zotero's site, in
-// place of any earlier one of theirs, and prunes expired requests.
 function saveZoteroAuthorization(
   owner: UserId,
   request: {
@@ -55,8 +45,6 @@ function saveZoteroAuthorization(
       owner,
       token: request.token,
     });
-    // The account's own row makes two replacements wait for each other even
-    // before a Zotero row exists.
     await lockAccountForWrite(tx, owner, "no key update");
     const replaced = tx.$with("replaced", {}).as(
       tx
@@ -79,8 +67,6 @@ function saveZoteroAuthorization(
   });
 }
 
-// The user's OAuth request for the token, which this ends, or undefined
-// when they have none for it or it has expired.
 function takeZoteroAuthorization(
   owner: UserId,
   token: string,
@@ -104,7 +90,6 @@ function takeZoteroAuthorization(
       if (row === undefined || !row.fresh) {
         return undefined;
       }
-      // If the deployment cannot open the secret, keep the request retryable.
       const secret = await openZoteroSecret(row.secret, {
         kind: "authorization",
         owner,
@@ -115,11 +100,6 @@ function takeZoteroAuthorization(
   );
 }
 
-// Saves the user's connection with its key, in place of any earlier one,
-// and answers the earlier key, which no longer serves. Undefined when there
-// was none, it is the same key, or this deployment can't open it, as after
-// its secret changed. Connecting again is the way out of that, so the new
-// connection is saved, and the log says that the earlier key was not revoked.
 async function saveZoteroConnection(
   owner: UserId,
   apiKey: string,
@@ -133,8 +113,6 @@ async function saveZoteroConnection(
         apiKey: await sealZoteroSecret(apiKey, { kind: "connection", owner }),
         ...access,
       };
-      // The account's own row makes two connections wait for each other even
-      // before a Zotero row exists. Disconnecting takes only the Zotero row.
       await lockAccountForWrite(tx, owner, "no key update");
       const [earlier] = await tx
         .select({ apiKey: zoteroConnections.apiKey })
@@ -182,10 +160,6 @@ interface EndedConnection {
   readonly grimoires: readonly GrimoireId[];
 }
 
-// Ends the user's connection, or only the one with the sealed key when one is
-// given, and marks the collections of the passages in grimoires they own
-// unavailable until a sync reaches them again. Undefined when there was no such
-// connection.
 async function endConnection(
   tx: Transaction,
   owner: UserId,
@@ -227,9 +201,6 @@ async function endConnection(
   return rows[0];
 }
 
-// Ends the user's connection once Zotero refused its key, unless they
-// connected again since. "missing" when they have no connection with the
-// key, given as it is stored (zotero-sealed-keys.ts).
 async function endZoteroConnection(
   owner: UserId,
   sealedKey: string,
@@ -244,8 +215,6 @@ async function endZoteroConnection(
   return "ended";
 }
 
-// Ends the user's connection and answers its key, for Zotero to revoke.
-// Undefined when they have none.
 async function takeZoteroConnection(
   owner: UserId,
 ): Promise<string | undefined> {
@@ -253,8 +222,6 @@ async function takeZoteroConnection(
   const ended = await writeTransaction("takeZoteroConnection", async (tx) => {
     const connection = await endConnection(tx, owner);
     if (connection !== undefined) {
-      // If the deployment cannot open the key, the connection stays, so the
-      // key isn't lost before it is revoked.
       apiKey = await openZoteroSecret(connection.sealedKey, {
         kind: "connection",
         owner,

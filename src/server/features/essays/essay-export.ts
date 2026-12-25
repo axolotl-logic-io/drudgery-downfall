@@ -39,9 +39,6 @@ function exportParagraph(
       trimmed.match(SENTENCE_END)?.groups ?? {};
     let end = `${stop}${closing}`;
     let before = trimmed.slice(0, trimmed.length - end.length).trimEnd();
-    // MLA style puts a citation after a closing quotation mark and before the
-    // full stop. Any other punctuation belongs to the quotation, and stays.
-    // Prose that goes on with the sentence needs no full stop there.
     if (CLOSING_QUOTES.test(closing)) {
       before = stop === "." ? `${before}${closing}` : trimmed;
       end = SENTENCE_GOES_ON.test(next) ? "" : ".";
@@ -62,7 +59,6 @@ function exportParagraph(
     }
     prose += between;
     const citation = byId.get(markerId(marker));
-    // A marker whose citation is gone leaves nothing in the text.
     if (citation === undefined) {
       continue;
     }

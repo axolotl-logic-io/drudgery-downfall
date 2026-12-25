@@ -30,13 +30,8 @@ import { tasks } from "@/server/shared/db/tables/passages.ts";
 
 const GRIMOIRE: typeof OPEN_GRIMOIRES.columns = OPEN_GRIMOIRES.columns;
 
-// The longest period, a month, can start this many days before it ends, so
-// check-offs this long before a user's health began can still save a
-// period that ends after it.
 const LONGEST_PERIOD_DAYS = 31;
 
-// The days each task of an active grimoire was checked off, whoever did it, for
-// replaying missed periods.
 const CHECK_OFF_DAY_FIELDS = {
   grimoireId: events.grimoireId,
   source: events.source,
@@ -67,9 +62,6 @@ const CHECK_OFF_DAY_PARTS: readonly WithSubquery[] = [
   ),
 ];
 
-// A task, with the days it was checked off and whether it is done now. A
-// recurring task checked off with no date saved isn't done. Only recurring
-// tasks of active grimoires can miss a period.
 const TASK_FACT_FIELDS = {
   grimoireId: GRIMOIRE.id,
   number: sql`${tasks.taskNumber}`.mapWith(tasks.taskNumber),
@@ -91,7 +83,6 @@ const TASK_FACT_FIELDS = {
 
 type TaskFactRow = Row<typeof TASK_FACT_FIELDS>;
 
-// The tasks of grimoires open to the user.
 function tasksColumn(user: UserId): SQL<readonly TaskFactRow[]> {
   return readRows(TASK_FACT_FIELDS, (select) =>
     select

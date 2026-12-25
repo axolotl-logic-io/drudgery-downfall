@@ -4,13 +4,8 @@ import { HTTP_STATUS } from "@/constants/shared/http-status.ts";
 import { MS_PER_MINUTE } from "@/constants/shared/time.ts";
 
 const SYNC_INTERVAL_MS: number = MS_PER_MINUTE;
-// The shared timer page asks more often, so that OBS follows a change quickly.
 const SHARED_SYNC_INTERVAL_MS = 5000;
 
-// Keep an open timer in sync with the account that started it: ask every
-// intervalMs, and as the tab gets focus or comes into view, but never from a
-// hidden tab. After an answer that nobody is signed in, only focus and view
-// ask, until one of them gets another answer.
 function useTimerSync(
   path: string | undefined,
   onData: (data: unknown) => void,
@@ -39,7 +34,7 @@ function useTimerSync(
           }
         }
       } catch {
-        // Keep showing the last schedule while the device reconnects.
+        // Keep showing the last schedule.
       }
       isRefreshing = false;
     }

@@ -1,6 +1,5 @@
 import { describe, expect, test } from "vitest";
 
-// The test files that no runner picks up.
 const UNRUN_TEST_FILES = Object.keys(
   import.meta.glob([
     "/**/*.{test,spec}.{ts,tsx,mts,sh}",

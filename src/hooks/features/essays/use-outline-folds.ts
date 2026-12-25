@@ -21,16 +21,12 @@ const preferences = createBrowserPreferences<ReadonlySet<string>>(
 interface OutlineFolds {
   readonly folds: ReadonlySet<string>;
   readonly toggle: (id: NodeId) => void;
-  // Opens a section and every section around it.
   readonly openTo: (
     nodes: readonly OutlineNode[],
     parentId: NodeId | null,
   ) => void;
 }
 
-// The folded sections, which the browser remembers under key. The page keeps
-// its own copy, so folding still works in this tab when browser storage is
-// unavailable.
 function useOutlineFolds(key: string): OutlineFolds {
   const isHydrated = useIsHydrated();
   const [chosen, setChosen] = useState<ReadonlySet<string> | undefined>(
@@ -40,7 +36,6 @@ function useOutlineFolds(key: string): OutlineFolds {
     chosen === undefined && isHydrated
       ? preferences.decode(preferences.snapshot(key))
       : (chosen ?? NO_FOLDS);
-  // A save opens its section when it ends, by when the folds may have changed.
   const latestRef = useRef(folds);
   useLayoutEffect(() => {
     latestRef.current = folds;

@@ -9,8 +9,6 @@ export const metadata: Metadata = {
   title: CREDITS_COPY.title,
 };
 
-// Public attribution for icons, sound effects, fonts and monster art, on a
-// panel as the not-found and error pages are.
 export default function CreditsPage(): JSX.Element {
   return (
     <Panel variant="feature">

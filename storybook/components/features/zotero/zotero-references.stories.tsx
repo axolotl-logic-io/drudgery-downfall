@@ -5,8 +5,6 @@ import { ZoteroReferences } from "@/components/features/zotero/zotero-references
 
 const { passage, references }: typeof POPULATED_ZOTERO = POPULATED_ZOTERO;
 
-// A Zotero List passage's references, with their checkmarks and
-// actions, as its page lists them.
 const meta = preview.meta({
   component: ZoteroReferences,
   args: {

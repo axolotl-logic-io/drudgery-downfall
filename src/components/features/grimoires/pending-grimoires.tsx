@@ -23,8 +23,6 @@ type OnAnswer = (
   button: HTMLButtonElement,
 ) => void;
 
-// One invitation as a notice: who invited the user to which grimoire, with
-// Accept and Decline.
 function PendingRow({
   grimoire,
   busy,
@@ -85,13 +83,6 @@ function answered(
   );
 }
 
-// The grimoires the user is invited to and hasn't accepted, as notices at the
-// top of Grimoires, each with Accept and Decline. Answering one leaves the
-// others pending. Its notice goes with the answer, so focus moves to the list's
-// hidden heading, and the notification says what happened, with a link to a
-// joined grimoire. An invitation found to be gone, withdrawn or answered
-// elsewhere, goes too. One that couldn't be answered stays. Every answer
-// brings the list again, so what it holds is what shows.
 function PendingGrimoires({
   grimoires,
   answerAction,
@@ -105,8 +96,6 @@ function PendingGrimoires({
   const headingRef = useRef<HTMLParagraphElement>(null);
   function onAnswer(...[grimoire, reply, button]: Parameters<OnAnswer>): void {
     notify(undefined);
-    // The answered row is gone with its buttons. A row that couldn't be
-    // answered is still there.
     focusNext(() => (button.isConnected ? button : headingRef.current));
     reportAsyncEventFailure(
       request(() =>

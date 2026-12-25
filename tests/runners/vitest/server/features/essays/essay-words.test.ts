@@ -32,10 +32,8 @@ const SPLIT_PART = 100;
 const FINAL_DAY_TOTAL = 230;
 const TOTAL_EVENTS = 4;
 
-// A Troglodyte takes two damage for each hundred words gained.
 const WORDS_PER_DAMAGE = 50;
 
-// The words of each save, and the essay's high after some of them.
 const WORDS = {
   yesterday: 130,
   first: 50,
@@ -61,10 +59,7 @@ interface WordSave {
   readonly experience: number;
 }
 
-// Each save that hit the user's monster: the words it gained, by its damage,
-// and the experience of the Writing events it earned.
 async function wordSaves(user: UserId): Promise<WordSave[]> {
-  // The saves have the server's time, so the replay goes to that too.
   const { entries } = await replayFrom(getDb(), user, {
     clock: databaseInstant(new Date()),
   });
@@ -77,8 +72,6 @@ async function wordSaves(user: UserId): Promise<WordSave[]> {
   });
 }
 
-// The save of a gain above the essay's high, with an event for each hundred
-// words that it passed.
 function gained(high: number, gain: number): WordSave {
   return {
     gain,
@@ -218,8 +211,6 @@ describe("essay words", () => {
       }),
     ).resolves.toBe(true);
 
-    // Splitting leaves a transient extra hundred in the ledger before the
-    // original paragraph's row, but its saved word count stays at 470.
     await expect(
       doesWriteExpireRead(readTools, async () => {
         savedParagraph(
@@ -290,7 +281,6 @@ describe("essay words", () => {
       );
     }
 
-    // Yesterday's words leave today's high at 0.
     await save(WORDS.yesterday, { at: yesterday });
     const first = await save(WORDS.first);
     const removed = await changeOutline(owner.id, address, {
@@ -307,8 +297,6 @@ describe("essay words", () => {
     await save(WORDS.member, { user: member.id });
     const cut = await rewrite(third, prose(WORDS.cut));
     const longer = await rewrite(cut, prose(WORDS.longer));
-    // The split's first row takes the total to 410 before its second row ends
-    // the save.
     await rewrite(longer, `${prose(SPLIT_PART)}\n\n${prose(WORDS.splitOff)}`);
     await save(WORDS.last);
 

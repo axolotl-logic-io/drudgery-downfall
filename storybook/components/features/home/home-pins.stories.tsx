@@ -24,7 +24,6 @@ const EXPERIENCE = experienceOf(
   0,
 );
 
-// Each widget as Home fills it.
 const WIDGETS: Readonly<Record<HomeWidget, HomeWidgetView>> = {
   vitals: {
     detail: HEALTH_COPY.circle(EXPERIENCE.circle),

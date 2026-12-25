@@ -1,7 +1,3 @@
-// A sign-in link's lifetime, against the test database: the link
-// requestSignInLink saves and emails works once, within 30 minutes of being
-// sent, and then not.
-
 import { describe, expect, test } from "vitest";
 import { expectRedirect } from "#tests/runners/vitest/server/shared/navigation-test-kit.ts";
 import { doesWriteExpireRead } from "#tests/runners/vitest/server/shared/read-cache-test-kit.ts";

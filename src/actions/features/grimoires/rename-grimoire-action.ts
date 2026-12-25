@@ -14,8 +14,6 @@ import { renameGrimoire } from "@/server/features/grimoires/grimoire-writes.ts";
 
 const RENAME_FORM = z.object({ grimoireId: GRIMOIRE_ID, name: z.string() });
 
-// Renames a grimoire. A form without the ID of a grimoire gets the same answer
-// as a grimoire that is gone: neither names a grimoire to rename.
 async function renameGrimoireAction(form: FormData): Promise<ActionResult> {
   return await refuseAppError(
     async (): Promise<ActionResult> => {

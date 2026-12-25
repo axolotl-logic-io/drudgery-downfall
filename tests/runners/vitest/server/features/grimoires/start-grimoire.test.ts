@@ -131,7 +131,6 @@ describe("starting a grimoire", () => {
     expect(otherGrimoire.id).not.toBe(grimoire.id);
   });
 
-  // Each request is the whole form with one field that is refused.
   test.for([
     {
       name: "a Why beyond the field limit",

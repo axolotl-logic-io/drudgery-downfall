@@ -1,11 +1,7 @@
-// Undo of a check-off or an uncheck: parts of the statement that
-// src/server/features/passages/reverse-task.ts builds.
 import { type SQL, sql } from "drizzle-orm";
 import type { InverseOf } from "@/server/features/passages/passage-inverse.ts";
 import { CHECKED_OFF_NOW } from "@/server/shared/db/grimoire-today.ts";
 
-// Gives the check-off back to its author, with its healing. A deleted grimoire
-// is no longer where it was earned, as in the check-offs that stayed.
 function givenBack(checkOff: NonNullable<InverseOf<"check">["checkOff"]>): SQL {
   return sql`
     check_off as (
@@ -39,8 +35,6 @@ function givenBack(checkOff: NonNullable<InverseOf<"check">["checkOff"]>): SQL {
   `;
 }
 
-// The parts that check the task again or uncheck it, while it still has the
-// number and the check-off state that the change saved.
 function reversedCheckOff({
   before,
   after,

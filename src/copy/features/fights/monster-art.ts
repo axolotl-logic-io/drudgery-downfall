@@ -1,5 +1,3 @@
-// Who drew the monsters, for the credits in the Badlands and on the Credits
-// page.
 const MONSTER_ART_SOURCE = "https://game-icons.net";
 const MONSTER_ART_SOURCE_NAME = "game-icons.net";
 
@@ -45,7 +43,6 @@ const MONSTER_ARTISTS = [
   },
 ] as const;
 
-// British English puts no comma before "and".
 const MONSTER_ARTIST_NAMES: string = new Intl.ListFormat("en-GB").format(
   MONSTER_ARTISTS.map(({ name }) => name),
 );

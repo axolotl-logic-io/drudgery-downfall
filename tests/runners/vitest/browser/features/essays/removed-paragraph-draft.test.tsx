@@ -1,5 +1,3 @@
-// The grimoire page at a paragraph's address.
-
 import type { JSX } from "react";
 import { beforeEach, describe, expect, test } from "vitest";
 import { page } from "vitest/browser";

@@ -3,8 +3,6 @@ import { Button } from "@/components/base/button.tsx";
 import { ProblemPanel } from "@/components/base/problem-panel.tsx";
 import { PROBLEMS_COPY } from "@/copy/shared/problems.ts";
 
-// What a page shows when it fails or isn't found: a heading, a message and
-// any actions.
 const meta = preview.meta({
   component: ProblemPanel,
   args: {

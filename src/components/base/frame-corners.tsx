@@ -1,8 +1,6 @@
 import type { JSX } from "react";
 import { CornerOrnament } from "@/components/base/ornament.tsx";
 
-// The four corner ornaments for a framed box: a panel or a dialog. It goes
-// first in the box, which positions it.
 function FrameCorners(): JSX.Element {
   return (
     <span

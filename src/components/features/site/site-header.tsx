@@ -13,8 +13,6 @@ import { SitePanel } from "@/components/features/site/site-panel.tsx";
 import { currentUser } from "@/server/features/accounts/current-user.ts";
 import { readFeedbackTotals } from "@/server/features/experience/experience-reads.ts";
 
-// The site's header for the current session, signed in or not, with the page's
-// trail band, such as a TrailBand, and the Site panel.
 async function SiteHeader({
   trail,
   showTimerPanel = true,

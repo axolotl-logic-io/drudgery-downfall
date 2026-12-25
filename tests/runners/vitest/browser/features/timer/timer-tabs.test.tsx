@@ -1,7 +1,3 @@
-// The account's timer in several open tabs of the site: which one plays its
-// sounds, and how the others learn of a change. The test takes the part of
-// another tab.
-
 import { usePathname } from "next/navigation";
 import type { JSX } from "react";
 import { describe, expect, onTestFinished, test, vi } from "vitest";
@@ -54,7 +50,6 @@ function accountTimer(content: JSX.Element): JSX.Element {
   );
 }
 
-// The site's clock at the timer's start, and how to move it on.
 function siteClock(): (minutes: number) => void {
   vi.mocked(readSprintWordsAction).mockResolvedValue(undefined);
   const clock = vi.spyOn(Date, "now").mockReturnValue(T);
@@ -64,7 +59,6 @@ function siteClock(): (minutes: number) => void {
   };
 }
 
-// Another tab that plays the timer's sounds, and how to close it.
 async function openPlayingTab(): Promise<() => Promise<void>> {
   const opened = Promise.withResolvers<void>();
   const closed = Promise.withResolvers<void>();
@@ -90,7 +84,6 @@ async function locks(): Promise<Record<"held" | "waiting", number>> {
   return { held: held.length, waiting: pending.length };
 }
 
-// One tab holds the lock, and no other waits for it.
 const ONE_TAB = { held: 1, waiting: 0 };
 
 describe("the account timer's sounds", () => {
@@ -170,8 +163,6 @@ describe("the account timer's sounds", () => {
   });
 });
 
-// Where a screen reader reads the page beside an open panel, only one of them
-// announces. It doesn't read a page that a panel covers.
 describe("a new period with the Timer panel open", () => {
   test.for([
     { open: "beside the Timer page", viewport: LAPTOP_VIEWPORT, count: 1 },
@@ -211,7 +202,6 @@ describe("a new period with the Timer panel open", () => {
   });
 });
 
-// Two providers on one page hear each other as two tabs do.
 test("a timer stopped in one tab stops in the others at once, and plays no more sounds", async () => {
   const played = listenForSounds();
   const moveTo = siteClock();

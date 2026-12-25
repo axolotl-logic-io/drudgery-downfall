@@ -1,7 +1,6 @@
 const OUTER_DROP_FRACTION = 0.25;
 const MIDPOINT = 0.5;
 
-// The class for each depth. Rows deeper than the last one share its indent.
 const ROW_INDENTS = [
   "row-indent-0",
   "row-indent-1",
@@ -37,8 +36,6 @@ function tileAt(
   x: number,
   y: number,
 ): Drop | undefined {
-  // Distance to the tile itself is zero inside it and grows beyond its
-  // edges. This extends the drop zones into gaps and past the grid.
   let closest: { readonly target: string; readonly box: DOMRect } | undefined;
   let nearestDistance = Number.POSITIVE_INFINITY;
   for (const item of list.children) {
@@ -151,7 +148,6 @@ function rowAt(
   ) {
     edge = "inside";
   }
-  // The visible rows of a branch are contiguous in display order.
   function afterBranch(start: number, depth: number): number {
     let end = start + 1;
     while ((rows[end]?.depth ?? 0) > depth) {
@@ -171,7 +167,6 @@ function rowAt(
     return undefined;
   }
 
-  // A row dragged in from another list has no branch or place here to keep.
   const source = rows.findIndex(({ id }) => id === dragged);
   const sourceRow = rows[source];
   let sourceEnd = -1;

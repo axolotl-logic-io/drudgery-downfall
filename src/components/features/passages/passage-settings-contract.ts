@@ -7,9 +7,7 @@ import type { GrimoireId } from "@/domain/shared/ids.ts";
 interface ListPassageSettings {
   readonly grimoireId: GrimoireId;
   readonly passage: Passage;
-  // The grimoires the passage can move to, its own among them.
   readonly grimoires: readonly MoveGrimoire[];
-  // How many tasks the passage holds, for the move's notice.
   readonly count: number;
 }
 
@@ -24,7 +22,6 @@ interface ZoteroSettings {
   readonly zotero: ZoteroPassage;
 }
 
-// What a passage's settings start from, for each kind of passage.
 type Settings = ListPassageSettings | EssaySettings | ZoteroSettings;
 
 export type { EssaySettings, ListPassageSettings, Settings, ZoteroSettings };

@@ -22,7 +22,6 @@ const MEMBERS_LINK: JSX.Element = (
   </Link>
 );
 
-// The controls beside a grimoire's name in the header.
 const meta = preview.meta({
   component: GrimoireSettings,
   parameters: {

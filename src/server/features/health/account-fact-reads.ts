@@ -18,7 +18,6 @@ import { type Row, readRows } from "@/server/shared/db/read-rows.ts";
 import { events } from "@/server/shared/db/tables/events.ts";
 import { passages } from "@/server/shared/db/tables/passages.ts";
 
-// Every grimoire open to a user, by id, with its owner's time zone.
 type OpenGrimoires = ReadonlyMap<GrimoireId, string>;
 
 type Account = Row<typeof ME.columns>;
@@ -41,7 +40,6 @@ const OPEN_COLUMN: SQL<readonly OpenGrimoire[]> = readRows(
   (select) => select.from(OPEN_GRIMOIRES.table).orderBy(OPEN_FIELDS.id),
 );
 
-// How many essays the user's Active grimoires hold.
 const ACTIVE_ESSAYS_COLUMN: SQL<number> = sql`${new QueryBuilder()
   .select({ essays: sql`count(*)` })
   .from(passages)
@@ -49,8 +47,6 @@ const ACTIVE_ESSAYS_COLUMN: SQL<number> = sql`${new QueryBuilder()
     and(inActiveGrimoire(passages.grimoireId), eq(passages.type, "essay")),
   )}`.mapWith(Number);
 
-// An event's kind, or undefined for one that this version doesn't record.
-// Slaying comes from replay.
 const RECORDED_KIND = EVENT_KIND.exclude(["slaying"]);
 
 function recordedKind(name: string): RecordedEventKind | undefined {
@@ -64,7 +60,6 @@ const COUNT_FIELDS = {
 
 type EventCount = Row<typeof COUNT_FIELDS>;
 
-// Lifetime experience includes events from before health began.
 function countsColumn(user: UserId): SQL<readonly EventCount[]> {
   return readRows(COUNT_FIELDS, (select) =>
     select.from(events).where(eventOwnedBy(user)).groupBy(events.event),

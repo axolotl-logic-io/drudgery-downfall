@@ -8,7 +8,6 @@ import { grimoirePath } from "@/util/features/grimoires/grimoire-path.ts";
 
 const { passage, references }: typeof POPULATED_ZOTERO = POPULATED_ZOTERO;
 
-// A Zotero List pinned to its grimoire's overview.
 const meta = preview.meta({
   component: PinnedZoteroReferences,
   args: {

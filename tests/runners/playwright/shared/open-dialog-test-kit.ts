@@ -1,7 +1,6 @@
 import { expect, type Locator, test } from "@playwright/test";
 import { click } from "./stable/playwright.ts";
 
-// Opens dialog with its trigger, as the test step called name.
 async function openDialog(
   name: string,
   trigger: Locator,

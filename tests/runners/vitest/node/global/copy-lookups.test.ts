@@ -63,8 +63,6 @@ function copyNames(): Map<string, string[]> {
   return names;
 }
 
-// Check literal text used as UI copy. The same word can also be a domain
-// value or a user's fixture text when it is outside a lookup or assertion.
 function copyArguments(call: ts.CallExpression): readonly ts.Expression[] {
   const [first, second] = call.arguments;
   const { expression } = call;

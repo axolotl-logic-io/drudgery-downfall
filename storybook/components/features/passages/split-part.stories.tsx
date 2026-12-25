@@ -14,7 +14,6 @@ function listFrame(Story: ComponentType): JSX.Element {
   );
 }
 
-// One of the new tasks a split makes.
 const meta = preview.meta({
   component: SplitPart,
   args: {

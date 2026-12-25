@@ -1,6 +1,3 @@
-// What an essay's pages show, for a grimoire's page to read with the rest of
-// itself. essay-view-reads.ts makes each page's view of it.
-
 import {
   and,
   asc,
@@ -48,19 +45,14 @@ import { users } from "@/server/shared/db/tables/users.ts";
 interface EssayContent {
   readonly wordGoal: number | null;
   readonly today: LocalDate;
-  // The nodes that are not removed, in order. A removed section's own nodes
-  // are among them.
   readonly nodes: readonly ShownNode[];
   readonly citations: readonly StoredCitation[];
-  // The paragraphs whose text the user saved, the latest save first.
   readonly edited: readonly NodeId[];
   readonly days: readonly { readonly date: string; readonly total: number }[];
   readonly notes: readonly EssayNote[];
-  // What a paragraph can cite, when the page asked for it.
   readonly collections: readonly CitationCollection[];
 }
 
-// The content as essayContentColumn reads it, for toEssayContent.
 type EssayContentRow = Omit<EssayContent, "nodes"> & {
   readonly nodes: readonly Row<typeof SHOWN_NODE_FIELDS>[];
 };
@@ -107,7 +99,6 @@ const NOTES: SQL<readonly EssayNote[]> = readRows(ESSAY_NOTE_FIELDS, (select) =>
     .orderBy(desc(essayNotes.createdAt), desc(essayNotes.id)),
 );
 
-// Ordered by the changes' ids, which are bigint and so stay out of the JSON.
 function editedColumn(user: UserId): SQL<readonly NodeId[]> {
   const { nodeId, id } = essayWordChanges;
   const latestFirst = new QueryBuilder()
@@ -126,8 +117,6 @@ function editedColumn(user: UserId): SQL<readonly NodeId[]> {
   return sql`to_json(array(${latestFirst.getSQL()}))`;
 }
 
-// The words that each of the last TALLY_DAYS days added, by the grimoire's
-// days, as they counted when they were saved.
 function daysColumn(today: SQL<string>): SQL<EssayContent["days"]> {
   const { at, wordsBefore, wordsAfter } = essayWordChanges;
   const changed = dateInTimeZone(sql`${at}`, sql`${users.timeZone}`);
@@ -150,10 +139,6 @@ function daysColumn(today: SQL<string>): SQL<EssayContent["days"]> {
   );
 }
 
-// The content of a query's `passages` row, an essay, for toEssayContent. The query
-// must check that the row is open to user, and join its grimoire and that
-// grimoire's owner as `users`. The day totals depend on the grimoire's date, so
-// keep the read until the grimoire's next midnight.
 function essayContentColumn(
   user: UserId,
   isCiting: boolean,

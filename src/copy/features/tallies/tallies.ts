@@ -3,13 +3,11 @@ import {
   AMOUNT_WHOLE_DIGITS,
 } from "@/constants/features/tallies/tallies.ts";
 
-// The counter cards of a tally passage in a grimoire.
 const TALLIES_COPY = {
   todayAmount: (amount: string): string => `${amount} today`,
   incrementOne: (name: string): string => `Increment ${name}`,
   today: "Today",
   total: "Total",
-  // A tally's last seven days, for screen readers.
   recentDays: "Last seven days",
   day: (weekday: string, date: string, total: string): string =>
     `${weekday} ${date}: ${total}`,

@@ -1,5 +1,3 @@
-// Joining a grimoire by an invitation's emailed link, and what stops the link.
-
 import { eq } from "drizzle-orm";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, test } from "vitest";
@@ -39,7 +37,6 @@ import { readInvitationLink } from "@/server/features/grimoires/membership-reads
 import { removeFromGrimoire } from "@/server/features/grimoires/membership-writes.ts";
 import { grimoireInvitations } from "@/server/shared/db/tables/grimoire-members.ts";
 
-// The page an emailed link opens, as the browser's session sees it.
 async function linkPageHtml(token: string): Promise<string> {
   return renderToStaticMarkup(
     await SignInLinkPage({

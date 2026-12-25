@@ -31,16 +31,12 @@ function historyIndex(): number | undefined {
 }
 
 interface DraftNavigation {
-  // Where the user asked to go from unsaved changes.
   readonly leaving: LeaveTarget | undefined;
   readonly stay: () => void;
   readonly restoreFocus: () => undefined;
-  // Goes through the history without asking.
   readonly traverse: (delta: number) => void;
 }
 
-// Asks before the browser leaves unsaved changes. The focus then returns to
-// what the user clicked, or to the field.
 function useDraftNavigation(
   hasUnsavedChanges: boolean,
   fieldRef: RefObject<HTMLElement | null>,

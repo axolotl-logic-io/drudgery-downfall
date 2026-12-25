@@ -6,8 +6,6 @@ import { Notice } from "@/components/base/form-message.tsx";
 import { SectionHead } from "@/components/base/section-head.tsx";
 import { PinnedTiles } from "@/components/features/pins/pinned-tiles.tsx";
 
-// A page's pinned cards under their heading, or the empty notice when
-// there are none.
 function PinnedSection({
   title,
   empty,

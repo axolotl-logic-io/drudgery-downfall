@@ -1,19 +1,8 @@
-// The parts of a statement that save a passage's references, which an import
-// adds and a sync replaces. They take the rows from one JSON value, so a
-// passage of any length takes the same statement. They write into the passage
-// of the statement's part named passage, whose columns are id, grimoire_id and
-// reordered, and write nothing when that part is empty.
-
 import { type SQL, sql } from "drizzle-orm";
 import type { UserId } from "@/domain/shared/ids.ts";
 import type { ZoteroItem } from "@/server/features/zotero/api/zotero-library.ts";
 import { zoteroReferenceOwnedBy } from "@/server/shared/db/owner-scope.ts";
 
-// The parts item and saved_references, for the collection's items in Works
-// Cited order. An item that the passage has already keeps its reference's id,
-// checkmark and Burial, and its entry when Zotero sent none. Its row changes
-// only when the item does. In a reordered passage the references it keeps stay
-// in their order, with new ones after them.
 function referenceParts(owner: UserId, items: readonly ZoteroItem[]): SQL[] {
   const values = items.map((item, place) => ({ ...item, place }));
   return [

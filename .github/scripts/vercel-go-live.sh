@@ -1,6 +1,4 @@
 #!/usr/bin/env bash
-# Promote the candidate and wait for the production domain to serve it.
-# Set LIVE_ATTEMPTS and LIVE_DELAY_SECONDS to override the polling defaults.
 set -euo pipefail
 
 here="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
@@ -11,7 +9,6 @@ delay="${LIVE_DELAY_SECONDS:-10}"
 : "${PRODUCTION_HOST:?PRODUCTION_HOST is not set}"
 
 "$here/vercel-promote.sh" "$DEPLOYMENT_ID"
-# Vercel may answer 202 before the domain moves.
 for ((attempt = 1; attempt <= attempts; attempt++)); do
   live="$("$here/vercel-deployment.sh" "$PRODUCTION_HOST")"
   live_id="$(jq -r '.id' <<< "$live")"

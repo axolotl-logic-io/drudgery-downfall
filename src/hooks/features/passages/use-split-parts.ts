@@ -15,24 +15,17 @@ interface SplitParts {
   readonly formRef: RefObject<HTMLFormElement | null>;
   readonly parts: readonly Part[];
   readonly change: (key: number, text: string) => void;
-  // Puts the lines in the part and in new parts after it. The first line starts
-  // with the part's text before the paste, and after is its text that follows.
   readonly paste: (
     key: number,
     lines: readonly string[],
     after: string,
   ) => void;
-  // How many lines of the last such paste didn't fit.
   readonly notAdded: number;
   readonly add: () => void;
   readonly remove: (key: number) => void;
-  // The parts' texts to save. Undefined when one is refused: each refused
-  // part then shows why, and the first takes focus.
   readonly check: () => readonly string[] | undefined;
 }
 
-// The parts a split's form edits, at most SPLIT_PARTS.max of them. onWrite
-// runs when the user types or pastes in one.
 function useSplitParts({
   onWrite,
 }: {
@@ -45,8 +38,6 @@ function useSplitParts({
     Array.from({ length: SPLIT_PARTS.min }, (_, key) => ({ key, text: "" })),
   );
   const [notAdded, setNotAdded] = useState(0);
-  // A part added, removed, pasted into or found wrong takes focus, with the
-  // caret at a place in its text if given.
   function focusPart(key: number | undefined, caret?: number): void {
     focusNext(() => {
       const field = formRef.current?.querySelector<HTMLInputElement>(
@@ -74,9 +65,6 @@ function useSplitParts({
       }),
     );
   }
-  // The first line goes in the part pasted into; each other line becomes a
-  // part after it, in place of the empty parts that followed it. Later parts
-  // with text stay, so the lines that don't fit are left out.
   function paste(key: number, lines: readonly string[], after: string): void {
     const index = parts.findIndex((part) => part.key === key);
     const later = parts.slice(index + 1).filter((part) => part.text !== "");

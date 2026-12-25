@@ -1,5 +1,3 @@
-// Sending an email with retries, over a stand-in for Resend's HTTP API.
-
 import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
 import { HTTP_STATUS } from "@/constants/shared/http-status.ts";
 import type { EmailMessage } from "@/server/shared/email/email-message.ts";
@@ -19,7 +17,6 @@ function failure(status: number, name: string): Response {
   return Response.json({ statusCode: status, name, message: name }, { status });
 }
 
-// Sends the message, letting every wait between tries pass.
 async function send(): Promise<unknown> {
   const sent = sendEmailWithRetries(MESSAGE).then(
     () => "sent",

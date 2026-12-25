@@ -10,7 +10,6 @@ import {
 
 const onUndo = fn();
 
-// The messages for forms, pages, and empty or loading lists.
 const meta = preview.meta({
   component: Alert,
   args: { children: "The grimoire could not be saved. Try again." },

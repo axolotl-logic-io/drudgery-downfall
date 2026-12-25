@@ -1,7 +1,6 @@
 import { expect, test } from "@playwright/test";
 import { open } from "#tests/runners/playwright/shared/stable/playwright.ts";
 
-// This test answers every request itself, so none reaches the site.
 test.use({ baseURL: "https://playwright-helpers.test" });
 
 test.describe("stable Playwright helpers", () => {

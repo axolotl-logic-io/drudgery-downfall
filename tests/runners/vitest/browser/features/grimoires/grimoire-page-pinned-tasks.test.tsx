@@ -116,7 +116,6 @@ describe("grimoire Overview", () => {
         .element(tasks().getByText(DONE_TASK.text))
         .not.toBeInTheDocument();
 
-      // Sketch and the four open one-off tasks.
       await expect.element(tasks().getByText("5 open")).toBeVisible();
 
       const check = holdAction(vi.mocked(changeTaskAction));
@@ -131,7 +130,6 @@ describe("grimoire Overview", () => {
         },
       ]);
 
-      // While the check-off saves, the task shows checked where it was.
       const sketch = checkboxOf(SKETCH);
 
       await expect.element(sketch).toBeChecked();

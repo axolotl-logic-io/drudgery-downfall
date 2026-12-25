@@ -1,5 +1,3 @@
-// Badlands fights through the real reads and writes.
-
 import { describe, expect, test } from "vitest";
 import { testEssay } from "#tests/runners/vitest/server/shared/essay-test-kit.ts";
 import { readActivity } from "#tests/runners/vitest/server/shared/experience-test-kit.ts";

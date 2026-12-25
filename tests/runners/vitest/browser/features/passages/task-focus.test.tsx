@@ -68,14 +68,12 @@ function actionsButton(text: string): Locator {
   return row(text).getByRole(...named("button", PASSAGES_COPY.actions(text)));
 }
 
-// The tasks shown, with one checked off or unchecked.
 function toggled(contents: readonly Task[], text: string): readonly Task[] {
   return contents.map((each) =>
     each.text === text ? { ...each, checkedOff: !each.checkedOff } : each,
   );
 }
 
-// Removes a task from its actions menu, with the keyboard.
 async function removeFromMenu(text: string): Promise<void> {
   actionsButton(text).element().focus();
   await userEvent.keyboard("{Enter}");

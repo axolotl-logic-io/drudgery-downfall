@@ -47,8 +47,6 @@ function selectPreview(preview: HTMLElement): void {
   selection.addRange(range);
 }
 
-// Copies or downloads the essay. A download that took a while to prepare is
-// saved only if the user still wants it.
 async function runExport(
   format: ExportFormat,
   blocks: ReturnType<typeof exportBlocks>,

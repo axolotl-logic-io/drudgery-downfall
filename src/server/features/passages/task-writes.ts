@@ -1,8 +1,3 @@
-// The one write of a passage's tasks. The file for each kind of change makes
-// it. Each change starts with the one statement that locks what it needs
-// (src/server/shared/db/grimoire-write-lock.ts), and then the reads it changed
-// expire.
-
 import type { PassageId } from "@/domain/features/passages/passage.ts";
 import type { TaskChange } from "@/domain/features/passages/task.ts";
 import type { GrimoireId, UserId } from "@/domain/shared/ids.ts";
@@ -32,7 +27,6 @@ import { writeTransaction } from "@/server/shared/db/write-transaction.ts";
 
 type Written = RefusedChange | DuplicateTask | SavedChange;
 
-// Changes one task where it is.
 async function changeTask(
   tx: Transaction,
   user: UserId,
@@ -106,8 +100,6 @@ async function writePassageContents(
   if (change.kind === "move" && change.destinationGrimoire !== undefined) {
     changed.push(change.destinationGrimoire);
   }
-  // Any other refusal can mean the page is out of date, so its reads expire to
-  // show what is there now.
   expireReads({ accounts, grimoires: changed });
   if (typeof written === "string") {
     return { kind: written };

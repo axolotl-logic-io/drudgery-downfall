@@ -25,9 +25,6 @@ const PORTRAIT_CLASSES: Readonly<
   },
 };
 
-// The monster's drawing. Beside a stat sheet it stands as a trading card. On the
-// Badlands it keeps its width and takes its card's height. An attached button,
-// such as Flee, joins its lower edge.
 function FightPortrait({
   monster,
   variant,

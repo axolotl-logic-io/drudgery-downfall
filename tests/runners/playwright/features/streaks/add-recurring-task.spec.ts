@@ -25,7 +25,6 @@ async function addDialog(page: Page): Promise<Locator> {
   return page.getByRole(...named("dialog", HOME_COPY.addTask));
 }
 
-// Picks how often the dialog's task repeats, which starts as daily.
 async function repeatWeekly(page: Page, dialog: Locator): Promise<void> {
   await click(
     dialog.getByRole(

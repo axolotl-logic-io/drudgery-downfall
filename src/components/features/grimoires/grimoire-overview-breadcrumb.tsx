@@ -9,7 +9,6 @@ import type { Grimoire } from "@/domain/features/grimoires/grimoire.ts";
 import { grimoirePath } from "@/util/features/grimoires/grimoire-path.ts";
 
 function grimoireOverviewBreadcrumb(grimoire: Grimoire): Breadcrumb {
-  // Keep the controls mounted when restoring a grimoire removes its last mark.
   const details: Breadcrumb["details"] =
     grimoire.status === "deleted" || grimoire.sharing.kind !== "private" ? (
       <p className="flex min-w-0 flex-wrap items-center gap-2 text-sm text-muted">

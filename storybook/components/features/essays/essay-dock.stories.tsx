@@ -4,7 +4,6 @@ import { EssayDock } from "@/components/features/essays/essay-dock.tsx";
 import { ContextSheet } from "@/components/features/essays/paragraph-context.tsx";
 import { ESSAY_COPY } from "@/copy/features/essays/essay.ts";
 
-// The fixed control bar under a paragraph, or the sticky bar of an outline.
 const meta = preview.meta({
   component: EssayDock,
 });

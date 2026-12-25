@@ -35,7 +35,6 @@ import {
 } from "@/copy/features/grimoires/grimoires.ts";
 import type { StartGrimoireProblem } from "@/domain/features/grimoires/start-grimoire.ts";
 
-// What the user entered in the dialog.
 interface Entered {
   readonly name: string;
   readonly motivation: string;
@@ -55,15 +54,9 @@ function enteredIn(form: HTMLFormElement): Entered {
   };
 }
 
-// Starting a grimoire closes the dialog until the server opens the grimoire.
-// A refusal restores the draft and shows the reason, on the field that it is
-// about if there is one.
 function NewGrimoire(): JSX.Element {
   const [starting, startGrimoire] = useTransition();
   const [open, setOpen] = useState(false);
-  // Each refusal opens a new dialog. A refusal can come back while the
-  // closed dialog is still fading out, and reopening that one would keep
-  // focus where the user left it instead of on the name.
   const [refusals, setRefusals] = useState(0);
   const [entered, setEntered] = useState<Entered>(NOTHING_ENTERED);
   const [problem, setProblem] = useState<StartGrimoireProblem | undefined>();
@@ -93,7 +86,6 @@ function NewGrimoire(): JSX.Element {
           startGrimoireAction({ ...details, submissionId }),
         );
       } catch (error) {
-        // The router has already followed the redirect to the grimoire.
         if (isHandledByNext(error)) {
           refusal = undefined;
         }

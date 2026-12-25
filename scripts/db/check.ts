@@ -19,7 +19,6 @@ async function checkSchema(): Promise<void> {
     await cp(path.join(ROOT, "drizzle"), migrationsFolder, {
       recursive: true,
     });
-    // Drizzle resolves schema and output paths from its working directory.
     await symlink(path.join(ROOT, "src"), path.join(scratch, "src"), "dir");
     readMigrationFiles({ migrationsFolder });
 
@@ -34,7 +33,6 @@ async function checkSchema(): Promise<void> {
       { cwd: scratch },
     );
     process.stderr.write(stderr);
-    // Generation can exit successfully even when it cannot compare schemas.
     if (!NO_SCHEMA_CHANGES.test(output)) {
       throw new Error(
         `${output}\nSchema check failed. Update the migration history with mise run db:generate.`,

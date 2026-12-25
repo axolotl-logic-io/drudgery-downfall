@@ -9,7 +9,6 @@ const CURRENT: CurrentTimer = {
   history: [{ schedule: WORKING, fromMs: WORKING.startMs }],
 };
 
-// The provider that gives the current account's timer to the timer panel below it.
 const meta = preview.meta({
   component: CurrentTimerProvider,
   beforeEach: stopClock,

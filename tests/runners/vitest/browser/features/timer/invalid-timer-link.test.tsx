@@ -1,6 +1,3 @@
-// A timer link that names no timer says so, in the mode that its query
-// asks for, under the header that its address gets.
-
 import type { JSX } from "react";
 import { describe, expect, test, vi } from "vitest";
 import { page } from "vitest/browser";
@@ -62,8 +59,6 @@ const LINKS: readonly TimerLink[] = [
   },
 ];
 
-// Opens the link as the site does, where the page and the header's slot
-// (src/app/@header/[...path]/page.tsx) read the same query.
 async function openLink(
   { path, open }: TimerLink,
   query: Query,
@@ -109,7 +104,6 @@ describe("a timer link that names no timer", () => {
       .toBeVisible();
   });
 
-  // The Focus Timer has neither the header nor its panels.
   test.for(LINKS)(
     "$link shows nothing else in the Focus Timer",
     async (link) => {

@@ -11,7 +11,6 @@ const CORNERS: { readonly [Name in Corner]: Name } = {
   "bottom-right": "bottom-right",
 };
 
-// Ornaments are masked shapes, painted in the theme's inks.
 const meta = preview.meta({
   component: Ornament,
 });

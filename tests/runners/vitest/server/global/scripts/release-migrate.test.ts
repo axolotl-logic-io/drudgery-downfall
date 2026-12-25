@@ -98,7 +98,6 @@ describe("the release's migration step", () => {
         status: 1,
         stderr: expect.stringMatching(MIGRATION_FAILURE),
       });
-      // PostgreSQL's code and constraint, without the statement.
       expect(failed.stderr).toContain("23514");
       expect(failed.stderr).toContain("release_notes_nonempty");
       expect(failed.stderr).not.toContain("alter table");
@@ -129,7 +128,6 @@ describe("the release's migration step", () => {
         (await pool.query("select body from release_notes")).rows,
       ).toStrictEqual([{ body: "kept" }]);
 
-      // Once applied, the same release has nothing to migrate.
       await expect(runMigration()).resolves.toMatchObject({
         stdout: expect.stringContaining("already applied"),
       });
@@ -157,7 +155,6 @@ describe("the release's migration step", () => {
       try {
         await reader.query("begin");
         await reader.query("select body from release_notes");
-        // Reads the limits that a pooler would pass on with the connection.
         const end: (this: pg.Client) => Promise<void> = pg.Client.prototype.end;
         const ending = vi.spyOn(pg.Client.prototype, "end");
         ending.mockImplementation(async function readLimits(this: pg.Client) {

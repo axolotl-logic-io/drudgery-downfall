@@ -1,5 +1,3 @@
-// What a pin change sends to the database, and what it saves when another
-// change to the same pins runs beside it.
 import { asc, eq } from "drizzle-orm";
 import { describe, expect, test } from "vitest";
 import {
@@ -26,7 +24,6 @@ import {
 import { getDb } from "@/server/shared/db/client.ts";
 import { grimoirePins } from "@/server/shared/db/tables/grimoire-pins.ts";
 
-// The statements of a pin change.
 const LOCK_READ_WRITE = 3;
 const THREE_PINS = 3;
 const MANY_PINS = 8;
@@ -40,7 +37,6 @@ async function pinnedIds(user: User): Promise<GrimoireId[]> {
   return pins.map(({ id }) => GRIMOIRE_ID.parse(id));
 }
 
-// A user and count grimoires of theirs, pinned at once, in their pinned order.
 async function pinnedGrimoires(
   count: number,
 ): Promise<{ readonly user: User; readonly ids: readonly GrimoireId[] }> {
@@ -147,7 +143,6 @@ describe("a grimoire pin change", () => {
       second.id,
     ]);
 
-    // This pin is last already, so the move has nothing to write.
     await expect(
       writeOnceRemoved(member.id, second.id, () =>
         placeGrimoirePin(member.id, { grimoireId: second.id }),

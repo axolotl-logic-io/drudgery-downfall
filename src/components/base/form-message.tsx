@@ -6,11 +6,6 @@ const NOTICE_SURFACE =
   "min-w-0 wrap-anywhere text-sm empty:absolute empty:border-0 empty:p-0 [&_a]:inline-flex [&_a]:min-h-target [&_a]:max-w-full [&_a]:items-center [&_a]:underline [&_a]:underline-offset-4";
 const ALERT_TEXT = "font-medium text-danger text-sm";
 
-// What went wrong, such as with a form or one of its fields.
-// It is an alert, so a screen reader reads it as soon as it appears. A field
-// names it by id in aria-describedby (see field.tsx) and keeps it inline.
-// Page errors use the shared notice box, with an icon as well as error text.
-// A boxed alert is the default; an inline one is plain text beside its field.
 function Alert({
   id,
   variant = "boxed",
@@ -38,7 +33,6 @@ function Alert({
   );
 }
 
-// Page state is static.
 function Notice({
   children,
   leading,
@@ -61,9 +55,6 @@ function Notice({
   return <p className={mergeClasses(NOTICE_SURFACE, look)}>{content}</p>;
 }
 
-// What a list or a section inside a card says while it holds nothing. className
-// adds the spacing of the rows it stands in for. An empty page or a whole
-// empty section uses a Notice.
 function EmptyText({
   className = "",
   ...props
@@ -103,8 +94,6 @@ const STATUS_LAYOUTS = {
   },
 } as const;
 
-// Whether a node draws anything. React draws nothing for null, undefined, a
-// boolean or an empty string, and an array draws what its items draw.
 function hasContent(node: ReactNode): boolean {
   if (Array.isArray(node)) {
     return node.some(hasContent);
@@ -117,9 +106,6 @@ function hasContent(node: ReactNode): boolean {
   );
 }
 
-// The live region stays mounted while empty, so a message added later is
-// announced. Actions sit beside the message so a change to a button does not
-// get read as part of the status. While empty, the status is visually hidden.
 function FormStatus({
   children,
   actions,

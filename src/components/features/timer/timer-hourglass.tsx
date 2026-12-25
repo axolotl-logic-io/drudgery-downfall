@@ -1,7 +1,5 @@
 import { type JSX, useId } from "react";
 
-// The sand follows the current period, including after a sleeping tab returns.
-// Both bowls reset together when the schedule begins its next period.
 function TimerHourglass({
   elapsedFraction,
 }: {

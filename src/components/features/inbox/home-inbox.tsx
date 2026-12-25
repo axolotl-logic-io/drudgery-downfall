@@ -22,8 +22,6 @@ import { usePassageChangeAction } from "@/hooks/features/passages/use-passage-ch
 import { useNotification } from "@/hooks/shared/use-notification.ts";
 import { withInboxChange } from "@/rules/features/inbox/inbox.ts";
 
-// The Inbox widget on Home. Checking off a task is its ordinary check-off, with
-// its Undo. Snoozing one hides it from this user's Inbox alone.
 function HomeInbox({
   tasks,
 }: {

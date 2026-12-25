@@ -25,9 +25,6 @@ const ROLE_STYLES: Readonly<Record<Role, string>> = {
   invited: "text-muted italic",
 };
 
-// The control that takes a person out of the grimoire: Leave for the viewer's
-// own membership, Remove for another member, each confirmed first since it ends
-// their access; Withdraw for a pending invitation. The owner has none.
 function RemoveControl({
   person,
   role,
@@ -103,8 +100,6 @@ function RemoveControl({
   );
 }
 
-// One person in the grimoire: a seal with their initial, their name over their
-// role, and the control that takes them out, at the row's end.
 function PersonRow({
   person,
   role,

@@ -7,8 +7,6 @@ import { GRIMOIRE_OVERVIEW_COPY } from "@/copy/features/grimoires/grimoire-overv
 import { PASSAGES_COPY } from "@/copy/features/passages/passages.ts";
 import { useHasCrossingInto } from "@/hooks/shared/use-reorder-group.ts";
 
-// A pinned passage's tasks in its card, with an add button in place of the
-// page's add box.
 function PassageCardTasks({
   passage,
   href,

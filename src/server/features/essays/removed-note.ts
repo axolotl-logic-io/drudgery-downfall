@@ -1,6 +1,4 @@
-// Signs a removed note, so that Undo accepts only what a removal answered.
-// The browser holds the note until then, and without the signature it could
-// ask for a note with any id or date.
+// Signed, so Undo can't add a note with any id or date.
 
 import type { EssayAddress } from "@/domain/features/essays/essay-address.ts";
 import type { RemovedNote } from "@/domain/features/essays/essay-note.ts";
@@ -11,13 +9,10 @@ import {
 } from "@/server/shared/crypto.ts";
 import { readSessionSecret } from "@/server/shared/env.ts";
 
-// Names what the signature is for, because other features sign with the same
-// secret.
 const LABEL = "drudgery-downfall removed essay note v1\n";
 
 type UnsignedNote = Omit<RemovedNote, "signature">;
 
-// The signature holds for one user, one essay and one note as it was.
 function noteSignature(
   user: UserId,
   { grimoireId, essayId }: EssayAddress,
@@ -42,7 +37,6 @@ function signRemovedNote(
   return { ...note, signature: noteSignature(user, address, note) };
 }
 
-// Whether user removed this note from the essay at address.
 function isRemovedNote(
   user: UserId,
   address: EssayAddress,

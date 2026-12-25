@@ -1,18 +1,13 @@
 import type { ComponentPropsWithRef, ElementType, JSX } from "react";
 import { mergeClasses } from "@/components/base/merge-classes.ts";
 
-// A card takes the primary border while the user places its tile (see
-// tile-placement.tsx).
 const CARD_STYLE =
   "rounded-box border border-line-soft bg-card-paper shadow-control in-data-[tile-selected=true]:border-primary";
 
 const TONES = {
   plain: "",
-  // Holds something in progress that threatens health, such as a fight.
   health: "border-health",
-  // Holds something the user can't reach yet.
   muted: "bg-muted-surface text-muted",
-  // Takes what the user is dragging over it.
   target: "border-primary ring-2 ring-primary",
 };
 
@@ -20,8 +15,6 @@ interface CardLook {
   readonly tone?: keyof typeof TONES | undefined;
 }
 
-// A bordered surface for a section or a group within one. Its parts bring
-// their own padding: a CardHeader, a CardBody, or a picture up to the edge.
 function Card<Name extends "section" | "div" = "section">(
   props: ComponentPropsWithRef<Name> & CardLook & { readonly as?: Name },
 ): JSX.Element;
@@ -42,7 +35,6 @@ function Card({
   );
 }
 
-// The row across the top of a card: its heading and its controls.
 function CardHeader({
   className,
   ...props
@@ -58,7 +50,6 @@ function CardHeader({
   );
 }
 
-// What a card holds.
 function CardBody({
   className,
   ...props

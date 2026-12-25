@@ -14,8 +14,6 @@ import {
 } from "@/components/base/placement-target.ts";
 import { ReorderContext } from "@/components/base/reorder-context.ts";
 
-// One item of a ReorderableList, as an li element with these attributes,
-// which shows where a dragged item would go.
 function ReorderableItem({
   id,
   children,

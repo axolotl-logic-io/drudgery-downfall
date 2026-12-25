@@ -25,8 +25,6 @@ function GrimoireSidePanel({
   const triggerHost = use(HeaderPanelContext)?.host ?? null;
   const settling = useSettling();
   const isWide = useIsWideScreen();
-  // A drawer's manual choice belongs to the location where it was made.
-  // A docked panel keeps its choice across navigation.
   const location = usePanelLocation();
   const [choice, setChoice] = useState<
     | {

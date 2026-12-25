@@ -1,5 +1,3 @@
-// Passages, tallies and check-offs for the tests that move them between
-// grimoires.
 import { and, asc, eq } from "drizzle-orm";
 import { requireTestCondition } from "#tests/shared/condition-test-kit.ts";
 import {
@@ -26,7 +24,6 @@ function tasksOf({
     .execute();
 }
 
-// Which task numbers of the grimoire have check-offs, oldest first.
 async function checkedNumbers({ id }: Grimoire): Promise<string[]> {
   const rows = await getDb()
     .select({ source: events.source })
@@ -36,7 +33,6 @@ async function checkedNumbers({ id }: Grimoire): Promise<string[]> {
   return rows.map(({ source }) => source);
 }
 
-// The grimoire's tally passage "Counts", with one tally that has a total.
 async function counts(
   owner: UserId,
   grimoireId: GrimoireId,

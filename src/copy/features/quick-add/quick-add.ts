@@ -24,7 +24,6 @@ const QUICK_ADD_COPY = {
   textHint: `Up to ${formatCount(TASK_LINE_MAX)} characters.`,
   save: "Add",
   saving: "Adding…",
-  // Words the message of an issue from TASK_TEXT.
   problem: (problem: string | undefined): string => {
     if (problem === "multiLine") {
       return "Keep the task on one line.";

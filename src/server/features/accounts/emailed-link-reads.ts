@@ -1,5 +1,3 @@
-// Whose emailed link a token is, for continuing from it.
-
 import { and, eq, gt, sql } from "drizzle-orm";
 import type { UserId } from "@/domain/shared/ids.ts";
 import {
@@ -19,20 +17,12 @@ import { grimoireInvitations } from "@/server/shared/db/tables/grimoire-members.
 import { verifications } from "@/server/shared/db/tables/sessions.ts";
 import { users } from "@/server/shared/db/tables/users.ts";
 
-// The unexpired links that hold a token: at most one of the two.
 interface EmailedLink {
-  // Whom a grimoire invitation's acceptance link invites.
   readonly inviteeId: UserId | undefined;
-  // The invitee, when they have fights to save first.
   readonly fighters: readonly UserId[];
   readonly signInLink: SignInLink | undefined;
 }
 
-// The links that hold token, a well-formed one, in one query whichever kind
-// it is. It locks an invitee's account until tx finishes, so two accepts for
-// one invitee wait for each other, before either locks a grimoire or an
-// invitation. The invitation can go, or get another link, while this waits, so
-// the write that accepts it must check it again.
 async function findEmailedLink(
   tx: Transaction,
   token: string,

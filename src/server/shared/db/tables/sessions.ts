@@ -3,10 +3,6 @@ import { index, pgTable, text, timestamp, uuid } from "drizzle-orm/pg-core";
 import type { UserId } from "#src/domain/shared/ids.ts";
 import { users } from "./users.ts";
 
-// Better Auth's sessions (src/server/features/accounts/better-auth.ts). The
-// session cookie holds a session's token, signed. A session ends when it
-// expires, when its browser signs out, which deletes it, or when its user signs
-// out everywhere, which deletes all of theirs.
 const sessions = pgTable(
   "sessions",
   {
@@ -29,15 +25,11 @@ const sessions = pgTable(
   (table) => [index("sessions_user_id_idx").on(table.userId)],
 );
 
-// Lets Better Auth read a session and its user in one query. It looks the
-// relation up by the name user.
 const sessionRelations = relations(sessions, ({ one }) => ({
   user: one(users, { fields: [sessions.userId], references: [users.id] }),
 }));
 
-// Better Auth's accounts: a user's ways of signing in besides emailed links,
-// such as a password or another site's. The site offers none, so the table
-// stays empty, but Better Auth requires it.
+// Better Auth requires this table. The site leaves it empty.
 const accounts = pgTable(
   "accounts",
   {
@@ -69,9 +61,6 @@ const accounts = pgTable(
   (table) => [index("accounts_user_id_idx").on(table.userId)],
 );
 
-// Better Auth's verification values: here, the emailed sign-in links that
-// are still unused. A link's row names the SHA-256 of its token, never the
-// token, so the table alone signs no one in. Using a link deletes its row.
 const verifications = pgTable(
   "verifications",
   {

@@ -1,6 +1,3 @@
-// What the grimoire page's browser tests share: the signed-in user and reads
-// each test starts from, and the page in its frame.
-
 import { mockGrimoireOverview } from "#tests/runners/vitest/browser/shared/grimoire-overview-test-kit.ts";
 import { FOX_GRIMOIRE } from "#tests/runners/vitest/browser/shared/grimoire-samples.ts";
 import { inPageFrame } from "#tests/runners/vitest/browser/shared/page-frame-test-kit.tsx";
@@ -25,7 +22,6 @@ const PASSAGE: Passage = {
   type: "task",
 };
 
-// Signs in on a laptop, with FOX_GRIMOIRE holding only PASSAGE, pinned.
 async function setUpGrimoirePage(): Promise<void> {
   await setViewport(LAPTOP_VIEWPORT);
   signInAs(SIGNED_IN_USER);
@@ -35,7 +31,6 @@ async function setUpGrimoirePage(): Promise<void> {
   });
 }
 
-// Renders FOX_GRIMOIRE's page, on the section its address names.
 async function openGrimoirePage(section?: string): Promise<void> {
   const content = await GrimoirePage({
     params: Promise.resolve({ grimoireId: FOX_GRIMOIRE.id }),

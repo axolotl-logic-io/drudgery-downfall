@@ -1,13 +1,8 @@
-// The text of the Timer: its panel, the running timer, and the page for a
-// timer link that names no schedule.
-
 import { MINUTES_PER_HOUR } from "@/constants/shared/time.ts";
 import { formatCount, formatQuantity, unitFor } from "@/copy/shared/count.ts";
 import { signedWords } from "@/copy/shared/signed-words.ts";
 import { pageTitle } from "@/copy/shared/site.ts";
 
-// A duration in minutes as an option names it, with its hours when it is
-// whole hours.
 function minutesLabel(minutes: number): string {
   const label = formatQuantity(minutes, "minute", "minutes");
   const hours = minutes / MINUTES_PER_HOUR;
@@ -52,11 +47,8 @@ const TIMER_COPY = {
   sprintsToday: "Today’s sprints",
   sprintWords,
   thisSprint: (words: number): string => `${sprintWords(words)} this sprint`,
-  // What a screen reader hears once, as each phase begins.
   phaseStarted: (kind: keyof typeof PHASES): string => `${PHASES[kind]} time.`,
-  // The Timer panel group that holds Copy OBS URL and Copy Timer URL.
   share: "Share",
-  // Copies the link to the user's own timer page for others to follow.
   copyTimerUrl: "Copy Timer URL",
   copyTimerUrlFailed: (url: string): string =>
     `The URL couldn’t be copied. Copy it from here: ${url}`,
@@ -70,7 +62,6 @@ const TIMER_COPY = {
   obsPreview: "Browser Source preview",
   obsHint:
     "This public URL shows only your current timer, without the site’s header or panels. Paste it into an OBS Browser Source.",
-  // What a screen reader hears after a copy.
   copied: "URL copied.",
   invalidTitle: pageTitle(INVALID_HEADING),
   invalidHeading: INVALID_HEADING,

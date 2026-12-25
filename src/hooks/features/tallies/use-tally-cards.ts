@@ -20,15 +20,11 @@ import {
   useGrimoireActionNotification,
 } from "@/hooks/features/grimoires/use-grimoire-action.ts";
 
-// Changes to a tally, as its passage runs them. Each shows at once, and refused
-// runs when the server refuses it.
 interface TallyChanges {
   readonly increment: (amount: string, refused?: () => void) => void;
   readonly setToday: (total: string, refused?: () => void) => void;
 }
 
-// A tally passage's counter card for a task, with its grimoire's today and the
-// changes it runs.
 interface TallyOf {
   readonly tally: Tally;
   readonly today: TallyGrimoire["today"];
@@ -36,7 +32,6 @@ interface TallyOf {
   readonly busy: boolean;
 }
 
-// A tally's change, shown on its card before the server saves it.
 interface ShownChange {
   readonly id: TaskId;
   readonly change: TallyChange;

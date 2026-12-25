@@ -11,7 +11,6 @@ import { useFormAction } from "@/hooks/shared/use-form-action.ts";
 
 const IDLE: LinkRequestState = { kind: "idle" };
 
-// The error the form's last answer found in the address, if any.
 function fieldError(state: LinkRequestState): string | undefined {
   if (state.kind === "invalid") {
     return state.message;
@@ -19,7 +18,6 @@ function fieldError(state: LinkRequestState): string | undefined {
   return undefined;
 }
 
-// The address to show again, on a page the action answered before hydration.
 function emailToShow(state: LinkRequestState): string {
   if (state.kind === "idle") {
     return "";
@@ -35,8 +33,6 @@ function sendFailed(previous: LinkRequestState): LinkRequestState {
   };
 }
 
-// What the status line says: that the request is on its way, then, once
-// taken, to check their email.
 function statusOf(state: LinkRequestState, isPending: boolean): string {
   if (isPending) {
     return LOGIN_COPY.sending;
@@ -47,7 +43,6 @@ function statusOf(state: LinkRequestState, isPending: boolean): string {
   return "";
 }
 
-// An email-only request form for signing in or signing up.
 function LinkRequestForm({
   action,
 }: {

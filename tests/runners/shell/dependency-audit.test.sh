@@ -1,6 +1,4 @@
 #!/usr/bin/env bash
-# Tests for dependency-audit.sh, against a fake `mise` that prints npm's
-# report and a fake `gh` that answers with advisories. No network.
 set -euo pipefail
 here="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
 # shellcheck source=output-test-kit.sh
@@ -15,7 +13,6 @@ cat > "$work/bin/mise" <<'SH'
 printf '{"auditReportVersion":2,"vulnerabilities":{},"metadata":{"vulnerabilities":{"high":%s,"total":%s}}}\n' "$NPM_TOTAL" "$NPM_TOTAL"
 (( NPM_TOTAL == 0 ))
 SH
-# Answers for Next.js with $NEXT, and for Better Auth with no advisories.
 cat > "$work/bin/gh" <<'SH'
 #!/usr/bin/env bash
 printf '%s\n' "$*" >> "$GH_CALLS"
@@ -35,7 +32,6 @@ export GITHUB_REPOSITORY=owner/repo GITHUB_RUN_ID=1
 cd "$work"
 echo '{"packages":{"node_modules/next":{"version":"16.5.0"},"node_modules/nextra":{"version":"1.0.0"}}}' > package-lock.json
 
-# Sets NEXT to one advisory for PACKAGE, RANGE and the versions that fix it.
 advise() {
   NEXT="$(jq -n --arg name "$1" --arg range "$2" --arg patched "$3" '[{
     ghsa_id: "GHSA-test", html_url: "https://github.com/advisory", severity: "high",
@@ -59,7 +55,6 @@ not_found() {
   [[ ! -s "$GITHUB_OUTPUT" ]] || fail "The scan must not report: $2 (fixed in: $3)"
 }
 
-# These are the forms that the two repositories write.
 found next '>= 16.0.0, <= 16.5.1' 16.5.2
 found next '>= 16.0 < 16.5.2' 16.5.2
 found next '>= 15.0 < 15.5.16, >= 16.0 < 16.5.2' '15.5.16, 16.5.2'
@@ -77,11 +72,9 @@ not_found next '>= 16.0.0' '16.3.?'
 not_found next '>=15, >=16' '15.5.8, 16.0.9'
 not_found @next/other '>= 16.0.0, <= 16.5.1' 16.5.2
 
-# npm's findings alone also open an issue.
 NPM_TOTAL=1 scan || fail "npm's findings must not fail the scan"
 contains "$GITHUB_OUTPUT" findings=true
 
-# A failed request fails the scan, for either repository.
 for repository in vercel/next.js better-auth/better-auth; do
   if FAILS="repos/$repository" scan; then
     fail "A failed request for $repository must fail the scan"
@@ -89,14 +82,12 @@ for repository in vercel/next.js better-auth/better-auth; do
   not_contains "$GITHUB_OUTPUT" findings=true
 done
 
-# The issue gives an advisory's ID, severity and link, and none of its text.
 found next '>= 16.0.0, <= 16.5.1' 16.5.2
 bash "$script" report
 contains "$GH_CALLS" "issue create --title Dependency audit found vulnerable dependencies"
 contains "$ISSUE_BODY" "- [GHSA-test](https://github.com/advisory): high"
 not_contains "$ISSUE_BODY" "Outside text"
 
-# An open issue is updated.
 ISSUES='[{"number":7,"title":"Dependency audit found vulnerable dependencies"}]' bash "$script" report
 contains "$GH_CALLS" "issue edit 7"
 

@@ -11,8 +11,6 @@ const ZOTERO_REMOVAL = {
   copy: ZOTERO.removeConfirm,
 } as const;
 
-// The settings that remove an essay or a Zotero List. A passage of tasks or
-// tallies has none.
 const meta = preview.meta({
   component: PassageSettingsRemove,
   args: {

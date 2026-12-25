@@ -1,9 +1,3 @@
-// Users of a server or Playwright test, in the test database. Each is new,
-// under an address no other test uses, so tests running beside it never see
-// its data. The server tests' setup file (vitest.server-setup.ts) and the
-// Playwright fixtures (tests/runners/playwright/shared/fixtures.ts) delete
-// them, with everything they own and their rate-limit rows, after each test.
-
 import { eq, inArray } from "drizzle-orm";
 import type { User } from "@/domain/features/accounts/user.ts";
 import { normalizeEmail } from "@/server/features/accounts/email.ts";
@@ -13,14 +7,9 @@ import { grimoires } from "@/server/shared/db/tables/grimoires.ts";
 import { users } from "@/server/shared/db/tables/users.ts";
 import { endRateLimitWindowsFor } from "./rate-limit-test-kit.ts";
 
-// The users this test has made and not yet deleted.
 const madeUsers: User[] = [];
-// Addresses this test handed out for the site to make accounts for, such as by
-// a grimoire invitation.
 const madeAddresses: string[] = [];
 
-// The account for the address, in any case and with spaces around, or
-// undefined if it has none.
 async function findUserByEmail(email: string): Promise<User | undefined> {
   const [row] = await getDb()
     .select()
@@ -29,9 +18,6 @@ async function findUserByEmail(email: string): Promise<User | undefined> {
   return toUser(row);
 }
 
-// Tests may create accounts directly; runtime account creation requires
-// confirming an emailed verification link and has no public create-by-address
-// export.
 async function createTestAccount(email: string): Promise<User> {
   await getDb()
     .insert(users)
@@ -44,7 +30,6 @@ async function createTestAccount(email: string): Promise<User> {
   return user;
 }
 
-// A new user of the test's own.
 async function testUser(): Promise<User> {
   const user = await createTestAccount(
     `server-${crypto.randomUUID()}@example.test`,
@@ -53,23 +38,14 @@ async function testUser(): Promise<User> {
   return user;
 }
 
-// A new address of the test's own, for the site itself to make an account
-// for, such as an invitation's invited account. Its account, if any, is
-// deleted after the test like testUser's.
 function testAddress(): string {
   const address = `invited-${crypto.randomUUID()}@example.test`;
   madeAddresses.push(address);
   return address;
 }
 
-// Deletes every user the test made, with everything they own and their
-// address's rate-limit rows. The app has no such delete, so this names the
-// tables. One statement deletes them all: deleting a shared grimoire's owner
-// and its member apart, at once, would deadlock on the membership row that both
-// cascade to. Their grimoires go first, so a write the site is still running
-// when the test ends, which locks its grimoire and then adds rows that name its
-// user, finishes before the delete locks the user, rather than deadlocking with
-// it.
+// One statement deletes them all, grimoires first. Separate deletes can
+// deadlock with each other or with a write that is still running.
 async function deleteTestUsers(): Promise<void> {
   const invited = await Promise.all(
     madeAddresses.splice(0).map((address) => findUserByEmail(address)),

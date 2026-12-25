@@ -9,7 +9,6 @@ import { join } from "node:path";
 import { parseEnv } from "node:util";
 
 const SESSION_SECRET_BYTES = 32;
-// The account that mise run sign-in-link signs in without an address.
 const DEVELOPER_EMAIL = "developer@drudgery-downfall.test";
 const DEVELOPER_NAME = "Developer";
 
@@ -19,15 +18,11 @@ function defaults(root: string): NodeJS.Dict<string> {
   );
 }
 
-// The development settings Next would see, from its env files and the
-// inherited environment. A DATABASE_URL among them is never used: `mise run
-// dev` gives the site the development database.
 function localSettings(
   root: string,
   overrides: NodeJS.ProcessEnv,
 ): NodeJS.Dict<string> {
   let settings: NodeJS.Dict<string> = {};
-  // Match Next's development precedence, including inherited shell settings.
   for (const name of [
     ".env",
     ".env.development",

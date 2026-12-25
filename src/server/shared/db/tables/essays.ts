@@ -13,7 +13,6 @@ import {
   unique,
   uuid,
 } from "drizzle-orm/pg-core";
-// drizzle-kit loads this file and can't read @/, so it imports with #src/.
 import {
   CITATION_TEXT_MAX,
   PARAGRAPH_MAX,
@@ -33,12 +32,8 @@ import { passages } from "./passages.ts";
 import { users } from "./users.ts";
 import { zoteroReferences } from "./zotero.ts";
 
-// What a word change came from.
 const WORD_CHANGE_KINDS = ["save", "remove", "restore"] as const;
 
-// The database checks a node's position, its kind, a section's name and a
-// paragraph's content, so no write can save a node that the outline can't
-// show.
 const outlineNodes = pgTable(
   "essay_outline_nodes",
   {
@@ -62,7 +57,6 @@ const outlineNodes = pgTable(
     updatedAt: timestamp("updated_at", { withTimezone: true })
       .notNull()
       .defaultNow(),
-    // Only the removed node is marked. Its descendants keep their own state.
     removal: uuid("removal"),
   },
   (table) => [
@@ -92,10 +86,6 @@ const outlineNodes = pgTable(
   ],
 );
 
-// Place citations in content with U+FFFC followed by the citation UUID
-// and a closing U+FFFC. The snapshot survives loss of the reference.
-// The code's rule for own_text is CITATION_TEXT
-// (src/domain/features/essays/citation.ts).
 const essayCitations = pgTable(
   "essay_citations",
   {
@@ -125,8 +115,6 @@ const essayCitations = pgTable(
   ],
 );
 
-// One row per affected paragraph, including cuts and restored paragraphs.
-// Only prose saves have kind save; structural changes still count toward totals.
 const essayWordChanges = pgTable(
   "essay_word_changes",
   {
@@ -162,7 +150,6 @@ const essayWordChanges = pgTable(
   ],
 );
 
-// The essay's notes, which everyone who can edit the essay shares.
 const essayNotes = pgTable(
   "essay_notes",
   {

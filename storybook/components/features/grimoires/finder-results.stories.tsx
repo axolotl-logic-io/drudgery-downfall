@@ -8,8 +8,6 @@ import { GrimoireMarks } from "@/components/features/grimoires/grimoire-marks.ts
 import { GrimoireSeal } from "@/components/features/grimoires/grimoire-seal.tsx";
 import { grimoirePath } from "@/util/features/grimoires/grimoire-path.ts";
 
-// The rows of the grimoires that a search finds. GrimoireMarks draws each
-// FinderTag.
 const meta = preview.meta({
   component: FinderRow,
 });

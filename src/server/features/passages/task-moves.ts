@@ -1,5 +1,3 @@
-// Moves of one task: to another place in its passage, or to another passage.
-// Neither has an Undo.
 import { sql } from "drizzle-orm";
 import { LIST_PASSAGE_KIND } from "@/domain/features/passages/passage.ts";
 import type { UserId } from "@/domain/shared/ids.ts";
@@ -29,8 +27,6 @@ import {
 } from "@/server/shared/db/grimoire-write-lock.ts";
 import { readStatement } from "@/server/shared/db/read-rows.ts";
 
-// Moves a task among its passage's others: before the given one, or last. The
-// tasks then have the places 0, 1, 2 and so on.
 async function placeTask(
   tx: Transaction,
   user: UserId,
@@ -96,9 +92,6 @@ async function placeTask(
   return { version: row.version };
 }
 
-// Moves a task to another passage, whose grimoire must be Active and which has
-// no task with the same text: before the given task there, or last. Saves the
-// version of the passage it leaves.
 async function moveTask(
   tx: Transaction,
   user: UserId,

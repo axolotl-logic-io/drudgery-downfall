@@ -13,7 +13,6 @@ import { essayNotes } from "@/server/shared/db/tables/essays.ts";
 import { passages } from "@/server/shared/db/tables/passages.ts";
 import { withAppErrors } from "@/server/shared/errors/to-app-error.ts";
 
-// Note id of the essay at address, when the essay is open to user.
 function noteScope(
   user: UserId,
   address: EssayAddress,
@@ -26,10 +25,6 @@ function noteScope(
   return and(eq(essayNotes.id, id), inArray(essayNotes.essayId, essay));
 }
 
-// Adds a note. Answers "missing" when the essay is gone, or not open to the
-// user. Here and in editEssayNote, a refused save leaves the user's reads as
-// they are, because a new page could close the field with the text that the
-// user is still writing.
 async function addEssayNote(
   user: UserId,
   address: EssayAddress,
@@ -59,9 +54,6 @@ async function addEssayNote(
   return "saved";
 }
 
-// Replaces the text of note id while it is still opened, the text that the
-// user saw, or is the new text already. Otherwise answers the latest text, or
-// "missing" when the note is gone, or not open to the user.
 async function editEssayNote(
   user: UserId,
   address: EssayAddress,
@@ -91,7 +83,6 @@ async function editEssayNote(
   });
 }
 
-// Removes note id, and answers with what Undo needs to restore it.
 async function removeEssayNote(
   user: UserId,
   address: EssayAddress,
@@ -108,8 +99,6 @@ async function removeEssayNote(
       }),
   );
   if (removed === undefined) {
-    // The page still shows a note that is gone already, so the user's own
-    // reads expire.
     expireReads({ accounts: [user] });
     return "missing";
   }
@@ -117,8 +106,6 @@ async function removeEssayNote(
   return signRemovedNote(user, address, removed);
 }
 
-// Puts back a note that this user removed, with its id and date. A second
-// Undo finds the note there and leaves it as it is.
 async function restoreEssayNote(
   user: UserId,
   address: EssayAddress,

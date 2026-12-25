@@ -1,5 +1,3 @@
-// The Web API of api.zotero.org in the fake Zotero (fake-zotero.ts): keys,
-// and the collections and items of the key's own library. It only reads.
 import {
   type Exchange,
   STATUS,
@@ -89,7 +87,6 @@ function sendPage(
   });
 }
 
-// Answers once the test releases the user's request, if it holds one.
 async function passGate({ gate }: FakeUser): Promise<void> {
   if (gate !== undefined && gate.passing > 0) {
     gate.passing -= 1;
@@ -100,7 +97,6 @@ async function passGate({ gate }: FakeUser): Promise<void> {
   }
 }
 
-// GET /users/USER_ID/collections, one of them, or the items in it.
 async function collections(
   exchange: Exchange,
   user: FakeUser,
@@ -134,7 +130,6 @@ async function collections(
   );
 }
 
-// The user whose library the request's key reads.
 function keyHolder({ state, request }: Exchange): FakeUser | undefined {
   if (request.headers["zotero-api-version"] !== "3") {
     return undefined;
@@ -142,7 +137,6 @@ function keyHolder({ state, request }: Exchange): FakeUser | undefined {
   return state.keys.get(String(request.headers["zotero-api-key"]));
 }
 
-// The Web API endpoints on api.zotero.org.
 async function api(exchange: Exchange): Promise<void> {
   const { state, request, response, url } = exchange;
   const user = keyHolder(exchange);
@@ -163,7 +157,6 @@ async function api(exchange: Exchange): Promise<void> {
     throw new Error(`A write to Zotero: ${request.method} ${url.pathname}`);
   }
   if (url.pathname === "/keys/current") {
-    // Zotero names the field userID.
     sendJson(response, {
       ...Object.fromEntries([["userID", Number(user.id)]]),
       username: user.username,

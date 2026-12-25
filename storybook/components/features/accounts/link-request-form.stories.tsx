@@ -48,7 +48,6 @@ export const Default = meta.story({});
 
 export const Invalid = meta.story({
   play: async (context: PlayContext): Promise<void> => {
-    // The browser takes this address, and the site refuses it.
     await send(context, "maren@example");
     await context.canvas.findByText(LOGIN_COPY.needsEmail);
   },

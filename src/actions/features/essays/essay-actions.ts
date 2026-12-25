@@ -60,19 +60,16 @@ const NOTE_REQUEST = z.union([
   ADDRESS.extend({ undo: REMOVED_NOTE }),
   ADDRESS.extend({
     id: z.guid().toLowerCase().optional(),
-    // The text that an edit replaces, as the user saw it.
     opened: z.string().optional(),
     text: NOTE_TEXT,
   }).refine(({ id, opened, text }) => {
-    // Only a removal has no text, and it doesn't say what the user saw.
     const isRemoval = id !== undefined && opened === undefined;
     return isRemoval ? text === "" : text !== "";
   }),
 ]);
 
-// Runs a change to an essay. Being signed out answers here instead of
-// opening the sign-in page, because the page may hold text that isn't saved,
-// and leaving the page would lose it.
+// Being signed out answers here instead of redirecting, which would lose
+// unsaved text.
 async function essayWrite<Input, Result>(
   schema: z.ZodType<Input>,
   request: unknown,
@@ -102,7 +99,6 @@ async function essayWrite<Input, Result>(
   );
 }
 
-// The name of a section is the only part of a change that the user types.
 function outlineProblem({ issues: [issue] }: z.ZodError): string {
   if (issue?.path.at(-1) === "name") {
     return ESSAY_COPY.sectionNameProblem(issue.message);
@@ -146,8 +142,6 @@ async function removeEssayAction(request: unknown): Promise<ActionResult> {
 }
 
 async function saveParagraphAction(request: unknown): Promise<ParagraphAnswer> {
-  // The moment the save arrives decides its day and its sprint, so it is
-  // read before anything here waits, by the app server's own clock.
   const receivedAt = systemNow();
   return await essayWrite(
     PARAGRAPH_REQUEST,
@@ -160,8 +154,6 @@ async function saveParagraphAction(request: unknown): Promise<ParagraphAnswer> {
   );
 }
 
-// Adds, edits or, with empty text, removes one of the essay's notes, or puts
-// back a removed one, given the undo that its removal answered.
 async function saveEssayNoteAction(request: unknown): Promise<NoteAnswer> {
   return await essayWrite(
     NOTE_REQUEST,

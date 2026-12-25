@@ -26,7 +26,6 @@ if (token === undefined || token === "") {
 const certificate: SiteCertificate = await createSiteCertificate(
   `playwright-runs/${token}`,
 );
-// Next fetches this same site to resolve Server Action redirects.
 setDefaultCACertificates([certificate.cert]);
 let handle: RequestListener | undefined;
 const { origin, server }: SiteServer = await startSiteServer(

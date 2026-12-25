@@ -74,7 +74,6 @@ describe("a Zotero List passage that can't reach its collection", () => {
       ).resolves.toBe(true);
     });
 
-    // The earlier secret still opens it, so nothing removed the connection.
     await expect(readZoteroKey(owner.id)).resolves.toMatchObject({
       username,
     });
@@ -126,7 +125,6 @@ describe("a Zotero List passage that can't reach its collection", () => {
     expect(missing.unavailable).toBe("collection-missing");
     expect(entriesOf(missing)).toStrictEqual(entriesOf({ references }));
 
-    // Removing the passage keeps the text of the citations from it.
     await expect(
       doesWriteExpireRead(readEssay, async () => {
         await expect(

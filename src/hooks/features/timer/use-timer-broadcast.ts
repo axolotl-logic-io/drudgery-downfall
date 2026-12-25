@@ -2,8 +2,6 @@ import { useEffect, useRef } from "react";
 
 const CHANNEL = "timer";
 
-// Gives data to the site's other open tabs, and theirs to onData. A hidden tab
-// never asks the server, but it may be the one that plays the timer's sounds.
 function useTimerBroadcast(
   data: unknown,
   onData: (data: unknown) => void,

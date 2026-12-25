@@ -1,8 +1,5 @@
 import type { JSX, ReactNode } from "react";
 
-// Mark each match using offsets into the original text. A match takes the
-// foreground colour, which the theme tests check on the highlight, even inside
-// muted text.
 function SearchHighlight({
   text,
   query,

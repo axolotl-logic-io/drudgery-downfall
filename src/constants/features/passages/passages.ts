@@ -1,8 +1,5 @@
-// The kinds of passage that hold tasks. A passage can change between them.
 const LIST_PASSAGE_KINDS = ["task", "tally"] as const;
 
-// Every passage kind, including those with their own content and settings.
-// A Zotero List passage is stored as "zotero-collection".
 const PASSAGE_KINDS = [
   ...LIST_PASSAGE_KINDS,
   "zotero-collection",
@@ -12,7 +9,6 @@ const PASSAGE_KINDS = [
 const PASSAGE_WORD_MAX = 80;
 const TASK_LINE_MAX = 200;
 
-// How many tasks a split can make from one.
 const SPLIT_PARTS = { min: 2, max: 20 } as const;
 
 export {

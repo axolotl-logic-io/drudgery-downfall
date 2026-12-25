@@ -17,9 +17,6 @@ import type { PassageId } from "@/domain/features/passages/passage.ts";
 const COPY: typeof GRIMOIRE_OVERVIEW_COPY.allPassages =
   GRIMOIRE_OVERVIEW_COPY.allPassages;
 
-// Every passage of the grimoire, under its pinned passages, as a pin table,
-// each name linked to its Passage page. newPassage is New passage, under
-// the table.
 function AllPassagesTable({
   passages,
   pins,

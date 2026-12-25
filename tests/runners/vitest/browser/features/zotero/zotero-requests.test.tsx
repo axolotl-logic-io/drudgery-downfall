@@ -1,7 +1,3 @@
-// Zotero controls whose request gets no answer, as when the connection drops:
-// the page says so and keeps what the user entered, rather than give way to
-// the error page. An error of Next's own, such as a redirect, goes on to Next.
-
 import { redirect } from "next/navigation";
 import type { JSX } from "react";
 import { beforeEach, describe, expect, test, vi } from "vitest";
@@ -60,8 +56,6 @@ const PASSAGE = (
 
 const DIALOG = GRIMOIRE_OVERVIEW_COPY.newPassage;
 
-// The New passage dialog with Zotero setup in it, as when the owner comes back
-// from Zotero, or without it, as before it loads.
 function setupPanel(setup?: ZoteroSetup): JSX.Element {
   const href = grimoirePath(GRIMOIRE_ID);
   return (
@@ -118,7 +112,6 @@ describe("requests to Zotero that get no answer", () => {
       .getByRole(...named("button", SETUP.disconnectConfirm.confirm))
       .click();
 
-    // The message stays after the confirmation that it came from has closed.
     await expect.element(page.getByRole("alertdialog")).not.toBeInTheDocument();
     await expect.element(page.getByText(SETUP.disconnectFailed)).toBeVisible();
     await expect.element(disconnect).toBeEnabled();

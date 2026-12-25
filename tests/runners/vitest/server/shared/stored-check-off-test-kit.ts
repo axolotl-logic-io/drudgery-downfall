@@ -1,6 +1,3 @@
-// Check-offs saved at a given moment, for server tests that read at fixed
-// instants. A check-off write stamps the database's clock, so a test that
-// reads at a fixed instant saves its check-offs through here instead.
 import { eq } from "drizzle-orm";
 import type { User } from "@/domain/features/accounts/user.ts";
 import type { Grimoire } from "@/domain/features/grimoires/grimoire.ts";
@@ -17,7 +14,6 @@ interface CheckOff {
   readonly cadence?: Cadence;
 }
 
-// The task as a check-off names it: its id and its number.
 function taskIdentity(task: Task): {
   readonly id: Task["id"];
   readonly number: number;
@@ -28,7 +24,6 @@ function taskIdentity(task: Task): {
   return { id: task.id, number: task.taskNumber };
 }
 
-// Saves check-offs in chronological order, with the last showing on the task.
 async function checkOffAt(
   user: User,
   grimoire: Grimoire,

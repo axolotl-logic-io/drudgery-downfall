@@ -35,7 +35,6 @@ import { getGrimoire } from "@/server/features/grimoires/grimoire-reads.ts";
 import { removeFromGrimoire } from "@/server/features/grimoires/membership-writes.ts";
 import { writePassageContents } from "@/server/features/passages/task-writes.ts";
 
-// How the grimoire with the id is shared, in a list of grimoires.
 function sharingOf(grimoires: readonly Grimoire[], id: string): unknown {
   return grimoires.find((grimoire) => grimoire.id === id)?.sharing;
 }

@@ -30,10 +30,6 @@ const REFERENCE_CHANGE_ARGUMENTS = PASSAGE_ARGUMENTS.extend({
   change: REFERENCE_CHANGE,
 });
 
-// Validates the button's input and translates each write's outcome into
-// feedback. An undefined message means the action succeeded. Input that no
-// button sends answers as a passage that is gone does. "failed" is the message
-// of a failed query.
 async function zoteroResult<Input, Outcome extends string>(
   schema: z.ZodType<Input>,
   raw: unknown,
@@ -60,7 +56,6 @@ async function zoteroResult<Input, Outcome extends string>(
   );
 }
 
-// Syncs the owner's Zotero List passage with its collection.
 async function syncZoteroPassageAction(
   grimoireId: string,
   passageId: string,
@@ -79,7 +74,6 @@ async function syncZoteroPassageAction(
   );
 }
 
-// Saves a reference's checkmark, Burial or position in its passage.
 async function changeZoteroReferenceAction(
   grimoireId: string,
   passageId: string,
@@ -108,7 +102,6 @@ async function changeZoteroReferenceAction(
   );
 }
 
-// Removes the owner's Zotero List passage, then opens the grimoire.
 async function removeZoteroPassageAction(
   grimoireId: string,
   passageId: string,

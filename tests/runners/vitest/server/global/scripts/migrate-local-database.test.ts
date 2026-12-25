@@ -27,7 +27,6 @@ describe("database migrate", () => {
         await resetDatabase(database);
         const pool = openPool(database.url);
         try {
-          // Keep the last migration's SQL and hash as they were before renumbering.
           const { rowCount } = await pool.query(`
           UPDATE drizzle.__drizzle_migrations SET created_at = created_at - 1
           WHERE created_at = (SELECT max(created_at) FROM drizzle.__drizzle_migrations)

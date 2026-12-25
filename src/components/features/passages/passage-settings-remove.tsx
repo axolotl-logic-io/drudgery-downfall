@@ -4,8 +4,6 @@ import type { JSX } from "react";
 import { Button } from "@/components/base/button.tsx";
 import { ConfirmDialog } from "@/components/base/confirm-dialog.tsx";
 
-// The settings that remove an essay or a Zotero List passage, once the user
-// confirms it.
 function PassageSettingsRemove({
   label,
   copy,

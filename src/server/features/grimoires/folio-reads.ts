@@ -1,5 +1,3 @@
-// A grimoire's folio: every passage with what it holds, the passages pinned on
-// its Overview, and its tallies. folio-columns.ts reads what it is made from.
 import type {
   PassageContent,
   PassageSummary,
@@ -23,9 +21,7 @@ import { grimoirePath } from "@/util/features/grimoires/grimoire-path.ts";
 
 interface Folio {
   readonly passages: PassageSummary[];
-  // The pinned passages, in their pinned order.
   readonly pins: readonly PassagePin[];
-  // Undefined when the grimoire has no tally passage.
   readonly tallies: TallyGrimoire | undefined;
 }
 
@@ -35,7 +31,6 @@ function byPassage<T extends { readonly passageId: PassageId }>(
   return Map.groupBy(rows, ({ passageId }) => passageId);
 }
 
-// A row as its passage's page shows it, without the passage's id.
 function withoutPassageId<T extends { readonly passageId: PassageId }>({
   passageId: _passageId,
   ...content
@@ -43,7 +38,6 @@ function withoutPassageId<T extends { readonly passageId: PassageId }>({
   return content;
 }
 
-// The folio that folioColumn read for a grimoire.
 function toFolio(grimoireId: GrimoireId, row: FolioRow): Folio {
   const tasksByPassage = byPassage(row.tasks);
   const references = byPassage(row.references);

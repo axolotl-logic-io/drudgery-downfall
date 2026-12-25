@@ -1,6 +1,3 @@
-// Zotero's formatted bibliography entries as Drudgery's Downfall shows them: plain
-// runs of text, italic or not, in Works Cited order. Zotero sends each entry
-// as HTML; nothing of that HTML but its text and italics reaches a page.
 import type {
   EntryRun,
   WorksCitedEntry,
@@ -12,13 +9,9 @@ const ENTITY = /&(?<name>#x[\da-f]+|#\d+|[a-z]+);/giu;
 const SPACES = /\s+/gu;
 const ITALIC_STYLE = /font-style\s*:\s*italic/iu;
 const NORMAL_STYLE = /font-style\s*:\s*normal/iu;
-// What a Works Cited list skips at the start of an entry when it orders
-// entries: opening quotation marks and brackets, then an English article.
 const OPENING_MARKS = /^[\s"'“‘«([]+/u;
 const LEADING_ARTICLE = /^(?:the|an|a)\s+/iu;
-// The highest Unicode code point.
 const HIGHEST_CODE_POINT = 0x10_ff_ff;
-// Half of a character, which stands for nothing alone.
 const LONE_SURROGATE = /^\p{Surrogate}$/u;
 
 const NAMED_ENTITIES: Readonly<Record<string, string>> = {
@@ -37,7 +30,6 @@ const NAMED_ENTITIES: Readonly<Record<string, string>> = {
   rdquo: "”",
 };
 
-// Tags that hold nothing, so they open no level of italics.
 const EMPTY_TAGS: ReadonlySet<string> = new Set(["br", "hr", "img", "wbr"]);
 const ITALIC_TAGS: ReadonlySet<string> = new Set(["i", "em", "cite"]);
 
@@ -60,7 +52,6 @@ function decoded(text: string): string {
   });
 }
 
-// Whether text inside the tag is italic, given whether text around it is.
 function isItalicInside(
   name: string,
   attributes: string,
@@ -78,8 +69,6 @@ function isItalicInside(
   return isItalicAround;
 }
 
-// Runs with each stretch of white space made one space, with none at either
-// end, empty runs dropped and neighbouring runs of one kind joined.
 function tidied(runs: readonly EntryRun[]): WorksCitedEntry {
   const tidy: EntryRun[] = [];
   for (const run of runs) {
@@ -106,8 +95,6 @@ function tidied(runs: readonly EntryRun[]): WorksCitedEntry {
   return tidy;
 }
 
-// The entry that Zotero's formatted HTML for one reference shows. Unknown
-// tags keep their text, and block tags part words as a space would.
 function entryFromBib(html: string): WorksCitedEntry {
   const runs: EntryRun[] = [];
   const italics: boolean[] = [false];
@@ -149,10 +136,6 @@ function sortText(entry: WorksCitedEntry): string {
     .replace(LEADING_ARTICLE, "");
 }
 
-// The references in Works Cited order: alphabetical by their entries'
-// opening words, which are the author's name or, for a work with none, its
-// title without a leading article. Entries that read alike keep an order
-// by their Zotero keys, so every sync gives one order.
 function inWorksCitedOrder<
   Reference extends { readonly entry: WorksCitedEntry; readonly key: string },
 >(references: readonly Reference[]): Reference[] {

@@ -15,11 +15,9 @@ import { events, sharedHealing } from "@/server/shared/db/tables/events.ts";
 interface EventFacts {
   readonly events: readonly RecordedEvent[];
   readonly receivedHealing: readonly Date[];
-  // The grimoires the events' tasks are in now, open to the user or not.
   readonly grimoireIds: readonly GrimoireId[];
 }
 
-// received is whether the event is another's, whose healing the user shared.
 const EVENT_FIELDS = {
   id: events.id,
   event: sql`${events.event}`.mapWith(recordedKind),
@@ -35,9 +33,6 @@ const EVENT_FIELDS = {
 
 type EventRow = Row<typeof EVENT_FIELDS>;
 
-// The user's events and healing they received from shared check-offs, since
-// their health began. The two are read apart, so each uses its own index, and
-// together take the name of the events table, which EVENT_FIELDS reads.
 function eventsColumn(user: UserId): SQL<readonly EventRow[]> {
   const isRecent = gte(events.recordedAt, ME.only.since);
   const own = new QueryBuilder()
@@ -81,7 +76,6 @@ function eventFactsOf(
       receivedHealing.push(recordedAt);
       continue;
     }
-    // A check-off moved with its task still counts where it was earned.
     let { grimoireId: scope, source } = row;
     if (row.earnedSource !== null) {
       scope = row.earnedGrimoireId;

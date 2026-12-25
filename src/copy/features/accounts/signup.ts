@@ -1,5 +1,3 @@
-// The import uses the package's # alias because the release smoke test runs this
-// file under plain Node, which can't resolve @/.
 import { pageTitle } from "#src/copy/shared/site.ts";
 
 const SIGNUP_COPY = {

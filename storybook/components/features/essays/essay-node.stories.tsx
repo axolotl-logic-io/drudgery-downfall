@@ -12,7 +12,6 @@ import {
 import { ReorderableList } from "@/components/base/reorderable-list.tsx";
 import { EssayNode } from "@/components/features/essays/essay-node.tsx";
 
-// The outline's own reordering, as the essay page gives it to its list.
 const OUTLINE_TREE = {
   place: fn(),
   step: fn(),

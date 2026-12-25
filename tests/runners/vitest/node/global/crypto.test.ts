@@ -1,7 +1,3 @@
-// The site's hashes and signatures. Sessions, stored links, rate limits and
-// connected Zotero accounts depend on these exact values: another result would
-// sign everyone out and stop every emailed link from working.
-
 import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
 import { PASSAGE_ID } from "@/domain/features/passages/passage.ts";
 import { GRIMOIRE_ID, USER_ID } from "@/domain/shared/ids.ts";
@@ -10,7 +6,6 @@ import { addressHmac } from "@/server/features/accounts/rate-limit-keys.ts";
 import { signRemovedNote } from "@/server/features/essays/removed-note.ts";
 import { hexHmacSha256, hexSha256, hmac } from "@/server/shared/crypto.ts";
 
-// The expected values are written in groups of eight digits.
 function digits(groups: string): string {
   return groups.replaceAll(" ", "");
 }
@@ -30,7 +25,6 @@ describe("hashes and signatures", () => {
   });
 
   test("a derived key is the message's HMAC-SHA-256, in hexadecimal", () => {
-    // Test case 2 of RFC 4231.
     expect(hexHmacSha256("Jefe", "what do ya want for nothing?")).toBe(
       digits(
         "5bdcc146 bf60754e 6a042426 089575c7 5a003f08 9d273983 9dec58b9 64ec3843",
@@ -39,7 +33,6 @@ describe("hashes and signatures", () => {
   });
 
   test("a Zotero signature is the message's HMAC-SHA-1", () => {
-    // Test case 2 of RFC 2202.
     expect(
       hmac("sha1", "Jefe", "what do ya want for nothing?").toString("hex"),
     ).toBe(digits("effcdf6a e5eb2fa2 d27416d5 f184df9c 259a7c79"));

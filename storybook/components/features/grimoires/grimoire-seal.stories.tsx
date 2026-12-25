@@ -1,7 +1,6 @@
 import preview from "#.storybook/preview.tsx";
 import { GrimoireSeal } from "@/components/features/grimoires/grimoire-seal.tsx";
 
-// A grimoire's seal, which is its name's initial or the emoji it starts with.
 const meta = preview.meta({
   component: GrimoireSeal,
 });

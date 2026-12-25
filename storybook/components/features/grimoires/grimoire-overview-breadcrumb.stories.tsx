@@ -14,8 +14,6 @@ const THESIS: Grimoire = {
   sharing: { kind: "private" },
 };
 
-// A grimoire's name in the trail band of its overview, with its marks, its
-// members link, and its settings.
 const meta = preview.meta({
   component: TrailBand,
   args: { items: [grimoireOverviewBreadcrumb(THESIS)] },

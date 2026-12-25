@@ -37,14 +37,10 @@ function toCitation(row: StoredCitation): Citation {
   };
 }
 
-// Names the work that a reference stands for, in the Zotero library it came
-// from. Two references to one work have the same key.
 function workKey(library: SQLWrapper, item: Column): SQL<string> {
   return sql<string>`${library} || ':' || ${item}`;
 }
 
-// The fields of a reference that a paragraph can cite, for a query inside one
-// that reads its zotero_passages row.
 const CITATION_REFERENCE_FIELDS = {
   id: zoteroReferences.id,
   work: workKey(zoteroPassages.zoteroUserId, zoteroReferences.itemKey),
@@ -54,8 +50,6 @@ const CITATION_REFERENCE_FIELDS = {
   buried: zoteroReferences.buried,
 } as const;
 
-// The collections of a query's `grimoires` row with their imported references,
-// including empty collections.
 function citationCollectionsColumn(
   user: UserId,
 ): SQL<readonly CitationCollection[]> {

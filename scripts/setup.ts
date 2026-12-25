@@ -1,8 +1,5 @@
-// `mise run setup`: installs the dependencies and prepares this
-// checkout: local settings in .env.local, the two Compose database servers,
-// its development database and the test browsers. The test
-// databases need no setup; each suite resets its own when it runs. Runs
-// before npm ci, so it imports only Node built-ins and this folder's files.
+// Runs before npm ci, so it imports only Node built-ins and this folder's
+// files.
 
 import process from "node:process";
 import { devOrigin } from "#scripts/development/dev-address.ts";
@@ -22,7 +19,6 @@ import {
 import { inheritedEnvironment } from "#scripts/node-environment.ts";
 import { ROOT } from "#scripts/repository-root.mts";
 
-// The first browser install downloads Chromium.
 const BROWSER_INSTALL_TIMEOUT_MS = 600_000;
 
 function requireStep(

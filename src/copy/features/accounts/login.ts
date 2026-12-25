@@ -1,6 +1,3 @@
-// The text of the sign-in page, of the page a sign-in link opens, and of
-// the email that holds the link.
-
 import { SIGN_IN_LINK_MINUTES } from "@/constants/features/accounts/accounts.ts";
 import { INVITATION_LINK_LIFETIME_DAYS } from "@/constants/features/grimoires/grimoires.ts";
 import { formatCount } from "@/copy/shared/count.ts";
@@ -33,8 +30,6 @@ const LINK_PAGE_COPY = {
   openGrimoires: "Open Grimoires",
 } as const;
 
-// The email is Vellum's (EMAIL_SENDER_COPY), for signing in and signing
-// up alike, so it reads right to someone new and to someone coming back.
 const LOGIN_EMAIL_COPY = {
   subject: `Your sign-in link for ${SITE_COPY.name}`,
   greeting: "Greetings and well met, adventurer!",

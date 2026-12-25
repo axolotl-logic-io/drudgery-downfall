@@ -31,8 +31,6 @@ const CHANGE_NOTICES: Readonly<
   move: COPY.moved,
 };
 
-// The section that a change puts something in, or undefined when the change
-// leaves every node where it is.
 function changedParent(change: OutlineChange): NodeId | null | undefined {
   if (change.kind === "move") {
     return change.to.parentId;
@@ -44,7 +42,6 @@ function changedParent(change: OutlineChange): NodeId | null | undefined {
 }
 
 interface OutlineEdit {
-  // The outline as it shows, with a move in place while the server saves it.
   readonly nodes: readonly OutlineNode[];
   readonly folded: ReadonlySet<string>;
   readonly toggle: (id: NodeId) => void;
@@ -58,8 +55,6 @@ interface OutlineEdit {
   readonly listRef: RefObject<HTMLUListElement | null>;
 }
 
-// The outline's changes, and the dialog that makes them. sectionRef is the
-// button that takes the focus when the dialog's own opener has gone.
 function useOutlineEdit(
   address: EssayAddress,
   foldsKey: string,
@@ -93,8 +88,6 @@ function useOutlineEdit(
   const busy = saving || isPreviewingMove;
   const focusNext = useNextFocus(!busy && mode === undefined);
 
-  // The node's handle takes the focus after a move or an undo, once it is
-  // enabled and no dialog is open.
   function focusHandle(id: NodeId): void {
     focusNext(() => reorderHandle(listRef.current, id));
   }

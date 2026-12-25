@@ -1,12 +1,9 @@
 interface SettleOptions {
   readonly target?: Element | Document;
   readonly description?: string;
-  // The verb normally waits within the test runner’s deadline.
   readonly timeout?: number;
 }
 
-// Waits through a paint, including engines that apply styles after the first
-// animation frame callback.
 async function nextRenderingUpdate(): Promise<number> {
   return await new Promise<number>((resolve) => {
     requestAnimationFrame(() => {
@@ -17,9 +14,8 @@ async function nextRenderingUpdate(): Promise<number> {
   });
 }
 
-// Waits for the site's layout and every finite animation to settle. Supplying
-// a target limits the wait to its animations, for component browser tests.
-// This function can also run as a serialized Playwright page callback.
+// Playwright can run this in the page, so it can use nothing from outside
+// itself.
 async function settle(options: SettleOptions = {}): Promise<void> {
   const { target, description = "The page", timeout } = options;
   const settling = "data-settling";
@@ -111,9 +107,6 @@ async function settle(options: SettleOptions = {}): Promise<void> {
     });
   }
 
-  // A page can start an animation or grow a few rendering updates after the
-  // first paint. Count quiet rendering updates, restarting when another
-  // animation appears.
   const quietFrameLimit = 4;
   async function finish(previousQuietFrames: number): Promise<void> {
     if (lifetime.signal.aborted) {
@@ -133,10 +126,8 @@ async function settle(options: SettleOptions = {}): Promise<void> {
     moving = running();
     let quiet = 0;
     if (moving.length > 0) {
-      // A captured finished promise can stay pending if playback stops.
       await waitForAnimations();
     } else if (quietFrames === quietFrameLimit) {
-      // A style read can start another font load.
       if (
         target === undefined &&
         (!isReady() || document.fonts.status !== "loaded")
@@ -181,8 +172,6 @@ async function settle(options: SettleOptions = {}): Promise<void> {
   }
 }
 
-// Use for a state the page cannot signal, such as painted mask pixels. Each
-// attempt may be asynchronous. The caller supplies a limit below its test timeout.
 async function waitForCondition(
   name: string,
   isMet: () => boolean | Promise<boolean>,

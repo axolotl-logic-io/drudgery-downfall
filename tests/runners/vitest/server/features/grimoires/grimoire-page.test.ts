@@ -1,7 +1,3 @@
-// A grimoire's page, its title and its header read what they show together: all
-// ask readGrimoirePage the same question, which lets Next answer them from one
-// statement. A cold page sends that statement and the session check. The
-// exceptions send one more: a section whose passage is gone, and Zotero setup.
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, test, vi } from "vitest";
 import {
@@ -32,7 +28,6 @@ vi.mock(import("next/navigation"), async (importOriginal) => {
   );
   return { ...(await importOriginal()), useRouter };
 });
-// The real read, which records its arguments.
 vi.mock(
   import("@/server/features/grimoires/grimoire-page-reads.ts"),
   async (importOriginal) => {
@@ -44,7 +39,6 @@ vi.mock(
   },
 );
 
-// What a page sends: the session check and its read.
 const PAGE_STATEMENTS = 2;
 
 type Query = Readonly<Record<string, string>>;
@@ -78,7 +72,6 @@ async function openGrimoire(): Promise<OpenGrimoire> {
   };
 }
 
-// The grimoire's page, as the signed-in user sees it.
 async function pageHtml(
   grimoireId: string,
   query: Query = {},
@@ -91,7 +84,6 @@ async function pageHtml(
   );
 }
 
-// The arguments of each read that work makes.
 async function readsOf(work: () => Promise<unknown>): Promise<unknown[][]> {
   vi.mocked(readGrimoirePage).mockClear();
   await work();

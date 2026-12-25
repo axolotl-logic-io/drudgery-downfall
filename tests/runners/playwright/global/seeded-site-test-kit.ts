@@ -1,7 +1,3 @@
-// The same site for each size of account: a grimoire with every passage kind,
-// a Zotero grimoire, a fight and a running timer. Only the number of things in
-// it, and how long their names are, differs.
-
 import { pinnedPassage } from "#tests/runners/playwright/shared/stored-passages-test-kit.ts";
 import { requireTestCondition } from "#tests/shared/condition-test-kit.ts";
 import { GNOME } from "#tests/shared/fight-view-test-kit.ts";
@@ -43,7 +39,6 @@ interface SiteSize {
   readonly members: number;
   readonly passagesOfEachKind: number;
   readonly tasksInEachPassage: number;
-  // What a name made of these words becomes, at most max characters long.
   readonly named: (words: string, max: number) => string;
 }
 
@@ -51,7 +46,6 @@ function asWritten(words: string): string {
   return words;
 }
 
-// One word as long as a name may be, which a line can break only by force.
 function longestWord(words: string, max: number): string {
   return words.replaceAll(" ", "").padEnd(max, "Unbroken");
 }
@@ -90,8 +84,6 @@ const LONGEST_NAMES: SiteSize = {
 };
 const TIMER = { workMinutes: 50, breakMinutes: 10 };
 
-// Makes count things in turn, because writes to one grimoire wait for each
-// other. Answers the first.
 async function makeInTurn<Made>(
   count: number,
   make: (index: number) => Promise<Made>,
@@ -133,7 +125,6 @@ async function seedTallies(
   });
 }
 
-// Adds sections, notes and paragraphs, and answers the first paragraph.
 async function fillEssay(
   account: User,
   address: EssayAddress,
@@ -184,7 +175,6 @@ async function seedEssays(
   });
 }
 
-// Adds daily tasks to a passage.
 async function fillTasks(
   account: User,
   address: PassageAddress,
@@ -200,7 +190,6 @@ async function fillTasks(
   });
 }
 
-// Gives a new grimoire its members, and passages of every kind.
 async function fillGrimoire(
   account: User,
   grimoire: GrimoireId,
@@ -225,7 +214,6 @@ async function fillGrimoire(
   };
 }
 
-// The account's test data, but with each new grimoire filled to LARGE.
 function largeTestData(account: User): TestData {
   const data = testData(account);
   return {

@@ -1,6 +1,3 @@
-// Tests for public Timer and signed-in trails. The read of the grimoire's
-// page returns the same values an acting user would see.
-
 import { describe, expect, test, vi } from "vitest";
 import {
   sampleGrimoireId,
@@ -43,7 +40,6 @@ const OVERVIEW: GrimoireSection = {
 };
 const WORD_GOAL = 2000;
 
-// An essay's own page.
 function essaySection(passage: Passage): GrimoireSection {
   return {
     kind: "essay",
@@ -72,13 +68,11 @@ vi.mock(
   () => reads,
 );
 
-// Has the grimoire Mornings open at section.
 function openMornings(section: GrimoireSection): void {
   reads.readGrimoirePage.mockResolvedValue({ grimoire: MORNINGS, section });
 }
 
 const MEMBER = { id: sampleUserId("00000000-0000-4000-8000-000000000001") };
-// The trail that a signed-in user gets at a path.
 async function trailAt(
   path: readonly string[],
   query?: Readonly<Record<string, string>>,
@@ -89,8 +83,6 @@ async function trailAt(
 
 const HOME = { label: "Home", href: "/" };
 const GRIMOIRES = { label: "Grimoires", href: "/grimoires" };
-// Every Timer page: the page, a link to the former global timer, a link that
-// names no timer, a shared timer, and the old setup page.
 const TIMER_PATHS = [
   ["timer"],
   ["timer", "25", "15", "0"],

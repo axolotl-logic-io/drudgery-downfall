@@ -1,5 +1,3 @@
-// A task that an owner shares with a member, and the member's changes to it.
-
 import { and, eq } from "drizzle-orm";
 import { requireTestCondition } from "#tests/shared/condition-test-kit.ts";
 import { addMember } from "#tests/shared/stored-members-test-kit.ts";
@@ -15,7 +13,6 @@ interface SharedTask extends Morning {
   readonly member: User;
 }
 
-// The Morning grimoire, which the owner shares with one member.
 async function sharedTask(): Promise<SharedTask> {
   const found = await morning();
   const member = await testUser();
@@ -23,7 +20,6 @@ async function sharedTask(): Promise<SharedTask> {
   return { ...found, member };
 }
 
-// Changes the shared task's passage as the grimoire's member.
 function changeAsMember(
   { member, grimoire, passageId }: SharedTask,
   body: Parameters<typeof writePassageContents>[3],
@@ -31,8 +27,6 @@ function changeAsMember(
   return writePassageContents(member.id, grimoire.id, passageId, body);
 }
 
-// Checks the shared task off or unchecks it as its member, and answers the
-// version that Undo takes.
 async function checkedByMember(
   shared: SharedTask,
   isCheckedOff: boolean,
@@ -42,8 +36,6 @@ async function checkedByMember(
   return written.version;
 }
 
-// The people who checked the grimoire's tasks off, each with those who share
-// the healing.
 async function checkOffsIn(
   grimoire: Grimoire,
 ): Promise<{ readonly by: string; readonly healed: string | null }[]> {

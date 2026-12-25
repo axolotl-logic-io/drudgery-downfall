@@ -1,4 +1,3 @@
-// What a Server Action answers when it can't read who is signed in.
 import { beforeEach, describe, expect, test, vi } from "vitest";
 import { formOf } from "#tests/runners/vitest/server/shared/form-test-kit.ts";
 import {
@@ -55,7 +54,6 @@ const DATE = "2026-03-04";
 const UNREACHABLE = userMessage("database-unreachable");
 
 function failSessionRead(digest: string): Error {
-  // Next keeps only the digest of what a cached read throws.
   const error = Object.assign(new Error("An error occurred"), { digest });
   requireUser.mockRejectedValue(error);
   currentUser.mockRejectedValue(error);

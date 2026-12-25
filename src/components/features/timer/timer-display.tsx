@@ -29,8 +29,6 @@ import { isSameSchedule } from "@/util/features/timer/sprints.ts";
 const FACE_CLASSES =
   "@container grid min-h-(--timer-face-height) w-timer-face grid-cols-timer-face place-items-center gap-2.5 p-(--timer-face-padding) timer-in-panel:gap-0";
 
-// One period of the timer: the hourglass, with the phase and countdown beside
-// or below it.
 function TimerFace({
   schedule,
   phase,
@@ -137,7 +135,6 @@ function SprintPassage({
   );
 }
 
-// Tells screen readers of each phase that begins after the first one shown.
 function PhaseAnnouncement({
   phase,
 }: {
@@ -151,12 +148,6 @@ function PhaseAnnouncement({
   );
 }
 
-// A running timer: the schedule's current phase, the time left of it and
-// its progress, kept to the browser's clock. It plays the timer's sound as
-// each period begins, unless the account's timer runs: CurrentTimerProvider
-// plays that one on every page. Another account's timer always plays, and
-// silences the reader's own. The schedule's durations are remembered for the
-// Timer panel in this tab, unless they are another account's.
 function TimerDisplay({
   schedule,
   grimoireId,
@@ -165,7 +156,6 @@ function TimerDisplay({
 }: {
   readonly schedule: TimerSchedule;
   readonly shared?: boolean;
-  // Whether the page has another display of this timer that announces it.
   readonly announcedElsewhere?: boolean;
   readonly grimoireId?: GrimoireId | undefined;
 }): JSX.Element {
@@ -219,8 +209,6 @@ function TimerDisplay({
   );
 }
 
-// What a timer link shows when it names no schedule the site can show, and
-// why. The Timer panel starts a timer.
 function InvalidTimer(): JSX.Element {
   return (
     <Stack gap={4} align="start">

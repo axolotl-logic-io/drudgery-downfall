@@ -31,8 +31,6 @@ import {
   useFieldIds,
 } from "@/hooks/shared/use-field-ids.ts";
 
-// A control's own attributes. className adds utilities to the field's look,
-// such as a textarea's height.
 type ControlProps<Tag extends "input" | "textarea" | "select"> = Omit<
   ComponentProps<Tag>,
   "id" | "aria-describedby" | "aria-invalid"
@@ -40,8 +38,6 @@ type ControlProps<Tag extends "input" | "textarea" | "select"> = Omit<
 
 type FieldProps = FieldWords & { readonly wrapperClassName?: string };
 
-// The label, the hint, the control and the error, in that order. The other
-// attributes go to the control.
 function Field({
   control: Control,
   label,
@@ -99,7 +95,6 @@ function isSameOption(left: SelectOption, right: SelectOption): boolean {
   return left.value === right.value;
 }
 
-// A SelectControl with the arrow of a select menu.
 function ArrowSelect({
   className = "",
   listLabel,
@@ -118,20 +113,16 @@ function ArrowSelect({
   );
 }
 
-// A labelled one-line input, such as a name or an email address.
 function TextField(props: FieldProps & ControlProps<"input">): JSX.Element {
   return <Field {...props} control={TextInput} />;
 }
 
-// A labelled multi-line input, such as a new grimoire's Why.
 function TextAreaField(
   props: FieldProps & ControlProps<"textarea">,
 ): JSX.Element {
   return <Field {...props} control={TextArea} />;
 }
 
-// A labelled browser select menu of fixed options, such as a timer length.
-// The user picks one option and cannot type.
 function NativeSelectField({
   onValueChange,
   ...select
@@ -147,8 +138,6 @@ function NativeSelectField({
   return <Field {...props} control={NativeSelect} />;
 }
 
-// A choice of one option from a list. The label names the input and the list
-// it opens, and doesn't show.
 function SelectControl({
   label,
   options,
@@ -165,9 +154,6 @@ function SelectControl({
   const [popupContainer, setPopupContainer] = useState<HTMLElement | null>(
     null,
   );
-  // The list goes inside the dialog's own box, not beside it as a menu's does.
-  // Focus stays in this input while the list is open, and the dialog must see
-  // a press on the list as a press inside it.
   const setInput = useCallback((element: HTMLInputElement | null): void => {
     setPopupContainer(
       element?.closest<HTMLElement>("dialog, [role=dialog]") ?? null,
@@ -186,7 +172,6 @@ function SelectControl({
     }
     onValueChange?.(optionValue(option));
   }
-  // Escape closes the list and keeps the chosen option's text.
   function edit(
     _text: string,
     details: Combobox.Root.ChangeEventDetails,
@@ -266,7 +251,6 @@ function SelectControl({
   );
 }
 
-// A labelled choice of one option from a list, such as a grimoire's passages.
 function SelectField(
   props: FieldProps & Omit<SelectProps, keyof ControlWiring | "label">,
 ): JSX.Element {

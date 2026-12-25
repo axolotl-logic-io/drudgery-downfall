@@ -236,7 +236,6 @@ describe("splitting and joining paragraphs", () => {
       .from(outlineNodes)
       .where(eq(outlineNodes.essayId, address.essayId));
 
-    // The removed paragraph keeps a position of its own, for undo.
     expect(new Set(rows.map(({ position }) => position)).size).toBe(
       nodes.length + 1,
     );

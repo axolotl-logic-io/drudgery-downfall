@@ -1,7 +1,3 @@
-// What a grimoire's page and its header show, read in one statement: the
-// grimoire, the passage that is open, and the content of the section. Each
-// kind of content has its column in its own feature's file.
-
 import { and, eq, inArray, type SQL, sql } from "drizzle-orm";
 import type { Grimoire } from "@/domain/features/grimoires/grimoire.ts";
 import type { GrimoireView } from "@/domain/features/grimoires/grimoire-view.ts";
@@ -77,7 +73,6 @@ type GrimoireSection =
       readonly people: GrimoirePeople;
     }
   | {
-      // The grimoire has no such passage.
       readonly kind: "missing";
     }
   | {
@@ -85,7 +80,6 @@ type GrimoireSection =
       readonly passage: Passage;
       readonly contents: readonly Task[];
       readonly moveGrimoires: readonly MoveGrimoire[];
-      // The grimoire's tallies, when the passage is a tally passage.
       readonly tallies?: TallyGrimoire;
     }
   | {
@@ -109,20 +103,15 @@ const TODAY: SQL<string> = dateInTimeZone(
   sql`${users.timeZone}`,
 );
 
-// The sections that show what counts today, such as check-offs, so that their
-// read is kept only until the grimoire's next midnight.
 const DATED: ReadonlySet<GrimoireSection["kind"]> = new Set([
   "overview",
   "list",
   "essay",
 ]);
 
-// What a column function's SQL reads.
 type ValueOf<F extends (...parameters: never) => SQL> =
   ReturnType<F>["_"]["type"];
 
-// The content of the view's section. Each field is null for a view, or for a
-// passage of a kind, that doesn't show it.
 interface Content {
   readonly people: ValueOf<typeof peopleColumn> | null;
   readonly overview: {
@@ -133,7 +122,6 @@ interface Content {
     readonly tasks: ValueOf<typeof tasksColumn>;
     readonly moves: ValueOf<typeof movesColumn>;
     readonly today: LocalDate;
-    // Null unless the passage is a tally passage.
     readonly tallies: ValueOf<typeof tallyColumn> | null;
   } | null;
   readonly essay: ValueOf<typeof essayContentColumn> | null;
@@ -153,7 +141,6 @@ const NO_CONTENT: ContentColumns = {
   zotero: NONE,
 };
 
-// Postgres reads only the content of the passage's own kind.
 function contentColumns(
   user: UserId,
   grimoire: GrimoireId,
@@ -182,7 +169,6 @@ function contentColumns(
   };
 }
 
-// The content that the read has for the passage's own kind.
 function contentRead<T>(content: T | null): T {
   if (content === null) {
     throw new Error("The passage's read came back empty");
@@ -250,8 +236,6 @@ function toSection(
   }
 }
 
-// The grimoire's page as view shows it, or undefined when the id is
-// malformed, unknown or not open to the user.
 async function readGrimoirePage(
   user: UserId,
   id: string,

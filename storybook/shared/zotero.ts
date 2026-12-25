@@ -4,9 +4,6 @@ import type { ZoteroPassage } from "@/domain/features/zotero/zotero-passage.ts";
 import type { CollectionNode } from "@/domain/features/zotero/zotero-setup.ts";
 import { GRIMOIRE_ID } from "@/domain/shared/ids.ts";
 
-// A synced Zotero List passage with checked, unchecked and buried
-// references.
-
 const GRIMOIRE = GRIMOIRE_ID.parse("33333333-3333-4333-8333-333333333301");
 const PASSAGE = PASSAGE_ID.parse("33333333-3333-4333-8333-333333333302");
 const SYNCED_AT = new Date("2026-12-19T14:20:00.000Z");
@@ -62,7 +59,6 @@ const POPULATED_ZOTERO: ZoteroPassage = {
   ],
 };
 
-// A connected library's collections, one with subcollections.
 const LIBRARY_COLLECTIONS: readonly CollectionNode[] = [
   {
     key: "BOTANY01",

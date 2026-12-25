@@ -1,6 +1,3 @@
-// Stored grimoires for the page tests, shaped as the grimoire reads return
-// them, with fixed canonical UUID ids from the id test kit.
-
 import { sampleGrimoireId } from "#tests/runners/vitest/shared/id-test-kit.ts";
 import type { Grimoire } from "@/domain/features/grimoires/grimoire.ts";
 

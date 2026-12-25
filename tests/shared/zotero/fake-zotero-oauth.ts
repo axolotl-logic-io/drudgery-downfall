@@ -1,6 +1,3 @@
-// The OAuth 1.0a pages and endpoints of zotero.org in the fake Zotero
-// (fake-zotero.ts). They check each signature with their own HMAC-SHA1, so
-// a signing mistake fails the flow here as it would at Zotero.
 import { createHmac } from "node:crypto";
 import type { ServerResponse } from "node:http";
 import { FAKE_CLIENT } from "./fake-zotero-client.ts";
@@ -20,7 +17,6 @@ function percent(value: string): string {
 
 const AUTH_FIELD = /(?<name>[\w.~%-]+)="(?<value>[^"]*)"/gu;
 
-// The OAuth parameters of an Authorization header.
 function oauthParams(header: string | undefined): Map<string, string> {
   const params = new Map<string, string>();
   if (header?.startsWith("OAuth ") !== true) {
@@ -33,7 +29,6 @@ function oauthParams(header: string | undefined): Map<string, string> {
   return params;
 }
 
-// RFC 5849's order for encoded parameters: by name, then value, by code.
 function byteOrder(first: string, second: string): -1 | 0 | 1 {
   if (first < second) {
     return -1;
@@ -44,8 +39,6 @@ function byteOrder(first: string, second: string): -1 | 0 | 1 {
   return 0;
 }
 
-// Whether the request carries a valid HMAC-SHA1 signature from the client
-// with the token secret, computed as RFC 5849 section 3.4 says.
 function hasValidSignature(
   endpoint: string,
   params: ReadonlyMap<string, string>,
@@ -104,7 +97,6 @@ function approvalPage(token: string): string {
 </body></html>`;
 }
 
-// POST /oauth/request: a temporary token for the client.
 function requestToken({
   state,
   origin,
@@ -131,8 +123,6 @@ function requestToken({
   ]);
 }
 
-// GET /oauth/authorize: the page where the user accepts or denies. The site
-// may ask for the library alone, without its notes or any writing.
 function authorizePage({ state, response, url }: Exchange): void {
   const token = url.searchParams.get("oauth_token") ?? "";
   if (!state.tokens.has(token)) {
@@ -150,8 +140,6 @@ function authorizePage({ state, response, url }: Exchange): void {
     .end(approvalPage(token));
 }
 
-// POST /oauth/authorize: the user's answer, sent back to the callback with
-// a verifier when they accepted.
 async function authorizeAnswer({
   state,
   request,
@@ -175,8 +163,6 @@ async function authorizeAnswer({
   response.writeHead(STATUS.found, { location: back.toString() }).end();
 }
 
-// POST /oauth/access: the API key for an approved token, which Zotero
-// gives as the token secret.
 function accessToken({
   state,
   origin,
@@ -207,7 +193,6 @@ function accessToken({
   ]);
 }
 
-// The OAuth endpoints on zotero.org.
 async function oauth(exchange: Exchange): Promise<void> {
   const { request, response, url } = exchange;
   const route = `${request.method ?? ""} ${url.pathname}`;

@@ -1,23 +1,17 @@
-// The server tests' clock. Every run starts at the same instant, noon UTC on a
-// Wednesday in the middle of a month, and time passes from there, so no run
-// crosses midnight, a week or a month, whenever it starts. PostgreSQL's now()
-// and statement_timestamp() tell this time, and so does Date.
 import pg from "pg";
 import { vi } from "vitest";
 
 declare module "vitest" {
   interface ProvidedContext {
-    // The milliseconds from the computer's time to the tests' time.
     testClockOffset: number;
   }
 }
 
 const TEST_CLOCK_START = new Date("2026-06-10T12:00:00Z");
 
-// PostgreSQL finds a function in pg_catalog before one in public unless the
-// search path says otherwise. The path holds only for connections made after
-// this one. A column's default keeps the function it was made with, so each
-// one is set again.
+// PostgreSQL searches pg_catalog before public unless the path says otherwise.
+// A column's default keeps the function it was made with, so each one is set
+// again.
 const START_DATABASE_CLOCK = `
 DO $clock$
 DECLARE
@@ -49,8 +43,6 @@ BEGIN
 END
 $clock$`;
 
-// Sets a freshly migrated database's clock, and gives the offset that sets
-// this process's.
 async function startTestClock(databaseUrl: string): Promise<number> {
   const client = new pg.Client({ connectionString: databaseUrl });
   await client.connect();
@@ -68,7 +60,6 @@ async function startTestClock(databaseUrl: string): Promise<number> {
   }
 }
 
-// Has Date tell the tests' time in this test file.
 function setTestClock(offset: number): void {
   const SystemDate = Date;
   function testNow(): number {

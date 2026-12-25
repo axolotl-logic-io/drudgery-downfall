@@ -11,7 +11,6 @@ function monsterGrid(page: Page): Locator {
   return page.getByRole(...named("list", FIGHTS_COPY.monstersLabel));
 }
 
-// A card in the Badlands grid, found by the name on its face.
 function monsterCard(page: Page, monster: string): Locator {
   return monsterGrid(page)
     .getByRole("listitem")
@@ -34,7 +33,6 @@ test.describe("the Badlands", () => {
     page,
     testData,
   }) => {
-    // A monster can be fought once a grimoire has a task.
     await testData.task(await testData.grimoire(), "Water the plants");
     await logIn(page, account, "/badlands");
     const gnome = monsterCard(page, GNOME.name);
@@ -42,7 +40,6 @@ test.describe("the Badlands", () => {
     await expect(
       page.getByText("Finish your fight with the Gnome to choose another."),
     ).toBeFocused();
-    // The card shows the fight in progress, with the monster's meter.
     await expect(
       gnome.getByText(FIGHTS_COPY.fightingLabel, { exact: true }),
     ).toBeVisible();

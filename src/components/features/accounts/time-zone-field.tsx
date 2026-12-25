@@ -7,9 +7,6 @@ import { DEFAULT_TIME_ZONE } from "@/constants/features/accounts/accounts.ts";
 import { ACCOUNT_COPY } from "@/copy/features/accounts/account.ts";
 import { useIsHydrated, useSettling } from "@/hooks/shared/use-hydrated.ts";
 
-// The time zone field, named timeZone in its form. With no saved time zone,
-// it starts at the browser's own once hydrated, and at UTC before then or
-// when the browser's isn't a choice.
 function TimeZoneField({
   choices,
   saved,

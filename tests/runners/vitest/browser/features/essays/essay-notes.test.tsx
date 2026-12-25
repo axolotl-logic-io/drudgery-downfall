@@ -1,6 +1,3 @@
-// An essay's notes: where the focus goes once a note is removed, what each
-// change says, and Undo.
-
 import { describe, expect, test, vi } from "vitest";
 import { type Locator, page, userEvent } from "vitest/browser";
 import { holdAction } from "#tests/runners/vitest/browser/shared/hold-action-test-kit.ts";

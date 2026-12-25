@@ -8,7 +8,6 @@ import {
 import { Grimoires } from "@/components/features/grimoires/grimoires.tsx";
 
 const meta = preview.meta({
-  // Without a title, Storybook drops a file name that repeats its folder's.
   title: "components/features/grimoires/grimoires",
   component: Grimoires,
   parameters: {

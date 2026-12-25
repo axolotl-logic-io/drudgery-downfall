@@ -1,9 +1,3 @@
-// How Drudgery's Downfall reaches Zotero's Web API v3
-// (https://www.zotero.org/support/dev/web_api/v3/basics): its headers,
-// pages and failures. The files beside this one give the calls, and none
-// changes the library. A failure is a ZoteroError that names what it means
-// for the caller; the key and tokens never appear in one.
-
 import { z } from "zod";
 import { MOST_ZOTERO_OBJECTS } from "@/constants/features/zotero/zotero.ts";
 import { HTTP_STATUS } from "@/constants/shared/http-status.ts";
@@ -12,31 +6,20 @@ import { ZoteroError } from "@/server/features/zotero/api/zotero-error.ts";
 import { readZoteroOrigins } from "@/server/shared/env.ts";
 import { logFailure } from "@/server/shared/errors/error-log.ts";
 
-// How long one Zotero request may take before it counts as Zotero not
-// answering. The user who started it waits that long.
 const REQUEST_DEADLINE_MS = 20_000;
-// How long all the requests of one LibraryReading may take. Vercel stops the
-// function after 60 seconds (vercel.json), so this leaves time to save what
-// they found, or why they failed.
+// Leaves time to save the result within Vercel's 60 seconds (vercel.json).
 const READING_DEADLINE_MS = 45_000;
-// The longest pause that Zotero can ask for between two requests of a
-// LibraryReading. A longer one ends the reading.
 const LONGEST_PAUSE_MS = 10_000;
-// The most objects Zotero returns in one page.
 const PAGE_SIZE = 100;
-// How many times a list is read, at most, when the library changes between its
-// pages.
 const MOST_PASSES = 3;
 
-// A key to one user's personal library.
 interface ZoteroKey {
   readonly apiKey: string;
   readonly zoteroUserId: string;
 }
 
-// Logs that a call failed for a reason at Zotero, and the error to throw for
-// it. problem says why in our own words, and never quotes the answer, which can
-// hold a token or someone's library.
+// problem must never quote Zotero's answer, which can hold a token or someone's
+// library.
 function loggedFailure(
   kind: "busy" | "too-large" | "unavailable",
   operation: string,
@@ -49,7 +32,6 @@ function loggedFailure(
   return failure;
 }
 
-// Whether Zotero refused the request because it wants fewer of them.
 function isRateLimit({ status, headers }: Response): boolean {
   return (
     status === HTTP_STATUS.tooManyRequests ||
@@ -57,8 +39,6 @@ function isRateLimit({ status, headers }: Response): boolean {
   );
 }
 
-// The response, or a ZoteroError when the request failed or Zotero
-// answered with a status that means one.
 async function send(
   operation: string,
   url: string,
@@ -107,8 +87,6 @@ function apiHeaders(apiKey: string): Headers {
   return headers;
 }
 
-// The response's body, or a ZoteroError when the connection dropped or timed
-// out while it came.
 async function textOf(operation: string, response: Response): Promise<string> {
   try {
     return await response.text();
@@ -124,18 +102,14 @@ async function jsonOf(operation: string, response: Response): Promise<unknown> {
   try {
     body = JSON.parse(text);
   } catch {
-    // The parser's own error quotes the text, so it isn't passed on.
     body = undefined;
   }
-  // JSON has no undefined, so this is text that couldn't be parsed.
   if (body === undefined) {
     throw loggedFailure("unavailable", operation, "answer is not JSON");
   }
   return body;
 }
 
-// The body as the schema reads it, or a ZoteroError that names the fields that
-// don't fit, without what they hold.
 function parsed<T>(operation: string, schema: z.ZodType<T>, body: unknown): T {
   const result = schema.safeParse(body);
   if (!result.success) {
@@ -151,17 +125,13 @@ function parsed<T>(operation: string, schema: z.ZodType<T>, body: unknown): T {
   return result.data;
 }
 
-// The Backoff header, or 0 without one.
 const PAUSE_SECONDS = z.coerce.number().nonnegative().catch(0);
 
-// What Zotero says beside a page of objects: how many there are on all pages,
-// and the library's version, which any change to it raises.
 const PAGE_HEADERS = z.object({
   total: z.string().min(1).transform(Number).pipe(z.number().int()),
   version: z.string(),
 });
 
-// The objects of a list, and the library's version when they were read.
 interface LibraryList {
   readonly objects: readonly unknown[];
   readonly version: string;
@@ -173,20 +143,15 @@ function waitFor(milliseconds: number): Promise<void> {
   });
 }
 
-// One sync, one import or one list of collections: requests to the key's
-// library that share a deadline, and that pause when Zotero asks them to.
 class LibraryReading {
   readonly #key: ZoteroKey;
   readonly #deadline: AbortSignal = AbortSignal.timeout(READING_DEADLINE_MS);
-  // How long Zotero asked to wait before the next request.
   #pauseMs = 0;
 
   constructor(key: ZoteroKey) {
     this.#key = key;
   }
 
-  // The answer for the path in the library. Its body is undefined when the
-  // library hasn't changed since the version since.
   async read(
     operation: string,
     path: string,
@@ -222,8 +187,6 @@ class LibraryReading {
     return { body: await jsonOf(operation, response), headers };
   }
 
-  // The objects on every page for the path, in order. None, with since as the
-  // version, when the library hasn't changed since then.
   async readAll(
     operation: string,
     path: string,
@@ -243,10 +206,6 @@ class LibraryReading {
     );
   }
 
-  // Reads the pages once. Undefined when the library changed between two of
-  // them: an object that moved to another page would then be missing or there
-  // twice. Each page waits for the one before it, since Zotero asks clients to
-  // keep few requests in flight.
   async #readPages(
     operation: string,
     path: string,

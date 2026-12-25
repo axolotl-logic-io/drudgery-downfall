@@ -8,8 +8,6 @@ import { sharedTimerPath } from "@/util/features/timer/shared-timer-path.ts";
 
 const ACCOUNT_ID = USER_ID.parse("00000000-0000-4000-8000-000000000831");
 
-// Copy Timer URL in the Timer panel's Share group: it copies the link to
-// the account's own timer page.
 const meta = preview.meta({
   component: CopyTimerUrl,
   parameters: { layout: "centered" },

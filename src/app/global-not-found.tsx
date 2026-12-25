@@ -8,7 +8,6 @@ import NotFound from "./not-found.tsx";
 export const metadata: Metadata = SITE_METADATA;
 export const instant = false;
 
-// An unmatched address has no destination header slot.
 export default function GlobalNotFound(): JSX.Element {
   return (
     <RootLayout header={<SiteHeader />}>

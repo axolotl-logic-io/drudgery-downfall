@@ -18,7 +18,6 @@ import {
 import { citationMarker } from "@/util/features/essays/citation-marker.ts";
 import { essayWithReferences } from "./citation-test-kit.ts";
 
-// The citation as a row that cites reference from paragraph nodeId.
 function citationRow(
   reference: CitationReference,
   nodeId: NodeId,
@@ -86,8 +85,6 @@ describe("a saved paragraph's citations", () => {
       ]),
     );
 
-    // Morrison's citation stays, Austen's moves with a new text of its own
-    // and is repeated, and Morrison is picked again.
     const pickedAgain = crypto.randomUUID();
     const split = await saveParagraph(owner.id, address, {
       id: first.id,

@@ -6,7 +6,6 @@ import {
 } from "#storybook/shared/passages.ts";
 import { GrimoireCardTasks } from "@/components/features/passages/grimoire-card-tasks.tsx";
 
-// A passage's tasks on its grimoire's card on the Grimoires page.
 const meta = preview.meta({
   component: GrimoireCardTasks,
   args: {

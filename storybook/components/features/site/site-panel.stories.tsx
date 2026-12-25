@@ -16,7 +16,6 @@ const LINKS: readonly LinkItem[] = [
   { href: "/credits", label: "Credits" },
 ];
 
-// A link in the site panel. Following it closes the panel.
 const meta = preview.meta({
   component: PanelLink,
   args: {
@@ -45,7 +44,6 @@ export const List = meta.story({
   render: (): JSX.Element => LINK_LIST,
 });
 
-// The site panel, closed, with a list of links in it.
 export const Panel = meta.story({
   parameters: {
     layout: "fullscreen",

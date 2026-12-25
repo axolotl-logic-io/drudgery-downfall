@@ -1,8 +1,3 @@
-// A grimoire's overview as the grimoire page reads it: a task passage, Tasks,
-// with four open one-off tasks, one checked off and STREAK_GRIMOIRE's two
-// recurring tasks, and a second task passage, Phrases, with one task. Both
-// passages are pinned, Tasks first. mockGrimoireOverview supplies those
-// passages and tasks.
 import { samplePassage, sampleTask } from "#tests/shared/passage-test-kit.ts";
 import type { PassageSummary } from "@/components/features/passages/passage-summary.ts";
 import {
@@ -29,7 +24,6 @@ const PHRASES = samplePassage({
 });
 
 const ADDED = new Date("2026-11-20T09:00:00Z");
-// The one-off tasks' numbers count on from the recurring tasks'.
 let lastTaskNumber: number = STREAK_GRIMOIRE.tasks.length;
 
 function task(id: string, text: string, isCheckedOff = false): Task {
@@ -91,8 +85,6 @@ const PHRASE = task(
   "¿Me pones un café con leche?",
 );
 
-// The passages of an Overview with what they hold, and the passages pinned on
-// it.
 interface OverviewPassages {
   readonly passages: readonly {
     readonly passage: Passage;
@@ -109,8 +101,6 @@ const TASKS_AND_PHRASES: OverviewPassages = {
   pinned: [TASKS, PHRASES],
 };
 
-// Has the grimoire's page open Overview, with Tasks and Phrases, both pinned,
-// unless a test gives other passages.
 function mockGrimoireOverview(
   { passages, pinned }: OverviewPassages = TASKS_AND_PHRASES,
   grimoire = FOX_GRIMOIRE,

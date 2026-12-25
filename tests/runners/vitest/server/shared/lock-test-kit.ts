@@ -1,6 +1,3 @@
-// Races between writes, for server tests. A test holds a lock, starts the
-// writes, and lets them go on once PostgreSQL's wait graph shows them waiting
-// for it, so no test sleeps.
 import { and, eq, sql } from "drizzle-orm";
 import { vi } from "vitest";
 import type { GrimoireId, UserId } from "@/domain/shared/ids.ts";
@@ -15,11 +12,9 @@ import { users } from "@/server/shared/db/tables/users.ts";
 
 const LOCK_DEADLINE_MS = 10_000;
 
-// Each query checks the locks directly. The timeout only fails the test.
 async function waitForWriters(blocker: number, count: number): Promise<void> {
   await vi.waitFor(
     async () => {
-      // A writer can wait for another writer that waits for the blocker.
       const { rows } = await getDb().execute(sql`
         with recursive waiting (pid) as (
           select ${blocker}::integer
@@ -38,10 +33,6 @@ async function waitForWriters(blocker: number, count: number): Promise<void> {
   );
 }
 
-// Runs hold in a transaction beside the writes. Hold takes a lock, calls
-// startWrites, which starts each write once the ones before it wait, and may
-// then make a change. Its commit lets the writes go on. Answers how they
-// ended.
 async function writeWhileHeld(
   hold: (tx: Transaction, startWrites: () => Promise<void>) => Promise<unknown>,
   ...writes: readonly (() => Promise<unknown>)[]
@@ -67,10 +58,6 @@ async function writeWhileHeld(
   return await Promise.allSettled(started);
 }
 
-// Starts the writes while another transaction holds the lock, so each waits
-// for the one before it. Two writes finish in their order, and so do more that
-// leave the locked row as it is. Once a write updates that row, PostgreSQL
-// doesn't promise the order of the ones after it.
 function inTurn(
   lock: (tx: Transaction) => Promise<unknown>,
   ...writes: readonly (() => Promise<unknown>)[]
@@ -84,8 +71,6 @@ function inTurn(
   );
 }
 
-// A lock that another transaction may have: it waits for it, or with noWait
-// fails at once.
 interface LockOptions {
   readonly noWait?: true;
 }
@@ -112,7 +97,6 @@ function lockGrimoire(
     .execute();
 }
 
-// Starts the write, and removes the member while it waits for the grimoire.
 function writeOnceRemoved(
   member: UserId,
   grimoireId: GrimoireId,

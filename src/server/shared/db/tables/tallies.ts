@@ -14,10 +14,8 @@ import type { TaskId } from "#src/domain/features/passages/task.ts";
 import type { GrimoireId } from "#src/domain/shared/ids.ts";
 import { grimoires } from "./grimoires.ts";
 
-// A tally's total on one date in its grimoire owner's time zone. A row is kept
-// by its tally's task id without a foreign key, so removing the tally and
-// undoing the removal brings its days back; reads join the task, so a removed
-// tally's days are never shown.
+// task_id has no foreign key, so undoing a tally's removal brings its days
+// back.
 const tallyDays = pgTable(
   "tally_days",
   {

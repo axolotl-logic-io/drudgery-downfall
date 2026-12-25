@@ -11,7 +11,6 @@ import {
   uniqueIndex,
   uuid,
 } from "drizzle-orm/pg-core";
-// drizzle-kit loads this file and can't read @/, so it imports with #src/.
 import {
   SYNC_PROBLEMS,
   UNAVAILABLE_REASONS,
@@ -26,10 +25,6 @@ import { isOneOf } from "#src/server/shared/db/one-of.ts";
 import { passages } from "./passages.ts";
 import { users } from "./users.ts";
 
-// A user's Zotero connection: the API key that Zotero's OAuth flow gave
-// Drudgery's Downfall for their personal library, which never leaves the server.
-// A row goes when its user disconnects or Drudgery's Downfall learns that the
-// key no longer works.
 const zoteroConnections = pgTable("zotero_connections", {
   userId: uuid("user_id")
     .$type<UserId>()
@@ -43,8 +38,6 @@ const zoteroConnections = pgTable("zotero_connections", {
     .defaultNow(),
 });
 
-// A user's OAuth request while they approve access on Zotero's site: the
-// temporary token and its secret, and the page to return to.
 const zoteroAuthorizations = pgTable(
   "zotero_authorizations",
   {
@@ -62,18 +55,6 @@ const zoteroAuthorizations = pgTable(
   (table) => [index("zotero_authorizations_user_id_idx").on(table.userId)],
 );
 
-// The Zotero side of a Zotero List passage (a passages row of that type):
-// the collection it imports from its owner's personal library, and how its last
-// sync went. custom_name stops the passage from following the collection's
-// renames. checkable says whether the references show checkmarks.
-// sync_started_at holds the time a running sync began.
-// unavailable says why the collection can't be reached, until a sync reaches
-// it. last_sync_problem says why the latest sync failed, or is null when it
-// didn't. items_version says which items the references hold, so that a sync
-// reads them only when they changed, or is null when it must read them
-// (src/server/features/zotero/api/zotero-library.ts). reordered says someone in
-// the grimoire has moved a reference, so syncs keep the references' order
-// rather than setting Works Cited order.
 const zoteroPassages = pgTable(
   "zotero_passages",
   {
@@ -94,8 +75,7 @@ const zoteroPassages = pgTable(
     reordered: boolean("reordered").notNull().default(false),
   },
   (table) => [
-    // Named here, because Postgres cuts names after 63 characters and the
-    // generated one is longer.
+    // Postgres cuts names after 63 characters, and the generated one is longer.
     foreignKey({
       name: "zotero_passages_passage_fk",
       columns: [table.grimoireId, table.passageId],
@@ -112,12 +92,6 @@ const zoteroPassages = pgTable(
   ],
 );
 
-// A reference that a Zotero List passage imported: one bibliographic item
-// directly in the collection, as its Works Cited entry. position is its place
-// in the passage, which people in the grimoire may change. checked is its
-// checkmark. buried says someone in the grimoire set the reference aside under
-// the passage's Buried section, and the reference keeps its position meanwhile.
-// Zotero has neither: syncs keep both.
 const zoteroReferences = pgTable(
   "zotero_references",
   {
@@ -136,9 +110,7 @@ const zoteroReferences = pgTable(
     buried: boolean("buried").notNull().default(false),
   },
   (table) => [
-    // A reference is open to the people of its own grimoire, so that must be
-    // its passage's grimoire. Named here, because the generated name is longer
-    // than Postgres keeps.
+    // Postgres cuts names after 63 characters, and the generated one is longer.
     foreignKey({
       name: "zotero_references_passage_fk",
       columns: [table.grimoireId, table.passageId],

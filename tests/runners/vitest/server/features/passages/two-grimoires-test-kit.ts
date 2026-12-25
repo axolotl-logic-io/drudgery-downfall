@@ -1,6 +1,3 @@
-// A task in one of its owner's two grimoires, for the tests that move it or its
-// passage to the other.
-
 import { testData } from "#tests/shared/test-database/data-test-kit.ts";
 import { startingPassages } from "#tests/shared/test-database/page-reads-test-kit.ts";
 import { testUser } from "#tests/shared/test-database/user-test-kit.ts";

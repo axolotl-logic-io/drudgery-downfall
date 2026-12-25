@@ -80,7 +80,6 @@ describe("two check-offs of one task", () => {
   ])("leave it $by once", async ({ done, version, left }) => {
     const shared = await sharedTask();
     const { owner, member, grimoire, passageId, stretch } = shared;
-    // A new task is already unchecked, so only the uncheck case saves this.
     await fromPassage(owner, shared, !done);
 
     await expect(

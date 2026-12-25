@@ -8,7 +8,6 @@ import {
 } from "#storybook/shared/tallies.ts";
 import { CompactTally } from "@/components/features/tallies/tally-card.tsx";
 
-// A tally's compact form in a list row: today's total, and a button that adds one.
 const meta = preview.meta({
   component: CompactTally,
   args: {

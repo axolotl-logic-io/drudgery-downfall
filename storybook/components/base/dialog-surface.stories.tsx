@@ -3,8 +3,6 @@ import type { ComponentType, JSX } from "react";
 import preview from "#.storybook/preview.tsx";
 import { DialogSurface } from "@/components/base/dialog-surface.tsx";
 
-// The surface every dialog draws in. Base UI's Dialog provides its state, so
-// the story keeps the dialog open.
 const meta = preview.meta({
   component: DialogSurface,
   args: {

@@ -2,8 +2,6 @@ import type { JSX } from "react";
 import { Seal } from "@/components/features/grimoires/seal.tsx";
 import { nameInitial } from "@/util/features/grimoires/name-initial.ts";
 
-// A grimoire's seal: its name's initial. A resting grimoire's seal
-// fades, as its row does.
 function GrimoireSeal({
   grimoire,
   resting = false,

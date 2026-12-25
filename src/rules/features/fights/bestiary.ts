@@ -6,7 +6,6 @@ interface Slaying {
   readonly monster: Pick<Monster, "id">;
 }
 
-// Every monster, with the user's slayings of it.
 function bestiaryOf(
   slayings: readonly Slaying[],
   circle: number,

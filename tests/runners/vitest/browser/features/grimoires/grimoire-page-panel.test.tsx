@@ -35,7 +35,6 @@ const PARAGRAPH = {
 } as const;
 
 const MINUTES_AND_SECONDS = String.raw`\d+:\d{2}`;
-// The pinned time left while the grimoire's Timer runs its first work.
 const TIME_LEFT = new RegExp(
   `^${GRIMOIRE_PANEL_COPY.timeLeft(TIMER_COPY.phase("work"), MINUTES_AND_SECONDS)}$`,
   "u",
@@ -144,7 +143,6 @@ describe("the grimoire panel", () => {
 
   describe("the Timer tab", () => {
     beforeEach(async () => {
-      // The side panel tests cover motion with real pointer input.
       await reduceMotion();
     });
 

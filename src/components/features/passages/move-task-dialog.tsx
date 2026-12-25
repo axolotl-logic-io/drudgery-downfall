@@ -50,8 +50,6 @@ function taskHint(
   );
 }
 
-// Moves a task to another passage. It is open from the start, and the caller
-// mounts a new one for each move so a cancelled choice is discarded.
 function TaskMoveDialog({
   task,
   passage,
@@ -62,7 +60,6 @@ function TaskMoveDialog({
   onClosed,
 }: {
   readonly task: Task;
-  // The passage that the task leaves.
   readonly passage: Passage;
   readonly grimoires: readonly MoveGrimoire[];
   readonly grimoireId: GrimoireId;

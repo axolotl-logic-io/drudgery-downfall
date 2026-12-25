@@ -7,7 +7,6 @@ import { Button } from "@/components/base/button.tsx";
 import { ParagraphPage } from "@/components/features/essays/paragraph-page.tsx";
 import type { ParagraphEditorView } from "@/domain/features/essays/paragraph.ts";
 
-// The name of the story's own button, which isn't part of the page.
 const REMOVE = "Story control: remove the paragraph";
 
 const VIEW: ParagraphEditorView = {
@@ -49,13 +48,10 @@ function removablePage(
   );
 }
 
-// The page at a paragraph's address.
 const meta = preview.meta({ component: ParagraphPage, args: ARGS });
 
 export const Editing = meta.story({});
 
-// Another person removes the paragraph, which the button under the page does
-// here. The editor stays, and says that the paragraph is gone.
 export const Removed = meta.story({
   render: () => (
     <StoryState<ParagraphEditorView | undefined>

@@ -1,5 +1,3 @@
-// Puts everything that happened to a user into one order, and replays it.
-
 import { EVENT_KIND_WEIGHTS } from "@/data/features/experience/experience.ts";
 import type {
   ActivityFacts,
@@ -20,10 +18,6 @@ import { midnightDamage } from "@/rules/features/health/midnight-damage.ts";
 import { addPeriods, periodOf } from "@/rules/features/streaks/streaks.ts";
 import { localDate, startOfDate } from "@/util/shared/local-date.ts";
 
-// What happens at one moment happens in this order: midnight's damage,
-// fights ending, fights starting, the user's work, then the saved ends of
-// fights. A saved end sets the health it left, so any healing that came after
-// it within the same millisecond is lost.
 const MIDNIGHT = 0;
 const ENDING = 1;
 const STARTING = 2;
@@ -38,7 +32,6 @@ interface Happening {
     | typeof STARTING
     | typeof WORKING
     | typeof SAVED;
-  // Orders two happenings of one phase at one moment, when both have it.
   readonly tie?: string;
   readonly replay: () => void;
 }
@@ -51,10 +44,6 @@ function byTime(a: Happening, b: Happening): number {
   return order;
 }
 
-// When an event counts toward a fight. A check-off made after its period
-// ended counts at the last moment of that period, just before the
-// midnight that ended it.
-// Every other event counts when it was made.
 function countedAt({
   cadence,
   gainedAt,
@@ -72,8 +61,6 @@ function countedAt({
   return new Date(end.getTime() - 1);
 }
 
-// Each check-off, and its healing apart when it was made after its period
-// ended.
 function checkOffsOf(
   player: Player,
   { since, now, events, tasks }: ActivityFacts,
@@ -118,8 +105,6 @@ function writingKey(essay: string, at: Date): string {
   return `${essay} ${at.getTime()}`;
 }
 
-// Each save of an essay's words, with the experience of the writing it
-// earned. Saves of one essay at one moment share it, so the first takes it.
 function wordSavesOf(
   player: Player,
   { events, words }: ActivityFacts,
@@ -146,7 +131,6 @@ function wordSavesOf(
   });
 }
 
-// A fight whose result is saved ends as saved, whatever its facts say now.
 function fightHappenings(
   player: Player,
   battle: Battle,
@@ -199,9 +183,6 @@ function fightHappenings(
   return happenings;
 }
 
-// Replays what happened from when health began until now. A player without
-// health loses their fights, once all that happened in that phase of the
-// moment has counted.
 function replayTimeline(
   player: Player,
   battles: readonly Battle[],

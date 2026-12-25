@@ -8,8 +8,6 @@ import { users } from "@/server/shared/db/tables/users.ts";
 import { databaseErrorCase } from "@/server/shared/errors/database-errors.ts";
 
 describe("database client", () => {
-  // Hosted Neon's HTTP driver has no transactions, so every database uses one
-  // driver that has them.
   test("a transaction rolls back on failure", async () => {
     const user = await testUser();
     const failure = new Error("Cancel this change");

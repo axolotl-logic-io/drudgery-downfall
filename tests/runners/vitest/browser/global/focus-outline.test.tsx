@@ -1,6 +1,3 @@
-// Every control shows the theme's one focus outline, on itself or on the box
-// that stands in for it.
-
 import type { JSX } from "react";
 import { describe, expect, test } from "vitest";
 import { userEvent } from "vitest/browser";
@@ -25,7 +22,6 @@ function outlineOf(element: Element): string {
   return `${outlineStyle} ${outlineWidth} ${outlineColor}`;
 }
 
-// The outline the theme's tokens describe, as the browser computes it.
 function themeOutline(): string {
   const sample = document.createElement("div");
   sample.style.outline = "var(--focus-outline)";
@@ -38,7 +34,6 @@ function themeOutline(): string {
 const CONTROLS: readonly {
   readonly name: string;
   readonly control: JSX.Element;
-  // The part that shows the focus: the control, or the box around it.
   readonly outlined: "control" | "box";
 }[] = [
   {
@@ -83,7 +78,6 @@ const CONTROLS: readonly {
   },
 ];
 
-// The input that has focus, and the box right around it.
 function focusedParts(): { control: Element; box: Element } {
   const { activeElement: control } = document;
   requireTestCondition(
@@ -93,8 +87,6 @@ function focusedParts(): { control: Element; box: Element } {
   return { control, box: control.parentElement };
 }
 
-// Whether people can see an outline on this part. An unseen input keeps its
-// own under its box's.
 function isOutlined(part: Element): boolean {
   const { opacity, outlineStyle } = getComputedStyle(part);
   return opacity !== "0" && outlineStyle !== "none";

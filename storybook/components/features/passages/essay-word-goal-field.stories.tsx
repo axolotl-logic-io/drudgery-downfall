@@ -2,7 +2,6 @@ import { createRef } from "react";
 import preview from "#.storybook/preview.tsx";
 import { EssayWordGoalField } from "@/components/features/passages/essay-word-goal-field.tsx";
 
-// An essay's word goal in its settings, and the paragraph goal it gives.
 const meta = preview.meta({
   component: EssayWordGoalField,
   args: { goalRef: createRef<HTMLInputElement>(), initialValue: "" },

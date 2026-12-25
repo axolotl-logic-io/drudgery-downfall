@@ -1,7 +1,6 @@
 import preview from "#.storybook/preview.tsx";
 import { SectionLabel } from "@/components/base/section-label.tsx";
 
-// A small label that names a section, as a heading or as plain text.
 const meta = preview.meta({
   component: SectionLabel,
 });

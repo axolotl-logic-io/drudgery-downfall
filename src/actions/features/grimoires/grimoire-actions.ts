@@ -33,9 +33,6 @@ const STATUS_REQUEST = z.object({
   status: GRIMOIRE_STATUS,
 });
 
-// Starts a new grimoire with its name and the user's optional Why, saved as the
-// grimoire's motivation, and opens the saved grimoire. A repeated submission
-// opens the grimoire that the first one started.
 async function startGrimoireAction(
   request: unknown,
 ): Promise<StartGrimoireProblem> {
@@ -73,7 +70,6 @@ async function startGrimoireAction(
   );
 }
 
-// Deletes or restores a grimoire.
 async function changeGrimoireStatusAction(
   request: unknown,
 ): Promise<ActionResult> {

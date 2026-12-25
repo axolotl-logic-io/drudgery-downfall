@@ -1,7 +1,3 @@
-// What a Zotero List passage's page says when its references may be out of
-// date: one notice, with what to do about it for the owner, and whom to ask for
-// everyone else.
-
 import type { JSX } from "react";
 import { expect, test } from "vitest";
 import { page } from "vitest/browser";
@@ -16,7 +12,6 @@ import { ZOTERO_COPY } from "@/copy/features/zotero/zotero.ts";
 import type { ZoteroPassage } from "@/domain/features/zotero/zotero-passage.ts";
 
 const GRIMOIRE_ID = sampleGrimoireId();
-// What a notice about the collection or its last sync says.
 const OUT_OF_DATE = /Zotero|sync failed/u;
 const { list, problems, unavailable }: typeof ZOTERO_COPY = ZOTERO_COPY;
 const NO_ACCESS_FOR_MEMBERS = `${unavailable["access-ended"]} ${list.askOwner}`;

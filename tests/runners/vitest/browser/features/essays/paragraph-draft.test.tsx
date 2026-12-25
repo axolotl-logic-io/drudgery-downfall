@@ -1,6 +1,3 @@
-// A paragraph's draft in the editor, across saves and visits: Next.js keeps
-// the editor's page, with its state, while another page shows.
-
 import React, { type JSX, startTransition } from "react";
 import { describe, expect, test, vi } from "vitest";
 import { page, userEvent } from "vitest/browser";

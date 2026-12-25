@@ -13,8 +13,6 @@ import { expectRedirect } from "./navigation-test-kit.ts";
 
 const SIGN_IN_LINK = /https?:\/\/\S+\/login\/link\?token=[\w-]+/u;
 
-// Observes the email caused by one request. Repeated requests can share a
-// timestamp, so compare the message text, which contains the new link.
 async function emailSentTo(
   address: string,
   send: () => Promise<unknown>,
@@ -42,8 +40,6 @@ function emailLinkToken(message: OutboxEmail): string {
   return new URL(url).searchParams.get("token") ?? "";
 }
 
-// Requests a sign-in link for the address, in any case and with spaces around,
-// and reads its token from the delivered email.
 async function emailedLoginToken(email: string): Promise<string> {
   const clientKey = testClientAddress();
   try {
@@ -59,7 +55,6 @@ async function emailedLoginToken(email: string): Promise<string> {
   }
 }
 
-// The form of an emailed link's page, with a name when given.
 function continueForm(token: string, name?: string): FormData {
   if (name === undefined) {
     return formOf({ token });
@@ -67,7 +62,6 @@ function continueForm(token: string, name?: string): FormData {
   return formOf({ token, name });
 }
 
-// Continues signing in with the link's token, which lands on Home.
 async function continueSignIn(token: string): Promise<void> {
   await expectRedirect(
     () => continueSignInAction(continueForm(token, "Mabel")),

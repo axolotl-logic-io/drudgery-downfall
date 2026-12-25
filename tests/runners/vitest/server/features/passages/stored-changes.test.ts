@@ -12,8 +12,6 @@ const SAVED_TIME = expect.stringMatching(
 );
 
 describe("a change stores the keys that other releases read", () => {
-  // Makes the change to a new weekly task, and answers what it stored with
-  // the task before it and the passage's tasks after it.
   async function changed(
     kit: StoredChangesKit,
     body: (id: StoredTask["id"]) => TaskChange,
