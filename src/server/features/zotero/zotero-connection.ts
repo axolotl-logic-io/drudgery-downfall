@@ -28,10 +28,12 @@ const CALLBACK_PATH = "/api/zotero/callback";
 async function beginZoteroConnection(
   owner: UserId,
   {
+    siteName,
     origin,
     grimoireId,
     section,
   }: {
+    readonly siteName: string;
     readonly origin: string;
     readonly grimoireId: GrimoireId;
     readonly section: "zotero" | PassageId;
@@ -45,6 +47,7 @@ async function beginZoteroConnection(
   }
   try {
     const { token, secret, authorizeUrl } = await startAuthorization(
+      siteName,
       `${origin}${CALLBACK_PATH}`,
     );
     await saveZoteroAuthorization(owner, {

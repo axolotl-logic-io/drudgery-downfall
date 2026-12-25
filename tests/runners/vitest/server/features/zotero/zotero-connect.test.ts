@@ -1,12 +1,13 @@
-import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, test, vi } from "vitest";
 import { spyOnErrorLog } from "#tests/runners/vitest/server/shared/error-log-test-kit.ts";
+import { siteHtml } from "#tests/runners/vitest/server/shared/page-html-test-kit.tsx";
 import {
   requestWithSession,
   signIn,
 } from "#tests/runners/vitest/server/shared/session-test-kit.ts";
 import { sampleGrimoireId } from "#tests/runners/vitest/shared/id-test-kit.ts";
 import { requireTestCondition } from "#tests/shared/condition-test-kit.ts";
+import { t } from "#tests/shared/site-text.ts";
 import { readPassages } from "#tests/shared/test-database/page-reads-test-kit.ts";
 import { testUser } from "#tests/shared/test-database/user-test-kit.ts";
 import {
@@ -27,7 +28,6 @@ import { listQuickAddGrimoiresAction } from "@/actions/features/quick-add/quick-
 import { GET as zoteroCallback } from "@/app/api/zotero/callback/route.ts";
 import SignInPage from "@/app/login/page.tsx";
 import { HTTP_STATUS } from "@/constants/shared/http-status.ts";
-import { ZOTERO_COPY } from "@/copy/features/zotero/zotero.ts";
 import { writePassageContents } from "@/server/features/passages/task-writes.ts";
 import {
   beginZoteroConnection,
@@ -43,7 +43,7 @@ const SITE = "http://localhost:3494";
 const ITEM_PAGE = /\/items\/[A-Z0-9]{8}$/u;
 
 async function signInPageHtml(zotero: string): Promise<string> {
-  return renderToStaticMarkup(
+  return siteHtml(
     await SignInPage({
       params: Promise.resolve({}),
       searchParams: Promise.resolve({ zotero }),
@@ -62,6 +62,7 @@ describe("connecting Zotero and adding a Zotero List passage", () => {
     });
 
     const started = await beginZoteroConnection(owner.id, {
+      siteName: t("site.name"),
       origin: SITE,
       grimoireId,
       section: "zotero",
@@ -158,10 +159,10 @@ describe("connecting Zotero and adding a Zotero List passage", () => {
       "http://localhost/login?zotero=signed-out",
     );
     await expect(signInPageHtml("signed-out")).resolves.toContain(
-      ZOTERO_COPY.setup.signedOut,
+      t("zotero.setup.signedOut"),
     );
     await expect(signInPageHtml("other")).resolves.not.toContain(
-      ZOTERO_COPY.setup.signedOut,
+      t("zotero.setup.signedOut"),
     );
   });
 
@@ -198,6 +199,7 @@ describe("connecting Zotero and adding a Zotero List passage", () => {
     expect(write.status).toBe(HTTP_STATUS.internalServerError);
 
     const started = await beginZoteroConnection(owner.id, {
+      siteName: t("site.name"),
       origin: SITE,
       grimoireId: sampleGrimoireId(),
       section: "zotero",

@@ -1,10 +1,10 @@
 import type { ReactNode } from "react";
 import { createRoot } from "react-dom/client";
 import { render } from "vitest-browser-react";
-import { NotificationProvider } from "@/components/features/site/notification.tsx";
+import { SiteWrapper } from "#tests/runners/vitest/browser/shared/site-wrapper-test-kit.tsx";
 
 function renderInSite(ui: ReactNode): ReturnType<typeof render> {
-  return render(ui, { wrapper: NotificationProvider });
+  return render(ui, { wrapper: SiteWrapper });
 }
 
 async function errorPassedOn(
@@ -15,7 +15,7 @@ async function errorPassedOn(
   const container = document.createElement("div");
   document.body.append(container);
   const root = createRoot(container, { onUncaughtError: passedOn.resolve });
-  root.render(<NotificationProvider>{ui}</NotificationProvider>);
+  root.render(<SiteWrapper>{ui}</SiteWrapper>);
   try {
     await act();
     return await passedOn.promise;

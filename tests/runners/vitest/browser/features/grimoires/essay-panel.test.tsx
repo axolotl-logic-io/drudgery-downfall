@@ -11,13 +11,11 @@ import {
 } from "#tests/runners/vitest/browser/shared/stable/browser.ts";
 import { sampleNodeId } from "#tests/runners/vitest/shared/id-test-kit.ts";
 import { NARROWEST_VIEWPORT } from "#tests/shared/sideways-scroll-test-kit.ts";
+import { t } from "#tests/shared/site-text.ts";
 import { named } from "#tests/shared/stable/named.ts";
 import { saveEssayNoteAction } from "@/actions/features/essays/essay-actions.ts";
 import { HeaderAt } from "@/components/features/site/header-at.tsx";
 import { MS_PER_SECOND } from "@/constants/shared/time.ts";
-import { ESSAY_COPY } from "@/copy/features/essays/essay.ts";
-import { ESSAY_PANEL_COPY } from "@/copy/features/essays/essay-panel.ts";
-import { TIMER_COPY } from "@/copy/features/timer/timer.ts";
 import { essayExportPath } from "@/util/features/essays/essay-path.ts";
 import {
   openGrimoirePage,
@@ -38,7 +36,7 @@ const PARAGRAPH = {
 
 const MINUTES_AND_SECONDS = String.raw`\d+:\d{2}`;
 const TIME_LEFT = new RegExp(
-  `^${ESSAY_PANEL_COPY.timeLeft(TIMER_COPY.phase("work"), MINUTES_AND_SECONDS)}$`,
+  `^${t("essayPanel.timeLeft", { phase: t("timer.phases.work"), left: MINUTES_AND_SECONDS })}$`,
   "u",
 );
 
@@ -47,7 +45,7 @@ describe("the Essay panel", () => {
 
   test("takes the Timer panel's place on an essay's page, but not on the overview", async () => {
     const path = ["grimoires", FOX_GRIMOIRE.id];
-    const timer = page.getByRole(...named("button", TIMER_COPY.openPanel));
+    const timer = page.getByRole(...named("button", t("timer.openPanel")));
     const essay = essayPanel.trigger();
     const query = { section: PASSAGE.id };
     await openGrimoirePage(undefined, await HeaderAt({ path }));
@@ -84,8 +82,8 @@ describe("the Essay panel", () => {
     });
     await openGrimoirePage(PASSAGE.id);
     const panel = essayPanel.dialog();
-    const essay = essayPanel.tab(ESSAY_PANEL_COPY.tabNames.essay);
-    const timer = essayPanel.tab(ESSAY_PANEL_COPY.tabNames.timer);
+    const essay = essayPanel.tab(t("essayPanel.tabNames.essay"));
+    const timer = essayPanel.tab(t("essayPanel.tabNames.timer"));
     await essayPanel.open();
 
     await expect.element(essay).toHaveAttribute("aria-selected", "true");
@@ -93,12 +91,12 @@ describe("the Essay panel", () => {
     await expect
       .element(
         panel
-          .getByRole(...named("table", ESSAY_COPY.dayTotals))
+          .getByRole(...named("table", t("essay.dayTotals")))
           .getByRole(...named("cell", "+140")),
       )
       .toBeVisible();
     await expect
-      .element(panel.getByRole(...named("link", ESSAY_COPY.export)))
+      .element(panel.getByRole(...named("link", t("essay.export"))))
       .toHaveAttribute(
         "href",
         essayExportPath({ grimoireId: FOX_GRIMOIRE.id, essayId: PASSAGE.id }),
@@ -107,10 +105,10 @@ describe("the Essay panel", () => {
     await timer.click();
 
     await expect
-      .element(panel.getByRole(...named("button", TIMER_COPY.start)))
+      .element(panel.getByRole(...named("button", t("timer.start"))))
       .toBeVisible();
 
-    await panel.getByRole(...named("button", TIMER_COPY.start)).click();
+    await panel.getByRole(...named("button", t("timer.start"))).click();
     await essay.click();
     await panel.getByRole(...named("button", TIME_LEFT)).click();
 
@@ -137,22 +135,22 @@ describe("the Essay panel", () => {
     await openGrimoirePage(PASSAGE.id);
     const panel = essayPanel.dialog();
     await essayPanel.open();
-    await essayPanel.tab(ESSAY_PANEL_COPY.tabNames.notes).click();
+    await essayPanel.tab(t("essayPanel.tabNames.notes")).click();
 
     await expect
       .element(
         panel
-          .getByRole(...named("list", ESSAY_COPY.notes.heading))
+          .getByRole(...named("list", t("essay.notes.heading")))
           .getByText(note.text),
       )
       .toBeVisible();
 
-    await panel.getByRole(...named("button", ESSAY_COPY.notes.add)).click();
+    await panel.getByRole(...named("button", t("essay.notes.add"))).click();
     await userEvent.fill(
-      panel.getByRole(...named("textbox", ESSAY_COPY.notes.field)),
+      panel.getByRole(...named("textbox", t("essay.notes.field"))),
       "Ask about 1801",
     );
-    await panel.getByRole(...named("button", ESSAY_COPY.notes.save)).click();
+    await panel.getByRole(...named("button", t("essay.notes.save"))).click();
 
     expect(save).toHaveBeenLastCalledWith({
       grimoireId: FOX_GRIMOIRE.id,
@@ -169,9 +167,9 @@ describe("the Essay panel", () => {
 
     const panel = essayPanel.dialog();
     const expand = essayPanel.trigger();
-    const start = panel.getByRole(...named("button", TIMER_COPY.start));
+    const start = panel.getByRole(...named("button", t("timer.start")));
     const countdown = panel.getByRole(
-      ...named("timer", TIMER_COPY.remainingLabel),
+      ...named("timer", t("timer.remainingLabel")),
     );
 
     test("keeps the Timer schedule when the dock closes and reopens by keyboard", async ({
@@ -181,13 +179,13 @@ describe("the Essay panel", () => {
       await openGrimoirePage(PASSAGE.id);
 
       await essayPanel.open();
-      await essayPanel.tab(ESSAY_PANEL_COPY.tabNames.timer).click();
+      await essayPanel.tab(t("essayPanel.tabNames.timer")).click();
       await panel
-        .getByLabelText(TIMER_COPY.workLabel)
+        .getByLabelText(t("timer.workLabel"))
         .selectOptions("25 minutes");
       await panel
-        .getByLabelText(TIMER_COPY.breakLabel)
-        .selectOptions(TIMER_COPY.minutes(CHOSEN_BREAK_MINUTES));
+        .getByLabelText(t("timer.breakLabel"))
+        .selectOptions(t("timer.minutes", { minutes: CHOSEN_BREAK_MINUTES }));
 
       const startedAt = Date.now();
       const clock = vi.spyOn(Date, "now").mockReturnValue(startedAt);

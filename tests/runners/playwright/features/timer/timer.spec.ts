@@ -9,8 +9,8 @@ import {
   press,
   select,
 } from "#tests/runners/playwright/shared/stable/playwright.ts";
+import { t } from "#tests/shared/site-text.ts";
 import { named } from "#tests/shared/stable/named.ts";
-import { TIMER_COPY } from "@/copy/features/timer/timer.ts";
 import { obsTimerPath } from "@/util/features/timer/shared-timer-path.ts";
 
 const DEFAULT_WORK_MINUTES = 50;
@@ -33,21 +33,28 @@ test.describe("the timer's OBS URL", () => {
     const visitor = await (await newDevice()).newPage();
     await open(visitor, path);
     const shared = visitor.getByRole("main");
-    await expect(shared.getByText(TIMER_COPY.sharedWaiting)).toBeVisible();
+    await expect(shared.getByText(t("timer.sharedWaiting"))).toBeVisible();
 
     await logIn(page, account, "/timer");
-    await expect(page.getByText(TIMER_COPY.idle)).toBeVisible();
-    const panel = await timerPanel.open(page);
-    await click(panel.getByRole(...named("button", TIMER_COPY.start)));
     await expect(
-      panel.getByRole(...named("button", TIMER_COPY.startAgain)),
+      page.getByText(
+        t("timer.idle", {
+          panel: t("timer.openPanel"),
+          button: t("timer.start"),
+        }),
+      ),
+    ).toBeVisible();
+    const panel = await timerPanel.open(page);
+    await click(panel.getByRole(...named("button", t("timer.start"))));
+    await expect(
+      panel.getByRole(...named("button", t("timer.startAgain"))),
     ).toBeVisible();
 
-    const opener = panel.getByRole(...named("button", TIMER_COPY.copyObsUrl));
+    const opener = panel.getByRole(...named("button", t("timer.copyObsUrl")));
     await click(opener);
-    const generator = page.getByRole(...named("dialog", TIMER_COPY.copyObsUrl));
+    const generator = page.getByRole(...named("dialog", t("timer.copyObsUrl")));
     await expect(
-      generator.getByRole(...named("textbox", TIMER_COPY.obsUrl)),
+      generator.getByRole(...named("textbox", t("timer.obsUrl"))),
     ).toHaveValue(new URL(path, page.url()).href);
 
     await focusPage(visitor);
@@ -58,10 +65,10 @@ test.describe("the timer's OBS URL", () => {
 
     await press(page, "Escape");
     await expect(opener).toBeFocused();
-    await select(panel.getByRole(...named("combobox", TIMER_COPY.breakLabel)), {
-      label: TIMER_COPY.minutes(NEW_BREAK_MINUTES),
+    await select(panel.getByRole(...named("combobox", t("timer.breakLabel"))), {
+      label: t("timer.minutes", { minutes: NEW_BREAK_MINUTES }),
     });
-    await click(panel.getByRole(...named("button", TIMER_COPY.startAgain)));
+    await click(panel.getByRole(...named("button", t("timer.startAgain"))));
     await expect(panel.getByText("Next · Break 5 min")).toBeVisible();
     await focusPage(visitor);
     await expect(shared.getByText("Next · Break 5 min")).toBeVisible();
@@ -79,14 +86,21 @@ test.describe("the timer's OBS URL", () => {
 
     await open(page, "/");
     const places = await sitePanel.open(page);
-    await click(places.getByRole(...named("link", TIMER_COPY.heading)));
+    await click(places.getByRole(...named("link", t("timer.heading"))));
     await expect(page).toHaveURL("/timer");
     await expect(page.getByRole("main").getByRole("timer")).toBeVisible();
 
     const timer = await timerPanel.open(page);
-    await click(timer.getByRole(...named("button", TIMER_COPY.stop)));
-    await expect(page.getByText(TIMER_COPY.idle)).toBeVisible();
+    await click(timer.getByRole(...named("button", t("timer.stop"))));
+    await expect(
+      page.getByText(
+        t("timer.idle", {
+          panel: t("timer.openPanel"),
+          button: t("timer.start"),
+        }),
+      ),
+    ).toBeVisible();
     await focusPage(visitor);
-    await expect(shared.getByText(TIMER_COPY.sharedWaiting)).toBeVisible();
+    await expect(shared.getByText(t("timer.sharedWaiting"))).toBeVisible();
   });
 });

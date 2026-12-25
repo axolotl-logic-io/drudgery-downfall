@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import { type JSX, useId, useRef } from "react";
 import { removeFromGrimoireAction } from "@/actions/features/grimoires/membership-actions.ts";
 import { reportAsyncEventFailure } from "@/components/base/async-event.ts";
@@ -13,7 +14,6 @@ import { InviteForm } from "@/components/features/grimoires/grimoire-invite-form
 import { PersonRow } from "@/components/features/grimoires/grimoire-person-row.tsx";
 import { announceOn } from "@/components/features/passages/arrival-note.ts";
 import { GRIMOIRES_PATH } from "@/constants/shared/routes.ts";
-import { GRIMOIRE_MEMBERS_COPY } from "@/copy/features/grimoires/grimoire-members.ts";
 import type {
   GrimoirePeople,
   GrimoirePerson,
@@ -36,7 +36,8 @@ function GrimoireMembers({
     readonly name: string;
   };
 }): JSX.Element {
-  const { busy, request } = useRequest(GRIMOIRE_MEMBERS_COPY.removeFailed);
+  const t = useTranslations();
+  const { busy, request } = useRequest(t("grimoireMembers.removeFailed"));
   const focusNext = useNextFocus(!busy);
   const notify = useNotification();
   const headingRef = useRef<HTMLHeadingElement>(null);
@@ -49,7 +50,7 @@ function GrimoireMembers({
         request(() =>
           announceOn(
             GRIMOIRES_PATH,
-            GRIMOIRE_MEMBERS_COPY.left(grimoire.name),
+            t("grimoireMembers.left", { name: grimoire.name }),
             () => removeFromGrimoireAction(removal),
           ),
         ),
@@ -60,7 +61,11 @@ function GrimoireMembers({
       request(async (): Promise<ActionResult> => {
         const result = await removeFromGrimoireAction(removal);
         if (result.kind === "saved") {
-          notify(GRIMOIRE_MEMBERS_COPY.removed[result.removed](displayName));
+          notify(
+            t(`grimoireMembers.removed.${result.removed}`, {
+              name: displayName,
+            }),
+          );
         }
         return result;
       }),
@@ -75,10 +80,10 @@ function GrimoireMembers({
     <PageWorkspace inset="padded">
       <Stack as="header" gap={2}>
         <p className="flex min-h-target items-center text-muted">
-          {GRIMOIRE_MEMBERS_COPY.peopleCount(rows.length)}
+          {t("grimoireMembers.peopleCount", { count: rows.length })}
         </p>
         <p className="max-w-prose wrap-anywhere whitespace-pre-line text-muted">
-          {GRIMOIRE_MEMBERS_COPY.intro}
+          {t("grimoireMembers.intro")}
         </p>
       </Stack>
       <InviteForm grimoireId={grimoire.id} />
@@ -89,9 +94,9 @@ function GrimoireMembers({
           id={peopleId}
           ref={headingRef}
           tabIndex={-1}
-          title={GRIMOIRE_MEMBERS_COPY.people}
+          title={t("grimoireMembers.people")}
         />
-        <ul aria-label={GRIMOIRE_MEMBERS_COPY.peopleLabel}>
+        <ul aria-label={t("grimoireMembers.peopleLabel")}>
           {rows.map(({ person, role }) => (
             <PersonRow
               busy={busy}
@@ -105,7 +110,12 @@ function GrimoireMembers({
         </ul>
         {rows.length === 1 && (
           <div className="text-sm">
-            <EmptyText>{GRIMOIRE_MEMBERS_COPY.alone}</EmptyText>
+            <EmptyText>
+              {t("grimoireMembers.alone", {
+                field: t("grimoireMembers.emailLabel"),
+                button: t("grimoireMembers.invite"),
+              })}
+            </EmptyText>
           </div>
         )}
       </FolioSection>

@@ -1,10 +1,10 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import { type JSX, useState } from "react";
 import { Notice } from "@/components/base/form-message.tsx";
 import { TimerDisplay } from "@/components/features/timer/timer-display.tsx";
 import { TimerLayout } from "@/components/features/timer/timer-layout.tsx";
-import { TIMER_COPY } from "@/copy/features/timer/timer.ts";
 import type { SharedSchedule } from "@/domain/features/timer/current-timer.ts";
 import type { UserId } from "@/domain/shared/ids.ts";
 import { useAccountTimer } from "@/hooks/features/timer/use-account-timer.ts";
@@ -22,6 +22,7 @@ function SharedTimer({
   readonly initial: SharedSchedule;
   readonly focus?: boolean;
 }): JSX.Element {
+  const t = useTranslations();
   const current = useAccountTimer();
   const isOwnTimer = current?.account === account;
   const [received, setReceived] = useState(initial);
@@ -41,7 +42,7 @@ function SharedTimer({
   const schedule = isOwnTimer ? (current.schedule ?? null) : shared.schedule;
   return (
     <TimerLayout running={schedule !== null} focus={focus}>
-      {schedule === null && <Notice>{TIMER_COPY.sharedWaiting}</Notice>}
+      {schedule === null && <Notice>{t("timer.sharedWaiting")}</Notice>}
       {schedule !== null && (
         <TimerDisplay schedule={schedule} shared={!isOwnTimer} />
       )}

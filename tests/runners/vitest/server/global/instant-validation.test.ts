@@ -1,11 +1,10 @@
 import { eq } from "drizzle-orm";
 import { describe, expect, test } from "vitest";
 import { withDevelopmentServer } from "#tests/runners/vitest/shared/dev-server-test-kit.ts";
+import { t } from "#tests/shared/site-text.ts";
 import { testData } from "#tests/shared/test-database/data-test-kit.ts";
 import { testUser } from "#tests/shared/test-database/user-test-kit.ts";
 import { DEV_SERVER_TEST_TIMEOUT_MS } from "#tests/shared/test-timeouts.mts";
-import { FIGHTS_COPY } from "@/copy/features/fights/fights.ts";
-import { HEALTH_COPY } from "@/copy/features/health/health.ts";
 import { newSessionCookie } from "@/server/features/accounts/sessions.ts";
 import { getDb } from "@/server/shared/db/client.ts";
 import { sessions } from "@/server/shared/db/tables/sessions.ts";
@@ -31,11 +30,11 @@ describe("next dev's instant validation", () => {
     const grimoire = await data.grimoire("Open the den");
     await data.task(grimoire, "Feed the fox");
     const pages = [
-      { path: "/", content: HEALTH_COPY.heading },
+      { path: "/", content: t("home.widgets.vitals.name") },
       { path: `/grimoires/${grimoire.id}`, content: grimoire.name },
       { path: "/grimoires", content: grimoire.name },
       { path: "/grimoires?q=fox", content: HIGHLIGHTED_FOX },
-      { path: "/badlands", content: FIGHTS_COPY.badlands },
+      { path: "/badlands", content: t("fights.badlands") },
     ];
     const session = await newSessionCookie(account.id);
     await getDb()

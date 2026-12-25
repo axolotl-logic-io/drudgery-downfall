@@ -1,6 +1,6 @@
 import { describe, expect, test } from "vitest";
 import { page } from "vitest/browser";
-import { render } from "vitest-browser-react";
+import { render } from "#tests/runners/vitest/browser/shared/render-with-text-test-kit.tsx";
 import { boxOf } from "#tests/runners/vitest/browser/shared/stable/browser.ts";
 import { requireTestCondition } from "#tests/shared/condition-test-kit.ts";
 import { FormStatus } from "@/components/base/form-message.tsx";

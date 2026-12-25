@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import { type RefObject, useRef, useState } from "react";
 import { validateTaskText } from "@/components/features/passages/task-editor.ts";
 import { SPLIT_PARTS } from "@/constants/features/passages/passages.ts";
@@ -31,6 +32,7 @@ function useSplitParts({
 }: {
   readonly onWrite: () => void;
 }): SplitParts {
+  const t = useTranslations();
   const formRef = useRef<HTMLFormElement>(null);
   const nextKeyRef = useRef<number>(SPLIT_PARTS.min);
   const focusNext = useNextFocus();
@@ -98,7 +100,7 @@ function useSplitParts({
   function check(): readonly string[] | undefined {
     const texts: string[] = [];
     const checked = parts.map(({ key, text }): Part => {
-      const result = validateTaskText(text);
+      const result = validateTaskText(t, text);
       if ("problem" in result) {
         return { key, text, problem: result.problem };
       }

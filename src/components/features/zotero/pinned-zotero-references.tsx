@@ -1,6 +1,7 @@
 "use client";
 
 import type { Route } from "next";
+import { useTranslations } from "next-intl";
 import { type JSX, useId, useState } from "react";
 import { Button } from "@/components/base/button.tsx";
 import { EmptyText } from "@/components/base/form-message.tsx";
@@ -13,12 +14,8 @@ import {
 } from "@/components/features/zotero/reference-classes.ts";
 import { ReferenceEntry } from "@/components/features/zotero/reference-entry.tsx";
 import { splitReferences } from "@/components/features/zotero/reference-view.ts";
-import { GRIMOIRE_OVERVIEW_COPY } from "@/copy/features/grimoires/grimoire-overview.ts";
-import { ZOTERO_COPY } from "@/copy/features/zotero/zotero.ts";
 import type { Passage } from "@/domain/features/passages/passage.ts";
 import type { ZoteroReferenceSummary } from "@/domain/features/zotero/zotero-passage.ts";
-
-const COPY: typeof ZOTERO_COPY.list = ZOTERO_COPY.list;
 
 function PinnedZoteroReferences({
   passage,
@@ -31,6 +28,7 @@ function PinnedZoteroReferences({
   readonly href: Route;
   readonly onPin: PinChanger;
 }): JSX.Element {
+  const t = useTranslations();
   const buriedId = useId();
   const [expanded, setExpanded] = useState(false);
   function toggle(): void {
@@ -55,12 +53,14 @@ function PinnedZoteroReferences({
     <PinnedPassageCard
       passage={passage}
       href={href}
-      size={COPY.count(open.length)}
+      size={t("zotero.list.count", { count: open.length })}
       onPin={onPin}
     >
       {references.length === 0 && (
         <div className="py-2 text-sm">
-          <EmptyText>{COPY.pinnedEmpty}</EmptyText>
+          <EmptyText>
+            {t("zotero.list.pinnedEmpty", { button: t("zotero.list.sync") })}
+          </EmptyText>
         </div>
       )}
       {open.length > 0 && rows(passage.name, open)}
@@ -79,7 +79,7 @@ function PinnedZoteroReferences({
                 className="group-aria-expanded:rotate-90"
                 name="chevron-right"
               />
-              {GRIMOIRE_OVERVIEW_COPY.pinned.buried(buried.length)}
+              {t("grimoireOverview.pinned.buried", { count: buried.length })}
             </Button>
           </div>
           <div
@@ -87,7 +87,7 @@ function PinnedZoteroReferences({
             className="border-t border-line-row py-1"
             hidden={expanded === false}
           >
-            {rows(COPY.buried, buried)}
+            {rows(t("zotero.list.buried"), buried)}
           </div>
         </>
       )}

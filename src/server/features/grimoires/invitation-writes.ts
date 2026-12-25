@@ -6,6 +6,7 @@ import {
 import { SIGN_IN_LINK_PATH } from "@/constants/shared/routes.ts";
 import { MS_PER_DAY } from "@/constants/shared/time.ts";
 import type { GrimoireId, UserId } from "@/domain/shared/ids.ts";
+import type { Translate } from "@/i18n/translate.ts";
 import { displayName } from "@/server/features/accounts/display-name.ts";
 import { normalizeEmail } from "@/server/features/accounts/email.ts";
 import { newToken } from "@/server/features/accounts/emailed-link.ts";
@@ -163,6 +164,7 @@ function emailProblem(error: unknown): EmailProblem {
 }
 
 async function inviteToGrimoire(
+  t: Translate,
   inviter: UserId,
   request: {
     readonly grimoireId: GrimoireId;
@@ -202,7 +204,7 @@ async function inviteToGrimoire(
   url.searchParams.set("token", token);
   try {
     await sendEmail(
-      grimoireInvitationEmail({
+      grimoireInvitationEmail(t, {
         to: email,
         url: url.href,
         grimoireName: saved.name,

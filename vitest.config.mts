@@ -19,6 +19,7 @@ import {
   SERVER_TEST_BUDGET,
 } from "#tests/shared/test-timeouts.mts";
 import { compiledReactPlugin } from "./.storybook/compiled-react-plugin.ts";
+import { NEXT_INTL_SERVER } from "./.storybook/next-intl-server-alias.ts";
 import { mockServerActionsPlugin } from "./.storybook/server-actions-plugin.ts";
 import { prebundledBrowserDeps } from "./vitest.browser-deps.mts";
 
@@ -212,6 +213,7 @@ export default defineConfig({
   root: ROOT,
   plugins: [compiledReactPlugin()],
   resolve: {
+    alias: [NEXT_INTL_SERVER],
     tsconfigPaths: true,
   },
   test: {

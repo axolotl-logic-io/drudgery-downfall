@@ -1,14 +1,15 @@
+import { getTranslations } from "next-intl/server";
 import type {
   GrimoiresBrowsing,
   GrimoiresProps,
 } from "@/components/features/grimoires/grimoire-folios.ts";
 import { TASK_LINE_MAX } from "@/constants/features/passages/passages.ts";
 import { DAYS_PER_WEEK, MS_PER_DAY } from "@/constants/shared/time.ts";
-import { GRIMOIRES_PAGE_COPY } from "@/copy/features/grimoires/grimoires-page.ts";
 import type { GrimoireEntry } from "@/domain/features/grimoires/grimoire-entry.ts";
 import type { GrimoireListEntry } from "@/domain/features/grimoires/grimoire-list.ts";
 import type { PendingGrimoire } from "@/domain/features/grimoires/membership.ts";
 import type { UserId } from "@/domain/shared/ids.ts";
+import type { Translate } from "@/i18n/translate.ts";
 import { isResting } from "@/rules/features/grimoires/resting.ts";
 import { readGrimoireIndex } from "@/server/features/grimoires/grimoire-index-reads.ts";
 import { searchGrimoires } from "@/server/features/grimoires/grimoire-search-reads.ts";
@@ -25,6 +26,7 @@ function datesAgo(moment: Date, now: Date, timeZone: string): number {
 }
 
 function grimoireListEntry(
+  t: Translate,
   entry: GrimoireEntry,
   now: Date,
   timeZone: string,
@@ -33,9 +35,9 @@ function grimoireListEntry(
   const days = datesAgo(lastActive, now, timeZone);
   let activity = RELATIVE.format(-days, "day");
   if (days === 0) {
-    activity = GRIMOIRES_PAGE_COPY.today;
+    activity = t("grimoiresPage.today");
   } else if (days === DAYS_PER_WEEK) {
-    activity = GRIMOIRES_PAGE_COPY.lastWeek;
+    activity = t("grimoiresPage.lastWeek");
   }
   return {
     ...entry,
@@ -49,10 +51,13 @@ async function readGrimoiresBrowse(user: UserId): Promise<{
   readonly pending: readonly PendingGrimoire[];
 }> {
   const { entries, pinned, pending, timeZone } = await readGrimoireIndex(user);
+  const t = await getTranslations();
   const now = systemNow();
   return {
     browsing: {
-      entries: entries.map((entry) => grimoireListEntry(entry, now, timeZone)),
+      entries: entries.map((entry) =>
+        grimoireListEntry(t, entry, now, timeZone),
+      ),
       pins: pinned.map(({ pin }) => pin),
       folios: pinned.map(({ pin, folio: { passages, pins, tallies } }) => ({
         id: pin.id,

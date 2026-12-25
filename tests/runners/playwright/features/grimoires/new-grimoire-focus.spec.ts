@@ -6,9 +6,8 @@ import {
   fill,
   open,
 } from "#tests/runners/playwright/shared/stable/playwright.ts";
+import { t } from "#tests/shared/site-text.ts";
 import { named } from "#tests/shared/stable/named.ts";
-import { GRIMOIRE_OVERVIEW_COPY } from "@/copy/features/grimoires/grimoire-overview.ts";
-import { NEW_GRIMOIRE_COPY } from "@/copy/features/grimoires/grimoires.ts";
 
 test.describe("starting a grimoire", () => {
   test("focuses New passage on its page, and not when the page loads again", async ({
@@ -16,18 +15,18 @@ test.describe("starting a grimoire", () => {
     page,
   }) => {
     await logIn(page, account, "/grimoires");
-    await click(page.getByRole(...named("button", NEW_GRIMOIRE_COPY.open)));
-    const dialog = page.getByRole(...named("dialog", NEW_GRIMOIRE_COPY.title));
+    await click(page.getByRole(...named("button", t("newGrimoire.open"))));
+    const dialog = page.getByRole(...named("dialog", t("newGrimoire.title")));
     await fill(
-      dialog.getByRole(...named("textbox", NEW_GRIMOIRE_COPY.nameLabel)),
+      dialog.getByRole(...named("textbox", t("newGrimoire.nameLabel"))),
       "Fox den",
     );
-    await click(dialog.getByRole(...named("button", NEW_GRIMOIRE_COPY.start)));
+    await click(dialog.getByRole(...named("button", t("newGrimoire.start"))));
     await expect(
       page.getByRole(...named("heading", "Fox den", { level: 1 })),
     ).toBeVisible();
     const newPassage = page.getByRole(
-      ...named("button", GRIMOIRE_OVERVIEW_COPY.allPassages.newPassage),
+      ...named("button", t("grimoireOverview.allPassages.newPassage")),
     );
     await expect(newPassage).toBeFocused();
 

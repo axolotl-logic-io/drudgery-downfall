@@ -1,7 +1,7 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import type { JSX } from "react";
-import { HOME_COPY } from "@/copy/features/home/home.ts";
 import type { Cadence } from "@/domain/features/streaks/streaks.ts";
 import type { LocalDate } from "@/domain/shared/local-date.ts";
 import { periodOf } from "@/rules/features/streaks/streaks.ts";
@@ -17,6 +17,7 @@ function DateHeading({
   readonly date: LocalDate;
   readonly today: LocalDate | undefined;
 }): JSX.Element {
+  const t = useTranslations();
   const weekday = weekdayOf(date);
   let name = (
     <>
@@ -27,7 +28,7 @@ function DateHeading({
     </>
   );
   if (date === today) {
-    name = <span>{HOME_COPY.today}</span>;
+    name = <span>{t("home.today")}</span>;
   }
   return (
     <th className={DATE_HEADING} data-today={date === today} scope="col">

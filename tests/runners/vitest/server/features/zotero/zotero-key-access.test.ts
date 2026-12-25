@@ -1,7 +1,8 @@
-import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, test, vi } from "vitest";
 import { spyOnErrorLog } from "#tests/runners/vitest/server/shared/error-log-test-kit.ts";
+import { siteHtml } from "#tests/runners/vitest/server/shared/page-html-test-kit.tsx";
 import { signIn } from "#tests/runners/vitest/server/shared/session-test-kit.ts";
+import { t } from "#tests/shared/site-text.ts";
 import { testUser } from "#tests/shared/test-database/user-test-kit.ts";
 import {
   isZoteroKeyLive,
@@ -15,7 +16,6 @@ import {
 } from "#tests/shared/zotero/zotero-test-kit.ts";
 import GrimoirePage from "@/app/grimoires/[grimoireId]/page.tsx";
 import { HTTP_STATUS } from "@/constants/shared/http-status.ts";
-import { ZOTERO_COPY } from "@/copy/features/zotero/zotero.ts";
 import { disconnectZotero } from "@/server/features/zotero/zotero-connection.ts";
 import { readZoteroKey } from "@/server/features/zotero/zotero-sealed-keys.ts";
 import { TWO_BOOKS } from "./zotero-sync-test-kit.ts";
@@ -35,7 +35,7 @@ describe("a Zotero key's access", () => {
     });
     await signIn(owner);
     async function pageAfter(zotero: string): Promise<string> {
-      return renderToStaticMarkup(
+      return siteHtml(
         await GrimoirePage({
           params: Promise.resolve({ grimoireId }),
           searchParams: Promise.resolve({ section: passageId, zotero }),
@@ -44,10 +44,10 @@ describe("a Zotero key's access", () => {
     }
 
     await expect(pageAfter("no-library")).resolves.toContain(
-      ZOTERO_COPY.setup.noLibrary,
+      t("zotero.setup.noLibrary"),
     );
     await expect(pageAfter("anything-else")).resolves.not.toContain(
-      ZOTERO_COPY.setup.noLibrary,
+      t("zotero.setup.noLibrary"),
     );
   });
 

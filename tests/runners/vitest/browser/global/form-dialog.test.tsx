@@ -1,7 +1,7 @@
 import type { JSX } from "react";
 import { describe, expect, test, vi } from "vitest";
 import { type Locator, page, userEvent } from "vitest/browser";
-import { render } from "vitest-browser-react";
+import { render } from "#tests/runners/vitest/browser/shared/render-with-text-test-kit.tsx";
 import { named } from "#tests/shared/stable/named.ts";
 import { Button } from "@/components/base/button.tsx";
 import { SelectField } from "@/components/base/field.tsx";

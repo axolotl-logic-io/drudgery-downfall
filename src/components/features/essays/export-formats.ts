@@ -1,6 +1,6 @@
-import { ESSAY_COPY } from "@/copy/features/essays/essay.ts";
 import type { EssayExport } from "@/domain/features/essays/essay-export.ts";
 import type { EntryRun } from "@/domain/features/zotero/zotero.ts";
+import type { Translate } from "@/i18n/translate.ts";
 import { plainText } from "@/util/features/zotero/entry-text.ts";
 
 type ExportFormat = "rich" | "plain" | "markdown" | "word";
@@ -13,6 +13,7 @@ interface ExportBlock {
 }
 
 function exportBlocks(
+  t: Translate,
   essay: EssayExport,
   shouldIncludeHeadings: boolean,
 ): ExportBlock[] {
@@ -34,7 +35,7 @@ function exportBlocks(
     }
   }
   if (essay.worksCited.length > 0) {
-    add("works-cited", "works-cited", ESSAY_COPY.worksCited);
+    add("works-cited", "works-cited", t("essay.worksCited"));
     for (const { key, entry } of essay.worksCited) {
       blocks.push({ key, kind: "entry", depth: 0, runs: entry });
     }

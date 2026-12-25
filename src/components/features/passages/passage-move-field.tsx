@@ -1,11 +1,12 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import { type JSX, useState } from "react";
 import { SelectField } from "@/components/base/field.tsx";
 import { Notice } from "@/components/base/form-message.tsx";
 import { grimoireOption } from "@/components/features/grimoires/grimoire-option.ts";
 import type { ListPassageSettings } from "@/components/features/passages/passage-settings-contract.ts";
-import { PASSAGES_COPY } from "@/copy/features/passages/passages.ts";
+import { itemWords } from "@/util/features/passages/item-words.ts";
 
 function PassageMoveField({
   grimoireId,
@@ -13,6 +14,7 @@ function PassageMoveField({
   grimoires,
   count,
 }: ListPassageSettings): JSX.Element | null {
+  const t = useTranslations();
   const [chosenGrimoire, setChosenGrimoire] = useState<string | undefined>(
     undefined,
   );
@@ -25,12 +27,13 @@ function PassageMoveField({
   return (
     <>
       <SelectField
-        label={PASSAGES_COPY.fields.grimoire}
+        label={t("passages.fields.grimoire")}
         name="destination"
         value={destination}
         onValueChange={setChosenGrimoire}
         options={grimoires.map((grimoire) =>
           grimoireOption(
+            t,
             grimoire,
             !grimoire.active && grimoire.id !== grimoireId,
           ),
@@ -38,12 +41,18 @@ function PassageMoveField({
       />
       {target !== undefined && target.id !== source.id && (
         <Notice>
-          {PASSAGES_COPY.passageLeaves(
-            passage,
-            source.name,
-            target.name,
-            count,
-          )}
+          {count === 0
+            ? t("passages.emptyPassageLeaves", {
+                name: passage.name,
+                from: source.name,
+                to: target.name,
+              })
+            : t(`${itemWords(passage.type)}.passageLeaves`, {
+                name: passage.name,
+                count,
+                from: source.name,
+                to: target.name,
+              })}
         </Notice>
       )}
     </>

@@ -1,6 +1,7 @@
 "use client";
 
 import { useRouter } from "next/navigation";
+import { useTranslations } from "next-intl";
 import {
   type JSX,
   type ReactNode,
@@ -19,7 +20,6 @@ import { GrimoireSearchResults } from "@/components/features/grimoires/grimoire-
 import { GrimoiresBrowse } from "@/components/features/grimoires/grimoires-browse.tsx";
 import { PassageArrival } from "@/components/features/passages/passage-arrival.tsx";
 import { GRIMOIRES_PATH } from "@/constants/shared/routes.ts";
-import { GRIMOIRES_PAGE_COPY } from "@/copy/features/grimoires/grimoires-page.ts";
 
 const SEARCH_DELAY_MS = 250;
 
@@ -37,6 +37,7 @@ function GrimoiresContent({
 }: GrimoiresProps & {
   readonly search: string;
 }): JSX.Element {
+  const t = useTranslations();
   const [browsed, setBrowsed] = useState<GrimoiresBrowsing | undefined>(
     browsing,
   );
@@ -48,15 +49,15 @@ function GrimoiresContent({
   let content: ReactNode = null;
   if (search !== "") {
     if (query !== search || found === undefined) {
-      status = GRIMOIRES_PAGE_COPY.searching;
+      status = t("grimoiresPage.searching");
       isLoading = true;
     } else if (found.grimoires.length === 0 && found.passages.length === 0) {
-      status = GRIMOIRES_PAGE_COPY.noMatches;
+      status = t("grimoiresPage.noMatches");
     } else {
       content = <GrimoireSearchResults found={found} query={search} />;
     }
   } else if (browsed === undefined) {
-    status = GRIMOIRES_PAGE_COPY.loading;
+    status = t("grimoiresPage.loading");
     isLoading = true;
   } else {
     content = (
@@ -76,6 +77,7 @@ function GrimoiresContent({
 }
 
 function Grimoires({ browsing, found, query }: GrimoiresProps): JSX.Element {
+  const t = useTranslations();
   const router = useRouter();
   const [{ shown, asked, draft }, setField] = useState<FieldState>({
     shown: query,
@@ -114,7 +116,7 @@ function Grimoires({ browsing, found, query }: GrimoiresProps): JSX.Element {
       <PassageArrival />
       <SearchField
         variant="raised"
-        label={GRIMOIRES_PAGE_COPY.search}
+        label={t("grimoiresPage.search")}
         value={value}
         onValueChange={write}
       />

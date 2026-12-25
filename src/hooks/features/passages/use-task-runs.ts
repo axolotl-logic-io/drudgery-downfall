@@ -1,9 +1,10 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import { type RefObject, useOptimistic } from "react";
+import { changeStatus } from "@/components/features/passages/change-status.ts";
 import type { Refuse } from "@/components/features/passages/task-draft.ts";
 import { withCheck } from "@/components/features/passages/with-check.ts";
-import { PASSAGES_COPY } from "@/copy/features/passages/passages.ts";
 import type { Passage } from "@/domain/features/passages/passage.ts";
 import {
   TASK_CHANGE,
@@ -39,11 +40,12 @@ function useTaskRuns({
   readonly sectionRef: RefObject<HTMLElement | null>;
   readonly fallback: RefObject<HTMLElement | null>;
 }): TaskRuns {
+  const t = useTranslations();
   const [tasks, showCheck] = useOptimistic(contents, withCheck<Task>);
   const keepFocus = useKeptFocus(() => fallback.current ?? sectionRef.current);
   function didRun(change: TaskChange, refuse?: Refuse): Promise<boolean> {
     keepFocus(change);
-    const status = PASSAGES_COPY.changed(change, passage.type);
+    const status = changeStatus(t, change, passage.type);
     if (!isCard || change.kind !== "check") {
       return runOn(passage.id, change, { status, formProblem: refuse });
     }

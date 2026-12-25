@@ -1,4 +1,5 @@
 import preview from "#.storybook/preview.tsx";
+import { t } from "#tests/shared/site-text.ts";
 import {
   PageHeader,
   SiteLinks,
@@ -6,9 +7,6 @@ import {
 import { SitePanel } from "@/components/features/site/site-panel.tsx";
 import { TrailBand } from "@/components/features/site/trail-band.tsx";
 import { HOME_PATH } from "@/constants/shared/routes.ts";
-import { FIGHTS_COPY } from "@/copy/features/fights/fights.ts";
-import { HOME_COPY } from "@/copy/features/home/home.ts";
-import { TIMER_COPY } from "@/copy/features/timer/timer.ts";
 
 const meta = preview.meta({
   component: PageHeader,
@@ -23,8 +21,8 @@ export const SignedIn = meta.story({
     trail: (
       <TrailBand
         items={[
-          { label: HOME_COPY.heading, href: HOME_PATH },
-          { label: FIGHTS_COPY.badlands },
+          { label: t("home.heading"), href: HOME_PATH },
+          { label: t("fights.badlands") },
         ]}
       />
     ),
@@ -34,6 +32,6 @@ export const SignedIn = meta.story({
 export const Visitor = meta.story({
   args: {
     panel: <SitePanel links={<SiteLinks signedIn={false} />} />,
-    trail: <TrailBand items={[{ label: TIMER_COPY.heading }]} />,
+    trail: <TrailBand items={[{ label: t("timer.heading") }]} />,
   },
 });

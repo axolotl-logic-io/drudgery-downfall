@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import { type JSX, type MouseEvent, useRef } from "react";
 import { ActionsMenu, MenuAction } from "@/components/base/actions-menu.tsx";
 import { reportAsyncEventFailure } from "@/components/base/async-event.ts";
@@ -12,13 +13,12 @@ import { TaskCheck } from "@/components/base/task-check.tsx";
 import { RepeatBadge } from "@/components/features/passages/compact-task-row.tsx";
 import type { TaskDialogChoice } from "@/components/features/passages/passage-view.ts";
 import { TallyCard } from "@/components/features/tallies/tally-card.tsx";
-import { PASSAGES_COPY } from "@/copy/features/passages/passages.ts";
-import { TASK_EDIT_COPY } from "@/copy/features/passages/task-edit.ts";
 import type { Passage } from "@/domain/features/passages/passage.ts";
 import type { Task } from "@/domain/features/passages/task.ts";
 import type { TaskRuns } from "@/hooks/features/passages/use-task-runs.ts";
 import type { TallyOf } from "@/hooks/features/tallies/use-tally-cards.ts";
 import { useFocusReturn } from "@/hooks/shared/use-focus-return.ts";
+import { itemWords } from "@/util/features/passages/item-words.ts";
 
 interface TaskActionsProps {
   readonly task: Task;
@@ -35,8 +35,9 @@ function TaskActions({
   busy,
   onOpen,
 }: TaskActionsProps): JSX.Element {
+  const t = useTranslations();
   const { id, text, checkedOff, taskNumber } = task;
-  const words = PASSAGES_COPY.wordsOf(passage.type);
+  const words = itemWords(passage.type);
   const moreRef = useRef<HTMLButtonElement>(null);
   const focusTakenRef = useRef(false);
   const returnFocusTo = useFocusReturn(!busy);
@@ -56,10 +57,12 @@ function TaskActions({
     reportAsyncEventFailure(onSave({ kind: "remove", id }));
   }
   const heading: string | undefined =
-    taskNumber === null ? undefined : PASSAGES_COPY.taskNumber(taskNumber);
+    taskNumber === null
+      ? undefined
+      : t("passages.taskNumber", { number: taskNumber });
   return (
     <ActionsMenu
-      label={PASSAGES_COPY.actions(text)}
+      label={t("passages.actions", { text })}
       heading={heading}
       disabled={busy}
       triggerRef={moreRef}
@@ -71,7 +74,7 @@ function TaskActions({
           openFromMenu("edit");
         }}
       >
-        {words.editTask}
+        {t(`${words}.editTask`)}
       </MenuAction>
       {!checkedOff && (
         <MenuAction
@@ -80,7 +83,7 @@ function TaskActions({
             openFromMenu("split");
           }}
         >
-          {words.split.title}
+          {t(`${words}.split.title`)}
         </MenuAction>
       )}
       <MenuAction
@@ -89,10 +92,10 @@ function TaskActions({
           openFromMenu("move");
         }}
       >
-        {words.move.menu}
+        {t(`${words}.move.menu`)}
       </MenuAction>
       <MenuAction icon="trash" tone="danger" onSelect={removeTask}>
-        {words.removeTask}
+        {t(`${words}.removeTask`)}
       </MenuAction>
     </ActionsMenu>
   );
@@ -112,6 +115,7 @@ function TaskRow({
   readonly match: string;
   readonly layout: "rows" | "cards";
 }): JSX.Element {
+  const t = useTranslations();
   const { id, text, checkedOff } = task;
   function openChange(event: MouseEvent<HTMLButtonElement>): void {
     onOpen({ kind: "edit", task, opener: event.currentTarget });
@@ -137,7 +141,7 @@ function TaskRow({
         <TaskCheck
           checked={checkedOff}
           busy={busy}
-          label={PASSAGES_COPY.toggle(text, checkedOff)}
+          label={t("passages.toggle", { text, checkedOff: String(checkedOff) })}
           onChange={toggle}
         />
       )}
@@ -149,10 +153,10 @@ function TaskRow({
           !hasCheckbox && "col-span-2",
           isCard && "font-semibold",
         )}
-        aria-label={TASK_EDIT_COPY.edit(
-          PASSAGES_COPY.wordsOf(passage.type).editTask,
+        aria-label={t("taskEdit.edit", {
+          label: t(`${itemWords(passage.type)}.editTask`),
           text,
-        )}
+        })}
         onClick={openChange}
         aria-haspopup="dialog"
         disabled={busy}

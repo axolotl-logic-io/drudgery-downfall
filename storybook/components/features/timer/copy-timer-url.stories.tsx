@@ -1,8 +1,8 @@
 import { spyOn, within } from "storybook/test";
 import preview from "#.storybook/preview.tsx";
 import type { PlayContext } from "#storybook/shared/play-open.ts";
+import { t } from "#tests/shared/site-text.ts";
 import { CopyTimerUrl } from "@/components/features/timer/copy-timer-url.tsx";
-import { TIMER_COPY } from "@/copy/features/timer/timer.ts";
 import { USER_ID } from "@/domain/shared/ids.ts";
 import { sharedTimerPath } from "@/util/features/timer/shared-timer-path.ts";
 
@@ -27,7 +27,7 @@ export const ClipboardRefused = meta.story({
   },
   play: async ({ canvas, userEvent }: PlayContext): Promise<void> => {
     await userEvent.click(
-      canvas.getByRole("button", { name: TIMER_COPY.copyTimerUrl }),
+      canvas.getByRole("button", { name: t("timer.copyTimerUrl") }),
     );
     const url = new URL(sharedTimerPath(ACCOUNT_ID), globalThis.location.origin)
       .href;

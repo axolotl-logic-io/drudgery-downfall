@@ -1,11 +1,11 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import type { ChangeEvent, JSX } from "react";
 import { SettingChoice } from "@/components/base/setting-choice.tsx";
 import { Stack } from "@/components/base/stack.tsx";
 import { chooseSound } from "@/components/features/sounds/sound-effects.ts";
 import { SOUND_KINDS } from "@/constants/features/sounds/sounds.ts";
-import { SOUNDS_COPY } from "@/copy/features/sounds/sounds.ts";
 import { useSoundChoices } from "@/hooks/features/sounds/use-sound-choices.ts";
 
 function chooseSoundOf(event: ChangeEvent<HTMLInputElement>): void {
@@ -13,16 +13,17 @@ function chooseSoundOf(event: ChangeEvent<HTMLInputElement>): void {
 }
 
 function SoundChoices(): JSX.Element {
+  const t = useTranslations();
   const choices = useSoundChoices();
   return (
     <Stack as="fieldset" className="max-w-md" gap={2}>
-      <legend className="sr-only">{SOUNDS_COPY.heading}</legend>
+      <legend className="sr-only">{t("sounds.heading")}</legend>
       {SOUND_KINDS.map((kind) => (
         <SettingChoice
           checked={choices[kind]}
-          hint={SOUNDS_COPY.hints[kind]}
+          hint={t(`sounds.hints.${kind}`)}
           key={kind}
-          label={SOUNDS_COPY.kinds[kind]}
+          label={t(`sounds.kinds.${kind}`)}
           name={kind}
           onChange={chooseSoundOf}
         />

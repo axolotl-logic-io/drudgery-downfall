@@ -1,12 +1,11 @@
 "use client";
 
 import type { Route } from "next";
+import { useTranslations } from "next-intl";
 import type { JSX } from "react";
 import { EmptyText } from "@/components/base/form-message.tsx";
 import type { PinChanger } from "@/components/features/passages/passage-summary.ts";
 import { PinnedPassageCard } from "@/components/features/passages/pinned-passage-card.tsx";
-import { ESSAY_COPY } from "@/copy/features/essays/essay.ts";
-import { GRIMOIRE_OVERVIEW_COPY } from "@/copy/features/grimoires/grimoire-overview.ts";
 import type { Passage } from "@/domain/features/passages/passage.ts";
 import type { outlineSummary } from "@/util/features/essays/outline.ts";
 
@@ -32,19 +31,25 @@ function EssayPassageSection({
   readonly essay: ReturnType<typeof outlineSummary>;
   readonly onPin: PinChanger;
 }): JSX.Element {
+  const t = useTranslations();
   return (
     <PinnedPassageCard
       passage={passage}
       href={href}
-      size={ESSAY_COPY.words(essay.words)}
+      size={t("essay.words", { count: essay.words })}
       onPin={onPin}
     >
       {essay.sections.length === 0 && essay.paragraphs === 0 && (
-        <EmptyText className="my-2">{ESSAY_COPY.pinnedEmpty}</EmptyText>
+        <EmptyText className="my-2">
+          {t("essay.pinnedEmpty", {
+            paragraph: t("essay.paragraph"),
+            section: t("essay.section"),
+          })}
+        </EmptyText>
       )}
       {essay.sections.length > 0 && (
         <ol
-          aria-label={GRIMOIRE_OVERVIEW_COPY.pinned.sections}
+          aria-label={t("grimoireOverview.pinned.sections")}
           className="list-decimal space-y-1 py-2 ps-6 text-sm wrap-anywhere text-muted marker:text-muted"
         >
           {keyedSections(essay.sections).map(({ key, section }) => (

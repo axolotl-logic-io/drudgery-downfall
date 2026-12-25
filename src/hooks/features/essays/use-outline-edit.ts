@@ -1,3 +1,4 @@
+import { useTranslations } from "next-intl";
 import { type RefObject, useOptimistic, useRef, useState } from "react";
 import { changeOutlineAction } from "@/actions/features/essays/essay-actions.ts";
 import {
@@ -5,7 +6,6 @@ import {
   movePreview,
   type OutlineDialogMode,
 } from "@/components/features/essays/outline-view.ts";
-import { ESSAY_COPY as COPY } from "@/copy/features/essays/essay.ts";
 import type { EssayAddress } from "@/domain/features/essays/essay-address.ts";
 import type {
   EssayOutline,
@@ -23,13 +23,11 @@ import { useNextFocus } from "@/hooks/shared/use-next-focus.ts";
 import { useNotification } from "@/hooks/shared/use-notification.ts";
 import { reorderHandle } from "@/hooks/shared/use-reorder-focus.ts";
 
-const CHANGE_NOTICES: Readonly<
-  Record<Exclude<OutlineChange["kind"], "remove" | "undo">, string>
-> = {
-  add: COPY.sectionAdded,
-  rename: COPY.sectionRenamed,
-  move: COPY.moved,
-};
+const CHANGE_NOTICES = {
+  add: "essay.sectionAdded",
+  rename: "essay.sectionRenamed",
+  move: "essay.moved",
+} as const;
 
 function changedParent(change: OutlineChange): NodeId | null | undefined {
   if (change.kind === "move") {
@@ -61,6 +59,7 @@ function useOutlineEdit(
   outline: EssayOutline,
   sectionRef: RefObject<HTMLButtonElement | null>,
 ): OutlineEdit {
+  const t = useTranslations();
   const {
     visit,
     busy: saving,
@@ -68,7 +67,7 @@ function useOutlineEdit(
     clearProblem,
     run,
     start,
-  } = useGrimoireAction(changeOutlineAction, COPY.failed);
+  } = useGrimoireAction(changeOutlineAction, t("essay.failed"));
   const show = useNotification();
   const { folds, toggle, openTo } = useOutlineFolds(foldsKey);
   const [mode, setMode] = useState<OutlineDialogMode>();
@@ -134,16 +133,16 @@ function useOutlineEdit(
             focusHandle(change.id);
           }
           if (undo !== undefined) {
-            show(COPY.removed, {
+            show(t("essay.removed"), {
               action: {
-                label: COPY.undo,
+                label: t("essay.undo"),
                 run: (): Promise<boolean> =>
                   run(
                     { ...address, change: { kind: "undo", ...undo } },
                     {
                       keep: (): void => {
                         focusHandle(undo.id);
-                        show(COPY.restored);
+                        show(t("essay.restored"));
                       },
                       formProblem: reportProblem,
                     },
@@ -152,7 +151,7 @@ function useOutlineEdit(
               focus: true,
             });
           } else if (change.kind !== "remove" && change.kind !== "undo") {
-            show(CHANGE_NOTICES[change.kind]);
+            show(t(CHANGE_NOTICES[change.kind]));
           }
         },
       },

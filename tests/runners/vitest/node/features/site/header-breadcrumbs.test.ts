@@ -6,6 +6,7 @@ import {
   sampleUserId,
 } from "#tests/runners/vitest/shared/id-test-kit.ts";
 import { zoteroPassage } from "#tests/runners/vitest/shared/zotero/reference-test-kit.ts";
+import { t } from "#tests/shared/site-text.ts";
 import {
   headerBreadcrumbs,
   publicBreadcrumbs,
@@ -109,18 +110,18 @@ describe("header breadcrumbs", () => {
   });
 
   test("a signed-out visitor gets the Credits' trail", () => {
-    expect(publicBreadcrumbs(["credits"])).toStrictEqual([
+    expect(publicBreadcrumbs(t, ["credits"])).toStrictEqual([
       { label: "Credits" },
     ]);
   });
 
   test("a signed-out visitor gets the Timer's trails and no other", () => {
-    expect(TIMER_PATHS.map((path) => publicBreadcrumbs(path))).toStrictEqual(
+    expect(TIMER_PATHS.map((path) => publicBreadcrumbs(t, path))).toStrictEqual(
       TIMER_PATHS.map(() => [{ label: "Timer" }]),
     );
     expect(
       [["grimoires"], ["grimoires", "x"], [], ["settings"]].map((path) =>
-        publicBreadcrumbs(path),
+        publicBreadcrumbs(t, path),
       ),
     ).toStrictEqual([[], [], [], []]);
     expect(reads.readGrimoirePage).not.toHaveBeenCalled();

@@ -1,13 +1,13 @@
 import type { ComponentType, JSX } from "react";
 import preview from "#.storybook/preview.tsx";
 import { LIBRARY_COLLECTIONS } from "#storybook/shared/zotero.ts";
+import { t } from "#tests/shared/site-text.ts";
 import { CollectionTree } from "@/components/features/zotero/collection-tree.tsx";
-import { ZOTERO_COPY } from "@/copy/features/zotero/zotero.ts";
 
 function fieldsetFrame(Story: ComponentType): JSX.Element {
   return (
     <fieldset>
-      <legend className="sr-only">{ZOTERO_COPY.setup.collection}</legend>
+      <legend className="sr-only">{t("zotero.setup.collection")}</legend>
       <Story />
     </fieldset>
   );

@@ -8,6 +8,7 @@ import {
 import { expectRedirect } from "#tests/runners/vitest/server/shared/navigation-test-kit.ts";
 import { doesWriteExpireRead } from "#tests/runners/vitest/server/shared/read-cache-test-kit.ts";
 import { signIn } from "#tests/runners/vitest/server/shared/session-test-kit.ts";
+import { t } from "#tests/shared/site-text.ts";
 import {
   accountOf,
   addInvitee,
@@ -28,7 +29,6 @@ import {
 } from "@/actions/features/grimoires/membership-actions.ts";
 import { renameGrimoireAction } from "@/actions/features/grimoires/rename-grimoire-action.ts";
 import { GRIMOIRES_PATH } from "@/constants/shared/routes.ts";
-import { GRIMOIRE_COPY } from "@/copy/features/grimoires/grimoires.ts";
 import type { Grimoire } from "@/domain/features/grimoires/grimoire.ts";
 import { saveUserName } from "@/server/features/accounts/user-writes.ts";
 import { getGrimoire } from "@/server/features/grimoires/grimoire-reads.ts";
@@ -194,7 +194,7 @@ describe("grimoire members", () => {
       inviteToGrimoireAction({ grimoireId: "fox", email: testAddress() }),
     ).resolves.toStrictEqual({
       kind: "problem",
-      text: GRIMOIRE_COPY.unavailable,
+      text: t("grimoire.unavailable"),
     });
   });
 });

@@ -1,6 +1,5 @@
 import { z } from "zod";
 import { MS_PER_SECOND } from "@/constants/shared/time.ts";
-import { SITE_COPY } from "@/copy/shared/site.ts";
 import { ZoteroError } from "@/server/features/zotero/api/zotero-error.ts";
 import {
   apiHeaders,
@@ -143,7 +142,10 @@ function tokensOf(
   });
 }
 
-async function startAuthorization(callback: string): Promise<{
+async function startAuthorization(
+  siteName: string,
+  callback: string,
+): Promise<{
   readonly token: string;
   readonly secret: string;
   readonly authorizeUrl: string;
@@ -159,7 +161,7 @@ async function startAuthorization(callback: string): Promise<{
   );
   const authorize = new URL(`${readZoteroOrigins().oauth}/oauth/authorize`);
   authorize.searchParams.set("oauth_token", tokens.oauthToken);
-  authorize.searchParams.set("name", SITE_COPY.name);
+  authorize.searchParams.set("name", siteName);
   authorize.searchParams.set("library_access", "1");
   authorize.searchParams.set("notes_access", "0");
   authorize.searchParams.set("write_access", "0");

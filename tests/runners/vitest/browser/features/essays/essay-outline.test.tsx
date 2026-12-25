@@ -10,12 +10,11 @@ import {
   samplePassageId,
   sampleUserId,
 } from "#tests/runners/vitest/shared/id-test-kit.ts";
+import { t } from "#tests/shared/site-text.ts";
 import { named } from "#tests/shared/stable/named.ts";
 import { changeOutlineAction } from "@/actions/features/essays/essay-actions.ts";
 import { EssayPage } from "@/components/features/essays/essay-page.tsx";
 import { PASSAGE_WORD_MAX } from "@/constants/features/passages/passages.ts";
-import { ESSAY_COPY } from "@/copy/features/essays/essay.ts";
-import { REORDER_COPY } from "@/copy/shared/reorder.ts";
 import type { OutlineNode } from "@/domain/features/essays/outline.ts";
 
 const GRIMOIRE = sampleGrimoireId();
@@ -73,7 +72,7 @@ describe("essay outline", () => {
     const move = holdAction(vi.mocked(changeOutlineAction));
     const view = await renderInSite(shown());
     const intro = page.getByRole(...named("button", INTRO.name));
-    const outline = page.getByRole(...named("list", ESSAY_COPY.outline));
+    const outline = page.getByRole(...named("list", t("essay.outline")));
     await intro.click();
 
     await expect.element(outline).not.toHaveTextContent(FIRST.content);
@@ -87,7 +86,7 @@ describe("essay outline", () => {
 
     await expect.element(outline).toMatchTextContent(MARKS_FIRST);
     await expect
-      .element(page.getByText(ESSAY_COPY.lastEdited))
+      .element(page.getByText(t("essay.lastEdited")))
       .toBeInTheDocument();
     await expect.element(outline.getByText("2 ¶")).toBeVisible();
     await expect.element(outline.getByText("0 ¶")).toBeVisible();
@@ -99,7 +98,7 @@ describe("essay outline", () => {
     await expect.element(firstParagraph.getByText("4")).toBeVisible();
 
     const handle = page.getByRole(
-      ...named("button", REORDER_COPY.reorder(SECOND.content)),
+      ...named("button", t("reorder.reorder", { text: SECOND.content })),
     );
     handle.element().focus();
     await userEvent.keyboard("{ArrowUp}");
@@ -109,12 +108,12 @@ describe("essay outline", () => {
 
     move.answer({
       kind: "problem",
-      text: ESSAY_COPY.destinationMissing,
+      text: t("essay.destinationMissing"),
     });
 
     await expect
       .element(page.getByRole("alert"))
-      .toMatchTextContent(ESSAY_COPY.destinationMissing);
+      .toMatchTextContent(t("essay.destinationMissing"));
     await expect.element(outline).toMatchTextContent(MARKS_FIRST);
     await expect.element(handle).toHaveFocus();
 
@@ -128,7 +127,7 @@ describe("essay outline", () => {
     const [request] = await refused.called;
     refused.answer({
       kind: "problem",
-      text: ESSAY_COPY.destinationMissing,
+      text: t("essay.destinationMissing"),
     });
 
     expect(request).toMatchObject({
@@ -140,7 +139,7 @@ describe("essay outline", () => {
     });
     await expect
       .element(page.getByRole("alert"))
-      .toMatchTextContent(ESSAY_COPY.destinationMissing);
+      .toMatchTextContent(t("essay.destinationMissing"));
     await expect.element(floods).toHaveAttribute("aria-expanded", "false");
     await expect.element(outline).toMatchTextContent(MARKS_FIRST);
     await expect.element(handle).toHaveFocus();
@@ -154,7 +153,7 @@ describe("essay outline", () => {
     );
     drag.answer({ kind: "saved" });
 
-    await expect.element(page.getByText(ESSAY_COPY.moved)).toBeInTheDocument();
+    await expect.element(page.getByText(t("essay.moved"))).toBeInTheDocument();
     await expect.element(floods).toHaveAttribute("aria-expanded", "true");
     await expect.element(outline).toMatchTextContent(FLOODS_FIRST);
     await expect.element(handle).toHaveFocus();
@@ -165,7 +164,9 @@ describe("essay outline", () => {
     await renderInSite(shown());
     const floods = page.getByRole(...named("button", FLOODS.name));
     page
-      .getByRole(...named("button", REORDER_COPY.reorder(SECOND.content)))
+      .getByRole(
+        ...named("button", t("reorder.reorder", { text: SECOND.content })),
+      )
       .element()
       .focus();
     await userEvent.keyboard("{ArrowUp}");
@@ -176,28 +177,30 @@ describe("essay outline", () => {
 
     move.answer({ kind: "saved" });
 
-    await expect.element(page.getByText(ESSAY_COPY.moved)).toBeInTheDocument();
+    await expect.element(page.getByText(t("essay.moved"))).toBeInTheDocument();
     await expect.element(floods).toHaveAttribute("aria-expanded", "false");
   });
 
   test.for([
     { choice: FLOODS.name, parentId: FLOODS.id },
-    { choice: ESSAY_COPY.noSection, parentId: null },
+    { choice: t("essay.noSection"), parentId: null },
   ])(
     "the move dialog moves a paragraph to $choice",
     async ({ choice, parentId }) => {
       const move = holdAction(vi.mocked(changeOutlineAction));
       await renderInSite(shown());
       await page
-        .getByRole(...named("button", ESSAY_COPY.actions(FIRST.content)))
+        .getByRole(
+          ...named("button", t("essay.actions", { node: FIRST.content })),
+        )
         .click();
-      await page.getByRole(...named("menuitem", ESSAY_COPY.moveTo)).click();
-      const dialog = page.getByRole(...named("dialog", ESSAY_COPY.moveTo));
+      await page.getByRole(...named("menuitem", t("essay.moveTo"))).click();
+      const dialog = page.getByRole(...named("dialog", t("essay.moveTo")));
       await dialog
-        .getByRole(...named("combobox", ESSAY_COPY.destination))
+        .getByRole(...named("combobox", t("essay.destination")))
         .click();
       await page.getByRole(...named("option", choice)).click();
-      await dialog.getByRole(...named("button", ESSAY_COPY.save)).click();
+      await dialog.getByRole(...named("button", t("essay.save"))).click();
       const [request] = await move.called;
       move.answer({ kind: "saved" });
 
@@ -211,34 +214,34 @@ describe("essay outline", () => {
   test("a refused section name shows on its field, and Cancel closes the dialog", async () => {
     const change = vi.mocked(changeOutlineAction);
     await renderInSite(shown());
-    await page.getByRole(...named("button", ESSAY_COPY.section)).click();
-    const dialog = page.getByRole(...named("dialog", ESSAY_COPY.addSection));
-    const name = dialog.getByRole(...named("textbox", ESSAY_COPY.sectionName));
+    await page.getByRole(...named("button", t("essay.section"))).click();
+    const dialog = page.getByRole(...named("dialog", t("essay.addSection")));
+    const name = dialog.getByRole(...named("textbox", t("essay.sectionName")));
 
     await name.fill(" ");
-    await dialog.getByRole(...named("button", ESSAY_COPY.save)).click();
+    await dialog.getByRole(...named("button", t("essay.save"))).click();
 
     await expect
       .element(name)
       .toHaveAccessibleDescription(
-        `${ESSAY_COPY.sectionNameHint} ${ESSAY_COPY.sectionNameProblem("missing")}`,
+        `${t("forms.characterLimit", { max: PASSAGE_WORD_MAX })} ${t("essay.sectionNameProblem", { problem: "missing", max: PASSAGE_WORD_MAX })}`,
       );
     await expect.element(name).toHaveFocus();
 
     const long = "f".repeat(PASSAGE_WORD_MAX + 1);
     await retype(name, long);
-    await dialog.getByRole(...named("button", ESSAY_COPY.save)).click();
+    await dialog.getByRole(...named("button", t("essay.save"))).click();
 
     await expect
       .element(name)
       .toHaveAccessibleDescription(
-        `${ESSAY_COPY.sectionNameHint} Use a shorter name, of at most 80 characters.`,
+        `${t("forms.characterLimit", { max: PASSAGE_WORD_MAX })} Use a shorter name, of at most 80 characters.`,
       );
     await expect.element(name).toHaveValue(long);
     await expect.element(name).toHaveFocus();
     expect(change).not.toHaveBeenCalled();
 
-    await dialog.getByRole(...named("button", ESSAY_COPY.cancel)).click();
+    await dialog.getByRole(...named("button", t("essay.cancel"))).click();
 
     await expect.element(dialog).not.toBeInTheDocument();
   });
@@ -246,22 +249,22 @@ describe("essay outline", () => {
   test("a section that was added says so", async () => {
     const add = holdAction(vi.mocked(changeOutlineAction));
     await renderInSite(shown());
-    await page.getByRole(...named("button", ESSAY_COPY.section)).click();
-    const dialog = page.getByRole(...named("dialog", ESSAY_COPY.addSection));
+    await page.getByRole(...named("button", t("essay.section"))).click();
+    const dialog = page.getByRole(...named("dialog", t("essay.addSection")));
     await dialog
-      .getByRole(...named("textbox", ESSAY_COPY.sectionName))
+      .getByRole(...named("textbox", t("essay.sectionName")))
       .fill("Levees");
-    await dialog.getByRole(...named("button", ESSAY_COPY.save)).click();
+    await dialog.getByRole(...named("button", t("essay.save"))).click();
     await add.called;
 
     await expect
-      .element(dialog.getByRole(...named("button", ESSAY_COPY.cancel)))
+      .element(dialog.getByRole(...named("button", t("essay.cancel"))))
       .toBeDisabled();
 
     add.answer({ kind: "saved" });
 
     await expect
-      .element(page.getByText(ESSAY_COPY.sectionAdded))
+      .element(page.getByText(t("essay.sectionAdded")))
       .toBeInTheDocument();
   });
 });

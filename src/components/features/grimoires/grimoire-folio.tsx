@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import type { ComponentProps, JSX } from "react";
 import { changePassagePinAction } from "@/actions/features/passages/passage-pin-actions.ts";
 import { ReorderGroup } from "@/components/base/reorder-group.tsx";
@@ -15,8 +16,6 @@ import type {
 import { PinnedSection } from "@/components/features/pins/pinned-section.tsx";
 import { PinnedZoteroReferences } from "@/components/features/zotero/pinned-zotero-references.tsx";
 import { NO_MOVE_GRIMOIRES } from "@/constants/features/grimoires/grimoires.ts";
-import { GRIMOIRE_OVERVIEW_COPY } from "@/copy/features/grimoires/grimoire-overview.ts";
-import { PASSAGES_COPY } from "@/copy/features/passages/passages.ts";
 import type { MoveGrimoire } from "@/domain/features/passages/move-choices.ts";
 import type { PassageId } from "@/domain/features/passages/passage.ts";
 import type {
@@ -31,9 +30,6 @@ import {
   pinRows,
   withPinChange,
 } from "@/util/features/passages/passage-pin-layout.ts";
-
-const PINNED_COPY: typeof GRIMOIRE_OVERVIEW_COPY.pinned =
-  GRIMOIRE_OVERVIEW_COPY.pinned;
 
 function PinnedPassages({
   grimoireId,
@@ -52,11 +48,17 @@ function PinnedPassages({
   readonly onPin: PinChanger;
   readonly onMove: ComponentProps<typeof PinnedSection>["onMove"];
 }): JSX.Element {
-  const empty: string | undefined = hasPassages ? PINNED_COPY.none : undefined;
+  const t = useTranslations();
+  const empty: string | undefined = hasPassages
+    ? t("grimoireOverview.pinned.none", {
+        button: t("grimoireOverview.pinAction"),
+        list: t("grimoireOverview.allPassages.title"),
+      })
+    : undefined;
   return (
     <ReorderGroup>
       <PinnedSection
-        title={PINNED_COPY.title}
+        title={t("grimoireOverview.pinned.title")}
         empty={empty}
         onMove={onMove}
         tiles={pinned.flatMap((row) =>
@@ -128,6 +130,7 @@ function GrimoireOverview({
   readonly tallies: TallyGrimoire | undefined;
   readonly newPassageZotero: NewPassageZotero | undefined;
 }): JSX.Element {
+  const t = useTranslations();
   function write(change: PinChange<PassageId>): Promise<ActionResult> {
     return changePassagePinAction({ grimoireId, change });
   }
@@ -136,7 +139,7 @@ function GrimoireOverview({
     reduce: withPinChange<PassageId>,
     write,
     place: "all-passages",
-    failed: PASSAGES_COPY.pinFailed,
+    failed: t("passages.pinFailed"),
   });
   const byId = new Map(passages.map((folio) => [folio.passage.id, folio]));
   const pinnedRows = pinRows(pins).map((row) =>

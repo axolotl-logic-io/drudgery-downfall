@@ -1,5 +1,6 @@
 import { describe, expect, test } from "vitest";
 import { samplePassage, sampleTask } from "#tests/shared/passage-test-kit.ts";
+import { t } from "#tests/shared/site-text.ts";
 import {
   type PassageSummary,
   passageSize,
@@ -53,11 +54,11 @@ const ESSAY_FOLIO: PassageSummary = {
 
 describe("a passage's size in the All passages table", () => {
   test("counts a task passage's open tasks", () => {
-    expect(passageSize(QUOTES_FOLIO)).toBe("2 open");
-    expect(passageSize(TASKS_FOLIO)).toBe("0 open");
+    expect(passageSize(t, QUOTES_FOLIO)).toBe("2 open");
+    expect(passageSize(t, TASKS_FOLIO)).toBe("0 open");
   });
 
   test("counts an essay's words", () => {
-    expect(passageSize(ESSAY_FOLIO)).toBe("44 words");
+    expect(passageSize(t, ESSAY_FOLIO)).toBe("44 words");
   });
 });

@@ -13,10 +13,10 @@ import {
   restoreStorage,
   stubStorageDown,
 } from "#tests/runners/vitest/server/shared/storage-down-test-kit.ts";
+import { t } from "#tests/shared/site-text.ts";
 import { startGrimoireAction } from "@/actions/features/grimoires/grimoire-actions.ts";
 import GrimoirePage from "@/app/grimoires/[grimoireId]/page.tsx";
 import GrimoiresPage from "@/app/grimoires/page.tsx";
-import { userMessage } from "@/util/shared/app-error.ts";
 
 const UNREACHABLE = {
   errorCase: "database-unreachable",
@@ -63,7 +63,7 @@ describe("grimoires while the database is unreachable", () => {
       }),
     ).resolves.toStrictEqual({
       kind: "problem",
-      text: userMessage("database-unreachable"),
+      text: t("problems.cases.database-unreachable"),
     });
   });
 });

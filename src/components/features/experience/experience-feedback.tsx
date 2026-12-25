@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import {
   createContext,
   type JSX,
@@ -17,7 +18,6 @@ import {
   experienceSound,
   playSound,
 } from "@/components/features/sounds/sound-effects.ts";
-import { EXPERIENCE_COPY } from "@/copy/features/experience/experience.ts";
 import type {
   FeedbackTotals,
   MonsterDamage,
@@ -45,13 +45,15 @@ interface ExperienceGain extends Gain {
 const FIRST_MESSAGE_MS = 2500;
 const FURTHER_MESSAGE_MS = 1500;
 const BIG_NEWS_MS = 2000;
-const MESSAGE_END: JSX.Element = (
-  <span className="sr-only">{EXPERIENCE_COPY.messageEnd}</span>
-);
 const ExperienceContext = createContext<
   ((snapshot: ExperienceSnapshot | undefined) => void) | undefined
 >(undefined);
 ExperienceContext.displayName = "Experience";
+
+function MessageEnd(): JSX.Element {
+  const t = useTranslations();
+  return <span className="sr-only">{t("experience.messageEnd")}</span>;
+}
 
 function circleReached(before: number, after: number): number | undefined {
   const circle = circleAt(after);
@@ -128,6 +130,7 @@ function ExperienceFeedback({
 }: {
   readonly children: ReactNode;
 }): JSX.Element {
+  const t = useTranslations();
   const previousRef = useRef<ExperienceSnapshot | undefined>(undefined);
   const [gain, setGain] = useState<ExperienceGain | undefined>(undefined);
   const report = useCallback(
@@ -175,7 +178,7 @@ function ExperienceFeedback({
     <ExperienceContext value={report}>
       {children}
       <div
-        aria-label={EXPERIENCE_COPY.heading}
+        aria-label={t("experience.heading")}
         className="pointer-events-none fixed inset-x-1.5 top-trail-feedback z-(--z-notification) flex justify-end sm:inset-x-header-gutter lg:timer-panel-open:end-timer-feedback lg:essay-panel-open:end-essay-feedback"
         role="status"
       >
@@ -189,24 +192,24 @@ function ExperienceFeedback({
             {gain.experience > 0 && (
               <span className="flex items-start gap-0.5 text-experience sm:gap-2">
                 <Icon name="sparkle" size="banner" />
-                {EXPERIENCE_COPY.worth(gain.experience)}
-                {MESSAGE_END}
+                {t("experience.worth", { experience: gain.experience })}
+                <MessageEnd />
               </span>
             )}
             {gain.circle !== undefined && (
               <span className="text-experience">
-                {EXPERIENCE_COPY.circleReached(
-                  gain.circle,
-                  titleOf(gain.circle),
-                )}
-                {MESSAGE_END}
+                {t("experience.circleReached", {
+                  circle: gain.circle,
+                  title: titleOf(gain.circle),
+                })}
+                <MessageEnd />
               </span>
             )}
             {gain.healing > 0 && (
               <span className="flex items-start gap-0.5 text-heal sm:gap-2">
                 <Icon name="heart" size="banner" />
-                {EXPERIENCE_COPY.healthRestored(gain.healing)}
-                {MESSAGE_END}
+                {t("experience.healthRestored", { health: gain.healing })}
+                <MessageEnd />
               </span>
             )}
             {gain.damage.map(({ monster, amount }) => (
@@ -219,8 +222,8 @@ function ExperienceFeedback({
                   label={monster.name}
                   monster={monster}
                 />
-                {EXPERIENCE_COPY.damageDealt(amount)}
-                {MESSAGE_END}
+                {t("experience.damageDealt", { damage: amount })}
+                <MessageEnd />
               </span>
             ))}
             {gain.slain.map((monster) => (
@@ -229,8 +232,8 @@ function ExperienceFeedback({
                 key={monster.id}
               >
                 <MonsterArt variant="feedback" monster={monster} />
-                {EXPERIENCE_COPY.slew(monster.name)}
-                {MESSAGE_END}
+                {t("experience.slew", { monster: monster.name })}
+                <MessageEnd />
               </span>
             ))}
           </FormStatus>

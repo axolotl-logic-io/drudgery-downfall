@@ -4,6 +4,7 @@ import { writeOnceRemoved } from "#tests/runners/vitest/server/shared/lock-test-
 import { doesWriteExpireRead } from "#tests/runners/vitest/server/shared/read-cache-test-kit.ts";
 import { signIn } from "#tests/runners/vitest/server/shared/session-test-kit.ts";
 import { statementsOf } from "#tests/runners/vitest/server/shared/statement-test-kit.ts";
+import { t } from "#tests/shared/site-text.ts";
 import {
   addInvitee,
   addMember,
@@ -14,7 +15,6 @@ import {
 import { testData } from "#tests/shared/test-database/data-test-kit.ts";
 import { testUser } from "#tests/shared/test-database/user-test-kit.ts";
 import { changeGrimoireStatusAction } from "@/actions/features/grimoires/grimoire-actions.ts";
-import { GRIMOIRE_COPY } from "@/copy/features/grimoires/grimoires.ts";
 import type { ActionResult } from "@/domain/shared/action-result.ts";
 import { getGrimoire } from "@/server/features/grimoires/grimoire-reads.ts";
 import { changeGrimoireStatus } from "@/server/features/grimoires/grimoire-writes.ts";
@@ -23,7 +23,7 @@ import { grimoires } from "@/server/shared/db/tables/grimoires.ts";
 
 const UNAVAILABLE: ActionResult = {
   kind: "problem",
-  text: GRIMOIRE_COPY.unavailable,
+  text: t("grimoire.unavailable"),
 };
 
 describe("grimoire status changes", () => {

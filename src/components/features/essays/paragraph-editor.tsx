@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import { type JSX, type ReactNode, type RefObject, useRef } from "react";
 import { BackLink } from "@/components/base/back-link.tsx";
 import { Button } from "@/components/base/button.tsx";
@@ -17,7 +18,6 @@ import { SurroundingParagraphs } from "@/components/features/essays/paragraph-co
 import { ParagraphLeaveDialog } from "@/components/features/essays/paragraph-dialogs.tsx";
 import { ParagraphDock } from "@/components/features/essays/paragraph-dock.tsx";
 import { ParagraphField } from "@/components/features/essays/paragraph-field.tsx";
-import { ESSAY_COPY as COPY } from "@/copy/features/essays/essay.ts";
 import type { EssayAddress } from "@/domain/features/essays/essay-address.ts";
 import type {
   ParagraphEditorView,
@@ -44,9 +44,12 @@ function SectionHeading({
   readonly moveRef: RefObject<HTMLButtonElement | null>;
   readonly onOpenMove: () => void;
 }): JSX.Element {
+  const t = useTranslations();
   return (
     <div className="flex items-center justify-between gap-2">
-      <Heading className="wrap-anywhere">{section ?? COPY.noSection}</Heading>
+      <Heading className="wrap-anywhere">
+        {section ?? t("essay.noSection")}
+      </Heading>
       {current !== undefined && (
         <Button
           ref={moveRef}
@@ -56,7 +59,7 @@ function SectionHeading({
           onClick={onOpenMove}
           icon="section"
         >
-          {COPY.moveTo}
+          {t("essay.moveTo")}
         </Button>
       )}
     </div>
@@ -70,6 +73,7 @@ function CitationDialog({
   readonly editor: ReturnType<typeof useParagraphDraft>["citationEditor"];
   readonly collections: ParagraphEditorView["collections"];
 }): JSX.Element | undefined {
+  const t = useTranslations();
   const { citationSheet, activeCitation } = editor;
   const fieldRef = useRef<HTMLInputElement>(null);
   if (citationSheet === undefined) {
@@ -78,7 +82,9 @@ function CitationDialog({
   return (
     <CitationSheet
       title={
-        citationSheet.kind === "picker" ? COPY.citationPicker : COPY.citation
+        citationSheet.kind === "picker"
+          ? t("essay.citationPicker")
+          : t("essay.citation")
       }
       fieldRef={fieldRef}
       onClose={editor.closeCitation}
@@ -114,10 +120,11 @@ function ParagraphProblem({
   readonly target: ParagraphTarget;
   readonly children: ReactNode;
 }): JSX.Element | undefined {
+  const t = useTranslations();
   if (removed) {
     return (
       <>
-        <Alert>{problem ?? paragraphGone(target)}</Alert>
+        <Alert>{problem ?? paragraphGone(t, target)}</Alert>
         {children}
       </>
     );
@@ -138,6 +145,7 @@ function ParagraphEditor({
   readonly view: ParagraphEditorView;
   readonly removed?: boolean;
 }): JSX.Element {
+  const t = useTranslations();
   const show = useNotification();
   const {
     draft,
@@ -183,13 +191,15 @@ function ParagraphEditor({
   return (
     <PageWorkspace inset="padded-above-dock" gap={3}>
       <div className="flex items-center justify-between gap-2 font-heading whitespace-nowrap text-muted tabular-nums">
-        <span>{COPY.paragraphPlace(index + 1, total)}</span>
+        <span>
+          {t("essay.paragraphPlace", { place: index + 1, count: total })}
+        </span>
         <Button
           busy={busy && conflict === undefined}
           disabled={!canSave}
           onClick={saveHere}
         >
-          {COPY.save}
+          {t("essay.save")}
         </Button>
       </div>
       <SectionHeading
@@ -231,7 +241,7 @@ function ParagraphEditor({
         {/* The header stops linking to the essay when the paragraph is gone. */}
         <BackLink
           href={essayPath(address)}
-          aria-label={COPY.backToEssay(title)}
+          aria-label={t("essay.backToEssay", { title })}
         >
           {title}
         </BackLink>
@@ -249,7 +259,7 @@ function ParagraphEditor({
           disabled={busy || conflict !== undefined}
           onClick={join}
         >
-          {COPY.join}
+          {t("essay.join")}
         </Button>
       )}
       <CitationDialog editor={citationEditor} collections={view.collections} />

@@ -7,6 +7,7 @@ import { expectRedirect } from "#tests/runners/vitest/server/shared/navigation-t
 import { doesWriteExpireRead } from "#tests/runners/vitest/server/shared/read-cache-test-kit.ts";
 import { signIn } from "#tests/runners/vitest/server/shared/session-test-kit.ts";
 import { sampleGrimoireId } from "#tests/runners/vitest/shared/id-test-kit.ts";
+import { t } from "#tests/shared/site-text.ts";
 import {
   readEssayNotes,
   readEssayOutline,
@@ -18,14 +19,14 @@ import {
   saveEssayNoteAction,
   saveParagraphAction,
 } from "@/actions/features/essays/essay-actions.ts";
+import { NOTE_MAX } from "@/constants/features/notes/notes.ts";
 import { PASSAGE_WORD_MAX } from "@/constants/features/passages/passages.ts";
-import { ESSAY_COPY } from "@/copy/features/essays/essay.ts";
 import { grimoirePath } from "@/util/features/grimoires/grimoire-path.ts";
 
 describe("a write by a user who is signed out", () => {
   test("says so without leaving the page, and saves nothing", async () => {
     const { owner, address, first } = await sharedEssay("The river rose.");
-    const refused = { kind: "problem", text: ESSAY_COPY.signedOut };
+    const refused = { kind: "problem", text: t("essay.signedOut") };
 
     await expect(
       saveParagraphAction({
@@ -41,7 +42,7 @@ describe("a write by a user who is signed out", () => {
     ).resolves.toStrictEqual(refused);
     await expect(
       saveEssayNoteAction({ ...address, text: "Lost?" }),
-    ).resolves.toStrictEqual({ kind: "problem", text: ESSAY_COPY.signedOut });
+    ).resolves.toStrictEqual({ kind: "problem", text: t("essay.signedOut") });
 
     const { nodes } = await readEssayOutline(owner.id, address);
 
@@ -56,19 +57,19 @@ describe("a request that can't be read", () => {
 
     await expect(saveParagraphAction({})).resolves.toStrictEqual({
       kind: "problem",
-      text: ESSAY_COPY.paragraphFailed,
+      text: t("essay.paragraphFailed"),
     });
     await expect(changeOutlineAction(undefined)).resolves.toStrictEqual({
       kind: "problem",
-      text: ESSAY_COPY.failed,
+      text: t("essay.failed"),
     });
     await expect(saveEssayNoteAction(null)).resolves.toStrictEqual({
       kind: "problem",
-      text: ESSAY_COPY.notes.problem,
+      text: t("essay.notes.problem", { max: NOTE_MAX }),
     });
     await expect(removeEssayAction("essay")).resolves.toStrictEqual({
       kind: "problem",
-      text: ESSAY_COPY.essayUnavailable,
+      text: t("essay.essayUnavailable"),
     });
   });
 
@@ -112,7 +113,7 @@ describe("an essay's removal", () => {
   test("opens the grimoire, and says when the essay is gone already", async () => {
     const { owner, address } = await sharedEssay("The river rose.");
     await signIn(await testUser());
-    const missing = { kind: "problem", text: ESSAY_COPY.essayUnavailable };
+    const missing = { kind: "problem", text: t("essay.essayUnavailable") };
 
     await expect(removeEssayAction(address)).resolves.toStrictEqual(missing);
 

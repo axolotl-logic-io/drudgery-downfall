@@ -2,16 +2,17 @@ import type { ComponentType, JSX } from "react";
 import { screen } from "storybook/test";
 import preview from "#.storybook/preview.tsx";
 import type { PlayContext } from "#storybook/shared/play-open.ts";
+import { t } from "#tests/shared/site-text.ts";
 import { FieldHint } from "@/components/base/field-hint.tsx";
 import {
   CheckmarksTitle,
   ConnectedStep,
   SetupStep,
 } from "@/components/features/zotero/zotero-setup-steps.tsx";
-import { ZOTERO_COPY } from "@/copy/features/zotero/zotero.ts";
 
-const COPY: typeof ZOTERO_COPY.setup = ZOTERO_COPY.setup;
-const HINT: JSX.Element = <FieldHint>{COPY.collectionHint}</FieldHint>;
+const HINT: JSX.Element = (
+  <FieldHint>{t("zotero.setup.collectionHint")}</FieldHint>
+);
 const CHECKMARKS_TITLE: JSX.Element = <CheckmarksTitle />;
 const USERNAME = "maren.ashford";
 
@@ -25,7 +26,11 @@ function listFrame(Story: ComponentType): JSX.Element {
 
 const meta = preview.meta({
   component: SetupStep,
-  args: { numeral: "ii", state: "now", title: COPY.steps.collection },
+  args: {
+    numeral: "ii",
+    state: "now",
+    title: t("zotero.setup.steps.collection"),
+  },
   decorators: [listFrame],
 });
 
@@ -43,7 +48,7 @@ export const ConfirmDisconnect = meta.story({
   render: () => <ConnectedStep username={USERNAME} />,
   play: async ({ canvas, userEvent }: PlayContext): Promise<void> => {
     await userEvent.click(
-      canvas.getByRole("button", { name: COPY.steps.disconnect }),
+      canvas.getByRole("button", { name: t("zotero.setup.steps.disconnect") }),
     );
     await screen.findByRole("alertdialog");
   },

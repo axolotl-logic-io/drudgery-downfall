@@ -4,8 +4,8 @@ import { PANEL_ESSAY } from "#storybook/shared/essays.ts";
 import { playOpen } from "#storybook/shared/play-open.ts";
 import { stopClock, WORKING } from "#storybook/shared/timer.ts";
 import { withTimer } from "#storybook/shared/with-timer.tsx";
+import { t } from "#tests/shared/site-text.ts";
 import { EssayPanel } from "@/components/features/essays/essay-panel.tsx";
-import { ESSAY_PANEL_COPY } from "@/copy/features/essays/essay-panel.ts";
 
 const meta = preview.meta({
   component: EssayPanel,
@@ -30,7 +30,7 @@ const meta = preview.meta({
       </div>
     ),
   },
-  play: playOpen("complementary", ESSAY_PANEL_COPY.open),
+  play: playOpen("complementary", t("essayPanel.open")),
 });
 
 export const WithoutTimer = meta.story({

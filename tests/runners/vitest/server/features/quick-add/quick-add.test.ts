@@ -3,6 +3,7 @@ import { readExperience } from "#tests/runners/vitest/server/shared/experience-t
 import { signIn } from "#tests/runners/vitest/server/shared/session-test-kit.ts";
 import { savedWithHistory } from "#tests/runners/vitest/shared/saved-passage-change-test-kit.ts";
 import { requireTestCondition } from "#tests/shared/condition-test-kit.ts";
+import { t } from "#tests/shared/site-text.ts";
 import { addMember } from "#tests/shared/stored-members-test-kit.ts";
 import {
   savedPassage,
@@ -20,8 +21,6 @@ import {
 } from "@/actions/features/quick-add/quick-add-actions.ts";
 import { NO_EVENTS } from "@/constants/features/experience/experience.ts";
 import { TASK_LINE_MAX } from "@/constants/features/passages/passages.ts";
-import { PASSAGES_COPY } from "@/copy/features/passages/passages.ts";
-import { QUICK_ADD_COPY } from "@/copy/features/quick-add/quick-add.ts";
 import type { User } from "@/domain/features/accounts/user.ts";
 import type { Grimoire } from "@/domain/features/grimoires/grimoire.ts";
 import type { PassageId } from "@/domain/features/passages/passage.ts";
@@ -166,7 +165,7 @@ describe("what Quick Add offers and saves", () => {
       }),
     ).resolves.toStrictEqual({
       kind: "problem",
-      text: PASSAGES_COPY.changeProblems.inactive,
+      text: t("passages.changeProblems.inactive"),
     });
     await expect(
       readTasksNow(owner.id, deleted.id, passage.id),
@@ -186,7 +185,7 @@ describe("what Quick Add offers and saves", () => {
       saveQuickAddAction({ ...target, text: " \n\t " }),
     ).resolves.toStrictEqual({
       kind: "problem",
-      text: QUICK_ADD_COPY.problem("missing"),
+      text: t("quickAdd.problem", { problem: "missing", max: TASK_LINE_MAX }),
     });
     await expect(
       saveQuickAddAction({

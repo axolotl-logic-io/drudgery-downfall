@@ -15,6 +15,7 @@ import { type SubprocessResult, subprocesses } from "./subprocess-test-kit.mts";
 
 const SITE_FILES = [
   "src",
+  "messages",
   "public",
   "next.config.ts",
   "tsconfig.json",

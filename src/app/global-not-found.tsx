@@ -1,11 +1,13 @@
 import type { Metadata } from "next";
 import type { JSX } from "react";
 import { SiteHeader } from "@/components/features/site/site-header.tsx";
-import { SITE_METADATA } from "@/components/features/site/site-metadata.ts";
+import { siteMetadata } from "@/components/features/site/site-metadata.ts";
 import RootLayout from "./layout.tsx";
 import NotFound from "./not-found.tsx";
 
-export const metadata: Metadata = SITE_METADATA;
+export async function generateMetadata(): Promise<Metadata> {
+  return await siteMetadata();
+}
 export const instant = false;
 
 export default function GlobalNotFound(): JSX.Element {

@@ -1,12 +1,12 @@
 import { beforeEach, describe, expect, test, vi } from "vitest";
 import { page } from "vitest/browser";
-import { render } from "vitest-browser-react";
 import { holdAction } from "#tests/runners/vitest/browser/shared/hold-action-test-kit.ts";
+import { render } from "#tests/runners/vitest/browser/shared/render-with-text-test-kit.tsx";
+import { t } from "#tests/shared/site-text.ts";
 import { named } from "#tests/shared/stable/named.ts";
 import { exportFilename } from "@/components/features/essays/export-formats.ts";
 import { ExportPage } from "@/components/features/essays/export-page.tsx";
 import type { exportWord as makeWord } from "@/components/features/essays/export-word.ts";
-import { ESSAY_COPY } from "@/copy/features/essays/essay.ts";
 
 const { exportWord } = vi.hoisted(() => ({
   exportWord: vi.fn<typeof makeWord>(),
@@ -17,7 +17,7 @@ vi.mock(import("@/components/features/essays/export-word.ts"), () => ({
 
 const FILENAME = exportFilename("River towns", "docx");
 const download = page.getByRole(
-  ...named("button", ESSAY_COPY.download(FILENAME)),
+  ...named("button", t("essay.download", { filename: FILENAME })),
 );
 
 let saved: string[] = [];
@@ -28,7 +28,7 @@ async function openWord(): Promise<void> {
       essay={{ title: "River towns", body: [], omitted: [], worksCited: [] }}
     />,
   );
-  await page.getByRole(...named("tab", ESSAY_COPY.word)).click();
+  await page.getByRole(...named("tab", t("essay.word"))).click();
 }
 
 describe("an essay's Word download", () => {
@@ -48,7 +48,7 @@ describe("an essay's Word download", () => {
     await word.called;
 
     await expect
-      .element(page.getByRole(...named("button", ESSAY_COPY.preparingDownload)))
+      .element(page.getByRole(...named("button", t("essay.preparingDownload"))))
       .toBeDisabled();
     expect(saved).toStrictEqual([]);
 
@@ -63,10 +63,10 @@ describe("an essay's Word download", () => {
     await openWord();
     await download.click();
     await stale.called;
-    await page.getByRole(...named("tab", ESSAY_COPY.markdown)).click();
+    await page.getByRole(...named("tab", t("essay.markdown"))).click();
     stale.answer(new Blob(["stale paper"]));
     const current = holdAction(exportWord);
-    await page.getByRole(...named("tab", ESSAY_COPY.word)).click();
+    await page.getByRole(...named("tab", t("essay.word"))).click();
     await download.click();
     await current.called;
 

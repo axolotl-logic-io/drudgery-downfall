@@ -8,11 +8,10 @@ import {
   revisit,
 } from "#tests/runners/playwright/shared/stable/playwright.ts";
 import { requireTestCondition } from "#tests/shared/condition-test-kit.ts";
+import { t } from "#tests/shared/site-text.ts";
 import { named } from "#tests/shared/stable/named.ts";
 import { savedPassage } from "#tests/shared/test-database/data-test-kit.ts";
 import { readEssayOutline } from "#tests/shared/test-database/page-reads-test-kit.ts";
-import { ESSAY_COPY } from "@/copy/features/essays/essay.ts";
-import { SITE_COPY } from "@/copy/shared/site.ts";
 import { changeOutline } from "@/server/features/essays/essay-writes.ts";
 import { saveParagraph } from "@/server/features/essays/paragraph-writes.ts";
 import { essayPath } from "@/util/features/essays/essay-path.ts";
@@ -57,19 +56,19 @@ test.describe("essays", () => {
     await open(page, essayPath(address));
     await click(
       page.getByRole(
-        ...named("button", ESSAY_COPY.actions("The levees held.")),
+        ...named("button", t("essay.actions", { node: "The levees held." })),
       ),
     );
-    await click(page.getByRole(...named("menuitem", ESSAY_COPY.insertAfter)));
+    await click(page.getByRole(...named("menuitem", t("essay.insertAfter"))));
 
-    const field = page.getByRole(...named("textbox", ESSAY_COPY.paragraphText));
-    const save = page.getByRole(...named("button", ESSAY_COPY.save));
-    const previous = page.getByRole(...named("button", ESSAY_COPY.previous));
-    const next = page.getByRole(...named("button", ESSAY_COPY.next));
+    const field = page.getByRole(...named("textbox", t("essay.paragraphText")));
+    const save = page.getByRole(...named("button", t("essay.save")));
+    const previous = page.getByRole(...named("button", t("essay.previous")));
+    const next = page.getByRole(...named("button", t("essay.next")));
     const outline = page
-      .getByRole(...named("navigation", SITE_COPY.breadcrumbs))
+      .getByRole(...named("navigation", t("site.breadcrumbs")))
       .getByRole(...named("link", TITLE));
-    const join = page.getByRole(...named("button", ESSAY_COPY.join));
+    const join = page.getByRole(...named("button", t("essay.join")));
     await expect(
       page.getByRole(...named("heading", "Downstream")),
     ).toBeVisible();
@@ -101,27 +100,27 @@ test.describe("essays", () => {
     await expect(previous).toBeDisabled();
     await fillEditable(field, "The levees held overnight.");
     await click(outline);
-    const leave = page.getByRole(...named("dialog", ESSAY_COPY.unsaved));
+    const leave = page.getByRole(...named("dialog", t("essay.unsaved")));
     await expect(leave).toBeVisible();
-    await click(leave.getByRole(...named("button", ESSAY_COPY.keepWriting)));
+    await click(leave.getByRole(...named("button", t("essay.keepWriting"))));
     await expect(field).toHaveText("The levees held overnight.");
     await click(outline);
-    await click(leave.getByRole(...named("button", ESSAY_COPY.saveAndLeave)));
+    await click(leave.getByRole(...named("button", t("essay.saveAndLeave"))));
     await expect(page.getByText(writtenSummary)).toBeVisible();
-    await click(page.getByRole(...named("link", ESSAY_COPY.write)));
+    await click(page.getByRole(...named("link", t("essay.write"))));
     await expect(field).toHaveText("The levees held overnight.");
 
     await fillEditable(field, "A draft I will discard.");
     await revisit(page, "back");
     await expect(leave).toBeVisible();
-    await click(leave.getByRole(...named("button", ESSAY_COPY.discard)));
+    await click(leave.getByRole(...named("button", t("essay.discard"))));
     await expect(page.getByText(writtenSummary)).toBeVisible();
 
     await click(page.getByRole(...named("link", "The levees held overnight.")));
     await fillEditable(field, "");
     await click(save);
     await expect(page.getByText("7 words · 1 paragraph")).toBeVisible();
-    await click(page.getByRole(...named("link", ESSAY_COPY.write)));
+    await click(page.getByRole(...named("link", t("essay.write"))));
     await expect(field).toHaveText(
       "Flood marks remained. The river turned west.",
     );

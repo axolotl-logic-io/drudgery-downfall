@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import {
   type ChangeEvent,
   type JSX,
@@ -10,7 +11,10 @@ import {
 import { Button } from "@/components/base/button.tsx";
 import { TextField } from "@/components/base/field.tsx";
 import { parseAmount } from "@/components/features/tallies/amount.ts";
-import { TALLIES_COPY } from "@/copy/features/tallies/tallies.ts";
+import {
+  AMOUNT_DECIMAL_PLACES,
+  AMOUNT_WHOLE_DIGITS,
+} from "@/constants/features/tallies/tallies.ts";
 
 function focusField(input: HTMLInputElement | null): void {
   input?.focus();
@@ -32,6 +36,7 @@ function TallyAmountForm({
   readonly onSave: (amount: string) => void;
   readonly onClose: () => void;
 }): JSX.Element {
+  const t = useTranslations();
   const [text, setText] = useState(initial);
   const [problem, setProblem] = useState<string | undefined>();
   function change(event: ChangeEvent<HTMLInputElement>): void {
@@ -42,7 +47,12 @@ function TallyAmountForm({
     event.preventDefault();
     const amount = parseAmount(text);
     if (amount === undefined) {
-      setProblem(TALLIES_COPY.problems["invalid-amount"]);
+      setProblem(
+        t("tallies.problems.invalid-amount", {
+          whole: AMOUNT_WHOLE_DIGITS,
+          decimals: AMOUNT_DECIMAL_PLACES,
+        }),
+      );
       return;
     }
     onClose();
@@ -75,7 +85,7 @@ function TallyAmountForm({
           {submit}
         </Button>
         <Button variant="link" onClick={onClose}>
-          {TALLIES_COPY.cancel}
+          {t("tallies.cancel")}
         </Button>
       </span>
     </form>

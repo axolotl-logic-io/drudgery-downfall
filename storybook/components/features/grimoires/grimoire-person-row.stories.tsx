@@ -3,8 +3,8 @@ import { fn, screen } from "storybook/test";
 import preview from "#.storybook/preview.tsx";
 import { MEMBER_ID, OWNER_ID } from "#storybook/shared/people.ts";
 import type { PlayContext } from "#storybook/shared/play-open.ts";
+import { t } from "#tests/shared/site-text.ts";
 import { PersonRow } from "@/components/features/grimoires/grimoire-person-row.tsx";
-import { GRIMOIRE_MEMBERS_COPY } from "@/copy/features/grimoires/grimoire-members.ts";
 import type { GrimoirePerson } from "@/domain/features/grimoires/membership.ts";
 import { USER_ID } from "@/domain/shared/ids.ts";
 
@@ -51,7 +51,7 @@ export const ConfirmRemoval = meta.story({
   play: async ({ canvas, userEvent }: PlayContext): Promise<void> => {
     await userEvent.click(
       canvas.getByRole("button", {
-        name: GRIMOIRE_MEMBERS_COPY.removeLabel(MEMBER.displayName),
+        name: t("grimoireMembers.removeLabel", { name: MEMBER.displayName }),
       }),
     );
     await screen.findByRole("alertdialog");

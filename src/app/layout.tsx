@@ -7,13 +7,16 @@ import { HeaderPanelProvider } from "@/components/features/site/header-panel-con
 import { HydrationMark } from "@/components/features/site/hydration-mark.tsx";
 import { NotificationProvider } from "@/components/features/site/notification.tsx";
 import { PageFrame } from "@/components/features/site/page-frame.tsx";
-import { SITE_METADATA } from "@/components/features/site/site-metadata.ts";
+import { siteMetadata } from "@/components/features/site/site-metadata.ts";
 import { CurrentTimerProvider } from "@/components/features/timer/current-timer-provider.tsx";
+import { SiteTextProvider } from "@/i18n/site-text-provider.tsx";
 import { currentUser } from "@/server/features/accounts/current-user.ts";
 import { readCurrentTimer } from "@/server/features/timer/current-timer-reads.ts";
 import "./globals.css";
 
-export const metadata: Metadata = SITE_METADATA;
+export async function generateMetadata(): Promise<Metadata> {
+  return await siteMetadata();
+}
 export const viewport: Viewport = { themeColor: "rgb(33, 23, 26)" };
 export const instant = false;
 
@@ -51,7 +54,9 @@ export default async function RootLayout({
       lang="en"
     >
       <body className="flex min-h-full flex-col">
-        <NotificationProvider>{workspace}</NotificationProvider>
+        <SiteTextProvider>
+          <NotificationProvider>{workspace}</NotificationProvider>
+        </SiteTextProvider>
         <HydrationMark />
       </body>
     </html>

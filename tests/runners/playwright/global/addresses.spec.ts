@@ -2,11 +2,9 @@ import { expect } from "@playwright/test";
 import { test } from "#tests/runners/playwright/shared/fixtures.ts";
 import { logIn } from "#tests/runners/playwright/shared/log-in-test-kit.ts";
 import { open } from "#tests/runners/playwright/shared/stable/playwright.ts";
+import { t } from "#tests/shared/site-text.ts";
 import { named } from "#tests/shared/stable/named.ts";
 import { HTTP_STATUS } from "@/constants/shared/http-status.ts";
-import { TIMER_COPY } from "@/copy/features/timer/timer.ts";
-import { PROBLEMS_COPY } from "@/copy/shared/problems.ts";
-import { SITE_PANEL_COPY } from "@/copy/shared/site.ts";
 
 test.describe("the site's addresses", () => {
   test("old addresses lead to the pages that replaced them", async ({
@@ -15,7 +13,14 @@ test.describe("the site's addresses", () => {
   }) => {
     await open(page, "/timer/setup");
     await expect(page).toHaveURL("/timer");
-    await expect(page.getByText(TIMER_COPY.idle)).toBeVisible();
+    await expect(
+      page.getByText(
+        t("timer.idle", {
+          panel: t("timer.openPanel"),
+          button: t("timer.start"),
+        }),
+      ),
+    ).toBeVisible();
 
     const library = await request.get("/library?q=fox", { maxRedirects: 0 });
     expect(library.status()).toBe(HTTP_STATUS.permanentRedirect);
@@ -34,10 +39,10 @@ test.describe("the site's addresses", () => {
     await expect(
       page
         .getByRole("main")
-        .getByRole(...named("heading", PROBLEMS_COPY.notFoundHeading)),
+        .getByRole(...named("heading", t("problems.notFoundHeading"))),
     ).toBeVisible();
     await expect(page.getByRole("banner")).toContainText(
-      SITE_PANEL_COPY.placesLabel,
+      t("sitePanel.placesLabel"),
     );
   });
 });

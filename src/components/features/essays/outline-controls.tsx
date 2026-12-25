@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { useTranslations } from "next-intl";
 import type { JSX, RefObject } from "react";
 import { Button } from "@/components/base/button.tsx";
 import { buttonAppearance } from "@/components/base/button-appearance.ts";
@@ -8,7 +9,6 @@ import { Icon } from "@/components/base/icon.tsx";
 import { mergeClasses } from "@/components/base/merge-classes.ts";
 import { EssayDock } from "@/components/features/essays/essay-dock.tsx";
 import { EssayGoalProgress } from "@/components/features/essays/essay-goal-progress.tsx";
-import { ESSAY_COPY as COPY } from "@/copy/features/essays/essay.ts";
 import type { EssayAddress } from "@/domain/features/essays/essay-address.ts";
 import type { NodeId, OutlineNode } from "@/domain/features/essays/outline.ts";
 import { paragraphPath } from "@/util/features/essays/essay-path.ts";
@@ -22,9 +22,10 @@ function OutlineTotals({
   readonly paragraphs: number;
   readonly wordGoal: number | null;
 }): JSX.Element {
+  const t = useTranslations();
   let totals: JSX.Element = (
     <p className="text-sm text-muted tabular-nums">
-      {COPY.summary(words, paragraphs)}
+      {t("essay.summary", { words, paragraphs })}
     </p>
   );
   let layout = "flex flex-wrap items-baseline justify-between gap-x-3";
@@ -45,7 +46,9 @@ function OutlineTotals({
         layout,
       )}
     >
-      <p className="font-heading text-sm font-semibold">{COPY.essayTotal}</p>
+      <p className="font-heading text-sm font-semibold">
+        {t("essay.essayTotal")}
+      </p>
       {totals}
     </div>
   );
@@ -66,23 +69,24 @@ function OutlineDock({
   readonly busy: boolean;
   readonly onAddSection: () => void;
 }): JSX.Element {
+  const t = useTranslations();
   const first = nodes.find(({ kind }) => kind === "paragraph");
   let writeTo = paragraphPath(address, { place: { kind: "end" } });
   if (first !== undefined) {
     writeTo = paragraphPath(address, { id: after ?? first.id });
   }
   return (
-    <EssayDock label={COPY.dock} placement="sticky">
+    <EssayDock label={t("essay.dock")} placement="sticky">
       <Link href={writeTo} {...buttonAppearance({ size: "sm", docked: true })}>
         <Icon name="pencil" />
-        {COPY.write}
+        {t("essay.write")}
       </Link>
       <Link
         href={paragraphPath(address, { place: { kind: "end" } })}
         {...buttonAppearance({ size: "sm", docked: true, variant: "link" })}
       >
         <Icon name="list-essay" />
-        {COPY.paragraph}
+        {t("essay.paragraph")}
       </Link>
       <Button
         ref={sectionRef}
@@ -93,7 +97,7 @@ function OutlineDock({
         onClick={onAddSection}
         icon="section"
       >
-        {COPY.section}
+        {t("essay.section")}
       </Button>
     </EssayDock>
   );

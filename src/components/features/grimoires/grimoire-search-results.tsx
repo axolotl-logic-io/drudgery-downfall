@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { useTranslations } from "next-intl";
 import { type JSX, useId } from "react";
 import { Card, CardBody } from "@/components/base/card.tsx";
 import { FolioSection } from "@/components/base/folio-section.tsx";
@@ -16,15 +17,25 @@ import {
 import { GrimoireMarks } from "@/components/features/grimoires/grimoire-marks.tsx";
 import { GrimoireSeal } from "@/components/features/grimoires/grimoire-seal.tsx";
 import { EditablePassage } from "@/components/features/passages/editable-passage.tsx";
-import { GRIMOIRES_PAGE_COPY } from "@/copy/features/grimoires/grimoires-page.ts";
 import type {
   GrimoireSearch,
   PassageMatch,
 } from "@/domain/features/grimoires/grimoire-search.ts";
+import type { Translate } from "@/i18n/translate.ts";
 import { grimoirePath } from "@/util/features/grimoires/grimoire-path.ts";
 
 function countMatches(passages: readonly PassageMatch[]): number {
   return passages.reduce((count, { matches }) => count + matches.length, 0);
+}
+
+function matchCount(t: Translate, tasks: number, tallies: number): string {
+  if (tallies === 0) {
+    return t("taskWords.taskCount", { count: tasks });
+  }
+  if (tasks === 0) {
+    return t("tallyWords.taskCount", { count: tallies });
+  }
+  return t("grimoiresPage.tasksAndTallies", { tasks, tallies });
 }
 
 function GrimoireSearchResults({
@@ -34,6 +45,7 @@ function GrimoireSearchResults({
   readonly query: string;
   readonly found: GrimoireSearch;
 }): JSX.Element {
+  const t = useTranslations();
   const { grimoires, passages } = found;
   const grimoiresHeadingId = useId();
   const passagesHeadingId = useId();
@@ -41,17 +53,19 @@ function GrimoireSearchResults({
     passages.filter(({ passage }) => passage.type === "tally"),
   );
   return (
-    <Stack as="section" aria-label={GRIMOIRES_PAGE_COPY.results} gap={4}>
+    <Stack as="section" aria-label={t("grimoiresPage.results")} gap={4}>
       {grimoires.length > 0 && (
         <FolioSection aria-labelledby={grimoiresHeadingId}>
           <SectionHead
             id={grimoiresHeadingId}
-            title={GRIMOIRES_PAGE_COPY.grimoires}
-            detail={GRIMOIRES_PAGE_COPY.grimoireCount(grimoires.length)}
+            title={t("grimoiresPage.grimoires")}
+            detail={t("grimoiresPage.grimoireCount", {
+              count: grimoires.length,
+            })}
           />
           <Card as="div">
             <CardBody>
-              <ul aria-label={GRIMOIRES_PAGE_COPY.grimoires}>
+              <ul aria-label={t("grimoiresPage.grimoires")}>
                 {grimoires.map(({ grimoire, resting }) => (
                   <FinderRow key={grimoire.id}>
                     <GrimoireSeal grimoire={grimoire} />
@@ -72,12 +86,13 @@ function GrimoireSearchResults({
         <FolioSection aria-labelledby={passagesHeadingId}>
           <SectionHead
             id={passagesHeadingId}
-            title={GRIMOIRES_PAGE_COPY.passageMatches}
+            title={t("grimoiresPage.passageMatches")}
             detail={
               <>
-                {GRIMOIRES_PAGE_COPY.passageCount(passages.length)}
-                {GRIMOIRES_PAGE_COPY.separator}
-                {GRIMOIRES_PAGE_COPY.matchCount(
+                {t("grimoiresPage.passageCount", { count: passages.length })}
+                {t("grimoiresPage.separator")}
+                {matchCount(
+                  t,
                   countMatches(passages) - tallyMatches,
                   tallyMatches,
                 )}

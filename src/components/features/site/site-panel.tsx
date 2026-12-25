@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { useTranslations } from "next-intl";
 import {
   type JSX,
   type MouseEvent,
@@ -14,8 +15,6 @@ import { PanelRule } from "@/components/base/panel-section.tsx";
 import { slideFromNow } from "@/components/base/panel-slide.ts";
 import { SidePanel } from "@/components/base/side-panel.tsx";
 import { CREDITS_PATH } from "@/constants/shared/routes.ts";
-import { CREDITS_COPY } from "@/copy/features/site/credits.ts";
-import { SITE_PANEL_COPY } from "@/copy/shared/site.ts";
 import { usePanelLocation } from "@/hooks/shared/use-panel-location.ts";
 import { useIsWideScreen } from "@/hooks/shared/use-wide-screen.ts";
 
@@ -67,6 +66,7 @@ function PanelLink({
 const DIALOG_IN_FRONT = "[data-surface=dialog][data-open]";
 
 function SitePanel({ links }: { readonly links: ReactNode }): JSX.Element {
+  const t = useTranslations();
   const location = usePanelLocation();
   const dialogRef = useRef<HTMLDialogElement>(null);
   const wide = useIsWideScreen();
@@ -134,13 +134,13 @@ function SitePanel({ links }: { readonly links: ReactNode }): JSX.Element {
       wide={wide}
       onOpenChange={changeOpen}
       labels={{
-        expand: SITE_PANEL_COPY.title,
-        collapse: SITE_PANEL_COPY.close,
+        expand: t("sitePanel.title"),
+        collapse: t("sitePanel.close"),
       }}
     >
       {links}
       <PanelRule />
-      <PanelLink href={CREDITS_PATH}>{CREDITS_COPY.heading}</PanelLink>
+      <PanelLink href={CREDITS_PATH}>{t("credits.heading")}</PanelLink>
     </SidePanel>
   );
 }

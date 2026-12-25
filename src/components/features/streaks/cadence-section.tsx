@@ -1,3 +1,4 @@
+import { useTranslations } from "next-intl";
 import type { JSX } from "react";
 import { mergeClasses } from "@/components/base/merge-classes.ts";
 import { TextLink } from "@/components/base/typography.tsx";
@@ -5,9 +6,6 @@ import type { Mark } from "@/components/features/streaks/mark.ts";
 import { PeriodHeading } from "@/components/features/streaks/period-heading.tsx";
 import { StreakSquare } from "@/components/features/streaks/streak-square.tsx";
 import { STREAK_TABLE_PERIODS } from "@/constants/features/streaks/streaks.ts";
-import { HOME_COPY } from "@/copy/features/home/home.ts";
-import { CADENCE_COPY } from "@/copy/features/streaks/cadence.ts";
-import { formatCount } from "@/copy/shared/count.ts";
 import type { StreakGrimoire } from "@/domain/features/streaks/streak-grimoire.ts";
 import type { Cadence, MarkRow } from "@/domain/features/streaks/streaks.ts";
 import type { LocalDate } from "@/domain/shared/local-date.ts";
@@ -18,6 +16,7 @@ import {
   streakLengths,
 } from "@/rules/features/streaks/streaks.ts";
 import { grimoirePath } from "@/util/features/grimoires/grimoire-path.ts";
+import { formatCount } from "@/util/shared/count.ts";
 
 const ROW =
   "grid grid-cols-streak items-center @max-streak-table:grid-cols-streak-compact";
@@ -56,6 +55,7 @@ function RecurringTaskRow({
   readonly dates: readonly LocalDate[];
   readonly onMark: (change: Mark) => void;
 }): JSX.Element {
+  const t = useTranslations();
   const { grimoire, streak } = row;
   return (
     <tr
@@ -93,7 +93,7 @@ function RecurringTaskRow({
       <td className="text-end tabular-nums @max-streak-table:col-start-8 @max-streak-table:row-span-2 @max-streak-table:row-start-1">
         <strong>{formatCount(streak)}</strong>
         <span className="block text-xs text-muted">
-          {HOME_COPY.streakUnit(streak, cadence)}
+          {t(`cadence.${cadence}.streakUnit`, { count: streak })}
         </span>
       </td>
     </tr>
@@ -111,6 +111,7 @@ function CadenceSection({
   readonly today: LocalDate | undefined;
   readonly onMark: (change: Mark) => void;
 }): JSX.Element | null {
+  const t = useTranslations();
   const dates = sharedPeriods(
     grimoires.map(({ history }) => history.today),
     cadence,
@@ -120,10 +121,9 @@ function CadenceSection({
   if (rows.length === 0) {
     return null;
   }
-  const { heading, label, starts } = CADENCE_COPY.words(cadence);
   return (
     <table
-      aria-label={heading}
+      aria-label={t(`cadence.${cadence}.heading`)}
       className="flex w-full flex-col border-t border-line pt-1 first:border-t-0 first:pt-0"
     >
       <thead className="flex flex-col">
@@ -132,8 +132,12 @@ function CadenceSection({
             className="flex flex-col py-1 text-start @max-streak-table:col-span-full @max-streak-table:flex-row @max-streak-table:items-baseline @max-streak-table:gap-x-2 @max-streak-table:pb-0"
             scope="col"
           >
-            <span className="font-semibold">{label}</span>
-            <span className="text-xs font-normal text-muted">{starts}</span>
+            <span className="font-semibold">
+              {t(`cadence.${cadence}.label`)}
+            </span>
+            <span className="text-xs font-normal text-muted">
+              {t(`cadence.${cadence}.starts`)}
+            </span>
           </th>
           {dates.map((date) => (
             <PeriodHeading
@@ -144,7 +148,7 @@ function CadenceSection({
             />
           ))}
           <th className="self-end py-1 text-end text-xs text-muted" scope="col">
-            {HOME_COPY.streakColumn}
+            {t("home.streakColumn")}
           </th>
         </tr>
       </thead>

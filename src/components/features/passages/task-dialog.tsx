@@ -1,6 +1,8 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import type { JSX } from "react";
+import { changeStatus } from "@/components/features/passages/change-status.ts";
 import type {
   Refuse,
   TaskDraft,
@@ -10,16 +12,11 @@ import {
   validateNewText,
 } from "@/components/features/passages/task-editor.ts";
 import { TaskFormDialog } from "@/components/features/passages/task-form-dialog.tsx";
-import { GRIMOIRE_OVERVIEW_COPY } from "@/copy/features/grimoires/grimoire-overview.ts";
-import { PASSAGES_COPY } from "@/copy/features/passages/passages.ts";
-import { TASK_EDIT_COPY } from "@/copy/features/passages/task-edit.ts";
 import type { Passage } from "@/domain/features/passages/passage.ts";
 import type { Task, TaskChange } from "@/domain/features/passages/task.ts";
 import type { Cadence } from "@/domain/features/streaks/streaks.ts";
 import type { PassageChanges } from "@/hooks/features/passages/use-passage-changes.ts";
-
-const ADD_COPY: typeof GRIMOIRE_OVERVIEW_COPY.adder =
-  GRIMOIRE_OVERVIEW_COPY.adder;
+import { itemWords } from "@/util/features/passages/item-words.ts";
 
 function TaskDialog({
   task,
@@ -36,25 +33,26 @@ function TaskDialog({
   readonly finalFocus: () => boolean;
   readonly onClosed: () => void;
 }): JSX.Element {
+  const t = useTranslations();
   const { id, type } = passage;
-  const words = PASSAGES_COPY.wordsOf(type);
-  let title = GRIMOIRE_OVERVIEW_COPY.addTo(passage);
+  const words = itemWords(type);
+  let title: string = t(`${words}.addTo`, { passage: passage.name });
   let initial = "";
-  let submitLabel: string = ADD_COPY.add;
-  let busyLabel: string = ADD_COPY.adding;
+  let submitLabel: string = t("grimoireOverview.adder.add");
+  let busyLabel: string = t("grimoireOverview.adder.adding");
   let initialCadence: Cadence | undefined;
   if (task !== undefined) {
-    title = words.editTask;
-    submitLabel = PASSAGES_COPY.saveEdit;
+    title = t(`${words}.editTask`);
+    submitLabel = t("passages.saveEdit");
     initial = task.text;
-    busyLabel = TASK_EDIT_COPY.saving;
+    busyLabel = t("taskEdit.saving");
     if (type === "task" && task.recurring) {
       initialCadence = task.cadence;
     }
   }
 
   function validate(text: string): ReturnType<ValidateText> {
-    return validateNewText(contents, text, initial);
+    return validateNewText(t, contents, text, initial);
   }
   function changeOf({ text, cadence }: TaskDraft): TaskChange | undefined {
     if (task === undefined) {
@@ -78,11 +76,11 @@ function TaskDialog({
   return (
     <TaskFormDialog
       title={title}
-      closeLabel={PASSAGES_COPY.close}
+      closeLabel={t("passages.close")}
       initiallyOpen={true}
       finalFocus={finalFocus}
       onClosed={onClosed}
-      label={words.task}
+      label={t(`${words}.task`)}
       initial={initial}
       validate={validate}
       onSave={(draft: TaskDraft, refuse: Refuse): Promise<boolean> => {
@@ -91,13 +89,13 @@ function TaskDialog({
           return Promise.resolve(true);
         }
         return onSave(id, change, {
-          status: PASSAGES_COPY.changed(change, type),
+          status: changeStatus(t, change, type),
           formProblem: refuse,
         });
       }}
       defaultCadence={initialCadence}
       offerCadence={type === "task"}
-      cancelLabel={PASSAGES_COPY.cancel}
+      cancelLabel={t("passages.cancel")}
       submitLabel={submitLabel}
       busyLabel={busyLabel}
     />

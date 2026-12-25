@@ -10,10 +10,10 @@ import {
 } from "#tests/runners/vitest/shared/id-test-kit.ts";
 import { savedWithHistory } from "#tests/runners/vitest/shared/saved-passage-change-test-kit.ts";
 import { samplePassage, sampleTask } from "#tests/shared/passage-test-kit.ts";
+import { t } from "#tests/shared/site-text.ts";
 import { named } from "#tests/shared/stable/named.ts";
 import { changeTaskAction } from "@/actions/features/passages/task-actions.ts";
 import { EditablePassage } from "@/components/features/passages/editable-passage.tsx";
-import { PASSAGES_COPY } from "@/copy/features/passages/passages.ts";
 import type { Task } from "@/domain/features/passages/task.ts";
 
 const GRIMOIRE_ID = sampleGrimoireId();
@@ -53,7 +53,7 @@ function shownPassage(contents: readonly Task[]): JSX.Element {
 }
 
 function addBox(): Locator {
-  return page.getByRole(...named("textbox", PASSAGES_COPY.addTask));
+  return page.getByRole(...named("textbox", t("taskWords.addTask")));
 }
 
 function row(text: string): Locator {
@@ -65,7 +65,9 @@ function checkbox(text: string): Locator {
 }
 
 function actionsButton(text: string): Locator {
-  return row(text).getByRole(...named("button", PASSAGES_COPY.actions(text)));
+  return row(text).getByRole(
+    ...named("button", t("passages.actions", { text })),
+  );
 }
 
 function toggled(contents: readonly Task[], text: string): readonly Task[] {
@@ -78,7 +80,7 @@ async function removeFromMenu(text: string): Promise<void> {
   actionsButton(text).element().focus();
   await userEvent.keyboard("{Enter}");
   const remove = await page
-    .getByRole(...named("menuitem", PASSAGES_COPY.removeTask))
+    .getByRole(...named("menuitem", t("taskWords.removeTask")))
     .findElement();
   remove.focus();
   await userEvent.keyboard("{Enter}");
@@ -141,7 +143,7 @@ describe("focus after a task leaves its group", () => {
     check.answer({ kind: "problem" });
 
     await expect
-      .element(page.getByText(PASSAGES_COPY.changeFailed))
+      .element(page.getByText(t("passages.changeFailed")))
       .toBeVisible();
     await expect.element(checkbox(PASSPORT)).toHaveFocus();
   });
@@ -212,7 +214,7 @@ describe("focus after a task leaves its group", () => {
     remove.answer({ kind: "problem" });
 
     await expect
-      .element(page.getByText(PASSAGES_COPY.changeFailed))
+      .element(page.getByText(t("passages.changeFailed")))
       .toBeVisible();
     await expect.element(actionsButton(PASSPORT)).toHaveFocus();
   });

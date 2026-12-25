@@ -1,12 +1,12 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import { type JSX, type MouseEvent, type ReactNode, useRef } from "react";
 import { reportAsyncEventFailure } from "@/components/base/async-event.ts";
 import { Button } from "@/components/base/button.tsx";
 import { SectionLabel } from "@/components/base/section-label.tsx";
 import { Stack } from "@/components/base/stack.tsx";
 import { TextLink } from "@/components/base/typography.tsx";
-import { PENDING_COPY } from "@/copy/features/grimoires/grimoire-members.ts";
 import type {
   AnswerInvitation,
   PendingGrimoire,
@@ -14,6 +14,7 @@ import type {
 import { useNextFocus } from "@/hooks/shared/use-next-focus.ts";
 import { useNotification } from "@/hooks/shared/use-notification.ts";
 import { useRequest } from "@/hooks/shared/use-request.ts";
+import type { Translate } from "@/i18n/translate.ts";
 import { grimoirePath } from "@/util/features/grimoires/grimoire-path.ts";
 
 type InvitationReply = "accept" | "decline";
@@ -32,6 +33,7 @@ function PendingRow({
   readonly busy: boolean;
   readonly onAnswer: OnAnswer;
 }): JSX.Element {
+  const t = useTranslations();
   function accept(event: MouseEvent<HTMLButtonElement>): void {
     onAnswer(grimoire, "accept", event.currentTarget);
   }
@@ -40,26 +42,26 @@ function PendingRow({
   }
   return (
     <li className="flex flex-wrap items-center gap-x-3 gap-y-2 rounded-control border border-s-3 border-line border-s-rubric bg-field px-3 py-2 text-sm">
-      <SectionLabel>{PENDING_COPY.notice}</SectionLabel>
+      <SectionLabel>{t("invitations.notice")}</SectionLabel>
       <span className="min-w-0 grow basis-48 wrap-anywhere">
-        {PENDING_COPY.invitedBy(grimoire.invitedBy)}{" "}
+        {t("invitations.invitedBy", { name: grimoire.invitedBy })}{" "}
         <strong>{grimoire.name}</strong>
       </span>
       <span className="flex flex-wrap gap-2">
         <Button
-          aria-label={PENDING_COPY.acceptLabel(grimoire.name)}
+          aria-label={t("invitations.acceptLabel", { name: grimoire.name })}
           busy={busy}
           onClick={accept}
         >
-          {PENDING_COPY.accept}
+          {t("invitations.accept")}
         </Button>
         <Button
-          aria-label={PENDING_COPY.declineLabel(grimoire.name)}
+          aria-label={t("invitations.declineLabel", { name: grimoire.name })}
           busy={busy}
           onClick={decline}
           variant="secondary"
         >
-          {PENDING_COPY.decline}
+          {t("invitations.decline")}
         </Button>
       </span>
     </li>
@@ -67,17 +69,18 @@ function PendingRow({
 }
 
 function answered(
+  t: Translate,
   grimoire: PendingGrimoire,
   reply: InvitationReply,
 ): ReactNode {
   if (reply !== "accept") {
-    return PENDING_COPY.declined(grimoire.name);
+    return t("invitations.declined", { name: grimoire.name });
   }
   return (
     <>
-      {PENDING_COPY.accepted(grimoire.name)}{" "}
+      {t("invitations.accepted", { name: grimoire.name })}{" "}
       <TextLink href={grimoirePath(grimoire.grimoireId)}>
-        {PENDING_COPY.open}
+        {t("invitations.open")}
       </TextLink>
     </>
   );
@@ -90,7 +93,8 @@ function PendingGrimoires({
   readonly grimoires: readonly PendingGrimoire[];
   readonly answerAction: AnswerInvitation;
 }): JSX.Element {
-  const { busy, request } = useRequest(PENDING_COPY.unanswered);
+  const t = useTranslations();
+  const { busy, request } = useRequest(t("invitations.unanswered"));
   const notify = useNotification();
   const focusNext = useNextFocus(!busy);
   const headingRef = useRef<HTMLParagraphElement>(null);
@@ -105,7 +109,7 @@ function PendingGrimoires({
         }),
       ).then((isSaved) => {
         if (isSaved) {
-          notify(answered(grimoire, reply));
+          notify(answered(t, grimoire, reply));
         }
       }),
     );
@@ -113,10 +117,10 @@ function PendingGrimoires({
   return (
     <Stack gap={2}>
       <p className="sr-only" ref={headingRef} tabIndex={-1}>
-        {PENDING_COPY.label}
+        {t("invitations.label")}
       </p>
       {grimoires.length > 0 && (
-        <Stack as="ul" aria-label={PENDING_COPY.label} gap={2}>
+        <Stack as="ul" aria-label={t("invitations.label")} gap={2}>
           {grimoires.map((grimoire) => (
             <PendingRow
               busy={busy}

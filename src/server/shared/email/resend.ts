@@ -93,7 +93,7 @@ async function sendWithResend(
   apiKey: string,
   fetchFn: typeof fetch,
 ): Promise<void> {
-  const from = emailSender();
+  const from = emailSender(message.senderName);
   let response: Response;
   try {
     response = await fetchFn(RESEND_EMAILS_URL, {

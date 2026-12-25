@@ -1,10 +1,13 @@
 import type { Metadata } from "next";
-import { SITE_COPY } from "@/copy/shared/site.ts";
+import { getTranslations } from "next-intl/server";
 
-const SITE_METADATA: Metadata = {
-  title: SITE_COPY.name,
-  description: SITE_COPY.tagline,
-  applicationName: SITE_COPY.name,
-};
+async function siteMetadata(): Promise<Metadata> {
+  const t = await getTranslations();
+  return {
+    title: t("site.name"),
+    description: t("site.tagline"),
+    applicationName: t("site.name"),
+  };
+}
 
-export { SITE_METADATA };
+export { siteMetadata };

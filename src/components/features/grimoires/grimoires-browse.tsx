@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import { type JSX, useId, useState } from "react";
 import {
   changeGrimoirePinAction,
@@ -20,7 +21,6 @@ import { NewGrimoire } from "@/components/features/grimoires/new-grimoire.tsx";
 import { PinnedGrimoireCard } from "@/components/features/grimoires/pinned-grimoire-card.tsx";
 import { PinTable } from "@/components/features/pins/pin-table.tsx";
 import { PinnedSection } from "@/components/features/pins/pinned-section.tsx";
-import { GRIMOIRES_PAGE_COPY } from "@/copy/features/grimoires/grimoires-page.ts";
 import type { GrimoireListEntry } from "@/domain/features/grimoires/grimoire-list.ts";
 import type { GrimoirePin } from "@/domain/features/grimoires/grimoire-pin.ts";
 import type { PassageId } from "@/domain/features/passages/passage.ts";
@@ -67,6 +67,7 @@ function GrimoiresBrowse({
   readonly savedPins: readonly GrimoirePin[];
   readonly folios: readonly GrimoireFolio[];
 }): JSX.Element {
+  const t = useTranslations();
   const { pins, save, pin, move } = usePinSaver<
     GrimoireId,
     GrimoirePin,
@@ -76,7 +77,7 @@ function GrimoiresBrowse({
     reduce: withGrimoiresChange,
     write: changeGrimoirePinAction,
     place: "grimoires-table",
-    failed: GRIMOIRES_PAGE_COPY.failed,
+    failed: t("grimoiresPage.failed"),
   });
   const [showDeleted, setShowDeleted] = useState<boolean>(false);
   const tableHeadingId = useId();
@@ -108,15 +109,18 @@ function GrimoiresBrowse({
   const emptyText: string | undefined = listed.some(
     ({ grimoire }) => grimoire.status === "active",
   )
-    ? GRIMOIRES_PAGE_COPY.emptyPins
+    ? t("grimoiresPage.emptyPins", {
+        button: t("grimoireOverview.pinAction"),
+        list: t("grimoiresPage.all"),
+      })
     : undefined;
   const deletedLabel: string = showDeleted
-    ? GRIMOIRES_PAGE_COPY.hideDeleted
-    : GRIMOIRES_PAGE_COPY.showDeleted;
+    ? t("grimoiresPage.hideDeleted")
+    : t("grimoiresPage.showDeleted");
   return (
     <>
       <PinnedSection
-        title={GRIMOIRES_PAGE_COPY.pinned}
+        title={t("grimoiresPage.pinned")}
         empty={emptyText}
         onMove={move}
         tiles={pinRows(pins).flatMap((row) =>
@@ -151,8 +155,12 @@ function GrimoiresBrowse({
         )}
       />
       <FolioSection aria-labelledby={tableHeadingId}>
-        <SectionHead id={tableHeadingId} title={GRIMOIRES_PAGE_COPY.all} />
-        {listed.length === 0 && <Notice>{GRIMOIRES_PAGE_COPY.none}</Notice>}
+        <SectionHead id={tableHeadingId} title={t("grimoiresPage.all")} />
+        {listed.length === 0 && (
+          <Notice>
+            {t("grimoiresPage.none", { button: t("newGrimoire.open") })}
+          </Notice>
+        )}
         {listed.length > 0 && (
           <PinTable
             labelledBy={tableHeadingId}
@@ -168,11 +176,11 @@ function GrimoiresBrowse({
                 glyph: <GrimoireSeal grimoire={grimoire} resting={resting} />,
                 href: grimoirePath(grimoire.id),
                 marks: <GrimoireMarks grimoire={grimoire} resting={resting} />,
-                shows: GRIMOIRES_PAGE_COPY.contents(
-                  passageCount,
-                  openTasks,
+                shows: t("grimoiresPage.contents", {
+                  passages: passageCount,
+                  tasks: openTasks,
                   activity,
-                ),
+                }),
                 pinnable: grimoire.status === "active",
               };
             })}

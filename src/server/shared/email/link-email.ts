@@ -32,6 +32,7 @@ interface LinkEmail {
 function linkEmail(email: LinkEmail): EmailMessage {
   const { before, after, url, linkText, signOff, signature } = email;
   return {
+    senderName: signature,
     to: email.to,
     subject: email.subject.replaceAll(SUBJECT_CONTROL_RUN, " ").trim(),
     text: [...before, url, ...after, `${signOff}\n${signature}\n`].join("\n\n"),

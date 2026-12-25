@@ -1,9 +1,10 @@
 import { vi } from "vitest";
 import { type Locator, page } from "vitest/browser";
-import { render } from "vitest-browser-react";
 import { renderInSite } from "#tests/runners/vitest/browser/shared/render-in-site-test-kit.tsx";
+import { render } from "#tests/runners/vitest/browser/shared/render-with-text-test-kit.tsx";
 import { boxOfNow } from "#tests/runners/vitest/browser/shared/stable/browser.ts";
 import { sampleUserId } from "#tests/runners/vitest/shared/id-test-kit.ts";
+import { t } from "#tests/shared/site-text.ts";
 import { named } from "#tests/shared/stable/named.ts";
 import {
   PageHeader,
@@ -14,7 +15,6 @@ import { TrailBand } from "@/components/features/site/trail-band.tsx";
 import { PanelTimer } from "@/components/features/timer/panel-timer.tsx";
 import { TimerDisplay } from "@/components/features/timer/timer-display.tsx";
 import { MS_PER_MINUTE } from "@/constants/shared/time.ts";
-import { TIMER_COPY } from "@/copy/features/timer/timer.ts";
 import type {
   TimerDurations,
   TimerSchedule,
@@ -78,7 +78,7 @@ async function renderTimer(
       <PageHeader
         panel={<SitePanel links={<SiteLinks signedIn={false} />} />}
         showTimerPanel={false}
-        trail={<TrailBand items={[{ label: TIMER_COPY.heading }]} />}
+        trail={<TrailBand items={[{ label: t("timer.heading") }]} />}
       />
       <TimerDisplay schedule={schedule} />
     </>,
@@ -95,11 +95,11 @@ function phaseHeading(name: string): Locator {
 }
 
 function countdown(): Locator {
-  return page.getByRole(...named("timer", TIMER_COPY.remainingLabel));
+  return page.getByRole(...named("timer", t("timer.remainingLabel")));
 }
 
 function timerStage(): Element {
-  return page.getByRole(...named("region", TIMER_COPY.displayLabel)).element();
+  return page.getByRole(...named("region", t("timer.displayLabel"))).element();
 }
 
 function isDrawn(element: Element): boolean {

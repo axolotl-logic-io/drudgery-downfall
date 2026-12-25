@@ -1,11 +1,11 @@
 import type { JSX } from "react";
 import type { PartialStoryFn } from "storybook/internal/csf";
 import preview from "#.storybook/preview.tsx";
+import { t } from "#tests/shared/site-text.ts";
 import {
   PassageEmpty,
   PassageSection,
 } from "@/components/features/passages/passage-heading.tsx";
-import { PASSAGE_PAGE_COPY } from "@/copy/features/passages/passage-page.ts";
 
 const meta = preview.meta({
   component: PassageSection,
@@ -32,5 +32,12 @@ const meta = preview.meta({
 export const Section = meta.story({});
 
 export const Empty = meta.story({
-  render: () => <PassageEmpty>{PASSAGE_PAGE_COPY.empty("task")}</PassageEmpty>,
+  render: () => (
+    <PassageEmpty>
+      {t("taskWords.empty", {
+        field: t("taskWords.addTask"),
+        button: t("passagePage.add"),
+      })}
+    </PassageEmpty>
+  ),
 });

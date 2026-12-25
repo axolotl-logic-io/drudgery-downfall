@@ -1,13 +1,11 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import { type JSX, useOptimistic } from "react";
 import { changeSnoozesAction } from "@/actions/features/inbox/snooze-actions.ts";
 import { markTaskPeriodAction } from "@/actions/features/streaks/streak-actions.ts";
 import { reportAsyncEventFailure } from "@/components/base/async-event.ts";
 import { Inbox } from "@/components/features/inbox/inbox.tsx";
-import { HOME_COPY } from "@/copy/features/home/home.ts";
-import { INBOX_COPY } from "@/copy/features/inbox/inbox.ts";
-import { PASSAGES_COPY } from "@/copy/features/passages/passages.ts";
 import type {
   InboxTask,
   SnoozeChange,
@@ -27,23 +25,24 @@ function HomeInbox({
 }: {
   readonly tasks: readonly InboxTask[];
 }): JSX.Element {
+  const t = useTranslations();
   const [shown, showChange] = useOptimistic(tasks, withInboxChange);
   const notify = useNotification();
   const reportPlainly = useGrimoireActionNotification();
   const { start: mark } = useGrimoireAction(
     markTaskPeriodAction,
-    HOME_COPY.markFailed,
+    t("home.markFailed"),
   );
   const { run: changeTask, report } = usePassageChangeAction();
   const { start, run } = useGrimoireAction(
     changeSnoozesAction,
-    INBOX_COPY.failed,
+    t("inbox.failed"),
   );
 
   function checkOff(task: InboxTask): void {
     const address = { grimoireId: task.grimoire.id, number: task.number };
     const outcome = {
-      savedStatus: PASSAGES_COPY.checkedOff,
+      savedStatus: t("passages.checkedOff"),
       show: (): void => {
         showChange({ kind: "check-off", ...address });
       },
@@ -81,12 +80,12 @@ function HomeInbox({
           notify(problem, { error: true });
           return;
         }
-        notify(INBOX_COPY.snoozed(text), {
+        notify(t("inbox.snoozed", { text }), {
           action: {
-            label: PASSAGES_COPY.undo,
+            label: t("passages.undo"),
             run: (): Promise<boolean> =>
               run(undo, {
-                savedStatus: INBOX_COPY.unsnoozed(text),
+                savedStatus: t("inbox.unsnoozed", { text }),
                 show: () => {
                   showChange(undo);
                 },
@@ -102,7 +101,7 @@ function HomeInbox({
   function unsnoozeAll(): void {
     const change: SnoozeChange = { kind: "unsnooze-all" };
     start(change, {
-      savedStatus: INBOX_COPY.unsnoozedAll,
+      savedStatus: t("inbox.unsnoozedAll"),
       show: () => {
         showChange(change);
       },

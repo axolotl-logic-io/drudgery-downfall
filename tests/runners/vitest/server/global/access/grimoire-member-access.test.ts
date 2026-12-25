@@ -4,6 +4,7 @@ import { formOf } from "#tests/runners/vitest/server/shared/form-test-kit.ts";
 import { listGrimoires } from "#tests/runners/vitest/server/shared/grimoire-list-test-kit.ts";
 import { readStreakGrimoires } from "#tests/runners/vitest/server/shared/home-reads-test-kit.ts";
 import { signIn } from "#tests/runners/vitest/server/shared/session-test-kit.ts";
+import { t } from "#tests/shared/site-text.ts";
 import { daysFromNow } from "#tests/shared/test-database/days-from-now-test-kit.ts";
 import {
   readGrimoirePassage,
@@ -23,11 +24,6 @@ import {
   incrementTallyAction,
   setTallyDayAction,
 } from "@/actions/features/tallies/tally-actions.ts";
-import { HOME_COPY } from "@/copy/features/home/home.ts";
-import { INBOX_COPY } from "@/copy/features/inbox/inbox.ts";
-import { PASSAGES_COPY } from "@/copy/features/passages/passages.ts";
-import { QUICK_ADD_COPY } from "@/copy/features/quick-add/quick-add.ts";
-import { TALLIES_COPY } from "@/copy/features/tallies/tallies.ts";
 import type { TaskChange } from "@/domain/features/passages/task.ts";
 import { getGrimoire } from "@/server/features/grimoires/grimoire-reads.ts";
 import { localDate } from "@/util/shared/local-date.ts";
@@ -102,7 +98,7 @@ describe("access to a shared grimoire", () => {
         }),
       ).resolves.toStrictEqual({
         kind: "problem",
-        text: HOME_COPY.markUnavailable,
+        text: t("home.markUnavailable"),
       });
       await expect(
         changeSnoozesAction({
@@ -113,12 +109,12 @@ describe("access to a shared grimoire", () => {
         }),
       ).resolves.toStrictEqual({
         kind: "problem",
-        text: INBOX_COPY.unavailable,
+        text: t("inbox.unavailable"),
       });
 
       const tallyMissing = {
         kind: "problem",
-        text: TALLIES_COPY.problems.missing,
+        text: t("tallies.problems.missing"),
       };
 
       await expect(
@@ -165,7 +161,7 @@ describe("access to a shared grimoire", () => {
       ).resolves.toStrictEqual(
         changes.map(() => ({
           kind: "problem",
-          text: PASSAGES_COPY.changeProblems.missing,
+          text: t("passages.changeProblems.missing"),
         })),
       );
 
@@ -175,8 +171,8 @@ describe("access to a shared grimoire", () => {
           savePassageAction(passageForm(shared, tasksPassage.id)),
         ]),
       ).resolves.toMatchObject([
-        { error: PASSAGES_COPY.unavailable },
-        { error: PASSAGES_COPY.unavailable },
+        { error: t("passages.unavailable") },
+        { error: t("passages.unavailable") },
       ]);
       await expect(
         saveQuickAddAction({
@@ -186,7 +182,7 @@ describe("access to a shared grimoire", () => {
         }),
       ).resolves.toStrictEqual({
         kind: "problem",
-        text: QUICK_ADD_COPY.passageUnavailable,
+        text: t("quickAdd.passageUnavailable"),
       });
 
       await expect(ownerView(shared)).resolves.toStrictEqual(before);

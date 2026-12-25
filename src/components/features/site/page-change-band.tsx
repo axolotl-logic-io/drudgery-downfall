@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import {
   type JSX,
   type ReactNode,
@@ -9,7 +10,6 @@ import {
   useRef,
   useSyncExternalStore,
 } from "react";
-import { SITE_COPY } from "@/copy/shared/site.ts";
 import { useSettling } from "@/hooks/shared/use-hydrated.ts";
 import { subscribeToPageChanges } from "@/instrumentation-client.ts";
 
@@ -40,6 +40,7 @@ function PageChangeBand({
 }: {
   readonly children: ReactNode;
 }): JSX.Element {
+  const t = useTranslations();
   const bandRef = useRef<HTMLElement>(null);
   const settling = useSettling();
 
@@ -85,7 +86,7 @@ function PageChangeBand({
     <>
       <section
         aria-busy={changingPage || undefined}
-        aria-label={SITE_COPY.breadcrumbs}
+        aria-label={t("site.breadcrumbs")}
         className="peer/band relative flex min-h-(--trail-band-min-height) min-w-0 items-center border-b border-line bg-(image:--trail-decoration) bg-trail-surface py-(--trail-band-padding) text-foreground trail-end has-[:is(button[data-side=right],.timer-panel)]:trail-end-tab lg:has-[.timer-panel[open]]:trail-end-timer-dock lg:has-[:is(button[data-side=right][aria-expanded=true])]:trail-end-dock"
         data-trail-band=""
         data-loading={animating}
@@ -99,7 +100,7 @@ function PageChangeBand({
         role="status"
       >
         <span className="sr-only">
-          {changingPage === true && SITE_COPY.loading}
+          {changingPage === true && t("site.loading")}
         </span>
       </div>
     </>

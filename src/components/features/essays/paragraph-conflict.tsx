@@ -1,11 +1,11 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import { type JSX, useEffect, useRef } from "react";
 import { Button } from "@/components/base/button.tsx";
 import { Alert } from "@/components/base/form-message.tsx";
 import { LocalTime } from "@/components/base/local-time.tsx";
 import { Heading } from "@/components/base/typography.tsx";
-import { ESSAY_COPY as COPY } from "@/copy/features/essays/essay.ts";
 import type { ParagraphConflict } from "@/domain/features/essays/paragraph.ts";
 import { paragraphText } from "@/util/features/essays/paragraph.ts";
 
@@ -20,6 +20,7 @@ function ParagraphConflictPanel({
   readonly onOverwrite: () => void;
   readonly onAcceptSaved: () => void;
 }): JSX.Element {
+  const t = useTranslations();
   const headingRef = useRef<HTMLHeadingElement>(null);
   useEffect(() => {
     const active = document.activeElement;
@@ -29,24 +30,24 @@ function ParagraphConflictPanel({
   }, []);
   return (
     <aside className="grid min-w-0 content-start gap-2 rounded-control border border-line bg-background p-3 wrap-anywhere">
-      <Alert>{COPY.conflict}</Alert>
+      <Alert>{t("essay.conflict")}</Alert>
       <Heading as="h3" ref={headingRef} tabIndex={-1}>
-        {COPY.savedText}
+        {t("essay.savedText")}
       </Heading>
       <p className="text-sm text-muted">
-        {`${COPY.savedBy(conflict.savedBy ?? COPY.unknownWriter)} · `}
+        {`${t("essay.savedBy", { writer: conflict.savedBy ?? t("essay.unknownWriter") })} · `}
         <LocalTime dateTime={conflict.savedAt} detail="minute" />
       </p>
       <p className="font-heading text-lg whitespace-pre-wrap">
-        {conflict.latest === undefined && COPY.paragraphRemoved}
+        {conflict.latest === undefined && t("essay.paragraphRemoved")}
         {conflict.latest !== undefined && paragraphText(conflict.latest)}
       </p>
       <div className="flex flex-wrap gap-2">
         <Button busy={busy} onClick={onOverwrite}>
-          {COPY.saveAnyway}
+          {t("essay.saveAnyway")}
         </Button>
         <Button variant="secondary" disabled={busy} onClick={onAcceptSaved}>
-          {COPY.acceptNewerText}
+          {t("essay.acceptNewerText")}
         </Button>
       </div>
     </aside>

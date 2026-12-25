@@ -2,7 +2,7 @@ import { type JSX, type ReactNode, useId } from "react";
 import { FolioDivider } from "@/components/base/folio-divider.tsx";
 import { EmptyText } from "@/components/base/form-message.tsx";
 import { Heading } from "@/components/base/typography.tsx";
-import { formatCount } from "@/copy/shared/count.ts";
+import { formatCount } from "@/util/shared/count.ts";
 
 const COUNT_SEPARATOR = "·";
 

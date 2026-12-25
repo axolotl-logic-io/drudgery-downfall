@@ -5,14 +5,14 @@ import {
   INTRO_PARAGRAPH,
   NEXT_PARAGRAPH,
 } from "#storybook/shared/essays.ts";
+import { t } from "#tests/shared/site-text.ts";
 import { ContextParagraph } from "@/components/features/essays/paragraph-context.tsx";
-import { ESSAY_COPY } from "@/copy/features/essays/essay.ts";
 
 const meta = preview.meta({
   component: ContextParagraph,
   args: {
     paragraph: NEXT_PARAGRAPH,
-    position: ESSAY_COPY.contextModes.after,
+    position: t("essay.contextModes.after"),
     busy: false,
     onOpen: fn(),
   },
@@ -27,7 +27,7 @@ export const NoSection = meta.story({
 export const WithCitation = meta.story({
   args: {
     paragraph: CURRENT_PARAGRAPH,
-    position: ESSAY_COPY.contextModes.before,
+    position: t("essay.contextModes.before"),
   },
 });
 

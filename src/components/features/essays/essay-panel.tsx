@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import { type JSX, type ReactNode, use, useRef, useState } from "react";
 import { SidePanel } from "@/components/base/side-panel.tsx";
 import { Stack } from "@/components/base/stack.tsx";
@@ -9,7 +10,6 @@ import { EssayPanelTimeLeft } from "@/components/features/essays/essay-panel-tim
 import { EssayTools } from "@/components/features/essays/essay-tools.tsx";
 import { HeaderPanelContext } from "@/components/features/site/header-panel-context.ts";
 import { PanelTimer } from "@/components/features/timer/panel-timer.tsx";
-import { ESSAY_PANEL_COPY } from "@/copy/features/essays/essay-panel.ts";
 import type { EssayAddress } from "@/domain/features/essays/essay-address.ts";
 import type { EssayNote } from "@/domain/features/essays/essay-note.ts";
 import type { EssayToolsView } from "@/domain/features/essays/essay-words.ts";
@@ -29,6 +29,7 @@ function EssayPanel({
   readonly notes: readonly EssayNote[];
   readonly children: ReactNode;
 }): JSX.Element {
+  const t = useTranslations();
   const triggerHost = use(HeaderPanelContext)?.host ?? null;
   const settling = useSettling();
   const isWide = useIsWideScreen();
@@ -70,9 +71,9 @@ function EssayPanel({
         }}
         side="right"
         labels={{
-          panel: ESSAY_PANEL_COPY.label,
-          expand: ESSAY_PANEL_COPY.open,
-          collapse: ESSAY_PANEL_COPY.close,
+          panel: t("essayPanel.label"),
+          expand: t("essayPanel.open"),
+          collapse: t("essayPanel.close"),
         }}
         open={open}
         wide={isWide}

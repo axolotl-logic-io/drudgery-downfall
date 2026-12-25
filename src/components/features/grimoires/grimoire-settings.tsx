@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import {
   type JSX,
   type ReactNode,
@@ -24,8 +25,6 @@ import {
   grimoireNameInput,
   refuseGrimoireName,
 } from "@/components/features/grimoires/grimoire-name-input.ts";
-import { GRIMOIRE_STATUS_COPY } from "@/copy/features/grimoires/grimoire-status.ts";
-import { GRIMOIRE_COPY } from "@/copy/features/grimoires/grimoires.ts";
 import type { Grimoire } from "@/domain/features/grimoires/grimoire.ts";
 import type { GrimoireStatus } from "@/domain/features/grimoires/grimoire-status.ts";
 import type { ActionResult } from "@/domain/shared/action-result.ts";
@@ -34,16 +33,16 @@ import { useRequest } from "@/hooks/shared/use-request.ts";
 
 const STATUS_CONTROL = {
   active: {
-    label: GRIMOIRE_STATUS_COPY.restore,
+    label: "grimoireStatus.restore",
     variant: "secondary",
     tone: undefined,
-    saved: GRIMOIRE_STATUS_COPY.restored,
+    saved: "grimoireStatus.restored",
   },
   deleted: {
-    label: GRIMOIRE_STATUS_COPY.delete,
+    label: "grimoireStatus.delete",
     variant: "link",
     tone: "danger",
-    saved: GRIMOIRE_STATUS_COPY.deleted,
+    saved: "grimoireStatus.deleted",
   },
 } as const;
 
@@ -60,6 +59,7 @@ function GrimoireStatusButton({
   readonly problem?: string | undefined;
   readonly onChange: () => void;
 }): JSX.Element {
+  const t = useTranslations();
   const { label, variant, tone } = STATUS_CONTROL[status];
   return (
     <Stack gap={2} align="start">
@@ -70,7 +70,7 @@ function GrimoireStatusButton({
         disabled={disabled}
         onClick={onChange}
       >
-        {label}
+        {t(label)}
       </Button>
       {problem !== undefined && <Alert>{problem}</Alert>}
     </Stack>
@@ -84,17 +84,18 @@ function GrimoireSettings({
   readonly grimoire: Pick<Grimoire, "id" | "name" | "status">;
   readonly membersLink?: ReactNode;
 }): JSX.Element {
+  const t = useTranslations();
   const settingsRef = useRef<HTMLButtonElement>(null);
   const [editing, setEditing] = useState(false);
   const notify = useNotification();
   const [problem, setProblem] = useState<string | undefined>();
   const { busy: renaming, request } = useRequest(
-    GRIMOIRE_COPY.nameFailed,
+    t("grimoire.nameFailed"),
     setProblem,
   );
   const [statusProblem, setStatusProblem] = useState<string | undefined>();
   const { busy: changingStatus, request: requestStatus } = useRequest(
-    GRIMOIRE_STATUS_COPY.failed,
+    t("grimoireStatus.failed"),
     status === "active" ? setStatusProblem : undefined,
   );
   const pending = renaming || changingStatus;
@@ -113,7 +114,7 @@ function GrimoireSettings({
     const isSaved = await request(async (): Promise<ActionResult> => {
       const result = await renameGrimoireAction(form);
       if (result.kind === "saved") {
-        notify(GRIMOIRE_COPY.nameSaved);
+        notify(t("grimoire.nameSaved"));
         setEditing(false);
       }
       return result;
@@ -127,7 +128,7 @@ function GrimoireSettings({
     if (pending) {
       return;
     }
-    const refusedName = refuseGrimoireName(event.currentTarget);
+    const refusedName = refuseGrimoireName(t, event.currentTarget);
     if (refusedName !== undefined) {
       setProblem(refusedName);
       return;
@@ -153,7 +154,7 @@ function GrimoireSettings({
           status: next,
         });
         if (result.kind === "saved") {
-          notify(STATUS_CONTROL[next].saved);
+          notify(t(STATUS_CONTROL[next].saved));
           setEditing(false);
           if (next === "active") {
             settingsRef.current?.focus({ preventScroll: true });
@@ -181,8 +182,8 @@ function GrimoireSettings({
       )}
       {membersLink}
       <FormDialog
-        title={GRIMOIRE_COPY.settings}
-        closeLabel={GRIMOIRE_COPY.closeSettings}
+        title={t("grimoire.settings")}
+        closeLabel={t("grimoire.closeSettings")}
         closeDisabled={pending}
         open={editing}
         onOpenChange={changeOpen}
@@ -191,7 +192,7 @@ function GrimoireSettings({
           <Button
             variant="icon"
             icon="settings"
-            label={GRIMOIRE_COPY.settings}
+            label={t("grimoire.settings")}
             ref={settingsRef}
           />
         }
@@ -199,17 +200,17 @@ function GrimoireSettings({
         <form className="grid gap-3" noValidate={true} onSubmit={saveTitle}>
           <input type="hidden" name="grimoireId" value={id} />
           <GrimoireNameField
-            label={GRIMOIRE_COPY.nameLabel}
+            label={t("grimoire.nameLabel")}
             defaultValue={name}
             error={problem}
             readOnly={pending}
           />
           <DialogActions>
             <DialogCancel disabled={pending}>
-              {GRIMOIRE_COPY.cancelName}
+              {t("grimoire.cancelName")}
             </DialogCancel>
             <Button type="submit" busy={renaming} disabled={changingStatus}>
-              {GRIMOIRE_COPY.saveName}
+              {t("grimoire.saveName")}
             </Button>
           </DialogActions>
         </form>

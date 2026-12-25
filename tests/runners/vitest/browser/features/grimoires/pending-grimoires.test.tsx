@@ -3,9 +3,9 @@ import { describe, expect, test, vi } from "vitest";
 import { page, userEvent } from "vitest/browser";
 import { renderInSite } from "#tests/runners/vitest/browser/shared/render-in-site-test-kit.tsx";
 import { sampleGrimoireId } from "#tests/runners/vitest/shared/id-test-kit.ts";
+import { t } from "#tests/shared/site-text.ts";
 import { named } from "#tests/shared/stable/named.ts";
 import { PendingGrimoires } from "@/components/features/grimoires/pending-grimoires.tsx";
-import { PENDING_COPY } from "@/copy/features/grimoires/grimoire-members.ts";
 import type {
   AnswerInvitation,
   PendingGrimoire,
@@ -42,18 +42,23 @@ describe("invitations on Grimoires", () => {
     );
 
     await expect
-      .element(page.getByRole(...named("list", PENDING_COPY.label)))
+      .element(page.getByRole(...named("list", t("invitations.label"))))
       .toBeVisible();
     expect(
       page
-        .getByRole(...named("list", PENDING_COPY.label))
+        .getByRole(...named("list", t("invitations.label")))
         .getByRole("listitem")
         .elements(),
     ).toHaveLength(2);
     await expect.element(page.getByText(INVITED_BY_MORGAN)).toBeVisible();
 
     page
-      .getByRole(...named("button", PENDING_COPY.acceptLabel(GRIMOIRE_A.name)))
+      .getByRole(
+        ...named(
+          "button",
+          t("invitations.acceptLabel", { name: GRIMOIRE_A.name }),
+        ),
+      )
       .element()
       .focus();
     await userEvent.keyboard("{Enter}");
@@ -67,12 +72,15 @@ describe("invitations on Grimoires", () => {
     await rerender(invitations([GRIMOIRE_B], answer));
 
     await expect
-      .element(page.getByRole(...named("link", PENDING_COPY.open)))
+      .element(page.getByRole(...named("link", t("invitations.open"))))
       .toHaveAttribute("href", `/grimoires/${GRIMOIRE_A.grimoireId}`);
     await expect
       .element(
         page.getByRole(
-          ...named("button", PENDING_COPY.acceptLabel(GRIMOIRE_B.name)),
+          ...named(
+            "button",
+            t("invitations.acceptLabel", { name: GRIMOIRE_B.name }),
+          ),
         ),
       )
       .toBeVisible();
@@ -98,23 +106,28 @@ describe("invitations on Grimoires", () => {
       .mockRejectedValueOnce(new TypeError("Failed to fetch"))
       .mockResolvedValueOnce({
         kind: "problem",
-        text: PENDING_COPY.failed,
+        text: t("invitations.failed"),
       });
     const { rerender } = await renderInSite(
       invitations([GRIMOIRE_A, GRIMOIRE_B], answer),
     );
     const accept = page.getByRole(
-      ...named("button", PENDING_COPY.acceptLabel(GRIMOIRE_A.name)),
+      ...named(
+        "button",
+        t("invitations.acceptLabel", { name: GRIMOIRE_A.name }),
+      ),
     );
 
     await accept.click();
 
-    await expect.element(page.getByText(PENDING_COPY.unanswered)).toBeVisible();
+    await expect
+      .element(page.getByText(t("invitations.unanswered")))
+      .toBeVisible();
     await expect.element(accept).toHaveFocus();
 
     await accept.click();
 
-    await expect.element(page.getByText(PENDING_COPY.failed)).toBeVisible();
+    await expect.element(page.getByText(t("invitations.failed"))).toBeVisible();
 
     await rerender(invitations([GRIMOIRE_B], answer));
 

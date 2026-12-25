@@ -1,15 +1,16 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { connection } from "next/server";
+import { getTranslations } from "next-intl/server";
 import type { JSX } from "react";
 import { buttonAppearance } from "@/components/base/button-appearance.ts";
 import { Notice } from "@/components/base/form-message.tsx";
 import { ContinueForm } from "@/components/features/accounts/continue-form.tsx";
 import { SignInPanel } from "@/components/features/accounts/sign-in-panel.tsx";
 import { timeZoneChoices } from "@/components/features/accounts/time-zone.ts";
+import { SIGN_IN_LINK_MINUTES } from "@/constants/features/accounts/accounts.ts";
+import { INVITATION_LINK_LIFETIME_DAYS } from "@/constants/features/grimoires/grimoires.ts";
 import { GRIMOIRES_PATH } from "@/constants/shared/routes.ts";
-import { LINK_PAGE_COPY } from "@/copy/features/accounts/login.ts";
-import { INVITATION_LINK_COPY } from "@/copy/features/grimoires/grimoire-members.ts";
 import { currentUser } from "@/server/features/accounts/current-user.ts";
 import {
   localPath,
@@ -26,15 +27,17 @@ function singleToken(token: string | string[] | undefined): string {
   return "";
 }
 
-export const metadata: Metadata = {
-  title: LINK_PAGE_COPY.title,
-};
+export async function generateMetadata(): Promise<Metadata> {
+  const t = await getTranslations();
+  return { title: t("site.pageTitle", { page: t("linkPage.title") }) };
+}
 
 // Opening the page signs no one in, because mail programs open links to check
 // them.
 export default async function SignInLinkPage({
   searchParams,
 }: PageProps<"/login/link">): Promise<JSX.Element> {
+  const t = await getTranslations();
   const { token: tokenParameter, next } = await searchParams;
   const token = singleToken(tokenParameter);
   const destination = localPath(singleToken(next));
@@ -46,18 +49,20 @@ export default async function SignInLinkPage({
   ]);
   if (invitation !== undefined) {
     const viewer = await currentUser();
-    let intro = INVITATION_LINK_COPY.intro(
-      invitation.invitedBy,
-      invitation.grimoireName,
-    );
+    let intro = t("invitationLink.intro", {
+      invitedBy: invitation.invitedBy,
+      grimoireName: invitation.grimoireName,
+    });
     if (invitation.needsName) {
-      intro = `${intro} ${INVITATION_LINK_COPY.needsName}`;
+      intro = `${intro} ${t("linkPage.signupIntro")}`;
     }
     return (
       <SignInPanel intro={intro}>
         {viewer !== undefined && viewer.id !== invitation.inviteeId && (
           <Notice>
-            {INVITATION_LINK_COPY.otherAccount(invitation.inviteeEmail)}
+            {t("invitationLink.otherAccount", {
+              email: invitation.inviteeEmail,
+            })}
           </Notice>
         )}
         <ContinueForm
@@ -73,24 +78,29 @@ export default async function SignInLinkPage({
   if (link === undefined) {
     const viewer = await currentUser();
     return (
-      <SignInPanel intro={LINK_PAGE_COPY.expired}>
-        <p className="text-center text-balance">{LINK_PAGE_COPY.expiredNext}</p>
+      <SignInPanel intro={t("linkPage.expired")}>
+        <p className="text-center text-balance">
+          {t("linkPage.expiredNext", {
+            minutes: SIGN_IN_LINK_MINUTES,
+            days: INVITATION_LINK_LIFETIME_DAYS,
+          })}
+        </p>
         {viewer === undefined && (
           <Link href={signInPath(destination)} {...buttonAppearance({})}>
-            {LINK_PAGE_COPY.signIn}
+            {t("linkPage.signIn")}
           </Link>
         )}
         {viewer !== undefined && (
           <Link href={GRIMOIRES_PATH} {...buttonAppearance({})}>
-            {LINK_PAGE_COPY.openGrimoires}
+            {t("linkPage.openGrimoires")}
           </Link>
         )}
       </SignInPanel>
     );
   }
-  let intro: string = LINK_PAGE_COPY.intro;
+  let intro: string = t("linkPage.intro");
   if (link.needsName) {
-    intro = LINK_PAGE_COPY.signupIntro;
+    intro = t("linkPage.signupIntro");
   }
   return (
     <SignInPanel intro={intro}>

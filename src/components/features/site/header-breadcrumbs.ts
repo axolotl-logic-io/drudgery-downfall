@@ -1,4 +1,5 @@
 import type { Route } from "next";
+import { getTranslations } from "next-intl/server";
 import {
   type GrimoireDestination,
   grimoireDestination,
@@ -11,18 +12,11 @@ import {
   GRIMOIRES_SEGMENT,
   HOME_PATH,
 } from "@/constants/shared/routes.ts";
-import { SETTINGS_COPY } from "@/copy/features/accounts/settings.ts";
-import { ESSAY_COPY } from "@/copy/features/essays/essay.ts";
-import { FIGHTS_COPY } from "@/copy/features/fights/fights.ts";
-import { GRIMOIRE_MEMBERS_COPY } from "@/copy/features/grimoires/grimoire-members.ts";
-import { GRIMOIRES_PAGE_COPY } from "@/copy/features/grimoires/grimoires-page.ts";
-import { HOME_COPY } from "@/copy/features/home/home.ts";
-import { CREDITS_COPY } from "@/copy/features/site/credits.ts";
-import { TIMER_COPY } from "@/copy/features/timer/timer.ts";
 import type { ParagraphTarget } from "@/domain/features/essays/paragraph.ts";
 import type { Grimoire } from "@/domain/features/grimoires/grimoire.ts";
 import type { Passage, PassageId } from "@/domain/features/passages/passage.ts";
 import type { GrimoireId, UserId } from "@/domain/shared/ids.ts";
+import type { Translate } from "@/i18n/translate.ts";
 import { paragraphEditor } from "@/server/features/essays/essay-view-reads.ts";
 import {
   type GrimoirePage,
@@ -45,35 +39,55 @@ interface HeaderTrail {
   readonly hasEssayPanel?: boolean;
 }
 
-const HOME: Breadcrumb & { readonly href: Route } = {
-  label: HOME_COPY.heading,
-  href: HOME_PATH,
-};
-const GRIMOIRES: Breadcrumb & { readonly href: Route } = {
-  label: GRIMOIRES_PAGE_COPY.name,
-  href: GRIMOIRES_PATH,
-};
-const TIMER: Breadcrumb = { label: TIMER_COPY.heading };
-const CREDITS: Breadcrumb = { label: CREDITS_COPY.heading };
+interface SiteBreadcrumbs {
+  readonly home: Breadcrumb & { readonly href: Route };
+  readonly grimoires: Breadcrumb & { readonly href: Route };
+  readonly timer: Breadcrumb;
+  readonly credits: Breadcrumb;
+}
 
-const SECTION_TRAILS: ReadonlyMap<string, readonly HeaderBreadcrumb[]> =
-  new Map([
-    [GRIMOIRES_SEGMENT, [HOME, { label: GRIMOIRES.label }]],
-    ["badlands", [HOME, { label: FIGHTS_COPY.badlands }]],
-    ["settings", [{ label: SETTINGS_COPY.heading }]],
-    ["credits", [CREDITS]],
-  ]);
+function siteBreadcrumbs(t: Translate): SiteBreadcrumbs {
+  return {
+    home: { label: t("home.heading"), href: HOME_PATH },
+    grimoires: { label: t("grimoiresPage.name"), href: GRIMOIRES_PATH },
+    timer: { label: t("timer.heading") },
+    credits: { label: t("credits.heading") },
+  };
+}
 
 function publicBreadcrumbs(
+  t: Translate,
   path: readonly string[],
 ): readonly HeaderBreadcrumb[] {
+  const { timer, credits } = siteBreadcrumbs(t);
   if (path.length === 1 && path[0] === "credits") {
-    return [CREDITS];
+    return [credits];
   }
   if (path[0] !== "timer") {
     return [];
   }
-  return [TIMER];
+  return [timer];
+}
+
+function sectionBreadcrumbs(
+  t: Translate,
+  section: string,
+): readonly HeaderBreadcrumb[] {
+  const { home, grimoires, timer, credits } = siteBreadcrumbs(t);
+  switch (section) {
+    case GRIMOIRES_SEGMENT:
+      return [home, { label: grimoires.label }];
+    case "timer":
+      return [home, timer];
+    case "badlands":
+      return [home, { label: t("fights.badlands") }];
+    case "settings":
+      return [{ label: t("settings.heading") }];
+    case "credits":
+      return [credits];
+    default:
+      return [];
+  }
 }
 
 async function headerBreadcrumbs(
@@ -82,15 +96,14 @@ async function headerBreadcrumbs(
   query: SearchParameters = {},
 ): Promise<HeaderTrail> {
   const [section = "", id] = path;
-  if (section === "timer") {
-    return { breadcrumbs: [HOME, TIMER] };
-  }
   if (section === GRIMOIRES_SEGMENT && id !== undefined && path.length === 2) {
     return await grimoireTrail(user.id, id, query);
   }
-  const breadcrumbs =
-    id === undefined ? SECTION_TRAILS.get(section) : undefined;
-  return { breadcrumbs: breadcrumbs ?? [] };
+  // Every timer page shares one trail. Elsewhere, an unknown page has none.
+  if (id !== undefined && section !== "timer") {
+    return { breadcrumbs: [] };
+  }
+  return { breadcrumbs: sectionBreadcrumbs(await getTranslations(), section) };
 }
 
 function passageSettings(
@@ -126,18 +139,19 @@ function passageSettings(
 }
 
 function essayPageHeading(
+  t: Translate,
   essay: Extract<GrimoireSection, { readonly kind: "essay" }>["essay"],
   target: ParagraphTarget | undefined,
   isExporting: boolean,
 ): string | undefined {
   if (isExporting) {
-    return ESSAY_COPY.export;
+    return t("essay.export");
   }
   // The page shows the essay's outline when the paragraph is gone.
   if (target === undefined || paragraphEditor(essay, target) === undefined) {
     return undefined;
   }
-  return ESSAY_COPY.paragraphHeading;
+  return t("essay.paragraphHeading");
 }
 
 async function grimoireTrail(
@@ -151,31 +165,37 @@ async function grimoireTrail(
     return { breadcrumbs: [] };
   }
   return {
-    breadcrumbs: grimoireBreadcrumbs(page, destination),
+    breadcrumbs: grimoireBreadcrumbs(
+      await getTranslations(),
+      page,
+      destination,
+    ),
     grimoireId: page.grimoire.id,
     hasEssayPanel: page.section.kind === "essay",
   };
 }
 
 function grimoireBreadcrumbs(
+  t: Translate,
   { grimoire, section }: GrimoirePage,
   { target, exporting }: GrimoireDestination,
 ): readonly HeaderBreadcrumb[] {
+  const { home, grimoires } = siteBreadcrumbs(t);
   if (section.kind === "overview" || section.kind === "missing") {
-    return [HOME, GRIMOIRES, { label: grimoire.name, overview: grimoire }];
+    return [home, grimoires, { label: grimoire.name, overview: grimoire }];
   }
   const trail = [
-    HOME,
-    GRIMOIRES,
+    home,
+    grimoires,
     { label: grimoire.name, href: grimoirePath(grimoire.id) },
   ];
   if (section.kind === "members") {
-    return [...trail, { label: GRIMOIRE_MEMBERS_COPY.heading }];
+    return [...trail, { label: t("grimoireMembers.heading") }];
   }
   const { passage } = section;
   const inside =
     section.kind === "essay"
-      ? essayPageHeading(section.essay, target, exporting)
+      ? essayPageHeading(t, section.essay, target, exporting)
       : undefined;
   if (inside !== undefined) {
     return [

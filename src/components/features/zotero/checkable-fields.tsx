@@ -1,18 +1,19 @@
+import { useTranslations } from "next-intl";
 import type { JSX } from "react";
 import { ChoiceField } from "@/components/base/choice-input.tsx";
-import { ZOTERO_COPY } from "@/copy/features/zotero/zotero.ts";
 
 function CheckableFields({
   defaultChecked,
 }: {
   readonly defaultChecked: boolean;
 }): JSX.Element {
+  const t = useTranslations();
   return (
     <ChoiceField
       type="checkbox"
       name="checkable"
-      label={ZOTERO_COPY.setup.checkable}
-      hint={ZOTERO_COPY.setup.checkableHint}
+      label={t("zotero.setup.checkable")}
+      hint={t("zotero.setup.checkableHint")}
       defaultChecked={defaultChecked}
     />
   );

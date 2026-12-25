@@ -1,16 +1,15 @@
 import { describe, expect, test, vi } from "vitest";
 import { page } from "vitest/browser";
-import { render } from "vitest-browser-react";
+import { render } from "#tests/runners/vitest/browser/shared/render-with-text-test-kit.tsx";
 import { sampleGrimoireId } from "#tests/runners/vitest/shared/id-test-kit.ts";
 import {
   reference,
   zoteroPassage,
 } from "#tests/runners/vitest/shared/zotero/reference-test-kit.ts";
+import { t } from "#tests/shared/site-text.ts";
 import { named } from "#tests/shared/stable/named.ts";
 import type { PinChanger } from "@/components/features/passages/passage-summary.ts";
 import { PinnedZoteroReferences } from "@/components/features/zotero/pinned-zotero-references.tsx";
-import { GRIMOIRE_OVERVIEW_COPY } from "@/copy/features/grimoires/grimoire-overview.ts";
-import { ZOTERO_COPY } from "@/copy/features/zotero/zotero.ts";
 import { grimoirePath } from "@/util/features/grimoires/grimoire-path.ts";
 
 describe("a Zotero List pinned to its grimoire's overview", () => {
@@ -30,9 +29,9 @@ describe("a Zotero List pinned to its grimoire's overview", () => {
       />,
     );
     const toggle = page.getByRole(
-      ...named("button", GRIMOIRE_OVERVIEW_COPY.pinned.buried(1)),
+      ...named("button", t("grimoireOverview.pinned.buried", { count: 1 })),
     );
-    const buried = page.getByRole(...named("list", ZOTERO_COPY.list.buried));
+    const buried = page.getByRole(...named("list", t("zotero.list.buried")));
 
     await expect.element(buried).not.toBeInTheDocument();
 

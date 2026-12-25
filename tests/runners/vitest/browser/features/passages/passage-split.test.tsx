@@ -10,10 +10,10 @@ import {
 } from "#tests/runners/vitest/shared/id-test-kit.ts";
 import { savedWithHistory } from "#tests/runners/vitest/shared/saved-passage-change-test-kit.ts";
 import { samplePassage, sampleTask } from "#tests/shared/passage-test-kit.ts";
+import { t } from "#tests/shared/site-text.ts";
 import { named } from "#tests/shared/stable/named.ts";
 import { changeTaskAction } from "@/actions/features/passages/task-actions.ts";
 import { EditablePassage } from "@/components/features/passages/editable-passage.tsx";
-import { PASSAGES_COPY } from "@/copy/features/passages/passages.ts";
 import type { Task } from "@/domain/features/passages/task.ts";
 
 const GRIMOIRE_ID = sampleGrimoireId();
@@ -41,17 +41,21 @@ function actions(): Locator {
   return page
     .getByRole("listitem")
     .filter({ hasText: SHOP })
-    .getByRole(...named("button", PASSAGES_COPY.actions(SHOP)));
+    .getByRole(...named("button", t("passages.actions", { text: SHOP })));
 }
 
 async function openSplit(): Promise<Locator> {
   await actions().click();
-  await page.getByRole(...named("menuitem", PASSAGES_COPY.split.title)).click();
-  return page.getByRole(...named("dialog", PASSAGES_COPY.split.title));
+  await page
+    .getByRole(...named("menuitem", t("taskWords.split.title")))
+    .click();
+  return page.getByRole(...named("dialog", t("taskWords.split.title")));
 }
 
 function part(number: number): Locator {
-  return page.getByRole(...named("textbox", PASSAGES_COPY.split.part(number)));
+  return page.getByRole(
+    ...named("textbox", t("taskWords.split.part", { number })),
+  );
 }
 
 function field(number: number): HTMLInputElement {
@@ -90,14 +94,14 @@ describe("the Split dialog", () => {
     await part(1).fill("Buy flour");
     await part(2).fill("Buy yeast");
     await dialog
-      .getByRole(...named("button", PASSAGES_COPY.split.addPart))
+      .getByRole(...named("button", t("taskWords.split.addPart")))
       .click();
 
     await expect.element(part(3)).toHaveFocus();
 
     await userEvent.keyboard("Buy salt");
     await dialog
-      .getByRole(...named("button", PASSAGES_COPY.split.submit(3)))
+      .getByRole(...named("button", t("taskWords.split.submit", { count: 3 })))
       .click();
 
     expect(changeTaskAction).toHaveBeenCalledWith({
@@ -121,7 +125,7 @@ describe("the Split dialog", () => {
     await part(1).fill("Buy flour");
     await part(2).fill("Buy yeast");
     await dialog
-      .getByRole(...named("button", PASSAGES_COPY.split.submit(2)))
+      .getByRole(...named("button", t("taskWords.split.submit", { count: 2 })))
       .dblClick();
     await split.called;
 
@@ -208,7 +212,7 @@ describe("the Split dialog", () => {
     await part(1).fill("Buy flour");
     await part(2).fill("Buy yeast");
     await dialog
-      .getByRole(...named("button", PASSAGES_COPY.split.submit(2)))
+      .getByRole(...named("button", t("taskWords.split.submit", { count: 2 })))
       .click();
 
     await expect.element(dialog.getByRole("alert")).toHaveTextContent(reason);
@@ -223,24 +227,24 @@ describe("the Split dialog", () => {
     await part(1).fill("Buy flour");
     await part(2).fill("Buy yeast");
     await dialog
-      .getByRole(...named("button", PASSAGES_COPY.split.submit(2)))
+      .getByRole(...named("button", t("taskWords.split.submit", { count: 2 })))
       .click();
     await split.called;
     await view.rerender(passage([]));
     split.answer({
       kind: "problem",
-      text: PASSAGES_COPY.changeProblems.missing,
+      text: t("passages.changeProblems.missing"),
     });
 
     await expect
       .element(dialog.getByRole("alert"))
-      .toHaveTextContent(PASSAGES_COPY.changeProblems.missing);
+      .toHaveTextContent(t("passages.changeProblems.missing"));
 
-    await dialog.getByRole(...named("button", PASSAGES_COPY.cancel)).click();
+    await dialog.getByRole(...named("button", t("passages.cancel"))).click();
 
     await expect.element(dialog).not.toBeInTheDocument();
     await expect
-      .element(page.getByRole(...named("textbox", PASSAGES_COPY.addTask)))
+      .element(page.getByRole(...named("textbox", t("taskWords.addTask"))))
       .toHaveFocus();
   });
 
@@ -249,13 +253,15 @@ describe("the Split dialog", () => {
     const dialog = await openSplit();
     await part(2).fill("Buy yeast");
     await dialog
-      .getByRole(...named("button", PASSAGES_COPY.split.addPart))
+      .getByRole(...named("button", t("taskWords.split.addPart")))
       .click();
 
     await expect.element(part(3)).toHaveFocus();
 
     await dialog
-      .getByRole(...named("button", PASSAGES_COPY.split.removePart(1)))
+      .getByRole(
+        ...named("button", t("taskWords.split.removePart", { number: 1 })),
+      )
       .click();
 
     await expect.element(part(3)).not.toBeInTheDocument();

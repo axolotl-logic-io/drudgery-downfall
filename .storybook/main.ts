@@ -2,6 +2,7 @@ import { defineMain } from "@storybook/nextjs-vite/node";
 import tailwindcss from "@tailwindcss/vite";
 import { type InlineConfig, mergeConfig } from "vite";
 import { compiledReactPlugin } from "./compiled-react-plugin.ts";
+import { NEXT_INTL_SERVER } from "./next-intl-server-alias.ts";
 import { mockServerActionsPlugin } from "./server-actions-plugin.ts";
 
 // Storybook's Next.js framework redirects "react" to a file, which breaks the
@@ -31,7 +32,7 @@ export default defineMain({
         }),
         tailwindcss(),
       ],
-      resolve: { alias: [COMPILER_RUNTIME] },
+      resolve: { alias: [COMPILER_RUNTIME, NEXT_INTL_SERVER] },
     });
   },
 });

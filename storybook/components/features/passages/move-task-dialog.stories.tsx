@@ -7,11 +7,11 @@ import {
   TASKS,
   THESIS_ID,
 } from "#storybook/shared/passages.ts";
+import { t } from "#tests/shared/site-text.ts";
 import { TaskMoveDialog } from "@/components/features/passages/move-task-dialog.tsx";
-import { PASSAGES_COPY } from "@/copy/features/passages/passages.ts";
 import type { PassageChanges } from "@/hooks/features/passages/use-passage-changes.ts";
 
-const PROBLEM: string = PASSAGES_COPY.changeProblems.missing;
+const PROBLEM: string = t("passages.changeProblems.missing");
 
 const refuse = fn(
   (...[, , outcome]: Parameters<PassageChanges["runOn"]>): Promise<boolean> => {
@@ -51,7 +51,7 @@ export const MoveProblem = meta.story({
   }: Pick<StoryContext, "userEvent">): Promise<void> => {
     await userEvent.click(
       await screen.findByRole("button", {
-        name: PASSAGES_COPY.move.title,
+        name: t("taskWords.move.title"),
       }),
     );
     await expect(await screen.findByRole("alert")).toHaveTextContent(PROBLEM);

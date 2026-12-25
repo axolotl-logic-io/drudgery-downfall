@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import {
   type JSX,
   type ReactNode,
@@ -24,15 +25,11 @@ import {
   referencesInView,
   splitReferences,
 } from "@/components/features/zotero/reference-view.ts";
-import { ZOTERO_COPY } from "@/copy/features/zotero/zotero.ts";
 import type { PassageId } from "@/domain/features/passages/passage.ts";
 import type { ReferenceChange } from "@/domain/features/zotero/zotero.ts";
 import type { ZoteroReference } from "@/domain/features/zotero/zotero-passage.ts";
 import type { GrimoireId } from "@/domain/shared/ids.ts";
 import { useRequest } from "@/hooks/shared/use-request.ts";
-
-const COPY: typeof ZOTERO_COPY.list = ZOTERO_COPY.list;
-const FILTERS_COPY: typeof ZOTERO_COPY.filters = ZOTERO_COPY.filters;
 
 function FilterStatus({
   hidden,
@@ -43,15 +40,16 @@ function FilterStatus({
   readonly of: number;
   readonly onClear: () => void;
 }): JSX.Element {
+  const t = useTranslations();
   const text: string | undefined =
-    hidden > 0 ? FILTERS_COPY.hidden(hidden, of) : undefined;
+    hidden > 0 ? t("zotero.filters.hidden", { hidden, total: of }) : undefined;
   return (
     <FormStatus
       icon="search"
       actions={
         hidden > 0 && (
           <Button variant="secondary" onClick={onClear}>
-            {FILTERS_COPY.clear}
+            {t("zotero.filters.clear")}
           </Button>
         )
       }
@@ -82,7 +80,8 @@ function ZoteroReferences({
   readonly hideChecked: boolean;
   readonly onClearFilter: () => void;
 }): JSX.Element {
-  const { request } = useRequest(COPY.changeFailed);
+  const t = useTranslations();
+  const { request } = useRequest(t("zotero.list.changeFailed"));
   const [requestedFocus, setRequestedFocus] = useState<
     | {
         readonly change: Extract<ReferenceChange, { kind: "bury" }>;
@@ -126,7 +125,11 @@ function ZoteroReferences({
   );
   let noMatch: ReactNode;
   if (searched.length === 0 && search.trim() !== "") {
-    noMatch = <PassageEmpty>{COPY.noMatch(search.trim())}</PassageEmpty>;
+    noMatch = (
+      <PassageEmpty>
+        {t("zotero.list.noMatch", { text: search.trim() })}
+      </PassageEmpty>
+    );
   }
   const onMove: typeof move | undefined =
     search.trim() !== "" || hideChecked ? undefined : move;
@@ -178,11 +181,14 @@ function ZoteroReferences({
         {noMatch}
       </div>
       {inView.length === 0 && searched.length > 0 && (
-        <PassageEmpty>{FILTERS_COPY.noMatch}</PassageEmpty>
+        <PassageEmpty>{t("zotero.filters.noMatch")}</PassageEmpty>
       )}
       {buried.length > 0 && (
-        <PassageSection title={COPY.buried} count={buried.length}>
-          <ReorderableList label={COPY.buried} className={REFERENCE_LIST}>
+        <PassageSection title={t("zotero.list.buried")} count={buried.length}>
+          <ReorderableList
+            label={t("zotero.list.buried")}
+            className={REFERENCE_LIST}
+          >
             {buried.map(row)}
           </ReorderableList>
         </PassageSection>

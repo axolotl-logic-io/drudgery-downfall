@@ -3,9 +3,9 @@ import { page } from "vitest/browser";
 import { renderInSite } from "#tests/runners/vitest/browser/shared/render-in-site-test-kit.tsx";
 import { sampleNodeId } from "#tests/runners/vitest/shared/id-test-kit.ts";
 import { requireTestCondition } from "#tests/shared/condition-test-kit.ts";
+import { t } from "#tests/shared/site-text.ts";
 import { named } from "#tests/shared/stable/named.ts";
 import { ExportPage } from "@/components/features/essays/export-page.tsx";
-import { ESSAY_COPY } from "@/copy/features/essays/essay.ts";
 import type { EssayExport } from "@/domain/features/essays/essay-export.ts";
 
 describe("an essay's rich text copy", () => {
@@ -39,12 +39,12 @@ describe("an essay's rich text copy", () => {
       ],
     };
     await renderInSite(<ExportPage essay={essay} />);
-    await page.getByText(ESSAY_COPY.sectionHeadings).click();
+    await page.getByText(t("essay.sectionHeadings")).click();
 
-    await page.getByRole(...named("button", ESSAY_COPY.copy)).click();
+    await page.getByRole(...named("button", t("essay.copy"))).click();
 
     await expect
-      .element(page.getByRole("status").filter({ hasText: ESSAY_COPY.copied }))
+      .element(page.getByRole("status").filter({ hasText: t("essay.copied") }))
       .toBeVisible();
 
     const [call] = write.mock.calls;
@@ -70,7 +70,7 @@ describe("an essay's rich text copy", () => {
         .element(pasted.getByText("The river rose each spring."))
         .toHaveStyle({ fontSize: "16px" });
       await expect
-        .element(pasted.getByText(ESSAY_COPY.worksCited))
+        .element(pasted.getByText(t("essay.worksCited")))
         .toHaveStyle({ textAlign: "center" });
       await expect
         .element(pasted.getByText("Delta Voices"))

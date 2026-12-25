@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import type { JSX, Ref } from "react";
 import { ActionsMenu, MenuAction } from "@/components/base/actions-menu.tsx";
 import { ReorderHandle } from "@/components/base/reorder-handle.tsx";
@@ -7,12 +8,9 @@ import { ReorderableItem } from "@/components/base/reorderable-item.tsx";
 import { TaskCheck } from "@/components/base/task-check.tsx";
 import { REFERENCE_ROW } from "@/components/features/zotero/reference-classes.ts";
 import { ReferenceEntry } from "@/components/features/zotero/reference-entry.tsx";
-import { ZOTERO_COPY } from "@/copy/features/zotero/zotero.ts";
 import type { ReferenceChange } from "@/domain/features/zotero/zotero.ts";
 import type { ZoteroReference } from "@/domain/features/zotero/zotero-passage.ts";
 import { plainText } from "@/util/features/zotero/entry-text.ts";
-
-const COPY: typeof ZOTERO_COPY.list = ZOTERO_COPY.list;
 
 function ReferenceRow({
   reference,
@@ -25,6 +23,7 @@ function ReferenceRow({
   readonly actionsRef: Ref<HTMLButtonElement>;
   readonly onSave: (change: ReferenceChange) => void;
 }): JSX.Element {
+  const t = useTranslations();
   const text = plainText(reference.entry);
   function toggle(): void {
     onSave({ kind: "mark", id: reference.id, checked: !reference.checked });
@@ -33,10 +32,10 @@ function ReferenceRow({
     onSave({ kind: "bury", id: reference.id, buried: !reference.buried });
   }
   let burialIcon: "bury" | "unbury" = "bury";
-  let burialLabel: string = COPY.bury;
+  let burialLabel: string = t("zotero.list.bury");
   if (reference.buried) {
     burialIcon = "unbury";
-    burialLabel = COPY.unbury;
+    burialLabel = t("zotero.list.unbury");
   }
   return (
     <ReorderableItem id={reference.id} className={REFERENCE_ROW}>
@@ -44,7 +43,7 @@ function ReferenceRow({
         <TaskCheck
           checked={reference.checked}
           onChange={toggle}
-          label={COPY.check(text)}
+          label={t("zotero.list.check", { entry: text })}
         />
       )}
       <ReferenceEntry entry={reference.entry}>
@@ -54,15 +53,18 @@ function ReferenceRow({
             href={reference.href}
             target="_blank"
             rel="noopener noreferrer"
-            aria-label={COPY.openInZoteroFor(text)}
+            aria-label={t("zotero.list.openInZoteroFor", { entry: text })}
           >
-            {COPY.openInZotero}
+            {t("zotero.list.openInZotero")}
           </a>
         )}
       </ReferenceEntry>
       <span>
         <ReorderHandle id={reference.id} text={text} />
-        <ActionsMenu label={COPY.actions(text)} triggerRef={actionsRef}>
+        <ActionsMenu
+          label={t("zotero.list.actions", { entry: text })}
+          triggerRef={actionsRef}
+        >
           <MenuAction icon={burialIcon} onSelect={bury}>
             {burialLabel}
           </MenuAction>

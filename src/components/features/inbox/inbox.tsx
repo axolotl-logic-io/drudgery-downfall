@@ -1,14 +1,12 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import { type JSX, useId, useRef } from "react";
 import { Button } from "@/components/base/button.tsx";
 import { EmptyText } from "@/components/base/form-message.tsx";
 import { Stack } from "@/components/base/stack.tsx";
 import { TaskCheck } from "@/components/base/task-check.tsx";
 import { TextLink } from "@/components/base/typography.tsx";
-import { INBOX_COPY } from "@/copy/features/inbox/inbox.ts";
-import { PASSAGES_COPY } from "@/copy/features/passages/passages.ts";
-import { CADENCE_COPY } from "@/copy/features/streaks/cadence.ts";
 import type { InboxTask } from "@/domain/features/inbox/inbox-task.ts";
 import { useNextFocus } from "@/hooks/shared/use-next-focus.ts";
 import { awakeTasks } from "@/rules/features/inbox/inbox.ts";
@@ -27,8 +25,11 @@ function InboxRow({
   readonly onCheckOff: (task: InboxTask) => void;
   readonly onSnooze: (task: InboxTask) => void;
 }): JSX.Element {
+  const t = useTranslations();
   const checkId = useId();
   const { text, grimoire } = task;
+  const cadence =
+    task.kind === "recurring" ? t(`cadence.${task.cadence}.label`) : undefined;
   function checkOff(): void {
     onCheckOff(task);
   }
@@ -43,7 +44,7 @@ function InboxRow({
       <TaskCheck
         checked={false}
         id={checkId}
-        label={PASSAGES_COPY.toggle(text, false)}
+        label={t("passages.toggle", { text, checkedOff: "false" })}
         onChange={checkOff}
       />
       <div className="min-w-0 flex-1 wrap-anywhere">
@@ -51,18 +52,17 @@ function InboxRow({
           {text}
         </label>
         <span className="text-xs text-muted">
-          {task.kind === "recurring" &&
-            `${CADENCE_COPY.words(task.cadence).label} · `}
+          {cadence !== undefined && `${cadence} · `}
           <TextLink href={grimoirePath(grimoire.id)}>{grimoire.name}</TextLink>
         </span>
       </div>
       <Button
         variant="secondary"
         size="sm"
-        aria-label={INBOX_COPY.snoozeTask(text)}
+        aria-label={t("inbox.snoozeTask", { text })}
         onClick={snooze}
       >
-        {INBOX_COPY.snooze}
+        {t("inbox.snooze")}
       </Button>
     </li>
   );
@@ -79,6 +79,7 @@ function Inbox({
   readonly onSnooze: (task: InboxTask) => void;
   readonly onUnsnoozeAll: () => void;
 }): JSX.Element {
+  const t = useTranslations();
   const awake = awakeTasks(tasks);
   const rootRef = useRef<HTMLDivElement>(null);
   const focusNext = useNextFocus();
@@ -109,15 +110,15 @@ function Inbox({
     <div ref={rootRef} tabIndex={-1}>
       {awake.length === 0 ? (
         <Stack gap={2} align="start">
-          <EmptyText>{INBOX_COPY.empty}</EmptyText>
+          <EmptyText>{t("inbox.empty")}</EmptyText>
           {tasks.length > 0 && (
             <Button variant="secondary" size="sm" onClick={unsnoozeAll}>
-              {INBOX_COPY.unsnoozeAll}
+              {t("inbox.unsnoozeAll")}
             </Button>
           )}
         </Stack>
       ) : (
-        <ul aria-label={INBOX_COPY.heading}>
+        <ul aria-label={t("home.widgets.inbox.name")}>
           {awake.map((task) => (
             <InboxRow
               key={rowKey(task)}

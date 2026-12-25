@@ -1,3 +1,4 @@
+import { getTranslations } from "next-intl/server";
 import type { JSX } from "react";
 import type { SearchParameters } from "@/components/features/grimoires/grimoire-destination.ts";
 import { grimoireOverviewBreadcrumb } from "@/components/features/grimoires/grimoire-overview-breadcrumb.tsx";
@@ -26,14 +27,15 @@ async function HeaderAt({
   if (user !== undefined && path.length === 0) {
     return SiteHeader({ trail: <HomePlaces /> });
   }
-  let resolved: HeaderTrail = { breadcrumbs: publicBreadcrumbs(path) };
+  const t = await getTranslations();
+  let resolved: HeaderTrail = { breadcrumbs: publicBreadcrumbs(t, path) };
   if (user !== undefined) {
     resolved = await headerBreadcrumbs(user, path, query);
   }
   const breadcrumbs: readonly Breadcrumb[] = resolved.breadcrumbs.map(
     ({ passage, overview, ...item }) => {
       if (overview !== undefined) {
-        return grimoireOverviewBreadcrumb(overview);
+        return grimoireOverviewBreadcrumb(t, overview);
       }
       if (passage !== undefined) {
         return {

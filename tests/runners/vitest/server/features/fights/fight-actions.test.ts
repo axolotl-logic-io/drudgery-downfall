@@ -4,11 +4,11 @@ import {
   SIGNED_IN_USER,
   signInAs,
 } from "#tests/runners/vitest/shared/current-user-test-kit.ts";
+import { t } from "#tests/shared/site-text.ts";
 import { testUser } from "#tests/shared/test-database/user-test-kit.ts";
 import { changeFightAction } from "@/actions/features/fights/fight-actions.ts";
-import { FIGHTS_COPY } from "@/copy/features/fights/fights.ts";
 import { changeFight } from "@/server/features/fights/fight-writes.ts";
-import { AppError, userMessage } from "@/util/shared/app-error.ts";
+import { AppError } from "@/util/shared/app-error.ts";
 
 vi.mock(
   import("@/server/features/accounts/current-user.ts"),
@@ -28,7 +28,7 @@ describe("a fight change of an unknown kind", () => {
       changeFightAction({ kind: "befriend", fight: FIGHT_ID }),
     ).resolves.toStrictEqual({
       kind: "problem",
-      text: FIGHTS_COPY.unavailable,
+      text: t("fights.unavailable"),
     });
     expect(requireUser).toHaveBeenCalledWith();
     expect(changeFight).not.toHaveBeenCalled();
@@ -47,7 +47,7 @@ describe("a fight change that can't be saved", () => {
       changeFightAction({ kind: "flee", fight: FIGHT_ID }),
     ).resolves.toStrictEqual({
       kind: "problem",
-      text: userMessage("database-unreachable"),
+      text: t("problems.cases.database-unreachable"),
     });
   });
 });

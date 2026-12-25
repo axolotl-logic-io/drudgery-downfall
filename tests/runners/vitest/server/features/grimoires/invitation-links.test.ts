@@ -1,5 +1,4 @@
 import { eq } from "drizzle-orm";
-import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, test } from "vitest";
 import { listPendingGrimoires } from "#tests/runners/vitest/server/shared/grimoire-list-test-kit.ts";
 import { emailedInvitationToken } from "#tests/runners/vitest/server/shared/grimoire-members-test-kit.ts";
@@ -8,6 +7,7 @@ import {
   writeWhileHeld,
 } from "#tests/runners/vitest/server/shared/lock-test-kit.ts";
 import { expectRedirect } from "#tests/runners/vitest/server/shared/navigation-test-kit.ts";
+import { siteHtml } from "#tests/runners/vitest/server/shared/page-html-test-kit.tsx";
 import {
   forgetSessionCookie,
   signIn,
@@ -16,6 +16,7 @@ import {
   continueForm,
   emailedLoginToken,
 } from "#tests/runners/vitest/server/shared/sign-in-link-test-kit.ts";
+import { t } from "#tests/shared/site-text.ts";
 import {
   accountOf,
   invite,
@@ -27,8 +28,9 @@ import {
 } from "#tests/shared/test-database/user-test-kit.ts";
 import { continueSignInAction } from "@/actions/features/accounts/continue-sign-in-action.ts";
 import SignInLinkPage from "@/app/login/link/page.tsx";
+import { SIGN_IN_LINK_MINUTES } from "@/constants/features/accounts/accounts.ts";
+import { INVITATION_LINK_LIFETIME_DAYS } from "@/constants/features/grimoires/grimoires.ts";
 import { HOME_PATH } from "@/constants/shared/routes.ts";
-import { LINK_PAGE_COPY } from "@/copy/features/accounts/login.ts";
 import { currentUser } from "@/server/features/accounts/current-user.ts";
 import { endEverySession } from "@/server/features/accounts/user-writes.ts";
 import { getGrimoire } from "@/server/features/grimoires/grimoire-reads.ts";
@@ -38,7 +40,7 @@ import { removeFromGrimoire } from "@/server/features/grimoires/membership-write
 import { grimoireInvitations } from "@/server/shared/db/tables/grimoire-members.ts";
 
 async function linkPageHtml(token: string): Promise<string> {
-  return renderToStaticMarkup(
+  return siteHtml(
     await SignInLinkPage({
       params: Promise.resolve({}),
       searchParams: Promise.resolve({ token }),
@@ -187,12 +189,17 @@ describe("joining a grimoire from an emailed link", () => {
 
     const signedIn = await linkPageHtml(token);
 
-    expect(signedIn).toContain(LINK_PAGE_COPY.expired);
+    expect(signedIn).toContain(t("linkPage.expired"));
     expect(signedIn).toContain(
-      renderToStaticMarkup(LINK_PAGE_COPY.expiredNext),
+      siteHtml(
+        t("linkPage.expiredNext", {
+          minutes: SIGN_IN_LINK_MINUTES,
+          days: INVITATION_LINK_LIFETIME_DAYS,
+        }),
+      ),
     );
     expect(signedIn).toContain(
-      `href="/grimoires">${LINK_PAGE_COPY.openGrimoires}</a>`,
+      `href="/grimoires">${t("linkPage.openGrimoires")}</a>`,
     );
     expect(signedIn).not.toContain(first.name);
     expect(signedIn).not.toContain('href="/login"');
@@ -200,9 +207,9 @@ describe("joining a grimoire from an emailed link", () => {
     forgetSessionCookie();
     const signedOut = await linkPageHtml(token);
 
-    expect(signedOut).toContain(LINK_PAGE_COPY.expired);
-    expect(signedOut).toContain(`href="/login">${LINK_PAGE_COPY.signIn}</a>`);
-    expect(signedOut).not.toContain(LINK_PAGE_COPY.openGrimoires);
+    expect(signedOut).toContain(t("linkPage.expired"));
+    expect(signedOut).toContain(`href="/login">${t("linkPage.signIn")}</a>`);
+    expect(signedOut).not.toContain(t("linkPage.openGrimoires"));
     expect(signedOut).not.toContain(first.name);
   });
 

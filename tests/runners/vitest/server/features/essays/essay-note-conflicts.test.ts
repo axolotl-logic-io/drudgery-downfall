@@ -2,12 +2,13 @@ import { describe, expect, test } from "vitest";
 import { testEssay } from "#tests/runners/vitest/server/shared/essay-test-kit.ts";
 import { doesWriteExpireRead } from "#tests/runners/vitest/server/shared/read-cache-test-kit.ts";
 import { signIn } from "#tests/runners/vitest/server/shared/session-test-kit.ts";
+import { t } from "#tests/shared/site-text.ts";
 import { sharedGrimoire } from "#tests/shared/stored-members-test-kit.ts";
 import { testData } from "#tests/shared/test-database/data-test-kit.ts";
 import { readEssayNotes } from "#tests/shared/test-database/page-reads-test-kit.ts";
 import { testUser } from "#tests/shared/test-database/user-test-kit.ts";
 import { saveEssayNoteAction } from "@/actions/features/essays/essay-actions.ts";
-import { ESSAY_COPY } from "@/copy/features/essays/essay.ts";
+import { NOTE_MAX } from "@/constants/features/notes/notes.ts";
 
 describe("essay note conflicts", () => {
   test("an edit of a note that changed since it was opened stops with the newer text, until the user has seen it", async () => {
@@ -23,7 +24,7 @@ describe("essay note conflicts", () => {
       return saveEssayNoteAction({ ...address, id: note?.id, opened, text });
     }
     function changedTo(latest: string): object {
-      return { kind: "problem", text: ESSAY_COPY.notes.changed, latest };
+      return { kind: "problem", text: t("essay.notes.changed"), latest };
     }
 
     await expect(edit("Opened", "Owner's")).resolves.toStrictEqual({
@@ -86,7 +87,7 @@ describe("essay note conflicts", () => {
       }),
     ).resolves.toStrictEqual({
       kind: "problem",
-      text: ESSAY_COPY.notes.problem,
+      text: t("essay.notes.problem", { max: NOTE_MAX }),
     });
     await expect(readEssayNotes(owner.id, address)).resolves.toStrictEqual([
       note,

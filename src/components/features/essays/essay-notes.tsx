@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import { type JSX, useRef, useState } from "react";
 import { saveEssayNoteAction } from "@/actions/features/essays/essay-actions.ts";
 import { reportAsyncEventFailure } from "@/components/base/async-event.ts";
@@ -12,7 +13,6 @@ import {
   NoteEntry,
   NoteList,
 } from "@/components/features/notes/note-list.tsx";
-import { ESSAY_COPY } from "@/copy/features/essays/essay.ts";
 import type { EssayAddress } from "@/domain/features/essays/essay-address.ts";
 import type {
   EssayNote,
@@ -24,8 +24,6 @@ import { useNextFocus } from "@/hooks/shared/use-next-focus.ts";
 import { useNotification } from "@/hooks/shared/use-notification.ts";
 import { useRequest } from "@/hooks/shared/use-request.ts";
 import { noteExcerpt } from "@/util/features/notes/note-excerpt.ts";
-
-const COPY: typeof ESSAY_COPY.notes = ESSAY_COPY.notes;
 
 const ADD = "add";
 
@@ -40,6 +38,7 @@ function EssayNoteRow({
   readonly onEdit: (note: EssayNote) => void;
   readonly onRemove: (note: EssayNote) => void;
 }): JSX.Element {
+  const t = useTranslations();
   function edit(): void {
     onEdit(note);
   }
@@ -58,21 +57,21 @@ function EssayNoteRow({
               variant="link"
               size="sm"
               onClick={edit}
-              aria-label={COPY.editNote(excerpt)}
+              aria-label={t("essay.notes.editNote", { excerpt })}
               data-note={note.id}
               disabled={busy}
             >
-              {COPY.edit}
+              {t("essay.notes.edit")}
             </Button>
             <Button
               variant="link"
               tone="danger"
               size="sm"
               onClick={remove}
-              aria-label={COPY.removeNote(excerpt)}
+              aria-label={t("essay.notes.removeNote", { excerpt })}
               disabled={busy}
             >
-              {COPY.remove}
+              {t("essay.notes.remove")}
             </Button>
           </>
         }
@@ -88,6 +87,7 @@ function EssayNotes({
   readonly address: EssayAddress;
   readonly notes: readonly EssayNote[];
 }): JSX.Element {
+  const t = useTranslations();
   const [editor, setEditor] = useState<EssayNote | "new" | undefined>(
     undefined,
   );
@@ -95,8 +95,14 @@ function EssayNotes({
   function report(problem: string | undefined): void {
     show(problem, { error: true });
   }
-  const { busy: removing, request } = useRequest(COPY.removeFailed, report);
-  const { request: requestUndo } = useRequest(COPY.restoreFailed, report);
+  const { busy: removing, request } = useRequest(
+    t("essay.notes.removeFailed"),
+    report,
+  );
+  const { request: requestUndo } = useRequest(
+    t("essay.notes.restoreFailed"),
+    report,
+  );
   const rootRef = useRef<HTMLDivElement>(null);
   const busy = editor !== undefined || removing;
   const focusNext = useNextFocus(!busy);
@@ -117,11 +123,11 @@ function EssayNotes({
   async function save(text: string, newer?: string): Promise<NoteAnswer> {
     let id: string | undefined;
     let opened: string | undefined;
-    let message: string = COPY.added;
+    let message: string = t("essay.notes.added");
     if (editor !== undefined && editor !== "new") {
       ({ id } = editor);
       opened = newer ?? editor.text;
-      message = COPY.saved;
+      message = t("essay.notes.saved");
     }
     show(undefined);
     const result = await saveEssayNoteAction({ ...address, id, opened, text });
@@ -133,7 +139,7 @@ function EssayNotes({
   async function restoreNote(undo: RemovedNote): Promise<ActionResult> {
     const result = await saveEssayNoteAction({ ...address, undo });
     if (result.kind === "saved") {
-      show(COPY.restored);
+      show(t("essay.notes.restored"));
     }
     return result;
   }
@@ -152,10 +158,10 @@ function EssayNotes({
           refocus((notes[at + 1] ?? notes[at - 1])?.id ?? ADD);
           const { undo } = result;
           show(
-            COPY.removed,
+            t("essay.notes.removed"),
             undo && {
               action: {
-                label: ESSAY_COPY.undo,
+                label: t("essay.undo"),
                 run: (): Promise<boolean> =>
                   requestUndo(() => restoreNote(undo)),
               },
@@ -195,14 +201,18 @@ function EssayNotes({
         disabled={busy}
         onClick={add}
       >
-        {COPY.add}
+        {t("essay.notes.add")}
       </Button>
     );
   const list =
     notes.length > 0 ? (
-      <NoteList aria-label={COPY.heading}>{notes.map(row)}</NoteList>
+      <NoteList aria-label={t("essay.notes.heading")}>
+        {notes.map(row)}
+      </NoteList>
     ) : (
-      <EmptyText>{COPY.empty}</EmptyText>
+      <EmptyText>
+        {t("essay.notes.empty", { button: t("essay.notes.add") })}
+      </EmptyText>
     );
   return (
     <div className="grid min-w-0 gap-4" ref={rootRef}>

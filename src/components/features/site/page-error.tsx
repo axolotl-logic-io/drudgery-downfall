@@ -1,15 +1,14 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import { type JSX, useEffect, useSyncExternalStore } from "react";
 import { Button } from "@/components/base/button.tsx";
 import { ProblemPanel } from "@/components/base/problem-panel.tsx";
 import { reloadForNewerBuild } from "@/components/features/site/newer-build-reload.ts";
-import { PROBLEMS_COPY } from "@/copy/shared/problems.ts";
 import { useSettling } from "@/hooks/shared/use-hydrated.ts";
 import {
   isUnrecognisedCaseName,
   readAppErrorCase,
-  userMessage,
 } from "@/util/shared/app-error.ts";
 
 function subscribeToNothing(): () => void {
@@ -33,6 +32,7 @@ function PageError({
   onRetry: () => void;
   flush?: boolean;
 }): JSX.Element {
+  const t = useTranslations();
   useEffect(() => {
     if (isUnrecognisedCaseName(error.digest)) {
       reloadForNewerBuild();
@@ -49,22 +49,22 @@ function PageError({
   const errorCase = readAppErrorCase(error.digest);
   let message: string;
   if (errorCase === "unknown") {
-    message = PROBLEMS_COPY.unknownError;
+    message = t("problems.unknownError");
   } else if (errorCase === "database-query-failed") {
-    message = PROBLEMS_COPY.queryFailed;
+    message = t("problems.queryFailed");
   } else {
-    message = userMessage(errorCase);
+    message = t(`problems.cases.${errorCase}`);
   }
   return (
     <ProblemPanel
       announce={true}
       flush={flush}
-      heading={PROBLEMS_COPY.errorHeading}
+      heading={t("problems.errorHeading")}
       as={headingLevel}
       message={message}
       settling={settling}
     >
-      <Button onClick={onRetry}>{PROBLEMS_COPY.retry}</Button>
+      <Button onClick={onRetry}>{t("problems.retry")}</Button>
     </ProblemPanel>
   );
 }

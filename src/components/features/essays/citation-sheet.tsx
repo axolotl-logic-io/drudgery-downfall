@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import {
   type ChangeEvent,
   type JSX,
@@ -25,7 +26,6 @@ import { Heading } from "@/components/base/typography.tsx";
 import { matchingReferences } from "@/components/features/essays/citation.ts";
 import { WorksCitedText } from "@/components/features/zotero/works-cited-text.tsx";
 import { CITATION_TEXT_MAX } from "@/constants/features/essays/essays.ts";
-import { ESSAY_COPY as COPY } from "@/copy/features/essays/essay.ts";
 import {
   CITATION_TEXT,
   type Citation,
@@ -40,6 +40,7 @@ function ReferenceChoice({
   readonly reference: CitationReference;
   readonly onChoose: (reference: CitationReference) => void;
 }): JSX.Element {
+  const t = useTranslations();
   function select(): void {
     onChoose(reference);
   }
@@ -50,12 +51,12 @@ function ReferenceChoice({
         <WorksCitedText entry={entry} />
         {defaultText !== null && (
           <span className="text-sm font-semibold text-muted">
-            {COPY.citationPreview(defaultText)}
+            {t("essay.citationPreview", { text: defaultText })}
           </span>
         )}
         {defaultText === null && (
           <span className="text-sm font-semibold text-muted">
-            {COPY.citationNeedsSync}
+            {t("essay.citationNeedsSync")}
           </span>
         )}
       </Stack>
@@ -99,6 +100,7 @@ function CitationPicker({
   readonly collections: readonly CitationCollection[];
   readonly onChoose: (reference: CitationReference) => void;
 }): JSX.Element {
+  const t = useTranslations();
   const [search, setSearch] = useState("");
   const [showBuried, setShowBuried] = useState(false);
   const searchRef = useRef<HTMLInputElement>(null);
@@ -113,7 +115,14 @@ function CitationPicker({
     setShowBuried((shown) => !shown);
   }
   if (collections.length === 0) {
-    return <Notice>{COPY.noCitationCollections}</Notice>;
+    return (
+      <Notice>
+        {t("essay.noCitationCollections", {
+          kind: t("passages.kinds.zotero-collection"),
+          button: t("grimoireOverview.allPassages.newPassage"),
+        })}
+      </Notice>
+    );
   }
   const { groups, buried, buriedCount } = matchingReferences(
     collections,
@@ -123,19 +132,24 @@ function CitationPicker({
   if (buriedCount > 0) {
     status =
       search.trim() === ""
-        ? COPY.buriedReferences(buriedCount)
-        : COPY.buriedMatches(buriedCount);
+        ? t("essay.buriedReferences", { count: buriedCount })
+        : t("essay.buriedMatches", { count: buriedCount });
   } else if (groups.every(({ references }) => references.length === 0)) {
     status =
-      search.trim() === "" ? COPY.noReferences : COPY.noMatchingReferences;
+      search.trim() === ""
+        ? t("essay.noReferences", {
+            kind: t("passages.kinds.zotero-collection"),
+            button: t("zotero.list.sync"),
+          })
+        : t("essay.noMatchingReferences");
   }
   const showLabel: string =
-    showBuried === true ? COPY.hideBuried : COPY.showBuried;
+    showBuried === true ? t("essay.hideBuried") : t("essay.showBuried");
   return (
     <>
       <SearchField
         inputRef={searchRef}
-        label={COPY.citationSearch}
+        label={t("essay.citationSearch")}
         value={search}
         onValueChange={change}
       />
@@ -176,6 +190,7 @@ function CitationDetails({
   readonly onRemove: () => void;
   readonly onReplace: () => void;
 }): JSX.Element {
+  const t = useTranslations();
   const [draft, setDraft] = useState<string | undefined>(undefined);
   const text = draft ?? citation.text;
   const [problem, setProblem] = useState<string | undefined>(undefined);
@@ -191,7 +206,7 @@ function CitationDetails({
     }
     const own = CITATION_TEXT.safeParse(draft).data;
     if (own === undefined) {
-      setProblem(COPY.citationLength);
+      setProblem(t("essay.citationLength", { max: CITATION_TEXT_MAX }));
     } else {
       onSave(own);
     }
@@ -206,21 +221,21 @@ function CitationDetails({
         <WorksCitedText entry={citation.entry} hanging={false} />
       </p>
       {citation.referenceId === null && (
-        <p className="bg-field/70 text-muted">{COPY.noLongerInZotero}</p>
+        <p className="bg-field/70 text-muted">{t("essay.noLongerInZotero")}</p>
       )}
       <TextField
         ref={fieldRef}
-        label={COPY.citationText}
-        hint={COPY.defaultCitationText(citation.defaultText)}
+        label={t("essay.citationText")}
+        hint={t("essay.defaultCitationText", { text: citation.defaultText })}
         value={text}
         onChange={change}
         error={problem}
         maxLength={CITATION_TEXT_MAX}
       />
       <DialogActions>
-        <DialogCancel>{COPY.cancel}</DialogCancel>
+        <DialogCancel>{t("essay.cancel")}</DialogCancel>
         <Button tone="danger" onClick={onRemove}>
-          {COPY.remove}
+          {t("essay.remove")}
         </Button>
         {citation.referenceId !== null && citation.href !== null && (
           <a
@@ -229,15 +244,15 @@ function CitationDetails({
             rel="noreferrer"
             {...buttonAppearance({ variant: "link" })}
           >
-            {COPY.openInZotero}
+            {t("essay.openInZotero")}
           </a>
         )}
         {citation.referenceId === null && (
           <Button variant="link" onClick={onReplace}>
-            {COPY.replaceCitation}
+            {t("essay.replaceCitation")}
           </Button>
         )}
-        <Button type="submit">{COPY.citationDone}</Button>
+        <Button type="submit">{t("essay.citationDone")}</Button>
       </DialogActions>
     </form>
   );
@@ -256,6 +271,7 @@ function CitationSheet({
   readonly onClose: () => void;
   readonly finalFocus: () => boolean | undefined;
 }): JSX.Element {
+  const t = useTranslations();
   function firstField(): HTMLInputElement | null {
     return fieldRef.current;
   }
@@ -268,7 +284,7 @@ function CitationSheet({
     <FormDialog
       sheet={true}
       title={title}
-      closeLabel={COPY.close}
+      closeLabel={t("essay.close")}
       open={true}
       onOpenChange={onOpenChange}
       finalFocus={finalFocus}

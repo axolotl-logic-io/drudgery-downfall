@@ -10,6 +10,7 @@ import {
   PHONE_VIEWPORT,
   setViewport,
 } from "#tests/runners/vitest/browser/shared/stable/browser.ts";
+import { t } from "#tests/shared/site-text.ts";
 import { containing, named } from "#tests/shared/stable/named.ts";
 import { changeTaskAction } from "@/actions/features/passages/task-actions.ts";
 import { QuickAdd } from "@/components/features/quick-add/quick-add.tsx";
@@ -18,9 +19,7 @@ import {
   SiteLinks,
 } from "@/components/features/site/page-header.tsx";
 import { SitePanel } from "@/components/features/site/site-panel.tsx";
-import { PASSAGES_COPY } from "@/copy/features/passages/passages.ts";
-import { QUICK_ADD_COPY } from "@/copy/features/quick-add/quick-add.ts";
-import { SITE_COPY } from "@/copy/shared/site.ts";
+import { TASK_LINE_MAX } from "@/constants/features/passages/passages.ts";
 import { PASSAGE_ID } from "@/domain/features/passages/passage.ts";
 import type { QuickAddGrimoire } from "@/domain/features/quick-add/quick-add.ts";
 import { GRIMOIRE_ID } from "@/domain/shared/ids.ts";
@@ -105,7 +104,9 @@ describe("the Quick Add dialog", () => {
       await expect
         .element(text)
         .toHaveAccessibleDescription(
-          containing(QUICK_ADD_COPY.problem("missing")),
+          containing(
+            t("quickAdd.problem", { problem: "missing", max: TASK_LINE_MAX }),
+          ),
         );
       await expect.element(text).toHaveFocus();
 
@@ -115,7 +116,7 @@ describe("the Quick Add dialog", () => {
       await userEvent.keyboard("{Enter}");
 
       await expect.element(passage).toHaveValue("Sketches");
-      await expect.element(text).toHaveAccessibleName(QUICK_ADD_COPY.textLabel);
+      await expect.element(text).toHaveAccessibleName(t("taskWords.task"));
       await expect
         .element(dialog.getByRole("checkbox"))
         .not.toBeInTheDocument();
@@ -124,7 +125,7 @@ describe("the Quick Add dialog", () => {
       await quickAdd.submitButton().click();
 
       await expect
-        .element(dialog.getByRole(...named("button", QUICK_ADD_COPY.saving)))
+        .element(dialog.getByRole(...named("button", t("quickAdd.saving"))))
         .toBeDisabled();
       await expect.element(text).toHaveFocus();
       await expect.element(dialog.getByRole("status")).not.toBeInTheDocument();
@@ -165,11 +166,11 @@ describe("the Quick Add dialog", () => {
         .element(dialog.getByRole("status"))
         .toHaveTextContent(`Added to Plans in ${OTHER_GRIMOIRE.name}.`);
 
-      await dialog.getByRole(...named("button", PASSAGES_COPY.undo)).click();
+      await dialog.getByRole(...named("button", t("passages.undo"))).click();
 
       await expect
         .element(dialog.getByRole("status"))
-        .toHaveTextContent(PASSAGES_COPY.undoneChange);
+        .toHaveTextContent(t("passages.undoneChange"));
       expect(changeTaskAction).toHaveBeenCalledExactlyOnceWith(historyRequest);
     });
 
@@ -202,7 +203,7 @@ describe("the Quick Add dialog", () => {
       await quickAdd.submitButton().click();
 
       await expect
-        .element(dialog.getByRole(...named("button", QUICK_ADD_COPY.saving)))
+        .element(dialog.getByRole(...named("button", t("quickAdd.saving"))))
         .toBeDisabled();
       await expect.element(dialog.getByRole("status")).not.toBeInTheDocument();
     });
@@ -214,7 +215,7 @@ describe("the Quick Add dialog", () => {
 
       await expect
         .element(quickAdd.dialog().getByRole("alert"))
-        .toHaveTextContent(QUICK_ADD_COPY.loadFailed);
+        .toHaveTextContent(t("quickAdd.loadFailed"));
       await expect.element(quickAdd.closeButton()).toHaveFocus();
     });
 
@@ -274,16 +275,16 @@ describe("the Quick Add dialog", () => {
 
       first.resolve({
         kind: "problem",
-        text: QUICK_ADD_COPY.passageUnavailable,
+        text: t("quickAdd.passageUnavailable"),
       });
 
       await expect
         .element(dialog.getByRole("alert"))
-        .toHaveTextContent(QUICK_ADD_COPY.passageUnavailable);
+        .toHaveTextContent(t("quickAdd.passageUnavailable"));
       await expect.element(text).toHaveValue("Fire on Friday");
       await expect
         .element(
-          dialog.getByRole(...named("button", SITE_COPY.closeNotification)),
+          dialog.getByRole(...named("button", t("site.closeNotification"))),
         )
         .not.toBeInTheDocument();
 
@@ -295,9 +296,7 @@ describe("the Quick Add dialog", () => {
 
       await expect
         .element(
-          dialog.getByRole(
-            ...named("checkbox", QUICK_ADD_COPY.checkedOffLabel),
-          ),
+          dialog.getByRole(...named("checkbox", t("quickAdd.checkedOffLabel"))),
         )
         .toHaveFocus();
 

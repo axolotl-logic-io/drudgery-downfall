@@ -3,9 +3,10 @@ import { formOf } from "#tests/runners/vitest/server/shared/form-test-kit.ts";
 import { signIn } from "#tests/runners/vitest/server/shared/session-test-kit.ts";
 import { twoUsers } from "#tests/runners/vitest/server/shared/two-users-test-kit.ts";
 import { requireTestCondition } from "#tests/shared/condition-test-kit.ts";
+import { t } from "#tests/shared/site-text.ts";
 import { readPassages } from "#tests/shared/test-database/page-reads-test-kit.ts";
 import { savePassageAction } from "@/actions/features/passages/passage-actions.ts";
-import { PASSAGES_COPY } from "@/copy/features/passages/passages.ts";
+import { PASSAGE_WORD_MAX } from "@/constants/features/passages/passages.ts";
 import { changeGrimoireStatus } from "@/server/features/grimoires/grimoire-writes.ts";
 
 describe("passage settings", () => {
@@ -21,7 +22,10 @@ describe("passage settings", () => {
     await expect(
       savePassageAction(formOf({ ...fields, name: " " })),
     ).resolves.toMatchObject({
-      nameProblem: PASSAGES_COPY.nameProblem("missing"),
+      nameProblem: t("passages.nameProblem", {
+        problem: "missing",
+        max: PASSAGE_WORD_MAX,
+      }),
       draft: { type: "task" },
     });
     expect(
@@ -64,16 +68,16 @@ describe("passage settings", () => {
     const moved = { ...fields, passageId: added.id, destination: gone.id };
 
     await expect(savePassageAction(formOf(moved))).resolves.toMatchObject({
-      error: PASSAGES_COPY.changeProblems.inactive,
+      error: t("passages.changeProblems.inactive"),
     });
     await expect(
       savePassageAction(formOf({ ...moved, type: "essay" })),
-    ).resolves.toMatchObject({ error: PASSAGES_COPY.invalidChange });
+    ).resolves.toMatchObject({ error: t("passages.changeProblems.invalid") });
 
     await signIn(stranger);
 
     await expect(savePassageAction(edit)).resolves.toMatchObject({
-      error: PASSAGES_COPY.unavailable,
+      error: t("passages.unavailable"),
     });
     await expect(readPassages(stranger.id, grimoireId)).resolves.toStrictEqual(
       [],

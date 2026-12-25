@@ -1,4 +1,5 @@
 import { useRouter } from "next/navigation";
+import { useTranslations } from "next-intl";
 import {
   type TransitionStartFunction,
   useRef,
@@ -6,7 +7,7 @@ import {
   useTransition,
 } from "react";
 import { saveParagraphAction } from "@/actions/features/essays/essay-actions.ts";
-import { ESSAY_COPY as COPY } from "@/copy/features/essays/essay.ts";
+import { PARAGRAPH_MAX } from "@/constants/features/essays/essays.ts";
 import type { EssayAddress } from "@/domain/features/essays/essay-address.ts";
 import type { NodeId } from "@/domain/features/essays/outline.ts";
 import type {
@@ -29,6 +30,7 @@ import { noteSavedWords } from "@/hooks/features/essays/use-saved-words.ts";
 import { attempt } from "@/hooks/shared/attempt.ts";
 import { useFocusReturn } from "@/hooks/shared/use-focus-return.ts";
 import type { useNotification } from "@/hooks/shared/use-notification.ts";
+import type { Translate } from "@/i18n/translate.ts";
 import { essayPath, paragraphPath } from "@/util/features/essays/essay-path.ts";
 
 type Destination =
@@ -39,20 +41,19 @@ interface SaveIntent {
   readonly destination?: Destination | undefined;
 }
 
-const SAVE_PROBLEMS: Readonly<
-  Record<
-    Exclude<ParagraphResult["kind"], "saved" | "conflict" | "missing">,
-    string
-  >
-> = {
-  invalid: COPY.paragraphLength,
-  "reference-unavailable": COPY.referenceUnavailable,
-};
+function saveProblem(
+  t: Translate,
+  kind: Exclude<ParagraphResult["kind"], "saved" | "conflict" | "missing">,
+): string {
+  return kind === "invalid"
+    ? t("essay.paragraphLength", { max: PARAGRAPH_MAX })
+    : t("essay.referenceUnavailable");
+}
 
-function paragraphGone(target: ParagraphTarget): string {
+function paragraphGone(t: Translate, target: ParagraphTarget): string {
   return "id" in target
-    ? COPY.paragraphUnavailable
-    : COPY.paragraphPlaceUnavailable;
+    ? t("essay.paragraphUnavailable")
+    : t("essay.paragraphPlaceUnavailable");
 }
 
 interface ParagraphDraft {
@@ -95,6 +96,7 @@ function useParagraphDraft(
   view: ParagraphEditorView,
   show: ReturnType<typeof useNotification>,
 ): ParagraphDraft {
+  const t = useTranslations();
   const router = useRouter();
   const back = essayPath(address);
   const [saved, setSaved] = useState(view.current);
@@ -177,14 +179,14 @@ function useParagraphDraft(
         },
       );
       if (change === undefined) {
-        refuse(paragraphGone(target));
+        refuse(paragraphGone(t, target));
         return;
       }
       const result = await attempt(() =>
         saveParagraphAction({ ...address, change }),
       );
       if (result === "failed") {
-        refuse(COPY.paragraphFailed);
+        refuse(t("essay.paragraphFailed"));
         return;
       }
       if (result.kind === "conflict") {
@@ -192,20 +194,20 @@ function useParagraphDraft(
         return;
       }
       if (result.kind === "problem") {
-        refuse(result.text ?? COPY.paragraphFailed);
+        refuse(result.text ?? t("essay.paragraphFailed"));
         return;
       }
       if (result.kind === "missing") {
-        refuse(paragraphGone(target));
+        refuse(paragraphGone(t, target));
         return;
       }
       if (result.kind !== "saved") {
-        refuse(SAVE_PROBLEMS[result.kind]);
+        refuse(saveProblem(t, result.kind));
         return;
       }
 
       takeSaved(result.current);
-      show(COPY.paragraphSaved);
+      show(t("essay.paragraphSaved"));
       noteSavedWords();
       const { destination } = request;
       if (destination?.kind === "previous" || destination?.kind === "next") {

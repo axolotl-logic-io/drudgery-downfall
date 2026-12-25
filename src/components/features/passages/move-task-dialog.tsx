@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import { type JSX, type SubmitEvent, useState } from "react";
 import { reportAsyncEventFailure } from "@/components/base/async-event.ts";
 import { Button } from "@/components/base/button.tsx";
@@ -14,7 +15,6 @@ import { Alert } from "@/components/base/form-message.tsx";
 import { Stack } from "@/components/base/stack.tsx";
 import { grimoireOption } from "@/components/features/grimoires/grimoire-option.ts";
 import { OriginalText } from "@/components/features/passages/original-text.tsx";
-import { PASSAGES_COPY } from "@/copy/features/passages/passages.ts";
 import type {
   MoveGrimoire,
   MovePassage,
@@ -24,8 +24,18 @@ import type { Task } from "@/domain/features/passages/task.ts";
 import type { GrimoireId } from "@/domain/shared/ids.ts";
 import type { PassageChanges } from "@/hooks/features/passages/use-passage-changes.ts";
 import { usePassageDestination } from "@/hooks/features/passages/use-passage-destination.ts";
+import type { Translate } from "@/i18n/translate.ts";
+import { itemWords } from "@/util/features/passages/item-words.ts";
+
+function carriedOver(task: Task): "plain" | "recurring" | "checkedOff" {
+  if (task.recurring) {
+    return "recurring";
+  }
+  return task.checkedOff ? "checkedOff" : "plain";
+}
 
 function taskHint(
+  t: Translate,
   task: Task,
   destination: MovePassage,
   current: GrimoireId,
@@ -33,21 +43,28 @@ function taskHint(
   const { passage, grimoire } = destination;
   if (passage.type !== "task") {
     if (task.taskNumber !== null) {
-      return PASSAGES_COPY.leavesTasks(passage.name, task);
+      return t(`passages.leavesTasks.${carriedOver(task)}`, {
+        name: passage.name,
+      });
     }
     return "";
   }
   if (task.taskNumber === null) {
-    return PASSAGES_COPY.becomesTask(grimoire.name, grimoire.nextTaskNumber);
+    return t("passages.newTaskNumber.plain", {
+      name: grimoire.name,
+      number: grimoire.nextTaskNumber,
+    });
   }
   if (grimoire.id === current) {
-    return PASSAGES_COPY.sameTaskNumber(grimoire.name, task.taskNumber);
+    return t("passages.sameTaskNumber", {
+      name: grimoire.name,
+      number: task.taskNumber,
+    });
   }
-  return PASSAGES_COPY.newTaskNumber(
-    grimoire.name,
-    grimoire.nextTaskNumber,
-    task,
-  );
+  return t(`passages.newTaskNumber.${carriedOver(task)}`, {
+    name: grimoire.name,
+    number: grimoire.nextTaskNumber,
+  });
 }
 
 function TaskMoveDialog({
@@ -67,6 +84,7 @@ function TaskMoveDialog({
   readonly finalFocus: () => boolean;
   readonly onClosed: () => void;
 }): JSX.Element {
+  const t = useTranslations();
   const [open, setOpen] = useState(true);
   const [problem, setProblem] = useState<string | undefined>();
   const {
@@ -107,29 +125,29 @@ function TaskMoveDialog({
       reportAsyncEventFailure(move(destination));
     }
   }
-  const copy = PASSAGES_COPY.wordsOf(passage.type).move;
+  const words = itemWords(passage.type);
   let hint = "";
   let { options } = passageField;
   if (destination === undefined) {
-    options = [{ value: "", label: PASSAGES_COPY.noMovePassages }];
+    options = [{ value: "", label: t("passages.noMovePassages") }];
   } else {
-    hint = taskHint(task, destination, grimoireId);
+    hint = taskHint(t, task, destination, grimoireId);
   }
   return (
     <FormDialog
-      title={copy.title}
-      description={copy.description}
-      closeLabel={PASSAGES_COPY.close}
+      title={t(`${words}.move.title`)}
+      description={t(`${words}.move.description`)}
+      closeLabel={t("passages.close")}
       closeDisabled={busy}
       open={open}
       onOpenChange={setOpen}
       onClosed={onClosed}
       finalFocus={finalFocus}
     >
-      <OriginalText label={copy.original} text={task.text} />
+      <OriginalText label={t(`${words}.move.original`)} text={task.text} />
       <Stack as="form" gap={3} onSubmit={submit}>
         <SelectField
-          label={PASSAGES_COPY.fields.grimoire}
+          label={t("passages.fields.grimoire")}
           name="grimoire"
           value={destinationGrimoire}
           onValueChange={chooseGrimoire}
@@ -137,13 +155,13 @@ function TaskMoveDialog({
           options={grimoires.map((each) => {
             let { name } = each;
             if (each.id === grimoireId) {
-              name = PASSAGES_COPY.thisGrimoire(name);
+              name = t("passages.thisGrimoire", { name });
             }
-            return grimoireOption({ ...each, name }, !each.active);
+            return grimoireOption(t, { ...each, name }, !each.active);
           })}
         />
         <SelectField
-          label={PASSAGES_COPY.fields.passage}
+          label={t("passages.fields.passage")}
           name="passage"
           {...passageField}
           disabled={busy || destination === undefined}
@@ -152,14 +170,14 @@ function TaskMoveDialog({
         {hint !== "" && <FieldHint aria-live="polite">{hint}</FieldHint>}
         {problem !== undefined && <Alert>{problem}</Alert>}
         <DialogActions>
-          <DialogCancel disabled={busy}>{PASSAGES_COPY.cancel}</DialogCancel>
+          <DialogCancel disabled={busy}>{t("passages.cancel")}</DialogCancel>
           <Button
             type="submit"
             busy={busy}
             disabled={destination === undefined}
             icon="move-task"
           >
-            {copy.title}
+            {t(`${words}.move.title`)}
           </Button>
         </DialogActions>
       </Stack>

@@ -5,6 +5,7 @@ import {
 } from "#tests/runners/vitest/server/shared/grimoire-list-test-kit.ts";
 import { doesWriteExpireRead } from "#tests/runners/vitest/server/shared/read-cache-test-kit.ts";
 import { signIn } from "#tests/runners/vitest/server/shared/session-test-kit.ts";
+import { t } from "#tests/shared/site-text.ts";
 import {
   addInvitee,
   ownerWithTwoGrimoires,
@@ -12,12 +13,11 @@ import {
 import { listGrimoirePeople } from "#tests/shared/test-database/page-reads-test-kit.ts";
 import { testUser } from "#tests/shared/test-database/user-test-kit.ts";
 import { answerInvitationAction } from "@/actions/features/grimoires/membership-actions.ts";
-import { PENDING_COPY } from "@/copy/features/grimoires/grimoire-members.ts";
 import type { ActionResult } from "@/domain/shared/action-result.ts";
 import { getGrimoire } from "@/server/features/grimoires/grimoire-reads.ts";
 import { removeFromGrimoire } from "@/server/features/grimoires/membership-writes.ts";
 
-const GONE: ActionResult = { kind: "problem", text: PENDING_COPY.failed };
+const GONE: ActionResult = { kind: "problem", text: t("invitations.failed") };
 
 describe("answering an invitation to a grimoire", () => {
   test("accepting one pending grimoire leaves the others pending, and can't be done twice", async () => {

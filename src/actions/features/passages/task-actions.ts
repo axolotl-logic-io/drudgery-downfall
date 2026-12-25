@@ -1,9 +1,9 @@
 "use server";
 
+import { getTranslations } from "next-intl/server";
 import { savedPassageChange } from "@/actions/features/passages/saved-passage-change.ts";
 import { refuseAppError } from "@/actions/shared/refuse-app-error.ts";
-import { GRIMOIRE_OVERVIEW_COPY } from "@/copy/features/grimoires/grimoire-overview.ts";
-import { PASSAGES_COPY } from "@/copy/features/passages/passages.ts";
+import { TASK_LINE_MAX } from "@/constants/features/passages/passages.ts";
 import {
   PASSAGE_CHANGE_REQUEST,
   type SavedPassageChange,
@@ -15,13 +15,17 @@ import { writePassageContents } from "@/server/features/passages/task-writes.ts"
 async function changeTaskAction(
   request: unknown,
 ): Promise<ActionResult<SavedPassageChange>> {
+  const t = await getTranslations();
   const input = PASSAGE_CHANGE_REQUEST.safeParse(request);
   if (!input.success) {
     const [, field, part] = input.error.issues[0]?.path ?? [];
     if (field === "text" || (field === "texts" && part !== undefined)) {
-      return { kind: "problem", text: PASSAGES_COPY.invalidText };
+      return {
+        kind: "problem",
+        text: t("passages.invalidText", { max: TASK_LINE_MAX }),
+      };
     }
-    return { kind: "problem", text: PASSAGES_COPY.invalidChange };
+    return { kind: "problem", text: t("passages.changeProblems.invalid") };
   }
   return await refuseAppError(
     async (): Promise<ActionResult<SavedPassageChange>> => {
@@ -39,17 +43,20 @@ async function changeTaskAction(
       if (written.kind === "duplicate") {
         const already =
           change.kind === "move"
-            ? PASSAGES_COPY.alreadyThere
-            : GRIMOIRE_OVERVIEW_COPY.adder.already;
+            ? "passages.alreadyThere"
+            : "grimoireOverview.adder.already";
         return {
           kind: "problem",
-          text: already(written.text, written.checkedOff),
+          text: t(already, {
+            text: written.text,
+            checkedOff: String(written.checkedOff),
+          }),
         };
       }
       if (written.kind !== "saved") {
         return {
           kind: "problem",
-          text: PASSAGES_COPY.changeProblems[written.kind],
+          text: t(`passages.changeProblems.${written.kind}`),
         };
       }
       if (
@@ -62,7 +69,7 @@ async function changeTaskAction(
       return savedPassageChange({ grimoireId, passageId }, written.version);
     },
     (text) => ({ kind: "problem", text }),
-    PASSAGES_COPY.changeFailed,
+    t("passages.changeFailed"),
   );
 }
 

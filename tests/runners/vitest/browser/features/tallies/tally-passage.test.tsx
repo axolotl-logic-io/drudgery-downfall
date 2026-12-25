@@ -5,15 +5,17 @@ import { holdAction } from "#tests/runners/vitest/browser/shared/hold-action-tes
 import { renderInSite } from "#tests/runners/vitest/browser/shared/render-in-site-test-kit.tsx";
 import { sampleGrimoireId } from "#tests/runners/vitest/shared/id-test-kit.ts";
 import { samplePassage, sampleTask } from "#tests/shared/passage-test-kit.ts";
+import { t } from "#tests/shared/site-text.ts";
 import { named } from "#tests/shared/stable/named.ts";
 import { changeTaskAction } from "@/actions/features/passages/task-actions.ts";
 import { incrementTallyAction } from "@/actions/features/tallies/tally-actions.ts";
 import { EditablePassage } from "@/components/features/passages/editable-passage.tsx";
 import { GrimoireCardTasks } from "@/components/features/passages/grimoire-card-tasks.tsx";
-import { TALLY_DAYS } from "@/constants/features/tallies/tallies.ts";
-import { PASSAGES_COPY } from "@/copy/features/passages/passages.ts";
-import { TASK_EDIT_COPY } from "@/copy/features/passages/task-edit.ts";
-import { TALLIES_COPY } from "@/copy/features/tallies/tallies.ts";
+import {
+  AMOUNT_DECIMAL_PLACES,
+  AMOUNT_WHOLE_DIGITS,
+  TALLY_DAYS,
+} from "@/constants/features/tallies/tallies.ts";
 import type { Task } from "@/domain/features/passages/task.ts";
 import {
   BOOKS,
@@ -24,7 +26,6 @@ import {
 } from "./tally-grimoire-samples.ts";
 
 const GRIMOIRE_ID = sampleGrimoireId();
-const TALLY_WORDS = PASSAGES_COPY.wordsOf("tally");
 const PASSAGE = samplePassage({
   id: TALLY_PASSAGE_ID,
   name: "Counts",
@@ -32,7 +33,7 @@ const PASSAGE = samplePassage({
 });
 const TOO_MANY_DIGITS = 13;
 const TOO_LARGE = "1".repeat(TOO_MANY_DIGITS);
-const status = page.getByRole("status").filter({ hasText: TALLIES_COPY.saved });
+const status = page.getByRole("status").filter({ hasText: t("tallies.saved") });
 
 const CONTENTS = TALLY_GRIMOIRE.tallies.map(({ id, text }) =>
   sampleTask({ id, text }),
@@ -77,27 +78,27 @@ describe("a tally passage", () => {
 
     const words = card(WORDS);
 
-    await expect.element(words.getByText(TALLIES_COPY.today)).toBeVisible();
+    await expect.element(words.getByText(t("tallies.today"))).toBeVisible();
     await expect.element(words.getByText("250")).toBeVisible();
     await expect.element(words.getByText("4,738.5")).toBeVisible();
 
-    const days = words.getByRole(...named("list", TALLIES_COPY.recentDays));
+    const days = words.getByRole(...named("list", t("tallies.recentDays")));
 
     await expect.element(days).toBeVisible();
     expect(days.getByRole("listitem").elements()).toHaveLength(TALLY_DAYS);
     await expect.element(days.getByText("Mon 23: 1,500.5")).toBeInTheDocument();
     await expect.element(days.getByText("Sat 21: −12")).toBeInTheDocument();
     await expect
-      .element(card(BOOKS).getByText(`0${TALLIES_COPY.today}`))
+      .element(card(BOOKS).getByText(`0${t("tallies.today")}`))
       .toBeVisible();
     await expect.element(page.getByRole("checkbox")).not.toBeInTheDocument();
 
     await words
-      .getByRole(...named("button", PASSAGES_COPY.actions(WORDS)))
+      .getByRole(...named("button", t("passages.actions", { text: WORDS })))
       .click();
 
     await expect
-      .element(page.getByRole(...named("menuitem", TALLY_WORDS.removeTask)))
+      .element(page.getByRole(...named("menuitem", t("tallyWords.removeTask"))))
       .toBeVisible();
   });
 
@@ -109,7 +110,7 @@ describe("a tally passage", () => {
       .toBeVisible();
 
     const actions = card(WORDS).getByRole(
-      ...named("button", PASSAGES_COPY.actions(WORDS)),
+      ...named("button", t("passages.actions", { text: WORDS })),
     );
     await actions.click();
     await page.getByRole(...named("menuitem", "Split tally")).click();
@@ -117,14 +118,14 @@ describe("a tally passage", () => {
 
     await expect.element(split.getByText("New tallies")).toBeVisible();
 
-    await split.getByRole(...named("button", PASSAGES_COPY.cancel)).click();
+    await split.getByRole(...named("button", t("passages.cancel"))).click();
     await actions.click();
     await page.getByRole(...named("menuitem", "Move tally…")).click();
     const move = page.getByRole(...named("dialog", "Move tally"));
 
     await expect.element(move.getByText("This tally")).toBeVisible();
 
-    await move.getByRole(...named("button", PASSAGES_COPY.cancel)).click();
+    await move.getByRole(...named("button", t("passages.cancel"))).click();
     await actions.click();
     await page.getByRole(...named("menuitem", "Edit tally")).click();
     const edit = page.getByRole(...named("dialog", "Edit tally"));
@@ -133,7 +134,7 @@ describe("a tally passage", () => {
       .element(edit.getByRole(...named("textbox", "Tally")))
       .toHaveValue(WORDS);
 
-    await edit.getByRole(...named("button", PASSAGES_COPY.cancel)).click();
+    await edit.getByRole(...named("button", t("passages.cancel"))).click();
     await actions.click();
     await page.getByRole(...named("menuitem", "Remove tally")).click();
 
@@ -145,17 +146,17 @@ describe("a tally passage", () => {
     await renderPassage();
 
     await card(WORDS)
-      .getByRole(...named("button", TALLIES_COPY.incrementOne(WORDS)))
+      .getByRole(...named("button", t("tallies.incrementOne", { name: WORDS })))
       .click();
     const field = page.getByRole(
-      ...named("spinbutton", TALLIES_COPY.incrementBy(WORDS)),
+      ...named("spinbutton", t("tallies.incrementBy", { tally: WORDS })),
     );
 
     await expect.element(field).toHaveFocus();
 
     await field.fill("-2.75");
     await card(WORDS)
-      .getByRole(...named("button", TALLIES_COPY.add))
+      .getByRole(...named("button", t("tallies.add")))
       .click();
 
     await expect(increment.called).resolves.toStrictEqual([
@@ -168,17 +169,17 @@ describe("a tally passage", () => {
 
     increment.answer({ kind: "saved" });
 
-    await expect.element(status).toHaveTextContent(TALLIES_COPY.saved);
+    await expect.element(status).toHaveTextContent(t("tallies.saved"));
   });
 
   test("a card of the Grimoires page adds one with Increment", async () => {
     vi.mocked(incrementTallyAction).mockResolvedValueOnce({ kind: "saved" });
     await renderOnGrimoires();
     await card(WORDS)
-      .getByRole(...named("button", TALLIES_COPY.incrementOne(WORDS)))
+      .getByRole(...named("button", t("tallies.incrementOne", { name: WORDS })))
       .click();
 
-    await expect.element(status).toHaveTextContent(TALLIES_COPY.saved);
+    await expect.element(status).toHaveTextContent(t("tallies.saved"));
     expect(incrementTallyAction).toHaveBeenCalledExactlyOnceWith({
       grimoireId: GRIMOIRE_ID,
       id: WORDS_ID,
@@ -189,17 +190,20 @@ describe("a tally passage", () => {
   test("refuses an amount with too many digits, and keeps it in its field", async () => {
     await renderPassage();
     await card(WORDS)
-      .getByRole(...named("button", TALLIES_COPY.incrementOne(WORDS)))
+      .getByRole(...named("button", t("tallies.incrementOne", { name: WORDS })))
       .click();
     const field = page.getByRole(
-      ...named("spinbutton", TALLIES_COPY.incrementBy(WORDS)),
+      ...named("spinbutton", t("tallies.incrementBy", { tally: WORDS })),
     );
     await field.fill(TOO_LARGE);
     await userEvent.keyboard("{Enter}");
 
-    await expect
-      .element(field)
-      .toHaveAccessibleDescription(TALLIES_COPY.problems["invalid-amount"]);
+    await expect.element(field).toHaveAccessibleDescription(
+      t("tallies.problems.invalid-amount", {
+        whole: AMOUNT_WHOLE_DIGITS,
+        decimals: AMOUNT_DECIMAL_PLACES,
+      }),
+    );
     await expect.element(field).toHaveValue(Number(TOO_LARGE));
     expect(incrementTallyAction).not.toHaveBeenCalled();
   });
@@ -207,18 +211,20 @@ describe("a tally passage", () => {
   test("closing an amount's field gives focus back to the button that opened it", async () => {
     await renderPassage();
     const edit = card(WORDS).getByRole(
-      ...named("button", TALLIES_COPY.editTodayOf(WORDS)),
+      ...named("button", t("tallies.editTodayOf", { tally: WORDS })),
     );
     await edit.click();
 
     await expect
       .element(
-        page.getByRole(...named("spinbutton", TALLIES_COPY.todayTotal(WORDS))),
+        page.getByRole(
+          ...named("spinbutton", t("tallies.todayTotal", { tally: WORDS })),
+        ),
       )
       .toHaveFocus();
 
     await card(WORDS)
-      .getByRole(...named("button", TALLIES_COPY.cancel))
+      .getByRole(...named("button", t("tallies.cancel")))
       .click();
 
     await expect.element(edit).toHaveFocus();
@@ -236,9 +242,11 @@ describe("a tally passage", () => {
     const remove = holdAction(vi.mocked(changeTaskAction));
     const view = await renderInSite(shownPassage(CONTENTS));
     await card(WORDS)
-      .getByRole(...named("button", PASSAGES_COPY.actions(WORDS)))
+      .getByRole(...named("button", t("passages.actions", { text: WORDS })))
       .click();
-    await page.getByRole(...named("menuitem", TALLY_WORDS.removeTask)).click();
+    await page
+      .getByRole(...named("menuitem", t("tallyWords.removeTask")))
+      .click();
     await remove.called;
     await view.rerender(
       shownPassage(CONTENTS.filter(({ id }) => id !== WORDS_ID)),
@@ -249,7 +257,13 @@ describe("a tally passage", () => {
     await expect
       .element(
         card(BOOKS).getByRole(
-          ...named("button", TASK_EDIT_COPY.edit(TALLY_WORDS.editTask, BOOKS)),
+          ...named(
+            "button",
+            t("taskEdit.edit", {
+              label: t("tallyWords.editTask"),
+              text: BOOKS,
+            }),
+          ),
         ),
       )
       .toHaveFocus();
@@ -258,7 +272,7 @@ describe("a tally passage", () => {
   test("a tally on a Grimoires card keeps focus on Increment after each save", async () => {
     await renderOnGrimoires();
     const button = card(WORDS).getByRole(
-      ...named("button", TALLIES_COPY.incrementOne(WORDS)),
+      ...named("button", t("tallies.incrementOne", { name: WORDS })),
     );
     button.element().focus();
     const increment = holdAction(vi.mocked(incrementTallyAction));

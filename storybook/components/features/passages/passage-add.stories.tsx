@@ -7,16 +7,15 @@ import {
   TASKS,
 } from "#storybook/shared/passages.ts";
 import type { PlayContext } from "#storybook/shared/play-open.ts";
+import { t } from "#tests/shared/site-text.ts";
 import { PassageAdd } from "@/components/features/passages/passage-add.tsx";
-import { PASSAGES_COPY } from "@/copy/features/passages/passages.ts";
-import { CADENCE_COPY } from "@/copy/features/streaks/cadence.ts";
 
 async function type(
   { canvas, userEvent }: PlayContext,
   text: string,
 ): Promise<void> {
   await userEvent.type(
-    canvas.getByRole("textbox", { name: PASSAGES_COPY.addTask }),
+    canvas.getByRole("textbox", { name: t("taskWords.addTask") }),
     text,
   );
 }
@@ -51,12 +50,12 @@ export const WeeklyCadence = meta.story({
   play: async ({ canvas, userEvent }: PlayContext): Promise<void> => {
     await userEvent.click(
       canvas.getByRole("button", {
-        name: CADENCE_COPY.menu(CADENCE_COPY.choice(undefined)),
+        name: t("cadence.menu", { choice: t("cadence.oneOff") }),
       }),
     );
     await userEvent.click(
       await screen.findByRole("menuitemradio", {
-        name: CADENCE_COPY.repeat("weekly"),
+        name: t("cadence.weekly.repeat"),
       }),
     );
   },

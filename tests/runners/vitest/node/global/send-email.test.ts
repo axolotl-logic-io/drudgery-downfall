@@ -1,4 +1,5 @@
 import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
+import { t } from "#tests/shared/site-text.ts";
 import { HTTP_STATUS } from "@/constants/shared/http-status.ts";
 import type { EmailMessage } from "@/server/shared/email/email-message.ts";
 import { sendEmailWithRetries } from "@/server/shared/email/send-email.ts";
@@ -8,6 +9,7 @@ const MESSAGE: EmailMessage = {
   subject: "Your sign-in link",
   text: "Open the link.",
   html: "<p>Open the link.</p>",
+  senderName: t("emailSender.name"),
   idempotencyKey: "sign-in-1",
 };
 

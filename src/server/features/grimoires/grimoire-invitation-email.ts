@@ -1,36 +1,53 @@
-import { GRIMOIRE_INVITATION_EMAIL_COPY } from "@/copy/features/grimoires/grimoire-members.ts";
+import { INVITATION_LINK_LIFETIME_DAYS } from "@/constants/features/grimoires/grimoires.ts";
+import type { Translate } from "@/i18n/translate.ts";
 import type { EmailMessage } from "@/server/shared/email/email-message.ts";
 import { linkEmail } from "@/server/shared/email/link-email.ts";
 
-function grimoireInvitationEmail({
-  to,
-  url,
-  grimoireName,
-  invitedBy,
-  owner,
-  invitedAccount,
-  idempotencyKey,
-}: {
-  readonly to: string;
-  readonly url: string;
-  readonly grimoireName: string;
-  readonly invitedBy: string;
-  readonly owner: string | undefined;
-  readonly invitedAccount: boolean;
-  readonly idempotencyKey: string;
-}): EmailMessage {
-  const copy = GRIMOIRE_INVITATION_EMAIL_COPY;
-  const { notExpected: setAside, notExpectedMember } = copy;
-  const notExpected: string = invitedAccount ? setAside : notExpectedMember;
+function grimoireInvitationEmail(
+  t: Translate,
+  {
+    to,
+    url,
+    grimoireName,
+    invitedBy,
+    owner,
+    invitedAccount,
+    idempotencyKey,
+  }: {
+    readonly to: string;
+    readonly url: string;
+    readonly grimoireName: string;
+    readonly invitedBy: string;
+    readonly owner: string | undefined;
+    readonly invitedAccount: boolean;
+    readonly idempotencyKey: string;
+  },
+): EmailMessage {
+  const notExpected: string = invitedAccount
+    ? t("invitationEmail.notExpected")
+    : t("invitationEmail.notExpectedMember");
   return linkEmail({
     to,
-    subject: copy.subject(grimoireName),
-    before: [copy.greeting, copy.intro({ invitedBy, owner, grimoireName })],
+    subject: t("invitationEmail.subject", { grimoireName }),
+    before: [
+      t("invitationEmail.greeting"),
+      owner === undefined
+        ? t("invitationEmail.intro", { invitedBy, grimoireName })
+        : t("invitationEmail.introFromOther", {
+            invitedBy,
+            owner,
+            grimoireName,
+          }),
+    ],
     url,
-    linkText: copy.linkText,
-    after: [copy.expiry, copy.pending, notExpected],
-    signOff: copy.signOff,
-    signature: copy.signature,
+    linkText: t("invitationEmail.linkText"),
+    after: [
+      t("invitationEmail.expiry", { days: INVITATION_LINK_LIFETIME_DAYS }),
+      t("invitationEmail.pending"),
+      notExpected,
+    ],
+    signOff: t("invitationEmail.signOff"),
+    signature: t("emailSender.name"),
     idempotencyKey,
   });
 }

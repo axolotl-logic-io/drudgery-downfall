@@ -1,10 +1,10 @@
 import { describe, expect, test, vi } from "vitest";
 import { page } from "vitest/browser";
-import { render } from "vitest-browser-react";
+import { render } from "#tests/runners/vitest/browser/shared/render-with-text-test-kit.tsx";
+import { t } from "#tests/shared/site-text.ts";
 import { named } from "#tests/shared/stable/named.ts";
 import { SoundChoices } from "@/components/features/sounds/sound-choices.tsx";
 import { SOUND_PREFERENCES_KEY } from "@/components/features/sounds/sound-effects.ts";
-import { SOUNDS_COPY } from "@/copy/features/sounds/sounds.ts";
 
 describe("a sound choice that the browser refuses to store", () => {
   test("shows until another tab changes the stored choices", async () => {
@@ -14,9 +14,9 @@ describe("a sound choice that the browser refuses to store", () => {
         throw new DOMException("Full", "QuotaExceededError");
       });
     await render(<SoundChoices />);
-    const timer = page.getByRole(...named("switch", SOUNDS_COPY.kinds.timer));
+    const timer = page.getByRole(...named("switch", t("sounds.kinds.timer")));
     const experience = page.getByRole(
-      ...named("switch", SOUNDS_COPY.kinds.experience),
+      ...named("switch", t("sounds.kinds.experience")),
     );
     try {
       await timer.click();

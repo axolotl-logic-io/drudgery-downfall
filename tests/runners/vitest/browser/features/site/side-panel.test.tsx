@@ -1,10 +1,10 @@
 import type { JSX } from "react";
 import { beforeEach, describe, expect, onTestFinished, test } from "vitest";
 import { page, userEvent } from "vitest/browser";
-import { render } from "vitest-browser-react";
 import { FOX_GRIMOIRE } from "#tests/runners/vitest/browser/shared/grimoire-samples.ts";
 import { inPageFrame } from "#tests/runners/vitest/browser/shared/page-frame-test-kit.tsx";
 import { essayPanel } from "#tests/runners/vitest/browser/shared/parts/essay-panel/browser.ts";
+import { render } from "#tests/runners/vitest/browser/shared/render-with-text-test-kit.tsx";
 import {
   boxOf,
   boxOfNow,
@@ -14,6 +14,7 @@ import {
   setViewport,
 } from "#tests/runners/vitest/browser/shared/stable/browser.ts";
 import { samplePassageId } from "#tests/runners/vitest/shared/id-test-kit.ts";
+import { t } from "#tests/shared/site-text.ts";
 import { named } from "#tests/shared/stable/named.ts";
 import { EssayPanel } from "@/components/features/essays/essay-panel.tsx";
 import type { Breadcrumb } from "@/components/features/site/breadcrumb.ts";
@@ -24,8 +25,6 @@ import {
 } from "@/components/features/site/page-header.tsx";
 import { SitePanel } from "@/components/features/site/site-panel.tsx";
 import { TrailBand } from "@/components/features/site/trail-band.tsx";
-import { ESSAY_COPY } from "@/copy/features/essays/essay.ts";
-import { TIMER_COPY } from "@/copy/features/timer/timer.ts";
 
 const OVERVIEW_TEXT = "Overview";
 
@@ -82,8 +81,8 @@ describe("a side panel", () => {
     await setViewport(LAPTOP_VIEWPORT);
     await render(timerFrame());
     const content = page.getByRole("main");
-    await page.getByRole(...named("button", TIMER_COPY.openPanel)).click();
-    const close = page.getByRole(...named("button", TIMER_COPY.closePanel));
+    await page.getByRole(...named("button", t("timer.openPanel"))).click();
+    const close = page.getByRole(...named("button", t("timer.closePanel")));
 
     await expect.element(close).toBeVisible();
 
@@ -117,7 +116,7 @@ describe("a side panel", () => {
       const close = essayPanel.closeButton();
       const last = essayPanel
         .dialog()
-        .getByRole(...named("link", ESSAY_COPY.export));
+        .getByRole(...named("link", t("essay.export")));
 
       await expect.element(close).toHaveFocus();
 

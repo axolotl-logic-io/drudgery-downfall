@@ -3,10 +3,10 @@ import { listGrimoires } from "#tests/runners/vitest/server/shared/grimoire-list
 import { expectRedirect } from "#tests/runners/vitest/server/shared/navigation-test-kit.ts";
 import { signIn } from "#tests/runners/vitest/server/shared/session-test-kit.ts";
 import { requireTestCondition } from "#tests/shared/condition-test-kit.ts";
+import { t } from "#tests/shared/site-text.ts";
 import { readPassages } from "#tests/shared/test-database/page-reads-test-kit.ts";
 import { testUser } from "#tests/shared/test-database/user-test-kit.ts";
 import { startGrimoireAction } from "@/actions/features/grimoires/grimoire-actions.ts";
-import { NEW_GRIMOIRE_COPY } from "@/copy/features/grimoires/grimoires.ts";
 import type { User } from "@/domain/features/accounts/user.ts";
 import type { Grimoire } from "@/domain/features/grimoires/grimoire.ts";
 
@@ -142,7 +142,7 @@ describe("starting a grimoire", () => {
     {
       name: "a submission ID that is not well formed",
       request: { ...startRequest("Knit"), submissionId: "grimoire-1" },
-      answer: { text: NEW_GRIMOIRE_COPY.invalid },
+      answer: { text: t("newGrimoire.invalid") },
     },
   ])("with $name is refused and makes nothing", async ({ request, answer }) => {
     const user = await signedInUser();

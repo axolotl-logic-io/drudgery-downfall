@@ -1,6 +1,8 @@
 "use server";
 
 import { redirect } from "next/navigation";
+import { getTranslations } from "next-intl/server";
+import { nameProblem } from "@/actions/features/accounts/name-problem.ts";
 import { refuseAppError } from "@/actions/shared/refuse-app-error.ts";
 import { textField } from "@/actions/shared/text-field.ts";
 import {
@@ -8,8 +10,6 @@ import {
   SIGN_IN_DESTINATION_PARAMETER,
   SIGN_IN_LINK_PATH,
 } from "@/constants/shared/routes.ts";
-import { ACCOUNT_COPY, nameProblem } from "@/copy/features/accounts/account.ts";
-import { LINK_PAGE_COPY } from "@/copy/features/accounts/login.ts";
 import type { FormState } from "@/domain/shared/form-state.ts";
 import { authenticateEmailedLink } from "@/server/features/accounts/authenticate-emailed-link.ts";
 import { localPath } from "@/server/features/accounts/local-path.ts";
@@ -22,6 +22,7 @@ type ContinueState = FormState<never, "invalid" | "error">;
 async function continueSignInAction(
   formData: FormData,
 ): Promise<ContinueState> {
+  const t = await getTranslations();
   const token = textField(formData, "token");
   const name = checkUserName(textField(formData, "name"));
   const timeZone = textField(formData, "timeZone");
@@ -36,7 +37,7 @@ async function continueSignInAction(
       if (authentication.kind === "needs-name") {
         return {
           kind: "invalid",
-          message: nameProblem(name) ?? ACCOUNT_COPY.nameRequired,
+          message: nameProblem(t, name),
         };
       }
       if (authentication.kind !== "authenticated") {
@@ -48,7 +49,7 @@ async function continueSignInAction(
       return redirect(destination ?? HOME_PATH);
     },
     (message) => ({ kind: "error", message }),
-    LINK_PAGE_COPY.continueFailed,
+    t("linkPage.continueFailed"),
   );
 }
 

@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import {
   type ChangeEvent,
   type JSX,
@@ -16,13 +17,10 @@ import { Alert } from "@/components/base/form-message.tsx";
 import { Stack } from "@/components/base/stack.tsx";
 import { Heading } from "@/components/base/typography.tsx";
 import { NOTE_MAX } from "@/constants/features/notes/notes.ts";
-import { ESSAY_COPY } from "@/copy/features/essays/essay.ts";
 import type { NoteAnswer } from "@/domain/features/essays/essay-note.ts";
 import { useFieldIds } from "@/hooks/shared/use-field-ids.ts";
 import { useNextFocus } from "@/hooks/shared/use-next-focus.ts";
 import { useRequest } from "@/hooks/shared/use-request.ts";
-
-const COPY: typeof ESSAY_COPY.notes = ESSAY_COPY.notes;
 
 const NOTE_ROWS = 3;
 
@@ -35,10 +33,14 @@ function NoteEditor({
   readonly initial: string;
   readonly onClose: () => void;
 }): JSX.Element {
+  const t = useTranslations();
   const [text, setText] = useState(initial);
   const [problem, setProblem] = useState<string | undefined>();
   const [newer, setNewer] = useState<string | undefined>();
-  const { busy: saving, request } = useRequest(COPY.failed, setProblem);
+  const { busy: saving, request } = useRequest(
+    t("essay.notes.failed"),
+    setProblem,
+  );
   const fieldRef = useRef<HTMLTextAreaElement>(null);
   const focusNext = useNextFocus(!saving);
   useEffect(() => {
@@ -70,21 +72,21 @@ function NoteEditor({
     }
   }
   const { hintId, errorId, wiring } = useFieldIds({
-    hint: COPY.hint,
+    hint: t("essay.notes.hint"),
     error: problem,
   });
-  let saveLabel: string = COPY.save;
+  let saveLabel: string = t("essay.notes.save");
   if (saving) {
-    saveLabel = COPY.saving;
+    saveLabel = t("essay.notes.saving");
   } else if (newer !== undefined) {
-    saveLabel = ESSAY_COPY.saveAnyway;
+    saveLabel = t("essay.saveAnyway");
   }
   return (
     <Stack gap={2}>
       <TextArea
         className="min-h-20"
         variant="italic"
-        aria-label={COPY.field}
+        aria-label={t("essay.notes.field")}
         {...wiring}
         maxLength={NOTE_MAX}
         onKeyDown={cancelOnEscape}
@@ -94,11 +96,11 @@ function NoteEditor({
         readOnly={saving}
         ref={fieldRef}
       />
-      <FieldHint id={hintId}>{COPY.hint}</FieldHint>
+      <FieldHint id={hintId}>{t("essay.notes.hint")}</FieldHint>
       {newer !== undefined && (
         <div className="grid min-w-0 gap-1 rounded-control border border-line bg-background p-3 wrap-anywhere">
           <Heading as="h3" size="group">
-            {ESSAY_COPY.savedText}
+            {t("essay.savedText")}
           </Heading>
           <p className="font-heading text-sm whitespace-pre-wrap">{newer}</p>
         </div>
@@ -113,7 +115,7 @@ function NoteEditor({
           {saveLabel}
         </Button>
         <Button variant="link" onClick={onClose} disabled={saving}>
-          {COPY.cancel}
+          {t("essay.notes.cancel")}
         </Button>
       </div>
       {problem !== undefined && (

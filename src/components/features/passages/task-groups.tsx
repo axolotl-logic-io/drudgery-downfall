@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import type { ComponentProps, JSX } from "react";
 import { mergeClasses } from "@/components/base/merge-classes.ts";
 import { ReorderableList } from "@/components/base/reorderable-list.tsx";
@@ -7,10 +8,9 @@ import {
   PassageEmpty,
   PassageSection,
 } from "@/components/features/passages/passage-heading.tsx";
-import { PASSAGE_PAGE_COPY } from "@/copy/features/passages/passage-page.ts";
-import { PASSAGES_COPY } from "@/copy/features/passages/passages.ts";
 import type { Passage } from "@/domain/features/passages/passage.ts";
 import type { Task } from "@/domain/features/passages/task.ts";
+import { itemWords } from "@/util/features/passages/item-words.ts";
 
 function TaskGroup({
   tasks,
@@ -53,17 +53,24 @@ function PassageTaskGroups({
   readonly passage: Passage;
   readonly contents: readonly Task[];
 }): JSX.Element {
+  const t = useTranslations();
+  const words = itemWords(type);
   const open = contents.filter(({ checkedOff }) => !checkedOff);
   const done = contents.filter(({ checkedOff }) => checkedOff);
   return (
     <>
       {contents.length === 0 && (
-        <PassageEmpty>{PASSAGE_PAGE_COPY.empty(type)}</PassageEmpty>
+        <PassageEmpty>
+          {t(`${words}.empty`, {
+            field: t(`${words}.addTask`),
+            button: t("passagePage.add"),
+          })}
+        </PassageEmpty>
       )}
       <TaskGroup {...group} tasks={open} label={name} onMove={onMove} />
       {done.length > 0 && (
-        <PassageSection title={PASSAGES_COPY.done} count={done.length}>
-          <TaskGroup {...group} tasks={done} label={PASSAGES_COPY.done} />
+        <PassageSection title={t("passages.done")} count={done.length}>
+          <TaskGroup {...group} tasks={done} label={t("passages.done")} />
         </PassageSection>
       )}
     </>

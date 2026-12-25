@@ -9,14 +9,14 @@ import {
   vi,
 } from "vitest";
 import { page } from "vitest/browser";
-import { render } from "vitest-browser-react";
+import { render } from "#tests/runners/vitest/browser/shared/render-with-text-test-kit.tsx";
 import { sampleUserId } from "#tests/runners/vitest/shared/id-test-kit.ts";
+import { t } from "#tests/shared/site-text.ts";
 import { CurrentTimerProvider } from "@/components/features/timer/current-timer-provider.tsx";
 import { SharedTimer } from "@/components/features/timer/shared-timer.tsx";
 import { EMPTY_TIMER } from "@/constants/features/timer/timer.ts";
 import { HTTP_STATUS } from "@/constants/shared/http-status.ts";
 import { MS_PER_MINUTE } from "@/constants/shared/time.ts";
-import { TIMER_COPY } from "@/copy/features/timer/timer.ts";
 import type {
   CurrentTimer,
   SharedSchedule,
@@ -205,7 +205,7 @@ describe("a shared timer page", () => {
     answerPaths({ [OTHER_PATH]: { revision: 3, schedule: null } });
     await asksPerMinute();
     await expect
-      .element(page.getByText(TIMER_COPY.sharedWaiting))
+      .element(page.getByText(t("timer.sharedWaiting")))
       .toBeVisible();
   });
 });

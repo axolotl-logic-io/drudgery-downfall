@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import {
   type ChangeEvent,
   type JSX,
@@ -15,7 +16,7 @@ import { Alert } from "@/components/base/form-message.tsx";
 import { Stack } from "@/components/base/stack.tsx";
 import { grimoireOption } from "@/components/features/grimoires/grimoire-option.ts";
 import type { ValidateText } from "@/components/features/passages/task-editor.ts";
-import { QUICK_ADD_COPY } from "@/copy/features/quick-add/quick-add.ts";
+import { TASK_LINE_MAX } from "@/constants/features/passages/passages.ts";
 import { TASK_TEXT } from "@/domain/features/passages/passage.ts";
 import type { SavedPassageChange } from "@/domain/features/passages/task.ts";
 import type {
@@ -26,12 +27,21 @@ import type { Outcome } from "@/hooks/features/grimoires/use-grimoire-action.ts"
 import { usePassageChangeAction } from "@/hooks/features/passages/use-passage-changes.ts";
 import { usePassageDestination } from "@/hooks/features/passages/use-passage-destination.ts";
 import { useTaskText } from "@/hooks/features/passages/use-task-text.ts";
+import type { Translate } from "@/i18n/translate.ts";
 
-function validateQuickAdd(text: string): ReturnType<ValidateText> {
+function validateQuickAdd(
+  t: Translate,
+  text: string,
+): ReturnType<ValidateText> {
   const checked = TASK_TEXT.safeParse(text);
   if (!checked.success) {
     const [issue] = checked.error.issues;
-    return { problem: QUICK_ADD_COPY.problem(issue?.message) };
+    return {
+      problem: t("quickAdd.problem", {
+        problem: issue?.message ?? "missing",
+        max: TASK_LINE_MAX,
+      }),
+    };
   }
   return { text: checked.data };
 }
@@ -50,6 +60,7 @@ function QuickAddForm({
   ) => Promise<boolean>;
   readonly busy: boolean;
 }): JSX.Element {
+  const t = useTranslations();
   const {
     grimoireId: chosenId,
     grimoire: chosen,
@@ -61,6 +72,9 @@ function QuickAddForm({
     QuickAddGrimoire
   >(grimoires, grimoireId);
   const [checkedOff, setCheckedOff] = useState<boolean>(false);
+  function validate(entered: string): ReturnType<ValidateText> {
+    return validateQuickAdd(t, entered);
+  }
   const addsCheckedOff = checkedOff && chosenPassage?.type === "task";
   const {
     text,
@@ -71,7 +85,7 @@ function QuickAddForm({
     inputRef,
     write,
     check,
-  } = useTaskText(validateQuickAdd);
+  } = useTaskText(validate);
   const { report } = usePassageChangeAction();
   useEffect(
     () => (): void => {
@@ -85,7 +99,7 @@ function QuickAddForm({
   async function add(checked: string): Promise<void> {
     report({});
     if (chosen === undefined || chosenPassage === undefined) {
-      setProblem(QUICK_ADD_COPY.choosePassage);
+      setProblem(t("quickAdd.choosePassage"));
       return;
     }
     let request: QuickAddRequest = {
@@ -93,15 +107,19 @@ function QuickAddForm({
       passageId: chosenPassage.id,
       text: checked,
     };
-    let savedTo = QUICK_ADD_COPY.savedToPassage;
+    let savedTo: "quickAdd.savedToPassage" | "quickAdd.savedCheckedOff" =
+      "quickAdd.savedToPassage";
     if (addsCheckedOff) {
       request = { ...request, checkedOff: true };
-      savedTo = QUICK_ADD_COPY.savedCheckedOff;
+      savedTo = "quickAdd.savedCheckedOff";
     }
     inputRef.current?.focus();
     setText("");
     const wasSaved = await run(request, {
-      savedStatus: savedTo(chosen.name, chosenPassage.name),
+      savedStatus: t(savedTo, {
+        grimoire: chosen.name,
+        passage: chosenPassage.name,
+      }),
       formProblem: setProblem,
       report,
     });
@@ -123,20 +141,20 @@ function QuickAddForm({
     <>
       <Stack as="form" gap={3} noValidate={true} onSubmit={submit}>
         <SelectField
-          label={QUICK_ADD_COPY.grimoireLabel}
+          label={t("passages.fields.grimoire")}
           name="grimoireId"
           onValueChange={chooseGrimoire}
           value={chosenId}
-          options={grimoires.map((each) => grimoireOption(each))}
+          options={grimoires.map((each) => grimoireOption(t, each))}
         />
         <SelectField
-          label={QUICK_ADD_COPY.passageLabel}
+          label={t("passages.fields.passage")}
           name="passageId"
           {...passageField}
         />
         <TextField
-          label={QUICK_ADD_COPY.textLabel}
-          hint={QUICK_ADD_COPY.textHint}
+          label={t("taskWords.task")}
+          hint={t("forms.characterLimit", { max: TASK_LINE_MAX })}
           autoComplete="off"
           name="text"
           value={text}
@@ -148,8 +166,8 @@ function QuickAddForm({
           <ChoiceField
             type="checkbox"
             name="checkedOff"
-            label={QUICK_ADD_COPY.checkedOffLabel}
-            hint={QUICK_ADD_COPY.checkedOffHint}
+            label={t("quickAdd.checkedOffLabel")}
+            hint={t("quickAdd.checkedOffHint")}
             checked={checkedOff}
             onChange={changeCheckedOff}
           />
@@ -164,13 +182,13 @@ function QuickAddForm({
               aria-hidden={busy}
               className="col-span-2 col-start-1 row-start-1 aria-hidden:invisible"
             >
-              {QUICK_ADD_COPY.save}
+              {t("quickAdd.save")}
             </span>
             <span
               aria-hidden={!busy}
               className="col-start-2 row-start-1 aria-hidden:invisible"
             >
-              {QUICK_ADD_COPY.saving}
+              {t("quickAdd.saving")}
             </span>
           </Button>
         </div>

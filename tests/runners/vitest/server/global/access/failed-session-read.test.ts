@@ -4,6 +4,7 @@ import {
   currentUser,
   requireUser,
 } from "#tests/runners/vitest/shared/current-user-test-kit.ts";
+import { t } from "#tests/shared/site-text.ts";
 import { signOutEverywhereAction } from "@/actions/features/accounts/settings-actions.ts";
 import { removeEssayAction } from "@/actions/features/essays/essay-actions.ts";
 import { changeFightAction } from "@/actions/features/fights/fight-actions.ts";
@@ -37,7 +38,6 @@ import {
   saveZoteroPassageSettingsAction,
 } from "@/actions/features/zotero/zotero-setup-actions.ts";
 import type { ActionResult } from "@/domain/shared/action-result.ts";
-import { userMessage } from "@/util/shared/app-error.ts";
 
 vi.mock(
   import("@/server/features/accounts/current-user.ts"),
@@ -51,7 +51,7 @@ const PASSAGE: { readonly grimoireId: string; readonly passageId: string } = {
   passageId: ID,
 };
 const DATE = "2026-03-04";
-const UNREACHABLE = userMessage("database-unreachable");
+const UNREACHABLE = t("problems.cases.database-unreachable");
 
 function failSessionRead(digest: string): Error {
   const error = Object.assign(new Error("An error occurred"), { digest });

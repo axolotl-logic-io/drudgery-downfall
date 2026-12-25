@@ -1,12 +1,12 @@
 import { describe, expect, test } from "vitest";
 import { formOf } from "#tests/runners/vitest/server/shared/form-test-kit.ts";
 import { signIn } from "#tests/runners/vitest/server/shared/session-test-kit.ts";
+import { t } from "#tests/shared/site-text.ts";
 import {
   findUserByEmail,
   testUser,
 } from "#tests/shared/test-database/user-test-kit.ts";
 import { setTimeZoneAction } from "@/actions/features/accounts/settings-actions.ts";
-import { ACCOUNT_COPY } from "@/copy/features/accounts/account.ts";
 
 describe("setting a time zone", () => {
   test("saves the signed-in user's time zone, and no one else's", async () => {
@@ -35,7 +35,7 @@ describe("setting a time zone", () => {
         setTimeZoneAction({ kind: "idle" }, formOf({ timeZone })),
       ).resolves.toStrictEqual({
         kind: "invalid",
-        message: ACCOUNT_COPY.timeZoneUnknown,
+        message: t("account.timeZoneUnknown"),
       });
       expect((await findUserByEmail(user.email))?.timeZone).toBe("UTC");
     },

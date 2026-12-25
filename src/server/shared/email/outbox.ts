@@ -42,7 +42,7 @@ async function writeToOutbox(
     {
       kind: "email",
       sequence: nextSequence(),
-      from: emailSender(),
+      from: emailSender(message.senderName),
       to: message.to,
       subject: message.subject,
       text: message.text,

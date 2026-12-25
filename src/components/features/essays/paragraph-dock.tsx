@@ -1,10 +1,10 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import type { JSX } from "react";
 import { Button } from "@/components/base/button.tsx";
 import { EssayDock } from "@/components/features/essays/essay-dock.tsx";
 import { ContextSheet } from "@/components/features/essays/paragraph-context.tsx";
-import { ESSAY_COPY as COPY } from "@/copy/features/essays/essay.ts";
 import type { ParagraphCitations } from "@/hooks/features/essays/use-paragraph-citations.ts";
 import {
   contextParagraphs,
@@ -23,10 +23,11 @@ function ParagraphDock({
   readonly onMove: (destination: Destination) => void;
   readonly onOpenPicker: ParagraphCitations["openPicker"];
 }): JSX.Element {
+  const t = useTranslations();
   const {
     before: [previous],
     after: [next],
-  } = contextParagraphs("both", view);
+  } = contextParagraphs(t, "both", view);
   function movePrevious(): void {
     if (previous !== undefined) {
       onMove({ kind: "previous", id: previous.id });
@@ -38,7 +39,7 @@ function ParagraphDock({
     }
   }
   return (
-    <EssayDock label={COPY.paragraphDock} placement="fixed">
+    <EssayDock label={t("essay.paragraphDock")} placement="fixed">
       <Button
         size="sm"
         docked={true}
@@ -47,7 +48,7 @@ function ParagraphDock({
         onClick={movePrevious}
         icon="chevron-left"
       >
-        {COPY.previous}
+        {t("essay.previous")}
       </Button>
       <ContextSheet busy={busy} />
       <Button
@@ -57,7 +58,7 @@ function ParagraphDock({
         onClick={onOpenPicker}
         icon="sparkle"
       >
-        {COPY.cite}
+        {t("essay.cite")}
       </Button>
       <Button
         size="sm"
@@ -67,7 +68,7 @@ function ParagraphDock({
         onClick={moveNext}
         icon="chevron-right"
       >
-        {COPY.next}
+        {t("essay.next")}
       </Button>
     </EssayDock>
   );

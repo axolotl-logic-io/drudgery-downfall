@@ -1,10 +1,10 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import { type JSX, useState } from "react";
 import { SelectField } from "@/components/base/field.tsx";
 import { localTimeZone } from "@/components/features/accounts/time-zone.ts";
 import { DEFAULT_TIME_ZONE } from "@/constants/features/accounts/accounts.ts";
-import { ACCOUNT_COPY } from "@/copy/features/accounts/account.ts";
 import { useIsHydrated, useSettling } from "@/hooks/shared/use-hydrated.ts";
 
 function TimeZoneField({
@@ -16,6 +16,7 @@ function TimeZoneField({
   readonly saved?: string | undefined;
   readonly error?: string | undefined;
 }): JSX.Element {
+  const t = useTranslations();
   const [chosen, setChosen] = useState<string | undefined>(undefined);
   const isHydrated = useIsHydrated();
   const settling = useSettling();
@@ -28,8 +29,8 @@ function TimeZoneField({
   }
   return (
     <SelectField
-      label={ACCOUNT_COPY.timeZoneLabel}
-      hint={ACCOUNT_COPY.timeZoneHint}
+      label={t("account.timeZoneLabel")}
+      hint={t("account.timeZoneHint")}
       error={error}
       data-settling={settling}
       name="timeZone"

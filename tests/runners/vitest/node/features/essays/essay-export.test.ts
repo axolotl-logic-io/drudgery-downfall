@@ -1,5 +1,6 @@
 import { describe, expect, test } from "vitest";
 import { sampleNodeId } from "#tests/runners/vitest/shared/id-test-kit.ts";
+import { t } from "#tests/shared/site-text.ts";
 import {
   exportBlocks,
   exportFilename,
@@ -69,13 +70,13 @@ describe("essay export", () => {
     );
 
     expect(essay.omitted).toStrictEqual(["Counterarguments", "Levees"]);
-    expect(exportPlain(exportBlocks(essay, false))).toBe(
+    expect(exportPlain(exportBlocks(t, essay, false))).toBe(
       "River towns\n\nOpening\n\nBody\n\nClosing",
     );
-    expect(exportMarkdown(exportBlocks(essay, true))).toBe(
+    expect(exportMarkdown(exportBlocks(t, essay, true))).toBe(
       "# River towns\n\nOpening\n\n## Floods\n\n### Accounts\n\nBody\n\nClosing\n",
     );
-    expect(exportPlain(exportBlocks(essay, true))).toBe(
+    expect(exportPlain(exportBlocks(t, essay, true))).toBe(
       "River towns\n\nOpening\n\nFloods\n\n  Accounts\n\nBody\n\nClosing",
     );
   });
@@ -149,7 +150,7 @@ describe("essay export", () => {
       new Map([[node.id, [unused, lee, barry, otherLee, anonymous]]]),
     );
 
-    expect(exportMarkdown(exportBlocks(essay, false))).toContain(
+    expect(exportMarkdown(exportBlocks(t, essay, false))).toContain(
       "## Works Cited\n\nBarry, John M. *Rising Tide*, 1997.\n\n“The Floods.”\n\nLee, Ana. *Delta Voices*, 2004.\n",
     );
   });
@@ -161,7 +162,7 @@ describe("essay export", () => {
       new Map(),
     );
 
-    expect(exportMarkdown(exportBlocks(essay, false))).toBe(
+    expect(exportMarkdown(exportBlocks(t, essay, false))).toBe(
       "# River / towns?\n\n1\\. \\*Literal\\* \\[words\\]  \n\\---  \nMore \\&amp; more\n",
     );
     expect(exportFilename(essay.title, "md")).toBe("river-towns.md");

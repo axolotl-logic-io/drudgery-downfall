@@ -17,11 +17,9 @@ import {
   STRETCH,
 } from "#tests/runners/vitest/browser/shared/streak-grimoire-samples.ts";
 import { savedWithHistory } from "#tests/runners/vitest/shared/saved-passage-change-test-kit.ts";
+import { t } from "#tests/shared/site-text.ts";
 import { named } from "#tests/shared/stable/named.ts";
 import { changeTaskAction } from "@/actions/features/passages/task-actions.ts";
-import { GRIMOIRE_OVERVIEW_COPY } from "@/copy/features/grimoires/grimoire-overview.ts";
-import { PASSAGES_COPY } from "@/copy/features/passages/passages.ts";
-import { REORDER_COPY } from "@/copy/shared/reorder.ts";
 import type { Task } from "@/domain/features/passages/task.ts";
 import {
   openGrimoirePage,
@@ -36,7 +34,7 @@ describe("grimoire Overview", () => {
   }
 
   describe("the dialog that adds a task to a pinned passage", () => {
-    const TasksAdd = GRIMOIRE_OVERVIEW_COPY.addTo(TASKS);
+    const TasksAdd = t("taskWords.addTo", { passage: TASKS.name });
 
     function opener(): Locator {
       return tasks().getByRole(...named("button", TasksAdd));
@@ -47,7 +45,7 @@ describe("grimoire Overview", () => {
     }
 
     function field(): Locator {
-      return dialog().getByRole(...named("textbox", PASSAGES_COPY.task));
+      return dialog().getByRole(...named("textbox", t("taskWords.task")));
     }
 
     beforeEach(() => {
@@ -75,11 +73,11 @@ describe("grimoire Overview", () => {
       await expect.element(dialog()).not.toBeInTheDocument();
       await expect.element(opener()).toHaveFocus();
       await expect
-        .element(page.getByText(PASSAGES_COPY.taskAdded))
+        .element(page.getByText(t("taskWords.taskAdded")))
         .toBeVisible();
 
       vi.mocked(changeTaskAction).mockResolvedValueOnce({ kind: "saved" });
-      await page.getByRole(...named("button", PASSAGES_COPY.undo)).click();
+      await page.getByRole(...named("button", t("passages.undo"))).click();
 
       expect(changeTaskAction).toHaveBeenLastCalledWith({
         grimoireId: FOX_GRIMOIRE.id,
@@ -88,10 +86,10 @@ describe("grimoire Overview", () => {
       });
 
       await expect
-        .element(page.getByText(PASSAGES_COPY.undoneChange))
+        .element(page.getByText(t("passages.undoneChange")))
         .toBeVisible();
       await expect
-        .element(page.getByRole(...named("button", PASSAGES_COPY.undo)))
+        .element(page.getByRole(...named("button", t("passages.undo"))))
         .not.toBeInTheDocument();
     });
   });
@@ -142,7 +140,7 @@ describe("grimoire Overview", () => {
   describe("dragging a task to another pinned passage", () => {
     function handleOf(task: Task): Locator {
       return tasks().getByRole(
-        ...named("button", REORDER_COPY.reorder(task.text)),
+        ...named("button", t("reorder.reorder", { text: task.text })),
       );
     }
 
@@ -180,7 +178,7 @@ describe("grimoire Overview", () => {
       move.answer({ kind: "saved" });
 
       await expect
-        .element(page.getByText(REORDER_COPY.moved))
+        .element(page.getByText(t("reorder.moved")))
         .toBeInTheDocument();
     });
   });

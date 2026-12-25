@@ -1,13 +1,13 @@
 import { describe, expect, test } from "vitest";
 import { formOf } from "#tests/runners/vitest/server/shared/form-test-kit.ts";
 import { signIn } from "#tests/runners/vitest/server/shared/session-test-kit.ts";
+import { t } from "#tests/shared/site-text.ts";
 import {
   findUserByEmail,
   testUser,
 } from "#tests/shared/test-database/user-test-kit.ts";
 import { setNameAction } from "@/actions/features/accounts/settings-actions.ts";
 import { USER_NAME_MAX } from "@/constants/features/accounts/accounts.ts";
-import { ACCOUNT_COPY } from "@/copy/features/accounts/account.ts";
 
 describe("setting a name", () => {
   test("a name is saved trimmed for the signed-in user alone, and an invalid one is refused", async () => {
@@ -30,7 +30,7 @@ describe("setting a name", () => {
 
     await expect(setNameAction({ kind: "idle" }, form)).resolves.toStrictEqual({
       kind: "invalid",
-      message: ACCOUNT_COPY.nameProblems["too-long"],
+      message: t("account.nameProblems.too-long", { max: USER_NAME_MAX }),
     });
     await expect(findUserByEmail(user.email)).resolves.toMatchObject({
       name: "Mabel",
@@ -44,7 +44,7 @@ describe("setting a name", () => {
       setNameAction({ kind: "idle" }, new FormData()),
     ).resolves.toStrictEqual({
       kind: "invalid",
-      message: ACCOUNT_COPY.nameRequired,
+      message: t("account.nameRequired"),
     });
   });
 });

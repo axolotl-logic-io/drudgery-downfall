@@ -1,10 +1,10 @@
 "use client";
 
 import { Tabs } from "@base-ui/react/tabs";
+import { useTranslations } from "next-intl";
 import type { JSX, ReactNode } from "react";
 import { Icon } from "@/components/base/icon.tsx";
 import { Tab, TabList } from "@/components/base/tabs.tsx";
-import { ESSAY_PANEL_COPY } from "@/copy/features/essays/essay-panel.ts";
 import {
   ESSAY_PANEL_TAB,
   type EssayPanelTab,
@@ -23,6 +23,7 @@ function EssayPanelTabs({
 }: {
   readonly pages: Readonly<Record<EssayPanelTab, ReactNode>>;
 }): JSX.Element {
+  const t = useTranslations();
   const selected = useEssayPanelTab();
   return (
     <Tabs.Root
@@ -30,11 +31,11 @@ function EssayPanelTabs({
       value={selected}
       onValueChange={selectEssayPanelTab}
     >
-      <TabList aria-label={ESSAY_PANEL_COPY.tabs} variant="folder">
+      <TabList aria-label={t("essayPanel.tabs")} variant="folder">
         {ESSAY_PANEL_TAB.options.map((tab) => (
           <Tab variant="folder" value={tab} key={tab}>
             <Icon name={TAB_ICONS[tab]} />
-            {ESSAY_PANEL_COPY.tabNames[tab]}
+            {t(`essayPanel.tabNames.${tab}`)}
           </Tab>
         ))}
       </TabList>

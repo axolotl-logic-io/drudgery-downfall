@@ -2,13 +2,13 @@ import { describe, expect, test } from "vitest";
 import { readGrimoirePins } from "#tests/runners/vitest/server/shared/grimoire-list-test-kit.ts";
 import { doesWriteExpireRead } from "#tests/runners/vitest/server/shared/read-cache-test-kit.ts";
 import { twoUsers } from "#tests/runners/vitest/server/shared/two-users-test-kit.ts";
+import { t } from "#tests/shared/site-text.ts";
 import { addMember } from "#tests/shared/stored-members-test-kit.ts";
 import { startingPassages } from "#tests/shared/test-database/page-reads-test-kit.ts";
 import {
   changeGrimoirePinAction,
   setGrimoirePinPassagesAction,
 } from "@/actions/features/grimoires/grimoire-pin-actions.ts";
-import { GRIMOIRES_PAGE_COPY } from "@/copy/features/grimoires/grimoires-page.ts";
 import {
   pinGrimoire,
   placeGrimoirePin,
@@ -235,7 +235,7 @@ describe("personal grimoire pins", () => {
       ),
     ).resolves.toStrictEqual({
       kind: "problem",
-      text: GRIMOIRES_PAGE_COPY.failed,
+      text: t("grimoiresPage.failed"),
     });
     await expect(readGrimoirePins(her.id)).resolves.toStrictEqual([
       { id: grimoire.id, row: null, shownPassageIds: [tasks.id] },

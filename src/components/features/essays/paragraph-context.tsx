@@ -1,10 +1,10 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import { type JSX, type ReactNode, useState } from "react";
 import { Button } from "@/components/base/button.tsx";
 import { FormDialog } from "@/components/base/form-dialog.tsx";
 import { Icon } from "@/components/base/icon.tsx";
-import { ESSAY_COPY as COPY } from "@/copy/features/essays/essay.ts";
 import type { ParagraphView } from "@/domain/features/essays/paragraph.ts";
 import {
   CONTEXT_MODE,
@@ -25,6 +25,7 @@ function ContextChoice({
   readonly selected: boolean;
   readonly onChoose: (mode: ContextMode) => void;
 }): JSX.Element {
+  const t = useTranslations();
   function choose(): void {
     onChoose(choice);
   }
@@ -36,12 +37,13 @@ function ContextChoice({
       onClick={choose}
     >
       {selected === true && <Icon name="check" />}
-      {COPY.contextModes[choice]}
+      {t(`essay.contextModes.${choice}`)}
     </Button>
   );
 }
 
 function ContextSheet({ busy }: { readonly busy: boolean }): JSX.Element {
+  const t = useTranslations();
   const [open, setOpen] = useState(false);
   const mode = useContextMode();
   function choose(choice: ContextMode): void {
@@ -51,8 +53,8 @@ function ContextSheet({ busy }: { readonly busy: boolean }): JSX.Element {
   return (
     <FormDialog
       sheet={true}
-      title={COPY.contextTitle}
-      closeLabel={COPY.close}
+      title={t("essay.contextTitle")}
+      closeLabel={t("essay.close")}
       trigger={
         <Button
           size="sm"
@@ -61,7 +63,7 @@ function ContextSheet({ busy }: { readonly busy: boolean }): JSX.Element {
           disabled={busy}
           icon="sidebar"
         >
-          {COPY.context}
+          {t("essay.context")}
         </Button>
       }
       open={open}
@@ -92,12 +94,15 @@ function ContextParagraph({
   readonly busy: boolean;
   readonly onOpen: (paragraph: ParagraphView) => void;
 }): JSX.Element {
+  const t = useTranslations();
   function select(): void {
     onOpen(paragraph);
   }
-  const section = paragraph.section ?? COPY.noSection;
+  const section = paragraph.section ?? t("essay.noSection");
   const label =
-    position === undefined ? section : COPY.contextSection(position, section);
+    position === undefined
+      ? section
+      : t("essay.contextSection", { position, section });
   return (
     <Button
       variant="excerpt"
@@ -124,7 +129,9 @@ function SurroundingParagraphs({
   readonly onOpen: (paragraph: ParagraphView) => void;
   readonly children: ReactNode;
 }): JSX.Element {
+  const t = useTranslations();
   const { before, after, beforeLabel, afterLabel } = contextParagraphs(
+    t,
     useContextMode(),
     view,
   );

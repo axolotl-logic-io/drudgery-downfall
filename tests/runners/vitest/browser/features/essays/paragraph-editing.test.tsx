@@ -1,7 +1,7 @@
 import { describe, expect, test, vi } from "vitest";
 import { page, userEvent } from "vitest/browser";
-import { render } from "vitest-browser-react";
 import { holdAction } from "#tests/runners/vitest/browser/shared/hold-action-test-kit.ts";
+import { render } from "#tests/runners/vitest/browser/shared/render-with-text-test-kit.tsx";
 import {
   pasteText,
   settled,
@@ -11,9 +11,9 @@ import {
   sampleZoteroReferenceId,
 } from "#tests/runners/vitest/shared/id-test-kit.ts";
 import { requireTestCondition } from "#tests/shared/condition-test-kit.ts";
+import { t } from "#tests/shared/site-text.ts";
 import { named } from "#tests/shared/stable/named.ts";
 import { saveParagraphAction } from "@/actions/features/essays/essay-actions.ts";
-import { ESSAY_COPY as COPY } from "@/copy/features/essays/essay.ts";
 import type { ParagraphView } from "@/domain/features/essays/paragraph.ts";
 import { citationMarker } from "@/util/features/essays/citation-marker.ts";
 import { paragraphEditor } from "./paragraph-editor-test-kit.tsx";
@@ -38,8 +38,10 @@ const PARAGRAPH: ParagraphView = {
   ],
 };
 
-const field = page.getByRole(...named("textbox", COPY.paragraphText));
-const chip = field.getByRole(...named("button", COPY.citationName("Barry")));
+const field = page.getByRole(...named("textbox", t("essay.paragraphText")));
+const chip = field.getByRole(
+  ...named("button", t("essay.citationName", { text: "Barry" })),
+);
 
 function rangeOf(word: string): Range {
   const text = Array.from(field.element().childNodes)
@@ -87,7 +89,7 @@ async function drag(selection: Selection, to: string): Promise<void> {
 
 async function saveText(): Promise<unknown> {
   const action = holdAction(vi.mocked(saveParagraphAction));
-  await page.getByRole(...named("button", COPY.save)).click();
+  await page.getByRole(...named("button", t("essay.save"))).click();
   const [request] = await action.called;
   return request;
 }

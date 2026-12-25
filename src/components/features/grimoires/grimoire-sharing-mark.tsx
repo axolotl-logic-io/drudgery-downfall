@@ -1,7 +1,7 @@
+import { useTranslations } from "next-intl";
 import type { JSX } from "react";
 import { Icon } from "@/components/base/icon.tsx";
 import { FinderTag } from "@/components/features/grimoires/finder-results.tsx";
-import { GRIMOIRE_SHARING_COPY } from "@/copy/features/grimoires/grimoire-members.ts";
 import type { GrimoireSharing } from "@/domain/features/grimoires/membership.ts";
 
 function GrimoireSharingMark({
@@ -9,14 +9,16 @@ function GrimoireSharingMark({
 }: {
   readonly sharing: GrimoireSharing;
 }): JSX.Element | null {
-  const mark = GRIMOIRE_SHARING_COPY.mark(sharing);
-  if (mark === undefined) {
+  const t = useTranslations();
+  if (sharing.kind === "private") {
     return null;
   }
   return (
     <FinderTag>
       <Icon className="size-3" line="glyph" name="people" />
-      {mark}
+      {sharing.kind === "joined"
+        ? t("grimoireSharing.marks.joined", { owner: sharing.owner })
+        : t("grimoireSharing.marks.shared")}
     </FinderTag>
   );
 }

@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import { type JSX, useId } from "react";
 import { changeHomePinAction } from "@/actions/features/home/home-pin-actions.ts";
 import { CardBody } from "@/components/base/card.tsx";
@@ -11,7 +12,6 @@ import { PinTable } from "@/components/features/pins/pin-table.tsx";
 import { PinnedCard } from "@/components/features/pins/pinned-card.tsx";
 import { PinnedSection } from "@/components/features/pins/pinned-section.tsx";
 import { STREAKS_ID } from "@/components/features/streaks/streaks-id.ts";
-import { HOME_COPY } from "@/copy/features/home/home.ts";
 import {
   HOME_WIDGET,
   type HomePin,
@@ -42,24 +42,28 @@ function HomePins({
   readonly savedPins: readonly HomePin[];
   readonly widgets: Readonly<Record<HomeWidget, HomeWidgetView>>;
 }): JSX.Element {
+  const t = useTranslations();
   const { pins, pin, move } = usePinSaver({
     saved: savedPins,
     reduce: withPinChange<HomeWidget>,
     write: changeHomePinAction,
     place: PLACE,
-    failed: HOME_COPY.pinFailed,
+    failed: t("home.pinFailed"),
   });
   const tableHeadingId = useId();
   const isRecurringPinned = pins.some(({ id }) => id === RECURRING);
   return (
     <>
       <PinnedSection
-        title={HOME_COPY.pinned}
-        empty={HOME_COPY.noPins}
+        title={t("home.pinned")}
+        empty={t("home.noPins", {
+          button: t("grimoireOverview.pinAction"),
+          list: t("home.all"),
+        })}
         onMove={move}
         tiles={pinRows(pins).flatMap((row) =>
           row.map((id) => {
-            const { name } = HOME_COPY.widgets[id];
+            const name = t(`home.widgets.${id}.name`);
             const { body, detail } = widgets[id];
             return {
               id,
@@ -89,7 +93,7 @@ function HomePins({
         )}
       />
       <FolioSection aria-labelledby={tableHeadingId}>
-        <SectionHead id={tableHeadingId} title={HOME_COPY.all} />
+        <SectionHead id={tableHeadingId} title={t("home.all")} />
         <PinTable
           labelledBy={tableHeadingId}
           place={PLACE}
@@ -97,7 +101,7 @@ function HomePins({
           onPin={pin}
           rows={HOME_WIDGET.options.map((id) => ({
             id,
-            name: HOME_COPY.widgets[id].name,
+            name: t(`home.widgets.${id}.name`),
             glyph: (
               <span
                 id={
@@ -109,8 +113,8 @@ function HomePins({
                 <Icon name={ICONS[id]} />
               </span>
             ),
-            type: HOME_COPY.widgets[id].type,
-            shows: HOME_COPY.widgets[id].shows,
+            type: t(`home.widgets.${id}.type`),
+            shows: t(`home.widgets.${id}.shows`),
           }))}
         />
       </FolioSection>

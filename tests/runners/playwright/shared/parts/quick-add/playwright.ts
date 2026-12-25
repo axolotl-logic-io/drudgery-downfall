@@ -6,27 +6,27 @@ import {
   fill,
   select,
 } from "#tests/runners/playwright/shared/stable/playwright.ts";
+import { t } from "#tests/shared/site-text.ts";
 import { named } from "#tests/shared/stable/named.ts";
-import { QUICK_ADD_COPY } from "@/copy/features/quick-add/quick-add.ts";
 
 function trigger(panel: Locator): Locator {
-  return panel.getByRole(...named("button", QUICK_ADD_COPY.panelItem));
+  return panel.getByRole(...named("button", t("quickAdd.panelItem")));
 }
 
 function dialog(page: Page): Locator {
-  return page.getByRole(...named("dialog", QUICK_ADD_COPY.heading));
+  return page.getByRole(...named("dialog", t("quickAdd.heading")));
 }
 
 function text(panel: Locator): Locator {
-  return panel.getByRole(...named("textbox", QUICK_ADD_COPY.textLabel));
+  return panel.getByRole(...named("textbox", t("taskWords.task")));
 }
 
 function submitButton(panel: Locator): Locator {
-  return panel.getByRole(...named("button", QUICK_ADD_COPY.save));
+  return panel.getByRole(...named("button", t("quickAdd.save")));
 }
 
 function passage(panel: Locator): Locator {
-  return panel.getByRole(...named("combobox", QUICK_ADD_COPY.passageLabel));
+  return panel.getByRole(...named("combobox", t("passages.fields.passage")));
 }
 
 async function open(page: Page): Promise<Locator> {

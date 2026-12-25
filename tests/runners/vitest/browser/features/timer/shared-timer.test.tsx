@@ -1,5 +1,5 @@
 import { expect, test, vi } from "vitest";
-import { render } from "vitest-browser-react";
+import { render } from "#tests/runners/vitest/browser/shared/render-with-text-test-kit.tsx";
 import {
   effects,
   listenForSounds,

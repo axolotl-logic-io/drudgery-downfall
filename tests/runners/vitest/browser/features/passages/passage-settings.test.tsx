@@ -18,6 +18,7 @@ import {
 } from "#tests/runners/vitest/shared/id-test-kit.ts";
 import { usePathname } from "#tests/runners/vitest/shared/router-test-kit.ts";
 import { samplePassage } from "#tests/shared/passage-test-kit.ts";
+import { t } from "#tests/shared/site-text.ts";
 import { named } from "#tests/shared/stable/named.ts";
 import { removeEssayAction } from "@/actions/features/essays/essay-actions.ts";
 import { savePassageAction } from "@/actions/features/passages/passage-actions.ts";
@@ -26,9 +27,6 @@ import { saveZoteroPassageSettingsAction } from "@/actions/features/zotero/zoter
 import { PassageArrival } from "@/components/features/passages/passage-arrival.tsx";
 import { PassageSettings } from "@/components/features/passages/passage-settings.tsx";
 import { PASSAGE_WORD_MAX } from "@/constants/features/passages/passages.ts";
-import { ESSAY_COPY } from "@/copy/features/essays/essay.ts";
-import { PASSAGES_COPY } from "@/copy/features/passages/passages.ts";
-import { ZOTERO_COPY } from "@/copy/features/zotero/zotero.ts";
 import type { MoveGrimoire } from "@/domain/features/passages/move-choices.ts";
 import { grimoirePath } from "@/util/features/grimoires/grimoire-path.ts";
 
@@ -89,12 +87,12 @@ function button(name: string): Locator {
 }
 
 function dialog(): Locator {
-  return page.getByRole(...named("dialog", PASSAGES_COPY.settings));
+  return page.getByRole(...named("dialog", t("passages.settings")));
 }
 
 async function openSettings(settings: JSX.Element): Promise<void> {
   await renderInSite(settings);
-  await button(PASSAGES_COPY.settings).click();
+  await button(t("passages.settings")).click();
 }
 
 describe("a passage's settings", () => {
@@ -106,16 +104,16 @@ describe("a passage's settings", () => {
       nameProblem: "Use a shorter name, of at most 80 characters.",
     });
     await openSettings(passage());
-    const name = page.getByRole(...named("textbox", PASSAGES_COPY.fields.name));
+    const name = page.getByRole(...named("textbox", t("passages.fields.name")));
     await retype(name, long);
-    await button(PASSAGES_COPY.save).click();
+    await button(t("passages.save")).click();
 
     await expect
       .poll(() => fieldState(name))
       .toStrictEqual(
         refusedField(
           long,
-          `${PASSAGES_COPY.nameHint} Use a shorter name, of at most 80 characters.`,
+          `${t("forms.characterLimit", { max: PASSAGE_WORD_MAX })} Use a shorter name, of at most 80 characters.`,
         ),
       );
   });
@@ -130,7 +128,7 @@ describe("a passage's settings", () => {
       />,
     );
     await page
-      .getByRole(...named("combobox", PASSAGES_COPY.fields.grimoire))
+      .getByRole(...named("combobox", t("passages.fields.grimoire")))
       .click();
     await page.getByRole(...named("option", LIFE.name)).click();
 
@@ -144,7 +142,7 @@ describe("a passage's settings", () => {
   test("typing an essay's word goal previews its paragraph goal", async () => {
     await openSettings(essay());
     await page
-      .getByRole(...named("spinbutton", ESSAY_COPY.wordGoal))
+      .getByRole(...named("spinbutton", t("essay.wordGoal")))
       .fill(String(WORD_GOAL));
 
     await expect
@@ -159,16 +157,16 @@ describe("a passage's settings", () => {
   test("the dialog can't be closed until its save is answered", async () => {
     const save = holdAction(vi.mocked(savePassageAction));
     await openSettings(passage());
-    await button(PASSAGES_COPY.save).click();
+    await button(t("passages.save")).click();
     await save.called;
 
-    await expect.element(button(PASSAGES_COPY.closeSettings)).toBeDisabled();
-    await expect.element(button(PASSAGES_COPY.cancel)).toBeDisabled();
+    await expect.element(button(t("passages.closeSettings"))).toBeDisabled();
+    await expect.element(button(t("passages.cancel"))).toBeDisabled();
 
     save.answer({ kind: "saved" });
 
     await expect.element(dialog()).not.toBeInTheDocument();
-    await expect.element(page.getByText(PASSAGES_COPY.saved)).toBeVisible();
+    await expect.element(page.getByText(t("passages.saved"))).toBeVisible();
   });
 
   test("saving a Zotero List's settings closes them and focuses their button", async () => {
@@ -176,11 +174,11 @@ describe("a passage's settings", () => {
       kind: "saved",
     });
     await openSettings(<PassageSettings {...ZOTERO_LIST} />);
-    await button(PASSAGES_COPY.save).click();
+    await button(t("passages.save")).click();
 
     await expect.element(dialog()).not.toBeInTheDocument();
-    await expect.element(button(PASSAGES_COPY.settings)).toHaveFocus();
-    await expect.element(page.getByText(PASSAGES_COPY.saved)).toBeVisible();
+    await expect.element(button(t("passages.settings"))).toHaveFocus();
+    await expect.element(page.getByText(t("passages.saved"))).toBeVisible();
   });
 
   test("the grimoire says that an essay was removed once it opens", async () => {
@@ -189,18 +187,18 @@ describe("a passage's settings", () => {
       redirect(home, RedirectType.push),
     );
     await errorPassedOn(essay(), async () => {
-      await button(PASSAGES_COPY.settings).click();
-      await button(ESSAY_COPY.removeEssay).click();
+      await button(t("passages.settings")).click();
+      await button(t("essay.removeEssay")).click();
       await page
-        .getByRole(...named("alertdialog", ESSAY_COPY.removeTitle))
-        .getByRole(...named("button", ESSAY_COPY.removeEssay))
+        .getByRole(...named("alertdialog", t("essay.removeTitle")))
+        .getByRole(...named("button", t("essay.removeEssay")))
         .click();
     });
 
     usePathname.mockReturnValue(home);
     await renderInSite(<PassageArrival />);
 
-    await expect.element(page.getByText(PASSAGES_COPY.removed)).toBeVisible();
+    await expect.element(page.getByText(t("passages.removed"))).toBeVisible();
   });
 });
 
@@ -208,19 +206,19 @@ describe("a settings request that gets no answer", () => {
   function removalFailure(): Locator {
     return page
       .getByRole("alert")
-      .filter({ hasText: PASSAGES_COPY.removeFailed });
+      .filter({ hasText: t("passages.removeFailed") });
   }
 
   test("keeps the draft when saving gets no answer", async () => {
     vi.mocked(savePassageAction).mockRejectedValueOnce(DROPPED);
     await openSettings(passage());
-    const name = page.getByRole(...named("textbox", PASSAGES_COPY.fields.name));
+    const name = page.getByRole(...named("textbox", t("passages.fields.name")));
     await name.fill("Errands");
-    await button(PASSAGES_COPY.save).click();
+    await button(t("passages.save")).click();
 
     await expect
       .element(
-        page.getByRole("alert").filter({ hasText: PASSAGES_COPY.saveFailed }),
+        page.getByRole("alert").filter({ hasText: t("passages.saveFailed") }),
       )
       .toBeVisible();
     await expect.element(name).toHaveValue("Errands");
@@ -229,12 +227,12 @@ describe("a settings request that gets no answer", () => {
   test("says so when removing an essay gets no answer", async () => {
     vi.mocked(removeEssayAction).mockRejectedValueOnce(DROPPED);
     await openSettings(essay());
-    await button(ESSAY_COPY.removeEssay).click();
+    await button(t("essay.removeEssay")).click();
     const confirm = page.getByRole("alertdialog");
 
-    await expect.element(confirm).toMatchTextContent(ESSAY_COPY.removeConfirm);
+    await expect.element(confirm).toMatchTextContent(t("essay.removeConfirm"));
 
-    await confirm.getByRole(...named("button", ESSAY_COPY.removeEssay)).click();
+    await confirm.getByRole(...named("button", t("essay.removeEssay"))).click();
 
     await expect.element(removalFailure()).toBeVisible();
   });
@@ -242,16 +240,16 @@ describe("a settings request that gets no answer", () => {
   test("says so when removing a Zotero List gets no answer", async () => {
     vi.mocked(removeZoteroPassageAction).mockRejectedValueOnce(DROPPED);
     await openSettings(<PassageSettings {...ZOTERO_LIST} />);
-    const remove = button(ZOTERO_COPY.settings.remove);
+    const remove = button(t("zotero.settings.remove"));
     await remove.click();
     const confirm = page.getByRole("alertdialog");
 
     await expect
       .element(confirm)
-      .toMatchTextContent(ZOTERO_COPY.settings.removeConfirm.description);
+      .toMatchTextContent(t("zotero.settings.removeConfirm.description"));
 
     await confirm
-      .getByRole(...named("button", ZOTERO_COPY.settings.removeConfirm.confirm))
+      .getByRole(...named("button", t("zotero.settings.removeConfirm.confirm")))
       .click();
 
     await expect.element(removalFailure()).toBeVisible();

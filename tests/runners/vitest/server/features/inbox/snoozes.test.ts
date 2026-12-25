@@ -14,11 +14,11 @@ import {
   TOKYO,
   TOKYO_MIDNIGHT,
 } from "#tests/runners/vitest/server/shared/streak-test-kit.ts";
+import { t } from "#tests/shared/site-text.ts";
 import { addMember } from "#tests/shared/stored-members-test-kit.ts";
 import { testData } from "#tests/shared/test-database/data-test-kit.ts";
 import { testUser } from "#tests/shared/test-database/user-test-kit.ts";
 import { changeSnoozesAction } from "@/actions/features/inbox/snooze-actions.ts";
-import { INBOX_COPY } from "@/copy/features/inbox/inbox.ts";
 import type { User } from "@/domain/features/accounts/user.ts";
 import type { SnoozeChange } from "@/domain/features/inbox/inbox-task.ts";
 import { awakeTasks } from "@/rules/features/inbox/inbox.ts";
@@ -171,15 +171,15 @@ describe("snoozing a task", () => {
     await expect(changeSnoozesAction(snoozeOf(morning))).resolves.toStrictEqual(
       {
         kind: "problem",
-        text: INBOX_COPY.unavailable,
+        text: t("inbox.unavailable"),
       },
     );
     await expect(
       changeSnoozesAction({ kind: "snooze", grimoireId: grimoire.id }),
-    ).resolves.toStrictEqual({ kind: "problem", text: INBOX_COPY.failed });
+    ).resolves.toStrictEqual({ kind: "problem", text: t("inbox.failed") });
     await expect(
       changeSnoozesAction({ ...snoozeOf(morning), number: HUGE_NUMBER }),
-    ).resolves.toStrictEqual({ kind: "problem", text: INBOX_COPY.failed });
+    ).resolves.toStrictEqual({ kind: "problem", text: t("inbox.failed") });
   });
 });
 

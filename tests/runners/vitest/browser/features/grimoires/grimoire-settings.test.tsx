@@ -7,24 +7,20 @@ import {
   refusedField,
 } from "#tests/runners/vitest/browser/shared/refused-field-test-kit.ts";
 import { renderInSite } from "#tests/runners/vitest/browser/shared/render-in-site-test-kit.tsx";
+import { t } from "#tests/shared/site-text.ts";
 import { named } from "#tests/shared/stable/named.ts";
 import { changeGrimoireStatusAction } from "@/actions/features/grimoires/grimoire-actions.ts";
 import { renameGrimoireAction } from "@/actions/features/grimoires/rename-grimoire-action.ts";
 import { GrimoireSettings } from "@/components/features/grimoires/grimoire-settings.tsx";
 import { GRIMOIRE_NAME_MAX } from "@/constants/features/grimoires/grimoires.ts";
-import { GRIMOIRE_STATUS_COPY } from "@/copy/features/grimoires/grimoire-status.ts";
-import {
-  GRIMOIRE_COPY,
-  GRIMOIRES_COPY,
-} from "@/copy/features/grimoires/grimoires.ts";
 
 const DROPPED = new TypeError("Failed to fetch");
 
 function settings(): Locator {
-  return page.getByRole(...named("button", GRIMOIRE_COPY.settings));
+  return page.getByRole(...named("button", t("grimoire.settings")));
 }
 function field(): Locator {
-  return page.getByRole(...named("textbox", GRIMOIRE_COPY.nameLabel));
+  return page.getByRole(...named("textbox", t("grimoire.nameLabel")));
 }
 
 describe("renaming a grimoire", () => {
@@ -42,7 +38,7 @@ describe("renaming a grimoire", () => {
     await expect.element(settings()).toHaveFocus();
     await expect
       .element(page.getByRole("status"))
-      .toHaveTextContent(GRIMOIRE_COPY.nameSaved);
+      .toHaveTextContent(t("grimoire.nameSaved"));
 
     const [sent] = vi.mocked(renameGrimoireAction).mock.lastCall ?? [];
 
@@ -57,17 +53,19 @@ describe("renaming a grimoire", () => {
 
     await expect
       .element(field())
-      .toHaveAccessibleDescription(GRIMOIRES_COPY.nameHint);
+      .toHaveAccessibleDescription(
+        t("forms.characterLimit", { max: GRIMOIRE_NAME_MAX }),
+      );
 
     await field().fill(long);
-    await page.getByRole(...named("button", GRIMOIRE_COPY.saveName)).click();
+    await page.getByRole(...named("button", t("grimoire.saveName"))).click();
 
     await expect
       .poll(() => fieldState(field()))
       .toStrictEqual(
         refusedField(
           long,
-          `${GRIMOIRES_COPY.nameHint} Use a shorter name, of at most 80 characters.`,
+          `${t("forms.characterLimit", { max: GRIMOIRE_NAME_MAX })} Use a shorter name, of at most 80 characters.`,
         ),
       );
     expect(renameGrimoireAction).not.toHaveBeenCalled();
@@ -79,13 +77,15 @@ describe("renaming a grimoire", () => {
     await renderInSite(<GrimoireSettings grimoire={FOX_GRIMOIRE} />);
     await settings().click();
     await field().fill("Fox den");
-    await page.getByRole(...named("button", GRIMOIRE_COPY.saveName)).click();
+    await page.getByRole(...named("button", t("grimoire.saveName"))).click();
     await renaming.called;
     renaming.answer({ kind: "problem", text: refusal });
 
     await expect
       .element(field())
-      .toHaveAccessibleDescription(`${GRIMOIRES_COPY.nameHint} ${refusal}`);
+      .toHaveAccessibleDescription(
+        `${t("forms.characterLimit", { max: GRIMOIRE_NAME_MAX })} ${refusal}`,
+      );
     await expect.element(field()).toHaveFocus();
     await expect.element(field()).toHaveValue("Fox den");
   });
@@ -95,10 +95,10 @@ describe("renaming a grimoire", () => {
     await renderInSite(<GrimoireSettings grimoire={FOX_GRIMOIRE} />);
     await settings().click();
     await field().fill("Fox den");
-    await page.getByRole(...named("button", GRIMOIRE_COPY.saveName)).click();
+    await page.getByRole(...named("button", t("grimoire.saveName"))).click();
 
     await expect
-      .element(page.getByText(GRIMOIRE_COPY.nameFailed))
+      .element(page.getByText(t("grimoire.nameFailed")))
       .toBeVisible();
     await expect.element(field()).toHaveValue("Fox den");
     await expect.element(field()).toHaveFocus();
@@ -110,14 +110,14 @@ describe("deleting and restoring a grimoire", () => {
     {
       status: "active",
       open: (): Promise<void> => settings().click(),
-      button: GRIMOIRE_STATUS_COPY.delete,
-      saved: GRIMOIRE_STATUS_COPY.deleted,
+      button: t("grimoireStatus.delete"),
+      saved: t("grimoireStatus.deleted"),
     },
     {
       status: "deleted",
       open: (): Promise<void> => Promise.resolve(),
-      button: GRIMOIRE_STATUS_COPY.restore,
-      saved: GRIMOIRE_STATUS_COPY.restored,
+      button: t("grimoireStatus.restore"),
+      saved: t("grimoireStatus.restored"),
     },
   ] as const)("$button", ({ status, open, button, saved }) => {
     async function change(): Promise<void> {
@@ -145,7 +145,7 @@ describe("deleting and restoring a grimoire", () => {
 
       await expect
         .element(page.getByRole("alert"))
-        .toHaveTextContent(GRIMOIRE_STATUS_COPY.failed);
+        .toHaveTextContent(t("grimoireStatus.failed"));
     });
   });
 
@@ -154,12 +154,12 @@ describe("deleting and restoring a grimoire", () => {
     await renderInSite(<GrimoireSettings grimoire={FOX_GRIMOIRE} />);
     await settings().click();
     await page
-      .getByRole(...named("button", GRIMOIRE_STATUS_COPY.delete))
+      .getByRole(...named("button", t("grimoireStatus.delete")))
       .click();
     await deleting.called;
 
     await expect
-      .element(page.getByRole(...named("button", GRIMOIRE_COPY.closeSettings)))
+      .element(page.getByRole(...named("button", t("grimoire.closeSettings"))))
       .toBeDisabled();
 
     deleting.answer({ kind: "saved" });
@@ -172,18 +172,18 @@ describe("deleting and restoring a grimoire", () => {
     await renderInSite(<GrimoireSettings grimoire={FOX_GRIMOIRE} />);
     await settings().click();
     const button = page.getByRole(
-      ...named("button", GRIMOIRE_STATUS_COPY.delete),
+      ...named("button", t("grimoireStatus.delete")),
     );
     await button.click();
     await deleting.called;
 
     await expect.element(button).toHaveAttribute("aria-busy", "true");
 
-    deleting.answer({ kind: "problem", text: GRIMOIRE_STATUS_COPY.failed });
+    deleting.answer({ kind: "problem", text: t("grimoireStatus.failed") });
 
     await expect
       .element(page.getByRole("alert"))
-      .toHaveTextContent(GRIMOIRE_STATUS_COPY.failed);
+      .toHaveTextContent(t("grimoireStatus.failed"));
     await expect.element(button).toHaveFocus();
   });
 });

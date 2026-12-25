@@ -1,16 +1,6 @@
 import { APP_ERROR_CASES } from "@/constants/shared/app-error.ts";
 import type { AppErrorCase } from "@/domain/shared/app-error.ts";
 
-type WordedCase = Exclude<AppErrorCase, "database-query-failed">;
-
-const USER_MESSAGES: Readonly<Record<WordedCase, string>> = {
-  "database-unreachable":
-    "The database can’t be reached right now. Try again in a few minutes.",
-  "not-found":
-    "That grimoire can’t be found. The link may be wrong, or the grimoire isn’t open to you.",
-  unknown: "Something went wrong. Try again.",
-};
-
 function namedAppErrorCase(text: unknown): AppErrorCase | undefined {
   return APP_ERROR_CASES.find((errorCase) => errorCase === text);
 }
@@ -28,10 +18,6 @@ function isUnrecognisedCaseName(text: string | undefined): boolean {
     firstLine !== "unknown" &&
     readAppErrorCase(firstLine) === "unknown"
   );
-}
-
-function userMessage(errorCase: WordedCase): string {
-  return USER_MESSAGES[errorCase];
 }
 
 // A production build hides a server error's message but keeps the digest it
@@ -53,5 +39,4 @@ export {
   isUnrecognisedCaseName,
   namedAppErrorCase,
   readAppErrorCase,
-  userMessage,
 };

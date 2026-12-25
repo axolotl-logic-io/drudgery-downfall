@@ -1,30 +1,29 @@
 import { describe, expect, test, vi } from "vitest";
 import { type Locator, page } from "vitest/browser";
-import { render } from "vitest-browser-react";
 import { holdAction } from "#tests/runners/vitest/browser/shared/hold-action-test-kit.ts";
 import { inPageFrame } from "#tests/runners/vitest/browser/shared/page-frame-test-kit.tsx";
 import { renderInSite } from "#tests/runners/vitest/browser/shared/render-in-site-test-kit.tsx";
+import { render } from "#tests/runners/vitest/browser/shared/render-with-text-test-kit.tsx";
 import {
   PHONE_VIEWPORT,
   settled,
   setViewport,
 } from "#tests/runners/vitest/browser/shared/stable/browser.ts";
+import { t } from "#tests/shared/site-text.ts";
 import { named } from "#tests/shared/stable/named.ts";
 import { changeHomePinAction } from "@/actions/features/home/home-pin-actions.ts";
 import { HomePins } from "@/components/features/home/home-pins.tsx";
 import type { HomeWidgetView } from "@/components/features/home/home-widget-view.ts";
 import { STREAKS_ID } from "@/components/features/streaks/streaks-id.ts";
-import { GRIMOIRE_OVERVIEW_COPY } from "@/copy/features/grimoires/grimoire-overview.ts";
-import { HOME_COPY } from "@/copy/features/home/home.ts";
 import {
   HOME_WIDGET,
   type HomePin,
   type HomeWidget,
 } from "@/domain/features/home/home-pins.ts";
 
-const VITALS = HOME_COPY.widgets.vitals.name;
-const FIGHT = HOME_COPY.widgets.fight.name;
-const RECURRING = HOME_COPY.widgets.recurring.name;
+const VITALS = t("home.widgets.vitals.name");
+const FIGHT = t("home.widgets.fight.name");
+const RECURRING = t("home.widgets.recurring.name");
 
 const DETAIL = "2 things";
 
@@ -62,11 +61,11 @@ function wordCount(text: string): number {
 }
 
 function pinned(): Locator {
-  return page.getByRole(...named("region", HOME_COPY.pinned));
+  return page.getByRole(...named("region", t("home.pinned")));
 }
 
 function allWidgets(): Locator {
-  return page.getByRole(...named("region", HOME_COPY.all));
+  return page.getByRole(...named("region", t("home.all")));
 }
 
 describe("the pinned widgets on Home", () => {
@@ -76,13 +75,24 @@ describe("the pinned widgets on Home", () => {
     const pinRecurring = holdAction(vi.mocked(changeHomePinAction));
     await renderPins([]);
 
-    await expect.element(pinned().getByText(HOME_COPY.noPins)).toBeVisible();
+    await expect
+      .element(
+        pinned().getByText(
+          t("home.noPins", {
+            button: t("grimoireOverview.pinAction"),
+            list: t("home.all"),
+          }),
+        ),
+      )
+      .toBeVisible();
     await expect
       .element(allWidgets().getByRole("row"))
       .toHaveLength(TABLE_ROWS);
 
     await allWidgets()
-      .getByRole(...named("button", GRIMOIRE_OVERVIEW_COPY.pin(VITALS)))
+      .getByRole(
+        ...named("button", t("grimoireOverview.pin", { name: VITALS })),
+      )
       .click();
 
     await expect(pinVitals.called).resolves.toStrictEqual([
@@ -97,7 +107,7 @@ describe("the pinned widgets on Home", () => {
       .toBeVisible();
 
     await allWidgets()
-      .getByRole(...named("button", GRIMOIRE_OVERVIEW_COPY.pin(FIGHT)))
+      .getByRole(...named("button", t("grimoireOverview.pin", { name: FIGHT })))
       .click();
 
     await expect(pinFight.called).resolves.toStrictEqual([
@@ -112,7 +122,9 @@ describe("the pinned widgets on Home", () => {
       .toBeVisible();
 
     await allWidgets()
-      .getByRole(...named("button", GRIMOIRE_OVERVIEW_COPY.pin(RECURRING)))
+      .getByRole(
+        ...named("button", t("grimoireOverview.pin", { name: RECURRING })),
+      )
       .click();
 
     await expect(pinRecurring.called).resolves.toStrictEqual([
@@ -167,13 +179,24 @@ describe("the pinned widgets on Home", () => {
     );
 
     await allWidgets()
-      .getByRole(...named("button", GRIMOIRE_OVERVIEW_COPY.pin(VITALS)))
+      .getByRole(
+        ...named("button", t("grimoireOverview.pin", { name: VITALS })),
+      )
       .click();
 
     await expect
       .element(page.getByRole("alert"))
-      .toHaveTextContent(HOME_COPY.pinFailed);
-    await expect.element(pinned().getByText(HOME_COPY.noPins)).toBeVisible();
+      .toHaveTextContent(t("home.pinFailed"));
+    await expect
+      .element(
+        pinned().getByText(
+          t("home.noPins", {
+            button: t("grimoireOverview.pinAction"),
+            list: t("home.all"),
+          }),
+        ),
+      )
+      .toBeVisible();
   });
 
   test("wraps a card's name and detail between words on a phone", async () => {

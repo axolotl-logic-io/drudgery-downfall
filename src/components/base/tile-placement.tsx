@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import {
   type ChangeEvent,
   type ComponentPropsWithoutRef,
@@ -18,7 +19,6 @@ import {
   ReorderContext,
   type ReorderTile,
 } from "@/components/base/reorder-context.ts";
-import { REORDER_COPY } from "@/copy/shared/reorder.ts";
 
 const TILE_EDGES: readonly {
   readonly edge: TileEdge;
@@ -45,6 +45,7 @@ function TilePlacementControls({
   readonly id: string;
   readonly reorder: Reorder;
 }): JSX.Element | null {
+  const t = useTranslations();
   const [targetId, setTargetId] = useState<string | undefined>();
   const selectId = useId();
   const source = reorder.tiles.find((tile) => tile.id === id);
@@ -63,12 +64,14 @@ function TilePlacementControls({
   }
   return (
     <fieldset className="flex min-w-0 flex-wrap items-center gap-y-1 rounded-control border border-primary bg-field px-2">
-      <legend className="sr-only">{REORDER_COPY.reorder(source.label)}</legend>
+      <legend className="sr-only">
+        {t("reorder.reorder", { text: source.label })}
+      </legend>
       <label
         className="flex min-w-0 flex-1 basis-48 items-center gap-2 text-sm"
         htmlFor={selectId}
       >
-        <span className="shrink-0">{REORDER_COPY.relativeTo}</span>
+        <span className="shrink-0">{t("reorder.relativeTo")}</span>
         <NativeSelect
           id={selectId}
           value={target.id}
@@ -109,10 +112,11 @@ function TilePlacementButton({
   readonly onPlace: Reorder["placeTile"];
   readonly onKeyDown: (event: KeyboardEvent) => void;
 }): JSX.Element {
+  const t = useTranslations();
   function choose(): void {
     onPlace(target.id, edge);
   }
-  const name = REORDER_COPY.place(edge, target.label);
+  const name = t(`reorder.place.${edge}`, { text: target.label });
   return (
     <Button
       variant="icon"

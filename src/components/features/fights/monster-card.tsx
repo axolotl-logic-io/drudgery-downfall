@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import { type JSX, useId } from "react";
 import { Button } from "@/components/base/button.tsx";
 import { Card, CardBody } from "@/components/base/card.tsx";
@@ -15,8 +16,6 @@ import {
   FightHitPoints,
   FightStatSheet,
 } from "@/components/features/fights/fight-stats.tsx";
-import { FIGHTS_COPY } from "@/copy/features/fights/fights.ts";
-import { HEALTH_COPY } from "@/copy/features/health/health.ts";
 import type { BestiaryRow } from "@/domain/features/fights/bestiary.ts";
 import type { FightInProgress } from "@/domain/features/fights/fight.ts";
 import type { MonsterId } from "@/domain/features/fights/monsters.ts";
@@ -39,6 +38,7 @@ function MonsterCard({
   readonly busy: boolean;
   readonly starting: boolean;
 }): JSX.Element {
+  const t = useTranslations();
   const fighting: FightInProgress | undefined =
     fight?.monster.id === monster.id ? fight : undefined;
   const { busy: fleeing, flee, headingRef } = useFlee(fighting);
@@ -47,13 +47,13 @@ function MonsterCard({
   if (fight !== undefined) {
     note =
       fighting === undefined
-        ? FIGHTS_COPY.finishFightFirst(fight.monster.name)
+        ? t("fights.finishFightFirst", { monster: fight.monster.name })
         : undefined;
   }
-  let label = HEALTH_COPY.circle(monster.circle);
+  let label = t("health.circle", { circle: monster.circle });
   let tone: "plain" | "health" = "plain";
   if (fighting !== undefined) {
-    label = FIGHTS_COPY.fightingLabel;
+    label = t("fights.fightingLabel");
     tone = "health";
   }
   return (
@@ -67,13 +67,13 @@ function MonsterCard({
               onClick={flee}
               variant="secondary"
             >
-              {FIGHTS_COPY.flee}
+              {t("fights.flee")}
             </Button>
           )}
           {fight === undefined && onFight !== undefined && (
             <Button
               aria-describedby={reason === undefined ? undefined : noteId}
-              aria-label={FIGHTS_COPY.fightMonster(monster.name)}
+              aria-label={t("fights.fightMonster", { monster: monster.name })}
               attached={true}
               busy={starting}
               disabled={(busy && !starting) || reason !== undefined}
@@ -82,7 +82,7 @@ function MonsterCard({
               }}
               variant="secondary"
             >
-              {FIGHTS_COPY.fight}
+              {t("fights.fight")}
             </Button>
           )}
         </FightPortrait>
@@ -96,7 +96,7 @@ function MonsterCard({
               {monster.name}
             </h2>
             <p className="rounded-full border border-line bg-background px-2 text-xs leading-4.5 font-semibold text-foreground">
-              {FIGHTS_COPY.slain(slayings)}
+              {t("fights.slain", { count: slayings })}
             </p>
           </div>
           <p className={FIGHT_LABEL_CLASSES}>{label}</p>
@@ -124,6 +124,7 @@ function MonsterCard({
 }
 
 function LockedCard({ circle }: { readonly circle: number }): JSX.Element {
+  const t = useTranslations();
   return (
     <li className="@container min-w-0">
       <Card as="div" className={CARD_LAYOUT} tone="muted">
@@ -138,9 +139,11 @@ function LockedCard({ circle }: { readonly circle: number }): JSX.Element {
         </div>
         <CardBody className="flex flex-col">
           <h2 className={mergeClasses(FIGHT_HEADING_CLASSES, "text-muted")}>
-            {FIGHTS_COPY.locked}
+            {t("fights.locked")}
           </h2>
-          <p className={FIGHT_LABEL_CLASSES}>{HEALTH_COPY.circle(circle)}</p>
+          <p className={FIGHT_LABEL_CLASSES}>
+            {t("health.circle", { circle })}
+          </p>
         </CardBody>
       </Card>
     </li>

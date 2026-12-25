@@ -1,8 +1,8 @@
 import { expect, fn } from "storybook/test";
 import preview from "#.storybook/preview.tsx";
 import type { PlayContext } from "#storybook/shared/play-open.ts";
+import { t } from "#tests/shared/site-text.ts";
 import { NoteEditor } from "@/components/features/notes/note-editor.tsx";
-import { ESSAY_COPY } from "@/copy/features/essays/essay.ts";
 
 const NEWER_TEXT = "The archivist has the 1890 accession ledger.";
 const TOO_LONG = "The note is too long.";
@@ -31,7 +31,7 @@ export const SaveFails = meta.story({
   },
   play: async ({ canvas, userEvent }: PlayContext): Promise<void> => {
     await userEvent.click(
-      canvas.getByRole("button", { name: ESSAY_COPY.notes.save }),
+      canvas.getByRole("button", { name: t("essay.notes.save") }),
     );
     await expect(await canvas.findByRole("alert")).toHaveTextContent(TOO_LONG);
   },
@@ -41,13 +41,13 @@ export const Changed = meta.story({
   args: {
     onSave: fn(async () => ({
       kind: "problem" as const,
-      text: ESSAY_COPY.notes.changed,
+      text: t("essay.notes.changed"),
       latest: NEWER_TEXT,
     })),
   },
   play: async ({ canvas, userEvent }: PlayContext): Promise<void> => {
     await userEvent.click(
-      canvas.getByRole("button", { name: ESSAY_COPY.notes.save }),
+      canvas.getByRole("button", { name: t("essay.notes.save") }),
     );
     await expect(await canvas.findByText(NEWER_TEXT)).toBeVisible();
   },

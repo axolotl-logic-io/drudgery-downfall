@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { useTranslations } from "next-intl";
 import { type JSX, type ReactNode, useId } from "react";
 import { Button } from "@/components/base/button.tsx";
 import { buttonAppearance } from "@/components/base/button-appearance.ts";
@@ -22,8 +23,6 @@ import type { FightView } from "@/components/features/fights/fight-view.ts";
 import { HealthChange } from "@/components/features/fights/health-change.tsx";
 import { STREAKS_ID } from "@/components/features/streaks/streaks-id.ts";
 import { BADLANDS_PATH } from "@/constants/shared/routes.ts";
-import { EXPERIENCE_COPY } from "@/copy/features/experience/experience.ts";
-import { FIGHTS_COPY } from "@/copy/features/fights/fights.ts";
 import type { FightInProgress } from "@/domain/features/fights/fight.ts";
 import type { FightResult } from "@/domain/features/health/health.ts";
 import { useFlee } from "@/hooks/features/fights/use-flee.ts";
@@ -35,22 +34,23 @@ function ResultEffects({
 }: {
   readonly result: FightResult;
 }): JSX.Element | null {
+  const t = useTranslations();
   if (experience <= 0 && health >= 0) {
     return null;
   }
   return (
     <ul
-      aria-label={FIGHTS_COPY.effects}
+      aria-label={t("fights.effects")}
       className="flex flex-wrap gap-x-3 text-sm area-fight-progress"
     >
       {experience > 0 && (
         <HealthChange kind="experience">
-          {EXPERIENCE_COPY.worth(experience)}
+          {t("experience.worth", { experience })}
         </HealthChange>
       )}
       {health < 0 && (
         <HealthChange kind="damage">
-          {FIGHTS_COPY.healthLost(-health)}
+          {t("fights.healthLost", { amount: -health })}
         </HealthChange>
       )}
     </ul>
@@ -62,13 +62,14 @@ function FightOutcome({
 }: {
   readonly result: FightResult;
 }): JSX.Element {
+  const t = useTranslations();
   return (
     <>
       <p className="self-start justify-self-end rounded-full border border-current px-2.5 py-0.5 font-heading text-sm font-semibold text-muted area-fight-action group-data-[outcome=defeated]/fight:text-health group-data-[outcome=slaying]/fight:text-experience">
-        {FIGHTS_COPY.outcome[result.outcome]}
+        {t(`fights.outcome.${result.outcome}`)}
       </p>
       <p className={FIGHT_LINE}>
-        {FIGHTS_COPY.result(result.outcome, result.monster.name)}
+        {t(`fights.result.${result.outcome}`, { monster: result.monster.name })}
       </p>
       <ResultEffects result={result} />
     </>
@@ -170,11 +171,12 @@ interface FightCardProps {
 function FightCardContents({
   view: { fight, result, needsHealing },
 }: FightCardProps): JSX.Element {
+  const t = useTranslations();
   const headingId = useId();
   const { busy, flee, headingRef } = useFlee(fight);
   let state: CardState = "empty";
   let shown: FightResult | undefined;
-  let label: string = FIGHTS_COPY.heading;
+  let label: string = t("home.widgets.fight.name");
   let headingClass: string = FIGHT_HEADING_CLASSES;
   let figure: ReactNode;
   if (fight !== undefined) {
@@ -182,14 +184,14 @@ function FightCardContents({
     figure = (
       <FightPortrait monster={fight.monster} variant="sheet">
         <Button attached={true} busy={busy} onClick={flee} variant="secondary">
-          {FIGHTS_COPY.flee}
+          {t("fights.flee")}
         </Button>
       </FightPortrait>
     );
   } else if (result !== undefined) {
     state = "result";
     shown = result;
-    label = FIGHTS_COPY.resultHeading;
+    label = t("fights.resultHeading");
     headingClass = MONSTER_NAME_CLASSES;
     figure = <FightPortrait monster={result.monster} variant="result" />;
   }
@@ -211,11 +213,11 @@ function FightCardContents({
                   ref={headingRef}
                   tabIndex={-1}
                 >
-                  {FIGHTS_COPY.heading}
+                  {t("home.widgets.fight.name")}
                 </h4>
                 {!needsHealing && (
                   <p className="mt-1 mb-2.5 text-sm text-muted">
-                    {FIGHTS_COPY.noMonster}
+                    {t("fights.noMonster", { button: t("fights.choose") })}
                   </p>
                 )}
               </>
@@ -241,12 +243,12 @@ function FightCardContents({
     >
       {needsHealing === true && (
         <p className="mb-2.5 text-sm wrap-anywhere">
-          {FIGHTS_COPY.noHealth}{" "}
+          {t("fights.noHealth")}{" "}
           <TextLink
             className="pointer-coarse:inline-flex pointer-coarse:min-h-target pointer-coarse:max-w-full pointer-coarse:min-w-target pointer-coarse:items-center pointer-coarse:wrap-anywhere"
             href={`/#${STREAKS_ID}`}
           >
-            {FIGHTS_COPY.healAction}
+            {t("fights.healAction")}
           </TextLink>
         </p>
       )}
@@ -258,7 +260,7 @@ function FightCardContents({
             variant: "secondary",
           })}
         >
-          {FIGHTS_COPY.choose} <Icon name="arrow-right" />
+          {t("fights.choose")} <Icon name="arrow-right" />
         </Link>
       )}
     </FightCardLayout>

@@ -7,10 +7,8 @@ import {
   select,
 } from "#tests/runners/playwright/shared/stable/playwright.ts";
 import { pinnedPassage } from "#tests/runners/playwright/shared/stored-passages-test-kit.ts";
+import { t } from "#tests/shared/site-text.ts";
 import { named } from "#tests/shared/stable/named.ts";
-import { GRIMOIRE_COPY } from "@/copy/features/grimoires/grimoires.ts";
-import { PASSAGES_COPY } from "@/copy/features/passages/passages.ts";
-import { SITE_COPY } from "@/copy/shared/site.ts";
 
 test.describe("moving a task", () => {
   test("takes it out of the first passage and keeps it in the second after a reload", async ({
@@ -27,37 +25,37 @@ test.describe("moving a task", () => {
     await logIn(page, account, `/grimoires/${grimoire.id}`);
     const header = page.getByRole("banner");
     const settings = header.getByRole(
-      ...named("button", GRIMOIRE_COPY.settings),
+      ...named("button", t("grimoire.settings")),
     );
     await click(
       page
-        .getByRole(...named("region", PASSAGES_COPY.kinds.task))
-        .getByRole(...named("link", PASSAGES_COPY.kinds.task)),
+        .getByRole(...named("region", t("passages.kinds.task")))
+        .getByRole(...named("link", t("passages.kinds.task"))),
     );
     const back = page
-      .getByRole(...named("navigation", SITE_COPY.breadcrumbs))
+      .getByRole(...named("navigation", t("site.breadcrumbs")))
       .getByRole(...named("link", grimoire.name));
     await expect(back).toBeVisible();
     await expect(settings).toHaveCount(0);
     await expect(
-      header.getByRole(...named("button", PASSAGES_COPY.settings)),
+      header.getByRole(...named("button", t("passages.settings"))),
     ).toBeVisible();
-    const tasks = page.getByRole(...named("list", PASSAGES_COPY.kinds.task));
+    const tasks = page.getByRole(...named("list", t("passages.kinds.task")));
     const taskRow = tasks.getByRole("listitem").filter({ hasText: task.text });
     const actions = taskRow.getByRole(
-      ...named("button", PASSAGES_COPY.actions(task.text)),
+      ...named("button", t("passages.actions", { text: task.text })),
     );
     await click(actions);
-    await click(page.getByRole(...named("menuitem", PASSAGES_COPY.move.menu)));
+    await click(page.getByRole(...named("menuitem", t("taskWords.move.menu"))));
 
-    const move = page.getByRole(...named("dialog", PASSAGES_COPY.move.title));
+    const move = page.getByRole(...named("dialog", t("taskWords.move.title")));
     await select(
-      move.getByRole(...named("combobox", PASSAGES_COPY.fields.passage)),
+      move.getByRole(...named("combobox", t("passages.fields.passage"))),
       {
         label: "Errands",
       },
     );
-    await click(move.getByRole(...named("button", PASSAGES_COPY.move.title)));
+    await click(move.getByRole(...named("button", t("taskWords.move.title"))));
     await expect(taskRow).toHaveCount(0);
     await click(back);
     await expect(settings).toBeVisible();

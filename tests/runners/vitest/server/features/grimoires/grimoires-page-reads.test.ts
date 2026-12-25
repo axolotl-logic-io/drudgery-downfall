@@ -5,6 +5,7 @@ import { readGrimoireEntries } from "#tests/runners/vitest/server/shared/grimoir
 import { doesWriteExpireRead } from "#tests/runners/vitest/server/shared/read-cache-test-kit.ts";
 import { statementsOf } from "#tests/runners/vitest/server/shared/statement-test-kit.ts";
 import { requireTestCondition } from "#tests/shared/condition-test-kit.ts";
+import { t } from "#tests/shared/site-text.ts";
 import {
   addInvitee,
   addMember,
@@ -16,7 +17,6 @@ import {
 } from "#tests/shared/test-database/page-reads-test-kit.ts";
 import { testUser } from "#tests/shared/test-database/user-test-kit.ts";
 import { TASK_LINE_MAX } from "@/constants/features/passages/passages.ts";
-import { GRIMOIRES_PAGE_COPY } from "@/copy/features/grimoires/grimoires-page.ts";
 import type { User } from "@/domain/features/accounts/user.ts";
 import { pinGrimoire } from "@/server/features/grimoires/grimoire-pin-writes.ts";
 import { readGrimoiresPage } from "@/server/features/grimoires/grimoires-page-reads.ts";
@@ -49,7 +49,7 @@ afterEach(() => {
 describe("the Grimoires page", () => {
   test.for([
     { timeZone: "America/New_York", activity: "yesterday" },
-    { timeZone: "UTC", activity: GRIMOIRES_PAGE_COPY.today },
+    { timeZone: "UTC", activity: t("grimoiresPage.today") },
   ])(
     "says $activity for the user's own date in $timeZone",
     async ({ timeZone, activity }) => {

@@ -2,8 +2,8 @@ import preview from "#.storybook/preview.tsx";
 import { ENTRIES } from "#storybook/shared/grimoire-entries.ts";
 import { FOLIOS, GRIMOIRE_PINS } from "#storybook/shared/grimoire-folios.ts";
 import type { PlayContext } from "#storybook/shared/play-open.ts";
+import { t } from "#tests/shared/site-text.ts";
 import { GrimoiresBrowse } from "@/components/features/grimoires/grimoires-browse.tsx";
-import { GRIMOIRES_PAGE_COPY } from "@/copy/features/grimoires/grimoires-page.ts";
 
 const meta = preview.meta({
   component: GrimoiresBrowse,
@@ -21,10 +21,10 @@ export const NothingPinned = meta.story({ args: { savedPins: [] } });
 export const WithDeleted = meta.story({
   play: async ({ canvas, userEvent }: PlayContext): Promise<void> => {
     await userEvent.click(
-      canvas.getByRole("button", { name: GRIMOIRES_PAGE_COPY.showDeleted }),
+      canvas.getByRole("button", { name: t("grimoiresPage.showDeleted") }),
     );
     await canvas.findByRole("button", {
-      name: GRIMOIRES_PAGE_COPY.hideDeleted,
+      name: t("grimoiresPage.hideDeleted"),
     });
   },
 });

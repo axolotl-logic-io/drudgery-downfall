@@ -1,4 +1,5 @@
 import preview from "#.storybook/preview.tsx";
+import { t } from "#tests/shared/site-text.ts";
 import {
   AddBox,
   AddBoxError,
@@ -6,7 +7,6 @@ import {
   AddBoxHint,
   AddBoxRow,
 } from "@/components/base/add-box.tsx";
-import { GRIMOIRE_OVERVIEW_COPY } from "@/copy/features/grimoires/grimoire-overview.ts";
 
 const TASK_TEXT = "Water the seedlings";
 
@@ -60,7 +60,10 @@ export const WithError = meta.story({
         />
       </AddBoxRow>
       <AddBoxError>
-        {GRIMOIRE_OVERVIEW_COPY.adder.already(TASK_TEXT, false)}
+        {t("grimoireOverview.adder.already", {
+          text: TASK_TEXT,
+          checkedOff: "false",
+        })}
       </AddBoxError>
     </AddBox>
   ),

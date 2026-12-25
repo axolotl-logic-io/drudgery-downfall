@@ -1,16 +1,16 @@
 import type { JSX } from "react";
 import { describe, expect, test, vi } from "vitest";
 import { page } from "vitest/browser";
-import { render } from "vitest-browser-react";
+import { render } from "#tests/runners/vitest/browser/shared/render-with-text-test-kit.tsx";
 import { inSiteFrame } from "#tests/runners/vitest/browser/shared/site-frame-test-kit.tsx";
 import { signOut } from "#tests/runners/vitest/shared/current-user-test-kit.ts";
+import { t } from "#tests/shared/site-text.ts";
 import { named } from "#tests/shared/stable/named.ts";
 import InvalidTimerPage from "@/app/timer/[...invalid]/page.tsx";
 import StreamTimerPage, {
   generateMetadata,
 } from "@/app/timer/user/[account]/page.tsx";
 import { HeaderAt } from "@/components/features/site/header-at.tsx";
-import { TIMER_COPY } from "@/copy/features/timer/timer.ts";
 import { isTimerFocus } from "@/util/features/timer/timer-path.ts";
 import { PANEL_ACCOUNT } from "./timer-test-kit.tsx";
 
@@ -64,8 +64,14 @@ async function openLink(
 
 describe("a timer link that names no timer", () => {
   test.for([
-    { account: "nobody", title: TIMER_COPY.invalidTitle },
-    { account: PANEL_ACCOUNT, title: TIMER_COPY.sharedTitle },
+    {
+      account: "nobody",
+      title: t("site.pageTitle", { page: t("timer.invalidHeading") }),
+    },
+    {
+      account: PANEL_ACCOUNT,
+      title: t("site.pageTitle", { page: t("timer.sharedTitle") }),
+    },
   ])("a link to $account has the title $title", async ({ account, title }) => {
     const metadataOfLink = await generateMetadata({
       params: Promise.resolve({ account }),
@@ -79,13 +85,13 @@ describe("a timer link that names no timer", () => {
     await openLink(link, {});
 
     await expect
-      .element(page.getByRole(...named("heading", TIMER_COPY.invalidHeading)))
+      .element(page.getByRole(...named("heading", t("timer.invalidHeading"))))
       .toBeVisible();
     await expect
       .element(
         page
           .getByRole("banner")
-          .getByRole(...named("button", TIMER_COPY.openPanel)),
+          .getByRole(...named("button", t("timer.openPanel"))),
       )
       .toBeVisible();
   });
@@ -96,11 +102,11 @@ describe("a timer link that names no timer", () => {
       await openLink(link, { mode: "focus" });
 
       await expect
-        .element(page.getByRole(...named("heading", TIMER_COPY.invalidHeading)))
+        .element(page.getByRole(...named("heading", t("timer.invalidHeading"))))
         .toBeVisible();
       await expect.element(page.getByRole("banner")).not.toBeInTheDocument();
       await expect
-        .element(page.getByRole(...named("button", TIMER_COPY.openPanel)))
+        .element(page.getByRole(...named("button", t("timer.openPanel"))))
         .not.toBeInTheDocument();
     },
   );

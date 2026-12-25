@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import { type JSX, useEffect, useState } from "react";
 import { Notice } from "@/components/base/form-message.tsx";
 import { Stack } from "@/components/base/stack.tsx";
@@ -8,7 +9,6 @@ import { formatRemaining } from "@/components/features/timer/countdown.ts";
 import { TIMER_STAGE_CLASSES } from "@/components/features/timer/timer-classes.ts";
 import { TimerHourglass } from "@/components/features/timer/timer-hourglass.tsx";
 import { MS_PER_HOUR } from "@/constants/shared/time.ts";
-import { TIMER_COPY } from "@/copy/features/timer/timer.ts";
 import type {
   TimerDurations,
   TimerPhase,
@@ -25,6 +25,7 @@ import {
 import { useTimerNow } from "@/hooks/features/timer/use-timer-now.ts";
 import { useTimerSounds } from "@/hooks/features/timer/use-timer-sounds.ts";
 import { isSameSchedule } from "@/util/features/timer/sprints.ts";
+import { signedWords } from "@/util/shared/signed-words.ts";
 
 const FACE_CLASSES =
   "@container grid min-h-(--timer-face-height) w-timer-face grid-cols-timer-face place-items-center gap-2.5 p-(--timer-face-padding) timer-in-panel:gap-0";
@@ -40,21 +41,28 @@ function TimerFace({
   readonly phase: TimerPhase;
   readonly reserveSprintSpace?: boolean;
 }): JSX.Element {
-  let next = TIMER_COPY.nextWithMinutes(
-    TIMER_COPY.next("break"),
-    schedule.breakMinutes,
-  );
+  const t = useTranslations();
+  let next = t("timer.nextWithMinutes", {
+    label: t("timer.next", { phase: t("timer.phases.break") }),
+    minutes: schedule.breakMinutes,
+  });
   if (phase.kind === "break") {
-    next = TIMER_COPY.nextWithMinutes(
-      TIMER_COPY.next("work"),
-      schedule.workMinutes,
-    );
+    next = t("timer.nextWithMinutes", {
+      label: t("timer.next", { phase: t("timer.phases.work") }),
+      minutes: schedule.workMinutes,
+    });
   }
   let sprint: string | undefined;
   if (words !== undefined) {
-    sprint = TIMER_COPY.sprintWords(words);
+    sprint = t("timer.sprintWords", {
+      signed: signedWords(words),
+      count: Math.abs(words),
+    });
     if (phase.kind === "work") {
-      sprint = TIMER_COPY.thisSprint(words);
+      sprint = t("timer.thisSprint", {
+        signed: signedWords(words),
+        count: Math.abs(words),
+      });
     }
   }
   return (
@@ -66,10 +74,10 @@ function TimerFace({
       >
         <div>
           <h2 className="font-timer-phase leading-timer-phase font-normal text-(length:--timer-phase-size) timer-viewport:text-timer-page-phase">
-            {TIMER_COPY.phase(phase.kind)}
+            {t(`timer.phases.${phase.kind}`)}
           </h2>
           <p
-            aria-label={TIMER_COPY.remainingLabel}
+            aria-label={t("timer.remainingLabel")}
             className="font-timer-numeral leading-timer-countdown font-medium tracking-tighter text-(length:--timer-number-size) lining-nums tabular-nums data-[hours=true]:text-timer-hours timer-viewport:text-timer-page-number timer-viewport:data-[hours=true]:text-timer-page-hours"
             data-hours={phase.remainingMs >= MS_PER_HOUR}
             role="timer"
@@ -101,6 +109,7 @@ function SprintPassage({
 }: {
   readonly words: SprintWords;
 }): JSX.Element | null {
+  const t = useTranslations();
   const today = words.sprints.filter(({ writtenToday }) => writtenToday);
   if (today.length === 0) {
     return null;
@@ -113,10 +122,10 @@ function SprintPassage({
   return (
     <section
       className="w-full max-w-80 border-t border-line-soft pt-3 text-sm tabular-nums"
-      aria-label={TIMER_COPY.sprintsToday}
+      aria-label={t("timer.sprintsToday")}
     >
       <Heading as="h3" size="group">
-        {TIMER_COPY.sprintsToday}
+        {t("timer.sprintsToday")}
       </Heading>
       <ol>
         {today.map(({ startMs, schedule, words: total }) => (
@@ -127,7 +136,12 @@ function SprintPassage({
             <time dateTime={new Date(startMs).toISOString()}>
               {time.format(startMs)}
             </time>
-            <span>{TIMER_COPY.sprintWords(total)}</span>
+            <span>
+              {t("timer.sprintWords", {
+                signed: signedWords(total),
+                count: Math.abs(total),
+              })}
+            </span>
           </li>
         ))}
       </ol>
@@ -140,10 +154,12 @@ function PhaseAnnouncement({
 }: {
   readonly phase: TimerPhase;
 }): JSX.Element {
+  const t = useTranslations();
   const [firstStartMs] = useState(phase.startMs);
   return (
     <p className="sr-only" role="status">
-      {phase.startMs !== firstStartMs && TIMER_COPY.phaseStarted(phase.kind)}
+      {phase.startMs !== firstStartMs &&
+        t("timer.phaseStarted", { phase: t(`timer.phases.${phase.kind}`) })}
     </p>
   );
 }
@@ -159,6 +175,7 @@ function TimerDisplay({
   readonly announcedElsewhere?: boolean;
   readonly grimoireId?: GrimoireId | undefined;
 }): JSX.Element {
+  const t = useTranslations();
   const current = useAccountTimer();
   const accountTimer: typeof current =
     shared === false &&
@@ -186,7 +203,7 @@ function TimerDisplay({
 
   return (
     <section
-      aria-label={TIMER_COPY.displayLabel}
+      aria-label={t("timer.displayLabel")}
       className={TIMER_STAGE_CLASSES}
       data-timer-stage=""
     >
@@ -210,10 +227,11 @@ function TimerDisplay({
 }
 
 function InvalidTimer(): JSX.Element {
+  const t = useTranslations();
   return (
     <Stack gap={4} align="start">
-      <Heading>{TIMER_COPY.invalidHeading}</Heading>
-      <Notice>{TIMER_COPY.invalid}</Notice>
+      <Heading>{t("timer.invalidHeading")}</Heading>
+      <Notice>{t("timer.invalid")}</Notice>
     </Stack>
   );
 }

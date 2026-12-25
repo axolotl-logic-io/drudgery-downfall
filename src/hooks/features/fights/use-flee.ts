@@ -1,7 +1,6 @@
+import { useTranslations } from "next-intl";
 import { type RefObject, useLayoutEffect, useRef } from "react";
 import { changeFightAction } from "@/actions/features/fights/fight-actions.ts";
-import { FIGHTS_COPY } from "@/copy/features/fights/fights.ts";
-import { PASSAGES_COPY } from "@/copy/features/passages/passages.ts";
 import type { FightInProgress } from "@/domain/features/fights/fight.ts";
 import { useGrimoireAction } from "@/hooks/features/grimoires/use-grimoire-action.ts";
 import { useNotification } from "@/hooks/shared/use-notification.ts";
@@ -13,6 +12,7 @@ interface Flee {
 }
 
 function useFlee(fight: FightInProgress | undefined): Flee {
+  const t = useTranslations();
   const headingRef = useRef<HTMLHeadingElement>(null);
   const show = useNotification();
   useLayoutEffect(
@@ -23,7 +23,7 @@ function useFlee(fight: FightInProgress | undefined): Flee {
   );
   const { start, run, busy } = useGrimoireAction(
     changeFightAction,
-    FIGHTS_COPY.unavailable,
+    t("fights.unavailable"),
   );
   function flee(): void {
     if (fight === undefined) {
@@ -39,15 +39,15 @@ function useFlee(fight: FightInProgress | undefined): Flee {
       { kind: "flee", fight: id },
       {
         keep: () => {
-          show(FIGHTS_COPY.fled(monster.name), {
+          show(t("fights.result.fled", { monster: monster.name }), {
             action: {
-              label: PASSAGES_COPY.undo,
+              label: t("passages.undo"),
               run: (): Promise<boolean> =>
                 run(
                   { kind: "undo-flee", fight: id },
                   {
                     keep: () => {
-                      show(FIGHTS_COPY.fleeUndone);
+                      show(t("fights.fleeUndone"));
                     },
                     formProblem,
                   },

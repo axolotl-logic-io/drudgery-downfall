@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import type { ComponentProps, JSX, ReactNode } from "react";
 import { createZoteroPassageAction } from "@/actions/features/zotero/zotero-setup-actions.ts";
 import { Button } from "@/components/base/button.tsx";
@@ -18,8 +19,7 @@ import {
   ConnectedStep,
   SetupStep,
 } from "@/components/features/zotero/zotero-setup-steps.tsx";
-import { GRIMOIRE_OVERVIEW_COPY } from "@/copy/features/grimoires/grimoire-overview.ts";
-import { ZOTERO_COPY } from "@/copy/features/zotero/zotero.ts";
+import { MOST_ZOTERO_OBJECTS } from "@/constants/features/zotero/zotero.ts";
 import type {
   CollectionNode,
   ZoteroOutcome,
@@ -27,9 +27,6 @@ import type {
 } from "@/domain/features/zotero/zotero-setup.ts";
 import type { GrimoireId } from "@/domain/shared/ids.ts";
 import { useFormAction } from "@/hooks/shared/use-form-action.ts";
-
-const COPY: typeof ZOTERO_COPY.setup = ZOTERO_COPY.setup;
-const STEPS: typeof ZOTERO_COPY.setup.steps = ZOTERO_COPY.setup.steps;
 
 function CreateForm({
   grimoireId,
@@ -42,27 +39,34 @@ function CreateForm({
   readonly collections: readonly CollectionNode[];
   readonly shared: boolean;
 }): JSX.Element {
+  const t = useTranslations();
   const { state, form, busy } = useFormAction(
     createZoteroPassageAction,
     {},
     (previous) => ({
       ...previous,
-      error: GRIMOIRE_OVERVIEW_COPY.newPassage.failed,
+      error: t("grimoireOverview.newPassage.failed"),
     }),
   );
   useReportSetupBusy(busy);
   const { collectionKey, checkable } = state.draft ?? {};
   const problem = state.error;
-  const createLabel: string = busy ? COPY.creating : COPY.create;
+  const createLabel: string = busy
+    ? t("zotero.setup.creating")
+    : t("zotero.setup.create");
   return (
-    <Stack as="form" {...form} gap={3} aria-label={COPY.title}>
+    <Stack as="form" {...form} gap={3} aria-label={t("zotero.setup.title")}>
       <input name="grimoireId" type="hidden" value={grimoireId} />
       <ol className="m-0 flex list-none flex-col p-0">
         <ConnectedStep username={username} />
-        <SetupStep numeral="ii" state="now" title={STEPS.collection}>
+        <SetupStep
+          numeral="ii"
+          state="now"
+          title={t("zotero.setup.steps.collection")}
+        >
           <Stack as="fieldset" gap={1}>
-            <legend className="sr-only">{COPY.collection}</legend>
-            <FieldHint>{COPY.collectionHint}</FieldHint>
+            <legend className="sr-only">{t("zotero.setup.collection")}</legend>
+            <FieldHint>{t("zotero.setup.collectionHint")}</FieldHint>
             <div className="max-h-52 overflow-y-auto rounded-control border border-line bg-field p-1 inset-shadow-collection-field">
               <CollectionTree nodes={collections} chosen={collectionKey} />
             </div>
@@ -72,11 +76,11 @@ function CreateForm({
           <CheckableFields defaultChecked={checkable === "on"} />
         </SetupStep>
       </ol>
-      {shared === true && <Notice>{COPY.shared}</Notice>}
+      {shared === true && <Notice>{t("zotero.setup.shared")}</Notice>}
       {problem !== undefined && <Alert>{problem}</Alert>}
       <DialogStepFoot>
         <DialogCancel disabled={busy}>
-          {GRIMOIRE_OVERVIEW_COPY.newPassage.cancel}
+          {t("grimoireOverview.newPassage.cancel")}
         </DialogCancel>
         <Button type="submit" busy={busy}>
           {createLabel}
@@ -93,6 +97,7 @@ function WaitingSteps({
   readonly grimoireId: GrimoireId;
   readonly setup: ZoteroSetup;
 }): JSX.Element {
+  const t = useTranslations();
   let connect: JSX.Element;
   let collection: ReactNode;
   if (setup.kind === "connected") {
@@ -101,23 +106,29 @@ function WaitingSteps({
     collection = (
       <Notice>
         {typeof collections === "string"
-          ? COPY.collectionsProblems[collections]
-          : COPY.noCollections}
+          ? t(`zotero.setup.collectionsProblems.${collections}`, {
+              max: MOST_ZOTERO_OBJECTS,
+            })
+          : t("zotero.setup.noCollections")}
       </Notice>
     );
   } else {
     connect = (
-      <SetupStep numeral="i" state="now" title={STEPS.connect}>
+      <SetupStep
+        numeral="i"
+        state="now"
+        title={t("zotero.setup.steps.connect")}
+      >
         {setup.kind === "not-configured" && (
-          <Notice>{COPY.notConfigured}</Notice>
+          <Notice>{t("zotero.setup.notConfigured")}</Notice>
         )}
         {setup.kind === "not-connected" && (
           <>
-            <FieldHint>{COPY.connectHint}</FieldHint>
+            <FieldHint>{t("zotero.setup.connectHint")}</FieldHint>
             <ReconnectForm
               grimoireId={grimoireId}
               section="zotero"
-              label={COPY.connect}
+              label={t("zotero.setup.connect")}
             />
           </>
         )}
@@ -133,14 +144,14 @@ function WaitingSteps({
         <SetupStep
           numeral="ii"
           state={collectionState}
-          title={STEPS.collection}
+          title={t("zotero.setup.steps.collection")}
         >
           {collection}
         </SetupStep>
         <SetupStep numeral="iii" state="later" title={<CheckmarksTitle />} />
       </ol>
       <DialogStepFoot>
-        <DialogCancel>{GRIMOIRE_OVERVIEW_COPY.newPassage.cancel}</DialogCancel>
+        <DialogCancel>{t("grimoireOverview.newPassage.cancel")}</DialogCancel>
       </DialogStepFoot>
     </>
   );
@@ -157,6 +168,7 @@ function ZoteroSetupPanel({
   readonly outcome: ZoteroOutcome | undefined;
   readonly shared: boolean;
 }): JSX.Element {
+  const t = useTranslations();
   const isNew = outcome === "connected" || outcome === "earlier-key-kept";
   const steps =
     setup.kind === "connected" &&
@@ -175,12 +187,12 @@ function ZoteroSetupPanel({
     <Stack gap={4}>
       {isNew && setup.kind === "connected" && (
         <p role="status" className="sr-only">
-          {COPY.connectedNow}
+          {t("zotero.setup.connectedNow")}
         </p>
       )}
-      {outcome === "failed" && <Alert>{COPY.connectFailed}</Alert>}
+      {outcome === "failed" && <Alert>{t("zotero.setup.connectFailed")}</Alert>}
       {outcome === "access-ended" && (
-        <Alert>{COPY.importProblems["access-ended"]}</Alert>
+        <Alert>{t("zotero.setup.importProblems.access-ended")}</Alert>
       )}
       <ConnectProblem outcome={outcome} />
       {steps}

@@ -1,6 +1,7 @@
 "use client";
 
 import { Tabs } from "@base-ui/react/tabs";
+import { useTranslations } from "next-intl";
 import { type ChangeEvent, type JSX, useId, useRef, useState } from "react";
 import { reportAsyncEventFailure } from "@/components/base/async-event.ts";
 import { Button } from "@/components/base/button.tsx";
@@ -17,7 +18,6 @@ import {
   exportPlain,
 } from "@/components/features/essays/export-formats.ts";
 import { ExportPreview } from "@/components/features/essays/export-preview.tsx";
-import { ESSAY_COPY as COPY } from "@/copy/features/essays/essay.ts";
 import type { EssayExport } from "@/domain/features/essays/essay-export.ts";
 import { useNotification } from "@/hooks/shared/use-notification.ts";
 
@@ -89,6 +89,7 @@ async function runExport(
 }
 
 function ExportPage({ essay }: { readonly essay: EssayExport }): JSX.Element {
+  const t = useTranslations();
   const [format, setFormat] = useState<ExportFormat>("rich");
   const [headings, setHeadings] = useState(false);
   const switchId = useId();
@@ -96,16 +97,16 @@ function ExportPage({ essay }: { readonly essay: EssayExport }): JSX.Element {
   const show = useNotification();
   const requestRef = useRef(0);
   const previewRef = useRef<HTMLDivElement>(null);
-  const blocks = exportBlocks(essay, headings);
+  const blocks = exportBlocks(t, essay, headings);
   const isCopy = format === "plain" || format === "rich";
   const extension: "md" | "docx" = format === "word" ? "docx" : "md";
   const filename = exportFilename(essay.title, extension);
-  let action: string = COPY.copy;
+  let action: string = t("essay.copy");
   if (!isCopy) {
-    action = COPY.download(filename);
+    action = t("essay.download", { filename });
   }
   if (preparing === true) {
-    action = COPY.preparingDownload;
+    action = t("essay.preparingDownload");
   }
 
   function resetFeedback(): void {
@@ -148,11 +149,11 @@ function ExportPage({ essay }: { readonly essay: EssayExport }): JSX.Element {
     }
     setPreparing(false);
     if (!hasFailed) {
-      show(isCopy ? COPY.copied : undefined);
+      show(isCopy ? t("essay.copied") : undefined);
     } else if (!isCopy) {
-      show(COPY.downloadFailed, { error: true });
+      show(t("essay.downloadFailed"), { error: true });
     } else if (previewRef.current !== null) {
-      show(COPY.clipboardRefused, { error: true });
+      show(t("essay.clipboardRefused"), { error: true });
       selectPreview(previewRef.current);
     }
   }
@@ -167,10 +168,10 @@ function ExportPage({ essay }: { readonly essay: EssayExport }): JSX.Element {
         onValueChange={chooseFormat}
         className="flex min-w-0 flex-col gap-2"
       >
-        <TabList aria-label={COPY.exportFormats} variant="segmented">
+        <TabList aria-label={t("essay.exportFormats")} variant="segmented">
           {FORMATS.map((name) => (
             <Tab variant="segmented" key={name} value={name}>
-              {COPY[name]}
+              {t(`essay.${name}`)}
             </Tab>
           ))}
         </TabList>
@@ -179,10 +180,12 @@ function ExportPage({ essay }: { readonly essay: EssayExport }): JSX.Element {
           htmlFor={switchId}
         >
           <Switch checked={headings} id={switchId} onChange={chooseHeadings} />
-          {COPY.sectionHeadings}
+          {t("essay.sectionHeadings")}
         </label>
         {essay.omitted.length > 0 && (
-          <Notice>{COPY.sectionsOmitted(essay.omitted)}</Notice>
+          <Notice>
+            {t("essay.sectionsOmitted", { names: essay.omitted.join(", ") })}
+          </Notice>
         )}
         {FORMATS.map((name) => (
           <Tabs.Panel

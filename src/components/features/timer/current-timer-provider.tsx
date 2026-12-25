@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import {
   type JSX,
   type ReactNode,
@@ -12,7 +13,6 @@ import {
   startCurrentTimerAction,
   stopCurrentTimerAction,
 } from "@/actions/features/timer/current-timer-actions.ts";
-import { TIMER_COPY } from "@/copy/features/timer/timer.ts";
 import {
   CURRENT_TIMER,
   type CurrentTimer,
@@ -62,6 +62,7 @@ function CurrentTimerProvider({
   readonly initial: CurrentTimer;
   readonly children: ReactNode;
 }): JSX.Element {
+  const t = useTranslations();
   const [received, setReceived] = useState(initial);
   const notify = useNotification();
   const accept = useCallback((next: CurrentTimer): void => {
@@ -86,7 +87,7 @@ function CurrentTimerProvider({
     async (durations: TimerDurations): Promise<void> => {
       const result = await answer(
         () => startCurrentTimerAction({ account, durations }),
-        TIMER_COPY.startFailed,
+        t("timer.startFailed"),
       );
       if (result.kind === "problem") {
         notify(result.text, { error: true });
@@ -94,7 +95,7 @@ function CurrentTimerProvider({
       }
       accept(result.timer);
     },
-    [account, accept, notify],
+    [account, accept, notify, t],
   );
 
   const timer = received.revision >= initial.revision ? received : initial;
@@ -102,14 +103,14 @@ function CurrentTimerProvider({
   const stop = useCallback(async (): Promise<void> => {
     const result = await answer(
       () => stopCurrentTimerAction({ account, revision }),
-      TIMER_COPY.stopFailed,
+      t("timer.stopFailed"),
     );
     if (result.kind === "problem") {
       notify(result.text, { error: true });
       return;
     }
     accept(result.timer);
-  }, [account, revision, accept, notify]);
+  }, [account, revision, accept, notify, t]);
 
   const schedule = activeTimer(history);
   const follow = useCallback(
