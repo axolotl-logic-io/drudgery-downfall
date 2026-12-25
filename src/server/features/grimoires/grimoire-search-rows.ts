@@ -1,4 +1,5 @@
 // The statement that a search across the user's grimoires sends.
+
 import { and, eq, inArray, or, type SQL, sql } from "drizzle-orm";
 import { alias } from "drizzle-orm/pg-core";
 import { TALLY_DAYS } from "@/constants/features/tallies/tallies.ts";
@@ -9,6 +10,7 @@ import {
 import type { Task } from "@/domain/features/passages/task.ts";
 import type { TallyDay } from "@/domain/features/tallies/tally.ts";
 import type { UserId } from "@/domain/shared/ids.ts";
+import type { LocalDate } from "@/domain/shared/local-date.ts";
 import { containsText } from "@/server/features/grimoires/contains-text.ts";
 import { lastActive } from "@/server/features/grimoires/grimoire-activity.ts";
 import {
@@ -55,7 +57,7 @@ interface SearchGrimoire
     Row<typeof SEARCH_GRIMOIRE_FIELDS> {
   readonly lastActive: Date;
   readonly now: Date;
-  readonly today: string;
+  readonly today: LocalDate;
   readonly secondsLeft: number;
 }
 

@@ -7,13 +7,7 @@ const mergeClasses = extendTailwindMerge({
     theme: {
       animate: ["experience-arrival", "pop-in", "pop-out", "trail-loading"],
       aspect: ["trading-card"],
-      container: [
-        "fight-progress",
-        "fight-summary",
-        "folio",
-        "streak-table",
-        "zotero-filter",
-      ],
+      container: ["fight-progress", "fight-summary", "folio", "streak-table"],
       font: [
         "action",
         "body",
@@ -81,7 +75,6 @@ const mergeClasses = extendTailwindMerge({
       text: [
         "export-word",
         "finder-name",
-        "finder-name-compact",
         "folio-initial",
         "grimoire-title",
         "header-title",
@@ -120,7 +113,6 @@ const mergeClasses = extendTailwindMerge({
             "control-row",
             "editable-cards",
             "fight-stats",
-            "finder-row",
             "folio-tiles",
             "paragraph-dock",
             "quick-add-action",

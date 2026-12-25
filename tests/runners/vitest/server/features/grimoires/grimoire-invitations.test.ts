@@ -3,7 +3,6 @@ import { spyOnErrorLog } from "#tests/runners/vitest/server/shared/error-log-tes
 import { listPendingGrimoires } from "#tests/runners/vitest/server/shared/grimoire-list-test-kit.ts";
 import { writeOnceRemoved } from "#tests/runners/vitest/server/shared/lock-test-kit.ts";
 import { emailSentTo } from "#tests/runners/vitest/server/shared/sign-in-link-test-kit.ts";
-import { matching } from "#tests/runners/vitest/shared/matchers.mts";
 import { emailsTo } from "#tests/shared/outbox-files-test-kit.ts";
 import {
   addInvitee,
@@ -59,8 +58,6 @@ describe("inviting someone to a grimoire", () => {
   });
 
   test("a failed email keeps the invitation pending, logs the failure and resends on the next invite", async () => {
-    expect.hasAssertions();
-
     const { owner, first } = await ownerWithTwoGrimoires();
     const user = await testUser();
     const errorLog = spyOnErrorLog();
@@ -77,8 +74,8 @@ describe("inviting someone to a grimoire", () => {
 
     await expect(emailsTo(user.email)).resolves.toStrictEqual([]);
     expect(errorLog).toHaveBeenCalledWith(
-      matching.stringContaining("inviteToGrimoire"),
-      matching.any(String),
+      expect.stringContaining("inviteToGrimoire"),
+      expect.any(String),
     );
     await expect(listPendingGrimoires(user.id)).resolves.toMatchObject([
       { grimoireId: first.id },
@@ -91,7 +88,7 @@ describe("inviting someone to a grimoire", () => {
     });
 
     expect(message.subject).toBe(
-      GRIMOIRE_INVITATION_EMAIL_COPY.subject(first.name),
+      `You’re invited to join the grimoire “${first.name}” on Drudgery's Downfall`,
     );
   });
 
@@ -135,7 +132,7 @@ describe("inviting someone to a grimoire", () => {
     const people = await listGrimoirePeople(owner.id, first.id);
 
     expect(people?.invited).toStrictEqual([
-      { id: named.id, displayName: named.email, invitedAt: matching.any(Date) },
+      { id: named.id, displayName: named.email },
     ]);
     expect(JSON.stringify(people)).not.toContain("Pat Pending");
 
@@ -148,7 +145,6 @@ describe("inviting someone to a grimoire", () => {
       {
         id: named.id,
         displayName: "Pat Pending",
-        joinedAt: matching.any(Date),
       },
     ]);
   });
@@ -212,14 +208,10 @@ describe("inviting someone to a grimoire", () => {
     );
 
     expect(fromMember.subject).toBe(
-      GRIMOIRE_INVITATION_EMAIL_COPY.subject(grimoire.name),
+      `You’re invited to join the grimoire “${grimoire.name}” on Drudgery's Downfall`,
     );
     expect(fromMember.text).toContain(
-      GRIMOIRE_INVITATION_EMAIL_COPY.intro({
-        invitedBy: "Mika Member",
-        owner: "Rowan Owner",
-        grimoireName: grimoire.name,
-      }),
+      `Mika Member invited you to join Rowan Owner’s grimoire “${grimoire.name}” on Drudgery's Downfall. Everyone in the grimoire shares its passages. Open the link to join:`,
     );
     expect(fromMember.text).toContain(
       GRIMOIRE_INVITATION_EMAIL_COPY.notExpected,
@@ -230,11 +222,7 @@ describe("inviting someone to a grimoire", () => {
     );
 
     expect(fromOwner.text).toContain(
-      GRIMOIRE_INVITATION_EMAIL_COPY.intro({
-        invitedBy: "Rowan Owner",
-        owner: undefined,
-        grimoireName: grimoire.name,
-      }),
+      `Rowan Owner invited you to join the grimoire “${grimoire.name}” on Drudgery's Downfall. Everyone in the grimoire shares its passages. Open the link to join:`,
     );
     expect(fromOwner.text).toContain(
       GRIMOIRE_INVITATION_EMAIL_COPY.notExpectedMember,

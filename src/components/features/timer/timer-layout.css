@@ -2,9 +2,6 @@
   :root {
     /* The sand in the Timer's hourglass. */
     --timer-sand: rgb(165 119 40);
-    --timer-body-font: var(--typeface-im-fell-english);
-    --timer-phase-font: var(--typeface-im-fell-english-italic);
-    --timer-numeral-font: var(--typeface-cormorant-garamond);
     --timer-phase-size: clamp(1.25rem, 5vw, 2rem);
     --timer-number-size: clamp(4.25rem, 14vw, 6rem);
     --timer-hours-size: clamp(2.25rem, 10vw, 4.75rem);
@@ -34,9 +31,9 @@
   --background-image-timer-preview:
     linear-gradient(var(--page-veil), var(--page-veil)), var(--page-decoration);
   --grid-template-columns-timer-face: var(--timer-face-columns);
-  --font-timer-body: var(--timer-body-font);
-  --font-timer-phase: var(--timer-phase-font);
-  --font-timer-numeral: var(--timer-numeral-font);
+  --font-timer-body: var(--typeface-im-fell-english);
+  --font-timer-phase: var(--typeface-im-fell-english-italic);
+  --font-timer-numeral: var(--typeface-cormorant-garamond);
   --text-timer-hours: var(--timer-hours-size);
   --text-timer-page-hours: min(var(--timer-hours-size), 16cqi);
   --text-timer-page-phase: min(var(--timer-phase-size), 8cqi);
@@ -102,7 +99,7 @@
       );
       --timer-page-gap: clamp(0.625rem, 4cqi, 3rem);
 
-      @container timer-viewport (width <= 28.75rem) {
+      @variant timer-viewport-compact {
         --timer-page-hourglass-width: min(
           70cqi,
           max(4.5rem, calc((var(--timer-page-room) - 10rem) * 230 / 400))
@@ -140,7 +137,7 @@
         16rem
       );
 
-      @container timer-viewport (width <= 28.75rem) {
+      @variant timer-viewport-compact {
         --timer-page-columns: 1fr;
       }
     }

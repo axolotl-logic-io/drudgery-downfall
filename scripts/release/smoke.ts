@@ -1,13 +1,21 @@
 // The smoke test command of the release and preview workflows:
-// `mise run release:smoke -- <base url>`. A protected preview needs
-// VERCEL_AUTOMATION_BYPASS_SECRET in the environment. Prints each failed check and
-// exits with status 1 if any failed. As the command's entry point, it is the
-// one place here that prints to the terminal.
-import { argv, exit } from "node:process";
+// `mise run release:smoke -- <base url>`. The preview workflow runs this file
+// with --without-database, because previews have no database. A protected
+// preview needs VERCEL_AUTOMATION_BYPASS_SECRET in the environment. Prints each
+// failed check and exits with status 1 if any failed. As the command's entry
+// point, it is the one place here that prints to the terminal.
+import { exit } from "node:process";
+import { parseArgs } from "node:util";
 import { readVercelBypassSecretIfSet } from "#src/server/shared/env.ts";
 import { smokeChecks, withProtectionBypass } from "./smoke-checks.ts";
 
-const [, , baseUrl]: readonly (string | undefined)[] = argv;
+const {
+  values,
+  positionals: [baseUrl],
+} = parseArgs({
+  allowPositionals: true,
+  options: { "without-database": { type: "boolean" } },
+});
 if (baseUrl === undefined) {
   console.error("Usage: mise run release:smoke -- <base url>");
   exit(2);
@@ -16,6 +24,7 @@ if (baseUrl === undefined) {
 const failures: string[] = await smokeChecks(
   baseUrl,
   withProtectionBypass(fetch, readVercelBypassSecretIfSet()),
+  values["without-database"] !== true,
 );
 for (const failure of failures) {
   console.error(`Smoke check failed: ${failure}`);

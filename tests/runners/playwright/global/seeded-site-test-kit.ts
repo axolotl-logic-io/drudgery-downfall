@@ -31,7 +31,7 @@ import type { Grimoire } from "@/domain/features/grimoires/grimoire.ts";
 import type { PassageId } from "@/domain/features/passages/passage.ts";
 import type { GrimoireId } from "@/domain/shared/ids.ts";
 import { saveUserName } from "@/server/features/accounts/user-writes.ts";
-import { saveEssayNote } from "@/server/features/essays/essay-note-writes.ts";
+import { addEssayNote } from "@/server/features/essays/essay-note-writes.ts";
 import { changeOutline } from "@/server/features/essays/essay-writes.ts";
 import { saveParagraph } from "@/server/features/essays/paragraph-writes.ts";
 import { writeTallyDay } from "@/server/features/tallies/tally-writes.ts";
@@ -123,7 +123,11 @@ async function seedTallies(
       );
       const tally = passage?.tasks.at(-1);
       requireTestCondition(tally !== undefined, "The tally was not saved");
-      await writeTallyDay(account.id, grimoire, { id: tally.id, amount: "5" });
+      await writeTallyDay(account.id, grimoire, {
+        kind: "increment",
+        id: tally.id,
+        amount: "5",
+      });
     });
     return passageId;
   });
@@ -137,19 +141,20 @@ async function fillEssay(
 ): Promise<ParagraphView["id"]> {
   return await makeInTurn(tasksInEachPassage, async (number) => {
     await changeOutline(account.id, address, {
+      place: { kind: "end" },
       kind: "add",
       node: {
         kind: "section",
         name: named(`Part ${number}`, PASSAGE_WORD_MAX),
       },
     });
-    await saveEssayNote(
+    await addEssayNote(
       account.id,
       address,
-      undefined,
       named(`Note ${number}`, TASK_LINE_MAX),
     );
     const saved = await saveParagraph(account.id, address, {
+      place: { kind: "end" },
       text: named("The river rose.", TASK_LINE_MAX),
     });
     requireTestCondition(
@@ -248,7 +253,7 @@ async function seedSite(account: User, size: SiteSize): Promise<SeededSite> {
   });
   await saveUserName(account.id, size.named("Dipper", USER_NAME_MAX));
   await seedFight(account, GNOME.id, new Date());
-  await startCurrentTimer(account.id, TIMER, false);
+  await startCurrentTimer(account.id, TIMER);
   return {
     account,
     ...first,

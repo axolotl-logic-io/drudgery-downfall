@@ -4,10 +4,9 @@ import {
   signInWithLink,
 } from "@/server/features/accounts/sessions.ts";
 import {
-  completeSignIn,
   type SignUpDetails,
+  signUpWithLink,
 } from "@/server/features/accounts/sign-in-writes.ts";
-import { checkUserName } from "@/server/features/accounts/user-name.ts";
 import { acceptInvitationLink } from "@/server/features/grimoires/invitation-answer-writes.ts";
 
 type LinkAuthentication =
@@ -22,7 +21,8 @@ type LinkAuthentication =
 // invitation's acceptance link also accepts that invitation and opens its
 // grimoire. Sign-up, for an address with no account or an invited one,
 // completes only with a valid name, and a name that isn't valid leaves the
-// link unused. A time zone Postgres doesn't know saves as UTC.
+// link unused. A time zone Postgres doesn't know saves as UTC. Sign-up is saved
+// before the link is used, so an account is never left without its name.
 async function authenticateEmailedLink(
   token: string,
   details: SignUpDetails,
@@ -44,14 +44,14 @@ async function authenticateEmailedLink(
     return { kind: "invalid" };
   }
   const { link } = invitation;
-  if (link.needsName && checkUserName(details.name).kind !== "valid") {
-    return { kind: "needs-name" };
+  if (link.needsName) {
+    if (details.name.kind !== "valid") {
+      return { kind: "needs-name" };
+    }
+    await signUpWithLink(token, details, now);
   }
   const userId = await signInWithLink(token);
-  if (
-    userId === undefined ||
-    (await completeSignIn(userId, details, link.needsName)) === "missing"
-  ) {
+  if (userId === undefined) {
     return { kind: "invalid" };
   }
   return { kind: "authenticated", userId };

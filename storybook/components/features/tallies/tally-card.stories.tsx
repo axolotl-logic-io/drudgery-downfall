@@ -6,16 +6,7 @@ import {
   SEVEN_DAY_TALLY,
   TALLY_TODAY,
 } from "#storybook/shared/tallies.ts";
-import {
-  CompactTally,
-  TallyCard,
-} from "@/components/features/tallies/tally-card.tsx";
-import type { TallyChanges } from "@/domain/features/tallies/tally.ts";
-
-const CHANGES: TallyChanges = {
-  increment: fn(),
-  setToday: fn(),
-};
+import { TallyCard } from "@/components/features/tallies/tally-card.tsx";
 
 // A tally's counter card, with its last seven days, its total, and the
 // controls that change today's total.
@@ -24,7 +15,7 @@ const meta = preview.meta({
   args: {
     today: TALLY_TODAY,
     busy: false,
-    changes: CHANGES,
+    changes: { increment: fn(), setToday: fn() },
   },
 });
 
@@ -38,49 +29,4 @@ export const FractionalAndNegative = meta.story({
 
 export const FreshTally = meta.story({
   args: { tally: FRESH_TALLY },
-});
-
-// A tally's compact form in a list row: today's total, and a button that adds one.
-export const CompactSevenDays = meta.story({
-  render: () => (
-    <CompactTally
-      tally={SEVEN_DAY_TALLY}
-      today={TALLY_TODAY}
-      changes={CHANGES}
-      busy={false}
-    />
-  ),
-});
-
-export const CompactFractionalAndNegative = meta.story({
-  render: () => (
-    <CompactTally
-      tally={FRACTIONAL_TALLY}
-      today={TALLY_TODAY}
-      changes={CHANGES}
-      busy={false}
-    />
-  ),
-});
-
-export const CompactFreshTally = meta.story({
-  render: () => (
-    <CompactTally
-      tally={FRESH_TALLY}
-      today={TALLY_TODAY}
-      changes={CHANGES}
-      busy={false}
-    />
-  ),
-});
-
-export const CompactBusy = meta.story({
-  render: () => (
-    <CompactTally
-      tally={SEVEN_DAY_TALLY}
-      today={TALLY_TODAY}
-      changes={CHANGES}
-      busy={true}
-    />
-  ),
 });

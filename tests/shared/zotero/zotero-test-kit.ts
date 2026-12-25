@@ -7,12 +7,9 @@ import { createGrimoire } from "#tests/shared/create-grimoire-test-kit.ts";
 import { readZoteroPassage } from "#tests/shared/test-database/page-reads-test-kit.ts";
 import type { User } from "@/domain/features/accounts/user.ts";
 import { GRIMOIRE_NAME } from "@/domain/features/grimoires/grimoire-name.ts";
-import {
-  PASSAGE_ID,
-  type PassageId,
-} from "@/domain/features/passages/passage.ts";
+import type { PassageId } from "@/domain/features/passages/passage.ts";
 import type { ZoteroPassage } from "@/domain/features/zotero/zotero-passage.ts";
-import type { GrimoireId } from "@/domain/shared/ids.ts";
+import { GRIMOIRE_ID, type GrimoireId } from "@/domain/shared/ids.ts";
 import {
   beginZoteroConnection,
   finishZoteroConnection,
@@ -32,22 +29,29 @@ function zoteroUsername(): string {
   return `reader-${crypto.randomUUID()}`;
 }
 
-// Connects the user's Drudgery's Downfall account to the Zotero account with
-// username through OAuth, as Connect Zotero and accepting on Zotero's page
-// do. The API key the site saved.
-async function connectZotero(user: User, username: string): Promise<string> {
+// Goes through OAuth for the user with the Zotero account with username, as
+// Connect Zotero and accepting on Zotero's page do. The address of the site
+// that they come back to.
+async function returnFromZotero(user: User, username: string): Promise<string> {
   const started = await beginZoteroConnection(user.id, {
     origin: SITE,
-    returnTo: "/library",
+    grimoireId: GRIMOIRE_ID.parse(crypto.randomUUID()),
+    section: "zotero",
   });
   if (started.kind !== "authorize") {
     throw new Error(`Connecting Zotero answered ${started.kind}`);
   }
   const back = await answerZoteroAuthorization(started.url, username, "accept");
-  const returned = await finishZoteroConnection(user.id, {
+  return await finishZoteroConnection(user.id, {
     token: back.searchParams.get("oauth_token") ?? "",
-    verifier: back.searchParams.get("oauth_verifier") ?? undefined,
+    verifier: back.searchParams.get("oauth_verifier") ?? "",
   });
+}
+
+// Connects the user's Drudgery's Downfall account to the Zotero account with
+// username. The API key the site saved.
+async function connectZotero(user: User, username: string): Promise<string> {
+  const returned = await returnFromZotero(user, username);
   if (!returned.includes("zotero=connected")) {
     throw new Error(`Connecting Zotero returned to ${returned}`);
   }
@@ -61,6 +65,19 @@ async function connectZotero(user: User, username: string): Promise<string> {
 // The bib HTML of a book's MLA entry, with its title in italics.
 function bookBib(author: string, title: string): string {
   return `${author}. <i>${title}</i>. Example Press, 2020.`;
+}
+
+// Imports the collection, which must add a passage.
+async function importPassage(
+  ...source: Parameters<typeof importZoteroCollection>
+): Promise<PassageId> {
+  const imported = await importZoteroCollection(...source);
+  if (imported.kind !== "added") {
+    throw new Error(
+      `Importing the collection answered ${JSON.stringify(imported)}`,
+    );
+  }
+  return imported.id;
 }
 
 // A connected owner's grimoire with a passage imported from a new collection of
@@ -107,18 +124,12 @@ async function zoteroGrimoire(
       }),
     ),
   );
-  const imported = await importZoteroCollection(
+  const passageId = await importPassage(
     owner.id,
     grimoireId,
     { collectionKey, checkable },
     now,
   );
-  const passageId = PASSAGE_ID.safeParse(imported).data;
-  if (passageId === undefined) {
-    throw new Error(
-      `Importing the collection answered ${JSON.stringify(imported)}`,
-    );
-  }
   return { owner, username, grimoireId, collectionKey, passageId, itemKeys };
 }
 
@@ -141,6 +152,8 @@ export type { ZoteroGrimoire };
 export {
   bookBib,
   connectZotero,
+  importPassage,
+  returnFromZotero,
   zoteroGrimoire,
   zoteroPassageOf,
   zoteroUsername,

@@ -11,7 +11,7 @@ import {
   grimoireOpenTo,
   grimoirePendingFor,
 } from "@/server/shared/db/owner-scope.ts";
-import { expireReads, keepRead } from "@/server/shared/db/read-cache.ts";
+import { keepRead, type OwnRead } from "@/server/shared/db/read-cache.ts";
 import { grimoires } from "@/server/shared/db/tables/grimoires.ts";
 
 // Seconds from an instant to the next midnight in a time zone, at least one.
@@ -40,9 +40,11 @@ function keepReadToday(
   user: UserId,
   rows: readonly OpenGrimoire[],
   pending: readonly GrimoireId[] = [],
+  ownReads: readonly OwnRead[] = [],
 ): void {
   keepRead(user, [...rows.map(({ id }) => id), ...pending], {
     secondsLeft: soonestMidnight(rows),
+    ownReads,
   });
 }
 
@@ -56,18 +58,4 @@ function accountGrimoireIds(user: UserId): SQL<GrimoireId[]> {
   return sql<GrimoireId[]>`array(${affected})`;
 }
 
-// Expires reads that show the user's name or their grimoires' day, given the
-// ids from accountGrimoireIds.
-function expireAccountReads(
-  user: UserId,
-  ids: readonly GrimoireId[] = [],
-): void {
-  expireReads({ accounts: [user], grimoires: ids });
-}
-
-export {
-  accountGrimoireIds,
-  expireAccountReads,
-  keepReadToday,
-  secondsToMidnight,
-};
+export { accountGrimoireIds, keepReadToday, secondsToMidnight };

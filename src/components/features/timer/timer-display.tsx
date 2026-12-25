@@ -1,6 +1,6 @@
 "use client";
 
-import { type JSX, useEffect } from "react";
+import { type JSX, useEffect, useState } from "react";
 import { Notice } from "@/components/base/form-message.tsx";
 import { Stack } from "@/components/base/stack.tsx";
 import { Heading } from "@/components/base/typography.tsx";
@@ -10,6 +10,7 @@ import { TimerHourglass } from "@/components/features/timer/timer-hourglass.tsx"
 import { MS_PER_HOUR } from "@/constants/shared/time.ts";
 import { TIMER_COPY } from "@/copy/features/timer/timer.ts";
 import type {
+  TimerDurations,
   TimerPhase,
   TimerSchedule,
 } from "@/domain/features/timer/schedule.ts";
@@ -24,7 +25,6 @@ import {
 import { useTimerNow } from "@/hooks/features/timer/use-timer-now.ts";
 import { useTimerSounds } from "@/hooks/features/timer/use-timer-sounds.ts";
 import { isSameSchedule } from "@/util/features/timer/sprints.ts";
-import { systemNowMs } from "@/util/shared/clock.ts";
 
 const FACE_CLASSES =
   "@container grid min-h-(--timer-face-height) w-timer-face grid-cols-timer-face place-items-center gap-2.5 p-(--timer-face-padding) timer-in-panel:gap-0";
@@ -32,22 +32,25 @@ const FACE_CLASSES =
 // One period of the timer: the hourglass, with the phase and countdown beside
 // or below it.
 function TimerFace({
+  schedule,
   phase,
-  upcoming,
   words,
   reserveSprintSpace = false,
 }: {
+  readonly schedule: TimerDurations;
   readonly words: number | undefined;
-  readonly upcoming?: number | undefined;
-  readonly phase: Extract<TimerPhase, { kind: "work" | "break" }>;
+  readonly phase: TimerPhase;
   readonly reserveSprintSpace?: boolean;
 }): JSX.Element {
-  let next = TIMER_COPY.next("break");
+  let next = TIMER_COPY.nextWithMinutes(
+    TIMER_COPY.next("break"),
+    schedule.breakMinutes,
+  );
   if (phase.kind === "break") {
-    next = TIMER_COPY.next("work");
-  }
-  if (upcoming !== undefined) {
-    next = TIMER_COPY.nextWithMinutes(next, upcoming);
+    next = TIMER_COPY.nextWithMinutes(
+      TIMER_COPY.next("work"),
+      schedule.workMinutes,
+    );
   }
   let sprint: string | undefined;
   if (words !== undefined) {
@@ -95,22 +98,6 @@ function TimerFace({
   );
 }
 
-const SPRINT_CLOCKS = new Map<string, Intl.DateTimeFormat>();
-
-function sprintClock(timeZone: string): Intl.DateTimeFormat {
-  const cached = SPRINT_CLOCKS.get(timeZone);
-  if (cached !== undefined) {
-    return cached;
-  }
-  const clock = new Intl.DateTimeFormat("en", {
-    timeZone,
-    hour: "numeric",
-    minute: "numeric",
-  });
-  SPRINT_CLOCKS.set(timeZone, clock);
-  return clock;
-}
-
 function SprintPassage({
   words,
 }: {
@@ -120,7 +107,11 @@ function SprintPassage({
   if (today.length === 0) {
     return null;
   }
-  const time = sprintClock(words.timeZone);
+  const time = new Intl.DateTimeFormat("en", {
+    timeZone: words.timeZone,
+    hour: "numeric",
+    minute: "numeric",
+  });
   return (
     <section
       className="w-full max-w-80 border-t border-line-soft pt-3 text-sm tabular-nums"
@@ -146,24 +137,37 @@ function SprintPassage({
   );
 }
 
+// Tells screen readers of each phase that begins after the first one shown.
+function PhaseAnnouncement({
+  phase,
+}: {
+  readonly phase: TimerPhase;
+}): JSX.Element {
+  const [firstStartMs] = useState(phase.startMs);
+  return (
+    <p className="sr-only" role="status">
+      {phase.startMs !== firstStartMs && TIMER_COPY.phaseStarted(phase.kind)}
+    </p>
+  );
+}
+
 // A running timer: the schedule's current phase, the time left of it and
 // its progress, kept to the browser's clock. It plays the timer's sound as
-// each period begins, and remembers the schedule's durations for the Timer
-// panel in this tab. A schedule that hasn't
-// started yet shows no countdown.
+// each period begins, unless the account's timer runs: CurrentTimerProvider
+// plays that one on every page. Another account's timer always plays, and
+// silences the reader's own. The schedule's durations are remembered for the
+// Timer panel in this tab, unless they are another account's.
 function TimerDisplay({
   schedule,
-  clock = systemNowMs,
-  showNextDuration = false,
   grimoireId,
   shared = false,
+  announcedElsewhere = false,
 }: {
   readonly schedule: TimerSchedule;
   readonly shared?: boolean;
-  readonly showNextDuration?: boolean;
+  // Whether the page has another display of this timer that announces it.
+  readonly announcedElsewhere?: boolean;
   readonly grimoireId?: GrimoireId | undefined;
-  // The current time in milliseconds since the epoch.
-  readonly clock?: () => number;
 }): JSX.Element {
   const current = useAccountTimer();
   const accountTimer: typeof current =
@@ -172,11 +176,11 @@ function TimerDisplay({
     isSameSchedule(current.schedule, schedule)
       ? current
       : undefined;
-  const timer = useTimerNow(schedule, clock);
+  const timer = useTimerNow(schedule);
   const now = timer?.now;
   const phase = timer?.phase;
-  const soundTime = current?.schedule === undefined ? now : undefined;
-  useTimerSounds(schedule, soundTime, phase);
+  const soundTime = shared || current?.schedule === undefined ? now : undefined;
+  useTimerSounds(schedule, soundTime, phase, shared ? "solo" : "usual");
   const words = useSprintWords(
     accountTimer?.account,
     accountTimer?.history,
@@ -190,16 +194,6 @@ function TimerDisplay({
     }
   }, [shared, workMinutes, breakMinutes]);
 
-  if (phase?.kind === "not-started") {
-    return <InvalidTimer />;
-  }
-  let upcoming: number | undefined;
-  if (showNextDuration === true && phase !== undefined) {
-    upcoming = breakMinutes;
-    if (phase.kind === "break") {
-      upcoming = workMinutes;
-    }
-  }
   return (
     <section
       aria-label={TIMER_COPY.displayLabel}
@@ -211,16 +205,16 @@ function TimerDisplay({
       )}
       {phase !== undefined && (
         <TimerFace
+          schedule={schedule}
           phase={phase}
           reserveSprintSpace={accountTimer !== undefined}
-          upcoming={upcoming}
           words={currentSprintWords(words, schedule, now)}
         />
       )}
       {words !== undefined && <SprintPassage words={words} />}
-      <p className="sr-only" role="status">
-        {phase !== undefined && TIMER_COPY.phaseStarted(phase.kind)}
-      </p>
+      {phase !== undefined && announcedElsewhere === false && (
+        <PhaseAnnouncement phase={phase} />
+      )}
     </section>
   );
 }

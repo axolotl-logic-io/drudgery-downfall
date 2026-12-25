@@ -1,6 +1,5 @@
 import { fn } from "storybook/test";
 import preview from "#.storybook/preview.tsx";
-import { shouldReturnFocus } from "#storybook/shared/callbacks.ts";
 import { ParagraphLeaveDialog } from "@/components/features/essays/paragraph-dialogs.tsx";
 
 const meta = preview.meta({
@@ -8,7 +7,7 @@ const meta = preview.meta({
   args: {
     busy: false,
     onClose: fn(),
-    finalFocus: shouldReturnFocus,
+    finalFocus: (): boolean => true,
     onDiscard: fn(),
     onSaveAndLeave: fn(),
   },

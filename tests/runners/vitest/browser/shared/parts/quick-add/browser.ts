@@ -37,24 +37,13 @@ function closeButton(): Locator {
   return dialog().getByRole(...named("button", QUICK_ADD_COPY.close));
 }
 
-async function open({ loading = false } = {}): Promise<void> {
+async function open(): Promise<void> {
   await sitePanel.open();
   await click(trigger());
-  if (!loading) {
-    await shown(dialog());
-  }
+  await shown(dialog());
 }
 
-const quickAdd: {
-  readonly closeButton: typeof closeButton;
-  readonly dialog: typeof dialog;
-  readonly grimoire: typeof grimoire;
-  readonly open: typeof open;
-  readonly passage: typeof passage;
-  readonly submitButton: typeof submitButton;
-  readonly text: typeof text;
-  readonly trigger: typeof trigger;
-} = {
+const quickAdd = {
   closeButton,
   dialog,
   grimoire,

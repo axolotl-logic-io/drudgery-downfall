@@ -1,31 +1,20 @@
 import type { JSX } from "react";
 import { describe, expect, test, vi } from "vitest";
 import { page } from "vitest/browser";
-import { render } from "vitest-browser-react";
 import { holdAction } from "#tests/runners/vitest/browser/shared/hold-action-test-kit.ts";
+import { renderInSite } from "#tests/runners/vitest/browser/shared/render-in-site-test-kit.tsx";
 import { chooseOption } from "#tests/runners/vitest/browser/shared/stable/combobox.browser.ts";
-import {
-  sampleGrimoireId,
-  sampleNodeId,
-  samplePassageId,
-} from "#tests/runners/vitest/shared/id-test-kit.ts";
+import { sampleNodeId } from "#tests/runners/vitest/shared/id-test-kit.ts";
 import { refresh } from "#tests/runners/vitest/shared/router-test-kit.ts";
 import { named } from "#tests/shared/stable/named.ts";
 import { changeOutlineAction } from "@/actions/features/essays/essay-actions.ts";
-import { ParagraphEditor } from "@/components/features/essays/paragraph-editor.tsx";
 import { ESSAY_COPY as COPY } from "@/copy/features/essays/essay.ts";
 import type { OutlineNode } from "@/domain/features/essays/outline.ts";
 import type { ParagraphView } from "@/domain/features/essays/paragraph.ts";
-
-vi.mock(
-  import("next/navigation"),
-  () => import("#tests/runners/vitest/shared/router-test-kit.ts"),
-);
+import { paragraphEditor } from "./paragraph-editor-test-kit.tsx";
 
 type Section = Extract<OutlineNode, { readonly kind: "section" }>;
 
-const GRIMOIRE = sampleGrimoireId();
-const ESSAY = samplePassageId();
 const FLOODS: Section = {
   id: sampleNodeId(),
   kind: "section",
@@ -48,30 +37,16 @@ const current: ParagraphView = {
 
 // The editor as the page renders it while the paragraph is in section.
 function editor(section: Section): JSX.Element {
-  const placed = { ...current, section: section.name };
-  return (
-    <ParagraphEditor
-      address={{ grimoireId: GRIMOIRE, essayId: ESSAY }}
-      title="Rivers Remembered"
-      target={{ id: current.id }}
-      view={{
-        paragraphs: [placed],
-        current: placed,
-        index: 0,
-        section: section.name,
-        sectionId: section.id,
-        sections: [FLOODS, AFTERMATH],
-        canJoin: false,
-        collections: [],
-      }}
-    />
+  return paragraphEditor(
+    { ...current, section: section.name },
+    { sectionId: section.id, sections: [FLOODS, AFTERMATH] },
   );
 }
 
 describe("moving a paragraph from its editor", () => {
   test("the open paragraph goes to the section that the writer chooses", async () => {
     const move = holdAction(vi.mocked(changeOutlineAction));
-    const { rerender } = await render(editor(FLOODS));
+    const { rerender } = await renderInSite(editor(FLOODS));
     const open = page.getByRole(...named("button", COPY.moveTo));
     await open.click();
     const destination = page.getByRole(...named("combobox", COPY.destination));

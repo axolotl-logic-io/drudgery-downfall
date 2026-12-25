@@ -1,6 +1,7 @@
 import { describe, expect, test } from "vitest";
 import { spyOnErrorLog } from "#tests/runners/vitest/server/shared/error-log-test-kit.ts";
 import { doesWriteExpireRead } from "#tests/runners/vitest/server/shared/read-cache-test-kit.ts";
+import { withOtherSessionSecret } from "#tests/runners/vitest/server/shared/session-secret-test-kit.ts";
 import { readPassages } from "#tests/shared/test-database/page-reads-test-kit.ts";
 import { testUser } from "#tests/shared/test-database/user-test-kit.ts";
 import { steerZotero } from "#tests/shared/zotero/fake-zotero-test-kit.ts";
@@ -21,7 +22,6 @@ import {
   sharedZoteroGrimoire,
   sync,
   TWO_BOOKS,
-  withOtherSessionSecret,
 } from "./zotero-sync-test-kit.ts";
 
 describe("a Zotero List passage that can't reach its collection", () => {
@@ -36,7 +36,7 @@ describe("a Zotero List passage that can't reach its collection", () => {
     await expect(readZoteroKey(owner.id)).resolves.toBeUndefined();
     await expect(zoteroPassageOf(owner, grimoire)).resolves.toMatchObject({
       unavailable: "access-ended",
-      lastSync: { kind: "failed", problem: "access-ended" },
+      lastSyncProblem: "access-ended",
       references,
     });
 
@@ -44,7 +44,7 @@ describe("a Zotero List passage that can't reach its collection", () => {
 
     await expect(sync(grimoire)).resolves.toBe("synced");
     await expect(zoteroPassageOf(owner, grimoire)).resolves.toMatchObject({
-      unavailable: undefined,
+      unavailable: null,
       references,
     });
   });
@@ -53,47 +53,41 @@ describe("a Zotero List passage that can't reach its collection", () => {
     const owner = await testUser();
     const grimoire = await zoteroGrimoire(owner, { items: TWO_BOOKS });
     const { username } = grimoire;
-    const log = spyOnErrorLog();
-    try {
-      await withOtherSessionSecret(async () => {
-        await expect(readZoteroSetup(owner.id)).resolves.toStrictEqual({
-          kind: "not-connected",
-        });
-        await expect(sync(grimoire)).resolves.toBe("access-ended");
-        await expect(zoteroPassageOf(owner, grimoire)).resolves.toMatchObject({
-          unavailable: "access-ended",
-        });
-        await expect(
-          doesWriteExpireRead(
-            () => zoteroPassageOf(owner, grimoire),
-            async () => {
-              await expect(disconnectZotero(owner.id)).resolves.toBe(
-                "key-unreadable",
-              );
-            },
-          ),
-        ).resolves.toBe(true);
+    spyOnErrorLog();
+    await withOtherSessionSecret(async () => {
+      await expect(readZoteroSetup(owner.id)).resolves.toStrictEqual({
+        kind: "not-connected",
       });
-
-      // The earlier secret still opens it, so nothing removed the connection.
-      await expect(readZoteroKey(owner.id)).resolves.toMatchObject({
-        username,
+      await expect(sync(grimoire)).resolves.toBe("access-ended");
+      await expect(zoteroPassageOf(owner, grimoire)).resolves.toMatchObject({
+        unavailable: "access-ended",
       });
+      await expect(
+        doesWriteExpireRead(
+          () => zoteroPassageOf(owner, grimoire),
+          async () => {
+            await expect(disconnectZotero(owner.id)).resolves.toBe(
+              "key-unreadable",
+            );
+          },
+        ),
+      ).resolves.toBe(true);
+    });
 
-      await withOtherSessionSecret(async () => {
-        await connectZotero(owner, username);
+    // The earlier secret still opens it, so nothing removed the connection.
+    await expect(readZoteroKey(owner.id)).resolves.toMatchObject({
+      username,
+    });
 
-        await expect(sync(grimoire)).resolves.toBe("synced");
-        await expect(disconnectZotero(owner.id)).resolves.toBe("disconnected");
-      });
-    } finally {
-      log.mockRestore();
-    }
+    await withOtherSessionSecret(async () => {
+      await connectZotero(owner, username);
+
+      await expect(sync(grimoire)).resolves.toBe("synced");
+      await expect(disconnectZotero(owner.id)).resolves.toBe("disconnected");
+    });
   });
 
   test("disconnecting, another account or a deleted collection make the passage unavailable", async () => {
-    expect.hasAssertions();
-
     const { grimoire, member } = await sharedZoteroGrimoire({
       items: TWO_BOOKS,
     });

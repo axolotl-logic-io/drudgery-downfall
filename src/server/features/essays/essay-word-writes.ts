@@ -2,6 +2,13 @@ import { eq, type SQL, type SQLWrapper, sql } from "drizzle-orm";
 import { WORDS_PER_EXPERIENCE } from "@/data/features/experience/experience.ts";
 import type { NodeId } from "@/domain/features/essays/outline.ts";
 import type { EssayWrite } from "@/server/features/essays/essay-scope.ts";
+import {
+  changeDay,
+  dayHigh,
+  dayTotal,
+  WORD_DELTA,
+  writingSource,
+} from "@/server/features/essays/word-gains.ts";
 import { databaseInstant } from "@/server/shared/db/database-clock.ts";
 import { dateInTimeZone } from "@/server/shared/db/grimoire-today.ts";
 import { essayWordChanges } from "@/server/shared/db/tables/essays.ts";
@@ -14,23 +21,21 @@ interface WordChange {
   readonly wordsAfter: number;
 }
 
-const DELTA: SQL = sql`${essayWordChanges.wordsAfter} - ${essayWordChanges.wordsBefore}`;
-
 type ChangeKind = (typeof essayWordChanges.$inferInsert)["kind"];
 
-// The running total at the end of each whole change, in the order the
-// essay lock let those changes through. The day comes from the receipt
-// time, which also puts each row in its sprint.
+// The essay's words so far on a day, and its high. The day comes from the
+// receipt time, which also puts each row in its sprint.
 function dayProgress(essay: SQL, day: SQL): SQL {
+  const timeZone = sql`${users.timeZone}`;
   return sql`
     select coalesce(sum(delta), 0)::int as total,
-           greatest(0, max(running) filter (where ends_change))::int as high
+           ${dayHigh(sql`running`, sql`ends_change`)}::int as high
     from (
-      select ${essayWordChanges.endsChange}, (${DELTA}) as delta,
-             sum(${DELTA}) over (order by ${essayWordChanges.id}) as running
+      select ${essayWordChanges.endsChange}, (${WORD_DELTA}) as delta,
+             ${dayTotal(timeZone)} as running
       from ${essayWordChanges}
       where ${essayWordChanges.essayId} = ${essay}
-        and ${dateInTimeZone(sql`${essayWordChanges.at}`, sql`${users.timeZone}`)} = ${day}
+        and ${changeDay(timeZone)} = ${day}
     ) as essay_changes
   `;
 }
@@ -50,7 +55,7 @@ function writingEvents(
     )
     select
       ${user}::uuid, 'writing', ${grimoires.id},
-      concat_ws(':', ${essayId}::text, ${day}::text, hundred),
+      ${writingSource(sql`${essayId}::text`, sql`${day}::text`, sql`hundred`)},
       ${instant}, ${instant}
     from ${grimoires}
     inner join ${users} on ${eq(users.id, grimoires.userId)}

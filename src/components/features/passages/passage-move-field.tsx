@@ -39,7 +39,7 @@ function PassageMoveField({
       {target !== undefined && target.id !== source.id && (
         <Notice>
           {PASSAGES_COPY.passageLeaves(
-            passage.name,
+            passage,
             source.name,
             target.name,
             count,

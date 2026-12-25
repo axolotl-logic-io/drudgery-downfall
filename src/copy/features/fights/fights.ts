@@ -1,4 +1,9 @@
 import type { ReactNode } from "react";
+import {
+  MONSTER_ART_SOURCE,
+  MONSTER_ART_SOURCE_NAME,
+  MONSTER_ARTIST_NAMES,
+} from "@/copy/features/fights/monster-art.ts";
 import { formatAmount, formatCount } from "@/copy/shared/count.ts";
 import { pageTitle } from "@/copy/shared/site.ts";
 import { SHORTFALL_WORDS_PER_DAMAGE } from "@/data/features/fights/monsters.ts";
@@ -81,12 +86,9 @@ const FIGHTS_COPY = {
   hitPointsLabel: "Hit points",
   outcome: OUTCOME_NAMES,
   result: resultSentence,
-  experienceGained: (amount: number): string =>
-    `+${formatCount(amount)} experience`,
   healthLost: (amount: number): string => `−${formatCount(amount)} health`,
   effects: "Effects",
   meter: (monster: Monster): string => `${monster.name}’s hit points`,
-  circle: (circle: number): string => `Circle ${formatCount(circle)}`,
   fightingLabel: "In a fight",
   finishFightFirst: (monster: string): string =>
     `Finish your fight with the ${monster} first.`,
@@ -96,18 +98,17 @@ const FIGHTS_COPY = {
   weakness,
   finishFight: (monster: string): string =>
     `Finish your fight with the ${monster} to choose another.`,
-  fightOnHome: "View fight on Home",
   slain: (count: number): string => `Slain ${formatCount(count)}`,
   // The credit at the foot of the Badlands. The links need keys, because the
   // sentence comes back as a list.
   artCredit: (sourceLink: ReactNode, licenseLink: ReactNode): ReactNode[] => [
-    "Monster art by Cathelineau, Lorc and Delapouite, from ",
+    `Monster art by ${MONSTER_ARTIST_NAMES}, from `,
     sourceLink,
     ", ",
     licenseLink,
   ],
-  artSource: "https://game-icons.net",
-  artSourceName: "game-icons.net",
+  artSource: MONSTER_ART_SOURCE,
+  artSourceName: MONSTER_ART_SOURCE_NAME,
   artLicense: "CC BY 3.0",
 
   noHealth: "Heal by checking off recurring tasks to start a fight.",

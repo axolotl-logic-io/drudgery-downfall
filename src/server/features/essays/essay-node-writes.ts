@@ -1,6 +1,6 @@
 // The writes that outline changes and paragraph saves share. Each change
-// locks its essay and reads what it needs in one statement
-// (essay-lock-reads.ts), and saves everything it does in one more.
+// locks its essay and then reads what it needs (essay-lock-reads.ts), and saves
+// everything it does in one statement.
 import { and, eq, gte, notInArray, type SQLWrapper, sql } from "drizzle-orm";
 import {
   NODE_ID,
@@ -14,13 +14,10 @@ import {
   type ParagraphReads,
 } from "@/server/features/essays/essay-lock-reads.ts";
 import type { StoredNode } from "@/server/features/essays/essay-nodes.ts";
-import {
-  type EssayWrite,
-  essayScope,
-} from "@/server/features/essays/essay-scope.ts";
+import type { EssayWrite } from "@/server/features/essays/essay-scope.ts";
+import type { Transaction } from "@/server/shared/db/client.ts";
 import { expireReads } from "@/server/shared/db/read-cache.ts";
 import { outlineNodes } from "@/server/shared/db/tables/essays.ts";
-import { passages } from "@/server/shared/db/tables/passages.ts";
 import { writeTransaction } from "@/server/shared/db/write-transaction.ts";
 
 // What a change saves, all in one statement.
@@ -30,42 +27,31 @@ interface EssaySave {
   readonly queries: readonly SQLWrapper[];
 }
 
-// Saves the change and raises the essay's version, which tells a write that
-// waited for this one to read the outline again (essay-lock-reads.ts). The
-// queries run in no fixed order, none sees what another writes, and no two
-// may write the same row. Postgres checks their references at the end, so
-// one can add a row that another's row names.
+// Saves the change. The queries run in no fixed order, none sees what another
+// writes, and no two may write the same row. Postgres checks their references
+// at the end, so one can add a row that another's row names.
 //
 // The locks keep the essay and its nodes as the change read them, so each
 // update finds its row. If one doesn't, the save fails instead of replacing
 // text that no one has seen.
 async function saveEssay(
-  { tx, user, address }: EssayWrite,
+  tx: Transaction,
   { updates, queries }: EssaySave,
 ): Promise<void> {
-  if (updates.length + queries.length === 0) {
-    return;
-  }
-  const essay = tx
-    .update(passages)
-    .set({ version: sql`${passages.version} + 1` })
-    .where(essayScope(user, address))
-    .returning({ id: passages.id });
-  const checked = [essay, ...updates];
-  const names = [...checked, ...queries].map((_, index) =>
+  const names = [...updates, ...queries].map((_, index) =>
     sql.identifier(`write_${index}`),
   );
-  const parts = [...checked, ...queries].map(
+  const parts = [...updates, ...queries].map(
     (query, index) => sql`${names[index]} as ${query}`,
   );
   const found = names
-    .slice(0, checked.length)
+    .slice(0, updates.length)
     .map((name) => sql`(select count(*) from ${name})`);
   const { rows } = await tx.execute<{ found: number }>(sql`
     with ${sql.join(parts, sql.raw(", "))}
-    select (${sql.join(found, sql.raw(" + "))})::int as found
+    select (${sql.join([sql`0`, ...found], sql.raw(" + "))})::int as found
   `);
-  if (rows[0]?.found !== checked.length) {
+  if (rows[0]?.found !== updates.length) {
     throw new Error("The essay changed while it was locked");
   }
 }
@@ -77,31 +63,33 @@ interface EssayOutcome<T> {
 }
 
 // Works out a change with the essay locked, saves it, and expires what it
-// shows. The lock is one statement, or two when another change to the
-// outline made it wait, and the save is one more.
+// shows. A change that leaves the essay as it is saves nothing, and only the
+// user's own page can be out of date.
 async function writeOutline<T extends { readonly kind: string }>(
   name: string,
   { user, address, at }: Omit<EssayWrite, "tx">,
   work: (write: EssayWrite, essay: LockedEssay) => EssayOutcome<T>,
   reads?: ParagraphReads,
-): Promise<T | { readonly kind: "unavailable" }> {
-  const result = await writeTransaction(
-    name,
-    async (tx): Promise<T | { readonly kind: "unavailable" }> => {
-      const write = { tx, user, address, at };
-      const essay = await lockEssay(write, reads);
-      if (essay === undefined) {
-        return { kind: "unavailable" };
-      }
-      const outcome = work(write, essay);
-      if (outcome.save !== undefined) {
-        await saveEssay(write, outcome.save);
-      }
-      return outcome.result;
-    },
-  );
+): Promise<T | { readonly kind: "missing" }> {
+  const { result, isChanged } = await writeTransaction(name, async (tx) => {
+    const write = { tx, user, address, at };
+    const essay = await lockEssay(write, reads);
+    if (essay === undefined) {
+      return { result: { kind: "missing" } as const, isChanged: false };
+    }
+    const outcome = work(write, essay);
+    const { save } = outcome;
+    if (save === undefined || save.updates.length + save.queries.length === 0) {
+      return { result: outcome.result, isChanged: false };
+    }
+    await saveEssay(tx, save);
+    return { result: outcome.result, isChanged: true };
+  });
   if (result.kind === "saved") {
-    expireReads({ accounts: [user], grimoires: [address.grimoireId] });
+    expireReads({
+      accounts: [user],
+      grimoires: isChanged ? [address.grimoireId] : [],
+    });
   }
   return result;
 }

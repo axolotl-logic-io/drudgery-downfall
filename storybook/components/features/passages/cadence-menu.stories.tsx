@@ -15,10 +15,12 @@ function cadenceMenu(
     <div className="flex items-center gap-2">
       <input aria-label="Task" className="border p-1" ref={inputRef} />
       <CadenceMenu
+        align="start"
         cadence={cadence}
         disabled={false}
         inputRef={inputRef}
         onChange={change}
+        portal={true}
       />
     </div>
   );

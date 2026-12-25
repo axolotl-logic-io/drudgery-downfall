@@ -12,10 +12,12 @@ import {
   uuid,
 } from "drizzle-orm/pg-core";
 // drizzle-kit loads this file and can't read @/, so it imports with #src/.
-import { UNAVAILABLE_REASONS } from "#src/constants/features/zotero/zotero.ts";
+import {
+  SYNC_PROBLEMS,
+  UNAVAILABLE_REASONS,
+} from "#src/constants/features/zotero/zotero.ts";
 import type { PassageId } from "#src/domain/features/passages/passage.ts";
 import type {
-  SyncResult,
   WorksCitedEntry,
   ZoteroReferenceId,
 } from "#src/domain/features/zotero/zotero.ts";
@@ -66,10 +68,12 @@ const zoteroAuthorizations = pgTable(
 // renames. checkable says whether the references show checkmarks.
 // sync_started_at holds the time a running sync began.
 // unavailable says why the collection can't be reached, until a sync reaches
-// it. last_sync is the latest sync's result
-// (src/domain/features/zotero/zotero.ts). reordered says someone in the
-// grimoire has moved a reference, so syncs keep the references' order rather
-// than setting Works Cited order.
+// it. last_sync_problem says why the latest sync failed, or is null when it
+// didn't. items_version says which items the references hold, so that a sync
+// reads them only when they changed, or is null when it must read them
+// (src/server/features/zotero/api/zotero-library.ts). reordered says someone in
+// the grimoire has moved a reference, so syncs keep the references' order
+// rather than setting Works Cited order.
 const zoteroPassages = pgTable(
   "zotero_passages",
   {
@@ -85,7 +89,8 @@ const zoteroPassages = pgTable(
       .defaultNow(),
     syncStartedAt: timestamp("sync_started_at", { withTimezone: true }),
     unavailable: text("unavailable", { enum: UNAVAILABLE_REASONS }),
-    lastSync: jsonb("last_sync").$type<SyncResult>().notNull(),
+    lastSyncProblem: text("last_sync_problem", { enum: SYNC_PROBLEMS }),
+    itemsVersion: text("items_version"),
     reordered: boolean("reordered").notNull().default(false),
   },
   (table) => [
@@ -99,6 +104,10 @@ const zoteroPassages = pgTable(
     check(
       "zotero_passages_unavailable_valid",
       isOneOf(table.unavailable, UNAVAILABLE_REASONS),
+    ),
+    check(
+      "zotero_passages_last_sync_problem_valid",
+      isOneOf(table.lastSyncProblem, SYNC_PROBLEMS),
     ),
   ],
 );
@@ -121,13 +130,20 @@ const zoteroReferences = pgTable(
     itemKey: text("item_key").notNull(),
     position: integer("position").notNull(),
     entry: jsonb("entry").$type<WorksCitedEntry>().notNull(),
-    searchText: text("search_text").notNull(),
     defaultCitationText: text("default_citation_text"),
     href: text("href"),
     checked: boolean("checked").notNull().default(false),
     buried: boolean("buried").notNull().default(false),
   },
   (table) => [
+    // A reference is open to the people of its own grimoire, so that must be
+    // its passage's grimoire. Named here, because the generated name is longer
+    // than Postgres keeps.
+    foreignKey({
+      name: "zotero_references_passage_fk",
+      columns: [table.grimoireId, table.passageId],
+      foreignColumns: [passages.grimoireId, passages.id],
+    }).onDelete("cascade"),
     uniqueIndex("zotero_references_passage_id_item_key_idx").on(
       table.passageId,
       table.itemKey,

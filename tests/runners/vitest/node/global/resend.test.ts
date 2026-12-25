@@ -31,7 +31,6 @@ describe("an email request", () => {
 
   afterEach(() => {
     vi.unstubAllEnvs();
-    vi.restoreAllMocks();
   });
 
   test("has a deadline well within the platform's limit", async () => {

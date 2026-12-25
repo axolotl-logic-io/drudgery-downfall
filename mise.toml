@@ -12,22 +12,21 @@ _.path = ["{{config_root}}/node_modules/.bin"]
 # Node warns about each script it reads as an ES module; that is expected.
 NODE_OPTIONS = "--disable-warning=MODULE_TYPELESS_PACKAGE_JSON"
 
-# A task runs one tool, or the script in scripts/ named like it.
+# A script that a task is named for is in scripts/, in a folder for the task's
+# prefix: db:up runs scripts/db/up.ts.
 
 [tasks.setup]
-description = "Install dependencies, start the database servers, migrate the development database and install the test browsers"
+description = "Install dependencies, start the database servers, migrate this checkout's development database, which empties a worktree's if its migrations differ, and install the test browsers"
 run = "node scripts/setup.ts"
 
 [tasks.dev]
-description = "Serve the site on the development database, on PORT or port 3000; arguments go to next dev"
+description = "Serve the site on this checkout's development database, on PORT or port 3000; arguments go to next dev. Migrates the database first, which empties a worktree's if its migrations differ"
 depends = ["db:migrate"]
-# Matches localDatabase("dev") in scripts/db/database-names.ts. The task's
-# setting wins over a DATABASE_URL in .env.local.
-env = { DATABASE_URL = "postgres://postgres:postgres@127.0.0.1:5434/pb_dev" }
-run = "next dev"
+# The exported setting wins over a DATABASE_URL in .env.local.
+run = 'DATABASE_URL="$(node scripts/db/development-url.ts)" && export DATABASE_URL && exec next dev'
 
 [tasks.sign-in-link]
-description = "Print a sign-in link for EMAIL, or the developer account, making the account if it's missing"
+description = "Print a sign-in link for EMAIL, or the developer account, making the account if it's missing. Migrates this checkout's development database first, which empties a worktree's if its migrations differ"
 usage = 'arg "[email]" help="The address to sign in as; developer@drudgery-downfall.test without one"'
 depends = ["db:migrate"]
 run = 'node scripts/sign-in-link.ts ${usage_email:+"$usage_email"}'
@@ -45,14 +44,13 @@ description = "Build the static Storybook site into build/storybook"
 run = "storybook build --output-dir build/storybook"
 
 [tasks.lint]
-description = "Check formatting, lint rules, types, import boundaries, React Doctor, schema drift, the Storybook build, the workflows and the shell scripts"
+description = "Check formatting, lint rules, types, import boundaries, React Doctor, schema drift, the workflows and the shell scripts"
 depends = [
   "db:check",
   "lint:react-doctor",
   "lint:react-doctor-license",
   "lint:shell",
   "lint:workflows",
-  "storybook:build",
 ]
 run = [
   "biome check --error-on-warnings",
@@ -155,11 +153,11 @@ run = "playwright test"
 description = "Install Playwright's Chromium"
 run = "playwright install chromium"
 
-# The local databases (scripts/db/database-names.ts names them).
-# Every checkout on this machine shares them.
+# The local databases (scripts/db/database-names.ts names them). Each checkout
+# has its own development database, and every checkout shares the test ones.
 
 [tasks."db:up"]
-description = "Start the development and test database servers, or say what stops them"
+description = "Start the development and test database servers"
 run = "node scripts/db/up.ts"
 
 [tasks."db:down"]
@@ -170,16 +168,21 @@ run = [
 ]
 
 [tasks."db:migrate"]
-description = "Make the development database if it's missing and give it the checkout's migrations, emptying it first if it has a migration this checkout lacks or has changed"
+description = "Make this checkout's development database if it's missing and give it the checkout's migrations. If it has a migration this checkout lacks or has changed, empty it first in a worktree, or stop in the main checkout"
 run = "node scripts/db/migrate.ts"
 
 [tasks."db:reset"]
 description = "Empty one of the local databases and migrate it; refuses a test database that a run is using"
-usage = 'arg "[role]" help="The database to empty; dev without one" { choices "dev" "server" "playwright"; }'
+usage = 'arg "[role]" help="The database to empty; without one, dev, which is the development database of this checkout" { choices "dev" "server" "playwright"; }'
 run = 'node scripts/db/reset.ts ${usage_role:+"$usage_role"}'
 
+[tasks."db:cleanup"]
+description = "List the development databases of worktrees that no longer exist; erases nothing without --drop"
+usage = 'flag "--drop" help="Drop the listed databases"'
+run = 'node scripts/db/cleanup.ts ${usage_drop:+--drop}'
+
 [tasks."db:generate"]
-description = "Generate a migration from the changed tables in src/server/shared/db/tables/"
+description = "Generate a migration from the changed tables in src/server/shared/db/tables/; keep every snapshot in drizzle/meta/, because db:check compares them"
 run = "drizzle-kit generate"
 
 [tasks."db:check"]
@@ -215,6 +218,14 @@ arg "[environment]" help="production, preview or development"
 arg "[sql]" help="One SQL statement, quoted"
 '''
 run = 'node scripts/ops/query.ts "$usage_environment" "$usage_sql"'
+
+[tasks."ops:seal-zotero-keys"]
+description = "Seal an environment's stored Zotero keys with its ZOTERO_KEY_SECRET, and print counts"
+usage = '''
+arg "[environment]" help="production, preview or development"
+flag "--count" help="Only count the keys by how they are stored, and change nothing"
+'''
+run = 'node scripts/ops/seal-zotero-keys.ts "$usage_environment" $([ "${usage_count:-}" = "true" ] && echo --count)'
 
 # Compares the workflow jobs with the checks branch protection requires on
 # main. Needs `gh auth login`; see scripts/ops/required-checks.ts.

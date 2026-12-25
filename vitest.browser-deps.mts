@@ -4,21 +4,18 @@ import type { Plugin, ViteUserConfig } from "vitest/config";
 // they load import in the browser, which Vite pre-bundles before the tests
 // start. Vite would otherwise discover a missing one mid-run and optimize it
 // again, which changes the deps' version hash and reloads or rejects the test
-// modules still loading (#375, and next/cache before it). So discovery is off,
-// and an import missing from here fails, naming itself. This holds only the
-// app's own imports: Vitest and @vitejs/plugin-react add theirs.
+// modules still loading. So discovery is off, and an import missing from here
+// fails, naming itself. This holds only the app's own imports: Vitest and
+// @vitejs/plugin-react add theirs.
 const PREBUNDLED_DEPS: string[] = [
   "@base-ui/react/alert-dialog",
   "@base-ui/react/combobox",
   "@base-ui/react/dialog",
   "@base-ui/react/menu",
   "@base-ui/react/tabs",
-  "@vercel/functions",
   "culori",
   "docx",
   "drizzle-orm",
-  "drizzle-orm/node-postgres",
-  "pg",
   "drizzle-orm/pg-core",
   "lucide-react",
   "next/cache",
@@ -26,10 +23,8 @@ const PREBUNDLED_DEPS: string[] = [
   "next/dist/compiled/react",
   "next/dist/compiled/react-dom/client",
   "next/dist/compiled/react-dom/server.browser",
-  "next/dynamic",
   "next/headers",
   "next/link",
-  "next/image",
   "next/navigation",
   "next/server",
   "react-dom/client",

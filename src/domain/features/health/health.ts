@@ -9,13 +9,12 @@ import type {
   FightId,
   FightInProgress,
   FightOutcome,
-  GrimoireRef,
+  SavedResult,
 } from "@/domain/features/fights/fight.ts";
 import type {
   DamageKinds,
   Monster,
 } from "@/domain/features/fights/monsters.ts";
-import type { PassageId } from "@/domain/features/passages/passage.ts";
 import type { Cadence } from "@/domain/features/streaks/streaks.ts";
 import type { LocalDate } from "@/domain/shared/local-date.ts";
 import type { WORD_FIELDS } from "@/server/features/health/word-fact-reads.ts";
@@ -24,13 +23,13 @@ import type { Row } from "@/server/shared/db/read-rows.ts";
 // One of the user's events since their health began. gainedAt is when it
 // counts, recordedAt when they did it. A check-off of a recurring task carries
 // the cadence it had at the time. timeZone is the grimoire owner's, whose
-// midnights end its periods. open is whether the grimoire it was earned in is
-// still open to the user.
+// midnights end its periods. Only a Writing event has an essay. open is whether
+// the grimoire it was earned in is still open to the user.
 interface RecordedEvent {
   readonly id: string;
   readonly event: RecordedEventKind;
   readonly taskKey: string;
-  readonly source: string;
+  readonly essay: string | undefined;
   readonly cadence: Cadence | undefined;
   readonly gainedAt: Date;
   readonly recordedAt: Date;
@@ -46,9 +45,6 @@ interface RecordedEvent {
 // for.
 interface WatchedTask {
   readonly key: string;
-  readonly grimoire: GrimoireRef;
-  readonly passage: PassageId;
-  readonly text: string;
   readonly cadence: Cadence | undefined;
   readonly recurringSince: Date | undefined;
   readonly createdAt: Date;
@@ -104,23 +100,6 @@ interface Hit {
   readonly monster: Monster;
 }
 
-// A recurring task at stake tonight and the task passage that holds it.
-interface AtStakeTask {
-  readonly text: string;
-  readonly passage: PassageId;
-}
-
-// The damage one grimoire's recurring tasks will do at the coming midnight
-// unless someone checks them off first.
-interface MissedStake {
-  readonly kind: "missing";
-  readonly fightId: FightId;
-  readonly monster: Monster;
-  readonly grimoire: GrimoireRef;
-  readonly tasks: readonly AtStakeTask[];
-  readonly health: number;
-}
-
 // The health a night's missed periods took.
 type MissedDamage = EntryChange & {
   readonly kind: "missing";
@@ -139,8 +118,6 @@ type NightlyAttack = EntryChange & {
       }
   );
 
-type AtStake = MissedStake | NightlyAttack;
-
 interface FightResult {
   readonly fightId: FightId;
   readonly monster: Monster;
@@ -158,19 +135,13 @@ interface Activity {
   readonly badlandsFightWork: DamageKinds;
   readonly health: number;
   readonly feedback: FeedbackTotals;
-  readonly atStake: readonly AtStake[];
-}
-
-interface ReplayedResult {
-  readonly outcome: FightOutcome;
-  readonly endedAt: Date;
 }
 
 // The activity shown, every entry it came from, and how each fight ended.
 interface ActivityReplay {
   readonly activity: Activity;
   readonly entries: readonly ActivityEntry[];
-  readonly results: ReadonlyMap<FightId, ReplayedResult>;
+  readonly results: ReadonlyMap<FightId, SavedResult>;
 }
 
 export type {
@@ -178,15 +149,11 @@ export type {
   ActivityEntry,
   ActivityFacts,
   ActivityReplay,
-  AtStake,
-  AtStakeTask,
   EssayWords,
   FightResult,
   Hit,
   MissedDamage,
-  MissedStake,
   NightlyAttack,
   RecordedEvent,
-  ReplayedResult,
   WatchedTask,
 };

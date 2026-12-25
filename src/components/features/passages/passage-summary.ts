@@ -14,15 +14,23 @@ import type { Task } from "@/domain/features/passages/task.ts";
 import type { ZoteroReferenceSummary } from "@/domain/features/zotero/zotero-passage.ts";
 import type { outlineSummary } from "@/util/features/essays/outline.ts";
 
+type PassageContent =
+  // Every task, done tasks too.
+  | { readonly kind: "list"; readonly contents: readonly Task[] }
+  | {
+      readonly kind: "essay";
+      readonly essay: ReturnType<typeof outlineSummary>;
+    }
+  | {
+      readonly kind: "zotero";
+      readonly references: readonly ZoteroReferenceSummary[];
+    };
+
 // One of the grimoire's passages, with what it holds and where it opens.
 interface PassageSummary {
   readonly passage: Passage;
-  // Every task of a task passage, done tasks too.
-  readonly contents: readonly Task[];
   readonly href: Route;
-  // The passage's references, when it is a Zotero List passage.
-  readonly zotero?: readonly ZoteroReferenceSummary[] | undefined;
-  readonly essay?: ReturnType<typeof outlineSummary> | undefined;
+  readonly content: PassageContent;
 }
 
 // Pins or unpins a passage on its grimoire's Overview, for everyone in the
@@ -32,23 +40,23 @@ type PinChanger = (passage: PassageId, pinned: boolean) => void;
 // The passage's size beside its name: an essay's word count, a Zotero List
 // passage's references outside Buried, and a task passage's size as its pinned
 // section counts it.
-function passageSize({
-  passage,
-  contents,
-  zotero,
-  essay,
-}: PassageSummary): string {
-  if (essay !== undefined) {
-    return ESSAY_COPY.words(essay.words);
+function passageSize({ passage, content }: PassageSummary): string {
+  switch (content.kind) {
+    case "essay":
+      return ESSAY_COPY.words(content.essay.words);
+    case "zotero":
+      return ZOTERO_COPY.list.count(
+        splitReferences(content.references).open.length,
+      );
+    case "list":
+      return GRIMOIRE_OVERVIEW_COPY.passageSize(
+        passage.type,
+        shownCount(passage, shownTasks(passage, content.contents)),
+      );
+    default:
+      return content satisfies never;
   }
-  if (zotero !== undefined) {
-    return ZOTERO_COPY.list.count(splitReferences(zotero).open.length);
-  }
-  return GRIMOIRE_OVERVIEW_COPY.passageSize(
-    passage.type,
-    shownCount(passage, shownTasks(passage, contents)),
-  );
 }
 
-export type { PassageSummary, PinChanger };
+export type { PassageContent, PassageSummary, PinChanger };
 export { passageSize };

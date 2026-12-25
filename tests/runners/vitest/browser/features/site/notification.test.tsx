@@ -1,32 +1,25 @@
 import type { JSX } from "react";
-import { beforeEach, describe, expect, test, vi } from "vitest";
+import { beforeEach, describe, expect, test } from "vitest";
 import { page, userEvent } from "vitest/browser";
-import { render } from "vitest-browser-react";
+import { renderInSite } from "#tests/runners/vitest/browser/shared/render-in-site-test-kit.tsx";
 import {
   boxOf,
+  settled,
   setViewport,
-  tabForward,
 } from "#tests/runners/vitest/browser/shared/stable/browser.ts";
 import { usePathname } from "#tests/runners/vitest/shared/router-test-kit.ts";
 import { NARROWEST_VIEWPORT } from "#tests/shared/sideways-scroll-test-kit.ts";
 import { named } from "#tests/shared/stable/named.ts";
 import { SITE_COPY } from "@/copy/shared/site.ts";
-import { NotificationExample } from "./notification-test-kit.tsx";
-
-vi.mock(
-  import("next/navigation"),
-  () => import("#tests/runners/vitest/shared/router-test-kit.ts"),
-);
+import type { useNotification } from "@/hooks/shared/use-notification.ts";
+import { NotificationExample, Requester } from "./notification-test-kit.tsx";
 
 const SAVE = "Save task";
 const SAVED = "Task added.";
 const UNDONE = "Task removed.";
 const UNDO = "Undo";
-const OPEN = "Open editor";
-const CLOSE = "Close editor";
-const COPY = "Copy";
-const COPIED = "Copied.";
 const FOLLOWING = "Following content";
+const PROBLEM = "The task couldn’t be added.";
 
 const EXAMPLE: JSX.Element = (
   <NotificationExample
@@ -34,26 +27,21 @@ const EXAMPLE: JSX.Element = (
     saved={SAVED}
     undone={UNDONE}
     undoLabel={UNDO}
-    openLabel={OPEN}
-    closeLabel={CLOSE}
-    copyLabel={COPY}
-    copied={COPIED}
     following={FOLLOWING}
   />
 );
 
 describe("bottom notification", () => {
   beforeEach(async () => {
-    usePathname.mockReturnValue("/");
     await setViewport(NARROWEST_VIEWPORT);
   });
 
   test("keeps the page in place and offers Undo and dismissal", async () => {
-    await render(EXAMPLE);
+    await renderInSite(EXAMPLE);
     const following = page.getByText(FOLLOWING);
     const { top, left, width, height } = await boxOf(following);
     const save = page.getByRole(...named("button", SAVE));
-    await tabForward();
+    await userEvent.tab();
 
     await expect.element(save).toHaveFocus();
 
@@ -77,7 +65,7 @@ describe("bottom notification", () => {
 
     await expect.element(status).toHaveTextContent(UNDONE);
 
-    await tabForward();
+    await userEvent.tab();
 
     await expect
       .element(page.getByRole(...named("button", SITE_COPY.closeNotification)))
@@ -87,5 +75,23 @@ describe("bottom notification", () => {
 
     expect(status.query()).toBeNull();
     await expect.element(save).toHaveFocus();
+  });
+
+  test("after the address changes, shows a late problem but no late confirmation", async () => {
+    const requested =
+      Promise.withResolvers<ReturnType<typeof useNotification>>();
+    const requester = <Requester label={SAVE} onRequest={requested.resolve} />;
+    const { rerender } = await renderInSite(requester);
+    await page.getByRole(...named("button", SAVE)).click();
+    const answer = await requested.promise;
+    usePathname.mockReturnValue("/elsewhere");
+    await rerender(requester);
+
+    answer(SAVED);
+    await settled();
+    await expect.element(page.getByText(SAVED)).not.toBeInTheDocument();
+
+    answer(PROBLEM, { error: true });
+    await expect.element(page.getByText(PROBLEM)).toBeVisible();
   });
 });

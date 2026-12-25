@@ -1,12 +1,16 @@
 type StorageScope = "localStorage" | "sessionStorage";
-type ChangePolicy = "silent" | "stored" | "failed-write" | "latest";
+
+// A value that storage refused, and the stored value it stands in for.
+interface RefusedWrite {
+  readonly value: string;
+  readonly replaces: string | null;
+}
 
 interface BrowserPreferences<Value> {
   readonly subscribe: (listener: () => void) => () => void;
-  readonly snapshot: (key: string, area?: StorageScope) => string | null;
-  readonly missing: string | null;
+  readonly snapshot: (key: string) => string | null;
   readonly decode: (stored: string | null) => Value;
-  readonly write: (key: string, value: string, area?: StorageScope) => void;
+  readonly write: (key: string, value: string) => void;
 }
 
 function parsePreferenceJson(stored: string | null): unknown {
@@ -21,17 +25,12 @@ function parsePreferenceJson(stored: string | null): unknown {
 // values, and can share one subscription across a family of keys.
 function createBrowserPreferences<Value>(
   decode: (stored: string | null) => Value,
-  changes: ChangePolicy,
   scope: StorageScope = "localStorage",
-  missing: string | null = null,
 ): BrowserPreferences<Value> {
   const listeners = new Set<() => void>();
-  const fallback = new Map<string, string>();
+  const refused = new Map<string, RefusedWrite>();
 
   function subscribe(listener: () => void): () => void {
-    if (changes === "silent") {
-      return (): void => undefined;
-    }
     listeners.add(listener);
     globalThis.addEventListener("storage", listener);
     return (): void => {
@@ -40,39 +39,40 @@ function createBrowserPreferences<Value>(
     };
   }
 
-  function snapshot(key: string, area: StorageScope = scope): string | null {
+  function readStored(key: string): string | null {
     try {
-      return globalThis[area].getItem(key) ?? missing;
+      return globalThis[scope].getItem(key);
     } catch {
-      return fallback.get(key) ?? missing;
+      return null;
     }
   }
 
-  function write(key: string, value: string, area: StorageScope = scope): void {
-    if (changes === "latest") {
-      fallback.set(key, value);
+  // A refused value lasts until the page reloads, or until another tab
+  // changes the stored one.
+  function snapshot(key: string): string | null {
+    const stored = readStored(key);
+    const kept = refused.get(key);
+    if (kept?.replaces === stored) {
+      return kept.value;
     }
-    let storage: Storage | undefined;
+    refused.delete(key);
+    return stored;
+  }
+
+  function write(key: string, value: string): void {
+    refused.delete(key);
     try {
-      storage = globalThis[area];
-      storage.setItem(key, value);
+      globalThis[scope].setItem(key, value);
     } catch {
-      if (changes === "failed-write") {
-        fallback.set(key, value);
-      }
-      // Sound choices notify if storage is inaccessible, but a rejected
-      // setItem leaves their subscribers alone.
-      if (changes === "stored" && storage !== undefined) {
-        return;
-      }
+      refused.set(key, { value, replaces: readStored(key) });
     }
     for (const listener of listeners) {
       listener();
     }
   }
 
-  return { subscribe, snapshot, missing, decode, write };
+  return { subscribe, snapshot, decode, write };
 }
 
-export type { BrowserPreferences, StorageScope };
+export type { BrowserPreferences };
 export { createBrowserPreferences, parsePreferenceJson };

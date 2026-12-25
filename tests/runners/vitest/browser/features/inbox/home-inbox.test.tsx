@@ -1,12 +1,13 @@
 import { describe, expect, test, vi } from "vitest";
-import { page } from "vitest/browser";
-import { render } from "vitest-browser-react";
+import { type Locator, page } from "vitest/browser";
 import { holdAction } from "#tests/runners/vitest/browser/shared/hold-action-test-kit.ts";
+import { renderInSite } from "#tests/runners/vitest/browser/shared/render-in-site-test-kit.tsx";
 import {
   FERN,
   SKETCH,
   STREAK_GRIMOIRE,
 } from "#tests/runners/vitest/browser/shared/streak-grimoire-samples.ts";
+import { usePathname } from "#tests/runners/vitest/shared/router-test-kit.ts";
 import { savedWithHistory } from "#tests/runners/vitest/shared/saved-passage-change-test-kit.ts";
 import { named } from "#tests/shared/stable/named.ts";
 import { changeSnoozesAction } from "@/actions/features/inbox/snooze-actions.ts";
@@ -24,22 +25,31 @@ const HOME: Parameters<typeof inboxTasks>[0] = {
   snoozes: [],
 };
 const AWAKE = inboxTasks(HOME);
-const SNOOZED = inboxTasks({ ...HOME, snoozes: [ADDRESS] });
+const TWO_AWAKE = inboxTasks({ ...HOME, oneOffs: [FERN] });
+const TWO_SNOOZED = inboxTasks({
+  ...HOME,
+  oneOffs: [FERN],
+  snoozes: [ADDRESS, { grimoireId: FERN.grimoire.id, number: FERN.number }],
+});
 
-function button(name: string): ReturnType<typeof page.getByRole> {
+function button(name: string): Locator {
   return page.getByRole(...named("button", name));
 }
 
-function sketch(): ReturnType<typeof page.getByRole> {
+function checkbox(text: string): Locator {
   return page.getByRole(
-    ...named("checkbox", PASSAGES_COPY.toggle(SKETCH, false)),
+    ...named("checkbox", PASSAGES_COPY.toggle(text, false)),
   );
+}
+
+function sketch(): Locator {
+  return checkbox(SKETCH);
 }
 
 describe("the Inbox on Home", () => {
   test("snoozing a task hides it at once, and Undo ends the snooze", async () => {
     const snooze = holdAction(vi.mocked(changeSnoozesAction));
-    await render(<HomeInbox tasks={AWAKE} />);
+    await renderInSite(<HomeInbox tasks={AWAKE} />);
     await button(INBOX_COPY.snoozeTask(SKETCH)).click();
 
     await expect.element(page.getByText(INBOX_COPY.empty)).toBeVisible();
@@ -51,7 +61,7 @@ describe("the Inbox on Home", () => {
     snooze.answer({ kind: "saved" });
 
     await expect
-      .element(page.getByText(INBOX_COPY.snoozed(SKETCH)))
+      .element(page.getByText(`Snoozed “${SKETCH}” until tomorrow.`))
       .toBeVisible();
 
     await button(PASSAGES_COPY.undo).click();
@@ -63,18 +73,36 @@ describe("the Inbox on Home", () => {
     undo.answer({ kind: "saved" });
 
     await expect
-      .element(page.getByText(INBOX_COPY.unsnoozed(SKETCH)))
+      .element(page.getByText(`“${SKETCH}” is back in your Inbox.`))
       .toBeVisible();
   });
 
-  test("selecting Unsnooze all in the empty Inbox brings the tasks back", async () => {
+  test.for([
+    { row: "first", snoozed: SKETCH, next: FERN.text },
+    { row: "last", snoozed: FERN.text, next: SKETCH },
+  ])(
+    "snoozing the $row task moves the focus to the Snooze button of the other",
+    async ({ snoozed, next }) => {
+      const snooze = holdAction(vi.mocked(changeSnoozesAction));
+      await renderInSite(<HomeInbox tasks={TWO_AWAKE} />);
+      await button(INBOX_COPY.snoozeTask(snoozed)).click();
+
+      await expect.element(checkbox(snoozed)).not.toBeInTheDocument();
+      await expect.element(button(INBOX_COPY.snoozeTask(next))).toHaveFocus();
+
+      snooze.answer({ kind: "saved" });
+    },
+  );
+
+  test("selecting Unsnooze all in the empty Inbox brings the tasks back, and moves the focus to the first", async () => {
     const unsnooze = holdAction(vi.mocked(changeSnoozesAction));
-    await render(<HomeInbox tasks={SNOOZED} />);
+    await renderInSite(<HomeInbox tasks={TWO_SNOOZED} />);
 
     await expect.element(page.getByText(INBOX_COPY.empty)).toBeVisible();
 
     await button(INBOX_COPY.unsnoozeAll).click();
 
+    await expect.element(checkbox(FERN.text)).toBeVisible();
     await expect.element(sketch()).toHaveFocus();
     await expect(unsnooze.called).resolves.toStrictEqual([
       { kind: "unsnooze-all" },
@@ -86,7 +114,7 @@ describe("the Inbox on Home", () => {
   });
 
   test("an Inbox with nothing snoozed offers no Unsnooze all", async () => {
-    await render(<HomeInbox tasks={[]} />);
+    await renderInSite(<HomeInbox tasks={[]} />);
 
     await expect.element(page.getByText(INBOX_COPY.empty)).toBeVisible();
     await expect
@@ -98,7 +126,7 @@ describe("the Inbox on Home", () => {
     vi.mocked(changeSnoozesAction).mockRejectedValueOnce(
       new TypeError("Failed to fetch"),
     );
-    await render(<HomeInbox tasks={AWAKE} />);
+    await renderInSite(<HomeInbox tasks={AWAKE} />);
     await button(INBOX_COPY.snoozeTask(SKETCH)).click();
 
     await expect
@@ -107,11 +135,27 @@ describe("the Inbox on Home", () => {
     await expect.element(sketch()).toBeVisible();
   });
 
-  test("checking off a recurring task marks it done today", async () => {
+  test("a snooze that fails after the user leaves says so on the next page", async () => {
+    const snooze = holdAction(vi.mocked(changeSnoozesAction));
+    const { rerender } = await renderInSite(<HomeInbox tasks={AWAKE} />);
+    await button(INBOX_COPY.snoozeTask(SKETCH)).click();
+    await snooze.called;
+    usePathname.mockReturnValue("/timer");
+    await rerender(<main />);
+
+    snooze.answer({ kind: "problem", text: INBOX_COPY.failed });
+
+    await expect
+      .element(page.getByRole("alert"))
+      .toHaveTextContent(INBOX_COPY.failed);
+  });
+
+  test("checking off a recurring task marks it done today and moves the focus to the next checkbox", async () => {
     vi.mocked(markTaskPeriodAction).mockResolvedValueOnce({ kind: "saved" });
-    await render(<HomeInbox tasks={AWAKE} />);
+    await renderInSite(<HomeInbox tasks={TWO_AWAKE} />);
     await sketch().click();
 
+    await expect.element(checkbox(FERN.text)).toHaveFocus();
     await expect
       .element(page.getByText(PASSAGES_COPY.checkedOff))
       .toBeVisible();
@@ -122,20 +166,16 @@ describe("the Inbox on Home", () => {
     });
   });
 
-  test("checking off a one-off task takes it from the Inbox, with its Undo", async () => {
+  test("checking off a one-off task takes it from the Inbox, moves the focus to the other checkbox and offers Undo", async () => {
     const { id, passageId, grimoire, text } = FERN;
     const passage = { grimoireId: grimoire.id, passageId };
     const check = holdAction(vi.mocked(changeTaskAction));
-    await render(
-      <HomeInbox tasks={inboxTasks({ ...HOME, oneOffs: [FERN] })} />,
-    );
-    const fern = page.getByRole(
-      ...named("checkbox", PASSAGES_COPY.toggle(text, false)),
-    );
+    await renderInSite(<HomeInbox tasks={TWO_AWAKE} />);
+    const fern = checkbox(text);
     await fern.click();
 
     await expect.element(fern).not.toBeInTheDocument();
-    await expect.element(sketch()).toBeVisible();
+    await expect.element(sketch()).toHaveFocus();
     await expect(check.called).resolves.toStrictEqual([
       { ...passage, change: { kind: "check", id, checkedOff: true } },
     ]);

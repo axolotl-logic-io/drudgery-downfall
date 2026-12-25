@@ -13,9 +13,9 @@
 
 import { drizzleAdapter } from "better-auth/adapters/drizzle";
 import { createAuthEndpoint } from "better-auth/api";
-import { deleteSessionCookie } from "better-auth/cookies";
 import { type BetterAuthOptions, betterAuth } from "better-auth/minimal";
 import { magicLink } from "better-auth/plugins/magic-link";
+import { type SQL, sql } from "drizzle-orm";
 import { drizzle } from "drizzle-orm/node-postgres";
 import { z } from "zod";
 import { SIGN_IN_LINK_MINUTES } from "@/constants/features/accounts/accounts.ts";
@@ -28,13 +28,12 @@ import {
   SECONDS_PER_MINUTE,
 } from "@/constants/shared/time.ts";
 import {
-  deriveKey,
   linkOrigin,
   newToken,
 } from "@/server/features/accounts/emailed-link.ts";
 import { SESSION_COOKIE_NAME } from "@/server/features/accounts/session-cookie.ts";
 import { signInLinkEmail } from "@/server/features/accounts/sign-in-link-email.ts";
-import { hexSha256 } from "@/server/shared/crypto/hexadecimal.ts";
+import { hexHmacSha256, hexSha256 } from "@/server/shared/crypto.ts";
 import { getPool } from "@/server/shared/db/client.ts";
 import {
   accounts,
@@ -43,15 +42,21 @@ import {
   verifications,
 } from "@/server/shared/db/tables/sessions.ts";
 import { users } from "@/server/shared/db/tables/users.ts";
-import { sendEmail } from "@/server/shared/email/send-email.ts";
+import { sendEmailWithRetries } from "@/server/shared/email/send-email.ts";
 import { readSessionSecret } from "@/server/shared/env.ts";
+import { databaseErrorCase } from "@/server/shared/errors/database-errors.ts";
+import { logFailure } from "@/server/shared/errors/error-log.ts";
 
 const SESSION_DAYS = 30;
 // What Better Auth's magic-link plugin names a link's verification row by,
 // before the stored form of its token.
 const SIGN_IN_LINK_PREFIX = "magic-link:";
-// What the plugin stores as a link's value: whom it signs in.
-const SIGN_IN_LINK_VALUE = z.object({ email: z.string() });
+// The address in the value the plugin stores for a link, as an account's is
+// stored (src/server/features/accounts/email.ts), or null for a value of
+// another form.
+const LINK_EMAIL: SQL<string | null> =
+  sql`case when ${verifications.value} is json object
+  then lower(btrim(${verifications.value}::json ->> 'email')) end`;
 // Better Auth's secret is derived from SESSION_SECRET, so a deployment needs
 // no new setting, and it differs from the Zotero and rate-limit keys.
 const SECRET_PURPOSE = "better-auth secret";
@@ -62,8 +67,8 @@ const LINK_METADATA = z
   .optional();
 
 // Starts a session for an existing user and sets its cookie: for a grimoire
-// invitation's acceptance link, which the site checks itself. Fails if the
-// user no longer exists. Server code alone can call it.
+// invitation's acceptance link, which the site checks itself. Server code alone
+// can call it.
 const startSession = createAuthEndpoint(
   "/start-session",
   {
@@ -83,18 +88,17 @@ const startSession = createAuthEndpoint(
   },
 );
 
-// Ends the session that the request's cookie signs in, and deletes the
-// cookie. A cookie that Better Auth didn't sign ends nothing. Unlike Better
-// Auth's own sign-out, it reads neither the session nor the user's accounts
-// first: only providers' sign-outs and database hooks on deleted sessions
-// need them, and the site has neither. As in that one, the browser
-// loses its cookie even when the session can't be deleted. Server code alone
-// can call it.
+// Ends the session that the request's cookie signs in, and leaves the cookie
+// for the caller to delete. A cookie that Better Auth didn't sign ends nothing.
+// Unlike Better Auth's own sign-out, it reads neither the session nor the
+// user's accounts first: only providers' sign-outs and database hooks on
+// deleted sessions need them, and the site has neither. As in that one, a
+// session that can't be deleted is only logged. Server code alone can call it.
 const endSession = createAuthEndpoint(
   "/end-session",
   { method: "POST", requireHeaders: true, metadata: { SERVER_ONLY: true } },
   async (ctx) => {
-    const { adapter, authCookies, logger, secret } = ctx.context;
+    const { adapter, authCookies, secret } = ctx.context;
     const token = await ctx.getSignedCookie(
       authCookies.sessionToken.name,
       secret,
@@ -106,10 +110,14 @@ const endSession = createAuthEndpoint(
           where: [{ field: "token", value: token }],
         });
       } catch (error) {
-        logger.error("Failed to delete session from database", error);
+        logFailure(
+          "app-error",
+          databaseErrorCase(error) ?? "unknown",
+          "endSession",
+          error,
+        );
       }
     }
-    deleteSessionCookie(ctx);
     return ctx.json({ ended: true });
   },
 );
@@ -131,11 +139,11 @@ async function sendSignInLink({
   if (destination !== undefined) {
     url.searchParams.set(SIGN_IN_DESTINATION_PARAMETER, destination);
   }
-  await sendEmail(
+  await sendEmailWithRetries(
     signInLinkEmail({
       to: email,
       url: url.href,
-      idempotencyKey: `login-link/${await hexSha256(token)}`,
+      idempotencyKey: `login-link/${hexSha256(token)}`,
     }),
   );
 }
@@ -153,10 +161,9 @@ type SitePlugins = [
   },
 ];
 // The site's own columns of users, typed exactly, so a session's user has
-// them. No request can set them (input: false), and the database fills in
-// those that a new account is made without.
+// them. No request can set them (input: false).
 type UserFields = Record<
-  "role" | "accountState" | "timeZone",
+  "accountState" | "timeZone",
   { readonly type: "string"; readonly input: false }
 >;
 type AuthOptions = Omit<BetterAuthOptions, "user"> & {
@@ -164,6 +171,23 @@ type AuthOptions = Omit<BetterAuthOptions, "user"> & {
   user: { additionalFields: UserFields };
   plugins: SitePlugins;
 };
+
+// What getSession logs its failed read with, before it throws it.
+const FAILED_SESSION_READ = "INTERNAL_SERVER_ERROR";
+
+// Better Auth's own lines, in the site's log, which leaves out a query's
+// parameters, such as a session's token. sessionUser logs a failed session read.
+function logBetterAuth(
+  level: string,
+  message: string,
+  ...details: readonly unknown[]
+): void {
+  if (message === FAILED_SESSION_READ) {
+    return;
+  }
+  const cause = details.find((detail) => detail instanceof Error);
+  logFailure("app-error", level, "Better Auth", new Error(message, { cause }));
+}
 
 // The options read their settings and the database when Better Auth is made,
 // on first use, never at import, so builds need neither. makeAuth adds the
@@ -184,13 +208,13 @@ const OPTIONS: Omit<AuthOptions, "secret" | "baseURL"> = {
     const db = drizzle({ client: getPool(), schema });
     return drizzleAdapter(db, { provider: "pg", schema });
   },
+  logger: { log: logBetterAuth },
   telemetry: { enabled: false },
   // The site's own limits (src/server/features/accounts/rate-limits.ts)
   // count requests before any endpoint runs.
   rateLimit: { enabled: false },
   user: {
     additionalFields: {
-      role: { type: "string", input: false },
       accountState: { type: "string", input: false },
       timeZone: { type: "string", input: false },
     },
@@ -203,20 +227,6 @@ const OPTIONS: Omit<AuthOptions, "secret" | "baseURL"> = {
   // a link deletes a limited number instead
   // (src/server/features/accounts/rate-limits.ts).
   verification: { disableCleanup: true },
-  // Verifying a link to an address with no account makes one, which asks
-  // for no name: it stays invited until continuing completes its sign-up.
-  databaseHooks: {
-    user: {
-      create: {
-        before: (
-          user: Record<string, unknown>,
-        ): Promise<{ data: Record<string, unknown> }> =>
-          Promise.resolve({
-            data: { ...user, name: undefined, accountState: "invited" },
-          }),
-      },
-    },
-  },
   advanced: {
     database: { generateId: "uuid", joins: true },
     useSecureCookies: false,
@@ -230,8 +240,14 @@ const OPTIONS: Omit<AuthOptions, "secret" | "baseURL"> = {
   plugins: [
     magicLink({
       expiresIn: SIGN_IN_LINK_MINUTES * SECONDS_PER_MINUTE,
+      // The site makes the account, with its name, before it uses the link
+      // (src/server/features/accounts/sign-in-writes.ts).
+      disableSignUp: true,
       generateToken: newToken,
-      storeToken: { type: "custom-hasher", hash: hexSha256 },
+      storeToken: {
+        type: "custom-hasher",
+        hash: (token: string) => Promise.resolve(hexSha256(token)),
+      },
       sendMagicLink: sendSignInLink,
     }),
     { id: "site-sessions", endpoints: { startSession, endSession } },
@@ -240,47 +256,37 @@ const OPTIONS: Omit<AuthOptions, "secret" | "baseURL"> = {
 
 type Auth = ReturnType<typeof betterAuth<AuthOptions>>;
 
-let instance: Promise<Auth> | undefined;
+let instance: Auth | undefined;
 
 // The key Better Auth signs session cookies with.
-function authSecret(): Promise<string> {
-  return deriveKey(readSessionSecret(), SECRET_PURPOSE);
+function authSecret(): string {
+  return hexHmacSha256(readSessionSecret(), SECRET_PURPOSE);
 }
 
-async function makeAuth(): Promise<Auth> {
-  const secret = await authSecret();
-  return betterAuth<AuthOptions>({ ...OPTIONS, secret, baseURL: linkOrigin() });
+function makeAuth(): Auth {
+  return betterAuth<AuthOptions>({
+    ...OPTIONS,
+    secret: authSecret(),
+    baseURL: linkOrigin(),
+  });
 }
 
 // The site's Better Auth instance, made on first use. A failure to make it
 // is not kept, so the next use tries again.
-function auth(): Promise<Auth> {
-  instance ??= makeAuth().catch((error: unknown) => {
-    instance = undefined;
-    throw error;
-  });
+function auth(): Auth {
+  instance ??= makeAuth();
   return instance;
 }
 
 // The verifications row identifier of the link that holds token.
-async function signInLinkIdentifier(token: string): Promise<string> {
-  return `${SIGN_IN_LINK_PREFIX}${await hexSha256(token)}`;
-}
-
-// The address a sign-in link's stored value signs in, or undefined for a
-// value of another form.
-function signInLinkAddress(value: string): string | undefined {
-  try {
-    return SIGN_IN_LINK_VALUE.safeParse(JSON.parse(value)).data?.email;
-  } catch {
-    return undefined;
-  }
+function signInLinkIdentifier(token: string): string {
+  return `${SIGN_IN_LINK_PREFIX}${hexSha256(token)}`;
 }
 
 export {
   auth,
   authSecret,
+  LINK_EMAIL,
   SIGN_IN_LINK_PREFIX,
-  signInLinkAddress,
   signInLinkIdentifier,
 };

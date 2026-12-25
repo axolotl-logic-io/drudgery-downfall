@@ -13,14 +13,12 @@ const SHARED_PEOPLE: GrimoirePeople = {
     {
       id: MEMBER_ID,
       displayName: "Grace Hopper",
-      joinedAt: new Date("2026-03-10T10:00:00Z"),
     },
   ],
   invited: [
     {
       id: INVITED_ID,
       displayName: "mary@example.com",
-      invitedAt: new Date("2026-04-09T15:30:00Z"),
     },
   ],
 };

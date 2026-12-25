@@ -43,7 +43,7 @@ function SignOutButtons(): JSX.Element {
       </form>
       {here.state !== undefined && <Alert>{here.state}</Alert>}
       <FolioDivider />
-      <p className="text-muted">{ACCOUNT_COPY.signOutEverywhereDescription}</p>
+      <p className="text-muted">{ACCOUNT_COPY.signOutEverywhereHint}</p>
       <form {...everywhere.form} ref={everywhereFormRef}>
         <noscript>
           <Button type="submit" tone="danger">

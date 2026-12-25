@@ -28,7 +28,7 @@ import {
   focusStarted,
   isHandledByNext,
 } from "@/components/features/passages/arrival-note.ts";
-import { STARTING_CONTEXT_MAX } from "@/constants/features/grimoires/grimoires.ts";
+import { MOTIVATION_MAX } from "@/constants/features/grimoires/grimoires.ts";
 import {
   GRIMOIRES_COPY,
   NEW_GRIMOIRE_COPY,
@@ -69,9 +69,6 @@ function NewGrimoire(): JSX.Element {
   const [problem, setProblem] = useState<StartGrimoireProblem | undefined>();
   const submissionRef = useRef<string | undefined>(undefined);
   function changeOpen(shouldOpen: boolean): void {
-    if (shouldOpen && starting) {
-      return;
-    }
     submissionRef.current = undefined;
     setEntered(NOTHING_ENTERED);
     setProblem(undefined);
@@ -124,7 +121,6 @@ function NewGrimoire(): JSX.Element {
       trigger={
         <Button
           busy={starting}
-          aria-disabled={starting}
           className="shrink-0"
           size="sm"
           variant="secondary"
@@ -147,7 +143,7 @@ function NewGrimoire(): JSX.Element {
           error={problem?.field === "motivation" ? problem.text : undefined}
           label={GRIMOIRES_COPY.motivationLabel}
           hint={GRIMOIRES_COPY.motivationHint}
-          maxLength={STARTING_CONTEXT_MAX}
+          maxLength={MOTIVATION_MAX}
           name="motivation"
           rows={3}
         />

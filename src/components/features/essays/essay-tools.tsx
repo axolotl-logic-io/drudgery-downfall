@@ -36,7 +36,7 @@ function EssayTools({
             wordGoal={wordGoal}
             words={count}
             paragraphs={paragraphCount}
-            stacked={true}
+            className="grid-cols-1"
           />
         </section>
       )}

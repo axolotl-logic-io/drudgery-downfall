@@ -61,6 +61,7 @@ describe("a passage that changes kind", () => {
         createdAt: task.createdAt,
         taskNumber: null,
         checkedOff: false,
+        recurringSince: null,
       },
     ]);
     await expect(
@@ -100,7 +101,7 @@ describe("a passage that changes kind", () => {
       ),
     ).resolves.toMatchObject([
       { value: { kind: "saved" } },
-      { value: settings },
+      { value: { kind: "saved", passage: settings } },
     ]);
 
     await expect(tasksOf(tasks)).resolves.toMatchObject([
@@ -123,7 +124,7 @@ describe("a passage that changes kind", () => {
         { name: "Draft", type: "task" },
         { passageId: essay.id },
       ),
-    ).resolves.toBe("missing");
+    ).resolves.toStrictEqual({ kind: "missing" });
     await expect(
       savePassage(
         owner.id,
@@ -131,7 +132,7 @@ describe("a passage that changes kind", () => {
         { name: passage.name, type: "essay" },
         { passageId: passage.id },
       ),
-    ).resolves.toBe("missing");
+    ).resolves.toStrictEqual({ kind: "missing" });
     // A name that is taken is the problem to show first.
     await expect(
       savePassage(

@@ -1,7 +1,6 @@
-// Why a value is not a name once trimmed: it holds a line break, it is
-// longer than USER_NAME_MAX, or it holds a brace. A name with more
-// than one problem gets the first in this order.
-type UserNameProblem = "multi-line" | "too-long" | "braces";
+// Why a value is not a name once trimmed: it holds a line break, or it is
+// longer than USER_NAME_MAX. A name with both problems gets the first.
+type UserNameProblem = "multi-line" | "too-long";
 
 // What checkUserName found: a name, no name (the user cleared it), or why the
 // value isn't one.

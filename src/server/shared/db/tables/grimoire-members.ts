@@ -49,7 +49,7 @@ const grimoireMembers = pgTable(
 // token whose SHA-256 is token_hash; it works until link_expires_at. A fresh
 // invitation replaces the token, and signing out everywhere clears it, leaving
 // the invitation pending without a working link. The inviter is kept for the
-// invitee to see, and cleared if their account goes.
+// invitee to see.
 const grimoireInvitations = pgTable(
   "grimoire_invitations",
   {

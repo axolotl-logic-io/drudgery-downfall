@@ -23,27 +23,33 @@ const meta = preview.meta({
   component: CircleProgress,
   decorators: [barFrame],
   args: {
-    experience: experienceOf({
-      ...NO_EVENTS,
-      adding: ADDING_PARTIAL,
-      "checking-off": CHECKING_OFF_PARTIAL,
-      writing: WRITING_PARTIAL,
-    }),
+    experience: experienceOf(
+      {
+        ...NO_EVENTS,
+        adding: ADDING_PARTIAL,
+        "checking-off": CHECKING_OFF_PARTIAL,
+        writing: WRITING_PARTIAL,
+      },
+      0,
+    ),
   },
 });
 
 export const Partial = meta.story({});
 
 export const NewUser = meta.story({
-  args: { experience: experienceOf(NO_EVENTS) },
+  args: { experience: experienceOf(NO_EVENTS, 0) },
 });
 
 // Circle 10 starts at 225 experience, so the bar is empty at its start.
 export const AtCircleStart = meta.story({
   args: {
-    experience: experienceOf({
-      ...NO_EVENTS,
-      "checking-off": CHECKING_OFF_AT_CIRCLE_TEN,
-    }),
+    experience: experienceOf(
+      {
+        ...NO_EVENTS,
+        "checking-off": CHECKING_OFF_AT_CIRCLE_TEN,
+      },
+      0,
+    ),
   },
 });

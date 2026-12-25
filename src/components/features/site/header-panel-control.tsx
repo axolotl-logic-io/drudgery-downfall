@@ -12,7 +12,7 @@ import {
 import { HeaderPanelContext } from "@/components/features/site/header-panel-context.ts";
 
 // The header and content route slots share their portal target here.
-function HeaderPanel({
+function HeaderPanelProvider({
   children,
 }: {
   readonly children: ReactNode;
@@ -57,4 +57,4 @@ function HeaderPanelControl({
   return <div className={className} ref={register} />;
 }
 
-export { HeaderPanel, HeaderPanelControl };
+export { HeaderPanelControl, HeaderPanelProvider };

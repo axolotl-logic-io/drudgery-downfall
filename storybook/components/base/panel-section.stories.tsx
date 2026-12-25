@@ -22,14 +22,12 @@ export const Sections = meta.story({
         </a>
       </PanelRows>
       <PanelRule />
-      <fieldset>
-        <PanelLabel as="legend">Account</PanelLabel>
-        <PanelRows>
-          <a className="block min-h-target px-3 py-2" href="/settings">
-            Settings
-          </a>
-        </PanelRows>
-      </fieldset>
+      <PanelLabel>Account</PanelLabel>
+      <PanelRows>
+        <a className="block min-h-target px-3 py-2" href="/settings">
+          Settings
+        </a>
+      </PanelRows>
     </div>
   ),
 });

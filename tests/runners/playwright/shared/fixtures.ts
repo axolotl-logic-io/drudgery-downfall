@@ -5,6 +5,7 @@ import {
   test as base,
   expect,
   type LaunchOptions,
+  type Page,
   type TestInfo,
   type WorkerInfo,
 } from "@playwright/test";
@@ -44,6 +45,11 @@ type DeviceOptions = Omit<BrowserContextOptions, "extraHTTPHeaders">;
 // Opens another browser.
 type NewDevice = (options?: DeviceOptions) => Promise<BrowserContext>;
 
+// Holds matching requests, and answers how to release them.
+type HoldRequests = (
+  match: Parameters<Page["route"]>[0],
+) => Promise<() => void>;
+
 interface Fixtures {
   // The test's account, which logIn signs in as.
   readonly account: User;
@@ -57,6 +63,7 @@ interface Fixtures {
   readonly newAddress: string;
   // Opens another browser, with its own client address.
   readonly newDevice: NewDevice;
+  readonly holdRequests: HoldRequests;
 }
 
 interface AutoFixtures {
@@ -74,7 +81,8 @@ interface WorkerFixtures {
 
 const HEXADECIMAL = 16;
 
-// Each worker allocates addresses from IPv6's documentation range.
+// Each worker allocates addresses from IPv6's documentation range. A client
+// is counted by the first half of its address, so each address has its own.
 async function useClientAddresses(
   { database: _database }: { database: Database },
   use: (nextClientAddress: () => string) => Promise<void>,
@@ -84,7 +92,7 @@ async function useClientAddresses(
   let addresses = 0;
   await use(() => {
     addresses += 1;
-    return `2001:db8:${worker}::${addresses.toString(HEXADECIMAL)}`;
+    return `2001:db8:${worker}:${addresses.toString(HEXADECIMAL)}::1`;
   });
 }
 
@@ -210,6 +218,32 @@ async function useNewDevice(
   ).toStrictEqual([]);
 }
 
+// Pause matching requests before they reach the server. Releasing a hold
+// lets every request through. Teardown releases outstanding holds and drains
+// the handlers even when a test fails before reaching the release.
+async function useRequestHolds(
+  { page }: { page: Page },
+  use: (holdRequests: HoldRequests) => Promise<void>,
+): Promise<void> {
+  const releases: (() => void)[] = [];
+  try {
+    await use(async (match): Promise<() => void> => {
+      const released = Promise.withResolvers<void>();
+      releases.push(released.resolve);
+      await page.route(match, async (route) => {
+        await released.promise;
+        await route.fallback();
+      });
+      return released.resolve;
+    });
+  } finally {
+    for (const release of releases) {
+      release();
+    }
+    await page.unrouteAll({ behavior: "wait" });
+  }
+}
+
 // Records the errors of every page of the test's browser, and fails the
 // test if there were any.
 async function usePageProblems(
@@ -235,23 +269,13 @@ async function usePhoneWidth(
 
 // The server publishes its certificate before Playwright starts its workers.
 async function useBrowserLaunchOptions(
-  {
-    browserName,
-    launchOptions,
-  }: { browserName: string; launchOptions: LaunchOptions },
+  { launchOptions }: { launchOptions: LaunchOptions },
   use: (options: LaunchOptions) => Promise<void>,
 ): Promise<void> {
-  if (browserName === "chromium") {
-    await use({
-      ...launchOptions,
-      args: [
-        ...(launchOptions.args ?? []),
-        await chromiumCertificateArgument(),
-      ],
-    });
-    return;
-  }
-  await use(launchOptions);
+  await use({
+    ...launchOptions,
+    args: [...(launchOptions.args ?? []), await chromiumCertificateArgument()],
+  });
 }
 
 const test = base.extend<Fixtures & AutoFixtures, WorkerFixtures>({
@@ -263,6 +287,7 @@ const test = base.extend<Fixtures & AutoFixtures, WorkerFixtures>({
   clientAddress: useClientAddress,
   newAddress: useNewAddress,
   newDevice: useNewDevice,
+  holdRequests: useRequestHolds,
   context: useUniqueClientAddress,
   account: useAccount,
   testData: useTestData,

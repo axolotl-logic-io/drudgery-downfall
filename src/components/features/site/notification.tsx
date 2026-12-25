@@ -86,10 +86,13 @@ function NotificationProvider({
       const opener = document.activeElement;
       const origin = targetsRef.current.at(-1);
       setVisit((current) => {
-        if (current.id !== id) {
+        const isEmpty =
+          message === undefined || message === null || message === "";
+        // After the address changes, only a new problem still shows.
+        if (current.id !== id && (isEmpty || options?.error !== true)) {
           return current;
         }
-        if (message === undefined || message === null || message === "") {
+        if (isEmpty) {
           if (current.entry?.owner === owner) {
             return { id, location: current.location };
           }

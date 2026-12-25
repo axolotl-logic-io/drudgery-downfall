@@ -18,6 +18,8 @@ const OPENING_MARKS = /^[\s"'“‘«([]+/u;
 const LEADING_ARTICLE = /^(?:the|an|a)\s+/iu;
 // The highest Unicode code point.
 const HIGHEST_CODE_POINT = 0x10_ff_ff;
+// Half of a character, which stands for nothing alone.
+const LONE_SURROGATE = /^\p{Surrogate}$/u;
 
 const NAMED_ENTITIES: Readonly<Record<string, string>> = {
   amp: "&",
@@ -50,10 +52,11 @@ function decoded(text: string): string {
     } else {
       return NAMED_ENTITIES[lower] ?? whole;
     }
-    if (code > HIGHEST_CODE_POINT) {
+    if (code === 0 || code > HIGHEST_CODE_POINT) {
       return whole;
     }
-    return String.fromCodePoint(code);
+    const character = String.fromCodePoint(code);
+    return LONE_SURROGATE.test(character) ? whole : character;
   });
 }
 

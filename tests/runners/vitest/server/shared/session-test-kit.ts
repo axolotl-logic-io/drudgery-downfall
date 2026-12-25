@@ -102,11 +102,7 @@ function sessionCookies(): Promise<TestCookieStore> {
 
 // Signs user in, with a new session like the one signing in starts.
 async function signIn(user: User): Promise<void> {
-  const cookie = await newSessionCookie(user.id);
-  if (cookie === undefined) {
-    throw new Error("Signing in needs a saved user");
-  }
-  testSession().set(cookie);
+  testSession().set(await newSessionCookie(user.id));
 }
 
 // Gives the test a session of user's that expired long ago, in a cookie

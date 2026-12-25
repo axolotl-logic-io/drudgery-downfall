@@ -32,9 +32,11 @@ jobs:
       - uses: jdx/mise-action@3277a0f272901982804abc53abd93520db809be4 # v5.4.0
         env:
           MISE_GITHUB_TOKEN: ${{ github.token }}
-      - name: Audit the lockfile
+      - name: Audit the lockfile and read the published advisories
         id: audit
         timeout-minutes: 3
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: bash .github/scripts/dependency-audit.sh scan
       - name: Upload the audit report
         if: always() && steps.audit.outcome != 'skipped'

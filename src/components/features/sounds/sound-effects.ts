@@ -117,11 +117,10 @@ const SOUND_PREFERENCES = createBrowserPreferences(
   (stored): SoundChoices =>
     STORED_CHOICES.safeParse(parsePreferenceJson(stored)).data ??
     DEFAULT_SOUND_CHOICES,
-  "stored",
 );
 
-// Switches kind on or off for this browser. An unknown kind, or a browser
-// that refuses to keep the choice, changes nothing.
+// Switches kind on or off for this browser. A choice that the browser refuses
+// to store lasts until the page reloads. An unknown kind changes nothing.
 function chooseSound(kind: string, isOn: boolean): void {
   if (!SOUND_KIND.safeParse(kind).success) {
     return;
@@ -140,6 +139,21 @@ function chooseSound(kind: string, isOn: boolean): void {
 function stayQuiet(): void {
   // The browser refused, as before the user has acted on the page, or the
   // file failed to load. The page shows what the sound would have said.
+}
+
+// Whether the browser lets this tab play sounds now. A browser that refuses
+// does so before it looks for a file, so the audio needs none. pause() ends
+// the play of a browser that allows it.
+async function canPlaySounds(): Promise<boolean> {
+  const audio = new Audio();
+  const play = audio.play();
+  audio.pause();
+  try {
+    await play;
+  } catch (error) {
+    return !(error instanceof DOMException && error.name === "NotAllowedError");
+  }
+  return true;
 }
 
 // Plays effect if its kind is on. Nothing plays for undefined.
@@ -165,6 +179,7 @@ function playSound(effect: SoundEffect | undefined): void {
 }
 
 export {
+  canPlaySounds,
   chooseSound,
   experienceSound,
   playSound,

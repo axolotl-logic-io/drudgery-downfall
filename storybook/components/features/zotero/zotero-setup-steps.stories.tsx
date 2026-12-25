@@ -1,7 +1,7 @@
-import type { StoryContext } from "@storybook/nextjs-vite";
 import type { ComponentType, JSX } from "react";
 import { screen } from "storybook/test";
 import preview from "#.storybook/preview.tsx";
+import type { PlayContext } from "#storybook/shared/play-open.ts";
 import { FieldHint } from "@/components/base/field-hint.tsx";
 import {
   CheckmarksTitle,
@@ -42,12 +42,9 @@ export const Connected = meta.story({
 
 export const ConfirmDisconnect = meta.story({
   render: () => <ConnectedStep username={USERNAME} />,
-  play: async ({
-    canvas,
-    userEvent,
-  }: Pick<StoryContext, "canvas" | "userEvent">): Promise<void> => {
+  play: async ({ canvas, userEvent }: PlayContext): Promise<void> => {
     await userEvent.click(
-      canvas.getByRole("button", { name: COPY.steps.changeName }),
+      canvas.getByRole("button", { name: COPY.steps.disconnect }),
     );
     await screen.findByRole("alertdialog");
   },

@@ -78,8 +78,9 @@ export default async function SignInLinkPage({
         <ContinueForm
           token={token}
           destination={undefined}
-          signup={invitation.needsName}
-          timeZones={timeZoneChoices()}
+          signup={
+            invitation.needsName ? { timeZones: timeZoneChoices() } : undefined
+          }
         />
       </SignInPanel>
     );
@@ -103,8 +104,7 @@ export default async function SignInLinkPage({
     );
   }
   let intro: string = LINK_PAGE_COPY.intro;
-  const signup = link.needsName;
-  if (signup) {
+  if (link.needsName) {
     intro = LINK_PAGE_COPY.signupIntro;
   }
   return (
@@ -112,8 +112,7 @@ export default async function SignInLinkPage({
       <ContinueForm
         token={token}
         destination={destination}
-        signup={signup}
-        timeZones={timeZoneChoices()}
+        signup={link.needsName ? { timeZones: timeZoneChoices() } : undefined}
       />
     </SignInPanel>
   );

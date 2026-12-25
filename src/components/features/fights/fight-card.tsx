@@ -2,11 +2,12 @@
 
 import Link from "next/link";
 import { type JSX, type ReactNode, useId } from "react";
+import { Button } from "@/components/base/button.tsx";
 import { buttonAppearance } from "@/components/base/button-appearance.ts";
 import { HeldRoom } from "@/components/base/held-room.tsx";
 import { Icon } from "@/components/base/icon.tsx";
 import { mergeClasses } from "@/components/base/merge-classes.ts";
-import { FightBlockers } from "@/components/features/fights/fight-blockers.tsx";
+import { TextLink } from "@/components/base/typography.tsx";
 import {
   FIGHT_HEADING_CLASSES,
   FIGHT_LABEL_CLASSES,
@@ -19,7 +20,9 @@ import {
 } from "@/components/features/fights/fight-stats.tsx";
 import type { FightView } from "@/components/features/fights/fight-view.ts";
 import { HealthChange } from "@/components/features/fights/health-change.tsx";
+import { STREAKS_ID } from "@/components/features/streaks/streaks-id.ts";
 import { BADLANDS_PATH } from "@/constants/shared/routes.ts";
+import { EXPERIENCE_COPY } from "@/copy/features/experience/experience.ts";
 import { FIGHTS_COPY } from "@/copy/features/fights/fights.ts";
 import type { FightInProgress } from "@/domain/features/fights/fight.ts";
 import type { FightResult } from "@/domain/features/health/health.ts";
@@ -41,12 +44,12 @@ function ResultEffects({
       className="flex flex-wrap gap-x-3 text-sm area-fight-progress"
     >
       {experience > 0 && (
-        <HealthChange as="li" kind="experience">
-          {FIGHTS_COPY.experienceGained(experience)}
+        <HealthChange kind="experience">
+          {EXPERIENCE_COPY.worth(experience)}
         </HealthChange>
       )}
       {health < 0 && (
-        <HealthChange as="li" kind="damage">
+        <HealthChange kind="damage">
           {FIGHTS_COPY.healthLost(-health)}
         </HealthChange>
       )}
@@ -79,7 +82,7 @@ function FightProgress({
 }): JSX.Element {
   return (
     <>
-      <div className="area-fight-progress in-data-[stat-sheet=true]:mt-2">
+      <div className="mt-2 area-fight-progress">
         <FightHitPoints
           hitPointsLeft={fight.hitPointsLeft}
           monster={fight.monster}
@@ -90,57 +93,66 @@ function FightProgress({
   );
 }
 
+type CardState = "fight" | "result" | "empty";
+
+const CARD_CLASSES: Readonly<
+  Record<
+    CardState,
+    {
+      readonly surface?: string;
+      readonly layout?: string;
+      readonly details: string;
+      readonly summary?: string;
+    }
+  >
+> = {
+  fight: {
+    surface: "overflow-hidden",
+    layout: "grid grid-cols-row-leading",
+    details: "min-w-0 p-3.5",
+    summary: "grid grid-fight-sheet items-center gap-x-3",
+  },
+  result: {
+    details: "min-w-0 py-2",
+    summary:
+      "group/fight mb-2.5 grid grid-fight-summary items-center gap-x-3 gap-y-1.5 @max-fight-summary:grid-fight-narrow",
+  },
+  empty: { details: "min-w-0" },
+};
+
 function FightCardLayout({
   headingId,
-  showStatSheet,
+  state,
   outcome,
-  active,
   figure,
   identity,
   children,
 }: {
   readonly headingId: string;
-  readonly showStatSheet: boolean;
+  readonly state: CardState;
   readonly outcome: FightResult["outcome"] | undefined;
-  readonly active: boolean;
-  readonly figure: JSX.Element;
+  readonly figure: ReactNode;
   readonly identity: JSX.Element;
   readonly children: ReactNode;
 }): JSX.Element {
-  let Surface: "div" | "section" = "div";
-  let labelledBy: string | undefined;
-  let layout = "";
-  let details = "min-w-0 has-[>[data-outcome]]:py-2";
-  let summary =
-    "group/fight data-[active=true]:mb-2.5 data-[active=true]:grid data-[active=true]:grid-fight-summary data-[active=true]:items-center data-[active=true]:gap-x-3 data-[active=true]:gap-y-1.5 @max-fight-summary:data-[active=true]:grid-fight-narrow";
-  if (showStatSheet) {
-    layout = "grid grid-cols-row-leading";
-    details = "min-w-0 p-3.5 has-[>[data-outcome]]:py-2";
-    summary = "group/fight grid grid-fight-sheet items-center gap-x-3";
-  }
-  if (active) {
-    Surface = "section";
-    labelledBy = headingId;
+  const { surface, layout, details, summary } = CARD_CLASSES[state];
+  let Surface: "div" | "section" = "section";
+  let labelledBy: string | undefined = headingId;
+  if (state === "empty") {
+    Surface = "div";
+    labelledBy = undefined;
   }
   return (
     <Surface
       aria-labelledby={labelledBy}
-      className={mergeClasses(
-        "@container min-w-0",
-        showStatSheet && "overflow-hidden",
-      )}
-      data-stat-sheet={showStatSheet}
+      className={mergeClasses("@container min-w-0", surface)}
     >
       <HeldRoom>
         <div className={layout}>
-          {showStatSheet === true && figure}
+          {state === "fight" && figure}
           <div className={details}>
-            <div
-              className={summary}
-              data-active={active}
-              data-outcome={outcome}
-            >
-              {!showStatSheet && figure}
+            <div className={summary} data-outcome={outcome}>
+              {state === "result" && figure}
               {identity}
             </div>
             {children}
@@ -152,39 +164,42 @@ function FightCardLayout({
 }
 
 interface FightCardProps {
-  readonly view: Pick<FightView, "fight" | "result" | "blockers">;
+  readonly view: Pick<FightView, "fight" | "result" | "needsHealing">;
 }
 
 function FightCardContents({
-  view: { fight, result, blockers },
+  view: { fight, result, needsHealing },
 }: FightCardProps): JSX.Element {
   const headingId = useId();
   const { busy, flee, headingRef } = useFlee(fight);
+  let state: CardState = "empty";
   let shown: FightResult | undefined;
   let label: string = FIGHTS_COPY.heading;
   let headingClass: string = FIGHT_HEADING_CLASSES;
-  if (fight === undefined) {
+  let figure: ReactNode;
+  if (fight !== undefined) {
+    state = "fight";
+    figure = (
+      <FightPortrait monster={fight.monster} variant="sheet">
+        <Button attached={true} busy={busy} onClick={flee} variant="secondary">
+          {FIGHTS_COPY.flee}
+        </Button>
+      </FightPortrait>
+    );
+  } else if (result !== undefined) {
+    state = "result";
     shown = result;
     label = FIGHTS_COPY.resultHeading;
     headingClass = MONSTER_NAME_CLASSES;
+    figure = <FightPortrait monster={result.monster} variant="result" />;
   }
   const monster = fight?.monster ?? shown?.monster;
   return (
     <FightCardLayout
       headingId={headingId}
-      showStatSheet={fight !== undefined}
+      state={state}
       outcome={shown?.outcome}
-      active={monster !== undefined}
-      figure={
-        <FightPortrait
-          monster={monster}
-          showStatSheet={fight !== undefined}
-          result={shown !== undefined}
-          canFlee={fight !== undefined}
-          busy={busy}
-          onFlee={flee}
-        />
-      }
+      figure={figure}
       identity={
         <>
           <div className="area-fight-identity">
@@ -198,7 +213,7 @@ function FightCardContents({
                 >
                   {FIGHTS_COPY.heading}
                 </h4>
-                {blockers.length === 0 && (
+                {!needsHealing && (
                   <p className="mt-1 mb-2.5 text-sm text-muted">
                     {FIGHTS_COPY.noMonster}
                   </p>
@@ -224,10 +239,18 @@ function FightCardContents({
         </>
       }
     >
-      {fight === undefined && blockers.length > 0 && (
-        <FightBlockers blockers={blockers} className="mb-2.5" />
+      {needsHealing === true && (
+        <p className="mb-2.5 text-sm wrap-anywhere">
+          {FIGHTS_COPY.noHealth}{" "}
+          <TextLink
+            className="pointer-coarse:inline-flex pointer-coarse:min-h-target pointer-coarse:max-w-full pointer-coarse:min-w-target pointer-coarse:items-center pointer-coarse:wrap-anywhere"
+            href={`/#${STREAKS_ID}`}
+          >
+            {FIGHTS_COPY.healAction}
+          </TextLink>
+        </p>
       )}
-      {fight === undefined && blockers.length === 0 && (
+      {fight === undefined && !needsHealing && (
         <Link
           href={BADLANDS_PATH}
           {...buttonAppearance({

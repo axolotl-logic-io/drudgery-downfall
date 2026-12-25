@@ -61,7 +61,7 @@ describe("a timer's phase", () => {
       remainingMs: WORK * MS_PER_MINUTE,
       elapsedFraction: 0,
     });
-    expect(at(CYCLE * BREAK)).toMatchObject({
+    expect(at(10 * CYCLE)).toMatchObject({
       kind: "work",
       elapsedFraction: 0,
     });
@@ -79,28 +79,24 @@ describe("a timer's phase", () => {
     });
   });
 
-  test("of the global timer is aligned to the epoch for its durations", () => {
-    const global = { workMinutes: 25, breakMinutes: 15, startMs: 0 } as const;
-    const globalCycle = global.workMinutes + global.breakMinutes;
+  test("of a timer that starts at the epoch is aligned to it", () => {
+    const epoch = { workMinutes: 25, breakMinutes: 15, startMs: 0 } as const;
+    const epochCycle = epoch.workMinutes + epoch.breakMinutes;
 
-    expect(at(global.workMinutes + PARTWAY, global)).toMatchObject({
+    expect(at(epoch.workMinutes + PARTWAY, epoch)).toMatchObject({
       kind: "break",
-      remainingMs: (global.breakMinutes - PARTWAY) * MS_PER_MINUTE,
+      remainingMs: (epoch.breakMinutes - PARTWAY) * MS_PER_MINUTE,
     });
-    expect(
-      at(globalCycle + global.workMinutes + PARTWAY, global),
-    ).toMatchObject({
+    expect(at(epochCycle + epoch.workMinutes + PARTWAY, epoch)).toMatchObject({
       kind: "break",
-      startMs: (globalCycle + global.workMinutes) * MS_PER_MINUTE,
-      remainingMs: (global.breakMinutes - PARTWAY) * MS_PER_MINUTE,
+      startMs: (epochCycle + epoch.workMinutes) * MS_PER_MINUTE,
+      remainingMs: (epoch.breakMinutes - PARTWAY) * MS_PER_MINUTE,
     });
   });
 
-  test("counts a start a little ahead of the clock as now, and one further ahead as not started", () => {
+  test("counts a start ahead of the clock as now, however far", () => {
     expect(timerPhaseAt(FIFTY_TEN, T - HALF_MINUTE_MS)).toStrictEqual(at(0));
-    expect(timerPhaseAt(FIFTY_TEN, T - 2 * MS_PER_MINUTE)).toStrictEqual({
-      kind: "not-started",
-    });
+    expect(timerPhaseAt(FIFTY_TEN, T - 2 * MS_PER_MINUTE)).toStrictEqual(at(0));
   });
 
   test("next shows a new second when its remaining time crosses one", () => {

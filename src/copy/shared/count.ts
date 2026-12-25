@@ -6,15 +6,16 @@ function formatCount(count: number): string {
   return COUNT.format(count);
 }
 
+function unitFor(count: number, singular: string, plural: string): string {
+  return count === 1 ? singular : plural;
+}
+
 function formatQuantity(
   count: number,
   singular: string,
   plural: string,
 ): string {
-  if (count === 1) {
-    return `1 ${singular}`;
-  }
-  return `${formatCount(count)} ${plural}`;
+  return `${formatCount(count)} ${unitFor(count, singular, plural)}`;
 }
 
 // What a field says about the longest text it takes.
@@ -28,4 +29,4 @@ function formatAmount(amount: number): string {
   return AMOUNT.format(amount);
 }
 
-export { characterLimit, formatAmount, formatCount, formatQuantity };
+export { characterLimit, formatAmount, formatCount, formatQuantity, unitFor };

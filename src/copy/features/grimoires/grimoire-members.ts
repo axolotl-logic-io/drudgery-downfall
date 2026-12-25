@@ -20,7 +20,7 @@ const GRIMOIRE_MEMBERS_COPY = {
   people: "People",
   peopleCount: (count: number): string =>
     formatQuantity(count, "person", "people"),
-  passageLabel: "People in this grimoire",
+  peopleLabel: "People in this grimoire",
   owner: "Owner",
   member: "Member",
   invalidEmail: "Enter an email address.",
@@ -32,7 +32,7 @@ const GRIMOIRE_MEMBERS_COPY = {
   invited: "Invited, not accepted yet",
   you: (name: string): string => `${name} (you)`,
   intro:
-    "Everyone here shares this grimoire’s passages. Members can do everything the owner can, except remove the owner.",
+    "Everyone here shares this grimoire’s passages. Members can do everything the owner can, except create, sync or remove Zotero Lists, or change their settings. No one can remove the owner.",
   inviteLabel: "Invite someone",
   emailLabel: EMAIL_LABEL,
   emailHint:
@@ -44,7 +44,10 @@ const GRIMOIRE_MEMBERS_COPY = {
   inGrimoire: (email: string): string =>
     `${email} is already in this grimoire.`,
   limited: `You can send up to ${formatCount(INVITATIONS_PER_HOUR)} invitations an hour, and you’ve reached that. Try again in an hour.`,
-  removed: "Grimoire access updated.",
+  removed: {
+    member: (name: string): string => `Removed ${name} from this grimoire.`,
+    invitation: (name: string): string => `Withdrew ${name}’s invitation.`,
+  },
   remove: "Remove",
   removeLabel: (name: string): string => `Remove ${name} from this grimoire`,
   removeTitle: (name: string): string => `Remove ${name} from this grimoire?`,
@@ -56,10 +59,10 @@ const GRIMOIRE_MEMBERS_COPY = {
   leaveTitle: "Leave this grimoire?",
   leaveConfirm:
     "You’ll lose access to it. What you wrote stays. Someone in the grimoire can invite you again.",
-  leaveConfirmButton: "Leave grimoire",
   // The way out of either question.
   cancel: "Cancel",
-  failed: "That change couldn’t be made. Reload the page and try again.",
+  failed:
+    "The change to the grimoire’s members couldn’t be made. Reload the page and try again.",
   left: (name: string): string => `You left the grimoire “${name}”.`,
 } as const;
 
@@ -96,7 +99,6 @@ const PENDING_COPY = {
   label: "Invitations",
   notice: "Invitation",
   invitedBy: (name: string): string => `${name} invited you to`,
-  invited: "You’re invited to",
   accept: "Accept",
   acceptLabel: (name: string): string => `Accept the invitation to ${name}`,
   decline: "Decline",
@@ -113,12 +115,8 @@ const PENDING_COPY = {
 } as const;
 
 const INVITATION_LINK_COPY = {
-  intro: (invitedBy: string | undefined, grimoireName: string): string => {
-    if (invitedBy === undefined) {
-      return `You’re invited to join the grimoire “${grimoireName}”. Continue to join it in this browser.`;
-    }
-    return `${invitedBy} invited you to join the grimoire “${grimoireName}”. Continue to join it in this browser.`;
-  },
+  intro: (invitedBy: string, grimoireName: string): string =>
+    `${invitedBy} invited you to join the grimoire “${grimoireName}”. Continue to join it in this browser.`,
   needsName: LINK_PAGE_COPY.signupIntro,
   otherAccount: (email: string): string =>
     `This invitation is for ${email}. Continuing signs this browser in to that account.`,

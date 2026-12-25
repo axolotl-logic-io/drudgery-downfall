@@ -10,7 +10,6 @@ import type {
   ParagraphEditorView,
   ParagraphTarget,
 } from "@/domain/features/essays/paragraph.ts";
-import type { Passage } from "@/domain/features/passages/passage.ts";
 import { toCitation } from "@/server/features/essays/citation-reads.ts";
 import type { EssayContent } from "@/server/features/essays/essay-content-reads.ts";
 import { flattenEssay } from "@/server/features/essays/essay-export.ts";
@@ -21,12 +20,15 @@ import {
   type ShownNode,
   sectionName,
 } from "@/server/features/essays/essay-nodes.ts";
-import { CITATION_MARKER } from "@/util/features/essays/citation-marker.ts";
 import {
   outlineBranch,
   outlineChildren,
+  outlineSummary,
 } from "@/util/features/essays/outline.ts";
-import { paragraphText } from "@/util/features/essays/paragraph.ts";
+import {
+  citationText,
+  paragraphText,
+} from "@/util/features/essays/paragraph.ts";
 import { prosePreview } from "@/util/features/essays/prose.ts";
 import { datesUpTo } from "@/util/shared/local-date.ts";
 
@@ -41,15 +43,13 @@ function essayOutline(content: EssayContent): EssayOutline {
   const byNode = Map.groupBy(content.citations, ({ nodeId }) => nodeId);
   const previews = Object.fromEntries(
     visible.flatMap((node) => {
-      if (node.kind !== "paragraph" || !node.content.match(CITATION_MARKER)) {
+      if (node.kind !== "paragraph") {
         return [];
       }
-      const citations = (byNode.get(node.id) ?? []).map(
-        ({ id, ownText, defaultText }) => ({
-          id,
-          text: ownText ?? defaultText,
-        }),
-      );
+      const citations = (byNode.get(node.id) ?? []).map((row) => ({
+        id: row.id,
+        text: citationText(row),
+      }));
       return [
         [
           node.id,
@@ -124,7 +124,7 @@ function paragraphEditor(
       canJoin: previousInSection(visible, node) !== undefined,
     };
   }
-  const place = insertion(visible, target);
+  const place = insertion(visible, target.place);
   if (place === undefined) {
     return undefined;
   }
@@ -141,21 +141,15 @@ function paragraphEditor(
 }
 
 // The essay's words and goal, as its side panel shows them.
-function essayTools(
-  { id, name }: Pick<Passage, "id" | "name">,
-  content: EssayContent,
-): EssayToolsView {
+function essayTools(content: EssayContent): EssayToolsView {
   const { today, wordGoal, days } = content;
+  const { words, paragraphs } = outlineSummary(visibleNodes(content));
   const totals = new Map(days.map(({ date, total }) => [date, total]));
   return {
-    id,
-    title: name,
     today,
-    count: days.reduce((sum, { total }) => sum + total, 0),
+    count: words,
     wordGoal,
-    paragraphCount: visibleNodes(content).filter(
-      ({ kind }) => kind === "paragraph",
-    ).length,
+    paragraphCount: paragraphs,
     days: datesUpTo(today, TALLY_DAYS).map((date) => ({
       date,
       total: totals.get(date) ?? 0,

@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, test, vi } from "vitest";
-import { page, userEvent } from "vitest/browser";
+import { type Locator, page, userEvent } from "vitest/browser";
 import {
   DONE_TASK,
   FIRST_TASK,
@@ -28,56 +28,36 @@ import {
   setUpGrimoirePage,
 } from "./render-grimoire-page-test-kit.tsx";
 
-vi.mock(
-  import("@/server/features/accounts/current-user.ts"),
-  () => import("#tests/runners/vitest/shared/current-user-test-kit.ts"),
-);
-vi.mock(
-  import("@/server/features/experience/experience-reads.ts"),
-  () =>
-    import("#tests/runners/vitest/browser/shared/experience-reads-test-kit.ts"),
-);
-vi.mock(
-  import("next/navigation"),
-  () => import("#tests/runners/vitest/shared/router-test-kit.ts"),
-);
-vi.mock(import("next/server"), () => ({
-  connection: (): Promise<void> => Promise.resolve(),
-}));
-
 describe("grimoire Overview", () => {
   beforeEach(setUpGrimoirePage);
 
-  function tasks(): ReturnType<typeof page.getByRole> {
+  function tasks(): Locator {
     return page.getByRole(...named("region", TASKS.name));
   }
 
   describe("the dialog that adds a task to a pinned passage", () => {
-    const Adder = GRIMOIRE_OVERVIEW_COPY.adder;
-    const TasksAdd = GRIMOIRE_OVERVIEW_COPY.addTo(TASKS.name);
+    const TasksAdd = GRIMOIRE_OVERVIEW_COPY.addTo(TASKS);
 
-    function opener(): ReturnType<typeof page.getByRole> {
+    function opener(): Locator {
       return tasks().getByRole(...named("button", TasksAdd));
     }
 
-    function dialog(): ReturnType<typeof page.getByRole> {
+    function dialog(): Locator {
       return page.getByRole(...named("dialog", TasksAdd));
     }
 
-    function field(): ReturnType<typeof page.getByRole> {
-      return dialog().getByRole(...named("textbox", Adder.text));
+    function field(): Locator {
+      return dialog().getByRole(...named("textbox", PASSAGES_COPY.task));
     }
 
     beforeEach(() => {
       mockGrimoireOverview();
-      vi.mocked(changeTaskAction)
-        .mockReset()
-        .mockResolvedValue(
-          savedWithHistory(FOX_GRIMOIRE.id, TASKS.id, TASKS.version + 1),
-        );
+      vi.mocked(changeTaskAction).mockResolvedValue(
+        savedWithHistory(FOX_GRIMOIRE.id, TASKS.id, 1),
+      );
     });
 
-    test("opens on an empty field, adds the task, closes and offers Undo and Redo in its passage", async () => {
+    test("opens on an empty field, adds the task, closes and offers Undo in its passage", async () => {
       await openGrimoirePage();
       await opener().click();
 
@@ -95,43 +75,29 @@ describe("grimoire Overview", () => {
       await expect.element(dialog()).not.toBeInTheDocument();
       await expect.element(opener()).toHaveFocus();
       await expect
-        .element(page.getByText(PASSAGES_COPY.savedChange))
+        .element(page.getByText(PASSAGES_COPY.taskAdded))
         .toBeVisible();
 
-      const redoVersion = TASKS.version + 2;
-      vi.mocked(changeTaskAction).mockResolvedValueOnce(
-        savedWithHistory(FOX_GRIMOIRE.id, TASKS.id, redoVersion, "redo"),
-      );
+      vi.mocked(changeTaskAction).mockResolvedValueOnce({ kind: "saved" });
       await page.getByRole(...named("button", PASSAGES_COPY.undo)).click();
 
       expect(changeTaskAction).toHaveBeenLastCalledWith({
         grimoireId: FOX_GRIMOIRE.id,
         passageId: TASKS.id,
-        change: { kind: "undo", version: TASKS.version + 1 },
+        change: { kind: "undo", version: 1 },
       });
 
       await expect
         .element(page.getByText(PASSAGES_COPY.undoneChange))
         .toBeVisible();
-
-      vi.mocked(changeTaskAction).mockResolvedValueOnce(
-        savedWithHistory(FOX_GRIMOIRE.id, TASKS.id, redoVersion + 1),
-      );
-      await page.getByRole(...named("button", PASSAGES_COPY.redo)).click();
-
-      expect(changeTaskAction).toHaveBeenLastCalledWith({
-        grimoireId: FOX_GRIMOIRE.id,
-        passageId: TASKS.id,
-        change: { kind: "redo", version: redoVersion },
-      });
       await expect
         .element(page.getByRole(...named("button", PASSAGES_COPY.undo)))
-        .toBeVisible();
+        .not.toBeInTheDocument();
     });
   });
 
   describe("checked-off tasks in a pinned passage", () => {
-    function checkboxOf(text: string): ReturnType<typeof page.getByRole> {
+    function checkboxOf(text: string): Locator {
       return tasks()
         .getByRole("listitem")
         .filter({ hasText: text })
@@ -140,7 +106,6 @@ describe("grimoire Overview", () => {
 
     beforeEach(() => {
       mockGrimoireOverview();
-      vi.mocked(changeTaskAction).mockReset();
     });
 
     test("keeps a checked-off recurring task in place, hides a checked-off one-off task and counts only open tasks", async () => {
@@ -152,15 +117,7 @@ describe("grimoire Overview", () => {
         .not.toBeInTheDocument();
 
       // Sketch and the four open one-off tasks.
-      const openTasks = 5;
-
-      await expect
-        .element(
-          tasks().getByText(
-            GRIMOIRE_OVERVIEW_COPY.passageSize("task", openTasks),
-          ),
-        )
-        .toBeVisible();
+      await expect.element(tasks().getByText("5 open")).toBeVisible();
 
       const check = holdAction(vi.mocked(changeTaskAction));
       checkboxOf(SKETCH).element().focus();
@@ -180,14 +137,12 @@ describe("grimoire Overview", () => {
       await expect.element(sketch).toBeChecked();
       await expect.element(sketch).toHaveFocus();
 
-      check.answer(
-        savedWithHistory(FOX_GRIMOIRE.id, TASKS.id, TASKS.version + 1),
-      );
+      check.answer(savedWithHistory(FOX_GRIMOIRE.id, TASKS.id, 1));
     });
   });
 
   describe("dragging a task to another pinned passage", () => {
-    function handleOf(task: Task): ReturnType<typeof page.getByRole> {
+    function handleOf(task: Task): Locator {
       return tasks().getByRole(
         ...named("button", REORDER_COPY.reorder(task.text)),
       );
@@ -195,7 +150,6 @@ describe("grimoire Overview", () => {
 
     beforeEach(() => {
       mockGrimoireOverview();
-      vi.mocked(changeTaskAction).mockReset();
     });
 
     test("drops a task on a task in another pinned passage, just before it", async () => {

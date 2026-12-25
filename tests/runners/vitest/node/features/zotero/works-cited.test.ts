@@ -59,13 +59,13 @@ describe(entryFromBib, () => {
           "&mdash;",
           "<script>x</script>",
           "<b>bold</b>",
-          "&bogus; &#99999999;",
+          "&bogus; &#99999999; &#0; &#xD800; &#xDFFF;",
         ].join(" "),
       ),
     );
 
     expect(plainText(entry)).toBe(
-      "Smith & Jones. “Title” — x bold &bogus; &#99999999;",
+      "Smith & Jones. “Title” — x bold &bogus; &#99999999; &#0; &#xD800; &#xDFFF;",
     );
     expect(entry.every(({ italic }) => !italic)).toBe(true);
   });

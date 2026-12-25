@@ -9,21 +9,8 @@ const meta = preview.meta({
 export const Changes = meta.story({
   render: () => (
     <ul className="flex flex-col gap-1">
-      <HealthChange as="li" kind="damage">
-        −12 health
-      </HealthChange>
-      <HealthChange as="li" kind="at-stake">
-        8 health at stake
-      </HealthChange>
-      <HealthChange as="li" kind="healing">
-        +5 health
-      </HealthChange>
-      <HealthChange as="li" kind="experience">
-        +40 experience
-      </HealthChange>
-      <HealthChange as="li" kind="none">
-        No change
-      </HealthChange>
+      <HealthChange kind="damage">−12 health</HealthChange>
+      <HealthChange kind="experience">+40 experience</HealthChange>
     </ul>
   ),
 });

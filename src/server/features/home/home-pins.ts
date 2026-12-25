@@ -1,8 +1,13 @@
-import { HOME_PINS, type HomePin } from "@/domain/features/home/home-pins.ts";
+import { z } from "zod";
+import { HOME_PIN, type HomePin } from "@/domain/features/home/home-pins.ts";
 
-// The user's saved pins. Nothing is pinned until the user pins it.
+const SAVED_PINS = z.array(z.unknown());
+
+// The user's saved pins, without any that this build can't read. Nothing is
+// pinned until the user pins it.
 function homePins(saved: unknown): readonly HomePin[] {
-  return HOME_PINS.safeParse(saved).data ?? [];
+  const pins = SAVED_PINS.safeParse(saved).data ?? [];
+  return pins.flatMap((pin) => HOME_PIN.safeParse(pin).data ?? []);
 }
 
 export { homePins };

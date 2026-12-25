@@ -16,6 +16,7 @@ import {
 } from "#tests/shared/test-database/page-reads-test-kit.ts";
 import { testUser } from "#tests/shared/test-database/user-test-kit.ts";
 import type { TaskId } from "@/domain/features/passages/task.ts";
+import { tasksOf } from "./relocation-test-kit.ts";
 import { savedChange, threeTasks } from "./task-changes-test-kit.ts";
 
 describe("splitting a task", () => {
@@ -49,14 +50,6 @@ describe("splitting a task", () => {
       "missing",
       "missing",
     ]);
-    expect(
-      (
-        await writeAndReadPassage(member.id, grimoire.id, passageId, {
-          ...split,
-          texts: ["Shop for flour", " "],
-        })
-      ).kind,
-    ).toBe("invalid-text");
 
     const saved = await writeAndReadPassage(
       member.id,
@@ -74,14 +67,63 @@ describe("splitting a task", () => {
       { text: "Shop for salt", taskNumber: 5, cadence: "weekly" },
       { id: bake.id, text: "Bake" },
     ]);
+    await expect(tasksOf({ id: passageId })).resolves.toMatchObject([
+      { recurringSince: null },
+      { recurringSince: expect.any(Date) },
+      { recurringSince: expect.any(Date) },
+      { recurringSince: expect.any(Date) },
+      { recurringSince: null },
+    ]);
     expect((await readExperience(member.id)).counts.adding).toBe(2);
   });
 });
 
-describe("undoing a split", () => {
-  test("puts the same parts back with Redo, after the first and before the rest", async () => {
+describe("splitting into a text that is taken", () => {
+  test("is refused when another task of the passage has it", async () => {
     const kit = await threeTasks();
-    const { owner, mix, bake } = kit;
+    const { owner, mix, proof, bake } = kit;
+
+    await expect(
+      kit.change({ kind: "split", id: mix.id, texts: ["Weigh", "bake"] }),
+    ).resolves.toStrictEqual({
+      kind: "duplicate",
+      text: "Bake",
+      checkedOff: false,
+    });
+    await expect(
+      readTasksNow(owner.id, kit.grimoire.id, kit.passageId),
+    ).resolves.toStrictEqual([mix, proof, bake]);
+  });
+
+  test("is refused when two parts share it", async () => {
+    const kit = await threeTasks();
+
+    await expect(
+      kit.change({ kind: "split", id: kit.mix.id, texts: ["Weigh", "WEIGH"] }),
+    ).resolves.toStrictEqual({ kind: "equal-parts" });
+  });
+
+  test("saves a part with the text of the task it replaces", async () => {
+    const kit = await threeTasks();
+    const { tasks } = await savedChange(kit, {
+      kind: "split",
+      id: kit.mix.id,
+      texts: ["Weigh", "Mix"],
+    });
+
+    expect(tasks.map(({ text }) => text)).toStrictEqual([
+      "Weigh",
+      "Mix",
+      "Proof",
+      "Bake",
+    ]);
+  });
+});
+
+describe("undoing a split", () => {
+  test("gives the task its text back and removes the other parts", async () => {
+    const kit = await threeTasks();
+    const { owner, mix } = kit;
     const before = await readTasksNow(owner.id, kit.grimoire.id, kit.passageId);
     const split = await savedChange(kit, {
       kind: "split",
@@ -105,14 +147,43 @@ describe("undoing a split", () => {
 
     expect(undone.tasks).toStrictEqual(before);
 
-    const redone = await savedChange(kit, {
-      kind: "redo",
-      version: undone.version,
+    expect((await readExperience(owner.id)).counts.adding).toBe(adding);
+  });
+
+  test("is refused while another task has the earlier text", async () => {
+    const kit = await threeTasks();
+    const split = await savedChange(kit, {
+      kind: "split",
+      id: kit.mix.id,
+      texts: ["Weigh", "Sift"],
+    });
+    const { tasks } = await savedChange(kit, { kind: "add", text: "mix" });
+
+    await expect(
+      kit.change({ kind: "undo", version: split.version }),
+    ).resolves.toStrictEqual({
+      kind: "duplicate",
+      text: "mix",
+      checkedOff: false,
+    });
+    await expect(
+      readTasksNow(kit.owner.id, kit.grimoire.id, kit.passageId),
+    ).resolves.toStrictEqual(tasks);
+  });
+
+  test("goes on when a part kept the earlier text", async () => {
+    const kit = await threeTasks();
+    const split = await savedChange(kit, {
+      kind: "split",
+      id: kit.mix.id,
+      texts: ["Weigh", "Mix"],
+    });
+    const undone = await savedChange(kit, {
+      kind: "undo",
+      version: split.version,
     });
 
-    expect(redone.tasks).toStrictEqual(split.tasks);
-    expect(redone.tasks.at(-1)?.id).toBe(bake.id);
-    expect((await readExperience(owner.id)).counts.adding).toBe(adding);
+    expect(undone.tasks).toStrictEqual([kit.mix, kit.proof, kit.bake]);
   });
 
   test.for([

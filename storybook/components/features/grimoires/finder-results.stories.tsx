@@ -1,21 +1,15 @@
 import preview from "#.storybook/preview.tsx";
-import { Icon } from "@/components/base/icon.tsx";
+import { ENTRIES } from "#storybook/shared/grimoire-entries.ts";
 import {
   FinderLink,
   FinderRow,
-  FinderTag,
 } from "@/components/features/grimoires/finder-results.tsx";
+import { GrimoireMarks } from "@/components/features/grimoires/grimoire-marks.tsx";
+import { GrimoireSeal } from "@/components/features/grimoires/grimoire-seal.tsx";
+import { grimoirePath } from "@/util/features/grimoires/grimoire-path.ts";
 
-const RESULTS = [
-  { name: "Thesis", tag: "Shared", href: "/grimoires/thesis" },
-  { name: "Garden", tag: "Private", href: "/grimoires/garden" },
-  {
-    name: "Herbariums and local knowledge across three centuries",
-    tag: "Essay",
-    href: "/grimoires/herbariums",
-  },
-] as const;
-
+// The rows of the grimoires that a search finds. GrimoireMarks draws each
+// FinderTag.
 const meta = preview.meta({
   component: FinderRow,
 });
@@ -23,26 +17,15 @@ const meta = preview.meta({
 export const Rows = meta.story({
   render: () => (
     <ul>
-      {RESULTS.map((result) => (
-        <FinderRow key={result.name}>
-          <Icon name="compass" />
-          <FinderLink href={result.href}>{result.name}</FinderLink>
-          <FinderTag>{result.tag}</FinderTag>
-        </FinderRow>
-      ))}
-    </ul>
-  ),
-});
-
-export const Compact = meta.story({
-  render: () => (
-    <ul>
-      {RESULTS.map((result) => (
-        <FinderRow compact={true} key={result.name}>
-          <Icon name="list-task" />
-          <FinderLink compact={true} href={result.href}>
-            {result.name}
-          </FinderLink>
+      {ENTRIES.map(({ grimoire, resting }) => (
+        <FinderRow key={grimoire.id}>
+          <GrimoireSeal grimoire={grimoire} />
+          <div className="flex min-w-0 flex-wrap items-center gap-2">
+            <FinderLink href={grimoirePath(grimoire.id)}>
+              {grimoire.name}
+            </FinderLink>
+            <GrimoireMarks grimoire={grimoire} resting={resting} />
+          </div>
         </FinderRow>
       ))}
     </ul>

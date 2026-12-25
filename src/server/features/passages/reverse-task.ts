@@ -7,37 +7,20 @@
 import { getTableColumns, type SQL, sql } from "drizzle-orm";
 import type { PgColumn } from "drizzle-orm/pg-core";
 import {
-  asStored,
-  flipped,
   type Inverse,
-  isSameCadence,
+  type InverseOf,
+  SAVED_ROW,
   type SavedRow,
 } from "@/server/features/passages/passage-inverse.ts";
 import { reversedCheckOff } from "@/server/features/passages/reverse-check-off.ts";
-import {
-  makeRoomAfter,
-  NEXT_TASK,
-  placeBefore,
-} from "@/server/features/passages/task-places.ts";
+import { hasTextIn } from "@/server/features/passages/task-changes.ts";
+import { placeBefore } from "@/server/features/passages/task-places.ts";
 import { CHECKED_OFF_NOW } from "@/server/shared/db/grimoire-today.ts";
 import { tasks } from "@/server/shared/db/tables/passages.ts";
 
-// How to reverse a change: the inverse that makes it again, as far as it is
-// known before the statement, and the statement's parts.
-interface Reversal {
-  readonly inverse: Inverse;
-  readonly parts: SQL;
-}
-
-// A task before and after a change that it was there for.
-interface TaskChangeSides {
-  readonly before: SavedRow;
-  readonly after: SavedRow;
-}
-
 // The tasks columns, by the keys of SavedRow.
 const COLUMNS: readonly (readonly [string, PgColumn])[] = Object.entries(
-  asStored(getTableColumns(tasks)),
+  getTableColumns(tasks),
 );
 
 // One part of a statement for each column, separated by commas.
@@ -58,25 +41,11 @@ function savedRows(rows: readonly SavedRow[]): SQL {
   `;
 }
 
-// The insert of the saved tasks that from gives as rows named saved, each at
-// its position.
-function reinserted(from: SQL, position: SQL): SQL {
-  return sql`
-    insert into tasks (${eachColumn(
-      (_, column) => sql`${sql.identifier(column.name)}`,
-    )})
-    select ${eachColumn((name) =>
-      name === "position" ? position : sql`saved.${sql.identifier(name)}`,
-    )}
-    from ${from}
-  `;
-}
-
 // Whether the tasks row still has the content and task state of the
 // saved row.
 const IS_AS_SAVED: SQL = sql`(
   tasks.text = saved.text
-  and tasks.passage_id = saved."listId"
+  and tasks.passage_id = saved."passageId"
   and tasks.task_number is not distinct from saved."taskNumber"
   and ${CHECKED_OFF_NOW} = saved."checkedOff"
   and tasks.recurring = saved.recurring
@@ -91,16 +60,45 @@ function isTask({ id }: SavedRow): SQL {
   )`;
 }
 
+// Whether a tasks row, other than those that the reversal replaces, has the text
+// that it gives back. No row does when the change left the text as it was.
+function hasRestoredText(inverse: Inverse): SQL {
+  if (inverse.kind === "remove") {
+    const { id, passageId, text } = inverse.before;
+    return hasTextIn(passageId, [text], [id]);
+  }
+  if (
+    (inverse.kind === "edit" || inverse.kind === "split") &&
+    inverse.before.text !== inverse.after.text
+  ) {
+    const added = inverse.kind === "split" ? inverse.added : [];
+    return hasTextIn(
+      inverse.after.passageId,
+      [inverse.before.text],
+      [inverse.after, ...added].map(({ id }) => id),
+    );
+  }
+  return sql`false`;
+}
+
+// The condition that the text which the reversal gives back is free.
+function isTextFree(inverse: Inverse): SQL {
+  return sql`not exists (select from tasks where ${hasRestoredText(inverse)})`;
+}
+
 // Puts back a task that isn't there: before the task that followed it, if that
 // is still in the passage, or at the end.
-function restoredTask(before: SavedRow, neighbour: string | undefined): SQL {
+function restoredTask(inverse: InverseOf<"remove">): SQL {
+  const { before, neighbour } = inverse;
   const passageId = sql`(select passage_id from ready)`;
   const { anchor, position } = placeBefore(passageId, neighbour);
   return sql`
     ready as (
       select id as passage_id from passages
-      where id = ${before.listId} and grimoire_id = (select id from open_grimoire)
+      where id = ${before.passageId}
+        and grimoire_id = (select id from open_grimoire)
         and not exists (select from tasks where id = ${before.id})
+        and ${isTextFree(inverse)}
     ),
     ${anchor},
     moved as (
@@ -110,11 +108,14 @@ function restoredTask(before: SavedRow, neighbour: string | undefined): SQL {
         and tasks.position >= anchor.position
     ),
     task as (
-      ${reinserted(sql`${savedRows([before])} cross join ready`, position)}
-      returning jsonb_build_object(
-        'after', ${JSON.stringify(before)}::jsonb
-          || jsonb_build_object('position', position)
-      ) as saved
+      insert into tasks (${eachColumn(
+        (_, column) => sql`${sql.identifier(column.name)}`,
+      )})
+      select ${eachColumn((name) =>
+        name === "position" ? position : sql`saved.${sql.identifier(name)}`,
+      )}
+      from ${savedRows([before])} cross join ready
+      returning id
     )
   `;
 }
@@ -126,90 +127,53 @@ function removedTask(after: SavedRow): SQL {
       delete from tasks
       using ${savedRows([after])}
       where ${isTask(after)} and ${IS_AS_SAVED}
-      returning jsonb_strip_nulls(
-        jsonb_build_object('neighbour', ${NEXT_TASK})
-      ) as saved
+      returning tasks.id
     )
   `;
 }
 
-// Reverses only the fields that still have the values the edit saved. The
-// inverse then holds what this left, which also limits the next reversal to
-// the fields it reversed.
-function unedited({ before, after }: TaskChangeSides): SQL {
-  const isTextChanged = before.text !== after.text;
-  const isRepeatChanged = !isSameCadence(before, after);
-  const since = after.recurringSince?.toISOString() ?? null;
-  const keptText = JSON.stringify({ text: after.text });
-  const keptRepeat = JSON.stringify({
-    recurring: after.recurring,
-    cadence: after.cadence,
-    recurringSince: after.recurringSince ?? null,
-  });
+// Gives an edited task its text and cadence back, unless anyone has changed it
+// since. Two of its values can differ without a change to it: its position when
+// other tasks move, and checkedOff when its period passes. A check-off or an
+// uncheck also changes checkedOffOn.
+function unedited(inverse: InverseOf<"edit">): SQL {
+  const { before, after } = inverse;
+  const varying = sql`'{position,checkedOff}'::text[]`;
   return sql`
-    ready as (
-      select *,
-        is_text_as_saved and ${isTextChanged}::boolean as has_text,
-        is_repeat_as_saved and ${isRepeatChanged}::boolean as has_repeat
-      from (
-        select
-          id,
-          text = ${after.text} as is_text_as_saved,
-          task_number is not distinct from ${after.taskNumber}::integer
-            and recurring = ${after.recurring}
-            and cadence = ${after.cadence}
-            and date_trunc('milliseconds', recurring_since)
-              is not distinct from ${since}::timestamptz as is_repeat_as_saved
-        from tasks where ${isTask(after)}
-      ) as current
-    ),
     task as (
       update tasks
       set
-        text = case when has_text then ${before.text} else text end,
-        recurring = case when has_repeat
-          then ${before.recurring} else recurring end,
-        cadence = case when has_repeat then ${before.cadence} else cadence end,
-        recurring_since = case when has_repeat
-          then ${before.recurringSince?.toISOString() ?? null}::timestamptz
-          else recurring_since end
-      from ready
-      where tasks.id = ready.id and (has_text or has_repeat)
-      returning jsonb_build_object(
-        'after', ${JSON.stringify(before)}::jsonb
-          || case when is_text_as_saved then '{}' else ${keptText}::jsonb end
-          || case when is_repeat_as_saved then '{}'
-            else ${keptRepeat}::jsonb end
-      ) as saved
+        text = ${before.text},
+        recurring = ${before.recurring},
+        cadence = ${before.cadence},
+        recurring_since =
+          ${before.recurringSince?.toISOString() ?? null}::timestamptz
+      where ${isTask(after)}
+        and ${SAVED_ROW} - ${varying}
+          = ${JSON.stringify(after)}::jsonb - ${varying}
+        and ${isTextFree(inverse)}
+      returning id
     )
-  `;
-}
-
-// The task, if it still has the text and the passage that a split left it.
-function splitTask(after: SavedRow): SQL {
-  return sql`
-    select id, passage_id, position from tasks
-    where ${isTask(after)}
-      and text = ${after.text} and passage_id = ${after.listId}
   `;
 }
 
 // Gives a split task its text back and removes the parts that the split added,
 // if all of them are still as it saved them.
-function unsplit(
-  { before, after }: TaskChangeSides,
-  added: readonly SavedRow[],
-): SQL {
+function unsplit(inverse: InverseOf<"split">): SQL {
+  const { before, after, added } = inverse;
   return sql`
     ready as (
-      select id from (${splitTask(after)}) as split_task
-      where not exists (
-        select from ${savedRows(added)}
-        where not exists (
-          select from tasks
-          where tasks.id = saved.id and ${IS_AS_SAVED}
+      select id from tasks
+      where ${isTask(after)}
+        and text = ${after.text} and passage_id = ${after.passageId}
+        and ${isTextFree(inverse)}
+        and not exists (
+          select from ${savedRows(added)}
+          where not exists (
+            select from tasks
+            where tasks.id = saved.id and ${IS_AS_SAVED}
+          )
         )
-      )
     ),
     removed as (
       delete from tasks
@@ -219,74 +183,27 @@ function unsplit(
     task as (
       update tasks set text = ${before.text}
       where id = (select id from ready)
-      returning '{}'::jsonb as saved
+      returning id
     )
   `;
 }
 
-// Splits the task again, with the same parts right after it.
-function splitAgain(
-  { before, after }: TaskChangeSides,
-  added: readonly SavedRow[],
-): SQL {
-  const place = sql`
-    ready.position
-      + (row_number() over (order by saved.position))::integer
-  `;
-  const parts = sql`(select saved.*, ${place} as place
-    from ${savedRows(added)} cross join ready) as saved`;
-  return sql`
-    ready as (${splitTask(after)}),
-    moved as (${makeRoomAfter(before.text, added.length)}),
-    restored as (${reinserted(parts, sql`place`)}),
-    task as (select '{}'::jsonb as saved from ready)
-  `;
+// The parts that reverse the change.
+function reversalOf(inverse: Inverse): SQL {
+  switch (inverse.kind) {
+    case "add":
+      return removedTask(inverse.after);
+    case "edit":
+      return unedited(inverse);
+    case "split":
+      return unsplit(inverse);
+    case "check":
+      return reversedCheckOff(inverse);
+    case "remove":
+      return restoredTask(inverse);
+    default:
+      return inverse satisfies never;
+  }
 }
 
-function changedBack(
-  inverse: Inverse,
-  change: TaskChangeSides,
-): SQL | undefined {
-  const { kind, redo, added = [] } = inverse;
-  if (kind === "edit") {
-    return unedited(change);
-  }
-  if (kind === "check") {
-    return reversedCheckOff(inverse, change);
-  }
-  if (kind !== "split") {
-    return undefined;
-  }
-  if (redo !== true) {
-    return unsplit(change, added);
-  }
-  if (added.length === 0) {
-    return undefined;
-  }
-  return splitAgain(change, added);
-}
-
-// How to reverse the change. Undefined when the change left nothing to put
-// back.
-function reversalOf(inverse: Inverse): Reversal | undefined {
-  const { before, after, neighbour } = inverse;
-  if (before !== undefined && after !== undefined) {
-    const parts = changedBack(inverse, { before, after });
-    if (parts === undefined) {
-      return undefined;
-    }
-    return { inverse: flipped(inverse), parts };
-  }
-  if (before !== undefined) {
-    return {
-      inverse: flipped(inverse),
-      parts: restoredTask(before, neighbour),
-    };
-  }
-  if (after !== undefined) {
-    return { inverse: flipped(inverse), parts: removedTask(after) };
-  }
-  return undefined;
-}
-
-export { reversalOf };
+export { hasRestoredText, reversalOf };

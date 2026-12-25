@@ -19,6 +19,7 @@ import {
   NODE_TEST_BUDGET,
   SERVER_TEST_BUDGET,
 } from "#tests/shared/test-timeouts.mts";
+import { mockServerActionsPlugin } from "./.storybook/server-actions-plugin.ts";
 import { prebundledBrowserDeps } from "./vitest.browser-deps.mts";
 
 // Checks every browser test and story at a phone's width.
@@ -33,10 +34,10 @@ const BROWSER_TESTS = "tests/runners/vitest/browser/**/*.test.tsx";
 // Browser tests that need the browser's time zone, run by a browser-<zone>
 // project for each of ZONES rather than in the machine's zone.
 const ZONED_BROWSER_TESTS = "tests/runners/vitest/browser/**/*.zoned.test.tsx";
-// Browser tests that need a touch screen, such as the phone checks, run by
-// the browser-touch project, whose pages have touch on (hasTouch). Touch
-// can't be turned on per test. isMobile stays off: Vitest renders the test
-// in an iframe, so it would scale the runner's page, not the page under test.
+// Browser tests that need a touch screen, run by the browser-touch project,
+// whose pages have touch on (hasTouch). Touch can't be turned on per test.
+// isMobile stays off: Vitest renders the test in an iframe, so it would scale
+// the runner's page, not the page under test.
 const TOUCH_BROWSER_TESTS = "tests/runners/vitest/browser/**/*.touch.test.tsx";
 
 // The zones the zoned browser tests run in, each with a locale used there:
@@ -81,15 +82,8 @@ async function wheelUp(context: BrowserCommandContext): Promise<void> {
   await context.page.mouse.wheel(0, WHEEL_UP_PIXELS);
 }
 
-// How many test files each browser runs at once, per browser project. Every
-// action a test takes (a click, a hover, a key) waits on the page's frames,
-// and pages that start together starve each other's: with Vitest's default
-// of one file per core but one, 9 pages per browser, the first tests of a
-// file that started in that first batch took up to 3.4 s, and
-// failed the 15 s test timeout when the machine was about 4 times busier
-// (#351's verify). With 2 the slowest browser test took 0.9-1.1 s, the
-// browser projects alone took the same 24 s as with 9, since their longest
-// file sets the wall time, and the whole run about 8 s longer.
+// How many test files each browser project runs at once. With more, the first
+// tests can exceed their timeout on a busy machine.
 const BROWSER_FILES_AT_ONCE = 2;
 
 // Every browser project runs its tests in Chromium only.
@@ -117,22 +111,31 @@ type BrowserProjectName = Exclude<
   "server" | "storybook"
 >;
 
-// The site's stylesheet and Next's client code, for every browser project.
-// The site's Markdown is styled by Tailwind utilities generated from
-// globals.css; Next builds them with @tailwindcss/turbopack. Next's client
-// code, such as next/link, reads process.env, which only Node defines. Vite
-// still replaces process.env.NODE_ENV. prebundledBrowserDeps fixes the
-// dependencies Vite pre-bundles, so none is optimized mid-run.
 const browserRun = crypto.randomUUID();
 const browserHeaders = testRequestHeaders(browserRun);
 const BROWSER_API = { port: 0, host: "127.0.0.1" };
+// The site's stylesheet and Next's client code, for every browser project.
+// The site is styled by Tailwind utilities generated from globals.css; Next
+// builds them with @tailwindcss/turbopack. Next's client code, such as
+// next/link, reads process.env, which only Node defines. Vite still replaces
+// process.env.NODE_ENV. prebundledBrowserDeps fixes the dependencies Vite
+// pre-bundles, so none is optimized mid-run.
+// The React Compiler runs only in the Next.js build, so these tests and the
+// stories render components without it. The Playwright tests, which use the
+// production build, are the ones that cover compiled components.
 const BROWSER_PROJECT = {
-  // Wait for Vitest to substitute Server Action mocks before following imports.
+  // Wait for Vitest to substitute the mocks of server reads before following
+  // imports.
   server: { preTransformRequests: false },
   plugins: [
     browserServerGate(browserRun),
     tailwindcss(),
     prebundledBrowserDeps(),
+    mockServerActionsPlugin({
+      mockImport: 'import { vi } from "vitest";',
+      mock: "vi.fn",
+      caller: "test",
+    }),
   ],
   define: { "process.env": "{}" },
 };
@@ -267,11 +270,14 @@ export default defineConfig({
   test: {
     // Before each test, every mock goes back to the implementation it was made
     // with, and every vi.spyOn spy is taken off its object, so no test's
-    // result depends on the tests that ran before it (#1206). A test, or its
+    // result depends on the tests that ran before it. A test, or its
     // beforeEach, sets up every answer it relies on: one set up at a file's
     // top or in beforeAll is gone by the first test.
     mockReset: true,
     restoreMocks: true,
+    // A test without an assertion fails: a callback may never run, and a loop
+    // may have no rows.
+    expect: { requireAssertions: true },
     projects: [
       {
         test: {

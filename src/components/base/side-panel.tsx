@@ -3,7 +3,6 @@
 import {
   type JSX,
   type KeyboardEvent,
-  type MouseEvent,
   type ReactNode,
   type RefObject,
   type SyntheticEvent,
@@ -101,7 +100,6 @@ function SidePanel({
 }): JSX.Element {
   const settling = useSettling();
   const panelId = useId();
-  const closeId = `${panelId}-close`;
   const closedBy: "any" | "closerequest" = wide ? "closerequest" : "any";
   const triggerRef = useRef<HTMLButtonElement>(null);
   const closeRef = useRef<HTMLButtonElement>(null);
@@ -174,12 +172,6 @@ function SidePanel({
       }
     }
   }
-  function closeFromHeading(event: MouseEvent<HTMLLabelElement>): void {
-    // Native label activation can focus the close button during its slide
-    // out, after the panel has returned focus to the opening toggle.
-    event.preventDefault();
-    collapse();
-  }
 
   // Links and Quick Add can close the dialog before their next action.
   function syncClosed(event: SyntheticEvent<HTMLDialogElement>): void {
@@ -244,7 +236,6 @@ function SidePanel({
           aria-label={closeLabel}
           className="absolute inset-s-full top-0 data-[side=right]:inset-s-auto data-[side=right]:inset-e-full"
           data-side={side}
-          id={closeId}
           onClick={collapse}
           ref={closeRef}
           variant="panel-tab"
@@ -260,15 +251,12 @@ function SidePanel({
             className="sticky top-0 z-(--z-sticky-control) -mx-header-gutter flex min-h-panel-tab-height items-center gap-4 border-b border-line bg-side-panel-surface px-header-gutter"
             data-side-panel-heading=""
           >
-            <label
+            <div
               aria-hidden="true"
               className="absolute inset-0 -bottom-(--line-width) -z-1 cursor-pointer"
               data-side-panel-heading-target=""
-              htmlFor={closeId}
-              onClick={closeFromHeading}
-            >
-              <span className="sr-only">{closeLabel}</span>
-            </label>
+              onClick={collapse}
+            />
           </div>
           {children}
         </Tag>

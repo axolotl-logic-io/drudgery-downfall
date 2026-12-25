@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react";
+import { useState } from "react";
 import type { GrimoireChoice } from "@/components/features/grimoires/grimoire-option.ts";
 import { PASSAGES_COPY } from "@/copy/features/passages/passages.ts";
 import type { PassageKind } from "@/domain/features/passages/passage.ts";
@@ -45,20 +45,11 @@ function usePassageDestination<
     setChosenGrimoire(id);
     setChosenPassage(undefined);
   }
-  const { grimoire, passage, options } = useMemo(() => {
-    const target = grimoires.find(({ id }) => id === grimoireId);
-    const passages =
-      target?.passages.filter(({ id }) => id !== omitPassage) ?? [];
-    return {
-      grimoire: target,
-      passage: passages.find(({ id }) => id === chosenPassage) ?? passages[0],
-      options: passages.map(({ id, name, type }) => ({
-        value: id,
-        label: name,
-        description: PASSAGES_COPY.kinds[type],
-      })),
-    };
-  }, [chosenPassage, omitPassage, grimoireId, grimoires]);
+  const grimoire = grimoires.find(({ id }) => id === grimoireId);
+  const passages =
+    grimoire?.passages.filter(({ id }) => id !== omitPassage) ?? [];
+  const passage =
+    passages.find(({ id }) => id === chosenPassage) ?? passages[0];
   return {
     grimoireId,
     grimoire,
@@ -67,7 +58,11 @@ function usePassageDestination<
     passageField: {
       value: passage?.id ?? "",
       onValueChange: setChosenPassage,
-      options,
+      options: passages.map(({ id, name, type }) => ({
+        value: id,
+        label: name,
+        description: PASSAGES_COPY.kinds[type],
+      })),
     },
   };
 }

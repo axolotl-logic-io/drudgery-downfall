@@ -38,7 +38,7 @@ async function heldSessionCookie(): Promise<{ name: string; value: string }> {
   const encoder = new TextEncoder();
   const key = await crypto.subtle.importKey(
     "raw",
-    encoder.encode(await authSecret()),
+    encoder.encode(authSecret()),
     HMAC,
     false,
     ["sign"],

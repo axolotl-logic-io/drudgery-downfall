@@ -1,17 +1,23 @@
 // Moves of tasks to another passage, grimoire or kind of passage, for a passage
-// that moves or changes kind and for one task that moves. Each takes two
-// statements. The first locks the grimoires and the tasks that may move. The
-// second reads what it needs, checks it and saves everything, because the first
-// can't see what another write saved while it waited.
-import { type SQL, sql } from "drizzle-orm";
+// that moves or changes kind and for one task that moves. The first statement
+// locks the grimoires, and every write to a task or its tally days takes that
+// lock. The later ones read what they need, check it and save everything, because
+// the first can't see what another write saved while it waited.
+import { and, eq, type SQL, sql } from "drizzle-orm";
 import type { GrimoireId, UserId } from "@/domain/shared/ids.ts";
 import { openGrimoire } from "@/server/features/experience/check-off-parts.ts";
+import { saveEndedFights } from "@/server/features/fights/fight-results.ts";
+import { unsavedFighters } from "@/server/shared/db/account-write-lock.ts";
 import type { Transaction } from "@/server/shared/db/client.ts";
 import {
   CHECKED_OFF_NOW,
-  dateInTimeZone,
+  checkOffDay,
 } from "@/server/shared/db/grimoire-today.ts";
-import { lockedGrimoires } from "@/server/shared/db/grimoire-write-lock.ts";
+import {
+  lockedGrimoires,
+  peopleOf,
+} from "@/server/shared/db/grimoire-write-lock.ts";
+import { tasks } from "@/server/shared/db/tables/passages.ts";
 
 interface Relocation {
   // The grimoire that the tasks leave, and the one they go to, which may be the
@@ -22,72 +28,40 @@ interface Relocation {
   readonly tasks: SQL;
 }
 
-// Locks the acting account, the grimoires and the tasks, and answers the ids of
-// the tasks. A tally's new total locks its task but not its grimoire, so
-// without the tasks' locks a total could stay behind in the source. "missing"
-// when a grimoire is gone or isn't open to user, or isn't Active when it gains
-// tasks.
+// Locks the acting account and the grimoires, and saves the ended fights that
+// the tasks' check-offs count in. "missing" when a grimoire is gone or isn't
+// open to user, and "inactive" when the destination must be Active and isn't.
 async function lockRelocation(
   tx: Transaction,
   user: UserId,
-  { source, destination, tasks }: Relocation,
+  { source, destination, tasks: moving }: Relocation,
   { needsActive }: { readonly needsActive: boolean },
-): Promise<readonly string[] | "missing"> {
+): Promise<"locked" | "missing" | "inactive"> {
   const grimoire = lockedGrimoires(tx, user, [source, destination]);
-  const { rows } = await tx.execute<{ isOpen: boolean; tasks: string[] }>(sql`
-    with grimoire as (${grimoire._.sql}),
-    task as (
-      select id from tasks
-      where ${tasks} and grimoire_id = any(array(select id from grimoire))
-      order by id
-      for update
-    )
-    select
-      exists (select from grimoire where id = ${source}) and exists (
-        select from grimoire where id = ${destination}
-          and (status = 'active' or not ${needsActive}::boolean)
-      ) as "isOpen",
-      array(select id::text from task) as tasks
-  `);
-  const [row] = rows;
-  if (row?.isOpen !== true) {
+  const locked = await tx
+    .with(grimoire)
+    .select({ id: grimoire.id, status: grimoire.status })
+    .from(grimoire);
+  const statuses = new Map(locked.map(({ id, status }) => [id, status]));
+  if (!(statuses.has(source) && statuses.has(destination))) {
     return "missing";
   }
-  return row.tasks;
-}
-
-// Locks what a relocation needs and saves it, given the ids of the locked
-// tasks. save answers "unlocked", saving nothing, when another write put a
-// task in the passage while the lock waited for the grimoire. This then does
-// both again: the transaction holds the grimoire by now, so the lock finds
-// every task.
-async function lockAndRelocate<Saved>(
-  lock: () => Promise<readonly string[] | "missing">,
-  save: (locked: readonly string[]) => Promise<Saved | "unlocked">,
-): Promise<Saved | "missing"> {
-  async function attempt(): Promise<Saved | "missing" | "unlocked"> {
-    const locked = await lock();
-    if (locked === "missing") {
-      return locked;
-    }
-    return await save(locked);
+  if (needsActive && statuses.get(destination) !== "active") {
+    return "inactive";
   }
-  const saved = await attempt();
-  if (saved !== "unlocked") {
-    return saved;
+  const isMoving = and(eq(tasks.grimoireId, source), moving);
+  const numbers = sql`select ${tasks.taskNumber}::text from ${tasks} where ${isMoving}`;
+  const [found] = await tx
+    .select({
+      fighters: unsavedFighters(peopleOf([source, destination], numbers)),
+    })
+    .from(tasks)
+    .where(isMoving)
+    .limit(1);
+  if (found !== undefined) {
+    await saveEndedFights(tx, found.fighters);
   }
-  const savedAgain = await attempt();
-  if (savedAgain === "unlocked") {
-    throw new Error("The tasks to move could not be locked");
-  }
-  return savedAgain;
-}
-
-// The condition that a tasks row is among those that lockRelocation
-// locked.
-function isLocked(locked: readonly string[]): SQL {
-  const ids = `{${locked.join(",")}}`;
-  return sql`tasks.id = any(${ids}::uuid[])`;
+  return "locked";
 }
 
 // The tasks that a relocation moves, for its part named moving, with what they
@@ -112,10 +86,11 @@ function movingTasks(condition: SQL): SQL {
 //
 // - open_grimoire and destination, the grimoires that the tasks leave and go to
 //   (openGrimoire);
-// - moving (movingTasks);
-// - kind, one row whose is_task tells whether the tasks go to a Tasks passage;
-// - placed, with the id, passage_id and position of each task to save, which can
-//   include tasks that only make room.
+// - moving (movingTasks).
+//
+// kind is a query for one row whose is_task tells whether the tasks go to a
+// Tasks passage. placed is a query for the id, passage_id and position of each
+// task to save, which can include tasks that only make room.
 //
 // A tally that goes to a Tasks passage takes the next number of the
 // destination, and a task that becomes a tally loses its number, its repeat and
@@ -126,10 +101,16 @@ function movingTasks(condition: SQL): SQL {
 // earned.
 function relocatedTasks({
   isChangingGrimoire,
+  kind,
+  placed,
 }: {
   readonly isChangingGrimoire: boolean;
+  readonly kind: SQL;
+  readonly placed: SQL;
 }): SQL {
   return sql`
+    kind as (${kind}),
+    placed as (${placed}),
     renumbered as (
       select moving.id, row_number() over (order by place) as place
       from moving cross join kind
@@ -177,10 +158,10 @@ function relocatedTasks({
         earned_grimoire_id = case when events.earned_source is null
           then events.grimoire_id else events.earned_grimoire_id end,
         earned_source = coalesce(events.earned_source, events.source),
-        check_off_day = coalesce(events.check_off_day, (
-          select ${dateInTimeZone(sql`events.gained_at`, sql`time_zone`)}
+        check_off_day = (
+          select ${checkOffDay(sql`time_zone`)}
           from users where id = (select user_id from open_grimoire)
-        ))
+        )
       from moving join numbered on numbered.id = moving.id
       where ${isChangingGrimoire}::boolean
         and events.grimoire_id = (select id from open_grimoire)
@@ -200,6 +181,7 @@ function relocatedTasks({
         checked_off = checked_off and not is_converting,
         checked_off_on = case when not is_converting then checked_off_on end,
         recurring = recurring and not is_converting,
+        recurring_since = case when not is_converting then recurring_since end,
         moved_at = case
           when ${isChangingGrimoire}::boolean and moving.id is not null
           then now() else moved_at
@@ -228,11 +210,4 @@ function destinationGrimoire(
   return openGrimoire(user, destination);
 }
 
-export {
-  destinationGrimoire,
-  isLocked,
-  lockAndRelocate,
-  lockRelocation,
-  movingTasks,
-  relocatedTasks,
-};
+export { destinationGrimoire, lockRelocation, movingTasks, relocatedTasks };

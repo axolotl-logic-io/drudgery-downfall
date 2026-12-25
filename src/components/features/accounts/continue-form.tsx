@@ -18,41 +18,37 @@ type ContinueState = FormState<never, "invalid" | "error">;
 
 const IDLE: ContinueState = { kind: "idle" };
 
+function continueFailed(): ContinueState {
+  return { kind: "error", message: LINK_PAGE_COPY.continueFailed };
+}
+
 function ContinueForm({
   token,
   destination,
   signup,
-  timeZones,
 }: {
   readonly token: string;
   readonly destination: string | undefined;
-  readonly signup: boolean;
   // The time zones to choose from at sign-up.
-  readonly timeZones: readonly string[];
+  readonly signup?: { readonly timeZones: readonly string[] } | undefined;
 }): JSX.Element {
   const [name, setName] = useState("");
   function changeName(event: ChangeEvent<HTMLInputElement>): void {
     setName(event.currentTarget.value);
   }
   const nameRef = useRef<HTMLInputElement>(null);
-  const continueRef = useRef<HTMLButtonElement>(null);
   const focusNext = useNextFocus();
-  // Continue is disabled while it runs, which drops its focus. A refused name
-  // takes focus, so its error, which describes the field, is read; otherwise
-  // Continue takes it back.
+  // A refused name takes focus, so its error, which describes the field, is
+  // read.
   async function continueSignIn(
     _previous: ContinueState,
     sent: FormData,
   ): Promise<ContinueState> {
     const result = await continueSignInAction(sent);
-    focusNext(() =>
-      result.kind === "invalid" ? nameRef.current : continueRef.current,
-    );
+    if (result.kind === "invalid") {
+      focusNext(() => nameRef.current);
+    }
     return result;
-  }
-  function continueFailed(): ContinueState {
-    focusNext(() => continueRef.current);
-    return { kind: "error", message: LINK_PAGE_COPY.continueFailed };
   }
   const { state, form, busy } = useFormAction(
     continueSignIn,
@@ -71,7 +67,7 @@ function ContinueForm({
           value={destination}
         />
       )}
-      {signup === true && (
+      {signup !== undefined && (
         <TextField
           ref={nameRef}
           label={ACCOUNT_COPY.nameLabel}
@@ -84,9 +80,9 @@ function ContinueForm({
           error={error}
         />
       )}
-      {signup === true && <TimeZoneField choices={timeZones} />}
+      {signup !== undefined && <TimeZoneField choices={signup.timeZones} />}
       {state.kind === "error" && <Alert>{state.message}</Alert>}
-      <Button ref={continueRef} type="submit" busy={busy}>
+      <Button type="submit" busy={busy}>
         {LINK_PAGE_COPY.continue}
       </Button>
     </Stack>

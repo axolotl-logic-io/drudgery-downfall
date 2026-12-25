@@ -6,10 +6,11 @@ import {
   testUser,
 } from "#tests/shared/test-database/user-test-kit.ts";
 import { setNameAction } from "@/actions/features/accounts/settings-actions.ts";
+import { USER_NAME_MAX } from "@/constants/features/accounts/accounts.ts";
 import { ACCOUNT_COPY } from "@/copy/features/accounts/account.ts";
 
 describe("setting a name", () => {
-  test("a name is saved trimmed for the signed-in user alone, and an invalid or empty one is refused", async () => {
+  test("a name is saved trimmed for the signed-in user alone, and an invalid one is refused", async () => {
     const user = await testUser();
     const other = await testUser();
     await signIn(user);
@@ -25,21 +26,11 @@ describe("setting a name", () => {
       name: other.name,
     });
 
-    form.set("name", "{x}");
+    form.set("name", "x".repeat(USER_NAME_MAX + 1));
 
     await expect(setNameAction({ kind: "idle" }, form)).resolves.toStrictEqual({
       kind: "invalid",
-      message: ACCOUNT_COPY.nameProblems.braces,
-    });
-    await expect(findUserByEmail(user.email)).resolves.toMatchObject({
-      name: "Mabel",
-    });
-
-    form.set("name", "");
-
-    await expect(setNameAction({ kind: "idle" }, form)).resolves.toStrictEqual({
-      kind: "invalid",
-      message: ACCOUNT_COPY.nameRequired,
+      message: ACCOUNT_COPY.nameProblems["too-long"],
     });
     await expect(findUserByEmail(user.email)).resolves.toMatchObject({
       name: "Mabel",

@@ -3,14 +3,15 @@
 import { RedirectType, redirect } from "next/navigation";
 import { z } from "zod";
 import { refuseAppError } from "@/actions/shared/refuse-app-error.ts";
-import { STARTING_CONTEXT_MAX } from "@/constants/features/grimoires/grimoires.ts";
+import { MOTIVATION_MAX } from "@/constants/features/grimoires/grimoires.ts";
+import { GRIMOIRE_STATUS_COPY } from "@/copy/features/grimoires/grimoire-status.ts";
 import {
   GRIMOIRE_COPY,
   GRIMOIRES_COPY,
   NEW_GRIMOIRE_COPY,
 } from "@/copy/features/grimoires/grimoires.ts";
+import { MOTIVATION } from "@/domain/features/grimoires/grimoire-motivation.ts";
 import { GRIMOIRE_NAME } from "@/domain/features/grimoires/grimoire-name.ts";
-import { STARTING_CONTEXT } from "@/domain/features/grimoires/grimoire-starting-context.ts";
 import { GRIMOIRE_STATUS } from "@/domain/features/grimoires/grimoire-status.ts";
 import type { StartGrimoireProblem } from "@/domain/features/grimoires/start-grimoire.ts";
 import type { ActionResult } from "@/domain/shared/action-result.ts";
@@ -25,7 +26,7 @@ import { grimoirePath } from "@/util/features/grimoires/grimoire-path.ts";
 const START_REQUEST = z.object({
   submissionId: z.uuid(),
   name: z.string(),
-  motivation: STARTING_CONTEXT,
+  motivation: MOTIVATION,
 });
 const STATUS_REQUEST = z.object({
   grimoireId: GRIMOIRE_ID,
@@ -33,8 +34,8 @@ const STATUS_REQUEST = z.object({
 });
 
 // Starts a new grimoire with its name and the user's optional Why, saved as the
-// grimoire's starting context, and opens the saved grimoire. A repeated
-// submission cannot start another grimoire.
+// grimoire's motivation, and opens the saved grimoire. A repeated submission
+// opens the grimoire that the first one started.
 async function startGrimoireAction(
   request: unknown,
 ): Promise<StartGrimoireProblem> {
@@ -46,7 +47,7 @@ async function startGrimoireAction(
         if (parsed.error.issues[0]?.path[0] === "motivation") {
           return {
             kind: "problem",
-            text: NEW_GRIMOIRE_COPY.motivationTooLong(STARTING_CONTEXT_MAX),
+            text: NEW_GRIMOIRE_COPY.motivationTooLong(MOTIVATION_MAX),
             field: "motivation",
           };
         }
@@ -61,16 +62,14 @@ async function startGrimoireAction(
           field: "name",
         };
       }
-      const grimoire = await startGrimoire(user.id, checked.data, {
+      const id = await startGrimoire(user.id, checked.data, {
         submissionId,
-        startingContext: motivation,
+        motivation,
       });
-      if (grimoire === undefined) {
-        return { kind: "problem", text: NEW_GRIMOIRE_COPY.failed };
-      }
-      return redirect(grimoirePath(grimoire.id), RedirectType.push);
+      return redirect(grimoirePath(id), RedirectType.push);
     },
     (text) => ({ kind: "problem", text }),
+    NEW_GRIMOIRE_COPY.failed,
   );
 }
 
@@ -95,6 +94,7 @@ async function changeGrimoireStatusAction(
       return { kind: "saved" };
     },
     (text) => ({ kind: "problem", text }),
+    GRIMOIRE_STATUS_COPY.failed,
   );
 }
 

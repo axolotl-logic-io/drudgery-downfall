@@ -9,20 +9,21 @@ import { changeSnoozes } from "@/server/features/inbox/snooze-writes.ts";
 
 // Snoozes a task in the user's own Inbox, or ends one or all of their snoozes.
 async function changeSnoozesAction(request: unknown): Promise<ActionResult> {
-  const user = await requireUser();
   const change = SNOOZE_CHANGE.safeParse(request).data;
   if (change === undefined) {
     return { kind: "problem", text: INBOX_COPY.failed };
   }
   return await refuseAppError(
     async (): Promise<ActionResult> => {
+      const user = await requireUser();
       const result = await changeSnoozes(user.id, change);
-      if (result === "unavailable") {
+      if (result === "missing") {
         return { kind: "problem", text: INBOX_COPY.unavailable };
       }
       return { kind: "saved" };
     },
     (text) => ({ kind: "problem", text }),
+    INBOX_COPY.failed,
   );
 }
 

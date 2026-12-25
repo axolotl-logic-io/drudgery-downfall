@@ -9,16 +9,35 @@ const NEXT_SERVER_TITLE = "next-server (v";
 const SHUTDOWN_TIMEOUT_MS = 5000;
 const EXIT_CHECK_INTERVAL_MS = 50;
 
-async function lockPid(root: string): Promise<number | undefined> {
+interface DevelopmentServer {
+  readonly pid: number;
+  readonly appUrl: string;
+}
+
+// The server that the lock names. It may have stopped.
+async function lockedServer(
+  root: string,
+): Promise<DevelopmentServer | undefined> {
   try {
-    // Next writes its server PID to the lock in the development output directory.
+    // Next writes its server's PID and address to the lock in the development
+    // output directory.
     const lock: unknown = JSON.parse(
       await readFile(join(root, ".next/dev/lock"), "utf8"),
     );
-    if (typeof lock === "object" && lock !== null && "pid" in lock) {
-      const { pid } = lock;
-      if (typeof pid === "number" && Number.isSafeInteger(pid) && pid > 1) {
-        return pid;
+    if (
+      typeof lock === "object" &&
+      lock !== null &&
+      "pid" in lock &&
+      "appUrl" in lock
+    ) {
+      const { pid, appUrl } = lock;
+      if (
+        typeof pid === "number" &&
+        Number.isSafeInteger(pid) &&
+        pid > 1 &&
+        typeof appUrl === "string"
+      ) {
+        return { pid, appUrl };
       }
     }
   } catch (error) {
@@ -62,6 +81,18 @@ async function isCheckoutServer(pid: number, root: string): Promise<boolean> {
   return result?.status === 0 && result.stdout.split("\n").includes(`n${cwd}`);
 }
 
+// This checkout's development server, if it is running. A stale lock can name a
+// PID that now belongs to another process.
+async function runningDevelopmentServer(
+  root: string,
+): Promise<DevelopmentServer | undefined> {
+  const server = await lockedServer(root);
+  if (server !== undefined && (await isCheckoutServer(server.pid, root))) {
+    return server;
+  }
+  return undefined;
+}
+
 // Signal 0 only checks that the server is still there.
 function signalServer(
   pid: number,
@@ -79,11 +110,11 @@ function signalServer(
 }
 
 async function stopDevelopmentServer(root: string): Promise<void> {
-  const pid = await lockPid(root);
-  // A stale lock can name a PID that now belongs to another process.
-  if (pid === undefined || !(await isCheckoutServer(pid, root))) {
+  const server = await runningDevelopmentServer(root);
+  if (server === undefined) {
     return;
   }
+  const { pid } = server;
   if (signalServer(pid, "SIGTERM") === "gone") {
     return;
   }
@@ -101,4 +132,4 @@ async function stopDevelopmentServer(root: string): Promise<void> {
   }
 }
 
-export { stopDevelopmentServer };
+export { runningDevelopmentServer, stopDevelopmentServer };

@@ -32,7 +32,10 @@ function menuRow(tone?: "danger"): string {
 // A row's actions: a ⋯ button, named label, that opens a menu of them,
 // under heading when given. triggerRef reaches the button, and
 // finalFocus may keep focus from returning to it as the menu closes,
-// such as when an action opens a dialog.
+// such as when an action opens a dialog. The popup follows the button in the
+// page, so it stays in its row's landmark. With portal, it goes at the end of
+// the page, beside the open dialog or inside the modal drawer. Use portal where
+// a box around the button clips or shifts fixed content, as a dialog does.
 function ActionsMenu({
   label,
   heading,
@@ -58,12 +61,20 @@ function ActionsMenu({
   readonly portal?: boolean;
   readonly children: ReactNode;
 }): JSX.Element {
-  const choices =
-    selection === undefined ? (
-      children
-    ) : (
-      <Menu.RadioGroup value={selection}>{children}</Menu.RadioGroup>
+  let choices = children;
+  if (selection !== undefined) {
+    choices = <Menu.RadioGroup value={selection}>{children}</Menu.RadioGroup>;
+  }
+  if (heading !== undefined) {
+    choices = (
+      <Menu.Group>
+        <Menu.GroupLabel className="px-3 pt-2 pb-1">
+          <SectionLabel>{heading}</SectionLabel>
+        </Menu.GroupLabel>
+        {choices}
+      </Menu.Group>
     );
+  }
   let position = "z-(--z-notification) min-w-40";
   let hostLayer = "fixed z-(--z-notification)";
   if (variant === "picker") {
@@ -75,7 +86,6 @@ function ActionsMenu({
   const popup = (
     <Menu.Positioner align={align} className={position} positionMethod="fixed">
       <Menu.Popup className={POPUP_SURFACE} finalFocus={finalFocus}>
-        {heading !== undefined && <MenuHeading>{heading}</MenuHeading>}
         {choices}
       </Menu.Popup>
     </Menu.Positioner>
@@ -85,7 +95,7 @@ function ActionsMenu({
       isOpen: boolean,
       { trigger: anchor }: Menu.Root.ChangeEventDetails,
     ): void => {
-      if (isOpen) {
+      if (portal === true && isOpen) {
         const dialog = anchor?.closest<HTMLElement>("[role=dialog]");
         const dialogPortal: HTMLElement | null | undefined =
           dialog?.getAttribute("data-surface") === "dialog"
@@ -94,7 +104,7 @@ function ActionsMenu({
         setContainer(dialogPortal ?? modalDrawerOf(anchor));
       }
     },
-    [],
+    [portal],
   );
   let landmark: ReactElement | undefined;
   let portalHost: Menu.Portal.Props["container"] = menuHostRef;
@@ -125,19 +135,6 @@ function ActionsMenu({
   );
 }
 
-// A heading in an actions menu, over the choices after it.
-function MenuHeading({
-  children,
-}: {
-  readonly children: ReactNode;
-}): JSX.Element {
-  return (
-    <div className="px-3 pt-2 pb-1">
-      <SectionLabel>{children}</SectionLabel>
-    </div>
-  );
-}
-
 // One choice in an actions menu, with its icon.
 function MenuAction({
   children,
@@ -145,7 +142,6 @@ function MenuAction({
   tone,
   onSelect,
   disabled = false,
-  label,
   value,
 }: {
   readonly children: ReactNode;
@@ -153,7 +149,6 @@ function MenuAction({
   readonly tone?: "danger";
   readonly onSelect: () => void;
   readonly disabled?: boolean;
-  readonly label?: string;
   // A value makes this a radio choice in a menu that has a selection.
   readonly value?: string | undefined;
 }): JSX.Element {
@@ -167,7 +162,6 @@ function MenuAction({
         closeOnClick={true}
         onClick={onSelect}
         disabled={disabled}
-        aria-label={label}
       >
         <span className="inline-flex w-4 shrink-0" aria-hidden={true}>
           <Menu.RadioItemIndicator>
@@ -180,12 +174,7 @@ function MenuAction({
     );
   }
   return (
-    <Menu.Item
-      className={menuRow(tone)}
-      onClick={onSelect}
-      disabled={disabled}
-      aria-label={label}
-    >
+    <Menu.Item className={menuRow(tone)} onClick={onSelect} disabled={disabled}>
       {drawing}
       {children}
     </Menu.Item>
@@ -243,11 +232,4 @@ function MenuSeparator(): JSX.Element {
   return <Menu.Separator className="my-1 border-t border-line-row" />;
 }
 
-export {
-  ActionsMenu,
-  MenuAction,
-  MenuCheck,
-  MenuHeading,
-  MenuLink,
-  MenuSeparator,
-};
+export { ActionsMenu, MenuAction, MenuCheck, MenuLink, MenuSeparator };

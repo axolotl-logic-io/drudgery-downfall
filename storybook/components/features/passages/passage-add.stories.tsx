@@ -1,5 +1,4 @@
-import type { StoryContext } from "@storybook/nextjs-vite";
-import { createRef, type JSX } from "react";
+import { createRef } from "react";
 import { expect, fn, screen } from "storybook/test";
 import preview from "#.storybook/preview.tsx";
 import {
@@ -7,32 +6,10 @@ import {
   TASK_PASSAGE_TASKS,
   TASKS,
 } from "#storybook/shared/passages.ts";
-import {
-  PassageAdd,
-  PassageTaskGroups,
-} from "@/components/features/passages/passage-add.tsx";
-import { GRIMOIRE_OVERVIEW_COPY } from "@/copy/features/grimoires/grimoire-overview.ts";
+import type { PlayContext } from "#storybook/shared/play-open.ts";
+import { PassageAdd } from "@/components/features/passages/passage-add.tsx";
 import { PASSAGES_COPY } from "@/copy/features/passages/passages.ts";
 import { CADENCE_COPY } from "@/copy/features/streaks/cadence.ts";
-import type { Task } from "@/domain/features/passages/task.ts";
-
-// Draws a group of tasks as the passage page would, as a plain list.
-function group(tasks: readonly Task[], label: string): JSX.Element | null {
-  if (tasks.length === 0) {
-    return null;
-  }
-  return (
-    <section aria-label={label}>
-      <ul className="flex flex-col gap-1">
-        {tasks.map((task) => (
-          <li key={task.id}>{task.text}</li>
-        ))}
-      </ul>
-    </section>
-  );
-}
-
-type PlayContext = Pick<StoryContext, "canvas" | "userEvent">;
 
 // Types text in the box.
 async function type(
@@ -66,7 +43,7 @@ export const Refused = meta.story({
   play: async (context: PlayContext): Promise<void> => {
     await type(context, `${OPEN_TASK.text}{Enter}`);
     await expect(await context.canvas.findByRole("alert")).toHaveTextContent(
-      GRIMOIRE_OVERVIEW_COPY.adder.already(OPEN_TASK.text, false),
+      `“${OPEN_TASK.text}” is already in this passage.`,
     );
   },
 });
@@ -84,26 +61,4 @@ export const WeeklyCadence = meta.story({
       }),
     );
   },
-});
-
-export const Results = meta.story({
-  render: () => (
-    <PassageTaskGroups
-      type="task"
-      contents={TASK_PASSAGE_TASKS}
-      group={group}
-      name={TASKS.name}
-    />
-  ),
-});
-
-export const NoResults = meta.story({
-  render: () => (
-    <PassageTaskGroups
-      type="tally"
-      contents={[]}
-      group={group}
-      name={TASKS.name}
-    />
-  ),
 });

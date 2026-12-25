@@ -24,7 +24,3 @@ const meta = preview.meta({
 });
 
 export const Default = meta.story({});
-
-export const UnderHeader = meta.story({
-  args: { underHeader: true },
-});

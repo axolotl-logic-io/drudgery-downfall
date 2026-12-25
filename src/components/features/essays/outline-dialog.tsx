@@ -1,12 +1,6 @@
 "use client";
 
-import {
-  type JSX,
-  type SubmitEvent,
-  useCallback,
-  useRef,
-  useState,
-} from "react";
+import { type JSX, type SubmitEvent, useRef, useState } from "react";
 import { Button } from "@/components/base/button.tsx";
 import {
   DialogActions,
@@ -44,24 +38,20 @@ function OutlineDialog({
   readonly problem: string | undefined;
   readonly onClose: () => void;
   readonly onSave: (change: OutlineChange) => void;
-  readonly finalFocus: () => boolean;
+  readonly finalFocus: () => boolean | undefined;
 }): JSX.Element {
   const { kind } = mode;
   const [nameProblem, setNameProblem] = useState<string>();
   const formRef = useRef<HTMLFormElement>(null);
-  const focusField = useCallback((): boolean => {
-    const field = formRef.current?.querySelector("input, select");
-    if (field instanceof HTMLElement) {
-      field.focus();
-      return false;
-    }
-    return true;
-  }, []);
+  function firstField(): HTMLElement | null | undefined {
+    return formRef.current?.querySelector<HTMLElement>("input, select");
+  }
   function onSubmit(event: SubmitEvent<HTMLFormElement>): void {
     event.preventDefault();
     const form = new FormData(event.currentTarget);
     if (mode.kind === "move") {
-      const parentId = NODE_ID.safeParse(form.get("destination")).data ?? null;
+      const destination = form.get("destination");
+      const parentId = destination === "" ? null : NODE_ID.parse(destination);
       onSave({ kind: "move", id: mode.node.id, to: { parentId } });
       return;
     }
@@ -77,8 +67,7 @@ function OutlineDialog({
     if (mode.kind === "section") {
       onSave({
         kind: "add",
-        after: mode.after,
-        inside: mode.inside,
+        place: mode.place,
         node: { kind: mode.kind, name },
       });
     } else {
@@ -123,10 +112,9 @@ function OutlineDialog({
       title={title}
       closeLabel={COPY.close}
       closeDisabled={busy}
-      trigger={null}
       open={true}
       onOpenChange={onOpenChange}
-      initialFocus={focusField}
+      initialFocus={firstField}
       finalFocus={finalFocus}
     >
       <form ref={formRef} className="grid gap-3" onSubmit={onSubmit}>

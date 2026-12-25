@@ -1,105 +1,41 @@
-import type { ComponentType, ContextType, JSX } from "react";
+import type { ComponentType, JSX } from "react";
 import preview from "#.storybook/preview.tsx";
-import { ADDRESS } from "#storybook/shared/essays.ts";
-import { startTimer } from "#storybook/shared/timer.ts";
+import { ADDRESS, PANEL_ESSAY } from "#storybook/shared/essays.ts";
+import { stopClock, WORKING } from "#storybook/shared/timer.ts";
+import { withTimer } from "#storybook/shared/with-timer.tsx";
 import { GrimoirePanel } from "@/components/features/grimoires/grimoire-panel.tsx";
-import { MS_PER_MINUTE } from "@/constants/shared/time.ts";
-import type { EssayAddress } from "@/domain/features/essays/essay-address.ts";
-import type { EssayNote } from "@/domain/features/essays/essay-note.ts";
-import type { EssayToolsView } from "@/domain/features/essays/essay-words.ts";
-import type { TimerSchedule } from "@/domain/features/timer/schedule.ts";
-import { USER_ID } from "@/domain/shared/ids.ts";
-import { TimerContext } from "@/hooks/features/timer/use-account-timer.ts";
-
-const WORK_ELAPSED_MINUTES = 10;
-const ACCOUNT = USER_ID.parse("00000000-0000-4000-8000-000000000593");
-const TODAY = "2026-12-19";
-const WORD_GOAL = 1000;
-const DRAFT_WORDS = 640;
-const DRAFT_PARAGRAPHS = 6;
-const LOADED_MS = Date.now();
-
-// The schedule starts relative to when the story loads, so the timer shows
-// a work phase with time left.
-const WORKING: TimerSchedule = {
-  workMinutes: 25,
-  breakMinutes: 5,
-  startMs: LOADED_MS - WORK_ELAPSED_MINUTES * MS_PER_MINUTE,
-};
-
-const NOTES: readonly EssayNote[] = [
-  {
-    id: "note-1",
-    text: "Check the herbarium accession numbers before revising the second section.",
-    createdAt: new Date("2026-12-18T16:30:00.000Z"),
-  },
-];
-
-const ESSAY_VIEW: EssayToolsView = {
-  id: ADDRESS.essayId,
-  title: "Chapter Two Draft",
-  count: DRAFT_WORDS,
-  wordGoal: WORD_GOAL,
-  paragraphCount: DRAFT_PARAGRAPHS,
-  days: [
-    { date: "2026-12-18", total: 150 },
-    { date: TODAY, total: 80 },
-  ],
-  today: TODAY,
-};
-
-const ESSAY: {
-  readonly address: EssayAddress;
-  readonly view: EssayToolsView;
-  readonly notes: readonly EssayNote[];
-} = {
-  address: ADDRESS,
-  view: ESSAY_VIEW,
-  notes: NOTES,
-};
-
-function withSchedule(
-  schedule: TimerSchedule | undefined,
-): (Story: ComponentType) => JSX.Element {
-  // Each decorator builds its context value once, so every render reuses it.
-  const timer: ContextType<typeof TimerContext> = {
-    account: ACCOUNT,
-    schedule,
-    history: [],
-    start: startTimer,
-  };
-  return (Story: ComponentType): JSX.Element => (
-    <TimerContext value={timer}>
-      <div className="max-w-sm min-w-0">
-        <Story />
-      </div>
-    </TimerContext>
-  );
-}
 
 // The panel beside a grimoire. With an essay, it shows the essay's tabs and
 // the time left in the running timer. Without one, it shows the timer alone.
 const meta = preview.meta({
   component: GrimoirePanel,
+  beforeEach: stopClock,
+  decorators: [
+    (Story: ComponentType): JSX.Element => (
+      <div className="max-w-sm min-w-0">
+        <Story />
+      </div>
+    ),
+  ],
   args: {
     grimoireId: ADDRESS.grimoireId,
   },
 });
 
 export const TimerOnly = meta.story({
-  decorators: [withSchedule(undefined)],
+  decorators: [withTimer()],
 });
 
 export const TimerRunning = meta.story({
-  decorators: [withSchedule(WORKING)],
+  decorators: [withTimer(WORKING)],
 });
 
 export const WithEssay = meta.story({
-  decorators: [withSchedule(undefined)],
-  args: { essay: ESSAY },
+  decorators: [withTimer()],
+  args: { essay: PANEL_ESSAY },
 });
 
 export const WithEssayAndTimer = meta.story({
-  decorators: [withSchedule(WORKING)],
-  args: { essay: ESSAY },
+  decorators: [withTimer(WORKING)],
+  args: { essay: PANEL_ESSAY },
 });

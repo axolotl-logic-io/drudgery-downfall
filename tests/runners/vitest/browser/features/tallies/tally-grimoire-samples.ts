@@ -2,7 +2,6 @@
 // UTC, with words written over the last days, one below zero, and books read
 // with no day yet.
 
-import { sampleGrimoireId } from "#tests/runners/vitest/shared/id-test-kit.ts";
 import { PASSAGE_ID } from "@/domain/features/passages/passage.ts";
 import { TASK_ID } from "@/domain/features/passages/task.ts";
 import type { TallyGrimoire } from "@/domain/features/tallies/tally.ts";
@@ -16,10 +15,6 @@ const WORDS_ID = TASK_ID.parse("9c1d2e3f-4a5b-4c6d-9e7f-8a9b0c1d2e3f");
 const BOOKS_ID = TASK_ID.parse("3e4f5a6b-7c8d-4e9f-8a0b-1c2d3e4f5a6b");
 
 const TALLY_GRIMOIRE: TallyGrimoire = {
-  grimoire: {
-    id: sampleGrimoireId("7a2b3c4d-5e6f-4a7b-8c9d-0e1f2a3b4c5d"),
-    name: "Writing",
-  },
   today: "2026-11-24",
   tallies: [
     {

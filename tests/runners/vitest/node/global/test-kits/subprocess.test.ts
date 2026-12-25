@@ -1,5 +1,4 @@
 import { describe, expect, test, vi } from "vitest";
-import { matching } from "#tests/runners/vitest/shared/matchers.mts";
 import { subprocesses } from "#tests/runners/vitest/shared/subprocess-test-kit.mts";
 
 const COMMAND_FAILURE =
@@ -19,7 +18,7 @@ describe("test subprocesses", () => {
 
     await expect(command).rejects.toMatchObject({
       code: 23,
-      message: matching.stringMatching(COMMAND_FAILURE),
+      message: expect.stringMatching(COMMAND_FAILURE),
       stdout: "setup output\n",
       stderr: "setup error\n",
     });
@@ -43,7 +42,7 @@ describe("test subprocesses", () => {
 
       await expect(child.finished).rejects.toMatchObject({
         code: null,
-        message: matching.stringMatching(CANCELLED_FAILURE),
+        message: expect.stringMatching(CANCELLED_FAILURE),
         stdout: "ready\n",
         stderr: "waiting\n",
       });

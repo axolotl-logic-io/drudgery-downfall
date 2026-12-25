@@ -1,9 +1,7 @@
+import { eq } from "drizzle-orm";
 import { describe, expect, test } from "vitest";
 import { readActivity } from "#tests/runners/vitest/server/shared/experience-test-kit.ts";
-import {
-  tagsExpiredBy,
-  tagsKeptBy,
-} from "#tests/runners/vitest/server/shared/read-cache-test-kit.ts";
+import { expiredReads } from "#tests/runners/vitest/server/shared/read-cache-test-kit.ts";
 import { checkOffAt } from "#tests/runners/vitest/server/shared/stored-check-off-test-kit.ts";
 import { historyOf } from "#tests/runners/vitest/server/shared/streak-test-kit.ts";
 import { requireTestCondition } from "#tests/shared/condition-test-kit.ts";
@@ -13,15 +11,14 @@ import {
   addMember,
 } from "#tests/shared/stored-members-test-kit.ts";
 import { testData } from "#tests/shared/test-database/data-test-kit.ts";
-import {
-  readPassages,
-  readTasksNow,
-} from "#tests/shared/test-database/page-reads-test-kit.ts";
+import { readTasksNow } from "#tests/shared/test-database/page-reads-test-kit.ts";
 import { seedFight } from "#tests/shared/test-database/stored-fight-test-kit.ts";
 import { testUser } from "#tests/shared/test-database/user-test-kit.ts";
 import { MS_PER_DAY, MS_PER_MINUTE } from "@/constants/shared/time.ts";
 import { changeGrimoireStatus } from "@/server/features/grimoires/grimoire-writes.ts";
 import { writePassageContents } from "@/server/features/passages/task-writes.ts";
+import { getDb } from "@/server/shared/db/client.ts";
+import { passages } from "@/server/shared/db/tables/passages.ts";
 import { checkedNumbers, counts, tasksOf } from "./relocation-test-kit.ts";
 import { twoGrimoires } from "./two-grimoires-test-kit.ts";
 
@@ -47,10 +44,35 @@ describe("moving a task to another grimoire", () => {
 
     await expect(
       writePassageContents(owner.id, origin.id, tasks.id, change),
-    ).resolves.toMatchObject({ kind: "missing" });
+    ).resolves.toMatchObject({ kind: "inactive" });
     await expect(
       readTasksNow(owner.id, origin.id, tasks.id),
     ).resolves.toMatchObject([{ id: task.id }]);
+  });
+
+  test("is refused when the destination has a task with its text", async () => {
+    const { owner, origin, destination, tasks, incoming, task } =
+      await twoGrimoires();
+    const taken = await testData(owner).task(destination, task.text);
+
+    await expect(
+      writePassageContents(owner.id, origin.id, tasks.id, {
+        kind: "move",
+        id: task.id,
+        destination: incoming.id,
+        destinationGrimoire: destination.id,
+      }),
+    ).resolves.toStrictEqual({
+      kind: "duplicate",
+      text: task.text,
+      checkedOff: false,
+    });
+    await expect(
+      readTasksNow(owner.id, origin.id, tasks.id),
+    ).resolves.toMatchObject([{ id: task.id }]);
+    await expect(
+      readTasksNow(owner.id, destination.id, incoming.id),
+    ).resolves.toMatchObject([{ id: taken.id }]);
   });
 
   test("changes who sees the task and expires both passages", async () => {
@@ -74,25 +96,22 @@ describe("moving a task to another grimoire", () => {
       readTasksNow(newMember.id, destination.id, incoming.id),
     ).resolves.toStrictEqual([]);
 
-    const originReads = await tagsKeptBy(() =>
-      readTasksNow(oldMember.id, origin.id, tasks.id),
-    );
-    const destinationReads = await tagsKeptBy(() =>
-      readTasksNow(newMember.id, destination.id, incoming.id),
-    );
-    const expired = await tagsExpiredBy(async () => {
-      await expect(
-        writePassageContents(mover.id, origin.id, tasks.id, {
-          kind: "move",
-          id: task.id,
-          destination: incoming.id,
-          destinationGrimoire: destination.id,
-        }),
-      ).resolves.toMatchObject({ kind: "saved" });
-    });
-
-    expect([...originReads].some((tag) => expired.has(tag))).toBe(true);
-    expect([...destinationReads].some((tag) => expired.has(tag))).toBe(true);
+    await expect(
+      expiredReads(
+        async () => {
+          await expect(
+            writePassageContents(mover.id, origin.id, tasks.id, {
+              kind: "move",
+              id: task.id,
+              destination: incoming.id,
+              destinationGrimoire: destination.id,
+            }),
+          ).resolves.toMatchObject({ kind: "saved" });
+        },
+        () => readTasksNow(oldMember.id, origin.id, tasks.id),
+        () => readTasksNow(newMember.id, destination.id, incoming.id),
+      ),
+    ).resolves.toStrictEqual([true, true]);
     await expect(
       readTasksNow(oldMember.id, origin.id, tasks.id),
     ).resolves.toMatchObject([{ id: following.id }]);
@@ -142,11 +161,13 @@ describe("moving a task to another grimoire", () => {
     });
 
     requireTestCondition(moved.kind === "saved", "The task was moved");
-    const sourceAfterMove = (await readPassages(owner.id, origin.id)).find(
-      ({ id }) => id === tasks.id,
-    );
 
-    expect(sourceAfterMove?.version).toBe(moved.version);
+    await expect(
+      getDb()
+        .select({ version: passages.version })
+        .from(passages)
+        .where(eq(passages.id, tasks.id)),
+    ).resolves.toStrictEqual([{ version: moved.version }]);
 
     const afterMove = new Date(Date.now() + MS_PER_MINUTE);
     const oldFight = await readActivity(owner.id, afterMove);
@@ -242,37 +263,17 @@ describe("moving a task to another grimoire", () => {
     ).resolves.toStrictEqual({ kind: "missing" });
   });
 
-  test("ends the open Undo and Redo of both passages", async () => {
+  test("ends the open Undo of the task's edit", async () => {
     const { owner, origin, destination, tasks, incoming, task } =
       await twoGrimoires();
-    const from = { grimoireId: origin.id, passageId: tasks.id };
-    const to = { grimoireId: destination.id, passageId: incoming.id };
-    async function change(
-      { grimoireId, passageId }: typeof from,
-      body: Parameters<typeof writePassageContents>[3],
-    ): Promise<number> {
-      const written = await writePassageContents(
-        owner.id,
-        grimoireId,
-        passageId,
-        body,
-      );
-      requireTestCondition(written.kind === "saved", "Nothing was saved");
-      return written.version;
-    }
-    async function openRedo(where: typeof from): Promise<number> {
-      const version = await change(where, { kind: "add", text: "Pack" });
-      return await change(where, { kind: "undo", version });
-    }
-    const edited = await change(from, {
+    const edited = await writePassageContents(owner.id, origin.id, tasks.id, {
       kind: "edit",
       id: task.id,
       text: "Buy a dictionary",
     });
-    const redoFrom = await openRedo(from);
-    const redoTo = await openRedo(to);
+    requireTestCondition(edited.kind === "saved", "Nothing was saved");
 
-    await change(from, {
+    await writePassageContents(owner.id, origin.id, tasks.id, {
       kind: "move",
       id: task.id,
       destination: incoming.id,
@@ -281,20 +282,8 @@ describe("moving a task to another grimoire", () => {
 
     await expect(
       writePassageContents(owner.id, origin.id, tasks.id, {
-        kind: "redo",
-        version: redoFrom,
-      }),
-    ).resolves.toStrictEqual({ kind: "unchanged" });
-    await expect(
-      writePassageContents(owner.id, destination.id, incoming.id, {
-        kind: "redo",
-        version: redoTo,
-      }),
-    ).resolves.toStrictEqual({ kind: "unchanged" });
-    await expect(
-      writePassageContents(owner.id, origin.id, tasks.id, {
         kind: "undo",
-        version: edited,
+        version: edited.version,
       }),
     ).resolves.toStrictEqual({ kind: "unchanged" });
     await expect(

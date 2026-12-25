@@ -26,7 +26,9 @@ export const Checkable = meta.story({});
 
 export const NotCheckable = meta.story({ args: { checkable: false } });
 
-export const Searched = meta.story({ args: { search: "botany" } });
+export const Searched = meta.story({ args: { search: "cultivating" } });
+
+export const NoMatch = meta.story({ args: { search: "botany" } });
 
 export const Filtered = meta.story({
   args: { hideChecked: true },

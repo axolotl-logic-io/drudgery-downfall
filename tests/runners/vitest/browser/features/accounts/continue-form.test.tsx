@@ -5,9 +5,14 @@ import { describe, expect, test, vi } from "vitest";
 import { page } from "vitest/browser";
 import { render } from "vitest-browser-react";
 import { holdAction } from "#tests/runners/vitest/browser/shared/hold-action-test-kit.ts";
+import {
+  fieldState,
+  refusedField,
+} from "#tests/runners/vitest/browser/shared/refused-field-test-kit.ts";
 import { retype } from "#tests/runners/vitest/browser/shared/stable/browser.ts";
 import { chooseOption } from "#tests/runners/vitest/browser/shared/stable/combobox.browser.ts";
 import { named } from "#tests/shared/stable/named.ts";
+import { continueSignInAction } from "@/actions/features/accounts/continue-sign-in-action.ts";
 import { ContinueForm } from "@/components/features/accounts/continue-form.tsx";
 import {
   localTimeZone,
@@ -20,12 +25,6 @@ import {
 import { ACCOUNT_COPY } from "@/copy/features/accounts/account.ts";
 import { LINK_PAGE_COPY } from "@/copy/features/accounts/login.ts";
 import type { FormState } from "@/domain/shared/form-state.ts";
-import { continueSignInAction } from "./account-actions-test-kit.ts";
-
-vi.mock(
-  import("@/actions/features/accounts/continue-sign-in-action.ts"),
-  () => import("./account-actions-test-kit.ts"),
-);
 
 const TIME_ZONES = timeZoneChoices();
 
@@ -34,15 +33,14 @@ function signUpForm(): JSX.Element {
     <ContinueForm
       token="verification"
       destination={undefined}
-      signup={true}
-      timeZones={TIME_ZONES}
+      signup={{ timeZones: TIME_ZONES }}
     />
   );
 }
 
 describe("the form that continues from a link", () => {
   test("sign-up offers the browser's time zone, and sends the one chosen", async () => {
-    const sent = holdAction(continueSignInAction);
+    const sent = holdAction(vi.mocked(continueSignInAction));
     await render(signUpForm());
     const timeZone = page.getByRole(
       ...named("combobox", ACCOUNT_COPY.timeZoneLabel),
@@ -68,7 +66,7 @@ describe("the form that continues from a link", () => {
 
   test("a name over the limit stays in the field, which says how to fix it", async () => {
     const long = "f".repeat(USER_NAME_MAX + 1);
-    continueSignInAction.mockResolvedValueOnce({
+    vi.mocked(continueSignInAction).mockResolvedValueOnce({
       kind: "invalid",
       message: ACCOUNT_COPY.nameProblems["too-long"],
     });
@@ -81,13 +79,14 @@ describe("the form that continues from a link", () => {
     await retype(name, long);
     await page.getByRole(...named("button", LINK_PAGE_COPY.continue)).click();
 
-    await expect.element(name).toHaveFocus();
     await expect
-      .element(name)
-      .toHaveAccessibleDescription(
-        `${ACCOUNT_COPY.nameLimit} ${ACCOUNT_COPY.nameProblems["too-long"]}`,
+      .poll(() => fieldState(name))
+      .toStrictEqual(
+        refusedField(
+          long,
+          `${ACCOUNT_COPY.nameLimit} ${ACCOUNT_COPY.nameProblems["too-long"]}`,
+        ),
       );
-    await expect.element(name).toHaveValue(long);
   });
 
   test.for([
@@ -96,9 +95,9 @@ describe("the form that continues from a link", () => {
       reply: (): Promise<FormState<never, "invalid" | "error">> =>
         Promise.resolve({
           kind: "invalid",
-          message: ACCOUNT_COPY.nameProblems.braces,
+          message: ACCOUNT_COPY.nameProblems["multi-line"],
         }),
-      message: ACCOUNT_COPY.nameProblems.braces,
+      message: ACCOUNT_COPY.nameProblems["multi-line"],
     },
     {
       answer: "no answer",
@@ -109,7 +108,7 @@ describe("the form that continues from a link", () => {
   ])(
     "a form sent before hydration shows $answer after it",
     async ({ reply, message }) => {
-      continueSignInAction.mockImplementationOnce(reply);
+      vi.mocked(continueSignInAction).mockImplementationOnce(reply);
       const container = document.createElement("div");
       // A fragment's scripts run, unlike innerHTML's. React's holds the form.
       container.append(

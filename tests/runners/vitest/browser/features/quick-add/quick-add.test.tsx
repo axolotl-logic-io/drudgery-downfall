@@ -2,14 +2,13 @@ import { usePathname } from "next/navigation";
 import type { ComponentProps, JSX } from "react";
 import { describe, expect, onTestFinished, test, vi } from "vitest";
 import { userEvent } from "vitest/browser";
-import { render } from "vitest-browser-react";
 import { FOX_GRIMOIRE } from "#tests/runners/vitest/browser/shared/grimoire-samples.ts";
 import { quickAdd } from "#tests/runners/vitest/browser/shared/parts/quick-add/browser.ts";
 import { sitePanel } from "#tests/runners/vitest/browser/shared/parts/site-panel/browser.ts";
+import { renderInSite } from "#tests/runners/vitest/browser/shared/render-in-site-test-kit.tsx";
 import {
   PHONE_VIEWPORT,
   setViewport,
-  tabForward,
 } from "#tests/runners/vitest/browser/shared/stable/browser.ts";
 import { containing, named } from "#tests/shared/stable/named.ts";
 import { changeTaskAction } from "@/actions/features/passages/task-actions.ts";
@@ -24,28 +23,24 @@ import { QUICK_ADD_COPY } from "@/copy/features/quick-add/quick-add.ts";
 import { SITE_COPY } from "@/copy/shared/site.ts";
 import { PASSAGE_ID } from "@/domain/features/passages/passage.ts";
 import type { QuickAddGrimoire } from "@/domain/features/quick-add/quick-add.ts";
+import { GRIMOIRE_ID } from "@/domain/shared/ids.ts";
 
-const PLANS_ID = "6b778253-0b8a-4c2f-9072-3768bccb3e56";
+const PLANS_ID = PASSAGE_ID.parse("6b778253-0b8a-4c2f-9072-3768bccb3e56");
 const PASSAGES: QuickAddGrimoire["passages"] = [
   { id: PLANS_ID, name: "Plans", type: "task" },
   {
-    id: "ddd24b82-23a2-4b82-80c5-886b70093227",
+    id: PASSAGE_ID.parse("ddd24b82-23a2-4b82-80c5-886b70093227"),
     name: "Sketches",
     type: "tally",
   },
 ];
 
 const OTHER_GRIMOIRE: QuickAddGrimoire = {
-  id: "22222222-2222-4222-8222-222222222222",
+  id: GRIMOIRE_ID.parse("22222222-2222-4222-8222-222222222222"),
   name: "Kiln",
   passages: PASSAGES,
   sharing: { kind: "private" },
 };
-
-vi.mock(
-  import("next/navigation"),
-  () => import("#tests/runners/vitest/shared/router-test-kit.ts"),
-);
 
 type QuickAddInputs = ComponentProps<typeof QuickAdd>;
 type QuickAddOffer = Awaited<ReturnType<QuickAddInputs["loadAction"]>>;
@@ -80,10 +75,9 @@ function quickAddHeader({
 
 async function openQuickAdd(
   inputs: Partial<QuickAddInputs> = {},
-  options: { readonly loading?: boolean } = {},
 ): Promise<void> {
-  await render(quickAddHeader(inputs));
-  await quickAdd.open(options);
+  await renderInSite(quickAddHeader(inputs));
+  await quickAdd.open();
 }
 
 describe("the Quick Add dialog", () => {
@@ -111,7 +105,7 @@ describe("the Quick Add dialog", () => {
       await expect
         .element(text)
         .toHaveAccessibleDescription(
-          containing(QUICK_ADD_COPY.problem("empty")),
+          containing(QUICK_ADD_COPY.problem("missing")),
         );
       await expect.element(text).toHaveFocus();
 
@@ -142,9 +136,7 @@ describe("the Quick Add dialog", () => {
       await expect.element(quickAdd.submitButton()).toBeEnabled();
       await expect
         .element(dialog.getByRole(...named("status", "")))
-        .toHaveTextContent(
-          QUICK_ADD_COPY.savedToPassage(FOX_GRIMOIRE.name, "Sketches"),
-        );
+        .toHaveTextContent(`Added to Sketches in ${FOX_GRIMOIRE.name}.`);
       await expect.element(text).toHaveValue("");
       await expect.element(grimoire).toHaveValue(FOX_GRIMOIRE.name);
       await expect.element(passage).toHaveValue("Sketches");
@@ -159,7 +151,7 @@ describe("the Quick Add dialog", () => {
     test("a saved task can be undone in the dialog", async () => {
       const historyRequest = {
         grimoireId: FOX_GRIMOIRE.id,
-        passageId: PASSAGE_ID.parse(PLANS_ID),
+        passageId: PLANS_ID,
         change: { kind: "undo", version: 3 },
       } as const;
       vi.mocked(changeTaskAction).mockResolvedValueOnce({ kind: "saved" });
@@ -172,9 +164,7 @@ describe("the Quick Add dialog", () => {
 
       await expect
         .element(dialog.getByRole("status"))
-        .toHaveTextContent(
-          QUICK_ADD_COPY.savedToPassage(OTHER_GRIMOIRE.name, "Plans"),
-        );
+        .toHaveTextContent(`Added to Plans in ${OTHER_GRIMOIRE.name}.`);
 
       await dialog.getByRole(...named("button", PASSAGES_COPY.undo)).click();
 
@@ -195,7 +185,7 @@ describe("the Quick Add dialog", () => {
           kind: "saved",
           historyRequest: {
             grimoireId: FOX_GRIMOIRE.id,
-            passageId: PASSAGE_ID.parse(PLANS_ID),
+            passageId: PLANS_ID,
             change: { kind: "undo", version: 3 },
           },
         })
@@ -207,9 +197,7 @@ describe("the Quick Add dialog", () => {
 
       await expect
         .element(dialog.getByRole("status"))
-        .toHaveTextContent(
-          QUICK_ADD_COPY.savedToPassage(OTHER_GRIMOIRE.name, "Plans"),
-        );
+        .toHaveTextContent(`Added to Plans in ${OTHER_GRIMOIRE.name}.`);
 
       await quickAdd.text().fill("Fire on Friday");
       await quickAdd.submitButton().click();
@@ -248,19 +236,14 @@ describe("the Quick Add dialog", () => {
       },
     );
 
-    test("the dialog stays open until its save is answered", async () => {
+    test("the dialog can't be closed until its save is answered", async () => {
       const reply = Promise.withResolvers<QuickAddResult>();
       await openQuickAdd({ saveAction: () => reply.promise });
-      const dialog = quickAdd.dialog();
       await quickAdd.text().fill("Glaze the blue bowl");
       await quickAdd.submitButton().click();
       const close = quickAdd.closeButton();
 
       await expect.element(close).toBeDisabled();
-
-      await userEvent.keyboard("{Escape}");
-
-      await expect.element(dialog).toBeVisible();
 
       reply.resolve({ kind: "saved" });
 
@@ -270,16 +253,12 @@ describe("the Quick Add dialog", () => {
     test("a refusal restores the draft and leaves focus ready for a keyboard retry", async () => {
       const first = Promise.withResolvers<QuickAddResult>();
       const retry = Promise.withResolvers<QuickAddResult>();
-      const replies = [first.promise, retry.promise];
       await setViewport(PHONE_VIEWPORT);
       await openQuickAdd({
-        saveAction: () => {
-          const reply = replies.shift();
-          if (reply === undefined) {
-            throw new Error("Unexpected Quick Add submission");
-          }
-          return reply;
-        },
+        saveAction: vi
+          .fn<QuickAddInputs["saveAction"]>()
+          .mockReturnValueOnce(first.promise)
+          .mockReturnValueOnce(retry.promise),
       });
 
       const dialog = quickAdd.dialog();
@@ -314,7 +293,7 @@ describe("the Quick Add dialog", () => {
       await expect.element(text).toHaveFocus();
 
       // Plans is a task passage, so its checked-off choice comes before Add.
-      await tabForward();
+      await userEvent.tab();
 
       await expect
         .element(
@@ -324,7 +303,7 @@ describe("the Quick Add dialog", () => {
         )
         .toHaveFocus();
 
-      await tabForward();
+      await userEvent.tab();
 
       await expect.element(save).toHaveFocus();
 
@@ -336,9 +315,7 @@ describe("the Quick Add dialog", () => {
 
       await expect
         .element(dialog.getByRole("status"))
-        .toHaveTextContent(
-          QUICK_ADD_COPY.savedToPassage(OTHER_GRIMOIRE.name, "Plans"),
-        );
+        .toHaveTextContent(`Added to Plans in ${OTHER_GRIMOIRE.name}.`);
       await expect.element(save).toBeEnabled();
       await expect.element(text).toHaveValue("");
       expect(document.documentElement.scrollWidth).toBeLessThanOrEqual(

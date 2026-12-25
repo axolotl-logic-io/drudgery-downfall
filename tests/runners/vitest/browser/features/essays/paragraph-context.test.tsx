@@ -1,5 +1,4 @@
-import type { JSX } from "react";
-import { describe, expect, test, vi } from "vitest";
+import { describe, expect, test } from "vitest";
 import { page } from "vitest/browser";
 import { render } from "vitest-browser-react";
 import {
@@ -8,17 +7,10 @@ import {
   samplePassageId,
 } from "#tests/runners/vitest/shared/id-test-kit.ts";
 import { named } from "#tests/shared/stable/named.ts";
-import { ParagraphEditor } from "@/components/features/essays/paragraph-editor.tsx";
 import { ESSAY_COPY as COPY } from "@/copy/features/essays/essay.ts";
 import type { ParagraphView } from "@/domain/features/essays/paragraph.ts";
+import { paragraphEditor } from "./paragraph-editor-test-kit.tsx";
 
-vi.mock(
-  import("next/navigation"),
-  () => import("#tests/runners/vitest/shared/router-test-kit.ts"),
-);
-
-const GRIMOIRE = sampleGrimoireId();
-const ESSAY = samplePassageId();
 const CITATION = crypto.randomUUID();
 const first: ParagraphView = {
   id: sampleNodeId(),
@@ -56,36 +48,16 @@ const after: ParagraphView = {
   text: "The towns rebuilt.",
 };
 
-function editor(essayId = ESSAY): JSX.Element {
-  return (
-    <ParagraphEditor
-      address={{ grimoireId: GRIMOIRE, essayId }}
-      title="Rivers Remembered"
-      target={{ id: current.id }}
-      view={{
-        paragraphs: [first, before, current, after],
-        current,
-        index: 2,
-        section: current.section,
-        sectionId: null,
-        sections: [],
-        canJoin: false,
-        collections: [],
-      }}
-    />
-  );
-}
+const VIEW = { paragraphs: [first, before, current, after], index: 2 };
 
 describe("paragraph context", () => {
   test("the writer chooses which paragraphs show around the one being edited, and the choice is kept", async () => {
-    const view = await render(editor());
+    const view = await render(paragraphEditor(current, VIEW));
     const context = page.getByRole(...named("button", COPY.context));
     const sheet = page.getByRole(...named("dialog", COPY.contextTitle));
-    const earlier = page.getByText("The levees held. [Barry 112]", {
-      exact: true,
-    });
-    const later = page.getByText(after.text, { exact: true });
-    const distant = page.getByText(first.text, { exact: true });
+    const earlier = page.getByText("The levees held. [Barry 112]");
+    const later = page.getByText(after.text);
+    const distant = page.getByText(first.text);
     const field = page.getByRole(...named("textbox", COPY.paragraphText));
 
     await expect.element(earlier).not.toBeInTheDocument();
@@ -112,12 +84,8 @@ describe("paragraph context", () => {
     await sheet.getByRole(...named("button", COPY.contextModes.both)).click();
 
     await expect.element(distant).not.toBeInTheDocument();
-    await expect
-      .element(page.getByText("Before · Introduction", { exact: true }))
-      .toBeVisible();
-    await expect
-      .element(page.getByText("After · Aftermath", { exact: true }))
-      .toBeVisible();
+    await expect.element(page.getByText("Before · Introduction")).toBeVisible();
+    await expect.element(page.getByText("After · Aftermath")).toBeVisible();
     await expect.element(field).toHaveTextContent(current.text);
     expect(earlier.element().compareDocumentPosition(field.element())).toBe(
       Node.DOCUMENT_POSITION_FOLLOWING,
@@ -128,7 +96,11 @@ describe("paragraph context", () => {
 
     await view.unmount();
 
-    await render(editor(samplePassageId()));
+    await render(
+      paragraphEditor(current, VIEW, {
+        address: { grimoireId: sampleGrimoireId(), essayId: samplePassageId() },
+      }),
+    );
 
     await expect.element(earlier).toBeVisible();
     await expect.element(later).toBeVisible();

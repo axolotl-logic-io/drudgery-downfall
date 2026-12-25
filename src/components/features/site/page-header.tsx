@@ -4,10 +4,7 @@ import type { JSX, ReactNode } from "react";
 import { PanelLabel, PanelRule } from "@/components/base/panel-section.tsx";
 import { HeaderPanelControl } from "@/components/features/site/header-panel-control.tsx";
 import { PageChangeBand } from "@/components/features/site/page-change-band.tsx";
-import {
-  PanelLink,
-  SitePanel,
-} from "@/components/features/site/site-panel.tsx";
+import { PanelLink } from "@/components/features/site/site-panel.tsx";
 import { TimerSidePanel } from "@/components/features/timer/timer-side-panel.tsx";
 import { TIMER_PATH } from "@/constants/features/timer/timer.ts";
 import {
@@ -37,11 +34,11 @@ interface PanelPage {
 const PLACES: readonly PanelPage[] = [
   { href: HOME_PATH, label: HOME_COPY.headerLink, opens: "signed-in" },
   { href: GRIMOIRES_PATH, label: GRIMOIRES_PAGE_COPY.name, opens: "signed-in" },
-  { href: TIMER_PATH, label: TIMER_COPY.panelLink, opens: "anyone" },
+  { href: TIMER_PATH, label: TIMER_COPY.heading, opens: "anyone" },
   { href: BADLANDS_PATH, label: FIGHTS_COPY.badlands, opens: "signed-in" },
 ];
 const YOU: readonly PanelPage[] = [
-  { href: SETTINGS_PATH, label: SETTINGS_COPY.headerLink, opens: "signed-in" },
+  { href: SETTINGS_PATH, label: SETTINGS_COPY.heading, opens: "signed-in" },
   { href: SIGN_UP_PATH, label: LOGIN_COPY.signUpLink, opens: "signed-out" },
   { href: SIGN_IN_PATH, label: SIGNUP_COPY.signInLink, opens: "signed-out" },
 ];
@@ -94,19 +91,14 @@ function SiteLinks({
 }
 
 // Every page has a site panel, including public pages and the not-found
-// page.
-const VISITOR_PANEL: JSX.Element = (
-  <SitePanel links={<SiteLinks signedIn={false} />} />
-);
-
-// The Focus Timer hides the header and trail, so its page shows only the Timer.
+// page. The Focus Timer hides the header and trail, so its page shows only the Timer.
 function PageHeader({
-  panel = VISITOR_PANEL,
+  panel,
   trail,
   showTimerPanel = true,
   timerFocus = false,
 }: {
-  readonly panel?: ReactNode;
+  readonly panel: ReactNode;
   readonly trail?: ReactNode;
   readonly showTimerPanel?: boolean;
   readonly timerFocus?: boolean;

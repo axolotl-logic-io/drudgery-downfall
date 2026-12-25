@@ -1,5 +1,5 @@
-import { expect, type Locator, type Page, test } from "@playwright/test";
-import { click } from "#tests/runners/playwright/shared/stable/playwright.ts";
+import type { Locator, Page } from "@playwright/test";
+import { openDialog } from "#tests/runners/playwright/shared/open-dialog-test-kit.ts";
 import { named } from "#tests/shared/stable/named.ts";
 import { TIMER_COPY } from "@/copy/features/timer/timer.ts";
 
@@ -11,13 +11,8 @@ function dialog(page: Page): Locator {
   return page.getByRole(...named("dialog", TIMER_COPY.panelLabel));
 }
 
-async function open(page: Page): Promise<Locator> {
-  return await test.step("timerPanel.open", async () => {
-    await click(trigger(page));
-    const panel = dialog(page);
-    await expect(panel).toBeVisible();
-    return panel;
-  });
+function open(page: Page): Promise<Locator> {
+  return openDialog("timerPanel.open", trigger(page), dialog(page));
 }
 
 const timerPanel: {

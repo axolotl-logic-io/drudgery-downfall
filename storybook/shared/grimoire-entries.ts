@@ -1,43 +1,46 @@
 import type { GrimoireListEntry } from "@/domain/features/grimoires/grimoire-list.ts";
 import { GRIMOIRE_ID } from "@/domain/shared/ids.ts";
-import { THESIS_ID } from "./passages.ts";
+import { LIFE_ID, THESIS_ID } from "./passages.ts";
 
 // Shared data for the stories of the Grimoires page and its table.
 
-const LIFE_ID = GRIMOIRE_ID.parse("00000000-0000-4000-8000-000000000701");
 const SEMINAR_ID = GRIMOIRE_ID.parse("00000000-0000-4000-8000-000000000703");
 const ARCHIVE_ID = GRIMOIRE_ID.parse("00000000-0000-4000-8000-000000000704");
 const CREATED_AT = new Date("2026-03-01T12:00:00Z");
 
+const LIFE_ENTRY: GrimoireListEntry = {
+  grimoire: {
+    id: LIFE_ID,
+    name: "Life",
+    createdAt: CREATED_AT,
+    status: "active",
+    sharing: { kind: "private" },
+  },
+  lastActive: new Date("2026-04-12T08:00:00Z"),
+  openTasks: 1,
+  passageCount: 2,
+  activity: "Today",
+  resting: false,
+};
+
+const THESIS_ENTRY: GrimoireListEntry = {
+  grimoire: {
+    id: THESIS_ID,
+    name: "Thesis",
+    createdAt: CREATED_AT,
+    status: "active",
+    sharing: { kind: "shared" },
+  },
+  lastActive: new Date("2026-04-11T19:00:00Z"),
+  openTasks: 2,
+  passageCount: 4,
+  activity: "Yesterday",
+  resting: false,
+};
+
 const ENTRIES: readonly GrimoireListEntry[] = [
-  {
-    grimoire: {
-      id: LIFE_ID,
-      name: "Life",
-      createdAt: CREATED_AT,
-      status: "active",
-      sharing: { kind: "private" },
-    },
-    lastActive: new Date("2026-04-12T08:00:00Z"),
-    openTasks: 1,
-    passageCount: 2,
-    activity: "Today",
-    resting: false,
-  },
-  {
-    grimoire: {
-      id: THESIS_ID,
-      name: "Thesis",
-      createdAt: CREATED_AT,
-      status: "active",
-      sharing: { kind: "shared" },
-    },
-    lastActive: new Date("2026-04-11T19:00:00Z"),
-    openTasks: 2,
-    passageCount: 4,
-    activity: "Yesterday",
-    resting: false,
-  },
+  LIFE_ENTRY,
+  THESIS_ENTRY,
   {
     grimoire: {
       id: SEMINAR_ID,
@@ -68,4 +71,4 @@ const ENTRIES: readonly GrimoireListEntry[] = [
   },
 ];
 
-export { CREATED_AT, ENTRIES, LIFE_ID };
+export { CREATED_AT, ENTRIES, LIFE_ENTRY, THESIS_ENTRY };

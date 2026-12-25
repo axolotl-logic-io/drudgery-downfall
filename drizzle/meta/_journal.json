@@ -1037,6 +1037,55 @@
       "when": 1798132562937,
       "tag": "0147_start_weeks_on_monday",
       "breakpoints": true
+    },
+    {
+      "idx": 148,
+      "version": "7",
+      "when": 1798163251448,
+      "tag": "0148_retire_unused_columns",
+      "breakpoints": true
+    },
+    {
+      "idx": 149,
+      "version": "7",
+      "when": 1798164122013,
+      "tag": "0149_drop_tables_of_removed_features",
+      "breakpoints": true
+    },
+    {
+      "idx": 150,
+      "version": "7",
+      "when": 1798166542778,
+      "tag": "0150_save_fight_results",
+      "breakpoints": true
+    },
+    {
+      "idx": 151,
+      "version": "7",
+      "when": 1798169613927,
+      "tag": "0151_index_deletes_and_tie_references",
+      "breakpoints": true
+    },
+    {
+      "idx": 152,
+      "version": "7",
+      "when": 1798171771607,
+      "tag": "0152_fill_repeat_starts",
+      "breakpoints": true
+    },
+    {
+      "idx": 153,
+      "version": "7",
+      "when": 1798173569093,
+      "tag": "0153_store_sync_problem_and_version",
+      "breakpoints": true
+    },
+    {
+      "idx": 154,
+      "version": "7",
+      "when": 1798175673191,
+      "tag": "0154_allow_too_large_sync_problem",
+      "breakpoints": true
     }
   ]
 }

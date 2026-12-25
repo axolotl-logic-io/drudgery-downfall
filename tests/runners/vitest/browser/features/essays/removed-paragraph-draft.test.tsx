@@ -1,7 +1,7 @@
 // The grimoire page at a paragraph's address.
 
 import type { JSX } from "react";
-import { beforeEach, describe, expect, test, vi } from "vitest";
+import { beforeEach, describe, expect, test } from "vitest";
 import { page } from "vitest/browser";
 import { render } from "vitest-browser-react";
 import {
@@ -15,23 +15,6 @@ import { sampleNodeId } from "#tests/runners/vitest/shared/id-test-kit.ts";
 import { named } from "#tests/shared/stable/named.ts";
 import GrimoirePage from "@/app/grimoires/[grimoireId]/page.tsx";
 import { ESSAY_COPY } from "@/copy/features/essays/essay.ts";
-
-vi.mock(
-  import("@/server/features/accounts/current-user.ts"),
-  () => import("#tests/runners/vitest/shared/current-user-test-kit.ts"),
-);
-vi.mock(
-  import("@/server/features/experience/experience-reads.ts"),
-  () =>
-    import("#tests/runners/vitest/browser/shared/experience-reads-test-kit.ts"),
-);
-vi.mock(
-  import("next/navigation"),
-  () => import("#tests/runners/vitest/shared/router-test-kit.ts"),
-);
-vi.mock(import("next/server"), () => ({
-  connection: (): Promise<void> => Promise.resolve(),
-}));
 
 const PARAGRAPH = {
   id: sampleNodeId(),

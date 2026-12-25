@@ -1,23 +1,32 @@
 // What signing up and signing in save, and which reads they expire.
-import { eq } from "drizzle-orm";
 import { describe, expect, test } from "vitest";
+import { spyOnErrorLog } from "#tests/runners/vitest/server/shared/error-log-test-kit.ts";
 import { emailedInvitationToken } from "#tests/runners/vitest/server/shared/grimoire-members-test-kit.ts";
-import { tagsExpiredBy } from "#tests/runners/vitest/server/shared/read-cache-test-kit.ts";
+import {
+  tagsExpiredBy,
+  tagsKeptBy,
+} from "#tests/runners/vitest/server/shared/read-cache-test-kit.ts";
+import {
+  continueForm,
+  emailedLoginToken,
+} from "#tests/runners/vitest/server/shared/sign-in-link-test-kit.ts";
+import { failStatements } from "#tests/runners/vitest/server/shared/statement-test-kit.ts";
 import {
   accountOf,
-  addInvitee,
+  invite,
   ownerWithTwoGrimoires,
 } from "#tests/shared/stored-members-test-kit.ts";
-import {
-  testAddress,
-  testUser,
-} from "#tests/shared/test-database/user-test-kit.ts";
+import { testAddress } from "#tests/shared/test-database/user-test-kit.ts";
+import { continueSignInAction } from "@/actions/features/accounts/continue-sign-in-action.ts";
 import { authenticateEmailedLink } from "@/server/features/accounts/authenticate-emailed-link.ts";
-import { completeSignIn } from "@/server/features/accounts/sign-in-writes.ts";
-import { getDb } from "@/server/shared/db/client.ts";
-import { users } from "@/server/shared/db/tables/users.ts";
+import { checkUserName } from "@/server/features/accounts/user-name.ts";
+import { getGrimoire } from "@/server/features/grimoires/grimoire-reads.ts";
+import { readCurrentTimer } from "@/server/features/timer/current-timer-reads.ts";
+import { userMessage } from "@/util/shared/app-error.ts";
 
-const DETAILS = { name: "Mabel", timeZone: "America/Chicago" };
+const SAVE_SESSION = /^insert into "sessions"/u;
+const NAME = "Mabel";
+const DETAILS = { name: checkUserName(NAME), timeZone: "America/Chicago" };
 
 test("continuing from an invitation's link saves the new user's name and time zone", async () => {
   const { owner, first } = await ownerWithTwoGrimoires();
@@ -29,34 +38,61 @@ test("continuing from an invitation's link saves the new user's name and time zo
   ).resolves.toMatchObject({ kind: "authenticated" });
   await expect(accountOf(address)).resolves.toMatchObject({
     ...DETAILS,
+    name: NAME,
     accountState: "signed_up",
   });
 });
 
-describe("completing a sign-in", () => {
-  test("expires the grimoires that show the user only at sign-up", async () => {
-    const { owner, first } = await ownerWithTwoGrimoires();
-    const user = await testUser();
-    await addInvitee(owner, first.id, user);
+describe("continuing from a sign-in link", () => {
+  test("expires the account and the grimoires that show the user only at sign-up", async () => {
+    const { owner, first, second } = await ownerWithTwoGrimoires();
+    const address = testAddress();
+    await invite(owner, first.id, address);
+    const invited = await accountOf(address);
+    const account = await tagsKeptBy(() => readCurrentTimer(invited.id));
+    const shown = await tagsKeptBy(() => getGrimoire(owner.id, first.id));
+    const other = await tagsKeptBy(() => getGrimoire(owner.id, second.id));
+    const signUp = await tagsExpiredBy(async () =>
+      authenticateEmailedLink(
+        await emailedLoginToken(address),
+        DETAILS,
+        new Date(),
+      ),
+    );
+
+    expect(signUp.isDisjointFrom(account)).toBe(false);
+    expect(signUp.isDisjointFrom(shown)).toBe(false);
+    expect(signUp.isDisjointFrom(other)).toBe(true);
+
+    const token = await emailedLoginToken(address);
 
     await expect(
-      tagsExpiredBy(() => completeSignIn(user.id, DETAILS, false)),
+      tagsExpiredBy(() => authenticateEmailedLink(token, DETAILS, new Date())),
     ).resolves.toStrictEqual(new Set());
-
-    const signUp = await tagsExpiredBy(() =>
-      completeSignIn(user.id, DETAILS, true),
-    );
-
-    expect(signUp.has(`account:${user.id}`)).toBe(true);
-    expect(signUp.has(`grimoire:${first.id}`)).toBe(true);
   });
 
-  test("saves nothing for an account that is gone", async () => {
-    const user = await testUser();
-    await getDb().delete(users).where(eq(users.id, user.id));
+  test("completes the sign-up even when the session can't be saved, and says so", async () => {
+    const { owner, first } = await ownerWithTwoGrimoires();
+    const address = testAddress();
+    await invite(owner, first.id, address);
+    const token = await emailedLoginToken(address);
+    const log = spyOnErrorLog();
+    const failing = failStatements(SAVE_SESSION);
+    try {
+      await expect(
+        continueSignInAction(continueForm(token, NAME)),
+      ).resolves.toStrictEqual({
+        kind: "error",
+        message: userMessage("database-unreachable"),
+      });
+      expect(log).toHaveBeenCalledTimes(1);
+    } finally {
+      failing.mockRestore();
+    }
 
-    await expect(completeSignIn(user.id, DETAILS, true)).resolves.toBe(
-      "missing",
-    );
+    await expect(accountOf(address)).resolves.toMatchObject({
+      name: NAME,
+      accountState: "signed_up",
+    });
   });
 });

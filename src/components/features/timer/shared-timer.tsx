@@ -4,7 +4,6 @@ import { type JSX, useCallback, useState } from "react";
 import { Notice } from "@/components/base/form-message.tsx";
 import { TimerDisplay } from "@/components/features/timer/timer-display.tsx";
 import { TimerLayout } from "@/components/features/timer/timer-layout.tsx";
-import { TimerSidePanel } from "@/components/features/timer/timer-side-panel.tsx";
 import { TIMER_COPY } from "@/copy/features/timer/timer.ts";
 import {
   SCHEDULE,
@@ -12,7 +11,10 @@ import {
 } from "@/domain/features/timer/schedule.ts";
 import type { UserId } from "@/domain/shared/ids.ts";
 import { useAccountTimer } from "@/hooks/features/timer/use-account-timer.ts";
-import { useTimerSync } from "@/hooks/features/timer/use-timer-sync.ts";
+import {
+  SHARED_SYNC_INTERVAL_MS,
+  useTimerSync,
+} from "@/hooks/features/timer/use-timer-sync.ts";
 
 const SHARED_SCHEDULE = SCHEDULE.nullable();
 
@@ -37,7 +39,7 @@ function SharedTimer({
   const endpoint: string | undefined = isOwnTimer
     ? undefined
     : `/api/timer/${account}`;
-  useTimerSync(endpoint, accept);
+  useTimerSync(endpoint, accept, SHARED_SYNC_INTERVAL_MS);
 
   let schedule = initial;
   if (received !== undefined) {
@@ -47,19 +49,12 @@ function SharedTimer({
     schedule = current.schedule ?? null;
   }
   return (
-    <>
-      <TimerLayout running={schedule !== null} focus={focus}>
-        {schedule === null && <Notice>{TIMER_COPY.sharedWaiting}</Notice>}
-        {schedule !== null && (
-          <TimerDisplay
-            schedule={schedule}
-            shared={!isOwnTimer}
-            showNextDuration={true}
-          />
-        )}
-      </TimerLayout>
-      {focus === true && <TimerSidePanel />}
-    </>
+    <TimerLayout running={schedule !== null} focus={focus}>
+      {schedule === null && <Notice>{TIMER_COPY.sharedWaiting}</Notice>}
+      {schedule !== null && (
+        <TimerDisplay schedule={schedule} shared={!isOwnTimer} />
+      )}
+    </TimerLayout>
   );
 }
 

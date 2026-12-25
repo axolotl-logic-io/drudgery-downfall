@@ -10,7 +10,3 @@ const meta = preview.meta({
 });
 
 export const WithNotice = meta.story({});
-
-export const Empty = meta.story({
-  args: { children: null },
-});

@@ -1,11 +1,10 @@
-import { unstable_rethrow } from "next/navigation";
-import { type RefObject, useCallback, useRef, useState } from "react";
+import { type RefObject, useRef, useState } from "react";
 import { changeOutlineAction } from "@/actions/features/essays/essay-actions.ts";
-import { outlineProblem } from "@/components/features/essays/outline-view.ts";
 import { ESSAY_COPY as COPY } from "@/copy/features/essays/essay.ts";
 import type { EssayAddress } from "@/domain/features/essays/essay-address.ts";
 import type { OutlineChange } from "@/domain/features/essays/outline.ts";
 import type { ParagraphDraft } from "@/hooks/features/essays/use-paragraph-draft.ts";
+import { attempt } from "@/hooks/shared/attempt.ts";
 import { useNextFocus } from "@/hooks/shared/use-next-focus.ts";
 import type { useNotification } from "@/hooks/shared/use-notification.ts";
 
@@ -15,7 +14,7 @@ interface ParagraphMove {
   readonly moving: boolean;
   readonly moveProblem: string | undefined;
   readonly closeMove: () => void;
-  readonly restoreMoveFocus: () => boolean;
+  readonly restoreMoveFocus: () => undefined;
   readonly submitMove: (change: OutlineChange) => void;
 }
 
@@ -36,10 +35,9 @@ function useParagraphMove(
   function closeMove(): void {
     setMoving(false);
   }
-  const restoreMoveFocus = useCallback((): boolean => {
+  function restoreMoveFocus(): undefined {
     moveRef.current?.focus();
-    return false;
-  }, []);
+  }
   // Moving keeps the draft: the action's answer brings the page with the new
   // section and place, and any unsaved text stays in the field.
   function submitMove(change: OutlineChange): void {
@@ -49,16 +47,15 @@ function useParagraphMove(
     setMoveProblem(undefined);
     show(undefined);
     startSave(async () => {
-      let result: Awaited<ReturnType<typeof changeOutlineAction>>;
-      try {
-        result = await changeOutlineAction({ ...address, change });
-      } catch (error) {
-        unstable_rethrow(error);
+      const result = await attempt(() =>
+        changeOutlineAction({ ...address, change }),
+      );
+      if (result === "failed") {
         setMoveProblem(COPY.failed);
         return;
       }
       if (result.kind !== "saved") {
-        setMoveProblem(outlineProblem(result));
+        setMoveProblem(result.text ?? COPY.failed);
         return;
       }
       focusNext(() => moveRef.current);

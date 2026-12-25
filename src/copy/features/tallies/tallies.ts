@@ -1,3 +1,8 @@
+import {
+  AMOUNT_DECIMAL_PLACES,
+  AMOUNT_WHOLE_DIGITS,
+} from "@/constants/features/tallies/tallies.ts";
+
 // The counter cards of a tally passage in a grimoire.
 const TALLIES_COPY = {
   todayAmount: (amount: string): string => `${amount} today`,
@@ -18,8 +23,7 @@ const TALLIES_COPY = {
   cancel: "Cancel",
   saved: "Count saved.",
   problems: {
-    "invalid-amount":
-      "Enter a number with at most 12 digits before the decimal point and 6 after it.",
+    "invalid-amount": `Enter a number with at most ${AMOUNT_WHOLE_DIGITS} digits before the decimal point and ${AMOUNT_DECIMAL_PLACES} after it.`,
     missing: "This tally is no longer available.",
     "out-of-range": "Only the last seven days can be changed.",
     "too-large": "That would make the day’s total too large.",

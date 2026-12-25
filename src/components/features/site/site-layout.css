@@ -27,15 +27,6 @@
     min-inline-size: 0;
   }
 
-  /* Header geometry is available on the server before measurement. */
-  [data-under-header="true"] {
-    --page-frame-top: --spacing(4);
-
-    @media (width >= 40rem) {
-      --page-frame-top: --spacing(6);
-    }
-  }
-
   html {
     --header-gutter: --spacing(4);
     --trail-band-padding: --spacing(1);

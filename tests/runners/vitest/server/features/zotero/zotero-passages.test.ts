@@ -54,7 +54,7 @@ describe("access to a Zotero List passage", () => {
         sync: "missing",
         settings: "missing",
         remove: "missing",
-        import: "missing",
+        import: { kind: "missing" },
       })),
     );
     await expect(
@@ -74,7 +74,7 @@ describe("access to a Zotero List passage", () => {
         }),
         checkable: false,
       }),
-    ).resolves.toBe("missing");
+    ).resolves.toStrictEqual({ kind: "missing" });
   });
 });
 
@@ -136,7 +136,6 @@ describe("a Zotero List passage's name", () => {
 
     await expect(
       saveZoteroPassageSettingsAction(
-        {},
         formOf({ grimoireId, passageId, name: "  tasks  " }),
       ),
     ).resolves.toMatchObject({

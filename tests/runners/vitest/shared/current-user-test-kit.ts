@@ -1,8 +1,7 @@
 // For tests of pages, Server Actions and routes: a stand-in for
-// current-user.ts, which a test file mounts with
-//   vi.mock("@/server/features/accounts/current-user.ts", () =>
-//     import("<path to tests/shared>/current-user-test-kit.ts"));
-// and resets with signInAs(SIGNED_IN_USER) before each test. Both functions
+// current-user.ts, which vitest.browser-setup.ts mounts for browser tests and
+// a server test file mounts itself. Each test signs in with
+// signInAs(SIGNED_IN_USER). Both functions
 // answer with the user it signed in; signOut() leaves currentUser answering
 // undefined and requireUser throwing, as the real one redirects.
 
@@ -15,7 +14,6 @@ import { sampleUserId } from "./id-test-kit.ts";
 const SIGNED_IN_USER: User = {
   id: sampleUserId("7a6b5c4d-3e2f-4a1b-9c8d-7e6f5a4b3c2d"),
   email: "fox@example.com",
-  role: "user",
   name: undefined,
   accountState: "signed_up",
   timeZone: "UTC",

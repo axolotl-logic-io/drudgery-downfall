@@ -5,7 +5,10 @@
 // It imports only types from the server, because the browser checks and shows
 // amounts too.
 import { z } from "zod";
-import type { GrimoireId } from "@/domain/shared/ids.ts";
+import {
+  AMOUNT_DECIMAL_PLACES,
+  AMOUNT_WHOLE_DIGITS,
+} from "@/constants/features/tallies/tallies.ts";
 import type { LocalDate } from "@/domain/shared/local-date.ts";
 import type {
   TALLY_DAY_FIELDS,
@@ -13,9 +16,12 @@ import type {
 } from "@/server/features/tallies/tally-reads.ts";
 import type { Row } from "@/server/shared/db/read-rows.ts";
 
-// A decimal as a person types it: at most 12 digits before the point and 6
-// after, with an optional sign, as a day's total is stored.
-const DECIMAL = /^[-+]?(?:\d{1,12}(?:\.\d{0,6})?|\.\d{1,6})$/u;
+// A decimal as a person types it, with an optional sign, that has no more
+// digits before and after the point than a day's total can store.
+const DECIMAL = new RegExp(
+  `^[-+]?(?:\\d{1,${AMOUNT_WHOLE_DIGITS}}(?:\\.\\d{0,${AMOUNT_DECIMAL_PLACES}})?|\\.\\d{1,${AMOUNT_DECIMAL_PLACES}})$`,
+  "u",
+);
 const LEADING_PLUS = /^\+/u;
 
 // An amount, kept as its decimal text so no digit is lost on the way to the
@@ -39,16 +45,8 @@ type Tally = Row<typeof TALLY_FIELDS> & {
 // A grimoire's tallies, with the grimoire's today, which a tally's increments
 // add to.
 interface TallyGrimoire {
-  readonly grimoire: { readonly id: GrimoireId; readonly name: string };
   readonly today: LocalDate;
   readonly tallies: readonly Tally[];
-}
-
-// Changes to a tally, as its passage runs them. Each shows at once, and refused
-// runs when the server refuses it.
-interface TallyChanges {
-  readonly increment: (amount: string, refused: () => void) => void;
-  readonly setToday: (total: string, refused: () => void) => void;
 }
 
 // A change to a tally: an amount added to its total on its grimoire's today, or
@@ -57,5 +55,5 @@ type TallyChange =
   | { readonly kind: "increment"; readonly amount: string }
   | { readonly kind: "set"; readonly date: LocalDate; readonly total: string };
 
-export type { Tally, TallyChange, TallyChanges, TallyDay, TallyGrimoire };
+export type { Tally, TallyChange, TallyDay, TallyGrimoire };
 export { TALLY_AMOUNT };

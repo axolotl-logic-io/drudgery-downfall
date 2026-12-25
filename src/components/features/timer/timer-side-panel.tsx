@@ -16,7 +16,7 @@ function TimerSidePanel(): JSX.Element {
   usePanelLayout("site-timer", open, slides);
   function changeOpen(shouldOpen: boolean): void {
     setOpen(shouldOpen);
-    setSlides(dialogRef.current?.hasAttribute("data-slides") === true);
+    setSlides(true);
   }
 
   return (

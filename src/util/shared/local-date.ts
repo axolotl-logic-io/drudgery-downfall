@@ -23,8 +23,13 @@ function formatIn(
   return format;
 }
 
+// The start of a date in UTC.
+function dateMoment(date: LocalDate): Date {
+  return new Date(`${date}T00:00:00Z`);
+}
+
 function addDays(date: LocalDate, days: number): LocalDate {
-  return new Date(Date.parse(`${date}T00:00:00Z`) + days * MS_PER_DAY)
+  return new Date(dateMoment(date).getTime() + days * MS_PER_DAY)
     .toISOString()
     .slice(0, 10);
 }
@@ -82,7 +87,7 @@ function zoneOffset(moment: number, timeZone: string): number {
 // The moment a date starts: its midnight in a time zone, or the first moment
 // after it where the clocks go forward at midnight.
 function startOfDate(date: LocalDate, timeZone: string): Date {
-  const clock = Date.parse(`${date}T00:00:00Z`);
+  const clock = dateMoment(date).getTime();
   const guess = clock - zoneOffset(clock, timeZone);
   const start = new Date(clock - zoneOffset(guess, timeZone));
   if (localDate(start, timeZone) === date) {
@@ -98,4 +103,4 @@ function datesUpTo(last: LocalDate, count: number): LocalDate[] {
   );
 }
 
-export { addDays, datesUpTo, localDate, startOfDate };
+export { addDays, dateMoment, datesUpTo, localDate, startOfDate };

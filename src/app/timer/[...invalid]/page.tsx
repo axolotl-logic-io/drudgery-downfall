@@ -4,10 +4,9 @@ import { InvalidTimer } from "@/components/features/timer/timer-display.tsx";
 import { TimerLinkPage } from "@/components/features/timer/timer-link-page.tsx";
 import { TIMER_COPY } from "@/copy/features/timer/timer.ts";
 
-export const metadata: Metadata = { title: TIMER_COPY.runningTitle };
+export const metadata: Metadata = { title: TIMER_COPY.invalidTitle };
 
-// Incomplete links and links with extra path segments say why, just like
-// invalid values in a complete timer link.
+// Any other link under the Timer's path says that it isn't a timer link.
 export default async function InvalidTimerPage({
   searchParams,
 }: PageProps<"/timer/[...invalid]">): Promise<JSX.Element> {

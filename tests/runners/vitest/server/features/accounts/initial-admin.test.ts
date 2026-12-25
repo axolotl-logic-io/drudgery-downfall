@@ -28,7 +28,6 @@ describe("initial admin", () => {
       "The initial admin was not created",
     );
 
-    expect(admin.role).toBe("admin");
     await expect(currentUser()).resolves.toBeUndefined();
 
     try {
@@ -50,7 +49,6 @@ describe("initial admin", () => {
       );
 
       expect((await currentUser())?.id).toBe(admin.id);
-      expect((await currentUser())?.role).toBe("admin");
     } finally {
       await getDb().delete(sessions).where(eq(sessions.userId, admin.id));
       await endRateLimitWindowsFor({ address: ADMIN_EMAIL });

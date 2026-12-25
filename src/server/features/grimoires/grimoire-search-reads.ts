@@ -1,5 +1,6 @@
 // The search across the user's grimoires. One statement reads all that its
 // results show, and the grimoires and midnights that the kept read depends on.
+
 import type {
   GrimoireNameMatch,
   GrimoireSearch,
@@ -16,6 +17,7 @@ import {
 import type { Task, TaskId } from "@/domain/features/passages/task.ts";
 import type { Tally } from "@/domain/features/tallies/tally.ts";
 import type { GrimoireId, UserId } from "@/domain/shared/ids.ts";
+import type { LocalDate } from "@/domain/shared/local-date.ts";
 import {
   isResting,
   secondsToRest,
@@ -36,13 +38,6 @@ interface GrimoireSearchPage extends GrimoireSearch {
   readonly pending: readonly PendingGrimoire[];
 }
 
-// The page never searches for blank text.
-const NOTHING_FOUND: GrimoireSearchPage = {
-  grimoires: [],
-  passages: [],
-  pending: [],
-};
-
 interface FoundPassage {
   readonly passage: Passage;
   readonly isNamed: boolean;
@@ -56,7 +51,7 @@ interface FoundGrimoire {
   readonly createdAt: Date;
   readonly lastActive: Date;
   readonly nextTaskNumber: number;
-  readonly today: string;
+  readonly today: LocalDate;
   readonly resting: boolean;
   readonly secondsLeft: number;
   readonly passages: Map<PassageId, FoundPassage>;
@@ -180,8 +175,7 @@ function passageMatches(grimoires: readonly FoundGrimoire[]): PassageMatch[] {
         if (passage.type !== "tally") {
           return { isNamed, match: { ...match, moveGrimoires } };
         }
-        const { id, name } = grimoire;
-        const totals = { grimoire: { id, name }, today, tallies };
+        const totals = { today, tallies };
         return { isNamed, match: { ...match, moveGrimoires, tallies: totals } };
       },
     );
@@ -212,13 +206,9 @@ function nameMatches(
 // to the user. Passages are in grimoire and passage order.
 async function searchGrimoires(
   user: UserId,
-  query: string,
+  search: string,
 ): Promise<GrimoireSearchPage> {
   "use cache";
-  const search = query.trim();
-  if (search === "") {
-    return NOTHING_FOUND;
-  }
   return await withAppErrors("searchGrimoires", async () => {
     const rows = await readSearchRows(user, search);
     const grimoires = foundGrimoires(user, rows);

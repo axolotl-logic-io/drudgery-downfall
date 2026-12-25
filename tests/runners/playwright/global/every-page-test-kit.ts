@@ -103,7 +103,8 @@ const PAGES: Readonly<Record<string, readonly PageRow[]>> = {
     },
     {
       name: "New paragraph",
-      path: (site: SeededSite) => paragraphPath(essayAddress(site), {}),
+      path: (site: SeededSite) =>
+        paragraphPath(essayAddress(site), { place: { kind: "end" } }),
     },
     {
       name: "Missing passage",
@@ -150,11 +151,9 @@ const PAGES: Readonly<Record<string, readonly PageRow[]>> = {
   "timer/setup/page.tsx": [
     { name: "Former timer address", path: fixedPath("/timer/setup") },
   ],
-  "timer/[work]/[break]/[start]/page.tsx": [
-    { name: "Timer link", path: fixedPath("/timer/50/10/1700000000000") },
-  ],
   "timer/[...invalid]/page.tsx": [
     { name: "Invalid timer link", path: fixedPath("/timer/nope/x") },
+    { name: "Former global timer link", path: fixedPath("/timer/50/10/0") },
   ],
   "timer/user/[account]/page.tsx": [
     {

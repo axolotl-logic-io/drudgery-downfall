@@ -1,8 +1,8 @@
 "use server";
 
 import { redirect } from "next/navigation";
-import { z } from "zod";
 import { refuseAppError } from "@/actions/shared/refuse-app-error.ts";
+import { textField } from "@/actions/shared/text-field.ts";
 import { SIGN_IN_PATH } from "@/constants/shared/routes.ts";
 import { ACCOUNT_COPY, nameProblem } from "@/copy/features/accounts/account.ts";
 import { TIME_ZONE } from "@/domain/features/accounts/time-zone.ts";
@@ -19,14 +19,10 @@ import {
   saveUserName,
 } from "@/server/features/accounts/user-writes.ts";
 
-// A missing or non-text name reads as an empty one, which the form refuses.
-const NAME_FIELD = z.string().catch("");
+type SettingState = FormState<unknown, "invalid" | "error">;
 
-type NameState = FormState<unknown, "invalid" | "error">;
-type TimeZoneState = FormState<unknown, "invalid" | "error">;
-
-const SAVED: TimeZoneState = { kind: "saved" };
-const UNKNOWN: TimeZoneState = {
+const SAVED: SettingState = { kind: "saved" };
+const UNKNOWN: SettingState = {
   kind: "invalid",
   message: ACCOUNT_COPY.timeZoneUnknown,
 };
@@ -34,13 +30,13 @@ const UNKNOWN: TimeZoneState = {
 // Saves their name, trimmed, or says why the name won't do. It saves only
 // the signed-in user's own name: the form names no user.
 async function setNameAction(
-  _state: NameState,
+  _state: SettingState,
   formData: FormData,
-): Promise<NameState> {
+): Promise<SettingState> {
   return await refuseAppError(
-    async (): Promise<NameState> => {
+    async (): Promise<SettingState> => {
       const user = await requireUser();
-      const check = checkUserName(NAME_FIELD.parse(formData.get("name")));
+      const check = checkUserName(textField(formData, "name"));
       if (check.kind !== "valid") {
         return {
           kind: "invalid",
@@ -51,17 +47,18 @@ async function setNameAction(
       return { kind: "saved" };
     },
     (message) => ({ kind: "error", message }),
+    ACCOUNT_COPY.nameFailed,
   );
 }
 
 // Saves the time zone whose midnight starts the signed-in user's
 // days, and those of the grimoires they own. The form names no user.
 async function setTimeZoneAction(
-  _state: TimeZoneState,
+  _state: SettingState,
   formData: FormData,
-): Promise<TimeZoneState> {
+): Promise<SettingState> {
   return await refuseAppError(
-    async (): Promise<TimeZoneState> => {
+    async (): Promise<SettingState> => {
       const user = await requireUser();
       const timeZone = TIME_ZONE.safeParse(formData.get("timeZone"));
       if (
@@ -73,6 +70,7 @@ async function setTimeZoneAction(
       return SAVED;
     },
     (message) => ({ kind: "error", message }),
+    ACCOUNT_COPY.timeZoneFailed,
   );
 }
 
@@ -83,8 +81,15 @@ async function signOutAction(): Promise<never> {
 }
 
 // Ends every session and invalidates existing sign-in links for this user.
-async function signOutEverywhereAction(): Promise<never> {
-  const user = await requireUser();
+async function signOutEverywhereAction(): Promise<string> {
+  const user = await refuseAppError(
+    requireUser,
+    (message) => message,
+    ACCOUNT_COPY.signOutFailed,
+  );
+  if (typeof user === "string") {
+    return user;
+  }
   try {
     await endEverySession(user.id);
   } catch (error) {

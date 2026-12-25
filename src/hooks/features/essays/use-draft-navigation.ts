@@ -1,6 +1,6 @@
 "use client";
 
-import { type RefObject, useEffect } from "react";
+import { type RefObject, useEffect, useRef, useState } from "react";
 
 type LeaveTarget =
   | { readonly kind: "route"; readonly href: string }
@@ -30,12 +30,26 @@ function historyIndex(): number | undefined {
   return undefined;
 }
 
+interface DraftNavigation {
+  // Where the user asked to go from unsaved changes.
+  readonly leaving: LeaveTarget | undefined;
+  readonly stay: () => void;
+  readonly restoreFocus: () => undefined;
+  // Goes through the history without asking.
+  readonly traverse: (delta: number) => void;
+}
+
+// Asks before the browser leaves unsaved changes. The focus then returns to
+// what the user clicked, or to the field.
 function useDraftNavigation(
   hasUnsavedChanges: boolean,
-  bypassRef: RefObject<boolean>,
-  onLeave: (target: LeaveTarget) => void,
-): void {
+  fieldRef: RefObject<HTMLElement | null>,
+): DraftNavigation {
+  const [leaving, setLeaving] = useState<LeaveTarget | undefined>(undefined);
+  const clickedRef = useRef<HTMLElement | null>(null);
+  const isTraversingRef = useRef<boolean>(false);
   useEffect((): (() => void) | undefined => {
+    isTraversingRef.current = false;
     if (!hasUnsavedChanges) {
       return undefined;
     }
@@ -43,15 +57,22 @@ function useDraftNavigation(
     const originalIndex = historyIndex();
     const originalState: unknown = globalThis.history.state;
 
+    function askToLeave(destination: LeaveTarget): void {
+      const active = document.activeElement;
+      if (active instanceof HTMLElement) {
+        clickedRef.current = active;
+      }
+      setLeaving(destination);
+    }
+
     function unload(event: BeforeUnloadEvent): void {
-      if (!bypassRef.current) {
+      if (!isTraversingRef.current) {
         event.preventDefault();
       }
     }
 
     function follow(event: MouseEvent): void {
       if (
-        bypassRef.current ||
         event.defaultPrevented ||
         event.button !== 0 ||
         event.metaKey ||
@@ -79,11 +100,11 @@ function useDraftNavigation(
         return;
       }
       event.preventDefault();
-      onLeave({ kind: "route", href: url.pathname + url.search + url.hash });
+      askToLeave({ kind: "route", href: url.pathname + url.search + url.hash });
     }
 
-    function traverse(event: PopStateEvent): void {
-      if (bypassRef.current || globalThis.location.href === original) {
+    function interrupt(event: PopStateEvent): void {
+      if (isTraversingRef.current || globalThis.location.href === original) {
         return;
       }
       const destination = new URL(globalThis.location.href);
@@ -96,10 +117,10 @@ function useDraftNavigation(
       ) {
         const delta = currentIndex - originalIndex;
         globalThis.history.go(-delta);
-        onLeave({ kind: "history", delta });
+        askToLeave({ kind: "history", delta });
       } else {
         globalThis.history.pushState(originalState, "", original);
-        onLeave({
+        askToLeave({
           kind: "route",
           href: destination.pathname + destination.search + destination.hash,
         });
@@ -108,13 +129,25 @@ function useDraftNavigation(
 
     globalThis.addEventListener("beforeunload", unload);
     document.addEventListener("click", follow, true);
-    globalThis.addEventListener("popstate", traverse, true);
+    globalThis.addEventListener("popstate", interrupt, true);
     return (): void => {
       globalThis.removeEventListener("beforeunload", unload);
       document.removeEventListener("click", follow, true);
-      globalThis.removeEventListener("popstate", traverse, true);
+      globalThis.removeEventListener("popstate", interrupt, true);
     };
-  }, [onLeave, bypassRef, hasUnsavedChanges]);
+  }, [hasUnsavedChanges]);
+
+  function stay(): void {
+    setLeaving(undefined);
+  }
+  function restoreFocus(): undefined {
+    (clickedRef.current ?? fieldRef.current)?.focus();
+  }
+  function traverse(delta: number): void {
+    isTraversingRef.current = true;
+    globalThis.history.go(delta);
+  }
+  return { leaving, stay, restoreFocus, traverse };
 }
 
 export type { LeaveTarget };

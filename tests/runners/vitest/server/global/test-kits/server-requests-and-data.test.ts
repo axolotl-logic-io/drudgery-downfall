@@ -4,17 +4,13 @@ import { after } from "next/server";
 import { describe, expect, test } from "vitest";
 import { afterTasksDone } from "#tests/runners/vitest/server/shared/after-test-kit.ts";
 import { listGrimoires } from "#tests/runners/vitest/server/shared/grimoire-list-test-kit.ts";
-import {
-  expectNotFound,
-  expectRedirect,
-} from "#tests/runners/vitest/server/shared/navigation-test-kit.ts";
+import { expectRedirect } from "#tests/runners/vitest/server/shared/navigation-test-kit.ts";
 import {
   forgetSessionCookie,
   lapsed,
   requestWithSession,
   signIn,
 } from "#tests/runners/vitest/server/shared/session-test-kit.ts";
-import { requireTestCondition } from "#tests/shared/condition-test-kit.ts";
 import { testData } from "#tests/shared/test-database/data-test-kit.ts";
 import { daysFromNow } from "#tests/shared/test-database/days-from-now-test-kit.ts";
 import {
@@ -60,7 +56,6 @@ describe("a server test's session", () => {
     const user = await testUser();
 
     const cookie = await newSessionCookie(user.id);
-    requireTestCondition(cookie !== undefined, "Missing session");
     (await cookies()).set(cookie);
 
     expect((await currentUser())?.id).toBe(user.id);
@@ -96,35 +91,26 @@ describe("a server test's request", () => {
   });
 });
 
-describe("the navigation checks", () => {
-  test("pass when the action redirects or is not found", async () => {
+describe("the redirect check", () => {
+  test("passes when the action redirects", async () => {
     await expect(
       expectRedirect(() => redirect(SIGN_IN_PATH), SIGN_IN_PATH),
     ).resolves.toBeUndefined();
-    await expect(
-      expectNotFound(async () => notFound()),
-    ).resolves.toBeUndefined();
   });
 
-  test("fail when the action resolves", async () => {
+  test("fails when the action resolves", async () => {
     await expect(
       expectRedirect(() => Promise.resolve(), SIGN_IN_PATH),
     ).rejects.toThrow("resolved");
-    await expect(expectNotFound(() => Promise.resolve())).rejects.toThrow(
-      "resolved",
-    );
   });
 
-  test("fail when the action redirects elsewhere or throws another error", async () => {
+  test("fails when the action redirects elsewhere or throws another error", async () => {
     await expect(
       expectRedirect(() => redirect("/grimoires"), SIGN_IN_PATH),
     ).rejects.toThrow("not to /grimoires");
     await expect(
       expectRedirect(() => notFound(), SIGN_IN_PATH),
     ).rejects.toThrow("Expected a redirect");
-    await expect(expectNotFound(() => redirect(SIGN_IN_PATH))).rejects.toThrow(
-      "not found",
-    );
   });
 });
 

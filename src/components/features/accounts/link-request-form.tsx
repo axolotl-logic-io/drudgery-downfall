@@ -11,13 +11,7 @@ import { useFormAction } from "@/hooks/shared/use-form-action.ts";
 
 const IDLE: LinkRequestState = { kind: "idle" };
 
-interface LinkRequestFormWords {
-  readonly emailLabel: string;
-  readonly send: string;
-  readonly sending: string;
-}
-
-// The error the form's last answer found in field, if any.
+// The error the form's last answer found in the address, if any.
 function fieldError(state: LinkRequestState): string | undefined {
   if (state.kind === "invalid") {
     return state.message;
@@ -43,13 +37,9 @@ function sendFailed(previous: LinkRequestState): LinkRequestState {
 
 // What the status line says: that the request is on its way, then, once
 // taken, to check their email.
-function statusOf(
-  state: LinkRequestState,
-  isPending: boolean,
-  sending: string,
-): string {
+function statusOf(state: LinkRequestState, isPending: boolean): string {
   if (isPending) {
-    return sending;
+    return LOGIN_COPY.sending;
   }
   if (state.kind === "sent") {
     return state.message;
@@ -57,18 +47,14 @@ function statusOf(
   return "";
 }
 
-// An email-only request form for signing in or signing up. The button keeps
-// focus while the request runs, so nothing moves someone who is by then
-// correcting the address.
+// An email-only request form for signing in or signing up.
 function LinkRequestForm({
   action,
-  words,
 }: {
   readonly action: (
     state: LinkRequestState,
     formData: FormData,
   ) => Promise<LinkRequestState>;
-  readonly words: LinkRequestFormWords;
 }): JSX.Element {
   const { state, form, busy } = useFormAction(action, IDLE, sendFailed);
   const [edited, setEdited] = useState<boolean>(false);
@@ -76,9 +62,7 @@ function LinkRequestForm({
     setEdited(true);
   }
   function beginSubmission(): void {
-    if (!busy) {
-      setEdited(false);
-    }
+    setEdited(false);
   }
   return (
     <Stack
@@ -92,18 +76,16 @@ function LinkRequestForm({
         autoComplete="email"
         defaultValue={emailToShow(state)}
         error={fieldError(state)}
-        label={words.emailLabel}
+        label={LOGIN_COPY.emailLabel}
         name="email"
         required={true}
         type="email"
       />
       {state.kind === "error" && <Alert>{state.message}</Alert>}
-      <Button aria-disabled={busy} busy={busy} type="submit">
-        {words.send}
+      <Button busy={busy} type="submit">
+        {LOGIN_COPY.send}
       </Button>
-      <FormStatus>
-        {edited === false && statusOf(state, busy, words.sending)}
-      </FormStatus>
+      <FormStatus>{edited === false && statusOf(state, busy)}</FormStatus>
     </Stack>
   );
 }

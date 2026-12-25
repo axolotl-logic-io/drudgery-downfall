@@ -1,13 +1,16 @@
 // Snoozing a task in the Inbox, against the test database.
 import { describe, expect, test } from "vitest";
 import { readInbox } from "#tests/runners/vitest/server/shared/home-reads-test-kit.ts";
+import { lockGrimoire } from "#tests/runners/vitest/server/shared/lock-test-kit.ts";
+import {
+  type Morning,
+  NOW,
+} from "#tests/runners/vitest/server/shared/morning-test-kit.ts";
 import { doesWriteExpireRead } from "#tests/runners/vitest/server/shared/read-cache-test-kit.ts";
 import { signIn } from "#tests/runners/vitest/server/shared/session-test-kit.ts";
 import { taskIdentity } from "#tests/runners/vitest/server/shared/stored-check-off-test-kit.ts";
 import {
-  type Morning,
   morningTasks,
-  NOW,
   streakGrimoireOf,
   TOKYO,
   TOKYO_MIDNIGHT,
@@ -25,10 +28,14 @@ import { changeGrimoireStatus } from "@/server/features/grimoires/grimoire-write
 import { readActivityNow } from "@/server/features/health/health-reads.ts";
 import { changeSnoozes } from "@/server/features/inbox/snooze-writes.ts";
 import { writePassageContents } from "@/server/features/passages/task-writes.ts";
+import { inTransaction } from "@/server/shared/db/client.ts";
 
 const STRETCH = "Stretch";
 const WATER = "Water the plants";
 const BEFORE_MIDNIGHT = new Date(TOKYO_MIDNIGHT.getTime() - 1);
+
+// Above what the database keeps for a task's number.
+const HUGE_NUMBER = 3_000_000_000;
 
 function snoozeOf(
   { grimoire, stretch }: Morning,
@@ -75,6 +82,19 @@ describe("snoozing a task", () => {
     await changeSnoozes(owner.id, snoozeOf(morning), TOKYO_MIDNIGHT);
 
     await expect(listed(owner, TOKYO_MIDNIGHT)).resolves.toStrictEqual([WATER]);
+  });
+
+  test("doesn't wait for a change to its grimoire", async () => {
+    const morning = await morningTasks();
+    const { owner, grimoire } = morning;
+
+    await inTransaction(async (tx) => {
+      await lockGrimoire(tx, grimoire.id);
+
+      await expect(changeSnoozes(owner.id, snoozeOf(morning))).resolves.toBe(
+        "saved",
+      );
+    });
   });
 
   test("hides it only from whoever snoozed it", async () => {
@@ -161,20 +181,23 @@ describe("snoozing a task", () => {
     await expect(
       changeSnoozesAction({ kind: "snooze", grimoireId: grimoire.id }),
     ).resolves.toStrictEqual({ kind: "problem", text: INBOX_COPY.failed });
+    await expect(
+      changeSnoozesAction({ ...snoozeOf(morning), number: HUGE_NUMBER }),
+    ).resolves.toStrictEqual({ kind: "problem", text: INBOX_COPY.failed });
   });
 });
 
 describe("the Inbox's tasks", () => {
   test("are unfinished ones of Active grimoires, for everyone they are open to", async () => {
     const morning = await morningTasks();
-    const { owner, grimoire, tasksPassage, water } = morning;
+    const { owner, grimoire, passageId, water } = morning;
     const member = await testUser();
     await addMember(owner, grimoire.id, member);
 
     await expect(listed(member)).resolves.toStrictEqual([STRETCH, WATER]);
     await expect(listed(await testUser())).resolves.toStrictEqual([]);
 
-    await writePassageContents(owner.id, grimoire.id, tasksPassage.id, {
+    await writePassageContents(owner.id, grimoire.id, passageId, {
       kind: "check",
       id: water.id,
       checkedOff: true,

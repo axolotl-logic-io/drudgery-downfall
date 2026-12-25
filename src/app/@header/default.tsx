@@ -1,6 +1,6 @@
 import type { JSX } from "react";
-import { SignedInHeader } from "@/components/features/site/signed-in-header.tsx";
+import { SiteHeader } from "@/components/features/site/site-header.tsx";
 
 export default function DefaultHeader(): Promise<JSX.Element> {
-  return SignedInHeader();
+  return SiteHeader();
 }

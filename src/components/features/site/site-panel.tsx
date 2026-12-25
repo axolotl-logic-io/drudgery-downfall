@@ -73,32 +73,25 @@ function PanelLink({
 // A dialog like Quick Add can sit in front of the docked site panel.
 const DIALOG_IN_FRONT = "[data-surface=dialog][data-open]";
 
-function SitePanelShell({
-  links,
-  location,
-}: {
-  readonly links: ReactNode;
-  readonly location?: string;
-}): JSX.Element {
+// The panel closes when the address changes.
+function SitePanel({ links }: { readonly links: ReactNode }): JSX.Element {
+  const location = usePanelLocation();
   const dialogRef = useRef<HTMLDialogElement>(null);
   const wide = useIsWideScreen();
-  const [openedAt, setOpenedAt] = useState<
-    { readonly location: string | undefined } | undefined
-  >(undefined);
-  const isOpen = openedAt !== undefined && openedAt.location === location;
+  const [openedAt, setOpenedAt] = useState<string | undefined>(undefined);
+  const isOpen = openedAt === location;
   if (openedAt !== undefined && !isOpen) {
     setOpenedAt(undefined);
   }
+  // biome-ignore lint/correctness/useExhaustiveDependencies: A new address ends the leaving state, whatever the address is.
   useLayoutEffect(() => {
-    if (location !== undefined) {
-      dialogRef.current?.removeAttribute("data-leaving");
-    }
+    dialogRef.current?.removeAttribute("data-leaving");
   }, [location]);
 
   function changeOpen(shouldOpen: boolean): void {
     if (shouldOpen) {
       dialogRef.current?.removeAttribute("data-leaving");
-      setOpenedAt({ location });
+      setOpenedAt(location);
     } else {
       setOpenedAt(undefined);
     }
@@ -159,15 +152,9 @@ function SitePanelShell({
     >
       {links}
       <PanelRule />
-      <PanelLink href={CREDITS_PATH}>{CREDITS_COPY.panelLink}</PanelLink>
+      <PanelLink href={CREDITS_PATH}>{CREDITS_COPY.heading}</PanelLink>
     </SidePanel>
   );
-}
-
-// The panel closes when the address changes.
-function SitePanel({ links }: { readonly links: ReactNode }): JSX.Element {
-  const location = usePanelLocation();
-  return <SitePanelShell links={links} location={location} />;
 }
 
 export { PanelLink, SitePanel };

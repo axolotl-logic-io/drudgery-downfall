@@ -93,9 +93,7 @@ test.describe("signing out", () => {
       const device = await newDevice({ javaScriptEnabled: false });
       const page = await device.newPage();
       await logIn(page, account, "/settings", { state: "server" });
-      await click(page.getByRole(...named("button", ACCOUNT_COPY.signOut)), {
-        state: "server",
-      });
+      await click(page.getByRole(...named("button", ACCOUNT_COPY.signOut)));
       await expect(page).toHaveURL("/login");
       await open(page, "/settings", { state: "server" });
       await expect(page).toHaveURL(signInPath("/settings"));

@@ -1,6 +1,6 @@
 import { describe, expect, test, vi } from "vitest";
-import { page } from "vitest/browser";
-import { render } from "vitest-browser-react";
+import { type Locator, page } from "vitest/browser";
+import { renderInSite } from "#tests/runners/vitest/browser/shared/render-in-site-test-kit.tsx";
 import {
   SKETCH,
   STREAK_GRIMOIRE,
@@ -29,18 +29,20 @@ const TASK_PASSAGES: StreakTaskPassages = {
 
 const CALL = "Call grandma";
 const EARLIER = "2026-11-23";
+// The day before the task was added, repeating.
+const BEFORE_REPEATING = "2026-11-18";
 
-function addButton(): ReturnType<typeof page.getByRole> {
+function addButton(): Locator {
   return page.getByRole(...named("button", HOME_COPY.addTask));
 }
 
-function taskField(): ReturnType<typeof page.getByRole> {
+function taskField(): Locator {
   return page.getByRole(...named("textbox", HOME_COPY.taskField));
 }
 
 describe("adding a recurring task from Home", () => {
   test("canceling discards the draft and restores focus to Add", async () => {
-    await render(
+    await renderInSite(
       <RecurringTasks
         grimoires={[STREAK_GRIMOIRE]}
         taskPassages={TASK_PASSAGES}
@@ -60,14 +62,36 @@ describe("adding a recurring task from Home", () => {
   });
 });
 
+describe("a square from before a task repeated", () => {
+  test("its name says that the task wasn't repeating yet", async () => {
+    await renderInSite(
+      <RecurringTasks
+        grimoires={[STREAK_GRIMOIRE]}
+        taskPassages={TASK_PASSAGES}
+      />,
+    );
+
+    const period = periodName("daily", BEFORE_REPEATING);
+    await expect
+      .element(
+        page.getByRole(
+          ...named("button", `${SKETCH}, ${period}, not repeating yet`, {
+            pressed: false,
+          }),
+        ),
+      )
+      .toBeVisible();
+  });
+});
+
 describe("checking off a square of a streak", () => {
-  function square(date: string): ReturnType<typeof page.getByRole> {
+  function square(date: string): Locator {
     return page.getByRole(
       ...named("button", HOME_COPY.square(SKETCH, periodName("daily", date))),
     );
   }
 
-  function undo(): ReturnType<typeof page.getByRole> {
+  function undo(): Locator {
     return page.getByRole(...named("button", PASSAGES_COPY.undo));
   }
 
@@ -83,7 +107,7 @@ describe("checking off a square of a streak", () => {
       historyRequest,
     });
     vi.mocked(changeTaskAction).mockResolvedValueOnce({ kind: "saved" });
-    await render(
+    await renderInSite(
       <RecurringTasks
         grimoires={[STREAK_GRIMOIRE]}
         taskPassages={TASK_PASSAGES}
@@ -105,7 +129,7 @@ describe("checking off a square of a streak", () => {
 
   test("checking an earlier square says so, without Undo", async () => {
     vi.mocked(markTaskPeriodAction).mockResolvedValueOnce({ kind: "saved" });
-    await render(
+    await renderInSite(
       <RecurringTasks
         grimoires={[STREAK_GRIMOIRE]}
         taskPassages={TASK_PASSAGES}

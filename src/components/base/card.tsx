@@ -11,7 +11,7 @@ const TONES = {
   // Holds something in progress that threatens health, such as a fight.
   health: "border-health",
   // Holds something the user can't reach yet.
-  locked: "bg-bestiary-locked text-muted",
+  muted: "bg-muted-surface text-muted",
   // Takes what the user is dragging over it.
   target: "border-primary ring-2 ring-primary",
 };

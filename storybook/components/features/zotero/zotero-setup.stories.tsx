@@ -1,6 +1,6 @@
 import type { ComponentType, JSX } from "react";
 import preview from "#.storybook/preview.tsx";
-import { COLLECTIONS } from "#storybook/shared/zotero.ts";
+import { LIBRARY_COLLECTIONS } from "#storybook/shared/zotero.ts";
 import { StepDialog } from "@/components/base/dialog-steps.tsx";
 import { ZoteroSetupPanel } from "@/components/features/zotero/zotero-setup.tsx";
 import { GRIMOIRE_OVERVIEW_COPY } from "@/copy/features/grimoires/grimoire-overview.ts";
@@ -20,7 +20,6 @@ function dialogFrame(Story: ComponentType): JSX.Element {
       current={1}
       closeLabel={COPY.close}
       open={true}
-      trigger={null}
     >
       <Story />
     </StepDialog>
@@ -44,6 +43,24 @@ export const Disconnected = meta.story({
   },
 });
 
+export const NoLibraryAccess = meta.story({
+  args: {
+    outcome: "no-library",
+    setup: { kind: "not-connected" },
+  },
+});
+
+export const EarlierKeyKept = meta.story({
+  args: {
+    outcome: "earlier-key-kept",
+    setup: {
+      kind: "connected",
+      connection: { username: "maren.ashford" },
+      collections: LIBRARY_COLLECTIONS,
+    },
+  },
+});
+
 export const ConnectedWithCollections = meta.story({
   args: {
     outcome: "connected",
@@ -51,7 +68,7 @@ export const ConnectedWithCollections = meta.story({
     setup: {
       kind: "connected",
       connection: { username: "maren.ashford" },
-      collections: COLLECTIONS,
+      collections: LIBRARY_COLLECTIONS,
     },
   },
 });

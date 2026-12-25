@@ -1,5 +1,6 @@
 // What an essay's pages show, for a grimoire's page to read with the rest of
 // itself. essay-view-reads.ts makes each page's view of it.
+
 import {
   and,
   asc,
@@ -18,6 +19,7 @@ import type { CitationCollection } from "@/domain/features/essays/citation.ts";
 import type { EssayNote } from "@/domain/features/essays/essay-note.ts";
 import type { NodeId } from "@/domain/features/essays/outline.ts";
 import type { UserId } from "@/domain/shared/ids.ts";
+import type { LocalDate } from "@/domain/shared/local-date.ts";
 import {
   citationCollectionsColumn,
   type StoredCitation,
@@ -45,7 +47,7 @@ import { users } from "@/server/shared/db/tables/users.ts";
 
 interface EssayContent {
   readonly wordGoal: number | null;
-  readonly today: string;
+  readonly today: LocalDate;
   // The nodes that are not removed, in order. A removed section's own nodes
   // are among them.
   readonly nodes: readonly ShownNode[];
@@ -124,21 +126,25 @@ function editedColumn(user: UserId): SQL<readonly NodeId[]> {
   return sql`to_json(array(${latestFirst.getSQL()}))`;
 }
 
-// The words each day added, by the grimoire's days. The ledger is the source
-// of both the word count and its day totals. Fold earlier dates into one total
-// because only their contribution to the word count is visible.
+// The words that each of the last TALLY_DAYS days added, by the grimoire's
+// days, as they counted when they were saved.
 function daysColumn(today: SQL<string>): SQL<EssayContent["days"]> {
   const { at, wordsBefore, wordsAfter } = essayWordChanges;
   const changed = dateInTimeZone(sql`${at}`, sql`${users.timeZone}`);
   return readRows(
     {
-      date: sql<string>`greatest(${changed}, ${today} - ${TALLY_DAYS}::int)::text`,
+      date: sql<string>`${changed}::text`,
       total: sql<number>`sum(${wordsAfter} - ${wordsBefore})::int`,
     },
     (select) =>
       select
         .from(essayWordChanges)
-        .where(eq(essayWordChanges.essayId, passages.id))
+        .where(
+          and(
+            eq(essayWordChanges.essayId, passages.id),
+            sql`${changed} > ${today} - ${TALLY_DAYS}::int`,
+          ),
+        )
         .groupBy(sql`1`)
         .orderBy(sql`1`),
   );

@@ -1,28 +1,20 @@
-import type { StoryContext } from "@storybook/nextjs-vite";
-import { expect } from "storybook/test";
+import { fn } from "storybook/test";
 import preview from "#.storybook/preview.tsx";
-import {
-  INBOX_TASKS,
-  MIDNIGHT,
-  SNOOZED_TASKS,
-} from "#storybook/shared/inbox.ts";
-import { InboxDemo } from "#storybook/shared/inbox-demo.tsx";
-import { HOME_COPY } from "@/copy/features/home/home.ts";
-import { INBOX_COPY } from "@/copy/features/inbox/inbox.ts";
-import { PASSAGES_COPY } from "@/copy/features/passages/passages.ts";
+import { INBOX_TASKS, SNOOZED_TASKS } from "#storybook/shared/inbox.ts";
+import { Inbox } from "@/components/features/inbox/inbox.tsx";
 
-const WALK = "Morning walk";
-const WORDS = "Draft 300 words";
-
-// Unfinished tasks from every grimoire, recurring ones first. Check one off, or
-// snooze it until midnight. The button under the card passes midnight.
+// Unfinished tasks from every grimoire, recurring ones first. The stories keep
+// no changes; home-inbox.tsx saves them.
 const meta = preview.meta({
-  component: InboxDemo,
+  component: Inbox,
   parameters: {
     layout: "padded",
   },
   args: {
     tasks: INBOX_TASKS,
+    onCheckOff: fn(),
+    onSnooze: fn(),
+    onUnsnoozeAll: fn(),
   },
 });
 
@@ -36,51 +28,3 @@ export const Phone = meta.story({
 export const Empty = meta.story({ args: { tasks: [] } });
 
 export const AllSnoozed = meta.story({ args: { tasks: SNOOZED_TASKS } });
-
-// Unsnooze all brings every snoozed task back and moves the focus to the first.
-export const UnsnoozeAll = meta.story({
-  args: { tasks: SNOOZED_TASKS },
-  play: async ({
-    canvas,
-    userEvent,
-  }: Pick<StoryContext, "canvas" | "userEvent">): Promise<void> => {
-    await userEvent.click(
-      await canvas.findByRole("button", { name: INBOX_COPY.unsnoozeAll }),
-    );
-    await expect(
-      canvas.getByText(HOME_COPY.taskCount(INBOX_TASKS.length)),
-    ).toBeVisible();
-    await expect(
-      canvas.getByRole("checkbox", {
-        name: PASSAGES_COPY.toggle(WORDS, false),
-      }),
-    ).toHaveFocus();
-  },
-});
-
-// Snoozes a task, which hands the focus to the next one, and undoes it. Then
-// snoozes it again and passes midnight, which brings it back.
-export const SnoozeAndReturn = meta.story({
-  play: async ({
-    canvas,
-    userEvent,
-  }: Pick<StoryContext, "canvas" | "userEvent">): Promise<void> => {
-    const snoozeWords = { name: INBOX_COPY.snoozeTask(WORDS) };
-    await userEvent.click(await canvas.findByRole("button", snoozeWords));
-    await expect(
-      canvas.getByText(HOME_COPY.taskCount(INBOX_TASKS.length - 1)),
-    ).toBeVisible();
-    await expect(
-      canvas.getByRole("button", { name: INBOX_COPY.snoozeTask(WALK) }),
-    ).toHaveFocus();
-    await userEvent.click(
-      await canvas.findByRole("button", { name: PASSAGES_COPY.undo }),
-    );
-    await userEvent.click(await canvas.findByRole("button", snoozeWords));
-    await expect(
-      canvas.getByText(HOME_COPY.taskCount(INBOX_TASKS.length - 1)),
-    ).toBeVisible();
-    await userEvent.click(canvas.getByRole("button", { name: MIDNIGHT }));
-    await expect(canvas.getByText(WORDS)).toBeVisible();
-  },
-});

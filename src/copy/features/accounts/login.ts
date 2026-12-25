@@ -18,7 +18,6 @@ const LOGIN_COPY = {
   sendFailed: "The link couldn’t be sent. Try again.",
   needsEmail: "Enter your email address, such as name@example.com.",
   checkEmail: `Check your email for a sign-in link. It works for ${LINK_LIFETIME}.`,
-  signUpPrompt: "New here?",
   signUpLink: "Sign up",
 } as const;
 

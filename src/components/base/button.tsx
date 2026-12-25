@@ -1,6 +1,6 @@
 "use client";
 
-import type { ComponentProps, JSX } from "react";
+import type { ComponentProps, JSX, MouseEvent } from "react";
 import {
   buttonAppearance,
   type DangerVariant,
@@ -34,11 +34,16 @@ type ButtonProps = Omit<
       }
   );
 
+// Cancels the click, so that it doesn't submit a form.
+function ignorePress(event: MouseEvent): void {
+  event.preventDefault();
+  event.stopPropagation();
+}
+
 // Ordinary buttons wait for their handlers to hydrate. Submit buttons can
 // submit immediately, while links use the same appearance without a hydration gate.
-// A busy button is disabled, so a second press can't repeat its work. Disabling
-// a button drops its focus. A button that needs to keep focus while it is busy
-// passes aria-disabled, and its handler then ignores the presses.
+// A busy button ignores presses, so a second one can't repeat its work. It isn't
+// disabled, which would drop its focus.
 function Button({
   variant = "primary",
   size,
@@ -53,6 +58,7 @@ function Button({
   children,
   className,
   disabled = false,
+  onClick,
   ...props
 }: ButtonProps): JSX.Element {
   const hydrated = useIsHydrated();
@@ -72,14 +78,16 @@ function Button({
   };
   const settling: "" | undefined =
     type === "button" && !hydrated ? "" : undefined;
-  const isHeldBusy = busy === true && props["aria-disabled"] === undefined;
+  const isBusy = busy === true;
   return (
     <button
       {...props}
       {...appearance}
       type={type}
       data-settling={settling}
-      disabled={disabled || isHeldBusy || settling !== undefined}
+      aria-disabled={isBusy || props["aria-disabled"]}
+      disabled={disabled || settling !== undefined}
+      onClick={isBusy ? ignorePress : onClick}
     >
       {icon !== undefined && <Icon name={icon} />}
       {children}

@@ -50,7 +50,6 @@ function FolioPin<Id extends string>({
       data-selected={pinned}
       data-pin-toggle={id}
       data-place={place}
-      data-pinned={pinned}
       onClick={toggle}
     >
       <Icon name={icon} />

@@ -1,6 +1,6 @@
 import type { ComponentType, JSX } from "react";
 import preview from "#.storybook/preview.tsx";
-import { COLLECTIONS } from "#storybook/shared/zotero.ts";
+import { LIBRARY_COLLECTIONS } from "#storybook/shared/zotero.ts";
 import { CollectionTree } from "@/components/features/zotero/collection-tree.tsx";
 import { ZOTERO_COPY } from "@/copy/features/zotero/zotero.ts";
 
@@ -16,7 +16,7 @@ function fieldsetFrame(Story: ComponentType): JSX.Element {
 // A Zotero library's collections, each subcollection under its parent.
 const meta = preview.meta({
   component: CollectionTree,
-  args: { nodes: COLLECTIONS, chosen: undefined },
+  args: { nodes: LIBRARY_COLLECTIONS, chosen: undefined },
   decorators: [fieldsetFrame],
 });
 
@@ -26,7 +26,7 @@ export const SubcollectionChosen = meta.story({ args: { chosen: "HERBAR02" } });
 
 export const WithoutCounts = meta.story({
   args: {
-    nodes: COLLECTIONS.map(({ key, name }) => ({
+    nodes: LIBRARY_COLLECTIONS.map(({ key, name }) => ({
       key,
       name,
       count: undefined,

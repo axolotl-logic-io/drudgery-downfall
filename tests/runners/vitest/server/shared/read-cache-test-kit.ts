@@ -4,6 +4,7 @@
 // expires a tag another user's read keeps (src/server/shared/db/read-cache.ts).
 // The setup file (vitest.server-setup.ts) serves them as next/cache. Nothing is
 // kept: every read in a server test reads the database.
+import { onTestFailed } from "vitest";
 
 // What cacheLife takes: a named profile or its own lifetimes, in seconds.
 type CacheLifeProfile =
@@ -73,15 +74,31 @@ async function tagsExpiredBy(
   return new Set(expired.splice(0));
 }
 
-// Whether the write expires the read, as Next would: they share a tag. The
-// read runs first, before the write changes what it finds.
+// Whether the write expires each of the reads, as Next would: they share a tag.
+// The reads run first, before the write changes what they find. When the test
+// fails, an error beside its own names the tags.
+async function expiredReads(
+  write: () => Promise<unknown>,
+  ...reads: readonly (() => Promise<unknown>)[]
+): Promise<boolean[]> {
+  // One read at a time, since the reads share one record.
+  const kept = await Array.fromAsync(reads, (read) => tagsKeptBy(read));
+  const expired = await tagsExpiredBy(write);
+  onTestFailed(() => {
+    const keptTags = kept.map((tags) => [...tags].join(", ")).join("; ");
+    throw new Error(
+      `The reads keep ${keptTags}. The write expires ${[...expired].join(", ")}.`,
+    );
+  });
+  return kept.map((tags) => !tags.isDisjointFrom(expired));
+}
+
 async function doesWriteExpireRead(
   read: () => Promise<unknown>,
   write: () => Promise<unknown>,
 ): Promise<boolean> {
-  const readTags = await tagsKeptBy(read);
-  const writeTags = await tagsExpiredBy(write);
-  return [...writeTags].some((tag) => readTags.has(tag));
+  const [isExpired = false] = await expiredReads(write, read);
+  return isExpired;
 }
 
 // The lifetimes a read keeps itself, and the reads it makes, for.
@@ -101,6 +118,7 @@ export {
   cacheTag,
   doesWriteExpireRead,
   endReadCacheTest,
+  expiredReads,
   lifetimesOf,
   revalidateTag,
   tagsExpiredBy,

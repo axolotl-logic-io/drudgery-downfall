@@ -11,7 +11,7 @@ const PASSAGE_PAGE_COPY = {
   // Under the add field while the passage has no task, by its kind.
   empty: (kind: PassageKind): string => {
     if (kind === "tally") {
-      return `To count something each day, write its name in ${PASSAGES_COPY.addTask} above, then select ${ADD}.`;
+      return `To count something each day, write its name in ${PASSAGES_COPY.wordsOf(kind).addTask} above, then select ${ADD}.`;
     }
     return `To add a task, write it in ${PASSAGES_COPY.addTask} above, then select ${ADD}.`;
   },

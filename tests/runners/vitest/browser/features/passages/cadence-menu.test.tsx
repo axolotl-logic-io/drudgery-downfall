@@ -5,32 +5,26 @@ import {
   sampleGrimoireId,
   samplePassageId,
 } from "#tests/runners/vitest/shared/id-test-kit.ts";
+import { samplePassage } from "#tests/shared/passage-test-kit.ts";
 import { named } from "#tests/shared/stable/named.ts";
 import { EditablePassage } from "@/components/features/passages/editable-passage.tsx";
 import { PASSAGES_COPY } from "@/copy/features/passages/passages.ts";
 import { CADENCE_COPY } from "@/copy/features/streaks/cadence.ts";
-import type { Passage } from "@/domain/features/passages/passage.ts";
 import type { Task } from "@/domain/features/passages/task.ts";
 
 const GRIMOIRE_ID = sampleGrimoireId();
-const PASSAGE: Passage = {
+const PASSAGE = samplePassage({
   id: samplePassageId(),
-  position: 0,
   name: "Morning",
-  type: "task",
-  version: 3,
-};
+});
 const STRETCH = "Stretch for ten minutes";
 
-function passage(
-  contents: readonly Task[],
-  shown: Passage = PASSAGE,
-): React.JSX.Element {
+function passage(contents: readonly Task[]): React.JSX.Element {
   return (
     <EditablePassage
       view="page"
       grimoireId={GRIMOIRE_ID}
-      passage={shown}
+      passage={PASSAGE}
       contents={contents}
       moveGrimoires={[]}
     />

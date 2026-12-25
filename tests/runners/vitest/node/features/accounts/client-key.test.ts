@@ -22,7 +22,23 @@ describe("client addresses for sign-in limits", () => {
           "x-vercel-forwarded-for": "2001:db8::1",
         }),
       ),
-    ).toBe("2001:db8::1");
+    ).toBe("2001:db8:0:0");
+  });
+
+  test.for([
+    { address: "2001:db8::1", key: "2001:db8:0:0" },
+    { address: "2001:DB8:0:0:ffff:ffff:ffff:ffff", key: "2001:db8:0:0" },
+    { address: "2001:db8:0:1::1", key: "2001:db8:0:1" },
+    { address: "2001:db8:1:2:3:4:5:6", key: "2001:db8:1:2" },
+    { address: "::1", key: "0:0:0:0" },
+    { address: "::ffff:192.0.2.1", key: "192.0.2.1" },
+    { address: "::ffff:c000:201", key: "192.0.2.1" },
+  ])("counts $address as $key", ({ address, key }) => {
+    vi.stubEnv("VERCEL", "1");
+
+    expect(
+      clientKeyFromHeaders(new Headers({ "x-vercel-forwarded-for": address })),
+    ).toBe(key);
   });
 
   test("trusts only the address appended by a configured proxy", () => {

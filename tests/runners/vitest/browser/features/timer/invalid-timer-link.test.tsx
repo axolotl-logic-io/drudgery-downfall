@@ -8,18 +8,16 @@ import { render } from "vitest-browser-react";
 import { inSiteFrame } from "#tests/runners/vitest/browser/shared/site-frame-test-kit.tsx";
 import { signOut } from "#tests/runners/vitest/shared/current-user-test-kit.ts";
 import { named } from "#tests/shared/stable/named.ts";
-import InvalidTimerPage from "@/app/timer/[...invalid]/page.tsx";
-import GlobalTimerPage from "@/app/timer/[work]/[break]/[start]/page.tsx";
-import StreamTimerPage from "@/app/timer/user/[account]/page.tsx";
-import { HeaderLinksAt } from "@/components/features/site/header-links.tsx";
+import InvalidTimerPage, { metadata } from "@/app/timer/[...invalid]/page.tsx";
+import StreamTimerPage, {
+  generateMetadata,
+} from "@/app/timer/user/[account]/page.tsx";
+import { HeaderAt } from "@/components/features/site/header-at.tsx";
 import { TIMER_COPY } from "@/copy/features/timer/timer.ts";
+import { pageTitle } from "@/copy/shared/site.ts";
 import { isTimerFocus } from "@/util/features/timer/timer-path.ts";
+import { PANEL_ACCOUNT } from "./timer-test-kit.tsx";
 
-vi.mock(import("next/navigation"), () => import("./timer-router-test-kit.ts"));
-vi.mock(
-  import("@/server/features/accounts/current-user.ts"),
-  () => import("#tests/runners/vitest/shared/current-user-test-kit.ts"),
-);
 vi.mock(import("@/server/features/timer/current-timer-reads.ts"), () => ({
   readSharedTimer: vi.fn(),
 }));
@@ -45,11 +43,11 @@ const LINKS: readonly TimerLink[] = [
       }),
   },
   {
-    link: "with a wrong length",
-    path: ["timer", "0", "5", "never"],
+    link: "to the former global timer",
+    path: ["timer", "25", "15", "0"],
     open: (query: Query) =>
-      GlobalTimerPage({
-        params: Promise.resolve({ work: "0", break: "5", start: "never" }),
+      InvalidTimerPage({
+        params: Promise.resolve({ invalid: ["25", "15", "0"] }),
         searchParams: Promise.resolve({ ...query }),
       }),
   },
@@ -74,12 +72,28 @@ async function openLink(
   await render(
     await inSiteFrame(
       await open(query),
-      await HeaderLinksAt({ path, timerFocus: isTimerFocus(query.mode) }),
+      await HeaderAt({ path, timerFocus: isTimerFocus(query.mode) }),
     ),
   );
 }
 
 describe("a timer link that names no timer", () => {
+  test("names the problem in the page's title", () => {
+    expect(metadata.title).toBe(pageTitle(TIMER_COPY.invalidHeading));
+  });
+
+  test.for([
+    { account: "nobody", title: TIMER_COPY.invalidTitle },
+    { account: PANEL_ACCOUNT, title: TIMER_COPY.sharedTitle },
+  ])("a link to $account has the title $title", async ({ account, title }) => {
+    const metadataOfLink = await generateMetadata({
+      params: Promise.resolve({ account }),
+      searchParams: Promise.resolve({}),
+    });
+
+    expect(metadataOfLink.title).toBe(title);
+  });
+
   test.for(LINKS)("$link says so under the header", async (link) => {
     await openLink(link, {});
 
@@ -95,13 +109,19 @@ describe("a timer link that names no timer", () => {
       .toBeVisible();
   });
 
-  // The Focus Timer hides the header, so the page has the one Timer panel.
-  test.for(LINKS)("$link keeps the Focus Timer", async (link) => {
-    await openLink(link, { mode: "focus" });
+  // The Focus Timer has neither the header nor its panels.
+  test.for(LINKS)(
+    "$link shows nothing else in the Focus Timer",
+    async (link) => {
+      await openLink(link, { mode: "focus" });
 
-    await expect.element(page.getByRole("banner")).not.toBeInTheDocument();
-    await expect
-      .element(page.getByRole(...named("button", TIMER_COPY.openPanel)))
-      .toBeVisible();
-  });
+      await expect
+        .element(page.getByRole(...named("heading", TIMER_COPY.invalidHeading)))
+        .toBeVisible();
+      await expect.element(page.getByRole("banner")).not.toBeInTheDocument();
+      await expect
+        .element(page.getByRole(...named("button", TIMER_COPY.openPanel)))
+        .not.toBeInTheDocument();
+    },
+  );
 });

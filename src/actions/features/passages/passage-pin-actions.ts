@@ -24,19 +24,23 @@ const REQUEST = z.object({
 // Pins, unpins or moves one of the grimoire's passages, for everyone in the
 // grimoire.
 async function changePassagePinAction(request: unknown): Promise<ActionResult> {
-  const user = await requireUser();
   const input = REQUEST.safeParse(request);
   if (!input.success) {
     return { kind: "problem", text: PASSAGES_COPY.invalidChange };
   }
   const { grimoireId, change } = input.data;
-  return await pinAction(() => {
+  return await pinAction(async () => {
+    const user = await requireUser();
     if (change.kind === "pin") {
-      return pinPassage(user.id, grimoireId, change.id, change.pinned);
+      return await pinPassage(user.id, grimoireId, change.id, change.pinned);
     }
     const { id: passageId, target, edge } = change;
-    return placePinnedPassage(user.id, grimoireId, { passageId, target, edge });
-  });
+    return await placePinnedPassage(user.id, grimoireId, {
+      passageId,
+      target,
+      edge,
+    });
+  }, PASSAGES_COPY.saveFailed);
 }
 
 export { changePassagePinAction };

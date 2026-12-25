@@ -19,8 +19,8 @@ function subscribeToNothing(): () => void {
   return (): void => undefined;
 }
 
-// The trail band marks its heading with data-trail-heading (page-header.tsx),
-// so this doesn't depend on how the band is styled.
+// The trail band marks its heading with data-trail-heading (trail-band.tsx, and
+// home-places.tsx on Home), so this doesn't depend on how the band is styled.
 function hasTrailHeading(): boolean {
   return document.querySelector("[data-trail-heading]") !== null;
 }
@@ -32,12 +32,12 @@ function hasTrailHeadingOnServer(): boolean {
 // What any page or Server Action that failed shows instead: the failure's
 // case message, read from the digest an AppError carries (see app-error.ts),
 // under the heading "Something went wrong": the page's heading, or a
-// section's under the trail band's. Any other error says only to
-// try again in a few minutes, so the page doesn't say twice that something went
-// wrong. A digest that names a case
-// this build doesn't know came from a newer build, mid-deploy: the page
-// reloads once to pick that build up, and shows the unknown message if it
-// already did within the last minute (newer-build-reload.ts).
+// section's under the trail band's. A failed query has its own words here. Any
+// other error says only to try again in a few minutes, so the page doesn't say
+// twice that something went wrong. A digest that names a case this build
+// doesn't know came from a newer build, mid-deploy: the page reloads once to
+// pick that build up, and shows the unknown message if it already did within
+// the last minute (newer-build-reload.ts).
 function PageError({
   error,
   flush = false,
@@ -62,9 +62,13 @@ function PageError({
   );
   const headingLevel: "h1" | "h2" = banded ? "h2" : "h1";
   const errorCase = readAppErrorCase(error.digest);
-  let message = userMessage(errorCase);
+  let message: string;
   if (errorCase === "unknown") {
     message = PROBLEMS_COPY.unknownError;
+  } else if (errorCase === "database-query-failed") {
+    message = PROBLEMS_COPY.queryFailed;
+  } else {
+    message = userMessage(errorCase);
   }
   return (
     <ProblemPanel

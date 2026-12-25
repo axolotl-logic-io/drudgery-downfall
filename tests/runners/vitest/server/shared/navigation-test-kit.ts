@@ -1,71 +1,33 @@
-// Checks that a Server Action or page called Next's `redirect()` or
-// `notFound()`. Both work by throwing an error Next recognizes, so each
-// check passes only if the action rejects with that error. This is the one
-// module that knows how Next marks those errors.
+// Checks that a Server Action or page called Next's `redirect()`. It works by
+// throwing an error Next recognizes, so the check passes only if the action
+// rejects with that error. This is the one module that knows how Next marks
+// it.
 
-import {
-  getAccessFallbackHTTPStatus,
-  isHTTPAccessFallbackError,
-} from "next/dist/client/components/http-access-fallback/http-access-fallback.js";
 import { getURLFromRedirectError } from "next/dist/client/components/redirect.js";
 import { isRedirectError } from "next/dist/client/components/redirect-error.js";
-import { HTTP_STATUS } from "@/constants/shared/http-status.ts";
 
-// How an action ended: it resolved, or it threw error.
-type Outcome =
-  { readonly threw: false } | { readonly threw: true; readonly error: unknown };
-
-// Runs action, sync or async, to its outcome.
-async function outcomeOf(action: () => unknown): Promise<Outcome> {
+// The path and query that action, sync or async, redirects to.
+async function redirectOf(action: () => unknown): Promise<string> {
   try {
     await action();
   } catch (error) {
-    return { threw: true, error };
+    if (isRedirectError(error)) {
+      return getURLFromRedirectError(error);
+    }
+    throw new Error("Expected a redirect", { cause: error });
   }
-  return { threw: false };
+  throw new Error("Expected a redirect, but the action resolved");
 }
 
-// Passes only if action redirects to the path and optional query fields.
+// Passes only if action redirects to the path.
 async function expectRedirect(
   action: () => unknown,
   path: string,
-  query?: Record<string, string>,
 ): Promise<void> {
-  let destination = path;
-  if (query !== undefined) {
-    destination = `${path}?${new URLSearchParams(query).toString()}`;
-  }
-  const outcome = await outcomeOf(action);
-  if (!outcome.threw) {
-    throw new Error(
-      `Expected a redirect to ${destination}, but the action resolved`,
-    );
-  }
-  if (!isRedirectError(outcome.error)) {
-    throw new Error(`Expected a redirect to ${destination}`, {
-      cause: outcome.error,
-    });
-  }
-  const url = getURLFromRedirectError(outcome.error);
-  if (url !== destination) {
-    throw new Error(`Expected a redirect to ${destination}, not to ${url}`);
+  const url = await redirectOf(action);
+  if (url !== path) {
+    throw new Error(`Expected a redirect to ${path}, not to ${url}`);
   }
 }
 
-// Passes only if action answers not found, as `notFound()` does.
-async function expectNotFound(action: () => unknown): Promise<void> {
-  const outcome = await outcomeOf(action);
-  if (!outcome.threw) {
-    throw new Error("Expected the action to be not found, but it resolved");
-  }
-  if (
-    !isHTTPAccessFallbackError(outcome.error) ||
-    getAccessFallbackHTTPStatus(outcome.error) !== HTTP_STATUS.notFound
-  ) {
-    throw new Error("Expected the action to be not found", {
-      cause: outcome.error,
-    });
-  }
-}
-
-export { expectNotFound, expectRedirect };
+export { expectRedirect, redirectOf };

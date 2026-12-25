@@ -34,7 +34,6 @@ jobs:
     environment: preview
     permissions:
       contents: read
-      issues: write # Report preview failures.
     runs-on: ubuntu-latest
     # Leave time for runner setup and cleanup after the bounded steps.
     timeout-minutes: 50
@@ -43,7 +42,7 @@ jobs:
       VERCEL_ORG_ID: ${{ vars.VERCEL_ORG_ID }}
       VERCEL_PROJECT_ID: ${{ vars.VERCEL_PROJECT_ID }}
     steps:
-      # Checkout took at most 4 seconds in the seven recent successful runs.
+      # The limit stops a stalled checkout.
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
         timeout-minutes: 2
         with:
@@ -54,9 +53,10 @@ jobs:
         env:
           MISE_GITHUB_TOKEN: ${{ github.token }}
 
-      # Installs the Vercel CLI that package.json pins. This job holds
-      # the deployment secrets, so it doesn't restore a shared npm cache.
-      - run: npm ci --no-audit --no-fund
+      # Installs the Vercel CLI that package.json pins. This job holds the
+      # deployment secrets, so it runs no package's install script and doesn't
+      # restore a shared npm cache.
+      - run: npm ci --ignore-scripts --no-audit --no-fund
         timeout-minutes: 5
 
       # 1. Build a preview with the Preview environment variables.
@@ -68,23 +68,11 @@ jobs:
         run: mise exec -- bash .github/scripts/vercel-build.sh preview
 
       # 2. The release's smoke test, against the preview. Signed-out requests
-      # only: no database writes.
+      # only. The Preview environment has no DATABASE_URL, so this leaves out the
+      # check that reads the database.
       - name: Smoke test
-        id: smoke
         timeout-minutes: 5
         env:
           PREVIEW_URL: ${{ steps.build.outputs.url }}
           VERCEL_AUTOMATION_BYPASS_SECRET: ${{ secrets.VERCEL_AUTOMATION_BYPASS_SECRET }}
-        run: mise run release:smoke -- "https://$PREVIEW_URL"
-
-      # 3. Open an issue for this commit, or comment on the open one.
-      - name: Report the failure
-        if: failure()
-        timeout-minutes: 3
-        env:
-          GH_TOKEN: ${{ github.token }}
-          GH_REPO: ${{ github.repository }}
-          BUILD: ${{ steps.build.outcome }}
-          SMOKE: ${{ steps.smoke.outcome }}
-          DEPLOYMENT_URL: ${{ steps.build.outputs.url }}
-        run: bash .github/scripts/report-deployment-failure.sh preview
+        run: mise exec -- node scripts/release/smoke.ts --without-database "https://$PREVIEW_URL"

@@ -1,11 +1,10 @@
+import { AMOUNT_DECIMAL_PLACES } from "@/constants/features/tallies/tallies.ts";
 import { TALLY_AMOUNT } from "@/domain/features/tallies/tally.ts";
 
 // A decimal's zeros after its point, and the point when nothing else
 // follows it.
 const TRAILING_ZEROS = /\.?0+$/u;
 
-// The places a stored amount keeps after its point.
-const AMOUNT_PLACES = 6;
 const SIGN = /^[-+]/u;
 
 // An amount's decimal text, or undefined when it isn't one a tally can hold.
@@ -14,7 +13,7 @@ function parseAmount(value: string): string | undefined {
 }
 
 const AMOUNT_FORMAT = new Intl.NumberFormat("en", {
-  maximumFractionDigits: 6,
+  maximumFractionDigits: AMOUNT_DECIMAL_PLACES,
 });
 
 function isNumeric(value: string): value is `${number}` {
@@ -43,7 +42,7 @@ function plainAmount(amount: string): string {
 function millionths(amount: string): bigint {
   const [whole = "", fraction = ""] = amount.replace(SIGN, "").split(".");
   const size = BigInt(
-    `${whole || "0"}${fraction.padEnd(AMOUNT_PLACES, "0").slice(0, AMOUNT_PLACES)}`,
+    `${whole || "0"}${fraction.padEnd(AMOUNT_DECIMAL_PLACES, "0").slice(0, AMOUNT_DECIMAL_PLACES)}`,
   );
   if (amount.startsWith("-")) {
     return -size;
@@ -58,9 +57,11 @@ function fromMillionths(value: bigint): string {
     sign = "-";
     size = -value;
   }
-  const digits = size.toString().padStart(AMOUNT_PLACES + 1, "0");
-  const whole = digits.slice(0, -AMOUNT_PLACES);
-  const fraction = digits.slice(-AMOUNT_PLACES).replace(TRAILING_ZEROS, "");
+  const digits = size.toString().padStart(AMOUNT_DECIMAL_PLACES + 1, "0");
+  const whole = digits.slice(0, -AMOUNT_DECIMAL_PLACES);
+  const fraction = digits
+    .slice(-AMOUNT_DECIMAL_PLACES)
+    .replace(TRAILING_ZEROS, "");
   if (fraction === "") {
     return `${sign}${whole}`;
   }

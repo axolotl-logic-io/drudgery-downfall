@@ -1,6 +1,12 @@
 "use client";
 
-import { type JSX, type ReactNode, useRef, useState } from "react";
+import {
+  type JSX,
+  type ReactNode,
+  type RefObject,
+  useRef,
+  useState,
+} from "react";
 import { mergeClasses } from "@/components/base/merge-classes.ts";
 import {
   type Drop,
@@ -34,6 +40,7 @@ function itemIds(list: HTMLUListElement | null): string[] {
 }
 
 function ReorderableList({
+  ref,
   children,
   label,
   className,
@@ -43,6 +50,8 @@ function ReorderableList({
   zone,
   tree,
 }: {
+  // For a caller that moves focus to a row's handle itself.
+  readonly ref?: RefObject<HTMLUListElement | null>;
   readonly children: ReactNode;
   readonly label: string;
   readonly className: string;
@@ -66,16 +75,16 @@ function ReorderableList({
     ) => void;
     readonly step: (id: string, direction: Direction) => void;
     readonly busy: boolean;
-    readonly restoreFocus: () => string | undefined;
   };
 }): JSX.Element {
-  const listRef = useRef<HTMLUListElement>(null);
+  const ownRef = useRef<HTMLUListElement>(null);
+  const listRef = ref ?? ownRef;
   const [drag, setDrag] = useState<Drag | undefined>(undefined);
   const [selected, setSelected] = useState<string | undefined>(undefined);
   const [announcement, setAnnouncement] = useState("");
   // Pointer-up can arrive before React renders the destination.
   const activeRef = useRef<Drag | undefined>(undefined);
-  const focusRef = useReorderFocus(listRef, zone, tree?.restoreFocus);
+  const focusRef = useReorderFocus(listRef, zone);
   const group = useReorderGroup();
   const zoneKey = zone?.key;
 
@@ -235,7 +244,6 @@ function ReorderableList({
         ref={listRef}
         aria-label={label}
         className={mergeClasses("relative", className)}
-        data-layout={layout}
       >
         {children}
       </ul>

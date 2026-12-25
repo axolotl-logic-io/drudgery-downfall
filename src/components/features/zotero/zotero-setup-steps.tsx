@@ -7,8 +7,9 @@ import { Button } from "@/components/base/button.tsx";
 import { ConfirmDialog } from "@/components/base/confirm-dialog.tsx";
 import { Stack } from "@/components/base/stack.tsx";
 import { Heading } from "@/components/base/typography.tsx";
-import { PASSAGES_COPY } from "@/copy/features/passages/passages.ts";
+import { KeyWarning } from "@/components/features/zotero/key-warning.tsx";
 import { ZOTERO_COPY } from "@/copy/features/zotero/zotero.ts";
+import { useNotification } from "@/hooks/shared/use-notification.ts";
 import { useRequest } from "@/hooks/shared/use-request.ts";
 
 const COPY: typeof ZOTERO_COPY.setup = ZOTERO_COPY.setup;
@@ -52,46 +53,57 @@ function SetupStep({
   );
 }
 
-// The first step, done: the connected account, and change, which
-// disconnects it so the owner can connect another.
+// The first step, done: the connected account, which the owner can disconnect to
+// connect another.
 function ConnectedStep({
   username,
 }: {
   readonly username: string;
 }): JSX.Element {
-  const { busy, request } = useRequest(PASSAGES_COPY.saveFailed);
+  const { busy, request } = useRequest(COPY.disconnectFailed);
+  const notify = useNotification();
   function disconnect(): void {
-    reportAsyncEventFailure(request(disconnectZoteroAction));
+    reportAsyncEventFailure(
+      request(async () => {
+        const result = await disconnectZoteroAction();
+        if (result.kind === "saved" && !result.revoked) {
+          notify(<KeyWarning>{COPY.keyKept}</KeyWarning>, { error: true });
+        }
+        return result;
+      }),
+    );
   }
   const title = (
     <>
       {STEPS.connected}{" "}
       <small className="ms-1 font-body text-sm font-normal text-muted">
-        <span className="sr-only">{COPY.connected(username)}</span>
-        <span aria-hidden="true">{STEPS.connectedAs(username)}</span>
-        <ConfirmDialog
-          trigger={
-            <Button
-              variant="link"
-              size="sm"
-              tone="danger"
-              busy={busy}
-              aria-label={STEPS.changeName}
-            >
-              {STEPS.change}
-            </Button>
-          }
-          title={COPY.disconnectConfirm.title}
-          description={COPY.disconnectConfirm.description}
-          confirmLabel={COPY.disconnectConfirm.confirm}
-          cancelLabel={COPY.disconnectConfirm.cancel}
-          onConfirm={disconnect}
-          tone="danger"
-        />
+        {STEPS.connectedAs(username)}
       </small>
     </>
   );
-  return <SetupStep numeral="i" state="done" title={title} />;
+  return (
+    <SetupStep numeral="i" state="done" title={title}>
+      <ConfirmDialog
+        trigger={
+          <Button
+            className="self-start"
+            variant="link"
+            size="sm"
+            tone="danger"
+            busy={busy}
+          >
+            {STEPS.disconnect}
+          </Button>
+        }
+        title={COPY.disconnectConfirm.title}
+        description={COPY.disconnectConfirm.description}
+        confirmLabel={COPY.disconnectConfirm.confirm}
+        cancelLabel={COPY.disconnectConfirm.cancel}
+        onConfirm={disconnect}
+        tone="danger"
+      />
+    </SetupStep>
+  );
 }
 
 // The Checkmarks step's title: its name, and that it is optional.

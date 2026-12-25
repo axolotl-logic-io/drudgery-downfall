@@ -1,4 +1,5 @@
-import { expect, type Locator, type Page, test } from "@playwright/test";
+import { type Locator, type Page, test } from "@playwright/test";
+import { openDialog } from "#tests/runners/playwright/shared/open-dialog-test-kit.ts";
 import { sitePanel } from "#tests/runners/playwright/shared/parts/site-panel/playwright.ts";
 import {
   click,
@@ -30,12 +31,7 @@ function passage(panel: Locator): Locator {
 
 async function open(page: Page): Promise<Locator> {
   const panel = await sitePanel.open(page);
-  return await test.step("quickAdd.open", async () => {
-    await click(trigger(panel));
-    const form = dialog(page);
-    await expect(form).toBeVisible();
-    return form;
-  });
+  return await openDialog("quickAdd.open", trigger(panel), dialog(page));
 }
 
 async function prepare(

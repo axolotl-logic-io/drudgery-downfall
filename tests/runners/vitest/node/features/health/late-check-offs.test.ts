@@ -2,14 +2,16 @@ import { describe, expect, test } from "vitest";
 import {
   checkOffEvent,
   daily,
+  SINCE,
   sampleActivity,
+  sampleFight,
   sampleReplay,
   weekly,
 } from "#tests/runners/vitest/shared/health-test-kit.ts";
 import { GLUTTON } from "#tests/shared/fight-view-test-kit.ts";
 import { HEALING, MAX_HEALTH } from "@/data/features/health/health.ts";
 
-// Issue #1296's Background: health before and after yesterday's damage.
+// Health before and after yesterday's damage.
 const WORN = 60;
 const WORN_AND_MISSED: number = WORN - GLUTTON.missedRecurring;
 
@@ -17,6 +19,7 @@ describe("late check-off replay", () => {
   // The check-offs below are made today; each counts for an earlier day.
   test("does no damage for a period checked off after it ended, however long after", () => {
     const activity = sampleActivity({
+      fights: [sampleFight(SINCE)],
       tasks: [
         daily("Floss", {
           checkOffDays: ["2026-11-26"],
@@ -40,8 +43,8 @@ describe("late check-off replay", () => {
     );
   });
 
-  // The Background of issue #1296: a daily task, Stretch, added on the 27th
-  // and missed that day, and a user worn down to 60 by other damage.
+  // A daily task, Stretch, added on the 27th and missed that day, and a user
+  // worn down to 60 by other damage.
   describe("a check-off made after its period ended", () => {
     const stretch = daily("Stretch", {
       createdAt: new Date("2026-11-27T08:00:00Z"),
@@ -50,9 +53,8 @@ describe("late check-off replay", () => {
     const worn = daily("Floss", {
       watchedFrom: new Date("2026-11-18T00:00:00Z"),
     });
-    const background = {
-      since: new Date("2026-11-18T00:00:00Z"),
-    };
+    const since = new Date("2026-11-18T00:00:00Z");
+    const background = { since, fights: [sampleFight(since)] };
     const lateStretch = checkOffEvent(
       "Stretch",
       "2026-11-28T09:00:00Z",
@@ -119,12 +121,16 @@ describe("late check-off replay", () => {
   });
 
   test("does no damage for a weekly task checked off for its week after the week ended", () => {
+    const since = new Date("2026-11-09T00:00:00Z");
+    const fights = [sampleFight(since)];
     const missedWeek = sampleActivity({
-      since: new Date("2026-11-09T00:00:00Z"),
+      since,
+      fights,
       tasks: [weekly([])],
     });
     const caughtUp = sampleActivity({
-      since: new Date("2026-11-09T00:00:00Z"),
+      since,
+      fights,
       tasks: [weekly(["2026-11-10"])],
     });
 

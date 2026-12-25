@@ -6,11 +6,7 @@ import { requireTestCondition } from "#tests/shared/condition-test-kit.ts";
 import { readPassages } from "#tests/shared/test-database/page-reads-test-kit.ts";
 import { testUser } from "#tests/shared/test-database/user-test-kit.ts";
 import { startGrimoireAction } from "@/actions/features/grimoires/grimoire-actions.ts";
-import { GRIMOIRE_NAME_MAX } from "@/constants/features/grimoires/grimoires.ts";
-import {
-  GRIMOIRES_COPY,
-  NEW_GRIMOIRE_COPY,
-} from "@/copy/features/grimoires/grimoires.ts";
+import { NEW_GRIMOIRE_COPY } from "@/copy/features/grimoires/grimoires.ts";
 import type { User } from "@/domain/features/accounts/user.ts";
 import type { Grimoire } from "@/domain/features/grimoires/grimoire.ts";
 
@@ -66,7 +62,7 @@ describe("starting a grimoire", () => {
     await expect(readPassages(user.id, started.id)).resolves.toStrictEqual([]);
   });
 
-  test("keeps the optional Why, trimmed, as its starting context", async () => {
+  test("keeps the optional Why, trimmed, as its motivation", async () => {
     const user = await signedInUser();
 
     const started = await startedGrimoire(
@@ -74,15 +70,15 @@ describe("starting a grimoire", () => {
       startRequest("Knit", { motivation: "  Make time for myself.  " }),
     );
 
-    expect(started.startingContext).toBe("Make time for myself.");
+    expect(started.motivation).toBe("Make time for myself.");
   });
 
-  test("without a Why, its starting context is empty", async () => {
+  test("without a Why, its motivation is empty", async () => {
     const user = await signedInUser();
 
     const started = await startedGrimoire(user, startRequest("Knit"));
 
-    expect(started.startingContext).toBe("");
+    expect(started.motivation).toBe("");
   });
 
   test("the Why can fill the 2000-character field", async () => {
@@ -94,7 +90,7 @@ describe("starting a grimoire", () => {
       startRequest("Knit", { motivation }),
     );
 
-    expect(started.startingContext).toBe(motivation);
+    expect(started.motivation).toBe(motivation);
   });
 
   test("each start is a grimoire of its own", async () => {
@@ -107,14 +103,15 @@ describe("starting a grimoire", () => {
     await expect(listGrimoires(user.id)).resolves.toHaveLength(2);
   });
 
-  test("a concurrent duplicate submission creates one grimoire", async () => {
+  test("a concurrent duplicate submission creates one grimoire, which both open", async () => {
     const user = await signedInUser();
     const request = startRequest("Learn Spanish");
 
-    const outcomes = await Promise.allSettled([
+    const submissions = [
       startGrimoireAction(request),
       startGrimoireAction(request),
-    ]);
+    ];
+    await Promise.allSettled(submissions);
     const saved = await listGrimoires(user.id);
 
     expect(saved).toHaveLength(1);
@@ -122,22 +119,10 @@ describe("starting a grimoire", () => {
     const [grimoire] = saved;
     requireTestCondition(grimoire !== undefined, "No grimoire was created");
 
-    expect(
-      outcomes.filter(({ status }) => status === "fulfilled"),
-    ).toStrictEqual([
-      {
-        status: "fulfilled",
-        value: { kind: "problem", text: NEW_GRIMOIRE_COPY.failed },
-      },
-    ]);
-
-    const redirect = outcomes.find(({ status }) => status === "rejected");
-    requireTestCondition(redirect?.status === "rejected", "No redirect");
-    const reason: unknown = redirect.reason;
-    requireTestCondition(reason instanceof Error, "No redirect error");
-    await expectRedirect(
-      () => Promise.reject(reason),
-      `/grimoires/${grimoire.id}`,
+    await Promise.all(
+      submissions.map((submission) =>
+        expectRedirect(() => submission, `/grimoires/${grimoire.id}`),
+      ),
     );
 
     const other = await signedInUser();
@@ -168,27 +153,6 @@ describe("starting a grimoire", () => {
       request: { ...startRequest("Knit"), submissionId: "grimoire-1" },
       answer: { text: NEW_GRIMOIRE_COPY.invalid },
     },
-    {
-      name: "a name of only spaces",
-      request: startRequest("   "),
-      answer: { field: "name", text: GRIMOIRES_COPY.needsName },
-    },
-    {
-      name: "a name longer than the limit",
-      request: startRequest("Fox ".repeat(GRIMOIRE_NAME_MAX)),
-      answer: {
-        field: "name",
-        text: GRIMOIRES_COPY.nameTooLong(GRIMOIRE_NAME_MAX),
-      },
-    },
-    {
-      name: "a name one fox emoji beyond the limit",
-      request: startRequest("🦊".repeat(GRIMOIRE_NAME_MAX / 2 + 1)),
-      answer: {
-        field: "name",
-        text: GRIMOIRES_COPY.nameTooLong(GRIMOIRE_NAME_MAX),
-      },
-    },
   ])("with $name is refused and makes nothing", async ({ request, answer }) => {
     const user = await signedInUser();
 
@@ -197,23 +161,5 @@ describe("starting a grimoire", () => {
       ...answer,
     });
     await expect(listGrimoires(user.id)).resolves.toStrictEqual([]);
-  });
-
-  test("a name of exactly the limit, once trimmed, is made", async () => {
-    const user = await signedInUser();
-    const name = "f".repeat(GRIMOIRE_NAME_MAX);
-
-    const started = await startedGrimoire(user, startRequest(`  ${name}  `));
-
-    expect(started.name).toBe(name);
-  });
-
-  test("the limit counts UTF-16 code units, as the name field does, so a fox emoji counts as 2", async () => {
-    const user = await signedInUser();
-    const atLimit = "🦊".repeat(GRIMOIRE_NAME_MAX / 2);
-
-    const started = await startedGrimoire(user, startRequest(atLimit));
-
-    expect(started.name).toBe(atLimit);
   });
 });

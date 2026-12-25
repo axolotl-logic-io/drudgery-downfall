@@ -17,25 +17,21 @@ import {
 } from "@/hooks/features/grimoires/use-grimoire-action.ts";
 import { useNotification } from "@/hooks/shared/use-notification.ts";
 
-// The passage a change is in.
-type PassageOf = Pick<Passage, "id" | "type">;
-
 // What a change shows the moment it runs: its change to the page, and the
 // status that says what it saved.
 interface ChangeShown {
   readonly show?: () => void;
   readonly status?: string | undefined;
   // The submitting form shows its own pending status and refusal.
-  readonly formProblem?: (problem: string) => void;
+  readonly formProblem?: ((problem: string) => void) | undefined;
 }
 
-// Changes to the grimoire's tasks, with feedback and the available Undo or Redo
-// action.
+// Changes to the grimoire's tasks, with feedback and the available Undo.
 interface PassageChanges {
-  // Runs a change, showing shown's change to the page and its status at
-  // once: shown's status, or the change's own.
+  // Runs a change, showing shown's change to the page at once, and its status
+  // once the change is saved.
   readonly runOn: (
-    passage: PassageOf,
+    passageId: Passage["id"],
     change: TaskChange,
     shown?: ChangeShown,
   ) => Promise<boolean>;
@@ -47,7 +43,7 @@ interface PassageChangeAction extends Omit<PassageChanges, "runOn"> {
     request: PassageChangeRequest,
     outcome?: Outcome,
   ) => Promise<boolean>;
-  // Shows what an action saved, with Undo or Redo when it can be reversed.
+  // Shows what an action saved, with Undo when it can be reversed.
   readonly report: (feedback: Feedback<SavedPassageChange>) => void;
 }
 
@@ -67,17 +63,12 @@ function usePassageChangeAction(): PassageChangeAction {
         show(problem ?? status, { error: problem !== undefined });
         return;
       }
-      const { kind } = history.change;
-      const savedStatus: string =
-        kind === "redo"
-          ? PASSAGES_COPY.redoneChange
-          : PASSAGES_COPY.undoneChange;
       show(status ?? PASSAGES_COPY.savedChange, {
         action: {
-          label: PASSAGES_COPY[kind],
+          label: PASSAGES_COPY.undo,
           run: (): Promise<boolean> =>
             save(history, {
-              savedStatus,
+              savedStatus: PASSAGES_COPY.undoneChange,
               report: reportChange,
               reportsLate: true,
             }),
@@ -98,16 +89,12 @@ function usePassageChanges(grimoireId: GrimoireId): PassageChanges {
   const { run, busy } = usePassageChangeAction();
   const runOn = useCallback(
     (
-      passage: PassageOf,
+      passageId: Passage["id"],
       change: TaskChange,
-      {
-        show,
-        status = PASSAGES_COPY.changed(change),
-        formProblem,
-      }: ChangeShown = {},
+      { show, status, formProblem }: ChangeShown = {},
     ): Promise<boolean> =>
       run(
-        { grimoireId, passageId: passage.id, change },
+        { grimoireId, passageId, change },
         { savedStatus: status, formProblem, show },
       ),
     [grimoireId, run],

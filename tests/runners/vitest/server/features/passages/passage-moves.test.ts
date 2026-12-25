@@ -9,10 +9,7 @@ import {
   addInvitee,
   addMember,
 } from "#tests/shared/stored-members-test-kit.ts";
-import {
-  savedPassage,
-  testData,
-} from "#tests/shared/test-database/data-test-kit.ts";
+import { testData } from "#tests/shared/test-database/data-test-kit.ts";
 import {
   readMoveGrimoires,
   readPassages,
@@ -76,7 +73,7 @@ describe("moving a passage to another grimoire", () => {
         { name: tasks.name, type: "task" },
         { passageId: tasks.id, destination: destination.id },
       ),
-    ).resolves.toBe("missing");
+    ).resolves.toStrictEqual({ kind: "missing" });
 
     await changeGrimoireStatus(owner.id, destination.id, "deleted");
 
@@ -87,7 +84,7 @@ describe("moving a passage to another grimoire", () => {
         { name: tasks.name, type: "task" },
         { passageId: tasks.id, destination: destination.id },
       ),
-    ).resolves.toBe("missing");
+    ).resolves.toStrictEqual({ kind: "inactive" });
     await expect(
       readTasksNow(owner.id, origin.id, tasks.id),
     ).resolves.toMatchObject([{ id: task.id }]);
@@ -133,7 +130,7 @@ describe("moving a passage to another grimoire", () => {
         { name: "Practice", type: "task" },
         { passageId: tasks.id, destination: destination.id },
       ),
-    ).resolves.toMatchObject({ id: tasks.id, name: "Practice" });
+    ).resolves.toMatchObject({ passage: { id: tasks.id, name: "Practice" } });
     await expect(
       readTasksNow(owner.id, origin.id, tasks.id),
     ).resolves.toStrictEqual([]);
@@ -159,7 +156,7 @@ describe("moving a passage to another grimoire", () => {
 
   test("puts it last and unpinned, without the Undo of its earlier changes", async () => {
     const { owner, origin, destination, tasks: passage } = await twoGrimoires();
-    const moved = await savedPassage(
+    await savePassage(
       owner.id,
       origin.id,
       { name: "Practice", type: "task" },
@@ -177,9 +174,9 @@ describe("moving a passage to another grimoire", () => {
       position: 2,
       pinnedPosition: null,
       pinnedRow: null,
-      version: passage.version + 1,
+      // From adding its task: the move keeps it.
+      version: 1,
     });
-    expect(moved.position).toBe(2);
     await expect(
       db
         .select({ inverse: passageChanges.inverse })
@@ -232,7 +229,7 @@ describe("moving a passage to another grimoire", () => {
       ),
     ).resolves.toMatchObject([
       { value: { kind: "saved" } },
-      { value: { id: tasks.id, name: "Trips" } },
+      { value: { passage: { id: tasks.id, name: "Trips" } } },
     ]);
 
     await expect(tasksOf(tasks)).resolves.toMatchObject([
@@ -260,8 +257,8 @@ describe("moving a passage to another grimoire", () => {
         () => move(other.id),
       ),
     ).resolves.toMatchObject([
-      { value: { id: tasks.id } },
-      { status: "fulfilled", value: "missing" },
+      { value: { passage: { id: tasks.id } } },
+      { value: { kind: "missing" } },
     ]);
 
     await expect(tasksOf(tasks)).resolves.toMatchObject([

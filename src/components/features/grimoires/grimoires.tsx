@@ -5,7 +5,6 @@ import {
   type JSX,
   type ReactNode,
   useEffect,
-  useRef,
   useState,
   useTransition,
 } from "react";
@@ -18,11 +17,9 @@ import type {
 } from "@/components/features/grimoires/grimoire-folios.ts";
 import { GrimoireSearchResults } from "@/components/features/grimoires/grimoire-search-results.tsx";
 import { GrimoiresBrowse } from "@/components/features/grimoires/grimoires-browse.tsx";
-import { takeLeftGrimoire } from "@/components/features/grimoires/left-grimoire.ts";
+import { PassageArrival } from "@/components/features/passages/passage-arrival.tsx";
 import { GRIMOIRES_PATH } from "@/constants/shared/routes.ts";
-import { GRIMOIRE_MEMBERS_COPY } from "@/copy/features/grimoires/grimoire-members.ts";
 import { GRIMOIRES_PAGE_COPY } from "@/copy/features/grimoires/grimoires-page.ts";
-import { useNotification } from "@/hooks/shared/use-notification.ts";
 
 const SEARCH_DELAY_MS = 250;
 
@@ -85,8 +82,6 @@ function GrimoiresContent({
 
 function Grimoires({ browsing, found, query }: GrimoiresProps): JSX.Element {
   const router = useRouter();
-  const notify = useNotification();
-  const fieldRef = useRef<HTMLInputElement>(null);
   const [{ shown, asked, draft }, setField] = useState<FieldState>({
     shown: query,
     asked: query,
@@ -103,34 +98,6 @@ function Grimoires({ browsing, found, query }: GrimoiresProps): JSX.Element {
   }
   const value = draft ?? query;
   const search = value.trim();
-  useEffect(() => {
-    const left = takeLeftGrimoire();
-    if (left !== undefined) {
-      notify(GRIMOIRE_MEMBERS_COPY.left(left), { focus: true });
-    }
-  }, [notify]);
-  useEffect(() => {
-    function focusSearch(event: globalThis.KeyboardEvent): void {
-      const { key, metaKey, ctrlKey, altKey, target } = event;
-      if (
-        key === GRIMOIRES_PAGE_COPY.shortcut &&
-        !metaKey &&
-        !ctrlKey &&
-        !altKey &&
-        target instanceof HTMLElement &&
-        !target.isContentEditable &&
-        !target.matches("input, textarea, select") &&
-        target.closest("[role=dialog]") === null
-      ) {
-        event.preventDefault();
-        fieldRef.current?.focus();
-      }
-    }
-    document.addEventListener("keydown", focusSearch);
-    return (): void => {
-      document.removeEventListener("keydown", focusSearch);
-    };
-  }, []);
   useEffect((): (() => void) | undefined => {
     if (search === query) {
       return undefined;
@@ -151,11 +118,10 @@ function Grimoires({ browsing, found, query }: GrimoiresProps): JSX.Element {
   }, [query, router, search]);
   return (
     <Stack gap={6}>
+      <PassageArrival />
       <SearchField
         variant="raised"
         label={GRIMOIRES_PAGE_COPY.search}
-        shortcut={GRIMOIRES_PAGE_COPY.shortcut}
-        inputRef={fieldRef}
         value={value}
         onValueChange={write}
       />

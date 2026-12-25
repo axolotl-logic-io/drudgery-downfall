@@ -23,6 +23,10 @@ type NameState = FormState<unknown, "invalid" | "error">;
 
 const IDLE: NameState = { kind: "idle" };
 
+function saveFailed(): NameState {
+  return { kind: "error", message: ACCOUNT_COPY.nameFailed };
+}
+
 // The form that changes the user's name. The user's text stays in the field
 // whatever the action answers, so a refused name can be fixed; a saved name
 // calls onSaved. Cancel and Escape, once there is a name to go back to, drop
@@ -40,25 +44,17 @@ function NameEditor({
 }): JSX.Element {
   const [draft, setDraft] = useState(name ?? "");
   const fieldRef = useRef<HTMLInputElement>(null);
-  const saveRef = useRef<HTMLButtonElement>(null);
   const focusNext = useNextFocus();
-  // Save is disabled while it runs, which drops its focus. A refused name
-  // takes focus, so its error, which describes the field, is read; after a
-  // failure Save takes it back.
+  // A refused name takes focus, so its error, which describes the field, is
+  // read.
   async function save(previous: NameState, sent: FormData): Promise<NameState> {
     const result = await setNameAction(previous, sent);
     if (result.kind === "saved") {
       onSaved();
-    } else {
-      focusNext(() =>
-        result.kind === "invalid" ? fieldRef.current : saveRef.current,
-      );
+    } else if (result.kind === "invalid") {
+      focusNext(() => fieldRef.current);
     }
     return result;
-  }
-  function saveFailed(): NameState {
-    focusNext(() => saveRef.current);
-    return { kind: "error", message: ACCOUNT_COPY.nameFailed };
   }
   const { state, form, busy } = useFormAction(save, IDLE, saveFailed);
   function updateDraft(event: ChangeEvent<HTMLInputElement>): void {
@@ -97,7 +93,7 @@ function NameEditor({
       />
       {state.kind === "error" && <Alert>{state.message}</Alert>}
       <div className="flex flex-wrap gap-2">
-        <Button busy={busy} ref={saveRef} type="submit">
+        <Button busy={busy} type="submit">
           {ACCOUNT_COPY.saveName}
         </Button>
         {name !== undefined && (

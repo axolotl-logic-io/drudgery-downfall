@@ -1,17 +1,14 @@
-import type { StoryContext } from "@storybook/nextjs-vite";
 import type { JSX } from "react";
 import preview from "#.storybook/preview.tsx";
+import { TASKS } from "#storybook/shared/passages.ts";
+import type { PlayContext } from "#storybook/shared/play-open.ts";
+import { THESIS_TRAIL } from "#storybook/shared/trails.ts";
 import { PageChangeBand } from "@/components/features/site/page-change-band.tsx";
+import { TrailBand } from "@/components/features/site/trail-band.tsx";
 import { SITE_COPY } from "@/copy/shared/site.ts";
 
 const TRAIL: JSX.Element = (
-  <nav aria-label="Breadcrumb" className="flex min-w-0 items-center gap-1.5">
-    <span className="text-muted">Grimoires</span>
-    <span aria-hidden="true" className="text-muted">
-      /
-    </span>
-    <h1 className="truncate font-heading font-semibold">Thesis</h1>
-  </nav>
+  <TrailBand items={[...THESIS_TRAIL, { label: TASKS.name }]} />
 );
 
 const OTHER_BUSY_LABEL = "Saving draft";
@@ -41,7 +38,7 @@ export const BusyElsewhere = meta.story({
       </span>
     </>
   ),
-  play: async ({ canvas }: Pick<StoryContext, "canvas">): Promise<void> => {
+  play: async ({ canvas }: PlayContext): Promise<void> => {
     await canvas.findByText(OTHER_BUSY_LABEL);
     const band = canvas.getByRole("region", { name: SITE_COPY.breadcrumbs });
     if (!band.hasAttribute("data-loading")) {

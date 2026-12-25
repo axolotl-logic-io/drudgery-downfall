@@ -33,7 +33,7 @@ describe("a tally passage that moves to another grimoire", () => {
         { name: passage.name, type: "tally" },
         { passageId: passage.id, destination: destination.id },
       ),
-    ).resolves.toMatchObject({ id: passage.id, type: "tally" });
+    ).resolves.toMatchObject({ passage: { id: passage.id, type: "tally" } });
 
     await expect(tallyGrimoires(tally)).resolves.toStrictEqual([
       destination.id,
@@ -55,7 +55,7 @@ describe("a tally passage that moves to another grimoire", () => {
         { name: passage.name, type: "task" },
         { passageId: passage.id, destination: destination.id },
       ),
-    ).resolves.toMatchObject({ id: passage.id, type: "task" });
+    ).resolves.toMatchObject({ passage: { id: passage.id, type: "task" } });
 
     await expect(tallyGrimoires(tally)).resolves.toStrictEqual([
       destination.id,
@@ -78,7 +78,12 @@ describe("a tally passage that moves to another grimoire", () => {
     await expect(
       inTurn(
         (tx) => lockGrimoire(tx, origin.id),
-        () => writeTallyDay(owner.id, origin.id, { id: tally, amount: "7" }),
+        () =>
+          writeTallyDay(owner.id, origin.id, {
+            kind: "increment",
+            id: tally,
+            amount: "7",
+          }),
         () =>
           savePassage(
             owner.id,
@@ -89,14 +94,11 @@ describe("a tally passage that moves to another grimoire", () => {
       ),
     ).resolves.toMatchObject([
       { value: "saved" },
-      { value: { id: passage.id } },
+      { value: { passage: { id: passage.id } } },
     ]);
 
-    await expect(
-      getDb()
-        .select({ grimoireId: tallyDays.grimoireId })
-        .from(tallyDays)
-        .where(eq(tallyDays.taskId, tally)),
-    ).resolves.toStrictEqual([{ grimoireId: destination.id }]);
+    await expect(tallyGrimoires(tally)).resolves.toStrictEqual([
+      destination.id,
+    ]);
   });
 });

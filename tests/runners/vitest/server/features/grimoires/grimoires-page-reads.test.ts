@@ -3,6 +3,7 @@ import { afterEach, describe, expect, test, vi } from "vitest";
 import { testEssay } from "#tests/runners/vitest/server/shared/essay-test-kit.ts";
 import { readGrimoireEntries } from "#tests/runners/vitest/server/shared/grimoire-list-test-kit.ts";
 import { doesWriteExpireRead } from "#tests/runners/vitest/server/shared/read-cache-test-kit.ts";
+import { statementsOf } from "#tests/runners/vitest/server/shared/statement-test-kit.ts";
 import { requireTestCondition } from "#tests/shared/condition-test-kit.ts";
 import {
   addInvitee,
@@ -14,6 +15,7 @@ import {
   startingPassages,
 } from "#tests/shared/test-database/page-reads-test-kit.ts";
 import { testUser } from "#tests/shared/test-database/user-test-kit.ts";
+import { TASK_LINE_MAX } from "@/constants/features/passages/passages.ts";
 import { GRIMOIRES_PAGE_COPY } from "@/copy/features/grimoires/grimoires-page.ts";
 import type { User } from "@/domain/features/accounts/user.ts";
 import { pinGrimoire } from "@/server/features/grimoires/grimoire-pin-writes.ts";
@@ -111,6 +113,26 @@ describe("the Grimoires page", () => {
       expect(page.browsing?.entries ?? page.found?.grimoires).toStrictEqual([]);
     },
   );
+});
+
+describe("a search longer than any name or task", () => {
+  test("finds nothing without searching, and still shows an invitation", async () => {
+    const [inviter, user] = [await testUser(), await testUser()];
+    const den = await testData(inviter).grimoire("Fern den");
+    await addInvitee(inviter, den.id, user);
+
+    const long = "fern".repeat(TASK_LINE_MAX);
+
+    await expect(readGrimoiresPage(user.id, long)).resolves.toMatchObject({
+      pending: [{ grimoireId: den.id }],
+      browsing: undefined,
+      found: { grimoires: [], passages: [] },
+    });
+    const browse = await statementsOf(() => readGrimoiresPage(user.id, ""));
+    const search = await statementsOf(() => readGrimoiresPage(user.id, long));
+
+    expect(search).toStrictEqual(browse);
+  });
 });
 
 describe("the grimoires a user can open", () => {

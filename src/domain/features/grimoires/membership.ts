@@ -3,7 +3,7 @@
 // module, so it imports nothing server-only.
 
 import type {
-  ActionProblem,
+  ActionResult,
   SavedAction,
 } from "@/domain/shared/action-result.ts";
 import type { GrimoireId, UserId } from "@/domain/shared/ids.ts";
@@ -17,22 +17,22 @@ type GrimoireSharing =
   | { readonly kind: "private" | "shared" }
   | { readonly kind: "joined"; readonly owner: string };
 
-// What an answer to an invitation did. A problem says whether the invitation
-// is gone, so there is nothing left to answer, or can still be answered.
-type AnswerInvitationResult =
-  SavedAction | (ActionProblem & { readonly isGone?: true });
+// Someone was taken out of a grimoire: a member, or a pending invitee, whose
+// invitation was withdrawn.
+interface RemovedPerson extends SavedAction {
+  readonly removed: "member" | "invitation";
+}
 
 // Answers the signed-in user's invitation to one grimoire.
 type AnswerInvitation = (request: {
   readonly grimoireId: GrimoireId;
   readonly accept: boolean;
-}) => Promise<AnswerInvitationResult>;
+}) => Promise<ActionResult>;
 
 // A person as others in a grimoire see them: their name, or their email address
-// when they have given no name, as message authors are shown for display. A
-// pending invitee is shown only by the address they were invited at, so
-// inviting reveals nothing of an existing account, not even whether there is
-// one.
+// when they have given no name. A pending invitee is shown only by the address
+// they were invited at, so inviting reveals nothing of an existing account, not
+// even whether there is one.
 interface GrimoirePerson {
   readonly id: UserId;
   readonly displayName: string;
@@ -43,23 +43,23 @@ interface GrimoirePerson {
 interface GrimoirePeople {
   readonly owner: GrimoirePerson;
   // Accepted members, in the order they joined.
-  readonly members: readonly (GrimoirePerson & { readonly joinedAt: Date })[];
+  readonly members: readonly GrimoirePerson[];
   // Pending invitations, oldest first.
-  readonly invited: readonly (GrimoirePerson & { readonly invitedAt: Date })[];
+  readonly invited: readonly GrimoirePerson[];
 }
 
-// A grimoire the user is invited to and hasn't accepted, as Pending lists it:
-// the grimoire's name and who invited them, and nothing else of the grimoire.
+// A grimoire the user is invited to and hasn't accepted: its name and who
+// invited them, and nothing else of the grimoire.
 type PendingGrimoire = Row<typeof PENDING_FIELDS> & {
-  // The inviter's display name, or undefined if their account is gone.
-  readonly invitedBy: string | undefined;
+  // The inviter's display name.
+  readonly invitedBy: string;
 };
 
 export type {
   AnswerInvitation,
-  AnswerInvitationResult,
   GrimoirePeople,
   GrimoirePerson,
   GrimoireSharing,
   PendingGrimoire,
+  RemovedPerson,
 };

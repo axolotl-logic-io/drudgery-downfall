@@ -6,28 +6,44 @@ import { migrationState } from "#scripts/db/migrations.ts";
 import { openPool } from "@/server/shared/db/client.ts";
 
 describe("database migrate", () => {
-  test("preparing a database resets a migration applied at its old journal timestamp", async () => {
-    const database = scratchDatabase("renumbered");
-    try {
-      await resetDatabase(database);
-      const pool = openPool(database.url);
+  test.for([
+    {
+      name: "resets a worktree's own database",
+      owner: { checkout: "/worktree" },
+      outcome: "reset",
+      stateAfter: "current",
+    },
+    {
+      name: "refuses to empty a database that no worktree owns",
+      owner: {},
+      outcome: "refused",
+      stateAfter: "diverged",
+    },
+  ])(
+    "after a migration changed its journal timestamp, preparing $name",
+    async ({ owner, outcome, stateAfter }) => {
+      const database = { ...scratchDatabase("renumbered"), ...owner };
       try {
-        // Keep the last migration's SQL and hash as they were before renumbering.
-        const { rowCount } = await pool.query(`
+        await resetDatabase(database);
+        const pool = openPool(database.url);
+        try {
+          // Keep the last migration's SQL and hash as they were before renumbering.
+          const { rowCount } = await pool.query(`
           UPDATE drizzle.__drizzle_migrations SET created_at = created_at - 1
           WHERE created_at = (SELECT max(created_at) FROM drizzle.__drizzle_migrations)
         `);
 
-        expect(rowCount).toBe(1);
-      } finally {
-        await pool.end();
-      }
+          expect(rowCount).toBe(1);
+        } finally {
+          await pool.end();
+        }
 
-      await expect(migrationState(database.url)).resolves.toBe("diverged");
-      await expect(prepareDatabase(database)).resolves.toBe("reset");
-      await expect(migrationState(database.url)).resolves.toBe("current");
-    } finally {
-      await dropDatabase(database);
-    }
-  });
+        await expect(migrationState(database.url)).resolves.toBe("diverged");
+        await expect(prepareDatabase(database)).resolves.toBe(outcome);
+        await expect(migrationState(database.url)).resolves.toBe(stateAfter);
+      } finally {
+        await dropDatabase(database);
+      }
+    },
+  );
 });

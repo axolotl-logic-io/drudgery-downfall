@@ -1,6 +1,6 @@
 import { describe, expect, test, vi } from "vitest";
 import { page } from "vitest/browser";
-import { render } from "vitest-browser-react";
+import { renderInSite } from "#tests/runners/vitest/browser/shared/render-in-site-test-kit.tsx";
 import { GNOME } from "#tests/shared/fight-view-test-kit.ts";
 import { named } from "#tests/shared/stable/named.ts";
 import { changeFightAction } from "@/actions/features/fights/fight-actions.ts";
@@ -17,23 +17,19 @@ const FIGHT: FightInProgress = {
   id: FIGHT_ID.parse("6a12f405-0462-4ef5-b12a-fdec8273ed22"),
   monster: GNOME,
   hitPointsLeft: GNOME.hitPoints,
-  wordsToday: 0,
-  checkOffsToday: 0,
-  healingToday: 0,
 };
 
 const VIEW: FightView = {
   fight: FIGHT,
   result: undefined,
   work: { recurring: 1, oneOff: 0, words: 0 },
-  atStake: [],
-  blockers: [],
+  needsHealing: false,
 };
 
 describe("fleeing a fight", () => {
   test("feedback and Undo belong to the fight that was fled", async () => {
     vi.mocked(changeFightAction).mockResolvedValueOnce({ kind: "saved" });
-    const card = await render(<FightCard view={VIEW} />);
+    const card = await renderInSite(<FightCard view={VIEW} />);
     await page.getByRole(...named("button", FIGHTS_COPY.flee)).click();
 
     const result = {
@@ -47,7 +43,7 @@ describe("fleeing a fight", () => {
       <FightCard view={{ ...VIEW, fight: undefined, result }} />,
     );
     const status = page.getByRole("status").filter({
-      hasText: FIGHTS_COPY.fled(FIGHT.monster.name),
+      hasText: "You fled from the Gnome.",
     });
     const undo = page.getByRole(...named("button", PASSAGES_COPY.undo));
 

@@ -1,3 +1,4 @@
+import { samplePassage, sampleTask } from "#tests/shared/passage-test-kit.ts";
 import type { GrimoireFolio } from "@/components/features/grimoires/grimoire-folios.ts";
 import type { PassageSummary } from "@/components/features/passages/passage-summary.ts";
 import type { GrimoirePin } from "@/domain/features/grimoires/grimoire-pin.ts";
@@ -8,67 +9,40 @@ import {
 } from "@/domain/features/passages/passage.ts";
 import { TASK_ID, type Task } from "@/domain/features/passages/task.ts";
 import { grimoirePath } from "@/util/features/grimoires/grimoire-path.ts";
-import { CREATED_AT, LIFE_ID } from "./grimoire-entries.ts";
-import { THESIS_ID } from "./passages.ts";
+import { LIFE_ID, RECURRING_TASK, TASKS, THESIS_ID } from "./passages.ts";
 
 // The pinned grimoires, their passages, and a search's matches, for the
 // stories of the Grimoires page and its parts.
 
-const LIFE_TASKS: Passage = {
+const LIFE_TASKS: Passage = samplePassage({
   id: PASSAGE_ID.parse("00000000-0000-4000-8000-000000000711"),
   name: "Tasks",
-  type: "task",
-  position: 0,
-  version: 2,
-};
-
-const THESIS_TASKS: Passage = {
-  id: PASSAGE_ID.parse("00000000-0000-4000-8000-000000000712"),
-  name: "Tasks",
-  type: "task",
-  position: 0,
-  version: 5,
-};
+});
 
 const MATCH_TASK_ID = TASK_ID.parse("00000000-0000-4000-8000-000000000721");
 
+// The first of these has the word that the search looks for.
 const THESIS_CONTENTS: readonly Task[] = [
-  {
+  sampleTask({
     id: MATCH_TASK_ID,
     text: "Revise chapter two introduction argument",
     taskNumber: 1,
-    checkedOff: false,
-    recurring: false,
-    cadence: "daily",
-    createdAt: CREATED_AT,
-  },
-  {
-    id: TASK_ID.parse("00000000-0000-4000-8000-000000000722"),
-    text: "Write 300 words daily",
-    taskNumber: 2,
-    checkedOff: false,
-    recurring: true,
-    cadence: "daily",
-    createdAt: CREATED_AT,
-  },
+  }),
+  RECURRING_TASK,
 ];
 
 const LIFE_CONTENTS: readonly Task[] = [
-  {
+  sampleTask({
     id: TASK_ID.parse("00000000-0000-4000-8000-000000000723"),
     text: "Renew library card",
     taskNumber: 1,
-    checkedOff: false,
-    recurring: false,
-    cadence: "daily",
-    createdAt: CREATED_AT,
-  },
+  }),
 ];
 
 const THESIS_TASKS_SUMMARY: PassageSummary = {
-  passage: THESIS_TASKS,
-  contents: THESIS_CONTENTS,
-  href: grimoirePath(THESIS_ID, THESIS_TASKS.id),
+  passage: TASKS,
+  content: { kind: "list", contents: THESIS_CONTENTS },
+  href: grimoirePath(THESIS_ID, TASKS.id),
 };
 
 const FOLIOS: readonly GrimoireFolio[] = [
@@ -77,7 +51,7 @@ const FOLIOS: readonly GrimoireFolio[] = [
     passages: [
       {
         passage: LIFE_TASKS,
-        contents: LIFE_CONTENTS,
+        content: { kind: "list", contents: LIFE_CONTENTS },
         href: grimoirePath(LIFE_ID, LIFE_TASKS.id),
       },
     ],
@@ -87,12 +61,12 @@ const FOLIOS: readonly GrimoireFolio[] = [
   {
     id: THESIS_ID,
     passages: [THESIS_TASKS_SUMMARY],
-    defaultPassages: [THESIS_TASKS.id],
+    defaultPassages: [TASKS.id],
     tallies: undefined,
   },
 ];
 
-const PINS: readonly GrimoirePin[] = [
+const GRIMOIRE_PINS: readonly GrimoirePin[] = [
   { id: LIFE_ID, row: 0, shownPassageIds: null },
   { id: THESIS_ID, row: 0, shownPassageIds: null },
 ];
@@ -107,7 +81,7 @@ const FOUND: GrimoireSearch = {
         status: "active",
         sharing: { kind: "shared" },
       },
-      passage: THESIS_TASKS,
+      passage: TASKS,
       matches: [MATCH_TASK_ID],
       contents: THESIS_CONTENTS,
       tallies: undefined,
@@ -116,4 +90,4 @@ const FOUND: GrimoireSearch = {
   ],
 };
 
-export { FOLIOS, FOUND, PINS };
+export { FOLIOS, FOUND, GRIMOIRE_PINS };

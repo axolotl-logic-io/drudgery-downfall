@@ -5,7 +5,6 @@ import {
   ActionsMenu,
   MenuAction,
   MenuCheck,
-  MenuHeading,
   MenuLink,
   MenuSeparator,
 } from "@/components/base/actions-menu.tsx";
@@ -44,8 +43,7 @@ export const RowActions = meta.story({
 
 export const Checks = meta.story({
   render: () => (
-    <ActionsMenu label="Show">
-      <MenuHeading>Show</MenuHeading>
+    <ActionsMenu heading="Show" label="Show">
       <MenuCheck checked={true}>Done tasks</MenuCheck>
       <MenuCheck>Buried references</MenuCheck>
       <MenuAction disabled={true} icon="filter" onSelect={fn()}>

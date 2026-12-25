@@ -3,14 +3,13 @@
 // Adds are in src/server/features/passages/task-adds.ts, check-offs in
 // src/server/features/passages/check-off-writes.ts, and moves in
 // src/server/features/passages/task-moves.ts.
-import { and, eq, type SQL, sql } from "drizzle-orm";
+import { and, eq, inArray, notInArray, type SQL, sql } from "drizzle-orm";
 import type { PgUpdateSetSource } from "drizzle-orm/pg-core";
-import { TASK_TEXT } from "@/domain/features/passages/passage.ts";
-import type { TaskChange } from "@/domain/features/passages/task.ts";
+import type { TaskChange, TaskId } from "@/domain/features/passages/task.ts";
 import type { Cadence } from "@/domain/features/streaks/streaks.ts";
 import type { UserId } from "@/domain/shared/ids.ts";
+import { saveEndedFights } from "@/server/features/fights/fight-results.ts";
 import {
-  asStored,
   SAVED_ROW,
   type SavedChange,
   saveTaskChange,
@@ -20,15 +19,66 @@ import {
   NEXT_TASK,
 } from "@/server/features/passages/task-places.ts";
 import type { Transaction } from "@/server/shared/db/client.ts";
-import type { LockedTask } from "@/server/shared/db/grimoire-write-lock.ts";
+import { CHECKED_OFF_NOW } from "@/server/shared/db/grimoire-today.ts";
+import type {
+  LockedTask,
+  PassageAddress,
+} from "@/server/shared/db/grimoire-write-lock.ts";
 import { taskOpenTo } from "@/server/shared/db/owner-scope.ts";
 import { tasks } from "@/server/shared/db/tables/passages.ts";
 
-type RefusedChange = "missing" | "invalid-text" | "unchanged";
+// Why a change saved nothing. "missing": its task or passage is gone or not open
+// to the user. "inactive": the grimoire isn't Active, and the change needs it to
+// be. "invalid": the interface offers no such change.
+type RefusedChange =
+  "missing" | "inactive" | "invalid" | "equal-parts" | "unchanged";
+
+// The task that keeps another one with the same text out of its passage.
+interface DuplicateTask {
+  readonly kind: "duplicate";
+  readonly text: string;
+  readonly checkedOff: boolean;
+}
+
 type ChangeOf<Kind extends TaskChange["kind"]> = Extract<
   TaskChange,
   { kind: Kind }
 >;
+
+// Whether a tasks row is in the passage, isn't one that the change replaces, and
+// has one of the texts. This compares texts as hasSameText does
+// (src/components/features/passages/task-text.ts): the collation gives every
+// letter's lower case, which the database's own does not.
+function hasTextIn(
+  passageId: PassageAddress["passageId"],
+  texts: readonly (string | SQL)[],
+  replaced: readonly TaskId[] = [],
+): SQL {
+  return sql`${and(
+    eq(tasks.passageId, passageId),
+    notInArray(tasks.id, [...replaced]),
+    inArray(
+      sql`lower(${tasks.text} collate "und-x-icu")`,
+      texts.map((text) => sql`lower(${text}::text collate "und-x-icu")`),
+    ),
+  )}`;
+}
+
+// The first task that hasText matches, which explains why a write that matches
+// none saved nothing. The caller still holds the grimoire's lock.
+async function findDuplicate(
+  tx: Transaction,
+  user: UserId,
+  hasText: SQL,
+): Promise<DuplicateTask | undefined> {
+  const [same] = await tx
+    .select({ text: tasks.text, checkedOff: CHECKED_OFF_NOW })
+    .from(tasks)
+    .where(and(hasText, taskOpenTo(user)))
+    .orderBy(tasks.position, tasks.id)
+    .limit(1);
+  return same && { kind: "duplicate", ...same };
+}
 
 // What to save so the row repeats as requested: null stops it repeating.
 // Undefined when nothing was requested or the row already does.
@@ -51,43 +101,62 @@ function cadenceUpdate(
 async function editTask(
   tx: Transaction,
   user: UserId,
-  { task, status }: LockedTask,
+  { task, status, fighters }: LockedTask,
   change: ChangeOf<"edit">,
-): Promise<RefusedChange | SavedChange> {
-  // Only a task of a Tasks passage has a number and can repeat.
-  if (
-    change.cadence !== undefined &&
-    (status !== "active" || task.taskNumber === null)
-  ) {
-    return "missing";
+): Promise<RefusedChange | DuplicateTask | SavedChange> {
+  if (change.cadence !== undefined) {
+    // Only a task of a Tasks passage has a number and can repeat.
+    if (task.taskNumber === null) {
+      return "invalid";
+    }
+    if (status !== "active") {
+      return "inactive";
+    }
   }
-  const text = TASK_TEXT.safeParse(change.text).data;
-  if (text === undefined) {
-    return "invalid-text";
-  }
+  const { text } = change;
   const recurrence = cadenceUpdate(task, change.cadence);
   if (text === task.text && recurrence === undefined) {
     return "unchanged";
   }
+  // Tasks from before this rule can have the same text. Their cadence can still
+  // change.
+  const hasText =
+    text === task.text
+      ? sql`false`
+      : hasTextIn(task.passageId, [text], [task.id]);
+  if (recurrence !== undefined) {
+    await saveEndedFights(tx, fighters);
+  }
   const edit = tx
     .update(tasks)
     .set({ text, ...recurrence })
-    .where(and(eq(tasks.id, task.id), taskOpenTo(user)))
+    .where(
+      and(
+        eq(tasks.id, task.id),
+        taskOpenTo(user),
+        sql`not exists (select from tasks where ${hasText})`,
+      ),
+    )
     .returning({
       saved: sql`jsonb_build_object('after', ${SAVED_ROW})`.as("saved"),
     });
-  return await saveTaskChange(tx, user, task, {
-    inverse: { kind: "edit", before: asStored(task) },
+  const saved = await saveTaskChange(tx, user, task, {
+    inverse: { kind: "edit", before: task },
     parts: sql`task as ${edit}`,
   });
+  if (saved === "unchanged") {
+    return (await findDuplicate(tx, user, hasText)) ?? saved;
+  }
+  return saved;
 }
 
 // Undo puts the task back before the one that follows it now, if any.
 async function removeTask(
   tx: Transaction,
   user: UserId,
-  { task }: LockedTask,
+  { task, fighters }: LockedTask,
 ): Promise<RefusedChange | SavedChange> {
+  await saveEndedFights(tx, fighters);
   const removal = tx
     .delete(tasks)
     .where(and(eq(tasks.id, task.id), taskOpenTo(user)))
@@ -98,7 +167,7 @@ async function removeTask(
         ),
     });
   return await saveTaskChange(tx, user, task, {
-    inverse: { kind: "remove", before: asStored(task) },
+    inverse: { kind: "remove", before: task },
     parts: sql`task as ${removal}`,
   });
 }
@@ -111,19 +180,24 @@ async function splitTask(
   user: UserId,
   { task }: LockedTask,
   { texts }: ChangeOf<"split">,
-): Promise<RefusedChange | SavedChange> {
-  const parts = TASK_TEXT.array().safeParse(texts).data;
-  const [first, ...rest] = parts ?? [];
+): Promise<RefusedChange | DuplicateTask | SavedChange> {
+  const [first, ...rest] = texts;
   if (first === undefined) {
-    return "invalid-text";
+    return "invalid";
   }
-  const after = JSON.stringify({ ...asStored(task), text: first });
-  return await saveTaskChange(tx, user, task, {
-    inverse: { kind: "split", before: asStored(task) },
+  const different = new Set(texts.map((text) => text.toLocaleLowerCase()));
+  if (different.size < texts.length) {
+    return "equal-parts";
+  }
+  const hasText = hasTextIn(task.passageId, texts, [task.id]);
+  const after = JSON.stringify({ ...task, text: first });
+  const saved = await saveTaskChange(tx, user, task, {
+    inverse: { kind: "split", before: task },
     parts: sql`
       ready as (
         select id, grimoire_id, passage_id, position from tasks
         where id = ${task.id} and grimoire_id = (select id from open_grimoire)
+          and not exists (select from tasks where ${hasText})
       ),
       moved as (${makeRoomAfter(first, rest.length)}),
       number as (
@@ -135,7 +209,8 @@ async function splitTask(
       ),
       added as (
         insert into tasks (
-          grimoire_id, passage_id, text, task_number, position, recurring, cadence
+          grimoire_id, passage_id, text, task_number, position, recurring,
+          cadence, recurring_since
         )
         select
           ready.grimoire_id,
@@ -144,7 +219,8 @@ async function splitTask(
           (select first from number) + part.place::integer - 1,
           ready.position + part.place::integer,
           ${task.recurring},
-          ${task.cadence}
+          ${task.cadence},
+          case when ${task.recurring}::boolean then now() end
         from ready cross join jsonb_array_elements_text(
           ${JSON.stringify(rest)}::jsonb
         ) with ordinality as part (text, place)
@@ -163,7 +239,11 @@ async function splitTask(
       )
     `,
   });
+  if (saved === "unchanged") {
+    return (await findDuplicate(tx, user, hasText)) ?? saved;
+  }
+  return saved;
 }
 
-export type { ChangeOf, RefusedChange };
-export { editTask, removeTask, splitTask };
+export type { ChangeOf, DuplicateTask, RefusedChange };
+export { editTask, findDuplicate, hasTextIn, removeTask, splitTask };

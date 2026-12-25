@@ -1,44 +1,35 @@
 import type { JSX } from "react";
 import preview from "#.storybook/preview.tsx";
+import { ADDRESS } from "#storybook/shared/essays.ts";
+import { THESIS_ENTRY } from "#storybook/shared/grimoire-entries.ts";
 import { headerFrame } from "#storybook/shared/header-frame.tsx";
-import { THESIS_ID } from "#storybook/shared/passages.ts";
+import { THESIS_TRAIL } from "#storybook/shared/trails.ts";
+import { grimoireOverviewBreadcrumb } from "@/components/features/grimoires/grimoire-overview-breadcrumb.tsx";
+import { PassageSettings } from "@/components/features/passages/passage-settings.tsx";
 import type { Breadcrumb } from "@/components/features/site/breadcrumb.ts";
 import { TrailBand } from "@/components/features/site/trail-band.tsx";
-import { GRIMOIRES_PATH } from "@/constants/shared/routes.ts";
-import { grimoirePath } from "@/util/features/grimoires/grimoire-path.ts";
+import { TIMER_COPY } from "@/copy/features/timer/timer.ts";
 
+const ESSAY_TITLE = "Chapter two draft";
 const LONG_TITLE =
   "Chapter two: the argument for a longer, more careful account of the sources";
-const DUE_DETAILS: JSX.Element = (
-  <span className="text-sm text-muted">Due 2026-04-15</span>
+const ESSAY_SETTINGS: JSX.Element = (
+  <div className="ms-auto shrink-0">
+    <PassageSettings essay={ADDRESS} title={ESSAY_TITLE} wordGoal={null} />
+  </div>
 );
-const EDIT_ACTION: JSX.Element = (
-  <button className="text-sm underline" type="button">
-    Edit title
-  </button>
-);
-const SINGLE: readonly Breadcrumb[] = [{ label: "Timer" }];
-const NESTED: readonly Breadcrumb[] = [
-  { label: "Home", href: "/" },
-  { label: "Grimoires", href: GRIMOIRES_PATH },
-  { label: "Thesis", href: grimoirePath(THESIS_ID) },
-  { label: "Chapter two draft" },
-];
+const SINGLE: readonly Breadcrumb[] = [{ label: TIMER_COPY.heading }];
+const NESTED: readonly Breadcrumb[] = [...THESIS_TRAIL, { label: ESSAY_TITLE }];
+// A shared grimoire's own page, with its marks and controls.
 const WITH_DETAILS: readonly Breadcrumb[] = [
-  { label: "Grimoires", href: GRIMOIRES_PATH },
-  { label: "Thesis", href: grimoirePath(THESIS_ID) },
-  { label: "Chapter two draft", details: DUE_DETAILS, action: EDIT_ACTION },
+  ...THESIS_TRAIL.slice(0, -1),
+  grimoireOverviewBreadcrumb(THESIS_ENTRY.grimoire),
 ];
 const WITH_ACTION: readonly Breadcrumb[] = [
-  { label: "Grimoires", href: GRIMOIRES_PATH },
-  { label: "Thesis", href: grimoirePath(THESIS_ID) },
-  { label: "Chapter two draft", action: EDIT_ACTION },
+  ...THESIS_TRAIL,
+  { label: ESSAY_TITLE, action: ESSAY_SETTINGS },
 ];
-const LONG: readonly Breadcrumb[] = [
-  { label: "Grimoires", href: GRIMOIRES_PATH },
-  { label: "Thesis", href: grimoirePath(THESIS_ID) },
-  { label: LONG_TITLE },
-];
+const LONG: readonly Breadcrumb[] = [...THESIS_TRAIL, { label: LONG_TITLE }];
 
 // The trail band in a page's header: the links to the pages above the
 // current page, then the current page's name.

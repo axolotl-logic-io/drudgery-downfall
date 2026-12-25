@@ -1,12 +1,14 @@
 // What a grimoire's page and its header show, read in one statement: the
 // grimoire, the passage that is open, and the content of the section. Each
 // kind of content has its column in its own feature's file.
+
 import { and, eq, inArray, type SQL, sql } from "drizzle-orm";
 import type { Grimoire } from "@/domain/features/grimoires/grimoire.ts";
 import type { GrimoireView } from "@/domain/features/grimoires/grimoire-view.ts";
 import type { GrimoirePeople } from "@/domain/features/grimoires/membership.ts";
 import type { MoveGrimoire } from "@/domain/features/passages/move-choices.ts";
 import {
+  CONTENT_OF,
   LIST_PASSAGE_KIND,
   type Passage,
 } from "@/domain/features/passages/passage.ts";
@@ -18,6 +20,7 @@ import {
   type GrimoireId,
   type UserId,
 } from "@/domain/shared/ids.ts";
+import type { LocalDate } from "@/domain/shared/local-date.ts";
 import {
   type EssayContent,
   essayContentColumn,
@@ -71,7 +74,7 @@ type GrimoireSection =
     }
   | {
       readonly kind: "members";
-      readonly people: GrimoirePeople | undefined;
+      readonly people: GrimoirePeople;
     }
   | {
       // The grimoire has no such passage.
@@ -93,7 +96,7 @@ type GrimoireSection =
   | {
       readonly kind: "zotero";
       readonly passage: Passage;
-      readonly zotero: ZoteroPassage | undefined;
+      readonly zotero: ZoteroPassage;
     };
 
 interface GrimoirePage {
@@ -129,7 +132,7 @@ interface Content {
   readonly list: {
     readonly tasks: ValueOf<typeof tasksColumn>;
     readonly moves: ValueOf<typeof movesColumn>;
-    readonly today: string;
+    readonly today: LocalDate;
     // Null unless the passage is a tally passage.
     readonly tallies: ValueOf<typeof tallyColumn> | null;
   } | null;
@@ -179,6 +182,14 @@ function contentColumns(
   };
 }
 
+// The content that the read has for the passage's own kind.
+function contentRead<T>(content: T | null): T {
+  if (content === null) {
+    throw new Error("The passage's read came back empty");
+  }
+  return content;
+}
+
 function toSection(
   user: UserId,
   grimoire: Grimoire,
@@ -196,7 +207,7 @@ function toSection(
     return {
       section: {
         kind: "overview",
-        folio: toFolio(grimoire, overview.folio),
+        folio: toFolio(grimoire.id, overview.folio),
         moveGrimoires: choices,
       },
       open,
@@ -205,38 +216,38 @@ function toSection(
   if (passage === null) {
     return { section: { kind: "missing" } };
   }
-  if (essay !== null) {
-    return {
-      section: { kind: "essay", passage, essay: toEssayContent(essay) },
-    };
-  }
-  if (list === null) {
-    return {
-      section: {
-        kind: "zotero",
-        passage,
-        zotero: toZoteroPassage(passage, zotero),
-      },
-    };
-  }
-  const { tasks, moves, today, tallies } = list;
-  const { choices, open } = toMoveChoices(user, moves);
-  return {
-    section: {
-      kind: "list",
-      passage,
-      contents: tasks,
-      moveGrimoires: choices,
-      ...(tallies !== null && {
-        tallies: {
-          grimoire: { id: grimoire.id, name: grimoire.name },
-          today,
-          tallies,
+  const kind = CONTENT_OF[passage.type];
+  switch (kind) {
+    case "essay":
+      return {
+        section: { kind, passage, essay: toEssayContent(contentRead(essay)) },
+      };
+    case "zotero":
+      return {
+        section: { kind, passage, zotero: toZoteroPassage(passage, zotero) },
+      };
+    case "list": {
+      const { tasks, moves, today, tallies } = contentRead(list);
+      const { choices, open } = toMoveChoices(user, moves);
+      return {
+        section: {
+          kind,
+          passage,
+          contents: tasks,
+          moveGrimoires: choices,
+          ...(tallies !== null && {
+            tallies: {
+              today,
+              tallies,
+            },
+          }),
         },
-      }),
-    },
-    open,
-  };
+        open,
+      };
+    }
+    default:
+      return kind satisfies never;
+  }
 }
 
 // The grimoire's page as view shows it, or undefined when the id is

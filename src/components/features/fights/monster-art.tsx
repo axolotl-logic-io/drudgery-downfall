@@ -9,13 +9,11 @@ function MonsterArt({
   label,
 }: {
   readonly monster: Pick<Monster, "id">;
-  readonly variant?: "portrait" | "tile" | "feedback";
+  readonly variant?: "portrait" | "feedback";
   readonly label?: string;
 }): JSX.Element {
   let sizing = "size-full";
-  if (variant === "tile") {
-    sizing = "absolute inset-4 size-auto";
-  } else if (variant === "feedback") {
+  if (variant === "feedback") {
     sizing = "size-3.5 shrink-0 max-fight-feedback:sr-only";
   }
   const className = `block mask-contain mask-center mask-no-repeat supports-[mask:none]:bg-current ${MONSTER_MASK[monster.id]} ${sizing}`;

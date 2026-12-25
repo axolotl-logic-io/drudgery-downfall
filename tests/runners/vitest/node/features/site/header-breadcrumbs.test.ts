@@ -2,17 +2,17 @@
 // page returns the same values an acting user would see.
 
 import { describe, expect, test, vi } from "vitest";
-import { sampleGrimoireId } from "#tests/runners/vitest/shared/id-test-kit.ts";
+import {
+  sampleGrimoireId,
+  samplePassageId,
+  sampleUserId,
+} from "#tests/runners/vitest/shared/id-test-kit.ts";
 import {
   headerBreadcrumbs,
   publicBreadcrumbs,
 } from "@/components/features/site/header-breadcrumbs.ts";
 import type { Grimoire } from "@/domain/features/grimoires/grimoire.ts";
-import {
-  PASSAGE_ID,
-  type Passage,
-} from "@/domain/features/passages/passage.ts";
-import { USER_ID } from "@/domain/shared/ids.ts";
+import type { Passage } from "@/domain/features/passages/passage.ts";
 import type { GrimoireSection } from "@/server/features/grimoires/grimoire-page-reads.ts";
 import { grimoires } from "@/server/shared/db/tables/grimoires.ts";
 
@@ -26,18 +26,14 @@ const MORNINGS: Grimoire = {
 };
 
 const CHORES: Passage = {
-  id: PASSAGE_ID.parse("4c1c0f2e-5f5a-4a49-9c51-3b0c8f6a2d10"),
-  position: 0,
+  id: samplePassageId("4c1c0f2e-5f5a-4a49-9c51-3b0c8f6a2d10"),
   name: "Chores",
   type: "task",
-  version: 1,
 };
 const READING: Passage = {
-  id: PASSAGE_ID.parse("9f0e2c44-1d2b-4e8a-a7c3-6b5d4e3f2a19"),
-  position: 1,
+  id: samplePassageId("9f0e2c44-1d2b-4e8a-a7c3-6b5d4e3f2a19"),
   name: "Reading",
   type: "zotero-collection",
-  version: 1,
 };
 
 const OVERVIEW: GrimoireSection = {
@@ -81,27 +77,36 @@ function openMornings(section: GrimoireSection): void {
   reads.readGrimoirePage.mockResolvedValue({ grimoire: MORNINGS, section });
 }
 
-const MEMBER = { id: USER_ID.parse("00000000-0000-4000-8000-000000000001") };
+const MEMBER = { id: sampleUserId("00000000-0000-4000-8000-000000000001") };
+// The trail that a signed-in user gets at a path.
+async function trailAt(
+  path: readonly string[],
+  query?: Readonly<Record<string, string>>,
+): Promise<readonly unknown[]> {
+  const { breadcrumbs } = await headerBreadcrumbs(MEMBER, path, query);
+  return breadcrumbs;
+}
+
 const HOME = { label: "Home", href: "/" };
 const GRIMOIRES = { label: "Grimoires", href: "/grimoires" };
-// Every Timer page: the page, a global timer link, a link that names no
-// schedule, a shared timer, and the old setup page.
+// Every Timer page: the page, a link to the former global timer, a link that
+// names no timer, a shared timer, and the old setup page.
 const TIMER_PATHS = [
   ["timer"],
   ["timer", "25", "15", "0"],
-  ["timer", "25", "0", "0"],
+  ["timer", "25"],
   ["timer", "user", "x"],
   ["timer", "setup"],
 ];
 
 describe("header breadcrumbs", () => {
   test("gives Home no trail, since its band shows places", async () => {
-    await expect(headerBreadcrumbs(MEMBER, [])).resolves.toStrictEqual([]);
+    await expect(trailAt([])).resolves.toStrictEqual([]);
   });
 
   test("every Timer page's trail is Home, then Timer", async () => {
     await expect(
-      Promise.all(TIMER_PATHS.map((path) => headerBreadcrumbs(MEMBER, path))),
+      Promise.all(TIMER_PATHS.map((path) => trailAt(path))),
     ).resolves.toStrictEqual(TIMER_PATHS.map(() => [HOME, { label: "Timer" }]));
   });
 
@@ -132,9 +137,7 @@ describe("header breadcrumbs", () => {
         section: OVERVIEW,
       });
 
-      await expect(
-        headerBreadcrumbs(MEMBER, ["grimoires", MORNINGS_ID]),
-      ).resolves.toStrictEqual([
+      await expect(trailAt(["grimoires", MORNINGS_ID])).resolves.toStrictEqual([
         HOME,
         GRIMOIRES,
         { label: "Mornings", overview: grimoire },
@@ -153,7 +156,15 @@ describe("header breadcrumbs", () => {
   const readingSection = {
     kind: "zotero",
     passage: READING,
-    zotero: undefined,
+    zotero: {
+      passage: READING,
+      collectionName: "Reading",
+      checkable: false,
+      syncedAt: new Date("2026-12-18T12:00:00Z"),
+      unavailable: null,
+      lastSyncProblem: null,
+      references: [],
+    },
   } as const;
   const choresSection = {
     kind: "list",
@@ -169,7 +180,7 @@ describe("header breadcrumbs", () => {
       openMornings(section);
 
       await expect(
-        headerBreadcrumbs(MEMBER, ["grimoires", MORNINGS_ID], {
+        trailAt(["grimoires", MORNINGS_ID], {
           section: passage.id,
         }),
       ).resolves.toStrictEqual([
@@ -193,7 +204,7 @@ describe("header breadcrumbs", () => {
     openMornings({ kind: "missing" });
 
     await expect(
-      headerBreadcrumbs(MEMBER, ["grimoires", MORNINGS_ID], {
+      trailAt(["grimoires", MORNINGS_ID], {
         section: CHORES.id,
       }),
     ).resolves.toStrictEqual([
@@ -209,11 +220,10 @@ describe("header breadcrumbs", () => {
     async function lastCrumb(
       query: Readonly<Record<string, string>>,
     ): Promise<unknown> {
-      const trail = await headerBreadcrumbs(
-        MEMBER,
-        ["grimoires", MORNINGS_ID],
-        { section: essay.id, ...query },
-      );
+      const trail = await trailAt(["grimoires", MORNINGS_ID], {
+        section: essay.id,
+        ...query,
+      });
       return trail.at(-1);
     }
 
@@ -230,10 +240,17 @@ describe("header breadcrumbs", () => {
   });
 
   test("the Members page sits under its grimoire", async () => {
-    openMornings({ kind: "members", people: undefined });
+    openMornings({
+      kind: "members",
+      people: {
+        owner: { id: MEMBER.id, displayName: "Owner" },
+        members: [],
+        invited: [],
+      },
+    });
 
     await expect(
-      headerBreadcrumbs(MEMBER, ["grimoires", MORNINGS_ID], {
+      trailAt(["grimoires", MORNINGS_ID], {
         section: "members",
       }),
     ).resolves.toStrictEqual([
@@ -249,7 +266,7 @@ describe("header breadcrumbs", () => {
     openMornings(essaySection(essay));
 
     await expect(
-      headerBreadcrumbs(MEMBER, ["grimoires", MORNINGS_ID], {
+      trailAt(["grimoires", MORNINGS_ID], {
         section: essay.id,
         export: "1",
       }),
@@ -269,7 +286,7 @@ describe("header breadcrumbs", () => {
     reads.readGrimoirePage.mockResolvedValue(undefined);
     const trails = await Promise.all(
       ["grimoires", "settings", "missing"].map((section) =>
-        headerBreadcrumbs(MEMBER, [section, "foreign"]),
+        trailAt([section, "foreign"]),
       ),
     );
 
@@ -278,14 +295,12 @@ describe("header breadcrumbs", () => {
       section: "overview",
       citing: false,
     });
-    await expect(headerBreadcrumbs(MEMBER, ["missing"])).resolves.toStrictEqual(
-      [],
-    );
+    await expect(trailAt(["missing"])).resolves.toStrictEqual([]);
   });
 
   test("deeper grimoire paths have no trail", async () => {
     await expect(
-      headerBreadcrumbs(MEMBER, ["grimoires", "grimoire", "notes"]),
+      trailAt(["grimoires", "grimoire", "notes"]),
     ).resolves.toStrictEqual([]);
     expect(reads.readGrimoirePage).not.toHaveBeenCalled();
   });

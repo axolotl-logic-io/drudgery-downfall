@@ -1,16 +1,15 @@
 "use client";
 
-import { type JSX, type RefObject, useCallback } from "react";
-import type { EditorOptions } from "@/components/features/passages/editor-options.ts";
-import { TaskComposer } from "@/components/features/passages/task-composer.tsx";
+import type { JSX } from "react";
 import type {
   Refuse,
   TaskDraft,
 } from "@/components/features/passages/task-draft.ts";
 import {
-  TASK_EDITOR,
+  type ValidateText,
   validateNewText,
 } from "@/components/features/passages/task-editor.ts";
+import { TaskFormDialog } from "@/components/features/passages/task-form-dialog.tsx";
 import { GRIMOIRE_OVERVIEW_COPY } from "@/copy/features/grimoires/grimoire-overview.ts";
 import { PASSAGES_COPY } from "@/copy/features/passages/passages.ts";
 import { TASK_EDIT_COPY } from "@/copy/features/passages/task-edit.ts";
@@ -22,102 +21,89 @@ import type { PassageChanges } from "@/hooks/features/passages/use-passage-chang
 const ADD_COPY: typeof GRIMOIRE_OVERVIEW_COPY.adder =
   GRIMOIRE_OVERVIEW_COPY.adder;
 
-type TaskDialogChoice =
-  | { readonly kind: "add" }
-  | {
-      readonly kind: "edit";
-      readonly task: Task;
-      readonly opener: HTMLElement;
-    };
-
 // A refusal stays in the passage's dialog. A successful mutation publishes its
 // feedback and Undo through the passage's action.
 function TaskDialog({
-  choice,
+  task,
   passage,
   contents,
   onSave,
-  fallback,
-  onClose,
+  finalFocus,
+  onClosed,
 }: {
-  readonly choice: TaskDialogChoice;
+  // The task to edit. Without one, the dialog adds a task.
+  readonly task?: Task | undefined;
   readonly passage: Passage;
   readonly contents: readonly Task[];
   readonly onSave: PassageChanges["runOn"];
-  readonly fallback: RefObject<HTMLElement | null>;
-  readonly onClose: () => void;
+  readonly finalFocus: () => boolean;
+  readonly onClosed: () => void;
 }): JSX.Element {
-  const { id, type, name } = passage;
-  let title = GRIMOIRE_OVERVIEW_COPY.addTo(name);
+  const { id, type } = passage;
+  const words = PASSAGES_COPY.wordsOf(type);
+  let title = GRIMOIRE_OVERVIEW_COPY.addTo(passage);
   let initial = "";
   let submitLabel: string = ADD_COPY.add;
   let busyLabel: string = ADD_COPY.adding;
   let initialCadence: Cadence | undefined;
-  if (choice.kind === "edit") {
-    ({ label: title, save: submitLabel } = TASK_EDITOR);
-    initial = choice.task.text;
+  if (task !== undefined) {
+    title = words.editTask;
+    submitLabel = PASSAGES_COPY.saveEdit;
+    initial = task.text;
     busyLabel = TASK_EDIT_COPY.saving;
-    if (type === "task" && choice.task.recurring) {
-      initialCadence = choice.task.cadence;
+    if (type === "task" && task.recurring) {
+      initialCadence = task.cadence;
     }
   }
 
-  function validate(text: string): ReturnType<EditorOptions["validate"]> {
+  function validate(text: string): ReturnType<ValidateText> {
     return validateNewText(contents, text, initial);
   }
-  const save = useCallback(
-    ({ text, cadence }: TaskDraft, refuse: Refuse): Promise<boolean> => {
-      let change: TaskChange;
-      if (choice.kind === "edit") {
-        const hasCadenceChanged = type === "task" && cadence !== initialCadence;
-        if (text === choice.task.text && !hasCadenceChanged) {
+  // The change that saves a draft, or undefined when it changes nothing.
+  function changeOf({ text, cadence }: TaskDraft): TaskChange | undefined {
+    if (task === undefined) {
+      return {
+        kind: "add",
+        text,
+        ...(cadence !== undefined && { cadence }),
+      };
+    }
+    const hasCadenceChanged = type === "task" && cadence !== initialCadence;
+    if (text === task.text && !hasCadenceChanged) {
+      return undefined;
+    }
+    return {
+      kind: "edit",
+      id: task.id,
+      text,
+      ...(hasCadenceChanged && { cadence: cadence ?? null }),
+    };
+  }
+  return (
+    <TaskFormDialog
+      title={title}
+      closeLabel={PASSAGES_COPY.close}
+      initiallyOpen={true}
+      finalFocus={finalFocus}
+      onClosed={onClosed}
+      label={words.task}
+      initial={initial}
+      validate={validate}
+      onSave={(draft: TaskDraft, refuse: Refuse): Promise<boolean> => {
+        const change = changeOf(draft);
+        if (change === undefined) {
           return Promise.resolve(true);
         }
-        change = {
-          kind: "edit",
-          id: choice.task.id,
-          text,
-          ...(hasCadenceChanged && { cadence: cadence ?? null }),
-        };
-      } else {
-        change = {
-          kind: "add",
-          text,
-          ...(cadence !== undefined && { cadence }),
-        };
-      }
-      return onSave({ id, type }, change, { formProblem: refuse });
-    },
-    [choice, id, initialCadence, onSave, type],
-  );
-  const closed = useCallback((): false => {
-    if (choice.kind === "edit" && choice.opener.isConnected) {
-      choice.opener.focus();
-    }
-    if (choice.kind === "add" || document.activeElement !== choice.opener) {
-      fallback.current?.focus();
-    }
-    onClose();
-    return false;
-  }, [fallback, choice, onClose]);
-  return (
-    <TaskComposer
-      initial={initial}
-      field={{ label: ADD_COPY.text }}
-      validate={validate}
-      onSave={save}
+        return onSave(id, change, {
+          status: PASSAGES_COPY.changed(change, type),
+          formProblem: refuse,
+        });
+      }}
       defaultCadence={initialCadence}
       offerCadence={type === "task"}
-      dialog={{
-        cancelLabel: PASSAGES_COPY.cancel,
-        submitLabel,
-        busyLabel,
-        title,
-        closeLabel: PASSAGES_COPY.close,
-        trigger: null,
-        initiallyOpen: true,
-        finalFocus: closed,
-      }}
+      cancelLabel={PASSAGES_COPY.cancel}
+      submitLabel={submitLabel}
+      busyLabel={busyLabel}
     />
   );
 }

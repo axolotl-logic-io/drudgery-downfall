@@ -38,13 +38,6 @@ pattern subprocessDeadline($call) {
   }
 }
 
-or {
-  subprocessDeadline(call=$call) where {
-    register_diagnostic(span=$call, message="Call subprocesses without arguments. The subprocess kit sets the deadline from the owning runner.")
-  },
-  JsObjectExpression(members=some JsPropertyObjectMember(name=`name`, value=`"node"`)) as $project where {
-    $project <: within JsPropertyObjectMember(name=`projects`),
-    $project <: not JsObjectExpression(members=some JsPropertyObjectMember(name=`testTimeout`, value=`NODE_TEST_BUDGET.timeout`)),
-    register_diagnostic(span=$project, message="Use NODE_TEST_BUDGET.timeout for the Node test project.")
-  }
+subprocessDeadline(call=$call) where {
+  register_diagnostic(span=$call, message="Call subprocesses without arguments. The subprocess kit sets the deadline from the owning runner.")
 }

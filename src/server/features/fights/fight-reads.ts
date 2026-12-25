@@ -1,12 +1,20 @@
 // Reads the fights a user's activity replays.
 
-import { and, eq, gte, isNull, lte, type SQL, sql } from "drizzle-orm";
-import type { Fight } from "@/domain/features/fights/fight.ts";
+import { and, eq, gte, lte, type SQL, sql } from "drizzle-orm";
+import {
+  type Fight,
+  SAVED_RESULT,
+  type SavedResult,
+} from "@/domain/features/fights/fight.ts";
 import type { UserId } from "@/domain/shared/ids.ts";
 import { monsterById } from "@/rules/features/fights/monsters.ts";
 import { ME } from "@/server/features/health/account-parts.ts";
 import { type Row, readRows } from "@/server/shared/db/read-rows.ts";
 import { fightRecords } from "@/server/shared/db/tables/fights.ts";
+
+function savedResult(value: unknown): SavedResult | null {
+  return SAVED_RESULT.safeParse(value).data ?? null;
+}
 
 // monster is undefined when this version has no monster of the saved id.
 const FIGHT_FIELDS = {
@@ -15,6 +23,7 @@ const FIGHT_FIELDS = {
   startedAt: fightRecords.startedAt,
   fledAt: fightRecords.fledAt,
   closedAt: fightRecords.closedAt,
+  result: sql`${fightRecords.result}`.mapWith(savedResult),
 } as const;
 
 type FightRow = Row<typeof FIGHT_FIELDS>;
@@ -27,7 +36,6 @@ function fightsColumn(user: UserId): SQL<readonly FightRow[]> {
       .where(
         and(
           eq(fightRecords.userId, user),
-          isNull(fightRecords.deadline),
           gte(fightRecords.startedAt, ME.only.since),
           lte(fightRecords.startedAt, ME.only.now),
         ),
@@ -37,7 +45,7 @@ function fightsColumn(user: UserId): SQL<readonly FightRow[]> {
 }
 
 function fightsOf(rows: readonly FightRow[], now: Date): readonly Fight[] {
-  return rows.flatMap(({ monster, fledAt, ...fight }) =>
+  return rows.flatMap(({ monster, fledAt, result, ...fight }) =>
     monster === undefined
       ? []
       : [
@@ -45,6 +53,7 @@ function fightsOf(rows: readonly FightRow[], now: Date): readonly Fight[] {
             ...fight,
             monster,
             fledAt: fledAt !== null && fledAt > now ? null : fledAt,
+            result: result !== null && result.endedAt > now ? null : result,
           },
         ],
   );

@@ -44,7 +44,7 @@ function GrimoireSidePanel({
   usePanelLayout("grimoire", open, slides);
   function changeOpen(shouldOpen: boolean): void {
     setChoice({ location, expanded: shouldOpen });
-    setSlides(dialogRef.current?.hasAttribute("data-slides") === true);
+    setSlides(true);
   }
   return (
     <div

@@ -2,23 +2,14 @@ import { describe, expect, test, vi } from "vitest";
 import { page, userEvent } from "vitest/browser";
 import { render } from "vitest-browser-react";
 import { holdAction } from "#tests/runners/vitest/browser/shared/hold-action-test-kit.ts";
-import {
-  sampleGrimoireId,
-  sampleNodeId,
-  samplePassageId,
-} from "#tests/runners/vitest/shared/id-test-kit.ts";
+import { sampleNodeId } from "#tests/runners/vitest/shared/id-test-kit.ts";
 import { requireTestCondition } from "#tests/shared/condition-test-kit.ts";
 import { named } from "#tests/shared/stable/named.ts";
 import { saveParagraphAction } from "@/actions/features/essays/essay-actions.ts";
-import { ParagraphEditor } from "@/components/features/essays/paragraph-editor.tsx";
 import { ESSAY_COPY as COPY } from "@/copy/features/essays/essay.ts";
 import type { ParagraphView } from "@/domain/features/essays/paragraph.ts";
 import { citationMarker } from "@/util/features/essays/citation-marker.ts";
-
-vi.mock(
-  import("next/navigation"),
-  () => import("#tests/runners/vitest/shared/router-test-kit.ts"),
-);
+import { paragraphEditor } from "./paragraph-editor-test-kit.tsx";
 
 const CITATION = crypto.randomUUID();
 const current: ParagraphView = {
@@ -53,26 +44,7 @@ function caretBefore(field: Element, text: string): void {
 
 describe("paragraph split", () => {
   test("blank lines typed into a paragraph split it with its parts in order", async () => {
-    await render(
-      <ParagraphEditor
-        address={{
-          grimoireId: sampleGrimoireId(),
-          essayId: samplePassageId(),
-        }}
-        title="Rivers Remembered"
-        target={{ id: current.id }}
-        view={{
-          paragraphs: [current],
-          current,
-          index: 0,
-          section: current.section,
-          sectionId: null,
-          sections: [],
-          canJoin: false,
-          collections: [],
-        }}
-      />,
-    );
+    await render(paragraphEditor(current));
     const field = page.getByRole(...named("textbox", COPY.paragraphText));
     field.element().focus();
     caretBefore(field.element(), " Two");

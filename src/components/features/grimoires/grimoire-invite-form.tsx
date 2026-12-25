@@ -1,6 +1,6 @@
 "use client";
 
-import { type JSX, type SubmitEvent, useId, useRef } from "react";
+import { type JSX, type SubmitEvent, useId, useRef, useState } from "react";
 import { inviteToGrimoireAction } from "@/actions/features/grimoires/membership-actions.ts";
 import {
   AddBox,
@@ -12,18 +12,20 @@ import {
 import { reportAsyncEventFailure } from "@/components/base/async-event.ts";
 import { Button } from "@/components/base/button.tsx";
 import { GRIMOIRE_MEMBERS_COPY } from "@/copy/features/grimoires/grimoire-members.ts";
-import type { SavedAction } from "@/domain/shared/action-result.ts";
+import { PASSAGES_COPY } from "@/copy/features/passages/passages.ts";
+import type { ActionResult } from "@/domain/shared/action-result.ts";
 import type { GrimoireId } from "@/domain/shared/ids.ts";
-import { useGrimoireAction } from "@/hooks/features/grimoires/use-grimoire-action.ts";
 import { useNextFocus } from "@/hooks/shared/use-next-focus.ts";
 import { useNotification } from "@/hooks/shared/use-notification.ts";
+import { useRequest } from "@/hooks/shared/use-request.ts";
 
 function InviteForm({
   grimoireId,
 }: {
   readonly grimoireId: GrimoireId;
 }): JSX.Element {
-  const { run, busy, problem } = useGrimoireAction(inviteToGrimoireAction);
+  const [problem, setProblem] = useState<string | undefined>();
+  const { busy, request } = useRequest(PASSAGES_COPY.saveFailed, setProblem);
   const focusNext = useNextFocus(!busy);
   const notify = useNotification();
   const emailRef = useRef<HTMLInputElement>(null);
@@ -32,18 +34,16 @@ function InviteForm({
     const form = event.currentTarget;
     const email = emailRef.current?.value.trim() ?? "";
     notify(undefined);
-    // The Invite button is disabled while the invitation goes out, which
-    // would drop its focus, so each answer returns focus to the address.
+    // Each answer moves focus to the address, to fix it or to invite another.
     focusNext(() => emailRef.current);
     reportAsyncEventFailure(
-      run(
-        { grimoireId, email },
-        {
-          keep: ({ message }: SavedAction): void => {
-            notify(message);
-          },
-        },
-      ).then((saved) => {
+      request(async (): Promise<ActionResult> => {
+        const result = await inviteToGrimoireAction({ grimoireId, email });
+        if (result.kind === "saved") {
+          notify(result.message);
+        }
+        return result;
+      }).then((saved) => {
         // Keep an address typed while the invitation went out.
         if (saved && emailRef.current?.value.trim() === email) {
           form.reset();

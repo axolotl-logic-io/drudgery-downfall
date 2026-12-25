@@ -1,9 +1,11 @@
 // The release and preview workflows' smoke test: a few
-// signed-out requests to the live site that show the new build is serving.
+// signed-out requests to the live site that show the new build is serving and,
+// unless the caller leaves that check out, can read its database.
 // Only signed-out GET requests, so it never writes to the database.
 // Node runs it directly and can't read the @/ alias, so it imports from src/
 // with #src/.
 
+import { randomUUID } from "node:crypto";
 import { SIGNUP_COPY } from "#src/copy/features/accounts/signup.ts";
 
 // The part of fetch the checks use, so a test can pass a fake.
@@ -32,11 +34,10 @@ function htmlText(text: string): string {
 interface SmokeCheck {
   readonly name: string;
   readonly path: string;
-  readonly init: RequestInit;
   readonly check: (
     response: Response,
     baseUrl: string,
-  ) => Promise<string | undefined>;
+  ) => Promise<string | undefined> | string | undefined;
 }
 
 function statusProblem(
@@ -49,19 +50,19 @@ function statusProblem(
   return `answered ${response.status}, expected ${expected}`;
 }
 
-function checkLogin(response: Response): Promise<string | undefined> {
-  return Promise.resolve(statusProblem(response, OK));
+function checkOk(response: Response): string | undefined {
+  return statusProblem(response, OK);
 }
 
-function checkMaterialTexture(response: Response): Promise<string | undefined> {
+function checkMaterialTexture(response: Response): string | undefined {
   const problem = statusProblem(response, OK);
   if (problem !== undefined) {
-    return Promise.resolve(problem);
+    return problem;
   }
   if (response.headers.get("content-type")?.includes("image/webp")) {
-    return Promise.resolve(undefined);
+    return undefined;
   }
-  return Promise.resolve("expected a WebP image");
+  return "expected a WebP image";
 }
 
 async function checkSignUpPage(
@@ -93,41 +94,44 @@ async function checkSignUpPage(
   return `the page does not offer a "${signIn}" link to /login`;
 }
 
-function checkHome(
-  response: Response,
-  baseUrl: string,
-): Promise<string | undefined> {
+function checkHome(response: Response, baseUrl: string): string | undefined {
   const problem = statusProblem(response, TEMPORARY_REDIRECT);
   if (problem !== undefined) {
-    return Promise.resolve(problem);
+    return problem;
   }
   const location = response.headers.get("location");
   if (location === null) {
-    return Promise.resolve("redirected with no Location header");
+    return "redirected with no Location header";
   }
   if (new URL(location, baseUrl).pathname === "/login") {
-    return Promise.resolve(undefined);
+    return undefined;
   }
-  return Promise.resolve(`redirected to ${location}, expected /login`);
+  return `redirected to ${location}, expected /login`;
 }
 
 const CHECKS: readonly SmokeCheck[] = [
-  { name: "GET /login", path: "/login", init: {}, check: checkLogin },
+  { name: "GET /login", path: "/login", check: checkOk },
   {
     name: "GET /textures/cloth.webp",
     path: "/textures/cloth.webp",
-    init: {},
     check: checkMaterialTexture,
   },
   {
     name: "GET /signup",
     path: "/signup",
-    init: {},
     check: (response: Response): Promise<string | undefined> =>
       checkSignUpPage(response, SIGNUP_COPY.intro, SIGNUP_COPY.signInLink),
   },
-  { name: "GET /", path: "/", init: {}, check: checkHome },
+  { name: "GET /", path: "/", check: checkHome },
 ];
+
+// The site looks for the timer in its database before it answers that this
+// new account has none.
+const DATABASE_CHECK: SmokeCheck = {
+  name: "GET /api/timer/[account]",
+  path: `/api/timer/${randomUUID()}`,
+  check: checkOk,
+};
 
 function describeError(error: unknown): string {
   if (error instanceof Error) {
@@ -149,12 +153,11 @@ async function releaseBody(response: Response): Promise<void> {
 async function smokeFailure(
   baseUrl: string,
   fetchFn: SmokeFetch,
-  { name, path, init, check }: (typeof CHECKS)[number],
+  { name, path, check }: SmokeCheck,
 ): Promise<string | undefined> {
   const url = new URL(path, baseUrl).href;
   try {
     const response = await fetchFn(url, {
-      ...init,
       redirect: "manual",
       signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS),
     });
@@ -176,19 +179,13 @@ async function smokeFailure(
 async function smokeChecks(
   baseUrl: string,
   fetchFn: SmokeFetch,
+  hasDatabase = true,
 ): Promise<string[]> {
-  const failures: string[] = [];
-  let pending = Promise.resolve();
-  for (const check of CHECKS) {
-    pending = pending.then(async (): Promise<void> => {
-      const failure = await smokeFailure(baseUrl, fetchFn, check);
-      if (failure !== undefined) {
-        failures.push(failure);
-      }
-    });
-  }
-  await pending;
-  return failures;
+  const checks = hasDatabase ? [...CHECKS, DATABASE_CHECK] : CHECKS;
+  const failures = await Array.fromAsync(checks, (check) =>
+    smokeFailure(baseUrl, fetchFn, check),
+  );
+  return failures.filter((failure) => failure !== undefined);
 }
 
 // Vercel's Deployment Protection answers a preview URL with a redirect to its

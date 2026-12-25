@@ -1,6 +1,5 @@
 "use client";
 
-import { useRouter } from "next/navigation";
 import { type JSX, useId, useRef } from "react";
 import { removeFromGrimoireAction } from "@/actions/features/grimoires/membership-actions.ts";
 import { reportAsyncEventFailure } from "@/components/base/async-event.ts";
@@ -12,19 +11,20 @@ import { SectionHead } from "@/components/base/section-head.tsx";
 import { Stack } from "@/components/base/stack.tsx";
 import { InviteForm } from "@/components/features/grimoires/grimoire-invite-form.tsx";
 import { PersonRow } from "@/components/features/grimoires/grimoire-person-row.tsx";
-import { noteLeftGrimoire } from "@/components/features/grimoires/left-grimoire.ts";
+import { announceOn } from "@/components/features/passages/arrival-note.ts";
 import { PassageHeader } from "@/components/features/passages/passage-heading.tsx";
 import { GRIMOIRES_PATH } from "@/constants/shared/routes.ts";
 import { GRIMOIRE_MEMBERS_COPY } from "@/copy/features/grimoires/grimoire-members.ts";
+import { PASSAGES_COPY } from "@/copy/features/passages/passages.ts";
 import type {
   GrimoirePeople,
   GrimoirePerson,
 } from "@/domain/features/grimoires/membership.ts";
-import type { SavedAction } from "@/domain/shared/action-result.ts";
+import type { ActionResult } from "@/domain/shared/action-result.ts";
 import type { GrimoireId, UserId } from "@/domain/shared/ids.ts";
-import { useGrimoireAction } from "@/hooks/features/grimoires/use-grimoire-action.ts";
 import { useNextFocus } from "@/hooks/shared/use-next-focus.ts";
 import { useNotification } from "@/hooks/shared/use-notification.ts";
+import { useRequest } from "@/hooks/shared/use-request.ts";
 
 // A grimoire's Members page, laid out like a passage's page under its title in
 // the header: how many are in the grimoire, what members share, the invite box,
@@ -42,34 +42,35 @@ function GrimoireMembers({
     readonly name: string;
   };
 }): JSX.Element {
-  const { run, busy } = useGrimoireAction(removeFromGrimoireAction);
+  const { busy, request } = useRequest(PASSAGES_COPY.saveFailed);
   const focusNext = useNextFocus(!busy);
   const notify = useNotification();
-  const router = useRouter();
   const headingRef = useRef<HTMLHeadingElement>(null);
   const peopleId = useId();
-  function removePerson(person: GrimoirePerson): void {
-    notify(undefined);
-    // The control that was used goes, or is disabled meanwhile.
+  function removePerson({ id, displayName }: GrimoirePerson): void {
+    // The control that was used goes with the person's row.
     focusNext(() => headingRef.current);
+    const removal = { grimoireId: grimoire.id, person: id };
+    if (id === viewer) {
+      // Once the viewer has left, Next opens Grimoires instead of an answer.
+      reportAsyncEventFailure(
+        request(() =>
+          announceOn(
+            GRIMOIRES_PATH,
+            GRIMOIRE_MEMBERS_COPY.left(grimoire.name),
+            () => removeFromGrimoireAction(removal),
+          ),
+        ),
+      );
+      return;
+    }
     reportAsyncEventFailure(
-      run(
-        { grimoireId: grimoire.id, person: person.id },
-        {
-          keep: ({ message }: SavedAction): void => {
-            if (person.id !== viewer) {
-              notify(message);
-            }
-          },
-          formProblem: (message: string): void => {
-            notify(message, { error: true });
-          },
-        },
-      ).then((saved) => {
-        if (saved && person.id === viewer) {
-          noteLeftGrimoire(grimoire.name);
-          router.replace(GRIMOIRES_PATH);
+      request(async (): Promise<ActionResult> => {
+        const result = await removeFromGrimoireAction(removal);
+        if (result.kind === "saved") {
+          notify(GRIMOIRE_MEMBERS_COPY.removed[result.removed](displayName));
         }
+        return result;
       }),
     );
   }
@@ -96,7 +97,7 @@ function GrimoireMembers({
           tabIndex={-1}
           title={GRIMOIRE_MEMBERS_COPY.people}
         />
-        <ul aria-label={GRIMOIRE_MEMBERS_COPY.passageLabel}>
+        <ul aria-label={GRIMOIRE_MEMBERS_COPY.peopleLabel}>
           {rows.map(({ person, role }) => (
             <PersonRow
               busy={busy}

@@ -8,15 +8,13 @@ import {
   readExperience,
 } from "#tests/runners/vitest/server/shared/experience-test-kit.ts";
 import {
-  atFixedInstants,
-  fightingAtFixedInstants,
+  fixedMorning,
+  gluttonMorning,
   HEALTH_SINCE,
-  missedMorning,
-  NOW,
 } from "#tests/runners/vitest/server/shared/health-morning-test-kit.ts";
+import { NOW } from "#tests/runners/vitest/server/shared/morning-test-kit.ts";
 import { statementsOf } from "#tests/runners/vitest/server/shared/statement-test-kit.ts";
 import { checkOffAt } from "#tests/runners/vitest/server/shared/stored-check-off-test-kit.ts";
-import { sampleUserId } from "#tests/runners/vitest/shared/id-test-kit.ts";
 import { GLUTTON } from "#tests/shared/fight-view-test-kit.ts";
 import { addMember } from "#tests/shared/stored-members-test-kit.ts";
 import { testData } from "#tests/shared/test-database/data-test-kit.ts";
@@ -24,14 +22,11 @@ import { seedFight } from "#tests/shared/test-database/stored-fight-test-kit.ts"
 import { testUser } from "#tests/shared/test-database/user-test-kit.ts";
 import { MAX_HEALTH } from "@/data/features/health/health.ts";
 import { saveTimeZone } from "@/server/features/accounts/user-writes.ts";
-import { replayFrom } from "@/server/features/health/activity-replay.ts";
 import { readActivityNow } from "@/server/features/health/health-reads.ts";
 import { getDb } from "@/server/shared/db/client.ts";
-import { databaseInstant } from "@/server/shared/db/database-clock.ts";
 import { essayWordChanges } from "@/server/shared/db/tables/essays.ts";
 import { events } from "@/server/shared/db/tables/events.ts";
 import { grimoireMembers } from "@/server/shared/db/tables/grimoire-members.ts";
-import { tasks } from "@/server/shared/db/tables/passages.ts";
 import { users } from "@/server/shared/db/tables/users.ts";
 
 const TASKS = 2;
@@ -49,12 +44,11 @@ describe("the facts of a user's activity", () => {
   ] as const)(
     "a task's days end at midnight in its owner's time zone, %s",
     async ([timeZone, missedDays]) => {
-      const setup = await missedMorning();
-      const { owner, grimoire } = setup;
+      const { owner, grimoire } = await fixedMorning();
       const member = await testUser();
       await saveTimeZone(owner.id, timeZone);
       await addMember(owner, grimoire.id, member);
-      await fightingAtFixedInstants(setup);
+      await seedFight(owner, GLUTTON.id, HEALTH_SINCE);
       await getDb()
         .update(grimoireMembers)
         .set({ joinedAt: HEALTH_SINCE })
@@ -68,11 +62,10 @@ describe("the facts of a user's activity", () => {
   );
 
   test("another member's check-off saves the day but gives the user no experience", async () => {
-    const setup = await missedMorning();
-    const { owner, grimoire, stretch } = setup;
+    const { owner, grimoire, stretch } = await fixedMorning();
     const member = await testUser();
     await addMember(owner, grimoire.id, member);
-    await fightingAtFixedInstants(setup);
+    await seedFight(owner, GLUTTON.id, HEALTH_SINCE);
     const { experience: before } = await readExperience(owner.id);
     const theirsBefore = await readExperience(member.id);
     await checkOffAt(
@@ -91,30 +84,8 @@ describe("the facts of a user's activity", () => {
     );
   });
 
-  test("a recurring task checked off with no date saved is still at stake", async () => {
-    const setup = await missedMorning();
-    const { owner, stretch, tasksPassage } = setup;
-    await fightingAtFixedInstants(setup);
-    await getDb()
-      .update(tasks)
-      .set({ checkedOff: true, checkedOffOn: null })
-      .where(eq(tasks.id, stretch.id));
-
-    expect((await readActivity(owner.id, NOW)).atStake).toStrictEqual([
-      expect.objectContaining({
-        tasks: [
-          { text: "Stretch", passage: tasksPassage },
-          { text: "Floss", passage: tasksPassage },
-        ],
-        health: -TASKS * GLUTTON.missedRecurring,
-      }),
-    ]);
-  });
-
   test("times cut to milliseconds keep a fight started as health began", async () => {
-    const setup = await missedMorning();
-    const { owner } = setup;
-    await fightingAtFixedInstants(setup);
+    const { owner } = await gluttonMorning();
     await getDb()
       .update(users)
       .set({
@@ -127,30 +98,14 @@ describe("the facts of a user's activity", () => {
     );
   });
 
-  test("says when the account doesn't exist", async () => {
-    const missing = sampleUserId();
-    const replay = await replayFrom(getDb(), missing, {
-      clock: databaseInstant(NOW),
-    });
-
-    expect(replay).toMatchObject({
-      found: false,
-      now: NOW,
-      openFight: undefined,
-      grimoireIds: [],
-    });
-  });
-
   test("takes one statement, however much there is to read", async () => {
-    const setup = await missedMorning();
-    const { owner, grimoire, floss } = setup;
+    const { owner, grimoire, floss } = await fixedMorning();
     const newcomer = await testUser();
 
     await expect(
       statementsOf(() => readActivityNow(newcomer.id)),
     ).resolves.toHaveLength(1);
 
-    await atFixedInstants(setup);
     await seedFight(owner, GLUTTON.id, HEALTH_SINCE);
     const { essayId } = await testEssay(owner.id, grimoire.id, "Rivers");
     await getDb().insert(essayWordChanges).values({
@@ -174,6 +129,7 @@ describe("the facts of a user's activity", () => {
       { at: NOW, timeZone: "UTC", cadence: "daily" },
     );
 
+    // One statement sees one moment of the database, so the facts agree.
     await expect(
       statementsOf(() => readActivityNow(owner.id)),
     ).resolves.toHaveLength(1);

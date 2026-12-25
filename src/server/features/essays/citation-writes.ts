@@ -10,7 +10,9 @@ import type { Transaction } from "@/server/shared/db/client.ts";
 import { essayCitations } from "@/server/shared/db/tables/essays.ts";
 import {
   CITATION_MARKER,
+  citationIds,
   citationMarker,
+  markerId,
 } from "@/util/features/essays/citation-marker.ts";
 
 // A paragraph about to be saved.
@@ -26,15 +28,28 @@ interface ArrangedCitations {
   readonly changed: readonly StoredCitation[];
 }
 
-function markerId(marker: string): string {
-  return marker.slice(1, -1).toLowerCase();
-}
-
-// The ids of the citations that content holds.
-function citationIds(content: string): string[] {
-  return Array.from(content.matchAll(CITATION_MARKER), ([marker]) =>
-    markerId(marker),
+// The texts without the markers that have no citation to keep or copy, and
+// without a text that held nothing else.
+function withoutLostMarkers(
+  { citations }: LockedEssay,
+  texts: readonly string[],
+  changes: readonly CitationChange[] = [],
+): string[] {
+  const picked = new Set(
+    changes
+      .filter(({ referenceId }) => referenceId !== undefined)
+      .map(({ id }) => id),
   );
+  return texts
+    .map((text) =>
+      text
+        .replace(CITATION_MARKER, (marker: string) => {
+          const id = markerId(marker);
+          return citations.has(id) || picked.has(id) ? marker : "";
+        })
+        .trim(),
+    )
+    .filter(Boolean);
 }
 
 // Gives each marker in drafts its own citation, without writing any. A
@@ -134,4 +149,5 @@ function citationWrites(
   ];
 }
 
-export { arrangeCitations, citationIds, citationWrites };
+export type { ArrangedCitations, ParagraphDraft };
+export { arrangeCitations, citationWrites, withoutLostMarkers };

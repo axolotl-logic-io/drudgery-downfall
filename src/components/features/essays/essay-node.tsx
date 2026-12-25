@@ -19,7 +19,6 @@ import { ESSAY_COPY as COPY } from "@/copy/features/essays/essay.ts";
 import type { EssayAddress } from "@/domain/features/essays/essay-address.ts";
 import type { Destination, NodeId } from "@/domain/features/essays/outline.ts";
 import { paragraphPath } from "@/util/features/essays/essay-path.ts";
-import { nodeLabel } from "@/util/features/essays/prose.ts";
 
 function EssayNode({
   row,
@@ -28,8 +27,6 @@ function EssayNode({
   folded,
   marked,
   busy,
-  up,
-  down,
   onToggle,
   onMove,
   onOpenDialog,
@@ -41,15 +38,13 @@ function EssayNode({
   readonly folded: boolean;
   readonly marked: boolean;
   readonly busy: boolean;
-  readonly up: Destination | undefined;
-  readonly down: Destination | undefined;
   readonly onToggle: (id: NodeId) => void;
   readonly onMove: (id: NodeId, to: Destination) => void;
   readonly onOpenDialog: (mode: OutlineDialogMode) => void;
   readonly onRemove: (id: NodeId) => void;
 }): JSX.Element {
-  const { node, depth, count } = row;
-  const label = preview ?? nodeLabel(node);
+  const { node, depth, count, up, down } = row;
+  const label = node.kind === "section" ? node.name : (preview ?? "");
   function fold(): void {
     onToggle(node.id);
   }
@@ -75,7 +70,10 @@ function EssayNode({
     }
   }
   function addInside(): void {
-    onOpenDialog({ kind: "section", inside: node.id });
+    onOpenDialog({
+      kind: "section",
+      place: { kind: "inside", id: node.id },
+    });
   }
   function removeNode(): void {
     onRemove(node.id);
@@ -93,7 +91,6 @@ function EssayNode({
     <ReorderableItem
       id={node.id}
       className="relative flex min-w-0 items-center border-b border-line-row data-[kind=section]:bg-field/45 data-[marked=true]:bg-primary/10 data-[marked=true]:inset-shadow-outline-marked"
-      data-outline-node={node.id}
       container={node.kind === "section"}
       depth={depth}
       parentId={node.parentId}
@@ -153,7 +150,9 @@ function EssayNode({
             </MenuAction>
             <MenuLink
               icon="list-essay"
-              href={paragraphPath(address, { inside: node.id })}
+              href={paragraphPath(address, {
+                place: { kind: "inside", id: node.id },
+              })}
               onSelect={unfold}
             >
               {COPY.insertParagraphInside}
@@ -165,7 +164,9 @@ function EssayNode({
         )}
         <MenuLink
           icon="list-essay"
-          href={paragraphPath(address, { after: node.id })}
+          href={paragraphPath(address, {
+            place: { kind: "after", id: node.id },
+          })}
         >
           {COPY.insertAfter}
         </MenuLink>

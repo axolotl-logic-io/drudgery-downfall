@@ -1,8 +1,11 @@
-import { describe, expect, test } from "vitest";
+import { renderToStaticMarkup } from "react-dom/server";
+import { describe, expect, test, vi } from "vitest";
+import { spyOnErrorLog } from "#tests/runners/vitest/server/shared/error-log-test-kit.ts";
 import {
   requestWithSession,
   signIn,
 } from "#tests/runners/vitest/server/shared/session-test-kit.ts";
+import { sampleGrimoireId } from "#tests/runners/vitest/shared/id-test-kit.ts";
 import { requireTestCondition } from "#tests/shared/condition-test-kit.ts";
 import { readPassages } from "#tests/shared/test-database/page-reads-test-kit.ts";
 import { testUser } from "#tests/shared/test-database/user-test-kit.ts";
@@ -15,14 +18,16 @@ import {
 import {
   bookBib,
   connectZotero,
+  importPassage,
   zoteroGrimoire,
   zoteroPassageOf,
   zoteroUsername,
 } from "#tests/shared/zotero/zotero-test-kit.ts";
 import { listQuickAddGrimoiresAction } from "@/actions/features/quick-add/quick-add-actions.ts";
 import { GET as zoteroCallback } from "@/app/api/zotero/callback/route.ts";
+import SignInPage from "@/app/login/page.tsx";
 import { HTTP_STATUS } from "@/constants/shared/http-status.ts";
-import { PASSAGE_ID } from "@/domain/features/passages/passage.ts";
+import { ZOTERO_COPY } from "@/copy/features/zotero/zotero.ts";
 import { writePassageContents } from "@/server/features/passages/task-writes.ts";
 import {
   beginZoteroConnection,
@@ -31,15 +36,26 @@ import {
 import { readZoteroSetup } from "@/server/features/zotero/zotero-connection-reads.ts";
 import { readZoteroKey } from "@/server/features/zotero/zotero-sealed-keys.ts";
 import { importZoteroCollection } from "@/server/features/zotero/zotero-sync.ts";
+import { getDb } from "@/server/shared/db/client.ts";
 import { entriesOf, THREE_BOOKS } from "./zotero-sync-test-kit.ts";
 
 const SITE = "http://localhost:3494";
 const ITEM_PAGE = /\/items\/[A-Z0-9]{8}$/u;
 
+async function signInPageHtml(zotero: string): Promise<string> {
+  return renderToStaticMarkup(
+    await SignInPage({
+      params: Promise.resolve({}),
+      searchParams: Promise.resolve({ zotero }),
+    }),
+  );
+}
+
 describe("connecting Zotero and adding a Zotero List passage", () => {
   test("declining connects nothing, accepting lists the account's collections, and reconnecting or disconnecting revokes the earlier key", async () => {
     const owner = await testUser();
     const username = zoteroUsername();
+    const grimoireId = sampleGrimoireId();
 
     await expect(readZoteroSetup(owner.id)).resolves.toStrictEqual({
       kind: "not-connected",
@@ -48,7 +64,8 @@ describe("connecting Zotero and adding a Zotero List passage", () => {
     // Declining on Zotero's page returns to setup, which offers Connect again.
     const started = await beginZoteroConnection(owner.id, {
       origin: SITE,
-      returnTo: "/grimoires/a-grimoire?section=zotero",
+      grimoireId,
+      section: "zotero",
     });
     requireTestCondition(started.kind === "authorize", started.kind);
     const declined = await answerZoteroAuthorization(
@@ -62,13 +79,16 @@ describe("connecting Zotero and adding a Zotero List passage", () => {
     );
 
     await signIn(owner);
+    const requests = vi.spyOn(globalThis, "fetch");
     const back = await zoteroCallback(requestWithSession(declined.toString()));
 
+    expect(requests).not.toHaveBeenCalled();
+    requests.mockRestore();
     expect(back.status).toBe(HTTP_STATUS.seeOther);
 
     const returned = new URL(back.headers.get("location") ?? "");
 
-    expect(returned.pathname).toBe("/grimoires/a-grimoire");
+    expect(returned.pathname).toBe(`/grimoires/${grimoireId}`);
     expect(returned.searchParams.get("section")).toBe("zotero");
     expect(returned.searchParams.get("zotero")).toBe("failed");
     await expect(readZoteroKey(owner.id)).resolves.toBeUndefined();
@@ -113,15 +133,59 @@ describe("connecting Zotero and adding a Zotero List passage", () => {
     });
   });
 
-  test("the Zotero callback sends a signed-out visitor to sign in", async () => {
+  test("the Zotero callback sends the user to their grimoires when the site itself fails", async () => {
+    await signIn(await testUser());
+    spyOnErrorLog();
+    vi.spyOn(getDb(), "transaction").mockRejectedValueOnce(
+      Object.assign(new Error("connect ECONNREFUSED"), {
+        code: "ECONNREFUSED",
+      }),
+    );
+    const response = await zoteroCallback(
+      requestWithSession(
+        `${SITE}/api/zotero/callback?oauth_token=abc&oauth_verifier=def`,
+      ),
+    );
+
+    expect(response.headers.get("location")).toBe(
+      `${SITE}/grimoires?zotero=site-fault`,
+    );
+  });
+
+  test("the Zotero callback sends a signed-out visitor to sign in, which says to connect again", async () => {
     const response = await zoteroCallback(
       new Request("http://localhost/api/zotero/callback?oauth_token=abc"),
     );
 
     expect(response.status).toBe(HTTP_STATUS.seeOther);
-    expect(new URL(response.headers.get("location") ?? "").pathname).toBe(
-      "/login",
+    expect(response.headers.get("location")).toBe(
+      "http://localhost/login?zotero=signed-out",
     );
+    await expect(signInPageHtml("signed-out")).resolves.toContain(
+      ZOTERO_COPY.setup.signedOut,
+    );
+    await expect(signInPageHtml("other")).resolves.not.toContain(
+      ZOTERO_COPY.setup.signedOut,
+    );
+  });
+
+  test("setup says that a library has too many collections to list", async () => {
+    const owner = await testUser();
+    await connectZotero(owner, zoteroUsername());
+    spyOnErrorLog();
+    vi.spyOn(globalThis, "fetch").mockResolvedValueOnce(
+      Response.json([], {
+        headers: [
+          ["Last-Modified-Version", "1"],
+          ["Total-Results", "10001"],
+        ],
+      }),
+    );
+
+    await expect(readZoteroSetup(owner.id)).resolves.toMatchObject({
+      kind: "connected",
+      collections: "too-many",
+    });
   });
 
   // So a sync or a connection that passes a test only read Zotero.
@@ -140,7 +204,8 @@ describe("connecting Zotero and adding a Zotero List passage", () => {
 
     const started = await beginZoteroConnection(owner.id, {
       origin: SITE,
-      returnTo: "/library",
+      grimoireId: sampleGrimoireId(),
+      section: "zotero",
     });
     requireTestCondition(started.kind === "authorize", started.kind);
     const wider = new URL(started.url);
@@ -177,7 +242,7 @@ describe("connecting Zotero and adding a Zotero List passage", () => {
     expect(zotero.references[0]?.href).toMatch(ITEM_PAGE);
     expect(zotero).toMatchObject({
       checkable: false,
-      unavailable: undefined,
+      unavailable: null,
     });
 
     const passages = await readPassages(owner.id, grimoire.grimoireId);
@@ -234,18 +299,14 @@ describe("connecting Zotero and adding a Zotero List passage", () => {
         collections: [nested],
       },
     });
-    const emptyPassage = PASSAGE_ID.parse(
-      await importZoteroCollection(owner.id, grimoire.grimoireId, {
-        collectionKey: empty,
-        checkable: true,
-      }),
-    );
-    const nestedPassage = PASSAGE_ID.parse(
-      await importZoteroCollection(owner.id, grimoire.grimoireId, {
-        collectionKey: nested,
-        checkable: false,
-      }),
-    );
+    const emptyPassage = await importPassage(owner.id, grimoire.grimoireId, {
+      collectionKey: empty,
+      checkable: true,
+    });
+    const nestedPassage = await importPassage(owner.id, grimoire.grimoireId, {
+      collectionKey: nested,
+      checkable: false,
+    });
     const [, , ...added] = await readPassages(owner.id, grimoire.grimoireId);
 
     expect(added.map(({ name }) => name)).toStrictEqual([
@@ -274,7 +335,10 @@ describe("connecting Zotero and adding a Zotero List passage", () => {
         collectionKey: "ZZZZZZZZ",
         checkable: false,
       }),
-    ).resolves.toBe("collection-missing");
+    ).resolves.toStrictEqual({
+      kind: "problem",
+      problem: "collection-missing",
+    });
     await expect(
       readPassages(owner.id, grimoire.grimoireId),
     ).resolves.toHaveLength(passages.length + 2);

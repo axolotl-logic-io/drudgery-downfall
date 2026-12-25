@@ -11,7 +11,10 @@ import { ESSAY_COPY } from "@/copy/features/essays/essay.ts";
 const meta = preview.meta({
   component: OutlineDialog,
   args: {
-    mode: { kind: "section", after: CURRENT_ID },
+    mode: {
+      kind: "section",
+      place: { kind: "after", id: CURRENT_ID },
+    },
     nodes: NODES,
     busy: false,
     problem: undefined,
@@ -32,5 +35,8 @@ export const Move = meta.story({
 });
 
 export const WithProblem = meta.story({
-  args: { problem: ESSAY_COPY.cycle },
+  args: {
+    mode: { kind: "move", node: SUBSECTION_NODE },
+    problem: ESSAY_COPY.cycle,
+  },
 });

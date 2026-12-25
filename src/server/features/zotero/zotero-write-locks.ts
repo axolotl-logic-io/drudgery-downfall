@@ -2,9 +2,10 @@
 // first, then the passage, and then its references.
 
 import { and, eq, type SQLWrapper, sql } from "drizzle-orm";
-import type { PassageId } from "@/domain/features/passages/passage.ts";
 import type { GrimoireId, UserId } from "@/domain/shared/ids.ts";
+import type { AccountLock } from "@/server/shared/db/account-write-lock.ts";
 import type { Transaction } from "@/server/shared/db/client.ts";
+import type { PassageAddress } from "@/server/shared/db/grimoire-write-lock.ts";
 import {
   grimoireOwnedBy,
   zoteroPassageOwnedBy,
@@ -13,10 +14,9 @@ import type { Row } from "@/server/shared/db/read-rows.ts";
 import { grimoires } from "@/server/shared/db/tables/grimoires.ts";
 import { zoteroPassages } from "@/server/shared/db/tables/zotero.ts";
 
-interface PassageAddress {
-  readonly grimoireId: GrimoireId;
-  readonly passageId: PassageId;
-}
+// How strongly a write holds the grimoire. A paragraph save holds its key
+// share, so only "update" waits for the open ones.
+type GrimoireLock = Exclude<AccountLock, "key share">;
 
 const LOCKED_PASSAGE_FIELDS = {
   collectionName: zoteroPassages.collectionName,
@@ -32,12 +32,13 @@ function lockingOwnedGrimoire(
   tx: Transaction,
   owner: UserId,
   grimoireId: GrimoireId,
+  strength: GrimoireLock,
 ): SQLWrapper & PromiseLike<{ readonly id: string }[]> {
   return tx
     .select({ id: grimoires.id })
     .from(grimoires)
     .where(and(eq(grimoires.id, grimoireId), grimoireOwnedBy(owner)))
-    .for("update");
+    .for(strength);
 }
 
 // Locks the owner's grimoire until tx finishes. "missing" when it isn't theirs.
@@ -45,8 +46,14 @@ async function lockOwnedGrimoire(
   tx: Transaction,
   owner: UserId,
   grimoireId: GrimoireId,
+  strength: GrimoireLock,
 ): Promise<"locked" | "missing"> {
-  const [grimoire] = await lockingOwnedGrimoire(tx, owner, grimoireId);
+  const [grimoire] = await lockingOwnedGrimoire(
+    tx,
+    owner,
+    grimoireId,
+    strength,
+  );
   if (grimoire === undefined) {
     return "missing";
   }
@@ -59,8 +66,9 @@ async function lockOwnedZoteroPassage(
   tx: Transaction,
   owner: UserId,
   { grimoireId, passageId }: PassageAddress,
+  strength: GrimoireLock,
 ): Promise<LockedPassage | undefined> {
-  const grimoire = lockingOwnedGrimoire(tx, owner, grimoireId);
+  const grimoire = lockingOwnedGrimoire(tx, owner, grimoireId, strength);
   const [passage] = await tx
     .select(LOCKED_PASSAGE_FIELDS)
     .from(zoteroPassages)
@@ -75,5 +83,4 @@ async function lockOwnedZoteroPassage(
   return passage;
 }
 
-export type { PassageAddress };
-export { lockingOwnedGrimoire, lockOwnedGrimoire, lockOwnedZoteroPassage };
+export { lockOwnedGrimoire, lockOwnedZoteroPassage };

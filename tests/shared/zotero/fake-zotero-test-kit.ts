@@ -21,8 +21,8 @@ function fakeZoteroOrigin(): string {
 }
 
 // Sends the control request (fake-zotero-controls.ts) for the Zotero user's
-// library, which starts empty. The key of the collection or item it added,
-// or "".
+// library, which starts empty. The key of the collection or item it added, the
+// count it asked for, or "".
 async function steerZotero(
   username: string,
   control: ZoteroControl,

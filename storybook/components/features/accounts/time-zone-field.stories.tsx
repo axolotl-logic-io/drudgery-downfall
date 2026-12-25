@@ -1,5 +1,6 @@
 import preview from "#.storybook/preview.tsx";
 import { TimeZoneField } from "@/components/features/accounts/time-zone-field.tsx";
+import { ACCOUNT_COPY } from "@/copy/features/accounts/account.ts";
 
 const meta = preview.meta({
   component: TimeZoneField,
@@ -21,5 +22,5 @@ export const Saved = meta.story({
 });
 
 export const WithError = meta.story({
-  args: { error: "Choose a time zone." },
+  args: { error: ACCOUNT_COPY.timeZoneUnknown },
 });

@@ -3,10 +3,9 @@
 # run at a time uses each (scripts/db/database-lock.ts).
 # Test data is held in memory and disappears when the server stops.
 
-# The PostgreSQL version of the pinned image below, as server_version reports
-# it. Change it with the image: the local database scripts and the test setup
-# refuse a server on this port that reports another version.
-x-server-version: "17.11"
+# When you change the pinned image, change SERVER_VERSION in
+# scripts/db/database-names.ts too: the local database scripts and the test
+# setup refuse a server on this port that reports another version.
 name: drudgery-downfall-test-db
 services:
   postgres:

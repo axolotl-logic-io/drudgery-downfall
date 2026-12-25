@@ -1,69 +1,53 @@
 import { describe, expect, test } from "vitest";
 import { LONGEST_MINUTES } from "@/constants/features/timer/timer.ts";
-import {
-  parseTimerSchedule,
-  timerPath,
-} from "@/util/features/timer/timer-path.ts";
+import { SCHEDULE } from "@/domain/features/timer/schedule.ts";
+import { timerPath } from "@/util/features/timer/timer-path.ts";
 
 const T = Date.parse("2026-11-15T09:00:00Z");
 
-describe("a timer link", () => {
-  test("names the schedule of its durations and start", () => {
-    expect(
-      parseTimerSchedule({ work: "25", break: "15", start: String(T) }),
-    ).toStrictEqual({ workMinutes: 25, breakMinutes: 15, startMs: T });
-    expect(
-      parseTimerSchedule({ work: "50", break: "10", start: "0" }),
-    ).toStrictEqual({ workMinutes: 50, breakMinutes: 10, startMs: 0 });
+describe("a timer's schedule", () => {
+  test("has a key of its durations and start", () => {
     expect(timerPath({ workMinutes: 25, breakMinutes: 15, startMs: T })).toBe(
       `/timer/25/15/${T}`,
     );
   });
 
   test.for([
-    { work: "52", break: "7", workMinutes: 52, breakMinutes: 7 },
-    { work: "1", break: "1", workMinutes: 1, breakMinutes: 1 },
-    { work: "025", break: "05", workMinutes: 25, breakMinutes: 5 },
+    { workMinutes: 25, breakMinutes: 15, startMs: T },
+    { workMinutes: 50, breakMinutes: 10, startMs: 0 },
+    { workMinutes: 52, breakMinutes: 7, startMs: T },
+    { workMinutes: 1, breakMinutes: 1, startMs: T },
     {
-      work: String(LONGEST_MINUTES),
-      break: String(LONGEST_MINUTES),
       workMinutes: LONGEST_MINUTES,
       breakMinutes: LONGEST_MINUTES,
+      startMs: T,
     },
   ])(
-    "names a schedule of any whole minutes, such as work $work and break $break",
-    ({ work, break: rest, workMinutes, breakMinutes }) => {
-      expect(
-        parseTimerSchedule({ work, break: rest, start: String(T) }),
-      ).toStrictEqual({ workMinutes, breakMinutes, startMs: T });
+    "can have work $workMinutes, break $breakMinutes and start $startMs",
+    (schedule) => {
+      expect(SCHEDULE.parse(schedule)).toStrictEqual(schedule);
     },
   );
 
   test.for([
-    { work: undefined, break: "10", start: "0" },
-    { work: "50", break: "10", start: "" },
-    { work: "50", break: "10", start: undefined },
-    { work: "0", break: "10", start: "0" },
-    { work: "-50", break: "10", start: "0" },
-    { work: "50", break: "-10", start: "0" },
-    { work: "50", break: "0", start: "0" },
-    { work: "00", break: "10", start: "0" },
-    { work: "2.5", break: "10", start: "0" },
-    { work: "ten", break: "10", start: "0" },
-    { work: (LONGEST_MINUTES + 1).toString(10), break: "10", start: "0" },
-    { work: "50", break: "999999999999999", start: "0" },
-    { work: "50", break: "2147483648", start: "0" },
-    { work: "50.0", break: "10", start: "0" },
-    { work: "NaN", break: "10", start: "0" },
-    { work: "Infinity", break: "10", start: "0" },
-    { work: "50", break: "10", start: "-1" },
-    { work: "50", break: "10", start: "1e12" },
-    { work: "50", break: "10", start: "90071992547409910" },
-    { work: ["50"], break: "10", start: "0" },
+    { workMinutes: undefined, breakMinutes: 10, startMs: 0 },
+    { workMinutes: 50, breakMinutes: 10, startMs: undefined },
+    { workMinutes: 0, breakMinutes: 10, startMs: 0 },
+    { workMinutes: -50, breakMinutes: 10, startMs: 0 },
+    { workMinutes: 50, breakMinutes: -10, startMs: 0 },
+    { workMinutes: 50, breakMinutes: 0, startMs: 0 },
+    { workMinutes: 2.5, breakMinutes: 10, startMs: 0 },
+    { workMinutes: "ten", breakMinutes: 10, startMs: 0 },
+    { workMinutes: LONGEST_MINUTES + 1, breakMinutes: 10, startMs: 0 },
+    { workMinutes: 50, breakMinutes: LONGEST_MINUTES + 1, startMs: 0 },
+    { workMinutes: Number.NaN, breakMinutes: 10, startMs: 0 },
+    { workMinutes: Number.POSITIVE_INFINITY, breakMinutes: 10, startMs: 0 },
+    { workMinutes: 50, breakMinutes: 10, startMs: -1 },
+    { workMinutes: 50, breakMinutes: 10, startMs: Number.MAX_VALUE },
   ])(
-    "names no schedule with work $work, break $break and start $start",
+    "can't have work $workMinutes, break $breakMinutes and start $startMs",
     (values) => {
-      expect(parseTimerSchedule(values)).toBeUndefined();
+      expect(SCHEDULE.safeParse(values).success).toBe(false);
     },
   );
 });

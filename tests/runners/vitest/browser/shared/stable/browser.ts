@@ -16,10 +16,6 @@ const LAPTOP_VIEWPORT: ViewportSize = { width: 1280, height: 720 };
 // A phone's screen.
 const PHONE_VIEWPORT: ViewportSize = { width: 390, height: 844 };
 
-// The least width and height of a target, in CSS px, by WCAG 2.2's 2.5.8
-// (Target Size (Minimum)).
-const MINIMUM_TARGET_PX = 24;
-
 // Wait for the document or, when supplied, a particular part's animations.
 async function settled(
   target?: Locator | Element | Document,
@@ -45,10 +41,6 @@ function boxOfNow(target: Element | Locator): DOMRect {
 async function boxOf(target: Element | Locator): Promise<DOMRect> {
   await settled();
   return boxOfNow(target);
-}
-
-async function tabForward(): Promise<void> {
-  await userEvent.tab();
 }
 
 async function nextRenderingUpdate(): Promise<void> {
@@ -88,14 +80,6 @@ async function setViewport({ width, height }: ViewportSize): Promise<void> {
     }
   }
   await settled();
-}
-
-// Only motion tests inspect animation objects, while the motion is in progress.
-function animationsOf(target: Document | Element = document): Animation[] {
-  if (target instanceof Element) {
-    return target.getAnimations({ subtree: true });
-  }
-  return target.getAnimations();
 }
 
 async function click(target: Locator | Element): Promise<void> {
@@ -142,10 +126,6 @@ async function shown(target: Locator): Promise<void> {
   await target.findElement();
 }
 
-async function checked(target: Locator): Promise<void> {
-  await target.and(page.getByRole("radio", { checked: true })).findElement();
-}
-
 async function gone(target: Locator): Promise<void> {
   await settled();
   if (target.query() !== null) {
@@ -155,14 +135,11 @@ async function gone(target: Locator): Promise<void> {
 
 export type { ViewportSize };
 export {
-  animationsOf,
   boxOf,
   boxOfNow,
-  checked,
   click,
   gone,
   LAPTOP_VIEWPORT,
-  MINIMUM_TARGET_PX,
   nextRenderingUpdate,
   PHONE_VIEWPORT,
   pasteText,
@@ -172,5 +149,4 @@ export {
   settled,
   setViewport,
   shown,
-  tabForward,
 };

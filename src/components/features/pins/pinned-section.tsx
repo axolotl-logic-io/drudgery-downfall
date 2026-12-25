@@ -9,19 +9,17 @@ import { PinnedTiles } from "@/components/features/pins/pinned-tiles.tsx";
 // A page's pinned cards under their heading, or the empty notice when
 // there are none.
 function PinnedSection({
-  id,
   title,
   empty,
   tiles,
   onMove,
 }: Omit<ComponentProps<typeof PinnedTiles>, "label"> & {
-  readonly id?: string;
   readonly title: string;
   readonly empty: string | undefined;
 }): JSX.Element {
   const headingId = useId();
   return (
-    <FolioSection aria-labelledby={headingId} id={id}>
+    <FolioSection aria-labelledby={headingId}>
       <SectionHead id={headingId} title={title} />
       {tiles.length === 0 && empty !== undefined && <Notice>{empty}</Notice>}
       {tiles.length > 0 && (

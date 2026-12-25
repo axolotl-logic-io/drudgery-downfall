@@ -1,6 +1,6 @@
 "use client";
 
-import { type JSX, useOptimistic, useState } from "react";
+import { type ComponentProps, type JSX, useOptimistic, useState } from "react";
 import { syncZoteroPassageAction } from "@/actions/features/zotero/zotero-actions.ts";
 import { reportAsyncEventFailure } from "@/components/base/async-event.ts";
 import { Button } from "@/components/base/button.tsx";
@@ -14,15 +14,16 @@ import {
   PassageHeader,
 } from "@/components/features/passages/passage-heading.tsx";
 import { PassageSettings } from "@/components/features/passages/passage-settings.tsx";
+import { ConnectProblem } from "@/components/features/zotero/connect-problem.tsx";
 import { ReconnectForm } from "@/components/features/zotero/reconnect-form.tsx";
 import {
   splitReferences,
   withReferenceChange,
 } from "@/components/features/zotero/reference-view.ts";
-import { ZoteroFilterMenu } from "@/components/features/zotero/zotero-filters.tsx";
 import { ZoteroReferences } from "@/components/features/zotero/zotero-references.tsx";
 import { ZOTERO_COPY } from "@/copy/features/zotero/zotero.ts";
 import type { ZoteroPassage } from "@/domain/features/zotero/zotero-passage.ts";
+import type { ZoteroOutcome } from "@/domain/features/zotero/zotero-setup.ts";
 import type { GrimoireId } from "@/domain/shared/ids.ts";
 import { useRequest } from "@/hooks/shared/use-request.ts";
 
@@ -38,9 +39,7 @@ function SyncBar({
   readonly zotero: ZoteroPassage;
   readonly owner: boolean;
 }): JSX.Element {
-  const { busy: syncing, request } = useRequest(
-    ZOTERO_COPY.problems["zotero-unavailable"],
-  );
+  const { busy: syncing, request } = useRequest(COPY.syncFailed);
   const { passage } = zotero;
   function sync(): void {
     reportAsyncEventFailure(
@@ -63,31 +62,48 @@ function SyncBar({
   );
 }
 
-// How the last sync went, why the collection can't be reached, and for the
-// owner, the way to reconnect.
+// Why the references may be out of date, if they are: the collection can't be
+// reached, or the last sync failed. The owner reads what to do about each, and
+// everyone else whom to ask.
+function syncProblem(
+  { unavailable, lastSyncProblem }: ZoteroPassage,
+  isOwner: boolean,
+): string | undefined {
+  if (unavailable === null && lastSyncProblem === null) {
+    return undefined;
+  }
+  if (!isOwner) {
+    const reason =
+      unavailable === null ? COPY.failed : ZOTERO_COPY.unavailable[unavailable];
+    return `${reason} ${COPY.askOwner}`;
+  }
+  const texts: string[] = [];
+  if (unavailable !== null) {
+    texts.push(ZOTERO_COPY.problems[unavailable]);
+  }
+  if (lastSyncProblem !== null && lastSyncProblem !== unavailable) {
+    texts.push(COPY.failed, ZOTERO_COPY.problems[lastSyncProblem]);
+  }
+  return texts.join(" ");
+}
+
+// Why the references may be out of date, and for the owner, the way to
+// reconnect and what went wrong with that.
 function PassageNotices({
   grimoireId,
   zotero,
   owner,
-}: {
-  readonly grimoireId: GrimoireId;
-  readonly zotero: ZoteroPassage;
-  readonly owner: boolean;
-}): JSX.Element {
-  const { unavailable, lastSync, passage } = zotero;
-  const summary: string =
-    lastSync.kind === "failed"
-      ? `${COPY.failed} ${ZOTERO_COPY.problems[lastSync.problem]}`
-      : COPY.synced;
+  outcome,
+}: ComponentProps<typeof ZoteroPassagePage>): JSX.Element {
+  const { unavailable, passage } = zotero;
+  const problem = syncProblem(zotero, owner);
   const reconnect =
     owner &&
     (unavailable === "access-ended" || unavailable === "other-account");
   return (
     <>
-      <Notice>{summary}</Notice>
-      {unavailable !== undefined && (
-        <Notice>{ZOTERO_COPY.unavailable[unavailable]}</Notice>
-      )}
+      {problem !== undefined && <Notice>{problem}</Notice>}
+      {owner === true && <ConnectProblem outcome={outcome} />}
       {reconnect === true && (
         <ReconnectForm
           grimoireId={grimoireId}
@@ -101,20 +117,27 @@ function PassageNotices({
 
 // A Zotero List passage on its own page, under its name in the header: the
 // passage's size, and for the grimoire's owner its settings and Sync;
-// then the last sync, a search field, with the Filter menu when the passage is
-// checkable, and the references in the passage's order.
+// then why the references may be out of date, a search field, with Hide checked
+// when the passage is checkable, and the references in the passage's order.
+// Hide checked is that page's own: other people in the grimoire never see it.
 function ZoteroPassagePage({
   grimoireId,
   zotero,
   owner,
+  outcome,
 }: {
   readonly grimoireId: GrimoireId;
   readonly zotero: ZoteroPassage;
   // Whether the viewer owns the grimoire.
   readonly owner: boolean;
+  // How connecting went, if Zotero just sent the owner back.
+  readonly outcome?: ZoteroOutcome | undefined;
 }): JSX.Element {
   const [search, setSearch] = useState("");
-  const [filter, setFilter] = useState(false);
+  const [filter, setFilter] = useState<boolean>(false);
+  function toggleFilter(): void {
+    setFilter(!filter);
+  }
   function clearFilter(): void {
     setFilter(false);
   }
@@ -138,15 +161,28 @@ function ZoteroPassagePage({
         }
       />
       <SyncBar grimoireId={grimoireId} zotero={zotero} owner={owner} />
-      <PassageNotices grimoireId={grimoireId} zotero={zotero} owner={owner} />
-      <div className="@container flex items-center gap-2">
+      <PassageNotices
+        grimoireId={grimoireId}
+        zotero={zotero}
+        owner={owner}
+        outcome={outcome}
+      />
+      <div className="flex items-center gap-2">
         <SearchField
           label={COPY.search}
           value={search}
           onValueChange={setSearch}
         />
         {checkable === true && (
-          <ZoteroFilterMenu hideChecked={hideChecked} onChange={setFilter} />
+          <Button
+            variant="secondary"
+            icon="filter"
+            className="shrink-0"
+            pressed={hideChecked}
+            onClick={toggleFilter}
+          >
+            {ZOTERO_COPY.filters.hideChecked}
+          </Button>
         )}
       </div>
       {zotero.references.length === 0 && <PassageEmpty>{empty}</PassageEmpty>}

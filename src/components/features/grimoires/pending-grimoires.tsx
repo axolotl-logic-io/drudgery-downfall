@@ -1,12 +1,6 @@
 "use client";
 
-import {
-  type JSX,
-  type MouseEvent,
-  type ReactNode,
-  useRef,
-  useState,
-} from "react";
+import { type JSX, type MouseEvent, type ReactNode, useRef } from "react";
 import { reportAsyncEventFailure } from "@/components/base/async-event.ts";
 import { Button } from "@/components/base/button.tsx";
 import { SectionLabel } from "@/components/base/section-label.tsx";
@@ -17,8 +11,6 @@ import type {
   AnswerInvitation,
   PendingGrimoire,
 } from "@/domain/features/grimoires/membership.ts";
-import type { ActionResult } from "@/domain/shared/action-result.ts";
-import type { GrimoireId } from "@/domain/shared/ids.ts";
 import { useNextFocus } from "@/hooks/shared/use-next-focus.ts";
 import { useNotification } from "@/hooks/shared/use-notification.ts";
 import { useRequest } from "@/hooks/shared/use-request.ts";
@@ -48,15 +40,12 @@ function PendingRow({
   function decline(event: MouseEvent<HTMLButtonElement>): void {
     onAnswer(grimoire, "decline", event.currentTarget);
   }
-  const invited: ReactNode =
-    grimoire.invitedBy === undefined
-      ? PENDING_COPY.invited
-      : PENDING_COPY.invitedBy(grimoire.invitedBy);
   return (
     <li className="flex flex-wrap items-center gap-x-3 gap-y-2 rounded-control border border-s-3 border-line border-s-rubric bg-field px-3 py-2 text-sm">
       <SectionLabel>{PENDING_COPY.notice}</SectionLabel>
       <span className="min-w-0 grow basis-48 wrap-anywhere">
-        {invited} <strong>{grimoire.name}</strong>
+        {PENDING_COPY.invitedBy(grimoire.invitedBy)}{" "}
+        <strong>{grimoire.name}</strong>
       </span>
       <span className="flex flex-wrap gap-2">
         <Button
@@ -101,7 +90,8 @@ function answered(
 // others pending. Its notice goes with the answer, so focus moves to the list's
 // hidden heading, and the notification says what happened, with a link to a
 // joined grimoire. An invitation found to be gone, withdrawn or answered
-// elsewhere, goes too. One that couldn't be answered stays.
+// elsewhere, goes too. One that couldn't be answered stays. Every answer
+// brings the list again, so what it holds is what shows.
 function PendingGrimoires({
   grimoires,
   answerAction,
@@ -109,10 +99,6 @@ function PendingGrimoires({
   readonly grimoires: readonly PendingGrimoire[];
   readonly answerAction: AnswerInvitation;
 }): JSX.Element {
-  const [settled, setSettled] = useState<ReadonlySet<GrimoireId>>(
-    () => new Set(),
-  );
-  const shown = grimoires.filter(({ grimoireId }) => !settled.has(grimoireId));
   const { busy, request } = useRequest(PENDING_COPY.unanswered);
   const notify = useNotification();
   const focusNext = useNextFocus(!busy);
@@ -123,16 +109,12 @@ function PendingGrimoires({
     // answered is still there.
     focusNext(() => (button.isConnected ? button : headingRef.current));
     reportAsyncEventFailure(
-      request(async (): Promise<ActionResult> => {
-        const result = await answerAction({
+      request(() =>
+        answerAction({
           grimoireId: grimoire.grimoireId,
           accept: reply === "accept",
-        });
-        if (result.kind === "saved" || result.isGone === true) {
-          setSettled((before) => new Set(before).add(grimoire.grimoireId));
-        }
-        return result;
-      }).then((isSaved) => {
+        }),
+      ).then((isSaved) => {
         if (isSaved) {
           notify(answered(grimoire, reply));
         }
@@ -144,9 +126,9 @@ function PendingGrimoires({
       <p className="sr-only" ref={headingRef} tabIndex={-1}>
         {PENDING_COPY.label}
       </p>
-      {shown.length > 0 && (
+      {grimoires.length > 0 && (
         <Stack as="ul" aria-label={PENDING_COPY.label} gap={2}>
-          {shown.map((grimoire) => (
+          {grimoires.map((grimoire) => (
             <PendingRow
               busy={busy}
               key={grimoire.grimoireId}

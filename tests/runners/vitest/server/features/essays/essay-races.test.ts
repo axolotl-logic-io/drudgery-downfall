@@ -6,7 +6,6 @@ import { spyOnErrorLog } from "#tests/runners/vitest/server/shared/error-log-tes
 import {
   lockEssay,
   sharedEssay,
-  testEssay,
   writeInTurn,
 } from "#tests/runners/vitest/server/shared/essay-test-kit.ts";
 import { readExperience } from "#tests/runners/vitest/server/shared/experience-test-kit.ts";
@@ -17,17 +16,9 @@ import {
   writeWhileHeld,
 } from "#tests/runners/vitest/server/shared/lock-test-kit.ts";
 import { signIn } from "#tests/runners/vitest/server/shared/session-test-kit.ts";
-import { requireTestCondition } from "#tests/shared/condition-test-kit.ts";
-import {
-  readEssayOutline,
-  readParagraphEditor,
-} from "#tests/shared/test-database/page-reads-test-kit.ts";
-import { testUser } from "#tests/shared/test-database/user-test-kit.ts";
-import {
-  bookBib,
-  zoteroGrimoire,
-} from "#tests/shared/zotero/zotero-test-kit.ts";
+import { readEssayOutline } from "#tests/shared/test-database/page-reads-test-kit.ts";
 import { removeEssayAction } from "@/actions/features/essays/essay-actions.ts";
+import { ESSAY_COPY } from "@/copy/features/essays/essay.ts";
 import type { User } from "@/domain/features/accounts/user.ts";
 import type { EssayAddress } from "@/domain/features/essays/essay-address.ts";
 import type { ParagraphResult } from "@/domain/features/essays/paragraph.ts";
@@ -43,7 +34,7 @@ import {
   outlineNodes,
 } from "@/server/shared/db/tables/essays.ts";
 import { citationMarker } from "@/util/features/essays/citation-marker.ts";
-import { userMessage } from "@/util/shared/app-error.ts";
+import { essayWithReferences } from "./citation-test-kit.ts";
 
 // Under a hundred on its own; one more save of LATER_WORDS passes a hundred,
 // and a second one doesn't reach the next.
@@ -66,8 +57,20 @@ describe("two saves of one essay", () => {
     await expect(
       writeInTurn(
         address,
-        () => saveParagraph(owner.id, address, { text: texts[0] ?? "" }, at),
-        () => saveParagraph(member.id, address, { text: texts[1] ?? "" }, at),
+        () =>
+          saveParagraph(
+            owner.id,
+            address,
+            { place: { kind: "end" }, text: texts[0] ?? "" },
+            at,
+          ),
+        () =>
+          saveParagraph(
+            member.id,
+            address,
+            { place: { kind: "end" }, text: texts[1] ?? "" },
+            at,
+          ),
       ),
     ).resolves.toMatchObject([{ kind: "saved" }, { kind: "saved" }]);
 
@@ -115,12 +118,16 @@ describe("a write that waits while its writer leaves the grimoire", () => {
     {
       change: "a paragraph",
       write: (user: User, address: EssayAddress) =>
-        saveParagraph(user.id, address, { text: "Too late." }),
+        saveParagraph(user.id, address, {
+          place: { kind: "end" },
+          text: "Too late.",
+        }),
     },
     {
       change: "an outline change",
       write: (user: User, address: EssayAddress) =>
         changeOutline(user.id, address, {
+          place: { kind: "end" },
           kind: "add",
           node: { kind: "section", name: "Too late" },
         }),
@@ -135,7 +142,7 @@ describe("a write that waits while its writer leaves the grimoire", () => {
         write(member, address),
       ),
     ).resolves.toStrictEqual([
-      { status: "fulfilled", value: { kind: "unavailable" } },
+      { status: "fulfilled", value: { kind: "missing" } },
     ]);
 
     const { nodes } = await readEssayOutline(owner.id, address);
@@ -144,34 +151,26 @@ describe("a write that waits while its writer leaves the grimoire", () => {
   });
 });
 
-// An essay beside a Zotero List with one reference: a save that cites the
-// reference, the passage's removal, and the citations that are stored.
+// An essay beside a Zotero List: a save that cites one of its references, the
+// passage's removal, and the citations that are stored.
 async function citingEssay(): Promise<{
   readonly address: EssayAddress;
   readonly save: () => Promise<ParagraphResult>;
   readonly removePassage: () => Promise<"removed" | "missing">;
   readonly citations: () => Promise<unknown[]>;
 }> {
-  const owner = await testUser();
-  const { grimoireId, passageId } = await zoteroGrimoire(owner, {
-    items: [{ bib: bookBib("Austen, Jane", "Emma"), citation: "(Austen)" }],
-  });
-  const address = await testEssay(owner.id, grimoireId, "Novels");
-  const editor = await readParagraphEditor(owner.id, address, {});
-  const reference = editor?.collections[0]?.references[0];
-  requireTestCondition(
-    reference !== undefined,
-    "The reference was not imported",
-  );
+  const { owner, address, passageId, austen } = await essayWithReferences();
   const id = crypto.randomUUID();
   return {
     address,
     save: () =>
       saveParagraph(owner.id, address, {
+        place: { kind: "end" },
         text: `Emma walks. ${citationMarker(id)}`,
-        citations: [{ id, referenceId: reference.id, ownText: null }],
+        citations: [{ id, referenceId: austen.id, ownText: null }],
       }),
-    removePassage: () => removeZoteroPassage(owner.id, grimoireId, passageId),
+    removePassage: () =>
+      removeZoteroPassage(owner.id, address.grimoireId, passageId),
     citations: () =>
       getDb()
         .select({
@@ -228,7 +227,7 @@ describe("an essay's removal that waits while its writer leaves the grimoire", (
 });
 
 describe("an essay's removal that fails", () => {
-  test("answers with the failure's message and keeps the essay", async () => {
+  test("answers with what couldn't be saved and keeps the essay", async () => {
     spyOnErrorLog();
     const { owner, address, first } = await sharedEssay(
       prose("river", FIRST_WORDS),
@@ -251,7 +250,7 @@ describe("an essay's removal that fails", () => {
     ).resolves.toStrictEqual([
       {
         status: "fulfilled",
-        value: { kind: "problem", text: userMessage("database-query-failed") },
+        value: { kind: "problem", text: ESSAY_COPY.failed },
       },
     ]);
     await expect(readEssayOutline(owner.id, address)).resolves.toMatchObject({

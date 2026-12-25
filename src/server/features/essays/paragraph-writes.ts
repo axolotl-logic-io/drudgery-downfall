@@ -1,8 +1,4 @@
 import type { EssayAddress } from "@/domain/features/essays/essay-address.ts";
-import {
-  type NodeId,
-  PARAGRAPH_TEXT,
-} from "@/domain/features/essays/outline.ts";
 import type {
   ParagraphResult,
   ParagraphView,
@@ -10,34 +6,35 @@ import type {
 } from "@/domain/features/essays/paragraph.ts";
 import type { UserId } from "@/domain/shared/ids.ts";
 import {
+  type ArrangedCitations,
   arrangeCitations,
-  citationIds,
   citationWrites,
+  withoutLostMarkers,
 } from "@/server/features/essays/citation-writes.ts";
 import type { LockedEssay } from "@/server/features/essays/essay-lock-reads.ts";
 import {
   type EssayOutcome,
   newNodeId,
   nodeWrites,
-  revised,
   writeOutline,
 } from "@/server/features/essays/essay-node-writes.ts";
 import {
   activeOutline,
+  type Insertion,
   insertion,
   paragraphView,
-  previousInSection,
   type StoredNode,
   type StoredParagraph,
   sectionName,
 } from "@/server/features/essays/essay-nodes.ts";
 import type { EssayWrite } from "@/server/features/essays/essay-scope.ts";
+import { wordWrites } from "@/server/features/essays/essay-word-writes.ts";
 import {
-  type WordChange,
-  wordWrites,
-} from "@/server/features/essays/essay-word-writes.ts";
+  editChanges,
+  paragraphEdit,
+} from "@/server/features/essays/paragraph-edit.ts";
 import { splitParagraphs } from "@/server/features/essays/split-paragraphs.ts";
-import { wordCount } from "@/util/features/essays/prose.ts";
+import { citationIds } from "@/util/features/essays/citation-marker.ts";
 import { systemNow } from "@/util/shared/clock.ts";
 
 function paragraphConflict(
@@ -62,29 +59,10 @@ function paragraphConflict(
   };
 }
 
-function editorPosition(
-  visible: readonly StoredNode[],
-  index: number,
-  current: ParagraphView | undefined,
-): ParagraphResult {
-  const previous = visible
-    .slice(0, index)
-    .findLast(({ kind }) => kind === "paragraph");
-  let nextIndex = index;
-  if (current !== undefined) {
-    nextIndex += 1;
-  }
-  const next = visible
-    .slice(nextIndex)
-    .find(({ kind }) => kind === "paragraph");
-  return { kind: "saved", current, previous: previous?.id, next: next?.id };
-}
-
-interface ParagraphPlace {
-  readonly parentId: NodeId | null;
-  // Where the paragraph is, or goes, in the visible outline.
-  readonly index: number;
+interface ParagraphPlace extends Insertion {
   readonly existing?: StoredParagraph;
+  // Whether the paragraph changed after the version that the save knows.
+  readonly isStale?: boolean;
 }
 
 // undefined when the paragraph, its section or its neighbor is gone.
@@ -93,8 +71,8 @@ function paragraphPlace(
   visible: readonly StoredNode[],
   change: ParagraphWrite,
 ): ParagraphPlace | undefined {
-  if (change.id === undefined) {
-    return insertion(visible, change);
+  if ("place" in change) {
+    return insertion(visible, change.place);
   }
   const existing = rows.find(({ id }) => id === change.id);
   if (existing?.kind !== "paragraph") {
@@ -108,40 +86,38 @@ function paragraphPlace(
   if (index < 0) {
     index = visible.length;
   }
-  return { parentId, index, existing };
+  const isStale = existing.version !== change.version;
+  return { parentId, after: undefined, index, existing, isStale };
 }
 
-// Which stored paragraphs a save changes, and the texts it leaves: the first
-// goes in first, when there is one, and each other gets a new paragraph.
-interface ParagraphEdit {
-  readonly first: StoredParagraph | undefined;
-  readonly removed: StoredParagraph | undefined;
-  readonly texts: readonly string[];
-}
-
-function paragraphEdit(
-  visible: readonly StoredNode[],
-  existing: StoredParagraph | undefined,
-  parts: readonly string[],
-  shouldJoin: boolean,
-): ParagraphEdit | "unavailable" | "invalid" {
-  if (existing === undefined || !shouldJoin) {
-    if (parts.length === 0) {
-      return { first: undefined, removed: existing, texts: [] };
+// The answer for the saved rows: the paragraph that the first draft became, or
+// the place of the one that the save removed, and the paragraphs beside it.
+function savedAnswer(
+  rows: readonly StoredNode[],
+  {
+    index,
+    section,
+  }: { readonly index: number; readonly section: string | null },
+  { drafts: [primary], citations }: ArrangedCitations,
+): ParagraphResult {
+  const visible = activeOutline(rows);
+  let before = index;
+  let after = index;
+  let current: ParagraphView | undefined;
+  if (primary !== undefined) {
+    const node = visible.find(({ id }) => id === primary.id);
+    if (node?.kind !== "paragraph") {
+      throw new Error("The saved paragraph was not found");
     }
-    return { first: existing, removed: undefined, texts: parts };
+    current = paragraphView(node, section, citations);
+    before = visible.indexOf(node);
+    after = before + 1;
   }
-  const first = previousInSection(visible, existing);
-  if (first === undefined || existing.removal !== null) {
-    return "unavailable";
-  }
-  const joined = PARAGRAPH_TEXT.safeParse(
-    [first.content, ...parts.slice(0, 1)].join(" "),
-  ).data;
-  if (joined === undefined) {
-    return "invalid";
-  }
-  return { first, removed: existing, texts: [joined, ...parts.slice(1)] };
+  const previous = visible
+    .slice(0, before)
+    .findLast(({ kind }) => kind === "paragraph");
+  const next = visible.slice(after).find(({ kind }) => kind === "paragraph");
+  return { kind: "saved", current, previous: previous?.id, next: next?.id };
 }
 
 function saveWithin(
@@ -154,19 +130,20 @@ function saveWithin(
   const visible = activeOutline(rows);
   const place = paragraphPlace(rows, visible, change);
   if (place === undefined) {
-    return { result: { kind: "unavailable" } };
+    return { result: { kind: "missing" } };
   }
   const { parentId, index, existing } = place;
   const byId = new Map(visible.map((node) => [node.id, node]));
   const section = sectionName(byId, parentId);
-  if (
-    existing !== undefined &&
-    change.id !== undefined &&
-    existing.version !== change.version
-  ) {
+  if (existing !== undefined && place.isStale === true) {
     return { result: paragraphConflict(essay, existing, section) };
   }
-  const edit = paragraphEdit(visible, existing, parts, change.join === true);
+  const edit = paragraphEdit(
+    visible,
+    existing,
+    withoutLostMarkers(essay, parts, change.citations),
+    "join" in change && change.join === true,
+  );
   if (typeof edit === "string") {
     return { result: { kind: edit } };
   }
@@ -187,70 +164,27 @@ function saveWithin(
     return { result: { kind: "reference-unavailable" } };
   }
 
-  const words: WordChange[] = [];
-  const changed: StoredNode[] = [];
-  if (removed?.removal === null) {
-    changed.push(revised(write, removed, { removal: crypto.randomUUID() }));
-    words.push({
-      nodeId: removed.id,
-      wordsBefore: wordCount(removed.content),
-      wordsAfter: 0,
-    });
-  }
-  const [primary, ...others] = arranged.drafts;
-  const added = first === undefined ? [...arranged.drafts] : others;
-  // A split or join is one save. Its rows share the receipt time, and the
-  // edited paragraph comes last so Write can resume there.
-  words.push(
-    ...others.map(({ id, content }) => ({
-      nodeId: id,
-      wordsBefore: 0,
-      wordsAfter: wordCount(content),
-    })),
-  );
-  if (primary !== undefined) {
-    const { id, content } = primary;
-    let wordsBefore = 0;
-    if (first !== undefined) {
-      changed.push(revised(write, first, { removal: null, content }));
-      if (first.removal === null) {
-        wordsBefore = wordCount(first.content);
-      }
-    }
-    words.push({ nodeId: id, wordsBefore, wordsAfter: wordCount(content) });
-  }
+  const { nodes, words } = editChanges(write, edit, arranged.drafts);
   const saved = nodeWrites(write, rows, {
     added: {
       parentId,
-      after: first?.id ?? change.after,
-      nodes: added.map((draft) => ({ kind: "paragraph", ...draft })),
+      after: first?.id ?? place.after,
+      nodes: arranged.drafts
+        .filter(({ id }) => id !== first?.id)
+        .map((draft) => ({ kind: "paragraph", ...draft })),
     },
-    changed,
+    changed: nodes,
   });
-  const save = {
-    updates: saved.updates,
-    queries: [
-      ...saved.queries,
-      ...citationWrites(write.tx, arranged.changed),
-      ...wordWrites(write, "save", words),
-    ],
-  };
-
-  const active = activeOutline(saved.rows);
-  if (primary === undefined) {
-    return { result: editorPosition(active, index, undefined), save };
-  }
-  const current = active.find(({ id }) => id === primary.id);
-  if (current?.kind !== "paragraph") {
-    throw new Error("The saved paragraph was not found");
-  }
   return {
-    result: editorPosition(
-      active,
-      active.indexOf(current),
-      paragraphView(current, section, arranged.citations),
-    ),
-    save,
+    result: savedAnswer(saved.rows, { index, section }, arranged),
+    save: {
+      updates: saved.updates,
+      queries: [
+        ...saved.queries,
+        ...citationWrites(write.tx, arranged.changed),
+        ...wordWrites(write, "save", words),
+      ],
+    },
   };
 }
 
@@ -269,12 +203,12 @@ async function saveParagraph(
     { user, address, at },
     (write, essay) => saveWithin(write, essay, change, parts),
     {
-      paragraph: change.id,
+      paragraph: "id" in change ? change.id : undefined,
       citations: citationIds(change.text),
       references: (change.citations ?? []).flatMap(
         ({ referenceId }) => referenceId ?? [],
       ),
-      join: change.join === true,
+      join: "join" in change && change.join === true,
     },
   );
 }

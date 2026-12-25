@@ -29,7 +29,7 @@ type SealedConnection = Row<typeof SEALED_CONNECTION_FIELDS>;
 type OpenConnection = ZoteroConnection & ZoteroKey;
 
 // The connection with its key open. Undefined, and logged, when this
-// deployment can't open the key, as after SESSION_SECRET changed: the
+// deployment can't open the key, as after its secret changed: the
 // connection is no use until the user connects again.
 function openConnection(
   owner: UserId,

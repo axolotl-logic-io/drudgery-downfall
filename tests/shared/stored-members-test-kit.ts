@@ -1,5 +1,5 @@
 // Multi-user grimoires made through the membership writes, as on the Members
-// tab and in invitations on Grimoires, for the server and Playwright tests.
+// page and in invitations on Grimoires, for the server and Playwright tests.
 
 import { testData } from "#tests/shared/test-database/data-test-kit.ts";
 import {
@@ -40,22 +40,6 @@ async function accountOf(email: string): Promise<User> {
   return user;
 }
 
-// Makes user an accepted member of the owner's grimoire, as inviting them and
-// their accepting from Grimoires does.
-async function addMember(
-  owner: User,
-  grimoireId: GrimoireId,
-  user: User,
-): Promise<void> {
-  const invited = await invite(owner, grimoireId, user.email);
-  if (invited.kind !== "invited") {
-    throw new Error(`Inviting a member answered ${invited.kind}`);
-  }
-  if ((await answerInvitation(user.id, grimoireId, "accept")) !== "accepted") {
-    throw new Error("The member's invitation wasn't accepted");
-  }
-}
-
 // Leaves user with a pending invitation to the owner's grimoire.
 async function addInvitee(
   owner: User,
@@ -65,6 +49,19 @@ async function addInvitee(
   const invited = await invite(owner, grimoireId, user.email);
   if (invited.kind !== "invited") {
     throw new Error(`Inviting answered ${invited.kind}`);
+  }
+}
+
+// Makes user an accepted member of the owner's grimoire, as inviting them and
+// their accepting from Grimoires does.
+async function addMember(
+  owner: User,
+  grimoireId: GrimoireId,
+  user: User,
+): Promise<void> {
+  await addInvitee(owner, grimoireId, user);
+  if ((await answerInvitation(user.id, grimoireId, "accept")) !== "accepted") {
+    throw new Error("The member's invitation wasn't accepted");
   }
 }
 
@@ -80,7 +77,7 @@ async function addRemovedMember(
     grimoireId,
     person: user.id,
   });
-  if (outcome !== "removed") {
+  if (outcome !== "member") {
     throw new Error("The member wasn't removed");
   }
 }

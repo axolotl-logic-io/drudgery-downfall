@@ -3,40 +3,48 @@
 
 import { describe, expect, test } from "vitest";
 import { readStreakGrimoires } from "#tests/runners/vitest/server/shared/home-reads-test-kit.ts";
+import {
+  addedAt,
+  NOW,
+} from "#tests/runners/vitest/server/shared/morning-test-kit.ts";
 import { doesWriteExpireRead } from "#tests/runners/vitest/server/shared/read-cache-test-kit.ts";
 import {
   checkOffAt,
   taskIdentity,
 } from "#tests/runners/vitest/server/shared/stored-check-off-test-kit.ts";
 import {
-  addedAt,
   historyOf,
-  KIRITIMATI,
-  KIRITIMATI_MIDNIGHT,
   morningTasks,
-  NEW_YORK,
-  NEW_YORK_MONDAY,
-  NOW,
   recurringTasksOf,
   STREAKS_ADDED,
   streakAt,
   TOKYO,
   TOKYO_MIDNIGHT,
 } from "#tests/runners/vitest/server/shared/streak-test-kit.ts";
-import { matching } from "#tests/runners/vitest/shared/matchers.mts";
 import { addMember } from "#tests/shared/stored-members-test-kit.ts";
 import { testData } from "#tests/shared/test-database/data-test-kit.ts";
 import { testUser } from "#tests/shared/test-database/user-test-kit.ts";
 import { MS_PER_DAY } from "@/constants/shared/time.ts";
 import { saveTimeZone } from "@/server/features/accounts/user-writes.ts";
 
+// Kiritimati is 14 hours ahead of UTC, so the midnight that starts its 11
+// March is 10:00 UTC on the 10th.
+const KIRITIMATI = "Pacific/Kiritimati";
+const KIRITIMATI_MIDNIGHT = new Date("2026-03-10T10:00:00Z");
+// New York moves its clocks from 02:00 EST to 03:00 EDT on Sunday 8 March
+// 2026, so that day lasts 23 hours, and the midnight that ends it is 04:00
+// UTC on the 9th, not 05:00 as the midnight that started it was.
+const NEW_YORK = "America/New_York";
+const NEW_YORK_MONDAY = new Date("2026-03-09T04:00:00Z");
+
 describe("a grimoire's streak history", () => {
   test("the history gives each task's check-off dates, and today, in the owner's time zone", async () => {
     const { owner, grimoire, stretch } = await morningTasks();
-    await addedAt(grimoire, STREAKS_ADDED);
+    const yesterday = new Date(NOW.getTime() - MS_PER_DAY);
+    await addedAt(grimoire, STREAKS_ADDED, yesterday);
     const task = { id: stretch.id, number: stretch.taskNumber ?? 0 };
     await checkOffAt(owner, grimoire, task, {
-      at: new Date(NOW.getTime() - MS_PER_DAY),
+      at: yesterday,
       timeZone: "UTC",
     });
     await checkOffAt(owner, grimoire, task, { at: NOW, timeZone: "UTC" });
@@ -44,7 +52,7 @@ describe("a grimoire's streak history", () => {
     await expect(historyOf(owner, grimoire, NOW)).resolves.toStrictEqual({
       today: "2026-03-10",
       timeZone: "UTC",
-      checkOffs: matching.arrayContaining([
+      checkOffs: expect.arrayContaining([
         { number: stretch.taskNumber, dates: ["2026-03-09", "2026-03-10"] },
       ]),
     });
@@ -56,6 +64,7 @@ describe("a grimoire's streak history", () => {
           cadence: "daily",
           done: true,
           createdAt: STREAKS_ADDED,
+          recurringSince: yesterday,
         },
       ],
     );
@@ -195,8 +204,8 @@ describe("the streaks Home reads", () => {
     ]);
     expect(read).toStrictEqual({
       grimoire: { id: grimoire.id, name: "Morning" },
-      history: matching.objectContaining({ timeZone: "UTC" }),
-      tasks: [matching.objectContaining({ number: stretch.taskNumber })],
+      history: expect.objectContaining({ timeZone: "UTC" }),
+      tasks: [expect.objectContaining({ number: stretch.taskNumber })],
     });
     await expect(readStreakGrimoires(stranger.id, now)).resolves.toStrictEqual(
       [],

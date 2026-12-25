@@ -1,12 +1,6 @@
 "use client";
 
-import {
-  type JSX,
-  type MouseEvent,
-  useCallback,
-  useRef,
-  useState,
-} from "react";
+import { type JSX, useRef, useState } from "react";
 import { saveEssayNoteAction } from "@/actions/features/essays/essay-actions.ts";
 import { reportAsyncEventFailure } from "@/components/base/async-event.ts";
 import { Button } from "@/components/base/button.tsx";
@@ -18,11 +12,11 @@ import {
   NoteEntry,
   NoteList,
 } from "@/components/features/notes/note-list.tsx";
-import { NOTE_MAX } from "@/constants/features/notes/notes.ts";
 import { ESSAY_COPY } from "@/copy/features/essays/essay.ts";
 import type { EssayAddress } from "@/domain/features/essays/essay-address.ts";
 import type {
   EssayNote,
+  NoteAnswer,
   RemovedNote,
 } from "@/domain/features/essays/essay-note.ts";
 import type { ActionResult } from "@/domain/shared/action-result.ts";
@@ -35,6 +29,59 @@ const COPY: typeof ESSAY_COPY.notes = ESSAY_COPY.notes;
 
 // Add a note's place among the notes' ids.
 const ADD = "add";
+
+// A note with Edit and Remove. Edit takes the focus by the note's id.
+function EssayNoteRow({
+  note,
+  busy,
+  onEdit,
+  onRemove,
+}: {
+  readonly note: EssayNote;
+  readonly busy: boolean;
+  readonly onEdit: (note: EssayNote) => void;
+  readonly onRemove: (note: EssayNote) => void;
+}): JSX.Element {
+  function edit(): void {
+    onEdit(note);
+  }
+  function remove(): void {
+    onRemove(note);
+  }
+  const excerpt = noteExcerpt(note.text);
+  return (
+    <NoteEntry>
+      <NoteBody
+        text={note.text}
+        metadata={
+          <>
+            <LocalTime dateTime={note.createdAt} detail="day" />
+            <Button
+              variant="link"
+              size="sm"
+              onClick={edit}
+              aria-label={COPY.editNote(excerpt)}
+              data-note={note.id}
+              disabled={busy}
+            >
+              {COPY.edit}
+            </Button>
+            <Button
+              variant="link"
+              tone="danger"
+              size="sm"
+              onClick={remove}
+              aria-label={COPY.removeNote(excerpt)}
+              disabled={busy}
+            >
+              {COPY.remove}
+            </Button>
+          </>
+        }
+      />
+    </NoteEntry>
+  );
+}
 
 // The Notes tab of an essay's grimoire panel: the essay's notes, newest
 // first, with Add a note, Edit and Remove. A removal offers Undo.
@@ -49,12 +96,9 @@ function EssayNotes({
     undefined,
   );
   const show = useNotification();
-  const report = useCallback(
-    (problem: string | undefined): void => {
-      show(problem, { error: true });
-    },
-    [show],
-  );
+  function report(problem: string | undefined): void {
+    show(problem, { error: true });
+  }
   const { busy: removing, request } = useRequest(COPY.removeFailed, report);
   const { request: requestUndo } = useRequest(COPY.restoreFailed, report);
   const rootRef = useRef<HTMLDivElement>(null);
@@ -73,26 +117,25 @@ function EssayNotes({
     setEditor("new");
   }
   function stop(): void {
-    refocus(ADD);
+    refocus(editor === undefined || editor === "new" ? ADD : editor.id);
     setEditor(undefined);
   }
-  async function save(text: string): Promise<ActionResult> {
+  // newer is the text that the editor showed after another member's change.
+  async function save(text: string, newer?: string): Promise<NoteAnswer> {
     let id: string | undefined;
+    let opened: string | undefined;
     let message: string = COPY.added;
     if (editor !== undefined && editor !== "new") {
       ({ id } = editor);
+      opened = newer ?? editor.text;
       message = COPY.saved;
     }
     show(undefined);
-    const result = await saveEssayNoteAction({ ...address, id, text });
+    const result = await saveEssayNoteAction({ ...address, id, opened, text });
     if (result.kind === "saved") {
       show(message);
     }
     return result;
-  }
-  function edit(event: MouseEvent<HTMLButtonElement>): void {
-    const { note } = event.currentTarget.dataset;
-    setEditor(notes.find(({ id }) => id === note));
   }
   async function restoreNote(undo: RemovedNote): Promise<ActionResult> {
     const result = await saveEssayNoteAction({ ...address, undo });
@@ -101,9 +144,9 @@ function EssayNotes({
     }
     return result;
   }
-  function remove(event: MouseEvent<HTMLButtonElement>): void {
-    const { note: id } = event.currentTarget.dataset;
-    const at = notes.findIndex((note) => note.id === id);
+  function remove(note: EssayNote): void {
+    const { id } = note;
+    const at = notes.indexOf(note);
     refocus(id);
     reportAsyncEventFailure(
       request(async () => {
@@ -131,54 +174,20 @@ function EssayNotes({
     );
   }
   function form(initial: string): JSX.Element {
-    return (
-      <NoteEditor
-        initial={initial}
-        label={COPY.field}
-        onSave={save}
-        onClose={stop}
-        copy={COPY}
-        maxLength={NOTE_MAX}
-      />
-    );
+    return <NoteEditor initial={initial} onSave={save} onClose={stop} />;
   }
   function row(note: EssayNote): JSX.Element {
     if (editor !== undefined && editor !== "new" && editor.id === note.id) {
       return <NoteEntry key={note.id}>{form(note.text)}</NoteEntry>;
     }
-    const excerpt = noteExcerpt(note.text);
     return (
-      <NoteEntry key={note.id}>
-        <NoteBody
-          text={note.text}
-          metadata={
-            <>
-              <LocalTime dateTime={note.createdAt} detail="day" />
-              <Button
-                variant="link"
-                size="sm"
-                onClick={edit}
-                aria-label={COPY.editNote(excerpt)}
-                data-note={note.id}
-                disabled={busy}
-              >
-                {COPY.edit}
-              </Button>
-              <Button
-                variant="link"
-                tone="danger"
-                size="sm"
-                onClick={remove}
-                aria-label={COPY.removeNote(excerpt)}
-                data-note={note.id}
-                disabled={busy}
-              >
-                {COPY.remove}
-              </Button>
-            </>
-          }
-        />
-      </NoteEntry>
+      <EssayNoteRow
+        key={note.id}
+        note={note}
+        busy={busy}
+        onEdit={setEditor}
+        onRemove={remove}
+      />
     );
   }
   const top =

@@ -1,6 +1,6 @@
-import type { StoryContext } from "@storybook/nextjs-vite";
 import { mocked } from "storybook/test";
 import preview from "#.storybook/preview.tsx";
+import type { PlayContext } from "#storybook/shared/play-open.ts";
 import { setNameAction } from "@/actions/features/accounts/settings-actions.ts";
 import { NameForm } from "@/components/features/accounts/name-form.tsx";
 import { ACCOUNT_COPY } from "@/copy/features/accounts/account.ts";
@@ -28,10 +28,7 @@ export const Failed = meta.story({
   beforeEach: (): void => {
     mocked(setNameAction).mockRejectedValueOnce(new Error("No answer"));
   },
-  play: async ({
-    canvas,
-    userEvent,
-  }: Pick<StoryContext, "canvas" | "userEvent">): Promise<void> => {
+  play: async ({ canvas, userEvent }: PlayContext): Promise<void> => {
     await userEvent.type(
       canvas.getByRole("textbox", { name: ACCOUNT_COPY.nameLabel }),
       "Maren Ashford",

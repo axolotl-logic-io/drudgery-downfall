@@ -37,7 +37,7 @@ jobs:
       PRODUCTION_HOST: drudgery.fun
     steps:
       # Pin the build and report to the push that started this release.
-      # Checkout took at most 4 seconds in the seven recent successful runs.
+      # The limit stops a stalled checkout.
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
         timeout-minutes: 2
         with:
@@ -46,16 +46,16 @@ jobs:
           # The release checks that the candidate includes the live commit.
           fetch-depth: 0
 
-      # Cached setup took at most 4 seconds. Allow a cold tool download.
+      # Allow a cold tool download.
       - uses: jdx/mise-action@3277a0f272901982804abc53abd93520db809be4 # v5.4.0
         timeout-minutes: 5
         env:
           MISE_GITHUB_TOKEN: ${{ github.token }}
 
       # Installs the Vercel CLI and the migrator that package.json pins. This
-      # job holds production secrets, so it doesn't restore a shared npm cache.
-      # The recent installs took at most 24 seconds. Allow a cold npm cache.
-      - run: npm ci --no-audit --no-fund
+      # job holds production secrets, so it runs no package's install script and
+      # doesn't restore a shared npm cache. Allow a cold npm cache.
+      - run: npm ci --ignore-scripts --no-audit --no-fund
         timeout-minutes: 5
 
       # 1. Build on Vercel with the production environment variables, without
@@ -88,7 +88,6 @@ jobs:
         timeout-minutes: 5
         env:
           DATABASE_URL: ${{ secrets.PRODUCTION_DATABASE_URL }}
-          PRODUCTION_DATABASE_ISOLATED: ${{ vars.PRODUCTION_DATABASE_ISOLATED }}
         run: mise run release:migrate
 
       - name: Go live
@@ -110,7 +109,7 @@ jobs:
 
       # Open an issue for this commit, or comment on the one already open.
       - name: Report the failure
-        # Recent reports took at most 7 seconds. Also report a cancelled release.
+        # Also report a cancelled release.
         if: failure() || cancelled()
         timeout-minutes: 3
         env:

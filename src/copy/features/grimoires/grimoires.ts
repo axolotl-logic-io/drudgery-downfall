@@ -26,11 +26,11 @@ const GRIMOIRES_COPY = {
 const GRIMOIRE_COPY = {
   settings: "Grimoire settings",
   closeSettings: "Close grimoire settings",
-  titleLabel: "Grimoire name",
-  saveTitle: "Save name",
-  cancelTitle: "Cancel",
+  nameLabel: "Grimoire name",
+  saveName: "Save name",
+  cancelName: "Cancel",
   unavailable: "This grimoire is no longer available.",
-  titleSaved: "Grimoire name saved.",
+  nameSaved: "Grimoire name saved.",
 } as const;
 
 // Starting a new grimoire (src/components/features/grimoires/new-grimoire.tsx).

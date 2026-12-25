@@ -6,7 +6,7 @@
 # Every merge into main releases, and the release applies main's migrations to
 # production. Drizzle stores each applied file's hash and timestamp, so editing,
 # deleting or renaming an applied .sql file, or changing its journal entry,
-# makes the release refuse to migrate (#1660). New migrations are fine.
+# makes the release refuse to migrate. New migrations are fine.
 #
 # The lint workflow runs this on pull requests. A pull request that must
 # rewrite an applied migration, such as one restoring what production ran,

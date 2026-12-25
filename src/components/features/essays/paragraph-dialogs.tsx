@@ -18,7 +18,7 @@ function ParagraphLeaveDialog({
 }: {
   readonly busy: boolean;
   readonly onClose: () => void;
-  readonly finalFocus: () => boolean;
+  readonly finalFocus: () => boolean | undefined;
   readonly onDiscard: () => void;
   readonly onSaveAndLeave: () => void;
 }): JSX.Element {
@@ -32,7 +32,6 @@ function ParagraphLeaveDialog({
       title={COPY.unsaved}
       closeLabel={COPY.close}
       closeDisabled={busy}
-      trigger={null}
       open={true}
       onOpenChange={onOpenChange}
       finalFocus={finalFocus}

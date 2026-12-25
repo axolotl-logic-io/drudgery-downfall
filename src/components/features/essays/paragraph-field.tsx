@@ -13,16 +13,26 @@ import {
   useRef,
 } from "react";
 import {
+  deleteRange,
+  dropRange,
   focusParagraph,
+  insertContent,
   paragraphCaret,
   plainProse,
   readProse,
+  selectedRange,
   setCaret,
 } from "@/components/features/essays/paragraph-dom.ts";
 import { ESSAY_COPY as COPY } from "@/copy/features/essays/essay.ts";
 import type { Citation } from "@/domain/features/essays/citation.ts";
-import { citationMarker } from "@/util/features/essays/citation-marker.ts";
-import { citationParts } from "@/util/features/essays/paragraph.ts";
+import {
+  CITATION_MARKER,
+  citationMarker,
+} from "@/util/features/essays/citation-marker.ts";
+import {
+  citationParts,
+  paragraphText,
+} from "@/util/features/essays/paragraph.ts";
 import { wordCount } from "@/util/features/essays/prose.ts";
 
 function paintChips(
@@ -59,44 +69,29 @@ function paintChips(
 const CITATION_CHIP =
   "inline-block min-h-citation max-w-full cursor-pointer wrap-anywhere rounded-control bg-primary/15 px-1.5 align-baseline font-semibold text-foreground data-[missing=true]:bg-field/70 data-[missing=true]:text-muted data-[selected=true]:outline-2 data-[selected=true]:outline-primary data-[selected=true]:outline-offset-1";
 
-function insertPlainText(
-  range: Range,
-  selection: Selection,
-  text: string,
-): void {
-  range.deleteContents();
-  range.insertNode(document.createTextNode(text));
-  range.collapse(false);
-  selection.removeAllRanges();
-  selection.addRange(range);
+// Prose as text and chips. paintChips gives the chips their labels.
+function proseContent(
+  prose: string,
+  citations: readonly Citation[],
+): DocumentFragment {
+  const content = document.createDocumentFragment();
+  for (const { text, marker } of citationParts(prose, citations)) {
+    if (marker === undefined) {
+      content.append(text);
+    } else {
+      const chip = document.createElement("button");
+      chip.type = "button";
+      chip.contentEditable = "false";
+      chip.className = CITATION_CHIP;
+      chip.setAttribute("data-marker", marker);
+      content.append(chip);
+    }
+  }
+  return content;
 }
 
-function dropRange(field: HTMLDivElement, x: number, y: number): Range {
-  const documentWithCaret: Partial<Pick<Document, "caretPositionFromPoint">> =
-    document;
-  const point = documentWithCaret.caretPositionFromPoint?.(x, y);
-  const range = document.createRange();
-  if (
-    point === undefined ||
-    point === null ||
-    !field.contains(point.offsetNode)
-  ) {
-    range.selectNodeContents(field);
-    range.collapse(false);
-    return range;
-  }
-  const { offsetNode: node, offset } = point;
-  const element: Element | null =
-    node instanceof Element ? node : node.parentElement;
-  const chip = element?.closest("[data-marker]");
-  if (chip !== undefined && chip !== null && field.contains(chip)) {
-    range.setStartAfter(chip);
-  } else {
-    range.setStart(node, offset);
-  }
-  range.collapse(true);
-  return range;
-}
+// The clipboard type that keeps the citation markers of cut prose.
+const PROSE_TYPE = "application/x-paragraph-prose";
 
 function ParagraphField({
   draft,
@@ -121,6 +116,8 @@ function ParagraphField({
   const composingRef = useRef<boolean>(false);
   // Where the caret was when focus last left the text.
   const caretRef = useRef<number | undefined>(undefined);
+  // The text being dragged, while the drag started in this field.
+  const draggedRef = useRef<Range | undefined>(undefined);
   useLayoutEffect(() => {
     const field = fieldRef.current;
     if (field === null || composingRef.current) {
@@ -129,19 +126,7 @@ function ParagraphField({
     if (readProse(field) !== draft) {
       const wasFocused = document.activeElement === field;
       const offset = paragraphCaret(field);
-      const content = document.createDocumentFragment();
-      for (const { text, marker } of citationParts(draft, citations)) {
-        if (marker === undefined) {
-          content.append(text);
-        } else {
-          const chip = document.createElement("button");
-          chip.type = "button";
-          chip.contentEditable = "false";
-          chip.className = CITATION_CHIP;
-          chip.setAttribute("data-marker", marker);
-          content.append(chip);
-        }
-      }
+      const content = proseContent(draft, citations);
       if (draft.endsWith("\n")) {
         content.append(document.createElement("br"));
       }
@@ -183,38 +168,71 @@ function ParagraphField({
     composingRef.current = false;
     input(event);
   }
+  // Cut keeps a citation, so that Paste can put it back.
+  function cut(event: ClipboardEvent<HTMLDivElement>): void {
+    const range = selectedRange(event.currentTarget);
+    if (busy || range === undefined) {
+      return;
+    }
+    const text = readProse(range.cloneContents());
+    if (text.search(CITATION_MARKER) >= 0) {
+      event.preventDefault();
+      event.clipboardData.setData(
+        "text/plain",
+        paragraphText({ text, citations }),
+      );
+      event.clipboardData.setData(PROSE_TYPE, text);
+      deleteRange(range);
+    }
+  }
+  // The prose of an earlier cut, unless one of its citations is unknown here or
+  // is back in the text.
+  function cutProse(data: DataTransfer): string | undefined {
+    const prose = data.getData(PROSE_TYPE);
+    const known = new Set(citations.map(({ id }) => citationMarker(id)));
+    const markers = prose.match(CITATION_MARKER) ?? [];
+    return prose !== "" &&
+      markers.every((marker) => known.has(marker) && !draft.includes(marker))
+      ? prose
+      : undefined;
+  }
   function paste(event: ClipboardEvent<HTMLDivElement>): void {
     event.preventDefault();
-    const selection = globalThis.getSelection();
-    if (busy || selection === null || selection.rangeCount === 0) {
+    const range = selectedRange(event.currentTarget);
+    if (busy || range === undefined) {
       return;
     }
-    // Paste plain text at the selection. Strip marker delimiters from
-    // external text.
-    const { currentTarget } = event;
-    const range = selection.getRangeAt(0);
-    if (!currentTarget.contains(range.commonAncestorContainer)) {
-      return;
-    }
-    insertPlainText(
-      range,
-      selection,
-      plainProse(event.clipboardData.getData("text/plain")),
-    );
-    onText(readProse(currentTarget));
+    // Paste plain text at the selection, or an earlier cut with its citations.
+    // Strip marker delimiters from external text.
+    const prose =
+      cutProse(event.clipboardData) ??
+      plainProse(event.clipboardData.getData("text/plain"));
+    insertContent(range, proseContent(prose, citations));
+  }
+  function startDrag(event: DragEvent<HTMLDivElement>): void {
+    draggedRef.current = selectedRange(event.currentTarget);
+  }
+  function endDrag(): void {
+    draggedRef.current = undefined;
   }
   function drop(event: DragEvent<HTMLDivElement>): void {
     event.preventDefault();
-    const text = plainProse(event.dataTransfer.getData("text/plain"));
-    const selection = document.getSelection();
-    if (busy || text === "" || selection === null) {
+    let prose = plainProse(event.dataTransfer.getData("text/plain"));
+    if (busy || prose === "") {
       return;
     }
     const { currentTarget: field, clientX, clientY } = event;
     const range = dropRange(field, clientX, clientY);
+    const { current: dragged } = draggedRef;
     field.focus();
-    insertPlainText(range, selection, text);
-    onText(readProse(field));
+    if (dragged !== undefined && event.dataTransfer.dropEffect !== "copy") {
+      if (dragged.isPointInRange(range.startContainer, range.startOffset)) {
+        return;
+      }
+      prose = readProse(dragged.cloneContents());
+      deleteRange(dragged);
+    }
+    insertContent(range, proseContent(prose, citations));
   }
   function rememberCaret(event: SyntheticEvent<HTMLDivElement>): void {
     const offset = paragraphCaret(event.currentTarget);
@@ -259,7 +277,10 @@ function ParagraphField({
       onInput={input}
       onCompositionStart={startComposition}
       onCompositionEnd={endComposition}
+      onCut={cut}
       onPaste={paste}
+      onDragStart={startDrag}
+      onDragEnd={endDrag}
       onDrop={drop}
       onBlur={rememberCaret}
     />

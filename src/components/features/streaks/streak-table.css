@@ -3,5 +3,9 @@
   --grid-template-columns-streak: minmax(0, 1fr) repeat(7, 3.25rem)
     var(--target-size);
   --grid-template-columns-streak-compact: repeat(7, minmax(0, 1fr)) 3rem;
-  --color-period-current: color-mix(in oklab, var(--hud-gold) 16%, transparent);
+  --color-period-current: color-mix(
+    in oklab,
+    var(--header-gold) 16%,
+    transparent
+  );
 }

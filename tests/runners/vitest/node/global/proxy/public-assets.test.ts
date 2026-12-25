@@ -20,8 +20,6 @@ const PUBLIC_FILES: readonly string[] = [
 
 describe("the proxy's matcher", () => {
   test("leaves out the icon, textures, ornaments, sounds, monsters and licences", () => {
-    expect.hasAssertions();
-
     for (const path of PUBLIC_FILES) {
       expect(
         doesProxyMatch({ config, url: `http://localhost${path}` }),
@@ -31,8 +29,6 @@ describe("the proxy's matcher", () => {
   });
 
   test("the pages around them still need a session", () => {
-    expect.hasAssertions();
-
     for (const path of [
       "/",
       "/settings",

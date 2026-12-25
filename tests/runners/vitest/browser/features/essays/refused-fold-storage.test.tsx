@@ -11,11 +11,6 @@ import { named } from "#tests/shared/stable/named.ts";
 import { EssayPage } from "@/components/features/essays/essay-page.tsx";
 import type { OutlineNode } from "@/domain/features/essays/outline.ts";
 
-vi.mock(
-  import("next/navigation"),
-  () => import("#tests/runners/vitest/shared/router-test-kit.ts"),
-);
-
 const SECTION: OutlineNode = {
   id: sampleNodeId(),
   kind: "section",
@@ -37,7 +32,12 @@ describe("essay folds", () => {
           essayId: samplePassageId(),
         }}
         viewer={sampleUserId()}
-        outline={{ nodes: [SECTION], lastEdited: undefined, wordGoal: null }}
+        outline={{
+          nodes: [SECTION],
+          previews: {},
+          lastEdited: undefined,
+          wordGoal: null,
+        }}
       />,
     );
     const section = page.getByRole(...named("button", SECTION.name));

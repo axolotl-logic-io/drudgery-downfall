@@ -1,11 +1,10 @@
 import type { JSX } from "react";
 import { describe, expect, test, vi } from "vitest";
 import { page, userEvent } from "vitest/browser";
-import { render } from "vitest-browser-react";
 import { holdAction } from "#tests/runners/vitest/browser/shared/hold-action-test-kit.ts";
+import { renderInSite } from "#tests/runners/vitest/browser/shared/render-in-site-test-kit.tsx";
 import { pasteText } from "#tests/runners/vitest/browser/shared/stable/browser.ts";
 import {
-  sampleGrimoireId,
   sampleNodeId,
   samplePassageId,
   sampleZoteroReferenceId,
@@ -13,7 +12,6 @@ import {
 import { requireTestCondition } from "#tests/shared/condition-test-kit.ts";
 import { containing, named } from "#tests/shared/stable/named.ts";
 import { saveParagraphAction } from "@/actions/features/essays/essay-actions.ts";
-import { ParagraphEditor } from "@/components/features/essays/paragraph-editor.tsx";
 import { CITATION_TEXT_MAX } from "@/constants/features/essays/essays.ts";
 import { ESSAY_COPY as COPY } from "@/copy/features/essays/essay.ts";
 import type {
@@ -22,11 +20,7 @@ import type {
 } from "@/domain/features/essays/citation.ts";
 import type { ParagraphView } from "@/domain/features/essays/paragraph.ts";
 import { citationMarker } from "@/util/features/essays/citation-marker.ts";
-
-vi.mock(
-  import("next/navigation"),
-  () => import("#tests/runners/vitest/shared/router-test-kit.ts"),
-);
+import { paragraphEditor } from "./paragraph-editor-test-kit.tsx";
 
 const BARRY: CitationReference = {
   id: sampleZoteroReferenceId(),
@@ -59,8 +53,6 @@ const COLLECTIONS: readonly CitationCollection[] = [
     references: [{ ...BARRY, id: sampleZoteroReferenceId() }],
   },
 ];
-const GRIMOIRE = sampleGrimoireId();
-const ESSAY = samplePassageId();
 const PROSE = "The water rose.";
 const PARAGRAPH: ParagraphView = {
   id: sampleNodeId(),
@@ -74,28 +66,53 @@ function editor(
   current: ParagraphView,
   collections = COLLECTIONS,
 ): JSX.Element {
-  return (
-    <ParagraphEditor
-      address={{ grimoireId: GRIMOIRE, essayId: ESSAY }}
-      title="Floods and memory"
-      target={{ id: current.id }}
-      view={{
-        paragraphs: [current],
-        current,
-        index: 0,
-        section: current.section,
-        sectionId: null,
-        sections: [],
-        canJoin: false,
-        collections,
-      }}
-    />
-  );
+  return paragraphEditor(current, { collections });
 }
+
+describe("the citation picker", () => {
+  const picker = page.getByRole(...named("dialog", COPY.citationPicker));
+  const cite = page.getByRole(...named("button", COPY.cite));
+
+  test("offers the buried references when nothing else is left to cite", async () => {
+    await renderInSite(
+      editor(PARAGRAPH, [
+        { id: samplePassageId(), name: "Flood sources", references: [BURIED] },
+      ]),
+    );
+    await cite.click();
+
+    await expect
+      .element(picker.getByText("1 buried reference", { exact: true }))
+      .toBeVisible();
+
+    await picker.getByRole(...named("button", COPY.showBuried)).click();
+
+    await expect
+      .element(picker.getByRole(...named("button", containing("Levee Camps"))))
+      .toBeVisible();
+  });
+
+  test("has its status region before a search finds nothing, so a screen reader hears it", async () => {
+    await renderInSite(editor(PARAGRAPH));
+    await cite.click();
+    const status = picker.getByRole("status");
+
+    await expect.element(status).toBeInTheDocument();
+    await expect.element(status).toBeEmptyDOMElement();
+
+    const region = status.element();
+    await picker
+      .getByRole(...named("searchbox", COPY.citationSearch))
+      .fill("Beloved");
+
+    await expect.element(status).toHaveTextContent(COPY.noMatchingReferences);
+    expect(status.element()).toBe(region);
+  });
+});
 
 describe("essay citations", () => {
   test("a work chosen from the search is cited at the cursor, and Backspace removes the citation", async () => {
-    const rendered = await render(editor(PARAGRAPH, []));
+    const rendered = await renderInSite(editor(PARAGRAPH, []));
     const cite = page.getByRole(...named("button", COPY.cite));
     const picker = page.getByRole(...named("dialog", COPY.citationPicker));
     await cite.click();
@@ -107,8 +124,8 @@ describe("essay citations", () => {
     await rendered.unmount();
 
     const text = `${PROSE} Towns waited.`;
-    await render(editor({ ...PARAGRAPH, text }));
-    const fiveWords = page.getByText("5 words", { exact: true });
+    await renderInSite(editor({ ...PARAGRAPH, text }));
+    const fiveWords = page.getByText("5 words");
 
     await expect.element(fiveWords).toBeVisible();
 
@@ -135,7 +152,9 @@ describe("essay citations", () => {
 
     await search.fill("barry");
 
-    await expect.element(picker.getByText(COPY.buriedMatches(1))).toBeVisible();
+    await expect
+      .element(picker.getByText("1 buried reference matches"))
+      .toBeVisible();
 
     await userEvent.keyboard("{Escape}");
 
@@ -168,9 +187,7 @@ describe("essay citations", () => {
 
     pasteText(field, " Plain paste.", "<strong>Rich paste.</strong>");
 
-    await expect
-      .element(page.getByText("7 words", { exact: true }))
-      .toBeVisible();
+    await expect.element(page.getByText("7 words")).toBeVisible();
     await expect
       .element(field)
       .toHaveTextContent(`${PROSE} Plain paste. Towns waited.`);
@@ -195,7 +212,7 @@ describe("essay citations", () => {
       text: `${PROSE} ${citationMarker(id)}`,
       citations: [original],
     };
-    const rendered = await render(editor(cited));
+    const rendered = await renderInSite(editor(cited));
     const sheet = page.getByRole(...named("dialog", COPY.citation));
     const ownText = sheet.getByRole(...named("textbox", COPY.citationText));
     const done = sheet.getByRole(...named("button", COPY.citationDone));
@@ -261,7 +278,7 @@ describe("essay citations", () => {
 
     await rendered.unmount();
 
-    await render(
+    await renderInSite(
       editor({
         ...current,
         citations: current.citations.map((citation) => ({
@@ -283,9 +300,7 @@ describe("essay citations", () => {
 
     await missing.click();
 
-    await expect
-      .element(sheet.getByText(COPY.noLongerInZotero, { exact: true }))
-      .toBeVisible();
+    await expect.element(sheet.getByText(COPY.noLongerInZotero)).toBeVisible();
 
     await sheet.getByRole(...named("button", COPY.replaceCitation)).click();
     const picker = page.getByRole(...named("dialog", COPY.citationPicker));

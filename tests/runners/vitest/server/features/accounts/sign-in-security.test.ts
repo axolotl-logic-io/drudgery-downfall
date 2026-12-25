@@ -1,7 +1,6 @@
 // Who an emailed link signs in, and who it doesn't: expired, altered and
-// contested links, links opened as someone else, and links of deleted
-// accounts. The ordinary paths are in sign-in-links, sign-up-links and
-// invitation-links.
+// contested links, and links opened as someone else. The ordinary paths are in
+// sign-in-links, sign-up-links and invitation-links.
 
 import { eq } from "drizzle-orm";
 import { describe, expect, test } from "vitest";
@@ -33,20 +32,20 @@ import { signInLinkIdentifier } from "@/server/features/accounts/better-auth.ts"
 import { currentUser } from "@/server/features/accounts/current-user.ts";
 import { SESSION_COOKIE_NAME } from "@/server/features/accounts/session-cookie.ts";
 import { requestSignInLink } from "@/server/features/accounts/sign-in-links.ts";
+import { checkUserName } from "@/server/features/accounts/user-name.ts";
 import { getGrimoire } from "@/server/features/grimoires/grimoire-reads.ts";
-import { hexSha256 } from "@/server/shared/crypto/hexadecimal.ts";
+import { hexSha256 } from "@/server/shared/crypto.ts";
 import { getDb } from "@/server/shared/db/client.ts";
 import {
   grimoireInvitations,
   grimoireMembers,
 } from "@/server/shared/db/tables/grimoire-members.ts";
 import { sessions, verifications } from "@/server/shared/db/tables/sessions.ts";
-import { users } from "@/server/shared/db/tables/users.ts";
 
 // What altering a token changes its start to.
 const ALTERED = "AAAAAAAA";
 const LONG_AGO = new Date(0);
-const DETAILS = { name: "Mabel", timeZone: "UTC" };
+const DETAILS = { name: checkUserName("Mabel"), timeZone: "UTC" };
 
 // Continues from a link that no longer works, which signs no one in.
 async function expectRefused(token: string): Promise<void> {
@@ -63,17 +62,12 @@ function sessionsOf(user: User): Promise<{ readonly id: string }[]> {
     .where(eq(sessions.userId, user.id));
 }
 
-// A sign-in link for an address that has no account.
-async function newAddressToken(email: string): Promise<string> {
-  return await emailedLoginToken({ ...(await testUser()), email });
-}
-
 // The sign-in link's token, once its link has expired.
 async function expired(token: string): Promise<string> {
   await getDb()
     .update(verifications)
     .set({ expiresAt: LONG_AGO })
-    .where(eq(verifications.identifier, await signInLinkIdentifier(token)));
+    .where(eq(verifications.identifier, signInLinkIdentifier(token)));
   return token;
 }
 
@@ -104,8 +98,8 @@ describe("a sign-in link", () => {
   test("that has expired signs no one in and makes no account", async () => {
     const user = await testUser();
     const address = testAddress();
-    await expectRefused(await expired(await emailedLoginToken(user)));
-    await expectRefused(await expired(await newAddressToken(address)));
+    await expectRefused(await expired(await emailedLoginToken(user.email)));
+    await expectRefused(await expired(await emailedLoginToken(address)));
 
     await expect(currentUser()).resolves.toBeUndefined();
     await expect(sessionsOf(user)).resolves.toStrictEqual([]);
@@ -114,7 +108,7 @@ describe("a sign-in link", () => {
 
   test("with an altered token signs no one in and leaves the real link working", async () => {
     const user = await testUser();
-    const token = await emailedLoginToken(user);
+    const token = await emailedLoginToken(user.email);
     await expectRefused(`${ALTERED}${token.slice(ALTERED.length)}`);
     await expectRefused(`${token}A`);
     await expectRefused(token.slice(1));
@@ -135,7 +129,7 @@ describe("a sign-in link", () => {
     requireTestCondition(otherSession !== undefined, "No session was started");
     await expectRedirect(
       async () =>
-        continueSignInAction(continueForm(await emailedLoginToken(user))),
+        continueSignInAction(continueForm(await emailedLoginToken(user.email))),
       HOME_PATH,
     );
 
@@ -146,40 +140,11 @@ describe("a sign-in link", () => {
     await expect(currentUser()).resolves.toStrictEqual(other);
   });
 
-  test("for a deleted account signs up a new one, once named", async () => {
-    const user = await testUser();
-    const address = testAddress();
-    await getDb()
-      .update(users)
-      .set({ email: address })
-      .where(eq(users.id, user.id));
-    const token = await emailedLoginToken({ ...user, email: address });
-    await getDb().delete(users).where(eq(users.id, user.id));
-
-    await expect(
-      continueSignInAction(continueForm(token)),
-    ).resolves.toMatchObject({ kind: "invalid" });
-    await expect(findUserByEmail(address)).resolves.toBeUndefined();
-
-    await expectRedirect(
-      () => continueSignInAction(continueForm(token, "Mabel")),
-      HOME_PATH,
-    );
-    const made = await currentUser();
-
-    expect(made).toMatchObject({
-      email: address,
-      name: "Mabel",
-      accountState: "signed_up",
-    });
-    expect(made?.id).not.toBe(user.id);
-  });
-
   test("used twice at once signs an existing account in once", async () => {
     const user = await testUser();
 
     await expect(
-      continueTwice(await emailedLoginToken(user)),
+      continueTwice(await emailedLoginToken(user.email)),
     ).resolves.toStrictEqual(["authenticated", "invalid"]);
     await expect(sessionsOf(user)).resolves.toHaveLength(1);
   });
@@ -193,7 +158,7 @@ describe("an invitation's link", () => {
     await getDb()
       .update(grimoireInvitations)
       .set({ linkExpiresAt: LONG_AGO })
-      .where(eq(grimoireInvitations.tokenHash, await hexSha256(token)));
+      .where(eq(grimoireInvitations.tokenHash, hexSha256(token)));
 
     await expectRefused(token);
 
@@ -205,18 +170,6 @@ describe("an invitation's link", () => {
         .from(grimoireInvitations)
         .where(eq(grimoireInvitations.inviteeId, user.id)),
     ).resolves.toStrictEqual([{ grimoireId: first.id }]);
-  });
-
-  test("of a deleted account makes no new one", async () => {
-    const { owner, first } = await ownerWithTwoGrimoires();
-    const email = testAddress();
-    const token = await emailedInvitationToken(owner, first.id, email);
-    await getDb().delete(users).where(eq(users.email, email));
-
-    await expectRefused(token);
-
-    await expect(findUserByEmail(email)).resolves.toBeUndefined();
-    await expect(currentUser()).resolves.toBeUndefined();
   });
 
   test("used twice at once joins and signs in once", async () => {
@@ -244,7 +197,11 @@ describe("an invitation's link", () => {
     const invited = await findUserByEmail(email);
 
     await expect(
-      authenticateEmailedLink(token, { ...DETAILS, name: "{no}" }, new Date()),
+      authenticateEmailedLink(
+        token,
+        { ...DETAILS, name: checkUserName("two\nlines") },
+        new Date(),
+      ),
     ).resolves.toStrictEqual({ kind: "needs-name" });
     await expect(findUserByEmail(email)).resolves.toStrictEqual(invited);
     await expect(currentUser()).resolves.toBeUndefined();

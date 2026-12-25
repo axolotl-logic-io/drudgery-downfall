@@ -6,6 +6,7 @@ import { Icon } from "@/components/base/icon.tsx";
 import { Tab, TabList } from "@/components/base/tabs.tsx";
 import { GRIMOIRE_PANEL_COPY } from "@/copy/features/grimoires/grimoire-panel.ts";
 import {
+  GRIMOIRE_PANEL_TAB,
   type GrimoirePanelTab,
   selectGrimoirePanelTab,
   useGrimoirePanelTab,
@@ -17,14 +18,6 @@ const TAB_ICONS = {
   timer: "hourglass",
 } as const;
 
-const PANEL_TABS: readonly GrimoirePanelTab[] = ["essay", "notes", "timer"];
-
-function chooseGrimoirePanelTab(value: unknown): void {
-  if (value === "essay" || value === "notes" || value === "timer") {
-    selectGrimoirePanelTab(value);
-  }
-}
-
 function GrimoirePanelTabs({
   pages,
 }: {
@@ -35,17 +28,17 @@ function GrimoirePanelTabs({
     <Tabs.Root
       className="@container mx-0 mt-4 -mb-3 flex min-w-0 flex-1 flex-col"
       value={selected}
-      onValueChange={chooseGrimoirePanelTab}
+      onValueChange={selectGrimoirePanelTab}
     >
       <TabList aria-label={GRIMOIRE_PANEL_COPY.tabs} variant="folder">
-        {PANEL_TABS.map((tab) => (
+        {GRIMOIRE_PANEL_TAB.options.map((tab) => (
           <Tab variant="folder" value={tab} key={tab}>
             <Icon name={TAB_ICONS[tab]} />
             {GRIMOIRE_PANEL_COPY.tabNames[tab]}
           </Tab>
         ))}
       </TabList>
-      {PANEL_TABS.map((tab) => (
+      {GRIMOIRE_PANEL_TAB.options.map((tab) => (
         <Tabs.Panel
           className="min-w-0 flex-1 bg-field px-header-gutter pt-3 pb-6"
           keepMounted={true}

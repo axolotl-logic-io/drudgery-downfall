@@ -1,7 +1,9 @@
 import { PASSAGES_COPY } from "@/copy/features/passages/passages.ts";
-import { ZOTERO_COPY } from "@/copy/features/zotero/zotero.ts";
 import { formatCount } from "@/copy/shared/count.ts";
-import type { PassageKind } from "@/domain/features/passages/passage.ts";
+import type {
+  Passage,
+  PassageKind,
+} from "@/domain/features/passages/passage.ts";
 
 // Under each kind's name in the New passage dialog.
 const NEW_PASSAGE_HINTS: Readonly<Record<PassageKind, string>> = {
@@ -44,9 +46,6 @@ const GRIMOIRE_OVERVIEW_COPY = {
   // The table of every passage in the grimoire, under the pinned passages.
   allPassages: {
     title: ALL_PASSAGES,
-    pinned: "Pinned",
-    kind: PASSAGES_COPY.fields.kind,
-    name: "Name",
     // Under the table: the button that opens the New passage dialog, and what
     // it says once a passage is created.
     newPassage: NEW_PASSAGE,
@@ -56,10 +55,11 @@ const GRIMOIRE_OVERVIEW_COPY = {
   },
   // A pinned passage's button that opens its Add dialog, and the dialog's
   // title, named for its passage.
-  addTo: (passage: string): string => `${PASSAGES_COPY.addTask} to ${passage}`,
-  // The dialog a pinned passage's Add opens, which adds one task.
+  addTo: ({ name, type }: Pick<Passage, "name" | "type">): string =>
+    `${PASSAGES_COPY.wordsOf(type).addTask} to ${name}`,
+  // The dialog a pinned passage's Add opens, which adds one task
+  // or tally.
   adder: {
-    text: PASSAGES_COPY.task,
     add: "Add",
     adding: "Adding…",
     // Why the text is refused: the passage has a task with that text.
@@ -93,22 +93,17 @@ const GRIMOIRE_OVERVIEW_COPY = {
     cancel: "Cancel",
     loadingZotero: "Opening Zotero setup…",
   },
-  // The panel beside the grimoire with its Timer and Essay tools.
   panel: {
     label: "Grimoire panel",
     expand: "Open grimoire panel",
     collapse: "Close grimoire panel",
   },
   // A passage's size beside its name: a task passage counts its open tasks.
-  // A Zotero List passage counts its references.
   passageSize: (kind: PassageKind, count: number): string => {
     if (kind === "task") {
       return `${formatCount(count)} open`;
     }
-    if (kind === "zotero-collection") {
-      return ZOTERO_COPY.list.count(count);
-    }
-    return PASSAGES_COPY.taskCount(count);
+    return PASSAGES_COPY.wordsOf(kind).taskCount(count);
   },
 } as const;
 

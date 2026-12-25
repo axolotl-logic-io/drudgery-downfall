@@ -27,17 +27,23 @@ function logOnce(
 
 // The error factory. It turns any thrown value into an AppError and logs the
 // original with its case, once per original. An AppError passes through
-// unlogged, since it was logged where it was made.
+// unlogged, since it was logged where it was made. Next prints an uncaught
+// AppError with its causes, so it doesn't keep a database error, which holds
+// the query's parameters.
 function toAppError(error: unknown, operation: string): AppError {
   if (error instanceof AppError) {
     return error;
   }
-  const errorCase = databaseErrorCase(error) ?? "unknown";
-  logOnce(errorCase, operation, error);
-  return new AppError(errorCase, { cause: error });
+  const databaseCase = databaseErrorCase(error);
+  logOnce(databaseCase ?? "unknown", operation, error);
+  if (databaseCase !== undefined) {
+    return new AppError(databaseCase);
+  }
+  return new AppError("unknown", { cause: error });
 }
 
-// Runs a call to an external API so that any failure becomes a logged AppError.
+// Runs a call, most often to the database, so that any failure becomes a logged
+// AppError.
 async function withAppErrors<T>(
   operation: string,
   call: () => Promise<T>,

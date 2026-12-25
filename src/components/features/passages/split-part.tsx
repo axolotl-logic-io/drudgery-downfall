@@ -1,21 +1,23 @@
 "use client";
 
-import { type ChangeEvent, type ClipboardEvent, type JSX, useId } from "react";
+import type { ChangeEvent, ClipboardEvent, JSX } from "react";
 import { Button } from "@/components/base/button.tsx";
 import { FIELD_CONTROL } from "@/components/base/field-control-classes.ts";
 import { Alert } from "@/components/base/form-message.tsx";
 import { mergeClasses } from "@/components/base/merge-classes.ts";
-import { PASSAGES_COPY } from "@/copy/features/passages/passages.ts";
+import type { PASSAGES_COPY } from "@/copy/features/passages/passages.ts";
 import { formatCount } from "@/copy/shared/count.ts";
-
-import type { Part } from "@/hooks/features/passages/use-split-parts.ts";
-
-// The line breaks a task can't hold, with Windows' two characters as one.
-const LINE_BREAK = /\r\n|[\r\n\u2028\u2029]/u;
+import { LINE_BREAK } from "@/domain/shared/one-line-text.ts";
+import type {
+  Part,
+  SplitParts,
+} from "@/hooks/features/passages/use-split-parts.ts";
+import { useFieldIds } from "@/hooks/shared/use-field-ids.ts";
 
 // One part's number, field, problem and, beyond the first two, its remove
 // button.
 function SplitPart({
+  copy,
   part,
   number,
   removable,
@@ -24,16 +26,16 @@ function SplitPart({
   onPaste,
   onRemove,
 }: {
+  readonly copy: typeof PASSAGES_COPY.split;
   readonly part: Part;
   readonly number: number;
   readonly removable: boolean;
   readonly disabled: boolean;
   readonly onChange: (key: number, text: string) => void;
-  readonly onPaste: (key: number, lines: readonly string[]) => void;
+  readonly onPaste: SplitParts["paste"];
   readonly onRemove: (key: number) => void;
 }): JSX.Element {
-  const inputId = useId();
-  const problemId = useId();
+  const { errorId, wiring } = useFieldIds({ error: part.problem });
   const { key } = part;
   function change(event: ChangeEvent<HTMLInputElement>): void {
     onChange(key, event.currentTarget.value);
@@ -42,19 +44,23 @@ function SplitPart({
     const lines = event.clipboardData
       .getData("text/plain")
       .split(LINE_BREAK)
-      .map((line) => line.trim())
-      .filter((line) => line !== "");
+      .filter((line) => line.trim() !== "");
     if (lines.length < 2) {
       return;
     }
     event.preventDefault();
-    onPaste(key, lines);
+    const { value, selectionStart, selectionEnd } = event.currentTarget;
+    const [first = "", ...rest] = lines;
+    const before = value.slice(0, selectionStart ?? value.length);
+    onPaste(
+      key,
+      [before + first, ...rest].map((line) => line.trimStart()),
+      value.slice(selectionEnd ?? value.length),
+    );
   }
   function remove(): void {
     onRemove(key);
   }
-  const describedBy: string | undefined =
-    part.problem === undefined ? undefined : problemId;
   return (
     <li className="relative grid grid-cols-split-part items-start gap-x-2 gap-y-1">
       <span
@@ -65,18 +71,16 @@ function SplitPart({
           {formatCount(number)}
         </span>
       </span>
-      <label className="sr-only" htmlFor={inputId}>
-        {PASSAGES_COPY.split.part(number)}
+      <label className="sr-only" htmlFor={wiring.id}>
+        {copy.part(number)}
       </label>
       <input
-        id={inputId}
+        {...wiring}
         data-part={key}
         className={mergeClasses("col-start-2", FIELD_CONTROL)}
         value={part.text}
         onChange={change}
         onPaste={paste}
-        aria-invalid={part.problem !== undefined}
-        aria-describedby={describedBy}
         autoComplete="off"
         disabled={disabled}
       />
@@ -85,18 +89,14 @@ function SplitPart({
           variant="icon"
           tone="danger"
           className="col-start-3"
-          label={PASSAGES_COPY.split.removePart(number)}
+          label={copy.removePart(number)}
           icon="close"
           onClick={remove}
           disabled={disabled}
         />
       )}
       {part.problem !== undefined && (
-        <Alert
-          className="col-start-2 -col-end-1"
-          id={problemId}
-          variant="inline"
-        >
+        <Alert className="col-start-2 -col-end-1" id={errorId} variant="inline">
           {part.problem}
         </Alert>
       )}

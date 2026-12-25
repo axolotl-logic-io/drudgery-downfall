@@ -19,7 +19,7 @@ import { normalizeEmail } from "@/server/features/accounts/email.ts";
 import { newToken } from "@/server/features/accounts/emailed-link.ts";
 import { invitationCounting } from "@/server/features/accounts/rate-limits.ts";
 import { grimoireInvitationEmail } from "@/server/features/grimoires/grimoire-invitation-email.ts";
-import { hexSha256 } from "@/server/shared/crypto/hexadecimal.ts";
+import { hexSha256 } from "@/server/shared/crypto.ts";
 import type { Transaction } from "@/server/shared/db/client.ts";
 import { databaseInstant } from "@/server/shared/db/database-clock.ts";
 import { lockGrimoires } from "@/server/shared/db/grimoire-write-lock.ts";
@@ -45,12 +45,13 @@ import { logFailure } from "@/server/shared/errors/error-log.ts";
 // - unsent: the invitation is pending but its email failed; inviting again
 //   resends it.
 // - in-grimoire: the address is the owner's or a member's; nothing changed.
-// - limited: the inviter has sent too many invitations lately; nothing
-//   changed. Only invitations that go out count, not refused requests.
+// - limited: the inviter has sent too many invitations lately, so this
+//   one wasn't saved. Every invitation to an address outside the grimoire
+//   counts, also one over the limit or one whose email fails.
 // - missing: the grimoire isn't open to the inviter.
-type InviteResult =
-  | { readonly kind: "invited" | "unsent" | "in-grimoire" }
-  | { readonly kind: "limited" | "missing" };
+interface InviteResult {
+  readonly kind: "invited" | "unsent" | "in-grimoire" | "limited" | "missing";
+}
 
 type AccountRow = typeof users.$inferSelect;
 type GrimoireRow = typeof grimoires.$inferSelect;
@@ -172,8 +173,11 @@ function lockAndSaveInvitation(
       return "missing";
     }
     const saved = await saveInvitation(tx, invitation, sql`1`);
-    if (saved?.inviteeId !== null || !isAllowed(saved)) {
-      return saved ?? "missing";
+    if (saved === undefined) {
+      return "missing";
+    }
+    if (saved.inviteeId !== null || !isAllowed(saved)) {
+      return saved;
     }
     const retried = await saveInvitation(tx, invitation, sql`0`);
     if (retried?.inviteeId === null && isAllowed(retried)) {
@@ -212,7 +216,7 @@ async function inviteToGrimoire(
   const { grimoireId, origin } = request;
   const email = normalizeEmail(request.email);
   const token = newToken();
-  const tokenHash = await hexSha256(token);
+  const tokenHash = hexSha256(token);
   const saved = await lockAndSaveInvitation({
     grimoireId,
     inviter,

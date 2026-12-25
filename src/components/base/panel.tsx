@@ -5,8 +5,6 @@ import { mergeClasses } from "@/components/base/merge-classes.ts";
 
 interface PanelLook {
   readonly variant?: "feature";
-  readonly flush?: boolean;
-  readonly flat?: boolean;
 }
 
 function Panel<Name extends "div" | "section" = "div">(
@@ -15,8 +13,6 @@ function Panel<Name extends "div" | "section" = "div">(
 function Panel({
   as: Tag = "div",
   variant,
-  flush,
-  flat,
   className,
   children,
   ...props
@@ -25,16 +21,9 @@ function Panel({
   readonly className?: string;
   readonly children?: ReactNode;
 }): JSX.Element {
-  let surface = "rounded-box bg-content-surface p-5 sm:p-6";
-  let corners = "frame-corners-panel";
+  let corners = "frame-corners";
   if (variant === "feature") {
     corners = "frame-corners-feature";
-  }
-  if (flush === true) {
-    surface = "rounded-none border-0 bg-transparent p-0 shadow-none";
-  }
-  if (flat === true) {
-    corners = "[--frame-corner:0px]";
   }
   return (
     <Tag
@@ -43,7 +32,7 @@ function Panel({
         "relative",
         FRAME_CLASSES,
         corners,
-        surface,
+        "rounded-box bg-content-surface p-5 sm:p-6",
         className,
       )}
       data-surface="panel"

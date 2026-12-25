@@ -1,12 +1,6 @@
 engine biome(1.0)
 language js(typescript, jsx)
 
-pattern playwrightFile() {
-  within JsModule(items=some JsImport(import_clause=contains JsModuleSource() as $source where {
-    $source <: r"^['\x22](?:@playwright/test|[^'\x22]*/shared/(?:request-)?fixtures[.]ts)['\x22]$"
-  }))
-}
-
 pattern pageName() { r"^(?:page|[a-zA-Z_$][a-zA-Z0-9_$]*Page)$" }
 
 pattern pageDeclaration($receiver) {
@@ -76,16 +70,16 @@ or {
   rawMethod(method=$method) as $access where {
     $method <: or {
       r"^['\x22]?boundingBox['\x22]?$" where {
-        $message = "Use boxOf for a settled measurement or boxOfNow to measure motion."
+        $message = "Measure layout in a Vitest browser test."
       },
       r"^['\x22]?(?:isVisible|isHidden)['\x22]?$" where {
         $message = "Use a web-first assertion such as toBeVisible or toBeHidden."
       },
-      r"^['\x22]?(?:waitForTimeout|waitForLoadState|waitForSelector)['\x22]?$" where {
+      r"^['\x22]?waitForLoadState['\x22]?$" where {
         $message = "Use a web-first assertion on the state the test needs."
       },
       r"^['\x22]?waitForFunction['\x22]?$" where {
-        $message = "Use a web-first assertion or waitForCondition for an unsignalled state."
+        $message = "Use a web-first assertion on the state the test needs."
       },
       r"^['\x22]?(?:goBack|goForward)['\x22]?$" where {
         $message = "Use revisit for a page reload or browser history navigation."
@@ -95,39 +89,12 @@ or {
       },
       r"^['\x22]?(?:click|fill|check|uncheck|setChecked|selectOption|press|tap|focus|dragTo)['\x22]?$" where {
         $access <: not within tabCall(),
-        $message = "Use the stable Playwright verbs click, fill, check, select, press, tap, focus or drag."
+        $message = "Use the stable Playwright verbs click, fill, check, select or press."
       }
     }
-  },
-  or {
-    JsCallExpression(callee= methodAccess(receiver=$receiver, method=$method) where {
-      $method <: r"^['\x22]?emulateMedia['\x22]?$"
-    }, arguments=JsCallArguments(args=[$options])) where {
-      $options <: or {
-        not JsObjectExpression(),
-        JsObjectExpression(members=some or {
-          JsSpread(),
-          JsPropertyObjectMember(name=or {
-            JsComputedMemberName(),
-            r"^['\x22]?reducedMotion['\x22]?$"
-          }),
-          JsShorthandPropertyObjectMember(name=`reducedMotion`)
-        })
-      }
-    },
-    methodAccess(receiver=$receiver, method=$method) where {
-      $method <: r"^['\x22]?emulateMedia['\x22]?$"
-    } as $access where {
-      $access <: not within JsCallExpression(callee=$access)
-    },
-    methodBinding(method=$method) where {
-      $method <: r"^['\x22]?emulateMedia['\x22]?$"
-    }
-  } where {
-    $message = "Use reduceMotion for motion preferences and inline options for other media features."
   },
   tabCall() where {
-    $message = "Use tabForward to move focus to the next control."
+    $message = "Use press with the Tab key to move focus to the next control."
   },
   or {
     pageReload(),
@@ -137,7 +104,4 @@ or {
   } where {
     $message = "Use revisit for a page reload or browser history navigation."
   }
-} as $site where {
-  $site <: playwrightFile(),
-  register_diagnostic(span=$site, message=$message)
-}
+} as $site where { register_diagnostic(span=$site, message=$message) }

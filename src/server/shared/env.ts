@@ -21,7 +21,7 @@ function readRequired(name: string): string {
   const value = readIfSet(name);
   if (value === undefined) {
     throw new Error(
-      `${name} is not set. Copy .env.example to .env.local or run \`vercel env pull\`.`,
+      `${name} is not set. .env.example describes it. To make .env.local, run \`mise run setup\`.`,
     );
   }
   return value;
@@ -41,8 +41,8 @@ function readDatabaseUrlForTooling(): string {
 
 // The secret behind Better Auth's key
 // (src/server/features/accounts/better-auth.ts), the rate limits' keys, the
-// signature on removed Essay notes and the Zotero credential key. Changing it
-// makes stored Zotero keys unreadable.
+// signature on removed Essay notes and, without ZOTERO_KEY_SECRET, the Zotero
+// credential key. Changing it makes the Zotero keys that it sealed unreadable.
 function readSessionSecret(): string {
   return readRequired("SESSION_SECRET");
 }
@@ -174,6 +174,12 @@ function readZoteroClientIfSet():
   return { key, secret };
 }
 
+// The secret that seals stored Zotero credentials, or undefined when it is
+// unset and SESSION_SECRET seals them.
+function readZoteroKeySecretIfSet(): string | undefined {
+  return readIfSet("ZOTERO_KEY_SECRET");
+}
+
 // Where Zotero's OAuth pages and Web API are: zotero.org's own, unless
 // ZOTERO_OAUTH_ORIGIN and ZOTERO_API_ORIGIN name others, as the tests' fake
 // Zotero does. A production deployment refuses others, so its keys never
@@ -215,6 +221,7 @@ export {
   readSessionSecret,
   readVercelBypassSecretIfSet,
   readZoteroClientIfSet,
+  readZoteroKeySecretIfSet,
   readZoteroOrigins,
   shouldTrustForwardedFor,
 };

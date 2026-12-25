@@ -52,6 +52,9 @@ describe("the Grimoires page", () => {
     await expect(pageHtml({ zotero: "failed" })).resolves.toContain(
       ZOTERO_COPY.setup.requestEnded,
     );
+    await expect(pageHtml({ zotero: "site-fault" })).resolves.toContain(
+      renderToStaticMarkup(ZOTERO_COPY.setup.connectFault),
+    );
     await expect(pageHtml({ zotero: "other" })).resolves.not.toContain(
       ZOTERO_COPY.setup.requestEnded,
     );

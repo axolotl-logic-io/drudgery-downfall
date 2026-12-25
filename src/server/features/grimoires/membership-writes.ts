@@ -9,13 +9,15 @@
 // (src/server/features/grimoires/invitation-answer-writes.ts).
 
 import { and, eq, sql } from "drizzle-orm";
+import type { RemovedPerson } from "@/domain/features/grimoires/membership.ts";
 import type { GrimoireId, UserId } from "@/domain/shared/ids.ts";
+import { saveEndedFights } from "@/server/features/fights/fight-results.ts";
 import { lockGrimoires } from "@/server/shared/db/grimoire-write-lock.ts";
 import {
   grimoireInvitationOpenTo,
   grimoireMemberOpenTo,
 } from "@/server/shared/db/owner-scope.ts";
-import { expireReads } from "@/server/shared/db/read-cache.ts";
+import { expireAfterWrite } from "@/server/shared/db/read-cache.ts";
 import {
   grimoireInvitations,
   grimoireMembers,
@@ -23,21 +25,27 @@ import {
 import { writeTransaction } from "@/server/shared/db/write-transaction.ts";
 
 // Removes someone from the grimoire, as user: a member, user included, or a
-// pending invitee, whose invitation is withdrawn. Answers "missing" when there
-// is no one to remove: person is the owner or a stranger to the grimoire, or
-// the grimoire isn't open to user. What a removed member wrote stays in the
-// grimoire.
+// pending invitee, whose invitation is withdrawn. Answers which of the two they
+// were: someone can accept while a page still shows them as invited. "missing"
+// when there is no one to remove: person is the owner or a stranger to the
+// grimoire, or the grimoire isn't open to user. What a removed member wrote
+// stays in the grimoire.
 async function removeFromGrimoire(
   user: UserId,
   request: { readonly grimoireId: GrimoireId; readonly person: UserId },
-): Promise<"removed" | "missing"> {
+): Promise<RemovedPerson["removed"] | "missing"> {
   const { grimoireId, person } = request;
   const outcome = await writeTransaction(
     "removeFromGrimoire",
-    async (tx): Promise<"removed" | "missing"> => {
-      if ((await lockGrimoires(tx, user, [grimoireId])) === "missing") {
+    async (tx): Promise<RemovedPerson["removed"] | "missing"> => {
+      const fighters = await lockGrimoires(tx, user, [grimoireId]);
+      if (fighters === "missing") {
         return "missing";
       }
+      await saveEndedFights(
+        tx,
+        fighters.filter((id) => id === person),
+      );
       const member = and(
         eq(grimoireMembers.grimoireId, grimoireId),
         eq(grimoireMembers.userId, person),
@@ -48,28 +56,27 @@ async function removeFromGrimoire(
         eq(grimoireInvitations.inviteeId, person),
         grimoireInvitationOpenTo(user),
       );
-      const { rows } = await tx.execute(sql`
+      const { rows } = await tx.execute<{
+        removed: RemovedPerson["removed"] | null;
+      }>(sql`
         with member as (
           delete from ${grimoireMembers} where ${member} returning user_id
         ),
         invitation as (
           delete from ${grimoireInvitations} where ${invitation} returning id
         )
-        select from member union all select from invitation
+        select case
+          when exists (select from member) then 'member'
+          when exists (select from invitation) then 'invitation'
+        end as removed
       `);
-      if (rows.length === 0) {
-        return "missing";
-      }
-      return "removed";
+      return rows[0]?.removed ?? "missing";
     },
   );
-  if (outcome === "removed") {
-    expireReads({ accounts: [person], grimoires: [grimoireId] });
-  } else {
-    // The person or the grimoire has already gone, so the user's page is out of
-    // date.
-    expireReads({ accounts: [user] });
-  }
+  expireAfterWrite(user, outcome !== "missing", {
+    accounts: [person],
+    grimoires: [grimoireId],
+  });
   return outcome;
 }
 

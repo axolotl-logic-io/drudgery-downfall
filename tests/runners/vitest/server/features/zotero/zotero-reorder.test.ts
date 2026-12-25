@@ -25,8 +25,6 @@ const BOOKS = [
 
 describe("reordering Zotero references", () => {
   test("the owner and members share one order; no one else can move", async () => {
-    expect.hasAssertions();
-
     const { grimoire, member, outsiders } = await sharedZoteroGrimoire({
       items: BOOKS,
     });

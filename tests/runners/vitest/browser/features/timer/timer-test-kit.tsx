@@ -1,40 +1,45 @@
 // For the timer's browser tests: a running timer or the
 // Timer panel's controls rendered with a clock the test sets, and the tab
-// brought back into view, which makes the timer read the clock again. The test
-// file mocks next/navigation with timer-router-test-kit.ts.
+// brought back into view, which makes the timer read the clock again.
 
 import { vi } from "vitest";
-import { page } from "vitest/browser";
+import { type Locator, page } from "vitest/browser";
 import { render } from "vitest-browser-react";
+import { renderInSite } from "#tests/runners/vitest/browser/shared/render-in-site-test-kit.tsx";
 import { boxOfNow } from "#tests/runners/vitest/browser/shared/stable/browser.ts";
 import { sampleUserId } from "#tests/runners/vitest/shared/id-test-kit.ts";
 import { named } from "#tests/shared/stable/named.ts";
-import { PageHeader } from "@/components/features/site/page-header.tsx";
+import {
+  PageHeader,
+  SiteLinks,
+} from "@/components/features/site/page-header.tsx";
+import { SitePanel } from "@/components/features/site/site-panel.tsx";
 import { TrailBand } from "@/components/features/site/trail-band.tsx";
 import { PanelTimer } from "@/components/features/timer/panel-timer.tsx";
 import { TimerDisplay } from "@/components/features/timer/timer-display.tsx";
 import { MS_PER_MINUTE } from "@/constants/shared/time.ts";
 import { TIMER_COPY } from "@/copy/features/timer/timer.ts";
-import type { TimerSchedule } from "@/domain/features/timer/schedule.ts";
+import type {
+  TimerDurations,
+  TimerSchedule,
+} from "@/domain/features/timer/schedule.ts";
 import type { UserId } from "@/domain/shared/ids.ts";
 import { TimerContext } from "@/hooks/features/timer/use-account-timer.ts";
 
 // 15 November 2026, 09:00 UTC: when the tests' timers start.
-const T: number = Date.parse("2026-11-15T09:00:00Z");
+const T = Date.parse("2026-11-15T09:00:00Z");
 
 interface TestClock {
-  readonly read: () => number;
   readonly returnToTabAt: (nowMs: number) => void;
 }
 
-// Each render owns the time it reads, including when the tab returns from
-// the background or a sleeping device.
+// Holds the browser's clock at a time, until the tab returns from the
+// background or a sleeping device at another.
 function createTimerClock(initialMs: number): TestClock {
-  let nowMs = initialMs;
+  const now = vi.spyOn(Date, "now").mockReturnValue(initialMs);
   return {
-    read: (): number => nowMs,
     returnToTabAt: (nextMs: number): void => {
-      nowMs = nextMs;
+      now.mockReturnValue(nextMs);
       document.dispatchEvent(new Event("visibilitychange"));
     },
   };
@@ -46,32 +51,28 @@ const PANEL_ACCOUNT: UserId = sampleUserId(
 
 // The Timer panel's controls for a signed-in account with no timer running.
 async function renderPanelTimer(): Promise<
-  Pick<TestClock, "returnToTabAt"> & {
-    readonly startTimer: (schedule: TimerSchedule) => Promise<TimerSchedule>;
+  TestClock & {
+    readonly startTimer: (durations: TimerDurations) => Promise<void>;
   }
 > {
-  const { read, returnToTabAt } = createTimerClock(T);
+  const { returnToTabAt } = createTimerClock(T);
   const startTimer = vi.fn(
-    (schedule: TimerSchedule): Promise<TimerSchedule> =>
-      Promise.resolve(schedule),
+    (_durations: TimerDurations): Promise<void> => Promise.resolve(),
   );
-  await render(
+  await renderInSite(
     <TimerContext
       value={{
         account: PANEL_ACCOUNT,
         schedule: undefined,
         history: [],
         start: startTimer,
+        stop: () => Promise.resolve(),
       }}
     >
-      <PanelTimer clock={read} />
+      <PanelTimer />
     </TimerContext>,
   );
   return { returnToTabAt, startTimer };
-}
-
-interface RunningTimer extends Pick<TestClock, "returnToTabAt"> {
-  readonly unmount: () => Promise<void>;
 }
 
 // The schedule running, with the clock at nowMs, under the header and
@@ -79,21 +80,19 @@ interface RunningTimer extends Pick<TestClock, "returnToTabAt"> {
 async function renderTimer(
   schedule: TimerSchedule,
   nowMs: number = schedule.startMs,
-): Promise<RunningTimer> {
-  const { read, returnToTabAt } = createTimerClock(nowMs);
-  const screen = await render(
+): Promise<TestClock> {
+  const { returnToTabAt } = createTimerClock(nowMs);
+  await render(
     <>
       <PageHeader
+        panel={<SitePanel links={<SiteLinks signedIn={false} />} />}
         showTimerPanel={false}
         trail={<TrailBand items={[{ label: TIMER_COPY.heading }]} />}
       />
-      <TimerDisplay clock={read} schedule={schedule} />
+      <TimerDisplay schedule={schedule} />
     </>,
   );
-  return {
-    returnToTabAt,
-    unmount: (): Promise<void> => Promise.resolve(screen.unmount()),
-  };
+  return { returnToTabAt };
 }
 
 // The time minutes after the start of schedule.
@@ -102,12 +101,12 @@ function minutesAfter(schedule: TimerSchedule, minutes: number): number {
 }
 
 // The running timer's phase name, as shown.
-function phaseHeading(name: string): ReturnType<typeof page.getByRole> {
+function phaseHeading(name: string): Locator {
   return page.getByRole(...named("heading", name, { level: 2 }));
 }
 
 // The running timer's countdown, as shown.
-function countdown(): ReturnType<typeof page.getByRole> {
+function countdown(): Locator {
   return page.getByRole(...named("timer", TIMER_COPY.remainingLabel));
 }
 

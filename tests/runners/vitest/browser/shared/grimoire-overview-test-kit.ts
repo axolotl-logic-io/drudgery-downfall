@@ -3,6 +3,7 @@
 // recurring tasks, and a second task passage, Phrases, with one task. Both
 // passages are pinned, Tasks first. mockGrimoireOverview supplies those
 // passages and tasks.
+import { samplePassage, sampleTask } from "#tests/shared/passage-test-kit.ts";
 import type { PassageSummary } from "@/components/features/passages/passage-summary.ts";
 import {
   PASSAGE_ID,
@@ -17,44 +18,29 @@ import {
   STREAK_PASSAGE_ID,
 } from "./streak-grimoire-samples.ts";
 
-const TASKS: Passage = {
+const TASKS = samplePassage({
   id: STREAK_PASSAGE_ID,
-  position: 0,
   name: "Tasks",
-  type: "task",
-  version: 0,
-};
+});
 
-const PHRASES: Passage = {
+const PHRASES = samplePassage({
   id: PASSAGE_ID.parse("c4d2e1f0-7a6b-4c5d-8e9f-0a1b2c3d4e5f"),
-  position: 1,
   name: "Phrases",
-  type: "task",
-  version: 0,
-};
+});
 
 const ADDED = new Date("2026-11-20T09:00:00Z");
 // The one-off tasks' numbers count on from the recurring tasks'.
 let lastTaskNumber: number = STREAK_GRIMOIRE.tasks.length;
 
-function unnumberedTask(id: string, text: string, isCheckedOff = false): Task {
-  return {
-    id: TASK_ID.parse(id),
-    text,
-    taskNumber: null,
-    checkedOff: isCheckedOff,
-    recurring: false,
-    cadence: "daily",
-    createdAt: ADDED,
-  };
-}
-
 function task(id: string, text: string, isCheckedOff = false): Task {
   lastTaskNumber += 1;
-  return {
-    ...unnumberedTask(id, text, isCheckedOff),
+  return sampleTask({
+    id: TASK_ID.parse(id),
+    text,
     taskNumber: lastTaskNumber,
-  };
+    checkedOff: isCheckedOff,
+    createdAt: ADDED,
+  });
 }
 
 const FIRST_TASK = task(
@@ -136,7 +122,7 @@ function mockGrimoireOverview(
         passages: passages.map(
           ({ passage, contents }): PassageSummary => ({
             passage,
-            contents,
+            content: { kind: "list", contents },
             href: grimoirePath(grimoire.id, passage.id),
           }),
         ),

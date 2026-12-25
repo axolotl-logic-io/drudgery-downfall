@@ -2,7 +2,9 @@
 // every grimoire open to them. A statement that uses OPEN_GRIMOIRES needs both
 // parts, the clock first.
 import {
+  and,
   eq,
+  isNotNull,
   type SQL,
   type SQLWrapper,
   sql,
@@ -13,12 +15,14 @@ import type { UserId } from "@/domain/shared/ids.ts";
 import { databaseInstant } from "@/server/shared/db/database-clock.ts";
 import { dateInTimeZone } from "@/server/shared/db/grimoire-today.ts";
 import { grimoireOpenTo } from "@/server/shared/db/owner-scope.ts";
+import type { NamedSelect } from "@/server/shared/db/read-rows.ts";
 import {
   isAnyOf,
   type StatementPart,
   statementPart,
 } from "@/server/shared/db/statement-part.ts";
 import { grimoires } from "@/server/shared/db/tables/grimoires.ts";
+import { passages, tasks } from "@/server/shared/db/tables/passages.ts";
 import { users } from "@/server/shared/db/tables/users.ts";
 
 const owner = alias(users, "owner");
@@ -85,7 +89,37 @@ function inActiveGrimoire(grimoireId: SQLWrapper): SQL<boolean> {
   );
 }
 
+// The numbered tasks of the Active grimoires that match a condition. The
+// grimoires are oldest first, and their tasks in passage order.
+function activeTasks(
+  select: NamedSelect,
+  matches: SQLWrapper | undefined,
+): SQLWrapper {
+  return select
+    .from(tasks)
+    .innerJoin(
+      OPEN_GRIMOIRES.table,
+      eq(tasks.grimoireId, OPEN_GRIMOIRES.columns.id),
+    )
+    .innerJoin(passages, eq(passages.id, tasks.passageId))
+    .where(
+      and(
+        inActiveGrimoire(tasks.grimoireId),
+        matches,
+        isNotNull(tasks.taskNumber),
+      ),
+    )
+    .orderBy(
+      OPEN_GRIMOIRES.columns.createdAt,
+      OPEN_GRIMOIRES.columns.id,
+      passages.position,
+      tasks.position,
+      tasks.id,
+    );
+}
+
 export {
+  activeTasks,
   CLOCK,
   clock,
   inActiveGrimoire,

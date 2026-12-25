@@ -1,29 +1,37 @@
-import type { StoryContext } from "@storybook/nextjs-vite";
 import { fn, screen } from "storybook/test";
 import preview from "#.storybook/preview.tsx";
-import { ADDRESS } from "#storybook/shared/essays.ts";
-import { GRIMOIRE, POPULATED_ZOTERO } from "#storybook/shared/zotero.ts";
+import type { PlayContext } from "#storybook/shared/play-open.ts";
 import { PassageSettingsRemove } from "@/components/features/passages/passage-settings-remove.tsx";
 import { ESSAY_COPY } from "@/copy/features/essays/essay.ts";
 import { ZOTERO_COPY } from "@/copy/features/zotero/zotero.ts";
+
+const ZOTERO: typeof ZOTERO_COPY.settings = ZOTERO_COPY.settings;
+const ZOTERO_REMOVAL = {
+  label: ZOTERO.remove,
+  copy: ZOTERO.removeConfirm,
+} as const;
 
 // The settings that remove an essay or a Zotero List. A passage of tasks or
 // tallies has none.
 const meta = preview.meta({
   component: PassageSettingsRemove,
   args: {
-    onBusy: fn(),
-    settings: { essay: ADDRESS, title: "Chapter Two Draft", wordGoal: 2500 },
+    label: ESSAY_COPY.removeEssay,
+    copy: {
+      title: ESSAY_COPY.removeTitle,
+      description: ESSAY_COPY.removeConfirm,
+      confirm: ESSAY_COPY.removeEssay,
+      cancel: ESSAY_COPY.cancel,
+    },
+    onConfirm: fn(),
+    busy: false,
   },
 });
 
 export const Essay = meta.story({});
 
 export const ConfirmEssay = meta.story({
-  play: async ({
-    canvas,
-    userEvent,
-  }: Pick<StoryContext, "canvas" | "userEvent">): Promise<void> => {
+  play: async ({ canvas, userEvent }: PlayContext): Promise<void> => {
     await userEvent.click(
       canvas.getByRole("button", { name: ESSAY_COPY.removeEssay }),
     );
@@ -31,19 +39,12 @@ export const ConfirmEssay = meta.story({
   },
 });
 
-export const ZoteroList = meta.story({
-  args: { settings: { grimoireId: GRIMOIRE, zotero: POPULATED_ZOTERO } },
-});
+export const ZoteroList = meta.story({ args: ZOTERO_REMOVAL });
 
 export const ConfirmZoteroList = meta.story({
-  args: { settings: { grimoireId: GRIMOIRE, zotero: POPULATED_ZOTERO } },
-  play: async ({
-    canvas,
-    userEvent,
-  }: Pick<StoryContext, "canvas" | "userEvent">): Promise<void> => {
-    await userEvent.click(
-      canvas.getByRole("button", { name: ZOTERO_COPY.settings.remove }),
-    );
+  args: ZOTERO_REMOVAL,
+  play: async ({ canvas, userEvent }: PlayContext): Promise<void> => {
+    await userEvent.click(canvas.getByRole("button", { name: ZOTERO.remove }));
     await screen.findByRole("alertdialog");
   },
 });

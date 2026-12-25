@@ -16,17 +16,12 @@ const POPULATED_ZOTERO: ZoteroPassage = {
     id: PASSAGE,
     name: "Botanical Sources",
     type: "zotero-collection",
-    position: 0,
-    version: 2,
   },
   collectionName: "Nineteenth-Century Botany",
   checkable: true,
   syncedAt: SYNCED_AT,
-  unavailable: undefined,
-  lastSync: {
-    kind: "synced",
-    at: SYNCED_AT.toISOString(),
-  },
+  unavailable: null,
+  lastSyncProblem: null,
   references: [
     {
       id: ZOTERO_REFERENCE_ID.parse("33333333-3333-4333-8333-333333333311"),
@@ -61,14 +56,14 @@ const POPULATED_ZOTERO: ZoteroPassage = {
         { text: ". 1776.", italic: false },
       ],
       buried: true,
-      href: undefined,
+      href: null,
       checked: true,
     },
   ],
 };
 
 // A connected library's collections, one with subcollections.
-const COLLECTIONS: readonly CollectionNode[] = [
+const LIBRARY_COLLECTIONS: readonly CollectionNode[] = [
   {
     key: "BOTANY01",
     name: "Nineteenth-Century Botany",
@@ -96,4 +91,4 @@ const COLLECTIONS: readonly CollectionNode[] = [
   },
 ];
 
-export { COLLECTIONS, GRIMOIRE, POPULATED_ZOTERO, SYNCED_AT };
+export { GRIMOIRE, LIBRARY_COLLECTIONS, POPULATED_ZOTERO };

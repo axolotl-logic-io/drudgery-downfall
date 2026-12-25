@@ -1,9 +1,6 @@
 import type { StreakGrimoire } from "@/domain/features/streaks/streak-grimoire.ts";
-import { GRIMOIRE_ID } from "@/domain/shared/ids.ts";
-import { TODAY } from "./passages.ts";
+import { LIFE_ID, THESIS_ID, TODAY } from "./passages.ts";
 
-const THESIS_ID = GRIMOIRE_ID.parse("00000000-0000-4000-8000-000000000601");
-const LIFE_ID = GRIMOIRE_ID.parse("00000000-0000-4000-8000-000000000602");
 const STARTED = new Date("2026-01-10T12:00:00Z");
 
 // Two grimoires with recurring tasks of every cadence between them.
@@ -42,6 +39,7 @@ const STREAK_GRIMOIRES: readonly StreakGrimoire[] = [
         cadence: "daily",
         done: true,
         createdAt: STARTED,
+        recurringSince: STARTED,
       },
       {
         number: 2,
@@ -49,6 +47,7 @@ const STREAK_GRIMOIRES: readonly StreakGrimoire[] = [
         cadence: "weekly",
         done: false,
         createdAt: STARTED,
+        recurringSince: STARTED,
       },
       {
         number: 3,
@@ -56,6 +55,7 @@ const STREAK_GRIMOIRES: readonly StreakGrimoire[] = [
         cadence: "monthly",
         done: true,
         createdAt: STARTED,
+        recurringSince: STARTED,
       },
     ],
   },
@@ -78,6 +78,7 @@ const STREAK_GRIMOIRES: readonly StreakGrimoire[] = [
         cadence: "daily",
         done: false,
         createdAt: STARTED,
+        recurringSince: STARTED,
       },
     ],
   },

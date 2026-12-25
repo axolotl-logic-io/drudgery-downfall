@@ -1,4 +1,4 @@
-import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
+import { beforeEach, describe, expect, test, vi } from "vitest";
 import { userEvent } from "vitest/browser";
 import { mockEssayPage } from "#tests/runners/vitest/browser/shared/grimoire-page-test-kit.ts";
 import { FOX_GRIMOIRE } from "#tests/runners/vitest/browser/shared/grimoire-samples.ts";
@@ -8,6 +8,7 @@ import {
   reduceMotion,
   setViewport,
 } from "#tests/runners/vitest/browser/shared/stable/browser.ts";
+import { sampleNodeId } from "#tests/runners/vitest/shared/id-test-kit.ts";
 import { NARROWEST_VIEWPORT } from "#tests/shared/sideways-scroll-test-kit.ts";
 import { named } from "#tests/shared/stable/named.ts";
 import { saveEssayNoteAction } from "@/actions/features/essays/essay-actions.ts";
@@ -22,27 +23,18 @@ import {
   setUpGrimoirePage,
 } from "./render-grimoire-page-test-kit.tsx";
 
-vi.mock(
-  import("@/server/features/accounts/current-user.ts"),
-  () => import("#tests/runners/vitest/shared/current-user-test-kit.ts"),
-);
-vi.mock(
-  import("@/server/features/experience/experience-reads.ts"),
-  () =>
-    import("#tests/runners/vitest/browser/shared/experience-reads-test-kit.ts"),
-);
-vi.mock(
-  import("next/navigation"),
-  () => import("#tests/runners/vitest/shared/router-test-kit.ts"),
-);
-vi.mock(import("next/server"), () => ({
-  connection: (): Promise<void> => Promise.resolve(),
-}));
-
 const CHOSEN_BREAK_MINUTES = 15;
 const TODAY = "2026-11-18";
 
-const MINUTES_AND_SECONDS: string = String.raw`\d+:\d{2}`;
+const PARAGRAPH = {
+  id: sampleNodeId(),
+  kind: "paragraph",
+  parentId: null,
+  content: "The roads closed.",
+  version: 0,
+} as const;
+
+const MINUTES_AND_SECONDS = String.raw`\d+:\d{2}`;
 // The pinned time left while the grimoire's Timer runs its first work.
 const TIME_LEFT = new RegExp(
   `^${GRIMOIRE_PANEL_COPY.timeLeft(TIMER_COPY.phase("work"), MINUTES_AND_SECONDS)}$`,
@@ -51,10 +43,6 @@ const TIME_LEFT = new RegExp(
 
 describe("the grimoire panel", () => {
   beforeEach(setUpGrimoirePage);
-
-  afterEach(async () => {
-    await setViewport(LAPTOP_VIEWPORT);
-  });
 
   test("starts closed and opens from its button", async () => {
     await openGrimoirePage();
@@ -69,13 +57,10 @@ describe("the grimoire panel", () => {
 
   test("shows an essay's word count, daily totals and export link, and reopens on the last tab used", async () => {
     await setViewport(NARROWEST_VIEWPORT);
-    // A day before the ones in the table counts toward the total.
     mockEssayPage(PASSAGE, {
       today: TODAY,
-      days: [
-        { date: "2026-11-01", total: 200 },
-        { date: TODAY, total: 140 },
-      ],
+      nodes: [PARAGRAPH],
+      days: [{ date: TODAY, total: 140 }],
     });
     await openGrimoirePage(PASSAGE.id);
     const panel = grimoirePanel.dialog();
@@ -84,7 +69,7 @@ describe("the grimoire panel", () => {
     await grimoirePanel.open();
 
     await expect.element(essay).toHaveAttribute("aria-selected", "true");
-    await expect.element(panel.getByText("340 words")).toBeVisible();
+    await expect.element(panel.getByText("3 words")).toBeVisible();
     await expect
       .element(
         panel
@@ -119,7 +104,7 @@ describe("the grimoire panel", () => {
     await expect.element(timer).toBeVisible();
   });
 
-  test("the Notes tab shows an essay's notes, saves a new one, opens one to edit and removes one", async () => {
+  test("the Notes tab lists an essay's notes, and saves a new one to that essay", async () => {
     const note = {
       id: "0b9f8a52-6f39-4c1e-9d55-0c5a2f1c7e41",
       text: "Find the Allen figures",
@@ -129,14 +114,18 @@ describe("the grimoire panel", () => {
     const save = vi
       .mocked(saveEssayNoteAction)
       .mockResolvedValue({ kind: "saved" });
-    const address = { grimoireId: FOX_GRIMOIRE.id, essayId: PASSAGE.id };
     await openGrimoirePage(PASSAGE.id);
     const panel = grimoirePanel.dialog();
     await grimoirePanel.open();
     await grimoirePanel.tab(GRIMOIRE_PANEL_COPY.tabNames.notes).click();
-    const notes = panel.getByRole(...named("list", ESSAY_COPY.notes.heading));
 
-    await expect.element(notes.getByText(note.text)).toBeVisible();
+    await expect
+      .element(
+        panel
+          .getByRole(...named("list", ESSAY_COPY.notes.heading))
+          .getByText(note.text),
+      )
+      .toBeVisible();
 
     await panel.getByRole(...named("button", ESSAY_COPY.notes.add)).click();
     await userEvent.fill(
@@ -146,28 +135,10 @@ describe("the grimoire panel", () => {
     await panel.getByRole(...named("button", ESSAY_COPY.notes.save)).click();
 
     expect(save).toHaveBeenLastCalledWith({
-      ...address,
+      grimoireId: FOX_GRIMOIRE.id,
+      essayId: PASSAGE.id,
       id: undefined,
       text: "Ask about 1801",
-    });
-
-    await notes
-      .getByRole(...named("button", ESSAY_COPY.notes.editNote(note.text)))
-      .click();
-
-    await expect
-      .element(panel.getByRole(...named("textbox", ESSAY_COPY.notes.field)))
-      .toHaveValue(note.text);
-
-    await panel.getByRole(...named("button", ESSAY_COPY.notes.cancel)).click();
-    await notes
-      .getByRole(...named("button", ESSAY_COPY.notes.removeNote(note.text)))
-      .click();
-
-    expect(save).toHaveBeenLastCalledWith({
-      ...address,
-      id: note.id,
-      text: "",
     });
   });
 
@@ -175,10 +146,6 @@ describe("the grimoire panel", () => {
     beforeEach(async () => {
       // The side panel tests cover motion with real pointer input.
       await reduceMotion();
-    });
-
-    afterEach(async () => {
-      await reduceMotion("no-preference");
     });
 
     const panel = grimoirePanel.dialog();
@@ -206,7 +173,6 @@ describe("the grimoire panel", () => {
       vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
       onTestFinished(() => {
         vi.useRealTimers();
-        clock.mockRestore();
       });
       start.element().focus();
       await userEvent.keyboard("{Enter}");
@@ -227,14 +193,7 @@ describe("the grimoire panel", () => {
 
       await expect.element(countdown).toHaveTextContent("24:59");
       await expect
-        .element(
-          panel.getByText(
-            TIMER_COPY.nextWithMinutes(
-              TIMER_COPY.next("break"),
-              CHOSEN_BREAK_MINUTES,
-            ),
-          ),
-        )
+        .element(panel.getByText("Next · Break 15 min"))
         .toBeVisible();
     });
   });

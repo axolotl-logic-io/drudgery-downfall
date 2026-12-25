@@ -10,10 +10,7 @@ import {
   OutlineTotals,
 } from "@/components/features/essays/outline-controls.tsx";
 import { OutlineDialog } from "@/components/features/essays/outline-dialog.tsx";
-import {
-  outlineView,
-  siblingMove,
-} from "@/components/features/essays/outline-view.ts";
+import { outlineView } from "@/components/features/essays/outline-view.ts";
 import { PassageEmpty } from "@/components/features/passages/passage-heading.tsx";
 import { ESSAY_COPY as COPY } from "@/copy/features/essays/essay.ts";
 import type { EssayAddress } from "@/domain/features/essays/essay-address.ts";
@@ -47,13 +44,14 @@ function EssayPage({
     open,
     closeDialog,
     restoreDialogFocus,
-    restoreFocus,
+    listRef,
   } = useOutlineEdit(
     address,
     `essay-folds:${viewer}:${address.essayId}`,
     outline,
     sectionRef,
   );
+  const { rows, words, paragraphs } = outlineView(nodes, folded);
 
   function move(id: NodeId, to: Destination): void {
     submit({ kind: "move", id, to });
@@ -67,34 +65,26 @@ function EssayPage({
     parentId: string | null,
     before: string | undefined,
   ): void {
-    const change = OUTLINE_CHANGE.safeParse({
-      kind: "move",
-      id,
-      to: { parentId, before },
-    }).data;
-    if (change !== undefined) {
-      submit(change);
-    }
+    submit(
+      OUTLINE_CHANGE.parse({ kind: "move", id, to: { parentId, before } }),
+    );
   }
 
   function step(id: string, direction: "up" | "down"): void {
-    const node = nodes.find((each) => each.id === id);
-    if (node !== undefined) {
-      const destination = siblingMove(nodes, node, direction);
-      if (destination !== undefined) {
-        move(node.id, destination);
-      }
+    const row = rows.find(({ node }) => node.id === id);
+    const destination = row?.[direction];
+    if (row !== undefined && destination !== undefined) {
+      move(row.node.id, destination);
     }
   }
 
   function addSection(): void {
-    open({ kind: "section" });
+    open({ kind: "section", place: { kind: "end" } });
   }
   let after = outline.lastEdited;
   if (!nodes.some(({ id }) => id === after)) {
     after = undefined;
   }
-  const { rows, words, paragraphs } = outlineView(nodes, folded);
   return (
     <PageWorkspace inset="padded" gap={4}>
       <div className="min-w-0">
@@ -108,26 +98,20 @@ function EssayPage({
         />
         {nodes.length === 0 && <PassageEmpty>{COPY.empty}</PassageEmpty>}
         <ReorderableList
+          ref={listRef}
           label={COPY.outline}
           className="min-w-0"
-          tree={{
-            place,
-            step,
-            busy,
-            restoreFocus,
-          }}
+          tree={{ place, step, busy }}
         >
           {rows.map((row) => (
             <EssayNode
               key={row.node.id}
               row={row}
-              preview={outline.previews?.[row.node.id]}
+              preview={outline.previews[row.node.id]}
               address={address}
               busy={busy}
               folded={folded.has(row.node.id)}
               marked={row.node.id === after}
-              up={siblingMove(nodes, row.node, "up")}
-              down={siblingMove(nodes, row.node, "down")}
               onToggle={toggle}
               onMove={move}
               onOpenDialog={open}

@@ -76,17 +76,7 @@ describe("the check-offs of a passage that moves to another grimoire", () => {
         ]),
       ),
     );
-    await expect(
-      getDb()
-        .select({ source: events.source })
-        .from(events)
-        .where(
-          and(
-            eq(events.grimoireId, origin.id),
-            eq(events.event, "checking-off"),
-          ),
-        ),
-    ).resolves.toStrictEqual([]);
+    await expect(checkedNumbers(origin)).resolves.toStrictEqual([]);
     await expect(
       readTasksNow(owner.id, destination.id, tasks.id),
     ).resolves.toMatchObject([
@@ -121,18 +111,17 @@ describe("the check-offs of a passage that moves to another grimoire", () => {
         { name: "Practice", type: "task" },
         { passageId: passage.id, destination: to.id },
       );
-      const rows = await getDb()
-        .select()
+      return await getDb()
+        .select({
+          grimoireId: events.grimoireId,
+          source: events.source,
+          earnedGrimoireId: events.earnedGrimoireId,
+          earnedSource: events.earnedSource,
+        })
         .from(events)
-        .where(eq(events.event, "checking-off"));
-      return rows
-        .filter(({ userId }) => userId === owner.id)
-        .map(({ grimoireId, source, earnedGrimoireId, earnedSource }) => ({
-          grimoireId,
-          source,
-          earnedGrimoireId,
-          earnedSource,
-        }));
+        .where(
+          and(eq(events.userId, owner.id), eq(events.event, "checking-off")),
+        );
     }
     const earned = { earnedGrimoireId: origin.id, earnedSource: "1" };
 
@@ -169,7 +158,7 @@ describe("the check-offs of a passage that moves to another grimoire", () => {
         { name: "Practice", type: "tally" },
         { passageId: passage.id, destination: destination.id },
       ),
-    ).resolves.toMatchObject({ id: passage.id, type: "tally" });
+    ).resolves.toMatchObject({ passage: { id: passage.id, type: "tally" } });
 
     await expect(checkedNumbers(origin)).resolves.toStrictEqual(["1"]);
     await expect(checkedNumbers(destination)).resolves.toStrictEqual([]);

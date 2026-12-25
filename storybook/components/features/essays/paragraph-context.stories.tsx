@@ -1,4 +1,3 @@
-import type { JSX } from "react";
 import { fn } from "storybook/test";
 import preview from "#.storybook/preview.tsx";
 import {
@@ -6,36 +5,18 @@ import {
   INTRO_PARAGRAPH,
   NEXT_PARAGRAPH,
 } from "#storybook/shared/essays.ts";
-import { StoryState } from "#storybook/shared/story-state.tsx";
+import { playOpen } from "#storybook/shared/play-open.ts";
 import {
   ContextParagraph,
   ContextSheet,
 } from "@/components/features/essays/paragraph-context.tsx";
-import type { ContextMode } from "@/hooks/features/essays/use-paragraph-context.ts";
-
-const START_MODE: ContextMode = "both";
-const openChange = fn();
-
-function contextSheet(
-  mode: ContextMode,
-  select: (next: ContextMode) => void,
-): JSX.Element {
-  return (
-    <ContextSheet
-      busy={false}
-      open={true}
-      onOpenChange={openChange}
-      mode={mode}
-      onChoose={select}
-    />
-  );
-}
+import { ESSAY_COPY } from "@/copy/features/essays/essay.ts";
 
 const meta = preview.meta({
   component: ContextParagraph,
   args: {
     paragraph: NEXT_PARAGRAPH,
-    position: "Next",
+    position: ESSAY_COPY.contextModes.after,
     busy: false,
     onOpen: fn(),
   },
@@ -48,11 +29,15 @@ export const NoSection = meta.story({
 });
 
 export const WithCitation = meta.story({
-  args: { paragraph: CURRENT_PARAGRAPH, position: "Previous" },
+  args: {
+    paragraph: CURRENT_PARAGRAPH,
+    position: ESSAY_COPY.contextModes.before,
+  },
 });
 
 export const Busy = meta.story({ args: { busy: true } });
 
 export const Sheet = meta.story({
-  render: () => <StoryState initial={START_MODE} view={contextSheet} />,
+  render: () => <ContextSheet busy={false} />,
+  play: playOpen("dialog"),
 });

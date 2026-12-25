@@ -25,10 +25,13 @@ import { grimoirePath } from "@/util/features/grimoires/grimoire-path.ts";
 describe("a write by a user who is signed out", () => {
   test("says so without leaving the page, and saves nothing", async () => {
     const { owner, address, first } = await sharedEssay("The river rose.");
-    const refused = { kind: "refused", text: ESSAY_COPY.signedOut };
+    const refused = { kind: "problem", text: ESSAY_COPY.signedOut };
 
     await expect(
-      saveParagraphAction({ ...address, change: { text: "Lost?" } }),
+      saveParagraphAction({
+        ...address,
+        change: { place: { kind: "end" }, text: "Lost?" },
+      }),
     ).resolves.toStrictEqual(refused);
     await expect(
       changeOutlineAction({
@@ -52,11 +55,11 @@ describe("a request that can't be read", () => {
     await signIn(await testUser());
 
     await expect(saveParagraphAction({})).resolves.toStrictEqual({
-      kind: "refused",
+      kind: "problem",
       text: ESSAY_COPY.paragraphFailed,
     });
     await expect(changeOutlineAction(undefined)).resolves.toStrictEqual({
-      kind: "refused",
+      kind: "problem",
       text: ESSAY_COPY.failed,
     });
     await expect(saveEssayNoteAction(null)).resolves.toStrictEqual({
@@ -70,24 +73,29 @@ describe("a request that can't be read", () => {
   });
 
   test.for([
-    ["missing", " "],
-    ["multiLine", "Floods\nand droughts"],
-    ["tooLong", "x".repeat(PASSAGE_WORD_MAX + 1)],
+    ["missing", " ", "A section needs a name."],
+    ["multiLine", "Floods\nand droughts", "Keep the section name on one line."],
+    [
+      "tooLong",
+      "x".repeat(PASSAGE_WORD_MAX + 1),
+      "Use a shorter name, of at most 80 characters.",
+    ],
   ] as const)(
     "a section name that is %s says what to change",
-    async ([problem, name]) => {
+    async ([, name, text]) => {
       const { owner, address } = await sharedEssay("The river rose.");
       const id = await addSection(owner.id, address, "Floods");
       await signIn(owner);
-      const refused = {
-        kind: "refused",
-        text: ESSAY_COPY.sectionNameProblem(problem),
-      };
+      const refused = { kind: "problem", text };
 
       await expect(
         changeOutlineAction({
           ...address,
-          change: { kind: "add", node: { kind: "section", name } },
+          change: {
+            place: { kind: "end" },
+            kind: "add",
+            node: { kind: "section", name },
+          },
         }),
       ).resolves.toStrictEqual(refused);
       await expect(

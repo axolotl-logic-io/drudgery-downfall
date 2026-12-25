@@ -116,7 +116,7 @@ function CadenceSection({
 }: {
   readonly cadence: Cadence;
   readonly grimoires: readonly StreakGrimoire[];
-  readonly today: LocalDate;
+  readonly today: LocalDate | undefined;
   readonly onMark: (change: Mark) => void;
 }): JSX.Element | null {
   const dates = sharedPeriods(

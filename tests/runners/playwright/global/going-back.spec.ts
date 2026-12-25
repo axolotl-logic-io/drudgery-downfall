@@ -6,7 +6,6 @@ import {
   open as openPage,
   press,
   revisit,
-  settled,
 } from "#tests/runners/playwright/shared/stable/playwright.ts";
 import { named } from "#tests/shared/stable/named.ts";
 import { savedPassage } from "#tests/shared/test-database/data-test-kit.ts";
@@ -64,14 +63,8 @@ test.describe("the browser's Back and Forward buttons", () => {
     await test.step("going forward through the site", async () => {
       await click(page.getByRole(...named("link", GRIMOIRES_PAGE_COPY.name)));
       await expectTrail(page, GRIMOIRES_PAGE_COPY.name, [HOME_COPY.headerLink]);
-      const garden = listedGrimoires(page).getByRole(
-        ...named("link", "Garden"),
-      );
-      await settled(page, {
-        destination: garden,
-        title: GRIMOIRES_PAGE_COPY.title,
-      });
-      await click(garden);
+      await expect(page).toHaveTitle(GRIMOIRES_PAGE_COPY.title);
+      await click(listedGrimoires(page).getByRole(...named("link", "Garden")));
       await expectTrail(page, "Garden", [
         HOME_COPY.headerLink,
         GRIMOIRES_PAGE_COPY.name,
@@ -188,7 +181,10 @@ test.describe("a paragraph of an essay", () => {
       name: "River towns",
     });
     const address = { grimoireId: grimoire.id, essayId: essay.id };
-    await saveParagraph(account.id, address, { text: "Levees held" });
+    await saveParagraph(account.id, address, {
+      place: { kind: "end" },
+      text: "Levees held",
+    });
     await logIn(page, account, essayPath(address));
     await click(page.getByRole(...named("link", "Levees held")));
     const field = page.getByRole(...named("textbox", ESSAY_COPY.paragraphText));

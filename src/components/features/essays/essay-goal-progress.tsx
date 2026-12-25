@@ -55,16 +55,15 @@ function EssayGoalProgress({
   wordGoal,
   words,
   paragraphs,
-  stacked = false,
+  className,
 }: {
   readonly wordGoal: number;
   readonly words: number;
   readonly paragraphs: number;
-  readonly stacked?: boolean;
+  readonly className?: string;
 }): JSX.Element {
-  const columns = stacked === true ? "grid-cols-1" : "grid-cols-2";
   return (
-    <div className={mergeClasses("grid gap-3", columns)}>
+    <div className={mergeClasses("grid grid-cols-2 gap-3", className)}>
       <GoalProgress
         label={ESSAY_COPY.wordGoal}
         count={words}

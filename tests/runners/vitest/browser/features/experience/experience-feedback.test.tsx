@@ -1,11 +1,10 @@
 import type { JSX } from "react";
-import { describe, expect, test, vi } from "vitest";
+import { describe, expect, onTestFinished, test, vi } from "vitest";
 import { page } from "vitest/browser";
 import { render } from "vitest-browser-react";
 import { readFeedbackTotals } from "#tests/runners/vitest/browser/shared/experience-reads-test-kit.ts";
 import {
   boxOfNow,
-  reduceMotion,
   setViewport,
 } from "#tests/runners/vitest/browser/shared/stable/browser.ts";
 import {
@@ -16,7 +15,7 @@ import { GLUTTON } from "#tests/shared/fight-view-test-kit.ts";
 import { NARROWEST_VIEWPORT } from "#tests/shared/sideways-scroll-test-kit.ts";
 import { named } from "#tests/shared/stable/named.ts";
 import { ExperienceFeedback } from "@/components/features/experience/experience-feedback.tsx";
-import { SignedInHeader } from "@/components/features/site/signed-in-header.tsx";
+import { SiteHeader } from "@/components/features/site/site-header.tsx";
 import { TrailBand } from "@/components/features/site/trail-band.tsx";
 import { EXPERIENCE_COPY } from "@/copy/features/experience/experience.ts";
 import type { Experience } from "@/domain/features/experience/experience.ts";
@@ -24,33 +23,24 @@ import type {
   MonsterDamage,
   MonsterSlayings,
 } from "@/domain/features/experience/feedback-totals.ts";
-import {
-  experienceOf,
-  titleOf,
-} from "@/rules/features/experience/experience.ts";
+import { experienceOf } from "@/rules/features/experience/experience.ts";
 
-vi.mock(
-  import("@/server/features/accounts/current-user.ts"),
-  () => import("#tests/runners/vitest/shared/current-user-test-kit.ts"),
-);
 vi.mock(
   import("@/server/features/experience/experience-reads.ts"),
   () =>
     import("#tests/runners/vitest/browser/shared/experience-reads-test-kit.ts"),
 );
-vi.mock(
-  import("next/navigation"),
-  () => import("#tests/runners/vitest/shared/router-test-kit.ts"),
+const BEFORE = experienceOf(
+  {
+    adding: 2,
+    "checking-off": 0,
+    writing: 0,
+    slaying: 0,
+  },
+  0,
 );
-
-const BEFORE = experienceOf({
-  adding: 2,
-  "checking-off": 0,
-  writing: 0,
-  slaying: 0,
-});
-const AFTER = experienceOf({ ...BEFORE.counts, "checking-off": 1 });
-const NEXT_CIRCLE = experienceOf({ ...BEFORE.counts, "checking-off": 40 });
+const AFTER = experienceOf({ ...BEFORE.counts, "checking-off": 1 }, 0);
+const NEXT_CIRCLE = experienceOf({ ...BEFORE.counts, "checking-off": 40 }, 0);
 
 async function frame(
   experience: Experience,
@@ -83,7 +73,7 @@ async function frame(
     damage: hits,
     slain,
   });
-  const header = await SignedInHeader({
+  const header = await SiteHeader({
     trail: <TrailBand items={[{ label: route }]} />,
   });
   return (
@@ -95,7 +85,6 @@ async function frame(
 
 describe("experience feedback", () => {
   test("a gain in experience shows below the header, and a loss shows nothing", async () => {
-    await reduceMotion("no-preference");
     signInAs(SIGNED_IN_USER);
     await setViewport(NARROWEST_VIEWPORT);
     const screen = await render(await frame(BEFORE));
@@ -122,6 +111,45 @@ describe("experience feedback", () => {
     expect(status.element()).toBeEmptyDOMElement();
   });
 
+  test.for([
+    {
+      shown: "one message",
+      after: BEFORE,
+      gains: { wordSaves: 1, healing: 2 },
+      stays: 2500,
+    },
+    {
+      shown: "two messages",
+      after: BEFORE,
+      gains: { wordSaves: 1, healing: 2, damage: 3 },
+      stays: 4000,
+    },
+    {
+      shown: "a new circle and a slain monster",
+      after: NEXT_CIRCLE,
+      gains: { slayings: 1 },
+      stays: 7500,
+    },
+  ])("a notice of $shown stays $stays ms", async ({ after, gains, stays }) => {
+    signInAs(SIGNED_IN_USER);
+    const screen = await render(await frame(BEFORE));
+    vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
+    onTestFinished(() => {
+      vi.useRealTimers();
+    });
+    await screen.rerender(await frame(after, "Tasks", gains));
+    const status = page.getByRole(...named("status", EXPERIENCE_COPY.heading));
+    vi.advanceTimersByTime(stays - 1);
+
+    expect(vi.getTimerCount()).toBe(1);
+
+    vi.advanceTimersByTime(1);
+    // A wait would move the fake clock on.
+    vi.useRealTimers();
+
+    await expect.element(status).toBeEmptyDOMElement();
+  });
+
   test("a notice of several gains reads as separate sentences", async () => {
     const gains = { healing: 2, damage: 3, slayings: 1 };
     signInAs(SIGNED_IN_USER);
@@ -131,18 +159,7 @@ describe("experience feedback", () => {
     await expect
       .element(page.getByRole(...named("status", EXPERIENCE_COPY.heading)))
       .toHaveTextContent(
-        [
-          EXPERIENCE_COPY.worth(NEXT_CIRCLE.experience - BEFORE.experience),
-          EXPERIENCE_COPY.circleReached(
-            NEXT_CIRCLE.circle,
-            titleOf(NEXT_CIRCLE.circle),
-          ),
-          EXPERIENCE_COPY.healthRestored(gains.healing),
-          EXPERIENCE_COPY.damageDealt(gains.damage),
-          EXPERIENCE_COPY.slew(GLUTTON.name),
-        ]
-          .map((message) => `${message}.`)
-          .join(" "),
+        "+120 experience. Reached circle 7 · Initiate. +2 health. 3 damage dealt. Slew the Glutton.",
       );
   });
 });

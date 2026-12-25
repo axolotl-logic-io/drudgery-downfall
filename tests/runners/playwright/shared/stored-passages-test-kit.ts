@@ -1,8 +1,5 @@
 import { requireTestCondition } from "#tests/shared/condition-test-kit.ts";
-import {
-  savedPassage,
-  writeAndReadPassage,
-} from "#tests/shared/test-database/data-test-kit.ts";
+import { savedPassage } from "#tests/shared/test-database/data-test-kit.ts";
 import type { User } from "@/domain/features/accounts/user.ts";
 import type {
   NamedPassageSettings,
@@ -23,23 +20,4 @@ async function pinnedPassage(
   return passage;
 }
 
-// A new passage that holds one task.
-async function taskPassage(
-  owner: User,
-  grimoireId: GrimoireId,
-  name: string,
-  task: string,
-): Promise<Passage> {
-  const passage = await savedPassage(owner.id, grimoireId, {
-    name,
-    type: "task",
-  });
-  const added = await writeAndReadPassage(owner.id, grimoireId, passage.id, {
-    kind: "add",
-    text: task,
-  });
-  requireTestCondition(added.kind === "saved", "The task was not saved");
-  return passage;
-}
-
-export { pinnedPassage, taskPassage };
+export { pinnedPassage };

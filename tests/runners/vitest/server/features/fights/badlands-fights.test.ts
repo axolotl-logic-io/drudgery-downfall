@@ -4,8 +4,8 @@ import { describe, expect, test } from "vitest";
 import { testEssay } from "#tests/runners/vitest/server/shared/essay-test-kit.ts";
 import { readActivity } from "#tests/runners/vitest/server/shared/experience-test-kit.ts";
 import {
-  atFixedInstants,
-  fightingAtFixedInstants,
+  fixedMorning,
+  gluttonMorning,
   markFloss,
   missedMorning,
 } from "#tests/runners/vitest/server/shared/health-morning-test-kit.ts";
@@ -62,10 +62,9 @@ describe("a fight in the Badlands", () => {
     ).resolves.toBe(true);
   });
 
-  test("an uncheck removes an earlier slaying without reopening its slot", async () => {
-    const morningGrimoire = await missedMorning();
+  test("an uncheck leaves an earlier slaying as it was", async () => {
+    const morningGrimoire = await gluttonMorning();
     const { owner, grimoire, floss } = morningGrimoire;
-    await fightingAtFixedInstants(morningGrimoire);
     const moments = Array.from(
       { length: Math.ceil(GLUTTON.hitPoints / 2) },
       (_, index) => ({
@@ -95,21 +94,17 @@ describe("a fight in the Badlands", () => {
     const { fight, experience, health } = await readActivityNow(owner.id);
 
     expect(fight?.monster.id).toBe(GNOME.id);
-    expect(experience.counts.slaying).toBe(0);
+    expect(experience.counts.slaying).toBe(1);
     expect(experience.experience).toBe(
-      slain.experience.experience -
-        EVENT_KIND_WEIGHTS["checking-off"] -
-        GLUTTON.hitPoints,
+      slain.experience.experience - EVENT_KIND_WEIGHTS["checking-off"],
     );
-    expect(health).toBeLessThan(slain.health);
+    expect(health).toBe(slain.health);
   });
 });
 
 describe("word damage in the Badlands", () => {
   test("counts only words that raise the grimoire day's high", async () => {
-    const setup = await missedMorning();
-    const { owner, grimoire } = setup;
-    await atFixedInstants(setup);
+    const { owner, grimoire } = await fixedMorning();
     const monster = sampleMonster("troglodyte");
     const address = await testEssay(owner.id, grimoire.id, "Chapter 2");
     const midnight = startOfDate("2026-03-10", "UTC");
@@ -124,7 +119,7 @@ describe("word damage in the Badlands", () => {
     const first = await saveParagraph(
       owner.id,
       address,
-      { text: "draft ".repeat(initialWords).trim() },
+      { place: { kind: "end" }, text: "draft ".repeat(initialWords).trim() },
       new Date(midnight.getTime() + firstSaveHour * MS_PER_HOUR),
     );
     requireTestCondition(

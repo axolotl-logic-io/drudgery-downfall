@@ -37,7 +37,6 @@ async function seedFight(
       .insert(fightRecords)
       .values({
         userId: user.id,
-        startedBy: user.id,
         monster,
         startedAt,
         closedAt,

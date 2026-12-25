@@ -6,11 +6,14 @@ function savedWithHistory(
   grimoireId: GrimoireId,
   passageId: PassageId,
   version: number,
-  kind: "undo" | "redo" = "undo",
 ): { kind: "saved"; historyRequest: PassageHistoryRequest } {
   return {
     kind: "saved",
-    historyRequest: { grimoireId, passageId, change: { kind, version } },
+    historyRequest: {
+      grimoireId,
+      passageId,
+      change: { kind: "undo", version },
+    },
   };
 }
 

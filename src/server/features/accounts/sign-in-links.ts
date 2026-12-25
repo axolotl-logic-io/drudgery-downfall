@@ -14,8 +14,8 @@ import {
   type EmailProblem,
 } from "@/server/shared/email/email-failure.ts";
 import { withholdEmail } from "@/server/shared/email/withheld-email.ts";
+import { databaseErrorCase } from "@/server/shared/errors/database-errors.ts";
 import { logFailure } from "@/server/shared/errors/error-log.ts";
-import { toAppError } from "@/server/shared/errors/to-app-error.ts";
 import { systemNow } from "@/util/shared/clock.ts";
 
 interface SignInLinkRequest {
@@ -28,14 +28,11 @@ interface SignInLinkRequest {
 
 // What to log an unsent email as: the email's own problem, or, when saving
 // the link failed before it, retryable if the database was unreachable.
-// Logs the saving failure itself as an app error.
 function unsentProblem(error: unknown): EmailProblem {
   if (error instanceof EmailError) {
     return error.problem;
   }
-  if (
-    toAppError(error, "emailSignInLink").errorCase === "database-unreachable"
-  ) {
+  if (databaseErrorCase(error) === "database-unreachable") {
     return "retryable";
   }
   return "our-bug";

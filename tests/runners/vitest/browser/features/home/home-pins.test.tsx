@@ -1,10 +1,10 @@
 import { describe, expect, test, vi } from "vitest";
-import { page } from "vitest/browser";
+import { type Locator, page } from "vitest/browser";
 import { render } from "vitest-browser-react";
 import { holdAction } from "#tests/runners/vitest/browser/shared/hold-action-test-kit.ts";
 import { inPageFrame } from "#tests/runners/vitest/browser/shared/page-frame-test-kit.tsx";
+import { renderInSite } from "#tests/runners/vitest/browser/shared/render-in-site-test-kit.tsx";
 import {
-  LAPTOP_VIEWPORT,
   PHONE_VIEWPORT,
   settled,
   setViewport,
@@ -13,7 +13,7 @@ import { named } from "#tests/shared/stable/named.ts";
 import { changeHomePinAction } from "@/actions/features/home/home-pin-actions.ts";
 import { HomePins } from "@/components/features/home/home-pins.tsx";
 import type { HomeWidgetView } from "@/components/features/home/home-widget-view.ts";
-import { NotificationProvider } from "@/components/features/site/notification.tsx";
+import { STREAKS_ID } from "@/components/features/streaks/streaks-id.ts";
 import { GRIMOIRE_OVERVIEW_COPY } from "@/copy/features/grimoires/grimoire-overview.ts";
 import { HOME_COPY } from "@/copy/features/home/home.ts";
 import {
@@ -22,9 +22,9 @@ import {
   type HomeWidget,
 } from "@/domain/features/home/home-pins.ts";
 
-const VITALS: string = HOME_COPY.widgets.vitals.name;
-const FIGHT: string = HOME_COPY.widgets.fight.name;
-const RECURRING: string = HOME_COPY.widgets.recurring.name;
+const VITALS = HOME_COPY.widgets.vitals.name;
+const FIGHT = HOME_COPY.widgets.fight.name;
+const RECURRING = HOME_COPY.widgets.recurring.name;
 
 const DETAIL = "2 things";
 
@@ -40,7 +40,7 @@ const WIDGETS: Readonly<Record<HomeWidget, HomeWidgetView>> = {
   inbox: widget("inbox"),
 };
 // A row for each widget, under the header row.
-const TABLE_ROWS: number = HOME_WIDGET.options.length + 1;
+const TABLE_ROWS = HOME_WIDGET.options.length + 1;
 
 async function renderPins(pins: readonly HomePin[]): Promise<void> {
   await render(inPageFrame(<HomePins savedPins={pins} widgets={WIDGETS} />));
@@ -65,11 +65,11 @@ function wordCount(text: string): number {
   return text.split(" ").length;
 }
 
-function pinned(): ReturnType<typeof page.getByRole> {
+function pinned(): Locator {
   return page.getByRole(...named("region", HOME_COPY.pinned));
 }
 
-function allWidgets(): ReturnType<typeof page.getByRole> {
+function allWidgets(): Locator {
   return page.getByRole(...named("region", HOME_COPY.all));
 }
 
@@ -135,14 +135,39 @@ describe("the pinned widgets on Home", () => {
     pinRecurring.answer({ kind: "saved" });
   });
 
+  test("a link to Recurring tasks opens its card, or its row until it is pinned", async () => {
+    const anchor = `id="${STREAKS_ID}"`;
+    const { rerender } = await render(
+      inPageFrame(<HomePins savedPins={[]} widgets={WIDGETS} />),
+    );
+
+    await expect
+      .element(allWidgets().getByRole("row").filter({ hasText: RECURRING }))
+      .toContainHTML(anchor);
+
+    await rerender(
+      inPageFrame(
+        <HomePins
+          savedPins={[
+            { id: "vitals", row: null },
+            { id: "recurring", row: null },
+          ]}
+          widgets={WIDGETS}
+        />,
+      ),
+    );
+
+    await expect
+      .element(pinned().getByRole(...named("region", RECURRING)))
+      .toContainHTML(anchor);
+  });
+
   test("a pin that can't be saved says so and what to do next", async () => {
     vi.mocked(changeHomePinAction).mockRejectedValueOnce(
       new TypeError("Failed to fetch"),
     );
-    await render(
-      <NotificationProvider>
-        {inPageFrame(<HomePins savedPins={[]} widgets={WIDGETS} />)}
-      </NotificationProvider>,
+    await renderInSite(
+      inPageFrame(<HomePins savedPins={[]} widgets={WIDGETS} />),
     );
 
     await allWidgets()
@@ -157,19 +182,15 @@ describe("the pinned widgets on Home", () => {
 
   test("wraps a card's name and detail between words on a phone", async () => {
     await setViewport(PHONE_VIEWPORT);
-    try {
-      await renderPins([{ id: "recurring", row: null }]);
-      const card = pinned().getByRole(...named("region", RECURRING));
-      const name = await card
-        .getByRole(...named("heading", RECURRING))
-        .findElement();
-      const detail = await card.getByText(DETAIL).findElement();
-      await settled();
+    await renderPins([{ id: "recurring", row: null }]);
+    const card = pinned().getByRole(...named("region", RECURRING));
+    const name = await card
+      .getByRole(...named("heading", RECURRING))
+      .findElement();
+    const detail = await card.getByText(DETAIL).findElement();
+    await settled();
 
-      expect(lineCount(name)).toBeLessThanOrEqual(wordCount(RECURRING));
-      expect(lineCount(detail)).toBeLessThanOrEqual(wordCount(DETAIL));
-    } finally {
-      await setViewport(LAPTOP_VIEWPORT);
-    }
+    expect(lineCount(name)).toBeLessThanOrEqual(wordCount(RECURRING));
+    expect(lineCount(detail)).toBeLessThanOrEqual(wordCount(DETAIL));
   });
 });

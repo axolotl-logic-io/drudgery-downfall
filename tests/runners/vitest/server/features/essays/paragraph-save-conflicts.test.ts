@@ -24,14 +24,13 @@ const FINAL_WORDS = 6;
 
 describe("paragraph save conflicts", () => {
   test("saving over a newer version is a conflict that gives the newer text, and saving again replaces it", async () => {
-    expect.hasAssertions();
-
     const { owner, member, grimoire } = await sharedGrimoire();
     const outsider = await testUser();
     const address = await testEssay(owner.id, grimoire.id, "Floods and memory");
 
     const { id, version } = savedParagraph(
       await saveParagraph(owner.id, address, {
+        place: { kind: "end" },
         text: "The river rose.",
       }),
     );
@@ -52,7 +51,7 @@ describe("paragraph save conflicts", () => {
         version,
         text: "A stranger's changes.",
       }),
-    ).resolves.toStrictEqual({ kind: "unavailable" });
+    ).resolves.toStrictEqual({ kind: "missing" });
 
     const at = new Date();
 
@@ -122,7 +121,10 @@ describe("paragraph save conflicts", () => {
     const grimoire = await testData(writer).grimoire();
     const address = await testEssay(writer.id, grimoire.id, "River records");
     const { id, version } = savedParagraph(
-      await saveParagraph(writer.id, address, { text: "Earlier draft." }),
+      await saveParagraph(writer.id, address, {
+        place: { kind: "end" },
+        text: "Earlier draft.",
+      }),
     );
     savedParagraph(
       await saveParagraph(writer.id, address, {

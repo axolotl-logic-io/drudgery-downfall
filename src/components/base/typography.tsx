@@ -30,11 +30,7 @@ function Heading({
   readonly size?: keyof typeof HEADING_STYLES;
 }): JSX.Element {
   return (
-    <Tag
-      {...props}
-      className={mergeClasses(HEADING_STYLES[size], className)}
-      data-heading={size}
-    />
+    <Tag {...props} className={mergeClasses(HEADING_STYLES[size], className)} />
   );
 }
 
@@ -52,11 +48,7 @@ function TextLink({
   readonly className?: string | undefined;
 }): JSX.Element {
   return (
-    <Tag
-      {...props}
-      className={mergeClasses(TEXT_LINK_STYLE, className)}
-      data-text-link=""
-    />
+    <Tag {...props} className={mergeClasses(TEXT_LINK_STYLE, className)} />
   );
 }
 

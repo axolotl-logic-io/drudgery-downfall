@@ -1,6 +1,6 @@
-import type { StoryContext } from "@storybook/nextjs-vite";
 import { spyOn, within } from "storybook/test";
 import preview from "#.storybook/preview.tsx";
+import type { PlayContext } from "#storybook/shared/play-open.ts";
 import { CopyTimerUrl } from "@/components/features/timer/copy-timer-url.tsx";
 import { TIMER_COPY } from "@/copy/features/timer/timer.ts";
 import { USER_ID } from "@/domain/shared/ids.ts";
@@ -27,10 +27,7 @@ export const Copied = meta.story({
       write.mockRestore();
     };
   },
-  play: async ({
-    canvas,
-    userEvent,
-  }: Pick<StoryContext, "canvas" | "userEvent">): Promise<void> => {
+  play: async ({ canvas, userEvent }: PlayContext): Promise<void> => {
     await userEvent.click(
       canvas.getByRole("button", { name: TIMER_COPY.copyTimerUrl }),
     );
@@ -47,15 +44,14 @@ export const ClipboardRefused = meta.story({
       write.mockRestore();
     };
   },
-  play: async ({
-    canvas,
-    userEvent,
-  }: Pick<StoryContext, "canvas" | "userEvent">): Promise<void> => {
+  play: async ({ canvas, userEvent }: PlayContext): Promise<void> => {
     await userEvent.click(
       canvas.getByRole("button", { name: TIMER_COPY.copyTimerUrl }),
     );
     const url = new URL(sharedTimerPath(ACCOUNT_ID), globalThis.location.origin)
       .href;
-    await within(document.body).findByText(TIMER_COPY.copyTimerUrlFailed(url));
+    await within(document.body).findByText(
+      `The URL couldn’t be copied. Copy it from here: ${url}`,
+    );
   },
 });

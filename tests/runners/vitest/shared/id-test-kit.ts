@@ -1,7 +1,5 @@
 // Domain ids for tests, which cannot write a branded id as a literal. Each
-// function makes a new random id, or the id that a given value names, and
-// throws instead of returning undefined. A new id type takes one more
-// `sampleId` line.
+// function makes a new random id, or the id that a given value names.
 
 import { NODE_ID, type NodeId } from "@/domain/features/essays/outline.ts";
 import {
@@ -20,52 +18,31 @@ import {
   type UserId,
 } from "@/domain/shared/ids.ts";
 
-// Makes the id that value names, by default a new random UUID; throws,
-// naming the function and the value, if it names none.
-type SampleId<Id> = (value?: string) => Id;
-
-// The function called name that makes ids with parse.
-function sampleId<Id>(
-  name: string,
-  parse: (value: string) => Id | undefined,
-): SampleId<Id> {
-  return (value: string = crypto.randomUUID()): Id => {
-    const id = parse(value);
-    if (id === undefined) {
-      throw new Error(`${name}: "${value}" is not a valid id`);
-    }
-    return id;
-  };
+function sampleUserId(value: string = crypto.randomUUID()): UserId {
+  return USER_ID.parse(value);
 }
 
-const sampleUserId: SampleId<UserId> = sampleId(
-  "sampleUserId",
-  (value) => USER_ID.safeParse(value).data,
-);
-const sampleGrimoireId: SampleId<GrimoireId> = sampleId(
-  "sampleGrimoireId",
-  (value) => GRIMOIRE_ID.safeParse(value).data,
-);
+function sampleGrimoireId(value: string = crypto.randomUUID()): GrimoireId {
+  return GRIMOIRE_ID.parse(value);
+}
 
-const samplePassageId: SampleId<PassageId> = sampleId(
-  "samplePassageId",
-  (value) => PASSAGE_ID.safeParse(value).data,
-);
+function samplePassageId(value: string = crypto.randomUUID()): PassageId {
+  return PASSAGE_ID.parse(value);
+}
 
-const sampleTaskId: SampleId<TaskId> = sampleId(
-  "sampleTaskId",
-  (value) => TASK_ID.safeParse(value).data,
-);
+function sampleTaskId(value: string = crypto.randomUUID()): TaskId {
+  return TASK_ID.parse(value);
+}
 
-const sampleNodeId: SampleId<NodeId> = sampleId(
-  "sampleNodeId",
-  (value) => NODE_ID.safeParse(value).data,
-);
+function sampleNodeId(value: string = crypto.randomUUID()): NodeId {
+  return NODE_ID.parse(value);
+}
 
-const sampleZoteroReferenceId: SampleId<ZoteroReferenceId> = sampleId(
-  "sampleZoteroReferenceId",
-  (value) => ZOTERO_REFERENCE_ID.safeParse(value).data,
-);
+function sampleZoteroReferenceId(
+  value: string = crypto.randomUUID(),
+): ZoteroReferenceId {
+  return ZOTERO_REFERENCE_ID.parse(value);
+}
 
 export {
   sampleGrimoireId,

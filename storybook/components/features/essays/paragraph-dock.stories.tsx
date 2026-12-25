@@ -1,19 +1,13 @@
 import { fn } from "storybook/test";
 import preview from "#.storybook/preview.tsx";
-import { INTRO_PARAGRAPH, NEXT_PARAGRAPH } from "#storybook/shared/essays.ts";
+import {
+  CURRENT_PARAGRAPH,
+  INTRO_PARAGRAPH,
+  NEXT_PARAGRAPH,
+} from "#storybook/shared/essays.ts";
+import { playOpen } from "#storybook/shared/play-open.ts";
 import { ParagraphDock } from "@/components/features/essays/paragraph-dock.tsx";
-import type { ParagraphContext } from "@/hooks/features/essays/use-paragraph-context.ts";
-
-const CONTEXT: ParagraphContext = {
-  previous: INTRO_PARAGRAPH,
-  next: NEXT_PARAGRAPH,
-  before: [],
-  after: [],
-  contextMode: "none",
-  contextOpen: false,
-  setContextOpen: fn(),
-  selectContext: fn(),
-};
+import { ESSAY_COPY as COPY } from "@/copy/features/essays/essay.ts";
 
 // The paragraph editor's actions: the paragraphs before and after, the
 // context to show around this one, and a citation. A phone keeps them at the
@@ -22,9 +16,12 @@ const meta = preview.meta({
   component: ParagraphDock,
   args: {
     busy: false,
-    context: CONTEXT,
-    onMovePrevious: fn(),
-    onMoveNext: fn(),
+    view: {
+      paragraphs: [INTRO_PARAGRAPH, CURRENT_PARAGRAPH, NEXT_PARAGRAPH],
+      index: 1,
+      current: CURRENT_PARAGRAPH,
+    },
+    onMove: fn(),
     onOpenPicker: fn(),
   },
 });
@@ -32,11 +29,17 @@ const meta = preview.meta({
 export const BetweenParagraphs = meta.story({});
 
 export const OnlyParagraph = meta.story({
-  args: { context: { ...CONTEXT, previous: undefined, next: undefined } },
+  args: {
+    view: {
+      paragraphs: [CURRENT_PARAGRAPH],
+      index: 0,
+      current: CURRENT_PARAGRAPH,
+    },
+  },
 });
 
 export const Busy = meta.story({ args: { busy: true } });
 
 export const ChoosingContext = meta.story({
-  args: { context: { ...CONTEXT, contextMode: "both", contextOpen: true } },
+  play: playOpen("dialog", COPY.context),
 });

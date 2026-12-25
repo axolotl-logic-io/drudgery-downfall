@@ -11,7 +11,7 @@ import type { TaskChange } from "@/domain/features/passages/task.ts";
 import { writePassageContents } from "@/server/features/passages/task-writes.ts";
 
 describe("refused changes to tasks", () => {
-  test("a refused change refreshes the page unless only its text was wrong", async () => {
+  test("a refused change refreshes the page unless only its texts were wrong", async () => {
     const owner = await testUser();
     const grimoire = await testData(owner).grimoire();
     const task = await testData(owner).task(grimoire, "Buy flour");
@@ -20,38 +20,44 @@ describe("refused changes to tasks", () => {
 
     function doesRefusalExpireRead(
       change: TaskChange,
-      kind: "invalid-text" | "missing" | "unchanged",
+      refusal: Exclude<
+        Awaited<ReturnType<typeof writePassageContents>>,
+        { kind: "saved" }
+      >,
     ): Promise<boolean> {
       return doesWriteExpireRead(
         () => readTasksNow(owner.id, grimoire.id, passageId),
         async () => {
           await expect(
             writePassageContents(owner.id, grimoire.id, passageId, change),
-          ).resolves.toStrictEqual({ kind });
+          ).resolves.toStrictEqual(refusal);
         },
       );
     }
 
     await expect(
       doesRefusalExpireRead(
-        { kind: "edit", id: task.id, text: "" },
-        "invalid-text",
+        { kind: "split", id: task.id, texts: ["Buy yeast", "buy YEAST"] },
+        { kind: "equal-parts" },
       ),
     ).resolves.toBe(false);
     await expect(
       doesRefusalExpireRead(
         { kind: "check", id: task.id, checkedOff: false },
-        "unchanged",
+        { kind: "unchanged" },
       ),
     ).resolves.toBe(true);
     await expect(
       doesRefusalExpireRead(
-        { kind: "add", text: " BUY flour", cadence: "daily" },
-        "unchanged",
+        { kind: "add", text: "BUY flour", cadence: "daily" },
+        { kind: "duplicate", text: "Buy flour", checkedOff: false },
       ),
     ).resolves.toBe(true);
     await expect(
-      doesRefusalExpireRead({ kind: "remove", id: sampleTaskId() }, "missing"),
+      doesRefusalExpireRead(
+        { kind: "remove", id: sampleTaskId() },
+        { kind: "missing" },
+      ),
     ).resolves.toBe(true);
   });
 });

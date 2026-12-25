@@ -1,19 +1,10 @@
-import type { StoryContext } from "@storybook/nextjs-vite";
 import { mocked } from "storybook/test";
 import preview from "#.storybook/preview.tsx";
+import type { PlayContext } from "#storybook/shared/play-open.ts";
+import { TIME_ZONES } from "#storybook/shared/time-zones.ts";
 import { setTimeZoneAction } from "@/actions/features/accounts/settings-actions.ts";
 import { TimeZoneForm } from "@/components/features/accounts/time-zone-form.tsx";
 import { ACCOUNT_COPY } from "@/copy/features/accounts/account.ts";
-
-const TIME_ZONES: readonly string[] = [
-  "America/New_York",
-  "America/Chicago",
-  "America/Denver",
-  "America/Los_Angeles",
-  "Europe/London",
-  "Asia/Tokyo",
-  "UTC",
-];
 
 const meta = preview.meta({
   component: TimeZoneForm,
@@ -25,20 +16,11 @@ const meta = preview.meta({
 
 export const Default = meta.story({});
 
-export const UtcDefault = meta.story({
-  args: {
-    saved: "UTC",
-  },
-});
-
 export const Failed = meta.story({
   beforeEach: (): void => {
     mocked(setTimeZoneAction).mockRejectedValueOnce(new Error("No answer"));
   },
-  play: async ({
-    canvas,
-    userEvent,
-  }: Pick<StoryContext, "canvas" | "userEvent">): Promise<void> => {
+  play: async ({ canvas, userEvent }: PlayContext): Promise<void> => {
     await userEvent.click(
       canvas.getByRole("button", { name: ACCOUNT_COPY.saveTimeZone }),
     );

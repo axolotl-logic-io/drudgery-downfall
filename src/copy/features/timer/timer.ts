@@ -2,7 +2,7 @@
 // timer link that names no schedule.
 
 import { MINUTES_PER_HOUR } from "@/constants/shared/time.ts";
-import { formatCount, formatQuantity } from "@/copy/shared/count.ts";
+import { formatCount, formatQuantity, unitFor } from "@/copy/shared/count.ts";
 import { signedWords } from "@/copy/shared/signed-words.ts";
 import { pageTitle } from "@/copy/shared/site.ts";
 
@@ -18,13 +18,13 @@ function minutesLabel(minutes: number): string {
 }
 
 function sprintWords(words: number): string {
-  const unit = Math.abs(words) === 1 ? "word" : "words";
-  return `${signedWords(words)} ${unit}`;
+  return `${signedWords(words)} ${unitFor(Math.abs(words), "word", "words")}`;
 }
 
 const PHASES = { work: "Work", break: "Break" } as const;
 const OPEN_PANEL = "Open Timer panel";
 const START = "Start";
+const INVALID_HEADING = "This isn’t a timer link";
 
 const TIMER_COPY = {
   heading: "Timer",
@@ -36,8 +36,6 @@ const TIMER_COPY = {
     `${label} ${formatCount(minutes)} min`,
   next: (kind: keyof typeof PHASES): string => `Next · ${PHASES[kind]}`,
   title: pageTitle("Timer"),
-  panelLink: "Timer",
-  runningTitle: pageTitle("Running timer"),
   sharedTitle: pageTitle("Shared timer"),
   idle: `To start a timer, select ${OPEN_PANEL}, then select ${START}.`,
   sharedWaiting: "This timer hasn’t started yet.",
@@ -47,6 +45,8 @@ const TIMER_COPY = {
   start: START,
   startAgain: "Start again",
   startFailed: "The timer couldn’t be started. Try again.",
+  stop: "Stop",
+  stopFailed: "The timer couldn’t be stopped. Try again.",
   phase: (kind: keyof typeof PHASES): string => PHASES[kind],
   remainingLabel: "Time left",
   sprintsToday: "Today’s sprints",
@@ -66,15 +66,15 @@ const TIMER_COPY = {
   obsCopy: "Copy URL",
   obsCopyFailed:
     "The URL couldn’t be copied. Select and copy it from the OBS URL field.",
-  obsOpen: "Open shared timer",
+  obsOpen: "Open this view",
   obsPreview: "Browser Source preview",
   obsHint:
-    "This public URL follows your current timer. Paste it into an OBS Browser Source or share it with anyone.",
+    "This public URL shows only your current timer, without the site’s header or panels. Paste it into an OBS Browser Source.",
   // What a screen reader hears after a copy.
   copied: "URL copied.",
-  invalidHeading: "This isn’t a timer link",
-  invalid:
-    "Personal timer links use the account’s address. Global timer links use the work and break lengths and a start of 0.",
+  invalidTitle: pageTitle(INVALID_HEADING),
+  invalidHeading: INVALID_HEADING,
+  invalid: "Personal timer links use the account’s address.",
 } as const;
 
 export { TIMER_COPY };

@@ -1,12 +1,6 @@
-import type { JSX } from "react";
 import preview from "#.storybook/preview.tsx";
 import { CITATION } from "#storybook/shared/essays.ts";
 import { ReferenceEntry } from "@/components/features/zotero/reference-entry.tsx";
-import { ZOTERO_COPY } from "@/copy/features/zotero/zotero.ts";
-
-const DETAILS: JSX.Element = (
-  <span className="text-sm text-muted">{ZOTERO_COPY.list.openInZotero}</span>
-);
 
 // A reference's works cited entry, with what its row shows under it.
 const meta = preview.meta({
@@ -15,5 +9,3 @@ const meta = preview.meta({
 });
 
 export const Entry = meta.story({});
-
-export const WithDetails = meta.story({ args: { children: DETAILS } });

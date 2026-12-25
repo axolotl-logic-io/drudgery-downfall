@@ -10,7 +10,10 @@ import {
 } from "#tests/runners/vitest/server/shared/lock-test-kit.ts";
 import { testUser } from "#tests/shared/test-database/user-test-kit.ts";
 import { steerZotero } from "#tests/shared/zotero/fake-zotero-test-kit.ts";
-import { zoteroGrimoire } from "#tests/shared/zotero/zotero-test-kit.ts";
+import {
+  importPassage,
+  zoteroGrimoire,
+} from "#tests/shared/zotero/zotero-test-kit.ts";
 import { PASSAGE_ID } from "@/domain/features/passages/passage.ts";
 import type { GrimoireId, UserId } from "@/domain/shared/ids.ts";
 import {
@@ -22,7 +25,12 @@ import {
 import { readZoteroKey } from "@/server/features/zotero/zotero-sealed-keys.ts";
 import { saveZoteroPassageSettings } from "@/server/features/zotero/zotero-settings-writes.ts";
 import { importZoteroCollection } from "@/server/features/zotero/zotero-sync.ts";
-import { getDb, type Transaction } from "@/server/shared/db/client.ts";
+import {
+  getDb,
+  inTransaction,
+  type Transaction,
+} from "@/server/shared/db/client.ts";
+import { grimoires } from "@/server/shared/db/tables/grimoires.ts";
 import { passages } from "@/server/shared/db/tables/passages.ts";
 import {
   zoteroAuthorizations,
@@ -83,8 +91,8 @@ describe("new Zotero List passages at the same time", () => {
     );
 
     expect([floods, droughts]).toStrictEqual([
-      saved(expect.toSatisfy((id) => PASSAGE_ID.safeParse(id).success)),
-      saved(expect.toSatisfy((id) => PASSAGE_ID.safeParse(id).success)),
+      saved({ kind: "added", id: expect.any(String) }),
+      saved({ kind: "added", id: expect.any(String) }),
     ]);
     expect(again).toMatchObject({
       value: { kind: "name-taken", passageName: "Floods" },
@@ -108,12 +116,10 @@ describe("settings of Zotero Lists at the same time", () => {
           kind: "add-collection",
           name,
         });
-        return PASSAGE_ID.parse(
-          await importZoteroCollection(owner.id, grimoireId, {
-            collectionKey,
-            checkable: false,
-          }),
-        );
+        return importPassage(owner.id, grimoireId, {
+          collectionKey,
+          checkable: false,
+        });
       }),
     );
     function save(
@@ -149,6 +155,36 @@ describe("settings of Zotero Lists at the same time", () => {
         .innerJoin(zoteroPassages, eq(zoteroPassages.passageId, passages.id))
         .where(eq(passages.id, PASSAGE_ID.parse(floods))),
     ).resolves.toStrictEqual([{ name: "Lakes", checkable: false }]);
+  });
+});
+
+describe("changes to Zotero Lists while a paragraph save is open", () => {
+  test("new settings and an import don't wait for it", async () => {
+    const { owner, grimoireId, passageId, collectionKey } =
+      await zoteroGrimoire(await testUser(), { items: TWO_BOOKS });
+
+    await inTransaction(async (tx) => {
+      // The lock that a paragraph save holds.
+      await tx
+        .select({ id: grimoires.id })
+        .from(grimoires)
+        .where(eq(grimoires.id, grimoireId))
+        .for("key share");
+
+      await expect(
+        saveZoteroPassageSettings(
+          owner.id,
+          { grimoireId, passageId },
+          { name: "Rivers", checkable: true },
+        ),
+      ).resolves.toBe("saved");
+      await expect(
+        importZoteroCollection(owner.id, grimoireId, {
+          collectionKey,
+          checkable: false,
+        }),
+      ).resolves.toMatchObject({ kind: "added" });
+    });
   });
 });
 

@@ -22,7 +22,7 @@ function pendingTasks(): Promise<void>[] {
   return pending;
 }
 
-// A task that fails is logged by the app. We only need it to settle.
+// A failed task counts as settled too.
 function ignoreOutcome(): void {
   // Only that the task has settled matters.
 }

@@ -1,14 +1,12 @@
-import type { StoryContext } from "@storybook/nextjs-vite";
 import type { JSX } from "react";
 import preview from "#.storybook/preview.tsx";
-import { setBy } from "#storybook/shared/callbacks.ts";
+import type { PlayContext } from "#storybook/shared/play-open.ts";
 import { StoryState } from "#storybook/shared/story-state.tsx";
 import { Button } from "@/components/base/button.tsx";
 import {
   ExperienceFeedback,
   ReportExperienceTotal,
 } from "@/components/features/experience/experience-feedback.tsx";
-import { EXPERIENCE_COPY } from "@/copy/features/experience/experience.ts";
 import type { MonsterDamage } from "@/domain/features/experience/feedback-totals.ts";
 import { USER_ID } from "@/domain/shared/ids.ts";
 
@@ -65,10 +63,20 @@ function feedback(
     <ExperienceFeedback>
       <ReportExperienceTotal snapshot={snapshot} />
       <div className="flex gap-2">
-        <Button onClick={setBy(checkedOff(snapshot), change)}>
+        <Button
+          onClick={(): void => {
+            change(checkedOff(snapshot));
+          }}
+        >
           {CHECK_OFF}
         </Button>
-        <Button onClick={setBy(slew(snapshot), change)}>{SLAY}</Button>
+        <Button
+          onClick={(): void => {
+            change(slew(snapshot));
+          }}
+        >
+          {SLAY}
+        </Button>
       </div>
     </ExperienceFeedback>
   );
@@ -84,21 +92,15 @@ const meta = preview.meta({
 export const Quiet = meta.story({});
 
 export const AfterCheckOff = meta.story({
-  play: async ({
-    canvas,
-    userEvent,
-  }: Pick<StoryContext, "canvas" | "userEvent">): Promise<void> => {
+  play: async ({ canvas, userEvent }: PlayContext): Promise<void> => {
     await userEvent.click(canvas.getByRole("button", { name: CHECK_OFF }));
-    await canvas.findByText(EXPERIENCE_COPY.worth(CHECK_OFF_EXPERIENCE));
+    await canvas.findByText("+15 experience");
   },
 });
 
 export const AfterSlaying = meta.story({
-  play: async ({
-    canvas,
-    userEvent,
-  }: Pick<StoryContext, "canvas" | "userEvent">): Promise<void> => {
+  play: async ({ canvas, userEvent }: PlayContext): Promise<void> => {
     await userEvent.click(canvas.getByRole("button", { name: SLAY }));
-    await canvas.findByText(EXPERIENCE_COPY.worth(SLAYING_EXPERIENCE));
+    await canvas.findByText("+50 experience");
   },
 });

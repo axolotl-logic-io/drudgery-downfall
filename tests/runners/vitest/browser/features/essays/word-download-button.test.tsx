@@ -1,7 +1,7 @@
 // The page makes the Word file in the browser, so the user can change what to
 // export while it is under way. These tests replace the file's generator.
 
-import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
+import { beforeEach, describe, expect, test, vi } from "vitest";
 import { page } from "vitest/browser";
 import { render } from "vitest-browser-react";
 import { holdAction } from "#tests/runners/vitest/browser/shared/hold-action-test-kit.ts";
@@ -43,10 +43,6 @@ describe("an essay's Word download", () => {
         saved.push(this.download);
       },
     );
-  });
-
-  afterEach(() => {
-    vi.restoreAllMocks();
   });
 
   test("the page saves the Word file once it is ready", async () => {

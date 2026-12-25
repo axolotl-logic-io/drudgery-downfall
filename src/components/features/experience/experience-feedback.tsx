@@ -44,7 +44,11 @@ interface ExperienceGain extends Gain {
   readonly revision: number;
 }
 
-const GAIN_DISPLAY_MS = 2500;
+// How long the notice stays: the time for its first message, more for each
+// further one, and more again for a new circle or a slain monster.
+const FIRST_MESSAGE_MS = 2500;
+const FURTHER_MESSAGE_MS = 1500;
+const BIG_NEWS_MS = 2000;
 // The notice's messages stand apart by spacing alone, so each one also ends as
 // a sentence for a screen reader, which would run them together.
 const MESSAGE_END: JSX.Element = (
@@ -115,6 +119,19 @@ function gainBetween(before: FeedbackTotals, after: FeedbackTotals): Gain {
   };
 }
 
+function displayMs({
+  experience,
+  circle,
+  healing,
+  damage,
+  slain,
+}: Gain): number {
+  const single = [experience > 0, circle !== undefined, healing > 0];
+  const messages = single.filter(Boolean).length + damage.length + slain.length;
+  const time = FIRST_MESSAGE_MS + (messages - 1) * FURTHER_MESSAGE_MS;
+  return circle !== undefined || slain.length > 0 ? time + BIG_NEWS_MS : time;
+}
+
 // Keep the previous total in the shared site layout so replacing a route's header
 // preserves the baseline. The first total for each account sets that baseline.
 // Gains share one notice. Only experience gains play a sound.
@@ -160,7 +177,7 @@ function ExperienceFeedback({
     }
     const timeout = setTimeout(() => {
       setGain(undefined);
-    }, GAIN_DISPLAY_MS);
+    }, displayMs(gain));
     return (): void => {
       clearTimeout(timeout);
     };

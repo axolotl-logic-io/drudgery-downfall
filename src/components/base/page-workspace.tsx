@@ -16,19 +16,17 @@ function PageWorkspace({
   as = "div",
   inset = "none",
   gap = 6,
-  className,
   children,
 }: {
   readonly as?: "article" | "div";
   readonly inset?: keyof typeof INSETS;
   readonly gap?: ComponentProps<typeof Stack>["gap"];
-  readonly className?: string;
   readonly children: ReactNode;
 }): JSX.Element {
   return (
     <Stack
       as={as}
-      className={mergeClasses("relative", INSETS[inset], className)}
+      className={mergeClasses("relative", INSETS[inset])}
       gap={gap}
     >
       {children}

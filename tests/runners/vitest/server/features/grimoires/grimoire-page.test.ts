@@ -3,7 +3,7 @@
 // statement. A cold page sends that statement and the session check. The
 // exceptions send one more: a section whose passage is gone, and Zotero setup.
 import { renderToStaticMarkup } from "react-dom/server";
-import { beforeEach, describe, expect, test, vi } from "vitest";
+import { describe, expect, test, vi } from "vitest";
 import {
   savedParagraph,
   testEssay,
@@ -18,7 +18,6 @@ import GrimoirePage, {
   generateMetadata,
 } from "@/app/grimoires/[grimoireId]/page.tsx";
 import { headerBreadcrumbs } from "@/components/features/site/header-breadcrumbs.ts";
-import { GRIMOIRE_MEMBERS_COPY } from "@/copy/features/grimoires/grimoire-members.ts";
 import { PROBLEMS_COPY } from "@/copy/shared/problems.ts";
 import { pageTitle } from "@/copy/shared/site.ts";
 import type { User } from "@/domain/features/accounts/user.ts";
@@ -65,7 +64,10 @@ async function openGrimoire(): Promise<OpenGrimoire> {
   const { tasks } = await startingPassages(her.id, grimoireId);
   const address = await testEssay(her.id, grimoireId, "Rivers");
   const paragraph = savedParagraph(
-    await saveParagraph(her.id, address, { text: "Water rose." }),
+    await saveParagraph(her.id, address, {
+      place: { kind: "end" },
+      text: "Water rose.",
+    }),
   );
   return {
     user: her,
@@ -125,10 +127,6 @@ const ADDRESSES: [string, (open: OpenGrimoire) => Query][] = [
     }),
   ],
 ];
-
-beforeEach(() => {
-  vi.mocked(readGrimoirePage).mockClear();
-});
 
 describe("a grimoire's page and its header", () => {
   test.for(ADDRESSES)(
@@ -214,29 +212,29 @@ describe("grimoire page", () => {
     const { id } = await herData.grimoire("Fox den");
     const { tasks } = await startingPassages(her.id, id);
 
-    await expect(titleOf(id)).resolves.toBe(pageTitle("Fox den"));
+    await expect(titleOf(id)).resolves.toBe("Fox den · Drudgery's Downfall");
     await expect(titleOf(id, { section: tasks.id })).resolves.toBe(
-      pageTitle(tasks.name),
+      `${tasks.name} · Drudgery's Downfall`,
     );
     await expect(titleOf(id, { section: "members" })).resolves.toBe(
-      pageTitle(GRIMOIRE_MEMBERS_COPY.heading),
+      "Members · Drudgery's Downfall",
     );
   });
 
-  test("the grimoire's starting context appears on Overview", async () => {
+  test("the grimoire's motivation appears on Overview", async () => {
     const { her } = await twoUsers();
-    const startingContext = "Learn more about foxes";
+    const motivation = "Learn more about foxes";
     const grimoire = await createGrimoire(
       her.id,
       GRIMOIRE_NAME.parse("Own fox"),
       {
-        startingContext,
+        motivation,
       },
     );
 
     const html = await pageHtml(grimoire.id);
 
-    expect(html).toContain(startingContext);
+    expect(html).toContain(motivation);
   });
 });
 

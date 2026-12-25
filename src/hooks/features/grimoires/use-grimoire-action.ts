@@ -20,11 +20,11 @@ interface Outcome<Saved extends SavedAction = SavedAction> {
   readonly show?: (() => void) | undefined;
   readonly savedStatus?: string | undefined;
   readonly keep?: (result: Saved) => void;
-  readonly refused?: () => void;
+  readonly refused?: (() => void) | undefined;
   readonly formProblem?: ((problem: string) => void) | undefined;
   readonly report?: (feedback: Feedback<Saved>) => void;
-  // Reports the answer even after the visit ends, for Undo in a notification
-  // that outlasts the control that made the change.
+  // Reports a saved change even after the visit ends, for Undo in a
+  // notification that outlasts the control that made the change.
   readonly reportsLate?: boolean;
 }
 
@@ -69,13 +69,15 @@ function answered<Saved extends SavedAction>(
   return {};
 }
 
-// Feedback and local effects belong to the visit that submitted the edit.
-// The promise reports the server outcome even after that visit ends.
+// Feedback and local effects belong to the visit that submitted the edit. After
+// that visit ends, a notification shows the problem of an edit that failed. The
+// promise reports the server outcome even after that visit ends.
 function useGrimoireAction<Request, Saved extends SavedAction = SavedAction>(
   action: (request: Request) => Promise<ActionResult<Saved>>,
   failed: string = PASSAGES_COPY.saveFailed,
 ): GrimoireAction<Request, Saved> {
   const location = usePanelLocation();
+  const notify = useNotification();
   const [state, setState] = useState<EditState>(() => ({
     visit: { location },
     pending: 0,
@@ -155,13 +157,15 @@ function useGrimoireAction<Request, Saved extends SavedAction = SavedAction>(
                 return { ...current, problem: next.problem };
               });
             });
+          } else if (result.kind === "problem") {
+            notify(result.text, { error: true });
           } else if (outcome.reportsLate === true) {
             outcome.report?.(answered(result, outcome));
           }
           resolve(result.kind === "saved");
         });
       }),
-    [action, failed, visit],
+    [action, failed, notify, visit],
   );
   const start = useCallback(
     (request: Request, outcome?: Outcome<Saved>): void => {

@@ -149,6 +149,8 @@ const ESSAY_COPY = Object.freeze({
     }
     return `${formatCount(count)} buried references match`;
   },
+  buriedReferences: (count: number): string =>
+    formatQuantity(count, "buried reference", "buried references"),
   showBuried: "Show",
   hideBuried: "Hide",
   join: "Join with previous paragraph",
@@ -161,7 +163,7 @@ const ESSAY_COPY = Object.freeze({
   keepWriting: "Keep writing",
   conflict: "This paragraph changed while you were writing.",
   savedText: "Newer saved text",
-  savedBy: (writer: string): string => `Saved by ${writer} · `,
+  savedBy: (writer: string): string => `Saved by ${writer}`,
   unknownWriter: "Unknown writer",
   paragraphRemoved: "This paragraph was removed.",
   saveAnyway: "Save anyway",
@@ -196,7 +198,7 @@ const ESSAY_COPY = Object.freeze({
     "The place for this paragraph is no longer available.",
   destinationMissing: "The destination is no longer available.",
   cycle: "A section can’t move into itself or a section inside it.",
-  failed: "The change couldn’t be saved. Try again.",
+  failed: "The change to your essay couldn’t be saved. Try again.",
   // The page stays open with any text the user hasn't saved.
   signedOut:
     "You’re signed out, so this couldn’t be saved. Sign in again in another tab, then try again here.",
@@ -221,7 +223,11 @@ const ESSAY_COPY = Object.freeze({
     removed: "Note removed.",
     restored: "Note restored.",
     unavailable: "This note is no longer available.",
+    changed: "This note changed while you were writing.",
     failed: "The note couldn’t be saved. Try again.",
+    // The database couldn’t add, edit, remove or restore a note.
+    changeFailed:
+      "The change to your essay’s notes couldn’t be saved. Try again.",
     removeFailed: "The note couldn’t be removed. Try again.",
     restoreFailed: "The note couldn’t be restored.",
   },

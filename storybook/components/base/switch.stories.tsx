@@ -1,7 +1,6 @@
-import type { JSX } from "react";
+import type { ChangeEvent, JSX } from "react";
 import { fn } from "storybook/test";
 import preview from "#.storybook/preview.tsx";
-import { checkedBy } from "#storybook/shared/callbacks.ts";
 import { StoryState } from "#storybook/shared/story-state.tsx";
 import { Switch } from "@/components/base/switch.tsx";
 
@@ -19,7 +18,9 @@ function bareSwitch(
     <Switch
       aria-label="Show seconds"
       checked={isChecked}
-      onChange={checkedBy(change)}
+      onChange={(event: ChangeEvent<HTMLInputElement>): void => {
+        change(event.target.checked);
+      }}
     />
   );
 }

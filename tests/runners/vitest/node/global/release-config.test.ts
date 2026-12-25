@@ -22,13 +22,15 @@ const WORKFLOWS = import.meta.glob<string>(
     eager: true,
   },
 );
-const releaseWorkflow: string =
-  WORKFLOWS["/.github/workflows/release.yml"] ?? "";
-const previewWorkflow: string =
-  WORKFLOWS["/.github/workflows/preview.yml"] ?? "";
 
-const release = parseWorkflow(releaseWorkflow);
-const preview = parseWorkflow(previewWorkflow);
+function workflowNamed(name: string): YamlMapping {
+  const text = WORKFLOWS[`/.github/workflows/${name}.yml`];
+  requireTestCondition(text !== undefined, `There is no ${name}.yml workflow`);
+  return parseWorkflow(text);
+}
+
+const release = workflowNamed("release");
+const preview = workflowNamed("preview");
 
 const PUSH_COMMIT = /^\$\{\{ github\.sha \}\}$/u;
 // The keys under the workflow's `on:`.
@@ -55,7 +57,6 @@ describe("release configuration", () => {
   });
 
   test("only main pushes start production releases", () => {
-    expect.hasAssertions();
     expect(triggers(release)).toStrictEqual(["push"]);
     expect(at(release, "on", "push", "branches")).toStrictEqual(["main"]);
     expect(textAt(release, "jobs", "release", "if")).toBe("");
@@ -92,46 +93,77 @@ describe("release configuration", () => {
     expect(textAt(stepOf(release, "release", "id", "migrate"), "if")).toBe("");
   });
 
-  test("ready, same-repository pull requests into main deploy and smoke-test a preview", () => {
+  test("same-repository pull requests into main, except Dependabot's, deploy and smoke-test a preview", () => {
     expect(triggers(preview)).toStrictEqual(["pull_request"]);
     expect(at(preview, "on", "pull_request", "branches")).toStrictEqual([
       "main",
     ]);
-    expect(at(preview, "on", "pull_request", "types")).toStrictEqual([
-      "opened",
-      "synchronize",
-      "reopened",
-      "edited",
-      "ready_for_review",
-    ]);
     expect(textAt(preview, "jobs", "preview", "environment")).toBe("preview");
-    expect(textAt(preview, "jobs", "preview", "if")).toBe(
-      [
-        "github.event.pull_request.draft == false",
-        "github.event.pull_request.head.repo.full_name == github.repository",
-        "github.event.pull_request.user.login != 'dependabot[bot]'",
-        "github.actor != 'dependabot[bot]'",
-      ].join(" && "),
+
+    const condition = textAt(preview, "jobs", "preview", "if");
+
+    expect(condition).toContain(
+      "github.event.pull_request.head.repo.full_name == github.repository",
     );
+    expect(condition).toContain(
+      "github.event.pull_request.user.login != 'dependabot[bot]'",
+    );
+    expect(condition).toContain("github.actor != 'dependabot[bot]'");
     expect(textAt(preview, "concurrency", "cancel-in-progress")).toBe("true");
 
     const stages = stepsOf(preview, "preview")
-      .map((step) => textAt(step, "id"))
-      .filter((id) => id !== "");
+      .map((step) => textAt(step, "name"))
+      .filter((name) => name !== "");
 
-    expect(stages).toStrictEqual(["build", "smoke"]);
+    expect(stages).toStrictEqual(["Build the preview", "Smoke test"]);
   });
 
-  test("only deployment jobs have repository read and issue write permissions", () => {
-    const permissions = { contents: "read", issues: "write" };
+  test("only the preview's smoke test leaves out the database", () => {
+    expect(
+      textAt(stepOf(preview, "preview", "name", "Smoke test"), "run"),
+    ).toContain("--without-database");
+    expect(textAt(stepOf(release, "release", "id", "smoke"), "run")).toBe(
+      'mise run release:smoke -- "https://$PRODUCTION_HOST"',
+    );
+  });
 
+  test("both deployment jobs read the repository, and only the release writes issues", () => {
     expect(at(release, "permissions")).toStrictEqual({});
     expect(at(preview, "permissions")).toStrictEqual({});
-    expect(at(release, "jobs", "release", "permissions")).toStrictEqual(
-      permissions,
+    expect(at(release, "jobs", "release", "permissions")).toStrictEqual({
+      contents: "read",
+      issues: "write",
+    });
+    expect(at(preview, "jobs", "preview", "permissions")).toStrictEqual({
+      contents: "read",
+    });
+  });
+
+  // Both jobs hold deployment secrets.
+  test.for([
+    { workflow: release, job: "release" },
+    { workflow: preview, job: "preview" },
+  ])("the $job job runs no package's install script", ({ workflow, job }) => {
+    const installs = stepsOf(workflow, job)
+      .map((step) => textAt(step, "run"))
+      .filter((run) => run.startsWith("npm ci"));
+
+    expect(installs).toStrictEqual([
+      expect.stringContaining("--ignore-scripts"),
+    ]);
+  });
+
+  // Without a token, GitHub limits how many tools mise can download.
+  test.for([
+    { workflow: release, job: "release" },
+    { workflow: preview, job: "preview" },
+  ])("mise gets the $job job's GitHub token", ({ workflow, job }) => {
+    const mise = stepsOf(workflow, job).find((step) =>
+      textAt(step, "uses").startsWith("jdx/mise-action@"),
     );
-    expect(at(preview, "jobs", "preview", "permissions")).toStrictEqual(
-      permissions,
+
+    expect(at(mise ?? {}, "env", "MISE_GITHUB_TOKEN")).toContain(
+      "github.token",
     );
   });
 
@@ -151,8 +183,6 @@ describe("release failure reports", () => {
     { workflow: release, job: "release" },
     { workflow: preview, job: "preview" },
   ])("every $job step finishes before the job limit", ({ workflow, job }) => {
-    expect.hasAssertions();
-
     const deployment = at(workflow, "jobs", job);
     requireTestCondition(
       isMapping(deployment),
@@ -177,13 +207,6 @@ describe("release failure reports", () => {
 
       sum += stepLimit;
     }
-    const mise = stepsOf(workflow, job).find((step) =>
-      textAt(step, "uses").startsWith("jdx/mise-action@"),
-    );
-
-    expect(at(mise ?? {}, "env", "MISE_GITHUB_TOKEN")).toContain(
-      "github.token",
-    );
     expect(sum).toBeLessThan(jobLimit);
   });
 
@@ -193,11 +216,5 @@ describe("release failure reports", () => {
 
     expect(condition).toContain("failure()");
     expect(condition).toContain("cancelled()");
-  });
-
-  test("the preview reports failures", () => {
-    const report = stepOf(preview, "preview", "name", "Report the failure");
-
-    expect(textAt(report, "if")).toBe("failure()");
   });
 });

@@ -20,11 +20,7 @@ import {
   StepDialog,
 } from "@/components/base/dialog-steps.tsx";
 import { TextField } from "@/components/base/field.tsx";
-import {
-  Alert,
-  FormStatus,
-  LoadingStatus,
-} from "@/components/base/form-message.tsx";
+import { Alert, FormStatus } from "@/components/base/form-message.tsx";
 import { Icon } from "@/components/base/icon.tsx";
 import type { NewPassageZotero } from "@/components/features/grimoires/new-passage-zotero.ts";
 import { ZoteroSetupBusy } from "@/components/features/zotero/zotero-setup-busy.ts";
@@ -80,21 +76,20 @@ function NamedPassageForm({
     setNameProblem(undefined);
     onBusy(true);
     await request(async (): Promise<ActionResult> => {
-      const answer = await savePassageAction({}, form);
-      const { saved, error, passageId } = answer;
-      if (saved !== true) {
-        isNameRefused = answer.nameProblem !== undefined;
+      const answer = await savePassageAction(form);
+      if (answer.kind === "name-problem") {
+        isNameRefused = true;
         setNameProblem(answer.nameProblem);
-        return {
-          kind: "problem",
-          text: answer.nameProblem ?? error ?? COPY.failed,
-        };
+        return { kind: "problem", text: answer.nameProblem };
+      }
+      if (answer.kind === "problem") {
+        return { kind: "problem", text: answer.error };
       }
       onSaved();
-      if (kind === "essay" && passageId !== undefined) {
-        router.push(grimoirePath(grimoireId, passageId));
-      } else {
+      if (answer.passageId === undefined) {
         notify(GRIMOIRE_OVERVIEW_COPY.allPassages.made(name));
+      } else {
+        router.push(grimoirePath(grimoireId, answer.passageId));
       }
       return { kind: "saved" };
     }).finally(() => {
@@ -117,6 +112,7 @@ function NamedPassageForm({
     <DialogStepForm onSubmit={make}>
       <TextField
         autoComplete="off"
+        data-step-start={true}
         label={label}
         hint={`${COPY.hints(kind)} ${PASSAGES_COPY.nameHint}`}
         name="name"
@@ -182,11 +178,16 @@ function NewPassageDialog({
   function toDetails(event: SubmitEvent<HTMLFormElement>): void {
     event.preventDefault();
     setStep("details");
-    if (
-      kind === "zotero-collection" &&
-      zotero !== undefined &&
-      zotero.setup === undefined
-    ) {
+    if (zotero === undefined) {
+      return;
+    }
+    if (kind !== "zotero-collection") {
+      // Another kind leaves the Zotero setup, which would open the dialog again
+      // when the page next loads.
+      if (zotero.setup !== undefined) {
+        router.replace(zotero.back, { scroll: false });
+      }
+    } else if (zotero.setup === undefined) {
       startLoading(() => {
         router.replace(zotero.href, { scroll: false });
       });
@@ -204,6 +205,7 @@ function NewPassageDialog({
     (option) => option !== "zotero-collection" || zotero !== undefined,
   );
   let body: ReactNode;
+  let isWaiting = false;
   if (step === "kind") {
     body = (
       <DialogStepForm onSubmit={toDetails}>
@@ -244,13 +246,11 @@ function NewPassageDialog({
   } else if (zotero?.setup !== undefined && !loading) {
     body = <ZoteroSetupBusy value={setSaving}>{zotero.setup}</ZoteroSetupBusy>;
   } else {
+    isWaiting = true;
     body = (
-      <>
-        <LoadingStatus>{COPY.loadingZotero}</LoadingStatus>
-        <DialogStepFoot>
-          <DialogCancel>{COPY.cancel}</DialogCancel>
-        </DialogStepFoot>
-      </>
+      <DialogStepFoot>
+        <DialogCancel>{COPY.cancel}</DialogCancel>
+      </DialogStepFoot>
     );
   }
   let title: string = COPY.title;
@@ -267,7 +267,6 @@ function NewPassageDialog({
       current={current}
       label={COPY.steps}
       steps={[COPY.kind, COPY.details]}
-      firstField=".zotero-collection input"
       back={back}
       closeLabel={COPY.close}
       closeDisabled={saving}
@@ -285,6 +284,9 @@ function NewPassageDialog({
         </Button>
       }
     >
+      <FormStatus icon="more">
+        {isWaiting === true && COPY.loadingZotero}
+      </FormStatus>
       {body}
     </StepDialog>
   );

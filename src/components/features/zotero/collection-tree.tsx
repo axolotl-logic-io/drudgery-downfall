@@ -24,7 +24,7 @@ function CollectionTree({
         nested && "ps-5",
       )}
     >
-      {nodes.map((node) => (
+      {nodes.map((node, index) => (
         <li key={node.key}>
           <label
             htmlFor={`${treeId}-${node.key}`}
@@ -37,6 +37,7 @@ function CollectionTree({
               value={node.key}
               defaultChecked={node.key === chosen}
               required={true}
+              data-step-start={(!nested && index === 0) || undefined}
             />
             <span className="min-w-0 wrap-anywhere">{node.name}</span>
             {node.count !== undefined && (

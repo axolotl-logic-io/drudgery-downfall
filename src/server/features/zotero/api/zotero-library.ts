@@ -6,9 +6,7 @@ import { z } from "zod";
 import type { WorksCitedEntry } from "@/domain/features/zotero/zotero.ts";
 import { entryFromBib } from "@/server/features/zotero/api/works-cited.ts";
 import {
-  allPages,
-  apiJson,
-  libraryPath,
+  LibraryReading,
   parsed,
   type ZoteroKey,
 } from "@/server/features/zotero/api/zotero-request.ts";
@@ -41,6 +39,17 @@ interface ZoteroItem {
   readonly href: string | undefined;
 }
 
+// A collection's name, and the bibliographic items directly in it.
+interface CollectionWithItems {
+  readonly name: string;
+  // Undefined when the library hasn't changed since the items were last read.
+  readonly items: readonly ZoteroItem[] | undefined;
+  // The Works Cited style and the library's version that the items come from,
+  // for the next read. Null when Zotero sent an item without its entry or its
+  // citation, which it may send next time.
+  readonly itemsVersion: string | null;
+}
+
 const COLLECTION_RESPONSE = z.object({
   key: z.string(),
   meta: z.object({ numItems: z.number().int().optional() }).optional(),
@@ -67,10 +76,8 @@ const ITEM_RESPONSE = z.object({
 // Every collection in the personal library, subcollections included.
 async function readCollections(key: ZoteroKey): Promise<ZoteroCollection[]> {
   const operation = "readCollections";
-  const objects = await allPages(operation, key.apiKey, {
-    path: `${libraryPath(key)}/collections`,
-    query: {},
-  });
+  const reading = new LibraryReading(key);
+  const { objects } = await reading.readAll(operation, "/collections");
   return objects.map((object) => {
     const collection = parsed(operation, COLLECTION_RESPONSE, object);
     const parent: string | undefined =
@@ -84,20 +91,6 @@ async function readCollections(key: ZoteroKey): Promise<ZoteroCollection[]> {
       count: collection.meta?.numItems,
     };
   });
-}
-
-// The collection's name; missing when it is gone.
-async function readCollectionName(
-  key: ZoteroKey,
-  collectionKey: string,
-): Promise<string> {
-  const operation = "readCollectionName";
-  const { body } = await apiJson(
-    operation,
-    key.apiKey,
-    `${libraryPath(key)}/collections/${encodeURIComponent(collectionKey)}`,
-  );
-  return parsed(operation, COLLECTION_RESPONSE, body).data.name;
 }
 
 function citationFromZotero(html: string | undefined): string | null {
@@ -121,19 +114,41 @@ function toItem(operation: string, object: unknown): ZoteroItem | undefined {
   };
 }
 
-// The bibliographic items directly in the collection, with their Works
-// Cited entries; missing when the collection is gone.
-async function readCollectionItems(
+// The collection, whose items Zotero sends only when the library has changed
+// since earlier, the itemsVersion of the last read; missing when the collection
+// is gone. Another style changes the entries, so it reads the items again.
+async function readCollectionWithItems(
   key: ZoteroKey,
   collectionKey: string,
-): Promise<ZoteroItem[]> {
-  const operation = "readCollectionItems";
-  const objects = await allPages(operation, key.apiKey, {
-    path: `${libraryPath(key)}/collections/${encodeURIComponent(collectionKey)}/items/top`,
-    query: { format: "json", include: "bib,citation,data", style: STYLE },
-  });
-  return objects.flatMap((object) => toItem(operation, object) ?? []);
+  earlier: string | null,
+): Promise<CollectionWithItems> {
+  const operation = "readCollectionWithItems";
+  const path = `/collections/${encodeURIComponent(collectionKey)}`;
+  const reading = new LibraryReading(key);
+  const { body } = await reading.read(operation, path);
+  const { name } = parsed(operation, COLLECTION_RESPONSE, body).data;
+  const [style, readVersion] = earlier?.split(" ") ?? [];
+  const since = style === STYLE ? readVersion : undefined;
+  const { objects, version } = await reading.readAll(
+    operation,
+    `${path}/items/top`,
+    { format: "json", include: "bib,citation,data", style: STYLE },
+    since,
+  );
+  if (version === since) {
+    return { name, items: undefined, itemsVersion: earlier };
+  }
+  const items = objects.flatMap((object) => toItem(operation, object) ?? []);
+  const isComplete = items.every(
+    ({ entry, defaultCitationText }) =>
+      entry.length > 0 && defaultCitationText !== null,
+  );
+  return {
+    name,
+    items,
+    itemsVersion: isComplete ? `${STYLE} ${version}` : null,
+  };
 }
 
 export type { ZoteroCollection, ZoteroItem };
-export { readCollectionItems, readCollectionName, readCollections };
+export { readCollections, readCollectionWithItems };

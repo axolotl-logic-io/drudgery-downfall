@@ -1,4 +1,3 @@
-import { useState } from "react";
 import { z } from "zod";
 import { ESSAY_COPY as COPY } from "@/copy/features/essays/essay.ts";
 import type {
@@ -10,34 +9,38 @@ import { useBrowserPreference } from "@/hooks/shared/use-browser-preference.ts";
 
 const CONTEXT_MODE = z.enum(["none", "before", "after", "both", "all"]);
 type ContextMode = z.infer<typeof CONTEXT_MODE>;
+type ParagraphPlace = Pick<
+  ParagraphEditorView,
+  "current" | "paragraphs" | "index"
+>;
 const STORAGE_KEY = "essay-paragraph-context";
 
 const preferences = createBrowserPreferences(
   (stored) => CONTEXT_MODE.safeParse(stored).data ?? "none",
-  "latest",
 );
 
+// The paragraphs that a mode shows before and after the one being edited. Only
+// the nearest ones are labelled as such.
 function contextParagraphs(
   mode: ContextMode,
-  paragraphs: readonly ParagraphView[],
-  beforeIndex: number,
-  afterIndex: number,
+  { current, paragraphs, index }: ParagraphPlace,
 ): {
   readonly before: readonly ParagraphView[];
   readonly after: readonly ParagraphView[];
   readonly beforeLabel?: string;
   readonly afterLabel?: string;
 } {
+  const afterIndex = index + Number(current !== undefined);
   if (mode === "all") {
     return {
-      before: paragraphs.slice(0, beforeIndex),
+      before: paragraphs.slice(0, index),
       after: paragraphs.slice(afterIndex),
     };
   }
   let before: readonly ParagraphView[] = [];
   let after: readonly ParagraphView[] = [];
   if (mode === "before" || mode === "both") {
-    before = paragraphs.slice(Math.max(beforeIndex - 1, 0), beforeIndex);
+    before = paragraphs.slice(Math.max(index - 1, 0), index);
   }
   if (mode === "after" || mode === "both") {
     after = paragraphs.slice(afterIndex, afterIndex + 1);
@@ -50,48 +53,13 @@ function contextParagraphs(
   };
 }
 
-interface ParagraphContext {
-  readonly previous: ParagraphView | undefined;
-  readonly next: ParagraphView | undefined;
-  readonly before: readonly ParagraphView[];
-  readonly after: readonly ParagraphView[];
-  readonly beforeLabel?: string;
-  readonly afterLabel?: string;
-  readonly contextMode: ContextMode;
-  readonly contextOpen: boolean;
-  readonly setContextOpen: (open: boolean) => void;
-  readonly selectContext: (choice: ContextMode) => void;
+function useContextMode(): ContextMode {
+  return useBrowserPreference(preferences, STORAGE_KEY);
 }
 
-function useParagraphContext({
-  current,
-  paragraphs,
-  index,
-}: ParagraphEditorView): ParagraphContext {
-  const mode = useBrowserPreference(preferences, STORAGE_KEY);
-  const [sheet, setSheet] = useState(false);
-  const previous: ParagraphView | undefined =
-    index > 0 ? paragraphs.at(index - 1) : undefined;
-  let afterIndex = index;
-  if (current !== undefined) {
-    afterIndex += 1;
-  }
-  const next = paragraphs.at(afterIndex);
-
-  function selectContext(choice: ContextMode): void {
-    preferences.write(STORAGE_KEY, choice);
-    setSheet(false);
-  }
-  return {
-    previous,
-    next,
-    ...contextParagraphs(mode, paragraphs, index, afterIndex),
-    contextMode: mode,
-    contextOpen: sheet,
-    setContextOpen: setSheet,
-    selectContext,
-  };
+function chooseContextMode(mode: ContextMode): void {
+  preferences.write(STORAGE_KEY, mode);
 }
 
-export type { ContextMode, ParagraphContext };
-export { CONTEXT_MODE, useParagraphContext };
+export type { ContextMode, ParagraphPlace };
+export { CONTEXT_MODE, chooseContextMode, contextParagraphs, useContextMode };

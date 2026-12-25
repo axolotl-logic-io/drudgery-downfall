@@ -4,7 +4,6 @@ import { afterEach, describe, expect, test } from "vitest";
 import type { ViteUserConfig } from "vitest/config";
 import { createViteServer } from "vitest/node";
 import { ROOT } from "#scripts/repository-root.mts";
-import { matching } from "#tests/runners/vitest/shared/matchers.mts";
 import { prebundledBrowserDeps } from "#vitest.browser-deps.mts";
 
 // One of the site's own files, as the importer.
@@ -61,7 +60,7 @@ describe("the list of pre-bundled browser test dependencies", () => {
     await expect(
       pluginContainer.resolveId(UNLISTED_PACKAGE, APP_FILE),
     ).resolves.toMatchObject({
-      id: matching.stringContaining(UNLISTED_PACKAGE),
+      id: expect.stringContaining(UNLISTED_PACKAGE),
     });
   });
 

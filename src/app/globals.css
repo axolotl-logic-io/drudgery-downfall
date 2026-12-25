@@ -37,7 +37,7 @@
 @custom-variant hover-capable (@media (hover: hover));
 @layer base {
   html {
-    /* Keep controls at 44 CSS px regardless of the theme's spacing unit. */
+    /* Keep controls at 44 CSS px. */
     --target-size: 2.75rem;
     --page-column-width: 64rem;
     --page-column-wide-gutter: --spacing(6);
@@ -103,7 +103,7 @@
   --spacing-ornament-divider: calc(var(--orn-divider-width) / 2);
   --shadow-frame:
     inset 0 0 0 var(--frame-inset) var(--surface),
-    inset 0 0 0 calc(var(--frame-inset) + var(--frame-keyline)) var(--frame-ink),
+    inset 0 0 0 calc(var(--frame-inset) + var(--frame-keyline)) var(--line),
     var(--raised-shadow);
   --text-step-number: 0.6875rem;
   --radius-bar: 2px;
@@ -137,14 +137,10 @@
   font-variant-caps: all-small-caps;
 }
 
-@utility frame-corners-panel {
-  --frame-corner: var(--orn-corner-panel-size);
+@utility frame-corners {
+  --frame-corner: var(--orn-corner-size);
 }
 
 @utility frame-corners-feature {
   --frame-corner: var(--orn-corner-feature-size);
-}
-
-@utility frame-corners-dialog {
-  --frame-corner: var(--orn-corner-dialog-size);
 }

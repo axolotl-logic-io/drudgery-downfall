@@ -2,7 +2,9 @@ import { vi } from "vitest";
 import {
   checkOffEvent,
   daily,
+  SINCE,
   sampleActivity,
+  sampleFight,
 } from "#tests/runners/vitest/shared/health-test-kit.ts";
 import { NO_EVENTS } from "@/constants/features/experience/experience.ts";
 import type { Activity } from "@/domain/features/health/health.ts";
@@ -20,10 +22,11 @@ const MABEL_ACTIVITY: Activity = sampleActivity({
     checkOffEvent("Journal", "2026-11-28T09:05:00Z", "2026-11-27T12:00:00Z"),
   ],
   tasks: [daily("Floss"), daily("Take vitamins"), daily("Stretch")],
+  fights: [sampleFight(SINCE)],
 });
 
 const readActivityNow = vi.fn<typeof reads.readActivityNow>(() =>
   Promise.resolve(MABEL_ACTIVITY),
 );
 
-export { MABEL_ACTIVITY, readActivityNow };
+export { readActivityNow };

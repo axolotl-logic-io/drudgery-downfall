@@ -6,6 +6,7 @@ import { requireTestCondition } from "#tests/shared/condition-test-kit.ts";
 import { readPassages } from "#tests/shared/test-database/page-reads-test-kit.ts";
 import { savePassageAction } from "@/actions/features/passages/passage-actions.ts";
 import { PASSAGES_COPY } from "@/copy/features/passages/passages.ts";
+import { changeGrimoireStatus } from "@/server/features/grimoires/grimoire-writes.ts";
 
 describe("passage settings", () => {
   test("a passage is made and changed with a valid name, and a stranger can't change it", async () => {
@@ -17,22 +18,18 @@ describe("passage settings", () => {
       type: "task",
     };
 
-    const invalid = await savePassageAction(
-      {},
-      formOf({ ...fields, name: " " }),
-    );
-
-    expect(invalid.nameProblem).toBe(PASSAGES_COPY.nameProblem("missing"));
-
-    const { type: draftType } = invalid.draft ?? {};
-
-    expect(draftType).toBe("task");
+    await expect(
+      savePassageAction(formOf({ ...fields, name: " " })),
+    ).resolves.toMatchObject({
+      nameProblem: PASSAGES_COPY.nameProblem("missing"),
+      draft: { type: "task" },
+    });
     expect(
       (await readPassages(owner.id, grimoireId)).map(({ name }) => name),
     ).toStrictEqual(["Tasks", "Ideas"]);
 
-    await expect(savePassageAction({}, formOf(fields))).resolves.toStrictEqual({
-      saved: true,
+    await expect(savePassageAction(formOf(fields))).resolves.toStrictEqual({
+      kind: "saved",
     });
 
     const passages = await readPassages(owner.id, grimoireId);
@@ -53,8 +50,8 @@ describe("passage settings", () => {
       passageId: added.id,
     });
 
-    await expect(savePassageAction({}, edit)).resolves.toStrictEqual({
-      saved: true,
+    await expect(savePassageAction(edit)).resolves.toStrictEqual({
+      kind: "saved",
     });
     expect((await readPassages(owner.id, grimoireId)).at(-1)).toMatchObject({
       id: added.id,
@@ -62,11 +59,22 @@ describe("passage settings", () => {
       type: "tally",
     });
 
+    const gone = await data.grimoire("Attic");
+    await changeGrimoireStatus(owner.id, gone.id, "deleted");
+    const moved = { ...fields, passageId: added.id, destination: gone.id };
+
+    await expect(savePassageAction(formOf(moved))).resolves.toMatchObject({
+      error: PASSAGES_COPY.changeProblems.inactive,
+    });
+    await expect(
+      savePassageAction(formOf({ ...moved, type: "essay" })),
+    ).resolves.toMatchObject({ error: PASSAGES_COPY.invalidChange });
+
     await signIn(stranger);
 
-    expect((await savePassageAction({}, edit)).error).toBe(
-      PASSAGES_COPY.unavailable,
-    );
+    await expect(savePassageAction(edit)).resolves.toMatchObject({
+      error: PASSAGES_COPY.unavailable,
+    });
     await expect(readPassages(stranger.id, grimoireId)).resolves.toStrictEqual(
       [],
     );

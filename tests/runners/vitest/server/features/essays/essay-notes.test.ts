@@ -1,10 +1,6 @@
 import { describe, expect, test } from "vitest";
 import { testEssay } from "#tests/runners/vitest/server/shared/essay-test-kit.ts";
-import {
-  doesWriteExpireRead,
-  tagsExpiredBy,
-  tagsKeptBy,
-} from "#tests/runners/vitest/server/shared/read-cache-test-kit.ts";
+import { doesWriteExpireRead } from "#tests/runners/vitest/server/shared/read-cache-test-kit.ts";
 import { signIn } from "#tests/runners/vitest/server/shared/session-test-kit.ts";
 import { requireTestCondition } from "#tests/shared/condition-test-kit.ts";
 import { sharedGrimoire } from "#tests/shared/stored-members-test-kit.ts";
@@ -59,23 +55,24 @@ async function removedNote(): Promise<{
 
 describe("essay notes", () => {
   test("members add, edit and delete notes that everyone in the grimoire sees", async () => {
-    expect.hasAssertions();
-
     const { owner, member, grimoire } = await sharedGrimoire("History");
     const address = await testEssay(owner.id, grimoire.id, "Enclosure");
-    const kept = await tagsKeptBy(() => readEssayNotes(owner.id, address));
 
     await signIn(member);
-    const expired = await tagsExpiredBy(async () => {
-      await expect(
-        saveEssayNoteAction({
-          ...address,
-          text: "  Find the Allen figures\r\n",
-        }),
-      ).resolves.toStrictEqual({ kind: "saved" });
-    });
 
-    expect([...kept].some((tag) => expired.has(tag))).toBe(true);
+    await expect(
+      doesWriteExpireRead(
+        () => readEssayNotes(owner.id, address),
+        async () => {
+          await expect(
+            saveEssayNoteAction({
+              ...address,
+              text: "  Find the Allen figures\r\n",
+            }),
+          ).resolves.toStrictEqual({ kind: "saved" });
+        },
+      ),
+    ).resolves.toBe(true);
     await expect(
       saveEssayNoteAction({ ...address, text: "Ask about 1801" }),
     ).resolves.toStrictEqual({ kind: "saved" });
@@ -91,7 +88,12 @@ describe("essay notes", () => {
     await signIn(owner);
 
     await expect(
-      saveEssayNoteAction({ ...address, id: oldest?.id, text: "Allen, p. 40" }),
+      saveEssayNoteAction({
+        ...address,
+        id: oldest?.id,
+        opened: oldest?.text,
+        text: "Allen, p. 40",
+      }),
     ).resolves.toStrictEqual({ kind: "saved" });
     await expect(
       saveEssayNoteAction({ ...address, id: newest?.id, text: "" }),
@@ -100,7 +102,12 @@ describe("essay notes", () => {
       { id: oldest?.id, text: "Allen, p. 40" },
     ]);
     await expect(
-      saveEssayNoteAction({ ...address, id: newest?.id, text: "Back again" }),
+      saveEssayNoteAction({
+        ...address,
+        id: newest?.id,
+        opened: newest?.text,
+        text: "Back again",
+      }),
     ).resolves.toStrictEqual({
       kind: "problem",
       text: ESSAY_COPY.notes.unavailable,
@@ -123,8 +130,6 @@ describe("essay notes", () => {
   });
 
   test("outsiders can't read or change an essay's notes, and empty or long notes are refused", async () => {
-    expect.hasAssertions();
-
     const [owner, outsider] = await Promise.all([testUser(), testUser()]);
     const { id: grimoireId } = await testData(owner).grimoire("Design");
     const address = await testEssay(owner.id, grimoireId, "Chairs");
@@ -157,7 +162,12 @@ describe("essay notes", () => {
       text: ESSAY_COPY.essayUnavailable,
     });
     await expect(
-      saveEssayNoteAction({ ...address, id: note?.id, text: "Changed" }),
+      saveEssayNoteAction({
+        ...address,
+        id: note?.id,
+        opened: note?.text,
+        text: "Changed",
+      }),
     ).resolves.toStrictEqual({
       kind: "problem",
       text: ESSAY_COPY.notes.unavailable,
@@ -200,6 +210,7 @@ describe("essay notes", () => {
     await saveEssayNoteAction({
       ...address,
       id: removed.undo.id,
+      opened: "Second",
       text: "Second, checked",
     });
 

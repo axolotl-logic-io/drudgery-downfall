@@ -37,7 +37,7 @@ describe("the form that asks for a sign-in link", () => {
     async ({ answer }) => {
       const action = vi.fn<ComponentProps<typeof LinkRequestForm>["action"]>();
       const request = holdAction(action);
-      await render(<LinkRequestForm action={action} words={LOGIN_COPY} />);
+      await render(<LinkRequestForm action={action} />);
       const send = page.getByRole(...named("button", LOGIN_COPY.send));
       await page
         .getByRole(...named("textbox", LOGIN_COPY.emailLabel))

@@ -1,4 +1,4 @@
-import { type JSX, useCallback } from "react";
+import type { JSX } from "react";
 import { Button } from "@/components/base/button.tsx";
 import { useNotification } from "@/hooks/shared/use-notification.ts";
 
@@ -13,10 +13,15 @@ function NoticeButton({
   readonly error: boolean;
 }): JSX.Element {
   const show = useNotification();
-  const notify = useCallback((): void => {
-    show(message, { error });
-  }, [show, message, error]);
-  return <Button onClick={notify}>{label}</Button>;
+  return (
+    <Button
+      onClick={(): void => {
+        show(message, { error });
+      }}
+    >
+      {label}
+    </Button>
+  );
 }
 
 export { NoticeButton };

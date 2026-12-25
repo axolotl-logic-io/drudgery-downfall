@@ -1,42 +1,12 @@
-import type { ComponentType, JSX } from "react";
 import preview from "#.storybook/preview.tsx";
-import {
-  startTimer,
-  TRAIL_ACCOUNT,
-  TRAIL_SCHEDULE,
-} from "#storybook/shared/timer.ts";
+import { InvalidTimer } from "@/components/features/timer/timer-display.tsx";
 import { TimerLinkPage } from "@/components/features/timer/timer-link-page.tsx";
-import { TimerContext } from "@/hooks/features/timer/use-account-timer.ts";
 
-function signedIn(Story: ComponentType): JSX.Element {
-  return (
-    <TimerContext
-      value={{
-        account: TRAIL_ACCOUNT,
-        schedule: TRAIL_SCHEDULE,
-        history: [],
-        start: startTimer,
-      }}
-    >
-      <Story />
-    </TimerContext>
-  );
-}
-
-// The page a timer link opens. The link's query chooses whether the page shows
+// The page of a timer link that names no timer. The link's query chooses whether the page shows
 // the timer only.
 const meta = preview.meta({
   component: TimerLinkPage,
-  args: { query: {}, children: <p>25:00</p> },
-  decorators: [signedIn],
+  args: { query: { mode: "focus" }, children: <InvalidTimer /> },
 });
 
-export const Setup = meta.story({});
-
-export const Running = meta.story({
-  args: { running: true },
-});
-
-export const TimerOnly = meta.story({
-  args: { running: true, query: { mode: "focus" } },
-});
+export const TimerOnly = meta.story({});

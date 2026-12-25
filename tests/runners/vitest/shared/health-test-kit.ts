@@ -1,14 +1,10 @@
-// Facts for the health replay: a Life grimoire's tasks, check-offs and
+// Facts for the health replay: a grimoire's tasks, check-offs and
 // words, and a Glutton fought since health began on 26 November 2026.
 
 import { GLUTTON } from "#tests/shared/fight-view-test-kit.ts";
 import { NO_EVENTS } from "@/constants/features/experience/experience.ts";
 import type { EventCounts } from "@/domain/features/experience/experience.ts";
-import {
-  FIGHT_ID,
-  type Fight,
-  type GrimoireRef,
-} from "@/domain/features/fights/fight.ts";
+import { FIGHT_ID, type Fight } from "@/domain/features/fights/fight.ts";
 import type {
   Activity,
   ActivityFacts,
@@ -18,17 +14,13 @@ import type {
   WatchedTask,
 } from "@/domain/features/health/health.ts";
 import { replayActivity } from "@/rules/features/health/health.ts";
-import { sampleGrimoireId, samplePassageId } from "./id-test-kit.ts";
+import { samplePassageId } from "./id-test-kit.ts";
 
-const LIFE: GrimoireRef = {
-  id: sampleGrimoireId("162f94f7-e88c-4978-bd9d-77d5703b3255"),
-  name: "Life",
-};
 const NOW = new Date("2026-11-28T15:00:00Z");
 const NOW_START = new Date("2026-11-28T00:00:00Z");
 const SINCE = new Date("2026-11-26T00:00:00Z");
-// The passage the tests' tasks and words are in.
-const HABITS = samplePassageId();
+// The essay the tests' words are in.
+const ESSAY = samplePassageId();
 const EXAMPLE_FIGHT_ID = FIGHT_ID.parse("6a12f405-0462-4ef5-b12a-fdec8273ed22");
 
 function event(
@@ -40,7 +32,7 @@ function event(
   return {
     event: kind,
     id: recordedAt,
-    source: "",
+    essay: undefined,
     taskKey: "",
     gainedAt: at,
     recordedAt: at,
@@ -63,12 +55,9 @@ function checkOffEvent(
   });
 }
 
-function daily(text: string, rest: Partial<WatchedTask> = {}): WatchedTask {
+function daily(key: string, rest: Partial<WatchedTask> = {}): WatchedTask {
   return {
-    key: text,
-    grimoire: LIFE,
-    passage: HABITS,
-    text,
+    key,
     cadence: "daily",
     recurringSince: undefined,
     createdAt: new Date("2026-11-01T09:00:00Z"),
@@ -91,7 +80,7 @@ function weekly(checkOffDays: WatchedTask["checkOffDays"]): WatchedTask {
 }
 
 function savedWords(words: number, at: string): EssayWords {
-  return { essay: HABITS, active: true, at: new Date(at), words };
+  return { essay: ESSAY, active: true, at: new Date(at), words };
 }
 
 function sampleFight(startedAt: Date): Fight {
@@ -101,18 +90,14 @@ function sampleFight(startedAt: Date): Fight {
     startedAt,
     fledAt: null,
     closedAt: null,
+    result: null,
   };
 }
 
-// Facts with tasks come with a fight since health began, unless given fights.
 function sampleReplay({
   counts = NO_EVENTS,
   ...rest
 }: Partial<ActivityFacts & { readonly counts: EventCounts }>): ActivityReplay {
-  let fights: readonly Fight[] = [];
-  if ((rest.tasks?.length ?? 0) > 0) {
-    fights = [sampleFight(rest.since ?? SINCE)];
-  }
   const facts: ActivityFacts = {
     now: NOW,
     since: SINCE,
@@ -122,7 +107,7 @@ function sampleReplay({
     tasks: [],
     words: [],
     activeEssays: 0,
-    fights,
+    fights: [],
     ...rest,
   };
   return replayActivity(facts, counts);
@@ -138,8 +123,6 @@ export {
   checkOffEvent,
   daily,
   event,
-  HABITS,
-  LIFE,
   NOW,
   NOW_START,
   SINCE,

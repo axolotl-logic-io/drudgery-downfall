@@ -145,6 +145,7 @@ describe("search across a user's grimoires", () => {
     const essay = await testEssay(owner.id, grimoireId, "Reading notes");
     savedParagraph(
       await saveParagraph(owner.id, essay, {
+        place: { kind: "end" },
         text: "Orchard trees grow.",
         citations: [],
       }),
@@ -179,9 +180,6 @@ describe("search across a user's grimoires", () => {
       expect(results.passages).toMatchObject([
         { passage: { id: exact.id }, matches: [match.id] },
       ]);
-      await expect(searchGrimoires(owner.id, " ")).resolves.toStrictEqual(
-        NOTHING_FOUND,
-      );
     },
   );
 

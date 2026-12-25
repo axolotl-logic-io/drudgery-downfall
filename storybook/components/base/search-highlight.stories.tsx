@@ -18,11 +18,3 @@ export const InMutedText = meta.story({
     </p>
   ),
 });
-
-export const NoMatch = meta.story({
-  args: { query: "archive" },
-});
-
-export const EmptyQuery = meta.story({
-  args: { query: "" },
-});

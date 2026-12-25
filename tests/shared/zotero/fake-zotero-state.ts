@@ -21,8 +21,10 @@ interface FakeCollection {
   readonly parent: string | undefined;
 }
 
-// Where the next request for a user's collection items waits.
+// Where a request for a user's collection items waits.
 interface Gate {
+  // How many requests still go on before the one that waits.
+  passing: number;
   readonly reached: PromiseWithResolvers<void>;
   readonly opened: PromiseWithResolvers<void>;
   isTaken: boolean;
@@ -33,8 +35,14 @@ interface FakeUser {
   readonly username: string;
   readonly collections: Map<string, FakeCollection>;
   readonly items: Map<string, FakeItem>;
+  // Every change to the library raises it.
+  version: number;
   // Whether every library request for the user fails.
   isFailing: boolean;
+  // Whether deleting one of the user's keys fails and leaves it working.
+  isKeepingKeys: boolean;
+  // What Zotero says that the user's keys may do.
+  access: unknown;
   gate: Gate | undefined;
 }
 
@@ -74,7 +82,10 @@ function userNamed({ users }: FakeState, username: string): FakeUser {
     username,
     collections: new Map(),
     items: new Map(),
+    version: 1,
     isFailing: false,
+    isKeepingKeys: false,
+    access: { user: { library: true, notes: false, write: false } },
     gate: undefined,
   };
   users.set(username, user);

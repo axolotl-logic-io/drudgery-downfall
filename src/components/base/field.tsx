@@ -123,7 +123,7 @@ function TextField(props: FieldProps & ControlProps<"input">): JSX.Element {
   return <Field {...props} control={TextInput} />;
 }
 
-// A labelled multi-line input, such as the grimoire's memory.
+// A labelled multi-line input, such as a new grimoire's Why.
 function TextAreaField(
   props: FieldProps & ControlProps<"textarea">,
 ): JSX.Element {

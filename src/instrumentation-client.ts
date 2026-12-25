@@ -1,3 +1,10 @@
+import { config } from "zod";
+
+// Next runs this file before the app's modules, so this turns off Zod's
+// generated code, which the Content-Security-Policy blocks, before any module
+// here creates a schema.
+config({ jitless: true });
+
 // Next calls its navigation hook inside the router's React transition.
 // Subscribers can use optimistic state that lasts for exactly that transition.
 const listeners = new Set<() => void>();

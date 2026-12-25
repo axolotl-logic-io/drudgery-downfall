@@ -192,7 +192,7 @@ describe("a shared grimoire's kept reads", () => {
     ).resolves.toBeUndefined();
   });
 
-  test("a member's new name expires the owner's Members tab", async () => {
+  test("a member's new name expires the owner's Members page", async () => {
     const { owner, member, grimoire } = await sharedGrimoire("Fox den");
 
     await expect(

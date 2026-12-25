@@ -1,22 +1,15 @@
-import {
-  type RefObject,
-  useCallback,
-  useOptimistic,
-  useRef,
-  useState,
-} from "react";
+import { type RefObject, useOptimistic, useRef, useState } from "react";
 import { changeOutlineAction } from "@/actions/features/essays/essay-actions.ts";
 import {
   foldsShowing,
   movePreview,
   type OutlineDialogMode,
-  outlineProblem,
 } from "@/components/features/essays/outline-view.ts";
 import { ESSAY_COPY as COPY } from "@/copy/features/essays/essay.ts";
 import type { EssayAddress } from "@/domain/features/essays/essay-address.ts";
 import type {
   EssayOutline,
-  OutlineResult,
+  SavedOutline,
 } from "@/domain/features/essays/essay-outline.ts";
 import type {
   Destination,
@@ -24,12 +17,11 @@ import type {
   OutlineChange,
   OutlineNode,
 } from "@/domain/features/essays/outline.ts";
-import type { ActionResult } from "@/domain/shared/action-result.ts";
 import { useOutlineFolds } from "@/hooks/features/essays/use-outline-folds.ts";
 import { useGrimoireAction } from "@/hooks/features/grimoires/use-grimoire-action.ts";
+import { useNextFocus } from "@/hooks/shared/use-next-focus.ts";
 import { useNotification } from "@/hooks/shared/use-notification.ts";
-
-type SavedOutline = Extract<OutlineResult, { kind: "saved" }>;
+import { reorderHandle } from "@/hooks/shared/use-reorder-focus.ts";
 
 const CHANGE_NOTICES: Readonly<
   Record<Exclude<OutlineChange["kind"], "remove" | "undo">, string>
@@ -39,24 +31,14 @@ const CHANGE_NOTICES: Readonly<
   move: COPY.moved,
 };
 
-async function editOutline(
-  request: EssayAddress & { readonly change: OutlineChange },
-): Promise<ActionResult<SavedOutline>> {
-  const result = await changeOutlineAction(request);
-  if (result.kind === "saved") {
-    return result;
-  }
-  return { kind: "problem", text: outlineProblem(result) };
-}
-
 // The section that a change puts something in, or undefined when the change
 // leaves every node where it is.
 function changedParent(change: OutlineChange): NodeId | null | undefined {
   if (change.kind === "move") {
     return change.to.parentId;
   }
-  if (change.kind === "add") {
-    return change.inside;
+  if (change.kind === "add" && change.place.kind === "inside") {
+    return change.place.id;
   }
   return undefined;
 }
@@ -72,9 +54,8 @@ interface OutlineEdit {
   readonly mode: OutlineDialogMode | undefined;
   readonly open: (dialog: OutlineDialogMode) => void;
   readonly closeDialog: () => void;
-  readonly restoreDialogFocus: () => boolean;
-  // The node whose handle takes the focus after a move or an undo.
-  readonly restoreFocus: () => string | undefined;
+  readonly restoreDialogFocus: () => undefined;
+  readonly listRef: RefObject<HTMLUListElement | null>;
 }
 
 // The outline's changes, and the dialog that makes them. sectionRef is the
@@ -92,14 +73,12 @@ function useOutlineEdit(
     clearProblem,
     run,
     start,
-  } = useGrimoireAction(editOutline, COPY.failed);
+  } = useGrimoireAction(changeOutlineAction, COPY.failed);
   const show = useNotification();
   const { folds, toggle, openTo } = useOutlineFolds(foldsKey);
   const [mode, setMode] = useState<OutlineDialogMode>();
   const returnFocusRef = useRef<HTMLElement | null>(null);
-  const focusHandleRef = useRef<
-    { visit: typeof visit; id: NodeId } | undefined
-  >(undefined);
+  const listRef = useRef<HTMLUListElement>(null);
   const [movePreviewState, preview] = useOptimistic<
     { visit: typeof visit; id: NodeId; to: Destination } | undefined
   >(undefined);
@@ -112,40 +91,27 @@ function useOutlineEdit(
     nodes = movePreview(nodes, id, to);
   }
   const busy = saving || isPreviewingMove;
+  const focusNext = useNextFocus(!busy && mode === undefined);
 
-  const open = useCallback(
-    (dialog: OutlineDialogMode): void => {
-      const active = document.activeElement;
-      returnFocusRef.current = null;
-      if (active instanceof HTMLElement) {
-        returnFocusRef.current = active;
-      }
-      clearProblem();
-      setMode(dialog);
-    },
-    [clearProblem],
-  );
+  // The node's handle takes the focus after a move or an undo, once it is
+  // enabled and no dialog is open.
+  function focusHandle(id: NodeId): void {
+    focusNext(() => reorderHandle(listRef.current, id));
+  }
 
-  const reportProblem = useCallback(
-    (message: string): void => {
-      show(message, { error: true });
-    },
-    [show],
-  );
-  const restore = useCallback(
-    (undo: NonNullable<SavedOutline["undo"]>): Promise<boolean> =>
-      run(
-        { ...address, change: { kind: "undo", ...undo } },
-        {
-          keep: (): void => {
-            focusHandleRef.current = { visit, id: undo.id };
-            show(COPY.restored);
-          },
-          formProblem: reportProblem,
-        },
-      ),
-    [address, reportProblem, run, show, visit],
-  );
+  function open(dialog: OutlineDialogMode): void {
+    const active = document.activeElement;
+    returnFocusRef.current = null;
+    if (active instanceof HTMLElement) {
+      returnFocusRef.current = active;
+    }
+    clearProblem();
+    setMode(dialog);
+  }
+
+  function reportProblem(message: string): void {
+    show(message, { error: true });
+  }
   function submit(change: OutlineChange): void {
     if (busy) {
       return;
@@ -157,8 +123,12 @@ function useOutlineEdit(
         ...(mode === undefined && { formProblem: reportProblem }),
         show: (): void => {
           if (change.kind === "move") {
-            focusHandleRef.current = { visit, id: change.id };
             preview({ visit, id: change.id, to: change.to });
+          }
+        },
+        refused: (): void => {
+          if (change.kind === "move") {
+            focusHandle(change.id);
           }
         },
         keep: ({ undo }: SavedOutline): void => {
@@ -167,11 +137,24 @@ function useOutlineEdit(
             openTo(outline.nodes, parent);
           }
           setMode(undefined);
+          if (change.kind === "move") {
+            focusHandle(change.id);
+          }
           if (undo !== undefined) {
             show(COPY.removed, {
               action: {
                 label: COPY.undo,
-                run: (): Promise<boolean> => restore(undo),
+                run: (): Promise<boolean> =>
+                  run(
+                    { ...address, change: { kind: "undo", ...undo } },
+                    {
+                      keep: (): void => {
+                        focusHandle(undo.id);
+                        show(COPY.restored);
+                      },
+                      formProblem: reportProblem,
+                    },
+                  ),
               },
               focus: true,
             });
@@ -183,34 +166,17 @@ function useOutlineEdit(
     );
   }
 
-  function restoreFocus(): string | undefined {
-    if (mode !== undefined) {
-      return undefined;
-    }
-    const { current } = focusHandleRef;
-    if (!busy) {
-      focusHandleRef.current = undefined;
-    }
-    if (current?.visit === visit) {
-      return current.id;
-    }
-    return undefined;
-  }
-
   function closeDialog(): void {
     setMode(undefined);
   }
-  const restoreDialogFocus = useCallback((): boolean => {
-    if (focusHandleRef.current?.visit !== visit) {
-      const target = returnFocusRef.current;
-      if (target?.isConnected === true) {
-        target.focus();
-      } else {
-        sectionRef.current?.focus();
-      }
+  function restoreDialogFocus(): undefined {
+    const target = returnFocusRef.current;
+    if (target?.isConnected === true) {
+      target.focus();
+    } else {
+      sectionRef.current?.focus();
     }
-    return false;
-  }, [sectionRef, visit]);
+  }
 
   return {
     nodes,
@@ -223,7 +189,7 @@ function useOutlineEdit(
     open,
     closeDialog,
     restoreDialogFocus,
-    restoreFocus,
+    listRef,
   };
 }
 

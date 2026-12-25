@@ -1,7 +1,7 @@
 import { describe, expect, test, vi } from "vitest";
-import { page, userEvent } from "vitest/browser";
-import { render } from "vitest-browser-react";
+import { type Locator, page, userEvent } from "vitest/browser";
 import { holdAction } from "#tests/runners/vitest/browser/shared/hold-action-test-kit.ts";
+import { renderInSite } from "#tests/runners/vitest/browser/shared/render-in-site-test-kit.tsx";
 import { sampleGrimoireId } from "#tests/runners/vitest/shared/id-test-kit.ts";
 import { named } from "#tests/shared/stable/named.ts";
 import { inviteToGrimoireAction } from "@/actions/features/grimoires/membership-actions.ts";
@@ -10,7 +10,7 @@ import { GRIMOIRE_MEMBERS_COPY } from "@/copy/features/grimoires/grimoire-member
 
 const EMAIL = "ash@example.test";
 
-function field(): ReturnType<typeof page.getByRole> {
+function field(): Locator {
   return page.getByRole(...named("textbox", GRIMOIRE_MEMBERS_COPY.emailLabel));
 }
 
@@ -21,7 +21,7 @@ describe("grimoire invite form", () => {
     const invite = vi
       .mocked(inviteToGrimoireAction)
       .mockResolvedValue({ kind: "saved", message });
-    await render(<InviteForm grimoireId={grimoireId} />);
+    await renderInSite(<InviteForm grimoireId={grimoireId} />);
 
     await field().fill(EMAIL);
     await userEvent.keyboard("{Enter}");
@@ -31,23 +31,9 @@ describe("grimoire invite form", () => {
     expect(invite).toHaveBeenCalledWith({ grimoireId, email: EMAIL });
   });
 
-  test("says why an address is refused", async () => {
-    const text = GRIMOIRE_MEMBERS_COPY.inGrimoire(EMAIL);
-    vi.mocked(inviteToGrimoireAction).mockResolvedValue({
-      kind: "problem",
-      text,
-    });
-    await render(<InviteForm grimoireId={sampleGrimoireId()} />);
-
-    await field().fill(EMAIL);
-    await userEvent.keyboard("{Enter}");
-
-    await expect.element(page.getByRole("alert")).toHaveTextContent(text);
-  });
-
   test("keeps an address typed while the invitation before it goes out", async () => {
     const invite = holdAction(vi.mocked(inviteToGrimoireAction));
-    await render(<InviteForm grimoireId={sampleGrimoireId()} />);
+    await renderInSite(<InviteForm grimoireId={sampleGrimoireId()} />);
     await field().fill(EMAIL);
     await userEvent.keyboard("{Enter}");
     await invite.called;

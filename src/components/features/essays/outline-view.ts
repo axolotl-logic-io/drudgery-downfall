@@ -1,11 +1,7 @@
-import { ESSAY_COPY as COPY } from "@/copy/features/essays/essay.ts";
-import type {
-  OutlineAnswer,
-  OutlineResult,
-} from "@/domain/features/essays/essay-outline.ts";
 import type {
   Destination,
   NodeId,
+  NodePlace,
   OutlineNode,
 } from "@/domain/features/essays/outline.ts";
 import {
@@ -15,35 +11,17 @@ import {
 } from "@/util/features/essays/outline.ts";
 import { wordCount } from "@/util/features/essays/prose.ts";
 
-const OUTLINE_PROBLEMS: Readonly<
-  Record<Exclude<OutlineResult["kind"], "saved">, string>
-> = {
-  unavailable: COPY.nodeUnavailable,
-  destination: COPY.destinationMissing,
-  cycle: COPY.cycle,
-};
-
-// What the page says when an outline change is refused.
-function outlineProblem(
-  answer: Exclude<OutlineAnswer, { readonly kind: "saved" }>,
-): string {
-  return answer.kind === "refused"
-    ? answer.text
-    : OUTLINE_PROBLEMS[answer.kind];
-}
-
 type OutlineDialogMode =
-  | {
-      readonly kind: "section";
-      readonly after?: NodeId | undefined;
-      readonly inside?: NodeId | undefined;
-    }
+  | { readonly kind: "section"; readonly place: NodePlace }
   | { readonly kind: "rename" | "move"; readonly node: OutlineNode };
 
 interface OutlineRow {
   readonly node: OutlineNode;
   readonly depth: number;
   readonly count: number;
+  // Where Move up and Move down put the node, unless it is first or last.
+  readonly up: Destination | undefined;
+  readonly down: Destination | undefined;
 }
 
 // How deep each node in view sits. Everything below a folded node is out of
@@ -66,6 +44,25 @@ function depthsInView(
   return depths;
 }
 
+function siblingMoves(
+  nodes: readonly OutlineNode[],
+): ReadonlyMap<NodeId, Pick<OutlineRow, "up" | "down">> {
+  const moves = new Map<NodeId, Pick<OutlineRow, "up" | "down">>();
+  for (const [parentId, siblings] of outlineChildren(nodes)) {
+    for (const [index, { id }] of siblings.entries()) {
+      const previous = siblings[index - 1];
+      moves.set(id, {
+        up: previous && { parentId, before: previous.id },
+        down:
+          index < siblings.length - 1
+            ? { parentId, before: siblings[index + 2]?.id }
+            : undefined,
+      });
+    }
+  }
+  return moves;
+}
+
 function outlineView(
   nodes: readonly OutlineNode[],
   folded: ReadonlySet<string>,
@@ -85,6 +82,7 @@ function outlineView(
       (paragraphCounts.get(node.parentId) ?? 0) + paragraphs,
     );
   }
+  const moves = siblingMoves(nodes);
   const depths = depthsInView(nodes, folded);
   const rows: OutlineRow[] = [];
   let words = 0;
@@ -96,26 +94,17 @@ function outlineView(
     }
     const depth = depths.get(node.id);
     if (depth !== undefined) {
-      rows.push({ node, depth, count });
+      rows.push({
+        node,
+        depth,
+        count,
+        up: undefined,
+        down: undefined,
+        ...moves.get(node.id),
+      });
     }
   }
   return { rows, words, paragraphs: paragraphCounts.get(null) ?? 0 };
-}
-
-function siblingMove(
-  nodes: readonly OutlineNode[],
-  node: OutlineNode,
-  direction: "up" | "down",
-): Destination | undefined {
-  const siblings = nodes.filter(({ parentId }) => parentId === node.parentId);
-  const index = siblings.indexOf(node);
-  if (direction === "up" && index > 0) {
-    return { parentId: node.parentId, before: siblings[index - 1]?.id };
-  }
-  if (direction === "down" && index < siblings.length - 1) {
-    return { parentId: node.parentId, before: siblings[index + 2]?.id };
-  }
-  return undefined;
 }
 
 function movePreview(
@@ -124,8 +113,8 @@ function movePreview(
   to: Destination,
 ): readonly OutlineNode[] {
   const move = moveOutline(nodes, id, to);
-  if (typeof move !== "string") {
-    const ordered = outlineBranch(outlineChildren(move), null);
+  if (move.kind === "moved") {
+    const ordered = outlineBranch(outlineChildren(move.rows), null);
     if (ordered.length === nodes.length) {
       return ordered;
     }
@@ -152,4 +141,4 @@ function foldsShowing(
 }
 
 export type { OutlineDialogMode, OutlineRow };
-export { foldsShowing, movePreview, outlineProblem, outlineView, siblingMove };
+export { foldsShowing, movePreview, outlineView };

@@ -17,65 +17,61 @@ import {
 import type { Transaction } from "@/server/shared/db/client.ts";
 import { TASK_COLUMNS } from "@/server/shared/db/grimoire-today.ts";
 import type { PassageAddress } from "@/server/shared/db/grimoire-write-lock.ts";
-import { readObject } from "@/server/shared/db/read-rows.ts";
-import { tasks } from "@/server/shared/db/tables/passages.ts";
+import {
+  orNull,
+  readObject,
+  readStatement,
+} from "@/server/shared/db/read-rows.ts";
+import { passages, tasks } from "@/server/shared/db/tables/passages.ts";
 
-// An events row as an inverse stores it. As in TASK_RECORD, questId and
-// earnedQuestId keep an older word for a grimoire.
+// An events row as an inverse stores it.
 const CHECK_OFF = z.object({
   id: z.guid(),
   userId: USER_ID,
-  questId: GRIMOIRE_ID,
+  grimoireId: GRIMOIRE_ID,
   event: z.literal("checking-off"),
   source: z.string(),
   gainedAt: SAVED_INSTANT,
-  recordedAt: SAVED_INSTANT.optional(),
-  checkOffCadence: z.enum(CADENCES).nullable().optional(),
-  earnedQuestId: GRIMOIRE_ID.nullable().optional(),
-  earnedSource: z.string().nullable().optional(),
-  checkOffDay: z.iso.date().nullable().optional(),
-  recipients: z.array(USER_ID).optional(),
+  recordedAt: SAVED_INSTANT,
+  checkOffCadence: z.enum(CADENCES).nullable(),
+  earnedGrimoireId: GRIMOIRE_ID.nullable(),
+  earnedSource: z.string().nullable(),
+  checkOffDay: z.iso.date().nullable(),
+  recipients: z.array(USER_ID),
 });
 
-const PASSAGE_INVERSE = z.object({
-  kind: z.enum(["add", "edit", "split", "check", "remove"]),
-  redo: z.literal(true).optional(),
-  before: TASK_RECORD.optional(),
-  after: TASK_RECORD.optional(),
-  // The tasks a split added after the task it split.
-  added: z.array(TASK_RECORD).optional(),
-  neighbour: TASK_ID.optional(),
-  // The check-off an uncheck took back, and the one a check gave. An older
-  // row has the task's newest check-off on both sides of the change.
-  checkOff: CHECK_OFF.optional(),
-  checkOffAfter: CHECK_OFF.optional(),
-});
+const PASSAGE_INVERSE = z.discriminatedUnion("kind", [
+  z.object({ kind: z.literal("add"), after: TASK_RECORD }),
+  z.object({
+    kind: z.literal("edit"),
+    before: TASK_RECORD,
+    after: TASK_RECORD,
+  }),
+  z.object({
+    kind: z.literal("split"),
+    before: TASK_RECORD,
+    after: TASK_RECORD,
+    // The tasks the split added after the task it split.
+    added: z.array(TASK_RECORD),
+  }),
+  z.object({
+    kind: z.literal("check"),
+    before: TASK_RECORD,
+    after: TASK_RECORD,
+    // The check-off an uncheck took back, and the one a check gave.
+    checkOff: CHECK_OFF.optional(),
+    checkOffAfter: CHECK_OFF.optional(),
+  }),
+  z.object({
+    kind: z.literal("remove"),
+    before: TASK_RECORD,
+    neighbour: TASK_ID.optional(),
+  }),
+]);
 
 type Inverse = z.infer<typeof PASSAGE_INVERSE>;
 type SavedRow = z.infer<typeof TASK_RECORD>;
-type Recurrence = Pick<SavedRow, "recurring" | "cadence" | "recurringSince">;
-
-function isSameCadence(a: Recurrence, b: Recurrence): boolean {
-  return (
-    a.recurring === b.recurring &&
-    a.cadence === b.cadence &&
-    a.recurringSince?.getTime() === b.recurringSince?.getTime()
-  );
-}
-
-// The inverse that makes the change again once inverse has reversed it.
-function flipped(inverse: Inverse): Inverse {
-  const redo: Inverse["redo"] = inverse.redo === true ? undefined : true;
-  return {
-    ...inverse,
-    redo,
-    before: inverse.after,
-    after: inverse.before,
-    neighbour: undefined,
-    checkOff: inverse.checkOffAfter,
-    checkOffAfter: inverse.checkOff,
-  };
-}
+type InverseOf<Kind extends Inverse["kind"]> = Extract<Inverse, { kind: Kind }>;
 
 // What a saved change leaves.
 interface SavedChange {
@@ -86,42 +82,35 @@ interface SavedChange {
   readonly healed?: readonly UserId[] | undefined;
 }
 
-// A task's row, or its columns, under the keys that an inverse stores
-// (TASK_RECORD). This is the one place that translates them: the code calls
-// them grimoireId and passageId, and every inverse calls them questId and
-// listId. A column renamed in the table file needs its old name here too.
-function asStored<Grimoire, Passage, Rest extends object>({
-  grimoireId,
-  passageId,
-  ...rest
-}: Rest & { readonly grimoireId: Grimoire; readonly passageId: Passage }): Omit<
-  Rest,
-  "grimoireId" | "passageId"
-> & { readonly questId: Grimoire; readonly listId: Passage } {
-  return { ...rest, questId: grimoireId, listId: passageId };
-}
+// The version in the part named passage, if that part changed the passage.
+const SAVED_VERSION = {
+  version: orNull(sql`passage.version`.mapWith(passages.version)),
+} as const;
 
 // The tasks row that a part of one statement saves, as an inverse holds
 // it: every column, and each time as savedInstant writes it.
 const SAVED_ROW: SQL = sql`${readObject({
-  ...asStored(TASK_COLUMNS),
+  ...TASK_COLUMNS,
   createdAt: savedInstant(sql`${tasks.createdAt}`),
   movedAt: savedInstant(sql`${tasks.movedAt}`),
   recurringSince: savedInstant(sql`${tasks.recurringSince}`),
 })}::jsonb`;
 
 interface TaskStatement {
-  // What the inverse holds that is known before the change, such as the task as
-  // it was.
-  readonly inverse: Inverse;
+  // What the inverse holds that is known before the change: its kind, and the
+  // task as it was. None for an Undo, which can't be undone.
+  readonly inverse?: {
+    readonly kind: Inverse["kind"];
+    readonly before?: SavedRow;
+  };
   // The parts that make the change. They follow open_grimoire (openGrimoire).
   // The one named task answers a row when it changes the task, with the rest of
-  // the inverse as saved.
+  // the inverse, if any, as saved.
   readonly parts: SQL;
 }
 
 // Changes one of the passage's tasks in one statement, with the passage's next
-// version and the inverse. No part sees what another writes, so each takes it
+// version and any inverse. No part sees what another writes, so each takes it
 // from the rows that the other returns. When task answers no row, this saves
 // nothing: "missing" when the grimoire is no longer open to user, and otherwise
 // "unchanged".
@@ -131,7 +120,23 @@ async function saveTaskChange(
   { grimoireId, passageId }: PassageAddress,
   { inverse, parts }: TaskStatement,
 ): Promise<SavedChange | "missing" | "unchanged"> {
-  const { rows } = await tx.execute<{ version: number | null }>(sql`
+  let change = sql``;
+  if (inverse !== undefined) {
+    change = sql`,
+      change as (
+        insert into passage_changes (passage_id, version, inverse)
+        select
+          passage.id,
+          passage.version,
+          ${JSON.stringify(inverse)}::jsonb || task.saved
+        from passage cross join task
+      )
+    `;
+  }
+  const [row] = await readStatement(
+    tx,
+    SAVED_VERSION,
+    (columns) => sql`
     with open_grimoire as (${openGrimoire(user, grimoireId)}),
     ${parts},
     passage as (
@@ -140,19 +145,11 @@ async function saveTaskChange(
       where id = ${passageId} and grimoire_id = (select id from open_grimoire)
         and exists (select from task)
       returning id, version
-    ),
-    change as (
-      insert into passage_changes (passage_id, version, inverse)
-      select
-        passage.id,
-        passage.version,
-        ${JSON.stringify(inverse)}::jsonb || task.saved
-      from passage cross join task
-      returning version
     )
-    select change.version from open_grimoire left join change on true
-  `);
-  const [row] = rows;
+    ${change}
+    select ${columns} from open_grimoire left join passage on true
+  `,
+  );
   if (row === undefined) {
     return "missing";
   }
@@ -162,12 +159,5 @@ async function saveTaskChange(
   return { version: row.version };
 }
 
-export type { Inverse, SavedChange, SavedRow };
-export {
-  asStored,
-  flipped,
-  isSameCadence,
-  PASSAGE_INVERSE,
-  SAVED_ROW,
-  saveTaskChange,
-};
+export type { Inverse, InverseOf, SavedChange, SavedRow };
+export { PASSAGE_INVERSE, SAVED_ROW, SAVED_VERSION, saveTaskChange };

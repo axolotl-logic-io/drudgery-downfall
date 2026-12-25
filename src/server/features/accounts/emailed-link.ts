@@ -1,24 +1,12 @@
-import { hexadecimal } from "@/server/shared/crypto/hexadecimal.ts";
-import { hmacSha256 } from "@/server/shared/crypto/hmac.ts";
+import { randomText } from "@/server/shared/crypto.ts";
 import { readLinkOriginSetting } from "@/server/shared/env.ts";
 
 const TOKEN_BYTES = 32;
 // A token as tokens are made: 32 bytes in base64url, without padding.
 const TOKEN_FORMAT = /^[\w-]{43}$/u;
-const BASE64_PADDING = /[=]+$/u;
 
 function newToken(): string {
-  const bytes = crypto.getRandomValues(new Uint8Array(TOKEN_BYTES));
-  return btoa(String.fromCharCode(...bytes))
-    .replaceAll("+", "-")
-    .replaceAll("/", "_")
-    .replace(BASE64_PADDING, "");
-}
-
-// The HMAC-SHA-256 of message under key, in hexadecimal: a key for one
-// purpose derived from a secret shared by several.
-async function deriveKey(key: string, message: string): Promise<string> {
-  return hexadecimal(await hmacSha256(key, message));
+  return randomText(TOKEN_BYTES, "base64url");
 }
 
 // The site's configured origin for emailed links and OAuth callbacks.
@@ -38,4 +26,4 @@ function linkOrigin(): string {
   return url.origin;
 }
 
-export { deriveKey, linkOrigin, newToken, TOKEN_FORMAT };
+export { linkOrigin, newToken, TOKEN_FORMAT };

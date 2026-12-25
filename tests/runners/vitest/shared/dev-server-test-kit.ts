@@ -10,13 +10,11 @@ import {
   copyScratchTree,
   scratchDirectory,
 } from "#tests/shared/scratch-directory.mts";
+import { nextOrigin } from "./next-origin-test-kit.ts";
 import { type SubprocessResult, subprocesses } from "./subprocess-test-kit.mts";
 
-const NEXT_ADDRESS =
-  /http:\/\/(?<hostname>localhost|127\.0\.0\.1):(?<port>\d+)/u;
 // What Next reads to start: the route tree, the config with the modules it
-// imports and loads, and the public files. A link in src would be copied as
-// a link, as the checkout has it.
+// imports and loads, and the public files.
 const SITE_FILES = [
   "src",
   "public",
@@ -42,9 +40,7 @@ async function withDevelopmentServer<T>(
   try {
     await Promise.all([
       ...SITE_FILES.map((file) =>
-        copyScratchTree(join(ROOT, file), join(project, file), {
-          verbatimSymlinks: true,
-        }),
+        copyScratchTree(join(ROOT, file), join(project, file)),
       ),
       writeFile(
         join(project, "package.json"),
@@ -96,20 +92,9 @@ async function withDevelopmentServer<T>(
         output.on("line", observe);
       });
     }
-    const listening = Promise.withResolvers<string>();
-    output.on("line", (line): void => {
-      const { hostname: reportedHostname, port } =
-        NEXT_ADDRESS.exec(line)?.groups ?? {};
-      if (reportedHostname === hostname && port !== undefined) {
-        listening.resolve(`http://${hostname}:${port}`);
-      }
-    });
     let result: T;
     try {
-      const origin = await site.whileRunning(
-        listening.promise,
-        "Next.js to listen",
-      );
+      const origin = await nextOrigin(site, output, hostname);
       result = await site.whileRunning(
         exercise(origin, waitForLogLine),
         "Next.js requests",

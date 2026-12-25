@@ -11,7 +11,6 @@ import { Icon } from "@/components/base/icon.tsx";
 import { CADENCES } from "@/constants/features/streaks/streaks.ts";
 import { CADENCE_COPY } from "@/copy/features/streaks/cadence.ts";
 import type { Cadence } from "@/domain/features/streaks/streaks.ts";
-import { useIsWideScreen } from "@/hooks/shared/use-wide-screen.ts";
 
 const ONE_OFF = "one-off";
 
@@ -39,17 +38,17 @@ function CadenceMenu({
   onChange,
   inputRef,
   disabled,
+  className,
+  align,
   portal = false,
-  startAligned = false,
-  inAddBox = false,
 }: {
   readonly cadence: Cadence | undefined;
   readonly onChange: (cadence: Cadence | undefined) => void;
   readonly inputRef: RefObject<HTMLInputElement | null>;
   readonly disabled: boolean;
+  readonly className?: string;
+  readonly align: "start" | "end";
   readonly portal?: boolean;
-  readonly startAligned?: boolean;
-  readonly inAddBox?: boolean;
 }): JSX.Element {
   const selectedRef = useRef<boolean>(false);
   function choose(next: Cadence | undefined): void {
@@ -67,11 +66,6 @@ function CadenceMenu({
     return true;
   }
   const label = CADENCE_COPY.choice(cadence);
-  const wide = useIsWideScreen();
-  const align: "start" | "end" =
-    wide && startAligned !== true ? "end" : "start";
-  const triggerLayout =
-    inAddBox === true ? "max-sm:col-span-2 justify-start" : "";
   return (
     <ActionsMenu
       label={CADENCE_COPY.menu(label)}
@@ -83,7 +77,7 @@ function CadenceMenu({
       trigger={
         <Button
           variant="secondary"
-          className={triggerLayout}
+          className={className}
           data-selected={cadence !== undefined}
           aria-label={CADENCE_COPY.menu(label)}
           disabled={disabled}

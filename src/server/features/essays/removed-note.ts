@@ -5,11 +5,10 @@
 import type { EssayAddress } from "@/domain/features/essays/essay-address.ts";
 import type { RemovedNote } from "@/domain/features/essays/essay-note.ts";
 import type { UserId } from "@/domain/shared/ids.ts";
-import { hexadecimal } from "@/server/shared/crypto/hexadecimal.ts";
 import {
-  hmacSha256,
+  hexHmacSha256,
   isEqualInConstantTime,
-} from "@/server/shared/crypto/hmac.ts";
+} from "@/server/shared/crypto.ts";
 import { readSessionSecret } from "@/server/shared/env.ts";
 
 // Names what the signature is for, because other features sign with the same
@@ -19,11 +18,11 @@ const LABEL = "drudgery-downfall removed essay note v1\n";
 type UnsignedNote = Omit<RemovedNote, "signature">;
 
 // The signature holds for one user, one essay and one note as it was.
-async function noteSignature(
+function noteSignature(
   user: UserId,
   { grimoireId, essayId }: EssayAddress,
   { id, createdAt, text }: UnsignedNote,
-): Promise<string> {
+): string {
   const signed = JSON.stringify([
     user,
     grimoireId,
@@ -32,26 +31,26 @@ async function noteSignature(
     createdAt,
     text,
   ]);
-  return hexadecimal(await hmacSha256(readSessionSecret(), LABEL + signed));
+  return hexHmacSha256(readSessionSecret(), LABEL + signed);
 }
 
-async function signRemovedNote(
+function signRemovedNote(
   user: UserId,
   address: EssayAddress,
   note: UnsignedNote,
-): Promise<RemovedNote> {
-  return { ...note, signature: await noteSignature(user, address, note) };
+): RemovedNote {
+  return { ...note, signature: noteSignature(user, address, note) };
 }
 
 // Whether user removed this note from the essay at address.
-async function isRemovedNote(
+function isRemovedNote(
   user: UserId,
   address: EssayAddress,
   note: RemovedNote,
-): Promise<boolean> {
-  return await isEqualInConstantTime(
+): boolean {
+  return isEqualInConstantTime(
     note.signature,
-    await noteSignature(user, address, note),
+    noteSignature(user, address, note),
   );
 }
 

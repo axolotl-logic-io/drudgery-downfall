@@ -12,8 +12,9 @@ import { tallyDays } from "@/components/features/tallies/tally.ts";
 import { TallyAmountForm } from "@/components/features/tallies/tally-amount-form.tsx";
 import { TALLY_DAYS } from "@/constants/features/tallies/tallies.ts";
 import { TALLIES_COPY } from "@/copy/features/tallies/tallies.ts";
-import type { Tally, TallyChanges } from "@/domain/features/tallies/tally.ts";
+import type { Tally } from "@/domain/features/tallies/tally.ts";
 import type { LocalDate } from "@/domain/shared/local-date.ts";
+import type { TallyChanges } from "@/hooks/features/tallies/use-tally-cards.ts";
 import { useFocusReturn } from "@/hooks/shared/use-focus-return.ts";
 import { dayOfMonth, weekdayOf } from "@/util/shared/calendar-days.ts";
 
@@ -198,9 +199,7 @@ function CompactTally({
   const returnFocusTo = useFocusReturn(!busy);
   function increment(): void {
     returnFocusTo(incrementRef);
-    changes.increment("1", () => {
-      // A refused increment rolls back the total and reports the problem.
-    });
+    changes.increment("1");
   }
   const total = tallyDays(tally, today, 1).at(-1)?.total ?? "0";
   return (

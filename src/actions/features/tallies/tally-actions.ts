@@ -10,7 +10,7 @@ import type {
   ActionProblem,
   ActionResult,
 } from "@/domain/shared/action-result.ts";
-import { GRIMOIRE_ID } from "@/domain/shared/ids.ts";
+import { GRIMOIRE_ID, type UserId } from "@/domain/shared/ids.ts";
 import { requireUser } from "@/server/features/accounts/current-user.ts";
 import {
   type TallyResult,
@@ -35,41 +35,42 @@ const INVALID: ActionProblem = {
   text: PASSAGES_COPY.invalidChange,
 };
 
-function answer(write: () => Promise<TallyResult>): Promise<ActionResult> {
+function answer(
+  write: (user: UserId) => Promise<TallyResult>,
+): Promise<ActionResult> {
   return refuseAppError(
     async (): Promise<ActionResult> => {
-      const result = await write();
+      const { id: user } = await requireUser();
+      const result = await write(user);
       if (result === "saved") {
         return { kind: "saved" };
       }
       return { kind: "problem", text: TALLIES_COPY.problems[result] };
     },
     (text) => ({ kind: "problem", text }),
+    PASSAGES_COPY.saveFailed,
   );
 }
 
 // Adds an amount to a tally's total on its grimoire's today.
 async function incrementTallyAction(request: unknown): Promise<ActionResult> {
-  const user = await requireUser();
   const change = INCREMENT_REQUEST.safeParse(request).data;
   if (change === undefined) {
     return INVALID;
   }
-  return await answer(() => writeTallyDay(user.id, change.grimoireId, change));
+  return await answer((user) =>
+    writeTallyDay(user, change.grimoireId, { ...change, kind: "increment" }),
+  );
 }
 
 // Sets a tally's total on one of its last seven days.
 async function setTallyDayAction(request: unknown): Promise<ActionResult> {
-  const user = await requireUser();
   const change = SET_REQUEST.safeParse(request).data;
   if (change === undefined) {
     return INVALID;
   }
-  return await answer(() =>
-    writeTallyDay(user.id, change.grimoireId, {
-      ...change,
-      amount: change.total,
-    }),
+  return await answer((user) =>
+    writeTallyDay(user, change.grimoireId, { ...change, kind: "set" }),
   );
 }
 

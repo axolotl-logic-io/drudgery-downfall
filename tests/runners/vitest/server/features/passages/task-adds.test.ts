@@ -1,6 +1,5 @@
 import { eq } from "drizzle-orm";
 import { describe, expect, test } from "vitest";
-import { readExperience } from "#tests/runners/vitest/server/shared/experience-test-kit.ts";
 import {
   inTurn,
   lockGrimoire,
@@ -10,8 +9,9 @@ import {
   sharedTask,
 } from "#tests/runners/vitest/server/shared/shared-task-test-kit.ts";
 import { requireTestCondition } from "#tests/shared/condition-test-kit.ts";
+import { savedPassage } from "#tests/shared/test-database/data-test-kit.ts";
 import { readTasksNow } from "#tests/shared/test-database/page-reads-test-kit.ts";
-import { changeGrimoireStatus } from "@/server/features/grimoires/grimoire-writes.ts";
+import { writePassageContents } from "@/server/features/passages/task-writes.ts";
 import { getDb } from "@/server/shared/db/client.ts";
 import { tasks } from "@/server/shared/db/tables/passages.ts";
 import {
@@ -57,6 +57,70 @@ describe("two adds to one passage", () => {
       { text: "Swim", position: 2, number: 3 },
     ]);
   });
+
+  test("save one task when both have the same text", async () => {
+    const shared = await sharedTask();
+
+    await expect(
+      inTurn(
+        (tx) => lockGrimoire(tx, shared.grimoire.id),
+        () => changeAsMember(shared, { kind: "add", text: "Run" }),
+        () => changeAsMember(shared, { kind: "add", text: "run" }),
+      ),
+    ).resolves.toStrictEqual([
+      { status: "fulfilled", value: { kind: "saved", version: 2 } },
+      {
+        status: "fulfilled",
+        value: { kind: "duplicate", text: "Run", checkedOff: false },
+      },
+    ]);
+  });
+});
+
+describe("adding a text that the passage has", () => {
+  test.for([
+    { name: "a one-off task", change: { kind: "add", text: "MIX" } },
+    {
+      name: "a repeating task",
+      change: { kind: "add", text: "mix", cadence: "weekly" },
+    },
+    { name: "Quick Add", change: { kind: "quick-add", text: "mix" } },
+    {
+      name: "a checked-off task from Quick Add",
+      change: { kind: "quick-add", text: "mix", checkedOff: true },
+    },
+  ] as const)("is refused for $name", async ({ change }) => {
+    const kit = await threeTasks();
+    const { owner, mix, proof, bake } = kit;
+    await savedChange(kit, { kind: "check", id: mix.id, checkedOff: true });
+
+    await expect(kit.change(change)).resolves.toStrictEqual({
+      kind: "duplicate",
+      text: "Mix",
+      checkedOff: true,
+    });
+    await expect(
+      readTasksNow(owner.id, kit.grimoire.id, kit.passageId),
+    ).resolves.toStrictEqual([{ ...mix, checkedOff: true }, proof, bake]);
+  });
+
+  test("is refused in a Tallies passage", async () => {
+    const { owner, grimoire } = await taskChanges();
+    const counts = await savedPassage(owner.id, grimoire.id, {
+      name: "Counts",
+      type: "tally",
+    });
+    const add = { kind: "add", text: "Pages read" } as const;
+    await writePassageContents(owner.id, grimoire.id, counts.id, add);
+
+    await expect(
+      writePassageContents(owner.id, grimoire.id, counts.id, add),
+    ).resolves.toStrictEqual({
+      kind: "duplicate",
+      text: "Pages read",
+      checkedOff: false,
+    });
+  });
 });
 
 describe("undoing an add", () => {
@@ -72,68 +136,20 @@ describe("undoing an add", () => {
     ).resolves.toStrictEqual({ kind: "unchanged" });
   });
 
-  test("brings a repeating task back with Redo only while the grimoire is Active", async () => {
-    const kit = await taskChanges();
-    const { owner, grimoire } = kit;
+  test("removes the task", async () => {
+    const kit = await threeTasks();
+    const { mix, proof, bake } = kit;
     const added = await savedChange(kit, {
       kind: "add",
-      text: "Stretch",
+      text: "Cool",
       cadence: "daily",
     });
+
     const undone = await savedChange(kit, {
       kind: "undo",
       version: added.version,
     });
-    await changeGrimoireStatus(owner.id, grimoire.id, "deleted");
 
-    await expect(
-      kit.change({ kind: "redo", version: undone.version }),
-    ).resolves.toStrictEqual({ kind: "missing" });
-
-    await changeGrimoireStatus(owner.id, grimoire.id, "active");
-    const redone = await savedChange(kit, {
-      kind: "redo",
-      version: undone.version,
-    });
-
-    expect(redone.tasks).toStrictEqual(added.tasks);
-  });
-
-  test("can be redone until the passage changes again", async () => {
-    const { owner, grimoire, passageId, change } = await taskChanges();
-
-    const added = await change({ kind: "add", text: "Mix" });
-    requireTestCondition(added.passage !== undefined, "Missing added task");
-    const undone = await change({
-      kind: "undo",
-      version: added.passage.version,
-    });
-    requireTestCondition(undone.passage !== undefined, "Missing undone change");
-    const redone = await change({
-      kind: "redo",
-      version: undone.passage.version,
-    });
-    requireTestCondition(redone.passage !== undefined, "Missing redone change");
-
-    expect(redone.passage.tasks).toStrictEqual(added.passage.tasks);
-    expect((await readExperience(owner.id)).counts.adding).toBe(1);
-
-    const undoneAgain = await change({
-      kind: "undo",
-      version: redone.passage.version,
-    });
-    requireTestCondition(
-      undoneAgain.passage !== undefined,
-      "Missing second Undo",
-    );
-    await change({ kind: "add", text: "Bake" });
-
-    expect(
-      (await change({ kind: "redo", version: undoneAgain.passage.version }))
-        .kind,
-    ).toBe("unchanged");
-    await expect(
-      readTasksNow(owner.id, grimoire.id, passageId),
-    ).resolves.toMatchObject([{ text: "Bake" }]);
+    expect(undone.tasks).toStrictEqual([mix, proof, bake]);
   });
 });

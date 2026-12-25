@@ -24,11 +24,9 @@ function DialogSurface({
   wide,
   sheet,
   children,
-  className,
   initialFocus,
   ...content
 }: Omit<Dialog.Popup.Props, "className" | "initialFocus" | "render"> & {
-  readonly className?: string | undefined;
   // The control that takes focus on open, or a function that finds it.
   readonly initialFocus?:
     | RefObject<HTMLElement | null>
@@ -74,11 +72,10 @@ function DialogSurface({
         className={mergeClasses(
           DIALOG_LAYOUT,
           FRAME_CLASSES,
-          "frame-corners-dialog",
+          "frame-corners",
           position,
           width,
           DIALOG_APPEARANCE,
-          className,
         )}
         data-surface="dialog"
       >

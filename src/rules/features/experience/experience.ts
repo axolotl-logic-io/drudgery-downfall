@@ -28,8 +28,8 @@ function circleAt(experience: number): number {
 }
 
 function titleOf(circle: number): CircleTitle {
-  const reached = CIRCLE_TITLES.filter((entry) => entry.circle <= circle);
-  return reached.at(-1)?.title ?? "Initiate";
+  const reached = CIRCLE_TITLES.findLast((entry) => entry.circle <= circle);
+  return (reached ?? CIRCLE_TITLES[0]).title;
 }
 
 function experienceFrom(
@@ -44,7 +44,10 @@ function experienceFrom(
 }
 
 // Where the counts put a user.
-function experienceOf(counts: EventCounts, slayingExperience = 0): Experience {
+function experienceOf(
+  counts: EventCounts,
+  slayingExperience: number,
+): Experience {
   const experience = EVENTS.reduce(
     (total, event) => total + experienceFrom(event, counts, slayingExperience),
     0,

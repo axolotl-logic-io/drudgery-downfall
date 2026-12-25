@@ -5,6 +5,7 @@ import { click } from "#tests/runners/playwright/shared/stable/playwright.ts";
 import { GNOME } from "#tests/shared/fight-view-test-kit.ts";
 import { containing, named } from "#tests/shared/stable/named.ts";
 import { FIGHTS_COPY } from "@/copy/features/fights/fights.ts";
+import { HOME_COPY } from "@/copy/features/home/home.ts";
 
 function monsterGrid(page: Page): Locator {
   return page.getByRole(...named("list", FIGHTS_COPY.monstersLabel));
@@ -28,7 +29,7 @@ function fightButtons(page: Page): Locator {
 }
 
 test.describe("the Badlands", () => {
-  test("choosing a monster starts the fight, removes the Fight buttons and links to the fight on Home", async ({
+  test("choosing a monster starts the fight, removes the Fight buttons and shows the fight on Home", async ({
     account,
     page,
     testData,
@@ -38,13 +39,9 @@ test.describe("the Badlands", () => {
     await logIn(page, account, "/badlands");
     const gnome = monsterCard(page, GNOME.name);
     await click(choose(page, GNOME.name));
-    const currentFight = page.getByRole(
-      ...named("link", FIGHTS_COPY.fightOnHome),
-    );
-    await expect(currentFight).toBeFocused();
     await expect(
-      page.getByText(FIGHTS_COPY.finishFight(GNOME.name)),
-    ).toBeVisible();
+      page.getByText("Finish your fight with the Gnome to choose another."),
+    ).toBeFocused();
     // The card shows the fight in progress, with the monster's meter.
     await expect(
       gnome.getByText(FIGHTS_COPY.fightingLabel, { exact: true }),
@@ -53,7 +50,7 @@ test.describe("the Badlands", () => {
       gnome.getByRole(...named("meter", FIGHTS_COPY.meter(GNOME))),
     ).toHaveAttribute("value", String(GNOME.hitPoints));
     await expect(fightButtons(page)).toHaveCount(0);
-    await click(currentFight);
+    await click(page.getByRole(...named("link", HOME_COPY.headerLink)));
     await expect(
       page
         .getByRole(...named("region", GNOME.name))

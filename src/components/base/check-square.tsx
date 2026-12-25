@@ -17,12 +17,10 @@ const TASK_HOVER =
 function CheckSquare({
   mark,
   compact = false,
-  className = "",
   children,
 }: {
   readonly mark: keyof typeof MARK_STYLE;
   readonly compact?: boolean;
-  readonly className?: string;
   readonly children?: ReactNode;
 }): JSX.Element {
   const size = compact === true ? "size-5 border" : "size-6.5 border-2";
@@ -33,7 +31,6 @@ function CheckSquare({
         size,
         MARK_STYLE[mark],
         TASK_HOVER,
-        className,
       )}
     >
       {children}

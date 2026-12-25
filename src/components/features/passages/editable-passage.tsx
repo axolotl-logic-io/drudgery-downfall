@@ -1,22 +1,10 @@
 "use client";
-import {
-  type ComponentProps,
-  type JSX,
-  type ReactNode,
-  type RefObject,
-  useRef,
-  useState,
-} from "react";
+import { type JSX, type RefObject, useRef, useState } from "react";
 import { FolioDivider } from "@/components/base/folio-divider.tsx";
 import { HeldRoom } from "@/components/base/held-room.tsx";
-import { mergeClasses } from "@/components/base/merge-classes.ts";
 import { PageWorkspace } from "@/components/base/page-workspace.tsx";
-import { ReorderableList } from "@/components/base/reorderable-list.tsx";
 import { TaskMoveDialog } from "@/components/features/passages/move-task-dialog.tsx";
-import {
-  PassageAdd,
-  PassageTaskGroups,
-} from "@/components/features/passages/passage-add.tsx";
+import { PassageAdd } from "@/components/features/passages/passage-add.tsx";
 import { PassageCardTasks } from "@/components/features/passages/passage-card-tasks.tsx";
 import {
   shownCount,
@@ -24,40 +12,38 @@ import {
 } from "@/components/features/passages/passage-filters.ts";
 import { PassageHeader } from "@/components/features/passages/passage-heading.tsx";
 import { PassageSettings } from "@/components/features/passages/passage-settings.tsx";
-import type { PassageProps } from "@/components/features/passages/passage-view.ts";
+import type {
+  PassageDialog,
+  PassageProps,
+} from "@/components/features/passages/passage-view.ts";
+import { returnFocus } from "@/components/features/passages/return-focus.ts";
+import { SplitDialog } from "@/components/features/passages/split-dialog.tsx";
 import { TaskDialog } from "@/components/features/passages/task-dialog.tsx";
+import type { Refuse } from "@/components/features/passages/task-draft.ts";
+import {
+  PassageTaskGroups,
+  TaskGroup,
+} from "@/components/features/passages/task-groups.tsx";
 import { TaskRow } from "@/components/features/passages/task-row.tsx";
 import { GRIMOIRE_OVERVIEW_COPY } from "@/copy/features/grimoires/grimoire-overview.ts";
 import type { Task } from "@/domain/features/passages/task.ts";
 import { usePassageChanges } from "@/hooks/features/passages/use-passage-changes.ts";
-import { useTaskMove } from "@/hooks/features/passages/use-task-move.ts";
 import { useTaskRuns } from "@/hooks/features/passages/use-task-runs.ts";
 import { useTallyCards } from "@/hooks/features/tallies/use-tally-cards.ts";
-import type { ReorderZone } from "@/hooks/shared/use-reorder-group.ts";
 
 // Overview and the Passage page share the task groups and their dialogs.
 function PassageTasks(props: PassageProps): JSX.Element {
   const { grimoireId, passage, contents, moveGrimoires, tallies, view } = props;
   const { type } = passage;
-  const isOnGrimoires = view === "grimoires";
-  const shouldShowNumber = !(isOnGrimoires && props.heading === true);
-  const isCard = view === "pinned" || isOnGrimoires;
+  const isCard = view === "pinned";
   const sectionRef = useRef<HTMLElement>(null);
   const fieldRef = useRef<HTMLInputElement>(null);
   const addRef = useRef<HTMLButtonElement>(null);
-  const [taskDialog, setTaskDialog] =
-    useState<ComponentProps<typeof TaskDialog>["choice"]>();
+  const [dialog, setDialog] = useState<PassageDialog | undefined>();
   const changes = usePassageChanges(grimoireId);
   const { runOn, busy } = changes;
   const tallyCardOf = useTallyCards(grimoireId, tallies, busy);
   const fallback: RefObject<HTMLElement | null> = isCard ? addRef : fieldRef;
-  const { show: showMove, dialog: moveDialog } = useTaskMove({
-    grimoireId,
-    passage,
-    grimoires: moveGrimoires,
-    changes,
-    fallback,
-  });
   const { tasks, run, place, transfer } = useTaskRuns({
     passage,
     contents,
@@ -66,16 +52,15 @@ function PassageTasks(props: PassageProps): JSX.Element {
     sectionRef,
     fallback,
   });
-  function startAdding(): void {
-    setTaskDialog({ kind: "add" });
-  }
-  function editTask(task: Task, opener: HTMLElement): void {
-    setTaskDialog({ kind: "edit", task, opener });
-  }
-  function closeTaskDialog(): void {
-    setTaskDialog(undefined);
-  }
-  const match = props.view === "matches" ? props.query : "";
+  const closing = {
+    finalFocus: (): false => {
+      returnFocus(dialog?.opener, fallback);
+      return false;
+    },
+    onClosed: (): void => {
+      setDialog(undefined);
+    },
+  };
   const layout: "rows" | "cards" = type === "tally" ? "cards" : "rows";
   function row(task: Task): JSX.Element {
     return (
@@ -87,77 +72,47 @@ function PassageTasks(props: PassageProps): JSX.Element {
         busy={busy}
         layout={layout}
         card={tallyCardOf(task)}
-        match={match}
-        compact={isOnGrimoires}
-        showNumber={shouldShowNumber}
-        onOpenMove={showMove}
-        onEdit={editTask}
+        match={props.view === "matches" ? props.query : ""}
+        onOpen={setDialog}
       />
     );
   }
-  function group(
-    rows: readonly Task[],
-    label: string,
-    order: "reorderable" | "fixed" = "fixed",
-  ): JSX.Element | null {
-    let onMove: typeof place | undefined;
-    let zone: ReorderZone | undefined;
-    if (order === "reorderable") {
-      onMove = place;
-      // A pinned passage's tasks move to and from the other pinned
-      // passages, even while it has none.
-      if (view === "pinned") {
-        zone = { key: passage.id, area: sectionRef, transfer };
-      }
-    }
-    if (rows.length === 0 && zone === undefined) {
-      return null;
-    }
-    return (
-      <ReorderableList
-        label={label}
-        className={mergeClasses(
-          "flex min-w-0 flex-col font-body text-base",
-          layout === "rows" && "divide-y divide-line-row",
-          layout === "cards" && "grid grid-cols-editable-cards gap-3",
-          view === "pinned" && "py-1",
-          rows.length === 0 && "hidden",
-        )}
-        layout={layout}
-        onMove={onMove}
-        zone={zone}
-      >
-        {rows.map(row)}
-      </ReorderableList>
-    );
-  }
-  let body: JSX.Element | null;
-  if (props.view === "pinned" || props.view === "grimoires") {
+  let body: JSX.Element;
+  if (props.view === "pinned") {
     const shown = shownTasks(passage, tasks);
-    let taskRows: ReactNode;
-    if (props.view === "pinned") {
-      taskRows = (
-        <HeldRoom>{group(shown, passage.name, "reorderable")}</HeldRoom>
-      );
-    } else {
-      taskRows = shown.map(row);
-    }
     body = (
       <PassageCardTasks
-        card={props}
+        passage={passage}
+        href={props.href}
+        onPin={props.onPin}
         count={shownCount(passage, shown)}
         sectionRef={sectionRef}
         addRef={addRef}
-        onAdd={startAdding}
+        onAdd={(): void => {
+          setDialog({ kind: "add" });
+        }}
       >
-        {taskRows}
+        <HeldRoom>
+          <TaskGroup
+            tasks={shown}
+            row={row}
+            label={passage.name}
+            layout={layout}
+            onMove={place}
+            zone={{ key: passage.id, area: sectionRef, transfer }}
+          />
+        </HeldRoom>
       </PassageCardTasks>
     );
   } else if (props.view === "matches") {
     const matchingIds = new Set(props.matches);
-    body = group(
-      contents.filter(({ id }) => matchingIds.has(id)),
-      passage.name,
+    body = (
+      <TaskGroup
+        tasks={contents.filter(({ id }) => matchingIds.has(id))}
+        row={row}
+        label={passage.name}
+        layout={layout}
+      />
     );
   } else {
     body = (
@@ -171,10 +126,11 @@ function PassageTasks(props: PassageProps): JSX.Element {
         />
         <FolioDivider />
         <PassageTaskGroups
-          type={type}
+          passage={passage}
           contents={contents}
-          name={passage.name}
-          group={group}
+          row={row}
+          layout={layout}
+          onMove={place}
         />
       </>
     );
@@ -182,17 +138,41 @@ function PassageTasks(props: PassageProps): JSX.Element {
   return (
     <>
       {body}
-      {taskDialog !== undefined && (
+      {(dialog?.kind === "add" || dialog?.kind === "edit") && (
         <TaskDialog
-          choice={taskDialog}
+          {...closing}
+          task={dialog.task}
           passage={passage}
           contents={contents}
           onSave={runOn}
-          fallback={fallback}
-          onClose={closeTaskDialog}
         />
       )}
-      <TaskMoveDialog {...moveDialog} />
+      {dialog?.kind === "split" && (
+        <SplitDialog
+          {...closing}
+          kind={type}
+          text={dialog.task.text}
+          onSplit={(
+            texts: readonly string[],
+            refuse: Refuse,
+          ): Promise<boolean> =>
+            run(
+              { kind: "split", id: dialog.task.id, texts: [...texts] },
+              refuse,
+            )
+          }
+        />
+      )}
+      {dialog?.kind === "move" && (
+        <TaskMoveDialog
+          {...closing}
+          task={dialog.task}
+          passage={passage}
+          grimoires={moveGrimoires}
+          grimoireId={grimoireId}
+          changes={changes}
+        />
+      )}
     </>
   );
 }
@@ -202,14 +182,13 @@ function EditablePassage(props: PassageProps): JSX.Element {
   if (props.view !== "page") {
     return <PassageTasks {...props} />;
   }
-  const count =
-    passage.type === "task"
-      ? contents.filter(({ checkedOff }) => !checkedOff).length
-      : contents.length;
   return (
     <PageWorkspace inset="padded">
       <PassageHeader
-        count={GRIMOIRE_OVERVIEW_COPY.passageSize(passage.type, count)}
+        count={GRIMOIRE_OVERVIEW_COPY.passageSize(
+          passage.type,
+          shownCount(passage, contents),
+        )}
         actions={
           <PassageSettings
             grimoireId={grimoireId}

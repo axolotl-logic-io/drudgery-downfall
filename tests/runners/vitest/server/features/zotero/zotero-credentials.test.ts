@@ -1,6 +1,7 @@
 import { eq } from "drizzle-orm";
 import { describe, expect, test, vi } from "vitest";
 import { spyOnErrorLog } from "#tests/runners/vitest/server/shared/error-log-test-kit.ts";
+import { withOtherSessionSecret } from "#tests/runners/vitest/server/shared/session-secret-test-kit.ts";
 import { requireTestCondition } from "#tests/shared/condition-test-kit.ts";
 import { testUser } from "#tests/shared/test-database/user-test-kit.ts";
 import type { UserId } from "@/domain/shared/ids.ts";
@@ -17,7 +18,6 @@ import {
   zoteroConnections,
 } from "@/server/shared/db/tables/zotero.ts";
 import { AppError } from "@/util/shared/app-error.ts";
-import { withOtherSessionSecret } from "./zotero-sync-test-kit.ts";
 
 // The user's API key as the database keeps it.
 async function sealedKeyOf(owner: UserId): Promise<string> {
@@ -79,25 +79,21 @@ describe("stored Zotero credentials", () => {
     );
     const earlierSealedKey = await sealedKeyOf(owner);
     const log = spyOnErrorLog();
-    try {
-      await expect(readZoteroKey(owner)).resolves.toBeUndefined();
-      await expect(
-        saveZoteroConnection(owner, apiKey, access),
-      ).resolves.toBeUndefined();
+    await expect(readZoteroKey(owner)).resolves.toBeUndefined();
+    await expect(
+      saveZoteroConnection(owner, apiKey, access),
+    ).resolves.toBeUndefined();
 
-      expect(log).toHaveBeenLastCalledWith(
-        "[zotero-error] key-not-revoked in saveZoteroConnection",
-        expect.stringContaining("ZoteroSecretError"),
-      );
+    expect(log).toHaveBeenLastCalledWith(
+      "[zotero-error] key-not-revoked in saveZoteroConnection",
+      expect.stringContaining("ZoteroSecretError"),
+    );
 
-      const logged = JSON.stringify(log.mock.calls);
+    const logged = JSON.stringify(log.mock.calls);
 
-      expect(logged).not.toContain(earlierKey);
-      expect(logged).not.toContain(apiKey);
-      expect(logged).not.toContain(earlierSealedKey);
-    } finally {
-      log.mockRestore();
-    }
+    expect(logged).not.toContain(earlierKey);
+    expect(logged).not.toContain(apiKey);
+    expect(logged).not.toContain(earlierSealedKey);
 
     await expect(readZoteroKey(owner)).resolves.toMatchObject({ apiKey });
   });

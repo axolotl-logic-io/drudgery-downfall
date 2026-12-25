@@ -3,26 +3,25 @@
 
 import { describe, expect, test } from "vitest";
 import { readExperience } from "#tests/runners/vitest/server/shared/experience-test-kit.ts";
+import {
+  addedAt,
+  type Morning,
+  NOW,
+} from "#tests/runners/vitest/server/shared/morning-test-kit.ts";
 import { signIn } from "#tests/runners/vitest/server/shared/session-test-kit.ts";
 import {
   checkOffAt,
   taskIdentity,
 } from "#tests/runners/vitest/server/shared/stored-check-off-test-kit.ts";
 import {
-  addedAt,
   checkOffDates,
   historyOf,
-  type Morning,
   morningTasks,
-  NOW,
   STREAKS_ADDED,
-  SUNDAY,
   streakAt,
-  THURSDAY,
   TOKYO,
   TOKYO_MIDNIGHT,
 } from "#tests/runners/vitest/server/shared/streak-test-kit.ts";
-import { matching } from "#tests/runners/vitest/shared/matchers.mts";
 import { requireTestCondition } from "#tests/shared/condition-test-kit.ts";
 import { readTasksNow } from "#tests/shared/test-database/page-reads-test-kit.ts";
 import { testUser } from "#tests/shared/test-database/user-test-kit.ts";
@@ -30,12 +29,19 @@ import { changeTaskAction } from "@/actions/features/passages/task-actions.ts";
 import { markTaskPeriodAction } from "@/actions/features/streaks/streak-actions.ts";
 import { STREAK_TABLE_PERIODS } from "@/constants/features/streaks/streaks.ts";
 import { MS_PER_DAY } from "@/constants/shared/time.ts";
+import { PASSAGES_COPY } from "@/copy/features/passages/passages.ts";
 import type { MarkChange } from "@/domain/features/streaks/streaks.ts";
 import { addPeriods } from "@/rules/features/streaks/streaks.ts";
 import { saveTimeZone } from "@/server/features/accounts/user-writes.ts";
 import { changeGrimoireStatus } from "@/server/features/grimoires/grimoire-writes.ts";
 import { markTaskPeriod } from "@/server/features/streaks/streak-writes.ts";
 import { addDays, localDate } from "@/util/shared/local-date.ts";
+
+// Above what the database keeps for a task's number.
+const HUGE_NUMBER = 3_000_000_000;
+// Days after a week's Monday.
+const THURSDAY = 3;
+const SUNDAY = 6;
 
 // Marks Stretch, unless another task's number is given, as the grimoire's owner
 // at the instant now, NOW unless given.
@@ -111,7 +117,7 @@ describe("marking days in Home's streaks", () => {
   });
 
   test("marking the current square checks off the task through the ordinary write, with its Undo", async () => {
-    const { owner, grimoire, stretch, tasksPassage } = await morningTasks();
+    const { owner, grimoire, stretch, passageId } = await morningTasks();
     const { number } = taskIdentity(stretch);
     await signIn(owner);
     const now = new Date();
@@ -126,13 +132,13 @@ describe("marking days in Home's streaks", () => {
 
     expect(marked.historyRequest).toMatchObject({
       grimoireId: grimoire.id,
-      passageId: tasksPassage.id,
+      passageId,
       change: { kind: "undo" },
     });
     await expect(
-      readTasksNow(owner.id, grimoire.id, tasksPassage.id),
+      readTasksNow(owner.id, grimoire.id, passageId),
     ).resolves.toContainEqual(
-      matching.objectContaining({ id: stretch.id, checkedOff: true }),
+      expect.objectContaining({ id: stretch.id, checkedOff: true }),
     );
     await expect(
       checkOffDates(owner, grimoire, number, now),
@@ -155,6 +161,28 @@ describe("marking days in Home's streaks", () => {
     await expect(
       markTaskPeriodAction({ ...square, done: false }),
     ).resolves.toStrictEqual({ kind: "saved" });
+    await expect(
+      markTaskPeriodAction({ ...square, number: HUGE_NUMBER }),
+    ).resolves.toStrictEqual({
+      kind: "problem",
+      text: PASSAGES_COPY.invalidChange,
+    });
+  });
+
+  test("marking the current square saves the check-off on that date", async () => {
+    const morning = await morningTasks();
+    const { owner, grimoire } = morning;
+    await addedAt(grimoire, STREAKS_ADDED);
+    const today = localDate(NOW, "UTC");
+
+    await expect(
+      mark(morning, { date: today, done: true }),
+    ).resolves.toMatchObject({ kind: "saved" });
+    await expect(streakAt(owner, grimoire, NOW)).resolves.toStrictEqual({
+      today,
+      dates: [today],
+      done: true,
+    });
   });
 
   test("a date before the task was added can be marked", async () => {
@@ -195,16 +223,16 @@ describe("marking days in Home's streaks", () => {
         mark({ ...morning, owner: stranger }, yesterday),
       ]),
     ).resolves.toStrictEqual([
-      { kind: "unavailable" },
-      { kind: "unavailable" },
-      { kind: "unavailable" },
-      { kind: "unavailable" },
+      { kind: "out-of-range" },
+      { kind: "out-of-range" },
+      { kind: "missing" },
+      { kind: "missing" },
     ]);
 
     await changeGrimoireStatus(owner.id, grimoire.id, "deleted");
 
     await expect(mark(morning, yesterday)).resolves.toStrictEqual({
-      kind: "unavailable",
+      kind: "missing",
     });
 
     // Home shows only Active grimoires, so the grimoire comes back to be read.
@@ -256,8 +284,8 @@ describe("marking weeks in Home's streaks", () => {
         ),
       ]),
     ).resolves.toStrictEqual([
-      { kind: "unavailable" },
-      { kind: "unavailable" },
+      { kind: "out-of-range" },
+      { kind: "out-of-range" },
     ]);
 
     await expect(

@@ -21,9 +21,8 @@ import { useDialogPortal } from "@/hooks/shared/use-dialog-portal.ts";
 // The confirm button is primary, or danger for a removal, such as deleting
 // or revoking something. A danger button shows a bin. Pass hasBin={false} for
 // an action that ends something but deletes nothing.
-// Opened from inside a modal <dialog>, such as the grimoire sidebar drawer, it
-// opens inside that dialog, so it shows above it and the drawer's controls
-// stay out of reach until it closes.
+// Opened from inside a modal <dialog>, it opens inside that dialog, so it shows
+// above it and that dialog's controls stay out of reach until it closes.
 function ConfirmDialog({
   trigger,
   title,
@@ -41,6 +40,8 @@ function ConfirmDialog({
   readonly confirmLabel: string;
   readonly cancelLabel: string;
   readonly onConfirm: () => void;
+  // The caller moves focus after a confirmation, so the closing dialog must
+  // not take it back to the trigger. Cancel still returns it there.
   readonly focusHandledOnConfirm?: boolean;
   readonly tone?: "danger" | undefined;
   readonly hasBin?: boolean;

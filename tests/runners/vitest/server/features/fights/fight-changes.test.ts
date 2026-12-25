@@ -8,7 +8,6 @@ import {
   lockAccount,
 } from "#tests/runners/vitest/server/shared/lock-test-kit.ts";
 import { doesWriteExpireRead } from "#tests/runners/vitest/server/shared/read-cache-test-kit.ts";
-import { sampleUserId } from "#tests/runners/vitest/shared/id-test-kit.ts";
 import { GNOME } from "#tests/shared/fight-view-test-kit.ts";
 import { FIGHT_ID, type FightId } from "@/domain/features/fights/fight.ts";
 import type { UserId } from "@/domain/shared/ids.ts";
@@ -59,7 +58,6 @@ describe("saving a fight change", () => {
     expect(fled?.closedAt?.getTime()).toBe((fled?.fledAt?.getTime() ?? 0) + 1);
     expect(started).toMatchObject({
       userId: user.id,
-      startedBy: user.id,
       monster: GNOME.id,
       fledAt: null,
       closedAt: null,
@@ -84,12 +82,6 @@ describe("saving a fight change", () => {
       new Set(settled.map((each) => each.status === "fulfilled" && each.value)),
     ).toStrictEqual(new Set(["saved", "unavailable"]));
     await expect(fightsOf(user.id)).resolves.toHaveLength(fights);
-  });
-
-  test("an account that no longer exists starts nothing", async () => {
-    const missing = sampleUserId();
-
-    await expect(changeFight(missing, START)).resolves.toBe("unavailable");
   });
 
   test("a refused change expires the reads that offered it", async () => {

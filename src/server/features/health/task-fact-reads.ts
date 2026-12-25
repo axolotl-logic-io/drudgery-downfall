@@ -12,25 +12,21 @@ import type { UserId } from "@/domain/shared/ids.ts";
 import { ME } from "@/server/features/health/account-parts.ts";
 import {
   checkedOffOnDate,
-  dateInTimeZone,
+  checkOffDay,
 } from "@/server/shared/db/grimoire-today.ts";
 import {
   inActiveGrimoire,
   inOpenGrimoire,
   OPEN_GRIMOIRES,
 } from "@/server/shared/db/open-grimoires.ts";
-import {
-  type Row,
-  readObject,
-  readRows,
-} from "@/server/shared/db/read-rows.ts";
+import { type Row, readRows } from "@/server/shared/db/read-rows.ts";
 import {
   type StatementPart,
   statementPart,
 } from "@/server/shared/db/statement-part.ts";
 import { events } from "@/server/shared/db/tables/events.ts";
 import { grimoireMembers } from "@/server/shared/db/tables/grimoire-members.ts";
-import { passages, tasks } from "@/server/shared/db/tables/passages.ts";
+import { tasks } from "@/server/shared/db/tables/passages.ts";
 
 const GRIMOIRE: typeof OPEN_GRIMOIRES.columns = OPEN_GRIMOIRES.columns;
 
@@ -44,10 +40,9 @@ const LONGEST_PERIOD_DAYS = 31;
 const CHECK_OFF_DAY_FIELDS = {
   grimoireId: events.grimoireId,
   source: events.source,
-  days: sql<readonly string[]>`array_agg(coalesce(
-    ${events.checkOffDay},
-    ${dateInTimeZone(sql`${events.gainedAt}`, GRIMOIRE.timeZone)}
-  )::text)`,
+  days: sql<
+    readonly string[]
+  >`array_agg(${checkOffDay(GRIMOIRE.timeZone)}::text)`,
 } as const;
 
 const CHECK_OFF_DAYS: StatementPart<typeof CHECK_OFF_DAY_FIELDS> =
@@ -76,10 +71,8 @@ const CHECK_OFF_DAY_PARTS: readonly WithSubquery[] = [
 // recurring task checked off with no date saved isn't done. Only recurring
 // tasks of active grimoires can miss a period.
 const TASK_FACT_FIELDS = {
-  grimoire: readObject({ id: GRIMOIRE.id, name: GRIMOIRE.name }),
+  grimoireId: GRIMOIRE.id,
   number: sql`${tasks.taskNumber}`.mapWith(tasks.taskNumber),
-  passage: tasks.passageId,
-  text: tasks.text,
   recurring: tasks.recurring,
   cadence: tasks.cadence,
   recurringSince: tasks.recurringSince,
@@ -98,13 +91,12 @@ const TASK_FACT_FIELDS = {
 
 type TaskFactRow = Row<typeof TASK_FACT_FIELDS>;
 
-// The tasks of grimoires open to the user, in Home's order.
+// The tasks of grimoires open to the user.
 function tasksColumn(user: UserId): SQL<readonly TaskFactRow[]> {
   return readRows(TASK_FACT_FIELDS, (select) =>
     select
       .from(tasks)
       .innerJoin(OPEN_GRIMOIRES.table, eq(tasks.grimoireId, GRIMOIRE.id))
-      .innerJoin(passages, eq(passages.id, tasks.passageId))
       .leftJoin(
         grimoireMembers,
         and(
@@ -119,22 +111,17 @@ function tasksColumn(user: UserId): SQL<readonly TaskFactRow[]> {
           eq(CHECK_OFF_DAYS.columns.source, sql`${tasks.taskNumber}::text`),
         ),
       )
-      .where(and(inOpenGrimoire(tasks.grimoireId), isNotNull(tasks.taskNumber)))
-      .orderBy(
-        GRIMOIRE.createdAt,
-        GRIMOIRE.id,
-        passages.position,
-        tasks.position,
-        tasks.id,
+      .where(
+        and(inOpenGrimoire(tasks.grimoireId), isNotNull(tasks.taskNumber)),
       ),
   );
 }
 
 function watchedTasksOf(rows: readonly TaskFactRow[]): readonly WatchedTask[] {
   return rows.map(
-    ({ number, recurring, cadence, recurringSince, ...task }) => ({
+    ({ grimoireId, number, recurring, cadence, recurringSince, ...task }) => ({
       ...task,
-      key: `${task.grimoire.id} ${number}`,
+      key: `${grimoireId} ${number}`,
       cadence: recurring ? cadence : undefined,
       recurringSince: recurringSince ?? undefined,
     }),

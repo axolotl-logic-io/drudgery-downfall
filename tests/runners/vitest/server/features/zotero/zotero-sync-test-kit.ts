@@ -9,6 +9,7 @@ import {
   addMember,
   addRemovedMember,
 } from "#tests/shared/stored-members-test-kit.ts";
+import { savedPassage } from "#tests/shared/test-database/data-test-kit.ts";
 import { readParagraphEditor } from "#tests/shared/test-database/page-reads-test-kit.ts";
 import { testUser } from "#tests/shared/test-database/user-test-kit.ts";
 import { steerZotero } from "#tests/shared/zotero/fake-zotero-test-kit.ts";
@@ -25,11 +26,11 @@ import type {
   ZoteroReference,
 } from "@/domain/features/zotero/zotero-passage.ts";
 import { saveParagraph } from "@/server/features/essays/paragraph-writes.ts";
-import { savePassage } from "@/server/features/passages/passage-writes.ts";
-import { moveZoteroReference } from "@/server/features/zotero/zotero-reference-move-writes.ts";
-import { editZoteroReference } from "@/server/features/zotero/zotero-reference-writes.ts";
+import {
+  editZoteroReference,
+  moveZoteroReference,
+} from "@/server/features/zotero/zotero-reference-writes.ts";
 import { syncZoteroPassage } from "@/server/features/zotero/zotero-sync.ts";
-import { readSessionSecret } from "@/server/shared/env.ts";
 import { citationMarker } from "@/util/features/essays/citation-marker.ts";
 import { plainText } from "@/util/features/zotero/entry-text.ts";
 
@@ -43,18 +44,6 @@ const THREE_BOOKS = [
   { bib: bookBib("Austen, Jane", "Emma"), citation: "(Austen)" },
   { bib: bookBib("Morrison, Toni", "Beloved") },
 ];
-
-// Runs with another SESSION_SECRET, then puts this run's own back. Clearing
-// every stub would lose the fake Zotero's address too.
-async function withOtherSessionSecret<T>(run: () => Promise<T>): Promise<T> {
-  const own = readSessionSecret();
-  vi.stubEnv("SESSION_SECRET", "another-session-secret-for-this-test");
-  try {
-    return await run();
-  } finally {
-    vi.stubEnv("SESSION_SECRET", own);
-  }
-}
 
 // A Zotero grimoire with a member, and people it isn't open to: someone
 // invited, someone removed and a stranger.
@@ -116,6 +105,23 @@ async function referenceBy(
   return reference;
 }
 
+// Makes Zotero answer the next read of a collection with more items than the
+// site reads.
+function answerWithTooManyItems(): void {
+  vi.spyOn(globalThis, "fetch")
+    .mockResolvedValueOnce(
+      Response.json({ key: "READING1", data: { name: "Reading" } }),
+    )
+    .mockResolvedValueOnce(
+      Response.json([], {
+        headers: [
+          ["Last-Modified-Version", "2"],
+          ["Total-Results", "10001"],
+        ],
+      }),
+    );
+}
+
 // Moves the reference before another, or to the end of its passage.
 function move(
   user: User,
@@ -130,16 +136,16 @@ function move(
   );
 }
 
-function mark(
+function editReference(
   user: User,
   { grimoireId, passageId }: ZoteroGrimoire,
   { id: referenceId }: ZoteroReference,
-  isChecked: boolean,
+  change: Parameters<typeof editZoteroReference>[2],
 ): ReturnType<typeof editZoteroReference> {
   return editZoteroReference(
     user.id,
     { grimoireId, passageId, referenceId },
-    { checked: isChecked },
+    change,
   );
 }
 
@@ -151,12 +157,19 @@ function sync(
 }
 
 // A sync that waits for the items of its collection until release, when
-// Zotero answers with what the collection holds by then.
-async function heldSync(grimoire: ZoteroGrimoire): Promise<{
+// Zotero answers with what the collection holds by then. It reads this many
+// pages of them before the one that it waits for.
+async function heldSync(
+  grimoire: ZoteroGrimoire,
+  pagesRead = 0,
+): Promise<{
   readonly running: ReturnType<typeof sync>;
   readonly release: () => Promise<unknown>;
 }> {
-  await steerZotero(grimoire.username, { kind: "hold" });
+  await steerZotero(grimoire.username, {
+    kind: "hold",
+    passing: pagesRead,
+  });
   const running = sync(grimoire);
   await steerZotero(grimoire.username, { kind: "held" });
   return {
@@ -179,14 +192,10 @@ async function citedParagraph(
     readonly ownText: string | null;
   }[],
 ): Promise<() => ReturnType<typeof readParagraphEditor>> {
-  const essay = await savePassage(owner.id, grimoireId, {
+  const essay = await savedPassage(owner.id, grimoireId, {
     type: "essay",
     name: "Floods and memory",
   });
-  requireTestCondition(
-    typeof essay === "object" && "id" in essay,
-    "Essay was not created",
-  );
   const address = { grimoireId, essayId: essay.id };
   const citations = references.map(({ id, ownText }) => ({
     id: crypto.randomUUID(),
@@ -194,6 +203,7 @@ async function citedParagraph(
     ownText,
   }));
   const result = await saveParagraph(owner.id, address, {
+    place: { kind: "end" },
     text: `Water rose. ${citations.map(({ id }) => citationMarker(id)).join(" ")}`,
     citations,
   });
@@ -206,12 +216,13 @@ async function citedParagraph(
 }
 
 export {
+  answerWithTooManyItems,
   authorsIn,
   authorsOf,
   citedParagraph,
+  editReference,
   entriesOf,
   heldSync,
-  mark,
   move,
   referenceBy,
   saved,
@@ -219,5 +230,4 @@ export {
   sync,
   THREE_BOOKS,
   TWO_BOOKS,
-  withOtherSessionSecret,
 };

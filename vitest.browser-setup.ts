@@ -1,58 +1,27 @@
 // The browser tests render with the site's stylesheet,
-// Tailwind utilities included, as the root layout does.
-import { createElement, type ReactNode } from "react";
+// Tailwind utilities included, as the root layout does. Server Actions are
+// mocked by the config's plugin (vitest.config.mts): a test that reaches one
+// supplies its answer through vi.mocked. Each test starts from the mocks'
+// defaults again.
 import { beforeEach, vi } from "vitest";
+import { server } from "vitest/browser";
 import "#src/app/globals.css";
+import {
+  reduceMotion,
+  setViewport,
+} from "#tests/runners/vitest/browser/shared/stable/browser.ts";
 
-vi.mock(import("vitest-browser-react"), async (importOriginal) => {
-  const [browser, { NotificationProvider }] = await Promise.all([
-    importOriginal(),
-    import("@/components/features/site/notification.tsx"),
-  ]);
-  return {
-    ...browser,
-    render: (
-      ui: ReactNode,
-      options?: Parameters<typeof browser.render>[1],
-    ): ReturnType<typeof browser.render> => {
-      const Inner = options?.wrapper;
-      function Wrapper({
-        children,
-      }: {
-        readonly children: ReactNode;
-      }): ReactNode {
-        let content = children;
-        if (Inner !== undefined) {
-          content = createElement(Inner, null, children);
-        }
-        return createElement(NotificationProvider, null, content);
-      }
-      return browser.render(ui, { ...options, wrapper: Wrapper });
-    },
-  };
-});
-
-// Server Actions are RPC boundaries in the site. Keep their server imports
-// out of browser component tests. Every action's default throws, naming
-// it, so a test that reaches an action supplies its own answer, in the test
-// or its beforeEach, rather than passing on a silent default. Each test starts
-// from these defaults again (vitest.config.mts).
-function unmocked(name: string): () => never {
-  return (): never => {
-    throw new Error(`Mock ${name} in this test`);
-  };
-}
-
-vi.mock(import("@/actions/features/grimoires/grimoire-actions.ts"), () => ({
-  changeGrimoireStatusAction: vi.fn(unmocked("changeGrimoireStatusAction")),
-  startGrimoireAction: vi.fn(unmocked("startGrimoireAction")),
+// The App Router's hooks answer as router-test-kit.ts does. The rest of Next's
+// module, such as redirect, is real.
+vi.mock(import("next/navigation"), async (importOriginal) => ({
+  ...(await importOriginal()),
+  ...(await import("#tests/runners/vitest/shared/router-test-kit.ts")),
 }));
 
+// A test signs its user in with signInAs, or out with signOut.
 vi.mock(
-  import("@/actions/features/grimoires/rename-grimoire-action.ts"),
-  () => ({
-    renameGrimoireAction: vi.fn(unmocked("renameGrimoireAction")),
-  }),
+  import("@/server/features/accounts/current-user.ts"),
+  () => import("#tests/runners/vitest/shared/current-user-test-kit.ts"),
 );
 
 // Home and grimoire panels read the same health and fight replay.
@@ -61,16 +30,12 @@ vi.mock(
   () => import("#tests/runners/vitest/browser/shared/health-reads-test-kit.ts"),
 );
 
-vi.mock(import("@/actions/features/fights/fight-actions.ts"), () => ({
-  changeFightAction: vi.fn(unmocked("changeFightAction")),
-}));
-
 // Vitest shows each test file's page in an iframe on its own runner page.
 // As an inline box, the iframe leaves a few pixels below it, so the runner
 // page is that much taller than the window. A test's scrollIntoView() or
 // focus() then scrolls the runner page too, and the offset lasts into later
 // tests and files, pushing what is pinned to the top of the window above it
-// by those pixels (#624). As a block, the iframe fills the runner page
+// by those pixels. As a block, the iframe fills the runner page
 // exactly, which then can't scroll.
 const RUNNER_STYLE_ID = "vitest-tester-frame-fills-page";
 function keepRunnerPageStill(): void {
@@ -110,61 +75,19 @@ HTMLMediaElement.prototype.play = function play(
   return mediaPlay.call(this);
 };
 
-beforeEach(() => {
+// The window keeps its size and motion setting from one test to the next, so
+// each test starts from the project's own.
+beforeEach(async () => {
   keepRunnerPageStill();
   localStorage.clear();
   sessionStorage.clear();
+  await reduceMotion("no-preference");
+  await setViewport(server.config.browser.viewport);
 });
 
-vi.mock(import("@/actions/features/timer/current-timer-actions.ts"), () => ({
-  startCurrentTimerAction: vi.fn(unmocked("startCurrentTimerAction")),
-}));
-
-vi.mock(import("@/actions/features/timer/sprint-action.ts"), () => ({
-  readSprintWordsAction: vi.fn(unmocked("readSprintWordsAction")),
-}));
-
-// Grimoires and a grimoire's Members tab reach these. Tests of membership flows
-// supply their own results; by default a grimoire shows no Members tab, the
-// user has no pending invitations, and no emailed link is an invitation's.
-vi.mock(import("@/actions/features/grimoires/membership-actions.ts"), () => ({
-  inviteToGrimoireAction: vi.fn(unmocked("inviteToGrimoireAction")),
-  removeFromGrimoireAction: vi.fn(unmocked("removeFromGrimoireAction")),
-  answerInvitationAction: vi.fn(unmocked("answerInvitationAction")),
-}));
-
+// By default no emailed link is an invitation's.
 vi.mock(import("@/server/features/grimoires/membership-reads.ts"), () => ({
   readInvitationLink: vi.fn(() => Promise.resolve(undefined)),
-}));
-
-vi.mock(import("@/actions/features/passages/passage-pin-actions.ts"), () => ({
-  changePassagePinAction: vi.fn(unmocked("changePassagePinAction")),
-}));
-
-vi.mock(import("@/actions/features/inbox/snooze-actions.ts"), () => ({
-  changeSnoozesAction: vi.fn(unmocked("changeSnoozesAction")),
-}));
-
-vi.mock(import("@/actions/features/passages/passage-actions.ts"), () => ({
-  savePassageAction: vi.fn(unmocked("savePassageAction")),
-}));
-
-vi.mock(import("@/actions/features/passages/task-actions.ts"), () => ({
-  changeTaskAction: vi.fn(unmocked("changeTaskAction")),
-}));
-
-vi.mock(import("@/actions/features/quick-add/quick-add-actions.ts"), () => ({
-  listQuickAddGrimoiresAction: vi.fn(unmocked("listQuickAddGrimoiresAction")),
-  saveQuickAddAction: vi.fn(unmocked("saveQuickAddAction")),
-}));
-
-vi.mock(import("@/actions/features/streaks/streak-actions.ts"), () => ({
-  markTaskPeriodAction: vi.fn(unmocked("markTaskPeriodAction")),
-}));
-
-vi.mock(import("@/actions/features/tallies/tally-actions.ts"), () => ({
-  incrementTallyAction: vi.fn(unmocked("incrementTallyAction")),
-  setTallyDayAction: vi.fn(unmocked("setTallyDayAction")),
 }));
 
 // Grimoires reads these. Tests of the page supply their own answers; by default
@@ -174,10 +97,6 @@ vi.mock(import("@/server/features/grimoires/grimoire-index-reads.ts"), () => ({
     Promise.resolve({ entries: [], timeZone: "UTC", pinned: [], pending: [] }),
   ),
 }));
-vi.mock(import("@/actions/features/grimoires/grimoire-pin-actions.ts"), () => ({
-  changeGrimoirePinAction: vi.fn(unmocked("changeGrimoirePinAction")),
-  setGrimoirePinPassagesAction: vi.fn(unmocked("setGrimoirePinPassagesAction")),
-}));
 vi.mock(import("@/server/features/grimoires/grimoire-search-reads.ts"), () => ({
   searchGrimoires: vi.fn(() =>
     Promise.resolve({ grimoires: [], passages: [], pending: [] }),
@@ -185,7 +104,7 @@ vi.mock(import("@/server/features/grimoires/grimoire-search-reads.ts"), () => ({
 }));
 
 // Home reads all it shows of its own here. By default the user has no
-// task, and page tests show every section, in a row of its own.
+// task, and has pinned every widget, each in a row of its own.
 vi.mock(import("@/server/features/home/home-reads.ts"), async () => {
   const { EVERY_HOME_PIN } = await import("#tests/shared/home-pins-samples.ts");
   return {
@@ -200,9 +119,6 @@ vi.mock(import("@/server/features/home/home-reads.ts"), async () => {
     ),
   };
 });
-vi.mock(import("@/actions/features/home/home-pin-actions.ts"), () => ({
-  changeHomePinAction: vi.fn(unmocked("changeHomePinAction")),
-}));
 
 // A grimoire's page and its header take all they show from this read. Tests of
 // them supply its answer, as mockGrimoirePage does; by default no grimoire is
@@ -216,25 +132,4 @@ vi.mock(import("@/server/features/zotero/zotero-connection-reads.ts"), () => ({
   readZoteroSetup: vi.fn(() =>
     Promise.resolve({ kind: "not-connected" as const }),
   ),
-}));
-vi.mock(import("@/actions/features/zotero/zotero-actions.ts"), () => ({
-  changeZoteroReferenceAction: vi.fn(unmocked("changeZoteroReferenceAction")),
-  removeZoteroPassageAction: vi.fn(unmocked("removeZoteroPassageAction")),
-  syncZoteroPassageAction: vi.fn(unmocked("syncZoteroPassageAction")),
-}));
-
-vi.mock(import("@/actions/features/zotero/zotero-setup-actions.ts"), () => ({
-  connectZoteroAction: vi.fn(unmocked("connectZoteroAction")),
-  createZoteroPassageAction: vi.fn(unmocked("createZoteroPassageAction")),
-  disconnectZoteroAction: vi.fn(unmocked("disconnectZoteroAction")),
-  saveZoteroPassageSettingsAction: vi.fn(
-    unmocked("saveZoteroPassageSettingsAction"),
-  ),
-}));
-
-vi.mock(import("@/actions/features/essays/essay-actions.ts"), () => ({
-  changeOutlineAction: vi.fn(unmocked("changeOutlineAction")),
-  removeEssayAction: vi.fn(unmocked("removeEssayAction")),
-  saveEssayNoteAction: vi.fn(unmocked("saveEssayNoteAction")),
-  saveParagraphAction: vi.fn(unmocked("saveParagraphAction")),
 }));

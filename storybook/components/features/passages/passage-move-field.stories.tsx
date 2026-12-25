@@ -1,4 +1,3 @@
-import type { StoryContext } from "@storybook/nextjs-vite";
 import { expect, screen } from "storybook/test";
 import preview from "#.storybook/preview.tsx";
 import {
@@ -6,6 +5,7 @@ import {
   TASKS,
   THESIS_ID,
 } from "#storybook/shared/passages.ts";
+import type { PlayContext } from "#storybook/shared/play-open.ts";
 import { PassageMoveField } from "@/components/features/passages/passage-move-field.tsx";
 import { PASSAGES_COPY } from "@/copy/features/passages/passages.ts";
 
@@ -25,18 +25,13 @@ const meta = preview.meta({
 export const SameGrimoire = meta.story({});
 
 export const AnotherGrimoire = meta.story({
-  play: async ({
-    canvas,
-    userEvent,
-  }: Pick<StoryContext, "canvas" | "userEvent">): Promise<void> => {
+  play: async ({ canvas, userEvent }: PlayContext): Promise<void> => {
     await userEvent.click(
       canvas.getByRole("combobox", { name: PASSAGES_COPY.fields.grimoire }),
     );
     await userEvent.click(await screen.findByRole("option", { name: "Life" }));
     await expect(
-      canvas.getByText(
-        PASSAGES_COPY.passageLeaves("Tasks", "Thesis", "Life", TASK_COUNT),
-      ),
+      canvas.getByText("Tasks and its 3 tasks will leave Thesis for Life."),
     ).toBeVisible();
   },
 });

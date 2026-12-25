@@ -6,7 +6,6 @@ import { revisit } from "#tests/runners/playwright/shared/stable/playwright.ts";
 import { pinnedPassage } from "#tests/runners/playwright/shared/stored-passages-test-kit.ts";
 import { named } from "#tests/shared/stable/named.ts";
 import { PASSAGES_COPY } from "@/copy/features/passages/passages.ts";
-import { QUICK_ADD_COPY } from "@/copy/features/quick-add/quick-add.ts";
 
 test.describe("adding a task with Quick Add", () => {
   test("saves it in the chosen passage, and not in Tasks", async ({
@@ -25,7 +24,7 @@ test.describe("adding a task with Quick Add", () => {
     await quickAdd.add(dialog, note, "Sketches");
     const add = quickAdd.submitButton(dialog);
     await expect(dialog.getByRole("status")).toHaveText(
-      QUICK_ADD_COPY.savedToPassage(grimoire.name, "Sketches"),
+      `Added to Sketches in ${grimoire.name}.`,
     );
     await expect(add).toBeEnabled();
     await revisit(page, "reload");

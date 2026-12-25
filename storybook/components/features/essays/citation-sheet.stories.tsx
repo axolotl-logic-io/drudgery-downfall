@@ -1,13 +1,13 @@
-import type { JSX } from "react";
+import { createRef, type JSX } from "react";
 import { fn } from "storybook/test";
 import preview from "#.storybook/preview.tsx";
-import { shouldReturnFocus } from "#storybook/shared/callbacks.ts";
-import { CITATION } from "#storybook/shared/essays.ts";
+import { CITATION, REFERENCE } from "#storybook/shared/essays.ts";
 import {
   CitationDetails,
   CitationPicker,
   CitationSheet,
 } from "@/components/features/essays/citation-sheet.tsx";
+import { ESSAY_COPY as COPY } from "@/copy/features/essays/essay.ts";
 import type {
   Citation,
   CitationCollection,
@@ -29,23 +29,12 @@ const done = fn();
 const remove = fn();
 const replace = fn();
 
-const COLLECTIONS: readonly CitationCollection[] = [
+const PICKER_COLLECTIONS: readonly CitationCollection[] = [
   {
     id: PASSAGE_ONE,
     name: "Primary Sources",
     references: [
-      {
-        id: ZOTERO_REFERENCE_ID.parse("22222222-2222-4222-8222-222222222611"),
-        work: "work-shteir",
-        entry: [
-          { text: "Shteir, Ann B. ", italic: false },
-          { text: "Cultivating Women, Cultivating Science", italic: true },
-          { text: ". Johns Hopkins UP, 1996.", italic: false },
-        ],
-        defaultText: "Shteir",
-        href: "https://www.zotero.org/groups/example/items/ABC12345",
-        buried: false,
-      },
+      REFERENCE,
       {
         id: ZOTERO_REFERENCE_ID.parse("22222222-2222-4222-8222-222222222612"),
         work: "work-allen",
@@ -97,13 +86,16 @@ const COLLECTIONS: readonly CitationCollection[] = [
 
 // The details close their sheet, so they only show inside one.
 function detailsSheet(citation: Citation): JSX.Element {
+  const fieldRef = createRef<HTMLInputElement>();
   return (
     <CitationSheet
-      picker={false}
+      title={COPY.citation}
+      fieldRef={fieldRef}
       onClose={close}
-      finalFocus={shouldReturnFocus}
+      finalFocus={(): boolean => true}
     >
       <CitationDetails
+        fieldRef={fieldRef}
         citation={citation}
         onSave={done}
         onRemove={remove}
@@ -122,7 +114,7 @@ const meta = preview.meta({
 
 export const WithCollections = meta.story({
   args: {
-    collections: COLLECTIONS,
+    collections: PICKER_COLLECTIONS,
   },
 });
 

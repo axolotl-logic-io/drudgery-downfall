@@ -5,7 +5,8 @@ import { and, asc, desc, eq, inArray, type SQL, sql } from "drizzle-orm";
 import type { MoveGrimoire } from "@/domain/features/passages/move-choices.ts";
 import {
   LIST_PASSAGE_KIND,
-  type Passage,
+  type ListPassage,
+  type ListPassageKind,
 } from "@/domain/features/passages/passage.ts";
 import type { GrimoireId, UserId } from "@/domain/shared/ids.ts";
 import {
@@ -33,27 +34,33 @@ const MOVE_FIELDS = {
 
 type MoveRow = Row<typeof MOVE_FIELDS> & {
   // Null unless the grimoire is Active or the current one.
-  readonly passages: readonly Passage[] | null;
+  readonly passages: readonly ListPassage[] | null;
 };
+
+interface MoveChoice extends MoveGrimoire {
+  readonly passages: readonly ListPassage[];
+}
 
 // The move dialogs' choices, and every grimoire open to the user. Each of those
 // can become a choice, so a read that shows the choices is kept with all of
 // them (src/server/shared/db/read-cache.ts).
 interface MoveChoices {
-  readonly choices: readonly MoveGrimoire[];
+  readonly choices: readonly MoveChoice[];
   readonly open: readonly GrimoireId[];
 }
 
-const PASSAGES: SQL<readonly Passage[]> = readRows(PASSAGE_FIELDS, (select) =>
-  select
-    .from(passages)
-    .where(
-      and(
-        eq(passages.grimoireId, grimoires.id),
-        inArray(passages.type, LIST_PASSAGE_KIND.options),
-      ),
-    )
-    .orderBy(asc(passages.position)),
+const PASSAGES: SQL<readonly ListPassage[]> = readRows(
+  { ...PASSAGE_FIELDS, type: sql<ListPassageKind>`${passages.type}` },
+  (select) =>
+    select
+      .from(passages)
+      .where(
+        and(
+          eq(passages.grimoireId, grimoires.id),
+          inArray(passages.type, LIST_PASSAGE_KIND.options),
+        ),
+      )
+      .orderBy(asc(passages.position)),
 );
 
 const NEWEST_FIRST = [desc(grimoires.createdAt), asc(grimoires.id)] as const;
@@ -94,7 +101,7 @@ function toMoveChoices(user: UserId, rows: readonly MoveRow[]): MoveChoices {
 // The user's Active grimoires.
 async function readActiveGrimoires(
   user: UserId,
-): Promise<readonly MoveGrimoire[]> {
+): Promise<readonly MoveChoice[]> {
   "use cache";
   return await withAppErrors("readActiveGrimoires", async () => {
     const rows = await getDb()

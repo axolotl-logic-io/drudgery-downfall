@@ -11,6 +11,7 @@ import type { OutlineNode } from "@/domain/features/essays/outline.ts";
 import { flattenEssay } from "@/server/features/essays/essay-export.ts";
 import { entryFromBib } from "@/server/features/zotero/api/works-cited.ts";
 import { citationMarker } from "@/util/features/essays/citation-marker.ts";
+import { paragraphText } from "@/util/features/essays/paragraph.ts";
 
 function section(name: string, parentId: OutlineNode["parentId"]): OutlineNode {
   return {
@@ -36,8 +37,7 @@ function paragraph(
 function citation(label: string, entry = label): ExportCitation {
   return {
     id: crypto.randomUUID(),
-    defaultText: label,
-    ownText: null,
+    text: label,
     entry: entryFromBib(entry),
     workKey: label,
   };
@@ -82,7 +82,17 @@ describe("essay export", () => {
 
   test.for([
     ["It rose.  @ \t\n @", "It rose (Barry 112; Lee)."],
-    ['It rose."  @', 'It rose (Barry 112)."'],
+    ['It rose."  @', 'It rose" (Barry 112).'],
+    ["“It ‘rose.’” @ It fell.” @", "“It ‘rose’” (Barry 112). It fell” (Lee)."],
+    ['It rose?" @', 'It rose?" (Barry 112).'],
+    ["« It rose!» @ @", "« It rose!» (Barry 112; Lee)."],
+    ['It rose..." @', 'It rose..." (Barry 112).'],
+    ['It rose?" @.', 'It rose?" (Barry 112).'],
+    [
+      'It rose?" @ and "fell." @, then',
+      'It rose?" (Barry 112) and "fell" (Lee), then',
+    ],
+    ["(It rose.) @", "(It rose (Barry 112).)"],
     ["[It rose?!’] @", "[It rose (Barry 112)?!’]"],
     ["It rose!@ And rose? @", "It rose (Barry 112)! And rose (Lee)?"],
     ["It rose, @ and crested @.", "It rose, (Barry 112) and crested (Lee)."],
@@ -91,7 +101,7 @@ describe("essay export", () => {
   ] as const)(
     "places citation groups within prose %s",
     ([source, expected]) => {
-      const barry = { ...citation("Barry"), ownText: "Barry 112" };
+      const barry = { ...citation("Barry"), text: "Barry 112" };
       const lee = citation("Lee");
       const node = paragraph(
         source
@@ -107,6 +117,14 @@ describe("essay export", () => {
       expect(essay.body).toMatchObject([{ text: expected }]);
     },
   );
+
+  test("shows nothing for a marker without a citation, as the page does", () => {
+    const text = `It rose${citationMarker(crypto.randomUUID())}.`;
+    const essay = flattenEssay("River towns", [paragraph(text)], new Map());
+
+    expect(essay.body).toMatchObject([{ text: "It rose." }]);
+    expect(paragraphText({ text, citations: [] })).toBe("It rose.");
+  });
 
   test("lists only cited works in Works Cited order and preserves italic runs and saved copies", () => {
     const lee = {

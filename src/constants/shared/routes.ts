@@ -1,4 +1,5 @@
-// The app's addresses and the parameters carried with them.
+// The request header in which the proxy gives a page the address it was asked
+// for.
 const PAGE_ADDRESS_HEADER = "x-pb-page-address";
 
 // Where a visitor without a session is sent.

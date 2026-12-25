@@ -5,10 +5,8 @@ import Link from "next/link";
 import type { JSX, ReactNode } from "react";
 import { mergeClasses } from "@/components/base/merge-classes.ts";
 import { FolioPin } from "@/components/features/pins/pinned-card.tsx";
-import { GRIMOIRE_OVERVIEW_COPY } from "@/copy/features/grimoires/grimoire-overview.ts";
+import { PIN_TABLE_COPY } from "@/copy/features/pins/pin-table.ts";
 
-const COPY: typeof GRIMOIRE_OVERVIEW_COPY.allPassages =
-  GRIMOIRE_OVERVIEW_COPY.allPassages;
 const HEADER_CELL =
   "border-line-soft border-b py-1 font-normal text-muted text-xs tracking-wide";
 const BODY_CELL = "border-line-row border-b align-middle";
@@ -57,19 +55,13 @@ function PinTable<Id extends string>({
             scope="col"
             className={mergeClasses(HEADER_CELL, "w-target text-start")}
           >
-            <span className="sr-only">{COPY.pinned}</span>
+            <span className="sr-only">{PIN_TABLE_COPY.pinned}</span>
           </th>
           <th
             scope="col"
-            className={mergeClasses(HEADER_CELL, "w-6 text-start")}
+            className={mergeClasses(HEADER_CELL, "ps-7.5 pe-1.5 text-start")}
           >
-            <span className="sr-only">{COPY.kind}</span>
-          </th>
-          <th
-            scope="col"
-            className={mergeClasses(HEADER_CELL, "px-1.5 text-start")}
-          >
-            {COPY.name}
+            {PIN_TABLE_COPY.name}
           </th>
         </tr>
       </thead>
@@ -90,7 +82,7 @@ function PinTable<Id extends string>({
             );
           }
           return (
-            <tr key={id} data-pinned={isPinned}>
+            <tr key={id}>
               <td className={mergeClasses(BODY_CELL, "w-target")}>
                 {pinnable !== false && (
                   <FolioPin
@@ -102,29 +94,35 @@ function PinTable<Id extends string>({
                   />
                 )}
               </td>
-              <td className={mergeClasses(BODY_CELL, "w-6 text-primary")}>
-                {glyph}
-                {type !== undefined && <span className="sr-only">{type}</span>}
-              </td>
               <th
                 scope="row"
                 className={mergeClasses(
                   BODY_CELL,
-                  "px-1.5 text-start font-normal",
+                  "pe-1.5 text-start font-normal",
                 )}
               >
-                {marks === undefined && title}
-                {marks !== undefined && (
-                  <span className="flex flex-wrap items-center gap-x-2">
-                    {title}
-                    {marks}
+                <div className="flex items-center">
+                  <span className="w-6 shrink-0 text-primary">
+                    {glyph}
+                    {type !== undefined && (
+                      <span className="sr-only">{`${type} `}</span>
+                    )}
                   </span>
-                )}
-                {shows !== undefined && (
-                  <span className="block pb-1.5 text-sm text-muted">
-                    {shows}
-                  </span>
-                )}
+                  <div className="min-w-0 flex-1 ps-1.5">
+                    {marks === undefined && title}
+                    {marks !== undefined && (
+                      <span className="flex flex-wrap items-center gap-x-2">
+                        {title}
+                        {marks}
+                      </span>
+                    )}
+                    {shows !== undefined && (
+                      <span className="block pb-1.5 text-sm text-muted">
+                        {shows}
+                      </span>
+                    )}
+                  </div>
+                </div>
               </th>
             </tr>
           );

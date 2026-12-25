@@ -141,11 +141,11 @@ async function readGrimoireTasks(
 ): Promise<ReadonlyMap<PassageId, readonly Task[]>> {
   const overview = await overviewOf(user, grimoireId);
   return new Map(
-    overview?.folio.passages.flatMap(({ passage, contents }) => {
-      if (contents.length === 0) {
+    overview?.folio.passages.flatMap(({ passage, content }) => {
+      if (content.kind !== "list" || content.contents.length === 0) {
         return [];
       }
-      return [[passage.id, contents]];
+      return [[passage.id, content.contents]];
     }),
   );
 }
@@ -188,11 +188,11 @@ async function readGrimoireZoteroReferences(
 ): Promise<ReadonlyMap<PassageId, readonly ZoteroReferenceSummary[]>> {
   const overview = await overviewOf(user, grimoireId);
   return new Map(
-    overview?.folio.passages.flatMap(({ passage, zotero = [] }) => {
-      if (zotero.length === 0) {
+    overview?.folio.passages.flatMap(({ passage, content }) => {
+      if (content.kind !== "zotero" || content.references.length === 0) {
         return [];
       }
-      return [[passage.id, zotero]];
+      return [[passage.id, content.references]];
     }),
   );
 }
@@ -203,7 +203,7 @@ async function readEssayOutline(
 ): Promise<EssayOutline> {
   const section = await essayAt(user, address);
   if (section === undefined) {
-    return { nodes: [], lastEdited: undefined, wordGoal: null };
+    return { nodes: [], previews: {}, lastEdited: undefined, wordGoal: null };
   }
   return essayOutline(section.essay);
 }
@@ -239,7 +239,7 @@ async function readEssayTools(
   if (section === undefined) {
     return undefined;
   }
-  return essayTools(section.passage, section.essay);
+  return essayTools(section.essay);
 }
 
 async function readEssayNotes(
@@ -256,11 +256,11 @@ async function readEssaySummaries(
 ): Promise<ReadonlyMap<PassageId, ReturnType<typeof outlineSummary>>> {
   const overview = await overviewOf(user, grimoireId);
   return new Map(
-    overview?.folio.passages.flatMap(({ passage, essay }) => {
-      if (essay === undefined) {
+    overview?.folio.passages.flatMap(({ passage, content }) => {
+      if (content.kind !== "essay") {
         return [];
       }
-      return [[passage.id, essay]];
+      return [[passage.id, content.essay]];
     }),
   );
 }

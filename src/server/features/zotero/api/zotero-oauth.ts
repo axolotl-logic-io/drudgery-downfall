@@ -5,17 +5,15 @@
 import { z } from "zod";
 import { MS_PER_SECOND } from "@/constants/shared/time.ts";
 import { SITE_COPY } from "@/copy/shared/site.ts";
-import type { Clock } from "@/domain/shared/clock.ts";
+import { ZoteroError } from "@/server/features/zotero/api/zotero-error.ts";
 import {
   apiHeaders,
-  apiJson,
+  jsonOf,
   parsed,
   send,
   textOf,
-  ZoteroError,
 } from "@/server/features/zotero/api/zotero-request.ts";
-import { hexadecimal } from "@/server/shared/crypto/hexadecimal.ts";
-import { hmacSha1 } from "@/server/shared/crypto/hmac.ts";
+import { hmac, randomText } from "@/server/shared/crypto.ts";
 import {
   readZoteroClientIfSet,
   readZoteroOrigins,
@@ -38,10 +36,17 @@ const TOKEN_RESPONSE = z.object({
   oauthTokenSecret: z.string().min(1),
 });
 
-// Zotero names the user's id userID, which readAccess reads by
-// destructuring.
-const USER_ID = z.union([z.number().int(), z.string().min(1)]);
-const KEY_RESPONSE = z.looseObject({ username: z.string() });
+const KEY_RESPONSE = z.object({
+  // biome-ignore lint/style/useNamingConvention: Zotero names the user's id userID.
+  userID: z.union([z.number().int(), z.string().min(1)]),
+  username: z.string(),
+  // What the user let the key do in their personal library. An answer without
+  // this part gives no access.
+  access: z
+    .object({ user: z.object({ library: z.literal(true) }) })
+    .optional()
+    .catch(undefined),
+});
 
 function percent(value: string): string {
   return encodeURIComponent(value).replace(
@@ -63,11 +68,7 @@ function client(operation: string): {
 }
 
 function nonce(): string {
-  return hexadecimal(crypto.getRandomValues(new Uint8Array(NONCE_BYTES)));
-}
-
-function base64(bytes: ArrayBuffer): string {
-  return btoa(String.fromCodePoint(...new Uint8Array(bytes)));
+  return randomText(NONCE_BYTES, "hex");
 }
 
 // OAuth's order for encoded parameters: by name, then by value, comparing
@@ -89,12 +90,12 @@ function byteOrder(
 
 // The Authorization header that signs an OAuth 1.0a POST to url with
 // HMAC-SHA1, carrying params and the token secret's half of the key.
-async function signedHeader(
+function signedHeader(
   url: string,
   params: readonly (readonly [string, string])[],
   tokenSecret: string,
   { operation, now }: { readonly operation: string; readonly now: Date },
-): Promise<string> {
+): string {
   const { key, secret } = client(operation);
   const all: (readonly [string, string])[] = [
     ...params,
@@ -110,9 +111,11 @@ async function signedHeader(
     .map(([name, value]) => `${name}=${value}`)
     .join("&");
   const base = ["POST", percent(url), percent(normalized)].join("&");
-  const signature = base64(
-    await hmacSha1(`${percent(secret)}&${percent(tokenSecret)}`, base),
-  );
+  const signature = hmac(
+    "sha1",
+    `${percent(secret)}&${percent(tokenSecret)}`,
+    base,
+  ).toString("base64");
   const signed: (readonly [string, string])[] = [
     ...all,
     ["oauth_signature", signature],
@@ -127,13 +130,15 @@ async function tokenRequest(
   { operation, path }: { readonly operation: string; readonly path: string },
   params: readonly (readonly [string, string])[],
   tokenSecret: string,
-  clock: Clock,
 ): Promise<URLSearchParams> {
   const url = `${readZoteroOrigins().oauth}${path}`;
   const headers = new Headers();
   headers.set(
     "Authorization",
-    await signedHeader(url, params, tokenSecret, { operation, now: clock() }),
+    signedHeader(url, params, tokenSecret, {
+      operation,
+      now: systemNow(),
+    }),
   );
   const response = await send(operation, url, { method: "POST", headers });
   return new URLSearchParams(await textOf(operation, response));
@@ -152,10 +157,7 @@ function tokensOf(
 // Starts connecting an account: a temporary token and its secret, and the
 // Zotero page where the user approves reading their personal library. Zotero
 // sends the user back to callback.
-async function startAuthorization(
-  callback: string,
-  clock: Clock = systemNow,
-): Promise<{
+async function startAuthorization(callback: string): Promise<{
   readonly token: string;
   readonly secret: string;
   readonly authorizeUrl: string;
@@ -167,7 +169,6 @@ async function startAuthorization(
       { operation, path: "/oauth/request" },
       [["oauth_callback", callback]],
       "",
-      clock,
     ),
   );
   const authorize = new URL(`${readZoteroOrigins().oauth}/oauth/authorize`);
@@ -185,51 +186,57 @@ async function startAuthorization(
 }
 
 // The API key Zotero issues once the user approved the temporary token.
-async function finishAuthorization(
-  {
-    token,
-    secret,
-    verifier,
-  }: {
-    readonly token: string;
-    readonly secret: string;
-    readonly verifier: string | undefined;
-  },
-  clock: Clock = systemNow,
-): Promise<string> {
+async function finishAuthorization({
+  token,
+  secret,
+  verifier,
+}: {
+  readonly token: string;
+  readonly secret: string;
+  readonly verifier: string;
+}): Promise<string> {
   const operation = "finishAuthorization";
-  const params: (readonly [string, string])[] = [["oauth_token", token]];
-  if (verifier !== undefined) {
-    params.push(["oauth_verifier", verifier]);
-  }
   const tokens = tokensOf(
     operation,
     await tokenRequest(
       { operation, path: "/oauth/access" },
-      params,
+      [
+        ["oauth_token", token],
+        ["oauth_verifier", verifier],
+      ],
       secret,
-      clock,
     ),
   );
   // Zotero's key is the token secret.
   return tokens.oauthTokenSecret;
 }
 
-// Whom the key belongs to.
-async function readAccess(apiKey: string): Promise<ZoteroAccess> {
+// Whom the key belongs to, or "no-library" when it can't read their personal
+// library: Zotero's page lets the user turn that off.
+async function readAccess(
+  apiKey: string,
+): Promise<ZoteroAccess | "no-library"> {
   const operation = "readAccess";
-  const { body } = await apiJson(operation, apiKey, "/keys/current");
-  const key = parsed(operation, KEY_RESPONSE, body);
-  const { userID: userId } = key;
-  return {
-    zoteroUserId: String(parsed(operation, USER_ID, userId)),
-    username: key.username,
-  };
+  const response = await send(
+    operation,
+    `${readZoteroOrigins().api}/keys/current`,
+    { headers: apiHeaders(apiKey) },
+  );
+  const {
+    userID: userId,
+    username,
+    access,
+  } = parsed(operation, KEY_RESPONSE, await jsonOf(operation, response));
+  if (access === undefined) {
+    return "no-library";
+  }
+  return { zoteroUserId: String(userId), username };
 }
 
-// Deletes the key at Zotero, as disconnecting does. A key Zotero no longer
-// has, or a Zotero that doesn't answer, leaves nothing more to do.
-async function deleteKey(apiKey: string): Promise<void> {
+// Deletes the key at Zotero, as disconnecting does. "not-revoked" when Zotero
+// didn't confirm it, so the key may still work. A key that Zotero refuses or no
+// longer has is revoked already.
+async function deleteKey(apiKey: string): Promise<"revoked" | "not-revoked"> {
   try {
     await send("deleteKey", `${readZoteroOrigins().api}/keys/current`, {
       method: "DELETE",
@@ -239,7 +246,11 @@ async function deleteKey(apiKey: string): Promise<void> {
     if (!(error instanceof ZoteroError)) {
       throw error;
     }
+    if (error.kind === "unavailable" || error.kind === "busy") {
+      return "not-revoked";
+    }
   }
+  return "revoked";
 }
 
 export type { ZoteroAccess };

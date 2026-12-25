@@ -6,39 +6,29 @@ import {
 } from "@/domain/features/essays/citation.ts";
 import {
   NODE_ID,
+  NODE_PLACE,
   type NodeId,
+  type NodePlace,
   type OutlineNode,
 } from "@/domain/features/essays/outline.ts";
-import type { RefusedEssayWrite } from "@/domain/features/essays/refused-essay-write.ts";
+import type { ActionProblem } from "@/domain/shared/action-result.ts";
 
-// A new paragraph goes after a node, at the end of a section (inside), or at
-// the end of the essay.
-type ParagraphTarget =
-  | { readonly id: NodeId }
-  | {
-      readonly after?: NodeId | undefined;
-      readonly inside?: NodeId | undefined;
-    };
+// The paragraph to edit, or where a new one goes.
+type ParagraphTarget = { readonly id: NodeId } | { readonly place: NodePlace };
 
-const PARAGRAPH_WRITE = z.intersection(
-  z.union([
-    z.object({
-      id: NODE_ID,
-      version: z.number().int().nonnegative(),
-      after: z.undefined().optional(),
-    }),
-    z.object({
-      id: z.undefined().optional(),
-      after: NODE_ID.optional(),
-      inside: NODE_ID.optional(),
-    }),
-  ]),
-  z.object({
-    text: z.string(),
+const PARAGRAPH_PROSE = z.object({
+  text: z.string(),
+  citations: CITATION_CHANGE.array().optional(),
+});
+const PARAGRAPH_WRITE = z.union([
+  PARAGRAPH_PROSE.extend({
+    id: NODE_ID,
+    version: z.number().int().nonnegative(),
+    // Joins the paragraph to the one before it.
     join: z.boolean().optional(),
-    citations: CITATION_CHANGE.array().optional(),
   }),
-);
+  PARAGRAPH_PROSE.extend({ place: NODE_PLACE }),
+]);
 type ParagraphWrite = z.infer<typeof PARAGRAPH_WRITE>;
 
 interface ParagraphView {
@@ -77,11 +67,11 @@ type ParagraphResult =
       readonly next: NodeId | undefined;
     }
   | ParagraphConflict
-  | { readonly kind: "unavailable" | "invalid" | "reference-unavailable" };
+  | { readonly kind: "missing" | "invalid" | "reference-unavailable" };
 
 // What the action for a paragraph save answers: the result, or the written
 // reason that the save never reached the essay.
-type ParagraphAnswer = ParagraphResult | RefusedEssayWrite;
+type ParagraphAnswer = ParagraphResult | ActionProblem;
 
 export type {
   ParagraphAnswer,

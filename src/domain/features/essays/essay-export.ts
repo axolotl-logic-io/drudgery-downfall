@@ -2,10 +2,7 @@ import type { Citation } from "@/domain/features/essays/citation.ts";
 import type { NodeId } from "@/domain/features/essays/outline.ts";
 import type { WorksCitedEntry } from "@/domain/features/zotero/zotero.ts";
 
-type ExportCitation = Pick<
-  Citation,
-  "id" | "ownText" | "defaultText" | "entry"
-> & {
+type ExportCitation = Pick<Citation, "id" | "text" | "entry"> & {
   readonly workKey: string;
 };
 

@@ -16,6 +16,7 @@ import {
   FightStatSheet,
 } from "@/components/features/fights/fight-stats.tsx";
 import { FIGHTS_COPY } from "@/copy/features/fights/fights.ts";
+import { HEALTH_COPY } from "@/copy/features/health/health.ts";
 import type { BestiaryRow } from "@/domain/features/fights/bestiary.ts";
 import type { FightInProgress } from "@/domain/features/fights/fight.ts";
 import type { Monster, MonsterId } from "@/domain/features/fights/monsters.ts";
@@ -66,7 +67,7 @@ function CardAction({
         aria-describedby={description}
         aria-label={FIGHTS_COPY.fightMonster(monster.name)}
         busy={starting}
-        disabled={busy || reason !== undefined}
+        disabled={(busy && !starting) || reason !== undefined}
         onClick={onFight}
         size="sm"
         variant="primary"
@@ -110,7 +111,7 @@ function MonsterCard({
       : (): void => {
           onFight(monster.id);
         };
-  let label = FIGHTS_COPY.circle(monster.circle);
+  let label = HEALTH_COPY.circle(monster.circle);
   let tone: "plain" | "health" = "plain";
   if (fighting !== undefined) {
     label = FIGHTS_COPY.fightingLabel;
@@ -119,15 +120,18 @@ function MonsterCard({
   return (
     <li className="@container min-w-0">
       <Card as="div" className={CARD_LAYOUT} tone={tone}>
-        <FightPortrait
-          busy={fleeing}
-          canFlee={fighting !== undefined}
-          onFlee={flee}
-          monster={monster}
-          result={false}
-          showStatSheet={true}
-          stretch={true}
-        />
+        <FightPortrait monster={monster} variant="badlands">
+          {fighting !== undefined && (
+            <Button
+              attached={true}
+              busy={fleeing}
+              onClick={flee}
+              variant="secondary"
+            >
+              {FIGHTS_COPY.flee}
+            </Button>
+          )}
+        </FightPortrait>
         <CardBody className="flex flex-col">
           <h2 className={FIGHT_HEADING_CLASSES} ref={headingRef} tabIndex={-1}>
             {monster.name}
@@ -168,7 +172,7 @@ function MonsterCard({
 function LockedCard({ circle }: { readonly circle: number }): JSX.Element {
   return (
     <li className="@container min-w-0">
-      <Card as="div" className={CARD_LAYOUT} tone="locked">
+      <Card as="div" className={CARD_LAYOUT} tone="muted">
         <div
           aria-hidden="true"
           className={mergeClasses(
@@ -182,7 +186,7 @@ function LockedCard({ circle }: { readonly circle: number }): JSX.Element {
           <h2 className={mergeClasses(FIGHT_HEADING_CLASSES, "text-muted")}>
             {FIGHTS_COPY.locked}
           </h2>
-          <p className={FIGHT_LABEL_CLASSES}>{FIGHTS_COPY.circle(circle)}</p>
+          <p className={FIGHT_LABEL_CLASSES}>{HEALTH_COPY.circle(circle)}</p>
         </CardBody>
       </Card>
     </li>

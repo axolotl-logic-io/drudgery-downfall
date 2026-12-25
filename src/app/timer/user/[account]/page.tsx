@@ -9,7 +9,14 @@ import { USER_ID } from "@/domain/shared/ids.ts";
 import { readSharedTimer } from "@/server/features/timer/current-timer-reads.ts";
 import { isTimerFocus } from "@/util/features/timer/timer-path.ts";
 
-export const metadata: Metadata = { title: TIMER_COPY.sharedTitle };
+export async function generateMetadata({
+  params,
+}: PageProps<"/timer/user/[account]">): Promise<Metadata> {
+  const { success: isAccount } = USER_ID.safeParse((await params).account);
+  return {
+    title: isAccount ? TIMER_COPY.sharedTitle : TIMER_COPY.invalidTitle,
+  };
+}
 
 export default async function StreamTimerPage({
   params,

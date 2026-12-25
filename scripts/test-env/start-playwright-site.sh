@@ -15,23 +15,9 @@ run() {
   exit "$status"
 }
 
-# One run at a time can use this checkout's build output. The worktree's Git
-# directory stays in place across builds and test cleanup.
-# Keep the descriptor open through reset, build and exec so the kernel releases
-# the lock only after the processes using these resources have stopped.
-git_dir="$(git rev-parse --absolute-git-dir)" || exit 1
-exec 9>>"$git_dir/drudgery-downfall-playwright.lock" || exit 1
-run "acquiring the checkout lock" perl -MFcntl=:flock -MErrno=EWOULDBLOCK - <<'PERL'
-  open(my $lock, ">&=9") or die "Cannot open the Playwright lock: $!\n";
-  if (!flock($lock, LOCK_EX | LOCK_NB)) {
-    die "Cannot acquire the Playwright lock: $!\n" if $! != EWOULDBLOCK;
-    print STDERR "A Playwright run is already running in this checkout. Retry after it stops.\n";
-    exit 1;
-  }
-PERL
-
 # Every checkout shares the Playwright test database, so a process beside this
-# one holds it (hold-playwright-database.ts) and resets it. It lets go once its
+# one holds it (hold-playwright-database.ts) and resets it. This also keeps a
+# second run away from this checkout's build output. The process lets go once its
 # input, descriptor 8, closes, which happens when this script, and then the
 # site, has stopped. That input is not a named pipe, because Node on macOS
 # doesn't notice when one of those closes. Descriptor 7 reads the lines it

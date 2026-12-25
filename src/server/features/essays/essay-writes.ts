@@ -20,6 +20,7 @@ import {
   essayScope,
 } from "@/server/features/essays/essay-scope.ts";
 import { wordWrites } from "@/server/features/essays/essay-word-writes.ts";
+import { saveEndedFights } from "@/server/features/fights/fight-results.ts";
 import { lockPassage } from "@/server/shared/db/grimoire-write-lock.ts";
 import { integersById } from "@/server/shared/db/integers-by-id.ts";
 import { expireReads } from "@/server/shared/db/read-cache.ts";
@@ -45,10 +46,13 @@ function moveNode(
   { id, to }: Change<"move">,
 ): EssayOutcome<OutlineResult> {
   const moved = moveOutline(rows, id, to);
-  if (typeof moved === "string") {
-    return { result: { kind: moved } };
+  if (moved.kind === "unchanged") {
+    return { result: { kind: "saved" } };
   }
-  const ids = moved
+  if (moved.kind !== "moved") {
+    return { result: { kind: moved.kind } };
+  }
+  const ids = moved.rows
     .filter(({ parentId }) => parentId === to.parentId)
     .map((node) => node.id);
   const placed = tx
@@ -89,7 +93,7 @@ function removeOrRestore(
     (node.parentId !== null &&
       !outlineBranch(children, null).some(({ id }) => id === node.parentId))
   ) {
-    return { result: { kind: "unavailable" } };
+    return { result: { kind: "missing" } };
   }
   const kind: "remove" | "restore" = removal === null ? "restore" : "remove";
   const words = [node, ...outlineBranch(children, node.id)].flatMap((each) => {
@@ -128,14 +132,14 @@ function changeWithin(
   }
   const visible = activeOutline(rows);
   if (change.kind === "add") {
-    const place = insertion(visible, change);
+    const place = insertion(visible, change.place);
     if (place === undefined) {
       return { result: { kind: "destination" } };
     }
     const save = nodeWrites(write, rows, {
       added: {
         parentId: place.parentId,
-        after: change.after,
+        after: place.after,
         nodes: [{ ...change.node, id: newNodeId() }],
       },
     });
@@ -143,7 +147,7 @@ function changeWithin(
   }
   const node = visible.find(({ id }) => id === change.id);
   if (node?.kind !== "section") {
-    return { result: { kind: "unavailable" } };
+    return { result: { kind: "missing" } };
   }
   const renamed = write.tx
     .update(outlineNodes)
@@ -159,11 +163,10 @@ async function changeOutline(
   user: UserId,
   address: EssayAddress,
   change: OutlineChange,
-  at = systemNow(),
 ): Promise<OutlineResult> {
   const result = await writeOutline(
     "changeOutline",
-    { user, address, at },
+    { user, address, at: systemNow() },
     (write, { rows }) => changeWithin(write, rows, change),
   );
   if (result.kind !== "saved") {
@@ -191,6 +194,7 @@ async function removeEssay(
     if (locked === undefined) {
       return [];
     }
+    await saveEndedFights(tx, locked.fighters);
     return await tx
       .delete(passages)
       .where(essayScope(user, address))

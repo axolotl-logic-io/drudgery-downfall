@@ -1,4 +1,4 @@
-import { type RefObject, useCallback, useRef, useState } from "react";
+import { type RefObject, useRef, useState } from "react";
 import {
   focusParagraph,
   paragraphCaret,
@@ -12,6 +12,7 @@ import {
   CITATION_MARKER,
   citationMarker,
 } from "@/util/features/essays/citation-marker.ts";
+import { citationText } from "@/util/features/essays/paragraph.ts";
 
 type CitationSheetMode =
   | { readonly kind: "picker"; readonly marker?: string }
@@ -34,7 +35,7 @@ interface ParagraphCitations {
   readonly citationSheet: CitationSheetMode | undefined;
   readonly activeCitation: Citation | undefined;
   readonly closeCitation: () => void;
-  readonly restoreCitationFocus: () => boolean;
+  readonly restoreCitationFocus: () => undefined;
   readonly selectReference: (reference: CitationReference) => void;
   readonly editCitation: (ownText: string | null) => void;
   readonly removeCitation: () => void;
@@ -94,7 +95,7 @@ function useParagraphCitations({
   function closeCitation(): void {
     setCitationSheet(undefined);
   }
-  const restoreCitationFocus = useCallback((): boolean => {
+  function restoreCitationFocus(): undefined {
     const field = fieldRef.current;
     const offset = focusAtRef.current;
     focusAtRef.current = null;
@@ -103,8 +104,7 @@ function useParagraphCitations({
     } else {
       citationReturnRef.current?.focus();
     }
-    return false;
-  }, []);
+  }
   function selectReference(reference: CitationReference): void {
     if (reference.defaultText === null || citationSheet?.kind !== "picker") {
       return;
@@ -156,10 +156,11 @@ function useParagraphCitations({
       if (original?.ownText === ownText) {
         updated.delete(activeMarker);
       } else if (currentCitation !== undefined) {
+        const { defaultText } = currentCitation;
         const citation = {
           ...currentCitation,
           ownText,
-          text: ownText ?? currentCitation.defaultText,
+          text: citationText({ ownText, defaultText }),
         };
         updated.set(activeMarker, {
           citation,

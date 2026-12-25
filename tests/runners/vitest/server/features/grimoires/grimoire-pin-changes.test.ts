@@ -26,6 +26,8 @@ import {
 import { getDb } from "@/server/shared/db/client.ts";
 import { grimoirePins } from "@/server/shared/db/tables/grimoire-pins.ts";
 
+// The statements of a pin change.
+const LOCK_READ_WRITE = 3;
 const THREE_PINS = 3;
 const MANY_PINS = 8;
 
@@ -53,7 +55,7 @@ async function pinnedGrimoires(
 
 describe("a grimoire pin change", () => {
   test.for([2, MANY_PINS])(
-    "locks, then writes once, with %d pins",
+    "locks, reads, then writes once, with %d pins",
     async (count) => {
       const { user, ids } = await pinnedGrimoires(count);
       const [first] = ids;
@@ -69,16 +71,16 @@ describe("a grimoire pin change", () => {
         statementsOf(() =>
           placeGrimoirePin(user.id, { grimoireId: last, target: first }),
         ),
-      ).resolves.toHaveLength(2);
+      ).resolves.toHaveLength(LOCK_READ_WRITE);
       await expect(
         statementsOf(() => setGrimoirePinPassages(user.id, first, chosen)),
-      ).resolves.toHaveLength(2);
+      ).resolves.toHaveLength(LOCK_READ_WRITE);
       await expect(
         statementsOf(() => pinGrimoire(user.id, first, false)),
-      ).resolves.toHaveLength(2);
+      ).resolves.toHaveLength(LOCK_READ_WRITE);
       await expect(
         statementsOf(() => pinGrimoire(user.id, first, true)),
-      ).resolves.toHaveLength(2);
+      ).resolves.toHaveLength(LOCK_READ_WRITE);
       await expect(pinnedIds(user)).resolves.toStrictEqual([
         last,
         ...ids.slice(1, -1),

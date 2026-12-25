@@ -13,9 +13,10 @@ type HomeWidget = z.infer<typeof HOME_WIDGET>;
 type HomePin = PassagePin<HomeWidget>;
 type HomePinChange = PinChange<HomeWidget>;
 
-const HOME_PINS = z.array(
-  z.object({ id: HOME_WIDGET, row: z.number().int().nullable() }),
-);
+const HOME_PIN = z.object({
+  id: HOME_WIDGET,
+  row: z.number().int().nullable(),
+});
 
 export type { HomePin, HomePinChange, HomeWidget };
-export { HOME_PINS, HOME_WIDGET };
+export { HOME_PIN, HOME_WIDGET };

@@ -30,20 +30,16 @@ function holdHeight(room: HTMLElement, height: number): void {
   }
 }
 
-// Keeps an element at the tallest its content has been at its current width since
-// fresh last changed. Observing an inner content wrapper reports the content's
-// natural size before paint without clearing min-height or forcing layout on
-// unrelated subtree mutations.
-function useHeldRoom(fresh: string): {
+// Keeps an element at the tallest its content has been at its current width.
+// Observing an inner content wrapper reports the content's natural size before
+// paint without clearing min-height or forcing layout on unrelated subtree
+// mutations.
+function useHeldRoom(): {
   readonly roomRef: RefObject<HTMLDivElement | null>;
   readonly contentRef: RefObject<HTMLDivElement | null>;
 } {
   const roomRef = useRef<HTMLDivElement>(null);
   const contentRef = useRef<HTMLDivElement>(null);
-  const freshRef = useRef(fresh);
-  const widthRef = useRef(-1);
-  const mostRef = useRef(0);
-  const resetRef = useRef<() => void>(() => undefined);
 
   useLayoutEffect((): (() => void) | undefined => {
     const room = roomRef.current;
@@ -51,8 +47,8 @@ function useHeldRoom(fresh: string): {
     if (room === null || content === null) {
       return undefined;
     }
-    widthRef.current = -1;
-    mostRef.current = 0;
+    let heldWidth = -1;
+    let most = 0;
 
     const observer = new ResizeObserver((entries) => {
       const entry = entries.at(-1);
@@ -60,41 +56,23 @@ function useHeldRoom(fresh: string): {
         return;
       }
       const { width, height } = measuredSize(entry);
-      if (width !== widthRef.current) {
-        widthRef.current = width;
-        mostRef.current = height;
-      } else if (height > mostRef.current) {
-        mostRef.current = height;
+      if (width !== heldWidth) {
+        heldWidth = width;
+        most = height;
+      } else if (height > most) {
+        most = height;
       } else {
         return;
       }
-      holdHeight(room, mostRef.current);
+      holdHeight(room, most);
     });
-
-    resetRef.current = (): void => {
-      widthRef.current = -1;
-      mostRef.current = 0;
-      holdHeight(room, 0);
-      observer.unobserve(content);
-      observer.observe(content, { box: "border-box" });
-    };
 
     observer.observe(content, { box: "border-box" });
     return (): void => {
       observer.disconnect();
       holdHeight(room, 0);
-      resetRef.current = (): void => undefined;
     };
   }, []);
-
-  // The content the user asked for, such as a search's matches, takes the
-  // room it needs.
-  useLayoutEffect(() => {
-    if (freshRef.current !== fresh) {
-      freshRef.current = fresh;
-      resetRef.current();
-    }
-  }, [fresh]);
 
   return { roomRef, contentRef };
 }

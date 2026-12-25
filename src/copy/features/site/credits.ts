@@ -1,5 +1,11 @@
 // The text of the Credits page.
 import type { ReactNode } from "react";
+import {
+  MONSTER_ART_SOURCE,
+  MONSTER_ART_SOURCE_NAME,
+  MONSTER_ARTIST_NAMES,
+  MONSTER_ARTISTS,
+} from "@/copy/features/fights/monster-art.ts";
 import { pageTitle } from "@/copy/shared/site.ts";
 
 // Runs items as a list: "A, B and C".
@@ -18,8 +24,6 @@ function listOf(items: readonly ReactNode[]): ReactNode[] {
 const CREDITS_COPY = {
   title: pageTitle("Credits"),
   heading: "Credits",
-  // The link to the page in the site panel, on every page.
-  panelLink: "Credits",
   // A sentence that contains a link is a function of the link, so the
   // sentence reads whole here and its spacing stays in the sentence. Elements
   // passed in need keys, because the sentence comes back as a list.
@@ -96,7 +100,7 @@ const CREDITS_COPY = {
   ],
   fontLicense: "SIL Open Font License 1.1",
   artCredit: (sourceLink: ReactNode, licenseLink: ReactNode): ReactNode[] => [
-    "Monster art by Cathelineau, Lorc and Delapouite, from ",
+    `Monster art by ${MONSTER_ARTIST_NAMES}, from `,
     sourceLink,
     ", licensed under the ",
     licenseLink,
@@ -107,49 +111,9 @@ const CREDITS_COPY = {
     artist: string,
     drawings: readonly ReactNode[],
   ): ReactNode[] => [`${artist} drew `, ...listOf(drawings), "."],
-  artists: [
-    {
-      name: "Cathelineau",
-      drawings: [
-        {
-          title: "Bad Gnome",
-          href: "https://game-icons.net/1x1/cathelineau/bad-gnome.html",
-        },
-      ],
-    },
-    {
-      name: "Lorc",
-      drawings: [
-        {
-          title: "Gluttonous Smile",
-          href: "https://game-icons.net/1x1/lorc/gluttonous-smile.html",
-        },
-        {
-          title: "Ifrit",
-          href: "https://game-icons.net/1x1/lorc/ifrit.html",
-        },
-        {
-          title: "Daemon Skull",
-          href: "https://game-icons.net/1x1/lorc/daemon-skull.html",
-        },
-      ],
-    },
-    {
-      name: "Delapouite",
-      drawings: [
-        {
-          title: "Troglodyte",
-          href: "https://game-icons.net/1x1/delapouite/troglodyte.html",
-        },
-        {
-          title: "Metroid",
-          href: "https://game-icons.net/1x1/delapouite/metroid.html",
-        },
-      ],
-    },
-  ],
-  artSource: "https://game-icons.net",
-  artSourceName: "game-icons.net",
+  artists: MONSTER_ARTISTS,
+  artSource: MONSTER_ART_SOURCE,
+  artSourceName: MONSTER_ART_SOURCE_NAME,
   artLicense: "Creative Commons Attribution 3.0 Unported License",
 } as const;
 

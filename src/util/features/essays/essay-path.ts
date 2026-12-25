@@ -7,24 +7,20 @@ function essayPath({ grimoireId, essayId }: EssayAddress): Route {
   return grimoirePath(grimoireId, essayId);
 }
 
-function essayExportPath({ grimoireId, essayId }: EssayAddress): Route {
-  return `${grimoirePath(grimoireId, essayId)}&export=1`;
+function essayExportPath(address: EssayAddress): Route {
+  return `${essayPath(address)}&export=1`;
 }
 
-function paragraphPath(
-  { grimoireId, essayId }: EssayAddress,
-  target: ParagraphTarget,
-): Route {
+function paragraphPath(address: EssayAddress, target: ParagraphTarget): Route {
+  const essay = essayPath(address);
   if ("id" in target) {
-    return `${grimoirePath(grimoireId, essayId)}&paragraph=${target.id}`;
+    return `${essay}&paragraph=${target.id}`;
   }
-  if (target.after !== undefined) {
-    return `${grimoirePath(grimoireId, essayId)}&paragraph=new&after=${target.after}`;
+  const { place } = target;
+  if (place.kind === "end") {
+    return `${essay}&paragraph=new`;
   }
-  if (target.inside !== undefined) {
-    return `${grimoirePath(grimoireId, essayId)}&paragraph=new&inside=${target.inside}`;
-  }
-  return `${grimoirePath(grimoireId, essayId)}&paragraph=new`;
+  return `${essay}&paragraph=new&${place.kind}=${place.id}`;
 }
 
 export { essayExportPath, essayPath, paragraphPath };

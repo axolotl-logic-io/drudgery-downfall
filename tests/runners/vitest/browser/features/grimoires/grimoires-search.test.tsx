@@ -1,15 +1,17 @@
-import { expect, test, vi } from "vitest";
-import { page } from "vitest/browser";
+import { expect, test } from "vitest";
+import { type Locator, page } from "vitest/browser";
 import { render } from "vitest-browser-react";
+import {
+  sampleGrimoireId,
+  samplePassageId,
+  sampleTaskId,
+} from "#tests/runners/vitest/shared/id-test-kit.ts";
 import { replace } from "#tests/runners/vitest/shared/router-test-kit.ts";
 import { named } from "#tests/shared/stable/named.ts";
 import { Grimoires } from "@/components/features/grimoires/grimoires.tsx";
 import { GRIMOIRES_PAGE_COPY } from "@/copy/features/grimoires/grimoires-page.ts";
-
-vi.mock(import("next/navigation"), async (importOriginal) => ({
-  ...(await importOriginal()),
-  ...(await import("#tests/runners/vitest/shared/router-test-kit.ts")),
-}));
+import type { PassageMatch } from "@/domain/features/grimoires/grimoire-search.ts";
+import type { ListPassageKind } from "@/domain/features/passages/passage.ts";
 
 const BROWSING = {
   browsing: { entries: [], pins: [], folios: [] },
@@ -20,7 +22,36 @@ const NOTHING_FOUND = {
   found: { grimoires: [], passages: [] },
 };
 
-function field(): ReturnType<typeof page.getByRole> {
+// A passage with a task or tally for each text, all of which match.
+function matchOf(
+  type: ListPassageKind,
+  texts: readonly string[],
+): PassageMatch {
+  const contents = texts.map((text) => ({
+    id: sampleTaskId(),
+    text,
+    taskNumber: null,
+    checkedOff: false,
+    recurring: false,
+    cadence: "daily" as const,
+    createdAt: new Date("2026-11-10T08:00:00Z"),
+  }));
+  return {
+    grimoire: {
+      id: sampleGrimoireId(),
+      name: "Forest",
+      status: "active",
+      sharing: { kind: "private" },
+    },
+    passage: { id: samplePassageId(), name: "Notes", type },
+    matches: contents.map(({ id }) => id),
+    contents,
+    tallies: undefined,
+    moveGrimoires: [],
+  };
+}
+
+function field(): Locator {
   return page.getByRole(...named("searchbox", GRIMOIRES_PAGE_COPY.search));
 }
 
@@ -56,6 +87,40 @@ test("a link to Grimoires clears the search", async () => {
     .element(page.getByRole(...named("heading", GRIMOIRES_PAGE_COPY.all)))
     .toBeVisible();
 });
+
+test.for([
+  {
+    found: "a task and two tallies",
+    passages: [
+      matchOf("task", ["Draw a fox"]),
+      matchOf("tally", ["Foxes seen", "Fox pages"]),
+    ],
+    count: "2 passages · 1 task · 2 tallies",
+  },
+  {
+    found: "a tally",
+    passages: [matchOf("tally", ["Foxes seen"])],
+    count: "1 passage · 1 tally",
+  },
+  {
+    found: "a task",
+    passages: [matchOf("task", ["Draw a fox"])],
+    count: "1 passage · 1 task",
+  },
+])(
+  "a search that finds $found counts each by its own name",
+  async ({ passages, count }) => {
+    await render(
+      <Grimoires
+        browsing={undefined}
+        found={{ grimoires: [], passages }}
+        query="fox"
+      />,
+    );
+
+    await expect.element(page.getByText(count)).toBeVisible();
+  },
+);
 
 test("text typed while a search loads stays when its results arrive", async () => {
   const { rerender } = await render(<Grimoires {...BROWSING} query="" />);

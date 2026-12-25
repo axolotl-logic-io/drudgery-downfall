@@ -2,7 +2,6 @@ import { describe, expect, test } from "vitest";
 import { readExperience } from "#tests/runners/vitest/server/shared/experience-test-kit.ts";
 import { doesWriteExpireRead } from "#tests/runners/vitest/server/shared/read-cache-test-kit.ts";
 import { signIn } from "#tests/runners/vitest/server/shared/session-test-kit.ts";
-import { matching } from "#tests/runners/vitest/shared/matchers.mts";
 import { savedWithHistory } from "#tests/runners/vitest/shared/saved-passage-change-test-kit.ts";
 import { requireTestCondition } from "#tests/shared/condition-test-kit.ts";
 import { addMember } from "#tests/shared/stored-members-test-kit.ts";
@@ -12,7 +11,6 @@ import {
   writeAndReadPassage,
 } from "#tests/shared/test-database/data-test-kit.ts";
 import {
-  readGrimoirePassage,
   readTasksNow,
   startingPassages,
 } from "#tests/shared/test-database/page-reads-test-kit.ts";
@@ -22,14 +20,12 @@ import {
   saveQuickAddAction,
 } from "@/actions/features/quick-add/quick-add-actions.ts";
 import { NO_EVENTS } from "@/constants/features/experience/experience.ts";
-import { QUICK_ADD_MAX } from "@/constants/features/passages/passages.ts";
+import { TASK_LINE_MAX } from "@/constants/features/passages/passages.ts";
+import { PASSAGES_COPY } from "@/copy/features/passages/passages.ts";
 import { QUICK_ADD_COPY } from "@/copy/features/quick-add/quick-add.ts";
 import type { User } from "@/domain/features/accounts/user.ts";
 import type { Grimoire } from "@/domain/features/grimoires/grimoire.ts";
-import {
-  PASSAGE_ID,
-  type PassageId,
-} from "@/domain/features/passages/passage.ts";
+import type { PassageId } from "@/domain/features/passages/passage.ts";
 import type { QuickAddGrimoires } from "@/domain/features/quick-add/quick-add.ts";
 import { changeGrimoireStatus } from "@/server/features/grimoires/grimoire-writes.ts";
 
@@ -99,10 +95,10 @@ describe("what Quick Add offers and saves", () => {
       }),
     ).resolves.toStrictEqual({
       kind: "problem",
-      text: QUICK_ADD_COPY.tooLongForPassage,
+      text: "Keep the task on one line.",
     });
     await expect(
-      readTasksNow(owner.id, grimoire.id, PASSAGE_ID.parse(ideas.id)),
+      readTasksNow(owner.id, grimoire.id, ideas.id),
     ).resolves.toStrictEqual([]);
   });
 
@@ -147,7 +143,7 @@ describe("what Quick Add offers and saves", () => {
         text: "Glazed pots",
         taskNumber: null,
         checkedOff: false,
-        createdAt: matching.any(Date),
+        createdAt: expect.any(Date),
       },
     ]);
     expect((await readExperience(owner.id)).counts).toStrictEqual({
@@ -157,17 +153,10 @@ describe("what Quick Add offers and saves", () => {
     });
 
     // The check-off is the passage's last change, which Undo takes back.
-    const contents = await readGrimoirePassage(
-      owner.id,
-      grimoire.id,
-      passageId,
-    );
-    requireTestCondition(contents !== undefined, "The passage was not read");
-
     await expect(
       writeAndReadPassage(owner.id, grimoire.id, passageId, {
         kind: "undo",
-        version: contents.version,
+        version: AFTER_TWO_ADDS,
       }),
     ).resolves.toMatchObject({
       kind: "saved",
@@ -203,7 +192,7 @@ describe("what Quick Add offers and saves", () => {
       }),
     ).resolves.toStrictEqual({
       kind: "problem",
-      text: QUICK_ADD_COPY.passageUnavailable,
+      text: PASSAGES_COPY.changeProblems.inactive,
     });
     await expect(
       readTasksNow(owner.id, deleted.id, passage.id),
@@ -223,22 +212,22 @@ describe("what Quick Add offers and saves", () => {
       saveQuickAddAction({ ...target, text: " \n\t " }),
     ).resolves.toStrictEqual({
       kind: "problem",
-      text: QUICK_ADD_COPY.problem("empty"),
+      text: QUICK_ADD_COPY.problem("missing"),
     });
     await expect(
       saveQuickAddAction({
         ...target,
-        text: "a".repeat(QUICK_ADD_MAX + 1),
+        text: "a".repeat(TASK_LINE_MAX + 1),
       }),
     ).resolves.toStrictEqual({
       kind: "problem",
-      text: QUICK_ADD_COPY.problem("too-long"),
+      text: "Quick Add takes at most 200 characters. Shorten it.",
     });
     await expect(
       readTasksNow(owner.id, grimoire.id, passageId),
     ).resolves.toStrictEqual([]);
 
-    const longest = "a".repeat(QUICK_ADD_MAX);
+    const longest = "a".repeat(TASK_LINE_MAX);
 
     await expect(
       saveQuickAddAction({ ...target, text: `  ${longest}  ` }),
@@ -246,6 +235,22 @@ describe("what Quick Add offers and saves", () => {
     await expect(
       readTasksNow(owner.id, grimoire.id, passageId),
     ).resolves.toMatchObject([{ text: longest }]);
+  });
+
+  test("a text that the passage has is refused, naming its task", async () => {
+    const { owner, grimoire, passageId } = await ownerWithGrimoire("Pottery");
+    await testData(owner).task(grimoire, "Buy glaze");
+
+    await expect(
+      saveQuickAddAction({
+        grimoireId: grimoire.id,
+        passageId,
+        text: "buy glaze",
+      }),
+    ).resolves.toStrictEqual({
+      kind: "problem",
+      text: "“Buy glaze” is already in this passage.",
+    });
   });
 
   test("a member is offered the shared grimoire and saves to it", async () => {

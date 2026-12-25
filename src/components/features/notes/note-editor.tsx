@@ -14,38 +14,37 @@ import { TextArea } from "@/components/base/field-control.tsx";
 import { FieldHint } from "@/components/base/field-hint.tsx";
 import { Alert } from "@/components/base/form-message.tsx";
 import { Stack } from "@/components/base/stack.tsx";
-import type { ActionResult } from "@/domain/shared/action-result.ts";
+import { Heading } from "@/components/base/typography.tsx";
+import { NOTE_MAX } from "@/constants/features/notes/notes.ts";
+import { ESSAY_COPY } from "@/copy/features/essays/essay.ts";
+import type { NoteAnswer } from "@/domain/features/essays/essay-note.ts";
 import { useFieldIds } from "@/hooks/shared/use-field-ids.ts";
+import { useNextFocus } from "@/hooks/shared/use-next-focus.ts";
 import { useRequest } from "@/hooks/shared/use-request.ts";
+
+const COPY: typeof ESSAY_COPY.notes = ESSAY_COPY.notes;
 
 const NOTE_ROWS = 3;
 
-// A plain-text note's field, with Save note and Cancel.
+// A plain-text note's field, with Save note and Cancel. When the note changed
+// since it was opened, its newer text shows below the field, and Save anyway
+// replaces that text.
 function NoteEditor({
   onSave,
-  copy,
-  maxLength,
   initial,
-  label,
   onClose,
 }: {
-  readonly onSave: (text: string) => Promise<ActionResult>;
-  readonly copy: {
-    readonly hint: string;
-    readonly save: string;
-    readonly saving: string;
-    readonly cancel: string;
-    readonly failed: string;
-  };
-  readonly maxLength?: number | undefined;
+  // newer is the newer text on show, which this save replaces.
+  readonly onSave: (text: string, newer?: string) => Promise<NoteAnswer>;
   readonly initial: string;
-  readonly label: string;
   readonly onClose: () => void;
 }): JSX.Element {
   const [text, setText] = useState(initial);
   const [problem, setProblem] = useState<string | undefined>();
-  const { busy: saving, request } = useRequest(copy.failed, setProblem);
+  const [newer, setNewer] = useState<string | undefined>();
+  const { busy: saving, request } = useRequest(COPY.failed, setProblem);
   const fieldRef = useRef<HTMLTextAreaElement>(null);
+  const focusNext = useNextFocus(!saving);
   // The field opens because someone asked to write in it, from the Add or
   // Edit button that is now gone.
   useEffect(() => {
@@ -58,9 +57,12 @@ function NoteEditor({
   function save(): void {
     reportAsyncEventFailure(
       request(async () => {
-        const result = await onSave(text);
+        const result = await onSave(text, newer);
         if (result.kind === "saved") {
           onClose();
+        } else if (result.latest !== undefined) {
+          setNewer(result.latest);
+          focusNext(() => fieldRef.current);
         }
         return result;
       }),
@@ -74,27 +76,39 @@ function NoteEditor({
     }
   }
   const { hintId, errorId, wiring } = useFieldIds({
-    hint: copy.hint,
+    hint: COPY.hint,
     error: problem,
   });
-  const saveLabel: string = saving ? copy.saving : copy.save;
+  let saveLabel: string = COPY.save;
+  if (saving) {
+    saveLabel = COPY.saving;
+  } else if (newer !== undefined) {
+    saveLabel = ESSAY_COPY.saveAnyway;
+  }
   return (
     <Stack gap={2}>
       <TextArea
         className="min-h-20"
         variant="italic"
-        data-note-field=""
-        aria-label={label}
+        aria-label={COPY.field}
         {...wiring}
-        maxLength={maxLength}
+        maxLength={NOTE_MAX}
         onKeyDown={cancelOnEscape}
         rows={NOTE_ROWS}
         value={text}
         onChange={change}
-        disabled={saving}
+        readOnly={saving}
         ref={fieldRef}
       />
-      <FieldHint id={hintId}>{copy.hint}</FieldHint>
+      <FieldHint id={hintId}>{COPY.hint}</FieldHint>
+      {newer !== undefined && (
+        <div className="grid min-w-0 gap-1 rounded-control border border-line bg-background p-3 wrap-anywhere">
+          <Heading as="h3" size="group">
+            {ESSAY_COPY.savedText}
+          </Heading>
+          <p className="font-heading text-sm whitespace-pre-wrap">{newer}</p>
+        </div>
+      )}
       <div className="flex flex-wrap items-center gap-2">
         <Button
           variant="secondary"
@@ -105,7 +119,7 @@ function NoteEditor({
           {saveLabel}
         </Button>
         <Button variant="link" onClick={onClose} disabled={saving}>
-          {copy.cancel}
+          {COPY.cancel}
         </Button>
       </div>
       {problem !== undefined && (

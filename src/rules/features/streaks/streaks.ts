@@ -3,9 +3,9 @@
 // or the month that holds a date, each starting at midnight in the grimoire
 // owner's time zone (src/server/shared/db/grimoire-today.ts). A task was done
 // in a period when someone checked it off on a date in it. A streak is a
-// recurring task's run of consecutive periods with it done, and its chain shows
-// its recent periods. It imports nothing from the server, because the browser
-// shows the streaks of the tasks as they change.
+// recurring task's run of consecutive periods with it done. This file imports
+// nothing from the server, because the browser shows the streaks of the tasks as
+// they change.
 import { DAYS_PER_WEEK } from "@/constants/shared/time.ts";
 import type {
   Cadence,
@@ -16,7 +16,7 @@ import type {
   TrackedTask,
 } from "@/domain/features/streaks/streaks.ts";
 import type { LocalDate } from "@/domain/shared/local-date.ts";
-import { addDays, localDate } from "@/util/shared/local-date.ts";
+import { addDays, dateMoment, localDate } from "@/util/shared/local-date.ts";
 
 // A date's year and month, as YYYY-MM.
 const YEAR_AND_MONTH: number = "YYYY-MM".length;
@@ -27,7 +27,7 @@ function periodOf(date: LocalDate, cadence: Cadence): LocalDate {
   if (cadence === "weekly") {
     // getUTCDay counts from Sunday, so the day before gives the days since
     // Monday.
-    const dayBefore = new Date(`${addDays(date, -1)}T00:00:00Z`);
+    const dayBefore = dateMoment(addDays(date, -1));
     return addDays(date, -dayBefore.getUTCDay());
   }
   if (cadence === "monthly") {
@@ -47,17 +47,37 @@ function addPeriods(
     return addDays(periodOf(date, cadence), count * DAYS_PER_WEEK);
   }
   if (cadence === "monthly") {
-    const first = new Date(`${periodOf(date, cadence)}T00:00:00Z`);
+    const first = dateMoment(periodOf(date, cadence));
     first.setUTCMonth(first.getUTCMonth() + count);
     return first.toISOString().slice(0, 10);
   }
   return addDays(date, count);
 }
 
+// The first date of a task's first period: the one it was added in, or first
+// repeated in if that is later. A task saved without the moment it first
+// repeated counts from when it was added.
+function firstPeriod(
+  {
+    createdAt,
+    recurringSince,
+  }: Pick<TrackedTask, "createdAt"> & {
+    readonly recurringSince: Date | null | undefined;
+  },
+  cadence: Cadence,
+  timeZone: string,
+): LocalDate {
+  const first = Math.max(
+    createdAt.getTime(),
+    (recurringSince ?? createdAt).getTime(),
+  );
+  return periodOf(localDate(new Date(first), timeZone), cadence);
+}
+
 // A task's mark in the period that holds a date: after the grimoire's current
 // one, untracked; in the current period, done once checked off and pending
 // until then; before it, done when someone checked it off on a date in it, and
-// otherwise unadded before the period the task was added in and missed from it.
+// otherwise unadded before the task's first period and missed from it.
 function markOn(
   history: TaskHistory,
   done: ReadonlySet<LocalDate>,
@@ -78,9 +98,7 @@ function markOn(
   if (done.has(period)) {
     return "done";
   }
-  if (
-    period < periodOf(localDate(task.createdAt, history.timeZone), task.cadence)
-  ) {
+  if (period < firstPeriod(task, task.cadence, history.timeZone)) {
     return "unadded";
   }
   return "missed";
@@ -215,6 +233,7 @@ function withMark<Task extends TrackedTask>(
 
 export {
   addPeriods,
+  firstPeriod,
   markRows,
   periodOf,
   sharedPeriods,

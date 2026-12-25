@@ -18,8 +18,8 @@ import { passages, tasks } from "@/server/shared/db/tables/passages.ts";
 
 interface StoredTask {
   readonly id: string;
-  readonly questId: string;
-  readonly listId: string;
+  readonly grimoireId: string;
+  readonly passageId: string;
   readonly position: number;
   readonly text: string;
   readonly taskNumber: number | null;
@@ -47,12 +47,11 @@ interface StoredChangesKit {
     body: Parameters<typeof writePassageContents>[3],
   ) => Promise<number>;
   readonly storedChange: (version: number) => Promise<unknown>;
-  // Reverses a change that another release stored, and answers what this one
-  // stores to make it again.
-  readonly reverseStored: (
-    kind: "undo" | "redo",
+  // Undoes a change that another release stored, and answers what is then
+  // stored for that change and for the Undo.
+  readonly undoStored: (
     inverse: unknown,
-  ) => Promise<unknown>;
+  ) => Promise<{ readonly change: unknown; readonly undo: unknown }>;
 }
 
 function instant(saved: string | null): Date | null {
@@ -100,8 +99,8 @@ async function storedChangesKit(): Promise<StoredChangesKit> {
     storedChange,
     storedTask: (place: number, text: string): StoredTask => ({
       id: crypto.randomUUID(),
-      questId: grimoire.id,
-      listId: passage.id,
+      grimoireId: grimoire.id,
+      passageId: passage.id,
       position: place,
       text,
       taskNumber: place + 1,
@@ -141,8 +140,8 @@ async function storedChangesKit(): Promise<StoredChangesKit> {
         .orderBy(asc(tasks.position));
       return rows.map((row) => ({
         id: row.id,
-        questId: row.grimoireId,
-        listId: row.passageId,
+        grimoireId: row.grimoireId,
+        passageId: row.passageId,
         position: row.position,
         text: row.text,
         taskNumber: row.taskNumber,
@@ -155,10 +154,9 @@ async function storedChangesKit(): Promise<StoredChangesKit> {
         recurringSince: row.recurringSince?.toISOString() ?? null,
       }));
     },
-    reverseStored: async (
-      kind: "undo" | "redo",
+    undoStored: async (
       inverse: unknown,
-    ): Promise<unknown> => {
+    ): Promise<{ readonly change: unknown; readonly undo: unknown }> => {
       const db = getDb();
       await db
         .insert(passageChanges)
@@ -167,7 +165,11 @@ async function storedChangesKit(): Promise<StoredChangesKit> {
         .update(passages)
         .set({ version: 1 })
         .where(eq(passages.id, passage.id));
-      return await storedChange(await change({ kind, version: 1 }));
+      const undone = await change({ kind: "undo", version: 1 });
+      return {
+        change: await storedChange(1),
+        undo: await storedChange(undone),
+      };
     },
   };
 }

@@ -67,22 +67,33 @@ function collectionJson(
 }
 
 function sendPage(
-  { response, url }: Exchange,
+  { request, response, url }: Exchange,
+  { version }: FakeUser,
   objects: readonly unknown[],
 ): void {
+  const since = request.headers["if-modified-since-version"];
+  if (since !== undefined && Number(since) >= version) {
+    response
+      .writeHead(STATUS.notModified, { "Last-Modified-Version": version })
+      .end();
+    return;
+  }
   const limit = Math.min(
     Number(url.searchParams.get("limit") ?? DEFAULT_PAGE),
     MAX_PAGE,
   );
   const start = Number(url.searchParams.get("start") ?? 0);
   sendJson(response, objects.slice(start, start + limit), {
+    "Last-Modified-Version": String(version),
     "Total-Results": String(objects.length),
   });
 }
 
 // Answers once the test releases the user's request, if it holds one.
 async function passGate({ gate }: FakeUser): Promise<void> {
-  if (gate?.isTaken === false) {
+  if (gate !== undefined && gate.passing > 0) {
+    gate.passing -= 1;
+  } else if (gate?.isTaken === false) {
     gate.isTaken = true;
     gate.reached.resolve();
     await gate.opened.promise;
@@ -98,6 +109,7 @@ async function collections(
   if (collectionKey === undefined) {
     sendPage(
       exchange,
+      user,
       [...user.collections].map((each) => collectionJson(user, each)),
     );
     return;
@@ -117,6 +129,7 @@ async function collections(
   await passGate(user);
   sendPage(
     exchange,
+    user,
     itemsIn(user, collectionKey).map((item) => itemJson(exchange, user, item)),
   );
 }
@@ -138,6 +151,10 @@ async function api(exchange: Exchange): Promise<void> {
     return;
   }
   if (url.pathname === "/keys/current" && request.method === "DELETE") {
+    if (user.isKeepingKeys) {
+      sendText(response, STATUS.unavailable, "Service unavailable");
+      return;
+    }
     state.keys.delete(String(request.headers["zotero-api-key"]));
     response.writeHead(STATUS.noContent).end();
     return;
@@ -150,7 +167,7 @@ async function api(exchange: Exchange): Promise<void> {
     sendJson(response, {
       ...Object.fromEntries([["userID", Number(user.id)]]),
       username: user.username,
-      access: { user: { library: true, notes: false, write: false } },
+      access: user.access,
     });
     return;
   }

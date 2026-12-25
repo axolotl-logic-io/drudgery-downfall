@@ -11,17 +11,11 @@ import { pageTitle } from "@/copy/shared/site.ts";
 import type { HomeWidget } from "@/domain/features/home/home-pins.ts";
 import type { Cadence, DayMark } from "@/domain/features/streaks/streaks.ts";
 
-// Home, the signed-in landing page: the widgets the user pins, which are their
-// health and experience (src/copy/features/health/health.ts), their Fight card
-// (src/copy/features/fights/fights.ts), the streaks of every recurring task
-// across their grimoires, by cadence (src/copy/features/streaks/cadence.ts), and
-// their Inbox (src/copy/features/inbox/inbox.ts).
-// Then the site panel's link to it.
 const MARK_TEXT: Readonly<Record<DayMark, string>> = {
   done: "checked off",
   missed: "not checked off",
   pending: "not checked off yet",
-  unadded: "not added yet",
+  unadded: "not repeating yet",
   untracked: "not started yet",
 };
 
@@ -66,6 +60,11 @@ const WIDGETS: Readonly<Record<HomeWidget, WidgetCopy>> = {
   },
 };
 
+// Home, the signed-in landing page: the widgets the user pins, which are their
+// health and experience (src/copy/features/health/health.ts), their Fight card
+// (src/copy/features/fights/fights.ts), the streaks of every recurring task
+// across their grimoires, by cadence (src/copy/features/streaks/cadence.ts), and
+// their Inbox (src/copy/features/inbox/inbox.ts).
 const HOME_COPY = {
   title: pageTitle("Home"),
   heading: "Home",
@@ -84,6 +83,9 @@ const HOME_COPY = {
   // A square, by its accessible name; whether it is checked says whether
   // the recurring task was checked off.
   square: (task: string, period: string): string => `${task}, ${period}`,
+  // The same for an unchecked square from before the task repeated.
+  unaddedSquare: (task: string, period: string): string =>
+    `${task}, ${period}, ${MARK_TEXT.unadded}`,
   // A square's period and mark, for screen readers.
   period: (period: string, mark: DayMark): string =>
     `${period}: ${MARK_TEXT[mark]}`,
@@ -107,6 +109,9 @@ const HOME_COPY = {
   // The pinned widgets, and the table of every widget under them.
   pinned: "Pinned widgets",
   noPins: `To show a widget here, select ${GRIMOIRE_OVERVIEW_COPY.pinAction} next to it in ${ALL_WIDGETS}.`,
+  // On another page, where a widget would show what the page tells of.
+  canPin: (widget: HomeWidget): string =>
+    `You can pin the ${WIDGETS[widget].name} widget on Home.`,
   all: ALL_WIDGETS,
   widgets: WIDGETS,
   // A Fight widget's size while no fight runs.

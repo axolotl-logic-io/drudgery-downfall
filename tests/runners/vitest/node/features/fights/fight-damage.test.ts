@@ -52,18 +52,20 @@ describe("check-off damage replay", () => {
 
   test("unchecking a recurring task takes back its hit and healing", () => {
     const tasks = [daily("Stretch")];
+    const fights = [sampleFight(SINCE)];
     const checked = sampleActivity({
+      fights,
       tasks,
       events: [checkOffEvent("Stretch", "2026-11-28T09:00:00Z")],
     });
-    const unchecked = sampleActivity({ tasks });
+    const unchecked = sampleActivity({ fights, tasks });
 
     expect(checked.fight?.hitPointsLeft).toBe(GLUTTON.hitPoints - 2);
     expect(unchecked.fight?.hitPointsLeft).toBe(GLUTTON.hitPoints);
     expect(unchecked.health).toBe(checked.health - HEALING);
   });
 
-  test("unchecking a one-off task that slew the monster reopens the fight", () => {
+  test("a fight goes on without the check-off that would slay the monster", () => {
     const subjects = Array.from(
       { length: GNOME.hitPoints / 2 },
       (_, index) => `Errand ${index + 1}`,
@@ -123,12 +125,12 @@ describe("check-off damage replay", () => {
 
   test("an open one-off task costs no health through midnight", () => {
     const activity = sampleActivity({
+      fights: [sampleFight(SINCE)],
       tasks: [daily(BANK, { cadence: undefined })],
     });
 
     expect(activity.fight?.hitPointsLeft).toBe(GLUTTON.hitPoints);
     expect(activity.health).toBe(MAX_HEALTH);
-    expect(activity.atStake).toStrictEqual([]);
   });
 });
 
@@ -202,14 +204,7 @@ describe("stat sheet replay", () => {
     });
 
     expect(activity.health).toBe(MAX_HEALTH - monster.bite);
-    expect(activity.fight).toMatchObject({
-      hitPointsLeft: 4,
-      checkOffsToday: 1,
-      healingToday: 0,
-    });
-    expect(activity.atStake).toMatchObject([
-      { kind: "bite", health: -GNOME.bite },
-    ]);
+    expect(activity.fight?.hitPointsLeft).toBe(monster.hitPoints - 2);
   });
 
   test("a recurring check-off heals while an immune monster takes no damage", () => {

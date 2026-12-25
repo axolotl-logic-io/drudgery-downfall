@@ -30,11 +30,9 @@ import { PASSAGES_COPY } from "@/copy/features/passages/passages.ts";
 import type { Grimoire } from "@/domain/features/grimoires/grimoire.ts";
 import type { GrimoireStatus } from "@/domain/features/grimoires/grimoire-status.ts";
 import type { ActionResult } from "@/domain/shared/action-result.ts";
-import type { FormState } from "@/domain/shared/form-state.ts";
 import { useNotification } from "@/hooks/shared/use-notification.ts";
 import { useRequest } from "@/hooks/shared/use-request.ts";
 
-const IDLE: FormState = { kind: "idle" };
 const STATUS_CONTROL = {
   active: {
     label: GRIMOIRE_STATUS_COPY.restore,
@@ -51,8 +49,7 @@ const STATUS_CONTROL = {
 } as const;
 
 // Deletes or restores the grimoire. The dialog's Delete shows its problem here;
-// Restore, which is on the page, reports it in a notification. The button keeps
-// focus while it is busy, for the user to try again.
+// Restore, which is on the page, reports it in a notification.
 function GrimoireStatusButton({
   status,
   busy,
@@ -73,7 +70,6 @@ function GrimoireStatusButton({
         variant={variant}
         tone={tone}
         busy={busy}
-        aria-disabled={busy}
         disabled={disabled}
         onClick={onChange}
       >
@@ -118,15 +114,14 @@ function GrimoireSettings({
     field: HTMLInputElement | null,
   ): Promise<void> {
     const isSaved = await request(async (): Promise<ActionResult> => {
-      const result = await renameGrimoireAction(IDLE, form);
-      if (result.kind === "invalid") {
-        return { kind: "problem", text: result.message };
+      const result = await renameGrimoireAction(form);
+      if (result.kind === "saved") {
+        notify(GRIMOIRE_COPY.nameSaved);
+        setEditing(false);
       }
-      notify(GRIMOIRE_COPY.titleSaved);
-      setEditing(false);
-      return { kind: "saved" };
+      return result;
     });
-    // The field shows the problem. The busy Save button lost its focus.
+    // The field shows the problem.
     if (!isSaved) {
       field?.focus();
     }
@@ -155,9 +150,6 @@ function GrimoireSettings({
     return field === null;
   }, []);
   function changeStatus(next: GrimoireStatus): void {
-    if (pending) {
-      return;
-    }
     reportAsyncEventFailure(
       requestStatus(async (): Promise<ActionResult> => {
         const result = await changeGrimoireStatusAction({
@@ -213,17 +205,17 @@ function GrimoireSettings({
         <form className="grid gap-3" noValidate={true} onSubmit={saveTitle}>
           <input type="hidden" name="grimoireId" value={id} />
           <GrimoireNameField
-            label={GRIMOIRE_COPY.titleLabel}
+            label={GRIMOIRE_COPY.nameLabel}
             defaultValue={name}
             error={problem}
             readOnly={pending}
           />
           <DialogActions>
             <DialogCancel disabled={pending}>
-              {GRIMOIRE_COPY.cancelTitle}
+              {GRIMOIRE_COPY.cancelName}
             </DialogCancel>
-            <Button type="submit" busy={renaming} disabled={pending}>
-              {GRIMOIRE_COPY.saveTitle}
+            <Button type="submit" busy={renaming} disabled={changingStatus}>
+              {GRIMOIRE_COPY.saveName}
             </Button>
           </DialogActions>
         </form>

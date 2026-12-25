@@ -67,18 +67,18 @@ function OutlineDock({
   readonly onAddSection: () => void;
 }): JSX.Element {
   const first = nodes.find(({ kind }) => kind === "paragraph");
-  let writeTo = paragraphPath(address, {});
+  let writeTo = paragraphPath(address, { place: { kind: "end" } });
   if (first !== undefined) {
     writeTo = paragraphPath(address, { id: after ?? first.id });
   }
   return (
-    <EssayDock label={COPY.dock}>
+    <EssayDock label={COPY.dock} placement="sticky">
       <Link href={writeTo} {...buttonAppearance({ size: "sm", docked: true })}>
         <Icon name="pencil" />
         {COPY.write}
       </Link>
       <Link
-        href={paragraphPath(address, {})}
+        href={paragraphPath(address, { place: { kind: "end" } })}
         {...buttonAppearance({ size: "sm", docked: true, variant: "link" })}
       >
         <Icon name="list-essay" />

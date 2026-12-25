@@ -13,7 +13,7 @@ export const Reached = meta.story({
 });
 
 export const Stacked = meta.story({
-  args: { stacked: true },
+  args: { className: "grid-cols-1" },
 });
 
 export const NotStarted = meta.story({
