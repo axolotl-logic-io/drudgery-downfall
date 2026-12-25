@@ -1,6 +1,6 @@
-import type { StoryContext } from "@storybook/nextjs-vite";
 import { mocked } from "storybook/test";
 import preview from "#.storybook/preview.tsx";
+import type { PlayContext } from "#storybook/shared/play-open.ts";
 import { continueSignInAction } from "@/actions/features/accounts/continue-sign-in-action.ts";
 import { ContinueForm } from "@/components/features/accounts/continue-form.tsx";
 import { LINK_PAGE_COPY } from "@/copy/features/accounts/login.ts";
@@ -33,10 +33,7 @@ export const Failed = meta.story({
   beforeEach: (): void => {
     mocked(continueSignInAction).mockRejectedValueOnce(new Error("No answer"));
   },
-  play: async ({
-    canvas,
-    userEvent,
-  }: Pick<StoryContext, "canvas" | "userEvent">): Promise<void> => {
+  play: async ({ canvas, userEvent }: PlayContext): Promise<void> => {
     await userEvent.click(
       canvas.getByRole("button", { name: LINK_PAGE_COPY.continue }),
     );

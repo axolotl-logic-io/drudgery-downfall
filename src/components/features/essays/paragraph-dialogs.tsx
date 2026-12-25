@@ -32,7 +32,6 @@ function ParagraphLeaveDialog({
       title={COPY.unsaved}
       closeLabel={COPY.close}
       closeDisabled={busy}
-      trigger={null}
       open={true}
       onOpenChange={onOpenChange}
       finalFocus={finalFocus}

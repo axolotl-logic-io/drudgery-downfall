@@ -20,10 +20,6 @@ const meta = preview.meta({
 
 export const Section = meta.story({});
 
-export const Group = meta.story({
-  args: { as: "div" },
-});
-
 export const Health = meta.story({ args: { tone: "health" } });
 
 export const Muted = meta.story({ args: { tone: "muted" } });

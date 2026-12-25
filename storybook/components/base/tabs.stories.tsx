@@ -1,4 +1,5 @@
 import { Tabs } from "@base-ui/react/tabs";
+import type { ComponentProps } from "react";
 import preview from "#.storybook/preview.tsx";
 import { Tab, TabList } from "@/components/base/tabs.tsx";
 
@@ -10,15 +11,12 @@ const PANELS = [
 
 const meta = preview.meta({
   component: TabList,
-  args: { variant: "segmented" },
-});
-
-export const Segmented = meta.story({
-  render: () => (
+  args: { variant: "segmented", "aria-label": "Export formats" },
+  render: ({ variant, ...list }: ComponentProps<typeof TabList>) => (
     <Tabs.Root defaultValue="mla">
-      <TabList variant="segmented" aria-label="Export formats">
+      <TabList {...list} variant={variant}>
         {PANELS.map((panel) => (
-          <Tab variant="segmented" key={panel.value} value={panel.value}>
+          <Tab variant={variant} key={panel.value} value={panel.value}>
             {panel.label}
           </Tab>
         ))}
@@ -32,21 +30,6 @@ export const Segmented = meta.story({
   ),
 });
 
-export const Folder = meta.story({
-  render: () => (
-    <Tabs.Root defaultValue="markdown">
-      <TabList variant="folder" aria-label="Panel">
-        {PANELS.map((panel) => (
-          <Tab variant="folder" key={panel.value} value={panel.value}>
-            {panel.label}
-          </Tab>
-        ))}
-      </TabList>
-      {PANELS.map((panel) => (
-        <Tabs.Panel className="p-3" key={panel.value} value={panel.value}>
-          {panel.body}
-        </Tabs.Panel>
-      ))}
-    </Tabs.Root>
-  ),
-});
+export const Segmented = meta.story({});
+
+export const Folder = meta.story({ args: { variant: "folder" } });

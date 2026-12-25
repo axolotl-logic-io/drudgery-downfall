@@ -19,7 +19,3 @@ export const Default = meta.story({});
 export const Feature = meta.story({
   args: { variant: "feature" },
 });
-
-export const Section = meta.story({
-  args: { as: "section" },
-});

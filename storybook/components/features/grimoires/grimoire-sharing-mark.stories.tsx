@@ -11,8 +11,3 @@ export const Shared = meta.story({});
 export const Joined = meta.story({
   args: { sharing: { kind: "joined", owner: "Robin" } },
 });
-
-// A private grimoire carries no mark, so this story shows nothing.
-export const Private = meta.story({
-  args: { sharing: { kind: "private" } },
-});

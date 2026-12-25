@@ -1,6 +1,6 @@
-import type { StoryContext } from "@storybook/nextjs-vite";
 import { expect, fn, screen } from "storybook/test";
 import preview from "#.storybook/preview.tsx";
+import type { PlayContext } from "#storybook/shared/play-open.ts";
 import { SplitDialog } from "@/components/features/passages/split-dialog.tsx";
 import type { Refuse } from "@/components/features/passages/task-draft.ts";
 import { PASSAGES_COPY } from "@/copy/features/passages/passages.ts";
@@ -26,9 +26,7 @@ export const SaveFails = meta.story({
       return Promise.resolve(false);
     },
   },
-  play: async ({
-    userEvent,
-  }: Pick<StoryContext, "userEvent">): Promise<void> => {
+  play: async ({ userEvent }: PlayContext): Promise<void> => {
     const [first, second] = PARTS;
     await userEvent.type(
       await screen.findByRole("textbox", { name: PASSAGES_COPY.split.part(1) }),

@@ -1,7 +1,16 @@
 const OUTER_DROP_FRACTION = 0.25;
 const MIDPOINT = 0.5;
 
-const MAX_ROW_INDENT_DEPTH = 5;
+// The class for each depth. Rows deeper than the last one share its indent.
+const ROW_INDENTS = [
+  "row-indent-0",
+  "row-indent-1",
+  "row-indent-2",
+  "row-indent-3",
+  "row-indent-4",
+  "row-indent-5",
+];
+const MAX_ROW_INDENT_DEPTH: number = ROW_INDENTS.length - 1;
 
 interface Point {
   readonly x: number;
@@ -204,4 +213,4 @@ function rowAt(
 }
 
 export type { Drop, Point, TileEdge };
-export { MAX_ROW_INDENT_DEPTH, rowAt, tileAt };
+export { MAX_ROW_INDENT_DEPTH, ROW_INDENTS, rowAt, tileAt };

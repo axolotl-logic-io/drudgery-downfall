@@ -1,6 +1,6 @@
-import type { StoryContext } from "@storybook/nextjs-vite";
 import { fn } from "storybook/test";
 import preview from "#.storybook/preview.tsx";
+import type { PlayContext } from "#storybook/shared/play-open.ts";
 import { SEVEN_DAY_TALLY } from "#storybook/shared/tallies.ts";
 import { TallyAmountForm } from "@/components/features/tallies/tally-amount-form.tsx";
 import { TALLIES_COPY } from "@/copy/features/tallies/tallies.ts";
@@ -55,10 +55,7 @@ export const Busy = meta.story({
 });
 
 export const InvalidAmount = meta.story({
-  play: async ({
-    canvas,
-    userEvent,
-  }: Pick<StoryContext, "canvas" | "userEvent">): Promise<void> => {
+  play: async ({ canvas, userEvent }: PlayContext): Promise<void> => {
     await userEvent.type(canvas.getByRole("spinbutton"), TOO_LARGE_AMOUNT);
     await userEvent.click(canvas.getByRole("button", { name: ADD }));
     await canvas.findByText(INVALID_AMOUNT_MESSAGE);

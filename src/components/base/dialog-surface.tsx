@@ -72,7 +72,7 @@ function DialogSurface({
         className={mergeClasses(
           DIALOG_LAYOUT,
           FRAME_CLASSES,
-          "frame-corners-dialog",
+          "frame-corners",
           position,
           width,
           DIALOG_APPEARANCE,

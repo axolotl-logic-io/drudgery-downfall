@@ -21,7 +21,7 @@ function Panel({
   readonly className?: string;
   readonly children?: ReactNode;
 }): JSX.Element {
-  let corners = "frame-corners-panel";
+  let corners = "frame-corners";
   if (variant === "feature") {
     corners = "frame-corners-feature";
   }

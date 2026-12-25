@@ -1,6 +1,6 @@
-import type { StoryContext } from "@storybook/nextjs-vite";
 import { expect, fn } from "storybook/test";
 import preview from "#.storybook/preview.tsx";
+import type { PlayContext } from "#storybook/shared/play-open.ts";
 import { NoteEditor } from "@/components/features/notes/note-editor.tsx";
 import { ESSAY_COPY } from "@/copy/features/essays/essay.ts";
 
@@ -29,10 +29,7 @@ export const SaveFails = meta.story({
       text: TOO_LONG,
     })),
   },
-  play: async ({
-    canvas,
-    userEvent,
-  }: Pick<StoryContext, "canvas" | "userEvent">): Promise<void> => {
+  play: async ({ canvas, userEvent }: PlayContext): Promise<void> => {
     await userEvent.click(
       canvas.getByRole("button", { name: ESSAY_COPY.notes.save }),
     );
@@ -49,10 +46,7 @@ export const Changed = meta.story({
       latest: NEWER_TEXT,
     })),
   },
-  play: async ({
-    canvas,
-    userEvent,
-  }: Pick<StoryContext, "canvas" | "userEvent">): Promise<void> => {
+  play: async ({ canvas, userEvent }: PlayContext): Promise<void> => {
     await userEvent.click(
       canvas.getByRole("button", { name: ESSAY_COPY.notes.save }),
     );

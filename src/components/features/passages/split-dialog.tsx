@@ -75,7 +75,6 @@ function SplitDialog({
       description={copy.description}
       closeLabel={PASSAGES_COPY.close}
       closeDisabled={saving}
-      trigger={null}
       open={open}
       onOpenChange={setOpen}
       initialFocus={focusFirstPart}

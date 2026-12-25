@@ -1,6 +1,6 @@
-import type { StoryContext } from "@storybook/nextjs-vite";
 import { mocked } from "storybook/test";
 import preview from "#.storybook/preview.tsx";
+import type { PlayContext } from "#storybook/shared/play-open.ts";
 import { GRIMOIRE, POPULATED_ZOTERO } from "#storybook/shared/zotero.ts";
 import { connectZoteroAction } from "@/actions/features/zotero/zotero-setup-actions.ts";
 import { ReconnectForm } from "@/components/features/zotero/reconnect-form.tsx";
@@ -22,10 +22,7 @@ export const Failed = meta.story({
   beforeEach: (): void => {
     mocked(connectZoteroAction).mockRejectedValueOnce(new Error("No answer"));
   },
-  play: async ({
-    canvas,
-    userEvent,
-  }: Pick<StoryContext, "canvas" | "userEvent">): Promise<void> => {
+  play: async ({ canvas, userEvent }: PlayContext): Promise<void> => {
     await userEvent.click(
       canvas.getByRole("button", { name: ZOTERO_COPY.setup.connect }),
     );

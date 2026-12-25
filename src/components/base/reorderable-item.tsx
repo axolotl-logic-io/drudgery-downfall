@@ -9,18 +9,10 @@ import {
 import { mergeClasses } from "@/components/base/merge-classes.ts";
 import {
   MAX_ROW_INDENT_DEPTH,
+  ROW_INDENTS,
   type TileEdge,
 } from "@/components/base/placement-target.ts";
 import { ReorderContext } from "@/components/base/reorder-context.ts";
-
-const ROW_INDENTS = [
-  "row-indent-0",
-  "row-indent-1",
-  "row-indent-2",
-  "row-indent-3",
-  "row-indent-4",
-  "row-indent-5",
-];
 
 // One item of a ReorderableList, as an li element with these attributes,
 // which shows where a dragged item would go.

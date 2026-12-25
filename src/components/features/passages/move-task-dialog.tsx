@@ -77,7 +77,6 @@ function TaskMoveDialog({
       description={copy.description}
       closeLabel={PASSAGES_COPY.close}
       closeDisabled={busy}
-      trigger={null}
       open={open}
       onOpenChange={onOpenChange}
       finalFocus={finalFocus}

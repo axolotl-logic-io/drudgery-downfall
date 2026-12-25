@@ -1,6 +1,6 @@
-import type { StoryContext } from "@storybook/nextjs-vite";
 import { expect, fn, screen } from "storybook/test";
 import preview from "#.storybook/preview.tsx";
+import type { PlayContext } from "#storybook/shared/play-open.ts";
 import { GRIMOIRES } from "#storybook/shared/quick-add.ts";
 import { QuickAddForm } from "@/components/features/quick-add/quick-add-form.tsx";
 import { QUICK_ADD_COPY } from "@/copy/features/quick-add/quick-add.ts";
@@ -27,10 +27,7 @@ function refuse(): Promise<Result> {
   });
 }
 
-async function add({
-  canvas,
-  userEvent,
-}: Pick<StoryContext, "canvas" | "userEvent">): Promise<void> {
+async function add({ canvas, userEvent }: PlayContext): Promise<void> {
   await userEvent.type(
     canvas.getByRole("textbox", { name: QUICK_ADD_COPY.textLabel }),
     TEXT,
@@ -56,10 +53,7 @@ export const TaskPassage = meta.story({});
 // A tally has no check-off, so the form leaves that choice out.
 export const TallyPassage = meta.story({
   args: { grimoireId: FIELD_GUIDE_ID },
-  play: async ({
-    canvas,
-    userEvent,
-  }: Pick<StoryContext, "canvas" | "userEvent">): Promise<void> => {
+  play: async ({ canvas, userEvent }: PlayContext): Promise<void> => {
     await userEvent.click(
       canvas.getByRole("combobox", { name: QUICK_ADD_COPY.passageLabel }),
     );
@@ -73,9 +67,7 @@ export const TallyPassage = meta.story({
 });
 
 export const Saved = meta.story({
-  play: async (
-    context: Pick<StoryContext, "canvas" | "userEvent">,
-  ): Promise<void> => {
+  play: async (context: PlayContext): Promise<void> => {
     await add(context);
     await context.canvas.findByText("Added to Tasks in Life.");
   },
@@ -83,9 +75,7 @@ export const Saved = meta.story({
 
 export const Refused = meta.story({
   args: { saveAction: fn(refuse) },
-  play: async (
-    context: Pick<StoryContext, "canvas" | "userEvent">,
-  ): Promise<void> => {
+  play: async (context: PlayContext): Promise<void> => {
     await add(context);
     await context.canvas.findByRole("alert");
   },

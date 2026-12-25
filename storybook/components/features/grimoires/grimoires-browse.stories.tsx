@@ -1,7 +1,7 @@
-import type { StoryContext } from "@storybook/nextjs-vite";
 import preview from "#.storybook/preview.tsx";
 import { ENTRIES } from "#storybook/shared/grimoire-entries.ts";
 import { FOLIOS, PINS } from "#storybook/shared/grimoire-folios.ts";
+import type { PlayContext } from "#storybook/shared/play-open.ts";
 import { GrimoiresBrowse } from "@/components/features/grimoires/grimoires-browse.tsx";
 import { GRIMOIRES_PAGE_COPY } from "@/copy/features/grimoires/grimoires-page.ts";
 
@@ -21,10 +21,7 @@ export const Pinned = meta.story({});
 export const NothingPinned = meta.story({ args: { savedPins: [] } });
 
 export const WithDeleted = meta.story({
-  play: async ({
-    canvas,
-    userEvent,
-  }: Pick<StoryContext, "canvas" | "userEvent">): Promise<void> => {
+  play: async ({ canvas, userEvent }: PlayContext): Promise<void> => {
     await userEvent.click(
       canvas.getByRole("button", { name: GRIMOIRES_PAGE_COPY.showDeleted }),
     );

@@ -1,6 +1,6 @@
-import type { StoryContext } from "@storybook/nextjs-vite";
 import type { JSX } from "react";
 import preview from "#.storybook/preview.tsx";
+import type { PlayContext } from "#storybook/shared/play-open.ts";
 import { PageChangeBand } from "@/components/features/site/page-change-band.tsx";
 import { SITE_COPY } from "@/copy/shared/site.ts";
 
@@ -41,7 +41,7 @@ export const BusyElsewhere = meta.story({
       </span>
     </>
   ),
-  play: async ({ canvas }: Pick<StoryContext, "canvas">): Promise<void> => {
+  play: async ({ canvas }: PlayContext): Promise<void> => {
     await canvas.findByText(OTHER_BUSY_LABEL);
     const band = canvas.getByRole("region", { name: SITE_COPY.breadcrumbs });
     if (!band.hasAttribute("data-loading")) {

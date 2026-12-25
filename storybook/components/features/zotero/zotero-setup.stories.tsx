@@ -20,7 +20,6 @@ function dialogFrame(Story: ComponentType): JSX.Element {
       current={1}
       closeLabel={COPY.close}
       open={true}
-      trigger={null}
     >
       <Story />
     </StepDialog>

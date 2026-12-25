@@ -79,10 +79,6 @@
   --shadow-control: var(--control-shadow);
   --shadow-raised: var(--raised-shadow);
 
-  /* Every spacing utility (p-4, gap-2, size-4, ...) is a multiple of the
-     theme's unit. */
-  --spacing: var(--space-unit);
-
   /* Heading and title components use these sizes. Each line height is a
      ratio, so it follows the theme's font size. */
   --text-site-title: var(--site-title-size);
@@ -164,7 +160,6 @@
     --header-gold: rgb(190 162 104);
     --highlight-ink: rgb(255 255 255);
     --health-ink: var(--danger);
-    --hud-gold: var(--header-gold);
     --experience-track: color-mix(
       in oklab,
       var(--experience-ink) 14%,
@@ -175,9 +170,6 @@
     --search-hit: color-mix(in oklab, var(--header-gold) 40%, transparent);
     --rubric: rgb(226 196 132);
     --ornament-ink: rgb(170 145 98);
-    --ornament-accent-ink: var(--rubric);
-    --rule-ink: var(--line);
-    --frame-ink: var(--line);
 
     /* The tint over the page's texture, and the fills of content on it.
        Text must meet WCAG AA over the texture's full range. */
@@ -239,7 +231,6 @@
     --header-title-size: 1.25rem;
 
     /* Shape and depth. */
-    --space-unit: 0.25rem;
     --line-width: 1px;
     --rule-width: 1px;
     --control-radius: 2px;
@@ -280,10 +271,9 @@
     --frame-keyline: 1px;
 
     /* Ornaments: each --orn-* image is a mask, painted with ornament-ink
-       and its -accent twin with ornament-accent-ink. Only a drawing's
-       opacity counts. They are files in public/ornaments/, hand-drawn for
-       this project. A size of 0px hides a slot. Corners belong on outer
-       frames only. */
+       and its -accent twin with rubric. Only a drawing's opacity counts.
+       They are files in public/ornaments/, hand-drawn for this project.
+       Corners belong on outer frames only. */
     --orn-corner: url("/ornaments/corner.svg");
     --orn-corner-accent: url("/ornaments/corner-accent.svg");
     --orn-divider: url("/ornaments/divider.svg");
@@ -293,8 +283,6 @@
     --orn-corner-size: 1.25rem;
     --orn-corner-feature-size: 1.5rem;
     --orn-divider-width: 2.5rem;
-    --orn-corner-panel-size: var(--orn-corner-size);
-    --orn-corner-dialog-size: var(--orn-corner-size);
     --orn-emblem-size: 3.5rem;
   }
 }

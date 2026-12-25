@@ -123,7 +123,6 @@ function OutlineDialog({
       title={title}
       closeLabel={COPY.close}
       closeDisabled={busy}
-      trigger={null}
       open={true}
       onOpenChange={onOpenChange}
       initialFocus={focusField}

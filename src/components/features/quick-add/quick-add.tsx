@@ -152,7 +152,6 @@ function QuickAdd({
         closeLabel={QUICK_ADD_COPY.close}
         closeDisabled={isSaving}
         description={QUICK_ADD_COPY.intro}
-        trigger={null}
         open={typeof state === "object" && state.open}
         onOpenChange={closeDialog}
         initialFocus={textField}

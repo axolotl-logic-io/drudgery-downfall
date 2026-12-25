@@ -32,7 +32,10 @@ function menuRow(tone?: "danger"): string {
 // A row's actions: a ⋯ button, named label, that opens a menu of them,
 // under heading when given. triggerRef reaches the button, and
 // finalFocus may keep focus from returning to it as the menu closes,
-// such as when an action opens a dialog.
+// such as when an action opens a dialog. The popup follows the button in the
+// page, so it stays in its row's landmark. With portal, it goes at the end of
+// the page, beside the open dialog or inside the modal drawer. Use portal where
+// a box around the button clips or shifts fixed content, as a dialog does.
 function ActionsMenu({
   label,
   heading,
@@ -92,7 +95,7 @@ function ActionsMenu({
       isOpen: boolean,
       { trigger: anchor }: Menu.Root.ChangeEventDetails,
     ): void => {
-      if (isOpen) {
+      if (portal === true && isOpen) {
         const dialog = anchor?.closest<HTMLElement>("[role=dialog]");
         const dialogPortal: HTMLElement | null | undefined =
           dialog?.getAttribute("data-surface") === "dialog"
@@ -101,7 +104,7 @@ function ActionsMenu({
         setContainer(dialogPortal ?? modalDrawerOf(anchor));
       }
     },
-    [],
+    [portal],
   );
   let landmark: ReactElement | undefined;
   let portalHost: Menu.Portal.Props["container"] = menuHostRef;

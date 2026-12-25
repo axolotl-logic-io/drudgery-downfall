@@ -1,6 +1,6 @@
-import type { StoryContext } from "@storybook/nextjs-vite";
 import { fn } from "storybook/test";
 import preview from "#.storybook/preview.tsx";
+import type { PlayContext } from "#storybook/shared/play-open.ts";
 import { LinkRequestForm } from "@/components/features/accounts/link-request-form.tsx";
 import { LOGIN_COPY } from "@/copy/features/accounts/login.ts";
 import { EMAIL_FIELD } from "@/domain/features/accounts/email.ts";
@@ -27,7 +27,7 @@ function sendLink(
 }
 
 async function send(
-  { canvas, userEvent }: Pick<StoryContext, "canvas" | "userEvent">,
+  { canvas, userEvent }: PlayContext,
   email: string,
 ): Promise<void> {
   await userEvent.type(
@@ -47,9 +47,7 @@ const meta = preview.meta({
 export const Default = meta.story({});
 
 export const Invalid = meta.story({
-  play: async (
-    context: Pick<StoryContext, "canvas" | "userEvent">,
-  ): Promise<void> => {
+  play: async (context: PlayContext): Promise<void> => {
     // The browser takes this address, and the site refuses it.
     await send(context, "maren@example");
     await context.canvas.findByText(LOGIN_COPY.needsEmail);
@@ -57,9 +55,7 @@ export const Invalid = meta.story({
 });
 
 export const Sent = meta.story({
-  play: async (
-    context: Pick<StoryContext, "canvas" | "userEvent">,
-  ): Promise<void> => {
+  play: async (context: PlayContext): Promise<void> => {
     await send(context, "maren@example.com");
     await context.canvas.findByText(LOGIN_COPY.checkEmail);
   },

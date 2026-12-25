@@ -272,7 +272,6 @@ function CitationSheet({
       sheet={true}
       title={title}
       closeLabel={COPY.close}
-      trigger={null}
       open={true}
       onOpenChange={onOpenChange}
       finalFocus={finalFocus}

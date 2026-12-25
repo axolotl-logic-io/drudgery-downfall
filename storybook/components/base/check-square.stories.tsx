@@ -1,14 +1,17 @@
+import type { ComponentProps } from "react";
 import preview from "#.storybook/preview.tsx";
 import { CheckSquare } from "@/components/base/check-square.tsx";
 import { Icon } from "@/components/base/icon.tsx";
 
-const MARKS = [
-  "checked",
-  "unchecked",
-  "pending",
-  "unadded",
-  "untracked",
-] as const;
+type Mark = ComponentProps<typeof CheckSquare>["mark"];
+
+const MARKS: { readonly [Name in Mark]: Name } = {
+  checked: "checked",
+  unchecked: "unchecked",
+  pending: "pending",
+  unadded: "unadded",
+  untracked: "untracked",
+};
 
 const meta = preview.meta({
   component: CheckSquare,
@@ -24,7 +27,7 @@ export const Checked = meta.story({
 export const EveryMark = meta.story({
   render: () => (
     <ul className="flex flex-col gap-2">
-      {MARKS.map((mark) => (
+      {Object.values(MARKS).map((mark) => (
         <li className="flex items-center gap-3" key={mark}>
           <CheckSquare mark={mark} />
           <CheckSquare compact={true} mark={mark} />

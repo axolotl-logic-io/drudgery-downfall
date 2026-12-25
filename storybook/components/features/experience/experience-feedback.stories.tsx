@@ -1,7 +1,7 @@
-import type { StoryContext } from "@storybook/nextjs-vite";
 import type { JSX } from "react";
 import preview from "#.storybook/preview.tsx";
 import { setBy } from "#storybook/shared/callbacks.ts";
+import type { PlayContext } from "#storybook/shared/play-open.ts";
 import { StoryState } from "#storybook/shared/story-state.tsx";
 import { Button } from "@/components/base/button.tsx";
 import {
@@ -83,20 +83,14 @@ const meta = preview.meta({
 export const Quiet = meta.story({});
 
 export const AfterCheckOff = meta.story({
-  play: async ({
-    canvas,
-    userEvent,
-  }: Pick<StoryContext, "canvas" | "userEvent">): Promise<void> => {
+  play: async ({ canvas, userEvent }: PlayContext): Promise<void> => {
     await userEvent.click(canvas.getByRole("button", { name: CHECK_OFF }));
     await canvas.findByText("+15 experience");
   },
 });
 
 export const AfterSlaying = meta.story({
-  play: async ({
-    canvas,
-    userEvent,
-  }: Pick<StoryContext, "canvas" | "userEvent">): Promise<void> => {
+  play: async ({ canvas, userEvent }: PlayContext): Promise<void> => {
     await userEvent.click(canvas.getByRole("button", { name: SLAY }));
     await canvas.findByText("+50 experience");
   },

@@ -104,7 +104,7 @@ function PageChangeBand({
       </section>
       {/* A busy region can defer live announcements from its children. */}
       <div
-        className="pointer-events-none absolute inset-x-0 bottom-(--line-width) z-1 h-trail-loading overflow-hidden peer-data-loading/band:after:block peer-data-loading/band:after:h-full peer-data-loading/band:after:w-trail-loading-mark peer-data-loading/band:after:bg-(--hud-gold) motion-safe:peer-data-loading/band:after:animate-trail-loading"
+        className="pointer-events-none absolute inset-x-0 bottom-(--line-width) z-1 h-trail-loading overflow-hidden peer-data-loading/band:after:block peer-data-loading/band:after:h-full peer-data-loading/band:after:w-trail-loading-mark peer-data-loading/band:after:bg-header-gold motion-safe:peer-data-loading/band:after:animate-trail-loading"
         role="status"
       >
         <span className="sr-only">

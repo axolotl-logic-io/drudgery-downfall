@@ -22,7 +22,6 @@ describe("a dialog with steps", () => {
           open={true}
           steps={["Kind", "Name"]}
           title="New passage"
-          trigger={null}
         >
           <DialogStepFoot />
         </StepDialog>

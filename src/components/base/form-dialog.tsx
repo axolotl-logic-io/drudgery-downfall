@@ -1,12 +1,7 @@
 "use client";
 
 import { Dialog } from "@base-ui/react/dialog";
-import {
-  type FocusEvent,
-  isValidElement,
-  type JSX,
-  type ReactNode,
-} from "react";
+import type { FocusEvent, JSX, ReactElement, ReactNode } from "react";
 import { Button } from "@/components/base/button.tsx";
 import { DialogSurface } from "@/components/base/dialog-surface.tsx";
 import { useDialogPortal } from "@/hooks/shared/use-dialog-portal.ts";
@@ -38,7 +33,7 @@ function willFieldHandleEscape(target: EventTarget | null): boolean {
 
 // A modal form with a supplied trigger.
 // Focus stays inside while open and returns to the trigger on close.
-// With a null trigger, callers control open and can place focus using
+// Without a trigger, callers control open and can place focus using
 // initialFocus and finalFocus.
 function FormDialog({
   title,
@@ -61,7 +56,7 @@ function FormDialog({
   closeLabel: string;
   closeDisabled?: boolean;
   children: ReactNode;
-  trigger: ReactNode;
+  trigger?: ReactElement | undefined;
   open?: boolean | undefined;
   onOpenChange?: ((open: boolean) => void) | undefined;
   initialFocus?:
@@ -88,7 +83,7 @@ function FormDialog({
   }
   return (
     <Dialog.Root open={open} onOpenChange={handleOpenChange}>
-      {isValidElement(trigger) && (
+      {trigger !== undefined && (
         <Dialog.Trigger render={trigger} ref={triggerRef} />
       )}
       <Dialog.Portal container={container}>

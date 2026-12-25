@@ -1,4 +1,3 @@
-import type { StoryContext } from "@storybook/nextjs-vite";
 import { expect } from "storybook/test";
 import preview from "#.storybook/preview.tsx";
 import {
@@ -7,6 +6,7 @@ import {
   SNOOZED_TASKS,
 } from "#storybook/shared/inbox.ts";
 import { InboxDemo } from "#storybook/shared/inbox-demo.tsx";
+import type { PlayContext } from "#storybook/shared/play-open.ts";
 import { INBOX_COPY } from "@/copy/features/inbox/inbox.ts";
 import { PASSAGES_COPY } from "@/copy/features/passages/passages.ts";
 
@@ -39,10 +39,7 @@ export const AllSnoozed = meta.story({ args: { tasks: SNOOZED_TASKS } });
 // Unsnooze all brings every snoozed task back and moves the focus to the first.
 export const UnsnoozeAll = meta.story({
   args: { tasks: SNOOZED_TASKS },
-  play: async ({
-    canvas,
-    userEvent,
-  }: Pick<StoryContext, "canvas" | "userEvent">): Promise<void> => {
+  play: async ({ canvas, userEvent }: PlayContext): Promise<void> => {
     await userEvent.click(
       await canvas.findByRole("button", { name: INBOX_COPY.unsnoozeAll }),
     );
@@ -58,10 +55,7 @@ export const UnsnoozeAll = meta.story({
 // Snoozes a task, which hands the focus to the next one, and undoes it. Then
 // snoozes it again and passes midnight, which brings it back.
 export const SnoozeAndReturn = meta.story({
-  play: async ({
-    canvas,
-    userEvent,
-  }: Pick<StoryContext, "canvas" | "userEvent">): Promise<void> => {
+  play: async ({ canvas, userEvent }: PlayContext): Promise<void> => {
     const snoozeWords = { name: INBOX_COPY.snoozeTask(WORDS) };
     await userEvent.click(await canvas.findByRole("button", snoozeWords));
     await expect(canvas.getByText("5 tasks")).toBeVisible();

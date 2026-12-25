@@ -4,47 +4,47 @@ import { Icon } from "@/components/base/icon.tsx";
 
 type IconName = ComponentProps<typeof Icon>["name"];
 
-const ICON_NAMES: readonly IconName[] = [
-  "alert",
-  "grip",
-  "check",
-  "filter",
-  "move-task",
-  "chevron-up",
-  "chevron-down",
-  "chevron-right",
-  "chevron-left",
-  "close",
-  "sidebar",
-  "menu",
-  "more",
-  "sparkle",
-  "heart",
-  "hourglass",
-  "plus",
-  "link",
-  "screen",
-  "list-task",
-  "list-tally",
-  "section",
-  "list-essay",
-  "list-zotero-collection",
-  "pin",
-  "pinned",
-  "search",
-  "people",
-  "trash",
-  "swords",
-  "compass",
-  "arrow-right",
-  "lock",
-  "bury",
-  "unbury",
-  "pencil",
-  "repeat",
-  "settings",
-  "split",
-];
+const ICON_NAMES: { readonly [Name in IconName]: Name } = {
+  alert: "alert",
+  grip: "grip",
+  check: "check",
+  filter: "filter",
+  "move-task": "move-task",
+  "chevron-up": "chevron-up",
+  "chevron-down": "chevron-down",
+  "chevron-right": "chevron-right",
+  "chevron-left": "chevron-left",
+  close: "close",
+  sidebar: "sidebar",
+  menu: "menu",
+  more: "more",
+  sparkle: "sparkle",
+  heart: "heart",
+  hourglass: "hourglass",
+  plus: "plus",
+  link: "link",
+  screen: "screen",
+  "list-task": "list-task",
+  "list-tally": "list-tally",
+  section: "section",
+  "list-essay": "list-essay",
+  "list-zotero-collection": "list-zotero-collection",
+  pin: "pin",
+  pinned: "pinned",
+  search: "search",
+  people: "people",
+  trash: "trash",
+  swords: "swords",
+  compass: "compass",
+  "arrow-right": "arrow-right",
+  lock: "lock",
+  bury: "bury",
+  unbury: "unbury",
+  pencil: "pencil",
+  repeat: "repeat",
+  settings: "settings",
+  split: "split",
+};
 
 const meta = preview.meta({
   component: Icon,
@@ -60,7 +60,7 @@ export const Panel = meta.story({
 export const Every = meta.story({
   render: () => (
     <ul className="flex flex-wrap gap-3">
-      {ICON_NAMES.map((name) => (
+      {Object.values(ICON_NAMES).map((name) => (
         <li className="flex w-36 items-center gap-2" key={name}>
           <Icon name={name} />
           <span className="text-sm">{name}</span>

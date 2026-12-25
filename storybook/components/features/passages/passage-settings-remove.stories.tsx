@@ -1,7 +1,7 @@
-import type { StoryContext } from "@storybook/nextjs-vite";
 import { fn, screen } from "storybook/test";
 import preview from "#.storybook/preview.tsx";
 import { ADDRESS } from "#storybook/shared/essays.ts";
+import type { PlayContext } from "#storybook/shared/play-open.ts";
 import { GRIMOIRE, POPULATED_ZOTERO } from "#storybook/shared/zotero.ts";
 import { PassageSettingsRemove } from "@/components/features/passages/passage-settings-remove.tsx";
 import { ESSAY_COPY } from "@/copy/features/essays/essay.ts";
@@ -20,10 +20,7 @@ const meta = preview.meta({
 export const Essay = meta.story({});
 
 export const ConfirmEssay = meta.story({
-  play: async ({
-    canvas,
-    userEvent,
-  }: Pick<StoryContext, "canvas" | "userEvent">): Promise<void> => {
+  play: async ({ canvas, userEvent }: PlayContext): Promise<void> => {
     await userEvent.click(
       canvas.getByRole("button", { name: ESSAY_COPY.removeEssay }),
     );
@@ -37,10 +34,7 @@ export const ZoteroList = meta.story({
 
 export const ConfirmZoteroList = meta.story({
   args: { settings: { grimoireId: GRIMOIRE, zotero: POPULATED_ZOTERO } },
-  play: async ({
-    canvas,
-    userEvent,
-  }: Pick<StoryContext, "canvas" | "userEvent">): Promise<void> => {
+  play: async ({ canvas, userEvent }: PlayContext): Promise<void> => {
     await userEvent.click(
       canvas.getByRole("button", { name: ZOTERO_COPY.settings.remove }),
     );

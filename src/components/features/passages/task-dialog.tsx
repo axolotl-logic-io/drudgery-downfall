@@ -118,7 +118,6 @@ function TaskDialog({
         busyLabel,
         title,
         closeLabel: PASSAGES_COPY.close,
-        trigger: null,
         initiallyOpen: true,
         finalFocus: closed,
       }}

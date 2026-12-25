@@ -1,4 +1,3 @@
-import type { StoryContext } from "@storybook/nextjs-vite";
 import { createRef, type JSX } from "react";
 import { expect, fn, screen } from "storybook/test";
 import preview from "#.storybook/preview.tsx";
@@ -7,6 +6,7 @@ import {
   TASK_PASSAGE_TASKS,
   TASKS,
 } from "#storybook/shared/passages.ts";
+import type { PlayContext } from "#storybook/shared/play-open.ts";
 import {
   PassageAdd,
   PassageTaskGroups,
@@ -30,8 +30,6 @@ function group(tasks: readonly Task[], label: string): JSX.Element | null {
     </section>
   );
 }
-
-type PlayContext = Pick<StoryContext, "canvas" | "userEvent">;
 
 // Types text in the box.
 async function type(

@@ -10,7 +10,6 @@ const DRAFT_WORDS = 640;
 const DRAFT_PARAGRAPHS = 6;
 const GOAL_PARAGRAPHS = 10;
 const OVER_GOAL_WORDS = 1215;
-const SHORT_WORDS = 12;
 const LOSS_WORDS = -180;
 const PARAGRAPH_ONLY = 1;
 
@@ -85,17 +84,6 @@ export const SingleWord = meta.story({
       count: 1,
       paragraphCount: PARAGRAPH_ONLY,
       days: [{ date: TODAY, total: 1 }],
-    },
-  },
-});
-
-export const ShortDraft = meta.story({
-  args: {
-    view: {
-      ...DRAFT_VIEW,
-      count: SHORT_WORDS,
-      paragraphCount: PARAGRAPH_ONLY,
-      days: [{ date: TODAY, total: SHORT_WORDS }],
     },
   },
 });

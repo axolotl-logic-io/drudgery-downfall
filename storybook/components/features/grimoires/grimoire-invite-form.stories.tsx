@@ -1,17 +1,14 @@
-import type { StoryContext } from "@storybook/nextjs-vite";
 import { mocked } from "storybook/test";
 import preview from "#.storybook/preview.tsx";
 import { THESIS_ID } from "#storybook/shared/passages.ts";
+import type { PlayContext } from "#storybook/shared/play-open.ts";
 import { inviteToGrimoireAction } from "@/actions/features/grimoires/membership-actions.ts";
 import { InviteForm } from "@/components/features/grimoires/grimoire-invite-form.tsx";
 import { GRIMOIRE_MEMBERS_COPY } from "@/copy/features/grimoires/grimoire-members.ts";
 
 const EMAIL = "mary@example.com";
 
-async function invite({
-  canvas,
-  userEvent,
-}: Pick<StoryContext, "canvas" | "userEvent">): Promise<void> {
+async function invite({ canvas, userEvent }: PlayContext): Promise<void> {
   await userEvent.type(
     canvas.getByRole("textbox", { name: GRIMOIRE_MEMBERS_COPY.emailLabel }),
     EMAIL,
@@ -36,9 +33,7 @@ export const Invited = meta.story({
       message: GRIMOIRE_MEMBERS_COPY.invitationResult.invited(EMAIL),
     });
   },
-  play: async (
-    context: Pick<StoryContext, "canvas" | "userEvent">,
-  ): Promise<void> => {
+  play: async (context: PlayContext): Promise<void> => {
     await invite(context);
     await context.canvas.findByText(
       GRIMOIRE_MEMBERS_COPY.invitationResult.invited(EMAIL),
@@ -53,9 +48,7 @@ export const Refused = meta.story({
       text: GRIMOIRE_MEMBERS_COPY.inGrimoire(EMAIL),
     });
   },
-  play: async (
-    context: Pick<StoryContext, "canvas" | "userEvent">,
-  ): Promise<void> => {
+  play: async (context: PlayContext): Promise<void> => {
     await invite(context);
     await context.canvas.findByRole("alert");
   },

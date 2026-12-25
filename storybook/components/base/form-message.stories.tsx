@@ -71,10 +71,6 @@ export const FormStatusLongMessage = meta.story({
   ),
 });
 
-export const FormStatusEmpty = meta.story({
-  render: () => <FormStatus />,
-});
-
 export const NoticeDefault = meta.story({
   render: () => <Notice>This grimoire has no passages yet.</Notice>,
 });
