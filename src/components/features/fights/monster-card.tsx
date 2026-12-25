@@ -19,64 +19,10 @@ import { FIGHTS_COPY } from "@/copy/features/fights/fights.ts";
 import { HEALTH_COPY } from "@/copy/features/health/health.ts";
 import type { BestiaryRow } from "@/domain/features/fights/bestiary.ts";
 import type { FightInProgress } from "@/domain/features/fights/fight.ts";
-import type { Monster, MonsterId } from "@/domain/features/fights/monsters.ts";
+import type { MonsterId } from "@/domain/features/fights/monsters.ts";
 import { useFlee } from "@/hooks/features/fights/use-flee.ts";
 
 const CARD_LAYOUT = "grid h-full grid-cols-row-leading overflow-hidden";
-const NOTE_CLASS = "text-muted text-sm";
-
-function CardAction({
-  monster,
-  fight,
-  reason,
-  busy,
-  starting,
-  onFight,
-}: {
-  readonly monster: Monster;
-  readonly fight: FightInProgress | undefined;
-  readonly reason: string | undefined;
-  readonly busy: boolean;
-  readonly starting: boolean;
-  readonly onFight: (() => void) | undefined;
-}): JSX.Element | null {
-  const reasonId = useId();
-  if (fight?.monster.id === monster.id) {
-    return null;
-  }
-  if (fight !== undefined) {
-    return (
-      <p className={mergeClasses(NOTE_CLASS, "mt-auto pt-3")}>
-        {FIGHTS_COPY.finishFightFirst(fight.monster.name)}
-      </p>
-    );
-  }
-  if (onFight === undefined) {
-    return null;
-  }
-  const description: string | undefined =
-    reason === undefined ? undefined : reasonId;
-  return (
-    <div className="mt-auto flex flex-col items-start gap-2 pt-3">
-      <Button
-        aria-describedby={description}
-        aria-label={FIGHTS_COPY.fightMonster(monster.name)}
-        busy={starting}
-        disabled={(busy && !starting) || reason !== undefined}
-        onClick={onFight}
-        size="sm"
-        variant="primary"
-      >
-        {FIGHTS_COPY.fight}
-      </Button>
-      {reason !== undefined && (
-        <p className={NOTE_CLASS} id={reasonId}>
-          {reason}
-        </p>
-      )}
-    </div>
-  );
-}
 
 function MonsterCard({
   row: { monster, slayings },
@@ -96,12 +42,14 @@ function MonsterCard({
   const fighting: FightInProgress | undefined =
     fight?.monster.id === monster.id ? fight : undefined;
   const { busy: fleeing, flee, headingRef } = useFlee(fighting);
-  const fightMonster: (() => void) | undefined =
-    onFight === undefined
-      ? undefined
-      : (): void => {
-          onFight(monster.id);
-        };
+  const noteId = useId();
+  let note: string | undefined = reason;
+  if (fight !== undefined) {
+    note =
+      fighting === undefined
+        ? FIGHTS_COPY.finishFightFirst(fight.monster.name)
+        : undefined;
+  }
   let label = HEALTH_COPY.circle(monster.circle);
   let tone: "plain" | "health" = "plain";
   if (fighting !== undefined) {
@@ -122,6 +70,21 @@ function MonsterCard({
               {FIGHTS_COPY.flee}
             </Button>
           )}
+          {fight === undefined && onFight !== undefined && (
+            <Button
+              aria-describedby={reason === undefined ? undefined : noteId}
+              aria-label={FIGHTS_COPY.fightMonster(monster.name)}
+              attached={true}
+              busy={starting}
+              disabled={(busy && !starting) || reason !== undefined}
+              onClick={(): void => {
+                onFight(monster.id);
+              }}
+              variant="secondary"
+            >
+              {FIGHTS_COPY.fight}
+            </Button>
+          )}
         </FightPortrait>
         <CardBody className="flex flex-col">
           <h2 className={FIGHT_HEADING_CLASSES} ref={headingRef} tabIndex={-1}>
@@ -139,20 +102,13 @@ function MonsterCard({
           <FightStatSheet
             hitPoints={fighting === undefined}
             monster={monster}
+            slayings={slayings}
           />
-          {slayings > 0 && (
-            <p className={mergeClasses(NOTE_CLASS, "mt-1.5")}>
-              {FIGHTS_COPY.slain(slayings)}
+          {note !== undefined && (
+            <p className="mt-auto pt-3 text-sm text-muted" id={noteId}>
+              {note}
             </p>
           )}
-          <CardAction
-            busy={busy}
-            fight={fight}
-            onFight={fightMonster}
-            monster={monster}
-            reason={reason}
-            starting={starting}
-          />
         </CardBody>
       </Card>
     </li>

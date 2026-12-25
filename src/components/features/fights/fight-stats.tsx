@@ -17,10 +17,12 @@ import type { Monster } from "@/domain/features/fights/monsters.ts";
 function FightStatSheet({
   monster,
   hitPoints = false,
+  slayings,
   className,
 }: {
   readonly monster: Monster;
   readonly hitPoints?: boolean;
+  readonly slayings?: number;
   readonly className?: string;
 }): JSX.Element {
   return (
@@ -36,6 +38,12 @@ function FightStatSheet({
         <dd>{FIGHTS_COPY.weakness(monster)}</dd>
       </div>
       <MonsterAttackStat monster={monster} />
+      {slayings !== undefined && (
+        <div>
+          <dt>{FIGHTS_COPY.slainLabel}</dt>
+          <dd>{formatCount(slayings)}</dd>
+        </div>
+      )}
     </dl>
   );
 }
