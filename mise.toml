@@ -162,7 +162,7 @@ usage = 'flag "--drop" help="Drop the listed databases"'
 run = 'node scripts/db/cleanup.ts ${usage_drop:+--drop}'
 
 [tasks."db:generate"]
-description = "Generate a migration from the changed tables in src/server/shared/db/tables/; keep every snapshot in drizzle/meta/, because db:check compares them"
+description = "Generate a migration from the changed tables in src/server/shared/db/tables/"
 run = "drizzle-kit generate"
 
 [tasks."db:check"]
