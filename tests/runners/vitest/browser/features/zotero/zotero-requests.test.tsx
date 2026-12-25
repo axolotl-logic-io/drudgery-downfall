@@ -113,14 +113,12 @@ describe("requests to Zotero that get no answer", () => {
     await expect.element(check).not.toBeChecked();
   });
 
-  test("the Sync button says Zotero could not be reached and can be pressed again", async () => {
+  test("the Sync button says that the sync could not be started and can be pressed again", async () => {
     await render(PASSAGE);
     const sync = page.getByRole(...named("button", LIST.sync));
     await sync.click();
 
-    await expect
-      .element(page.getByText(ZOTERO_COPY.problems["zotero-unavailable"]))
-      .toBeVisible();
+    await expect.element(page.getByText(LIST.syncFailed)).toBeVisible();
     await expect.element(sync).toBeEnabled();
   });
 
@@ -234,7 +232,7 @@ describe("the import of a collection", () => {
       .element(dialog.getByRole(...named("button", DIALOG.close)))
       .toBeDisabled();
 
-    create.answer({ error: ZOTERO_COPY.problems["zotero-unavailable"] });
+    create.answer({ error: SETUP.importProblems["zotero-unavailable"] });
 
     await expect.element(cancel).toBeEnabled();
     await cancel.click();

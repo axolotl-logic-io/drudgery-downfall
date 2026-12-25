@@ -139,12 +139,19 @@ function sync(
 }
 
 // A sync that waits for the items of its collection until release, when
-// Zotero answers with what the collection holds by then.
-async function heldSync(grimoire: ZoteroGrimoire): Promise<{
+// Zotero answers with what the collection holds by then. It reads this many
+// pages of them before the one that it waits for.
+async function heldSync(
+  grimoire: ZoteroGrimoire,
+  pagesRead = 0,
+): Promise<{
   readonly running: ReturnType<typeof sync>;
   readonly release: () => Promise<unknown>;
 }> {
-  await steerZotero(grimoire.username, { kind: "hold" });
+  await steerZotero(grimoire.username, {
+    kind: "hold",
+    passing: pagesRead,
+  });
   const running = sync(grimoire);
   await steerZotero(grimoire.username, { kind: "held" });
   return {

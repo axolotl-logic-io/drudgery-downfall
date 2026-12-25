@@ -7,12 +7,15 @@ import {
   bookBib,
   type ZoteroGrimoire,
   zoteroGrimoire,
+  zoteroPassageOf,
 } from "#tests/shared/zotero/zotero-test-kit.ts";
+import { removeZoteroPassage } from "@/server/features/zotero/zotero-passage-writes.ts";
 import { getDb, type Transaction } from "@/server/shared/db/client.ts";
 import { grimoireMembers } from "@/server/shared/db/tables/grimoire-members.ts";
 import { zoteroPassages } from "@/server/shared/db/tables/zotero.ts";
 import {
   authorsIn,
+  citedParagraph,
   heldSync,
   mark,
   move,
@@ -55,7 +58,7 @@ describe("syncs and changes to a Zotero List passage at the same time", () => {
 
     await getDb()
       .update(zoteroPassages)
-      .set({ syncStartedAt: sql`now() - interval '6 minutes'` })
+      .set({ syncStartedAt: sql`now() - interval '2 minutes'` })
       .where(eq(zoteroPassages.passageId, grimoire.passageId));
     await addBook(grimoire, "Baldwin, James");
 
@@ -78,6 +81,58 @@ describe("syncs and changes to a Zotero List passage at the same time", () => {
       "Morrison",
       "Zola",
     ]);
+  });
+
+  test("a work that leaves the collection between two pages takes no other work with it", async () => {
+    const firstPage = Array.from({ length: 100 }, (_, index) => ({
+      bib: bookBib("Dickens, Charles", `Volume ${index + 1}`),
+    }));
+    const grimoire = await zoteroGrimoire(await testUser(), {
+      items: firstPage,
+      checkable: true,
+    });
+    const { owner, username } = grimoire;
+    const [leaving = ""] = grimoire.itemKeys;
+    await addBook(grimoire, "Zola, Émile");
+    await sync(grimoire);
+    const zola = await referenceBy(grimoire, "Zola");
+    await mark(owner, grimoire, zola, true);
+    const readEssay = await citedParagraph(grimoire, [
+      { id: zola.id, ownText: null },
+    ]);
+
+    // Zola moves from the second page to the first, which the sync has read.
+    const { running, release } = await heldSync(grimoire, 1);
+    await steerZotero(username, {
+      kind: "edit-item",
+      itemKey: leaving,
+      edit: { collections: [] },
+    });
+    await release();
+
+    await expect(running).resolves.toBe("synced");
+    await expect(referenceBy(grimoire, "Zola")).resolves.toStrictEqual({
+      ...zola,
+      checked: true,
+    });
+    expect((await readEssay())?.current?.citations).toMatchObject([
+      { referenceId: zola.id },
+    ]);
+    expect((await zoteroPassageOf(owner, grimoire)).references).toHaveLength(
+      firstPage.length,
+    );
+  });
+
+  test("a sync says that its passage is gone when the owner removed it meanwhile", async () => {
+    const grimoire = await zoteroGrimoire(await testUser(), {
+      items: TWO_BOOKS,
+    });
+    const { owner, grimoireId, passageId } = grimoire;
+    const { running, release } = await heldSync(grimoire);
+    await removeZoteroPassage(owner.id, grimoireId, passageId);
+    await release();
+
+    await expect(running).resolves.toBe("missing");
   });
 
   test("a move and a mark made while a sync saves its result both stay", async () => {

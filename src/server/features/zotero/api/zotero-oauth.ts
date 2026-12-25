@@ -5,13 +5,13 @@
 import { z } from "zod";
 import { MS_PER_SECOND } from "@/constants/shared/time.ts";
 import { SITE_COPY } from "@/copy/shared/site.ts";
+import { ZoteroError } from "@/server/features/zotero/api/zotero-error.ts";
 import {
   apiHeaders,
-  apiJson,
+  jsonOf,
   parsed,
   send,
   textOf,
-  ZoteroError,
 } from "@/server/features/zotero/api/zotero-request.ts";
 import { hmac, randomText } from "@/server/shared/crypto.ts";
 import {
@@ -193,16 +193,19 @@ async function finishAuthorization({
 }: {
   readonly token: string;
   readonly secret: string;
-  readonly verifier: string | undefined;
+  readonly verifier: string;
 }): Promise<string> {
   const operation = "finishAuthorization";
-  const params: (readonly [string, string])[] = [["oauth_token", token]];
-  if (verifier !== undefined) {
-    params.push(["oauth_verifier", verifier]);
-  }
   const tokens = tokensOf(
     operation,
-    await tokenRequest({ operation, path: "/oauth/access" }, params, secret),
+    await tokenRequest(
+      { operation, path: "/oauth/access" },
+      [
+        ["oauth_token", token],
+        ["oauth_verifier", verifier],
+      ],
+      secret,
+    ),
   );
   // Zotero's key is the token secret.
   return tokens.oauthTokenSecret;
@@ -214,12 +217,16 @@ async function readAccess(
   apiKey: string,
 ): Promise<ZoteroAccess | "no-library"> {
   const operation = "readAccess";
-  const { body } = await apiJson(operation, apiKey, "/keys/current");
+  const response = await send(
+    operation,
+    `${readZoteroOrigins().api}/keys/current`,
+    { headers: apiHeaders(apiKey) },
+  );
   const {
     userID: userId,
     username,
     access,
-  } = parsed(operation, KEY_RESPONSE, body);
+  } = parsed(operation, KEY_RESPONSE, await jsonOf(operation, response));
   if (access === undefined) {
     return "no-library";
   }
@@ -239,7 +246,7 @@ async function deleteKey(apiKey: string): Promise<"revoked" | "not-revoked"> {
     if (!(error instanceof ZoteroError)) {
       throw error;
     }
-    if (error.kind === "unavailable") {
+    if (error.kind === "unavailable" || error.kind === "busy") {
       return "not-revoked";
     }
   }

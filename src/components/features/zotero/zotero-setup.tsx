@@ -185,6 +185,9 @@ function ZoteroSetupPanel({
         </p>
       )}
       {outcome === "failed" && <Alert>{COPY.connectFailed}</Alert>}
+      {outcome === "access-ended" && (
+        <Alert>{COPY.importProblems["access-ended"]}</Alert>
+      )}
       <ConnectProblem outcome={outcome} />
       {steps}
     </Stack>

@@ -81,29 +81,20 @@ async function changeZoteroReferenceAction(
   return await zoteroResult(
     REFERENCE_CHANGE_ARGUMENTS,
     { grimoireId, passageId, change },
-    async (user, { change: edit, ...place }) => {
+    (user, { change: edit, ...place }) => {
       const where = { ...place, referenceId: edit.id };
       if (edit.kind === "mark") {
         return editZoteroReference(user, where, { checked: edit.checked });
       }
-      let outcome: Awaited<ReturnType<typeof editZoteroReference>>;
       if (edit.kind === "move") {
-        outcome = await moveZoteroReference(user, where, edit.before);
-      } else {
-        outcome = await editZoteroReference(user, where, {
-          buried: edit.buried,
-        });
+        return moveZoteroReference(user, where, edit.before);
       }
-      if (outcome === "missing") {
-        return "reference-gone";
-      }
-      return outcome;
+      return editZoteroReference(user, where, { buried: edit.buried });
     },
     {
       saved: undefined,
       unchanged: undefined,
-      missing: ZOTERO_COPY.settings.unavailable,
-      "reference-gone": ZOTERO_COPY.list.referenceGone,
+      missing: ZOTERO_COPY.list.referenceGone,
       closed: ZOTERO_COPY.list.marksClosed,
     },
   );

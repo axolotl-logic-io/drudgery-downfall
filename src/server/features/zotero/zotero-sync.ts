@@ -7,15 +7,15 @@ import type {
   PassageId,
   PassageNameConflict,
 } from "@/domain/features/passages/passage.ts";
-import type { SyncProblem } from "@/domain/features/zotero/zotero.ts";
+import type {
+  ImportProblem,
+  SyncProblem,
+} from "@/domain/features/zotero/zotero.ts";
 import type { Clock } from "@/domain/shared/clock.ts";
 import type { GrimoireId, UserId } from "@/domain/shared/ids.ts";
 import { inWorksCitedOrder } from "@/server/features/zotero/api/works-cited.ts";
-import {
-  readCollectionItems,
-  readCollectionName,
-} from "@/server/features/zotero/api/zotero-library.ts";
-import { ZoteroError } from "@/server/features/zotero/api/zotero-request.ts";
+import { ZoteroError } from "@/server/features/zotero/api/zotero-error.ts";
+import { readCollectionWithItems } from "@/server/features/zotero/api/zotero-library.ts";
 import { endZoteroConnection } from "@/server/features/zotero/zotero-connection-writes.ts";
 import { insertZoteroPassage } from "@/server/features/zotero/zotero-passage-writes.ts";
 import {
@@ -40,15 +40,16 @@ async function readCollection(
   connection: SealedConnection,
   collectionKey: string,
   now: Clock,
-): Promise<FoundCollection | SyncProblem> {
+): Promise<FoundCollection | ImportProblem> {
   const key = await openConnection(owner, connection);
   if (key === undefined) {
     return "access-ended";
   }
   try {
+    const { name, items } = await readCollectionWithItems(key, collectionKey);
     return {
-      collectionName: await readCollectionName(key, collectionKey),
-      items: inWorksCitedOrder(await readCollectionItems(key, collectionKey)),
+      collectionName: name,
+      items: inWorksCitedOrder(items),
       syncedAt: now(),
     };
   } catch (error) {
@@ -61,6 +62,9 @@ async function readCollection(
     }
     if (error.kind === "missing") {
       return "collection-missing";
+    }
+    if (error.kind === "busy") {
+      return "zotero-busy";
     }
     return "zotero-unavailable";
   }
@@ -99,13 +103,13 @@ async function syncZoteroPassage(
       await failZoteroSync(owner, held, found, now());
       return found;
     }
-    if ((await finishZoteroSync(owner, held, found)) === "overtaken") {
-      return "already-syncing";
-    }
-    return "synced";
+    return await finishZoteroSync(owner, held, found);
   } catch (error) {
     // Let the passage go, so that the next sync needn't wait to take it over.
-    await failZoteroSync(owner, held, "zotero-unavailable", now());
+    // When that fails too, the first error is still the one to throw.
+    await Promise.allSettled([
+      failZoteroSync(owner, held, "site-fault", now()),
+    ]);
     throw error;
   }
 }
@@ -118,7 +122,7 @@ async function importZoteroCollection(
   grimoireId: GrimoireId,
   source: { readonly collectionKey: string; readonly checkable: boolean },
   now: Clock = systemNow,
-): Promise<PassageId | PassageNameConflict | "missing" | SyncProblem> {
+): Promise<PassageId | PassageNameConflict | "missing" | ImportProblem> {
   const connection = await readImportConnection(owner, grimoireId);
   if (connection === "missing") {
     return "missing";

@@ -8,13 +8,13 @@ import { GRIMOIRES_PATH } from "@/constants/shared/routes.ts";
 import type { PassageId } from "@/domain/features/passages/passage.ts";
 import type { ZoteroOutcome } from "@/domain/features/zotero/zotero-setup.ts";
 import type { GrimoireId, UserId } from "@/domain/shared/ids.ts";
+import { ZoteroError } from "@/server/features/zotero/api/zotero-error.ts";
 import {
   deleteKey,
   finishAuthorization,
   readAccess,
   startAuthorization,
 } from "@/server/features/zotero/api/zotero-oauth.ts";
-import { ZoteroError } from "@/server/features/zotero/api/zotero-request.ts";
 import { ZoteroSecretError } from "@/server/features/zotero/api/zotero-secret.ts";
 import {
   saveZoteroAuthorization,
@@ -22,8 +22,10 @@ import {
   takeZoteroAuthorization,
   takeZoteroConnection,
 } from "@/server/features/zotero/zotero-connection-writes.ts";
+import { readZoteroKey } from "@/server/features/zotero/zotero-sealed-keys.ts";
 import { expireReads } from "@/server/shared/db/read-cache.ts";
 import { readZoteroClientIfSet } from "@/server/shared/env.ts";
+import { logFailure } from "@/server/shared/errors/error-log.ts";
 import { grimoirePath } from "@/util/features/grimoires/grimoire-path.ts";
 import { AppError } from "@/util/shared/app-error.ts";
 
@@ -69,33 +71,51 @@ async function beginZoteroConnection(
   }
 }
 
+// The path returnTo with how connecting went, for its page to show.
 function withOutcome(returnTo: string, outcome: ZoteroOutcome): string {
   const url = new URL(returnTo, "http://return.invalid");
   url.searchParams.set("zotero", outcome);
   return `${url.pathname}${url.search}`;
 }
 
+// Revokes a key that Zotero issued for a connection that then failed. The key
+// stays when the user's connection holds it all the same, as when only the
+// answer to its save was lost.
+async function revokeUnsavedKey(owner: UserId, apiKey: string): Promise<void> {
+  try {
+    const saved = await readZoteroKey(owner);
+    if (saved?.apiKey !== apiKey) {
+      await deleteKey(apiKey);
+    }
+  } catch (error) {
+    logFailure("zotero-error", "key-not-revoked", "revokeUnsavedKey", error);
+  }
+}
+
 // Finishes connecting once Zotero sent the user back with the temporary
 // token: saves the account and its key in place of any earlier one, which
 // it revokes. A key that can't read the user's library is revoked, not saved.
-// The page to send the user back to, telling it how connecting went.
+// An empty verifier means that the user declined. The page to send the user
+// back to, telling it how connecting went.
 async function finishZoteroConnection(
   owner: UserId,
-  {
-    token,
-    verifier,
-  }: { readonly token: string; readonly verifier: string | undefined },
+  { token, verifier }: { readonly token: string; readonly verifier: string },
 ): Promise<string> {
   const request = await takeZoteroAuthorization(owner, token);
   if (request === undefined) {
     return withOutcome(GRIMOIRES_PATH, "failed");
   }
+  if (verifier === "") {
+    return withOutcome(request.returnTo, "failed");
+  }
+  let issuedKey: string | undefined;
   try {
     const apiKey = await finishAuthorization({
       token,
       secret: request.secret,
       verifier,
     });
+    issuedKey = apiKey;
     const access = await readAccess(apiKey);
     if (access === "no-library") {
       await deleteKey(apiKey);
@@ -107,6 +127,9 @@ async function finishZoteroConnection(
     }
     return withOutcome(request.returnTo, "connected");
   } catch (error) {
+    if (issuedKey !== undefined) {
+      await revokeUnsavedKey(owner, issuedKey);
+    }
     if (error instanceof ZoteroError) {
       return withOutcome(request.returnTo, "failed");
     }
@@ -140,4 +163,9 @@ async function disconnectZotero(
   return "disconnected";
 }
 
-export { beginZoteroConnection, disconnectZotero, finishZoteroConnection };
+export {
+  beginZoteroConnection,
+  disconnectZotero,
+  finishZoteroConnection,
+  withOutcome,
+};

@@ -40,9 +40,10 @@ import {
 } from "@/server/shared/db/tables/zotero.ts";
 import { writeTransaction } from "@/server/shared/db/write-transaction.ts";
 
-// How long a sync may hold its passage before another may start: longer than a
-// sync should take, so that one that never finished doesn't keep it.
-const SYNC_HOLD: SQL = sql`interval '5 minutes'`;
+// How long a sync may hold its passage before another may start: as long as
+// Vercel lets a function run (vercel.json), so that one that never finished
+// doesn't keep it.
+const SYNC_HOLD: SQL = sql`interval '1 minute'`;
 
 const HELD_PASSAGE_FIELDS = {
   // When this sync took hold of it. Another time there means that another sync
@@ -135,7 +136,8 @@ async function failZoteroSync(
 
 // The parts that make the passage's references the collection's items, and
 // bring the citations of those references up to date. The citations take their
-// text from the items, because no part sees what another one writes.
+// text from the items, because no part sees what another one writes. An item
+// without an entry leaves the one that they have.
 function savedReferences(
   tx: Transaction,
   owner: UserId,
@@ -158,7 +160,7 @@ function savedReferences(
     .update(essayCitations)
     .set({
       defaultText: sql`coalesce(item."defaultCitationText", ${essayCitations.defaultText})`,
-      worksCited: sql`item.entry`,
+      worksCited: sql`coalesce(nullif(item.entry, '[]'::jsonb), ${essayCitations.worksCited})`,
       referenceHref: sql`item.href`,
     })
     .from(zoteroReferences)
@@ -197,20 +199,21 @@ function renamed(
 // Saves what the sync found, and lets the passage go for the next sync. The
 // references become the items: in Works Cited order, or once someone reordered
 // the passage, in the passage's order with new items at the end. Nothing
-// changes when the passage went while the sync ran, or when the sync took so
-// long that another one took the passage over: "overtaken".
+// changes when the passage went while the sync ran: "missing". Nor does it when
+// the sync took so long that another one took the passage over:
+// "already-syncing".
 async function finishZoteroSync(
   owner: UserId,
   held: HeldPassage,
   { collectionName, items, syncedAt }: FoundCollection,
-): Promise<"finished" | "overtaken"> {
+): Promise<"synced" | "missing" | "already-syncing"> {
   const outcome = await writeTransaction("finishZoteroSync", async (tx) => {
     const locked = await lockOwnedZoteroPassage(tx, owner, held);
     if (locked === undefined) {
-      return "finished";
+      return "missing";
     }
     if (locked.heldSince !== held.heldSince) {
-      return "overtaken";
+      return "already-syncing";
     }
     const isPassage = and(
       eq(zoteroPassages.passageId, held.passageId),
@@ -243,7 +246,7 @@ async function finishZoteroSync(
       parts.push(renamed(tx, owner, held, collectionName));
     }
     await tx.execute(sql`with ${sql.join(parts, sql.raw(", "))} select 1`);
-    return "finished";
+    return "synced";
   });
   expireReads({ grimoires: [held.grimoireId] });
   return outcome;

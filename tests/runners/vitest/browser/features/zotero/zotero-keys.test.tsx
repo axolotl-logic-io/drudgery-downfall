@@ -165,6 +165,14 @@ describe("coming back from Zotero", () => {
     },
   );
 
+  test("setup says that Zotero's access ended when an import found so", async () => {
+    await render(setup({ kind: "not-connected" }, "access-ended"));
+
+    await expect
+      .element(alertOf(SETUP.importProblems["access-ended"]))
+      .toBeVisible();
+  });
+
   test("a member isn't told about the owner's keys", async () => {
     await render(passageAfter("earlier-key-kept", false));
 

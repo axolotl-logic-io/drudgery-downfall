@@ -47,7 +47,7 @@ async function returnFromZotero(user: User, username: string): Promise<string> {
   const back = await answerZoteroAuthorization(started.url, username, "accept");
   return await finishZoteroConnection(user.id, {
     token: back.searchParams.get("oauth_token") ?? "",
-    verifier: back.searchParams.get("oauth_verifier") ?? undefined,
+    verifier: back.searchParams.get("oauth_verifier") ?? "",
   });
 }
 

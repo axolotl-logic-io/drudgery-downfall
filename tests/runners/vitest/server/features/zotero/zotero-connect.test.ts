@@ -1,4 +1,5 @@
-import { describe, expect, test } from "vitest";
+import { describe, expect, test, vi } from "vitest";
+import { spyOnErrorLog } from "#tests/runners/vitest/server/shared/error-log-test-kit.ts";
 import {
   requestWithSession,
   signIn,
@@ -32,6 +33,7 @@ import {
 import { readZoteroSetup } from "@/server/features/zotero/zotero-connection-reads.ts";
 import { readZoteroKey } from "@/server/features/zotero/zotero-sealed-keys.ts";
 import { importZoteroCollection } from "@/server/features/zotero/zotero-sync.ts";
+import { getDb } from "@/server/shared/db/client.ts";
 import { entriesOf, THREE_BOOKS } from "./zotero-sync-test-kit.ts";
 
 const SITE = "http://localhost:3494";
@@ -65,8 +67,11 @@ describe("connecting Zotero and adding a Zotero List passage", () => {
     );
 
     await signIn(owner);
+    const requests = vi.spyOn(globalThis, "fetch");
     const back = await zoteroCallback(requestWithSession(declined.toString()));
 
+    expect(requests).not.toHaveBeenCalled();
+    requests.mockRestore();
     expect(back.status).toBe(HTTP_STATUS.seeOther);
 
     const returned = new URL(back.headers.get("location") ?? "");
@@ -114,6 +119,25 @@ describe("connecting Zotero and adding a Zotero List passage", () => {
     await expect(readZoteroSetup(owner.id)).resolves.toStrictEqual({
       kind: "not-connected",
     });
+  });
+
+  test("the Zotero callback sends the user to their grimoires when the site itself fails", async () => {
+    await signIn(await testUser());
+    spyOnErrorLog();
+    vi.spyOn(getDb(), "transaction").mockRejectedValueOnce(
+      Object.assign(new Error("connect ECONNREFUSED"), {
+        code: "ECONNREFUSED",
+      }),
+    );
+    const response = await zoteroCallback(
+      requestWithSession(
+        `${SITE}/api/zotero/callback?oauth_token=abc&oauth_verifier=def`,
+      ),
+    );
+
+    expect(response.headers.get("location")).toBe(
+      `${SITE}/grimoires?zotero=site-fault`,
+    );
   });
 
   test("the Zotero callback sends a signed-out visitor to sign in", async () => {

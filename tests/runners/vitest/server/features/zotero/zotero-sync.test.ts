@@ -1,4 +1,5 @@
-import { describe, expect, test } from "vitest";
+import { describe, expect, test, vi } from "vitest";
+import { spyOnErrorLog } from "#tests/runners/vitest/server/shared/error-log-test-kit.ts";
 import { doesWriteExpireRead } from "#tests/runners/vitest/server/shared/read-cache-test-kit.ts";
 import { testUser } from "#tests/shared/test-database/user-test-kit.ts";
 import { steerZotero } from "#tests/shared/zotero/fake-zotero-test-kit.ts";
@@ -7,11 +8,14 @@ import {
   zoteroGrimoire,
   zoteroPassageOf,
 } from "#tests/shared/zotero/zotero-test-kit.ts";
+import { HTTP_STATUS } from "@/constants/shared/http-status.ts";
 import { saveZoteroPassageSettings } from "@/server/features/zotero/zotero-settings-writes.ts";
+import { getDb } from "@/server/shared/db/client.ts";
 import {
   authorsOf,
   citedParagraph,
   entriesOf,
+  heldSync,
   referenceBy,
   sync,
   THREE_BOOKS,
@@ -169,6 +173,69 @@ describe("syncing a Zotero List passage", () => {
 
     expect(renamed.passage.name).toBe("Thesis sources");
     expect(renamed.collectionName).toBe("Old reading");
+  });
+
+  test("a work that Zotero gives no entry for keeps the entry it had", async () => {
+    const owner = await testUser();
+    const grimoire = await zoteroGrimoire(owner, { items: TWO_BOOKS });
+    const [austen = ""] = grimoire.itemKeys;
+    const emma = await referenceBy(grimoire, "Austen");
+    const readEssay = await citedParagraph(grimoire, [
+      { id: emma.id, ownText: null },
+    ]);
+    await steerZotero(grimoire.username, {
+      kind: "edit-item",
+      itemKey: austen,
+      edit: { bib: "" },
+    });
+
+    await expect(sync(grimoire)).resolves.toBe("synced");
+    await expect(referenceBy(grimoire, "Austen")).resolves.toMatchObject({
+      id: emma.id,
+      entry: emma.entry,
+    });
+    expect((await readEssay())?.current?.citations).toMatchObject([
+      { referenceId: emma.id, entry: emma.entry },
+    ]);
+  });
+
+  test("a sync that Zotero limits says so, and keeps the references", async () => {
+    const owner = await testUser();
+    const grimoire = await zoteroGrimoire(owner, { items: TWO_BOOKS });
+    const { references } = await zoteroPassageOf(owner, grimoire);
+    spyOnErrorLog();
+    vi.spyOn(globalThis, "fetch").mockResolvedValueOnce(
+      new Response("", { status: HTTP_STATUS.tooManyRequests }),
+    );
+
+    await expect(sync(grimoire)).resolves.toBe("zotero-busy");
+    await expect(zoteroPassageOf(owner, grimoire)).resolves.toMatchObject({
+      lastSync: { kind: "failed", problem: "zotero-busy" },
+      unavailable: undefined,
+      references,
+    });
+  });
+
+  test("a sync that fails in the site itself says so, and lets the passage go", async () => {
+    const owner = await testUser();
+    const grimoire = await zoteroGrimoire(owner, { items: TWO_BOOKS });
+    spyOnErrorLog();
+    const { running, release } = await heldSync(grimoire);
+    vi.spyOn(getDb(), "transaction").mockRejectedValueOnce(
+      Object.assign(new Error("connect ECONNREFUSED"), {
+        code: "ECONNREFUSED",
+      }),
+    );
+    await release();
+
+    await expect(running).rejects.toMatchObject({
+      errorCase: "database-unreachable",
+    });
+    await expect(zoteroPassageOf(owner, grimoire)).resolves.toMatchObject({
+      lastSync: { kind: "failed", problem: "site-fault" },
+      unavailable: undefined,
+    });
+    await expect(sync(grimoire)).resolves.toBe("synced");
   });
 
   test("a failed sync keeps the references, and the next one brings what is new", async () => {

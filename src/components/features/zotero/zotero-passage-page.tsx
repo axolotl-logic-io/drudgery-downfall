@@ -39,9 +39,7 @@ function SyncBar({
   readonly zotero: ZoteroPassage;
   readonly owner: boolean;
 }): JSX.Element {
-  const { busy: syncing, request } = useRequest(
-    ZOTERO_COPY.problems["zotero-unavailable"],
-  );
+  const { busy: syncing, request } = useRequest(COPY.syncFailed);
   const { passage } = zotero;
   function sync(): void {
     reportAsyncEventFailure(
@@ -64,28 +62,50 @@ function SyncBar({
   );
 }
 
-// How the last sync went, why the collection can't be reached, and for the
-// owner, the way to reconnect and what went wrong with that.
+// Why the references may be out of date, if they are: the collection can't be
+// reached, or the last sync failed. The owner reads what to do about each, and
+// everyone else whom to ask.
+function syncProblem(
+  { unavailable, lastSync }: ZoteroPassage,
+  isOwner: boolean,
+): string | undefined {
+  const failure = lastSync.kind === "failed" ? lastSync.problem : undefined;
+  if (unavailable === undefined && failure === undefined) {
+    return undefined;
+  }
+  if (!isOwner) {
+    const reason =
+      unavailable === undefined
+        ? COPY.failed
+        : ZOTERO_COPY.unavailable[unavailable];
+    return `${reason} ${COPY.askOwner}`;
+  }
+  const texts: string[] = [];
+  if (unavailable !== undefined) {
+    texts.push(ZOTERO_COPY.problems[unavailable]);
+  }
+  if (failure !== undefined && failure !== unavailable) {
+    texts.push(COPY.failed, ZOTERO_COPY.problems[failure]);
+  }
+  return texts.join(" ");
+}
+
+// Why the references may be out of date, and for the owner, the way to
+// reconnect and what went wrong with that.
 function PassageNotices({
   grimoireId,
   zotero,
   owner,
   outcome,
 }: ComponentProps<typeof ZoteroPassagePage>): JSX.Element {
-  const { unavailable, lastSync, passage } = zotero;
-  const summary: string =
-    lastSync.kind === "failed"
-      ? `${COPY.failed} ${ZOTERO_COPY.problems[lastSync.problem]}`
-      : COPY.synced;
+  const { unavailable, passage } = zotero;
+  const problem = syncProblem(zotero, owner);
   const reconnect =
     owner &&
     (unavailable === "access-ended" || unavailable === "other-account");
   return (
     <>
-      <Notice>{summary}</Notice>
-      {unavailable !== undefined && (
-        <Notice>{ZOTERO_COPY.unavailable[unavailable]}</Notice>
-      )}
+      {problem !== undefined && <Notice>{problem}</Notice>}
       {owner === true && <ConnectProblem outcome={outcome} />}
       {reconnect === true && (
         <ReconnectForm
@@ -100,9 +120,9 @@ function PassageNotices({
 
 // A Zotero List passage on its own page, under its name in the header: the
 // passage's size, and for the grimoire's owner its settings and Sync;
-// then the last sync, a search field, with Hide checked when the passage is
-// checkable, and the references in the passage's order. Hide checked is that
-// page's own: other people in the grimoire never see it.
+// then why the references may be out of date, a search field, with Hide checked
+// when the passage is checkable, and the references in the passage's order.
+// Hide checked is that page's own: other people in the grimoire never see it.
 function ZoteroPassagePage({
   grimoireId,
   zotero,

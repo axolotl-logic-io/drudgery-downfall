@@ -14,6 +14,7 @@ import {
   zoteroUsername,
 } from "#tests/shared/zotero/zotero-test-kit.ts";
 import GrimoirePage from "@/app/grimoires/[grimoireId]/page.tsx";
+import { HTTP_STATUS } from "@/constants/shared/http-status.ts";
 import { ZOTERO_COPY } from "@/copy/features/zotero/zotero.ts";
 import { disconnectZotero } from "@/server/features/zotero/zotero-connection.ts";
 import { readZoteroKey } from "@/server/features/zotero/zotero-sealed-keys.ts";
@@ -74,6 +75,52 @@ describe("a Zotero key's access", () => {
       await expect(readZoteroKey(owner.id)).resolves.toMatchObject({
         apiKey: earlier,
       });
+      await expect(isZoteroKeyLive(earlier)).resolves.toBe(true);
+    },
+  );
+
+  test.for([
+    ["a new key is revoked", false],
+    ["the key that the connection already has stays", true],
+  ] as const)(
+    "%s when Zotero doesn't say what it can read",
+    async ([, isSameKey]) => {
+      const owner = await testUser();
+      const username = zoteroUsername();
+      const earlier = await connectZotero(owner, username);
+      spyOnErrorLog();
+      const { fetch: askZotero } = globalThis;
+      const asked = vi
+        .spyOn(globalThis, "fetch")
+        .mockImplementation((input, init) => {
+          const url = String(input);
+          if (url.endsWith("/keys/current") && init?.method !== "DELETE") {
+            return Promise.resolve(
+              new Response("", { status: HTTP_STATUS.serviceUnavailable }),
+            );
+          }
+          if (url.endsWith("/oauth/access") && isSameKey) {
+            return Promise.resolve(
+              new Response(
+                new URLSearchParams([
+                  ["oauth_token", earlier],
+                  ["oauth_token_secret", earlier],
+                ]),
+              ),
+            );
+          }
+          return askZotero(input, init);
+        });
+
+      await expect(returnFromZotero(owner, username)).resolves.toContain(
+        "zotero=failed",
+      );
+
+      asked.mockRestore();
+
+      await expect(steerZotero(username, { kind: "count-keys" })).resolves.toBe(
+        "1",
+      );
       await expect(isZoteroKeyLive(earlier)).resolves.toBe(true);
     },
   );

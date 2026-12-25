@@ -7,11 +7,11 @@ import type {
   ZoteroSetup,
 } from "@/domain/features/zotero/zotero-setup.ts";
 import type { UserId } from "@/domain/shared/ids.ts";
+import { ZoteroError } from "@/server/features/zotero/api/zotero-error.ts";
 import {
   readCollections,
   type ZoteroCollection,
 } from "@/server/features/zotero/api/zotero-library.ts";
-import { ZoteroError } from "@/server/features/zotero/api/zotero-request.ts";
 import { readZoteroKey } from "@/server/features/zotero/zotero-sealed-keys.ts";
 import { keepRead } from "@/server/shared/db/read-cache.ts";
 import { isNextServer, readZoteroClientIfSet } from "@/server/shared/env.ts";

@@ -30,12 +30,16 @@ type ZoteroSetup =
 
 // How connecting went, in the address that the user comes back to from Zotero:
 // connected; connected, but Zotero didn't confirm that it revoked the earlier
-// key; refused, because the key can't read the library; or failed.
+// key; refused, because the key can't read the library; failed; or failed
+// because of a fault in this site. "access-ended" is for an owner whose import
+// found that their connection had ended.
 const ZOTERO_OUTCOME = z.enum([
   "connected",
   "earlier-key-kept",
   "no-library",
   "failed",
+  "site-fault",
+  "access-ended",
 ]);
 type ZoteroOutcome = z.infer<typeof ZOTERO_OUTCOME>;
 

@@ -44,15 +44,27 @@ const ZOTERO_KEY = z.string().regex(ZOTERO_KEY_FORM);
 const UNAVAILABLE = z.enum(UNAVAILABLE_REASONS);
 type Unavailable = z.infer<typeof UNAVAILABLE>;
 
-// Why a sync failed: an unavailable collection; Zotero not answering;
-// another sync of the passage already running; or a site with no Zotero client.
+// Why a sync failed: an unavailable collection; Zotero not answering; Zotero
+// asking for fewer requests; a fault in this site; another sync of the passage
+// already running; or a site with no Zotero client.
 const SYNC_PROBLEM = z.enum([
   ...UNAVAILABLE.options,
   "zotero-unavailable",
+  "zotero-busy",
+  "site-fault",
   "already-syncing",
   "not-configured",
 ]);
 type SyncProblem = z.infer<typeof SYNC_PROBLEM>;
+
+// Why a collection couldn't be read, which stops an import as well as a sync.
+const IMPORT_PROBLEM = SYNC_PROBLEM.extract([
+  "access-ended",
+  "collection-missing",
+  "zotero-unavailable",
+  "zotero-busy",
+]);
+type ImportProblem = z.infer<typeof IMPORT_PROBLEM>;
 
 // How a passage's latest sync went.
 const SYNC_RESULT = z.discriminatedUnion("kind", [
@@ -67,6 +79,7 @@ type SyncResult = z.infer<typeof SYNC_RESULT>;
 
 export type {
   EntryRun,
+  ImportProblem,
   ReferenceChange,
   SyncProblem,
   SyncResult,
@@ -75,8 +88,8 @@ export type {
   ZoteroReferenceId,
 };
 export {
+  IMPORT_PROBLEM,
   REFERENCE_CHANGE,
-  SYNC_PROBLEM,
   SYNC_RESULT,
   UNAVAILABLE,
   WORKS_CITED_ENTRY,

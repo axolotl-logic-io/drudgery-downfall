@@ -4,6 +4,7 @@ import { redirect } from "next/navigation";
 import { z } from "zod";
 import { draftOf } from "@/actions/shared/form-draft.ts";
 import { refuseAppError } from "@/actions/shared/refuse-app-error.ts";
+import { GRIMOIRE_COPY } from "@/copy/features/grimoires/grimoires.ts";
 import { PASSAGES_COPY } from "@/copy/features/passages/passages.ts";
 import { ZOTERO_COPY } from "@/copy/features/zotero/zotero.ts";
 import {
@@ -11,7 +12,7 @@ import {
   PASSAGE_WORD,
   type PassageNameConflict,
 } from "@/domain/features/passages/passage.ts";
-import { SYNC_PROBLEM, ZOTERO_KEY } from "@/domain/features/zotero/zotero.ts";
+import { IMPORT_PROBLEM, ZOTERO_KEY } from "@/domain/features/zotero/zotero.ts";
 import type {
   ActionResult,
   SavedAction,
@@ -27,6 +28,7 @@ import { getGrimoire } from "@/server/features/grimoires/grimoire-reads.ts";
 import {
   beginZoteroConnection,
   disconnectZotero,
+  withOutcome,
 } from "@/server/features/zotero/zotero-connection.ts";
 import { saveZoteroPassageSettings } from "@/server/features/zotero/zotero-settings-writes.ts";
 import { importZoteroCollection } from "@/server/features/zotero/zotero-sync.ts";
@@ -82,7 +84,7 @@ async function isGrimoireOwner(
 }
 
 // Why a passage wasn't added or saved: what an AppError says, the passage that
-// has its name, or that it or its grimoire is gone.
+// has its name, or that it is gone.
 function refusal(
   outcome: { readonly error: string } | PassageNameConflict | "missing",
 ): string {
@@ -104,13 +106,13 @@ async function connectZoteroAction(
   const user = await requireUser();
   const input = CONNECT_FORM.safeParse(draftOf(form));
   if (!input.success) {
-    return { error: refusal("missing") };
+    return { error: GRIMOIRE_COPY.unavailable };
   }
   const { grimoireId, section } = input.data;
   const started = await refuseAppError(
     async () => {
       if (!(await isGrimoireOwner(user.id, grimoireId))) {
-        return { error: ZOTERO_COPY.settings.unavailable };
+        return { error: GRIMOIRE_COPY.unavailable };
       }
       return beginZoteroConnection(user.id, {
         origin: linkOrigin(),
@@ -124,7 +126,12 @@ async function connectZoteroAction(
     return started;
   }
   if (started.kind !== "authorize") {
-    return { error: ZOTERO_COPY.problems[started.kind] };
+    return {
+      error:
+        started.kind === "not-configured"
+          ? ZOTERO_COPY.problems["not-configured"]
+          : ZOTERO_COPY.setup.connectUnavailable,
+    };
   }
   return redirect(started.url);
 }
@@ -139,7 +146,7 @@ async function createZoteroPassageAction(
   const draft = draftOf(form);
   const input = CREATE_FORM.safeParse(draft);
   if (!input.success) {
-    return { draft, error: refusal("missing") };
+    return { draft, error: GRIMOIRE_COPY.unavailable };
   }
   const { grimoireId, collectionKey, checkable } = input.data;
   if (collectionKey === undefined) {
@@ -154,11 +161,15 @@ async function createZoteroPassageAction(
     return { draft, error: refusal(outcome) };
   }
   if (outcome === "missing") {
-    return { draft, error: refusal("missing") };
+    return { draft, error: GRIMOIRE_COPY.unavailable };
   }
-  const problem = SYNC_PROBLEM.safeParse(outcome).data;
+  const problem = IMPORT_PROBLEM.safeParse(outcome).data;
+  if (problem === "access-ended") {
+    // Setup goes back to its first step, so the page says why, not this form.
+    return redirect(withOutcome(grimoirePath(grimoireId, "zotero"), problem));
+  }
   if (problem !== undefined) {
-    return { draft, error: ZOTERO_COPY.problems[problem] };
+    return { draft, error: ZOTERO_COPY.setup.importProblems[problem] };
   }
   return redirect(grimoirePath(grimoireId, outcome));
 }
