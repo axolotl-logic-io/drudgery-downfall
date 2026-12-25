@@ -5,6 +5,7 @@ import { changeSnoozesAction } from "@/actions/features/inbox/snooze-actions.ts"
 import { markTaskPeriodAction } from "@/actions/features/streaks/streak-actions.ts";
 import { reportAsyncEventFailure } from "@/components/base/async-event.ts";
 import { Inbox } from "@/components/features/inbox/inbox.tsx";
+import { HOME_COPY } from "@/copy/features/home/home.ts";
 import { INBOX_COPY } from "@/copy/features/inbox/inbox.ts";
 import { PASSAGES_COPY } from "@/copy/features/passages/passages.ts";
 import type {
@@ -31,7 +32,10 @@ function HomeInbox({
   const [shown, showChange] = useOptimistic(tasks, withInboxChange);
   const notify = useNotification();
   const reportPlainly = useGrimoireActionNotification();
-  const { start: mark } = useGrimoireAction(markTaskPeriodAction);
+  const { start: mark } = useGrimoireAction(
+    markTaskPeriodAction,
+    HOME_COPY.markFailed,
+  );
   const { run: changeTask, report } = usePassageChangeAction();
   const { start, run } = useGrimoireAction(
     changeSnoozesAction,

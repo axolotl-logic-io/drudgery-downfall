@@ -9,6 +9,7 @@ import {
 import { startingPassages } from "#tests/shared/test-database/page-reads-test-kit.ts";
 import { testUser } from "#tests/shared/test-database/user-test-kit.ts";
 import { changePassagePinAction } from "@/actions/features/passages/passage-pin-actions.ts";
+import { PASSAGES_COPY } from "@/copy/features/passages/passages.ts";
 import type { User } from "@/domain/features/accounts/user.ts";
 import type { Grimoire } from "@/domain/features/grimoires/grimoire.ts";
 import type { Passage } from "@/domain/features/passages/passage.ts";
@@ -237,13 +238,19 @@ describe("a grimoire's pinned passages", () => {
         grimoireId: foreign.id,
         change: { kind: "pin", id: ideas.id, pinned: true },
       }),
-    ).resolves.toStrictEqual({ kind: "problem" });
+    ).resolves.toStrictEqual({
+      kind: "problem",
+      text: PASSAGES_COPY.unavailable,
+    });
     await expect(
       changePassagePinAction({
         grimoireId: foreign.id,
         change: { kind: "move", id: tasks.id },
       }),
-    ).resolves.toStrictEqual({ kind: "problem" });
+    ).resolves.toStrictEqual({
+      kind: "problem",
+      text: PASSAGES_COPY.unavailable,
+    });
     await expect(readPins(other, foreign.id)).resolves.toStrictEqual([
       { id: tasks.id, row: null },
     ]);

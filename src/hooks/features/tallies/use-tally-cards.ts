@@ -70,6 +70,7 @@ function useTallyCards(
         total: change.total,
       });
     },
+    TALLIES_COPY.saveFailed,
   );
   const [shown, showChange] = useOptimistic(tallies, withChange);
   return function cardOf(task: Task): TallyOf | undefined {

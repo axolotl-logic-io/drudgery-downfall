@@ -31,7 +31,6 @@ import { NewPassageDialog } from "@/components/features/grimoires/new-passage-di
 import { ZoteroPassagePage } from "@/components/features/zotero/zotero-passage-page.tsx";
 import { ZoteroSetupPanel } from "@/components/features/zotero/zotero-setup.tsx";
 import { GRIMOIRE_OVERVIEW_COPY } from "@/copy/features/grimoires/grimoire-overview.ts";
-import { PASSAGES_COPY } from "@/copy/features/passages/passages.ts";
 import { ZOTERO_COPY } from "@/copy/features/zotero/zotero.ts";
 import type { ZoteroSetup } from "@/domain/features/zotero/zotero-setup.ts";
 import { grimoirePath } from "@/util/features/grimoires/grimoire-path.ts";
@@ -99,9 +98,7 @@ describe("requests to Zotero that get no answer", () => {
     );
     await check.click();
 
-    await expect
-      .element(page.getByText(PASSAGES_COPY.saveFailed))
-      .toBeVisible();
+    await expect.element(page.getByText(LIST.changeFailed)).toBeVisible();
     await expect.element(check).not.toBeChecked();
   });
 

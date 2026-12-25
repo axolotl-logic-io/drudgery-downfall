@@ -26,7 +26,6 @@ import {
 } from "@/components/features/grimoires/grimoire-name-input.ts";
 import { GRIMOIRE_STATUS_COPY } from "@/copy/features/grimoires/grimoire-status.ts";
 import { GRIMOIRE_COPY } from "@/copy/features/grimoires/grimoires.ts";
-import { PASSAGES_COPY } from "@/copy/features/passages/passages.ts";
 import type { Grimoire } from "@/domain/features/grimoires/grimoire.ts";
 import type { GrimoireStatus } from "@/domain/features/grimoires/grimoire-status.ts";
 import type { ActionResult } from "@/domain/shared/action-result.ts";
@@ -92,7 +91,7 @@ function GrimoireSettings({
   const notify = useNotification();
   const [problem, setProblem] = useState<string | undefined>();
   const { busy: renaming, request } = useRequest(
-    PASSAGES_COPY.saveFailed,
+    GRIMOIRE_COPY.nameFailed,
     setProblem,
   );
   const [statusProblem, setStatusProblem] = useState<string | undefined>();

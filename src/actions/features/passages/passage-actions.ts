@@ -4,6 +4,7 @@ import { redirect } from "next/navigation";
 import { draftOf } from "@/actions/shared/form-draft.ts";
 import { refuseAppError } from "@/actions/shared/refuse-app-error.ts";
 import { ESSAY_COPY } from "@/copy/features/essays/essay.ts";
+import { GRIMOIRE_OVERVIEW_COPY } from "@/copy/features/grimoires/grimoire-overview.ts";
 import { PASSAGES_COPY } from "@/copy/features/passages/passages.ts";
 import {
   NAMED_PASSAGE_SETTINGS,
@@ -74,7 +75,9 @@ async function savePassageAction(form: FormData): Promise<PassageFormResult> {
       return { kind: "saved" };
     },
     (error) => ({ kind: "problem", draft, error }),
-    PASSAGES_COPY.saveFailed,
+    input.data.passageId === undefined
+      ? GRIMOIRE_OVERVIEW_COPY.newPassage.failed
+      : PASSAGES_COPY.saveFailed,
   );
 }
 

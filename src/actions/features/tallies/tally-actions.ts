@@ -48,7 +48,7 @@ function answer(
       return { kind: "problem", text: TALLIES_COPY.problems[result] };
     },
     (text) => ({ kind: "problem", text }),
-    PASSAGES_COPY.saveFailed,
+    TALLIES_COPY.saveFailed,
   );
 }
 

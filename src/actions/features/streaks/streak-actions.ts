@@ -43,7 +43,7 @@ async function markTaskPeriodAction(
       return savedPassageChange({ grimoireId, passageId }, version);
     },
     (text) => ({ kind: "problem", text }),
-    PASSAGES_COPY.saveFailed,
+    HOME_COPY.markFailed,
   );
 }
 

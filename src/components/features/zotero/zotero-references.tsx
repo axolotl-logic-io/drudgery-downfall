@@ -24,7 +24,6 @@ import {
   referencesInView,
   splitReferences,
 } from "@/components/features/zotero/reference-view.ts";
-import { PASSAGES_COPY } from "@/copy/features/passages/passages.ts";
 import { ZOTERO_COPY } from "@/copy/features/zotero/zotero.ts";
 import type { PassageId } from "@/domain/features/passages/passage.ts";
 import type { ReferenceChange } from "@/domain/features/zotero/zotero.ts";
@@ -90,7 +89,7 @@ function ZoteroReferences({
   readonly hideChecked: boolean;
   readonly onClearFilter: () => void;
 }): JSX.Element {
-  const { request } = useRequest(PASSAGES_COPY.saveFailed);
+  const { request } = useRequest(COPY.changeFailed);
   const [requestedFocus, setRequestedFocus] = useState<
     | {
         readonly change: Extract<ReferenceChange, { kind: "bury" }>;

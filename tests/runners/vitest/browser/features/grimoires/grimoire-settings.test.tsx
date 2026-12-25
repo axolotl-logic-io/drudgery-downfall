@@ -17,7 +17,6 @@ import {
   GRIMOIRE_COPY,
   GRIMOIRES_COPY,
 } from "@/copy/features/grimoires/grimoires.ts";
-import { PASSAGES_COPY } from "@/copy/features/passages/passages.ts";
 
 const DROPPED = new TypeError("Failed to fetch");
 
@@ -99,7 +98,7 @@ describe("renaming a grimoire", () => {
     await page.getByRole(...named("button", GRIMOIRE_COPY.saveName)).click();
 
     await expect
-      .element(page.getByText(PASSAGES_COPY.saveFailed))
+      .element(page.getByText(GRIMOIRE_COPY.nameFailed))
       .toBeVisible();
     await expect.element(field()).toHaveValue("Fox den");
     await expect.element(field()).toHaveFocus();

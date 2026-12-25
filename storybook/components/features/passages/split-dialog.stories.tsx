@@ -23,7 +23,7 @@ export const Open = meta.story({});
 export const SaveFails = meta.story({
   args: {
     onSplit: (_texts: readonly string[], refuse: Refuse): Promise<boolean> => {
-      refuse(PASSAGES_COPY.saveFailed);
+      refuse(PASSAGES_COPY.changeFailed);
       return Promise.resolve(false);
     },
   },
@@ -43,7 +43,7 @@ export const SaveFails = meta.story({
       }),
     );
     await expect(await screen.findByRole("alert")).toHaveTextContent(
-      PASSAGES_COPY.saveFailed,
+      PASSAGES_COPY.changeFailed,
     );
   },
 });

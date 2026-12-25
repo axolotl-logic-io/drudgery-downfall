@@ -159,7 +159,12 @@ const PASSAGES_COPY = {
     }
     return `“${text}” is already in that passage.`;
   },
-  saveFailed: "The change to your grimoire couldn’t be saved. Try again.",
+  // A failed save of a passage's settings, a removal, a pin or a move among
+  // the pinned passages, and a change to a task or tally.
+  saveFailed: "The passage couldn’t be saved. Try again.",
+  removeFailed: "The passage couldn’t be removed. Try again.",
+  pinFailed: "The change to the pinned passages couldn’t be saved. Try again.",
+  changeFailed: "The change to the task or tally couldn’t be saved. Try again.",
   undo: "Undo",
   // The checkbox of a task, checked off or not.
   toggle: (text: string, isCheckedOff: boolean): string => {

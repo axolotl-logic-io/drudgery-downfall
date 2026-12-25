@@ -32,6 +32,9 @@ import {
   setUpGrimoirePage,
 } from "./render-grimoire-page-test-kit.tsx";
 
+// What fetch throws for an action's request that gets no answer.
+const DROPPED = new TypeError("Failed to fetch");
+
 // An unpinned task passage after Tasks and Phrases, with one open task.
 const CHORES: Passage = {
   id: PASSAGE_ID.parse("6a1f0c2e-3b4d-4e5f-8a9b-0c1d2e3f4a5b"),
@@ -150,10 +153,23 @@ describe("grimoire Overview", () => {
         )
         .toHaveFocus();
 
-      pin.answer({ kind: "problem" });
+      pin.answer({ kind: "problem", text: PASSAGES_COPY.unavailable });
 
       await expect
         .element(page.getByText(PASSAGES_COPY.unavailable))
+        .toBeVisible();
+      await expect.poll(pinnedNames).toStrictEqual([TASKS.name, PHRASES.name]);
+    });
+
+    test("a pin that gets no answer goes back and says that it wasn't saved", async () => {
+      vi.mocked(changePassagePinAction).mockRejectedValueOnce(DROPPED);
+      await openGrimoirePage();
+      await allPassages()
+        .getByRole(...named("button", GRIMOIRE_OVERVIEW_COPY.pin(CHORES.name)))
+        .click();
+
+      await expect
+        .element(page.getByText(PASSAGES_COPY.pinFailed))
         .toBeVisible();
       await expect.poll(pinnedNames).toStrictEqual([TASKS.name, PHRASES.name]);
     });

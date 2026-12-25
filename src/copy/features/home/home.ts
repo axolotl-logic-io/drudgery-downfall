@@ -117,6 +117,7 @@ const HOME_COPY = {
   // A Fight widget's size while no fight runs.
   noFight: "No fight",
   pinFailed: "The change to Home couldn’t be saved. Try again.",
+  markFailed: "The checkmark couldn’t be saved. Try again.",
   markUnavailable:
     "That can’t be changed. Only the last seven days, weeks or months can be marked.",
 } as const;
