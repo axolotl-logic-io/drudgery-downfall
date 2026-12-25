@@ -15,6 +15,7 @@ function citationText({
   return ownText ?? defaultText;
 }
 
+// A marker without a citation shows nothing, as in the export.
 function citationParts(
   text: string,
   citations: readonly CitationText[],
@@ -24,10 +25,10 @@ function citationParts(
   let start = 0;
   for (const match of text.matchAll(CITATION_MARKER)) {
     const { 0: marker, index } = match;
-    const label = labels.get(markerId(marker)) ?? "…";
+    const label = labels.get(markerId(marker));
     parts.push(
       { text: text.slice(start, index) },
-      { text: `[${label}]`, marker },
+      { text: label === undefined ? "" : `[${label}]`, marker },
     );
     start = index + marker.length;
   }

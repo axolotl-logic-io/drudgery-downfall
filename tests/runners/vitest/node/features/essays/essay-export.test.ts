@@ -11,6 +11,7 @@ import type { OutlineNode } from "@/domain/features/essays/outline.ts";
 import { flattenEssay } from "@/server/features/essays/essay-export.ts";
 import { entryFromBib } from "@/server/features/zotero/api/works-cited.ts";
 import { citationMarker } from "@/util/features/essays/citation-marker.ts";
+import { paragraphText } from "@/util/features/essays/paragraph.ts";
 
 function section(name: string, parentId: OutlineNode["parentId"]): OutlineNode {
   return {
@@ -116,6 +117,14 @@ describe("essay export", () => {
       expect(essay.body).toMatchObject([{ text: expected }]);
     },
   );
+
+  test("shows nothing for a marker without a citation, as the page does", () => {
+    const text = `It rose${citationMarker(crypto.randomUUID())}.`;
+    const essay = flattenEssay("River towns", [paragraph(text)], new Map());
+
+    expect(essay.body).toMatchObject([{ text: "It rose." }]);
+    expect(paragraphText({ text, citations: [] })).toBe("It rose.");
+  });
 
   test("lists only cited works in Works Cited order and preserves italic runs and saved copies", () => {
     const lee = {

@@ -118,6 +118,15 @@ describe("release configuration", () => {
     expect(stages).toStrictEqual(["Build the preview", "Smoke test"]);
   });
 
+  test("only the preview's smoke test leaves out the database", () => {
+    expect(
+      textAt(stepOf(preview, "preview", "name", "Smoke test"), "run"),
+    ).toContain("--without-database");
+    expect(textAt(stepOf(release, "release", "id", "smoke"), "run")).toBe(
+      'mise run release:smoke -- "https://$PRODUCTION_HOST"',
+    );
+  });
+
   test("both deployment jobs read the repository, and only the release writes issues", () => {
     expect(at(release, "permissions")).toStrictEqual({});
     expect(at(preview, "permissions")).toStrictEqual({});

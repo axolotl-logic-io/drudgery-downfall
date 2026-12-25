@@ -1,6 +1,6 @@
 // The release and preview workflows' smoke test: a few
-// signed-out requests to the live site that show the new build is serving and
-// can read its database.
+// signed-out requests to the live site that show the new build is serving and,
+// unless the caller leaves that check out, can read its database.
 // Only signed-out GET requests, so it never writes to the database.
 // Node runs it directly and can't read the @/ alias, so it imports from src/
 // with #src/.
@@ -123,14 +123,15 @@ const CHECKS: readonly SmokeCheck[] = [
       checkSignUpPage(response, SIGNUP_COPY.intro, SIGNUP_COPY.signInLink),
   },
   { name: "GET /", path: "/", check: checkHome },
-  // The site looks for the timer in its database before it answers that this
-  // new account has none.
-  {
-    name: "GET /api/timer/[account]",
-    path: `/api/timer/${randomUUID()}`,
-    check: checkOk,
-  },
 ];
+
+// The site looks for the timer in its database before it answers that this
+// new account has none.
+const DATABASE_CHECK: SmokeCheck = {
+  name: "GET /api/timer/[account]",
+  path: `/api/timer/${randomUUID()}`,
+  check: checkOk,
+};
 
 function describeError(error: unknown): string {
   if (error instanceof Error) {
@@ -152,7 +153,7 @@ async function releaseBody(response: Response): Promise<void> {
 async function smokeFailure(
   baseUrl: string,
   fetchFn: SmokeFetch,
-  { name, path, check }: (typeof CHECKS)[number],
+  { name, path, check }: SmokeCheck,
 ): Promise<string | undefined> {
   const url = new URL(path, baseUrl).href;
   try {
@@ -178,8 +179,10 @@ async function smokeFailure(
 async function smokeChecks(
   baseUrl: string,
   fetchFn: SmokeFetch,
+  hasDatabase = true,
 ): Promise<string[]> {
-  const failures = await Array.fromAsync(CHECKS, (check) =>
+  const checks = hasDatabase ? [...CHECKS, DATABASE_CHECK] : CHECKS;
+  const failures = await Array.fromAsync(checks, (check) =>
     smokeFailure(baseUrl, fetchFn, check),
   );
   return failures.filter((failure) => failure !== undefined);

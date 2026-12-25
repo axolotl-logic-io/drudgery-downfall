@@ -506,6 +506,7 @@
         "src/app/**/page.tsx",
         "src/app/**/template.tsx",
         "src/app/**/unauthorized.tsx",
+        "src/app/global-error.tsx",
         "src/app/global-not-found.tsx",
         ".storybook/main.ts",
         ".storybook/preview.tsx",
@@ -567,16 +568,22 @@
     },
 
     // The site frame uses Tailwind utilities like every other file. This rule
-    // follows imports, so it checks only the root layout's document and the
-    // frame it renders, and reports the utilities it can't see declared.
+    // follows imports, so it checks only the root layout, its error page and the
+    // components they render, and reports the utilities it can't see declared.
     {
       "includes": [
+        "src/app/global-error.tsx",
         "src/app/layout.tsx",
         "src/components/features/site/page-frame.tsx",
         "src/components/features/site/notification.tsx",
         "src/components/features/experience/experience-feedback.tsx",
         "src/components/base/form-message.tsx",
-        "src/components/base/icon.tsx"
+        "src/components/base/frame-corners.tsx",
+        "src/components/base/icon.tsx",
+        "src/components/base/ornament.tsx",
+        "src/components/base/panel.tsx",
+        "src/components/base/stack.tsx",
+        "src/components/base/typography.tsx"
       ],
       "linter": {
         "rules": {

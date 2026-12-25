@@ -68,10 +68,11 @@ jobs:
         run: mise exec -- bash .github/scripts/vercel-build.sh preview
 
       # 2. The release's smoke test, against the preview. Signed-out requests
-      # only: no database writes.
+      # only. The Preview environment has no DATABASE_URL, so this leaves out the
+      # check that reads the database.
       - name: Smoke test
         timeout-minutes: 5
         env:
           PREVIEW_URL: ${{ steps.build.outputs.url }}
           VERCEL_AUTOMATION_BYPASS_SECRET: ${{ secrets.VERCEL_AUTOMATION_BYPASS_SECRET }}
-        run: mise run release:smoke -- "https://$PREVIEW_URL"
+        run: mise exec -- node scripts/release/smoke.ts --without-database "https://$PREVIEW_URL"
