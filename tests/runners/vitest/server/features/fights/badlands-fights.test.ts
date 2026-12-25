@@ -4,8 +4,8 @@ import { describe, expect, test } from "vitest";
 import { testEssay } from "#tests/runners/vitest/server/shared/essay-test-kit.ts";
 import { readActivity } from "#tests/runners/vitest/server/shared/experience-test-kit.ts";
 import {
-  atFixedInstants,
-  fightingAtFixedInstants,
+  fixedMorning,
+  gluttonMorning,
   markFloss,
   missedMorning,
 } from "#tests/runners/vitest/server/shared/health-morning-test-kit.ts";
@@ -63,9 +63,8 @@ describe("a fight in the Badlands", () => {
   });
 
   test("an uncheck leaves an earlier slaying as it was", async () => {
-    const morningGrimoire = await missedMorning();
+    const morningGrimoire = await gluttonMorning();
     const { owner, grimoire, floss } = morningGrimoire;
-    await fightingAtFixedInstants(morningGrimoire);
     const moments = Array.from(
       { length: Math.ceil(GLUTTON.hitPoints / 2) },
       (_, index) => ({
@@ -105,9 +104,7 @@ describe("a fight in the Badlands", () => {
 
 describe("word damage in the Badlands", () => {
   test("counts only words that raise the grimoire day's high", async () => {
-    const setup = await missedMorning();
-    const { owner, grimoire } = setup;
-    await atFixedInstants(setup);
+    const { owner, grimoire } = await fixedMorning();
     const monster = sampleMonster("troglodyte");
     const address = await testEssay(owner.id, grimoire.id, "Chapter 2");
     const midnight = startOfDate("2026-03-10", "UTC");

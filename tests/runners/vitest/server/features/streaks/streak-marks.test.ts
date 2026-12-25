@@ -3,22 +3,22 @@
 
 import { describe, expect, test } from "vitest";
 import { readExperience } from "#tests/runners/vitest/server/shared/experience-test-kit.ts";
+import {
+  addedAt,
+  type Morning,
+  NOW,
+} from "#tests/runners/vitest/server/shared/morning-test-kit.ts";
 import { signIn } from "#tests/runners/vitest/server/shared/session-test-kit.ts";
 import {
   checkOffAt,
   taskIdentity,
 } from "#tests/runners/vitest/server/shared/stored-check-off-test-kit.ts";
 import {
-  addedAt,
   checkOffDates,
   historyOf,
-  type Morning,
   morningTasks,
-  NOW,
   STREAKS_ADDED,
-  SUNDAY,
   streakAt,
-  THURSDAY,
   TOKYO,
   TOKYO_MIDNIGHT,
 } from "#tests/runners/vitest/server/shared/streak-test-kit.ts";
@@ -40,6 +40,9 @@ import { addDays, localDate } from "@/util/shared/local-date.ts";
 
 // Above what the database keeps for a task's number.
 const HUGE_NUMBER = 3_000_000_000;
+// Days after a week's Monday.
+const THURSDAY = 3;
+const SUNDAY = 6;
 
 // Marks Stretch, unless another task's number is given, as the grimoire's owner
 // at the instant now, NOW unless given.
@@ -115,7 +118,7 @@ describe("marking days in Home's streaks", () => {
   });
 
   test("marking the current square checks off the task through the ordinary write, with its Undo", async () => {
-    const { owner, grimoire, stretch, tasksPassage } = await morningTasks();
+    const { owner, grimoire, stretch, passageId } = await morningTasks();
     const { number } = taskIdentity(stretch);
     await signIn(owner);
     const now = new Date();
@@ -130,11 +133,11 @@ describe("marking days in Home's streaks", () => {
 
     expect(marked.historyRequest).toMatchObject({
       grimoireId: grimoire.id,
-      passageId: tasksPassage.id,
+      passageId,
       change: { kind: "undo" },
     });
     await expect(
-      readTasksNow(owner.id, grimoire.id, tasksPassage.id),
+      readTasksNow(owner.id, grimoire.id, passageId),
     ).resolves.toContainEqual(
       matching.objectContaining({ id: stretch.id, checkedOff: true }),
     );

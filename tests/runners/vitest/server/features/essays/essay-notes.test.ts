@@ -1,10 +1,6 @@
 import { describe, expect, test } from "vitest";
 import { testEssay } from "#tests/runners/vitest/server/shared/essay-test-kit.ts";
-import {
-  doesWriteExpireRead,
-  tagsExpiredBy,
-  tagsKeptBy,
-} from "#tests/runners/vitest/server/shared/read-cache-test-kit.ts";
+import { doesWriteExpireRead } from "#tests/runners/vitest/server/shared/read-cache-test-kit.ts";
 import { signIn } from "#tests/runners/vitest/server/shared/session-test-kit.ts";
 import { requireTestCondition } from "#tests/shared/condition-test-kit.ts";
 import { sharedGrimoire } from "#tests/shared/stored-members-test-kit.ts";
@@ -61,19 +57,22 @@ describe("essay notes", () => {
   test("members add, edit and delete notes that everyone in the grimoire sees", async () => {
     const { owner, member, grimoire } = await sharedGrimoire("History");
     const address = await testEssay(owner.id, grimoire.id, "Enclosure");
-    const kept = await tagsKeptBy(() => readEssayNotes(owner.id, address));
 
     await signIn(member);
-    const expired = await tagsExpiredBy(async () => {
-      await expect(
-        saveEssayNoteAction({
-          ...address,
-          text: "  Find the Allen figures\r\n",
-        }),
-      ).resolves.toStrictEqual({ kind: "saved" });
-    });
 
-    expect([...kept].some((tag) => expired.has(tag))).toBe(true);
+    await expect(
+      doesWriteExpireRead(
+        () => readEssayNotes(owner.id, address),
+        async () => {
+          await expect(
+            saveEssayNoteAction({
+              ...address,
+              text: "  Find the Allen figures\r\n",
+            }),
+          ).resolves.toStrictEqual({ kind: "saved" });
+        },
+      ),
+    ).resolves.toBe(true);
     await expect(
       saveEssayNoteAction({ ...address, text: "Ask about 1801" }),
     ).resolves.toStrictEqual({ kind: "saved" });

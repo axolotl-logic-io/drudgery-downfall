@@ -1,10 +1,7 @@
 import { describe, expect, test } from "vitest";
 import { testEssay } from "#tests/runners/vitest/server/shared/essay-test-kit.ts";
 import { formOf } from "#tests/runners/vitest/server/shared/form-test-kit.ts";
-import {
-  tagsExpiredBy,
-  tagsKeptBy,
-} from "#tests/runners/vitest/server/shared/read-cache-test-kit.ts";
+import { expiredReads } from "#tests/runners/vitest/server/shared/read-cache-test-kit.ts";
 import { signIn } from "#tests/runners/vitest/server/shared/session-test-kit.ts";
 import { sharedGrimoire } from "#tests/shared/stored-members-test-kit.ts";
 import { testData } from "#tests/shared/test-database/data-test-kit.ts";
@@ -29,10 +26,6 @@ describe("an essay's word goal, saved with the passage's settings", () => {
       type: "essay",
       name: "Night trains",
     };
-    const outlineTags = await tagsKeptBy(() =>
-      readEssayOutline(owner.id, address),
-    );
-    const toolsTags = await tagsKeptBy(() => readEssayTools(owner.id, address));
 
     await expect(readEssayTools(owner.id, address)).resolves.toMatchObject({
       wordGoal: null,
@@ -40,14 +33,18 @@ describe("an essay's word goal, saved with the passage's settings", () => {
     });
 
     await signIn(member);
-    const expired = await tagsExpiredBy(async () => {
-      await expect(
-        savePassageAction(formOf({ ...fields, wordGoal: "2e3" })),
-      ).resolves.toStrictEqual({ kind: "saved" });
-    });
 
-    expect([...outlineTags].some((tag) => expired.has(tag))).toBe(true);
-    expect([...toolsTags].some((tag) => expired.has(tag))).toBe(true);
+    await expect(
+      expiredReads(
+        async () => {
+          await expect(
+            savePassageAction(formOf({ ...fields, wordGoal: "2e3" })),
+          ).resolves.toStrictEqual({ kind: "saved" });
+        },
+        () => readEssayOutline(owner.id, address),
+        () => readEssayTools(owner.id, address),
+      ),
+    ).resolves.toStrictEqual([true, true]);
     await expect(readEssayOutline(owner.id, address)).resolves.toMatchObject({
       wordGoal: 2000,
     });

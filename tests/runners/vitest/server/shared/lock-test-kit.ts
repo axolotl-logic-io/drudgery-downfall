@@ -68,7 +68,9 @@ async function writeWhileHeld(
 }
 
 // Starts the writes while another transaction holds the lock, so each waits
-// for the one before it.
+// for the one before it. Two writes finish in their order, and so do more that
+// leave the locked row as it is. Once a write updates that row, PostgreSQL
+// doesn't promise the order of the ones after it.
 function inTurn(
   lock: (tx: Transaction) => Promise<unknown>,
   ...writes: readonly (() => Promise<unknown>)[]

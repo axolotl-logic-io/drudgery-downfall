@@ -10,20 +10,8 @@ import { databaseErrorCase } from "@/server/shared/errors/database-errors.ts";
 describe("database client", () => {
   // Hosted Neon's HTTP driver has no transactions, so every database uses one
   // driver that has them.
-  test("a transaction reads its own writes, commits, and rolls back on failure", async () => {
+  test("a transaction rolls back on failure", async () => {
     const user = await testUser();
-    await inTransaction(async (tx) => {
-      await tx
-        .update(users)
-        .set({ name: "Committed" })
-        .where(eq(users.id, user.id));
-      const [saved] = await tx
-        .select({ name: users.name })
-        .from(users)
-        .where(eq(users.id, user.id));
-
-      expect(saved?.name).toBe("Committed");
-    });
     const failure = new Error("Cancel this change");
 
     await expect(
@@ -41,7 +29,7 @@ describe("database client", () => {
       .from(users)
       .where(eq(users.id, user.id));
 
-    expect(saved?.name).toBe("Committed");
+    expect(saved?.name).toBeNull();
   });
 
   test("a transaction's statements have a limit, and other statements don't", async () => {

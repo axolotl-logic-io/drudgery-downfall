@@ -2,10 +2,13 @@
 
 import { eq } from "drizzle-orm";
 import {
-  check,
   type MissedMorning,
   missedMorning,
 } from "#tests/runners/vitest/server/shared/health-morning-test-kit.ts";
+import {
+  addedAt,
+  fromPassage,
+} from "#tests/runners/vitest/server/shared/morning-test-kit.ts";
 import {
   checkOffAt,
   taskIdentity,
@@ -26,7 +29,6 @@ import { readActivityNow } from "@/server/features/health/health-reads.ts";
 import { writePassageContents } from "@/server/features/passages/task-writes.ts";
 import { getDb } from "@/server/shared/db/client.ts";
 import { grimoireMembers } from "@/server/shared/db/tables/grimoire-members.ts";
-import { tasks } from "@/server/shared/db/tables/passages.ts";
 
 const OWNER_FIGHT_DAYS = 5;
 const MEMBER_FIGHT_DAYS = 30;
@@ -88,10 +90,7 @@ async function finishedFights(): Promise<FinishedFights> {
     .update(grimoireMembers)
     .set({ joinedAt: memberSince })
     .where(eq(grimoireMembers.userId, member.id));
-  await getDb()
-    .update(tasks)
-    .set({ createdAt: memberSince, recurringSince: memberSince })
-    .where(eq(tasks.grimoireId, grimoire.id));
+  await addedAt(grimoire, memberSince);
   await seedFight(member, GLUTTON.id, memberSince);
   const fight = await seedFight(
     owner,
@@ -109,7 +108,7 @@ async function finishedFights(): Promise<FinishedFights> {
       cadence: "daily" as const,
     })),
   );
-  const checked = await check(setup, floss, true);
+  const checked = await fromPassage(owner, setup, true, floss);
   requireTestCondition(checked.kind === "saved", "Floss was not checked off");
   const finished = { ...setup, member, fight, version: checked.version };
   const [owners, members] = await bothOutcomes(finished);
@@ -124,10 +123,10 @@ async function finishedFights(): Promise<FinishedFights> {
 }
 
 function changeTasks(
-  { owner, grimoire, tasksPassage }: MissedMorning,
+  { owner, grimoire, passageId }: MissedMorning,
   change: Parameters<typeof writePassageContents>[3],
 ): ReturnType<typeof writePassageContents> {
-  return writePassageContents(owner.id, grimoire.id, tasksPassage, change);
+  return writePassageContents(owner.id, grimoire.id, passageId, change);
 }
 
 export type { CheckOffs, FinishedFights };

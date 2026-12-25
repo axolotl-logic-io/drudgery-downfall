@@ -3,28 +3,24 @@ import {
   inTurn,
   lockGrimoire,
 } from "#tests/runners/vitest/server/shared/lock-test-kit.ts";
-import { requireTestCondition } from "#tests/shared/condition-test-kit.ts";
 import type { TaskChange, TaskId } from "@/domain/features/passages/task.ts";
 import { writePassageContents } from "@/server/features/passages/task-writes.ts";
 import { tasksOf } from "./relocation-test-kit.ts";
-import { taskChanges } from "./task-changes-test-kit.ts";
+import { savedChange, threeTasks } from "./task-changes-test-kit.ts";
 import { twoGrimoires } from "./two-grimoires-test-kit.ts";
 
 describe("placing a task", () => {
   test("puts it just before the other task", async () => {
-    const { change } = await taskChanges();
-    await change({ kind: "add", text: "Mix" });
-    await change({ kind: "add", text: "Proof" });
-    const added = await change({ kind: "add", text: "Bake" });
-    const [mix, proof, bake] = added.passage?.tasks ?? [];
-    requireTestCondition(
-      mix !== undefined && proof !== undefined && bake !== undefined,
-      "Missing tasks",
-    );
+    const kit = await threeTasks();
+    const { mix, proof, bake } = kit;
 
-    const placed = await change({ kind: "place", id: mix.id, before: bake.id });
+    const placed = await savedChange(kit, {
+      kind: "place",
+      id: mix.id,
+      before: bake.id,
+    });
 
-    expect(placed.passage?.tasks).toMatchObject([
+    expect(placed.tasks).toMatchObject([
       { id: proof.id },
       { id: mix.id },
       { id: bake.id },

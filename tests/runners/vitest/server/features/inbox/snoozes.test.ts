@@ -2,13 +2,15 @@
 import { describe, expect, test } from "vitest";
 import { readInbox } from "#tests/runners/vitest/server/shared/home-reads-test-kit.ts";
 import { lockGrimoire } from "#tests/runners/vitest/server/shared/lock-test-kit.ts";
+import {
+  type Morning,
+  NOW,
+} from "#tests/runners/vitest/server/shared/morning-test-kit.ts";
 import { doesWriteExpireRead } from "#tests/runners/vitest/server/shared/read-cache-test-kit.ts";
 import { signIn } from "#tests/runners/vitest/server/shared/session-test-kit.ts";
 import { taskIdentity } from "#tests/runners/vitest/server/shared/stored-check-off-test-kit.ts";
 import {
-  type Morning,
   morningTasks,
-  NOW,
   streakGrimoireOf,
   TOKYO,
   TOKYO_MIDNIGHT,
@@ -188,14 +190,14 @@ describe("snoozing a task", () => {
 describe("the Inbox's tasks", () => {
   test("are unfinished ones of Active grimoires, for everyone they are open to", async () => {
     const morning = await morningTasks();
-    const { owner, grimoire, tasksPassage, water } = morning;
+    const { owner, grimoire, passageId, water } = morning;
     const member = await testUser();
     await addMember(owner, grimoire.id, member);
 
     await expect(listed(member)).resolves.toStrictEqual([STRETCH, WATER]);
     await expect(listed(await testUser())).resolves.toStrictEqual([]);
 
-    await writePassageContents(owner.id, grimoire.id, tasksPassage.id, {
+    await writePassageContents(owner.id, grimoire.id, passageId, {
       kind: "check",
       id: water.id,
       checkedOff: true,

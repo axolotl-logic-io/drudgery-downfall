@@ -7,20 +7,21 @@ import {
   writeWhileHeld,
 } from "#tests/runners/vitest/server/shared/lock-test-kit.ts";
 import {
-  checkedByMember,
-  checkOffsIn,
   fromHome,
   fromPassage,
+} from "#tests/runners/vitest/server/shared/morning-test-kit.ts";
+import {
+  checkedByMember,
+  checkOffsIn,
   type SharedTask,
   sharedTask,
 } from "#tests/runners/vitest/server/shared/shared-task-test-kit.ts";
-import { taskIdentity } from "#tests/runners/vitest/server/shared/stored-check-off-test-kit.ts";
+import { daysFromNow } from "#tests/shared/test-database/days-from-now-test-kit.ts";
 import { readTasksNow } from "#tests/shared/test-database/page-reads-test-kit.ts";
 import { writePassageContents } from "@/server/features/passages/task-writes.ts";
-import { markTaskPeriod } from "@/server/features/streaks/streak-writes.ts";
 import type { Transaction } from "@/server/shared/db/client.ts";
 import { tasks } from "@/server/shared/db/tables/passages.ts";
-import { addDays } from "@/util/shared/local-date.ts";
+import { localDate } from "@/util/shared/local-date.ts";
 
 describe("a check-off by one member", () => {
   test.for([
@@ -40,30 +41,27 @@ describe("a check-off by one member", () => {
 
   test("of an earlier period in Home goes when another unchecks it", async () => {
     const shared = await sharedTask();
-    const { owner, member, grimoire, task, today } = shared;
-    const change = {
-      number: taskIdentity(task).number,
-      date: addDays(today, -1),
-    };
+    const { owner, member, grimoire } = shared;
+    const yesterday = { date: localDate(daysFromNow(-1), "UTC") };
 
-    await markTaskPeriod(owner.id, grimoire.id, { ...change, done: true });
+    await fromHome(owner, shared, true, yesterday);
 
     await expect(checkOffsIn(grimoire)).resolves.toStrictEqual([
       { by: owner.id, healed: member.id },
     ]);
 
-    await markTaskPeriod(member.id, grimoire.id, { ...change, done: false });
+    await fromHome(member, shared, false, yesterday);
 
     await expect(checkOffsIn(grimoire)).resolves.toStrictEqual([]);
   });
 
   test("heals no one else when the task does not repeat", async () => {
     const shared = await sharedTask();
-    const { member, grimoire, passageId, task } = shared;
+    const { member, grimoire, passageId, stretch } = shared;
     await writePassageContents(member.id, grimoire.id, passageId, {
       kind: "edit",
-      id: task.id,
-      text: task.text,
+      id: stretch.id,
+      text: stretch.text,
       cadence: null,
     });
 
@@ -81,7 +79,7 @@ describe("two check-offs of one task", () => {
     { done: false, by: "unchecked", version: 3, left: 0 },
   ])("leave it $by once", async ({ done, version, left }) => {
     const shared = await sharedTask();
-    const { owner, member, grimoire, passageId, task } = shared;
+    const { owner, member, grimoire, passageId, stretch } = shared;
     // A new task is already unchecked, so only the uncheck case saves this.
     await fromPassage(owner, shared, !done);
 
@@ -101,7 +99,7 @@ describe("two check-offs of one task", () => {
     await expect(checkOffsIn(grimoire)).resolves.toHaveLength(left);
     await expect(
       readTasksNow(owner.id, grimoire.id, passageId),
-    ).resolves.toMatchObject([{ id: task.id, checkedOff: done }]);
+    ).resolves.toMatchObject([{ id: stretch.id, checkedOff: done }]);
   });
 });
 
@@ -119,7 +117,7 @@ describe("a check-off that waits", () => {
     },
   ])("for $row holds nothing that comes after it", async ({ lock }) => {
     const shared = await sharedTask();
-    const { member, grimoire, task } = shared;
+    const { member, grimoire, stretch } = shared;
 
     await expect(
       writeWhileHeld(
@@ -130,7 +128,7 @@ describe("a check-off that waits", () => {
           await tx
             .select()
             .from(tasks)
-            .where(eq(tasks.id, task.id))
+            .where(eq(tasks.id, stretch.id))
             .for("update", { noWait: true });
         },
         () => fromPassage(member, shared, true),

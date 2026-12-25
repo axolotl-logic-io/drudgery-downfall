@@ -7,15 +7,19 @@ import {
   readExperience,
 } from "#tests/runners/vitest/server/shared/experience-test-kit.ts";
 import {
-  atFixedInstants,
-  check,
-  fightingAtFixedInstants,
+  fixedMorning,
+  gluttonMorning,
   HEALTH_SINCE,
+  healthFrom,
   healthFromTwoDaysAgo,
   markFloss,
   missedMorning,
-  NOW,
 } from "#tests/runners/vitest/server/shared/health-morning-test-kit.ts";
+import {
+  addedAt,
+  fromPassage,
+  NOW,
+} from "#tests/runners/vitest/server/shared/morning-test-kit.ts";
 import { doesWriteExpireRead } from "#tests/runners/vitest/server/shared/read-cache-test-kit.ts";
 import { checkOffAt } from "#tests/runners/vitest/server/shared/stored-check-off-test-kit.ts";
 import { requireTestCondition } from "#tests/shared/condition-test-kit.ts";
@@ -31,17 +35,14 @@ import { readActivityNow } from "@/server/features/health/health-reads.ts";
 import { writePassageContents } from "@/server/features/passages/task-writes.ts";
 import { getDb } from "@/server/shared/db/client.ts";
 import { grimoireMembers } from "@/server/shared/db/tables/grimoire-members.ts";
-import { tasks } from "@/server/shared/db/tables/passages.ts";
-import { users } from "@/server/shared/db/tables/users.ts";
 import { addDays } from "@/util/shared/local-date.ts";
 
 const CHECK_OFF_DAMAGE = 2;
 
 describe("a user's health", () => {
   test("on-time and late recurring check-offs hit during a fight", async () => {
-    const morningGrimoire = await missedMorning();
+    const morningGrimoire = await gluttonMorning();
     const { owner, grimoire, stretch } = morningGrimoire;
-    await fightingAtFixedInstants(morningGrimoire);
     await checkOffAt(
       owner,
       grimoire,
@@ -65,9 +66,8 @@ describe("a user's health", () => {
 
   // Issue #1296's first and second scenarios.
   test("a check-off for an earlier day earns, hits and takes back that day's damage, until it is unchecked", async () => {
-    const morningGrimoire = await missedMorning();
+    const morningGrimoire = await gluttonMorning();
     const { owner } = morningGrimoire;
-    await fightingAtFixedInstants(morningGrimoire);
     const today = "2026-03-10";
     const damaged = MAX_HEALTH - 2 * 2 * GLUTTON.missedRecurring;
     const { experience } = await readExperience(owner.id);
@@ -101,17 +101,13 @@ describe("a user's health", () => {
 
   // Issue #1296's third scenario.
   test("a late recurring check-off takes back the damage and heals everyone", async () => {
-    const morningGrimoire = await missedMorning();
+    const morningGrimoire = await gluttonMorning();
     const { owner, grimoire } = morningGrimoire;
-    await fightingAtFixedInstants(morningGrimoire);
     const member = await testUser();
     await addMember(owner, grimoire.id, member);
     // The member's health, like the owner's, began on the 8th, when they
     // had already joined, so both missed tasks damaged them too.
-    await getDb()
-      .update(users)
-      .set({ healthSince: HEALTH_SINCE })
-      .where(eq(users.id, member.id));
+    await healthFrom(member, HEALTH_SINCE);
     await getDb()
       .update(grimoireMembers)
       .set({ joinedAt: HEALTH_SINCE })
@@ -148,14 +144,10 @@ describe("a user's health", () => {
   });
 
   test("unchecking takes back healing outside a fight", async () => {
-    const setup = await missedMorning();
+    const setup = await fixedMorning();
     const { owner, grimoire } = setup;
-    await atFixedInstants(setup);
     const startedAt = new Date("2026-01-01T00:00:00Z");
-    await getDb()
-      .update(tasks)
-      .set({ createdAt: startedAt, recurringSince: startedAt })
-      .where(eq(tasks.grimoireId, grimoire.id));
+    await addedAt(grimoire, startedAt);
     await seedFight(owner, GLUTTON.id, startedAt);
 
     await markFloss(setup, "2026-03-09", true);
@@ -171,7 +163,7 @@ describe("a user's health", () => {
 
   test("a recurring check-off expires both health reads and Undo restores the original healing", async () => {
     const morningGrimoire = await missedMorning();
-    const { owner, grimoire, stretch, tasksPassage } = morningGrimoire;
+    const { owner, grimoire, passageId } = morningGrimoire;
     const member = await testUser();
     await addMember(owner, grimoire.id, member);
     await healthFromTwoDaysAgo(member);
@@ -183,7 +175,7 @@ describe("a user's health", () => {
     await expect(
       doesWriteExpireRead(
         () => readActivityNow(owner.id),
-        () => check(morningGrimoire, stretch, true, member),
+        () => fromPassage(member, morningGrimoire, true),
       ),
     ).resolves.toBe(true);
     expect((await readActivityNow(owner.id)).health).toBe(wounded + HEALING);
@@ -195,7 +187,7 @@ describe("a user's health", () => {
       doesWriteExpireRead(
         () => readActivityNow(member.id),
         async () => {
-          const unchecked = await check(morningGrimoire, stretch, false);
+          const unchecked = await fromPassage(owner, morningGrimoire, false);
           requireTestCondition(
             unchecked.kind === "saved",
             "The task was unchecked",
@@ -215,7 +207,7 @@ describe("a user's health", () => {
 
     expect(
       (
-        await writePassageContents(owner.id, grimoire.id, tasksPassage, {
+        await writePassageContents(owner.id, grimoire.id, passageId, {
           kind: "undo",
           version,
         })
@@ -227,9 +219,7 @@ describe("a user's health", () => {
   });
 
   test("a deleted grimoire does no damage", async () => {
-    const setup = await missedMorning();
-    const { owner, grimoire } = setup;
-    await fightingAtFixedInstants(setup);
+    const { owner, grimoire } = await gluttonMorning();
 
     expect((await readActivity(owner.id, NOW)).health).toBe(
       MAX_HEALTH - 2 * 2 * GLUTTON.missedRecurring,

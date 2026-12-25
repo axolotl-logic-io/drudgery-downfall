@@ -6,16 +6,13 @@ import {
   lockGrimoire,
   writeOnceRemoved,
 } from "#tests/runners/vitest/server/shared/lock-test-kit.ts";
-import { tagsExpiredBy } from "#tests/runners/vitest/server/shared/read-cache-test-kit.ts";
+import { expiredReads } from "#tests/runners/vitest/server/shared/read-cache-test-kit.ts";
 import { statementsOf } from "#tests/runners/vitest/server/shared/statement-test-kit.ts";
 import { samplePassageId } from "#tests/runners/vitest/shared/id-test-kit.ts";
 import { requireTestCondition } from "#tests/shared/condition-test-kit.ts";
 import { addMember } from "#tests/shared/stored-members-test-kit.ts";
 import { testData } from "#tests/shared/test-database/data-test-kit.ts";
-import {
-  readPassageSummaries,
-  readPassages,
-} from "#tests/shared/test-database/page-reads-test-kit.ts";
+import { readPassages } from "#tests/shared/test-database/page-reads-test-kit.ts";
 import { testUser } from "#tests/shared/test-database/user-test-kit.ts";
 import type { User } from "@/domain/features/accounts/user.ts";
 import type { PassageId } from "@/domain/features/passages/passage.ts";
@@ -25,6 +22,7 @@ import {
   placePinnedPassage,
 } from "@/server/features/passages/passage-pin-writes.ts";
 import { savePassage } from "@/server/features/passages/passage-writes.ts";
+import { readPins } from "./passage-pins-test-kit.ts";
 
 const MANY_PASSAGES = 8;
 
@@ -32,8 +30,7 @@ async function pinnedIds(
   user: User,
   grimoireId: GrimoireId,
 ): Promise<PassageId[]> {
-  const folio = await readPassageSummaries(user.id, grimoireId);
-  return folio?.pins.map(({ id }) => id) ?? [];
+  return (await readPins(user, grimoireId)).map(({ id }) => id);
 }
 
 interface PinnedPassages {
@@ -71,46 +68,50 @@ async function pinnedPassages(count: number): Promise<PinnedPassages> {
 
 describe("a passage pin change", () => {
   test("for a passage that is gone expires the user's own reads", async () => {
-    const owner = await testUser();
+    const [owner, member] = [await testUser(), await testUser()];
     const { id: grimoireId } = await testData(owner).grimoire();
+    await addMember(owner, grimoireId, member);
 
     await expect(
-      tagsExpiredBy(async () => {
-        await expect(
-          pinPassage(owner.id, grimoireId, samplePassageId(), true),
-        ).resolves.toBe("missing");
-      }),
-    ).resolves.toStrictEqual(
-      new Set([`account:${owner.id}`, "wide-grimoire-reads"]),
-    );
+      expiredReads(
+        async () => {
+          await expect(
+            pinPassage(owner.id, grimoireId, samplePassageId(), true),
+          ).resolves.toBe("missing");
+        },
+        () => readPins(owner, grimoireId),
+        () => readPins(member, grimoireId),
+      ),
+    ).resolves.toStrictEqual([true, false]);
   });
 
-  test.for([0, MANY_PASSAGES])(
-    "locks, then writes once, with %d more passages",
-    async (count) => {
+  test("takes as many statements in a large grimoire as in a small one", async () => {
+    // How many statements a move, an unpin and a pin take.
+    async function statementCounts(count: number): Promise<number[]> {
       const { owner, grimoireId, first, last } = await pinnedPassages(count);
-
-      await expect(
-        statementsOf(() =>
-          placePinnedPassage(owner.id, grimoireId, {
-            passageId: last,
-            target: first,
-          }),
-        ),
-      ).resolves.toHaveLength(2);
-      await expect(
-        statementsOf(() => pinPassage(owner.id, grimoireId, first, false)),
-      ).resolves.toHaveLength(2);
-      await expect(
-        statementsOf(() => pinPassage(owner.id, grimoireId, first, true)),
-      ).resolves.toHaveLength(2);
-
+      const move = await statementsOf(() =>
+        placePinnedPassage(owner.id, grimoireId, {
+          passageId: last,
+          target: first,
+        }),
+      );
+      const unpin = await statementsOf(() =>
+        pinPassage(owner.id, grimoireId, first, false),
+      );
+      const pin = await statementsOf(() =>
+        pinPassage(owner.id, grimoireId, first, true),
+      );
       const pinned = await pinnedIds(owner, grimoireId);
 
       expect(pinned).toHaveLength(count + 2);
       expect([pinned[0], pinned.at(-1)]).toStrictEqual([last, first]);
-    },
-  );
+      return [move.length, unpin.length, pin.length];
+    }
+
+    const small = await statementCounts(0);
+
+    await expect(statementCounts(MANY_PASSAGES)).resolves.toStrictEqual(small);
+  });
 
   test("a move that waits for an unpin doesn't use the pin it removed", async () => {
     const { owner, grimoireId, first, last } = await pinnedPassages(1);

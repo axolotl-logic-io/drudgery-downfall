@@ -1,10 +1,7 @@
 import { eq } from "drizzle-orm";
 import { describe, expect, test } from "vitest";
 import { readActivity } from "#tests/runners/vitest/server/shared/experience-test-kit.ts";
-import {
-  tagsExpiredBy,
-  tagsKeptBy,
-} from "#tests/runners/vitest/server/shared/read-cache-test-kit.ts";
+import { expiredReads } from "#tests/runners/vitest/server/shared/read-cache-test-kit.ts";
 import { checkOffAt } from "#tests/runners/vitest/server/shared/stored-check-off-test-kit.ts";
 import { historyOf } from "#tests/runners/vitest/server/shared/streak-test-kit.ts";
 import { requireTestCondition } from "#tests/shared/condition-test-kit.ts";
@@ -99,25 +96,22 @@ describe("moving a task to another grimoire", () => {
       readTasksNow(newMember.id, destination.id, incoming.id),
     ).resolves.toStrictEqual([]);
 
-    const originReads = await tagsKeptBy(() =>
-      readTasksNow(oldMember.id, origin.id, tasks.id),
-    );
-    const destinationReads = await tagsKeptBy(() =>
-      readTasksNow(newMember.id, destination.id, incoming.id),
-    );
-    const expired = await tagsExpiredBy(async () => {
-      await expect(
-        writePassageContents(mover.id, origin.id, tasks.id, {
-          kind: "move",
-          id: task.id,
-          destination: incoming.id,
-          destinationGrimoire: destination.id,
-        }),
-      ).resolves.toMatchObject({ kind: "saved" });
-    });
-
-    expect([...originReads].some((tag) => expired.has(tag))).toBe(true);
-    expect([...destinationReads].some((tag) => expired.has(tag))).toBe(true);
+    await expect(
+      expiredReads(
+        async () => {
+          await expect(
+            writePassageContents(mover.id, origin.id, tasks.id, {
+              kind: "move",
+              id: task.id,
+              destination: incoming.id,
+              destinationGrimoire: destination.id,
+            }),
+          ).resolves.toMatchObject({ kind: "saved" });
+        },
+        () => readTasksNow(oldMember.id, origin.id, tasks.id),
+        () => readTasksNow(newMember.id, destination.id, incoming.id),
+      ),
+    ).resolves.toStrictEqual([true, true]);
     await expect(
       readTasksNow(oldMember.id, origin.id, tasks.id),
     ).resolves.toMatchObject([{ id: following.id }]);

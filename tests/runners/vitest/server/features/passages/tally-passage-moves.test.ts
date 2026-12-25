@@ -97,11 +97,8 @@ describe("a tally passage that moves to another grimoire", () => {
       { value: { passage: { id: passage.id } } },
     ]);
 
-    await expect(
-      getDb()
-        .select({ grimoireId: tallyDays.grimoireId })
-        .from(tallyDays)
-        .where(eq(tallyDays.taskId, tally)),
-    ).resolves.toStrictEqual([{ grimoireId: destination.id }]);
+    await expect(tallyGrimoires(tally)).resolves.toStrictEqual([
+      destination.id,
+    ]);
   });
 });

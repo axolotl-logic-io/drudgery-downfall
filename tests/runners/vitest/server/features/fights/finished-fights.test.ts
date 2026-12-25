@@ -8,11 +8,13 @@ import {
   testEssay,
 } from "#tests/runners/vitest/server/shared/essay-test-kit.ts";
 import {
-  check,
   type MissedMorning,
   missedMorning,
 } from "#tests/runners/vitest/server/shared/health-morning-test-kit.ts";
-import { taskIdentity } from "#tests/runners/vitest/server/shared/stored-check-off-test-kit.ts";
+import {
+  fromHome,
+  fromPassage,
+} from "#tests/runners/vitest/server/shared/morning-test-kit.ts";
 import { GNOME, TROGLODYTE } from "#tests/shared/fight-view-test-kit.ts";
 import { addMember } from "#tests/shared/stored-members-test-kit.ts";
 import { testData } from "#tests/shared/test-database/data-test-kit.ts";
@@ -26,7 +28,6 @@ import { changeFight } from "@/server/features/fights/fight-writes.ts";
 import { changeGrimoireStatus } from "@/server/features/grimoires/grimoire-writes.ts";
 import { removeFromGrimoire } from "@/server/features/grimoires/membership-writes.ts";
 import { readActivityNow } from "@/server/features/health/health-reads.ts";
-import { markTaskPeriod } from "@/server/features/streaks/streak-writes.ts";
 import { getDb } from "@/server/shared/db/client.ts";
 import { fightRecords } from "@/server/shared/db/tables/fights.ts";
 import { localDate } from "@/util/shared/local-date.ts";
@@ -41,13 +42,12 @@ import {
 } from "./finished-fights-test-kit.ts";
 
 function markYesterday(
-  { owner, grimoire, floss }: MissedMorning,
+  setup: MissedMorning,
   isDone: boolean,
-): ReturnType<typeof markTaskPeriod> {
-  return markTaskPeriod(owner.id, grimoire.id, {
-    number: taskIdentity(floss).number,
+): ReturnType<typeof fromHome> {
+  return fromHome(setup.owner, setup, isDone, {
+    task: setup.floss,
     date: localDate(daysFromNow(-1), "UTC"),
-    done: isDone,
   });
 }
 
@@ -73,7 +73,8 @@ interface PastChange {
 const PAST_CHANGES: readonly PastChange[] = [
   {
     change: "the uncheck of the task that ended it",
-    write: (setup: FinishedFights) => check(setup, setup.floss, false),
+    write: (setup: FinishedFights) =>
+      fromPassage(setup.owner, setup, false, setup.floss),
     owners: { earned: -1 },
     members: { healed: -1 },
   },
@@ -194,14 +195,14 @@ describe("a finished fight", () => {
   test("stays as it was while the next fight follows an uncheck", async () => {
     const setup = await finishedFights();
     const { owner, floss } = setup;
-    await check(setup, floss, false);
+    await fromPassage(owner, setup, false, floss);
     await changeFight(owner.id, { kind: "start", monster: GNOME.id });
-    await check(setup, floss, true);
+    await fromPassage(owner, setup, true, floss);
     const hit = await readActivityNow(owner.id);
 
     expect(hit.fight?.hitPointsLeft).toBe(GNOME.hitPoints - 2);
 
-    await check(setup, floss, false);
+    await fromPassage(owner, setup, false, floss);
     const missed = await readActivityNow(owner.id);
 
     expect(missed.fight?.hitPointsLeft).toBe(GNOME.hitPoints);

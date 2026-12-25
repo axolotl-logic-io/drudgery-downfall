@@ -3,9 +3,11 @@ import { eq } from "drizzle-orm";
 import { describe, expect, test } from "vitest";
 import { writeOnceRemoved } from "#tests/runners/vitest/server/shared/lock-test-kit.ts";
 import {
-  changeAsMember,
   fromHome,
   fromPassage,
+} from "#tests/runners/vitest/server/shared/morning-test-kit.ts";
+import {
+  changeAsMember,
   type SharedTask,
   sharedTask,
 } from "#tests/runners/vitest/server/shared/shared-task-test-kit.ts";
@@ -67,7 +69,7 @@ describe("a write that waits for the grimoire", () => {
       start: (shared: SharedTask) =>
         changeAsMember(shared, {
           kind: "edit",
-          id: shared.task.id,
+          id: shared.stretch.id,
           text: "Run",
         }),
       answer: { kind: "missing" },
@@ -77,7 +79,7 @@ describe("a write that waits for the grimoire", () => {
       start: (shared: SharedTask) =>
         changeAsMember(shared, {
           kind: "split",
-          id: shared.task.id,
+          id: shared.stretch.id,
           texts: ["Run"],
         }),
       answer: { kind: "missing" },
@@ -85,13 +87,13 @@ describe("a write that waits for the grimoire", () => {
     {
       write: "a removal",
       start: (shared: SharedTask) =>
-        changeAsMember(shared, { kind: "remove", id: shared.task.id }),
+        changeAsMember(shared, { kind: "remove", id: shared.stretch.id }),
       answer: { kind: "missing" },
     },
     {
       write: "a new place",
       start: (shared: SharedTask) =>
-        changeAsMember(shared, { kind: "place", id: shared.task.id }),
+        changeAsMember(shared, { kind: "place", id: shared.stretch.id }),
       answer: { kind: "missing" },
     },
     {
@@ -148,7 +150,7 @@ describe("a write that waits for the grimoire", () => {
         const own = await startingPassages(shared.member.id, id);
         return await changeAsMember(shared, {
           kind: "move",
-          id: shared.task.id,
+          id: shared.stretch.id,
           destination: own.tasks.id,
           destinationGrimoire: id,
         });

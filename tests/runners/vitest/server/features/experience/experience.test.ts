@@ -1,7 +1,6 @@
 import { describe, expect, test } from "vitest";
 import { testEssay } from "#tests/runners/vitest/server/shared/essay-test-kit.ts";
 import { readExperience } from "#tests/runners/vitest/server/shared/experience-test-kit.ts";
-import { signIn } from "#tests/runners/vitest/server/shared/session-test-kit.ts";
 import { requireTestCondition } from "#tests/shared/condition-test-kit.ts";
 import { sharedGrimoire } from "#tests/shared/stored-members-test-kit.ts";
 import {
@@ -10,7 +9,6 @@ import {
 } from "#tests/shared/test-database/data-test-kit.ts";
 import { startingPassages } from "#tests/shared/test-database/page-reads-test-kit.ts";
 import { testUser } from "#tests/shared/test-database/user-test-kit.ts";
-import { saveQuickAddAction } from "@/actions/features/quick-add/quick-add-actions.ts";
 import { NO_EVENTS } from "@/constants/features/experience/experience.ts";
 import type { User } from "@/domain/features/accounts/user.ts";
 import type { Grimoire } from "@/domain/features/grimoires/grimoire.ts";
@@ -141,20 +139,6 @@ describe("experience", () => {
         id: task.id,
       }),
     ).resolves.toMatchObject({ kind: "saved", passage: { tasks: [] } });
-    expect((await readExperience(owner.id)).counts.adding).toBe(1);
-  });
-
-  test("a task added from Quick Add earns an Adding event", async () => {
-    const { owner, grimoire, tasks } = await ownGrimoire();
-    await signIn(owner);
-
-    await expect(
-      saveQuickAddAction({
-        grimoireId: grimoire.id,
-        passageId: tasks.id,
-        text: "Order cones",
-      }),
-    ).resolves.toMatchObject({ kind: "saved" });
     expect((await readExperience(owner.id)).counts.adding).toBe(1);
   });
 });

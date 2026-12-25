@@ -6,21 +6,18 @@ import {
   savedPassage,
   testData,
 } from "#tests/shared/test-database/data-test-kit.ts";
-import {
-  readPassageSummaries,
-  startingPassages,
-} from "#tests/shared/test-database/page-reads-test-kit.ts";
+import { startingPassages } from "#tests/shared/test-database/page-reads-test-kit.ts";
 import { testUser } from "#tests/shared/test-database/user-test-kit.ts";
 import { changePassagePinAction } from "@/actions/features/passages/passage-pin-actions.ts";
 import type { User } from "@/domain/features/accounts/user.ts";
 import type { Grimoire } from "@/domain/features/grimoires/grimoire.ts";
 import type { Passage } from "@/domain/features/passages/passage.ts";
-import type { PassagePin } from "@/domain/features/passages/passage-pin-layout.ts";
 import {
   pinPassage,
   placePinnedPassage,
 } from "@/server/features/passages/passage-pin-writes.ts";
 import { pinRows } from "@/util/features/passages/passage-pin-layout.ts";
+import { readPins } from "./passage-pins-test-kit.ts";
 
 // A new grimoire of the owner's, its Tasks and Ideas, and two passages made
 // after them, Quotes and Counts.
@@ -44,21 +41,13 @@ async function grimoireOfFour(owner: User): Promise<{
   return { grimoire, ...starting, quotes, counts };
 }
 
-// The grimoire's pins, as its Overview reads them for user.
-async function readPins(
-  user: User,
-  grimoire: Grimoire,
-): Promise<readonly PassagePin[]> {
-  return (await readPassageSummaries(user.id, grimoire.id))?.pins ?? [];
-}
-
 // The names of the grimoire's pinned passages, in their pinned order.
 async function pinnedNames(
   user: User,
   grimoire: Grimoire,
   passages: readonly Passage[],
 ): Promise<string[]> {
-  const pins = await readPins(user, grimoire);
+  const pins = await readPins(user, grimoire.id);
   return pins.map(
     ({ id }) =>
       passages.find((passage) => passage.id === id)?.name ?? "unknown",
@@ -159,7 +148,7 @@ describe("a grimoire's pinned passages", () => {
 
     await expect(
       doesWriteExpireRead(
-        () => readPins(owner, grimoire),
+        () => readPins(owner, grimoire.id),
         () =>
           placePinnedPassage(member.id, grimoire.id, {
             passageId: quotes.id,
@@ -168,14 +157,14 @@ describe("a grimoire's pinned passages", () => {
           }),
       ),
     ).resolves.toBe(true);
-    expect(pinRows(await readPins(owner, grimoire))).toStrictEqual([
+    expect(pinRows(await readPins(owner, grimoire.id))).toStrictEqual([
       [tasks.id],
       [ideas.id, quotes.id],
     ]);
 
     await pinPassage(member.id, grimoire.id, ideas.id, false);
 
-    expect(pinRows(await readPins(owner, grimoire))).toStrictEqual([
+    expect(pinRows(await readPins(owner, grimoire.id))).toStrictEqual([
       [tasks.id],
       [quotes.id],
     ]);
@@ -215,7 +204,7 @@ describe("a grimoire's pinned passages", () => {
 
     await expect(
       doesWriteExpireRead(
-        () => readPins(owner, grimoire),
+        () => readPins(owner, grimoire.id),
         () => pinPassage(member.id, grimoire.id, ideas.id, true),
       ),
     ).resolves.toBe(true);
@@ -224,7 +213,7 @@ describe("a grimoire's pinned passages", () => {
     ).resolves.toStrictEqual([tasks.name, ideas.name]);
     await expect(
       doesWriteExpireRead(
-        () => readPins(member, grimoire),
+        () => readPins(member, grimoire.id),
         () =>
           placePinnedPassage(owner.id, grimoire.id, {
             passageId: ideas.id,
@@ -242,7 +231,7 @@ describe("a grimoire's pinned passages", () => {
     const foreign = await otherData.grimoire();
     const { tasks, ideas } = await startingPassages(other.id, foreign.id);
 
-    await expect(readPins(her, foreign)).resolves.toStrictEqual([]);
+    await expect(readPins(her, foreign.id)).resolves.toStrictEqual([]);
     await expect(
       changePassagePinAction({
         grimoireId: foreign.id,
@@ -255,7 +244,7 @@ describe("a grimoire's pinned passages", () => {
         change: { kind: "move", id: tasks.id },
       }),
     ).resolves.toStrictEqual({ kind: "problem" });
-    await expect(readPins(other, foreign)).resolves.toStrictEqual([
+    await expect(readPins(other, foreign.id)).resolves.toStrictEqual([
       { id: tasks.id, row: null },
     ]);
   });

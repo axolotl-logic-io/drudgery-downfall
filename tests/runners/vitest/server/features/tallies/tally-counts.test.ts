@@ -5,7 +5,7 @@ import {
   inTurn,
   lockGrimoire,
 } from "#tests/runners/vitest/server/shared/lock-test-kit.ts";
-import { tagsExpiredBy } from "#tests/runners/vitest/server/shared/read-cache-test-kit.ts";
+import { expiredReads } from "#tests/runners/vitest/server/shared/read-cache-test-kit.ts";
 import { requireTestCondition } from "#tests/shared/condition-test-kit.ts";
 import {
   addInvitee,
@@ -165,35 +165,38 @@ describe("tally passages", () => {
 
   test("a refused change expires the user's own reads when the page is out of date, and none when the total is too large", async () => {
     const { owner, grimoire, passage, words } = await writing();
-    const own = new Set([`account:${owner.id}`, "wide-grimoire-reads"]);
+    const member = await testUser();
+    await addMember(owner, grimoire.id, member);
     const today =
       (await readGrimoireTallies(owner.id, grimoire.id))?.today ?? "";
+    const set = { kind: "set", id: words.id, date: today, total: "1" } as const;
+    // Whether the change expires the owner's read, and the member's.
     function expiredBy(
-      date: string,
-      amount = "1",
-    ): ReturnType<typeof tagsExpiredBy> {
-      return tagsExpiredBy(() =>
-        writeTallyDay(owner.id, grimoire.id, {
-          kind: "set",
-          id: words.id,
-          date,
-          total: amount,
-        }),
+      change: Parameters<typeof writeTallyDay>[2],
+    ): Promise<boolean[]> {
+      return expiredReads(
+        () => writeTallyDay(owner.id, grimoire.id, change),
+        () => readGrimoireTallies(owner.id, grimoire.id),
+        () => readGrimoireTallies(member.id, grimoire.id),
       );
     }
 
-    await expect(expiredBy(addDays(today, 1))).resolves.toStrictEqual(own);
-    expect((await expiredBy(today, "999999999999")).size).toBeGreaterThan(0);
     await expect(
-      tagsExpiredBy(() => increment(owner.id, grimoire.id, words.id, "1")),
-    ).resolves.toStrictEqual(new Set());
+      expiredBy({ ...set, date: addDays(today, 1) }),
+    ).resolves.toStrictEqual([true, false]);
+    await expect(
+      expiredBy({ ...set, total: "999999999999" }),
+    ).resolves.toStrictEqual([true, true]);
+    await expect(
+      expiredBy({ kind: "increment", id: words.id, amount: "1" }),
+    ).resolves.toStrictEqual([false, false]);
 
     await writePassageContents(owner.id, grimoire.id, passage.id, {
       kind: "remove",
       id: words.id,
     });
 
-    await expect(expiredBy(today)).resolves.toStrictEqual(own);
+    await expect(expiredBy(set)).resolves.toStrictEqual([true, false]);
   });
 
   test("the overall total counts days no longer shown, and each tally keeps its own totals", async () => {

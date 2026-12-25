@@ -1,11 +1,7 @@
 import { describe, expect, test } from "vitest";
 import { requireTestCondition } from "#tests/shared/condition-test-kit.ts";
 import { readTasksNow } from "#tests/shared/test-database/page-reads-test-kit.ts";
-import {
-  savedChange,
-  taskChanges,
-  threeTasks,
-} from "./task-changes-test-kit.ts";
+import { savedChange, threeTasks } from "./task-changes-test-kit.ts";
 
 describe("undoing a removal", () => {
   test("puts the task back in its place with all it had", async () => {
@@ -75,40 +71,29 @@ describe("undoing a removal", () => {
   });
 
   test("keeps the changes made since", async () => {
-    const { owner, grimoire, passageId, change } = await taskChanges();
-    await change({ kind: "add", text: "Mix" });
-    await change({ kind: "add", text: "Proof" });
-    await change({ kind: "add", text: "Bake" });
-    const [mix, proof, bake] = await readTasksNow(
-      owner.id,
-      grimoire.id,
-      passageId,
-    );
-    requireTestCondition(
-      mix !== undefined && proof !== undefined && bake !== undefined,
-      "Missing tasks",
-    );
-
-    const removed = (await change({ kind: "remove", id: proof.id })).passage
-      ?.version;
-    const edited = (await change({ kind: "edit", id: mix.id, text: "Knead" }))
-      .passage?.version;
-    requireTestCondition(
-      removed !== undefined && edited !== undefined,
-      "Missing change version",
-    );
-    await change({ kind: "remove", id: bake.id });
-    await change({ kind: "remove", id: mix.id });
+    const kit = await threeTasks();
+    const { mix, proof, bake } = kit;
+    const removed = await savedChange(kit, { kind: "remove", id: proof.id });
+    const edited = await savedChange(kit, {
+      kind: "edit",
+      id: mix.id,
+      text: "Knead",
+    });
+    await savedChange(kit, { kind: "remove", id: bake.id });
+    await savedChange(kit, { kind: "remove", id: mix.id });
 
     // Proof's old neighbour, Bake, is gone, so Proof goes back at the end.
-    const restored = await change({ kind: "undo", version: removed });
+    const restored = await savedChange(kit, {
+      kind: "undo",
+      version: removed.version,
+    });
 
-    expect(restored.passage?.tasks).toMatchObject([
+    expect(restored.tasks).toMatchObject([
       { id: proof.id, text: "Proof", taskNumber: proof.taskNumber },
     ]);
     // Mix was removed after its edit, so undoing the edit leaves it removed.
-    expect((await change({ kind: "undo", version: edited })).kind).toBe(
-      "unchanged",
-    );
+    await expect(
+      kit.change({ kind: "undo", version: edited.version }),
+    ).resolves.toStrictEqual({ kind: "unchanged" });
   });
 });

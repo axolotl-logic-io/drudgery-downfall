@@ -59,14 +59,14 @@ describe("undoing a check-off's change", () => {
 
   test("keeps the text edited since, and takes back its author's experience", async () => {
     const shared = await sharedTask();
-    const { owner, member, grimoire, passageId, task } = shared;
+    const { owner, member, grimoire, passageId, stretch } = shared;
     async function checkOffCount({ id }: User): Promise<number> {
       return (await readExperience(id)).counts["checking-off"];
     }
     const checked = await checkedByMember(shared, true);
     await writePassageContents(owner.id, grimoire.id, passageId, {
       kind: "edit",
-      id: task.id,
+      id: stretch.id,
       text: "Stretch slowly",
     });
 
@@ -75,7 +75,7 @@ describe("undoing a check-off's change", () => {
     await expect(
       readTasksNow(owner.id, grimoire.id, passageId),
     ).resolves.toMatchObject([
-      { id: task.id, text: "Stretch slowly", checkedOff: false },
+      { id: stretch.id, text: "Stretch slowly", checkedOff: false },
     ]);
     await expect(checkOffCount(member)).resolves.toBe(0);
   });
@@ -149,7 +149,7 @@ describe("undoing a check-off's change", () => {
     await getDb()
       .update(taskRows)
       .set({ checkedOffOn: "2020-01-01" })
-      .where(eq(taskRows.id, shared.task.id));
+      .where(eq(taskRows.id, shared.stretch.id));
 
     await expect(
       writePassageContents(
