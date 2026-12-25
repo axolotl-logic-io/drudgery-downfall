@@ -11,7 +11,6 @@ import type { Task, TaskId } from "@/domain/features/passages/task.ts";
 import type {
   Tally,
   TallyChange,
-  TallyChanges,
   TallyGrimoire,
 } from "@/domain/features/tallies/tally.ts";
 import type { ActionResult } from "@/domain/shared/action-result.ts";
@@ -20,6 +19,13 @@ import {
   useGrimoireAction,
   useGrimoireActionNotification,
 } from "@/hooks/features/grimoires/use-grimoire-action.ts";
+
+// Changes to a tally, as its passage runs them. Each shows at once, and refused
+// runs when the server refuses it.
+interface TallyChanges {
+  readonly increment: (amount: string, refused?: () => void) => void;
+  readonly setToday: (total: string, refused?: () => void) => void;
+}
 
 // A tally passage's counter card for a task, with its grimoire's today and the
 // changes it runs.
@@ -72,7 +78,7 @@ function useTallyCards(
       return undefined;
     }
     const { today } = shown;
-    function run(change: TallyChange, refused: () => void): void {
+    function run(change: TallyChange, refused?: () => void): void {
       report({});
       const request = { id: task.id, change };
       start(request, {
@@ -89,10 +95,10 @@ function useTallyCards(
       today,
       busy: busy || isPassageBusy,
       changes: {
-        increment: (amount: string, refused: () => void): void => {
+        increment: (amount: string, refused?: () => void): void => {
           run({ kind: "increment", amount }, refused);
         },
-        setToday: (total: string, refused: () => void): void => {
+        setToday: (total: string, refused?: () => void): void => {
           run({ kind: "set", date: today, total }, refused);
         },
       },
@@ -100,5 +106,5 @@ function useTallyCards(
   };
 }
 
-export type { TallyOf };
+export type { TallyChanges, TallyOf };
 export { useTallyCards };

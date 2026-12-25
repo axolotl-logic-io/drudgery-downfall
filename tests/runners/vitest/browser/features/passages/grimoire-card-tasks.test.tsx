@@ -10,8 +10,7 @@ import {
 import { savedWithHistory } from "#tests/runners/vitest/shared/saved-passage-change-test-kit.ts";
 import { named } from "#tests/shared/stable/named.ts";
 import { changeTaskAction } from "@/actions/features/passages/task-actions.ts";
-import { EditablePassage } from "@/components/features/passages/editable-passage.tsx";
-import { NO_MOVE_GRIMOIRES } from "@/constants/features/grimoires/grimoires.ts";
+import { GrimoireCardTasks } from "@/components/features/passages/grimoire-card-tasks.tsx";
 import { GRIMOIRES_PAGE_COPY } from "@/copy/features/grimoires/grimoires-page.ts";
 import type { Passage } from "@/domain/features/passages/passage.ts";
 import type { Task } from "@/domain/features/passages/task.ts";
@@ -56,13 +55,11 @@ const CONTENTS: readonly Task[] = [
 
 async function renderCard(): Promise<void> {
   await render(
-    <EditablePassage
-      view="grimoires"
+    <GrimoireCardTasks
       label={GRIMOIRES_PAGE_COPY.passageIn(TASKS.name, GRIMOIRE_NAME)}
       grimoireId={GRIMOIRE_ID}
       passage={TASKS}
       contents={CONTENTS}
-      moveGrimoires={NO_MOVE_GRIMOIRES}
     />,
   );
 }

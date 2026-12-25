@@ -1,19 +1,24 @@
-import { useCallback, useState } from "react";
+import { useState } from "react";
 
-// Sends the save of a form that writes its own draft. Resolves to whether it
-// saved. The form sends nothing while saving is true, so a second press can't
-// repeat the first.
-type SendOne = (save: () => Promise<boolean>) => Promise<boolean>;
+type Save = () => Promise<boolean>;
 
-function useOneSave(): { readonly saving: boolean; readonly sendOne: SendOne } {
+// Sends the save of a form that writes its own draft. sendOne resolves to
+// whether it saved. The form sends nothing while saving is true, so a second
+// press can't repeat the first.
+function useOneSave(): {
+  readonly saving: boolean;
+  readonly sendOne: (save: Save) => Promise<boolean>;
+} {
   const [saving, setSaving] = useState<boolean>(false);
-  const sendOne = useCallback<SendOne>(async (save) => {
-    setSaving(true);
-    return await save().finally(() => {
-      setSaving(false);
-    });
-  }, []);
-  return { saving, sendOne };
+  return {
+    saving,
+    sendOne: (save: Save): Promise<boolean> => {
+      setSaving(true);
+      return save().finally(() => {
+        setSaving(false);
+      });
+    },
+  };
 }
 
 export { useOneSave };

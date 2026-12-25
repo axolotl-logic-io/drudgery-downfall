@@ -14,13 +14,12 @@ import { Icon } from "@/components/base/icon.tsx";
 import { mergeClasses } from "@/components/base/merge-classes.ts";
 import type { GrimoireFolio } from "@/components/features/grimoires/grimoire-folios.ts";
 import { GrimoireSeal } from "@/components/features/grimoires/grimoire-seal.tsx";
-import { EditablePassage } from "@/components/features/passages/editable-passage.tsx";
+import { GrimoireCardTasks } from "@/components/features/passages/grimoire-card-tasks.tsx";
 import {
   type PassageSummary,
   passageSize,
 } from "@/components/features/passages/passage-summary.ts";
 import { PinnedCard } from "@/components/features/pins/pinned-card.tsx";
-import { NO_MOVE_GRIMOIRES } from "@/constants/features/grimoires/grimoires.ts";
 import { GRIMOIRES_PAGE_COPY } from "@/copy/features/grimoires/grimoires-page.ts";
 import type { GrimoireListEntry } from "@/domain/features/grimoires/grimoire-list.ts";
 import type { PassageId } from "@/domain/features/passages/passage.ts";
@@ -135,10 +134,7 @@ function PinnedGrimoireCard({
   }
   const [first] = shown;
   // An editable passage carries the card's summary and link in its own footer.
-  const isFirstEditable =
-    first !== undefined &&
-    first.essay === undefined &&
-    first.zotero === undefined;
+  const isFirstEditable = first?.content.kind === "list";
   let summary = GRIMOIRES_PAGE_COPY.passageCount(passageCount);
   if (first?.passage.type === "task") {
     summary = GRIMOIRES_PAGE_COPY.taskCount(openTasks);
@@ -183,52 +179,58 @@ function PinnedGrimoireCard({
     >
       <div className="grid min-w-0 flex-1 grid-cols-1 content-start @folio:grid-cols-2">
         {shown.map((shownPassage, index) => {
-          const { passage, href, contents, essay, zotero } = shownPassage;
+          const { passage, href, content } = shownPassage;
           const columns = mergeClasses(
             "min-w-0",
             shown.length === 1 && "col-span-full",
           );
-          if (essay !== undefined || zotero !== undefined) {
-            return (
-              <div
-                key={passage.id}
-                className={mergeClasses(columns, "px-3 py-2 text-sm")}
-              >
-                <Link
-                  href={href}
-                  className="inline-flex min-h-target items-center font-heading hover:underline"
+          switch (content.kind) {
+            case "essay":
+            case "zotero":
+              return (
+                <div
+                  key={passage.id}
+                  className={mergeClasses(columns, "px-3 py-2 text-sm")}
                 >
-                  {passage.name}
-                </Link>
-                {GRIMOIRES_PAGE_COPY.separator}
-                {passageSize(shownPassage)}
-              </div>
-            );
+                  <Link
+                    href={href}
+                    className="inline-flex min-h-target items-center font-heading hover:underline"
+                  >
+                    {passage.name}
+                  </Link>
+                  {GRIMOIRES_PAGE_COPY.separator}
+                  {passageSize(shownPassage)}
+                </div>
+              );
+            case "list":
+              return (
+                <GrimoireCardTasks
+                  key={passage.id}
+                  label={GRIMOIRES_PAGE_COPY.passageIn(
+                    passage.name,
+                    grimoire.name,
+                  )}
+                  grimoireId={grimoire.id}
+                  passage={passage}
+                  contents={content.contents}
+                  tallies={folio?.tallies}
+                  heading={shown.length > 1}
+                  footer={
+                    index === 0 ? (
+                      <>
+                        {shown.length === 1 && (
+                          <span className="text-muted">{summary}</span>
+                        )}
+                        {open}
+                      </>
+                    ) : undefined
+                  }
+                  className={columns}
+                />
+              );
+            default:
+              return content satisfies never;
           }
-          const footer: JSX.Element | undefined =
-            index === 0 && isFirstEditable ? (
-              <>
-                {shown.length === 1 && (
-                  <span className="text-muted">{summary}</span>
-                )}
-                {open}
-              </>
-            ) : undefined;
-          return (
-            <EditablePassage
-              key={passage.id}
-              view="grimoires"
-              label={GRIMOIRES_PAGE_COPY.passageIn(passage.name, grimoire.name)}
-              grimoireId={grimoire.id}
-              passage={passage}
-              contents={contents}
-              tallies={folio?.tallies}
-              moveGrimoires={NO_MOVE_GRIMOIRES}
-              heading={shown.length > 1}
-              footer={footer}
-              className={columns}
-            />
-          );
         })}
         {emptyText !== undefined && (
           <div className="col-span-full px-3 py-2 text-sm">

@@ -67,14 +67,13 @@ const TASK_PASSAGE_TASKS: readonly Task[] = [
 const PASSAGES: readonly PassageSummary[] = [
   {
     passage: TASKS_PASSAGE,
-    contents: TASK_PASSAGE_TASKS,
+    content: { kind: "list", contents: TASK_PASSAGE_TASKS },
     href: grimoirePath(THESIS_ID, TASKS_PASSAGE.id),
   },
   {
     passage: ESSAY_PASSAGE,
-    contents: [],
     href: grimoirePath(THESIS_ID, ESSAY_PASSAGE.id),
-    essay: outlineSummary(ESSAY_NODES),
+    content: { kind: "essay", essay: outlineSummary(ESSAY_NODES) },
   },
 ];
 

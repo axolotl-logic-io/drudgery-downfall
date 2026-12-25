@@ -1,5 +1,4 @@
 import type { Route } from "next";
-import type { ReactNode } from "react";
 import type { PinChanger } from "@/components/features/passages/passage-summary.ts";
 import type { MoveGrimoire } from "@/domain/features/passages/move-choices.ts";
 import type { Passage } from "@/domain/features/passages/passage.ts";
@@ -19,15 +18,6 @@ interface PassageData {
 type PassageView =
   | { readonly view: "page" }
   | {
-      readonly view: "grimoires";
-      // The section's name, which tells it from another grimoire's passage of
-      // the same name on the Grimoires page.
-      readonly label: string;
-      readonly heading?: boolean;
-      readonly className?: string;
-      readonly footer?: ReactNode;
-    }
-  | {
       readonly view: "matches";
       readonly query: string;
       readonly matches: readonly TaskId[];
@@ -40,9 +30,21 @@ type PassageView =
 
 type PassageProps = PassageData & PassageView;
 
-// The views that show a passage as a card, with an add button in place of
-// the page's add box.
-type PassageCard = PassageData &
-  Extract<PassageView, { view: "pinned" | "grimoires" }>;
+// A dialog for one of the passage's tasks. Focus returns to opener once it
+// closes.
+interface TaskDialogChoice {
+  readonly kind: "edit" | "split" | "move";
+  readonly task: Task;
+  readonly opener: HTMLElement;
+}
 
-export type { PassageCard, PassageProps };
+// The dialog open in a passage: one of a task's, or the one that adds a task.
+type PassageDialog =
+  | TaskDialogChoice
+  | {
+      readonly kind: "add";
+      readonly task?: undefined;
+      readonly opener?: undefined;
+    };
+
+export type { PassageData, PassageDialog, PassageProps, TaskDialogChoice };

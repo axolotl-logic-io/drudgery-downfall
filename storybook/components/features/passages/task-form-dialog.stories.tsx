@@ -2,31 +2,26 @@ import type { JSX } from "react";
 import { fn } from "storybook/test";
 import preview from "#.storybook/preview.tsx";
 import { Button } from "@/components/base/button.tsx";
-import { TaskComposer } from "@/components/features/passages/task-composer.tsx";
 import { validateTaskText } from "@/components/features/passages/task-editor.ts";
+import { TaskFormDialog } from "@/components/features/passages/task-form-dialog.tsx";
 
 const save = fn((): Promise<boolean> => Promise.resolve(true));
-const keepFocus = fn((): boolean => true);
 const TRIGGER: JSX.Element = <Button>Add a task</Button>;
 
-// The form that writes a new task. Home, quick add, and the task dialogs all
-// open it.
+// The dialog that writes a task. Home and the task dialogs open it.
 const meta = preview.meta({
-  component: TaskComposer,
+  component: TaskFormDialog,
   args: {
-    field: { label: "Task", hint: "Write one thing to do." },
+    label: "Task",
     validate: validateTaskText,
     onSave: save,
-    dialog: {
-      title: "Add a task",
-      closeLabel: "Close",
-      trigger: TRIGGER,
-      finalFocus: keepFocus,
-      initiallyOpen: true,
-      cancelLabel: "Cancel",
-      submitLabel: "Add",
-      busyLabel: "Adding…",
-    },
+    title: "Add a task",
+    closeLabel: "Close",
+    trigger: TRIGGER,
+    initiallyOpen: true,
+    cancelLabel: "Cancel",
+    submitLabel: "Add",
+    busyLabel: "Adding…",
   },
 });
 
@@ -41,10 +36,3 @@ export const Editing = meta.story({
 });
 
 export const Blocked = meta.story({ args: { blocked: true } });
-
-export const Repeating = meta.story({
-  args: {
-    dialog: undefined,
-    repeat: { save: "Save", saving: "Saving…" },
-  },
-});

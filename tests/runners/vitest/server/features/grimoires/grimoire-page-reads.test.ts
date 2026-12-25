@@ -140,8 +140,10 @@ const VIEWS: [string, (full: FullGrimoire) => GrimoireView][] = [
 function sizeOf(page: GrimoirePage | undefined): number | undefined {
   const section = page?.section;
   switch (section?.kind) {
-    case "overview":
-      return section.folio.passages[0]?.contents.length;
+    case "overview": {
+      const content = section.folio.passages[0]?.content;
+      return content?.kind === "list" ? content.contents.length : undefined;
+    }
     case "members":
       return section.people.members.length;
     case "list":

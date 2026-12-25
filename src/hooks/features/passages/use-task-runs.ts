@@ -1,6 +1,6 @@
 "use client";
 
-import { type RefObject, useCallback, useOptimistic } from "react";
+import { type RefObject, useOptimistic } from "react";
 import type { Refuse } from "@/components/features/passages/task-draft.ts";
 import { withCheck } from "@/components/features/passages/with-check.ts";
 import { PASSAGES_COPY } from "@/copy/features/passages/passages.ts";
@@ -49,44 +49,39 @@ function useTaskRuns({
 }): TaskRuns {
   const [tasks, showCheck] = useOptimistic(contents, withCheck<Task>);
   const keepFocus = useKeptFocus(() => fallback.current ?? sectionRef.current);
-  const run = useCallback(
-    (change: TaskChange, refuse?: Refuse): Promise<boolean> => {
-      keepFocus(change);
-      const status = PASSAGES_COPY.changed(change, passage.type);
-      if (!isCard || change.kind !== "check") {
-        return runOn(passage.id, change, { status, formProblem: refuse });
-      }
-      return runOn(passage.id, change, {
-        status,
-        show: (): void => {
-          showCheck(change);
-        },
-      });
-    },
-    [passage.id, passage.type, isCard, runOn, showCheck, keepFocus],
-  );
+  function didRun(change: TaskChange, refuse?: Refuse): Promise<boolean> {
+    keepFocus(change);
+    const status = PASSAGES_COPY.changed(change, passage.type);
+    if (!isCard || change.kind !== "check") {
+      return runOn(passage.id, change, { status, formProblem: refuse });
+    }
+    return runOn(passage.id, change, {
+      status,
+      show: (): void => {
+        showCheck(change);
+      },
+    });
+  }
   // A dragged row's ids are read from the page, so they are checked here.
-  const runParsed = useCallback(
-    (request: unknown): Promise<boolean> => {
-      const change = TASK_CHANGE.safeParse(request).data;
-      if (change === undefined) {
-        return Promise.resolve(false);
-      }
-      return run(change);
-    },
-    [run],
-  );
-  const place = useCallback(
-    (id: string, before: string | undefined): Promise<boolean> =>
-      runParsed({ kind: "place", id, before }),
-    [runParsed],
-  );
-  const transfer = useCallback(
-    (id: string, to: string, before: string | undefined): Promise<boolean> =>
-      runParsed({ kind: "move", id, destination: to, before }),
-    [runParsed],
-  );
-  return { tasks, run, place, transfer };
+  function didRunParsed(request: unknown): Promise<boolean> {
+    const change = TASK_CHANGE.safeParse(request).data;
+    if (change === undefined) {
+      return Promise.resolve(false);
+    }
+    return didRun(change);
+  }
+  return {
+    tasks,
+    run: didRun,
+    place: (id: string, before: string | undefined): Promise<boolean> =>
+      didRunParsed({ kind: "place", id, before }),
+    transfer: (
+      id: string,
+      to: string,
+      before: string | undefined,
+    ): Promise<boolean> =>
+      didRunParsed({ kind: "move", id, destination: to, before }),
+  };
 }
 
 export type { TaskRuns };

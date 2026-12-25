@@ -83,31 +83,26 @@ describe("a grimoire's passage summaries", () => {
     const folio = await readPassageSummaries(owner.id, grimoireId);
 
     expect(
-      folio?.passages.map(
-        ({ passage, contents, essay, zotero: references }) => ({
-          name: passage.name,
-          tasks: contents.map(({ text }) => text),
-          words: essay?.words,
-          buried: references?.map(({ buried }) => buried),
+      folio?.passages.map(({ passage, content }) => ({
+        name: passage.name,
+        ...(content.kind === "list" && {
+          tasks: content.contents.map(({ text }) => text),
         }),
-      ),
+        ...(content.kind === "essay" && { words: content.essay.words }),
+        ...(content.kind === "zotero" && {
+          buried: content.references.map(({ buried }) => buried),
+        }),
+      })),
     ).toStrictEqual([
       {
         name: "Tasks",
         tasks: ["Find a map", "Call Ana", "Return the books"],
-        words: undefined,
-        buried: undefined,
       },
-      { name: "Ideas", tasks: [], words: undefined, buried: undefined },
-      { name: "Reading", tasks: [], words: undefined, buried: [true, false] },
-      {
-        name: "Counts",
-        tasks: ["Words written"],
-        words: undefined,
-        buried: undefined,
-      },
-      { name: "River towns", tasks: [], words: 8, buried: undefined },
-      { name: "Not started", tasks: [], words: 0, buried: undefined },
+      { name: "Ideas", tasks: [] },
+      { name: "Reading", buried: [true, false] },
+      { name: "Counts", tasks: ["Words written"] },
+      { name: "River towns", words: 8 },
+      { name: "Not started", words: 0 },
     ]);
     expect(folio?.tallies?.tallies.map(({ text }) => text)).toStrictEqual([
       "Words written",

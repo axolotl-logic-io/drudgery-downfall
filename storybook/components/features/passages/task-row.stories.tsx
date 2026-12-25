@@ -17,12 +17,8 @@ const meta = preview.meta({
     onSave: fn((): Promise<boolean> => Promise.resolve(true)),
     busy: false,
     match: "",
-    compact: false,
-    showNumber: true,
     layout: "rows",
-    onOpenMove: fn(),
-    onEdit: fn(),
-    onSplit: fn(),
+    onOpen: fn(),
   },
   decorators: [
     (Story: ComponentType): JSX.Element => (
@@ -40,9 +36,5 @@ export const Recurring = meta.story({ args: { task: RECURRING_TASK } });
 export const CheckedOff = meta.story({ args: { task: DONE_TASK } });
 
 export const Matching = meta.story({ args: { match: "argument" } });
-
-export const Compact = meta.story({
-  args: { compact: true, showNumber: false },
-});
 
 export const Busy = meta.story({ args: { busy: true } });

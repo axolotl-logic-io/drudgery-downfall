@@ -12,13 +12,13 @@ function shownTasks(passage: Passage, contents: readonly Task[]): Task[] {
   );
 }
 
-// How many tasks a pinned passage counts beside its name: a task passage's
-// open tasks, else every task it shows.
-function shownCount(passage: Passage, shown: readonly Task[]): number {
+// How many of its tasks a passage counts beside its name: a task passage's open
+// tasks, else all of them.
+function shownCount(passage: Passage, tasks: readonly Task[]): number {
   if (passage.type === "task") {
-    return shown.filter(({ checkedOff }) => !checkedOff).length;
+    return tasks.filter(({ checkedOff }) => !checkedOff).length;
   }
-  return shown.length;
+  return tasks.length;
 }
 
 export { shownCount, shownTasks };

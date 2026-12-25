@@ -46,6 +46,7 @@ function FormDialog({
   trigger,
   open,
   onOpenChange,
+  onClosed,
   initialFocus,
   finalFocus,
 }: {
@@ -59,6 +60,8 @@ function FormDialog({
   trigger?: ReactElement | undefined;
   open?: boolean | undefined;
   onOpenChange?: ((open: boolean) => void) | undefined;
+  // Runs once the closed dialog is gone from the page.
+  onClosed?: (() => void) | undefined;
   initialFocus?:
     | ((popup: HTMLDivElement) => boolean | HTMLElement | null | undefined)
     | undefined;
@@ -81,8 +84,17 @@ function FormDialog({
     }
     changeOpen(shouldOpen);
   }
+  function finishOpenChange(isOpen: boolean): void {
+    if (!isOpen) {
+      onClosed?.();
+    }
+  }
   return (
-    <Dialog.Root open={open} onOpenChange={handleOpenChange}>
+    <Dialog.Root
+      open={open}
+      onOpenChange={handleOpenChange}
+      onOpenChangeComplete={finishOpenChange}
+    >
       {trigger !== undefined && (
         <Dialog.Trigger render={trigger} ref={triggerRef} />
       )}

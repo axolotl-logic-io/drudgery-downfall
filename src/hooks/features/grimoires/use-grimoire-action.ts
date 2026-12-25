@@ -20,7 +20,7 @@ interface Outcome<Saved extends SavedAction = SavedAction> {
   readonly show?: (() => void) | undefined;
   readonly savedStatus?: string | undefined;
   readonly keep?: (result: Saved) => void;
-  readonly refused?: () => void;
+  readonly refused?: (() => void) | undefined;
   readonly formProblem?: ((problem: string) => void) | undefined;
   readonly report?: (feedback: Feedback<Saved>) => void;
   // Reports a saved change even after the visit ends, for Undo in a

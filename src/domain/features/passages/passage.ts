@@ -32,6 +32,14 @@ type PassageId = z.infer<typeof PASSAGE_ID>;
 const LIST_PASSAGE_KIND = z.enum(LIST_PASSAGE_KINDS);
 type ListPassageKind = z.infer<typeof LIST_PASSAGE_KIND>;
 
+// What a passage of each kind holds.
+const CONTENT_OF: Readonly<Record<PassageKind, "list" | "essay" | "zotero">> = {
+  task: "list",
+  tally: "list",
+  essay: "essay",
+  "zotero-collection": "zotero",
+};
+
 type PassageKind = (typeof PASSAGE_KINDS)[number];
 
 // One of a grimoire's passages, as the pages, reads and writes share it.
@@ -81,6 +89,7 @@ export type {
   PassageNameConflict,
 };
 export {
+  CONTENT_OF,
   LIST_PASSAGE_KIND,
   NAMED_PASSAGE_SETTINGS,
   PASSAGE_ID,

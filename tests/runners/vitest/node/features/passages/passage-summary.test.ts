@@ -51,19 +51,21 @@ const OTHER_QUOTE = task(
 
 const QUOTES_FOLIO: PassageSummary = {
   passage: passage(QUOTES, "Quotes", "task"),
-  contents: [OPEN_QUOTE, OTHER_QUOTE],
+  content: { kind: "list", contents: [OPEN_QUOTE, OTHER_QUOTE] },
   href: grimoirePath(GRIMOIRE, QUOTES),
 };
 const TASKS_FOLIO: PassageSummary = {
   passage: passage(TASKS, "Tasks", "task"),
-  contents: [DONE_TASK],
+  content: { kind: "list", contents: [DONE_TASK] },
   href: grimoirePath(GRIMOIRE, TASKS),
 };
 const ESSAY_FOLIO: PassageSummary = {
   passage: passage(IDEAS, "Last Bottle of Beer on the Wall", "essay"),
-  contents: [],
   href: grimoirePath(GRIMOIRE, IDEAS),
-  essay: { words: 44, paragraphs: 1, sections: ["Third places"] },
+  content: {
+    kind: "essay",
+    essay: { words: 44, paragraphs: 1, sections: ["Third places"] },
+  },
 };
 
 describe("a passage's size in the All passages table", () => {

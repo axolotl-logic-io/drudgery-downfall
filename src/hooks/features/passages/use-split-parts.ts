@@ -1,6 +1,6 @@
 "use client";
 
-import { type RefObject, useCallback, useRef, useState } from "react";
+import { type RefObject, useRef, useState } from "react";
 import { validateTaskText } from "@/components/features/passages/task-editor.ts";
 import { SPLIT_PARTS } from "@/constants/features/passages/passages.ts";
 import { useNextFocus } from "@/hooks/shared/use-next-focus.ts";
@@ -58,11 +58,11 @@ function useSplitParts({
       return field;
     });
   }
-  const fresh = useCallback((partText: string): Part => {
+  function fresh(partText: string): Part {
     const key = nextKeyRef.current;
     nextKeyRef.current += 1;
     return { key, text: partText };
-  }, []);
+  }
   function change(key: number, partText: string): void {
     onWrite();
     setParts((current) =>
@@ -85,7 +85,7 @@ function useSplitParts({
     const [first = "", ...rest] = [...fitting.slice(0, -1), last + after].map(
       (line) => line.trimEnd(),
     );
-    const added = rest.map(fresh);
+    const added = rest.map((line) => fresh(line));
     focusPart(added.at(-1)?.key ?? key, last.length);
     onWrite();
     setParts([

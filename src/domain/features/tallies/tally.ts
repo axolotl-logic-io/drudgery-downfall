@@ -42,18 +42,11 @@ interface TallyGrimoire {
   readonly tallies: readonly Tally[];
 }
 
-// Changes to a tally, as its passage runs them. Each shows at once, and refused
-// runs when the server refuses it.
-interface TallyChanges {
-  readonly increment: (amount: string, refused: () => void) => void;
-  readonly setToday: (total: string, refused: () => void) => void;
-}
-
 // A change to a tally: an amount added to its total on its grimoire's today, or
 // a new total on one of its dates.
 type TallyChange =
   | { readonly kind: "increment"; readonly amount: string }
   | { readonly kind: "set"; readonly date: LocalDate; readonly total: string };
 
-export type { Tally, TallyChange, TallyChanges, TallyDay, TallyGrimoire };
+export type { Tally, TallyChange, TallyDay, TallyGrimoire };
 export { TALLY_AMOUNT };

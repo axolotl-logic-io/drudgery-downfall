@@ -63,7 +63,7 @@ const LIFE_CONTENTS: readonly Task[] = [
 
 const THESIS_TASKS_SUMMARY: PassageSummary = {
   passage: THESIS_TASKS,
-  contents: THESIS_CONTENTS,
+  content: { kind: "list", contents: THESIS_CONTENTS },
   href: grimoirePath(THESIS_ID, THESIS_TASKS.id),
 };
 
@@ -73,7 +73,7 @@ const FOLIOS: readonly GrimoireFolio[] = [
     passages: [
       {
         passage: LIFE_TASKS,
-        contents: LIFE_CONTENTS,
+        content: { kind: "list", contents: LIFE_CONTENTS },
         href: grimoirePath(LIFE_ID, LIFE_TASKS.id),
       },
     ],

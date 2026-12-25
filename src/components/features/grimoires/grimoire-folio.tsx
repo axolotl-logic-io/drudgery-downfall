@@ -64,39 +64,45 @@ function PinnedPassages({
         empty={empty}
         onMove={onMove}
         tiles={pinned.flatMap((row) =>
-          row.map(({ passage, contents, href, zotero, essay }) => {
+          row.map(({ passage, href, content }) => {
             let card: JSX.Element;
-            if (essay !== undefined) {
-              card = (
-                <EssayPassageSection
-                  passage={passage}
-                  href={href}
-                  essay={essay}
-                  onPin={onPin}
-                />
-              );
-            } else if (zotero === undefined) {
-              card = (
-                <EditablePassage
-                  view="pinned"
-                  grimoireId={grimoireId}
-                  passage={passage}
-                  contents={contents}
-                  moveGrimoires={moveGrimoires}
-                  href={href}
-                  tallies={tallies}
-                  onPin={onPin}
-                />
-              );
-            } else {
-              card = (
-                <PinnedZoteroReferences
-                  passage={passage}
-                  references={zotero}
-                  href={href}
-                  onPin={onPin}
-                />
-              );
+            switch (content.kind) {
+              case "essay":
+                card = (
+                  <EssayPassageSection
+                    passage={passage}
+                    href={href}
+                    essay={content.essay}
+                    onPin={onPin}
+                  />
+                );
+                break;
+              case "list":
+                card = (
+                  <EditablePassage
+                    view="pinned"
+                    grimoireId={grimoireId}
+                    passage={passage}
+                    contents={content.contents}
+                    moveGrimoires={moveGrimoires}
+                    href={href}
+                    tallies={tallies}
+                    onPin={onPin}
+                  />
+                );
+                break;
+              case "zotero":
+                card = (
+                  <PinnedZoteroReferences
+                    passage={passage}
+                    references={content.references}
+                    href={href}
+                    onPin={onPin}
+                  />
+                );
+                break;
+              default:
+                card = content satisfies never;
             }
             return {
               id: passage.id,

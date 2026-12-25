@@ -1,6 +1,6 @@
 "use client";
 
-import { type JSX, type SubmitEvent, useCallback, useState } from "react";
+import { type JSX, type SubmitEvent, useState } from "react";
 import { reportAsyncEventFailure } from "@/components/base/async-event.ts";
 import { Button } from "@/components/base/button.tsx";
 import {
@@ -26,12 +26,14 @@ import { useSplitParts } from "@/hooks/features/passages/use-split-parts.ts";
 function SplitDialog({
   kind,
   finalFocus,
+  onClosed,
   text,
   onSplit,
 }: {
   // The kind of the passage that holds the task.
   readonly kind: PassageKind;
-  readonly finalFocus: () => boolean | HTMLElement | null | undefined;
+  readonly finalFocus: () => boolean;
+  readonly onClosed: () => void;
   readonly text: string;
   readonly onSplit: (
     texts: readonly string[],
@@ -64,11 +66,6 @@ function SplitDialog({
   function submitSplit(event: SubmitEvent<HTMLFormElement>): void {
     reportAsyncEventFailure(submit(event));
   }
-  // The first part takes focus, ready to write in.
-  const focusFirstPart = useCallback((popup: HTMLDivElement): boolean => {
-    popup.querySelector<HTMLElement>("[data-part]")?.focus();
-    return false;
-  }, []);
   return (
     <FormDialog
       title={copy.title}
@@ -77,7 +74,12 @@ function SplitDialog({
       closeDisabled={saving}
       open={open}
       onOpenChange={setOpen}
-      initialFocus={focusFirstPart}
+      onClosed={onClosed}
+      initialFocus={(popup: HTMLDivElement): false => {
+        // The first part takes focus, ready to write in.
+        popup.querySelector<HTMLElement>("[data-part]")?.focus();
+        return false;
+      }}
       finalFocus={finalFocus}
     >
       <OriginalText label={copy.original} text={text} />

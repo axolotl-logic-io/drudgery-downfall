@@ -3,12 +3,12 @@
 import { type JSX, useState } from "react";
 import { Button } from "@/components/base/button.tsx";
 import { SelectControl } from "@/components/base/field.tsx";
-import { TaskComposer } from "@/components/features/passages/task-composer.tsx";
 import type {
   Refuse,
   TaskDraft,
 } from "@/components/features/passages/task-draft.ts";
 import { validateTaskText } from "@/components/features/passages/task-editor.ts";
+import { TaskFormDialog } from "@/components/features/passages/task-form-dialog.tsx";
 import { HOME_COPY } from "@/copy/features/home/home.ts";
 import type { StreakTaskPassages } from "@/domain/features/streaks/streak-task-passages.ts";
 import type { PassageChangeAction } from "@/hooks/features/passages/use-passage-changes.ts";
@@ -30,25 +30,22 @@ function HomeTaskAdd({
   }
   const { id: passageId, grimoireId, grimoireName, name } = passage;
   return (
-    <TaskComposer
-      field={{ label: HOME_COPY.taskField }}
+    <TaskFormDialog
+      label={HOME_COPY.taskField}
       validate={validateTaskText}
       blocked={busy}
-      dialog={{
-        cancelLabel: HOME_COPY.cancel,
-        submitLabel: HOME_COPY.add,
-        title: HOME_COPY.addTask,
-        closeLabel: HOME_COPY.close,
-        finalFocus: (): true => {
-          setPicked(undefined);
-          return true;
-        },
-        trigger: (
-          <Button className="self-start" variant="link" icon="plus">
-            {HOME_COPY.addTask}
-          </Button>
-        ),
+      cancelLabel={HOME_COPY.cancel}
+      submitLabel={HOME_COPY.add}
+      title={HOME_COPY.addTask}
+      closeLabel={HOME_COPY.close}
+      onClosed={(): void => {
+        setPicked(undefined);
       }}
+      trigger={
+        <Button className="self-start" variant="link" icon="plus">
+          {HOME_COPY.addTask}
+        </Button>
+      }
       after={
         <SelectControl
           label={HOME_COPY.passageField}

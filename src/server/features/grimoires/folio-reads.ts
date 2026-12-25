@@ -1,8 +1,14 @@
 // A grimoire's folio: every passage with what it holds, the passages pinned on
 // its Overview, and its tallies. folio-columns.ts reads what it is made from.
-import type { Route } from "next";
-import type { PassageSummary } from "@/components/features/passages/passage-summary.ts";
-import type { PassageId } from "@/domain/features/passages/passage.ts";
+import type {
+  PassageContent,
+  PassageSummary,
+} from "@/components/features/passages/passage-summary.ts";
+import {
+  CONTENT_OF,
+  type Passage,
+  type PassageId,
+} from "@/domain/features/passages/passage.ts";
 import type { PassagePin } from "@/domain/features/passages/passage-pin-layout.ts";
 import type { TallyGrimoire } from "@/domain/features/tallies/tally.ts";
 import type { GrimoireId } from "@/domain/shared/ids.ts";
@@ -42,29 +48,40 @@ function toFolio(grimoireId: GrimoireId, row: FolioRow): Folio {
   const tasksByPassage = byPassage(row.tasks);
   const references = byPassage(row.references);
   const nodes = byPassage(row.nodes);
+  function contentOf({ id, type }: Passage): PassageContent {
+    const kind = CONTENT_OF[type];
+    switch (kind) {
+      case "essay": {
+        const outline = (nodes.get(id) ?? []).map(outlineNode);
+        const essay = outlineSummary(
+          outlineBranch(outlineChildren(outline), null),
+        );
+        return { kind, essay };
+      }
+      case "zotero":
+        return {
+          kind,
+          references: (references.get(id) ?? []).map(withoutPassageId),
+        };
+      case "list":
+        return {
+          kind,
+          contents: (tasksByPassage.get(id) ?? []).map(withoutPassageId),
+        };
+      default:
+        return kind satisfies never;
+    }
+  }
   const summaries = row.passages.map(
     ({
       pinnedPosition: _place,
       pinnedRow: _row,
       ...passage
-    }): PassageSummary => {
-      const href: Route = grimoirePath(grimoireId, passage.id);
-      if (passage.type === "essay") {
-        const outline = (nodes.get(passage.id) ?? []).map(outlineNode);
-        const essay = outlineSummary(
-          outlineBranch(outlineChildren(outline), null),
-        );
-        return { passage, href, contents: [], essay };
-      }
-      if (passage.type === "zotero-collection") {
-        const zotero = (references.get(passage.id) ?? []).map(withoutPassageId);
-        return { passage, href, contents: [], zotero };
-      }
-      const contents = (tasksByPassage.get(passage.id) ?? []).map(
-        withoutPassageId,
-      );
-      return { passage, href, contents };
-    },
+    }): PassageSummary => ({
+      passage,
+      href: grimoirePath(grimoireId, passage.id),
+      content: contentOf(passage),
+    }),
   );
   const pins = row.passages
     .flatMap(({ id, pinnedPosition, pinnedRow }) => {

@@ -8,6 +8,7 @@ import type { GrimoireView } from "@/domain/features/grimoires/grimoire-view.ts"
 import type { GrimoirePeople } from "@/domain/features/grimoires/membership.ts";
 import type { MoveGrimoire } from "@/domain/features/passages/move-choices.ts";
 import {
+  CONTENT_OF,
   LIST_PASSAGE_KIND,
   type Passage,
 } from "@/domain/features/passages/passage.ts";
@@ -181,6 +182,14 @@ function contentColumns(
   };
 }
 
+// The content that the read has for the passage's own kind.
+function contentRead<T>(content: T | null): T {
+  if (content === null) {
+    throw new Error("The passage's read came back empty");
+  }
+  return content;
+}
+
 function toSection(
   user: UserId,
   grimoire: Grimoire,
@@ -207,37 +216,38 @@ function toSection(
   if (passage === null) {
     return { section: { kind: "missing" } };
   }
-  if (essay !== null) {
-    return {
-      section: { kind: "essay", passage, essay: toEssayContent(essay) },
-    };
-  }
-  if (list === null) {
-    return {
-      section: {
-        kind: "zotero",
-        passage,
-        zotero: toZoteroPassage(passage, zotero),
-      },
-    };
-  }
-  const { tasks, moves, today, tallies } = list;
-  const { choices, open } = toMoveChoices(user, moves);
-  return {
-    section: {
-      kind: "list",
-      passage,
-      contents: tasks,
-      moveGrimoires: choices,
-      ...(tallies !== null && {
-        tallies: {
-          today,
-          tallies,
+  const kind = CONTENT_OF[passage.type];
+  switch (kind) {
+    case "essay":
+      return {
+        section: { kind, passage, essay: toEssayContent(contentRead(essay)) },
+      };
+    case "zotero":
+      return {
+        section: { kind, passage, zotero: toZoteroPassage(passage, zotero) },
+      };
+    case "list": {
+      const { tasks, moves, today, tallies } = contentRead(list);
+      const { choices, open } = toMoveChoices(user, moves);
+      return {
+        section: {
+          kind,
+          passage,
+          contents: tasks,
+          moveGrimoires: choices,
+          ...(tallies !== null && {
+            tallies: {
+              today,
+              tallies,
+            },
+          }),
         },
-      }),
-    },
-    open,
-  };
+        open,
+      };
+    }
+    default:
+      return kind satisfies never;
+  }
 }
 
 // The grimoire's page as view shows it, or undefined when the id is

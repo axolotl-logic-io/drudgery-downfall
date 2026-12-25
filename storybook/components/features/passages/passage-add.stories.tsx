@@ -1,4 +1,4 @@
-import { createRef, type JSX } from "react";
+import { createRef } from "react";
 import { expect, fn, screen } from "storybook/test";
 import preview from "#.storybook/preview.tsx";
 import {
@@ -7,29 +7,9 @@ import {
   TASKS,
 } from "#storybook/shared/passages.ts";
 import type { PlayContext } from "#storybook/shared/play-open.ts";
-import {
-  PassageAdd,
-  PassageTaskGroups,
-} from "@/components/features/passages/passage-add.tsx";
+import { PassageAdd } from "@/components/features/passages/passage-add.tsx";
 import { PASSAGES_COPY } from "@/copy/features/passages/passages.ts";
 import { CADENCE_COPY } from "@/copy/features/streaks/cadence.ts";
-import type { Task } from "@/domain/features/passages/task.ts";
-
-// Draws a group of tasks as the passage page would, as a plain list.
-function group(tasks: readonly Task[], label: string): JSX.Element | null {
-  if (tasks.length === 0) {
-    return null;
-  }
-  return (
-    <section aria-label={label}>
-      <ul className="flex flex-col gap-1">
-        {tasks.map((task) => (
-          <li key={task.id}>{task.text}</li>
-        ))}
-      </ul>
-    </section>
-  );
-}
 
 // Types text in the box.
 async function type(
@@ -81,26 +61,4 @@ export const WeeklyCadence = meta.story({
       }),
     );
   },
-});
-
-export const Results = meta.story({
-  render: () => (
-    <PassageTaskGroups
-      type="task"
-      contents={TASK_PASSAGE_TASKS}
-      group={group}
-      name={TASKS.name}
-    />
-  ),
-});
-
-export const NoResults = meta.story({
-  render: () => (
-    <PassageTaskGroups
-      type="tally"
-      contents={[]}
-      group={group}
-      name={TASKS.name}
-    />
-  ),
 });

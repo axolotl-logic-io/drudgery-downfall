@@ -13,19 +13,18 @@ interface ListPassageSettings {
   readonly count: number;
 }
 
+interface EssaySettings {
+  readonly essay: EssayAddress;
+  readonly title: string;
+  readonly wordGoal: number | null;
+}
+
 interface ZoteroSettings {
   readonly grimoireId: GrimoireId;
   readonly zotero: ZoteroPassage;
 }
 
 // What a passage's settings start from, for each kind of passage.
-type Settings =
-  | ListPassageSettings
-  | {
-      readonly essay: EssayAddress;
-      readonly title: string;
-      readonly wordGoal: number | null;
-    }
-  | ZoteroSettings;
+type Settings = ListPassageSettings | EssaySettings | ZoteroSettings;
 
-export type { ListPassageSettings, Settings, ZoteroSettings };
+export type { EssaySettings, ListPassageSettings, Settings, ZoteroSettings };

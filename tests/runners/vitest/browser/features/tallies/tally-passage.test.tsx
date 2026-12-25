@@ -8,6 +8,7 @@ import { named } from "#tests/shared/stable/named.ts";
 import { changeTaskAction } from "@/actions/features/passages/task-actions.ts";
 import { incrementTallyAction } from "@/actions/features/tallies/tally-actions.ts";
 import { EditablePassage } from "@/components/features/passages/editable-passage.tsx";
+import { GrimoireCardTasks } from "@/components/features/passages/grimoire-card-tasks.tsx";
 import { TALLY_DAYS } from "@/constants/features/tallies/tallies.ts";
 import { PASSAGES_COPY } from "@/copy/features/passages/passages.ts";
 import { TASK_EDIT_COPY } from "@/copy/features/passages/task-edit.ts";
@@ -53,13 +54,11 @@ function card(text: string): ReturnType<typeof page.getByRole> {
 
 async function renderOnGrimoires(): Promise<void> {
   await render(
-    <EditablePassage
-      view="grimoires"
+    <GrimoireCardTasks
       label="Counts in Writing"
       grimoireId={GRIMOIRE_ID}
       passage={PASSAGE}
       contents={CONTENTS}
-      moveGrimoires={[]}
       tallies={TALLY_GRIMOIRE}
     />,
   );

@@ -132,7 +132,7 @@ function mockGrimoireOverview(
         passages: passages.map(
           ({ passage, contents }): PassageSummary => ({
             passage,
-            contents,
+            content: { kind: "list", contents },
             href: grimoirePath(grimoire.id, passage.id),
           }),
         ),

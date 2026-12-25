@@ -1,6 +1,6 @@
 "use client";
 
-import { type JSX, type MouseEvent, useCallback, useRef } from "react";
+import { type JSX, type MouseEvent, useRef } from "react";
 import { ActionsMenu, MenuAction } from "@/components/base/actions-menu.tsx";
 import { reportAsyncEventFailure } from "@/components/base/async-event.ts";
 import { Button } from "@/components/base/button.tsx";
@@ -9,16 +9,13 @@ import { ReorderHandle } from "@/components/base/reorder-handle.tsx";
 import { ReorderableItem } from "@/components/base/reorderable-item.tsx";
 import { SearchHighlight } from "@/components/base/search-highlight.tsx";
 import { TaskCheck } from "@/components/base/task-check.tsx";
-import {
-  CompactTaskRow,
-  RepeatBadge,
-} from "@/components/features/passages/compact-task-row.tsx";
+import { RepeatBadge } from "@/components/features/passages/compact-task-row.tsx";
+import type { TaskDialogChoice } from "@/components/features/passages/passage-view.ts";
 import { TallyCard } from "@/components/features/tallies/tally-card.tsx";
 import { PASSAGES_COPY } from "@/copy/features/passages/passages.ts";
 import { TASK_EDIT_COPY } from "@/copy/features/passages/task-edit.ts";
 import type { Passage } from "@/domain/features/passages/passage.ts";
 import type { Task } from "@/domain/features/passages/task.ts";
-import type { TaskMove } from "@/hooks/features/passages/use-task-move.ts";
 import type { TaskRuns } from "@/hooks/features/passages/use-task-runs.ts";
 import type { TallyOf } from "@/hooks/features/tallies/use-tally-cards.ts";
 import { useFocusReturn } from "@/hooks/shared/use-focus-return.ts";
@@ -28,9 +25,7 @@ interface TaskActionsProps {
   readonly passage: Passage;
   readonly onSave: TaskRuns["run"];
   readonly busy: boolean;
-  readonly onOpenMove: TaskMove["show"];
-  readonly onEdit: (task: Task, opener: HTMLElement) => void;
-  readonly onSplit: (task: Task, opener: HTMLElement) => void;
+  readonly onOpen: (dialog: TaskDialogChoice) => void;
 }
 
 // A task's menu.
@@ -39,9 +34,7 @@ function TaskActions({
   passage,
   onSave,
   busy,
-  onOpenMove,
-  onEdit,
-  onSplit,
+  onOpen,
 }: TaskActionsProps): JSX.Element {
   const { id, text, checkedOff, taskNumber } = task;
   const words = PASSAGES_COPY.wordsOf(passage.type);
@@ -49,26 +42,16 @@ function TaskActions({
   const focusTakenRef = useRef(false);
   const returnFocusTo = useFocusReturn(!busy);
   // A dialog takes focus from the closing menu.
-  const keepFocusForDialog = useCallback((): boolean => {
+  function shouldReturnFocus(): boolean {
     const shouldRestoreFocus = !focusTakenRef.current;
     focusTakenRef.current = false;
     return shouldRestoreFocus;
-  }, []);
-  function editFromMenu(): void {
+  }
+  function openFromMenu(kind: TaskDialogChoice["kind"]): void {
     focusTakenRef.current = true;
     if (moreRef.current !== null) {
-      onEdit(task, moreRef.current);
+      onOpen({ kind, task, opener: moreRef.current });
     }
-  }
-  function splitFromMenu(): void {
-    focusTakenRef.current = true;
-    if (moreRef.current !== null) {
-      onSplit(task, moreRef.current);
-    }
-  }
-  function moveFromMenu(): void {
-    focusTakenRef.current = true;
-    onOpenMove(task, moreRef.current);
   }
   // A refused removal leaves the task, and its button takes focus back.
   function removeTask(): void {
@@ -83,17 +66,32 @@ function TaskActions({
       heading={heading}
       disabled={busy}
       triggerRef={moreRef}
-      finalFocus={keepFocusForDialog}
+      finalFocus={shouldReturnFocus}
     >
-      <MenuAction icon="pencil" onSelect={editFromMenu}>
+      <MenuAction
+        icon="pencil"
+        onSelect={(): void => {
+          openFromMenu("edit");
+        }}
+      >
         {words.editTask}
       </MenuAction>
       {!checkedOff && (
-        <MenuAction icon="split" onSelect={splitFromMenu}>
+        <MenuAction
+          icon="split"
+          onSelect={(): void => {
+            openFromMenu("split");
+          }}
+        >
           {words.split.title}
         </MenuAction>
       )}
-      <MenuAction icon="move-task" onSelect={moveFromMenu}>
+      <MenuAction
+        icon="move-task"
+        onSelect={(): void => {
+          openFromMenu("move");
+        }}
+      >
         {words.move.menu}
       </MenuAction>
       <MenuAction icon="trash" tone="danger" onSelect={removeTask}>
@@ -103,56 +101,32 @@ function TaskActions({
   );
 }
 
-// A task of a passage: a short line on a card on Grimoires, and elsewhere a
-// row or card with a drag handle and a menu.
+// A task of a passage: a row or card with a drag handle and a menu.
 function TaskRow({
   task,
   passage,
-  onOpenMove,
   onSave,
   busy,
+  onOpen,
   card,
   match,
-  compact,
-  showNumber,
   layout,
-  onEdit,
-  onSplit,
 }: TaskActionsProps & {
   readonly card?: TallyOf | undefined;
   // Text being searched for, marked in the task's text.
   readonly match: string;
-  readonly compact: boolean;
-  readonly showNumber: boolean;
   readonly layout: "rows" | "cards";
 }): JSX.Element {
   const { id, text, checkedOff } = task;
   function openChange(event: MouseEvent<HTMLButtonElement>): void {
-    onEdit(task, event.currentTarget);
+    onOpen({ kind: "edit", task, opener: event.currentTarget });
   }
   function toggle(): void {
     reportAsyncEventFailure(
       onSave({ kind: "check", id, checkedOff: !checkedOff }),
     );
   }
-  const toggleLabel = PASSAGES_COPY.toggle(text, checkedOff);
   const hasCheckbox = passage.type === "task";
-  const words = <SearchHighlight text={text} query={match} />;
-  if (compact) {
-    return (
-      <CompactTaskRow
-        task={task}
-        words={words}
-        toggleLabel={toggleLabel}
-        hasCheckbox={hasCheckbox}
-        showNumber={showNumber}
-        busy={busy}
-        card={card}
-        onToggle={toggle}
-        onEdit={openChange}
-      />
-    );
-  }
   const isCard = layout === "cards";
   return (
     <ReorderableItem
@@ -168,7 +142,7 @@ function TaskRow({
         <TaskCheck
           checked={checkedOff}
           busy={busy}
-          label={toggleLabel}
+          label={PASSAGES_COPY.toggle(text, checkedOff)}
           onChange={toggle}
         />
       )}
@@ -188,7 +162,7 @@ function TaskRow({
         aria-haspopup="dialog"
         disabled={busy}
       >
-        {words}
+        <SearchHighlight text={text} query={match} />
       </Button>
       <span className="flex items-center">
         <RepeatBadge task={task} />
@@ -198,9 +172,7 @@ function TaskRow({
           passage={passage}
           onSave={onSave}
           busy={busy}
-          onOpenMove={onOpenMove}
-          onEdit={onEdit}
-          onSplit={onSplit}
+          onOpen={onOpen}
         />
       </span>
       {card !== undefined && (

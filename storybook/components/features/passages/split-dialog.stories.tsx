@@ -13,6 +13,7 @@ const meta = preview.meta({
     text: "Draft the abstract and book the reading room",
     kind: "task",
     finalFocus: () => true,
+    onClosed: fn(),
     onSplit: fn(async () => true),
   },
 });
