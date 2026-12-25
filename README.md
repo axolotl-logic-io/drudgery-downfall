@@ -58,7 +58,6 @@ src/
   util/             small plain functions
 
 scripts/            commands behind the mise tasks
-lint/               this project's own Biome rules
 drizzle/            database migrations
 storybook/          stories, for design review
 
@@ -80,7 +79,7 @@ tests/
 
 ## Import a module
 
-Never start an import with `../`. The linter reports it. Use one of these paths instead:
+Never start an import with `../`. Use one of these paths instead:
 
 - `./` for a file in the same folder or below it.
 - `@/` for a file in `src/`, such as `@/rules/features/health/battle.ts`.

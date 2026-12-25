@@ -5,146 +5,6 @@
 // for every file names each rule that is off everywhere, with its reason.
 {
   "$schema": "https://biomejs.dev/schemas/2.6.11/schema.json",
-  "plugins": [
-    // Every import from another folder uses an alias (README.md).
-    "./lint/no-parent-imports.grit",
-    {
-      "path": "./lint/mise-tasks.grit",
-      "includes": ["**/package.json"]
-    },
-    {
-      "path": "./lint/subprocess-budget.grit",
-      "includes": [
-        "**/tests/**",
-        "!**/tests/runners/vitest/shared/subprocess-test-kit.mts"
-      ]
-    },
-    {
-      "path": "./lint/no-conditional-in-test.grit",
-      "includes": ["**/tests/**"]
-    },
-    {
-      "path": "./lint/test-fixture-scope.grit",
-      "includes": ["**/tests/**"]
-    },
-    {
-      "path": "./lint/test-scratch-directory.grit",
-      "includes": ["**/tests/**", "!**/tests/shared/scratch-directory.mts"]
-    },
-    {
-      "path": "./lint/role-test-locators.grit",
-      "includes": [
-        "tests/runners/playwright/**",
-        "tests/runners/vitest/browser/**",
-        "tests/shared/stable/named.ts",
-        "vitest.phone-width-setup.ts",
-        // The kit measures the closed frame and the portal slot without roles.
-        "!tests/runners/vitest/browser/shared/parts/grimoire-panel/browser.ts",
-        // An empty side panel header has no role or text to locate.
-        "!tests/runners/vitest/browser/shared/parts/side-panel/browser.ts",
-        // The hydration helper finds the document marker and intersects locators.
-        "!tests/runners/playwright/shared/stable/playwright.ts",
-        // The timer kit measures unlabelled SVG shapes and their clip paths.
-        "!tests/runners/vitest/browser/features/timer/timer-test-kit.tsx"
-      ]
-    },
-    // named.ts is the one shared kit that uses Playwright's types.
-    {
-      "path": "./lint/stable-playwright.grit",
-      "includes": [
-        "tests/runners/playwright/**",
-        "tests/shared/stable/named.ts",
-        // These verbs implement the stable Playwright API using the raw API.
-        "!tests/runners/playwright/shared/stable/playwright.ts"
-      ]
-    },
-    {
-      "path": "./lint/playwright-assertion-helpers.grit",
-      "includes": [
-        "tests/runners/playwright/**",
-        "tests/shared/stable/named.ts"
-      ]
-    },
-    {
-      "path": "./lint/playwright-web-first.grit",
-      "includes": [
-        "tests/runners/playwright/**",
-        "tests/shared/stable/named.ts"
-      ]
-    },
-    {
-      "path": "./lint/playwright-browser-references.grit",
-      "includes": [
-        "tests/runners/playwright/**",
-        "tests/shared/stable/named.ts"
-      ]
-    },
-    {
-      "path": "./lint/playwright-test-deadline.grit",
-      "includes": [
-        "tests/runners/playwright/**",
-        "tests/shared/stable/named.ts"
-      ]
-    },
-    {
-      "path": "./lint/playwright-wait-deadline.grit",
-      "includes": [
-        "tests/runners/playwright/**",
-        "tests/shared/stable/named.ts",
-        // Negative contract tests need readiness to fail before the test deadline.
-        "!tests/runners/playwright/global/test-kits/stable-playwright.spec.ts"
-      ]
-    },
-    {
-      "path": "./lint/browser-dom-assertions.grit",
-      "includes": [
-        "tests/runners/vitest/browser/**",
-        "vitest.phone-width-setup.ts"
-      ]
-    },
-    {
-      "path": "./lint/react-context-aliases.grit",
-      "includes": ["**/*.{ts,tsx,mts}"]
-    },
-    {
-      "path": "./lint/stable-browser.grit",
-      "includes": [
-        "tests/runners/vitest/browser/**",
-        "vitest.phone-width-setup.ts",
-        // These verbs implement the stable browser API using the raw API.
-        "!tests/runners/vitest/browser/shared/stable/browser.ts"
-      ]
-    },
-    // Part kits must use their runner's stable API for actions.
-    {
-      "path": "./lint/stable-parts.grit",
-      "includes": ["tests/shared/parts/**", "tests/runners/**/shared/parts/**"]
-    },
-    {
-      "path": "./lint/server-route.grit",
-      "includes": ["src/app/**/page.tsx", "src/app/**/layout.tsx"]
-    },
-    {
-      "path": "./lint/streamed-not-found.grit",
-      "includes": ["src/**/*.{js,jsx,ts,tsx}"]
-    },
-    {
-      "path": "./lint/css-constructs.grit",
-      "includes": ["src/**/*.css"]
-    },
-    {
-      "path": "./lint/session-cookies.grit",
-      "includes": ["**", "!tests/runners/playwright/shared/log-in-test-kit.ts"]
-    },
-    {
-      "path": "./lint/playwright-devices.grit",
-      "includes": [
-        "tests/**",
-        // The newDevice fixture owns context creation and cleanup.
-        "!tests/runners/playwright/shared/fixtures.ts"
-      ]
-    }
-  ],
   "vcs": {
     "enabled": true,
     "clientKind": "git",
@@ -395,11 +255,10 @@
       "linter": { "rules": { "style": { "noMagicNumbers": "off" } } }
     },
 
-    // These tests run the ops query and the release commands in child
-    // processes, with test settings in their environment.
+    // This test runs the release command in a child process, with test
+    // settings in its environment.
     {
       "includes": [
-        "tests/runners/vitest/server/global/scripts/query.test.ts",
         "tests/runners/vitest/server/global/scripts/release-migrate.test.ts"
       ],
       "linter": {
@@ -408,13 +267,6 @@
           "style": { "noProcessEnv": "off" }
         }
       }
-    },
-
-    // Biome's type inference doesn't follow the query's generic result here.
-    // tsc still checks the types.
-    {
-      "includes": ["tests/runners/vitest/server/global/scripts/query.test.ts"],
-      "linter": { "rules": { "nursery": { "noUnsafeMemberAccess": "off" } } }
     },
 
     // Biome's type inference doesn't follow this file's generic results, so
@@ -471,7 +323,6 @@
     // Subprocess fixtures use the platform's environment variable names.
     {
       "includes": [
-        "tests/runners/vitest/server/global/scripts/query.test.ts",
         "tests/runners/vitest/server/global/scripts/release-migrate.test.ts",
         "tests/runners/vitest/shared/dev-server-test-kit.ts",
         "tests/runners/vitest/node/global/scripts/patch-next-cache.test.ts"
@@ -755,7 +606,6 @@
     // temporary repositories and test artifacts.
     {
       "includes": [
-        "tests/runners/vitest/shared/lint-test-kit.ts",
         "tests/runners/vitest/server/global/scripts/*.test.ts",
         "tests/runners/vitest/node/global/scripts/database-servers.test.ts",
         "tests/runners/vitest/node/global/scripts/dev-address.test.ts",

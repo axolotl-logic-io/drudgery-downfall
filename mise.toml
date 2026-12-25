@@ -211,14 +211,6 @@ arg "[environment]" help="production, preview or development"
 '''
 run = 'bash scripts/ops/env.sh "$usage_environment"'
 
-[tasks."ops:query"]
-description = "Run one read-only SQL statement against an environment's database, and print the rows as JSON"
-usage = '''
-arg "[environment]" help="production, preview or development"
-arg "[sql]" help="One SQL statement, quoted"
-'''
-run = 'node scripts/ops/query.ts "$usage_environment" "$usage_sql"'
-
 [tasks."ops:seal-zotero-keys"]
 description = "Seal an environment's stored Zotero keys with its ZOTERO_KEY_SECRET, and print counts"
 usage = '''
@@ -226,9 +218,3 @@ arg "[environment]" help="production, preview or development"
 flag "--count" help="Only count the keys by how they are stored, and change nothing"
 '''
 run = 'node scripts/ops/seal-zotero-keys.ts "$usage_environment" $([ "${usage_count:-}" = "true" ] && echo --count)'
-
-# Compares the workflow jobs with the checks branch protection requires on
-# main. Needs `gh auth login`; see scripts/ops/required-checks.ts.
-[tasks."ops:required-checks"]
-description = "List the CI and preview jobs that main's branch protection doesn't require, and print the commands that fix it; changes nothing"
-run = 'node scripts/ops/required-checks.ts'
