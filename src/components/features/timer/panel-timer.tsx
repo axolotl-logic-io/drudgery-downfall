@@ -1,5 +1,6 @@
 "use client";
 
+import { usePathname } from "next/navigation";
 import { type JSX, useCallback, useTransition } from "react";
 import { Button } from "@/components/base/button.tsx";
 import { NativeSelectField } from "@/components/base/field.tsx";
@@ -8,6 +9,7 @@ import { Stack } from "@/components/base/stack.tsx";
 import { CopyTimerUrl } from "@/components/features/timer/copy-timer-url.tsx";
 import { ObsUrlGenerator } from "@/components/features/timer/obs-url-generator.tsx";
 import { TimerDisplay } from "@/components/features/timer/timer-display.tsx";
+import { TIMER_PATH } from "@/constants/features/timer/timer.ts";
 import { TIMER_COPY } from "@/copy/features/timer/timer.ts";
 import type { TimerSchedule } from "@/domain/features/timer/schedule.ts";
 import type { GrimoireId } from "@/domain/shared/ids.ts";
@@ -18,6 +20,8 @@ import {
   usePanelSchedule,
 } from "@/hooks/features/timer/use-panel-schedule.ts";
 import { useTimerDurationFields } from "@/hooks/features/timer/use-timer-duration-fields.ts";
+import { useIsWideScreen } from "@/hooks/shared/use-wide-screen.ts";
+import { sharedTimerPath } from "@/util/features/timer/shared-timer-path.ts";
 import { systemNowMs } from "@/util/shared/clock.ts";
 
 // Work and break lengths, a button that starts a schedule of them now, and
@@ -84,6 +88,12 @@ function PanelTimer({
 } = {}): JSX.Element {
   const timer = useAccountTimer();
   const schedule = usePanelSchedule();
+  const pathname = usePathname();
+  // On a narrow screen, the panel covers the page and is the one to announce.
+  const isBesidePage = useIsWideScreen();
+  const isOnTimerPage =
+    pathname === TIMER_PATH ||
+    (timer !== undefined && pathname === sharedTimerPath(timer.account));
   const start = useCallback(
     async (next: TimerSchedule): Promise<void> => {
       if (timer === undefined) {
@@ -107,7 +117,11 @@ function PanelTimer({
       className="grid min-w-0 gap-3 [:is([data-side-panel-heading])+&]:mt-3"
     >
       {schedule !== undefined && (
-        <TimerDisplay schedule={schedule} grimoireId={grimoireId} />
+        <TimerDisplay
+          schedule={schedule}
+          grimoireId={grimoireId}
+          announcedElsewhere={isBesidePage && isOnTimerPage}
+        />
       )}
       <TimerSettings
         clock={clock}

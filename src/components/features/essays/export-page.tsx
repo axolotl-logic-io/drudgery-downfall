@@ -42,9 +42,9 @@ function saveDownload(blob: Blob, filename: string): void {
   }, DOWNLOAD_URL_LIFETIME_MS);
 }
 
-function selectPreview(preview: HTMLElement | null): void {
+function selectPreview(preview: HTMLElement): void {
   const selection = globalThis.getSelection();
-  if (preview === null || selection === null) {
+  if (selection === null) {
     return;
   }
   preview.focus();
@@ -161,11 +161,11 @@ function ExportPage({ essay }: { readonly essay: EssayExport }): JSX.Element {
     setPreparing(false);
     if (!hasFailed) {
       show(isCopy ? COPY.copied : undefined);
-    } else if (isCopy) {
+    } else if (!isCopy) {
+      show(COPY.downloadFailed, { error: true });
+    } else if (previewRef.current !== null) {
       show(COPY.clipboardRefused, { error: true });
       selectPreview(previewRef.current);
-    } else {
-      show(COPY.downloadFailed, { error: true });
     }
   }
   function exportNow(): void {

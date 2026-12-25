@@ -159,7 +159,7 @@ const PASSAGES_COPY = {
     }
     return `“${text}” is already in that passage.`;
   },
-  saveFailed: "The change couldn’t be saved. Try again.",
+  saveFailed: "The change to your grimoire couldn’t be saved. Try again.",
   undo: "Undo",
   // The checkbox of a task, checked off or not.
   toggle: (text: string, isCheckedOff: boolean): string => {

@@ -4,13 +4,16 @@ import { page, userEvent } from "vitest/browser";
 import { render } from "vitest-browser-react";
 import {
   boxOf,
+  settled,
   setViewport,
   tabForward,
 } from "#tests/runners/vitest/browser/shared/stable/browser.ts";
+import { usePathname } from "#tests/runners/vitest/shared/router-test-kit.ts";
 import { NARROWEST_VIEWPORT } from "#tests/shared/sideways-scroll-test-kit.ts";
 import { named } from "#tests/shared/stable/named.ts";
 import { SITE_COPY } from "@/copy/shared/site.ts";
-import { NotificationExample } from "./notification-test-kit.tsx";
+import type { useNotification } from "@/hooks/shared/use-notification.ts";
+import { NotificationExample, Requester } from "./notification-test-kit.tsx";
 
 vi.mock(
   import("next/navigation"),
@@ -22,6 +25,7 @@ const SAVED = "Task added.";
 const UNDONE = "Task removed.";
 const UNDO = "Undo";
 const FOLLOWING = "Following content";
+const PROBLEM = "The task couldn’t be added.";
 
 const EXAMPLE: JSX.Element = (
   <NotificationExample
@@ -77,5 +81,23 @@ describe("bottom notification", () => {
 
     expect(status.query()).toBeNull();
     await expect.element(save).toHaveFocus();
+  });
+
+  test("after the address changes, shows a late problem but no late confirmation", async () => {
+    const requested =
+      Promise.withResolvers<ReturnType<typeof useNotification>>();
+    const requester = <Requester label={SAVE} onRequest={requested.resolve} />;
+    const { rerender } = await render(requester);
+    await page.getByRole(...named("button", SAVE)).click();
+    const answer = await requested.promise;
+    usePathname.mockReturnValue("/elsewhere");
+    await rerender(requester);
+
+    answer(SAVED);
+    await settled();
+    await expect.element(page.getByText(SAVED)).not.toBeInTheDocument();
+
+    answer(PROBLEM, { error: true });
+    await expect.element(page.getByText(PROBLEM)).toBeVisible();
   });
 });

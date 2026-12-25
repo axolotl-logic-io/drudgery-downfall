@@ -4,7 +4,7 @@ import { InvalidTimer } from "@/components/features/timer/timer-display.tsx";
 import { TimerLinkPage } from "@/components/features/timer/timer-link-page.tsx";
 import { TIMER_COPY } from "@/copy/features/timer/timer.ts";
 
-export const metadata: Metadata = { title: TIMER_COPY.runningTitle };
+export const metadata: Metadata = { title: TIMER_COPY.invalidTitle };
 
 // Any other link under the Timer's path says that it isn't a timer link.
 export default async function InvalidTimerPage({

@@ -61,7 +61,8 @@ const GRIMOIRE_MEMBERS_COPY = {
     "You’ll lose access to it. What you wrote stays. Someone in the grimoire can invite you again.",
   // The way out of either question.
   cancel: "Cancel",
-  failed: "That change couldn’t be made. Reload the page and try again.",
+  failed:
+    "The change to the grimoire’s members couldn’t be made. Reload the page and try again.",
   left: (name: string): string => `You left the grimoire “${name}”.`,
 } as const;
 

@@ -1,6 +1,6 @@
 "use client";
 
-import { type JSX, useEffect } from "react";
+import { type JSX, useEffect, useState } from "react";
 import { Notice } from "@/components/base/form-message.tsx";
 import { Stack } from "@/components/base/stack.tsx";
 import { Heading } from "@/components/base/typography.tsx";
@@ -40,7 +40,7 @@ function TimerFace({
 }: {
   readonly schedule: TimerDurations;
   readonly words: number | undefined;
-  readonly phase: Extract<TimerPhase, { kind: "work" | "break" }>;
+  readonly phase: TimerPhase;
   readonly reserveSprintSpace?: boolean;
 }): JSX.Element {
   let next = TIMER_COPY.nextWithMinutes(
@@ -150,21 +150,37 @@ function SprintPassage({
   );
 }
 
+// Tells screen readers of each phase that begins after the first one shown.
+function PhaseAnnouncement({
+  phase,
+}: {
+  readonly phase: TimerPhase;
+}): JSX.Element {
+  const [firstStartMs] = useState(phase.startMs);
+  return (
+    <p className="sr-only" role="status">
+      {phase.startMs !== firstStartMs && TIMER_COPY.phaseStarted(phase.kind)}
+    </p>
+  );
+}
+
 // A running timer: the schedule's current phase, the time left of it and
 // its progress, kept to the browser's clock. It plays the timer's sound as
 // each period begins, unless the account's timer runs: CurrentTimerProvider
 // plays that one on every page. Another account's timer always plays, and
 // silences the reader's own. The schedule's durations are remembered for the
-// Timer panel in this tab, unless they are another account's. A schedule that
-// hasn't started yet shows no countdown.
+// Timer panel in this tab, unless they are another account's.
 function TimerDisplay({
   schedule,
   clock = systemNowMs,
   grimoireId,
   shared = false,
+  announcedElsewhere = false,
 }: {
   readonly schedule: TimerSchedule;
   readonly shared?: boolean;
+  // Whether the page has another display of this timer that announces it.
+  readonly announcedElsewhere?: boolean;
   readonly grimoireId?: GrimoireId | undefined;
   // The current time in milliseconds since the epoch.
   readonly clock?: () => number;
@@ -194,9 +210,6 @@ function TimerDisplay({
     }
   }, [shared, workMinutes, breakMinutes]);
 
-  if (phase?.kind === "not-started") {
-    return <InvalidTimer />;
-  }
   return (
     <section
       aria-label={TIMER_COPY.displayLabel}
@@ -215,9 +228,9 @@ function TimerDisplay({
         />
       )}
       {words !== undefined && <SprintPassage words={words} />}
-      <p className="sr-only" role="status">
-        {phase !== undefined && TIMER_COPY.phaseStarted(phase.kind)}
-      </p>
+      {phase !== undefined && announcedElsewhere === false && (
+        <PhaseAnnouncement phase={phase} />
+      )}
     </section>
   );
 }

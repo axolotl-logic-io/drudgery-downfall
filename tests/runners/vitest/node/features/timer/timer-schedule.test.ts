@@ -94,11 +94,9 @@ describe("a timer's phase", () => {
     });
   });
 
-  test("counts a start a little ahead of the clock as now, and one further ahead as not started", () => {
+  test("counts a start ahead of the clock as now, however far", () => {
     expect(timerPhaseAt(FIFTY_TEN, T - HALF_MINUTE_MS)).toStrictEqual(at(0));
-    expect(timerPhaseAt(FIFTY_TEN, T - 2 * MS_PER_MINUTE)).toStrictEqual({
-      kind: "not-started",
-    });
+    expect(timerPhaseAt(FIFTY_TEN, T - 2 * MS_PER_MINUTE)).toStrictEqual(at(0));
   });
 
   test("next shows a new second when its remaining time crosses one", () => {

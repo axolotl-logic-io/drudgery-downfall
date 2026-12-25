@@ -8,10 +8,11 @@ import { render } from "vitest-browser-react";
 import { inSiteFrame } from "#tests/runners/vitest/browser/shared/site-frame-test-kit.tsx";
 import { signOut } from "#tests/runners/vitest/shared/current-user-test-kit.ts";
 import { named } from "#tests/shared/stable/named.ts";
-import InvalidTimerPage from "@/app/timer/[...invalid]/page.tsx";
+import InvalidTimerPage, { metadata } from "@/app/timer/[...invalid]/page.tsx";
 import StreamTimerPage from "@/app/timer/user/[account]/page.tsx";
 import { HeaderLinksAt } from "@/components/features/site/header-links.tsx";
 import { TIMER_COPY } from "@/copy/features/timer/timer.ts";
+import { pageTitle } from "@/copy/shared/site.ts";
 import { isTimerFocus } from "@/util/features/timer/timer-path.ts";
 
 vi.mock(import("next/navigation"), () => import("./timer-router-test-kit.ts"));
@@ -79,6 +80,10 @@ async function openLink(
 }
 
 describe("a timer link that names no timer", () => {
+  test("names the problem in the page's title", () => {
+    expect(metadata.title).toBe(pageTitle(TIMER_COPY.invalidHeading));
+  });
+
   test.for(LINKS)("$link says so under the header", async (link) => {
     await openLink(link, {});
 

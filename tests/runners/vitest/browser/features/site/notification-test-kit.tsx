@@ -35,4 +35,19 @@ function NotificationExample({
   );
 }
 
-export { NotificationExample };
+// A control whose request is answered later, through the show that it had then.
+function Requester({
+  label,
+  onRequest,
+}: {
+  readonly label: string;
+  readonly onRequest: (show: ReturnType<typeof useNotification>) => void;
+}): JSX.Element {
+  const show = useNotification();
+  const request = useCallback((): void => {
+    onRequest(show);
+  }, [onRequest, show]);
+  return <Button onClick={request}>{label}</Button>;
+}
+
+export { NotificationExample, Requester };

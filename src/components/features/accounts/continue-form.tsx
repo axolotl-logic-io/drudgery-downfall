@@ -26,13 +26,11 @@ function ContinueForm({
   token,
   destination,
   signup,
-  timeZones,
 }: {
   readonly token: string;
   readonly destination: string | undefined;
-  readonly signup: boolean;
   // The time zones to choose from at sign-up.
-  readonly timeZones: readonly string[];
+  readonly signup?: { readonly timeZones: readonly string[] } | undefined;
 }): JSX.Element {
   const [name, setName] = useState("");
   function changeName(event: ChangeEvent<HTMLInputElement>): void {
@@ -69,7 +67,7 @@ function ContinueForm({
           value={destination}
         />
       )}
-      {signup === true && (
+      {signup !== undefined && (
         <TextField
           ref={nameRef}
           label={ACCOUNT_COPY.nameLabel}
@@ -82,7 +80,7 @@ function ContinueForm({
           error={error}
         />
       )}
-      {signup === true && <TimeZoneField choices={timeZones} />}
+      {signup !== undefined && <TimeZoneField choices={signup.timeZones} />}
       {state.kind === "error" && <Alert>{state.message}</Alert>}
       <Button type="submit" busy={busy}>
         {LINK_PAGE_COPY.continue}

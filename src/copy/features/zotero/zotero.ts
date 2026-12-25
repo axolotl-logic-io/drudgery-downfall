@@ -30,6 +30,7 @@ const ZOTERO_COPY = {
       confirm: "Disconnect",
       cancel: "Cancel",
     },
+    disconnectFailed: "Zotero couldn’t be disconnected. Try again.",
     // The site can no longer read the key that disconnecting revokes.
     reconnectFirst:
       "Zotero couldn’t be disconnected, because its saved access can’t be read any more. Connect Zotero again, then disconnect it.",

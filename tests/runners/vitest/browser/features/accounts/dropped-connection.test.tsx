@@ -1,4 +1,4 @@
-import type { JSX } from "react";
+import type { ComponentProps, JSX } from "react";
 import { describe, expect, test, vi } from "vitest";
 import { page } from "vitest/browser";
 import { render } from "vitest-browser-react";
@@ -39,13 +39,14 @@ function nameField(): ReturnType<typeof page.getByRole> {
   return page.getByRole(...named("textbox", ACCOUNT_COPY.nameLabel));
 }
 
-function continueForm(isSignup: boolean): JSX.Element {
+function continueForm(
+  signup?: ComponentProps<typeof ContinueForm>["signup"],
+): JSX.Element {
   return (
     <ContinueForm
       token="verification"
       destination={undefined}
-      signup={isSignup}
-      timeZones={TIME_ZONES}
+      signup={signup}
     />
   );
 }
@@ -105,7 +106,7 @@ describe("account forms that get no answer", () => {
 
   test("the sign-up form keeps the name", async () => {
     vi.mocked(continueSignInAction).mockRejectedValueOnce(DROPPED);
-    await render(continueForm(true));
+    await render(continueForm({ timeZones: TIME_ZONES }));
     await nameField().fill("Mabel");
     await button(LINK_PAGE_COPY.continue).click();
 
@@ -115,7 +116,7 @@ describe("account forms that get no answer", () => {
 
   test("the sign-in link's Continue can be pressed again", async () => {
     vi.mocked(continueSignInAction).mockRejectedValueOnce(DROPPED);
-    await render(continueForm(false));
+    await render(continueForm());
     await button(LINK_PAGE_COPY.continue).click();
 
     await expect.element(alert(LINK_PAGE_COPY.continueFailed)).toBeVisible();

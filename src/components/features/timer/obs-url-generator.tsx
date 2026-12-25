@@ -34,9 +34,7 @@ function ObsPreview({
         data-timer-viewport="preview"
       >
         <div className={TIMER_STAGE_CLASSES} data-timer-stage="">
-          {preview.kind !== "not-started" && (
-            <TimerFace schedule={schedule} phase={preview} words={undefined} />
-          )}
+          <TimerFace schedule={schedule} phase={preview} words={undefined} />
         </div>
       </div>
     </figure>

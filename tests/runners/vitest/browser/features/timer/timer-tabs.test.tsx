@@ -2,6 +2,7 @@
 // sounds, and how the others learn of a change. The test takes the part of
 // another tab.
 
+import { usePathname } from "next/navigation";
 import type { JSX } from "react";
 import { describe, expect, onTestFinished, test, vi } from "vitest";
 import { page } from "vitest/browser";
@@ -11,8 +12,11 @@ import {
   listenForSounds,
 } from "#tests/runners/vitest/browser/shared/sound-test-kit.ts";
 import {
+  LAPTOP_VIEWPORT,
+  PHONE_VIEWPORT,
   press,
   settled,
+  setViewport,
 } from "#tests/runners/vitest/browser/shared/stable/browser.ts";
 import { sampleUserId } from "#tests/runners/vitest/shared/id-test-kit.ts";
 import { named } from "#tests/shared/stable/named.ts";
@@ -74,6 +78,12 @@ async function openPlayingTab(): Promise<() => Promise<void>> {
     closed.resolve();
     await tab;
   };
+}
+
+function announcement(): ReturnType<typeof page.getByRole> {
+  return page
+    .getByRole("status")
+    .filter({ hasText: TIMER_COPY.phaseStarted("break") });
 }
 
 async function locks(): Promise<Record<"held" | "waiting", number>> {
@@ -158,6 +168,47 @@ describe("the account timer's sounds", () => {
     await expect.element(phaseHeading("Break")).toBeVisible();
     await settled();
     expect(played()).toStrictEqual(effects("break-begins"));
+  });
+});
+
+// Where a screen reader reads the page beside an open panel, only one of them
+// announces. It doesn't read a page that a panel covers.
+describe("a new period with the Timer panel open", () => {
+  test.for([
+    { open: "beside the Timer page", viewport: LAPTOP_VIEWPORT, count: 1 },
+    { open: "over the Timer page", viewport: PHONE_VIEWPORT, count: 2 },
+  ])(
+    "is announced by $count of the displays $open",
+    async ({ viewport, count }) => {
+      await setViewport(viewport);
+      const moveTo = siteClock();
+      await render(
+        accountTimer(
+          <>
+            <OwnTimer />
+            <PanelTimer />
+          </>,
+        ),
+      );
+      await expect.element(countdown()).toHaveLength(2);
+
+      moveTo(OWN.workMinutes);
+
+      await expect.element(phaseHeading("Break")).toHaveLength(2);
+      await expect.element(announcement()).toHaveLength(count);
+    },
+  );
+
+  test("is announced by the panel beside another page", async () => {
+    vi.mocked(usePathname).mockReturnValue("/");
+    await setViewport(LAPTOP_VIEWPORT);
+    const moveTo = siteClock();
+    await render(accountTimer(<PanelTimer />));
+    await expect.element(countdown()).toBeVisible();
+
+    moveTo(OWN.workMinutes);
+
+    await expect.element(announcement()).toHaveLength(1);
   });
 });
 

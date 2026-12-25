@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { readSprintWordsAction } from "@/actions/features/timer/sprint-action.ts";
+import { reportAsyncEventFailure } from "@/components/base/async-event.ts";
 import type { TimerSchedule } from "@/domain/features/timer/schedule.ts";
 import type {
   FollowedTimer,
@@ -22,6 +23,9 @@ interface SprintRead {
   readonly dayEndsMs: number;
 }
 
+// The account's sprint words, read again after each save and each midnight. A
+// read that fails is tried again as the device reconnects or the tab comes
+// back into view, and until then the previous totals stay.
 function useSprintWords(
   account: UserId | undefined,
   history: readonly FollowedTimer[] | undefined,
@@ -32,41 +36,52 @@ function useSprintWords(
   const [day, setDay] = useState(0);
   let words: SprintWords | undefined;
   let dayEndsMs = 0;
+  let readDay = 0;
   const doesReadMatch =
     read !== undefined &&
     read.account === account &&
     read.grimoireId === grimoireId &&
     read.history === history;
   if (doesReadMatch) {
-    ({ words, dayEndsMs } = read);
+    ({ words, dayEndsMs, day: readDay } = read);
   }
   useEffect((): (() => void) | undefined => {
     if (words === undefined) {
       return undefined;
     }
-    const timeout = setTimeout(
-      () => {
-        setDay((previous) => previous + 1);
-      },
-      Math.max(dayEndsMs - systemNowMs(), 0),
-    );
+    function endDay(): void {
+      setDay(readDay + 1);
+    }
+    // A timeout stops while the device sleeps.
+    function checkDay(): void {
+      if (systemNowMs() >= dayEndsMs) {
+        endDay();
+      }
+    }
+    const timeout = setTimeout(endDay, Math.max(dayEndsMs - systemNowMs(), 0));
+    document.addEventListener("visibilitychange", checkDay);
     return (): void => {
       clearTimeout(timeout);
+      document.removeEventListener("visibilitychange", checkDay);
     };
-  }, [words, dayEndsMs]);
+  }, [words, dayEndsMs, readDay]);
   useEffect((): (() => void) | undefined => {
     if (
       account === undefined ||
       history === undefined ||
-      (doesReadMatch && read.saved === saved && read.day === day)
+      (doesReadMatch && read.saved === saved && readDay === day)
     ) {
       return undefined;
     }
     let isCurrent = true;
-    async function refresh(
-      user: UserId,
-      timers: readonly FollowedTimer[],
-    ): Promise<void> {
+    let isReading = false;
+    const user = account;
+    const timers = history;
+    async function refresh(): Promise<void> {
+      if (isReading) {
+        return;
+      }
+      isReading = true;
       try {
         const answer = await readSprintWordsAction({
           account: user,
@@ -86,12 +101,31 @@ function useSprintWords(
       } catch {
         // A failed read leaves the countdown and previous totals visible.
       }
+      isReading = false;
     }
-    refresh(account, history).catch(() => undefined);
+    function retry(): void {
+      if (!document.hidden) {
+        reportAsyncEventFailure(refresh());
+      }
+    }
+    reportAsyncEventFailure(refresh());
+    globalThis.addEventListener("online", retry);
+    document.addEventListener("visibilitychange", retry);
     return (): void => {
       isCurrent = false;
+      globalThis.removeEventListener("online", retry);
+      document.removeEventListener("visibilitychange", retry);
     };
-  }, [account, grimoireId, history, saved, day, doesReadMatch, read]);
+  }, [account, grimoireId, history, saved, day, doesReadMatch, read, readDay]);
+  if (words !== undefined && readDay !== day) {
+    return {
+      ...words,
+      sprints: words.sprints.map((sprint) => ({
+        ...sprint,
+        writtenToday: false,
+      })),
+    };
+  }
   return words;
 }
 

@@ -13,7 +13,7 @@ const LATE_LIMIT_MS: number = MS_PER_MINUTE;
 
 interface Shown {
   readonly schedule: string;
-  // The latest period shown, or -Infinity before the schedule starts.
+  // When the latest period shown began.
   readonly periodStart: number;
 }
 
@@ -67,10 +67,7 @@ function useTimerSounds(
   const path = timerPath(schedule);
   const isFollowing = nowMs !== undefined;
   const kind = phase?.kind;
-  const periodStart =
-    phase !== undefined && phase.kind !== "not-started"
-      ? phase.startMs
-      : Number.NEGATIVE_INFINITY;
+  const periodStart = phase?.startMs;
   useEffect((): (() => void) | undefined => {
     if (!isFollowing) {
       return undefined;
@@ -91,7 +88,7 @@ function useTimerSounds(
     };
   }, [path, isFollowing, role]);
   useEffect(() => {
-    if (nowMs === undefined) {
+    if (nowMs === undefined || periodStart === undefined) {
       return;
     }
     const before: number | undefined =

@@ -123,7 +123,7 @@ describe("requests to Zotero that get no answer", () => {
     await expect.element(sync).toBeEnabled();
   });
 
-  test("disconnect says the change was not saved and keeps the account", async () => {
+  test("disconnect says that it failed and keeps the account", async () => {
     await render(setupPanel(CONNECTED));
     const disconnect = page.getByRole(
       ...named("button", SETUP.steps.disconnect),
@@ -141,9 +141,7 @@ describe("requests to Zotero that get no answer", () => {
 
     // The message stays after the confirmation that it came from has closed.
     await expect.element(page.getByRole("alertdialog")).not.toBeInTheDocument();
-    await expect
-      .element(page.getByText(PASSAGES_COPY.saveFailed))
-      .toBeVisible();
+    await expect.element(page.getByText(SETUP.disconnectFailed)).toBeVisible();
     await expect.element(disconnect).toBeEnabled();
   });
 

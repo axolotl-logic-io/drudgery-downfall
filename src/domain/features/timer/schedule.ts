@@ -25,16 +25,13 @@ const DURATIONS = z.object(PERIOD_LENGTHS).readonly();
 type TimerDurations = z.infer<typeof DURATIONS>;
 
 // Where a timer is at one instant: when its phase began, how long is left,
-// and how much has passed, from 0 up to but not including 1. A schedule
-// that starts further ahead than START_CLOCK_SKEW_MS has no phase yet.
-type TimerPhase =
-  | {
-      readonly kind: "work" | "break";
-      readonly startMs: number;
-      readonly remainingMs: number;
-      readonly elapsedFraction: number;
-    }
-  | { readonly kind: "not-started" };
+// and how much has passed, from 0 up to but not including 1.
+interface TimerPhase {
+  readonly kind: "work" | "break";
+  readonly startMs: number;
+  readonly remainingMs: number;
+  readonly elapsedFraction: number;
+}
 
 export type { TimerDurations, TimerPhase, TimerSchedule };
 export { DURATIONS, INSTANT_MS, SCHEDULE };

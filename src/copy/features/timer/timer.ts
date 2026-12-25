@@ -25,6 +25,7 @@ function sprintWords(words: number): string {
 const PHASES = { work: "Work", break: "Break" } as const;
 const OPEN_PANEL = "Open Timer panel";
 const START = "Start";
+const INVALID_HEADING = "This isn’t a timer link";
 
 const TIMER_COPY = {
   heading: "Timer",
@@ -37,7 +38,6 @@ const TIMER_COPY = {
   next: (kind: keyof typeof PHASES): string => `Next · ${PHASES[kind]}`,
   title: pageTitle("Timer"),
   panelLink: "Timer",
-  runningTitle: pageTitle("Running timer"),
   sharedTitle: pageTitle("Shared timer"),
   idle: `To start a timer, select ${OPEN_PANEL}, then select ${START}.`,
   sharedWaiting: "This timer hasn’t started yet.",
@@ -74,7 +74,8 @@ const TIMER_COPY = {
     "This public URL shows only your current timer, without the site’s header or panels. Paste it into an OBS Browser Source.",
   // What a screen reader hears after a copy.
   copied: "URL copied.",
-  invalidHeading: "This isn’t a timer link",
+  invalidTitle: pageTitle(INVALID_HEADING),
+  invalidHeading: INVALID_HEADING,
   invalid: "Personal timer links use the account’s address.",
 } as const;
 

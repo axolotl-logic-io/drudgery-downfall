@@ -5,7 +5,7 @@ import {
   listenForSounds,
 } from "#tests/runners/vitest/browser/shared/sound-test-kit.ts";
 import { named } from "#tests/shared/stable/named.ts";
-import { MS_PER_SECOND } from "@/constants/shared/time.ts";
+import { MS_PER_MINUTE, MS_PER_SECOND } from "@/constants/shared/time.ts";
 import { TIMER_COPY } from "@/copy/features/timer/timer.ts";
 import type { TimerSchedule } from "@/domain/features/timer/schedule.ts";
 import {
@@ -34,18 +34,18 @@ describe("the running timer", () => {
     test("repeats at exact boundaries", async () => {
       const { returnToTabAt } = await renderTimer(FIFTY_TEN);
 
+      const status = page
+        .getByRole(...named("region", TIMER_COPY.displayLabel))
+        .getByRole("status");
+
       await expect.element(page.getByText("Next · Break 10 min")).toBeVisible();
+      await expect.element(status).toBeEmptyDOMElement();
 
       returnToTabAt(minutesAfter(FIFTY_TEN, WORK));
 
       await expect.element(phaseHeading("Break")).toBeVisible();
       await expect.element(page.getByText("Next · Work 50 min")).toBeVisible();
       await expect.element(countdown()).toHaveTextContent("10:00");
-
-      const status = page
-        .getByRole(...named("region", TIMER_COPY.displayLabel))
-        .getByRole("status");
-
       await expect.element(status).toHaveTextContent("Break time.");
       expect(progressShown()).toBe(0);
 
@@ -88,6 +88,13 @@ describe("the running timer", () => {
     });
 
     // The server's clock sets the start, and the browser's can be behind it.
+    test("a timer that starts minutes ahead of the browser's clock shows its first period", async () => {
+      await renderTimer(FIFTY_TEN, T - 2 * MS_PER_MINUTE);
+
+      await expect.element(phaseHeading("Work")).toBeVisible();
+      await expect.element(countdown()).toHaveTextContent("50:00");
+    });
+
     test("a timer that starts seconds ahead of the browser's clock begins quietly", async () => {
       const played = listenForSounds();
       const { returnToTabAt } = await renderTimer(

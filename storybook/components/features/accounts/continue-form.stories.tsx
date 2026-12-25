@@ -18,26 +18,18 @@ const meta = preview.meta({
   args: {
     token: "story-verification-token",
     destination: "/grimoires",
-    timeZones: TIME_ZONES,
   },
 });
 
-export const SignIn = meta.story({
-  args: {
-    signup: false,
-  },
-});
+export const SignIn = meta.story();
 
 export const SignUp = meta.story({
   args: {
-    signup: true,
+    signup: { timeZones: TIME_ZONES },
   },
 });
 
 export const Failed = meta.story({
-  args: {
-    signup: false,
-  },
   beforeEach: (): void => {
     mocked(continueSignInAction).mockRejectedValueOnce(new Error("No answer"));
   },

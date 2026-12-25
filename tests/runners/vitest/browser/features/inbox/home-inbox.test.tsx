@@ -7,6 +7,7 @@ import {
   SKETCH,
   STREAK_GRIMOIRE,
 } from "#tests/runners/vitest/browser/shared/streak-grimoire-samples.ts";
+import { usePathname } from "#tests/runners/vitest/shared/router-test-kit.ts";
 import { savedWithHistory } from "#tests/runners/vitest/shared/saved-passage-change-test-kit.ts";
 import { named } from "#tests/shared/stable/named.ts";
 import { changeSnoozesAction } from "@/actions/features/inbox/snooze-actions.ts";
@@ -16,6 +17,11 @@ import { HomeInbox } from "@/components/features/inbox/home-inbox.tsx";
 import { INBOX_COPY } from "@/copy/features/inbox/inbox.ts";
 import { PASSAGES_COPY } from "@/copy/features/passages/passages.ts";
 import { inboxTasks } from "@/rules/features/inbox/inbox.ts";
+
+vi.mock(
+  import("next/navigation"),
+  () => import("#tests/runners/vitest/shared/router-test-kit.ts"),
+);
 
 const ADDRESS = { grimoireId: STREAK_GRIMOIRE.grimoire.id, number: 2 } as const;
 const HOME: Parameters<typeof inboxTasks>[0] = {
@@ -105,6 +111,21 @@ describe("the Inbox on Home", () => {
       .element(page.getByRole("alert"))
       .toHaveTextContent(INBOX_COPY.failed);
     await expect.element(sketch()).toBeVisible();
+  });
+
+  test("a snooze that fails after the user leaves says so on the next page", async () => {
+    const snooze = holdAction(vi.mocked(changeSnoozesAction));
+    const { rerender } = await render(<HomeInbox tasks={AWAKE} />);
+    await button(INBOX_COPY.snoozeTask(SKETCH)).click();
+    await snooze.called;
+    usePathname.mockReturnValue("/timer");
+    await rerender(<main />);
+
+    snooze.answer({ kind: "problem", text: INBOX_COPY.failed });
+
+    await expect
+      .element(page.getByRole("alert"))
+      .toHaveTextContent(INBOX_COPY.failed);
   });
 
   test("checking off a recurring task marks it done today", async () => {

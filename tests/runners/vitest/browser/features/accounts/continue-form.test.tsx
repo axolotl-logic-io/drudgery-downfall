@@ -34,8 +34,7 @@ function signUpForm(): JSX.Element {
     <ContinueForm
       token="verification"
       destination={undefined}
-      signup={true}
-      timeZones={TIME_ZONES}
+      signup={{ timeZones: TIME_ZONES }}
     />
   );
 }

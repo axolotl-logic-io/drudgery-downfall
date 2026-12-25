@@ -198,7 +198,7 @@ const ESSAY_COPY = Object.freeze({
     "The place for this paragraph is no longer available.",
   destinationMissing: "The destination is no longer available.",
   cycle: "A section can’t move into itself or a section inside it.",
-  failed: "The change couldn’t be saved. Try again.",
+  failed: "The change to your essay couldn’t be saved. Try again.",
   // The page stays open with any text the user hasn't saved.
   signedOut:
     "You’re signed out, so this couldn’t be saved. Sign in again in another tab, then try again here.",

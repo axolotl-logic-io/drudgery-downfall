@@ -2,8 +2,10 @@
 
 import { eq } from "drizzle-orm";
 import { describe, expect, test } from "vitest";
+import { spyOnErrorLog } from "#tests/runners/vitest/server/shared/error-log-test-kit.ts";
 import { writeWhileHeld } from "#tests/runners/vitest/server/shared/lock-test-kit.ts";
 import { signIn } from "#tests/runners/vitest/server/shared/session-test-kit.ts";
+import { matching } from "#tests/runners/vitest/shared/matchers.mts";
 import { testUser } from "#tests/shared/test-database/user-test-kit.ts";
 import {
   startCurrentTimerAction,
@@ -31,16 +33,27 @@ const NEXT_MS = Date.parse("2026-12-12T09:12:00Z");
 const LAST_MS = Date.parse("2026-12-12T09:20:00Z");
 
 describe("the timer an account saved", () => {
-  test("is empty when there is none or it can't be read", async () => {
+  test("is empty when there is none", async () => {
     const { id } = await testUser();
 
     await expect(readCurrentTimer(id)).resolves.toStrictEqual(EMPTY_TIMER);
+  });
 
+  test("is empty at its revision when it can't be read, and logs why", async () => {
+    const { id } = await testUser();
+    const errorLog = spyOnErrorLog();
     await getDb()
       .insert(accountTimers)
       .values({ userId: id, revision: 4, history: { old: true } });
 
-    await expect(readCurrentTimer(id)).resolves.toStrictEqual(EMPTY_TIMER);
+    await expect(readCurrentTimer(id)).resolves.toStrictEqual({
+      revision: 4,
+      history: [],
+    });
+    expect(errorLog).toHaveBeenCalledExactlyOnceWith(
+      matching.stringContaining("unreadable"),
+      matching.stringContaining("history"),
+    );
   });
 });
 
@@ -118,6 +131,7 @@ describe("starting a timer", () => {
 
   test("replaces a timer that can't be read", async () => {
     const { id } = await testUser();
+    spyOnErrorLog();
     await getDb()
       .insert(accountTimers)
       .values({ userId: id, revision: 4, history: { old: true } });
@@ -125,7 +139,7 @@ describe("starting a timer", () => {
     await startCurrentTimer(id, FIRST, () => START_MS);
 
     await expect(readCurrentTimer(id)).resolves.toStrictEqual({
-      revision: 1,
+      revision: 5,
       history: [
         { schedule: { ...FIRST, startMs: START_MS }, fromMs: START_MS },
       ],

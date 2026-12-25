@@ -53,6 +53,21 @@ function sprintWords(isWrittenToday: boolean): SprintWords {
   };
 }
 
+const LATER_SPRINTS: SprintWords["sprints"] = [
+  { startMs: T, schedule: FIFTY_TEN, words: 150, writtenToday: true },
+];
+
+// Time moves only as the test moves it.
+function freezeTime(): void {
+  vi.useFakeTimers({
+    now: T,
+    toFake: ["setTimeout", "clearTimeout", "Date"],
+  });
+  onTestFinished(() => {
+    vi.useRealTimers();
+  });
+}
+
 // The site's timer as each page's read brings it, in a new object.
 function siteTimer(): JSX.Element {
   return (
@@ -96,13 +111,7 @@ describe("sprint words", () => {
   });
 
   test("leave Today’s sprints when midnight passes while another page shows", async () => {
-    vi.useFakeTimers({
-      now: T,
-      toFake: ["setTimeout", "clearTimeout", "Date"],
-    });
-    onTestFinished(() => {
-      vi.useRealTimers();
-    });
+    freezeTime();
     vi.mocked(readSprintWordsAction)
       .mockResolvedValueOnce(sprintWords(true))
       .mockResolvedValue(sprintWords(false));
@@ -119,6 +128,52 @@ describe("sprint words", () => {
     await expect
       .element(page.getByText("+120 words this sprint"))
       .toBeVisible();
+    await expect.element(today).not.toBeInTheDocument();
+  });
+
+  test("leave Today’s sprints at midnight even if the new day can't be read, until it is", async () => {
+    freezeTime();
+    vi.mocked(readSprintWordsAction)
+      .mockResolvedValueOnce({
+        ...sprintWords(true),
+        msUntilNextDay: MS_PER_SECOND,
+      })
+      .mockRejectedValueOnce(new TypeError("Failed to fetch"))
+      .mockResolvedValue({ ...sprintWords(true), sprints: LATER_SPRINTS });
+    await render(keptPage("visible"));
+    const today = page.getByRole(...named("region", TIMER_COPY.sprintsToday));
+
+    await expect.element(today).toBeVisible();
+
+    await vi.advanceTimersByTimeAsync(MS_PER_SECOND);
+
+    await expect.element(today).not.toBeInTheDocument();
+    await expect
+      .element(page.getByText("+120 words this sprint"))
+      .toBeVisible();
+
+    await expect.poll(() => readSprintWordsAction).toHaveBeenCalledTimes(2);
+    globalThis.dispatchEvent(new Event("online"));
+
+    await expect
+      .element(page.getByText("+150 words this sprint"))
+      .toBeVisible();
+    await expect.element(today).toBeVisible();
+  });
+
+  test("leave Today’s sprints when the device wakes after midnight", async () => {
+    freezeTime();
+    vi.mocked(readSprintWordsAction)
+      .mockResolvedValueOnce(sprintWords(true))
+      .mockResolvedValue(sprintWords(false));
+    await render(keptPage("visible"));
+    const today = page.getByRole(...named("region", TIMER_COPY.sprintsToday));
+
+    await expect.element(today).toBeVisible();
+
+    vi.setSystemTime(T + 2 * MS_PER_HOUR);
+    document.dispatchEvent(new Event("visibilitychange"));
+
     await expect.element(today).not.toBeInTheDocument();
   });
 });

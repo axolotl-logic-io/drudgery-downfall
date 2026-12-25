@@ -8,7 +8,6 @@ import { ConfirmDialog } from "@/components/base/confirm-dialog.tsx";
 import { Stack } from "@/components/base/stack.tsx";
 import { Heading } from "@/components/base/typography.tsx";
 import { KeyWarning } from "@/components/features/zotero/key-warning.tsx";
-import { PASSAGES_COPY } from "@/copy/features/passages/passages.ts";
 import { ZOTERO_COPY } from "@/copy/features/zotero/zotero.ts";
 import { useNotification } from "@/hooks/shared/use-notification.ts";
 import { useRequest } from "@/hooks/shared/use-request.ts";
@@ -61,7 +60,7 @@ function ConnectedStep({
 }: {
   readonly username: string;
 }): JSX.Element {
-  const { busy, request } = useRequest(PASSAGES_COPY.saveFailed);
+  const { busy, request } = useRequest(COPY.disconnectFailed);
   const notify = useNotification();
   function disconnect(): void {
     reportAsyncEventFailure(

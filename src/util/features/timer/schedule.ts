@@ -12,12 +12,6 @@ import type {
   TimerSchedule,
 } from "@/domain/features/timer/schedule.ts";
 
-// How far ahead of the viewer's clock a start may be and still count as
-// started now, for two devices whose clocks disagree a little. A start
-// further ahead is a link to a schedule that hasn't begun, which a timer
-// doesn't support.
-const START_CLOCK_SKEW_MS: number = MS_PER_MINUTE;
-
 function timeIntoCycle(schedule: TimerSchedule, elapsedMs: number): number {
   const cycleMs =
     (schedule.workMinutes + schedule.breakMinutes) * MS_PER_MINUTE;
@@ -26,14 +20,12 @@ function timeIntoCycle(schedule: TimerSchedule, elapsedMs: number): number {
 
 // Where schedule is at nowMs. The work period runs from each cycle's start
 // up to, not including, its length; the break runs from there up to, not
-// including, the next cycle.
+// including, the next cycle. A start ahead of nowMs, from a device whose clock
+// is ahead, counts as now.
 function timerPhaseAt(schedule: TimerSchedule, nowMs: number): TimerPhase {
   const workMs = schedule.workMinutes * MS_PER_MINUTE;
   const breakMs = schedule.breakMinutes * MS_PER_MINUTE;
   const elapsedMs = nowMs - schedule.startMs;
-  if (elapsedMs < -START_CLOCK_SKEW_MS) {
-    return { kind: "not-started" };
-  }
   const intoCycle = timeIntoCycle(schedule, elapsedMs);
   const cycleStartMs = Math.max(schedule.startMs, nowMs) - intoCycle;
   if (intoCycle < workMs) {

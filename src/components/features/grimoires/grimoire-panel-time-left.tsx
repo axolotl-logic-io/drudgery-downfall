@@ -20,7 +20,7 @@ function RunningTimeLeft({
   function showTimer(): void {
     selectGrimoirePanelTab("timer");
   }
-  if (phase === undefined || phase.kind === "not-started") {
+  if (phase === undefined) {
     return null;
   }
   const left = formatRemaining(phase.remainingMs);
