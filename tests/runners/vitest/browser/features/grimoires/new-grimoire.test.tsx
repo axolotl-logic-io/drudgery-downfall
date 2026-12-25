@@ -14,7 +14,7 @@ import { startGrimoireAction } from "@/actions/features/grimoires/grimoire-actio
 import { NewGrimoire } from "@/components/features/grimoires/new-grimoire.tsx";
 import { PassageArrival } from "@/components/features/passages/passage-arrival.tsx";
 import { GRIMOIRE_NAME_MAX } from "@/constants/features/grimoires/grimoires.ts";
-import { SIGN_IN_PATH } from "@/constants/shared/routes.ts";
+import { GRIMOIRES_PATH, SIGN_IN_PATH } from "@/constants/shared/routes.ts";
 import { grimoirePath } from "@/util/features/grimoires/grimoire-path.ts";
 
 const NEW_PASSAGE = t("grimoireOverview.allPassages.newPassage");
@@ -113,6 +113,19 @@ test("the page of a grimoire just started focuses New passage", async () => {
   await startThenRedirect(STARTED);
 
   await expect.element(newGrimoire()).toBeEnabled();
+
+  const newPassage = await openGrimoire();
+
+  await expect.element(newPassage).toHaveFocus();
+});
+
+test("the page being left does not use up the focus meant for the next page", async () => {
+  await startThenRedirect(STARTED);
+
+  await expect.element(newGrimoire()).toBeEnabled();
+
+  usePathname.mockReturnValue(GRIMOIRES_PATH);
+  await render(<PassageArrival />);
 
   const newPassage = await openGrimoire();
 
