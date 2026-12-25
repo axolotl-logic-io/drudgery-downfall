@@ -65,7 +65,6 @@ function FightPortrait({
         <Button
           attached={true}
           busy={busy}
-          disabled={busy}
           onClick={onFlee}
           variant="secondary"
         >

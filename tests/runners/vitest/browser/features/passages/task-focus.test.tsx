@@ -175,6 +175,22 @@ describe("focus after a task leaves its group", () => {
     await expect.element(addBox()).toHaveFocus();
   });
 
+  test("focus that the user moved while a new task saves stays there", async () => {
+    const add = holdAction(vi.mocked(changeTaskAction));
+    await render(shownPassage(TASKS_SHOWN));
+    await addBox().fill("Water the seedlings");
+    await userEvent.keyboard("{Enter}");
+    await add.called;
+
+    await expect.element(addBox()).toHaveFocus();
+
+    checkbox(PASSPORT).element().focus();
+    add.answer(SAVED);
+
+    await expect.element(addBox()).toHaveValue("");
+    await expect.element(checkbox(PASSPORT)).toHaveFocus();
+  });
+
   test("removing a task focuses the next task's checkbox", async () => {
     const remove = holdAction(vi.mocked(changeTaskAction));
     const view = await render(shownPassage(TASKS_SHOWN));

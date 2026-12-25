@@ -7,6 +7,8 @@ import { createRoot } from "react-dom/client";
 import { describe, expect, test, vi } from "vitest";
 import { page } from "vitest/browser";
 import { render } from "vitest-browser-react";
+import { holdAction } from "#tests/runners/vitest/browser/shared/hold-action-test-kit.ts";
+import { nextRenderingUpdate } from "#tests/runners/vitest/browser/shared/stable/browser.ts";
 import { chooseOption } from "#tests/runners/vitest/browser/shared/stable/combobox.browser.ts";
 import {
   sampleGrimoireId,
@@ -46,6 +48,11 @@ const PARAGRAPH: ParagraphView = {
   version: 0,
   citations: [],
 };
+const NEXT_PARAGRAPH: ParagraphView = {
+  ...PARAGRAPH,
+  id: sampleNodeId(),
+  text: "The towns rebuilt.",
+};
 const DRAFT = "The roads flooded.";
 const DROPPED = new TypeError("Failed to fetch");
 
@@ -59,7 +66,7 @@ function editor(target: ParagraphTarget = { id: PARAGRAPH.id }): JSX.Element {
       title="Rivers Remembered"
       target={target}
       view={{
-        paragraphs: [PARAGRAPH],
+        paragraphs: [PARAGRAPH, NEXT_PARAGRAPH],
         current: "id" in target ? PARAGRAPH : undefined,
         index: 0,
         section: null,
@@ -132,7 +139,10 @@ describe("a refused paragraph save", () => {
   ])(
     "that $why says so and keeps the text",
     async ({ answer, target, problem }) => {
-      vi.mocked(saveParagraphAction).mockImplementationOnce(answer);
+      vi.mocked(saveParagraphAction).mockImplementationOnce(async () => {
+        await nextRenderingUpdate();
+        return await answer();
+      });
       await render(editor(target));
       await field.fill(DRAFT);
       await save.click();
@@ -140,8 +150,38 @@ describe("a refused paragraph save", () => {
       await expect.element(page.getByRole("alert")).toHaveTextContent(problem);
       await expect.element(field).toHaveTextContent(DRAFT);
       await expect.element(save).toBeEnabled();
+      await expect.element(save).toHaveFocus();
     },
   );
+
+  test("from Next puts the focus in the text", async () => {
+    const saving = holdAction(vi.mocked(saveParagraphAction));
+    await render(editor());
+    await field.fill(DRAFT);
+    await page.getByRole(...named("button", COPY.next)).click();
+    await saving.called;
+    await expect.element(field).not.toHaveFocus();
+    saving.answer({ kind: "refused", text: COPY.signedOut });
+
+    await expect.element(field).toHaveFocus();
+  });
+
+  test("that finds newer text puts the focus on that text's heading", async () => {
+    vi.mocked(saveParagraphAction).mockResolvedValueOnce({
+      kind: "conflict",
+      latest: { ...PARAGRAPH, text: "The roads reopened.", version: 1 },
+      version: 1,
+      savedBy: "Fern",
+      savedAt: new Date("2026-08-01T12:00:00Z"),
+    });
+    await render(editor());
+    await field.fill(DRAFT);
+    await save.click();
+
+    await expect
+      .element(page.getByRole(...named("heading", COPY.savedText)))
+      .toHaveFocus();
+  });
 
   test("goes on to Next when it is a redirect", async () => {
     vi.mocked(saveParagraphAction).mockImplementationOnce(() =>

@@ -5,7 +5,6 @@ import {
   Alert,
   EmptyText,
   FormStatus,
-  LoadingStatus,
   Notice,
 } from "@/components/base/form-message.tsx";
 
@@ -94,5 +93,5 @@ export const Empty = meta.story({
 });
 
 export const Loading = meta.story({
-  render: () => <LoadingStatus>Loading your grimoires…</LoadingStatus>,
+  render: () => <FormStatus icon="more">Loading your grimoires…</FormStatus>,
 });

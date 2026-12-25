@@ -52,7 +52,7 @@ function GrimoireMembers({
   const peopleId = useId();
   function removePerson({ id, displayName }: GrimoirePerson): void {
     notify(undefined);
-    // The control that was used goes, or is disabled meanwhile.
+    // The control that was used goes with the person's row.
     focusNext(() => headingRef.current);
     const request = { grimoireId: grimoire.id, person: id };
     if (id === viewer) {

@@ -178,8 +178,7 @@ function ParagraphEditor({
   const join = useCallback((): void => {
     save({ join: true });
   }, [save]);
-  const canSave =
-    !busy && (dirty || saved === undefined) && conflict === undefined;
+  const canSave = (dirty || saved === undefined) && conflict === undefined;
   const total = paragraphs.length + Number(current === undefined);
   return (
     <PageWorkspace inset="padded-above-dock" gap={3}>

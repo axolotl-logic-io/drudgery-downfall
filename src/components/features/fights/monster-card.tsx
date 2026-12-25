@@ -66,7 +66,7 @@ function CardAction({
         aria-describedby={description}
         aria-label={FIGHTS_COPY.fightMonster(monster.name)}
         busy={starting}
-        disabled={busy || reason !== undefined}
+        disabled={(busy && !starting) || reason !== undefined}
         onClick={onFight}
         size="sm"
         variant="primary"

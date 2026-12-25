@@ -47,9 +47,7 @@ function statusOf(state: LinkRequestState, isPending: boolean): string {
   return "";
 }
 
-// An email-only request form for signing in or signing up. The button keeps
-// focus while the request runs, so nothing moves someone who is by then
-// correcting the address.
+// An email-only request form for signing in or signing up.
 function LinkRequestForm({
   action,
 }: {
@@ -64,9 +62,7 @@ function LinkRequestForm({
     setEdited(true);
   }
   function beginSubmission(): void {
-    if (!busy) {
-      setEdited(false);
-    }
+    setEdited(false);
   }
   return (
     <Stack
@@ -86,7 +82,7 @@ function LinkRequestForm({
         type="email"
       />
       {state.kind === "error" && <Alert>{state.message}</Alert>}
-      <Button aria-disabled={busy} busy={busy} type="submit">
+      <Button busy={busy} type="submit">
         {LOGIN_COPY.send}
       </Button>
       <FormStatus>{edited === false && statusOf(state, busy)}</FormStatus>

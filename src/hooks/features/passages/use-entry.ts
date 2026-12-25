@@ -42,6 +42,7 @@ function useEntry({
       return;
     }
     setProblem(undefined);
+    inputRef.current?.focus();
     if (await onAdd(checked.text, setProblem)) {
       // Keep what was typed while the task saved.
       setText((current) => {
@@ -51,7 +52,9 @@ function useEntry({
         return current;
       });
     }
-    inputRef.current?.focus();
+    if (document.activeElement === document.body) {
+      inputRef.current?.focus();
+    }
   }
   return { text, problem, inputRef, change, submit };
 }

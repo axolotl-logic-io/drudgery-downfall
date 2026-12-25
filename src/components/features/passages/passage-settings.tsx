@@ -84,8 +84,8 @@ function SettingsForm({
   const action: SaveSettings = isZotero
     ? saveZoteroPassageSettingsAction
     : savePassageSettings;
-  // Save is disabled while it runs, which drops its focus. A refused name
-  // takes focus, so its error, which describes the field, is read.
+  // A refused name takes focus, so its error, which describes the field, is
+  // read.
   async function save(
     _previous: FormState,
     sent: FormData,

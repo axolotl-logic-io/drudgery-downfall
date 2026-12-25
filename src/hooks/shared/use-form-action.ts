@@ -9,9 +9,9 @@ import { useIsHydrated } from "@/hooks/shared/use-hydrated.ts";
 
 // A form's Server Action. Spread form on the <form>: it sends the action
 // itself before hydration, and after that submits without resetting, so what
-// the user entered stays. A submit while one runs is ignored, so the button
-// can stay focusable. failed gives the state to show when a request gets no
-// answer, such as when the connection drops.
+// the user entered stays. A submit while one runs is ignored, because
+// requestSubmit() doesn't press the busy button. failed gives the state to show
+// when a request gets no answer, such as when the connection drops.
 function useFormAction<State>(
   action: (previous: Awaited<State>, form: FormData) => Promise<State>,
   initial: Awaited<State>,

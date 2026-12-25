@@ -37,7 +37,6 @@ function TimerSettings({
   const { durations, work, rest } = useTimerDurationFields(schedule);
   const [isStarting, startSaving] = useTransition();
   const [isStopping, startStopping] = useTransition();
-  const busy = isStarting || isStopping;
   const start = useCallback((): void => {
     const next = { ...durations, startMs: clock() };
     startSaving(async () => {
@@ -57,14 +56,14 @@ function TimerSettings({
         <NativeSelectField {...work} />
         <NativeSelectField {...rest} />
       </div>
-      <Button busy={isStarting} disabled={busy} onClick={start}>
+      <Button busy={isStarting} disabled={isStopping} onClick={start}>
         {label}
       </Button>
       {schedule !== undefined && (
         <Button
           variant="secondary"
           busy={isStopping}
-          disabled={busy}
+          disabled={isStarting}
           onClick={stop}
         >
           {TIMER_COPY.stop}

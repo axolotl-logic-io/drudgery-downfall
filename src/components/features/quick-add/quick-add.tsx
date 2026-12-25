@@ -78,9 +78,6 @@ function QuickAdd({
   const returnFocusRef = useRef<HTMLElement | null>(null);
 
   function openDialog(event: MouseEvent<HTMLButtonElement>): void {
-    if (isLoading) {
-      return;
-    }
     const item = event.currentTarget;
     const drawer = item.closest("dialog");
     function show(result: QuickAddReply): void {
@@ -144,7 +141,6 @@ function QuickAdd({
   return (
     <>
       <Button
-        aria-disabled={isLoading}
         busy={isLoading}
         className="w-full justify-start"
         onClick={openDialog}

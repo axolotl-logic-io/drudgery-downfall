@@ -20,11 +20,7 @@ import {
   StepDialog,
 } from "@/components/base/dialog-steps.tsx";
 import { TextField } from "@/components/base/field.tsx";
-import {
-  Alert,
-  FormStatus,
-  LoadingStatus,
-} from "@/components/base/form-message.tsx";
+import { Alert, FormStatus } from "@/components/base/form-message.tsx";
 import { Icon } from "@/components/base/icon.tsx";
 import type { NewPassageZotero } from "@/components/features/grimoires/new-passage-zotero.ts";
 import { ZoteroSetupBusy } from "@/components/features/zotero/zotero-setup-busy.ts";
@@ -117,6 +113,7 @@ function NamedPassageForm({
     <DialogStepForm onSubmit={make}>
       <TextField
         autoComplete="off"
+        data-step-start={true}
         label={label}
         hint={`${COPY.hints(kind)} ${PASSAGES_COPY.nameHint}`}
         name="name"
@@ -209,6 +206,7 @@ function NewPassageDialog({
     (option) => option !== "zotero-collection" || zotero !== undefined,
   );
   let body: ReactNode;
+  let isWaiting = false;
   if (step === "kind") {
     body = (
       <DialogStepForm onSubmit={toDetails}>
@@ -249,13 +247,11 @@ function NewPassageDialog({
   } else if (zotero?.setup !== undefined && !loading) {
     body = <ZoteroSetupBusy value={setSaving}>{zotero.setup}</ZoteroSetupBusy>;
   } else {
+    isWaiting = true;
     body = (
-      <>
-        <LoadingStatus>{COPY.loadingZotero}</LoadingStatus>
-        <DialogStepFoot>
-          <DialogCancel>{COPY.cancel}</DialogCancel>
-        </DialogStepFoot>
-      </>
+      <DialogStepFoot>
+        <DialogCancel>{COPY.cancel}</DialogCancel>
+      </DialogStepFoot>
     );
   }
   let title: string = COPY.title;
@@ -272,7 +268,6 @@ function NewPassageDialog({
       current={current}
       label={COPY.steps}
       steps={[COPY.kind, COPY.details]}
-      firstField=".zotero-collection input"
       back={back}
       closeLabel={COPY.close}
       closeDisabled={saving}
@@ -290,6 +285,9 @@ function NewPassageDialog({
         </Button>
       }
     >
+      <FormStatus icon="more">
+        {isWaiting === true && COPY.loadingZotero}
+      </FormStatus>
       {body}
     </StepDialog>
   );

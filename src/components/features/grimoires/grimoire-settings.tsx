@@ -49,8 +49,7 @@ const STATUS_CONTROL = {
 } as const;
 
 // Deletes or restores the grimoire. The dialog's Delete shows its problem here;
-// Restore, which is on the page, reports it in a notification. The button keeps
-// focus while it is busy, for the user to try again.
+// Restore, which is on the page, reports it in a notification.
 function GrimoireStatusButton({
   status,
   busy,
@@ -71,7 +70,6 @@ function GrimoireStatusButton({
         variant={variant}
         tone={tone}
         busy={busy}
-        aria-disabled={busy}
         disabled={disabled}
         onClick={onChange}
       >
@@ -123,7 +121,7 @@ function GrimoireSettings({
       }
       return result;
     });
-    // The field shows the problem. The busy Save button lost its focus.
+    // The field shows the problem.
     if (!isSaved) {
       field?.focus();
     }
@@ -152,9 +150,6 @@ function GrimoireSettings({
     return field === null;
   }, []);
   function changeStatus(next: GrimoireStatus): void {
-    if (pending) {
-      return;
-    }
     reportAsyncEventFailure(
       requestStatus(async (): Promise<ActionResult> => {
         const result = await changeGrimoireStatusAction({
@@ -219,7 +214,7 @@ function GrimoireSettings({
             <DialogCancel disabled={pending}>
               {GRIMOIRE_COPY.cancelName}
             </DialogCancel>
-            <Button type="submit" busy={renaming} disabled={pending}>
+            <Button type="submit" busy={renaming} disabled={changingStatus}>
               {GRIMOIRE_COPY.saveName}
             </Button>
           </DialogActions>

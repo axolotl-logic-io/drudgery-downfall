@@ -24,6 +24,7 @@ function ProgressBar({
       className={mergeClasses(
         "block w-full appearance-none overflow-hidden rounded-full border-0 [&::-moz-progress-bar]:rounded-full [&::-webkit-progress-bar]:bg-transparent [&::-webkit-progress-value]:rounded-full",
         TONES[tone],
+        "forced-colors:border forced-colors:[&::-moz-progress-bar]:bg-system-highlight forced-colors:[&::-webkit-progress-value]:bg-system-highlight",
         className,
       )}
     />

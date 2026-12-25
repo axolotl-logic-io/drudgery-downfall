@@ -50,7 +50,7 @@ function SearchField({
       <input
         aria-label={label}
         autoComplete="off"
-        className="min-h-target min-w-0 flex-1 bg-transparent text-foreground placeholder:text-muted focus-visible:shadow-none focus-visible:outline-none [&::-webkit-search-cancel-button]:appearance-none"
+        className="min-h-target min-w-0 flex-1 bg-transparent text-foreground placeholder:text-muted focus-visible:outline-none [&::-webkit-search-cancel-button]:appearance-none"
         onChange={type}
         onKeyDown={clearOnEscape}
         placeholder={label}

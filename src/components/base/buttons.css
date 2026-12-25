@@ -1,6 +1,9 @@
 @custom-variant in-button-icon (
   [data-button]:not([data-button-size="sm"]) > [data-icon] > &
 );
+@custom-variant usable (
+  &:not(:disabled, [aria-disabled="true"], [aria-busy="true"], [data-disabled])
+);
 
 @utility button-spin {
   inline-size: 1rem;

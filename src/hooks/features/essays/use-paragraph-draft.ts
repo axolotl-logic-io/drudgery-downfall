@@ -28,6 +28,7 @@ import {
 } from "@/hooks/features/essays/use-paragraph-citations.ts";
 import { useParagraphViewport } from "@/hooks/features/essays/use-paragraph-viewport.ts";
 import { noteSavedWords } from "@/hooks/features/essays/use-saved-words.ts";
+import { useFocusReturn } from "@/hooks/shared/use-focus-return.ts";
 import { useIsHydrated } from "@/hooks/shared/use-hydrated.ts";
 import type { useNotification } from "@/hooks/shared/use-notification.ts";
 import { essayPath, paragraphPath } from "@/util/features/essays/essay-path.ts";
@@ -113,6 +114,7 @@ function useParagraphDraft(
   const [leaving, setLeaving] = useState<LeaveTarget | undefined>(undefined);
   const [problem, setProblem] = useState<string>();
   const [busy, startSave] = useTransition();
+  const returnFocusTo = useFocusReturn(!busy);
   const clickedRef = useRef<HTMLElement | null>(null);
   const bypassRef = useRef(false);
   const intentRef = useRef<SaveIntent>({});
@@ -164,6 +166,11 @@ function useParagraphDraft(
     [address, go],
   );
 
+  function refuse(text: string): void {
+    setProblem(text);
+    returnFocusTo(fieldRef);
+  }
+
   function save(request: SaveIntent = {}, version?: number): void {
     if (busy) {
       return;
@@ -184,7 +191,7 @@ function useParagraphDraft(
         },
       );
       if (change === undefined) {
-        setProblem(paragraphGone(target));
+        refuse(paragraphGone(target));
         return;
       }
       let result: Awaited<ReturnType<typeof saveParagraphAction>>;
@@ -192,7 +199,7 @@ function useParagraphDraft(
         result = await saveParagraphAction({ ...address, change });
       } catch (error) {
         unstable_rethrow(error);
-        setProblem(COPY.paragraphFailed);
+        refuse(COPY.paragraphFailed);
         return;
       }
       if (result.kind === "conflict") {
@@ -200,15 +207,15 @@ function useParagraphDraft(
         return;
       }
       if (result.kind === "refused") {
-        setProblem(result.text);
+        refuse(result.text);
         return;
       }
       if (result.kind === "unavailable") {
-        setProblem(paragraphGone(target));
+        refuse(paragraphGone(target));
         return;
       }
       if (result.kind !== "saved") {
-        setProblem(SAVE_PROBLEMS[result.kind]);
+        refuse(SAVE_PROBLEMS[result.kind]);
         return;
       }
 

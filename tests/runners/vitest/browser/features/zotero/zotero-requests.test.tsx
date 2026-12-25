@@ -14,6 +14,7 @@ import {
   reference,
   zoteroPassage,
 } from "#tests/runners/vitest/shared/zotero/reference-test-kit.ts";
+import { newPassageKindName } from "#tests/shared/parts/new-passage/names.ts";
 import { named } from "#tests/shared/stable/named.ts";
 import {
   changeZoteroReferenceAction,
@@ -69,8 +70,8 @@ const DIALOG: typeof GRIMOIRE_OVERVIEW_COPY.newPassage =
   GRIMOIRE_OVERVIEW_COPY.newPassage;
 
 // The New passage dialog with Zotero setup in it, as when the owner comes back
-// from Zotero.
-function setupPanel(setup: ZoteroSetup): JSX.Element {
+// from Zotero, or without it, as before it loads.
+function setupPanel(setup?: ZoteroSetup): JSX.Element {
   const href = grimoirePath(GRIMOIRE_ID);
   return (
     <NewPassageDialog
@@ -78,7 +79,7 @@ function setupPanel(setup: ZoteroSetup): JSX.Element {
       zotero={{
         href,
         back: href,
-        setup: (
+        setup: setup && (
           <ZoteroSetupPanel
             grimoireId={GRIMOIRE_ID}
             setup={setup}
@@ -237,5 +238,63 @@ describe("the import of a collection", () => {
     await expect.element(cancel).toBeEnabled();
     await cancel.click();
     await expect.element(dialog).not.toBeInTheDocument();
+  });
+});
+
+describe("focus in the Zotero step", () => {
+  const firstCollection = page.getByRole(...named("radio", "Botany"));
+  const next = page.getByRole(...named("button", DIALOG.next));
+
+  test("goes to the first collection when the step opens", async () => {
+    await render(setupPanel(CONNECTED));
+    await page.getByRole(...named("button", DIALOG.back)).click();
+    await next.click();
+
+    await expect.element(firstCollection).toHaveFocus();
+  });
+
+  test("goes to the first collection when the collections load, and the loading text is announced", async () => {
+    const view = await render(setupPanel());
+    await page
+      .getByRole(
+        ...named("button", GRIMOIRE_OVERVIEW_COPY.allPassages.newPassage),
+      )
+      .click();
+    const status = page.getByRole("dialog").getByRole("status").element();
+
+    expect(status).toHaveTextContent("");
+
+    await page
+      .getByRole(...named("radio", newPassageKindName("zotero-collection")))
+      .click();
+    await next.click();
+
+    await expect.element(status).toHaveTextContent(DIALOG.loadingZotero);
+    await expect
+      .element(page.getByRole(...named("button", DIALOG.back)))
+      .toHaveFocus();
+
+    await view.rerender(setupPanel(CONNECTED));
+
+    await expect.element(firstCollection).toHaveFocus();
+    expect(status).toHaveTextContent("");
+  });
+
+  test("goes to Connect once Zotero is disconnected", async () => {
+    const disconnect = holdAction(vi.mocked(disconnectZoteroAction));
+    const view = await render(setupPanel(CONNECTED));
+    await page.getByRole(...named("button", SETUP.steps.disconnect)).click();
+    await page
+      .getByRole("alertdialog")
+      .getByRole(...named("button", SETUP.disconnectConfirm.confirm))
+      .click();
+    await disconnect.called;
+    await expect.element(page.getByRole("alertdialog")).not.toBeInTheDocument();
+    await view.rerender(setupPanel({ kind: "not-connected" }));
+    disconnect.answer({ kind: "saved", revoked: true });
+
+    await expect
+      .element(page.getByRole(...named("button", SETUP.connect)))
+      .toHaveFocus();
   });
 });

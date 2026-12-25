@@ -20,23 +20,23 @@ function ProblemPanel({
   readonly message: string;
   // A failure that replaces the page is read out as soon as it shows.
   readonly announce?: boolean;
+  // Leaves out the frame around the words.
   readonly flush?: boolean;
   // useSettling()'s mark, while a client page hydrates.
   readonly settling?: "" | undefined;
   readonly children?: ReactNode;
 }): JSX.Element {
   const role: "alert" | undefined = announce === true ? "alert" : undefined;
-  return (
-    <Panel variant="feature" flush={flush} data-settling={settling}>
-      <Stack align="start" gap={4}>
-        <Heading as={as} size="page">
-          {heading}
-        </Heading>
-        <p role={role}>{message}</p>
-        {children}
-      </Stack>
-    </Panel>
+  const words = (
+    <Stack align="start" gap={4} data-settling={settling}>
+      <Heading as={as} size="page">
+        {heading}
+      </Heading>
+      <p role={role}>{message}</p>
+      {children}
+    </Stack>
   );
+  return flush === true ? words : <Panel variant="feature">{words}</Panel>;
 }
 
 export { ProblemPanel };

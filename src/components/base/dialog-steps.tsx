@@ -3,10 +3,11 @@
 import {
   type ComponentProps,
   createContext,
+  type FocusEvent,
   type JSX,
   type ReactNode,
   use,
-  useEffect,
+  useLayoutEffect,
   useRef,
 } from "react";
 import { Button } from "@/components/base/button.tsx";
@@ -46,34 +47,16 @@ function DialogStepForm(
   return <Stack {...props} as="form" gap={4} />;
 }
 
-// Focus the active choice, the name field or the step's first action.
-function focusDialogStepStart(
-  step: HTMLElement | null,
-  otherField = "button",
-): void {
-  for (const selector of [
-    "input:checked",
-    "input:not([type])",
-    otherField,
-    "button",
-  ]) {
-    const control = step?.querySelector<HTMLElement>(selector);
-    if (control) {
-      control.focus();
-      return;
-    }
-  }
-}
-
 // While closeDisabled is true, such as while a step saves, the dialog can't
-// close and Back does nothing.
+// close and Back does nothing. Focus moves to the control marked with
+// data-step-start, or else to the first button, when the step changes and when
+// the focused control gives way to other content, such as once a step loads.
 function StepDialog({
   label,
   steps,
   current,
   children,
   back,
-  firstField,
   open,
   closeDisabled = false,
   ...dialog
@@ -91,22 +74,34 @@ function StepDialog({
   readonly steps: readonly string[];
   readonly current: number;
   readonly back?: Back | undefined;
-  readonly firstField?: string;
 }): JSX.Element {
   const stepRef = useRef<HTMLDivElement>(null);
   const previousRef = useRef(current);
-  useEffect(() => {
-    if (previousRef.current === current) {
+  const focusedRef = useRef<Element | undefined>(undefined);
+  function noteFocus(event: FocusEvent): void {
+    focusedRef.current = event.target;
+  }
+  useLayoutEffect(() => {
+    const isNewStep = previousRef.current !== current;
+    previousRef.current = current;
+    if (open !== true) {
+      focusedRef.current = undefined;
       return;
     }
-    previousRef.current = current;
-    if (open === true) {
-      focusDialogStepStart(stepRef.current, firstField);
+    const isFocusLost =
+      focusedRef.current?.isConnected === false &&
+      document.activeElement === document.body;
+    if (isNewStep || isFocusLost) {
+      const step = stepRef.current;
+      const start =
+        step?.querySelector<HTMLElement>("[data-step-start]") ??
+        step?.querySelector("button");
+      start?.focus();
     }
-  }, [current, open, firstField]);
+  });
   return (
     <FormDialog {...dialog} open={open} closeDisabled={closeDisabled}>
-      <Stack data-dialog-steps="" gap={4} ref={stepRef}>
+      <Stack data-dialog-steps="" gap={4} onFocus={noteFocus} ref={stepRef}>
         <ol
           className="-mt-1 flex list-none items-center gap-2 p-0 font-label text-sm font-semibold tracking-(--label-tracking) text-muted label-caps"
           aria-label={label}
@@ -179,6 +174,7 @@ function DialogChoice<Value extends string>({
         name={group}
         value={value}
         checked={checked}
+        data-step-start={checked || undefined}
         onChange={choose}
         className="absolute inset-0 m-0 size-full cursor-pointer appearance-none rounded-control opacity-0"
       />

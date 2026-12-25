@@ -200,13 +200,4 @@ function FormStatus({
   );
 }
 
-// Says that something is loading, to the eye and to a screen reader.
-function LoadingStatus({
-  children,
-}: {
-  readonly children: ReactNode;
-}): JSX.Element {
-  return <FormStatus icon="more">{children}</FormStatus>;
-}
-
-export { Alert, EmptyText, FormStatus, LoadingStatus, Notice };
+export { Alert, EmptyText, FormStatus, Notice };

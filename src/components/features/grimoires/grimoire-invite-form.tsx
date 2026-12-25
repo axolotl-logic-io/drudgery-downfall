@@ -32,8 +32,7 @@ function InviteForm({
     const form = event.currentTarget;
     const email = emailRef.current?.value.trim() ?? "";
     notify(undefined);
-    // The Invite button is disabled while the invitation goes out, which
-    // would drop its focus, so each answer returns focus to the address.
+    // Each answer moves focus to the address, to fix it or to invite another.
     focusNext(() => emailRef.current);
     reportAsyncEventFailure(
       run(

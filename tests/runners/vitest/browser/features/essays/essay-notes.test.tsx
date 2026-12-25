@@ -162,6 +162,37 @@ describe("an essay's notes", () => {
     await expect.element(page.getByText(COPY.saved)).toBeVisible();
   });
 
+  test("a refused edit keeps the focus on Save", async () => {
+    const refused = holdAction(vi.mocked(saveEssayNoteAction));
+    await render(notesView(["First"]));
+    await noteButton("First", COPY.editNote).click();
+    await page.getByRole(...named("textbox", COPY.field)).fill("Mine");
+    const save = page.getByRole(...named("button", COPY.save));
+    await save.click();
+    await refused.called;
+    refused.answer({ kind: "problem", text: COPY.unavailable });
+
+    await expect.element(save).toBeEnabled();
+    await expect.element(save).toHaveFocus();
+  });
+
+  test("a note's text can be reached, but not changed, while the note saves", async () => {
+    const refused = holdAction(vi.mocked(saveEssayNoteAction));
+    await render(notesView(["First"]));
+    await noteButton("First", COPY.editNote).click();
+    const field = page.getByRole(...named("textbox", COPY.field));
+    await field.fill("Mine");
+    await page.getByRole(...named("button", COPY.save)).click();
+    await refused.called;
+    await field.click();
+    await userEvent.keyboard("!");
+    refused.answer({ kind: "problem", text: COPY.unavailable });
+
+    await expect.element(page.getByText(COPY.unavailable)).toBeVisible();
+    await expect.element(field).toHaveFocus();
+    await expect.element(field).toHaveValue("Mine");
+  });
+
   test("a note that someone else changed keeps the user's text, shows the newer text and saves anyway", async () => {
     await render(notesView(["First"]));
     await noteButton("First", COPY.editNote).click();

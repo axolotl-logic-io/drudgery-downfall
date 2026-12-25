@@ -115,7 +115,7 @@ async function openGrimoire(): Promise<ReturnType<typeof page.getByRole>> {
 test("the page of a grimoire just started focuses New passage", async () => {
   await startThenRedirect(STARTED);
 
-  await expect.element(newGrimoire()).toHaveAttribute("aria-disabled", "false");
+  await expect.element(newGrimoire()).toBeEnabled();
 
   const newPassage = await openGrimoire();
 
@@ -125,7 +125,7 @@ test("the page of a grimoire just started focuses New passage", async () => {
 test("a redirect to sign in leaves focus alone on the next grimoire opened", async () => {
   await startThenRedirect(`${SIGN_IN_PATH}?next=%2Fgrimoires`);
 
-  await expect.element(newGrimoire()).toHaveAttribute("aria-disabled", "false");
+  await expect.element(newGrimoire()).toBeEnabled();
 
   const newPassage = await openGrimoire();
 

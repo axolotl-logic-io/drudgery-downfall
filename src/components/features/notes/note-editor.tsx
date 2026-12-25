@@ -97,7 +97,7 @@ function NoteEditor({
         rows={NOTE_ROWS}
         value={text}
         onChange={change}
-        disabled={saving}
+        readOnly={saving}
         ref={fieldRef}
       />
       <FieldHint id={hintId}>{COPY.hint}</FieldHint>

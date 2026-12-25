@@ -112,7 +112,7 @@ function TaskMoveDialog({
           <Button
             type="submit"
             busy={busy}
-            disabled={busy || destination === undefined}
+            disabled={destination === undefined}
             icon="move-task"
           >
             {copy.title}
