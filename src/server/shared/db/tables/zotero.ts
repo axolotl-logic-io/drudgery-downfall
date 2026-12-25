@@ -127,6 +127,14 @@ const zoteroReferences = pgTable(
     buried: boolean("buried").notNull().default(false),
   },
   (table) => [
+    // A reference is open to the people of its own grimoire, so that must be
+    // its passage's grimoire. Named here, because the generated name is longer
+    // than Postgres keeps.
+    foreignKey({
+      name: "zotero_references_passage_fk",
+      columns: [table.grimoireId, table.passageId],
+      foreignColumns: [passages.grimoireId, passages.id],
+    }).onDelete("cascade"),
     uniqueIndex("zotero_references_passage_id_item_key_idx").on(
       table.passageId,
       table.itemKey,

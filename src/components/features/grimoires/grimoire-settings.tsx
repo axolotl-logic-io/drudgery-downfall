@@ -118,7 +118,7 @@ function GrimoireSettings({
     const isSaved = await request(async (): Promise<ActionResult> => {
       const result = await renameGrimoireAction(form);
       if (result.kind === "saved") {
-        notify(GRIMOIRE_COPY.titleSaved);
+        notify(GRIMOIRE_COPY.nameSaved);
         setEditing(false);
       }
       return result;
@@ -210,17 +210,17 @@ function GrimoireSettings({
         <form className="grid gap-3" noValidate={true} onSubmit={saveTitle}>
           <input type="hidden" name="grimoireId" value={id} />
           <GrimoireNameField
-            label={GRIMOIRE_COPY.titleLabel}
+            label={GRIMOIRE_COPY.nameLabel}
             defaultValue={name}
             error={problem}
             readOnly={pending}
           />
           <DialogActions>
             <DialogCancel disabled={pending}>
-              {GRIMOIRE_COPY.cancelTitle}
+              {GRIMOIRE_COPY.cancelName}
             </DialogCancel>
             <Button type="submit" busy={renaming} disabled={pending}>
-              {GRIMOIRE_COPY.saveTitle}
+              {GRIMOIRE_COPY.saveName}
             </Button>
           </DialogActions>
         </form>

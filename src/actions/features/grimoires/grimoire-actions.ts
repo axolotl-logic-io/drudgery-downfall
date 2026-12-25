@@ -34,7 +34,7 @@ const STATUS_REQUEST = z.object({
 
 // Starts a new grimoire with its name and the user's optional Why, saved as the
 // grimoire's starting context, and opens the saved grimoire. A repeated
-// submission cannot start another grimoire.
+// submission opens the grimoire that the first one started.
 async function startGrimoireAction(
   request: unknown,
 ): Promise<StartGrimoireProblem> {
@@ -65,9 +65,6 @@ async function startGrimoireAction(
         submissionId,
         startingContext: motivation,
       });
-      if (id === undefined) {
-        return { kind: "problem", text: NEW_GRIMOIRE_COPY.failed };
-      }
       return redirect(grimoirePath(id), RedirectType.push);
     },
     (text) => ({ kind: "problem", text }),

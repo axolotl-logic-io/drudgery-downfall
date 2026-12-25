@@ -13,6 +13,7 @@ import {
   pinGrimoire,
   placeGrimoirePin,
 } from "@/server/features/grimoires/grimoire-pin-writes.ts";
+import { getGrimoire } from "@/server/features/grimoires/grimoire-reads.ts";
 import { changeGrimoireStatus } from "@/server/features/grimoires/grimoire-writes.ts";
 import { removeFromGrimoire } from "@/server/features/grimoires/membership-writes.ts";
 import { savePassage } from "@/server/features/passages/passage-writes.ts";
@@ -55,6 +56,19 @@ describe("personal grimoire pins", () => {
     expect(
       (await readGrimoirePins(other.id)).map(({ id }) => id),
     ).toStrictEqual([first.id]);
+  });
+
+  test("a member's pin leaves the owner's reads of the grimoire kept", async () => {
+    const { her, herData, other } = await twoUsers();
+    const grimoire = await herData.grimoire("Garden");
+    await addMember(her, grimoire.id, other);
+
+    await expect(
+      doesWriteExpireRead(
+        () => getGrimoire(her.id, grimoire.id),
+        () => pinGrimoire(other.id, grimoire.id, true),
+      ),
+    ).resolves.toBe(false);
   });
 
   test("places pins at edges and can move a pin to the end", async () => {

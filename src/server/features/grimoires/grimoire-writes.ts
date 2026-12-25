@@ -14,7 +14,7 @@ import {
 } from "@/domain/shared/ids.ts";
 import { saveEndedFights } from "@/server/features/fights/fight-results.ts";
 import { hexSha256 } from "@/server/shared/crypto.ts";
-import { getDb } from "@/server/shared/db/client.ts";
+import { getDb, type Transaction } from "@/server/shared/db/client.ts";
 import { lockGrimoires } from "@/server/shared/db/grimoire-write-lock.ts";
 import { grimoireOpenTo } from "@/server/shared/db/owner-scope.ts";
 import { expireReads } from "@/server/shared/db/read-cache.ts";
@@ -39,8 +39,8 @@ function submittedGrimoireId(owner: UserId, submissionId: string): GrimoireId {
   );
 }
 
-// Starts an empty grimoire, once per submission. A grimoire that already has
-// the submission's id is left alone, and none is made. The new grimoire's id.
+// Starts an empty grimoire, once per submission, and answers its id. A repeated
+// submission leaves the grimoire that it already started alone.
 async function startGrimoire(
   owner: UserId,
   name: GrimoireName,
@@ -48,20 +48,37 @@ async function startGrimoire(
     submissionId,
     startingContext,
   }: { readonly submissionId: string; readonly startingContext?: string },
-): Promise<GrimoireId | undefined> {
+): Promise<GrimoireId> {
   const id = submittedGrimoireId(owner, submissionId);
-  const [created] = await withAppErrors("startGrimoire", () =>
+  await withAppErrors("startGrimoire", () =>
     getDb()
       .insert(grimoires)
       .values({ id, startingContext, userId: owner, name })
-      .onConflictDoNothing({ target: grimoires.id })
-      .returning({ id: grimoires.id }),
+      .onConflictDoNothing({ target: grimoires.id }),
   );
-  if (created === undefined) {
-    return undefined;
-  }
+  // Also for a repeated submission: the first can save the grimoire and then
+  // fail before it gets here.
   expireReads({ accounts: [owner] });
-  return created.id;
+  return id;
+}
+
+// Updates a grimoire that tx has locked. It checks membership again, because a
+// removal can have held the lock before.
+async function updateLockedGrimoire(
+  tx: Transaction,
+  user: UserId,
+  id: GrimoireId,
+  change: { readonly name: GrimoireName } | { readonly status: GrimoireStatus },
+): Promise<"saved" | "missing"> {
+  const updated = await tx
+    .update(grimoires)
+    .set(change)
+    .where(and(eq(grimoires.id, id), grimoireOpenTo(user)))
+    .returning({ id: grimoires.id });
+  if (updated.length === 0) {
+    return "missing";
+  }
+  return "saved";
 }
 
 // The owner or a member can rename a grimoire. An unknown or inaccessible id is
@@ -71,20 +88,22 @@ async function renameGrimoire(
   id: GrimoireId,
   name: GrimoireName,
 ): Promise<"saved" | "missing"> {
-  const renamed = await withAppErrors("renameGrimoire", () =>
-    getDb()
-      .update(grimoires)
-      .set({ name })
-      .where(and(eq(grimoires.id, id), grimoireOpenTo(user)))
-      .returning({ id: grimoires.id }),
+  const outcome = await writeTransaction(
+    "renameGrimoire",
+    async (tx): Promise<"saved" | "missing"> => {
+      if ((await lockGrimoires(tx, user, [id])) === "missing") {
+        return "missing";
+      }
+      return await updateLockedGrimoire(tx, user, id, { name });
+    },
   );
-  if (renamed.length === 0) {
-    // The user's reads stay, because the settings dialog is open with the name
-    // they wrote, and a refresh would take it away with the page.
-    return "missing";
+  // When it is missing, the user's reads stay, because the settings dialog is
+  // open with the name they wrote, and a refresh would take it away with the
+  // page.
+  if (outcome === "saved") {
+    expireReads({ accounts: [user], grimoires: [id] });
   }
-  expireReads({ accounts: [user], grimoires: [id] });
-  return "saved";
+  return outcome;
 }
 
 // Deletes or restores an open grimoire, keeping its contents and membership.
@@ -101,16 +120,7 @@ async function changeGrimoireStatus(
         return "missing";
       }
       await saveEndedFights(tx, fighters);
-      // Recheck membership after obtaining the lock used by member removal.
-      const updated = await tx
-        .update(grimoires)
-        .set({ status })
-        .where(and(eq(grimoires.id, id), grimoireOpenTo(user)))
-        .returning({ id: grimoires.id });
-      if (updated.length === 0) {
-        return "missing";
-      }
-      return "saved";
+      return await updateLockedGrimoire(tx, user, id, { status });
     },
   );
   if (outcome === "saved") {

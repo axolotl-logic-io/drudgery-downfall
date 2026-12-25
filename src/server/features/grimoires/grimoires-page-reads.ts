@@ -2,6 +2,7 @@ import type {
   GrimoiresBrowsing,
   GrimoiresProps,
 } from "@/components/features/grimoires/grimoire-folios.ts";
+import { TASK_LINE_MAX } from "@/constants/features/passages/passages.ts";
 import { DAYS_PER_WEEK, MS_PER_DAY } from "@/constants/shared/time.ts";
 import { GRIMOIRES_PAGE_COPY } from "@/copy/features/grimoires/grimoires-page.ts";
 import type { GrimoireEntry } from "@/domain/features/grimoires/grimoire-entry.ts";
@@ -81,6 +82,13 @@ async function readGrimoiresPage(
 > {
   if (query === "") {
     return { ...(await readGrimoiresBrowse(user)), found: undefined };
+  }
+  // Each text searched for is a cached read of its own, and no name or task is
+  // this long. Postgres counts a character that takes two UTF-16 units as one.
+  if (query.length > 2 * TASK_LINE_MAX) {
+    const { pending } = await readGrimoireIndex(user);
+    const found = { grimoires: [], passages: [] };
+    return { pending, browsing: undefined, found };
   }
   const { pending, ...found } = await searchGrimoires(user, query);
   return { pending, browsing: undefined, found };

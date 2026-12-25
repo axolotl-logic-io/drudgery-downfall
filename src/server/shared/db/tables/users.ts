@@ -40,7 +40,8 @@ import { isOneOf } from "#src/server/shared/db/one-of.ts";
 // home_pins is the user's pinned Home widgets in order, each with its row
 // (src/domain/features/home/home-pins.ts). It is null until they change them.
 // The column has no type, because its shape can be older than the build that
-// reads it: the read checks it and shows no pins when it doesn't fit.
+// reads it: the read leaves out each pin that doesn't fit, and the user's next
+// change to their pins saves the list without it.
 const users = pgTable(
   "users",
   {

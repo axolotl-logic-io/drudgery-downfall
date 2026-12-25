@@ -107,14 +107,15 @@ describe("starting a grimoire", () => {
     await expect(listGrimoires(user.id)).resolves.toHaveLength(2);
   });
 
-  test("a concurrent duplicate submission creates one grimoire", async () => {
+  test("a concurrent duplicate submission creates one grimoire, which both open", async () => {
     const user = await signedInUser();
     const request = startRequest("Learn Spanish");
 
-    const outcomes = await Promise.allSettled([
+    const submissions = [
       startGrimoireAction(request),
       startGrimoireAction(request),
-    ]);
+    ];
+    await Promise.allSettled(submissions);
     const saved = await listGrimoires(user.id);
 
     expect(saved).toHaveLength(1);
@@ -122,22 +123,10 @@ describe("starting a grimoire", () => {
     const [grimoire] = saved;
     requireTestCondition(grimoire !== undefined, "No grimoire was created");
 
-    expect(
-      outcomes.filter(({ status }) => status === "fulfilled"),
-    ).toStrictEqual([
-      {
-        status: "fulfilled",
-        value: { kind: "problem", text: NEW_GRIMOIRE_COPY.failed },
-      },
-    ]);
-
-    const redirect = outcomes.find(({ status }) => status === "rejected");
-    requireTestCondition(redirect?.status === "rejected", "No redirect");
-    const reason: unknown = redirect.reason;
-    requireTestCondition(reason instanceof Error, "No redirect error");
-    await expectRedirect(
-      () => Promise.reject(reason),
-      `/grimoires/${grimoire.id}`,
+    await Promise.all(
+      submissions.map((submission) =>
+        expectRedirect(() => submission, `/grimoires/${grimoire.id}`),
+      ),
     );
 
     const other = await signedInUser();

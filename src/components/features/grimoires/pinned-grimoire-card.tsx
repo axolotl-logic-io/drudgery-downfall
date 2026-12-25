@@ -143,10 +143,13 @@ function PinnedGrimoireCard({
   if (first?.passage.type === "task") {
     summary = GRIMOIRES_PAGE_COPY.taskCount(openTasks);
   }
-  const emptyText: string =
-    passageCount === 0
-      ? GRIMOIRES_PAGE_COPY.noPassagesHere
-      : GRIMOIRES_PAGE_COPY.noneShown;
+  let emptyText: string | undefined;
+  if (passageCount === 0) {
+    emptyText = GRIMOIRES_PAGE_COPY.noPassagesHere;
+  } else if (folio !== undefined && shown.length === 0) {
+    // The folio brings Shows, and arrives just after a new pin.
+    emptyText = GRIMOIRES_PAGE_COPY.noneShown;
+  }
   const overviewHref: Route = grimoirePath(id);
   const open = (
     <Link
@@ -227,7 +230,7 @@ function PinnedGrimoireCard({
             />
           );
         })}
-        {shown.length === 0 && (
+        {emptyText !== undefined && (
           <div className="col-span-full px-3 py-2 text-sm">
             <EmptyText>{emptyText}</EmptyText>
           </div>

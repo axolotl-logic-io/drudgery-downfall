@@ -13,16 +13,11 @@ import { listGrimoirePeople } from "#tests/shared/test-database/page-reads-test-
 import { testUser } from "#tests/shared/test-database/user-test-kit.ts";
 import { answerInvitationAction } from "@/actions/features/grimoires/membership-actions.ts";
 import { PENDING_COPY } from "@/copy/features/grimoires/grimoire-members.ts";
-import type { AnswerInvitationResult } from "@/domain/features/grimoires/membership.ts";
+import type { ActionResult } from "@/domain/shared/action-result.ts";
 import { getGrimoire } from "@/server/features/grimoires/grimoire-reads.ts";
 import { removeFromGrimoire } from "@/server/features/grimoires/membership-writes.ts";
 
-// The answer that takes the invitation off the page.
-const GONE: AnswerInvitationResult = {
-  kind: "problem",
-  text: PENDING_COPY.failed,
-  isGone: true,
-};
+const GONE: ActionResult = { kind: "problem", text: PENDING_COPY.failed };
 
 describe("answering an invitation to a grimoire", () => {
   test("accepting one pending grimoire leaves the others pending, and can't be done twice", async () => {
@@ -69,7 +64,7 @@ describe("answering an invitation to a grimoire", () => {
 
     await expect(
       removeFromGrimoire(owner.id, { grimoireId: first.id, person: user.id }),
-    ).resolves.toBe("removed");
+    ).resolves.toBe("invitation");
 
     await signIn(user);
 
@@ -85,6 +80,12 @@ describe("answering an invitation to a grimoire", () => {
     ).resolves.toBe(true);
     await expect(listPendingGrimoires(user.id)).resolves.toStrictEqual([]);
     await expect(getGrimoire(user.id, first.id)).resolves.toBeUndefined();
+    await expect(
+      doesWriteExpireRead(
+        () => getGrimoire(owner.id, first.id),
+        () => answerInvitationAction({ grimoireId: first.id, accept: true }),
+      ),
+    ).resolves.toBe(false);
   });
 
   test("an invitation shows only the grimoire's name and inviter, and opens nothing", async () => {

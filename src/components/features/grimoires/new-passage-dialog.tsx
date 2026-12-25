@@ -182,11 +182,16 @@ function NewPassageDialog({
   function toDetails(event: SubmitEvent<HTMLFormElement>): void {
     event.preventDefault();
     setStep("details");
-    if (
-      kind === "zotero-collection" &&
-      zotero !== undefined &&
-      zotero.setup === undefined
-    ) {
+    if (zotero === undefined) {
+      return;
+    }
+    if (kind !== "zotero-collection") {
+      // Another kind leaves the Zotero setup, which would open the dialog again
+      // when the page next loads.
+      if (zotero.setup !== undefined) {
+        router.replace(zotero.back, { scroll: false });
+      }
+    } else if (zotero.setup === undefined) {
       startLoading(() => {
         router.replace(zotero.href, { scroll: false });
       });

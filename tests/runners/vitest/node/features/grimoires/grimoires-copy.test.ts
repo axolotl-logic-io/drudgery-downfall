@@ -10,8 +10,8 @@ describe("grimoire copy", () => {
   test.for([
     [1, "1 grimoire"],
     [2, "2 grimoires"],
-  ] as const)("pinCount counts %i", ([count, text]) => {
-    expect(GRIMOIRES_PAGE_COPY.pinCount(count)).toBe(text);
+  ] as const)("grimoireCount counts %i", ([count, text]) => {
+    expect(GRIMOIRES_PAGE_COPY.grimoireCount(count)).toBe(text);
   });
 
   test.for([

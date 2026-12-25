@@ -11,7 +11,7 @@ import {
   grimoireOpenTo,
   grimoirePendingFor,
 } from "@/server/shared/db/owner-scope.ts";
-import { keepRead } from "@/server/shared/db/read-cache.ts";
+import { keepRead, type OwnRead } from "@/server/shared/db/read-cache.ts";
 import { grimoires } from "@/server/shared/db/tables/grimoires.ts";
 
 // Seconds from an instant to the next midnight in a time zone, at least one.
@@ -40,9 +40,11 @@ function keepReadToday(
   user: UserId,
   rows: readonly OpenGrimoire[],
   pending: readonly GrimoireId[] = [],
+  ownReads: readonly OwnRead[] = [],
 ): void {
   keepRead(user, [...rows.map(({ id }) => id), ...pending], {
     secondsLeft: soonestMidnight(rows),
+    ownReads,
   });
 }
 

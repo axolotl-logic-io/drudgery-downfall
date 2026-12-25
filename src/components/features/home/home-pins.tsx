@@ -24,6 +24,7 @@ import {
 } from "@/util/features/passages/passage-pin-layout.ts";
 
 const PLACE = "home-table";
+const RECURRING: HomeWidget = "recurring";
 
 const ICONS: Readonly<
   Record<HomeWidget, "heart" | "list-task" | "repeat" | "swords">
@@ -51,10 +52,10 @@ function HomePins({
     failed: HOME_COPY.pinFailed,
   });
   const tableHeadingId = useId();
+  const isRecurringPinned = pins.some(({ id }) => id === RECURRING);
   return (
     <>
       <PinnedSection
-        id={STREAKS_ID}
         title={HOME_COPY.pinned}
         empty={HOME_COPY.noPins}
         onMove={move}
@@ -73,7 +74,11 @@ function HomePins({
                   place="home-pinned"
                   onPin={pin}
                   as="h3"
-                  leading={<Icon name={ICONS[id]} tone="primary" />}
+                  leading={
+                    <span id={id === RECURRING ? STREAKS_ID : undefined}>
+                      <Icon name={ICONS[id]} tone="primary" />
+                    </span>
+                  }
                   details={
                     <span className="min-w-0 text-sm text-muted">{detail}</span>
                   }
@@ -95,7 +100,17 @@ function HomePins({
           rows={HOME_WIDGET.options.map((id) => ({
             id,
             name: HOME_COPY.widgets[id].name,
-            glyph: <Icon name={ICONS[id]} />,
+            glyph: (
+              <span
+                id={
+                  id === RECURRING && !isRecurringPinned
+                    ? STREAKS_ID
+                    : undefined
+                }
+              >
+                <Icon name={ICONS[id]} />
+              </span>
+            ),
             type: HOME_COPY.widgets[id].type,
             shows: HOME_COPY.widgets[id].shows,
           }))}

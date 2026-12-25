@@ -21,7 +21,7 @@ function settings(): ReturnType<typeof page.getByRole> {
   return page.getByRole(...named("button", GRIMOIRE_COPY.settings));
 }
 function field(): ReturnType<typeof page.getByRole> {
-  return page.getByRole(...named("textbox", GRIMOIRE_COPY.titleLabel));
+  return page.getByRole(...named("textbox", GRIMOIRE_COPY.nameLabel));
 }
 
 describe("renaming a grimoire", () => {
@@ -39,7 +39,7 @@ describe("renaming a grimoire", () => {
     await expect.element(settings()).toHaveFocus();
     await expect
       .element(page.getByRole("status"))
-      .toHaveTextContent(GRIMOIRE_COPY.titleSaved);
+      .toHaveTextContent(GRIMOIRE_COPY.nameSaved);
 
     const [sent] = vi.mocked(renameGrimoireAction).mock.lastCall ?? [];
 
@@ -57,7 +57,7 @@ describe("renaming a grimoire", () => {
       .toHaveAccessibleDescription(GRIMOIRES_COPY.nameHint);
 
     await field().fill(long);
-    await page.getByRole(...named("button", GRIMOIRE_COPY.saveTitle)).click();
+    await page.getByRole(...named("button", GRIMOIRE_COPY.saveName)).click();
 
     await expect
       .element(field())
@@ -76,7 +76,7 @@ describe("renaming a grimoire", () => {
     await render(<GrimoireSettings grimoire={FOX_GRIMOIRE} />);
     await settings().click();
     await field().fill("Fox den");
-    await page.getByRole(...named("button", GRIMOIRE_COPY.saveTitle)).click();
+    await page.getByRole(...named("button", GRIMOIRE_COPY.saveName)).click();
     await renaming.called;
     renaming.answer({ kind: "problem", text: refusal });
 
@@ -92,7 +92,7 @@ describe("renaming a grimoire", () => {
     await render(<GrimoireSettings grimoire={FOX_GRIMOIRE} />);
     await settings().click();
     await field().fill("Fox den");
-    await page.getByRole(...named("button", GRIMOIRE_COPY.saveTitle)).click();
+    await page.getByRole(...named("button", GRIMOIRE_COPY.saveName)).click();
 
     await expect
       .element(page.getByText(PASSAGES_COPY.saveFailed))

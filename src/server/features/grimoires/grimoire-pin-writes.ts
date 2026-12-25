@@ -10,7 +10,7 @@ import {
 } from "@/server/shared/db/grimoire-write-lock.ts";
 import { integersById } from "@/server/shared/db/integers-by-id.ts";
 import { grimoireOpenTo } from "@/server/shared/db/owner-scope.ts";
-import { expireReads } from "@/server/shared/db/read-cache.ts";
+import { expireOwnRead, expireReads } from "@/server/shared/db/read-cache.ts";
 import type { Row } from "@/server/shared/db/read-rows.ts";
 import { grimoirePins } from "@/server/shared/db/tables/grimoire-pins.ts";
 import { grimoires } from "@/server/shared/db/tables/grimoires.ts";
@@ -22,8 +22,6 @@ interface GrimoirePinPlacement {
   readonly target?: GrimoireId | undefined;
   readonly edge?: PinEdge | undefined;
 }
-
-type PinWrite = "missing" | "unchanged" | readonly GrimoireId[];
 
 function pinOf(user: UserId, grimoireId: GrimoireId): SQL | undefined {
   return and(
@@ -141,19 +139,17 @@ function changedPins(
 
 async function changeGrimoirePin(
   user: UserId,
-  write: (tx: Transaction) => Promise<PinWrite>,
+  write: (tx: Transaction) => Promise<PinResult>,
 ): Promise<PinResult> {
   const outcome = await writeTransaction("changeGrimoirePin", write);
-  if (typeof outcome === "string") {
-    if (outcome === "missing") {
-      // The grimoire or a pin beside it has gone, so the user's page is out of
-      // date.
-      expireReads({ accounts: [user] });
-    }
-    return outcome;
+  if (outcome === "saved") {
+    expireOwnRead(user, "grimoire-pins");
+  } else if (outcome === "missing") {
+    // The grimoire or a pin beside it has gone, so the user's page is out of
+    // date.
+    expireReads({ accounts: [user] });
   }
-  expireReads({ accounts: [user], grimoires: outcome });
-  return "saved";
+  return outcome;
 }
 
 // Locks the account and the grimoire, then runs one statement that selects
@@ -180,7 +176,7 @@ function writeGrimoirePin(
       return "missing";
     }
     if (rows[0].saved) {
-      return [grimoireId];
+      return "saved";
     }
     return "unchanged";
   });
@@ -245,7 +241,6 @@ function placeGrimoirePin(
       }
       return "unchanged";
     }
-    const changed = changes.map(({ id }) => id);
     const saved = await tx
       .update(grimoirePins)
       .set({
@@ -261,7 +256,10 @@ function placeGrimoirePin(
       .where(
         and(
           eq(grimoirePins.userId, user),
-          inArray(grimoirePins.grimoireId, changed),
+          inArray(
+            grimoirePins.grimoireId,
+            changes.map(({ id }) => id),
+          ),
           sql`(select count(*) from ${open} as open_grimoire) = ${ids.length}`,
         ),
       )
@@ -269,7 +267,7 @@ function placeGrimoirePin(
     if (saved.length === 0) {
       return "missing";
     }
-    return changed;
+    return "saved";
   });
 }
 

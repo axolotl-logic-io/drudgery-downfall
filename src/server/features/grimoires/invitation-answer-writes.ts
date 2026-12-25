@@ -3,7 +3,7 @@
 // in as the invitee, completes an invited account's sign-up with the name they
 // give, and accepts that one grimoire invitation.
 
-import { and, eq, gt, type SQL, sql } from "drizzle-orm";
+import { and, eq, gt, inArray, type SQL, sql } from "drizzle-orm";
 import type { GrimoireId, UserId } from "@/domain/shared/ids.ts";
 import { TOKEN_FORMAT } from "@/server/features/accounts/emailed-link.ts";
 import { findEmailedLink } from "@/server/features/accounts/emailed-link-reads.ts";
@@ -45,6 +45,28 @@ type AcceptLinkResult =
   | { readonly kind: "sign-in-link"; readonly link: SignInLink }
   | { readonly kind: "missing" };
 
+// Locks the grimoire of a pending invitation, which isn't open to its invitee
+// yet, so an invitation or a removal there waits until the invitee has joined.
+// A later statement must check the invitation again: it can go while this waits.
+async function lockInvitingGrimoire(
+  tx: Transaction,
+  invitation: SQL | undefined,
+): Promise<void> {
+  await tx
+    .select({ id: grimoires.id })
+    .from(grimoires)
+    .where(
+      inArray(
+        grimoires.id,
+        tx
+          .select({ id: grimoireInvitations.grimoireId })
+          .from(grimoireInvitations)
+          .where(invitation),
+      ),
+    )
+    .for("no key update");
+}
+
 // Answers the user's pending invitation to the grimoire: accepting makes them a
 // member, declining deletes it. Either way their other invitations stay
 // pending. "missing" when there was none to answer.
@@ -65,6 +87,7 @@ async function answerInvitation(
         return "missing";
       }
       if (answer === "accept") {
+        await lockInvitingGrimoire(tx, invitation);
         await saveEndedFights(tx, fighters);
       }
       const { rows } = await tx.execute(sql`
@@ -90,9 +113,13 @@ async function answerInvitation(
       return "accepted";
     },
   );
-  // Either way the user's Pending is out of date when this is called:
-  // expiring it also drops an invitation withdrawn or answered elsewhere.
-  expireReads({ accounts: [user], grimoires: [grimoireId] });
+  if (outcome === "missing") {
+    // The invitation was withdrawn or answered elsewhere, so the user's page is
+    // out of date.
+    expireReads({ accounts: [user] });
+  } else {
+    expireReads({ accounts: [user], grimoires: [grimoireId] });
+  }
   return outcome;
 }
 
@@ -102,23 +129,22 @@ const ACCEPTED_FIELDS = {
   ready: sql<boolean>`account.id is not null`,
 } as const;
 
-// Accepts the invitation whose acceptance link has the token hash, for the
-// invitee, whose account tx has locked: deletes it, makes them a member, and
-// completes an invited account's sign-up, all in one statement. An invited
-// account without a valid name changes nothing.
+// Accepts the invitation whose acceptance link has the token hash, once tx has
+// locked the invitee's account and the grimoire: deletes it, makes them a
+// member, and completes an invited account's sign-up, all in one statement. An
+// invited account without a valid name changes nothing.
 // Undefined when the link no longer works, as when the invitation went while
-// tx waited for the account.
+// tx waited for a lock.
 async function acceptIn(
   tx: Transaction,
-  inviteeId: UserId,
-  link: SQL | undefined,
+  invitation: SQL | undefined,
   details: SignUpDetails,
 ): Promise<Row<typeof ACCEPTED_FIELDS> | undefined> {
   const [accepted] = await tx
     .with(
       tx.$with("link", {}).as(sql`
         select id, grimoire_id, invitee_id from ${grimoireInvitations}
-        where ${and(link, grimoireInvitationTo(inviteeId))}
+        where ${invitation}
         for update
       `),
       tx.$with("account", {}).as(sql`
@@ -170,10 +196,12 @@ async function acceptInvitationLink(
       if (found.inviteeId === undefined) {
         return { ...found, accepted: undefined };
       }
+      const invitation = and(link, grimoireInvitationTo(found.inviteeId));
+      await lockInvitingGrimoire(tx, invitation);
       await saveEndedFights(tx, found.fighters);
       return {
         ...found,
-        accepted: await acceptIn(tx, found.inviteeId, link, details),
+        accepted: await acceptIn(tx, invitation, details),
       };
     },
   );

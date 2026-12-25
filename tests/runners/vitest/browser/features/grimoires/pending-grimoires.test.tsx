@@ -8,9 +8,9 @@ import { PendingGrimoires } from "@/components/features/grimoires/pending-grimoi
 import { PENDING_COPY } from "@/copy/features/grimoires/grimoire-members.ts";
 import type {
   AnswerInvitation,
-  AnswerInvitationResult,
   PendingGrimoire,
 } from "@/domain/features/grimoires/membership.ts";
+import type { ActionResult } from "@/domain/shared/action-result.ts";
 
 vi.mock(import("next/navigation"), async (importOriginal) => ({
   ...(await importOriginal()),
@@ -40,9 +40,11 @@ function invitations(
 describe("invitations on Grimoires", () => {
   test("accepting one invitation with the keyboard says where the grimoire is now and leaves the other pending", async () => {
     const answer = vi.fn<AnswerInvitation>(
-      async (): Promise<AnswerInvitationResult> => ({ kind: "saved" }),
+      async (): Promise<ActionResult> => ({ kind: "saved" }),
     );
-    await render(invitations([GRIMOIRE_A, GRIMOIRE_B], answer));
+    const { rerender } = await render(
+      invitations([GRIMOIRE_A, GRIMOIRE_B], answer),
+    );
 
     await expect
       .element(page.getByRole(...named("list", PENDING_COPY.label)))
@@ -66,6 +68,10 @@ describe("invitations on Grimoires", () => {
     await expect
       .element(page.getByRole("status").filter({ hasText: accepted }))
       .toBeVisible();
+
+    // The answer's own refresh of the page.
+    await rerender(invitations([GRIMOIRE_B], answer));
+
     await expect
       .element(page.getByRole(...named("link", PENDING_COPY.open)))
       .toHaveAttribute("href", `/grimoires/${GRIMOIRE_A.grimoireId}`);
@@ -84,6 +90,13 @@ describe("invitations on Grimoires", () => {
       grimoireId: GRIMOIRE_A.grimoireId,
       accept: true,
     });
+
+    // Invited to the same grimoire again.
+    await rerender(invitations([GRIMOIRE_A, GRIMOIRE_B], answer));
+
+    await expect
+      .element(page.getByRole("listitem").getByText(GRIMOIRE_A.name))
+      .toBeVisible();
   });
 
   test("an invitation stays to answer again when the answer isn't saved, and goes when it is gone", async () => {
@@ -93,9 +106,10 @@ describe("invitations on Grimoires", () => {
       .mockResolvedValueOnce({
         kind: "problem",
         text: PENDING_COPY.failed,
-        isGone: true,
       });
-    await render(invitations([GRIMOIRE_A, GRIMOIRE_B], answer));
+    const { rerender } = await render(
+      invitations([GRIMOIRE_A, GRIMOIRE_B], answer),
+    );
     const accept = page.getByRole(
       ...named("button", PENDING_COPY.acceptLabel(GRIMOIRE_A.name)),
     );
@@ -108,6 +122,9 @@ describe("invitations on Grimoires", () => {
     await accept.click();
 
     await expect.element(page.getByText(PENDING_COPY.failed)).toBeVisible();
+
+    await rerender(invitations([GRIMOIRE_B], answer));
+
     await expect.element(accept).not.toBeInTheDocument();
     expect(page.getByRole("listitem").elements()).toHaveLength(1);
   });

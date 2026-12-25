@@ -30,7 +30,7 @@ const GRIMOIRES_PAGE_COPY = {
   passageMatches: "Passages and tasks",
   matchCount: PASSAGES_COPY.taskCount,
   pinned: "Pinned grimoires",
-  pinCount: (count: number): string =>
+  grimoireCount: (count: number): string =>
     formatQuantity(count, "grimoire", "grimoires"),
   emptyPins: `To show a grimoire here, select ${GRIMOIRE_OVERVIEW_COPY.pinAction} next to it in ${ALL}.`,
   all: ALL,

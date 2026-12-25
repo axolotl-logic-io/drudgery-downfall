@@ -80,7 +80,7 @@ function RemoveControl({
     copy = {
       title: GRIMOIRE_MEMBERS_COPY.leaveTitle,
       description: GRIMOIRE_MEMBERS_COPY.leaveConfirm,
-      confirmLabel: GRIMOIRE_MEMBERS_COPY.leaveConfirmButton,
+      confirmLabel: GRIMOIRE_MEMBERS_COPY.leave,
     };
   }
   return (

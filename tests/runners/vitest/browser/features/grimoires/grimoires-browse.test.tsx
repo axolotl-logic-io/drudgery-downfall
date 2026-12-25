@@ -45,3 +45,21 @@ test("a deleted grimoire is listed once the user asks for the deleted ones", asy
 
   await expect.element(link).toBeVisible();
 });
+
+test("a grimoire just pinned doesn't say that it shows no passages before they load", async () => {
+  const { id } = DELETED.grimoire;
+  await render(
+    <GrimoiresBrowse
+      entries={[DELETED]}
+      savedPins={[{ id, row: null, shownPassageIds: null }]}
+      folios={[]}
+    />,
+  );
+
+  await expect
+    .element(page.getByRole(...named("heading", DELETED.grimoire.name)))
+    .toBeVisible();
+  await expect
+    .element(page.getByText(GRIMOIRES_PAGE_COPY.noneShown))
+    .not.toBeInTheDocument();
+});

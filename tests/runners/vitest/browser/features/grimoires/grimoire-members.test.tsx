@@ -1,4 +1,5 @@
 import type { JSX } from "react";
+import { createRoot } from "react-dom/client";
 import { beforeEach, describe, expect, test, vi } from "vitest";
 import { page } from "vitest/browser";
 import { render } from "vitest-browser-react";
@@ -15,13 +16,13 @@ import {
   sampleGrimoireId,
   sampleUserId,
 } from "#tests/runners/vitest/shared/id-test-kit.ts";
-import { replace } from "#tests/runners/vitest/shared/router-test-kit.ts";
+import { usePathname } from "#tests/runners/vitest/shared/router-test-kit.ts";
 import { named } from "#tests/shared/stable/named.ts";
 import { removeFromGrimoireAction } from "@/actions/features/grimoires/membership-actions.ts";
 import GrimoiresPage from "@/app/grimoires/page.tsx";
-import HomePage from "@/app/page.tsx";
 import { GrimoireMembers } from "@/components/features/grimoires/grimoire-members.tsx";
-import { GRIMOIRES_PATH, HOME_PATH } from "@/constants/shared/routes.ts";
+import { NotificationProvider } from "@/components/features/site/notification.tsx";
+import { GRIMOIRES_PATH } from "@/constants/shared/routes.ts";
 import { GRIMOIRE_MEMBERS_COPY } from "@/copy/features/grimoires/grimoire-members.ts";
 import type { GrimoirePeople } from "@/domain/features/grimoires/membership.ts";
 
@@ -49,15 +50,6 @@ const PEOPLE: GrimoirePeople = {
 
 const GRIMOIRE_ID = sampleGrimoireId();
 const GRIMOIRE_NAME = "Fox grimoire";
-// The pages that a member who leaves could arrive on, by address.
-const ARRIVALS = new Map<string, () => Promise<JSX.Element>>([
-  [HOME_PATH, HomePage],
-  [
-    GRIMOIRES_PATH,
-    (): Promise<JSX.Element> =>
-      GrimoiresPage({ params: NO_PARAMS, searchParams: NO_PARAMS }),
-  ],
-]);
 const remove = vi.mocked(removeFromGrimoireAction);
 
 function members(viewer = OWNER.id): JSX.Element {
@@ -70,33 +62,47 @@ function members(viewer = OWNER.id): JSX.Element {
   );
 }
 
-// Leaves the grimoire and returns the page that the router then opens.
-async function leaveGrimoire(): Promise<JSX.Element> {
-  const opened = Promise.withResolvers<string>();
-  replace.mockImplementationOnce(opened.resolve);
-  await page.getByRole(...named("button", GRIMOIRE_MEMBERS_COPY.leave)).click();
-  await page
-    .getByRole(...named("alertdialog", GRIMOIRE_MEMBERS_COPY.leaveTitle))
-    .getByRole(...named("button", GRIMOIRE_MEMBERS_COPY.leaveConfirmButton))
-    .click();
-  const href = await opened.promise;
-  const arrival = ARRIVALS.get(href);
-  if (arrival === undefined) {
-    throw new Error(`Add the page at ${href} to ARRIVALS`);
+// Leaves the grimoire, until Next opens another page.
+async function leaveGrimoire(): Promise<void> {
+  // What Next rejects a Server Action with when it redirects. Next's own
+  // boundary would catch it; here the page is drawn in a root that does.
+  remove.mockRejectedValueOnce(
+    Object.assign(new Error("NEXT_REDIRECT"), {
+      digest: `NEXT_REDIRECT;replace;${GRIMOIRES_PATH};303;`,
+    }),
+  );
+  const redirected = Promise.withResolvers<unknown>();
+  const container = document.createElement("div");
+  document.body.append(container);
+  const root = createRoot(container, { onUncaughtError: redirected.resolve });
+  root.render(
+    <NotificationProvider>{members(MEMBER.id)}</NotificationProvider>,
+  );
+  try {
+    await page
+      .getByRole(...named("button", GRIMOIRE_MEMBERS_COPY.leave))
+      .click();
+    await page
+      .getByRole(...named("alertdialog", GRIMOIRE_MEMBERS_COPY.leaveTitle))
+      .getByRole(...named("button", GRIMOIRE_MEMBERS_COPY.leave))
+      .click();
+    await redirected.promise;
+  } finally {
+    root.unmount();
+    container.remove();
   }
-  return await arrival();
 }
 
 describe("grimoire members", () => {
   beforeEach(() => {
-    remove.mockResolvedValue({ kind: "saved" });
+    remove.mockResolvedValue({ kind: "saved", removed: "member" });
   });
 
   describe("a grimoire's Members tab", () => {
     test("lists the owner, members and invitations by address, below the form that invites", async () => {
       await render(members());
       const list = page.getByRole(
-        ...named("list", GRIMOIRE_MEMBERS_COPY.passageLabel),
+        ...named("list", GRIMOIRE_MEMBERS_COPY.peopleLabel),
       );
 
       await expect.element(list.getByText("Morgan (you)")).toBeVisible();
@@ -167,14 +173,47 @@ describe("grimoire members", () => {
         .toBeVisible();
       expect(remove).not.toHaveBeenCalled();
     });
+
+    // The invitee may have joined since the page was drawn.
+    test.for([
+      {
+        removed: "invitation" as const,
+        said: `Withdrew ${INVITEE.displayName}’s invitation.`,
+      },
+      {
+        removed: "member" as const,
+        said: `Removed ${INVITEE.displayName} from this grimoire.`,
+      },
+    ])(
+      "withdrawing says that the $removed is gone",
+      async ({ removed, said }) => {
+        remove.mockResolvedValue({ kind: "saved", removed });
+        await render(members());
+        await page
+          .getByRole(
+            ...named(
+              "button",
+              GRIMOIRE_MEMBERS_COPY.withdrawLabel(INVITEE.displayName),
+            ),
+          )
+          .click();
+
+        await expect
+          .element(page.getByRole("status").filter({ hasText: said }))
+          .toBeVisible();
+      },
+    );
   });
 
   describe("a member who leaves", () => {
     test("arrives on a page that says which grimoire they left", async () => {
       signInAs(SIGNED_IN_USER);
-      const { rerender } = await render(members(MEMBER.id));
+      await leaveGrimoire();
 
-      await rerender(await leaveGrimoire());
+      usePathname.mockReturnValue(GRIMOIRES_PATH);
+      await render(
+        await GrimoiresPage({ params: NO_PARAMS, searchParams: NO_PARAMS }),
+      );
 
       await expect
         .element(

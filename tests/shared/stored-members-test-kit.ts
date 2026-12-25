@@ -80,7 +80,7 @@ async function addRemovedMember(
     grimoireId,
     person: user.id,
   });
-  if (outcome !== "removed") {
+  if (outcome !== "member") {
     throw new Error("The member wasn't removed");
   }
 }

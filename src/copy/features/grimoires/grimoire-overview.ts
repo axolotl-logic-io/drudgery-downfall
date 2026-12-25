@@ -43,9 +43,6 @@ const GRIMOIRE_OVERVIEW_COPY = {
   // The table of every passage in the grimoire, under the pinned passages.
   allPassages: {
     title: ALL_PASSAGES,
-    pinned: "Pinned",
-    kind: PASSAGES_COPY.fields.kind,
-    name: "Name",
     // Under the table: the button that opens the New passage dialog, and what
     // it says once a passage is created.
     newPassage: NEW_PASSAGE,

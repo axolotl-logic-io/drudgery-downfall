@@ -86,7 +86,7 @@ test.describe("no sideways scroll on a phone 320 px wide", () => {
       await open(page, grimoirePath(grimoire));
       await click(page.getByRole(...named("button", GRIMOIRE_COPY.settings)));
       await expect(
-        page.getByRole(...named("textbox", GRIMOIRE_COPY.titleLabel)),
+        page.getByRole(...named("textbox", GRIMOIRE_COPY.nameLabel)),
       ).toBeVisible();
       expect(await sidewaysScrollsOf(page)).toStrictEqual([]);
     });

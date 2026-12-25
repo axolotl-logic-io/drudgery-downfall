@@ -5,10 +5,12 @@ import {
   listPendingGrimoires,
   readGrimoireEntries,
 } from "#tests/runners/vitest/server/shared/grimoire-list-test-kit.ts";
+import { expectRedirect } from "#tests/runners/vitest/server/shared/navigation-test-kit.ts";
 import { doesWriteExpireRead } from "#tests/runners/vitest/server/shared/read-cache-test-kit.ts";
 import { signIn } from "#tests/runners/vitest/server/shared/session-test-kit.ts";
 import {
   accountOf,
+  addInvitee,
   addMember,
   ownerWithTwoGrimoires,
   sharedGrimoire,
@@ -25,6 +27,7 @@ import {
   removeFromGrimoireAction,
 } from "@/actions/features/grimoires/membership-actions.ts";
 import { renameGrimoireAction } from "@/actions/features/grimoires/rename-grimoire-action.ts";
+import { GRIMOIRES_PATH } from "@/constants/shared/routes.ts";
 import { GRIMOIRE_COPY } from "@/copy/features/grimoires/grimoires.ts";
 import type { Grimoire } from "@/domain/features/grimoires/grimoire.ts";
 import { saveUserName } from "@/server/features/accounts/user-writes.ts";
@@ -117,8 +120,28 @@ describe("grimoire members", () => {
     await expect(getGrimoire(owner.id, grimoire.id)).resolves.toBeDefined();
     await expect(
       removeFromGrimoireAction({ grimoireId: grimoire.id, person: other.id }),
-    ).resolves.toMatchObject({ kind: "saved" });
+    ).resolves.toStrictEqual({ kind: "saved", removed: "member" });
     await expect(getGrimoire(other.id, grimoire.id)).resolves.toBeUndefined();
+  });
+
+  test("someone who leaves opens Grimoires, and withdrawing an invitation says so", async () => {
+    const { owner, member, grimoire } = await sharedGrimoire();
+    const invitee = await testUser();
+    await addInvitee(owner, grimoire.id, invitee);
+    await signIn(member);
+
+    await expect(
+      removeFromGrimoireAction({ grimoireId: grimoire.id, person: invitee.id }),
+    ).resolves.toStrictEqual({ kind: "saved", removed: "invitation" });
+    await expectRedirect(
+      () =>
+        removeFromGrimoireAction({
+          grimoireId: grimoire.id,
+          person: member.id,
+        }),
+      GRIMOIRES_PATH,
+    );
+    await expect(getGrimoire(member.id, grimoire.id)).resolves.toBeUndefined();
   });
 
   test("a removal that comes again finds nothing to change", async () => {

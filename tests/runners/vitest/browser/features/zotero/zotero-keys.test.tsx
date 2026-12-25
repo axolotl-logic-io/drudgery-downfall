@@ -7,15 +7,18 @@ import { describe, expect, test, vi } from "vitest";
 import { page } from "vitest/browser";
 import { render } from "vitest-browser-react";
 import { sampleGrimoireId } from "#tests/runners/vitest/shared/id-test-kit.ts";
+import { replace } from "#tests/runners/vitest/shared/router-test-kit.ts";
 import {
   reference,
   zoteroPassage,
 } from "#tests/runners/vitest/shared/zotero/reference-test-kit.ts";
+import { newPassageKindName } from "#tests/shared/parts/new-passage/names.ts";
 import { named } from "#tests/shared/stable/named.ts";
 import { disconnectZoteroAction } from "@/actions/features/zotero/zotero-setup-actions.ts";
 import { NewPassageDialog } from "@/components/features/grimoires/new-passage-dialog.tsx";
 import { ZoteroPassagePage } from "@/components/features/zotero/zotero-passage-page.tsx";
 import { ZoteroSetupPanel } from "@/components/features/zotero/zotero-setup.tsx";
+import { GRIMOIRE_OVERVIEW_COPY } from "@/copy/features/grimoires/grimoire-overview.ts";
 import { ZOTERO_COPY } from "@/copy/features/zotero/zotero.ts";
 import type {
   ZoteroOutcome,
@@ -28,6 +31,8 @@ vi.mock(
   () => import("#tests/runners/vitest/shared/router-test-kit.ts"),
 );
 
+const DIALOG: typeof GRIMOIRE_OVERVIEW_COPY.newPassage =
+  GRIMOIRE_OVERVIEW_COPY.newPassage;
 const SETUP: typeof ZOTERO_COPY.setup = ZOTERO_COPY.setup;
 const GRIMOIRE_ID = sampleGrimoireId();
 const ZOTERO_KEYS_PAGE = "https://www.zotero.org/settings/keys";
@@ -108,6 +113,17 @@ describe("a Zotero key that Zotero didn't revoke", () => {
 });
 
 describe("coming back from Zotero", () => {
+  test("a passage of another kind leaves the setup, so the page doesn't open it again", async () => {
+    await render(setup({ kind: "not-connected" }));
+    await page.getByRole(...named("button", DIALOG.back)).click();
+    await page.getByRole(...named("radio", newPassageKindName("task"))).click();
+    await page.getByRole(...named("button", DIALOG.next)).click();
+
+    expect(replace).toHaveBeenCalledWith(grimoirePath(GRIMOIRE_ID), {
+      scroll: false,
+    });
+  });
+
   function passageAfter(outcome: ZoteroOutcome, isOwner: boolean): JSX.Element {
     return (
       <ZoteroPassagePage

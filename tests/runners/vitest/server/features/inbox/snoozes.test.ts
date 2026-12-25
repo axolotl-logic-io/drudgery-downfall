@@ -1,6 +1,7 @@
 // Snoozing a task in the Inbox, against the test database.
 import { describe, expect, test } from "vitest";
 import { readInbox } from "#tests/runners/vitest/server/shared/home-reads-test-kit.ts";
+import { lockGrimoire } from "#tests/runners/vitest/server/shared/lock-test-kit.ts";
 import { doesWriteExpireRead } from "#tests/runners/vitest/server/shared/read-cache-test-kit.ts";
 import { signIn } from "#tests/runners/vitest/server/shared/session-test-kit.ts";
 import { taskIdentity } from "#tests/runners/vitest/server/shared/stored-check-off-test-kit.ts";
@@ -25,6 +26,7 @@ import { changeGrimoireStatus } from "@/server/features/grimoires/grimoire-write
 import { readActivityNow } from "@/server/features/health/health-reads.ts";
 import { changeSnoozes } from "@/server/features/inbox/snooze-writes.ts";
 import { writePassageContents } from "@/server/features/passages/task-writes.ts";
+import { inTransaction } from "@/server/shared/db/client.ts";
 
 const STRETCH = "Stretch";
 const WATER = "Water the plants";
@@ -75,6 +77,19 @@ describe("snoozing a task", () => {
     await changeSnoozes(owner.id, snoozeOf(morning), TOKYO_MIDNIGHT);
 
     await expect(listed(owner, TOKYO_MIDNIGHT)).resolves.toStrictEqual([WATER]);
+  });
+
+  test("doesn't wait for a change to its grimoire", async () => {
+    const morning = await morningTasks();
+    const { owner, grimoire } = morning;
+
+    await inTransaction(async (tx) => {
+      await lockGrimoire(tx, grimoire.id);
+
+      await expect(changeSnoozes(owner.id, snoozeOf(morning))).resolves.toBe(
+        "saved",
+      );
+    });
   });
 
   test("hides it only from whoever snoozed it", async () => {

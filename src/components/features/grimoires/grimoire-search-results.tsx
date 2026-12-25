@@ -42,7 +42,7 @@ function GrimoireSearchResults({
           <SectionHead
             id={grimoiresHeadingId}
             title={GRIMOIRES_PAGE_COPY.grimoires}
-            detail={GRIMOIRES_PAGE_COPY.pinCount(grimoires.length)}
+            detail={GRIMOIRES_PAGE_COPY.grimoireCount(grimoires.length)}
           />
           <Card as="div">
             <CardBody>

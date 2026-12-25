@@ -226,7 +226,7 @@ const GRIMOIRE_PHONE_PAGES: readonly PhonePage[] = [
     open: async (): Promise<void> => {
       await page.getByRole(...named("button", GRIMOIRE_COPY.settings)).click();
       await page
-        .getByRole(...named("textbox", GRIMOIRE_COPY.titleLabel))
+        .getByRole(...named("textbox", GRIMOIRE_COPY.nameLabel))
         .findElement();
     },
   },

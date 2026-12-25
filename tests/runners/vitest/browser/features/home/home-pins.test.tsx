@@ -14,6 +14,7 @@ import { changeHomePinAction } from "@/actions/features/home/home-pin-actions.ts
 import { HomePins } from "@/components/features/home/home-pins.tsx";
 import type { HomeWidgetView } from "@/components/features/home/home-widget-view.ts";
 import { NotificationProvider } from "@/components/features/site/notification.tsx";
+import { STREAKS_ID } from "@/components/features/streaks/streaks-id.ts";
 import { GRIMOIRE_OVERVIEW_COPY } from "@/copy/features/grimoires/grimoire-overview.ts";
 import { HOME_COPY } from "@/copy/features/home/home.ts";
 import {
@@ -133,6 +134,33 @@ describe("the pinned widgets on Home", () => {
     pinVitals.answer({ kind: "saved" });
     pinFight.answer({ kind: "saved" });
     pinRecurring.answer({ kind: "saved" });
+  });
+
+  test("a link to Recurring tasks opens its card, or its row until it is pinned", async () => {
+    const anchor = `id="${STREAKS_ID}"`;
+    const { rerender } = await render(
+      inPageFrame(<HomePins savedPins={[]} widgets={WIDGETS} />),
+    );
+
+    await expect
+      .element(allWidgets().getByRole("row").filter({ hasText: RECURRING }))
+      .toContainHTML(anchor);
+
+    await rerender(
+      inPageFrame(
+        <HomePins
+          savedPins={[
+            { id: "vitals", row: null },
+            { id: "recurring", row: null },
+          ]}
+          widgets={WIDGETS}
+        />,
+      ),
+    );
+
+    await expect
+      .element(pinned().getByRole(...named("region", RECURRING)))
+      .toContainHTML(anchor);
   });
 
   test("a pin that can't be saved says so and what to do next", async () => {

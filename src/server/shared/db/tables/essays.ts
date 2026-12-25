@@ -1,4 +1,4 @@
-import { sql } from "drizzle-orm";
+import { isNotNull, sql } from "drizzle-orm";
 import {
   bigint,
   boolean,
@@ -115,6 +115,9 @@ const essayCitations = pgTable(
   },
   (table) => [
     index("essay_citations_node_id_idx").on(table.nodeId),
+    index("essay_citations_reference_id_idx")
+      .on(table.referenceId)
+      .where(isNotNull(table.referenceId)),
     check(
       "essay_citations_own_text_valid",
       sql`${table.ownText} is null or (${isOneLine(table.ownText, CITATION_TEXT_MAX)})`,
@@ -149,6 +152,9 @@ const essayWordChanges = pgTable(
   (table) => [
     index("essay_word_changes_essay_id_at_idx").on(table.essayId, table.at),
     index("essay_word_changes_user_id_at_idx").on(table.userId, table.at),
+    index("essay_word_changes_node_id_idx")
+      .on(table.nodeId)
+      .where(isNotNull(table.nodeId)),
     check(
       "essay_word_changes_kind_valid",
       isOneOf(table.kind, WORD_CHANGE_KINDS),

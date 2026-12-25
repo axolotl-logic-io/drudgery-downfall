@@ -103,7 +103,7 @@ async function grimoireWithEveryRole(): Promise<{
     (await removeFromGrimoire(owner.id, {
       grimoireId: grimoire.id,
       person: removed.id,
-    })) !== "removed"
+    })) !== "member"
   ) {
     throw new Error("The member was not removed");
   }

@@ -10,9 +10,9 @@
 //                    its reader's, except the signed-in user's own row.
 //   an own-read tag  one of the user's reads that a single write changes
 //                    and no other read depends on: their timer, their Home
-//                    pins, their snoozes or their own row, "user". That
-//                    write expires this tag, and leaves the user's other
-//                    reads kept. The read has the account tag too, so
+//                    pins, their pinned grimoires, their snoozes or their
+//                    own row, "user". That write expires this tag, and
+//                    leaves the user's other reads kept. The read has the account tag too, so
 //                    expiring the account expires it. Only "user" has no
 //                    other tag, so expiring the account doesn't expire it,
 //                    and a write to the user's name or time zone expires
@@ -51,7 +51,7 @@ function grimoireTag(grimoire: GrimoireId): string {
 }
 
 // The user's reads that have a tag of their own.
-type OwnRead = "timer" | "home-pins" | "snoozes" | "user";
+type OwnRead = "timer" | "home-pins" | "grimoire-pins" | "snoozes" | "user";
 
 function ownReadTag(user: UserId, read: OwnRead): string {
   return `${read}:${user}`;
@@ -159,4 +159,5 @@ function expireOwnRead(user: UserId, read: OwnRead): void {
   revalidateTag(ownReadTag(user, read), { expire: 0 });
 }
 
+export type { OwnRead };
 export { expireOwnRead, expireReads, keepOwnRead, keepRead, tagUserRead };

@@ -237,6 +237,7 @@ async function readGrimoireIndex(user: UserId): Promise<GrimoireIndex> {
         secondsLeft,
       })),
       pending.map(({ grimoireId }) => grimoireId),
+      ["grimoire-pins"],
     );
     return {
       entries: found.map(({ entry }) => entry),

@@ -3,7 +3,7 @@
 // module, so it imports nothing server-only.
 
 import type {
-  ActionProblem,
+  ActionResult,
   SavedAction,
 } from "@/domain/shared/action-result.ts";
 import type { GrimoireId, UserId } from "@/domain/shared/ids.ts";
@@ -17,16 +17,17 @@ type GrimoireSharing =
   | { readonly kind: "private" | "shared" }
   | { readonly kind: "joined"; readonly owner: string };
 
-// What an answer to an invitation did. A problem says whether the invitation
-// is gone, so there is nothing left to answer, or can still be answered.
-type AnswerInvitationResult =
-  SavedAction | (ActionProblem & { readonly isGone?: true });
+// Someone was taken out of a grimoire: a member, or a pending invitee, whose
+// invitation was withdrawn.
+interface RemovedPerson extends SavedAction {
+  readonly removed: "member" | "invitation";
+}
 
 // Answers the signed-in user's invitation to one grimoire.
 type AnswerInvitation = (request: {
   readonly grimoireId: GrimoireId;
   readonly accept: boolean;
-}) => Promise<AnswerInvitationResult>;
+}) => Promise<ActionResult>;
 
 // A person as others in a grimoire see them: their name, or their email address
 // when they have given no name, as message authors are shown for display. A
@@ -57,9 +58,9 @@ type PendingGrimoire = Row<typeof PENDING_FIELDS> & {
 
 export type {
   AnswerInvitation,
-  AnswerInvitationResult,
   GrimoirePeople,
   GrimoirePerson,
   GrimoireSharing,
   PendingGrimoire,
+  RemovedPerson,
 };
