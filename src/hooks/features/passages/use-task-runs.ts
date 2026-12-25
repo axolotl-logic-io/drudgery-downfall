@@ -3,6 +3,7 @@
 import { type RefObject, useCallback, useOptimistic } from "react";
 import type { Refuse } from "@/components/features/passages/task-draft.ts";
 import { withCheck } from "@/components/features/passages/with-check.ts";
+import { PASSAGES_COPY } from "@/copy/features/passages/passages.ts";
 import type { Passage } from "@/domain/features/passages/passage.ts";
 import {
   TASK_CHANGE,
@@ -51,16 +52,18 @@ function useTaskRuns({
   const run = useCallback(
     (change: TaskChange, refuse?: Refuse): Promise<boolean> => {
       keepFocus(change);
+      const status = PASSAGES_COPY.changed(change, passage.type);
       if (!isCard || change.kind !== "check") {
-        return runOn(passage.id, change, { formProblem: refuse });
+        return runOn(passage.id, change, { status, formProblem: refuse });
       }
       return runOn(passage.id, change, {
+        status,
         show: (): void => {
           showCheck(change);
         },
       });
     },
-    [passage.id, isCard, runOn, showCheck, keepFocus],
+    [passage.id, passage.type, isCard, runOn, showCheck, keepFocus],
   );
   // A dragged row's ids are read from the page, so they are checked here.
   const runParsed = useCallback(

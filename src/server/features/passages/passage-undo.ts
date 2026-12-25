@@ -3,9 +3,11 @@
 // undone. It takes two statements: the locks, and then the reversal, which
 // checks what it reverses. Fights that have ended are saved between them.
 import { and, eq, sql } from "drizzle-orm";
+import { z } from "zod";
 import type { UserId } from "@/domain/shared/ids.ts";
 import { saveEndedFights } from "@/server/features/fights/fight-results.ts";
 import {
+  type Inverse,
   PASSAGE_INVERSE,
   type SavedChange,
   saveTaskChange,
@@ -29,6 +31,12 @@ import {
 } from "@/server/shared/db/grimoire-write-lock.ts";
 import { passageChanges } from "@/server/shared/db/tables/passage-changes.ts";
 import { passages } from "@/server/shared/db/tables/passages.ts";
+import { logFailure } from "@/server/shared/errors/error-log.ts";
+
+// Kinds that have no Undo now. Changes from before still have one stored.
+const RETIRED_INVERSE = z.object({
+  kind: z.enum(["recurring", "move", "place"]),
+});
 
 interface LockedChange {
   readonly id: string;
@@ -76,6 +84,27 @@ async function lockChange(
   return row;
 }
 
+// The stored inverse, or undefined when an Undo has used it or when it can't be
+// read. The log leaves out its values, which hold the task's text.
+function readInverse(stored: unknown): Inverse | undefined {
+  if (stored === null || RETIRED_INVERSE.safeParse(stored).success) {
+    return undefined;
+  }
+  const { data, error } = PASSAGE_INVERSE.safeParse(stored);
+  if (error !== undefined) {
+    const issues = error.issues.map(
+      ({ path, code }) => `${path.join(".")}: ${code}`,
+    );
+    logFailure(
+      "app-error",
+      "unreadable-inverse",
+      "undoPassageChange",
+      new Error(issues.join(", ")),
+    );
+  }
+  return data;
+}
+
 async function undoPassageChange(
   tx: Transaction,
   user: UserId,
@@ -86,7 +115,7 @@ async function undoPassageChange(
   if (change === undefined) {
     return "missing";
   }
-  const inverse = PASSAGE_INVERSE.safeParse(change.inverse).data;
+  const inverse = readInverse(change.inverse);
   if (inverse === undefined) {
     return "unchanged";
   }

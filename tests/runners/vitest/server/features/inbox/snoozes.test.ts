@@ -32,6 +32,9 @@ const STRETCH = "Stretch";
 const WATER = "Water the plants";
 const BEFORE_MIDNIGHT = new Date(TOKYO_MIDNIGHT.getTime() - 1);
 
+// Above what the database keeps for a task's number.
+const HUGE_NUMBER = 3_000_000_000;
+
 function snoozeOf(
   { grimoire, stretch }: Morning,
   isSnoozed = true,
@@ -175,6 +178,9 @@ describe("snoozing a task", () => {
     );
     await expect(
       changeSnoozesAction({ kind: "snooze", grimoireId: grimoire.id }),
+    ).resolves.toStrictEqual({ kind: "problem", text: INBOX_COPY.failed });
+    await expect(
+      changeSnoozesAction({ ...snoozeOf(morning), number: HUGE_NUMBER }),
     ).resolves.toStrictEqual({ kind: "problem", text: INBOX_COPY.failed });
   });
 });

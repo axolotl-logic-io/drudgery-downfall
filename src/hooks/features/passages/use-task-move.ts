@@ -104,6 +104,7 @@ function useTaskMove({
   return {
     show,
     dialog: {
+      kind: passage.type,
       task,
       open,
       onOpenChange: setOpen,
@@ -122,6 +123,8 @@ function useTaskMove({
 }
 
 interface TaskMoveDialogProps {
+  // The kind of the passage that the task leaves.
+  readonly kind: Passage["type"];
   readonly task: Task | undefined;
   readonly open: boolean;
   readonly onOpenChange: (open: boolean) => void;

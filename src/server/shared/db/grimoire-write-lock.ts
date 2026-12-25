@@ -9,8 +9,7 @@
 // grimoire's lock, so what that statement finds holds until tx ends.
 //
 // The grimoire locks wait for each other, but not for the key shares that
-// paragraph saves and foreign-key checks take. A tally's first total of a day
-// takes one while it holds the tally, which a change here may be waiting for.
+// paragraph saves and foreign-key checks take.
 import { and, asc, eq, inArray, type SQL, sql } from "drizzle-orm";
 import type { WithSubqueryWithSelection } from "drizzle-orm/pg-core";
 import type { PassageId } from "@/domain/features/passages/passage.ts";

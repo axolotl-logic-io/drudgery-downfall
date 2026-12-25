@@ -22,6 +22,7 @@ const meta = preview.meta({
     layout: "rows",
     onOpenMove: fn(),
     onEdit: fn(),
+    onSplit: fn(),
   },
   decorators: [
     (Story: ComponentType): JSX.Element => (

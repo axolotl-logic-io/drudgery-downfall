@@ -24,7 +24,6 @@ import { containing, named } from "#tests/shared/stable/named.ts";
 import { changeTaskAction } from "@/actions/features/passages/task-actions.ts";
 import { EditablePassage } from "@/components/features/passages/editable-passage.tsx";
 import { TASK_LINE_MAX } from "@/constants/features/passages/passages.ts";
-import { GRIMOIRE_OVERVIEW_COPY } from "@/copy/features/grimoires/grimoire-overview.ts";
 import { PASSAGES_COPY } from "@/copy/features/passages/passages.ts";
 import { TASK_EDIT_COPY } from "@/copy/features/passages/task-edit.ts";
 import { REORDER_COPY } from "@/copy/shared/reorder.ts";
@@ -217,7 +216,7 @@ describe("a passage's page", () => {
       .click();
     const dialog = page.getByRole(...named("dialog", PASSAGES_COPY.editTask));
     await dialog
-      .getByRole(...named("textbox", GRIMOIRE_OVERVIEW_COPY.adder.text))
+      .getByRole(...named("textbox", PASSAGES_COPY.task))
       .fill("Call the dentist");
     await dialog
       .getByRole(...named("button", PASSAGES_COPY.saveEdit))
@@ -281,6 +280,31 @@ describe("a passage's page", () => {
       .toHaveTextContent(`“${DENTIST}” is already in this passage.`);
     await expect.element(addBox()).toHaveValue(DENTIST);
     expect(changeTaskAction).not.toHaveBeenCalled();
+  });
+
+  test("a task that the server refuses keeps its text, with the reason on its field until the next try", async () => {
+    const reason = "The grimoire is deleted. Restore it, then try again.";
+    vi.mocked(changeTaskAction).mockResolvedValueOnce({
+      kind: "problem",
+      text: reason,
+    });
+    await renderPage();
+    await addBox().fill("Call the bank");
+    await userEvent.keyboard("{Enter}");
+
+    await expect.element(addBox()).toHaveAccessibleDescription(reason);
+    await expect.element(addBox()).toBeInvalid();
+    await expect.element(addBox()).toHaveValue("Call the bank");
+    // The field alone says it, so it is announced once.
+    expect(page.getByText(reason).elements()).toHaveLength(1);
+
+    vi.mocked(changeTaskAction).mockResolvedValueOnce(
+      savedWithHistory(GRIMOIRE_ID, TASKS.id, 1),
+    );
+    await userEvent.keyboard("{Enter}");
+
+    await expect.element(addBox()).toHaveValue("");
+    await expect.element(addBox()).toBeValid();
   });
 
   test("a task's handle and menu stay beside its text on the narrowest phone", async () => {

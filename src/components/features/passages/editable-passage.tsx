@@ -25,7 +25,9 @@ import {
 import { PassageHeader } from "@/components/features/passages/passage-heading.tsx";
 import { PassageSettings } from "@/components/features/passages/passage-settings.tsx";
 import type { PassageProps } from "@/components/features/passages/passage-view.ts";
+import { SplitDialog } from "@/components/features/passages/split-dialog.tsx";
 import { TaskDialog } from "@/components/features/passages/task-dialog.tsx";
+import type { Refuse } from "@/components/features/passages/task-draft.ts";
 import { TaskRow } from "@/components/features/passages/task-row.tsx";
 import { GRIMOIRE_OVERVIEW_COPY } from "@/copy/features/grimoires/grimoire-overview.ts";
 import type { Task } from "@/domain/features/passages/task.ts";
@@ -47,6 +49,9 @@ function PassageTasks(props: PassageProps): JSX.Element {
   const addRef = useRef<HTMLButtonElement>(null);
   const [taskDialog, setTaskDialog] =
     useState<ComponentProps<typeof TaskDialog>["choice"]>();
+  const [splitting, setSplitting] = useState<
+    { readonly task: Task; readonly opener: HTMLElement } | undefined
+  >(undefined);
   const changes = usePassageChanges(grimoireId);
   const { runOn, busy } = changes;
   const tallyCardOf = useTallyCards(grimoireId, tallies, busy);
@@ -75,6 +80,18 @@ function PassageTasks(props: PassageProps): JSX.Element {
   function closeTaskDialog(): void {
     setTaskDialog(undefined);
   }
+  function splitTask(task: Task, opener: HTMLElement): void {
+    setSplitting({ task, opener });
+  }
+  // Focus goes back to the task's menu, or to the control that adds a task if
+  // the task left the list while its Split dialog was open.
+  function closeSplit(): HTMLElement | null {
+    setSplitting(undefined);
+    if (splitting?.opener.isConnected === true) {
+      return splitting.opener;
+    }
+    return fallback.current;
+  }
   const match = props.view === "matches" ? props.query : "";
   const layout: "rows" | "cards" = type === "tally" ? "cards" : "rows";
   function row(task: Task): JSX.Element {
@@ -92,6 +109,7 @@ function PassageTasks(props: PassageProps): JSX.Element {
         showNumber={shouldShowNumber}
         onOpenMove={showMove}
         onEdit={editTask}
+        onSplit={splitTask}
       />
     );
   }
@@ -190,6 +208,22 @@ function PassageTasks(props: PassageProps): JSX.Element {
           onSave={runOn}
           fallback={fallback}
           onClose={closeTaskDialog}
+        />
+      )}
+      {splitting !== undefined && (
+        <SplitDialog
+          kind={type}
+          text={splitting.task.text}
+          finalFocus={closeSplit}
+          onSplit={(
+            texts: readonly string[],
+            refuse: Refuse,
+          ): Promise<boolean> =>
+            run(
+              { kind: "split", id: splitting.task.id, texts: [...texts] },
+              refuse,
+            )
+          }
         />
       )}
       <TaskMoveDialog {...moveDialog} />

@@ -127,7 +127,7 @@ describe("adding a recurring task from Home", () => {
 
     await expect(
       addMonthly(owner, tasks, "Prune the roses"),
-    ).resolves.toStrictEqual({ kind: "missing" });
+    ).resolves.toStrictEqual({ kind: "inactive" });
   });
 
   test("the default ignores other people's adds and falls back when the user's newest passage is unavailable", async () => {

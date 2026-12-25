@@ -17,22 +17,20 @@ import { SplitPart } from "@/components/features/passages/split-part.tsx";
 import type { Refuse } from "@/components/features/passages/task-draft.ts";
 import { SPLIT_PARTS } from "@/constants/features/passages/passages.ts";
 import { PASSAGES_COPY } from "@/copy/features/passages/passages.ts";
+import type { PassageKind } from "@/domain/features/passages/passage.ts";
 import { useOneSave } from "@/hooks/features/passages/use-one-save.ts";
 import { useSplitParts } from "@/hooks/features/passages/use-split-parts.ts";
 
-const COPY: typeof PASSAGES_COPY.split = PASSAGES_COPY.split;
-
-// Replaces a task with parts. The caller mounts a new dialog for each
-// split so a cancelled draft is discarded.
+// Replaces a task with parts. It is open from the start, and the caller mounts
+// a new one for each split so a cancelled draft is discarded.
 function SplitDialog({
-  open,
-  onOpenChange,
+  kind,
   finalFocus,
   text,
   onSplit,
 }: {
-  readonly open: boolean;
-  readonly onOpenChange: (open: boolean) => void;
+  // The kind of the passage that holds the task.
+  readonly kind: PassageKind;
   readonly finalFocus: () => boolean | HTMLElement | null | undefined;
   readonly text: string;
   readonly onSplit: (
@@ -40,6 +38,8 @@ function SplitDialog({
     refuse: Refuse,
   ) => Promise<boolean>;
 }): JSX.Element {
+  const copy = PASSAGES_COPY.wordsOf(kind).split;
+  const [open, setOpen] = useState(true);
   const { saving, sendOne } = useOneSave();
   const [problem, setProblem] = useState<string | undefined>();
   function clearProblem(): void {
@@ -57,13 +57,8 @@ function SplitDialog({
       return;
     }
     clearProblem();
-    const wasSaved = await sendOne(() =>
-      onSplit(texts, setProblem).catch(() => false),
-    );
-    if (wasSaved) {
-      onOpenChange(false);
-    } else {
-      setProblem((reason) => reason ?? COPY.failed);
+    if (await sendOne(() => onSplit(texts, setProblem))) {
+      setOpen(false);
     }
   }
   function submitSplit(event: SubmitEvent<HTMLFormElement>): void {
@@ -76,17 +71,17 @@ function SplitDialog({
   }, []);
   return (
     <FormDialog
-      title={COPY.title}
-      description={COPY.description}
-      closeLabel={COPY.close}
+      title={copy.title}
+      description={copy.description}
+      closeLabel={PASSAGES_COPY.close}
       closeDisabled={saving}
       trigger={null}
       open={open}
-      onOpenChange={onOpenChange}
+      onOpenChange={setOpen}
       initialFocus={focusFirstPart}
       finalFocus={finalFocus}
     >
-      <OriginalText label={COPY.original} text={text} />
+      <OriginalText label={copy.original} text={text} />
       <Stack
         as="form"
         ref={formRef}
@@ -95,12 +90,13 @@ function SplitDialog({
         noValidate={true}
       >
         <Stack as="fieldset" gap={2}>
-          <SectionLabel as="legend">{COPY.parts}</SectionLabel>
-          <FieldHint>{COPY.pasteHint}</FieldHint>
+          <SectionLabel as="legend">{copy.parts}</SectionLabel>
+          <FieldHint>{copy.pasteHint}</FieldHint>
           <ol className="relative flex flex-col gap-2 before:pointer-events-none before:absolute before:inset-y-half-target before:start-half-target before:border-s before:border-dashed before:border-line">
             {parts.map((part, index) => (
               <SplitPart
                 key={part.key}
+                copy={copy}
                 part={part}
                 number={index + 1}
                 removable={parts.length > SPLIT_PARTS.min}
@@ -119,16 +115,16 @@ function SplitDialog({
               onClick={add}
               disabled={saving}
             >
-              {COPY.addPart}
+              {copy.addPart}
             </Button>
           )}
         </Stack>
-        {notAdded > 0 && <Alert>{COPY.notAdded(notAdded)}</Alert>}
+        {notAdded > 0 && <Alert>{copy.notAdded(notAdded)}</Alert>}
         {problem !== undefined && <Alert>{problem}</Alert>}
         <DialogActions>
-          <DialogCancel disabled={saving}>{COPY.cancel}</DialogCancel>
+          <DialogCancel disabled={saving}>{PASSAGES_COPY.cancel}</DialogCancel>
           <Button type="submit" busy={saving} icon="split">
-            {COPY.submit(parts.length)}
+            {copy.submit(parts.length)}
           </Button>
         </DialogActions>
       </Stack>

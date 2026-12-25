@@ -285,8 +285,7 @@ describe("tally passages", () => {
     expect((await tallyOf(owner, grimoire))?.sum).toBe("2.000000");
   });
 
-  // The added tally locks the grimoire and then the passage's tasks. The total
-  // locks its task, and then needs the grimoire to stay.
+  // Both lock the grimoire first, so neither holds what the other waits for.
   test("a tally's first total of the day is saved while another tally is added to its passage", async () => {
     const { owner, grimoire, passage, words } = await writing();
 

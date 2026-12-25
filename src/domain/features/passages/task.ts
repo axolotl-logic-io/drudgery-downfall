@@ -10,6 +10,9 @@ import type { Row } from "@/server/shared/db/read-rows.ts";
 const TASK_ID = z.guid().toLowerCase().brand<"TaskId">();
 type TaskId = z.infer<typeof TASK_ID>;
 
+// A task's number in its grimoire, which the database keeps in four bytes.
+const TASK_NUMBER = z.int32().positive();
+
 // One of a passage's tasks, as the pages, reads and writes share it, with
 // checkedOff as it counts when it was read.
 type Task = Row<typeof TASK_FIELDS>;
@@ -87,4 +90,4 @@ export type {
   TaskChange,
   TaskId,
 };
-export { PASSAGE_CHANGE_REQUEST, TASK_CHANGE, TASK_ID };
+export { PASSAGE_CHANGE_REQUEST, TASK_CHANGE, TASK_ID, TASK_NUMBER };

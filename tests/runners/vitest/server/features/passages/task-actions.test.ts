@@ -1,7 +1,11 @@
 import { describe, expect, test } from "vitest";
 import { signIn } from "#tests/runners/vitest/server/shared/session-test-kit.ts";
 import { requireTestCondition } from "#tests/shared/condition-test-kit.ts";
-import { testData } from "#tests/shared/test-database/data-test-kit.ts";
+import {
+  savedPassage,
+  testData,
+  writeAndReadPassage,
+} from "#tests/shared/test-database/data-test-kit.ts";
 import {
   readTasksNow,
   startingPassages,
@@ -9,6 +13,7 @@ import {
 import { testUser } from "#tests/shared/test-database/user-test-kit.ts";
 import { changeTaskAction } from "@/actions/features/passages/task-actions.ts";
 import { PASSAGES_COPY } from "@/copy/features/passages/passages.ts";
+import { changeGrimoireStatus } from "@/server/features/grimoires/grimoire-writes.ts";
 import { taskChanges } from "./task-changes-test-kit.ts";
 
 describe("the changes sent from a passage", () => {
@@ -154,6 +159,61 @@ describe("the changes sent from a passage", () => {
       kind: "problem",
       text: "“buy flour” is already in that passage.",
     });
+  });
+
+  test("can't make a task repeat in a deleted grimoire", async () => {
+    const { owner, grimoire, passageId } = await taskChanges();
+    await signIn(owner);
+    const { id } = await testData(owner).task(grimoire, "Buy flour");
+    await changeGrimoireStatus(owner.id, grimoire.id, "deleted");
+
+    await expect(
+      changeTaskAction({
+        grimoireId: grimoire.id,
+        passageId,
+        change: { kind: "edit", id, text: "Buy flour", cadence: "daily" },
+      }),
+    ).resolves.toStrictEqual({
+      kind: "problem",
+      text: PASSAGES_COPY.changeProblems.inactive,
+    });
+  });
+
+  test("can't make a tally repeat", async () => {
+    const { owner, grimoire } = await taskChanges();
+    await signIn(owner);
+    const counts = await savedPassage(owner.id, grimoire.id, {
+      name: "Counts",
+      type: "tally",
+    });
+    const { passage } = await writeAndReadPassage(
+      owner.id,
+      grimoire.id,
+      counts.id,
+      { kind: "add", text: "Pages read" },
+    );
+    const [tally] = passage?.tasks ?? [];
+    requireTestCondition(tally !== undefined, "Missing tally");
+    const target = { grimoireId: grimoire.id, passageId: counts.id };
+    const refused = { kind: "problem", text: PASSAGES_COPY.invalidChange };
+
+    await expect(
+      changeTaskAction({
+        ...target,
+        change: { kind: "add", text: "Laps swum", cadence: "daily" },
+      }),
+    ).resolves.toStrictEqual(refused);
+    await expect(
+      changeTaskAction({
+        ...target,
+        change: {
+          kind: "edit",
+          id: tally.id,
+          text: "Pages read",
+          cadence: "daily",
+        },
+      }),
+    ).resolves.toStrictEqual(refused);
   });
 
   test("refuse a change of an unknown kind", async () => {

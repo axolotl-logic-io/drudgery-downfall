@@ -48,7 +48,8 @@ interface PassageSave {
   readonly destination: GrimoireId;
 }
 
-type SavedPassage = Passage | PassageNameConflict | "missing";
+type SavedPassage =
+  Passage | PassageNameConflict | "missing" | "inactive" | "invalid";
 
 // The saved passage, for the part named passage to return as saved.
 const SAVED_PASSAGE: SQL<Passage> = readObject(PASSAGE_FIELDS);
@@ -242,9 +243,10 @@ async function changePassage(
 
 // Adds a passage to the grimoire, or, with a passageId, changes that one and
 // moves it to the destination. An essay stays in its grimoire and stays an
-// essay. "missing" when the passage or a grimoire isn't open to user. Its reads
-// stay as they were then, because the page's update could close the form that
-// holds what was typed.
+// essay. "missing" when the passage or a grimoire isn't open to user, "inactive"
+// when the passage would move to a grimoire that isn't Active, and "invalid" when
+// it can't move. Its reads stay as they were then, because the page's update
+// could close the form that holds what was typed.
 async function savePassage(
   user: UserId,
   grimoireId: GrimoireId,
@@ -255,7 +257,7 @@ async function savePassage(
     destination !== grimoireId &&
     (passageId === undefined || settings.type === "essay")
   ) {
-    return "missing";
+    return "invalid";
   }
   const save = { user, grimoireId, destination };
   const saved = await writeTransaction("savePassage", (tx) => {

@@ -19,7 +19,7 @@ import { taskSnoozes } from "@/server/shared/db/tables/task-snoozes.ts";
 import { users } from "@/server/shared/db/tables/users.ts";
 import { writeTransaction } from "@/server/shared/db/write-transaction.ts";
 
-type SnoozeResult = "saved" | "unavailable";
+type SnoozeResult = "saved" | "missing";
 
 // Holds the task until tx finishes, so it can't be deleted before the snooze is
 // saved, and answers its id and the date in its grimoire. Only the user's
@@ -61,7 +61,7 @@ async function changeWithin(
   }
   const task = await snoozableTask(tx, user, change, now);
   if (task === undefined) {
-    return "unavailable";
+    return "missing";
   }
   const { today: snoozedOn } = task;
   if (change.snoozed) {
@@ -82,7 +82,7 @@ async function changeWithin(
   return "saved";
 }
 
-// "unavailable" when the task can't be snoozed: it or its grimoire is gone or
+// "missing" when the task can't be snoozed: it or its grimoire is gone or
 // not open to user, or the grimoire isn't Active.
 async function changeSnoozes(
   user: UserId,

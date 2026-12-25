@@ -5,7 +5,7 @@ import { Button } from "@/components/base/button.tsx";
 import { FIELD_CONTROL } from "@/components/base/field-control-classes.ts";
 import { Alert } from "@/components/base/form-message.tsx";
 import { mergeClasses } from "@/components/base/merge-classes.ts";
-import { PASSAGES_COPY } from "@/copy/features/passages/passages.ts";
+import type { PASSAGES_COPY } from "@/copy/features/passages/passages.ts";
 import { formatCount } from "@/copy/shared/count.ts";
 
 import type {
@@ -19,6 +19,7 @@ const LINE_BREAK = /\r\n|[\r\n\u2028\u2029]/u;
 // One part's number, field, problem and, beyond the first two, its remove
 // button.
 function SplitPart({
+  copy,
   part,
   number,
   removable,
@@ -27,6 +28,7 @@ function SplitPart({
   onPaste,
   onRemove,
 }: {
+  readonly copy: typeof PASSAGES_COPY.split;
   readonly part: Part;
   readonly number: number;
   readonly removable: boolean;
@@ -75,7 +77,7 @@ function SplitPart({
         </span>
       </span>
       <label className="sr-only" htmlFor={inputId}>
-        {PASSAGES_COPY.split.part(number)}
+        {copy.part(number)}
       </label>
       <input
         id={inputId}
@@ -94,7 +96,7 @@ function SplitPart({
           variant="icon"
           tone="danger"
           className="col-start-3"
-          label={PASSAGES_COPY.split.removePart(number)}
+          label={copy.removePart(number)}
           icon="close"
           onClick={remove}
           disabled={disabled}

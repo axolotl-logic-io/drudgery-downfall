@@ -54,6 +54,9 @@ async function savePassageAction(form: FormData): Promise<PassageFormState> {
       if (passage === "missing") {
         return { draft, error: PASSAGES_COPY.unavailable };
       }
+      if (passage === "inactive" || passage === "invalid") {
+        return { draft, error: PASSAGES_COPY.changeProblems[passage] };
+      }
       if ("kind" in passage) {
         return { draft, nameProblem: PASSAGES_COPY.nameTaken(passage) };
       }

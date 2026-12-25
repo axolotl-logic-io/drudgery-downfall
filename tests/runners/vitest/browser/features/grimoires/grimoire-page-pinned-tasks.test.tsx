@@ -45,8 +45,7 @@ describe("grimoire Overview", () => {
   }
 
   describe("the dialog that adds a task to a pinned passage", () => {
-    const Adder = GRIMOIRE_OVERVIEW_COPY.adder;
-    const TasksAdd = GRIMOIRE_OVERVIEW_COPY.addTo(TASKS.name);
+    const TasksAdd = GRIMOIRE_OVERVIEW_COPY.addTo(TASKS);
 
     function opener(): ReturnType<typeof page.getByRole> {
       return tasks().getByRole(...named("button", TasksAdd));
@@ -57,7 +56,7 @@ describe("grimoire Overview", () => {
     }
 
     function field(): ReturnType<typeof page.getByRole> {
-      return dialog().getByRole(...named("textbox", Adder.text));
+      return dialog().getByRole(...named("textbox", PASSAGES_COPY.task));
     }
 
     beforeEach(() => {

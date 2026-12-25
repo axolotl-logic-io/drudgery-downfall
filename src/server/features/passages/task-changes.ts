@@ -28,7 +28,16 @@ import type {
 import { taskOpenTo } from "@/server/shared/db/owner-scope.ts";
 import { tasks } from "@/server/shared/db/tables/passages.ts";
 
-type RefusedChange = "missing" | "invalid-text" | "equal-parts" | "unchanged";
+// Why a change saved nothing. "missing": its task or passage is gone or not open
+// to the user. "inactive": the grimoire isn't Active, and the change needs it to
+// be. "invalid": the interface offers no such change.
+type RefusedChange =
+  | "missing"
+  | "inactive"
+  | "invalid"
+  | "invalid-text"
+  | "equal-parts"
+  | "unchanged";
 
 // The task that keeps another one with the same text out of its passage.
 interface DuplicateTask {
@@ -101,12 +110,14 @@ async function editTask(
   { task, status, fighters }: LockedTask,
   change: ChangeOf<"edit">,
 ): Promise<RefusedChange | DuplicateTask | SavedChange> {
-  // Only a task of a Tasks passage has a number and can repeat.
-  if (
-    change.cadence !== undefined &&
-    (status !== "active" || task.taskNumber === null)
-  ) {
-    return "missing";
+  if (change.cadence !== undefined) {
+    // Only a task of a Tasks passage has a number and can repeat.
+    if (task.taskNumber === null) {
+      return "invalid";
+    }
+    if (status !== "active") {
+      return "inactive";
+    }
   }
   const text = TASK_TEXT.safeParse(change.text).data;
   if (text === undefined) {

@@ -30,12 +30,16 @@ import { changeTaskAction } from "@/actions/features/passages/task-actions.ts";
 import { markTaskPeriodAction } from "@/actions/features/streaks/streak-actions.ts";
 import { STREAK_TABLE_PERIODS } from "@/constants/features/streaks/streaks.ts";
 import { MS_PER_DAY } from "@/constants/shared/time.ts";
+import { PASSAGES_COPY } from "@/copy/features/passages/passages.ts";
 import type { MarkChange } from "@/domain/features/streaks/streaks.ts";
 import { addPeriods } from "@/rules/features/streaks/streaks.ts";
 import { saveTimeZone } from "@/server/features/accounts/user-writes.ts";
 import { changeGrimoireStatus } from "@/server/features/grimoires/grimoire-writes.ts";
 import { markTaskPeriod } from "@/server/features/streaks/streak-writes.ts";
 import { addDays, localDate } from "@/util/shared/local-date.ts";
+
+// Above what the database keeps for a task's number.
+const HUGE_NUMBER = 3_000_000_000;
 
 // Marks Stretch, unless another task's number is given, as the grimoire's owner
 // at the instant now, NOW unless given.
@@ -155,6 +159,12 @@ describe("marking days in Home's streaks", () => {
     await expect(
       markTaskPeriodAction({ ...square, done: false }),
     ).resolves.toStrictEqual({ kind: "saved" });
+    await expect(
+      markTaskPeriodAction({ ...square, number: HUGE_NUMBER }),
+    ).resolves.toStrictEqual({
+      kind: "problem",
+      text: PASSAGES_COPY.invalidChange,
+    });
   });
 
   test("a date before the task was added can be marked", async () => {
@@ -195,16 +205,16 @@ describe("marking days in Home's streaks", () => {
         mark({ ...morning, owner: stranger }, yesterday),
       ]),
     ).resolves.toStrictEqual([
-      { kind: "unavailable" },
-      { kind: "unavailable" },
-      { kind: "unavailable" },
-      { kind: "unavailable" },
+      { kind: "out-of-range" },
+      { kind: "out-of-range" },
+      { kind: "missing" },
+      { kind: "missing" },
     ]);
 
     await changeGrimoireStatus(owner.id, grimoire.id, "deleted");
 
     await expect(mark(morning, yesterday)).resolves.toStrictEqual({
-      kind: "unavailable",
+      kind: "missing",
     });
 
     // Home shows only Active grimoires, so the grimoire comes back to be read.
@@ -256,8 +266,8 @@ describe("marking weeks in Home's streaks", () => {
         ),
       ]),
     ).resolves.toStrictEqual([
-      { kind: "unavailable" },
-      { kind: "unavailable" },
+      { kind: "out-of-range" },
+      { kind: "out-of-range" },
     ]);
 
     await expect(

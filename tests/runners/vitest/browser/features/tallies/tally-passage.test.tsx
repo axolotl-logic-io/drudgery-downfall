@@ -23,6 +23,7 @@ import {
 } from "./tally-grimoire-samples.ts";
 
 const GRIMOIRE_ID = sampleGrimoireId();
+const TALLY_WORDS = PASSAGES_COPY.wordsOf("tally");
 const PASSAGE: Passage = {
   id: TALLY_PASSAGE_ID,
   name: "Counts",
@@ -108,8 +109,48 @@ describe("a tally passage", () => {
       .click();
 
     await expect
-      .element(page.getByRole(...named("menuitem", PASSAGES_COPY.removeTask)))
+      .element(page.getByRole(...named("menuitem", TALLY_WORDS.removeTask)))
       .toBeVisible();
+  });
+
+  test("the page, a tally's menu and its dialogs call it a tally", async () => {
+    vi.mocked(changeTaskAction).mockResolvedValueOnce({ kind: "saved" });
+    await renderPassage();
+    await expect.element(page.getByText("2 tallies")).toBeVisible();
+    await expect
+      .element(page.getByRole(...named("textbox", "Add tally")))
+      .toBeVisible();
+
+    const actions = card(WORDS).getByRole(
+      ...named("button", PASSAGES_COPY.actions(WORDS)),
+    );
+    await actions.click();
+    await page.getByRole(...named("menuitem", "Split tally")).click();
+    const split = page.getByRole(...named("dialog", "Split tally"));
+
+    await expect.element(split.getByText("New tallies")).toBeVisible();
+
+    await split.getByRole(...named("button", PASSAGES_COPY.cancel)).click();
+    await actions.click();
+    await page.getByRole(...named("menuitem", "Move tally…")).click();
+    const move = page.getByRole(...named("dialog", "Move tally"));
+
+    await expect.element(move.getByText("This tally")).toBeVisible();
+
+    await move.getByRole(...named("button", PASSAGES_COPY.cancel)).click();
+    await actions.click();
+    await page.getByRole(...named("menuitem", "Edit tally")).click();
+    const edit = page.getByRole(...named("dialog", "Edit tally"));
+
+    await expect
+      .element(edit.getByRole(...named("textbox", "Tally")))
+      .toHaveValue(WORDS);
+
+    await edit.getByRole(...named("button", PASSAGES_COPY.cancel)).click();
+    await actions.click();
+    await page.getByRole(...named("menuitem", "Remove tally")).click();
+
+    await expect.element(page.getByText("Tally removed.")).toBeVisible();
   });
 
   test("opens a number field on Increment and shows the new total for today before the server replies", async () => {
@@ -210,9 +251,7 @@ describe("a tally passage", () => {
     await card(WORDS)
       .getByRole(...named("button", PASSAGES_COPY.actions(WORDS)))
       .click();
-    await page
-      .getByRole(...named("menuitem", PASSAGES_COPY.removeTask))
-      .click();
+    await page.getByRole(...named("menuitem", TALLY_WORDS.removeTask)).click();
     await remove.called;
     // The card leaves while its neighbors' controls still wait for the save.
     await view.rerender(
@@ -224,10 +263,7 @@ describe("a tally passage", () => {
     await expect
       .element(
         card(BOOKS).getByRole(
-          ...named(
-            "button",
-            TASK_EDIT_COPY.edit(PASSAGES_COPY.editTask, BOOKS),
-          ),
+          ...named("button", TASK_EDIT_COPY.edit(TALLY_WORDS.editTask, BOOKS)),
         ),
       )
       .toHaveFocus();

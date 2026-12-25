@@ -17,7 +17,7 @@ async function changeSnoozesAction(request: unknown): Promise<ActionResult> {
   return await refuseAppError(
     async (): Promise<ActionResult> => {
       const result = await changeSnoozes(user.id, change);
-      if (result === "unavailable") {
+      if (result === "missing") {
         return { kind: "problem", text: INBOX_COPY.unavailable };
       }
       return { kind: "saved" };

@@ -47,7 +47,7 @@ describe("moving a task to another grimoire", () => {
 
     await expect(
       writePassageContents(owner.id, origin.id, tasks.id, change),
-    ).resolves.toMatchObject({ kind: "missing" });
+    ).resolves.toMatchObject({ kind: "inactive" });
     await expect(
       readTasksNow(owner.id, origin.id, tasks.id),
     ).resolves.toMatchObject([{ id: task.id }]);

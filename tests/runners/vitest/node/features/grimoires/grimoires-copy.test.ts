@@ -69,8 +69,8 @@ describe("grimoire copy", () => {
 
   test.for([
     ["task", 1, "1 open"],
-    ["tally", 1, "1 task"],
-    ["tally", 2, "2 tasks"],
+    ["tally", 1, "1 tally"],
+    ["tally", 2, "2 tallies"],
   ] as const)("passageSize of a %s passage with %i", ([kind, count, text]) => {
     expect(GRIMOIRE_OVERVIEW_COPY.passageSize(kind, count)).toBe(text);
   });

@@ -8,21 +8,28 @@ import { PASSAGES_COPY } from "@/copy/features/passages/passages.ts";
 import type { TaskChange } from "@/domain/features/passages/task.ts";
 
 const TASK = sampleTaskId();
+const NEXT_NUMBER = 9;
 
 describe("passage copy", () => {
   test.for([
-    [1, "1 task"],
-    [2, "2 tasks"],
-  ] as const)("taskCount counts %i", ([count, text]) => {
-    expect(PASSAGES_COPY.taskCount(count)).toBe(text);
+    ["task", 1, "1 task"],
+    ["task", 2, "2 tasks"],
+    ["tally", 1, "1 tally"],
+    ["tally", 2, "2 tallies"],
+  ] as const)("taskCount in a %s passage counts %i", ([kind, count, text]) => {
+    expect(PASSAGES_COPY.wordsOf(kind).taskCount(count)).toBe(text);
   });
 
   test.for([
-    [1, "Split into 1 task"],
-    [2, "Split into 2 tasks"],
-  ] as const)("split.submit counts %i", ([count, text]) => {
-    expect(PASSAGES_COPY.split.submit(count)).toBe(text);
-  });
+    ["task", 1, "Split into 1 task"],
+    ["task", 2, "Split into 2 tasks"],
+    ["tally", 2, "Split into 2 tallies"],
+  ] as const)(
+    "split.submit in a %s passage counts %i",
+    ([kind, count, text]) => {
+      expect(PASSAGES_COPY.wordsOf(kind).split.submit(count)).toBe(text);
+    },
+  );
 
   test.for([
     [true, "Uncheck Dentist"],
@@ -53,19 +60,53 @@ describe("passage copy", () => {
     { change: { kind: "edit", id: TASK, text: "Call" }, text: "Task edited." },
     { change: { kind: "remove", id: TASK }, text: "Task removed." },
   ])("changed after a $change.kind says $text", ({ change, text }) => {
-    expect(PASSAGES_COPY.changed(change)).toBe(text);
+    expect(PASSAGES_COPY.changed(change, "task")).toBe(text);
   });
 
+  test.for<{ change: TaskChange; text: string }>([
+    {
+      change: { kind: "split", id: TASK, texts: ["Pages", "Words"] },
+      text: "Tally split into 2 tallies.",
+    },
+    { change: { kind: "add", text: "Pages" }, text: "Tally added." },
+    {
+      change: { kind: "edit", id: TASK, text: "Pages" },
+      text: "Tally edited.",
+    },
+    { change: { kind: "remove", id: TASK }, text: "Tally removed." },
+  ])("changed after a tally's $change.kind says $text", ({ change, text }) => {
+    expect(PASSAGES_COPY.changed(change, "tally")).toBe(text);
+  });
+
+  // Each task that a move's hint describes, with what the hints then say.
   test.for([
-    [
-      true,
-      "Its task number, repeat, checkmarks and streak won’t carry over to Words.",
-    ],
-    [false, "It will lose its task number when moved to Words."],
-  ] as const)(
-    "leavesTasks when it has checkmarks is %s",
-    ([hasCheckmarks, text]) => {
-      expect(PASSAGES_COPY.leavesTasks("Words", hasCheckmarks)).toBe(text);
+    {
+      recurring: false,
+      checkedOff: false,
+      arrives: "In Life it becomes task #9.",
+      leaves: "It will lose its task number when moved to Words.",
+    },
+    {
+      recurring: false,
+      checkedOff: true,
+      arrives: "In Life it becomes task #9. Its checkmark comes with it.",
+      leaves: "Its task number and checkmark won’t carry over to Words.",
+    },
+    ...[false, true].map((checkedOff) => ({
+      recurring: true,
+      checkedOff,
+      arrives:
+        "In Life it becomes task #9. Its repeat, checkmarks and streak come with it.",
+      leaves:
+        "Its task number, repeat, checkmarks and streak won’t carry over to Words.",
+    })),
+  ])(
+    "a move's hints when recurring is $recurring and checkedOff is $checkedOff",
+    ({ arrives, leaves, ...task }) => {
+      expect(PASSAGES_COPY.newTaskNumber("Life", NEXT_NUMBER, task)).toBe(
+        arrives,
+      );
+      expect(PASSAGES_COPY.leavesTasks("Words", task)).toBe(leaves);
     },
   );
 
@@ -74,15 +115,25 @@ describe("passage copy", () => {
     [1, "Tasks and its 1 task will leave Travel for Life."],
     [2, "Tasks and its 2 tasks will leave Travel for Life."],
   ] as const)("passageLeaves counts %i", ([count, text]) => {
-    expect(PASSAGES_COPY.passageLeaves("Tasks", "Travel", "Life", count)).toBe(
+    const passage = { name: "Tasks", type: "task" } as const;
+
+    expect(PASSAGES_COPY.passageLeaves(passage, "Travel", "Life", count)).toBe(
       text,
+    );
+  });
+
+  test("passageLeaves counts a tally passage's tallies", () => {
+    const passage = { name: "Counts", type: "tally" } as const;
+
+    expect(PASSAGES_COPY.passageLeaves(passage, "Travel", "Life", 2)).toBe(
+      "Counts and its 2 tallies will leave Travel for Life.",
     );
   });
 
   test.for([
     [
       "tally",
-      "To count something each day, write its name in Add task above, then select Add.",
+      "To count something each day, write its name in Add tally above, then select Add.",
     ],
     ["task", "To add a task, write it in Add task above, then select Add."],
   ] as const)("empty for a %s passage", ([kind, text]) => {

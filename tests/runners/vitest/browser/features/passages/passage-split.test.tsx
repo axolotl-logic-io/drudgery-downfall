@@ -241,6 +241,35 @@ describe("the Split dialog", () => {
     await expect.element(part(2)).toHaveValue("Buy yeast");
   });
 
+  test("a split of a task that is gone says why in the dialog, then leaves focus on the add field", async () => {
+    const split = holdAction(vi.mocked(changeTaskAction));
+    const view = await render(passage([task(SHOP)]));
+    const dialog = await openSplit();
+    await part(1).fill("Buy flour");
+    await part(2).fill("Buy yeast");
+    await dialog
+      .getByRole(...named("button", PASSAGES_COPY.split.submit(2)))
+      .click();
+    await split.called;
+    // The refusal redraws the page without the task.
+    await view.rerender(passage([]));
+    split.answer({
+      kind: "problem",
+      text: PASSAGES_COPY.changeProblems.missing,
+    });
+
+    await expect
+      .element(dialog.getByRole("alert"))
+      .toHaveTextContent(PASSAGES_COPY.changeProblems.missing);
+
+    await dialog.getByRole(...named("button", PASSAGES_COPY.cancel)).click();
+
+    await expect.element(dialog).not.toBeInTheDocument();
+    await expect
+      .element(page.getByRole(...named("textbox", PASSAGES_COPY.addTask)))
+      .toHaveFocus();
+  });
+
   test("removing the first part leaves focus on the part that takes its place", async () => {
     await render(passage([task(SHOP)]));
     const dialog = await openSplit();

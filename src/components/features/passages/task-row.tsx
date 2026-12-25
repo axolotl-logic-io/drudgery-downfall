@@ -1,12 +1,6 @@
 "use client";
 
-import {
-  type JSX,
-  type MouseEvent,
-  useCallback,
-  useRef,
-  useState,
-} from "react";
+import { type JSX, type MouseEvent, useCallback, useRef } from "react";
 import { ActionsMenu, MenuAction } from "@/components/base/actions-menu.tsx";
 import { reportAsyncEventFailure } from "@/components/base/async-event.ts";
 import { Button } from "@/components/base/button.tsx";
@@ -19,8 +13,6 @@ import {
   CompactTaskRow,
   RepeatBadge,
 } from "@/components/features/passages/compact-task-row.tsx";
-import { SplitDialog } from "@/components/features/passages/split-dialog.tsx";
-import type { Refuse } from "@/components/features/passages/task-draft.ts";
 import { TallyCard } from "@/components/features/tallies/tally-card.tsx";
 import { PASSAGES_COPY } from "@/copy/features/passages/passages.ts";
 import { TASK_EDIT_COPY } from "@/copy/features/passages/task-edit.ts";
@@ -33,47 +25,45 @@ import { useFocusReturn } from "@/hooks/shared/use-focus-return.ts";
 
 interface TaskActionsProps {
   readonly task: Task;
+  readonly passage: Passage;
   readonly onSave: TaskRuns["run"];
   readonly busy: boolean;
   readonly onOpenMove: TaskMove["show"];
   readonly onEdit: (task: Task, opener: HTMLElement) => void;
+  readonly onSplit: (task: Task, opener: HTMLElement) => void;
 }
 
-// A task's menu, and the Split dialog that it opens.
+// A task's menu.
 function TaskActions({
   task,
+  passage,
   onSave,
   busy,
   onOpenMove,
   onEdit,
+  onSplit,
 }: TaskActionsProps): JSX.Element {
   const { id, text, checkedOff, taskNumber } = task;
-  const [splitting, setSplitting] = useState(false);
-  const [splitDraft, setSplitDraft] = useState(0);
+  const words = PASSAGES_COPY.wordsOf(passage.type);
   const moreRef = useRef<HTMLButtonElement>(null);
   const focusTakenRef = useRef(false);
   const returnFocusTo = useFocusReturn(!busy);
-  function startSplitting(): void {
-    setSplitDraft((draft) => draft + 1);
-    setSplitting(true);
-  }
-  // The dialog takes focus from the closing menu, and gives it back to the
-  // menu's button.
-  const keepFocusForSplit = useCallback((): boolean => {
-    const shouldRestoreFocus = !(
-      splitting === true || focusTakenRef.current === true
-    );
+  // A dialog takes focus from the closing menu.
+  const keepFocusForDialog = useCallback((): boolean => {
+    const shouldRestoreFocus = !focusTakenRef.current;
     focusTakenRef.current = false;
     return shouldRestoreFocus;
-  }, [splitting]);
-  const returnFocus = useCallback((): boolean => {
-    moreRef.current?.focus();
-    return false;
   }, []);
   function editFromMenu(): void {
     focusTakenRef.current = true;
     if (moreRef.current !== null) {
       onEdit(task, moreRef.current);
+    }
+  }
+  function splitFromMenu(): void {
+    focusTakenRef.current = true;
+    if (moreRef.current !== null) {
+      onSplit(task, moreRef.current);
     }
   }
   function moveFromMenu(): void {
@@ -85,48 +75,31 @@ function TaskActions({
     returnFocusTo(moreRef);
     reportAsyncEventFailure(onSave({ kind: "remove", id }));
   }
-  const split = useCallback(
-    (texts: readonly string[], refuse: Refuse): Promise<boolean> =>
-      onSave({ kind: "split", id, texts: [...texts] }, refuse),
-    [id, onSave],
-  );
   const heading: string | undefined =
     taskNumber === null ? undefined : PASSAGES_COPY.taskNumber(taskNumber);
   return (
-    <>
-      <ActionsMenu
-        label={PASSAGES_COPY.actions(text)}
-        heading={heading}
-        disabled={busy}
-        triggerRef={moreRef}
-        finalFocus={keepFocusForSplit}
-      >
-        <MenuAction icon="pencil" onSelect={editFromMenu}>
-          {PASSAGES_COPY.editTask}
+    <ActionsMenu
+      label={PASSAGES_COPY.actions(text)}
+      heading={heading}
+      disabled={busy}
+      triggerRef={moreRef}
+      finalFocus={keepFocusForDialog}
+    >
+      <MenuAction icon="pencil" onSelect={editFromMenu}>
+        {words.editTask}
+      </MenuAction>
+      {!checkedOff && (
+        <MenuAction icon="split" onSelect={splitFromMenu}>
+          {words.split.title}
         </MenuAction>
-        {!checkedOff && (
-          <MenuAction icon="split" onSelect={startSplitting}>
-            {PASSAGES_COPY.split.title}
-          </MenuAction>
-        )}
-        <MenuAction icon="move-task" onSelect={moveFromMenu}>
-          {PASSAGES_COPY.move.menu}
-        </MenuAction>
-        <MenuAction icon="trash" tone="danger" onSelect={removeTask}>
-          {PASSAGES_COPY.removeTask}
-        </MenuAction>
-      </ActionsMenu>
-      {!checkedOff && splitDraft > 0 && (
-        <SplitDialog
-          key={splitDraft}
-          open={splitting}
-          onOpenChange={setSplitting}
-          finalFocus={returnFocus}
-          text={text}
-          onSplit={split}
-        />
       )}
-    </>
+      <MenuAction icon="move-task" onSelect={moveFromMenu}>
+        {words.move.menu}
+      </MenuAction>
+      <MenuAction icon="trash" tone="danger" onSelect={removeTask}>
+        {words.removeTask}
+      </MenuAction>
+    </ActionsMenu>
   );
 }
 
@@ -144,8 +117,8 @@ function TaskRow({
   showNumber,
   layout,
   onEdit,
+  onSplit,
 }: TaskActionsProps & {
-  readonly passage: Passage;
   readonly card?: TallyOf | undefined;
   // Text being searched for, marked in the task's text.
   readonly match: string;
@@ -207,7 +180,10 @@ function TaskRow({
           !hasCheckbox && "col-span-2",
           isCard && "font-semibold",
         )}
-        aria-label={TASK_EDIT_COPY.edit(PASSAGES_COPY.editTask, text)}
+        aria-label={TASK_EDIT_COPY.edit(
+          PASSAGES_COPY.wordsOf(passage.type).editTask,
+          text,
+        )}
         onClick={openChange}
         aria-haspopup="dialog"
         disabled={busy}
@@ -219,10 +195,12 @@ function TaskRow({
         <ReorderHandle id={id} text={text} disabled={busy} />
         <TaskActions
           task={task}
+          passage={passage}
           onSave={onSave}
           busy={busy}
           onOpenMove={onOpenMove}
           onEdit={onEdit}
+          onSplit={onSplit}
         />
       </span>
       {card !== undefined && (

@@ -16,7 +16,7 @@ const QUICK_ADD_COPY = {
   panelItem: "Quick Add",
   heading: "Quick Add",
   close: "Close Quick Add",
-  intro: "Add a task to one of your grimoire’s passages without opening it.",
+  intro: "Add a task to any of your grimoires from here.",
   passageLabel: "Passage",
   choosePassage: "Choose a grimoire and a passage.",
   passageUnavailable: "This passage is no longer available.",
@@ -25,7 +25,7 @@ const QUICK_ADD_COPY = {
     `Added to ${passage} in ${grimoire}.`,
   savedCheckedOff: (grimoire: string, passage: string): string =>
     `Added to ${passage} in ${grimoire}, checked off.`,
-  grimoireLabel: "Quick Add to",
+  grimoireLabel: PASSAGES_COPY.fields.grimoire,
   textLabel: PASSAGES_COPY.task,
   checkedOffLabel: "Add it checked off",
   checkedOffHint: "The task counts as checked off today.",
@@ -41,7 +41,7 @@ const QUICK_ADD_COPY = {
   failed: "The task couldn’t be added. Try again.",
   loadFailed: "Quick Add couldn’t be opened. Try again.",
   noGrimoires: `To use Quick Add, first add a grimoire. Go to ${GRIMOIRES_PAGE_COPY.name} and select ${NEW_GRIMOIRE_COPY.open}.`,
-  noPassages: `To use Quick Add, first add a ${PASSAGES_COPY.kinds.task} passage. Open a grimoire and select ${GRIMOIRE_OVERVIEW_COPY.allPassages.newPassage}.`,
+  noPassages: `To use Quick Add, first add a ${PASSAGES_COPY.kinds.task} or ${PASSAGES_COPY.kinds.tally} passage. Open a grimoire and select ${GRIMOIRE_OVERVIEW_COPY.allPassages.newPassage}.`,
   noGrimoiresLink: `Go to ${GRIMOIRES_PAGE_COPY.name}`,
 } as const;
 

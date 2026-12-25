@@ -172,12 +172,14 @@ async function addTask(
   // A Zotero List passage's references are read-only.
   const type = LIST_PASSAGE_KIND.safeParse(passage?.type).data;
   const isRecurring = cadence !== undefined;
-  if (
-    type === undefined ||
-    (isRecurring && type !== "task") ||
-    ((isRecurring || isQuickAdd) && passage?.status !== "active")
-  ) {
+  if (passage === undefined || type === undefined) {
     return "missing";
+  }
+  if (isRecurring && type !== "task") {
+    return "invalid";
+  }
+  if ((isRecurring || isQuickAdd) && passage.status !== "active") {
+    return "inactive";
   }
   const text = TASK_TEXT.safeParse(change.text).data;
   if (text === undefined) {

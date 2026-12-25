@@ -22,6 +22,7 @@ import {
 } from "@/actions/features/quick-add/quick-add-actions.ts";
 import { NO_EVENTS } from "@/constants/features/experience/experience.ts";
 import { QUICK_ADD_MAX } from "@/constants/features/passages/passages.ts";
+import { PASSAGES_COPY } from "@/copy/features/passages/passages.ts";
 import { QUICK_ADD_COPY } from "@/copy/features/quick-add/quick-add.ts";
 import type { User } from "@/domain/features/accounts/user.ts";
 import type { Grimoire } from "@/domain/features/grimoires/grimoire.ts";
@@ -195,7 +196,7 @@ describe("what Quick Add offers and saves", () => {
       }),
     ).resolves.toStrictEqual({
       kind: "problem",
-      text: QUICK_ADD_COPY.passageUnavailable,
+      text: PASSAGES_COPY.changeProblems.inactive,
     });
     await expect(
       readTasksNow(owner.id, deleted.id, passage.id),

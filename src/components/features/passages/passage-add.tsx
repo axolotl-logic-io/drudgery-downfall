@@ -21,6 +21,7 @@ import {
   PassageEmpty,
   PassageSection,
 } from "@/components/features/passages/passage-heading.tsx";
+import type { Refuse } from "@/components/features/passages/task-draft.ts";
 import {
   type ValidateText,
   validateNewText,
@@ -63,7 +64,7 @@ function PassageAdd({
   }
   const { text, problem, inputRef, change, submit } = useEntry({
     validate,
-    onAdd: (draft: string): Promise<boolean> =>
+    onAdd: (draft: string, refuse: Refuse): Promise<boolean> =>
       onSave(
         passage.id,
         {
@@ -71,7 +72,10 @@ function PassageAdd({
           text: draft,
           ...(isTask && cadence !== undefined && { cadence }),
         },
-        { status: PASSAGE_PAGE_COPY.added(draft, passage.name) },
+        {
+          status: PASSAGE_PAGE_COPY.added(draft, passage.name),
+          formProblem: refuse,
+        },
       ),
   });
   useImperativeHandle<HTMLInputElement | null, HTMLInputElement | null>(
@@ -83,7 +87,7 @@ function PassageAdd({
   function submitEntry(event: SubmitEvent<HTMLFormElement>): void {
     reportAsyncEventFailure(submit(event));
   }
-  const field = PASSAGES_COPY.addTask;
+  const field = PASSAGES_COPY.wordsOf(passage.type).addTask;
   const describedBy: string | undefined =
     problem === undefined ? undefined : problemId;
   return (

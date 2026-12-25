@@ -27,10 +27,7 @@ function taskHint(
   const { passage, grimoire } = destination;
   if (passage.type !== "task") {
     if (task.taskNumber !== null) {
-      return PASSAGES_COPY.leavesTasks(
-        passage.name,
-        task.recurring || task.checkedOff,
-      );
+      return PASSAGES_COPY.leavesTasks(passage.name, task);
     }
     return "";
   }
@@ -40,10 +37,15 @@ function taskHint(
   if (grimoire.id === current) {
     return PASSAGES_COPY.sameTaskNumber(grimoire.name, task.taskNumber);
   }
-  return PASSAGES_COPY.newTaskNumber(grimoire.name, grimoire.nextTaskNumber);
+  return PASSAGES_COPY.newTaskNumber(
+    grimoire.name,
+    grimoire.nextTaskNumber,
+    task,
+  );
 }
 
 function TaskMoveDialog({
+  kind,
   task,
   open,
   onOpenChange,
@@ -61,7 +63,7 @@ function TaskMoveDialog({
   if (task === undefined) {
     return null;
   }
-  const copy = PASSAGES_COPY.move;
+  const copy = PASSAGES_COPY.wordsOf(kind).move;
   let hint = "";
   let { options } = passageField;
   if (destination === undefined) {

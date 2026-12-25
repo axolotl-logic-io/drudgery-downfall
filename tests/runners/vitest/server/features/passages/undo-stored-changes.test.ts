@@ -2,6 +2,7 @@
 // (stored-changes-test-kit.ts).
 import { eq } from "drizzle-orm";
 import { describe, expect, test } from "vitest";
+import { spyOnErrorLog } from "#tests/runners/vitest/server/shared/error-log-test-kit.ts";
 import { testData } from "#tests/shared/test-database/data-test-kit.ts";
 import { getDb } from "@/server/shared/db/client.ts";
 import { events, sharedHealing } from "@/server/shared/db/tables/events.ts";
@@ -188,9 +189,12 @@ describe("a change that another release stored", () => {
       const after = { ...before, text: "Knead" };
       await putTasks(after);
 
+      const errorLog = spyOnErrorLog();
+
       await expect(undoStored({ kind, before, after })).rejects.toThrow(
         "The change was refused",
       );
+      expect(errorLog).not.toHaveBeenCalled();
       await expect(savedTasks()).resolves.toStrictEqual([after]);
     },
   );
@@ -205,6 +209,8 @@ describe("a change that another release stored", () => {
       return { ...task, questId: grimoireId, listId: passageId };
     }
 
+    const errorLog = spyOnErrorLog();
+
     await expect(
       undoStored({
         kind: "edit",
@@ -212,6 +218,21 @@ describe("a change that another release stored", () => {
         after: oldNames(after),
       }),
     ).rejects.toThrow("The change was refused");
+    // The log says what couldn't be read, without the task's text.
+    expect(errorLog.mock.calls).toStrictEqual([
+      [
+        "[app-error] unreadable-inverse in undoPassageChange",
+        JSON.stringify({
+          name: "Error",
+          message: [
+            "before.grimoireId: invalid_type",
+            "before.passageId: invalid_type",
+            "after.grimoireId: invalid_type",
+            "after.passageId: invalid_type",
+          ].join(", "),
+        }),
+      ],
+    ]);
     await expect(savedTasks()).resolves.toStrictEqual([after]);
   });
 });

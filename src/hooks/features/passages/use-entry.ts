@@ -5,6 +5,7 @@ import {
   useRef,
   useState,
 } from "react";
+import type { Refuse } from "@/components/features/passages/task-draft.ts";
 import type { ValidateText } from "@/components/features/passages/task-editor.ts";
 
 // A field that adds tasks one after another: Enter or its button adds the text,
@@ -23,7 +24,7 @@ function useEntry({
   onAdd,
 }: {
   readonly validate: ValidateText;
-  readonly onAdd: (text: string) => Promise<boolean>;
+  readonly onAdd: (text: string, refuse: Refuse) => Promise<boolean>;
 }): Entry {
   const [text, setText] = useState("");
   const [problem, setProblem] = useState<string | undefined>();
@@ -40,7 +41,8 @@ function useEntry({
       inputRef.current?.focus();
       return;
     }
-    if (await onAdd(checked.text)) {
+    setProblem(undefined);
+    if (await onAdd(checked.text, setProblem)) {
       // Keep what was typed while the task saved.
       setText((current) => {
         if (current === text) {

@@ -6,6 +6,7 @@ import { requireTestCondition } from "#tests/shared/condition-test-kit.ts";
 import { readPassages } from "#tests/shared/test-database/page-reads-test-kit.ts";
 import { savePassageAction } from "@/actions/features/passages/passage-actions.ts";
 import { PASSAGES_COPY } from "@/copy/features/passages/passages.ts";
+import { changeGrimoireStatus } from "@/server/features/grimoires/grimoire-writes.ts";
 
 describe("passage settings", () => {
   test("a passage is made and changed with a valid name, and a stranger can't change it", async () => {
@@ -58,6 +59,17 @@ describe("passage settings", () => {
       name: "Sketches",
       type: "tally",
     });
+
+    const gone = await data.grimoire("Attic");
+    await changeGrimoireStatus(owner.id, gone.id, "deleted");
+    const moved = { ...fields, passageId: added.id, destination: gone.id };
+
+    expect((await savePassageAction(formOf(moved))).error).toBe(
+      PASSAGES_COPY.changeProblems.inactive,
+    );
+    expect(
+      (await savePassageAction(formOf({ ...moved, type: "essay" }))).error,
+    ).toBe(PASSAGES_COPY.invalidChange);
 
     await signIn(stranger);
 

@@ -11,6 +11,7 @@ import { TaskMoveDialog } from "@/components/features/passages/move-task-dialog.
 const meta = preview.meta({
   component: TaskMoveDialog,
   args: {
+    kind: "task",
     task: OPEN_TASK,
     open: true,
     onOpenChange: fn(),

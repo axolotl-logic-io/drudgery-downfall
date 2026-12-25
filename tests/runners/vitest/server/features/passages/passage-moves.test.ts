@@ -84,7 +84,7 @@ describe("moving a passage to another grimoire", () => {
         { name: tasks.name, type: "task" },
         { passageId: tasks.id, destination: destination.id },
       ),
-    ).resolves.toBe("missing");
+    ).resolves.toBe("inactive");
     await expect(
       readTasksNow(owner.id, origin.id, tasks.id),
     ).resolves.toMatchObject([{ id: task.id }]);

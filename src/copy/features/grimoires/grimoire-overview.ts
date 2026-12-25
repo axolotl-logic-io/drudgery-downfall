@@ -1,6 +1,9 @@
 import { PASSAGES_COPY } from "@/copy/features/passages/passages.ts";
 import { formatCount } from "@/copy/shared/count.ts";
-import type { PassageKind } from "@/domain/features/passages/passage.ts";
+import type {
+  Passage,
+  PassageKind,
+} from "@/domain/features/passages/passage.ts";
 
 // Under each kind's name in the New passage dialog.
 const NEW_PASSAGE_HINTS: Readonly<Record<PassageKind, string>> = {
@@ -52,10 +55,11 @@ const GRIMOIRE_OVERVIEW_COPY = {
   },
   // A pinned passage's button that opens its Add dialog, and the dialog's
   // title, named for its passage.
-  addTo: (passage: string): string => `${PASSAGES_COPY.addTask} to ${passage}`,
-  // The dialog a pinned passage's Add opens, which adds one task.
+  addTo: ({ name, type }: Pick<Passage, "name" | "type">): string =>
+    `${PASSAGES_COPY.wordsOf(type).addTask} to ${name}`,
+  // The dialog a pinned passage's Add opens, which adds one task
+  // or tally.
   adder: {
-    text: PASSAGES_COPY.task,
     add: "Add",
     adding: "Adding…",
     // Why the text is refused: the passage has a task with that text.
@@ -100,7 +104,7 @@ const GRIMOIRE_OVERVIEW_COPY = {
     if (kind === "task") {
       return `${formatCount(count)} open`;
     }
-    return PASSAGES_COPY.taskCount(count);
+    return PASSAGES_COPY.wordsOf(kind).taskCount(count);
   },
 } as const;
 

@@ -27,20 +27,21 @@ interface Relocation {
   readonly tasks: SQL;
 }
 
+type RefusedMove = "missing" | "inactive";
+
 // Locks the acting account, the grimoires and the tasks, and answers the ids of
-// the tasks. A tally's new total locks its task but not its grimoire, so
-// without the tasks' locks a total could stay behind in the source. "missing"
-// when a grimoire is gone or isn't open to user, or isn't Active when it gains
-// tasks.
+// the tasks. "missing" when a grimoire is gone or isn't open to user, and
+// "inactive" when the destination must be Active and isn't.
 async function lockRelocation(
   tx: Transaction,
   user: UserId,
   { source, destination, tasks }: Relocation,
   { needsActive }: { readonly needsActive: boolean },
-): Promise<readonly string[] | "missing"> {
+): Promise<readonly string[] | RefusedMove> {
   const grimoire = lockedGrimoires(tx, user, [source, destination]);
   const { rows } = await tx.execute<{
     isOpen: boolean;
+    isActive: boolean;
     tasks: string[];
     fighters: UserId[];
   }>(sql`
@@ -54,8 +55,10 @@ async function lockRelocation(
     select
       exists (select from grimoire where id = ${source}) and exists (
         select from grimoire where id = ${destination}
-          and (status = 'active' or not ${needsActive}::boolean)
       ) as "isOpen",
+      exists (
+        select from grimoire where id = ${destination} and status = 'active'
+      ) as "isActive",
       array(select id::text from task) as tasks,
       ${unsavedFighters(
         peopleOf(
@@ -67,6 +70,9 @@ async function lockRelocation(
   const [row] = rows;
   if (row?.isOpen !== true) {
     return "missing";
+  }
+  if (needsActive && !row.isActive) {
+    return "inactive";
   }
   if (row.tasks.length > 0) {
     await saveEndedFights(tx, row.fighters);
@@ -80,12 +86,12 @@ async function lockRelocation(
 // both again: the transaction holds the grimoire by now, so the lock finds
 // every task.
 async function lockAndRelocate<Saved>(
-  lock: () => Promise<readonly string[] | "missing">,
+  lock: () => Promise<readonly string[] | RefusedMove>,
   save: (locked: readonly string[]) => Promise<Saved | "unlocked">,
-): Promise<Saved | "missing"> {
-  async function attempt(): Promise<Saved | "missing" | "unlocked"> {
+): Promise<Saved | RefusedMove> {
+  async function attempt(): Promise<Saved | RefusedMove | "unlocked"> {
     const locked = await lock();
-    if (locked === "missing") {
+    if (typeof locked === "string") {
       return locked;
     }
     return await save(locked);

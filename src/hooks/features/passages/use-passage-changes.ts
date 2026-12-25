@@ -28,8 +28,8 @@ interface ChangeShown {
 
 // Changes to the grimoire's tasks, with feedback and the available Undo.
 interface PassageChanges {
-  // Runs a change, showing shown's change to the page and its status at
-  // once: shown's status, or the change's own.
+  // Runs a change, showing shown's change to the page at once, and its status
+  // once the change is saved.
   readonly runOn: (
     passageId: Passage["id"],
     change: TaskChange,
@@ -91,11 +91,7 @@ function usePassageChanges(grimoireId: GrimoireId): PassageChanges {
     (
       passageId: Passage["id"],
       change: TaskChange,
-      {
-        show,
-        status = PASSAGES_COPY.changed(change),
-        formProblem,
-      }: ChangeShown = {},
+      { show, status, formProblem }: ChangeShown = {},
     ): Promise<boolean> =>
       run(
         { grimoireId, passageId, change },

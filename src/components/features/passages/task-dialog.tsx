@@ -46,14 +46,15 @@ function TaskDialog({
   readonly fallback: RefObject<HTMLElement | null>;
   readonly onClose: () => void;
 }): JSX.Element {
-  const { id, type, name } = passage;
-  let title = GRIMOIRE_OVERVIEW_COPY.addTo(name);
+  const { id, type } = passage;
+  const words = PASSAGES_COPY.wordsOf(type);
+  let title = GRIMOIRE_OVERVIEW_COPY.addTo(passage);
   let initial = "";
   let submitLabel: string = ADD_COPY.add;
   let busyLabel: string = ADD_COPY.adding;
   let initialCadence: Cadence | undefined;
   if (choice.kind === "edit") {
-    title = PASSAGES_COPY.editTask;
+    title = words.editTask;
     submitLabel = PASSAGES_COPY.saveEdit;
     initial = choice.task.text;
     busyLabel = TASK_EDIT_COPY.saving;
@@ -86,7 +87,10 @@ function TaskDialog({
           ...(cadence !== undefined && { cadence }),
         };
       }
-      return onSave(id, change, { formProblem: refuse });
+      return onSave(id, change, {
+        status: PASSAGES_COPY.changed(change, type),
+        formProblem: refuse,
+      });
     },
     [choice, id, initialCadence, onSave, type],
   );
@@ -103,7 +107,7 @@ function TaskDialog({
   return (
     <TaskComposer
       initial={initial}
-      field={{ label: ADD_COPY.text }}
+      field={{ label: words.task }}
       validate={validate}
       onSave={save}
       defaultCadence={initialCadence}

@@ -34,8 +34,8 @@ function PassageCardTasks({
   let addLabel = GRIMOIRES_PAGE_COPY.addTo(passage.name);
   let accessibleLabel: string | undefined;
   if (card.view === "pinned") {
-    addLabel = PASSAGES_COPY.addTask;
-    accessibleLabel = GRIMOIRE_OVERVIEW_COPY.addTo(passage.name);
+    addLabel = PASSAGES_COPY.wordsOf(passage.type).addTask;
+    accessibleLabel = GRIMOIRE_OVERVIEW_COPY.addTo(passage);
   }
   const add = (
     <Button

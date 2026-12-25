@@ -23,7 +23,7 @@ import { writeTransaction } from "@/server/shared/db/write-transaction.ts";
 import { localDate } from "@/util/shared/local-date.ts";
 
 type MarkResult =
-  | { readonly kind: "unavailable" }
+  | { readonly kind: "missing" | "out-of-range" }
   | {
       readonly kind: "saved";
       // The change to the task's passage that an Undo reverses. None when the
@@ -47,7 +47,7 @@ async function markWithin(
 ): Promise<MarkResult> {
   const locked = await lockTask(tx, user, { grimoireId, number }, now);
   if (locked?.status !== "active" || !locked.task.recurring) {
-    return { kind: "unavailable" };
+    return { kind: "missing" };
   }
   const { task, timeZone, today, fighters } = locked;
   const { cadence } = task;
@@ -56,7 +56,7 @@ async function markWithin(
   if (period === current) {
     const saved = await checkOff(tx, user, locked, done);
     if (saved === "missing") {
-      return { kind: "unavailable" };
+      return { kind: "missing" };
     }
     if (saved === "unchanged") {
       return { kind: "saved" };
@@ -68,7 +68,7 @@ async function markWithin(
     period > current ||
     period < addPeriods(today, cadence, 1 - STREAK_TABLE_PERIODS)
   ) {
-    return { kind: "unavailable" };
+    return { kind: "out-of-range" };
   }
   await saveEndedFights(tx, fighters);
   const source = String(number);
@@ -109,16 +109,16 @@ async function markWithin(
     select id from open_grimoire
   `);
   if (rows.length === 0) {
-    return { kind: "unavailable" };
+    return { kind: "missing" };
   }
   return { kind: "saved" };
 }
 
 // Mark the selected period by the grimoire owner's clock. The current period
 // uses the ordinary check-off and its Undo. Earlier periods edit history.
-// "unavailable" when the task can't be marked for the period: the task or its
-// grimoire is gone or not open to user, the grimoire isn't active, or the
-// period is outside the table Home shows.
+// "missing" when the task can't be marked: it or its grimoire is gone or not
+// open to user, it doesn't repeat, or the grimoire isn't Active. "out-of-range"
+// when the period is outside the table Home shows.
 async function markTaskPeriod(
   user: UserId,
   grimoireId: GrimoireId,
@@ -128,8 +128,8 @@ async function markTaskPeriod(
   const outcome = await writeTransaction("markTaskPeriod", (tx) =>
     markWithin(tx, { user, grimoireId, now }, change),
   );
-  // "unavailable" can mean the page is out of date, so its reads expire to
-  // show what can be marked now.
+  // A refusal can mean the page is out of date, so its reads expire to show what
+  // can be marked now.
   expireReads({ accounts: [user], grimoires: [grimoireId] });
   return outcome;
 }

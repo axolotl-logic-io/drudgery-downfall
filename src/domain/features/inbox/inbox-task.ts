@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { TASK_NUMBER } from "@/domain/features/passages/task.ts";
 import type { Cadence } from "@/domain/features/streaks/streaks.ts";
 import { GRIMOIRE_ID, type GrimoireId } from "@/domain/shared/ids.ts";
 import type { LocalDate } from "@/domain/shared/local-date.ts";
@@ -8,7 +9,7 @@ import type { Row } from "@/server/shared/db/read-rows.ts";
 // A task by its grimoire and its number there.
 const INBOX_TASK_ADDRESS = z.object({
   grimoireId: GRIMOIRE_ID,
-  number: z.number().int().positive(),
+  number: TASK_NUMBER,
 });
 
 type InboxTaskAddress = z.infer<typeof INBOX_TASK_ADDRESS>;

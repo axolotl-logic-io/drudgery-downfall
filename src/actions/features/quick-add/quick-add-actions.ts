@@ -4,6 +4,7 @@ import { z } from "zod";
 import { savedPassageChange } from "@/actions/features/passages/saved-passage-change.ts";
 import { refuseAppError } from "@/actions/shared/refuse-app-error.ts";
 import { GRIMOIRE_OVERVIEW_COPY } from "@/copy/features/grimoires/grimoire-overview.ts";
+import { PASSAGES_COPY } from "@/copy/features/passages/passages.ts";
 import { QUICK_ADD_COPY } from "@/copy/features/quick-add/quick-add.ts";
 import {
   LIST_PASSAGE_KIND,
@@ -91,6 +92,9 @@ async function saveQuickAddAction(
             written.checkedOff,
           ),
         };
+      }
+      if (written.kind === "inactive") {
+        return { kind: "problem", text: PASSAGES_COPY.changeProblems.inactive };
       }
       if (written.kind !== "saved") {
         return { kind: "problem", text: QUICK_ADD_COPY.passageUnavailable };
