@@ -122,18 +122,18 @@ describe("a refused paragraph save", () => {
     },
     {
       why: "finds the user signed out",
-      answer: () => Promise.resolve({ kind: "refused", text: COPY.signedOut }),
+      answer: () => Promise.resolve({ kind: "problem", text: COPY.signedOut }),
       problem: COPY.signedOut,
     },
     {
       why: "finds the paragraph gone",
-      answer: () => Promise.resolve({ kind: "unavailable" }),
+      answer: () => Promise.resolve({ kind: "missing" }),
       problem: COPY.paragraphUnavailable,
     },
     {
       why: "finds the place for a new paragraph gone",
-      answer: () => Promise.resolve({ kind: "unavailable" }),
-      target: { after: PARAGRAPH.id },
+      answer: () => Promise.resolve({ kind: "missing" }),
+      target: { place: { kind: "after", id: PARAGRAPH.id } },
       problem: COPY.paragraphPlaceUnavailable,
     },
   ])(
@@ -161,7 +161,7 @@ describe("a refused paragraph save", () => {
     await page.getByRole(...named("button", COPY.next)).click();
     await saving.called;
     await expect.element(field).not.toHaveFocus();
-    saving.answer({ kind: "refused", text: COPY.signedOut });
+    saving.answer({ kind: "problem", text: COPY.signedOut });
 
     await expect.element(field).toHaveFocus();
   });

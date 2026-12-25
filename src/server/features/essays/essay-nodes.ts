@@ -4,6 +4,7 @@ import {
   CONTENT,
   type NodeContent,
   type NodeId,
+  type NodePlace,
   type OutlineNode,
 } from "@/domain/features/essays/outline.ts";
 import type { ParagraphView } from "@/domain/features/essays/paragraph.ts";
@@ -87,38 +88,35 @@ function paragraphView(
   };
 }
 
-// Where a new paragraph goes in essay order: after a node and its branch, at
-// the end of a section, or at the end of the essay.
+interface Insertion {
+  readonly parentId: NodeId | null;
+  // The child of the parent that the new node follows, unless it goes last.
+  readonly after: NodeId | undefined;
+  // Where the new node goes in essay order.
+  readonly index: number;
+}
+
+// undefined when the outline doesn't have the place.
 function insertion(
   visible: readonly OutlineNode[],
-  {
-    after,
-    inside,
-  }: {
-    readonly after?: NodeId | undefined;
-    readonly inside?: NodeId | undefined;
-  },
-): { readonly parentId: NodeId | null; readonly index: number } | undefined {
-  const target = after ?? inside;
-  if (target === undefined) {
-    return { parentId: null, index: visible.length };
+  place: NodePlace,
+): Insertion | undefined {
+  if (place.kind === "end") {
+    return { parentId: null, after: undefined, index: visible.length };
   }
-  const anchor = visible.find(({ id }) => id === target);
+  const anchor = visible.find(({ id }) => id === place.id);
   if (
     anchor === undefined ||
-    (inside !== undefined && (after !== undefined || anchor.kind !== "section"))
+    (place.kind === "inside" && anchor.kind !== "section")
   ) {
     return undefined;
   }
   const descendants = outlineBranch(outlineChildren(visible), anchor.id);
-  let { parentId } = anchor;
-  if (inside !== undefined) {
-    parentId = anchor.id;
+  const index = visible.indexOf(anchor) + descendants.length + 1;
+  if (place.kind === "inside") {
+    return { parentId: anchor.id, after: undefined, index };
   }
-  return {
-    parentId,
-    index: visible.indexOf(anchor) + descendants.length + 1,
-  };
+  return { parentId: anchor.parentId, after: anchor.id, index };
 }
 
 function previousInSection<T extends ShownNode>(
@@ -146,7 +144,7 @@ function sectionName(
   return null;
 }
 
-export type { ShownNode, StoredNode, StoredParagraph };
+export type { Insertion, ShownNode, StoredNode, StoredParagraph };
 export {
   activeOutline,
   insertion,

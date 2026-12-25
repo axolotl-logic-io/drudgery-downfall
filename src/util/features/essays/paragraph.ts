@@ -1,5 +1,19 @@
-import type { CitationText } from "@/domain/features/essays/citation.ts";
-import { CITATION_MARKER } from "@/util/features/essays/citation-marker.ts";
+import type {
+  Citation,
+  CitationText,
+} from "@/domain/features/essays/citation.ts";
+import {
+  CITATION_MARKER,
+  markerId,
+} from "@/util/features/essays/citation-marker.ts";
+
+// What a citation shows: the user's own text, or else the reference's.
+function citationText({
+  ownText,
+  defaultText,
+}: Pick<Citation, "ownText" | "defaultText">): string {
+  return ownText ?? defaultText;
+}
 
 function citationParts(
   text: string,
@@ -10,7 +24,7 @@ function citationParts(
   let start = 0;
   for (const match of text.matchAll(CITATION_MARKER)) {
     const { 0: marker, index } = match;
-    const label = labels.get(marker.slice(1, -1).toLowerCase()) ?? "…";
+    const label = labels.get(markerId(marker)) ?? "…";
     parts.push(
       { text: text.slice(start, index) },
       { text: `[${label}]`, marker },
@@ -30,4 +44,4 @@ function paragraphText(paragraph: {
     .join("");
 }
 
-export { citationParts, paragraphText };
+export { citationParts, citationText, paragraphText };

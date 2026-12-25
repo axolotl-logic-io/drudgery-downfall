@@ -37,7 +37,12 @@ describe("essay folds", () => {
           essayId: samplePassageId(),
         }}
         viewer={sampleUserId()}
-        outline={{ nodes: [SECTION], lastEdited: undefined, wordGoal: null }}
+        outline={{
+          nodes: [SECTION],
+          previews: {},
+          lastEdited: undefined,
+          wordGoal: null,
+        }}
       />,
     );
     const section = page.getByRole(...named("button", SECTION.name));

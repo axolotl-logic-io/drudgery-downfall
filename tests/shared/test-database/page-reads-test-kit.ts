@@ -203,7 +203,7 @@ async function readEssayOutline(
 ): Promise<EssayOutline> {
   const section = await essayAt(user, address);
   if (section === undefined) {
-    return { nodes: [], lastEdited: undefined, wordGoal: null };
+    return { nodes: [], previews: {}, lastEdited: undefined, wordGoal: null };
   }
   return essayOutline(section.essay);
 }

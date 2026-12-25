@@ -44,7 +44,7 @@ export const EditingWithCitation = meta.story({
 
 export const NewParagraph = meta.story({
   args: {
-    target: { inside: SECTION_ID },
+    target: { place: { kind: "inside", id: SECTION_ID } },
     view: {
       paragraphs: PARAGRAPHS,
       index: PARAGRAPHS.length,

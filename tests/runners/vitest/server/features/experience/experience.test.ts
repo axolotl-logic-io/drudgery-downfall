@@ -102,6 +102,7 @@ describe("experience", () => {
     const address = await testEssay(owner.id, grimoire.id, "River records");
     const before = await readExperience(owner.id);
     const saved = await saveParagraph(owner.id, address, {
+      place: { kind: "end" },
       text: "river ".repeat(FIRST_WRITING_EVENT_WORDS),
     });
 

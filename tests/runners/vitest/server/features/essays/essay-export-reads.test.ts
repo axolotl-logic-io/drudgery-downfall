@@ -29,7 +29,7 @@ describe("essay export", () => {
     const { id, version } = savedParagraph(
       await saveParagraph(owner.id, address, {
         text: "The river rose.",
-        inside: section,
+        place: { kind: "inside", id: section },
       }),
     );
 

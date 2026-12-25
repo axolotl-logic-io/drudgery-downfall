@@ -1,4 +1,3 @@
-import type { OutlineNode } from "@/domain/features/essays/outline.ts";
 import { CITATION_MARKER } from "@/util/features/essays/citation-marker.ts";
 
 const WORD =
@@ -6,19 +5,8 @@ const WORD =
 const PREVIEW_WORDS = 9;
 const SPACE = /\s+/u;
 
-function prose(content: string): string {
-  return content.replace(CITATION_MARKER, " ");
-}
-
 function wordCount(content: string): number {
-  return prose(content).match(WORD)?.length ?? 0;
-}
-
-function nodeLabel(node: OutlineNode): string {
-  if (node.kind === "section") {
-    return node.name;
-  }
-  return prosePreview(prose(node.content));
+  return content.replace(CITATION_MARKER, " ").match(WORD)?.length ?? 0;
 }
 
 function prosePreview(text: string): string {
@@ -30,4 +18,4 @@ function prosePreview(text: string): string {
   return start;
 }
 
-export { nodeLabel, prosePreview, wordCount };
+export { prosePreview, wordCount };

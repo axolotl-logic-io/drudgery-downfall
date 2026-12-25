@@ -70,7 +70,7 @@ describe("sprint words", () => {
       await saveParagraph(
         writer.id,
         address,
-        { text: "one two three four five six" },
+        { place: { kind: "end" }, text: "one two three four five six" },
         at(-1),
       ),
     );
@@ -115,15 +115,25 @@ describe("sprint words", () => {
     await saveParagraph(
       owner.id,
       address,
-      { text: "another person's words" },
+      { place: { kind: "end" }, text: "another person's words" },
       at(1),
     );
-    await saveParagraph(writer.id, otherEssay, { text: "Elsewhere" }, at(2));
-    await saveParagraph(writer.id, address, { text: "new work" }, at(2));
+    await saveParagraph(
+      writer.id,
+      otherEssay,
+      { place: { kind: "end" }, text: "Elsewhere" },
+      at(2),
+    );
     await saveParagraph(
       writer.id,
       address,
-      { text: "words during the grimoire break" },
+      { place: { kind: "end" }, text: "new work" },
+      at(2),
+    );
+    await saveParagraph(
+      writer.id,
+      address,
+      { place: { kind: "end" }, text: "words during the grimoire break" },
       at(WORK_END),
     );
 
@@ -163,13 +173,13 @@ describe("sprint words", () => {
       await saveParagraph(
         owner.id,
         address,
-        { text: "the day before" },
+        { place: { kind: "end" }, text: "the day before" },
         new Date(dayStart - MS_PER_HOUR + 1),
       );
       await saveParagraph(
         owner.id,
         address,
-        { text: "today" },
+        { place: { kind: "end" }, text: "today" },
         new Date(dayStart),
       );
 
@@ -195,12 +205,22 @@ describe("sprint words", () => {
       MIDNIGHT + 2 * MS_PER_MINUTE,
     );
     const again = changeFollowedTimer(stopped, AFTER_STOP, AFTER_STOP.startMs);
-    await saveParagraph(user.id, address, { text: "one two three" }, at(1));
-    await saveParagraph(user.id, address, { text: "after the stop" }, at(2));
     await saveParagraph(
       user.id,
       address,
-      { text: "started again" },
+      { place: { kind: "end" }, text: "one two three" },
+      at(1),
+    );
+    await saveParagraph(
+      user.id,
+      address,
+      { place: { kind: "end" }, text: "after the stop" },
+      at(2),
+    );
+    await saveParagraph(
+      user.id,
+      address,
+      { place: { kind: "end" }, text: "started again" },
       at(RESTART),
     );
 
@@ -244,7 +264,12 @@ describe("sprint words", () => {
     ]);
     await Promise.all(
       essays.map((address) =>
-        saveParagraph(user.id, address, { text: "one two" }, new Date()),
+        saveParagraph(
+          user.id,
+          address,
+          { place: { kind: "end" }, text: "one two" },
+          new Date(),
+        ),
       ),
     );
 

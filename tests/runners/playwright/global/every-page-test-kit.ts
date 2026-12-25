@@ -103,7 +103,8 @@ const PAGES: Readonly<Record<string, readonly PageRow[]>> = {
     },
     {
       name: "New paragraph",
-      path: (site: SeededSite) => paragraphPath(essayAddress(site), {}),
+      path: (site: SeededSite) =>
+        paragraphPath(essayAddress(site), { place: { kind: "end" } }),
     },
     {
       name: "Missing passage",

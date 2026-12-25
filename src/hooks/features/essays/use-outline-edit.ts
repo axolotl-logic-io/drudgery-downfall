@@ -10,13 +10,12 @@ import {
   foldsShowing,
   movePreview,
   type OutlineDialogMode,
-  outlineProblem,
 } from "@/components/features/essays/outline-view.ts";
 import { ESSAY_COPY as COPY } from "@/copy/features/essays/essay.ts";
 import type { EssayAddress } from "@/domain/features/essays/essay-address.ts";
 import type {
   EssayOutline,
-  OutlineResult,
+  SavedOutline,
 } from "@/domain/features/essays/essay-outline.ts";
 import type {
   Destination,
@@ -24,12 +23,9 @@ import type {
   OutlineChange,
   OutlineNode,
 } from "@/domain/features/essays/outline.ts";
-import type { ActionResult } from "@/domain/shared/action-result.ts";
 import { useOutlineFolds } from "@/hooks/features/essays/use-outline-folds.ts";
 import { useGrimoireAction } from "@/hooks/features/grimoires/use-grimoire-action.ts";
 import { useNotification } from "@/hooks/shared/use-notification.ts";
-
-type SavedOutline = Extract<OutlineResult, { kind: "saved" }>;
 
 const CHANGE_NOTICES: Readonly<
   Record<Exclude<OutlineChange["kind"], "remove" | "undo">, string>
@@ -39,24 +35,14 @@ const CHANGE_NOTICES: Readonly<
   move: COPY.moved,
 };
 
-async function editOutline(
-  request: EssayAddress & { readonly change: OutlineChange },
-): Promise<ActionResult<SavedOutline>> {
-  const result = await changeOutlineAction(request);
-  if (result.kind === "saved") {
-    return result;
-  }
-  return { kind: "problem", text: outlineProblem(result) };
-}
-
 // The section that a change puts something in, or undefined when the change
 // leaves every node where it is.
 function changedParent(change: OutlineChange): NodeId | null | undefined {
   if (change.kind === "move") {
     return change.to.parentId;
   }
-  if (change.kind === "add") {
-    return change.inside;
+  if (change.kind === "add" && change.place.kind === "inside") {
+    return change.place.id;
   }
   return undefined;
 }
@@ -92,7 +78,7 @@ function useOutlineEdit(
     clearProblem,
     run,
     start,
-  } = useGrimoireAction(editOutline, COPY.failed);
+  } = useGrimoireAction(changeOutlineAction, COPY.failed);
   const show = useNotification();
   const { folds, toggle, openTo } = useOutlineFolds(foldsKey);
   const [mode, setMode] = useState<OutlineDialogMode>();

@@ -32,12 +32,14 @@ test.describe("essays", () => {
     const address = { grimoireId: grimoire.id, essayId: essay.id };
     const writtenSummary = "11 words · 2 paragraphs";
     await changeOutline(account.id, address, {
+      place: { kind: "end" },
       kind: "add",
       node: { kind: "section", name: "Downstream" },
     });
     const [section] = (await readEssayOutline(account.id, address)).nodes;
     requireTestCondition(section !== undefined, "Section not created");
     const downstream = await saveParagraph(account.id, address, {
+      place: { kind: "end" },
       text: "The levees held.",
     });
     requireTestCondition(

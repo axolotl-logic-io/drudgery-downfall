@@ -137,6 +137,7 @@ async function fillEssay(
 ): Promise<ParagraphView["id"]> {
   return await makeInTurn(tasksInEachPassage, async (number) => {
     await changeOutline(account.id, address, {
+      place: { kind: "end" },
       kind: "add",
       node: {
         kind: "section",
@@ -149,6 +150,7 @@ async function fillEssay(
       named(`Note ${number}`, TASK_LINE_MAX),
     );
     const saved = await saveParagraph(account.id, address, {
+      place: { kind: "end" },
       text: named("The river rose.", TASK_LINE_MAX),
     });
     requireTestCondition(

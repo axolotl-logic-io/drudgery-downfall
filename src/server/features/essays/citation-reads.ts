@@ -21,13 +21,14 @@ import {
   zoteroPassages,
   zoteroReferences,
 } from "@/server/shared/db/tables/zotero.ts";
+import { citationText } from "@/util/features/essays/paragraph.ts";
 
 type StoredCitation = Readonly<typeof essayCitations.$inferSelect>;
 
 function toCitation(row: StoredCitation): Citation {
   return {
     id: row.id,
-    text: row.ownText ?? row.defaultText,
+    text: citationText(row),
     defaultText: row.defaultText,
     ownText: row.ownText,
     entry: WORKS_CITED_ENTRY.parse(row.worksCited),

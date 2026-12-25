@@ -8,16 +8,21 @@ import {
   type NoteAnswer,
   REMOVED_NOTE,
 } from "@/domain/features/essays/essay-note.ts";
-import type { OutlineAnswer } from "@/domain/features/essays/essay-outline.ts";
+import type {
+  OutlineResult,
+  SavedOutline,
+} from "@/domain/features/essays/essay-outline.ts";
 import { OUTLINE_CHANGE } from "@/domain/features/essays/outline.ts";
 import {
   PARAGRAPH_WRITE,
   type ParagraphAnswer,
 } from "@/domain/features/essays/paragraph.ts";
-import type { RefusedEssayWrite } from "@/domain/features/essays/refused-essay-write.ts";
 import { NOTE_TEXT } from "@/domain/features/notes/plain-note.ts";
 import { PASSAGE_ID } from "@/domain/features/passages/passage.ts";
-import type { ActionResult } from "@/domain/shared/action-result.ts";
+import type {
+  ActionProblem,
+  ActionResult,
+} from "@/domain/shared/action-result.ts";
 import { GRIMOIRE_ID, type UserId } from "@/domain/shared/ids.ts";
 import {
   currentUser,
@@ -38,6 +43,14 @@ import { grimoirePath } from "@/util/features/grimoires/grimoire-path.ts";
 import { systemNow } from "@/util/shared/clock.ts";
 
 const NOTES: typeof ESSAY_COPY.notes = ESSAY_COPY.notes;
+
+const OUTLINE_PROBLEMS: Readonly<
+  Record<Exclude<OutlineResult["kind"], "saved">, string>
+> = {
+  missing: ESSAY_COPY.nodeUnavailable,
+  destination: ESSAY_COPY.destinationMissing,
+  cycle: ESSAY_COPY.cycle,
+};
 
 const ADDRESS = z.object({ grimoireId: GRIMOIRE_ID, essayId: PASSAGE_ID });
 const OUTLINE_REQUEST = ADDRESS.extend({ change: OUTLINE_CHANGE });
@@ -64,20 +77,20 @@ async function essayWrite<Input, Result>(
   request: unknown,
   invalid: (error: z.ZodError) => string,
   run: (user: UserId, input: Input) => Promise<Result>,
-): Promise<Result | RefusedEssayWrite> {
+): Promise<Result | ActionProblem> {
   return await refuseAppError(
-    async (): Promise<Result | RefusedEssayWrite> => {
+    async (): Promise<Result | ActionProblem> => {
       const user = await currentUser();
       if (user === undefined) {
-        return { kind: "refused", text: ESSAY_COPY.signedOut };
+        return { kind: "problem", text: ESSAY_COPY.signedOut };
       }
       const input = schema.safeParse(request);
       if (!input.success) {
-        return { kind: "refused", text: invalid(input.error) };
+        return { kind: "problem", text: invalid(input.error) };
       }
       return await run(user.id, input.data);
     },
-    (text): RefusedEssayWrite => ({ kind: "refused", text }),
+    (text): ActionProblem => ({ kind: "problem", text }),
   );
 }
 
@@ -89,12 +102,20 @@ function outlineProblem({ issues: [issue] }: z.ZodError): string {
   return ESSAY_COPY.failed;
 }
 
-async function changeOutlineAction(request: unknown): Promise<OutlineAnswer> {
+async function changeOutlineAction(
+  request: unknown,
+): Promise<ActionResult<SavedOutline>> {
   return await essayWrite(
     OUTLINE_REQUEST,
     request,
     outlineProblem,
-    (user, input) => changeOutline(user, input, input.change),
+    async (user, input): Promise<ActionResult<SavedOutline>> => {
+      const result = await changeOutline(user, input, input.change);
+      if (result.kind === "saved") {
+        return result;
+      }
+      return { kind: "problem", text: OUTLINE_PROBLEMS[result.kind] };
+    },
   );
 }
 
@@ -130,7 +151,7 @@ async function saveParagraphAction(request: unknown): Promise<ParagraphAnswer> {
 // Adds, edits or, with empty text, removes one of the essay's notes, or puts
 // back a removed one, given the undo that its removal answered.
 async function saveEssayNoteAction(request: unknown): Promise<NoteAnswer> {
-  const answer = await essayWrite(
+  return await essayWrite(
     NOTE_REQUEST,
     request,
     () => NOTES.problem,
@@ -165,10 +186,6 @@ async function saveEssayNoteAction(request: unknown): Promise<NoteAnswer> {
       return { kind: "problem", text: NOTES.changed, latest: result.latest };
     },
   );
-  if (answer.kind === "refused") {
-    return { kind: "problem", text: answer.text };
-  }
-  return answer;
 }
 
 export {

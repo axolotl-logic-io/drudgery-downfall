@@ -145,6 +145,7 @@ describe("search across a user's grimoires", () => {
     const essay = await testEssay(owner.id, grimoireId, "Reading notes");
     savedParagraph(
       await saveParagraph(owner.id, essay, {
+        place: { kind: "end" },
         text: "Orchard trees grow.",
         citations: [],
       }),

@@ -6,7 +6,10 @@ import type {
 import type { NodeId, OutlineNode } from "@/domain/features/essays/outline.ts";
 import type { WorksCitedEntry } from "@/domain/features/zotero/zotero.ts";
 import { inWorksCitedOrder } from "@/server/features/zotero/api/works-cited.ts";
-import { CITATION_MARKER } from "@/util/features/essays/citation-marker.ts";
+import {
+  CITATION_MARKER,
+  markerId,
+} from "@/util/features/essays/citation-marker.ts";
 import {
   outlineBranch,
   outlineChildren,
@@ -58,12 +61,12 @@ function exportParagraph(
       flush(between);
     }
     prose += between;
-    const citation = byId.get(marker.slice(1, -1).toLowerCase());
+    const citation = byId.get(markerId(marker));
     // A marker whose citation is gone leaves nothing in the text.
     if (citation === undefined) {
       continue;
     }
-    group.push((citation.ownText ?? citation.defaultText).trim());
+    group.push(citation.text.trim());
     cite(citation);
   }
   const rest = source.slice(start);

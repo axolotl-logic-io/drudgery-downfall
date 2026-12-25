@@ -78,8 +78,7 @@ function OutlineDialog({
     if (mode.kind === "section") {
       onSave({
         kind: "add",
-        after: mode.after,
-        inside: mode.inside,
+        place: mode.place,
         node: { kind: mode.kind, name },
       });
     } else {

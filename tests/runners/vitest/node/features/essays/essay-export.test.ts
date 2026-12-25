@@ -36,8 +36,7 @@ function paragraph(
 function citation(label: string, entry = label): ExportCitation {
   return {
     id: crypto.randomUUID(),
-    defaultText: label,
-    ownText: null,
+    text: label,
     entry: entryFromBib(entry),
     workKey: label,
   };
@@ -101,7 +100,7 @@ describe("essay export", () => {
   ] as const)(
     "places citation groups within prose %s",
     ([source, expected]) => {
-      const barry = { ...citation("Barry"), ownText: "Barry 112" };
+      const barry = { ...citation("Barry"), text: "Barry 112" };
       const lee = citation("Lee");
       const node = paragraph(
         source

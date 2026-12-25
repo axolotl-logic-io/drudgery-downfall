@@ -189,6 +189,7 @@ async function citedParagraph(
     ownText,
   }));
   const result = await saveParagraph(owner.id, address, {
+    place: { kind: "end" },
     text: `Water rose. ${citations.map(({ id }) => citationMarker(id)).join(" ")}`,
     citations,
   });

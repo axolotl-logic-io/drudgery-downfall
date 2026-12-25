@@ -188,7 +188,10 @@ test.describe("a paragraph of an essay", () => {
       name: "River towns",
     });
     const address = { grimoireId: grimoire.id, essayId: essay.id };
-    await saveParagraph(account.id, address, { text: "Levees held" });
+    await saveParagraph(account.id, address, {
+      place: { kind: "end" },
+      text: "Levees held",
+    });
     await logIn(page, account, essayPath(address));
     await click(page.getByRole(...named("link", "Levees held")));
     const field = page.getByRole(...named("textbox", ESSAY_COPY.paragraphText));

@@ -78,6 +78,8 @@ export const Paragraph = meta.story({
       up: { parentId: SECTION_ID },
       down: undefined,
     },
+    preview:
+      "Surviving herbarium sheets preserve handwritten ink notes alongside each…",
   },
 });
 
@@ -90,6 +92,8 @@ export const MarkedParagraph = meta.story({
       up: undefined,
       down: { parentId: null },
     },
+    preview:
+      "Botanical correspondence networks linked provincial collectors with urban herbariums…",
     marked: true,
   },
 });

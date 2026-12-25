@@ -1,4 +1,4 @@
-import { NODE_ID } from "@/domain/features/essays/outline.ts";
+import { NODE_ID, NODE_PLACE } from "@/domain/features/essays/outline.ts";
 import type { ParagraphTarget } from "@/domain/features/essays/paragraph.ts";
 import type { GrimoireView } from "@/domain/features/grimoires/grimoire-view.ts";
 import { PASSAGE_ID } from "@/domain/features/passages/passage.ts";
@@ -28,16 +28,17 @@ function parseParagraphTarget(
   inside: unknown,
 ): ParagraphTarget | undefined {
   if (paragraph === "new") {
-    const anchor = NODE_ID.safeParse(after).data;
-    const section = NODE_ID.safeParse(inside).data;
-    if (
-      (after === undefined || anchor !== undefined) &&
-      (inside === undefined || section !== undefined) &&
-      (anchor === undefined || section === undefined)
-    ) {
-      return { after: anchor, inside: section };
+    if (after === undefined && inside === undefined) {
+      return { place: { kind: "end" } };
     }
-    return undefined;
+    if (after !== undefined && inside !== undefined) {
+      return undefined;
+    }
+    const place = NODE_PLACE.safeParse({
+      kind: after === undefined ? "inside" : "after",
+      id: after ?? inside,
+    }).data;
+    return place === undefined ? undefined : { place };
   }
   const id = NODE_ID.safeParse(paragraph).data;
   if (id !== undefined) {

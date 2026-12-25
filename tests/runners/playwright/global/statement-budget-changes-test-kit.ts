@@ -133,7 +133,11 @@ async function largeEssay({ account, testData }: Setup): Promise<EssayAddress> {
 
 async function saveParagraph(setup: Setup): Promise<Perform> {
   const { page, account } = setup;
-  await logIn(page, account, paragraphPath(await largeEssay(setup), {}));
+  await logIn(
+    page,
+    account,
+    paragraphPath(await largeEssay(setup), { place: { kind: "end" } }),
+  );
   const field = page.getByRole(...named("textbox", ESSAY_COPY.paragraphText));
   await fillEditable(field, "The river rose.");
   return async (): Promise<void> => {
@@ -268,7 +272,14 @@ const CHANGE_ROWS: readonly ChangeRow[] = [
   pageChange("quick-add-task"),
   pageChange("start-grimoire"),
   pageChange("start-timer"),
-  { name: "save a paragraph", prepare: saveParagraph },
+  {
+    name: "save a paragraph",
+    prepare: saveParagraph,
+    exception: {
+      limit: 4,
+      reason: "it locks the essay before it reads the text and citations",
+    },
+  },
   { name: "add an essay note", prepare: addEssayNote },
   { name: "pin a passage", prepare: pinPassage },
   { name: "start a fight", prepare: startFight },

@@ -1,11 +1,7 @@
-import { ESSAY_COPY as COPY } from "@/copy/features/essays/essay.ts";
-import type {
-  OutlineAnswer,
-  OutlineResult,
-} from "@/domain/features/essays/essay-outline.ts";
 import type {
   Destination,
   NodeId,
+  NodePlace,
   OutlineNode,
 } from "@/domain/features/essays/outline.ts";
 import {
@@ -15,29 +11,8 @@ import {
 } from "@/util/features/essays/outline.ts";
 import { wordCount } from "@/util/features/essays/prose.ts";
 
-const OUTLINE_PROBLEMS: Readonly<
-  Record<Exclude<OutlineResult["kind"], "saved">, string>
-> = {
-  unavailable: COPY.nodeUnavailable,
-  destination: COPY.destinationMissing,
-  cycle: COPY.cycle,
-};
-
-// What the page says when an outline change is refused.
-function outlineProblem(
-  answer: Exclude<OutlineAnswer, { readonly kind: "saved" }>,
-): string {
-  return answer.kind === "refused"
-    ? answer.text
-    : OUTLINE_PROBLEMS[answer.kind];
-}
-
 type OutlineDialogMode =
-  | {
-      readonly kind: "section";
-      readonly after?: NodeId | undefined;
-      readonly inside?: NodeId | undefined;
-    }
+  | { readonly kind: "section"; readonly place: NodePlace }
   | { readonly kind: "rename" | "move"; readonly node: OutlineNode };
 
 interface OutlineRow {
@@ -138,8 +113,8 @@ function movePreview(
   to: Destination,
 ): readonly OutlineNode[] {
   const move = moveOutline(nodes, id, to);
-  if (typeof move !== "string") {
-    const ordered = outlineBranch(outlineChildren(move), null);
+  if (move.kind === "moved") {
+    const ordered = outlineBranch(outlineChildren(move.rows), null);
     if (ordered.length === nodes.length) {
       return ordered;
     }
@@ -166,4 +141,4 @@ function foldsShowing(
 }
 
 export type { OutlineDialogMode, OutlineRow };
-export { foldsShowing, movePreview, outlineProblem, outlineView };
+export { foldsShowing, movePreview, outlineView };

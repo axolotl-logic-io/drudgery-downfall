@@ -28,7 +28,9 @@ async function essayWithReferences(): Promise<{
     ],
   });
   const address = await testEssay(owner.id, grimoireId, "River records");
-  const editor = await readParagraphEditor(owner.id, address, {});
+  const editor = await readParagraphEditor(owner.id, address, {
+    place: { kind: "end" },
+  });
   const references = (editor?.collections ?? []).flatMap((each) => [
     ...each.references,
   ]);

@@ -60,7 +60,15 @@ function shown(nodes = NODES): JSX.Element {
     <EssayPage
       address={{ grimoireId: GRIMOIRE, essayId: ESSAY }}
       viewer={VIEWER}
-      outline={{ nodes, lastEdited: SECOND.id, wordGoal: null }}
+      outline={{
+        nodes,
+        previews: {
+          [FIRST.id]: "Marks on the wall.",
+          [SECOND.id]: "Maps of the river.",
+        },
+        lastEdited: SECOND.id,
+        wordGoal: null,
+      }}
     />
   );
 }
@@ -104,7 +112,10 @@ describe("essay outline", () => {
 
     await expect.element(outline).toMatchTextContent(MAPS_FIRST);
 
-    move.answer({ kind: "destination" });
+    move.answer({
+      kind: "problem",
+      text: ESSAY_COPY.destinationMissing,
+    });
 
     await expect
       .element(page.getByRole("alert"))
@@ -120,7 +131,10 @@ describe("essay outline", () => {
     const refused = holdAction(vi.mocked(changeOutlineAction));
     await userEvent.dragAndDrop(handle, dropTarget);
     const [request] = await refused.called;
-    refused.answer({ kind: "destination" });
+    refused.answer({
+      kind: "problem",
+      text: ESSAY_COPY.destinationMissing,
+    });
 
     expect(request).toMatchObject({
       change: {

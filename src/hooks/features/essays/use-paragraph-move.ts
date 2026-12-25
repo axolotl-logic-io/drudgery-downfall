@@ -1,7 +1,6 @@
 import { unstable_rethrow } from "next/navigation";
 import { type RefObject, useCallback, useRef, useState } from "react";
 import { changeOutlineAction } from "@/actions/features/essays/essay-actions.ts";
-import { outlineProblem } from "@/components/features/essays/outline-view.ts";
 import { ESSAY_COPY as COPY } from "@/copy/features/essays/essay.ts";
 import type { EssayAddress } from "@/domain/features/essays/essay-address.ts";
 import type { OutlineChange } from "@/domain/features/essays/outline.ts";
@@ -58,7 +57,7 @@ function useParagraphMove(
         return;
       }
       if (result.kind !== "saved") {
-        setMoveProblem(outlineProblem(result));
+        setMoveProblem(result.text ?? COPY.failed);
         return;
       }
       focusNext(() => moveRef.current);

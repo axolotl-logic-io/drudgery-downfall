@@ -79,7 +79,7 @@ function EssayPage({
   }
 
   function addSection(): void {
-    open({ kind: "section" });
+    open({ kind: "section", place: { kind: "end" } });
   }
   let after = outline.lastEdited;
   if (!nodes.some(({ id }) => id === after)) {
@@ -111,7 +111,7 @@ function EssayPage({
             <EssayNode
               key={row.node.id}
               row={row}
-              preview={outline.previews?.[row.node.id]}
+              preview={outline.previews[row.node.id]}
               address={address}
               busy={busy}
               folded={folded.has(row.node.id)}

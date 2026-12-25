@@ -30,9 +30,10 @@ describe("splitting and joining paragraphs", () => {
     const address = await testEssay(owner.id, grimoire.id, "River records");
     const citation = crypto.randomUUID();
     const marker = `\uFFFC${citation}\uFFFC`;
-    const { id, version } = savedParagraph(
+    const { id, version: firstVersion } = savedParagraph(
       await saveParagraph(owner.id, address, {
-        text: `The rain stopped. Roads were flooded. ${marker}`,
+        place: { kind: "end" },
+        text: "The rain stopped.",
       }),
     );
     await getDb()
@@ -44,6 +45,13 @@ describe("splitting and joining paragraphs", () => {
         defaultText: "Lee",
         workKey: "library:lee",
       });
+    const { version } = savedParagraph(
+      await saveParagraph(owner.id, address, {
+        id,
+        version: firstVersion,
+        text: `The rain stopped. Roads were flooded. ${marker}`,
+      }),
+    );
 
     const split = await saveParagraph(owner.id, address, {
       id,
@@ -143,12 +151,21 @@ describe("splitting and joining paragraphs", () => {
     }
     const floods = await addSection(owner.id, address, "Floods");
     const first = savedParagraph(
-      await saveParagraph(owner.id, address, { text: "A.", inside: floods }),
+      await saveParagraph(owner.id, address, {
+        text: "A.",
+        place: { kind: "inside", id: floods },
+      }),
     );
     const middle = savedParagraph(
-      await saveParagraph(owner.id, address, { text: "B.", after: first.id }),
+      await saveParagraph(owner.id, address, {
+        text: "B.",
+        place: { kind: "after", id: first.id },
+      }),
     );
-    await saveParagraph(owner.id, address, { text: "C.", after: middle.id });
+    await saveParagraph(owner.id, address, {
+      text: "C.",
+      place: { kind: "after", id: middle.id },
+    });
 
     await saveParagraph(owner.id, address, {
       id: middle.id,
@@ -168,9 +185,12 @@ describe("splitting and joining paragraphs", () => {
 
     await saveParagraph(owner.id, address, {
       text: "N1.\n\nN2.\n\nN3.",
-      after: first.id,
+      place: { kind: "after", id: first.id },
     });
-    await saveParagraph(owner.id, address, { text: "E1.\n\nE2.\n\nE3." });
+    await saveParagraph(owner.id, address, {
+      place: { kind: "end" },
+      text: "E1.\n\nE2.\n\nE3.",
+    });
 
     await expect(outline()).resolves.toStrictEqual([
       "§ Floods",
@@ -195,6 +215,7 @@ describe("splitting and joining paragraphs", () => {
     const address = await testEssay(owner.id, grimoire.id, "Tides");
     const first = savedParagraph(
       await saveParagraph(owner.id, address, {
+        place: { kind: "end" },
         text: "A one.\n\nB one two.\n\nC.\n\nD.",
       }),
     );

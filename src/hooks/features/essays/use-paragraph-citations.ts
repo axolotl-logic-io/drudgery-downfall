@@ -12,6 +12,7 @@ import {
   CITATION_MARKER,
   citationMarker,
 } from "@/util/features/essays/citation-marker.ts";
+import { citationText } from "@/util/features/essays/paragraph.ts";
 
 type CitationSheetMode =
   | { readonly kind: "picker"; readonly marker?: string }
@@ -156,10 +157,11 @@ function useParagraphCitations({
       if (original?.ownText === ownText) {
         updated.delete(activeMarker);
       } else if (currentCitation !== undefined) {
+        const { defaultText } = currentCitation;
         const citation = {
           ...currentCitation,
           ownText,
-          text: ownText ?? currentCitation.defaultText,
+          text: citationText({ ownText, defaultText }),
         };
         updated.set(activeMarker, {
           citation,

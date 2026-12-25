@@ -60,7 +60,7 @@ function paragraphKey(essayId: PassageId, target: ParagraphTarget): string {
   if ("id" in target) {
     return target.id;
   }
-  return `new:${essayId}:${target.after ?? ""}:${target.inside ?? ""}`;
+  return ["new", essayId, ...Object.values(target.place)].join(":");
 }
 
 async function newPassageSetup(

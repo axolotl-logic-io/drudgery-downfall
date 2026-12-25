@@ -41,7 +41,12 @@ async function addParagraph(
   essay: EssayAddress,
   content: string,
 ): Promise<void> {
-  savedParagraph(await saveParagraph(owner.id, essay, { text: content }));
+  savedParagraph(
+    await saveParagraph(owner.id, essay, {
+      place: { kind: "end" },
+      text: content,
+    }),
+  );
 }
 
 describe("a grimoire's passage summaries", () => {

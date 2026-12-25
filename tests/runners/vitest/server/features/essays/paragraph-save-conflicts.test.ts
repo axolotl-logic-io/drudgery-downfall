@@ -30,6 +30,7 @@ describe("paragraph save conflicts", () => {
 
     const { id, version } = savedParagraph(
       await saveParagraph(owner.id, address, {
+        place: { kind: "end" },
         text: "The river rose.",
       }),
     );
@@ -50,7 +51,7 @@ describe("paragraph save conflicts", () => {
         version,
         text: "A stranger's changes.",
       }),
-    ).resolves.toStrictEqual({ kind: "unavailable" });
+    ).resolves.toStrictEqual({ kind: "missing" });
 
     const at = new Date();
 
@@ -120,7 +121,10 @@ describe("paragraph save conflicts", () => {
     const grimoire = await testData(writer).grimoire();
     const address = await testEssay(writer.id, grimoire.id, "River records");
     const { id, version } = savedParagraph(
-      await saveParagraph(writer.id, address, { text: "Earlier draft." }),
+      await saveParagraph(writer.id, address, {
+        place: { kind: "end" },
+        text: "Earlier draft.",
+      }),
     );
     savedParagraph(
       await saveParagraph(writer.id, address, {

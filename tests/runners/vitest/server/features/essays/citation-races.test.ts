@@ -56,7 +56,7 @@ describe("a citation that changes while a save waits", () => {
           text,
           citations: [{ id: citation, ownText: "Lee 12" }],
         }),
-      () => saveParagraph(member.id, address, { text }),
+      () => saveParagraph(member.id, address, { place: { kind: "end" }, text }),
       () => saveParagraph(member.id, address, { id, version, text: "Stale." }),
     );
 
@@ -106,6 +106,7 @@ describe("a citation that changes while a save waits", () => {
         },
         () =>
           saveParagraph(owner.id, address, {
+            place: { kind: "end" },
             text: `Roads flooded again. ${citationMarker(citation)}`,
           }),
       ),
@@ -132,6 +133,7 @@ describe("a picked reference that changes while a save waits", () => {
         },
         () =>
           saveParagraph(owner.id, address, {
+            place: { kind: "end" },
             text: `Water rose. ${citationMarker(id)}`,
             citations: [{ id, referenceId: austen.id, ownText: null }],
           }),
@@ -166,6 +168,7 @@ describe("a picked reference that changes while a save waits", () => {
         },
         () =>
           saveParagraph(owner.id, address, {
+            place: { kind: "end" },
             text: picked.map(({ id }) => citationMarker(id)).join(" "),
             citations: picked,
           }),
@@ -191,7 +194,7 @@ describe("a stale save by a member who leaves while it waits", () => {
         saveParagraph(member.id, address, { id, version, text: "Stale." }),
       ),
     ).resolves.toStrictEqual([
-      { status: "fulfilled", value: { kind: "unavailable" } },
+      { status: "fulfilled", value: { kind: "missing" } },
     ]);
   });
 
@@ -215,7 +218,7 @@ describe("a stale save by a member who leaves while it waits", () => {
           saveParagraph(member.id, address, { id, version, text: "Too late." }),
       ),
     ).resolves.toStrictEqual([
-      { status: "fulfilled", value: { kind: "unavailable" } },
+      { status: "fulfilled", value: { kind: "missing" } },
     ]);
   });
 });

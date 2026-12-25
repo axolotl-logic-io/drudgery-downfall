@@ -19,7 +19,6 @@ import { ESSAY_COPY as COPY } from "@/copy/features/essays/essay.ts";
 import type { EssayAddress } from "@/domain/features/essays/essay-address.ts";
 import type { Destination, NodeId } from "@/domain/features/essays/outline.ts";
 import { paragraphPath } from "@/util/features/essays/essay-path.ts";
-import { nodeLabel } from "@/util/features/essays/prose.ts";
 
 function EssayNode({
   row,
@@ -45,7 +44,7 @@ function EssayNode({
   readonly onRemove: (id: NodeId) => void;
 }): JSX.Element {
   const { node, depth, count, up, down } = row;
-  const label = preview ?? nodeLabel(node);
+  const label = node.kind === "section" ? node.name : (preview ?? "");
   function fold(): void {
     onToggle(node.id);
   }
@@ -71,7 +70,10 @@ function EssayNode({
     }
   }
   function addInside(): void {
-    onOpenDialog({ kind: "section", inside: node.id });
+    onOpenDialog({
+      kind: "section",
+      place: { kind: "inside", id: node.id },
+    });
   }
   function removeNode(): void {
     onRemove(node.id);
@@ -148,7 +150,9 @@ function EssayNode({
             </MenuAction>
             <MenuLink
               icon="list-essay"
-              href={paragraphPath(address, { inside: node.id })}
+              href={paragraphPath(address, {
+                place: { kind: "inside", id: node.id },
+              })}
               onSelect={unfold}
             >
               {COPY.insertParagraphInside}
@@ -160,7 +164,9 @@ function EssayNode({
         )}
         <MenuLink
           icon="list-essay"
-          href={paragraphPath(address, { after: node.id })}
+          href={paragraphPath(address, {
+            place: { kind: "after", id: node.id },
+          })}
         >
           {COPY.insertAfter}
         </MenuLink>

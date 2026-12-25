@@ -166,7 +166,9 @@ describe("paragraph draft", () => {
 
   test("a new paragraph saved twice is added once", async () => {
     const add = holdAction(vi.mocked(saveParagraphAction));
-    await render(editor({ after: PARAGRAPH.id }, undefined));
+    await render(
+      editor({ place: { kind: "after", id: PARAGRAPH.id } }, undefined),
+    );
     await field.fill("The towns rebuilt.");
     await save.click();
     await add.called;

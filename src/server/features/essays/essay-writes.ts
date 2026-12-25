@@ -46,10 +46,13 @@ function moveNode(
   { id, to }: Change<"move">,
 ): EssayOutcome<OutlineResult> {
   const moved = moveOutline(rows, id, to);
-  if (typeof moved === "string") {
-    return { result: { kind: moved } };
+  if (moved.kind === "unchanged") {
+    return { result: { kind: "saved" } };
   }
-  const ids = moved
+  if (moved.kind !== "moved") {
+    return { result: { kind: moved.kind } };
+  }
+  const ids = moved.rows
     .filter(({ parentId }) => parentId === to.parentId)
     .map((node) => node.id);
   const placed = tx
@@ -90,7 +93,7 @@ function removeOrRestore(
     (node.parentId !== null &&
       !outlineBranch(children, null).some(({ id }) => id === node.parentId))
   ) {
-    return { result: { kind: "unavailable" } };
+    return { result: { kind: "missing" } };
   }
   const kind: "remove" | "restore" = removal === null ? "restore" : "remove";
   const words = [node, ...outlineBranch(children, node.id)].flatMap((each) => {
@@ -129,14 +132,14 @@ function changeWithin(
   }
   const visible = activeOutline(rows);
   if (change.kind === "add") {
-    const place = insertion(visible, change);
+    const place = insertion(visible, change.place);
     if (place === undefined) {
       return { result: { kind: "destination" } };
     }
     const save = nodeWrites(write, rows, {
       added: {
         parentId: place.parentId,
-        after: change.after,
+        after: place.after,
         nodes: [{ ...change.node, id: newNodeId() }],
       },
     });
@@ -144,7 +147,7 @@ function changeWithin(
   }
   const node = visible.find(({ id }) => id === change.id);
   if (node?.kind !== "section") {
-    return { result: { kind: "unavailable" } };
+    return { result: { kind: "missing" } };
   }
   const renamed = write.tx
     .update(outlineNodes)

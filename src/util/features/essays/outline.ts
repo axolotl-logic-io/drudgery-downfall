@@ -39,7 +39,9 @@ function moveOutline<
   nodes: readonly T[],
   id: NodeId,
   { parentId, before }: Destination,
-): T[] | "unavailable" | "destination" | "cycle" | "saved" {
+):
+  | { readonly kind: "moved"; readonly rows: readonly T[] }
+  | { readonly kind: "unchanged" | "missing" | "destination" | "cycle" } {
   const visible = outlineChildren(
     nodes.filter(({ removal }) => removal === undefined || removal === null),
   );
@@ -48,26 +50,26 @@ function moveOutline<
   );
   const node = active.get(id);
   if (node === undefined) {
-    return "unavailable";
+    return { kind: "missing" };
   }
   if (
     parentId === id ||
     outlineBranch(visible, id).some((child) => child.id === parentId)
   ) {
-    return "cycle";
+    return { kind: "cycle" };
   }
   if (
     (parentId !== null && active.get(parentId)?.kind !== "section") ||
     (before !== undefined && active.get(before)?.parentId !== parentId)
   ) {
-    return "destination";
+    return { kind: "destination" };
   }
   // Look past other branches, but keep removed siblings in the order for Undo.
   const next = nodes
     .slice(nodes.indexOf(node) + 1)
     .find((each) => each.parentId === parentId);
   if (before === id || (node.parentId === parentId && next?.id === before)) {
-    return "saved";
+    return { kind: "unchanged" };
   }
   const ordered = nodes.filter((each) => each.id !== id);
   const anchor = ordered.findIndex((each) => each.id === before);
@@ -76,7 +78,7 @@ function moveOutline<
   } else {
     ordered.splice(anchor, 0, { ...node, parentId });
   }
-  return ordered;
+  return { kind: "moved", rows: ordered };
 }
 
 function outlineSummary(nodes: readonly OutlineNode[]): {

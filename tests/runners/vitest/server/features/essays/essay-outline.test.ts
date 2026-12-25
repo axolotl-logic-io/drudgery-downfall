@@ -1,6 +1,8 @@
+import { eq, sql } from "drizzle-orm";
 import { describe, expect, test } from "vitest";
 import {
   addSection,
+  sharedEssay,
   testEssay,
 } from "#tests/runners/vitest/server/shared/essay-test-kit.ts";
 import { doesWriteExpireRead } from "#tests/runners/vitest/server/shared/read-cache-test-kit.ts";
@@ -14,11 +16,17 @@ import {
   readParagraphEditor,
 } from "#tests/shared/test-database/page-reads-test-kit.ts";
 import { testUser } from "#tests/shared/test-database/user-test-kit.ts";
+import type { OutlineNode } from "@/domain/features/essays/outline.ts";
 import { changeOutline } from "@/server/features/essays/essay-writes.ts";
 import { saveParagraph } from "@/server/features/essays/paragraph-writes.ts";
 import { savePassage } from "@/server/features/passages/passage-writes.ts";
+import { getDb } from "@/server/shared/db/client.ts";
+import { essayWordChanges } from "@/server/shared/db/tables/essays.ts";
 import { outlineSummary } from "@/util/features/essays/outline.ts";
-import { nodeLabel } from "@/util/features/essays/prose.ts";
+
+function nodeLabel(node: OutlineNode): string {
+  return node.kind === "section" ? node.name : node.content;
+}
 
 describe("essay outline", () => {
   test("members share nested moves and undo while retaining their own last edited paragraph", async () => {
@@ -49,14 +57,19 @@ describe("essay outline", () => {
 
     await Promise.all([
       changeOutline(writer.id, address, {
+        place: { kind: "end" },
         kind: "add",
         node: { kind: "section", name: "Records" },
       }),
       changeOutline(writer.id, address, {
+        place: { kind: "end" },
         kind: "add",
         node: { kind: "section", name: "Floods" },
       }),
-      saveParagraph(writer.id, address, { text: "Water rose a foot." }),
+      saveParagraph(writer.id, address, {
+        place: { kind: "end" },
+        text: "Water rose a foot.",
+      }),
     ]);
     const { nodes } = await read();
     const records = nodes.find((node) => nodeLabel(node) === "Records");
@@ -72,7 +85,7 @@ describe("essay outline", () => {
         kind: "remove",
         id: records.id,
       }),
-    ).resolves.toStrictEqual({ kind: "unavailable" });
+    ).resolves.toStrictEqual({ kind: "missing" });
     expect((await readEssayOutline(outsider.id, address)).nodes).toHaveLength(
       0,
     );
@@ -159,7 +172,7 @@ describe("essay outline", () => {
     });
     await expect(
       changeOutline(owner.id, address, { kind: "undo", ...undo }),
-    ).resolves.toStrictEqual({ kind: "unavailable" });
+    ).resolves.toStrictEqual({ kind: "missing" });
   });
 
   test("a section's menu adds paragraphs and sections at the end of that section", async () => {
@@ -170,21 +183,23 @@ describe("essay outline", () => {
     await addSection(owner.id, address, "Floods");
     await saveParagraph(owner.id, address, {
       text: "Ledgers survived.",
-      inside: records,
+      place: { kind: "inside", id: records },
     });
 
     await expect(
-      readParagraphEditor(owner.id, address, { inside: records }),
+      readParagraphEditor(owner.id, address, {
+        place: { kind: "inside", id: records },
+      }),
     ).resolves.toMatchObject({ section: "Records", index: 1 });
 
     await changeOutline(owner.id, address, {
       kind: "add",
-      inside: records,
+      place: { kind: "inside", id: records },
       node: { kind: "section", name: "Ledgers" },
     });
     await saveParagraph(owner.id, address, {
       text: "Maps followed.",
-      inside: records,
+      place: { kind: "inside", id: records },
     });
 
     const { nodes } = await readEssayOutline(owner.id, address);
@@ -205,7 +220,7 @@ describe("essay outline", () => {
     await expect(
       changeOutline(owner.id, address, {
         kind: "add",
-        inside: paragraph.id,
+        place: { kind: "inside", id: paragraph.id },
         node: { kind: "section", name: "Notes" },
       }),
     ).resolves.toStrictEqual({ kind: "destination" });
@@ -236,9 +251,42 @@ describe("essay outline", () => {
               id,
               name: "Floods",
             }),
-          ).resolves.toStrictEqual({ kind: "unavailable" });
+          ).resolves.toStrictEqual({ kind: "missing" });
         },
       ),
     ).resolves.toBe(true);
+  });
+
+  test("a move to where the section already is answers saved and expires only the mover's reads", async () => {
+    const { owner, member, address } = await sharedEssay("The river rose.");
+    const id = await addSection(owner.id, address, "Floods");
+    async function move(): Promise<void> {
+      await expect(
+        changeOutline(owner.id, address, {
+          kind: "move",
+          id,
+          to: { parentId: null },
+        }),
+      ).resolves.toStrictEqual({ kind: "saved" });
+    }
+
+    await expect(
+      doesWriteExpireRead(() => readEssayOutline(owner.id, address), move),
+    ).resolves.toBe(true);
+    await expect(
+      doesWriteExpireRead(() => readEssayOutline(member.id, address), move),
+    ).resolves.toBe(false);
+  });
+
+  test("the side panel counts the words in the text, whatever the stored changes add up to", async () => {
+    const { owner, address } = await sharedEssay("The river rose.");
+    await getDb()
+      .update(essayWordChanges)
+      .set({ wordsAfter: sql`${essayWordChanges.wordsAfter} + 5` })
+      .where(eq(essayWordChanges.essayId, address.essayId));
+
+    await expect(readEssayTools(owner.id, address)).resolves.toMatchObject({
+      count: 3,
+    });
   });
 });

@@ -79,7 +79,10 @@ async function fullGrimoire(size: number): Promise<FullGrimoire> {
   await addTasks({ owner, grimoireId }, tasks.id, names);
   await addTasks({ owner, grimoireId }, tally.id, names);
   const essay = await testEssay(owner.id, grimoireId, "Rivers");
-  await saveParagraph(owner.id, essay, { text: names.join("\n\n") });
+  await saveParagraph(owner.id, essay, {
+    place: { kind: "end" },
+    text: names.join("\n\n"),
+  });
   await Promise.all(names.map((text) => addEssayNote(owner.id, essay, text)));
   await Promise.all(
     names.map(async (name) => {

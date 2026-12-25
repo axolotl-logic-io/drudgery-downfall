@@ -71,6 +71,14 @@ export const OutlineWithGoal = meta.story({
   args: {
     outline: {
       nodes: POPULATED_NODES,
+      previews: {
+        [INTRO_PARA]:
+          "Nineteenth-century botanical field guides turned private specimen cabinets into…",
+        [ARCHIVES_PARA]:
+          "Collectors glued small paper slips beside each pressed stem…",
+        [CONCLUSION_PARA]:
+          "Read together, these marginal dates still offer an unexpectedly…",
+      },
       lastEdited: ARCHIVES_PARA,
       wordGoal: 600,
     },
@@ -81,6 +89,7 @@ export const EmptyOutline = meta.story({
   args: {
     outline: {
       nodes: [],
+      previews: {},
       lastEdited: undefined,
       wordGoal: null,
     },

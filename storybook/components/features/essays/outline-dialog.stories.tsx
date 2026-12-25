@@ -11,7 +11,10 @@ import { ESSAY_COPY } from "@/copy/features/essays/essay.ts";
 const meta = preview.meta({
   component: OutlineDialog,
   args: {
-    mode: { kind: "section", after: CURRENT_ID },
+    mode: {
+      kind: "section",
+      place: { kind: "after", id: CURRENT_ID },
+    },
     nodes: NODES,
     busy: false,
     problem: undefined,

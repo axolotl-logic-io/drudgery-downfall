@@ -39,6 +39,7 @@ async function addSection(
   name: string,
 ): Promise<NodeId> {
   await changeOutline(user, address, {
+    place: { kind: "end" },
     kind: "add",
     node: { kind: "section", name },
   });
@@ -72,7 +73,12 @@ async function sharedEssay(
   const { owner, member, grimoire } = await sharedGrimoire();
   const address = await testEssay(owner.id, grimoire.id, "River records");
   const first = savedParagraph(
-    await saveParagraph(owner.id, address, { text }, at),
+    await saveParagraph(
+      owner.id,
+      address,
+      { place: { kind: "end" }, text },
+      at,
+    ),
   );
   return { owner, member, address, first };
 }

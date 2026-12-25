@@ -103,6 +103,7 @@ describe("essay words", () => {
     const yesterday = new Date(midnight.getTime() - 1);
 
     await changeOutline(owner.id, address, {
+      place: { kind: "end" },
       kind: "add",
       node: { kind: "section", name: "A hundred words" },
     });
@@ -110,7 +111,7 @@ describe("essay words", () => {
       await saveParagraph(
         owner.id,
         address,
-        { text: prose(FIRST_SAVE) },
+        { place: { kind: "end" }, text: prose(FIRST_SAVE) },
         yesterday,
       ),
     );
@@ -143,10 +144,7 @@ describe("essay words", () => {
       return readEssayTools(member.id, address);
     }
 
-    await expect(readTools()).resolves.toMatchObject({
-      count: 200,
-      today,
-    });
+    await expect(readTools()).resolves.toMatchObject({ count: 200, today });
     expect((await readTools())?.days.at(-1)).toStrictEqual({
       date: today,
       total: AFTER_CUT - FIRST_SAVE,
@@ -162,7 +160,7 @@ describe("essay words", () => {
             await saveParagraph(
               member.id,
               address,
-              { text: prose(MEMBER_SAVE) },
+              { place: { kind: "end" }, text: prose(MEMBER_SAVE) },
               midnight,
             ),
           );
@@ -211,13 +209,13 @@ describe("essay words", () => {
           saveParagraph(
             owner.id,
             address,
-            { text: prose(CONCURRENT_SAVE) },
+            { place: { kind: "end" }, text: prose(CONCURRENT_SAVE) },
             midnight,
           ),
           saveParagraph(
             member.id,
             address,
-            { text: prose(CONCURRENT_SAVE) },
+            { place: { kind: "end" }, text: prose(CONCURRENT_SAVE) },
             midnight,
           ),
         ]);
@@ -259,10 +257,7 @@ describe("essay words", () => {
 
     const tools = await readTools();
 
-    expect(tools).toMatchObject({
-      count: 470,
-      paragraphCount: 5,
-    });
+    expect(tools).toMatchObject({ count: 470, paragraphCount: 5 });
     expect(tools?.days.map(({ total }) => total)).toStrictEqual([
       0,
       0,
@@ -287,7 +282,12 @@ describe("essay words", () => {
       { user = owner.id, at = new Date() } = {},
     ): Promise<ReturnType<typeof savedParagraph>> {
       return savedParagraph(
-        await saveParagraph(user, address, { text: prose(words) }, at),
+        await saveParagraph(
+          user,
+          address,
+          { place: { kind: "end" }, text: prose(words) },
+          at,
+        ),
       );
     }
     async function rewrite(

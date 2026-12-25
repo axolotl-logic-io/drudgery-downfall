@@ -122,7 +122,7 @@ describe("word damage in the Badlands", () => {
     const first = await saveParagraph(
       owner.id,
       address,
-      { text: "draft ".repeat(initialWords).trim() },
+      { place: { kind: "end" }, text: "draft ".repeat(initialWords).trim() },
       new Date(midnight.getTime() + firstSaveHour * MS_PER_HOUR),
     );
     requireTestCondition(

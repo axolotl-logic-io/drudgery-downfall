@@ -23,14 +23,19 @@ const DESTINATION = z.object({
 });
 type Destination = z.infer<typeof DESTINATION>;
 
+// Where a new node goes: at the end of the essay, after a node and its branch,
+// or at the end of a section.
+const NODE_PLACE = z.discriminatedUnion("kind", [
+  z.object({ kind: z.literal("end") }),
+  z.object({ kind: z.literal(["after", "inside"]), id: NODE_ID }),
+]);
+type NodePlace = z.infer<typeof NODE_PLACE>;
+
 const OUTLINE_CHANGE = z.discriminatedUnion("kind", [
   z.object({
     kind: z.literal("add"),
     node: SECTION,
-    // A new section goes after a node, at the end of a section, or at the end
-    // of the essay when neither is given.
-    after: NODE_ID.optional(),
-    inside: NODE_ID.optional(),
+    place: NODE_PLACE,
   }),
   z.object({ kind: z.literal("rename"), id: NODE_ID, name: PASSAGE_WORD }),
   z.object({ kind: z.literal("move"), id: NODE_ID, to: DESTINATION }),
@@ -39,5 +44,12 @@ const OUTLINE_CHANGE = z.discriminatedUnion("kind", [
 ]);
 type OutlineChange = z.infer<typeof OUTLINE_CHANGE>;
 
-export type { Destination, NodeContent, NodeId, OutlineChange, OutlineNode };
-export { CONTENT, NODE_ID, OUTLINE_CHANGE, PARAGRAPH_TEXT };
+export type {
+  Destination,
+  NodeContent,
+  NodeId,
+  NodePlace,
+  OutlineChange,
+  OutlineNode,
+};
+export { CONTENT, NODE_ID, NODE_PLACE, OUTLINE_CHANGE, PARAGRAPH_TEXT };

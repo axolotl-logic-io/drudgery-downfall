@@ -65,7 +65,7 @@ describe("a save and a move of its paragraph", () => {
       savedParagraph(
         await saveParagraph(owner.id, address, {
           text: "Ledgers.",
-          inside: records,
+          place: { kind: "inside", id: records },
         }),
       );
       const writes = inOrder(
@@ -103,7 +103,7 @@ describe("a save and a removal of its section", () => {
     const inside = savedParagraph(
       await saveParagraph(owner.id, address, {
         text: "Water rose.",
-        inside: records,
+        place: { kind: "inside", id: records },
       }),
     );
 
@@ -117,13 +117,13 @@ describe("a save and a removal of its section", () => {
           text: "Water rose a whole foot.",
         }),
       () =>
-        saveParagraph(member.id, address, { text: "Later.", inside: records }),
+        saveParagraph(member.id, address, {
+          text: "Later.",
+          place: { kind: "inside", id: records },
+        }),
     );
 
-    expect(saves).toStrictEqual([
-      { kind: "unavailable" },
-      { kind: "unavailable" },
-    ]);
+    expect(saves).toStrictEqual([{ kind: "missing" }, { kind: "missing" }]);
     await expect(outline(owner.id, address)).resolves.toStrictEqual([
       [first.text, null],
     ]);
@@ -144,7 +144,7 @@ describe("a save and a removal of its section", () => {
     const inside = savedParagraph(
       await saveParagraph(owner.id, address, {
         text: "Water rose.",
-        inside: records,
+        place: { kind: "inside", id: records },
       }),
     );
     const text = "Water rose a whole foot.";
@@ -181,7 +181,12 @@ describe("changes that insert at the same place", () => {
   test("all go between it and the next node, and no two nodes share a position", async () => {
     const { owner, member, address, first } = await sharedEssay("One.");
     const { id, version, text } = first;
-    savedParagraph(await saveParagraph(owner.id, address, { text: "Two." }));
+    savedParagraph(
+      await saveParagraph(owner.id, address, {
+        place: { kind: "end" },
+        text: "Two.",
+      }),
+    );
 
     await expect(
       writeInTurn(
@@ -189,16 +194,20 @@ describe("changes that insert at the same place", () => {
         () =>
           changeOutline(owner.id, address, {
             kind: "add",
-            after: id,
+            place: { kind: "after", id },
             node: { kind: "section", name: "Floods" },
           }),
         () =>
           changeOutline(member.id, address, {
             kind: "add",
-            after: id,
+            place: { kind: "after", id },
             node: { kind: "section", name: "Droughts" },
           }),
-        () => saveParagraph(member.id, address, { text: "New.", after: id }),
+        () =>
+          saveParagraph(member.id, address, {
+            text: "New.",
+            place: { kind: "after", id },
+          }),
         () =>
           saveParagraph(owner.id, address, {
             id,

@@ -66,8 +66,20 @@ describe("two saves of one essay", () => {
     await expect(
       writeInTurn(
         address,
-        () => saveParagraph(owner.id, address, { text: texts[0] ?? "" }, at),
-        () => saveParagraph(member.id, address, { text: texts[1] ?? "" }, at),
+        () =>
+          saveParagraph(
+            owner.id,
+            address,
+            { place: { kind: "end" }, text: texts[0] ?? "" },
+            at,
+          ),
+        () =>
+          saveParagraph(
+            member.id,
+            address,
+            { place: { kind: "end" }, text: texts[1] ?? "" },
+            at,
+          ),
       ),
     ).resolves.toMatchObject([{ kind: "saved" }, { kind: "saved" }]);
 
@@ -115,12 +127,16 @@ describe("a write that waits while its writer leaves the grimoire", () => {
     {
       change: "a paragraph",
       write: (user: User, address: EssayAddress) =>
-        saveParagraph(user.id, address, { text: "Too late." }),
+        saveParagraph(user.id, address, {
+          place: { kind: "end" },
+          text: "Too late.",
+        }),
     },
     {
       change: "an outline change",
       write: (user: User, address: EssayAddress) =>
         changeOutline(user.id, address, {
+          place: { kind: "end" },
           kind: "add",
           node: { kind: "section", name: "Too late" },
         }),
@@ -135,7 +151,7 @@ describe("a write that waits while its writer leaves the grimoire", () => {
         write(member, address),
       ),
     ).resolves.toStrictEqual([
-      { status: "fulfilled", value: { kind: "unavailable" } },
+      { status: "fulfilled", value: { kind: "missing" } },
     ]);
 
     const { nodes } = await readEssayOutline(owner.id, address);
@@ -157,7 +173,9 @@ async function citingEssay(): Promise<{
     items: [{ bib: bookBib("Austen, Jane", "Emma"), citation: "(Austen)" }],
   });
   const address = await testEssay(owner.id, grimoireId, "Novels");
-  const editor = await readParagraphEditor(owner.id, address, {});
+  const editor = await readParagraphEditor(owner.id, address, {
+    place: { kind: "end" },
+  });
   const reference = editor?.collections[0]?.references[0];
   requireTestCondition(
     reference !== undefined,
@@ -168,6 +186,7 @@ async function citingEssay(): Promise<{
     address,
     save: () =>
       saveParagraph(owner.id, address, {
+        place: { kind: "end" },
         text: `Emma walks. ${citationMarker(id)}`,
         citations: [{ id, referenceId: reference.id, ownText: null }],
       }),

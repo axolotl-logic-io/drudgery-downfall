@@ -175,7 +175,7 @@ describe("a finished fight", () => {
       await saveParagraph(
         owner.id,
         address,
-        { text: "river ".repeat(words).trim() },
+        { place: { kind: "end" }, text: "river ".repeat(words).trim() },
         new Date(),
       ),
     );

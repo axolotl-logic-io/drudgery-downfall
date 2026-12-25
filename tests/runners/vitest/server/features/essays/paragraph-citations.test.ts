@@ -3,7 +3,10 @@ import { describe, expect, test } from "vitest";
 import { savedParagraph } from "#tests/runners/vitest/server/shared/essay-test-kit.ts";
 import { sampleZoteroReferenceId } from "#tests/runners/vitest/shared/id-test-kit.ts";
 import { requireTestCondition } from "#tests/shared/condition-test-kit.ts";
-import { readParagraphEditor } from "#tests/shared/test-database/page-reads-test-kit.ts";
+import {
+  readEssayOutline,
+  readParagraphEditor,
+} from "#tests/shared/test-database/page-reads-test-kit.ts";
 import type { CitationReference } from "@/domain/features/essays/citation.ts";
 import type { NodeId } from "@/domain/features/essays/outline.ts";
 import { saveParagraph } from "@/server/features/essays/paragraph-writes.ts";
@@ -41,6 +44,7 @@ describe("a saved paragraph's citations", () => {
     ];
     const first = savedParagraph(
       await saveParagraph(owner.id, address, {
+        place: { kind: "end" },
         text: `Water rose. ${citationMarker(pickedAusten)} ${citationMarker(pickedMorrison)}`,
         citations: [
           { id: pickedAusten, referenceId: austen.id, ownText: null },
@@ -138,7 +142,10 @@ describe("a saved paragraph's citations", () => {
   test("a save that picks a reference the grimoire doesn't have changes nothing", async () => {
     const { owner, address } = await essayWithReferences();
     const { id, version } = savedParagraph(
-      await saveParagraph(owner.id, address, { text: "Water rose." }),
+      await saveParagraph(owner.id, address, {
+        place: { kind: "end" },
+        text: "Water rose.",
+      }),
     );
     const picked = crypto.randomUUID();
 
@@ -161,6 +168,22 @@ describe("a saved paragraph's citations", () => {
 
     expect(editor?.paragraphs).toMatchObject([
       { id, version, text: "Water rose.", citations: [] },
+    ]);
+  });
+
+  test("a save drops the markers that have no citation, and a paragraph that held nothing else", async () => {
+    const { owner, address } = await essayWithReferences();
+    const lost = citationMarker(crypto.randomUUID());
+    const result = await saveParagraph(owner.id, address, {
+      place: { kind: "end" },
+      text: `Water rose. ${lost}\n\n${lost}\n\nRoads flooded.`,
+    });
+    const { nodes } = await readEssayOutline(owner.id, address);
+
+    expect(savedParagraph(result).text).toBe("Water rose.");
+    expect(nodes).toMatchObject([
+      { content: "Water rose." },
+      { content: "Roads flooded." },
     ]);
   });
 });

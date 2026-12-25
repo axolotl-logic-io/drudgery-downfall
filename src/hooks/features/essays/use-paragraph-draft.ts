@@ -43,7 +43,7 @@ interface SaveIntent {
 // what paragraphGone says.
 const SAVE_PROBLEMS: Readonly<
   Record<
-    Exclude<ParagraphResult["kind"], "saved" | "conflict" | "unavailable">,
+    Exclude<ParagraphResult["kind"], "saved" | "conflict" | "missing">,
     string
   >
 > = {
@@ -81,20 +81,20 @@ interface ParagraphDraft {
   readonly citationEditor: ParagraphCitations;
 }
 
+type ExistingWrite = Extract<ParagraphWrite, { id: NodeId }>;
+
 // What to save, or nothing when the paragraph to change is gone. A new
 // paragraph has an id once its first save lands.
 function paragraphWrite(
   target: ParagraphTarget,
   id: NodeId | undefined,
   version: number | undefined,
-  prose: Pick<ParagraphWrite, "text" | "join" | "citations">,
+  { join, ...prose }: Pick<ExistingWrite, "text" | "join" | "citations">,
 ): ParagraphWrite | undefined {
   if (id !== undefined && version !== undefined) {
-    return { ...prose, id, version };
+    return { ...prose, id, version, join };
   }
-  return "id" in target
-    ? undefined
-    : { ...prose, after: target.after, inside: target.inside };
+  return "id" in target ? undefined : { ...prose, place: target.place };
 }
 
 function useParagraphDraft(
@@ -213,11 +213,11 @@ function useParagraphDraft(
         setConflict(result);
         return;
       }
-      if (result.kind === "refused") {
-        refuse(result.text);
+      if (result.kind === "problem") {
+        refuse(result.text ?? COPY.paragraphFailed);
         return;
       }
-      if (result.kind === "unavailable") {
+      if (result.kind === "missing") {
         refuse(paragraphGone(target));
         return;
       }

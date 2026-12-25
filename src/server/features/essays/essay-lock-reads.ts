@@ -1,15 +1,13 @@
-// The first statement of every change to an essay's outline or paragraphs.
-// It locks what the change depends on and reads the rest, so the change can
-// be worked out in memory and saved in one more statement
+// What every change to an essay's outline or paragraphs does first: one
+// statement locks what the change depends on, and the next reads the essay, so
+// the change can be worked out in memory and saved in one more statement
 // (essay-node-writes.ts).
 //
-// When another write makes this statement wait, only the locked rows are
-// sure to be current. It sees the rest, the outline included, as it was
-// before the wait. Every change to an outline raises its essay's version, so
-// when the locked version is the one from before the wait, the outline is
-// current too. Zotero syncs change references and citations without raising
-// it, so those rows are locked as well, with a share lock: a key share can
-// answer a changed row as it was before the wait.
+// The read comes later because only the locked rows are sure to be current
+// when another write makes a lock wait. A Zotero sync changes references and
+// citations without the essay's lock, so the read locks those rows as well,
+// with a share lock: a key share can answer a changed row as it was before the
+// wait.
 import {
   and,
   eq,
@@ -20,6 +18,7 @@ import {
   type SQL,
   sql,
 } from "drizzle-orm";
+import type { EssayAddress } from "@/domain/features/essays/essay-address.ts";
 import type { NodeId } from "@/domain/features/essays/outline.ts";
 import type { ZoteroReferenceId } from "@/domain/features/zotero/zotero.ts";
 import {
@@ -79,7 +78,7 @@ interface LockedEssay {
   readonly savedBy: string | null;
 }
 
-// What a citation copies from a reference in the statement's cited_passages.
+// What a citation copies from a reference in the read's cited_passages.
 const CITATION_SOURCE_FIELDS = {
   referenceId: zoteroReferences.id,
   referenceHref: zoteroReferences.href,
@@ -96,24 +95,24 @@ const CITATION_SOURCE_FIELDS = {
 
 const NO_ROWS: SQL<readonly never[]> = sql<readonly never[]>`'[]'::json`;
 
-// The locked essay's id. Each part that reads it runs after the essay's lock.
-const LOCKED_ID: SQL = sql`any(array(select id from essay))`;
+function nodesColumn({
+  essayId,
+}: EssayAddress): SQL<readonly Row<typeof STORED_NODE_FIELDS>[]> {
+  return readRowsSql(
+    STORED_NODE_FIELDS,
+    (columns) => sql`
+      select ${columns}
+      from ${outlineNodes}
+      where ${eq(outlineNodes.essayId, essayId)}
+      order by ${outlineNodes.position}
+    `,
+  );
+}
 
-const NODES: SQL<readonly Row<typeof STORED_NODE_FIELDS>[]> = readRowsSql(
-  STORED_NODE_FIELDS,
-  (columns) => sql`
-    select ${columns}
-    from ${outlineNodes}
-    where ${outlineNodes.essayId} = ${LOCKED_ID}
-    order by ${outlineNodes.position}
-  `,
-);
-
-function citationsColumn({
-  paragraph,
-  citations,
-  join,
-}: ParagraphReads): SQL<readonly StoredCitation[]> {
+function citationsColumn(
+  { essayId }: EssayAddress,
+  { paragraph, citations, join }: ParagraphReads,
+): SQL<readonly StoredCitation[]> {
   const wanted: SQL[] = [];
   if (join) {
     wanted.push(sql`true`);
@@ -134,7 +133,7 @@ function citationsColumn({
       select ${columns}
       from ${essayCitations}
       join ${outlineNodes} on ${outlineNodes.id} = ${essayCitations.nodeId}
-      where ${outlineNodes.essayId} = ${LOCKED_ID} and ${or(...wanted)}
+      where ${and(eq(outlineNodes.essayId, essayId), or(...wanted))}
       order by ${essayCitations.id}
       for share of ${sql.identifier("essay_citations")}
     `,
@@ -144,15 +143,18 @@ function citationsColumn({
 // The passages of the picked references. A move or a sync holds its passage
 // while it changes many references, so each passage is locked before the
 // references and neither waits for the other's.
-function citedPassages({ references }: ParagraphReads): SQL {
+function citedPassages(
+  { grimoireId }: EssayAddress,
+  { references }: ParagraphReads,
+): SQL {
   if (references.length === 0) {
     return sql``;
   }
-  return sql`,
-    cited_passages as (
+  return sql`
+    with cited_passages as (
       select ${zoteroPassages.passageId}, ${zoteroPassages.zoteroUserId}
       from ${zoteroPassages}
-      where ${zoteroPassages.grimoireId} = any(array(select grimoire_id from essay))
+      where ${eq(zoteroPassages.grimoireId, grimoireId)}
         and ${zoteroPassages.passageId} in (
           select ${zoteroReferences.passageId} from ${zoteroReferences}
           where ${inArray(zoteroReferences.id, [...references])}
@@ -164,9 +166,10 @@ function citedPassages({ references }: ParagraphReads): SQL {
 
 // The lock keeps each picked reference until the save cites it. A reference
 // that a sync, or its passage's removal, took away during the wait is left out.
-function referencesColumn({
-  references,
-}: ParagraphReads): SQL<readonly Row<typeof CITATION_SOURCE_FIELDS>[]> {
+function referencesColumn(
+  { grimoireId }: EssayAddress,
+  { references }: ParagraphReads,
+): SQL<readonly Row<typeof CITATION_SOURCE_FIELDS>[]> {
   if (references.length === 0) {
     return NO_ROWS;
   }
@@ -177,7 +180,7 @@ function referencesColumn({
       from ${zoteroReferences}
       join cited_passages on cited_passages.passage_id = ${zoteroReferences.passageId}
       where ${zoteroReferences.passageId} = any(array(select passage_id from cited_passages))
-        and ${zoteroReferences.grimoireId} = any(array(select grimoire_id from essay))
+        and ${eq(zoteroReferences.grimoireId, grimoireId)}
         and ${inArray(zoteroReferences.id, [...references])}
         and ${zoteroReferences.defaultCitationText} is not null
       order by ${zoteroReferences.id}
@@ -186,15 +189,17 @@ function referencesColumn({
   );
 }
 
-function authorColumn({ paragraph }: ParagraphReads): SQL<string | null> {
+function authorColumn(
+  { essayId }: EssayAddress,
+  { paragraph }: ParagraphReads,
+): SQL<string | null> {
   if (paragraph === undefined) {
     return sql<null>`null`;
   }
   return sql<string | null>`(
     select ${users.name}
     from ${outlineNodes} join ${users} on ${users.id} = ${outlineNodes.savedBy}
-    where ${outlineNodes.id} = ${paragraph}
-      and ${outlineNodes.essayId} = ${LOCKED_ID}
+    where ${and(eq(outlineNodes.id, paragraph), eq(outlineNodes.essayId, essayId))}
   )`;
 }
 
@@ -205,38 +210,25 @@ const OUTLINE_ONLY: ParagraphReads = {
   join: false,
 };
 
-// Locks the grimoire, the essay and the user's membership, in that order, and
-// then the citations and references. A Writing event references its grimoire,
-// so the grimoire is locked before its essay and a concurrent grimoire deletion
-// can cascade without a lock cycle. The membership comes after the essay, so a
-// member can be removed while their save waits, and the save then finds no one
-// to save for. undefined when the essay is gone or not open to user.
-async function lockOnce(
-  { tx, user, address }: EssayWrite,
-  reads: ParagraphReads,
-): Promise<
-  { readonly essay: LockedEssay; readonly isCurrent: boolean } | undefined
-> {
-  const fields = {
-    version: sql<number>`essay.version`,
-    // The version from before any wait.
-    seenVersion: sql<number>`(select seen.version from ${passages} seen where seen.id = essay.id)`,
-    nodes: NODES,
-    citations: citationsColumn(reads),
-    references: referencesColumn(reads),
-    savedBy: authorColumn(reads),
-  } as const;
-  const [row] = await readStatement(
-    tx,
-    fields,
-    (columns) => sql`
+// Locks the grimoire, the essay and the user's membership, in that order. A
+// Writing event references its grimoire, so the grimoire is locked before its
+// essay and a concurrent grimoire deletion can cascade without a lock cycle.
+// The membership comes after the essay, so a member can be removed while their
+// save waits, and the save then finds no one to save for. "missing" when the
+// essay is gone or not open to user.
+async function lockRows({
+  tx,
+  user,
+  address,
+}: EssayWrite): Promise<"locked" | "missing"> {
+  const { rows } = await tx.execute(sql`
     with grimoire as (
       select ${grimoires.id}, ${grimoires.userId} from ${grimoires}
       where ${and(eq(grimoires.id, address.grimoireId), grimoireOpenTo(user))}
       for key share
     ),
     essay as (
-      select ${passages.id}, ${passages.grimoireId}, ${passages.version}
+      select ${passages.id}, ${passages.grimoireId}
       from ${passages}
       where ${and(essayScope(user, address), exists(sql`(select from grimoire)`))}
       for update
@@ -246,26 +238,13 @@ async function lockOnce(
       where ${grimoireMembers.grimoireId} = any(array(select grimoire_id from essay))
         and ${eq(grimoireMembers.userId, user)}
       for key share
-    )${citedPassages(reads)}
-    select ${columns}
+    )
+    select essay.id
     from essay
     where exists (select from grimoire where user_id = ${user})
       or exists (select from member)
-  `,
-  );
-  if (row === undefined) {
-    return undefined;
-  }
-  const { nodes, citations, references, savedBy } = row;
-  return {
-    isCurrent: row.version === row.seenVersion,
-    essay: {
-      rows: nodes.map((node) => outlineNode(node)),
-      citations: new Map(citations.map((each) => [each.id, each])),
-      references: new Map(references.map((each) => [each.referenceId, each])),
-      savedBy,
-    },
-  };
+  `);
+  return rows.length > 0 ? "locked" : "missing";
 }
 
 // Locks the essay and reads what a change to it needs. undefined when the
@@ -274,16 +253,31 @@ async function lockEssay(
   write: EssayWrite,
   reads: ParagraphReads = OUTLINE_ONLY,
 ): Promise<LockedEssay | undefined> {
-  let locked = await lockOnce(write, reads);
-  if (locked?.isCurrent === false) {
-    // Another change to the outline was saved during the wait. The essay is
-    // locked now, so a second read finds all of it.
-    locked = await lockOnce(write, reads);
-    if (locked?.isCurrent === false) {
-      throw new Error("The essay changed while it was locked");
-    }
+  if ((await lockRows(write)) === "missing") {
+    return undefined;
   }
-  return locked?.essay;
+  const { tx, address } = write;
+  const fields = {
+    nodes: nodesColumn(address),
+    citations: citationsColumn(address, reads),
+    references: referencesColumn(address, reads),
+    savedBy: authorColumn(address, reads),
+  } as const;
+  const [row] = await readStatement(
+    tx,
+    fields,
+    (columns) => sql`${citedPassages(address, reads)} select ${columns}`,
+  );
+  if (row === undefined) {
+    return undefined;
+  }
+  const { nodes, citations, references, savedBy } = row;
+  return {
+    rows: nodes.map((node) => outlineNode(node)),
+    citations: new Map(citations.map((each) => [each.id, each])),
+    references: new Map(references.map((each) => [each.referenceId, each])),
+    savedBy,
+  };
 }
 
 export type { CitationSource, LockedEssay, ParagraphReads };

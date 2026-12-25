@@ -64,7 +64,10 @@ async function openGrimoire(): Promise<OpenGrimoire> {
   const { tasks } = await startingPassages(her.id, grimoireId);
   const address = await testEssay(her.id, grimoireId, "Rivers");
   const paragraph = savedParagraph(
-    await saveParagraph(her.id, address, { text: "Water rose." }),
+    await saveParagraph(her.id, address, {
+      place: { kind: "end" },
+      text: "Water rose.",
+    }),
   );
   return {
     user: her,
