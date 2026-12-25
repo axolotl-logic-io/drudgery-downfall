@@ -12,7 +12,7 @@ import { requireTestCondition } from "./condition-test-kit.ts";
 async function createGrimoire(
   owner: UserId,
   name: GrimoireName,
-  options: { readonly startingContext?: string } = {},
+  options: { readonly motivation?: string } = {},
 ): Promise<Grimoire> {
   const grimoireId = await startGrimoire(owner, name, {
     ...options,

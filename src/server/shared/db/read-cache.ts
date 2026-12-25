@@ -24,6 +24,11 @@
 // Reads and writes build them through grimoire-read-cache.ts and the
 // functions here; nothing else names a tag.
 //
+// A write that saves nothing expires its user's account tag, because their page
+// can be out of date: expireAfterWrite does so. A write from a form or field
+// that must stay open, such as a rename, expires only what it saves, and says
+// so where it does.
+//
 // The browser's router can keep a prefetched page for READ_STALE_SECONDS. A
 // Server Action that expires a tag clears the acting browser's router cache at
 // once. Another member's browser can show a page it prefetched before the
@@ -159,5 +164,29 @@ function expireOwnRead(user: UserId, read: OwnRead): void {
   revalidateTag(ownReadTag(user, read), { expire: 0 });
 }
 
-export type { OwnRead };
-export { expireOwnRead, expireReads, keepOwnRead, keepRead, tagUserRead };
+// Expires what user's write changed if it saved, one of their own reads or the
+// reads of accounts and grimoires. Otherwise expires their account's reads, to
+// show what is there now.
+function expireAfterWrite(
+  user: UserId,
+  isSaved: boolean,
+  changed: OwnRead | Changed,
+): void {
+  if (!isSaved) {
+    expireReads({ accounts: [user] });
+  } else if (typeof changed === "string") {
+    expireOwnRead(user, changed);
+  } else {
+    expireReads(changed);
+  }
+}
+
+export type { Changed, OwnRead };
+export {
+  expireAfterWrite,
+  expireOwnRead,
+  expireReads,
+  keepOwnRead,
+  keepRead,
+  tagUserRead,
+};

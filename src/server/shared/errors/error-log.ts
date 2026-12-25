@@ -38,10 +38,10 @@ function describeError(
 }
 
 // Logs `error` as `[<label>] <kind> in <operation>` followed by its details as
-// JSON, without prompts, query parameters or secrets. Email and Zotero
-// callers pass errors that hold no address, link, API key or token (EmailError,
-// AppError, src/server/features/zotero/api/zotero-request.ts). A user is never
-// told of an unsent email, so its line is the only sign of it.
+// JSON, without query parameters or secrets. Email and Zotero callers pass
+// errors that hold no address, link, API key or token (EmailError, AppError,
+// src/server/features/zotero/api/zotero-request.ts). A user is never told of an
+// unsent email, so its line is the only sign of it.
 function logFailure(
   label: "app-error" | "email-error" | "zotero-error",
   kind: string,

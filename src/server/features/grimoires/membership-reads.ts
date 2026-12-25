@@ -13,6 +13,7 @@ import type {
 import type { UserId } from "@/domain/shared/ids.ts";
 import { displayName } from "@/server/features/accounts/display-name.ts";
 import { TOKEN_FORMAT } from "@/server/features/accounts/emailed-link.ts";
+import { inviters } from "@/server/features/grimoires/pending-invitation-reads.ts";
 import { hexSha256 } from "@/server/shared/crypto.ts";
 import { getDb } from "@/server/shared/db/client.ts";
 import {
@@ -31,9 +32,6 @@ import {
 import { grimoires } from "@/server/shared/db/tables/grimoires.ts";
 import { users } from "@/server/shared/db/tables/users.ts";
 import { withAppErrors } from "@/server/shared/errors/to-app-error.ts";
-
-// The inviter, joined beside the invitee when a query reads both.
-const inviters = alias(users, "inviters");
 
 const people = alias(users, "people");
 

@@ -1,8 +1,6 @@
 // Grimoires, stored in Postgres. A grimoire is open to its owner and its
 // accepted members (src/server/shared/db/owner-scope.ts): every function takes
-// the acting user first and changes only grimoires open to them. An id from
-// outside the code, such as a route parameter, is looked up as a string;
-// anything malformed, unknown or another user's is not found.
+// the acting user first and changes only grimoires open to them.
 
 import { and, eq } from "drizzle-orm";
 import type { GrimoireName } from "@/domain/features/grimoires/grimoire-name.ts";
@@ -17,7 +15,10 @@ import { hexSha256 } from "@/server/shared/crypto.ts";
 import { getDb, type Transaction } from "@/server/shared/db/client.ts";
 import { lockGrimoires } from "@/server/shared/db/grimoire-write-lock.ts";
 import { grimoireOpenTo } from "@/server/shared/db/owner-scope.ts";
-import { expireReads } from "@/server/shared/db/read-cache.ts";
+import {
+  expireAfterWrite,
+  expireReads,
+} from "@/server/shared/db/read-cache.ts";
 import { grimoires } from "@/server/shared/db/tables/grimoires.ts";
 import { writeTransaction } from "@/server/shared/db/write-transaction.ts";
 import { withAppErrors } from "@/server/shared/errors/to-app-error.ts";
@@ -46,14 +47,14 @@ async function startGrimoire(
   name: GrimoireName,
   {
     submissionId,
-    startingContext,
-  }: { readonly submissionId: string; readonly startingContext?: string },
+    motivation,
+  }: { readonly submissionId: string; readonly motivation?: string },
 ): Promise<GrimoireId> {
   const id = submittedGrimoireId(owner, submissionId);
   await withAppErrors("startGrimoire", () =>
     getDb()
       .insert(grimoires)
-      .values({ id, startingContext, userId: owner, name })
+      .values({ id, motivation, userId: owner, name })
       .onConflictDoNothing({ target: grimoires.id }),
   );
   // Also for a repeated submission: the first can save the grimoire and then
@@ -123,12 +124,10 @@ async function changeGrimoireStatus(
       return await updateLockedGrimoire(tx, user, id, { status });
     },
   );
-  if (outcome === "saved") {
-    expireReads({ accounts: [user], grimoires: [id] });
-  } else {
-    // The grimoire is no longer open to the user, so their page is out of date.
-    expireReads({ accounts: [user] });
-  }
+  expireAfterWrite(user, outcome === "saved", {
+    accounts: [user],
+    grimoires: [id],
+  });
   return outcome;
 }
 

@@ -17,7 +17,7 @@ import {
   grimoireInvitationOpenTo,
   grimoireMemberOpenTo,
 } from "@/server/shared/db/owner-scope.ts";
-import { expireReads } from "@/server/shared/db/read-cache.ts";
+import { expireAfterWrite } from "@/server/shared/db/read-cache.ts";
 import {
   grimoireInvitations,
   grimoireMembers,
@@ -73,13 +73,10 @@ async function removeFromGrimoire(
       return rows[0]?.removed ?? "missing";
     },
   );
-  if (outcome === "missing") {
-    // The person or the grimoire has already gone, so the user's page is out of
-    // date.
-    expireReads({ accounts: [user] });
-  } else {
-    expireReads({ accounts: [person], grimoires: [grimoireId] });
-  }
+  expireAfterWrite(user, outcome !== "missing", {
+    accounts: [person],
+    grimoires: [grimoireId],
+  });
   return outcome;
 }
 

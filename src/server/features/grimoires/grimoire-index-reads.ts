@@ -17,10 +17,7 @@ import {
   type Folio,
   toFolio,
 } from "@/server/features/grimoires/folio-reads.ts";
-import {
-  lastActive,
-  OUTER_GRIMOIRE,
-} from "@/server/features/grimoires/grimoire-activity.ts";
+import { lastActive } from "@/server/features/grimoires/grimoire-activity.ts";
 import {
   GRIMOIRE_FIELDS,
   toGrimoire,
@@ -99,7 +96,7 @@ function countOpenTasks(user: UserId): SQL<number> {
     .innerJoin(passages, eq(passages.id, tasks.passageId))
     .where(
       and(
-        sql`${tasks.grimoireId} = ${OUTER_GRIMOIRE}`,
+        eq(tasks.grimoireId, grimoires.id),
         taskOpenTo(user),
         passageOpenTo(user),
         eq(passages.type, "task"),
@@ -113,9 +110,7 @@ function countPassages(user: UserId): SQL<number> {
   const count = getDb()
     .select({ count: sql`count(*)` })
     .from(passages)
-    .where(
-      and(sql`${passages.grimoireId} = ${OUTER_GRIMOIRE}`, passageOpenTo(user)),
-    );
+    .where(and(eq(passages.grimoireId, grimoires.id), passageOpenTo(user)));
   return sql`(${count})`.mapWith(Number);
 }
 
@@ -164,7 +159,6 @@ async function readIndexRows(user: UserId): Promise<IndexRow[]> {
     .with(pinned)
     .select({
       grimoire: {
-        grimoireId: grimoires.id,
         ...GRIMOIRE_FIELDS,
         ...SHARING_COLUMNS,
         lastActive: lastActive(user).as("last_active"),

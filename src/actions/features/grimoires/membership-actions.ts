@@ -92,7 +92,7 @@ async function inviteToGrimoireAction(request: unknown): Promise<ActionResult> {
         case "missing":
           return { kind: "problem", text: GRIMOIRE_COPY.unavailable };
         default:
-          return result satisfies never;
+          return result.kind satisfies never;
       }
     },
     (text) => ({ kind: "problem", text }),

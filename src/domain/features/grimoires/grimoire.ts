@@ -3,9 +3,8 @@ import type { GRIMOIRE_FIELDS } from "@/server/features/grimoires/grimoire-reads
 import type { Row } from "@/server/shared/db/read-rows.ts";
 
 // A grimoire as the server and its pages read it.
-interface Grimoire
-  extends Omit<Row<typeof GRIMOIRE_FIELDS>, "startingContext"> {
-  readonly startingContext?: string | undefined;
+interface Grimoire extends Omit<Row<typeof GRIMOIRE_FIELDS>, "motivation"> {
+  readonly motivation?: string | undefined;
   // How it is shared, as the user reading it sees it.
   readonly sharing: GrimoireSharing;
 }

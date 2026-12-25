@@ -12,7 +12,7 @@ import type { Transaction } from "@/server/shared/db/client.ts";
 import { databaseInstant } from "@/server/shared/db/database-clock.ts";
 import { dateInTimeZone } from "@/server/shared/db/grimoire-today.ts";
 import { grimoireOpenTo } from "@/server/shared/db/owner-scope.ts";
-import { expireOwnRead, expireReads } from "@/server/shared/db/read-cache.ts";
+import { expireAfterWrite } from "@/server/shared/db/read-cache.ts";
 import { grimoires } from "@/server/shared/db/tables/grimoires.ts";
 import { tasks } from "@/server/shared/db/tables/passages.ts";
 import { taskSnoozes } from "@/server/shared/db/tables/task-snoozes.ts";
@@ -92,12 +92,7 @@ async function changeSnoozes(
   const result = await writeTransaction("changeSnoozes", (tx) =>
     changeWithin(tx, user, change, now),
   );
-  if (result === "saved") {
-    expireOwnRead(user, "snoozes");
-  } else {
-    // The page is out of date, so its reads expire to show what is there now.
-    expireReads({ accounts: [user] });
-  }
+  expireAfterWrite(user, result === "saved", "snoozes");
   return result;
 }
 

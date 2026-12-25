@@ -6,6 +6,7 @@ import type {
   PinEdge,
 } from "@/domain/features/passages/passage-pin-layout.ts";
 import type { GrimoireId, UserId } from "@/domain/shared/ids.ts";
+import type { PinResult } from "@/domain/shared/pins.ts";
 import type { Transaction } from "@/server/shared/db/client.ts";
 import {
   lockedGrimoires,
@@ -13,30 +14,9 @@ import {
 } from "@/server/shared/db/grimoire-write-lock.ts";
 import { integersById } from "@/server/shared/db/integers-by-id.ts";
 import { passageOpenTo } from "@/server/shared/db/owner-scope.ts";
-import { expireReads } from "@/server/shared/db/read-cache.ts";
+import { writePins } from "@/server/shared/db/pin-write.ts";
 import { passages } from "@/server/shared/db/tables/passages.ts";
-import { writeTransaction } from "@/server/shared/db/write-transaction.ts";
 import { withPinChange } from "@/util/features/passages/passage-pin-layout.ts";
-
-type PinOutcome = "saved" | "unchanged" | "missing";
-
-// Runs a pin change in a transaction, and expires the grimoire's reads when it
-// changed the grimoire's passages. "missing" or "unchanged" can mean that the
-// page is out of date, so user's reads expire to show what is there now.
-async function changePins(
-  name: string,
-  user: UserId,
-  grimoireId: GrimoireId,
-  change: (tx: Transaction) => Promise<PinOutcome>,
-): Promise<PinOutcome> {
-  const outcome = await writeTransaction(name, change);
-  if (outcome === "saved") {
-    expireReads({ grimoires: [grimoireId] });
-  } else {
-    expireReads({ accounts: [user] });
-  }
-  return outcome;
-}
 
 // Pins the passage after the grimoire's other pinned passages, or unpins it.
 // Pinning a pinned passage or unpinning an unpinned one leaves it as it is.
@@ -46,8 +26,9 @@ function pinPassage(
   grimoireId: GrimoireId,
   passageId: PassageId,
   shouldPin: boolean,
-): Promise<PinOutcome> {
-  return changePins("pinPassage", user, grimoireId, async (tx) => {
+): Promise<PinResult> {
+  const changed = { grimoires: [grimoireId] };
+  return writePins("pinPassage", user, changed, async (tx) => {
     if ((await lockGrimoires(tx, user, [grimoireId])) === "missing") {
       return "missing";
     }
@@ -143,8 +124,9 @@ function placePinnedPassage(
     readonly target?: PassageId | undefined;
     readonly edge?: PinEdge | undefined;
   },
-): Promise<PinOutcome> {
-  return changePins("placePinnedPassage", user, grimoireId, async (tx) => {
+): Promise<PinResult> {
+  const changed = { grimoires: [grimoireId] };
+  return writePins("placePinnedPassage", user, changed, async (tx) => {
     const pins = await lockPins(tx, user, grimoireId);
     const ids = pins.map(({ id }) => id);
     if (

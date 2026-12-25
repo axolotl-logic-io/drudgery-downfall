@@ -17,11 +17,13 @@ import type { Row } from "@/server/shared/db/read-rows.ts";
 import { grimoires } from "@/server/shared/db/tables/grimoires.ts";
 import { withAppErrors } from "@/server/shared/errors/to-app-error.ts";
 
-// The fields a Grimoire needs of its grimoire.
+// The fields a Grimoire needs of its grimoire. The first must be a column that
+// is never null: Drizzle answers null for all of a left join's fields when the
+// first one is null.
 const GRIMOIRE_FIELDS = {
-  startingContext: grimoires.startingContext,
-  status: grimoires.status,
   id: grimoires.id,
+  motivation: grimoires.motivation,
+  status: grimoires.status,
   name: grimoires.name,
   createdAt: grimoires.createdAt,
 } as const;
@@ -34,7 +36,7 @@ function toGrimoire(
   return {
     id: row.id,
     name: row.name,
-    startingContext: row.startingContext ?? undefined,
+    motivation: row.motivation ?? undefined,
     createdAt: row.createdAt,
     status: row.status,
     sharing: sharingOf(viewer, row),

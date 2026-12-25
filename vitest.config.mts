@@ -115,11 +115,11 @@ type BrowserProjectName = Exclude<
 >;
 
 // The site's stylesheet and Next's client code, for every browser project.
-// The site's Markdown is styled by Tailwind utilities generated from
-// globals.css; Next builds them with @tailwindcss/turbopack. Next's client
-// code, such as next/link, reads process.env, which only Node defines. Vite
-// still replaces process.env.NODE_ENV. prebundledBrowserDeps fixes the
-// dependencies Vite pre-bundles, so none is optimized mid-run.
+// The site is styled by Tailwind utilities generated from globals.css; Next
+// builds them with @tailwindcss/turbopack. Next's client code, such as
+// next/link, reads process.env, which only Node defines. Vite still replaces
+// process.env.NODE_ENV. prebundledBrowserDeps fixes the dependencies Vite
+// pre-bundles, so none is optimized mid-run.
 const browserRun = crypto.randomUUID();
 const browserHeaders = testRequestHeaders(browserRun);
 const BROWSER_API = { port: 0, host: "127.0.0.1" };

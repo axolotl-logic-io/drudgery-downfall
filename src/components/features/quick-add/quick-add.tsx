@@ -60,8 +60,7 @@ type QuickAddReply =
 // panel's drawer and opens a modal dialog, whole, with a choice of those
 // grimoires and the text to add. Saving clears the text and keeps the grimoire
 // chosen, ready for the next one. Closing the dialog returns focus to the
-// panel's button, or to Quick Add in a docked panel. Saving makes no model
-// request.
+// panel's button, or to Quick Add in a docked panel.
 function QuickAdd({
   loadAction,
   saveAction,

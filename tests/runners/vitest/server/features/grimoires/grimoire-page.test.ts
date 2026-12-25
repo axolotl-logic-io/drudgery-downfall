@@ -218,20 +218,20 @@ describe("grimoire page", () => {
     );
   });
 
-  test("the grimoire's starting context appears on Overview", async () => {
+  test("the grimoire's motivation appears on Overview", async () => {
     const { her } = await twoUsers();
-    const startingContext = "Learn more about foxes";
+    const motivation = "Learn more about foxes";
     const grimoire = await createGrimoire(
       her.id,
       GRIMOIRE_NAME.parse("Own fox"),
       {
-        startingContext,
+        motivation,
       },
     );
 
     const html = await pageHtml(grimoire.id);
 
-    expect(html).toContain(startingContext);
+    expect(html).toContain(motivation);
   });
 });
 

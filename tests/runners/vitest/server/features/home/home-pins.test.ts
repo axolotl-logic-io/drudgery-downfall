@@ -74,6 +74,19 @@ describe("the pins on Home", () => {
     expect(pinRows(await readHomePins(her.id))).toStrictEqual([["vitals"]]);
   });
 
+  test("pinning a section that is already pinned refreshes the user's pins", async () => {
+    const { her } = await twoUsers();
+    const pin = { kind: "pin", id: "vitals", pinned: true } as const;
+    await expect(changeHomePins(her.id, pin)).resolves.toBe("saved");
+
+    await expect(
+      doesWriteExpireRead(
+        () => readHomePins(her.id),
+        () => changeHomePins(her.id, pin),
+      ),
+    ).resolves.toBe(true);
+  });
+
   test("a pin that this build can't read leaves the others", async () => {
     const { her } = await twoUsers();
     await getDb()

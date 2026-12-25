@@ -11,7 +11,7 @@ import {
 import {
   GRIMOIRE_NAME_MAX,
   GRIMOIRE_STATUSES,
-  STARTING_CONTEXT_MAX,
+  MOTIVATION_MAX,
 } from "#src/constants/features/grimoires/grimoires.ts";
 import type { GrimoireId, UserId } from "#src/domain/shared/ids.ts";
 import { isOneOf } from "#src/server/shared/db/one-of.ts";
@@ -19,10 +19,14 @@ import { users } from "./users.ts";
 
 // A grimoire belongs to its owner and is open to them and its accepted members
 // (grimoire_members, src/server/shared/db/owner-scope.ts).
+//
+// motivation, the Why of a new grimoire, is in the column starting_context, the
+// name it had first.
+//
 // The database checks name, starting_context and status. Its checks are a
 // little looser than the code's
 // (src/domain/features/grimoires/grimoire-name.ts and
-// grimoire-starting-context.ts), which count UTF-16 units and trim more than
+// grimoire-motivation.ts), which count UTF-16 units and trim more than
 // spaces. name refuses control characters as well as line breaks.
 const grimoires = pgTable(
   "grimoires",
@@ -33,7 +37,7 @@ const grimoires = pgTable(
       .notNull()
       .references(() => users.id, { onDelete: "cascade" }),
     name: text("name").notNull(),
-    startingContext: text("starting_context"),
+    motivation: text("starting_context"),
     status: text("status", { enum: GRIMOIRE_STATUSES })
       .notNull()
       .default("active"),
@@ -50,7 +54,7 @@ const grimoires = pgTable(
     ),
     check(
       "grimoires_starting_context_valid",
-      sql`${table.startingContext} is null or char_length(${table.startingContext}) <= ${STARTING_CONTEXT_MAX}`.inlineParams(),
+      sql`${table.motivation} is null or char_length(${table.motivation}) <= ${MOTIVATION_MAX}`.inlineParams(),
     ),
     check("grimoires_status_valid", isOneOf(table.status, GRIMOIRE_STATUSES)),
   ],

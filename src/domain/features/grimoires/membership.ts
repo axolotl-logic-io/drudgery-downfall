@@ -30,10 +30,9 @@ type AnswerInvitation = (request: {
 }) => Promise<ActionResult>;
 
 // A person as others in a grimoire see them: their name, or their email address
-// when they have given no name, as message authors are shown for display. A
-// pending invitee is shown only by the address they were invited at, so
-// inviting reveals nothing of an existing account, not even whether there is
-// one.
+// when they have given no name. A pending invitee is shown only by the address
+// they were invited at, so inviting reveals nothing of an existing account, not
+// even whether there is one.
 interface GrimoirePerson {
   readonly id: UserId;
   readonly displayName: string;

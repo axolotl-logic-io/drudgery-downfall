@@ -66,7 +66,7 @@ describe("starting a grimoire", () => {
     await expect(readPassages(user.id, started.id)).resolves.toStrictEqual([]);
   });
 
-  test("keeps the optional Why, trimmed, as its starting context", async () => {
+  test("keeps the optional Why, trimmed, as its motivation", async () => {
     const user = await signedInUser();
 
     const started = await startedGrimoire(
@@ -74,15 +74,15 @@ describe("starting a grimoire", () => {
       startRequest("Knit", { motivation: "  Make time for myself.  " }),
     );
 
-    expect(started.startingContext).toBe("Make time for myself.");
+    expect(started.motivation).toBe("Make time for myself.");
   });
 
-  test("without a Why, its starting context is empty", async () => {
+  test("without a Why, its motivation is empty", async () => {
     const user = await signedInUser();
 
     const started = await startedGrimoire(user, startRequest("Knit"));
 
-    expect(started.startingContext).toBe("");
+    expect(started.motivation).toBe("");
   });
 
   test("the Why can fill the 2000-character field", async () => {
@@ -94,7 +94,7 @@ describe("starting a grimoire", () => {
       startRequest("Knit", { motivation }),
     );
 
-    expect(started.startingContext).toBe(motivation);
+    expect(started.motivation).toBe(motivation);
   });
 
   test("each start is a grimoire of its own", async () => {

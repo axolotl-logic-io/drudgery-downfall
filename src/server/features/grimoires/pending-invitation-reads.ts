@@ -10,6 +10,7 @@ import { grimoireInvitations } from "@/server/shared/db/tables/grimoire-members.
 import { grimoires } from "@/server/shared/db/tables/grimoires.ts";
 import { users } from "@/server/shared/db/tables/users.ts";
 
+// The account that sent an invitation, joined beside its invitee's.
 const inviters = alias(users, "inviters");
 
 // The fields of an invitation that pages show, beside who sent it.
@@ -55,4 +56,4 @@ function toPendingGrimoires(
 }
 
 export type { PendingRows };
-export { PENDING_FIELDS, pendingColumn, toPendingGrimoires };
+export { inviters, PENDING_FIELDS, pendingColumn, toPendingGrimoires };

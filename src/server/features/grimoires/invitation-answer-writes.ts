@@ -18,7 +18,10 @@ import { hexSha256 } from "@/server/shared/crypto.ts";
 import { lockAccountForWrite } from "@/server/shared/db/account-write-lock.ts";
 import type { Transaction } from "@/server/shared/db/client.ts";
 import { grimoireInvitationTo } from "@/server/shared/db/owner-scope.ts";
-import { expireReads } from "@/server/shared/db/read-cache.ts";
+import {
+  expireAfterWrite,
+  expireReads,
+} from "@/server/shared/db/read-cache.ts";
 import type { Row } from "@/server/shared/db/read-rows.ts";
 import {
   grimoireInvitations,
@@ -67,6 +70,16 @@ async function lockInvitingGrimoire(
     .for("no key update");
 }
 
+// Makes the invitee of an invitation, which the statement's part "accepted"
+// deleted, a member. An owner never becomes one.
+const JOINED: SQL = sql`
+  insert into ${grimoireMembers} (grimoire_id, user_id)
+  select ${grimoires.id}, accepted.invitee_id
+  from accepted join ${grimoires} on ${grimoires.id} = accepted.grimoire_id
+  where ${grimoires.userId} <> accepted.invitee_id
+  on conflict do nothing
+`;
+
 // Answers the user's pending invitation to the grimoire: accepting makes them a
 // member, declining deletes it. Either way their other invitations stay
 // pending. "missing" when there was none to answer.
@@ -86,40 +99,30 @@ async function answerInvitation(
       if (fighters === "missing") {
         return "missing";
       }
-      if (answer === "accept") {
-        await lockInvitingGrimoire(tx, invitation);
-        await saveEndedFights(tx, fighters);
-      }
-      const { rows } = await tx.execute(sql`
-        with answered as (
-          delete from ${grimoireInvitations} where ${invitation}
-          returning grimoire_id
-        ),
-        joined as (
-          insert into ${grimoireMembers} (grimoire_id, user_id)
-          select ${grimoires.id}, ${user}::uuid
-          from answered join ${grimoires} on ${grimoires.id} = answered.grimoire_id
-          where ${answer === "accept"} and ${grimoires.userId} <> ${user}
-          on conflict do nothing
-        )
-        select from answered
-      `);
-      if (rows.length === 0) {
-        return "missing";
-      }
       if (answer === "decline") {
-        return "declined";
+        const declined = await tx
+          .delete(grimoireInvitations)
+          .where(invitation)
+          .returning({ id: grimoireInvitations.grimoireId });
+        return declined.length === 0 ? "missing" : "declined";
       }
-      return "accepted";
+      await lockInvitingGrimoire(tx, invitation);
+      await saveEndedFights(tx, fighters);
+      const { rows } = await tx.execute(sql`
+        with accepted as (
+          delete from ${grimoireInvitations} where ${invitation}
+          returning grimoire_id, invitee_id
+        ),
+        joined as (${JOINED})
+        select from accepted
+      `);
+      return rows.length === 0 ? "missing" : "accepted";
     },
   );
-  if (outcome === "missing") {
-    // The invitation was withdrawn or answered elsewhere, so the user's page is
-    // out of date.
-    expireReads({ accounts: [user] });
-  } else {
-    expireReads({ accounts: [user], grimoires: [grimoireId] });
-  }
+  expireAfterWrite(user, outcome !== "missing", {
+    accounts: [user],
+    grimoires: [grimoireId],
+  });
   return outcome;
 }
 
@@ -158,13 +161,7 @@ async function acceptIn(
         where ${grimoireInvitations.id} = link.id
         returning ${grimoireInvitations.grimoireId}, ${grimoireInvitations.inviteeId}
       `),
-      tx.$with("joined", {}).as(sql`
-        insert into ${grimoireMembers} (grimoire_id, user_id)
-        select ${grimoires.id}, accepted.invitee_id
-        from accepted join ${grimoires} on ${grimoires.id} = accepted.grimoire_id
-        where ${grimoires.userId} <> accepted.invitee_id
-        on conflict do nothing
-      `),
+      tx.$with("joined", {}).as(JOINED),
       signUpPart(tx, "account", details),
     )
     .select(ACCEPTED_FIELDS)

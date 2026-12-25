@@ -283,4 +283,20 @@ describe("personal grimoire pins", () => {
       ),
     ).resolves.toBe(true);
   });
+
+  test("pinning a grimoire that is already pinned refreshes the user's pins", async () => {
+    const { her, herData } = await twoUsers();
+    const grimoire = await herData.grimoire();
+    const pin = { kind: "pin", id: grimoire.id, pinned: true };
+    await expect(changeGrimoirePinAction(pin)).resolves.toStrictEqual({
+      kind: "saved",
+    });
+
+    await expect(
+      doesWriteExpireRead(
+        () => readGrimoirePins(her.id),
+        () => changeGrimoirePinAction(pin),
+      ),
+    ).resolves.toBe(true);
+  });
 });

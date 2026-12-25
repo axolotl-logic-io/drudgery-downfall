@@ -101,12 +101,11 @@ async function overviewOf(
 ): Promise<JSX.Element> {
   return (
     <PageWorkspace inset="padded">
-      {grimoire.startingContext !== undefined &&
-        grimoire.startingContext !== "" && (
-          <p className="max-w-prose wrap-anywhere whitespace-pre-line text-muted">
-            {grimoire.startingContext}
-          </p>
-        )}
+      {grimoire.motivation !== undefined && grimoire.motivation !== "" && (
+        <p className="max-w-prose wrap-anywhere whitespace-pre-line text-muted">
+          {grimoire.motivation}
+        </p>
+      )}
       <GrimoireOverview
         moveGrimoires={moveGrimoires}
         grimoireId={grimoire.id}

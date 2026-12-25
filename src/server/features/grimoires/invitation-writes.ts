@@ -45,12 +45,13 @@ import { logFailure } from "@/server/shared/errors/error-log.ts";
 // - unsent: the invitation is pending but its email failed; inviting again
 //   resends it.
 // - in-grimoire: the address is the owner's or a member's; nothing changed.
-// - limited: the inviter has sent too many invitations lately; nothing
-//   changed. Only invitations that go out count, not refused requests.
+// - limited: the inviter has sent too many invitations lately, so this
+//   one wasn't saved. Every invitation to an address outside the grimoire
+//   counts, also one over the limit or one whose email fails.
 // - missing: the grimoire isn't open to the inviter.
-type InviteResult =
-  | { readonly kind: "invited" | "unsent" | "in-grimoire" }
-  | { readonly kind: "limited" | "missing" };
+interface InviteResult {
+  readonly kind: "invited" | "unsent" | "in-grimoire" | "limited" | "missing";
+}
 
 type AccountRow = typeof users.$inferSelect;
 type GrimoireRow = typeof grimoires.$inferSelect;
@@ -172,8 +173,11 @@ function lockAndSaveInvitation(
       return "missing";
     }
     const saved = await saveInvitation(tx, invitation, sql`1`);
-    if (saved?.inviteeId !== null || !isAllowed(saved)) {
-      return saved ?? "missing";
+    if (saved === undefined) {
+      return "missing";
+    }
+    if (saved.inviteeId !== null || !isAllowed(saved)) {
+      return saved;
     }
     const retried = await saveInvitation(tx, invitation, sql`0`);
     if (retried?.inviteeId === null && isAllowed(retried)) {

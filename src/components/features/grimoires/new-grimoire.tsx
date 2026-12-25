@@ -28,7 +28,7 @@ import {
   focusStarted,
   isHandledByNext,
 } from "@/components/features/passages/arrival-note.ts";
-import { STARTING_CONTEXT_MAX } from "@/constants/features/grimoires/grimoires.ts";
+import { MOTIVATION_MAX } from "@/constants/features/grimoires/grimoires.ts";
 import {
   GRIMOIRES_COPY,
   NEW_GRIMOIRE_COPY,
@@ -143,7 +143,7 @@ function NewGrimoire(): JSX.Element {
           error={problem?.field === "motivation" ? problem.text : undefined}
           label={GRIMOIRES_COPY.motivationLabel}
           hint={GRIMOIRES_COPY.motivationHint}
-          maxLength={STARTING_CONTEXT_MAX}
+          maxLength={MOTIVATION_MAX}
           name="motivation"
           rows={3}
         />

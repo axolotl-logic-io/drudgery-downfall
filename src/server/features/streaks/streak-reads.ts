@@ -3,7 +3,7 @@
 // (src/server/features/home/home-reads.ts). The check-off that writes them is
 // in src/server/features/streaks/streak-writes.ts.
 
-import { and, eq, gte, isNotNull, type SQL, sql } from "drizzle-orm";
+import { and, eq, gte, type SQL, sql } from "drizzle-orm";
 import { HISTORY_DAYS } from "@/constants/features/streaks/streaks.ts";
 import type { StreakGrimoire } from "@/domain/features/streaks/streak-grimoire.ts";
 import type { TaskHistory } from "@/domain/features/streaks/streaks.ts";
@@ -14,6 +14,7 @@ import {
   dateInTimeZone,
 } from "@/server/shared/db/grimoire-today.ts";
 import {
+  activeTasks,
   CLOCK,
   inActiveGrimoire,
   OPEN_GRIMOIRES,
@@ -25,7 +26,7 @@ import {
   readRows,
 } from "@/server/shared/db/read-rows.ts";
 import { events } from "@/server/shared/db/tables/events.ts";
-import { passages, tasks } from "@/server/shared/db/tables/passages.ts";
+import { tasks } from "@/server/shared/db/tables/passages.ts";
 
 // A recurring task, done or not on its grimoire's date.
 const TRACKED_TASK_FIELDS = {
@@ -51,28 +52,7 @@ type RecurringRow = Row<typeof RECURRING_FIELDS>;
 // their tasks in passage order across their task passages.
 const RECURRING_COLUMN: SQL<readonly RecurringRow[]> = readRows(
   RECURRING_FIELDS,
-  (select) =>
-    select
-      .from(tasks)
-      .innerJoin(
-        OPEN_GRIMOIRES.table,
-        eq(tasks.grimoireId, OPEN_GRIMOIRES.columns.id),
-      )
-      .innerJoin(passages, eq(passages.id, tasks.passageId))
-      .where(
-        and(
-          inActiveGrimoire(tasks.grimoireId),
-          tasks.recurring,
-          isNotNull(tasks.taskNumber),
-        ),
-      )
-      .orderBy(
-        OPEN_GRIMOIRES.columns.createdAt,
-        OPEN_GRIMOIRES.columns.id,
-        passages.position,
-        tasks.position,
-        tasks.id,
-      ),
+  (select) => activeTasks(select, tasks.recurring),
 );
 
 const GAINED_ON: SQL<string> = dateInTimeZone(
