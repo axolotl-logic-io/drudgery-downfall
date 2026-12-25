@@ -10,10 +10,7 @@ import {
   OutlineTotals,
 } from "@/components/features/essays/outline-controls.tsx";
 import { OutlineDialog } from "@/components/features/essays/outline-dialog.tsx";
-import {
-  outlineView,
-  siblingMove,
-} from "@/components/features/essays/outline-view.ts";
+import { outlineView } from "@/components/features/essays/outline-view.ts";
 import { PassageEmpty } from "@/components/features/passages/passage-heading.tsx";
 import { ESSAY_COPY as COPY } from "@/copy/features/essays/essay.ts";
 import type { EssayAddress } from "@/domain/features/essays/essay-address.ts";
@@ -54,6 +51,7 @@ function EssayPage({
     outline,
     sectionRef,
   );
+  const { rows, words, paragraphs } = outlineView(nodes, folded);
 
   function move(id: NodeId, to: Destination): void {
     submit({ kind: "move", id, to });
@@ -73,12 +71,10 @@ function EssayPage({
   }
 
   function step(id: string, direction: "up" | "down"): void {
-    const node = nodes.find((each) => each.id === id);
-    if (node !== undefined) {
-      const destination = siblingMove(nodes, node, direction);
-      if (destination !== undefined) {
-        move(node.id, destination);
-      }
+    const row = rows.find(({ node }) => node.id === id);
+    const destination = row?.[direction];
+    if (row !== undefined && destination !== undefined) {
+      move(row.node.id, destination);
     }
   }
 
@@ -89,7 +85,6 @@ function EssayPage({
   if (!nodes.some(({ id }) => id === after)) {
     after = undefined;
   }
-  const { rows, words, paragraphs } = outlineView(nodes, folded);
   return (
     <PageWorkspace inset="padded" gap={4}>
       <div className="min-w-0">
@@ -121,8 +116,6 @@ function EssayPage({
               busy={busy}
               folded={folded.has(row.node.id)}
               marked={row.node.id === after}
-              up={siblingMove(nodes, row.node, "up")}
-              down={siblingMove(nodes, row.node, "down")}
               onToggle={toggle}
               onMove={move}
               onOpenDialog={open}

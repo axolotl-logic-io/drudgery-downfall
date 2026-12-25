@@ -100,6 +100,8 @@ function ZoteroReferences({
     | undefined
   >(undefined);
   const targetRef = useRef<HTMLButtonElement>(null);
+  // The last request that moved focus. Each one moves it only once.
+  const movedFocusRef = useRef<typeof requestedFocus>(undefined);
   const view = useMemo(() => {
     const { searched, inView } = referencesInView(
       references,
@@ -156,7 +158,8 @@ function ZoteroReferences({
       ? requestedFocus
       : undefined;
   useEffect(() => {
-    if (readyFocus !== undefined) {
+    if (readyFocus !== undefined && readyFocus !== movedFocusRef.current) {
+      movedFocusRef.current = readyFocus;
       targetRef.current?.focus({ preventScroll: readyFocus.change.buried });
     }
   }, [readyFocus]);

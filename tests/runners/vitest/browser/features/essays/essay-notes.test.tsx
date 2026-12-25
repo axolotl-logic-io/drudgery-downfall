@@ -160,6 +160,15 @@ describe("an essay's notes", () => {
     await save.click();
 
     await expect.element(page.getByText(COPY.saved)).toBeVisible();
+    await expect.element(noteButton("First", COPY.editNote)).toHaveFocus();
+  });
+
+  test("canceling an edit returns the focus to the note's Edit", async () => {
+    await render(notesView(["First", "Second"]));
+    await noteButton("Second", COPY.editNote).click();
+    await page.getByRole(...named("button", COPY.cancel)).click();
+
+    await expect.element(noteButton("Second", COPY.editNote)).toHaveFocus();
   });
 
   test("a refused edit keeps the focus on Save", async () => {

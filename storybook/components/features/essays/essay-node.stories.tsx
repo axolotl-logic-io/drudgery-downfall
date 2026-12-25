@@ -34,14 +34,18 @@ const meta = preview.meta({
     ),
   ],
   args: {
-    row: { node: SECTION_NODE, depth: 0, count: 2 },
+    row: {
+      node: SECTION_NODE,
+      depth: 0,
+      count: 2,
+      up: undefined,
+      down: { parentId: null },
+    },
     preview: undefined,
     address: ADDRESS,
     folded: false,
     marked: false,
     busy: false,
-    up: undefined,
-    down: { parentId: null },
     onToggle: fn(),
     onMove: fn(),
     onOpenDialog: fn(),
@@ -55,22 +59,37 @@ export const FoldedSection = meta.story({ args: { folded: true } });
 
 export const Subsection = meta.story({
   args: {
-    row: { node: SUBSECTION_NODE, depth: 1, count: 0 },
-    up: { parentId: SECTION_ID },
+    row: {
+      node: SUBSECTION_NODE,
+      depth: 1,
+      count: 0,
+      up: { parentId: SECTION_ID },
+      down: { parentId: null },
+    },
   },
 });
 
 export const Paragraph = meta.story({
   args: {
-    row: { node: NEXT_NODE, depth: 1, count: 11 },
-    up: { parentId: SECTION_ID },
-    down: undefined,
+    row: {
+      node: NEXT_NODE,
+      depth: 1,
+      count: 11,
+      up: { parentId: SECTION_ID },
+      down: undefined,
+    },
   },
 });
 
 export const MarkedParagraph = meta.story({
   args: {
-    row: { node: INTRO_NODE, depth: 0, count: 12 },
+    row: {
+      node: INTRO_NODE,
+      depth: 0,
+      count: 12,
+      up: undefined,
+      down: { parentId: null },
+    },
     marked: true,
   },
 });

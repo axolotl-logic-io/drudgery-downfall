@@ -1,7 +1,7 @@
 // A paragraph's draft in the editor, across saves and visits: Next.js keeps
 // the editor's page, with its state, while another page shows.
 
-import React, { type JSX } from "react";
+import React, { type JSX, startTransition } from "react";
 import { hydrateRoot } from "react-dom/client";
 import { renderToString } from "react-dom/server";
 import { describe, expect, test, vi } from "vitest";
@@ -13,7 +13,7 @@ import {
   sampleNodeId,
   samplePassageId,
 } from "#tests/runners/vitest/shared/id-test-kit.ts";
-import { push } from "#tests/runners/vitest/shared/router-test-kit.ts";
+import { push, replace } from "#tests/runners/vitest/shared/router-test-kit.ts";
 import { named } from "#tests/shared/stable/named.ts";
 import { saveParagraphAction } from "@/actions/features/essays/essay-actions.ts";
 import { ParagraphEditor } from "@/components/features/essays/paragraph-editor.tsx";
@@ -43,9 +43,28 @@ const PARAGRAPH: ParagraphView = {
   citations: [],
 };
 
+const NEXT: ParagraphView = {
+  ...PARAGRAPH,
+  id: sampleNodeId(),
+  text: "The towns rebuilt.",
+};
+const NEWER: ParagraphView = {
+  ...PARAGRAPH,
+  text: "The roads reopened.",
+  version: 1,
+};
+const CONFLICT = {
+  kind: "conflict",
+  latest: NEWER,
+  version: NEWER.version,
+  savedBy: "Fern",
+  savedAt: new Date("2026-08-01T12:00:00Z"),
+} as const;
+
 function editor(
   target: ParagraphTarget,
   current: ParagraphView | undefined,
+  paragraphs: readonly ParagraphView[] = [PARAGRAPH],
 ): JSX.Element {
   return (
     <ParagraphEditor
@@ -53,7 +72,7 @@ function editor(
       title={TITLE}
       target={target}
       view={{
-        paragraphs: [PARAGRAPH],
+        paragraphs,
         current,
         index: 0,
         section: null,
@@ -76,6 +95,7 @@ function keptEditor(mode: "visible" | "hidden"): JSX.Element {
 
 const field = page.getByRole(...named("textbox", COPY.paragraphText));
 const save = page.getByRole(...named("button", COPY.save));
+const saveAnyway = page.getByRole(...named("button", COPY.saveAnyway));
 
 describe("opening a paragraph", () => {
   test("focuses the text, with the caret at its end", async () => {
@@ -199,5 +219,90 @@ describe("paragraph draft", () => {
     await rerender(keptEditor("visible"));
 
     await expect.element(field).toHaveTextContent(PARAGRAPH.text);
+  });
+
+  test("a conflict that the user discarded is gone when they return", async () => {
+    const refused = holdAction(vi.mocked(saveParagraphAction));
+    const { rerender } = await render(keptEditor("visible"));
+    await field.fill("The roads flooded.");
+    await save.click();
+    await refused.called;
+    refused.answer(CONFLICT);
+
+    await expect.element(saveAnyway).toBeVisible();
+
+    await page.getByRole(...named("link", COPY.backToEssay(TITLE))).click();
+    await page.getByRole(...named("button", COPY.discard)).click();
+    await rerender(keptEditor("hidden"));
+    await rerender(keptEditor("visible"));
+
+    await expect.element(field).toHaveTextContent(NEWER.text);
+    await expect.element(saveAnyway).not.toBeInTheDocument();
+  });
+
+  test("a removed paragraph's conflict closes, and its draft stays, after the user accepts the removal", async () => {
+    const refused = holdAction(vi.mocked(saveParagraphAction));
+    await render(keptEditor("visible"));
+    await field.fill("The roads flooded.");
+    await save.click();
+    await refused.called;
+    refused.answer({ ...CONFLICT, latest: undefined });
+    await page.getByRole(...named("button", COPY.acceptNewerText)).click();
+
+    expect(replace).toHaveBeenCalledWith(essayPath(ADDRESS));
+    await expect.element(saveAnyway).not.toBeInTheDocument();
+    await expect.element(field).toHaveTextContent("The roads flooded.");
+  });
+
+  test("the text is read-only while the next paragraph loads", async () => {
+    const paragraphs = [PARAGRAPH, NEXT];
+    const next = Promise.withResolvers<JSX.Element>();
+    const { rerender } = await render(
+      editor({ id: PARAGRAPH.id }, PARAGRAPH, paragraphs),
+    );
+    push.mockImplementationOnce(() => {
+      startTransition(() =>
+        rerender(<React.Fragment key="next">{next.promise}</React.Fragment>),
+      );
+    });
+    await page.getByRole(...named("button", COPY.next)).click();
+
+    await expect.element(field).toHaveAttribute("contenteditable", "false");
+    await expect.element(field).toHaveTextContent(PARAGRAPH.text);
+
+    next.resolve(editor({ id: NEXT.id }, NEXT, paragraphs));
+
+    await expect.element(field).toHaveTextContent(NEXT.text);
+    await expect.element(field).toHaveAttribute("contenteditable", "true");
+  });
+});
+
+describe("a refresh with newer text", () => {
+  test("replaces text without changes, and a later save sends its version", async () => {
+    const { rerender } = await render(editor({ id: PARAGRAPH.id }, PARAGRAPH));
+    await rerender(editor({ id: PARAGRAPH.id }, NEWER));
+
+    await expect.element(field).toHaveTextContent(NEWER.text);
+
+    const saving = holdAction(vi.mocked(saveParagraphAction));
+    await field.fill("The roads froze.");
+    await save.click();
+    const [request] = await saving.called;
+
+    expect(request).toMatchObject({ change: { version: NEWER.version } });
+  });
+
+  test("keeps a draft with changes, and its version", async () => {
+    const { rerender } = await render(editor({ id: PARAGRAPH.id }, PARAGRAPH));
+    await field.fill("The roads flooded.");
+    await rerender(editor({ id: PARAGRAPH.id }, NEWER));
+
+    await expect.element(field).toHaveTextContent("The roads flooded.");
+
+    const saving = holdAction(vi.mocked(saveParagraphAction));
+    await save.click();
+    const [request] = await saving.called;
+
+    expect(request).toMatchObject({ change: { version: PARAGRAPH.version } });
   });
 });

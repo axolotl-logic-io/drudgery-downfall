@@ -149,6 +149,8 @@ const ESSAY_COPY = Object.freeze({
     }
     return `${formatCount(count)} buried references match`;
   },
+  buriedReferences: (count: number): string =>
+    formatQuantity(count, "buried reference", "buried references"),
   showBuried: "Show",
   hideBuried: "Hide",
   join: "Join with previous paragraph",

@@ -2,7 +2,6 @@ import { unstable_rethrow, useRouter } from "next/navigation";
 import {
   type TransitionStartFunction,
   useCallback,
-  useLayoutEffect,
   useRef,
   useState,
   useTransition,
@@ -116,26 +115,32 @@ function useParagraphDraft(
   const [busy, startSave] = useTransition();
   const returnFocusTo = useFocusReturn(!busy);
   const clickedRef = useRef<HTMLElement | null>(null);
-  const bypassRef = useRef(false);
   const intentRef = useRef<SaveIntent>({});
-  // Next.js keeps this page while another shows. Coming back guards the
-  // draft again.
-  useLayoutEffect(() => {
-    bypassRef.current = false;
-  }, []);
   const hydrated = useIsHydrated();
-  function edit(text: string): void {
-    bypassRef.current = false;
-    setDraft(text);
-  }
   const citationEditor = useParagraphCitations({
     draft,
-    onText: edit,
+    onText: setDraft,
     originals: saved?.citations ?? [],
   });
   const { fieldRef, citationChanges, clearCitations } = citationEditor;
   const hasUnsavedChanges =
     draft !== (saved?.text ?? "") || citationChanges.length > 0;
+  function takeSaved(current: ParagraphEditorView["current"]): void {
+    setSaved(current);
+    clearCitations();
+    setDraft(current?.text ?? "");
+    setConflict(undefined);
+    setProblem(undefined);
+  }
+  // A refresh may bring text that someone else saved.
+  if (
+    view.current !== undefined &&
+    view.current.id === saved?.id &&
+    view.current.version > saved.version &&
+    !hasUnsavedChanges
+  ) {
+    takeSaved(view.current);
+  }
   useParagraphViewport();
 
   const askToLeave = useCallback((destination: LeaveTarget): void => {
@@ -145,18 +150,20 @@ function useParagraphDraft(
     }
     setLeaving(destination);
   }, []);
-  useDraftNavigation(hasUnsavedChanges, bypassRef, askToLeave);
+  const traverse = useDraftNavigation(hasUnsavedChanges, askToLeave);
 
   const go = useCallback(
     (destination: LeaveTarget): void => {
-      bypassRef.current = true;
       if (destination.kind === "history") {
-        globalThis.history.go(destination.delta);
+        traverse(destination.delta);
       } else {
-        router.push(destination.href);
+        // The text stays read-only until the next page shows.
+        startSave(() => {
+          router.push(destination.href);
+        });
       }
     },
-    [router],
+    [router, traverse],
   );
 
   const open = useCallback(
@@ -219,10 +226,7 @@ function useParagraphDraft(
         return;
       }
 
-      setConflict(undefined);
-      setSaved(result.current);
-      clearCitations();
-      setDraft(result.current?.text ?? "");
+      takeSaved(result.current);
       show(COPY.paragraphSaved);
       noteSavedWords();
       const { destination } = request;
@@ -241,12 +245,10 @@ function useParagraphDraft(
         return;
       }
       if (result.current === undefined) {
-        bypassRef.current = true;
         router.replace(back);
       } else if (saved?.id === result.current.id) {
         fieldRef.current?.focus();
       } else {
-        bypassRef.current = true;
         router.replace(paragraphPath(address, { id: result.current.id }));
       }
     });
@@ -257,15 +259,14 @@ function useParagraphDraft(
       return;
     }
     if (conflict.latest === undefined) {
-      bypassRef.current = true;
-      router.replace(back);
+      setConflict(undefined);
+      setProblem(undefined);
+      startSave(() => {
+        router.replace(back);
+      });
       return;
     }
-    setSaved(conflict.latest);
-    clearCitations();
-    setDraft(conflict.latest.text);
-    setConflict(undefined);
-    setProblem(undefined);
+    takeSaved(conflict.latest);
     router.refresh();
     fieldRef.current?.focus();
   }
@@ -288,8 +289,7 @@ function useParagraphDraft(
   function discardAndLeave(): void {
     if (leaving !== undefined) {
       setLeaving(undefined);
-      setDraft(saved?.text ?? "");
-      clearCitations();
+      takeSaved(conflict?.latest ?? saved);
       go(leaving);
     }
   }
@@ -304,7 +304,7 @@ function useParagraphDraft(
     conflict,
     problem,
     hydrated,
-    edit,
+    edit: setDraft,
     open,
     save,
     overwrite,

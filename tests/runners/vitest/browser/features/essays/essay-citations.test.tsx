@@ -93,6 +93,47 @@ function editor(
   );
 }
 
+describe("the citation picker", () => {
+  const picker = page.getByRole(...named("dialog", COPY.citationPicker));
+  const cite = page.getByRole(...named("button", COPY.cite));
+
+  test("offers the buried references when nothing else is left to cite", async () => {
+    await render(
+      editor(PARAGRAPH, [
+        { id: samplePassageId(), name: "Flood sources", references: [BURIED] },
+      ]),
+    );
+    await cite.click();
+
+    await expect
+      .element(picker.getByText("1 buried reference", { exact: true }))
+      .toBeVisible();
+
+    await picker.getByRole(...named("button", COPY.showBuried)).click();
+
+    await expect
+      .element(picker.getByRole(...named("button", containing("Levee Camps"))))
+      .toBeVisible();
+  });
+
+  test("has its status region before a search finds nothing, so a screen reader hears it", async () => {
+    await render(editor(PARAGRAPH));
+    await cite.click();
+    const status = picker.getByRole("status");
+
+    await expect.element(status).toBeInTheDocument();
+    await expect.element(status).toBeEmptyDOMElement();
+
+    const region = status.element();
+    await picker
+      .getByRole(...named("searchbox", COPY.citationSearch))
+      .fill("Beloved");
+
+    await expect.element(status).toHaveTextContent(COPY.noMatchingReferences);
+    expect(status.element()).toBe(region);
+  });
+});
+
 describe("essay citations", () => {
   test("a work chosen from the search is cited at the cursor, and Backspace removes the citation", async () => {
     const rendered = await render(editor(PARAGRAPH, []));

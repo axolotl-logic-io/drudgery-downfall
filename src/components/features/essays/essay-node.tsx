@@ -28,8 +28,6 @@ function EssayNode({
   folded,
   marked,
   busy,
-  up,
-  down,
   onToggle,
   onMove,
   onOpenDialog,
@@ -41,14 +39,12 @@ function EssayNode({
   readonly folded: boolean;
   readonly marked: boolean;
   readonly busy: boolean;
-  readonly up: Destination | undefined;
-  readonly down: Destination | undefined;
   readonly onToggle: (id: NodeId) => void;
   readonly onMove: (id: NodeId, to: Destination) => void;
   readonly onOpenDialog: (mode: OutlineDialogMode) => void;
   readonly onRemove: (id: NodeId) => void;
 }): JSX.Element {
-  const { node, depth, count } = row;
+  const { node, depth, count, up, down } = row;
   const label = preview ?? nodeLabel(node);
   function fold(): void {
     onToggle(node.id);

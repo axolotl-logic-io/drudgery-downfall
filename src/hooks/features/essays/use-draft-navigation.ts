@@ -1,6 +1,6 @@
 "use client";
 
-import { type RefObject, useEffect } from "react";
+import { useCallback, useEffect, useRef } from "react";
 
 type LeaveTarget =
   | { readonly kind: "route"; readonly href: string }
@@ -30,12 +30,15 @@ function historyIndex(): number | undefined {
   return undefined;
 }
 
+// Asks before the browser leaves unsaved changes. The function it returns goes
+// through the history without that question.
 function useDraftNavigation(
   hasUnsavedChanges: boolean,
-  bypassRef: RefObject<boolean>,
   onLeave: (target: LeaveTarget) => void,
-): void {
+): (delta: number) => void {
+  const isTraversingRef = useRef<boolean>(false);
   useEffect((): (() => void) | undefined => {
+    isTraversingRef.current = false;
     if (!hasUnsavedChanges) {
       return undefined;
     }
@@ -44,14 +47,13 @@ function useDraftNavigation(
     const originalState: unknown = globalThis.history.state;
 
     function unload(event: BeforeUnloadEvent): void {
-      if (!bypassRef.current) {
+      if (!isTraversingRef.current) {
         event.preventDefault();
       }
     }
 
     function follow(event: MouseEvent): void {
       if (
-        bypassRef.current ||
         event.defaultPrevented ||
         event.button !== 0 ||
         event.metaKey ||
@@ -83,7 +85,7 @@ function useDraftNavigation(
     }
 
     function traverse(event: PopStateEvent): void {
-      if (bypassRef.current || globalThis.location.href === original) {
+      if (isTraversingRef.current || globalThis.location.href === original) {
         return;
       }
       const destination = new URL(globalThis.location.href);
@@ -114,7 +116,11 @@ function useDraftNavigation(
       document.removeEventListener("click", follow, true);
       globalThis.removeEventListener("popstate", traverse, true);
     };
-  }, [onLeave, bypassRef, hasUnsavedChanges]);
+  }, [onLeave, hasUnsavedChanges]);
+  return useCallback((delta: number): void => {
+    isTraversingRef.current = true;
+    globalThis.history.go(delta);
+  }, []);
 }
 
 export type { LeaveTarget };

@@ -119,9 +119,16 @@ function CitationPicker({
     collections,
     search,
   );
-  const hasVisibleReferences = groups.some(
-    ({ references }) => references.length > 0,
-  );
+  let status: string | undefined;
+  if (buriedCount > 0) {
+    status =
+      search.trim() === ""
+        ? COPY.buriedReferences(buriedCount)
+        : COPY.buriedMatches(buriedCount);
+  } else if (groups.every(({ references }) => references.length === 0)) {
+    status =
+      search.trim() === "" ? COPY.noReferences : COPY.noMatchingReferences;
+  }
   const showLabel: string =
     showBuried === true ? COPY.hideBuried : COPY.showBuried;
   return (
@@ -133,16 +140,10 @@ function CitationPicker({
         onValueChange={change}
       />
       <CitationGroups groups={groups} onChoose={onChoose} />
-      {!hasVisibleReferences && buriedCount === 0 && (
-        <FormStatus icon="search">
-          {search.trim() !== "" && COPY.noMatchingReferences}
-          {search.trim() === "" && COPY.noReferences}
-        </FormStatus>
-      )}
-      {buriedCount > 0 && (
-        <FormStatus
-          icon="search"
-          actions={
+      <FormStatus
+        icon="search"
+        actions={
+          buriedCount > 0 && (
             <Button
               variant="secondary"
               aria-expanded={showBuried}
@@ -150,11 +151,11 @@ function CitationPicker({
             >
               {showLabel}
             </Button>
-          }
-        >
-          {COPY.buriedMatches(buriedCount)}
-        </FormStatus>
-      )}
+          )
+        }
+      >
+        {status}
+      </FormStatus>
       {showBuried === true && (
         <CitationGroups groups={buried} onChoose={onChoose} />
       )}

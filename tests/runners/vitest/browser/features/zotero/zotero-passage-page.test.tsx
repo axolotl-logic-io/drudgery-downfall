@@ -1,4 +1,4 @@
-import type { JSX } from "react";
+import React, { type JSX } from "react";
 import { describe, expect, test, vi } from "vitest";
 import { page, userEvent } from "vitest/browser";
 import { render } from "vitest-browser-react";
@@ -46,6 +46,12 @@ const BALDWIN = reference("Baldwin, James", "Giovanni's Room", {
 const UNCHECKED_AUSTEN = reference("Austen, Jane", "Emma");
 const BRONTE = reference("Brontë, Charlotte", "Jane Eyre");
 const CARROLL = reference("Carroll, Lewis", "Alice's Adventures in Wonderland");
+
+const BRONTE_BURIED: readonly ZoteroReference[] = [
+  UNCHECKED_AUSTEN,
+  { ...BRONTE, buried: true },
+  CARROLL,
+];
 
 const references = page.getByRole(...named("list", "Reading"));
 
@@ -242,6 +248,51 @@ describe("the page of a Zotero List passage", () => {
       await expect.element(buried).toMatchTextContent(BRONTE_TEXT);
       await expect.element(actionsOf(CARROLL)).toHaveFocus();
       expect(window.scrollY).toBe(passageBefore);
+    });
+
+    test("returning to the page after a bury leaves focus alone", async () => {
+      vi.mocked(changeZoteroReferenceAction).mockResolvedValue({
+        kind: "saved",
+      });
+      const { rerender } = await render(
+        <React.Activity>
+          {listed([UNCHECKED_AUSTEN, BRONTE, CARROLL])}
+        </React.Activity>,
+      );
+      await userEvent.click(actionsOf(BRONTE));
+      await userEvent.click(page.getByRole(...named("menuitem", COPY.bury)));
+
+      await expect.element(actionsOf(CARROLL)).toHaveFocus();
+
+      await rerender(
+        <React.Activity mode="hidden">{listed(BRONTE_BURIED)}</React.Activity>,
+      );
+
+      await expect.poll(() => document.body).toHaveFocus();
+
+      await rerender(<React.Activity>{listed(BRONTE_BURIED)}</React.Activity>);
+
+      await expect.element(actionsOf(CARROLL)).not.toHaveFocus();
+    });
+
+    test("a refused bury doesn't move focus when someone else buries the reference", async () => {
+      const bury = holdAction(vi.mocked(changeZoteroReferenceAction));
+      const view = await render(listed([UNCHECKED_AUSTEN, BRONTE, CARROLL]));
+      await userEvent.click(actionsOf(BRONTE));
+      await userEvent.click(page.getByRole(...named("menuitem", COPY.bury)));
+
+      await expect.element(actionsOf(CARROLL)).toHaveFocus();
+
+      bury.answer({ kind: "problem", text: "Refused" });
+
+      await expect.element(references).toMatchTextContent(BRONTE_TEXT);
+
+      const search = page.getByRole("searchbox");
+      search.element().focus();
+      await view.rerender(listed(BRONTE_BURIED));
+
+      await expect.element(buried).toMatchTextContent(BRONTE_TEXT);
+      await expect.element(search).toHaveFocus();
     });
   });
 

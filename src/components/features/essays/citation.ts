@@ -24,7 +24,7 @@ function matchingReferences(
         return false;
       }
       if (reference.buried) {
-        if (search.trim() !== "" && !buriedMatches.has(reference.work)) {
+        if (!buriedMatches.has(reference.work)) {
           buriedMatches.set(reference.work, reference);
         }
         return false;
@@ -33,10 +33,13 @@ function matchingReferences(
       return true;
     }),
   }));
+  // Without a search, buried references stay out unless nothing else shows.
+  const areBuriedListed = search.trim() !== "" || seen.size === 0;
   const buried = collections.map((collection) => ({
     ...collection,
     references: collection.references.filter(
       (reference) =>
+        areBuriedListed &&
         buriedMatches.get(reference.work) === reference &&
         !seen.has(reference.work),
     ),

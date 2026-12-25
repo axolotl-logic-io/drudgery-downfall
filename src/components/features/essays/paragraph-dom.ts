@@ -93,4 +93,73 @@ function focusParagraph(field: HTMLElement, offset: number): void {
   setCaret(field, offset);
 }
 
-export { focusParagraph, paragraphCaret, plainProse, readProse, setCaret };
+// The selection's place, when all of it is in the field.
+function selectedRange(field: HTMLElement): Range | undefined {
+  const selection = document.getSelection();
+  if (selection === null || selection.rangeCount === 0) {
+    return undefined;
+  }
+  const range = selection.getRangeAt(0);
+  return field.contains(range.commonAncestorContainer)
+    ? range.cloneRange()
+    : undefined;
+}
+
+function dropRange(field: HTMLDivElement, x: number, y: number): Range {
+  const documentWithCaret: Partial<Pick<Document, "caretPositionFromPoint">> =
+    document;
+  const point = documentWithCaret.caretPositionFromPoint?.(x, y);
+  const range = document.createRange();
+  if (
+    point === undefined ||
+    point === null ||
+    !field.contains(point.offsetNode)
+  ) {
+    range.selectNodeContents(field);
+    range.collapse(false);
+    return range;
+  }
+  const { offsetNode: node, offset } = point;
+  const element: Element | null =
+    node instanceof Element ? node : node.parentElement;
+  const chip = element?.closest("[data-marker]");
+  if (chip !== undefined && chip !== null && field.contains(chip)) {
+    range.setStartAfter(chip);
+  } else {
+    range.setStart(node, offset);
+  }
+  range.collapse(true);
+  return range;
+}
+
+// Edits go through the browser's commands, so that Undo takes them back. Each
+// one sends an input event.
+function selectRange(range: Range): void {
+  const selection = document.getSelection();
+  selection?.removeAllRanges();
+  selection?.addRange(range);
+}
+
+function deleteRange(range: Range): void {
+  selectRange(range);
+  document.execCommand("delete");
+}
+
+function insertContent(range: Range, content: DocumentFragment): void {
+  const holder = document.createElement("div");
+  holder.append(content);
+  selectRange(range);
+  document.execCommand("insertHTML", false, holder.innerHTML);
+}
+
+export {
+  deleteRange,
+  dropRange,
+  focusParagraph,
+  insertContent,
+  paragraphCaret,
+  plainProse,
+  readProse,
+  selectedRange,
+  setCaret,
+};

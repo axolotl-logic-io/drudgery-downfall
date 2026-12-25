@@ -120,7 +120,7 @@ function EssayNotes({
     setEditor("new");
   }
   function stop(): void {
-    refocus(ADD);
+    refocus(editor === undefined || editor === "new" ? ADD : editor.id);
     setEditor(undefined);
   }
   // newer is the text that the editor showed after another member's change.
