@@ -1,16 +1,9 @@
 import { type JSX, useId } from "react";
 
-const SIZES = {
-  face: "w-full max-w-hourglass max-timer-hourglass:max-w-hourglass-compact timer-viewport:w-(--timer-page-hourglass-width) timer-viewport:max-w-full timer-in-panel:me-2 timer-in-panel:w-14",
-  medallion: "size-full scale-125",
-} as const;
-
 function TimerHourglass({
   elapsedFraction,
-  variant = "face",
 }: {
   readonly elapsedFraction: number;
-  readonly variant?: keyof typeof SIZES;
 }): JSX.Element {
   const topId = useId();
   const bottomId = useId();
@@ -21,7 +14,11 @@ function TimerHourglass({
   const bottomEdge = 347;
   const bottomLevel = bottomEdge - bottomDepth * elapsedFraction;
   return (
-    <svg aria-hidden="true" className={SIZES[variant]} viewBox="0 0 230 400">
+    <svg
+      aria-hidden="true"
+      className="w-full max-w-hourglass max-timer-hourglass:max-w-hourglass-compact timer-viewport:w-(--timer-page-hourglass-width) timer-viewport:max-w-full timer-in-panel:me-2 timer-in-panel:w-14"
+      viewBox="0 0 230 400"
+    >
       <defs>
         <clipPath id={topId}>
           <path d="M48 55H182C182 111 164 150 115 197 66 150 48 111 48 55Z" />

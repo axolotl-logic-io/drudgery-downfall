@@ -1,11 +1,18 @@
 import preview from "#.storybook/preview.tsx";
+import { Icon } from "@/components/base/icon.tsx";
 import { Medallion } from "@/components/base/medallion.tsx";
-import { TimerHourglass } from "@/components/features/timer/timer-hourglass.tsx";
 
 const meta = preview.meta({
   component: Medallion,
   args: {
-    children: <TimerHourglass elapsedFraction={0} variant="medallion" />,
+    children: (
+      <Icon
+        className="size-full justify-center"
+        line="glyph"
+        name="hourglass"
+        size="panel"
+      />
+    ),
   },
 });
 
