@@ -9,7 +9,6 @@ import {
   PENDING_COPY,
 } from "@/copy/features/grimoires/grimoire-members.ts";
 import { GRIMOIRE_COPY } from "@/copy/features/grimoires/grimoires.ts";
-import { PASSAGES_COPY } from "@/copy/features/passages/passages.ts";
 import { EMAIL_FIELD } from "@/domain/features/accounts/email.ts";
 import type { RemovedPerson } from "@/domain/features/grimoires/membership.ts";
 import type { ActionResult } from "@/domain/shared/action-result.ts";
@@ -98,7 +97,7 @@ async function inviteToGrimoireAction(request: unknown): Promise<ActionResult> {
       }
     },
     (text) => ({ kind: "problem", text }),
-    PASSAGES_COPY.saveFailed,
+    GRIMOIRE_MEMBERS_COPY.inviteFailed,
   );
 }
 
@@ -124,7 +123,7 @@ async function removeFromGrimoireAction(
       return { kind: "saved", removed };
     },
     (text) => ({ kind: "problem", text }),
-    PASSAGES_COPY.saveFailed,
+    GRIMOIRE_MEMBERS_COPY.removeFailed,
   );
 }
 

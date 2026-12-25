@@ -22,6 +22,7 @@ const TALLIES_COPY = {
   save: "Save",
   cancel: "Cancel",
   saved: "Count saved.",
+  saveFailed: "The count couldn’t be saved. Try again.",
   problems: {
     "invalid-amount": `Enter a number with at most ${AMOUNT_WHOLE_DIGITS} digits before the decimal point and ${AMOUNT_DECIMAL_PLACES} after it.`,
     missing: "This tally is no longer available.",

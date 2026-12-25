@@ -4,6 +4,7 @@ import { redirect } from "next/navigation";
 import { z } from "zod";
 import { refuseAppError } from "@/actions/shared/refuse-app-error.ts";
 import { ESSAY_COPY } from "@/copy/features/essays/essay.ts";
+import { PASSAGES_COPY } from "@/copy/features/passages/passages.ts";
 import {
   type NoteAnswer,
   REMOVED_NOTE,
@@ -140,7 +141,7 @@ async function removeEssayAction(request: unknown): Promise<ActionResult> {
       return redirect(grimoirePath(address.grimoireId));
     },
     (text) => ({ kind: "problem", text }),
-    ESSAY_COPY.failed,
+    PASSAGES_COPY.removeFailed,
   );
 }
 

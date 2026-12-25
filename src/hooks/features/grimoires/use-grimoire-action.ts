@@ -6,7 +6,6 @@ import {
   useState,
 } from "react";
 import { reportAsyncEventFailure } from "@/components/base/async-event.ts";
-import { PASSAGES_COPY } from "@/copy/features/passages/passages.ts";
 import type {
   ActionProblem,
   ActionResult,
@@ -74,7 +73,7 @@ function answered<Saved extends SavedAction>(
 // promise reports the server outcome even after that visit ends.
 function useGrimoireAction<Request, Saved extends SavedAction = SavedAction>(
   action: (request: Request) => Promise<ActionResult<Saved>>,
-  failed: string = PASSAGES_COPY.saveFailed,
+  failed: string,
 ): GrimoireAction<Request, Saved> {
   const location = usePanelLocation();
   const notify = useNotification();

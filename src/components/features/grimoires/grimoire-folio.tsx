@@ -144,7 +144,7 @@ function GrimoireOverview({
     reduce: withPinChange<PassageId>,
     write,
     place: "all-passages",
-    failed: PASSAGES_COPY.unavailable,
+    failed: PASSAGES_COPY.pinFailed,
   });
   const byId = new Map(passages.map((folio) => [folio.passage.id, folio]));
   const pinnedRows = pinRows(pins).map((row) =>

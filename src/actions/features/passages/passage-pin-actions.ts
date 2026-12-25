@@ -29,7 +29,7 @@ async function changePassagePinAction(request: unknown): Promise<ActionResult> {
     return { kind: "problem", text: PASSAGES_COPY.invalidChange };
   }
   const { grimoireId, change } = input.data;
-  return await pinAction(async () => {
+  const result = await pinAction(async () => {
     const user = await requireUser();
     if (change.kind === "pin") {
       return await pinPassage(user.id, grimoireId, change.id, change.pinned);
@@ -40,7 +40,11 @@ async function changePassagePinAction(request: unknown): Promise<ActionResult> {
       target,
       edge,
     });
-  }, PASSAGES_COPY.saveFailed);
+  }, PASSAGES_COPY.pinFailed);
+  if (result.kind === "saved") {
+    return result;
+  }
+  return { kind: "problem", text: result.text ?? PASSAGES_COPY.unavailable };
 }
 
 export { changePassagePinAction };

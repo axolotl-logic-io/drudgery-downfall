@@ -141,6 +141,7 @@ const ZOTERO_COPY = {
     openInZotero: "Open in Zotero",
     openInZoteroFor: (entry: string): string => `Open in Zotero: ${entry}`,
     check: (entry: string): string => `Checkmark for ${entry}`,
+    changeFailed: "The change to the reference couldn’t be saved. Try again.",
     // A checkmark, move or burial whose reference, or the one it went before,
     // left the passage, as a sync can make it. The page updates with the answer.
     referenceGone:

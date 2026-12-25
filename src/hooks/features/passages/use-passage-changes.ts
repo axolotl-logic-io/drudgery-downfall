@@ -51,7 +51,10 @@ interface PassageChangeAction extends Omit<PassageChanges, "runOn"> {
 // saves a task change can use too.
 function usePassageChangeAction(): PassageChangeAction {
   const show = useNotification();
-  const { run: save, busy } = useGrimoireAction(changeTaskAction);
+  const { run: save, busy } = useGrimoireAction(
+    changeTaskAction,
+    PASSAGES_COPY.changeFailed,
+  );
   const report = useCallback(
     function reportChange({
       status,

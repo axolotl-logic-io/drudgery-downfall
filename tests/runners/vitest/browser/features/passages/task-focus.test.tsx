@@ -143,7 +143,7 @@ describe("focus after a task leaves its group", () => {
     check.answer({ kind: "problem" });
 
     await expect
-      .element(page.getByText(PASSAGES_COPY.saveFailed))
+      .element(page.getByText(PASSAGES_COPY.changeFailed))
       .toBeVisible();
     await expect.element(checkbox(PASSPORT)).toHaveFocus();
   });
@@ -214,7 +214,7 @@ describe("focus after a task leaves its group", () => {
     remove.answer({ kind: "problem" });
 
     await expect
-      .element(page.getByText(PASSAGES_COPY.saveFailed))
+      .element(page.getByText(PASSAGES_COPY.changeFailed))
       .toBeVisible();
     await expect.element(actionsButton(PASSPORT)).toHaveFocus();
   });

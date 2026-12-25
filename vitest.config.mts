@@ -1,6 +1,5 @@
 import { storybookTest } from "@storybook/addon-vitest/vitest-plugin";
 import tailwindcss from "@tailwindcss/vite";
-import react from "@vitejs/plugin-react";
 import {
   type PlaywrightProviderOptions,
   playwright,
@@ -19,6 +18,7 @@ import {
   NODE_TEST_BUDGET,
   SERVER_TEST_BUDGET,
 } from "#tests/shared/test-timeouts.mts";
+import { compiledReactPlugin } from "./.storybook/compiled-react-plugin.ts";
 import { mockServerActionsPlugin } from "./.storybook/server-actions-plugin.ts";
 import { prebundledBrowserDeps } from "./vitest.browser-deps.mts";
 
@@ -120,9 +120,6 @@ const BROWSER_API = { port: 0, host: "127.0.0.1" };
 // next/link, reads process.env, which only Node defines. Vite still replaces
 // process.env.NODE_ENV. prebundledBrowserDeps fixes the dependencies Vite
 // pre-bundles, so none is optimized mid-run.
-// The React Compiler runs only in the Next.js build, so these tests and the
-// stories render components without it. The Playwright tests, which use the
-// production build, are the ones that cover compiled components.
 const BROWSER_PROJECT = {
   // Wait for Vitest to substitute the mocks of server reads before following
   // imports.
@@ -258,12 +255,15 @@ const storybookProject: TestProjectInlineConfiguration = {
   },
 };
 
+// compiledReactPlugin compiles only for a browser, so the node and server
+// projects run without the React Compiler.
+//
 // Each test task in mise.toml selects its projects by name. Projects inherit
 // these root options unless they set `extends: false`; arrays such as
 // setupFiles would be concatenated, so each project sets its own.
 export default defineConfig({
   root: ROOT,
-  plugins: [react()],
+  plugins: [compiledReactPlugin()],
   resolve: {
     tsconfigPaths: true,
   },

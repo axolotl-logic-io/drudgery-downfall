@@ -44,6 +44,7 @@ const GRIMOIRE_MEMBERS_COPY = {
   inGrimoire: (email: string): string =>
     `${email} is already in this grimoire.`,
   limited: `You can send up to ${formatCount(INVITATIONS_PER_HOUR)} invitations an hour, and you’ve reached that. Try again in an hour.`,
+  inviteFailed: "The invitation couldn’t be saved. Try again.",
   removed: {
     member: (name: string): string => `Removed ${name} from this grimoire.`,
     invitation: (name: string): string => `Withdrew ${name}’s invitation.`,
@@ -59,6 +60,9 @@ const GRIMOIRE_MEMBERS_COPY = {
   leaveTitle: "Leave this grimoire?",
   leaveConfirm:
     "You’ll lose access to it. What you wrote stays. Someone in the grimoire can invite you again.",
+  // When removing someone, withdrawing an invitation or leaving fails.
+  removeFailed:
+    "The change to the grimoire’s members couldn’t be saved. Try again.",
   // The way out of either question.
   cancel: "Cancel",
   failed:

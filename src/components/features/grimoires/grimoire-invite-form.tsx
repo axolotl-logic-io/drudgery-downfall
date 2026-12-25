@@ -12,7 +12,6 @@ import {
 import { reportAsyncEventFailure } from "@/components/base/async-event.ts";
 import { Button } from "@/components/base/button.tsx";
 import { GRIMOIRE_MEMBERS_COPY } from "@/copy/features/grimoires/grimoire-members.ts";
-import { PASSAGES_COPY } from "@/copy/features/passages/passages.ts";
 import type { ActionResult } from "@/domain/shared/action-result.ts";
 import type { GrimoireId } from "@/domain/shared/ids.ts";
 import { useNextFocus } from "@/hooks/shared/use-next-focus.ts";
@@ -25,7 +24,10 @@ function InviteForm({
   readonly grimoireId: GrimoireId;
 }): JSX.Element {
   const [problem, setProblem] = useState<string | undefined>();
-  const { busy, request } = useRequest(PASSAGES_COPY.saveFailed, setProblem);
+  const { busy, request } = useRequest(
+    GRIMOIRE_MEMBERS_COPY.inviteFailed,
+    setProblem,
+  );
   const focusNext = useNextFocus(!busy);
   const notify = useNotification();
   const emailRef = useRef<HTMLInputElement>(null);

@@ -103,7 +103,7 @@ async function changeZoteroReferenceAction(
       unchanged: undefined,
       missing: ZOTERO_COPY.list.referenceGone,
       closed: ZOTERO_COPY.list.marksClosed,
-      failed: PASSAGES_COPY.saveFailed,
+      failed: ZOTERO_COPY.list.changeFailed,
     },
   );
 }
@@ -121,7 +121,7 @@ async function removeZoteroPassageAction(
     {
       removed: undefined,
       missing: ZOTERO_COPY.settings.unavailable,
-      failed: PASSAGES_COPY.saveFailed,
+      failed: PASSAGES_COPY.removeFailed,
     },
   );
   if (result.kind === "problem") {

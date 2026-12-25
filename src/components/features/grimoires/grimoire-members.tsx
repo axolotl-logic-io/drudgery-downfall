@@ -15,7 +15,6 @@ import { announceOn } from "@/components/features/passages/arrival-note.ts";
 import { PassageHeader } from "@/components/features/passages/passage-heading.tsx";
 import { GRIMOIRES_PATH } from "@/constants/shared/routes.ts";
 import { GRIMOIRE_MEMBERS_COPY } from "@/copy/features/grimoires/grimoire-members.ts";
-import { PASSAGES_COPY } from "@/copy/features/passages/passages.ts";
 import type {
   GrimoirePeople,
   GrimoirePerson,
@@ -42,7 +41,7 @@ function GrimoireMembers({
     readonly name: string;
   };
 }): JSX.Element {
-  const { busy, request } = useRequest(PASSAGES_COPY.saveFailed);
+  const { busy, request } = useRequest(GRIMOIRE_MEMBERS_COPY.removeFailed);
   const focusNext = useNextFocus(!busy);
   const notify = useNotification();
   const headingRef = useRef<HTMLHeadingElement>(null);

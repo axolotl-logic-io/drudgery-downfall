@@ -6,7 +6,6 @@ import {
   GRIMOIRE_COPY,
   GRIMOIRES_COPY,
 } from "@/copy/features/grimoires/grimoires.ts";
-import { PASSAGES_COPY } from "@/copy/features/passages/passages.ts";
 import { GRIMOIRE_NAME } from "@/domain/features/grimoires/grimoire-name.ts";
 import type { ActionResult } from "@/domain/shared/action-result.ts";
 import { GRIMOIRE_ID } from "@/domain/shared/ids.ts";
@@ -41,7 +40,7 @@ async function renameGrimoireAction(form: FormData): Promise<ActionResult> {
       return { kind: "saved" };
     },
     (text) => ({ kind: "problem", text }),
-    PASSAGES_COPY.saveFailed,
+    GRIMOIRE_COPY.nameFailed,
   );
 }
 

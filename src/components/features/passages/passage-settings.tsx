@@ -108,7 +108,7 @@ function SettingsDialog({
   const nameRef = useRef<HTMLInputElement>(null);
   const focusNext = useNextFocus();
   const notify = useNotification();
-  const { busy: removing, request } = useRequest(PASSAGES_COPY.saveFailed);
+  const { busy: removing, request } = useRequest(PASSAGES_COPY.removeFailed);
   // A refused name takes focus, so its error, which describes the field, is
   // read.
   async function save(

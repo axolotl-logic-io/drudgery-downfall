@@ -46,7 +46,10 @@ function RecurringTasks({
   const today = useBrowserToday();
   // Today, in the browser's time zone, is known once hydrated.
   const settling = useSettling();
-  const { start } = useGrimoireAction(markTaskPeriodAction);
+  const { start } = useGrimoireAction(
+    markTaskPeriodAction,
+    HOME_COPY.markFailed,
+  );
   const changes = usePassageChangeAction();
   const { report } = changes;
   function onMark(change: Mark): void {

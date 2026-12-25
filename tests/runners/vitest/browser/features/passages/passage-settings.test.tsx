@@ -197,10 +197,10 @@ describe("a passage's settings", () => {
 });
 
 describe("a settings request that gets no answer", () => {
-  function failure(): Locator {
+  function removalFailure(): Locator {
     return page
       .getByRole("alert")
-      .filter({ hasText: PASSAGES_COPY.saveFailed });
+      .filter({ hasText: PASSAGES_COPY.removeFailed });
   }
 
   test("keeps the draft when saving gets no answer", async () => {
@@ -210,7 +210,11 @@ describe("a settings request that gets no answer", () => {
     await name.fill("Errands");
     await button(PASSAGES_COPY.save).click();
 
-    await expect.element(failure()).toBeVisible();
+    await expect
+      .element(
+        page.getByRole("alert").filter({ hasText: PASSAGES_COPY.saveFailed }),
+      )
+      .toBeVisible();
     await expect.element(name).toHaveValue("Errands");
   });
 
@@ -224,7 +228,7 @@ describe("a settings request that gets no answer", () => {
 
     await confirm.getByRole(...named("button", ESSAY_COPY.removeEssay)).click();
 
-    await expect.element(failure()).toBeVisible();
+    await expect.element(removalFailure()).toBeVisible();
   });
 
   test("says so when removing a Zotero List gets no answer", async () => {
@@ -242,7 +246,7 @@ describe("a settings request that gets no answer", () => {
       .getByRole(...named("button", ZOTERO_COPY.settings.removeConfirm.confirm))
       .click();
 
-    await expect.element(failure()).toBeVisible();
+    await expect.element(removalFailure()).toBeVisible();
     await expect.element(remove).toBeEnabled();
   });
 });

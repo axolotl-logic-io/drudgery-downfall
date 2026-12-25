@@ -31,6 +31,7 @@ const GRIMOIRE_COPY = {
   cancelName: "Cancel",
   unavailable: "This grimoire is no longer available.",
   nameSaved: "Grimoire name saved.",
+  nameFailed: "The grimoire’s name couldn’t be saved. Try again.",
 } as const;
 
 // Starting a new grimoire (src/components/features/grimoires/new-grimoire.tsx).
