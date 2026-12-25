@@ -1,19 +1,11 @@
 import type { ComponentType, JSX } from "react";
 import preview from "#.storybook/preview.tsx";
+import { ADDRESS, PANEL_ESSAY } from "#storybook/shared/essays.ts";
 import { playOpen } from "#storybook/shared/play-open.ts";
 import { withTimer } from "#storybook/shared/with-timer.tsx";
-import { GrimoirePanelTabs } from "@/components/features/grimoires/grimoire-panel-tabs.tsx";
+import { GrimoirePanel } from "@/components/features/grimoires/grimoire-panel.tsx";
 import { GrimoireSidePanel } from "@/components/features/grimoires/grimoire-side-panel.tsx";
-import { PanelTimer } from "@/components/features/timer/panel-timer.tsx";
-import { GRIMOIRE_ID } from "@/domain/shared/ids.ts";
-
-const GRIMOIRE = GRIMOIRE_ID.parse("00000000-0000-4000-8000-000000000591");
-
-const LABELS = {
-  label: "Grimoire panel",
-  expand: "Open grimoire panel",
-  collapse: "Close grimoire panel",
-};
+import { GRIMOIRE_OVERVIEW_COPY } from "@/copy/features/grimoires/grimoire-overview.ts";
 
 const meta = preview.meta({
   component: GrimoireSidePanel,
@@ -29,7 +21,7 @@ const meta = preview.meta({
     ),
   ],
   args: {
-    labels: LABELS,
+    labels: GRIMOIRE_OVERVIEW_COPY.panel,
     children: (
       <div className="rounded-box border border-line bg-field p-6">
         <h2 className="font-heading text-lg font-semibold">
@@ -41,37 +33,19 @@ const meta = preview.meta({
       </div>
     ),
   },
-  play: playOpen("complementary", LABELS.expand),
+  play: playOpen("complementary", GRIMOIRE_OVERVIEW_COPY.panel.expand),
 });
 
 export const TabbedPanel = meta.story({
   args: {
     panel: (
-      <GrimoirePanelTabs
-        pages={{
-          essay: (
-            <div className="flex flex-col gap-2 text-sm">
-              <p className="font-heading font-semibold">Chapter Two Draft</p>
-              <p className="text-muted">1,420 words across 3 sections</p>
-            </div>
-          ),
-          notes: (
-            <div className="flex flex-col gap-2 text-sm">
-              <p className="font-heading font-semibold">Field Notes</p>
-              <p className="text-muted">
-                Cross-check parish register folio 14r before revising section 2.
-              </p>
-            </div>
-          ),
-          timer: <PanelTimer grimoireId={GRIMOIRE} />,
-        }}
-      />
+      <GrimoirePanel grimoireId={ADDRESS.grimoireId} essay={PANEL_ESSAY} />
     ),
   },
 });
 
 export const TimerOnly = meta.story({
   args: {
-    panel: <PanelTimer grimoireId={GRIMOIRE} />,
+    panel: <GrimoirePanel grimoireId={ADDRESS.grimoireId} />,
   },
 });

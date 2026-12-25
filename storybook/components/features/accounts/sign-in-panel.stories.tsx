@@ -1,21 +1,14 @@
-import type { JSX } from "react";
 import preview from "#.storybook/preview.tsx";
-import { Button } from "@/components/base/button.tsx";
+import { TIME_ZONES } from "#storybook/shared/time-zones.ts";
+import { requestSignInLinkAction } from "@/actions/features/accounts/request-sign-in-link-action.ts";
+import { TextLink } from "@/components/base/typography.tsx";
+import { ContinueForm } from "@/components/features/accounts/continue-form.tsx";
+import { LinkRequestForm } from "@/components/features/accounts/link-request-form.tsx";
 import { SignInPanel } from "@/components/features/accounts/sign-in-panel.tsx";
-
-const SIGN_IN_INTRO = "Sign in to open your grimoires and essays.";
-const SIGN_UP_INTRO =
-  "Create an account to start a grimoire of your own. It takes a minute.";
-const LONG_INTRO =
-  "Sign in with the email address you used before. If you have not linked an address yet, ask for a sign-in link and open it on this device to finish the setup.";
-
-function signInForm(): JSX.Element {
-  return (
-    <div className="flex flex-col gap-3">
-      <Button className="w-full justify-center">Sign in</Button>
-    </div>
-  );
-}
+import { SIGN_IN_PATH } from "@/constants/shared/routes.ts";
+import { LOGIN_COPY } from "@/copy/features/accounts/login.ts";
+import { SIGNUP_COPY } from "@/copy/features/accounts/signup.ts";
+import { INVITATION_LINK_COPY } from "@/copy/features/grimoires/grimoire-members.ts";
 
 // The frame of the signed-out pages: the sign-in page, the sign-up page, and
 // the page a sign-in link opens. It holds the site name, the page's intro,
@@ -26,17 +19,40 @@ const meta = preview.meta({
     layout: "fullscreen",
   },
   args: {
-    intro: SIGN_IN_INTRO,
-    children: signInForm(),
+    intro: LOGIN_COPY.intro,
+    children: <LinkRequestForm action={requestSignInLinkAction} />,
   },
 });
 
 export const SignIn = meta.story({});
 
 export const SignUp = meta.story({
-  args: { intro: SIGN_UP_INTRO },
+  args: {
+    intro: SIGNUP_COPY.intro,
+    children: (
+      <>
+        <LinkRequestForm action={requestSignInLinkAction} />
+        <p className="text-center text-balance text-muted">
+          {SIGNUP_COPY.signInPrompt}{" "}
+          <TextLink className="whitespace-nowrap" href={SIGN_IN_PATH}>
+            {SIGNUP_COPY.signInLink}
+          </TextLink>
+        </p>
+      </>
+    ),
+  },
 });
 
-export const LongIntro = meta.story({
-  args: { intro: LONG_INTRO },
+// The longest intro: an invitation for someone without an account.
+export const Invitation = meta.story({
+  args: {
+    intro: `${INVITATION_LINK_COPY.intro("Ada Lovelace", "Autumn Seminar")} ${INVITATION_LINK_COPY.needsName}`,
+    children: (
+      <ContinueForm
+        token="story-invitation-token"
+        destination={undefined}
+        signup={{ timeZones: TIME_ZONES }}
+      />
+    ),
+  },
 });

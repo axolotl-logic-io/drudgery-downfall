@@ -28,8 +28,6 @@ const meta = preview.meta({
   args: { monster: GLUTTON, variant: "sheet" },
 });
 
-export const BesideStatSheet = meta.story({ decorators: [cardFrame] });
-
 export const CanFlee = meta.story({
   args: { children: fleeButton(false) },
   decorators: [cardFrame],

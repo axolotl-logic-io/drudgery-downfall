@@ -8,18 +8,6 @@ const meta = preview.meta({
 
 export const Default = meta.story({});
 
-export const Compact = meta.story({
-  args: { compact: true },
-});
-
-export const Outline = meta.story({
-  args: { tone: "outline" },
-});
-
 export const Pending = meta.story({
   args: { tone: "pending" },
-});
-
-export const Resting = meta.story({
-  args: { resting: true },
 });

@@ -35,5 +35,8 @@ export const Move = meta.story({
 });
 
 export const WithProblem = meta.story({
-  args: { problem: ESSAY_COPY.cycle },
+  args: {
+    mode: { kind: "move", node: SUBSECTION_NODE },
+    problem: ESSAY_COPY.cycle,
+  },
 });

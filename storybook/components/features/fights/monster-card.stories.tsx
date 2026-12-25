@@ -60,7 +60,9 @@ export const SlainBefore = meta.story({
   },
 });
 
-export const Blocked = meta.story({ args: { reason: FIGHTS_COPY.noHealth } });
+export const Blocked = meta.story({
+  args: { reason: FIGHTS_COPY.requiredWork(GLUTTON) },
+});
 
 // While the fight is being saved.
 export const Starting = meta.story({ args: { busy: true, starting: true } });

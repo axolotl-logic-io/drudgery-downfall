@@ -5,7 +5,7 @@ import {
   THESIS_ENTRY,
 } from "#storybook/shared/grimoire-entries.ts";
 import { PASSAGES } from "#storybook/shared/grimoires.ts";
-import { TASKS, THESIS_ID } from "#storybook/shared/passages.ts";
+import { LIFE_ID, TASKS, THESIS_ID } from "#storybook/shared/passages.ts";
 import type { GrimoireFolio } from "@/components/features/grimoires/grimoire-folios.ts";
 import { PinnedGrimoireCard } from "@/components/features/grimoires/pinned-grimoire-card.tsx";
 
@@ -45,11 +45,26 @@ export const PairedPassages = meta.story({
   },
 });
 
-export const LifeGrimoireEmpty = meta.story({
+// A grimoire just after the user pins it, before its passages arrive.
+export const JustPinned = meta.story({
   args: {
-    entry: { ...LIFE_ENTRY, openTasks: 0 },
+    entry: LIFE_ENTRY,
     folio: undefined,
-    selected: [],
+    selected: null,
+    shown: [],
+  },
+});
+
+export const WithoutPassages = meta.story({
+  args: {
+    entry: { ...LIFE_ENTRY, openTasks: 0, passageCount: 0 },
+    folio: {
+      id: LIFE_ID,
+      passages: [],
+      defaultPassages: [],
+      tallies: undefined,
+    },
+    selected: null,
     shown: [],
   },
 });

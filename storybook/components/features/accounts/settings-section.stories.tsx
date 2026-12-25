@@ -1,42 +1,17 @@
-import type { JSX } from "react";
 import preview from "#.storybook/preview.tsx";
+import { NameForm } from "@/components/features/accounts/name-form.tsx";
 import { SettingsSection } from "@/components/features/accounts/settings-section.tsx";
-
-const SECTION_ID = "display-name";
-const SECTION_HEADING = "Display name";
-const SETTING_TEXT =
-  "Your display name appears on your grimoires and in shared essays.";
-
-function settingBody(): JSX.Element {
-  return (
-    <>
-      <p className="text-sm text-muted">{SETTING_TEXT}</p>
-      <p className="font-semibold">Ann Shteir</p>
-    </>
-  );
-}
+import { ACCOUNT_COPY } from "@/copy/features/accounts/account.ts";
 
 // One section of the account settings page: a panel with a heading and the
 // settings it holds.
 const meta = preview.meta({
   component: SettingsSection,
   args: {
-    id: SECTION_ID,
-    heading: SECTION_HEADING,
-    children: settingBody(),
+    id: "name",
+    heading: ACCOUNT_COPY.nameHeading,
+    children: <NameForm name="Maren Ashford" />,
   },
 });
 
 export const Default = meta.story({});
-
-export const Empty = meta.story({
-  args: {
-    id: "danger-zone",
-    heading: "Delete account",
-    children: (
-      <p className="text-sm text-muted">
-        No settings are open to change in this section yet.
-      </p>
-    ),
-  },
-});

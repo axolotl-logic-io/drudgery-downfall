@@ -36,7 +36,7 @@ export const Removable = meta.story({ args: { number: 3, removable: true } });
 
 export const Refused = meta.story({
   args: {
-    part: { key: PART_KEY, text: "", problem: "Enter the task." },
+    part: { key: PART_KEY, text: "", problem: PASSAGES_COPY.invalidText },
     removable: true,
   },
 });

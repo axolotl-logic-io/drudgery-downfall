@@ -6,6 +6,9 @@ import {
   AddBoxHint,
   AddBoxRow,
 } from "@/components/base/add-box.tsx";
+import { GRIMOIRE_OVERVIEW_COPY } from "@/copy/features/grimoires/grimoire-overview.ts";
+
+const TASK_TEXT = "Water the seedlings";
 
 const meta = preview.meta({
   component: AddBox,
@@ -53,10 +56,12 @@ export const WithError = meta.story({
         <AddBoxField
           aria-invalid={true}
           aria-label="Task"
-          defaultValue="Water the seedlings"
+          defaultValue={TASK_TEXT}
         />
       </AddBoxRow>
-      <AddBoxError>Exercise already has that text.</AddBoxError>
+      <AddBoxError>
+        {GRIMOIRE_OVERVIEW_COPY.adder.already(TASK_TEXT, false)}
+      </AddBoxError>
     </AddBox>
   ),
 });

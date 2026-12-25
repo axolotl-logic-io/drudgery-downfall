@@ -3,6 +3,7 @@ import type {
   CitationCollection,
 } from "@/domain/features/essays/citation.ts";
 import type { EssayAddress } from "@/domain/features/essays/essay-address.ts";
+import type { EssayNote } from "@/domain/features/essays/essay-note.ts";
 import type { EssayToolsView } from "@/domain/features/essays/essay-words.ts";
 import { NODE_ID, type OutlineNode } from "@/domain/features/essays/outline.ts";
 import type { ParagraphView } from "@/domain/features/essays/paragraph.ts";
@@ -153,6 +154,23 @@ const DRAFT_VIEW: EssayToolsView = {
   today: "2026-12-19",
 };
 
+// An essay with a word goal and a note, as the panel beside it takes them.
+const PANEL_ESSAY: {
+  readonly address: EssayAddress;
+  readonly view: EssayToolsView;
+  readonly notes: readonly EssayNote[];
+} = {
+  address: ADDRESS,
+  view: { ...DRAFT_VIEW, wordGoal: 1000 },
+  notes: [
+    {
+      id: "note-1",
+      text: "Check the herbarium accession numbers before revising the second section.",
+      createdAt: new Date("2026-12-18T16:30:00.000Z"),
+    },
+  ],
+};
+
 export {
   ADDRESS,
   CITATION,
@@ -165,6 +183,7 @@ export {
   NEXT_NODE,
   NEXT_PARAGRAPH,
   NODES,
+  PANEL_ESSAY,
   REFERENCE,
   SECTION_ID,
   SECTION_NODE,

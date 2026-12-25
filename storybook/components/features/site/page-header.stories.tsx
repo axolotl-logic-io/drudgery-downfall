@@ -1,46 +1,14 @@
-import Link from "next/link";
-import type { JSX } from "react";
 import preview from "#.storybook/preview.tsx";
 import {
   PageHeader,
   SiteLinks,
 } from "@/components/features/site/page-header.tsx";
 import { SitePanel } from "@/components/features/site/site-panel.tsx";
-import { SITE_COPY } from "@/copy/shared/site.ts";
-
-function renderTrail(
-  items: readonly { readonly label: string; readonly href?: string }[],
-): JSX.Element {
-  return (
-    <nav
-      aria-label="Breadcrumb"
-      className="flex min-w-0 items-center gap-1.5 text-sm"
-    >
-      {items.map((item, index) => (
-        <span className="flex min-w-0 items-center gap-1.5" key={item.label}>
-          {index > 0 && (
-            <span aria-hidden="true" className="text-muted">
-              {SITE_COPY.breadcrumbSeparator}
-            </span>
-          )}
-          {item.href !== undefined && (
-            <Link className="truncate hover:underline" href={item.href}>
-              {item.label}
-            </Link>
-          )}
-          {item.href === undefined && (
-            <h1
-              className="truncate font-heading font-semibold"
-              data-trail-heading=""
-            >
-              {item.label}
-            </h1>
-          )}
-        </span>
-      ))}
-    </nav>
-  );
-}
+import { TrailBand } from "@/components/features/site/trail-band.tsx";
+import { HOME_PATH } from "@/constants/shared/routes.ts";
+import { FIGHTS_COPY } from "@/copy/features/fights/fights.ts";
+import { HOME_COPY } from "@/copy/features/home/home.ts";
+import { TIMER_COPY } from "@/copy/features/timer/timer.ts";
 
 const meta = preview.meta({
   component: PageHeader,
@@ -52,19 +20,20 @@ const meta = preview.meta({
 export const SignedIn = meta.story({
   args: {
     panel: <SitePanel links={<SiteLinks signedIn={true} />} />,
-    trail: renderTrail([
-      { label: "Grimoires", href: "/grimoires" },
-      { label: "Thesis", href: "/grimoires/thesis" },
-      { label: "Tasks" },
-    ]),
-    showTimerPanel: true,
+    trail: (
+      <TrailBand
+        items={[
+          { label: HOME_COPY.heading, href: HOME_PATH },
+          { label: FIGHTS_COPY.badlands },
+        ]}
+      />
+    ),
   },
 });
 
 export const Visitor = meta.story({
   args: {
     panel: <SitePanel links={<SiteLinks signedIn={false} />} />,
-    trail: renderTrail([{ label: "Timer" }]),
-    showTimerPanel: false,
+    trail: <TrailBand items={[{ label: TIMER_COPY.heading }]} />,
   },
 });
