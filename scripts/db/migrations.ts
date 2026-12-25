@@ -86,7 +86,8 @@ async function migrationState(
 
 // Applies every pending migration, or none if one fails. A migration that
 // waits longer than LOCK_TIMEOUT_MS for a lock fails, because every later query
-// on the table would wait behind it.
+// on the table would wait behind it. Its statements may take as long as they
+// need, whatever limit the database role sets.
 async function applyMigrations(
   databaseUrl: string,
   migrationsFolder = MIGRATIONS_FOLDER,
@@ -101,6 +102,7 @@ async function applyMigrations(
     // ends it.
     await client.query("BEGIN");
     await client.query(`SET LOCAL lock_timeout = ${LOCK_TIMEOUT_MS}`);
+    await client.query("SET LOCAL statement_timeout = 0");
     await migrate(drizzle({ client }), { migrationsFolder });
   } finally {
     await client.end();
