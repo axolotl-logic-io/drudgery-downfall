@@ -8,6 +8,7 @@ import {
   addMember,
   addRemovedMember,
 } from "#tests/shared/stored-members-test-kit.ts";
+import { savedPassage } from "#tests/shared/test-database/data-test-kit.ts";
 import { readParagraphEditor } from "#tests/shared/test-database/page-reads-test-kit.ts";
 import { testUser } from "#tests/shared/test-database/user-test-kit.ts";
 import { steerZotero } from "#tests/shared/zotero/fake-zotero-test-kit.ts";
@@ -24,7 +25,6 @@ import type {
   ZoteroReference,
 } from "@/domain/features/zotero/zotero-passage.ts";
 import { saveParagraph } from "@/server/features/essays/paragraph-writes.ts";
-import { savePassage } from "@/server/features/passages/passage-writes.ts";
 import {
   editZoteroReference,
   moveZoteroReference,
@@ -174,14 +174,10 @@ async function citedParagraph(
     readonly ownText: string | null;
   }[],
 ): Promise<() => ReturnType<typeof readParagraphEditor>> {
-  const essay = await savePassage(owner.id, grimoireId, {
+  const essay = await savedPassage(owner.id, grimoireId, {
     type: "essay",
     name: "Floods and memory",
   });
-  requireTestCondition(
-    typeof essay === "object" && "id" in essay,
-    "Essay was not created",
-  );
   const address = { grimoireId, essayId: essay.id };
   const citations = references.map(({ id, ownText }) => ({
     id: crypto.randomUUID(),

@@ -11,11 +11,19 @@
 
 import { getTableColumns, type SQL, sql } from "drizzle-orm";
 import { databaseInstant } from "@/server/shared/db/database-clock.ts";
+import { events } from "@/server/shared/db/tables/events.ts";
 import { tasks } from "@/server/shared/db/tables/passages.ts";
 
 // The date of a timestamptz in the grimoire owner's time zone.
 function dateInTimeZone(instant: SQL, timeZone: SQL): SQL<string> {
   return sql<string>`(${instant} at time zone ${timeZone})::date`;
+}
+
+// The date that an events row's check-off counts for: the one saved with it, or
+// else the date it was made in the grimoire owner's time zone.
+function checkOffDay(timeZone: SQL): SQL<string> {
+  const gainedOn = dateInTimeZone(sql`${events.gainedAt}`, timeZone);
+  return sql<string>`coalesce(${events.checkOffDay}, ${gainedOn})`;
 }
 
 // The date at an instant, a Postgres timestamptz, as a Postgres date in the
@@ -88,6 +96,7 @@ export {
   CHECKED_OFF_NOW,
   checkedOffOn,
   checkedOffOnDate,
+  checkOffDay,
   dateInTimeZone,
   GRIMOIRE_TODAY,
   TASK_COLUMNS,

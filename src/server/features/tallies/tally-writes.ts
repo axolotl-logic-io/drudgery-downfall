@@ -2,11 +2,11 @@
 // (src/domain/features/tallies/tally.ts). Increments and day totals earn no
 // experience, and stay outside a passage's undo.
 
-import { and, eq, sql } from "drizzle-orm";
+import { and, eq, type SQL, sql } from "drizzle-orm";
 import { TALLY_DAYS } from "@/constants/features/tallies/tallies.ts";
 import type { TaskId } from "@/domain/features/passages/task.ts";
+import type { TallyChange } from "@/domain/features/tallies/tally.ts";
 import type { GrimoireId, UserId } from "@/domain/shared/ids.ts";
-import type { LocalDate } from "@/domain/shared/local-date.ts";
 import { GRIMOIRE_TODAY } from "@/server/shared/db/grimoire-today.ts";
 import { lockGrimoires } from "@/server/shared/db/grimoire-write-lock.ts";
 import { passageOpenTo, taskOpenTo } from "@/server/shared/db/owner-scope.ts";
@@ -20,25 +20,43 @@ import { writeTransaction } from "@/server/shared/db/write-transaction.ts";
 // past what a day can hold.
 type TallyResult = "saved" | "missing" | "out-of-range" | "too-large";
 
-// Sets a tally's total on a date, or without one adds to its total on the
-// grimoire's today. The date must be one of the last TALLY_DAYS up to that
-// today, and the new total must fit a day.
+interface DayWrite {
+  readonly date: SQL<string>;
+  readonly amount: string;
+  // The new total of a date that already has one.
+  readonly total: SQL;
+}
+
+function dayWrite(change: TallyChange): DayWrite {
+  if (change.kind === "increment") {
+    return {
+      date: GRIMOIRE_TODAY,
+      amount: change.amount,
+      total: sql`${tallyDays.total} + excluded.total`,
+    };
+  }
+  return {
+    date: sql`${change.date}::date`,
+    amount: change.total,
+    total: sql`excluded.total`,
+  };
+}
+
+// Sets a tally's total on a date, or adds to its total on the grimoire's today.
+// The date must be one of the last TALLY_DAYS up to that today, and the new
+// total must fit a day.
 async function writeTallyDay(
   user: UserId,
   grimoireId: GrimoireId,
-  change: {
-    readonly id: TaskId;
-    readonly date?: LocalDate | undefined;
-    readonly amount: string;
-  },
+  change: TallyChange & { readonly id: TaskId },
 ): Promise<TallyResult> {
+  const { date, amount, total } = dayWrite(change);
   const result = await writeTransaction(
     "writeTallyDay",
     async (tx): Promise<TallyResult> => {
       if ((await lockGrimoires(tx, user, [grimoireId])) === "missing") {
         return "missing";
       }
-      const date = sql<string>`coalesce(${change.date ?? null}::date, ${GRIMOIRE_TODAY})`;
       const tally = tx.$with("tally").as(
         tx
           .select({
@@ -60,10 +78,6 @@ async function writeTallyDay(
             ),
           ),
       );
-      const total =
-        change.date === undefined
-          ? sql`${tallyDays.total} + excluded.total`
-          : sql`excluded.total`;
       const saved = tx.$with("saved").as(
         tx
           .insert(tallyDays)
@@ -73,7 +87,7 @@ async function writeTallyDay(
                 grimoireId: sql`${grimoireId}::uuid`.as("grimoire_id"),
                 taskId: sql`${change.id}::uuid`.as("task_id"),
                 localDate: tally.date,
-                total: sql`${change.amount}::numeric`.as("total"),
+                total: sql`${amount}::numeric`.as("total"),
               })
               .from(tally)
               .where(sql`${tally.isInRange}`),

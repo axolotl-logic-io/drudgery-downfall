@@ -123,7 +123,11 @@ async function seedTallies(
       );
       const tally = passage?.tasks.at(-1);
       requireTestCondition(tally !== undefined, "The tally was not saved");
-      await writeTallyDay(account.id, grimoire, { id: tally.id, amount: "5" });
+      await writeTallyDay(account.id, grimoire, {
+        kind: "increment",
+        id: tally.id,
+        amount: "5",
+      });
     });
     return passageId;
   });

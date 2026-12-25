@@ -11,7 +11,7 @@ import type { UserId } from "@/domain/shared/ids.ts";
 import type { LocalDate } from "@/domain/shared/local-date.ts";
 import {
   checkedOffOnDate,
-  dateInTimeZone,
+  checkOffDay,
 } from "@/server/shared/db/grimoire-today.ts";
 import {
   activeTasks,
@@ -55,11 +55,7 @@ const RECURRING_COLUMN: SQL<readonly RecurringRow[]> = readRows(
   (select) => activeTasks(select, tasks.recurring),
 );
 
-const GAINED_ON: SQL<string> = dateInTimeZone(
-  sql`${events.gainedAt}`,
-  OPEN_GRIMOIRES.columns.timeZone,
-);
-const CHECK_OFF_DAY: SQL<string> = sql`coalesce(${events.checkOffDay}, ${GAINED_ON})::text`;
+const CHECK_OFF_DAY: SQL<string> = sql`${checkOffDay(OPEN_GRIMOIRES.columns.timeZone)}::text`;
 
 const CHECK_OFF_FIELDS = {
   grimoireId: OPEN_GRIMOIRES.columns.id,

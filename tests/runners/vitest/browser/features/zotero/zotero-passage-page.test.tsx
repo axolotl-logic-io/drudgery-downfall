@@ -90,7 +90,7 @@ describe("the page of a Zotero List passage", () => {
   describe("search, settings and Sync", () => {
     test("shows Works Cited entries and offers search and settings", async () => {
       vi.mocked(saveZoteroPassageSettingsAction).mockResolvedValue({
-        saved: true,
+        kind: "saved",
       });
       await renderPage(reading(), true);
 

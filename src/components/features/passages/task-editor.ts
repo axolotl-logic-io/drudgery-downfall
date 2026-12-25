@@ -12,7 +12,7 @@ type ValidateText = (text: string) => { text: string } | { problem: string };
 function validateTaskText(value: string): ReturnType<ValidateText> {
   const text = TASK_TEXT.safeParse(value).data;
   if (text === undefined) {
-    return { problem: PASSAGES_COPY.changeProblems["invalid-text"] };
+    return { problem: PASSAGES_COPY.invalidText };
   }
   return { text };
 }

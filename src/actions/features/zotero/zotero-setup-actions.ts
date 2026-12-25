@@ -10,6 +10,7 @@ import { ZOTERO_COPY } from "@/copy/features/zotero/zotero.ts";
 import {
   PASSAGE_ID,
   PASSAGE_WORD,
+  type PassageFormResult,
   type PassageNameConflict,
 } from "@/domain/features/passages/passage.ts";
 import { IMPORT_PROBLEM, ZOTERO_KEY } from "@/domain/features/zotero/zotero.ts";
@@ -39,9 +40,6 @@ import { grimoirePath } from "@/util/features/grimoires/grimoire-path.ts";
 interface ZoteroFormState {
   readonly draft?: Partial<Record<string, string>>;
   readonly error?: string;
-  // What is wrong with the name, for the name's own field to show.
-  readonly nameProblem?: string;
-  readonly saved?: true;
 }
 
 interface DisconnectedZotero extends SavedAction {
@@ -177,18 +175,22 @@ async function createZoteroPassageAction(
 // Saves the owner's passage name and whether the passage is checkable.
 async function saveZoteroPassageSettingsAction(
   form: FormData,
-): Promise<ZoteroFormState> {
+): Promise<PassageFormResult> {
   const user = await requireUser();
   const draft = draftOf(form);
   const input = SETTINGS_FORM.safeParse(draft);
   if (!input.success) {
-    return { draft, error: refusal("missing") };
+    return { kind: "problem", draft, error: refusal("missing") };
   }
   const { grimoireId, passageId, checkable, ...typed } = input.data;
   const name = PASSAGE_WORD.safeParse(typed.name);
   if (!name.success) {
     const [issue] = name.error.issues;
-    return { draft, nameProblem: PASSAGES_COPY.nameProblem(issue?.message) };
+    return {
+      kind: "name-problem",
+      draft,
+      nameProblem: PASSAGES_COPY.nameProblem(issue?.message),
+    };
   }
   const outcome = await refuseAppError(
     () =>
@@ -200,9 +202,9 @@ async function saveZoteroPassageSettingsAction(
     (error) => ({ error }),
   );
   if (outcome !== "saved") {
-    return { draft, error: refusal(outcome) };
+    return { kind: "problem", draft, error: refusal(outcome) };
   }
-  return { saved: true };
+  return { kind: "saved" };
 }
 
 // Ends the user's Zotero connection and revokes its key.

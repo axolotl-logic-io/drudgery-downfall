@@ -264,9 +264,7 @@ describe("a passage's page", () => {
 
     await expect
       .element(addBox())
-      .toHaveAccessibleDescription(
-        containing(PASSAGES_COPY.changeProblems["invalid-text"]),
-      );
+      .toHaveAccessibleDescription(containing(PASSAGES_COPY.invalidText));
     await expect.element(addBox()).toHaveValue(text);
   });
 

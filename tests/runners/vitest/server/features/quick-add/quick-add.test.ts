@@ -21,15 +21,12 @@ import {
   saveQuickAddAction,
 } from "@/actions/features/quick-add/quick-add-actions.ts";
 import { NO_EVENTS } from "@/constants/features/experience/experience.ts";
-import { QUICK_ADD_MAX } from "@/constants/features/passages/passages.ts";
+import { TASK_LINE_MAX } from "@/constants/features/passages/passages.ts";
 import { PASSAGES_COPY } from "@/copy/features/passages/passages.ts";
 import { QUICK_ADD_COPY } from "@/copy/features/quick-add/quick-add.ts";
 import type { User } from "@/domain/features/accounts/user.ts";
 import type { Grimoire } from "@/domain/features/grimoires/grimoire.ts";
-import {
-  PASSAGE_ID,
-  type PassageId,
-} from "@/domain/features/passages/passage.ts";
+import type { PassageId } from "@/domain/features/passages/passage.ts";
 import type { QuickAddGrimoires } from "@/domain/features/quick-add/quick-add.ts";
 import { changeGrimoireStatus } from "@/server/features/grimoires/grimoire-writes.ts";
 
@@ -99,10 +96,10 @@ describe("what Quick Add offers and saves", () => {
       }),
     ).resolves.toStrictEqual({
       kind: "problem",
-      text: QUICK_ADD_COPY.tooLongForPassage,
+      text: "Keep the task on one line.",
     });
     await expect(
-      readTasksNow(owner.id, grimoire.id, PASSAGE_ID.parse(ideas.id)),
+      readTasksNow(owner.id, grimoire.id, ideas.id),
     ).resolves.toStrictEqual([]);
   });
 
@@ -216,12 +213,12 @@ describe("what Quick Add offers and saves", () => {
       saveQuickAddAction({ ...target, text: " \n\t " }),
     ).resolves.toStrictEqual({
       kind: "problem",
-      text: QUICK_ADD_COPY.problem("empty"),
+      text: QUICK_ADD_COPY.problem("missing"),
     });
     await expect(
       saveQuickAddAction({
         ...target,
-        text: "a".repeat(QUICK_ADD_MAX + 1),
+        text: "a".repeat(TASK_LINE_MAX + 1),
       }),
     ).resolves.toStrictEqual({
       kind: "problem",
@@ -231,7 +228,7 @@ describe("what Quick Add offers and saves", () => {
       readTasksNow(owner.id, grimoire.id, passageId),
     ).resolves.toStrictEqual([]);
 
-    const longest = "a".repeat(QUICK_ADD_MAX);
+    const longest = "a".repeat(TASK_LINE_MAX);
 
     await expect(
       saveQuickAddAction({ ...target, text: `  ${longest}  ` }),

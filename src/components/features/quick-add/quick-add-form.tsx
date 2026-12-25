@@ -17,6 +17,7 @@ import type {
 } from "@/components/features/passages/task-draft.ts";
 import type { ValidateText } from "@/components/features/passages/task-editor.ts";
 import { QUICK_ADD_COPY } from "@/copy/features/quick-add/quick-add.ts";
+import { TASK_TEXT } from "@/domain/features/passages/passage.ts";
 import type { SavedPassageChange } from "@/domain/features/passages/task.ts";
 import type {
   QuickAddGrimoire,
@@ -26,18 +27,18 @@ import type { ActionResult } from "@/domain/shared/action-result.ts";
 import { useGrimoireAction } from "@/hooks/features/grimoires/use-grimoire-action.ts";
 import { usePassageChangeAction } from "@/hooks/features/passages/use-passage-changes.ts";
 import { usePassageDestination } from "@/hooks/features/passages/use-passage-destination.ts";
-import { checkQuickAddText } from "@/util/features/quick-add/quick-add.ts";
 
 type SaveQuickAdd = (
   request: QuickAddRequest,
 ) => Promise<ActionResult<SavedPassageChange>>;
 
 function validateQuickAdd(text: string): ReturnType<ValidateText> {
-  const checked = checkQuickAddText(text);
-  if ("problem" in checked) {
-    return { problem: QUICK_ADD_COPY.problem(checked.problem) };
+  const checked = TASK_TEXT.safeParse(text);
+  if (!checked.success) {
+    const [issue] = checked.error.issues;
+    return { problem: QUICK_ADD_COPY.problem(issue?.message) };
   }
-  return checked;
+  return { text: checked.data };
 }
 
 // The text to add and the passage to add it to, in a grimoire Quick Add offers.
@@ -67,7 +68,6 @@ function QuickAddForm({
     QuickAddGrimoire["passages"][number],
     QuickAddGrimoire
   >(grimoires, grimoireId);
-  const { value: passageId } = passageField;
   const passageKind = chosenPassage?.type;
   // Kept as the passage changes, like the grimoire and passage, and sent only
   // into a task passage.
@@ -89,20 +89,28 @@ function QuickAddForm({
   }
   const save = useCallback(
     ({ text }: TaskDraft, refuse: Refuse): Promise<boolean> => {
-      let request: QuickAddRequest = { grimoireId: chosenId, passageId, text };
+      report({});
+      if (chosen === undefined || chosenPassage === undefined) {
+        refuse(QUICK_ADD_COPY.choosePassage);
+        return Promise.resolve(false);
+      }
+      let request: QuickAddRequest = {
+        grimoireId: chosen.id,
+        passageId: chosenPassage.id,
+        text,
+      };
       let savedTo = QUICK_ADD_COPY.savedToPassage;
       if (addsCheckedOff) {
         request = { ...request, checkedOff: true };
         savedTo = QUICK_ADD_COPY.savedCheckedOff;
       }
-      report({});
       return run(request, {
-        savedStatus: savedTo(chosen?.name ?? "", chosenPassage?.name ?? ""),
+        savedStatus: savedTo(chosen.name, chosenPassage.name),
         formProblem: refuse,
         report,
       });
     },
-    [addsCheckedOff, chosen, chosenId, chosenPassage, passageId, report, run],
+    [addsCheckedOff, chosen, chosenPassage, report, run],
   );
   return (
     <TaskComposer

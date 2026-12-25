@@ -77,20 +77,19 @@ function NamedPassageForm({
     onBusy(true);
     await request(async (): Promise<ActionResult> => {
       const answer = await savePassageAction(form);
-      const { saved, error, passageId } = answer;
-      if (saved !== true) {
-        isNameRefused = answer.nameProblem !== undefined;
+      if (answer.kind === "name-problem") {
+        isNameRefused = true;
         setNameProblem(answer.nameProblem);
-        return {
-          kind: "problem",
-          text: answer.nameProblem ?? error ?? COPY.failed,
-        };
+        return { kind: "problem", text: answer.nameProblem };
+      }
+      if (answer.kind === "problem") {
+        return { kind: "problem", text: answer.error };
       }
       onSaved();
-      if (kind === "essay" && passageId !== undefined) {
-        router.push(grimoirePath(grimoireId, passageId));
-      } else {
+      if (answer.passageId === undefined) {
         notify(GRIMOIRE_OVERVIEW_COPY.allPassages.made(name));
+      } else {
+        router.push(grimoirePath(grimoireId, answer.passageId));
       }
       return { kind: "saved" };
     }).finally(() => {

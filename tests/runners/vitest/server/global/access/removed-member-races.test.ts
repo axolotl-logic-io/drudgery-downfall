@@ -104,7 +104,7 @@ describe("a write that waits for the grimoire", () => {
       write: "a new passage",
       start: ({ member, grimoire }: SharedTask) =>
         savePassage(member.id, grimoire.id, { name: "Runs", type: "task" }),
-      answer: "missing",
+      answer: { kind: "missing" },
     },
     {
       write: "a passage's new name",
@@ -115,7 +115,7 @@ describe("a write that waits for the grimoire", () => {
           { name: "Runs", type: "task" },
           { passageId },
         ),
-      answer: "missing",
+      answer: { kind: "missing" },
     },
     {
       write: "a passage's new kind",
@@ -126,7 +126,7 @@ describe("a write that waits for the grimoire", () => {
           { name: "Runs", type: "tally" },
           { passageId },
         ),
-      answer: "missing",
+      answer: { kind: "missing" },
     },
     {
       write: "a passage that moves to the member's own grimoire",
@@ -139,7 +139,7 @@ describe("a write that waits for the grimoire", () => {
           { passageId, destination: id },
         );
       },
-      answer: "missing",
+      answer: { kind: "missing" },
     },
     {
       write: "a task that moves to the member's own grimoire",
@@ -199,7 +199,11 @@ describe("a write that waits for the grimoire", () => {
 
     await expect(
       writeOnceRemoved(member.id, grimoire.id, () =>
-        writeTallyDay(member.id, grimoire.id, { id: tally.id, amount: "1" }),
+        writeTallyDay(member.id, grimoire.id, {
+          kind: "increment",
+          id: tally.id,
+          amount: "1",
+        }),
       ),
     ).resolves.toStrictEqual([{ status: "fulfilled", value: "missing" }]);
     await expect(

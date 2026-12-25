@@ -211,7 +211,7 @@ describe("grimoire Overview", () => {
     });
 
     test("makes a passage of the chosen kind and shows the notification", async () => {
-      vi.mocked(savePassageAction).mockResolvedValue({ saved: true });
+      vi.mocked(savePassageAction).mockResolvedValue({ kind: "saved" });
       await openNewPassage();
 
       await expect
@@ -277,7 +277,7 @@ describe("grimoire Overview", () => {
       await expect.element(name).toBeVisible();
 
       const problem = "Use a shorter name, of at most 80 characters.";
-      saving.answer({ nameProblem: problem });
+      saving.answer({ kind: "name-problem", draft: {}, nameProblem: problem });
 
       await expect
         .element(name)

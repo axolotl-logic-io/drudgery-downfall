@@ -15,7 +15,7 @@ import { saveEndedFights } from "@/server/features/fights/fight-results.ts";
 import { checkOff } from "@/server/features/passages/check-off-writes.ts";
 import type { Transaction } from "@/server/shared/db/client.ts";
 import { databaseInstant } from "@/server/shared/db/database-clock.ts";
-import { dateInTimeZone } from "@/server/shared/db/grimoire-today.ts";
+import { checkOffDay } from "@/server/shared/db/grimoire-today.ts";
 import { lockTask } from "@/server/shared/db/grimoire-write-lock.ts";
 import { expireReads } from "@/server/shared/db/read-cache.ts";
 import { events } from "@/server/shared/db/tables/events.ts";
@@ -72,8 +72,7 @@ async function markWithin(
   }
   await saveEndedFights(tx, fighters);
   const source = String(number);
-  const gainedOn = dateInTimeZone(sql`${events.gainedAt}`, sql`${timeZone}`);
-  const ownerDate = sql`coalesce(${events.checkOffDay}, ${gainedOn})`;
+  const ownerDate = checkOffDay(sql`${timeZone}`);
   const inPeriod = and(
     eq(events.grimoireId, grimoireId),
     eq(events.event, "checking-off"),

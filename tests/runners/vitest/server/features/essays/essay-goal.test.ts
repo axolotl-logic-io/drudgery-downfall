@@ -43,7 +43,7 @@ describe("an essay's word goal, saved with the passage's settings", () => {
     const expired = await tagsExpiredBy(async () => {
       await expect(
         savePassageAction(formOf({ ...fields, wordGoal: "2e3" })),
-      ).resolves.toStrictEqual({ saved: true });
+      ).resolves.toStrictEqual({ kind: "saved" });
     });
 
     expect([...outlineTags].some((tag) => expired.has(tag))).toBe(true);
@@ -59,7 +59,7 @@ describe("an essay's word goal, saved with the passage's settings", () => {
     const renamed = { ...fields, name: "Night trains in Europe" };
 
     await expect(savePassageAction(formOf(renamed))).resolves.toStrictEqual({
-      saved: true,
+      kind: "saved",
     });
     await expect(readEssayExport(member.id, address)).resolves.toMatchObject({
       title: renamed.name,
@@ -69,7 +69,7 @@ describe("an essay's word goal, saved with the passage's settings", () => {
     });
     await expect(
       savePassageAction(formOf({ ...renamed, wordGoal: "" })),
-    ).resolves.toStrictEqual({ saved: true });
+    ).resolves.toStrictEqual({ kind: "saved" });
     await expect(readEssayOutline(member.id, address)).resolves.toMatchObject({
       wordGoal: null,
     });

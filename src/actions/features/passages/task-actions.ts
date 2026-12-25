@@ -18,6 +18,10 @@ async function changeTaskAction(
   const user = await requireUser();
   const input = PASSAGE_CHANGE_REQUEST.safeParse(request);
   if (!input.success) {
+    const [, field, part] = input.error.issues[0]?.path ?? [];
+    if (field === "text" || (field === "texts" && part !== undefined)) {
+      return { kind: "problem", text: PASSAGES_COPY.invalidText };
+    }
     return { kind: "problem", text: PASSAGES_COPY.invalidChange };
   }
   return await refuseAppError(

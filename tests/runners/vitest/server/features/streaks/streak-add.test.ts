@@ -83,7 +83,7 @@ describe("adding a recurring task from Home", () => {
     );
     const experience = await readExperience(owner.id);
 
-    const added = await addMonthly(owner, tasks, "  Prune the roses  ");
+    const added = await addMonthly(owner, tasks, "Prune the roses");
     const version = added.passage?.version;
     requireTestCondition(
       version !== undefined && before.passage !== undefined,

@@ -7,6 +7,9 @@
 // timestamp column gives a Date, and mapWith says how to decode an
 // expression. Read a numeric or bigint column as text, because JSON can't
 // keep all its digits.
+//
+// readStatement reads the columns of a statement written by hand. Such a
+// statement types its own rows only for one computed flag.
 import {
   Column,
   type DriverValueDecoder,

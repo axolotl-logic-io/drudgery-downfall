@@ -16,6 +16,7 @@ import {
 } from "#tests/shared/test-database/page-reads-test-kit.ts";
 import { testUser } from "#tests/shared/test-database/user-test-kit.ts";
 import type { TaskId } from "@/domain/features/passages/task.ts";
+import { tasksOf } from "./relocation-test-kit.ts";
 import { savedChange, threeTasks } from "./task-changes-test-kit.ts";
 
 describe("splitting a task", () => {
@@ -49,14 +50,6 @@ describe("splitting a task", () => {
       "missing",
       "missing",
     ]);
-    expect(
-      (
-        await writeAndReadPassage(member.id, grimoire.id, passageId, {
-          ...split,
-          texts: ["Shop for flour", " "],
-        })
-      ).kind,
-    ).toBe("invalid-text");
 
     const saved = await writeAndReadPassage(
       member.id,
@@ -73,6 +66,13 @@ describe("splitting a task", () => {
       { text: "Shop for yeast", taskNumber: 4, recurring: true },
       { text: "Shop for salt", taskNumber: 5, cadence: "weekly" },
       { id: bake.id, text: "Bake" },
+    ]);
+    await expect(tasksOf({ id: passageId })).resolves.toMatchObject([
+      { recurringSince: null },
+      { recurringSince: expect.any(Date) },
+      { recurringSince: expect.any(Date) },
+      { recurringSince: expect.any(Date) },
+      { recurringSince: null },
     ]);
     expect((await readExperience(member.id)).counts.adding).toBe(2);
   });
@@ -99,7 +99,7 @@ describe("splitting into a text that is taken", () => {
     const kit = await threeTasks();
 
     await expect(
-      kit.change({ kind: "split", id: kit.mix.id, texts: ["Weigh", "WEIGH "] }),
+      kit.change({ kind: "split", id: kit.mix.id, texts: ["Weigh", "WEIGH"] }),
     ).resolves.toStrictEqual({ kind: "equal-parts" });
   });
 

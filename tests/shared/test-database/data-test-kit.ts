@@ -45,12 +45,9 @@ async function testGrimoire(
 async function savedPassage(
   ...save: Parameters<typeof savePassage>
 ): Promise<Passage> {
-  const passage = await savePassage(...save);
-  requireTestCondition(
-    typeof passage === "object" && "id" in passage,
-    "The passage was not saved",
-  );
-  return passage;
+  const saved = await savePassage(...save);
+  requireTestCondition(saved.kind === "saved", "The passage was not saved");
+  return saved.passage;
 }
 
 async function writeAndReadPassage(

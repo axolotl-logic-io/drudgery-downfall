@@ -1,7 +1,7 @@
 import { z } from "zod";
 import { SPLIT_PARTS } from "@/constants/features/passages/passages.ts";
 import { CADENCES } from "@/constants/features/streaks/streaks.ts";
-import { PASSAGE_ID } from "@/domain/features/passages/passage.ts";
+import { PASSAGE_ID, TASK_TEXT } from "@/domain/features/passages/passage.ts";
 import type { SavedAction } from "@/domain/shared/action-result.ts";
 import { GRIMOIRE_ID } from "@/domain/shared/ids.ts";
 import type { TASK_FIELDS } from "@/server/features/passages/task-reads.ts";
@@ -21,7 +21,7 @@ const TASK_CHANGE = z.discriminatedUnion("kind", [
   // A new task, with its cadence if it repeats.
   z.object({
     kind: z.literal("add"),
-    text: z.string(),
+    text: TASK_TEXT,
     cadence: z.enum(CADENCES).optional(),
   }),
   z.object({ kind: z.literal("undo"), version: z.number().int().positive() }),
@@ -29,7 +29,7 @@ const TASK_CHANGE = z.discriminatedUnion("kind", [
   z.object({
     kind: z.literal("edit"),
     id: TASK_ID,
-    text: z.string(),
+    text: TASK_TEXT,
     cadence: z.enum(CADENCES).nullable().optional(),
   }),
   // A task replaced by its parts, in its place: the first part keeps the task,
@@ -37,7 +37,7 @@ const TASK_CHANGE = z.discriminatedUnion("kind", [
   z.object({
     kind: z.literal("split"),
     id: TASK_ID,
-    texts: z.array(z.string()).min(SPLIT_PARTS.min).max(SPLIT_PARTS.max),
+    texts: z.array(TASK_TEXT).min(SPLIT_PARTS.min).max(SPLIT_PARTS.max),
   }),
   z.object({
     kind: z.literal("check"),

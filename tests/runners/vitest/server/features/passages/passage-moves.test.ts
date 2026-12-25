@@ -73,7 +73,7 @@ describe("moving a passage to another grimoire", () => {
         { name: tasks.name, type: "task" },
         { passageId: tasks.id, destination: destination.id },
       ),
-    ).resolves.toBe("missing");
+    ).resolves.toStrictEqual({ kind: "missing" });
 
     await changeGrimoireStatus(owner.id, destination.id, "deleted");
 
@@ -84,7 +84,7 @@ describe("moving a passage to another grimoire", () => {
         { name: tasks.name, type: "task" },
         { passageId: tasks.id, destination: destination.id },
       ),
-    ).resolves.toBe("inactive");
+    ).resolves.toStrictEqual({ kind: "inactive" });
     await expect(
       readTasksNow(owner.id, origin.id, tasks.id),
     ).resolves.toMatchObject([{ id: task.id }]);
@@ -130,7 +130,7 @@ describe("moving a passage to another grimoire", () => {
         { name: "Practice", type: "task" },
         { passageId: tasks.id, destination: destination.id },
       ),
-    ).resolves.toMatchObject({ id: tasks.id, name: "Practice" });
+    ).resolves.toMatchObject({ passage: { id: tasks.id, name: "Practice" } });
     await expect(
       readTasksNow(owner.id, origin.id, tasks.id),
     ).resolves.toStrictEqual([]);
@@ -229,7 +229,7 @@ describe("moving a passage to another grimoire", () => {
       ),
     ).resolves.toMatchObject([
       { value: { kind: "saved" } },
-      { value: { id: tasks.id, name: "Trips" } },
+      { value: { passage: { id: tasks.id, name: "Trips" } } },
     ]);
 
     await expect(tasksOf(tasks)).resolves.toMatchObject([
@@ -257,8 +257,8 @@ describe("moving a passage to another grimoire", () => {
         () => move(other.id),
       ),
     ).resolves.toMatchObject([
-      { value: { id: tasks.id } },
-      { status: "fulfilled", value: "missing" },
+      { value: { passage: { id: tasks.id } } },
+      { value: { kind: "missing" } },
     ]);
 
     await expect(tasksOf(tasks)).resolves.toMatchObject([

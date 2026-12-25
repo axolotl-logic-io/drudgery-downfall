@@ -245,7 +245,7 @@ describe("access to a shared grimoire", () => {
       await expect(
         savePassageAction(passageForm(shared)),
       ).resolves.toStrictEqual({
-        saved: true,
+        kind: "saved",
       });
       expect(
         (await readPassages(shared.users.owner.id, grimoire.id)).map(

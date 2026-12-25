@@ -24,19 +24,20 @@ import { QUICK_ADD_COPY } from "@/copy/features/quick-add/quick-add.ts";
 import { SITE_COPY } from "@/copy/shared/site.ts";
 import { PASSAGE_ID } from "@/domain/features/passages/passage.ts";
 import type { QuickAddGrimoire } from "@/domain/features/quick-add/quick-add.ts";
+import { GRIMOIRE_ID } from "@/domain/shared/ids.ts";
 
-const PLANS_ID = "6b778253-0b8a-4c2f-9072-3768bccb3e56";
+const PLANS_ID = PASSAGE_ID.parse("6b778253-0b8a-4c2f-9072-3768bccb3e56");
 const PASSAGES: QuickAddGrimoire["passages"] = [
   { id: PLANS_ID, name: "Plans", type: "task" },
   {
-    id: "ddd24b82-23a2-4b82-80c5-886b70093227",
+    id: PASSAGE_ID.parse("ddd24b82-23a2-4b82-80c5-886b70093227"),
     name: "Sketches",
     type: "tally",
   },
 ];
 
 const OTHER_GRIMOIRE: QuickAddGrimoire = {
-  id: "22222222-2222-4222-8222-222222222222",
+  id: GRIMOIRE_ID.parse("22222222-2222-4222-8222-222222222222"),
   name: "Kiln",
   passages: PASSAGES,
   sharing: { kind: "private" },
@@ -110,7 +111,7 @@ describe("the Quick Add dialog", () => {
       await expect
         .element(text)
         .toHaveAccessibleDescription(
-          containing(QUICK_ADD_COPY.problem("empty")),
+          containing(QUICK_ADD_COPY.problem("missing")),
         );
       await expect.element(text).toHaveFocus();
 
@@ -156,7 +157,7 @@ describe("the Quick Add dialog", () => {
     test("a saved task can be undone in the dialog", async () => {
       const historyRequest = {
         grimoireId: FOX_GRIMOIRE.id,
-        passageId: PASSAGE_ID.parse(PLANS_ID),
+        passageId: PLANS_ID,
         change: { kind: "undo", version: 3 },
       } as const;
       vi.mocked(changeTaskAction).mockResolvedValueOnce({ kind: "saved" });
@@ -190,7 +191,7 @@ describe("the Quick Add dialog", () => {
           kind: "saved",
           historyRequest: {
             grimoireId: FOX_GRIMOIRE.id,
-            passageId: PASSAGE_ID.parse(PLANS_ID),
+            passageId: PLANS_ID,
             change: { kind: "undo", version: 3 },
           },
         })

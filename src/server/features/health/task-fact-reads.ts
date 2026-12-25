@@ -12,7 +12,7 @@ import type { UserId } from "@/domain/shared/ids.ts";
 import { ME } from "@/server/features/health/account-parts.ts";
 import {
   checkedOffOnDate,
-  dateInTimeZone,
+  checkOffDay,
 } from "@/server/shared/db/grimoire-today.ts";
 import {
   inActiveGrimoire,
@@ -40,10 +40,9 @@ const LONGEST_PERIOD_DAYS = 31;
 const CHECK_OFF_DAY_FIELDS = {
   grimoireId: events.grimoireId,
   source: events.source,
-  days: sql<readonly string[]>`array_agg(coalesce(
-    ${events.checkOffDay},
-    ${dateInTimeZone(sql`${events.gainedAt}`, GRIMOIRE.timeZone)}
-  )::text)`,
+  days: sql<
+    readonly string[]
+  >`array_agg(${checkOffDay(GRIMOIRE.timeZone)}::text)`,
 } as const;
 
 const CHECK_OFF_DAYS: StatementPart<typeof CHECK_OFF_DAY_FIELDS> =

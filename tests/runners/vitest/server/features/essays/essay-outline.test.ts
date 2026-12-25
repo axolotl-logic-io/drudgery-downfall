@@ -53,7 +53,7 @@ describe("essay outline", () => {
         { type: "task", name: "Errands" },
         { passageId: address.essayId },
       ),
-    ).resolves.toBe("missing");
+    ).resolves.toStrictEqual({ kind: "missing" });
 
     await Promise.all([
       changeOutline(writer.id, address, {

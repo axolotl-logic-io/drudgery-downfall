@@ -169,7 +169,7 @@ describe("the check-offs of a passage that moves to another grimoire", () => {
         { name: "Practice", type: "tally" },
         { passageId: passage.id, destination: destination.id },
       ),
-    ).resolves.toMatchObject({ id: passage.id, type: "tally" });
+    ).resolves.toMatchObject({ passage: { id: passage.id, type: "tally" } });
 
     await expect(checkedNumbers(origin)).resolves.toStrictEqual(["1"]);
     await expect(checkedNumbers(destination)).resolves.toStrictEqual([]);

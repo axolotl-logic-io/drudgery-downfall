@@ -11,7 +11,7 @@ import type { TaskChange } from "@/domain/features/passages/task.ts";
 import { writePassageContents } from "@/server/features/passages/task-writes.ts";
 
 describe("refused changes to tasks", () => {
-  test("a refused change refreshes the page unless only its text was wrong", async () => {
+  test("a refused change refreshes the page unless only its texts were wrong", async () => {
     const owner = await testUser();
     const grimoire = await testData(owner).grimoire();
     const task = await testData(owner).task(grimoire, "Buy flour");
@@ -37,13 +37,7 @@ describe("refused changes to tasks", () => {
 
     await expect(
       doesRefusalExpireRead(
-        { kind: "edit", id: task.id, text: "" },
-        { kind: "invalid-text" },
-      ),
-    ).resolves.toBe(false);
-    await expect(
-      doesRefusalExpireRead(
-        { kind: "split", id: task.id, texts: ["Buy yeast", "buy YEAST "] },
+        { kind: "split", id: task.id, texts: ["Buy yeast", "buy YEAST"] },
         { kind: "equal-parts" },
       ),
     ).resolves.toBe(false);
@@ -55,7 +49,7 @@ describe("refused changes to tasks", () => {
     ).resolves.toBe(true);
     await expect(
       doesRefusalExpireRead(
-        { kind: "add", text: " BUY flour", cadence: "daily" },
+        { kind: "add", text: "BUY flour", cadence: "daily" },
         { kind: "duplicate", text: "Buy flour", checkedOff: false },
       ),
     ).resolves.toBe(true);

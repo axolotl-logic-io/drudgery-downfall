@@ -95,7 +95,7 @@ async function writePassageContents(
   const written = await writeTransaction("writePassageContents", (tx) =>
     changeWithin(tx, user, { grimoireId, passageId }, change),
   );
-  if (written === "invalid-text" || written === "equal-parts") {
+  if (written === "equal-parts") {
     return { kind: written };
   }
   const accounts = [user];

@@ -144,11 +144,11 @@ const PASSAGES_COPY = {
   },
   unavailable: "This passage is no longer available.",
   invalidChange: INVALID_CHANGE,
+  invalidText: `Use 1 to ${formatCount(TASK_LINE_MAX)} characters on one line.`,
   changeProblems: {
     inactive: "The grimoire is deleted. Restore it, then try again.",
     invalid: INVALID_CHANGE,
     missing: "This task or tally is no longer available.",
-    "invalid-text": `Use 1 to ${formatCount(TASK_LINE_MAX)} characters on one line.`,
     "equal-parts": "Two of the parts have the same text. Change one of them.",
     unchanged: "Nothing changed.",
   },

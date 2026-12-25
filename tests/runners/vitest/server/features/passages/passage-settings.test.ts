@@ -18,19 +18,18 @@ describe("passage settings", () => {
       type: "task",
     };
 
-    const invalid = await savePassageAction(formOf({ ...fields, name: " " }));
-
-    expect(invalid.nameProblem).toBe(PASSAGES_COPY.nameProblem("missing"));
-
-    const { type: draftType } = invalid.draft ?? {};
-
-    expect(draftType).toBe("task");
+    await expect(
+      savePassageAction(formOf({ ...fields, name: " " })),
+    ).resolves.toMatchObject({
+      nameProblem: PASSAGES_COPY.nameProblem("missing"),
+      draft: { type: "task" },
+    });
     expect(
       (await readPassages(owner.id, grimoireId)).map(({ name }) => name),
     ).toStrictEqual(["Tasks", "Ideas"]);
 
     await expect(savePassageAction(formOf(fields))).resolves.toStrictEqual({
-      saved: true,
+      kind: "saved",
     });
 
     const passages = await readPassages(owner.id, grimoireId);
@@ -52,7 +51,7 @@ describe("passage settings", () => {
     });
 
     await expect(savePassageAction(edit)).resolves.toStrictEqual({
-      saved: true,
+      kind: "saved",
     });
     expect((await readPassages(owner.id, grimoireId)).at(-1)).toMatchObject({
       id: added.id,
@@ -64,18 +63,18 @@ describe("passage settings", () => {
     await changeGrimoireStatus(owner.id, gone.id, "deleted");
     const moved = { ...fields, passageId: added.id, destination: gone.id };
 
-    expect((await savePassageAction(formOf(moved))).error).toBe(
-      PASSAGES_COPY.changeProblems.inactive,
-    );
-    expect(
-      (await savePassageAction(formOf({ ...moved, type: "essay" }))).error,
-    ).toBe(PASSAGES_COPY.invalidChange);
+    await expect(savePassageAction(formOf(moved))).resolves.toMatchObject({
+      error: PASSAGES_COPY.changeProblems.inactive,
+    });
+    await expect(
+      savePassageAction(formOf({ ...moved, type: "essay" })),
+    ).resolves.toMatchObject({ error: PASSAGES_COPY.invalidChange });
 
     await signIn(stranger);
 
-    expect((await savePassageAction(edit)).error).toBe(
-      PASSAGES_COPY.unavailable,
-    );
+    await expect(savePassageAction(edit)).resolves.toMatchObject({
+      error: PASSAGES_COPY.unavailable,
+    });
     await expect(readPassages(stranger.id, grimoireId)).resolves.toStrictEqual(
       [],
     );

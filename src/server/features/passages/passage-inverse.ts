@@ -17,8 +17,12 @@ import {
 import type { Transaction } from "@/server/shared/db/client.ts";
 import { TASK_COLUMNS } from "@/server/shared/db/grimoire-today.ts";
 import type { PassageAddress } from "@/server/shared/db/grimoire-write-lock.ts";
-import { readObject } from "@/server/shared/db/read-rows.ts";
-import { tasks } from "@/server/shared/db/tables/passages.ts";
+import {
+  orNull,
+  readObject,
+  readStatement,
+} from "@/server/shared/db/read-rows.ts";
+import { passages, tasks } from "@/server/shared/db/tables/passages.ts";
 
 // An events row as an inverse stores it.
 const CHECK_OFF = z.object({
@@ -78,6 +82,11 @@ interface SavedChange {
   readonly healed?: readonly UserId[] | undefined;
 }
 
+// The version in the part named passage, if that part changed the passage.
+const SAVED_VERSION = {
+  version: orNull(sql`passage.version`.mapWith(passages.version)),
+} as const;
+
 // The tasks row that a part of one statement saves, as an inverse holds
 // it: every column, and each time as savedInstant writes it.
 const SAVED_ROW: SQL = sql`${readObject({
@@ -124,7 +133,10 @@ async function saveTaskChange(
       )
     `;
   }
-  const { rows } = await tx.execute<{ version: number | null }>(sql`
+  const [row] = await readStatement(
+    tx,
+    SAVED_VERSION,
+    (columns) => sql`
     with open_grimoire as (${openGrimoire(user, grimoireId)}),
     ${parts},
     passage as (
@@ -135,9 +147,9 @@ async function saveTaskChange(
       returning id, version
     )
     ${change}
-    select passage.version from open_grimoire left join passage on true
-  `);
-  const [row] = rows;
+    select ${columns} from open_grimoire left join passage on true
+  `,
+  );
   if (row === undefined) {
     return "missing";
   }
@@ -148,4 +160,4 @@ async function saveTaskChange(
 }
 
 export type { Inverse, InverseOf, SavedChange, SavedRow };
-export { PASSAGE_INVERSE, SAVED_ROW, saveTaskChange };
+export { PASSAGE_INVERSE, SAVED_ROW, SAVED_VERSION, saveTaskChange };

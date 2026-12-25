@@ -33,6 +33,7 @@ import { ZOTERO_COPY } from "@/copy/features/zotero/zotero.ts";
 import {
   LIST_PASSAGE_KIND,
   type Passage,
+  type PassageFormResult,
 } from "@/domain/features/passages/passage.ts";
 import { GRIMOIRE_ID, type GrimoireId } from "@/domain/shared/ids.ts";
 import { useFormAction } from "@/hooks/shared/use-form-action.ts";
@@ -46,15 +47,14 @@ interface FormState {
   readonly draft?: Partial<Record<string, string>>;
   readonly error?: string;
   readonly nameProblem?: string;
-  readonly saved?: true;
 }
 
-type SaveSettings = (sent: FormData) => Promise<FormState>;
+type SaveSettings = (sent: FormData) => Promise<PassageFormResult>;
 
 // Saves a task passage, an essay or a tally passage. Moving it opens it in its
 // new grimoire, which then says so.
-function savePassageSettings(sent: FormData): Promise<FormState> {
-  function send(): Promise<FormState> {
+function savePassageSettings(sent: FormData): Promise<PassageFormResult> {
+  function send(): Promise<PassageFormResult> {
     return savePassageAction(sent);
   }
   const destination = GRIMOIRE_ID.safeParse(sent.get("destination")).data;
@@ -90,10 +90,12 @@ function SettingsForm({
     _previous: FormState,
     sent: FormData,
   ): Promise<FormState> {
-    const result: FormState = await action(sent);
-    if (result.saved === true) {
+    const result = await action(sent);
+    if (result.kind === "saved") {
       onSaved();
-    } else if (result.nameProblem !== undefined) {
+      return {};
+    }
+    if (result.kind === "name-problem") {
       focusNext(() => nameRef.current);
     }
     return result;

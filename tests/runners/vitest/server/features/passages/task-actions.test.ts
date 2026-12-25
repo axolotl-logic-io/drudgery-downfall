@@ -12,6 +12,7 @@ import {
 } from "#tests/shared/test-database/page-reads-test-kit.ts";
 import { testUser } from "#tests/shared/test-database/user-test-kit.ts";
 import { changeTaskAction } from "@/actions/features/passages/task-actions.ts";
+import { TASK_LINE_MAX } from "@/constants/features/passages/passages.ts";
 import { PASSAGES_COPY } from "@/copy/features/passages/passages.ts";
 import { changeGrimoireStatus } from "@/server/features/grimoires/grimoire-writes.ts";
 import { taskChanges } from "./task-changes-test-kit.ts";
@@ -214,6 +215,40 @@ describe("the changes sent from a passage", () => {
         },
       }),
     ).resolves.toStrictEqual(refused);
+  });
+
+  test("trim a task's text, and refuse one that is empty, long or on two lines", async () => {
+    const { owner, grimoire, passageId } = await taskChanges();
+    await signIn(owner);
+    const { id } = await testData(owner).task(grimoire, "Buy flour");
+    const target = { grimoireId: grimoire.id, passageId };
+
+    await expect(
+      Promise.all(
+        [
+          { kind: "add", text: " " },
+          { kind: "edit", id, text: "a".repeat(TASK_LINE_MAX + 1) },
+          { kind: "split", id, texts: ["Buy flour", "Buy\nyeast"] },
+          { kind: "split", id, texts: ["Buy flour"] },
+        ].map((change) => changeTaskAction({ ...target, change })),
+      ),
+    ).resolves.toStrictEqual(
+      [
+        "Use 1 to 200 characters on one line.",
+        "Use 1 to 200 characters on one line.",
+        "Use 1 to 200 characters on one line.",
+        PASSAGES_COPY.invalidChange,
+      ].map((text) => ({ kind: "problem", text })),
+    );
+
+    await changeTaskAction({
+      ...target,
+      change: { kind: "edit", id, text: " Buy yeast " },
+    });
+
+    await expect(
+      readTasksNow(owner.id, grimoire.id, passageId),
+    ).resolves.toMatchObject([{ text: "Buy yeast" }]);
   });
 
   test("refuse a change of an unknown kind", async () => {

@@ -22,7 +22,9 @@ import { TALLY_DAYS } from "@/constants/features/tallies/tallies.ts";
 import type { User } from "@/domain/features/accounts/user.ts";
 import type { Grimoire } from "@/domain/features/grimoires/grimoire.ts";
 import type { Passage } from "@/domain/features/passages/passage.ts";
+import type { TaskId } from "@/domain/features/passages/task.ts";
 import type { Tally } from "@/domain/features/tallies/tally.ts";
+import type { GrimoireId, UserId } from "@/domain/shared/ids.ts";
 import { savePassage } from "@/server/features/passages/passage-writes.ts";
 import { writePassageContents } from "@/server/features/passages/task-writes.ts";
 import { writeTallyDay } from "@/server/features/tallies/tally-writes.ts";
@@ -64,6 +66,15 @@ async function tallyOf(
   return (await readGrimoireTallies(user.id, grimoire.id))?.tallies[0];
 }
 
+function increment(
+  user: UserId,
+  grimoire: GrimoireId,
+  id: TaskId,
+  amount: string,
+): ReturnType<typeof writeTallyDay> {
+  return writeTallyDay(user, grimoire, { kind: "increment", id, amount });
+}
+
 describe("tally passages", () => {
   test("adds to today's total on Increment and sums every day for the overall total", async () => {
     const { owner, grimoire, words } = await writing();
@@ -76,19 +87,17 @@ describe("tally passages", () => {
     });
 
     await expect(
-      writeTallyDay(owner.id, grimoire.id, { id: words.id, amount: "500" }),
+      increment(owner.id, grimoire.id, words.id, "500"),
+    ).resolves.toBe("saved");
+    await expect(
+      increment(owner.id, grimoire.id, words.id, "250.25"),
     ).resolves.toBe("saved");
     await expect(
       writeTallyDay(owner.id, grimoire.id, {
-        id: words.id,
-        amount: "250.25",
-      }),
-    ).resolves.toBe("saved");
-    await expect(
-      writeTallyDay(owner.id, grimoire.id, {
+        kind: "set",
         id: words.id,
         date: addDays(today, -2),
-        amount: "-0.5",
+        total: "-0.5",
       }),
     ).resolves.toBe("saved");
 
@@ -104,9 +113,10 @@ describe("tally passages", () => {
 
     // Edit today replaces today's total.
     await writeTallyDay(owner.id, grimoire.id, {
+      kind: "set",
       id: words.id,
       date: today,
-      amount: "123456789012.123456",
+      total: "123456789012.123456",
     });
 
     expect((await tallyOf(owner, grimoire))?.days.at(-1)?.total).toBe(
@@ -123,9 +133,10 @@ describe("tally passages", () => {
       amount: string,
     ): ReturnType<typeof writeTallyDay> {
       return writeTallyDay(owner.id, grimoire.id, {
+        kind: "set",
         id: words.id,
         date,
-        amount,
+        total: amount,
       });
     }
 
@@ -138,17 +149,14 @@ describe("tally passages", () => {
     );
 
     await expect(set(today, "999999999999")).resolves.toBe("saved");
-    await expect(
-      writeTallyDay(owner.id, grimoire.id, { id: words.id, amount: "1" }),
-    ).resolves.toBe("too-large");
+    await expect(increment(owner.id, grimoire.id, words.id, "1")).resolves.toBe(
+      "too-large",
+    );
     expect((await tallyOf(owner, grimoire))?.days.at(-1)?.total).toBe(
       "999999999999.000000",
     );
     await expect(
-      writeTallyDay(owner.id, grimoire.id, {
-        id: words.id,
-        amount: "-999999999999",
-      }),
+      increment(owner.id, grimoire.id, words.id, "-999999999999"),
     ).resolves.toBe("saved");
     expect((await tallyOf(owner, grimoire))?.days.at(-1)?.total).toBe(
       "0.000000",
@@ -165,16 +173,19 @@ describe("tally passages", () => {
       amount = "1",
     ): ReturnType<typeof tagsExpiredBy> {
       return tagsExpiredBy(() =>
-        writeTallyDay(owner.id, grimoire.id, { id: words.id, date, amount }),
+        writeTallyDay(owner.id, grimoire.id, {
+          kind: "set",
+          id: words.id,
+          date,
+          total: amount,
+        }),
       );
     }
 
     await expect(expiredBy(addDays(today, 1))).resolves.toStrictEqual(own);
     expect((await expiredBy(today, "999999999999")).size).toBeGreaterThan(0);
     await expect(
-      tagsExpiredBy(() =>
-        writeTallyDay(owner.id, grimoire.id, { id: words.id, amount: "1" }),
-      ),
+      tagsExpiredBy(() => increment(owner.id, grimoire.id, words.id, "1")),
     ).resolves.toStrictEqual(new Set());
 
     await writePassageContents(owner.id, grimoire.id, passage.id, {
@@ -197,8 +208,8 @@ describe("tally passages", () => {
       read !== undefined && pages !== undefined,
       "The second tally was not saved",
     );
-    await writeTallyDay(owner.id, grimoire.id, { id: words.id, amount: "3" });
-    await writeTallyDay(owner.id, grimoire.id, { id: pages.id, amount: "4" });
+    await increment(owner.id, grimoire.id, words.id, "3");
+    await increment(owner.id, grimoire.id, pages.id, "4");
 
     // Added more than a week ago, the totals are no longer shown.
     await getDb()
@@ -217,7 +228,7 @@ describe("tally passages", () => {
 
   test("a removed tally restored by Undo has its counts again", async () => {
     const { owner, grimoire, passage, words } = await writing();
-    await writeTallyDay(owner.id, grimoire.id, { id: words.id, amount: "3" });
+    await increment(owner.id, grimoire.id, words.id, "3");
     const removed = await writePassageContents(
       owner.id,
       grimoire.id,
@@ -233,9 +244,9 @@ describe("tally passages", () => {
     expect(
       (await readGrimoireTallies(owner.id, grimoire.id))?.tallies,
     ).toStrictEqual([]);
-    await expect(
-      writeTallyDay(owner.id, grimoire.id, { id: words.id, amount: "1" }),
-    ).resolves.toBe("missing");
+    await expect(increment(owner.id, grimoire.id, words.id, "1")).resolves.toBe(
+      "missing",
+    );
 
     await writePassageContents(owner.id, grimoire.id, passage.id, {
       kind: "undo",
@@ -260,7 +271,7 @@ describe("tally passages", () => {
       (await readGrimoireTallies(owner.id, grimoire.id))?.today ?? "";
 
     await expect(
-      writeTallyDay(member.id, grimoire.id, { id: words.id, amount: "2" }),
+      increment(member.id, grimoire.id, words.id, "2"),
     ).resolves.toBe("saved");
     expect((await tallyOf(member, grimoire))?.days).toStrictEqual([
       { date: today, total: "2.000000" },
@@ -270,11 +281,12 @@ describe("tally passages", () => {
     const tried = await Promise.all(
       outsiders.map(async ({ id }) => [
         await readGrimoireTallies(id, grimoire.id),
-        await writeTallyDay(id, grimoire.id, { id: words.id, amount: "1" }),
+        await increment(id, grimoire.id, words.id, "1"),
         await writeTallyDay(id, grimoire.id, {
+          kind: "set",
           id: words.id,
           date: today,
-          amount: "9",
+          total: "9",
         }),
       ]),
     );
@@ -297,8 +309,7 @@ describe("tally passages", () => {
             kind: "add",
             text: "Books read",
           }),
-        () =>
-          writeTallyDay(owner.id, grimoire.id, { id: words.id, amount: "5" }),
+        () => increment(owner.id, grimoire.id, words.id, "5"),
       ),
     ).resolves.toMatchObject([
       { value: { kind: "saved" } },
@@ -311,9 +322,9 @@ describe("tally passages", () => {
     const other = await testData(owner).grimoire("Other");
     await savePassage(owner.id, other.id, { name: "Counts", type: "tally" });
 
-    await expect(
-      writeTallyDay(owner.id, other.id, { id: words.id, amount: "1" }),
-    ).resolves.toBe("missing");
+    await expect(increment(owner.id, other.id, words.id, "1")).resolves.toBe(
+      "missing",
+    );
 
     // The starting task passage's tasks aren't tallies.
     const tasks = await readGrimoireTallies(owner.id, other.id);

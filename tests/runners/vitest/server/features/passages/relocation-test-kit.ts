@@ -52,6 +52,7 @@ async function counts(
   const tally = added.passage?.tasks[0];
   requireTestCondition(tally !== undefined, "The tally was not saved");
   const total = await writeTallyDay(owner, grimoireId, {
+    kind: "increment",
     id: tally.id,
     amount: "5",
   });

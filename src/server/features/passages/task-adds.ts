@@ -2,10 +2,7 @@
 // Add. Each locks the passage, and then saves the task in one statement, unless a
 // task there has its text.
 import { type SQL, sql } from "drizzle-orm";
-import {
-  LIST_PASSAGE_KIND,
-  TASK_TEXT,
-} from "@/domain/features/passages/passage.ts";
+import { LIST_PASSAGE_KIND } from "@/domain/features/passages/passage.ts";
 import type { Cadence } from "@/domain/features/streaks/streaks.ts";
 import type { UserId } from "@/domain/shared/ids.ts";
 import {
@@ -30,6 +27,8 @@ import {
   lockPassage,
   type PassageAddress,
 } from "@/server/shared/db/grimoire-write-lock.ts";
+import { readStatement } from "@/server/shared/db/read-rows.ts";
+import { passages } from "@/server/shared/db/tables/passages.ts";
 
 // A task added from Quick Add. It goes above the others, and in a task passage
 // it can start checked off.
@@ -116,7 +115,10 @@ async function insertCheckedOff(
   task: NewTask,
 ): Promise<SavedChange | "missing"> {
   const { grimoireId, passageId } = target;
-  const { rows } = await tx.execute<{ version: number }>(sql`
+  const [row] = await readStatement(
+    tx,
+    { version: sql`version`.mapWith(passages.version) },
+    (columns) => sql`
     with open_grimoire as (
       ${openGrimoire(user, grimoireId)}
         and not exists (select from tasks where ${task.hasText})
@@ -152,9 +154,10 @@ async function insertCheckedOff(
       )
       from passage cross join added cross join saved_check_off
     )
-    select version from passage
-  `);
-  return rows[0] ?? "missing";
+    select ${columns} from passage
+  `,
+  );
+  return row ?? "missing";
 }
 
 async function addTask(
@@ -181,10 +184,7 @@ async function addTask(
   if ((isRecurring || isQuickAdd) && passage.status !== "active") {
     return "inactive";
   }
-  const text = TASK_TEXT.safeParse(change.text).data;
-  if (text === undefined) {
-    return "invalid-text";
-  }
+  const { text } = change;
   const hasText = hasTextIn(target.passageId, [text]);
   const task = { text, hasText, cadence, isTask: type === "task", isQuickAdd };
   const isCheckedOff = task.isTask && isQuickAdd && change.checkedOff === true;

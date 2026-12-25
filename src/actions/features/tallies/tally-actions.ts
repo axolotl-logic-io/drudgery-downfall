@@ -55,7 +55,9 @@ async function incrementTallyAction(request: unknown): Promise<ActionResult> {
   if (change === undefined) {
     return INVALID;
   }
-  return await answer(() => writeTallyDay(user.id, change.grimoireId, change));
+  return await answer(() =>
+    writeTallyDay(user.id, change.grimoireId, { ...change, kind: "increment" }),
+  );
 }
 
 // Sets a tally's total on one of its last seven days.
@@ -66,10 +68,7 @@ async function setTallyDayAction(request: unknown): Promise<ActionResult> {
     return INVALID;
   }
   return await answer(() =>
-    writeTallyDay(user.id, change.grimoireId, {
-      ...change,
-      amount: change.total,
-    }),
+    writeTallyDay(user.id, change.grimoireId, { ...change, kind: "set" }),
   );
 }
 

@@ -5,7 +5,6 @@
 // src/server/features/passages/task-moves.ts.
 import { and, eq, inArray, notInArray, type SQL, sql } from "drizzle-orm";
 import type { PgUpdateSetSource } from "drizzle-orm/pg-core";
-import { TASK_TEXT } from "@/domain/features/passages/passage.ts";
 import type { TaskChange, TaskId } from "@/domain/features/passages/task.ts";
 import type { Cadence } from "@/domain/features/streaks/streaks.ts";
 import type { UserId } from "@/domain/shared/ids.ts";
@@ -32,12 +31,7 @@ import { tasks } from "@/server/shared/db/tables/passages.ts";
 // to the user. "inactive": the grimoire isn't Active, and the change needs it to
 // be. "invalid": the interface offers no such change.
 type RefusedChange =
-  | "missing"
-  | "inactive"
-  | "invalid"
-  | "invalid-text"
-  | "equal-parts"
-  | "unchanged";
+  "missing" | "inactive" | "invalid" | "equal-parts" | "unchanged";
 
 // The task that keeps another one with the same text out of its passage.
 interface DuplicateTask {
@@ -119,10 +113,7 @@ async function editTask(
       return "inactive";
     }
   }
-  const text = TASK_TEXT.safeParse(change.text).data;
-  if (text === undefined) {
-    return "invalid-text";
-  }
+  const { text } = change;
   const recurrence = cadenceUpdate(task, change.cadence);
   if (text === task.text && recurrence === undefined) {
     return "unchanged";
@@ -190,16 +181,15 @@ async function splitTask(
   { task }: LockedTask,
   { texts }: ChangeOf<"split">,
 ): Promise<RefusedChange | DuplicateTask | SavedChange> {
-  const parts = TASK_TEXT.array().safeParse(texts).data;
-  const [first, ...rest] = parts ?? [];
-  if (parts === undefined || first === undefined) {
-    return "invalid-text";
+  const [first, ...rest] = texts;
+  if (first === undefined) {
+    return "invalid";
   }
-  const different = new Set(parts.map((text) => text.toLocaleLowerCase()));
-  if (different.size < parts.length) {
+  const different = new Set(texts.map((text) => text.toLocaleLowerCase()));
+  if (different.size < texts.length) {
     return "equal-parts";
   }
-  const hasText = hasTextIn(task.passageId, parts, [task.id]);
+  const hasText = hasTextIn(task.passageId, texts, [task.id]);
   const after = JSON.stringify({ ...task, text: first });
   const saved = await saveTaskChange(tx, user, task, {
     inverse: { kind: "split", before: task },
@@ -219,7 +209,8 @@ async function splitTask(
       ),
       added as (
         insert into tasks (
-          grimoire_id, passage_id, text, task_number, position, recurring, cadence
+          grimoire_id, passage_id, text, task_number, position, recurring,
+          cadence, recurring_since
         )
         select
           ready.grimoire_id,
@@ -228,7 +219,8 @@ async function splitTask(
           (select first from number) + part.place::integer - 1,
           ready.position + part.place::integer,
           ${task.recurring},
-          ${task.cadence}
+          ${task.cadence},
+          case when ${task.recurring}::boolean then now() end
         from ready cross join jsonb_array_elements_text(
           ${JSON.stringify(rest)}::jsonb
         ) with ordinality as part (text, place)
