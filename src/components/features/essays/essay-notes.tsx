@@ -16,6 +16,7 @@ import { ESSAY_COPY } from "@/copy/features/essays/essay.ts";
 import type { EssayAddress } from "@/domain/features/essays/essay-address.ts";
 import type {
   EssayNote,
+  NoteAnswer,
   RemovedNote,
 } from "@/domain/features/essays/essay-note.ts";
 import type { ActionResult } from "@/domain/shared/action-result.ts";
@@ -122,15 +123,18 @@ function EssayNotes({
     refocus(ADD);
     setEditor(undefined);
   }
-  async function save(text: string): Promise<ActionResult> {
+  // newer is the text that the editor showed after another member's change.
+  async function save(text: string, newer?: string): Promise<NoteAnswer> {
     let id: string | undefined;
+    let opened: string | undefined;
     let message: string = COPY.added;
     if (editor !== undefined && editor !== "new") {
       ({ id } = editor);
+      opened = newer ?? editor.text;
       message = COPY.saved;
     }
     show(undefined);
-    const result = await saveEssayNoteAction({ ...address, id, text });
+    const result = await saveEssayNoteAction({ ...address, id, opened, text });
     if (result.kind === "saved") {
       show(message);
     }

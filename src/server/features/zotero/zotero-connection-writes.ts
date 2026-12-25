@@ -154,7 +154,7 @@ async function replaceConnection(
 // Saves the user's connection with its key, in place of any earlier one,
 // and answers the earlier key, which no longer serves. Undefined when there
 // was none, it is the same key, or this deployment can't open it, as after
-// SESSION_SECRET changed. Connecting again is the way out of that, so the new
+// its secret changed. Connecting again is the way out of that, so the new
 // connection is saved, and the log says that the earlier key was not revoked.
 async function saveZoteroConnection(
   owner: UserId,

@@ -3,6 +3,7 @@ import type {
   PinChange,
   PinEdge,
 } from "@/domain/features/passages/passage-pin-layout.ts";
+import { movedOrder } from "@/util/shared/moved-order.ts";
 
 function pinRows<Id extends string>(pins: readonly PassagePin<Id>[]): Id[][] {
   const rows: Id[][] = [];
@@ -78,18 +79,14 @@ function withPinChange<Id extends string>(
   if (change.edge !== undefined && change.target !== undefined) {
     return tilePin(pins, change.id, change.target, change.edge);
   }
-  const order = pins.map(({ id }) => id).filter((id) => id !== change.id);
-  let to = order.length;
-  if (change.target !== undefined) {
-    to = order.indexOf(change.target);
-    if (to === -1) {
-      return pins;
-    }
-  }
-  if (from === to) {
+  const order = movedOrder(
+    pins.map(({ id }) => id),
+    change.id,
+    change.target,
+  );
+  if (order === undefined || order[from] === change.id) {
     return pins;
   }
-  order.splice(to, 0, change.id);
   return order.map((id, index) => ({ id, row: pins[index]?.row ?? null }));
 }
 

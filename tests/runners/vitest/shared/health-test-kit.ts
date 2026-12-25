@@ -32,7 +32,7 @@ function event(
   return {
     event: kind,
     id: recordedAt,
-    source: "",
+    essay: undefined,
     taskKey: "",
     gainedAt: at,
     recordedAt: at,
@@ -90,6 +90,7 @@ function sampleFight(startedAt: Date): Fight {
     startedAt,
     fledAt: null,
     closedAt: null,
+    result: null,
   };
 }
 

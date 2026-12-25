@@ -14,7 +14,6 @@ import { named } from "#tests/shared/stable/named.ts";
 import { removeEssayAction } from "@/actions/features/essays/essay-actions.ts";
 import { savePassageAction } from "@/actions/features/passages/passage-actions.ts";
 import { removeZoteroPassageAction } from "@/actions/features/zotero/zotero-actions.ts";
-import { paragraphGoal } from "@/components/features/essays/essay-goal.ts";
 import { PassageArrival } from "@/components/features/passages/passage-arrival.tsx";
 import { PassageSettings } from "@/components/features/passages/passage-settings.tsx";
 import { NotificationProvider } from "@/components/features/site/notification.tsx";
@@ -107,7 +106,7 @@ describe("a passage's settings", () => {
     const long = "f".repeat(PASSAGE_WORD_MAX + 1);
     vi.mocked(savePassageAction).mockResolvedValueOnce({
       draft: { name: long, type: "task" },
-      nameProblem: PASSAGES_COPY.nameProblem("tooLong"),
+      nameProblem: "Use a shorter name, of at most 80 characters.",
     });
     await openSettings(passage());
     const name = page.getByRole(...named("textbox", PASSAGES_COPY.fields.name));
@@ -117,7 +116,7 @@ describe("a passage's settings", () => {
     await expect
       .element(name)
       .toHaveAccessibleDescription(
-        `${PASSAGES_COPY.nameHint} ${PASSAGES_COPY.nameProblem("tooLong")}`,
+        `${PASSAGES_COPY.nameHint} Use a shorter name, of at most 80 characters.`,
       );
     await expect.element(name).toHaveValue(long);
     await expect.element(name).toHaveFocus();
@@ -139,14 +138,7 @@ describe("a passage's settings", () => {
 
     await expect
       .element(
-        page.getByText(
-          PASSAGES_COPY.passageLeaves(
-            TASKS.name,
-            TRAVEL.name,
-            LIFE.name,
-            TASK_COUNT,
-          ),
-        ),
+        page.getByText("Tasks and its 3 tasks will leave Travel for Life."),
       )
       .toBeVisible();
   });
@@ -160,7 +152,7 @@ describe("a passage's settings", () => {
     await expect
       .element(
         page.getByText(
-          ESSAY_COPY.paragraphGoalPreview(paragraphGoal(WORD_GOAL)),
+          "Paragraph goal · 8 paragraphs at 150 words each, rounded up.",
         ),
       )
       .toBeVisible();

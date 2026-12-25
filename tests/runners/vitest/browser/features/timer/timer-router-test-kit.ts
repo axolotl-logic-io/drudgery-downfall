@@ -1,9 +1,10 @@
-// The Timer page's route in a browser test, where nothing navigates. A
-// test file mocks next/navigation with it:
+// The Timer page's route in a browser test, where nothing navigates. A test
+// can mock usePathname for another page. A test file mocks next/navigation with
+// it:
 //   vi.mock(import("next/navigation"), () => import("./timer-router-test-kit.ts"));
 
 import { ReadonlyURLSearchParams } from "next/dist/client/components/readonly-url-search-params.js";
-import { vi } from "vitest";
+import { type Mock, vi } from "vitest";
 import { createRouter } from "#tests/runners/vitest/shared/router-test-kit.ts";
 
 // Next's own, which the code that sends a Server Action calls when the action
@@ -19,9 +20,7 @@ function router(): typeof timerRouter {
   return timerRouter;
 }
 
-function pathname(): string {
-  return "/timer";
-}
+const pathname: Mock<() => string> = vi.fn(() => "/timer");
 
 function searchParams(): ReadonlyURLSearchParams {
   return new ReadonlyURLSearchParams();

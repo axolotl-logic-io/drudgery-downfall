@@ -44,7 +44,7 @@ describe("users", () => {
     );
   });
 
-  test("a name and a time zone each take one statement, however many grimoires show them", async () => {
+  test("a name takes one statement and a time zone two, however many grimoires show them", async () => {
     const [user, other] = [await testUser(), await testUser()];
     const alone = [
       await statementsOf(() => saveUserName(user.id, "Mabel")),
@@ -56,13 +56,13 @@ describe("users", () => {
     await addMember(other, joined, user);
     await addInvitee(other, pending, user);
 
-    expect(alone.map(({ length }) => length)).toStrictEqual([1, 1]);
+    expect(alone.map(({ length }) => length)).toStrictEqual([1, 2]);
     await expect(
       statementsOf(() => saveUserName(user.id, "Mabel")),
     ).resolves.toHaveLength(1);
     await expect(
       statementsOf(() => saveTimeZone(user.id, "America/Chicago")),
-    ).resolves.toHaveLength(1);
+    ).resolves.toHaveLength(2);
 
     const affected = new Set([
       `account:${user.id}`,

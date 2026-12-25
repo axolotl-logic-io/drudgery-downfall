@@ -49,6 +49,31 @@ describe("undoing a removal", () => {
     ]);
   });
 
+  test("is refused while another task has its text, and once it is back", async () => {
+    const kit = await threeTasks();
+    const removed = await savedChange(kit, { kind: "remove", id: kit.mix.id });
+    const added = await savedChange(kit, { kind: "add", text: "mix" });
+    const undo = { kind: "undo", version: removed.version } as const;
+
+    await expect(kit.change(undo)).resolves.toStrictEqual({
+      kind: "duplicate",
+      text: "mix",
+      checkedOff: false,
+    });
+    await expect(
+      readTasksNow(kit.owner.id, kit.grimoire.id, kit.passageId),
+    ).resolves.toStrictEqual(added.tasks);
+
+    const mix = added.tasks.at(-1);
+    requireTestCondition(mix !== undefined, "Missing task");
+    await savedChange(kit, { kind: "remove", id: mix.id });
+
+    expect((await savedChange(kit, undo)).tasks[0]?.id).toBe(kit.mix.id);
+    await expect(kit.change(undo)).resolves.toStrictEqual({
+      kind: "unchanged",
+    });
+  });
+
   test("keeps the changes made since", async () => {
     const { owner, grimoire, passageId, change } = await taskChanges();
     await change({ kind: "add", text: "Mix" });

@@ -4,6 +4,7 @@ import preview from "#.storybook/preview.tsx";
 import { NoteEditor } from "@/components/features/notes/note-editor.tsx";
 import { ESSAY_COPY } from "@/copy/features/essays/essay.ts";
 
+const NEWER_TEXT = "The archivist has the 1890 accession ledger.";
 const TOO_LONG = "The note is too long.";
 
 const meta = preview.meta({
@@ -36,5 +37,25 @@ export const SaveFails = meta.story({
       canvas.getByRole("button", { name: ESSAY_COPY.notes.save }),
     );
     await expect(await canvas.findByRole("alert")).toHaveTextContent(TOO_LONG);
+  },
+});
+
+// Another member saved the note first: their text, and Save anyway.
+export const Changed = meta.story({
+  args: {
+    onSave: fn(async () => ({
+      kind: "problem" as const,
+      text: ESSAY_COPY.notes.changed,
+      latest: NEWER_TEXT,
+    })),
+  },
+  play: async ({
+    canvas,
+    userEvent,
+  }: Pick<StoryContext, "canvas" | "userEvent">): Promise<void> => {
+    await userEvent.click(
+      canvas.getByRole("button", { name: ESSAY_COPY.notes.save }),
+    );
+    await expect(await canvas.findByText(NEWER_TEXT)).toBeVisible();
   },
 });

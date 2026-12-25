@@ -78,6 +78,48 @@ describe("splitting a task", () => {
   });
 });
 
+describe("splitting into a text that is taken", () => {
+  test("is refused when another task of the passage has it", async () => {
+    const kit = await threeTasks();
+    const { owner, mix, proof, bake } = kit;
+
+    await expect(
+      kit.change({ kind: "split", id: mix.id, texts: ["Weigh", "bake"] }),
+    ).resolves.toStrictEqual({
+      kind: "duplicate",
+      text: "Bake",
+      checkedOff: false,
+    });
+    await expect(
+      readTasksNow(owner.id, kit.grimoire.id, kit.passageId),
+    ).resolves.toStrictEqual([mix, proof, bake]);
+  });
+
+  test("is refused when two parts share it", async () => {
+    const kit = await threeTasks();
+
+    await expect(
+      kit.change({ kind: "split", id: kit.mix.id, texts: ["Weigh", "WEIGH "] }),
+    ).resolves.toStrictEqual({ kind: "equal-parts" });
+  });
+
+  test("saves a part with the text of the task it replaces", async () => {
+    const kit = await threeTasks();
+    const { tasks } = await savedChange(kit, {
+      kind: "split",
+      id: kit.mix.id,
+      texts: ["Weigh", "Mix"],
+    });
+
+    expect(tasks.map(({ text }) => text)).toStrictEqual([
+      "Weigh",
+      "Mix",
+      "Proof",
+      "Bake",
+    ]);
+  });
+});
+
 describe("undoing a split", () => {
   test("gives the task its text back and removes the other parts", async () => {
     const kit = await threeTasks();
@@ -106,6 +148,42 @@ describe("undoing a split", () => {
     expect(undone.tasks).toStrictEqual(before);
 
     expect((await readExperience(owner.id)).counts.adding).toBe(adding);
+  });
+
+  test("is refused while another task has the earlier text", async () => {
+    const kit = await threeTasks();
+    const split = await savedChange(kit, {
+      kind: "split",
+      id: kit.mix.id,
+      texts: ["Weigh", "Sift"],
+    });
+    const { tasks } = await savedChange(kit, { kind: "add", text: "mix" });
+
+    await expect(
+      kit.change({ kind: "undo", version: split.version }),
+    ).resolves.toStrictEqual({
+      kind: "duplicate",
+      text: "mix",
+      checkedOff: false,
+    });
+    await expect(
+      readTasksNow(kit.owner.id, kit.grimoire.id, kit.passageId),
+    ).resolves.toStrictEqual(tasks);
+  });
+
+  test("goes on when a part kept the earlier text", async () => {
+    const kit = await threeTasks();
+    const split = await savedChange(kit, {
+      kind: "split",
+      id: kit.mix.id,
+      texts: ["Weigh", "Mix"],
+    });
+    const undone = await savedChange(kit, {
+      kind: "undo",
+      version: split.version,
+    });
+
+    expect(undone.tasks).toStrictEqual([kit.mix, kit.proof, kit.bake]);
   });
 
   test.for([

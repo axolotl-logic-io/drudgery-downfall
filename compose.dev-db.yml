@@ -1,8 +1,7 @@
 # Persistent development data, separate from the disposable test databases.
-# Every checkout on this machine shares its one database, whatever branch it
-# is on. `mise run db:migrate` makes the database, and empties it
-# when it has a migration that the checkout lacks or has changed
-# (scripts/db/migrate.ts).
+# Every checkout on this machine shares this server, and each has a database of
+# its own on it (scripts/db/database-names.ts). `mise run db:migrate` makes the
+# checkout's database, and can empty a worktree's (scripts/db/migrate.ts).
 # When you change the pinned image, change SERVER_VERSION in
 # scripts/db/database-names.ts too: the local database scripts and the test
 # setup refuse a server on this port that reports another version.

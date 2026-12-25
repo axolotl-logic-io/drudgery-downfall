@@ -6,12 +6,17 @@
 import { type SQL, sql } from "drizzle-orm";
 import type { GrimoireId, UserId } from "@/domain/shared/ids.ts";
 import { openGrimoire } from "@/server/features/experience/check-off-parts.ts";
+import { saveEndedFights } from "@/server/features/fights/fight-results.ts";
+import { unsavedFighters } from "@/server/shared/db/account-write-lock.ts";
 import type { Transaction } from "@/server/shared/db/client.ts";
 import {
   CHECKED_OFF_NOW,
   dateInTimeZone,
 } from "@/server/shared/db/grimoire-today.ts";
-import { lockedGrimoires } from "@/server/shared/db/grimoire-write-lock.ts";
+import {
+  lockedGrimoires,
+  peopleOf,
+} from "@/server/shared/db/grimoire-write-lock.ts";
 
 interface Relocation {
   // The grimoire that the tasks leave, and the one they go to, which may be the
@@ -34,10 +39,14 @@ async function lockRelocation(
   { needsActive }: { readonly needsActive: boolean },
 ): Promise<readonly string[] | "missing"> {
   const grimoire = lockedGrimoires(tx, user, [source, destination]);
-  const { rows } = await tx.execute<{ isOpen: boolean; tasks: string[] }>(sql`
+  const { rows } = await tx.execute<{
+    isOpen: boolean;
+    tasks: string[];
+    fighters: UserId[];
+  }>(sql`
     with grimoire as (${grimoire._.sql}),
     task as (
-      select id from tasks
+      select id, task_number from tasks
       where ${tasks} and grimoire_id = any(array(select id from grimoire))
       order by id
       for update
@@ -47,11 +56,20 @@ async function lockRelocation(
         select from grimoire where id = ${destination}
           and (status = 'active' or not ${needsActive}::boolean)
       ) as "isOpen",
-      array(select id::text from task) as tasks
+      array(select id::text from task) as tasks,
+      ${unsavedFighters(
+        peopleOf(
+          [source, destination],
+          sql`select task_number::text from task`,
+        ),
+      )} as fighters
   `);
   const [row] = rows;
   if (row?.isOpen !== true) {
     return "missing";
+  }
+  if (row.tasks.length > 0) {
+    await saveEndedFights(tx, row.fighters);
   }
   return row.tasks;
 }
@@ -112,10 +130,11 @@ function movingTasks(condition: SQL): SQL {
 //
 // - open_grimoire and destination, the grimoires that the tasks leave and go to
 //   (openGrimoire);
-// - moving (movingTasks);
-// - kind, one row whose is_task tells whether the tasks go to a Tasks passage;
-// - placed, with the id, passage_id and position of each task to save, which can
-//   include tasks that only make room.
+// - moving (movingTasks).
+//
+// kind is a query for one row whose is_task tells whether the tasks go to a
+// Tasks passage. placed is a query for the id, passage_id and position of each
+// task to save, which can include tasks that only make room.
 //
 // A tally that goes to a Tasks passage takes the next number of the
 // destination, and a task that becomes a tally loses its number, its repeat and
@@ -126,10 +145,16 @@ function movingTasks(condition: SQL): SQL {
 // earned.
 function relocatedTasks({
   isChangingGrimoire,
+  kind,
+  placed,
 }: {
   readonly isChangingGrimoire: boolean;
+  readonly kind: SQL;
+  readonly placed: SQL;
 }): SQL {
   return sql`
+    kind as (${kind}),
+    placed as (${placed}),
     renumbered as (
       select moving.id, row_number() over (order by place) as place
       from moving cross join kind

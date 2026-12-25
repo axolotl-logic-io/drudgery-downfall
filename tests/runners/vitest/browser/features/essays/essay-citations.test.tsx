@@ -135,7 +135,9 @@ describe("essay citations", () => {
 
     await search.fill("barry");
 
-    await expect.element(picker.getByText(COPY.buriedMatches(1))).toBeVisible();
+    await expect
+      .element(picker.getByText("1 buried reference matches"))
+      .toBeVisible();
 
     await userEvent.keyboard("{Escape}");
 

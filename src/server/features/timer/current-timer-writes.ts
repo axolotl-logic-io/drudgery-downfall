@@ -7,11 +7,14 @@ import { getDb } from "@/server/shared/db/client.ts";
 import { expireOwnRead } from "@/server/shared/db/read-cache.ts";
 import { accountTimers } from "@/server/shared/db/tables/account-timers.ts";
 import { withAppErrors } from "@/server/shared/errors/to-app-error.ts";
-import { changeFollowedTimer } from "@/util/features/timer/sprints.ts";
+import {
+  changeFollowedTimer,
+  stopFollowedTimer,
+} from "@/util/features/timer/sprints.ts";
 import { systemNowMs } from "@/util/shared/clock.ts";
 
-// Each round of simultaneous starts saves at least one of them, so this
-// many can happen at once before one fails.
+// Each round of simultaneous changes saves at least one of them, so this
+// many can happen at once before a start fails.
 const START_ATTEMPTS = 8;
 
 // The account's saved timer, with the revision its row holds, or null without
@@ -70,7 +73,7 @@ async function startCurrentTimer(
       return next;
     }
     if (attempts <= 1) {
-      throw new Error("Other starts kept changing the timer");
+      throw new Error("Other changes kept overtaking the start");
     }
     return await start(attempts - 1);
   }
@@ -81,4 +84,30 @@ async function startCurrentTimer(
   return saved;
 }
 
-export { startCurrentTimer };
+// Stops the timer that revision shows. A timer that has changed since, as
+// another device can start or stop one, stays as it is. Answers with the
+// account's timer either way.
+async function stopCurrentTimer(
+  account: UserId,
+  revision: number,
+  clock: () => number = systemNowMs,
+): Promise<CurrentTimer> {
+  const saved = await withAppErrors("stopCurrentTimer", async () => {
+    const { timer, savedRevision } = await readSavedTimer(account);
+    if (timer.revision !== revision) {
+      return timer;
+    }
+    const next = {
+      revision: revision + 1,
+      history: stopFollowedTimer(timer.history, clock()),
+    };
+    if (await wasTimerSaved(account, next, savedRevision)) {
+      return next;
+    }
+    return (await readSavedTimer(account)).timer;
+  });
+  expireOwnRead(account, "timer");
+  return saved;
+}
+
+export { startCurrentTimer, stopCurrentTimer };

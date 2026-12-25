@@ -29,6 +29,8 @@ const TASK_PASSAGES: StreakTaskPassages = {
 
 const CALL = "Call grandma";
 const EARLIER = "2026-11-23";
+// The day before the task was added, repeating.
+const BEFORE_REPEATING = "2026-11-18";
 
 function addButton(): ReturnType<typeof page.getByRole> {
   return page.getByRole(...named("button", HOME_COPY.addTask));
@@ -57,6 +59,28 @@ describe("adding a recurring task from Home", () => {
     await addButton().click();
 
     await expect.element(taskField()).toHaveValue("");
+  });
+});
+
+describe("a square from before a task repeated", () => {
+  test("its name says that the task wasn't repeating yet", async () => {
+    await render(
+      <RecurringTasks
+        grimoires={[STREAK_GRIMOIRE]}
+        taskPassages={TASK_PASSAGES}
+      />,
+    );
+
+    const period = periodName("daily", BEFORE_REPEATING);
+    await expect
+      .element(
+        page.getByRole(
+          ...named("button", `${SKETCH}, ${period}, not repeating yet`, {
+            pressed: false,
+          }),
+        ),
+      )
+      .toBeVisible();
   });
 });
 

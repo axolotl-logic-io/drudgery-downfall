@@ -178,7 +178,7 @@ describe("starting a grimoire", () => {
       request: startRequest("Fox ".repeat(GRIMOIRE_NAME_MAX)),
       answer: {
         field: "name",
-        text: GRIMOIRES_COPY.nameTooLong(GRIMOIRE_NAME_MAX),
+        text: "Use a shorter name, of at most 80 characters.",
       },
     },
     {
@@ -186,7 +186,7 @@ describe("starting a grimoire", () => {
       request: startRequest("🦊".repeat(GRIMOIRE_NAME_MAX / 2 + 1)),
       answer: {
         field: "name",
-        text: GRIMOIRES_COPY.nameTooLong(GRIMOIRE_NAME_MAX),
+        text: "Use a shorter name, of at most 80 characters.",
       },
     },
   ])("with $name is refused and makes nothing", async ({ request, answer }) => {

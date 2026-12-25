@@ -26,45 +26,69 @@ function noteScope(
   return and(eq(essayNotes.id, id), inArray(essayNotes.essayId, essay));
 }
 
-// Adds a note when id is undefined, or replaces note id's text. Answers
-// "missing" when the essay or note id is gone, or not open to the user.
-async function saveEssayNote(
+// Adds a note. Answers "missing" when the essay is gone, or not open to the
+// user. Here and in editEssayNote, a refused save leaves the user's reads as
+// they are, because a new page could close the field with the text that the
+// user is still writing.
+async function addEssayNote(
   user: UserId,
   address: EssayAddress,
-  id: string | undefined,
   text: string,
 ): Promise<"saved" | "missing"> {
   const db = getDb();
-  const rows = await withAppErrors("saveEssayNote", async () => {
-    if (id === undefined) {
-      return await db
-        .insert(essayNotes)
-        .select(
-          db
-            .select({
-              id: sql`gen_random_uuid()`.as("id"),
-              essayId: passages.id,
-              text: sql`${text}::text`.as("text"),
-              createdAt: sql`now()`.as("created_at"),
-            })
-            .from(passages)
-            .where(essayScope(user, address)),
-        )
-        .returning({ id: essayNotes.id });
-    }
-    return await db
-      .update(essayNotes)
-      .set({ text })
-      .where(noteScope(user, address, id))
-      .returning({ id: essayNotes.id });
-  });
+  const rows = await withAppErrors("addEssayNote", () =>
+    db
+      .insert(essayNotes)
+      .select(
+        db
+          .select({
+            id: sql`gen_random_uuid()`.as("id"),
+            essayId: passages.id,
+            text: sql`${text}::text`.as("text"),
+            createdAt: sql`now()`.as("created_at"),
+          })
+          .from(passages)
+          .where(essayScope(user, address)),
+      )
+      .returning({ id: essayNotes.id }),
+  );
   if (rows.length === 0) {
-    // The user's reads stay as they are, because a new page would close the
-    // field with the text that the user is still writing.
     return "missing";
   }
   expireReads({ grimoires: [address.grimoireId] });
   return "saved";
+}
+
+// Replaces the text of note id while it is still opened, the text that the
+// user saw, or is the new text already. Otherwise answers the latest text, or
+// "missing" when the note is gone, or not open to the user.
+async function editEssayNote(
+  user: UserId,
+  address: EssayAddress,
+  {
+    id,
+    opened,
+    text,
+  }: { readonly id: string; readonly opened: string; readonly text: string },
+): Promise<"saved" | "missing" | { readonly latest: string }> {
+  return await withAppErrors("editEssayNote", async () => {
+    const db = getDb();
+    const note = noteScope(user, address, id);
+    const rows = await db
+      .update(essayNotes)
+      .set({ text })
+      .where(and(note, inArray(essayNotes.text, [opened, text])))
+      .returning({ id: essayNotes.id });
+    if (rows.length === 0) {
+      const [changed] = await db
+        .select({ latest: essayNotes.text })
+        .from(essayNotes)
+        .where(note);
+      return changed ?? "missing";
+    }
+    expireReads({ grimoires: [address.grimoireId] });
+    return "saved";
+  });
 }
 
 // Removes note id, and answers with what Undo needs to restore it.
@@ -133,4 +157,4 @@ async function restoreEssayNote(
   return "saved";
 }
 
-export { removeEssayNote, restoreEssayNote, saveEssayNote };
+export { addEssayNote, editEssayNote, removeEssayNote, restoreEssayNote };

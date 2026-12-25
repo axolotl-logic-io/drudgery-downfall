@@ -10,6 +10,7 @@ import type {
   Fight,
   FightInProgress,
   FightOutcome,
+  SavedResult,
 } from "@/domain/features/fights/fight.ts";
 import type { Monster } from "@/domain/features/fights/monsters.ts";
 import type {
@@ -20,7 +21,6 @@ import type {
   MissedDamage,
   NightlyAttack,
   RecordedEvent,
-  ReplayedResult,
   WatchedTask,
 } from "@/domain/features/health/health.ts";
 import type { Cadence } from "@/domain/features/streaks/streaks.ts";
@@ -35,7 +35,7 @@ interface Battle {
   // The health the monster's damage took, as a negative change.
   health: number;
   // How the fight ended, and what to show for it if the player was in it then.
-  ended?: ReplayedResult;
+  ended?: SavedResult;
   result?: FightResult;
 }
 
@@ -46,6 +46,8 @@ interface Player {
   // The battle the player started last.
   latest?: Battle;
   health: number;
+  // All the health they got back, after the cap.
+  healing: number;
 }
 
 type WorkEntry = Extract<
@@ -56,7 +58,7 @@ type WorkEntry = Extract<
 function newBattle(fight: Fight): Battle {
   return {
     fight,
-    damage: 0,
+    damage: (fight.result?.damage ?? 0) * DAMAGE_PER_POINT,
     health: 0,
   };
 }
@@ -75,6 +77,7 @@ function place(player: Player, entry: ActivityEntry): void {
   if (entry.kind === "healing" && gained === 0) {
     return;
   }
+  player.healing += gained;
   player.entries.push({ ...entry, health: gained });
 }
 
@@ -99,21 +102,33 @@ function startBattle(player: Player, battle: Battle, at: Date): void {
   });
 }
 
+function damageDealt({ damage }: Battle): number {
+  return damage / DAMAGE_PER_POINT;
+}
+
 function endBattle(
   player: Player,
   battle: Battle,
   outcome: FightOutcome,
   at: Date,
 ): void {
-  battle.ended = { outcome, endedAt: at };
+  const { id: fightId, monster, result } = battle.fight;
+  battle.ended = result ?? {
+    outcome,
+    endedAt: at,
+    experience: outcome === "slaying" ? monster.hitPoints : 0,
+    health: battle.health,
+    damage: damageDealt(battle),
+    healthAfter: player.health,
+    healing: player.healing,
+  };
   if (!player.engaged.delete(battle)) {
     return;
   }
-  const { id: fightId, monster } = battle.fight;
-  const experience = outcome === "slaying" ? monster.hitPoints : 0;
+  const { experience, health } = battle.ended;
   const ending = { fightId, monster, experience };
   place(player, { ...ending, kind: outcome, at, health: 0 });
-  battle.result = { ...ending, outcome, health: battle.health };
+  battle.result = { ...ending, outcome, health };
 }
 
 function takeDamage(
@@ -128,7 +143,8 @@ function takeDamage(
 }
 
 // Hits each battle for the damage given, then ends the ones it won. The
-// work's own healing counts before a battle ends.
+// work's own healing counts before a battle ends. A battle whose result is saved
+// takes no more damage.
 function replayWork(
   player: Player,
   work: Omit<WorkEntry, "hits">,
@@ -138,9 +154,13 @@ function replayWork(
   const hits: Hit[] = [];
   const slain: Battle[] = [];
   for (const battle of battles) {
-    const { monster } = battle.fight;
+    const { monster, result } = battle.fight;
     const damage = damageTo(monster);
     if (damage <= 0) {
+      continue;
+    }
+    if (result !== null) {
+      hits.push({ monster, damage: 0 });
       continue;
     }
     battle.damage += damage;
@@ -242,6 +262,7 @@ function fightInProgress(battle: Battle): FightInProgress {
 
 export type { Battle, Player };
 export {
+  damageDealt,
   endBattle,
   fightInProgress,
   heal,

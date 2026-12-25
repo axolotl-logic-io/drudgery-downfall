@@ -4,6 +4,7 @@
 // essays are large, so a change that sends a statement for each thing in one
 // goes over its limit.
 import { expect, type Page } from "@playwright/test";
+import { STATEMENT_LABEL_HEADER } from "#scripts/test-env/statement-report.mts";
 import { logIn } from "#tests/runners/playwright/shared/log-in-test-kit.ts";
 import { waitForOutboxEntriesTo } from "#tests/runners/playwright/shared/outbox-test-kit.ts";
 import {
@@ -28,6 +29,8 @@ import {
   savedPassage,
   type TestData,
 } from "#tests/shared/test-database/data-test-kit.ts";
+import { daysFromNow } from "#tests/shared/test-database/days-from-now-test-kit.ts";
+import { seedFight } from "#tests/shared/test-database/stored-fight-test-kit.ts";
 import {
   bookBib,
   zoteroGrimoire,
@@ -37,6 +40,7 @@ import { LINK_PAGE_COPY, LOGIN_COPY } from "@/copy/features/accounts/login.ts";
 import { ESSAY_COPY } from "@/copy/features/essays/essay.ts";
 import { FIGHTS_COPY } from "@/copy/features/fights/fights.ts";
 import { GRIMOIRE_OVERVIEW_COPY } from "@/copy/features/grimoires/grimoire-overview.ts";
+import { PASSAGES_COPY } from "@/copy/features/passages/passages.ts";
 import type { User } from "@/domain/features/accounts/user.ts";
 import type { EssayAddress } from "@/domain/features/essays/essay-address.ts";
 import type { PassageAddress } from "@/server/shared/db/grimoire-write-lock.ts";
@@ -71,6 +75,30 @@ function pageChange(name: keyof typeof PAGE_CHANGES): ChangeRow {
       return async (): Promise<void> => {
         await click(target, { state: "pending" });
         await outcome();
+      };
+    },
+  };
+}
+
+// A streak square changes before the site answers, and the change's own
+// request, without a label, can still be open. So this also waits for the
+// answer.
+function squareChange(name: "check-off-task" | "uncheck-task"): ChangeRow {
+  const { prepare } = pageChange(name);
+  return {
+    name,
+    prepare: async (setup: Setup) => {
+      const perform = await prepare(setup);
+      return async (): Promise<void> => {
+        const answer = setup.page.waitForResponse((response) => {
+          const request = response.request();
+          return (
+            request.method() === "POST" &&
+            STATEMENT_LABEL_HEADER in request.headers()
+          );
+        });
+        await perform();
+        await (await answer).finished();
       };
     },
   };
@@ -146,6 +174,26 @@ async function pinPassage(setup: Setup): Promise<Perform> {
   };
 }
 
+async function removeTask(setup: Setup): Promise<Perform> {
+  const { page, account } = setup;
+  const { grimoireId, passageId } = await largeTaskPassage(setup);
+  await logIn(page, account, grimoirePath(grimoireId, passageId));
+  const task = "Water the ferns 1";
+  const actions = page.getByRole(
+    ...named("button", PASSAGES_COPY.actions(task)),
+  );
+  await click(actions);
+  return async (): Promise<void> => {
+    await click(page.getByRole(...named("menuitem", PASSAGES_COPY.removeTask)));
+    await expect(actions).toHaveCount(0);
+  };
+}
+
+async function uncheckDuringFight(setup: Setup): Promise<Perform> {
+  await seedFight(setup.account, GNOME.id, daysFromNow(-1));
+  return await squareChange("uncheck-task").prepare(setup);
+}
+
 async function startFight(setup: Setup): Promise<Perform> {
   const { page, account, testData } = setup;
   // A fight needs a task to check off.
@@ -205,8 +253,17 @@ async function continueFromLink({ page, account }: Setup): Promise<Perform> {
 }
 
 const CHANGE_ROWS: readonly ChangeRow[] = [
-  pageChange("check-off-task"),
-  pageChange("uncheck-task"),
+  squareChange("check-off-task"),
+  squareChange("uncheck-task"),
+  {
+    name: "uncheck a task during a fight",
+    prepare: uncheckDuringFight,
+    exception: {
+      limit: 4,
+      reason: "only a replay of the fight can tell whether it has ended",
+    },
+  },
+  { name: "remove a task", prepare: removeTask },
   pageChange("increment-tally"),
   pageChange("quick-add-task"),
   pageChange("start-grimoire"),

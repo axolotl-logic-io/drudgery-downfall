@@ -47,7 +47,7 @@ export const ConfirmDisconnect = meta.story({
     userEvent,
   }: Pick<StoryContext, "canvas" | "userEvent">): Promise<void> => {
     await userEvent.click(
-      canvas.getByRole("button", { name: COPY.steps.changeName }),
+      canvas.getByRole("button", { name: COPY.steps.disconnect }),
     );
     await screen.findByRole("alertdialog");
   },

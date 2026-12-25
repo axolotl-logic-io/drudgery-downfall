@@ -20,7 +20,7 @@ import type { EssayAddress } from "@/domain/features/essays/essay-address.ts";
 import type { GrimoireView } from "@/domain/features/grimoires/grimoire-view.ts";
 import type { PassageId } from "@/domain/features/passages/passage.ts";
 import type { GrimoireId } from "@/domain/shared/ids.ts";
-import { saveEssayNote } from "@/server/features/essays/essay-note-writes.ts";
+import { addEssayNote } from "@/server/features/essays/essay-note-writes.ts";
 import { saveParagraph } from "@/server/features/essays/paragraph-writes.ts";
 import {
   type GrimoirePage,
@@ -80,9 +80,7 @@ async function fullGrimoire(size: number): Promise<FullGrimoire> {
   await addTasks({ owner, grimoireId }, tally.id, names);
   const essay = await testEssay(owner.id, grimoireId, "Rivers");
   await saveParagraph(owner.id, essay, { text: names.join("\n\n") });
-  await Promise.all(
-    names.map((text) => saveEssayNote(owner.id, essay, undefined, text)),
-  );
+  await Promise.all(names.map((text) => addEssayNote(owner.id, essay, text)));
   await Promise.all(
     names.map(async (name) => {
       await testData(owner).grimoire(name);

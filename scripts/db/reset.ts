@@ -1,21 +1,28 @@
 // `mise run db:reset [dev|server|playwright]`: drops the local
-// database for that role, the development one by default, and makes it
-// afresh with the checkout's migrations and no rows. Refuses a test database
+// database for that role, this checkout's development one by default, and makes
+// it afresh with the checkout's migrations and no rows. Refuses a test database
 // that a run is using. The test suites reset their own.
 import process from "node:process";
 import { z } from "zod";
+import { ROOT } from "#scripts/repository-root.mts";
 import { DatabaseInUseError, holdDatabase } from "./database-lock.ts";
-import { type DatabaseRole, localDatabase } from "./database-names.ts";
+import {
+  developmentDatabase,
+  type LocalDatabase,
+  localDatabase,
+} from "./database-names.ts";
 import { resetDatabase } from "./local-databases.ts";
 
 const ROLES = ["dev", "server", "playwright"] as const;
 const ROLE = z.enum(ROLES).default("dev");
 
-async function resetRole(role: DatabaseRole): Promise<void> {
-  const database = localDatabase(role);
+async function resetRole(role: (typeof ROLES)[number]): Promise<void> {
+  let database: LocalDatabase;
   if (role === "dev") {
+    database = developmentDatabase(ROOT);
     await resetDatabase(database);
   } else {
+    database = localDatabase(role);
     const hold = await holdDatabase(database);
     try {
       await resetDatabase(database);

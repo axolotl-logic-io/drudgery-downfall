@@ -16,7 +16,10 @@ import type { WithSubqueryWithSelection } from "drizzle-orm/pg-core";
 import type { PassageId } from "@/domain/features/passages/passage.ts";
 import type { TaskId } from "@/domain/features/passages/task.ts";
 import type { GrimoireId, UserId } from "@/domain/shared/ids.ts";
-import type { AccountLock } from "@/server/shared/db/account-write-lock.ts";
+import {
+  type AccountLock,
+  unsavedFighters,
+} from "@/server/shared/db/account-write-lock.ts";
 import type { Transaction } from "@/server/shared/db/client.ts";
 import { databaseInstant } from "@/server/shared/db/database-clock.ts";
 import {
@@ -59,8 +62,29 @@ function lockedGrimoires(
   );
 }
 
-// Locks the acting account and the grimoires. "missing" when a grimoire is gone
-// or not open to user, or when one of active isn't Active.
+// The owners and members of the grimoires, for unsavedFighters, with the people
+// whom the check-offs of the source belong to or healed, who may have left.
+function peopleOf(
+  ids: readonly GrimoireId[],
+  source: SQL = sql`select null`,
+): SQL {
+  return sql`
+    select user_id from grimoires where id in ${[...ids]}
+    union all
+    select user_id from grimoire_members where grimoire_id in ${[...ids]}
+    union all
+    select unnest(user_id || array(
+      select user_id from shared_healing where event_id = events.id
+    ))
+    from events
+    where grimoire_id in ${[...ids]}
+      and event = 'checking-off' and source = any(array(${source}))
+  `;
+}
+
+// Locks the acting account and the grimoires, and answers the people of the
+// grimoires with fights to save first. "missing" when a grimoire is gone or not
+// open to user, or when one of active isn't Active.
 async function lockGrimoires(
   tx: Transaction,
   user: UserId,
@@ -72,18 +96,22 @@ async function lockGrimoires(
     readonly active?: readonly GrimoireId[];
     readonly strength?: AccountLock;
   } = {},
-): Promise<"locked" | "missing"> {
+): Promise<readonly UserId[] | "missing"> {
   const grimoire = lockedGrimoires(tx, user, ids, strength);
   const locked = await tx
     .with(grimoire)
-    .select({ id: grimoire.id, status: grimoire.status })
+    .select({
+      id: grimoire.id,
+      status: grimoire.status,
+      fighters: unsavedFighters(peopleOf(ids)),
+    })
     .from(grimoire);
   const statuses = new Map(locked.map(({ id, status }) => [id, status]));
   if (
     ids.every((id) => statuses.has(id)) &&
     active.every((id) => statuses.get(id) === "active")
   ) {
-    return "locked";
+    return locked[0]?.fighters ?? [];
   }
   return "missing";
 }
@@ -98,6 +126,8 @@ interface PassageAddress {
 interface LockedPassage {
   readonly type: (typeof passages.$inferSelect)["type"];
   readonly status: GrimoireStatus;
+  // The people of the grimoire with fights to save first.
+  readonly fighters: readonly UserId[];
 }
 
 // Locks the acting account, the grimoire and the passage. Undefined when the
@@ -110,7 +140,11 @@ async function lockPassage(
   const grimoire = lockedGrimoires(tx, user, [grimoireId]);
   const [row] = await tx
     .with(grimoire)
-    .select({ type: passages.type, status: grimoire.status })
+    .select({
+      type: passages.type,
+      status: grimoire.status,
+      fighters: unsavedFighters(peopleOf([grimoireId])),
+    })
     .from(grimoire)
     .innerJoin(passages, eq(passages.grimoireId, grimoire.id))
     .where(eq(passages.id, passageId))
@@ -130,6 +164,9 @@ interface LockedTask {
   // The grimoire owner's, and the date there.
   readonly timeZone: string;
   readonly today: string;
+  // The people of the grimoire, and those with a check-off of the task, who
+  // have fights to save first.
+  readonly fighters: readonly UserId[];
 }
 
 function isAt(address: TaskAddress): SQL | undefined {
@@ -156,6 +193,9 @@ async function lockTask(
       status: grimoire.status,
       timeZone: users.timeZone,
       today: sql<string>`${today}::text`,
+      fighters: unsavedFighters(
+        peopleOf([address.grimoireId], sql`select ${tasks.taskNumber}::text`),
+      ),
     })
     .from(grimoire)
     .innerJoin(tasks, eq(tasks.grimoireId, grimoire.id))
@@ -166,4 +206,4 @@ async function lockTask(
 }
 
 export type { LockedTask, PassageAddress };
-export { lockedGrimoires, lockGrimoires, lockPassage, lockTask };
+export { lockedGrimoires, lockGrimoires, lockPassage, lockTask, peopleOf };

@@ -7,6 +7,7 @@ import {
   newCheckOff,
   takenBackCheckOff,
 } from "@/server/features/experience/check-off-parts.ts";
+import { saveEndedFights } from "@/server/features/fights/fight-results.ts";
 import {
   type InverseOf,
   SAVED_ROW,
@@ -23,7 +24,7 @@ import type { LockedTask } from "@/server/shared/db/grimoire-write-lock.ts";
 async function checkOff(
   tx: Transaction,
   user: UserId,
-  task: LockedTask["task"],
+  { task, fighters }: LockedTask,
   isCheckedOff: boolean,
 ): Promise<SavedChange | "missing" | "unchanged"> {
   // Only a task of a Tasks passage has a number and can be checked off.
@@ -40,6 +41,8 @@ async function checkOff(
     }
     event = newCheckOff(user, { source, cadence });
     side = "checkOffAfter";
+  } else {
+    await saveEndedFights(tx, fighters);
   }
   return await saveTaskChange(tx, user, task, {
     inverse: { kind: "check", before: task },

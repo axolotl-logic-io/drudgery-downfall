@@ -118,6 +118,7 @@ beforeEach(() => {
 
 vi.mock(import("@/actions/features/timer/current-timer-actions.ts"), () => ({
   startCurrentTimerAction: vi.fn(unmocked("startCurrentTimerAction")),
+  stopCurrentTimerAction: vi.fn(unmocked("stopCurrentTimerAction")),
 }));
 
 vi.mock(import("@/actions/features/timer/sprint-action.ts"), () => ({

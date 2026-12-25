@@ -13,6 +13,7 @@ import {
   type SavedRow,
 } from "@/server/features/passages/passage-inverse.ts";
 import { reversedCheckOff } from "@/server/features/passages/reverse-check-off.ts";
+import { hasTextIn } from "@/server/features/passages/task-changes.ts";
 import { placeBefore } from "@/server/features/passages/task-places.ts";
 import { CHECKED_OFF_NOW } from "@/server/shared/db/grimoire-today.ts";
 import { tasks } from "@/server/shared/db/tables/passages.ts";
@@ -59,9 +60,36 @@ function isTask({ id }: SavedRow): SQL {
   )`;
 }
 
+// Whether a tasks row, other than those that the reversal replaces, has the text
+// that it gives back. No row does when the change left the text as it was.
+function hasRestoredText(inverse: Inverse): SQL {
+  if (inverse.kind === "remove") {
+    const { id, passageId, text } = inverse.before;
+    return hasTextIn(passageId, [text], [id]);
+  }
+  if (
+    (inverse.kind === "edit" || inverse.kind === "split") &&
+    inverse.before.text !== inverse.after.text
+  ) {
+    const added = inverse.kind === "split" ? inverse.added : [];
+    return hasTextIn(
+      inverse.after.passageId,
+      [inverse.before.text],
+      [inverse.after, ...added].map(({ id }) => id),
+    );
+  }
+  return sql`false`;
+}
+
+// The condition that the text which the reversal gives back is free.
+function isTextFree(inverse: Inverse): SQL {
+  return sql`not exists (select from tasks where ${hasRestoredText(inverse)})`;
+}
+
 // Puts back a task that isn't there: before the task that followed it, if that
 // is still in the passage, or at the end.
-function restoredTask({ before, neighbour }: InverseOf<"remove">): SQL {
+function restoredTask(inverse: InverseOf<"remove">): SQL {
+  const { before, neighbour } = inverse;
   const passageId = sql`(select passage_id from ready)`;
   const { anchor, position } = placeBefore(passageId, neighbour);
   return sql`
@@ -70,6 +98,7 @@ function restoredTask({ before, neighbour }: InverseOf<"remove">): SQL {
       where id = ${before.passageId}
         and grimoire_id = (select id from open_grimoire)
         and not exists (select from tasks where id = ${before.id})
+        and ${isTextFree(inverse)}
     ),
     ${anchor},
     moved as (
@@ -107,7 +136,8 @@ function removedTask(after: SavedRow): SQL {
 // since. Two of its values can differ without a change to it: its position when
 // other tasks move, and checkedOff when its period passes. A check-off or an
 // uncheck also changes checkedOffOn.
-function unedited({ before, after }: InverseOf<"edit">): SQL {
+function unedited(inverse: InverseOf<"edit">): SQL {
+  const { before, after } = inverse;
   const varying = sql`'{position,checkedOff}'::text[]`;
   return sql`
     task as (
@@ -121,6 +151,7 @@ function unedited({ before, after }: InverseOf<"edit">): SQL {
       where ${isTask(after)}
         and ${SAVED_ROW} - ${varying}
           = ${JSON.stringify(after)}::jsonb - ${varying}
+        and ${isTextFree(inverse)}
       returning id
     )
   `;
@@ -128,12 +159,14 @@ function unedited({ before, after }: InverseOf<"edit">): SQL {
 
 // Gives a split task its text back and removes the parts that the split added,
 // if all of them are still as it saved them.
-function unsplit({ before, after, added }: InverseOf<"split">): SQL {
+function unsplit(inverse: InverseOf<"split">): SQL {
+  const { before, after, added } = inverse;
   return sql`
     ready as (
       select id from tasks
       where ${isTask(after)}
         and text = ${after.text} and passage_id = ${after.passageId}
+        and ${isTextFree(inverse)}
         and not exists (
           select from ${savedRows(added)}
           where not exists (
@@ -173,4 +206,4 @@ function reversalOf(inverse: Inverse): SQL {
   }
 }
 
-export { reversalOf };
+export { hasRestoredText, reversalOf };

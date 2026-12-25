@@ -7,6 +7,7 @@ import { expectRedirect } from "#tests/runners/vitest/server/shared/navigation-t
 import { withOtherSessionSecret } from "#tests/runners/vitest/server/shared/session-secret-test-kit.ts";
 import { signIn } from "#tests/runners/vitest/server/shared/session-test-kit.ts";
 import { testUser } from "#tests/shared/test-database/user-test-kit.ts";
+import { steerZotero } from "#tests/shared/zotero/fake-zotero-test-kit.ts";
 import {
   type ZoteroGrimoire,
   zoteroGrimoire,
@@ -23,7 +24,6 @@ import {
   saveZoteroPassageSettingsAction,
 } from "@/actions/features/zotero/zotero-setup-actions.ts";
 import { PASSAGE_WORD_MAX } from "@/constants/features/passages/passages.ts";
-import { PASSAGES_COPY } from "@/copy/features/passages/passages.ts";
 import { ZOTERO_COPY } from "@/copy/features/zotero/zotero.ts";
 import { getDb } from "@/server/shared/db/client.ts";
 import { grimoirePath } from "@/util/features/grimoires/grimoire-path.ts";
@@ -63,6 +63,20 @@ describe("a Zotero List passage's buttons", () => {
     },
   );
 
+  test.for([true, false])(
+    "disconnecting says whether Zotero revoked the key: %s",
+    async (revoked) => {
+      const { username } = await signedInGrimoire();
+      await steerZotero(username, { kind: "keep-keys", isKeeping: !revoked });
+      spyOnErrorLog();
+
+      await expect(disconnectZoteroAction()).resolves.toStrictEqual({
+        kind: "saved",
+        revoked,
+      });
+    },
+  );
+
   test("removing opens the grimoire, or says that the passage was gone already", async () => {
     const { grimoireId, passageId } = await signedInGrimoire();
     await expectRedirect(
@@ -81,12 +95,16 @@ describe("a Zotero List passage's buttons", () => {
 
 describe("a Zotero List passage's forms", () => {
   test.for([
-    ["too long", "A".repeat(PASSAGE_WORD_MAX + 1), "tooLong"],
-    ["blank", " ", "missing"],
-    ["on two lines", "Floods\nDroughts", "multiLine"],
+    [
+      "too long",
+      "A".repeat(PASSAGE_WORD_MAX + 1),
+      "Use a shorter name, of at most 80 characters.",
+    ],
+    ["blank", " ", "A passage needs a name."],
+    ["on two lines", "Floods\nDroughts", "Keep the passage name on one line."],
   ] as const)(
     "a name that is %s is the name's problem",
-    async ([, name, problem]) => {
+    async ([, name, nameProblem]) => {
       const { grimoireId, passageId } = await signedInGrimoire();
 
       await expect(
@@ -95,7 +113,7 @@ describe("a Zotero List passage's forms", () => {
         ),
       ).resolves.toMatchObject({
         draft: { name, checkable: "on" },
-        nameProblem: PASSAGES_COPY.nameProblem(problem),
+        nameProblem,
       });
     },
   );

@@ -28,9 +28,7 @@ type FightChange =
     };
 
 // When a fight that ended by a slaying or a defeat, or that the user fled,
-// closes. It keeps its database slot until another fight needs it. The
-// closing time bounds replay even if a check-off that ended the fight is
-// undone.
+// closes. It keeps its database slot until another fight needs it.
 function closingTime(
   { id }: Fight,
   results: ReplayRead["results"],
@@ -108,7 +106,13 @@ async function changeOpenFight(
   ) {
     return "unavailable";
   }
-  await tx.update(fightRecords).set({ fledAt: null }).where(fight);
+  // The fight runs again, so its result goes. A build without results leaves it
+  // there during a release, and the fight then shows as fled until the user
+  // starts another.
+  await tx
+    .update(fightRecords)
+    .set({ fledAt: null, result: null })
+    .where(fight);
   return "saved";
 }
 

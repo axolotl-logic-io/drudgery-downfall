@@ -1,4 +1,4 @@
-import { type RefObject, useEffect, useRef } from "react";
+import { type RefObject, useEffect, useRef, useSyncExternalStore } from "react";
 import { playSound } from "@/components/features/sounds/sound-effects.ts";
 import { MS_PER_MINUTE } from "@/constants/shared/time.ts";
 import type {
@@ -23,17 +23,45 @@ const followers = new Map<string, Set<RefObject<Shown | undefined>>>();
 
 // The timers on the page that silence every other one.
 const soloists = new Set<RefObject<Shown | undefined>>();
+const soloListeners = new Set<() => void>();
+
+function subscribeSolo(listener: () => void): () => void {
+  soloListeners.add(listener);
+  return (): void => {
+    soloListeners.delete(listener);
+  };
+}
+
+function tellSoloListeners(): void {
+  for (const listener of soloListeners) {
+    listener();
+  }
+}
+
+function hasSoloist(): boolean {
+  return soloists.size > 0;
+}
+
+function hasSoloistOnServer(): boolean {
+  return false;
+}
+
+// Whether a solo timer shows on the page.
+function useHasSoloTimer(): boolean {
+  return useSyncExternalStore(subscribeSolo, hasSoloist, hasSoloistOnServer);
+}
 
 // Plays the timer's sound as a period begins: when the timer first shows a
 // later period than the one before, at most a minute after it began. The
 // first time a schedule shows plays nothing, and neither does coming back to
 // a period that began longer ago, so missed periods are never replayed. While
-// a solo timer shows, no other timer plays.
+// a solo timer shows, no other timer plays. A silent timer keeps track of its
+// periods and plays nothing.
 function useTimerSounds(
   schedule: TimerSchedule,
   nowMs: number | undefined,
   phase: TimerPhase | undefined,
-  isSolo = false,
+  role: "solo" | "silent" | "usual" = "usual",
 ): void {
   const shownRef = useRef<Shown | undefined>(undefined);
   const path = timerPath(schedule);
@@ -49,17 +77,19 @@ function useTimerSounds(
     }
     const group = followers.get(path) ?? new Set();
     followers.set(path, group.add(shownRef));
-    if (isSolo) {
+    if (role === "solo") {
       soloists.add(shownRef);
+      tellSoloListeners();
     }
     return (): void => {
       group.delete(shownRef);
       soloists.delete(shownRef);
+      tellSoloListeners();
       if (group.size === 0) {
         followers.delete(path);
       }
     };
-  }, [path, isFollowing, isSolo]);
+  }, [path, isFollowing, role]);
   useEffect(() => {
     if (nowMs === undefined) {
       return;
@@ -72,8 +102,9 @@ function useTimerSounds(
       schedule: path,
       periodStart: Math.max(periodStart, before ?? periodStart),
     };
-    const [player] = soloists.size > 0 ? soloists : (followers.get(path) ?? []);
+    const [player] = hasSoloist() ? soloists : (followers.get(path) ?? []);
     if (
+      role === "silent" ||
       before === undefined ||
       periodStart <= before ||
       nowMs - periodStart > LATE_LIMIT_MS ||
@@ -86,7 +117,7 @@ function useTimerSounds(
     } else {
       playSound("work-begins");
     }
-  }, [path, nowMs, kind, periodStart]);
+  }, [path, nowMs, kind, periodStart, role]);
 }
 
-export { useTimerSounds };
+export { useHasSoloTimer, useTimerSounds };

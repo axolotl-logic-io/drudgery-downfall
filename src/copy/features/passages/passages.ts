@@ -1,5 +1,6 @@
 import {
   PASSAGE_WORD_MAX,
+  SPLIT_PARTS,
   TASK_LINE_MAX,
 } from "@/constants/features/passages/passages.ts";
 import {
@@ -25,6 +26,14 @@ const SPLIT_COPY = {
   removePart: (number: number): string => `Remove task ${formatCount(number)}`,
   addPart: "Add another task",
   pasteHint: "Paste several lines to make a task from each.",
+  // How many pasted lines a full form left out.
+  notAdded: (count: number): string => {
+    const limit = `You can split a task into at most ${formatCount(SPLIT_PARTS.max)} tasks.`;
+    if (count === 1) {
+      return `1 pasted line wasn’t added. ${limit}`;
+    }
+    return `${formatCount(count)} pasted lines weren’t added. ${limit}`;
+  },
   submit: (count: number): string => `Split into ${taskCount(count)}`,
   cancel: "Cancel",
   close: "Close",
@@ -62,7 +71,16 @@ const PASSAGES_COPY = {
   changeProblems: {
     missing: "This task is no longer available.",
     "invalid-text": `Use 1 to ${formatCount(TASK_LINE_MAX)} characters on one line.`,
+    "equal-parts":
+      "Two of the new tasks have the same text. Change one of them.",
     unchanged: "Nothing changed.",
+  },
+  // Why a task can't move to the passage that the user chose.
+  alreadyThere: (text: string, isCheckedOff: boolean): string => {
+    if (isCheckedOff) {
+      return `“${text}” is already checked off in that passage.`;
+    }
+    return `“${text}” is already in that passage.`;
   },
   saveFailed: "The change couldn’t be saved. Try again.",
   undo: "Undo",
@@ -75,6 +93,9 @@ const PASSAGES_COPY = {
   },
   checkedOff: "Task checked off.",
   unchecked: "Task unchecked.",
+  taskAdded: "Task added.",
+  taskEdited: "Task edited.",
+  taskRemoved: "Task removed.",
   savedChange: "Change saved.",
   undoneChange: "Change undone.",
   addTask: "Add task",
@@ -94,7 +115,13 @@ const PASSAGES_COPY = {
     if (change.kind === "split") {
       return `Task split into ${taskCount(change.texts.length)}.`;
     }
-    return PASSAGES_COPY.savedChange;
+    if (change.kind === "add") {
+      return PASSAGES_COPY.taskAdded;
+    }
+    if (change.kind === "edit") {
+      return PASSAGES_COPY.taskEdited;
+    }
+    return PASSAGES_COPY.taskRemoved;
   },
   split: SPLIT_COPY,
   move: {

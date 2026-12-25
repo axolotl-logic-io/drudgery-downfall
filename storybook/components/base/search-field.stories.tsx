@@ -21,10 +21,6 @@ const meta = preview.meta({
 
 export const Empty = meta.story({});
 
-export const WithShortcut = meta.story({
-  args: { shortcut: "/" },
-});
-
 export const Raised = meta.story({
   args: { variant: "raised", label: "Search grimoires" },
 });

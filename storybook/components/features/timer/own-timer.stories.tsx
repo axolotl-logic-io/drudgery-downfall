@@ -1,6 +1,10 @@
 import type { ComponentType, JSX } from "react";
 import preview from "#.storybook/preview.tsx";
-import { SHARED_TIMER_SCHEDULE, startTimer } from "#storybook/shared/timer.ts";
+import {
+  SHARED_TIMER_SCHEDULE,
+  startTimer,
+  stopTimer,
+} from "#storybook/shared/timer.ts";
 import { OwnTimer } from "@/components/features/timer/own-timer.tsx";
 import { USER_ID } from "@/domain/shared/ids.ts";
 import { TimerContext } from "@/hooks/features/timer/use-account-timer.ts";
@@ -26,6 +30,7 @@ export const Running = meta.story({
             },
           ],
           start: startTimer,
+          stop: stopTimer,
         }}
       >
         <Story />

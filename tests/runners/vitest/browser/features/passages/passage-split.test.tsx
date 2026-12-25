@@ -26,6 +26,7 @@ const status = page.getByRole("status").filter({ hasText: "split into" });
 const SHOP = "Buy flour, yeast and salt";
 // Parts beyond the two a split starts with, by number.
 const THIRD = 3;
+const LAST = 20;
 
 function task(text: string, more: Partial<Task> = {}): Task {
   return {
@@ -67,6 +68,27 @@ async function openSplit(): Promise<ReturnType<typeof page.getByRole>> {
 
 function part(number: number): ReturnType<typeof page.getByRole> {
   return page.getByRole(...named("textbox", PASSAGES_COPY.split.part(number)));
+}
+
+function field(number: number): HTMLInputElement {
+  const input = part(number).element();
+  if (!(input instanceof HTMLInputElement)) {
+    throw new TypeError(`Task ${number} is not a text field`);
+  }
+  return input;
+}
+
+// Where the caret or the selection of a part starts and ends.
+function selection(number: number): (number | null)[] {
+  const { selectionStart, selectionEnd } = field(number);
+  return [selectionStart, selectionEnd];
+}
+
+// Lines of text, from "Line 1".
+function lines(count: number): string {
+  return Array.from({ length: count }, (_, index) => `Line ${index + 1}`).join(
+    "\n",
+  );
 }
 
 describe("the Split dialog", () => {
@@ -141,6 +163,82 @@ describe("the Split dialog", () => {
     await expect.element(part(2)).toHaveValue("Buy yeast");
     await expect.element(part(THIRD)).toHaveValue("Buy salt");
     await expect.element(part(THIRD)).toHaveFocus();
+  });
+
+  test("pasting several lines keeps the text around the cursor", async () => {
+    await render(passage([task(SHOP)]));
+    await openSplit();
+    await part(1).fill("Call the old bank today");
+    await part(2).fill("Buy salt");
+    field(1).setSelectionRange("Call the ".length, "Call the old bank".length);
+    pasteText(part(1), "dentist \n  Buy flour\nBuy yeast");
+
+    await expect.element(part(1)).toHaveValue("Call the dentist");
+    await expect.element(part(2)).toHaveValue("Buy flour");
+    await expect.element(part(THIRD)).toHaveValue("Buy yeast today");
+    await expect.element(part(THIRD + 1)).toHaveValue("Buy salt");
+    await expect.element(part(THIRD)).toHaveFocus();
+    expect(selection(THIRD)).toStrictEqual([
+      "Buy yeast".length,
+      "Buy yeast".length,
+    ]);
+    await expect.element(page.getByRole("alert")).not.toBeInTheDocument();
+  });
+
+  test("pasting more lines than fit keeps every part's text and says how many were left out", async () => {
+    await render(passage([task(SHOP)]));
+    await openSplit();
+    await part(1).fill("Call now");
+    await part(2).fill("Buy salt");
+    field(1).setSelectionRange("Call".length, "Call".length);
+    pasteText(part(1), lines(LAST));
+
+    await expect.element(part(1)).toHaveValue("CallLine 1");
+    await expect.element(part(LAST - 1)).toHaveValue("Line 19 now");
+    await expect.element(part(LAST - 1)).toHaveFocus();
+    expect(selection(LAST - 1)).toStrictEqual([
+      "Line 19".length,
+      "Line 19".length,
+    ]);
+    await expect.element(part(LAST)).toHaveValue("Buy salt");
+    await expect
+      .element(page.getByRole("alert"))
+      .toHaveTextContent(
+        "1 pasted line wasn’t added. You can split a task into at most 20 tasks.",
+      );
+
+    // Only the first line fits now, in the part itself.
+    field(2).setSelectionRange(0, 0);
+    pasteText(part(2), lines(THIRD));
+
+    await expect.element(part(2)).toHaveValue("Line 1Line 2");
+    await expect.element(part(2)).toHaveFocus();
+    expect(selection(2)).toStrictEqual(["Line 1".length, "Line 1".length]);
+    await expect.element(part(LAST)).toHaveValue("Buy salt");
+    await expect
+      .element(page.getByRole("alert"))
+      .toHaveTextContent(
+        "2 pasted lines weren’t added. You can split a task into at most 20 tasks.",
+      );
+  });
+
+  test("a refused split says why in the dialog and keeps the parts", async () => {
+    const reason = "“Buy flour” is already in this passage.";
+    vi.mocked(changeTaskAction).mockResolvedValueOnce({
+      kind: "problem",
+      text: reason,
+    });
+    await render(passage([task(SHOP)]));
+    const dialog = await openSplit();
+    await part(1).fill("Buy flour");
+    await part(2).fill("Buy yeast");
+    await dialog
+      .getByRole(...named("button", PASSAGES_COPY.split.submit(2)))
+      .click();
+
+    await expect.element(dialog.getByRole("alert")).toHaveTextContent(reason);
+    await expect.element(part(1)).toHaveValue("Buy flour");
+    await expect.element(part(2)).toHaveValue("Buy yeast");
   });
 
   test("removing the first part leaves focus on the part that takes its place", async () => {

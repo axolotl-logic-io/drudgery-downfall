@@ -12,12 +12,16 @@
 import { and, eq, exists, like, type SQL, sql } from "drizzle-orm";
 import type { UserId } from "@/domain/shared/ids.ts";
 import { SIGN_IN_LINK_PREFIX } from "@/server/features/accounts/better-auth.ts";
+import { saveEndedFights } from "@/server/features/fights/fight-results.ts";
+import { unsavedFighters } from "@/server/shared/db/account-write-lock.ts";
 import { getDb } from "@/server/shared/db/client.ts";
 import { accountGrimoireIds } from "@/server/shared/db/grimoire-read-cache.ts";
+import { ownedGrimoireIds } from "@/server/shared/db/owner-scope.ts";
 import { expireOwnRead, expireReads } from "@/server/shared/db/read-cache.ts";
 import { grimoireInvitations } from "@/server/shared/db/tables/grimoire-members.ts";
 import { sessions, verifications } from "@/server/shared/db/tables/sessions.ts";
 import { users } from "@/server/shared/db/tables/users.ts";
+import { writeTransaction } from "@/server/shared/db/write-transaction.ts";
 import { withAppErrors } from "@/server/shared/errors/to-app-error.ts";
 
 // A time zone name Postgres knows, for the time_zone column.
@@ -66,18 +70,32 @@ async function saveUserName(owner: UserId, name: string): Promise<void> {
 }
 
 // Saves the owner's time zone. Answers "missing", saving nothing, when
-// Postgres has no zone of that name.
+// Postgres has no zone of that name. A time zone moves the midnights of the
+// owner and of everyone in their grimoires.
 async function saveTimeZone(
   owner: UserId,
   timeZone: string,
 ): Promise<"saved" | "missing"> {
-  const [saved] = await withAppErrors("saveTimeZone", () =>
-    getDb()
+  const [saved] = await writeTransaction("saveTimeZone", async (tx) => {
+    const [account] = await tx
+      .select({
+        fighters: unsavedFighters(sql`
+          select ${owner}::uuid
+          union all
+          select user_id from grimoire_members
+          where grimoire_id in ${ownedGrimoireIds(owner)}
+        `),
+      })
+      .from(users)
+      .where(eq(users.id, owner))
+      .for("no key update");
+    await saveEndedFights(tx, account?.fighters ?? []);
+    return await tx
       .update(users)
       .set({ timeZone })
       .where(and(eq(users.id, owner), postgresKnows(timeZone)))
-      .returning({ grimoires: accountGrimoireIds(owner) }),
-  );
+      .returning({ grimoires: accountGrimoireIds(owner) });
+  });
   if (saved === undefined) {
     return "missing";
   }

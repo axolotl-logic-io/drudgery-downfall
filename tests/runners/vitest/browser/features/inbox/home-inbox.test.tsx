@@ -51,7 +51,7 @@ describe("the Inbox on Home", () => {
     snooze.answer({ kind: "saved" });
 
     await expect
-      .element(page.getByText(INBOX_COPY.snoozed(SKETCH)))
+      .element(page.getByText(`Snoozed “${SKETCH}” until tomorrow.`))
       .toBeVisible();
 
     await button(PASSAGES_COPY.undo).click();
@@ -63,7 +63,7 @@ describe("the Inbox on Home", () => {
     undo.answer({ kind: "saved" });
 
     await expect
-      .element(page.getByText(INBOX_COPY.unsnoozed(SKETCH)))
+      .element(page.getByText(`“${SKETCH}” is back in your Inbox.`))
       .toBeVisible();
   });
 

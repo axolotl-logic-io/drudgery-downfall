@@ -89,7 +89,7 @@ describe("the page of a Zotero List passage", () => {
       await renderPage(reading(), true);
 
       await expect.element(references.getByRole("listitem")).toHaveLength(2);
-      await expect.element(page.getByText(COPY.count(2))).toBeVisible();
+      await expect.element(page.getByText("2 references")).toBeVisible();
 
       await userEvent.fill(page.getByRole("searchbox"), "giovanni");
 
@@ -100,7 +100,7 @@ describe("the page of a Zotero List passage", () => {
       // A live region, so a screen reader hears that nothing matches.
       const noMatch = page
         .getByRole("status")
-        .filter({ hasText: COPY.noMatch("Beloved") });
+        .filter({ hasText: "No references match “Beloved”." });
 
       await expect.element(noMatch).toBeVisible();
 
@@ -219,9 +219,7 @@ describe("the page of a Zotero List passage", () => {
         PASSAGE,
         { kind: "bury", id: BRONTE.id, buried: true },
       ]);
-      await expect
-        .element(page.getByText(COPY.count(2 + later.length)))
-        .toBeVisible();
+      await expect.element(page.getByText("26 references")).toBeVisible();
       await expect.element(references).toMatchTextContent(AUSTEN_THEN_CARROLL);
       await expect.element(references).not.toMatchTextContent(BRONTE_TEXT);
       await expect
@@ -273,7 +271,7 @@ describe("the page of a Zotero List passage", () => {
       await expect.element(references).toMatchTextContent(UNCHECKED);
       await expect.element(references.getByRole("listitem")).toHaveLength(2);
 
-      const status = page.getByText(Filters.hidden(total - 2, total));
+      const status = page.getByText("Checked references hidden: 2 of 4.");
 
       await expect.element(status).toBeVisible();
 

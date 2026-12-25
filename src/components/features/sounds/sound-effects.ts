@@ -141,6 +141,21 @@ function stayQuiet(): void {
   // file failed to load. The page shows what the sound would have said.
 }
 
+// Whether the browser lets this tab play sounds now. A browser that refuses
+// does so before it looks for a file, so the audio needs none. pause() ends
+// the play of a browser that allows it.
+async function canPlaySounds(): Promise<boolean> {
+  const audio = new Audio();
+  const play = audio.play();
+  audio.pause();
+  try {
+    await play;
+  } catch (error) {
+    return !(error instanceof DOMException && error.name === "NotAllowedError");
+  }
+  return true;
+}
+
 // Plays effect if its kind is on. Nothing plays for undefined.
 function playSound(effect: SoundEffect | undefined): void {
   if (effect === undefined) {
@@ -164,6 +179,7 @@ function playSound(effect: SoundEffect | undefined): void {
 }
 
 export {
+  canPlaySounds,
   chooseSound,
   experienceSound,
   playSound,

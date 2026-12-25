@@ -62,7 +62,7 @@ describe("renaming a grimoire", () => {
     await expect
       .element(field())
       .toHaveAccessibleDescription(
-        `${GRIMOIRES_COPY.nameHint} ${GRIMOIRES_COPY.nameTooLong(GRIMOIRE_NAME_MAX)}`,
+        `${GRIMOIRES_COPY.nameHint} Use a shorter name, of at most 80 characters.`,
       );
     await expect.element(field()).toBeInvalid();
     await expect.element(field()).toHaveValue(long);
@@ -71,7 +71,7 @@ describe("renaming a grimoire", () => {
   });
 
   test("returns focus to a name that the server refuses", async () => {
-    const refusal = GRIMOIRES_COPY.nameTooLong(GRIMOIRE_NAME_MAX);
+    const refusal = "Use a shorter name, of at most 80 characters.";
     const renaming = holdAction(vi.mocked(renameGrimoireAction));
     await render(<GrimoireSettings grimoire={FOX_GRIMOIRE} />);
     await settings().click();

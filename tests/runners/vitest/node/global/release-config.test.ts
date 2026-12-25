@@ -115,23 +115,22 @@ describe("release configuration", () => {
     expect(textAt(preview, "concurrency", "cancel-in-progress")).toBe("true");
 
     const stages = stepsOf(preview, "preview")
-      .map((step) => textAt(step, "id"))
-      .filter((id) => id !== "");
+      .map((step) => textAt(step, "name"))
+      .filter((name) => name !== "");
 
-    expect(stages).toStrictEqual(["build", "smoke"]);
+    expect(stages).toStrictEqual(["Build the preview", "Smoke test"]);
   });
 
-  test("only deployment jobs have repository read and issue write permissions", () => {
-    const permissions = { contents: "read", issues: "write" };
-
+  test("both deployment jobs read the repository, and only the release writes issues", () => {
     expect(at(release, "permissions")).toStrictEqual({});
     expect(at(preview, "permissions")).toStrictEqual({});
-    expect(at(release, "jobs", "release", "permissions")).toStrictEqual(
-      permissions,
-    );
-    expect(at(preview, "jobs", "preview", "permissions")).toStrictEqual(
-      permissions,
-    );
+    expect(at(release, "jobs", "release", "permissions")).toStrictEqual({
+      contents: "read",
+      issues: "write",
+    });
+    expect(at(preview, "jobs", "preview", "permissions")).toStrictEqual({
+      contents: "read",
+    });
   });
 
   // With no npm scripts and no build command, Vercel builds with plain
@@ -190,11 +189,5 @@ describe("release failure reports", () => {
 
     expect(condition).toContain("failure()");
     expect(condition).toContain("cancelled()");
-  });
-
-  test("the preview reports failures", () => {
-    const report = stepOf(preview, "preview", "name", "Report the failure");
-
-    expect(textAt(report, "if")).toBe("failure()");
   });
 });

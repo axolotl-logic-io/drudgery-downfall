@@ -10,6 +10,7 @@ import { Alert, Notice } from "@/components/base/form-message.tsx";
 import { Stack } from "@/components/base/stack.tsx";
 import { CheckableFields } from "@/components/features/zotero/checkable-fields.tsx";
 import { CollectionTree } from "@/components/features/zotero/collection-tree.tsx";
+import { ConnectProblem } from "@/components/features/zotero/connect-problem.tsx";
 import { ReconnectForm } from "@/components/features/zotero/reconnect-form.tsx";
 import { useReportSetupBusy } from "@/components/features/zotero/zotero-setup-busy.ts";
 import {
@@ -21,6 +22,7 @@ import { GRIMOIRE_OVERVIEW_COPY } from "@/copy/features/grimoires/grimoire-overv
 import { ZOTERO_COPY } from "@/copy/features/zotero/zotero.ts";
 import type {
   CollectionNode,
+  ZoteroOutcome,
   ZoteroSetup,
 } from "@/domain/features/zotero/zotero-setup.ts";
 import type { GrimoireId } from "@/domain/shared/ids.ts";
@@ -155,11 +157,12 @@ function ZoteroSetupPanel({
 }: {
   readonly grimoireId: GrimoireId;
   readonly setup: ZoteroSetup;
-  // What Zotero answered when it sent the user back, if it just did.
-  readonly outcome: "connected" | "failed" | undefined;
+  // How connecting went, if Zotero just sent the user back.
+  readonly outcome: ZoteroOutcome | undefined;
   // Whether others can see the grimoire.
   readonly shared: boolean;
 }): JSX.Element {
+  const isNew = outcome === "connected" || outcome === "earlier-key-kept";
   const steps =
     setup.kind === "connected" &&
     setup.collections !== undefined &&
@@ -175,13 +178,14 @@ function ZoteroSetupPanel({
     );
   return (
     <Stack gap={4}>
-      {outcome === "connected" && setup.kind === "connected" && (
+      {isNew && setup.kind === "connected" && (
         // The Connected step shows it; a screen reader hears it once.
         <p role="status" className="sr-only">
           {COPY.connectedNow}
         </p>
       )}
       {outcome === "failed" && <Alert>{COPY.connectFailed}</Alert>}
+      <ConnectProblem outcome={outcome} />
       {steps}
     </Stack>
   );

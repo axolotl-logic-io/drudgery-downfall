@@ -61,7 +61,7 @@ describe("invitations on Grimoires", () => {
       .focus();
     await userEvent.keyboard("{Enter}");
 
-    const accepted = PENDING_COPY.accepted(GRIMOIRE_A.name);
+    const accepted = `You joined ${GRIMOIRE_A.name}. It’s now one of your grimoires.`;
 
     await expect
       .element(page.getByRole("status").filter({ hasText: accepted }))

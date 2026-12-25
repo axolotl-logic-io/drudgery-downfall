@@ -11,6 +11,7 @@ interface AccountTimer {
   readonly schedule: TimerSchedule | undefined;
   readonly history: CurrentTimer["history"];
   readonly start: (durations: TimerDurations) => Promise<void>;
+  readonly stop: () => Promise<void>;
 }
 
 const TimerContext = createContext<AccountTimer | undefined>(undefined);

@@ -64,6 +64,7 @@ async function renderPanelTimer(): Promise<
         schedule: undefined,
         history: [],
         start: startTimer,
+        stop: () => Promise.resolve(),
       }}
     >
       <PanelTimer clock={read} />

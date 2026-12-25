@@ -14,11 +14,10 @@ import { TIMER_COPY } from "@/copy/features/timer/timer.ts";
 import { obsTimerPath } from "@/util/features/timer/shared-timer-path.ts";
 
 const DEFAULT_WORK_MINUTES = 50;
-const DEFAULT_BREAK_MINUTES = 10;
 const NEW_BREAK_MINUTES = 5;
 
 test.describe("the timer's OBS URL", () => {
-  test("the Timer panel starts the current timer, and its OBS URL follows it while signed out", async ({
+  test("the Timer panel starts and stops the current timer, and its OBS URL follows it while signed out", async ({
     account,
     page,
     newDevice,
@@ -47,14 +46,7 @@ test.describe("the timer's OBS URL", () => {
     await expect(shared.getByRole("timer")).toBeVisible();
     await expect(visitor.getByRole("banner")).toBeHidden();
     await expect(visitor.getByRole("button")).toHaveCount(0);
-    await expect(
-      shared.getByText(
-        TIMER_COPY.nextWithMinutes(
-          TIMER_COPY.next("break"),
-          DEFAULT_BREAK_MINUTES,
-        ),
-      ),
-    ).toBeVisible();
+    await expect(shared.getByText("Next · Break 10 min")).toBeVisible();
 
     await press(page, "Escape");
     await expect(opener).toBeFocused();
@@ -62,11 +54,7 @@ test.describe("the timer's OBS URL", () => {
       label: TIMER_COPY.minutes(NEW_BREAK_MINUTES),
     });
     await click(panel.getByRole(...named("button", TIMER_COPY.startAgain)));
-    await expect(
-      shared.getByText(
-        TIMER_COPY.nextWithMinutes(TIMER_COPY.next("break"), NEW_BREAK_MINUTES),
-      ),
-    ).toBeVisible();
+    await expect(shared.getByText("Next · Break 5 min")).toBeVisible();
     await expect(visitor).toHaveURL(path);
     const response = await visitor.request.get(`/api/timer/${account.id}`);
     await expect(response).toBeOK();
@@ -81,5 +69,10 @@ test.describe("the timer's OBS URL", () => {
     await click(places.getByRole(...named("link", TIMER_COPY.panelLink)));
     await expect(page).toHaveURL("/timer");
     await expect(page.getByRole("main").getByRole("timer")).toBeVisible();
+
+    const timer = await timerPanel.open(page);
+    await click(timer.getByRole(...named("button", TIMER_COPY.stop)));
+    await expect(page.getByText(TIMER_COPY.idle)).toBeVisible();
+    await expect(shared.getByText(TIMER_COPY.sharedWaiting)).toBeVisible();
   });
 });

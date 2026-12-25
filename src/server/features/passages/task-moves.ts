@@ -13,9 +13,12 @@ import {
   movingTasks,
   relocatedTasks,
 } from "@/server/features/passages/passage-moves.ts";
-import type {
-  ChangeOf,
-  RefusedChange,
+import {
+  type ChangeOf,
+  type DuplicateTask,
+  findDuplicate,
+  hasTextIn,
+  type RefusedChange,
 } from "@/server/features/passages/task-changes.ts";
 import { placeBefore } from "@/server/features/passages/task-places.ts";
 import type { Transaction } from "@/server/shared/db/client.ts";
@@ -88,14 +91,15 @@ async function placeTask(
   return { version: row.version };
 }
 
-// Moves a task to another passage, whose grimoire must be Active: before the
-// given task there, or last. Saves the version of the passage it leaves.
+// Moves a task to another passage, whose grimoire must be Active and which has
+// no task with the same text: before the given task there, or last. Saves the
+// version of the passage it leaves.
 async function moveTask(
   tx: Transaction,
   user: UserId,
   { grimoireId, passageId }: PassageAddress,
   change: ChangeOf<"move">,
-): Promise<RefusedChange | SavedChange> {
+): Promise<RefusedChange | DuplicateTask | SavedChange> {
   const { id, before } = change;
   const move = {
     source: grimoireId,
@@ -103,6 +107,9 @@ async function moveTask(
   };
   const task = sql`(tasks.id = ${id} and tasks.passage_id = ${passageId})`;
   const target = sql`(select id from target)`;
+  const hasText = hasTextIn(change.destination, [
+    sql`(select text from tasks where ${task})`,
+  ]);
   const { anchor, position } = placeBefore(target, before);
   return await lockAndRelocate(
     () =>
@@ -123,21 +130,25 @@ async function moveTask(
           where id = ${change.destination} and id <> ${passageId}
             and grimoire_id = (select id from destination)
             and type in ${LIST_PASSAGE_KIND.options}
+            and not exists (select from tasks where ${hasText})
         ),
-        kind as (select type = 'task' as is_task from target),
         ${movingTasks(sql`
           ${task} and ${isLocked(locked)} and exists (select from target)
         `)},
         ${anchor},
-        placed as (
-          select id, ${target} as passage_id, ${position} as position from moving
-          union all
-          select tasks.id, passage_id, tasks.position + 1
-          from tasks
-            join anchor on tasks.position >= anchor.position
-          where passage_id = ${target} and exists (select from moving)
-        ),
-        ${relocatedTasks({ isChangingGrimoire: move.source !== move.destination })},
+        ${relocatedTasks({
+          isChangingGrimoire: move.source !== move.destination,
+          kind: sql`select type = 'task' as is_task from target`,
+          placed: sql`
+            select id, ${target} as passage_id, ${position} as position
+            from moving
+            union all
+            select tasks.id, passage_id, tasks.position + 1
+            from tasks
+              join anchor on tasks.position >= anchor.position
+            where passage_id = ${target} and exists (select from moving)
+          `,
+        })},
         passage as (
           update passages set version = version + 1
           where id in (${passageId}, ${change.destination})
@@ -160,7 +171,7 @@ async function moveTask(
         return "unchanged";
       }
       if (row.version === null) {
-        return "missing";
+        return (await findDuplicate(tx, user, hasText)) ?? "missing";
       }
       return { version: row.version };
     },

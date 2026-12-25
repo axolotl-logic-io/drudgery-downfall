@@ -160,7 +160,9 @@ describe("grimoire members", () => {
         .element(
           page
             .getByRole("alertdialog")
-            .getByText(GRIMOIRE_MEMBERS_COPY.removeConfirm(MEMBER.displayName)),
+            .getByText(
+              `${MEMBER.displayName} loses access to this grimoire’s passages. What they wrote stays. Anyone in the grimoire can invite them again.`,
+            ),
         )
         .toBeVisible();
       expect(remove).not.toHaveBeenCalled();
@@ -178,7 +180,7 @@ describe("grimoire members", () => {
         .element(
           page
             .getByRole("status")
-            .filter({ hasText: GRIMOIRE_MEMBERS_COPY.left(GRIMOIRE_NAME) }),
+            .filter({ hasText: `You left the grimoire “${GRIMOIRE_NAME}”.` }),
         )
         .toBeVisible();
     });

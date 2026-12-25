@@ -210,13 +210,16 @@ grep -qF 'was cancelled at step **Go live' "$work/issue.md" || fail "identify th
 grep -qF "$DEPLOYMENT_URL ($DEPLOYMENT_ID)" "$work/issue.md" || fail "identify the production candidate"
 grep -qF 'Migrations passed.' "$work/issue.md" || fail "explain the migration state"
 
-run env SMOKE=failure bash "$scripts/report-deployment-failure.sh" preview
-[ "$code" -eq 0 ] || fail "open a preview failure issue"
-grep -qF 'issue create --title Pull request preview failed: abcdef1 --label ops' "$work/gh.log" || fail "label the preview issue"
-grep -qF 'Smoke test' "$work/issue.md" || fail "identify the failed preview step"
-grep -qF "https://$DEPLOYMENT_URL" "$work/issue.md" || fail "link the preview"
+run env PROMOTE=success SMOKE=failure bash "$scripts/report-deployment-failure.sh" production
+[ "$code" -eq 0 ] || fail "open a release failure issue"
+grep -qF 'issue create --title Production release failed: abcdef1 --label ops' "$work/gh.log" || fail "label the release issue"
+grep -qF 'failed at step **Smoke test**' "$work/issue.md" || fail "identify the failed release step"
+grep -qF -- "- Deployment: $DEPLOYMENT_URL" "$work/issue.md" || fail "name the release's deployment"
 
-run env FAKE_LABEL_EXIT=17 bash "$scripts/report-deployment-failure.sh" preview
+run bash "$scripts/report-deployment-failure.sh" preview
+[ "$code" -eq 2 ] && [ ! -e "$work/gh.log" ] || fail "open no issue for a preview"
+
+run env FAKE_LABEL_EXIT=17 bash "$scripts/report-deployment-failure.sh" production
 [ "$code" -eq 17 ] || fail "surface a label authentication failure"
 grep -qF 'Bad credentials' "$work/err" || fail "keep the authentication diagnostic"
 if grep -q '^issue create ' "$work/gh.log"; then fail "stop after the label API rejects authentication"; fi

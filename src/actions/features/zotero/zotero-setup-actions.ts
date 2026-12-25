@@ -12,7 +12,10 @@ import {
   type PassageNameConflict,
 } from "@/domain/features/passages/passage.ts";
 import { SYNC_PROBLEM, ZOTERO_KEY } from "@/domain/features/zotero/zotero.ts";
-import type { ActionResult } from "@/domain/shared/action-result.ts";
+import type {
+  ActionResult,
+  SavedAction,
+} from "@/domain/shared/action-result.ts";
 import {
   GRIMOIRE_ID,
   type GrimoireId,
@@ -37,6 +40,11 @@ interface ZoteroFormState {
   // What is wrong with the name, for the name's own field to show.
   readonly nameProblem?: string;
   readonly saved?: true;
+}
+
+interface DisconnectedZotero extends SavedAction {
+  // Whether Zotero confirmed that the key no longer works.
+  readonly revoked: boolean;
 }
 
 const CHECKBOX = z
@@ -187,14 +195,17 @@ async function saveZoteroPassageSettingsAction(
 }
 
 // Ends the user's Zotero connection and revokes its key.
-async function disconnectZoteroAction(): Promise<ActionResult> {
+async function disconnectZoteroAction(): Promise<
+  ActionResult<DisconnectedZotero>
+> {
   const user = await requireUser();
   return await refuseAppError(
-    async (): Promise<ActionResult> => {
-      if ((await disconnectZotero(user.id)) === "key-unreadable") {
+    async (): Promise<ActionResult<DisconnectedZotero>> => {
+      const outcome = await disconnectZotero(user.id);
+      if (outcome === "key-unreadable") {
         return { kind: "problem", text: ZOTERO_COPY.setup.reconnectFirst };
       }
-      return { kind: "saved" };
+      return { kind: "saved", revoked: outcome === "disconnected" };
     },
     (text) => ({ kind: "problem", text }),
   );

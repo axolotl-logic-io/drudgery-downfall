@@ -107,6 +107,55 @@ describe("the changes sent from a passage", () => {
     );
   });
 
+  test("name the task that already has the text of a new one", async () => {
+    const { owner, grimoire, passageId } = await taskChanges();
+    await signIn(owner);
+    const { id: flour } = await testData(owner).task(grimoire, "Buy flour");
+    const target = { grimoireId: grimoire.id, passageId };
+    const add = {
+      ...target,
+      change: { kind: "add", text: "buy flour", cadence: "daily" },
+    };
+
+    await expect(changeTaskAction(add)).resolves.toStrictEqual({
+      kind: "problem",
+      text: "“Buy flour” is already in this passage.",
+    });
+
+    await changeTaskAction({
+      ...target,
+      change: { kind: "check", id: flour, checkedOff: true },
+    });
+
+    await expect(changeTaskAction(add)).resolves.toStrictEqual({
+      kind: "problem",
+      text: "“Buy flour” is already checked off.",
+    });
+  });
+
+  test("name the task that keeps a moved one out of the other passage", async () => {
+    const { owner, grimoire, passageId } = await taskChanges();
+    await signIn(owner);
+    const { ideas } = await startingPassages(owner.id, grimoire.id);
+    const { id } = await testData(owner).task(grimoire, "Buy flour");
+    await changeTaskAction({
+      grimoireId: grimoire.id,
+      passageId: ideas.id,
+      change: { kind: "add", text: "buy flour" },
+    });
+
+    await expect(
+      changeTaskAction({
+        grimoireId: grimoire.id,
+        passageId,
+        change: { kind: "move", id, destination: ideas.id },
+      }),
+    ).resolves.toStrictEqual({
+      kind: "problem",
+      text: "“buy flour” is already in that passage.",
+    });
+  });
+
   test("refuse a change of an unknown kind", async () => {
     const { owner, grimoire, passageId } = await taskChanges();
     await signIn(owner);

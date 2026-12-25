@@ -34,7 +34,6 @@ jobs:
     environment: preview
     permissions:
       contents: read
-      issues: write # Report preview failures.
     runs-on: ubuntu-latest
     # Leave time for runner setup and cleanup after the bounded steps.
     timeout-minutes: 50
@@ -70,21 +69,8 @@ jobs:
       # 2. The release's smoke test, against the preview. Signed-out requests
       # only: no database writes.
       - name: Smoke test
-        id: smoke
         timeout-minutes: 5
         env:
           PREVIEW_URL: ${{ steps.build.outputs.url }}
           VERCEL_AUTOMATION_BYPASS_SECRET: ${{ secrets.VERCEL_AUTOMATION_BYPASS_SECRET }}
         run: mise run release:smoke -- "https://$PREVIEW_URL"
-
-      # 3. Open an issue for this commit, or comment on the open one.
-      - name: Report the failure
-        if: failure()
-        timeout-minutes: 3
-        env:
-          GH_TOKEN: ${{ github.token }}
-          GH_REPO: ${{ github.repository }}
-          BUILD: ${{ steps.build.outcome }}
-          SMOKE: ${{ steps.smoke.outcome }}
-          DEPLOYMENT_URL: ${{ steps.build.outputs.url }}
-        run: bash .github/scripts/report-deployment-failure.sh preview

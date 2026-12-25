@@ -11,6 +11,7 @@ import {
   newCheckOff,
   openGrimoire,
 } from "@/server/features/experience/check-off-parts.ts";
+import { saveEndedFights } from "@/server/features/fights/fight-results.ts";
 import { checkOff } from "@/server/features/passages/check-off-writes.ts";
 import type { Transaction } from "@/server/shared/db/client.ts";
 import { databaseInstant } from "@/server/shared/db/database-clock.ts";
@@ -48,12 +49,12 @@ async function markWithin(
   if (locked?.status !== "active" || !locked.task.recurring) {
     return { kind: "unavailable" };
   }
-  const { task, timeZone, today } = locked;
+  const { task, timeZone, today, fighters } = locked;
   const { cadence } = task;
   const period = periodOf(date, cadence);
   const current = periodOf(today, cadence);
   if (period === current) {
-    const saved = await checkOff(tx, user, task, done);
+    const saved = await checkOff(tx, user, locked, done);
     if (saved === "missing") {
       return { kind: "unavailable" };
     }
@@ -69,6 +70,7 @@ async function markWithin(
   ) {
     return { kind: "unavailable" };
   }
+  await saveEndedFights(tx, fighters);
   const source = String(number);
   const gainedOn = dateInTimeZone(sql`${events.gainedAt}`, sql`${timeZone}`);
   const ownerDate = sql`coalesce(${events.checkOffDay}, ${gainedOn})`;

@@ -223,7 +223,7 @@ describe("essay outline", () => {
     await expect
       .element(name)
       .toHaveAccessibleDescription(
-        `${ESSAY_COPY.sectionNameHint} ${ESSAY_COPY.sectionNameProblem("tooLong")}`,
+        `${ESSAY_COPY.sectionNameHint} Use a shorter name, of at most 80 characters.`,
       );
     await expect.element(name).toHaveValue(long);
     await expect.element(name).toHaveFocus();

@@ -15,7 +15,7 @@ import type { GrimoireId } from "@/domain/shared/ids.ts";
 import type { LocalDate } from "@/domain/shared/local-date.ts";
 
 // The marks a square can be checked or unchecked on: every period up to the
-// grimoire's current one, before the task was added too.
+// grimoire's current one, before the task repeated too.
 const CHECKABLE: ReadonlySet<DayMark> = new Set([
   "done",
   "missed",
@@ -34,7 +34,7 @@ const STREAK_MARK_STYLE: Record<
 };
 
 // One task's square in one period, named by its first date. A period up to the
-// grimoire's current one, before the task was added too, is a button that
+// grimoire's current one, before the task repeated too, is a button that
 // checks it, or unchecks it, there and then; a later period only shows its
 // mark.
 function StreakSquare({
@@ -69,9 +69,11 @@ function StreakSquare({
     </CheckSquare>
   );
   if (CHECKABLE.has(mark)) {
+    const name =
+      mark === "unadded" ? HOME_COPY.unaddedSquare : HOME_COPY.square;
     square = (
       <Button
-        aria-label={HOME_COPY.square(text, period)}
+        aria-label={name(text, period)}
         variant="cell"
         pressed={isDone}
         onClick={toggle}

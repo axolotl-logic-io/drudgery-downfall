@@ -218,14 +218,7 @@ describe("the grimoire panel", () => {
 
       await expect.element(countdown).toHaveTextContent("24:59");
       await expect
-        .element(
-          panel.getByText(
-            TIMER_COPY.nextWithMinutes(
-              TIMER_COPY.next("break"),
-              CHOSEN_BREAK_MINUTES,
-            ),
-          ),
-        )
+        .element(panel.getByText("Next · Break 15 min"))
         .toBeVisible();
     });
   });

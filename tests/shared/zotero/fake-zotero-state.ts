@@ -35,6 +35,10 @@ interface FakeUser {
   readonly items: Map<string, FakeItem>;
   // Whether every library request for the user fails.
   isFailing: boolean;
+  // Whether deleting one of the user's keys fails and leaves it working.
+  isKeepingKeys: boolean;
+  // What Zotero says that the user's keys may do.
+  access: unknown;
   gate: Gate | undefined;
 }
 
@@ -75,6 +79,8 @@ function userNamed({ users }: FakeState, username: string): FakeUser {
     collections: new Map(),
     items: new Map(),
     isFailing: false,
+    isKeepingKeys: false,
+    access: { user: { library: true, notes: false, write: false } },
     gate: undefined,
   };
   users.set(username, user);

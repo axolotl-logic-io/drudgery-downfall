@@ -31,6 +31,7 @@ const ACCOUNT_TIMER: ContextType<typeof TimerContext> = {
   schedule: FIFTY_TEN,
   history: HISTORY,
   start: (): Promise<void> => Promise.resolve(),
+  stop: (): Promise<void> => Promise.resolve(),
 };
 
 function atStart(): number {
@@ -85,7 +86,7 @@ describe("sprint words", () => {
       .mockResolvedValueOnce(sprintWords(true))
       .mockReturnValue(reread.promise);
     const { rerender } = await render(siteTimer());
-    const words = page.getByText(TIMER_COPY.thisSprint(WORDS));
+    const words = page.getByText("+120 words this sprint");
 
     await expect.element(words).toBeVisible();
 
@@ -116,7 +117,7 @@ describe("sprint words", () => {
     await vi.advanceTimersByTimeAsync(MS_PER_SECOND);
 
     await expect
-      .element(page.getByText(TIMER_COPY.thisSprint(WORDS)))
+      .element(page.getByText("+120 words this sprint"))
       .toBeVisible();
     await expect.element(today).not.toBeInTheDocument();
   });

@@ -5,7 +5,6 @@ import {
   type JSX,
   type ReactNode,
   useEffect,
-  useRef,
   useState,
   useTransition,
 } from "react";
@@ -86,7 +85,6 @@ function GrimoiresContent({
 function Grimoires({ browsing, found, query }: GrimoiresProps): JSX.Element {
   const router = useRouter();
   const notify = useNotification();
-  const fieldRef = useRef<HTMLInputElement>(null);
   const [{ shown, asked, draft }, setField] = useState<FieldState>({
     shown: query,
     asked: query,
@@ -109,28 +107,6 @@ function Grimoires({ browsing, found, query }: GrimoiresProps): JSX.Element {
       notify(GRIMOIRE_MEMBERS_COPY.left(left), { focus: true });
     }
   }, [notify]);
-  useEffect(() => {
-    function focusSearch(event: globalThis.KeyboardEvent): void {
-      const { key, metaKey, ctrlKey, altKey, target } = event;
-      if (
-        key === GRIMOIRES_PAGE_COPY.shortcut &&
-        !metaKey &&
-        !ctrlKey &&
-        !altKey &&
-        target instanceof HTMLElement &&
-        !target.isContentEditable &&
-        !target.matches("input, textarea, select") &&
-        target.closest("[role=dialog]") === null
-      ) {
-        event.preventDefault();
-        fieldRef.current?.focus();
-      }
-    }
-    document.addEventListener("keydown", focusSearch);
-    return (): void => {
-      document.removeEventListener("keydown", focusSearch);
-    };
-  }, []);
   useEffect((): (() => void) | undefined => {
     if (search === query) {
       return undefined;
@@ -154,8 +130,6 @@ function Grimoires({ browsing, found, query }: GrimoiresProps): JSX.Element {
       <SearchField
         variant="raised"
         label={GRIMOIRES_PAGE_COPY.search}
-        shortcut={GRIMOIRES_PAGE_COPY.shortcut}
-        inputRef={fieldRef}
         value={value}
         onValueChange={write}
       />

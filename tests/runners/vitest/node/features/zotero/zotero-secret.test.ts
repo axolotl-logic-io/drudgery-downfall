@@ -7,6 +7,9 @@ import {
   ZoteroSecretError,
 } from "@/server/features/zotero/api/zotero-secret.ts";
 
+const SEALED_WITH_SESSION_SECRET = /^enc:v1:/u;
+const SEALED_WITH_KEY_SECRET = /^enc:v2:/u;
+
 describe("encryption of Zotero credentials", () => {
   afterEach(() => {
     vi.unstubAllEnvs();
@@ -69,4 +72,36 @@ describe("encryption of Zotero credentials", () => {
       ZoteroSecretError,
     );
   });
+
+  test.for([
+    { kind: "connection", owner: sampleUserId() },
+    { kind: "authorization", owner: sampleUserId(), token: "oauth-token" },
+  ] as const)(
+    "a stored $kind sealed with ZOTERO_KEY_SECRET needs no session secret, which still opens an earlier one",
+    async (context) => {
+      vi.stubEnv("SESSION_SECRET", "session-secret-for-zotero-tests");
+      vi.stubEnv("ZOTERO_KEY_SECRET", undefined);
+      const earlier = await sealZoteroSecret("earlier-secret", context);
+
+      expect(earlier).toMatch(SEALED_WITH_SESSION_SECRET);
+
+      vi.stubEnv("ZOTERO_KEY_SECRET", "key-secret-for-zotero-tests");
+      const stored = await sealZoteroSecret("secret", context);
+
+      expect(stored).toMatch(SEALED_WITH_KEY_SECRET);
+      await expect(openZoteroSecret(earlier, context)).resolves.toBe(
+        "earlier-secret",
+      );
+
+      vi.stubEnv("SESSION_SECRET", "another-session-secret-for-zotero-tests");
+
+      await expect(openZoteroSecret(stored, context)).resolves.toBe("secret");
+
+      vi.stubEnv("ZOTERO_KEY_SECRET", undefined);
+
+      await expect(openZoteroSecret(stored, context)).rejects.toThrow(
+        ZoteroSecretError,
+      );
+    },
+  );
 });

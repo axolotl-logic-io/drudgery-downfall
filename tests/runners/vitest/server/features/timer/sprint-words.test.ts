@@ -21,7 +21,10 @@ import { saveParagraph } from "@/server/features/essays/paragraph-writes.ts";
 import { readSprintWords } from "@/server/features/timer/sprint-word-reads.ts";
 import { getDb } from "@/server/shared/db/client.ts";
 import { accountTimers } from "@/server/shared/db/tables/account-timers.ts";
-import { changeFollowedTimer } from "@/util/features/timer/sprints.ts";
+import {
+  changeFollowedTimer,
+  stopFollowedTimer,
+} from "@/util/features/timer/sprints.ts";
 
 const MIDNIGHT = Date.parse("2026-11-15T08:00:00Z");
 const GLOBAL = { startMs: 0, workMinutes: 4, breakMinutes: 1 };
@@ -32,6 +35,13 @@ const BEFORE_MIDNIGHT: TimerSchedule = {
 };
 const AFTER_RESTART: TimerSchedule = {
   startMs: MIDNIGHT + 2 * MS_PER_MINUTE,
+  workMinutes: 2,
+  breakMinutes: 1,
+};
+
+const RESTART = 3;
+const AFTER_STOP: TimerSchedule = {
+  startMs: MIDNIGHT + RESTART * MS_PER_MINUTE,
   workMinutes: 2,
   breakMinutes: 1,
 };
@@ -174,6 +184,40 @@ describe("sprint words", () => {
       });
     },
   );
+
+  test("a stopped timer's sprint keeps its words and counts no later ones", async () => {
+    const user = await testUser();
+    await saveTimeZone(user.id, "America/Los_Angeles");
+    const grimoire = await testData(user).grimoire("Rivers");
+    const address = await testEssay(user.id, grimoire.id, "Rivers");
+    const stopped = stopFollowedTimer(
+      changeFollowedTimer([], GLOBAL, MIDNIGHT),
+      MIDNIGHT + 2 * MS_PER_MINUTE,
+    );
+    const again = changeFollowedTimer(stopped, AFTER_STOP, AFTER_STOP.startMs);
+    await saveParagraph(user.id, address, { text: "one two three" }, at(1));
+    await saveParagraph(user.id, address, { text: "after the stop" }, at(2));
+    await saveParagraph(
+      user.id,
+      address,
+      { text: "started again" },
+      at(RESTART),
+    );
+
+    await expect(
+      readSprintWords(user, grimoire.id, stopped, at(WORK_END)),
+    ).resolves.toMatchObject({
+      sprints: [{ startMs: MIDNIGHT, words: 3, writtenToday: true }],
+    });
+    await expect(
+      readSprintWords(user, grimoire.id, again, at(WORK_END)),
+    ).resolves.toMatchObject({
+      sprints: [
+        { startMs: MIDNIGHT, words: 3 },
+        { startMs: AFTER_STOP.startMs, words: 2 },
+      ],
+    });
+  });
 
   test("the timer's words come from every grimoire or from one, for the user's own account", async () => {
     const user = await testUser();

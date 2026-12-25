@@ -12,6 +12,7 @@ import {
   type GrimoireId,
   type UserId,
 } from "@/domain/shared/ids.ts";
+import { saveEndedFights } from "@/server/features/fights/fight-results.ts";
 import { hexSha256 } from "@/server/shared/crypto.ts";
 import { getDb } from "@/server/shared/db/client.ts";
 import { lockGrimoires } from "@/server/shared/db/grimoire-write-lock.ts";
@@ -95,9 +96,11 @@ async function changeGrimoireStatus(
   const outcome = await writeTransaction(
     "changeGrimoireStatus",
     async (tx): Promise<"saved" | "missing"> => {
-      if ((await lockGrimoires(tx, user, [id])) === "missing") {
+      const fighters = await lockGrimoires(tx, user, [id]);
+      if (fighters === "missing") {
         return "missing";
       }
+      await saveEndedFights(tx, fighters);
       // Recheck membership after obtaining the lock used by member removal.
       const updated = await tx
         .update(grimoires)

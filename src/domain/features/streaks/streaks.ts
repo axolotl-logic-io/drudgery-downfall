@@ -18,13 +18,13 @@ interface TaskHistory {
 }
 
 // A recurring task as it is now: how often it repeats, whether it is
-// checked off in its current period, and when it was added, before whose
-// period it has none.
+// checked off in its current period, and when it was added and first repeated,
+// before whose periods it has none.
 type TrackedTask = Row<typeof TRACKED_TASK_FIELDS>;
 
 // What a grid cell says about a recurring task in a period: done, not done, not
 // done yet in the current period, not done in a period before the task was
-// added, or after the grimoire's current period.
+// added or repeated, or after the grimoire's current period.
 type DayMark = "done" | "missed" | "pending" | "unadded" | "untracked";
 
 // A recurring task's mark in each of a run of periods.

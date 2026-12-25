@@ -208,14 +208,16 @@ async function changePassage(
         relocated as (
           select id from relocating where id = (select id from ready)
         ),
-        kind as (select ${type === "task"}::boolean as is_task),
         ${movingTasks(sql`
           passage_id = (select id from relocated)
         `)},
-        placed as (
-          select id, ${passageId}::uuid as passage_id, position from moving
-        ),
-        ${relocatedTasks({ isChangingGrimoire })},
+        ${relocatedTasks({
+          isChangingGrimoire,
+          kind: sql`select ${type === "task"}::boolean as is_task`,
+          placed: sql`
+            select id, ${passageId}::uuid as passage_id, position from moving
+          `,
+        })},
         -- Undoing an earlier change would bring back tasks of the old kind or
         -- grimoire.
         ended as (

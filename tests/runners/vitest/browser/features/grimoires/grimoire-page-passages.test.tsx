@@ -223,9 +223,7 @@ describe("grimoire Overview", () => {
       await chooseKind("tally");
 
       await expect
-        .element(
-          page.getByRole(...named("dialog", dialogCopy.titleOf("tally"))),
-        )
+        .element(page.getByRole(...named("dialog", "New passage · Tallies")))
         .toBeVisible();
       await expect.poll(currentStep).toContain(dialogCopy.details);
 
@@ -249,7 +247,7 @@ describe("grimoire Overview", () => {
       await expect
         .element(
           page.getByRole("status").filter({
-            hasText: GRIMOIRE_OVERVIEW_COPY.allPassages.made("Words"),
+            hasText: "Created Words.",
           }),
         )
         .toBeVisible();
@@ -278,7 +276,7 @@ describe("grimoire Overview", () => {
 
       await expect.element(name).toBeVisible();
 
-      const problem = PASSAGES_COPY.nameProblem("tooLong");
+      const problem = "Use a shorter name, of at most 80 characters.";
       saving.answer({ nameProblem: problem });
 
       await expect

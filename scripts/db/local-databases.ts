@@ -1,10 +1,12 @@
 // Making, migrating and dropping the local databases that
 // database-names.ts names.
+import { statSync } from "node:fs";
 import pg from "pg";
 import {
   isLocalDatabaseName,
   type LocalDatabase,
   SERVER_VERSION,
+  worktreeDatabaseName,
 } from "./database-names.ts";
 import { applyMigrations } from "./migrations.ts";
 
@@ -118,21 +120,56 @@ async function dropDatabase(database: LocalDatabase): Promise<void> {
   });
 }
 
+// The development databases on database's server whose worktree is gone. A name
+// that wasn't made from the saved path is never one: pb_dev, a test database
+// or a database without a saved path.
+async function abandonedDatabases(
+  database: LocalDatabase,
+): Promise<LocalDatabase[]> {
+  return await onServer(database, async (client) => {
+    const { rows } = await client.query<{ name: string; checkout: string }>(
+      `SELECT datname AS name, shobj_description(oid, 'pg_database') AS checkout
+       FROM pg_database
+       WHERE shobj_description(oid, 'pg_database') IS NOT NULL
+       ORDER BY datname`,
+    );
+    return rows
+      .filter(
+        ({ name, checkout }) =>
+          name === worktreeDatabaseName(checkout) &&
+          statSync(checkout, { throwIfNoEntry: false }) === undefined,
+      )
+      .map(({ name, checkout }) => ({
+        name,
+        url: urlOn(database, name),
+        checkout,
+      }));
+  });
+}
+
 // Drops the database if it exists and makes it afresh, with the checkout's
-// migrations and no rows.
+// migrations and no rows. Saves a worktree's path as the database's comment,
+// for abandonedDatabases.
 async function resetDatabase(
   database: LocalDatabase,
   migrationsFolder?: string,
 ): Promise<void> {
   const name = checkedName(database);
+  const { checkout } = database;
   await onServer(database, async (client) => {
     await client.query(`DROP DATABASE IF EXISTS ${name} WITH (FORCE)`);
     await client.query(`CREATE DATABASE ${name}`);
+    if (checkout !== undefined) {
+      await client.query(
+        `COMMENT ON DATABASE ${name} IS ${client.escapeLiteral(checkout)}`,
+      );
+    }
   });
   await applyMigrations(database.url, migrationsFolder);
 }
 
 export {
+  abandonedDatabases,
   connectToServer,
   doesDatabaseExist,
   dropDatabase,

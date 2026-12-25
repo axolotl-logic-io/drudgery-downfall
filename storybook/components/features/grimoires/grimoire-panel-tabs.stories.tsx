@@ -1,6 +1,6 @@
 import type { ComponentType, JSX } from "react";
 import preview from "#.storybook/preview.tsx";
-import { startTimer } from "#storybook/shared/timer.ts";
+import { startTimer, stopTimer } from "#storybook/shared/timer.ts";
 import { GrimoirePanelTabs } from "@/components/features/grimoires/grimoire-panel-tabs.tsx";
 import { PanelTimer } from "@/components/features/timer/panel-timer.tsx";
 import { ESSAY_COPY } from "@/copy/features/essays/essay.ts";
@@ -22,6 +22,7 @@ const meta = preview.meta({
           schedule: undefined,
           history: [],
           start: startTimer,
+          stop: stopTimer,
         }}
       >
         <Story />

@@ -25,7 +25,6 @@ import { changeTaskAction } from "@/actions/features/passages/task-actions.ts";
 import { EditablePassage } from "@/components/features/passages/editable-passage.tsx";
 import { TASK_LINE_MAX } from "@/constants/features/passages/passages.ts";
 import { GRIMOIRE_OVERVIEW_COPY } from "@/copy/features/grimoires/grimoire-overview.ts";
-import { PASSAGE_PAGE_COPY } from "@/copy/features/passages/passage-page.ts";
 import { PASSAGES_COPY } from "@/copy/features/passages/passages.ts";
 import { TASK_EDIT_COPY } from "@/copy/features/passages/task-edit.ts";
 import { REORDER_COPY } from "@/copy/shared/reorder.ts";
@@ -186,9 +185,7 @@ describe("a passage's page", () => {
 
     await expect.element(addBox()).toHaveValue("");
     await expect
-      .element(
-        page.getByText(PASSAGE_PAGE_COPY.added("Call the bank", TASKS.name)),
-      )
+      .element(page.getByText("Added “Call the bank” to Tasks."))
       .toBeVisible();
   });
 
@@ -202,9 +199,7 @@ describe("a passage's page", () => {
     add.answer(savedWithHistory(GRIMOIRE_ID, TASKS.id, 1));
 
     await expect
-      .element(
-        page.getByText(PASSAGE_PAGE_COPY.added("Call the bank", TASKS.name)),
-      )
+      .element(page.getByText("Added “Call the bank” to Tasks."))
       .toBeVisible();
     await expect.element(addBox()).toHaveValue("Water the plants");
   });
@@ -283,7 +278,7 @@ describe("a passage's page", () => {
 
     await expect
       .element(page.getByRole("alert"))
-      .toHaveTextContent(GRIMOIRE_OVERVIEW_COPY.adder.already(DENTIST, false));
+      .toHaveTextContent(`“${DENTIST}” is already in this passage.`);
     await expect.element(addBox()).toHaveValue(DENTIST);
     expect(changeTaskAction).not.toHaveBeenCalled();
   });

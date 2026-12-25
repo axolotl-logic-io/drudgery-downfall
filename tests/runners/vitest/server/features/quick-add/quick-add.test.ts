@@ -224,7 +224,7 @@ describe("what Quick Add offers and saves", () => {
       }),
     ).resolves.toStrictEqual({
       kind: "problem",
-      text: QUICK_ADD_COPY.problem("too-long"),
+      text: "Quick Add takes at most 200 characters. Shorten it.",
     });
     await expect(
       readTasksNow(owner.id, grimoire.id, passageId),
@@ -238,6 +238,22 @@ describe("what Quick Add offers and saves", () => {
     await expect(
       readTasksNow(owner.id, grimoire.id, passageId),
     ).resolves.toMatchObject([{ text: longest }]);
+  });
+
+  test("a text that the passage has is refused, naming its task", async () => {
+    const { owner, grimoire, passageId } = await ownerWithGrimoire("Pottery");
+    await testData(owner).task(grimoire, "Buy glaze");
+
+    await expect(
+      saveQuickAddAction({
+        grimoireId: grimoire.id,
+        passageId,
+        text: "buy glaze",
+      }),
+    ).resolves.toStrictEqual({
+      kind: "problem",
+      text: "“Buy glaze” is already in this passage.",
+    });
   });
 
   test("a member is offered the shared grimoire and saves to it", async () => {

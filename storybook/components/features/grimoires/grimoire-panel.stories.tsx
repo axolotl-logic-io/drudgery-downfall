@@ -1,7 +1,7 @@
 import type { ComponentType, ContextType, JSX } from "react";
 import preview from "#.storybook/preview.tsx";
 import { ADDRESS } from "#storybook/shared/essays.ts";
-import { startTimer } from "#storybook/shared/timer.ts";
+import { startTimer, stopTimer } from "#storybook/shared/timer.ts";
 import { GrimoirePanel } from "@/components/features/grimoires/grimoire-panel.tsx";
 import { MS_PER_MINUTE } from "@/constants/shared/time.ts";
 import type { EssayAddress } from "@/domain/features/essays/essay-address.ts";
@@ -65,6 +65,7 @@ function withSchedule(
     schedule,
     history: [],
     start: startTimer,
+    stop: stopTimer,
   };
   return (Story: ComponentType): JSX.Element => (
     <TimerContext value={timer}>

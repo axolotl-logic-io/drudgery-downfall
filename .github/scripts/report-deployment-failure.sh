@@ -7,11 +7,8 @@ case "${1:-}" in
   production)
     title="Production release failed: $short_sha"
     ;;
-  preview)
-    title="Pull request preview failed: $short_sha"
-    ;;
   *)
-    echo "Usage: report-deployment-failure.sh <production|preview>" >&2
+    echo "Usage: report-deployment-failure.sh production" >&2
     exit 2
     ;;
 esac
@@ -54,36 +51,17 @@ production_report() {
   echo 'A step that ran past its own time limit shows as failed, with "The action has timed out." in the run log.'
 }
 
-preview_report() {
-  if [ "$BUILD" = failure ]; then
-    step="1. Build the preview (vercel deploy)"
-  elif [ "$SMOKE" = failure ]; then
-    step="2. Smoke test"
-  else
-    step="Setup (checkout, mise or npm ci)"
-  fi
-  echo "The pull request preview of $GITHUB_SHA failed at step **$step**. Production is unchanged. Merge the pull request after its preview passes."
-}
-
 repository="$GITHUB_SERVER_URL/$GITHUB_REPOSITORY"
 body="$(mktemp)"
 trap 'rm -f "$body"' EXIT
 {
-  if [ "$1" = production ]; then
-    production_report
-    deployment="- Deployment: ${DEPLOYMENT_URL:-none}"
-    followup="Push a fix to main through a pull request, or rerun this workflow once the cause is fixed. A Vercel rollback restores the code but never the schema."
-  else
-    preview_report
-    deployment="- Preview: ${DEPLOYMENT_URL:+https://$DEPLOYMENT_URL}"
-    followup="Fix the pull request, or rerun the workflow if the cause was outside the code."
-  fi
+  production_report
   echo
   echo "- Commit: $repository/commit/$GITHUB_SHA"
-  echo "$deployment"
+  echo "- Deployment: ${DEPLOYMENT_URL:-none}"
   echo "- Run: $repository/actions/runs/$GITHUB_RUN_ID (attempt $GITHUB_RUN_ATTEMPT)"
   echo
-  echo "$followup"
+  echo "Push a fix to main through a pull request, or rerun this workflow once the cause is fixed. A Vercel rollback restores the code but never the schema."
 } > "$body"
 
 # Match the full title to avoid duplicates even if someone removed the label.

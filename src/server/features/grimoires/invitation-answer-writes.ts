@@ -13,6 +13,7 @@ import {
   signUpName,
   signUpPart,
 } from "@/server/features/accounts/sign-in-writes.ts";
+import { saveEndedFights } from "@/server/features/fights/fight-results.ts";
 import { hexSha256 } from "@/server/shared/crypto.ts";
 import { lockAccountForWrite } from "@/server/shared/db/account-write-lock.ts";
 import type { Transaction } from "@/server/shared/db/client.ts";
@@ -59,8 +60,12 @@ async function answerInvitation(
   const outcome = await writeTransaction(
     "answerInvitation",
     async (tx): Promise<AnswerOutcome> => {
-      if ((await lockAccountForWrite(tx, user)) === "missing") {
+      const fighters = await lockAccountForWrite(tx, user);
+      if (fighters === "missing") {
         return "missing";
+      }
+      if (answer === "accept") {
+        await saveEndedFights(tx, fighters);
       }
       const { rows } = await tx.execute(sql`
         with answered as (
@@ -165,6 +170,7 @@ async function acceptInvitationLink(
       if (found.inviteeId === undefined) {
         return { ...found, accepted: undefined };
       }
+      await saveEndedFights(tx, found.fighters);
       return {
         ...found,
         accepted: await acceptIn(tx, found.inviteeId, link, details),

@@ -53,6 +53,31 @@ describe("moving a task to another grimoire", () => {
     ).resolves.toMatchObject([{ id: task.id }]);
   });
 
+  test("is refused when the destination has a task with its text", async () => {
+    const { owner, origin, destination, tasks, incoming, task } =
+      await twoGrimoires();
+    const taken = await testData(owner).task(destination, task.text);
+
+    await expect(
+      writePassageContents(owner.id, origin.id, tasks.id, {
+        kind: "move",
+        id: task.id,
+        destination: incoming.id,
+        destinationGrimoire: destination.id,
+      }),
+    ).resolves.toStrictEqual({
+      kind: "duplicate",
+      text: task.text,
+      checkedOff: false,
+    });
+    await expect(
+      readTasksNow(owner.id, origin.id, tasks.id),
+    ).resolves.toMatchObject([{ id: task.id }]);
+    await expect(
+      readTasksNow(owner.id, destination.id, incoming.id),
+    ).resolves.toMatchObject([{ id: taken.id }]);
+  });
+
   test("changes who sees the task and expires both passages", async () => {
     const { owner, origin, destination, tasks, incoming, task } =
       await twoGrimoires();

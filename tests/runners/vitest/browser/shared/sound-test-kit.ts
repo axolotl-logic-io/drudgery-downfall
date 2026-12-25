@@ -7,11 +7,15 @@ import {
 } from "@/components/features/sounds/sound-effects.ts";
 
 // Starts listening and returns the effects played since, in order. A file
-// that is no sound effect is listed by its address.
+// that is no sound effect is listed by its address, and audio without a file,
+// which asks only whether the browser lets the page play, isn't listed.
 function listenForSounds(): () => readonly string[] {
   const played: string[] = [];
   vi.spyOn(HTMLMediaElement.prototype, "play").mockImplementation(
     function recordPlay(this: HTMLMediaElement): Promise<void> {
+      if (this.src === "") {
+        return Promise.resolve();
+      }
       const { pathname } = new URL(this.src);
       const effect = Object.entries(SOUNDS).find(
         ([, { file }]) => file === pathname,

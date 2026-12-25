@@ -180,7 +180,7 @@ function TimerDisplay({
   const now = timer?.now;
   const phase = timer?.phase;
   const soundTime = shared || current?.schedule === undefined ? now : undefined;
-  useTimerSounds(schedule, soundTime, phase, shared);
+  useTimerSounds(schedule, soundTime, phase, shared ? "solo" : "usual");
   const words = useSprintWords(
     accountTimer?.account,
     accountTimer?.history,

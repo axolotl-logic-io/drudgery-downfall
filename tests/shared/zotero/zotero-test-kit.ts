@@ -32,10 +32,10 @@ function zoteroUsername(): string {
   return `reader-${crypto.randomUUID()}`;
 }
 
-// Connects the user's Drudgery's Downfall account to the Zotero account with
-// username through OAuth, as Connect Zotero and accepting on Zotero's page
-// do. The API key the site saved.
-async function connectZotero(user: User, username: string): Promise<string> {
+// Goes through OAuth for the user with the Zotero account with username, as
+// Connect Zotero and accepting on Zotero's page do. The address of the site
+// that they come back to.
+async function returnFromZotero(user: User, username: string): Promise<string> {
   const started = await beginZoteroConnection(user.id, {
     origin: SITE,
     grimoireId: GRIMOIRE_ID.parse(crypto.randomUUID()),
@@ -45,10 +45,16 @@ async function connectZotero(user: User, username: string): Promise<string> {
     throw new Error(`Connecting Zotero answered ${started.kind}`);
   }
   const back = await answerZoteroAuthorization(started.url, username, "accept");
-  const returned = await finishZoteroConnection(user.id, {
+  return await finishZoteroConnection(user.id, {
     token: back.searchParams.get("oauth_token") ?? "",
     verifier: back.searchParams.get("oauth_verifier") ?? undefined,
   });
+}
+
+// Connects the user's Drudgery's Downfall account to the Zotero account with
+// username. The API key the site saved.
+async function connectZotero(user: User, username: string): Promise<string> {
+  const returned = await returnFromZotero(user, username);
   if (!returned.includes("zotero=connected")) {
     throw new Error(`Connecting Zotero returned to ${returned}`);
   }
@@ -142,6 +148,7 @@ export type { ZoteroGrimoire };
 export {
   bookBib,
   connectZotero,
+  returnFromZotero,
   zoteroGrimoire,
   zoteroPassageOf,
   zoteroUsername,

@@ -6,8 +6,8 @@
 # Makes a branch, named with three random dictionary words, from the commit
 # checked out here, merges the latest main into it, and sets up its worktree in
 # ~/workspace/.worktrees/.
-# Setup migrates the development database, which every checkout shares, and
-# empties it if it has a migration that main lacks.
+# Setup makes the worktree a development database of its own, with no data. Once
+# the worktree is gone, mise run db:cleanup finds that database.
 set -euo pipefail
 
 DICT_PATH=/usr/share/dict/words

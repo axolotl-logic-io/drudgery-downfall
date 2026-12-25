@@ -11,6 +11,7 @@ import {
   signInLinkOf,
 } from "@/server/features/accounts/sign-in-link-reads.ts";
 import { hexSha256 } from "@/server/shared/crypto.ts";
+import { unsavedFighters } from "@/server/shared/db/account-write-lock.ts";
 import type { Transaction } from "@/server/shared/db/client.ts";
 import { grimoireInvitations } from "@/server/shared/db/tables/grimoire-members.ts";
 import { verifications } from "@/server/shared/db/tables/sessions.ts";
@@ -20,6 +21,8 @@ import { users } from "@/server/shared/db/tables/users.ts";
 interface EmailedLink {
   // Whom a grimoire invitation's acceptance link invites.
   readonly inviteeId: UserId | undefined;
+  // The invitee, when they have fights to save first.
+  readonly fighters: readonly UserId[];
   readonly signInLink: SignInLink | undefined;
 }
 
@@ -48,13 +51,18 @@ async function findEmailedLink(
   );
   const [found] = await tx
     .with(invitation)
-    .select({ inviteeId: invitation.inviteeId, ...SIGN_IN_LINK_FIELDS })
+    .select({
+      inviteeId: invitation.inviteeId,
+      fighters: unsavedFighters(sql`select ${invitation.inviteeId}`),
+      ...SIGN_IN_LINK_FIELDS,
+    })
     .from(sql`(select) as link`)
     .leftJoin(invitation, sql`true`)
     .leftJoin(verifications, isUnexpiredLink(signInLinkIdentifier(token), now))
     .leftJoin(users, eq(users.email, LINK_EMAIL));
   return {
     inviteeId: found?.inviteeId ?? undefined,
+    fighters: found?.fighters ?? [],
     signInLink: signInLinkOf(found),
   };
 }

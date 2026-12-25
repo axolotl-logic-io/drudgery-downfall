@@ -126,14 +126,17 @@ describe("requests to Zotero that get no answer", () => {
 
   test("disconnect says the change was not saved and keeps the account", async () => {
     await render(setupPanel(CONNECTED));
-    const change = page.getByRole(...named("button", SETUP.steps.changeName));
-    await change.click();
+    const disconnect = page.getByRole(
+      ...named("button", SETUP.steps.disconnect),
+    );
+    await disconnect.click();
 
     await expect
       .element(page.getByRole("alertdialog"))
       .toMatchTextContent(SETUP.disconnectConfirm.description);
 
     await page
+      .getByRole("alertdialog")
       .getByRole(...named("button", SETUP.disconnectConfirm.confirm))
       .click();
 
@@ -142,7 +145,7 @@ describe("requests to Zotero that get no answer", () => {
     await expect
       .element(page.getByText(PASSAGES_COPY.saveFailed))
       .toBeVisible();
-    await expect.element(change).toBeEnabled();
+    await expect.element(disconnect).toBeEnabled();
   });
 
   test("connect shows the failure beside its button", async () => {

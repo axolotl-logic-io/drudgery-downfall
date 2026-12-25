@@ -2,6 +2,7 @@ import type { ComponentType, JSX } from "react";
 import preview from "#.storybook/preview.tsx";
 import {
   startTimer,
+  stopTimer,
   TRAIL_ACCOUNT,
   TRAIL_SCHEDULE,
 } from "#storybook/shared/timer.ts";
@@ -16,6 +17,7 @@ function signedIn(Story: ComponentType): JSX.Element {
         schedule: TRAIL_SCHEDULE,
         history: [],
         start: startTimer,
+        stop: stopTimer,
       }}
     >
       <div className="flex min-h-96">

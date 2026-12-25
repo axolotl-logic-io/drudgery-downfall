@@ -75,11 +75,15 @@ async function checkedOffMorning(cadence: Cadence = "daily"): Promise<Morning> {
 }
 
 // The grimoire's tasks, in the owner's time zone, as though added at the
-// moment.
-async function addedAt(grimoire: Grimoire, moment: Date): Promise<void> {
+// moment, and repeating since then unless given another.
+async function addedAt(
+  grimoire: Grimoire,
+  moment: Date,
+  recurringSince = moment,
+): Promise<void> {
   await getDb()
     .update(tasks)
-    .set({ createdAt: moment })
+    .set({ createdAt: moment, recurringSince })
     .where(eq(tasks.grimoireId, grimoire.id));
 }
 

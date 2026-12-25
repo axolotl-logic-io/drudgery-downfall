@@ -40,6 +40,12 @@ const KEY_RESPONSE = z.object({
   // biome-ignore lint/style/useNamingConvention: Zotero names the user's id userID.
   userID: z.union([z.number().int(), z.string().min(1)]),
   username: z.string(),
+  // What the user let the key do in their personal library. An answer without
+  // this part gives no access.
+  access: z
+    .object({ user: z.object({ library: z.literal(true) }) })
+    .optional()
+    .catch(undefined),
 });
 
 function percent(value: string): string {
@@ -202,17 +208,28 @@ async function finishAuthorization({
   return tokens.oauthTokenSecret;
 }
 
-// Whom the key belongs to.
-async function readAccess(apiKey: string): Promise<ZoteroAccess> {
+// Whom the key belongs to, or "no-library" when it can't read their personal
+// library: Zotero's page lets the user turn that off.
+async function readAccess(
+  apiKey: string,
+): Promise<ZoteroAccess | "no-library"> {
   const operation = "readAccess";
   const { body } = await apiJson(operation, apiKey, "/keys/current");
-  const { userID: userId, username } = parsed(operation, KEY_RESPONSE, body);
+  const {
+    userID: userId,
+    username,
+    access,
+  } = parsed(operation, KEY_RESPONSE, body);
+  if (access === undefined) {
+    return "no-library";
+  }
   return { zoteroUserId: String(userId), username };
 }
 
-// Deletes the key at Zotero, as disconnecting does. A key Zotero no longer
-// has, or a Zotero that doesn't answer, leaves nothing more to do.
-async function deleteKey(apiKey: string): Promise<void> {
+// Deletes the key at Zotero, as disconnecting does. "not-revoked" when Zotero
+// didn't confirm it, so the key may still work. A key that Zotero refuses or no
+// longer has is revoked already.
+async function deleteKey(apiKey: string): Promise<"revoked" | "not-revoked"> {
   try {
     await send("deleteKey", `${readZoteroOrigins().api}/keys/current`, {
       method: "DELETE",
@@ -222,7 +239,11 @@ async function deleteKey(apiKey: string): Promise<void> {
     if (!(error instanceof ZoteroError)) {
       throw error;
     }
+    if (error.kind === "unavailable") {
+      return "not-revoked";
+    }
   }
+  return "revoked";
 }
 
 export type { ZoteroAccess };

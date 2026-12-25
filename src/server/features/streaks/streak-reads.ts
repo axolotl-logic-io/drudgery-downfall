@@ -33,6 +33,7 @@ const TRACKED_TASK_FIELDS = {
   text: tasks.text,
   cadence: tasks.cadence,
   createdAt: tasks.createdAt,
+  recurringSince: tasks.recurringSince,
   done: checkedOffOnDate(OPEN_GRIMOIRES.columns.today),
 } as const;
 

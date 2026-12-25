@@ -25,7 +25,14 @@ function tracked(
   isDone = false,
 ): TrackedTask {
   const createdAt = new Date("2026-01-01T00:00:00Z");
-  return { number, text, cadence, done: isDone, createdAt };
+  return {
+    number,
+    text,
+    cadence,
+    done: isDone,
+    createdAt,
+    recurringSince: createdAt,
+  };
 }
 
 function grimoire(

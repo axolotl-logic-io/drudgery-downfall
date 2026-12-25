@@ -5,8 +5,8 @@ import { z } from "zod";
 import { refuseAppError } from "@/actions/shared/refuse-app-error.ts";
 import { ESSAY_COPY } from "@/copy/features/essays/essay.ts";
 import {
+  type NoteAnswer,
   REMOVED_NOTE,
-  type SavedNote,
 } from "@/domain/features/essays/essay-note.ts";
 import type { OutlineAnswer } from "@/domain/features/essays/essay-outline.ts";
 import { OUTLINE_CHANGE } from "@/domain/features/essays/outline.ts";
@@ -24,9 +24,10 @@ import {
   requireUser,
 } from "@/server/features/accounts/current-user.ts";
 import {
+  addEssayNote,
+  editEssayNote,
   removeEssayNote,
   restoreEssayNote,
-  saveEssayNote,
 } from "@/server/features/essays/essay-note-writes.ts";
 import {
   changeOutline,
@@ -45,8 +46,14 @@ const NOTE_REQUEST = z.union([
   ADDRESS.extend({ undo: REMOVED_NOTE }),
   ADDRESS.extend({
     id: z.guid().toLowerCase().optional(),
+    // The text that an edit replaces, as the user saw it.
+    opened: z.string().optional(),
     text: NOTE_TEXT,
-  }).refine(({ id, text }) => id !== undefined || text !== ""),
+  }).refine(({ id, opened, text }) => {
+    // Only a removal has no text, and it doesn't say what the user saw.
+    const isRemoval = id !== undefined && opened === undefined;
+    return isRemoval ? text === "" : text !== "";
+  }),
 ]);
 
 // Runs a change to an essay. Being signed out answers here instead of
@@ -122,36 +129,40 @@ async function saveParagraphAction(request: unknown): Promise<ParagraphAnswer> {
 
 // Adds, edits or, with empty text, removes one of the essay's notes, or puts
 // back a removed one, given the undo that its removal answered.
-async function saveEssayNoteAction(
-  request: unknown,
-): Promise<ActionResult<SavedNote>> {
+async function saveEssayNoteAction(request: unknown): Promise<NoteAnswer> {
   const answer = await essayWrite(
     NOTE_REQUEST,
     request,
     () => NOTES.problem,
-    async (user, input): Promise<ActionResult<SavedNote>> => {
+    async (user, input): Promise<NoteAnswer> => {
       if ("undo" in input) {
         if ((await restoreEssayNote(user, input, input.undo)) === "missing") {
           return { kind: "problem", text: NOTES.restoreFailed };
         }
         return { kind: "saved" };
       }
-      const { id, text } = input;
-      if (id !== undefined && text === "") {
+      const { id, opened, text } = input;
+      if (id === undefined) {
+        if ((await addEssayNote(user, input, text)) === "missing") {
+          return { kind: "problem", text: ESSAY_COPY.essayUnavailable };
+        }
+        return { kind: "saved" };
+      }
+      if (opened === undefined) {
         const undo = await removeEssayNote(user, input, id);
         if (undo === "missing") {
           return { kind: "problem", text: NOTES.unavailable };
         }
         return { kind: "saved", undo };
       }
-      if ((await saveEssayNote(user, input, id, text)) === "missing") {
-        return {
-          kind: "problem",
-          text:
-            id === undefined ? ESSAY_COPY.essayUnavailable : NOTES.unavailable,
-        };
+      const result = await editEssayNote(user, input, { id, opened, text });
+      if (result === "saved") {
+        return { kind: "saved" };
       }
-      return { kind: "saved" };
+      if (result === "missing") {
+        return { kind: "problem", text: NOTES.unavailable };
+      }
+      return { kind: "problem", text: NOTES.changed, latest: result.latest };
     },
   );
   if (answer.kind === "refused") {

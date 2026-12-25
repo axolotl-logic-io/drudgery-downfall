@@ -73,7 +73,7 @@ test("a name over the limit stays in the field, which says how to fix it", async
   await expect
     .element(name())
     .toHaveAccessibleDescription(
-      `${GRIMOIRES_COPY.nameHint} ${GRIMOIRES_COPY.nameTooLong(GRIMOIRE_NAME_MAX)}`,
+      `${GRIMOIRES_COPY.nameHint} Use a shorter name, of at most 80 characters.`,
     );
   await expect.element(name()).toBeInvalid();
   await expect.element(name()).toHaveValue(long);

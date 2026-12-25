@@ -8,6 +8,9 @@
 // timer, its own fights, its word changes, its snoozed tasks and the healing it
 // shares in. They have no predicate here: their queries compare the table's
 // user_id with the acting user themselves. A new query on them must do the same.
+// The one exception saves how other people's fights ended before a write that
+// could change them (src/server/features/fights/fight-results.ts), and shows
+// the acting user none of it.
 //
 // A grimoire belongs to its owner, the user who made it, and is open to its
 // owner and its accepted members (grimoire_members). Everything reached through a
@@ -211,6 +214,7 @@ export {
   grimoireOpenTo,
   grimoireOwnedBy,
   grimoirePendingFor,
+  ownedGrimoireIds,
   passageChangeOpenTo,
   passageOpenTo,
   passageOwnedBy,

@@ -15,6 +15,7 @@ import {
 } from "@/server/features/passages/task-adds.ts";
 import {
   type ChangeOf,
+  type DuplicateTask,
   editTask,
   type RefusedChange,
   removeTask,
@@ -29,7 +30,7 @@ import {
 import { expireReads } from "@/server/shared/db/read-cache.ts";
 import { writeTransaction } from "@/server/shared/db/write-transaction.ts";
 
-type Written = RefusedChange | SavedChange;
+type Written = RefusedChange | DuplicateTask | SavedChange;
 
 // Changes one task where it is.
 async function changeTask(
@@ -44,7 +45,7 @@ async function changeTask(
   }
   switch (change.kind) {
     case "check":
-      return await checkOff(tx, user, locked.task, change.checkedOff);
+      return await checkOff(tx, user, locked, change.checkedOff);
     case "edit":
       return await editTask(tx, user, locked, change);
     case "remove":
@@ -79,6 +80,7 @@ function changeWithin(
 
 type PassageWriteResult =
   | { readonly kind: RefusedChange }
+  | DuplicateTask
   | {
       readonly kind: "saved";
       readonly version: number;
@@ -93,22 +95,25 @@ async function writePassageContents(
   const written = await writeTransaction("writePassageContents", (tx) =>
     changeWithin(tx, user, { grimoireId, passageId }, change),
   );
-  if (written === "invalid-text") {
+  if (written === "invalid-text" || written === "equal-parts") {
     return { kind: written };
   }
   const accounts = [user];
   const changed = [grimoireId];
-  if (typeof written === "object") {
+  if (typeof written === "object" && "version" in written) {
     accounts.push(...(written.healed ?? []));
   }
   if (change.kind === "move" && change.destinationGrimoire !== undefined) {
     changed.push(change.destinationGrimoire);
   }
-  // A "missing" or "unchanged" result can mean the page is out of date, so
-  // its reads expire to show what is there now.
+  // Any other refusal can mean the page is out of date, so its reads expire to
+  // show what is there now.
   expireReads({ accounts, grimoires: changed });
   if (typeof written === "string") {
     return { kind: written };
+  }
+  if ("kind" in written) {
+    return written;
   }
   return { kind: "saved", version: written.version };
 }

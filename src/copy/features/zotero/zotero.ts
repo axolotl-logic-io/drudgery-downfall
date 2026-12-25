@@ -13,11 +13,7 @@ const ZOTERO_COPY = {
       connect: "Connect",
       connected: "Connected",
       connectedAs: (username: string): string => `as ${username}`,
-      // Disconnects, so the owner can connect another account. A screen
-      // reader and voice control use changeName, which starts with the
-      // visible word.
-      change: "change",
-      changeName: "change: disconnect Zotero",
+      disconnect: "Disconnect",
       collection: "Collection",
       // How many works are directly in a collection, as a screen reader
       // reads the count beside it.
@@ -28,8 +24,6 @@ const ZOTERO_COPY = {
     connect: "Connect Zotero",
     connectHint:
       "Zotero asks you to approve access to your personal library, then sends you back to this dialog.",
-    connected: (username: string): string =>
-      `Connected to Zotero as ${username}.`,
     disconnectConfirm: {
       title: "Disconnect Zotero?",
       description: `${SITE_COPY.name} stops reaching your Zotero library. Your Zotero List passages stay, and show their last sync until you connect again.`,
@@ -43,6 +37,15 @@ const ZOTERO_COPY = {
     connectedNow: "Zotero is connected.",
     connectFailed:
       "Zotero couldn’t be connected. If you declined, nothing changed. Try again.",
+    noLibrary:
+      "Zotero couldn’t be connected, because the access that you approved doesn’t include your personal library. Connect Zotero again, and leave library access on when Zotero asks.",
+    // When Zotero didn't confirm that it revoked a key that the site gave up.
+    // The link to the user's keys follows.
+    keyKept:
+      "Zotero is disconnected, but its key may still work, because Zotero didn’t confirm that it was revoked.",
+    earlierKeyKept:
+      "Your earlier Zotero key may still work, because Zotero didn’t confirm that it was revoked.",
+    checkKeys: "Check your keys on Zotero’s site",
     // On the Grimoires page, when Zotero sends the user back too late or
     // twice, so there is no page of theirs to return to.
     requestEnded:

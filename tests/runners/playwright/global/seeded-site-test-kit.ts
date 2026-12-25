@@ -31,7 +31,7 @@ import type { Grimoire } from "@/domain/features/grimoires/grimoire.ts";
 import type { PassageId } from "@/domain/features/passages/passage.ts";
 import type { GrimoireId } from "@/domain/shared/ids.ts";
 import { saveUserName } from "@/server/features/accounts/user-writes.ts";
-import { saveEssayNote } from "@/server/features/essays/essay-note-writes.ts";
+import { addEssayNote } from "@/server/features/essays/essay-note-writes.ts";
 import { changeOutline } from "@/server/features/essays/essay-writes.ts";
 import { saveParagraph } from "@/server/features/essays/paragraph-writes.ts";
 import { writeTallyDay } from "@/server/features/tallies/tally-writes.ts";
@@ -143,10 +143,9 @@ async function fillEssay(
         name: named(`Part ${number}`, PASSAGE_WORD_MAX),
       },
     });
-    await saveEssayNote(
+    await addEssayNote(
       account.id,
       address,
-      undefined,
       named(`Note ${number}`, TASK_LINE_MAX),
     );
     const saved = await saveParagraph(account.id, address, {

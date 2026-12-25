@@ -14,30 +14,41 @@ import type { GrimoireId } from "@/domain/shared/ids.ts";
 import { useAccountTimer } from "@/hooks/features/timer/use-account-timer.ts";
 import {
   startBrowserTimer,
+  stopBrowserTimer,
   usePanelSchedule,
 } from "@/hooks/features/timer/use-panel-schedule.ts";
 import { useTimerDurationFields } from "@/hooks/features/timer/use-timer-duration-fields.ts";
 import { systemNowMs } from "@/util/shared/clock.ts";
 
-// Work and break lengths, and a button that starts a schedule of them now.
-// The button is busy until onStart settles.
+// Work and break lengths, a button that starts a schedule of them now, and
+// one that stops the running schedule. A button is busy until its change
+// settles, and the other one waits for it.
 function TimerSettings({
   clock = systemNowMs,
   onStart,
+  onStop,
   schedule,
 }: {
   readonly clock?: (() => number) | undefined;
   readonly onStart: (schedule: TimerSchedule) => Promise<unknown>;
+  readonly onStop: () => Promise<unknown>;
   readonly schedule?: TimerSchedule | undefined;
 }): JSX.Element {
   const { durations, work, rest } = useTimerDurationFields(schedule);
-  const [busy, startSaving] = useTransition();
+  const [isStarting, startSaving] = useTransition();
+  const [isStopping, startStopping] = useTransition();
+  const busy = isStarting || isStopping;
   const start = useCallback((): void => {
     const next = { ...durations, startMs: clock() };
     startSaving(async () => {
       await onStart(next);
     });
   }, [durations, clock, onStart]);
+  const stop = useCallback((): void => {
+    startStopping(async () => {
+      await onStop();
+    });
+  }, [onStop]);
   const label: string =
     schedule === undefined ? TIMER_COPY.start : TIMER_COPY.startAgain;
   return (
@@ -46,9 +57,19 @@ function TimerSettings({
         <NativeSelectField {...work} />
         <NativeSelectField {...rest} />
       </div>
-      <Button busy={busy} disabled={busy} onClick={start}>
+      <Button busy={isStarting} disabled={busy} onClick={start}>
         {label}
       </Button>
+      {schedule !== undefined && (
+        <Button
+          variant="secondary"
+          busy={isStopping}
+          disabled={busy}
+          onClick={stop}
+        >
+          {TIMER_COPY.stop}
+        </Button>
+      )}
     </Stack>
   );
 }
@@ -74,6 +95,13 @@ function PanelTimer({
     },
     [timer],
   );
+  const stop = useCallback(async (): Promise<void> => {
+    if (timer === undefined) {
+      stopBrowserTimer();
+      return;
+    }
+    await timer.stop();
+  }, [timer]);
   return (
     <div
       data-panel-timer=""
@@ -82,7 +110,12 @@ function PanelTimer({
       {schedule !== undefined && (
         <TimerDisplay schedule={schedule} grimoireId={grimoireId} />
       )}
-      <TimerSettings clock={clock} onStart={start} schedule={schedule} />
+      <TimerSettings
+        clock={clock}
+        onStart={start}
+        onStop={stop}
+        schedule={schedule}
+      />
       {timer !== undefined && (
         <div className="flex min-w-0 flex-col">
           <PanelLabel>{TIMER_COPY.share}</PanelLabel>

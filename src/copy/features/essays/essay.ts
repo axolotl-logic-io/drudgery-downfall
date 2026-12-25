@@ -221,6 +221,7 @@ const ESSAY_COPY = Object.freeze({
     removed: "Note removed.",
     restored: "Note restored.",
     unavailable: "This note is no longer available.",
+    changed: "This note changed while you were writing.",
     failed: "The note couldn’t be saved. Try again.",
     removeFailed: "The note couldn’t be removed. Try again.",
     restoreFailed: "The note couldn’t be restored.",

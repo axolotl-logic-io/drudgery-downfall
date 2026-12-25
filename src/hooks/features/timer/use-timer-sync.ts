@@ -1,16 +1,20 @@
 import { useEffect } from "react";
 import { reportAsyncEventFailure } from "@/components/base/async-event.ts";
+import { HTTP_STATUS } from "@/constants/shared/http-status.ts";
 import { MS_PER_MINUTE } from "@/constants/shared/time.ts";
 
-const SYNC_INTERVAL_MS = 5000;
-const IDLE_SYNC_INTERVAL_MS: number = MS_PER_MINUTE;
+const SYNC_INTERVAL_MS: number = MS_PER_MINUTE;
+// The shared timer page asks more often, so that OBS follows a change quickly.
+const SHARED_SYNC_INTERVAL_MS = 5000;
 
-// Keep an open timer in sync with the account that started it. Poll
-// quickly only while shouldPollQuickly, and never from a hidden tab.
+// Keep an open timer in sync with the account that started it: ask every
+// intervalMs, and as the tab gets focus or comes into view, but never from a
+// hidden tab. After an answer that nobody is signed in, only focus and view
+// ask, until one of them gets another answer.
 function useTimerSync(
   path: string | undefined,
   onData: (data: unknown) => void,
-  shouldPollQuickly = true,
+  intervalMs: number,
 ): void {
   useEffect((): (() => void) | undefined => {
     if (path === undefined) {
@@ -19,6 +23,7 @@ function useTimerSync(
     const url = new URL(path, globalThis.location.href);
     const request = new AbortController();
     let isRefreshing = false;
+    let isSignedOut = false;
     async function refresh(): Promise<void> {
       if (isRefreshing) {
         return;
@@ -26,6 +31,7 @@ function useTimerSync(
       isRefreshing = true;
       try {
         const response = await fetch(url, { signal: request.signal });
+        isSignedOut = response.status === HTTP_STATUS.unauthorized;
         if (response.ok) {
           const data: unknown = await response.json();
           if (!request.signal.aborted) {
@@ -42,10 +48,11 @@ function useTimerSync(
         reportAsyncEventFailure(refresh());
       }
     }
-    const intervalMs = shouldPollQuickly
-      ? SYNC_INTERVAL_MS
-      : IDLE_SYNC_INTERVAL_MS;
-    const interval = setInterval(sync, intervalMs);
+    const interval = setInterval(() => {
+      if (!isSignedOut) {
+        sync();
+      }
+    }, intervalMs);
     document.addEventListener("visibilitychange", sync);
     globalThis.addEventListener("focus", sync);
     return (): void => {
@@ -54,7 +61,7 @@ function useTimerSync(
       document.removeEventListener("visibilitychange", sync);
       globalThis.removeEventListener("focus", sync);
     };
-  }, [path, onData, shouldPollQuickly]);
+  }, [path, onData, intervalMs]);
 }
 
-export { useTimerSync };
+export { SHARED_SYNC_INTERVAL_MS, SYNC_INTERVAL_MS, useTimerSync };

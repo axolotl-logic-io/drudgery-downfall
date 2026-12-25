@@ -85,7 +85,7 @@ describe("grimoire Overview", () => {
       await expect.element(dialog()).not.toBeInTheDocument();
       await expect.element(opener()).toHaveFocus();
       await expect
-        .element(page.getByText(PASSAGES_COPY.savedChange))
+        .element(page.getByText(PASSAGES_COPY.taskAdded))
         .toBeVisible();
 
       vi.mocked(changeTaskAction).mockResolvedValueOnce({ kind: "saved" });
@@ -127,15 +127,7 @@ describe("grimoire Overview", () => {
         .not.toBeInTheDocument();
 
       // Sketch and the four open one-off tasks.
-      const openTasks = 5;
-
-      await expect
-        .element(
-          tasks().getByText(
-            GRIMOIRE_OVERVIEW_COPY.passageSize("task", openTasks),
-          ),
-        )
-        .toBeVisible();
+      await expect.element(tasks().getByText("5 open")).toBeVisible();
 
       const check = holdAction(vi.mocked(changeTaskAction));
       checkboxOf(SKETCH).element().focus();

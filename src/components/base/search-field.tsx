@@ -15,14 +15,12 @@ import { SEARCH_COPY } from "@/copy/shared/search.ts";
 function SearchField({
   label,
   variant = "standard",
-  shortcut,
   inputRef,
   value,
   onValueChange,
 }: {
   readonly variant?: "standard" | "raised";
   readonly label: string;
-  readonly shortcut?: string;
   readonly inputRef?: RefObject<HTMLInputElement | null>;
   readonly value: string;
   readonly onValueChange: (value: string) => void;
@@ -51,7 +49,6 @@ function SearchField({
       <Icon name="search" />
       <input
         aria-label={label}
-        aria-keyshortcuts={shortcut}
         autoComplete="off"
         className="min-h-target min-w-0 flex-1 bg-transparent text-foreground placeholder:text-muted focus-visible:shadow-none focus-visible:outline-none [&::-webkit-search-cancel-button]:appearance-none"
         onChange={type}
@@ -61,11 +58,6 @@ function SearchField({
         type="search"
         value={value}
       />
-      {value === "" && shortcut !== undefined && (
-        <kbd className="me-2 rounded-control border border-line px-1.5 font-mono text-xs text-muted">
-          {shortcut}
-        </kbd>
-      )}
       {value !== "" && (
         <Button
           variant="icon"

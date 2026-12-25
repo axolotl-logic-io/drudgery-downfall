@@ -84,10 +84,7 @@ test.describe("a new Zotero List passage", () => {
         setup.getByText(ZOTERO_COPY.setup.connectedNow),
       ).toBeAttached();
       await expect(
-        setup.getByText(ZOTERO_COPY.setup.connected(username)),
-      ).toBeAttached();
-      await expect(
-        setup.getByText(ZOTERO_COPY.setup.steps.connectedAs(username), {
+        setup.getByText(`as ${username}`, {
           exact: true,
         }),
       ).toBeVisible();

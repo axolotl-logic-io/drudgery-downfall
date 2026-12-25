@@ -6,6 +6,7 @@
 
 import { GRIMOIRES_PATH } from "@/constants/shared/routes.ts";
 import type { PassageId } from "@/domain/features/passages/passage.ts";
+import type { ZoteroOutcome } from "@/domain/features/zotero/zotero-setup.ts";
 import type { GrimoireId, UserId } from "@/domain/shared/ids.ts";
 import {
   deleteKey,
@@ -68,7 +69,7 @@ async function beginZoteroConnection(
   }
 }
 
-function withOutcome(returnTo: string, outcome: string): string {
+function withOutcome(returnTo: string, outcome: ZoteroOutcome): string {
   const url = new URL(returnTo, "http://return.invalid");
   url.searchParams.set("zotero", outcome);
   return `${url.pathname}${url.search}`;
@@ -76,8 +77,8 @@ function withOutcome(returnTo: string, outcome: string): string {
 
 // Finishes connecting once Zotero sent the user back with the temporary
 // token: saves the account and its key in place of any earlier one, which
-// it revokes. The page to send the user back to, telling it whether the
-// connection was made.
+// it revokes. A key that can't read the user's library is revoked, not saved.
+// The page to send the user back to, telling it how connecting went.
 async function finishZoteroConnection(
   owner: UserId,
   {
@@ -96,9 +97,13 @@ async function finishZoteroConnection(
       verifier,
     });
     const access = await readAccess(apiKey);
+    if (access === "no-library") {
+      await deleteKey(apiKey);
+      return withOutcome(request.returnTo, "no-library");
+    }
     const earlier = await saveZoteroConnection(owner, apiKey, access);
-    if (earlier !== undefined) {
-      await deleteKey(earlier);
+    if (earlier !== undefined && (await deleteKey(earlier)) === "not-revoked") {
+      return withOutcome(request.returnTo, "earlier-key-kept");
     }
     return withOutcome(request.returnTo, "connected");
   } catch (error) {
@@ -110,12 +115,14 @@ async function finishZoteroConnection(
 }
 
 // Ends the user's Zotero connection and revokes its key. Their Zotero List
-// passages stay, unavailable until they connect again. "key-unreadable" when
-// this deployment can't open the key to revoke it: the connection stays until
-// the user connects again, which gives it a key that can be opened.
+// passages stay, unavailable until they connect again. "not-revoked" when the
+// connection ended, but Zotero didn't confirm that it revoked the key.
+// "key-unreadable" when this deployment can't open the key to revoke it: the
+// connection stays until the user connects again, which gives it a key that can
+// be opened.
 async function disconnectZotero(
   owner: UserId,
-): Promise<"disconnected" | "key-unreadable"> {
+): Promise<"disconnected" | "not-revoked" | "key-unreadable"> {
   let apiKey: string | undefined;
   try {
     apiKey = await takeZoteroConnection(owner);
@@ -127,8 +134,8 @@ async function disconnectZotero(
     }
     throw error;
   }
-  if (apiKey !== undefined) {
-    await deleteKey(apiKey);
+  if (apiKey !== undefined && (await deleteKey(apiKey)) === "not-revoked") {
+    return "not-revoked";
   }
   return "disconnected";
 }

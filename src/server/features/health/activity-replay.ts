@@ -38,11 +38,12 @@ import {
 import type { Database } from "@/server/shared/db/client.ts";
 import { addDays, localDate, startOfDate } from "@/util/shared/local-date.ts";
 
-// A replay, the instant it goes to, the fight holding the user's one open slot,
+// A replay, the instant it goes to, its fights, the one holding the user's slot,
 // the grimoires the replay read, and how long until a day ends in one of their
 // time zones.
 interface ReplayRead extends ActivityReplay {
   readonly now: Date;
+  readonly fights: readonly Fight[];
   readonly openFight: Fight | undefined;
   readonly grimoireIds: readonly GrimoireId[];
   readonly secondsLeft: number;
@@ -99,6 +100,7 @@ async function replayFrom(
       account.counts,
     ),
     now,
+    fights,
     openFight: fights.find(({ closedAt }) => closedAt === null),
     grimoireIds: [...new Set([...open.keys(), ...grimoireIds])],
     secondsLeft: Math.max(1, Math.floor(millisecondsLeft / MS_PER_SECOND)),

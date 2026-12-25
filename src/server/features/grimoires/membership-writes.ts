@@ -10,6 +10,7 @@
 
 import { and, eq, sql } from "drizzle-orm";
 import type { GrimoireId, UserId } from "@/domain/shared/ids.ts";
+import { saveEndedFights } from "@/server/features/fights/fight-results.ts";
 import { lockGrimoires } from "@/server/shared/db/grimoire-write-lock.ts";
 import {
   grimoireInvitationOpenTo,
@@ -35,9 +36,14 @@ async function removeFromGrimoire(
   const outcome = await writeTransaction(
     "removeFromGrimoire",
     async (tx): Promise<"removed" | "missing"> => {
-      if ((await lockGrimoires(tx, user, [grimoireId])) === "missing") {
+      const fighters = await lockGrimoires(tx, user, [grimoireId]);
+      if (fighters === "missing") {
         return "missing";
       }
+      await saveEndedFights(
+        tx,
+        fighters.filter((id) => id === person),
+      );
       const member = and(
         eq(grimoireMembers.grimoireId, grimoireId),
         eq(grimoireMembers.userId, person),

@@ -22,7 +22,6 @@ const GRIMOIRES_PAGE_COPY = {
   name: NAME,
   search: "Find a grimoire or task…",
   separator: " · ",
-  shortcut: "/",
   searching: "Searching your grimoires…",
   loading: "Loading your grimoires…",
   noMatches: "No grimoires, passages or tasks match.",

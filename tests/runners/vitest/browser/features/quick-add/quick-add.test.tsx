@@ -141,9 +141,7 @@ describe("the Quick Add dialog", () => {
       await expect.element(quickAdd.submitButton()).toBeEnabled();
       await expect
         .element(dialog.getByRole(...named("status", "")))
-        .toHaveTextContent(
-          QUICK_ADD_COPY.savedToPassage(FOX_GRIMOIRE.name, "Sketches"),
-        );
+        .toHaveTextContent(`Added to Sketches in ${FOX_GRIMOIRE.name}.`);
       await expect.element(text).toHaveValue("");
       await expect.element(grimoire).toHaveValue(FOX_GRIMOIRE.name);
       await expect.element(passage).toHaveValue("Sketches");
@@ -171,9 +169,7 @@ describe("the Quick Add dialog", () => {
 
       await expect
         .element(dialog.getByRole("status"))
-        .toHaveTextContent(
-          QUICK_ADD_COPY.savedToPassage(OTHER_GRIMOIRE.name, "Plans"),
-        );
+        .toHaveTextContent(`Added to Plans in ${OTHER_GRIMOIRE.name}.`);
 
       await dialog.getByRole(...named("button", PASSAGES_COPY.undo)).click();
 
@@ -206,9 +202,7 @@ describe("the Quick Add dialog", () => {
 
       await expect
         .element(dialog.getByRole("status"))
-        .toHaveTextContent(
-          QUICK_ADD_COPY.savedToPassage(OTHER_GRIMOIRE.name, "Plans"),
-        );
+        .toHaveTextContent(`Added to Plans in ${OTHER_GRIMOIRE.name}.`);
 
       await quickAdd.text().fill("Fire on Friday");
       await quickAdd.submitButton().click();
@@ -335,9 +329,7 @@ describe("the Quick Add dialog", () => {
 
       await expect
         .element(dialog.getByRole("status"))
-        .toHaveTextContent(
-          QUICK_ADD_COPY.savedToPassage(OTHER_GRIMOIRE.name, "Plans"),
-        );
+        .toHaveTextContent(`Added to Plans in ${OTHER_GRIMOIRE.name}.`);
       await expect.element(save).toBeEnabled();
       await expect.element(text).toHaveValue("");
       expect(document.documentElement.scrollWidth).toBeLessThanOrEqual(

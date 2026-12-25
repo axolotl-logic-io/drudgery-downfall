@@ -63,7 +63,7 @@ describe("check-off damage replay", () => {
     expect(unchecked.health).toBe(checked.health - HEALING);
   });
 
-  test("unchecking a one-off task that slew the monster reopens the fight", () => {
+  test("a fight goes on without the check-off that would slay the monster", () => {
     const subjects = Array.from(
       { length: GNOME.hitPoints / 2 },
       (_, index) => `Errand ${index + 1}`,

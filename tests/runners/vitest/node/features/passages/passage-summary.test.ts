@@ -5,8 +5,6 @@ import {
   type PassageSummary,
   passageSize,
 } from "@/components/features/passages/passage-summary.ts";
-import { ESSAY_COPY } from "@/copy/features/essays/essay.ts";
-import { GRIMOIRE_OVERVIEW_COPY } from "@/copy/features/grimoires/grimoire-overview.ts";
 import {
   PASSAGE_ID,
   type Passage,
@@ -61,26 +59,20 @@ const TASKS_FOLIO: PassageSummary = {
   contents: [DONE_TASK],
   href: grimoirePath(GRIMOIRE, TASKS),
 };
-// The essay's words so far.
-const ESSAY_WORDS = 44;
 const ESSAY_FOLIO: PassageSummary = {
   passage: passage(IDEAS, "Last Bottle of Beer on the Wall", "essay"),
   contents: [],
   href: grimoirePath(GRIMOIRE, IDEAS),
-  essay: { words: ESSAY_WORDS, paragraphs: 1, sections: ["Third places"] },
+  essay: { words: 44, paragraphs: 1, sections: ["Third places"] },
 };
 
 describe("a passage's size in the All passages table", () => {
   test("counts a task passage's open tasks", () => {
-    expect(passageSize(QUOTES_FOLIO)).toBe(
-      GRIMOIRE_OVERVIEW_COPY.passageSize("task", 2),
-    );
-    expect(passageSize(TASKS_FOLIO)).toBe(
-      GRIMOIRE_OVERVIEW_COPY.passageSize("task", 0),
-    );
+    expect(passageSize(QUOTES_FOLIO)).toBe("2 open");
+    expect(passageSize(TASKS_FOLIO)).toBe("0 open");
   });
 
   test("counts an essay's words", () => {
-    expect(passageSize(ESSAY_FOLIO)).toBe(ESSAY_COPY.words(ESSAY_WORDS));
+    expect(passageSize(ESSAY_FOLIO)).toBe("44 words");
   });
 });

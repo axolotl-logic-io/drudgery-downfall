@@ -11,7 +11,10 @@ import {
 } from "@/domain/features/timer/schedule.ts";
 import type { UserId } from "@/domain/shared/ids.ts";
 import { useAccountTimer } from "@/hooks/features/timer/use-account-timer.ts";
-import { useTimerSync } from "@/hooks/features/timer/use-timer-sync.ts";
+import {
+  SHARED_SYNC_INTERVAL_MS,
+  useTimerSync,
+} from "@/hooks/features/timer/use-timer-sync.ts";
 
 const SHARED_SCHEDULE = SCHEDULE.nullable();
 
@@ -36,7 +39,7 @@ function SharedTimer({
   const endpoint: string | undefined = isOwnTimer
     ? undefined
     : `/api/timer/${account}`;
-  useTimerSync(endpoint, accept);
+  useTimerSync(endpoint, accept, SHARED_SYNC_INTERVAL_MS);
 
   let schedule = initial;
   if (received !== undefined) {

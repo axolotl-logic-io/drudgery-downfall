@@ -1,6 +1,6 @@
 "use client";
 
-import { type JSX, useOptimistic, useState } from "react";
+import { type ComponentProps, type JSX, useOptimistic, useState } from "react";
 import { syncZoteroPassageAction } from "@/actions/features/zotero/zotero-actions.ts";
 import { reportAsyncEventFailure } from "@/components/base/async-event.ts";
 import { Button } from "@/components/base/button.tsx";
@@ -14,6 +14,7 @@ import {
   PassageHeader,
 } from "@/components/features/passages/passage-heading.tsx";
 import { PassageSettings } from "@/components/features/passages/passage-settings.tsx";
+import { ConnectProblem } from "@/components/features/zotero/connect-problem.tsx";
 import { ReconnectForm } from "@/components/features/zotero/reconnect-form.tsx";
 import {
   splitReferences,
@@ -22,6 +23,7 @@ import {
 import { ZoteroReferences } from "@/components/features/zotero/zotero-references.tsx";
 import { ZOTERO_COPY } from "@/copy/features/zotero/zotero.ts";
 import type { ZoteroPassage } from "@/domain/features/zotero/zotero-passage.ts";
+import type { ZoteroOutcome } from "@/domain/features/zotero/zotero-setup.ts";
 import type { GrimoireId } from "@/domain/shared/ids.ts";
 import { useRequest } from "@/hooks/shared/use-request.ts";
 
@@ -63,16 +65,13 @@ function SyncBar({
 }
 
 // How the last sync went, why the collection can't be reached, and for the
-// owner, the way to reconnect.
+// owner, the way to reconnect and what went wrong with that.
 function PassageNotices({
   grimoireId,
   zotero,
   owner,
-}: {
-  readonly grimoireId: GrimoireId;
-  readonly zotero: ZoteroPassage;
-  readonly owner: boolean;
-}): JSX.Element {
+  outcome,
+}: ComponentProps<typeof ZoteroPassagePage>): JSX.Element {
   const { unavailable, lastSync, passage } = zotero;
   const summary: string =
     lastSync.kind === "failed"
@@ -87,6 +86,7 @@ function PassageNotices({
       {unavailable !== undefined && (
         <Notice>{ZOTERO_COPY.unavailable[unavailable]}</Notice>
       )}
+      {owner === true && <ConnectProblem outcome={outcome} />}
       {reconnect === true && (
         <ReconnectForm
           grimoireId={grimoireId}
@@ -107,11 +107,14 @@ function ZoteroPassagePage({
   grimoireId,
   zotero,
   owner,
+  outcome,
 }: {
   readonly grimoireId: GrimoireId;
   readonly zotero: ZoteroPassage;
   // Whether the viewer owns the grimoire.
   readonly owner: boolean;
+  // How connecting went, if Zotero just sent the owner back.
+  readonly outcome?: ZoteroOutcome | undefined;
 }): JSX.Element {
   const [search, setSearch] = useState("");
   const [filter, setFilter] = useState<boolean>(false);
@@ -141,7 +144,12 @@ function ZoteroPassagePage({
         }
       />
       <SyncBar grimoireId={grimoireId} zotero={zotero} owner={owner} />
-      <PassageNotices grimoireId={grimoireId} zotero={zotero} owner={owner} />
+      <PassageNotices
+        grimoireId={grimoireId}
+        zotero={zotero}
+        owner={owner}
+        outcome={outcome}
+      />
       <div className="flex items-center gap-2">
         <SearchField
           label={COPY.search}

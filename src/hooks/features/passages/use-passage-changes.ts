@@ -23,7 +23,7 @@ interface ChangeShown {
   readonly show?: () => void;
   readonly status?: string | undefined;
   // The submitting form shows its own pending status and refusal.
-  readonly formProblem?: (problem: string) => void;
+  readonly formProblem?: ((problem: string) => void) | undefined;
 }
 
 // Changes to the grimoire's tasks, with feedback and the available Undo.

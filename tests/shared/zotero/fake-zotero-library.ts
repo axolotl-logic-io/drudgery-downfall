@@ -138,6 +138,10 @@ async function api(exchange: Exchange): Promise<void> {
     return;
   }
   if (url.pathname === "/keys/current" && request.method === "DELETE") {
+    if (user.isKeepingKeys) {
+      sendText(response, STATUS.unavailable, "Service unavailable");
+      return;
+    }
     state.keys.delete(String(request.headers["zotero-api-key"]));
     response.writeHead(STATUS.noContent).end();
     return;
@@ -150,7 +154,7 @@ async function api(exchange: Exchange): Promise<void> {
     sendJson(response, {
       ...Object.fromEntries([["userID", Number(user.id)]]),
       username: user.username,
-      access: { user: { library: true, notes: false, write: false } },
+      access: user.access,
     });
     return;
   }

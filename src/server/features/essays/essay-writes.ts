@@ -20,6 +20,7 @@ import {
   essayScope,
 } from "@/server/features/essays/essay-scope.ts";
 import { wordWrites } from "@/server/features/essays/essay-word-writes.ts";
+import { saveEndedFights } from "@/server/features/fights/fight-results.ts";
 import { lockPassage } from "@/server/shared/db/grimoire-write-lock.ts";
 import { integersById } from "@/server/shared/db/integers-by-id.ts";
 import { expireReads } from "@/server/shared/db/read-cache.ts";
@@ -190,6 +191,7 @@ async function removeEssay(
     if (locked === undefined) {
       return [];
     }
+    await saveEndedFights(tx, locked.fighters);
     return await tx
       .delete(passages)
       .where(essayScope(user, address))

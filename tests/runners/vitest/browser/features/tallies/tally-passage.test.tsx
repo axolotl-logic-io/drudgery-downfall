@@ -95,12 +95,8 @@ describe("a tally passage", () => {
 
     await expect.element(days).toBeVisible();
     expect(days.getByRole("listitem").elements()).toHaveLength(TALLY_DAYS);
-    await expect
-      .element(days.getByText(TALLIES_COPY.day("Mon", "23", "1,500.5")))
-      .toBeInTheDocument();
-    await expect
-      .element(days.getByText(TALLIES_COPY.day("Sat", "21", "−12")))
-      .toBeInTheDocument();
+    await expect.element(days.getByText("Mon 23: 1,500.5")).toBeInTheDocument();
+    await expect.element(days.getByText("Sat 21: −12")).toBeInTheDocument();
     await expect
       .element(card(BOOKS).getByText(`0${TALLIES_COPY.today}`))
       .toBeVisible();

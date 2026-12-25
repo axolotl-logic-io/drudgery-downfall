@@ -11,7 +11,6 @@ import {
   PassageAdd,
   PassageTaskGroups,
 } from "@/components/features/passages/passage-add.tsx";
-import { GRIMOIRE_OVERVIEW_COPY } from "@/copy/features/grimoires/grimoire-overview.ts";
 import { PASSAGES_COPY } from "@/copy/features/passages/passages.ts";
 import { CADENCE_COPY } from "@/copy/features/streaks/cadence.ts";
 import type { Task } from "@/domain/features/passages/task.ts";
@@ -66,7 +65,7 @@ export const Refused = meta.story({
   play: async (context: PlayContext): Promise<void> => {
     await type(context, `${OPEN_TASK.text}{Enter}`);
     await expect(await context.canvas.findByRole("alert")).toHaveTextContent(
-      GRIMOIRE_OVERVIEW_COPY.adder.already(OPEN_TASK.text, false),
+      `“${OPEN_TASK.text}” is already in this passage.`,
     );
   },
 });

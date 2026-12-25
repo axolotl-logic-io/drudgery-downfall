@@ -66,7 +66,7 @@ test.describe("adding a recurring task on Home", () => {
       page
         .getByRole("status")
         .filter({ hasText: HOME_COPY.taskAdded(CLEAN, HOUSE, "Tasks") }),
-    ).toHaveText(HOME_COPY.taskAdded(CLEAN, HOUSE, "Tasks"));
+    ).toHaveText("Added “Clean the bathroom” to House › Tasks.");
     await expect(row).toBeHidden();
     await expect(
       card(page).getByRole(...named("button", HOME_COPY.addTask)),

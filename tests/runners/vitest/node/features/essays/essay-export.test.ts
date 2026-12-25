@@ -82,7 +82,17 @@ describe("essay export", () => {
 
   test.for([
     ["It rose.  @ \t\n @", "It rose (Barry 112; Lee)."],
-    ['It rose."  @', 'It rose (Barry 112)."'],
+    ['It rose."  @', 'It rose" (Barry 112).'],
+    ["“It ‘rose.’” @ It fell.” @", "“It ‘rose’” (Barry 112). It fell” (Lee)."],
+    ['It rose?" @', 'It rose?" (Barry 112).'],
+    ["« It rose!» @ @", "« It rose!» (Barry 112; Lee)."],
+    ['It rose..." @', 'It rose..." (Barry 112).'],
+    ['It rose?" @.', 'It rose?" (Barry 112).'],
+    [
+      'It rose?" @ and "fell." @, then',
+      'It rose?" (Barry 112) and "fell" (Lee), then',
+    ],
+    ["(It rose.) @", "(It rose (Barry 112).)"],
     ["[It rose?!’] @", "[It rose (Barry 112)?!’]"],
     ["It rose!@ And rose? @", "It rose (Barry 112)! And rose (Lee)?"],
     ["It rose, @ and crested @.", "It rose, (Barry 112) and crested (Lee)."],

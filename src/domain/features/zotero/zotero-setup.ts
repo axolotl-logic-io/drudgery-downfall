@@ -2,6 +2,7 @@
 // and the collections of their library. The browser imports this module, so
 // it imports nothing server-only.
 
+import { z } from "zod";
 import type { SealedConnection } from "@/server/features/zotero/zotero-sealed-keys.ts";
 
 // A user's Zotero connection, as their pages show it.
@@ -27,4 +28,16 @@ type ZoteroSetup =
       readonly collections: readonly CollectionNode[] | undefined;
     };
 
-export type { CollectionNode, ZoteroConnection, ZoteroSetup };
+// How connecting went, in the address that the user comes back to from Zotero:
+// connected; connected, but Zotero didn't confirm that it revoked the earlier
+// key; refused, because the key can't read the library; or failed.
+const ZOTERO_OUTCOME = z.enum([
+  "connected",
+  "earlier-key-kept",
+  "no-library",
+  "failed",
+]);
+type ZoteroOutcome = z.infer<typeof ZOTERO_OUTCOME>;
+
+export type { CollectionNode, ZoteroConnection, ZoteroOutcome, ZoteroSetup };
+export { ZOTERO_OUTCOME };

@@ -8,7 +8,6 @@ import {
   ExperienceFeedback,
   ReportExperienceTotal,
 } from "@/components/features/experience/experience-feedback.tsx";
-import { EXPERIENCE_COPY } from "@/copy/features/experience/experience.ts";
 import type { MonsterDamage } from "@/domain/features/experience/feedback-totals.ts";
 import { USER_ID } from "@/domain/shared/ids.ts";
 
@@ -89,7 +88,7 @@ export const AfterCheckOff = meta.story({
     userEvent,
   }: Pick<StoryContext, "canvas" | "userEvent">): Promise<void> => {
     await userEvent.click(canvas.getByRole("button", { name: CHECK_OFF }));
-    await canvas.findByText(EXPERIENCE_COPY.worth(CHECK_OFF_EXPERIENCE));
+    await canvas.findByText("+15 experience");
   },
 });
 
@@ -99,6 +98,6 @@ export const AfterSlaying = meta.story({
     userEvent,
   }: Pick<StoryContext, "canvas" | "userEvent">): Promise<void> => {
     await userEvent.click(canvas.getByRole("button", { name: SLAY }));
-    await canvas.findByText(EXPERIENCE_COPY.worth(SLAYING_EXPERIENCE));
+    await canvas.findByText("+50 experience");
   },
 });

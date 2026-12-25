@@ -44,6 +44,7 @@ const STREAK_GRIMOIRE = {
       cadence: "daily",
       done: true,
       createdAt: new Date("2026-11-01T09:00:00Z"),
+      recurringSince: new Date("2026-11-01T09:00:00Z"),
     },
     {
       id: SKETCH_ID,
@@ -52,6 +53,7 @@ const STREAK_GRIMOIRE = {
       cadence: "daily",
       done: false,
       createdAt: new Date("2026-11-19T09:00:00Z"),
+      recurringSince: new Date("2026-11-19T09:00:00Z"),
     },
   ],
 } as const;

@@ -12,7 +12,9 @@ import {
   outlineChildren,
 } from "@/util/features/essays/outline.ts";
 
-const SENTENCE_END = /[.!?]+["'’”»›)\]}]*$/u;
+const SENTENCE_END = /(?<stop>[.!?]+)(?<closing>["'’”»›)\]}]*)$/u;
+const CLOSING_QUOTES = /^["'’”»›]+$/u;
+const SENTENCE_GOES_ON = /^\s*[\p{Ll}.,;:!?]/u;
 
 function exportParagraph(
   source: string,
@@ -25,13 +27,22 @@ function exportParagraph(
   let group: string[] = [];
   let start = 0;
 
-  function flush(): void {
+  function flush(next: string): void {
     if (group.length === 0) {
       return;
     }
     const trimmed = prose.trimEnd();
-    const end = trimmed.match(SENTENCE_END)?.[0] ?? "";
-    const before = trimmed.slice(0, trimmed.length - end.length).trimEnd();
+    const { stop = "", closing = "" } =
+      trimmed.match(SENTENCE_END)?.groups ?? {};
+    let end = `${stop}${closing}`;
+    let before = trimmed.slice(0, trimmed.length - end.length).trimEnd();
+    // MLA style puts a citation after a closing quotation mark and before the
+    // full stop. Any other punctuation belongs to the quotation, and stays.
+    // Prose that goes on with the sentence needs no full stop there.
+    if (CLOSING_QUOTES.test(closing)) {
+      before = stop === "." ? `${before}${closing}` : trimmed;
+      end = SENTENCE_GOES_ON.test(next) ? "" : ".";
+    }
     if (before !== "") {
       chunks.push(before, " ");
     }
@@ -44,7 +55,7 @@ function exportParagraph(
     const between = source.slice(start, index);
     start = index + marker.length;
     if (between.trim() !== "") {
-      flush();
+      flush(between);
     }
     prose += between;
     const citation = byId.get(marker.slice(1, -1).toLowerCase());
@@ -55,12 +66,13 @@ function exportParagraph(
     group.push((citation.ownText ?? citation.defaultText).trim());
     cite(citation);
   }
+  const rest = source.slice(start);
   if (group.length === 0) {
     chunks.push(prose);
   } else {
-    flush();
+    flush(rest);
   }
-  chunks.push(source.slice(start));
+  chunks.push(rest);
   return chunks.join("").trim();
 }
 

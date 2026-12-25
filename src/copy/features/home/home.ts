@@ -21,7 +21,7 @@ const MARK_TEXT: Readonly<Record<DayMark, string>> = {
   done: "checked off",
   missed: "not checked off",
   pending: "not checked off yet",
-  unadded: "not added yet",
+  unadded: "not repeating yet",
   untracked: "not started yet",
 };
 
@@ -84,6 +84,9 @@ const HOME_COPY = {
   // A square, by its accessible name; whether it is checked says whether
   // the recurring task was checked off.
   square: (task: string, period: string): string => `${task}, ${period}`,
+  // The same for an unchecked square from before the task repeated.
+  unaddedSquare: (task: string, period: string): string =>
+    `${task}, ${period}, ${MARK_TEXT.unadded}`,
   // A square's period and mark, for screen readers.
   period: (period: string, mark: DayMark): string =>
     `${period}: ${MARK_TEXT[mark]}`,

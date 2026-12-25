@@ -1,6 +1,7 @@
 import { doesEntryMatch } from "@/components/features/zotero/entry-search.ts";
 import type { ReferenceChange } from "@/domain/features/zotero/zotero.ts";
 import type { ZoteroReference } from "@/domain/features/zotero/zotero-passage.ts";
+import { movedOrder } from "@/util/shared/moved-order.ts";
 
 // The references a search leaves, and of those, the ones that hiding the
 // checked ones leaves in view, each in the passage's order.
@@ -47,16 +48,11 @@ function withMove(
   references: readonly ZoteroReference[],
   { id, before }: Extract<ReferenceChange, { kind: "move" }>,
 ): readonly ZoteroReference[] {
-  const moved = references.find((reference) => reference.id === id);
-  if (moved === undefined) {
-    return references;
-  }
-  const rest = references.filter((reference) => reference.id !== id);
-  let at = rest.findIndex((reference) => reference.id === before);
-  if (at < 0) {
-    at = rest.length;
-  }
-  return [...rest.slice(0, at), moved, ...rest.slice(at)];
+  const byId = new Map<string, ZoteroReference>(
+    references.map((reference) => [reference.id, reference]),
+  );
+  const order = movedOrder([...byId.keys()], id, before);
+  return order?.flatMap((each) => byId.get(each) ?? []) ?? references;
 }
 
 // The references as the page shows them while a change saves.

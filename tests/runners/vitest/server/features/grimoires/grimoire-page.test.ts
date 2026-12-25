@@ -18,7 +18,6 @@ import GrimoirePage, {
   generateMetadata,
 } from "@/app/grimoires/[grimoireId]/page.tsx";
 import { headerBreadcrumbs } from "@/components/features/site/header-breadcrumbs.ts";
-import { GRIMOIRE_MEMBERS_COPY } from "@/copy/features/grimoires/grimoire-members.ts";
 import { PROBLEMS_COPY } from "@/copy/shared/problems.ts";
 import { pageTitle } from "@/copy/shared/site.ts";
 import type { User } from "@/domain/features/accounts/user.ts";
@@ -210,12 +209,12 @@ describe("grimoire page", () => {
     const { id } = await herData.grimoire("Fox den");
     const { tasks } = await startingPassages(her.id, id);
 
-    await expect(titleOf(id)).resolves.toBe(pageTitle("Fox den"));
+    await expect(titleOf(id)).resolves.toBe("Fox den · Drudgery's Downfall");
     await expect(titleOf(id, { section: tasks.id })).resolves.toBe(
-      pageTitle(tasks.name),
+      `${tasks.name} · Drudgery's Downfall`,
     );
     await expect(titleOf(id, { section: "members" })).resolves.toBe(
-      pageTitle(GRIMOIRE_MEMBERS_COPY.heading),
+      "Members · Drudgery's Downfall",
     );
   });
 

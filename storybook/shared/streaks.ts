@@ -42,6 +42,7 @@ const STREAK_GRIMOIRES: readonly StreakGrimoire[] = [
         cadence: "daily",
         done: true,
         createdAt: STARTED,
+        recurringSince: STARTED,
       },
       {
         number: 2,
@@ -49,6 +50,7 @@ const STREAK_GRIMOIRES: readonly StreakGrimoire[] = [
         cadence: "weekly",
         done: false,
         createdAt: STARTED,
+        recurringSince: STARTED,
       },
       {
         number: 3,
@@ -56,6 +58,7 @@ const STREAK_GRIMOIRES: readonly StreakGrimoire[] = [
         cadence: "monthly",
         done: true,
         createdAt: STARTED,
+        recurringSince: STARTED,
       },
     ],
   },
@@ -78,6 +81,7 @@ const STREAK_GRIMOIRES: readonly StreakGrimoire[] = [
         cadence: "daily",
         done: false,
         createdAt: STARTED,
+        recurringSince: STARTED,
       },
     ],
   },

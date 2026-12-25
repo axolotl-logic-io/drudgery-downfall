@@ -6,4 +6,7 @@ const UNAVAILABLE_REASONS = [
   "other-account",
 ] as const;
 
-export { UNAVAILABLE_REASONS };
+// Where a person sees and revokes their Zotero keys.
+const ZOTERO_KEYS_URL = "https://www.zotero.org/settings/keys";
+
+export { UNAVAILABLE_REASONS, ZOTERO_KEYS_URL };

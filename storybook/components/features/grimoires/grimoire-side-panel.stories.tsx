@@ -1,7 +1,7 @@
 import type { ComponentType, JSX } from "react";
 import preview from "#.storybook/preview.tsx";
 import { playOpen } from "#storybook/shared/play-open.ts";
-import { startTimer } from "#storybook/shared/timer.ts";
+import { startTimer, stopTimer } from "#storybook/shared/timer.ts";
 import { GrimoirePanelTabs } from "@/components/features/grimoires/grimoire-panel-tabs.tsx";
 import { GrimoireSidePanel } from "@/components/features/grimoires/grimoire-side-panel.tsx";
 import { PanelTimer } from "@/components/features/timer/panel-timer.tsx";
@@ -30,6 +30,7 @@ const meta = preview.meta({
           schedule: undefined,
           history: [],
           start: startTimer,
+          stop: stopTimer,
         }}
       >
         <div className="min-h-80">

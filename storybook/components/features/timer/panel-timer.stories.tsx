@@ -1,6 +1,10 @@
 import type { ComponentType, JSX } from "react";
 import preview from "#.storybook/preview.tsx";
-import { SHARED_TIMER_SCHEDULE, startTimer } from "#storybook/shared/timer.ts";
+import {
+  SHARED_TIMER_SCHEDULE,
+  startTimer,
+  stopTimer,
+} from "#storybook/shared/timer.ts";
 import { PanelTimer } from "@/components/features/timer/panel-timer.tsx";
 import { GRIMOIRE_ID, USER_ID } from "@/domain/shared/ids.ts";
 import { TimerContext } from "@/hooks/features/timer/use-account-timer.ts";
@@ -32,6 +36,7 @@ export const Running = meta.story({
             },
           ],
           start: startTimer,
+          stop: stopTimer,
         }}
       >
         <div className="w-80 rounded-box border border-line bg-field p-4 side-panel-sidebar">
@@ -51,6 +56,7 @@ export const Idle = meta.story({
           schedule: undefined,
           history: [],
           start: startTimer,
+          stop: stopTimer,
         }}
       >
         <div className="w-80 rounded-box border border-line bg-field p-4 side-panel-sidebar">

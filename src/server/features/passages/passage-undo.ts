@@ -1,23 +1,31 @@
 // Undo of a passage's changes. It reverses a change from the inverse it left
 // (src/server/features/passages/passage-inverse.ts), and can't itself be
 // undone. It takes two statements: the locks, and then the reversal, which
-// checks what it reverses.
+// checks what it reverses. Fights that have ended are saved between them.
 import { and, eq, sql } from "drizzle-orm";
 import type { UserId } from "@/domain/shared/ids.ts";
+import { saveEndedFights } from "@/server/features/fights/fight-results.ts";
 import {
   PASSAGE_INVERSE,
   type SavedChange,
   saveTaskChange,
 } from "@/server/features/passages/passage-inverse.ts";
-import { reversalOf } from "@/server/features/passages/reverse-task.ts";
-import type {
-  ChangeOf,
-  RefusedChange,
+import {
+  hasRestoredText,
+  reversalOf,
+} from "@/server/features/passages/reverse-task.ts";
+import {
+  type ChangeOf,
+  type DuplicateTask,
+  findDuplicate,
+  type RefusedChange,
 } from "@/server/features/passages/task-changes.ts";
+import { unsavedFighters } from "@/server/shared/db/account-write-lock.ts";
 import type { Transaction } from "@/server/shared/db/client.ts";
 import {
   lockedGrimoires,
   type PassageAddress,
+  peopleOf,
 } from "@/server/shared/db/grimoire-write-lock.ts";
 import { passageChanges } from "@/server/shared/db/tables/passage-changes.ts";
 import { passages } from "@/server/shared/db/tables/passages.ts";
@@ -25,6 +33,9 @@ import { passages } from "@/server/shared/db/tables/passages.ts";
 interface LockedChange {
   readonly id: string;
   readonly inverse: unknown;
+  // The people of the grimoire, and those whose check-off the change gave or
+  // took back, or whom it healed, who have fights to save first.
+  readonly fighters: readonly UserId[];
 }
 
 // Locks the acting account, the grimoire, the passage and the change. Undefined
@@ -47,6 +58,15 @@ async function lockChange(
     .select({
       id: passageChanges.id,
       inverse: passageChanges.inverse,
+      fighters: unsavedFighters(sql`
+        ${peopleOf([grimoireId])}
+        union all
+        select (person #>> '{}')::uuid from (
+          select jsonb_path_query(${passageChanges.inverse}, '$.*.userId')
+          union all
+          select jsonb_path_query(${passageChanges.inverse}, '$.*.recipients[*]')
+        ) as check_off (person)
+      `),
     })
     .from(grimoire)
     .innerJoin(passages, eq(passages.grimoireId, grimoire.id))
@@ -61,7 +81,7 @@ async function undoPassageChange(
   user: UserId,
   target: PassageAddress,
   { version }: ChangeOf<"undo">,
-): Promise<RefusedChange | SavedChange> {
+): Promise<RefusedChange | DuplicateTask | SavedChange> {
   const change = await lockChange(tx, user, target, version);
   if (change === undefined) {
     return "missing";
@@ -70,6 +90,7 @@ async function undoPassageChange(
   if (inverse === undefined) {
     return "unchanged";
   }
+  await saveEndedFights(tx, change.fighters);
   const saved = await saveTaskChange(tx, user, target, {
     parts: sql`
       ${reversalOf(inverse)},
@@ -79,6 +100,9 @@ async function undoPassageChange(
       )
     `,
   });
+  if (saved === "unchanged") {
+    return (await findDuplicate(tx, user, hasRestoredText(inverse))) ?? saved;
+  }
   if (typeof saved === "string" || inverse.kind !== "check") {
     return saved;
   }

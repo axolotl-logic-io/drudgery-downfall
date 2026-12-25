@@ -15,17 +15,19 @@ function isSameSchedule(a: TimerSchedule, b: TimerSchedule): boolean {
 // same cycle, so its history stays for that length of time as well.
 const HISTORY_MS: number = 2 * MS_PER_DAY;
 
-function changeFollowedTimer(
+// When a change made at `at` takes effect: never before the latest one, which
+// a server whose clock is ahead may have saved.
+function changeMs(timers: readonly FollowedTimer[], at: number): number {
+  const latest = timers.at(-1);
+  return Math.max(at, latest?.untilMs ?? latest?.fromMs ?? at);
+}
+
+function stopFollowedTimer(
   timers: readonly FollowedTimer[],
-  schedule: TimerSchedule,
   at: number,
 ): readonly FollowedTimer[] {
-  const latest = timers.at(-1);
-  if (latest !== undefined && isSameSchedule(latest.schedule, schedule)) {
-    return timers;
-  }
-  const changedAt = Math.max(at, latest?.fromMs ?? at);
-  const history = timers.flatMap((timer) => {
+  const changedAt = changeMs(timers, at);
+  return timers.flatMap((timer) => {
     const untilMs = timer.untilMs ?? changedAt;
     const cycle =
       (timer.schedule.workMinutes + timer.schedule.breakMinutes) *
@@ -35,13 +37,29 @@ function changeFollowedTimer(
     }
     return [{ ...timer, untilMs }];
   });
-  return [...history, { schedule, fromMs: changedAt }];
 }
 
+// The schedule that runs now: the latest one, unless it was stopped.
 function activeTimer(
   timers: readonly FollowedTimer[],
 ): TimerSchedule | undefined {
-  return timers.at(-1)?.schedule;
+  const latest = timers.at(-1);
+  return latest?.untilMs === undefined ? latest?.schedule : undefined;
 }
 
-export { activeTimer, changeFollowedTimer, isSameSchedule };
+function changeFollowedTimer(
+  timers: readonly FollowedTimer[],
+  schedule: TimerSchedule,
+  at: number,
+): readonly FollowedTimer[] {
+  const active = activeTimer(timers);
+  if (active !== undefined && isSameSchedule(active, schedule)) {
+    return timers;
+  }
+  return [
+    ...stopFollowedTimer(timers, at),
+    { schedule, fromMs: changeMs(timers, at) },
+  ];
+}
+
+export { activeTimer, changeFollowedTimer, isSameSchedule, stopFollowedTimer };

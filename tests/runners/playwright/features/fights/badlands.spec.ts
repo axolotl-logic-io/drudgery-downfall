@@ -40,7 +40,7 @@ test.describe("the Badlands", () => {
     const gnome = monsterCard(page, GNOME.name);
     await click(choose(page, GNOME.name));
     await expect(
-      page.getByText(FIGHTS_COPY.finishFight(GNOME.name)),
+      page.getByText("Finish your fight with the Gnome to choose another."),
     ).toBeFocused();
     // The card shows the fight in progress, with the monster's meter.
     await expect(

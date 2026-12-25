@@ -49,6 +49,13 @@ const CONTROL = z.discriminatedUnion("kind", [
   }),
   // Revokes the user's API keys, as deleting them on zotero.org does.
   z.object({ kind: z.literal("revoke-keys") }),
+  // Answers how many of the user's keys work.
+  z.object({ kind: z.literal("count-keys") }),
+  // Makes deleting a key of the user fail, or ends that.
+  z.object({ kind: z.literal("keep-keys"), isKeeping: z.boolean() }),
+  // Sets what Zotero says that the user's keys may do. Without access, its
+  // answer leaves that out.
+  z.object({ kind: z.literal("set-access"), access: z.unknown().optional() }),
   // Makes every library request for the user fail, or ends that.
   z.object({ kind: z.literal("fail"), isFailing: z.boolean() }),
   // Holds the user's next request for collection items. "held" answers once
@@ -89,7 +96,8 @@ async function steerGate(
   }
 }
 
-// Does what the control request asks. The key of what it added, or "".
+// Does what the control request asks. The key of what it added, the count it
+// asked for, or "".
 async function control(
   state: FakeState,
   username: string,
@@ -118,6 +126,16 @@ async function control(
           state.keys.delete(apiKey);
         }
       }
+      return "";
+    case "count-keys":
+      return String(
+        [...state.keys.values()].filter((holder) => holder === user).length,
+      );
+    case "keep-keys":
+      user.isKeepingKeys = asked.isKeeping;
+      return "";
+    case "set-access":
+      user.access = asked.access;
       return "";
     case "fail":
       user.isFailing = asked.isFailing;

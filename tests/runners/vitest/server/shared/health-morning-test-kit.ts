@@ -119,6 +119,7 @@ async function markFloss(
   }
 }
 
+export type { MissedMorning };
 export {
   atFixedInstants,
   check,

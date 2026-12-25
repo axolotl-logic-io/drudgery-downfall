@@ -49,10 +49,17 @@ function tracked(
     cadence,
     done: isDone,
     createdAt,
+    recurringSince: createdAt,
   };
 }
 
 const ADDED = new Date("2026-01-01T00:00:00Z");
+
+// A task that was a one-off until the morning of a date.
+function madeRecurring(date: string, cadence?: Cadence): TrackedTask {
+  const recurringSince = new Date(`${date}T09:00:00Z`);
+  return { ...tracked(STRETCH, false, ADDED, cadence), recurringSince };
+}
 
 // The dates count days before today, newest last.
 function daysBefore(count: number): string[] {
@@ -198,6 +205,56 @@ describe("the table of streaks on Home", () => {
         marks: ["done", "unadded", "done", "done"],
       },
     ]);
+  });
+
+  test.for([
+    ["daily", ["2026-11-17", "2026-11-18", "2026-11-19", TODAY]],
+    ["weekly", ["2026-10-26", "2026-11-02", "2026-11-09", "2026-11-16"]],
+    ["monthly", ["2026-08-01", "2026-09-01", "2026-10-01", "2026-11-01"]],
+  ] as const)(
+    "a one-off task made %s has missed no period before the one it first repeated in",
+    ([cadence, dates]) => {
+      const [, , repeating] = dates;
+      const rows = markRows(
+        history({}),
+        [madeRecurring(repeating, cadence)],
+        dates,
+      );
+
+      expect(rows[0]?.marks).toStrictEqual([
+        "unadded",
+        "unadded",
+        "missed",
+        "pending",
+      ]);
+    },
+  );
+
+  test("a period checked off before the task repeated stays done", () => {
+    const [d1, d2, d3] = ["2026-11-17", "2026-11-18", "2026-11-19"];
+    const rows = markRows(
+      history({ [STRETCH]: [d1] }),
+      [madeRecurring(d3)],
+      [d1, d2, d3],
+    );
+
+    expect(rows[0]?.marks).toStrictEqual(["done", "unadded", "missed"]);
+  });
+
+  test("a task with no saved start of repeating counts from when it was added", () => {
+    const [d1, d2] = ["2026-11-18", "2026-11-19"];
+    const rows = markRows(
+      history({}),
+      [
+        {
+          ...tracked(STRETCH, false, new Date(`${d2}T09:00:00Z`)),
+          recurringSince: null,
+        },
+      ],
+      [d1, d2, TODAY],
+    );
+
+    expect(rows[0]?.marks).toStrictEqual(["unadded", "missed", "pending"]);
   });
 
   test("a task added late in the evening is added on its owner's date", () => {

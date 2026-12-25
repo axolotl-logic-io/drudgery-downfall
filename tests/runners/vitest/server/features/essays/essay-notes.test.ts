@@ -89,7 +89,12 @@ describe("essay notes", () => {
     await signIn(owner);
 
     await expect(
-      saveEssayNoteAction({ ...address, id: oldest?.id, text: "Allen, p. 40" }),
+      saveEssayNoteAction({
+        ...address,
+        id: oldest?.id,
+        opened: oldest?.text,
+        text: "Allen, p. 40",
+      }),
     ).resolves.toStrictEqual({ kind: "saved" });
     await expect(
       saveEssayNoteAction({ ...address, id: newest?.id, text: "" }),
@@ -98,7 +103,12 @@ describe("essay notes", () => {
       { id: oldest?.id, text: "Allen, p. 40" },
     ]);
     await expect(
-      saveEssayNoteAction({ ...address, id: newest?.id, text: "Back again" }),
+      saveEssayNoteAction({
+        ...address,
+        id: newest?.id,
+        opened: newest?.text,
+        text: "Back again",
+      }),
     ).resolves.toStrictEqual({
       kind: "problem",
       text: ESSAY_COPY.notes.unavailable,
@@ -153,7 +163,12 @@ describe("essay notes", () => {
       text: ESSAY_COPY.essayUnavailable,
     });
     await expect(
-      saveEssayNoteAction({ ...address, id: note?.id, text: "Changed" }),
+      saveEssayNoteAction({
+        ...address,
+        id: note?.id,
+        opened: note?.text,
+        text: "Changed",
+      }),
     ).resolves.toStrictEqual({
       kind: "problem",
       text: ESSAY_COPY.notes.unavailable,
@@ -196,6 +211,7 @@ describe("essay notes", () => {
     await saveEssayNoteAction({
       ...address,
       id: removed.undo.id,
+      opened: "Second",
       text: "Second, checked",
     });
 

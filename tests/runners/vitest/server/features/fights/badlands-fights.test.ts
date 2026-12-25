@@ -62,7 +62,7 @@ describe("a fight in the Badlands", () => {
     ).resolves.toBe(true);
   });
 
-  test("an uncheck removes an earlier slaying without reopening its slot", async () => {
+  test("an uncheck leaves an earlier slaying as it was", async () => {
     const morningGrimoire = await missedMorning();
     const { owner, grimoire, floss } = morningGrimoire;
     await fightingAtFixedInstants(morningGrimoire);
@@ -95,13 +95,11 @@ describe("a fight in the Badlands", () => {
     const { fight, experience, health } = await readActivityNow(owner.id);
 
     expect(fight?.monster.id).toBe(GNOME.id);
-    expect(experience.counts.slaying).toBe(0);
+    expect(experience.counts.slaying).toBe(1);
     expect(experience.experience).toBe(
-      slain.experience.experience -
-        EVENT_KIND_WEIGHTS["checking-off"] -
-        GLUTTON.hitPoints,
+      slain.experience.experience - EVENT_KIND_WEIGHTS["checking-off"],
     );
-    expect(health).toBeLessThan(slain.health);
+    expect(health).toBe(slain.health);
   });
 });
 

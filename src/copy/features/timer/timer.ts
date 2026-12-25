@@ -47,6 +47,8 @@ const TIMER_COPY = {
   start: START,
   startAgain: "Start again",
   startFailed: "The timer couldn’t be started. Try again.",
+  stop: "Stop",
+  stopFailed: "The timer couldn’t be stopped. Try again.",
   phase: (kind: keyof typeof PHASES): string => PHASES[kind],
   remainingLabel: "Time left",
   sprintsToday: "Today’s sprints",

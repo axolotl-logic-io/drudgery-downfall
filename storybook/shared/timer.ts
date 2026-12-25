@@ -25,11 +25,13 @@ const TRAIL_SCHEDULE: TimerSchedule = {
 };
 
 const startTimer = fn(() => Promise.resolve());
+const stopTimer = fn(() => Promise.resolve());
 
 export {
   SHARED_TIMER_ACCOUNT,
   SHARED_TIMER_SCHEDULE,
   startTimer,
+  stopTimer,
   TRAIL_ACCOUNT,
   TRAIL_SCHEDULE,
 };

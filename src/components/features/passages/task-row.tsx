@@ -20,18 +20,20 @@ import {
   RepeatBadge,
 } from "@/components/features/passages/compact-task-row.tsx";
 import { SplitDialog } from "@/components/features/passages/split-dialog.tsx";
+import type { Refuse } from "@/components/features/passages/task-draft.ts";
 import { TallyCard } from "@/components/features/tallies/tally-card.tsx";
 import { PASSAGES_COPY } from "@/copy/features/passages/passages.ts";
 import { TASK_EDIT_COPY } from "@/copy/features/passages/task-edit.ts";
 import type { Passage } from "@/domain/features/passages/passage.ts";
-import type { Task, TaskChange } from "@/domain/features/passages/task.ts";
+import type { Task } from "@/domain/features/passages/task.ts";
 import type { TaskMove } from "@/hooks/features/passages/use-task-move.ts";
+import type { TaskRuns } from "@/hooks/features/passages/use-task-runs.ts";
 import type { TallyOf } from "@/hooks/features/tallies/use-tally-cards.ts";
 import { useFocusReturn } from "@/hooks/shared/use-focus-return.ts";
 
 interface TaskActionsProps {
   readonly task: Task;
-  readonly onSave: (change: TaskChange) => Promise<boolean>;
+  readonly onSave: TaskRuns["run"];
   readonly busy: boolean;
   readonly onOpenMove: TaskMove["show"];
   readonly onEdit: (task: Task, opener: HTMLElement) => void;
@@ -84,8 +86,8 @@ function TaskActions({
     reportAsyncEventFailure(onSave({ kind: "remove", id }));
   }
   const split = useCallback(
-    (texts: readonly string[]): Promise<boolean> =>
-      onSave({ kind: "split", id, texts: [...texts] }),
+    (texts: readonly string[], refuse: Refuse): Promise<boolean> =>
+      onSave({ kind: "split", id, texts: [...texts] }, refuse),
     [id, onSave],
   );
   const heading: string | undefined =

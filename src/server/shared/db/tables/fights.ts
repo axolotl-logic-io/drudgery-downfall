@@ -1,6 +1,7 @@
 import { sql } from "drizzle-orm";
 import {
   index,
+  jsonb,
   pgTable,
   text,
   timestamp,
@@ -25,6 +26,10 @@ const fightRecords = pgTable(
     startedAt: timestamp("started_at", { withTimezone: true }).notNull(),
     fledAt: timestamp("fled_at", { withTimezone: true }),
     closedAt: timestamp("closed_at", { withTimezone: true }),
+    // How the fight ended (SAVED_RESULT in src/domain/features/fights/fight.ts),
+    // once a write that could change it has saved it
+    // (src/server/features/fights/fight-results.ts).
+    result: jsonb("result"),
   },
   (table) => [
     index("fights_user_id_started_at_idx").on(table.userId, table.startedAt),

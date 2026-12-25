@@ -77,9 +77,7 @@ export const Saved = meta.story({
     context: Pick<StoryContext, "canvas" | "userEvent">,
   ): Promise<void> => {
     await add(context);
-    await context.canvas.findByText(
-      QUICK_ADD_COPY.savedToPassage("Life", "Tasks"),
-    );
+    await context.canvas.findByText("Added to Tasks in Life.");
   },
 });
 

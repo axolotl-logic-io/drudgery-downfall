@@ -28,4 +28,8 @@ function startBrowserTimer(schedule: TimerSchedule): void {
   preferences.write(PANEL_SCHEDULE, JSON.stringify(schedule));
 }
 
-export { startBrowserTimer, usePanelSchedule };
+function stopBrowserTimer(): void {
+  preferences.write(PANEL_SCHEDULE, "null");
+}
+
+export { startBrowserTimer, stopBrowserTimer, usePanelSchedule };

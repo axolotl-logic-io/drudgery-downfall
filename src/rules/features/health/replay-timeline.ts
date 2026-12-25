@@ -21,11 +21,14 @@ import { addPeriods, periodOf } from "@/rules/features/streaks/streaks.ts";
 import { localDate, startOfDate } from "@/util/shared/local-date.ts";
 
 // What happens at one moment happens in this order: midnight's damage,
-// fights ending, fights starting, then the user's work.
+// fights ending, fights starting, the user's work, then the saved ends of
+// fights. A saved end sets the health it left, so any healing that came after
+// it within the same millisecond is lost.
 const MIDNIGHT = 0;
 const ENDING = 1;
 const STARTING = 2;
 const WORKING = 3;
+const SAVED = 4;
 
 interface Happening {
   readonly at: Date;
@@ -33,7 +36,8 @@ interface Happening {
     | typeof MIDNIGHT
     | typeof ENDING
     | typeof STARTING
-    | typeof WORKING;
+    | typeof WORKING
+    | typeof SAVED;
   // Orders two happenings of one phase at one moment, when both have it.
   readonly tie?: string;
   readonly replay: () => void;
@@ -121,11 +125,10 @@ function wordSavesOf(
   { events, words }: ActivityFacts,
 ): readonly Happening[] {
   const writing = new Map<string, number>();
-  for (const { event, source, recordedAt } of events) {
-    if (event !== "writing") {
+  for (const { essay, recordedAt } of events) {
+    if (essay === undefined) {
       continue;
     }
-    const [essay = ""] = source.split(":");
     const key = writingKey(essay, recordedAt);
     writing.set(key, (writing.get(key) ?? 0) + EVENT_KIND_WEIGHTS.writing);
   }
@@ -143,6 +146,7 @@ function wordSavesOf(
   });
 }
 
+// A fight whose result is saved ends as saved, whatever its facts say now.
 function fightHappenings(
   player: Player,
   battle: Battle,
@@ -150,10 +154,10 @@ function fightHappenings(
   words: ReadonlyMap<LocalDate, number>,
 ): readonly Happening[] {
   const { fight } = battle;
-  const { startedAt } = fight;
+  const { startedAt, result } = fight;
   const happenings: Happening[] = [];
   const endedAt = fight.fledAt ?? fight.closedAt;
-  if (endedAt !== null) {
+  if (endedAt !== null && result === null) {
     happenings.push({
       at: endedAt,
       phase: ENDING,
@@ -171,6 +175,18 @@ function fightHappenings(
       startBattle(player, battle, startedAt);
     },
   });
+  if (result !== null) {
+    const { outcome, healthAfter, healing } = result;
+    happenings.push({
+      at: result.endedAt,
+      phase: SAVED,
+      replay: () => {
+        endBattle(player, battle, outcome, result.endedAt);
+        Object.assign(player, { health: healthAfter, healing });
+      },
+    });
+    return happenings;
+  }
   for (const entry of midnightDamage(fight, facts, words)) {
     happenings.push({
       at: entry.at,
@@ -210,7 +226,9 @@ function replayTimeline(
       next?.at.getTime() !== at.getTime() || next.phase !== phase;
     if (isPhaseOver && player.health === 0) {
       for (const battle of player.engaged) {
-        endBattle(player, battle, "defeated", at);
+        if (battle.fight.result === null) {
+          endBattle(player, battle, "defeated", at);
+        }
       }
     }
   }

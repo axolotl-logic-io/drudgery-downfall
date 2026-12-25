@@ -43,7 +43,7 @@ describe("fleeing a fight", () => {
       <FightCard view={{ ...VIEW, fight: undefined, result }} />,
     );
     const status = page.getByRole("status").filter({
-      hasText: FIGHTS_COPY.fled(FIGHT.monster.name),
+      hasText: "You fled from the Gnome.",
     });
     const undo = page.getByRole(...named("button", PASSAGES_COPY.undo));
 

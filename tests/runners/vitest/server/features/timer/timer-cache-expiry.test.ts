@@ -4,7 +4,10 @@ import { testUser } from "#tests/shared/test-database/user-test-kit.ts";
 import { saveTimeZone } from "@/server/features/accounts/user-writes.ts";
 import { readActivityNow } from "@/server/features/health/health-reads.ts";
 import { readCurrentTimer } from "@/server/features/timer/current-timer-reads.ts";
-import { startCurrentTimer } from "@/server/features/timer/current-timer-writes.ts";
+import {
+  startCurrentTimer,
+  stopCurrentTimer,
+} from "@/server/features/timer/current-timer-writes.ts";
 
 describe("an account's current timer", () => {
   test("a new schedule expires the account timer read and keeps the previous sprint interval", async () => {
@@ -32,6 +35,18 @@ describe("an account's current timer", () => {
       revision: 0,
       history: [],
     });
+  });
+
+  test("a stop expires the account timer read", async () => {
+    const user = await testUser();
+    await startCurrentTimer(user.id, { workMinutes: 25, breakMinutes: 5 });
+
+    await expect(
+      doesWriteExpireRead(
+        () => readCurrentTimer(user.id),
+        () => stopCurrentTimer(user.id, 1),
+      ),
+    ).resolves.toBe(true);
   });
 
   test("a new schedule leaves the user's other reads kept, and a change to the account expires the timer", async () => {

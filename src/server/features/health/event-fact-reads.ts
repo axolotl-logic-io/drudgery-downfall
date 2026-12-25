@@ -2,6 +2,7 @@ import { and, eq, getTableColumns, gte, type SQL, sql } from "drizzle-orm";
 import { QueryBuilder } from "drizzle-orm/pg-core";
 import type { RecordedEvent } from "@/domain/features/health/health.ts";
 import type { GrimoireId, UserId } from "@/domain/shared/ids.ts";
+import { writingEssay } from "@/server/features/essays/word-gains.ts";
 import {
   type AccountFacts,
   recordedKind,
@@ -91,7 +92,7 @@ function eventFactsOf(
     own.push({
       id,
       event,
-      source,
+      essay: event === "writing" ? writingEssay(source) : undefined,
       taskKey: `${scope ?? "null"} ${source}`,
       cadence: cadence ?? undefined,
       gainedAt,

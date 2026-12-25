@@ -7,7 +7,6 @@ import {
   SNOOZED_TASKS,
 } from "#storybook/shared/inbox.ts";
 import { InboxDemo } from "#storybook/shared/inbox-demo.tsx";
-import { HOME_COPY } from "@/copy/features/home/home.ts";
 import { INBOX_COPY } from "@/copy/features/inbox/inbox.ts";
 import { PASSAGES_COPY } from "@/copy/features/passages/passages.ts";
 
@@ -47,9 +46,7 @@ export const UnsnoozeAll = meta.story({
     await userEvent.click(
       await canvas.findByRole("button", { name: INBOX_COPY.unsnoozeAll }),
     );
-    await expect(
-      canvas.getByText(HOME_COPY.taskCount(INBOX_TASKS.length)),
-    ).toBeVisible();
+    await expect(canvas.getByText("6 tasks")).toBeVisible();
     await expect(
       canvas.getByRole("checkbox", {
         name: PASSAGES_COPY.toggle(WORDS, false),
@@ -67,9 +64,7 @@ export const SnoozeAndReturn = meta.story({
   }: Pick<StoryContext, "canvas" | "userEvent">): Promise<void> => {
     const snoozeWords = { name: INBOX_COPY.snoozeTask(WORDS) };
     await userEvent.click(await canvas.findByRole("button", snoozeWords));
-    await expect(
-      canvas.getByText(HOME_COPY.taskCount(INBOX_TASKS.length - 1)),
-    ).toBeVisible();
+    await expect(canvas.getByText("5 tasks")).toBeVisible();
     await expect(
       canvas.getByRole("button", { name: INBOX_COPY.snoozeTask(WALK) }),
     ).toHaveFocus();
@@ -77,9 +72,7 @@ export const SnoozeAndReturn = meta.story({
       await canvas.findByRole("button", { name: PASSAGES_COPY.undo }),
     );
     await userEvent.click(await canvas.findByRole("button", snoozeWords));
-    await expect(
-      canvas.getByText(HOME_COPY.taskCount(INBOX_TASKS.length - 1)),
-    ).toBeVisible();
+    await expect(canvas.getByText("5 tasks")).toBeVisible();
     await userEvent.click(canvas.getByRole("button", { name: MIDNIGHT }));
     await expect(canvas.getByText(WORDS)).toBeVisible();
   },

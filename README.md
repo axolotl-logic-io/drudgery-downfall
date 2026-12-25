@@ -25,6 +25,14 @@ mise run dev
 
 The site runs at <http://localhost:3000>. To sign in, run `mise run sign-in-link` in a second terminal and open the link it prints.
 
+## Development databases
+
+Each checkout has its own development database. The main checkout uses `pb_dev`. Every other git worktree starts with an empty one.
+
+`mise run setup`, `mise run dev` and `mise run sign-in-link` migrate the checkout's database first. The database can have a migration that the checkout lacks or has changed, for example after you switch branches. In a worktree, the task then erases the database and migrates it afresh. In the main checkout, the task stops and keeps the data. To erase the data yourself, run `mise run db:reset`.
+
+To list the databases of worktrees that no longer exist, run `mise run db:cleanup`. To drop them, run `mise run db:cleanup --drop`.
+
 ## Where code goes
 
 A `features/` folder holds one folder per feature. A feature has the same name everywhere.

@@ -62,6 +62,16 @@ describe("activity replay", () => {
     expect(activity.health).toBe(MAX_HEALTH - GLUTTON.missedRecurring);
   });
 
+  test("does no damage for periods that ended before the task first repeated", () => {
+    const activity = sampleActivity({
+      tasks: [
+        daily("Floss", { recurringSince: new Date("2026-11-27T10:00:00Z") }),
+      ],
+    });
+
+    expect(activity.health).toBe(MAX_HEALTH - GLUTTON.missedRecurring);
+  });
+
   test("leaves out events from before the user's health began", () => {
     const { entries } = sampleReplay({
       events: [checkOffEvent("Floss", "2026-11-25T08:00:00Z")],

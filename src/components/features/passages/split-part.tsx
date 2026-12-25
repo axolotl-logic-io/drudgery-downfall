@@ -8,7 +8,10 @@ import { mergeClasses } from "@/components/base/merge-classes.ts";
 import { PASSAGES_COPY } from "@/copy/features/passages/passages.ts";
 import { formatCount } from "@/copy/shared/count.ts";
 
-import type { Part } from "@/hooks/features/passages/use-split-parts.ts";
+import type {
+  Part,
+  SplitParts,
+} from "@/hooks/features/passages/use-split-parts.ts";
 
 // The line breaks a task can't hold, with Windows' two characters as one.
 const LINE_BREAK = /\r\n|[\r\n\u2028\u2029]/u;
@@ -29,7 +32,7 @@ function SplitPart({
   readonly removable: boolean;
   readonly disabled: boolean;
   readonly onChange: (key: number, text: string) => void;
-  readonly onPaste: (key: number, lines: readonly string[]) => void;
+  readonly onPaste: SplitParts["paste"];
   readonly onRemove: (key: number) => void;
 }): JSX.Element {
   const inputId = useId();
@@ -42,13 +45,19 @@ function SplitPart({
     const lines = event.clipboardData
       .getData("text/plain")
       .split(LINE_BREAK)
-      .map((line) => line.trim())
-      .filter((line) => line !== "");
+      .filter((line) => line.trim() !== "");
     if (lines.length < 2) {
       return;
     }
     event.preventDefault();
-    onPaste(key, lines);
+    const { value, selectionStart, selectionEnd } = event.currentTarget;
+    const [first = "", ...rest] = lines;
+    const before = value.slice(0, selectionStart ?? value.length);
+    onPaste(
+      key,
+      [before + first, ...rest].map((line) => line.trimStart()),
+      value.slice(selectionEnd ?? value.length),
+    );
   }
   function remove(): void {
     onRemove(key);

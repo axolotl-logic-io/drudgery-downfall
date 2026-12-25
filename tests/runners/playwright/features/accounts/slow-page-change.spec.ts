@@ -14,25 +14,25 @@ import { SIGNUP_COPY } from "@/copy/features/accounts/signup.ts";
 import { SITE_COPY } from "@/copy/shared/site.ts";
 import { holdPageResponse } from "./hold-page-response-test-kit.ts";
 
-const SIGNUP_REQUEST = /\/signup(?:\?|$)/u;
+const SIGN_IN_REQUEST = /\/login(?:\?|$)/u;
 
 test.describe("navigation between sign-in and sign-up", () => {
-  test("the sign-in page stays, marked as loading, until the sign-up page arrives", async ({
+  test("the sign-up page stays, marked as loading, until the sign-in page arrives", async ({
     page,
   }) => {
-    const signUp = page.getByRole(...named("link", LOGIN_COPY.signUpLink));
+    const signIn = page.getByRole(...named("link", SIGNUP_COPY.signInLink));
     const band = page.getByRole(...named("region", SITE_COPY.breadcrumbs));
     const status = page.getByRole("banner").getByRole("status");
     const signInIntro = page.getByText(LOGIN_COPY.intro);
     const signUpIntro = page.getByText(SIGNUP_COPY.intro);
     await holdPageResponse(
       page,
-      SIGNUP_REQUEST,
+      SIGN_IN_REQUEST,
       async ({ start: startNavigation, release }) => {
-        await open(page, "/login");
-        await startNavigation(() => click(signUp, { state: "pending" }));
-        await expect(signInIntro).toBeVisible();
-        await expect(signUpIntro).toHaveCount(0);
+        await open(page, "/signup");
+        await startNavigation(() => click(signIn, { state: "pending" }));
+        await expect(signUpIntro).toBeVisible();
+        await expect(signInIntro).toHaveCount(0);
         await expect(band).toHaveAttribute("aria-busy", "true");
         await expect(status).toHaveText(SITE_COPY.loading);
         expect(
@@ -61,19 +61,22 @@ test.describe("navigation between sign-in and sign-up", () => {
         await expect(openPanel).toBeFocused();
 
         release();
-        await expect(signUpIntro).toBeVisible();
-        await expect(signInIntro).toBeHidden();
+        await expect(signInIntro).toBeVisible();
+        await expect(signUpIntro).toBeHidden();
         await expect(band).not.toHaveAttribute("aria-busy");
         await expect(status).toBeEmpty();
       },
     );
+    await expect(
+      page.getByRole(...named("link", LOGIN_COPY.signUpLink)),
+    ).toHaveCount(0);
 
     await revisit(page, "back");
-    await expect(signInIntro).toBeVisible();
+    await expect(signUpIntro).toBeVisible();
     await expect(band).not.toHaveAttribute("aria-busy");
 
     await revisit(page, "forward");
-    await expect(signUpIntro).toBeVisible();
+    await expect(signInIntro).toBeVisible();
     await expect(band).not.toHaveAttribute("aria-busy");
   });
 });

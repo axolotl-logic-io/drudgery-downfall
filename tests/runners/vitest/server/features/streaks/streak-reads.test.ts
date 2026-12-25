@@ -33,10 +33,11 @@ import { saveTimeZone } from "@/server/features/accounts/user-writes.ts";
 describe("a grimoire's streak history", () => {
   test("the history gives each task's check-off dates, and today, in the owner's time zone", async () => {
     const { owner, grimoire, stretch } = await morningTasks();
-    await addedAt(grimoire, STREAKS_ADDED);
+    const yesterday = new Date(NOW.getTime() - MS_PER_DAY);
+    await addedAt(grimoire, STREAKS_ADDED, yesterday);
     const task = { id: stretch.id, number: stretch.taskNumber ?? 0 };
     await checkOffAt(owner, grimoire, task, {
-      at: new Date(NOW.getTime() - MS_PER_DAY),
+      at: yesterday,
       timeZone: "UTC",
     });
     await checkOffAt(owner, grimoire, task, { at: NOW, timeZone: "UTC" });
@@ -56,6 +57,7 @@ describe("a grimoire's streak history", () => {
           cadence: "daily",
           done: true,
           createdAt: STREAKS_ADDED,
+          recurringSince: yesterday,
         },
       ],
     );

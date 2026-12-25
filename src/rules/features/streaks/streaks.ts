@@ -54,10 +54,30 @@ function addPeriods(
   return addDays(date, count);
 }
 
+// The first date of a task's first period: the one it was added in, or first
+// repeated in if that is later. A task saved without the moment it first
+// repeated counts from when it was added.
+function firstPeriod(
+  {
+    createdAt,
+    recurringSince,
+  }: Pick<TrackedTask, "createdAt"> & {
+    readonly recurringSince: Date | null | undefined;
+  },
+  cadence: Cadence,
+  timeZone: string,
+): LocalDate {
+  const first = Math.max(
+    createdAt.getTime(),
+    (recurringSince ?? createdAt).getTime(),
+  );
+  return periodOf(localDate(new Date(first), timeZone), cadence);
+}
+
 // A task's mark in the period that holds a date: after the grimoire's current
 // one, untracked; in the current period, done once checked off and pending
 // until then; before it, done when someone checked it off on a date in it, and
-// otherwise unadded before the period the task was added in and missed from it.
+// otherwise unadded before the task's first period and missed from it.
 function markOn(
   history: TaskHistory,
   done: ReadonlySet<LocalDate>,
@@ -78,9 +98,7 @@ function markOn(
   if (done.has(period)) {
     return "done";
   }
-  if (
-    period < periodOf(localDate(task.createdAt, history.timeZone), task.cadence)
-  ) {
+  if (period < firstPeriod(task, task.cadence, history.timeZone)) {
     return "unadded";
   }
   return "missed";
@@ -215,6 +233,7 @@ function withMark<Task extends TrackedTask>(
 
 export {
   addPeriods,
+  firstPeriod,
   markRows,
   periodOf,
   sharedPeriods,

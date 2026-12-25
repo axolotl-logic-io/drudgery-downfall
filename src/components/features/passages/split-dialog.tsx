@@ -14,6 +14,7 @@ import { SectionLabel } from "@/components/base/section-label.tsx";
 import { Stack } from "@/components/base/stack.tsx";
 import { OriginalText } from "@/components/features/passages/original-text.tsx";
 import { SplitPart } from "@/components/features/passages/split-part.tsx";
+import type { Refuse } from "@/components/features/passages/task-draft.ts";
 import { SPLIT_PARTS } from "@/constants/features/passages/passages.ts";
 import { PASSAGES_COPY } from "@/copy/features/passages/passages.ts";
 import { useOneSave } from "@/hooks/features/passages/use-one-save.ts";
@@ -34,16 +35,18 @@ function SplitDialog({
   readonly onOpenChange: (open: boolean) => void;
   readonly finalFocus: () => boolean | HTMLElement | null | undefined;
   readonly text: string;
-  readonly onSplit: (texts: readonly string[]) => Promise<boolean>;
+  readonly onSplit: (
+    texts: readonly string[],
+    refuse: Refuse,
+  ) => Promise<boolean>;
 }): JSX.Element {
   const { saving, sendOne } = useOneSave();
-  const [failed, setFailed] = useState(false);
-  function clearFailed(): void {
-    setFailed(false);
+  const [problem, setProblem] = useState<string | undefined>();
+  function clearProblem(): void {
+    setProblem(undefined);
   }
-  const { formRef, parts, change, paste, add, remove, check } = useSplitParts({
-    onWrite: clearFailed,
-  });
+  const { formRef, parts, change, paste, notAdded, add, remove, check } =
+    useSplitParts({ onWrite: clearProblem });
   async function submit(event: SubmitEvent<HTMLFormElement>): Promise<void> {
     event.preventDefault();
     if (saving) {
@@ -53,12 +56,15 @@ function SplitDialog({
     if (texts === undefined) {
       return;
     }
-    setFailed(false);
-    const wasSaved = await sendOne(() => onSplit(texts).catch(() => false));
+    clearProblem();
+    const wasSaved = await sendOne(() =>
+      onSplit(texts, setProblem).catch(() => false),
+    );
     if (wasSaved) {
       onOpenChange(false);
+    } else {
+      setProblem((reason) => reason ?? COPY.failed);
     }
-    setFailed(!wasSaved);
   }
   function submitSplit(event: SubmitEvent<HTMLFormElement>): void {
     reportAsyncEventFailure(submit(event));
@@ -117,7 +123,8 @@ function SplitDialog({
             </Button>
           )}
         </Stack>
-        {failed === true && <Alert>{COPY.failed}</Alert>}
+        {notAdded > 0 && <Alert>{COPY.notAdded(notAdded)}</Alert>}
+        {problem !== undefined && <Alert>{problem}</Alert>}
         <DialogActions>
           <DialogCancel disabled={saving}>{COPY.cancel}</DialogCancel>
           <Button type="submit" busy={saving} icon="split">

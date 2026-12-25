@@ -161,4 +161,63 @@ describe("an essay's notes", () => {
 
     await expect.element(page.getByText(COPY.saved)).toBeVisible();
   });
+
+  test("a note that someone else changed keeps the user's text, shows the newer text and saves anyway", async () => {
+    await render(notesView(["First"]));
+    await noteButton("First", COPY.editNote).click();
+    const field = page.getByRole(...named("textbox", COPY.field));
+    await field.fill("Mine");
+    const request = { ...ADDRESS, id: "First", text: "Mine" };
+    const saveAnyway = page.getByRole(
+      ...named("button", ESSAY_COPY.saveAnyway),
+    );
+
+    const first = holdAction(vi.mocked(saveEssayNoteAction));
+    await page.getByRole(...named("button", COPY.save)).click();
+
+    await expect(first.called).resolves.toStrictEqual([
+      { ...request, opened: "First" },
+    ]);
+
+    first.answer({ kind: "problem", text: COPY.changed, latest: "Theirs" });
+
+    await expect
+      .element(page.getByRole("alert"))
+      .toHaveTextContent(COPY.changed);
+    await expect
+      .element(page.getByText("Theirs", { exact: true }))
+      .toBeVisible();
+    await expect.element(field).toHaveValue("Mine");
+    await expect.element(field).toHaveFocus();
+    await expect
+      .element(field)
+      .toHaveAccessibleDescription(`${COPY.hint} ${COPY.changed}`);
+
+    const second = holdAction(vi.mocked(saveEssayNoteAction));
+    await saveAnyway.click();
+
+    await expect(second.called).resolves.toStrictEqual([
+      { ...request, opened: "Theirs" },
+    ]);
+
+    second.answer({
+      kind: "problem",
+      text: COPY.changed,
+      latest: "Theirs again",
+    });
+
+    await expect.element(page.getByText("Theirs again")).toBeVisible();
+
+    const third = holdAction(vi.mocked(saveEssayNoteAction));
+    await saveAnyway.click();
+
+    await expect(third.called).resolves.toStrictEqual([
+      { ...request, opened: "Theirs again" },
+    ]);
+
+    third.answer({ kind: "saved" });
+
+    await expect.element(page.getByText(COPY.saved)).toBeVisible();
+    await expect.element(field).not.toBeInTheDocument();
+  });
 });

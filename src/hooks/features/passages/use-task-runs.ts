@@ -1,6 +1,7 @@
 "use client";
 
 import { type RefObject, useCallback, useOptimistic } from "react";
+import type { Refuse } from "@/components/features/passages/task-draft.ts";
 import { withCheck } from "@/components/features/passages/with-check.ts";
 import type { Passage } from "@/domain/features/passages/passage.ts";
 import {
@@ -14,7 +15,8 @@ import type { PassageChanges } from "@/hooks/features/passages/use-passage-chang
 interface TaskRuns {
   // The passage's tasks, with a check shown before the server saves it.
   readonly tasks: readonly Task[];
-  readonly run: (change: TaskChange) => Promise<boolean>;
+  // Runs a change. A form that shows its own refusal takes it with refuse.
+  readonly run: (change: TaskChange, refuse?: Refuse) => Promise<boolean>;
   // Moves a task just before the task before, or to the passage's end.
   readonly place: (id: string, before: string | undefined) => Promise<boolean>;
   // Moves a task dragged here to another pinned passage, just before the
@@ -47,10 +49,10 @@ function useTaskRuns({
   const [tasks, showCheck] = useOptimistic(contents, withCheck<Task>);
   const keepFocus = useKeptFocus(() => fallback.current ?? sectionRef.current);
   const run = useCallback(
-    (change: TaskChange): Promise<boolean> => {
+    (change: TaskChange, refuse?: Refuse): Promise<boolean> => {
       keepFocus(change);
       if (!isCard || change.kind !== "check") {
-        return runOn(passage.id, change);
+        return runOn(passage.id, change, { formProblem: refuse });
       }
       return runOn(passage.id, change, {
         show: (): void => {
@@ -84,4 +86,5 @@ function useTaskRuns({
   return { tasks, run, place, transfer };
 }
 
+export type { TaskRuns };
 export { useTaskRuns };

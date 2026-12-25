@@ -30,3 +30,28 @@ describe("the references in view", () => {
     expect(referencesInView(marked, "", true).inView).toStrictEqual([alice]);
   });
 });
+
+describe("the order of references while a move saves", () => {
+  const emma = reference("Austen, Jane", "Emma");
+  const alice = reference("Carroll, Lewis", "Alice");
+  const ulysses = reference("Joyce, James", "Ulysses");
+  const all = [emma, alice, ulysses];
+
+  test.for([
+    {
+      place: "before another reference",
+      before: emma.id,
+      order: [ulysses, emma, alice],
+    },
+    { place: "last", before: undefined, order: [emma, alice, ulysses] },
+    {
+      place: "before a reference that is gone",
+      before: reference("Woolf, Virginia", "Orlando").id,
+      order: all,
+    },
+  ])("moves a reference $place", ({ before, order }) => {
+    expect(
+      withReferenceChange(all, { kind: "move", id: ulysses.id, before }),
+    ).toStrictEqual(order);
+  });
+});
