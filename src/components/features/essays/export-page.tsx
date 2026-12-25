@@ -1,14 +1,7 @@
 "use client";
 
 import { Tabs } from "@base-ui/react/tabs";
-import {
-  type ChangeEvent,
-  type JSX,
-  useId,
-  useMemo,
-  useRef,
-  useState,
-} from "react";
+import { type ChangeEvent, type JSX, useId, useRef, useState } from "react";
 import { reportAsyncEventFailure } from "@/components/base/async-event.ts";
 import { Button } from "@/components/base/button.tsx";
 import { Notice } from "@/components/base/form-message.tsx";
@@ -105,10 +98,7 @@ function ExportPage({ essay }: { readonly essay: EssayExport }): JSX.Element {
   const show = useNotification();
   const requestRef = useRef(0);
   const previewRef = useRef<HTMLDivElement>(null);
-  const blocks = useMemo(
-    () => exportBlocks(essay, headings),
-    [essay, headings],
-  );
+  const blocks = exportBlocks(essay, headings);
   const isCopy = format === "plain" || format === "rich";
   const extension: "md" | "docx" = format === "word" ? "docx" : "md";
   const filename = exportFilename(essay.title, extension);

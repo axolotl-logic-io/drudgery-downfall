@@ -6,7 +6,6 @@ import {
   type Ref,
   useCallback,
   useEffect,
-  useMemo,
   useRef,
   useState,
 } from "react";
@@ -102,14 +101,12 @@ function ZoteroReferences({
   const targetRef = useRef<HTMLButtonElement>(null);
   // The last request that moved focus. Each one moves it only once.
   const movedFocusRef = useRef<typeof requestedFocus>(undefined);
-  const view = useMemo(() => {
-    const { searched, inView } = referencesInView(
-      references,
-      search,
-      hideChecked,
-    );
-    return { searched, inView, ...splitReferences(inView) };
-  }, [hideChecked, references, search]);
+  const { searched, inView } = referencesInView(
+    references,
+    search,
+    hideChecked,
+  );
+  const { open, buried } = splitReferences(inView);
   const save = useCallback(
     (change: ReferenceChange): Promise<boolean> =>
       request(
@@ -124,7 +121,6 @@ function ZoteroReferences({
     if (change.kind === "bury") {
       let targetId = change.id;
       if (change.buried) {
-        const { open } = view;
         const index = open.findIndex(({ id }) => id === change.id);
         targetId = (open[index + 1] ?? open[index - 1])?.id ?? change.id;
       }
@@ -137,7 +133,6 @@ function ZoteroReferences({
       save({ kind: "move", id, before }),
     [save],
   );
-  const { searched, inView, open, buried } = view;
   let noMatch: ReactNode;
   if (searched.length === 0 && search.trim() !== "") {
     noMatch = <PassageEmpty>{COPY.noMatch(search.trim())}</PassageEmpty>;

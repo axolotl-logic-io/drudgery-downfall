@@ -1,7 +1,6 @@
-import { unstable_rethrow, useRouter } from "next/navigation";
+import { useRouter } from "next/navigation";
 import {
   type TransitionStartFunction,
-  useCallback,
   useRef,
   useState,
   useTransition,
@@ -27,12 +26,15 @@ import {
 } from "@/hooks/features/essays/use-paragraph-citations.ts";
 import { useParagraphViewport } from "@/hooks/features/essays/use-paragraph-viewport.ts";
 import { noteSavedWords } from "@/hooks/features/essays/use-saved-words.ts";
+import { attempt } from "@/hooks/shared/attempt.ts";
 import { useFocusReturn } from "@/hooks/shared/use-focus-return.ts";
-import { useIsHydrated } from "@/hooks/shared/use-hydrated.ts";
 import type { useNotification } from "@/hooks/shared/use-notification.ts";
 import { essayPath, paragraphPath } from "@/util/features/essays/essay-path.ts";
 
-type Destination = LeaveTarget | { readonly kind: "previous" | "next" };
+// Where to go from the paragraph. id is the paragraph before or after it when
+// the page last loaded.
+type Destination =
+  LeaveTarget | { readonly kind: "previous" | "next"; readonly id: NodeId };
 
 interface SaveIntent {
   readonly join?: boolean;
@@ -59,23 +61,20 @@ function paragraphGone(target: ParagraphTarget): string {
 }
 
 interface ParagraphDraft {
-  readonly back: ReturnType<typeof essayPath>;
   readonly draft: string;
-  readonly dirty: boolean;
-  readonly saved: ParagraphEditorView["current"];
+  readonly canSave: boolean;
   readonly busy: boolean;
   readonly startSave: TransitionStartFunction;
   readonly conflict: ParagraphConflict | undefined;
   readonly problem: string | undefined;
-  readonly hydrated: boolean;
   readonly edit: (text: string) => void;
-  readonly open: (id: NodeId) => void;
-  readonly save: (request?: SaveIntent, version?: number) => void;
+  readonly goTo: (destination: Destination) => void;
+  readonly save: (request?: SaveIntent) => void;
   readonly overwrite: () => void;
   readonly acceptSaved: () => void;
   readonly leaving: LeaveTarget | undefined;
-  readonly dismissLeave: () => void;
-  readonly restoreLeaveFocus: () => boolean;
+  readonly stay: () => void;
+  readonly restoreLeaveFocus: () => undefined;
   readonly saveAndLeave: () => void;
   readonly discardAndLeave: () => void;
   readonly citationEditor: ParagraphCitations;
@@ -110,13 +109,10 @@ function useParagraphDraft(
   const [conflict, setConflict] = useState<ParagraphConflict | undefined>(
     undefined,
   );
-  const [leaving, setLeaving] = useState<LeaveTarget | undefined>(undefined);
   const [problem, setProblem] = useState<string>();
   const [busy, startSave] = useTransition();
   const returnFocusTo = useFocusReturn(!busy);
-  const clickedRef = useRef<HTMLElement | null>(null);
   const intentRef = useRef<SaveIntent>({});
-  const hydrated = useIsHydrated();
   const citationEditor = useParagraphCitations({
     draft,
     onText: setDraft,
@@ -143,35 +139,27 @@ function useParagraphDraft(
   }
   useParagraphViewport();
 
-  const askToLeave = useCallback((destination: LeaveTarget): void => {
-    const active = document.activeElement;
-    if (active instanceof HTMLElement) {
-      clickedRef.current = active;
+  const {
+    leaving,
+    stay,
+    restoreFocus: restoreLeaveFocus,
+    traverse,
+  } = useDraftNavigation(hasUnsavedChanges, fieldRef);
+
+  function go(destination: Destination): void {
+    if (destination.kind === "history") {
+      traverse(destination.delta);
+      return;
     }
-    setLeaving(destination);
-  }, []);
-  const traverse = useDraftNavigation(hasUnsavedChanges, askToLeave);
-
-  const go = useCallback(
-    (destination: LeaveTarget): void => {
-      if (destination.kind === "history") {
-        traverse(destination.delta);
-      } else {
-        // The text stays read-only until the next page shows.
-        startSave(() => {
-          router.push(destination.href);
-        });
-      }
-    },
-    [router, traverse],
-  );
-
-  const open = useCallback(
-    (id: NodeId): void => {
-      go({ kind: "route", href: paragraphPath(address, { id }) });
-    },
-    [address, go],
-  );
+    const href =
+      destination.kind === "route"
+        ? destination.href
+        : paragraphPath(address, { id: destination.id });
+    // The text stays read-only until the next page shows.
+    startSave(() => {
+      router.push(href);
+    });
+  }
 
   function refuse(text: string): void {
     setProblem(text);
@@ -183,7 +171,7 @@ function useParagraphDraft(
       return;
     }
     intentRef.current = request;
-    setLeaving(undefined);
+    stay();
     setProblem(undefined);
     show(undefined);
     startSave(async () => {
@@ -201,11 +189,10 @@ function useParagraphDraft(
         refuse(paragraphGone(target));
         return;
       }
-      let result: Awaited<ReturnType<typeof saveParagraphAction>>;
-      try {
-        result = await saveParagraphAction({ ...address, change });
-      } catch (error) {
-        unstable_rethrow(error);
+      const result = await attempt(() =>
+        saveParagraphAction({ ...address, change }),
+      );
+      if (result === "failed") {
         refuse(COPY.paragraphFailed);
         return;
       }
@@ -231,16 +218,12 @@ function useParagraphDraft(
       noteSavedWords();
       const { destination } = request;
       if (destination?.kind === "previous" || destination?.kind === "next") {
-        const id =
-          destination.kind === "previous" ? result.previous : result.next;
+        const id = result[destination.kind];
         if (id !== undefined) {
-          open(id);
+          go({ kind: destination.kind, id });
           return;
         }
-      } else if (
-        destination?.kind === "route" ||
-        destination?.kind === "history"
-      ) {
+      } else if (destination !== undefined) {
         go(destination);
         return;
       }
@@ -252,6 +235,16 @@ function useParagraphDraft(
         router.replace(paragraphPath(address, { id: result.current.id }));
       }
     });
+  }
+
+  // Unsaved text and a conflict go through a save first, which goes on once
+  // the text is safe.
+  function goTo(destination: Destination): void {
+    if (hasUnsavedChanges || conflict !== undefined) {
+      save({ destination });
+    } else {
+      go(destination);
+    }
   }
 
   function acceptSaved(): void {
@@ -276,41 +269,32 @@ function useParagraphDraft(
       save(intentRef.current, conflict.version);
     }
   }
-  function dismissLeave(): void {
-    setLeaving(undefined);
-  }
-  const restoreLeaveFocus = useCallback((): boolean => {
-    (clickedRef.current ?? fieldRef.current)?.focus();
-    return false;
-  }, [fieldRef]);
   function saveAndLeave(): void {
     save({ destination: leaving });
   }
   function discardAndLeave(): void {
     if (leaving !== undefined) {
-      setLeaving(undefined);
+      stay();
       takeSaved(conflict?.latest ?? saved);
       go(leaving);
     }
   }
 
   return {
-    back,
     draft,
-    dirty: hasUnsavedChanges,
-    saved,
+    canSave:
+      (hasUnsavedChanges || saved === undefined) && conflict === undefined,
     busy,
     startSave,
     conflict,
     problem,
-    hydrated,
     edit: setDraft,
-    open,
+    goTo,
     save,
     overwrite,
     acceptSaved,
     leaving,
-    dismissLeave,
+    stay,
     restoreLeaveFocus,
     saveAndLeave,
     discardAndLeave,
@@ -318,5 +302,5 @@ function useParagraphDraft(
   };
 }
 
-export type { ParagraphDraft };
+export type { Destination, ParagraphDraft };
 export { paragraphGone, useParagraphDraft };

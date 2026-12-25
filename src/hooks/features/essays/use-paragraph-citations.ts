@@ -1,4 +1,4 @@
-import { type RefObject, useCallback, useRef, useState } from "react";
+import { type RefObject, useRef, useState } from "react";
 import {
   focusParagraph,
   paragraphCaret,
@@ -35,7 +35,7 @@ interface ParagraphCitations {
   readonly citationSheet: CitationSheetMode | undefined;
   readonly activeCitation: Citation | undefined;
   readonly closeCitation: () => void;
-  readonly restoreCitationFocus: () => boolean;
+  readonly restoreCitationFocus: () => undefined;
   readonly selectReference: (reference: CitationReference) => void;
   readonly editCitation: (ownText: string | null) => void;
   readonly removeCitation: () => void;
@@ -95,7 +95,7 @@ function useParagraphCitations({
   function closeCitation(): void {
     setCitationSheet(undefined);
   }
-  const restoreCitationFocus = useCallback((): boolean => {
+  function restoreCitationFocus(): undefined {
     const field = fieldRef.current;
     const offset = focusAtRef.current;
     focusAtRef.current = null;
@@ -104,8 +104,7 @@ function useParagraphCitations({
     } else {
       citationReturnRef.current?.focus();
     }
-    return false;
-  }, []);
+  }
   function selectReference(reference: CitationReference): void {
     if (reference.defaultText === null || citationSheet?.kind !== "picker") {
       return;

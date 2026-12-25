@@ -1,6 +1,6 @@
 "use client";
 
-import { type JSX, useCallback, useRef, useState } from "react";
+import { type JSX, useRef, useState } from "react";
 import { saveEssayNoteAction } from "@/actions/features/essays/essay-actions.ts";
 import { reportAsyncEventFailure } from "@/components/base/async-event.ts";
 import { Button } from "@/components/base/button.tsx";
@@ -96,12 +96,9 @@ function EssayNotes({
     undefined,
   );
   const show = useNotification();
-  const report = useCallback(
-    (problem: string | undefined): void => {
-      show(problem, { error: true });
-    },
-    [show],
-  );
+  function report(problem: string | undefined): void {
+    show(problem, { error: true });
+  }
   const { busy: removing, request } = useRequest(COPY.removeFailed, report);
   const { request: requestUndo } = useRequest(COPY.restoreFailed, report);
   const rootRef = useRef<HTMLDivElement>(null);

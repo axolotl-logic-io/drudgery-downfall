@@ -1,4 +1,3 @@
-import type { JSX } from "react";
 import { fn } from "storybook/test";
 import preview from "#.storybook/preview.tsx";
 import {
@@ -6,30 +5,11 @@ import {
   INTRO_PARAGRAPH,
   NEXT_PARAGRAPH,
 } from "#storybook/shared/essays.ts";
-import { StoryState } from "#storybook/shared/story-state.tsx";
+import { playOpen } from "#storybook/shared/play-open.ts";
 import {
   ContextParagraph,
   ContextSheet,
 } from "@/components/features/essays/paragraph-context.tsx";
-import type { ContextMode } from "@/hooks/features/essays/use-paragraph-context.ts";
-
-const START_MODE: ContextMode = "both";
-const openChange = fn();
-
-function contextSheet(
-  mode: ContextMode,
-  select: (next: ContextMode) => void,
-): JSX.Element {
-  return (
-    <ContextSheet
-      busy={false}
-      open={true}
-      onOpenChange={openChange}
-      mode={mode}
-      onChoose={select}
-    />
-  );
-}
 
 const meta = preview.meta({
   component: ContextParagraph,
@@ -54,5 +34,6 @@ export const WithCitation = meta.story({
 export const Busy = meta.story({ args: { busy: true } });
 
 export const Sheet = meta.story({
-  render: () => <StoryState initial={START_MODE} view={contextSheet} />,
+  render: () => <ContextSheet busy={false} />,
+  play: playOpen("dialog"),
 });

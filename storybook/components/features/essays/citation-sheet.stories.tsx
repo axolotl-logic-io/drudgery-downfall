@@ -1,4 +1,4 @@
-import type { JSX } from "react";
+import { createRef, type JSX } from "react";
 import { fn } from "storybook/test";
 import preview from "#.storybook/preview.tsx";
 import { shouldReturnFocus } from "#storybook/shared/callbacks.ts";
@@ -8,6 +8,7 @@ import {
   CitationPicker,
   CitationSheet,
 } from "@/components/features/essays/citation-sheet.tsx";
+import { ESSAY_COPY as COPY } from "@/copy/features/essays/essay.ts";
 import type {
   Citation,
   CitationCollection,
@@ -97,13 +98,16 @@ const COLLECTIONS: readonly CitationCollection[] = [
 
 // The details close their sheet, so they only show inside one.
 function detailsSheet(citation: Citation): JSX.Element {
+  const fieldRef = createRef<HTMLInputElement>();
   return (
     <CitationSheet
-      picker={false}
+      title={COPY.citation}
+      fieldRef={fieldRef}
       onClose={close}
       finalFocus={shouldReturnFocus}
     >
       <CitationDetails
+        fieldRef={fieldRef}
         citation={citation}
         onSave={done}
         onRemove={remove}

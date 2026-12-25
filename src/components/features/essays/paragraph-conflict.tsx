@@ -37,7 +37,7 @@ function ParagraphConflictPanel({
         {COPY.savedText}
       </Heading>
       <p className="text-sm text-muted">
-        {COPY.savedBy(conflict.savedBy ?? COPY.unknownWriter)}
+        {`${COPY.savedBy(conflict.savedBy ?? COPY.unknownWriter)} · `}
         <LocalTime dateTime={conflict.savedAt} detail="minute" />
       </p>
       <p className="font-heading text-lg whitespace-pre-wrap">

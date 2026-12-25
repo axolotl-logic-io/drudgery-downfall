@@ -4,8 +4,8 @@ import {
   type ChangeEvent,
   type JSX,
   type ReactNode,
+  type RefObject,
   type SubmitEvent,
-  useCallback,
   useLayoutEffect,
   useRef,
   useState,
@@ -102,6 +102,8 @@ function CitationPicker({
   const [search, setSearch] = useState("");
   const [showBuried, setShowBuried] = useState(false);
   const searchRef = useRef<HTMLInputElement>(null);
+  // "Find a replacement" puts the picker in a sheet that is already open, where
+  // the sheet's own first focus is over.
   useLayoutEffect(() => {
     searchRef.current?.focus();
   }, []);
@@ -164,11 +166,13 @@ function CitationPicker({
 }
 
 function CitationDetails({
+  fieldRef,
   citation,
   onSave,
   onRemove,
   onReplace,
 }: {
+  readonly fieldRef: RefObject<HTMLInputElement | null>;
   readonly citation: Citation;
   readonly onSave: (ownText: string | null) => void;
   readonly onRemove: () => void;
@@ -207,6 +211,7 @@ function CitationDetails({
         <p className="bg-field/70 text-muted">{COPY.noLongerInZotero}</p>
       )}
       <TextField
+        ref={fieldRef}
         label={COPY.citationText}
         hint={COPY.defaultCitationText(citation.defaultText)}
         value={text}
@@ -240,28 +245,24 @@ function CitationDetails({
   );
 }
 
+// fieldRef is the field that takes the focus when the sheet opens, unless its
+// content has taken it.
 function CitationSheet({
   children,
-  picker,
+  title,
+  fieldRef,
   onClose,
   finalFocus,
 }: {
   readonly children: ReactNode;
-  readonly picker: boolean;
+  readonly title: string;
+  readonly fieldRef: RefObject<HTMLInputElement | null>;
   readonly onClose: () => void;
-  readonly finalFocus: () => boolean;
+  readonly finalFocus: () => boolean | undefined;
 }): JSX.Element {
-  const title: string = picker ? COPY.citationPicker : COPY.citation;
-  const focusInput = useCallback((popup: HTMLDivElement): boolean => {
-    if (popup instanceof HTMLElement) {
-      const input = popup.querySelector("input");
-      if (input !== null) {
-        input.focus();
-        return false;
-      }
-    }
-    return true;
-  }, []);
+  function firstField(): HTMLInputElement | null {
+    return fieldRef.current;
+  }
   function onOpenChange(shouldOpen: boolean): void {
     if (!shouldOpen) {
       onClose();
@@ -275,7 +276,7 @@ function CitationSheet({
       open={true}
       onOpenChange={onOpenChange}
       finalFocus={finalFocus}
-      initialFocus={focusInput}
+      initialFocus={firstField}
     >
       {children}
     </FormDialog>

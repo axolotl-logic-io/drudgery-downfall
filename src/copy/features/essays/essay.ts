@@ -163,7 +163,7 @@ const ESSAY_COPY = Object.freeze({
   keepWriting: "Keep writing",
   conflict: "This paragraph changed while you were writing.",
   savedText: "Newer saved text",
-  savedBy: (writer: string): string => `Saved by ${writer} · `,
+  savedBy: (writer: string): string => `Saved by ${writer}`,
   unknownWriter: "Unknown writer",
   paragraphRemoved: "This paragraph was removed.",
   saveAnyway: "Save anyway",

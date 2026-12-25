@@ -44,7 +44,7 @@ function EssayPage({
     open,
     closeDialog,
     restoreDialogFocus,
-    restoreFocus,
+    listRef,
   } = useOutlineEdit(
     address,
     `essay-folds:${viewer}:${address.essayId}`,
@@ -98,14 +98,10 @@ function EssayPage({
         />
         {nodes.length === 0 && <PassageEmpty>{COPY.empty}</PassageEmpty>}
         <ReorderableList
+          ref={listRef}
           label={COPY.outline}
           className="min-w-0"
-          tree={{
-            place,
-            step,
-            busy,
-            restoreFocus,
-          }}
+          tree={{ place, step, busy }}
         >
           {rows.map((row) => (
             <EssayNode

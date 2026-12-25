@@ -6,28 +6,37 @@ import { EssayDock } from "@/components/features/essays/essay-dock.tsx";
 import { ContextSheet } from "@/components/features/essays/paragraph-context.tsx";
 import { ESSAY_COPY as COPY } from "@/copy/features/essays/essay.ts";
 import type { ParagraphCitations } from "@/hooks/features/essays/use-paragraph-citations.ts";
-import type { ParagraphContext } from "@/hooks/features/essays/use-paragraph-context.ts";
+import {
+  contextParagraphs,
+  type ParagraphPlace,
+} from "@/hooks/features/essays/use-paragraph-context.ts";
+import type { Destination } from "@/hooks/features/essays/use-paragraph-draft.ts";
 
 function ParagraphDock({
+  view,
   busy,
-  context: {
-    previous,
-    next,
-    contextMode,
-    contextOpen,
-    setContextOpen,
-    selectContext,
-  },
-  onMovePrevious,
-  onMoveNext,
+  onMove,
   onOpenPicker,
 }: {
+  readonly view: ParagraphPlace;
   readonly busy: boolean;
-  readonly context: ParagraphContext;
-  readonly onMovePrevious: () => void;
-  readonly onMoveNext: () => void;
+  readonly onMove: (destination: Destination) => void;
   readonly onOpenPicker: ParagraphCitations["openPicker"];
 }): JSX.Element {
+  const {
+    before: [previous],
+    after: [next],
+  } = contextParagraphs("both", view);
+  function movePrevious(): void {
+    if (previous !== undefined) {
+      onMove({ kind: "previous", id: previous.id });
+    }
+  }
+  function moveNext(): void {
+    if (next !== undefined) {
+      onMove({ kind: "next", id: next.id });
+    }
+  }
   return (
     <EssayDock label={COPY.paragraphDock} placement="fixed">
       <Button
@@ -35,18 +44,12 @@ function ParagraphDock({
         docked={true}
         variant="secondary"
         disabled={busy || previous === undefined}
-        onClick={onMovePrevious}
+        onClick={movePrevious}
         icon="chevron-left"
       >
         {COPY.previous}
       </Button>
-      <ContextSheet
-        busy={busy}
-        mode={contextMode}
-        open={contextOpen}
-        onOpenChange={setContextOpen}
-        onChoose={selectContext}
-      />
+      <ContextSheet busy={busy} />
       <Button
         size="sm"
         docked={true}
@@ -61,7 +64,7 @@ function ParagraphDock({
         docked={true}
         variant="secondary"
         disabled={busy || next === undefined}
-        onClick={onMoveNext}
+        onClick={moveNext}
         icon="chevron-right"
       >
         {COPY.next}

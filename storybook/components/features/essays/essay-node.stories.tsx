@@ -17,7 +17,6 @@ const OUTLINE_TREE = {
   place: fn(),
   step: fn(),
   busy: false,
-  restoreFocus: (): undefined => undefined,
 };
 
 const meta = preview.meta({

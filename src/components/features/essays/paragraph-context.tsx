@@ -1,6 +1,6 @@
 "use client";
 
-import type { JSX } from "react";
+import { type JSX, type ReactNode, useState } from "react";
 import { Button } from "@/components/base/button.tsx";
 import { FormDialog } from "@/components/base/form-dialog.tsx";
 import { Icon } from "@/components/base/icon.tsx";
@@ -9,6 +9,10 @@ import type { ParagraphView } from "@/domain/features/essays/paragraph.ts";
 import {
   CONTEXT_MODE,
   type ContextMode,
+  chooseContextMode,
+  contextParagraphs,
+  type ParagraphPlace,
+  useContextMode,
 } from "@/hooks/features/essays/use-paragraph-context.ts";
 import { paragraphText } from "@/util/features/essays/paragraph.ts";
 
@@ -37,19 +41,14 @@ function ContextChoice({
   );
 }
 
-function ContextSheet({
-  busy,
-  open,
-  onOpenChange,
-  mode,
-  onChoose,
-}: {
-  readonly busy: boolean;
-  readonly open: boolean;
-  readonly onOpenChange: (open: boolean) => void;
-  readonly mode: ContextMode;
-  readonly onChoose: (mode: ContextMode) => void;
-}): JSX.Element {
+// Chooses which paragraphs show around the one being edited.
+function ContextSheet({ busy }: { readonly busy: boolean }): JSX.Element {
+  const [open, setOpen] = useState(false);
+  const mode = useContextMode();
+  function choose(choice: ContextMode): void {
+    chooseContextMode(choice);
+    setOpen(false);
+  }
   return (
     <FormDialog
       sheet={true}
@@ -67,7 +66,7 @@ function ContextSheet({
         </Button>
       }
       open={open}
-      onOpenChange={onOpenChange}
+      onOpenChange={setOpen}
     >
       <div className="grid gap-1.5">
         {CONTEXT_MODE.options.map((choice) => (
@@ -75,7 +74,7 @@ function ContextSheet({
             key={choice}
             choice={choice}
             selected={mode === choice}
-            onChoose={onChoose}
+            onChoose={choose}
           />
         ))}
       </div>
@@ -115,4 +114,45 @@ function ContextParagraph({
   );
 }
 
-export { ContextParagraph, ContextSheet };
+// The paragraphs that the user chose to see, around the one being edited.
+function SurroundingParagraphs({
+  view,
+  busy,
+  onOpen,
+  children,
+}: {
+  readonly view: ParagraphPlace;
+  readonly busy: boolean;
+  readonly onOpen: (paragraph: ParagraphView) => void;
+  readonly children: ReactNode;
+}): JSX.Element {
+  const { before, after, beforeLabel, afterLabel } = contextParagraphs(
+    useContextMode(),
+    view,
+  );
+  return (
+    <>
+      {before.map((paragraph) => (
+        <ContextParagraph
+          key={paragraph.id}
+          paragraph={paragraph}
+          position={beforeLabel}
+          busy={busy}
+          onOpen={onOpen}
+        />
+      ))}
+      {children}
+      {after.map((paragraph) => (
+        <ContextParagraph
+          key={paragraph.id}
+          paragraph={paragraph}
+          position={afterLabel}
+          busy={busy}
+          onOpen={onOpen}
+        />
+      ))}
+    </>
+  );
+}
+
+export { ContextParagraph, ContextSheet, SurroundingParagraphs };

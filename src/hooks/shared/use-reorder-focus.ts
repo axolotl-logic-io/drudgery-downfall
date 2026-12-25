@@ -6,7 +6,8 @@ import {
   useReorderGroup,
 } from "@/hooks/shared/use-reorder-group.ts";
 
-function handleOf(
+// The handle that reorders a row, unless it is disabled or not in the list.
+function reorderHandle(
   list: HTMLUListElement | null,
   item: string,
 ): HTMLButtonElement | undefined {
@@ -21,12 +22,10 @@ function handleOf(
 
 // Joins the list to the ReorderGroup around it as zone, if it has one, and
 // gives a moved row's handle focus once the row is in its new place. The
-// caller puts the id of a row moved within the list in the ref returned;
-// restoreFocus answers with one the caller tracks itself.
+// caller puts the id of a row moved within the list in the ref returned.
 function useReorderFocus(
   listRef: RefObject<HTMLUListElement | null>,
   zone: ReorderZone | undefined,
-  restoreFocus: (() => string | undefined) | undefined,
 ): RefObject<string | undefined> {
   const focusRef = useRef<string | undefined>(undefined);
   const group = useReorderGroup();
@@ -43,9 +42,9 @@ function useReorderFocus(
     });
   }, [join, zoneKey, zoneArea, listRef]);
   useLayoutEffect(() => {
-    const id = restoreFocus?.() ?? focusRef.current;
+    const id = focusRef.current;
     if (id !== undefined) {
-      const handle = handleOf(listRef.current, id);
+      const handle = reorderHandle(listRef.current, id);
       handle?.focus();
       if (handle !== undefined) {
         focusRef.current = undefined;
@@ -61,7 +60,7 @@ function useReorderFocus(
     if (arrival === undefined) {
       return;
     }
-    const handle = handleOf(listRef.current, arrival);
+    const handle = reorderHandle(listRef.current, arrival);
     if (handle !== undefined) {
       if (document.activeElement === document.body) {
         handle.focus();
@@ -72,4 +71,4 @@ function useReorderFocus(
   return focusRef;
 }
 
-export { useReorderFocus };
+export { reorderHandle, useReorderFocus };
