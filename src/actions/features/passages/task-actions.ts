@@ -5,7 +5,6 @@ import { refuseAppError } from "@/actions/shared/refuse-app-error.ts";
 import { PASSAGES_COPY } from "@/copy/features/passages/passages.ts";
 import {
   PASSAGE_CHANGE_REQUEST,
-  type PassageHistoryRequest,
   type SavedPassageChange,
 } from "@/domain/features/passages/task.ts";
 import type { ActionResult } from "@/domain/shared/action-result.ts";
@@ -38,16 +37,14 @@ async function changeTaskAction(
           text: PASSAGES_COPY.changeProblems[written.kind],
         };
       }
-      if (change.kind === "move" || change.kind === "place") {
+      if (
+        change.kind === "move" ||
+        change.kind === "place" ||
+        change.kind === "undo"
+      ) {
         return { kind: "saved" };
       }
-      const kind: PassageHistoryRequest["change"]["kind"] =
-        change.kind === "undo" ? "redo" : "undo";
-      return savedPassageChange(
-        { grimoireId, passageId },
-        written.version,
-        kind,
-      );
+      return savedPassageChange({ grimoireId, passageId }, written.version);
     },
     (text) => ({ kind: "problem", text }),
   );

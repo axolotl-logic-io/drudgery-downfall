@@ -200,48 +200,49 @@ async function sectionContent(
   zoteroOutcome: unknown,
 ): Promise<JSX.Element | undefined> {
   const { id: grimoireId } = grimoire;
-  if (section.kind === "overview") {
-    return await overviewOf(user, grimoire, section, {
-      isSettingUp: destination.settingUpZotero,
-      outcome: zoteroOutcome,
-    });
+  switch (section.kind) {
+    case "overview":
+      return await overviewOf(user, grimoire, section, {
+        isSettingUp: destination.settingUpZotero,
+        outcome: zoteroOutcome,
+      });
+    case "members":
+      return (
+        <GrimoireMembers
+          viewer={user}
+          people={section.people}
+          grimoire={grimoire}
+        />
+      );
+    case "essay":
+      return essayPage(user, grimoireId, section, destination);
+    case "zotero":
+      return (
+        <ZoteroPassagePage
+          key={section.passage.id}
+          grimoireId={grimoireId}
+          zotero={section.zotero}
+          owner={grimoire.sharing.kind !== "joined"}
+        />
+      );
+    case "list":
+      return (
+        <EditablePassage
+          key={section.passage.id}
+          view="page"
+          grimoireId={grimoireId}
+          passage={section.passage}
+          contents={section.contents}
+          moveGrimoires={section.moveGrimoires}
+          tallies={section.tallies}
+        />
+      );
+    // readDestination opens Overview instead.
+    case "missing":
+      return undefined;
+    default:
+      return section satisfies never;
   }
-  if (section.kind === "members" && section.people !== undefined) {
-    return (
-      <GrimoireMembers
-        viewer={user}
-        people={section.people}
-        grimoire={grimoire}
-      />
-    );
-  }
-  if (section.kind === "essay") {
-    return essayPage(user, grimoireId, section, destination);
-  }
-  if (section.kind === "zotero" && section.zotero !== undefined) {
-    return (
-      <ZoteroPassagePage
-        key={section.passage.id}
-        grimoireId={grimoireId}
-        zotero={section.zotero}
-        owner={grimoire.sharing.kind !== "joined"}
-      />
-    );
-  }
-  if (section.kind === "list") {
-    return (
-      <EditablePassage
-        key={section.passage.id}
-        view="page"
-        grimoireId={grimoireId}
-        passage={section.passage}
-        contents={section.contents}
-        moveGrimoires={section.moveGrimoires}
-        tallies={section.tallies}
-      />
-    );
-  }
-  return undefined;
 }
 
 // What the browser's tab calls the page: the passage it shows, its members, or

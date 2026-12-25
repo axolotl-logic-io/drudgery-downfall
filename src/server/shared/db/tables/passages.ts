@@ -21,7 +21,6 @@ import {
   TASK_LINE_MAX,
 } from "#src/constants/features/passages/passages.ts";
 import { CADENCES } from "#src/constants/features/streaks/streaks.ts";
-import { MINUTES_PER_DAY } from "#src/constants/shared/time.ts";
 import type { PassageId } from "#src/domain/features/passages/passage.ts";
 import type { TaskId } from "#src/domain/features/passages/task.ts";
 import type { GrimoireId } from "#src/domain/shared/ids.ts";
@@ -116,37 +115,4 @@ const tasks = pgTable(
   ],
 );
 
-// The schedules that passages had. Nothing reads or writes them any more. A
-// release migrates before the new build goes live, so drop the table once no
-// live build reads it.
-const passageSchedules = pgTable(
-  "passage_schedules",
-  {
-    id: uuid("id").primaryKey().defaultRandom(),
-    passageId: uuid("passage_id")
-      .$type<PassageId>()
-      .notNull()
-      .references(() => passages.id, { onDelete: "cascade" }),
-    days: integer("days").array().notNull(),
-    startMinute: integer("start_minute").notNull(),
-    endMinute: integer("end_minute").notNull(),
-    color: integer("color").notNull(),
-    createdAt: timestamp("created_at", { withTimezone: true })
-      .notNull()
-      .defaultNow(),
-  },
-  (table) => [
-    index("passage_schedules_passage_id_idx").on(table.passageId),
-    check(
-      "passage_schedules_days_valid",
-      sql`cardinality(${table.days}) > 0 and ${table.days} <@ ARRAY[0,1,2,3,4,5,6]`,
-    ),
-    check(
-      "passage_schedules_minutes_valid",
-      sql`${table.startMinute} >= 0 and ${table.startMinute} < ${table.endMinute} and ${table.endMinute} < ${MINUTES_PER_DAY}`.inlineParams(),
-    ),
-    check("passage_schedules_color_valid", isOneOf(table.color, [0, 1, 2])),
-  ],
-);
-
-export { passageNameKey, passageSchedules, passages, tasks };
+export { passageNameKey, passages, tasks };

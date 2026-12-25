@@ -1,6 +1,6 @@
 // Keeps two test runs from using one test database at once. Every checkout
-// on this machine shares pb_server and pb_system, and a run starts by
-// dropping its database, so a second run would break the first.
+// on this machine shares pb_server and pb_playwright, and a run starts
+// by dropping its database, so a second run would break the first.
 //
 // The lock is a PostgreSQL advisory lock on the shared test server, held by
 // one open connection. PostgreSQL releases it when that connection ends, so a

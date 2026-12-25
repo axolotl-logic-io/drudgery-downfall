@@ -29,6 +29,7 @@
   --color-content-surface: var(--content-surface);
   --color-side-panel-surface: var(--side-panel-surface);
   --color-card-paper: var(--card-paper);
+  --color-muted-surface: color-mix(in oklab, var(--muted) 6%, var(--surface));
   --color-rubric: var(--rubric);
   --color-trail-surface: var(--trail-surface);
   --color-secondary-surface: var(--secondary-surface);

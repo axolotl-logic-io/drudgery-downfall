@@ -4,7 +4,8 @@
 // each test still exercises concurrent submissions explicitly.
 
 import { eq, like } from "drizzle-orm";
-import { afterEach, describe, expect, test, vi } from "vitest";
+import { describe, expect, test } from "vitest";
+import { withOtherSessionSecret } from "#tests/runners/vitest/server/shared/session-secret-test-kit.ts";
 import { statementsOf } from "#tests/runners/vitest/server/shared/statement-test-kit.ts";
 import { MS_PER_MINUTE } from "@/constants/shared/time.ts";
 import {
@@ -14,7 +15,6 @@ import {
 import { getDb } from "@/server/shared/db/client.ts";
 import { rateLimits } from "@/server/shared/db/tables/rate-limits.ts";
 import { verifications } from "@/server/shared/db/tables/sessions.ts";
-import { readSessionSecret } from "@/server/shared/env.ts";
 
 // The sign-in limits, and their windows.
 const PER_ADDRESS_AND_CLIENT = 3;
@@ -73,11 +73,6 @@ function minutesLater(start: Date, minutes: number): Date {
 }
 
 describe("rate limits", () => {
-  afterEach(() => {
-    vi.restoreAllMocks();
-    vi.unstubAllEnvs();
-  });
-
   describe("requests for a sign-in link", () => {
     test("allows three requests for an address from one client, then refuses", async () => {
       const now = new Date();
@@ -289,11 +284,11 @@ describe("rate limits", () => {
 
       expect(naming).toStrictEqual([]);
 
-      vi.stubEnv("SESSION_SECRET", `${readSessionSecret()}-another`);
-
-      await expect(countSignInLinkRequest(address, client, now)).resolves.toBe(
-        "allowed",
-      );
+      await expect(
+        withOtherSessionSecret(() =>
+          countSignInLinkRequest(address, client, now),
+        ),
+      ).resolves.toBe("allowed");
     });
   });
 });

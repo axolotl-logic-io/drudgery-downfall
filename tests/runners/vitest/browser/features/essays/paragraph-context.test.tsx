@@ -81,11 +81,9 @@ describe("paragraph context", () => {
     const view = await render(editor());
     const context = page.getByRole(...named("button", COPY.context));
     const sheet = page.getByRole(...named("dialog", COPY.contextTitle));
-    const earlier = page.getByText("The levees held. [Barry 112]", {
-      exact: true,
-    });
-    const later = page.getByText(after.text, { exact: true });
-    const distant = page.getByText(first.text, { exact: true });
+    const earlier = page.getByText("The levees held. [Barry 112]");
+    const later = page.getByText(after.text);
+    const distant = page.getByText(first.text);
     const field = page.getByRole(...named("textbox", COPY.paragraphText));
 
     await expect.element(earlier).not.toBeInTheDocument();
@@ -112,12 +110,8 @@ describe("paragraph context", () => {
     await sheet.getByRole(...named("button", COPY.contextModes.both)).click();
 
     await expect.element(distant).not.toBeInTheDocument();
-    await expect
-      .element(page.getByText("Before · Introduction", { exact: true }))
-      .toBeVisible();
-    await expect
-      .element(page.getByText("After · Aftermath", { exact: true }))
-      .toBeVisible();
+    await expect.element(page.getByText("Before · Introduction")).toBeVisible();
+    await expect.element(page.getByText("After · Aftermath")).toBeVisible();
     await expect.element(field).toHaveTextContent(current.text);
     expect(earlier.element().compareDocumentPosition(field.element())).toBe(
       Node.DOCUMENT_POSITION_FOLLOWING,

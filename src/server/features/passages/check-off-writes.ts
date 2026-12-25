@@ -8,8 +8,7 @@ import {
   takenBackCheckOff,
 } from "@/server/features/experience/check-off-parts.ts";
 import {
-  asStored,
-  type Inverse,
+  type InverseOf,
   SAVED_ROW,
   type SavedChange,
   saveTaskChange,
@@ -33,7 +32,7 @@ async function checkOff(
   }
   const source = String(task.taskNumber);
   let event = takenBackCheckOff(source);
-  let side: keyof Inverse = "checkOff";
+  let side: keyof InverseOf<"check"> = "checkOff";
   if (isCheckedOff) {
     let cadence: LockedTask["task"]["cadence"] | undefined;
     if (task.recurring) {
@@ -43,7 +42,7 @@ async function checkOff(
     side = "checkOffAfter";
   }
   return await saveTaskChange(tx, user, task, {
-    inverse: { kind: "check", before: asStored(task) },
+    inverse: { kind: "check", before: task },
     parts: sql`
       ${event},
       task as (

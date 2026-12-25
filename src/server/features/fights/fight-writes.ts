@@ -57,7 +57,6 @@ async function startFight(
   }
   const fight = {
     userId: user,
-    startedBy: user,
     monster: monster.id,
     startedAt: now,
   };
@@ -78,8 +77,8 @@ async function startFight(
     .returning({ id: fightRecords.id });
   await tx.execute(sql`
     with closed as ${close}
-    insert into ${fightRecords} (user_id, started_by, monster, started_at)
-    select ${user}, ${user}, ${monster.id}, ${databaseInstant(now)} from closed
+    insert into ${fightRecords} (user_id, monster, started_at)
+    select ${user}, ${monster.id}, ${databaseInstant(now)} from closed
   `);
   return "saved";
 }
@@ -124,9 +123,6 @@ async function changeWithin(
     clock: sql`statement_timestamp()`,
     isLocked: true,
   });
-  if (!replay.found) {
-    return "unavailable";
-  }
   if (change.kind === "start") {
     return startFight(tx, user, replay, change.monster);
   }

@@ -2,7 +2,6 @@
 // and outsiders, finding a reference in a passage, changing it as someone in
 // the grimoire would, syncing, and holding a sync at the fake Zotero
 // (tests/shared/zotero/fake-zotero.ts).
-import { vi } from "vitest";
 import { requireTestCondition } from "#tests/shared/condition-test-kit.ts";
 import {
   addInvitee,
@@ -26,10 +25,11 @@ import type {
 } from "@/domain/features/zotero/zotero-passage.ts";
 import { saveParagraph } from "@/server/features/essays/paragraph-writes.ts";
 import { savePassage } from "@/server/features/passages/passage-writes.ts";
-import { moveZoteroReference } from "@/server/features/zotero/zotero-reference-move-writes.ts";
-import { editZoteroReference } from "@/server/features/zotero/zotero-reference-writes.ts";
+import {
+  editZoteroReference,
+  moveZoteroReference,
+} from "@/server/features/zotero/zotero-reference-writes.ts";
 import { syncZoteroPassage } from "@/server/features/zotero/zotero-sync.ts";
-import { readSessionSecret } from "@/server/shared/env.ts";
 import { citationMarker } from "@/util/features/essays/citation-marker.ts";
 import { plainText } from "@/util/features/zotero/entry-text.ts";
 
@@ -43,18 +43,6 @@ const THREE_BOOKS = [
   { bib: bookBib("Austen, Jane", "Emma"), citation: "(Austen)" },
   { bib: bookBib("Morrison, Toni", "Beloved") },
 ];
-
-// Runs with another SESSION_SECRET, then puts this run's own back. Clearing
-// every stub would lose the fake Zotero's address too.
-async function withOtherSessionSecret<T>(run: () => Promise<T>): Promise<T> {
-  const own = readSessionSecret();
-  vi.stubEnv("SESSION_SECRET", "another-session-secret-for-this-test");
-  try {
-    return await run();
-  } finally {
-    vi.stubEnv("SESSION_SECRET", own);
-  }
-}
 
 // A Zotero grimoire with a member, and people it isn't open to: someone
 // invited, someone removed and a stranger.
@@ -219,5 +207,4 @@ export {
   sync,
   THREE_BOOKS,
   TWO_BOOKS,
-  withOtherSessionSecret,
 };

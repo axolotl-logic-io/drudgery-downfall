@@ -245,7 +245,7 @@ async function readGrimoireIndex(user: UserId): Promise<GrimoireIndex> {
         .toSorted((left, right) => left.position - right.position)
         .map(({ pinned }) => pinned),
       pending,
-      // Every row has it. Only an account that is gone has no row.
+      // Every row has it.
       timeZone: rows[0]?.timeZone ?? DEFAULT_TIME_ZONE,
     };
   });

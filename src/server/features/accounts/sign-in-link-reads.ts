@@ -64,7 +64,7 @@ async function readSignInLink(
   if (!TOKEN_FORMAT.test(token)) {
     return undefined;
   }
-  const identifier = await signInLinkIdentifier(token);
+  const identifier = signInLinkIdentifier(token);
   const [link] = await withAppErrors("readSignInAccount", () =>
     getDb()
       .select(SIGN_IN_LINK_FIELDS)

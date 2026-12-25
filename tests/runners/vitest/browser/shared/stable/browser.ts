@@ -90,14 +90,6 @@ async function setViewport({ width, height }: ViewportSize): Promise<void> {
   await settled();
 }
 
-// Only motion tests inspect animation objects, while the motion is in progress.
-function animationsOf(target: Document | Element = document): Animation[] {
-  if (target instanceof Element) {
-    return target.getAnimations({ subtree: true });
-  }
-  return target.getAnimations();
-}
-
 async function click(target: Locator | Element): Promise<void> {
   if (target instanceof Element) {
     await userEvent.click(target);
@@ -155,7 +147,6 @@ async function gone(target: Locator): Promise<void> {
 
 export type { ViewportSize };
 export {
-  animationsOf,
   boxOf,
   boxOfNow,
   checked,

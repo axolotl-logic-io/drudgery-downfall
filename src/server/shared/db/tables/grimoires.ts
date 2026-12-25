@@ -1,6 +1,3 @@
-// The code and the database both say grimoire, passage and task. Only the
-// stored inverse of a change keeps the older words, as its keys
-// (src/server/features/passages/passage-inverse.ts).
 import { sql } from "drizzle-orm";
 import {
   check,

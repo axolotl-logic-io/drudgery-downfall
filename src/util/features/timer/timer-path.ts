@@ -20,4 +20,4 @@ function isTimerFocus(mode: string | string[] | undefined): boolean {
   return mode === TIMER_ONLY_VALUE;
 }
 
-export { isTimerFocus, timerPath };
+export { isTimerFocus, TIMER_ONLY_VALUE, timerPath };

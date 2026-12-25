@@ -5,8 +5,8 @@
 // /api/zotero/callback with the temporary token.
 
 import { GRIMOIRES_PATH } from "@/constants/shared/routes.ts";
-import type { UserId } from "@/domain/shared/ids.ts";
-import { localPath } from "@/server/features/accounts/local-path.ts";
+import type { PassageId } from "@/domain/features/passages/passage.ts";
+import type { GrimoireId, UserId } from "@/domain/shared/ids.ts";
 import {
   deleteKey,
   finishAuthorization,
@@ -23,31 +23,26 @@ import {
 } from "@/server/features/zotero/zotero-connection-writes.ts";
 import { expireReads } from "@/server/shared/db/read-cache.ts";
 import { readZoteroClientIfSet } from "@/server/shared/env.ts";
+import { grimoirePath } from "@/util/features/grimoires/grimoire-path.ts";
 import { AppError } from "@/util/shared/app-error.ts";
 
 // The path Zotero sends the user back to.
 const CALLBACK_PATH = "/api/zotero/callback";
 
-// A page and its section query, as setup and passage pages give it: a local
-// path, then optionally "?section=" and a section's name or id.
-function returnPathOf(value: string): string {
-  const [path = "", query] = value.split("?", 2);
-  const local = localPath(path);
-  if (local === undefined) {
-    return GRIMOIRES_PATH;
-  }
-  const section = new URLSearchParams(query).get("section");
-  if (section === null || localPath(`/${section}`) === undefined) {
-    return local;
-  }
-  return `${local}?section=${section}`;
-}
-
-// Starts connecting the user's Zotero account: the Zotero page to send them
-// to, or why that can't happen now.
+// Starts connecting the user's Zotero account from a section of a grimoire's
+// page, which Zotero sends them back to: the Zotero page to send them to, or why
+// that can't happen now.
 async function beginZoteroConnection(
   owner: UserId,
-  { origin, returnTo }: { readonly origin: string; readonly returnTo: string },
+  {
+    origin,
+    grimoireId,
+    section,
+  }: {
+    readonly origin: string;
+    readonly grimoireId: GrimoireId;
+    readonly section: "zotero" | PassageId;
+  },
 ): Promise<
   | { readonly kind: "authorize"; readonly url: string }
   | { readonly kind: "not-configured" | "zotero-unavailable" }
@@ -62,7 +57,7 @@ async function beginZoteroConnection(
     await saveZoteroAuthorization(owner, {
       token,
       secret,
-      returnTo: returnPathOf(returnTo),
+      returnTo: grimoirePath(grimoireId, section),
     });
     return { kind: "authorize", url: authorizeUrl };
   } catch (error) {

@@ -168,7 +168,7 @@ function MonsterCard({
 function LockedCard({ circle }: { readonly circle: number }): JSX.Element {
   return (
     <li className="@container min-w-0">
-      <Card as="div" className={CARD_LAYOUT} tone="locked">
+      <Card as="div" className={CARD_LAYOUT} tone="muted">
         <div
           aria-hidden="true"
           className={mergeClasses(

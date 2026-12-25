@@ -5,7 +5,7 @@
 // until the user next connects.
 
 import type { UserId } from "@/domain/shared/ids.ts";
-import { hmacSha256 } from "@/server/shared/crypto/hmac.ts";
+import { hmac } from "@/server/shared/crypto.ts";
 import { readSessionSecret } from "@/server/shared/env.ts";
 
 const ENCODER = new TextEncoder();
@@ -78,11 +78,8 @@ function additionalDataOf(
   );
 }
 
-async function zoteroSecretKey(): Promise<CryptoKey> {
-  const keyBytes = await hmacSha256(
-    readSessionSecret(),
-    ZOTERO_SECRET_KEY_LABEL,
-  );
+function zoteroSecretKey(): Promise<CryptoKey> {
+  const keyBytes = hmac("sha256", readSessionSecret(), ZOTERO_SECRET_KEY_LABEL);
   return crypto.subtle.importKey("raw", keyBytes, { name: AES_GCM }, false, [
     "encrypt",
     "decrypt",

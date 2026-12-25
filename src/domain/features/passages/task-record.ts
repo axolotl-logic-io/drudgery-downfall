@@ -9,14 +9,11 @@ const SAVED_INSTANT = z.union([
   z.iso.datetime().transform((value) => new Date(value)),
 ]);
 
-// A tasks row as passage_changes.inverse stores it. Its keys keep
-// older words for a grimoire and a passage (questId, listId), so that changes
-// saved before the columns were renamed can still be undone. asStored in
-// src/server/features/passages/passage-inverse.ts gives a row these keys.
+// A tasks row as passage_changes.inverse stores it.
 const TASK_RECORD = z.object({
   id: TASK_ID,
-  questId: GRIMOIRE_ID,
-  listId: PASSAGE_ID,
+  grimoireId: GRIMOIRE_ID,
+  passageId: PASSAGE_ID,
   position: z.number().int(),
   text: z.string(),
   taskNumber: z.number().int().positive().nullable(),
@@ -25,8 +22,8 @@ const TASK_RECORD = z.object({
   recurring: z.boolean(),
   cadence: z.enum(CADENCES),
   createdAt: SAVED_INSTANT,
-  movedAt: SAVED_INSTANT.nullable().optional(),
-  recurringSince: SAVED_INSTANT.nullable().optional(),
+  movedAt: SAVED_INSTANT.nullable(),
+  recurringSince: SAVED_INSTANT.nullable(),
 });
 
 export { SAVED_INSTANT, TASK_RECORD };

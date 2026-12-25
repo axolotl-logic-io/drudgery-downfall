@@ -1,6 +1,6 @@
 // The Timer panel's controls, with a clock the test sets.
 
-import { beforeEach, describe, expect, test, vi } from "vitest";
+import { describe, expect, test, vi } from "vitest";
 import { page } from "vitest/browser";
 import { render } from "vitest-browser-react";
 import { holdAction } from "#tests/runners/vitest/browser/shared/hold-action-test-kit.ts";
@@ -30,10 +30,6 @@ function breakSelect(): ReturnType<typeof page.getByRole> {
 }
 
 describe("the Timer panel", () => {
-  beforeEach(() => {
-    sessionStorage.clear();
-  });
-
   describe("starting a timer", () => {
     test("starts a new schedule on Start with the chosen durations and begins with work immediately", async () => {
       const { startTimer } = await renderPanelTimer();
@@ -132,14 +128,12 @@ describe("the Timer panel", () => {
           page.getByRole("status").filter({ hasText: TIMER_COPY.copied }),
         )
         .toBeVisible();
-
-      write.mockRestore();
     });
 
     test("shows the link when the clipboard refuses", async () => {
-      const write = vi
-        .spyOn(navigator.clipboard, "writeText")
-        .mockRejectedValue(new DOMException("Denied", "NotAllowedError"));
+      vi.spyOn(navigator.clipboard, "writeText").mockRejectedValue(
+        new DOMException("Denied", "NotAllowedError"),
+      );
       await renderPanelTimer();
 
       await copyUrl().click();
@@ -147,8 +141,6 @@ describe("the Timer panel", () => {
       await expect
         .element(page.getByText(TIMER_COPY.copyTimerUrlFailed(ownTimerUrl())))
         .toBeVisible();
-
-      write.mockRestore();
     });
   });
 });

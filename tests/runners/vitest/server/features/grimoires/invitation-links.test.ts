@@ -31,16 +31,13 @@ import { continueSignInAction } from "@/actions/features/accounts/continue-sign-
 import SignInLinkPage from "@/app/login/link/page.tsx";
 import { HOME_PATH } from "@/constants/shared/routes.ts";
 import { LINK_PAGE_COPY } from "@/copy/features/accounts/login.ts";
-import type { User } from "@/domain/features/accounts/user.ts";
 import { currentUser } from "@/server/features/accounts/current-user.ts";
 import { endEverySession } from "@/server/features/accounts/user-writes.ts";
 import { getGrimoire } from "@/server/features/grimoires/grimoire-reads.ts";
 import { acceptInvitationLink } from "@/server/features/grimoires/invitation-answer-writes.ts";
 import { readInvitationLink } from "@/server/features/grimoires/membership-reads.ts";
 import { removeFromGrimoire } from "@/server/features/grimoires/membership-writes.ts";
-import type { Transaction } from "@/server/shared/db/client.ts";
 import { grimoireInvitations } from "@/server/shared/db/tables/grimoire-members.ts";
-import { users } from "@/server/shared/db/tables/users.ts";
 
 // The page an emailed link opens, as the browser's session sees it.
 async function linkPageHtml(token: string): Promise<string> {
@@ -155,47 +152,31 @@ describe("joining a grimoire from an emailed link", () => {
     await expect(getGrimoire(user.id, second.id)).resolves.toBeUndefined();
   });
 
-  // Both take the invitee's account before the invitation, so neither can hold
-  // one while it waits for the other.
-  test.for([
-    {
-      meanwhile: "the invitee deletes their account",
-      change: (tx: Transaction, { id }: User) =>
-        tx.delete(users).where(eq(users.id, id)),
-    },
-    {
-      meanwhile: "the invitation goes",
-      change: (tx: Transaction, { id }: User) =>
-        tx
-          .delete(grimoireInvitations)
-          .where(eq(grimoireInvitations.inviteeId, id)),
-    },
-  ])(
-    "a link that waits while $meanwhile no longer works",
-    async ({ change }) => {
-      const { owner, first } = await ownerWithTwoGrimoires();
-      const user = await testUser();
-      const token = await emailedInvitationToken(owner, first.id, user.email);
+  test("a link that waits while the invitation goes no longer works", async () => {
+    const { owner, first } = await ownerWithTwoGrimoires();
+    const user = await testUser();
+    const token = await emailedInvitationToken(owner, first.id, user.email);
 
-      await expect(
-        writeWhileHeld(
-          async (tx, startWrites) => {
-            await lockAccount(tx, user.id);
-            await startWrites();
-            await change(tx, user);
-          },
-          () =>
-            acceptInvitationLink(token, new Date(), {
-              name: "Morgan",
-              timeZone: "UTC",
-            }),
-        ),
-      ).resolves.toStrictEqual([
-        { status: "fulfilled", value: { kind: "missing" } },
-      ]);
-      await expect(getGrimoire(user.id, first.id)).resolves.toBeUndefined();
-    },
-  );
+    await expect(
+      writeWhileHeld(
+        async (tx, startWrites) => {
+          await lockAccount(tx, user.id);
+          await startWrites();
+          await tx
+            .delete(grimoireInvitations)
+            .where(eq(grimoireInvitations.inviteeId, user.id));
+        },
+        () =>
+          acceptInvitationLink(token, new Date(), {
+            name: "Morgan",
+            timeZone: "UTC",
+          }),
+      ),
+    ).resolves.toStrictEqual([
+      { status: "fulfilled", value: { kind: "missing" } },
+    ]);
+    await expect(getGrimoire(user.id, first.id)).resolves.toBeUndefined();
+  });
 
   test("a link reopened after joining says it no longer works, points to Grimoires only if pending, and names nothing", async () => {
     const { owner, first } = await ownerWithTwoGrimoires();

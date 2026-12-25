@@ -66,10 +66,10 @@ const TIMER_COPY = {
   obsCopy: "Copy URL",
   obsCopyFailed:
     "The URL couldn’t be copied. Select and copy it from the OBS URL field.",
-  obsOpen: "Open shared timer",
+  obsOpen: "Open this view",
   obsPreview: "Browser Source preview",
   obsHint:
-    "This public URL follows your current timer. Paste it into an OBS Browser Source or share it with anyone.",
+    "This public URL shows only your current timer, without the site’s header or panels. Paste it into an OBS Browser Source.",
   // What a screen reader hears after a copy.
   copied: "URL copied.",
   invalidHeading: "This isn’t a timer link",

@@ -1,4 +1,4 @@
-import { afterEach, describe, expect, test, vi } from "vitest";
+import { describe, expect, test, vi } from "vitest";
 import {
   currentTimeZone,
   localTimeZone,
@@ -20,10 +20,6 @@ function clock(timeZone: string): readonly string[] {
 }
 
 describe("the time zones to choose from", () => {
-  afterEach(() => {
-    vi.restoreAllMocks();
-  });
-
   test("are zones this engine can use, each once, UTC first", () => {
     const choices = timeZoneChoices();
 

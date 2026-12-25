@@ -16,7 +16,6 @@ import {
 } from "#tests/runners/vitest/server/shared/health-morning-test-kit.ts";
 import { statementsOf } from "#tests/runners/vitest/server/shared/statement-test-kit.ts";
 import { checkOffAt } from "#tests/runners/vitest/server/shared/stored-check-off-test-kit.ts";
-import { sampleUserId } from "#tests/runners/vitest/shared/id-test-kit.ts";
 import { GLUTTON } from "#tests/shared/fight-view-test-kit.ts";
 import { addMember } from "#tests/shared/stored-members-test-kit.ts";
 import { testData } from "#tests/shared/test-database/data-test-kit.ts";
@@ -24,10 +23,8 @@ import { seedFight } from "#tests/shared/test-database/stored-fight-test-kit.ts"
 import { testUser } from "#tests/shared/test-database/user-test-kit.ts";
 import { MAX_HEALTH } from "@/data/features/health/health.ts";
 import { saveTimeZone } from "@/server/features/accounts/user-writes.ts";
-import { replayFrom } from "@/server/features/health/activity-replay.ts";
 import { readActivityNow } from "@/server/features/health/health-reads.ts";
 import { getDb } from "@/server/shared/db/client.ts";
-import { databaseInstant } from "@/server/shared/db/database-clock.ts";
 import { essayWordChanges } from "@/server/shared/db/tables/essays.ts";
 import { events } from "@/server/shared/db/tables/events.ts";
 import { grimoireMembers } from "@/server/shared/db/tables/grimoire-members.ts";
@@ -104,20 +101,6 @@ describe("the facts of a user's activity", () => {
     expect((await readActivity(owner.id, NOW)).fight?.monster.id).toBe(
       GLUTTON.id,
     );
-  });
-
-  test("says when the account doesn't exist", async () => {
-    const missing = sampleUserId();
-    const replay = await replayFrom(getDb(), missing, {
-      clock: databaseInstant(NOW),
-    });
-
-    expect(replay).toMatchObject({
-      found: false,
-      now: NOW,
-      openFight: undefined,
-      grimoireIds: [],
-    });
   });
 
   test("takes one statement, however much there is to read", async () => {

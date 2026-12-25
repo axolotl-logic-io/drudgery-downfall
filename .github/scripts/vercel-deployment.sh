@@ -11,7 +11,9 @@
 # Needs VERCEL_TOKEN and VERCEL_ORG_ID (the team).
 #
 # The release and preview workflows use this rather than `vercel inspect`,
-# which answers "User not found" with the workflows' token.
+# which answered "User not found" with the workflows' token in Vercel CLI
+# 64.0.1: the command looks up the token's user (GET /v2/user) first. Test it
+# again when the CLI no longer makes that request for a token.
 set -euo pipefail
 
 host="${1:?usage: vercel-deployment.sh <url or host> [<seconds to wait>]}"

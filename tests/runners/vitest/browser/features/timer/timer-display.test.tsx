@@ -1,4 +1,4 @@
-import { beforeEach, describe, expect, test, vi } from "vitest";
+import { describe, expect, test, vi } from "vitest";
 import { page } from "vitest/browser";
 import {
   effects,
@@ -30,10 +30,6 @@ const FIFTY_TEN: TimerSchedule = {
 };
 
 describe("the running timer", () => {
-  beforeEach(() => {
-    sessionStorage.clear();
-  });
-
   describe("the cycle of work and breaks", () => {
     test("repeats at exact boundaries", async () => {
       const { returnToTabAt } = await renderTimer(FIFTY_TEN);

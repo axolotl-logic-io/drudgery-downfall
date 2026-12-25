@@ -31,9 +31,6 @@ async function startCurrentTimerAction(
   return await refuseAppError(
     async (): Promise<ActionResult<StartedTimer>> => {
       const timer = await startCurrentTimer(user.id, input.durations);
-      if (timer === undefined) {
-        return { kind: "problem", text: TIMER_COPY.startFailed };
-      }
       return { kind: "saved", timer };
     },
     (text) => ({ kind: "problem", text }),

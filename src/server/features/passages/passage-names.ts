@@ -1,5 +1,5 @@
-// The names that a write to a Zotero List passage checks inside its own
-// statement, once it holds the grimoire.
+// The names that a write to a passage checks inside its own statement, once it
+// holds the grimoire.
 
 import { and, eq, ne, type SQLWrapper, sql } from "drizzle-orm";
 import type {

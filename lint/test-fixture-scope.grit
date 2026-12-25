@@ -97,9 +97,7 @@ pattern deferredFunction() {
 
 JsCallExpression(callee=or {
   `createTimerClock`,
-  `renderSetup`,
   `renderTimer`,
-  `createTestSession`,
   `createReadCacheRecords`,
   `vi.spyOn`,
   `vi.useFakeTimers`,
@@ -114,5 +112,5 @@ JsCallExpression(callee=or {
       eagerInitializer()
     } until deferredFunction()
   },
-  register_diagnostic(span=$fixture, message="Create mutable fakes inside a test or its per-test helper, such as renderTimer or renderSetup, so each test starts fresh.")
+  register_diagnostic(span=$fixture, message="Create mutable fakes inside a test or its per-test helper, such as renderTimer, so each test starts fresh.")
 }

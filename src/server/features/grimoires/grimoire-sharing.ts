@@ -17,7 +17,7 @@ const query = new QueryBuilder();
 // The columns sharingOf reads, selected with a grimoire's own.
 const SHARING_COLUMNS = {
   ownerId: grimoires.userId,
-  ownerName: sql<string | null>`${query
+  ownerName: sql<string>`${query
     .select({ name: sql`coalesce(${users.name}, ${users.email})` })
     .from(users)
     .where(eq(users.id, grimoires.userId))}`,
@@ -31,7 +31,7 @@ type SharingRow = Row<typeof SHARING_COLUMNS>;
 // How the grimoire a row was read with is shared, as viewer sees it.
 function sharingOf(viewer: UserId, row: SharingRow): GrimoireSharing {
   if (row.ownerId !== viewer) {
-    return { kind: "joined", owner: row.ownerName ?? "" };
+    return { kind: "joined", owner: row.ownerName };
   }
   if (row.hasMembers) {
     return { kind: "shared" };

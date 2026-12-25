@@ -67,14 +67,9 @@ function EssayPage({
     parentId: string | null,
     before: string | undefined,
   ): void {
-    const change = OUTLINE_CHANGE.safeParse({
-      kind: "move",
-      id,
-      to: { parentId, before },
-    }).data;
-    if (change !== undefined) {
-      submit(change);
-    }
+    submit(
+      OUTLINE_CHANGE.parse({ kind: "move", id, to: { parentId, before } }),
+    );
   }
 
   function step(id: string, direction: "up" | "down"): void {

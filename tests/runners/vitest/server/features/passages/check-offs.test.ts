@@ -20,7 +20,6 @@ import { writePassageContents } from "@/server/features/passages/task-writes.ts"
 import { markTaskPeriod } from "@/server/features/streaks/streak-writes.ts";
 import type { Transaction } from "@/server/shared/db/client.ts";
 import { tasks } from "@/server/shared/db/tables/passages.ts";
-import { users } from "@/server/shared/db/tables/users.ts";
 import { addDays } from "@/util/shared/local-date.ts";
 
 describe("a check-off by one member", () => {
@@ -137,21 +136,5 @@ describe("a check-off that waits", () => {
         () => fromPassage(member, shared, true),
       ),
     ).resolves.toMatchObject([{ value: { kind: "saved" } }]);
-  });
-
-  test("lets the grimoire's owner delete their account", async () => {
-    const shared = await sharedTask();
-    const { owner, member } = shared;
-
-    await expect(
-      writeWhileHeld(
-        async (tx, startWrites) => {
-          await lockAccount(tx, owner.id);
-          await startWrites();
-          await tx.delete(users).where(eq(users.id, owner.id));
-        },
-        () => fromPassage(member, shared, true),
-      ),
-    ).resolves.toMatchObject([{ value: { kind: "missing" } }]);
   });
 });

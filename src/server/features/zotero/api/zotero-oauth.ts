@@ -13,8 +13,7 @@ import {
   textOf,
   ZoteroError,
 } from "@/server/features/zotero/api/zotero-request.ts";
-import { hexadecimal } from "@/server/shared/crypto/hexadecimal.ts";
-import { hmacSha1 } from "@/server/shared/crypto/hmac.ts";
+import { hmac, randomText } from "@/server/shared/crypto.ts";
 import {
   readZoteroClientIfSet,
   readZoteroOrigins,
@@ -37,10 +36,11 @@ const TOKEN_RESPONSE = z.object({
   oauthTokenSecret: z.string().min(1),
 });
 
-// Zotero names the user's id userID, which readAccess reads by
-// destructuring.
-const USER_ID = z.union([z.number().int(), z.string().min(1)]);
-const KEY_RESPONSE = z.looseObject({ username: z.string() });
+const KEY_RESPONSE = z.object({
+  // biome-ignore lint/style/useNamingConvention: Zotero names the user's id userID.
+  userID: z.union([z.number().int(), z.string().min(1)]),
+  username: z.string(),
+});
 
 function percent(value: string): string {
   return encodeURIComponent(value).replace(
@@ -62,11 +62,7 @@ function client(operation: string): {
 }
 
 function nonce(): string {
-  return hexadecimal(crypto.getRandomValues(new Uint8Array(NONCE_BYTES)));
-}
-
-function base64(bytes: ArrayBuffer): string {
-  return btoa(String.fromCodePoint(...new Uint8Array(bytes)));
+  return randomText(NONCE_BYTES, "hex");
 }
 
 // OAuth's order for encoded parameters: by name, then by value, comparing
@@ -88,12 +84,12 @@ function byteOrder(
 
 // The Authorization header that signs an OAuth 1.0a POST to url with
 // HMAC-SHA1, carrying params and the token secret's half of the key.
-async function signedHeader(
+function signedHeader(
   url: string,
   params: readonly (readonly [string, string])[],
   tokenSecret: string,
   { operation, now }: { readonly operation: string; readonly now: Date },
-): Promise<string> {
+): string {
   const { key, secret } = client(operation);
   const all: (readonly [string, string])[] = [
     ...params,
@@ -109,9 +105,11 @@ async function signedHeader(
     .map(([name, value]) => `${name}=${value}`)
     .join("&");
   const base = ["POST", percent(url), percent(normalized)].join("&");
-  const signature = base64(
-    await hmacSha1(`${percent(secret)}&${percent(tokenSecret)}`, base),
-  );
+  const signature = hmac(
+    "sha1",
+    `${percent(secret)}&${percent(tokenSecret)}`,
+    base,
+  ).toString("base64");
   const signed: (readonly [string, string])[] = [
     ...all,
     ["oauth_signature", signature],
@@ -131,7 +129,7 @@ async function tokenRequest(
   const headers = new Headers();
   headers.set(
     "Authorization",
-    await signedHeader(url, params, tokenSecret, {
+    signedHeader(url, params, tokenSecret, {
       operation,
       now: systemNow(),
     }),
@@ -208,12 +206,8 @@ async function finishAuthorization({
 async function readAccess(apiKey: string): Promise<ZoteroAccess> {
   const operation = "readAccess";
   const { body } = await apiJson(operation, apiKey, "/keys/current");
-  const key = parsed(operation, KEY_RESPONSE, body);
-  const { userID: userId } = key;
-  return {
-    zoteroUserId: String(parsed(operation, USER_ID, userId)),
-    username: key.username,
-  };
+  const { userID: userId, username } = parsed(operation, KEY_RESPONSE, body);
+  return { zoteroUserId: String(userId), username };
 }
 
 // Deletes the key at Zotero, as disconnecting does. A key Zotero no longer

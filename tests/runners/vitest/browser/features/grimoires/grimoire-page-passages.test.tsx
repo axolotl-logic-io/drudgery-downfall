@@ -9,7 +9,6 @@ import {
 import { FOX_GRIMOIRE } from "#tests/runners/vitest/browser/shared/grimoire-samples.ts";
 import { holdAction } from "#tests/runners/vitest/browser/shared/hold-action-test-kit.ts";
 import { retype } from "#tests/runners/vitest/browser/shared/stable/browser.ts";
-import { replace } from "#tests/runners/vitest/shared/router-test-kit.ts";
 import { newPassageKindName } from "#tests/shared/parts/new-passage/names.ts";
 import { named } from "#tests/shared/stable/named.ts";
 import { savePassageAction } from "@/actions/features/passages/passage-actions.ts";
@@ -34,17 +33,9 @@ vi.mock(
   () => import("#tests/runners/vitest/shared/current-user-test-kit.ts"),
 );
 vi.mock(
-  import("@/server/features/experience/experience-reads.ts"),
-  () =>
-    import("#tests/runners/vitest/browser/shared/experience-reads-test-kit.ts"),
-);
-vi.mock(
   import("next/navigation"),
   () => import("#tests/runners/vitest/shared/router-test-kit.ts"),
 );
-vi.mock(import("next/server"), () => ({
-  connection: (): Promise<void> => Promise.resolve(),
-}));
 
 // An unpinned task passage after Tasks and Phrases, with one open task.
 const CHORES: Passage = {
@@ -217,13 +208,10 @@ describe("grimoire Overview", () => {
 
     beforeEach(() => {
       mockGrimoireOverview();
-      vi.mocked(replace).mockReset();
     });
 
     test("makes a passage of the chosen kind and shows the notification", async () => {
-      vi.mocked(savePassageAction)
-        .mockReset()
-        .mockResolvedValue({ saved: true });
+      vi.mocked(savePassageAction).mockResolvedValue({ saved: true });
       await openNewPassage();
 
       await expect
@@ -251,7 +239,7 @@ describe("grimoire Overview", () => {
       await dialog()
         .getByRole(...named("button", dialogCopy.create))
         .click();
-      const form = vi.mocked(savePassageAction).mock.lastCall?.[1];
+      const form = vi.mocked(savePassageAction).mock.lastCall?.[0];
 
       expect(form?.get("grimoireId")).toBe(FOX_GRIMOIRE.id);
       expect(form?.get("name")).toBe("Words");
@@ -268,7 +256,7 @@ describe("grimoire Overview", () => {
     });
 
     test("stays open while the passage saves, and shows a refused name on its field", async () => {
-      const saving = holdAction(vi.mocked(savePassageAction).mockReset());
+      const saving = holdAction(vi.mocked(savePassageAction));
       await openNewPassage();
       await chooseKind("tally");
       const name = dialog().getByRole(

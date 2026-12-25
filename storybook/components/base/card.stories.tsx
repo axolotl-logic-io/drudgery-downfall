@@ -26,6 +26,6 @@ export const Group = meta.story({
 
 export const Health = meta.story({ args: { tone: "health" } });
 
-export const Locked = meta.story({ args: { tone: "locked" } });
+export const Muted = meta.story({ args: { tone: "muted" } });
 
 export const Target = meta.story({ args: { tone: "target" } });

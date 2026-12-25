@@ -27,7 +27,7 @@ const GRIMOIRE_A: PendingGrimoire = {
 const GRIMOIRE_B: PendingGrimoire = {
   grimoireId: sampleGrimoireId(),
   name: "Learn the banjo",
-  invitedBy: undefined,
+  invitedBy: "Robin",
 };
 
 function invitations(

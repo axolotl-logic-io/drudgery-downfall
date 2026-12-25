@@ -5,7 +5,6 @@ import { describe, expect, test } from "vitest";
 import {
   type BranchProtection,
   requiredCheckProblems,
-  type Workflows,
 } from "#scripts/ops/required-checks.ts";
 
 const GITHUB_ACTIONS = 15_368;
@@ -20,12 +19,16 @@ jobs:
 `;
 
 const VITEST_TESTS = `name: Vitest tests
+on:
+  pull_request:
 jobs:
   test-vitest-node:
     runs-on: ubuntu-latest
 `;
 
 const PREVIEW = `name: Pull request preview
+on:
+  pull_request:
 jobs:
   preview:
     name: preview
@@ -43,10 +46,7 @@ jobs:
     runs-on: ubuntu-latest
 `;
 
-const WORKFLOWS: Workflows = {
-  required: [LINT, VITEST_TESTS, PREVIEW],
-  audit: AUDIT,
-};
+const WORKFLOWS: readonly string[] = [LINT, VITEST_TESTS, PREVIEW, AUDIT];
 
 function protection(
   names: readonly string[],
@@ -119,6 +119,8 @@ describe("required checks", () => {
 
   test("a required check can cover jobs with matrix-specific names", () => {
     const playwright = `name: Playwright tests
+on:
+  pull_request:
 jobs:
   test-playwright:
     needs: [test-shards]
@@ -127,43 +129,16 @@ jobs:
     name: shard \${{ matrix.shard }}
     runs-on: ubuntu-latest
 `;
-    const workflows = {
-      ...WORKFLOWS,
-      required: [...WORKFLOWS.required, playwright],
-    };
 
     expect(
       requiredCheckProblems(
-        workflows,
+        [...WORKFLOWS, playwright],
         protection(["lint", "test-vitest-node", "test-playwright", "preview"]),
       ),
     ).toStrictEqual([]);
   });
 
-  test("an advisory job is excluded from required checks", () => {
-    const repository = `${VITEST_TESTS}  test-advisory:
-    continue-on-error: true
-    runs-on: ubuntu-latest
-`;
-    const workflows = {
-      ...WORKFLOWS,
-      required: [LINT, repository, PREVIEW],
-    };
-
-    expect(requiredCheckProblems(workflows, complete())).toStrictEqual([]);
-
-    const rules = protection([
-      "lint",
-      "test-vitest-node",
-      "preview",
-      "test-advisory",
-    ]);
-    const [problem] = requiredCheckProblems(workflows, rules);
-
-    expect(problem).toContain("requires `test-advisory` (app 15368)");
-  });
-
-  test("branch protection should drop an audit check left over from the PR path", () => {
+  test("branch protection should drop a check that doesn't run on pull requests", () => {
     const rules = protection([
       "lint",
       "test-vitest-node",
@@ -173,7 +148,7 @@ jobs:
     const [problem] = requiredCheckProblems(WORKFLOWS, rules);
 
     expect(problem).toContain(
-      "requires `audit-dependencies` (app 15368), which runs in the standalone dependency audit.",
+      "requires `audit-dependencies` (app 15368), which no pull request workflow job reports.",
     );
     expect(problem).not.toContain('"context":"audit-dependencies"');
   });

@@ -28,13 +28,13 @@ const SAVED_CHECK_OFF: SQL = sql`
     select jsonb_build_object(
       'id', id,
       'userId', user_id,
-      'questId', grimoire_id,
+      'grimoireId', grimoire_id,
       'event', event,
       'source', source,
       'gainedAt', ${savedInstant(sql`gained_at`)},
       'recordedAt', ${savedInstant(sql`recorded_at`)},
       'checkOffCadence', check_off_cadence,
-      'earnedQuestId', earned_grimoire_id,
+      'earnedGrimoireId', earned_grimoire_id,
       'earnedSource', earned_source,
       'checkOffDay', check_off_day,
       'recipients', array(select user_id from healing order by user_id)

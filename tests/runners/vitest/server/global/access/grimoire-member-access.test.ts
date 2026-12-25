@@ -174,8 +174,8 @@ describe("access to a shared grimoire", () => {
 
       await expect(
         Promise.all([
-          savePassageAction({}, passageForm(shared)),
-          savePassageAction({}, passageForm(shared, tasksPassage.id)),
+          savePassageAction(passageForm(shared)),
+          savePassageAction(passageForm(shared, tasksPassage.id)),
         ]),
       ).resolves.toMatchObject([
         { error: PASSAGES_COPY.unavailable },
@@ -243,7 +243,7 @@ describe("access to a shared grimoire", () => {
       ]);
 
       await expect(
-        savePassageAction({}, passageForm(shared)),
+        savePassageAction(passageForm(shared)),
       ).resolves.toStrictEqual({
         saved: true,
       });

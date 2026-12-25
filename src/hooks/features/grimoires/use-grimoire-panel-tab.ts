@@ -8,7 +8,6 @@ const STORAGE_KEY = "grimoire-panel-tab";
 
 const preferences = createBrowserPreferences(
   (stored) => GRIMOIRE_PANEL_TAB.safeParse(stored).data,
-  "latest",
 );
 
 // Save the selected grimoire panel tab in this browser.

@@ -13,7 +13,7 @@ import {
   signUpName,
   signUpPart,
 } from "@/server/features/accounts/sign-in-writes.ts";
-import { hexSha256 } from "@/server/shared/crypto/hexadecimal.ts";
+import { hexSha256 } from "@/server/shared/crypto.ts";
 import { lockAccountForWrite } from "@/server/shared/db/account-write-lock.ts";
 import type { Transaction } from "@/server/shared/db/client.ts";
 import { grimoireInvitationTo } from "@/server/shared/db/owner-scope.ts";
@@ -155,7 +155,7 @@ async function acceptInvitationLink(
     return { kind: "missing" };
   }
   const link = and(
-    eq(grimoireInvitations.tokenHash, await hexSha256(token)),
+    eq(grimoireInvitations.tokenHash, hexSha256(token)),
     gt(grimoireInvitations.linkExpiresAt, now),
   );
   const { inviteeId, signInLink, accepted } = await writeTransaction(

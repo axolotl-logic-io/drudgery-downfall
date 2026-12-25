@@ -14,7 +14,6 @@ const STORAGE_KEY = "essay-paragraph-context";
 
 const preferences = createBrowserPreferences(
   (stored) => CONTEXT_MODE.safeParse(stored).data ?? "none",
-  "latest",
 );
 
 function contextParagraphs(

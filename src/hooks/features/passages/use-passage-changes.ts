@@ -26,8 +26,7 @@ interface ChangeShown {
   readonly formProblem?: (problem: string) => void;
 }
 
-// Changes to the grimoire's tasks, with feedback and the available Undo or Redo
-// action.
+// Changes to the grimoire's tasks, with feedback and the available Undo.
 interface PassageChanges {
   // Runs a change, showing shown's change to the page and its status at
   // once: shown's status, or the change's own.
@@ -44,7 +43,7 @@ interface PassageChangeAction extends Omit<PassageChanges, "runOn"> {
     request: PassageChangeRequest,
     outcome?: Outcome,
   ) => Promise<boolean>;
-  // Shows what an action saved, with Undo or Redo when it can be reversed.
+  // Shows what an action saved, with Undo when it can be reversed.
   readonly report: (feedback: Feedback<SavedPassageChange>) => void;
 }
 
@@ -64,17 +63,12 @@ function usePassageChangeAction(): PassageChangeAction {
         show(problem ?? status, { error: problem !== undefined });
         return;
       }
-      const { kind } = history.change;
-      const savedStatus: string =
-        kind === "redo"
-          ? PASSAGES_COPY.redoneChange
-          : PASSAGES_COPY.undoneChange;
       show(status ?? PASSAGES_COPY.savedChange, {
         action: {
-          label: PASSAGES_COPY[kind],
+          label: PASSAGES_COPY.undo,
           run: (): Promise<boolean> =>
             save(history, {
-              savedStatus,
+              savedStatus: PASSAGES_COPY.undoneChange,
               report: reportChange,
               reportsLate: true,
             }),

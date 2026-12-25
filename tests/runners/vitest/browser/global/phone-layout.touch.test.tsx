@@ -41,17 +41,9 @@ vi.mock(
   () => import("#tests/runners/vitest/shared/current-user-test-kit.ts"),
 );
 
-// The reads the pages use, whose answers each PHONE_PAGES entry sets.
-vi.mock(import("@/server/features/grimoires/grimoire-reads.ts"), () => ({
-  getGrimoire: vi.fn(),
-}));
-
+// The read the pages use, whose answer each PHONE_PAGES entry sets.
 vi.mock(import("@/server/features/accounts/sign-in-link-reads.ts"), () => ({
   readSignInLink: vi.fn(),
-}));
-
-vi.mock(import("@/server/features/timer/current-timer-reads.ts"), () => ({
-  readSharedTimer: vi.fn(),
 }));
 
 // A sign-in link's page waits for the request; Grimoires and a grimoire's page

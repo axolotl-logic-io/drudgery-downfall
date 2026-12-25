@@ -3,7 +3,6 @@ import {
   click,
   open,
   settled,
-  waitForCondition,
 } from "#tests/runners/playwright/shared/stable/playwright.ts";
 import { named } from "#tests/shared/stable/named.ts";
 
@@ -70,34 +69,5 @@ test.describe("stable Playwright helpers", () => {
     await expect(
       open(page, "/protected", { destinationUrl: "/login" }),
     ).rejects.toThrow("waitForURL");
-  });
-
-  test("the named poll samples in the page and reports its deadline", async ({
-    page,
-  }) => {
-    await page.setContent("<main></main>");
-    const limit = 1000;
-    await waitForCondition(
-      page,
-      "Ornament paint",
-      () =>
-        page.evaluate(() => {
-          const main = document.body.firstElementChild;
-          if (main?.textContent === "Painted") {
-            return true;
-          }
-          requestAnimationFrame(() => {
-            if (main !== null) {
-              main.textContent = "Painted";
-            }
-          });
-          return false;
-        }),
-      limit,
-    );
-    const deadline = 100;
-    await expect(
-      waitForCondition(page, "Another ornament", () => false, deadline),
-    ).rejects.toThrow("Another ornament never appeared within 100 ms");
   });
 });

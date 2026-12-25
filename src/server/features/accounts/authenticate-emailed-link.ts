@@ -48,12 +48,10 @@ async function authenticateEmailedLink(
     return { kind: "needs-name" };
   }
   const userId = await signInWithLink(token);
-  if (
-    userId === undefined ||
-    (await completeSignIn(userId, details, link.needsName)) === "missing"
-  ) {
+  if (userId === undefined) {
     return { kind: "invalid" };
   }
+  await completeSignIn(userId, details, link.needsName);
   return { kind: "authenticated", userId };
 }
 

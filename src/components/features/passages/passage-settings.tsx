@@ -49,16 +49,13 @@ interface FormState {
   readonly saved?: true;
 }
 
-type SaveSettings = (previous: FormState, sent: FormData) => Promise<FormState>;
+type SaveSettings = (sent: FormData) => Promise<FormState>;
 
 // Saves a task passage, an essay or a tally passage. Moving it opens it in its
 // new grimoire, which then says so.
-function savePassageSettings(
-  _previous: FormState,
-  sent: FormData,
-): Promise<FormState> {
+function savePassageSettings(sent: FormData): Promise<FormState> {
   function send(): Promise<FormState> {
-    return savePassageAction({}, sent);
+    return savePassageAction(sent);
   }
   const destination = GRIMOIRE_ID.safeParse(sent.get("destination")).data;
   if (destination === undefined || destination === sent.get("grimoireId")) {
@@ -93,7 +90,7 @@ function SettingsForm({
     _previous: FormState,
     sent: FormData,
   ): Promise<FormState> {
-    const result: FormState = await action({}, sent);
+    const result: FormState = await action(sent);
     if (result.saved === true) {
       onSaved();
     } else if (result.nameProblem !== undefined) {

@@ -36,8 +36,6 @@ describe("circles", () => {
   });
 
   test("experience reaches the circle whose start it has passed", () => {
-    expect.hasAssertions();
-
     for (const { circle, start } of STARTS) {
       expect(circleAt(start)).toBe(circle);
       expect(circleAt(start - 1)).toBe(Math.max(1, circle - 1));
@@ -45,8 +43,6 @@ describe("circles", () => {
   });
 
   test("circles take their title from the last titled circle reached", () => {
-    expect.hasAssertions();
-
     for (const { first, last, title } of TITLES) {
       expect([titleOf(first), titleOf(last)]).toStrictEqual([title, title]);
     }

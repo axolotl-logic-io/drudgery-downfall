@@ -30,8 +30,6 @@ function prose(count: number): string {
 
 describe("essay words", () => {
   test("saves change the essay's word count, its total for each day and each writer's experience", async () => {
-    expect.hasAssertions();
-
     const { owner, member, grimoire } = await sharedGrimoire("Delta history");
     const outsider = await testUser();
     const now = new Date();

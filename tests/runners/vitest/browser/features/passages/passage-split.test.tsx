@@ -1,6 +1,7 @@
 import { describe, expect, test, vi } from "vitest";
 import { page, userEvent } from "vitest/browser";
 import { render } from "vitest-browser-react";
+import { holdAction } from "#tests/runners/vitest/browser/shared/hold-action-test-kit.ts";
 import { pasteText } from "#tests/runners/vitest/browser/shared/stable/browser.ts";
 import {
   sampleGrimoireId,
@@ -110,6 +111,25 @@ describe("the Split dialog", () => {
     await expect
       .element(status)
       .toHaveTextContent(`Task split into ${THIRD} tasks.`);
+  });
+
+  test("a second press while the split saves sends nothing", async () => {
+    const split = holdAction(vi.mocked(changeTaskAction));
+    await render(passage([task(SHOP)]));
+    const dialog = await openSplit();
+    await part(1).fill("Buy flour");
+    await part(2).fill("Buy yeast");
+    await dialog
+      .getByRole(...named("button", PASSAGES_COPY.split.submit(2)))
+      .dblClick();
+    await split.called;
+
+    expect(changeTaskAction).toHaveBeenCalledTimes(1);
+
+    split.answer(savedWithHistory(GRIMOIRE_ID, PASSAGE.id, 1));
+
+    await expect.element(dialog).not.toBeInTheDocument();
+    expect(changeTaskAction).toHaveBeenCalledTimes(1);
   });
 
   test("pasting several lines gives each its own part", async () => {

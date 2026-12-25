@@ -19,11 +19,11 @@ import {
   movingTasks,
   relocatedTasks,
 } from "@/server/features/passages/passage-moves.ts";
-import { PASSAGE_FIELDS } from "@/server/features/passages/passage-reads.ts";
 import {
   type NameConflict,
   nameConflict,
-} from "@/server/features/zotero/zotero-passage-names.ts";
+} from "@/server/features/passages/passage-names.ts";
+import { PASSAGE_FIELDS } from "@/server/features/passages/passage-reads.ts";
 import type { Transaction } from "@/server/shared/db/client.ts";
 import { lockGrimoires } from "@/server/shared/db/grimoire-write-lock.ts";
 import { expireReads } from "@/server/shared/db/read-cache.ts";

@@ -41,7 +41,6 @@
     var(--health-ink)
   );
   --container-fight-progress: 22rem;
-  --color-bestiary-locked: color-mix(in oklab, var(--muted) 6%, var(--surface));
 }
 
 @utility grid-fight-summary {

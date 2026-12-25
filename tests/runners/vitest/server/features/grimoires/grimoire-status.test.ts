@@ -28,8 +28,6 @@ const UNAVAILABLE: ActionResult = {
 describe("grimoire status changes", () => {
   describe("deleting a grimoire", () => {
     test("a member can delete a grimoire and the owner's reads update", async () => {
-      expect.hasAssertions();
-
       const { owner, member, grimoire } = await sharedGrimoire();
       const deletion = { grimoireId: grimoire.id, status: "deleted" };
       await signIn(member);

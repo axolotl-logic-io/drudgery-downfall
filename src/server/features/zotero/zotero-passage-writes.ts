@@ -1,9 +1,7 @@
 // Adding a Zotero List passage to its owner's grimoire with the references it
-// imported, and removing it. The other writes are beside this one:
-// zotero-settings-writes.ts, zotero-reference-writes.ts,
-// zotero-reference-move-writes.ts and zotero-sync-writes.ts. Everyone a
-// grimoire is open to may read its Zotero List passages and change their
-// references; the rest is its owner's (src/server/shared/db/owner-scope.ts).
+// imported, and removing it. Everyone a grimoire is open to may read its Zotero
+// List passages and change their references; the rest is its owner's
+// (src/server/shared/db/owner-scope.ts).
 
 import { and, eq, sql } from "drizzle-orm";
 import type {
@@ -15,7 +13,7 @@ import type { GrimoireId, UserId } from "@/domain/shared/ids.ts";
 import {
   type NameConflict,
   nameConflict,
-} from "@/server/features/zotero/zotero-passage-names.ts";
+} from "@/server/features/passages/passage-names.ts";
 import type { FoundCollection } from "@/server/features/zotero/zotero-sync-writes.ts";
 import { referenceParts } from "@/server/features/zotero/zotero-synced-rows.ts";
 import { passageNameOf } from "@/server/features/zotero/zotero-values.ts";

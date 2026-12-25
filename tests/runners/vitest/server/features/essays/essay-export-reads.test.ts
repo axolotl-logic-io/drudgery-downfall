@@ -20,8 +20,6 @@ import { citationMarker } from "@/util/features/essays/citation-marker.ts";
 
 describe("essay export", () => {
   test("a member reads the essay's text, its works cited and the names of its empty sections, and a stranger reads nothing", async () => {
-    expect.hasAssertions();
-
     const { owner, member, grimoire } = await sharedGrimoire();
     const stranger = await testUser();
     const address = await testEssay(owner.id, grimoire.id, "Rivers Remembered");

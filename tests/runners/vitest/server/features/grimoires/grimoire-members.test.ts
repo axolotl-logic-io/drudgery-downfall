@@ -90,11 +90,8 @@ describe("grimoire members", () => {
     await signIn(member);
 
     await expect(
-      renameGrimoireAction(
-        { kind: "idle" },
-        formOf({ grimoireId: grimoire.id, name }),
-      ),
-    ).resolves.toMatchObject({ kind: "saved", name });
+      renameGrimoireAction(formOf({ grimoireId: grimoire.id, name })),
+    ).resolves.toStrictEqual({ kind: "saved" });
     await expect(
       changeGrimoireStatusAction({
         grimoireId: grimoire.id,

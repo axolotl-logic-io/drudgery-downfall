@@ -66,7 +66,6 @@ const PASSAGES_COPY = {
   },
   saveFailed: "The change couldn’t be saved. Try again.",
   undo: "Undo",
-  redo: "Redo",
   // The checkbox of a task, checked off or not.
   toggle: (text: string, isCheckedOff: boolean): string => {
     if (isCheckedOff) {
@@ -78,7 +77,6 @@ const PASSAGES_COPY = {
   unchecked: "Task unchecked.",
   savedChange: "Change saved.",
   undoneChange: "Change undone.",
-  redoneChange: "Change reapplied.",
   addTask: "Add task",
   editTask: "Edit task",
   removeTask: "Remove task",

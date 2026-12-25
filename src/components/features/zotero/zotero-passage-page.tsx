@@ -19,7 +19,6 @@ import {
   splitReferences,
   withReferenceChange,
 } from "@/components/features/zotero/reference-view.ts";
-import { ZoteroFilterMenu } from "@/components/features/zotero/zotero-filters.tsx";
 import { ZoteroReferences } from "@/components/features/zotero/zotero-references.tsx";
 import { ZOTERO_COPY } from "@/copy/features/zotero/zotero.ts";
 import type { ZoteroPassage } from "@/domain/features/zotero/zotero-passage.ts";
@@ -101,8 +100,9 @@ function PassageNotices({
 
 // A Zotero List passage on its own page, under its name in the header: the
 // passage's size, and for the grimoire's owner its settings and Sync;
-// then the last sync, a search field, with the Filter menu when the passage is
-// checkable, and the references in the passage's order.
+// then the last sync, a search field, with Hide checked when the passage is
+// checkable, and the references in the passage's order. Hide checked is that
+// page's own: other people in the grimoire never see it.
 function ZoteroPassagePage({
   grimoireId,
   zotero,
@@ -114,7 +114,10 @@ function ZoteroPassagePage({
   readonly owner: boolean;
 }): JSX.Element {
   const [search, setSearch] = useState("");
-  const [filter, setFilter] = useState(false);
+  const [filter, setFilter] = useState<boolean>(false);
+  function toggleFilter(): void {
+    setFilter(!filter);
+  }
   function clearFilter(): void {
     setFilter(false);
   }
@@ -139,14 +142,22 @@ function ZoteroPassagePage({
       />
       <SyncBar grimoireId={grimoireId} zotero={zotero} owner={owner} />
       <PassageNotices grimoireId={grimoireId} zotero={zotero} owner={owner} />
-      <div className="@container flex items-center gap-2">
+      <div className="flex items-center gap-2">
         <SearchField
           label={COPY.search}
           value={search}
           onValueChange={setSearch}
         />
         {checkable === true && (
-          <ZoteroFilterMenu hideChecked={hideChecked} onChange={setFilter} />
+          <Button
+            variant="secondary"
+            icon="filter"
+            className="shrink-0"
+            pressed={hideChecked}
+            onClick={toggleFilter}
+          >
+            {ZOTERO_COPY.filters.hideChecked}
+          </Button>
         )}
       </div>
       {zotero.references.length === 0 && <PassageEmpty>{empty}</PassageEmpty>}

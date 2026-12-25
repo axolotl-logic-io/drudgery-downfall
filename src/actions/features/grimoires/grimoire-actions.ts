@@ -61,14 +61,14 @@ async function startGrimoireAction(
           field: "name",
         };
       }
-      const grimoire = await startGrimoire(user.id, checked.data, {
+      const id = await startGrimoire(user.id, checked.data, {
         submissionId,
         startingContext: motivation,
       });
-      if (grimoire === undefined) {
+      if (id === undefined) {
         return { kind: "problem", text: NEW_GRIMOIRE_COPY.failed };
       }
-      return redirect(grimoirePath(grimoire.id), RedirectType.push);
+      return redirect(grimoirePath(id), RedirectType.push);
     },
     (text) => ({ kind: "problem", text }),
   );

@@ -16,7 +16,7 @@ async function endRateLimitWindowsFor(
   ended: { readonly address: string } | { readonly clientKey: string },
 ): Promise<void> {
   if ("address" in ended) {
-    const hmac = await addressHmac(ended.address);
+    const hmac = addressHmac(ended.address);
     await getDb()
       .delete(rateLimits)
       .where(
@@ -25,7 +25,7 @@ async function endRateLimitWindowsFor(
     return;
   }
   // Every address's HMAC has one length, so the client starts at one place.
-  const anyPair = addressAndClientKey(await addressHmac(""), "");
+  const anyPair = addressAndClientKey(addressHmac(""), "");
   const pairPrefix = anyPair.slice(0, anyPair.indexOf(":") + 1);
   await getDb()
     .delete(rateLimits)

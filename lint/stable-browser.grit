@@ -22,7 +22,7 @@ or {
     `$_.getAnimations($...)`,
     `document.fonts`
   } where {
-    $message = "Use settled or nextRenderingUpdate. To measure motion itself, use animationsOf."
+    $message = "Use settled or nextRenderingUpdate. A test of motion itself can call getAnimations under a biome-ignore comment that gives the reason."
   },
   `userEvent.tab($...)` where {
     $message = "Use tabForward to move focus to the next control."

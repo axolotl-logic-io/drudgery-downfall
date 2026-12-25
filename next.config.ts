@@ -7,7 +7,6 @@ import { securityHeaders } from "#src/server/shared/security-headers.ts";
 
 const NEXT_CACHE_WRAPPER =
   /next\/dist\/(?:esm\/)?server\/use-cache\/use-cache-wrapper\.js$/u;
-const ZOD_CORE = /zod\/v4\/core\/core\.js$/u;
 
 const nextConfig: NextConfig = {
   headers(): ReturnType<NonNullable<NextConfig["headers"]>> {
@@ -42,8 +41,9 @@ const nextConfig: NextConfig = {
   agentRules: false,
   experimental: {
     // `next dev` would otherwise write upgrade reminders for coding agents
-    // into the same file and check advisories at startup. Next.js
-    // upgrades are deliberate changes, with advisories reported by CI audits.
+    // into the same file and check npm's advisories at startup. Next.js
+    // upgrades are deliberate changes. The daily dependency audit reads npm's
+    // advisories and those that Next.js publishes on GitHub.
     agentUpgrade: false,
     globalNotFound: true,
     // Runs React Compiler inside Turbopack, without its Babel plugin.
@@ -59,10 +59,6 @@ const nextConfig: NextConfig = {
           all: ["foreign", { path: NEXT_CACHE_WRAPPER }],
         },
         loaders: ["./scripts/dependencies/patch-next-cache.mts"],
-      },
-      "core.js": {
-        condition: { all: ["browser", "foreign", { path: ZOD_CORE }] },
-        loaders: ["./scripts/dependencies/configure-browser-zod.mts"],
       },
       "*.css": {
         loaders: ["@tailwindcss/turbopack"],

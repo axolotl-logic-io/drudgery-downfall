@@ -11,7 +11,7 @@ import { taskChanges } from "./task-changes-test-kit.ts";
 import { twoGrimoires } from "./two-grimoires-test-kit.ts";
 
 describe("placing a task", () => {
-  test("puts it just before the other task and ends an open Redo", async () => {
+  test("puts it just before the other task", async () => {
     const { change } = await taskChanges();
     await change({ kind: "add", text: "Mix" });
     await change({ kind: "add", text: "Proof" });
@@ -21,13 +21,6 @@ describe("placing a task", () => {
       mix !== undefined && proof !== undefined && bake !== undefined,
       "Missing tasks",
     );
-    const extra = await change({ kind: "add", text: "Cool" });
-    requireTestCondition(extra.passage !== undefined, "Missing added task");
-    const undone = await change({
-      kind: "undo",
-      version: extra.passage.version,
-    });
-    requireTestCondition(undone.passage !== undefined, "Missing Undo version");
 
     const placed = await change({ kind: "place", id: mix.id, before: bake.id });
 
@@ -36,9 +29,6 @@ describe("placing a task", () => {
       { id: mix.id },
       { id: bake.id },
     ]);
-    await expect(
-      change({ kind: "redo", version: undone.passage.version }),
-    ).resolves.toMatchObject({ kind: "unchanged" });
   });
 });
 

@@ -32,11 +32,10 @@ function htmlText(text: string): string {
 interface SmokeCheck {
   readonly name: string;
   readonly path: string;
-  readonly init: RequestInit;
   readonly check: (
     response: Response,
     baseUrl: string,
-  ) => Promise<string | undefined>;
+  ) => Promise<string | undefined> | string | undefined;
 }
 
 function statusProblem(
@@ -49,19 +48,19 @@ function statusProblem(
   return `answered ${response.status}, expected ${expected}`;
 }
 
-function checkLogin(response: Response): Promise<string | undefined> {
-  return Promise.resolve(statusProblem(response, OK));
+function checkLogin(response: Response): string | undefined {
+  return statusProblem(response, OK);
 }
 
-function checkMaterialTexture(response: Response): Promise<string | undefined> {
+function checkMaterialTexture(response: Response): string | undefined {
   const problem = statusProblem(response, OK);
   if (problem !== undefined) {
-    return Promise.resolve(problem);
+    return problem;
   }
   if (response.headers.get("content-type")?.includes("image/webp")) {
-    return Promise.resolve(undefined);
+    return undefined;
   }
-  return Promise.resolve("expected a WebP image");
+  return "expected a WebP image";
 }
 
 async function checkSignUpPage(
@@ -93,40 +92,35 @@ async function checkSignUpPage(
   return `the page does not offer a "${signIn}" link to /login`;
 }
 
-function checkHome(
-  response: Response,
-  baseUrl: string,
-): Promise<string | undefined> {
+function checkHome(response: Response, baseUrl: string): string | undefined {
   const problem = statusProblem(response, TEMPORARY_REDIRECT);
   if (problem !== undefined) {
-    return Promise.resolve(problem);
+    return problem;
   }
   const location = response.headers.get("location");
   if (location === null) {
-    return Promise.resolve("redirected with no Location header");
+    return "redirected with no Location header";
   }
   if (new URL(location, baseUrl).pathname === "/login") {
-    return Promise.resolve(undefined);
+    return undefined;
   }
-  return Promise.resolve(`redirected to ${location}, expected /login`);
+  return `redirected to ${location}, expected /login`;
 }
 
 const CHECKS: readonly SmokeCheck[] = [
-  { name: "GET /login", path: "/login", init: {}, check: checkLogin },
+  { name: "GET /login", path: "/login", check: checkLogin },
   {
     name: "GET /textures/cloth.webp",
     path: "/textures/cloth.webp",
-    init: {},
     check: checkMaterialTexture,
   },
   {
     name: "GET /signup",
     path: "/signup",
-    init: {},
     check: (response: Response): Promise<string | undefined> =>
       checkSignUpPage(response, SIGNUP_COPY.intro, SIGNUP_COPY.signInLink),
   },
-  { name: "GET /", path: "/", init: {}, check: checkHome },
+  { name: "GET /", path: "/", check: checkHome },
 ];
 
 function describeError(error: unknown): string {
@@ -149,12 +143,11 @@ async function releaseBody(response: Response): Promise<void> {
 async function smokeFailure(
   baseUrl: string,
   fetchFn: SmokeFetch,
-  { name, path, init, check }: (typeof CHECKS)[number],
+  { name, path, check }: (typeof CHECKS)[number],
 ): Promise<string | undefined> {
   const url = new URL(path, baseUrl).href;
   try {
     const response = await fetchFn(url, {
-      ...init,
       redirect: "manual",
       signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS),
     });
@@ -177,18 +170,10 @@ async function smokeChecks(
   baseUrl: string,
   fetchFn: SmokeFetch,
 ): Promise<string[]> {
-  const failures: string[] = [];
-  let pending = Promise.resolve();
-  for (const check of CHECKS) {
-    pending = pending.then(async (): Promise<void> => {
-      const failure = await smokeFailure(baseUrl, fetchFn, check);
-      if (failure !== undefined) {
-        failures.push(failure);
-      }
-    });
-  }
-  await pending;
-  return failures;
+  const failures = await Array.fromAsync(CHECKS, (check) =>
+    smokeFailure(baseUrl, fetchFn, check),
+  );
+  return failures.filter((failure) => failure !== undefined);
 }
 
 // Vercel's Deployment Protection answers a preview URL with a redirect to its

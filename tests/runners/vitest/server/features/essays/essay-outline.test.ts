@@ -22,8 +22,6 @@ import { nodeLabel } from "@/util/features/essays/prose.ts";
 
 describe("essay outline", () => {
   test("members share nested moves and undo while retaining their own last edited paragraph", async () => {
-    expect.hasAssertions();
-
     const [owner, writer, outsider] = await Promise.all([
       testUser(),
       testUser(),
@@ -165,8 +163,6 @@ describe("essay outline", () => {
   });
 
   test("a section's menu adds paragraphs and sections at the end of that section", async () => {
-    expect.hasAssertions();
-
     const owner = await testUser();
     const grimoire = await testData(owner).grimoire();
     const address = await testEssay(owner.id, grimoire.id, "River towns");

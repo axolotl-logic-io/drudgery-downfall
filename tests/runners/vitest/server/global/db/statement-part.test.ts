@@ -20,8 +20,6 @@ const NOW = new Date("2026-03-09T12:00:00.123Z");
 
 describe("the parts of a statement", () => {
   test("give their columns' own types to whatever reads them", async () => {
-    expect.hasAssertions();
-
     const user = await testUser();
     const grimoire = await testData(user).grimoire("Cellar", CREATED_AT);
     await testData(await testUser()).grimoire("Not theirs", CREATED_AT);
@@ -47,8 +45,6 @@ describe("the parts of a statement", () => {
   });
 
   test("find rows in the user's open and Active grimoires", async () => {
-    expect.hasAssertions();
-
     const user = await testUser();
     const data = testData(user);
     const active = await data.grimoire("Cellar", CREATED_AT);

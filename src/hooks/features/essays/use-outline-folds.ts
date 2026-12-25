@@ -16,7 +16,6 @@ const NO_FOLDS: ReadonlySet<string> = new Set<string>();
 const preferences = createBrowserPreferences<ReadonlySet<string>>(
   (stored) =>
     new Set(NODE_ID.array().safeParse(parsePreferenceJson(stored)).data ?? []),
-  "silent",
 );
 
 interface OutlineFolds {

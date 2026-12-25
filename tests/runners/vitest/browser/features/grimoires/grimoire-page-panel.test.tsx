@@ -27,17 +27,9 @@ vi.mock(
   () => import("#tests/runners/vitest/shared/current-user-test-kit.ts"),
 );
 vi.mock(
-  import("@/server/features/experience/experience-reads.ts"),
-  () =>
-    import("#tests/runners/vitest/browser/shared/experience-reads-test-kit.ts"),
-);
-vi.mock(
   import("next/navigation"),
   () => import("#tests/runners/vitest/shared/router-test-kit.ts"),
 );
-vi.mock(import("next/server"), () => ({
-  connection: (): Promise<void> => Promise.resolve(),
-}));
 
 const CHOSEN_BREAK_MINUTES = 15;
 const TODAY = "2026-11-18";
@@ -206,7 +198,6 @@ describe("the grimoire panel", () => {
       vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
       onTestFinished(() => {
         vi.useRealTimers();
-        clock.mockRestore();
       });
       start.element().focus();
       await userEvent.keyboard("{Enter}");

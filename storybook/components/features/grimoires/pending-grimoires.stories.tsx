@@ -16,7 +16,7 @@ const INVITATIONS: readonly PendingGrimoire[] = [
   {
     grimoireId: GRIMOIRE_ID.parse("00000000-0000-4000-8000-000000000582"),
     name: "Archival Reading Group",
-    invitedBy: undefined,
+    invitedBy: "Grace Hopper",
   },
 ];
 

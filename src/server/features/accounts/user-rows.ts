@@ -10,7 +10,6 @@ const USER_ROW = z.object({
   id: USER_ID,
   // Normalized: trimmed and lower-cased.
   email: z.string(),
-  role: z.enum(users.role.enumValues),
   // The name shown in Members, if the user has given one.
   name: z
     .string()

@@ -37,12 +37,10 @@ function closeButton(): Locator {
   return dialog().getByRole(...named("button", QUICK_ADD_COPY.close));
 }
 
-async function open({ loading = false } = {}): Promise<void> {
+async function open(): Promise<void> {
   await sitePanel.open();
   await click(trigger());
-  if (!loading) {
-    await shown(dialog());
-  }
+  await shown(dialog());
 }
 
 const quickAdd: {

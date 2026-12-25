@@ -7,12 +7,16 @@
 // Tags identify what a read depends on:
 //   the account tag  everything of one user's own, and which grimoires and
 //                    invitations are open to them. Every cached read has
-//                    its reader's.
+//                    its reader's, except the signed-in user's own row.
 //   an own-read tag  one of the user's reads that a single write changes
-//                    and no other read depends on: their timer, their
-//                    Home pins or their snoozes. That write expires this tag alone, so it
-//                    leaves the user's other reads kept. The read has the
-//                    account tag too, so expiring the account expires it.
+//                    and no other read depends on: their timer, their Home
+//                    pins, their snoozes or their own row, "user". That
+//                    write expires this tag, and leaves the user's other
+//                    reads kept. The read has the account tag too, so
+//                    expiring the account expires it. Only "user" has no
+//                    other tag, so expiring the account doesn't expire it,
+//                    and a write to the user's name or time zone expires
+//                    both.
 //   a grimoire's tag
 //                    everything reached through one grimoire, for everyone
 //                    it is open to.

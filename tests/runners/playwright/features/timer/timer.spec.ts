@@ -11,7 +11,7 @@ import {
 } from "#tests/runners/playwright/shared/stable/playwright.ts";
 import { named } from "#tests/shared/stable/named.ts";
 import { TIMER_COPY } from "@/copy/features/timer/timer.ts";
-import { sharedTimerPath } from "@/util/features/timer/shared-timer-path.ts";
+import { obsTimerPath } from "@/util/features/timer/shared-timer-path.ts";
 
 const DEFAULT_WORK_MINUTES = 50;
 const DEFAULT_BREAK_MINUTES = 10;
@@ -23,7 +23,7 @@ test.describe("the timer's OBS URL", () => {
     page,
     newDevice,
   }) => {
-    const path = sharedTimerPath(account.id);
+    const path = obsTimerPath(account.id);
     const visitor = await (await newDevice()).newPage();
     await open(visitor, path);
     const shared = visitor.getByRole("main");
@@ -45,6 +45,8 @@ test.describe("the timer's OBS URL", () => {
     ).toHaveValue(new URL(path, page.url()).href);
 
     await expect(shared.getByRole("timer")).toBeVisible();
+    await expect(visitor.getByRole("banner")).toBeHidden();
+    await expect(visitor.getByRole("button")).toHaveCount(0);
     await expect(
       shared.getByText(
         TIMER_COPY.nextWithMinutes(

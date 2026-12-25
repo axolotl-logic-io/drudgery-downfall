@@ -152,9 +152,11 @@ function SprintPassage({
 
 // A running timer: the schedule's current phase, the time left of it and
 // its progress, kept to the browser's clock. It plays the timer's sound as
-// each period begins, and remembers the schedule's durations for the Timer
-// panel in this tab. A schedule that hasn't
-// started yet shows no countdown.
+// each period begins, unless the account's timer runs: CurrentTimerProvider
+// plays that one on every page. Another account's timer always plays, and
+// silences the reader's own. The schedule's durations are remembered for the
+// Timer panel in this tab, unless they are another account's. A schedule that
+// hasn't started yet shows no countdown.
 function TimerDisplay({
   schedule,
   clock = systemNowMs,
@@ -177,8 +179,8 @@ function TimerDisplay({
   const timer = useTimerNow(schedule, clock);
   const now = timer?.now;
   const phase = timer?.phase;
-  const soundTime = current?.schedule === undefined ? now : undefined;
-  useTimerSounds(schedule, soundTime, phase);
+  const soundTime = shared || current?.schedule === undefined ? now : undefined;
+  useTimerSounds(schedule, soundTime, phase, shared);
   const words = useSprintWords(
     accountTimer?.account,
     accountTimer?.history,

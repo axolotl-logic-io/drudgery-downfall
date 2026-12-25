@@ -1,9 +1,12 @@
 // Making, migrating and dropping the local databases that
 // database-names.ts names.
 import pg from "pg";
-import { isLocalDatabaseName, type LocalDatabase } from "./database-names.ts";
+import {
+  isLocalDatabaseName,
+  type LocalDatabase,
+  SERVER_VERSION,
+} from "./database-names.ts";
 import { applyMigrations } from "./migrations.ts";
-import { pinnedVersionProblem } from "./servers.ts";
 
 // The database a client connects to while it makes or drops another.
 const MAINTENANCE_DATABASE = "postgres";
@@ -29,6 +32,18 @@ class WrongServerError extends Error {
   override name = "WrongServerError";
 }
 
+// Why the database's server, which reports version, isn't the pinned image's,
+// or undefined if it is.
+function pinnedVersionProblem(
+  { url }: LocalDatabase,
+  version: string,
+): string | undefined {
+  if (version === SERVER_VERSION) {
+    return undefined;
+  }
+  return `The server on ${new URL(url).host} runs PostgreSQL ${version}, but the image that the Compose files pin runs ${SERVER_VERSION}: some other server holds its port. Stop it, or free the port. Don't start a PostgreSQL server of your own in its place: the tests need the pinned image.`;
+}
+
 // Connects to the maintenance database of database's server, refusing a
 // server that isn't the Compose image's version. The check rides on the
 // statement-timeout query each connection makes anyway. The caller ends the
@@ -52,7 +67,7 @@ async function connectToServer(
       [String(OPERATION_TIMEOUT_MS)],
     );
     const problem = pinnedVersionProblem(
-      database.url,
+      database,
       rows.at(0)?.version ?? "unknown",
     );
     if (problem !== undefined) {
@@ -122,6 +137,7 @@ export {
   doesDatabaseExist,
   dropDatabase,
   migrateDatabase,
+  pinnedVersionProblem,
   resetDatabase,
   WrongServerError,
 };

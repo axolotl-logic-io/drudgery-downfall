@@ -205,13 +205,12 @@ const OUTLINE_ONLY: ParagraphReads = {
   join: false,
 };
 
-// Locks the acting account, the grimoire, the essay and the user's membership,
-// in that order, and then the citations and references. A Writing event
-// references its grimoire, so the grimoire is locked before its essay and a
-// concurrent grimoire deletion can cascade without a lock cycle. The membership
-// comes after the essay, so a member can be removed while their save waits, and
-// the save then finds no one to save for. undefined when the essay is gone or
-// not open to user.
+// Locks the grimoire, the essay and the user's membership, in that order, and
+// then the citations and references. A Writing event references its grimoire,
+// so the grimoire is locked before its essay and a concurrent grimoire deletion
+// can cascade without a lock cycle. The membership comes after the essay, so a
+// member can be removed while their save waits, and the save then finds no one
+// to save for. undefined when the essay is gone or not open to user.
 async function lockOnce(
   { tx, user, address }: EssayWrite,
   reads: ParagraphReads,
@@ -231,16 +230,9 @@ async function lockOnce(
     tx,
     fields,
     (columns) => sql`
-    with account as (
-      select id from ${users} where ${eq(users.id, user)} for key share
-    ),
-    grimoire as (
+    with grimoire as (
       select ${grimoires.id}, ${grimoires.userId} from ${grimoires}
-      where ${and(
-        eq(grimoires.id, address.grimoireId),
-        grimoireOpenTo(user),
-        exists(sql`(select from account)`),
-      )}
+      where ${and(eq(grimoires.id, address.grimoireId), grimoireOpenTo(user))}
       for key share
     ),
     essay as (

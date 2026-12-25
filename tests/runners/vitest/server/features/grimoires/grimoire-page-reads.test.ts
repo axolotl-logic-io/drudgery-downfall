@@ -142,13 +142,13 @@ function sizeOf(page: GrimoirePage | undefined): number | undefined {
     case "overview":
       return section.folio.passages[0]?.contents.length;
     case "members":
-      return section.people?.members.length;
+      return section.people.members.length;
     case "list":
       return section.contents.length;
     case "essay":
       return section.essay.notes.length;
     case "zotero":
-      return section.zotero?.references.length;
+      return section.zotero.references.length;
     default:
       return undefined;
   }

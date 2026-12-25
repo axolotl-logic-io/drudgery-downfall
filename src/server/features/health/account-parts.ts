@@ -1,7 +1,6 @@
 // The parts that the replay's columns read from
 // (src/server/features/health/activity-replay.ts).
 import { eq, type SQL, sql, type WithSubquery } from "drizzle-orm";
-import { DEFAULT_TIME_ZONE } from "@/constants/features/accounts/accounts.ts";
 import type { UserId } from "@/domain/shared/ids.ts";
 import {
   CLOCK,
@@ -22,7 +21,6 @@ interface ReplayMoment {
 }
 
 const ACCOUNT_FIELDS = {
-  id: users.id,
   timeZone: users.timeZone,
   // JavaScript dates hold milliseconds, so the time is cut to those.
   since: sql`date_trunc('milliseconds', ${users.healthSince})`.mapWith(
@@ -37,15 +35,9 @@ const ACCOUNT: StatementPart<typeof ACCOUNT_FIELDS> = statementPart(
 
 const ME_FIELDS = {
   now: CLOCK.columns.now,
-  // When the user's health began, or now for an account that is gone.
-  since: sql`coalesce(${ACCOUNT.columns.since}, ${CLOCK.columns.now})`.mapWith(
-    users.healthSince,
-  ),
-  timeZone:
-    sql`coalesce(${ACCOUNT.columns.timeZone}, ${DEFAULT_TIME_ZONE})`.mapWith(
-      users.timeZone,
-    ),
-  found: sql<boolean>`${ACCOUNT.columns.id} is not null`,
+  // When the user's health began.
+  since: ACCOUNT.columns.since,
+  timeZone: ACCOUNT.columns.timeZone,
 } as const;
 
 // The user at the replay's moment, always one row.
@@ -63,9 +55,7 @@ function accountParts(
       const account = select.from(users).where(eq(users.id, user));
       return isLocked ? account.for("update") : account;
     }),
-    ME.as((select) =>
-      select.from(CLOCK.table).leftJoin(ACCOUNT.table, sql`true`),
-    ),
+    ME.as((select) => select.from(CLOCK.table).crossJoin(ACCOUNT.table)),
     openGrimoires(user),
   ];
 }

@@ -5,8 +5,6 @@ import {
   TROGLODYTE,
 } from "#tests/shared/fight-view-test-kit.ts";
 import { Badlands } from "@/components/features/fights/badlands.tsx";
-import { STREAKS_ID } from "@/components/features/streaks/streaks-id.ts";
-import { FIGHTS_COPY } from "@/copy/features/fights/fights.ts";
 import { MONSTERS } from "@/data/features/fights/monsters.ts";
 import type { BestiaryRow } from "@/domain/features/fights/bestiary.ts";
 import { FIGHT_ID } from "@/domain/features/fights/fight.ts";
@@ -48,7 +46,7 @@ export const Available = meta.story({
       withinReach: WITHIN_REACH,
       lockedCircles: LOCKED_CIRCLES,
       work: FULL_WORK,
-      blockers: [],
+      needsHealing: false,
     },
   },
 });
@@ -64,7 +62,7 @@ export const ActiveFight = meta.story({
       withinReach: WITHIN_REACH,
       lockedCircles: LOCKED_CIRCLES,
       work: FULL_WORK,
-      blockers: [],
+      needsHealing: false,
     },
   },
 });
@@ -76,12 +74,7 @@ export const BlockedWithoutHealth = meta.story({
       withinReach: WITHIN_REACH,
       lockedCircles: LOCKED_CIRCLES,
       work: { recurring: 2, oneOff: 0, words: 0 },
-      blockers: [
-        {
-          text: FIGHTS_COPY.noHealth,
-          action: { label: FIGHTS_COPY.healAction, href: `/#${STREAKS_ID}` },
-        },
-      ],
+      needsHealing: true,
     },
   },
 });

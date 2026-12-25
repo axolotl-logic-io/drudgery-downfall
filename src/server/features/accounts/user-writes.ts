@@ -52,8 +52,7 @@ async function endEverySession(id: UserId): Promise<void> {
 }
 
 // Saves name as the owner's name. The name must already be checked
-// (checkUserName), because the column's check is a little looser. An owner who
-// no longer exists saves nothing.
+// (checkUserName), because the column's check is a little looser.
 async function saveUserName(owner: UserId, name: string): Promise<void> {
   const [saved] = await withAppErrors("saveUserName", () =>
     getDb()
@@ -67,7 +66,7 @@ async function saveUserName(owner: UserId, name: string): Promise<void> {
 }
 
 // Saves the owner's time zone. Answers "missing", saving nothing, when
-// Postgres has no zone of that name or the owner no longer exists.
+// Postgres has no zone of that name.
 async function saveTimeZone(
   owner: UserId,
   timeZone: string,

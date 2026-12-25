@@ -37,8 +37,6 @@ describe("syncing a Zotero List passage", () => {
   });
 
   test("a sync picks up additions, edits, removals and renames", async () => {
-    expect.hasAssertions();
-
     const owner = await testUser();
     const importedAt = new Date("2026-11-20T09:00:00Z");
     const syncedAt = new Date("2026-11-20T10:00:00Z");

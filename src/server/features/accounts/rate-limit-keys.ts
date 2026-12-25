@@ -4,8 +4,7 @@
 // address.
 
 import { normalizeEmail } from "@/server/features/accounts/email.ts";
-import { hexadecimal } from "@/server/shared/crypto/hexadecimal.ts";
-import { hmacSha256 } from "@/server/shared/crypto/hmac.ts";
+import { hexHmacSha256 } from "@/server/shared/crypto.ts";
 import { readSessionSecret } from "@/server/shared/env.ts";
 
 // Sets the address HMAC apart from every other use of SESSION_SECRET.
@@ -16,12 +15,11 @@ const ADDRESS_AND_CLIENT_PREFIX = "address-client:";
 const CLIENT_PREFIX = "client:";
 
 // The address's HMAC, in hexadecimal, as the keys name it.
-async function addressHmac(address: string): Promise<string> {
-  const digest = await hmacSha256(
+function addressHmac(address: string): string {
+  return hexHmacSha256(
     readSessionSecret(),
     `${ADDRESS_KEY_LABEL}${normalizeEmail(address)}`,
   );
-  return hexadecimal(digest);
 }
 
 function addressKey(hmac: string): string {

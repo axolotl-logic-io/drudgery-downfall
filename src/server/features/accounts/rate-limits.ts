@@ -144,7 +144,7 @@ async function countSignInLinkRequest(
   clientKey: string,
   now: Date,
 ): Promise<LimitAnswer> {
-  const hmac = await addressHmac(address);
+  const hmac = addressHmac(address);
   const pairKey = addressAndClientKey(hmac, clientKey);
   const clientRowKey = clientKeyOf(clientKey);
   const addressRowKey = addressKey(hmac);

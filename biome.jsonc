@@ -1,8 +1,7 @@
 // Lint policy: Biome's `all` preset with every rule group, nursery included,
-// raised to "error", so any diagnostic fails `mise run lint`. Rules are turned
-// off for frameworks this app does not use, each under a comment naming the
-// framework, and in the scoped overrides at the end, each of which names its
-// files and the framework or platform practice that needs it. The policy
+// raised to "error", so any diagnostic fails `mise run lint`. The domains of
+// frameworks this app does not use are off, and scoped overrides name their
+// files and the framework or platform practice that needs them. The policy
 // exceptions are the function size and complexity metrics (#187) and the
 // nursery rules that contradict this codebase's conventions, each listed by
 // name below; every other rule of their groups stays on.
@@ -19,7 +18,6 @@
       "path": "./lint/subprocess-budget.grit",
       "includes": [
         "**/tests/**",
-        "**/vitest.config.mts",
         "!**/tests/runners/vitest/shared/subprocess-test-kit.mts"
       ]
     },
@@ -36,21 +34,11 @@
       "includes": ["**/tests/**", "!**/tests/shared/scratch-directory.mts"]
     },
     {
-      "path": "./lint/lint-test-kit.grit",
-      "includes": [
-        "**/tests/**",
-        "!**/tests/runners/vitest/shared/lint-test-kit.ts"
-      ]
-    },
-    "./lint/unique-test-locators.grit",
-    {
       "path": "./lint/role-test-locators.grit",
       "includes": [
         "**",
         // The touch target audit enumerates controls across all roles.
         "!tests/runners/vitest/browser/shared/touch-targets-test-kit.ts",
-        // The browser bar's colour is in <meta> tags, which have no role or text.
-        "!tests/runners/playwright/shared/parts/browser-bar/playwright.ts",
         // The kit measures the closed frame and the portal slot without roles.
         "!tests/runners/vitest/browser/shared/parts/grimoire-panel/browser.ts",
         // An empty side panel header has no role or text to locate.
@@ -65,8 +53,6 @@
       "path": "./lint/stable-playwright.grit",
       "includes": [
         "**",
-        // The measurement primitive implements boxOfNow with boundingBox.
-        "!tests/runners/vitest/browser/shared/stable/box.mts",
         // These verbs implement the stable Playwright API using the raw API.
         "!tests/runners/playwright/shared/stable/playwright.ts"
       ]
@@ -74,15 +60,6 @@
     "./lint/playwright-assertion-helpers.grit",
     "./lint/playwright-web-first.grit",
     "./lint/playwright-browser-references.grit",
-    // These rules check the Playwright configuration itself.
-    {
-      "path": "./lint/playwright-worker-count.grit",
-      "includes": ["**/playwright.config.ts"]
-    },
-    {
-      "path": "./lint/playwright-config-deadlines.grit",
-      "includes": ["**/playwright.config.ts"]
-    },
     "./lint/playwright-test-deadline.grit",
     {
       "path": "./lint/playwright-wait-deadline.grit",
@@ -134,14 +111,6 @@
         "tests/**",
         // The newDevice fixture owns context creation and cleanup.
         "!tests/runners/playwright/shared/fixtures.ts"
-      ]
-    },
-    {
-      "path": "./lint/zotero-sync.grit",
-      "includes": [
-        "tests/**",
-        // The Zotero part kit owns the Sync action and the wait for its reply.
-        "!tests/runners/playwright/shared/parts/zotero/playwright.ts"
       ]
     }
   ],
@@ -260,63 +229,9 @@
             "noExcessiveCognitiveComplexity": "off",
             "noExcessiveLinesPerFunction": "off"
           },
-          "correctness": {
-            // Naming a rule group in an override re-enables the rules of every
-            // domain in that group, so the other frameworks' rules are turned
-            // off again here, group by group. Qwik only:
-            "noQwikUseVisibleTask": "off",
-            "useImageSize": "off",
-            "useQwikClasslist": "off",
-            "useQwikLoaderLocation": "off",
-            "useQwikMethodUsage": "off",
-            "useQwikValidLexicalScope": "off",
-            // Solid only:
-            "noSolidDestructuredProps": "off",
-            // Vue only:
-            "noVueDataObjectDeclaration": "off",
-            "noVueDuplicateKeys": "off",
-            "noVueReservedKeys": "off",
-            "noVueReservedProps": "off",
-            "noVueSetupPropsReactivityLoss": "off",
-            "noVueVIfWithVFor": "off",
-            "useVueVForKey": "off",
-            "useVueValidTemplateRoot": "off",
-            "useVueValidVBind": "off",
-            "useVueValidVCloak": "off",
-            "useVueValidVElse": "off",
-            "useVueValidVElseIf": "off",
-            "useVueValidVHtml": "off",
-            "useVueValidVIf": "off",
-            "useVueValidVOn": "off",
-            "useVueValidVOnce": "off",
-            "useVueValidVPre": "off",
-            "useVueValidVText": "off",
-            "noVueImportCompilerMacros": "off",
-            "noVueRefAsOperand": "off",
-            "noVueVOnNumberValues": "off",
-            "useVueValidVFor": "off",
-            // React Native only:
-            "noReactNativeRawText": "off",
-            "useReactNativePlatformComponents": "off"
-          },
           "performance": {
             // React Compiler keeps functions stable where that saves a render.
-            "noJsxPropsBind": "off",
-            // Solid only:
-            "useSolidForComponent": "off",
-            // Vue only:
-            "useVueVapor": "off"
-          },
-          "suspicious": {
-            // Solid only:
-            "noReactSpecificProps": "off",
-            // Vue only:
-            "noVueArrowFuncInWatch": "off",
-            "useScopedStyles": "off",
-            // Turborepo only (checks env vars against turbo.json):
-            "noUndeclaredEnvVars": "off",
-            // React Native only:
-            "noReactNativeDeepImports": "off"
+            "noJsxPropsBind": "off"
           },
           "style": {
             // A ternary is shorter than a variable and an if. Nested ones stay off.
@@ -329,17 +244,6 @@
             // The opposite of useEarlyContinue below: loops skip an item
             // first, with `continue`, so the work stays at the top level.
             "noContinue": "off",
-            // Vue only:
-            "noVueOptionsApi": "off",
-            "useVueConsistentVBindStyle": "off",
-            "useVueConsistentVOnStyle": "off",
-            "useVueDefineMacrosOrder": "off",
-            "useVueHyphenatedAttributes": "off",
-            "useVueMultiWordComponentNames": "off",
-            "useVueConsistentDefinePropsDeclaration": "off",
-            "useVueNextTickPromise": "off",
-            // React Native only:
-            "noReactNativeLiteralColors": "off",
             // Playwright names its test function `test` and has no `it`, so
             // Vitest specs use `test` too.
             "useConsistentTestIt": {
@@ -425,24 +329,7 @@
             // For packages published to a registry. These are private, and
             // mise pins Node.
             "usePackageJsonCpu": "off",
-            "usePackageJsonEngines": "off",
-
-            // Astro only:
-            "noAstroConflictingSetDirectives": "off",
-            "noAstroSetHtmlDirective": "off",
-            "useAstroClientOnlyDirectiveValue": "off",
-            // Svelte only:
-            "noSvelteAtDebugTags": "off",
-            "noSvelteAtHtmlTags": "off",
-            "noSvelteExportLet": "off",
-            "noSvelteLegacyConst": "off",
-            "noSvelteUnnecessaryStateWrap": "off",
-            "useSvelteKitRuneImports": "off",
-            "useSvelteRequireEachKey": "off",
-            // Vue only:
-            "noVueDeprecatedScopedSlots": "off",
-            "noVueUndeclaredDirectives": "off",
-            "useVueBaseImport": "off"
+            "usePackageJsonEngines": "off"
           }
         }
       }
@@ -472,20 +359,7 @@
       "linter": {
         "rules": {
           "correctness": { "noNodejsModules": "off" },
-          "style": {
-            "noProcessEnv": "off",
-            "useNamingConvention": {
-              "level": "error",
-              "options": {
-                "conventions": [
-                  {
-                    "selector": { "kind": "objectLiteralProperty" },
-                    "match": "PATH|DATABASE_URL|DEPLOYMENT_ID|DEPLOYMENT_URL|GITHUB_OUTPUT|MISE_TRUSTED_CONFIG_PATHS|PRODUCTION_(?:HOST|DATABASE_ISOLATED)|VERCEL_(?:AUTOMATION_BYPASS_SECRET|ORG_ID|TOKEN)|(.+)"
-                  }
-                ]
-              }
-            }
-          }
+          "style": { "noProcessEnv": "off" }
         }
       }
     },
@@ -555,6 +429,8 @@
     // Subprocess fixtures use the platform's environment variable names.
     {
       "includes": [
+        "tests/runners/vitest/server/global/scripts/query.test.ts",
+        "tests/runners/vitest/server/global/scripts/release-migrate.test.ts",
         "tests/runners/vitest/shared/dev-server-test-kit.ts",
         "tests/runners/vitest/node/global/scripts/patch-next-cache.test.ts"
       ],
@@ -567,7 +443,7 @@
                 "conventions": [
                   {
                     "selector": { "kind": "objectLiteralProperty" },
-                    "match": "PATH|NODE_NO_WARNINGS|NODE_ENV|NEXT_TELEMETRY_DISABLED|NEXT_PRIVATE_DEBUG_CACHE|__NEXT_TEST_MODE|NEXT_TEST_LOG_VALIDATION|DATABASE_URL|DEPLOYMENT_ID|DEPLOYMENT_URL|GITHUB_OUTPUT|MISE_TRUSTED_CONFIG_PATHS|PRODUCTION_(?:HOST|DATABASE_ISOLATED)|VERCEL_(?:AUTOMATION_BYPASS_SECRET|ORG_ID|TOKEN)|(.+)"
+                    "match": "PATH|NODE_NO_WARNINGS|NODE_ENV|NEXT_TELEMETRY_DISABLED|NEXT_PRIVATE_DEBUG_CACHE|__NEXT_TEST_MODE|NEXT_TEST_LOG_VALIDATION|DATABASE_URL|DEPLOYMENT_ID|DEPLOYMENT_URL|GITHUB_OUTPUT|MISE_TRUSTED_CONFIG_PATHS|PRODUCTION_HOST|VERCEL_(?:AUTOMATION_BYPASS_SECRET|ORG_ID|TOKEN)|(.+)"
                   }
                 ]
               }
@@ -576,9 +452,6 @@
         }
       }
     },
-    // The overrides below are the only exceptions to the policy. Each covers a
-    // pattern that the framework or tool documents as the way to use it, and
-    // names the exact files that need it.
 
     // Next.js finds a route's UI through the default export of these special
     // files, and Next, drizzle-kit, Playwright, Storybook and Vitest read their
@@ -819,7 +692,6 @@
     // default export their runners load.
     {
       "includes": [
-        "scripts/dependencies/configure-browser-zod.mts",
         "scripts/dependencies/patch-next-cache.mts",
         "vitest.server-reset.ts"
       ],
@@ -867,6 +739,19 @@
       }
     },
 
+    // The site's hashes and signatures use Node's crypto module, in
+    // src/server/shared/crypto.ts alone.
+    {
+      "includes": ["src/server/shared/crypto.ts"],
+      "linter": {
+        "rules": {
+          "correctness": {
+            "noNodejsModules": "off"
+          }
+        }
+      }
+    },
+
     // The tests' email transport writes each email to a file, and the tests
     // read and watch them: src/server/shared/email/outbox.ts and
     // tests/shared/outbox-files-test-kit.ts, the smallest platform boundary for
@@ -888,8 +773,7 @@
       }
     },
 
-    // Storybook's Vite plugin runs only in Node during `storybook dev` and
-    // `storybook build` to read Server Action files before replacing them.
+    // Storybook's Vite plugin runs in Node, never in the browser.
     {
       "includes": [".storybook/server-actions-plugin.ts"],
       "linter": { "rules": { "correctness": { "noNodejsModules": "off" } } }

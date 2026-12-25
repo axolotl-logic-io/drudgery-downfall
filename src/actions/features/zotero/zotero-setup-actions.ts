@@ -106,7 +106,8 @@ async function connectZoteroAction(
       }
       return beginZoteroConnection(user.id, {
         origin: linkOrigin(),
-        returnTo: grimoirePath(grimoireId, section),
+        grimoireId,
+        section,
       });
     },
     (error) => ({ error }),
@@ -156,7 +157,6 @@ async function createZoteroPassageAction(
 
 // Saves the owner's passage name and whether the passage is checkable.
 async function saveZoteroPassageSettingsAction(
-  _previous: ZoteroFormState,
   form: FormData,
 ): Promise<ZoteroFormState> {
   const user = await requireUser();

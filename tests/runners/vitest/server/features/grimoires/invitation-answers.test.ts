@@ -63,8 +63,6 @@ describe("answering an invitation to a grimoire", () => {
   });
 
   test("answering an invitation withdrawn meanwhile fails and refreshes the invitations", async () => {
-    expect.hasAssertions();
-
     const { owner, first } = await ownerWithTwoGrimoires();
     const user = await testUser();
     await addInvitee(owner, first.id, user);

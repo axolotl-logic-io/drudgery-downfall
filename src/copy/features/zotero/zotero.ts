@@ -115,23 +115,14 @@ const ZOTERO_COPY = {
     count: (count: number): string =>
       formatQuantity(count, "reference", "references"),
   },
-  // The Filter menu beside the search on a Zotero List passage's page,
-  // and what it hides.
+  // The Hide checked button beside the search on a Zotero List passage's
+  // page, how many references it hides, and the button that shows them.
   filters: {
-    open: "Filter",
-    // The Filter button's name, with how many filters are on.
-    openWith: (on: number): string => {
-      if (on === 0) {
-        return "Filter";
-      }
-      return `Filter, ${formatCount(on)} on`;
-    },
-    label: "Filter references",
     hideChecked: "Hide checked",
-    clear: "Clear filters",
+    clear: "Show checked",
     hidden: (hidden: number, of: number): string =>
-      `${formatCount(hidden)} of ${formatQuantity(of, "reference", "references")} hidden by filters.`,
-    noMatch: "No references match these filters.",
+      `Checked references hidden: ${formatCount(hidden)} of ${formatCount(of)}.`,
+    noMatch: "Every matching reference is checked.",
   },
   settings: {
     name: "Name",

@@ -244,37 +244,17 @@ describe("moving a task to another grimoire", () => {
     ).resolves.toStrictEqual({ kind: "missing" });
   });
 
-  test("ends the open Undo and Redo of both passages", async () => {
+  test("ends the open Undo of the task's edit", async () => {
     const { owner, origin, destination, tasks, incoming, task } =
       await twoGrimoires();
-    const from = { grimoireId: origin.id, passageId: tasks.id };
-    const to = { grimoireId: destination.id, passageId: incoming.id };
-    async function change(
-      { grimoireId, passageId }: typeof from,
-      body: Parameters<typeof writePassageContents>[3],
-    ): Promise<number> {
-      const written = await writePassageContents(
-        owner.id,
-        grimoireId,
-        passageId,
-        body,
-      );
-      requireTestCondition(written.kind === "saved", "Nothing was saved");
-      return written.version;
-    }
-    async function openRedo(where: typeof from): Promise<number> {
-      const version = await change(where, { kind: "add", text: "Pack" });
-      return await change(where, { kind: "undo", version });
-    }
-    const edited = await change(from, {
+    const edited = await writePassageContents(owner.id, origin.id, tasks.id, {
       kind: "edit",
       id: task.id,
       text: "Buy a dictionary",
     });
-    const redoFrom = await openRedo(from);
-    const redoTo = await openRedo(to);
+    requireTestCondition(edited.kind === "saved", "Nothing was saved");
 
-    await change(from, {
+    await writePassageContents(owner.id, origin.id, tasks.id, {
       kind: "move",
       id: task.id,
       destination: incoming.id,
@@ -283,20 +263,8 @@ describe("moving a task to another grimoire", () => {
 
     await expect(
       writePassageContents(owner.id, origin.id, tasks.id, {
-        kind: "redo",
-        version: redoFrom,
-      }),
-    ).resolves.toStrictEqual({ kind: "unchanged" });
-    await expect(
-      writePassageContents(owner.id, destination.id, incoming.id, {
-        kind: "redo",
-        version: redoTo,
-      }),
-    ).resolves.toStrictEqual({ kind: "unchanged" });
-    await expect(
-      writePassageContents(owner.id, origin.id, tasks.id, {
         kind: "undo",
-        version: edited,
+        version: edited.version,
       }),
     ).resolves.toStrictEqual({ kind: "unchanged" });
     await expect(

@@ -107,6 +107,9 @@ const HOME_COPY = {
   // The pinned widgets, and the table of every widget under them.
   pinned: "Pinned widgets",
   noPins: `To show a widget here, select ${GRIMOIRE_OVERVIEW_COPY.pinAction} next to it in ${ALL_WIDGETS}.`,
+  // On another page, where a widget would show what the page tells of.
+  canPin: (widget: HomeWidget): string =>
+    `You can pin the ${WIDGETS[widget].name} widget on Home.`,
   all: ALL_WIDGETS,
   widgets: WIDGETS,
   // A Fight widget's size while no fight runs.

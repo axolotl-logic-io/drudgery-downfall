@@ -22,10 +22,7 @@ async function changeHomePins(
         .from(users)
         .where(eq(users.id, user))
         .for("no key update");
-      if (row === undefined) {
-        return "missing";
-      }
-      const pins = homePins(row.pins);
+      const pins = homePins(row?.pins);
       const changed = withPinChange(pins, change);
       if (changed === pins) {
         return "unchanged";

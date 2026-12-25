@@ -72,18 +72,14 @@ async function renderPanelTimer(): Promise<
   return { returnToTabAt, startTimer };
 }
 
-interface RunningTimer extends Pick<TestClock, "returnToTabAt"> {
-  readonly unmount: () => Promise<void>;
-}
-
 // The schedule running, with the clock at nowMs, under the header and
 // trail of the Timer page.
 async function renderTimer(
   schedule: TimerSchedule,
   nowMs: number = schedule.startMs,
-): Promise<RunningTimer> {
+): Promise<Pick<TestClock, "returnToTabAt">> {
   const { read, returnToTabAt } = createTimerClock(nowMs);
-  const screen = await render(
+  await render(
     <>
       <PageHeader
         showTimerPanel={false}
@@ -92,10 +88,7 @@ async function renderTimer(
       <TimerDisplay clock={read} schedule={schedule} />
     </>,
   );
-  return {
-    returnToTabAt,
-    unmount: (): Promise<void> => Promise.resolve(screen.unmount()),
-  };
+  return { returnToTabAt };
 }
 
 // The time minutes after the start of schedule.

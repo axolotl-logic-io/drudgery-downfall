@@ -19,7 +19,7 @@ import { normalizeEmail } from "@/server/features/accounts/email.ts";
 import { newToken } from "@/server/features/accounts/emailed-link.ts";
 import { invitationCounting } from "@/server/features/accounts/rate-limits.ts";
 import { grimoireInvitationEmail } from "@/server/features/grimoires/grimoire-invitation-email.ts";
-import { hexSha256 } from "@/server/shared/crypto/hexadecimal.ts";
+import { hexSha256 } from "@/server/shared/crypto.ts";
 import type { Transaction } from "@/server/shared/db/client.ts";
 import { databaseInstant } from "@/server/shared/db/database-clock.ts";
 import { lockGrimoires } from "@/server/shared/db/grimoire-write-lock.ts";
@@ -212,7 +212,7 @@ async function inviteToGrimoire(
   const { grimoireId, origin } = request;
   const email = normalizeEmail(request.email);
   const token = newToken();
-  const tokenHash = await hexSha256(token);
+  const tokenHash = hexSha256(token);
   const saved = await lockAndSaveInvitation({
     grimoireId,
     inviter,

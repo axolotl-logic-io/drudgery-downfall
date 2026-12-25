@@ -1,30 +1,24 @@
-// Compare main's branch protection with the required workflow jobs.
-import { readFile } from "node:fs/promises";
+// Compare main's branch protection with the jobs of every workflow that runs
+// on pull requests.
+import { glob, readFile } from "node:fs/promises";
 import process from "node:process";
+import { parse } from "yaml";
+import { z } from "zod";
 import { BRANCH_PROTECTION_BUDGET } from "#scripts/subprocess-budgets.ts";
 import { createSubprocesses } from "#scripts/subprocesses.mts";
 
 // The GitHub Actions app, which reports every workflow job's check.
 const GITHUB_ACTIONS = 15_368;
-const REQUIRED_WORKFLOWS = [
-  "lint.yml",
-  "shell-tests.yml",
-  "vitest-tests.yml",
-  "storybook-tests.yml",
-  "playwright-tests.yml",
-  "preview.yml",
-];
-const AUDIT = "dependency-audit.yml";
+const WORKFLOW_FILES = ".github/workflows/*.{yml,yaml}";
 const MAIN = "main";
 const REPOSITORY = "repos/{owner}/{repo}";
 
 const LINES = /\r?\n/u;
-const JOBS_KEY = /^jobs:\s*$/u;
-const TOP_LEVEL_KEY = /^\S/u;
-const JOB_KEY = /^ {2}(?<id>[\w-]+):\s*$/u;
-const JOB_NAME = /^ {4}name:\s*(?<name>\S.*?)\s*$/u;
-const JOB_ADVISORY = /^ {4}continue-on-error:\s*true\s*$/u;
-const QUOTES = /^["']|["']$/gu;
+// The parts of a workflow file that name its checks.
+const WORKFLOW = z.object({
+  on: z.record(z.string(), z.unknown()),
+  jobs: z.record(z.string(), z.object({ name: z.string().optional() })),
+});
 // A branch protection response as lines: "STRICT ENFORCE_ADMINS", then
 // "APP_ID CONTEXT" for each required check.
 const PROTECTION_LINES = [
@@ -43,99 +37,43 @@ interface BranchProtection {
   readonly enforceAdmins: boolean;
 }
 
-interface Workflows {
-  readonly required: readonly string[];
-  readonly audit: string;
-}
-
-interface Job {
-  readonly name: string;
-  // Whether the job has `continue-on-error: true`, so it can't fail the run.
-  readonly advisory: boolean;
-}
-
-function unquoted(value: string): string {
-  return value.trim().replaceAll(QUOTES, "");
-}
-
-// The lines of a workflow's top-level `jobs` mapping.
-function jobLines(workflow: string): string[] {
-  const lines = workflow.split(LINES);
-  const start = lines.findIndex((line) => JOBS_KEY.test(line));
-  if (start === -1) {
+// The check names that a workflow reports on a pull request. A matrix job can
+// report dynamic check names. Its stable dependent check is what branch
+// protection requires.
+function checkNames(text: string): string[] {
+  const { on, jobs } = WORKFLOW.parse(parse(text));
+  if (!("pull_request" in on)) {
     return [];
   }
-  const rest = lines.slice(start + 1);
-  const end = rest.findIndex((line) => TOP_LEVEL_KEY.test(line));
-  if (end === -1) {
-    return rest;
-  }
-  return rest.slice(0, end);
-}
-
-// A workflow's jobs by id, each with the check name it reports
-// and whether it is advisory. Reads the block-style YAML the
-// repository's workflows use.
-function jobsOf(workflow: string): Map<string, Job> {
-  const jobs = new Map<string, Job>();
-  let id = "";
-  for (const line of jobLines(workflow)) {
-    const { id: key } = JOB_KEY.exec(line)?.groups ?? {};
-    if (key) {
-      id = key;
-      jobs.set(id, { name: id, advisory: false });
-    }
-    const current = jobs.get(id);
-    const { name } = JOB_NAME.exec(line)?.groups ?? {};
-    if (current && name) {
-      jobs.set(id, { ...current, name: unquoted(name) });
-    }
-    if (current && JOB_ADVISORY.test(line)) {
-      jobs.set(id, { ...current, advisory: true });
-    }
-  }
-  return jobs;
-}
-
-// A matrix job can report dynamic check names. Its stable dependent check
-// is what branch protection requires.
-function checkNames(jobs: ReadonlyMap<string, Job>): string[] {
-  return [...jobs.values()]
-    .filter(({ advisory, name }) => !(advisory || name.includes("${{")))
-    .map(({ name }) => name);
+  return Object.entries(jobs)
+    .map(([id, { name = id }]) => name)
+    .filter((name) => !name.includes("${{"));
 }
 
 function listed(names: readonly string[]): string {
   return names.map((name) => `\`${name}\``).join(", ");
 }
 
-// The command that sets a branch's required checks to the expected ones,
+// The command that sets main's required checks to the expected ones,
 // keeping its `strict` setting, on one line for bash or zsh.
-function patchCommand(
-  branch: string,
-  isStrict: boolean,
-  names: readonly string[],
-): string {
+function patchCommand(isStrict: boolean, names: readonly string[]): string {
   // The API's snake_case names, written out as JSON.
   const checks = names.map(
     (context) =>
       `{"context":${JSON.stringify(context)},"app_id":${GITHUB_ACTIONS}}`,
   );
   const body = `{"strict":${JSON.stringify(isStrict)},"checks":[${checks.join(",")}]}`;
-  return `  gh api --method PATCH ${REPOSITORY}/branches/${branch}/protection/required_status_checks --input - <<< '${body}'`;
+  return `  gh api --method PATCH ${REPOSITORY}/branches/${MAIN}/protection/required_status_checks --input - <<< '${body}'`;
 }
 
 // The differences between the workflows and branch protection, each with
 // what to change; empty when they agree.
 function requiredCheckProblems(
-  workflows: Workflows,
+  workflows: readonly string[],
   rules: BranchProtection,
 ): string[] {
   const problems: string[] = [];
-  const auditChecks = checkNames(jobsOf(workflows.audit));
-  const expected = workflows.required.flatMap((workflow) =>
-    checkNames(jobsOf(workflow)),
-  );
+  const expected = workflows.flatMap(checkNames);
   const fromActions = new Set(
     rules.checks
       .filter(({ appId }) => appId === GITHUB_ACTIONS)
@@ -152,20 +90,13 @@ function requiredCheckProblems(
       parts.push(`  doesn't require ${listed(missing)} from GitHub Actions.`);
     }
     for (const { context, appId } of unknown) {
-      const check = `\`${context}\` (app ${appId})`;
-      if (appId === GITHUB_ACTIONS && auditChecks.includes(context)) {
-        parts.push(
-          `  requires ${check}, which runs in the standalone dependency audit.`,
-        );
-      } else {
-        parts.push(
-          `  requires ${check}, which no required workflow job reports.`,
-        );
-      }
+      parts.push(
+        `  requires \`${context}\` (app ${appId}), which no pull request workflow job reports.`,
+      );
     }
     parts.push(
       "  To require exactly the workflow jobs, run:",
-      patchCommand(MAIN, rules.strict, expected),
+      patchCommand(rules.strict, expected),
     );
     problems.push(parts.join("\n"));
   }
@@ -177,17 +108,15 @@ function requiredCheckProblems(
   return problems;
 }
 
-// A branch's protection, read through gh. gh reports a branch without
+// Main's branch protection, read through gh. gh reports a branch without
 // protection, or a failed request, on stderr, and the script stops.
-async function protectionOf(
-  branch: string,
-): Promise<BranchProtection | undefined> {
+async function mainProtection(): Promise<BranchProtection | undefined> {
   const subprocess = createSubprocesses(BRANCH_PROTECTION_BUDGET);
   const { status, stdout, stderr } = await subprocess.run(
     "gh",
     [
       "api",
-      `${REPOSITORY}/branches/${branch}/protection`,
+      `${REPOSITORY}/branches/${MAIN}/protection`,
       "--jq",
       PROTECTION_LINES,
     ],
@@ -197,7 +126,7 @@ async function protectionOf(
     process.stderr.write(stderr);
   }
   if (status !== 0) {
-    process.stderr.write(`Couldn't read \`${branch}\`'s branch protection.\n`);
+    process.stderr.write(`Couldn't read \`${MAIN}\`'s branch protection.\n`);
     return undefined;
   }
   const [settings = "", ...checks] = stdout.split(LINES).filter(Boolean);
@@ -213,20 +142,15 @@ async function protectionOf(
 }
 
 async function main(): Promise<void> {
-  const [required, audit] = await Promise.all([
-    Promise.all(
-      REQUIRED_WORKFLOWS.map((file) =>
-        readFile(`.github/workflows/${file}`, "utf8"),
-      ),
-    ),
-    readFile(`.github/workflows/${AUDIT}`, "utf8"),
-  ]);
-  const protection = await protectionOf(MAIN);
+  const workflows = await Array.fromAsync(glob(WORKFLOW_FILES), (file) =>
+    readFile(file, "utf8"),
+  );
+  const protection = await mainProtection();
   if (protection === undefined) {
     process.exitCode = 1;
     return;
   }
-  const problems = requiredCheckProblems({ required, audit }, protection);
+  const problems = requiredCheckProblems(workflows, protection);
   if (problems.length === 0) {
     process.stdout.write(
       "Branch protection matches the required jobs on main.\n",
@@ -241,5 +165,5 @@ if (import.meta.main) {
   await main();
 }
 
-export type { BranchProtection, Workflows };
+export type { BranchProtection };
 export { requiredCheckProblems };

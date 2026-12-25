@@ -96,7 +96,6 @@ const PENDING_COPY = {
   label: "Invitations",
   notice: "Invitation",
   invitedBy: (name: string): string => `${name} invited you to`,
-  invited: "You’re invited to",
   accept: "Accept",
   acceptLabel: (name: string): string => `Accept the invitation to ${name}`,
   decline: "Decline",
@@ -113,12 +112,8 @@ const PENDING_COPY = {
 } as const;
 
 const INVITATION_LINK_COPY = {
-  intro: (invitedBy: string | undefined, grimoireName: string): string => {
-    if (invitedBy === undefined) {
-      return `You’re invited to join the grimoire “${grimoireName}”. Continue to join it in this browser.`;
-    }
-    return `${invitedBy} invited you to join the grimoire “${grimoireName}”. Continue to join it in this browser.`;
-  },
+  intro: (invitedBy: string, grimoireName: string): string =>
+    `${invitedBy} invited you to join the grimoire “${grimoireName}”. Continue to join it in this browser.`,
   needsName: LINK_PAGE_COPY.signupIntro,
   otherAccount: (email: string): string =>
     `This invitation is for ${email}. Continuing signs this browser in to that account.`,

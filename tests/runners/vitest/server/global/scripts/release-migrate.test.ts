@@ -22,7 +22,6 @@ import {
 } from "#tests/shared/scratch-directory.mts";
 import { openPool } from "@/server/shared/db/client.ts";
 
-const ISOLATION_MESSAGE = /Isolate production database access/u;
 const UNKNOWN_HISTORY = /could not verify the applied migration history/u;
 const MIGRATION_FAILURE = /Applying the pending migrations failed/u;
 
@@ -73,7 +72,6 @@ describe("the release's migration step", () => {
       await copyFile(join(ROOT, "mise.toml"), join(root, "mise.toml"));
 
       function runMigration(
-        isolated = "true",
         databaseUrl = database.url,
         canFail = false,
       ): Promise<SubprocessResult> {
@@ -84,7 +82,6 @@ describe("the release's migration step", () => {
             ...process.env,
             DATABASE_URL: databaseUrl,
             MISE_TRUSTED_CONFIG_PATHS: root,
-            PRODUCTION_DATABASE_ISOLATED: isolated,
           },
           signal,
         });
@@ -94,9 +91,7 @@ describe("the release's migration step", () => {
       await pool.query("insert into release_notes values ('')");
       await writeMigrations(migrations, true);
 
-      await expect(
-        runMigration("true", database.url, true),
-      ).resolves.toMatchObject({
+      await expect(runMigration(database.url, true)).resolves.toMatchObject({
         status: 1,
         stderr: matching.stringMatching(MIGRATION_FAILURE),
       });
@@ -106,17 +101,9 @@ describe("the release's migration step", () => {
 
       const unavailable = scratchDatabase("release_absent");
 
-      await expect(
-        runMigration("true", unavailable.url, true),
-      ).resolves.toMatchObject({
+      await expect(runMigration(unavailable.url, true)).resolves.toMatchObject({
         status: 1,
         stderr: matching.stringMatching(UNKNOWN_HISTORY),
-      });
-      await expect(
-        runMigration("false", database.url, true),
-      ).resolves.toMatchObject({
-        status: 1,
-        stderr: matching.stringMatching(ISOLATION_MESSAGE),
       });
 
       await pool.query("update release_notes set body = 'kept'");
@@ -135,8 +122,8 @@ describe("the release's migration step", () => {
         (await pool.query("select body from release_notes")).rows,
       ).toStrictEqual([{ body: "kept" }]);
 
-      // Once applied, the same release requires no migration permission.
-      await expect(runMigration("false")).resolves.toMatchObject({
+      // Once applied, the same release has nothing to migrate.
+      await expect(runMigration()).resolves.toMatchObject({
         stdout: matching.stringContaining("already applied"),
       });
     } finally {

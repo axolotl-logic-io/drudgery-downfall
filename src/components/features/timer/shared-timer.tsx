@@ -4,7 +4,6 @@ import { type JSX, useCallback, useState } from "react";
 import { Notice } from "@/components/base/form-message.tsx";
 import { TimerDisplay } from "@/components/features/timer/timer-display.tsx";
 import { TimerLayout } from "@/components/features/timer/timer-layout.tsx";
-import { TimerSidePanel } from "@/components/features/timer/timer-side-panel.tsx";
 import { TIMER_COPY } from "@/copy/features/timer/timer.ts";
 import {
   SCHEDULE,
@@ -47,15 +46,12 @@ function SharedTimer({
     schedule = current.schedule ?? null;
   }
   return (
-    <>
-      <TimerLayout running={schedule !== null} focus={focus}>
-        {schedule === null && <Notice>{TIMER_COPY.sharedWaiting}</Notice>}
-        {schedule !== null && (
-          <TimerDisplay schedule={schedule} shared={!isOwnTimer} />
-        )}
-      </TimerLayout>
-      {focus === true && <TimerSidePanel />}
-    </>
+    <TimerLayout running={schedule !== null} focus={focus}>
+      {schedule === null && <Notice>{TIMER_COPY.sharedWaiting}</Notice>}
+      {schedule !== null && (
+        <TimerDisplay schedule={schedule} shared={!isOwnTimer} />
+      )}
+    </TimerLayout>
   );
 }
 

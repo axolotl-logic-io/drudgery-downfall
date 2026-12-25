@@ -13,8 +13,10 @@ import type { ActionResult } from "@/domain/shared/action-result.ts";
 import { GRIMOIRE_ID, type UserId } from "@/domain/shared/ids.ts";
 import { requireUser } from "@/server/features/accounts/current-user.ts";
 import { removeZoteroPassage } from "@/server/features/zotero/zotero-passage-writes.ts";
-import { moveZoteroReference } from "@/server/features/zotero/zotero-reference-move-writes.ts";
-import { editZoteroReference } from "@/server/features/zotero/zotero-reference-writes.ts";
+import {
+  editZoteroReference,
+  moveZoteroReference,
+} from "@/server/features/zotero/zotero-reference-writes.ts";
 import { syncZoteroPassage } from "@/server/features/zotero/zotero-sync.ts";
 import { grimoirePath } from "@/util/features/grimoires/grimoire-path.ts";
 

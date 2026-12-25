@@ -3,6 +3,7 @@ import {
   requestWithSession,
   signIn,
 } from "#tests/runners/vitest/server/shared/session-test-kit.ts";
+import { sampleGrimoireId } from "#tests/runners/vitest/shared/id-test-kit.ts";
 import { requireTestCondition } from "#tests/shared/condition-test-kit.ts";
 import { readPassages } from "#tests/shared/test-database/page-reads-test-kit.ts";
 import { testUser } from "#tests/shared/test-database/user-test-kit.ts";
@@ -40,6 +41,7 @@ describe("connecting Zotero and adding a Zotero List passage", () => {
   test("declining connects nothing, accepting lists the account's collections, and reconnecting or disconnecting revokes the earlier key", async () => {
     const owner = await testUser();
     const username = zoteroUsername();
+    const grimoireId = sampleGrimoireId();
 
     await expect(readZoteroSetup(owner.id)).resolves.toStrictEqual({
       kind: "not-connected",
@@ -48,7 +50,8 @@ describe("connecting Zotero and adding a Zotero List passage", () => {
     // Declining on Zotero's page returns to setup, which offers Connect again.
     const started = await beginZoteroConnection(owner.id, {
       origin: SITE,
-      returnTo: "/grimoires/a-grimoire?section=zotero",
+      grimoireId,
+      section: "zotero",
     });
     requireTestCondition(started.kind === "authorize", started.kind);
     const declined = await answerZoteroAuthorization(
@@ -68,7 +71,7 @@ describe("connecting Zotero and adding a Zotero List passage", () => {
 
     const returned = new URL(back.headers.get("location") ?? "");
 
-    expect(returned.pathname).toBe("/grimoires/a-grimoire");
+    expect(returned.pathname).toBe(`/grimoires/${grimoireId}`);
     expect(returned.searchParams.get("section")).toBe("zotero");
     expect(returned.searchParams.get("zotero")).toBe("failed");
     await expect(readZoteroKey(owner.id)).resolves.toBeUndefined();
@@ -140,7 +143,8 @@ describe("connecting Zotero and adding a Zotero List passage", () => {
 
     const started = await beginZoteroConnection(owner.id, {
       origin: SITE,
-      returnTo: "/library",
+      grimoireId: sampleGrimoireId(),
+      section: "zotero",
     });
     requireTestCondition(started.kind === "authorize", started.kind);
     const wider = new URL(started.url);

@@ -20,15 +20,12 @@ const PASSAGE: Passage = {
 };
 const STRETCH = "Stretch for ten minutes";
 
-function passage(
-  contents: readonly Task[],
-  shown: Passage = PASSAGE,
-): React.JSX.Element {
+function passage(contents: readonly Task[]): React.JSX.Element {
   return (
     <EditablePassage
       view="page"
       grimoireId={GRIMOIRE_ID}
-      passage={shown}
+      passage={PASSAGE}
       contents={contents}
       moveGrimoires={[]}
     />

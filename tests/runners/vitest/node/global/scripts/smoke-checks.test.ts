@@ -61,21 +61,15 @@ describe("smoke checks", () => {
     deadline.mockReturnValueOnce(
       AbortSignal.abort(new DOMException("Deadline expired", "TimeoutError")),
     );
-    try {
-      const failures = await smokeChecks(
-        "https://example.test",
-        async (_url: string, { signal }: RequestInit): Promise<Response> => {
-          await Promise.resolve();
-          signal?.throwIfAborted();
-          return new Response(null, { status: 503 });
-        },
-      );
+    const failures = await smokeChecks(
+      "https://example.test",
+      async (_url: string, { signal }: RequestInit): Promise<Response> => {
+        await Promise.resolve();
+        signal?.throwIfAborted();
+        return new Response(null, { status: 503 });
+      },
+    );
 
-      expect(failures).toContain(
-        "GET /login: request failed: Deadline expired",
-      );
-    } finally {
-      deadline.mockRestore();
-    }
+    expect(failures).toContain("GET /login: request failed: Deadline expired");
   });
 });

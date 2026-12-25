@@ -6,14 +6,13 @@ import { Notice } from "@/components/base/form-message.tsx";
 import { Stack } from "@/components/base/stack.tsx";
 import { TextLink } from "@/components/base/typography.tsx";
 import type { BadlandsView } from "@/components/features/fights/badlands-view.ts";
-import { FightBlockers } from "@/components/features/fights/fight-blockers.tsx";
 import {
   LockedCard,
   MonsterCard,
 } from "@/components/features/fights/monster-card.tsx";
 import { MonsterMedallion } from "@/components/features/fights/monster-details.tsx";
-import { HOME_PATH } from "@/constants/shared/routes.ts";
 import { FIGHTS_COPY } from "@/copy/features/fights/fights.ts";
+import { HOME_COPY } from "@/copy/features/home/home.ts";
 import type { MonsterId } from "@/domain/features/fights/monsters.ts";
 import {
   useGrimoireAction,
@@ -22,7 +21,7 @@ import {
 import { canHit } from "@/rules/features/fights/monsters.ts";
 
 function Badlands({ view }: { readonly view: BadlandsView }): JSX.Element {
-  const { fight, blockers, work, withinReach, lockedCircles } = view;
+  const { fight, needsHealing, work, withinReach, lockedCircles } = view;
   const report = useGrimoireActionNotification();
   const { start, busy } = useGrimoireAction(
     changeFightAction,
@@ -30,10 +29,10 @@ function Badlands({ view }: { readonly view: BadlandsView }): JSX.Element {
   );
   const [chosen, setChosen] = useState<MonsterId | undefined>(undefined);
   const [startedFight, setStartedFight] = useState(false);
-  const focusFightLink = useCallback(
-    (link: HTMLAnchorElement | null): void => {
+  const focusFightText = useCallback(
+    (text: HTMLSpanElement | null): void => {
       if (startedFight === true) {
-        link?.focus();
+        text?.focus();
       }
     },
     [startedFight],
@@ -51,19 +50,15 @@ function Badlands({ view }: { readonly view: BadlandsView }): JSX.Element {
     );
   }
   const fightChoice: typeof choose | undefined =
-    fight === undefined && blockers.length === 0 ? choose : undefined;
+    fight === undefined && !needsHealing ? choose : undefined;
   return (
     <Stack className="@container" gap={4}>
       {fight !== undefined && (
         <Notice leading={<MonsterMedallion monster={fight.monster} />}>
-          {FIGHTS_COPY.finishFight(fight.monster.name)}{" "}
-          <TextLink
-            className="min-w-target wrap-anywhere"
-            href={HOME_PATH}
-            ref={focusFightLink}
-          >
-            <span className="font-semibold">{FIGHTS_COPY.fightOnHome}</span>
-          </TextLink>
+          <span ref={focusFightText} tabIndex={-1}>
+            {FIGHTS_COPY.finishFight(fight.monster.name)}{" "}
+            {HOME_COPY.canPin("fight")}
+          </span>
         </Notice>
       )}
       <ul
@@ -91,10 +86,10 @@ function Badlands({ view }: { readonly view: BadlandsView }): JSX.Element {
           <LockedCard circle={circle} key={circle} />
         ))}
       </ul>
-      {fight === undefined && blockers.length > 0 && (
-        <div className="text-muted">
-          <FightBlockers blockers={blockers} />
-        </div>
+      {needsHealing === true && (
+        <p className="text-sm wrap-anywhere text-muted">
+          {FIGHTS_COPY.noHealth} {HOME_COPY.canPin("recurring")}
+        </p>
       )}
       <p className="mt-2 border-t border-line-row pt-2 text-xs text-muted">
         {FIGHTS_COPY.artCredit(

@@ -18,6 +18,9 @@ interface LocalDatabase {
 const SERVER_USER = "postgres";
 const DEVELOPMENT_SERVER = "127.0.0.1:5434";
 const TEST_SERVER = "127.0.0.1:5433";
+// The PostgreSQL version of the image both Compose files pin, as
+// server_version reports it. Change it with the images.
+const SERVER_VERSION = "17.11";
 const MAX_NAME_LENGTH = 63;
 // The only names this module makes, so the only ones a reset may drop: a
 // role's database, or a scratch database beside it.
@@ -51,4 +54,4 @@ function isLocalDatabaseName(name: string): boolean {
 }
 
 export type { DatabaseRole, LocalDatabase };
-export { isLocalDatabaseName, localDatabase, scratchDatabase };
+export { isLocalDatabaseName, localDatabase, SERVER_VERSION, scratchDatabase };

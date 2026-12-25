@@ -90,7 +90,7 @@ async function removeEssayNote(
     return "missing";
   }
   expireReads({ grimoires: [address.grimoireId] });
-  return await signRemovedNote(user, address, removed);
+  return signRemovedNote(user, address, removed);
 }
 
 // Puts back a note that this user removed, with its id and date. A second
@@ -101,7 +101,7 @@ async function restoreEssayNote(
   note: RemovedNote,
 ): Promise<"saved" | "missing"> {
   let rows: readonly unknown[] = [];
-  if (await isRemovedNote(user, address, note)) {
+  if (isRemovedNote(user, address, note)) {
     const db = getDb();
     rows = await withAppErrors("restoreEssayNote", () =>
       db

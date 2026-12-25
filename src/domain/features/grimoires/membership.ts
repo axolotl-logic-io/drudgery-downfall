@@ -51,8 +51,8 @@ interface GrimoirePeople {
 // A grimoire the user is invited to and hasn't accepted, as Pending lists it:
 // the grimoire's name and who invited them, and nothing else of the grimoire.
 type PendingGrimoire = Row<typeof PENDING_FIELDS> & {
-  // The inviter's display name, or undefined if their account is gone.
-  readonly invitedBy: string | undefined;
+  // The inviter's display name.
+  readonly invitedBy: string;
 };
 
 export type {

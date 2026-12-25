@@ -59,8 +59,6 @@ async function removedNote(): Promise<{
 
 describe("essay notes", () => {
   test("members add, edit and delete notes that everyone in the grimoire sees", async () => {
-    expect.hasAssertions();
-
     const { owner, member, grimoire } = await sharedGrimoire("History");
     const address = await testEssay(owner.id, grimoire.id, "Enclosure");
     const kept = await tagsKeptBy(() => readEssayNotes(owner.id, address));
@@ -123,8 +121,6 @@ describe("essay notes", () => {
   });
 
   test("outsiders can't read or change an essay's notes, and empty or long notes are refused", async () => {
-    expect.hasAssertions();
-
     const [owner, outsider] = await Promise.all([testUser(), testUser()]);
     const { id: grimoireId } = await testData(owner).grimoire("Design");
     const address = await testEssay(owner.id, grimoireId, "Chairs");

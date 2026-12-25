@@ -12,7 +12,7 @@ import {
   sealZoteroSecret,
   ZoteroSecretError,
 } from "@/server/features/zotero/api/zotero-secret.ts";
-import { isEqualInConstantTime } from "@/server/shared/crypto/hmac.ts";
+import { isEqualInConstantTime } from "@/server/shared/crypto.ts";
 import { lockAccountForWrite } from "@/server/shared/db/account-write-lock.ts";
 import type { Transaction } from "@/server/shared/db/client.ts";
 import { databaseInstant } from "@/server/shared/db/database-clock.ts";
@@ -191,7 +191,7 @@ async function saveZoteroConnection(
         }
         throw error;
       }
-      if (await isEqualInConstantTime(previousApiKey, apiKey)) {
+      if (isEqualInConstantTime(previousApiKey, apiKey)) {
         return undefined;
       }
       return previousApiKey;

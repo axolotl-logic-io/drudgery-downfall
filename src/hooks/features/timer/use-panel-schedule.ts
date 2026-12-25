@@ -12,7 +12,6 @@ import { useBrowserPreference } from "@/hooks/shared/use-browser-preference.ts";
 const PANEL_SCHEDULE = "timer:panel";
 const preferences = createBrowserPreferences(
   (stored) => SCHEDULE.safeParse(parsePreferenceJson(stored)).data,
-  "failed-write",
   "sessionStorage",
 );
 

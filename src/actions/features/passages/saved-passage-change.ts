@@ -10,11 +10,14 @@ function savedPassageChange(
     passageId,
   }: Pick<PassageHistoryRequest, "grimoireId" | "passageId">,
   version: number,
-  kind: PassageHistoryRequest["change"]["kind"] = "undo",
 ): SavedPassageChange {
   return {
     kind: "saved",
-    historyRequest: { grimoireId, passageId, change: { kind, version } },
+    historyRequest: {
+      grimoireId,
+      passageId,
+      change: { kind: "undo", version },
+    },
   };
 }
 

@@ -2,12 +2,8 @@
 
 import { eq } from "drizzle-orm";
 import { describe, expect, test } from "vitest";
-import {
-  lockAccount,
-  writeWhileHeld,
-} from "#tests/runners/vitest/server/shared/lock-test-kit.ts";
+import { writeWhileHeld } from "#tests/runners/vitest/server/shared/lock-test-kit.ts";
 import { signIn } from "#tests/runners/vitest/server/shared/session-test-kit.ts";
-import { sampleUserId } from "#tests/runners/vitest/shared/id-test-kit.ts";
 import { testUser } from "#tests/shared/test-database/user-test-kit.ts";
 import { startCurrentTimerAction } from "@/actions/features/timer/current-timer-actions.ts";
 import { EMPTY_TIMER } from "@/constants/features/timer/timer.ts";
@@ -17,7 +13,6 @@ import { readCurrentTimer } from "@/server/features/timer/current-timer-reads.ts
 import { startCurrentTimer } from "@/server/features/timer/current-timer-writes.ts";
 import { getDb } from "@/server/shared/db/client.ts";
 import { accountTimers } from "@/server/shared/db/tables/account-timers.ts";
-import { users } from "@/server/shared/db/tables/users.ts";
 
 const FIRST = { workMinutes: 25, breakMinutes: 5 };
 const SECOND = { workMinutes: 50, breakMinutes: 10 };
@@ -46,7 +41,7 @@ describe("starting a timer", () => {
     function start(
       durations: typeof FIRST,
       atMs: number,
-    ): Promise<CurrentTimer | undefined> {
+    ): Promise<CurrentTimer> {
       return startCurrentTimer(id, durations, () => atMs);
     }
 
@@ -126,24 +121,6 @@ describe("starting a timer", () => {
         { schedule: { ...FIRST, startMs: START_MS }, fromMs: START_MS },
       ],
     });
-  });
-
-  test("saves nothing for an account that is gone, or that goes meanwhile", async () => {
-    const missing = sampleUserId();
-    const { id } = await testUser();
-
-    await expect(startCurrentTimer(missing, FIRST)).resolves.toBeUndefined();
-
-    const settled = await writeWhileHeld(
-      async (tx, startWrites) => {
-        await lockAccount(tx, id);
-        await startWrites();
-        await tx.delete(users).where(eq(users.id, id));
-      },
-      () => startCurrentTimer(id, FIRST),
-    );
-
-    expect(settled).toStrictEqual([{ status: "fulfilled", value: undefined }]);
   });
 
   test("answers the page with the saved timer, or with a problem for another account's page", async () => {

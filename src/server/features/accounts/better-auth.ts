@@ -13,7 +13,6 @@
 
 import { drizzleAdapter } from "better-auth/adapters/drizzle";
 import { createAuthEndpoint } from "better-auth/api";
-import { deleteSessionCookie } from "better-auth/cookies";
 import { type BetterAuthOptions, betterAuth } from "better-auth/minimal";
 import { magicLink } from "better-auth/plugins/magic-link";
 import { drizzle } from "drizzle-orm/node-postgres";
@@ -28,13 +27,12 @@ import {
   SECONDS_PER_MINUTE,
 } from "@/constants/shared/time.ts";
 import {
-  deriveKey,
   linkOrigin,
   newToken,
 } from "@/server/features/accounts/emailed-link.ts";
 import { SESSION_COOKIE_NAME } from "@/server/features/accounts/session-cookie.ts";
 import { signInLinkEmail } from "@/server/features/accounts/sign-in-link-email.ts";
-import { hexSha256 } from "@/server/shared/crypto/hexadecimal.ts";
+import { hexHmacSha256, hexSha256 } from "@/server/shared/crypto.ts";
 import { getPool } from "@/server/shared/db/client.ts";
 import {
   accounts,
@@ -43,7 +41,7 @@ import {
   verifications,
 } from "@/server/shared/db/tables/sessions.ts";
 import { users } from "@/server/shared/db/tables/users.ts";
-import { sendEmail } from "@/server/shared/email/send-email.ts";
+import { sendEmailWithRetries } from "@/server/shared/email/send-email.ts";
 import { readSessionSecret } from "@/server/shared/env.ts";
 
 const SESSION_DAYS = 30;
@@ -62,8 +60,8 @@ const LINK_METADATA = z
   .optional();
 
 // Starts a session for an existing user and sets its cookie: for a grimoire
-// invitation's acceptance link, which the site checks itself. Fails if the
-// user no longer exists. Server code alone can call it.
+// invitation's acceptance link, which the site checks itself. Server code alone
+// can call it.
 const startSession = createAuthEndpoint(
   "/start-session",
   {
@@ -83,13 +81,12 @@ const startSession = createAuthEndpoint(
   },
 );
 
-// Ends the session that the request's cookie signs in, and deletes the
-// cookie. A cookie that Better Auth didn't sign ends nothing. Unlike Better
-// Auth's own sign-out, it reads neither the session nor the user's accounts
-// first: only providers' sign-outs and database hooks on deleted sessions
-// need them, and the site has neither. As in that one, the browser
-// loses its cookie even when the session can't be deleted. Server code alone
-// can call it.
+// Ends the session that the request's cookie signs in, and leaves the cookie
+// for the caller to delete. A cookie that Better Auth didn't sign ends nothing.
+// Unlike Better Auth's own sign-out, it reads neither the session nor the
+// user's accounts first: only providers' sign-outs and database hooks on
+// deleted sessions need them, and the site has neither. As in that one, a
+// session that can't be deleted is only logged. Server code alone can call it.
 const endSession = createAuthEndpoint(
   "/end-session",
   { method: "POST", requireHeaders: true, metadata: { SERVER_ONLY: true } },
@@ -109,7 +106,6 @@ const endSession = createAuthEndpoint(
         logger.error("Failed to delete session from database", error);
       }
     }
-    deleteSessionCookie(ctx);
     return ctx.json({ ended: true });
   },
 );
@@ -131,11 +127,11 @@ async function sendSignInLink({
   if (destination !== undefined) {
     url.searchParams.set(SIGN_IN_DESTINATION_PARAMETER, destination);
   }
-  await sendEmail(
+  await sendEmailWithRetries(
     signInLinkEmail({
       to: email,
       url: url.href,
-      idempotencyKey: `login-link/${await hexSha256(token)}`,
+      idempotencyKey: `login-link/${hexSha256(token)}`,
     }),
   );
 }
@@ -156,7 +152,7 @@ type SitePlugins = [
 // them. No request can set them (input: false), and the database fills in
 // those that a new account is made without.
 type UserFields = Record<
-  "role" | "accountState" | "timeZone",
+  "accountState" | "timeZone",
   { readonly type: "string"; readonly input: false }
 >;
 type AuthOptions = Omit<BetterAuthOptions, "user"> & {
@@ -190,7 +186,6 @@ const OPTIONS: Omit<AuthOptions, "secret" | "baseURL"> = {
   rateLimit: { enabled: false },
   user: {
     additionalFields: {
-      role: { type: "string", input: false },
       accountState: { type: "string", input: false },
       timeZone: { type: "string", input: false },
     },
@@ -231,7 +226,10 @@ const OPTIONS: Omit<AuthOptions, "secret" | "baseURL"> = {
     magicLink({
       expiresIn: SIGN_IN_LINK_MINUTES * SECONDS_PER_MINUTE,
       generateToken: newToken,
-      storeToken: { type: "custom-hasher", hash: hexSha256 },
+      storeToken: {
+        type: "custom-hasher",
+        hash: (token: string) => Promise.resolve(hexSha256(token)),
+      },
       sendMagicLink: sendSignInLink,
     }),
     { id: "site-sessions", endpoints: { startSession, endSession } },
@@ -240,31 +238,31 @@ const OPTIONS: Omit<AuthOptions, "secret" | "baseURL"> = {
 
 type Auth = ReturnType<typeof betterAuth<AuthOptions>>;
 
-let instance: Promise<Auth> | undefined;
+let instance: Auth | undefined;
 
 // The key Better Auth signs session cookies with.
-function authSecret(): Promise<string> {
-  return deriveKey(readSessionSecret(), SECRET_PURPOSE);
+function authSecret(): string {
+  return hexHmacSha256(readSessionSecret(), SECRET_PURPOSE);
 }
 
-async function makeAuth(): Promise<Auth> {
-  const secret = await authSecret();
-  return betterAuth<AuthOptions>({ ...OPTIONS, secret, baseURL: linkOrigin() });
+function makeAuth(): Auth {
+  return betterAuth<AuthOptions>({
+    ...OPTIONS,
+    secret: authSecret(),
+    baseURL: linkOrigin(),
+  });
 }
 
 // The site's Better Auth instance, made on first use. A failure to make it
 // is not kept, so the next use tries again.
-function auth(): Promise<Auth> {
-  instance ??= makeAuth().catch((error: unknown) => {
-    instance = undefined;
-    throw error;
-  });
+function auth(): Auth {
+  instance ??= makeAuth();
   return instance;
 }
 
 // The verifications row identifier of the link that holds token.
-async function signInLinkIdentifier(token: string): Promise<string> {
-  return `${SIGN_IN_LINK_PREFIX}${await hexSha256(token)}`;
+function signInLinkIdentifier(token: string): string {
+  return `${SIGN_IN_LINK_PREFIX}${hexSha256(token)}`;
 }
 
 // The address a sign-in link's stored value signs in, or undefined for a

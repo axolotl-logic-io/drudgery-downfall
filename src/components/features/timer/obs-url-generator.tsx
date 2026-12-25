@@ -18,7 +18,7 @@ import type { UserId } from "@/domain/shared/ids.ts";
 import { useCopyUrl } from "@/hooks/features/timer/use-copy-url.ts";
 import { useIsHydrated } from "@/hooks/shared/use-hydrated.ts";
 import { timerPhaseAt } from "@/util/features/timer/schedule.ts";
-import { sharedTimerPath } from "@/util/features/timer/shared-timer-path.ts";
+import { obsTimerPath } from "@/util/features/timer/shared-timer-path.ts";
 
 function ObsPreview({
   schedule,
@@ -43,7 +43,8 @@ function ObsPreview({
   );
 }
 
-// Shares the account's current timer with a browser source or another visitor.
+// Gives the URL that shows only the account's current timer, for a browser
+// source.
 function ObsUrlGenerator({
   account,
   schedule,
@@ -53,7 +54,7 @@ function ObsUrlGenerator({
 }): JSX.Element {
   const hydrated = useIsHydrated();
   const [opened, setOpened] = useState(false);
-  const path = sharedTimerPath(account);
+  const path = obsTimerPath(account);
   const url = hydrated ? new URL(path, globalThis.location.origin).href : "";
   const { copy, forget } = useCopyUrl(url, TIMER_COPY.obsCopyFailed);
   useLayoutEffect((): (() => void) | undefined => {

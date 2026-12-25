@@ -17,10 +17,7 @@ describe("passage settings", () => {
       type: "task",
     };
 
-    const invalid = await savePassageAction(
-      {},
-      formOf({ ...fields, name: " " }),
-    );
+    const invalid = await savePassageAction(formOf({ ...fields, name: " " }));
 
     expect(invalid.nameProblem).toBe(PASSAGES_COPY.nameProblem("missing"));
 
@@ -31,7 +28,7 @@ describe("passage settings", () => {
       (await readPassages(owner.id, grimoireId)).map(({ name }) => name),
     ).toStrictEqual(["Tasks", "Ideas"]);
 
-    await expect(savePassageAction({}, formOf(fields))).resolves.toStrictEqual({
+    await expect(savePassageAction(formOf(fields))).resolves.toStrictEqual({
       saved: true,
     });
 
@@ -53,7 +50,7 @@ describe("passage settings", () => {
       passageId: added.id,
     });
 
-    await expect(savePassageAction({}, edit)).resolves.toStrictEqual({
+    await expect(savePassageAction(edit)).resolves.toStrictEqual({
       saved: true,
     });
     expect((await readPassages(owner.id, grimoireId)).at(-1)).toMatchObject({
@@ -64,7 +61,7 @@ describe("passage settings", () => {
 
     await signIn(stranger);
 
-    expect((await savePassageAction({}, edit)).error).toBe(
+    expect((await savePassageAction(edit)).error).toBe(
       PASSAGES_COPY.unavailable,
     );
     await expect(readPassages(stranger.id, grimoireId)).resolves.toStrictEqual(

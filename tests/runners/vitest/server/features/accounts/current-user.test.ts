@@ -40,21 +40,19 @@ describe("the signed-in user", () => {
     ).resolves.toBeUndefined();
   });
 
-  test("has the role, name, account state and time zone of their row", async () => {
+  test("has the name, account state and time zone of their row", async () => {
     const user = await testUser();
     await signIn(user);
 
     await expect(currentUser()).resolves.toStrictEqual({
       id: user.id,
       email: user.email,
-      role: "user",
       name: undefined,
       accountState: "signed_up",
       timeZone: "UTC",
     });
 
     const changed = {
-      role: "admin",
       name: "Mabel",
       accountState: "invited",
       timeZone: "America/Los_Angeles",
@@ -90,13 +88,9 @@ describe("the signed-in user", () => {
     const user = await testUser();
     await signIn(user);
     const query = vi.spyOn(Client.prototype, "query");
-    try {
-      await expect(currentUser()).resolves.toHaveProperty("id", user.id);
+    await expect(currentUser()).resolves.toHaveProperty("id", user.id);
 
-      expect(query).toHaveBeenCalledTimes(1);
-    } finally {
-      query.mockRestore();
-    }
+    expect(query).toHaveBeenCalledTimes(1);
   });
 
   test("is no one without a session, or once it expires, which ends it", async () => {
@@ -117,21 +111,20 @@ describe("the signed-in user", () => {
     await expect(currentUser()).resolves.toBeUndefined();
   });
 
-  test.for([
-    { role: "admin" },
-    { accountState: "invited" },
-    { timeZone: "Asia/Tokyo" },
-  ])("cannot set %o through Better Auth", async (fields) => {
-    const user = await testUser();
-    await signIn(user);
-    const headers = new Headers({
-      cookie: (await sessionCookies()).toString(),
-    });
-    const body = { name: "Mabel", ...fields };
+  test.for([{ accountState: "invited" }, { timeZone: "Asia/Tokyo" }])(
+    "cannot set %o through Better Auth",
+    async (fields) => {
+      const user = await testUser();
+      await signIn(user);
+      const headers = new Headers({
+        cookie: (await sessionCookies()).toString(),
+      });
+      const body = { name: "Mabel", ...fields };
 
-    await expect(
-      (await auth()).api.updateUser({ body, headers }),
-    ).rejects.toThrow("is not allowed to be set");
-    await expect(currentUser()).resolves.toStrictEqual(user);
-  });
+      await expect(
+        (await auth()).api.updateUser({ body, headers }),
+      ).rejects.toThrow("is not allowed to be set");
+      await expect(currentUser()).resolves.toStrictEqual(user);
+    },
+  );
 });

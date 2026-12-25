@@ -64,7 +64,7 @@ async function HeaderLinksAt({
     path.length === 2 &&
     path[0] === GRIMOIRES_SEGMENT &&
     grimoire !== undefined;
-  // The Focus Timer hides the header, so its page shows the Timer panel.
+  // The Focus Timer has no panels.
   return SignedInHeader({
     trail: <TrailBand items={breadcrumbs} />,
     showTimerPanel: !hasGrimoirePanel && timerFocus !== true,

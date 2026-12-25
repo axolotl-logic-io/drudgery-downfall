@@ -30,11 +30,9 @@ import { PASSAGES_COPY } from "@/copy/features/passages/passages.ts";
 import type { Grimoire } from "@/domain/features/grimoires/grimoire.ts";
 import type { GrimoireStatus } from "@/domain/features/grimoires/grimoire-status.ts";
 import type { ActionResult } from "@/domain/shared/action-result.ts";
-import type { FormState } from "@/domain/shared/form-state.ts";
 import { useNotification } from "@/hooks/shared/use-notification.ts";
 import { useRequest } from "@/hooks/shared/use-request.ts";
 
-const IDLE: FormState = { kind: "idle" };
 const STATUS_CONTROL = {
   active: {
     label: GRIMOIRE_STATUS_COPY.restore,
@@ -118,13 +116,12 @@ function GrimoireSettings({
     field: HTMLInputElement | null,
   ): Promise<void> {
     const isSaved = await request(async (): Promise<ActionResult> => {
-      const result = await renameGrimoireAction(IDLE, form);
-      if (result.kind === "invalid") {
-        return { kind: "problem", text: result.message };
+      const result = await renameGrimoireAction(form);
+      if (result.kind === "saved") {
+        notify(GRIMOIRE_COPY.titleSaved);
+        setEditing(false);
       }
-      notify(GRIMOIRE_COPY.titleSaved);
-      setEditing(false);
-      return { kind: "saved" };
+      return result;
     });
     // The field shows the problem. The busy Save button lost its focus.
     if (!isSaved) {

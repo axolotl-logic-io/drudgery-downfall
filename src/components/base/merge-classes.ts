@@ -7,13 +7,7 @@ const mergeClasses = extendTailwindMerge({
     theme: {
       animate: ["experience-arrival", "pop-in", "pop-out", "trail-loading"],
       aspect: ["trading-card"],
-      container: [
-        "fight-progress",
-        "fight-summary",
-        "folio",
-        "streak-table",
-        "zotero-filter",
-      ],
+      container: ["fight-progress", "fight-summary", "folio", "streak-table"],
       font: [
         "action",
         "body",

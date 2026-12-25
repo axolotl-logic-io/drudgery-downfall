@@ -149,7 +149,15 @@ describe("header breadcrumbs", () => {
   const readingSection = {
     kind: "zotero",
     passage: READING,
-    zotero: undefined,
+    zotero: {
+      passage: READING,
+      collectionName: "Reading",
+      checkable: false,
+      syncedAt: new Date("2026-12-18T12:00:00Z"),
+      unavailable: undefined,
+      lastSync: { kind: "synced", at: "2026-12-18T12:00:00Z" },
+      references: [],
+    },
   } as const;
   const choresSection = {
     kind: "list",
@@ -226,7 +234,14 @@ describe("header breadcrumbs", () => {
   });
 
   test("the Members page sits under its grimoire", async () => {
-    openMornings({ kind: "members", people: undefined });
+    openMornings({
+      kind: "members",
+      people: {
+        owner: { id: MEMBER.id, displayName: "Owner" },
+        members: [],
+        invited: [],
+      },
+    });
 
     await expect(
       headerBreadcrumbs(MEMBER, ["grimoires", MORNINGS_ID], {

@@ -13,7 +13,7 @@ import type {
 import type { UserId } from "@/domain/shared/ids.ts";
 import { displayName } from "@/server/features/accounts/display-name.ts";
 import { TOKEN_FORMAT } from "@/server/features/accounts/emailed-link.ts";
-import { hexSha256 } from "@/server/shared/crypto/hexadecimal.ts";
+import { hexSha256 } from "@/server/shared/crypto.ts";
 import { getDb } from "@/server/shared/db/client.ts";
 import {
   grimoireInvitationOpenTo,
@@ -47,7 +47,7 @@ const LINK_FIELDS = {
 
 // What an acceptance link reads as before anyone continues.
 type InvitationLink = Row<typeof LINK_FIELDS> & {
-  readonly invitedBy: string | undefined;
+  readonly invitedBy: string;
   // Whether the invitee's account needs a name to continue.
   readonly needsName: boolean;
 };
@@ -135,7 +135,7 @@ async function readInvitationLink(
   if (!TOKEN_FORMAT.test(token)) {
     return undefined;
   }
-  const tokenHash = await hexSha256(token);
+  const tokenHash = hexSha256(token);
   const [row] = await withAppErrors("readInvitationLink", () =>
     getDb()
       .select({
@@ -147,7 +147,7 @@ async function readInvitationLink(
       .from(grimoireInvitations)
       .innerJoin(grimoires, eq(grimoires.id, grimoireInvitations.grimoireId))
       .innerJoin(users, eq(users.id, grimoireInvitations.inviteeId))
-      .leftJoin(inviters, eq(inviters.id, grimoireInvitations.inviterId))
+      .innerJoin(inviters, eq(inviters.id, grimoireInvitations.inviterId))
       .where(
         and(
           eq(grimoireInvitations.tokenHash, tokenHash),
@@ -159,9 +159,11 @@ async function readInvitationLink(
     return undefined;
   }
   const { accountState, inviterName, inviterEmail, ...link } = row;
-  const invitedBy: string | undefined =
-    inviterEmail === null ? undefined : displayName(inviterName, inviterEmail);
-  return { ...link, invitedBy, needsName: accountState === "invited" };
+  return {
+    ...link,
+    invitedBy: displayName(inviterName, inviterEmail),
+    needsName: accountState === "invited",
+  };
 }
 
 export { peopleColumn, readInvitationLink, toGrimoirePeople };

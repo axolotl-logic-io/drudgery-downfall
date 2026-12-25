@@ -82,7 +82,7 @@ describe("the changes sent from a passage", () => {
     ).resolves.toStrictEqual([]);
   });
 
-  test("offer an Undo and then a Redo, which work once each", async () => {
+  test("offer an Undo, which works once and offers nothing", async () => {
     const { owner, grimoire, passageId } = await taskChanges();
     await signIn(owner);
 
@@ -92,44 +92,30 @@ describe("the changes sent from a passage", () => {
       change: { kind: "add", text: "Buy flour" },
     });
     requireTestCondition(
-      added.kind === "saved" && added.historyRequest?.change.kind === "undo",
+      added.kind === "saved" && added.historyRequest !== undefined,
       "The add offered no Undo",
     );
-    const undone = await changeTaskAction(added.historyRequest);
-    requireTestCondition(
-      undone.kind === "saved" && undone.historyRequest?.change.kind === "redo",
-      "The Undo offered no Redo",
-    );
 
+    await expect(changeTaskAction(added.historyRequest)).resolves.toStrictEqual(
+      { kind: "saved" },
+    );
     await expect(
       readTasksNow(owner.id, grimoire.id, passageId),
     ).resolves.toStrictEqual([]);
-    await expect(changeTaskAction(added.historyRequest)).resolves.toMatchObject(
-      { kind: "problem" },
+    await expect(changeTaskAction(added.historyRequest)).resolves.toStrictEqual(
+      { kind: "problem", text: PASSAGES_COPY.changeProblems.unchanged },
     );
-    await expect(
-      changeTaskAction(undone.historyRequest),
-    ).resolves.toMatchObject({ kind: "saved" });
-    await expect(
-      changeTaskAction(undone.historyRequest),
-    ).resolves.toMatchObject({ kind: "problem" });
-    await expect(
-      readTasksNow(owner.id, grimoire.id, passageId),
-    ).resolves.toMatchObject([{ text: "Buy flour" }]);
   });
 
-  test("no longer include a change to recurring", async () => {
-    const { owner, grimoire, passageId, change } = await taskChanges();
-    const added = await change({ kind: "add", text: "Water the plants" });
-    const task = added.passage?.tasks[0];
-    requireTestCondition(task !== undefined, "Missing task");
+  test("refuse a change of an unknown kind", async () => {
+    const { owner, grimoire, passageId } = await taskChanges();
     await signIn(owner);
 
     await expect(
       changeTaskAction({
         grimoireId: grimoire.id,
         passageId,
-        change: { kind: "recurring", id: task.id, cadence: "weekly" },
+        change: { kind: "juggle" },
       }),
     ).resolves.toMatchObject({
       kind: "problem",

@@ -17,7 +17,6 @@ const ACCOUNT_COPY = {
   nameProblems: {
     "multi-line": "A name is one line. Take out the line break.",
     "too-long": `A name is at most ${formatCount(USER_NAME_MAX)} characters.`,
-    braces: "A name can’t hold { or }.",
   },
   timeZoneHeading: "Time zone",
   timeZoneLabel: "Time zone",

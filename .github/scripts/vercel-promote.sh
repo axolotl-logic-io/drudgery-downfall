@@ -10,8 +10,10 @@
 # caller checks the production domain with vercel-deployment.sh. Needs
 # VERCEL_TOKEN, VERCEL_ORG_ID (the team) and VERCEL_PROJECT_ID.
 #
-# The release workflow uses this rather than `vercel promote`, which answers
-# "User not found" with the workflows' token (#239).
+# The release workflow uses this rather than `vercel promote`, which answered
+# "User not found" with the workflows' token in Vercel CLI 64.0.1 (#239): the
+# command looks up the token's user (GET /v2/user) first. Test it again when
+# the CLI no longer makes that request for a token.
 set -euo pipefail
 
 id="${1:?usage: vercel-promote.sh <deployment id>}"

@@ -4,11 +4,7 @@ import {
   type Page,
   type Response,
 } from "@playwright/test";
-import {
-  nextRenderingUpdate,
-  waitForCondition as pollCondition,
-  settle,
-} from "#tests/shared/stable/in-page.ts";
+import { nextRenderingUpdate, settle } from "#tests/shared/stable/in-page.ts";
 import { HYDRATED_ATTRIBUTE } from "@/hooks/shared/use-hydrated.ts";
 
 interface ActionOptions {
@@ -167,43 +163,6 @@ async function revisit(
   await settled(page);
 }
 
-// Timed actions sample the outcome promptly enough to time it. Ordinary
-// assertions use Playwright's web-first matchers and their retry intervals.
-async function measureVisibility(
-  target: Locator,
-  expected: "visible" | "hidden",
-  url?: RegExp,
-): Promise<void> {
-  const sampleInterval = 2;
-  await expect
-    .poll(
-      (): Promise<boolean> => {
-        if (url !== undefined && !url.test(target.page().url())) {
-          return Promise.resolve(false);
-        }
-        if (expected === "hidden") {
-          return target.isHidden();
-        }
-        return target.isVisible();
-      },
-      { intervals: [sampleInterval] },
-    )
-    .toBe(true);
-}
-
-// isMet runs in Node. Use page.evaluate inside it for observations
-// that need the page. Sample again after the browser renders.
-async function waitForCondition(
-  page: Page,
-  name: string,
-  isMet: () => boolean | Promise<boolean>,
-  limit: number,
-): Promise<void> {
-  await pollCondition(name, isMet, limit, () =>
-    page.evaluate(nextRenderingUpdate),
-  );
-}
-
 async function reduceMotion(page: Page): Promise<void> {
   await page.emulateMedia({ reducedMotion: "reduce" });
   await page.evaluate(nextRenderingUpdate);
@@ -215,13 +174,11 @@ export {
   click,
   fill,
   fillEditable,
-  measureVisibility,
   open,
   press,
   reduceMotion,
   revisit,
   select,
   settled,
-  waitForCondition,
   whenHydrated,
 };

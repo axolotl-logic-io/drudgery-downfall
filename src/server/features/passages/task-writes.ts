@@ -8,7 +8,7 @@ import type { TaskChange } from "@/domain/features/passages/task.ts";
 import type { GrimoireId, UserId } from "@/domain/shared/ids.ts";
 import { checkOff } from "@/server/features/passages/check-off-writes.ts";
 import type { SavedChange } from "@/server/features/passages/passage-inverse.ts";
-import { reversePassageChange } from "@/server/features/passages/passage-undo.ts";
+import { undoPassageChange } from "@/server/features/passages/passage-undo.ts";
 import {
   addTask,
   type QuickAdd,
@@ -65,8 +65,8 @@ function changeWithin(
   if (change.kind === "add" || change.kind === "quick-add") {
     return addTask(tx, user, target, change);
   }
-  if (change.kind === "undo" || change.kind === "redo") {
-    return reversePassageChange(tx, user, target, change);
+  if (change.kind === "undo") {
+    return undoPassageChange(tx, user, target, change);
   }
   if (change.kind === "place") {
     return placeTask(tx, user, target, change);

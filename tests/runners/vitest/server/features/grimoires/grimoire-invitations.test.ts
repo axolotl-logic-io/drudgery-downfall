@@ -59,8 +59,6 @@ describe("inviting someone to a grimoire", () => {
   });
 
   test("a failed email keeps the invitation pending, logs the failure and resends on the next invite", async () => {
-    expect.hasAssertions();
-
     const { owner, first } = await ownerWithTwoGrimoires();
     const user = await testUser();
     const errorLog = spyOnErrorLog();

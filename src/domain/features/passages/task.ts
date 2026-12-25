@@ -22,7 +22,6 @@ const TASK_CHANGE = z.discriminatedUnion("kind", [
     cadence: z.enum(CADENCES).optional(),
   }),
   z.object({ kind: z.literal("undo"), version: z.number().int().positive() }),
-  z.object({ kind: z.literal("redo"), version: z.number().int().positive() }),
   // A text edit can also set a task's cadence. Omit it to keep the cadence.
   z.object({
     kind: z.literal("edit"),
@@ -71,7 +70,7 @@ type PassageHistoryRequest = Pick<
   PassageChangeRequest,
   "grimoireId" | "passageId"
 > & {
-  readonly change: Extract<TaskChange, { kind: "undo" | "redo" }>;
+  readonly change: Extract<TaskChange, { kind: "undo" }>;
 };
 
 // A saved action, with the request for changeTaskAction that reverses what

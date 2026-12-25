@@ -55,10 +55,10 @@ function SplitDialog({
     }
     setFailed(false);
     const wasSaved = await sendOne(() => onSplit(texts).catch(() => false));
-    if (wasSaved === true) {
+    if (wasSaved) {
       onOpenChange(false);
     }
-    setFailed(wasSaved === false);
+    setFailed(!wasSaved);
   }
   function submitSplit(event: SubmitEvent<HTMLFormElement>): void {
     reportAsyncEventFailure(submit(event));

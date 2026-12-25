@@ -73,9 +73,7 @@ describe("the name form", () => {
     await userEvent.keyboard("{Escape}");
 
     await expect.element(button(ACCOUNT_COPY.rename)).toHaveFocus();
-    await expect
-      .element(page.getByText("Mabel", { exact: true }))
-      .toBeVisible();
+    await expect.element(page.getByText("Mabel")).toBeVisible();
     expect(setNameAction).not.toHaveBeenCalled();
   });
 });

@@ -6,7 +6,7 @@ import { buttonAppearance } from "@/components/base/button-appearance.ts";
 import { HeldRoom } from "@/components/base/held-room.tsx";
 import { Icon } from "@/components/base/icon.tsx";
 import { mergeClasses } from "@/components/base/merge-classes.ts";
-import { FightBlockers } from "@/components/features/fights/fight-blockers.tsx";
+import { TextLink } from "@/components/base/typography.tsx";
 import {
   FIGHT_HEADING_CLASSES,
   FIGHT_LABEL_CLASSES,
@@ -19,6 +19,7 @@ import {
 } from "@/components/features/fights/fight-stats.tsx";
 import type { FightView } from "@/components/features/fights/fight-view.ts";
 import { HealthChange } from "@/components/features/fights/health-change.tsx";
+import { STREAKS_ID } from "@/components/features/streaks/streaks-id.ts";
 import { BADLANDS_PATH } from "@/constants/shared/routes.ts";
 import { FIGHTS_COPY } from "@/copy/features/fights/fights.ts";
 import type { FightInProgress } from "@/domain/features/fights/fight.ts";
@@ -152,11 +153,11 @@ function FightCardLayout({
 }
 
 interface FightCardProps {
-  readonly view: Pick<FightView, "fight" | "result" | "blockers">;
+  readonly view: Pick<FightView, "fight" | "result" | "needsHealing">;
 }
 
 function FightCardContents({
-  view: { fight, result, blockers },
+  view: { fight, result, needsHealing },
 }: FightCardProps): JSX.Element {
   const headingId = useId();
   const { busy, flee, headingRef } = useFlee(fight);
@@ -198,7 +199,7 @@ function FightCardContents({
                 >
                   {FIGHTS_COPY.heading}
                 </h4>
-                {blockers.length === 0 && (
+                {!needsHealing && (
                   <p className="mt-1 mb-2.5 text-sm text-muted">
                     {FIGHTS_COPY.noMonster}
                   </p>
@@ -224,10 +225,18 @@ function FightCardContents({
         </>
       }
     >
-      {fight === undefined && blockers.length > 0 && (
-        <FightBlockers blockers={blockers} className="mb-2.5" />
+      {needsHealing === true && (
+        <p className="mb-2.5 text-sm wrap-anywhere">
+          {FIGHTS_COPY.noHealth}{" "}
+          <TextLink
+            className="pointer-coarse:inline-flex pointer-coarse:min-h-target pointer-coarse:max-w-full pointer-coarse:min-w-target pointer-coarse:items-center pointer-coarse:wrap-anywhere"
+            href={`/#${STREAKS_ID}`}
+          >
+            {FIGHTS_COPY.healAction}
+          </TextLink>
+        </p>
       )}
-      {fight === undefined && blockers.length === 0 && (
+      {fight === undefined && !needsHealing && (
         <Link
           href={BADLANDS_PATH}
           {...buttonAppearance({

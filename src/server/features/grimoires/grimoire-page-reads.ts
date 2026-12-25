@@ -71,7 +71,7 @@ type GrimoireSection =
     }
   | {
       readonly kind: "members";
-      readonly people: GrimoirePeople | undefined;
+      readonly people: GrimoirePeople;
     }
   | {
       // The grimoire has no such passage.
@@ -93,7 +93,7 @@ type GrimoireSection =
   | {
       readonly kind: "zotero";
       readonly passage: Passage;
-      readonly zotero: ZoteroPassage | undefined;
+      readonly zotero: ZoteroPassage;
     };
 
 interface GrimoirePage {

@@ -3,10 +3,9 @@
 # is on. `mise run db:migrate` makes the database, and empties it
 # when it has a migration that the checkout lacks or has changed
 # (scripts/db/migrate.ts).
-# The PostgreSQL version of the pinned image below, as server_version reports
-# it. Change it with the image: the local database scripts and the test
+# When you change the pinned image, change SERVER_VERSION in
+# scripts/db/database-names.ts too: the local database scripts and the test
 # setup refuse a server on this port that reports another version.
-x-server-version: "17.11"
 name: drudgery-downfall-dev-db
 services:
   postgres:

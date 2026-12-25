@@ -30,10 +30,7 @@ const PASSAGE_FORM = NAMED_PASSAGE_SETTINGS.extend({
   destination: GRIMOIRE_ID.optional(),
 });
 
-async function savePassageAction(
-  _previous: PassageFormState,
-  form: FormData,
-): Promise<PassageFormState> {
+async function savePassageAction(form: FormData): Promise<PassageFormState> {
   const user = await requireUser();
   const draft = draftOf(form);
   const input = PASSAGE_FORM.safeParse(draft);

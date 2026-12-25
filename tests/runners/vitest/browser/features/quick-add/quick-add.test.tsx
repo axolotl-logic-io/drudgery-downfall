@@ -80,10 +80,9 @@ function quickAddHeader({
 
 async function openQuickAdd(
   inputs: Partial<QuickAddInputs> = {},
-  options: { readonly loading?: boolean } = {},
 ): Promise<void> {
   await render(quickAddHeader(inputs));
-  await quickAdd.open(options);
+  await quickAdd.open();
 }
 
 describe("the Quick Add dialog", () => {

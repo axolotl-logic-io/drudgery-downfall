@@ -84,12 +84,9 @@ async function wheelUp(context: BrowserCommandContext): Promise<void> {
 // How many test files each browser runs at once, per browser project. Every
 // action a test takes (a click, a hover, a key) waits on the page's frames,
 // and pages that start together starve each other's: with Vitest's default
-// of one file per core but one, 9 pages per browser, the first tests of a
-// file that started in that first batch took up to 3.4 s, and
-// failed the 15 s test timeout when the machine was about 4 times busier
-// (#351's verify). With 2 the slowest browser test took 0.9-1.1 s, the
-// browser projects alone took the same 24 s as with 9, since their longest
-// file sets the wall time, and the whole run about 8 s longer.
+// of one file per core but one, tests could exceed their timeout on a busy
+// machine (#351). A higher limit saves a browser project little time, since
+// its longest file sets how long it takes.
 const BROWSER_FILES_AT_ONCE = 2;
 
 // Every browser project runs its tests in Chromium only.
@@ -272,6 +269,9 @@ export default defineConfig({
     // top or in beforeAll is gone by the first test.
     mockReset: true,
     restoreMocks: true,
+    // A test without an assertion fails: a callback may never run, and a loop
+    // may have no rows.
+    expect: { requireAssertions: true },
     projects: [
       {
         test: {

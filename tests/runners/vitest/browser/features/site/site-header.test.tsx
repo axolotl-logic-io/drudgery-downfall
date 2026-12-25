@@ -25,10 +25,6 @@ import {
   installThemeFonts,
   loadFonts,
 } from "#tests/runners/vitest/browser/shared/theme-fonts-test-kit.ts";
-import {
-  usePathname,
-  useSearchParams,
-} from "#tests/runners/vitest/shared/router-test-kit.ts";
 import { named } from "#tests/shared/stable/named.ts";
 import {
   listQuickAddGrimoiresAction,
@@ -47,17 +43,6 @@ import { ESSAY_COPY } from "@/copy/features/essays/essay.ts";
 import { GRIMOIRES_PAGE_COPY } from "@/copy/features/grimoires/grimoires-page.ts";
 import { CREDITS_COPY } from "@/copy/features/site/credits.ts";
 import { SITE_COPY } from "@/copy/shared/site.ts";
-
-// SignedInHeader reads the session and reports experience gains.
-vi.mock(
-  import("@/server/features/experience/experience-reads.ts"),
-  () =>
-    import("#tests/runners/vitest/browser/shared/experience-reads-test-kit.ts"),
-);
-vi.mock(
-  import("@/server/features/accounts/current-user.ts"),
-  () => import("#tests/runners/vitest/shared/current-user-test-kit.ts"),
-);
 
 // The panel of a signed-in user.
 function signedInPanel(): JSX.Element {
@@ -112,11 +97,6 @@ describe("site header", () => {
     // The layout assertions measure the drawer at rest.
     await reduceMotion();
     installThemeFonts();
-  });
-
-  beforeEach(() => {
-    usePathname.mockReset();
-    useSearchParams.mockReset();
   });
 
   afterEach(async () => {

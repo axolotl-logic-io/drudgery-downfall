@@ -1,77 +1,65 @@
 // The pinned-version check the local database scripts and the test setup
-// make on each connection, against the Compose files' own versions, and the
-// arguments db:up refuses.
+// make on each connection, and what db:up says when it can't start a server.
 import { join } from "node:path";
 import process from "node:process";
 import { describe, expect, it as test } from "vitest";
-import {
-  type DatabaseRole,
-  localDatabase,
-} from "#scripts/db/database-names.ts";
-import { databaseServers, pinnedVersionProblem } from "#scripts/db/servers.ts";
+import { localDatabase, SERVER_VERSION } from "#scripts/db/database-names.ts";
+import { pinnedVersionProblem } from "#scripts/db/local-databases.ts";
 import { ROOT } from "#scripts/repository-root.mts";
 import { subprocesses } from "#tests/runners/vitest/shared/subprocess-test-kit.mts";
 
 const DATABASE_UP = join(ROOT, "scripts/db/up.ts");
 
 const STAND_IN_VERSION = "17.12";
-const ROLES: readonly DatabaseRole[] = ["dev", "server", "playwright"];
 
 describe("the pinned server version check", () => {
-  test("refuses a test server that reports another version than its image's", () => {
-    const { url } = localDatabase("server");
-    const problem = pinnedVersionProblem(url, STAND_IN_VERSION);
-    const testServer = databaseServers().find(
-      ({ composeFile }) => composeFile === "compose.test-db.yml",
-    );
+  test("refuses a server that reports another version than the image's", () => {
+    const database = localDatabase("server");
+    const problem = pinnedVersionProblem(database, STAND_IN_VERSION);
 
-    expect(problem).toContain(`127.0.0.1:${new URL(url).port}`);
+    expect(problem).toContain(`127.0.0.1:${new URL(database.url).port}`);
     expect(problem).toContain(`PostgreSQL ${STAND_IN_VERSION}`);
-    expect(problem).toContain(`runs ${testServer?.version ?? "(unknown)"}`);
+    expect(problem).toContain(`runs ${SERVER_VERSION}`);
     expect(problem).toContain("free the port");
   });
 
-  test("refuses a development server of another version too", () => {
-    const { url } = localDatabase("dev");
-
-    expect(pinnedVersionProblem(url, STAND_IN_VERSION)).toContain(
-      "development database server",
-    );
-  });
-
-  test("accepts each Compose server at its image's version", () => {
-    expect.hasAssertions();
-
-    for (const role of ROLES) {
-      const { url } = localDatabase(role);
-      const port = Number(new URL(url).port);
-      const server = databaseServers().find((each) => each.port === port);
-
-      expect(server).toBeDefined();
-      expect(pinnedVersionProblem(url, server?.version ?? "")).toBeUndefined();
-    }
-  });
-
-  test("leaves a server on another port alone", () => {
+  test("accepts a server at the image's version", () => {
     expect(
-      pinnedVersionProblem("postgres://127.0.0.1:6543/elsewhere", "16.4"),
+      pinnedVersionProblem(localDatabase("dev"), SERVER_VERSION),
     ).toBeUndefined();
   });
 });
 
-test("db:up says how to run it and exits 2 when it gets an argument", async () => {
-  const run = await subprocesses().run(
-    process.execPath,
-    [
-      // package.json has no "type", so Node warns when it loads its
-      // scripts.
-      "--disable-warning=MODULE_TYPELESS_PACKAGE_JSON",
-      DATABASE_UP,
-      "extra",
-    ],
-    { allowFailure: true },
-  );
+describe("db:up", () => {
+  test("says what to check when a server doesn't start", async () => {
+    // No docker command is on this PATH, so nothing can start.
+    const run = await subprocesses().run(
+      "env",
+      [`PATH=${join(ROOT, "no-such-folder")}`, process.execPath, DATABASE_UP],
+      { allowFailure: true },
+    );
 
-  expect(run.stderr).toBe("Usage: mise run db:up\n");
-  expect(run.status).toBe(2);
+    expect(run.stderr).toContain(
+      "The server in compose.dev-db.yml didn't start.",
+    );
+    expect(run.stderr).toContain("no other program holds the server's port");
+    expect(run.status).toBe(1);
+  });
+
+  test("says how to run it and exits 2 when it gets an argument", async () => {
+    const run = await subprocesses().run(
+      process.execPath,
+      [
+        // package.json has no "type", so Node warns when it loads its
+        // scripts.
+        "--disable-warning=MODULE_TYPELESS_PACKAGE_JSON",
+        DATABASE_UP,
+        "extra",
+      ],
+      { allowFailure: true },
+    );
+
+    expect(run.stderr).toBe("Usage: mise run db:up\n");
+    expect(run.status).toBe(2);
+  });
 });

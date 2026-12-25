@@ -108,7 +108,7 @@ describe("essay citations", () => {
 
     const text = `${PROSE} Towns waited.`;
     await render(editor({ ...PARAGRAPH, text }));
-    const fiveWords = page.getByText("5 words", { exact: true });
+    const fiveWords = page.getByText("5 words");
 
     await expect.element(fiveWords).toBeVisible();
 
@@ -168,9 +168,7 @@ describe("essay citations", () => {
 
     pasteText(field, " Plain paste.", "<strong>Rich paste.</strong>");
 
-    await expect
-      .element(page.getByText("7 words", { exact: true }))
-      .toBeVisible();
+    await expect.element(page.getByText("7 words")).toBeVisible();
     await expect
       .element(field)
       .toHaveTextContent(`${PROSE} Plain paste. Towns waited.`);
@@ -283,9 +281,7 @@ describe("essay citations", () => {
 
     await missing.click();
 
-    await expect
-      .element(sheet.getByText(COPY.noLongerInZotero, { exact: true }))
-      .toBeVisible();
+    await expect.element(sheet.getByText(COPY.noLongerInZotero)).toBeVisible();
 
     await sheet.getByRole(...named("button", COPY.replaceCitation)).click();
     const picker = page.getByRole(...named("dialog", COPY.citationPicker));

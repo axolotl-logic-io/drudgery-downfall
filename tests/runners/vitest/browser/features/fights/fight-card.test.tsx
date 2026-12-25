@@ -23,7 +23,7 @@ const VIEW: FightView = {
   fight: FIGHT,
   result: undefined,
   work: { recurring: 1, oneOff: 0, words: 0 },
-  blockers: [],
+  needsHealing: false,
 };
 
 describe("fleeing a fight", () => {

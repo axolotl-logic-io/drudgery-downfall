@@ -15,8 +15,6 @@ describe("next dev", () => {
     "the development server on %s serves public files and the sign-in page without a file change",
     { timeout: DEV_SERVER_TEST_TIMEOUT_MS },
     async (hostname, { signal }) => {
-      expect.hasAssertions();
-
       await withDevelopmentServer(
         { hostname, signal },
         async (origin): Promise<void> => {

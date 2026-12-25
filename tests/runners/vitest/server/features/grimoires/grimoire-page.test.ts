@@ -3,7 +3,7 @@
 // statement. A cold page sends that statement and the session check. The
 // exceptions send one more: a section whose passage is gone, and Zotero setup.
 import { renderToStaticMarkup } from "react-dom/server";
-import { beforeEach, describe, expect, test, vi } from "vitest";
+import { describe, expect, test, vi } from "vitest";
 import {
   savedParagraph,
   testEssay,
@@ -125,10 +125,6 @@ const ADDRESSES: [string, (open: OpenGrimoire) => Query][] = [
     }),
   ],
 ];
-
-beforeEach(() => {
-  vi.mocked(readGrimoirePage).mockClear();
-});
 
 describe("a grimoire's page and its header", () => {
   test.for(ADDRESSES)(

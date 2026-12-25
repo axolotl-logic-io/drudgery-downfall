@@ -94,13 +94,19 @@ describe("a timer link that names no timer", () => {
       .toBeVisible();
   });
 
-  // The Focus Timer hides the header, so the page has the one Timer panel.
-  test.for(LINKS)("$link keeps the Focus Timer", async (link) => {
-    await openLink(link, { mode: "focus" });
+  // The Focus Timer has neither the header nor its panels.
+  test.for(LINKS)(
+    "$link shows nothing else in the Focus Timer",
+    async (link) => {
+      await openLink(link, { mode: "focus" });
 
-    await expect.element(page.getByRole("banner")).not.toBeInTheDocument();
-    await expect
-      .element(page.getByRole(...named("button", TIMER_COPY.openPanel)))
-      .toBeVisible();
-  });
+      await expect
+        .element(page.getByRole(...named("heading", TIMER_COPY.invalidHeading)))
+        .toBeVisible();
+      await expect.element(page.getByRole("banner")).not.toBeInTheDocument();
+      await expect
+        .element(page.getByRole(...named("button", TIMER_COPY.openPanel)))
+        .not.toBeInTheDocument();
+    },
+  );
 });

@@ -1,6 +1,6 @@
 // Reads the fights a user's activity replays.
 
-import { and, eq, gte, isNull, lte, type SQL, sql } from "drizzle-orm";
+import { and, eq, gte, lte, type SQL, sql } from "drizzle-orm";
 import type { Fight } from "@/domain/features/fights/fight.ts";
 import type { UserId } from "@/domain/shared/ids.ts";
 import { monsterById } from "@/rules/features/fights/monsters.ts";
@@ -27,7 +27,6 @@ function fightsColumn(user: UserId): SQL<readonly FightRow[]> {
       .where(
         and(
           eq(fightRecords.userId, user),
-          isNull(fightRecords.deadline),
           gte(fightRecords.startedAt, ME.only.since),
           lte(fightRecords.startedAt, ME.only.now),
         ),

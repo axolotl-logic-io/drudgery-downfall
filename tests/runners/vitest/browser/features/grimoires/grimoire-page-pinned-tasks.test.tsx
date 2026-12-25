@@ -33,17 +33,9 @@ vi.mock(
   () => import("#tests/runners/vitest/shared/current-user-test-kit.ts"),
 );
 vi.mock(
-  import("@/server/features/experience/experience-reads.ts"),
-  () =>
-    import("#tests/runners/vitest/browser/shared/experience-reads-test-kit.ts"),
-);
-vi.mock(
   import("next/navigation"),
   () => import("#tests/runners/vitest/shared/router-test-kit.ts"),
 );
-vi.mock(import("next/server"), () => ({
-  connection: (): Promise<void> => Promise.resolve(),
-}));
 
 describe("grimoire Overview", () => {
   beforeEach(setUpGrimoirePage);
@@ -70,12 +62,12 @@ describe("grimoire Overview", () => {
 
     beforeEach(() => {
       mockGrimoireOverview();
-      vi.mocked(changeTaskAction)
-        .mockReset()
-        .mockResolvedValue(savedWithHistory(FOX_GRIMOIRE.id, TASKS.id, 1));
+      vi.mocked(changeTaskAction).mockResolvedValue(
+        savedWithHistory(FOX_GRIMOIRE.id, TASKS.id, 1),
+      );
     });
 
-    test("opens on an empty field, adds the task, closes and offers Undo and Redo in its passage", async () => {
+    test("opens on an empty field, adds the task, closes and offers Undo in its passage", async () => {
       await openGrimoirePage();
       await opener().click();
 
@@ -96,10 +88,7 @@ describe("grimoire Overview", () => {
         .element(page.getByText(PASSAGES_COPY.savedChange))
         .toBeVisible();
 
-      const redoVersion = 2;
-      vi.mocked(changeTaskAction).mockResolvedValueOnce(
-        savedWithHistory(FOX_GRIMOIRE.id, TASKS.id, redoVersion, "redo"),
-      );
+      vi.mocked(changeTaskAction).mockResolvedValueOnce({ kind: "saved" });
       await page.getByRole(...named("button", PASSAGES_COPY.undo)).click();
 
       expect(changeTaskAction).toHaveBeenLastCalledWith({
@@ -111,20 +100,9 @@ describe("grimoire Overview", () => {
       await expect
         .element(page.getByText(PASSAGES_COPY.undoneChange))
         .toBeVisible();
-
-      vi.mocked(changeTaskAction).mockResolvedValueOnce(
-        savedWithHistory(FOX_GRIMOIRE.id, TASKS.id, redoVersion + 1),
-      );
-      await page.getByRole(...named("button", PASSAGES_COPY.redo)).click();
-
-      expect(changeTaskAction).toHaveBeenLastCalledWith({
-        grimoireId: FOX_GRIMOIRE.id,
-        passageId: TASKS.id,
-        change: { kind: "redo", version: redoVersion },
-      });
       await expect
         .element(page.getByRole(...named("button", PASSAGES_COPY.undo)))
-        .toBeVisible();
+        .not.toBeInTheDocument();
     });
   });
 
@@ -138,7 +116,6 @@ describe("grimoire Overview", () => {
 
     beforeEach(() => {
       mockGrimoireOverview();
-      vi.mocked(changeTaskAction).mockReset();
     });
 
     test("keeps a checked-off recurring task in place, hides a checked-off one-off task and counts only open tasks", async () => {
@@ -191,7 +168,6 @@ describe("grimoire Overview", () => {
 
     beforeEach(() => {
       mockGrimoireOverview();
-      vi.mocked(changeTaskAction).mockReset();
     });
 
     test("drops a task on a task in another pinned passage, just before it", async () => {

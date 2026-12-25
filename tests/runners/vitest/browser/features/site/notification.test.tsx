@@ -7,7 +7,6 @@ import {
   setViewport,
   tabForward,
 } from "#tests/runners/vitest/browser/shared/stable/browser.ts";
-import { usePathname } from "#tests/runners/vitest/shared/router-test-kit.ts";
 import { NARROWEST_VIEWPORT } from "#tests/shared/sideways-scroll-test-kit.ts";
 import { named } from "#tests/shared/stable/named.ts";
 import { SITE_COPY } from "@/copy/shared/site.ts";
@@ -22,10 +21,6 @@ const SAVE = "Save task";
 const SAVED = "Task added.";
 const UNDONE = "Task removed.";
 const UNDO = "Undo";
-const OPEN = "Open editor";
-const CLOSE = "Close editor";
-const COPY = "Copy";
-const COPIED = "Copied.";
 const FOLLOWING = "Following content";
 
 const EXAMPLE: JSX.Element = (
@@ -34,17 +29,12 @@ const EXAMPLE: JSX.Element = (
     saved={SAVED}
     undone={UNDONE}
     undoLabel={UNDO}
-    openLabel={OPEN}
-    closeLabel={CLOSE}
-    copyLabel={COPY}
-    copied={COPIED}
     following={FOLLOWING}
   />
 );
 
 describe("bottom notification", () => {
   beforeEach(async () => {
-    usePathname.mockReturnValue("/");
     await setViewport(NARROWEST_VIEWPORT);
   });
 

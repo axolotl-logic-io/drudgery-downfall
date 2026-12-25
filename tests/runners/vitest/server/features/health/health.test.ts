@@ -18,14 +18,12 @@ import {
 } from "#tests/runners/vitest/server/shared/health-morning-test-kit.ts";
 import { doesWriteExpireRead } from "#tests/runners/vitest/server/shared/read-cache-test-kit.ts";
 import { checkOffAt } from "#tests/runners/vitest/server/shared/stored-check-off-test-kit.ts";
-import { sampleUserId } from "#tests/runners/vitest/shared/id-test-kit.ts";
 import { requireTestCondition } from "#tests/shared/condition-test-kit.ts";
 import { GLUTTON, GNOME } from "#tests/shared/fight-view-test-kit.ts";
 import { addMember } from "#tests/shared/stored-members-test-kit.ts";
 import { daysFromNow } from "#tests/shared/test-database/days-from-now-test-kit.ts";
 import { seedFight } from "#tests/shared/test-database/stored-fight-test-kit.ts";
 import { testUser } from "#tests/shared/test-database/user-test-kit.ts";
-import { NO_EVENTS } from "@/constants/features/experience/experience.ts";
 import { EVENT_KIND_WEIGHTS } from "@/data/features/experience/experience.ts";
 import { HEALING, MAX_HEALTH } from "@/data/features/health/health.ts";
 import { changeGrimoireStatus } from "@/server/features/grimoires/grimoire-writes.ts";
@@ -226,19 +224,6 @@ describe("a user's health", () => {
     expect((await readActivityNow(owner.id)).health).toBe(wounded + HEALING);
     expect((await readActivityNow(member.id)).health).toBe(wounded + HEALING);
     expect((await readActivityNow(laterMember.id)).health).toBe(wounded);
-  });
-
-  test("an account that no longer exists reads as a new one, at the instant asked for", async () => {
-    const missing = sampleUserId();
-
-    await expect(readActivity(missing, NOW)).resolves.toMatchObject({
-      health: MAX_HEALTH,
-      experience: { counts: NO_EVENTS, experience: 0 },
-    });
-    await expect(readActivityNow(missing)).resolves.toMatchObject({
-      health: MAX_HEALTH,
-      experience: { counts: NO_EVENTS, experience: 0 },
-    });
   });
 
   test("a deleted grimoire does no damage", async () => {

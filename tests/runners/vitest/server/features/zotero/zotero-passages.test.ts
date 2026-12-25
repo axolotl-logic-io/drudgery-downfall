@@ -136,7 +136,6 @@ describe("a Zotero List passage's name", () => {
 
     await expect(
       saveZoteroPassageSettingsAction(
-        {},
         formOf({ grimoireId, passageId, name: "  tasks  " }),
       ),
     ).resolves.toMatchObject({

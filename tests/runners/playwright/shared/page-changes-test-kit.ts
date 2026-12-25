@@ -1,11 +1,10 @@
-import type { Locator, Page } from "@playwright/test";
+import { expect, type Locator, type Page } from "@playwright/test";
 import { eq } from "drizzle-orm";
 import { quickAdd } from "#tests/runners/playwright/shared/parts/quick-add/playwright.ts";
 import { timerPanel } from "#tests/runners/playwright/shared/parts/timer-panel/playwright.ts";
 import {
   click,
   fill,
-  measureVisibility,
 } from "#tests/runners/playwright/shared/stable/playwright.ts";
 import { named } from "#tests/shared/stable/named.ts";
 import type { TestData } from "#tests/shared/test-database/data-test-kit.ts";
@@ -50,7 +49,7 @@ interface PageChange {
 function visible(target: Locator, marker: Locator): PageChange {
   return {
     target,
-    outcome: async (): Promise<void> => measureVisibility(marker, "visible"),
+    outcome: async (): Promise<void> => expect(marker).toBeVisible(),
   };
 }
 
@@ -124,10 +123,10 @@ async function startGrimoire(page: Page): Promise<PageChange> {
   return {
     target: button(dialog, NEW_GRIMOIRE_COPY.start),
     outcome: async (): Promise<void> => {
-      const heading = page.getByRole(
-        ...named("heading", NEW_GRIMOIRE, { level: 1 }),
-      );
-      await measureVisibility(heading, "visible", GRIMOIRE_PATH);
+      await expect(page).toHaveURL(GRIMOIRE_PATH);
+      await expect(
+        page.getByRole(...named("heading", NEW_GRIMOIRE, { level: 1 })),
+      ).toBeVisible();
     },
   };
 }

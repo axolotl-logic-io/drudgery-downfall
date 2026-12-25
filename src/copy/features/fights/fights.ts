@@ -96,7 +96,6 @@ const FIGHTS_COPY = {
   weakness,
   finishFight: (monster: string): string =>
     `Finish your fight with the ${monster} to choose another.`,
-  fightOnHome: "View fight on Home",
   slain: (count: number): string => `Slain ${formatCount(count)}`,
   // The credit at the foot of the Badlands. The links need keys, because the
   // sentence comes back as a list.

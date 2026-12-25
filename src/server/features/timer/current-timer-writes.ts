@@ -6,7 +6,6 @@ import { timerOf } from "@/server/features/timer/current-timer-reads.ts";
 import { getDb } from "@/server/shared/db/client.ts";
 import { expireOwnRead } from "@/server/shared/db/read-cache.ts";
 import { accountTimers } from "@/server/shared/db/tables/account-timers.ts";
-import { users } from "@/server/shared/db/tables/users.ts";
 import { withAppErrors } from "@/server/shared/errors/to-app-error.ts";
 import { changeFollowedTimer } from "@/util/features/timer/sprints.ts";
 import { systemNowMs } from "@/util/shared/clock.ts";
@@ -15,53 +14,34 @@ import { systemNowMs } from "@/util/shared/clock.ts";
 // many can happen at once before one fails.
 const START_ATTEMPTS = 8;
 
-// The account's saved timer, with the revision its row holds, or undefined
-// when the account is gone.
-async function readSavedTimer(
-  account: UserId,
-): Promise<
-  | { readonly timer: CurrentTimer; readonly savedRevision: number | null }
-  | undefined
-> {
+// The account's saved timer, with the revision its row holds, or null without
+// a row.
+async function readSavedTimer(account: UserId): Promise<{
+  readonly timer: CurrentTimer;
+  readonly savedRevision: number | null;
+}> {
   const [row] = await getDb()
     .select({
       revision: accountTimers.revision,
       history: accountTimers.history,
     })
-    .from(users)
-    .leftJoin(accountTimers, eq(accountTimers.userId, users.id))
-    .where(eq(users.id, account));
-  return row && { timer: timerOf(row), savedRevision: row.revision };
+    .from(accountTimers)
+    .where(eq(accountTimers.userId, account));
+  return { timer: timerOf(row), savedRevision: row?.revision ?? null };
 }
 
-// Saves the timer unless its row changed since it held savedRevision. It
-// holds the account, so an account deleted meanwhile saves nothing.
+// Saves the timer unless its row changed since it held savedRevision.
 async function wasTimerSaved(
   account: UserId,
-  { revision, history }: CurrentTimer,
+  timer: CurrentTimer,
   savedRevision: number | null,
 ): Promise<boolean> {
-  const db = getDb();
-  const next = {
-    revision: sql<number>`${revision}::integer`,
-    history: sql<unknown>`${JSON.stringify(history)}::jsonb`,
-  };
-  const saved = await db
+  const saved = await getDb()
     .insert(accountTimers)
-    .select(
-      db
-        .select({
-          userId: users.id,
-          revision: next.revision.as("revision"),
-          history: next.history.as("history"),
-        })
-        .from(users)
-        .where(eq(users.id, account))
-        .for("key share"),
-    )
+    .values({ userId: account, ...timer })
     .onConflictDoUpdate({
       target: accountTimers.userId,
-      set: next,
+      set: timer,
       // Without a row to start from, a row found now is another start's.
       setWhere: sql`${accountTimers.revision} = ${savedRevision}::integer`,
     })
@@ -73,13 +53,9 @@ async function startCurrentTimer(
   account: UserId,
   durations: TimerDurations,
   clock: () => number = systemNowMs,
-): Promise<CurrentTimer | undefined> {
-  async function start(attempts: number): Promise<CurrentTimer | undefined> {
-    const read = await readSavedTimer(account);
-    if (read === undefined) {
-      return undefined;
-    }
-    const { timer: previous, savedRevision } = read;
+): Promise<CurrentTimer> {
+  async function start(attempts: number): Promise<CurrentTimer> {
+    const { timer: previous, savedRevision } = await readSavedTimer(account);
     const now = clock();
     const history = changeFollowedTimer(
       previous.history,
@@ -101,9 +77,7 @@ async function startCurrentTimer(
   const saved = await withAppErrors("startCurrentTimer", () =>
     start(START_ATTEMPTS),
   );
-  if (saved !== undefined) {
-    expireOwnRead(account, "timer");
-  }
+  expireOwnRead(account, "timer");
   return saved;
 }
 

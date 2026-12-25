@@ -87,7 +87,6 @@ describe("sign-up links", () => {
     await continueSignIn(token);
     const user = await findUserByEmail(email);
 
-    expect(user?.role).toBe("user");
     expect(user?.name).toBe("Mabel");
     expect(user?.accountState).toBe("signed_up");
     await expect(confirm(token)).resolves.toBe("invalid");
@@ -173,7 +172,6 @@ describe("sign-up links", () => {
   test.for([
     { name: "", message: ACCOUNT_COPY.nameRequired },
     { name: "   ", message: ACCOUNT_COPY.nameRequired },
-    { name: "{name}", message: ACCOUNT_COPY.nameProblems.braces },
     { name: "two\nlines", message: ACCOUNT_COPY.nameProblems["multi-line"] },
     {
       name: "x".repeat(USER_NAME_MAX + 1),

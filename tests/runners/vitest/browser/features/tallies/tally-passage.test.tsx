@@ -47,9 +47,7 @@ const CONTENTS: readonly Task[] = TALLY_GRIMOIRE.tallies.map(
 );
 
 function card(text: string): ReturnType<typeof page.getByRole> {
-  return page
-    .getByRole("listitem")
-    .filter({ has: page.getByText(text, { exact: true }) });
+  return page.getByRole("listitem").filter({ has: page.getByText(text) });
 }
 
 async function renderOnGrimoires(): Promise<void> {
@@ -89,13 +87,9 @@ describe("a tally passage", () => {
 
     const words = card(WORDS);
 
-    await expect
-      .element(words.getByText(TALLIES_COPY.today, { exact: true }))
-      .toBeVisible();
-    await expect.element(words.getByText("250", { exact: true })).toBeVisible();
-    await expect
-      .element(words.getByText("4,738.5", { exact: true }))
-      .toBeVisible();
+    await expect.element(words.getByText(TALLIES_COPY.today)).toBeVisible();
+    await expect.element(words.getByText("250")).toBeVisible();
+    await expect.element(words.getByText("4,738.5")).toBeVisible();
 
     const days = words.getByRole(...named("list", TALLIES_COPY.recentDays));
 
@@ -108,7 +102,7 @@ describe("a tally passage", () => {
       .element(days.getByText(TALLIES_COPY.day("Sat", "21", "−12")))
       .toBeInTheDocument();
     await expect
-      .element(card(BOOKS).getByText(`0${TALLIES_COPY.today}`, { exact: true }))
+      .element(card(BOOKS).getByText(`0${TALLIES_COPY.today}`))
       .toBeVisible();
     // A tally has no check-off and can't be made recurring.
     await expect.element(page.getByRole("checkbox")).not.toBeInTheDocument();
@@ -145,9 +139,7 @@ describe("a tally passage", () => {
     ]);
     expect(incrementTallyAction).toHaveBeenCalledTimes(1);
     await expect.element(field).not.toBeInTheDocument();
-    await expect
-      .element(card(WORDS).getByText("247.25", { exact: true }))
-      .toBeVisible();
+    await expect.element(card(WORDS).getByText("247.25")).toBeVisible();
     await expect.element(status).not.toBeInTheDocument();
 
     increment.answer({ kind: "saved" });

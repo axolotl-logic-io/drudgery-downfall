@@ -62,9 +62,7 @@ async function lockPins(
   user: UserId,
   ids: readonly GrimoireId[],
 ): Promise<readonly PinSlot[] | "missing"> {
-  const grimoire = lockedGrimoires(tx, user, ids, {
-    strength: "no key update",
-  });
+  const grimoire = lockedGrimoires(tx, user, ids, "no key update");
   const visible = tx
     .select({ id: grimoires.id })
     .from(grimoires)
@@ -228,10 +226,7 @@ function placeGrimoirePin(
   user: UserId,
   placement: GrimoirePinPlacement,
 ): Promise<PinResult> {
-  const { grimoireId, target, edge } = placement;
-  if (edge !== undefined && target === undefined) {
-    return Promise.resolve("missing");
-  }
+  const { grimoireId, target } = placement;
   const ids = [grimoireId];
   if (target !== undefined && target !== grimoireId) {
     ids.push(target);

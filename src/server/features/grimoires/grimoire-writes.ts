@@ -5,7 +5,6 @@
 // anything malformed, unknown or another user's is not found.
 
 import { and, eq } from "drizzle-orm";
-import type { Grimoire } from "@/domain/features/grimoires/grimoire.ts";
 import type { GrimoireName } from "@/domain/features/grimoires/grimoire-name.ts";
 import type { GrimoireStatus } from "@/domain/features/grimoires/grimoire-status.ts";
 import {
@@ -13,11 +12,7 @@ import {
   type GrimoireId,
   type UserId,
 } from "@/domain/shared/ids.ts";
-import {
-  GRIMOIRE_FIELDS,
-  toGrimoire,
-} from "@/server/features/grimoires/grimoire-reads.ts";
-import { hexSha256 } from "@/server/shared/crypto/hexadecimal.ts";
+import { hexSha256 } from "@/server/shared/crypto.ts";
 import { getDb } from "@/server/shared/db/client.ts";
 import { lockGrimoires } from "@/server/shared/db/grimoire-write-lock.ts";
 import { grimoireOpenTo } from "@/server/shared/db/owner-scope.ts";
@@ -31,11 +26,8 @@ const UUID_HASH =
 
 // Assign the same UUIDv8 to every retry of this owner's submission so the
 // primary key prevents a retry from creating another grimoire.
-async function submittedGrimoireId(
-  owner: UserId,
-  submissionId: string,
-): Promise<GrimoireId> {
-  const hex = await hexSha256(
+function submittedGrimoireId(owner: UserId, submissionId: string): GrimoireId {
+  const hex = hexSha256(
     `start-grimoire:${owner}:${submissionId.toLowerCase()}`,
   );
   return GRIMOIRE_ID.parse(
@@ -47,7 +39,7 @@ async function submittedGrimoireId(
 }
 
 // Starts an empty grimoire, once per submission. A grimoire that already has
-// the submission's id is left alone, and none is made.
+// the submission's id is left alone, and none is made. The new grimoire's id.
 async function startGrimoire(
   owner: UserId,
   name: GrimoireName,
@@ -55,26 +47,20 @@ async function startGrimoire(
     submissionId,
     startingContext,
   }: { readonly submissionId: string; readonly startingContext?: string },
-): Promise<Grimoire | undefined> {
-  const id = await submittedGrimoireId(owner, submissionId);
+): Promise<GrimoireId | undefined> {
+  const id = submittedGrimoireId(owner, submissionId);
   const [created] = await withAppErrors("startGrimoire", () =>
     getDb()
       .insert(grimoires)
       .values({ id, startingContext, userId: owner, name })
       .onConflictDoNothing({ target: grimoires.id })
-      .returning(GRIMOIRE_FIELDS),
+      .returning({ id: grimoires.id }),
   );
   if (created === undefined) {
     return undefined;
   }
   expireReads({ accounts: [owner] });
-  // A new grimoire is its owner's own, with no members yet.
-  return toGrimoire(owner, {
-    ...created,
-    ownerId: owner,
-    ownerName: null,
-    hasMembers: false,
-  });
+  return created.id;
 }
 
 // The owner or a member can rename a grimoire. An unknown or inaccessible id is

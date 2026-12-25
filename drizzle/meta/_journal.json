@@ -1037,6 +1037,20 @@
       "when": 1798132562937,
       "tag": "0147_start_weeks_on_monday",
       "breakpoints": true
+    },
+    {
+      "idx": 148,
+      "version": "7",
+      "when": 1798163251448,
+      "tag": "0148_retire_unused_columns",
+      "breakpoints": true
+    },
+    {
+      "idx": 149,
+      "version": "7",
+      "when": 1798164122013,
+      "tag": "0149_drop_tables_of_removed_features",
+      "breakpoints": true
     }
   ]
 }

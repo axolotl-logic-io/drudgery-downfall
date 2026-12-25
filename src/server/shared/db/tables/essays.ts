@@ -84,9 +84,7 @@ const outlineNodes = pgTable(
     check(
       "essay_outline_content_valid",
       sql`(${table.kind} = 'topic' and ${table.name} is not null
-        and char_length(${table.name}) between 1 and ${PASSAGE_WORD_MAX}
-        and ${table.name} = btrim(${table.name})
-        and ${table.name} !~ U&'[\\000A\\000D\\2028\\2029]'
+        and ${isOneLine(table.name, PASSAGE_WORD_MAX)}
         and ${table.content} is null)
         or (${table.kind} = 'paragraph' and ${table.name} is null
         and ${table.content} is not null and char_length(${table.content}) between 1 and ${PARAGRAPH_MAX})`.inlineParams(),

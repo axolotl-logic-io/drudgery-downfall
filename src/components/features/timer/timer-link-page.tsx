@@ -1,6 +1,5 @@
 import type { JSX, ReactNode } from "react";
 import { TimerLayout } from "@/components/features/timer/timer-layout.tsx";
-import { TimerSidePanel } from "@/components/features/timer/timer-side-panel.tsx";
 import { TIMER_MODE_PARAM } from "@/constants/features/timer/timer.ts";
 import { isTimerFocus } from "@/util/features/timer/timer-path.ts";
 
@@ -13,12 +12,10 @@ function TimerLinkPage({
   readonly query: Awaited<PageProps<"/timer/[...invalid]">["searchParams"]>;
   readonly children: ReactNode;
 }): JSX.Element {
-  const timerOnly = isTimerFocus(query[TIMER_MODE_PARAM]);
   return (
-    <>
-      <TimerLayout focus={timerOnly}>{children}</TimerLayout>
-      {timerOnly && <TimerSidePanel />}
-    </>
+    <TimerLayout focus={isTimerFocus(query[TIMER_MODE_PARAM])}>
+      {children}
+    </TimerLayout>
   );
 }
 

@@ -80,7 +80,7 @@ function NamedPassageForm({
     setNameProblem(undefined);
     onBusy(true);
     await request(async (): Promise<ActionResult> => {
-      const answer = await savePassageAction({}, form);
+      const answer = await savePassageAction(form);
       const { saved, error, passageId } = answer;
       if (saved !== true) {
         isNameRefused = answer.nameProblem !== undefined;

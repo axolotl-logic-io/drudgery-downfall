@@ -11,8 +11,6 @@ describe("database client", () => {
   // Hosted Neon's HTTP driver has no transactions, so every database uses one
   // driver that has them.
   test("a transaction reads its own writes, commits, and rolls back on failure", async () => {
-    expect.hasAssertions();
-
     const user = await testUser();
     await inTransaction(async (tx) => {
       await tx

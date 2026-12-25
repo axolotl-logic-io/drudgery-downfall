@@ -5,12 +5,12 @@ import { readActivityNow } from "@/server/features/health/health-reads.ts";
 
 async function readBadlands(user: UserId): Promise<BadlandsView> {
   const activity = await readActivityNow(user);
-  const { fight, work, blockers } = fightView(activity);
+  const { fight, work, needsHealing } = fightView(activity);
   const { bestiary } = activity;
   return {
     fight,
     work,
-    blockers,
+    needsHealing,
     withinReach: bestiary.filter(({ locked }) => !locked),
     lockedCircles: bestiary
       .filter(({ locked }) => locked)

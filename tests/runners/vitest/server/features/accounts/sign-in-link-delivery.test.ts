@@ -21,11 +21,11 @@ function doesSaveLink(query: unknown): boolean {
 // Fails each save of a sign-in link the way an unreachable database does.
 // Better Auth saves links with its own Drizzle client, on the app's pool, so
 // the pool refuses the query. Every other query still runs.
-function refuseToSaveLinks(): Mock {
+function refuseToSaveLinks(): void {
   const pool = getPool();
   const send: (...args: unknown[]) => unknown = pool.query.bind(pool);
   const query: Mock = vi.spyOn(pool, "query");
-  return query.mockImplementation((...args: unknown[]) => {
+  query.mockImplementation((...args: unknown[]) => {
     if (doesSaveLink(args[0])) {
       return Promise.reject(
         Object.assign(new Error("Connection refused"), {
@@ -68,21 +68,13 @@ describe("sign-in link delivery", () => {
 
   test("after-response work reports an unexpected storage failure without sending email", async () => {
     const user = await testUser();
-    const query = refuseToSaveLinks();
+    refuseToSaveLinks();
     const errorLog = spyOnErrorLog();
-    try {
-      await requestAndFinish(user.email);
+    await requestAndFinish(user.email);
 
-      await expect(emailsTo(user.email)).resolves.toStrictEqual([]);
-      expect(
-        errorLog.mock.calls.map(([message]: readonly unknown[]) => message),
-      ).toStrictEqual([
-        "[app-error] database-unreachable in emailSignInLink",
-        "[email-error] retryable in emailSignInLink",
-      ]);
-    } finally {
-      query.mockRestore();
-      errorLog.mockRestore();
-    }
+    await expect(emailsTo(user.email)).resolves.toStrictEqual([]);
+    expect(
+      errorLog.mock.calls.map(([message]: readonly unknown[]) => message),
+    ).toStrictEqual(["[email-error] retryable in emailSignInLink"]);
   });
 });

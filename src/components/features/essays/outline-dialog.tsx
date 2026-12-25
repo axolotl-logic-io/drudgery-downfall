@@ -61,7 +61,8 @@ function OutlineDialog({
     event.preventDefault();
     const form = new FormData(event.currentTarget);
     if (mode.kind === "move") {
-      const parentId = NODE_ID.safeParse(form.get("destination")).data ?? null;
+      const destination = form.get("destination");
+      const parentId = destination === "" ? null : NODE_ID.parse(destination);
       onSave({ kind: "move", id: mode.node.id, to: { parentId } });
       return;
     }

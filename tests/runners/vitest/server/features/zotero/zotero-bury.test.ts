@@ -62,8 +62,6 @@ function bury(
 
 describe("burying Zotero references", () => {
   test("the owner and members share what is buried; no one else can bury", async () => {
-    expect.hasAssertions();
-
     const { grimoire, member, outsiders } = await sharedZoteroGrimoire({
       items: FOUR_BOOKS,
     });

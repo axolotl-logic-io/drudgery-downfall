@@ -108,7 +108,6 @@ describe("a local time", () => {
     container?.remove();
     root = undefined;
     container = undefined;
-    vi.restoreAllMocks();
   });
 
   test(`shows its day in the browser's zone, ${browserZone()}`, async () => {

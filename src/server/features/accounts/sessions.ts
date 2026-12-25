@@ -77,7 +77,7 @@ async function emailSignInLink(
 ): Promise<void> {
   const metadata: { destination: string } | undefined =
     destination === undefined ? undefined : { destination };
-  await (await auth()).api.signInMagicLink({
+  await auth().api.signInMagicLink({
     body: { email, metadata },
     headers: new Headers(),
   });
@@ -89,7 +89,7 @@ async function emailSignInLink(
 // signing no one in, for a token of no unused, unexpired link.
 async function signInWithLink(token: string): Promise<UserId | undefined> {
   try {
-    const { headers, response } = await (await auth()).api.magicLinkVerify({
+    const { headers, response } = await auth().api.magicLinkVerify({
       query: { token },
       headers: await requestHeaders(),
       returnHeaders: true,
@@ -109,7 +109,7 @@ async function signInWithLink(token: string): Promise<UserId | undefined> {
 async function newSessionCookie(
   userId: UserId,
 ): Promise<SessionCookie | undefined> {
-  const { headers } = await (await auth()).api.startSession({
+  const { headers } = await auth().api.startSession({
     body: { userId },
     returnHeaders: true,
   });
@@ -131,7 +131,7 @@ async function signInAs(userId: UserId): Promise<void> {
 // session.
 async function sessionUser(): Promise<User | undefined> {
   try {
-    const session = await (await auth()).api.getSession({
+    const session = await auth().api.getSession({
       headers: await requestHeaders(),
     });
     return toUser(session?.user);
@@ -149,16 +149,7 @@ async function sessionUser(): Promise<User | undefined> {
 // cookie. The user's other sessions and links keep working.
 async function signOutHere(): Promise<void> {
   try {
-    const { headers } = await (await auth()).api.endSession({
-      headers: await requestHeaders(),
-      returnHeaders: true,
-    });
-    await applyCookies(headers);
-  } catch (error) {
-    // A browser whose session has already ended has none to end.
-    if (!isAPIError(error)) {
-      throw error;
-    }
+    await auth().api.endSession({ headers: await requestHeaders() });
   } finally {
     await forgetSession();
   }

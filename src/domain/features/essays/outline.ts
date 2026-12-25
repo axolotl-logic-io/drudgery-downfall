@@ -6,14 +6,7 @@ import type { Row } from "@/server/shared/db/read-rows.ts";
 
 const NODE_ID = z.guid().toLowerCase().brand<"OutlineNodeId">();
 type NodeId = z.infer<typeof NODE_ID>;
-const PARAGRAPH_TEXT = z
-  .string()
-  .trim()
-  .min(1)
-  .refine(
-    (text) =>
-      text.length <= PARAGRAPH_MAX || Array.from(text).length <= PARAGRAPH_MAX,
-  );
+const PARAGRAPH_TEXT = z.string().trim().min(1).max(PARAGRAPH_MAX);
 const SECTION = z.object({ kind: z.literal("section"), name: PASSAGE_WORD });
 const CONTENT = z.discriminatedUnion("kind", [
   SECTION,

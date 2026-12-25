@@ -10,7 +10,6 @@ import type { TaskChange } from "@/domain/features/passages/task.ts";
 import type { Cadence } from "@/domain/features/streaks/streaks.ts";
 import type { UserId } from "@/domain/shared/ids.ts";
 import {
-  asStored,
   SAVED_ROW,
   type SavedChange,
   saveTaskChange,
@@ -77,7 +76,7 @@ async function editTask(
       saved: sql`jsonb_build_object('after', ${SAVED_ROW})`.as("saved"),
     });
   return await saveTaskChange(tx, user, task, {
-    inverse: { kind: "edit", before: asStored(task) },
+    inverse: { kind: "edit", before: task },
     parts: sql`task as ${edit}`,
   });
 }
@@ -98,7 +97,7 @@ async function removeTask(
         ),
     });
   return await saveTaskChange(tx, user, task, {
-    inverse: { kind: "remove", before: asStored(task) },
+    inverse: { kind: "remove", before: task },
     parts: sql`task as ${removal}`,
   });
 }
@@ -117,9 +116,9 @@ async function splitTask(
   if (first === undefined) {
     return "invalid-text";
   }
-  const after = JSON.stringify({ ...asStored(task), text: first });
+  const after = JSON.stringify({ ...task, text: first });
   return await saveTaskChange(tx, user, task, {
-    inverse: { kind: "split", before: asStored(task) },
+    inverse: { kind: "split", before: task },
     parts: sql`
       ready as (
         select id, grimoire_id, passage_id, position from tasks

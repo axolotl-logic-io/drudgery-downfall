@@ -24,8 +24,6 @@ const FINAL_WORDS = 6;
 
 describe("paragraph save conflicts", () => {
   test("saving over a newer version is a conflict that gives the newer text, and saving again replaces it", async () => {
-    expect.hasAssertions();
-
     const { owner, member, grimoire } = await sharedGrimoire();
     const outsider = await testUser();
     const address = await testEssay(owner.id, grimoire.id, "Floods and memory");

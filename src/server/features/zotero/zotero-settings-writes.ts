@@ -7,7 +7,7 @@ import type { UserId } from "@/domain/shared/ids.ts";
 import {
   type NameConflict,
   nameConflict,
-} from "@/server/features/zotero/zotero-passage-names.ts";
+} from "@/server/features/passages/passage-names.ts";
 import { passageNameOf } from "@/server/features/zotero/zotero-values.ts";
 import {
   lockOwnedZoteroPassage,

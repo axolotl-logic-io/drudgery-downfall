@@ -1,12 +1,8 @@
 import type { JSX } from "react";
-import { afterEach, describe, expect, test, vi } from "vitest";
+import { describe, expect, test, vi } from "vitest";
 import { page, userEvent } from "vitest/browser";
 import { render } from "vitest-browser-react";
 import { holdAction } from "#tests/runners/vitest/browser/shared/hold-action-test-kit.ts";
-import {
-  LAPTOP_VIEWPORT,
-  setViewport,
-} from "#tests/runners/vitest/browser/shared/stable/browser.ts";
 import {
   sampleGrimoireId,
   samplePassageId,
@@ -85,12 +81,6 @@ async function renderPage(
 }
 
 describe("the page of a Zotero List passage", () => {
-  afterEach(() => {
-    vi.mocked(changeZoteroReferenceAction).mockReset();
-    vi.mocked(saveZoteroPassageSettingsAction).mockReset();
-    vi.mocked(syncZoteroPassageAction).mockReset();
-  });
-
   describe("search, settings and Sync", () => {
     test("shows Works Cited entries and offers search and settings", async () => {
       vi.mocked(saveZoteroPassageSettingsAction).mockResolvedValue({
@@ -230,7 +220,7 @@ describe("the page of a Zotero List passage", () => {
         { kind: "bury", id: BRONTE.id, buried: true },
       ]);
       await expect
-        .element(page.getByText(COPY.count(2 + later.length), { exact: true }))
+        .element(page.getByText(COPY.count(2 + later.length)))
         .toBeVisible();
       await expect.element(references).toMatchTextContent(AUSTEN_THEN_CARROLL);
       await expect.element(references).not.toMatchTextContent(BRONTE_TEXT);
@@ -266,40 +256,52 @@ describe("the page of a Zotero List passage", () => {
       reference("Dickens, Charles", "Bleak House"),
     ];
     const total = filtered.length;
-    const filterButton = page.getByRole(...named("button", Filters.open));
+    const hideChecked = page.getByRole(...named("button", Filters.hideChecked));
 
-    afterEach(async () => {
-      await setViewport(LAPTOP_VIEWPORT);
-    });
-
-    test("the keyboard opens the menu, turns on a filter, and closes it back to the button", async () => {
+    test("the keyboard hides the checked references, and shows them again", async () => {
       await renderPage(reading({ references: filtered }), false);
-      filterButton.element().focus();
+
+      await expect
+        .element(hideChecked)
+        .toHaveAttribute("aria-pressed", "false");
+
+      hideChecked.element().focus();
       await userEvent.keyboard("{Enter}");
-      const hideChecked = page.getByRole(
-        ...named("menuitemcheckbox", Filters.hideChecked),
-      );
 
+      await expect.element(hideChecked).toHaveAttribute("aria-pressed", "true");
       await expect.element(hideChecked).toHaveFocus();
-
-      await userEvent.keyboard(" ");
-
-      await expect.element(hideChecked).toHaveAttribute("aria-checked", "true");
       await expect.element(references).toMatchTextContent(UNCHECKED);
       await expect.element(references.getByRole("listitem")).toHaveLength(2);
 
-      await userEvent.keyboard("{Escape}");
+      const status = page.getByText(Filters.hidden(total - 2, total));
 
-      await expect.element(hideChecked).not.toBeInTheDocument();
+      await expect.element(status).toBeVisible();
+
+      await userEvent.keyboard(" ");
+
       await expect
-        .element(page.getByRole(...named("button", Filters.openWith(1))))
-        .toHaveFocus();
+        .element(hideChecked)
+        .toHaveAttribute("aria-pressed", "false");
       await expect
-        .element(page.getByText(Filters.hidden(total - 2, total)))
-        .toBeVisible();
+        .element(references.getByRole("listitem"))
+        .toHaveLength(total);
+      await expect.element(status).not.toBeInTheDocument();
     });
 
-    test("a passage that isn't checkable shows no checkmarks and no Filter button", async () => {
+    test("the status line's button shows the checked references again", async () => {
+      await renderPage(reading({ references: filtered }), false);
+      await hideChecked.click();
+      await page.getByRole(...named("button", Filters.clear)).click();
+
+      await expect
+        .element(hideChecked)
+        .toHaveAttribute("aria-pressed", "false");
+      await expect
+        .element(references.getByRole("listitem"))
+        .toHaveLength(total);
+    });
+
+    test("a passage that isn't checkable shows no checkmarks and no Hide checked button", async () => {
       await renderPage(
         reading({ references: filtered, checkable: false }),
         false,
@@ -311,7 +313,7 @@ describe("the page of a Zotero List passage", () => {
       await expect
         .element(references.getByRole("checkbox"))
         .not.toBeInTheDocument();
-      await expect.element(filterButton).not.toBeInTheDocument();
+      await expect.element(hideChecked).not.toBeInTheDocument();
     });
   });
 });

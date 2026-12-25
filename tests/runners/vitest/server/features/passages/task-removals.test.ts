@@ -8,7 +8,7 @@ import {
 } from "./task-changes-test-kit.ts";
 
 describe("undoing a removal", () => {
-  test("puts the task back in its place with all it had, and Redo removes it again", async () => {
+  test("puts the task back in its place with all it had", async () => {
     const kit = await threeTasks();
     const { mix, proof, bake } = kit;
     const checked = await savedChange(kit, {
@@ -29,20 +29,6 @@ describe("undoing a removal", () => {
       proof.id,
       bake.id,
     ]);
-
-    const redone = await savedChange(kit, {
-      kind: "redo",
-      version: undone.version,
-    });
-
-    expect(redone.tasks.map(({ id }) => id)).toStrictEqual([mix.id, bake.id]);
-
-    const undoneAgain = await savedChange(kit, {
-      kind: "undo",
-      version: redone.version,
-    });
-
-    expect(undoneAgain.tasks).toStrictEqual(checked.tasks);
   });
 
   test("puts it back before the task that followed it, wherever that is now", async () => {

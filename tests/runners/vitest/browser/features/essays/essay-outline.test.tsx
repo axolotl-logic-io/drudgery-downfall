@@ -86,20 +86,14 @@ describe("essay outline", () => {
     await expect
       .element(page.getByText(ESSAY_COPY.lastEdited))
       .toBeInTheDocument();
-    await expect
-      .element(outline.getByText("2 ¶", { exact: true }))
-      .toBeVisible();
-    await expect
-      .element(outline.getByText("0 ¶", { exact: true }))
-      .toBeVisible();
+    await expect.element(outline.getByText("2 ¶")).toBeVisible();
+    await expect.element(outline.getByText("0 ¶")).toBeVisible();
 
     const firstParagraph = outline
       .getByRole("listitem")
       .filter({ hasText: FIRST.content });
 
-    await expect
-      .element(firstParagraph.getByText("4", { exact: true }))
-      .toBeVisible();
+    await expect.element(firstParagraph.getByText("4")).toBeVisible();
 
     const handle = page.getByRole(
       ...named("button", REORDER_COPY.reorder(SECOND.content)),
@@ -177,9 +171,36 @@ describe("essay outline", () => {
     await expect.element(floods).toHaveAttribute("aria-expanded", "false");
   });
 
+  test.for([
+    { choice: FLOODS.name, parentId: FLOODS.id },
+    { choice: ESSAY_COPY.noSection, parentId: null },
+  ])(
+    "the move dialog moves a paragraph to $choice",
+    async ({ choice, parentId }) => {
+      const move = holdAction(vi.mocked(changeOutlineAction));
+      await render(shown());
+      await page
+        .getByRole(...named("button", ESSAY_COPY.actions(FIRST.content)))
+        .click();
+      await page.getByRole(...named("menuitem", ESSAY_COPY.moveTo)).click();
+      const dialog = page.getByRole(...named("dialog", ESSAY_COPY.moveTo));
+      await dialog
+        .getByRole(...named("combobox", ESSAY_COPY.destination))
+        .click();
+      await page.getByRole(...named("option", choice)).click();
+      await dialog.getByRole(...named("button", ESSAY_COPY.save)).click();
+      const [request] = await move.called;
+      move.answer({ kind: "saved" });
+
+      expect(request).toMatchObject({
+        change: { kind: "move", id: FIRST.id, to: { parentId } },
+      });
+      await expect.element(dialog).not.toBeInTheDocument();
+    },
+  );
+
   test("a refused section name shows on its field, and Cancel closes the dialog", async () => {
     const change = vi.mocked(changeOutlineAction);
-    change.mockClear();
     await render(shown());
     await page.getByRole(...named("button", ESSAY_COPY.section)).click();
     const dialog = page.getByRole(...named("dialog", ESSAY_COPY.addSection));

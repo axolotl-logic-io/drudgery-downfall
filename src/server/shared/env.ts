@@ -21,7 +21,7 @@ function readRequired(name: string): string {
   const value = readIfSet(name);
   if (value === undefined) {
     throw new Error(
-      `${name} is not set. Copy .env.example to .env.local or run \`vercel env pull\`.`,
+      `${name} is not set. .env.example describes it. To make .env.local, run \`mise run setup\`.`,
     );
   }
   return value;

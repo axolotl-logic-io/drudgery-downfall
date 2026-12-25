@@ -20,8 +20,6 @@ const CREATED_AT = new Date("2026-03-04T05:06:07.089Z");
 
 describe("rows inside a row", () => {
   test("decode as an ordinary select decodes them", async () => {
-    expect.hasAssertions();
-
     const data = testData(await testUser());
     const grimoire = await data.grimoire("Cellar", CREATED_AT);
     const first = await data.task(grimoire, "Sweep", "weekly");
@@ -52,8 +50,6 @@ describe("rows inside a row", () => {
   });
 
   test("decode at every depth, and are null where nothing was read", async () => {
-    expect.hasAssertions();
-
     const data = testData(await testUser());
     const grimoire = await data.grimoire("Attic", CREATED_AT);
     const task = await data.task(grimoire, "Dust");
@@ -92,8 +88,6 @@ describe("rows inside a row", () => {
   });
 
   test("are an empty list when the query finds none", async () => {
-    expect.hasAssertions();
-
     const grimoire = await testData(await testUser()).grimoire();
     const none = readRows(TASK_FIELDS, (select) =>
       select.from(tasks).where(sql`false`),

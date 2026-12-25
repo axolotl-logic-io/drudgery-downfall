@@ -1,5 +1,5 @@
 // Moves of one task: to another place in its passage, or to another passage.
-// Neither has an Undo. Both expire the open Redo of the passages they change.
+// Neither has an Undo.
 import { sql } from "drizzle-orm";
 import { LIST_PASSAGE_KIND } from "@/domain/features/passages/passage.ts";
 import type { UserId } from "@/domain/shared/ids.ts";

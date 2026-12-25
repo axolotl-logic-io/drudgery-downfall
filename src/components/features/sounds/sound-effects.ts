@@ -117,11 +117,10 @@ const SOUND_PREFERENCES = createBrowserPreferences(
   (stored): SoundChoices =>
     STORED_CHOICES.safeParse(parsePreferenceJson(stored)).data ??
     DEFAULT_SOUND_CHOICES,
-  "stored",
 );
 
-// Switches kind on or off for this browser. An unknown kind, or a browser
-// that refuses to keep the choice, changes nothing.
+// Switches kind on or off for this browser. A choice that the browser refuses
+// to store lasts until the page reloads. An unknown kind changes nothing.
 function chooseSound(kind: string, isOn: boolean): void {
   if (!SOUND_KIND.safeParse(kind).success) {
     return;

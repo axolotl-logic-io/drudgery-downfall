@@ -1,6 +1,5 @@
 // A Zotero List passage as its page shows it to the viewer: the passage, and
-// its references with their checkmarks. zotero-passage-writes.ts names the
-// files with the writes that change them.
+// its references with their checkmarks.
 import { and, eq, type SQL, sql } from "drizzle-orm";
 import { QueryBuilder } from "drizzle-orm/pg-core";
 import type { Passage } from "@/domain/features/passages/passage.ts";
@@ -85,9 +84,9 @@ function zoteroColumn(user: UserId): SQL<ZoteroRow | null> {
 function toZoteroPassage(
   passage: Passage,
   row: ZoteroRow | null,
-): ZoteroPassage | undefined {
+): ZoteroPassage {
   if (row === null) {
-    return undefined;
+    throw new Error("The Zotero List's read came back empty");
   }
   return {
     passage,

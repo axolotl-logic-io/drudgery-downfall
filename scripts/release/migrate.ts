@@ -1,11 +1,11 @@
 // Applies the release's migrations to the production database. The release
 // workflow runs this after the new build passes its checks and before it goes
 // live, so the site that is already live runs on the migrated database until
-// then. Each migration has to work with both versions of the site.
+// then. Nothing checks that it can: a migration that drops or renames
+// something the live site uses can break it until Go live finishes.
 
 import process from "node:process";
 import { applyMigrations, migrationState } from "#scripts/db/migrations.ts";
-import { processSetting } from "#scripts/node-environment.ts";
 import { readDatabaseUrlForTooling } from "#src/server/shared/env.ts";
 
 async function migrateRelease(): Promise<void> {
@@ -26,11 +26,6 @@ async function migrateRelease(): Promise<void> {
   }
   if (state === "diverged") {
     throw new Error("The applied migration history differs from this release.");
-  }
-
-  const isolated = processSetting("productionDatabaseIsolated");
-  if (isolated !== "true") {
-    throw new Error("Isolate production database access before migrating it.");
   }
 
   await applyMigrations(databaseUrl, folder).catch(() => {

@@ -190,21 +190,12 @@ describe("recurring tasks", () => {
       [{ text: edit.text, cadence: "weekly", done: true }],
     );
 
-    const undone = await changeTaskAction(historyRequest);
-    requireTestCondition(
-      undone.kind === "saved" && undone.historyRequest !== undefined,
-      "Missing edit Redo",
-    );
+    await expect(changeTaskAction(historyRequest)).resolves.toStrictEqual({
+      kind: "saved",
+    });
 
     await expect(recurringTasksOf(owner, grimoire, now)).resolves.toMatchObject(
       [{ text: "Stretch", cadence: "daily", done: true }],
-    );
-
-    await expect(
-      changeTaskAction(undone.historyRequest),
-    ).resolves.toMatchObject({ kind: "saved" });
-    await expect(recurringTasksOf(owner, grimoire, now)).resolves.toMatchObject(
-      [{ text: edit.text, cadence: "weekly", done: true }],
     );
 
     await expect(

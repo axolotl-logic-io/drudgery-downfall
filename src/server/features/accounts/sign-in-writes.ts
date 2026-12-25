@@ -54,12 +54,11 @@ function signUpPart(
 }
 
 // Completes what a sign-in link leaves to do once it has signed the user in.
-// Answers "missing", saving nothing, when the account is gone.
 async function completeSignIn(
   user: UserId,
   details: SignUpDetails,
   isSignUp: boolean,
-): Promise<"saved" | "missing"> {
+): Promise<void> {
   const saved = await writeTransaction("completeSignIn", async (tx) => {
     const account = tx
       .$with("account")
@@ -70,13 +69,9 @@ async function completeSignIn(
       .from(account);
     return row;
   });
-  if (saved === undefined) {
-    return "missing";
-  }
   if (isSignUp) {
-    expireReads({ accounts: [user], grimoires: saved.grimoires });
+    expireReads({ accounts: [user], grimoires: saved?.grimoires ?? [] });
   }
-  return "saved";
 }
 
 export type { SignUpDetails };

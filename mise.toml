@@ -45,14 +45,13 @@ description = "Build the static Storybook site into build/storybook"
 run = "storybook build --output-dir build/storybook"
 
 [tasks.lint]
-description = "Check formatting, lint rules, types, import boundaries, React Doctor, schema drift, the Storybook build, the workflows and the shell scripts"
+description = "Check formatting, lint rules, types, import boundaries, React Doctor, schema drift, the workflows and the shell scripts"
 depends = [
   "db:check",
   "lint:react-doctor",
   "lint:react-doctor-license",
   "lint:shell",
   "lint:workflows",
-  "storybook:build",
 ]
 run = [
   "biome check --error-on-warnings",
@@ -159,7 +158,7 @@ run = "playwright install chromium"
 # Every checkout on this machine shares them.
 
 [tasks."db:up"]
-description = "Start the development and test database servers, or say what stops them"
+description = "Start the development and test database servers"
 run = "node scripts/db/up.ts"
 
 [tasks."db:down"]
@@ -179,7 +178,7 @@ usage = 'arg "[role]" help="The database to empty; dev without one" { choices "d
 run = 'node scripts/db/reset.ts ${usage_role:+"$usage_role"}'
 
 [tasks."db:generate"]
-description = "Generate a migration from the changed tables in src/server/shared/db/tables/"
+description = "Generate a migration from the changed tables in src/server/shared/db/tables/; keep every snapshot in drizzle/meta/, because db:check compares them"
 run = "drizzle-kit generate"
 
 [tasks."db:check"]

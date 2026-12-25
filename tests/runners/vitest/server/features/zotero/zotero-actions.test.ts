@@ -4,6 +4,7 @@ import { describe, expect, test, vi } from "vitest";
 import { spyOnErrorLog } from "#tests/runners/vitest/server/shared/error-log-test-kit.ts";
 import { formOf } from "#tests/runners/vitest/server/shared/form-test-kit.ts";
 import { expectRedirect } from "#tests/runners/vitest/server/shared/navigation-test-kit.ts";
+import { withOtherSessionSecret } from "#tests/runners/vitest/server/shared/session-secret-test-kit.ts";
 import { signIn } from "#tests/runners/vitest/server/shared/session-test-kit.ts";
 import { testUser } from "#tests/shared/test-database/user-test-kit.ts";
 import {
@@ -27,7 +28,7 @@ import { ZOTERO_COPY } from "@/copy/features/zotero/zotero.ts";
 import { getDb } from "@/server/shared/db/client.ts";
 import { grimoirePath } from "@/util/features/grimoires/grimoire-path.ts";
 import { userMessage } from "@/util/shared/app-error.ts";
-import { TWO_BOOKS, withOtherSessionSecret } from "./zotero-sync-test-kit.ts";
+import { TWO_BOOKS } from "./zotero-sync-test-kit.ts";
 
 async function signedInGrimoire(): Promise<ZoteroGrimoire> {
   const grimoire = await zoteroGrimoire(await testUser(), { items: TWO_BOOKS });
@@ -63,8 +64,6 @@ describe("a Zotero List passage's buttons", () => {
   );
 
   test("removing opens the grimoire, or says that the passage was gone already", async () => {
-    expect.hasAssertions();
-
     const { grimoireId, passageId } = await signedInGrimoire();
     await expectRedirect(
       () => removeZoteroPassageAction(grimoireId, passageId),
@@ -92,7 +91,6 @@ describe("a Zotero List passage's forms", () => {
 
       await expect(
         saveZoteroPassageSettingsAction(
-          {},
           formOf({ grimoireId, passageId, name, checkable: "on" }),
         ),
       ).resolves.toMatchObject({
@@ -107,7 +105,6 @@ describe("a Zotero List passage's forms", () => {
 
     await expect(
       saveZoteroPassageSettingsAction(
-        {},
         formOf({ grimoireId, passageId: crypto.randomUUID(), name: "Reading" }),
       ),
     ).resolves.toMatchObject({ error: ZOTERO_COPY.settings.unavailable });
@@ -135,9 +132,9 @@ describe("input that no Zotero form or button sends", () => {
     await expect(createZoteroPassageAction({}, form)).resolves.toMatchObject({
       error: unavailable,
     });
-    await expect(
-      saveZoteroPassageSettingsAction({}, form),
-    ).resolves.toMatchObject({ error: unavailable });
+    await expect(saveZoteroPassageSettingsAction(form)).resolves.toMatchObject({
+      error: unavailable,
+    });
   });
 
   test("a button answers with a problem", async () => {
@@ -165,19 +162,15 @@ describe("a stored key that the site can't open", () => {
     const { owner } = await zoteroGrimoire(await testUser(), {
       items: TWO_BOOKS,
     });
-    const log = spyOnErrorLog();
-    try {
-      await withOtherSessionSecret(async () => {
-        // The other secret signs the session too.
-        await signIn(owner);
+    spyOnErrorLog();
+    await withOtherSessionSecret(async () => {
+      // The other secret signs the session too.
+      await signIn(owner);
 
-        await expect(disconnectZoteroAction()).resolves.toStrictEqual({
-          kind: "problem",
-          text: ZOTERO_COPY.setup.reconnectFirst,
-        });
+      await expect(disconnectZoteroAction()).resolves.toStrictEqual({
+        kind: "problem",
+        text: ZOTERO_COPY.setup.reconnectFirst,
       });
-    } finally {
-      log.mockRestore();
-    }
+    });
   });
 });

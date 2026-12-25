@@ -1,15 +1,10 @@
-// Checks that a Server Action or page called Next's `redirect()` or
-// `notFound()`. Both work by throwing an error Next recognizes, so each
-// check passes only if the action rejects with that error. This is the one
-// module that knows how Next marks those errors.
+// Checks that a Server Action or page called Next's `redirect()`. It works by
+// throwing an error Next recognizes, so the check passes only if the action
+// rejects with that error. This is the one module that knows how Next marks
+// it.
 
-import {
-  getAccessFallbackHTTPStatus,
-  isHTTPAccessFallbackError,
-} from "next/dist/client/components/http-access-fallback/http-access-fallback.js";
 import { getURLFromRedirectError } from "next/dist/client/components/redirect.js";
 import { isRedirectError } from "next/dist/client/components/redirect-error.js";
-import { HTTP_STATUS } from "@/constants/shared/http-status.ts";
 
 // How an action ended: it resolved, or it threw error.
 type Outcome =
@@ -52,20 +47,4 @@ async function expectRedirect(
   }
 }
 
-// Passes only if action answers not found, as `notFound()` does.
-async function expectNotFound(action: () => unknown): Promise<void> {
-  const outcome = await outcomeOf(action);
-  if (!outcome.threw) {
-    throw new Error("Expected the action to be not found, but it resolved");
-  }
-  if (
-    !isHTTPAccessFallbackError(outcome.error) ||
-    getAccessFallbackHTTPStatus(outcome.error) !== HTTP_STATUS.notFound
-  ) {
-    throw new Error("Expected the action to be not found", {
-      cause: outcome.error,
-    });
-  }
-}
-
-export { expectNotFound, expectRedirect };
+export { expectRedirect };

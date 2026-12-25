@@ -12,7 +12,7 @@ import {
   type PassageId,
 } from "@/domain/features/passages/passage.ts";
 import type { ZoteroPassage } from "@/domain/features/zotero/zotero-passage.ts";
-import type { GrimoireId } from "@/domain/shared/ids.ts";
+import { GRIMOIRE_ID, type GrimoireId } from "@/domain/shared/ids.ts";
 import {
   beginZoteroConnection,
   finishZoteroConnection,
@@ -38,7 +38,8 @@ function zoteroUsername(): string {
 async function connectZotero(user: User, username: string): Promise<string> {
   const started = await beginZoteroConnection(user.id, {
     origin: SITE,
-    returnTo: "/library",
+    grimoireId: GRIMOIRE_ID.parse(crypto.randomUUID()),
+    section: "zotero",
   });
   if (started.kind !== "authorize") {
     throw new Error(`Connecting Zotero answered ${started.kind}`);

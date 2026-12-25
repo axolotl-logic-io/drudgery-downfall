@@ -15,17 +15,12 @@ async function readWith(
   answer: Response,
 ): Promise<{ readonly failure: unknown; readonly logged: string }> {
   const log = spyOnErrorLog();
-  const request = vi.spyOn(globalThis, "fetch").mockResolvedValueOnce(answer);
-  try {
-    const [read] = await Promise.allSettled([readCollections(KEY)]);
-    return {
-      failure: read.status === "rejected" && read.reason,
-      logged: log.mock.calls.flat().join(" "),
-    };
-  } finally {
-    request.mockRestore();
-    log.mockRestore();
-  }
+  vi.spyOn(globalThis, "fetch").mockResolvedValueOnce(answer);
+  const [read] = await Promise.allSettled([readCollections(KEY)]);
+  return {
+    failure: read.status === "rejected" && read.reason,
+    logged: log.mock.calls.flat().join(" "),
+  };
 }
 
 describe("answers from Zotero that can't be read", () => {

@@ -79,9 +79,9 @@ describe("splitting a task", () => {
 });
 
 describe("undoing a split", () => {
-  test("puts the same parts back with Redo, after the first and before the rest", async () => {
+  test("gives the task its text back and removes the other parts", async () => {
     const kit = await threeTasks();
-    const { owner, mix, bake } = kit;
+    const { owner, mix } = kit;
     const before = await readTasksNow(owner.id, kit.grimoire.id, kit.passageId);
     const split = await savedChange(kit, {
       kind: "split",
@@ -105,13 +105,6 @@ describe("undoing a split", () => {
 
     expect(undone.tasks).toStrictEqual(before);
 
-    const redone = await savedChange(kit, {
-      kind: "redo",
-      version: undone.version,
-    });
-
-    expect(redone.tasks).toStrictEqual(split.tasks);
-    expect(redone.tasks.at(-1)?.id).toBe(bake.id);
     expect((await readExperience(owner.id)).counts.adding).toBe(adding);
   });
 

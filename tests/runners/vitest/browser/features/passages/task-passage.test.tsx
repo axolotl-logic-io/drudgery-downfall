@@ -88,7 +88,6 @@ function shownPassage(contents: readonly Task[]): JSX.Element {
           passages: [ERRANDS],
         },
       ]}
-      tallies={undefined}
     />
   );
 }
@@ -210,6 +209,34 @@ describe("a passage's page", () => {
     await expect.element(addBox()).toHaveValue("Water the plants");
   });
 
+  test("a second press while an edit saves sends nothing", async () => {
+    const edit = holdAction(vi.mocked(changeTaskAction));
+    await renderPage();
+    await page
+      .getByRole(
+        ...named(
+          "button",
+          TASK_EDIT_COPY.edit(PASSAGES_COPY.editTask, DENTIST),
+        ),
+      )
+      .click();
+    const dialog = page.getByRole(...named("dialog", PASSAGES_COPY.editTask));
+    await dialog
+      .getByRole(...named("textbox", GRIMOIRE_OVERVIEW_COPY.adder.text))
+      .fill("Call the dentist");
+    await dialog
+      .getByRole(...named("button", PASSAGES_COPY.saveEdit))
+      .dblClick();
+    await edit.called;
+
+    expect(changeTaskAction).toHaveBeenCalledTimes(1);
+
+    edit.answer(savedWithHistory(GRIMOIRE_ID, TASKS.id, 1));
+
+    await expect.element(dialog).not.toBeInTheDocument();
+    expect(changeTaskAction).toHaveBeenCalledTimes(1);
+  });
+
   test("tells the user that Undo undid the change after they leave the passage", async () => {
     vi.mocked(changeTaskAction).mockResolvedValueOnce(
       savedWithHistory(GRIMOIRE_ID, TASKS.id, 1),
@@ -228,7 +255,7 @@ describe("a passage's page", () => {
     const undone = holdAction(vi.mocked(changeTaskAction));
     await undo.click();
     await undone.called;
-    undone.answer(savedWithHistory(GRIMOIRE_ID, TASKS.id, 2, "redo"));
+    undone.answer({ kind: "saved" });
 
     await expect
       .element(page.getByText(PASSAGES_COPY.undoneChange))

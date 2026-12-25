@@ -2,7 +2,7 @@
 // address names the page they opened, so signing in leads there.
 
 import { NextRequest } from "next/server";
-import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
+import { describe, expect, test } from "vitest";
 import { HTTP_STATUS } from "@/constants/shared/http-status.ts";
 import {
   PAGE_ADDRESS_HEADER,
@@ -26,14 +26,6 @@ function signInAddress(destination: string): string {
 }
 
 describe("signed-out visits", () => {
-  beforeEach(() => {
-    vi.stubEnv("SESSION_SECRET", "signed-out-visits-session-secret");
-  });
-
-  afterEach(() => {
-    vi.unstubAllEnvs();
-  });
-
   test("to Home need sign-in, which leads to Home on its own", () => {
     expect(visit("/").headers.get("location")).toBe(`${ORIGIN}/login`);
   });

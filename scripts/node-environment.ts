@@ -11,7 +11,6 @@ const TEXT_SETTINGS = {
   databaseUrl: "DATABASE_URL",
   emailTransport: "EMAIL_TRANSPORT",
   nodeExtraCaCerts: "NODE_EXTRA_CA_CERTS",
-  productionDatabaseIsolated: "PRODUCTION_DATABASE_ISOLATED",
   opsDir: "DRUDGERY_DOWNFALL_OPS_DIR",
   siteUrl: "DRUDGERY_DOWNFALL_URL",
 } as const;

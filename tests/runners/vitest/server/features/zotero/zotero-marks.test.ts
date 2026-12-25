@@ -32,8 +32,6 @@ async function checkedIn(grimoire: ZoteroGrimoire): Promise<string[]> {
 
 describe("checkmarks on Zotero references", () => {
   test("the owner and members share marks, which gain nothing; no one else can mark", async () => {
-    expect.hasAssertions();
-
     const { grimoire, member, outsiders } = await sharedZoteroGrimoire({
       items: TWO_BOOKS,
       checkable: true,

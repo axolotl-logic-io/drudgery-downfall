@@ -39,7 +39,6 @@ export function proxy(): void {}
 `;
 const PATCH_DIRECTORY = "scripts/dependencies";
 const PATCH_FILES = [
-  "configure-browser-zod.mts",
   "next-cache-commonjs.patch",
   "next-cache-esm.patch",
   "patch-next-cache.mts",

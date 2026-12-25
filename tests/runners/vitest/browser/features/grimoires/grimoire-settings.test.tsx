@@ -26,10 +26,7 @@ function field(): ReturnType<typeof page.getByRole> {
 
 describe("renaming a grimoire", () => {
   test("saves with Enter and returns focus to the settings gear", async () => {
-    vi.mocked(renameGrimoireAction).mockResolvedValue({
-      kind: "saved",
-      name: "Fox den",
-    });
+    vi.mocked(renameGrimoireAction).mockResolvedValue({ kind: "saved" });
     await render(<GrimoireSettings grimoire={FOX_GRIMOIRE} />);
     await settings().click();
 
@@ -44,14 +41,13 @@ describe("renaming a grimoire", () => {
       .element(page.getByRole("status"))
       .toHaveTextContent(GRIMOIRE_COPY.titleSaved);
 
-    const [, sent] = vi.mocked(renameGrimoireAction).mock.lastCall ?? [];
+    const [sent] = vi.mocked(renameGrimoireAction).mock.lastCall ?? [];
 
     expect(sent?.get("grimoireId")).toBe(FOX_GRIMOIRE.id);
     expect(sent?.get("name")).toBe("Fox den");
   });
 
   test("a name over the limit stays in the field, which says how to fix it", async () => {
-    vi.mocked(renameGrimoireAction).mockReset();
     const long = "f".repeat(GRIMOIRE_NAME_MAX + 1);
     await render(<GrimoireSettings grimoire={FOX_GRIMOIRE} />);
     await settings().click();
@@ -82,7 +78,7 @@ describe("renaming a grimoire", () => {
     await field().fill("Fox den");
     await page.getByRole(...named("button", GRIMOIRE_COPY.saveTitle)).click();
     await renaming.called;
-    renaming.answer({ kind: "invalid", message: refusal });
+    renaming.answer({ kind: "problem", text: refusal });
 
     await expect
       .element(field())

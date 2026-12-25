@@ -30,9 +30,11 @@ function name(): ReturnType<typeof page.getByRole> {
 
 test("a refused name is explained on its field, before and after sending it", async () => {
   const problem = "Keep the grimoire name on one line.";
-  vi.mocked(startGrimoireAction)
-    .mockReset()
-    .mockResolvedValue({ kind: "problem", text: problem, field: "name" });
+  vi.mocked(startGrimoireAction).mockResolvedValue({
+    kind: "problem",
+    text: problem,
+    field: "name",
+  });
   await render(<NewGrimoire />);
   await page.getByRole("button").click();
 
@@ -57,7 +59,6 @@ test("a refused name is explained on its field, before and after sending it", as
 });
 
 test("a name over the limit stays in the field, which says how to fix it", async () => {
-  vi.mocked(startGrimoireAction).mockReset();
   const long = "f".repeat(GRIMOIRE_NAME_MAX + 1);
   await render(<NewGrimoire />);
   await page.getByRole("button").click();
@@ -82,13 +83,11 @@ test("a name over the limit stays in the field, which says how to fix it", async
 
 // Sends a new grimoire that the server answers with a redirect to path.
 async function startThenRedirect(path: string): Promise<void> {
-  vi.mocked(startGrimoireAction)
-    .mockReset()
-    .mockRejectedValueOnce(
-      Object.assign(new Error("NEXT_REDIRECT"), {
-        digest: `NEXT_REDIRECT;push;${path};303;`,
-      }),
-    );
+  vi.mocked(startGrimoireAction).mockRejectedValueOnce(
+    Object.assign(new Error("NEXT_REDIRECT"), {
+      digest: `NEXT_REDIRECT;push;${path};303;`,
+    }),
+  );
   await render(<NewGrimoire />);
   await page.getByRole("button").click();
   await name().fill("Fox den");

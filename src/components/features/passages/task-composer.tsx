@@ -184,10 +184,7 @@ function TaskComposer({
       focusText();
       setText("");
     }
-    function finish(wasSaved: boolean | undefined): void {
-      if (wasSaved === undefined) {
-        return;
-      }
+    function finish(wasSaved: boolean): void {
       if (wasSaved) {
         setOpen(false);
       } else if (isRepeatForm) {

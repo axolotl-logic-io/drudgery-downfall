@@ -1,7 +1,5 @@
 const DEFAULT_TIME_ZONE = "UTC";
 
-const USER_ROLES = ["user", "admin"] as const;
-
 // Whether the account's user has completed sign-up.
 const ACCOUNT_STATES = ["invited", "signed_up"] as const;
 
@@ -25,5 +23,4 @@ export {
   SIGN_IN_LINK_MINUTES,
   TIME_ZONE_MAX,
   USER_NAME_MAX,
-  USER_ROLES,
 };

@@ -58,12 +58,20 @@ function ActionsMenu({
   readonly portal?: boolean;
   readonly children: ReactNode;
 }): JSX.Element {
-  const choices =
-    selection === undefined ? (
-      children
-    ) : (
-      <Menu.RadioGroup value={selection}>{children}</Menu.RadioGroup>
+  let choices = children;
+  if (selection !== undefined) {
+    choices = <Menu.RadioGroup value={selection}>{children}</Menu.RadioGroup>;
+  }
+  if (heading !== undefined) {
+    choices = (
+      <Menu.Group>
+        <Menu.GroupLabel className="px-3 pt-2 pb-1">
+          <SectionLabel>{heading}</SectionLabel>
+        </Menu.GroupLabel>
+        {choices}
+      </Menu.Group>
     );
+  }
   let position = "z-(--z-notification) min-w-40";
   let hostLayer = "fixed z-(--z-notification)";
   if (variant === "picker") {
@@ -75,7 +83,6 @@ function ActionsMenu({
   const popup = (
     <Menu.Positioner align={align} className={position} positionMethod="fixed">
       <Menu.Popup className={POPUP_SURFACE} finalFocus={finalFocus}>
-        {heading !== undefined && <MenuHeading>{heading}</MenuHeading>}
         {choices}
       </Menu.Popup>
     </Menu.Positioner>
@@ -122,19 +129,6 @@ function ActionsMenu({
         {popup}
       </Menu.Portal>
     </Menu.Root>
-  );
-}
-
-// A heading in an actions menu, over the choices after it.
-function MenuHeading({
-  children,
-}: {
-  readonly children: ReactNode;
-}): JSX.Element {
-  return (
-    <div className="px-3 pt-2 pb-1">
-      <SectionLabel>{children}</SectionLabel>
-    </div>
   );
 }
 

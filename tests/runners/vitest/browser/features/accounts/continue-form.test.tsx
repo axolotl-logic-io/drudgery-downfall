@@ -96,9 +96,9 @@ describe("the form that continues from a link", () => {
       reply: (): Promise<FormState<never, "invalid" | "error">> =>
         Promise.resolve({
           kind: "invalid",
-          message: ACCOUNT_COPY.nameProblems.braces,
+          message: ACCOUNT_COPY.nameProblems["multi-line"],
         }),
-      message: ACCOUNT_COPY.nameProblems.braces,
+      message: ACCOUNT_COPY.nameProblems["multi-line"],
     },
     {
       answer: "no answer",
