@@ -1,7 +1,8 @@
 // Users against the test database: which rows the reads find, and
 // what ending every session leaves.
 
-import { describe, expect, test } from "vitest";
+import { eq } from "drizzle-orm";
+import { describe, expect, test, vi } from "vitest";
 import { tagsExpiredBy } from "#tests/runners/vitest/server/shared/read-cache-test-kit.ts";
 import { emailedLoginToken } from "#tests/runners/vitest/server/shared/sign-in-link-test-kit.ts";
 import { statementsOf } from "#tests/runners/vitest/server/shared/statement-test-kit.ts";
@@ -15,7 +16,11 @@ import {
   testUser,
 } from "#tests/shared/test-database/user-test-kit.ts";
 import type { User } from "@/domain/features/accounts/user.ts";
-import { auth } from "@/server/features/accounts/better-auth.ts";
+import {
+  auth,
+  SIGN_IN_LINK_PREFIX,
+} from "@/server/features/accounts/better-auth.ts";
+import { SESSION_COOKIE_NAME } from "@/server/features/accounts/session-cookie.ts";
 import { newSessionCookie } from "@/server/features/accounts/sessions.ts";
 import { readSignInLink } from "@/server/features/accounts/sign-in-link-reads.ts";
 import {
@@ -23,13 +28,12 @@ import {
   saveTimeZone,
   saveUserName,
 } from "@/server/features/accounts/user-writes.ts";
+import { getDb } from "@/server/shared/db/client.ts";
+import { verifications } from "@/server/shared/db/tables/sessions.ts";
 
 // Starts a session for user, and gives a way to read whose it is later.
 async function startSession(user: User): Promise<() => Promise<string>> {
   const cookie = await newSessionCookie(user.id);
-  if (cookie === undefined) {
-    throw new Error("Better Auth started no session");
-  }
   const headers = new Headers({ cookie: `${cookie.name}=${cookie.value}` });
   return async (): Promise<string> =>
     (await (await auth()).api.getSession({ headers }))?.user.id ?? "none";
@@ -101,5 +105,53 @@ describe("users", () => {
     await expect(readSignInLink(otherToken, new Date())).resolves.toStrictEqual(
       { needsName: false },
     );
+  });
+
+  test("endEverySession passes over a stored link it can't read", async () => {
+    const user = await testUser();
+    const session = await startSession(user);
+    const identifier = `${SIGN_IN_LINK_PREFIX}${crypto.randomUUID()}`;
+    await getDb()
+      .insert(verifications)
+      .values({ identifier, value: "not JSON", expiresAt: new Date() });
+    try {
+      await endEverySession(user.id);
+
+      await expect(session()).resolves.toBe("none");
+    } finally {
+      await getDb()
+        .delete(verifications)
+        .where(eq(verifications.identifier, identifier));
+    }
+  });
+
+  test("a new session's cookie keeps every attribute the library gives it", async () => {
+    const user = await testUser();
+    const started = vi.spyOn(auth().api, "startSession");
+    function start(setCookie: string): Promise<unknown> {
+      const answer = {
+        started: true,
+        headers: new Headers({ "set-cookie": setCookie }),
+      };
+      started.mockResolvedValueOnce(answer);
+      return newSessionCookie(user.id);
+    }
+    try {
+      await expect(
+        start(
+          `${SESSION_COOKIE_NAME}=token; Domain=example.com; Path=/; Partitioned; Secure`,
+        ),
+      ).resolves.toMatchObject({
+        name: SESSION_COOKIE_NAME,
+        value: "token",
+        domain: "example.com",
+        path: "/",
+        partitioned: true,
+        secure: true,
+      });
+      await expect(start("other=1")).rejects.toThrow("no session cookie");
+    } finally {
+      started.mockRestore();
+    }
   });
 });

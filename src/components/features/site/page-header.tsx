@@ -34,11 +34,11 @@ interface PanelPage {
 const PLACES: readonly PanelPage[] = [
   { href: HOME_PATH, label: HOME_COPY.headerLink, opens: "signed-in" },
   { href: GRIMOIRES_PATH, label: GRIMOIRES_PAGE_COPY.name, opens: "signed-in" },
-  { href: TIMER_PATH, label: TIMER_COPY.panelLink, opens: "anyone" },
+  { href: TIMER_PATH, label: TIMER_COPY.heading, opens: "anyone" },
   { href: BADLANDS_PATH, label: FIGHTS_COPY.badlands, opens: "signed-in" },
 ];
 const YOU: readonly PanelPage[] = [
-  { href: SETTINGS_PATH, label: SETTINGS_COPY.headerLink, opens: "signed-in" },
+  { href: SETTINGS_PATH, label: SETTINGS_COPY.heading, opens: "signed-in" },
   { href: SIGN_UP_PATH, label: LOGIN_COPY.signUpLink, opens: "signed-out" },
   { href: SIGN_IN_PATH, label: SIGNUP_COPY.signInLink, opens: "signed-out" },
 ];

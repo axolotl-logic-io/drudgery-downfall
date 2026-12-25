@@ -5,8 +5,8 @@
 // A page asks for everything in one statement, so rows inside a row travel as
 // JSON. Each field decodes itself there as it does in an ordinary select: a
 // timestamp column gives a Date, and mapWith says how to decode an
-// expression. Read a numeric or bigint column as text, because JSON can't
-// keep all its digits.
+// expression. JSON can't keep all the digits of a numeric or bigint column, so
+// a row inside a row refuses one that isn't read as text.
 //
 // readStatement reads the columns of a statement written by hand. Such a
 // statement types its own rows only for one computed flag.
@@ -36,6 +36,7 @@ type JsonRow = Readonly<Record<string, unknown>>;
 // What a query answers for these fields.
 type Row<F> = { readonly [Name in keyof F]: SelectResultField<F[Name]> };
 
+const LONG_NUMBER = /^(?:numeric|bigint)\b/u;
 const COMMA: SQL = sql.raw(", ");
 
 function expressionOf(field: Field): Column | SQL {
@@ -89,10 +90,20 @@ function selectNamed(fields: Fields): NamedSelect {
   );
 }
 
+function refuseLongNumbers(fields: Fields): void {
+  for (const [name, field] of Object.entries(fields)) {
+    const expression = expressionOf(field);
+    if (is(expression, Column) && LONG_NUMBER.test(expression.getSQLType())) {
+      throw new Error(`Read ${name} as text, to keep all its digits in JSON`);
+    }
+  }
+}
+
 function rowsOf<F extends Fields>(
   fields: F,
   query: SQL,
 ): SQL<readonly Row<F>[]> {
+  refuseLongNumbers(fields);
   return sql`(select coalesce(json_agg(part), '[]') from (${query}) part)`.mapWith(
     (rows: readonly JsonRow[]) => rows.map((row) => decodeRow(fields, row)),
   );
@@ -116,6 +127,7 @@ function readRowsSql<F extends Fields>(
 
 // The fields as one object, as one field of a larger read.
 function readObject<F extends Fields>(fields: F): SQL<Row<F>> {
+  refuseLongNumbers(fields);
   const parts = Object.entries(fields).map(
     ([name, field]) => sql`${name}::text, ${expressionOf(field)}`,
   );

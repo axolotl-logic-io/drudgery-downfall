@@ -142,7 +142,7 @@ describe("site header", () => {
       function focusLastControl(): void {
         sitePanel
           .dialog()
-          .getByRole(...named("link", CREDITS_COPY.panelLink))
+          .getByRole(...named("link", CREDITS_COPY.heading))
           .element()
           .focus();
       }

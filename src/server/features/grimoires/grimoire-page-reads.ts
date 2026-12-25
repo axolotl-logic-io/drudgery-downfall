@@ -1,6 +1,7 @@
 // What a grimoire's page and its header show, read in one statement: the
 // grimoire, the passage that is open, and the content of the section. Each
 // kind of content has its column in its own feature's file.
+
 import { and, eq, inArray, type SQL, sql } from "drizzle-orm";
 import type { Grimoire } from "@/domain/features/grimoires/grimoire.ts";
 import type { GrimoireView } from "@/domain/features/grimoires/grimoire-view.ts";
@@ -18,6 +19,7 @@ import {
   type GrimoireId,
   type UserId,
 } from "@/domain/shared/ids.ts";
+import type { LocalDate } from "@/domain/shared/local-date.ts";
 import {
   type EssayContent,
   essayContentColumn,
@@ -129,7 +131,7 @@ interface Content {
   readonly list: {
     readonly tasks: ValueOf<typeof tasksColumn>;
     readonly moves: ValueOf<typeof movesColumn>;
-    readonly today: string;
+    readonly today: LocalDate;
     // Null unless the passage is a tally passage.
     readonly tallies: ValueOf<typeof tallyColumn> | null;
   } | null;

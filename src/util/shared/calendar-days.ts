@@ -2,6 +2,7 @@
 // the month and month.
 
 import type { LocalDate } from "@/domain/shared/local-date.ts";
+import { dateMoment } from "@/util/shared/local-date.ts";
 
 // Each part of a calendar date, the same on the server and in every
 // browser, since the date already is the user's own.
@@ -17,11 +18,6 @@ const LONG_WEEKDAY = new Intl.DateTimeFormat("en", {
   weekday: "long",
   timeZone: "UTC",
 });
-
-// The start of a date in UTC, the zone the formats use.
-function dateMoment(date: LocalDate): Date {
-  return new Date(`${date}T00:00:00Z`);
-}
 
 function weekdayOf(date: LocalDate): string {
   return WEEKDAY.format(dateMoment(date));
@@ -41,4 +37,4 @@ function longWeekdayOf(date: LocalDate): string {
   return LONG_WEEKDAY.format(dateMoment(date));
 }
 
-export { dateMoment, dayOfMonth, longWeekdayOf, monthOf, weekdayOf };
+export { dayOfMonth, longWeekdayOf, monthOf, weekdayOf };

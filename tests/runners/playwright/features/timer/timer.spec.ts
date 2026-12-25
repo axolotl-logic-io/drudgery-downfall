@@ -66,7 +66,7 @@ test.describe("the timer's OBS URL", () => {
 
     await open(page, "/");
     const places = await sitePanel.open(page);
-    await click(places.getByRole(...named("link", TIMER_COPY.panelLink)));
+    await click(places.getByRole(...named("link", TIMER_COPY.heading)));
     await expect(page).toHaveURL("/timer");
     await expect(page.getByRole("main").getByRole("timer")).toBeVisible();
 

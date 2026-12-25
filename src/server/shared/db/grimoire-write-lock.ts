@@ -10,11 +10,13 @@
 //
 // The grimoire locks wait for each other, but not for the key shares that
 // paragraph saves and foreign-key checks take.
+
 import { and, asc, eq, inArray, type SQL, sql } from "drizzle-orm";
 import type { WithSubqueryWithSelection } from "drizzle-orm/pg-core";
 import type { PassageId } from "@/domain/features/passages/passage.ts";
 import type { TaskId } from "@/domain/features/passages/task.ts";
 import type { GrimoireId, UserId } from "@/domain/shared/ids.ts";
+import type { LocalDate } from "@/domain/shared/local-date.ts";
 import {
   type AccountLock,
   unsavedFighters,
@@ -162,7 +164,7 @@ interface LockedTask {
   readonly status: GrimoireStatus;
   // The grimoire owner's, and the date there.
   readonly timeZone: string;
-  readonly today: string;
+  readonly today: LocalDate;
   // The people of the grimoire, and those with a check-off of the task, who
   // have fights to save first.
   readonly fighters: readonly UserId[];

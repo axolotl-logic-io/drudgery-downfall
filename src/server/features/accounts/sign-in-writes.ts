@@ -4,13 +4,14 @@
 import { eq, type SQL, sql } from "drizzle-orm";
 import type { WithSubquery } from "drizzle-orm/subquery";
 import { DEFAULT_TIME_ZONE } from "@/constants/features/accounts/accounts.ts";
+import type { UserNameCheck } from "@/domain/features/accounts/user-name.ts";
 import type { UserId } from "@/domain/shared/ids.ts";
-import { signInLinkIdentifier } from "@/server/features/accounts/better-auth.ts";
 import {
-  isUnexpiredLink,
   LINK_EMAIL,
-} from "@/server/features/accounts/sign-in-link-reads.ts";
-import { checkUserName } from "@/server/features/accounts/user-name.ts";
+  signInLinkIdentifier,
+} from "@/server/features/accounts/better-auth.ts";
+import { isUnexpiredLink } from "@/server/features/accounts/sign-in-link-reads.ts";
+import { knownTimeZone } from "@/server/features/accounts/user-writes.ts";
 import type { Transaction } from "@/server/shared/db/client.ts";
 import { accountGrimoireIds } from "@/server/shared/db/grimoire-read-cache.ts";
 import { expireReads } from "@/server/shared/db/read-cache.ts";
@@ -18,25 +19,21 @@ import { verifications } from "@/server/shared/db/tables/sessions.ts";
 import { users } from "@/server/shared/db/tables/users.ts";
 import { writeTransaction } from "@/server/shared/db/write-transaction.ts";
 
-// The name and time zone given at sign-up.
+// The name given at sign-up, checked (checkUserName), and the time zone.
 interface SignUpDetails {
-  readonly name: string;
+  readonly name: UserNameCheck;
   readonly timeZone: string;
 }
 
 // The name to save at sign-up, or null when the one given isn't valid.
 function signUpName({ name }: SignUpDetails): string | null {
-  const checked = checkUserName(name);
-  if (checked.kind !== "valid") {
-    return null;
-  }
-  return checked.name;
+  return name.kind === "valid" ? name.name : null;
 }
 
 // The time zone to save at sign-up: the one given when Postgres knows it,
 // or else UTC.
 function signUpTimeZone({ timeZone }: SignUpDetails): SQL {
-  return sql`coalesce((select name from pg_timezone_names where name = ${timeZone} limit 1), ${DEFAULT_TIME_ZONE})`;
+  return sql`coalesce(${knownTimeZone(timeZone)}, ${DEFAULT_TIME_ZONE})`;
 }
 
 // The part of a statement that completes the sign-up of the account in its

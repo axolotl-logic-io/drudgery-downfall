@@ -1,5 +1,6 @@
 // What an essay's pages show, for a grimoire's page to read with the rest of
 // itself. essay-view-reads.ts makes each page's view of it.
+
 import {
   and,
   asc,
@@ -18,6 +19,7 @@ import type { CitationCollection } from "@/domain/features/essays/citation.ts";
 import type { EssayNote } from "@/domain/features/essays/essay-note.ts";
 import type { NodeId } from "@/domain/features/essays/outline.ts";
 import type { UserId } from "@/domain/shared/ids.ts";
+import type { LocalDate } from "@/domain/shared/local-date.ts";
 import {
   citationCollectionsColumn,
   type StoredCitation,
@@ -45,7 +47,7 @@ import { users } from "@/server/shared/db/tables/users.ts";
 
 interface EssayContent {
   readonly wordGoal: number | null;
-  readonly today: string;
+  readonly today: LocalDate;
   // The nodes that are not removed, in order. A removed section's own nodes
   // are among them.
   readonly nodes: readonly ShownNode[];

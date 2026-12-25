@@ -24,7 +24,6 @@ const MARK_REQUEST = z.object({
 async function markTaskPeriodAction(
   request: unknown,
 ): Promise<ActionResult<SavedPassageChange>> {
-  const user = await requireUser();
   const mark = MARK_REQUEST.safeParse(request).data;
   if (mark === undefined) {
     return { kind: "problem", text: PASSAGES_COPY.invalidChange };
@@ -32,6 +31,7 @@ async function markTaskPeriodAction(
   const { grimoireId } = mark;
   return await refuseAppError(
     async (): Promise<ActionResult<SavedPassageChange>> => {
+      const user = await requireUser();
       const marked = await markTaskPeriod(user.id, grimoireId, mark);
       if (marked.kind !== "saved") {
         return { kind: "problem", text: HOME_COPY.markUnavailable };

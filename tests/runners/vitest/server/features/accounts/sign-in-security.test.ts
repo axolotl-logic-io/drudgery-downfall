@@ -32,6 +32,7 @@ import { signInLinkIdentifier } from "@/server/features/accounts/better-auth.ts"
 import { currentUser } from "@/server/features/accounts/current-user.ts";
 import { SESSION_COOKIE_NAME } from "@/server/features/accounts/session-cookie.ts";
 import { requestSignInLink } from "@/server/features/accounts/sign-in-links.ts";
+import { checkUserName } from "@/server/features/accounts/user-name.ts";
 import { getGrimoire } from "@/server/features/grimoires/grimoire-reads.ts";
 import { hexSha256 } from "@/server/shared/crypto.ts";
 import { getDb } from "@/server/shared/db/client.ts";
@@ -44,7 +45,7 @@ import { sessions, verifications } from "@/server/shared/db/tables/sessions.ts";
 // What altering a token changes its start to.
 const ALTERED = "AAAAAAAA";
 const LONG_AGO = new Date(0);
-const DETAILS = { name: "Mabel", timeZone: "UTC" };
+const DETAILS = { name: checkUserName("Mabel"), timeZone: "UTC" };
 
 // Continues from a link that no longer works, which signs no one in.
 async function expectRefused(token: string): Promise<void> {
@@ -203,7 +204,7 @@ describe("an invitation's link", () => {
     await expect(
       authenticateEmailedLink(
         token,
-        { ...DETAILS, name: "two\nlines" },
+        { ...DETAILS, name: checkUserName("two\nlines") },
         new Date(),
       ),
     ).resolves.toStrictEqual({ kind: "needs-name" });

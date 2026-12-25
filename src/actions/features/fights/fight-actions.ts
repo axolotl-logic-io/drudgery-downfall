@@ -21,14 +21,14 @@ const CHANGE = z.discriminatedUnion("kind", [
 ]);
 
 async function changeFightAction(request: unknown): Promise<ActionResult> {
-  const user = await requireUser();
-  const change = CHANGE.safeParse(request).data;
-  if (change === undefined) {
-    return { kind: "problem", text: FIGHTS_COPY.unavailable };
-  }
   return await refuseAppError(
     async (): Promise<ActionResult> => {
-      if ((await changeFight(user.id, change)) === "unavailable") {
+      const user = await requireUser();
+      const change = CHANGE.safeParse(request).data;
+      if (
+        change === undefined ||
+        (await changeFight(user.id, change)) === "unavailable"
+      ) {
         return { kind: "problem", text: FIGHTS_COPY.unavailable };
       }
       return { kind: "saved" };

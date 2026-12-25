@@ -40,8 +40,8 @@ describe("a header that failed", () => {
       .poll(() => links.elements().map((link) => link.textContent))
       .toStrictEqual([
         HOME_COPY.headerLink,
-        TIMER_COPY.panelLink,
-        CREDITS_COPY.panelLink,
+        TIMER_COPY.heading,
+        CREDITS_COPY.heading,
       ]);
   });
 

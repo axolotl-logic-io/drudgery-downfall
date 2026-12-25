@@ -1,5 +1,6 @@
 // The search across the user's grimoires. One statement reads all that its
 // results show, and the grimoires and midnights that the kept read depends on.
+
 import type {
   GrimoireNameMatch,
   GrimoireSearch,
@@ -16,6 +17,7 @@ import {
 import type { Task, TaskId } from "@/domain/features/passages/task.ts";
 import type { Tally } from "@/domain/features/tallies/tally.ts";
 import type { GrimoireId, UserId } from "@/domain/shared/ids.ts";
+import type { LocalDate } from "@/domain/shared/local-date.ts";
 import {
   isResting,
   secondsToRest,
@@ -49,7 +51,7 @@ interface FoundGrimoire {
   readonly createdAt: Date;
   readonly lastActive: Date;
   readonly nextTaskNumber: number;
-  readonly today: string;
+  readonly today: LocalDate;
   readonly resting: boolean;
   readonly secondsLeft: number;
   readonly passages: Map<PassageId, FoundPassage>;

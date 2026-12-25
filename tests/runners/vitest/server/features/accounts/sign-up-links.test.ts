@@ -21,12 +21,16 @@ import { authenticateEmailedLink } from "@/server/features/accounts/authenticate
 import { readSignInLink } from "@/server/features/accounts/sign-in-link-reads.ts";
 import { requestSignInLink } from "@/server/features/accounts/sign-in-links.ts";
 import type { SignUpDetails } from "@/server/features/accounts/sign-in-writes.ts";
+import { checkUserName } from "@/server/features/accounts/user-name.ts";
 import { getDb } from "@/server/shared/db/client.ts";
 import { users } from "@/server/shared/db/tables/users.ts";
 
 const TOKEN_LENGTH = 43;
 const OVERSIZED_TOKEN_LENGTH = 4096;
-const MABEL = { name: "Mabel", timeZone: "UTC" };
+const MABEL: SignUpDetails = {
+  name: checkUserName("Mabel"),
+  timeZone: "UTC",
+};
 const addresses: string[] = [];
 
 function newAddress(): string {
@@ -189,15 +193,15 @@ describe("sign-up links", () => {
         kind: "invalid",
         message,
       });
-      await expect(confirm(token, { ...MABEL, name })).resolves.toBe(
-        "needs-name",
-      );
+      await expect(
+        confirm(token, { ...MABEL, name: checkUserName(name) }),
+      ).resolves.toBe("needs-name");
       await expect(findUserByEmail(email)).resolves.toBeUndefined();
       await expect(readSignInLink(token, new Date())).resolves.toStrictEqual({
         needsName: true,
       });
       await expect(
-        confirm(token, { ...MABEL, name: "  Mabel  " }),
+        confirm(token, { ...MABEL, name: checkUserName("  Mabel  ") }),
       ).resolves.toBe("authenticated");
       expect((await findUserByEmail(email))?.name).toBe("Mabel");
     },

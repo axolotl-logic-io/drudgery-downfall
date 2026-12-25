@@ -38,13 +38,13 @@ async function zoteroResult<Input, Outcome extends string>(
   run: (user: UserId, input: Input) => Promise<Outcome>,
   messages: Record<NoInfer<Outcome>, string | undefined>,
 ): Promise<ActionResult> {
-  const { id: user } = await requireUser();
   const input = schema.safeParse(raw);
   if (!input.success) {
     return { kind: "problem", text: ZOTERO_COPY.settings.unavailable };
   }
   return await refuseAppError(
     async (): Promise<ActionResult> => {
+      const { id: user } = await requireUser();
       const message = messages[await run(user, input.data)];
       if (message !== undefined) {
         return { kind: "problem", text: message };

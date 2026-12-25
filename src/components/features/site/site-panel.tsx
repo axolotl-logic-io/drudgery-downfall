@@ -152,7 +152,7 @@ function SitePanel({ links }: { readonly links: ReactNode }): JSX.Element {
     >
       {links}
       <PanelRule />
-      <PanelLink href={CREDITS_PATH}>{CREDITS_COPY.panelLink}</PanelLink>
+      <PanelLink href={CREDITS_PATH}>{CREDITS_COPY.heading}</PanelLink>
     </SidePanel>
   );
 }

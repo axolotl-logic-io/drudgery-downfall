@@ -30,7 +30,7 @@ export default function HeaderError({
           links={
             <nav aria-label={SITE_PANEL_COPY.title} className="flex flex-col">
               <PanelLink href={HOME_PATH}>{HOME_COPY.headerLink}</PanelLink>
-              <PanelLink href={TIMER_PATH}>{TIMER_COPY.panelLink}</PanelLink>
+              <PanelLink href={TIMER_PATH}>{TIMER_COPY.heading}</PanelLink>
             </nav>
           }
         />

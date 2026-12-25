@@ -11,7 +11,6 @@ import {
   requestWithSession,
   signIn,
 } from "#tests/runners/vitest/server/shared/session-test-kit.ts";
-import { requireTestCondition } from "#tests/shared/condition-test-kit.ts";
 import { testData } from "#tests/shared/test-database/data-test-kit.ts";
 import { daysFromNow } from "#tests/shared/test-database/days-from-now-test-kit.ts";
 import {
@@ -57,7 +56,6 @@ describe("a server test's session", () => {
     const user = await testUser();
 
     const cookie = await newSessionCookie(user.id);
-    requireTestCondition(cookie !== undefined, "Missing session");
     (await cookies()).set(cookie);
 
     expect((await currentUser())?.id).toBe(user.id);

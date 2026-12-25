@@ -1,6 +1,7 @@
 // Snoozes a task, which hides it from the user's own Inbox until the
 // next midnight in its grimoire. It writes the user's snoozes alone, so the
 // task, its streak and everyone else's Inbox stay as they were.
+
 import { and, eq, sql } from "drizzle-orm";
 import type {
   InboxTaskAddress,
@@ -8,6 +9,7 @@ import type {
 } from "@/domain/features/inbox/inbox-task.ts";
 import type { TaskId } from "@/domain/features/passages/task.ts";
 import type { UserId } from "@/domain/shared/ids.ts";
+import type { LocalDate } from "@/domain/shared/local-date.ts";
 import type { Transaction } from "@/server/shared/db/client.ts";
 import { databaseInstant } from "@/server/shared/db/database-clock.ts";
 import { dateInTimeZone } from "@/server/shared/db/grimoire-today.ts";
@@ -30,7 +32,7 @@ async function snoozableTask(
   user: UserId,
   { grimoireId, number }: InboxTaskAddress,
   now?: Date,
-): Promise<{ readonly id: TaskId; readonly today: string } | undefined> {
+): Promise<{ readonly id: TaskId; readonly today: LocalDate } | undefined> {
   const today = dateInTimeZone(databaseInstant(now), sql`${users.timeZone}`);
   const [task] = await tx
     .select({ id: tasks.id, today: sql<string>`${today}::text` })

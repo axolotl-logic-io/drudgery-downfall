@@ -15,6 +15,7 @@ import { drizzleAdapter } from "better-auth/adapters/drizzle";
 import { createAuthEndpoint } from "better-auth/api";
 import { type BetterAuthOptions, betterAuth } from "better-auth/minimal";
 import { magicLink } from "better-auth/plugins/magic-link";
+import { type SQL, sql } from "drizzle-orm";
 import { drizzle } from "drizzle-orm/node-postgres";
 import { z } from "zod";
 import { SIGN_IN_LINK_MINUTES } from "@/constants/features/accounts/accounts.ts";
@@ -50,8 +51,12 @@ const SESSION_DAYS = 30;
 // What Better Auth's magic-link plugin names a link's verification row by,
 // before the stored form of its token.
 const SIGN_IN_LINK_PREFIX = "magic-link:";
-// What the plugin stores as a link's value: whom it signs in.
-const SIGN_IN_LINK_VALUE = z.object({ email: z.string() });
+// The address in the value the plugin stores for a link, as an account's is
+// stored (src/server/features/accounts/email.ts), or null for a value of
+// another form.
+const LINK_EMAIL: SQL<string | null> =
+  sql`case when ${verifications.value} is json object
+  then lower(btrim(${verifications.value}::json ->> 'email')) end`;
 // Better Auth's secret is derived from SESSION_SECRET, so a deployment needs
 // no new setting, and it differs from the Zotero and rate-limit keys.
 const SECRET_PURPOSE = "better-auth secret";
@@ -278,20 +283,10 @@ function signInLinkIdentifier(token: string): string {
   return `${SIGN_IN_LINK_PREFIX}${hexSha256(token)}`;
 }
 
-// The address a sign-in link's stored value signs in, or undefined for a
-// value of another form.
-function signInLinkAddress(value: string): string | undefined {
-  try {
-    return SIGN_IN_LINK_VALUE.safeParse(JSON.parse(value)).data?.email;
-  } catch {
-    return undefined;
-  }
-}
-
 export {
   auth,
   authSecret,
+  LINK_EMAIL,
   SIGN_IN_LINK_PREFIX,
-  signInLinkAddress,
   signInLinkIdentifier,
 };

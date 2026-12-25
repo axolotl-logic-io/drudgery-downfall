@@ -3,7 +3,7 @@
 
 // The form's state: as first shown; after a request was taken, whether or
 // not a link was sent; after a field held something wrong, named by field;
-// or after a failure such as the storage being unreachable, or a lockout.
+// or after a failure such as the storage being unreachable.
 // email is the address she typed, shown again when the action answers with a
 // new page, before hydration.
 type LinkRequestState =

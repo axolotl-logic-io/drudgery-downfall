@@ -16,10 +16,12 @@ import {
 import { testAddress } from "#tests/shared/test-database/user-test-kit.ts";
 import { continueSignInAction } from "@/actions/features/accounts/continue-sign-in-action.ts";
 import { authenticateEmailedLink } from "@/server/features/accounts/authenticate-emailed-link.ts";
+import { checkUserName } from "@/server/features/accounts/user-name.ts";
 import { userMessage } from "@/util/shared/app-error.ts";
 
 const SAVE_SESSION = /^insert into "sessions"/u;
-const DETAILS = { name: "Mabel", timeZone: "America/Chicago" };
+const NAME = "Mabel";
+const DETAILS = { name: checkUserName(NAME), timeZone: "America/Chicago" };
 
 test("continuing from an invitation's link saves the new user's name and time zone", async () => {
   const { owner, first } = await ownerWithTwoGrimoires();
@@ -31,6 +33,7 @@ test("continuing from an invitation's link saves the new user's name and time zo
   ).resolves.toMatchObject({ kind: "authenticated" });
   await expect(accountOf(address)).resolves.toMatchObject({
     ...DETAILS,
+    name: NAME,
     accountState: "signed_up",
   });
 });
@@ -68,7 +71,7 @@ describe("continuing from a sign-in link", () => {
     const failing = failStatements(SAVE_SESSION);
     try {
       await expect(
-        continueSignInAction(continueForm(token, DETAILS.name)),
+        continueSignInAction(continueForm(token, NAME)),
       ).resolves.toStrictEqual({
         kind: "error",
         message: userMessage("database-unreachable"),
@@ -79,7 +82,7 @@ describe("continuing from a sign-in link", () => {
     }
 
     await expect(accountOf(address)).resolves.toMatchObject({
-      name: DETAILS.name,
+      name: NAME,
       accountState: "signed_up",
     });
   });

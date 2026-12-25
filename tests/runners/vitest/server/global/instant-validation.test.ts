@@ -2,7 +2,6 @@ import { eq } from "drizzle-orm";
 import { describe, expect, test } from "vitest";
 import { withDevelopmentServer } from "#tests/runners/vitest/shared/dev-server-test-kit.ts";
 import { matching } from "#tests/runners/vitest/shared/matchers.mts";
-import { requireTestCondition } from "#tests/shared/condition-test-kit.ts";
 import { testData } from "#tests/shared/test-database/data-test-kit.ts";
 import { testUser } from "#tests/shared/test-database/user-test-kit.ts";
 import { DEV_SERVER_TEST_TIMEOUT_MS } from "#tests/shared/test-timeouts.mts";
@@ -42,7 +41,6 @@ describe("next dev's instant validation", () => {
       { path: "/badlands", content: FIGHTS_COPY.badlands },
     ];
     const session = await newSessionCookie(account.id);
-    requireTestCondition(session !== undefined, "Missing session");
     await getDb()
       .update(sessions)
       .set({ expiresAt: NEVER })

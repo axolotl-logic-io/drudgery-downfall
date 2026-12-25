@@ -42,7 +42,8 @@ function toAppError(error: unknown, operation: string): AppError {
   return new AppError("unknown", { cause: error });
 }
 
-// Runs a call to an external API so that any failure becomes a logged AppError.
+// Runs a call, most often to the database, so that any failure becomes a logged
+// AppError.
 async function withAppErrors<T>(
   operation: string,
   call: () => Promise<T>,

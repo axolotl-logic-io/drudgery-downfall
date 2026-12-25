@@ -36,9 +36,6 @@ async function addSession(
     throw new Error("Signing in needs the config's baseURL");
   }
   const cookie = await newSessionCookie(account.id);
-  if (cookie === undefined) {
-    throw new Error("Signing in needs a saved account");
-  }
   const expiresAt = new Date(signedInAt.getTime() + SESSION_MS);
   await getDb()
     .update(sessions)

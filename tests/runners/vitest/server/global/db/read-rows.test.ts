@@ -13,12 +13,64 @@ import {
   readStatement,
   readWhen,
 } from "@/server/shared/db/read-rows.ts";
+import { essayWordChanges } from "@/server/shared/db/tables/essays.ts";
 import { grimoires } from "@/server/shared/db/tables/grimoires.ts";
 import { passages, tasks } from "@/server/shared/db/tables/passages.ts";
+import { tallyDays } from "@/server/shared/db/tables/tallies.ts";
+import { users } from "@/server/shared/db/tables/users.ts";
 
+const SAMPLE_ID = "123e4567-e89b-42d3-a456-426614174001";
 const CREATED_AT = new Date("2026-03-04T05:06:07.089Z");
 
 describe("rows inside a row", () => {
+  // A value of each column type that the tables use, in Postgres's text form.
+  test.for([
+    [grimoires.id, SAMPLE_ID, SAMPLE_ID],
+    [passages.name, "Attic", "Attic"],
+    [essayWordChanges.wordsBefore, "0", 0],
+    [essayWordChanges.endsChange, "true", true],
+    [grimoires.createdAt, CREATED_AT.toISOString(), CREATED_AT],
+    [tallyDays.localDate, "2026-03-04", "2026-03-04"],
+    [users.homePins, '["vitals"]', ["vitals"]],
+  ] as const)(
+    "decode a column as a select does: %#",
+    async ([column, text, value]) => {
+      const field = sql`${text}::${sql.raw(column.getSQLType())}`.mapWith(
+        column,
+      );
+      const [read] = await readStatement(
+        getDb(),
+        { plain: field, nested: readObject({ field }) },
+        (columns) => sql`select ${columns}`,
+      );
+
+      expect(read).toStrictEqual({ plain: value, nested: { field: value } });
+    },
+  );
+
+  test.for([
+    [tallyDays.total, "123456789012.345678", "123456789012.345678"],
+    [essayWordChanges.id, "9007199254740991", Number.MAX_SAFE_INTEGER],
+  ] as const)(
+    "take a long number only as text: %#",
+    async ([column, text, value]) => {
+      const field = sql`${text}::${sql.raw(column.getSQLType())}::text`.mapWith(
+        column,
+      );
+      const [read] = await readStatement(
+        getDb(),
+        { nested: readObject({ field }) },
+        (columns) => sql`select ${columns}`,
+      );
+
+      expect(read).toStrictEqual({ nested: { field: value } });
+      expect(() => readObject({ column })).toThrow("Read column as text");
+      expect(() =>
+        readRows({ column }, (select) => select.from(column.table)),
+      ).toThrow("Read column as text");
+    },
+  );
+
   test("decode as an ordinary select decodes them", async () => {
     const data = testData(await testUser());
     const grimoire = await data.grimoire("Cellar", CREATED_AT);

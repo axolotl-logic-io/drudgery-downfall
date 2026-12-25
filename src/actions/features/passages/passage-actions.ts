@@ -22,7 +22,6 @@ const PASSAGE_FORM = NAMED_PASSAGE_SETTINGS.extend({
 });
 
 async function savePassageAction(form: FormData): Promise<PassageFormResult> {
-  const user = await requireUser();
   const draft = draftOf(form);
   const input = PASSAGE_FORM.safeParse(draft);
   if (!input.success) {
@@ -41,6 +40,7 @@ async function savePassageAction(form: FormData): Promise<PassageFormResult> {
   }
   return await refuseAppError(
     async (): Promise<PassageFormResult> => {
+      const user = await requireUser();
       const { grimoireId, passageId, destination, ...settings } = input.data;
       const outcome = await savePassage(user.id, grimoireId, settings, {
         passageId,

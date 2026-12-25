@@ -20,15 +20,10 @@ import {
 } from "@/server/shared/errors/to-app-error.ts";
 
 // A cookie as Next's `cookies().set` takes it.
-interface SessionCookie {
+type SessionCookie = ReturnType<typeof toCookieOptions> & {
   readonly name: string;
   readonly value: string;
-  readonly httpOnly?: boolean | undefined;
-  readonly secure?: boolean | undefined;
-  readonly sameSite?: "strict" | "lax" | "none" | undefined;
-  readonly path?: string | undefined;
-  readonly maxAge?: number | undefined;
-}
+};
 
 // The request's cookies, as the Cookie header Better Auth reads them from.
 async function requestHeaders(): Promise<Headers> {
@@ -43,19 +38,11 @@ async function requestHeaders(): Promise<Headers> {
 // The cookies a Better Auth response sets, for Next's `cookies().set`.
 function cookiesSetBy(headers: Headers): SessionCookie[] {
   const parsed = parseSetCookieHeader(headers.get("set-cookie") ?? "");
-  return [...parsed].map(([name, attributes]) => {
-    const { maxAge, secure, httpOnly, sameSite, path } =
-      toCookieOptions(attributes);
-    return {
-      name,
-      value: attributes.value,
-      maxAge,
-      secure,
-      httpOnly,
-      sameSite,
-      path,
-    };
-  });
+  return [...parsed].map(([name, attributes]) => ({
+    ...toCookieOptions(attributes),
+    name,
+    value: attributes.value,
+  }));
 }
 
 // Sets or deletes, for this response, each cookie a Better Auth response
@@ -113,24 +100,23 @@ async function signInWithLink(token: string): Promise<UserId | undefined> {
 }
 
 // A new session for the user, as the cookie that carries it.
-async function newSessionCookie(
-  userId: UserId,
-): Promise<SessionCookie | undefined> {
+async function newSessionCookie(userId: UserId): Promise<SessionCookie> {
   const { headers } = await withAppErrors("newSessionCookie", () =>
     auth().api.startSession({ body: { userId }, returnHeaders: true }),
   );
-  return cookiesSetBy(headers).find(
+  const session = cookiesSetBy(headers).find(
     (cookie) => cookie.name === SESSION_COOKIE_NAME,
   );
+  if (session === undefined) {
+    throw new Error("Better Auth set no session cookie");
+  }
+  return session;
 }
 
 // Signs this browser in as the user, who the caller has checked, such as by
 // a grimoire invitation's acceptance link.
 async function signInAs(userId: UserId): Promise<void> {
-  const cookie = await newSessionCookie(userId);
-  if (cookie !== undefined) {
-    (await cookies()).set(cookie);
-  }
+  (await cookies()).set(await newSessionCookie(userId));
 }
 
 // Whom this browser's session signs in, or undefined without an unexpired

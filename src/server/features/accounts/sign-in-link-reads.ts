@@ -1,9 +1,9 @@
 // What an emailed sign-in link would do, read without using it up.
 
-import { and, eq, gt, type SQL, sql } from "drizzle-orm";
+import { and, eq, gt, type SQL } from "drizzle-orm";
 import type { User } from "@/domain/features/accounts/user.ts";
 import {
-  signInLinkAddress,
+  LINK_EMAIL,
   signInLinkIdentifier,
 } from "@/server/features/accounts/better-auth.ts";
 import { TOKEN_FORMAT } from "@/server/features/accounts/emailed-link.ts";
@@ -19,14 +19,9 @@ interface SignInLink {
   readonly needsName: boolean;
 }
 
-// The address in a link's stored value, as an account's is stored
-// (src/server/features/accounts/email.ts), or null for a value of another form.
-const LINK_EMAIL: SQL = sql`case when ${verifications.value} is json object
-  then lower(btrim(${verifications.value}::json ->> 'email')) end`;
-
 // What signInLinkOf reads, from a link and its address's account.
 const SIGN_IN_LINK_FIELDS = {
-  value: verifications.value,
+  email: LINK_EMAIL,
   accountState: users.accountState,
 } as const;
 
@@ -40,15 +35,15 @@ function isUnexpiredLink(identifier: string, now: Date): SQL | undefined {
 function signInLinkOf(
   link:
     | {
-        readonly value: string | null;
+        readonly email: string | null;
         readonly accountState: User["accountState"] | null;
       }
     | undefined,
 ): SignInLink | undefined {
-  if (signInLinkAddress(link?.value ?? "") === undefined) {
+  if (link === undefined || link.email === null) {
     return undefined;
   }
-  return { needsName: link?.accountState !== "signed_up" };
+  return { needsName: link.accountState !== "signed_up" };
 }
 
 // The sign-in link that holds token, or undefined if the token is not one
@@ -65,7 +60,7 @@ async function readSignInLink(
     return undefined;
   }
   const identifier = signInLinkIdentifier(token);
-  const [link] = await withAppErrors("readSignInAccount", () =>
+  const [link] = await withAppErrors("readLink", () =>
     getDb()
       .select(SIGN_IN_LINK_FIELDS)
       .from(verifications)
@@ -76,10 +71,4 @@ async function readSignInLink(
 }
 
 export type { SignInLink };
-export {
-  isUnexpiredLink,
-  LINK_EMAIL,
-  readSignInLink,
-  SIGN_IN_LINK_FIELDS,
-  signInLinkOf,
-};
+export { isUnexpiredLink, readSignInLink, SIGN_IN_LINK_FIELDS, signInLinkOf };

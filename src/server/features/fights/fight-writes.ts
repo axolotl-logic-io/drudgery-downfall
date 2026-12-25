@@ -1,8 +1,7 @@
 // Starts, flees and resumes a user's fights. Each change checks the user's
 // replayed activity (src/server/features/health/activity-replay.ts) in the
 // transaction that saves it.
-import { DrizzleQueryError, eq, sql } from "drizzle-orm";
-import { z } from "zod";
+import { eq, sql } from "drizzle-orm";
 import type { Fight, FightId } from "@/domain/features/fights/fight.ts";
 import type { MonsterId } from "@/domain/features/fights/monsters.ts";
 import type { UserId } from "@/domain/shared/ids.ts";
@@ -15,6 +14,11 @@ import { inTransaction, type Transaction } from "@/server/shared/db/client.ts";
 import { databaseInstant } from "@/server/shared/db/database-clock.ts";
 import { expireReads } from "@/server/shared/db/read-cache.ts";
 import { fightRecords } from "@/server/shared/db/tables/fights.ts";
+import {
+  isTransactionConflict,
+  postgresError,
+  UNIQUE_VIOLATION,
+} from "@/server/shared/errors/database-errors.ts";
 import { withAppErrors } from "@/server/shared/errors/to-app-error.ts";
 
 type FightChange =
@@ -134,30 +138,14 @@ async function changeWithin(
 }
 
 const FIGHT_WRITE_RETRIES = 3;
-const WRITE_CONFLICT = z.object({
-  code: z.string(),
-  constraint: z.string().optional(),
-});
-
-// The database's own error, under the query errors Drizzle wraps it in.
-// Stops at an error it has already passed, in case the causes form a loop.
-function databaseError(error: unknown): unknown {
-  const passed = new Set<unknown>();
-  let innermost = error;
-  while (innermost instanceof DrizzleQueryError && !passed.has(innermost)) {
-    passed.add(innermost);
-    innermost = innermost.cause;
-  }
-  return innermost;
-}
 
 function canRetryFightWrite(error: unknown): boolean {
-  const conflict = WRITE_CONFLICT.safeParse(databaseError(error)).data;
   // Concurrent starts can also surface as a uniqueness conflict when both
   // transactions took their snapshots before either acquired the account lock.
+  const conflict = postgresError(error);
   return (
-    conflict?.code === "40001" ||
-    (conflict?.code === "23505" &&
+    isTransactionConflict(error) ||
+    (conflict?.code === UNIQUE_VIOLATION &&
       conflict.constraint === "fights_one_open_home_idx")
   );
 }

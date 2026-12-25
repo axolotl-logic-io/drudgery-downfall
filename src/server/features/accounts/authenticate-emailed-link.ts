@@ -7,7 +7,6 @@ import {
   type SignUpDetails,
   signUpWithLink,
 } from "@/server/features/accounts/sign-in-writes.ts";
-import { checkUserName } from "@/server/features/accounts/user-name.ts";
 import { acceptInvitationLink } from "@/server/features/grimoires/invitation-answer-writes.ts";
 
 type LinkAuthentication =
@@ -46,7 +45,7 @@ async function authenticateEmailedLink(
   }
   const { link } = invitation;
   if (link.needsName) {
-    if (checkUserName(details.name).kind !== "valid") {
+    if (details.name.kind !== "valid") {
       return { kind: "needs-name" };
     }
     await signUpWithLink(token, details, now);

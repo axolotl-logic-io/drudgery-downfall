@@ -15,7 +15,6 @@ import { writePassageContents } from "@/server/features/passages/task-writes.ts"
 async function changeTaskAction(
   request: unknown,
 ): Promise<ActionResult<SavedPassageChange>> {
-  const user = await requireUser();
   const input = PASSAGE_CHANGE_REQUEST.safeParse(request);
   if (!input.success) {
     const [, field, part] = input.error.issues[0]?.path ?? [];
@@ -26,6 +25,7 @@ async function changeTaskAction(
   }
   return await refuseAppError(
     async (): Promise<ActionResult<SavedPassageChange>> => {
+      const user = await requireUser();
       const { grimoireId, passageId, change } = input.data;
       const written = await writePassageContents(
         user.id,

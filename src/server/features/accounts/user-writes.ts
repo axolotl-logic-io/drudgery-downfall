@@ -8,9 +8,12 @@
 // signed up. Account state says nothing about which grimoire invitations the
 // user has accepted.
 
-import { and, eq, exists, like, type SQL, sql } from "drizzle-orm";
+import { and, eq, isNotNull, like, type SQL, sql } from "drizzle-orm";
 import type { UserId } from "@/domain/shared/ids.ts";
-import { SIGN_IN_LINK_PREFIX } from "@/server/features/accounts/better-auth.ts";
+import {
+  LINK_EMAIL,
+  SIGN_IN_LINK_PREFIX,
+} from "@/server/features/accounts/better-auth.ts";
 import { saveEndedFights } from "@/server/features/fights/fight-results.ts";
 import { unsavedFighters } from "@/server/shared/db/account-write-lock.ts";
 import { getDb } from "@/server/shared/db/client.ts";
@@ -23,11 +26,9 @@ import { users } from "@/server/shared/db/tables/users.ts";
 import { writeTransaction } from "@/server/shared/db/write-transaction.ts";
 import { withAppErrors } from "@/server/shared/errors/to-app-error.ts";
 
-// A time zone name Postgres knows, for the time_zone column.
-function postgresKnows(timeZone: string): SQL {
-  return exists(
-    sql`(select 1 from pg_timezone_names where name = ${timeZone})`,
-  );
+// The time zone when Postgres knows it, for the time_zone column, or null.
+function knownTimeZone(timeZone: string): SQL {
+  return sql`(select name from pg_timezone_names where name = ${timeZone} limit 1)`;
 }
 
 // Signs the user out everywhere, in one statement: ends every session of
@@ -44,7 +45,7 @@ async function endEverySession(id: UserId): Promise<void> {
       ended_links as (
         delete from ${verifications}
         where ${like(verifications.identifier, `${SIGN_IN_LINK_PREFIX}%`)}
-          and ${verifications.value}::jsonb ->> 'email' =
+          and ${LINK_EMAIL} =
             (select ${users.email} from ${users} where ${users.id} = ${id})
       )
       update ${grimoireInvitations}
@@ -92,7 +93,7 @@ async function saveTimeZone(
     return await tx
       .update(users)
       .set({ timeZone })
-      .where(and(eq(users.id, owner), postgresKnows(timeZone)))
+      .where(and(eq(users.id, owner), isNotNull(knownTimeZone(timeZone))))
       .returning({ grimoires: accountGrimoireIds(owner) });
   });
   if (saved === undefined) {
@@ -103,4 +104,4 @@ async function saveTimeZone(
   return "saved";
 }
 
-export { endEverySession, saveTimeZone, saveUserName };
+export { endEverySession, knownTimeZone, saveTimeZone, saveUserName };

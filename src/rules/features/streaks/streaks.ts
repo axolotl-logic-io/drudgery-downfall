@@ -16,7 +16,7 @@ import type {
   TrackedTask,
 } from "@/domain/features/streaks/streaks.ts";
 import type { LocalDate } from "@/domain/shared/local-date.ts";
-import { addDays, localDate } from "@/util/shared/local-date.ts";
+import { addDays, dateMoment, localDate } from "@/util/shared/local-date.ts";
 
 // A date's year and month, as YYYY-MM.
 const YEAR_AND_MONTH: number = "YYYY-MM".length;
@@ -27,7 +27,7 @@ function periodOf(date: LocalDate, cadence: Cadence): LocalDate {
   if (cadence === "weekly") {
     // getUTCDay counts from Sunday, so the day before gives the days since
     // Monday.
-    const dayBefore = new Date(`${addDays(date, -1)}T00:00:00Z`);
+    const dayBefore = dateMoment(addDays(date, -1));
     return addDays(date, -dayBefore.getUTCDay());
   }
   if (cadence === "monthly") {
@@ -47,7 +47,7 @@ function addPeriods(
     return addDays(periodOf(date, cadence), count * DAYS_PER_WEEK);
   }
   if (cadence === "monthly") {
-    const first = new Date(`${periodOf(date, cadence)}T00:00:00Z`);
+    const first = dateMoment(periodOf(date, cadence));
     first.setUTCMonth(first.getUTCMonth() + count);
     return first.toISOString().slice(0, 10);
   }

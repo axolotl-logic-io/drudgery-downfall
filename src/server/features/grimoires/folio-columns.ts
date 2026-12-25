@@ -7,10 +7,12 @@
 // their own, as grimoire-index-reads.ts does, rather than in a case: Postgres
 // plans for the work of a case on every row. A task's check-off depends on the
 // grimoire's date, so keep the read until the grimoire's next midnight.
+
 import { and, eq, isNull, type SQL, sql } from "drizzle-orm";
 import type { Task } from "@/domain/features/passages/task.ts";
 import type { Tally } from "@/domain/features/tallies/tally.ts";
 import type { UserId } from "@/domain/shared/ids.ts";
+import type { LocalDate } from "@/domain/shared/local-date.ts";
 import { NODE_FIELDS } from "@/server/features/essays/essay-nodes.ts";
 import { PASSAGE_FIELDS } from "@/server/features/passages/passage-reads.ts";
 import { TASK_FIELDS } from "@/server/features/passages/task-reads.ts";
@@ -55,7 +57,7 @@ const FOLIO_REFERENCE_FIELDS = {
 
 // What the passages hold, each kind of content apart, and the grimoire's date.
 interface FolioRow {
-  readonly today: string;
+  readonly today: LocalDate;
   readonly passages: readonly Row<typeof FOLIO_PASSAGE_FIELDS>[];
   readonly tasks: readonly (Task &
     Pick<typeof tasks.$inferSelect, "passageId">)[];

@@ -19,9 +19,9 @@ import { writePassageContents } from "@/server/features/passages/task-writes.ts"
 async function listQuickAddGrimoiresAction(): Promise<
   ActionResult<QuickAddGrimoires>
 > {
-  const user = await requireUser();
   return await refuseAppError(
     async (): Promise<ActionResult<QuickAddGrimoires>> => {
+      const user = await requireUser();
       const grimoires = await readActiveGrimoires(user.id);
       return {
         kind: "saved",
@@ -40,7 +40,6 @@ async function listQuickAddGrimoiresAction(): Promise<
 async function saveQuickAddAction(
   request: unknown,
 ): Promise<ActionResult<SavedPassageChange>> {
-  const user = await requireUser();
   const input = QUICK_ADD_REQUEST.safeParse(request);
   if (!input.success) {
     const [issue] = input.error.issues;
@@ -52,6 +51,7 @@ async function saveQuickAddAction(
   const { grimoireId, passageId, ...task } = input.data;
   return await refuseAppError(
     async (): Promise<ActionResult<SavedPassageChange>> => {
+      const user = await requireUser();
       const written = await writePassageContents(
         user.id,
         grimoireId,

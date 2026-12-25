@@ -27,13 +27,16 @@ interface SavedTimer extends SavedAction {
 async function startCurrentTimerAction(
   request: unknown,
 ): Promise<ActionResult<SavedTimer>> {
-  const user = await currentUser();
   const input = START.safeParse(request).data;
-  if (input === undefined || user?.id !== input.account) {
+  if (input === undefined) {
     return { kind: "problem", text: TIMER_COPY.startFailed };
   }
   return await refuseAppError(
     async (): Promise<ActionResult<SavedTimer>> => {
+      const user = await currentUser();
+      if (user?.id !== input.account) {
+        return { kind: "problem", text: TIMER_COPY.startFailed };
+      }
       const timer = await startCurrentTimer(user.id, input.durations);
       return { kind: "saved", timer };
     },
@@ -46,13 +49,16 @@ async function startCurrentTimerAction(
 async function stopCurrentTimerAction(
   request: unknown,
 ): Promise<ActionResult<SavedTimer>> {
-  const user = await currentUser();
   const input = STOP.safeParse(request).data;
-  if (input === undefined || user?.id !== input.account) {
+  if (input === undefined) {
     return { kind: "problem", text: TIMER_COPY.stopFailed };
   }
   return await refuseAppError(
     async (): Promise<ActionResult<SavedTimer>> => {
+      const user = await currentUser();
+      if (user?.id !== input.account) {
+        return { kind: "problem", text: TIMER_COPY.stopFailed };
+      }
       const timer = await stopCurrentTimer(user.id, input.revision);
       return { kind: "saved", timer };
     },

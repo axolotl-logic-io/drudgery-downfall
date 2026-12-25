@@ -37,7 +37,6 @@ const TIMER_COPY = {
     `${label} ${formatCount(minutes)} min`,
   next: (kind: keyof typeof PHASES): string => `Next · ${PHASES[kind]}`,
   title: pageTitle("Timer"),
-  panelLink: "Timer",
   sharedTitle: pageTitle("Shared timer"),
   idle: `To start a timer, select ${OPEN_PANEL}, then select ${START}.`,
   sharedWaiting: "This timer hasn’t started yet.",

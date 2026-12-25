@@ -168,7 +168,7 @@ describe("joining a grimoire from an emailed link", () => {
         },
         () =>
           acceptInvitationLink(token, new Date(), {
-            name: "Morgan",
+            name: { kind: "valid", name: "Morgan" },
             timeZone: "UTC",
           }),
       ),

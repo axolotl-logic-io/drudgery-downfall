@@ -17,7 +17,7 @@ const PLACES: readonly {
   readonly label: string;
 }[] = [
   { href: GRIMOIRES_PATH, icon: "compass", label: GRIMOIRES_PAGE_COPY.name },
-  { href: TIMER_PATH, icon: "hourglass", label: TIMER_COPY.panelLink },
+  { href: TIMER_PATH, icon: "hourglass", label: TIMER_COPY.heading },
   { href: BADLANDS_PATH, icon: "swords", label: FIGHTS_COPY.badlands },
 ];
 

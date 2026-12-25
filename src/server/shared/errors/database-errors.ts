@@ -30,6 +30,12 @@ const POSTGRES_ERROR = z.object({
   constraint: POSTGRES_FIELD,
 });
 
+// PostgreSQL ends a transaction with one of these when it conflicts with
+// another, and expects it to run again.
+const SERIALIZATION_FAILURE = "40001";
+const DEADLOCK_DETECTED = "40P01";
+const UNIQUE_VIOLATION = "23505";
+
 // SQLSTATE classes 08 connection exception, 28 invalid authorization,
 // 53 insufficient resources and 57P operator intervention (shutdown).
 const UNREACHABLE_SQLSTATE = /^(?:08|28|53|57P)/u;
@@ -54,6 +60,23 @@ const CONNECTION_FAILURE = z.union([
   }),
 ]);
 
+// PostgreSQL's own error, under the query error Drizzle wraps it in, or
+// undefined for any other error.
+function postgresError(
+  error: unknown,
+): z.infer<typeof POSTGRES_ERROR> | undefined {
+  return POSTGRES_ERROR.safeParse(
+    error instanceof DrizzleQueryError ? error.cause : error,
+  ).data;
+}
+
+// Whether PostgreSQL ended the transaction for a conflict with another one, so
+// that running it again can succeed.
+function isTransactionConflict(error: unknown): boolean {
+  const code = postgresError(error)?.code;
+  return code === SERIALIZATION_FAILURE || code === DEADLOCK_DETECTED;
+}
+
 // The case of a failed database query, or undefined if error didn't come
 // from one. A query that failed without an answer from PostgreSQL lost its
 // connection.
@@ -64,11 +87,11 @@ function databaseErrorCase(error: unknown): DatabaseErrorCase | undefined {
   if (CONNECTION_FAILURE.safeParse(error).success) {
     return "database-unreachable";
   }
-  const postgresError = POSTGRES_ERROR.safeParse(error).data;
-  if (postgresError === undefined) {
+  const answer = postgresError(error);
+  if (answer === undefined) {
     return undefined;
   }
-  if (UNREACHABLE_SQLSTATE.test(postgresError.code ?? "")) {
+  if (UNREACHABLE_SQLSTATE.test(answer.code ?? "")) {
     return "database-unreachable";
   }
   return "database-query-failed";
@@ -84,7 +107,7 @@ function postgresDetails(
     string | undefined
   >
 > {
-  const fields = POSTGRES_ERROR.safeParse(error).data;
+  const fields = postgresError(error);
   return {
     severity: fields?.severity,
     hint: fields?.hint,
@@ -94,4 +117,10 @@ function postgresDetails(
   };
 }
 
-export { databaseErrorCase, postgresDetails };
+export {
+  databaseErrorCase,
+  isTransactionConflict,
+  postgresDetails,
+  postgresError,
+  UNIQUE_VIOLATION,
+};

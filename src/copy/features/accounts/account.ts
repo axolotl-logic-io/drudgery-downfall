@@ -2,6 +2,9 @@ import { USER_NAME_MAX } from "@/constants/features/accounts/accounts.ts";
 import { characterLimit, formatCount } from "@/copy/shared/count.ts";
 import type { UserNameCheck } from "@/domain/features/accounts/user-name.ts";
 
+const SIGNS_OUT_EVERYWHERE =
+  "This signs you out in every browser and on every device, this one included.";
+
 // The name and time zone fields at sign-up and in Settings, and the security
 // forms in Settings.
 const ACCOUNT_COPY = {
@@ -30,8 +33,9 @@ const ACCOUNT_COPY = {
   signOutFailed: "You couldn’t be signed out. Try again.",
   signOutEverywhere: "Sign out everywhere",
   signOutEverywhereTitle: "Sign out everywhere?",
-  signOutEverywhereDescription:
-    "This signs you out in every browser and on every device, this one included. Sign-in links and grimoire invitation links already sent stop working. Your invitations stay on the Grimoires page, and you can sign in again with a new link.",
+  // On the page, which has no dialog without scripts.
+  signOutEverywhereHint: SIGNS_OUT_EVERYWHERE,
+  signOutEverywhereDescription: `${SIGNS_OUT_EVERYWHERE} Sign-in links and grimoire invitation links already sent stop working. Your invitations stay on the Grimoires page, and you can sign in again with a new link.`,
   // The way out of renaming, and of signing out everywhere.
   cancel: "Cancel",
 } as const;

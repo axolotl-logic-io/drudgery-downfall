@@ -2,10 +2,12 @@
 
 import { and, eq, gt, sql } from "drizzle-orm";
 import type { UserId } from "@/domain/shared/ids.ts";
-import { signInLinkIdentifier } from "@/server/features/accounts/better-auth.ts";
+import {
+  LINK_EMAIL,
+  signInLinkIdentifier,
+} from "@/server/features/accounts/better-auth.ts";
 import {
   isUnexpiredLink,
-  LINK_EMAIL,
   SIGN_IN_LINK_FIELDS,
   type SignInLink,
   signInLinkOf,

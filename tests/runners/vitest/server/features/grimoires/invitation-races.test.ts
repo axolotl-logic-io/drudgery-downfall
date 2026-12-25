@@ -47,7 +47,7 @@ describe("an invitation sent while its invitee joins", () => {
       way: "the emailed link",
       accept: ({ token }: Joining): Promise<unknown> =>
         acceptInvitationLink(token, new Date(), {
-          name: "Morgan",
+          name: { kind: "valid", name: "Morgan" },
           timeZone: "UTC",
         }),
     },

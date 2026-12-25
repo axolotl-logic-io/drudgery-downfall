@@ -14,10 +14,6 @@ import {
 } from "@/server/features/accounts/local-path.ts";
 import { SESSION_COOKIE_NAME } from "@/server/features/accounts/session-cookie.ts";
 
-// Next.js requires the request gate in proxy.ts to run on Node.js. In #1547,
-// the first cold Sign in paint took 276 ms longer and final headers arrived
-// 225 ms later with Node.js.
-
 // The pages anyone may open: signing in, signing up, and the link a
 // sign-in email holds, plus Credits. Their Server Actions post to the same
 // paths.
