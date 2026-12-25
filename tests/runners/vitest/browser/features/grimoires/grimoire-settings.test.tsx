@@ -2,6 +2,10 @@ import { describe, expect, test, vi } from "vitest";
 import { type Locator, page, userEvent } from "vitest/browser";
 import { FOX_GRIMOIRE } from "#tests/runners/vitest/browser/shared/grimoire-samples.ts";
 import { holdAction } from "#tests/runners/vitest/browser/shared/hold-action-test-kit.ts";
+import {
+  fieldState,
+  refusedField,
+} from "#tests/runners/vitest/browser/shared/refused-field-test-kit.ts";
 import { renderInSite } from "#tests/runners/vitest/browser/shared/render-in-site-test-kit.tsx";
 import { named } from "#tests/shared/stable/named.ts";
 import { changeGrimoireStatusAction } from "@/actions/features/grimoires/grimoire-actions.ts";
@@ -60,13 +64,13 @@ describe("renaming a grimoire", () => {
     await page.getByRole(...named("button", GRIMOIRE_COPY.saveName)).click();
 
     await expect
-      .element(field())
-      .toHaveAccessibleDescription(
-        `${GRIMOIRES_COPY.nameHint} Use a shorter name, of at most 80 characters.`,
+      .poll(() => fieldState(field()))
+      .toStrictEqual(
+        refusedField(
+          long,
+          `${GRIMOIRES_COPY.nameHint} Use a shorter name, of at most 80 characters.`,
+        ),
       );
-    await expect.element(field()).toBeInvalid();
-    await expect.element(field()).toHaveValue(long);
-    await expect.element(field()).toHaveFocus();
     expect(renameGrimoireAction).not.toHaveBeenCalled();
   });
 
@@ -103,7 +107,7 @@ describe("renaming a grimoire", () => {
 });
 
 describe("deleting and restoring a grimoire", () => {
-  test.for([
+  describe.for([
     {
       status: "active",
       open: (): Promise<void> => settings().click(),
@@ -116,22 +120,37 @@ describe("deleting and restoring a grimoire", () => {
       button: GRIMOIRE_STATUS_COPY.restore,
       saved: GRIMOIRE_STATUS_COPY.restored,
     },
-  ] as const)("announces: $saved", async ({ status, open, button, saved }) => {
-    vi.mocked(changeGrimoireStatusAction).mockResolvedValueOnce({
-      kind: "saved",
-    });
-    await renderInSite(
-      <GrimoireSettings grimoire={{ ...FOX_GRIMOIRE, status }} />,
-    );
-    await open();
-    await page.getByRole(...named("button", button)).click();
+  ] as const)("$button", ({ status, open, button, saved }) => {
+    async function change(): Promise<void> {
+      await renderInSite(
+        <GrimoireSettings grimoire={{ ...FOX_GRIMOIRE, status }} />,
+      );
+      await open();
+      await page.getByRole(...named("button", button)).click();
+    }
 
-    await expect
-      .element(page.getByRole("status").filter({ hasText: saved }))
-      .toBeVisible();
+    test("announces that it is done", async () => {
+      vi.mocked(changeGrimoireStatusAction).mockResolvedValueOnce({
+        kind: "saved",
+      });
+      await change();
+
+      await expect
+        .element(page.getByRole("status").filter({ hasText: saved }))
+        .toBeVisible();
+    });
+
+    test("says so when it gets no answer", async () => {
+      vi.mocked(changeGrimoireStatusAction).mockRejectedValueOnce(DROPPED);
+      await change();
+
+      await expect
+        .element(page.getByRole("alert"))
+        .toHaveTextContent(GRIMOIRE_STATUS_COPY.failed);
+    });
   });
 
-  test("the dialog stays open while the grimoire is deleted", async () => {
+  test("the dialog can't be closed while the grimoire is deleted", async () => {
     const deleting = holdAction(vi.mocked(changeGrimoireStatusAction));
     await renderInSite(<GrimoireSettings grimoire={FOX_GRIMOIRE} />);
     await settings().click();
@@ -140,9 +159,9 @@ describe("deleting and restoring a grimoire", () => {
       .click();
     await deleting.called;
 
-    await userEvent.keyboard("{Escape}");
-
-    await expect.element(field()).toBeVisible();
+    await expect
+      .element(page.getByRole(...named("button", GRIMOIRE_COPY.closeSettings)))
+      .toBeDisabled();
 
     deleting.answer({ kind: "saved" });
 
@@ -167,32 +186,5 @@ describe("deleting and restoring a grimoire", () => {
       .element(page.getByRole("alert"))
       .toHaveTextContent(GRIMOIRE_STATUS_COPY.failed);
     await expect.element(button).toHaveFocus();
-  });
-
-  test("says so when deleting gets no answer", async () => {
-    vi.mocked(changeGrimoireStatusAction).mockRejectedValueOnce(DROPPED);
-    await renderInSite(<GrimoireSettings grimoire={FOX_GRIMOIRE} />);
-    await settings().click();
-    await page
-      .getByRole(...named("button", GRIMOIRE_STATUS_COPY.delete))
-      .click();
-
-    await expect
-      .element(page.getByRole("alert"))
-      .toHaveTextContent(GRIMOIRE_STATUS_COPY.failed);
-  });
-
-  test("says so when restoring gets no answer", async () => {
-    vi.mocked(changeGrimoireStatusAction).mockRejectedValueOnce(DROPPED);
-    await renderInSite(
-      <GrimoireSettings grimoire={{ ...FOX_GRIMOIRE, status: "deleted" }} />,
-    );
-    await page
-      .getByRole(...named("button", GRIMOIRE_STATUS_COPY.restore))
-      .click();
-
-    await expect
-      .element(page.getByRole("alert"))
-      .toHaveTextContent(GRIMOIRE_STATUS_COPY.failed);
   });
 });

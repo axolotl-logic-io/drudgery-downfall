@@ -64,9 +64,8 @@ describe("patch next cache", () => {
     const runPath = randomUUID();
     const route = join(project, "app", runPath);
     const selected = Promise.withResolvers<ServerResponse>();
-    // Other programs may request any port that opens on this machine, as the
-    // T3 Code app does to find web servers. Only a request for this path is the
-    // site's fill.
+    // Other programs may request any port that opens on this machine. Only a
+    // request for this path is the site's fill.
     const fillPath = `/${randomUUID()}`;
     let value = "old";
     let sourceReads = 0;

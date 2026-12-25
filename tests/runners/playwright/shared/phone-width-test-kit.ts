@@ -4,11 +4,34 @@ import {
   NARROWEST_VIEWPORT,
   sidewaysScrolls,
 } from "#tests/shared/sideways-scroll-test-kit.ts";
+import { smallTargets } from "#tests/shared/touch-targets-test-kit.ts";
 
 // What scrolls sideways on the page at its present size, once it is still.
 async function sidewaysScrollsOf(page: Page): Promise<string[]> {
   await settled(page);
   return await page.evaluate(sidewaysScrolls);
+}
+
+// What is wrong with the page on a phone, at its present size, once it is
+// still: what scrolls sideways, the controls too small to touch, and the rows
+// of tabs that don't fit on one line.
+async function phoneFaultsOf(page: Page): Promise<string[]> {
+  const scrolls = await sidewaysScrollsOf(page);
+  const wrappedTabs = await page.getByRole("tablist").evaluateAll((rows) =>
+    rows
+      .filter((row) => {
+        const [first, ...rest] = [...row.children].map((tab) =>
+          tab.getBoundingClientRect(),
+        );
+        // The chosen tab may stand a little above the others.
+        return (
+          first !== undefined &&
+          rest.some((tab) => tab.top > first.top + first.height / 2)
+        );
+      })
+      .map((row) => `tabs wrap in ${row.getAttribute("aria-label")}`),
+  );
+  return [...scrolls, ...wrappedTabs, ...(await page.evaluate(smallTargets))];
 }
 
 // Narrows every page open in the browser to a phone's size, and checks that
@@ -33,4 +56,4 @@ async function expectPhoneWidth(
   ).toStrictEqual([]);
 }
 
-export { expectPhoneWidth, sidewaysScrollsOf };
+export { expectPhoneWidth, phoneFaultsOf };

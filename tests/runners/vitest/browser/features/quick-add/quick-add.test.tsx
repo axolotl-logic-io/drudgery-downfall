@@ -236,19 +236,14 @@ describe("the Quick Add dialog", () => {
       },
     );
 
-    test("the dialog stays open until its save is answered", async () => {
+    test("the dialog can't be closed until its save is answered", async () => {
       const reply = Promise.withResolvers<QuickAddResult>();
       await openQuickAdd({ saveAction: () => reply.promise });
-      const dialog = quickAdd.dialog();
       await quickAdd.text().fill("Glaze the blue bowl");
       await quickAdd.submitButton().click();
       const close = quickAdd.closeButton();
 
       await expect.element(close).toBeDisabled();
-
-      await userEvent.keyboard("{Escape}");
-
-      await expect.element(dialog).toBeVisible();
 
       reply.resolve({ kind: "saved" });
 

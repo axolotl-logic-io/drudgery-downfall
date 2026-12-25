@@ -11,7 +11,7 @@ import {
 import { GLUTTON } from "#tests/shared/fight-view-test-kit.ts";
 import { HEALING, MAX_HEALTH } from "@/data/features/health/health.ts";
 
-// Issue #1296's Background: health before and after yesterday's damage.
+// Health before and after yesterday's damage.
 const WORN = 60;
 const WORN_AND_MISSED: number = WORN - GLUTTON.missedRecurring;
 
@@ -43,8 +43,8 @@ describe("late check-off replay", () => {
     );
   });
 
-  // The Background of issue #1296: a daily task, Stretch, added on the 27th
-  // and missed that day, and a user worn down to 60 by other damage.
+  // A daily task, Stretch, added on the 27th and missed that day, and a user
+  // worn down to 60 by other damage.
   describe("a check-off made after its period ended", () => {
     const stretch = daily("Stretch", {
       createdAt: new Date("2026-11-27T08:00:00Z"),

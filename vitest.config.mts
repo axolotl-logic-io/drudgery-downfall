@@ -34,10 +34,10 @@ const BROWSER_TESTS = "tests/runners/vitest/browser/**/*.test.tsx";
 // Browser tests that need the browser's time zone, run by a browser-<zone>
 // project for each of ZONES rather than in the machine's zone.
 const ZONED_BROWSER_TESTS = "tests/runners/vitest/browser/**/*.zoned.test.tsx";
-// Browser tests that need a touch screen, such as the phone checks, run by
-// the browser-touch project, whose pages have touch on (hasTouch). Touch
-// can't be turned on per test. isMobile stays off: Vitest renders the test
-// in an iframe, so it would scale the runner's page, not the page under test.
+// Browser tests that need a touch screen, run by the browser-touch project,
+// whose pages have touch on (hasTouch). Touch can't be turned on per test.
+// isMobile stays off: Vitest renders the test in an iframe, so it would scale
+// the runner's page, not the page under test.
 const TOUCH_BROWSER_TESTS = "tests/runners/vitest/browser/**/*.touch.test.tsx";
 
 // The zones the zoned browser tests run in, each with a locale used there:

@@ -75,7 +75,4 @@ const SNOOZED_TASKS: readonly InboxTask[] = INBOX_TASKS.map((task) => ({
   snoozed: true,
 }));
 
-// The name of the story's own button, which isn't part of the Inbox.
-const MIDNIGHT = "Story control: pass midnight";
-
-export { INBOX_TASKS, MIDNIGHT, SNOOZED_TASKS };
+export { INBOX_TASKS, SNOOZED_TASKS };

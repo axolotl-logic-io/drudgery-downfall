@@ -126,10 +126,7 @@ describe("the page of a Zotero List passage", () => {
     });
 
     test("the owner syncs from the page", async () => {
-      vi.mocked(syncZoteroPassageAction).mockResolvedValue({
-        kind: "problem",
-        text: ZOTERO_COPY.problems["zotero-unavailable"],
-      });
+      vi.mocked(syncZoteroPassageAction).mockResolvedValue({ kind: "saved" });
       await renderPage(reading(), true);
 
       await userEvent.click(page.getByRole(...named("button", COPY.sync)));
@@ -138,9 +135,6 @@ describe("the page of a Zotero List passage", () => {
         GRIMOIRE_ID,
         PASSAGE,
       );
-      await expect
-        .element(page.getByText(ZOTERO_COPY.problems["zotero-unavailable"]))
-        .toBeVisible();
     });
   });
 

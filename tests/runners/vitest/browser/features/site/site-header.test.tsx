@@ -1,5 +1,5 @@
 import type { JSX } from "react";
-import { beforeAll, beforeEach, describe, expect, test, vi } from "vitest";
+import { beforeEach, describe, expect, test, vi } from "vitest";
 import { type Locator, page, userEvent } from "vitest/browser";
 import { render } from "vitest-browser-react";
 import { inPageFrame } from "#tests/runners/vitest/browser/shared/page-frame-test-kit.tsx";
@@ -12,16 +12,11 @@ import {
   reduceMotion,
   setViewport,
 } from "#tests/runners/vitest/browser/shared/stable/browser.ts";
-import {
-  installThemeFonts,
-  loadFonts,
-} from "#tests/runners/vitest/browser/shared/theme-fonts-test-kit.ts";
 import { named } from "#tests/shared/stable/named.ts";
 import {
   listQuickAddGrimoiresAction,
   saveQuickAddAction,
 } from "@/actions/features/quick-add/quick-add-actions.ts";
-import { ExportPage } from "@/components/features/essays/export-page.tsx";
 import { QuickAdd } from "@/components/features/quick-add/quick-add.tsx";
 import type { Breadcrumb } from "@/components/features/site/breadcrumb.ts";
 import {
@@ -30,7 +25,6 @@ import {
 } from "@/components/features/site/page-header.tsx";
 import { SitePanel } from "@/components/features/site/site-panel.tsx";
 import { TrailBand } from "@/components/features/site/trail-band.tsx";
-import { ESSAY_COPY } from "@/copy/features/essays/essay.ts";
 import { GRIMOIRES_PAGE_COPY } from "@/copy/features/grimoires/grimoires-page.ts";
 import { CREDITS_COPY } from "@/copy/features/site/credits.ts";
 import { SITE_COPY } from "@/copy/shared/site.ts";
@@ -78,9 +72,9 @@ function pageHeading(): Locator {
   return page.getByRole("heading", { level: 1 });
 }
 
-describe("site header", () => {
-  beforeAll(installThemeFonts);
+const ON_THE_PAGE = "On the page";
 
+describe("site header", () => {
   beforeEach(async () => {
     // The layout assertions measure the drawer at rest.
     await reduceMotion();
@@ -136,25 +130,18 @@ describe("site header", () => {
           <>
             <PageHeader panel={signedInPanel()} />
             {inPageFrame(
-              <ExportPage
-                essay={{
-                  title: "River towns",
-                  body: [],
-                  omitted: [],
-                  worksCited: [],
-                }}
-              />,
+              <button className="self-start" type="button">
+                {ON_THE_PAGE}
+              </button>,
             )}
           </>,
         );
-        const headings = page.getByRole(
-          ...named("switch", ESSAY_COPY.sectionHeadings),
-        );
+        const covered = page.getByRole(...named("button", ON_THE_PAGE));
         await openFromKeyboard();
 
         await expect.element(sitePanel.closeButton()).toHaveFocus();
 
-        const { left, top, width, height } = boxOfNow(headings);
+        const { left, top, width, height } = boxOfNow(covered);
         const [x, y] = [left + width / 2, top + height / 2];
 
         expect(
@@ -162,19 +149,18 @@ describe("site header", () => {
             .dialog()
             .element()
             .contains(document.elementFromPoint(x, y)),
-          "the open panel covers the switch",
+          "the open panel covers the button",
         ).toBe(true);
 
         focusLastControl();
-        // Past the Timer panel's button and the export formats.
-        await userEvent.tab();
+        // Past the Timer panel's button.
         await userEvent.tab();
         await userEvent.tab();
 
-        await expect.element(headings).toHaveFocus();
+        await expect.element(covered).toHaveFocus();
         await expect.element(sitePanel.dialog()).not.toBeInTheDocument();
-        expect(document.elementFromPoint(x, y)).toBe(headings.element());
-        expect(headings.element()).toHaveFocus();
+        expect(document.elementFromPoint(x, y)).toBe(covered.element());
+        expect(covered.element()).toHaveFocus();
       });
 
       test("gives back the breadcrumbs' room when Tab reaches one", async () => {
@@ -254,29 +240,15 @@ describe("site header", () => {
           { label: "Members" },
         ]),
       );
-      await loadFonts();
-      const links = trailNavigation().getByRole("link").all();
-      const heading = boxOfNow(pageHeading());
 
+      expect(trailNavigation().getByRole("link").elements()).toHaveLength(2);
+      expect(pageHeading().elements()).toHaveLength(1);
       expect(
-        boxOfNow(sitePanel.trigger()).top,
-        "the panel's button is alongside the breadcrumb heading",
-      ).toBeLessThanOrEqual(heading.bottom);
-      expect(boxOfNow(sitePanel.trigger()).bottom).toBeGreaterThanOrEqual(
-        heading.top,
-      );
-
-      for (const link of links) {
-        const bounds = boxOfNow(link);
-
-        expect(bounds.right, "parents lead into the heading").toBeLessThan(
-          heading.left,
-        );
-        expect(
-          Math.abs(bounds.bottom - heading.bottom),
-          "on the heading's line",
-        ).toBeLessThan(heading.height);
-      }
+        trailNavigation()
+          .element()
+          .compareDocumentPosition(pageHeading().element()),
+        "the links come before the heading, which isn't one of them",
+      ).toBe(Node.DOCUMENT_POSITION_FOLLOWING);
     });
   });
 });

@@ -1,4 +1,4 @@
-import { mocked } from "storybook/test";
+import { expect, mocked } from "storybook/test";
 import preview from "#.storybook/preview.tsx";
 import { THESIS_ID } from "#storybook/shared/passages.ts";
 import type { PlayContext } from "#storybook/shared/play-open.ts";
@@ -50,6 +50,8 @@ export const Refused = meta.story({
   },
   play: async (context: PlayContext): Promise<void> => {
     await invite(context);
-    await context.canvas.findByRole("alert");
+    await expect(await context.canvas.findByRole("alert")).toHaveTextContent(
+      GRIMOIRE_MEMBERS_COPY.inGrimoire(EMAIL),
+    );
   },
 });

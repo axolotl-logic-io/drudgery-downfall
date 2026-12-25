@@ -31,20 +31,6 @@ describe("grimoire invite form", () => {
     expect(invite).toHaveBeenCalledWith({ grimoireId, email: EMAIL });
   });
 
-  test("says why an address is refused", async () => {
-    const text = GRIMOIRE_MEMBERS_COPY.inGrimoire(EMAIL);
-    vi.mocked(inviteToGrimoireAction).mockResolvedValue({
-      kind: "problem",
-      text,
-    });
-    await renderInSite(<InviteForm grimoireId={sampleGrimoireId()} />);
-
-    await field().fill(EMAIL);
-    await userEvent.keyboard("{Enter}");
-
-    await expect.element(page.getByRole("alert")).toHaveTextContent(text);
-  });
-
   test("keeps an address typed while the invitation before it goes out", async () => {
     const invite = holdAction(vi.mocked(inviteToGrimoireAction));
     await renderInSite(<InviteForm grimoireId={sampleGrimoireId()} />);

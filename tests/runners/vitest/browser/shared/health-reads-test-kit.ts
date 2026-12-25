@@ -29,4 +29,4 @@ const readActivityNow = vi.fn<typeof reads.readActivityNow>(() =>
   Promise.resolve(MABEL_ACTIVITY),
 );
 
-export { MABEL_ACTIVITY, readActivityNow };
+export { readActivityNow };

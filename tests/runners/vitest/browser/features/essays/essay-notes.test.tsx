@@ -107,7 +107,11 @@ describe("an essay's notes", () => {
     const save = holdAction(vi.mocked(saveEssayNoteAction));
     const view = await renderInSite(notesView(["First", "Second"]));
     await noteButton("Second", COPY.removeNote).click();
-    await save.called;
+
+    await expect(save.called).resolves.toStrictEqual([
+      { ...ADDRESS, id: "Second", text: "" },
+    ]);
+
     await view.rerender(notesView(["First"]));
     save.answer({ kind: "saved", undo: UNDO });
 
@@ -141,7 +145,7 @@ describe("an essay's notes", () => {
       .toHaveTextContent(COPY.restoreFailed);
   });
 
-  test("adding and editing a note say that it saved", async () => {
+  test("adding and editing a note save it and say so", async () => {
     vi.mocked(saveEssayNoteAction).mockResolvedValue({ kind: "saved" });
     await renderInSite(notesView(["First"]));
     const field = page.getByRole(...named("textbox", COPY.field));
@@ -151,20 +155,37 @@ describe("an essay's notes", () => {
     await save.click();
 
     await expect.element(page.getByText(COPY.added)).toBeVisible();
+    expect(saveEssayNoteAction).toHaveBeenLastCalledWith({
+      ...ADDRESS,
+      id: undefined,
+      text: "Second",
+    });
 
     await noteButton("First", COPY.editNote).click();
+
+    await expect.element(field).toHaveValue("First");
+
     await field.fill("First, checked");
     await save.click();
 
     await expect.element(page.getByText(COPY.saved)).toBeVisible();
+    expect(saveEssayNoteAction).toHaveBeenLastCalledWith({
+      ...ADDRESS,
+      id: "First",
+      opened: "First",
+      text: "First, checked",
+    });
     await expect.element(noteButton("First", COPY.editNote)).toHaveFocus();
   });
 
-  test("canceling an edit returns the focus to the note's Edit", async () => {
+  test("canceling an edit closes the editor and returns the focus to the note's Edit", async () => {
     await renderInSite(notesView(["First", "Second"]));
     await noteButton("Second", COPY.editNote).click();
     await page.getByRole(...named("button", COPY.cancel)).click();
 
+    await expect
+      .element(page.getByRole(...named("textbox", COPY.field)))
+      .not.toBeInTheDocument();
     await expect.element(noteButton("Second", COPY.editNote)).toHaveFocus();
   });
 

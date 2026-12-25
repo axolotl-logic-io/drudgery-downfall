@@ -3,6 +3,10 @@ import { expect, test, vi } from "vitest";
 import { type Locator, page, userEvent } from "vitest/browser";
 import { render } from "vitest-browser-react";
 import { FOX_GRIMOIRE } from "#tests/runners/vitest/browser/shared/grimoire-samples.ts";
+import {
+  fieldState,
+  refusedField,
+} from "#tests/runners/vitest/browser/shared/refused-field-test-kit.ts";
 import { usePathname } from "#tests/runners/vitest/shared/router-test-kit.ts";
 import { named } from "#tests/shared/stable/named.ts";
 import { startGrimoireAction } from "@/actions/features/grimoires/grimoire-actions.ts";
@@ -67,13 +71,13 @@ test("a name over the limit stays in the field, which says how to fix it", async
   await page.getByRole(...named("button", NEW_GRIMOIRE_COPY.start)).click();
 
   await expect
-    .element(name())
-    .toHaveAccessibleDescription(
-      `${GRIMOIRES_COPY.nameHint} Use a shorter name, of at most 80 characters.`,
+    .poll(() => fieldState(name()))
+    .toStrictEqual(
+      refusedField(
+        long,
+        `${GRIMOIRES_COPY.nameHint} Use a shorter name, of at most 80 characters.`,
+      ),
     );
-  await expect.element(name()).toBeInvalid();
-  await expect.element(name()).toHaveValue(long);
-  await expect.element(name()).toHaveFocus();
   expect(startGrimoireAction).not.toHaveBeenCalled();
 });
 

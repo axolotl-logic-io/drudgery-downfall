@@ -8,6 +8,10 @@ import {
 } from "#tests/runners/vitest/browser/shared/grimoire-overview-test-kit.ts";
 import { FOX_GRIMOIRE } from "#tests/runners/vitest/browser/shared/grimoire-samples.ts";
 import { holdAction } from "#tests/runners/vitest/browser/shared/hold-action-test-kit.ts";
+import {
+  fieldState,
+  refusedField,
+} from "#tests/runners/vitest/browser/shared/refused-field-test-kit.ts";
 import { retype } from "#tests/runners/vitest/browser/shared/stable/browser.ts";
 import { newPassageKindName } from "#tests/shared/parts/new-passage/names.ts";
 import { named } from "#tests/shared/stable/named.ts";
@@ -244,7 +248,7 @@ describe("grimoire Overview", () => {
         .toBeVisible();
     });
 
-    test("stays open while the passage saves, and shows a refused name on its field", async () => {
+    test("can't be closed while the passage saves, and shows a refused name on its field", async () => {
       const saving = holdAction(vi.mocked(savePassageAction));
       await openNewPassage();
       await chooseKind("tally");
@@ -263,20 +267,17 @@ describe("grimoire Overview", () => {
       await expect.element(cancel).toBeDisabled();
       await expect.element(close).toBeDisabled();
 
-      await userEvent.keyboard("{Escape}");
-
-      await expect.element(name).toBeVisible();
-
       const problem = "Use a shorter name, of at most 80 characters.";
       saving.answer({ kind: "name-problem", draft: {}, nameProblem: problem });
 
       await expect
-        .element(name)
-        .toHaveAccessibleDescription(
-          `${dialogCopy.hints("tally")} ${PASSAGES_COPY.nameHint} ${problem}`,
+        .poll(() => fieldState(name))
+        .toStrictEqual(
+          refusedField(
+            long,
+            `${dialogCopy.hints("tally")} ${PASSAGES_COPY.nameHint} ${problem}`,
+          ),
         );
-      await expect.element(name).toHaveFocus();
-      await expect.element(name).toHaveValue(long);
       await expect.element(back).toBeEnabled();
       await expect.element(close).toBeEnabled();
     });

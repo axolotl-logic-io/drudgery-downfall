@@ -1,5 +1,5 @@
 // Multi-user grimoires made through the membership writes, as on the Members
-// tab and in invitations on Grimoires, for the server and Playwright tests.
+// page and in invitations on Grimoires, for the server and Playwright tests.
 
 import { testData } from "#tests/shared/test-database/data-test-kit.ts";
 import {

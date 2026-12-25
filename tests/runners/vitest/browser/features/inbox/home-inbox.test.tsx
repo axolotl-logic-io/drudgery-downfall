@@ -25,16 +25,25 @@ const HOME: Parameters<typeof inboxTasks>[0] = {
   snoozes: [],
 };
 const AWAKE = inboxTasks(HOME);
-const SNOOZED = inboxTasks({ ...HOME, snoozes: [ADDRESS] });
+const TWO_AWAKE = inboxTasks({ ...HOME, oneOffs: [FERN] });
+const TWO_SNOOZED = inboxTasks({
+  ...HOME,
+  oneOffs: [FERN],
+  snoozes: [ADDRESS, { grimoireId: FERN.grimoire.id, number: FERN.number }],
+});
 
 function button(name: string): Locator {
   return page.getByRole(...named("button", name));
 }
 
-function sketch(): Locator {
+function checkbox(text: string): Locator {
   return page.getByRole(
-    ...named("checkbox", PASSAGES_COPY.toggle(SKETCH, false)),
+    ...named("checkbox", PASSAGES_COPY.toggle(text, false)),
   );
+}
+
+function sketch(): Locator {
+  return checkbox(SKETCH);
 }
 
 describe("the Inbox on Home", () => {
@@ -68,14 +77,32 @@ describe("the Inbox on Home", () => {
       .toBeVisible();
   });
 
-  test("selecting Unsnooze all in the empty Inbox brings the tasks back", async () => {
+  test.for([
+    { row: "first", snoozed: SKETCH, next: FERN.text },
+    { row: "last", snoozed: FERN.text, next: SKETCH },
+  ])(
+    "snoozing the $row task moves the focus to the Snooze button of the other",
+    async ({ snoozed, next }) => {
+      const snooze = holdAction(vi.mocked(changeSnoozesAction));
+      await renderInSite(<HomeInbox tasks={TWO_AWAKE} />);
+      await button(INBOX_COPY.snoozeTask(snoozed)).click();
+
+      await expect.element(checkbox(snoozed)).not.toBeInTheDocument();
+      await expect.element(button(INBOX_COPY.snoozeTask(next))).toHaveFocus();
+
+      snooze.answer({ kind: "saved" });
+    },
+  );
+
+  test("selecting Unsnooze all in the empty Inbox brings the tasks back, and moves the focus to the first", async () => {
     const unsnooze = holdAction(vi.mocked(changeSnoozesAction));
-    await renderInSite(<HomeInbox tasks={SNOOZED} />);
+    await renderInSite(<HomeInbox tasks={TWO_SNOOZED} />);
 
     await expect.element(page.getByText(INBOX_COPY.empty)).toBeVisible();
 
     await button(INBOX_COPY.unsnoozeAll).click();
 
+    await expect.element(checkbox(FERN.text)).toBeVisible();
     await expect.element(sketch()).toHaveFocus();
     await expect(unsnooze.called).resolves.toStrictEqual([
       { kind: "unsnooze-all" },
@@ -123,11 +150,12 @@ describe("the Inbox on Home", () => {
       .toHaveTextContent(INBOX_COPY.failed);
   });
 
-  test("checking off a recurring task marks it done today", async () => {
+  test("checking off a recurring task marks it done today and moves the focus to the next checkbox", async () => {
     vi.mocked(markTaskPeriodAction).mockResolvedValueOnce({ kind: "saved" });
-    await renderInSite(<HomeInbox tasks={AWAKE} />);
+    await renderInSite(<HomeInbox tasks={TWO_AWAKE} />);
     await sketch().click();
 
+    await expect.element(checkbox(FERN.text)).toHaveFocus();
     await expect
       .element(page.getByText(PASSAGES_COPY.checkedOff))
       .toBeVisible();
@@ -138,20 +166,16 @@ describe("the Inbox on Home", () => {
     });
   });
 
-  test("checking off a one-off task takes it from the Inbox, with its Undo", async () => {
+  test("checking off a one-off task takes it from the Inbox, moves the focus to the other checkbox and offers Undo", async () => {
     const { id, passageId, grimoire, text } = FERN;
     const passage = { grimoireId: grimoire.id, passageId };
     const check = holdAction(vi.mocked(changeTaskAction));
-    await renderInSite(
-      <HomeInbox tasks={inboxTasks({ ...HOME, oneOffs: [FERN] })} />,
-    );
-    const fern = page.getByRole(
-      ...named("checkbox", PASSAGES_COPY.toggle(text, false)),
-    );
+    await renderInSite(<HomeInbox tasks={TWO_AWAKE} />);
+    const fern = checkbox(text);
     await fern.click();
 
     await expect.element(fern).not.toBeInTheDocument();
-    await expect.element(sketch()).toBeVisible();
+    await expect.element(sketch()).toHaveFocus();
     await expect(check.called).resolves.toStrictEqual([
       { ...passage, change: { kind: "check", id, checkedOff: true } },
     ]);

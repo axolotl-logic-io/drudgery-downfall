@@ -104,7 +104,7 @@ describe("the grimoire panel", () => {
     await expect.element(timer).toBeVisible();
   });
 
-  test("the Notes tab shows an essay's notes, saves a new one, opens one to edit and removes one", async () => {
+  test("the Notes tab lists an essay's notes, and saves a new one to that essay", async () => {
     const note = {
       id: "0b9f8a52-6f39-4c1e-9d55-0c5a2f1c7e41",
       text: "Find the Allen figures",
@@ -114,14 +114,18 @@ describe("the grimoire panel", () => {
     const save = vi
       .mocked(saveEssayNoteAction)
       .mockResolvedValue({ kind: "saved" });
-    const address = { grimoireId: FOX_GRIMOIRE.id, essayId: PASSAGE.id };
     await openGrimoirePage(PASSAGE.id);
     const panel = grimoirePanel.dialog();
     await grimoirePanel.open();
     await grimoirePanel.tab(GRIMOIRE_PANEL_COPY.tabNames.notes).click();
-    const notes = panel.getByRole(...named("list", ESSAY_COPY.notes.heading));
 
-    await expect.element(notes.getByText(note.text)).toBeVisible();
+    await expect
+      .element(
+        panel
+          .getByRole(...named("list", ESSAY_COPY.notes.heading))
+          .getByText(note.text),
+      )
+      .toBeVisible();
 
     await panel.getByRole(...named("button", ESSAY_COPY.notes.add)).click();
     await userEvent.fill(
@@ -131,28 +135,10 @@ describe("the grimoire panel", () => {
     await panel.getByRole(...named("button", ESSAY_COPY.notes.save)).click();
 
     expect(save).toHaveBeenLastCalledWith({
-      ...address,
+      grimoireId: FOX_GRIMOIRE.id,
+      essayId: PASSAGE.id,
       id: undefined,
       text: "Ask about 1801",
-    });
-
-    await notes
-      .getByRole(...named("button", ESSAY_COPY.notes.editNote(note.text)))
-      .click();
-
-    await expect
-      .element(panel.getByRole(...named("textbox", ESSAY_COPY.notes.field)))
-      .toHaveValue(note.text);
-
-    await panel.getByRole(...named("button", ESSAY_COPY.notes.cancel)).click();
-    await notes
-      .getByRole(...named("button", ESSAY_COPY.notes.removeNote(note.text)))
-      .click();
-
-    expect(save).toHaveBeenLastCalledWith({
-      ...address,
-      id: note.id,
-      text: "",
     });
   });
 

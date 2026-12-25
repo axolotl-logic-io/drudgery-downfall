@@ -82,9 +82,11 @@ test.describe("essays", () => {
     await expect(field).toHaveText("The river turned.");
     await expect(field).toBeFocused();
     await expect(next).toBeDisabled();
-    await revisit(page, "reload");
-    await expect(field).toHaveText("The river turned.");
-    await expect(field).not.toBeFocused();
+    await test.step("a reload leaves focus alone", async () => {
+      await revisit(page, "reload");
+      await expect(field).toHaveText("The river turned.");
+      await expect(field).not.toBeFocused();
+    });
 
     await fillEditable(field, "The river turned west.");
     await click(join);

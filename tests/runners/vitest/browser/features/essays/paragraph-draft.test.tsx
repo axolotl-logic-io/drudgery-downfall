@@ -2,8 +2,6 @@
 // the editor's page, with its state, while another page shows.
 
 import React, { type JSX, startTransition } from "react";
-import { hydrateRoot } from "react-dom/client";
-import { renderToString } from "react-dom/server";
 import { describe, expect, test, vi } from "vitest";
 import { page, userEvent } from "vitest/browser";
 import { holdAction } from "#tests/runners/vitest/browser/shared/hold-action-test-kit.ts";
@@ -68,22 +66,6 @@ describe("opening a paragraph", () => {
     await expect
       .element(field)
       .toHaveTextContent("The roads closed. The towns rebuilt.");
-  });
-
-  test("leaves focus alone when the page loads at its address", async () => {
-    const shown = paragraphEditor(PARAGRAPH);
-    const container = document.createElement("div");
-    container.innerHTML = renderToString(shown);
-    document.body.append(container);
-    const root = hydrateRoot(container, shown);
-    try {
-      await expect.element(field).toBeEnabled();
-      await expect.element(field).toHaveAttribute("contenteditable", "true");
-      expect(document.body).toHaveFocus();
-    } finally {
-      root.unmount();
-      container.remove();
-    }
   });
 });
 

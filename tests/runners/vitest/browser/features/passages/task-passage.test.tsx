@@ -9,10 +9,6 @@ import {
   setViewport,
 } from "#tests/runners/vitest/browser/shared/stable/browser.ts";
 import {
-  measureTargets,
-  smallTargets,
-} from "#tests/runners/vitest/browser/shared/touch-targets-test-kit.ts";
-import {
   sampleGrimoireId,
   samplePassageId,
   sampleTaskId,
@@ -21,6 +17,7 @@ import { savedWithHistory } from "#tests/runners/vitest/shared/saved-passage-cha
 import { samplePassage, sampleTask } from "#tests/shared/passage-test-kit.ts";
 import { NARROWEST_VIEWPORT } from "#tests/shared/sideways-scroll-test-kit.ts";
 import { containing, named } from "#tests/shared/stable/named.ts";
+import { smallTargets } from "#tests/shared/touch-targets-test-kit.ts";
 import { changeTaskAction } from "@/actions/features/passages/task-actions.ts";
 import { EditablePassage } from "@/components/features/passages/editable-passage.tsx";
 import { TASK_LINE_MAX } from "@/constants/features/passages/passages.ts";
@@ -320,6 +317,6 @@ describe("a passage's page", () => {
     expect(handle.left).toBeGreaterThanOrEqual(words.right);
     expect(menu.left).toBeGreaterThanOrEqual(handle.right);
     expect(menu.top).toBe(words.top);
-    expect(smallTargets(await measureTargets())).toStrictEqual([]);
+    await expect(smallTargets()).resolves.toStrictEqual([]);
   });
 });

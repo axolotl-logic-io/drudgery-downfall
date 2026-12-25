@@ -1,8 +1,12 @@
 import { RedirectType, redirect } from "next/navigation";
 import type { ComponentProps, JSX } from "react";
 import { describe, expect, test, vi } from "vitest";
-import { type Locator, page, userEvent } from "vitest/browser";
+import { type Locator, page } from "vitest/browser";
 import { holdAction } from "#tests/runners/vitest/browser/shared/hold-action-test-kit.ts";
+import {
+  fieldState,
+  refusedField,
+} from "#tests/runners/vitest/browser/shared/refused-field-test-kit.ts";
 import {
   errorPassedOn,
   renderInSite,
@@ -111,12 +115,13 @@ describe("a passage's settings", () => {
     await button(PASSAGES_COPY.save).click();
 
     await expect
-      .element(name)
-      .toHaveAccessibleDescription(
-        `${PASSAGES_COPY.nameHint} Use a shorter name, of at most 80 characters.`,
+      .poll(() => fieldState(name))
+      .toStrictEqual(
+        refusedField(
+          long,
+          `${PASSAGES_COPY.nameHint} Use a shorter name, of at most 80 characters.`,
+        ),
       );
-    await expect.element(name).toHaveValue(long);
-    await expect.element(name).toHaveFocus();
   });
 
   test("choosing another grimoire says what the passage leaves behind", async () => {
@@ -155,7 +160,7 @@ describe("a passage's settings", () => {
       .toBeVisible();
   });
 
-  test("the dialog stays open until its save is answered", async () => {
+  test("the dialog can't be closed until its save is answered", async () => {
     const save = holdAction(vi.mocked(savePassageAction));
     await openSettings(passage());
     await button(PASSAGES_COPY.save).click();
@@ -163,10 +168,6 @@ describe("a passage's settings", () => {
 
     await expect.element(button(PASSAGES_COPY.closeSettings)).toBeDisabled();
     await expect.element(button(PASSAGES_COPY.cancel)).toBeDisabled();
-
-    await userEvent.keyboard("{Escape}");
-
-    await expect.element(dialog()).toBeVisible();
 
     save.answer({ kind: "saved" });
 

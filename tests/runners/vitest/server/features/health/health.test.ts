@@ -64,7 +64,6 @@ describe("a user's health", () => {
     );
   });
 
-  // Issue #1296's first and second scenarios.
   test("a check-off for an earlier day earns, hits and takes back that day's damage, until it is unchecked", async () => {
     const morningGrimoire = await gluttonMorning();
     const { owner } = morningGrimoire;
@@ -99,7 +98,6 @@ describe("a user's health", () => {
     expect((await readExperience(owner.id)).experience).toBe(experience);
   });
 
-  // Issue #1296's third scenario.
   test("a late recurring check-off takes back the damage and heals everyone", async () => {
     const morningGrimoire = await gluttonMorning();
     const { owner, grimoire } = morningGrimoire;

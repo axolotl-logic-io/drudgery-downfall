@@ -16,10 +16,6 @@ const LAPTOP_VIEWPORT: ViewportSize = { width: 1280, height: 720 };
 // A phone's screen.
 const PHONE_VIEWPORT: ViewportSize = { width: 390, height: 844 };
 
-// The least width and height of a target, in CSS px, by WCAG 2.2's 2.5.8
-// (Target Size (Minimum)).
-const MINIMUM_TARGET_PX = 24;
-
 // Wait for the document or, when supplied, a particular part's animations.
 async function settled(
   target?: Locator | Element | Document,
@@ -144,7 +140,6 @@ export {
   click,
   gone,
   LAPTOP_VIEWPORT,
-  MINIMUM_TARGET_PX,
   nextRenderingUpdate,
   PHONE_VIEWPORT,
   pasteText,

@@ -5,6 +5,10 @@ import { describe, expect, test, vi } from "vitest";
 import { page } from "vitest/browser";
 import { render } from "vitest-browser-react";
 import { holdAction } from "#tests/runners/vitest/browser/shared/hold-action-test-kit.ts";
+import {
+  fieldState,
+  refusedField,
+} from "#tests/runners/vitest/browser/shared/refused-field-test-kit.ts";
 import { retype } from "#tests/runners/vitest/browser/shared/stable/browser.ts";
 import { chooseOption } from "#tests/runners/vitest/browser/shared/stable/combobox.browser.ts";
 import { named } from "#tests/shared/stable/named.ts";
@@ -75,13 +79,14 @@ describe("the form that continues from a link", () => {
     await retype(name, long);
     await page.getByRole(...named("button", LINK_PAGE_COPY.continue)).click();
 
-    await expect.element(name).toHaveFocus();
     await expect
-      .element(name)
-      .toHaveAccessibleDescription(
-        `${ACCOUNT_COPY.nameLimit} ${ACCOUNT_COPY.nameProblems["too-long"]}`,
+      .poll(() => fieldState(name))
+      .toStrictEqual(
+        refusedField(
+          long,
+          `${ACCOUNT_COPY.nameLimit} ${ACCOUNT_COPY.nameProblems["too-long"]}`,
+        ),
       );
-    await expect.element(name).toHaveValue(long);
   });
 
   test.for([

@@ -64,8 +64,8 @@ function testAddress(): string {
 
 // Deletes every user the test made, with everything they own and their
 // address's rate-limit rows. The app has no such delete, so this names the
-// tables. One statement deletes them all: deleting a team grimoire's owner and
-// its member apart, at once, would deadlock on the membership row that both
+// tables. One statement deletes them all: deleting a shared grimoire's owner
+// and its member apart, at once, would deadlock on the membership row that both
 // cascade to. Their grimoires go first, so a write the site is still running
 // when the test ends, which locks its grimoire and then adds rows that name its
 // user, finishes before the delete locks the user, rather than deadlocking with

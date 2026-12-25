@@ -38,8 +38,6 @@
         "tests/runners/vitest/browser/**",
         "tests/shared/stable/named.ts",
         "vitest.phone-width-setup.ts",
-        // The touch target audit enumerates controls across all roles.
-        "!tests/runners/vitest/browser/shared/touch-targets-test-kit.ts",
         // The kit measures the closed frame and the portal slot without roles.
         "!tests/runners/vitest/browser/shared/parts/grimoire-panel/browser.ts",
         // An empty side panel header has no role or text to locate.
@@ -113,8 +111,6 @@
       "includes": [
         "tests/runners/vitest/browser/**",
         "vitest.phone-width-setup.ts",
-        // The font kit explicitly registers and verifies the theme's test fonts.
-        "!tests/runners/vitest/browser/shared/theme-fonts-test-kit.ts",
         // These verbs implement the stable browser API using the raw API.
         "!tests/runners/vitest/browser/shared/stable/browser.ts"
       ]

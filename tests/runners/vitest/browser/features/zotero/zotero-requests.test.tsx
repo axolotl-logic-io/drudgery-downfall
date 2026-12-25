@@ -90,7 +90,6 @@ describe("requests to Zotero that get no answer", () => {
     vi.mocked(connectZoteroAction).mockRejectedValue(DROPPED);
     vi.mocked(createZoteroPassageAction).mockRejectedValue(DROPPED);
     vi.mocked(disconnectZoteroAction).mockRejectedValue(DROPPED);
-    vi.mocked(syncZoteroPassageAction).mockRejectedValue(DROPPED);
   });
 
   test("a reference's checkmark goes back and the page says it was not saved", async () => {
@@ -104,15 +103,6 @@ describe("requests to Zotero that get no answer", () => {
       .element(page.getByText(PASSAGES_COPY.saveFailed))
       .toBeVisible();
     await expect.element(check).not.toBeChecked();
-  });
-
-  test("the Sync button says that the sync could not be started and can be pressed again", async () => {
-    await renderInSite(PASSAGE);
-    const sync = page.getByRole(...named("button", LIST.sync));
-    await sync.click();
-
-    await expect.element(page.getByText(LIST.syncFailed)).toBeVisible();
-    await expect.element(sync).toBeEnabled();
   });
 
   test("disconnect says that it failed and keeps the account", async () => {
@@ -190,6 +180,37 @@ describe("requests to Zotero that get no answer", () => {
           page.getByRole(...named("button", button)).click(),
         ),
       ).resolves.toMatchObject({ message: "NEXT_REDIRECT" });
+    },
+  );
+});
+
+describe("a sync that fails", () => {
+  test.for([
+    {
+      answer: "a problem",
+      reply: (): ReturnType<typeof syncZoteroPassageAction> =>
+        Promise.resolve({
+          kind: "problem",
+          text: ZOTERO_COPY.problems["zotero-unavailable"],
+        }),
+      message: ZOTERO_COPY.problems["zotero-unavailable"],
+    },
+    {
+      answer: "no answer",
+      reply: (): ReturnType<typeof syncZoteroPassageAction> =>
+        Promise.reject(DROPPED),
+      message: LIST.syncFailed,
+    },
+  ])(
+    "$answer shows its message, and Sync can be pressed again",
+    async ({ reply, message }) => {
+      vi.mocked(syncZoteroPassageAction).mockImplementationOnce(reply);
+      await renderInSite(PASSAGE);
+      const sync = page.getByRole(...named("button", LIST.sync));
+      await sync.click();
+
+      await expect.element(page.getByText(message)).toBeVisible();
+      await expect.element(sync).toBeEnabled();
     },
   );
 });

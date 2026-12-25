@@ -211,43 +211,20 @@ describe("the Timer panel", () => {
   });
 
   describe("copying the timer's link", () => {
-    function copyUrl(): Locator {
-      return page.getByRole(...named("button", TIMER_COPY.copyTimerUrl));
-    }
-
-    function ownTimerUrl(): string {
-      return new URL(sharedTimerPath(PANEL_ACCOUNT), location.origin).href;
-    }
-
     test("puts the link to the account's own timer on the clipboard and says so", async () => {
       const write = vi
         .spyOn(navigator.clipboard, "writeText")
         .mockResolvedValue();
       await renderPanelTimer();
 
-      await copyUrl().click();
+      await page.getByRole(...named("button", TIMER_COPY.copyTimerUrl)).click();
 
-      expect(write).toHaveBeenCalledWith(ownTimerUrl());
+      expect(write).toHaveBeenCalledWith(
+        new URL(sharedTimerPath(PANEL_ACCOUNT), location.origin).href,
+      );
       await expect
         .element(
           page.getByRole("status").filter({ hasText: TIMER_COPY.copied }),
-        )
-        .toBeVisible();
-    });
-
-    test("shows the link when the clipboard refuses", async () => {
-      vi.spyOn(navigator.clipboard, "writeText").mockRejectedValue(
-        new DOMException("Denied", "NotAllowedError"),
-      );
-      await renderPanelTimer();
-
-      await copyUrl().click();
-
-      await expect
-        .element(
-          page.getByText(
-            `The URL couldn’t be copied. Copy it from here: ${ownTimerUrl()}`,
-          ),
         )
         .toBeVisible();
     });

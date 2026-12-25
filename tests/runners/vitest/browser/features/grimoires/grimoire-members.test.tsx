@@ -2,7 +2,6 @@ import { RedirectType, redirect } from "next/navigation";
 import type { JSX } from "react";
 import { beforeEach, describe, expect, test, vi } from "vitest";
 import { page } from "vitest/browser";
-import { NO_PARAMS } from "#tests/runners/vitest/browser/shared/phone-page-parts-test-kit.tsx";
 import {
   errorPassedOn,
   renderInSite,
@@ -77,7 +76,7 @@ describe("grimoire members", () => {
     remove.mockResolvedValue({ kind: "saved", removed: "member" });
   });
 
-  describe("a grimoire's Members tab", () => {
+  describe("a grimoire's Members page", () => {
     test("lists the owner, members and invitations by address, below the form that invites", async () => {
       await renderInSite(members());
       const list = page.getByRole(
@@ -191,7 +190,10 @@ describe("grimoire members", () => {
 
       usePathname.mockReturnValue(GRIMOIRES_PATH);
       await renderInSite(
-        await GrimoiresPage({ params: NO_PARAMS, searchParams: NO_PARAMS }),
+        await GrimoiresPage({
+          params: Promise.resolve({}),
+          searchParams: Promise.resolve({}),
+        }),
       );
 
       await expect

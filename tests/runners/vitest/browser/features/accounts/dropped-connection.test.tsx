@@ -6,14 +6,11 @@ import { chooseOption } from "#tests/runners/vitest/browser/shared/stable/combob
 import { named } from "#tests/shared/stable/named.ts";
 import { continueSignInAction } from "@/actions/features/accounts/continue-sign-in-action.ts";
 import {
-  setNameAction,
   setTimeZoneAction,
-  signOutAction,
   signOutEverywhereAction,
 } from "@/actions/features/accounts/settings-actions.ts";
 import { ContinueForm } from "@/components/features/accounts/continue-form.tsx";
 import { LinkRequestForm } from "@/components/features/accounts/link-request-form.tsx";
-import { NameForm } from "@/components/features/accounts/name-form.tsx";
 import { SignOutButtons } from "@/components/features/accounts/sign-out-buttons.tsx";
 import { TimeZoneForm } from "@/components/features/accounts/time-zone-form.tsx";
 import { ACCOUNT_COPY } from "@/copy/features/accounts/account.ts";
@@ -40,27 +37,6 @@ function alert(message: string): Locator {
 }
 
 describe("account forms that get no answer", () => {
-  test("the name form keeps the name, and saves it on the next try", async () => {
-    vi.mocked(setNameAction)
-      .mockRejectedValueOnce(DROPPED)
-      .mockResolvedValueOnce({ kind: "saved" });
-    await renderInSite(<NameForm name="Mabel" />);
-    await button(ACCOUNT_COPY.rename).click();
-    await nameField().fill("Waddles");
-    await button(ACCOUNT_COPY.saveName).click();
-
-    await expect.element(alert(ACCOUNT_COPY.nameFailed)).toBeVisible();
-    await expect.element(nameField()).toHaveValue("Waddles");
-    await expect.element(button(ACCOUNT_COPY.saveName)).toHaveFocus();
-
-    await button(ACCOUNT_COPY.saveName).click();
-
-    await expect.element(button(ACCOUNT_COPY.rename)).toHaveFocus();
-    await expect
-      .element(page.getByRole("status"))
-      .toHaveTextContent(ACCOUNT_COPY.nameSaved);
-  });
-
   test("the time zone form keeps the zone", async () => {
     vi.mocked(setTimeZoneAction).mockRejectedValueOnce(DROPPED);
     await renderInSite(<TimeZoneForm saved="UTC" choices={TIME_ZONES} />);
@@ -106,14 +82,6 @@ describe("account forms that get no answer", () => {
     await expect.element(alert(LINK_PAGE_COPY.continueFailed)).toBeVisible();
     await expect.element(button(LINK_PAGE_COPY.continue)).toBeEnabled();
     await expect.element(button(LINK_PAGE_COPY.continue)).toHaveFocus();
-  });
-
-  test("the Sign out button says it failed", async () => {
-    vi.mocked(signOutAction).mockRejectedValueOnce(DROPPED);
-    await renderInSite(<SignOutButtons />);
-    await button(ACCOUNT_COPY.signOut).click();
-
-    await expect.element(alert(ACCOUNT_COPY.signOutFailed)).toBeVisible();
   });
 
   test("the Sign out everywhere button says it failed", async () => {

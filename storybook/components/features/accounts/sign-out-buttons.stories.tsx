@@ -1,4 +1,4 @@
-import { mocked } from "storybook/test";
+import { expect, mocked } from "storybook/test";
 import preview from "#.storybook/preview.tsx";
 import type { PlayContext } from "#storybook/shared/play-open.ts";
 import { signOutAction } from "@/actions/features/accounts/settings-actions.ts";
@@ -19,6 +19,8 @@ export const Failed = meta.story({
     await userEvent.click(
       canvas.getByRole("button", { name: ACCOUNT_COPY.signOut }),
     );
-    await canvas.findByRole("alert");
+    await expect(await canvas.findByRole("alert")).toHaveTextContent(
+      ACCOUNT_COPY.signOutFailed,
+    );
   },
 });
