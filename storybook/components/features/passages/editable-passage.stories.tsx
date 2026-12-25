@@ -8,6 +8,7 @@ import {
   THESIS_ID,
   TODAY,
 } from "#storybook/shared/passages.ts";
+import { samplePassage, sampleTask } from "#tests/shared/passage-test-kit.ts";
 import { EditablePassage } from "@/components/features/passages/editable-passage.tsx";
 import {
   PASSAGE_ID,
@@ -16,56 +17,27 @@ import {
 import { TASK_ID, type Task } from "@/domain/features/passages/task.ts";
 import type { TallyGrimoire } from "@/domain/features/tallies/tally.ts";
 
-const CREATED_AT = new Date("2026-04-01T14:00:00Z");
-
-const TALLIES_PASSAGE: Passage = {
+const TALLIES_PASSAGE: Passage = samplePassage({
   id: PASSAGE_ID.parse("00000000-0000-4000-8000-000000000313"),
   name: "Writing Counts",
   type: "tally",
-};
+});
 
 const CONTENTS: readonly Task[] = [
   ...TASK_PASSAGE_TASKS,
-  {
+  sampleTask({
     id: TASK_ID.parse("00000000-0000-4000-8000-000000000334"),
     text: "Verify citation page numbers for chapter one",
     taskNumber: 4,
     checkedOff: true,
-    recurring: false,
-    cadence: "daily",
-    createdAt: CREATED_AT,
-  },
-];
-
-const WORDS_TALLY_ID = TASK_ID.parse("00000000-0000-4000-8000-000000000351");
-const PAGES_TALLY_ID = TASK_ID.parse("00000000-0000-4000-8000-000000000352");
-
-const TALLY_TASKS: readonly Task[] = [
-  {
-    id: WORDS_TALLY_ID,
-    text: "Draft words",
-    taskNumber: null,
-    checkedOff: false,
-    recurring: false,
-    cadence: "daily",
-    createdAt: CREATED_AT,
-  },
-  {
-    id: PAGES_TALLY_ID,
-    text: "Annotated pages",
-    taskNumber: null,
-    checkedOff: false,
-    recurring: false,
-    cadence: "daily",
-    createdAt: CREATED_AT,
-  },
+  }),
 ];
 
 const TALLIES: TallyGrimoire = {
   today: TODAY,
   tallies: [
     {
-      id: WORDS_TALLY_ID,
+      id: TASK_ID.parse("00000000-0000-4000-8000-000000000351"),
       passageId: TALLIES_PASSAGE.id,
       text: "Draft words",
       sum: "4280",
@@ -80,7 +52,7 @@ const TALLIES: TallyGrimoire = {
       ],
     },
     {
-      id: PAGES_TALLY_ID,
+      id: TASK_ID.parse("00000000-0000-4000-8000-000000000352"),
       passageId: TALLIES_PASSAGE.id,
       text: "Annotated pages",
       sum: "34",
@@ -96,6 +68,10 @@ const TALLIES: TallyGrimoire = {
     },
   ],
 };
+
+const TALLY_TASKS: readonly Task[] = TALLIES.tallies.map(({ id, text }) =>
+  sampleTask({ id, text }),
+);
 
 const PINNED_HREF: Route = `/grimoires/${THESIS_ID}/${TASKS.id}`;
 

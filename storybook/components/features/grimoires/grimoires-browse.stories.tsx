@@ -1,6 +1,6 @@
 import preview from "#.storybook/preview.tsx";
 import { ENTRIES } from "#storybook/shared/grimoire-entries.ts";
-import { FOLIOS, PINS } from "#storybook/shared/grimoire-folios.ts";
+import { FOLIOS, GRIMOIRE_PINS } from "#storybook/shared/grimoire-folios.ts";
 import type { PlayContext } from "#storybook/shared/play-open.ts";
 import { GrimoiresBrowse } from "@/components/features/grimoires/grimoires-browse.tsx";
 import { GRIMOIRES_PAGE_COPY } from "@/copy/features/grimoires/grimoires-page.ts";
@@ -11,7 +11,7 @@ const meta = preview.meta({
   component: GrimoiresBrowse,
   args: {
     entries: ENTRIES,
-    savedPins: PINS,
+    savedPins: GRIMOIRE_PINS,
     folios: FOLIOS,
   },
 });

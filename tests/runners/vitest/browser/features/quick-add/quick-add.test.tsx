@@ -2,14 +2,13 @@ import { usePathname } from "next/navigation";
 import type { ComponentProps, JSX } from "react";
 import { describe, expect, onTestFinished, test, vi } from "vitest";
 import { userEvent } from "vitest/browser";
-import { render } from "vitest-browser-react";
 import { FOX_GRIMOIRE } from "#tests/runners/vitest/browser/shared/grimoire-samples.ts";
 import { quickAdd } from "#tests/runners/vitest/browser/shared/parts/quick-add/browser.ts";
 import { sitePanel } from "#tests/runners/vitest/browser/shared/parts/site-panel/browser.ts";
+import { renderInSite } from "#tests/runners/vitest/browser/shared/render-in-site-test-kit.tsx";
 import {
   PHONE_VIEWPORT,
   setViewport,
-  tabForward,
 } from "#tests/runners/vitest/browser/shared/stable/browser.ts";
 import { containing, named } from "#tests/shared/stable/named.ts";
 import { changeTaskAction } from "@/actions/features/passages/task-actions.ts";
@@ -42,11 +41,6 @@ const OTHER_GRIMOIRE: QuickAddGrimoire = {
   passages: PASSAGES,
   sharing: { kind: "private" },
 };
-
-vi.mock(
-  import("next/navigation"),
-  () => import("#tests/runners/vitest/shared/router-test-kit.ts"),
-);
 
 type QuickAddInputs = ComponentProps<typeof QuickAdd>;
 type QuickAddOffer = Awaited<ReturnType<QuickAddInputs["loadAction"]>>;
@@ -82,7 +76,7 @@ function quickAddHeader({
 async function openQuickAdd(
   inputs: Partial<QuickAddInputs> = {},
 ): Promise<void> {
-  await render(quickAddHeader(inputs));
+  await renderInSite(quickAddHeader(inputs));
   await quickAdd.open();
 }
 
@@ -264,16 +258,12 @@ describe("the Quick Add dialog", () => {
     test("a refusal restores the draft and leaves focus ready for a keyboard retry", async () => {
       const first = Promise.withResolvers<QuickAddResult>();
       const retry = Promise.withResolvers<QuickAddResult>();
-      const replies = [first.promise, retry.promise];
       await setViewport(PHONE_VIEWPORT);
       await openQuickAdd({
-        saveAction: () => {
-          const reply = replies.shift();
-          if (reply === undefined) {
-            throw new Error("Unexpected Quick Add submission");
-          }
-          return reply;
-        },
+        saveAction: vi
+          .fn<QuickAddInputs["saveAction"]>()
+          .mockReturnValueOnce(first.promise)
+          .mockReturnValueOnce(retry.promise),
       });
 
       const dialog = quickAdd.dialog();
@@ -308,7 +298,7 @@ describe("the Quick Add dialog", () => {
       await expect.element(text).toHaveFocus();
 
       // Plans is a task passage, so its checked-off choice comes before Add.
-      await tabForward();
+      await userEvent.tab();
 
       await expect
         .element(
@@ -318,7 +308,7 @@ describe("the Quick Add dialog", () => {
         )
         .toHaveFocus();
 
-      await tabForward();
+      await userEvent.tab();
 
       await expect.element(save).toHaveFocus();
 

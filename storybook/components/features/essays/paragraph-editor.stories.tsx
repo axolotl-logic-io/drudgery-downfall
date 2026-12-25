@@ -1,7 +1,7 @@
 import preview from "#.storybook/preview.tsx";
 import {
   ADDRESS,
-  COLLECTIONS,
+  CITATION_COLLECTIONS,
   CURRENT_ID,
   CURRENT_PARAGRAPH,
   INTRO_PARAGRAPH,
@@ -37,7 +37,7 @@ export const EditingWithCitation = meta.story({
       sectionId: SECTION_ID,
       sections: SECTIONS,
       canJoin: true,
-      collections: COLLECTIONS,
+      collections: CITATION_COLLECTIONS,
     },
   },
 });
@@ -53,7 +53,7 @@ export const NewParagraph = meta.story({
       sectionId: SECTION_ID,
       sections: SECTIONS,
       canJoin: false,
-      collections: COLLECTIONS,
+      collections: CITATION_COLLECTIONS,
     },
   },
 });

@@ -242,6 +242,17 @@
         }
       }
     },
+    // A test's own constants and helpers show their types and meaning where
+    // the test uses them.
+    {
+      "includes": ["**/tests/**"],
+      "linter": {
+        "rules": {
+          "nursery": { "useExplicitType": "off" },
+          "style": { "noMagicNumbers": "off" }
+        }
+      }
+    },
     {
       "includes": ["tools/react-doctor/package.json"],
       "linter": {

@@ -81,12 +81,25 @@ function serverActionsLabel(pathname: string): string {
   return relative(ACTIONS_DIRECTORY, pathname).replaceAll(sep, "/");
 }
 
-// Replaces `"use server"` modules under `src/actions/` with `storybook/test`
-// mock functions before Vite follows their server-only database imports. An
-// action throws unless the story gives it an answer.
-function storybookServerActionsPlugin(): Plugin {
+interface ActionMocks {
+  // The statement that imports mock.
+  readonly mockImport: string;
+  // Makes a mock function from its default implementation.
+  readonly mock: string;
+  // What must give a mocked action its answer, for the default's message.
+  readonly caller: "story" | "test";
+}
+
+// Replaces `"use server"` modules under `src/actions/` with mock functions
+// before Vite follows their server-only database imports. An action throws
+// unless the story or test gives it an answer.
+function mockServerActionsPlugin({
+  mockImport,
+  mock,
+  caller,
+}: ActionMocks): Plugin {
   return {
-    name: "storybook-mock-server-actions",
+    name: "mock-server-actions",
     enforce: "pre",
     async load(id: string): Promise<string | null> {
       if (!isActionsModule(id)) {
@@ -107,14 +120,12 @@ function storybookServerActionsPlugin(): Plugin {
       const exports = collectExportedValueNames(sourceFile);
       const declarations = exports.map((name) => {
         const mockName = JSON.stringify(`${label}::${name}`);
-        const problem = JSON.stringify(`Mock ${name} in this story`);
-        return `export const ${name} = fn(() => { throw new Error(${problem}); }).mockName(${mockName});`;
+        const problem = JSON.stringify(`Mock ${name} in this ${caller}`);
+        return `export const ${name} = ${mock}(() => { throw new Error(${problem}); }).mockName(${mockName});`;
       });
-      return [`import { fn } from "storybook/test";`, ...declarations].join(
-        "\n",
-      );
+      return [mockImport, ...declarations].join("\n");
     },
   };
 }
 
-export { storybookServerActionsPlugin };
+export { mockServerActionsPlugin };

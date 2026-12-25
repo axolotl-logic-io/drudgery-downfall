@@ -1,5 +1,5 @@
 import type { JSX } from "react";
-import { beforeEach, describe, expect, onTestFinished, test, vi } from "vitest";
+import { beforeEach, describe, expect, onTestFinished, test } from "vitest";
 import { page, userEvent } from "vitest/browser";
 import { render } from "vitest-browser-react";
 import { inPageFrame } from "#tests/runners/vitest/browser/shared/page-frame-test-kit.tsx";
@@ -11,7 +11,6 @@ import {
   PHONE_VIEWPORT,
   reduceMotion,
   setViewport,
-  tabForward,
 } from "#tests/runners/vitest/browser/shared/stable/browser.ts";
 import { named } from "#tests/shared/stable/named.ts";
 import { GrimoireSidePanel } from "@/components/features/grimoires/grimoire-side-panel.tsx";
@@ -25,11 +24,6 @@ import { SitePanel } from "@/components/features/site/site-panel.tsx";
 import { TrailBand } from "@/components/features/site/trail-band.tsx";
 import { TIMER_COPY } from "@/copy/features/timer/timer.ts";
 
-vi.mock(
-  import("next/navigation"),
-  () => import("#tests/runners/vitest/shared/router-test-kit.ts"),
-);
-const BESIDE = 8;
 const PANEL_TEXT = "Members";
 const OVERVIEW_TEXT = "Overview";
 
@@ -80,7 +74,6 @@ function timerFrame(): JSX.Element {
 
 describe("a side panel", () => {
   test("on a laptop, the page slides back into the space of a closing Timer panel", async () => {
-    await reduceMotion("no-preference");
     await setViewport(LAPTOP_VIEWPORT);
     await render(timerFrame());
     const content = page.getByRole("main");
@@ -123,11 +116,11 @@ describe("a side panel", () => {
 
       await expect.element(close).toHaveFocus();
 
-      await tabForward();
+      await userEvent.tab();
 
       await expect.element(members).toHaveFocus();
 
-      await tabForward();
+      await userEvent.tab();
 
       await expect.element(close).toHaveFocus();
 
@@ -146,7 +139,7 @@ describe("a side panel", () => {
       await userEvent.click(page.elementLocator(document.documentElement), {
         force: true,
         position: {
-          x: bounds.left - BESIDE,
+          x: bounds.left - 8,
           y: bounds.top + bounds.height / 2,
         },
       });

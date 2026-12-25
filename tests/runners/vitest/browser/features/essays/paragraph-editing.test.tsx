@@ -1,6 +1,5 @@
 // What cut, paste, drag and undo do to a paragraph's text and its citations.
 
-import type { JSX } from "react";
 import { describe, expect, test, vi } from "vitest";
 import { page, userEvent } from "vitest/browser";
 import { render } from "vitest-browser-react";
@@ -10,30 +9,19 @@ import {
   settled,
 } from "#tests/runners/vitest/browser/shared/stable/browser.ts";
 import {
-  sampleGrimoireId,
   sampleNodeId,
-  samplePassageId,
   sampleZoteroReferenceId,
 } from "#tests/runners/vitest/shared/id-test-kit.ts";
 import { requireTestCondition } from "#tests/shared/condition-test-kit.ts";
 import { named } from "#tests/shared/stable/named.ts";
 import { saveParagraphAction } from "@/actions/features/essays/essay-actions.ts";
-import { ParagraphEditor } from "@/components/features/essays/paragraph-editor.tsx";
 import { ESSAY_COPY as COPY } from "@/copy/features/essays/essay.ts";
 import type { ParagraphView } from "@/domain/features/essays/paragraph.ts";
 import { citationMarker } from "@/util/features/essays/citation-marker.ts";
+import { paragraphEditor } from "./paragraph-editor-test-kit.tsx";
 
-vi.mock(
-  import("next/navigation"),
-  () => import("#tests/runners/vitest/shared/router-test-kit.ts"),
-);
-
-const ADDRESS = {
-  grimoireId: sampleGrimoireId(),
-  essayId: samplePassageId(),
-};
 const CITATION = crypto.randomUUID();
-const MARKER: string = citationMarker(CITATION);
+const MARKER = citationMarker(CITATION);
 const PARAGRAPH: ParagraphView = {
   id: sampleNodeId(),
   section: null,
@@ -54,26 +42,6 @@ const PARAGRAPH: ParagraphView = {
 
 const field = page.getByRole(...named("textbox", COPY.paragraphText));
 const chip = field.getByRole(...named("button", COPY.citationName("Barry")));
-
-function editor(): JSX.Element {
-  return (
-    <ParagraphEditor
-      address={ADDRESS}
-      title="Floods and memory"
-      target={{ id: PARAGRAPH.id }}
-      view={{
-        paragraphs: [PARAGRAPH],
-        current: PARAGRAPH,
-        index: 0,
-        section: null,
-        sectionId: null,
-        sections: [],
-        canJoin: false,
-        collections: [],
-      }}
-    />
-  );
-}
 
 function rangeOf(word: string): Range {
   const text = Array.from(field.element().childNodes)
@@ -130,7 +98,7 @@ async function saveText(): Promise<unknown> {
 
 describe("editing a paragraph with a citation", () => {
   test("a citation that is cut and pasted stays a citation", async () => {
-    await render(editor());
+    await render(paragraphEditor(PARAGRAPH));
 
     await expect.element(chip).toBeVisible();
 
@@ -150,7 +118,7 @@ describe("editing a paragraph with a citation", () => {
   });
 
   test("a second paste of a cut citation is its text", async () => {
-    await render(editor());
+    await render(paragraphEditor(PARAGRAPH));
 
     await expect.element(chip).toBeVisible();
 
@@ -167,7 +135,7 @@ describe("editing a paragraph with a citation", () => {
   });
 
   test("a drag moves a citation with the text around it", async () => {
-    await render(editor());
+    await render(paragraphEditor(PARAGRAPH));
 
     await expect.element(chip).toBeVisible();
 
@@ -179,7 +147,7 @@ describe("editing a paragraph with a citation", () => {
   });
 
   test("a drag that ends on the dragged text changes nothing", async () => {
-    await render(editor());
+    await render(paragraphEditor(PARAGRAPH));
 
     await expect.element(chip).toBeVisible();
 
@@ -192,7 +160,7 @@ describe("editing a paragraph with a citation", () => {
 
   test("a paste keeps its line breaks, spaces and markup characters", async () => {
     const pasted = " One  two.\n\nThree <b>four</b> &amp; five.\n  Six. ";
-    await render(editor());
+    await render(paragraphEditor(PARAGRAPH));
 
     await expect.element(chip).toBeVisible();
 
@@ -205,7 +173,7 @@ describe("editing a paragraph with a citation", () => {
   });
 
   test("undo takes back a paste and nothing else", async () => {
-    await render(editor());
+    await render(paragraphEditor(PARAGRAPH));
 
     await expect.element(field).toHaveFocus();
 

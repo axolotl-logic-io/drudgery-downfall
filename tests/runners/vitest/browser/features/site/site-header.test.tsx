@@ -1,13 +1,5 @@
 import type { JSX } from "react";
-import {
-  afterEach,
-  beforeAll,
-  beforeEach,
-  describe,
-  expect,
-  test,
-  vi,
-} from "vitest";
+import { beforeAll, beforeEach, describe, expect, test, vi } from "vitest";
 import { type Locator, page, userEvent } from "vitest/browser";
 import { render } from "vitest-browser-react";
 import { inPageFrame } from "#tests/runners/vitest/browser/shared/page-frame-test-kit.tsx";
@@ -19,7 +11,6 @@ import {
   PHONE_VIEWPORT,
   reduceMotion,
   setViewport,
-  tabForward,
 } from "#tests/runners/vitest/browser/shared/stable/browser.ts";
 import {
   installThemeFonts,
@@ -87,19 +78,12 @@ function pageHeading(): Locator {
   return page.getByRole("heading", { level: 1 });
 }
 
-vi.mock(
-  import("next/navigation"),
-  () => import("#tests/runners/vitest/shared/router-test-kit.ts"),
-);
-
 describe("site header", () => {
-  beforeAll(async () => {
+  beforeAll(installThemeFonts);
+
+  beforeEach(async () => {
     // The layout assertions measure the drawer at rest.
     await reduceMotion();
-    installThemeFonts();
-  });
-
-  afterEach(async () => {
     await setViewport(LAPTOP_VIEWPORT);
   });
 
@@ -183,9 +167,9 @@ describe("site header", () => {
 
         focusLastControl();
         // Past the Timer panel's button and the export formats.
-        await tabForward();
-        await tabForward();
-        await tabForward();
+        await userEvent.tab();
+        await userEvent.tab();
+        await userEvent.tab();
 
         await expect.element(headings).toHaveFocus();
         await expect.element(sitePanel.dialog()).not.toBeInTheDocument();
@@ -204,7 +188,7 @@ describe("site header", () => {
         expect(boxOfNow(breadcrumb).left).toBeGreaterThan(left);
 
         focusLastControl();
-        await tabForward();
+        await userEvent.tab();
 
         await expect.element(breadcrumb).toHaveFocus();
         await expect.element(sitePanel.dialog()).not.toBeInTheDocument();
@@ -243,7 +227,7 @@ describe("site header", () => {
 
         await expect.element(sitePanel.closeButton()).toHaveFocus();
 
-        await tabForward();
+        await userEvent.tab();
 
         await expect.element(quickAdd.trigger()).toHaveFocus();
 
@@ -251,7 +235,7 @@ describe("site header", () => {
 
         await expect.element(quickAdd.dialog()).toBeVisible();
 
-        await tabForward();
+        await userEvent.tab();
         await userEvent.keyboard("{Escape}");
 
         await expect.element(quickAdd.dialog()).not.toBeInTheDocument();
@@ -263,7 +247,6 @@ describe("site header", () => {
 
   describe("the trail band", () => {
     test("leads the parent links into the page's one heading", async () => {
-      await setViewport(LAPTOP_VIEWPORT);
       await render(
         bandedHeader([
           GRIMOIRES,

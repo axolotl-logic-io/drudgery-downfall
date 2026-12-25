@@ -1,5 +1,5 @@
 import { Tabs } from "@base-ui/react/tabs";
-import { afterEach, describe, expect, test } from "vitest";
+import { describe, expect, test } from "vitest";
 import { type Locator, page } from "vitest/browser";
 import { render } from "vitest-browser-react";
 import { reduceMotion } from "#tests/runners/vitest/browser/shared/stable/browser.ts";
@@ -71,10 +71,6 @@ const CONTROLS = [
 ] as const;
 
 describe("controls on touch", () => {
-  afterEach(async () => {
-    await reduceMotion("no-preference");
-  });
-
   test("buttons, rows, items, links and tabs keep their look when hovered", async () => {
     await reduceMotion();
     await render(

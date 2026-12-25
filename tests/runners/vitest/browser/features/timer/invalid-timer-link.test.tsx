@@ -18,11 +18,6 @@ import { pageTitle } from "@/copy/shared/site.ts";
 import { isTimerFocus } from "@/util/features/timer/timer-path.ts";
 import { PANEL_ACCOUNT } from "./timer-test-kit.tsx";
 
-vi.mock(import("next/navigation"), () => import("./timer-router-test-kit.ts"));
-vi.mock(
-  import("@/server/features/accounts/current-user.ts"),
-  () => import("#tests/runners/vitest/shared/current-user-test-kit.ts"),
-);
 vi.mock(import("@/server/features/timer/current-timer-reads.ts"), () => ({
   readSharedTimer: vi.fn(),
 }));

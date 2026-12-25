@@ -22,8 +22,6 @@ import type { CurrentTimer } from "@/domain/features/timer/current-timer.ts";
 import { sharedTimerPath } from "@/util/features/timer/shared-timer-path.ts";
 import { PANEL_ACCOUNT, T } from "./timer-test-kit.tsx";
 
-vi.mock(import("next/navigation"), () => import("./timer-router-test-kit.ts"));
-
 const OTHER_ACCOUNT = sampleUserId("00000000-0000-4000-8000-000000000002");
 const RUNNING: CurrentTimer = {
   revision: 1,

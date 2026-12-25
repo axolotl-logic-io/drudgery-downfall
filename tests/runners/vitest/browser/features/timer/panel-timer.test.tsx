@@ -1,16 +1,15 @@
 // The Timer panel's controls, with a clock the test sets.
 
 import { describe, expect, test, vi } from "vitest";
-import { page } from "vitest/browser";
-import { render } from "vitest-browser-react";
+import { type Locator, page } from "vitest/browser";
 import { holdAction } from "#tests/runners/vitest/browser/shared/hold-action-test-kit.ts";
+import { renderInSite } from "#tests/runners/vitest/browser/shared/render-in-site-test-kit.tsx";
 import { named } from "#tests/shared/stable/named.ts";
 import {
   startCurrentTimerAction,
   stopCurrentTimerAction,
 } from "@/actions/features/timer/current-timer-actions.ts";
 import { readSprintWordsAction } from "@/actions/features/timer/sprint-action.ts";
-import { NotificationProvider } from "@/components/features/site/notification.tsx";
 import { CurrentTimerProvider } from "@/components/features/timer/current-timer-provider.tsx";
 import { ObsUrlGenerator } from "@/components/features/timer/obs-url-generator.tsx";
 import { PanelTimer } from "@/components/features/timer/panel-timer.tsx";
@@ -27,9 +26,7 @@ import {
   T,
 } from "./timer-test-kit.tsx";
 
-vi.mock(import("next/navigation"), () => import("./timer-router-test-kit.ts"));
-
-function workSelect(): ReturnType<typeof page.getByRole> {
+function workSelect(): Locator {
   return page.getByRole(...named("combobox", TIMER_COPY.workLabel));
 }
 
@@ -46,14 +43,14 @@ const RUNNING: CurrentTimer = {
 async function renderRunningTimer(): Promise<void> {
   vi.spyOn(Date, "now").mockReturnValue(T);
   vi.mocked(readSprintWordsAction).mockResolvedValue(undefined);
-  await render(
+  await renderInSite(
     <CurrentTimerProvider account={PANEL_ACCOUNT} initial={RUNNING}>
       <PanelTimer />
     </CurrentTimerProvider>,
   );
 }
 
-function stopButton(): ReturnType<typeof page.getByRole> {
+function stopButton(): Locator {
   return page.getByRole(...named("button", TIMER_COPY.stop));
 }
 
@@ -72,7 +69,7 @@ const STOPPED = {
   starts: 1,
 };
 
-function breakSelect(): ReturnType<typeof page.getByRole> {
+function breakSelect(): Locator {
   return page.getByRole(...named("combobox", TIMER_COPY.breakLabel));
 }
 
@@ -114,12 +111,10 @@ describe("the Timer panel", () => {
         kind: "problem",
         text: TIMER_COPY.startFailed,
       });
-      await render(
-        <NotificationProvider>
-          <CurrentTimerProvider account={PANEL_ACCOUNT} initial={EMPTY_TIMER}>
-            <PanelTimer />
-          </CurrentTimerProvider>
-        </NotificationProvider>,
+      await renderInSite(
+        <CurrentTimerProvider account={PANEL_ACCOUNT} initial={EMPTY_TIMER}>
+          <PanelTimer />
+        </CurrentTimerProvider>,
       );
 
       await page.getByRole(...named("button", TIMER_COPY.start)).click();
@@ -185,7 +180,7 @@ describe("the Timer panel", () => {
     test("stops a guest's timer", async () => {
       vi.spyOn(Date, "now").mockReturnValue(T);
       startBrowserTimer(TWENTY_FIVE_FIFTEEN);
-      await render(<PanelTimer />);
+      await renderInSite(<PanelTimer />);
       await expect.element(countdown()).toBeVisible();
 
       await stopButton().click();
@@ -197,13 +192,11 @@ describe("the Timer panel", () => {
   });
 
   test("previews the timer in OBS with the minutes of the next phase", async () => {
-    await render(
-      <NotificationProvider>
-        <ObsUrlGenerator
-          account={PANEL_ACCOUNT}
-          schedule={{ workMinutes: 50, breakMinutes: 10, startMs: T }}
-        />
-      </NotificationProvider>,
+    await renderInSite(
+      <ObsUrlGenerator
+        account={PANEL_ACCOUNT}
+        schedule={{ workMinutes: 50, breakMinutes: 10, startMs: T }}
+      />,
     );
 
     await page.getByRole(...named("button", TIMER_COPY.copyObsUrl)).click();
@@ -218,7 +211,7 @@ describe("the Timer panel", () => {
   });
 
   describe("copying the timer's link", () => {
-    function copyUrl(): ReturnType<typeof page.getByRole> {
+    function copyUrl(): Locator {
       return page.getByRole(...named("button", TIMER_COPY.copyTimerUrl));
     }
 

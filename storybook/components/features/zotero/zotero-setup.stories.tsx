@@ -1,6 +1,6 @@
 import type { ComponentType, JSX } from "react";
 import preview from "#.storybook/preview.tsx";
-import { COLLECTIONS } from "#storybook/shared/zotero.ts";
+import { LIBRARY_COLLECTIONS } from "#storybook/shared/zotero.ts";
 import { StepDialog } from "@/components/base/dialog-steps.tsx";
 import { ZoteroSetupPanel } from "@/components/features/zotero/zotero-setup.tsx";
 import { GRIMOIRE_OVERVIEW_COPY } from "@/copy/features/grimoires/grimoire-overview.ts";
@@ -56,7 +56,7 @@ export const EarlierKeyKept = meta.story({
     setup: {
       kind: "connected",
       connection: { username: "maren.ashford" },
-      collections: COLLECTIONS,
+      collections: LIBRARY_COLLECTIONS,
     },
   },
 });
@@ -68,7 +68,7 @@ export const ConnectedWithCollections = meta.story({
     setup: {
       kind: "connected",
       connection: { username: "maren.ashford" },
-      collections: COLLECTIONS,
+      collections: LIBRARY_COLLECTIONS,
     },
   },
 });

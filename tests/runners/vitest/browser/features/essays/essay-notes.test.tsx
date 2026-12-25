@@ -2,9 +2,9 @@
 // change says, and Undo.
 
 import { describe, expect, test, vi } from "vitest";
-import { page, userEvent } from "vitest/browser";
-import { render } from "vitest-browser-react";
+import { type Locator, page, userEvent } from "vitest/browser";
 import { holdAction } from "#tests/runners/vitest/browser/shared/hold-action-test-kit.ts";
+import { renderInSite } from "#tests/runners/vitest/browser/shared/render-in-site-test-kit.tsx";
 import { named } from "#tests/shared/stable/named.ts";
 import { saveEssayNoteAction } from "@/actions/features/essays/essay-actions.ts";
 import { EssayNotes } from "@/components/features/essays/essay-notes.tsx";
@@ -13,7 +13,7 @@ import type { RemovedNote } from "@/domain/features/essays/essay-note.ts";
 import { PASSAGE_ID } from "@/domain/features/passages/passage.ts";
 import { GRIMOIRE_ID } from "@/domain/shared/ids.ts";
 
-const COPY: typeof ESSAY_COPY.notes = ESSAY_COPY.notes;
+const COPY = ESSAY_COPY.notes;
 const ADDRESS = {
   grimoireId: GRIMOIRE_ID.parse("22222222-2222-4222-8222-222222222501"),
   essayId: PASSAGE_ID.parse("22222222-2222-4222-8222-222222222502"),
@@ -40,10 +40,7 @@ function notesView(texts: readonly string[]): React.JSX.Element {
   );
 }
 
-function noteButton(
-  text: string,
-  name: (excerpt: string) => string,
-): ReturnType<typeof page.getByRole> {
+function noteButton(text: string, name: (excerpt: string) => string): Locator {
   return page
     .getByRole("listitem")
     .filter({ hasText: text })
@@ -74,7 +71,7 @@ describe("an essay's notes", () => {
     "removing a note by keyboard moves the focus to $where",
     async ({ of, removed, target }) => {
       const save = holdAction(vi.mocked(saveEssayNoteAction));
-      const view = await render(notesView(of));
+      const view = await renderInSite(notesView(of));
       const button = noteButton(removed, COPY.removeNote);
       button.element().focus();
       await userEvent.keyboard("{Enter}");
@@ -91,7 +88,7 @@ describe("an essay's notes", () => {
 
   test("a refused removal says why and keeps the focus on its note", async () => {
     const save = holdAction(vi.mocked(saveEssayNoteAction));
-    await render(notesView(["First", "Second"]));
+    await renderInSite(notesView(["First", "Second"]));
     noteButton("Second", COPY.removeNote).element().focus();
     await userEvent.keyboard("{Enter}");
     await save.called;
@@ -108,7 +105,7 @@ describe("an essay's notes", () => {
 
   test("a removed note can be put back with Undo", async () => {
     const save = holdAction(vi.mocked(saveEssayNoteAction));
-    const view = await render(notesView(["First", "Second"]));
+    const view = await renderInSite(notesView(["First", "Second"]));
     await noteButton("Second", COPY.removeNote).click();
     await save.called;
     await view.rerender(notesView(["First"]));
@@ -135,7 +132,7 @@ describe("an essay's notes", () => {
     vi.mocked(saveEssayNoteAction)
       .mockResolvedValueOnce({ kind: "saved", undo: UNDO })
       .mockRejectedValueOnce(new TypeError("Failed to fetch"));
-    await render(notesView(["First"]));
+    await renderInSite(notesView(["First"]));
     await noteButton("First", COPY.removeNote).click();
     await page.getByRole(...named("button", ESSAY_COPY.undo)).click();
 
@@ -146,7 +143,7 @@ describe("an essay's notes", () => {
 
   test("adding and editing a note say that it saved", async () => {
     vi.mocked(saveEssayNoteAction).mockResolvedValue({ kind: "saved" });
-    await render(notesView(["First"]));
+    await renderInSite(notesView(["First"]));
     const field = page.getByRole(...named("textbox", COPY.field));
     const save = page.getByRole(...named("button", COPY.save));
     await page.getByRole(...named("button", COPY.add)).click();
@@ -164,7 +161,7 @@ describe("an essay's notes", () => {
   });
 
   test("canceling an edit returns the focus to the note's Edit", async () => {
-    await render(notesView(["First", "Second"]));
+    await renderInSite(notesView(["First", "Second"]));
     await noteButton("Second", COPY.editNote).click();
     await page.getByRole(...named("button", COPY.cancel)).click();
 
@@ -173,7 +170,7 @@ describe("an essay's notes", () => {
 
   test("a refused edit keeps the focus on Save", async () => {
     const refused = holdAction(vi.mocked(saveEssayNoteAction));
-    await render(notesView(["First"]));
+    await renderInSite(notesView(["First"]));
     await noteButton("First", COPY.editNote).click();
     await page.getByRole(...named("textbox", COPY.field)).fill("Mine");
     const save = page.getByRole(...named("button", COPY.save));
@@ -187,7 +184,7 @@ describe("an essay's notes", () => {
 
   test("a note's text can be reached, but not changed, while the note saves", async () => {
     const refused = holdAction(vi.mocked(saveEssayNoteAction));
-    await render(notesView(["First"]));
+    await renderInSite(notesView(["First"]));
     await noteButton("First", COPY.editNote).click();
     const field = page.getByRole(...named("textbox", COPY.field));
     await field.fill("Mine");
@@ -203,7 +200,7 @@ describe("an essay's notes", () => {
   });
 
   test("a note that someone else changed keeps the user's text, shows the newer text and saves anyway", async () => {
-    await render(notesView(["First"]));
+    await renderInSite(notesView(["First"]));
     await noteButton("First", COPY.editNote).click();
     const field = page.getByRole(...named("textbox", COPY.field));
     await field.fill("Mine");

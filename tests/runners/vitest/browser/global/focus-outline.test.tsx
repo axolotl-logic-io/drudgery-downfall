@@ -3,8 +3,8 @@
 
 import type { JSX } from "react";
 import { describe, expect, test } from "vitest";
+import { userEvent } from "vitest/browser";
 import { render } from "vitest-browser-react";
-import { tabForward } from "#tests/runners/vitest/browser/shared/stable/browser.ts";
 import { requireTestCondition } from "#tests/shared/condition-test-kit.ts";
 import { AddBoxField } from "@/components/base/add-box.tsx";
 import { ChoiceField } from "@/components/base/choice-input.tsx";
@@ -105,7 +105,7 @@ describe("the focus outline", () => {
     "$name shows the theme's outline once",
     async ({ control, outlined }) => {
       await render(control);
-      await tabForward();
+      await userEvent.tab();
       const parts = focusedParts();
 
       await expect.poll(() => outlineOf(parts[outlined])).toBe(themeOutline());

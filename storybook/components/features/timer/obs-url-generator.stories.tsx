@@ -1,9 +1,6 @@
 import preview from "#.storybook/preview.tsx";
-import { TRAIL_SCHEDULE } from "#storybook/shared/timer.ts";
+import { TIMER_ACCOUNT, WORKING } from "#storybook/shared/timer.ts";
 import { ObsUrlGenerator } from "@/components/features/timer/obs-url-generator.tsx";
-import { USER_ID } from "@/domain/shared/ids.ts";
-
-const ACCOUNT_ID = USER_ID.parse("00000000-0000-4000-8000-000000000821");
 
 const meta = preview.meta({
   component: ObsUrlGenerator,
@@ -11,13 +8,13 @@ const meta = preview.meta({
     layout: "centered",
   },
   args: {
-    account: ACCOUNT_ID,
+    account: TIMER_ACCOUNT,
   },
 });
 
 export const WithActiveTimer = meta.story({
   args: {
-    schedule: TRAIL_SCHEDULE,
+    schedule: WORKING,
   },
 });
 

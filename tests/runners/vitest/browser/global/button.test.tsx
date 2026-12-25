@@ -1,11 +1,10 @@
 import type { SubmitEvent } from "react";
-import { afterEach, describe, expect, test, vi } from "vitest";
+import { describe, expect, test, vi } from "vitest";
 import { page, userEvent } from "vitest/browser";
 import { render } from "vitest-browser-react";
 import {
   nextRenderingUpdate,
   reduceMotion,
-  tabForward,
 } from "#tests/runners/vitest/browser/shared/stable/browser.ts";
 import { named } from "#tests/shared/stable/named.ts";
 import { Button } from "@/components/base/button.tsx";
@@ -17,7 +16,7 @@ describe("a busy button", () => {
   test("a busy button keeps its focus, and a second press can't repeat its work", async () => {
     const press = vi.fn<() => void>();
     const screen = await render(<Button onClick={press}>{NAME}</Button>);
-    await tabForward();
+    await userEvent.tab();
     await screen.rerender(
       <Button busy={true} onClick={press}>
         {NAME}
@@ -77,10 +76,6 @@ describe("a busy button", () => {
 });
 
 describe("a button that can't be used", () => {
-  afterEach(async () => {
-    await reduceMotion("no-preference");
-  });
-
   test.for([
     {
       name: "a disabled Back button",

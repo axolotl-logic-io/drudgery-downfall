@@ -47,13 +47,7 @@ async function close(): Promise<void> {
   await gone(dialog());
 }
 
-const sitePanel: {
-  readonly close: typeof close;
-  readonly closeButton: typeof closeButton;
-  readonly dialog: typeof dialog;
-  readonly open: typeof open;
-  readonly trigger: typeof trigger;
-} = {
+const sitePanel = {
   close,
   closeButton,
   dialog,

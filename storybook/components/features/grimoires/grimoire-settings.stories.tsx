@@ -1,9 +1,7 @@
 import Link from "next/link";
 import preview from "#.storybook/preview.tsx";
+import { THESIS_ID } from "#storybook/shared/passages.ts";
 import { GrimoireSettings } from "@/components/features/grimoires/grimoire-settings.tsx";
-import { GRIMOIRE_ID } from "@/domain/shared/ids.ts";
-
-const THESIS_ID = GRIMOIRE_ID.parse("00000000-0000-4000-8000-000000000571");
 
 const meta = preview.meta({
   component: GrimoireSettings,

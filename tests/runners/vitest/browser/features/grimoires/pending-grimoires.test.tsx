@@ -1,7 +1,7 @@
 import type { JSX } from "react";
 import { describe, expect, test, vi } from "vitest";
 import { page, userEvent } from "vitest/browser";
-import { render } from "vitest-browser-react";
+import { renderInSite } from "#tests/runners/vitest/browser/shared/render-in-site-test-kit.tsx";
 import { sampleGrimoireId } from "#tests/runners/vitest/shared/id-test-kit.ts";
 import { named } from "#tests/shared/stable/named.ts";
 import { PendingGrimoires } from "@/components/features/grimoires/pending-grimoires.tsx";
@@ -11,11 +11,6 @@ import type {
   PendingGrimoire,
 } from "@/domain/features/grimoires/membership.ts";
 import type { ActionResult } from "@/domain/shared/action-result.ts";
-
-vi.mock(import("next/navigation"), async (importOriginal) => ({
-  ...(await importOriginal()),
-  ...(await import("#tests/runners/vitest/shared/router-test-kit.ts")),
-}));
 
 const INVITED_BY_MORGAN = /Morgan invited you/u;
 
@@ -42,7 +37,7 @@ describe("invitations on Grimoires", () => {
     const answer = vi.fn<AnswerInvitation>(
       async (): Promise<ActionResult> => ({ kind: "saved" }),
     );
-    const { rerender } = await render(
+    const { rerender } = await renderInSite(
       invitations([GRIMOIRE_A, GRIMOIRE_B], answer),
     );
 
@@ -107,7 +102,7 @@ describe("invitations on Grimoires", () => {
         kind: "problem",
         text: PENDING_COPY.failed,
       });
-    const { rerender } = await render(
+    const { rerender } = await renderInSite(
       invitations([GRIMOIRE_A, GRIMOIRE_B], answer),
     );
     const accept = page.getByRole(

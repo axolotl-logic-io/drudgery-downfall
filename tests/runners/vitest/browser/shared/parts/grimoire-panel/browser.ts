@@ -8,7 +8,7 @@ import { named } from "#tests/shared/stable/named.ts";
 import { GRIMOIRE_OVERVIEW_COPY } from "@/copy/features/grimoires/grimoire-overview.ts";
 import type { GRIMOIRE_PANEL_COPY } from "@/copy/features/grimoires/grimoire-panel.ts";
 
-const { panel }: typeof GRIMOIRE_OVERVIEW_COPY = GRIMOIRE_OVERVIEW_COPY;
+const { panel } = GRIMOIRE_OVERVIEW_COPY;
 
 function trigger(
   name: string = panel.expand,
@@ -53,14 +53,14 @@ async function open(): Promise<void> {
   await settled();
 }
 
-const grimoirePanel: {
-  readonly closeButton: typeof closeButton;
-  readonly dialog: typeof dialog;
-  readonly frame: typeof frame;
-  readonly open: typeof open;
-  readonly sidebar: typeof sidebar;
-  readonly tab: typeof tab;
-  readonly trigger: typeof trigger;
-} = { closeButton, dialog, frame, open, sidebar, tab, trigger };
+const grimoirePanel = {
+  closeButton,
+  dialog,
+  frame,
+  open,
+  sidebar,
+  tab,
+  trigger,
+};
 
 export { grimoirePanel };

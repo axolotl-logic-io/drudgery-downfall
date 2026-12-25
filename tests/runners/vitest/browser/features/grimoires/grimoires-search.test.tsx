@@ -1,5 +1,5 @@
-import { expect, test, vi } from "vitest";
-import { page } from "vitest/browser";
+import { expect, test } from "vitest";
+import { type Locator, page } from "vitest/browser";
 import { render } from "vitest-browser-react";
 import {
   sampleGrimoireId,
@@ -12,11 +12,6 @@ import { Grimoires } from "@/components/features/grimoires/grimoires.tsx";
 import { GRIMOIRES_PAGE_COPY } from "@/copy/features/grimoires/grimoires-page.ts";
 import type { PassageMatch } from "@/domain/features/grimoires/grimoire-search.ts";
 import type { ListPassageKind } from "@/domain/features/passages/passage.ts";
-
-vi.mock(import("next/navigation"), async (importOriginal) => ({
-  ...(await importOriginal()),
-  ...(await import("#tests/runners/vitest/shared/router-test-kit.ts")),
-}));
 
 const BROWSING = {
   browsing: { entries: [], pins: [], folios: [] },
@@ -56,7 +51,7 @@ function matchOf(
   };
 }
 
-function field(): ReturnType<typeof page.getByRole> {
+function field(): Locator {
   return page.getByRole(...named("searchbox", GRIMOIRES_PAGE_COPY.search));
 }
 

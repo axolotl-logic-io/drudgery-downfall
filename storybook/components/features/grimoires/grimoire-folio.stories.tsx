@@ -1,5 +1,5 @@
 import preview from "#.storybook/preview.tsx";
-import { PASSAGES, PINS } from "#storybook/shared/grimoires.ts";
+import { PASSAGE_PINS, PASSAGES } from "#storybook/shared/grimoires.ts";
 import { THESIS_ID } from "#storybook/shared/passages.ts";
 import { GrimoireOverview } from "@/components/features/grimoires/grimoire-folio.tsx";
 
@@ -14,7 +14,7 @@ export const Populated = meta.story({
   args: {
     grimoireId: THESIS_ID,
     passages: PASSAGES,
-    pins: PINS,
+    pins: PASSAGE_PINS,
     tallies: undefined,
     newPassageZotero: undefined,
   },

@@ -1,16 +1,13 @@
 // Each passage's size in the grimoire Overview's All passages table.
 
 import { describe, expect, test } from "vitest";
+import { samplePassage, sampleTask } from "#tests/shared/passage-test-kit.ts";
 import {
   type PassageSummary,
   passageSize,
 } from "@/components/features/passages/passage-summary.ts";
-import {
-  PASSAGE_ID,
-  type Passage,
-  type PassageId,
-} from "@/domain/features/passages/passage.ts";
-import { TASK_ID, type Task } from "@/domain/features/passages/task.ts";
+import { PASSAGE_ID } from "@/domain/features/passages/passage.ts";
+import { TASK_ID } from "@/domain/features/passages/task.ts";
 import { GRIMOIRE_ID } from "@/domain/shared/ids.ts";
 import { grimoirePath } from "@/util/features/grimoires/grimoire-path.ts";
 
@@ -19,48 +16,36 @@ const TASKS = PASSAGE_ID.parse("1a2b3c4d-5e6f-4a7b-8c9d-0e1f2a3b4c5d");
 const IDEAS = PASSAGE_ID.parse("2b3c4d5e-6f7a-4b8c-9d0e-1f2a3b4c5d6e");
 const QUOTES = PASSAGE_ID.parse("3c4d5e6f-7a8b-4c9d-8e1f-2a3b4c5d6e7f");
 
-function passage(id: PassageId, name: string, type: Passage["type"]): Passage {
-  return { id, name, type };
-}
-
-function task(id: string, text: string, isCheckedOff = false): Task {
-  return {
-    id: TASK_ID.parse(id),
-    text,
-    taskNumber: null,
-    checkedOff: isCheckedOff,
-    recurring: false,
-    cadence: "daily",
-    createdAt: new Date("2026-11-20T09:00:00Z"),
-  };
-}
-
-const OPEN_QUOTE = task(
-  "5e6f7a8b-9c0d-4e1f-8a3b-4c5d6e7f8091",
-  "“Third places are the heart of a community.”",
-);
-const DONE_TASK = task(
-  "6f7a8b9c-0d1e-4f2a-9b4c-5d6e7f8091a2",
-  "Find the Oldenburg quote",
-  true,
-);
-const OTHER_QUOTE = task(
-  "7a8b9c0d-1e2f-4a3b-8c5d-6e7f8091a2b3",
-  "“Bowling alone.”",
-);
+const OPEN_QUOTE = sampleTask({
+  id: TASK_ID.parse("5e6f7a8b-9c0d-4e1f-8a3b-4c5d6e7f8091"),
+  text: "“Third places are the heart of a community.”",
+});
+const DONE_TASK = sampleTask({
+  id: TASK_ID.parse("6f7a8b9c-0d1e-4f2a-9b4c-5d6e7f8091a2"),
+  text: "Find the Oldenburg quote",
+  checkedOff: true,
+});
+const OTHER_QUOTE = sampleTask({
+  id: TASK_ID.parse("7a8b9c0d-1e2f-4a3b-8c5d-6e7f8091a2b3"),
+  text: "“Bowling alone.”",
+});
 
 const QUOTES_FOLIO: PassageSummary = {
-  passage: passage(QUOTES, "Quotes", "task"),
+  passage: samplePassage({ id: QUOTES, name: "Quotes" }),
   content: { kind: "list", contents: [OPEN_QUOTE, OTHER_QUOTE] },
   href: grimoirePath(GRIMOIRE, QUOTES),
 };
 const TASKS_FOLIO: PassageSummary = {
-  passage: passage(TASKS, "Tasks", "task"),
+  passage: samplePassage({ id: TASKS, name: "Tasks" }),
   content: { kind: "list", contents: [DONE_TASK] },
   href: grimoirePath(GRIMOIRE, TASKS),
 };
 const ESSAY_FOLIO: PassageSummary = {
-  passage: passage(IDEAS, "Last Bottle of Beer on the Wall", "essay"),
+  passage: samplePassage({
+    id: IDEAS,
+    name: "Last Bottle of Beer on the Wall",
+    type: "essay",
+  }),
   href: grimoirePath(GRIMOIRE, IDEAS),
   content: {
     kind: "essay",

@@ -1,11 +1,11 @@
 // For the timer's browser tests: a running timer or the
 // Timer panel's controls rendered with a clock the test sets, and the tab
-// brought back into view, which makes the timer read the clock again. The test
-// file mocks next/navigation with timer-router-test-kit.ts.
+// brought back into view, which makes the timer read the clock again.
 
 import { vi } from "vitest";
-import { page } from "vitest/browser";
+import { type Locator, page } from "vitest/browser";
 import { render } from "vitest-browser-react";
+import { renderInSite } from "#tests/runners/vitest/browser/shared/render-in-site-test-kit.tsx";
 import { boxOfNow } from "#tests/runners/vitest/browser/shared/stable/browser.ts";
 import { sampleUserId } from "#tests/runners/vitest/shared/id-test-kit.ts";
 import { named } from "#tests/shared/stable/named.ts";
@@ -27,7 +27,7 @@ import type { UserId } from "@/domain/shared/ids.ts";
 import { TimerContext } from "@/hooks/features/timer/use-account-timer.ts";
 
 // 15 November 2026, 09:00 UTC: when the tests' timers start.
-const T: number = Date.parse("2026-11-15T09:00:00Z");
+const T = Date.parse("2026-11-15T09:00:00Z");
 
 interface TestClock {
   readonly returnToTabAt: (nowMs: number) => void;
@@ -59,7 +59,7 @@ async function renderPanelTimer(): Promise<
   const startTimer = vi.fn(
     (_durations: TimerDurations): Promise<void> => Promise.resolve(),
   );
-  await render(
+  await renderInSite(
     <TimerContext
       value={{
         account: PANEL_ACCOUNT,
@@ -101,12 +101,12 @@ function minutesAfter(schedule: TimerSchedule, minutes: number): number {
 }
 
 // The running timer's phase name, as shown.
-function phaseHeading(name: string): ReturnType<typeof page.getByRole> {
+function phaseHeading(name: string): Locator {
   return page.getByRole(...named("heading", name, { level: 2 }));
 }
 
 // The running timer's countdown, as shown.
-function countdown(): ReturnType<typeof page.getByRole> {
+function countdown(): Locator {
   return page.getByRole(...named("timer", TIMER_COPY.remainingLabel));
 }
 

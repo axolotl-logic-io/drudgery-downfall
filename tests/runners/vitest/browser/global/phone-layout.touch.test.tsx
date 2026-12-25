@@ -5,11 +5,10 @@
 
 import type { JSX } from "react";
 import { beforeAll, beforeEach, describe, expect, test, vi } from "vitest";
-import { page } from "vitest/browser";
+import { type Locator, page } from "vitest/browser";
 import { render } from "vitest-browser-react";
 import type { PhonePage } from "#tests/runners/vitest/browser/shared/phone-page-parts-test-kit.tsx";
 import { inSiteFrame } from "#tests/runners/vitest/browser/shared/site-frame-test-kit.tsx";
-import { siteHeaderAt } from "#tests/runners/vitest/browser/shared/site-header-test-kit.tsx";
 import {
   boxOfNow,
   MINIMUM_TARGET_PX,
@@ -27,6 +26,7 @@ import {
   smallTargets,
 } from "#tests/runners/vitest/browser/shared/touch-targets-test-kit.ts";
 import { NARROWEST_VIEWPORT } from "#tests/shared/sideways-scroll-test-kit.ts";
+import { HeaderAt } from "@/components/features/site/header-at.tsx";
 import { TIMER_COPY } from "@/copy/features/timer/timer.ts";
 import { PHONE_PAGES } from "./phone-pages-test-kit.tsx";
 
@@ -36,44 +36,14 @@ vi.mock(
     import("#tests/runners/vitest/browser/shared/experience-reads-test-kit.ts"),
 );
 
-vi.mock(
-  import("@/server/features/accounts/current-user.ts"),
-  () => import("#tests/runners/vitest/shared/current-user-test-kit.ts"),
-);
-
 // The read the pages use, whose answer each PHONE_PAGES entry sets.
 vi.mock(import("@/server/features/accounts/sign-in-link-reads.ts"), () => ({
   readSignInLink: vi.fn(),
 }));
 
-// A sign-in link's page waits for the request; Grimoires and a grimoire's page
-// use the App Router's router.
+// A sign-in link's page waits for the request.
 vi.mock(import("next/server"), () => ({
   connection: (): Promise<void> => Promise.resolve(),
-}));
-vi.mock(
-  import("next/navigation"),
-  () => import("#tests/runners/vitest/shared/router-test-kit.ts"),
-);
-
-// The pages' forms post to Server Actions, which these tests never run.
-vi.mock(
-  import("@/actions/features/accounts/request-sign-in-link-action.ts"),
-  () => ({
-    requestSignInLinkAction: vi.fn(),
-  }),
-);
-vi.mock(
-  import("@/actions/features/accounts/continue-sign-in-action.ts"),
-  () => ({
-    continueSignInAction: vi.fn(),
-  }),
-);
-vi.mock(import("@/actions/features/accounts/settings-actions.ts"), () => ({
-  setNameAction: vi.fn(),
-  setTimeZoneAction: vi.fn(),
-  signOutAction: vi.fn(),
-  signOutEverywhereAction: vi.fn(),
 }));
 
 // A touch screen's pointer, which the browser-touch project's pages have.
@@ -94,7 +64,7 @@ const WRAPPING_TAB_PASSAGES: ReadonlySet<string> = new Set([
   TIMER_COPY.heading,
 ]);
 
-function tabRows(): ReturnType<typeof page.getByRole>[] {
+function tabRows(): Locator[] {
   return page
     .getByRole("tablist")
     .all()
@@ -151,7 +121,10 @@ async function measureOnPhone(
   const content = await phonePage.render();
   let header: JSX.Element | undefined;
   if (phonePage.path !== undefined) {
-    header = await siteHeaderAt(phonePage.path, phonePage.section);
+    header = await HeaderAt({
+      path: phonePage.path,
+      query: { section: phonePage.section },
+    });
   }
   await render(await inSiteFrame(content, header));
   await page.getByRole("heading", { level: 1 }).findElement();

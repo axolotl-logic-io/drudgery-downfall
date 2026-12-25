@@ -1,12 +1,11 @@
 import type { JSX } from "react";
-import { beforeEach, describe, expect, test, vi } from "vitest";
+import { beforeEach, describe, expect, test } from "vitest";
 import { page, userEvent } from "vitest/browser";
-import { render } from "vitest-browser-react";
+import { renderInSite } from "#tests/runners/vitest/browser/shared/render-in-site-test-kit.tsx";
 import {
   boxOf,
   settled,
   setViewport,
-  tabForward,
 } from "#tests/runners/vitest/browser/shared/stable/browser.ts";
 import { usePathname } from "#tests/runners/vitest/shared/router-test-kit.ts";
 import { NARROWEST_VIEWPORT } from "#tests/shared/sideways-scroll-test-kit.ts";
@@ -14,11 +13,6 @@ import { named } from "#tests/shared/stable/named.ts";
 import { SITE_COPY } from "@/copy/shared/site.ts";
 import type { useNotification } from "@/hooks/shared/use-notification.ts";
 import { NotificationExample, Requester } from "./notification-test-kit.tsx";
-
-vi.mock(
-  import("next/navigation"),
-  () => import("#tests/runners/vitest/shared/router-test-kit.ts"),
-);
 
 const SAVE = "Save task";
 const SAVED = "Task added.";
@@ -43,11 +37,11 @@ describe("bottom notification", () => {
   });
 
   test("keeps the page in place and offers Undo and dismissal", async () => {
-    await render(EXAMPLE);
+    await renderInSite(EXAMPLE);
     const following = page.getByText(FOLLOWING);
     const { top, left, width, height } = await boxOf(following);
     const save = page.getByRole(...named("button", SAVE));
-    await tabForward();
+    await userEvent.tab();
 
     await expect.element(save).toHaveFocus();
 
@@ -71,7 +65,7 @@ describe("bottom notification", () => {
 
     await expect.element(status).toHaveTextContent(UNDONE);
 
-    await tabForward();
+    await userEvent.tab();
 
     await expect
       .element(page.getByRole(...named("button", SITE_COPY.closeNotification)))
@@ -87,7 +81,7 @@ describe("bottom notification", () => {
     const requested =
       Promise.withResolvers<ReturnType<typeof useNotification>>();
     const requester = <Requester label={SAVE} onRequest={requested.resolve} />;
-    const { rerender } = await render(requester);
+    const { rerender } = await renderInSite(requester);
     await page.getByRole(...named("button", SAVE)).click();
     const answer = await requested.promise;
     usePathname.mockReturnValue("/elsewhere");

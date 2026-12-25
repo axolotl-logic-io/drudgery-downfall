@@ -1,8 +1,8 @@
 import type { JSX } from "react";
 import { describe, expect, test, vi } from "vitest";
 import { page, userEvent } from "vitest/browser";
-import { render } from "vitest-browser-react";
 import { holdAction } from "#tests/runners/vitest/browser/shared/hold-action-test-kit.ts";
+import { renderInSite } from "#tests/runners/vitest/browser/shared/render-in-site-test-kit.tsx";
 import { retype } from "#tests/runners/vitest/browser/shared/stable/browser.ts";
 import {
   sampleGrimoireId,
@@ -17,11 +17,6 @@ import { PASSAGE_WORD_MAX } from "@/constants/features/passages/passages.ts";
 import { ESSAY_COPY } from "@/copy/features/essays/essay.ts";
 import { REORDER_COPY } from "@/copy/shared/reorder.ts";
 import type { OutlineNode } from "@/domain/features/essays/outline.ts";
-
-vi.mock(
-  import("next/navigation"),
-  () => import("#tests/runners/vitest/shared/router-test-kit.ts"),
-);
 
 const GRIMOIRE = sampleGrimoireId();
 const VIEWER = sampleUserId();
@@ -76,7 +71,7 @@ function shown(nodes = NODES): JSX.Element {
 describe("essay outline", () => {
   test("a folded section stays folded when the essay reopens, and a refused move puts the paragraph back", async () => {
     const move = holdAction(vi.mocked(changeOutlineAction));
-    const view = await render(shown());
+    const view = await renderInSite(shown());
     const intro = page.getByRole(...named("button", INTRO.name));
     const outline = page.getByRole(...named("list", ESSAY_COPY.outline));
     await intro.click();
@@ -84,7 +79,7 @@ describe("essay outline", () => {
     await expect.element(outline).not.toHaveTextContent(FIRST.content);
 
     await view.unmount();
-    const reopened = await render(shown());
+    const reopened = await renderInSite(shown());
 
     await expect.element(intro).toHaveAttribute("aria-expanded", "false");
 
@@ -167,7 +162,7 @@ describe("essay outline", () => {
 
   test("a section folded while a move saves stays folded", async () => {
     const move = holdAction(vi.mocked(changeOutlineAction));
-    await render(shown());
+    await renderInSite(shown());
     const floods = page.getByRole(...named("button", FLOODS.name));
     page
       .getByRole(...named("button", REORDER_COPY.reorder(SECOND.content)))
@@ -192,7 +187,7 @@ describe("essay outline", () => {
     "the move dialog moves a paragraph to $choice",
     async ({ choice, parentId }) => {
       const move = holdAction(vi.mocked(changeOutlineAction));
-      await render(shown());
+      await renderInSite(shown());
       await page
         .getByRole(...named("button", ESSAY_COPY.actions(FIRST.content)))
         .click();
@@ -215,7 +210,7 @@ describe("essay outline", () => {
 
   test("a refused section name shows on its field, and Cancel closes the dialog", async () => {
     const change = vi.mocked(changeOutlineAction);
-    await render(shown());
+    await renderInSite(shown());
     await page.getByRole(...named("button", ESSAY_COPY.section)).click();
     const dialog = page.getByRole(...named("dialog", ESSAY_COPY.addSection));
     const name = dialog.getByRole(...named("textbox", ESSAY_COPY.sectionName));
@@ -250,7 +245,7 @@ describe("essay outline", () => {
 
   test("a section that was added says so", async () => {
     const add = holdAction(vi.mocked(changeOutlineAction));
-    await render(shown());
+    await renderInSite(shown());
     await page.getByRole(...named("button", ESSAY_COPY.section)).click();
     const dialog = page.getByRole(...named("dialog", ESSAY_COPY.addSection));
     await dialog

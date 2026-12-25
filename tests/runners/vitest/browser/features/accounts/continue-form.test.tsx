@@ -8,6 +8,7 @@ import { holdAction } from "#tests/runners/vitest/browser/shared/hold-action-tes
 import { retype } from "#tests/runners/vitest/browser/shared/stable/browser.ts";
 import { chooseOption } from "#tests/runners/vitest/browser/shared/stable/combobox.browser.ts";
 import { named } from "#tests/shared/stable/named.ts";
+import { continueSignInAction } from "@/actions/features/accounts/continue-sign-in-action.ts";
 import { ContinueForm } from "@/components/features/accounts/continue-form.tsx";
 import {
   localTimeZone,
@@ -20,12 +21,6 @@ import {
 import { ACCOUNT_COPY } from "@/copy/features/accounts/account.ts";
 import { LINK_PAGE_COPY } from "@/copy/features/accounts/login.ts";
 import type { FormState } from "@/domain/shared/form-state.ts";
-import { continueSignInAction } from "./account-actions-test-kit.ts";
-
-vi.mock(
-  import("@/actions/features/accounts/continue-sign-in-action.ts"),
-  () => import("./account-actions-test-kit.ts"),
-);
 
 const TIME_ZONES = timeZoneChoices();
 
@@ -41,7 +36,7 @@ function signUpForm(): JSX.Element {
 
 describe("the form that continues from a link", () => {
   test("sign-up offers the browser's time zone, and sends the one chosen", async () => {
-    const sent = holdAction(continueSignInAction);
+    const sent = holdAction(vi.mocked(continueSignInAction));
     await render(signUpForm());
     const timeZone = page.getByRole(
       ...named("combobox", ACCOUNT_COPY.timeZoneLabel),
@@ -67,7 +62,7 @@ describe("the form that continues from a link", () => {
 
   test("a name over the limit stays in the field, which says how to fix it", async () => {
     const long = "f".repeat(USER_NAME_MAX + 1);
-    continueSignInAction.mockResolvedValueOnce({
+    vi.mocked(continueSignInAction).mockResolvedValueOnce({
       kind: "invalid",
       message: ACCOUNT_COPY.nameProblems["too-long"],
     });
@@ -108,7 +103,7 @@ describe("the form that continues from a link", () => {
   ])(
     "a form sent before hydration shows $answer after it",
     async ({ reply, message }) => {
-      continueSignInAction.mockImplementationOnce(reply);
+      vi.mocked(continueSignInAction).mockImplementationOnce(reply);
       const container = document.createElement("div");
       // A fragment's scripts run, unlike innerHTML's. React's holds the form.
       container.append(

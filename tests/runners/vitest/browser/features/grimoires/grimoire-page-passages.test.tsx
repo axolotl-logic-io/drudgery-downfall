@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, test, vi } from "vitest";
-import { page, userEvent } from "vitest/browser";
+import { type Locator, page, userEvent } from "vitest/browser";
 import {
   mockGrimoireOverview,
   PHRASES,
@@ -27,15 +27,6 @@ import {
   openGrimoirePage,
   setUpGrimoirePage,
 } from "./render-grimoire-page-test-kit.tsx";
-
-vi.mock(
-  import("@/server/features/accounts/current-user.ts"),
-  () => import("#tests/runners/vitest/shared/current-user-test-kit.ts"),
-);
-vi.mock(
-  import("next/navigation"),
-  () => import("#tests/runners/vitest/shared/router-test-kit.ts"),
-);
 
 // An unpinned task passage after Tasks and Phrases, with one open task.
 const CHORES: Passage = {
@@ -81,13 +72,13 @@ describe("grimoire Overview", () => {
   beforeEach(setUpGrimoirePage);
 
   describe("pinning passages", () => {
-    function pinned(): ReturnType<typeof page.getByRole> {
+    function pinned(): Locator {
       return page.getByRole(
         ...named("region", GRIMOIRE_OVERVIEW_COPY.pinned.title),
       );
     }
 
-    function allPassages(): ReturnType<typeof page.getByRole> {
+    function allPassages(): Locator {
       return page.getByRole(
         ...named("region", GRIMOIRE_OVERVIEW_COPY.allPassages.title),
       );
@@ -169,7 +160,7 @@ describe("grimoire Overview", () => {
 
     // The dialog, named New passage on its first step and for the kind chosen
     // on its second.
-    function dialog(): ReturnType<typeof page.getByRole> {
+    function dialog(): Locator {
       return page.getByRole(...named("dialog", NEW_PASSAGE_TITLE));
     }
 
@@ -184,7 +175,7 @@ describe("grimoire Overview", () => {
     }
 
     // A kind's tile, named for the kind and then what it is for.
-    function typeChoice(type: PassageKind): ReturnType<typeof page.getByRole> {
+    function typeChoice(type: PassageKind): Locator {
       return dialog().getByRole(...named("radio", newPassageKindName(type)));
     }
 

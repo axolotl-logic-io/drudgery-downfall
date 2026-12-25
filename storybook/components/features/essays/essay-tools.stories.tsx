@@ -1,36 +1,10 @@
 import preview from "#.storybook/preview.tsx";
-import { ADDRESS } from "#storybook/shared/essays.ts";
+import { ADDRESS, DRAFT_VIEW } from "#storybook/shared/essays.ts";
 import { EssayTools } from "@/components/features/essays/essay-tools.tsx";
-import type { EssayToolsView } from "@/domain/features/essays/essay-words.ts";
 
-const TODAY = "2026-12-19";
 const WORD_GOAL = 1000;
-const GOAL_WORDS = 1000;
-const DRAFT_WORDS = 640;
-const DRAFT_PARAGRAPHS = 6;
 const GOAL_PARAGRAPHS = 10;
 const OVER_GOAL_WORDS = 1215;
-const LOSS_WORDS = -180;
-const PARAGRAPH_ONLY = 1;
-
-// Seven days of totals, oldest first. The tools show the newest day first.
-const WEEK_DAYS: EssayToolsView["days"] = [
-  { date: "2026-12-13", total: 310 },
-  { date: "2026-12-14", total: 0 },
-  { date: "2026-12-15", total: 220 },
-  { date: "2026-12-16", total: LOSS_WORDS },
-  { date: "2026-12-17", total: 95 },
-  { date: "2026-12-18", total: 150 },
-  { date: "2026-12-19", total: 80 },
-];
-
-const DRAFT_VIEW: EssayToolsView = {
-  count: DRAFT_WORDS,
-  wordGoal: null,
-  paragraphCount: DRAFT_PARAGRAPHS,
-  days: WEEK_DAYS,
-  today: TODAY,
-};
 
 // The panel beside an essay: its word count, its goal, the words written
 // each day, and a link to export the essay.
@@ -50,7 +24,6 @@ export const WithGoal = meta.story({
       ...DRAFT_VIEW,
       wordGoal: WORD_GOAL,
       paragraphCount: GOAL_PARAGRAPHS,
-      count: DRAFT_WORDS,
     },
   },
 });
@@ -60,7 +33,7 @@ export const GoalReached = meta.story({
     view: {
       ...DRAFT_VIEW,
       wordGoal: WORD_GOAL,
-      count: GOAL_WORDS,
+      count: WORD_GOAL,
       paragraphCount: GOAL_PARAGRAPHS,
     },
   },
@@ -82,8 +55,8 @@ export const SingleWord = meta.story({
     view: {
       ...DRAFT_VIEW,
       count: 1,
-      paragraphCount: PARAGRAPH_ONLY,
-      days: [{ date: TODAY, total: 1 }],
+      paragraphCount: 1,
+      days: [{ date: DRAFT_VIEW.today, total: 1 }],
     },
   },
 });

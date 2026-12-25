@@ -47,10 +47,6 @@ async function boxOf(target: Element | Locator): Promise<DOMRect> {
   return boxOfNow(target);
 }
 
-async function tabForward(): Promise<void> {
-  await userEvent.tab();
-}
-
 async function nextRenderingUpdate(): Promise<void> {
   await renderFrame();
 }
@@ -134,10 +130,6 @@ async function shown(target: Locator): Promise<void> {
   await target.findElement();
 }
 
-async function checked(target: Locator): Promise<void> {
-  await target.and(page.getByRole("radio", { checked: true })).findElement();
-}
-
 async function gone(target: Locator): Promise<void> {
   await settled();
   if (target.query() !== null) {
@@ -149,7 +141,6 @@ export type { ViewportSize };
 export {
   boxOf,
   boxOfNow,
-  checked,
   click,
   gone,
   LAPTOP_VIEWPORT,
@@ -163,5 +154,4 @@ export {
   settled,
   setViewport,
   shown,
-  tabForward,
 };

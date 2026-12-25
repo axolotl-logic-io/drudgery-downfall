@@ -1,6 +1,5 @@
 import type { JSX } from "react";
 import preview from "#.storybook/preview.tsx";
-import { setBy } from "#storybook/shared/callbacks.ts";
 import type { PlayContext } from "#storybook/shared/play-open.ts";
 import { StoryState } from "#storybook/shared/story-state.tsx";
 import { Button } from "@/components/base/button.tsx";
@@ -64,10 +63,20 @@ function feedback(
     <ExperienceFeedback>
       <ReportExperienceTotal snapshot={snapshot} />
       <div className="flex gap-2">
-        <Button onClick={setBy(checkedOff(snapshot), change)}>
+        <Button
+          onClick={(): void => {
+            change(checkedOff(snapshot));
+          }}
+        >
           {CHECK_OFF}
         </Button>
-        <Button onClick={setBy(slew(snapshot), change)}>{SLAY}</Button>
+        <Button
+          onClick={(): void => {
+            change(slew(snapshot));
+          }}
+        >
+          {SLAY}
+        </Button>
       </div>
     </ExperienceFeedback>
   );

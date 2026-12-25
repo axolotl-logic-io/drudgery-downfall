@@ -1,7 +1,7 @@
 import type { ComponentProps, JSX } from "react";
 import { describe, expect, test, vi } from "vitest";
-import { page } from "vitest/browser";
-import { render } from "vitest-browser-react";
+import { type Locator, page } from "vitest/browser";
+import { renderInSite } from "#tests/runners/vitest/browser/shared/render-in-site-test-kit.tsx";
 import { chooseOption } from "#tests/runners/vitest/browser/shared/stable/combobox.browser.ts";
 import { named } from "#tests/shared/stable/named.ts";
 import { continueSignInAction } from "@/actions/features/accounts/continue-sign-in-action.ts";
@@ -18,26 +18,10 @@ import { SignOutButtons } from "@/components/features/accounts/sign-out-buttons.
 import { TimeZoneForm } from "@/components/features/accounts/time-zone-form.tsx";
 import { ACCOUNT_COPY } from "@/copy/features/accounts/account.ts";
 import { LINK_PAGE_COPY, LOGIN_COPY } from "@/copy/features/accounts/login.ts";
-
-vi.mock(
-  import("@/actions/features/accounts/continue-sign-in-action.ts"),
-  () => import("./account-actions-test-kit.ts"),
-);
-vi.mock(
-  import("@/actions/features/accounts/settings-actions.ts"),
-  () => import("./account-actions-test-kit.ts"),
-);
+import { button, nameField } from "./account-form-test-kit.ts";
 
 const DROPPED = new TypeError("Failed to fetch");
 const TIME_ZONES = ["America/New_York", "Pacific/Auckland", "UTC"];
-
-function button(name: string): ReturnType<typeof page.getByRole> {
-  return page.getByRole(...named("button", name));
-}
-
-function nameField(): ReturnType<typeof page.getByRole> {
-  return page.getByRole(...named("textbox", ACCOUNT_COPY.nameLabel));
-}
 
 function continueForm(
   signup?: ComponentProps<typeof ContinueForm>["signup"],
@@ -51,7 +35,7 @@ function continueForm(
   );
 }
 
-function alert(message: string): ReturnType<typeof page.getByRole> {
+function alert(message: string): Locator {
   return page.getByRole("alert").filter({ hasText: message });
 }
 
@@ -60,7 +44,7 @@ describe("account forms that get no answer", () => {
     vi.mocked(setNameAction)
       .mockRejectedValueOnce(DROPPED)
       .mockResolvedValueOnce({ kind: "saved" });
-    await render(<NameForm name="Mabel" />);
+    await renderInSite(<NameForm name="Mabel" />);
     await button(ACCOUNT_COPY.rename).click();
     await nameField().fill("Waddles");
     await button(ACCOUNT_COPY.saveName).click();
@@ -79,7 +63,7 @@ describe("account forms that get no answer", () => {
 
   test("the time zone form keeps the zone", async () => {
     vi.mocked(setTimeZoneAction).mockRejectedValueOnce(DROPPED);
-    await render(<TimeZoneForm saved="UTC" choices={TIME_ZONES} />);
+    await renderInSite(<TimeZoneForm saved="UTC" choices={TIME_ZONES} />);
     const timeZone = page.getByRole(
       ...named("combobox", ACCOUNT_COPY.timeZoneLabel),
     );
@@ -91,7 +75,7 @@ describe("account forms that get no answer", () => {
   });
 
   test("the sign-in form keeps the email address", async () => {
-    await render(
+    await renderInSite(
       <LinkRequestForm action={vi.fn().mockRejectedValue(DROPPED)} />,
     );
     const email = page.getByRole(...named("textbox", LOGIN_COPY.emailLabel));
@@ -106,7 +90,7 @@ describe("account forms that get no answer", () => {
 
   test("the sign-up form keeps the name", async () => {
     vi.mocked(continueSignInAction).mockRejectedValueOnce(DROPPED);
-    await render(continueForm({ timeZones: TIME_ZONES }));
+    await renderInSite(continueForm({ timeZones: TIME_ZONES }));
     await nameField().fill("Mabel");
     await button(LINK_PAGE_COPY.continue).click();
 
@@ -116,7 +100,7 @@ describe("account forms that get no answer", () => {
 
   test("the sign-in link's Continue can be pressed again", async () => {
     vi.mocked(continueSignInAction).mockRejectedValueOnce(DROPPED);
-    await render(continueForm());
+    await renderInSite(continueForm());
     await button(LINK_PAGE_COPY.continue).click();
 
     await expect.element(alert(LINK_PAGE_COPY.continueFailed)).toBeVisible();
@@ -126,7 +110,7 @@ describe("account forms that get no answer", () => {
 
   test("the Sign out button says it failed", async () => {
     vi.mocked(signOutAction).mockRejectedValueOnce(DROPPED);
-    await render(<SignOutButtons />);
+    await renderInSite(<SignOutButtons />);
     await button(ACCOUNT_COPY.signOut).click();
 
     await expect.element(alert(ACCOUNT_COPY.signOutFailed)).toBeVisible();
@@ -134,7 +118,7 @@ describe("account forms that get no answer", () => {
 
   test("the Sign out everywhere button says it failed", async () => {
     vi.mocked(signOutEverywhereAction).mockRejectedValueOnce(DROPPED);
-    await render(<SignOutButtons />);
+    await renderInSite(<SignOutButtons />);
     await button(ACCOUNT_COPY.signOutEverywhere).click();
     await page
       .getByRole("alertdialog")

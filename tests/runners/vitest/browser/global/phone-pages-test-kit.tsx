@@ -1,9 +1,8 @@
 // Every page of the site, as the phone checks render it
-// (phone-controls.touch.test.tsx): each page's components, from fixed data, in
+// (phone-layout.touch.test.tsx): each page's components, from fixed data, in
 // the site's frame. A new page gets an entry in PHONE_PAGES, or in
-// GRIMOIRE_PHONE_PAGES for a grimoire's. The test file mocks the reads and
-// actions these pages read, and current-user.ts with current-user-test-kit.ts,
-// so each entry sets the reads' answers through vi.mocked and signs in or out.
+// GRIMOIRE_PHONE_PAGES for a grimoire's. The reads are mocked, so each entry
+// sets their answers through vi.mocked and signs in or out.
 
 import type { JSX } from "react";
 import { vi } from "vitest";

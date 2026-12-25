@@ -1,39 +1,21 @@
 import preview from "#.storybook/preview.tsx";
+import { ON_BREAK, stopClock, WORKING } from "#storybook/shared/timer.ts";
 import {
   InvalidTimer,
   TimerDisplay,
 } from "@/components/features/timer/timer-display.tsx";
-import { MS_PER_MINUTE } from "@/constants/shared/time.ts";
 import type { TimerSchedule } from "@/domain/features/timer/schedule.ts";
 
-const WORK_ELAPSED_MINUTES = 10;
-const BREAK_ELAPSED_MINUTES = 27;
-const LONG_WORK_ELAPSED_MINUTES = 12;
-
-// The schedules start relative to when the stories load, so their timers run.
-const LOADED_MS = Date.now();
-
-const WORK_SCHEDULE: TimerSchedule = {
-  workMinutes: 25,
-  breakMinutes: 5,
-  startMs: LOADED_MS - WORK_ELAPSED_MINUTES * MS_PER_MINUTE,
-};
-
-const BREAK_SCHEDULE: TimerSchedule = {
-  workMinutes: 25,
-  breakMinutes: 5,
-  startMs: LOADED_MS - BREAK_ELAPSED_MINUTES * MS_PER_MINUTE,
-};
-
-const LONG_WORK_SCHEDULE: TimerSchedule = {
+const LONG_WORK: TimerSchedule = {
   workMinutes: 90,
   breakMinutes: 15,
-  startMs: LOADED_MS - LONG_WORK_ELAPSED_MINUTES * MS_PER_MINUTE,
+  startMs: Date.parse("2026-04-12T13:58:00Z"),
 };
 
 // The timer's countdown display for a schedule.
 const meta = preview.meta({
   component: TimerDisplay,
+  beforeEach: stopClock,
   parameters: {
     layout: "centered",
   },
@@ -41,19 +23,19 @@ const meta = preview.meta({
 
 export const WorkPhase = meta.story({
   args: {
-    schedule: WORK_SCHEDULE,
+    schedule: WORKING,
   },
 });
 
 export const BreakPhase = meta.story({
   args: {
-    schedule: BREAK_SCHEDULE,
+    schedule: ON_BREAK,
   },
 });
 
 export const OverOneHour = meta.story({
   args: {
-    schedule: LONG_WORK_SCHEDULE,
+    schedule: LONG_WORK,
   },
 });
 

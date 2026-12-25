@@ -1,7 +1,7 @@
 import { defineMain } from "@storybook/nextjs-vite/node";
 import tailwindcss from "@tailwindcss/vite";
 import type { InlineConfig } from "vite";
-import { storybookServerActionsPlugin } from "./server-actions-plugin.ts";
+import { mockServerActionsPlugin } from "./server-actions-plugin.ts";
 
 export default defineMain({
   stories: ["../storybook/**/*.stories.tsx"],
@@ -17,7 +17,11 @@ export default defineMain({
       ...config,
       plugins: [
         ...(config.plugins ?? []),
-        storybookServerActionsPlugin(),
+        mockServerActionsPlugin({
+          mockImport: 'import { fn } from "storybook/test";',
+          mock: "fn",
+          caller: "story",
+        }),
         tailwindcss(),
       ],
     };

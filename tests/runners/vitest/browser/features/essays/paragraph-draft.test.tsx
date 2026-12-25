@@ -6,35 +6,21 @@ import { hydrateRoot } from "react-dom/client";
 import { renderToString } from "react-dom/server";
 import { describe, expect, test, vi } from "vitest";
 import { page, userEvent } from "vitest/browser";
-import { render } from "vitest-browser-react";
 import { holdAction } from "#tests/runners/vitest/browser/shared/hold-action-test-kit.ts";
-import {
-  sampleGrimoireId,
-  sampleNodeId,
-  samplePassageId,
-} from "#tests/runners/vitest/shared/id-test-kit.ts";
+import { renderInSite } from "#tests/runners/vitest/browser/shared/render-in-site-test-kit.tsx";
+import { sampleNodeId } from "#tests/runners/vitest/shared/id-test-kit.ts";
 import { push, replace } from "#tests/runners/vitest/shared/router-test-kit.ts";
 import { named } from "#tests/shared/stable/named.ts";
 import { saveParagraphAction } from "@/actions/features/essays/essay-actions.ts";
-import { ParagraphEditor } from "@/components/features/essays/paragraph-editor.tsx";
-import { NotificationProvider } from "@/components/features/site/notification.tsx";
 import { ESSAY_COPY as COPY } from "@/copy/features/essays/essay.ts";
-import type {
-  ParagraphTarget,
-  ParagraphView,
-} from "@/domain/features/essays/paragraph.ts";
+import type { ParagraphView } from "@/domain/features/essays/paragraph.ts";
 import { essayPath } from "@/util/features/essays/essay-path.ts";
+import {
+  ESSAY_ADDRESS,
+  ESSAY_TITLE,
+  paragraphEditor,
+} from "./paragraph-editor-test-kit.tsx";
 
-vi.mock(
-  import("next/navigation"),
-  () => import("#tests/runners/vitest/shared/router-test-kit.ts"),
-);
-
-const TITLE = "Rivers Remembered";
-const ADDRESS = {
-  grimoireId: sampleGrimoireId(),
-  essayId: samplePassageId(),
-};
 const PARAGRAPH: ParagraphView = {
   id: sampleNodeId(),
   section: null,
@@ -61,35 +47,9 @@ const CONFLICT = {
   savedAt: new Date("2026-08-01T12:00:00Z"),
 } as const;
 
-function editor(
-  target: ParagraphTarget,
-  current: ParagraphView | undefined,
-  paragraphs: readonly ParagraphView[] = [PARAGRAPH],
-): JSX.Element {
-  return (
-    <ParagraphEditor
-      address={ADDRESS}
-      title={TITLE}
-      target={target}
-      view={{
-        paragraphs,
-        current,
-        index: 0,
-        section: null,
-        sectionId: null,
-        sections: [],
-        canJoin: false,
-        collections: [],
-      }}
-    />
-  );
-}
-
 function keptEditor(mode: "visible" | "hidden"): JSX.Element {
   return (
-    <React.Activity mode={mode}>
-      {editor({ id: PARAGRAPH.id }, PARAGRAPH)}
-    </React.Activity>
+    <React.Activity mode={mode}>{paragraphEditor(PARAGRAPH)}</React.Activity>
   );
 }
 
@@ -99,7 +59,7 @@ const saveAnyway = page.getByRole(...named("button", COPY.saveAnyway));
 
 describe("opening a paragraph", () => {
   test("focuses the text, with the caret at its end", async () => {
-    await render(editor({ id: PARAGRAPH.id }, PARAGRAPH));
+    await renderInSite(paragraphEditor(PARAGRAPH));
 
     await expect.element(field).toHaveFocus();
 
@@ -111,11 +71,7 @@ describe("opening a paragraph", () => {
   });
 
   test("leaves focus alone when the page loads at its address", async () => {
-    const shown = (
-      <NotificationProvider>
-        {editor({ id: PARAGRAPH.id }, PARAGRAPH)}
-      </NotificationProvider>
-    );
+    const shown = paragraphEditor(PARAGRAPH);
     const container = document.createElement("div");
     container.innerHTML = renderToString(shown);
     document.body.append(container);
@@ -134,7 +90,7 @@ describe("opening a paragraph", () => {
 describe("paragraph draft", () => {
   test("the text takes focus after a save and after accepting newer text", async () => {
     const saving = holdAction(vi.mocked(saveParagraphAction));
-    await render(editor({ id: PARAGRAPH.id }, PARAGRAPH));
+    await renderInSite(paragraphEditor(PARAGRAPH));
     await field.fill("The roads flooded.");
     await save.click();
     await saving.called;
@@ -166,8 +122,12 @@ describe("paragraph draft", () => {
 
   test("a new paragraph saved twice is added once", async () => {
     const add = holdAction(vi.mocked(saveParagraphAction));
-    await render(
-      editor({ place: { kind: "after", id: PARAGRAPH.id } }, undefined),
+    await renderInSite(
+      paragraphEditor(
+        PARAGRAPH,
+        { current: undefined },
+        { target: { place: { kind: "after", id: PARAGRAPH.id } } },
+      ),
     );
     await field.fill("The towns rebuilt.");
     await save.click();
@@ -207,12 +167,14 @@ describe("paragraph draft", () => {
   });
 
   test("discarded changes stay discarded when the user returns", async () => {
-    const { rerender } = await render(keptEditor("visible"));
+    const { rerender } = await renderInSite(keptEditor("visible"));
     await field.fill("The roads flooded.");
-    await page.getByRole(...named("link", COPY.backToEssay(TITLE))).click();
+    await page
+      .getByRole(...named("link", COPY.backToEssay(ESSAY_TITLE)))
+      .click();
     await page.getByRole(...named("button", COPY.discard)).click();
 
-    expect(push).toHaveBeenCalledWith(essayPath(ADDRESS));
+    expect(push).toHaveBeenCalledWith(essayPath(ESSAY_ADDRESS));
 
     await rerender(keptEditor("hidden"));
 
@@ -225,7 +187,7 @@ describe("paragraph draft", () => {
 
   test("a conflict that the user discarded is gone when they return", async () => {
     const refused = holdAction(vi.mocked(saveParagraphAction));
-    const { rerender } = await render(keptEditor("visible"));
+    const { rerender } = await renderInSite(keptEditor("visible"));
     await field.fill("The roads flooded.");
     await save.click();
     await refused.called;
@@ -233,7 +195,9 @@ describe("paragraph draft", () => {
 
     await expect.element(saveAnyway).toBeVisible();
 
-    await page.getByRole(...named("link", COPY.backToEssay(TITLE))).click();
+    await page
+      .getByRole(...named("link", COPY.backToEssay(ESSAY_TITLE)))
+      .click();
     await page.getByRole(...named("button", COPY.discard)).click();
     await rerender(keptEditor("hidden"));
     await rerender(keptEditor("visible"));
@@ -244,14 +208,14 @@ describe("paragraph draft", () => {
 
   test("a removed paragraph's conflict closes, and its draft stays, after the user accepts the removal", async () => {
     const refused = holdAction(vi.mocked(saveParagraphAction));
-    await render(keptEditor("visible"));
+    await renderInSite(keptEditor("visible"));
     await field.fill("The roads flooded.");
     await save.click();
     await refused.called;
     refused.answer({ ...CONFLICT, latest: undefined });
     await page.getByRole(...named("button", COPY.acceptNewerText)).click();
 
-    expect(replace).toHaveBeenCalledWith(essayPath(ADDRESS));
+    expect(replace).toHaveBeenCalledWith(essayPath(ESSAY_ADDRESS));
     await expect.element(saveAnyway).not.toBeInTheDocument();
     await expect.element(field).toHaveTextContent("The roads flooded.");
   });
@@ -259,8 +223,8 @@ describe("paragraph draft", () => {
   test("the text is read-only while the next paragraph loads", async () => {
     const paragraphs = [PARAGRAPH, NEXT];
     const next = Promise.withResolvers<JSX.Element>();
-    const { rerender } = await render(
-      editor({ id: PARAGRAPH.id }, PARAGRAPH, paragraphs),
+    const { rerender } = await renderInSite(
+      paragraphEditor(PARAGRAPH, { paragraphs }),
     );
     push.mockImplementationOnce(() => {
       startTransition(() =>
@@ -272,7 +236,7 @@ describe("paragraph draft", () => {
     await expect.element(field).toHaveAttribute("contenteditable", "false");
     await expect.element(field).toHaveTextContent(PARAGRAPH.text);
 
-    next.resolve(editor({ id: NEXT.id }, NEXT, paragraphs));
+    next.resolve(paragraphEditor(NEXT, { paragraphs }));
 
     await expect.element(field).toHaveTextContent(NEXT.text);
     await expect.element(field).toHaveAttribute("contenteditable", "true");
@@ -281,8 +245,8 @@ describe("paragraph draft", () => {
 
 describe("a refresh with newer text", () => {
   test("replaces text without changes, and a later save sends its version", async () => {
-    const { rerender } = await render(editor({ id: PARAGRAPH.id }, PARAGRAPH));
-    await rerender(editor({ id: PARAGRAPH.id }, NEWER));
+    const { rerender } = await renderInSite(paragraphEditor(PARAGRAPH));
+    await rerender(paragraphEditor(NEWER));
 
     await expect.element(field).toHaveTextContent(NEWER.text);
 
@@ -295,9 +259,9 @@ describe("a refresh with newer text", () => {
   });
 
   test("keeps a draft with changes, and its version", async () => {
-    const { rerender } = await render(editor({ id: PARAGRAPH.id }, PARAGRAPH));
+    const { rerender } = await renderInSite(paragraphEditor(PARAGRAPH));
     await field.fill("The roads flooded.");
-    await rerender(editor({ id: PARAGRAPH.id }, NEWER));
+    await rerender(paragraphEditor(NEWER));
 
     await expect.element(field).toHaveTextContent("The roads flooded.");
 

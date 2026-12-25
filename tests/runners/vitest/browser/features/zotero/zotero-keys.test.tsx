@@ -4,8 +4,8 @@
 
 import type { JSX } from "react";
 import { describe, expect, test, vi } from "vitest";
-import { page } from "vitest/browser";
-import { render } from "vitest-browser-react";
+import { type Locator, page } from "vitest/browser";
+import { renderInSite } from "#tests/runners/vitest/browser/shared/render-in-site-test-kit.tsx";
 import { sampleGrimoireId } from "#tests/runners/vitest/shared/id-test-kit.ts";
 import { replace } from "#tests/runners/vitest/shared/router-test-kit.ts";
 import {
@@ -26,14 +26,8 @@ import type {
 } from "@/domain/features/zotero/zotero-setup.ts";
 import { grimoirePath } from "@/util/features/grimoires/grimoire-path.ts";
 
-vi.mock(
-  import("next/navigation"),
-  () => import("#tests/runners/vitest/shared/router-test-kit.ts"),
-);
-
-const DIALOG: typeof GRIMOIRE_OVERVIEW_COPY.newPassage =
-  GRIMOIRE_OVERVIEW_COPY.newPassage;
-const SETUP: typeof ZOTERO_COPY.setup = ZOTERO_COPY.setup;
+const DIALOG = GRIMOIRE_OVERVIEW_COPY.newPassage;
+const SETUP = ZOTERO_COPY.setup;
 const GRIMOIRE_ID = sampleGrimoireId();
 const ZOTERO_KEYS_PAGE = "https://www.zotero.org/settings/keys";
 const CONNECTED: ZoteroSetup = {
@@ -42,7 +36,7 @@ const CONNECTED: ZoteroSetup = {
   collections: [],
 };
 
-function alertOf(text: string): ReturnType<typeof page.getByRole> {
+function alertOf(text: string): Locator {
   return page.getByRole("alert").filter({ hasText: text });
 }
 
@@ -74,7 +68,7 @@ describe("a Zotero key that Zotero didn't revoke", () => {
       kind: "saved",
       revoked: false,
     });
-    const view = await render(setup(CONNECTED));
+    const view = await renderInSite(setup(CONNECTED));
     await page.getByRole(...named("button", SETUP.steps.disconnect)).click();
     await page
       .getByRole("alertdialog")
@@ -100,7 +94,7 @@ describe("a Zotero key that Zotero didn't revoke", () => {
       kind: "saved",
       revoked: true,
     });
-    await render(setup(CONNECTED));
+    await renderInSite(setup(CONNECTED));
     await page.getByRole(...named("button", SETUP.steps.disconnect)).click();
     await page
       .getByRole("alertdialog")
@@ -114,7 +108,7 @@ describe("a Zotero key that Zotero didn't revoke", () => {
 
 describe("coming back from Zotero", () => {
   test("a passage of another kind leaves the setup, so the page doesn't open it again", async () => {
-    await render(setup({ kind: "not-connected" }));
+    await renderInSite(setup({ kind: "not-connected" }));
     await page.getByRole(...named("button", DIALOG.back)).click();
     await page.getByRole(...named("radio", newPassageKindName("task"))).click();
     await page.getByRole(...named("button", DIALOG.next)).click();
@@ -143,7 +137,7 @@ describe("coming back from Zotero", () => {
   ] as const)(
     "%s says which permission to leave on when the key can't read the library",
     async ([, content]) => {
-      await render(content);
+      await renderInSite(content);
 
       await expect.element(alertOf(SETUP.noLibrary)).toBeVisible();
     },
@@ -155,7 +149,7 @@ describe("coming back from Zotero", () => {
   ] as const)(
     "%s warns that the earlier key may still work, and links to Zotero's keys",
     async ([, content]) => {
-      await render(content);
+      await renderInSite(content);
       const warning = alertOf(SETUP.earlierKeyKept);
 
       await expect.element(warning).toBeVisible();
@@ -166,7 +160,7 @@ describe("coming back from Zotero", () => {
   );
 
   test("setup says that Zotero's access ended when an import found so", async () => {
-    await render(setup({ kind: "not-connected" }, "access-ended"));
+    await renderInSite(setup({ kind: "not-connected" }, "access-ended"));
 
     await expect
       .element(alertOf(SETUP.importProblems["access-ended"]))
@@ -176,7 +170,7 @@ describe("coming back from Zotero", () => {
   test.for(["too-many", "unavailable"] as const)(
     "setup says why it can't list the collections: %s",
     async (collections) => {
-      await render(setup({ ...CONNECTED, collections }));
+      await renderInSite(setup({ ...CONNECTED, collections }));
 
       await expect
         .element(page.getByText(SETUP.collectionsProblems[collections]))
@@ -185,7 +179,7 @@ describe("coming back from Zotero", () => {
   );
 
   test("a member isn't told about the owner's keys", async () => {
-    await render(passageAfter("earlier-key-kept", false));
+    await renderInSite(passageAfter("earlier-key-kept", false));
 
     await expect
       .element(page.getByRole(...named("list", "Reading")))

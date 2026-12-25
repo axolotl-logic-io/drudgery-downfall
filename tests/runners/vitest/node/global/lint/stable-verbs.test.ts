@@ -22,7 +22,7 @@ const cases: readonly LintCase[] = [
     },
   },
   {
-    name: "stable browser verbs redirect raw reads, tab navigation and pastes",
+    name: "stable browser verbs redirect raw reads and pastes",
     rules: ["stable-browser"],
     samples: {
       "tests/runners/vitest/browser/stable-reads.tsx": [
@@ -32,7 +32,6 @@ const cases: readonly LintCase[] = [
           "await new Promise(requestAnimationFrame);",
           "settled or nextRenderingUpdate",
         ],
-        ["await userEvent.tab();", "tabForward"],
         ["new ClipboardEvent(type, init);", "pasteText"],
         ["await boxOf(control);"],
       ],

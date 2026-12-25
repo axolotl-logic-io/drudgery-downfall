@@ -1,48 +1,50 @@
 import { describe, expect, test, vi } from "vitest";
-import { page, userEvent } from "vitest/browser";
-import { render } from "vitest-browser-react";
+import { type Locator, page, userEvent } from "vitest/browser";
 import { holdAction } from "#tests/runners/vitest/browser/shared/hold-action-test-kit.ts";
+import { renderInSite } from "#tests/runners/vitest/browser/shared/render-in-site-test-kit.tsx";
 import {
   sampleGrimoireId,
   samplePassageId,
   sampleTaskId,
 } from "#tests/runners/vitest/shared/id-test-kit.ts";
 import { savedWithHistory } from "#tests/runners/vitest/shared/saved-passage-change-test-kit.ts";
+import { samplePassage, sampleTask } from "#tests/shared/passage-test-kit.ts";
 import { named } from "#tests/shared/stable/named.ts";
 import { changeTaskAction } from "@/actions/features/passages/task-actions.ts";
 import { GrimoireCardTasks } from "@/components/features/passages/grimoire-card-tasks.tsx";
 import { GRIMOIRES_PAGE_COPY } from "@/copy/features/grimoires/grimoires-page.ts";
-import type { Passage } from "@/domain/features/passages/passage.ts";
 import type { Task } from "@/domain/features/passages/task.ts";
 
 const GRIMOIRE_ID = sampleGrimoireId();
 const GRIMOIRE_NAME = "Travel";
-const TASKS: Passage = {
+const TASKS = samplePassage({
   id: samplePassageId(),
   name: "Tasks",
-  type: "task",
-};
+});
 
-function task(text: string, more: Partial<Task> = {}): Task {
-  return {
-    id: sampleTaskId(),
-    text,
-    taskNumber: null,
-    checkedOff: false,
-    recurring: false,
-    cadence: "daily",
-    createdAt: new Date("2026-11-10T08:00:00Z"),
-    ...more,
-  };
-}
-
-const WATER = task("Water the plants", { recurring: true, checkedOff: true });
-const PASSPORT = task("Renew the passport");
-const DENTIST = task("Book the dentist");
-const STRETCH = task("Stretch for ten minutes", { recurring: true });
-const MAPS = task("Download the offline maps");
-const BAGS = task("Weigh the bags");
-const INK = task("Order printer ink", { checkedOff: true });
+const WATER = sampleTask({
+  id: sampleTaskId(),
+  text: "Water the plants",
+  recurring: true,
+  checkedOff: true,
+});
+const PASSPORT = sampleTask({ id: sampleTaskId(), text: "Renew the passport" });
+const DENTIST = sampleTask({ id: sampleTaskId(), text: "Book the dentist" });
+const STRETCH = sampleTask({
+  id: sampleTaskId(),
+  text: "Stretch for ten minutes",
+  recurring: true,
+});
+const MAPS = sampleTask({
+  id: sampleTaskId(),
+  text: "Download the offline maps",
+});
+const BAGS = sampleTask({ id: sampleTaskId(), text: "Weigh the bags" });
+const INK = sampleTask({
+  id: sampleTaskId(),
+  text: "Order printer ink",
+  checkedOff: true,
+});
 const CONTENTS: readonly Task[] = [
   WATER,
   PASSPORT,
@@ -54,7 +56,7 @@ const CONTENTS: readonly Task[] = [
 ];
 
 async function renderCard(): Promise<void> {
-  await render(
+  await renderInSite(
     <GrimoireCardTasks
       label={GRIMOIRES_PAGE_COPY.passageIn(TASKS.name, GRIMOIRE_NAME)}
       grimoireId={GRIMOIRE_ID}
@@ -64,7 +66,7 @@ async function renderCard(): Promise<void> {
   );
 }
 
-function card(): ReturnType<typeof page.getByRole> {
+function card(): Locator {
   return page.getByRole(
     ...named(
       "region",
@@ -73,7 +75,7 @@ function card(): ReturnType<typeof page.getByRole> {
   );
 }
 
-function checkboxOf({ text }: Task): ReturnType<typeof page.getByRole> {
+function checkboxOf({ text }: Task): Locator {
   return card()
     .getByRole("listitem")
     .filter({ hasText: text })

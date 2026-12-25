@@ -5,7 +5,7 @@
 import { usePathname } from "next/navigation";
 import type { JSX } from "react";
 import { describe, expect, onTestFinished, test, vi } from "vitest";
-import { page } from "vitest/browser";
+import { type Locator, page } from "vitest/browser";
 import { render } from "vitest-browser-react";
 import {
   effects,
@@ -26,6 +26,7 @@ import { CurrentTimerProvider } from "@/components/features/timer/current-timer-
 import { OwnTimer } from "@/components/features/timer/own-timer.tsx";
 import { PanelTimer } from "@/components/features/timer/panel-timer.tsx";
 import { SharedTimer } from "@/components/features/timer/shared-timer.tsx";
+import { TIMER_PATH } from "@/constants/features/timer/timer.ts";
 import { TIMER_COPY } from "@/copy/features/timer/timer.ts";
 import type { TimerSchedule } from "@/domain/features/timer/schedule.ts";
 import { SOUND_LOCK } from "@/hooks/features/timer/use-sound-tab.ts";
@@ -36,8 +37,6 @@ import {
   phaseHeading,
   T,
 } from "./timer-test-kit.tsx";
-
-vi.mock(import("next/navigation"), () => import("./timer-router-test-kit.ts"));
 
 const OWN: TimerSchedule = { workMinutes: 25, breakMinutes: 5, startMs: T };
 const SHARED: TimerSchedule = { workMinutes: 50, breakMinutes: 10, startMs: T };
@@ -80,7 +79,7 @@ async function openPlayingTab(): Promise<() => Promise<void>> {
   };
 }
 
-function announcement(): ReturnType<typeof page.getByRole> {
+function announcement(): Locator {
   return page
     .getByRole("status")
     .filter({ hasText: TIMER_COPY.phaseStarted("break") });
@@ -180,6 +179,7 @@ describe("a new period with the Timer panel open", () => {
   ])(
     "is announced by $count of the displays $open",
     async ({ viewport, count }) => {
+      vi.mocked(usePathname).mockReturnValue(TIMER_PATH);
       await setViewport(viewport);
       const moveTo = siteClock();
       await render(
@@ -200,7 +200,6 @@ describe("a new period with the Timer panel open", () => {
   );
 
   test("is announced by the panel beside another page", async () => {
-    vi.mocked(usePathname).mockReturnValue("/");
     await setViewport(LAPTOP_VIEWPORT);
     const moveTo = siteClock();
     await render(accountTimer(<PanelTimer />));

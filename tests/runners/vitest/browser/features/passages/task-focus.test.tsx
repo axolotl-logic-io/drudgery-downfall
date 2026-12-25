@@ -1,50 +1,37 @@
 import type { JSX } from "react";
 import { describe, expect, test, vi } from "vitest";
-import { page, userEvent } from "vitest/browser";
-import { render } from "vitest-browser-react";
+import { type Locator, page, userEvent } from "vitest/browser";
 import { holdAction } from "#tests/runners/vitest/browser/shared/hold-action-test-kit.ts";
+import { renderInSite } from "#tests/runners/vitest/browser/shared/render-in-site-test-kit.tsx";
 import {
   sampleGrimoireId,
   samplePassageId,
   sampleTaskId,
 } from "#tests/runners/vitest/shared/id-test-kit.ts";
 import { savedWithHistory } from "#tests/runners/vitest/shared/saved-passage-change-test-kit.ts";
+import { samplePassage, sampleTask } from "#tests/shared/passage-test-kit.ts";
 import { named } from "#tests/shared/stable/named.ts";
 import { changeTaskAction } from "@/actions/features/passages/task-actions.ts";
 import { EditablePassage } from "@/components/features/passages/editable-passage.tsx";
 import { PASSAGES_COPY } from "@/copy/features/passages/passages.ts";
-import type { Passage } from "@/domain/features/passages/passage.ts";
 import type { Task } from "@/domain/features/passages/task.ts";
 
 const GRIMOIRE_ID = sampleGrimoireId();
-const TASKS: Passage = {
+const TASKS = samplePassage({
   id: samplePassageId(),
   name: "Tasks",
-  type: "task",
-};
+});
 const PASSPORT = "Renew the passport";
 const DENTIST = "Book the dentist";
 const INK = "Order printer ink";
 const STAMPS = "Buy stamps";
 const SAVED = savedWithHistory(GRIMOIRE_ID, TASKS.id, 1);
 
-function task(text: string, isCheckedOff = false): Task {
-  return {
-    id: sampleTaskId(),
-    text,
-    taskNumber: null,
-    checkedOff: isCheckedOff,
-    recurring: false,
-    cadence: "daily",
-    createdAt: new Date("2026-11-10T08:00:00Z"),
-  };
-}
-
 const EVERY_TASK = [
-  task(PASSPORT),
-  task(DENTIST),
-  task(INK, true),
-  task(STAMPS, true),
+  sampleTask({ id: sampleTaskId(), text: PASSPORT }),
+  sampleTask({ id: sampleTaskId(), text: DENTIST }),
+  sampleTask({ id: sampleTaskId(), text: INK, checkedOff: true }),
+  sampleTask({ id: sampleTaskId(), text: STAMPS, checkedOff: true }),
 ];
 
 function tasksOf(...texts: readonly string[]): readonly Task[] {
@@ -65,19 +52,19 @@ function shownPassage(contents: readonly Task[]): JSX.Element {
   );
 }
 
-function addBox(): ReturnType<typeof page.getByRole> {
+function addBox(): Locator {
   return page.getByRole(...named("textbox", PASSAGES_COPY.addTask));
 }
 
-function row(text: string): ReturnType<typeof page.getByRole> {
+function row(text: string): Locator {
   return page.getByRole("listitem").filter({ hasText: text });
 }
 
-function checkbox(text: string): ReturnType<typeof page.getByRole> {
+function checkbox(text: string): Locator {
   return row(text).getByRole("checkbox");
 }
 
-function actionsButton(text: string): ReturnType<typeof page.getByRole> {
+function actionsButton(text: string): Locator {
   return row(text).getByRole(...named("button", PASSAGES_COPY.actions(text)));
 }
 
@@ -134,7 +121,7 @@ describe("focus after a task leaves its group", () => {
   ])("$name", async ({ contents, toggle, focused }) => {
     const shown = tasksOf(...contents);
     const check = holdAction(vi.mocked(changeTaskAction));
-    const view = await render(shownPassage(shown));
+    const view = await renderInSite(shownPassage(shown));
     checkbox(toggle).element().focus();
     await userEvent.keyboard(" ");
     await check.called;
@@ -149,7 +136,7 @@ describe("focus after a task leaves its group", () => {
 
   test("a refused check-off leaves focus on its checkbox", async () => {
     const check = holdAction(vi.mocked(changeTaskAction));
-    await render(shownPassage(TASKS_SHOWN));
+    await renderInSite(shownPassage(TASKS_SHOWN));
     checkbox(PASSPORT).element().focus();
     await userEvent.keyboard(" ");
     await check.called;
@@ -163,7 +150,7 @@ describe("focus after a task leaves its group", () => {
 
   test("focus that the user moved while a check-off saves stays there", async () => {
     const check = holdAction(vi.mocked(changeTaskAction));
-    const view = await render(shownPassage(TASKS_SHOWN));
+    const view = await renderInSite(shownPassage(TASKS_SHOWN));
     checkbox(PASSPORT).element().focus();
     await userEvent.keyboard(" ");
     await check.called;
@@ -177,7 +164,7 @@ describe("focus after a task leaves its group", () => {
 
   test("focus that the user moved while a new task saves stays there", async () => {
     const add = holdAction(vi.mocked(changeTaskAction));
-    await render(shownPassage(TASKS_SHOWN));
+    await renderInSite(shownPassage(TASKS_SHOWN));
     await addBox().fill("Water the seedlings");
     await userEvent.keyboard("{Enter}");
     await add.called;
@@ -193,7 +180,7 @@ describe("focus after a task leaves its group", () => {
 
   test("removing a task focuses the next task's checkbox", async () => {
     const remove = holdAction(vi.mocked(changeTaskAction));
-    const view = await render(shownPassage(TASKS_SHOWN));
+    const view = await renderInSite(shownPassage(TASKS_SHOWN));
     await removeFromMenu(PASSPORT);
     await remove.called;
     remove.answer(SAVED);
@@ -205,7 +192,7 @@ describe("focus after a task leaves its group", () => {
 
   test("removing the only task focuses the add box", async () => {
     const remove = holdAction(vi.mocked(changeTaskAction));
-    const view = await render(shownPassage(tasksOf(PASSPORT)));
+    const view = await renderInSite(shownPassage(tasksOf(PASSPORT)));
     await removeFromMenu(PASSPORT);
     await remove.called;
     await view.rerender(shownPassage([]));
@@ -217,7 +204,7 @@ describe("focus after a task leaves its group", () => {
 
   test("a refused removal gives focus back to the task's actions", async () => {
     const remove = holdAction(vi.mocked(changeTaskAction));
-    await render(shownPassage(TASKS_SHOWN));
+    await renderInSite(shownPassage(TASKS_SHOWN));
     await removeFromMenu(PASSPORT);
     await remove.called;
 

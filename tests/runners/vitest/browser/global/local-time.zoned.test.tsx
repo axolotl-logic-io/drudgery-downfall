@@ -9,7 +9,7 @@ import { LocalTime } from "@/components/base/local-time.tsx";
 import { formatTime } from "@/components/base/time-format.ts";
 
 // 20:16 on October 12 in New York (EDT), October 13 in UTC, and 9:16 the next
-// morning in Tokyo: the release sweep's grimoire, which showed "12:16 AM".
+// morning in Tokyo. The page shows the reader's time and day, never UTC's.
 const INSTANT = new Date("2026-10-13T00:16:00Z");
 
 // The instant's day in each zone.

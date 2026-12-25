@@ -1,8 +1,8 @@
 import { describe, expect, test, vi } from "vitest";
-import { page, userEvent } from "vitest/browser";
-import { render } from "vitest-browser-react";
+import { type Locator, page, userEvent } from "vitest/browser";
 import { FOX_GRIMOIRE } from "#tests/runners/vitest/browser/shared/grimoire-samples.ts";
 import { holdAction } from "#tests/runners/vitest/browser/shared/hold-action-test-kit.ts";
+import { renderInSite } from "#tests/runners/vitest/browser/shared/render-in-site-test-kit.tsx";
 import { named } from "#tests/shared/stable/named.ts";
 import { changeGrimoireStatusAction } from "@/actions/features/grimoires/grimoire-actions.ts";
 import { renameGrimoireAction } from "@/actions/features/grimoires/rename-grimoire-action.ts";
@@ -17,17 +17,17 @@ import { PASSAGES_COPY } from "@/copy/features/passages/passages.ts";
 
 const DROPPED = new TypeError("Failed to fetch");
 
-function settings(): ReturnType<typeof page.getByRole> {
+function settings(): Locator {
   return page.getByRole(...named("button", GRIMOIRE_COPY.settings));
 }
-function field(): ReturnType<typeof page.getByRole> {
+function field(): Locator {
   return page.getByRole(...named("textbox", GRIMOIRE_COPY.nameLabel));
 }
 
 describe("renaming a grimoire", () => {
   test("saves with Enter and returns focus to the settings gear", async () => {
     vi.mocked(renameGrimoireAction).mockResolvedValue({ kind: "saved" });
-    await render(<GrimoireSettings grimoire={FOX_GRIMOIRE} />);
+    await renderInSite(<GrimoireSettings grimoire={FOX_GRIMOIRE} />);
     await settings().click();
 
     await expect.element(field()).toHaveFocus();
@@ -49,7 +49,7 @@ describe("renaming a grimoire", () => {
 
   test("a name over the limit stays in the field, which says how to fix it", async () => {
     const long = "f".repeat(GRIMOIRE_NAME_MAX + 1);
-    await render(<GrimoireSettings grimoire={FOX_GRIMOIRE} />);
+    await renderInSite(<GrimoireSettings grimoire={FOX_GRIMOIRE} />);
     await settings().click();
 
     await expect
@@ -73,7 +73,7 @@ describe("renaming a grimoire", () => {
   test("returns focus to a name that the server refuses", async () => {
     const refusal = "Use a shorter name, of at most 80 characters.";
     const renaming = holdAction(vi.mocked(renameGrimoireAction));
-    await render(<GrimoireSettings grimoire={FOX_GRIMOIRE} />);
+    await renderInSite(<GrimoireSettings grimoire={FOX_GRIMOIRE} />);
     await settings().click();
     await field().fill("Fox den");
     await page.getByRole(...named("button", GRIMOIRE_COPY.saveName)).click();
@@ -89,7 +89,7 @@ describe("renaming a grimoire", () => {
 
   test("keeps the draft when the request gets no answer", async () => {
     vi.mocked(renameGrimoireAction).mockRejectedValueOnce(DROPPED);
-    await render(<GrimoireSettings grimoire={FOX_GRIMOIRE} />);
+    await renderInSite(<GrimoireSettings grimoire={FOX_GRIMOIRE} />);
     await settings().click();
     await field().fill("Fox den");
     await page.getByRole(...named("button", GRIMOIRE_COPY.saveName)).click();
@@ -120,7 +120,9 @@ describe("deleting and restoring a grimoire", () => {
     vi.mocked(changeGrimoireStatusAction).mockResolvedValueOnce({
       kind: "saved",
     });
-    await render(<GrimoireSettings grimoire={{ ...FOX_GRIMOIRE, status }} />);
+    await renderInSite(
+      <GrimoireSettings grimoire={{ ...FOX_GRIMOIRE, status }} />,
+    );
     await open();
     await page.getByRole(...named("button", button)).click();
 
@@ -131,7 +133,7 @@ describe("deleting and restoring a grimoire", () => {
 
   test("the dialog stays open while the grimoire is deleted", async () => {
     const deleting = holdAction(vi.mocked(changeGrimoireStatusAction));
-    await render(<GrimoireSettings grimoire={FOX_GRIMOIRE} />);
+    await renderInSite(<GrimoireSettings grimoire={FOX_GRIMOIRE} />);
     await settings().click();
     await page
       .getByRole(...named("button", GRIMOIRE_STATUS_COPY.delete))
@@ -149,7 +151,7 @@ describe("deleting and restoring a grimoire", () => {
 
   test("a refused deletion keeps focus on its button", async () => {
     const deleting = holdAction(vi.mocked(changeGrimoireStatusAction));
-    await render(<GrimoireSettings grimoire={FOX_GRIMOIRE} />);
+    await renderInSite(<GrimoireSettings grimoire={FOX_GRIMOIRE} />);
     await settings().click();
     const button = page.getByRole(
       ...named("button", GRIMOIRE_STATUS_COPY.delete),
@@ -169,7 +171,7 @@ describe("deleting and restoring a grimoire", () => {
 
   test("says so when deleting gets no answer", async () => {
     vi.mocked(changeGrimoireStatusAction).mockRejectedValueOnce(DROPPED);
-    await render(<GrimoireSettings grimoire={FOX_GRIMOIRE} />);
+    await renderInSite(<GrimoireSettings grimoire={FOX_GRIMOIRE} />);
     await settings().click();
     await page
       .getByRole(...named("button", GRIMOIRE_STATUS_COPY.delete))
@@ -182,7 +184,7 @@ describe("deleting and restoring a grimoire", () => {
 
   test("says so when restoring gets no answer", async () => {
     vi.mocked(changeGrimoireStatusAction).mockRejectedValueOnce(DROPPED);
-    await render(
+    await renderInSite(
       <GrimoireSettings grimoire={{ ...FOX_GRIMOIRE, status: "deleted" }} />,
     );
     await page

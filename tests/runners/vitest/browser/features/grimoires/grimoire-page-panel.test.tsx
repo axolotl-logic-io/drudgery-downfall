@@ -1,4 +1,4 @@
-import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
+import { beforeEach, describe, expect, test, vi } from "vitest";
 import { userEvent } from "vitest/browser";
 import { mockEssayPage } from "#tests/runners/vitest/browser/shared/grimoire-page-test-kit.ts";
 import { FOX_GRIMOIRE } from "#tests/runners/vitest/browser/shared/grimoire-samples.ts";
@@ -23,15 +23,6 @@ import {
   setUpGrimoirePage,
 } from "./render-grimoire-page-test-kit.tsx";
 
-vi.mock(
-  import("@/server/features/accounts/current-user.ts"),
-  () => import("#tests/runners/vitest/shared/current-user-test-kit.ts"),
-);
-vi.mock(
-  import("next/navigation"),
-  () => import("#tests/runners/vitest/shared/router-test-kit.ts"),
-);
-
 const CHOSEN_BREAK_MINUTES = 15;
 const TODAY = "2026-11-18";
 
@@ -43,7 +34,7 @@ const PARAGRAPH = {
   version: 0,
 } as const;
 
-const MINUTES_AND_SECONDS: string = String.raw`\d+:\d{2}`;
+const MINUTES_AND_SECONDS = String.raw`\d+:\d{2}`;
 // The pinned time left while the grimoire's Timer runs its first work.
 const TIME_LEFT = new RegExp(
   `^${GRIMOIRE_PANEL_COPY.timeLeft(TIMER_COPY.phase("work"), MINUTES_AND_SECONDS)}$`,
@@ -52,10 +43,6 @@ const TIME_LEFT = new RegExp(
 
 describe("the grimoire panel", () => {
   beforeEach(setUpGrimoirePage);
-
-  afterEach(async () => {
-    await setViewport(LAPTOP_VIEWPORT);
-  });
 
   test("starts closed and opens from its button", async () => {
     await openGrimoirePage();
@@ -173,10 +160,6 @@ describe("the grimoire panel", () => {
     beforeEach(async () => {
       // The side panel tests cover motion with real pointer input.
       await reduceMotion();
-    });
-
-    afterEach(async () => {
-      await reduceMotion("no-preference");
     });
 
     const panel = grimoirePanel.dialog();

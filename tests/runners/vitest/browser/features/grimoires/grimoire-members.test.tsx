@@ -1,9 +1,12 @@
+import { RedirectType, redirect } from "next/navigation";
 import type { JSX } from "react";
-import { createRoot } from "react-dom/client";
 import { beforeEach, describe, expect, test, vi } from "vitest";
 import { page } from "vitest/browser";
-import { render } from "vitest-browser-react";
 import { NO_PARAMS } from "#tests/runners/vitest/browser/shared/phone-page-parts-test-kit.tsx";
+import {
+  errorPassedOn,
+  renderInSite,
+} from "#tests/runners/vitest/browser/shared/render-in-site-test-kit.tsx";
 import {
   boxOfNow,
   settled,
@@ -21,19 +24,10 @@ import { named } from "#tests/shared/stable/named.ts";
 import { removeFromGrimoireAction } from "@/actions/features/grimoires/membership-actions.ts";
 import GrimoiresPage from "@/app/grimoires/page.tsx";
 import { GrimoireMembers } from "@/components/features/grimoires/grimoire-members.tsx";
-import { NotificationProvider } from "@/components/features/site/notification.tsx";
 import { GRIMOIRES_PATH } from "@/constants/shared/routes.ts";
 import { GRIMOIRE_MEMBERS_COPY } from "@/copy/features/grimoires/grimoire-members.ts";
 import type { GrimoirePeople } from "@/domain/features/grimoires/membership.ts";
 
-vi.mock(import("next/navigation"), async (importOriginal) => ({
-  ...(await importOriginal()),
-  ...(await import("#tests/runners/vitest/shared/router-test-kit.ts")),
-}));
-vi.mock(
-  import("@/server/features/accounts/current-user.ts"),
-  () => import("#tests/runners/vitest/shared/current-user-test-kit.ts"),
-);
 const REMOVE_OWNER = /remove morgan/iu;
 
 const OWNER = { id: sampleUserId(), displayName: "Morgan" };
@@ -64,21 +58,10 @@ function members(viewer = OWNER.id): JSX.Element {
 
 // Leaves the grimoire, until Next opens another page.
 async function leaveGrimoire(): Promise<void> {
-  // What Next rejects a Server Action with when it redirects. Next's own
-  // boundary would catch it; here the page is drawn in a root that does.
-  remove.mockRejectedValueOnce(
-    Object.assign(new Error("NEXT_REDIRECT"), {
-      digest: `NEXT_REDIRECT;replace;${GRIMOIRES_PATH};303;`,
-    }),
+  remove.mockImplementationOnce(() =>
+    redirect(GRIMOIRES_PATH, RedirectType.replace),
   );
-  const redirected = Promise.withResolvers<unknown>();
-  const container = document.createElement("div");
-  document.body.append(container);
-  const root = createRoot(container, { onUncaughtError: redirected.resolve });
-  root.render(
-    <NotificationProvider>{members(MEMBER.id)}</NotificationProvider>,
-  );
-  try {
+  await errorPassedOn(members(MEMBER.id), async () => {
     await page
       .getByRole(...named("button", GRIMOIRE_MEMBERS_COPY.leave))
       .click();
@@ -86,11 +69,7 @@ async function leaveGrimoire(): Promise<void> {
       .getByRole(...named("alertdialog", GRIMOIRE_MEMBERS_COPY.leaveTitle))
       .getByRole(...named("button", GRIMOIRE_MEMBERS_COPY.leave))
       .click();
-    await redirected.promise;
-  } finally {
-    root.unmount();
-    container.remove();
-  }
+  });
 }
 
 describe("grimoire members", () => {
@@ -100,7 +79,7 @@ describe("grimoire members", () => {
 
   describe("a grimoire's Members tab", () => {
     test("lists the owner, members and invitations by address, below the form that invites", async () => {
-      await render(members());
+      await renderInSite(members());
       const list = page.getByRole(
         ...named("list", GRIMOIRE_MEMBERS_COPY.peopleLabel),
       );
@@ -152,7 +131,7 @@ describe("grimoire members", () => {
     });
 
     test("removing a member asks first, by name", async () => {
-      await render(members());
+      await renderInSite(members());
       await page
         .getByRole(
           ...named(
@@ -188,7 +167,7 @@ describe("grimoire members", () => {
       "withdrawing says that the $removed is gone",
       async ({ removed, said }) => {
         remove.mockResolvedValue({ kind: "saved", removed });
-        await render(members());
+        await renderInSite(members());
         await page
           .getByRole(
             ...named(
@@ -211,7 +190,7 @@ describe("grimoire members", () => {
       await leaveGrimoire();
 
       usePathname.mockReturnValue(GRIMOIRES_PATH);
-      await render(
+      await renderInSite(
         await GrimoiresPage({ params: NO_PARAMS, searchParams: NO_PARAMS }),
       );
 

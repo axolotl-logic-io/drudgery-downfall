@@ -63,7 +63,7 @@ const POPULATED_ZOTERO: ZoteroPassage = {
 };
 
 // A connected library's collections, one with subcollections.
-const COLLECTIONS: readonly CollectionNode[] = [
+const LIBRARY_COLLECTIONS: readonly CollectionNode[] = [
   {
     key: "BOTANY01",
     name: "Nineteenth-Century Botany",
@@ -91,4 +91,4 @@ const COLLECTIONS: readonly CollectionNode[] = [
   },
 ];
 
-export { COLLECTIONS, GRIMOIRE, POPULATED_ZOTERO };
+export { GRIMOIRE, LIBRARY_COLLECTIONS, POPULATED_ZOTERO };

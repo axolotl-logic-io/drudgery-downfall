@@ -1,6 +1,6 @@
 import { describe, expect, test, vi } from "vitest";
 import { page } from "vitest/browser";
-import { render } from "vitest-browser-react";
+import { renderInSite } from "#tests/runners/vitest/browser/shared/render-in-site-test-kit.tsx";
 import { sampleNodeId } from "#tests/runners/vitest/shared/id-test-kit.ts";
 import { requireTestCondition } from "#tests/shared/condition-test-kit.ts";
 import { named } from "#tests/shared/stable/named.ts";
@@ -38,7 +38,7 @@ describe("an essay's rich text copy", () => {
         },
       ],
     };
-    await render(<ExportPage essay={essay} />);
+    await renderInSite(<ExportPage essay={essay} />);
     await page.getByText(ESSAY_COPY.sectionHeadings).click();
 
     await page.getByRole(...named("button", ESSAY_COPY.copy)).click();

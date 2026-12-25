@@ -1,3 +1,4 @@
+import { samplePassage, sampleTask } from "#tests/shared/passage-test-kit.ts";
 import type { MoveGrimoire } from "@/domain/features/passages/move-choices.ts";
 import {
   PASSAGE_ID,
@@ -11,58 +12,47 @@ import { GRIMOIRE_ID } from "@/domain/shared/ids.ts";
 // search, and its dialogs.
 
 const TODAY = "2026-04-12";
-const CREATED_AT = new Date("2026-04-01T14:00:00Z");
 
 const THESIS_ID = GRIMOIRE_ID.parse("00000000-0000-4000-8000-000000000801");
 const LIFE_ID = GRIMOIRE_ID.parse("00000000-0000-4000-8000-000000000802");
 
-const TASKS: Passage = {
+const TASKS: Passage = samplePassage({
   id: PASSAGE_ID.parse("00000000-0000-4000-8000-000000000811"),
   name: "Tasks",
-  type: "task",
-};
+});
 
-const TALLIES: Passage = {
+const TALLIES: Passage = samplePassage({
   id: PASSAGE_ID.parse("00000000-0000-4000-8000-000000000812"),
   name: "Exercise",
   type: "tally",
-};
+});
 
-const INBOX: Passage = {
+const INBOX: Passage = samplePassage({
   id: PASSAGE_ID.parse("00000000-0000-4000-8000-000000000813"),
   name: "Inbox",
-  type: "task",
-};
+});
 
-const OPEN_TASK: Task = {
+const OPEN_TASK: Task = sampleTask({
   id: TASK_ID.parse("00000000-0000-4000-8000-000000000821"),
   text: "Tighten the opening argument in section two",
   taskNumber: 1,
-  checkedOff: false,
-  recurring: false,
-  cadence: "daily",
-  createdAt: CREATED_AT,
-};
+});
 
-const RECURRING_TASK: Task = {
+const RECURRING_TASK: Task = sampleTask({
   id: TASK_ID.parse("00000000-0000-4000-8000-000000000822"),
   text: "Write 300 words before noon",
   taskNumber: 2,
-  checkedOff: false,
   recurring: true,
-  cadence: "daily",
-  createdAt: CREATED_AT,
-};
+});
 
-const DONE_TASK: Task = {
+const DONE_TASK: Task = sampleTask({
   id: TASK_ID.parse("00000000-0000-4000-8000-000000000823"),
   text: "Send weekly progress note to adviser",
   taskNumber: 3,
   checkedOff: true,
   recurring: true,
   cadence: "weekly",
-  createdAt: CREATED_AT,
-};
+});
 
 const TASK_PASSAGE_TASKS: readonly Task[] = [
   OPEN_TASK,
@@ -109,6 +99,7 @@ const STREAK_PASSAGES: StreakTaskPassages = {
 
 export {
   DONE_TASK,
+  LIFE_ID,
   MOVE_GRIMOIRES,
   OPEN_TASK,
   RECURRING_TASK,

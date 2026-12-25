@@ -5,7 +5,6 @@ import { render } from "vitest-browser-react";
 import { readFeedbackTotals } from "#tests/runners/vitest/browser/shared/experience-reads-test-kit.ts";
 import {
   boxOfNow,
-  reduceMotion,
   setViewport,
 } from "#tests/runners/vitest/browser/shared/stable/browser.ts";
 import {
@@ -27,19 +26,10 @@ import type {
 import { experienceOf } from "@/rules/features/experience/experience.ts";
 
 vi.mock(
-  import("@/server/features/accounts/current-user.ts"),
-  () => import("#tests/runners/vitest/shared/current-user-test-kit.ts"),
-);
-vi.mock(
   import("@/server/features/experience/experience-reads.ts"),
   () =>
     import("#tests/runners/vitest/browser/shared/experience-reads-test-kit.ts"),
 );
-vi.mock(
-  import("next/navigation"),
-  () => import("#tests/runners/vitest/shared/router-test-kit.ts"),
-);
-
 const BEFORE = experienceOf(
   {
     adding: 2,
@@ -95,7 +85,6 @@ async function frame(
 
 describe("experience feedback", () => {
   test("a gain in experience shows below the header, and a loss shows nothing", async () => {
-    await reduceMotion("no-preference");
     signInAs(SIGNED_IN_USER);
     await setViewport(NARROWEST_VIEWPORT);
     const screen = await render(await frame(BEFORE));

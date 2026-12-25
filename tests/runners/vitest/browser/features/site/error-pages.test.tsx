@@ -12,11 +12,6 @@ import { TIMER_COPY } from "@/copy/features/timer/timer.ts";
 import { PROBLEMS_COPY } from "@/copy/shared/problems.ts";
 import { AppError } from "@/util/shared/app-error.ts";
 
-vi.mock(
-  import("next/navigation"),
-  () => import("#tests/runners/vitest/shared/router-test-kit.ts"),
-);
-
 test("a page whose query failed doesn't say that changes were lost", async () => {
   await render(
     <PageError

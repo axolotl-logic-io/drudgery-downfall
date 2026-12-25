@@ -1,15 +1,13 @@
 import type { ComponentType, JSX } from "react";
 import preview from "#.storybook/preview.tsx";
 import { playOpen } from "#storybook/shared/play-open.ts";
-import { startTimer, stopTimer } from "#storybook/shared/timer.ts";
+import { withTimer } from "#storybook/shared/with-timer.tsx";
 import { GrimoirePanelTabs } from "@/components/features/grimoires/grimoire-panel-tabs.tsx";
 import { GrimoireSidePanel } from "@/components/features/grimoires/grimoire-side-panel.tsx";
 import { PanelTimer } from "@/components/features/timer/panel-timer.tsx";
-import { GRIMOIRE_ID, USER_ID } from "@/domain/shared/ids.ts";
-import { TimerContext } from "@/hooks/features/timer/use-account-timer.ts";
+import { GRIMOIRE_ID } from "@/domain/shared/ids.ts";
 
 const GRIMOIRE = GRIMOIRE_ID.parse("00000000-0000-4000-8000-000000000591");
-const ACCOUNT = USER_ID.parse("00000000-0000-4000-8000-000000000592");
 
 const LABELS = {
   label: "Grimoire panel",
@@ -23,20 +21,11 @@ const meta = preview.meta({
     layout: "padded",
   },
   decorators: [
+    withTimer(),
     (Story: ComponentType): JSX.Element => (
-      <TimerContext
-        value={{
-          account: ACCOUNT,
-          schedule: undefined,
-          history: [],
-          start: startTimer,
-          stop: stopTimer,
-        }}
-      >
-        <div className="min-h-80">
-          <Story />
-        </div>
-      </TimerContext>
+      <div className="min-h-80">
+        <Story />
+      </div>
     ),
   ],
   args: {

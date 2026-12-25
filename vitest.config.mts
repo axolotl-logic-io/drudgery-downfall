@@ -19,6 +19,7 @@ import {
   NODE_TEST_BUDGET,
   SERVER_TEST_BUDGET,
 } from "#tests/shared/test-timeouts.mts";
+import { mockServerActionsPlugin } from "./.storybook/server-actions-plugin.ts";
 import { prebundledBrowserDeps } from "./vitest.browser-deps.mts";
 
 // Checks every browser test and story at a phone's width.
@@ -119,13 +120,22 @@ type BrowserProjectName = Exclude<
 const browserRun = crypto.randomUUID();
 const browserHeaders = testRequestHeaders(browserRun);
 const BROWSER_API = { port: 0, host: "127.0.0.1" };
+// The React Compiler runs only in the Next.js build, so these tests and the
+// stories render components without it. The Playwright tests, which use the
+// production build, are the ones that cover compiled components.
 const BROWSER_PROJECT = {
-  // Wait for Vitest to substitute Server Action mocks before following imports.
+  // Wait for Vitest to substitute the mocks of server reads before following
+  // imports.
   server: { preTransformRequests: false },
   plugins: [
     browserServerGate(browserRun),
     tailwindcss(),
     prebundledBrowserDeps(),
+    mockServerActionsPlugin({
+      mockImport: 'import { vi } from "vitest";',
+      mock: "vi.fn",
+      caller: "test",
+    }),
   ],
   define: { "process.env": "{}" },
 };

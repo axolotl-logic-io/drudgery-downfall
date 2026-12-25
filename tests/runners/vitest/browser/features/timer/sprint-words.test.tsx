@@ -17,12 +17,10 @@ import type { SprintWords } from "@/domain/features/timer/sprints.ts";
 import { TimerContext } from "@/hooks/features/timer/use-account-timer.ts";
 import { PANEL_ACCOUNT, T } from "./timer-test-kit.tsx";
 
-vi.mock(import("next/navigation"), () => import("./timer-router-test-kit.ts"));
-
 const WORDS = 120;
 // Midnight falls within the work period of the sprint that runs.
 const MINUTES_UNTIL_MIDNIGHT = 20;
-const MS_UNTIL_MIDNIGHT: number = MINUTES_UNTIL_MIDNIGHT * MS_PER_MINUTE;
+const MS_UNTIL_MIDNIGHT = MINUTES_UNTIL_MIDNIGHT * MS_PER_MINUTE;
 const FIFTY_TEN: TimerSchedule = {
   workMinutes: 50,
   breakMinutes: 10,

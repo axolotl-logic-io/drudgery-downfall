@@ -18,8 +18,5 @@ or {
   } where {
     $message = "Use settled or nextRenderingUpdate. A test of motion itself can call getAnimations under a biome-ignore comment that gives the reason."
   },
-  `userEvent.tab($...)` where {
-    $message = "Use tabForward to move focus to the next control."
-  },
   `new ClipboardEvent($...)` where { $message = "Use pasteText to paste." }
 } as $site where { register_diagnostic(span=$site, message=$message) }

@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, test, vi } from "vitest";
-import { page, userEvent } from "vitest/browser";
+import { type Locator, page, userEvent } from "vitest/browser";
 import {
   DONE_TASK,
   FIRST_TASK,
@@ -28,34 +28,25 @@ import {
   setUpGrimoirePage,
 } from "./render-grimoire-page-test-kit.tsx";
 
-vi.mock(
-  import("@/server/features/accounts/current-user.ts"),
-  () => import("#tests/runners/vitest/shared/current-user-test-kit.ts"),
-);
-vi.mock(
-  import("next/navigation"),
-  () => import("#tests/runners/vitest/shared/router-test-kit.ts"),
-);
-
 describe("grimoire Overview", () => {
   beforeEach(setUpGrimoirePage);
 
-  function tasks(): ReturnType<typeof page.getByRole> {
+  function tasks(): Locator {
     return page.getByRole(...named("region", TASKS.name));
   }
 
   describe("the dialog that adds a task to a pinned passage", () => {
     const TasksAdd = GRIMOIRE_OVERVIEW_COPY.addTo(TASKS);
 
-    function opener(): ReturnType<typeof page.getByRole> {
+    function opener(): Locator {
       return tasks().getByRole(...named("button", TasksAdd));
     }
 
-    function dialog(): ReturnType<typeof page.getByRole> {
+    function dialog(): Locator {
       return page.getByRole(...named("dialog", TasksAdd));
     }
 
-    function field(): ReturnType<typeof page.getByRole> {
+    function field(): Locator {
       return dialog().getByRole(...named("textbox", PASSAGES_COPY.task));
     }
 
@@ -106,7 +97,7 @@ describe("grimoire Overview", () => {
   });
 
   describe("checked-off tasks in a pinned passage", () => {
-    function checkboxOf(text: string): ReturnType<typeof page.getByRole> {
+    function checkboxOf(text: string): Locator {
       return tasks()
         .getByRole("listitem")
         .filter({ hasText: text })
@@ -151,7 +142,7 @@ describe("grimoire Overview", () => {
   });
 
   describe("dragging a task to another pinned passage", () => {
-    function handleOf(task: Task): ReturnType<typeof page.getByRole> {
+    function handleOf(task: Task): Locator {
       return tasks().getByRole(
         ...named("button", REORDER_COPY.reorder(task.text)),
       );

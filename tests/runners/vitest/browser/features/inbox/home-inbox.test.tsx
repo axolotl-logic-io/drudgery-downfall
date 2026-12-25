@@ -1,7 +1,7 @@
 import { describe, expect, test, vi } from "vitest";
-import { page } from "vitest/browser";
-import { render } from "vitest-browser-react";
+import { type Locator, page } from "vitest/browser";
 import { holdAction } from "#tests/runners/vitest/browser/shared/hold-action-test-kit.ts";
+import { renderInSite } from "#tests/runners/vitest/browser/shared/render-in-site-test-kit.tsx";
 import {
   FERN,
   SKETCH,
@@ -18,11 +18,6 @@ import { INBOX_COPY } from "@/copy/features/inbox/inbox.ts";
 import { PASSAGES_COPY } from "@/copy/features/passages/passages.ts";
 import { inboxTasks } from "@/rules/features/inbox/inbox.ts";
 
-vi.mock(
-  import("next/navigation"),
-  () => import("#tests/runners/vitest/shared/router-test-kit.ts"),
-);
-
 const ADDRESS = { grimoireId: STREAK_GRIMOIRE.grimoire.id, number: 2 } as const;
 const HOME: Parameters<typeof inboxTasks>[0] = {
   streaks: [STREAK_GRIMOIRE],
@@ -32,11 +27,11 @@ const HOME: Parameters<typeof inboxTasks>[0] = {
 const AWAKE = inboxTasks(HOME);
 const SNOOZED = inboxTasks({ ...HOME, snoozes: [ADDRESS] });
 
-function button(name: string): ReturnType<typeof page.getByRole> {
+function button(name: string): Locator {
   return page.getByRole(...named("button", name));
 }
 
-function sketch(): ReturnType<typeof page.getByRole> {
+function sketch(): Locator {
   return page.getByRole(
     ...named("checkbox", PASSAGES_COPY.toggle(SKETCH, false)),
   );
@@ -45,7 +40,7 @@ function sketch(): ReturnType<typeof page.getByRole> {
 describe("the Inbox on Home", () => {
   test("snoozing a task hides it at once, and Undo ends the snooze", async () => {
     const snooze = holdAction(vi.mocked(changeSnoozesAction));
-    await render(<HomeInbox tasks={AWAKE} />);
+    await renderInSite(<HomeInbox tasks={AWAKE} />);
     await button(INBOX_COPY.snoozeTask(SKETCH)).click();
 
     await expect.element(page.getByText(INBOX_COPY.empty)).toBeVisible();
@@ -75,7 +70,7 @@ describe("the Inbox on Home", () => {
 
   test("selecting Unsnooze all in the empty Inbox brings the tasks back", async () => {
     const unsnooze = holdAction(vi.mocked(changeSnoozesAction));
-    await render(<HomeInbox tasks={SNOOZED} />);
+    await renderInSite(<HomeInbox tasks={SNOOZED} />);
 
     await expect.element(page.getByText(INBOX_COPY.empty)).toBeVisible();
 
@@ -92,7 +87,7 @@ describe("the Inbox on Home", () => {
   });
 
   test("an Inbox with nothing snoozed offers no Unsnooze all", async () => {
-    await render(<HomeInbox tasks={[]} />);
+    await renderInSite(<HomeInbox tasks={[]} />);
 
     await expect.element(page.getByText(INBOX_COPY.empty)).toBeVisible();
     await expect
@@ -104,7 +99,7 @@ describe("the Inbox on Home", () => {
     vi.mocked(changeSnoozesAction).mockRejectedValueOnce(
       new TypeError("Failed to fetch"),
     );
-    await render(<HomeInbox tasks={AWAKE} />);
+    await renderInSite(<HomeInbox tasks={AWAKE} />);
     await button(INBOX_COPY.snoozeTask(SKETCH)).click();
 
     await expect
@@ -115,7 +110,7 @@ describe("the Inbox on Home", () => {
 
   test("a snooze that fails after the user leaves says so on the next page", async () => {
     const snooze = holdAction(vi.mocked(changeSnoozesAction));
-    const { rerender } = await render(<HomeInbox tasks={AWAKE} />);
+    const { rerender } = await renderInSite(<HomeInbox tasks={AWAKE} />);
     await button(INBOX_COPY.snoozeTask(SKETCH)).click();
     await snooze.called;
     usePathname.mockReturnValue("/timer");
@@ -130,7 +125,7 @@ describe("the Inbox on Home", () => {
 
   test("checking off a recurring task marks it done today", async () => {
     vi.mocked(markTaskPeriodAction).mockResolvedValueOnce({ kind: "saved" });
-    await render(<HomeInbox tasks={AWAKE} />);
+    await renderInSite(<HomeInbox tasks={AWAKE} />);
     await sketch().click();
 
     await expect
@@ -147,7 +142,7 @@ describe("the Inbox on Home", () => {
     const { id, passageId, grimoire, text } = FERN;
     const passage = { grimoireId: grimoire.id, passageId };
     const check = holdAction(vi.mocked(changeTaskAction));
-    await render(
+    await renderInSite(
       <HomeInbox tasks={inboxTasks({ ...HOME, oneOffs: [FERN] })} />,
     );
     const fern = page.getByRole(

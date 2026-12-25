@@ -1,6 +1,10 @@
 import preview from "#.storybook/preview.tsx";
 import { ENTRIES } from "#storybook/shared/grimoire-entries.ts";
-import { FOLIOS, FOUND, PINS } from "#storybook/shared/grimoire-folios.ts";
+import {
+  FOLIOS,
+  FOUND,
+  GRIMOIRE_PINS,
+} from "#storybook/shared/grimoire-folios.ts";
 import { Grimoires } from "@/components/features/grimoires/grimoires.tsx";
 
 const meta = preview.meta({
@@ -17,7 +21,7 @@ export const Populated = meta.story({
     query: "",
     browsing: {
       entries: ENTRIES,
-      pins: PINS,
+      pins: GRIMOIRE_PINS,
       folios: FOLIOS,
     },
     found: undefined,

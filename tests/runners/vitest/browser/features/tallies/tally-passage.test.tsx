@@ -1,9 +1,10 @@
 import type { JSX } from "react";
 import { describe, expect, test, vi } from "vitest";
-import { page, userEvent } from "vitest/browser";
-import { render } from "vitest-browser-react";
+import { type Locator, page, userEvent } from "vitest/browser";
 import { holdAction } from "#tests/runners/vitest/browser/shared/hold-action-test-kit.ts";
+import { renderInSite } from "#tests/runners/vitest/browser/shared/render-in-site-test-kit.tsx";
 import { sampleGrimoireId } from "#tests/runners/vitest/shared/id-test-kit.ts";
+import { samplePassage, sampleTask } from "#tests/shared/passage-test-kit.ts";
 import { named } from "#tests/shared/stable/named.ts";
 import { changeTaskAction } from "@/actions/features/passages/task-actions.ts";
 import { incrementTallyAction } from "@/actions/features/tallies/tally-actions.ts";
@@ -13,7 +14,6 @@ import { TALLY_DAYS } from "@/constants/features/tallies/tallies.ts";
 import { PASSAGES_COPY } from "@/copy/features/passages/passages.ts";
 import { TASK_EDIT_COPY } from "@/copy/features/passages/task-edit.ts";
 import { TALLIES_COPY } from "@/copy/features/tallies/tallies.ts";
-import type { Passage } from "@/domain/features/passages/passage.ts";
 import type { Task } from "@/domain/features/passages/task.ts";
 import {
   BOOKS,
@@ -25,35 +25,26 @@ import {
 
 const GRIMOIRE_ID = sampleGrimoireId();
 const TALLY_WORDS = PASSAGES_COPY.wordsOf("tally");
-const PASSAGE: Passage = {
+const PASSAGE = samplePassage({
   id: TALLY_PASSAGE_ID,
   name: "Counts",
   type: "tally",
-};
+});
 // One digit more than an amount can hold before its point.
 const TOO_MANY_DIGITS = 13;
 const TOO_LARGE = "1".repeat(TOO_MANY_DIGITS);
 const status = page.getByRole("status").filter({ hasText: TALLIES_COPY.saved });
 
-const CONTENTS: readonly Task[] = TALLY_GRIMOIRE.tallies.map(
-  ({ id, text }) => ({
-    id,
-    text,
-    taskNumber: null,
-    checkedOff: false,
-    recurring: false,
-    day: null,
-    cadence: "daily",
-    createdAt: new Date("2026-11-10T08:00:00Z"),
-  }),
+const CONTENTS = TALLY_GRIMOIRE.tallies.map(({ id, text }) =>
+  sampleTask({ id, text }),
 );
 
-function card(text: string): ReturnType<typeof page.getByRole> {
+function card(text: string): Locator {
   return page.getByRole("listitem").filter({ has: page.getByText(text) });
 }
 
 async function renderOnGrimoires(): Promise<void> {
-  await render(
+  await renderInSite(
     <GrimoireCardTasks
       label="Counts in Writing"
       grimoireId={GRIMOIRE_ID}
@@ -78,7 +69,7 @@ function shownPassage(contents: readonly Task[]): JSX.Element {
 }
 
 async function renderPassage(): Promise<void> {
-  await render(shownPassage(CONTENTS));
+  await renderInSite(shownPassage(CONTENTS));
 }
 
 describe("a tally passage", () => {
@@ -246,7 +237,7 @@ describe("a tally passage", () => {
 
   test("removing a tally focuses the next card's first control", async () => {
     const remove = holdAction(vi.mocked(changeTaskAction));
-    const view = await render(shownPassage(CONTENTS));
+    const view = await renderInSite(shownPassage(CONTENTS));
     await card(WORDS)
       .getByRole(...named("button", PASSAGES_COPY.actions(WORDS)))
       .click();

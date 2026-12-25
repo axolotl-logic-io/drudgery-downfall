@@ -1,5 +1,6 @@
+import { RedirectType, redirect } from "next/navigation";
 import { expect, test, vi } from "vitest";
-import { page, userEvent } from "vitest/browser";
+import { type Locator, page, userEvent } from "vitest/browser";
 import { render } from "vitest-browser-react";
 import { FOX_GRIMOIRE } from "#tests/runners/vitest/browser/shared/grimoire-samples.ts";
 import { usePathname } from "#tests/runners/vitest/shared/router-test-kit.ts";
@@ -16,15 +17,10 @@ import {
 } from "@/copy/features/grimoires/grimoires.ts";
 import { grimoirePath } from "@/util/features/grimoires/grimoire-path.ts";
 
-vi.mock(
-  import("next/navigation"),
-  () => import("#tests/runners/vitest/shared/router-test-kit.ts"),
-);
-
-const NEW_PASSAGE: string = GRIMOIRE_OVERVIEW_COPY.allPassages.newPassage;
+const NEW_PASSAGE = GRIMOIRE_OVERVIEW_COPY.allPassages.newPassage;
 const STARTED = grimoirePath(FOX_GRIMOIRE.id);
 
-function name(): ReturnType<typeof page.getByRole> {
+function name(): Locator {
   return page.getByRole(...named("textbox", NEW_GRIMOIRE_COPY.nameLabel));
 }
 
@@ -83,10 +79,8 @@ test("a name over the limit stays in the field, which says how to fix it", async
 
 // Sends a new grimoire that the server answers with a redirect to path.
 async function startThenRedirect(path: string): Promise<void> {
-  vi.mocked(startGrimoireAction).mockRejectedValueOnce(
-    Object.assign(new Error("NEXT_REDIRECT"), {
-      digest: `NEXT_REDIRECT;push;${path};303;`,
-    }),
+  vi.mocked(startGrimoireAction).mockImplementationOnce(() =>
+    redirect(path, RedirectType.push),
   );
   await render(<NewGrimoire />);
   await page.getByRole("button").click();
@@ -94,12 +88,12 @@ async function startThenRedirect(path: string): Promise<void> {
   await userEvent.keyboard("{Enter}");
 }
 
-function newGrimoire(): ReturnType<typeof page.getByRole> {
+function newGrimoire(): Locator {
   return page.getByRole(...named("button", NEW_GRIMOIRE_COPY.open));
 }
 
 // Opens the page of a grimoire, and returns its New passage button.
-async function openGrimoire(): Promise<ReturnType<typeof page.getByRole>> {
+async function openGrimoire(): Promise<Locator> {
   usePathname.mockReturnValue(STARTED);
   await render(
     <>

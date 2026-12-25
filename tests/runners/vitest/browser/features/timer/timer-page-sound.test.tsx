@@ -16,12 +16,6 @@ import type { TimerSchedule } from "@/domain/features/timer/schedule.ts";
 import { startBrowserTimer } from "@/hooks/features/timer/use-panel-schedule.ts";
 import { minutesAfter, phaseHeading, T } from "./timer-test-kit.tsx";
 
-vi.mock(import("next/navigation"), () => import("./timer-router-test-kit.ts"));
-vi.mock(
-  import("@/server/features/accounts/current-user.ts"),
-  () => import("#tests/runners/vitest/shared/current-user-test-kit.ts"),
-);
-
 const FIFTY_TEN: TimerSchedule = {
   workMinutes: 50,
   breakMinutes: 10,

@@ -1,41 +1,37 @@
+import { RedirectType, redirect } from "next/navigation";
 import type { ComponentProps, JSX } from "react";
-import { createRoot } from "react-dom/client";
 import { describe, expect, test, vi } from "vitest";
-import { page, userEvent } from "vitest/browser";
-import { render } from "vitest-browser-react";
+import { type Locator, page, userEvent } from "vitest/browser";
 import { holdAction } from "#tests/runners/vitest/browser/shared/hold-action-test-kit.ts";
+import {
+  errorPassedOn,
+  renderInSite,
+} from "#tests/runners/vitest/browser/shared/render-in-site-test-kit.tsx";
 import { retype } from "#tests/runners/vitest/browser/shared/stable/browser.ts";
 import {
   sampleGrimoireId,
   samplePassageId,
 } from "#tests/runners/vitest/shared/id-test-kit.ts";
 import { usePathname } from "#tests/runners/vitest/shared/router-test-kit.ts";
+import { samplePassage } from "#tests/shared/passage-test-kit.ts";
 import { named } from "#tests/shared/stable/named.ts";
 import { removeEssayAction } from "@/actions/features/essays/essay-actions.ts";
 import { savePassageAction } from "@/actions/features/passages/passage-actions.ts";
 import { removeZoteroPassageAction } from "@/actions/features/zotero/zotero-actions.ts";
 import { PassageArrival } from "@/components/features/passages/passage-arrival.tsx";
 import { PassageSettings } from "@/components/features/passages/passage-settings.tsx";
-import { NotificationProvider } from "@/components/features/site/notification.tsx";
 import { PASSAGE_WORD_MAX } from "@/constants/features/passages/passages.ts";
 import { ESSAY_COPY } from "@/copy/features/essays/essay.ts";
 import { PASSAGES_COPY } from "@/copy/features/passages/passages.ts";
 import { ZOTERO_COPY } from "@/copy/features/zotero/zotero.ts";
 import type { MoveGrimoire } from "@/domain/features/passages/move-choices.ts";
-import type { Passage } from "@/domain/features/passages/passage.ts";
 import { grimoirePath } from "@/util/features/grimoires/grimoire-path.ts";
 
-vi.mock(
-  import("next/navigation"),
-  () => import("#tests/runners/vitest/shared/router-test-kit.ts"),
-);
-
 const GRIMOIRE_ID = sampleGrimoireId();
-const TASKS: Passage = {
+const TASKS = samplePassage({
   id: samplePassageId(),
   name: "Tasks",
-  type: "task",
-};
+});
 const TRAVEL: MoveGrimoire = {
   id: GRIMOIRE_ID,
   name: "Travel",
@@ -88,16 +84,16 @@ function passage(): JSX.Element {
   );
 }
 
-function button(name: string): ReturnType<typeof page.getByRole> {
+function button(name: string): Locator {
   return page.getByRole(...named("button", name));
 }
 
-function dialog(): ReturnType<typeof page.getByRole> {
+function dialog(): Locator {
   return page.getByRole(...named("dialog", PASSAGES_COPY.settings));
 }
 
 async function openSettings(settings: JSX.Element): Promise<void> {
-  await render(settings);
+  await renderInSite(settings);
   await button(PASSAGES_COPY.settings).click();
 }
 
@@ -180,42 +176,27 @@ describe("a passage's settings", () => {
 
   test("the grimoire says that an essay was removed once it opens", async () => {
     const home = grimoirePath(GRIMOIRE_ID);
-    // What Next rejects a Server Action with when it redirects. Next's own
-    // boundary would catch it; here the page is drawn in a root that does.
-    vi.mocked(removeEssayAction).mockRejectedValueOnce(
-      Object.assign(new Error("NEXT_REDIRECT"), {
-        digest: `NEXT_REDIRECT;push;${home};303;`,
-      }),
+    vi.mocked(removeEssayAction).mockImplementationOnce(() =>
+      redirect(home, RedirectType.push),
     );
-    const redirected = Promise.withResolvers<unknown>();
-    const container = document.createElement("div");
-    document.body.append(container);
-    const root = createRoot(container, {
-      onUncaughtError: redirected.resolve,
-    });
-    root.render(<NotificationProvider>{essay()}</NotificationProvider>);
-    try {
+    await errorPassedOn(essay(), async () => {
       await button(PASSAGES_COPY.settings).click();
       await button(ESSAY_COPY.removeEssay).click();
       await page
         .getByRole(...named("alertdialog", ESSAY_COPY.removeTitle))
         .getByRole(...named("button", ESSAY_COPY.removeEssay))
         .click();
-      await redirected.promise;
-    } finally {
-      root.unmount();
-      container.remove();
-    }
+    });
 
     usePathname.mockReturnValue(home);
-    await render(<PassageArrival />);
+    await renderInSite(<PassageArrival />);
 
     await expect.element(page.getByText(PASSAGES_COPY.removed)).toBeVisible();
   });
 });
 
 describe("a settings request that gets no answer", () => {
-  function failure(): ReturnType<typeof page.getByRole> {
+  function failure(): Locator {
     return page
       .getByRole("alert")
       .filter({ hasText: PASSAGES_COPY.saveFailed });

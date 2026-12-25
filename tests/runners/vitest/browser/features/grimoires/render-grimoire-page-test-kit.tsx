@@ -1,11 +1,10 @@
 // What the grimoire page's browser tests share: the signed-in user and reads
-// each test starts from, and the page in its frame. Each test file mocks the
-// user and the router itself, as Vitest hoists vi.mock only in the file that
-// calls it.
-import { render } from "vitest-browser-react";
+// each test starts from, and the page in its frame.
+
 import { mockGrimoireOverview } from "#tests/runners/vitest/browser/shared/grimoire-overview-test-kit.ts";
 import { FOX_GRIMOIRE } from "#tests/runners/vitest/browser/shared/grimoire-samples.ts";
 import { inPageFrame } from "#tests/runners/vitest/browser/shared/page-frame-test-kit.tsx";
+import { renderInSite } from "#tests/runners/vitest/browser/shared/render-in-site-test-kit.tsx";
 import {
   LAPTOP_VIEWPORT,
   setViewport,
@@ -42,7 +41,7 @@ async function openGrimoirePage(section?: string): Promise<void> {
     params: Promise.resolve({ grimoireId: FOX_GRIMOIRE.id }),
     searchParams: Promise.resolve({ section }),
   });
-  await render(inPageFrame(content));
+  await renderInSite(inPageFrame(content));
 }
 
 export { openGrimoirePage, PASSAGE, setUpGrimoirePage };

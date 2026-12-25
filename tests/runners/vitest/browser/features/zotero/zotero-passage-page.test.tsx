@@ -1,8 +1,8 @@
 import React, { type JSX } from "react";
 import { describe, expect, test, vi } from "vitest";
-import { page, userEvent } from "vitest/browser";
-import { render } from "vitest-browser-react";
+import { type Locator, page, userEvent } from "vitest/browser";
 import { holdAction } from "#tests/runners/vitest/browser/shared/hold-action-test-kit.ts";
+import { renderInSite } from "#tests/runners/vitest/browser/shared/render-in-site-test-kit.tsx";
 import {
   sampleGrimoireId,
   samplePassageId,
@@ -27,7 +27,7 @@ import type {
 } from "@/domain/features/zotero/zotero-passage.ts";
 import { plainText } from "@/util/features/zotero/entry-text.ts";
 
-const COPY: typeof ZOTERO_COPY.list = ZOTERO_COPY.list;
+const COPY = ZOTERO_COPY.list;
 const GRIMOIRE_ID = sampleGrimoireId();
 const PASSAGE = samplePassageId();
 const AUSTEN_SECOND = /Brontë.*Austen.*Carroll/su;
@@ -46,6 +46,7 @@ const BALDWIN = reference("Baldwin, James", "Giovanni's Room", {
 const UNCHECKED_AUSTEN = reference("Austen, Jane", "Emma");
 const BRONTE = reference("Brontë, Charlotte", "Jane Eyre");
 const CARROLL = reference("Carroll, Lewis", "Alice's Adventures in Wonderland");
+const UNCHECKED_THREE = [UNCHECKED_AUSTEN, BRONTE, CARROLL];
 
 const BRONTE_BURIED: readonly ZoteroReference[] = [
   UNCHECKED_AUSTEN,
@@ -77,7 +78,7 @@ async function renderPage(
   zotero: ZoteroPassage,
   isOwner: boolean,
 ): Promise<void> {
-  await render(
+  await renderInSite(
     <ZoteroPassagePage
       grimoireId={GRIMOIRE_ID}
       zotero={zotero}
@@ -168,7 +169,7 @@ describe("the page of a Zotero List passage", () => {
   });
 
   describe("reordering references", () => {
-    function handleOf(of: ZoteroReference): ReturnType<typeof page.getByRole> {
+    function handleOf(of: ZoteroReference): Locator {
       return page.getByRole(
         ...named("button", REORDER_COPY.reorder(plainText(of.entry))),
       );
@@ -176,7 +177,7 @@ describe("the page of a Zotero List passage", () => {
 
     test("the down arrow moves a reference and leaves focus on its handle", async () => {
       const move = holdAction(vi.mocked(changeZoteroReferenceAction));
-      const view = await render(listed([UNCHECKED_AUSTEN, BRONTE, CARROLL]));
+      const view = await renderInSite(listed(UNCHECKED_THREE));
       handleOf(UNCHECKED_AUSTEN).element().focus();
       await userEvent.keyboard("{ArrowDown}");
 
@@ -202,7 +203,7 @@ describe("the page of a Zotero List passage", () => {
   describe("burying references", () => {
     const buried = page.getByRole(...named("list", COPY.buried));
 
-    function actionsOf(of: ZoteroReference): ReturnType<typeof page.getByRole> {
+    function actionsOf(of: ZoteroReference): Locator {
       return page.getByRole(
         ...named("button", COPY.actions(plainText(of.entry))),
       );
@@ -213,9 +214,7 @@ describe("the page of a Zotero List passage", () => {
       const later = Array.from({ length: 24 }, (_, index) =>
         reference("Dickens, Charles", `Volume ${index + 1}`),
       );
-      const view = await render(
-        listed([UNCHECKED_AUSTEN, BRONTE, CARROLL, ...later]),
-      );
+      const view = await renderInSite(listed([...UNCHECKED_THREE, ...later]));
       await userEvent.click(actionsOf(BRONTE));
       const passageBefore = window.scrollY;
       await userEvent.click(page.getByRole(...named("menuitem", COPY.bury)));
@@ -254,10 +253,8 @@ describe("the page of a Zotero List passage", () => {
       vi.mocked(changeZoteroReferenceAction).mockResolvedValue({
         kind: "saved",
       });
-      const { rerender } = await render(
-        <React.Activity>
-          {listed([UNCHECKED_AUSTEN, BRONTE, CARROLL])}
-        </React.Activity>,
+      const { rerender } = await renderInSite(
+        <React.Activity>{listed(UNCHECKED_THREE)}</React.Activity>,
       );
       await userEvent.click(actionsOf(BRONTE));
       await userEvent.click(page.getByRole(...named("menuitem", COPY.bury)));
@@ -277,7 +274,7 @@ describe("the page of a Zotero List passage", () => {
 
     test("a refused bury doesn't move focus when someone else buries the reference", async () => {
       const bury = holdAction(vi.mocked(changeZoteroReferenceAction));
-      const view = await render(listed([UNCHECKED_AUSTEN, BRONTE, CARROLL]));
+      const view = await renderInSite(listed(UNCHECKED_THREE));
       await userEvent.click(actionsOf(BRONTE));
       await userEvent.click(page.getByRole(...named("menuitem", COPY.bury)));
 

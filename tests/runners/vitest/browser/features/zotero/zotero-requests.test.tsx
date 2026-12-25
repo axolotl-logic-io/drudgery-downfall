@@ -4,11 +4,13 @@
 
 import { redirect } from "next/navigation";
 import type { JSX } from "react";
-import { createRoot } from "react-dom/client";
 import { beforeEach, describe, expect, test, vi } from "vitest";
 import { page } from "vitest/browser";
-import { render } from "vitest-browser-react";
 import { holdAction } from "#tests/runners/vitest/browser/shared/hold-action-test-kit.ts";
+import {
+  errorPassedOn,
+  renderInSite,
+} from "#tests/runners/vitest/browser/shared/render-in-site-test-kit.tsx";
 import { sampleGrimoireId } from "#tests/runners/vitest/shared/id-test-kit.ts";
 import {
   reference,
@@ -26,7 +28,6 @@ import {
   disconnectZoteroAction,
 } from "@/actions/features/zotero/zotero-setup-actions.ts";
 import { NewPassageDialog } from "@/components/features/grimoires/new-passage-dialog.tsx";
-import { NotificationProvider } from "@/components/features/site/notification.tsx";
 import { ZoteroPassagePage } from "@/components/features/zotero/zotero-passage-page.tsx";
 import { ZoteroSetupPanel } from "@/components/features/zotero/zotero-setup.tsx";
 import { GRIMOIRE_OVERVIEW_COPY } from "@/copy/features/grimoires/grimoire-overview.ts";
@@ -36,16 +37,8 @@ import type { ZoteroSetup } from "@/domain/features/zotero/zotero-setup.ts";
 import { grimoirePath } from "@/util/features/grimoires/grimoire-path.ts";
 import { plainText } from "@/util/features/zotero/entry-text.ts";
 
-// Tests use Next's own redirect, with the router of the test kit.
-vi.mock(import("next/navigation"), async (importOriginal) => {
-  const { useRouter } = await import(
-    "#tests/runners/vitest/shared/router-test-kit.ts"
-  );
-  return { ...(await importOriginal()), useRouter };
-});
-
-const LIST: typeof ZOTERO_COPY.list = ZOTERO_COPY.list;
-const SETUP: typeof ZOTERO_COPY.setup = ZOTERO_COPY.setup;
+const LIST = ZOTERO_COPY.list;
+const SETUP = ZOTERO_COPY.setup;
 const GRIMOIRE_ID = sampleGrimoireId();
 const DROPPED = new TypeError("Failed to fetch");
 const EMMA = reference("Austen, Jane", "Emma");
@@ -58,7 +51,7 @@ const CONNECTED: ZoteroSetup = {
   ],
 };
 
-const PASSAGE: JSX.Element = (
+const PASSAGE = (
   <ZoteroPassagePage
     grimoireId={GRIMOIRE_ID}
     zotero={zoteroPassage({ references: [EMMA] })}
@@ -66,8 +59,7 @@ const PASSAGE: JSX.Element = (
   />
 );
 
-const DIALOG: typeof GRIMOIRE_OVERVIEW_COPY.newPassage =
-  GRIMOIRE_OVERVIEW_COPY.newPassage;
+const DIALOG = GRIMOIRE_OVERVIEW_COPY.newPassage;
 
 // The New passage dialog with Zotero setup in it, as when the owner comes back
 // from Zotero, or without it, as before it loads.
@@ -102,7 +94,7 @@ describe("requests to Zotero that get no answer", () => {
   });
 
   test("a reference's checkmark goes back and the page says it was not saved", async () => {
-    await render(PASSAGE);
+    await renderInSite(PASSAGE);
     const check = page.getByRole(
       ...named("checkbox", LIST.check(plainText(EMMA.entry))),
     );
@@ -115,7 +107,7 @@ describe("requests to Zotero that get no answer", () => {
   });
 
   test("the Sync button says that the sync could not be started and can be pressed again", async () => {
-    await render(PASSAGE);
+    await renderInSite(PASSAGE);
     const sync = page.getByRole(...named("button", LIST.sync));
     await sync.click();
 
@@ -124,7 +116,7 @@ describe("requests to Zotero that get no answer", () => {
   });
 
   test("disconnect says that it failed and keeps the account", async () => {
-    await render(setupPanel(CONNECTED));
+    await renderInSite(setupPanel(CONNECTED));
     const disconnect = page.getByRole(
       ...named("button", SETUP.steps.disconnect),
     );
@@ -146,7 +138,7 @@ describe("requests to Zotero that get no answer", () => {
   });
 
   test("connect shows the failure beside its button", async () => {
-    await render(setupPanel({ kind: "not-connected" }));
+    await renderInSite(setupPanel({ kind: "not-connected" }));
     const connect = page.getByRole(...named("button", SETUP.connect));
     await connect.click();
 
@@ -157,7 +149,7 @@ describe("requests to Zotero that get no answer", () => {
   });
 
   test("create keeps the collection and checkmarks the owner chose", async () => {
-    await render(setupPanel(CONNECTED));
+    await renderInSite(setupPanel(CONNECTED));
     const gardens = page.getByRole(...named("radio", "Gardens"));
     const checkable = page.getByRole(...named("checkbox", SETUP.checkable));
     await gardens.click();
@@ -192,21 +184,12 @@ describe("requests to Zotero that get no answer", () => {
     "a redirect that answers $request goes on to Next",
     async ({ action, content, button }) => {
       action.mockImplementation(() => redirect("/sign-in"));
-      const passedOn = Promise.withResolvers<unknown>();
-      const container = document.createElement("div");
-      document.body.append(container);
-      const root = createRoot(container, { onUncaughtError: passedOn.resolve });
-      root.render(<NotificationProvider>{content}</NotificationProvider>);
-      try {
-        await page.getByRole(...named("button", button)).click();
 
-        await expect(passedOn.promise).resolves.toMatchObject({
-          message: "NEXT_REDIRECT",
-        });
-      } finally {
-        root.unmount();
-        container.remove();
-      }
+      await expect(
+        errorPassedOn(content, () =>
+          page.getByRole(...named("button", button)).click(),
+        ),
+      ).resolves.toMatchObject({ message: "NEXT_REDIRECT" });
     },
   );
 });
@@ -214,7 +197,7 @@ describe("requests to Zotero that get no answer", () => {
 describe("the import of a collection", () => {
   test("keeps the New passage dialog open until it is done", async () => {
     const create = holdAction(vi.mocked(createZoteroPassageAction));
-    await render(setupPanel(CONNECTED));
+    await renderInSite(setupPanel(CONNECTED));
     const dialog = page.getByRole(
       ...named("dialog", DIALOG.titleOf("zotero-collection")),
     );
@@ -244,7 +227,7 @@ describe("focus in the Zotero step", () => {
   const next = page.getByRole(...named("button", DIALOG.next));
 
   test("goes to the first collection when the step opens", async () => {
-    await render(setupPanel(CONNECTED));
+    await renderInSite(setupPanel(CONNECTED));
     await page.getByRole(...named("button", DIALOG.back)).click();
     await next.click();
 
@@ -252,7 +235,7 @@ describe("focus in the Zotero step", () => {
   });
 
   test("goes to the first collection when the collections load, and the loading text is announced", async () => {
-    const view = await render(setupPanel());
+    const view = await renderInSite(setupPanel());
     await page
       .getByRole(
         ...named("button", GRIMOIRE_OVERVIEW_COPY.allPassages.newPassage),
@@ -280,7 +263,7 @@ describe("focus in the Zotero step", () => {
 
   test("goes to Connect once Zotero is disconnected", async () => {
     const disconnect = holdAction(vi.mocked(disconnectZoteroAction));
-    const view = await render(setupPanel(CONNECTED));
+    const view = await renderInSite(setupPanel(CONNECTED));
     await page.getByRole(...named("button", SETUP.steps.disconnect)).click();
     await page
       .getByRole("alertdialog")

@@ -1,6 +1,6 @@
 import { describe, expect, test, vi } from "vitest";
 import { page } from "vitest/browser";
-import { render } from "vitest-browser-react";
+import { renderInSite } from "#tests/runners/vitest/browser/shared/render-in-site-test-kit.tsx";
 import { GNOME } from "#tests/shared/fight-view-test-kit.ts";
 import { named } from "#tests/shared/stable/named.ts";
 import { changeFightAction } from "@/actions/features/fights/fight-actions.ts";
@@ -29,7 +29,7 @@ const VIEW: FightView = {
 describe("fleeing a fight", () => {
   test("feedback and Undo belong to the fight that was fled", async () => {
     vi.mocked(changeFightAction).mockResolvedValueOnce({ kind: "saved" });
-    const card = await render(<FightCard view={VIEW} />);
+    const card = await renderInSite(<FightCard view={VIEW} />);
     await page.getByRole(...named("button", FIGHTS_COPY.flee)).click();
 
     const result = {

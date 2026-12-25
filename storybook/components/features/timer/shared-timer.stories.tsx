@@ -1,17 +1,15 @@
 import preview from "#.storybook/preview.tsx";
-import {
-  SHARED_TIMER_ACCOUNT,
-  SHARED_TIMER_SCHEDULE,
-} from "#storybook/shared/timer.ts";
+import { stopClock, TIMER_ACCOUNT, WORKING } from "#storybook/shared/timer.ts";
 import { SharedTimer } from "@/components/features/timer/shared-timer.tsx";
 
 // Another account's timer, as a stream link shows it. It polls that
 // account's timer for changes.
 const meta = preview.meta({
   component: SharedTimer,
+  beforeEach: stopClock,
   args: {
-    account: SHARED_TIMER_ACCOUNT,
-    initial: SHARED_TIMER_SCHEDULE,
+    account: TIMER_ACCOUNT,
+    initial: WORKING,
   },
 });
 

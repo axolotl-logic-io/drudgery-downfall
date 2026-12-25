@@ -1,4 +1,4 @@
-import { describe, expect, test, vi } from "vitest";
+import { describe, expect, test } from "vitest";
 import { page } from "vitest/browser";
 import {
   effects,
@@ -17,12 +17,10 @@ import {
   T,
 } from "./timer-test-kit.tsx";
 
-vi.mock(import("next/navigation"), () => import("./timer-router-test-kit.ts"));
-
 const HALF_MINUTE_MS = 30_000;
 const WORK = 50;
 const BREAK = 10;
-const CYCLE: number = WORK + BREAK;
+const CYCLE = WORK + BREAK;
 const FIFTY_TEN: TimerSchedule = {
   workMinutes: WORK,
   breakMinutes: BREAK,

@@ -3,24 +3,19 @@
 
 import { redirect } from "next/navigation";
 import type { JSX } from "react";
-import { createRoot } from "react-dom/client";
 import { describe, expect, test, vi } from "vitest";
 import { page } from "vitest/browser";
 import { render } from "vitest-browser-react";
 import { holdAction } from "#tests/runners/vitest/browser/shared/hold-action-test-kit.ts";
+import { errorPassedOn } from "#tests/runners/vitest/browser/shared/render-in-site-test-kit.tsx";
 import { nextRenderingUpdate } from "#tests/runners/vitest/browser/shared/stable/browser.ts";
 import { chooseOption } from "#tests/runners/vitest/browser/shared/stable/combobox.browser.ts";
-import {
-  sampleGrimoireId,
-  sampleNodeId,
-  samplePassageId,
-} from "#tests/runners/vitest/shared/id-test-kit.ts";
+import { sampleNodeId } from "#tests/runners/vitest/shared/id-test-kit.ts";
 import { named } from "#tests/shared/stable/named.ts";
 import {
   changeOutlineAction,
   saveParagraphAction,
 } from "@/actions/features/essays/essay-actions.ts";
-import { ParagraphEditor } from "@/components/features/essays/paragraph-editor.tsx";
 import { ESSAY_COPY as COPY } from "@/copy/features/essays/essay.ts";
 import type { OutlineNode } from "@/domain/features/essays/outline.ts";
 import type {
@@ -28,12 +23,7 @@ import type {
   ParagraphTarget,
   ParagraphView,
 } from "@/domain/features/essays/paragraph.ts";
-
-// The kit's router, and Next's own redirect and what passes it on.
-vi.mock(import("next/navigation"), async (importOriginal) => ({
-  ...(await importOriginal()),
-  ...(await import("#tests/runners/vitest/shared/router-test-kit.ts")),
-}));
+import { paragraphEditor } from "./paragraph-editor-test-kit.tsx";
 
 const SECTION: Extract<OutlineNode, { readonly kind: "section" }> = {
   id: sampleNodeId(),
@@ -60,22 +50,14 @@ const field = page.getByRole(...named("textbox", COPY.paragraphText));
 const save = page.getByRole(...named("button", COPY.save));
 
 function editor(target: ParagraphTarget = { id: PARAGRAPH.id }): JSX.Element {
-  return (
-    <ParagraphEditor
-      address={{ grimoireId: sampleGrimoireId(), essayId: samplePassageId() }}
-      title="Rivers Remembered"
-      target={target}
-      view={{
-        paragraphs: [PARAGRAPH, NEXT_PARAGRAPH],
-        current: "id" in target ? PARAGRAPH : undefined,
-        index: 0,
-        section: null,
-        sectionId: null,
-        sections: [SECTION],
-        canJoin: false,
-        collections: [],
-      }}
-    />
+  return paragraphEditor(
+    PARAGRAPH,
+    {
+      paragraphs: [PARAGRAPH, NEXT_PARAGRAPH],
+      current: "id" in target ? PARAGRAPH : undefined,
+      sections: [SECTION],
+    },
+    { target },
   );
 }
 
@@ -89,23 +71,6 @@ async function moveToSection(): Promise<void> {
     .getByRole(...named("dialog", COPY.moveTo))
     .getByRole(...named("button", COPY.save))
     .click();
-}
-
-// Runs act on an editor whose action answers with a redirect. Answers the
-// error that goes on past the editor, which is how Next gets the redirect.
-async function errorPassedOn(act: () => Promise<void>): Promise<unknown> {
-  const passedOn = Promise.withResolvers<unknown>();
-  const container = document.createElement("div");
-  document.body.append(container);
-  const root = createRoot(container, { onUncaughtError: passedOn.resolve });
-  root.render(editor());
-  try {
-    await act();
-    return await passedOn.promise;
-  } finally {
-    root.unmount();
-    container.remove();
-  }
 }
 
 describe("a refused paragraph save", () => {
@@ -189,7 +154,7 @@ describe("a refused paragraph save", () => {
     );
 
     await expect(
-      errorPassedOn(async () => {
+      errorPassedOn(editor(), async () => {
         await field.fill(DRAFT);
         await save.click();
       }),
@@ -219,8 +184,10 @@ describe("a refused paragraph move", () => {
       redirect("/sign-in"),
     );
 
-    await expect(errorPassedOn(moveToSection)).resolves.toMatchObject({
-      message: "NEXT_REDIRECT",
-    });
+    await expect(errorPassedOn(editor(), moveToSection)).resolves.toMatchObject(
+      {
+        message: "NEXT_REDIRECT",
+      },
+    );
   });
 });
