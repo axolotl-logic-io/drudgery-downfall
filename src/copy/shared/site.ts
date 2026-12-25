@@ -1,7 +1,6 @@
 // The text the site shows lives in src/copy/, one module per area of the
 // site, and components render it from there rather than writing it inline.
-// Only the messages of the app's own error cases live elsewhere, in
-// src/util/shared/app-error.ts.
+// The messages of the app's own error cases are in src/util/shared/app-error.ts.
 // This module holds the site's own name and tagline, its panel's text, the
 // name its email is sent under, and pageTitle, which every page's title goes
 // through.

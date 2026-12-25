@@ -1,7 +1,7 @@
 // Reads how each grimoire is shared, alongside the grimoire, for whoever it is
-// open to: whether it has members, and whose it is. Lists of grimoires, the
-// grimoire to continue and the Quick Add choice show it, since a private
-// grimoire and a multi-user one often have the same name.
+// open to: whether it has members, and whose it is. The site shows it beside
+// the name, since a private grimoire and a multi-user one often have the same
+// name.
 
 import { eq, sql } from "drizzle-orm";
 import { QueryBuilder } from "drizzle-orm/pg-core";

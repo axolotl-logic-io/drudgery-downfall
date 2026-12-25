@@ -55,7 +55,7 @@ async function endEverySession(id: UserId): Promise<void> {
   );
 }
 
-// Saves name as the owner's name. The name must already be checked
+// Saves name as the signed-in user's own name. The name must already be checked
 // (checkUserName), because the column's check is a little looser.
 async function saveUserName(owner: UserId, name: string): Promise<void> {
   const [saved] = await withAppErrors("saveUserName", () =>
@@ -69,9 +69,9 @@ async function saveUserName(owner: UserId, name: string): Promise<void> {
   expireOwnRead(owner, "user");
 }
 
-// Saves the owner's time zone. Answers "missing", saving nothing, when
-// Postgres has no zone of that name. A time zone moves the midnights of the
-// owner and of everyone in their grimoires.
+// Saves the signed-in user's own time zone. Answers "missing", saving nothing,
+// when Postgres has no zone of that name. A time zone moves the midnights of the
+// user and of everyone in the grimoires they own.
 async function saveTimeZone(
   owner: UserId,
   timeZone: string,

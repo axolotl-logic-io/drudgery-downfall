@@ -93,7 +93,6 @@ const GRIMOIRE_OVERVIEW_COPY = {
     cancel: "Cancel",
     loadingZotero: "Opening Zotero setup…",
   },
-  // The panel beside the grimoire with its Timer and Essay tools.
   panel: {
     label: "Grimoire panel",
     expand: "Open grimoire panel",

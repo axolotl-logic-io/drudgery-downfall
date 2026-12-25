@@ -1,10 +1,8 @@
 // Lint policy: Biome's `all` preset with every rule group, nursery included,
 // raised to "error", so any diagnostic fails `mise run lint`. The domains of
 // frameworks this app does not use are off, and scoped overrides name their
-// files and the framework or platform practice that needs them. The policy
-// exceptions are the function size and complexity metrics (#187) and the
-// nursery rules that contradict this codebase's conventions, each listed by
-// name below; every other rule of their groups stays on.
+// files and the framework or platform practice that needs them. The override
+// for every file names each rule that is off everywhere, with its reason.
 {
   "$schema": "https://biomejs.dev/schemas/2.6.11/schema.json",
   "plugins": [
@@ -268,11 +266,9 @@
       "includes": ["**"],
       "linter": {
         "rules": {
-          // Function length and cognitive complexity are design signals for an
-          // explicit Safe Refactor task (#187), not default gate failures.
-          // Only these metric rules are off; the rest of the complexity group,
-          // and every other group, stay on. File length has its own limit
-          // under "style". Biome has no separate cyclomatic complexity rule.
+          // Function length and cognitive complexity are design signals, not
+          // reasons to fail the lint task. File length has its own limit under
+          // "style". Biome has no separate cyclomatic complexity rule.
           "complexity": {
             "noExcessiveCognitiveComplexity": "off",
             "noExcessiveLinesPerFunction": "off"
@@ -311,7 +307,7 @@
             // noTailwindRawColors, noUnsafeTypeAssertion and
             // useTailwindSortedClasses.
 
-            // A size metric (#187), as for complexity above.
+            // A size metric, as for complexity above.
             "noExcessiveStatementsPerFunction": "off",
 
             // Test conventions. Tests share setup through hooks, and Node test

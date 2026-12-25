@@ -11,8 +11,8 @@ export const metadata: Metadata = {
   title: LOGIN_COPY.title,
 };
 
-// The sign-in page, which every page shows to a signed-out visitor: their
-// email address alone, for a sign-in link.
+// The sign-in page, where a private page sends a signed-out visitor
+// (src/proxy.ts): their email address alone, for a sign-in link.
 // The action reads the destination from the submitted address.
 export default async function SignInPage({
   searchParams,

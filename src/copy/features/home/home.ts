@@ -11,12 +11,6 @@ import { pageTitle } from "@/copy/shared/site.ts";
 import type { HomeWidget } from "@/domain/features/home/home-pins.ts";
 import type { Cadence, DayMark } from "@/domain/features/streaks/streaks.ts";
 
-// Home, the signed-in landing page: the widgets the user pins, which are their
-// health and experience (src/copy/features/health/health.ts), their Fight card
-// (src/copy/features/fights/fights.ts), the streaks of every recurring task
-// across their grimoires, by cadence (src/copy/features/streaks/cadence.ts), and
-// their Inbox (src/copy/features/inbox/inbox.ts).
-// Then the site panel's link to it.
 const MARK_TEXT: Readonly<Record<DayMark, string>> = {
   done: "checked off",
   missed: "not checked off",
@@ -66,6 +60,11 @@ const WIDGETS: Readonly<Record<HomeWidget, WidgetCopy>> = {
   },
 };
 
+// Home, the signed-in landing page: the widgets the user pins, which are their
+// health and experience (src/copy/features/health/health.ts), their Fight card
+// (src/copy/features/fights/fights.ts), the streaks of every recurring task
+// across their grimoires, by cadence (src/copy/features/streaks/cadence.ts), and
+// their Inbox (src/copy/features/inbox/inbox.ts).
 const HOME_COPY = {
   title: pageTitle("Home"),
   heading: "Home",

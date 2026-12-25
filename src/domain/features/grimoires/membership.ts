@@ -48,8 +48,8 @@ interface GrimoirePeople {
   readonly invited: readonly GrimoirePerson[];
 }
 
-// A grimoire the user is invited to and hasn't accepted, as Pending lists it:
-// the grimoire's name and who invited them, and nothing else of the grimoire.
+// A grimoire the user is invited to and hasn't accepted: its name and who
+// invited them, and nothing else of the grimoire.
 type PendingGrimoire = Row<typeof PENDING_FIELDS> & {
   // The inviter's display name.
   readonly invitedBy: string;

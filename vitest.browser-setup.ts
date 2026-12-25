@@ -35,7 +35,7 @@ vi.mock(
 // page is that much taller than the window. A test's scrollIntoView() or
 // focus() then scrolls the runner page too, and the offset lasts into later
 // tests and files, pushing what is pinned to the top of the window above it
-// by those pixels (#624). As a block, the iframe fills the runner page
+// by those pixels. As a block, the iframe fills the runner page
 // exactly, which then can't scroll.
 const RUNNER_STYLE_ID = "vitest-tester-frame-fills-page";
 function keepRunnerPageStill(): void {
@@ -85,9 +85,7 @@ beforeEach(async () => {
   await setViewport(server.config.browser.viewport);
 });
 
-// Grimoires and a grimoire's Members tab reach these. Tests of membership flows
-// supply their own results; by default a grimoire shows no Members tab, the
-// user has no pending invitations, and no emailed link is an invitation's.
+// By default no emailed link is an invitation's.
 vi.mock(import("@/server/features/grimoires/membership-reads.ts"), () => ({
   readInvitationLink: vi.fn(() => Promise.resolve(undefined)),
 }));
@@ -106,7 +104,7 @@ vi.mock(import("@/server/features/grimoires/grimoire-search-reads.ts"), () => ({
 }));
 
 // Home reads all it shows of its own here. By default the user has no
-// task, and page tests show every section, in a row of its own.
+// task, and has pinned every widget, each in a row of its own.
 vi.mock(import("@/server/features/home/home-reads.ts"), async () => {
   const { EVERY_HOME_PIN } = await import("#tests/shared/home-pins-samples.ts");
   return {

@@ -32,7 +32,7 @@ const ICON_PATHS = {
   // A funnel, for the filters that narrow a list.
   filter: { stroke: "M2.5 3h11L9.25 8.25v4.25l-2.5 1.25v-5.5z" },
   "move-task": { stroke: "M2.5 8h8M8 5l3 3-3 3M13.5 2.5v11" },
-  // Arrows for moving an item up or down a list, such as Tasks.
+  // An upward chevron, for moving an item up a list.
   "chevron-up": { stroke: "m4 10 4-4 4 4" },
   // A downward chevron, for a list or a section that opens.
   "chevron-down": { stroke: "m4 6 4 4 4-4" },

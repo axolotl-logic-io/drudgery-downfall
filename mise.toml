@@ -12,7 +12,8 @@ _.path = ["{{config_root}}/node_modules/.bin"]
 # Node warns about each script it reads as an ES module; that is expected.
 NODE_OPTIONS = "--disable-warning=MODULE_TYPELESS_PACKAGE_JSON"
 
-# A task runs one tool, or the script in scripts/ named like it.
+# A script that a task is named for is in scripts/, in a folder for the task's
+# prefix: db:up runs scripts/db/up.ts.
 
 [tasks.setup]
 description = "Install dependencies, start the database servers, migrate this checkout's development database, which empties a worktree's if its migrations differ, and install the test browsers"

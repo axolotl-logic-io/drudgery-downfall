@@ -83,7 +83,7 @@ async function wheelUp(context: BrowserCommandContext): Promise<void> {
 }
 
 // How many test files each browser project runs at once. With more, the first
-// tests can exceed their timeout on a busy machine (#351).
+// tests can exceed their timeout on a busy machine.
 const BROWSER_FILES_AT_ONCE = 2;
 
 // Every browser project runs its tests in Chromium only.
@@ -111,15 +111,15 @@ type BrowserProjectName = Exclude<
   "server" | "storybook"
 >;
 
+const browserRun = crypto.randomUUID();
+const browserHeaders = testRequestHeaders(browserRun);
+const BROWSER_API = { port: 0, host: "127.0.0.1" };
 // The site's stylesheet and Next's client code, for every browser project.
 // The site is styled by Tailwind utilities generated from globals.css; Next
 // builds them with @tailwindcss/turbopack. Next's client code, such as
 // next/link, reads process.env, which only Node defines. Vite still replaces
 // process.env.NODE_ENV. prebundledBrowserDeps fixes the dependencies Vite
 // pre-bundles, so none is optimized mid-run.
-const browserRun = crypto.randomUUID();
-const browserHeaders = testRequestHeaders(browserRun);
-const BROWSER_API = { port: 0, host: "127.0.0.1" };
 // The React Compiler runs only in the Next.js build, so these tests and the
 // stories render components without it. The Playwright tests, which use the
 // production build, are the ones that cover compiled components.
@@ -270,7 +270,7 @@ export default defineConfig({
   test: {
     // Before each test, every mock goes back to the implementation it was made
     // with, and every vi.spyOn spy is taken off its object, so no test's
-    // result depends on the tests that ran before it (#1206). A test, or its
+    // result depends on the tests that ran before it. A test, or its
     // beforeEach, sets up every answer it relies on: one set up at a file's
     // top or in beforeAll is gone by the first test.
     mockReset: true,

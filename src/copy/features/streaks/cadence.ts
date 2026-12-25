@@ -1,10 +1,10 @@
 import type { Cadence } from "@/domain/features/streaks/streaks.ts";
 
 interface CadenceWords {
-  // The cadence on its own, as in "Repeats weekly" or "2 weekly".
+  // The cadence on its own, as in "Repeats weekly".
   readonly adverb: string;
   readonly label: string;
-  // The period, as in "3-week streak".
+  // The unit after a streak's number, for a streak of one and for any other.
   readonly one: string;
   readonly many: string;
   // Home's table of the recurring tasks with this cadence, for screen

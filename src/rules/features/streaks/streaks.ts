@@ -3,9 +3,9 @@
 // or the month that holds a date, each starting at midnight in the grimoire
 // owner's time zone (src/server/shared/db/grimoire-today.ts). A task was done
 // in a period when someone checked it off on a date in it. A streak is a
-// recurring task's run of consecutive periods with it done, and its chain shows
-// its recent periods. It imports nothing from the server, because the browser
-// shows the streaks of the tasks as they change.
+// recurring task's run of consecutive periods with it done. This file imports
+// nothing from the server, because the browser shows the streaks of the tasks as
+// they change.
 import { DAYS_PER_WEEK } from "@/constants/shared/time.ts";
 import type {
   Cadence,
