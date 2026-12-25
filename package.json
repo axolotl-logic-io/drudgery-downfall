@@ -43,6 +43,7 @@
     "dependency-cruiser": "18.9.1",
     "drizzle-kit": "^0.31.11",
     "memfs": "^4.80.0",
+    "oxc-transform-react": "^0.152.0",
     "storybook": "^11.0.7",
     "tailwindcss": "4.3.3",
     "typescript": "5.9.3",
