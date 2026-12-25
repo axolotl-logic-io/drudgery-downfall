@@ -22,6 +22,8 @@ const FIGHT: FightInProgress = {
   hitPointsLeft: 5,
 };
 
+const MANY_SLAYINGS = 1234;
+
 function listFrame(Story: ComponentType): JSX.Element {
   return (
     <ul className="grid">
@@ -55,6 +57,16 @@ export const SlainBefore = meta.story({
       monster: GNOME,
       locked: false,
       slayings: 4,
+    },
+  },
+});
+
+export const SlainManyTimes = meta.story({
+  args: {
+    row: {
+      monster: TROGLODYTE,
+      locked: false,
+      slayings: MANY_SLAYINGS,
     },
   },
 });

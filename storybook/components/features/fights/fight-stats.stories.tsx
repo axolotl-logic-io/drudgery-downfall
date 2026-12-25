@@ -16,8 +16,6 @@ export const StatSheet = meta.story({});
 
 export const StatSheetWithHitPoints = meta.story({ args: { hitPoints: true } });
 
-export const StatSheetWithSlayings = meta.story({ args: { slayings: 4 } });
-
 export const HitPoints = meta.story({
   render: () => (
     <FightHitPoints hitPointsLeft={HIT_POINTS_LEFT} monster={TROGLODYTE} />

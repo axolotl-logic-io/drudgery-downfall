@@ -5,19 +5,15 @@ import { MonsterArt } from "@/components/features/fights/monster-art.tsx";
 import { MONSTER_INK } from "@/components/features/fights/monster-art-classes.ts";
 import type { Monster } from "@/domain/features/fights/monsters.ts";
 
-type PortraitVariant = "sheet" | "badlands" | "result";
-
-const BESIDE_SHEET = `min-h-0 flex-1 ${MONSTER_INK}`;
+type PortraitVariant = "sheet" | "result";
 
 const PORTRAIT_CLASSES: Readonly<
   Record<PortraitVariant, { readonly figure: string; readonly drawing: string }>
 > = {
   sheet: {
-    figure:
-      "aspect-trading-card h-full max-h-fight-illustration-max-height min-w-fight-illustration",
-    drawing: BESIDE_SHEET,
+    figure: FIGHT_PORTRAIT_STRETCH_CLASSES,
+    drawing: `min-h-0 flex-1 ${MONSTER_INK}`,
   },
-  badlands: { figure: FIGHT_PORTRAIT_STRETCH_CLASSES, drawing: BESIDE_SHEET },
   result: {
     figure: "area-fight-portrait w-fight-portrait max-w-18",
     drawing:

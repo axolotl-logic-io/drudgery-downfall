@@ -59,7 +59,7 @@ function MonsterCard({
   return (
     <li className="@container min-w-0">
       <Card as="div" className={CARD_LAYOUT} tone={tone}>
-        <FightPortrait monster={monster} variant="badlands">
+        <FightPortrait monster={monster} variant="sheet">
           {fighting !== undefined && (
             <Button
               attached={true}
@@ -87,9 +87,18 @@ function MonsterCard({
           )}
         </FightPortrait>
         <CardBody className="flex flex-col">
-          <h2 className={FIGHT_HEADING_CLASSES} ref={headingRef} tabIndex={-1}>
-            {monster.name}
-          </h2>
+          <div className="flex flex-wrap items-center justify-between gap-x-2">
+            <h2
+              className={FIGHT_HEADING_CLASSES}
+              ref={headingRef}
+              tabIndex={-1}
+            >
+              {monster.name}
+            </h2>
+            <p className="rounded-full border border-line bg-background px-2 text-xs leading-4.5 font-semibold text-foreground">
+              {FIGHTS_COPY.slain(slayings)}
+            </p>
+          </div>
           <p className={FIGHT_LABEL_CLASSES}>{label}</p>
           {fighting !== undefined && (
             <div className="mt-2">
@@ -102,7 +111,6 @@ function MonsterCard({
           <FightStatSheet
             hitPoints={fighting === undefined}
             monster={monster}
-            slayings={slayings}
           />
           {note !== undefined && (
             <p className="mt-auto pt-3 text-sm text-muted" id={noteId}>

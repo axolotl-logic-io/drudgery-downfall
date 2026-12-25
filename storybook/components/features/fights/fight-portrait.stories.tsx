@@ -36,8 +36,7 @@ export const Fleeing = meta.story({
   decorators: [cardFrame],
 });
 
-export const Stretched = meta.story({
-  args: { variant: "badlands" },
+export const WithoutButton = meta.story({
   decorators: [cardFrame],
 });
 

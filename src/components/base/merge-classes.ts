@@ -4,8 +4,13 @@ const mergeClasses = extendTailwindMerge({
   extend: {
     theme: {
       animate: ["experience-arrival", "pop-in", "pop-out", "trail-loading"],
-      aspect: ["trading-card"],
-      container: ["fight-progress", "fight-summary", "folio", "streak-table"],
+      container: [
+        "fight-progress",
+        "fight-stats",
+        "fight-summary",
+        "folio",
+        "streak-table",
+      ],
       font: [
         "action",
         "body",
@@ -37,7 +42,6 @@ const mergeClasses = extendTailwindMerge({
         "export-paper",
         "export-preview",
         "fight-illustration",
-        "fight-illustration-max-height",
         "fight-portrait",
         "frame-corner",
         "essay-feedback",

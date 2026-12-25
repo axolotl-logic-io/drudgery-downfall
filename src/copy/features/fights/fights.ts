@@ -97,7 +97,7 @@ const FIGHTS_COPY = {
   weakness,
   finishFight: (monster: string): string =>
     `Finish your fight with the ${monster} to choose another.`,
-  slainLabel: "Slain",
+  slain: (count: number): string => `Slain ${formatCount(count)}`,
   artCredit: (sourceLink: ReactNode, licenseLink: ReactNode): ReactNode[] => [
     `Monster art by ${MONSTER_ARTIST_NAMES}, from `,
     sourceLink,

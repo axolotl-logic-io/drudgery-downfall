@@ -10,14 +10,13 @@
 @theme inline {
   --color-monster-ink: var(--monster-ink);
   --container-fight-summary: 16rem;
+  --container-fight-stats: 28rem;
   --spacing-fight-portrait: clamp(3.5rem, 15cqi, 6.5rem);
   --spacing-fight-illustration: clamp(4rem, 20cqi, 7.25rem);
-  --spacing-fight-illustration-max-height: 42cqi;
-  --aspect-trading-card: 5 / 7;
   --breakpoint-fight-feedback: 22.5rem;
   --grid-template-columns-badlands-monsters: repeat(
     auto-fill,
-    minmax(min(100%, 20rem), 1fr)
+    minmax(min(100%, max(20rem, 34%)), 1fr)
   );
   --grid-template-columns-fight-stats: max-content minmax(0, 1fr);
   --border-width-medallion: 1.5px;
