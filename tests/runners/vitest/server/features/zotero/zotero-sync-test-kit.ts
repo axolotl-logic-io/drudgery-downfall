@@ -2,6 +2,7 @@
 // and outsiders, finding a reference in a passage, changing it as someone in
 // the grimoire would, syncing, and holding a sync at the fake Zotero
 // (tests/shared/zotero/fake-zotero.ts).
+import { vi } from "vitest";
 import { requireTestCondition } from "#tests/shared/condition-test-kit.ts";
 import {
   addInvitee,
@@ -104,6 +105,23 @@ async function referenceBy(
   return reference;
 }
 
+// Makes Zotero answer the next read of a collection with more items than the
+// site reads.
+function answerWithTooManyItems(): void {
+  vi.spyOn(globalThis, "fetch")
+    .mockResolvedValueOnce(
+      Response.json({ key: "READING1", data: { name: "Reading" } }),
+    )
+    .mockResolvedValueOnce(
+      Response.json([], {
+        headers: [
+          ["Last-Modified-Version", "2"],
+          ["Total-Results", "10001"],
+        ],
+      }),
+    );
+}
+
 // Moves the reference before another, or to the end of its passage.
 function move(
   user: User,
@@ -198,6 +216,7 @@ async function citedParagraph(
 }
 
 export {
+  answerWithTooManyItems,
   authorsIn,
   authorsOf,
   citedParagraph,

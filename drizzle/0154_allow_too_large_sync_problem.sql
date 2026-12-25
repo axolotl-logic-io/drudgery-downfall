@@ -1,0 +1,2 @@
+ALTER TABLE "zotero_passages" DROP CONSTRAINT "zotero_passages_last_sync_problem_valid";--> statement-breakpoint
+ALTER TABLE "zotero_passages" ADD CONSTRAINT "zotero_passages_last_sync_problem_valid" CHECK ("zotero_passages"."last_sync_problem" in ('access-ended', 'collection-missing', 'other-account', 'zotero-unavailable', 'zotero-busy', 'collection-too-large', 'site-fault'));

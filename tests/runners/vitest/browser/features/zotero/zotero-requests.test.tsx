@@ -151,7 +151,7 @@ describe("requests to Zotero that get no answer", () => {
     await connect.click();
 
     await expect
-      .element(page.getByRole("alert").filter({ hasText: SETUP.connectFailed }))
+      .element(page.getByRole("alert").filter({ hasText: SETUP.connectUnsent }))
       .toBeVisible();
     await expect.element(connect).toBeEnabled();
   });

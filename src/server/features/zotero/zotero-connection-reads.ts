@@ -84,7 +84,11 @@ async function readZoteroSetup(owner: UserId): Promise<ZoteroSetup> {
       // passages, outside the render.
       return { kind: "not-connected" };
     }
-    return { kind: "connected", connection, collections: undefined };
+    return {
+      kind: "connected",
+      connection,
+      collections: error.kind === "too-large" ? "too-many" : "unavailable",
+    };
   }
 }
 

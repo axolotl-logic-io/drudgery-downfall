@@ -1,7 +1,9 @@
+import { MOST_ZOTERO_OBJECTS } from "@/constants/features/zotero/zotero.ts";
 import { formatCount, formatQuantity } from "@/copy/shared/count.ts";
 import { SITE_COPY } from "@/copy/shared/site.ts";
 
 const SYNC = "Sync";
+const TOO_LARGE = `This collection is too large to sync, because it has more than ${formatCount(MOST_ZOTERO_OBJECTS)} items.`;
 
 // Zotero setup in the New passage dialog, the Zotero List passage page,
 // and its section on the grimoire's overview.
@@ -35,6 +37,8 @@ const ZOTERO_COPY = {
     // The site can no longer read the key that disconnecting revokes.
     reconnectFirst:
       "Zotero couldn’t be disconnected, because its saved access can’t be read any more. Connect Zotero again, then disconnect it.",
+    // When the user couldn’t be sent to Zotero.
+    connectUnsent: "Zotero couldn’t be connected. Try again.",
     // After Zotero sends the user back.
     connectedNow: "Zotero is connected.",
     connectUnavailable:
@@ -57,13 +61,20 @@ const ZOTERO_COPY = {
     // On the Grimoires page, when this site failed after Zotero sent the user
     // back.
     connectFault: `Zotero couldn’t be connected, because something went wrong in ${SITE_COPY.name}. Open your grimoire, then connect Zotero again.`,
+    // On the sign-in page, when Zotero sends back a user who is signed out.
+    signedOut:
+      "You were signed out before Zotero was connected, so sign in, then connect Zotero again from your grimoire.",
     collection: "Collection",
     collectionHint:
       "The passage shows the works directly in this collection. Works only in its subcollections stay out.",
     noCollections:
       "To create a Zotero List, first add a collection to your library in Zotero.",
-    collectionsUnavailable:
-      "Zotero didn’t return your collections just now. Try again in a few minutes.",
+    // Why setup can't list the collections.
+    collectionsProblems: {
+      "too-many": `Your Zotero library has more than ${formatCount(MOST_ZOTERO_OBJECTS)} collections, which is too many to show here.`,
+      unavailable:
+        "Zotero didn’t return your collections just now. Try again in a few minutes.",
+    },
     chooseCollection: "Choose a collection.",
     // Why an import stopped before it made a passage, and what to do next.
     importProblems: {
@@ -74,6 +85,7 @@ const ZOTERO_COPY = {
         "Zotero didn’t answer just now, so the passage wasn’t created. Try again in a few minutes.",
       "zotero-busy":
         "Zotero is limiting requests just now, so the passage wasn’t created. Try again in a few minutes.",
+      "collection-too-large": `${TOO_LARGE} Choose a smaller collection.`,
     },
     checkable: "Checkable",
     checkableHint: `Each reference gets a checkmark. Checkmarks stay in ${SITE_COPY.name}: they don’t change your Zotero library.`,
@@ -93,6 +105,7 @@ const ZOTERO_COPY = {
       "Zotero didn’t answer just now. Your references are kept. Try syncing again in a few minutes.",
     "zotero-busy":
       "Zotero is limiting requests just now. Your references are kept. Wait a few minutes, then sync again.",
+    "collection-too-large": `${TOO_LARGE} Your references are kept. Take some items out of the collection in Zotero, then sync again.`,
     "site-fault": `${SITE_COPY.name} couldn’t finish the sync. Your references are kept. Try syncing again in a few minutes.`,
   },
   // Why a passage's collection can't be reached until a sync succeeds.

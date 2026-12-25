@@ -120,7 +120,7 @@ async function connectZoteroAction(
       });
     },
     (error) => ({ error }),
-    ZOTERO_COPY.setup.connectFailed,
+    ZOTERO_COPY.setup.connectUnsent,
   );
   if ("error" in started) {
     return started;

@@ -100,11 +100,15 @@ function WaitingSteps({
   let connect: JSX.Element;
   let collection: ReactNode;
   if (setup.kind === "connected") {
-    connect = <ConnectedStep username={setup.connection.username} />;
-    collection = <Notice>{COPY.collectionsUnavailable}</Notice>;
-    if (setup.collections?.length === 0) {
-      collection = <Notice>{COPY.noCollections}</Notice>;
-    }
+    const { connection, collections } = setup;
+    connect = <ConnectedStep username={connection.username} />;
+    collection = (
+      <Notice>
+        {typeof collections === "string"
+          ? COPY.collectionsProblems[collections]
+          : COPY.noCollections}
+      </Notice>
+    );
   } else {
     connect = (
       <SetupStep numeral="i" state="now" title={STEPS.connect}>
@@ -165,7 +169,7 @@ function ZoteroSetupPanel({
   const isNew = outcome === "connected" || outcome === "earlier-key-kept";
   const steps =
     setup.kind === "connected" &&
-    setup.collections !== undefined &&
+    typeof setup.collections !== "string" &&
     setup.collections.length > 0 ? (
       <CreateForm
         grimoireId={grimoireId}

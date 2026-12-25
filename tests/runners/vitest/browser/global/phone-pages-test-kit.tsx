@@ -105,7 +105,12 @@ const PHONE_PAGES: readonly PhonePage[] = [
     path: ["credits"],
     render: signedOut(CreditsPage),
   },
-  { name: "the sign-in page", render: signedOut(SignInPage) },
+  {
+    name: "the sign-in page",
+    render: signedOut(() =>
+      SignInPage({ params: NO_PARAMS, searchParams: NO_PARAMS }),
+    ),
+  },
   { name: "the sign-up page", render: signedOut(SignUpPage) },
   // A link that works, for a signed-up account, so continuing needs no name.
   { name: "a sign-in link's page", render: linkPage({ needsName: false }) },

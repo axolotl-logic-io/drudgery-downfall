@@ -31,7 +31,7 @@ import { readZoteroKey } from "@/server/features/zotero/zotero-sealed-keys.ts";
 import { getDb } from "@/server/shared/db/client.ts";
 import { grimoirePath } from "@/util/features/grimoires/grimoire-path.ts";
 import { userMessage } from "@/util/shared/app-error.ts";
-import { TWO_BOOKS } from "./zotero-sync-test-kit.ts";
+import { answerWithTooManyItems, TWO_BOOKS } from "./zotero-sync-test-kit.ts";
 
 async function signedInGrimoire(): Promise<ZoteroGrimoire> {
   const grimoire = await zoteroGrimoire(await testUser(), { items: TWO_BOOKS });
@@ -194,6 +194,12 @@ describe("a Zotero List passage's forms", () => {
     });
 
     await steerZotero(username, { kind: "fail", isFailing: false });
+    answerWithTooManyItems();
+
+    await expect(createZoteroPassageAction({}, form)).resolves.toMatchObject({
+      error: ZOTERO_COPY.setup.importProblems["collection-too-large"],
+    });
+
     await steerZotero(username, { kind: "delete-collection", collectionKey });
 
     await expect(createZoteroPassageAction({}, form)).resolves.toMatchObject({

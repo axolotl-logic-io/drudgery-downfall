@@ -173,6 +173,17 @@ describe("coming back from Zotero", () => {
       .toBeVisible();
   });
 
+  test.for(["too-many", "unavailable"] as const)(
+    "setup says why it can't list the collections: %s",
+    async (collections) => {
+      await render(setup({ ...CONNECTED, collections }));
+
+      await expect
+        .element(page.getByText(SETUP.collectionsProblems[collections]))
+        .toBeVisible();
+    },
+  );
+
   test("a member isn't told about the owner's keys", async () => {
     await render(passageAfter("earlier-key-kept", false));
 

@@ -5,6 +5,7 @@
 // for the caller; the key and tokens never appear in one.
 
 import { z } from "zod";
+import { MOST_ZOTERO_OBJECTS } from "@/constants/features/zotero/zotero.ts";
 import { HTTP_STATUS } from "@/constants/shared/http-status.ts";
 import { MS_PER_SECOND } from "@/constants/shared/time.ts";
 import { ZoteroError } from "@/server/features/zotero/api/zotero-error.ts";
@@ -23,8 +24,6 @@ const READING_DEADLINE_MS = 45_000;
 const LONGEST_PAUSE_MS = 10_000;
 // The most objects Zotero returns in one page.
 const PAGE_SIZE = 100;
-// The most objects that a list is read for.
-const MOST_OBJECTS = 10_000;
 // How many times a list is read, at most, when the library changes between its
 // pages.
 const MOST_PASSES = 3;
@@ -39,7 +38,7 @@ interface ZoteroKey {
 // it. problem says why in our own words, and never quotes the answer, which can
 // hold a token or someone's library.
 function loggedFailure(
-  kind: "busy" | "unavailable",
+  kind: "busy" | "too-large" | "unavailable",
   operation: string,
   problem: string,
 ): ZoteroError {
@@ -158,11 +157,7 @@ const PAUSE_SECONDS = z.coerce.number().nonnegative().catch(0);
 // What Zotero says beside a page of objects: how many there are on all pages,
 // and the library's version, which any change to it raises.
 const PAGE_HEADERS = z.object({
-  total: z
-    .string()
-    .min(1)
-    .transform(Number)
-    .pipe(z.number().int().max(MOST_OBJECTS)),
+  total: z.string().min(1).transform(Number).pipe(z.number().int()),
   version: z.string(),
 });
 
@@ -278,6 +273,9 @@ class LibraryReading {
         total: headers.get("Total-Results") ?? undefined,
         version: headers.get("Last-Modified-Version") ?? undefined,
       });
+      if (total > MOST_ZOTERO_OBJECTS) {
+        throw loggedFailure("too-large", operation, `list of ${total}`);
+      }
       firstVersion ??= version;
       if (version !== firstVersion) {
         return undefined;

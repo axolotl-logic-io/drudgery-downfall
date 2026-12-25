@@ -72,6 +72,9 @@ async function readCollection(
     if (error.kind === "missing") {
       return "collection-missing";
     }
+    if (error.kind === "too-large") {
+      return "collection-too-large";
+    }
     if (error.kind === "busy") {
       return "zotero-busy";
     }

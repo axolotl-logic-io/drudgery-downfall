@@ -19,27 +19,33 @@ interface CollectionNode {
 }
 
 // What Zotero setup shows: the connection, if any, and its collections,
-// unless Zotero couldn't list them now.
+// or why they can't be listed: the library has more than MOST_ZOTERO_OBJECTS
+// (src/constants/features/zotero/zotero.ts), or Zotero couldn't list them now.
 type ZoteroSetup =
   | { readonly kind: "not-configured" }
   | { readonly kind: "not-connected" }
   | {
       readonly kind: "connected";
       readonly connection: ZoteroConnection;
-      readonly collections: readonly CollectionNode[] | undefined;
+      readonly collections:
+        | readonly CollectionNode[]
+        | "too-many"
+        | "unavailable";
     };
 
 // How connecting went, in the address that the user comes back to from Zotero:
 // connected; connected, but Zotero didn't confirm that it revoked the earlier
-// key; refused, because the key can't read the library; failed; or failed
-// because of a fault in this site. "access-ended" is for an owner whose import
-// found that their connection had ended.
+// key; refused, because the key can't read the library; failed; failed because
+// of a fault in this site; or not finished, because the user was signed out.
+// "access-ended" is for an owner whose import found that their connection had
+// ended.
 const ZOTERO_OUTCOME = z.enum([
   "connected",
   "earlier-key-kept",
   "no-library",
   "failed",
   "site-fault",
+  "signed-out",
   "access-ended",
 ]);
 type ZoteroOutcome = z.infer<typeof ZOTERO_OUTCOME>;

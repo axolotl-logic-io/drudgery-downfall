@@ -97,13 +97,21 @@ describe("answers from Zotero that can't be read", () => {
 
 describe("a list that Zotero gives in pages", () => {
   test.for([
-    ["doesn't say how long it is", pageOf(["Botany"], { "total-results": "" })],
-    ["is too long", pageOf(["Botany"], { "total-results": "10001" })],
-    ["ends too soon", pageOf([])],
-  ] as const)("a list that %s is refused", async ([, answer]) => {
+    [
+      "doesn't say how long it is",
+      pageOf(["Botany"], { "total-results": "" }),
+      "unavailable",
+    ],
+    [
+      "is too long",
+      pageOf(["Botany"], { "total-results": "10001" }),
+      "too-large",
+    ],
+    ["ends too soon", pageOf([]), "unavailable"],
+  ] as const)("a list that %s is refused", async ([, answer, kind]) => {
     const { failure } = await readWith(answer);
 
-    expect(failure).toMatchObject({ kind: "unavailable" });
+    expect(failure).toMatchObject({ kind });
   });
 
   test("a list is read again when the library changes between its pages", async () => {

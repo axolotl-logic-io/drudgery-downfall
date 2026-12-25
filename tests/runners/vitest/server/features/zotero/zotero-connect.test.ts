@@ -1,3 +1,4 @@
+import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, test, vi } from "vitest";
 import { spyOnErrorLog } from "#tests/runners/vitest/server/shared/error-log-test-kit.ts";
 import {
@@ -24,7 +25,9 @@ import {
 } from "#tests/shared/zotero/zotero-test-kit.ts";
 import { listQuickAddGrimoiresAction } from "@/actions/features/quick-add/quick-add-actions.ts";
 import { GET as zoteroCallback } from "@/app/api/zotero/callback/route.ts";
+import SignInPage from "@/app/login/page.tsx";
 import { HTTP_STATUS } from "@/constants/shared/http-status.ts";
+import { ZOTERO_COPY } from "@/copy/features/zotero/zotero.ts";
 import { writePassageContents } from "@/server/features/passages/task-writes.ts";
 import {
   beginZoteroConnection,
@@ -38,6 +41,15 @@ import { entriesOf, THREE_BOOKS } from "./zotero-sync-test-kit.ts";
 
 const SITE = "http://localhost:3494";
 const ITEM_PAGE = /\/items\/[A-Z0-9]{8}$/u;
+
+async function signInPageHtml(zotero: string): Promise<string> {
+  return renderToStaticMarkup(
+    await SignInPage({
+      params: Promise.resolve({}),
+      searchParams: Promise.resolve({ zotero }),
+    }),
+  );
+}
 
 describe("connecting Zotero and adding a Zotero List passage", () => {
   test("declining connects nothing, accepting lists the account's collections, and reconnecting or disconnecting revokes the earlier key", async () => {
@@ -140,15 +152,40 @@ describe("connecting Zotero and adding a Zotero List passage", () => {
     );
   });
 
-  test("the Zotero callback sends a signed-out visitor to sign in", async () => {
+  test("the Zotero callback sends a signed-out visitor to sign in, which says to connect again", async () => {
     const response = await zoteroCallback(
       new Request("http://localhost/api/zotero/callback?oauth_token=abc"),
     );
 
     expect(response.status).toBe(HTTP_STATUS.seeOther);
-    expect(new URL(response.headers.get("location") ?? "").pathname).toBe(
-      "/login",
+    expect(response.headers.get("location")).toBe(
+      "http://localhost/login?zotero=signed-out",
     );
+    await expect(signInPageHtml("signed-out")).resolves.toContain(
+      ZOTERO_COPY.setup.signedOut,
+    );
+    await expect(signInPageHtml("other")).resolves.not.toContain(
+      ZOTERO_COPY.setup.signedOut,
+    );
+  });
+
+  test("setup says that a library has too many collections to list", async () => {
+    const owner = await testUser();
+    await connectZotero(owner, zoteroUsername());
+    spyOnErrorLog();
+    vi.spyOn(globalThis, "fetch").mockResolvedValueOnce(
+      Response.json([], {
+        headers: [
+          ["Last-Modified-Version", "1"],
+          ["Total-Results", "10001"],
+        ],
+      }),
+    );
+
+    await expect(readZoteroSetup(owner.id)).resolves.toMatchObject({
+      kind: "connected",
+      collections: "too-many",
+    });
   });
 
   // So a sync or a connection that passes a test only read Zotero.

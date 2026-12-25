@@ -12,6 +12,7 @@ import { HTTP_STATUS } from "@/constants/shared/http-status.ts";
 import { saveZoteroPassageSettings } from "@/server/features/zotero/zotero-settings-writes.ts";
 import { getDb } from "@/server/shared/db/client.ts";
 import {
+  answerWithTooManyItems,
   authorsOf,
   citedParagraph,
   entriesOf,
@@ -208,6 +209,21 @@ describe("syncing a Zotero List passage", () => {
     await expect(sync(grimoire)).resolves.toBe("zotero-busy");
     await expect(zoteroPassageOf(owner, grimoire)).resolves.toMatchObject({
       lastSyncProblem: "zotero-busy",
+      unavailable: null,
+      references,
+    });
+  });
+
+  test("a sync of a collection that is too large says so, and keeps the references", async () => {
+    const owner = await testUser();
+    const grimoire = await zoteroGrimoire(owner, { items: TWO_BOOKS });
+    const { references } = await zoteroPassageOf(owner, grimoire);
+    spyOnErrorLog();
+    answerWithTooManyItems();
+
+    await expect(sync(grimoire)).resolves.toBe("collection-too-large");
+    await expect(zoteroPassageOf(owner, grimoire)).resolves.toMatchObject({
+      lastSyncProblem: "collection-too-large",
       unavailable: null,
       references,
     });
