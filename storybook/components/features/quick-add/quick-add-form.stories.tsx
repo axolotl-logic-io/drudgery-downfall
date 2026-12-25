@@ -1,5 +1,5 @@
 import type { ComponentProps } from "react";
-import { expect, fn, screen } from "storybook/test";
+import { expect, fn, screen, waitFor } from "storybook/test";
 import preview from "#.storybook/preview.tsx";
 import type { PlayContext } from "#storybook/shared/play-open.ts";
 import { GRIMOIRES } from "#storybook/shared/quick-add.ts";
@@ -58,9 +58,13 @@ export const TallyPassage = meta.story({
     await userEvent.click(
       await screen.findByRole("option", { name: WORD_COUNTS_OPTION }),
     );
-    await expect(
-      canvas.getByRole("combobox", { name: QUICK_ADD_COPY.passageLabel }),
-    ).toHaveDisplayValue(WORD_COUNTS_OPTION);
+    await waitFor(() =>
+      expect(
+        canvas.queryByRole("checkbox", {
+          name: QUICK_ADD_COPY.checkedOffLabel,
+        }),
+      ).not.toBeInTheDocument(),
+    );
   },
 });
 
