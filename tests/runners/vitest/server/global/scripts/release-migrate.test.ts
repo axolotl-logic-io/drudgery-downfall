@@ -7,7 +7,6 @@ import { scratchDatabase } from "#scripts/db/database-names.ts";
 import { dropDatabase, resetDatabase } from "#scripts/db/local-databases.ts";
 import { applyMigrations, migrationState } from "#scripts/db/migrations.ts";
 import { ROOT } from "#scripts/repository-root.mts";
-import { matching } from "#tests/runners/vitest/shared/matchers.mts";
 import {
   parseWorkflow,
   stepOf,
@@ -97,7 +96,7 @@ describe("the release's migration step", () => {
 
       expect(failed).toMatchObject({
         status: 1,
-        stderr: matching.stringMatching(MIGRATION_FAILURE),
+        stderr: expect.stringMatching(MIGRATION_FAILURE),
       });
       // PostgreSQL's code and constraint, without the statement.
       expect(failed.stderr).toContain("23514");
@@ -111,7 +110,7 @@ describe("the release's migration step", () => {
 
       await expect(runMigration(unavailable.url, true)).resolves.toMatchObject({
         status: 1,
-        stderr: matching.stringMatching(UNKNOWN_HISTORY),
+        stderr: expect.stringMatching(UNKNOWN_HISTORY),
       });
 
       await pool.query("update release_notes set body = 'kept'");
@@ -132,7 +131,7 @@ describe("the release's migration step", () => {
 
       // Once applied, the same release has nothing to migrate.
       await expect(runMigration()).resolves.toMatchObject({
-        stdout: matching.stringContaining("already applied"),
+        stdout: expect.stringContaining("already applied"),
       });
     } finally {
       await pool.end();

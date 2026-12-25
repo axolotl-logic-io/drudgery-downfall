@@ -386,6 +386,12 @@
       "linter": { "rules": { "style": { "noProcessEnv": "off" } } }
     },
 
+    // A test's title and its table explain the numbers in it.
+    {
+      "includes": ["tests/**"],
+      "linter": { "rules": { "style": { "noMagicNumbers": "off" } } }
+    },
+
     // These tests run the ops query and the release commands in child
     // processes, with test settings in their environment.
     {
@@ -787,16 +793,15 @@
     },
 
     // The tests' email transport writes each email to a file, and the tests
-    // read and watch them: src/server/shared/email/outbox.ts and
+    // read them: src/server/shared/email/outbox.ts and
     // tests/shared/outbox-files-test-kit.ts, the smallest platform boundary for
-    // that file access, use Node's file system, and the reader's test makes
-    // a real outbox folder. Only src/server/shared/email/send-email.ts and
+    // that file access, use Node's file system. Only
+    // src/server/shared/email/send-email.ts and
     // src/server/shared/email/withheld-email.ts write through the first.
     {
       "includes": [
         "src/server/shared/email/outbox.ts",
-        "tests/shared/outbox-files-test-kit.ts",
-        "tests/runners/vitest/node/global/test-kits/outbox-files.test.ts"
+        "tests/shared/outbox-files-test-kit.ts"
       ],
       "linter": {
         "rules": {

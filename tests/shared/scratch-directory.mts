@@ -5,7 +5,6 @@ import { isAbsolute, join, relative, resolve, sep } from "node:path";
 import { ROOT } from "#scripts/repository-root.mts";
 
 const CHECKOUT_SCRATCH = join(ROOT, ".test-scratch");
-const SUITE_OUTBOX = join(ROOT, "test-email-outbox");
 const LABEL = /^[a-z0-9-]+$/u;
 const SCRATCH_PREFIX = "drudgery-downfall-scratch-";
 
@@ -46,20 +45,20 @@ function isScratchPath(directory: string): boolean {
   );
 }
 
-// Create a fixture's subdirectory or open the run's configured email outbox.
+// Create a fixture's subdirectory.
 function ensureScratchDirectory(path: string): void {
   const directory = resolve(path);
-  if (!(isScratchPath(directory) || isInside(directory, SUITE_OUTBOX))) {
+  if (!isScratchPath(directory)) {
     throw new Error(`Directory is outside test scratch space: ${directory}`);
   }
   mkdirSync(directory, { recursive: true });
 }
 
-// Copy files or trees into a fixture directory made by scratchDirectory.
+// Copy files or trees into a fixture directory made by scratchDirectory. A
+// link is copied as a link.
 async function copyScratchTree(
   source: string,
   destination: string,
-  { verbatimSymlinks = false }: { verbatimSymlinks?: boolean } = {},
 ): Promise<void> {
   const directory = resolve(destination);
   if (!isScratchPath(directory)) {
@@ -67,7 +66,7 @@ async function copyScratchTree(
       `Copy destination is outside test scratch space: ${directory}`,
     );
   }
-  await cp(source, directory, { recursive: true, verbatimSymlinks });
+  await cp(source, directory, { recursive: true, verbatimSymlinks: true });
 }
 
 export { copyScratchTree, ensureScratchDirectory, scratchDirectory };

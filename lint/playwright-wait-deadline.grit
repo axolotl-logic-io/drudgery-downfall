@@ -1,9 +1,10 @@
 engine biome(1.0)
 language js(typescript, jsx)
 
+// One slow wait may use the whole test's limit.
 pattern timeoutOption() {
   JsObjectExpression(members=some or {
-    JsPropertyObjectMember(name=r"^['\x22]?timeout['\x22]?$"),
+    JsPropertyObjectMember(name=r"^['\x22]?timeout['\x22]?$", value=not `PLAYWRIGHT_TIMEOUT_MS`),
     JsShorthandPropertyObjectMember(name=`timeout`),
     JsSpread(argument=timeoutOptions())
   })

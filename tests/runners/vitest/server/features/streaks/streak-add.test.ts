@@ -5,7 +5,6 @@ import {
   readStreakTaskPassages,
 } from "#tests/runners/vitest/server/shared/home-reads-test-kit.ts";
 import { doesWriteExpireRead } from "#tests/runners/vitest/server/shared/read-cache-test-kit.ts";
-import { matching } from "#tests/runners/vitest/shared/matchers.mts";
 import { requireTestCondition } from "#tests/shared/condition-test-kit.ts";
 import { addMember } from "#tests/shared/stored-members-test-kit.ts";
 import {
@@ -61,7 +60,7 @@ describe("adding a recurring task from Home", () => {
     const [streak] = await readStreakGrimoires(owner.id);
 
     expect(streak?.tasks).toStrictEqual([
-      matching.objectContaining({
+      expect.objectContaining({
         text: "Prune the roses",
         cadence: "monthly",
         done: false,

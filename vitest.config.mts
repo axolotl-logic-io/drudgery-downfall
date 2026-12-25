@@ -81,12 +81,8 @@ async function wheelUp(context: BrowserCommandContext): Promise<void> {
   await context.page.mouse.wheel(0, WHEEL_UP_PIXELS);
 }
 
-// How many test files each browser runs at once, per browser project. Every
-// action a test takes (a click, a hover, a key) waits on the page's frames,
-// and pages that start together starve each other's: with Vitest's default
-// of one file per core but one, tests could exceed their timeout on a busy
-// machine (#351). A higher limit saves a browser project little time, since
-// its longest file sets how long it takes.
+// How many test files each browser project runs at once. With more, the first
+// tests can exceed their timeout on a busy machine (#351).
 const BROWSER_FILES_AT_ONCE = 2;
 
 // Every browser project runs its tests in Chromium only.

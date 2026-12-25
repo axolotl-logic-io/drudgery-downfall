@@ -75,11 +75,9 @@ test.describe("a new Zotero List passage", () => {
     });
 
     await test.step("approving in Zotero shows the account's collections", async () => {
-      await click(connect, { state: "pending" });
-      await fill(page.getByLabel("Username"), username, { state: "server" });
-      await click(page.getByRole(...named("button", ZOTERO_CONSENT.allow)), {
-        state: "server",
-      });
+      await click(connect);
+      await fill(page.getByLabel("Username"), username);
+      await click(page.getByRole(...named("button", ZOTERO_CONSENT.allow)));
       await expect(
         setup.getByText(ZOTERO_COPY.setup.connectedNow),
       ).toBeAttached();

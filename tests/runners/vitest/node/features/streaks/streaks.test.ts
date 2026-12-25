@@ -21,8 +21,6 @@ const SKETCH = 2;
 const WEEK = 7;
 // Longer than the periods visible on Home.
 const LONG_STREAK = 44;
-const FOUR_PRIOR_DAYS = 4;
-const TWO_PRIOR_PERIODS = 2;
 
 function history(
   checkOffs: Readonly<Record<number, readonly string[]>>,
@@ -78,10 +76,10 @@ describe(streakLengths, () => {
 
     expect(
       streakLengths(checkOffs, [tracked(STRETCH, false)]).get(STRETCH),
-    ).toBe(FOUR_PRIOR_DAYS);
+    ).toBe(4);
     expect(
       streakLengths(checkOffs, [tracked(STRETCH, true)]).get(STRETCH),
-    ).toBe(FOUR_PRIOR_DAYS + 1);
+    ).toBe(5);
   });
 
   test("a day missed yesterday ends the streak", () => {
@@ -98,7 +96,7 @@ describe(streakLengths, () => {
       [tracked(STRETCH, true), tracked(SKETCH, false)],
     );
 
-    expect(lengths.get(STRETCH)).toBe(TWO_PRIOR_PERIODS + 1);
+    expect(lengths.get(STRETCH)).toBe(3);
     expect(lengths.get(SKETCH)).toBe(1);
   });
 
@@ -127,7 +125,7 @@ describe(streakLengths, () => {
       streakLengths(checkOffs, [tracked(STRETCH, true, ADDED, "weekly")]).get(
         STRETCH,
       ),
-    ).toBe(TWO_PRIOR_PERIODS + 1);
+    ).toBe(3);
   });
 
   test("a monthly task counts months, and a month without a check-off ends it", () => {
@@ -139,7 +137,7 @@ describe(streakLengths, () => {
       streakLengths(checkOffs, [tracked(STRETCH, true, ADDED, "monthly")]).get(
         STRETCH,
       ),
-    ).toBe(TWO_PRIOR_PERIODS + 1);
+    ).toBe(3);
   });
 });
 
@@ -153,13 +151,10 @@ describe("periods", () => {
   });
 
   test("periods step across months and years", () => {
-    const threeBack = -3;
-    const twoOn = 2;
-
     expect(addPeriods(TODAY, "daily", -WEEK)).toBe("2026-11-13");
-    expect(addPeriods(TODAY, "weekly", threeBack)).toBe("2026-10-26");
+    expect(addPeriods(TODAY, "weekly", -3)).toBe("2026-10-26");
     expect(addPeriods("2026-01-31", "monthly", -1)).toBe("2025-12-01");
-    expect(addPeriods(TODAY, "monthly", twoOn)).toBe("2027-01-01");
+    expect(addPeriods(TODAY, "monthly", 2)).toBe("2027-01-01");
   });
 });
 

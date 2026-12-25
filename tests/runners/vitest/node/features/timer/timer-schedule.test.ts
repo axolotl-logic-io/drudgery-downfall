@@ -61,7 +61,7 @@ describe("a timer's phase", () => {
       remainingMs: WORK * MS_PER_MINUTE,
       elapsedFraction: 0,
     });
-    expect(at(CYCLE * BREAK)).toMatchObject({
+    expect(at(10 * CYCLE)).toMatchObject({
       kind: "work",
       elapsedFraction: 0,
     });

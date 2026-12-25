@@ -57,6 +57,9 @@ const cases: readonly LintCase[] = [
           DEADLINE_MESSAGE,
         ],
         ["await expect(status).toBeVisible();"],
+        [
+          "await expect(status).toBeVisible({ timeout: PLAYWRIGHT_TIMEOUT_MS });",
+        ],
       ],
     },
   },

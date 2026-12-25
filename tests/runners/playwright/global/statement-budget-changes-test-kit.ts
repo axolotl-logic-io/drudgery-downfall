@@ -73,7 +73,7 @@ function pageChange(name: keyof typeof PAGE_CHANGES): ChangeRow {
       await logIn(page, account, await seedPageChange(name, testData, account));
       const { target, outcome } = await PAGE_CHANGES[name].prepare(page);
       return async (): Promise<void> => {
-        await click(target, { state: "pending" });
+        await click(target);
         await outcome();
       };
     },

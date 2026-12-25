@@ -9,6 +9,7 @@ import { fileURLToPath } from "node:url";
 import { describe, expect, test } from "vitest";
 import packageJson from "#package.json" with { type: "json" };
 import { ROOT } from "#scripts/repository-root.mts";
+import { nextOrigin } from "#tests/runners/vitest/shared/next-origin-test-kit.ts";
 import { subprocesses } from "#tests/runners/vitest/shared/subprocess-test-kit.mts";
 import { requireTestCondition } from "#tests/shared/condition-test-kit.ts";
 import {
@@ -19,7 +20,6 @@ import { NEXT_BUILD_TEST_TIMEOUT_MS } from "#tests/shared/test-timeouts.mts";
 import { HTTP_STATUS } from "@/constants/shared/http-status.ts";
 
 const EXPECTED_SOURCE_READS = 2;
-const NEXT_ADDRESS = /http:\/\/127\.0\.0\.1:(?<port>\d+)/u;
 // The site's real config and its imports, at their paths in the site.
 const CONFIG_FILES = [
   "next.config.ts",
@@ -141,22 +141,14 @@ describe("patch next cache", () => {
         { cwd: project, env, signal },
       );
       const output = createInterface({ input: site.stdout });
-      const listening = Promise.withResolvers<string>();
       const joined = Promise.withResolvers<void>();
       output.on("line", (line): void => {
-        const { port } = NEXT_ADDRESS.exec(line)?.groups ?? {};
-        if (port !== undefined) {
-          listening.resolve(`http://127.0.0.1:${port}`);
-        }
         if (line.includes("joining pending cross-request invocation")) {
           joined.resolve();
         }
       });
       try {
-        const origin = await site.whileRunning(
-          listening.promise,
-          "Next.js to listen",
-        );
+        const origin = await nextOrigin(site, output, "127.0.0.1");
         const wrongRoute = await fetch(origin, { signal });
 
         expect(wrongRoute.status).toBe(HTTP_STATUS.notFound);

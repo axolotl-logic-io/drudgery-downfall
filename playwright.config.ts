@@ -17,7 +17,10 @@ import {
   isContinuousIntegration,
   readEmailFromAddress,
 } from "#src/server/shared/env.ts";
-import { PLAYWRIGHT_TIMEOUT_MS } from "#tests/shared/test-timeouts.mts";
+import {
+  PLAYWRIGHT_ASSERTION_TIMEOUT_MS,
+  PLAYWRIGHT_TIMEOUT_MS,
+} from "#tests/shared/test-timeouts.mts";
 
 const CPUS_PER_WORKER = 2;
 const SERVER_START_TIMEOUT_MS = 180_000;
@@ -114,8 +117,7 @@ export default defineConfig({
   // against the CPUs this process can use.
   workers: Math.max(1, Math.floor(availableParallelism() / CPUS_PER_WORKER)),
   timeout: PLAYWRIGHT_TIMEOUT_MS,
-  // A web-first assertion can use the rest of the test's budget.
-  expect: { timeout: PLAYWRIGHT_TIMEOUT_MS },
+  expect: { timeout: PLAYWRIGHT_ASSERTION_TIMEOUT_MS },
   use: {
     baseURL: playwrightSiteOrigin(),
     extraHTTPHeaders: testRequestHeaders(runId),

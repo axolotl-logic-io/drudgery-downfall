@@ -3,7 +3,6 @@ import { spyOnErrorLog } from "#tests/runners/vitest/server/shared/error-log-tes
 import { listPendingGrimoires } from "#tests/runners/vitest/server/shared/grimoire-list-test-kit.ts";
 import { writeOnceRemoved } from "#tests/runners/vitest/server/shared/lock-test-kit.ts";
 import { emailSentTo } from "#tests/runners/vitest/server/shared/sign-in-link-test-kit.ts";
-import { matching } from "#tests/runners/vitest/shared/matchers.mts";
 import { emailsTo } from "#tests/shared/outbox-files-test-kit.ts";
 import {
   addInvitee,
@@ -75,8 +74,8 @@ describe("inviting someone to a grimoire", () => {
 
     await expect(emailsTo(user.email)).resolves.toStrictEqual([]);
     expect(errorLog).toHaveBeenCalledWith(
-      matching.stringContaining("inviteToGrimoire"),
-      matching.any(String),
+      expect.stringContaining("inviteToGrimoire"),
+      expect.any(String),
     );
     await expect(listPendingGrimoires(user.id)).resolves.toMatchObject([
       { grimoireId: first.id },

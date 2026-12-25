@@ -5,7 +5,6 @@ import { describe, expect, test } from "vitest";
 import { spyOnErrorLog } from "#tests/runners/vitest/server/shared/error-log-test-kit.ts";
 import { writeWhileHeld } from "#tests/runners/vitest/server/shared/lock-test-kit.ts";
 import { signIn } from "#tests/runners/vitest/server/shared/session-test-kit.ts";
-import { matching } from "#tests/runners/vitest/shared/matchers.mts";
 import { testUser } from "#tests/shared/test-database/user-test-kit.ts";
 import {
   startCurrentTimerAction,
@@ -51,8 +50,8 @@ describe("the timer an account saved", () => {
       history: [],
     });
     expect(errorLog).toHaveBeenCalledExactlyOnceWith(
-      matching.stringContaining("unreadable"),
-      matching.stringContaining("history"),
+      expect.stringContaining("unreadable"),
+      expect.stringContaining("history"),
     );
   });
 });

@@ -22,7 +22,6 @@ import {
   TOKYO,
   TOKYO_MIDNIGHT,
 } from "#tests/runners/vitest/server/shared/streak-test-kit.ts";
-import { matching } from "#tests/runners/vitest/shared/matchers.mts";
 import { requireTestCondition } from "#tests/shared/condition-test-kit.ts";
 import { readTasksNow } from "#tests/shared/test-database/page-reads-test-kit.ts";
 import { testUser } from "#tests/shared/test-database/user-test-kit.ts";
@@ -139,7 +138,7 @@ describe("marking days in Home's streaks", () => {
     await expect(
       readTasksNow(owner.id, grimoire.id, passageId),
     ).resolves.toContainEqual(
-      matching.objectContaining({ id: stretch.id, checkedOff: true }),
+      expect.objectContaining({ id: stretch.id, checkedOff: true }),
     );
     await expect(
       checkOffDates(owner, grimoire, number, now),

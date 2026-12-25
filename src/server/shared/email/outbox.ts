@@ -2,21 +2,15 @@
 // chose not to send, becomes a JSON file in the outbox folder, which
 // tests/shared/outbox-files-test-kit.ts reads. One of the two files that may
 // use Node's file system (biome.jsonc); only send-email.ts and
-// withheld-email.ts write with it, and outbox-files-test-kit.ts takes the
-// entries log's name from it.
+// withheld-email.ts write with it.
 
-import { appendFile, mkdir, rename, writeFile } from "node:fs/promises";
+import { mkdir, rename, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import {
   type EmailMessage,
   emailSender,
 } from "@/server/shared/email/email-message.ts";
 import { systemNow } from "@/util/shared/clock.ts";
-
-// The file in the outbox that names each entry once it is in place, one per
-// line. The tests watch it to learn of each new entry
-// (tests/shared/outbox-files-test-kit.ts).
-const ENTRIES_LOG = "entries.log";
 
 // What an idempotency key may keep in a file name.
 const UNSAFE_FILE_NAME_CHARACTERS = /[^\w.-]/gu;
@@ -40,8 +34,7 @@ function nextSequence(): number {
 // renamed into place, because the tests read the outbox while other tests'
 // emails are being written, and a plain write shows them an empty or
 // half-written file. Two writes under one name each rename their own file,
-// so the last one wins. Once the entry is in place, its name is added to
-// the entries log.
+// so the last one wins.
 async function writeEntry(
   directory: string,
   fileName: string,
@@ -52,7 +45,6 @@ async function writeEntry(
   await mkdir(directory, { recursive: true });
   await writeFile(writingPath, JSON.stringify(entry));
   await rename(writingPath, path);
-  await appendFile(join(directory, ENTRIES_LOG), `${fileName}\n`);
 }
 
 // Writes the message to `<directory>/<its idempotency key>.json`, as
@@ -96,4 +88,4 @@ async function writeWithheldToOutbox(
   });
 }
 
-export { ENTRIES_LOG, writeToOutbox, writeWithheldToOutbox };
+export { writeToOutbox, writeWithheldToOutbox };

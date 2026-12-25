@@ -2,7 +2,9 @@ import { describe, expect, test } from "vitest";
 import {
   checkOffEvent,
   daily,
+  SINCE,
   sampleActivity,
+  sampleFight,
   sampleReplay,
   weekly,
 } from "#tests/runners/vitest/shared/health-test-kit.ts";
@@ -17,6 +19,7 @@ describe("late check-off replay", () => {
   // The check-offs below are made today; each counts for an earlier day.
   test("does no damage for a period checked off after it ended, however long after", () => {
     const activity = sampleActivity({
+      fights: [sampleFight(SINCE)],
       tasks: [
         daily("Floss", {
           checkOffDays: ["2026-11-26"],
@@ -50,9 +53,8 @@ describe("late check-off replay", () => {
     const worn = daily("Floss", {
       watchedFrom: new Date("2026-11-18T00:00:00Z"),
     });
-    const background = {
-      since: new Date("2026-11-18T00:00:00Z"),
-    };
+    const since = new Date("2026-11-18T00:00:00Z");
+    const background = { since, fights: [sampleFight(since)] };
     const lateStretch = checkOffEvent(
       "Stretch",
       "2026-11-28T09:00:00Z",
@@ -119,12 +121,16 @@ describe("late check-off replay", () => {
   });
 
   test("does no damage for a weekly task checked off for its week after the week ended", () => {
+    const since = new Date("2026-11-09T00:00:00Z");
+    const fights = [sampleFight(since)];
     const missedWeek = sampleActivity({
-      since: new Date("2026-11-09T00:00:00Z"),
+      since,
+      fights,
       tasks: [weekly([])],
     });
     const caughtUp = sampleActivity({
-      since: new Date("2026-11-09T00:00:00Z"),
+      since,
+      fights,
       tasks: [weekly(["2026-11-10"])],
     });
 

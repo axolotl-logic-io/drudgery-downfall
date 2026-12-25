@@ -2,7 +2,6 @@ import { describe, expect, test } from "vitest";
 import { readExperience } from "#tests/runners/vitest/server/shared/experience-test-kit.ts";
 import { doesWriteExpireRead } from "#tests/runners/vitest/server/shared/read-cache-test-kit.ts";
 import { signIn } from "#tests/runners/vitest/server/shared/session-test-kit.ts";
-import { matching } from "#tests/runners/vitest/shared/matchers.mts";
 import { savedWithHistory } from "#tests/runners/vitest/shared/saved-passage-change-test-kit.ts";
 import { requireTestCondition } from "#tests/shared/condition-test-kit.ts";
 import { addMember } from "#tests/shared/stored-members-test-kit.ts";
@@ -144,7 +143,7 @@ describe("what Quick Add offers and saves", () => {
         text: "Glazed pots",
         taskNumber: null,
         checkedOff: false,
-        createdAt: matching.any(Date),
+        createdAt: expect.any(Date),
       },
     ]);
     expect((await readExperience(owner.id)).counts).toStrictEqual({

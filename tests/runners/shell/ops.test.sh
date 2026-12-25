@@ -6,9 +6,8 @@ here="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
 # shellcheck source=output-test-kit.sh
 source "$here/output-test-kit.sh"
 scripts="$(cd -- "$here/../../../scripts/ops" && pwd)"
-# Reproduce a path containing the old short fake secret. Paths are public
-# output; fake secret values must be distinct from a random directory suffix.
-work="$(mktemp -d "${TMPDIR:-/tmp}/pb-ops.hush.XXXXXX")"
+# The scripts print paths, so no fake secret value may appear in this one.
+work="$(mktemp -d "${TMPDIR:-/tmp}/pb-ops.XXXXXX")"
 work="$(cd -- "$work" && pwd -P)"
 trap 'rm -rf -- "$work"' EXIT
 

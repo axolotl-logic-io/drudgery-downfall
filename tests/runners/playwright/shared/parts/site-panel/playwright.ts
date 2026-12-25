@@ -1,5 +1,5 @@
-import { expect, type Locator, type Page, test } from "@playwright/test";
-import { click } from "#tests/runners/playwright/shared/stable/playwright.ts";
+import type { Locator, Page } from "@playwright/test";
+import { openDialog } from "#tests/runners/playwright/shared/open-dialog-test-kit.ts";
 import { named } from "#tests/shared/stable/named.ts";
 import { SITE_PANEL_COPY } from "@/copy/shared/site.ts";
 
@@ -15,13 +15,8 @@ function closeButton(page: Page): Locator {
   return dialog(page).getByRole(...named("button", SITE_PANEL_COPY.close));
 }
 
-async function open(page: Page): Promise<Locator> {
-  return await test.step("sitePanel.open", async () => {
-    await click(trigger(page));
-    const panel = dialog(page);
-    await expect(panel).toBeVisible();
-    return panel;
-  });
+function open(page: Page): Promise<Locator> {
+  return openDialog("sitePanel.open", trigger(page), dialog(page));
 }
 
 const sitePanel: {

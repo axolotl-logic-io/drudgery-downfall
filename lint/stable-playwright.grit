@@ -93,33 +93,6 @@ or {
       }
     }
   },
-  or {
-    JsCallExpression(callee= methodAccess(receiver=$receiver, method=$method) where {
-      $method <: r"^['\x22]?emulateMedia['\x22]?$"
-    }, arguments=JsCallArguments(args=[$options])) where {
-      $options <: or {
-        not JsObjectExpression(),
-        JsObjectExpression(members=some or {
-          JsSpread(),
-          JsPropertyObjectMember(name=or {
-            JsComputedMemberName(),
-            r"^['\x22]?reducedMotion['\x22]?$"
-          }),
-          JsShorthandPropertyObjectMember(name=`reducedMotion`)
-        })
-      }
-    },
-    methodAccess(receiver=$receiver, method=$method) where {
-      $method <: r"^['\x22]?emulateMedia['\x22]?$"
-    } as $access where {
-      $access <: not within JsCallExpression(callee=$access)
-    },
-    methodBinding(method=$method) where {
-      $method <: r"^['\x22]?emulateMedia['\x22]?$"
-    }
-  } where {
-    $message = "Use reduceMotion for motion preferences and inline options for other media features."
-  },
   tabCall() where {
     $message = "Use press with the Tab key to move focus to the next control."
   },

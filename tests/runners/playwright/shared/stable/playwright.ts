@@ -4,72 +4,25 @@ import {
   type Page,
   type Response,
 } from "@playwright/test";
-import { nextRenderingUpdate, settle } from "#tests/shared/stable/in-page.ts";
+import { settle } from "#tests/shared/stable/in-page.ts";
 import { HYDRATED_ATTRIBUTE } from "@/hooks/shared/use-hydrated.ts";
 
-interface ActionOptions {
-  // Use pending when the test holds a response or measures an intermediate
-  // outcome. Use server when testing HTML that never hydrates.
-  readonly state?: "pending" | "server";
-}
-
-interface OpenOptions extends ActionOptions {
+interface OpenOptions {
+  // Use server when testing HTML that never hydrates.
+  readonly state?: "server";
   // Use commit for a blank document or when a test holds scripts.
   readonly waitUntil?: "commit";
   // The URL to wait for after a redirect.
   readonly destinationUrl?: string;
 }
 
-async function whenHydrated(target: Locator | Page): Promise<void> {
-  const selector = `html[${HYDRATED_ATTRIBUTE}]`;
-  let mark: Locator;
-  if ("page" in target) {
-    mark = target.page().locator(selector).locator(target);
-  } else {
-    mark = target.locator(selector);
-  }
-  await expect(mark).toBeAttached();
+async function whenHydrated(page: Page): Promise<void> {
+  await expect(page.locator(`html[${HYDRATED_ATTRIBUTE}]`)).toBeAttached();
 }
 
-interface PageReadiness {
-  readonly title?: string;
-  readonly destination?: Locator;
-}
-
-// Next can delay swapping in the destination metadata after rendering its UI.
-async function waitForTitle(page: Page, title: string): Promise<void> {
-  await page.waitForFunction((expected) => document.title === expected, title);
-}
-
-async function settled(
-  page: Page,
-  readiness: PageReadiness = {},
-): Promise<void> {
-  if (readiness.destination !== undefined) {
-    await readiness.destination.waitFor({ state: "visible" });
-  }
+// Waits until nothing on the page moves, for a test that measures positions.
+async function settled(page: Page): Promise<void> {
   await page.evaluate(settle, {});
-  if (readiness.title !== undefined) {
-    await waitForTitle(page, readiness.title);
-  }
-}
-
-async function act(
-  target: Locator | Page,
-  action: () => Promise<unknown>,
-  state?: ActionOptions["state"],
-): Promise<void> {
-  if (state !== "server") {
-    await whenHydrated(target);
-  }
-  await action();
-  if (state === undefined) {
-    if ("page" in target) {
-      await settled(target.page());
-    } else {
-      await settled(target);
-    }
-  }
 }
 
 async function open(
@@ -85,36 +38,25 @@ async function open(
   if (state !== "server") {
     await whenHydrated(page);
   }
-  if (state === undefined) {
-    await settled(page);
-  }
   return response;
 }
 
-async function click(
-  target: Locator,
-  options: Parameters<Locator["click"]>[0] & ActionOptions = {},
-): Promise<void> {
-  const { state, ...clickOptions } = options;
-  await act(target, () => target.click(clickOptions), state);
+async function click(target: Locator): Promise<void> {
+  await target.click();
 }
 
-async function fill(
-  target: Locator,
-  text: string,
-  options: ActionOptions = {},
-): Promise<void> {
-  await act(target, () => target.fill(text), options.state);
+async function fill(target: Locator, text: string): Promise<void> {
+  await target.fill(text);
   await expect(target).toHaveValue(text);
 }
 
 async function fillEditable(target: Locator, text: string): Promise<void> {
-  await act(target, () => target.fill(text));
+  await target.fill(text);
   await expect(target).toHaveText(text, { useInnerText: true });
 }
 
 async function check(target: Locator): Promise<void> {
-  await act(target, () => target.setChecked(true));
+  await target.setChecked(true);
 }
 
 async function select(
@@ -126,7 +68,7 @@ async function select(
       (element): boolean => element instanceof HTMLSelectElement,
     )) === true
   ) {
-    await act(target, () => target.selectOption(choice));
+    await target.selectOption(choice);
     return;
   }
   await click(target);
@@ -142,9 +84,9 @@ async function select(
 
 async function press(target: Locator | Page, key: string): Promise<void> {
   if ("page" in target) {
-    await act(target, () => target.press(key));
+    await target.press(key);
   } else {
-    await act(target, () => target.keyboard.press(key));
+    await target.keyboard.press(key);
   }
 }
 
@@ -160,12 +102,6 @@ async function revisit(
     await page.reload();
   }
   await whenHydrated(page);
-  await settled(page);
-}
-
-async function reduceMotion(page: Page): Promise<void> {
-  await page.emulateMedia({ reducedMotion: "reduce" });
-  await page.evaluate(nextRenderingUpdate);
 }
 
 export type { OpenOptions };
@@ -176,9 +112,7 @@ export {
   fillEditable,
   open,
   press,
-  reduceMotion,
   revisit,
   select,
   settled,
-  whenHydrated,
 };

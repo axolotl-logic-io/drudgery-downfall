@@ -94,15 +94,10 @@ function sampleFight(startedAt: Date): Fight {
   };
 }
 
-// Facts with tasks come with a fight since health began, unless given fights.
 function sampleReplay({
   counts = NO_EVENTS,
   ...rest
 }: Partial<ActivityFacts & { readonly counts: EventCounts }>): ActivityReplay {
-  let fights: readonly Fight[] = [];
-  if ((rest.tasks?.length ?? 0) > 0) {
-    fights = [sampleFight(rest.since ?? SINCE)];
-  }
   const facts: ActivityFacts = {
     now: NOW,
     since: SINCE,
@@ -112,7 +107,7 @@ function sampleReplay({
     tasks: [],
     words: [],
     activeEssays: 0,
-    fights,
+    fights: [],
     ...rest,
   };
   return replayActivity(facts, counts);

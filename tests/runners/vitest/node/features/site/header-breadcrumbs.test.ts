@@ -2,17 +2,17 @@
 // page returns the same values an acting user would see.
 
 import { describe, expect, test, vi } from "vitest";
-import { sampleGrimoireId } from "#tests/runners/vitest/shared/id-test-kit.ts";
+import {
+  sampleGrimoireId,
+  samplePassageId,
+  sampleUserId,
+} from "#tests/runners/vitest/shared/id-test-kit.ts";
 import {
   headerBreadcrumbs,
   publicBreadcrumbs,
 } from "@/components/features/site/header-breadcrumbs.ts";
 import type { Grimoire } from "@/domain/features/grimoires/grimoire.ts";
-import {
-  PASSAGE_ID,
-  type Passage,
-} from "@/domain/features/passages/passage.ts";
-import { USER_ID } from "@/domain/shared/ids.ts";
+import type { Passage } from "@/domain/features/passages/passage.ts";
 import type { GrimoireSection } from "@/server/features/grimoires/grimoire-page-reads.ts";
 import { grimoires } from "@/server/shared/db/tables/grimoires.ts";
 
@@ -26,12 +26,12 @@ const MORNINGS: Grimoire = {
 };
 
 const CHORES: Passage = {
-  id: PASSAGE_ID.parse("4c1c0f2e-5f5a-4a49-9c51-3b0c8f6a2d10"),
+  id: samplePassageId("4c1c0f2e-5f5a-4a49-9c51-3b0c8f6a2d10"),
   name: "Chores",
   type: "task",
 };
 const READING: Passage = {
-  id: PASSAGE_ID.parse("9f0e2c44-1d2b-4e8a-a7c3-6b5d4e3f2a19"),
+  id: samplePassageId("9f0e2c44-1d2b-4e8a-a7c3-6b5d4e3f2a19"),
   name: "Reading",
   type: "zotero-collection",
 };
@@ -77,7 +77,7 @@ function openMornings(section: GrimoireSection): void {
   reads.readGrimoirePage.mockResolvedValue({ grimoire: MORNINGS, section });
 }
 
-const MEMBER = { id: USER_ID.parse("00000000-0000-4000-8000-000000000001") };
+const MEMBER = { id: sampleUserId("00000000-0000-4000-8000-000000000001") };
 // The trail that a signed-in user gets at a path.
 async function trailAt(
   path: readonly string[],

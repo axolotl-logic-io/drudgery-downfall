@@ -5,7 +5,6 @@ import {
   type Locator,
   type Page,
 } from "@playwright/test";
-import { z } from "zod";
 import { test } from "#tests/runners/playwright/shared/fixtures.ts";
 import { logIn } from "#tests/runners/playwright/shared/log-in-test-kit.ts";
 import {
@@ -14,7 +13,7 @@ import {
 } from "#tests/runners/playwright/shared/page-changes-test-kit.ts";
 import {
   click,
-  whenHydrated,
+  settled,
 } from "#tests/runners/playwright/shared/stable/playwright.ts";
 import { nextRenderingUpdate } from "#tests/shared/stable/in-page.ts";
 
@@ -32,12 +31,11 @@ const {
   userAgent,
 }: (typeof devices)[string] = devices["Pixel 7"];
 
-const SHIFT = z.object({
-  value: z.number(),
-  hadRecentInput: z.boolean(),
-  moved: z.array(z.string()),
-});
-type Shift = z.infer<typeof SHIFT>;
+interface Shift {
+  readonly value: number;
+  readonly hadRecentInput: boolean;
+  readonly moved: readonly string[];
+}
 
 interface Recorder {
   readonly since: number;
@@ -61,7 +59,7 @@ async function recordShifts(page: Page): Promise<JSHandle<Recorder>> {
 async function recordedShifts(
   recorder: JSHandle<Recorder>,
 ): Promise<readonly Shift[]> {
-  const shifts: unknown = await recorder.evaluate(
+  return await recorder.evaluate(
     ({ since, entries, observer }, shownLength) => {
       entries.push(...observer.takeRecords());
       observer.disconnect();
@@ -102,32 +100,31 @@ async function recordedShifts(
     },
     SHOWN_LENGTH,
   );
-  return z.array(SHIFT).parse(shifts);
 }
 
 // Resolves once every request the page started since this call has
 // finished, so the server's answer to an action has landed.
 function requestsSettle(page: Page): () => Promise<void> {
   const open = new Set<unknown>();
-  let settled = Promise.withResolvers<void>();
-  settled.resolve();
+  let answered = Promise.withResolvers<void>();
+  answered.resolve();
   function opened(request: unknown): void {
     if (open.size === 0) {
-      settled = Promise.withResolvers<void>();
+      answered = Promise.withResolvers<void>();
     }
     open.add(request);
   }
   function closed(request: unknown): void {
     open.delete(request);
     if (open.size === 0) {
-      settled.resolve();
+      answered.resolve();
     }
   }
   page.on("request", opened);
   page.on("requestfinished", closed);
   page.on("requestfailed", closed);
   return async (): Promise<void> => {
-    await settled.promise;
+    await answered.promise;
     page.off("request", opened);
     page.off("requestfinished", closed);
     page.off("requestfailed", closed);
@@ -141,11 +138,11 @@ async function shiftsOf(
   target: Locator,
   shown: () => Promise<void>,
 ): Promise<readonly Shift[]> {
-  await whenHydrated(target);
+  await settled(page);
   await expect(target).toBeEnabled();
   const recorder = await recordShifts(page);
   const settle = requestsSettle(page);
-  await click(target, { state: "pending" });
+  await click(target);
   await shown();
   await settle();
   await page.evaluate(nextRenderingUpdate);

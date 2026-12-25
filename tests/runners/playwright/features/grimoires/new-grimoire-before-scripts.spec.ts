@@ -2,8 +2,8 @@
 // scripts to check what the user can read or do in that window.
 
 import { expect } from "@playwright/test";
+import { test } from "#tests/runners/playwright/shared/fixtures.ts";
 import { addSession } from "#tests/runners/playwright/shared/log-in-test-kit.ts";
-import { test } from "#tests/runners/playwright/shared/request-fixtures.ts";
 import {
   click,
   open as openPage,
@@ -33,7 +33,7 @@ test.describe("the Grimoires page while its scripts load", () => {
     const open = page.getByRole(...named("button", NEW_GRIMOIRE_COPY.open));
     await expect(open).toBeDisabled();
 
-    const opened = click(open, { state: "server" });
+    const opened = click(open);
     releaseScripts();
     await opened;
     await expect(

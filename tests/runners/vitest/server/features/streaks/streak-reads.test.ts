@@ -21,7 +21,6 @@ import {
   TOKYO,
   TOKYO_MIDNIGHT,
 } from "#tests/runners/vitest/server/shared/streak-test-kit.ts";
-import { matching } from "#tests/runners/vitest/shared/matchers.mts";
 import { addMember } from "#tests/shared/stored-members-test-kit.ts";
 import { testData } from "#tests/shared/test-database/data-test-kit.ts";
 import { testUser } from "#tests/shared/test-database/user-test-kit.ts";
@@ -53,7 +52,7 @@ describe("a grimoire's streak history", () => {
     await expect(historyOf(owner, grimoire, NOW)).resolves.toStrictEqual({
       today: "2026-03-10",
       timeZone: "UTC",
-      checkOffs: matching.arrayContaining([
+      checkOffs: expect.arrayContaining([
         { number: stretch.taskNumber, dates: ["2026-03-09", "2026-03-10"] },
       ]),
     });
@@ -205,8 +204,8 @@ describe("the streaks Home reads", () => {
     ]);
     expect(read).toStrictEqual({
       grimoire: { id: grimoire.id, name: "Morning" },
-      history: matching.objectContaining({ timeZone: "UTC" }),
-      tasks: [matching.objectContaining({ number: stretch.taskNumber })],
+      history: expect.objectContaining({ timeZone: "UTC" }),
+      tasks: [expect.objectContaining({ number: stretch.taskNumber })],
     });
     await expect(readStreakGrimoires(stranger.id, now)).resolves.toStrictEqual(
       [],

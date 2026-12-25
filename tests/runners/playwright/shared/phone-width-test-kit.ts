@@ -5,8 +5,9 @@ import {
   sidewaysScrolls,
 } from "#tests/shared/sideways-scroll-test-kit.ts";
 
-// What scrolls sideways on the page at its present size.
+// What scrolls sideways on the page at its present size, once it is still.
 async function sidewaysScrollsOf(page: Page): Promise<string[]> {
+  await settled(page);
   return await page.evaluate(sidewaysScrolls);
 }
 
@@ -21,9 +22,9 @@ async function expectPhoneWidth(
     pages.map(async (page) => {
       await page.setViewportSize(NARROWEST_VIEWPORT);
       if (hasScripts) {
-        await settled(page);
+        return await sidewaysScrollsOf(page);
       }
-      return await sidewaysScrollsOf(page);
+      return await page.evaluate(sidewaysScrolls);
     }),
   );
   expect(

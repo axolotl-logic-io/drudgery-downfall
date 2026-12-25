@@ -52,11 +52,13 @@ describe("check-off damage replay", () => {
 
   test("unchecking a recurring task takes back its hit and healing", () => {
     const tasks = [daily("Stretch")];
+    const fights = [sampleFight(SINCE)];
     const checked = sampleActivity({
+      fights,
       tasks,
       events: [checkOffEvent("Stretch", "2026-11-28T09:00:00Z")],
     });
-    const unchecked = sampleActivity({ tasks });
+    const unchecked = sampleActivity({ fights, tasks });
 
     expect(checked.fight?.hitPointsLeft).toBe(GLUTTON.hitPoints - 2);
     expect(unchecked.fight?.hitPointsLeft).toBe(GLUTTON.hitPoints);
@@ -123,6 +125,7 @@ describe("check-off damage replay", () => {
 
   test("an open one-off task costs no health through midnight", () => {
     const activity = sampleActivity({
+      fights: [sampleFight(SINCE)],
       tasks: [daily(BANK, { cadence: undefined })],
     });
 
