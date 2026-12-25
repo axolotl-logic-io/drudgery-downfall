@@ -11,8 +11,9 @@ import { zoteroReferenceOwnedBy } from "@/server/shared/db/owner-scope.ts";
 
 // The parts item and saved_references, for the collection's items in Works
 // Cited order. An item that the passage has already keeps its reference's id,
-// checkmark and Burial, and its entry when Zotero sent none. In a reordered
-// passage the references it keeps stay in their order, with new ones after them.
+// checkmark and Burial, and its entry when Zotero sent none. Its row changes
+// only when the item does. In a reordered passage the references it keeps stay
+// in their order, with new ones after them.
 function referenceParts(owner: UserId, items: readonly ZoteroItem[]): SQL[] {
   const values = items.map((item, place) => ({ ...item, place }));
   return [
@@ -38,7 +39,14 @@ function referenceParts(owner: UserId, items: readonly ZoteroItem[]): SQL[] {
         entry = coalesce(nullif(excluded.entry, '[]'::jsonb), zotero_references.entry),
         default_citation_text = excluded.default_citation_text,
         href = excluded.href
-      where ${zoteroReferenceOwnedBy(owner)}
+      where ${zoteroReferenceOwnedBy(owner)} and (
+        zotero_references.position, zotero_references.entry,
+        zotero_references.default_citation_text, zotero_references.href
+      ) is distinct from (
+        excluded.position,
+        coalesce(nullif(excluded.entry, '[]'::jsonb), zotero_references.entry),
+        excluded.default_citation_text, excluded.href
+      )
     )`,
   ];
 }

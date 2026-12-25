@@ -61,8 +61,8 @@ const ZOTERO_LIST: ComponentProps<typeof PassageSettings> = {
     collectionName: "Kites",
     checkable: false,
     syncedAt: new Date(SYNCED_AT),
-    unavailable: undefined,
-    lastSync: { kind: "synced", at: SYNCED_AT },
+    unavailable: null,
+    lastSyncProblem: null,
     references: [],
   },
 };

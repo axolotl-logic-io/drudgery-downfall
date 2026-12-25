@@ -7,10 +7,7 @@ import { createGrimoire } from "#tests/shared/create-grimoire-test-kit.ts";
 import { readZoteroPassage } from "#tests/shared/test-database/page-reads-test-kit.ts";
 import type { User } from "@/domain/features/accounts/user.ts";
 import { GRIMOIRE_NAME } from "@/domain/features/grimoires/grimoire-name.ts";
-import {
-  PASSAGE_ID,
-  type PassageId,
-} from "@/domain/features/passages/passage.ts";
+import type { PassageId } from "@/domain/features/passages/passage.ts";
 import type { ZoteroPassage } from "@/domain/features/zotero/zotero-passage.ts";
 import { GRIMOIRE_ID, type GrimoireId } from "@/domain/shared/ids.ts";
 import {
@@ -70,6 +67,19 @@ function bookBib(author: string, title: string): string {
   return `${author}. <i>${title}</i>. Example Press, 2020.`;
 }
 
+// Imports the collection, which must add a passage.
+async function importPassage(
+  ...source: Parameters<typeof importZoteroCollection>
+): Promise<PassageId> {
+  const imported = await importZoteroCollection(...source);
+  if (imported.kind !== "added") {
+    throw new Error(
+      `Importing the collection answered ${JSON.stringify(imported)}`,
+    );
+  }
+  return imported.id;
+}
+
 // A connected owner's grimoire with a passage imported from a new collection of
 // these items.
 interface ZoteroGrimoire {
@@ -114,18 +124,12 @@ async function zoteroGrimoire(
       }),
     ),
   );
-  const imported = await importZoteroCollection(
+  const passageId = await importPassage(
     owner.id,
     grimoireId,
     { collectionKey, checkable },
     now,
   );
-  const passageId = PASSAGE_ID.safeParse(imported).data;
-  if (passageId === undefined) {
-    throw new Error(
-      `Importing the collection answered ${JSON.stringify(imported)}`,
-    );
-  }
   return { owner, username, grimoireId, collectionKey, passageId, itemKeys };
 }
 
@@ -148,6 +152,7 @@ export type { ZoteroGrimoire };
 export {
   bookBib,
   connectZotero,
+  importPassage,
   returnFromZotero,
   zoteroGrimoire,
   zoteroPassageOf,

@@ -161,8 +161,8 @@ describe("header breadcrumbs", () => {
       collectionName: "Reading",
       checkable: false,
       syncedAt: new Date("2026-12-18T12:00:00Z"),
-      unavailable: undefined,
-      lastSync: { kind: "synced", at: "2026-12-18T12:00:00Z" },
+      unavailable: null,
+      lastSyncProblem: null,
       references: [],
     },
   } as const;

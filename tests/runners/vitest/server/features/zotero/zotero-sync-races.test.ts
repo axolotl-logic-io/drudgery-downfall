@@ -16,8 +16,8 @@ import { zoteroPassages } from "@/server/shared/db/tables/zotero.ts";
 import {
   authorsIn,
   citedParagraph,
+  editReference,
   heldSync,
-  mark,
   move,
   referenceBy,
   saved,
@@ -96,10 +96,16 @@ describe("syncs and changes to a Zotero List passage at the same time", () => {
     await addBook(grimoire, "Zola, Émile");
     await sync(grimoire);
     const zola = await referenceBy(grimoire, "Zola");
-    await mark(owner, grimoire, zola, true);
+    await editReference(owner, grimoire, zola, { checked: true });
     const readEssay = await citedParagraph(grimoire, [
       { id: zola.id, ownText: null },
     ]);
+
+    await steerZotero(username, {
+      kind: "edit-item",
+      itemKey: leaving,
+      edit: { tags: ["read"] },
+    });
 
     // Zola moves from the second page to the first, which the sync has read.
     const { running, release } = await heldSync(grimoire, 1);
@@ -143,6 +149,11 @@ describe("syncs and changes to a Zotero List passage at the same time", () => {
     const { owner } = grimoire;
     const austen = await referenceBy(grimoire, "Austen");
     const zola = await referenceBy(grimoire, "Zola");
+    await steerZotero(grimoire.username, {
+      kind: "edit-item",
+      itemKey: grimoire.itemKeys[1] ?? "",
+      edit: { bib: bookBib("Zola, Émile", "Nana") },
+    });
     const { running, release } = await heldSync(grimoire);
 
     await expect(
@@ -150,9 +161,9 @@ describe("syncs and changes to a Zotero List passage at the same time", () => {
         async (tx, startWrites) => {
           await holdPassage(tx, grimoire);
           await startWrites();
-          await expect(mark(owner, grimoire, zola, true)).resolves.toBe(
-            "saved",
-          );
+          await expect(
+            editReference(owner, grimoire, zola, { checked: true }),
+          ).resolves.toBe("saved");
         },
         async () => {
           await release();

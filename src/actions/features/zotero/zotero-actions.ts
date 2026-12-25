@@ -67,6 +67,7 @@ async function syncZoteroPassageAction(
     {
       ...ZOTERO_COPY.problems,
       synced: undefined,
+      "already-syncing": ZOTERO_COPY.list.alreadySyncing,
       missing: ZOTERO_COPY.settings.unavailable,
     },
   );

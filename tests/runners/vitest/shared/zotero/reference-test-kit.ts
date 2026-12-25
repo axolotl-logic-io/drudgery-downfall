@@ -38,8 +38,8 @@ function zoteroPassage(more: Partial<ZoteroPassage> = {}): ZoteroPassage {
     collectionName: "Reading",
     checkable: true,
     syncedAt: new Date("2026-11-20T09:00:00Z"),
-    unavailable: undefined,
-    lastSync: { kind: "synced", at: "2026-11-20T09:00:00Z" },
+    unavailable: null,
+    lastSyncProblem: null,
     references: [],
     ...more,
   };

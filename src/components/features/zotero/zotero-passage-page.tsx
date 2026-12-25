@@ -66,26 +66,23 @@ function SyncBar({
 // reached, or the last sync failed. The owner reads what to do about each, and
 // everyone else whom to ask.
 function syncProblem(
-  { unavailable, lastSync }: ZoteroPassage,
+  { unavailable, lastSyncProblem }: ZoteroPassage,
   isOwner: boolean,
 ): string | undefined {
-  const failure = lastSync.kind === "failed" ? lastSync.problem : undefined;
-  if (unavailable === undefined && failure === undefined) {
+  if (unavailable === null && lastSyncProblem === null) {
     return undefined;
   }
   if (!isOwner) {
     const reason =
-      unavailable === undefined
-        ? COPY.failed
-        : ZOTERO_COPY.unavailable[unavailable];
+      unavailable === null ? COPY.failed : ZOTERO_COPY.unavailable[unavailable];
     return `${reason} ${COPY.askOwner}`;
   }
   const texts: string[] = [];
-  if (unavailable !== undefined) {
+  if (unavailable !== null) {
     texts.push(ZOTERO_COPY.problems[unavailable]);
   }
-  if (failure !== undefined && failure !== unavailable) {
-    texts.push(COPY.failed, ZOTERO_COPY.problems[failure]);
+  if (lastSyncProblem !== null && lastSyncProblem !== unavailable) {
+    texts.push(COPY.failed, ZOTERO_COPY.problems[lastSyncProblem]);
   }
   return texts.join(" ");
 }

@@ -3,10 +3,11 @@
 // it imports nothing server-only.
 
 import { z } from "zod";
-import type { SealedConnection } from "@/server/features/zotero/zotero-sealed-keys.ts";
 
 // A user's Zotero connection, as their pages show it.
-type ZoteroConnection = Pick<SealedConnection, "username">;
+interface ZoteroConnection {
+  readonly username: string;
+}
 
 // A collection with its subcollections, by name.
 interface CollectionNode {

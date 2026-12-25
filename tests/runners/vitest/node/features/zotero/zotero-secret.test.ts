@@ -62,9 +62,9 @@ describe("encryption of Zotero credentials", () => {
     const context = { kind: "connection", owner: sampleUserId() } as const;
     const stored = await sealZoteroSecret("api-key", context);
 
-    await expect(openZoteroSecret(`${stored}!`, context)).rejects.toThrow(
-      ZoteroSecretError,
-    );
+    await expect(
+      openZoteroSecret(stored.slice(0, -1), context),
+    ).rejects.toThrow(ZoteroSecretError);
 
     vi.stubEnv("SESSION_SECRET", "another-session-secret-for-zotero-tests");
 

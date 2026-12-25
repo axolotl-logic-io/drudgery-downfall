@@ -5,8 +5,8 @@ import { and, eq, ne, sql } from "drizzle-orm";
 import type { PassageId } from "@/domain/features/passages/passage.ts";
 import type { ZoteroReferenceId } from "@/domain/features/zotero/zotero.ts";
 import type { UserId } from "@/domain/shared/ids.ts";
-import type { PassageAddress } from "@/server/features/zotero/zotero-write-locks.ts";
 import type { Transaction } from "@/server/shared/db/client.ts";
+import type { PassageAddress } from "@/server/shared/db/grimoire-write-lock.ts";
 import {
   zoteroPassageOpenTo,
   zoteroReferenceOpenTo,
@@ -55,7 +55,7 @@ async function editZoteroReference(
           zoteroPassageOpenTo(user),
         ),
       )
-      .for("update", { of: zoteroReferences });
+      .for("no key update", { of: zoteroReferences });
     if (current === undefined) {
       return "missing";
     }

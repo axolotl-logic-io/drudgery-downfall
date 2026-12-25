@@ -1,9 +1,8 @@
 // What the Zotero List passage pages show of a passage and its references:
 // the passage, and each reference with its checkmark and Burial. The browser
-// imports this module, so it imports nothing server-only.
+// imports this module, so it imports only types from the server.
 
 import type { Passage } from "@/domain/features/passages/passage.ts";
-import type { Unavailable } from "@/domain/features/zotero/zotero.ts";
 import type {
   REFERENCE_FIELDS,
   REFERENCE_SUMMARY_FIELDS,
@@ -15,15 +14,11 @@ import type { Row } from "@/server/shared/db/read-rows.ts";
 type ZoteroReferenceSummary = Row<typeof REFERENCE_SUMMARY_FIELDS>;
 
 // One reference of a Zotero List passage, as the passage's page shows it.
-interface ZoteroReference extends Omit<Row<typeof REFERENCE_FIELDS>, "href"> {
-  // The item's page on zotero.org, if Zotero gave one.
-  readonly href: string | undefined;
-}
+type ZoteroReference = Row<typeof REFERENCE_FIELDS>;
 
 // A Zotero List passage, as everyone in its grimoire sees it.
-interface ZoteroPassage extends Omit<Row<typeof ZOTERO_FIELDS>, "unavailable"> {
+interface ZoteroPassage extends Row<typeof ZOTERO_FIELDS> {
   readonly passage: Passage;
-  readonly unavailable: Unavailable | undefined;
   readonly references: readonly ZoteroReference[];
 }
 

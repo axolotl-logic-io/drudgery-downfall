@@ -5,6 +5,7 @@ const HTTP_STATUS = {
   ok: 200,
   noContent: 204,
   seeOther: 303,
+  notModified: 304,
   permanentRedirect: 308,
   unauthorized: 401,
   forbidden: 403,

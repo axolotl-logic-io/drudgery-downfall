@@ -3,10 +3,7 @@
 import { and, eq, type SQL, sql } from "drizzle-orm";
 import { QueryBuilder } from "drizzle-orm/pg-core";
 import type { Passage } from "@/domain/features/passages/passage.ts";
-import {
-  SYNC_RESULT,
-  WORKS_CITED_ENTRY,
-} from "@/domain/features/zotero/zotero.ts";
+import { WORKS_CITED_ENTRY } from "@/domain/features/zotero/zotero.ts";
 import type { ZoteroPassage } from "@/domain/features/zotero/zotero-passage.ts";
 import type { UserId } from "@/domain/shared/ids.ts";
 import {
@@ -35,6 +32,7 @@ const REFERENCE_SUMMARY_FIELDS = {
 // The fields of a reference that its passage's page shows.
 const REFERENCE_FIELDS = {
   ...REFERENCE_SUMMARY_FIELDS,
+  // The item's page on zotero.org, if Zotero gave one.
   href: zoteroReferences.href,
   checked: zoteroReferences.checked,
 } as const;
@@ -47,7 +45,8 @@ const ZOTERO_FIELDS = {
   // The end of the last successful sync.
   syncedAt: zoteroPassages.syncedAt,
   unavailable: zoteroPassages.unavailable,
-  lastSync: sql`${zoteroPassages.lastSync}`.mapWith(SYNC_RESULT.parse),
+  // Why the latest sync failed, if it did.
+  lastSyncProblem: zoteroPassages.lastSyncProblem,
 } as const;
 
 type ZoteroRow = Row<typeof ZOTERO_FIELDS> & {
@@ -88,15 +87,7 @@ function toZoteroPassage(
   if (row === null) {
     throw new Error("The Zotero List's read came back empty");
   }
-  return {
-    passage,
-    ...row,
-    unavailable: row.unavailable ?? undefined,
-    references: row.references.map((reference) => ({
-      ...reference,
-      href: reference.href ?? undefined,
-    })),
-  };
+  return { passage, ...row };
 }
 
 export type { REFERENCE_FIELDS, ZOTERO_FIELDS };

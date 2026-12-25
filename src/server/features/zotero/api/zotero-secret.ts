@@ -24,7 +24,6 @@ const GCM_TAG_BYTES = 16;
 const FORMAT_PREFIX = "enc:";
 const SESSION_SECRET_PREFIX = "enc:v1:";
 const KEY_SECRET_PREFIX = "enc:v2:";
-const BASE64_PADDING = /[=]+$/u;
 
 // A stored credential that this deployment can't open: it was sealed under
 // another secret or for another row, or it is damaged. Its message
@@ -47,31 +46,6 @@ type ZoteroSecretContext =
       readonly owner: UserId;
       readonly token: string;
     };
-
-function toBase64Url(bytes: Uint8Array): string {
-  const binary = Array.from(bytes, (byte) => String.fromCharCode(byte)).join(
-    "",
-  );
-  return btoa(binary)
-    .replaceAll("+", "-")
-    .replaceAll("/", "_")
-    .replace(BASE64_PADDING, "");
-}
-
-function fromBase64Url(encoded: string): Uint8Array<ArrayBuffer> {
-  let binary: string;
-  try {
-    binary = atob(encoded.replaceAll("-", "+").replaceAll("_", "/"));
-  } catch (error) {
-    throw new ZoteroSecretError("isn't base64url.", { cause: error });
-  }
-  // atob accepts unpadded input. Check the canonical form before using it.
-  const bytes = Uint8Array.from(binary, (character) => character.charCodeAt(0));
-  if (toBase64Url(bytes) !== encoded) {
-    throw new ZoteroSecretError("isn't base64url.");
-  }
-  return bytes;
-}
 
 function additionalDataOf(
   context: ZoteroSecretContext,
@@ -131,7 +105,7 @@ async function sealZoteroSecret(
     key,
     ENCODER.encode(plaintext),
   );
-  return `${prefix}${toBase64Url(iv)}.${toBase64Url(new Uint8Array(ciphertext))}`;
+  return `${prefix}${Buffer.from(iv).toString("base64url")}.${Buffer.from(ciphertext).toString("base64url")}`;
 }
 
 // Decrypts and authenticates a stored Zotero credential for its row owner and
@@ -157,8 +131,8 @@ async function openZoteroSecret(
   ) {
     throw new ZoteroSecretError("has an unknown format.");
   }
-  const iv = fromBase64Url(ivPart);
-  const ciphertext = fromBase64Url(ciphertextPart);
+  const iv = Buffer.from(ivPart, "base64url");
+  const ciphertext = Buffer.from(ciphertextPart, "base64url");
   if (iv.byteLength !== IV_BYTES || ciphertext.byteLength < GCM_TAG_BYTES) {
     throw new ZoteroSecretError("has the wrong length.");
   }

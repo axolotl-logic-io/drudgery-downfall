@@ -9,10 +9,8 @@ import {
   nameConflict,
 } from "@/server/features/passages/passage-names.ts";
 import { passageNameOf } from "@/server/features/zotero/zotero-values.ts";
-import {
-  lockOwnedZoteroPassage,
-  type PassageAddress,
-} from "@/server/features/zotero/zotero-write-locks.ts";
+import { lockOwnedZoteroPassage } from "@/server/features/zotero/zotero-write-locks.ts";
+import type { PassageAddress } from "@/server/shared/db/grimoire-write-lock.ts";
 import {
   passageOwnedBy,
   zoteroPassageOwnedBy,
@@ -34,7 +32,12 @@ async function saveZoteroPassageSettings(
   const outcome = await writeTransaction(
     "saveZoteroPassageSettings",
     async (tx) => {
-      const current = await lockOwnedZoteroPassage(tx, owner, address);
+      const current = await lockOwnedZoteroPassage(
+        tx,
+        owner,
+        address,
+        "no key update",
+      );
       if (current === undefined) {
         return "missing";
       }

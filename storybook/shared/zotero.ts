@@ -20,11 +20,8 @@ const POPULATED_ZOTERO: ZoteroPassage = {
   collectionName: "Nineteenth-Century Botany",
   checkable: true,
   syncedAt: SYNCED_AT,
-  unavailable: undefined,
-  lastSync: {
-    kind: "synced",
-    at: SYNCED_AT.toISOString(),
-  },
+  unavailable: null,
+  lastSyncProblem: null,
   references: [
     {
       id: ZOTERO_REFERENCE_ID.parse("33333333-3333-4333-8333-333333333311"),
@@ -59,7 +56,7 @@ const POPULATED_ZOTERO: ZoteroPassage = {
         { text: ". 1776.", italic: false },
       ],
       buried: true,
-      href: undefined,
+      href: null,
       checked: true,
     },
   ],
@@ -94,4 +91,4 @@ const COLLECTIONS: readonly CollectionNode[] = [
   },
 ];
 
-export { COLLECTIONS, GRIMOIRE, POPULATED_ZOTERO, SYNCED_AT };
+export { COLLECTIONS, GRIMOIRE, POPULATED_ZOTERO };

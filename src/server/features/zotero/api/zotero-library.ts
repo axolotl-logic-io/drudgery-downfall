@@ -39,6 +39,17 @@ interface ZoteroItem {
   readonly href: string | undefined;
 }
 
+// A collection's name, and the bibliographic items directly in it.
+interface CollectionWithItems {
+  readonly name: string;
+  // Undefined when the library hasn't changed since the items were last read.
+  readonly items: readonly ZoteroItem[] | undefined;
+  // The Works Cited style and the library's version that the items come from,
+  // for the next read. Null when Zotero sent an item without its entry or its
+  // citation, which it may send next time.
+  readonly itemsVersion: string | null;
+}
+
 const COLLECTION_RESPONSE = z.object({
   key: z.string(),
   meta: z.object({ numItems: z.number().int().optional() }).optional(),
@@ -66,7 +77,7 @@ const ITEM_RESPONSE = z.object({
 async function readCollections(key: ZoteroKey): Promise<ZoteroCollection[]> {
   const operation = "readCollections";
   const reading = new LibraryReading(key);
-  const objects = await reading.readAll(operation, "/collections");
+  const { objects } = await reading.readAll(operation, "/collections");
   return objects.map((object) => {
     const collection = parsed(operation, COLLECTION_RESPONSE, object);
     const parent: string | undefined =
@@ -103,25 +114,39 @@ function toItem(operation: string, object: unknown): ZoteroItem | undefined {
   };
 }
 
-// The collection's name, and the bibliographic items directly in it with their
-// Works Cited entries; missing when the collection is gone.
+// The collection, whose items Zotero sends only when the library has changed
+// since earlier, the itemsVersion of the last read; missing when the collection
+// is gone. Another style changes the entries, so it reads the items again.
 async function readCollectionWithItems(
   key: ZoteroKey,
   collectionKey: string,
-): Promise<{ readonly name: string; readonly items: ZoteroItem[] }> {
+  earlier: string | null,
+): Promise<CollectionWithItems> {
   const operation = "readCollectionWithItems";
   const path = `/collections/${encodeURIComponent(collectionKey)}`;
   const reading = new LibraryReading(key);
   const { body } = await reading.read(operation, path);
   const { name } = parsed(operation, COLLECTION_RESPONSE, body).data;
-  const objects = await reading.readAll(operation, `${path}/items/top`, {
-    format: "json",
-    include: "bib,citation,data",
-    style: STYLE,
-  });
+  const [style, readVersion] = earlier?.split(" ") ?? [];
+  const since = style === STYLE ? readVersion : undefined;
+  const { objects, version } = await reading.readAll(
+    operation,
+    `${path}/items/top`,
+    { format: "json", include: "bib,citation,data", style: STYLE },
+    since,
+  );
+  if (version === since) {
+    return { name, items: undefined, itemsVersion: earlier };
+  }
+  const items = objects.flatMap((object) => toItem(operation, object) ?? []);
+  const isComplete = items.every(
+    ({ entry, defaultCitationText }) =>
+      entry.length > 0 && defaultCitationText !== null,
+  );
   return {
     name,
-    items: objects.flatMap((object) => toItem(operation, object) ?? []),
+    items,
+    itemsVersion: isComplete ? `${STYLE} ${version}` : null,
   };
 }
 

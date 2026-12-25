@@ -22,6 +22,7 @@ const ZOTERO_COPY = {
       optional: "optional",
     },
     connect: "Connect Zotero",
+    notConfigured: "This site isn’t set up to connect to Zotero yet.",
     connectHint:
       "Zotero asks you to approve access to your personal library, then sends you back to this dialog.",
     disconnectConfirm: {
@@ -93,9 +94,6 @@ const ZOTERO_COPY = {
     "zotero-busy":
       "Zotero is limiting requests just now. Your references are kept. Wait a few minutes, then sync again.",
     "site-fault": `${SITE_COPY.name} couldn’t finish the sync. Your references are kept. Try syncing again in a few minutes.`,
-    "already-syncing":
-      "This passage is syncing already. Wait for that sync to finish.",
-    "not-configured": "This site isn’t set up to connect to Zotero yet.",
   },
   // Why a passage's collection can't be reached until a sync succeeds.
   unavailable: {
@@ -110,6 +108,8 @@ const ZOTERO_COPY = {
     // When the request to sync gets no answer.
     syncFailed:
       "The sync couldn’t be started. Your references are kept. Try again.",
+    alreadySyncing:
+      "This passage is syncing already. Wait for that sync to finish.",
     // Under the time of the last successful sync. For the owner, why the last
     // one failed follows. Everyone else reads whom to ask.
     failed: "The last sync failed.",

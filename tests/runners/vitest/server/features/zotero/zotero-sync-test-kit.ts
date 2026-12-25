@@ -118,16 +118,16 @@ function move(
   );
 }
 
-function mark(
+function editReference(
   user: User,
   { grimoireId, passageId }: ZoteroGrimoire,
   { id: referenceId }: ZoteroReference,
-  isChecked: boolean,
+  change: Parameters<typeof editZoteroReference>[2],
 ): ReturnType<typeof editZoteroReference> {
   return editZoteroReference(
     user.id,
     { grimoireId, passageId, referenceId },
-    { checked: isChecked },
+    change,
   );
 }
 
@@ -201,9 +201,9 @@ export {
   authorsIn,
   authorsOf,
   citedParagraph,
+  editReference,
   entriesOf,
   heldSync,
-  mark,
   move,
   referenceBy,
   saved,

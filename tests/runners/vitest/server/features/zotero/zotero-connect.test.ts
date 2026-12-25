@@ -17,6 +17,7 @@ import {
 import {
   bookBib,
   connectZotero,
+  importPassage,
   zoteroGrimoire,
   zoteroPassageOf,
   zoteroUsername,
@@ -24,7 +25,6 @@ import {
 import { listQuickAddGrimoiresAction } from "@/actions/features/quick-add/quick-add-actions.ts";
 import { GET as zoteroCallback } from "@/app/api/zotero/callback/route.ts";
 import { HTTP_STATUS } from "@/constants/shared/http-status.ts";
-import { PASSAGE_ID } from "@/domain/features/passages/passage.ts";
 import { writePassageContents } from "@/server/features/passages/task-writes.ts";
 import {
   beginZoteroConnection,
@@ -205,7 +205,7 @@ describe("connecting Zotero and adding a Zotero List passage", () => {
     expect(zotero.references[0]?.href).toMatch(ITEM_PAGE);
     expect(zotero).toMatchObject({
       checkable: false,
-      unavailable: undefined,
+      unavailable: null,
     });
 
     const passages = await readPassages(owner.id, grimoire.grimoireId);
@@ -262,18 +262,14 @@ describe("connecting Zotero and adding a Zotero List passage", () => {
         collections: [nested],
       },
     });
-    const emptyPassage = PASSAGE_ID.parse(
-      await importZoteroCollection(owner.id, grimoire.grimoireId, {
-        collectionKey: empty,
-        checkable: true,
-      }),
-    );
-    const nestedPassage = PASSAGE_ID.parse(
-      await importZoteroCollection(owner.id, grimoire.grimoireId, {
-        collectionKey: nested,
-        checkable: false,
-      }),
-    );
+    const emptyPassage = await importPassage(owner.id, grimoire.grimoireId, {
+      collectionKey: empty,
+      checkable: true,
+    });
+    const nestedPassage = await importPassage(owner.id, grimoire.grimoireId, {
+      collectionKey: nested,
+      checkable: false,
+    });
     const [, , ...added] = await readPassages(owner.id, grimoire.grimoireId);
 
     expect(added.map(({ name }) => name)).toStrictEqual([
@@ -302,7 +298,10 @@ describe("connecting Zotero and adding a Zotero List passage", () => {
         collectionKey: "ZZZZZZZZ",
         checkable: false,
       }),
-    ).resolves.toBe("collection-missing");
+    ).resolves.toStrictEqual({
+      kind: "problem",
+      problem: "collection-missing",
+    });
     await expect(
       readPassages(owner.id, grimoire.grimoireId),
     ).resolves.toHaveLength(passages.length + 2);

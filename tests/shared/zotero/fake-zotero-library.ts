@@ -67,10 +67,17 @@ function collectionJson(
 }
 
 function sendPage(
-  { response, url }: Exchange,
+  { request, response, url }: Exchange,
   { version }: FakeUser,
   objects: readonly unknown[],
 ): void {
+  const since = request.headers["if-modified-since-version"];
+  if (since !== undefined && Number(since) >= version) {
+    response
+      .writeHead(STATUS.notModified, { "Last-Modified-Version": version })
+      .end();
+    return;
+  }
   const limit = Math.min(
     Number(url.searchParams.get("limit") ?? DEFAULT_PAGE),
     MAX_PAGE,

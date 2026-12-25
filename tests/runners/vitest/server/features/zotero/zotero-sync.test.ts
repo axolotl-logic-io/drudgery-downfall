@@ -150,10 +150,7 @@ describe("syncing a Zotero List passage", () => {
     );
     expect(after.passage.name).toBe("Reading list");
     expect(after.collectionName).toBe("Reading list");
-    expect(after.lastSync).toStrictEqual({
-      kind: "synced",
-      at: syncedAt.toISOString(),
-    });
+    expect(after.lastSyncProblem).toBeNull();
     expect(after.syncedAt).toStrictEqual(syncedAt);
 
     // A custom name stays through later renames.
@@ -210,8 +207,8 @@ describe("syncing a Zotero List passage", () => {
 
     await expect(sync(grimoire)).resolves.toBe("zotero-busy");
     await expect(zoteroPassageOf(owner, grimoire)).resolves.toMatchObject({
-      lastSync: { kind: "failed", problem: "zotero-busy" },
-      unavailable: undefined,
+      lastSyncProblem: "zotero-busy",
+      unavailable: null,
       references,
     });
   });
@@ -232,8 +229,8 @@ describe("syncing a Zotero List passage", () => {
       errorCase: "database-unreachable",
     });
     await expect(zoteroPassageOf(owner, grimoire)).resolves.toMatchObject({
-      lastSync: { kind: "failed", problem: "site-fault" },
-      unavailable: undefined,
+      lastSyncProblem: "site-fault",
+      unavailable: null,
     });
     await expect(sync(grimoire)).resolves.toBe("synced");
   });
@@ -255,11 +252,7 @@ describe("syncing a Zotero List passage", () => {
     await expect(sync(grimoire)).resolves.toBe("zotero-unavailable");
     await expect(zoteroPassageOf(owner, grimoire)).resolves.toStrictEqual({
       ...before,
-      lastSync: {
-        kind: "failed",
-        at: expect.any(String),
-        problem: "zotero-unavailable",
-      },
+      lastSyncProblem: "zotero-unavailable",
     });
 
     await steerZotero(username, { kind: "fail", isFailing: false });
@@ -273,6 +266,6 @@ describe("syncing a Zotero List passage", () => {
       "Baldwin",
       "Zola",
     ]);
-    expect(after.lastSync?.kind).toBe("synced");
+    expect(after.lastSyncProblem).toBeNull();
   });
 });

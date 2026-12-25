@@ -36,7 +36,7 @@ describe("a Zotero List passage that can't reach its collection", () => {
     await expect(readZoteroKey(owner.id)).resolves.toBeUndefined();
     await expect(zoteroPassageOf(owner, grimoire)).resolves.toMatchObject({
       unavailable: "access-ended",
-      lastSync: { kind: "failed", problem: "access-ended" },
+      lastSyncProblem: "access-ended",
       references,
     });
 
@@ -44,7 +44,7 @@ describe("a Zotero List passage that can't reach its collection", () => {
 
     await expect(sync(grimoire)).resolves.toBe("synced");
     await expect(zoteroPassageOf(owner, grimoire)).resolves.toMatchObject({
-      unavailable: undefined,
+      unavailable: null,
       references,
     });
   });

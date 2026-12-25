@@ -50,7 +50,7 @@ function ReferenceRow({
         />
       )}
       <ReferenceEntry entry={reference.entry}>
-        {reference.href !== undefined && (
+        {reference.href !== null && (
           <a
             className="inline-flex min-h-target items-center self-start text-sm text-muted underline underline-offset-2 hover:text-foreground"
             href={reference.href}

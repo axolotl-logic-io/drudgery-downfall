@@ -115,42 +115,6 @@ function takeZoteroAuthorization(
   );
 }
 
-// Puts the sealed key and its account in place of the user's connection, and
-// answers the sealed key that was there, or null. Undefined when another
-// connection was added after this statement began: its key isn't known yet,
-// so the statement leaves it, and tx holds it for the next try.
-async function replaceConnection(
-  tx: Transaction,
-  owner: UserId,
-  connection: {
-    readonly apiKey: string;
-    readonly zoteroUserId: string;
-    readonly username: string;
-  },
-): Promise<string | null | undefined> {
-  const earlier = tx
-    .$with("earlier")
-    .as(
-      tx
-        .select({ apiKey: zoteroConnections.apiKey })
-        .from(zoteroConnections)
-        .where(zoteroConnectionOwnedBy(owner))
-        .for("update"),
-    );
-  const earlierKey = sql<string | null>`(select api_key from earlier)`;
-  const [saved] = await tx
-    .with(earlier)
-    .insert(zoteroConnections)
-    .values({ ...connection, userId: owner })
-    .onConflictDoUpdate({
-      target: zoteroConnections.userId,
-      set: { ...connection, connectedAt: databaseInstant() },
-      setWhere: eq(zoteroConnections.apiKey, earlierKey),
-    })
-    .returning({ earlierKey });
-  return saved?.earlierKey;
-}
-
 // Saves the user's connection with its key, in place of any earlier one,
 // and answers the earlier key, which no longer serves. Undefined when there
 // was none, it is the same key, or this deployment can't open it, as after
@@ -169,19 +133,27 @@ async function saveZoteroConnection(
         apiKey: await sealZoteroSecret(apiKey, { kind: "connection", owner }),
         ...access,
       };
-      let earlier = await replaceConnection(tx, owner, connection);
+      // The account's own row makes two connections wait for each other even
+      // before a Zotero row exists. Disconnecting takes only the Zotero row.
+      await lockAccountForWrite(tx, owner, "no key update");
+      const [earlier] = await tx
+        .select({ apiKey: zoteroConnections.apiKey })
+        .from(zoteroConnections)
+        .where(zoteroConnectionOwnedBy(owner))
+        .for("update");
+      await tx
+        .insert(zoteroConnections)
+        .values({ ...connection, userId: owner })
+        .onConflictDoUpdate({
+          target: zoteroConnections.userId,
+          set: { ...connection, connectedAt: databaseInstant() },
+        });
       if (earlier === undefined) {
-        earlier = await replaceConnection(tx, owner, connection);
-      }
-      if (earlier === undefined) {
-        throw new Error("Saving a Zotero connection saved nothing");
-      }
-      if (earlier === null) {
         return undefined;
       }
       let previousApiKey: string;
       try {
-        previousApiKey = await openZoteroSecret(earlier, {
+        previousApiKey = await openZoteroSecret(earlier.apiKey, {
           kind: "connection",
           owner,
         });

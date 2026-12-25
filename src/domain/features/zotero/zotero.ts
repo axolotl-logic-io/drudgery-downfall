@@ -1,8 +1,11 @@
 // The words and shapes of Zotero List passages that the reads, the writes,
 // the sync, the actions and the pages share: a reference's Works Cited entry,
-// why a collection is unavailable and how a sync went.
+// why a collection is unavailable and why a sync failed.
 import { z } from "zod";
-import { UNAVAILABLE_REASONS } from "@/constants/features/zotero/zotero.ts";
+import {
+  type SYNC_PROBLEMS,
+  UNAVAILABLE_REASONS,
+} from "@/constants/features/zotero/zotero.ts";
 
 const ZOTERO_REFERENCE_ID = z.guid().toLowerCase().brand<"ZoteroReferenceId">();
 type ZoteroReferenceId = z.infer<typeof ZOTERO_REFERENCE_ID>;
@@ -41,57 +44,30 @@ const ZOTERO_KEY_FORM = /^[A-Z0-9]{8}$/u;
 // A Zotero collection's or item's key.
 const ZOTERO_KEY = z.string().regex(ZOTERO_KEY_FORM);
 
-const UNAVAILABLE = z.enum(UNAVAILABLE_REASONS);
-type Unavailable = z.infer<typeof UNAVAILABLE>;
-
-// Why a sync failed: an unavailable collection; Zotero not answering; Zotero
-// asking for fewer requests; a fault in this site; another sync of the passage
-// already running; or a site with no Zotero client.
-const SYNC_PROBLEM = z.enum([
-  ...UNAVAILABLE.options,
-  "zotero-unavailable",
-  "zotero-busy",
-  "site-fault",
-  "already-syncing",
-  "not-configured",
-]);
-type SyncProblem = z.infer<typeof SYNC_PROBLEM>;
+type Unavailable = (typeof UNAVAILABLE_REASONS)[number];
+type SyncProblem = (typeof SYNC_PROBLEMS)[number];
 
 // Why a collection couldn't be read, which stops an import as well as a sync.
-const IMPORT_PROBLEM = SYNC_PROBLEM.extract([
-  "access-ended",
-  "collection-missing",
-  "zotero-unavailable",
-  "zotero-busy",
-]);
-type ImportProblem = z.infer<typeof IMPORT_PROBLEM>;
+type ImportProblem = Exclude<SyncProblem, "other-account" | "site-fault">;
 
-// How a passage's latest sync went.
-const SYNC_RESULT = z.discriminatedUnion("kind", [
-  z.object({ kind: z.literal("synced"), at: z.iso.datetime() }),
-  z.object({
-    kind: z.literal("failed"),
-    at: z.iso.datetime(),
-    problem: SYNC_PROBLEM,
-  }),
-]);
-type SyncResult = z.infer<typeof SYNC_RESULT>;
+// Whether the problem is that the collection can't be reached.
+function isUnavailable(problem: SyncProblem): problem is Unavailable {
+  const reasons: readonly SyncProblem[] = UNAVAILABLE_REASONS;
+  return reasons.includes(problem);
+}
 
 export type {
   EntryRun,
   ImportProblem,
   ReferenceChange,
   SyncProblem,
-  SyncResult,
   Unavailable,
   WorksCitedEntry,
   ZoteroReferenceId,
 };
 export {
-  IMPORT_PROBLEM,
+  isUnavailable,
   REFERENCE_CHANGE,
-  SYNC_RESULT,
-  UNAVAILABLE,
   WORKS_CITED_ENTRY,
   ZOTERO_KEY,
   ZOTERO_REFERENCE_ID,

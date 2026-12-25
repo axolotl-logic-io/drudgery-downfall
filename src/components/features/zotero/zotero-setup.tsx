@@ -109,7 +109,7 @@ function WaitingSteps({
     connect = (
       <SetupStep numeral="i" state="now" title={STEPS.connect}>
         {setup.kind === "not-configured" && (
-          <Notice>{ZOTERO_COPY.problems["not-configured"]}</Notice>
+          <Notice>{COPY.notConfigured}</Notice>
         )}
         {setup.kind === "not-connected" && (
           <>

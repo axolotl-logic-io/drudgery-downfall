@@ -81,10 +81,10 @@ async function send(
     logFailure("zotero-error", "unavailable", operation, error);
     throw new ZoteroError("unavailable", { operation, cause: error });
   }
-  if (response.ok) {
+  const { status } = response;
+  if (response.ok || status === HTTP_STATUS.notModified) {
     return response;
   }
-  const { status } = response;
   const answer = `HTTP ${status}`;
   if (status === HTTP_STATUS.forbidden || status === HTTP_STATUS.unauthorized) {
     throw new ZoteroError("access-ended", {
@@ -166,6 +166,12 @@ const PAGE_HEADERS = z.object({
   version: z.string(),
 });
 
+// The objects of a list, and the library's version when they were read.
+interface LibraryList {
+  readonly objects: readonly unknown[];
+  readonly version: string;
+}
+
 function waitFor(milliseconds: number): Promise<void> {
   return new Promise((resolve) => {
     setTimeout(resolve, milliseconds);
@@ -184,11 +190,13 @@ class LibraryReading {
     this.#key = key;
   }
 
-  // The answer for the path in the library.
+  // The answer for the path in the library. Its body is undefined when the
+  // library hasn't changed since the version since.
   async read(
     operation: string,
     path: string,
     query: Readonly<Record<string, string>> = {},
+    since?: string,
   ): Promise<{ readonly body: unknown; readonly headers: Headers }> {
     if (this.#pauseMs > LONGEST_PAUSE_MS) {
       throw loggedFailure("busy", operation, `Backoff of ${this.#pauseMs} ms`);
@@ -203,25 +211,34 @@ class LibraryReading {
     for (const [name, value] of Object.entries(query)) {
       url.searchParams.set(name, value);
     }
+    const requestHeaders = apiHeaders(apiKey);
+    if (since !== undefined) {
+      requestHeaders.set("If-Modified-Since-Version", since);
+    }
     const response = await send(operation, url.toString(), {
-      headers: apiHeaders(apiKey),
+      headers: requestHeaders,
       signal: this.#deadline,
     });
-    const { headers } = response;
+    const { headers, status } = response;
     this.#pauseMs = PAUSE_SECONDS.parse(headers.get("Backoff")) * MS_PER_SECOND;
+    if (since !== undefined && status === HTTP_STATUS.notModified) {
+      return { body: undefined, headers };
+    }
     return { body: await jsonOf(operation, response), headers };
   }
 
-  // The objects on every page for the path, in order.
+  // The objects on every page for the path, in order. None, with since as the
+  // version, when the library hasn't changed since then.
   async readAll(
     operation: string,
     path: string,
     query: Readonly<Record<string, string>> = {},
-  ): Promise<unknown[]> {
+    since?: string,
+  ): Promise<LibraryList> {
     for (let pass = 0; pass < MOST_PASSES; pass += 1) {
-      const objects = await this.#readPages(operation, path, query);
-      if (objects !== undefined) {
-        return objects;
+      const list = await this.#readPages(operation, path, query, since);
+      if (list !== undefined) {
+        return list;
       }
     }
     throw loggedFailure(
@@ -239,16 +256,24 @@ class LibraryReading {
     operation: string,
     path: string,
     query: Readonly<Record<string, string>>,
-  ): Promise<unknown[] | undefined> {
+    since: string | undefined,
+  ): Promise<LibraryList | undefined> {
     const objects: unknown[] = [];
     let firstVersion: string | undefined;
-    let isDone = false;
-    while (!isDone) {
-      const { body, headers } = await this.read(operation, path, {
-        ...query,
-        limit: String(PAGE_SIZE),
-        start: String(objects.length),
-      });
+    while (true) {
+      const { body, headers } = await this.read(
+        operation,
+        path,
+        {
+          ...query,
+          limit: String(PAGE_SIZE),
+          start: String(objects.length),
+        },
+        since,
+      );
+      if (since !== undefined && body === undefined) {
+        return { objects: [], version: since };
+      }
       const { total, version } = parsed(operation, PAGE_HEADERS, {
         total: headers.get("Total-Results") ?? undefined,
         version: headers.get("Last-Modified-Version") ?? undefined,
@@ -259,12 +284,13 @@ class LibraryReading {
       }
       const page = parsed(operation, z.array(z.unknown()), body);
       objects.push(...page);
-      isDone = objects.length >= total;
-      if (page.length === 0 && !isDone) {
+      if (objects.length >= total) {
+        return { objects, version };
+      }
+      if (page.length === 0) {
         throw loggedFailure("unavailable", operation, "page has no objects");
       }
     }
-    return objects;
   }
 }
 

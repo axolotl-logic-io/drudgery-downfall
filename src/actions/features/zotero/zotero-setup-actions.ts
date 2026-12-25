@@ -13,7 +13,7 @@ import {
   type PassageFormResult,
   type PassageNameConflict,
 } from "@/domain/features/passages/passage.ts";
-import { IMPORT_PROBLEM, ZOTERO_KEY } from "@/domain/features/zotero/zotero.ts";
+import { ZOTERO_KEY } from "@/domain/features/zotero/zotero.ts";
 import type {
   ActionResult,
   SavedAction,
@@ -127,7 +127,7 @@ async function connectZoteroAction(
     return {
       error:
         started.kind === "not-configured"
-          ? ZOTERO_COPY.problems["not-configured"]
+          ? ZOTERO_COPY.setup.notConfigured
           : ZOTERO_COPY.setup.connectUnavailable,
     };
   }
@@ -159,21 +159,21 @@ async function createZoteroPassageAction(
     },
     (error) => ({ error }),
   );
-  if (typeof outcome !== "string") {
+  if ("error" in outcome || outcome.kind === "name-taken") {
     return { draft, error: refusal(outcome) };
   }
-  if (outcome === "missing") {
+  if (outcome.kind === "missing") {
     return { draft, error: GRIMOIRE_COPY.unavailable };
   }
-  const problem = IMPORT_PROBLEM.safeParse(outcome).data;
+  if (outcome.kind === "added") {
+    return redirect(grimoirePath(grimoireId, outcome.id));
+  }
+  const { problem } = outcome;
   if (problem === "access-ended") {
     // Setup goes back to its first step, so the page says why, not this form.
     return redirect(withOutcome(grimoirePath(grimoireId, "zotero"), problem));
   }
-  if (problem !== undefined) {
-    return { draft, error: ZOTERO_COPY.setup.importProblems[problem] };
-  }
-  return redirect(grimoirePath(grimoireId, outcome));
+  return { draft, error: ZOTERO_COPY.setup.importProblems[problem] };
 }
 
 // Saves the owner's passage name and whether the passage is checkable.
