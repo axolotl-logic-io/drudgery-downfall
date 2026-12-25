@@ -8,6 +8,7 @@ import {
   reduceMotion,
   setViewport,
 } from "#tests/runners/vitest/browser/shared/stable/browser.ts";
+import { sampleNodeId } from "#tests/runners/vitest/shared/id-test-kit.ts";
 import { NARROWEST_VIEWPORT } from "#tests/shared/sideways-scroll-test-kit.ts";
 import { named } from "#tests/shared/stable/named.ts";
 import { saveEssayNoteAction } from "@/actions/features/essays/essay-actions.ts";
@@ -33,6 +34,14 @@ vi.mock(
 
 const CHOSEN_BREAK_MINUTES = 15;
 const TODAY = "2026-11-18";
+
+const PARAGRAPH = {
+  id: sampleNodeId(),
+  kind: "paragraph",
+  parentId: null,
+  content: "The roads closed.",
+  version: 0,
+} as const;
 
 const MINUTES_AND_SECONDS: string = String.raw`\d+:\d{2}`;
 // The pinned time left while the grimoire's Timer runs its first work.
@@ -61,13 +70,10 @@ describe("the grimoire panel", () => {
 
   test("shows an essay's word count, daily totals and export link, and reopens on the last tab used", async () => {
     await setViewport(NARROWEST_VIEWPORT);
-    // A day before the ones in the table counts toward the total.
     mockEssayPage(PASSAGE, {
       today: TODAY,
-      days: [
-        { date: "2026-11-01", total: 200 },
-        { date: TODAY, total: 140 },
-      ],
+      nodes: [PARAGRAPH],
+      days: [{ date: TODAY, total: 140 }],
     });
     await openGrimoirePage(PASSAGE.id);
     const panel = grimoirePanel.dialog();
@@ -76,7 +82,7 @@ describe("the grimoire panel", () => {
     await grimoirePanel.open();
 
     await expect.element(essay).toHaveAttribute("aria-selected", "true");
-    await expect.element(panel.getByText("340 words")).toBeVisible();
+    await expect.element(panel.getByText("3 words")).toBeVisible();
     await expect
       .element(
         panel
