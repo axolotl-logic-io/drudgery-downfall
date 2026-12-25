@@ -14,37 +14,29 @@ import { TextArea } from "@/components/base/field-control.tsx";
 import { FieldHint } from "@/components/base/field-hint.tsx";
 import { Alert } from "@/components/base/form-message.tsx";
 import { Stack } from "@/components/base/stack.tsx";
+import { NOTE_MAX } from "@/constants/features/notes/notes.ts";
+import { ESSAY_COPY } from "@/copy/features/essays/essay.ts";
 import type { ActionResult } from "@/domain/shared/action-result.ts";
 import { useFieldIds } from "@/hooks/shared/use-field-ids.ts";
 import { useRequest } from "@/hooks/shared/use-request.ts";
+
+const COPY: typeof ESSAY_COPY.notes = ESSAY_COPY.notes;
 
 const NOTE_ROWS = 3;
 
 // A plain-text note's field, with Save note and Cancel.
 function NoteEditor({
   onSave,
-  copy,
-  maxLength,
   initial,
-  label,
   onClose,
 }: {
   readonly onSave: (text: string) => Promise<ActionResult>;
-  readonly copy: {
-    readonly hint: string;
-    readonly save: string;
-    readonly saving: string;
-    readonly cancel: string;
-    readonly failed: string;
-  };
-  readonly maxLength?: number | undefined;
   readonly initial: string;
-  readonly label: string;
   readonly onClose: () => void;
 }): JSX.Element {
   const [text, setText] = useState(initial);
   const [problem, setProblem] = useState<string | undefined>();
-  const { busy: saving, request } = useRequest(copy.failed, setProblem);
+  const { busy: saving, request } = useRequest(COPY.failed, setProblem);
   const fieldRef = useRef<HTMLTextAreaElement>(null);
   // The field opens because someone asked to write in it, from the Add or
   // Edit button that is now gone.
@@ -74,19 +66,18 @@ function NoteEditor({
     }
   }
   const { hintId, errorId, wiring } = useFieldIds({
-    hint: copy.hint,
+    hint: COPY.hint,
     error: problem,
   });
-  const saveLabel: string = saving ? copy.saving : copy.save;
+  const saveLabel: string = saving ? COPY.saving : COPY.save;
   return (
     <Stack gap={2}>
       <TextArea
         className="min-h-20"
         variant="italic"
-        data-note-field=""
-        aria-label={label}
+        aria-label={COPY.field}
         {...wiring}
-        maxLength={maxLength}
+        maxLength={NOTE_MAX}
         onKeyDown={cancelOnEscape}
         rows={NOTE_ROWS}
         value={text}
@@ -94,7 +85,7 @@ function NoteEditor({
         disabled={saving}
         ref={fieldRef}
       />
-      <FieldHint id={hintId}>{copy.hint}</FieldHint>
+      <FieldHint id={hintId}>{COPY.hint}</FieldHint>
       <div className="flex flex-wrap items-center gap-2">
         <Button
           variant="secondary"
@@ -105,7 +96,7 @@ function NoteEditor({
           {saveLabel}
         </Button>
         <Button variant="link" onClick={onClose} disabled={saving}>
-          {copy.cancel}
+          {COPY.cancel}
         </Button>
       </div>
       {problem !== undefined && (

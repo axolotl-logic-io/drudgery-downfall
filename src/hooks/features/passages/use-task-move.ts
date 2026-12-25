@@ -73,7 +73,7 @@ function useTaskMove({
     setProblem(undefined);
     if (
       await runOn(
-        passage,
+        passage.id,
         {
           kind: "move",
           id: subject.id,

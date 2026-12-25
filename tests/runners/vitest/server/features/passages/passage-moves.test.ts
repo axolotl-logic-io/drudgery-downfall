@@ -9,10 +9,7 @@ import {
   addInvitee,
   addMember,
 } from "#tests/shared/stored-members-test-kit.ts";
-import {
-  savedPassage,
-  testData,
-} from "#tests/shared/test-database/data-test-kit.ts";
+import { testData } from "#tests/shared/test-database/data-test-kit.ts";
 import {
   readMoveGrimoires,
   readPassages,
@@ -159,7 +156,7 @@ describe("moving a passage to another grimoire", () => {
 
   test("puts it last and unpinned, without the Undo of its earlier changes", async () => {
     const { owner, origin, destination, tasks: passage } = await twoGrimoires();
-    const moved = await savedPassage(
+    await savePassage(
       owner.id,
       origin.id,
       { name: "Practice", type: "task" },
@@ -177,9 +174,9 @@ describe("moving a passage to another grimoire", () => {
       position: 2,
       pinnedPosition: null,
       pinnedRow: null,
-      version: passage.version + 1,
+      // From adding its task: the move keeps it.
+      version: 1,
     });
-    expect(moved.position).toBe(2);
     await expect(
       db
         .select({ inverse: passageChanges.inverse })

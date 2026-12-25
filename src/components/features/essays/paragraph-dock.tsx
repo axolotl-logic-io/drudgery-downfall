@@ -29,7 +29,7 @@ function ParagraphDock({
   readonly onOpenPicker: ParagraphCitations["openPicker"];
 }): JSX.Element {
   return (
-    <EssayDock label={COPY.paragraphDock} paragraph={true}>
+    <EssayDock label={COPY.paragraphDock} placement="fixed">
       <Button
         size="sm"
         docked={true}

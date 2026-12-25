@@ -72,9 +72,7 @@ describe("grimoire Overview", () => {
       mockGrimoireOverview();
       vi.mocked(changeTaskAction)
         .mockReset()
-        .mockResolvedValue(
-          savedWithHistory(FOX_GRIMOIRE.id, TASKS.id, TASKS.version + 1),
-        );
+        .mockResolvedValue(savedWithHistory(FOX_GRIMOIRE.id, TASKS.id, 1));
     });
 
     test("opens on an empty field, adds the task, closes and offers Undo and Redo in its passage", async () => {
@@ -98,7 +96,7 @@ describe("grimoire Overview", () => {
         .element(page.getByText(PASSAGES_COPY.savedChange))
         .toBeVisible();
 
-      const redoVersion = TASKS.version + 2;
+      const redoVersion = 2;
       vi.mocked(changeTaskAction).mockResolvedValueOnce(
         savedWithHistory(FOX_GRIMOIRE.id, TASKS.id, redoVersion, "redo"),
       );
@@ -107,7 +105,7 @@ describe("grimoire Overview", () => {
       expect(changeTaskAction).toHaveBeenLastCalledWith({
         grimoireId: FOX_GRIMOIRE.id,
         passageId: TASKS.id,
-        change: { kind: "undo", version: TASKS.version + 1 },
+        change: { kind: "undo", version: 1 },
       });
 
       await expect
@@ -180,9 +178,7 @@ describe("grimoire Overview", () => {
       await expect.element(sketch).toBeChecked();
       await expect.element(sketch).toHaveFocus();
 
-      check.answer(
-        savedWithHistory(FOX_GRIMOIRE.id, TASKS.id, TASKS.version + 1),
-      );
+      check.answer(savedWithHistory(FOX_GRIMOIRE.id, TASKS.id, 1));
     });
   });
 

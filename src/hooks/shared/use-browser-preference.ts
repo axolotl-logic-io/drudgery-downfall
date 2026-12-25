@@ -1,19 +1,15 @@
 import { useMemo, useSyncExternalStore } from "react";
-import type {
-  BrowserPreferences,
-  StorageScope,
-} from "@/hooks/shared/browser-preferences.ts";
+import type { BrowserPreferences } from "@/hooks/shared/browser-preferences.ts";
 
 function useBrowserPreference<Value>(
   preference: BrowserPreferences<Value>,
   key: string,
-  area?: StorageScope,
 ): Value {
-  const { subscribe, snapshot, missing, decode } = preference;
+  const { subscribe, snapshot, decode } = preference;
   const stored = useSyncExternalStore(
     subscribe,
-    () => snapshot(key, area),
-    () => missing,
+    () => snapshot(key),
+    () => null,
   );
   return useMemo(() => decode(stored), [decode, stored]);
 }

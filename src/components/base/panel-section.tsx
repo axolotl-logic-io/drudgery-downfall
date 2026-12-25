@@ -1,21 +1,19 @@
 import type { JSX, ReactNode } from "react";
 
 function PanelLabel({
-  as: Tag = "p",
   id,
   children,
 }: {
-  readonly as?: "legend" | "p";
   readonly id?: string;
   readonly children: ReactNode;
 }): JSX.Element {
   return (
-    <Tag
+    <p
       className="px-2 pt-2 pb-1 font-heading text-xs tracking-(--panel-label-tracking) text-muted"
       id={id}
     >
       {children}
-    </Tag>
+    </p>
   );
 }
 

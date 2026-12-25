@@ -17,7 +17,7 @@ export const metadata: Metadata = {
 export default function SignInPage(): JSX.Element {
   return (
     <SignInPanel intro={LOGIN_COPY.intro}>
-      <LinkRequestForm action={requestSignInLinkAction} words={LOGIN_COPY} />
+      <LinkRequestForm action={requestSignInLinkAction} />
       <p className="text-center text-balance text-muted">
         {LOGIN_COPY.signUpPrompt}{" "}
         <TextLink className="whitespace-nowrap" href={SIGN_UP_PATH}>

@@ -1,3 +1,4 @@
+import { eq } from "drizzle-orm";
 import { describe, expect, test } from "vitest";
 import { readActivity } from "#tests/runners/vitest/server/shared/experience-test-kit.ts";
 import {
@@ -13,15 +14,14 @@ import {
   addMember,
 } from "#tests/shared/stored-members-test-kit.ts";
 import { testData } from "#tests/shared/test-database/data-test-kit.ts";
-import {
-  readPassages,
-  readTasksNow,
-} from "#tests/shared/test-database/page-reads-test-kit.ts";
+import { readTasksNow } from "#tests/shared/test-database/page-reads-test-kit.ts";
 import { seedFight } from "#tests/shared/test-database/stored-fight-test-kit.ts";
 import { testUser } from "#tests/shared/test-database/user-test-kit.ts";
 import { MS_PER_DAY, MS_PER_MINUTE } from "@/constants/shared/time.ts";
 import { changeGrimoireStatus } from "@/server/features/grimoires/grimoire-writes.ts";
 import { writePassageContents } from "@/server/features/passages/task-writes.ts";
+import { getDb } from "@/server/shared/db/client.ts";
+import { passages } from "@/server/shared/db/tables/passages.ts";
 import { checkedNumbers, counts, tasksOf } from "./relocation-test-kit.ts";
 import { twoGrimoires } from "./two-grimoires-test-kit.ts";
 
@@ -142,11 +142,13 @@ describe("moving a task to another grimoire", () => {
     });
 
     requireTestCondition(moved.kind === "saved", "The task was moved");
-    const sourceAfterMove = (await readPassages(owner.id, origin.id)).find(
-      ({ id }) => id === tasks.id,
-    );
 
-    expect(sourceAfterMove?.version).toBe(moved.version);
+    await expect(
+      getDb()
+        .select({ version: passages.version })
+        .from(passages)
+        .where(eq(passages.id, tasks.id)),
+    ).resolves.toStrictEqual([{ version: moved.version }]);
 
     const afterMove = new Date(Date.now() + MS_PER_MINUTE);
     const oldFight = await readActivity(owner.id, afterMove);

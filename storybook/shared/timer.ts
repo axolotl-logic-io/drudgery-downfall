@@ -24,8 +24,7 @@ const TRAIL_SCHEDULE: TimerSchedule = {
   startMs: Date.parse("2026-04-12T14:00:00Z"),
 };
 
-// A timer start that resolves to the schedule it was given.
-const startTimer = fn((schedule: TimerSchedule) => Promise.resolve(schedule));
+const startTimer = fn(() => Promise.resolve());
 
 export {
   SHARED_TIMER_ACCOUNT,

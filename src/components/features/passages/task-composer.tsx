@@ -21,11 +21,11 @@ import { FormDialog } from "@/components/base/form-dialog.tsx";
 import { Alert, FormStatus } from "@/components/base/form-message.tsx";
 import { Stack } from "@/components/base/stack.tsx";
 import { CadenceMenu } from "@/components/features/passages/cadence-menu.tsx";
-import type { EditorOptions } from "@/components/features/passages/editor-options.ts";
 import type {
   Refuse,
   TaskDraft,
 } from "@/components/features/passages/task-draft.ts";
+import type { ValidateText } from "@/components/features/passages/task-editor.ts";
 import type { Cadence } from "@/domain/features/streaks/streaks.ts";
 import { useOneSave } from "@/hooks/features/passages/use-one-save.ts";
 
@@ -35,7 +35,7 @@ interface ComposerProps {
     "label" | "hint" | "placeholder"
   >;
   readonly initial?: string;
-  readonly validate: EditorOptions["validate"];
+  readonly validate: ValidateText;
   readonly onSave: (draft: TaskDraft, refuse: Refuse) => Promise<boolean>;
   readonly defaultCadence?: Cadence | undefined;
   readonly offerCadence?: boolean;
@@ -222,8 +222,8 @@ function TaskComposer({
           onChange={setCadence}
           inputRef={inputRef}
           disabled={busy}
+          align="start"
           portal={true}
-          startAligned={true}
         />
       )}
     </>

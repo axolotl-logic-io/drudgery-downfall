@@ -30,8 +30,7 @@ const ACCOUNT_TIMER: ContextType<typeof TimerContext> = {
   account: PANEL_ACCOUNT,
   schedule: FIFTY_TEN,
   history: HISTORY,
-  start: (schedule: TimerSchedule): Promise<TimerSchedule> =>
-    Promise.resolve(schedule),
+  start: (): Promise<void> => Promise.resolve(),
 };
 
 function atStart(): number {

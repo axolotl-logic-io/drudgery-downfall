@@ -17,9 +17,6 @@ import {
 } from "@/hooks/features/grimoires/use-grimoire-action.ts";
 import { useNotification } from "@/hooks/shared/use-notification.ts";
 
-// The passage a change is in.
-type PassageOf = Pick<Passage, "id" | "type">;
-
 // What a change shows the moment it runs: its change to the page, and the
 // status that says what it saved.
 interface ChangeShown {
@@ -35,7 +32,7 @@ interface PassageChanges {
   // Runs a change, showing shown's change to the page and its status at
   // once: shown's status, or the change's own.
   readonly runOn: (
-    passage: PassageOf,
+    passageId: Passage["id"],
     change: TaskChange,
     shown?: ChangeShown,
   ) => Promise<boolean>;
@@ -98,7 +95,7 @@ function usePassageChanges(grimoireId: GrimoireId): PassageChanges {
   const { run, busy } = usePassageChangeAction();
   const runOn = useCallback(
     (
-      passage: PassageOf,
+      passageId: Passage["id"],
       change: TaskChange,
       {
         show,
@@ -107,7 +104,7 @@ function usePassageChanges(grimoireId: GrimoireId): PassageChanges {
       }: ChangeShown = {},
     ): Promise<boolean> =>
       run(
-        { grimoireId, passageId: passage.id, change },
+        { grimoireId, passageId, change },
         { savedStatus: status, formProblem, show },
       ),
     [grimoireId, run],

@@ -1,19 +1,15 @@
 // The health a fight costs at midnight: recurring tasks not checked off in
 // the periods that end then, and the monster's own attacks.
 
-import type { Fight, FightInProgress } from "@/domain/features/fights/fight.ts";
+import type { Fight } from "@/domain/features/fights/fight.ts";
 import type {
   ActivityFacts,
-  AtStake,
-  AtStakeTask,
   EssayWords,
   MissedDamage,
-  MissedStake,
   NightlyAttack,
   WatchedTask,
 } from "@/domain/features/health/health.ts";
 import type { Cadence } from "@/domain/features/streaks/streaks.ts";
-import type { GrimoireId } from "@/domain/shared/ids.ts";
 import type { LocalDate } from "@/domain/shared/local-date.ts";
 import { shortfallDamage } from "@/rules/features/fights/monsters.ts";
 import { addPeriods, periodOf } from "@/rules/features/streaks/streaks.ts";
@@ -158,53 +154,4 @@ function midnightDamage(
   return damage;
 }
 
-// Whether a task is not checked off and its current period ends at its
-// grimoire's next midnight.
-function isDueTonight(task: WatchedTask, now: Date): boolean {
-  if (task.cadence === undefined || task.done) {
-    return false;
-  }
-  const today = localDate(now, task.timeZone);
-  return addPeriods(today, task.cadence, 1) === addDays(today, 1);
-}
-
-// The damage due at the coming midnight, by grimoire.
-function missedStakes(
-  { id: fightId, monster }: FightInProgress,
-  tasks: readonly WatchedTask[],
-  now: Date,
-): readonly MissedStake[] {
-  if (monster.missedRecurring === 0) {
-    return [];
-  }
-  const due = activeTasks(tasks).filter((task) => isDueTonight(task, now));
-  const grouped = new Map<
-    GrimoireId,
-    Pick<MissedStake, "grimoire"> & { readonly tasks: AtStakeTask[] }
-  >();
-  for (const { grimoire, text, passage } of due) {
-    const group = grouped.get(grimoire.id) ?? { grimoire, tasks: [] };
-    group.tasks.push({ text, passage });
-    grouped.set(grimoire.id, group);
-  }
-  return [...grouped.values()].map((group) => ({
-    ...group,
-    kind: "missing",
-    fightId,
-    monster,
-    health: -monster.missedRecurring * group.tasks.length,
-  }));
-}
-
-function atStakeTonight(
-  fight: FightInProgress,
-  { now, timeZone, tasks }: ActivityFacts,
-): readonly AtStake[] {
-  const midnight = startOfDate(addDays(localDate(now, timeZone), 1), timeZone);
-  return [
-    ...missedStakes(fight, tasks, now),
-    ...nightlyAttacks(fight, midnight, fight.wordsToday),
-  ];
-}
-
-export { activeTasks, atStakeTonight, midnightDamage, wordsByDay };
+export { activeTasks, midnightDamage, wordsByDay };

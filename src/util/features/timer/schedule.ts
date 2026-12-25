@@ -1,9 +1,9 @@
 // A timer schedule: work and break periods that repeat forever from a fixed
-// start instant. A schedule is immutable and is all a timer link holds, so
-// a viewer using the link's schedule follows those same periods. The phase is
-// worked out from the time elapsed since the start, never from counted
-// ticks, so a refresh, a late join or a sleeping device shows the current
-// phase without replaying the ones it missed.
+// start instant. A schedule is immutable, so everyone who follows a timer
+// sees those same periods. The phase is worked out from the time elapsed
+// since the start, never from counted ticks, so a refresh, a late join or a
+// sleeping device shows the current phase without replaying the ones it
+// missed.
 
 import { MENU_MINUTES } from "@/constants/features/timer/timer.ts";
 import { MS_PER_MINUTE, MS_PER_SECOND } from "@/constants/shared/time.ts";

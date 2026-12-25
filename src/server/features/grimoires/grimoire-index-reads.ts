@@ -205,7 +205,7 @@ function toPinned(
           row: pin.row,
           shownPassageIds: pin.shownPassageIds,
         },
-        folio: toFolio(grimoire, pin.folio),
+        folio: toFolio(grimoire.id, pin.folio),
       },
     },
   ];

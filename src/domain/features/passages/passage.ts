@@ -39,15 +39,8 @@ interface PassageNameConflict {
   readonly passageName: string;
 }
 
-// The settings for a passage that contains tasks.
-const PASSAGE_SETTINGS = z.object({
+const NAMED_PASSAGE_SETTINGS = z.object({
   name: PASSAGE_WORD,
-  type: LIST_PASSAGE_KIND,
-});
-
-type PassageSettings = z.infer<typeof PASSAGE_SETTINGS>;
-
-const NAMED_PASSAGE_SETTINGS = PASSAGE_SETTINGS.extend({
   type: z.enum([...LIST_PASSAGE_KIND.options, "essay"]),
   wordGoal: ESSAY_WORD_GOAL.optional(),
 });
@@ -69,7 +62,6 @@ export type {
   PassageId,
   PassageKind,
   PassageNameConflict,
-  PassageSettings,
 };
 export {
   LIST_PASSAGE_KIND,

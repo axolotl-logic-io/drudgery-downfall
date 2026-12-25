@@ -91,10 +91,7 @@ describe("account forms that get no answer", () => {
 
   test("the sign-in form keeps the email address", async () => {
     await render(
-      <LinkRequestForm
-        action={vi.fn().mockRejectedValue(DROPPED)}
-        words={LOGIN_COPY}
-      />,
+      <LinkRequestForm action={vi.fn().mockRejectedValue(DROPPED)} />,
     );
     const email = page.getByRole(...named("textbox", LOGIN_COPY.emailLabel));
     await email.fill("mabel@example.com");

@@ -31,7 +31,6 @@ import { databaseInstant } from "@/server/shared/db/database-clock.ts";
 import { essayWordChanges } from "@/server/shared/db/tables/essays.ts";
 import { events } from "@/server/shared/db/tables/events.ts";
 import { grimoireMembers } from "@/server/shared/db/tables/grimoire-members.ts";
-import { tasks } from "@/server/shared/db/tables/passages.ts";
 import { users } from "@/server/shared/db/tables/users.ts";
 
 const TASKS = 2;
@@ -89,26 +88,6 @@ describe("the facts of a user's activity", () => {
     expect((await readExperience(member.id)).counts["checking-off"]).toBe(
       theirsBefore.counts["checking-off"] + 1,
     );
-  });
-
-  test("a recurring task checked off with no date saved is still at stake", async () => {
-    const setup = await missedMorning();
-    const { owner, stretch, tasksPassage } = setup;
-    await fightingAtFixedInstants(setup);
-    await getDb()
-      .update(tasks)
-      .set({ checkedOff: true, checkedOffOn: null })
-      .where(eq(tasks.id, stretch.id));
-
-    expect((await readActivity(owner.id, NOW)).atStake).toStrictEqual([
-      expect.objectContaining({
-        tasks: [
-          { text: "Stretch", passage: tasksPassage },
-          { text: "Floss", passage: tasksPassage },
-        ],
-        health: -TASKS * GLUTTON.missedRecurring,
-      }),
-    ]);
   });
 
   test("times cut to milliseconds keep a fight started as health began", async () => {

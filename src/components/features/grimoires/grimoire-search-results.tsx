@@ -48,13 +48,10 @@ function GrimoireSearchResults({
             <CardBody>
               <ul aria-label={GRIMOIRES_PAGE_COPY.grimoires}>
                 {grimoires.map(({ grimoire, resting }) => (
-                  <FinderRow key={grimoire.id} compact={true}>
+                  <FinderRow key={grimoire.id}>
                     <GrimoireSeal grimoire={grimoire} />
                     <div className="flex min-w-0 flex-wrap items-center gap-2">
-                      <FinderLink
-                        href={grimoirePath(grimoire.id)}
-                        compact={true}
-                      >
+                      <FinderLink href={grimoirePath(grimoire.id)}>
                         <SearchHighlight text={grimoire.name} query={query} />
                       </FinderLink>
                       <GrimoireMarks grimoire={grimoire} resting={resting} />

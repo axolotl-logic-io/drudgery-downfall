@@ -19,18 +19,14 @@ import {
 
 const TASKS: Passage = {
   id: STREAK_PASSAGE_ID,
-  position: 0,
   name: "Tasks",
   type: "task",
-  version: 0,
 };
 
 const PHRASES: Passage = {
   id: PASSAGE_ID.parse("c4d2e1f0-7a6b-4c5d-8e9f-0a1b2c3d4e5f"),
-  position: 1,
   name: "Phrases",
   type: "task",
-  version: 0,
 };
 
 const ADDED = new Date("2026-11-20T09:00:00Z");

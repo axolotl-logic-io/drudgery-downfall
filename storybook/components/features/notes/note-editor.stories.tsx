@@ -2,23 +2,14 @@ import type { StoryContext } from "@storybook/nextjs-vite";
 import { expect, fn } from "storybook/test";
 import preview from "#.storybook/preview.tsx";
 import { NoteEditor } from "@/components/features/notes/note-editor.tsx";
+import { ESSAY_COPY } from "@/copy/features/essays/essay.ts";
 
-const SAVE = "Save note";
 const TOO_LONG = "The note is too long.";
 
 const meta = preview.meta({
   component: NoteEditor,
   args: {
-    label: "Note",
     initial: "Ask the archivist about the 1890 accession ledger.",
-    maxLength: 2000,
-    copy: {
-      hint: "Each line becomes a paragraph.",
-      save: SAVE,
-      saving: "Saving note…",
-      cancel: "Cancel",
-      failed: "The note could not be saved.",
-    },
     onSave: fn(async () => ({ kind: "saved" as const })),
     onClose: fn(),
   },
@@ -41,7 +32,9 @@ export const SaveFails = meta.story({
     canvas,
     userEvent,
   }: Pick<StoryContext, "canvas" | "userEvent">): Promise<void> => {
-    await userEvent.click(canvas.getByRole("button", { name: SAVE }));
+    await userEvent.click(
+      canvas.getByRole("button", { name: ESSAY_COPY.notes.save }),
+    );
     await expect(await canvas.findByRole("alert")).toHaveTextContent(TOO_LONG);
   },
 });

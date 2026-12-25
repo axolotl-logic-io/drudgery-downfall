@@ -79,20 +79,18 @@ describe("a timer's phase", () => {
     });
   });
 
-  test("of the global timer is aligned to the epoch for its durations", () => {
-    const global = { workMinutes: 25, breakMinutes: 15, startMs: 0 } as const;
-    const globalCycle = global.workMinutes + global.breakMinutes;
+  test("of a timer that starts at the epoch is aligned to it", () => {
+    const epoch = { workMinutes: 25, breakMinutes: 15, startMs: 0 } as const;
+    const epochCycle = epoch.workMinutes + epoch.breakMinutes;
 
-    expect(at(global.workMinutes + PARTWAY, global)).toMatchObject({
+    expect(at(epoch.workMinutes + PARTWAY, epoch)).toMatchObject({
       kind: "break",
-      remainingMs: (global.breakMinutes - PARTWAY) * MS_PER_MINUTE,
+      remainingMs: (epoch.breakMinutes - PARTWAY) * MS_PER_MINUTE,
     });
-    expect(
-      at(globalCycle + global.workMinutes + PARTWAY, global),
-    ).toMatchObject({
+    expect(at(epochCycle + epoch.workMinutes + PARTWAY, epoch)).toMatchObject({
       kind: "break",
-      startMs: (globalCycle + global.workMinutes) * MS_PER_MINUTE,
-      remainingMs: (global.breakMinutes - PARTWAY) * MS_PER_MINUTE,
+      startMs: (epochCycle + epoch.workMinutes) * MS_PER_MINUTE,
+      remainingMs: (epoch.breakMinutes - PARTWAY) * MS_PER_MINUTE,
     });
   });
 

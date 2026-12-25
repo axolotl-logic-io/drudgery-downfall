@@ -9,6 +9,7 @@ import { signIn } from "#tests/runners/vitest/server/shared/session-test-kit.ts"
 import { sharedGrimoire } from "#tests/shared/stored-members-test-kit.ts";
 import { testData } from "#tests/shared/test-database/data-test-kit.ts";
 import {
+  readEssayExport,
   readEssayOutline,
   readEssayTools,
 } from "#tests/shared/test-database/page-reads-test-kit.ts";
@@ -62,8 +63,10 @@ describe("an essay's word goal, saved with the passage's settings", () => {
     await expect(savePassageAction({}, formOf(renamed))).resolves.toStrictEqual(
       { saved: true },
     );
-    await expect(readEssayTools(member.id, address)).resolves.toMatchObject({
+    await expect(readEssayExport(member.id, address)).resolves.toMatchObject({
       title: renamed.name,
+    });
+    await expect(readEssayTools(member.id, address)).resolves.toMatchObject({
       wordGoal: 2000,
     });
     await expect(
@@ -104,8 +107,10 @@ describe("an essay's word goal, saved with the passage's settings", () => {
     await expect(
       savePassageAction({}, formOf({ ...fields, wordGoal: "1500" })),
     ).resolves.toMatchObject({ error: PASSAGES_COPY.unavailable });
-    await expect(readEssayTools(owner.id, address)).resolves.toMatchObject({
+    await expect(readEssayExport(owner.id, address)).resolves.toMatchObject({
       title: "A chair",
+    });
+    await expect(readEssayTools(owner.id, address)).resolves.toMatchObject({
       wordGoal: null,
     });
   });

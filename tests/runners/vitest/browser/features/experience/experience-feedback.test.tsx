@@ -43,14 +43,17 @@ vi.mock(
   () => import("#tests/runners/vitest/shared/router-test-kit.ts"),
 );
 
-const BEFORE = experienceOf({
-  adding: 2,
-  "checking-off": 0,
-  writing: 0,
-  slaying: 0,
-});
-const AFTER = experienceOf({ ...BEFORE.counts, "checking-off": 1 });
-const NEXT_CIRCLE = experienceOf({ ...BEFORE.counts, "checking-off": 40 });
+const BEFORE = experienceOf(
+  {
+    adding: 2,
+    "checking-off": 0,
+    writing: 0,
+    slaying: 0,
+  },
+  0,
+);
+const AFTER = experienceOf({ ...BEFORE.counts, "checking-off": 1 }, 0);
+const NEXT_CIRCLE = experienceOf({ ...BEFORE.counts, "checking-off": 40 }, 0);
 
 async function frame(
   experience: Experience,

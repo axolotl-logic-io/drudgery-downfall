@@ -1,5 +1,4 @@
 import { PASSAGES_COPY } from "@/copy/features/passages/passages.ts";
-import { ZOTERO_COPY } from "@/copy/features/zotero/zotero.ts";
 import { formatCount } from "@/copy/shared/count.ts";
 import type { PassageKind } from "@/domain/features/passages/passage.ts";
 
@@ -100,13 +99,9 @@ const GRIMOIRE_OVERVIEW_COPY = {
     collapse: "Close grimoire panel",
   },
   // A passage's size beside its name: a task passage counts its open tasks.
-  // A Zotero List passage counts its references.
   passageSize: (kind: PassageKind, count: number): string => {
     if (kind === "task") {
       return `${formatCount(count)} open`;
-    }
-    if (kind === "zotero-collection") {
-      return ZOTERO_COPY.list.count(count);
     }
     return PASSAGES_COPY.taskCount(count);
   },

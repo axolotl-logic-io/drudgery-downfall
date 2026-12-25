@@ -34,10 +34,8 @@ vi.mock(
 const GRIMOIRE_ID = sampleGrimoireId();
 const TASKS: Passage = {
   id: samplePassageId(),
-  position: 0,
   name: "Tasks",
   type: "task",
-  version: 1,
 };
 const TRAVEL: MoveGrimoire = {
   id: GRIMOIRE_ID,

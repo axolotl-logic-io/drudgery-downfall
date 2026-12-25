@@ -3,9 +3,8 @@ import { fn } from "storybook/test";
 import preview from "#.storybook/preview.tsx";
 import { Button } from "@/components/base/button.tsx";
 import { TaskComposer } from "@/components/features/passages/task-composer.tsx";
-import { TASK_EDITOR } from "@/components/features/passages/task-editor.ts";
+import { validateTaskText } from "@/components/features/passages/task-editor.ts";
 
-const validate: typeof TASK_EDITOR.validate = TASK_EDITOR.validate;
 const save = fn((): Promise<boolean> => Promise.resolve(true));
 const keepFocus = fn((): boolean => true);
 const TRIGGER: JSX.Element = <Button>Add a task</Button>;
@@ -16,7 +15,7 @@ const meta = preview.meta({
   component: TaskComposer,
   args: {
     field: { label: "Task", hint: "Write one thing to do." },
-    validate,
+    validate: validateTaskText,
     onSave: save,
     dialog: {
       title: "Add a task",

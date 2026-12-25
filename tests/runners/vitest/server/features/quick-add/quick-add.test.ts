@@ -12,7 +12,6 @@ import {
   writeAndReadPassage,
 } from "#tests/shared/test-database/data-test-kit.ts";
 import {
-  readGrimoirePassage,
   readTasksNow,
   startingPassages,
 } from "#tests/shared/test-database/page-reads-test-kit.ts";
@@ -157,17 +156,10 @@ describe("what Quick Add offers and saves", () => {
     });
 
     // The check-off is the passage's last change, which Undo takes back.
-    const contents = await readGrimoirePassage(
-      owner.id,
-      grimoire.id,
-      passageId,
-    );
-    requireTestCondition(contents !== undefined, "The passage was not read");
-
     await expect(
       writeAndReadPassage(owner.id, grimoire.id, passageId, {
         kind: "undo",
-        version: contents.version,
+        version: AFTER_TWO_ADDS,
       }),
     ).resolves.toMatchObject({
       kind: "saved",

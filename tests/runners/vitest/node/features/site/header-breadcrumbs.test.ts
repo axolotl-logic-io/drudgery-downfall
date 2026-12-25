@@ -27,17 +27,13 @@ const MORNINGS: Grimoire = {
 
 const CHORES: Passage = {
   id: PASSAGE_ID.parse("4c1c0f2e-5f5a-4a49-9c51-3b0c8f6a2d10"),
-  position: 0,
   name: "Chores",
   type: "task",
-  version: 1,
 };
 const READING: Passage = {
   id: PASSAGE_ID.parse("9f0e2c44-1d2b-4e8a-a7c3-6b5d4e3f2a19"),
-  position: 1,
   name: "Reading",
   type: "zotero-collection",
-  version: 1,
 };
 
 const OVERVIEW: GrimoireSection = {
@@ -84,12 +80,12 @@ function openMornings(section: GrimoireSection): void {
 const MEMBER = { id: USER_ID.parse("00000000-0000-4000-8000-000000000001") };
 const HOME = { label: "Home", href: "/" };
 const GRIMOIRES = { label: "Grimoires", href: "/grimoires" };
-// Every Timer page: the page, a global timer link, a link that names no
-// schedule, a shared timer, and the old setup page.
+// Every Timer page: the page, a link to the former global timer, a link that
+// names no timer, a shared timer, and the old setup page.
 const TIMER_PATHS = [
   ["timer"],
   ["timer", "25", "15", "0"],
-  ["timer", "25", "0", "0"],
+  ["timer", "25"],
   ["timer", "user", "x"],
   ["timer", "setup"],
 ];

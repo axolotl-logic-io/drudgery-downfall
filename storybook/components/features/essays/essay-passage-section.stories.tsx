@@ -11,8 +11,6 @@ const meta = preview.meta({
       id: ADDRESS.essayId,
       name: "Herbariums and Local Knowledge",
       type: "essay",
-      position: 0,
-      version: 1,
     },
     href: "/",
     essay: outlineSummary(NODES),

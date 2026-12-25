@@ -72,7 +72,7 @@ function OutlineDock({
     writeTo = paragraphPath(address, { id: after ?? first.id });
   }
   return (
-    <EssayDock label={COPY.dock}>
+    <EssayDock label={COPY.dock} placement="sticky">
       <Link href={writeTo} {...buttonAppearance({ size: "sm", docked: true })}>
         <Icon name="pencil" />
         {COPY.write}

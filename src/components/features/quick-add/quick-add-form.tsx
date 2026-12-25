@@ -10,12 +10,12 @@ import {
 import { ChoiceField } from "@/components/base/choice-input.tsx";
 import { SelectField } from "@/components/base/field.tsx";
 import { grimoireOption } from "@/components/features/grimoires/grimoire-option.ts";
-import type { EditorOptions } from "@/components/features/passages/editor-options.ts";
 import { TaskComposer } from "@/components/features/passages/task-composer.tsx";
 import type {
   Refuse,
   TaskDraft,
 } from "@/components/features/passages/task-draft.ts";
+import type { ValidateText } from "@/components/features/passages/task-editor.ts";
 import { QUICK_ADD_COPY } from "@/copy/features/quick-add/quick-add.ts";
 import type { SavedPassageChange } from "@/domain/features/passages/task.ts";
 import type {
@@ -32,7 +32,7 @@ type SaveQuickAdd = (
   request: QuickAddRequest,
 ) => Promise<ActionResult<SavedPassageChange>>;
 
-function validateQuickAdd(text: string): ReturnType<EditorOptions["validate"]> {
+function validateQuickAdd(text: string): ReturnType<ValidateText> {
   const checked = checkQuickAddText(text);
   if ("problem" in checked) {
     return { problem: QUICK_ADD_COPY.problem(checked.problem) };

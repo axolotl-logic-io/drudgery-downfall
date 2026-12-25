@@ -55,12 +55,15 @@ describe("circles", () => {
 
 describe("experience", () => {
   test("events weigh into experience: a task three and a hundred words one", () => {
-    const experience = experienceOf({
-      adding: 4,
-      "checking-off": 1,
-      writing: 1,
-      slaying: 0,
-    });
+    const experience = experienceOf(
+      {
+        adding: 4,
+        "checking-off": 1,
+        writing: 1,
+        slaying: 0,
+      },
+      0,
+    );
 
     expect(experience).toMatchObject({
       experience: 8,

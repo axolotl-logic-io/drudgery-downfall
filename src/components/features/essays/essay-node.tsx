@@ -93,7 +93,6 @@ function EssayNode({
     <ReorderableItem
       id={node.id}
       className="relative flex min-w-0 items-center border-b border-line-row data-[kind=section]:bg-field/45 data-[marked=true]:bg-primary/10 data-[marked=true]:inset-shadow-outline-marked"
-      data-outline-node={node.id}
       container={node.kind === "section"}
       depth={depth}
       parentId={node.parentId}

@@ -7,7 +7,6 @@
 
 import { appendFile, mkdir, rename, writeFile } from "node:fs/promises";
 import { join } from "node:path";
-import type { Clock } from "@/domain/shared/clock.ts";
 import {
   type EmailMessage,
   emailSender,
@@ -65,7 +64,6 @@ async function writeEntry(
 async function writeToOutbox(
   message: EmailMessage,
   directory: string,
-  clock: Clock = systemNow,
 ): Promise<void> {
   await writeEntry(
     directory,
@@ -78,7 +76,7 @@ async function writeToOutbox(
       subject: message.subject,
       text: message.text,
       html: message.html,
-      sentAt: clock().toISOString(),
+      sentAt: systemNow().toISOString(),
     },
   );
 }
@@ -89,13 +87,12 @@ async function writeToOutbox(
 async function writeWithheldToOutbox(
   to: string,
   directory: string,
-  clock: Clock = systemNow,
 ): Promise<void> {
   await writeEntry(directory, `withheld-${crypto.randomUUID()}.json`, {
     kind: "withheld",
     sequence: nextSequence(),
     to,
-    withheldAt: clock().toISOString(),
+    withheldAt: systemNow().toISOString(),
   });
 }
 

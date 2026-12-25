@@ -31,7 +31,7 @@ import SignInPage from "@/app/login/page.tsx";
 import HomePage from "@/app/page.tsx";
 import SettingsPage from "@/app/settings/page.tsx";
 import SignUpPage from "@/app/signup/page.tsx";
-import FixedTimerPage from "@/app/timer/[work]/[break]/[start]/page.tsx";
+import InvalidTimerPage from "@/app/timer/[...invalid]/page.tsx";
 import TimerPage from "@/app/timer/page.tsx";
 import { SharedTimer } from "@/components/features/timer/shared-timer.tsx";
 import { TIMER_COPY } from "@/copy/features/timer/timer.ts";
@@ -95,7 +95,6 @@ const PHONE_PAGES: readonly PhonePage[] = [
         vi.mocked(readActivityNow).mockResolvedValue({
           ...MABEL_ACTIVITY,
           fight: undefined,
-          atStake: [],
         });
       },
       () => BadlandsPage(),
@@ -126,21 +125,21 @@ const PHONE_PAGES: readonly PhonePage[] = [
         initial={{ workMinutes: 120, breakMinutes: 60, startMs: 0 }}
       />
     )),
-  },
-  {
-    name: "a running timer",
-    path: ["timer", "120", "60", "0"],
-    render: signedInPage(noData, () =>
-      FixedTimerPage({
-        params: Promise.resolve({ work: "120", break: "60", start: "0" }),
-        searchParams: NO_PARAMS,
-      }),
-    ),
     open: async (): Promise<void> => {
       await page
         .getByRole(...named("timer", TIMER_COPY.remainingLabel))
         .findElement();
     },
+  },
+  {
+    name: "a link to the former global timer",
+    path: ["timer", "120", "60", "0"],
+    render: signedInPage(noData, () =>
+      InvalidTimerPage({
+        params: Promise.resolve({ invalid: ["120", "60", "0"] }),
+        searchParams: NO_PARAMS,
+      }),
+    ),
   },
   {
     name: "the Settings page",

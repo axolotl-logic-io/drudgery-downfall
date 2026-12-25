@@ -77,7 +77,16 @@ function StepDialog({
   open,
   closeDisabled = false,
   ...dialog
-}: ComponentProps<typeof FormDialog> & {
+}: Pick<
+  ComponentProps<typeof FormDialog>,
+  | "title"
+  | "closeLabel"
+  | "closeDisabled"
+  | "children"
+  | "trigger"
+  | "open"
+  | "onOpenChange"
+> & {
   readonly label: string;
   readonly steps: readonly string[];
   readonly current: number;
@@ -145,7 +154,6 @@ function DialogChoice<Value extends string>({
   name,
   hint,
   icon,
-  className = "",
   onChoose,
 }: {
   readonly group: string;
@@ -154,7 +162,6 @@ function DialogChoice<Value extends string>({
   readonly name: string;
   readonly hint: string;
   readonly icon: ComponentProps<typeof Icon>["name"];
-  readonly className?: string;
   readonly onChoose: (value: Value) => void;
 }): JSX.Element {
   function choose(): void {
@@ -165,7 +172,6 @@ function DialogChoice<Value extends string>({
       className={mergeClasses(
         "relative flex min-h-target cursor-pointer flex-col items-center gap-1 rounded-control border border-line-soft bg-field px-2 pt-3 pb-2.5 text-center hover:border-primary has-checked:inset-ring has-checked:inset-ring-line has-checked:border-line has-checked:bg-secondary-surface",
         LABEL_FOCUS,
-        className,
       )}
     >
       <input

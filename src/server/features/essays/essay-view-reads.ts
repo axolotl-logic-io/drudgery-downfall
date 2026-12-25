@@ -10,7 +10,6 @@ import type {
   ParagraphEditorView,
   ParagraphTarget,
 } from "@/domain/features/essays/paragraph.ts";
-import type { Passage } from "@/domain/features/passages/passage.ts";
 import { toCitation } from "@/server/features/essays/citation-reads.ts";
 import type { EssayContent } from "@/server/features/essays/essay-content-reads.ts";
 import { flattenEssay } from "@/server/features/essays/essay-export.ts";
@@ -141,15 +140,10 @@ function paragraphEditor(
 }
 
 // The essay's words and goal, as its side panel shows them.
-function essayTools(
-  { id, name }: Pick<Passage, "id" | "name">,
-  content: EssayContent,
-): EssayToolsView {
+function essayTools(content: EssayContent): EssayToolsView {
   const { today, wordGoal, days } = content;
   const totals = new Map(days.map(({ date, total }) => [date, total]));
   return {
-    id,
-    title: name,
     today,
     count: days.reduce((sum, { total }) => sum + total, 0),
     wordGoal,

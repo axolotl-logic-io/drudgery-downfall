@@ -47,11 +47,7 @@ const MENU_MINUTES: Readonly<Record<"work" | "break", readonly number[]>> = {
 // milliseconds, so the phase arithmetic stays exact.
 const LONGEST_MINUTES = 2_147_483_647;
 
-// The global timer's start: the Unix epoch. Everyone who joins the global
-// timer with the same durations follows the same schedule.
-const GLOBAL_START_MS = 0;
-
-// The path segments of a timer link: /timer/<work>/<break>/<start>.
+// The Timer page's path, which every timer link starts with.
 const TIMER_PATH = "/timer";
 
 const DEFAULT_DURATIONS: TimerDurations = {
@@ -65,7 +61,6 @@ const TIMER_MODE_PARAM = "mode";
 export {
   DEFAULT_DURATIONS,
   EMPTY_TIMER,
-  GLOBAL_START_MS,
   LONGEST_MINUTES,
   MENU_MINUTES,
   TIMER_MODE_PARAM,

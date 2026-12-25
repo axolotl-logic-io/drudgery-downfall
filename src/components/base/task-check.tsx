@@ -20,7 +20,6 @@ function TaskCheck({
   checked,
   onChange,
   label,
-  disabled = false,
   busy = false,
   compact = false,
 }: {
@@ -29,7 +28,6 @@ function TaskCheck({
   readonly onChange: (() => void) | undefined;
   readonly label?: string | undefined;
   readonly compact?: boolean;
-  readonly disabled?: boolean;
   readonly busy?: boolean;
 }): JSX.Element {
   let mark: JSX.Element | undefined;
@@ -47,7 +45,7 @@ function TaskCheck({
   return (
     <span
       className={mergeClasses(
-        "group/task relative grid size-target shrink-0 place-items-center has-disabled:opacity-50 has-aria-disabled:opacity-50",
+        "group/task relative grid size-target shrink-0 place-items-center has-aria-disabled:opacity-50",
         LABEL_FOCUS,
         "has-[:focus-visible]:-outline-offset-(--focus-offset)",
       )}
@@ -56,12 +54,11 @@ function TaskCheck({
         aria-label={label}
         aria-disabled={busy || undefined}
         checked={checked}
-        disabled={disabled}
         id={id}
         onChange={change}
         onClick={click}
         readOnly={change === undefined}
-        className="absolute inset-0 m-0 size-full cursor-pointer appearance-none opacity-0 disabled:cursor-not-allowed aria-disabled:cursor-not-allowed"
+        className="absolute inset-0 m-0 size-full cursor-pointer appearance-none opacity-0 aria-disabled:cursor-not-allowed"
         type="checkbox"
       />
       <CheckSquare mark={appearance} compact={compact}>

@@ -11,8 +11,6 @@ const meta = preview.meta({
       id: PASSAGE_ID.parse("00000000-0000-4000-8000-000000000901"),
       name: "Field Tasks",
       type: "task",
-      position: 0,
-      version: 1,
     },
     onPin: fn(),
     size: "8 tasks",

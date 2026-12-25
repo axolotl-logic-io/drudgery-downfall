@@ -10,7 +10,6 @@ const ICON_NAMES: readonly IconName[] = [
   "check",
   "filter",
   "move-task",
-  "arrow-left",
   "chevron-up",
   "chevron-down",
   "chevron-right",

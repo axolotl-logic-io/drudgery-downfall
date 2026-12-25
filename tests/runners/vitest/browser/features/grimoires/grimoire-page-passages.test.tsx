@@ -49,10 +49,8 @@ vi.mock(import("next/server"), () => ({
 // An unpinned task passage after Tasks and Phrases, with one open task.
 const CHORES: Passage = {
   id: PASSAGE_ID.parse("6a1f0c2e-3b4d-4e5f-8a9b-0c1d2e3f4a5b"),
-  position: 2,
   name: "Chores",
   type: "task",
-  version: 0,
 };
 const CHORE: Task = {
   id: TASK_ID.parse("7b2a1d3f-4c5e-4f6a-9b0c-1d2e3f4a5b6c"),

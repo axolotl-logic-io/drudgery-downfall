@@ -38,9 +38,12 @@ describe("the running timer", () => {
     test("repeats at exact boundaries", async () => {
       const { returnToTabAt } = await renderTimer(FIFTY_TEN);
 
+      await expect.element(page.getByText("Next · Break 10 min")).toBeVisible();
+
       returnToTabAt(minutesAfter(FIFTY_TEN, WORK));
 
       await expect.element(phaseHeading("Break")).toBeVisible();
+      await expect.element(page.getByText("Next · Work 50 min")).toBeVisible();
       await expect.element(countdown()).toHaveTextContent("10:00");
 
       const status = page

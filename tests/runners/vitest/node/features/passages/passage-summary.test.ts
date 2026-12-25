@@ -22,7 +22,7 @@ const IDEAS = PASSAGE_ID.parse("2b3c4d5e-6f7a-4b8c-9d0e-1f2a3b4c5d6e");
 const QUOTES = PASSAGE_ID.parse("3c4d5e6f-7a8b-4c9d-8e1f-2a3b4c5d6e7f");
 
 function passage(id: PassageId, name: string, type: Passage["type"]): Passage {
-  return { id, position: 0, name, type, version: 0 };
+  return { id, name, type };
 }
 
 function task(id: string, text: string, isCheckedOff = false): Task {

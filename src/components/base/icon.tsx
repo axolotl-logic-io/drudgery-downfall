@@ -14,7 +14,6 @@ import { mergeClasses } from "@/components/base/merge-classes.ts";
 // The outline each icon draws on a 16 by 16 grid.
 interface IconPaths {
   readonly stroke: string;
-  readonly lineJoin?: "miter" | "round" | "bevel";
   // Whether the outline's closed shapes are filled with the text colour.
   readonly filled?: boolean;
 }
@@ -32,12 +31,10 @@ const ICON_PATHS = {
   check: { stroke: "M3 8l3 3 7-7" },
   // A funnel, for the filters that narrow a list.
   filter: { stroke: "M2.5 3h11L9.25 8.25v4.25l-2.5 1.25v-5.5z" },
-  // Arrows for moving an item up or down a list, such as Tasks.
-  // A left-pointing arrow, back to where a page sits.
   "move-task": { stroke: "M2.5 8h8M8 5l3 3-3 3M13.5 2.5v11" },
-  "arrow-left": { stroke: "M13 8H3M7 4 3 8l4 4" },
-  // A downward chevron, for a list or a section that opens.
+  // Arrows for moving an item up or down a list, such as Tasks.
   "chevron-up": { stroke: "m4 10 4-4 4 4" },
+  // A downward chevron, for a list or a section that opens.
   "chevron-down": { stroke: "m4 6 4 4 4-4" },
   "chevron-right": { stroke: "m6 4 4 4-4 4" },
   // A left-pointing chevron, back to the page above.
@@ -145,8 +142,6 @@ type IconName = keyof typeof ICON_PATHS | keyof typeof LUCIDE_ICONS;
 
 const ICON_SIZES = {
   text: "size-4 in-button-icon:size-4.5",
-  small: "size-3",
-  compact: "size-3.5",
   heading: "size-5",
   banner: "size-3 sm:size-4",
   panel: "size-7",
@@ -201,7 +196,7 @@ function Icon({
         strokeWidth="1.5"
         viewBox="0 0 16 16"
       >
-        <path d={paths.stroke} strokeLinejoin={paths.lineJoin} />
+        <path d={paths.stroke} />
       </svg>
     );
   }

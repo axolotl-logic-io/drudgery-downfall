@@ -90,7 +90,7 @@ function PinTable<Id extends string>({
             );
           }
           return (
-            <tr key={id} data-pinned={isPinned}>
+            <tr key={id}>
               <td className={mergeClasses(BODY_CELL, "w-target")}>
                 {pinnable !== false && (
                   <FolioPin

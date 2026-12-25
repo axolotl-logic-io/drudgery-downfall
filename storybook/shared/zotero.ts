@@ -16,8 +16,6 @@ const POPULATED_ZOTERO: ZoteroPassage = {
     id: PASSAGE,
     name: "Botanical Sources",
     type: "zotero-collection",
-    position: 0,
-    version: 2,
   },
   collectionName: "Nineteenth-Century Botany",
   checkable: true,

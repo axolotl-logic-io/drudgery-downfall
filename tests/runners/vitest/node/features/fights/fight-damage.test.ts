@@ -128,7 +128,6 @@ describe("check-off damage replay", () => {
 
     expect(activity.fight?.hitPointsLeft).toBe(GLUTTON.hitPoints);
     expect(activity.health).toBe(MAX_HEALTH);
-    expect(activity.atStake).toStrictEqual([]);
   });
 });
 
@@ -202,14 +201,7 @@ describe("stat sheet replay", () => {
     });
 
     expect(activity.health).toBe(MAX_HEALTH - monster.bite);
-    expect(activity.fight).toMatchObject({
-      hitPointsLeft: 4,
-      checkOffsToday: 1,
-      healingToday: 0,
-    });
-    expect(activity.atStake).toMatchObject([
-      { kind: "bite", health: -GNOME.bite },
-    ]);
+    expect(activity.fight?.hitPointsLeft).toBe(monster.hitPoints - 2);
   });
 
   test("a recurring check-off heals while an immune monster takes no damage", () => {

@@ -36,17 +36,13 @@ import type { Task } from "@/domain/features/passages/task.ts";
 const GRIMOIRE_ID = sampleGrimoireId();
 const TASKS: Passage = {
   id: samplePassageId(),
-  position: 0,
   name: "Tasks",
   type: "task",
-  version: 3,
 };
 const ERRANDS: Passage = {
   id: samplePassageId(),
-  position: 1,
   name: "Errands",
   type: "task",
-  version: 1,
 };
 const PASSPORT = "Renew the passport";
 const DENTIST = "Book the dentist";
@@ -187,7 +183,7 @@ describe("a passage's page", () => {
     ]);
     expect(changeTaskAction).toHaveBeenCalledTimes(1);
 
-    add.answer(savedWithHistory(GRIMOIRE_ID, TASKS.id, TASKS.version + 1));
+    add.answer(savedWithHistory(GRIMOIRE_ID, TASKS.id, 1));
 
     await expect.element(addBox()).toHaveValue("");
     await expect
@@ -204,7 +200,7 @@ describe("a passage's page", () => {
     await userEvent.keyboard("{Enter}");
     await add.called;
     await addBox().fill("Water the plants");
-    add.answer(savedWithHistory(GRIMOIRE_ID, TASKS.id, TASKS.version + 1));
+    add.answer(savedWithHistory(GRIMOIRE_ID, TASKS.id, 1));
 
     await expect
       .element(
@@ -216,7 +212,7 @@ describe("a passage's page", () => {
 
   test("tells the user that Undo undid the change after they leave the passage", async () => {
     vi.mocked(changeTaskAction).mockResolvedValueOnce(
-      savedWithHistory(GRIMOIRE_ID, TASKS.id, TASKS.version + 1),
+      savedWithHistory(GRIMOIRE_ID, TASKS.id, 1),
     );
     const view = await render(shownPassage(TASKS_SHOWN));
     await addBox().fill("Call the bank");
@@ -232,9 +228,7 @@ describe("a passage's page", () => {
     const undone = holdAction(vi.mocked(changeTaskAction));
     await undo.click();
     await undone.called;
-    undone.answer(
-      savedWithHistory(GRIMOIRE_ID, TASKS.id, TASKS.version + 2, "redo"),
-    );
+    undone.answer(savedWithHistory(GRIMOIRE_ID, TASKS.id, 2, "redo"));
 
     await expect
       .element(page.getByText(PASSAGES_COPY.undoneChange))

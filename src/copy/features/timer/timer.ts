@@ -73,8 +73,7 @@ const TIMER_COPY = {
   // What a screen reader hears after a copy.
   copied: "URL copied.",
   invalidHeading: "This isn’t a timer link",
-  invalid:
-    "Personal timer links use the account’s address. Global timer links use the work and break lengths and a start of 0.",
+  invalid: "Personal timer links use the account’s address.",
 } as const;
 
 export { TIMER_COPY };

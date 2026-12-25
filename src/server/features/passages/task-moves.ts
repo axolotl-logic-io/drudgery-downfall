@@ -1,6 +1,7 @@
 // Moves of one task: to another place in its passage, or to another passage.
 // Neither has an Undo. Both expire the open Redo of the passages they change.
 import { sql } from "drizzle-orm";
+import { LIST_PASSAGE_KIND } from "@/domain/features/passages/passage.ts";
 import type { UserId } from "@/domain/shared/ids.ts";
 import { openGrimoire } from "@/server/features/experience/check-off-parts.ts";
 import type { SavedChange } from "@/server/features/passages/passage-inverse.ts";
@@ -121,7 +122,7 @@ async function moveTask(
           select id, type from passages
           where id = ${change.destination} and id <> ${passageId}
             and grimoire_id = (select id from destination)
-            and type in ('task', 'tally')
+            and type in ${LIST_PASSAGE_KIND.options}
         ),
         kind as (select type = 'task' as is_task from target),
         ${movingTasks(sql`

@@ -41,6 +41,8 @@ function ConfirmDialog({
   readonly confirmLabel: string;
   readonly cancelLabel: string;
   readonly onConfirm: () => void;
+  // The caller moves focus after a confirmation, so the closing dialog must
+  // not take it back to the trigger. Cancel still returns it there.
   readonly focusHandledOnConfirm?: boolean;
   readonly tone?: "danger" | undefined;
   readonly hasBin?: boolean;

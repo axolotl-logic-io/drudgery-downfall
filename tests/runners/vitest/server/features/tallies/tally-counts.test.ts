@@ -72,7 +72,6 @@ describe("tally passages", () => {
     const today = read?.today ?? "";
 
     expect(read).toMatchObject({
-      grimoire: { id: grimoire.id, name: "Novel" },
       tallies: [{ id: words.id, text: "Words written", days: [], sum: "0" }],
     });
 

@@ -2,11 +2,12 @@
 // its word goal and the grimoire it is in. Each takes two statements: the
 // locks, and then one that checks and saves everything.
 import { type SQL, sql } from "drizzle-orm";
-import type {
-  NamedPassageSettings,
-  Passage,
-  PassageId,
-  PassageNameConflict,
+import {
+  LIST_PASSAGE_KIND,
+  type NamedPassageSettings,
+  type Passage,
+  type PassageId,
+  type PassageNameConflict,
 } from "@/domain/features/passages/passage.ts";
 import type { GrimoireId, UserId } from "@/domain/shared/ids.ts";
 import { openGrimoire } from "@/server/features/experience/check-off-parts.ts";
@@ -164,7 +165,7 @@ async function changePassage(
   const { name, type } = settings;
   const isChangingGrimoire = destination !== grimoireId;
   const move = { source: grimoireId, destination };
-  const kinds = type === "essay" ? sql`('essay')` : sql`('task', 'tally')`;
+  const kinds = type === "essay" ? ["essay"] : LIST_PASSAGE_KIND.options;
   const relocating = sql`(
     select id from passages
     where id = ${passageId} and type in ${kinds}

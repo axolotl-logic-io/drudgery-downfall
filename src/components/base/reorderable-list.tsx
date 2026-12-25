@@ -235,7 +235,6 @@ function ReorderableList({
         ref={listRef}
         aria-label={label}
         className={mergeClasses("relative", className)}
-        data-layout={layout}
       >
         {children}
       </ul>

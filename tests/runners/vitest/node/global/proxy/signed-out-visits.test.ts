@@ -46,9 +46,9 @@ describe("signed-out visits", () => {
   );
 
   test("leave a page's query out of the sign-in address", () => {
-    expect(
-      visit("/grimoires?token=secret&_rsc=1").headers.get("location"),
-    ).toBe(signInAddress("/grimoires"));
+    expect(visit("/grimoires?token=secret").headers.get("location")).toBe(
+      signInAddress("/grimoires"),
+    );
   });
 
   test("to an unsafe address keep no destination", () => {

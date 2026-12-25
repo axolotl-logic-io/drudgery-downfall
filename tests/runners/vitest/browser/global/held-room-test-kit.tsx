@@ -14,13 +14,11 @@ const FORM_LINES: readonly string[] = [
 function HeldRoomPart({
   form,
   status,
-  fresh,
   after,
 }: {
   readonly form: boolean;
   readonly after: string;
   readonly status: string | undefined;
-  readonly fresh?: string;
 }): JSX.Element {
   let content: JSX.Element | undefined;
   if (form) {
@@ -34,7 +32,7 @@ function HeldRoomPart({
   }
   return (
     <div className="flex flex-col gap-3">
-      <HeldRoom fresh={fresh ?? ""}>
+      <HeldRoom>
         {content}
         <FormStatus>{status}</FormStatus>
       </HeldRoom>

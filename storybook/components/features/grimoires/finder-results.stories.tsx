@@ -25,24 +25,11 @@ export const Rows = meta.story({
     <ul>
       {RESULTS.map((result) => (
         <FinderRow key={result.name}>
-          <Icon name="compass" />
-          <FinderLink href={result.href}>{result.name}</FinderLink>
-          <FinderTag>{result.tag}</FinderTag>
-        </FinderRow>
-      ))}
-    </ul>
-  ),
-});
-
-export const Compact = meta.story({
-  render: () => (
-    <ul>
-      {RESULTS.map((result) => (
-        <FinderRow compact={true} key={result.name}>
           <Icon name="list-task" />
-          <FinderLink compact={true} href={result.href}>
-            {result.name}
-          </FinderLink>
+          <div className="flex min-w-0 flex-wrap items-center gap-2">
+            <FinderLink href={result.href}>{result.name}</FinderLink>
+            <FinderTag>{result.tag}</FinderTag>
+          </div>
         </FinderRow>
       ))}
     </ul>

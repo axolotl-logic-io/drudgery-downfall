@@ -5,7 +5,6 @@ import {
 } from "#tests/runners/vitest/server/shared/grimoire-list-test-kit.ts";
 import { doesWriteExpireRead } from "#tests/runners/vitest/server/shared/read-cache-test-kit.ts";
 import { signIn } from "#tests/runners/vitest/server/shared/session-test-kit.ts";
-import { matching } from "#tests/runners/vitest/shared/matchers.mts";
 import {
   addInvitee,
   ownerWithTwoGrimoires,
@@ -100,7 +99,6 @@ describe("answering an invitation to a grimoire", () => {
         grimoireId: first.id,
         name: first.name,
         invitedBy: owner.email,
-        invitedAt: matching.any(Date),
       },
     ]);
     await expect(

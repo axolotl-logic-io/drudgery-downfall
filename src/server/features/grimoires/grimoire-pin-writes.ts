@@ -33,7 +33,7 @@ function pinOf(user: UserId, grimoireId: GrimoireId): SQL | undefined {
 }
 
 // The grimoires of ids that are still open to user.
-function openGrimoires(
+function stillOpenOf(
   tx: Transaction,
   user: UserId,
   ids: readonly GrimoireId[],
@@ -215,7 +215,7 @@ function pinGrimoire(
       `;
     }
     return sql`
-      with grimoire as (${openGrimoires(tx, user, [grimoireId])}),
+      with grimoire as (${stillOpenOf(tx, user, [grimoireId])}),
       saved as (${change})
       select exists (select from grimoire) as found,
         exists (select from saved) as saved
@@ -242,7 +242,7 @@ function placeGrimoirePin(
       return "missing";
     }
     const changes = changedPins(slots, placement);
-    const open = openGrimoires(tx, user, ids);
+    const open = stillOpenOf(tx, user, ids);
     if (changes.length === 0) {
       const { rows } = await tx.execute(open.getSQL());
       if (rows.length < ids.length) {
@@ -295,7 +295,7 @@ function setGrimoirePinPassages(
       with pin as (
         select grimoire_id from grimoire_pins
         where ${pinOf(user, grimoireId)}
-          and grimoire_id in (${openGrimoires(tx, user, [grimoireId])})
+          and grimoire_id in (${stillOpenOf(tx, user, [grimoireId])})
           and cardinality(coalesce(${selection}, '{}')) = (
             select count(*) from passages
             where grimoire_id = ${grimoireId} and id = any(${selection})

@@ -40,12 +40,10 @@ describe("essay words", () => {
     const midnight = startOfDate(today, "UTC");
     const yesterday = new Date(midnight.getTime() - 1);
 
-    await changeOutline(
-      owner.id,
-      address,
-      { kind: "add", node: { kind: "section", name: "A hundred words" } },
-      yesterday,
-    );
+    await changeOutline(owner.id, address, {
+      kind: "add",
+      node: { kind: "section", name: "A hundred words" },
+    });
     const first = savedParagraph(
       await saveParagraph(
         owner.id,

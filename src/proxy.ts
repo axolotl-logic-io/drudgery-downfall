@@ -46,14 +46,12 @@ function isPublicPath(pathname: string): boolean {
 // whose address names the page they opened, so signing in leads there. API
 // routes handle their own sessions.
 export function proxy(request: NextRequest): Response {
-  const { pathname } = request.nextUrl;
+  const { pathname, search } = request.nextUrl;
   if (pathname.startsWith("/api/")) {
     return NextResponse.next();
   }
   const headers = new Headers(request.headers);
-  const address = request.nextUrl.clone();
-  address.searchParams.delete("_rsc");
-  headers.set(PAGE_ADDRESS_HEADER, `${pathname}${address.search}`);
+  headers.set(PAGE_ADDRESS_HEADER, `${pathname}${search}`);
   if (isPublicPath(pathname)) {
     return NextResponse.next({ request: { headers } });
   }

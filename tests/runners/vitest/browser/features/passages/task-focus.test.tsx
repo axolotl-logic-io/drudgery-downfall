@@ -19,16 +19,14 @@ import type { Task } from "@/domain/features/passages/task.ts";
 const GRIMOIRE_ID = sampleGrimoireId();
 const TASKS: Passage = {
   id: samplePassageId(),
-  position: 0,
   name: "Tasks",
   type: "task",
-  version: 3,
 };
 const PASSPORT = "Renew the passport";
 const DENTIST = "Book the dentist";
 const INK = "Order printer ink";
 const STAMPS = "Buy stamps";
-const SAVED = savedWithHistory(GRIMOIRE_ID, TASKS.id, TASKS.version + 1);
+const SAVED = savedWithHistory(GRIMOIRE_ID, TASKS.id, 1);
 
 function task(text: string, isCheckedOff = false): Task {
   return {

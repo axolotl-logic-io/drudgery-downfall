@@ -92,7 +92,7 @@ function check(
   task: Task,
   isCheckedOff: boolean,
   by: User = owner,
-): Promise<unknown> {
+): ReturnType<typeof writePassageContents> {
   return writePassageContents(by.id, grimoire.id, tasksPassage, {
     kind: "check",
     id: task.id,

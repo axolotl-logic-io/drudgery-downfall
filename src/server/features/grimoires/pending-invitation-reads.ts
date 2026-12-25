@@ -24,7 +24,6 @@ const inviters = alias(users, "inviters");
 const PENDING_FIELDS = {
   grimoireId: grimoires.id,
   name: grimoires.name,
-  invitedAt: grimoireInvitations.createdAt,
 } as const;
 
 const PENDING_ROW_FIELDS = {

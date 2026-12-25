@@ -18,10 +18,8 @@ import type { Task } from "@/domain/features/passages/task.ts";
 const GRIMOIRE_ID = sampleGrimoireId();
 const PASSAGE: Passage = {
   id: samplePassageId(),
-  position: 0,
   name: "Errands",
   type: "task",
-  version: 3,
 };
 const status = page.getByRole("status").filter({ hasText: "split into" });
 const SHOP = "Buy flour, yeast and salt";
@@ -73,7 +71,7 @@ function part(number: number): ReturnType<typeof page.getByRole> {
 describe("the Split dialog", () => {
   test("shows the task on Split, takes a part for each new task and saves them", async () => {
     vi.mocked(changeTaskAction).mockResolvedValue(
-      savedWithHistory(GRIMOIRE_ID, PASSAGE.id, PASSAGE.version + 1),
+      savedWithHistory(GRIMOIRE_ID, PASSAGE.id, 1),
     );
     const shop = task(SHOP);
     await render(passage([shop]));

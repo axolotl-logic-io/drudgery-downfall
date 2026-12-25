@@ -17,22 +17,22 @@ import {
 import { reportAsyncEventFailure } from "@/components/base/async-event.ts";
 import { Button } from "@/components/base/button.tsx";
 import { CadenceMenu } from "@/components/features/passages/cadence-menu.tsx";
-import type { EditorOptions } from "@/components/features/passages/editor-options.ts";
 import {
   PassageEmpty,
   PassageSection,
 } from "@/components/features/passages/passage-heading.tsx";
-import { validateNewText } from "@/components/features/passages/task-editor.ts";
+import {
+  type ValidateText,
+  validateNewText,
+} from "@/components/features/passages/task-editor.ts";
 import { PASSAGE_PAGE_COPY } from "@/copy/features/passages/passage-page.ts";
 import { PASSAGES_COPY } from "@/copy/features/passages/passages.ts";
 import type { Passage } from "@/domain/features/passages/passage.ts";
 import type { Task } from "@/domain/features/passages/task.ts";
 import type { Cadence } from "@/domain/features/streaks/streaks.ts";
-import {
-  type AddOutcome,
-  useEntry,
-} from "@/hooks/features/passages/use-entry.ts";
+import { useEntry } from "@/hooks/features/passages/use-entry.ts";
 import type { PassageChanges } from "@/hooks/features/passages/use-passage-changes.ts";
+import { useIsWideScreen } from "@/hooks/shared/use-wide-screen.ts";
 
 type TaskGroup = (
   tasks: readonly Task[],
@@ -57,25 +57,23 @@ function PassageAdd({
 }): JSX.Element {
   const isTask = passage.type === "task";
   const [cadence, setCadence] = useState<Cadence | undefined>();
-  function validate(value: string): ReturnType<EditorOptions["validate"]> {
+  const wide = useIsWideScreen();
+  function validate(value: string): ReturnType<ValidateText> {
     return validateNewText(contents, value);
   }
-  async function add(draft: string): Promise<AddOutcome> {
-    const isAdded = await onSave(
-      passage,
-      {
-        kind: "add",
-        text: draft,
-        ...(isTask && cadence !== undefined && { cadence }),
-      },
-      { status: PASSAGE_PAGE_COPY.added(draft, passage.name) },
-    );
-    if (isAdded) {
-      return "added";
-    }
-    return "refused";
-  }
-  const { text, problem, inputRef, change, submit } = useEntry(validate, add);
+  const { text, problem, inputRef, change, submit } = useEntry({
+    validate,
+    onAdd: (draft: string): Promise<boolean> =>
+      onSave(
+        passage.id,
+        {
+          kind: "add",
+          text: draft,
+          ...(isTask && cadence !== undefined && { cadence }),
+        },
+        { status: PASSAGE_PAGE_COPY.added(draft, passage.name) },
+      ),
+  });
   useImperativeHandle<HTMLInputElement | null, HTMLInputElement | null>(
     fieldRef,
     (): HTMLInputElement | null => inputRef.current,
@@ -102,7 +100,8 @@ function PassageAdd({
         />
         {isTask && (
           <CadenceMenu
-            inAddBox={true}
+            className="justify-start max-sm:col-span-2"
+            align={wide ? "end" : "start"}
             cadence={cadence}
             onChange={setCadence}
             inputRef={inputRef}

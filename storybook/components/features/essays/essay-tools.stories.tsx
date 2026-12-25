@@ -2,10 +2,8 @@ import preview from "#.storybook/preview.tsx";
 import { ADDRESS } from "#storybook/shared/essays.ts";
 import { EssayTools } from "@/components/features/essays/essay-tools.tsx";
 import type { EssayToolsView } from "@/domain/features/essays/essay-words.ts";
-import { PASSAGE_ID } from "@/domain/features/passages/passage.ts";
 
 const TODAY = "2026-12-19";
-const ESSAY_ID = PASSAGE_ID.parse("22222222-2222-4222-8222-222222222702");
 const WORD_GOAL = 1000;
 const GOAL_WORDS = 1000;
 const DRAFT_WORDS = 640;
@@ -28,8 +26,6 @@ const WEEK_DAYS: EssayToolsView["days"] = [
 ];
 
 const DRAFT_VIEW: EssayToolsView = {
-  id: ESSAY_ID,
-  title: "Chapter Two Draft",
   count: DRAFT_WORDS,
   wordGoal: null,
   paragraphCount: DRAFT_PARAGRAPHS,

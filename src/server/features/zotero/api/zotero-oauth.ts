@@ -5,7 +5,6 @@
 import { z } from "zod";
 import { MS_PER_SECOND } from "@/constants/shared/time.ts";
 import { SITE_COPY } from "@/copy/shared/site.ts";
-import type { Clock } from "@/domain/shared/clock.ts";
 import {
   apiHeaders,
   apiJson,
@@ -127,13 +126,15 @@ async function tokenRequest(
   { operation, path }: { readonly operation: string; readonly path: string },
   params: readonly (readonly [string, string])[],
   tokenSecret: string,
-  clock: Clock,
 ): Promise<URLSearchParams> {
   const url = `${readZoteroOrigins().oauth}${path}`;
   const headers = new Headers();
   headers.set(
     "Authorization",
-    await signedHeader(url, params, tokenSecret, { operation, now: clock() }),
+    await signedHeader(url, params, tokenSecret, {
+      operation,
+      now: systemNow(),
+    }),
   );
   const response = await send(operation, url, { method: "POST", headers });
   return new URLSearchParams(await textOf(operation, response));
@@ -152,10 +153,7 @@ function tokensOf(
 // Starts connecting an account: a temporary token and its secret, and the
 // Zotero page where the user approves reading their personal library. Zotero
 // sends the user back to callback.
-async function startAuthorization(
-  callback: string,
-  clock: Clock = systemNow,
-): Promise<{
+async function startAuthorization(callback: string): Promise<{
   readonly token: string;
   readonly secret: string;
   readonly authorizeUrl: string;
@@ -167,7 +165,6 @@ async function startAuthorization(
       { operation, path: "/oauth/request" },
       [["oauth_callback", callback]],
       "",
-      clock,
     ),
   );
   const authorize = new URL(`${readZoteroOrigins().oauth}/oauth/authorize`);
@@ -185,18 +182,15 @@ async function startAuthorization(
 }
 
 // The API key Zotero issues once the user approved the temporary token.
-async function finishAuthorization(
-  {
-    token,
-    secret,
-    verifier,
-  }: {
-    readonly token: string;
-    readonly secret: string;
-    readonly verifier: string | undefined;
-  },
-  clock: Clock = systemNow,
-): Promise<string> {
+async function finishAuthorization({
+  token,
+  secret,
+  verifier,
+}: {
+  readonly token: string;
+  readonly secret: string;
+  readonly verifier: string | undefined;
+}): Promise<string> {
   const operation = "finishAuthorization";
   const params: (readonly [string, string])[] = [["oauth_token", token]];
   if (verifier !== undefined) {
@@ -204,12 +198,7 @@ async function finishAuthorization(
   }
   const tokens = tokensOf(
     operation,
-    await tokenRequest(
-      { operation, path: "/oauth/access" },
-      params,
-      secret,
-      clock,
-    ),
+    await tokenRequest({ operation, path: "/oauth/access" }, params, secret),
   );
   // Zotero's key is the token secret.
   return tokens.oauthTokenSecret;

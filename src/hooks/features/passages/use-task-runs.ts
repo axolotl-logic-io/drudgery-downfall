@@ -50,15 +50,15 @@ function useTaskRuns({
     (change: TaskChange): Promise<boolean> => {
       keepFocus(change);
       if (!isCard || change.kind !== "check") {
-        return runOn(passage, change);
+        return runOn(passage.id, change);
       }
-      return runOn(passage, change, {
+      return runOn(passage.id, change, {
         show: (): void => {
           showCheck(change);
         },
       });
     },
-    [passage, isCard, runOn, showCheck, keepFocus],
+    [passage.id, isCard, runOn, showCheck, keepFocus],
   );
   // A dragged row's ids are read from the page, so they are checked here.
   const runParsed = useCallback(

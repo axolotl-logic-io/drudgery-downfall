@@ -6,11 +6,7 @@ function FolioDivider(): JSX.Element {
   const rule =
     "flex-1 border-t-(length:--rule-width) border-(color:--rule-ink)";
   return (
-    <div
-      aria-hidden="true"
-      className="flex w-full items-center gap-2"
-      data-folio-divider=""
-    >
+    <div aria-hidden="true" className="flex w-full items-center gap-2">
       <span className={rule} />
       <Ornament kind="divider" />
       <span className={rule} />

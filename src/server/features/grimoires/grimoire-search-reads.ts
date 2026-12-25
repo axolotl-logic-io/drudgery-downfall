@@ -36,13 +36,6 @@ interface GrimoireSearchPage extends GrimoireSearch {
   readonly pending: readonly PendingGrimoire[];
 }
 
-// The page never searches for blank text.
-const NOTHING_FOUND: GrimoireSearchPage = {
-  grimoires: [],
-  passages: [],
-  pending: [],
-};
-
 interface FoundPassage {
   readonly passage: Passage;
   readonly isNamed: boolean;
@@ -180,8 +173,7 @@ function passageMatches(grimoires: readonly FoundGrimoire[]): PassageMatch[] {
         if (passage.type !== "tally") {
           return { isNamed, match: { ...match, moveGrimoires } };
         }
-        const { id, name } = grimoire;
-        const totals = { grimoire: { id, name }, today, tallies };
+        const totals = { today, tallies };
         return { isNamed, match: { ...match, moveGrimoires, tallies: totals } };
       },
     );
@@ -212,13 +204,9 @@ function nameMatches(
 // to the user. Passages are in grimoire and passage order.
 async function searchGrimoires(
   user: UserId,
-  query: string,
+  search: string,
 ): Promise<GrimoireSearchPage> {
   "use cache";
-  const search = query.trim();
-  if (search === "") {
-    return NOTHING_FOUND;
-  }
   return await withAppErrors("searchGrimoires", async () => {
     const rows = await readSearchRows(user, search);
     const grimoires = foundGrimoires(user, rows);

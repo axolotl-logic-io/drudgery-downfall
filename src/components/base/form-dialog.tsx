@@ -24,14 +24,13 @@ function revealFocusedControl(event: FocusEvent<HTMLDivElement>): void {
   }
 }
 
-// An expanded combobox, a populated search, or an open note handles Escape.
+// An expanded combobox or a populated search handles Escape.
 function willFieldHandleEscape(target: EventTarget | null): boolean {
   return (
     target instanceof HTMLElement &&
-    (target.hasAttribute("data-note-field") ||
-      (target instanceof HTMLInputElement &&
-        target.type === "search" &&
-        target.value !== "") ||
+    ((target instanceof HTMLInputElement &&
+      target.type === "search" &&
+      target.value !== "") ||
       (target.getAttribute("role") === "combobox" &&
         target.getAttribute("aria-expanded") === "true"))
   );

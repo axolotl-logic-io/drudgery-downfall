@@ -34,8 +34,6 @@ function zoteroPassage(more: Partial<ZoteroPassage> = {}): ZoteroPassage {
       id: samplePassageId(),
       name: "Reading",
       type: "zotero-collection",
-      position: 2,
-      version: 1,
     },
     collectionName: "Reading",
     checkable: true,

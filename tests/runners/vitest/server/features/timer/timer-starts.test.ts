@@ -47,7 +47,7 @@ describe("starting a timer", () => {
       durations: typeof FIRST,
       atMs: number,
     ): Promise<CurrentTimer | undefined> {
-      return startCurrentTimer(id, durations, true, () => atMs);
+      return startCurrentTimer(id, durations, () => atMs);
     }
 
     await start(FIRST, START_MS);
@@ -62,7 +62,7 @@ describe("starting a timer", () => {
 
   test("a start that another one overtakes starts from what it saved", async () => {
     const { id } = await testUser();
-    await startCurrentTimer(id, FIRST, false, () => START_MS);
+    await startCurrentTimer(id, FIRST, () => START_MS);
     const overtaking = {
       revision: 2,
       history: [
@@ -83,7 +83,7 @@ describe("starting a timer", () => {
           .where(eq(accountTimers.userId, id));
         await startWrites();
       },
-      () => startCurrentTimer(id, THIRD, false, () => LAST_MS),
+      () => startCurrentTimer(id, THIRD, () => LAST_MS),
     );
 
     const { history } = overtaking;
@@ -105,8 +105,8 @@ describe("starting a timer", () => {
     const { id } = await testUser();
 
     await Promise.all([
-      startCurrentTimer(id, FIRST, false, () => START_MS),
-      startCurrentTimer(id, SECOND, false, () => NEXT_MS),
+      startCurrentTimer(id, FIRST, () => START_MS),
+      startCurrentTimer(id, SECOND, () => NEXT_MS),
     ]);
 
     expect((await readCurrentTimer(id)).revision).toBe(2);
@@ -118,7 +118,7 @@ describe("starting a timer", () => {
       .insert(accountTimers)
       .values({ userId: id, revision: 4, history: { old: true } });
 
-    await startCurrentTimer(id, FIRST, false, () => START_MS);
+    await startCurrentTimer(id, FIRST, () => START_MS);
 
     await expect(readCurrentTimer(id)).resolves.toStrictEqual({
       revision: 1,
@@ -132,9 +132,7 @@ describe("starting a timer", () => {
     const missing = sampleUserId();
     const { id } = await testUser();
 
-    await expect(
-      startCurrentTimer(missing, FIRST, false),
-    ).resolves.toBeUndefined();
+    await expect(startCurrentTimer(missing, FIRST)).resolves.toBeUndefined();
 
     const settled = await writeWhileHeld(
       async (tx, startWrites) => {
@@ -142,7 +140,7 @@ describe("starting a timer", () => {
         await startWrites();
         await tx.delete(users).where(eq(users.id, id));
       },
-      () => startCurrentTimer(id, FIRST, false),
+      () => startCurrentTimer(id, FIRST),
     );
 
     expect(settled).toStrictEqual([{ status: "fulfilled", value: undefined }]);
@@ -156,7 +154,6 @@ describe("starting a timer", () => {
     const answer = await startCurrentTimerAction({
       account: user.id,
       durations: FIRST,
-      global: false,
     });
 
     expect(answer).toStrictEqual({
@@ -167,7 +164,6 @@ describe("starting a timer", () => {
       startCurrentTimerAction({
         account: other.id,
         durations: FIRST,
-        global: false,
       }),
     ).resolves.toStrictEqual({
       kind: "problem",

@@ -1,7 +1,7 @@
 "use client";
 
 import { type RefObject, useCallback, useRef, useState } from "react";
-import type { EditorOptions } from "@/components/features/passages/editor-options.ts";
+import { validateTaskText } from "@/components/features/passages/task-editor.ts";
 import { SPLIT_PARTS } from "@/constants/features/passages/passages.ts";
 import { useNextFocus } from "@/hooks/shared/use-next-focus.ts";
 
@@ -23,15 +23,11 @@ interface SplitParts {
   readonly check: () => readonly string[] | undefined;
 }
 
-// The parts a split's form edits, at most maxParts of them. onWrite runs
-// when the user types or pastes in one.
+// The parts a split's form edits, at most SPLIT_PARTS.max of them. onWrite
+// runs when the user types or pastes in one.
 function useSplitParts({
-  maxParts,
-  validate,
   onWrite,
 }: {
-  readonly maxParts: number;
-  readonly validate: EditorOptions["validate"];
   readonly onWrite: () => void;
 }): SplitParts {
   const formRef = useRef<HTMLFormElement>(null);
@@ -77,7 +73,7 @@ function useSplitParts({
     while (next.length < SPLIT_PARTS.min) {
       next.push(fresh(""));
     }
-    const kept = next.slice(0, maxParts);
+    const kept = next.slice(0, SPLIT_PARTS.max);
     // The last pasted line takes focus, or the last part if it was cut.
     focusPart(kept[Math.min(index + added.length, kept.length - 1)]?.key);
     onWrite();
@@ -86,7 +82,7 @@ function useSplitParts({
   function add(): void {
     const part = fresh("");
     focusPart(part.key);
-    setParts((current) => [...current, part].slice(0, maxParts));
+    setParts((current) => [...current, part].slice(0, SPLIT_PARTS.max));
   }
   function remove(key: number): void {
     const index = parts.findIndex((part) => part.key === key);
@@ -97,7 +93,7 @@ function useSplitParts({
   function check(): readonly string[] | undefined {
     const texts: string[] = [];
     const checked = parts.map(({ key, text }): Part => {
-      const result = validate(text);
+      const result = validateTaskText(text);
       if ("problem" in result) {
         return { key, text, problem: result.problem };
       }

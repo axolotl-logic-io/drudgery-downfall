@@ -81,7 +81,6 @@ const mergeClasses = extendTailwindMerge({
       text: [
         "export-word",
         "finder-name",
-        "finder-name-compact",
         "folio-initial",
         "grimoire-title",
         "header-title",
@@ -120,7 +119,6 @@ const mergeClasses = extendTailwindMerge({
             "control-row",
             "editable-cards",
             "fight-stats",
-            "finder-row",
             "folio-tiles",
             "paragraph-dock",
             "quick-add-action",

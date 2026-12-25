@@ -17,16 +17,12 @@ const FIGHT: FightInProgress = {
   id: FIGHT_ID.parse("6a12f405-0462-4ef5-b12a-fdec8273ed22"),
   monster: GNOME,
   hitPointsLeft: GNOME.hitPoints,
-  wordsToday: 0,
-  checkOffsToday: 0,
-  healingToday: 0,
 };
 
 const VIEW: FightView = {
   fight: FIGHT,
   result: undefined,
   work: { recurring: 1, oneOff: 0, words: 0 },
-  atStake: [],
   blockers: [],
 };
 

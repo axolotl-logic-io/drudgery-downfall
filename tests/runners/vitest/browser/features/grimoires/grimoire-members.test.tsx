@@ -43,8 +43,8 @@ const INVITEE = {
 };
 const PEOPLE: GrimoirePeople = {
   owner: OWNER,
-  members: [{ ...MEMBER, joinedAt: new Date("2026-11-01T10:00:00Z") }],
-  invited: [{ ...INVITEE, invitedAt: new Date("2026-11-02T10:00:00Z") }],
+  members: [MEMBER],
+  invited: [INVITEE],
 };
 
 const GRIMOIRE_ID = sampleGrimoireId();

@@ -27,11 +27,9 @@ import {
 } from "@/rules/features/health/battle.ts";
 import {
   activeTasks,
-  atStakeTonight,
   wordsByDay,
 } from "@/rules/features/health/midnight-damage.ts";
 import { replayTimeline } from "@/rules/features/health/replay-timeline.ts";
-import { localDate } from "@/util/shared/local-date.ts";
 
 // The user's work that can hit a monster in the Badlands.
 function badlandsFightWorkOf(facts: ActivityFacts): DamageKinds {
@@ -84,12 +82,9 @@ function replayActivity(
   facts: ActivityFacts,
   counts: EventCounts,
 ): ActivityReplay {
-  const { now, timeZone } = facts;
-  const today = localDate(now, timeZone);
+  const { timeZone } = facts;
   const entries: ActivityEntry[] = [];
   const player: Player = {
-    timeZone,
-    today,
     entries,
     engaged: new Set(),
     health: MAX_HEALTH,
@@ -100,7 +95,7 @@ function replayActivity(
 
   const inProgress = battles
     .filter((battle) => player.engaged.has(battle))
-    .map((battle) => fightInProgress(battle, words.get(today) ?? 0));
+    .map((battle) => fightInProgress(battle));
   const slayings = entries.flatMap((entry) => {
     if (entry.kind === "slaying") {
       return [entry];
@@ -118,7 +113,6 @@ function replayActivity(
       bestiary: bestiaryOf(slayings, experience.circle),
       fight: inProgress.at(-1),
       fightResult: player.latest?.result,
-      atStake: inProgress.flatMap((fight) => atStakeTonight(fight, facts)),
       badlandsFightWork: badlandsFightWorkOf(facts),
       feedback: {
         experience: experience.experience,

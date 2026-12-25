@@ -1,5 +1,4 @@
 import { eq, sql } from "drizzle-orm";
-import { GLOBAL_START_MS } from "@/constants/features/timer/timer.ts";
 import type { CurrentTimer } from "@/domain/features/timer/current-timer.ts";
 import type { TimerDurations } from "@/domain/features/timer/schedule.ts";
 import type { UserId } from "@/domain/shared/ids.ts";
@@ -73,7 +72,6 @@ async function wasTimerSaved(
 async function startCurrentTimer(
   account: UserId,
   durations: TimerDurations,
-  isGlobal: boolean,
   clock: () => number = systemNowMs,
 ): Promise<CurrentTimer | undefined> {
   async function start(attempts: number): Promise<CurrentTimer | undefined> {
@@ -83,10 +81,9 @@ async function startCurrentTimer(
     }
     const { timer: previous, savedRevision } = read;
     const now = clock();
-    const startMs = isGlobal ? GLOBAL_START_MS : now;
     const history = changeFollowedTimer(
       previous.history,
-      { ...durations, startMs },
+      { ...durations, startMs: now },
       now,
     );
     if (history === previous.history) {

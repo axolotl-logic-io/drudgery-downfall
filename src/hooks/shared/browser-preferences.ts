@@ -3,10 +3,9 @@ type ChangePolicy = "silent" | "stored" | "failed-write" | "latest";
 
 interface BrowserPreferences<Value> {
   readonly subscribe: (listener: () => void) => () => void;
-  readonly snapshot: (key: string, area?: StorageScope) => string | null;
-  readonly missing: string | null;
+  readonly snapshot: (key: string) => string | null;
   readonly decode: (stored: string | null) => Value;
-  readonly write: (key: string, value: string, area?: StorageScope) => void;
+  readonly write: (key: string, value: string) => void;
 }
 
 function parsePreferenceJson(stored: string | null): unknown {
@@ -23,7 +22,6 @@ function createBrowserPreferences<Value>(
   decode: (stored: string | null) => Value,
   changes: ChangePolicy,
   scope: StorageScope = "localStorage",
-  missing: string | null = null,
 ): BrowserPreferences<Value> {
   const listeners = new Set<() => void>();
   const fallback = new Map<string, string>();
@@ -40,21 +38,21 @@ function createBrowserPreferences<Value>(
     };
   }
 
-  function snapshot(key: string, area: StorageScope = scope): string | null {
+  function snapshot(key: string): string | null {
     try {
-      return globalThis[area].getItem(key) ?? missing;
+      return globalThis[scope].getItem(key);
     } catch {
-      return fallback.get(key) ?? missing;
+      return fallback.get(key) ?? null;
     }
   }
 
-  function write(key: string, value: string, area: StorageScope = scope): void {
+  function write(key: string, value: string): void {
     if (changes === "latest") {
       fallback.set(key, value);
     }
     let storage: Storage | undefined;
     try {
-      storage = globalThis[area];
+      storage = globalThis[scope];
       storage.setItem(key, value);
     } catch {
       if (changes === "failed-write") {
@@ -71,8 +69,8 @@ function createBrowserPreferences<Value>(
     }
   }
 
-  return { subscribe, snapshot, missing, decode, write };
+  return { subscribe, snapshot, decode, write };
 }
 
-export type { BrowserPreferences, StorageScope };
+export type { BrowserPreferences };
 export { createBrowserPreferences, parsePreferenceJson };

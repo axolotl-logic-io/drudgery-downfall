@@ -17,7 +17,6 @@ const BREAK_LEFT_MINUTES = 3;
 const WORK_DONE = 0.4;
 const BREAK_DONE = 0.4;
 const SPRINT_WORDS = 320;
-const NEXT_MINUTES = 5;
 
 function fixedClock(): number {
   return FIXED_NOW_MS;
@@ -55,21 +54,18 @@ const meta = preview.meta({
 export const WorkPhase = meta.story({
   args: {
     schedule: WORK_SCHEDULE,
-    showNextDuration: true,
   },
 });
 
 export const BreakPhase = meta.story({
   args: {
     schedule: BREAK_SCHEDULE,
-    showNextDuration: true,
   },
 });
 
 export const OverOneHour = meta.story({
   args: {
     schedule: LONG_WORK_SCHEDULE,
-    showNextDuration: true,
   },
 });
 
@@ -80,6 +76,7 @@ export const InvalidSchedule = meta.story({
 export const FaceWork = meta.story({
   render: () => (
     <TimerFace
+      schedule={WORK_SCHEDULE}
       phase={{
         kind: "work",
         startMs: START_MS,
@@ -94,13 +91,13 @@ export const FaceWork = meta.story({
 export const FaceWorkWithWords = meta.story({
   render: () => (
     <TimerFace
+      schedule={WORK_SCHEDULE}
       phase={{
         kind: "work",
         startMs: START_MS,
         remainingMs: WORK_LEFT_MINUTES * MS_PER_MINUTE,
         elapsedFraction: WORK_DONE,
       }}
-      upcoming={NEXT_MINUTES}
       words={SPRINT_WORDS}
     />
   ),
@@ -109,6 +106,7 @@ export const FaceWorkWithWords = meta.story({
 export const FaceBreak = meta.story({
   render: () => (
     <TimerFace
+      schedule={BREAK_SCHEDULE}
       phase={{
         kind: "break",
         startMs: START_MS,

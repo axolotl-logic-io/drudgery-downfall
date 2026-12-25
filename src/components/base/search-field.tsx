@@ -15,7 +15,6 @@ import { SEARCH_COPY } from "@/copy/shared/search.ts";
 function SearchField({
   label,
   variant = "standard",
-  placeholder = label,
   shortcut,
   inputRef,
   value,
@@ -23,7 +22,6 @@ function SearchField({
 }: {
   readonly variant?: "standard" | "raised";
   readonly label: string;
-  readonly placeholder?: string;
   readonly shortcut?: string;
   readonly inputRef?: RefObject<HTMLInputElement | null>;
   readonly value: string;
@@ -58,7 +56,7 @@ function SearchField({
         className="min-h-target min-w-0 flex-1 bg-transparent text-foreground placeholder:text-muted focus-visible:shadow-none focus-visible:outline-none [&::-webkit-search-cancel-button]:appearance-none"
         onChange={type}
         onKeyDown={clearOnEscape}
-        placeholder={placeholder}
+        placeholder={label}
         ref={inputRef ?? ownRef}
         type="search"
         value={value}

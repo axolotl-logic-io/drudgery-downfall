@@ -80,11 +80,7 @@ function PanelTimer({
       className="grid min-w-0 gap-3 [:is([data-side-panel-heading])+&]:mt-3"
     >
       {schedule !== undefined && (
-        <TimerDisplay
-          schedule={schedule}
-          showNextDuration={true}
-          grimoireId={grimoireId}
-        />
+        <TimerDisplay schedule={schedule} grimoireId={grimoireId} />
       )}
       <TimerSettings clock={clock} onStart={start} schedule={schedule} />
       {timer !== undefined && (

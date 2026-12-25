@@ -20,9 +20,6 @@ const FIGHT: FightInProgress = {
   id: FIGHT_ID.parse("11111111-1111-4111-8111-111111111113"),
   monster: GLUTTON,
   hitPointsLeft: 5,
-  wordsToday: 0,
-  checkOffsToday: 2,
-  healingToday: 6,
 };
 
 function listFrame(Story: ComponentType): JSX.Element {

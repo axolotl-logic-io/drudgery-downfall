@@ -58,7 +58,6 @@ function FightPortrait({
           portraitStyle,
           ink,
         )}
-        data-testid="fight-portrait"
       >
         <MonsterArt monster={monster} />
       </div>

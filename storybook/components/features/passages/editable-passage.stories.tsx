@@ -22,8 +22,6 @@ const TALLIES_PASSAGE: Passage = {
   id: PASSAGE_ID.parse("00000000-0000-4000-8000-000000000313"),
   name: "Writing Counts",
   type: "tally",
-  position: 2,
-  version: 1,
 };
 
 const CONTENTS: readonly Task[] = [
@@ -64,7 +62,6 @@ const TALLY_TASKS: readonly Task[] = [
 ];
 
 const TALLIES: TallyGrimoire = {
-  grimoire: { id: THESIS_ID, name: "Thesis" },
   today: TODAY,
   tallies: [
     {

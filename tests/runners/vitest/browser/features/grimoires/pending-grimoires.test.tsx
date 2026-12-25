@@ -23,13 +23,11 @@ const GRIMOIRE_A: PendingGrimoire = {
   grimoireId: sampleGrimoireId(),
   name: "Build a kite",
   invitedBy: "Morgan",
-  invitedAt: new Date("2026-11-03T10:00:00Z"),
 };
 const GRIMOIRE_B: PendingGrimoire = {
   grimoireId: sampleGrimoireId(),
   name: "Learn the banjo",
   invitedBy: undefined,
-  invitedAt: new Date("2026-11-04T10:00:00Z"),
 };
 
 function invitations(

@@ -7,12 +7,15 @@ import { readFileSync, rmSync, writeFileSync } from "node:fs";
 import { createServer, type Server } from "node:net";
 import { join } from "node:path";
 import process from "node:process";
-import { afterEach, beforeEach, describe, expect, it as test } from "vitest";
 import {
-  type DatabaseServer,
-  serverProblem,
-  startServer,
-} from "#scripts/db/servers.ts";
+  afterEach,
+  beforeEach,
+  describe,
+  expect,
+  it as test,
+  vi,
+} from "vitest";
+import { type DatabaseServer, startServer } from "#scripts/db/servers.ts";
 import { ROOT } from "#scripts/repository-root.mts";
 import { subprocesses } from "#tests/runners/vitest/shared/subprocess-test-kit.mts";
 import { scratchDirectory } from "#tests/shared/scratch-directory.mts";
@@ -150,14 +153,13 @@ describe("servers", () => {
       listener = createServer();
       listener.listen(server.port, "127.0.0.1");
       await once(listener, "listening");
-      const problem = serverProblem(server);
-
-      expect(problem).toContain(`Port ${server.port}`);
-      expect(problem).toContain(`(PID ${process.pid})`);
-      expect(problem).toContain(`kill ${process.pid}`);
-      expect(() => {
+      function start(): void {
         startServer(server);
-      }).toThrow(`(PID ${process.pid})`);
+      }
+
+      expect(start).toThrow(`Port ${server.port}`);
+      expect(start).toThrow(`(PID ${process.pid})`);
+      expect(start).toThrow(`kill ${process.pid}`);
       await expect(containerStates(server.project)).resolves.toBe("");
     });
 
@@ -174,13 +176,12 @@ describe("servers", () => {
         "--detach",
         "--wait",
       );
-      const problem = serverProblem(server);
-
-      expect(problem).toContain(`Port ${server.port}`);
-      expect(problem).toContain(`docker stop ${project}-postgres-1`);
-      expect(() => {
+      function start(): void {
         startServer(server);
-      }).toThrow(`docker stop ${project}-postgres-1`);
+      }
+
+      expect(start).toThrow(`Port ${server.port}`);
+      expect(start).toThrow(`docker stop ${project}-postgres-1`);
     });
   });
 
@@ -213,12 +214,13 @@ describe("servers", () => {
         "0",
       );
 
-      expect(serverProblem(stale)).toContain("has stopped (Exited");
-
+      const log = vi.spyOn(console, "log").mockReturnValue();
       startServer(stale);
 
+      expect(log).toHaveBeenCalledExactlyOnceWith(
+        expect.stringContaining("had stopped (Exited"),
+      );
       await expect(containerStates(stale.project)).resolves.toBe("running");
-      expect(serverProblem(stale)).toBeUndefined();
     });
 
     test("that won't start fails with its state and last log lines", () => {
@@ -239,7 +241,6 @@ describe("servers", () => {
       const started = await containerIds(server.project);
       startServer(server);
 
-      expect(serverProblem(server)).toBeUndefined();
       await expect(containerIds(server.project)).resolves.toBe(started);
     });
   });

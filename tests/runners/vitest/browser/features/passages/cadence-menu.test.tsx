@@ -15,10 +15,8 @@ import type { Task } from "@/domain/features/passages/task.ts";
 const GRIMOIRE_ID = sampleGrimoireId();
 const PASSAGE: Passage = {
   id: samplePassageId(),
-  position: 0,
   name: "Morning",
   type: "task",
-  version: 3,
 };
 const STRETCH = "Stretch for ten minutes";
 

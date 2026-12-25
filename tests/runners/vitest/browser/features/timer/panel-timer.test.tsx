@@ -8,6 +8,7 @@ import { named } from "#tests/shared/stable/named.ts";
 import { startCurrentTimerAction } from "@/actions/features/timer/current-timer-actions.ts";
 import { NotificationProvider } from "@/components/features/site/notification.tsx";
 import { CurrentTimerProvider } from "@/components/features/timer/current-timer-provider.tsx";
+import { ObsUrlGenerator } from "@/components/features/timer/obs-url-generator.tsx";
 import { PanelTimer } from "@/components/features/timer/panel-timer.tsx";
 import { EMPTY_TIMER } from "@/constants/features/timer/timer.ts";
 import { TIMER_COPY } from "@/copy/features/timer/timer.ts";
@@ -61,8 +62,7 @@ describe("the Timer panel", () => {
       await expect.element(start).toHaveAttribute("aria-busy", "true");
       await expect.element(start).toBeDisabled();
 
-      const [schedule] = await saved.called;
-      saved.answer(schedule);
+      saved.answer();
 
       await expect.element(start).toBeEnabled();
     });
@@ -86,6 +86,27 @@ describe("the Timer panel", () => {
         .element(page.getByRole("alert"))
         .toHaveTextContent(TIMER_COPY.startFailed);
     });
+  });
+
+  test("previews the timer in OBS with the minutes of the next phase", async () => {
+    await render(
+      <NotificationProvider>
+        <ObsUrlGenerator
+          account={PANEL_ACCOUNT}
+          schedule={{ workMinutes: 50, breakMinutes: 10, startMs: T }}
+        />
+      </NotificationProvider>,
+    );
+
+    await page.getByRole(...named("button", TIMER_COPY.copyObsUrl)).click();
+
+    await expect
+      .element(
+        page
+          .getByRole(...named("figure", TIMER_COPY.obsPreview))
+          .getByText("Next · Break 10 min"),
+      )
+      .toBeVisible();
   });
 
   describe("copying the timer's link", () => {

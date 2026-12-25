@@ -12,13 +12,11 @@ const INVITATIONS: readonly PendingGrimoire[] = [
     grimoireId: GRIMOIRE_ID.parse("00000000-0000-4000-8000-000000000581"),
     name: "Autumn Colloquium",
     invitedBy: "Ada Lovelace",
-    invitedAt: new Date("2026-04-10T11:00:00Z"),
   },
   {
     grimoireId: GRIMOIRE_ID.parse("00000000-0000-4000-8000-000000000582"),
     name: "Archival Reading Group",
     invitedBy: undefined,
-    invitedAt: new Date("2026-04-11T17:15:00Z"),
   },
 ];
 

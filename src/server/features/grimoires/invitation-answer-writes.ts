@@ -14,6 +14,7 @@ import {
   signUpPart,
 } from "@/server/features/accounts/sign-in-writes.ts";
 import { hexSha256 } from "@/server/shared/crypto/hexadecimal.ts";
+import { lockAccountForWrite } from "@/server/shared/db/account-write-lock.ts";
 import type { Transaction } from "@/server/shared/db/client.ts";
 import { grimoireInvitationTo } from "@/server/shared/db/owner-scope.ts";
 import { expireReads } from "@/server/shared/db/read-cache.ts";
@@ -24,10 +25,7 @@ import {
 } from "@/server/shared/db/tables/grimoire-members.ts";
 import { grimoires } from "@/server/shared/db/tables/grimoires.ts";
 import { users } from "@/server/shared/db/tables/users.ts";
-import {
-  accountWrite,
-  writeTransaction,
-} from "@/server/shared/db/write-transaction.ts";
+import { writeTransaction } from "@/server/shared/db/write-transaction.ts";
 
 type InvitationAnswer = "accept" | "decline";
 type AnswerOutcome = "accepted" | "declined" | "missing";
@@ -58,10 +56,12 @@ async function answerInvitation(
     eq(grimoireInvitations.grimoireId, grimoireId),
     grimoireInvitationTo(user),
   );
-  const outcome = await accountWrite(
+  const outcome = await writeTransaction(
     "answerInvitation",
-    user,
     async (tx): Promise<AnswerOutcome> => {
+      if ((await lockAccountForWrite(tx, user)) === "missing") {
+        return "missing";
+      }
       const { rows } = await tx.execute(sql`
         with answered as (
           delete from ${grimoireInvitations} where ${invitation}

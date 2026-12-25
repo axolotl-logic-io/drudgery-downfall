@@ -5,13 +5,11 @@ import {
   useRef,
   useState,
 } from "react";
-import type { EditorOptions } from "@/components/features/passages/editor-options.ts";
+import type { ValidateText } from "@/components/features/passages/task-editor.ts";
 
 // A field that adds tasks one after another: Enter or its button adds the text,
 // then empties the field and keeps focus in it, so the next task can follow at
 // once. A refused text stays, with the reason.
-type AddOutcome = "added" | "refused";
-
 interface Entry {
   readonly text: string;
   readonly problem: string | undefined;
@@ -20,10 +18,13 @@ interface Entry {
   readonly submit: (event: SubmitEvent<HTMLFormElement>) => Promise<void>;
 }
 
-function useEntry(
-  validate: EditorOptions["validate"],
-  onAdd: (text: string) => Promise<AddOutcome>,
-): Entry {
+function useEntry({
+  validate,
+  onAdd,
+}: {
+  readonly validate: ValidateText;
+  readonly onAdd: (text: string) => Promise<boolean>;
+}): Entry {
   const [text, setText] = useState("");
   const [problem, setProblem] = useState<string | undefined>();
   const inputRef = useRef<HTMLInputElement>(null);
@@ -39,7 +40,7 @@ function useEntry(
       inputRef.current?.focus();
       return;
     }
-    if ((await onAdd(checked.text)) === "added") {
+    if (await onAdd(checked.text)) {
       // Keep what was typed while the task saved.
       setText((current) => {
         if (current === text) {
@@ -53,5 +54,4 @@ function useEntry(
   return { text, problem, inputRef, change, submit };
 }
 
-export type { AddOutcome };
 export { useEntry };

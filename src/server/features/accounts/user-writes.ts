@@ -13,11 +13,8 @@ import { and, eq, exists, like, type SQL, sql } from "drizzle-orm";
 import type { UserId } from "@/domain/shared/ids.ts";
 import { SIGN_IN_LINK_PREFIX } from "@/server/features/accounts/better-auth.ts";
 import { getDb } from "@/server/shared/db/client.ts";
-import {
-  accountGrimoireIds,
-  expireAccountReads,
-} from "@/server/shared/db/grimoire-read-cache.ts";
-import { expireOwnRead } from "@/server/shared/db/read-cache.ts";
+import { accountGrimoireIds } from "@/server/shared/db/grimoire-read-cache.ts";
+import { expireOwnRead, expireReads } from "@/server/shared/db/read-cache.ts";
 import { grimoireInvitations } from "@/server/shared/db/tables/grimoire-members.ts";
 import { sessions, verifications } from "@/server/shared/db/tables/sessions.ts";
 import { users } from "@/server/shared/db/tables/users.ts";
@@ -54,21 +51,18 @@ async function endEverySession(id: UserId): Promise<void> {
   );
 }
 
-// Saves name as the owner's name, or clears it when name is undefined. The
-// name must already be checked (checkUserName), because the column's check is
-// a little looser. An owner who no longer exists saves nothing.
-async function saveUserName(
-  owner: UserId,
-  name: string | undefined,
-): Promise<void> {
+// Saves name as the owner's name. The name must already be checked
+// (checkUserName), because the column's check is a little looser. An owner who
+// no longer exists saves nothing.
+async function saveUserName(owner: UserId, name: string): Promise<void> {
   const [saved] = await withAppErrors("saveUserName", () =>
     getDb()
       .update(users)
-      .set({ name: name ?? null })
+      .set({ name })
       .where(eq(users.id, owner))
       .returning({ grimoires: accountGrimoireIds(owner) }),
   );
-  expireAccountReads(owner, saved?.grimoires);
+  expireReads({ accounts: [owner], grimoires: saved?.grimoires ?? [] });
   expireOwnRead(owner, "user");
 }
 
@@ -88,7 +82,7 @@ async function saveTimeZone(
   if (saved === undefined) {
     return "missing";
   }
-  expireAccountReads(owner, saved.grimoires);
+  expireReads({ accounts: [owner], grimoires: saved.grimoires });
   expireOwnRead(owner, "user");
   return "saved";
 }

@@ -24,9 +24,7 @@ import type {
   WatchedTask,
 } from "@/domain/features/health/health.ts";
 import type { Cadence } from "@/domain/features/streaks/streaks.ts";
-import type { LocalDate } from "@/domain/shared/local-date.ts";
 import { damageMultipliers } from "@/rules/features/fights/monsters.ts";
-import { localDate } from "@/util/shared/local-date.ts";
 
 // Damage is counted in half-word units so repeated fractional hits add exactly.
 const DAMAGE_PER_POINT: number = WORDS_PER_EXPERIENCE * 2;
@@ -36,16 +34,12 @@ interface Battle {
   damage: number;
   // The health the monster's damage took, as a negative change.
   health: number;
-  checkOffsToday: number;
-  healingToday: number;
   // How the fight ended, and what to show for it if the player was in it then.
   ended?: ReplayedResult;
   result?: FightResult;
 }
 
 interface Player {
-  readonly timeZone: string;
-  readonly today: LocalDate;
   readonly entries: ActivityEntry[];
   // The battles the player is fighting in now, in the order they started.
   readonly engaged: Set<Battle>;
@@ -64,13 +58,7 @@ function newBattle(fight: Fight): Battle {
     fight,
     damage: 0,
     health: 0,
-    checkOffsToday: 0,
-    healingToday: 0,
   };
-}
-
-function isToday({ today, timeZone }: Player, at: Date): boolean {
-  return localDate(at, timeZone) === today;
 }
 
 function place(player: Player, entry: ActivityEntry): void {
@@ -88,11 +76,6 @@ function place(player: Player, entry: ActivityEntry): void {
     return;
   }
   player.entries.push({ ...entry, health: gained });
-  if (isToday(player, entry.at)) {
-    for (const battle of player.engaged) {
-      battle.healingToday += gained;
-    }
-  }
 }
 
 function heal(player: Player, at: Date): void {
@@ -157,7 +140,7 @@ function replayWork(
   for (const battle of battles) {
     const { monster } = battle.fight;
     const damage = damageTo(monster);
-    if (!(damage > 0)) {
+    if (damage <= 0) {
       continue;
     }
     battle.damage += damage;
@@ -218,11 +201,6 @@ function replayCheckOff(
   const reached = [...player.engaged].filter(({ fight }) =>
     canCheckOffHit(fight, event, counted, task),
   );
-  if (isToday(player, at)) {
-    for (const battle of reached) {
-      battle.checkOffsToday += 1;
-    }
-  }
   const health =
     event.cadence !== undefined && at >= event.recordedAt ? HEALING : 0;
   replayWork(
@@ -252,16 +230,13 @@ function replayWords(
   );
 }
 
-function fightInProgress(battle: Battle, wordsToday: number): FightInProgress {
+function fightInProgress(battle: Battle): FightInProgress {
   const { id, monster } = battle.fight;
   return {
     id,
     monster,
     hitPointsLeft:
       (monster.hitPoints * DAMAGE_PER_POINT - battle.damage) / DAMAGE_PER_POINT,
-    wordsToday,
-    checkOffsToday: battle.checkOffsToday,
-    healingToday: battle.healingToday,
   };
 }
 

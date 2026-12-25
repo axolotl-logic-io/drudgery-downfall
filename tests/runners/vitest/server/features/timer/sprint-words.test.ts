@@ -18,8 +18,9 @@ import {
 import type { TimerSchedule } from "@/domain/features/timer/schedule.ts";
 import { saveTimeZone } from "@/server/features/accounts/user-writes.ts";
 import { saveParagraph } from "@/server/features/essays/paragraph-writes.ts";
-import { startCurrentTimer } from "@/server/features/timer/current-timer-writes.ts";
 import { readSprintWords } from "@/server/features/timer/sprint-word-reads.ts";
+import { getDb } from "@/server/shared/db/client.ts";
+import { accountTimers } from "@/server/shared/db/tables/account-timers.ts";
 import { changeFollowedTimer } from "@/util/features/timer/sprints.ts";
 
 const MIDNIGHT = Date.parse("2026-11-15T08:00:00Z");
@@ -186,7 +187,13 @@ describe("sprint words", () => {
 
     await expect(readSprintWordsAction(everywhere)).resolves.toBeUndefined();
 
-    await startCurrentTimer(user.id, GLOBAL, true);
+    await getDb()
+      .insert(accountTimers)
+      .values({
+        userId: user.id,
+        revision: 1,
+        history: changeFollowedTimer([], GLOBAL, Date.now()),
+      });
     const essays = await Promise.all([
       testEssay(user.id, first.id, "Rivers"),
       testEssay(user.id, second.id, "Mountains"),

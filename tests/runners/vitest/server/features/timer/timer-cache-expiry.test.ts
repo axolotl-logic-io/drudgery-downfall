@@ -13,19 +13,19 @@ describe("an account's current timer", () => {
     const second = { workMinutes: 50, breakMinutes: 10 };
     const startMs = Date.parse("2026-12-12T09:00:00Z");
     const nextMs = Date.parse("2026-12-12T09:12:00Z");
-    await startCurrentTimer(user.id, first, false, () => startMs);
+    await startCurrentTimer(user.id, first, () => startMs);
 
     await expect(
       doesWriteExpireRead(
         () => readCurrentTimer(user.id),
-        () => startCurrentTimer(user.id, second, true, () => nextMs),
+        () => startCurrentTimer(user.id, second, () => nextMs),
       ),
     ).resolves.toBe(true);
     await expect(readCurrentTimer(user.id)).resolves.toStrictEqual({
       revision: 2,
       history: [
         { schedule: { ...first, startMs }, fromMs: startMs, untilMs: nextMs },
-        { schedule: { ...second, startMs: 0 }, fromMs: nextMs },
+        { schedule: { ...second, startMs: nextMs }, fromMs: nextMs },
       ],
     });
     await expect(readCurrentTimer(guest.id)).resolves.toStrictEqual({
@@ -41,7 +41,7 @@ describe("an account's current timer", () => {
     await expect(
       doesWriteExpireRead(
         () => readActivityNow(user.id),
-        () => startCurrentTimer(user.id, durations, false),
+        () => startCurrentTimer(user.id, durations),
       ),
     ).resolves.toBe(false);
     await expect(

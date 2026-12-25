@@ -23,7 +23,7 @@ function signedIn(Story: ComponentType): JSX.Element {
   );
 }
 
-// The page a timer link opens. The link's query chooses whether the page shows
+// The page of a timer link that names no timer. The link's query chooses whether the page shows
 // the timer only.
 const meta = preview.meta({
   component: TimerLinkPage,
@@ -33,10 +33,6 @@ const meta = preview.meta({
 
 export const Setup = meta.story({});
 
-export const Running = meta.story({
-  args: { running: true },
-});
-
 export const TimerOnly = meta.story({
-  args: { running: true, query: { mode: "focus" } },
+  args: { query: { mode: "focus" } },
 });

@@ -20,16 +20,12 @@ const TASKS_PASSAGE: Passage = {
   id: PASSAGE_ID.parse("00000000-0000-4000-8000-000000000761"),
   name: "Tasks",
   type: "task",
-  position: 0,
-  version: 3,
 };
 
 const READING_PASSAGE: Passage = {
   id: PASSAGE_ID.parse("00000000-0000-4000-8000-000000000762"),
   name: "Reading",
   type: "task",
-  position: 1,
-  version: 1,
 };
 
 const TASK_PASSAGE_TASKS: readonly Task[] = [

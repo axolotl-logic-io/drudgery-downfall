@@ -196,7 +196,7 @@ function toSection(
     return {
       section: {
         kind: "overview",
-        folio: toFolio(grimoire, overview.folio),
+        folio: toFolio(grimoire.id, overview.folio),
         moveGrimoires: choices,
       },
       open,
@@ -229,7 +229,6 @@ function toSection(
       moveGrimoires: choices,
       ...(tallies !== null && {
         tallies: {
-          grimoire: { id: grimoire.id, name: grimoire.name },
           today,
           tallies,
         },

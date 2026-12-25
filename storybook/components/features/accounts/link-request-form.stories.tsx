@@ -1,7 +1,6 @@
 import { fn } from "storybook/test";
 import preview from "#.storybook/preview.tsx";
 import { LinkRequestForm } from "@/components/features/accounts/link-request-form.tsx";
-import { LOGIN_COPY } from "@/copy/features/accounts/login.ts";
 import type { LinkRequestState } from "@/domain/features/accounts/link-request-state.ts";
 
 function sendLink(
@@ -28,11 +27,6 @@ const meta = preview.meta({
   component: LinkRequestForm,
   args: {
     action: fn(sendLink),
-    words: {
-      emailLabel: LOGIN_COPY.emailLabel,
-      send: LOGIN_COPY.send,
-      sending: LOGIN_COPY.sending,
-    },
   },
 });
 

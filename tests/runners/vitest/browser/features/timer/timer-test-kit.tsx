@@ -15,7 +15,10 @@ import { PanelTimer } from "@/components/features/timer/panel-timer.tsx";
 import { TimerDisplay } from "@/components/features/timer/timer-display.tsx";
 import { MS_PER_MINUTE } from "@/constants/shared/time.ts";
 import { TIMER_COPY } from "@/copy/features/timer/timer.ts";
-import type { TimerSchedule } from "@/domain/features/timer/schedule.ts";
+import type {
+  TimerDurations,
+  TimerSchedule,
+} from "@/domain/features/timer/schedule.ts";
 import type { UserId } from "@/domain/shared/ids.ts";
 import { TimerContext } from "@/hooks/features/timer/use-account-timer.ts";
 
@@ -47,13 +50,12 @@ const PANEL_ACCOUNT: UserId = sampleUserId(
 // The Timer panel's controls for a signed-in account with no timer running.
 async function renderPanelTimer(): Promise<
   Pick<TestClock, "returnToTabAt"> & {
-    readonly startTimer: (schedule: TimerSchedule) => Promise<TimerSchedule>;
+    readonly startTimer: (durations: TimerDurations) => Promise<void>;
   }
 > {
   const { read, returnToTabAt } = createTimerClock(T);
   const startTimer = vi.fn(
-    (schedule: TimerSchedule): Promise<TimerSchedule> =>
-      Promise.resolve(schedule),
+    (_durations: TimerDurations): Promise<void> => Promise.resolve(),
   );
   await render(
     <TimerContext

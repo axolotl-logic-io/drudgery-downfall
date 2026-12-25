@@ -10,6 +10,7 @@ import { TimerHourglass } from "@/components/features/timer/timer-hourglass.tsx"
 import { MS_PER_HOUR } from "@/constants/shared/time.ts";
 import { TIMER_COPY } from "@/copy/features/timer/timer.ts";
 import type {
+  TimerDurations,
   TimerPhase,
   TimerSchedule,
 } from "@/domain/features/timer/schedule.ts";
@@ -32,22 +33,25 @@ const FACE_CLASSES =
 // One period of the timer: the hourglass, with the phase and countdown beside
 // or below it.
 function TimerFace({
+  schedule,
   phase,
-  upcoming,
   words,
   reserveSprintSpace = false,
 }: {
+  readonly schedule: TimerDurations;
   readonly words: number | undefined;
-  readonly upcoming?: number | undefined;
   readonly phase: Extract<TimerPhase, { kind: "work" | "break" }>;
   readonly reserveSprintSpace?: boolean;
 }): JSX.Element {
-  let next = TIMER_COPY.next("break");
+  let next = TIMER_COPY.nextWithMinutes(
+    TIMER_COPY.next("break"),
+    schedule.breakMinutes,
+  );
   if (phase.kind === "break") {
-    next = TIMER_COPY.next("work");
-  }
-  if (upcoming !== undefined) {
-    next = TIMER_COPY.nextWithMinutes(next, upcoming);
+    next = TIMER_COPY.nextWithMinutes(
+      TIMER_COPY.next("work"),
+      schedule.workMinutes,
+    );
   }
   let sprint: string | undefined;
   if (words !== undefined) {
@@ -154,13 +158,11 @@ function SprintPassage({
 function TimerDisplay({
   schedule,
   clock = systemNowMs,
-  showNextDuration = false,
   grimoireId,
   shared = false,
 }: {
   readonly schedule: TimerSchedule;
   readonly shared?: boolean;
-  readonly showNextDuration?: boolean;
   readonly grimoireId?: GrimoireId | undefined;
   // The current time in milliseconds since the epoch.
   readonly clock?: () => number;
@@ -193,13 +195,6 @@ function TimerDisplay({
   if (phase?.kind === "not-started") {
     return <InvalidTimer />;
   }
-  let upcoming: number | undefined;
-  if (showNextDuration === true && phase !== undefined) {
-    upcoming = breakMinutes;
-    if (phase.kind === "break") {
-      upcoming = workMinutes;
-    }
-  }
   return (
     <section
       aria-label={TIMER_COPY.displayLabel}
@@ -211,9 +206,9 @@ function TimerDisplay({
       )}
       {phase !== undefined && (
         <TimerFace
+          schedule={schedule}
           phase={phase}
           reserveSprintSpace={accountTimer !== undefined}
-          upcoming={upcoming}
           words={currentSprintWords(words, schedule, now)}
         />
       )}

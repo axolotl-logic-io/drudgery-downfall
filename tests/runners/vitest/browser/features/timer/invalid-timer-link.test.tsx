@@ -9,7 +9,6 @@ import { inSiteFrame } from "#tests/runners/vitest/browser/shared/site-frame-tes
 import { signOut } from "#tests/runners/vitest/shared/current-user-test-kit.ts";
 import { named } from "#tests/shared/stable/named.ts";
 import InvalidTimerPage from "@/app/timer/[...invalid]/page.tsx";
-import GlobalTimerPage from "@/app/timer/[work]/[break]/[start]/page.tsx";
 import StreamTimerPage from "@/app/timer/user/[account]/page.tsx";
 import { HeaderLinksAt } from "@/components/features/site/header-links.tsx";
 import { TIMER_COPY } from "@/copy/features/timer/timer.ts";
@@ -45,11 +44,11 @@ const LINKS: readonly TimerLink[] = [
       }),
   },
   {
-    link: "with a wrong length",
-    path: ["timer", "0", "5", "never"],
+    link: "to the former global timer",
+    path: ["timer", "25", "15", "0"],
     open: (query: Query) =>
-      GlobalTimerPage({
-        params: Promise.resolve({ work: "0", break: "5", start: "never" }),
+      InvalidTimerPage({
+        params: Promise.resolve({ invalid: ["25", "15", "0"] }),
         searchParams: Promise.resolve({ ...query }),
       }),
   },

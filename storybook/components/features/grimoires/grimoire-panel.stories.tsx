@@ -36,8 +36,6 @@ const NOTES: readonly EssayNote[] = [
 ];
 
 const ESSAY_VIEW: EssayToolsView = {
-  id: ADDRESS.essayId,
-  title: "Chapter Two Draft",
   count: DRAFT_WORDS,
   wordGoal: WORD_GOAL,
   paragraphCount: DRAFT_PARAGRAPHS,

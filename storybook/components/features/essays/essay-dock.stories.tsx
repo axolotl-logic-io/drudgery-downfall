@@ -9,7 +9,7 @@ const meta = preview.meta({
 
 export const ParagraphDock = meta.story({
   render: () => (
-    <EssayDock label="Paragraph actions" paragraph={true}>
+    <EssayDock label="Paragraph actions" placement="fixed">
       <Button size="sm" docked={true} variant="secondary" icon="sidebar">
         Context
       </Button>

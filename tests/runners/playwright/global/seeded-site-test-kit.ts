@@ -248,7 +248,7 @@ async function seedSite(account: User, size: SiteSize): Promise<SeededSite> {
   });
   await saveUserName(account.id, size.named("Dipper", USER_NAME_MAX));
   await seedFight(account, GNOME.id, new Date());
-  await startCurrentTimer(account.id, TIMER, false);
+  await startCurrentTimer(account.id, TIMER);
   return {
     account,
     ...first,

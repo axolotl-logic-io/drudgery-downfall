@@ -43,9 +43,9 @@ interface GrimoirePerson {
 interface GrimoirePeople {
   readonly owner: GrimoirePerson;
   // Accepted members, in the order they joined.
-  readonly members: readonly (GrimoirePerson & { readonly joinedAt: Date })[];
+  readonly members: readonly GrimoirePerson[];
   // Pending invitations, oldest first.
-  readonly invited: readonly (GrimoirePerson & { readonly invitedAt: Date })[];
+  readonly invited: readonly GrimoirePerson[];
 }
 
 // A grimoire the user is invited to and hasn't accepted, as Pending lists it:

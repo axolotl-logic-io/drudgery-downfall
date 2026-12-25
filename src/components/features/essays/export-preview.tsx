@@ -99,7 +99,6 @@ function ExportPreview({
         "min-w-0 wrap-anywhere",
         previewAppearance(format),
       )}
-      data-format={format}
     >
       {format === "rich" && (
         <div data-rich-export-preview="">

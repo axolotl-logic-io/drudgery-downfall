@@ -9,18 +9,14 @@ import {
   readResendApiKey,
 } from "@/server/shared/env.ts";
 
-// Sends the message, once per idempotency key. fetchFn is the fetch that
-// reaches Resend, which unit tests replace. Throws an EmailError, with
-// its problem, when Resend doesn't take the email.
-async function sendEmail(
-  message: EmailMessage,
-  fetchFn: typeof fetch = fetch,
-): Promise<void> {
+// Sends the message, once per idempotency key. Throws an EmailError,
+// with its problem, when Resend doesn't take the email.
+async function sendEmail(message: EmailMessage): Promise<void> {
   if (readEmailTransport() === "outbox") {
     await writeToOutbox(message, readEmailOutboxDir());
     return;
   }
-  await sendWithResend(message, readResendApiKey(), fetchFn);
+  await sendWithResend(message, readResendApiKey(), fetch);
 }
 
 export { sendEmail };

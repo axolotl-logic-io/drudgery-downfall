@@ -13,9 +13,7 @@ function OwnTimer(): JSX.Element {
   return (
     <TimerLayout running={schedule !== undefined}>
       {schedule === undefined && <Notice>{TIMER_COPY.idle}</Notice>}
-      {schedule !== undefined && (
-        <TimerDisplay schedule={schedule} showNextDuration={true} />
-      )}
+      {schedule !== undefined && <TimerDisplay schedule={schedule} />}
     </TimerLayout>
   );
 }

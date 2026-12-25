@@ -18,16 +18,12 @@ const LIFE_TASKS: Passage = {
   id: PASSAGE_ID.parse("00000000-0000-4000-8000-000000000711"),
   name: "Tasks",
   type: "task",
-  position: 0,
-  version: 2,
 };
 
 const THESIS_TASKS: Passage = {
   id: PASSAGE_ID.parse("00000000-0000-4000-8000-000000000712"),
   name: "Tasks",
   type: "task",
-  position: 0,
-  version: 5,
 };
 
 const MATCH_TASK_ID = TASK_ID.parse("00000000-0000-4000-8000-000000000721");

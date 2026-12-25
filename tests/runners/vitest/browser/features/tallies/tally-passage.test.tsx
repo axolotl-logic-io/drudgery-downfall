@@ -3,6 +3,7 @@ import { describe, expect, test, vi } from "vitest";
 import { page, userEvent } from "vitest/browser";
 import { render } from "vitest-browser-react";
 import { holdAction } from "#tests/runners/vitest/browser/shared/hold-action-test-kit.ts";
+import { sampleGrimoireId } from "#tests/runners/vitest/shared/id-test-kit.ts";
 import { named } from "#tests/shared/stable/named.ts";
 import { changeTaskAction } from "@/actions/features/passages/task-actions.ts";
 import { incrementTallyAction } from "@/actions/features/tallies/tally-actions.ts";
@@ -21,12 +22,11 @@ import {
   WORDS_ID,
 } from "./tally-grimoire-samples.ts";
 
+const GRIMOIRE_ID = sampleGrimoireId();
 const PASSAGE: Passage = {
   id: TALLY_PASSAGE_ID,
-  position: 1,
   name: "Counts",
   type: "tally",
-  version: 2,
 };
 // One digit more than an amount can hold before its point.
 const TOO_MANY_DIGITS = 13;
@@ -57,7 +57,7 @@ async function renderOnGrimoires(): Promise<void> {
     <EditablePassage
       view="grimoires"
       label="Counts in Writing"
-      grimoireId={TALLY_GRIMOIRE.grimoire.id}
+      grimoireId={GRIMOIRE_ID}
       passage={PASSAGE}
       contents={CONTENTS}
       moveGrimoires={[]}
@@ -70,7 +70,7 @@ function shownPassage(contents: readonly Task[]): JSX.Element {
   return (
     <EditablePassage
       view="page"
-      grimoireId={TALLY_GRIMOIRE.grimoire.id}
+      grimoireId={GRIMOIRE_ID}
       passage={PASSAGE}
       contents={contents}
       moveGrimoires={[]}
@@ -141,7 +141,7 @@ describe("a tally passage", () => {
       .click();
 
     await expect(increment.called).resolves.toStrictEqual([
-      { grimoireId: TALLY_GRIMOIRE.grimoire.id, id: WORDS_ID, amount: "-2.75" },
+      { grimoireId: GRIMOIRE_ID, id: WORDS_ID, amount: "-2.75" },
     ]);
     expect(incrementTallyAction).toHaveBeenCalledTimes(1);
     await expect.element(field).not.toBeInTheDocument();
@@ -164,7 +164,7 @@ describe("a tally passage", () => {
 
     await expect.element(status).toHaveTextContent(TALLIES_COPY.saved);
     expect(incrementTallyAction).toHaveBeenCalledExactlyOnceWith({
-      grimoireId: TALLY_GRIMOIRE.grimoire.id,
+      grimoireId: GRIMOIRE_ID,
       id: WORDS_ID,
       amount: "1",
     });

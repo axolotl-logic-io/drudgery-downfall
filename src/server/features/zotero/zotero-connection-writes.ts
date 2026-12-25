@@ -16,7 +16,6 @@ import { isEqualInConstantTime } from "@/server/shared/crypto/hmac.ts";
 import { lockAccountForWrite } from "@/server/shared/db/account-write-lock.ts";
 import type { Transaction } from "@/server/shared/db/client.ts";
 import { databaseInstant } from "@/server/shared/db/database-clock.ts";
-import { saveTogether } from "@/server/shared/db/one-statement.ts";
 import {
   zoteroAuthorizationOwnedBy,
   zoteroConnectionOwnedBy,
@@ -59,21 +58,24 @@ function saveZoteroAuthorization(
     // The account's own row makes two replacements wait for each other even
     // before a Zotero row exists.
     await lockAccountForWrite(tx, owner, "no key update");
-    const replaced = tx
-      .delete(zoteroAuthorizations)
-      .where(
-        or(
-          zoteroAuthorizationOwnedBy(owner),
-          lte(
-            zoteroAuthorizations.createdAt,
-            sql`${databaseInstant()} - ${AUTHORIZATION_LIFETIME}`,
+    const replaced = tx.$with("replaced", {}).as(
+      tx
+        .delete(zoteroAuthorizations)
+        .where(
+          or(
+            zoteroAuthorizationOwnedBy(owner),
+            lte(
+              zoteroAuthorizations.createdAt,
+              sql`${databaseInstant()} - ${AUTHORIZATION_LIFETIME}`,
+            ),
           ),
-        ),
-      );
-    const added = tx
+        )
+        .getSQL(),
+    );
+    await tx
+      .with(replaced)
       .insert(zoteroAuthorizations)
       .values({ ...request, secret, userId: owner });
-    await saveTogether(tx, [replaced, added]);
   });
 }
 
@@ -82,7 +84,6 @@ function saveZoteroAuthorization(
 function takeZoteroAuthorization(
   owner: UserId,
   token: string,
-  now?: Date,
 ): Promise<ZoteroAuthorization | undefined> {
   return writeTransaction(
     "takeZoteroAuthorization",
@@ -98,7 +99,7 @@ function takeZoteroAuthorization(
         .returning({
           secret: zoteroAuthorizations.secret,
           returnTo: zoteroAuthorizations.returnTo,
-          fresh: sql<boolean>`${zoteroAuthorizations.createdAt} > ${databaseInstant(now)} - ${AUTHORIZATION_LIFETIME}`,
+          fresh: sql<boolean>`${zoteroAuthorizations.createdAt} > ${databaseInstant()} - ${AUTHORIZATION_LIFETIME}`,
         });
       if (row === undefined || !row.fresh) {
         return undefined;

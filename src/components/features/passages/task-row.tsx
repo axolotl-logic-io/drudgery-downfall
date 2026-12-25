@@ -187,7 +187,6 @@ function TaskRow({
         isCard &&
           "border border-line-soft bg-surface px-3 pb-3 hover:bg-surface focus-within:bg-surface",
       )}
-      data-layout={layout}
       data-completed={hasCheckbox && checkedOff}
     >
       {hasCheckbox && (

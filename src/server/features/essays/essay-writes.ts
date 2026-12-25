@@ -159,11 +159,10 @@ async function changeOutline(
   user: UserId,
   address: EssayAddress,
   change: OutlineChange,
-  at = systemNow(),
 ): Promise<OutlineResult> {
   const result = await writeOutline(
     "changeOutline",
-    { user, address, at },
+    { user, address, at: systemNow() },
     (write, { rows }) => changeWithin(write, rows, change),
   );
   if (result.kind !== "saved") {

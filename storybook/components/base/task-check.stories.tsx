@@ -37,10 +37,6 @@ export const Compact = meta.story({
   args: { compact: true },
 });
 
-export const Disabled = meta.story({
-  args: { disabled: true },
-});
-
 export const Toggles = meta.story({
   render: () => <StoryState initial={false} view={taskCheck} />,
 });

@@ -18,7 +18,6 @@ import {
   NoteEntry,
   NoteList,
 } from "@/components/features/notes/note-list.tsx";
-import { NOTE_MAX } from "@/constants/features/notes/notes.ts";
 import { ESSAY_COPY } from "@/copy/features/essays/essay.ts";
 import type { EssayAddress } from "@/domain/features/essays/essay-address.ts";
 import type {
@@ -131,16 +130,7 @@ function EssayNotes({
     );
   }
   function form(initial: string): JSX.Element {
-    return (
-      <NoteEditor
-        initial={initial}
-        label={COPY.field}
-        onSave={save}
-        onClose={stop}
-        copy={COPY}
-        maxLength={NOTE_MAX}
-      />
-    );
+    return <NoteEditor initial={initial} onSave={save} onClose={stop} />;
   }
   function row(note: EssayNote): JSX.Element {
     if (editor !== undefined && editor !== "new" && editor.id === note.id) {

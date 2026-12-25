@@ -1,14 +1,7 @@
 import { z } from "zod";
-import {
-  GLOBAL_START_MS,
-  LONGEST_MINUTES,
-} from "@/constants/features/timer/timer.ts";
+import { LONGEST_MINUTES } from "@/constants/features/timer/timer.ts";
 
-const INSTANT_MS = z
-  .number()
-  .int()
-  .min(GLOBAL_START_MS)
-  .max(Number.MAX_SAFE_INTEGER);
+const INSTANT_MS = z.number().int().min(0).max(Number.MAX_SAFE_INTEGER);
 
 // A period's length: a whole number of minutes from 1 up to LONGEST_MINUTES.
 const MINUTES = z.coerce.number().int().min(1).max(LONGEST_MINUTES);

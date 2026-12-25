@@ -38,10 +38,7 @@ function withoutPassageId<T extends { readonly passageId: PassageId }>({
 }
 
 // The folio that folioColumn read for a grimoire.
-function toFolio(
-  { id: grimoireId, name }: { readonly id: GrimoireId; readonly name: string },
-  row: FolioRow,
-): Folio {
+function toFolio(grimoireId: GrimoireId, row: FolioRow): Folio {
   const tasksByPassage = byPassage(row.tasks);
   const references = byPassage(row.references);
   const nodes = byPassage(row.nodes);
@@ -82,7 +79,6 @@ function toFolio(
     ({ type }) => type === "tally",
   )
     ? {
-        grimoire: { id: grimoireId, name },
         today: row.today,
         tallies: row.tallies,
       }

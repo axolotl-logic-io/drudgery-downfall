@@ -20,24 +20,18 @@ const TASKS: Passage = {
   id: PASSAGE_ID.parse("00000000-0000-4000-8000-000000000811"),
   name: "Tasks",
   type: "task",
-  position: 0,
-  version: 4,
 };
 
 const TALLIES: Passage = {
   id: PASSAGE_ID.parse("00000000-0000-4000-8000-000000000812"),
   name: "Exercise",
   type: "tally",
-  position: 1,
-  version: 2,
 };
 
 const INBOX: Passage = {
   id: PASSAGE_ID.parse("00000000-0000-4000-8000-000000000813"),
   name: "Inbox",
   type: "task",
-  position: 0,
-  version: 1,
 };
 
 const OPEN_TASK: Task = {

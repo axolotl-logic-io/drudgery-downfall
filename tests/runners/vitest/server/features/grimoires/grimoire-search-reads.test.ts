@@ -179,9 +179,6 @@ describe("search across a user's grimoires", () => {
       expect(results.passages).toMatchObject([
         { passage: { id: exact.id }, matches: [match.id] },
       ]);
-      await expect(searchGrimoires(owner.id, " ")).resolves.toStrictEqual(
-        NOTHING_FOUND,
-      );
     },
   );
 

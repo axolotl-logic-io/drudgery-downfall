@@ -30,7 +30,6 @@ function Ornament({
         ORNAMENT_MASK,
         ORNAMENT_MASKS[kind],
       )}
-      data-ornament={kind}
     />
   );
 }

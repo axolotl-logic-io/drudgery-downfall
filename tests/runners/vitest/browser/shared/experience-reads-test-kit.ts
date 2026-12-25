@@ -11,12 +11,15 @@ import type { Experience } from "@/domain/features/experience/experience.ts";
 import { experienceOf } from "@/rules/features/experience/experience.ts";
 import type * as reads from "@/server/features/experience/experience-reads.ts";
 
-const MABEL_EXPERIENCE: Experience = experienceOf({
-  adding: 17,
-  "checking-off": 7,
-  writing: 2,
-  slaying: 0,
-});
+const MABEL_EXPERIENCE: Experience = experienceOf(
+  {
+    adding: 17,
+    "checking-off": 7,
+    writing: 2,
+    slaying: 0,
+  },
+  0,
+);
 
 const readFeedbackTotals = vi.fn<typeof reads.readFeedbackTotals>(() =>
   Promise.resolve({

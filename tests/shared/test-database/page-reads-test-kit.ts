@@ -239,7 +239,7 @@ async function readEssayTools(
   if (section === undefined) {
     return undefined;
   }
-  return essayTools(section.passage, section.essay);
+  return essayTools(section.essay);
 }
 
 async function readEssayNotes(

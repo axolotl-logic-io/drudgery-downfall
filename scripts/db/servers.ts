@@ -227,25 +227,6 @@ function noDocker(server: DatabaseServer): string {
   return `The ${server.label} needs Docker, which isn't running. Start Docker, then run ${UP_COMMAND}. ${NO_STAND_IN}`;
 }
 
-// Why the server isn't serving on its port, with what to do; undefined
-// when its own container is up. Changes nothing.
-function serverProblem(server: DatabaseServer): string | undefined {
-  const state = serverState(server);
-  if (state.kind === "held") {
-    return state.problem;
-  }
-  if (state.kind === "no-docker") {
-    return noDocker(server);
-  }
-  if (state.kind === "stopped") {
-    return `The ${server.label}'s container ${state.container.name} has stopped (${state.container.status}). Run ${UP_COMMAND} to recreate it.`;
-  }
-  if (state.kind === "absent") {
-    return `The ${server.label} isn't running. Run ${UP_COMMAND} to start it.`;
-  }
-  return undefined;
-}
-
 function compose(
   server: DatabaseServer,
   args: readonly string[],
@@ -321,4 +302,4 @@ function pinnedVersionProblem(
 }
 
 export type { DatabaseServer };
-export { databaseServers, pinnedVersionProblem, serverProblem, startServer };
+export { databaseServers, pinnedVersionProblem, startServer };

@@ -22,10 +22,8 @@ import {
 
 const PASSAGE: Passage = {
   id: PASSAGE_ID.parse("a0c7c952-9f82-4640-9584-45e01b0c2513"),
-  position: 0,
   name: "Bench",
   type: "task",
-  version: 0,
 };
 
 // Signs in on a laptop, with FOX_GRIMOIRE holding only PASSAGE, pinned.

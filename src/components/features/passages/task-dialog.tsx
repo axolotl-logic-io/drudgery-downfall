@@ -1,14 +1,13 @@
 "use client";
 
 import { type JSX, type RefObject, useCallback } from "react";
-import type { EditorOptions } from "@/components/features/passages/editor-options.ts";
 import { TaskComposer } from "@/components/features/passages/task-composer.tsx";
 import type {
   Refuse,
   TaskDraft,
 } from "@/components/features/passages/task-draft.ts";
 import {
-  TASK_EDITOR,
+  type ValidateText,
   validateNewText,
 } from "@/components/features/passages/task-editor.ts";
 import { GRIMOIRE_OVERVIEW_COPY } from "@/copy/features/grimoires/grimoire-overview.ts";
@@ -54,7 +53,8 @@ function TaskDialog({
   let busyLabel: string = ADD_COPY.adding;
   let initialCadence: Cadence | undefined;
   if (choice.kind === "edit") {
-    ({ label: title, save: submitLabel } = TASK_EDITOR);
+    title = PASSAGES_COPY.editTask;
+    submitLabel = PASSAGES_COPY.saveEdit;
     initial = choice.task.text;
     busyLabel = TASK_EDIT_COPY.saving;
     if (type === "task" && choice.task.recurring) {
@@ -62,7 +62,7 @@ function TaskDialog({
     }
   }
 
-  function validate(text: string): ReturnType<EditorOptions["validate"]> {
+  function validate(text: string): ReturnType<ValidateText> {
     return validateNewText(contents, text, initial);
   }
   const save = useCallback(
@@ -86,7 +86,7 @@ function TaskDialog({
           ...(cadence !== undefined && { cadence }),
         };
       }
-      return onSave({ id, type }, change, { formProblem: refuse });
+      return onSave(id, change, { formProblem: refuse });
     },
     [choice, id, initialCadence, onSave, type],
   );

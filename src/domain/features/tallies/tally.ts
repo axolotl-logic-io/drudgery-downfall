@@ -5,7 +5,6 @@
 // It imports only types from the server, because the browser checks and shows
 // amounts too.
 import { z } from "zod";
-import type { GrimoireId } from "@/domain/shared/ids.ts";
 import type { LocalDate } from "@/domain/shared/local-date.ts";
 import type {
   TALLY_DAY_FIELDS,
@@ -39,7 +38,6 @@ type Tally = Row<typeof TALLY_FIELDS> & {
 // A grimoire's tallies, with the grimoire's today, which a tally's increments
 // add to.
 interface TallyGrimoire {
-  readonly grimoire: { readonly id: GrimoireId; readonly name: string };
   readonly today: LocalDate;
   readonly tallies: readonly Tally[];
 }

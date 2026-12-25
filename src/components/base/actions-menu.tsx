@@ -145,7 +145,6 @@ function MenuAction({
   tone,
   onSelect,
   disabled = false,
-  label,
   value,
 }: {
   readonly children: ReactNode;
@@ -153,7 +152,6 @@ function MenuAction({
   readonly tone?: "danger";
   readonly onSelect: () => void;
   readonly disabled?: boolean;
-  readonly label?: string;
   // A value makes this a radio choice in a menu that has a selection.
   readonly value?: string | undefined;
 }): JSX.Element {
@@ -167,7 +165,6 @@ function MenuAction({
         closeOnClick={true}
         onClick={onSelect}
         disabled={disabled}
-        aria-label={label}
       >
         <span className="inline-flex w-4 shrink-0" aria-hidden={true}>
           <Menu.RadioItemIndicator>
@@ -180,12 +177,7 @@ function MenuAction({
     );
   }
   return (
-    <Menu.Item
-      className={menuRow(tone)}
-      onClick={onSelect}
-      disabled={disabled}
-      aria-label={label}
-    >
+    <Menu.Item className={menuRow(tone)} onClick={onSelect} disabled={disabled}>
       {drawing}
       {children}
     </Menu.Item>
@@ -243,11 +235,4 @@ function MenuSeparator(): JSX.Element {
   return <Menu.Separator className="my-1 border-t border-line-row" />;
 }
 
-export {
-  ActionsMenu,
-  MenuAction,
-  MenuCheck,
-  MenuHeading,
-  MenuLink,
-  MenuSeparator,
-};
+export { ActionsMenu, MenuAction, MenuCheck, MenuLink, MenuSeparator };

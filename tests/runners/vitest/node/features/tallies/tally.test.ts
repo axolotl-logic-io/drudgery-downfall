@@ -1,5 +1,4 @@
 import { describe, expect, test } from "vitest";
-import { sampleGrimoireId } from "#tests/runners/vitest/shared/id-test-kit.ts";
 import {
   formatTally,
   parseAmount,
@@ -19,10 +18,6 @@ const WORDS = TASK_ID.parse("9c1d2e3f-4a5b-4c6d-9e7f-8a9b0c1d2e3f");
 const BOOKS = TASK_ID.parse("3e4f5a6b-7c8d-4e9f-8a0b-1c2d3e4f5a6b");
 
 const GRIMOIRE: TallyGrimoire = {
-  grimoire: {
-    id: sampleGrimoireId("7a2b3c4d-5e6f-4a7b-8c9d-0e1f2a3b4c5d"),
-    name: "Writing",
-  },
   today: "2026-11-24",
   tallies: [
     {

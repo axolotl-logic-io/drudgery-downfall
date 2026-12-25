@@ -64,8 +64,6 @@ interface KeptRead {
   // How long the read stays right, when it depends on the date, such as
   // which tasks are checked off today.
   readonly secondsLeft?: number | undefined;
-  // The other accounts it depends on.
-  readonly accounts?: readonly UserId[];
   // The user's own reads that it includes, so their writes expire it.
   readonly ownReads?: readonly OwnRead[];
 }
@@ -77,7 +75,7 @@ interface KeptRead {
 function keepRead(
   user: UserId,
   grimoires: readonly GrimoireId[],
-  { secondsLeft, accounts = [], ownReads = [] }: KeptRead = {},
+  { secondsLeft, ownReads = [] }: KeptRead = {},
 ): void {
   if (!isNextServer()) {
     return;
@@ -86,7 +84,6 @@ function keepRead(
   const tags = new Set([
     accountTag(user),
     ...own,
-    ...accounts.map(accountTag),
     ...grimoires.map(grimoireTag),
   ]);
   if (tags.size > MAX_TAGS) {

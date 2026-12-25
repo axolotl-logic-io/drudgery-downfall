@@ -41,12 +41,12 @@ function ResultEffects({
       className="flex flex-wrap gap-x-3 text-sm area-fight-progress"
     >
       {experience > 0 && (
-        <HealthChange as="li" kind="experience">
+        <HealthChange kind="experience">
           {FIGHTS_COPY.experienceGained(experience)}
         </HealthChange>
       )}
       {health < 0 && (
-        <HealthChange as="li" kind="damage">
+        <HealthChange kind="damage">
           {FIGHTS_COPY.healthLost(-health)}
         </HealthChange>
       )}

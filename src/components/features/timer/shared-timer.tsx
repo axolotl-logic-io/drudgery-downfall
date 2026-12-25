@@ -51,11 +51,7 @@ function SharedTimer({
       <TimerLayout running={schedule !== null} focus={focus}>
         {schedule === null && <Notice>{TIMER_COPY.sharedWaiting}</Notice>}
         {schedule !== null && (
-          <TimerDisplay
-            schedule={schedule}
-            shared={!isOwnTimer}
-            showNextDuration={true}
-          />
+          <TimerDisplay schedule={schedule} shared={!isOwnTimer} />
         )}
       </TimerLayout>
       {focus === true && <TimerSidePanel />}

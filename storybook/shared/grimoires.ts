@@ -18,16 +18,12 @@ const TASKS_PASSAGE: Passage = {
   id: PASSAGE_ID.parse("00000000-0000-4000-8000-000000000511"),
   name: "Tasks",
   type: "task",
-  position: 0,
-  version: 3,
 };
 
 const ESSAY_PASSAGE: Passage = {
   id: PASSAGE_ID.parse("00000000-0000-4000-8000-000000000512"),
   name: "Chapter Two Draft",
   type: "essay",
-  position: 1,
-  version: 2,
 };
 
 const ESSAY_SECTION_ID = NODE_ID.parse("00000000-0000-4000-8000-000000000521");

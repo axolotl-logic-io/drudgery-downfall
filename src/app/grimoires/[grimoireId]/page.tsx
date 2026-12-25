@@ -174,7 +174,7 @@ function panelEssay(
   const { passage, essay } = section;
   return {
     address: { grimoireId, essayId: passage.id },
-    view: essayTools(passage, essay),
+    view: essayTools(essay),
     notes: essay.notes,
   };
 }
@@ -306,7 +306,7 @@ export default async function GrimoirePage({
         />
       }
     >
-      <Stack data-grimoire-workspace="" gap={4} className="flex-1">
+      <Stack gap={4} className="flex-1">
         <PassageArrival />
         {await sectionContent(user, page, destination, zoteroOutcome)}
       </Stack>

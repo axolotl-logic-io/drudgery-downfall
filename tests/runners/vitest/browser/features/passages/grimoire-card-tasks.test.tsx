@@ -20,10 +20,8 @@ const GRIMOIRE_ID = sampleGrimoireId();
 const GRIMOIRE_NAME = "Travel";
 const TASKS: Passage = {
   id: samplePassageId(),
-  position: 0,
   name: "Tasks",
   type: "task",
-  version: 3,
 };
 
 function task(text: string, more: Partial<Task> = {}): Task {
@@ -126,7 +124,7 @@ describe("the tasks on a card of the Grimoires page", () => {
       change: { kind: "check", id: STRETCH.id, checkedOff: true },
     });
 
-    check.answer(savedWithHistory(GRIMOIRE_ID, TASKS.id, TASKS.version + 1));
+    check.answer(savedWithHistory(GRIMOIRE_ID, TASKS.id, 1));
   });
 
   test("moves focus to the next task's checkbox when a one-off task leaves", async () => {
@@ -142,6 +140,6 @@ describe("the tasks on a card of the Grimoires page", () => {
       .not.toBeInTheDocument();
     await expect.element(checkboxOf(DENTIST)).toHaveFocus();
 
-    check.answer(savedWithHistory(GRIMOIRE_ID, TASKS.id, TASKS.version + 1));
+    check.answer(savedWithHistory(GRIMOIRE_ID, TASKS.id, 1));
   });
 });

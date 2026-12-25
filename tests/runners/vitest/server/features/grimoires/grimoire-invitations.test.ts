@@ -135,7 +135,7 @@ describe("inviting someone to a grimoire", () => {
     const people = await listGrimoirePeople(owner.id, first.id);
 
     expect(people?.invited).toStrictEqual([
-      { id: named.id, displayName: named.email, invitedAt: matching.any(Date) },
+      { id: named.id, displayName: named.email },
     ]);
     expect(JSON.stringify(people)).not.toContain("Pat Pending");
 
@@ -148,7 +148,6 @@ describe("inviting someone to a grimoire", () => {
       {
         id: named.id,
         displayName: "Pat Pending",
-        joinedAt: matching.any(Date),
       },
     ]);
   });

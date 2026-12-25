@@ -14,7 +14,6 @@ import { SectionLabel } from "@/components/base/section-label.tsx";
 import { Stack } from "@/components/base/stack.tsx";
 import { OriginalText } from "@/components/features/passages/original-text.tsx";
 import { SplitPart } from "@/components/features/passages/split-part.tsx";
-import { TASK_EDITOR } from "@/components/features/passages/task-editor.ts";
 import { SPLIT_PARTS } from "@/constants/features/passages/passages.ts";
 import { PASSAGES_COPY } from "@/copy/features/passages/passages.ts";
 import { useOneSave } from "@/hooks/features/passages/use-one-save.ts";
@@ -43,8 +42,6 @@ function SplitDialog({
     setFailed(false);
   }
   const { formRef, parts, change, paste, add, remove, check } = useSplitParts({
-    maxParts: SPLIT_PARTS.max,
-    validate: TASK_EDITOR.validate,
     onWrite: clearFailed,
   });
   async function submit(event: SubmitEvent<HTMLFormElement>): Promise<void> {

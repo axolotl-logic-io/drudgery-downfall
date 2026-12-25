@@ -42,18 +42,13 @@ function Alert({
 function Notice({
   children,
   leading,
-  variant = "boxed",
 }: {
   readonly children?: ReactNode;
   readonly leading?: ReactNode;
-  readonly variant?: "boxed" | "plain";
 }): JSX.Element {
   let content = children;
   let look =
     "rounded-box border-s-3 border-primary bg-surface px-4 py-1.5 text-foreground";
-  if (variant === "plain") {
-    look = "text-muted";
-  }
   if (leading !== undefined) {
     look += " flex items-center gap-3";
     content = (

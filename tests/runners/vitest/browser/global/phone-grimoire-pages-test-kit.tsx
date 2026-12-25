@@ -54,14 +54,12 @@ const GRIMOIRE_PEOPLE: GrimoirePeople = {
     {
       id: sampleUserId(),
       displayName: "Raewyn".repeat(LONG_NAME_REPEATS),
-      joinedAt: new Date("2026-11-01T09:00:00Z"),
     },
   ],
   invited: [
     {
       id: sampleUserId(),
       displayName: "ash@example.test",
-      invitedAt: new Date("2026-11-02T09:00:00Z"),
     },
   ],
 };
@@ -138,8 +136,6 @@ const ESSAY: Passage = {
   id: samplePassageId(),
   type: "essay",
   name: LONG_GRIMOIRE_NAME,
-  position: 0,
-  version: 0,
 };
 
 const SECTION = {

@@ -62,14 +62,12 @@ const MEMBER_FIELDS = {
   id: people.id,
   name: people.name,
   email: people.email,
-  joinedAt: grimoireMembers.joinedAt,
 } as const;
 
 // An invitee is shown by address only, even when their account has a name.
 const INVITED_FIELDS = {
   id: people.id,
   displayName: people.email,
-  invitedAt: grimoireInvitations.createdAt,
 } as const;
 
 interface PeopleRow {
@@ -122,7 +120,7 @@ function toGrimoirePeople({
 }: PeopleRow): GrimoirePeople {
   return {
     owner: person(owner),
-    members: members.map((row) => ({ ...person(row), joinedAt: row.joinedAt })),
+    members: members.map(person),
     invited,
   };
 }

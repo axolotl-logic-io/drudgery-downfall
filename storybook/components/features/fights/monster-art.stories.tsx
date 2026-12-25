@@ -24,18 +24,3 @@ export const Art = meta.story({
     </ul>
   ),
 });
-
-export const Tile = meta.story({
-  render: () => (
-    <ul className="flex flex-wrap gap-4">
-      {MONSTERS.map((monster) => (
-        <li
-          className="relative size-24 rounded-box border border-line"
-          key={monster.id}
-        >
-          <MonsterArt variant="tile" monster={monster} />
-        </li>
-      ))}
-    </ul>
-  ),
-});

@@ -7,10 +7,8 @@ import { DEFAULT_TIME_ZONE } from "@/constants/features/accounts/accounts.ts";
 import type { UserId } from "@/domain/shared/ids.ts";
 import { checkUserName } from "@/server/features/accounts/user-name.ts";
 import type { Transaction } from "@/server/shared/db/client.ts";
-import {
-  accountGrimoireIds,
-  expireAccountReads,
-} from "@/server/shared/db/grimoire-read-cache.ts";
+import { accountGrimoireIds } from "@/server/shared/db/grimoire-read-cache.ts";
+import { expireReads } from "@/server/shared/db/read-cache.ts";
 import { users } from "@/server/shared/db/tables/users.ts";
 import { writeTransaction } from "@/server/shared/db/write-transaction.ts";
 
@@ -76,7 +74,7 @@ async function completeSignIn(
     return "missing";
   }
   if (isSignUp) {
-    expireAccountReads(user, saved.grimoires);
+    expireReads({ accounts: [user], grimoires: saved.grimoires });
   }
   return "saved";
 }

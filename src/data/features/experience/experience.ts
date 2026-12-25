@@ -16,7 +16,7 @@ const EVENT_KIND_WEIGHTS: Readonly<Record<RecordedEventKind, number>> = {
 const CIRCLE_STEP = 5;
 
 // The circles that start a new title, from the first.
-const CIRCLE_TITLES: readonly CircleTitleStart[] = [
+const CIRCLE_TITLES: readonly [CircleTitleStart, ...CircleTitleStart[]] = [
   { circle: 1, title: "Initiate" },
   { circle: 10, title: "Apprentice" },
   { circle: 20, title: "Practitioner" },
