@@ -2,7 +2,10 @@
 import { describe, expect, test } from "vitest";
 import { spyOnErrorLog } from "#tests/runners/vitest/server/shared/error-log-test-kit.ts";
 import { emailedInvitationToken } from "#tests/runners/vitest/server/shared/grimoire-members-test-kit.ts";
-import { tagsExpiredBy } from "#tests/runners/vitest/server/shared/read-cache-test-kit.ts";
+import {
+  tagsExpiredBy,
+  tagsKeptBy,
+} from "#tests/runners/vitest/server/shared/read-cache-test-kit.ts";
 import {
   continueForm,
   emailedLoginToken,
@@ -17,6 +20,8 @@ import { testAddress } from "#tests/shared/test-database/user-test-kit.ts";
 import { continueSignInAction } from "@/actions/features/accounts/continue-sign-in-action.ts";
 import { authenticateEmailedLink } from "@/server/features/accounts/authenticate-emailed-link.ts";
 import { checkUserName } from "@/server/features/accounts/user-name.ts";
+import { getGrimoire } from "@/server/features/grimoires/grimoire-reads.ts";
+import { readCurrentTimer } from "@/server/features/timer/current-timer-reads.ts";
 import { userMessage } from "@/util/shared/app-error.ts";
 
 const SAVE_SESSION = /^insert into "sessions"/u;
@@ -39,23 +44,27 @@ test("continuing from an invitation's link saves the new user's name and time zo
 });
 
 describe("continuing from a sign-in link", () => {
-  test("expires the grimoires that show the user only at sign-up", async () => {
-    const { owner, first } = await ownerWithTwoGrimoires();
+  test("expires the account and the grimoires that show the user only at sign-up", async () => {
+    const { owner, first, second } = await ownerWithTwoGrimoires();
     const address = testAddress();
     await invite(owner, first.id, address);
     const invited = await accountOf(address);
+    const account = await tagsKeptBy(() => readCurrentTimer(invited.id));
+    const shown = await tagsKeptBy(() => getGrimoire(owner.id, first.id));
+    const other = await tagsKeptBy(() => getGrimoire(owner.id, second.id));
     const signUp = await tagsExpiredBy(async () =>
       authenticateEmailedLink(
-        await emailedLoginToken(invited),
+        await emailedLoginToken(address),
         DETAILS,
         new Date(),
       ),
     );
 
-    expect(signUp.has(`account:${invited.id}`)).toBe(true);
-    expect(signUp.has(`grimoire:${first.id}`)).toBe(true);
+    expect(signUp.isDisjointFrom(account)).toBe(false);
+    expect(signUp.isDisjointFrom(shown)).toBe(false);
+    expect(signUp.isDisjointFrom(other)).toBe(true);
 
-    const token = await emailedLoginToken(invited);
+    const token = await emailedLoginToken(address);
 
     await expect(
       tagsExpiredBy(() => authenticateEmailedLink(token, DETAILS, new Date())),
@@ -66,7 +75,7 @@ describe("continuing from a sign-in link", () => {
     const { owner, first } = await ownerWithTwoGrimoires();
     const address = testAddress();
     await invite(owner, first.id, address);
-    const token = await emailedLoginToken(await accountOf(address));
+    const token = await emailedLoginToken(address);
     const log = spyOnErrorLog();
     const failing = failStatements(SAVE_SESSION);
     try {

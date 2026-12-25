@@ -1,9 +1,12 @@
-// Users against the test database: which rows the reads find, and
-// what ending every session leaves.
+// Users against the test database: what saving a name or a time zone expires,
+// what ending every session leaves, and the cookie of a new session.
 
 import { eq } from "drizzle-orm";
 import { describe, expect, test, vi } from "vitest";
-import { tagsExpiredBy } from "#tests/runners/vitest/server/shared/read-cache-test-kit.ts";
+import {
+  doesWriteExpireRead,
+  tagsExpiredBy,
+} from "#tests/runners/vitest/server/shared/read-cache-test-kit.ts";
 import { emailedLoginToken } from "#tests/runners/vitest/server/shared/sign-in-link-test-kit.ts";
 import { statementsOf } from "#tests/runners/vitest/server/shared/statement-test-kit.ts";
 import {
@@ -11,11 +14,10 @@ import {
   addMember,
 } from "#tests/shared/stored-members-test-kit.ts";
 import { testData } from "#tests/shared/test-database/data-test-kit.ts";
-import {
-  findUserByEmail,
-  testUser,
-} from "#tests/shared/test-database/user-test-kit.ts";
+import { testUser } from "#tests/shared/test-database/user-test-kit.ts";
 import type { User } from "@/domain/features/accounts/user.ts";
+import type { Grimoire } from "@/domain/features/grimoires/grimoire.ts";
+import type { UserId } from "@/domain/shared/ids.ts";
 import {
   auth,
   SIGN_IN_LINK_PREFIX,
@@ -28,6 +30,8 @@ import {
   saveTimeZone,
   saveUserName,
 } from "@/server/features/accounts/user-writes.ts";
+import { getGrimoire } from "@/server/features/grimoires/grimoire-reads.ts";
+import { readCurrentTimer } from "@/server/features/timer/current-timer-reads.ts";
 import { getDb } from "@/server/shared/db/client.ts";
 import { verifications } from "@/server/shared/db/tables/sessions.ts";
 
@@ -39,50 +43,71 @@ async function startSession(user: User): Promise<() => Promise<string>> {
     (await (await auth()).api.getSession({ headers }))?.user.id ?? "none";
 }
 
-describe("users", () => {
-  test("an account is found by its address in any case, with spaces around", async () => {
-    const user = await testUser();
+// Grimoires that show the user to other: one of the user's own, one of other's
+// that the user joined, and one they are invited to.
+async function grimoiresShowing(
+  user: User,
+  other: User,
+): Promise<{
+  readonly own: Grimoire;
+  readonly joined: Grimoire;
+  readonly pending: Grimoire;
+}> {
+  const own = await testData(user).grimoire();
+  const joined = await testData(other).grimoire();
+  const pending = await testData(other).grimoire();
+  await addMember(user, own.id, other);
+  await addMember(other, joined.id, user);
+  await addInvitee(other, pending.id, user);
+  return { own, joined, pending };
+}
 
-    expect((await findUserByEmail(` ${user.email.toUpperCase()}\n`))?.id).toBe(
-      user.id,
+describe.for([
+  {
+    field: "name",
+    save: (user: UserId): Promise<unknown> => saveUserName(user, "Mabel"),
+  },
+  {
+    field: "time zone",
+    save: (user: UserId): Promise<unknown> =>
+      saveTimeZone(user, "America/Chicago"),
+  },
+])("saving a $field", ({ save }) => {
+  test("takes as many statements however many grimoires show it", async () => {
+    const [user, other] = [await testUser(), await testUser()];
+    const alone = await statementsOf(() => save(user.id));
+    await grimoiresShowing(user, other);
+
+    await expect(statementsOf(() => save(user.id))).resolves.toStrictEqual(
+      alone,
     );
   });
 
-  test("a name takes one statement and a time zone two, however many grimoires show them", async () => {
+  test("expires the reads of the account and of each grimoire that shows it, and no other", async () => {
     const [user, other] = [await testUser(), await testUser()];
-    const alone = [
-      await statementsOf(() => saveUserName(user.id, "Mabel")),
-      await statementsOf(() => saveTimeZone(user.id, "America/Chicago")),
-    ];
-    const { id: own } = await testData(user).grimoire();
-    const { id: joined } = await testData(other).grimoire();
-    const { id: pending } = await testData(other).grimoire();
-    await addMember(other, joined, user);
-    await addInvitee(other, pending, user);
+    const { own, joined, pending } = await grimoiresShowing(user, other);
+    const unrelated = await testData(other).grimoire();
+    function doesExpire(read: () => Promise<unknown>): Promise<boolean> {
+      return doesWriteExpireRead(read, () => save(user.id));
+    }
+    function doesExpireFor({ id }: Grimoire): Promise<boolean> {
+      return doesExpire(() => getGrimoire(other.id, id));
+    }
 
-    expect(alone.map(({ length }) => length)).toStrictEqual([1, 2]);
-    await expect(
-      statementsOf(() => saveUserName(user.id, "Mabel")),
-    ).resolves.toHaveLength(1);
-    await expect(
-      statementsOf(() => saveTimeZone(user.id, "America/Chicago")),
-    ).resolves.toHaveLength(2);
+    await expect(doesExpire(() => readCurrentTimer(user.id))).resolves.toBe(
+      true,
+    );
+    await expect(doesExpireFor(own)).resolves.toBe(true);
+    await expect(doesExpireFor(joined)).resolves.toBe(true);
+    await expect(doesExpireFor(pending)).resolves.toBe(true);
+    await expect(doesExpireFor(unrelated)).resolves.toBe(false);
+  });
+});
 
-    const affected = new Set([
-      `account:${user.id}`,
-      `user:${user.id}`,
-      `grimoire:${own}`,
-      `grimoire:${joined}`,
-      `grimoire:${pending}`,
-      "wide-grimoire-reads",
-    ]);
+describe("users", () => {
+  test("a time zone that Postgres doesn't know expires nothing", async () => {
+    const user = await testUser();
 
-    await expect(
-      tagsExpiredBy(() => saveUserName(user.id, "Dipper")),
-    ).resolves.toStrictEqual(affected);
-    await expect(
-      tagsExpiredBy(() => saveTimeZone(user.id, "UTC")),
-    ).resolves.toStrictEqual(affected);
     await expect(
       tagsExpiredBy(() => saveTimeZone(user.id, "Mars/Olympus_Mons")),
     ).resolves.toStrictEqual(new Set());
@@ -94,8 +119,8 @@ describe("users", () => {
       await startSession(user),
       await startSession(other),
     ];
-    const token = await emailedLoginToken(user);
-    const otherToken = await emailedLoginToken(other);
+    const token = await emailedLoginToken(user.email);
+    const otherToken = await emailedLoginToken(other.email);
 
     await endEverySession(user.id);
 

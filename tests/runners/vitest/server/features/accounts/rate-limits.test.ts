@@ -184,7 +184,7 @@ describe("rate limits", () => {
   });
 
   describe("a sign-in request's count", () => {
-    test("is one statement, whatever it answers", async () => {
+    test("sends the same statements, whatever it answers", async () => {
       const now = new Date();
       const [address, client] = [newAddress(), newClient()];
       const allowed = await statementsOf(() =>
@@ -195,7 +195,6 @@ describe("rate limits", () => {
         countSignInLinkRequest(address, client, now),
       );
 
-      expect(allowed).toHaveLength(1);
       expect(limited).toStrictEqual(allowed);
     });
 

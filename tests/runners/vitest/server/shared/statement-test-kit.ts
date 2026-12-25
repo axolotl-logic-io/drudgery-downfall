@@ -25,8 +25,8 @@ async function statementsOf(work: () => Promise<unknown>): Promise<string[]> {
   }
 }
 
-// Makes every statement that matches pattern fail, as when the database goes
-// away, until restored.
+// Makes every statement that matches pattern fail, as when the database can't be
+// reached, until restored.
 function failStatements(pattern: RegExp): { readonly mockRestore: () => void } {
   const send = pg.Client.prototype.query;
   return vi
@@ -36,7 +36,9 @@ function failStatements(pattern: RegExp): { readonly mockRestore: () => void } {
       ...args: readonly unknown[]
     ) {
       if (pattern.test(textOf(args[0]))) {
-        const error = new Error("The database is away");
+        const error = Object.assign(new Error("Connection refused"), {
+          code: "ECONNREFUSED",
+        });
         const done = args.at(-1);
         // The pool's own queries hear of a failure through a callback.
         if (typeof done === "function") {

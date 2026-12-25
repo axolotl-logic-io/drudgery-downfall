@@ -1,6 +1,5 @@
 import { eq } from "drizzle-orm";
-import { Client } from "pg";
-import { describe, expect, test, vi } from "vitest";
+import { describe, expect, test } from "vitest";
 import { expectRedirect } from "#tests/runners/vitest/server/shared/navigation-test-kit.ts";
 import { doesWriteExpireRead } from "#tests/runners/vitest/server/shared/read-cache-test-kit.ts";
 import {
@@ -9,6 +8,7 @@ import {
   sessionCookies,
   signIn,
 } from "#tests/runners/vitest/server/shared/session-test-kit.ts";
+import { statementsOf } from "#tests/runners/vitest/server/shared/statement-test-kit.ts";
 import { testUser } from "#tests/shared/test-database/user-test-kit.ts";
 import { SIGN_IN_PATH } from "@/constants/shared/routes.ts";
 import { auth } from "@/server/features/accounts/better-auth.ts";
@@ -35,9 +35,7 @@ describe("the signed-in user", () => {
     await endEverySession(user.id);
 
     await expect(currentUser()).resolves.toBeUndefined();
-    await expect(
-      expectRedirect(() => requireUser(), SIGN_IN_PATH),
-    ).resolves.toBeUndefined();
+    await expectRedirect(() => requireUser(), SIGN_IN_PATH);
   });
 
   test("has the name, account state and time zone of their row", async () => {
@@ -87,10 +85,11 @@ describe("the signed-in user", () => {
   test("is read with their session in one query", async () => {
     const user = await testUser();
     await signIn(user);
-    const query = vi.spyOn(Client.prototype, "query");
-    await expect(currentUser()).resolves.toHaveProperty("id", user.id);
+    const statements = await statementsOf(() =>
+      expect(currentUser()).resolves.toHaveProperty("id", user.id),
+    );
 
-    expect(query).toHaveBeenCalledTimes(1);
+    expect(statements).toHaveLength(1);
   });
 
   test("is no one without a session, or once it expires, which ends it", async () => {

@@ -4,9 +4,18 @@ import {
   GRIMOIRE_SHARING_COPY,
 } from "@/copy/features/grimoires/grimoire-members.ts";
 import { GRIMOIRE_OVERVIEW_COPY } from "@/copy/features/grimoires/grimoire-overview.ts";
+import { GRIMOIRES_COPY } from "@/copy/features/grimoires/grimoires.ts";
 import { GRIMOIRES_PAGE_COPY } from "@/copy/features/grimoires/grimoires-page.ts";
 
 describe("grimoire copy", () => {
+  test.for([
+    ["missing", "A grimoire needs a name."],
+    ["multiLine", "Keep the grimoire name on one line."],
+    ["tooLong", "Use a shorter name, of at most 80 characters."],
+  ] as const)("nameProblem words %s", ([problem, text]) => {
+    expect(GRIMOIRES_COPY.nameProblem(problem)).toBe(text);
+  });
+
   test.for([
     [1, "1 grimoire"],
     [2, "2 grimoires"],

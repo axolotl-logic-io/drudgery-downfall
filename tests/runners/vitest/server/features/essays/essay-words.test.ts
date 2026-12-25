@@ -19,9 +19,9 @@ import { saveParagraph } from "@/server/features/essays/paragraph-writes.ts";
 import { replayFrom } from "@/server/features/health/activity-replay.ts";
 import { getDb } from "@/server/shared/db/client.ts";
 import { databaseInstant } from "@/server/shared/db/database-clock.ts";
-import { essayCitations } from "@/server/shared/db/tables/essays.ts";
 import { citationMarker } from "@/util/features/essays/citation-marker.ts";
 import { addDays, localDate, startOfDate } from "@/util/shared/local-date.ts";
+import { storedCitation } from "./citation-test-kit.ts";
 
 const FIRST_SAVE = 240;
 const AFTER_CUT = 200;
@@ -115,16 +115,7 @@ describe("essay words", () => {
         yesterday,
       ),
     );
-    const citation = crypto.randomUUID();
-    await getDb()
-      .insert(essayCitations)
-      .values({
-        id: citation,
-        nodeId: first.id,
-        workKey: "library:barry",
-        worksCited: [{ text: "Rising Tide", italic: true }],
-        defaultText: "Barry",
-      });
+    const citation = await storedCitation(first.id);
     const cut = savedParagraph(
       await saveParagraph(
         owner.id,
@@ -138,7 +129,7 @@ describe("essay words", () => {
       ),
     );
 
-    expect(cut.citations).toMatchObject([{ id: citation, text: "Barry" }]);
+    expect(cut.citations).toMatchObject([{ id: citation, text: "Lee" }]);
 
     function readTools(): ReturnType<typeof readEssayTools> {
       return readEssayTools(member.id, address);

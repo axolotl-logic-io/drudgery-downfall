@@ -14,31 +14,20 @@ import {
 } from "#tests/runners/vitest/server/shared/lock-test-kit.ts";
 import { saveParagraph } from "@/server/features/essays/paragraph-writes.ts";
 import { removeFromGrimoire } from "@/server/features/grimoires/membership-writes.ts";
-import { getDb } from "@/server/shared/db/client.ts";
 import { essayCitations } from "@/server/shared/db/tables/essays.ts";
 import {
   zoteroPassages,
   zoteroReferences,
 } from "@/server/shared/db/tables/zotero.ts";
 import { citationMarker } from "@/util/features/essays/citation-marker.ts";
-import { essayWithReferences } from "./citation-test-kit.ts";
+import { essayWithReferences, storedCitation } from "./citation-test-kit.ts";
 
 // A paragraph with one citation, and the citation's id.
 async function citedEssay(): Promise<
   Awaited<ReturnType<typeof sharedEssay>> & { readonly citation: string }
 > {
   const essay = await sharedEssay("Roads flooded.");
-  const citation = crypto.randomUUID();
-  await getDb()
-    .insert(essayCitations)
-    .values({
-      id: citation,
-      nodeId: essay.first.id,
-      worksCited: [{ text: "Floods", italic: true }],
-      defaultText: "Lee",
-      workKey: "library:lee",
-    });
-  return { ...essay, citation };
+  return { ...essay, citation: await storedCitation(essay.first.id) };
 }
 
 describe("a citation that changes while a save waits", () => {

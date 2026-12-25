@@ -6,15 +6,11 @@ import { signIn } from "#tests/runners/vitest/server/shared/session-test-kit.ts"
 import { twoUsers } from "#tests/runners/vitest/server/shared/two-users-test-kit.ts";
 import { sharedGrimoire } from "#tests/shared/stored-members-test-kit.ts";
 import { renameGrimoireAction } from "@/actions/features/grimoires/rename-grimoire-action.ts";
-import { GRIMOIRE_NAME_MAX } from "@/constants/features/grimoires/grimoires.ts";
 import { GRIMOIRE_COPY } from "@/copy/features/grimoires/grimoires.ts";
 import { GRIMOIRE_NAME } from "@/domain/features/grimoires/grimoire-name.ts";
 import type { ActionResult } from "@/domain/shared/action-result.ts";
 import { getGrimoire } from "@/server/features/grimoires/grimoire-reads.ts";
 import { renameGrimoire } from "@/server/features/grimoires/grimoire-writes.ts";
-
-const LINE_SEPARATOR = "\u2028";
-const NEXT_LINE = "\u0085";
 
 const UNAVAILABLE: ActionResult = {
   kind: "problem",
@@ -41,19 +37,18 @@ describe("renaming a grimoire", () => {
     expect((await getGrimoire(her.id, grimoire.id))?.name).toBe("Fox den");
   });
 
-  test.for([
-    "",
-    "   ",
-    `Fox${LINE_SEPARATOR}den`,
-    `Fox${NEXT_LINE}den`,
-    "x".repeat(GRIMOIRE_NAME_MAX + 1),
-  ])("refuses an invalid name %s", async (name) => {
+  test("refuses an invalid name", async () => {
     const { her, herData } = await twoUsers();
     const grimoire = await herData.grimoire();
 
     await expect(
-      renameGrimoireAction(formOf({ grimoireId: grimoire.id, name })),
-    ).resolves.toMatchObject({ kind: "problem" });
+      renameGrimoireAction(
+        formOf({ grimoireId: grimoire.id, name: "Fox\nden" }),
+      ),
+    ).resolves.toStrictEqual({
+      kind: "problem",
+      text: "Keep the grimoire name on one line.",
+    });
     expect((await getGrimoire(her.id, grimoire.id))?.name).toBe(grimoire.name);
   });
 

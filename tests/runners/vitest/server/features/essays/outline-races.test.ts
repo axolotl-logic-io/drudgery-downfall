@@ -13,12 +13,16 @@ import { requireTestCondition } from "#tests/shared/condition-test-kit.ts";
 import { readEssayOutline } from "#tests/shared/test-database/page-reads-test-kit.ts";
 import type { EssayAddress } from "@/domain/features/essays/essay-address.ts";
 import type { NodeId } from "@/domain/features/essays/outline.ts";
+import type { ParagraphView } from "@/domain/features/essays/paragraph.ts";
 import type { UserId } from "@/domain/shared/ids.ts";
 import { changeOutline } from "@/server/features/essays/essay-writes.ts";
 import { saveParagraph } from "@/server/features/essays/paragraph-writes.ts";
 import { getDb } from "@/server/shared/db/client.ts";
 import { outlineNodes } from "@/server/shared/db/tables/essays.ts";
-import { wordCount } from "@/util/features/essays/prose.ts";
+
+// The words of "Preface." alone, and with "Water rose a whole foot."
+const PREFACE_WORDS = 1;
+const ALL_WORDS = 6;
 
 type Write = () => Promise<unknown>;
 
@@ -96,16 +100,30 @@ describe("a save and a move of its paragraph", () => {
   );
 });
 
+// An essay of one paragraph, and after it the section Records with a paragraph
+// inside.
+async function essayWithSection(): Promise<
+  Awaited<ReturnType<typeof sharedEssay>> & {
+    readonly records: NodeId;
+    readonly inside: ParagraphView;
+  }
+> {
+  const essay = await sharedEssay("Preface.");
+  const { owner, address } = essay;
+  const records = await addSection(owner.id, address, "Records");
+  const inside = savedParagraph(
+    await saveParagraph(owner.id, address, {
+      text: "Water rose.",
+      place: { kind: "inside", id: records },
+    }),
+  );
+  return { ...essay, records, inside };
+}
+
 describe("a save and a removal of its section", () => {
   test("refuses the save after the removal, and Undo brings back the old text", async () => {
-    const { owner, member, address, first } = await sharedEssay("Preface.");
-    const records = await addSection(owner.id, address, "Records");
-    const inside = savedParagraph(
-      await saveParagraph(owner.id, address, {
-        text: "Water rose.",
-        place: { kind: "inside", id: records },
-      }),
-    );
+    const { owner, member, address, first, records, inside } =
+      await essayWithSection();
 
     const [, ...saves] = await writeInTurn(
       address,
@@ -127,7 +145,7 @@ describe("a save and a removal of its section", () => {
     await expect(outline(owner.id, address)).resolves.toStrictEqual([
       [first.text, null],
     ]);
-    await expect(countedWords(address)).resolves.toBe(wordCount(first.text));
+    await expect(countedWords(address)).resolves.toBe(PREFACE_WORDS);
 
     await undoRemoval(owner.id, address, records);
 
@@ -139,14 +157,8 @@ describe("a save and a removal of its section", () => {
   });
 
   test("keep the new text, and count its words out and in again, when the save goes first", async () => {
-    const { owner, member, address, first } = await sharedEssay("Preface.");
-    const records = await addSection(owner.id, address, "Records");
-    const inside = savedParagraph(
-      await saveParagraph(owner.id, address, {
-        text: "Water rose.",
-        place: { kind: "inside", id: records },
-      }),
-    );
+    const { owner, member, address, first, records, inside } =
+      await essayWithSection();
     const text = "Water rose a whole foot.";
 
     await writeInTurn(
@@ -160,7 +172,7 @@ describe("a save and a removal of its section", () => {
       () => changeOutline(owner.id, address, { kind: "remove", id: records }),
     );
 
-    await expect(countedWords(address)).resolves.toBe(wordCount(first.text));
+    await expect(countedWords(address)).resolves.toBe(PREFACE_WORDS);
 
     await undoRemoval(owner.id, address, records);
 
@@ -169,9 +181,7 @@ describe("a save and a removal of its section", () => {
       ["Records", null],
       [text, records],
     ]);
-    await expect(countedWords(address)).resolves.toBe(
-      wordCount(`${first.text} ${text}`),
-    );
+    await expect(countedWords(address)).resolves.toBe(ALL_WORDS);
   });
 });
 

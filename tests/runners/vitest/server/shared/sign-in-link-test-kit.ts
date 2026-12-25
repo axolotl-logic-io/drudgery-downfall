@@ -5,10 +5,7 @@ import {
 import { endRateLimitWindowsFor } from "#tests/shared/test-database/rate-limit-test-kit.ts";
 import { continueSignInAction } from "@/actions/features/accounts/continue-sign-in-action.ts";
 import { HOME_PATH } from "@/constants/shared/routes.ts";
-import type { User } from "@/domain/features/accounts/user.ts";
-import type { Clock } from "@/domain/shared/clock.ts";
 import { requestSignInLink } from "@/server/features/accounts/sign-in-links.ts";
-import { systemNow } from "@/util/shared/clock.ts";
 import { afterTasksDone } from "./after-test-kit.ts";
 import { testClientAddress } from "./client-address-test-kit.ts";
 import { formOf } from "./form-test-kit.ts";
@@ -45,23 +42,16 @@ function emailLinkToken(message: OutboxEmail): string {
   return new URL(url).searchParams.get("token") ?? "";
 }
 
-// Requests a sign-in link and reads its token from the delivered email.
-async function emailedLoginToken(
-  user: User,
-  clock: Clock = systemNow,
-): Promise<string> {
+// Requests a sign-in link for the address, in any case and with spaces around,
+// and reads its token from the delivered email.
+async function emailedLoginToken(email: string): Promise<string> {
   const clientKey = testClientAddress();
   try {
-    const message = await emailSentTo(user.email, () =>
-      requestSignInLink(
-        {
-          email: user.email,
-          requestHeaders: new Headers({
-            "x-forwarded-for": clientKey,
-          }),
-        },
-        clock,
-      ),
+    const message = await emailSentTo(email.trim().toLowerCase(), () =>
+      requestSignInLink({
+        email,
+        requestHeaders: new Headers({ "x-forwarded-for": clientKey }),
+      }),
     );
     return emailLinkToken(message);
   } finally {
@@ -77,7 +67,7 @@ function continueForm(token: string, name?: string): FormData {
   return formOf({ token, name });
 }
 
-// Continues signing in with the link's token, which lands on Grimoires.
+// Continues signing in with the link's token, which lands on Home.
 async function continueSignIn(token: string): Promise<void> {
   await expectRedirect(
     () => continueSignInAction(continueForm(token, "Mabel")),

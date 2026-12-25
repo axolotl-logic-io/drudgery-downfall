@@ -6,6 +6,7 @@ import { signIn } from "#tests/runners/vitest/server/shared/session-test-kit.ts"
 import { statementsOf } from "#tests/runners/vitest/server/shared/statement-test-kit.ts";
 import {
   addInvitee,
+  addMember,
   addRemovedMember,
   ownerWithTwoGrimoires,
   sharedGrimoire,
@@ -131,16 +132,19 @@ describe("grimoire status changes", () => {
     ).resolves.toStrictEqual(UNAVAILABLE);
   });
 
-  test("locks, then writes once", async () => {
-    const { owner, first } = await ownerWithTwoGrimoires();
+  test("a deletion sends the same statements however much the grimoire holds", async () => {
+    const { owner, first, second } = await ownerWithTwoGrimoires();
+    await addMember(owner, second.id, await testUser());
+    await addInvitee(owner, second.id, await testUser());
+    await testData(owner).task(second, "Sweep");
+    await testData(owner).task(second, "Water the ferns");
+    const whenEmpty = await statementsOf(() =>
+      changeGrimoireStatus(owner.id, first.id, "deleted"),
+    );
 
     await expect(
-      statementsOf(() => changeGrimoireStatus(owner.id, first.id, "deleted")),
-    ).resolves.toHaveLength(2);
-
-    await expect(
-      changeGrimoireStatus(owner.id, first.id, "active"),
-    ).resolves.toBe("saved");
+      statementsOf(() => changeGrimoireStatus(owner.id, second.id, "deleted")),
+    ).resolves.toStrictEqual(whenEmpty);
   });
 
   test("a member removed while their change waits changes nothing", async () => {

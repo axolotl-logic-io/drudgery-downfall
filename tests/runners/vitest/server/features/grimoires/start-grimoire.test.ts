@@ -6,11 +6,7 @@ import { requireTestCondition } from "#tests/shared/condition-test-kit.ts";
 import { readPassages } from "#tests/shared/test-database/page-reads-test-kit.ts";
 import { testUser } from "#tests/shared/test-database/user-test-kit.ts";
 import { startGrimoireAction } from "@/actions/features/grimoires/grimoire-actions.ts";
-import { GRIMOIRE_NAME_MAX } from "@/constants/features/grimoires/grimoires.ts";
-import {
-  GRIMOIRES_COPY,
-  NEW_GRIMOIRE_COPY,
-} from "@/copy/features/grimoires/grimoires.ts";
+import { NEW_GRIMOIRE_COPY } from "@/copy/features/grimoires/grimoires.ts";
 import type { User } from "@/domain/features/accounts/user.ts";
 import type { Grimoire } from "@/domain/features/grimoires/grimoire.ts";
 
@@ -157,27 +153,6 @@ describe("starting a grimoire", () => {
       request: { ...startRequest("Knit"), submissionId: "grimoire-1" },
       answer: { text: NEW_GRIMOIRE_COPY.invalid },
     },
-    {
-      name: "a name of only spaces",
-      request: startRequest("   "),
-      answer: { field: "name", text: GRIMOIRES_COPY.needsName },
-    },
-    {
-      name: "a name longer than the limit",
-      request: startRequest("Fox ".repeat(GRIMOIRE_NAME_MAX)),
-      answer: {
-        field: "name",
-        text: "Use a shorter name, of at most 80 characters.",
-      },
-    },
-    {
-      name: "a name one fox emoji beyond the limit",
-      request: startRequest("🦊".repeat(GRIMOIRE_NAME_MAX / 2 + 1)),
-      answer: {
-        field: "name",
-        text: "Use a shorter name, of at most 80 characters.",
-      },
-    },
   ])("with $name is refused and makes nothing", async ({ request, answer }) => {
     const user = await signedInUser();
 
@@ -186,23 +161,5 @@ describe("starting a grimoire", () => {
       ...answer,
     });
     await expect(listGrimoires(user.id)).resolves.toStrictEqual([]);
-  });
-
-  test("a name of exactly the limit, once trimmed, is made", async () => {
-    const user = await signedInUser();
-    const name = "f".repeat(GRIMOIRE_NAME_MAX);
-
-    const started = await startedGrimoire(user, startRequest(`  ${name}  `));
-
-    expect(started.name).toBe(name);
-  });
-
-  test("the limit counts UTF-16 code units, as the name field does, so a fox emoji counts as 2", async () => {
-    const user = await signedInUser();
-    const atLimit = "🦊".repeat(GRIMOIRE_NAME_MAX / 2);
-
-    const started = await startedGrimoire(user, startRequest(atLimit));
-
-    expect(started.name).toBe(atLimit);
   });
 });

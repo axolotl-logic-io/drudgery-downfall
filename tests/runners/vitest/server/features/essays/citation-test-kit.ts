@@ -1,4 +1,5 @@
-// Essays that can cite Zotero references, for server tests.
+// Essays that can cite Zotero references, and stored citations, for server
+// tests.
 
 import { testEssay } from "#tests/runners/vitest/server/shared/essay-test-kit.ts";
 import { requireTestCondition } from "#tests/shared/condition-test-kit.ts";
@@ -11,17 +12,22 @@ import {
 import type { User } from "@/domain/features/accounts/user.ts";
 import type { CitationReference } from "@/domain/features/essays/citation.ts";
 import type { EssayAddress } from "@/domain/features/essays/essay-address.ts";
+import type { NodeId } from "@/domain/features/essays/outline.ts";
+import type { PassageId } from "@/domain/features/passages/passage.ts";
+import { getDb } from "@/server/shared/db/client.ts";
+import { essayCitations } from "@/server/shared/db/tables/essays.ts";
 
-// An essay in a grimoire whose Zotero List has a book by Austen and one by
-// Morrison.
+// An essay in a grimoire whose Zotero List, the passage passageId, has a book by
+// Austen and one by Morrison.
 async function essayWithReferences(): Promise<{
   readonly owner: User;
   readonly address: EssayAddress;
+  readonly passageId: PassageId;
   readonly austen: CitationReference;
   readonly morrison: CitationReference;
 }> {
   const owner = await testUser();
-  const { grimoireId } = await zoteroGrimoire(owner, {
+  const { grimoireId, passageId } = await zoteroGrimoire(owner, {
     items: [
       { bib: bookBib("Austen, Jane", "Emma"), citation: "(Austen)" },
       { bib: bookBib("Morrison, Toni", "Beloved"), citation: "(Morrison)" },
@@ -42,7 +48,27 @@ async function essayWithReferences(): Promise<{
     austen !== undefined && morrison !== undefined,
     "The references were not imported",
   );
-  return { owner, address, austen, morrison };
+  return { owner, address, passageId, austen, morrison };
 }
 
-export { essayWithReferences };
+// Stores a citation in the paragraph nodeId, and answers its id. The
+// paragraph's text gets no marker.
+async function storedCitation(
+  nodeId: NodeId,
+  values: Partial<typeof essayCitations.$inferInsert> = {},
+): Promise<string> {
+  const id = crypto.randomUUID();
+  await getDb()
+    .insert(essayCitations)
+    .values({
+      id,
+      nodeId,
+      worksCited: [{ text: "Floods", italic: true }],
+      defaultText: "Lee",
+      workKey: "library:lee",
+      ...values,
+    });
+  return id;
+}
+
+export { essayWithReferences, storedCitation };

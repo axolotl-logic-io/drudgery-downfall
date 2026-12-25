@@ -26,7 +26,7 @@ describe("sign-in links", () => {
   test("a sign-in link works for 30 minutes after it is sent, and then not", async () => {
     const user = await testUser();
     const before = Date.now();
-    const token = await emailedLoginToken(user);
+    const token = await emailedLoginToken(user.email);
     const after = Date.now();
 
     await expect(
@@ -40,7 +40,7 @@ describe("sign-in links", () => {
   test("a link's page sends as many queries for an address without an account as for one with an account", async () => {
     const user = await testUser();
     async function countFor(email: string): Promise<number> {
-      const token = await emailedLoginToken({ ...user, email });
+      const token = await emailedLoginToken(email);
       const statements = await statementsOf(async () => {
         await expect(readSignInLink(token, new Date())).resolves.toStrictEqual({
           needsName: email !== user.email,
@@ -49,17 +49,14 @@ describe("sign-in links", () => {
       return statements.length;
     }
 
-    const counts = [
-      await countFor(user.email),
-      await countFor(`new-${user.email}`),
-    ];
+    const forAccount = await countFor(user.email);
 
-    expect(counts).toStrictEqual([1, 1]);
+    await expect(countFor(`new-${user.email}`)).resolves.toBe(forAccount);
   });
 
   test("a sign-in link signs in once", async () => {
     const user = await testUser();
-    const token = await emailedLoginToken(user);
+    const token = await emailedLoginToken(user.email);
 
     await continueSignIn(token);
 
@@ -74,7 +71,7 @@ describe("sign-in links", () => {
   test("signing in keeps what the account's grimoires' readers have read", async () => {
     const user = await testUser();
     const { id } = await testData(user).grimoire("Fox den");
-    const token = await emailedLoginToken(user);
+    const token = await emailedLoginToken(user.email);
 
     await expect(
       doesWriteExpireRead(

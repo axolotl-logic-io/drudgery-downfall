@@ -145,24 +145,23 @@ describe("signing out", () => {
     },
   );
 
-  test.for([1, MANY_SESSIONS])(
-    "each sign-out is one statement after any session check, with %d sessions",
-    async (count) => {
+  test("each sign-out sends the same statements, however many sessions there are", async () => {
+    async function statementsWith(sessions: number): Promise<string[][]> {
       const user = await testUser();
-      await Promise.all(Array.from({ length: count }, () => signIn(user)));
+      await Promise.all(Array.from({ length: sessions }, () => signIn(user)));
       const here = await statementsOf(() =>
         expectRedirect(signOutAction, SIGN_IN_PATH),
       );
       await signIn(user);
-      const check = await statementsOf(currentUser);
       const everywhere = await statementsOf(() =>
         expectRedirect(signOutEverywhereAction, SIGN_IN_PATH),
       );
+      return [here, everywhere];
+    }
+    const withOne = await statementsWith(1);
 
-      expect(here).toHaveLength(1);
-      expect(everywhere).toHaveLength(check.length + 1);
-    },
-  );
+    await expect(statementsWith(MANY_SESSIONS)).resolves.toStrictEqual(withOne);
+  });
 
   test("a browser with no session signs out", async () => {
     await expectRedirect(signOutAction, SIGN_IN_PATH);

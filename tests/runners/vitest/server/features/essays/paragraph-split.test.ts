@@ -15,11 +15,9 @@ import {
 import { testUser } from "#tests/shared/test-database/user-test-kit.ts";
 import { saveParagraph } from "@/server/features/essays/paragraph-writes.ts";
 import { getDb } from "@/server/shared/db/client.ts";
-import {
-  essayCitations,
-  outlineNodes,
-} from "@/server/shared/db/tables/essays.ts";
+import { outlineNodes } from "@/server/shared/db/tables/essays.ts";
 import { outlineSummary } from "@/util/features/essays/outline.ts";
+import { storedCitation } from "./citation-test-kit.ts";
 
 const SPLIT_WORDS = 6;
 
@@ -28,23 +26,14 @@ describe("splitting and joining paragraphs", () => {
     const owner = await testUser();
     const grimoire = await testData(owner).grimoire();
     const address = await testEssay(owner.id, grimoire.id, "River records");
-    const citation = crypto.randomUUID();
-    const marker = `\uFFFC${citation}\uFFFC`;
     const { id, version: firstVersion } = savedParagraph(
       await saveParagraph(owner.id, address, {
         place: { kind: "end" },
         text: "The rain stopped.",
       }),
     );
-    await getDb()
-      .insert(essayCitations)
-      .values({
-        id: citation,
-        nodeId: id,
-        worksCited: [{ text: "Floods", italic: true }],
-        defaultText: "Lee",
-        workKey: "library:lee",
-      });
+    const citation = await storedCitation(id);
+    const marker = `\uFFFC${citation}\uFFFC`;
     const { version } = savedParagraph(
       await saveParagraph(owner.id, address, {
         id,

@@ -62,11 +62,6 @@ function sessionsOf(user: User): Promise<{ readonly id: string }[]> {
     .where(eq(sessions.userId, user.id));
 }
 
-// A sign-in link for an address that has no account.
-async function newAddressToken(email: string): Promise<string> {
-  return await emailedLoginToken({ ...(await testUser()), email });
-}
-
 // The sign-in link's token, once its link has expired.
 async function expired(token: string): Promise<string> {
   await getDb()
@@ -103,8 +98,8 @@ describe("a sign-in link", () => {
   test("that has expired signs no one in and makes no account", async () => {
     const user = await testUser();
     const address = testAddress();
-    await expectRefused(await expired(await emailedLoginToken(user)));
-    await expectRefused(await expired(await newAddressToken(address)));
+    await expectRefused(await expired(await emailedLoginToken(user.email)));
+    await expectRefused(await expired(await emailedLoginToken(address)));
 
     await expect(currentUser()).resolves.toBeUndefined();
     await expect(sessionsOf(user)).resolves.toStrictEqual([]);
@@ -113,7 +108,7 @@ describe("a sign-in link", () => {
 
   test("with an altered token signs no one in and leaves the real link working", async () => {
     const user = await testUser();
-    const token = await emailedLoginToken(user);
+    const token = await emailedLoginToken(user.email);
     await expectRefused(`${ALTERED}${token.slice(ALTERED.length)}`);
     await expectRefused(`${token}A`);
     await expectRefused(token.slice(1));
@@ -134,7 +129,7 @@ describe("a sign-in link", () => {
     requireTestCondition(otherSession !== undefined, "No session was started");
     await expectRedirect(
       async () =>
-        continueSignInAction(continueForm(await emailedLoginToken(user))),
+        continueSignInAction(continueForm(await emailedLoginToken(user.email))),
       HOME_PATH,
     );
 
@@ -149,7 +144,7 @@ describe("a sign-in link", () => {
     const user = await testUser();
 
     await expect(
-      continueTwice(await emailedLoginToken(user)),
+      continueTwice(await emailedLoginToken(user.email)),
     ).resolves.toStrictEqual(["authenticated", "invalid"]);
     await expect(sessionsOf(user)).resolves.toHaveLength(1);
   });

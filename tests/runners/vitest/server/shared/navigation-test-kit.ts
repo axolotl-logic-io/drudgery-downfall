@@ -6,45 +6,28 @@
 import { getURLFromRedirectError } from "next/dist/client/components/redirect.js";
 import { isRedirectError } from "next/dist/client/components/redirect-error.js";
 
-// How an action ended: it resolved, or it threw error.
-type Outcome =
-  { readonly threw: false } | { readonly threw: true; readonly error: unknown };
-
-// Runs action, sync or async, to its outcome.
-async function outcomeOf(action: () => unknown): Promise<Outcome> {
+// The path and query that action, sync or async, redirects to.
+async function redirectOf(action: () => unknown): Promise<string> {
   try {
     await action();
   } catch (error) {
-    return { threw: true, error };
+    if (isRedirectError(error)) {
+      return getURLFromRedirectError(error);
+    }
+    throw new Error("Expected a redirect", { cause: error });
   }
-  return { threw: false };
+  throw new Error("Expected a redirect, but the action resolved");
 }
 
-// Passes only if action redirects to the path and optional query fields.
+// Passes only if action redirects to the path.
 async function expectRedirect(
   action: () => unknown,
   path: string,
-  query?: Record<string, string>,
 ): Promise<void> {
-  let destination = path;
-  if (query !== undefined) {
-    destination = `${path}?${new URLSearchParams(query).toString()}`;
-  }
-  const outcome = await outcomeOf(action);
-  if (!outcome.threw) {
-    throw new Error(
-      `Expected a redirect to ${destination}, but the action resolved`,
-    );
-  }
-  if (!isRedirectError(outcome.error)) {
-    throw new Error(`Expected a redirect to ${destination}`, {
-      cause: outcome.error,
-    });
-  }
-  const url = getURLFromRedirectError(outcome.error);
-  if (url !== destination) {
-    throw new Error(`Expected a redirect to ${destination}, not to ${url}`);
+  const url = await redirectOf(action);
+  if (url !== path) {
+    throw new Error(`Expected a redirect to ${path}, not to ${url}`);
   }
 }
 
-export { expectRedirect };
+export { expectRedirect, redirectOf };

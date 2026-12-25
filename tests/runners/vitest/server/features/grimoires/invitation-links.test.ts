@@ -63,8 +63,9 @@ describe("joining a grimoire from an emailed link", () => {
     });
     await expect(
       continueSignInAction(continueForm(token)),
-    ).resolves.toMatchObject({
+    ).resolves.toStrictEqual({
       kind: "invalid",
+      message: "Enter your name.",
     });
     expect((await accountOf(email)).accountState).toBe("invited");
     await expect(currentUser()).resolves.toBeUndefined();
@@ -211,7 +212,7 @@ describe("joining a grimoire from an emailed link", () => {
   test("an invited account completes sign-up from an ordinary sign-in link, even one sent before the invitation", async () => {
     const { owner, first } = await ownerWithTwoGrimoires();
     const email = testAddress();
-    const token = await emailedLoginToken({ ...owner, email });
+    const token = await emailedLoginToken(email);
     await invite(owner, first.id, email);
     const invited = await accountOf(email);
 

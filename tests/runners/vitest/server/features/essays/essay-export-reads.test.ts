@@ -17,6 +17,7 @@ import { entryFromBib } from "@/server/features/zotero/api/works-cited.ts";
 import { getDb } from "@/server/shared/db/client.ts";
 import { essayCitations } from "@/server/shared/db/tables/essays.ts";
 import { citationMarker } from "@/util/features/essays/citation-marker.ts";
+import { storedCitation } from "./citation-test-kit.ts";
 
 describe("essay export", () => {
   test("a member reads the essay's text, its works cited and the names of its empty sections, and a stranger reads nothing", async () => {
@@ -33,11 +34,8 @@ describe("essay export", () => {
       }),
     );
 
-    const citation = crypto.randomUUID();
     const worksCited = entryFromBib("Barry, John M. <i>Rising Tide</i>, 1997.");
-    await getDb().insert(essayCitations).values({
-      id: citation,
-      nodeId: id,
+    const citation = await storedCitation(id, {
       defaultText: "Barry",
       ownText: "Barry 112",
       worksCited,
