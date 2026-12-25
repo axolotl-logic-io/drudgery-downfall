@@ -3,6 +3,7 @@ import addonDocs from "@storybook/addon-docs";
 import { definePreview } from "@storybook/nextjs-vite";
 import type { PartialStoryFn } from "storybook/internal/csf";
 import { SiteStory } from "./site-story.tsx";
+import { DOCS_THEME } from "./site-theme.ts";
 import "@/app/globals.css";
 
 export default definePreview({
@@ -17,6 +18,7 @@ export default definePreview({
   ],
   parameters: {
     a11y: { test: "error" },
+    docs: { theme: DOCS_THEME },
     nextjs: { appDirectory: true },
     controls: {
       matchers: {
