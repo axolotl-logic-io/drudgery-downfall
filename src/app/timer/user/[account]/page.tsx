@@ -30,7 +30,7 @@ export default async function StreamTimerPage({
       </TimerLinkPage>
     );
   }
-  const [schedule, query] = await Promise.all([
+  const [shared, query] = await Promise.all([
     readSharedTimer(account),
     searchParams,
   ]);
@@ -38,7 +38,7 @@ export default async function StreamTimerPage({
     <SharedTimer
       key={account}
       account={account}
-      initial={schedule}
+      initial={shared}
       focus={isTimerFocus(query[TIMER_MODE_PARAM])}
     />
   );

@@ -32,7 +32,10 @@ test("plays the shared timer's sounds and not the reader's own", async () => {
       account={PANEL_ACCOUNT}
       initial={{ revision: 1, history: [{ schedule: OWN, fromMs: T }] }}
     >
-      <SharedTimer account={OTHER_ACCOUNT} initial={SHARED} />
+      <SharedTimer
+        account={OTHER_ACCOUNT}
+        initial={{ revision: 1, schedule: SHARED }}
+      />
     </CurrentTimerProvider>,
   );
   await expect.element(phaseHeading("Work")).toBeVisible();

@@ -14,6 +14,7 @@ function withTimer(
       schedule === undefined ? [] : [{ schedule, fromMs: schedule.startMs }],
     start: fn(() => Promise.resolve()),
     stop: fn(() => Promise.resolve()),
+    follow: fn(() => Promise.resolve()),
   };
   return (Story: ComponentType): JSX.Element => (
     <TimerContext value={timer}>

@@ -3,8 +3,8 @@ import { EMPTY_TIMER } from "@/constants/features/timer/timer.ts";
 import {
   CURRENT_TIMER,
   type CurrentTimer,
+  type SharedSchedule,
 } from "@/domain/features/timer/current-timer.ts";
-import type { TimerSchedule } from "@/domain/features/timer/schedule.ts";
 import type { UserId } from "@/domain/shared/ids.ts";
 import { getDb } from "@/server/shared/db/client.ts";
 import { keepOwnRead } from "@/server/shared/db/read-cache.ts";
@@ -42,9 +42,9 @@ async function readCurrentTimer(user: UserId): Promise<CurrentTimer> {
   });
 }
 
-async function readSharedTimer(account: UserId): Promise<TimerSchedule | null> {
-  const { history } = await readCurrentTimer(account);
-  return activeTimer(history) ?? null;
+async function readSharedTimer(account: UserId): Promise<SharedSchedule> {
+  const { revision, history } = await readCurrentTimer(account);
+  return { revision, schedule: activeTimer(history) ?? null };
 }
 
 export { readCurrentTimer, readSharedTimer, timerOf };

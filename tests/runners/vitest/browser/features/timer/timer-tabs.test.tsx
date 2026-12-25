@@ -134,7 +134,12 @@ describe("the account timer's sounds", () => {
     await expect.poll(locks).toStrictEqual(ONE_TAB);
 
     await rerender(
-      accountTimer(<SharedTimer account={OTHER_ACCOUNT} initial={SHARED} />),
+      accountTimer(
+        <SharedTimer
+          account={OTHER_ACCOUNT}
+          initial={{ revision: 1, schedule: SHARED }}
+        />,
+      ),
     );
     await expect.poll(locks).toStrictEqual({ held: 0, waiting: 0 });
 

@@ -1,4 +1,4 @@
-import { expect } from "@playwright/test";
+import { expect, type Page } from "@playwright/test";
 import { test } from "#tests/runners/playwright/shared/fixtures.ts";
 import { logIn } from "#tests/runners/playwright/shared/log-in-test-kit.ts";
 import { sitePanel } from "#tests/runners/playwright/shared/parts/site-panel/playwright.ts";
@@ -15,6 +15,13 @@ import { obsTimerPath } from "@/util/features/timer/shared-timer-path.ts";
 
 const DEFAULT_WORK_MINUTES = 50;
 const NEW_BREAK_MINUTES = 5;
+
+// The shared page asks again only every 30 seconds.
+async function focusPage(page: Page): Promise<void> {
+  await page.evaluate(() => {
+    globalThis.dispatchEvent(new Event("focus"));
+  });
+}
 
 test.describe("the timer's OBS URL", () => {
   test("the Timer panel starts and stops the current timer, and its OBS URL follows it while signed out", async ({
@@ -43,6 +50,7 @@ test.describe("the timer's OBS URL", () => {
       generator.getByRole(...named("textbox", TIMER_COPY.obsUrl)),
     ).toHaveValue(new URL(path, page.url()).href);
 
+    await focusPage(visitor);
     await expect(shared.getByRole("timer")).toBeVisible();
     await expect(visitor.getByRole("banner")).toBeHidden();
     await expect(visitor.getByRole("button")).toHaveCount(0);
@@ -54,14 +62,19 @@ test.describe("the timer's OBS URL", () => {
       label: TIMER_COPY.minutes(NEW_BREAK_MINUTES),
     });
     await click(panel.getByRole(...named("button", TIMER_COPY.startAgain)));
+    await expect(panel.getByText("Next · Break 5 min")).toBeVisible();
+    await focusPage(visitor);
     await expect(shared.getByText("Next · Break 5 min")).toBeVisible();
     await expect(visitor).toHaveURL(path);
     const response = await visitor.request.get(`/api/timer/${account.id}`);
     await expect(response).toBeOK();
     expect(await response.json()).toStrictEqual({
-      workMinutes: DEFAULT_WORK_MINUTES,
-      breakMinutes: NEW_BREAK_MINUTES,
-      startMs: expect.any(Number),
+      revision: 2,
+      schedule: {
+        workMinutes: DEFAULT_WORK_MINUTES,
+        breakMinutes: NEW_BREAK_MINUTES,
+        startMs: expect.any(Number),
+      },
     });
 
     await open(page, "/");
@@ -73,6 +86,7 @@ test.describe("the timer's OBS URL", () => {
     const timer = await timerPanel.open(page);
     await click(timer.getByRole(...named("button", TIMER_COPY.stop)));
     await expect(page.getByText(TIMER_COPY.idle)).toBeVisible();
+    await focusPage(visitor);
     await expect(shared.getByText(TIMER_COPY.sharedWaiting)).toBeVisible();
   });
 });

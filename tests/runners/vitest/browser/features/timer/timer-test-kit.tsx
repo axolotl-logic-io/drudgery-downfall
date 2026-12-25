@@ -59,6 +59,7 @@ async function renderPanelTimer(): Promise<
         history: [],
         start: startTimer,
         stop: () => Promise.resolve(),
+        follow: () => Promise.resolve(),
       }}
     >
       <PanelTimer />

@@ -1,14 +1,11 @@
 "use client";
 
-import { type JSX, useCallback, useState } from "react";
+import { type JSX, useState } from "react";
 import { Notice } from "@/components/base/form-message.tsx";
 import { TimerDisplay } from "@/components/features/timer/timer-display.tsx";
 import { TimerLayout } from "@/components/features/timer/timer-layout.tsx";
 import { TIMER_COPY } from "@/copy/features/timer/timer.ts";
-import {
-  SCHEDULE,
-  type TimerSchedule,
-} from "@/domain/features/timer/schedule.ts";
+import type { SharedSchedule } from "@/domain/features/timer/current-timer.ts";
 import type { UserId } from "@/domain/shared/ids.ts";
 import { useAccountTimer } from "@/hooks/features/timer/use-account-timer.ts";
 import {
@@ -16,38 +13,32 @@ import {
   useTimerSync,
 } from "@/hooks/features/timer/use-timer-sync.ts";
 
-const SHARED_SCHEDULE = SCHEDULE.nullable();
-
 function SharedTimer({
   account,
   initial,
   focus = false,
 }: {
   readonly account: UserId;
-  readonly initial: TimerSchedule | null;
+  readonly initial: SharedSchedule;
   readonly focus?: boolean;
 }): JSX.Element {
-  const [received, setReceived] = useState<TimerSchedule | null>();
-  const accept = useCallback((data: unknown): void => {
-    const update = SHARED_SCHEDULE.safeParse(data);
-    if (update.success) {
-      setReceived(update.data);
-    }
-  }, []);
   const current = useAccountTimer();
   const isOwnTimer = current?.account === account;
-  const endpoint: string | undefined = isOwnTimer
-    ? undefined
-    : `/api/timer/${account}`;
-  useTimerSync(endpoint, accept, SHARED_SYNC_INTERVAL_MS);
-
-  let schedule = initial;
-  if (received !== undefined) {
-    schedule = received;
+  const [received, setReceived] = useState(initial);
+  function receive(update: SharedSchedule): void {
+    setReceived((previous) =>
+      previous.revision > update.revision ? previous : update,
+    );
   }
-  if (isOwnTimer) {
-    schedule = current.schedule ?? null;
-  }
+  // OBS opens the focus page and may be signed in, but it rarely gets focus.
+  const isPolling = focus || !isOwnTimer;
+  useTimerSync(
+    isPolling ? account : undefined,
+    isOwnTimer ? current.follow : receive,
+    SHARED_SYNC_INTERVAL_MS,
+  );
+  const shared = received.revision >= initial.revision ? received : initial;
+  const schedule = isOwnTimer ? (current.schedule ?? null) : shared.schedule;
   return (
     <TimerLayout running={schedule !== null} focus={focus}>
       {schedule === null && <Notice>{TIMER_COPY.sharedWaiting}</Notice>}

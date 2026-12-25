@@ -1,4 +1,3 @@
-import { usePathname } from "next/navigation";
 import type { JSX } from "react";
 import {
   beforeEach,
@@ -9,6 +8,7 @@ import {
   test,
   vi,
 } from "vitest";
+import { page } from "vitest/browser";
 import { render } from "vitest-browser-react";
 import { sampleUserId } from "#tests/runners/vitest/shared/id-test-kit.ts";
 import { CurrentTimerProvider } from "@/components/features/timer/current-timer-provider.tsx";
@@ -16,18 +16,24 @@ import { SharedTimer } from "@/components/features/timer/shared-timer.tsx";
 import { EMPTY_TIMER } from "@/constants/features/timer/timer.ts";
 import { HTTP_STATUS } from "@/constants/shared/http-status.ts";
 import { MS_PER_MINUTE } from "@/constants/shared/time.ts";
-import type { CurrentTimer } from "@/domain/features/timer/current-timer.ts";
-import { sharedTimerPath } from "@/util/features/timer/shared-timer-path.ts";
-import { PANEL_ACCOUNT, T } from "./timer-test-kit.tsx";
+import { TIMER_COPY } from "@/copy/features/timer/timer.ts";
+import type {
+  CurrentTimer,
+  SharedSchedule,
+} from "@/domain/features/timer/current-timer.ts";
+import { countdown, PANEL_ACCOUNT, T } from "./timer-test-kit.tsx";
 
 const OTHER_ACCOUNT = sampleUserId("00000000-0000-4000-8000-000000000002");
+const SCHEDULE = { workMinutes: 25, breakMinutes: 5, startMs: T };
 const RUNNING: CurrentTimer = {
   revision: 1,
-  history: [
-    { schedule: { workMinutes: 25, breakMinutes: 5, startMs: T }, fromMs: T },
-  ],
+  history: [{ schedule: SCHEDULE, fromMs: T }],
 };
-const ASKS_ON_SHARED_PAGE = 12;
+const WAITING: SharedSchedule = { revision: 0, schedule: null };
+const SHARED: SharedSchedule = { revision: 1, schedule: SCHEDULE };
+const OWN_PATH = "/api/timer";
+const OTHER_PATH = `/api/timer/${OTHER_ACCOUNT}`;
+const PANEL_PATH = `/api/timer/${PANEL_ACCOUNT}`;
 
 let server: MockInstance<typeof fetch>;
 
@@ -46,15 +52,36 @@ beforeEach(() => {
   });
 });
 
+function answerPaths(answers: Readonly<Record<string, unknown>>): void {
+  server.mockImplementation((address) => {
+    const { pathname } = new URL(String(address));
+    const response = new Response();
+    // Reading a real body takes real time, which the fake clock runs past.
+    vi.spyOn(response, "json").mockResolvedValue(answers[pathname]);
+    return Promise.resolve(response);
+  });
+}
+
+function asks(): Record<string, number> {
+  const counts: Record<string, number> = {};
+  for (const [address] of server.mock.calls) {
+    const { pathname } = new URL(String(address));
+    counts[pathname] = (counts[pathname] ?? 0) + 1;
+  }
+  return counts;
+}
+
 async function asksPerMinute(): Promise<Record<string, number>> {
   server.mockClear();
   await vi.advanceTimersByTimeAsync(MS_PER_MINUTE);
-  const asks: Record<string, number> = {};
-  for (const [address] of server.mock.calls) {
-    const { pathname } = new URL(String(address));
-    asks[pathname] = (asks[pathname] ?? 0) + 1;
-  }
-  return asks;
+  return asks();
+}
+
+async function asksOn(target: EventTarget, type: string): Promise<unknown> {
+  server.mockClear();
+  target.dispatchEvent(new Event(type));
+  await vi.advanceTimersByTimeAsync(0);
+  return asks();
 }
 
 function accountTimer(
@@ -68,65 +95,117 @@ function accountTimer(
   );
 }
 
-describe("an open page", () => {
-  test("asks for the account's timer once a minute with no timer", async () => {
-    await render(accountTimer(EMPTY_TIMER));
+const RETURNS = [
+  { when: "gets focus", target: globalThis, type: "focus" },
+  { when: "comes into view", target: document, type: "visibilitychange" },
+  { when: "is online again", target: globalThis, type: "online" },
+];
 
-    await expect(asksPerMinute()).resolves.toStrictEqual({ "/api/timer": 1 });
-  });
+describe.for([
+  { place: "a signed-in page", content: undefined },
+  {
+    place: "the account's own shared timer page",
+    content: <SharedTimer account={PANEL_ACCOUNT} initial={WAITING} />,
+  },
+])("$place", ({ content }) => {
+  test("asks for no timer while it stays open", async () => {
+    await render(accountTimer(RUNNING, content));
 
-  test("asks as the tab gets focus and comes into view", async () => {
-    await render(accountTimer(RUNNING));
-
-    globalThis.dispatchEvent(new Event("focus"));
-    await vi.advanceTimersByTimeAsync(0);
-    expect(server).toHaveBeenCalledTimes(1);
-
-    document.dispatchEvent(new Event("visibilitychange"));
-    await vi.advanceTimersByTimeAsync(0);
-    expect(server).toHaveBeenCalledTimes(2);
-  });
-
-  test("asks only on focus after the session ends, until the user signs in again", async () => {
-    answerWith(HTTP_STATUS.unauthorized);
-    await render(accountTimer(RUNNING));
-    await expect(asksPerMinute()).resolves.toStrictEqual({ "/api/timer": 1 });
+    expect(asks()).toStrictEqual({});
     await expect(asksPerMinute()).resolves.toStrictEqual({});
+  });
 
-    answerWith(HTTP_STATUS.serviceUnavailable);
-    globalThis.dispatchEvent(new Event("focus"));
-    await vi.advanceTimersByTimeAsync(0);
+  test.for(RETURNS)(
+    "asks for only the shared timer as it $when",
+    async ({ target, type }) => {
+      answerPaths({ [PANEL_PATH]: SHARED });
+      await render(accountTimer(RUNNING, content));
 
-    await expect(asksPerMinute()).resolves.toStrictEqual({ "/api/timer": 1 });
+      await expect(asksOn(target, type)).resolves.toStrictEqual({
+        [PANEL_PATH]: 1,
+      });
+    },
+  );
+});
+
+describe("a change on another device", () => {
+  test("makes the page ask for the account's timer, until it has it", async () => {
+    answerPaths({ [PANEL_PATH]: SHARED });
+    await render(
+      accountTimer(
+        EMPTY_TIMER,
+        <SharedTimer account={PANEL_ACCOUNT} initial={WAITING} />,
+      ),
+    );
+    const both = { [PANEL_PATH]: 1, [OWN_PATH]: 1 };
+    await expect(asksOn(globalThis, "focus")).resolves.toStrictEqual(both);
+
+    answerPaths({
+      [PANEL_PATH]: SHARED,
+      [OWN_PATH]: { account: PANEL_ACCOUNT, timer: RUNNING },
+    });
+    await expect(asksOn(globalThis, "focus")).resolves.toStrictEqual(both);
+    await expect.element(countdown()).toBeVisible();
+
+    await expect(asksOn(globalThis, "focus")).resolves.toStrictEqual({
+      [PANEL_PATH]: 1,
+    });
+  });
+});
+
+describe("the account's own timer in OBS", () => {
+  test("asks for the shared timer every 30 seconds, and follows a change", async () => {
+    answerPaths({ [PANEL_PATH]: WAITING });
+    await render(
+      accountTimer(
+        EMPTY_TIMER,
+        <SharedTimer account={PANEL_ACCOUNT} initial={WAITING} focus={true} />,
+      ),
+    );
+    expect(asks()).toStrictEqual({ [PANEL_PATH]: 1 });
+    await expect(asksPerMinute()).resolves.toStrictEqual({ [PANEL_PATH]: 2 });
+
+    answerPaths({
+      [PANEL_PATH]: SHARED,
+      [OWN_PATH]: { account: PANEL_ACCOUNT, timer: RUNNING },
+    });
+    await asksPerMinute();
+    await expect.element(countdown()).toBeVisible();
+
+    await expect(asksPerMinute()).resolves.toStrictEqual({ [PANEL_PATH]: 2 });
   });
 });
 
 describe("a shared timer page", () => {
-  test("asks for another account's timer every five seconds, also before it starts", async () => {
-    await render(
-      accountTimer(
-        RUNNING,
-        <SharedTimer account={OTHER_ACCOUNT} initial={null} />,
-      ),
-    );
+  test("asks as it opens and every 30 seconds, also before the timer starts", async () => {
+    await render(<SharedTimer account={OTHER_ACCOUNT} initial={WAITING} />);
 
-    await expect(asksPerMinute()).resolves.toStrictEqual({
-      "/api/timer": 1,
-      [`/api/timer/${OTHER_ACCOUNT}`]: ASKS_ON_SHARED_PAGE,
+    expect(asks()).toStrictEqual({ [OTHER_PATH]: 1 });
+    await expect(asksPerMinute()).resolves.toStrictEqual({ [OTHER_PATH]: 2 });
+  });
+
+  test.for(RETURNS)("asks as it $when", async ({ target, type }) => {
+    await render(<SharedTimer account={OTHER_ACCOUNT} initial={WAITING} />);
+    await vi.advanceTimersByTimeAsync(0);
+
+    await expect(asksOn(target, type)).resolves.toStrictEqual({
+      [OTHER_PATH]: 1,
     });
   });
 
-  test("asks for the account's own timer every five seconds", async () => {
-    vi.mocked(usePathname).mockReturnValue(sharedTimerPath(PANEL_ACCOUNT));
-    await render(
-      accountTimer(
-        EMPTY_TIMER,
-        <SharedTimer account={PANEL_ACCOUNT} initial={null} />,
-      ),
-    );
+  test("keeps the newest timer when an older answer arrives later", async () => {
+    answerPaths({ [OTHER_PATH]: { revision: 2, schedule: SCHEDULE } });
+    await render(<SharedTimer account={OTHER_ACCOUNT} initial={WAITING} />);
+    await expect.element(countdown()).toBeVisible();
 
-    await expect(asksPerMinute()).resolves.toStrictEqual({
-      "/api/timer": ASKS_ON_SHARED_PAGE,
-    });
+    answerPaths({ [OTHER_PATH]: { revision: 1, schedule: null } });
+    await asksPerMinute();
+    await expect.element(countdown()).toBeVisible();
+
+    answerPaths({ [OTHER_PATH]: { revision: 3, schedule: null } });
+    await asksPerMinute();
+    await expect
+      .element(page.getByText(TIMER_COPY.sharedWaiting))
+      .toBeVisible();
   });
 });

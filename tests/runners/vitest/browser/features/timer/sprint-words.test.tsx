@@ -29,6 +29,7 @@ const ACCOUNT_TIMER: ContextType<typeof TimerContext> = {
   history: HISTORY,
   start: (): Promise<void> => Promise.resolve(),
   stop: (): Promise<void> => Promise.resolve(),
+  follow: (): Promise<void> => Promise.resolve(),
 };
 
 function sprintWords(isWrittenToday: boolean): SprintWords {
