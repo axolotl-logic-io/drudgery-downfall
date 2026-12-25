@@ -21,6 +21,7 @@ import { testData } from "#tests/shared/test-database/data-test-kit.ts";
 import { daysFromNow } from "#tests/shared/test-database/days-from-now-test-kit.ts";
 import { startingPassages } from "#tests/shared/test-database/page-reads-test-kit.ts";
 import { seedFight } from "#tests/shared/test-database/stored-fight-test-kit.ts";
+import { MS_PER_MINUTE } from "@/constants/shared/time.ts";
 import { saveTimeZone } from "@/server/features/accounts/user-writes.ts";
 import { removeEssay } from "@/server/features/essays/essay-writes.ts";
 import { saveParagraph } from "@/server/features/essays/paragraph-writes.ts";
@@ -177,7 +178,9 @@ describe("a finished fight", () => {
         owner.id,
         address,
         { place: { kind: "end" }, text: "river ".repeat(words).trim() },
-        new Date(),
+        // The read uses the database's clock, which can be slightly behind
+        // this one, and leaves out words from its future.
+        new Date(Date.now() - MS_PER_MINUTE),
       ),
     );
     const before = await outcomeFor(owner);
