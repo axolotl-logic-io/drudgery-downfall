@@ -1,15 +1,14 @@
 import type { JSX } from "react";
 import type { PartialStoryFn } from "storybook/internal/csf";
 import preview from "#.storybook/preview.tsx";
+import { t } from "#tests/shared/site-text.ts";
 import {
   PassageEmpty,
-  PassageHeader,
   PassageSection,
 } from "@/components/features/passages/passage-heading.tsx";
-import { PASSAGE_PAGE_COPY } from "@/copy/features/passages/passage-page.ts";
 
 const meta = preview.meta({
-  component: PassageHeader,
+  component: PassageSection,
   decorators: [
     (Story: PartialStoryFn): JSX.Element => (
       <div className="px-4">
@@ -18,32 +17,27 @@ const meta = preview.meta({
     ),
   ],
   args: {
-    count: "4 tasks",
-    actions: (
-      <button className="min-h-target px-2" type="button">
-        Settings
-      </button>
+    count: 3,
+    title: "Done",
+    children: (
+      <ul className="px-2.5">
+        <li>Draft the abstract</li>
+        <li>Book the reading room</li>
+        <li>Scan the 1890 ledger</li>
+      </ul>
     ),
   },
 });
 
-export const Header = meta.story({});
+export const Section = meta.story({});
 
-export const CountOnly = meta.story({
-  args: { count: "12 notes", actions: undefined },
-});
-
-export const Parts = meta.story({
+export const Empty = meta.story({
   render: () => (
-    <div className="flex flex-col gap-4">
-      <PassageEmpty>{PASSAGE_PAGE_COPY.empty("task")}</PassageEmpty>
-      <PassageSection count={3} title="Done">
-        <ul className="px-2.5">
-          <li>Draft the abstract</li>
-          <li>Book the reading room</li>
-          <li>Scan the 1890 ledger</li>
-        </ul>
-      </PassageSection>
-    </div>
+    <PassageEmpty>
+      {t("taskWords.empty", {
+        field: t("taskWords.addTask"),
+        button: t("passagePage.add"),
+      })}
+    </PassageEmpty>
   ),
 });

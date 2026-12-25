@@ -1,14 +1,12 @@
 import preview from "#.storybook/preview.tsx";
 import { TIME_ZONES } from "#storybook/shared/time-zones.ts";
+import { t } from "#tests/shared/site-text.ts";
 import { requestSignInLinkAction } from "@/actions/features/accounts/request-sign-in-link-action.ts";
 import { TextLink } from "@/components/base/typography.tsx";
 import { ContinueForm } from "@/components/features/accounts/continue-form.tsx";
 import { LinkRequestForm } from "@/components/features/accounts/link-request-form.tsx";
 import { SignInPanel } from "@/components/features/accounts/sign-in-panel.tsx";
 import { SIGN_IN_PATH } from "@/constants/shared/routes.ts";
-import { LOGIN_COPY } from "@/copy/features/accounts/login.ts";
-import { SIGNUP_COPY } from "@/copy/features/accounts/signup.ts";
-import { INVITATION_LINK_COPY } from "@/copy/features/grimoires/grimoire-members.ts";
 
 const meta = preview.meta({
   component: SignInPanel,
@@ -16,7 +14,7 @@ const meta = preview.meta({
     layout: "fullscreen",
   },
   args: {
-    intro: LOGIN_COPY.intro,
+    intro: t("login.intro"),
     children: <LinkRequestForm action={requestSignInLinkAction} />,
   },
 });
@@ -25,14 +23,14 @@ export const SignIn = meta.story({});
 
 export const SignUp = meta.story({
   args: {
-    intro: SIGNUP_COPY.intro,
+    intro: t("signup.intro"),
     children: (
       <>
         <LinkRequestForm action={requestSignInLinkAction} />
         <p className="text-center text-balance text-muted">
-          {SIGNUP_COPY.signInPrompt}{" "}
+          {t("signup.signInPrompt")}{" "}
           <TextLink className="whitespace-nowrap" href={SIGN_IN_PATH}>
-            {SIGNUP_COPY.signInLink}
+            {t("signup.signInLink")}
           </TextLink>
         </p>
       </>
@@ -42,7 +40,7 @@ export const SignUp = meta.story({
 
 export const Invitation = meta.story({
   args: {
-    intro: `${INVITATION_LINK_COPY.intro("Ada Lovelace", "Autumn Seminar")} ${INVITATION_LINK_COPY.needsName}`,
+    intro: `${t("invitationLink.intro", { invitedBy: "Ada Lovelace", grimoireName: "Autumn Seminar" })} ${t("linkPage.signupIntro")}`,
     children: (
       <ContinueForm
         token="story-invitation-token"

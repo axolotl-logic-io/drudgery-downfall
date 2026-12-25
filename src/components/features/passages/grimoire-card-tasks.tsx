@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import { type JSX, type ReactNode, useRef, useState } from "react";
 import { Button } from "@/components/base/button.tsx";
 import { mergeClasses } from "@/components/base/merge-classes.ts";
@@ -15,11 +16,10 @@ import type {
 } from "@/components/features/passages/passage-view.ts";
 import { returnFocus } from "@/components/features/passages/return-focus.ts";
 import { TaskDialog } from "@/components/features/passages/task-dialog.tsx";
-import { GRIMOIRE_OVERVIEW_COPY } from "@/copy/features/grimoires/grimoire-overview.ts";
-import { GRIMOIRES_PAGE_COPY } from "@/copy/features/grimoires/grimoires-page.ts";
 import { usePassageChanges } from "@/hooks/features/passages/use-passage-changes.ts";
 import { useTaskRuns } from "@/hooks/features/passages/use-task-runs.ts";
 import { useTallyCards } from "@/hooks/features/tallies/use-tally-cards.ts";
+import { itemWords } from "@/util/features/passages/item-words.ts";
 
 function GrimoireCardTasks({
   grimoireId,
@@ -36,6 +36,7 @@ function GrimoireCardTasks({
   readonly className?: string;
   readonly footer?: ReactNode;
 }): JSX.Element {
+  const t = useTranslations();
   const sectionRef = useRef<HTMLElement>(null);
   const addRef = useRef<HTMLButtonElement>(null);
   const [dialog, setDialog] = useState<PassageDialog | undefined>();
@@ -67,11 +68,10 @@ function GrimoireCardTasks({
             {passage.name}
             {passage.type === "task" && (
               <>
-                {GRIMOIRES_PAGE_COPY.separator}
-                {GRIMOIRE_OVERVIEW_COPY.passageSize(
-                  passage.type,
-                  shownCount(passage, shown),
-                )}
+                {t("grimoiresPage.separator")}
+                {t(`${itemWords(passage.type)}.passageSize`, {
+                  count: shownCount(passage, shown),
+                })}
               </>
             )}
           </Heading>
@@ -105,7 +105,7 @@ function GrimoireCardTasks({
               setDialog({ kind: "add" });
             }}
           >
-            {GRIMOIRES_PAGE_COPY.addTo(passage.name)}
+            {t("grimoiresPage.addTo", { name: passage.name })}
           </Button>
           {footer}
         </div>

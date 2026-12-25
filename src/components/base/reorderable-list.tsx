@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import {
   type JSX,
   type ReactNode,
@@ -22,7 +23,6 @@ import {
   ReorderContext,
   type ReorderTile,
 } from "@/components/base/reorder-context.ts";
-import { REORDER_COPY } from "@/copy/shared/reorder.ts";
 import { useReorderFocus } from "@/hooks/shared/use-reorder-focus.ts";
 import {
   type Crossing,
@@ -73,6 +73,7 @@ function ReorderableList({
     readonly busy: boolean;
   };
 }): JSX.Element {
+  const t = useTranslations();
   const ownRef = useRef<HTMLUListElement>(null);
   const listRef = ref ?? ownRef;
   const [drag, setDrag] = useState<Drag | undefined>(undefined);
@@ -100,11 +101,11 @@ function ReorderableList({
   function report(saving: Promise<boolean>, saved: string): void {
     saving
       .then((ok) => {
-        const message = ok ? saved : REORDER_COPY.failed;
+        const message = ok ? saved : t("reorder.failed");
         setAnnouncement(message);
       })
       .catch(() => {
-        setAnnouncement(REORDER_COPY.failed);
+        setAnnouncement(t("reorder.failed"));
       });
   }
   function transfer(id: string, to: string, before: string | undefined): void {
@@ -120,7 +121,7 @@ function ReorderableList({
         }
         return saved;
       }),
-      REORDER_COPY.moved,
+      t("reorder.moved"),
     );
   }
   function place(id: string, destination: Drop): void {
@@ -132,7 +133,7 @@ function ReorderableList({
       focusRef.current = id;
       report(
         onMove(id, destination.target, destination.tile),
-        REORDER_COPY.reordered,
+        t("reorder.reordered"),
       );
     }
   }

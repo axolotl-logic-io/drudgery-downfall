@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import { type JSX, type RefObject, useRef } from "react";
 import {
   ActionsMenu,
@@ -9,7 +10,6 @@ import {
 import { Button } from "@/components/base/button.tsx";
 import { Icon } from "@/components/base/icon.tsx";
 import { CADENCES } from "@/constants/features/streaks/streaks.ts";
-import { CADENCE_COPY } from "@/copy/features/streaks/cadence.ts";
 import type { Cadence } from "@/domain/features/streaks/streaks.ts";
 
 const ONE_OFF = "one-off";
@@ -21,12 +21,13 @@ function RepeatAction({
   readonly cadence: Cadence;
   readonly onChange: (cadence: Cadence) => void;
 }): JSX.Element {
+  const t = useTranslations();
   function repeat(): void {
     onChange(cadence);
   }
   return (
     <MenuAction icon="repeat" onSelect={repeat} value={cadence}>
-      {CADENCE_COPY.repeat(cadence)}
+      {t(`cadence.${cadence}.repeat`)}
     </MenuAction>
   );
 }
@@ -48,6 +49,7 @@ function CadenceMenu({
   readonly align: "start" | "end";
   readonly portal?: boolean;
 }): JSX.Element {
+  const t = useTranslations();
   const selectedRef = useRef<boolean>(false);
   function choose(next: Cadence | undefined): void {
     selectedRef.current = true;
@@ -63,10 +65,11 @@ function CadenceMenu({
     }
     return true;
   }
-  const label = CADENCE_COPY.choice(cadence);
+  const label: string =
+    cadence === undefined ? t("cadence.oneOff") : t(`cadence.${cadence}.label`);
   return (
     <ActionsMenu
-      label={CADENCE_COPY.menu(label)}
+      label={t("cadence.menu", { choice: label })}
       finalFocus={focusAfterClose}
       variant="picker"
       align={align}
@@ -77,7 +80,7 @@ function CadenceMenu({
           variant="secondary"
           className={className}
           data-selected={cadence !== undefined}
-          aria-label={CADENCE_COPY.menu(label)}
+          aria-label={t("cadence.menu", { choice: label })}
           disabled={disabled}
         >
           {cadence !== undefined && <Icon name="repeat" />}
@@ -87,7 +90,7 @@ function CadenceMenu({
       }
     >
       <MenuAction onSelect={oneOff} value={ONE_OFF}>
-        {CADENCE_COPY.choice(undefined)}
+        {t("cadence.oneOff")}
       </MenuAction>
       <MenuSeparator />
       {CADENCES.map((option) => (

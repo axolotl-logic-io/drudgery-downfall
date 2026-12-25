@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import { type JSX, useRef } from "react";
 import { PageWorkspace } from "@/components/base/page-workspace.tsx";
 import { ReorderableList } from "@/components/base/reorderable-list.tsx";
@@ -12,7 +13,6 @@ import {
 import { OutlineDialog } from "@/components/features/essays/outline-dialog.tsx";
 import { outlineView } from "@/components/features/essays/outline-view.ts";
 import { PassageEmpty } from "@/components/features/passages/passage-heading.tsx";
-import { ESSAY_COPY as COPY } from "@/copy/features/essays/essay.ts";
 import type { EssayAddress } from "@/domain/features/essays/essay-address.ts";
 import type { EssayOutline } from "@/domain/features/essays/essay-outline.ts";
 import {
@@ -32,6 +32,7 @@ function EssayPage({
   readonly viewer: UserId;
   readonly outline: EssayOutline;
 }): JSX.Element {
+  const t = useTranslations();
   const sectionRef = useRef<HTMLButtonElement>(null);
   const {
     nodes,
@@ -89,17 +90,24 @@ function EssayPage({
     <PageWorkspace inset="padded" gap={4}>
       <div className="min-w-0">
         <Heading size="group" className="ms-2 mb-1">
-          {COPY.outline}
+          {t("essay.outline")}
         </Heading>
         <OutlineTotals
           words={words}
           paragraphs={paragraphs}
           wordGoal={outline.wordGoal}
         />
-        {nodes.length === 0 && <PassageEmpty>{COPY.empty}</PassageEmpty>}
+        {nodes.length === 0 && (
+          <PassageEmpty>
+            {t("essay.empty", {
+              paragraph: t("essay.paragraph"),
+              section: t("essay.section"),
+            })}
+          </PassageEmpty>
+        )}
         <ReorderableList
           ref={listRef}
-          label={COPY.outline}
+          label={t("essay.outline")}
           className="min-w-0"
           tree={{ place, step, busy }}
         >

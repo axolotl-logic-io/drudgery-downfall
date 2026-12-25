@@ -1,11 +1,14 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import { type ChangeEvent, type JSX, type RefObject, useState } from "react";
 import { TextField } from "@/components/base/field.tsx";
 import { FieldHint } from "@/components/base/field-hint.tsx";
 import { paragraphGoal } from "@/components/features/essays/essay-goal.ts";
-import { ESSAY_WORD_GOAL_MAX } from "@/constants/features/essays/essays.ts";
-import { ESSAY_COPY } from "@/copy/features/essays/essay.ts";
+import {
+  ESSAY_WORD_GOAL_MAX,
+  WORDS_PER_PARAGRAPH,
+} from "@/constants/features/essays/essays.ts";
 import { ESSAY_WORD_GOAL } from "@/domain/features/essays/essay-goal.ts";
 
 function EssayWordGoalField({
@@ -15,6 +18,7 @@ function EssayWordGoalField({
   readonly goalRef: RefObject<HTMLInputElement | null>;
   readonly initialValue: string;
 }): JSX.Element {
+  const t = useTranslations();
   const [value, setValue] = useState(initialValue);
   function change(event: ChangeEvent<HTMLInputElement>): void {
     setValue(event.currentTarget.value);
@@ -22,14 +26,17 @@ function EssayWordGoalField({
   const { data: wordGoal } = ESSAY_WORD_GOAL.safeParse(value);
   const preview =
     wordGoal !== undefined && wordGoal !== null
-      ? ESSAY_COPY.paragraphGoalPreview(paragraphGoal(wordGoal))
+      ? t("essay.paragraphGoalPreview", {
+          count: paragraphGoal(wordGoal),
+          words: WORDS_PER_PARAGRAPH,
+        })
       : "";
   return (
     <div className="grid gap-1">
       <TextField
         ref={goalRef}
-        label={ESSAY_COPY.wordGoal}
-        hint={ESSAY_COPY.wordGoalHint}
+        label={t("essay.wordGoal")}
+        hint={t("essay.wordGoalHint")}
         name="wordGoal"
         type="number"
         inputMode="numeric"

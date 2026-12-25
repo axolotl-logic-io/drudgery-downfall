@@ -1,11 +1,11 @@
 import { z } from "zod";
-import { ESSAY_COPY as COPY } from "@/copy/features/essays/essay.ts";
 import type {
   ParagraphEditorView,
   ParagraphView,
 } from "@/domain/features/essays/paragraph.ts";
 import { createBrowserPreferences } from "@/hooks/shared/browser-preferences.ts";
 import { useBrowserPreference } from "@/hooks/shared/use-browser-preference.ts";
+import type { Translate } from "@/i18n/translate.ts";
 
 const CONTEXT_MODE = z.enum(["none", "before", "after", "both", "all"]);
 type ContextMode = z.infer<typeof CONTEXT_MODE>;
@@ -20,6 +20,7 @@ const preferences = createBrowserPreferences(
 );
 
 function contextParagraphs(
+  t: Translate,
   mode: ContextMode,
   { current, paragraphs, index }: ParagraphPlace,
 ): {
@@ -46,8 +47,8 @@ function contextParagraphs(
   return {
     before,
     after,
-    beforeLabel: COPY.contextModes.before,
-    afterLabel: COPY.contextModes.after,
+    beforeLabel: t("essay.contextModes.before"),
+    afterLabel: t("essay.contextModes.after"),
   };
 }
 

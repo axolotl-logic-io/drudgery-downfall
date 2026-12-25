@@ -1,8 +1,8 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import { useCallback } from "react";
 import { changeTaskAction } from "@/actions/features/passages/task-actions.ts";
-import { PASSAGES_COPY } from "@/copy/features/passages/passages.ts";
 import type { Passage } from "@/domain/features/passages/passage.ts";
 import type {
   PassageChangeRequest,
@@ -41,10 +41,11 @@ interface PassageChangeAction extends Omit<PassageChanges, "runOn"> {
 }
 
 function usePassageChangeAction(): PassageChangeAction {
+  const t = useTranslations();
   const show = useNotification();
   const { run: save, busy } = useGrimoireAction(
     changeTaskAction,
-    PASSAGES_COPY.changeFailed,
+    t("passages.changeFailed"),
   );
   const report = useCallback(
     function reportChange({
@@ -57,19 +58,19 @@ function usePassageChangeAction(): PassageChangeAction {
         show(problem ?? status, { error: problem !== undefined });
         return;
       }
-      show(status ?? PASSAGES_COPY.savedChange, {
+      show(status ?? t("passages.savedChange"), {
         action: {
-          label: PASSAGES_COPY.undo,
+          label: t("passages.undo"),
           run: (): Promise<boolean> =>
             save(history, {
-              savedStatus: PASSAGES_COPY.undoneChange,
+              savedStatus: t("passages.undoneChange"),
               report: reportChange,
               reportsLate: true,
             }),
         },
       });
     },
-    [save, show],
+    [save, show, t],
   );
   const run = useCallback(
     (request: PassageChangeRequest, outcome?: Outcome): Promise<boolean> =>

@@ -1,20 +1,20 @@
 import type { JSX } from "react";
 import { expect, test } from "vitest";
 import { page } from "vitest/browser";
-import { render } from "vitest-browser-react";
+import { render } from "#tests/runners/vitest/browser/shared/render-with-text-test-kit.tsx";
 import { sampleGrimoireId } from "#tests/runners/vitest/shared/id-test-kit.ts";
 import {
   reference,
   zoteroPassage,
 } from "#tests/runners/vitest/shared/zotero/reference-test-kit.ts";
+import { t } from "#tests/shared/site-text.ts";
 import { ZoteroPassagePage } from "@/components/features/zotero/zotero-passage-page.tsx";
-import { ZOTERO_COPY } from "@/copy/features/zotero/zotero.ts";
 import type { ZoteroPassage } from "@/domain/features/zotero/zotero-passage.ts";
 
 const GRIMOIRE_ID = sampleGrimoireId();
 const OUT_OF_DATE = /Zotero|sync failed/u;
-const { list, problems, unavailable }: typeof ZOTERO_COPY = ZOTERO_COPY;
-const NO_ACCESS_FOR_MEMBERS = `${unavailable["access-ended"]} ${list.askOwner}`;
+
+const NO_ACCESS_FOR_MEMBERS = `${t("zotero.unavailable.access-ended")} ${t("zotero.list.askOwner")}`;
 
 function passagePage(
   more: Partial<ZoteroPassage>,
@@ -36,7 +36,7 @@ test.for([
   {
     state: "the collection can't be reached",
     zotero: { unavailable: "access-ended" },
-    owner: problems["access-ended"],
+    owner: t("zotero.problems.access-ended"),
     member: NO_ACCESS_FOR_MEMBERS,
   },
   {
@@ -45,7 +45,7 @@ test.for([
       unavailable: "access-ended",
       lastSyncProblem: "access-ended",
     },
-    owner: problems["access-ended"],
+    owner: t("zotero.problems.access-ended"),
     member: NO_ACCESS_FOR_MEMBERS,
   },
   {
@@ -54,7 +54,7 @@ test.for([
       unavailable: "access-ended",
       lastSyncProblem: "zotero-unavailable",
     },
-    owner: `${problems["access-ended"]} ${list.failed} ${problems["zotero-unavailable"]}`,
+    owner: `${t("zotero.problems.access-ended")} ${t("zotero.list.failed")} ${t("zotero.problems.zotero-unavailable")}`,
     member: NO_ACCESS_FOR_MEMBERS,
   },
   {
@@ -62,8 +62,8 @@ test.for([
     zotero: {
       lastSyncProblem: "zotero-busy",
     },
-    owner: `${list.failed} ${problems["zotero-busy"]}`,
-    member: `${list.failed} ${list.askOwner}`,
+    owner: `${t("zotero.list.failed")} ${t("zotero.problems.zotero-busy")}`,
+    member: `${t("zotero.list.failed")} ${t("zotero.list.askOwner")}`,
   },
 ] as const)(
   "each reader sees one notice when $state",

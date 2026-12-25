@@ -9,6 +9,7 @@ import {
   zoteroPassage,
 } from "#tests/runners/vitest/shared/zotero/reference-test-kit.ts";
 import { newPassageKindName } from "#tests/shared/parts/new-passage/names.ts";
+import { t } from "#tests/shared/site-text.ts";
 import { named } from "#tests/shared/stable/named.ts";
 import {
   changeZoteroReferenceAction,
@@ -22,14 +23,10 @@ import {
 import { NewPassageDialog } from "@/components/features/grimoires/new-passage-dialog.tsx";
 import { ZoteroPassagePage } from "@/components/features/zotero/zotero-passage-page.tsx";
 import { ZoteroSetupPanel } from "@/components/features/zotero/zotero-setup.tsx";
-import { GRIMOIRE_OVERVIEW_COPY } from "@/copy/features/grimoires/grimoire-overview.ts";
-import { ZOTERO_COPY } from "@/copy/features/zotero/zotero.ts";
 import type { ZoteroSetup } from "@/domain/features/zotero/zotero-setup.ts";
 import { grimoirePath } from "@/util/features/grimoires/grimoire-path.ts";
 import { plainText } from "@/util/features/zotero/entry-text.ts";
 
-const LIST = ZOTERO_COPY.list;
-const SETUP = ZOTERO_COPY.setup;
 const GRIMOIRE_ID = sampleGrimoireId();
 const DROPPED = new TypeError("Failed to fetch");
 const EMMA = reference("Austen, Jane", "Emma");
@@ -49,8 +46,6 @@ const PASSAGE = (
     owner={true}
   />
 );
-
-const DIALOG = GRIMOIRE_OVERVIEW_COPY.newPassage;
 
 function setupPanel(setup?: ZoteroSetup): JSX.Element {
   const href = grimoirePath(GRIMOIRE_ID);
@@ -84,42 +79,57 @@ describe("requests to Zotero that get no answer", () => {
   test("a reference's checkmark goes back and the page says it was not saved", async () => {
     await renderInSite(PASSAGE);
     const check = page.getByRole(
-      ...named("checkbox", LIST.check(plainText(EMMA.entry))),
+      ...named(
+        "checkbox",
+        t("zotero.list.check", { entry: plainText(EMMA.entry) }),
+      ),
     );
     await check.click();
 
-    await expect.element(page.getByText(LIST.changeFailed)).toBeVisible();
+    await expect
+      .element(page.getByText(t("zotero.list.changeFailed")))
+      .toBeVisible();
     await expect.element(check).not.toBeChecked();
   });
 
   test("disconnect says that it failed and keeps the account", async () => {
     await renderInSite(setupPanel(CONNECTED));
     const disconnect = page.getByRole(
-      ...named("button", SETUP.steps.disconnect),
+      ...named("button", t("zotero.setup.steps.disconnect")),
     );
     await disconnect.click();
 
     await expect
       .element(page.getByRole("alertdialog"))
-      .toMatchTextContent(SETUP.disconnectConfirm.description);
+      .toMatchTextContent(t("zotero.setup.disconnectConfirm.description"));
 
     await page
       .getByRole("alertdialog")
-      .getByRole(...named("button", SETUP.disconnectConfirm.confirm))
+      .getByRole(
+        ...named("button", t("zotero.setup.disconnectConfirm.confirm")),
+      )
       .click();
 
     await expect.element(page.getByRole("alertdialog")).not.toBeInTheDocument();
-    await expect.element(page.getByText(SETUP.disconnectFailed)).toBeVisible();
+    await expect
+      .element(page.getByText(t("zotero.setup.disconnectFailed")))
+      .toBeVisible();
     await expect.element(disconnect).toBeEnabled();
   });
 
   test("connect shows the failure beside its button", async () => {
     await renderInSite(setupPanel({ kind: "not-connected" }));
-    const connect = page.getByRole(...named("button", SETUP.connect));
+    const connect = page.getByRole(
+      ...named("button", t("zotero.setup.connect")),
+    );
     await connect.click();
 
     await expect
-      .element(page.getByRole("alert").filter({ hasText: SETUP.connectUnsent }))
+      .element(
+        page
+          .getByRole("alert")
+          .filter({ hasText: t("zotero.setup.connectUnsent") }),
+      )
       .toBeVisible();
     await expect.element(connect).toBeEnabled();
   });
@@ -127,16 +137,18 @@ describe("requests to Zotero that get no answer", () => {
   test("create keeps the collection and checkmarks the owner chose", async () => {
     await renderInSite(setupPanel(CONNECTED));
     const gardens = page.getByRole(...named("radio", "Gardens"));
-    const checkable = page.getByRole(...named("checkbox", SETUP.checkable));
+    const checkable = page.getByRole(
+      ...named("checkbox", t("zotero.setup.checkable")),
+    );
     await gardens.click();
     await checkable.click();
-    await page.getByRole(...named("button", SETUP.create)).click();
+    await page.getByRole(...named("button", t("zotero.setup.create"))).click();
 
     await expect
       .element(
         page
           .getByRole("alert")
-          .filter({ hasText: GRIMOIRE_OVERVIEW_COPY.newPassage.failed }),
+          .filter({ hasText: t("grimoireOverview.newPassage.failed") }),
       )
       .toBeVisible();
     await expect.element(gardens).toBeChecked();
@@ -151,22 +163,22 @@ describe("a sync that fails", () => {
       reply: (): ReturnType<typeof syncZoteroPassageAction> =>
         Promise.resolve({
           kind: "problem",
-          text: ZOTERO_COPY.problems["zotero-unavailable"],
+          text: t("zotero.problems.zotero-unavailable"),
         }),
-      message: ZOTERO_COPY.problems["zotero-unavailable"],
+      message: t("zotero.problems.zotero-unavailable"),
     },
     {
       answer: "no answer",
       reply: (): ReturnType<typeof syncZoteroPassageAction> =>
         Promise.reject(DROPPED),
-      message: LIST.syncFailed,
+      message: t("zotero.list.syncFailed"),
     },
   ])(
     "$answer shows its message, and Sync can be pressed again",
     async ({ reply, message }) => {
       vi.mocked(syncZoteroPassageAction).mockImplementationOnce(reply);
       await renderInSite(PASSAGE);
-      const sync = page.getByRole(...named("button", LIST.sync));
+      const sync = page.getByRole(...named("button", t("zotero.list.sync")));
       await sync.click();
 
       await expect.element(page.getByText(message)).toBeVisible();
@@ -180,22 +192,35 @@ describe("the import of a collection", () => {
     const create = holdAction(vi.mocked(createZoteroPassageAction));
     await renderInSite(setupPanel(CONNECTED));
     const dialog = page.getByRole(
-      ...named("dialog", DIALOG.titleOf("zotero-collection")),
+      ...named(
+        "dialog",
+        t("grimoireOverview.newPassage.titleOf", {
+          kind: t("passages.kinds.zotero-collection"),
+        }),
+      ),
     );
-    const cancel = dialog.getByRole(...named("button", DIALOG.cancel));
+    const cancel = dialog.getByRole(
+      ...named("button", t("grimoireOverview.newPassage.cancel")),
+    );
     await page.getByRole(...named("radio", "Gardens")).click();
-    await page.getByRole(...named("button", SETUP.create)).click();
+    await page.getByRole(...named("button", t("zotero.setup.create"))).click();
     await create.called;
 
     await expect
-      .element(page.getByRole(...named("button", SETUP.creating)))
+      .element(page.getByRole(...named("button", t("zotero.setup.creating"))))
       .toBeDisabled();
     await expect.element(cancel).toBeDisabled();
     await expect
-      .element(dialog.getByRole(...named("button", DIALOG.close)))
+      .element(
+        dialog.getByRole(
+          ...named("button", t("grimoireOverview.newPassage.close")),
+        ),
+      )
       .toBeDisabled();
 
-    create.answer({ error: SETUP.importProblems["zotero-unavailable"] });
+    create.answer({
+      error: t("zotero.setup.importProblems.zotero-unavailable"),
+    });
 
     await expect.element(cancel).toBeEnabled();
     await cancel.click();
@@ -205,11 +230,15 @@ describe("the import of a collection", () => {
 
 describe("focus in the Zotero step", () => {
   const firstCollection = page.getByRole(...named("radio", "Botany"));
-  const next = page.getByRole(...named("button", DIALOG.next));
+  const next = page.getByRole(
+    ...named("button", t("grimoireOverview.newPassage.next")),
+  );
 
   test("goes to the first collection when the step opens", async () => {
     await renderInSite(setupPanel(CONNECTED));
-    await page.getByRole(...named("button", DIALOG.back)).click();
+    await page
+      .getByRole(...named("button", t("grimoireOverview.newPassage.back")))
+      .click();
     await next.click();
 
     await expect.element(firstCollection).toHaveFocus();
@@ -219,7 +248,7 @@ describe("focus in the Zotero step", () => {
     const view = await renderInSite(setupPanel());
     await page
       .getByRole(
-        ...named("button", GRIMOIRE_OVERVIEW_COPY.allPassages.newPassage),
+        ...named("button", t("grimoireOverview.allPassages.newPassage")),
       )
       .click();
     const status = page.getByRole("dialog").getByRole("status").element();
@@ -231,9 +260,15 @@ describe("focus in the Zotero step", () => {
       .click();
     await next.click();
 
-    await expect.element(status).toHaveTextContent(DIALOG.loadingZotero);
     await expect
-      .element(page.getByRole(...named("button", DIALOG.back)))
+      .element(status)
+      .toHaveTextContent(t("grimoireOverview.newPassage.loadingZotero"));
+    await expect
+      .element(
+        page.getByRole(
+          ...named("button", t("grimoireOverview.newPassage.back")),
+        ),
+      )
       .toHaveFocus();
 
     await view.rerender(setupPanel(CONNECTED));
@@ -245,10 +280,14 @@ describe("focus in the Zotero step", () => {
   test("goes to Connect once Zotero is disconnected", async () => {
     const disconnect = holdAction(vi.mocked(disconnectZoteroAction));
     const view = await renderInSite(setupPanel(CONNECTED));
-    await page.getByRole(...named("button", SETUP.steps.disconnect)).click();
+    await page
+      .getByRole(...named("button", t("zotero.setup.steps.disconnect")))
+      .click();
     await page
       .getByRole("alertdialog")
-      .getByRole(...named("button", SETUP.disconnectConfirm.confirm))
+      .getByRole(
+        ...named("button", t("zotero.setup.disconnectConfirm.confirm")),
+      )
       .click();
     await disconnect.called;
     await expect.element(page.getByRole("alertdialog")).not.toBeInTheDocument();
@@ -256,7 +295,7 @@ describe("focus in the Zotero step", () => {
     disconnect.answer({ kind: "saved", revoked: true });
 
     await expect
-      .element(page.getByRole(...named("button", SETUP.connect)))
+      .element(page.getByRole(...named("button", t("zotero.setup.connect"))))
       .toHaveFocus();
   });
 });

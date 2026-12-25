@@ -1,7 +1,7 @@
 import type { JSX } from "react";
 import { describe, expect, test } from "vitest";
 import { userEvent } from "vitest/browser";
-import { render } from "vitest-browser-react";
+import { render } from "#tests/runners/vitest/browser/shared/render-with-text-test-kit.tsx";
 import { requireTestCondition } from "#tests/shared/condition-test-kit.ts";
 import { AddBoxField } from "@/components/base/add-box.tsx";
 import { ChoiceField } from "@/components/base/choice-input.tsx";

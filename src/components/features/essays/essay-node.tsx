@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { useTranslations } from "next-intl";
 import type { JSX } from "react";
 import {
   ActionsMenu,
@@ -15,10 +16,10 @@ import type {
   OutlineDialogMode,
   OutlineRow,
 } from "@/components/features/essays/outline-view.ts";
-import { ESSAY_COPY as COPY } from "@/copy/features/essays/essay.ts";
 import type { EssayAddress } from "@/domain/features/essays/essay-address.ts";
 import type { Destination, NodeId } from "@/domain/features/essays/outline.ts";
 import { paragraphPath } from "@/util/features/essays/essay-path.ts";
+import { formatCount } from "@/util/shared/count.ts";
 
 function EssayNode({
   row,
@@ -43,6 +44,7 @@ function EssayNode({
   readonly onOpenDialog: (mode: OutlineDialogMode) => void;
   readonly onRemove: (id: NodeId) => void;
 }): JSX.Element {
+  const t = useTranslations();
   const { node, depth, count, up, down } = row;
   const label = node.kind === "section" ? node.name : (preview ?? "");
   function fold(): void {
@@ -78,11 +80,11 @@ function EssayNode({
   function removeNode(): void {
     onRemove(node.id);
   }
-  let size = COPY.sectionCount(count);
-  let sizeLabel = COPY.paragraphs(count);
+  let size = t("essay.sectionCount", { count });
+  let sizeLabel = t("essay.paragraphs", { count });
   if (node.kind === "paragraph") {
-    size = COPY.wordCount(count);
-    sizeLabel = COPY.words(count);
+    size = formatCount(count);
+    sizeLabel = t("essay.words", { count });
   }
   const chevron: "chevron-right" | "chevron-down" = folded
     ? "chevron-right"
@@ -124,29 +126,31 @@ function EssayNode({
         <span aria-hidden={true}>{size}</span>
         <span className="sr-only">{sizeLabel}</span>
       </span>
-      {marked === true && <span className="sr-only">{COPY.lastEdited}</span>}
-      <ActionsMenu label={COPY.actions(label)} disabled={busy}>
+      {marked === true && (
+        <span className="sr-only">{t("essay.lastEdited")}</span>
+      )}
+      <ActionsMenu label={t("essay.actions", { node: label })} disabled={busy}>
         <MenuAction
           icon="chevron-up"
           disabled={up === undefined}
           onSelect={moveUp}
         >
-          {COPY.up}
+          {t("essay.up")}
         </MenuAction>
         <MenuAction
           icon="chevron-down"
           disabled={down === undefined}
           onSelect={moveDown}
         >
-          {COPY.down}
+          {t("essay.down")}
         </MenuAction>
         <MenuAction icon="chevron-right" onSelect={moveTo}>
-          {COPY.moveTo}
+          {t("essay.moveTo")}
         </MenuAction>
         {node.kind === "section" && (
           <>
             <MenuAction icon="pencil" onSelect={rename}>
-              {COPY.rename}
+              {t("essay.rename")}
             </MenuAction>
             <MenuLink
               icon="list-essay"
@@ -155,10 +159,10 @@ function EssayNode({
               })}
               onSelect={unfold}
             >
-              {COPY.insertParagraphInside}
+              {t("essay.insertParagraphInside")}
             </MenuLink>
             <MenuAction icon="section" onSelect={addInside}>
-              {COPY.insertSectionInside}
+              {t("essay.insertSectionInside")}
             </MenuAction>
           </>
         )}
@@ -168,10 +172,10 @@ function EssayNode({
             place: { kind: "after", id: node.id },
           })}
         >
-          {COPY.insertAfter}
+          {t("essay.insertAfter")}
         </MenuLink>
         <MenuAction icon="trash" tone="danger" onSelect={removeNode}>
-          {COPY.remove}
+          {t("essay.remove")}
         </MenuAction>
       </ActionsMenu>
     </ReorderableItem>

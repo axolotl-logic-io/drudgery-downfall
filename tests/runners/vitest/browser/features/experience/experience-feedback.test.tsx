@@ -1,8 +1,8 @@
 import type { JSX } from "react";
 import { describe, expect, onTestFinished, test, vi } from "vitest";
 import { page } from "vitest/browser";
-import { render } from "vitest-browser-react";
 import { readFeedbackTotals } from "#tests/runners/vitest/browser/shared/experience-reads-test-kit.ts";
+import { render } from "#tests/runners/vitest/browser/shared/render-with-text-test-kit.tsx";
 import {
   boxOfNow,
   setViewport,
@@ -13,11 +13,11 @@ import {
 } from "#tests/runners/vitest/shared/current-user-test-kit.ts";
 import { GLUTTON } from "#tests/shared/fight-view-test-kit.ts";
 import { NARROWEST_VIEWPORT } from "#tests/shared/sideways-scroll-test-kit.ts";
+import { t } from "#tests/shared/site-text.ts";
 import { named } from "#tests/shared/stable/named.ts";
 import { ExperienceFeedback } from "@/components/features/experience/experience-feedback.tsx";
 import { SiteHeader } from "@/components/features/site/site-header.tsx";
 import { TrailBand } from "@/components/features/site/trail-band.tsx";
-import { EXPERIENCE_COPY } from "@/copy/features/experience/experience.ts";
 import type { Experience } from "@/domain/features/experience/experience.ts";
 import type {
   MonsterDamage,
@@ -88,7 +88,7 @@ describe("experience feedback", () => {
     signInAs(SIGNED_IN_USER);
     await setViewport(NARROWEST_VIEWPORT);
     const screen = await render(await frame(BEFORE));
-    const status = page.getByRole(...named("status", EXPERIENCE_COPY.heading));
+    const status = page.getByRole(...named("status", t("experience.heading")));
 
     expect(status.element()).toBeEmptyDOMElement();
 
@@ -132,7 +132,7 @@ describe("experience feedback", () => {
       vi.useRealTimers();
     });
     await screen.rerender(await frame(after, "Tasks", gains));
-    const status = page.getByRole(...named("status", EXPERIENCE_COPY.heading));
+    const status = page.getByRole(...named("status", t("experience.heading")));
     vi.advanceTimersByTime(stays - 1);
 
     expect(vi.getTimerCount()).toBe(1);
@@ -150,7 +150,7 @@ describe("experience feedback", () => {
     await screen.rerender(await frame(NEXT_CIRCLE, "Tasks", gains));
 
     await expect
-      .element(page.getByRole(...named("status", EXPERIENCE_COPY.heading)))
+      .element(page.getByRole(...named("status", t("experience.heading"))))
       .toHaveTextContent(
         "+120 experience. Reached circle 7 · Initiate. +2 health. 3 damage dealt. Slew the Glutton.",
       );

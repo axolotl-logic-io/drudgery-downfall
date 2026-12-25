@@ -1,8 +1,8 @@
 "use server";
 
+import { getTranslations } from "next-intl/server";
 import { z } from "zod";
 import { pinAction } from "@/actions/shared/pin-action.ts";
-import { PASSAGES_COPY } from "@/copy/features/passages/passages.ts";
 import {
   PASSAGE_ID,
   type PassageId,
@@ -22,9 +22,10 @@ const REQUEST = z.object({
 });
 
 async function changePassagePinAction(request: unknown): Promise<ActionResult> {
+  const t = await getTranslations();
   const input = REQUEST.safeParse(request);
   if (!input.success) {
-    return { kind: "problem", text: PASSAGES_COPY.invalidChange };
+    return { kind: "problem", text: t("passages.changeProblems.invalid") };
   }
   const { grimoireId, change } = input.data;
   const result = await pinAction(async () => {
@@ -38,11 +39,11 @@ async function changePassagePinAction(request: unknown): Promise<ActionResult> {
       target,
       edge,
     });
-  }, PASSAGES_COPY.pinFailed);
+  }, t("passages.pinFailed"));
   if (result.kind === "saved") {
     return result;
   }
-  return { kind: "problem", text: result.text ?? PASSAGES_COPY.unavailable };
+  return { kind: "problem", text: result.text ?? t("passages.unavailable") };
 }
 
 export { changePassagePinAction };

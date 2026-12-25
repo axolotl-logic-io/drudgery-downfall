@@ -1,10 +1,9 @@
 "use server";
 
+import { getTranslations } from "next-intl/server";
 import { z } from "zod";
 import { savedPassageChange } from "@/actions/features/passages/saved-passage-change.ts";
 import { refuseAppError } from "@/actions/shared/refuse-app-error.ts";
-import { HOME_COPY } from "@/copy/features/home/home.ts";
-import { PASSAGES_COPY } from "@/copy/features/passages/passages.ts";
 import {
   type SavedPassageChange,
   TASK_NUMBER,
@@ -24,9 +23,10 @@ const MARK_REQUEST = z.object({
 async function markTaskPeriodAction(
   request: unknown,
 ): Promise<ActionResult<SavedPassageChange>> {
+  const t = await getTranslations();
   const mark = MARK_REQUEST.safeParse(request).data;
   if (mark === undefined) {
-    return { kind: "problem", text: PASSAGES_COPY.invalidChange };
+    return { kind: "problem", text: t("passages.changeProblems.invalid") };
   }
   const { grimoireId } = mark;
   return await refuseAppError(
@@ -34,7 +34,7 @@ async function markTaskPeriodAction(
       const user = await requireUser();
       const marked = await markTaskPeriod(user.id, grimoireId, mark);
       if (marked.kind !== "saved") {
-        return { kind: "problem", text: HOME_COPY.markUnavailable };
+        return { kind: "problem", text: t("home.markUnavailable") };
       }
       if (marked.change === undefined) {
         return { kind: "saved" };
@@ -43,7 +43,7 @@ async function markTaskPeriodAction(
       return savedPassageChange({ grimoireId, passageId }, version);
     },
     (text) => ({ kind: "problem", text }),
-    HOME_COPY.markFailed,
+    t("home.markFailed"),
   );
 }
 

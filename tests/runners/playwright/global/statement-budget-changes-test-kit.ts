@@ -6,7 +6,7 @@ import {
   PAGE_CHANGES,
   seedPageChange,
 } from "#tests/runners/playwright/shared/page-changes-test-kit.ts";
-import { grimoirePanel } from "#tests/runners/playwright/shared/parts/grimoire-panel/playwright.ts";
+import { essayPanel } from "#tests/runners/playwright/shared/parts/essay-panel/playwright.ts";
 import { syncZoteroPassage } from "#tests/runners/playwright/shared/parts/zotero/playwright.ts";
 import {
   formStatus,
@@ -19,6 +19,7 @@ import {
   open,
 } from "#tests/runners/playwright/shared/stable/playwright.ts";
 import { GNOME } from "#tests/shared/fight-view-test-kit.ts";
+import { t } from "#tests/shared/site-text.ts";
 import { named } from "#tests/shared/stable/named.ts";
 import {
   savedPassage,
@@ -30,12 +31,7 @@ import {
   bookBib,
   zoteroGrimoire,
 } from "#tests/shared/zotero/zotero-test-kit.ts";
-import { ACCOUNT_COPY } from "@/copy/features/accounts/account.ts";
-import { LINK_PAGE_COPY, LOGIN_COPY } from "@/copy/features/accounts/login.ts";
-import { ESSAY_COPY } from "@/copy/features/essays/essay.ts";
-import { FIGHTS_COPY } from "@/copy/features/fights/fights.ts";
-import { GRIMOIRE_OVERVIEW_COPY } from "@/copy/features/grimoires/grimoire-overview.ts";
-import { PASSAGES_COPY } from "@/copy/features/passages/passages.ts";
+import { SIGN_IN_LINK_MINUTES } from "@/constants/features/accounts/accounts.ts";
 import type { User } from "@/domain/features/accounts/user.ts";
 import type { EssayAddress } from "@/domain/features/essays/essay-address.ts";
 import type { PassageAddress } from "@/server/shared/db/grimoire-write-lock.ts";
@@ -126,13 +122,13 @@ async function saveParagraph(setup: Setup): Promise<Perform> {
     account,
     paragraphPath(await largeEssay(setup), { place: { kind: "end" } }),
   );
-  const field = page.getByRole(...named("textbox", ESSAY_COPY.paragraphText));
+  const field = page.getByRole(...named("textbox", t("essay.paragraphText")));
   await fillEditable(field, "The river rose.");
   return async (): Promise<void> => {
-    await click(page.getByRole(...named("button", ESSAY_COPY.save)));
+    await click(page.getByRole(...named("button", t("essay.save"))));
     const count = LARGE.tasksInEachPassage + 1;
     await expect(
-      page.getByText(ESSAY_COPY.paragraphPlace(count, count)),
+      page.getByText(t("essay.paragraphPlace", { place: count, count })),
     ).toBeVisible();
   };
 }
@@ -140,16 +136,16 @@ async function saveParagraph(setup: Setup): Promise<Perform> {
 async function addEssayNote(setup: Setup): Promise<Perform> {
   const { page, account } = setup;
   await logIn(page, account, essayPath(await largeEssay(setup)));
-  await grimoirePanel.open(page);
-  await grimoirePanel.show(page, "notes");
-  await click(page.getByRole(...named("button", ESSAY_COPY.notes.add)));
+  await essayPanel.open(page);
+  await essayPanel.show(page, "notes");
+  await click(page.getByRole(...named("button", t("essay.notes.add"))));
   await fill(
-    page.getByRole(...named("textbox", ESSAY_COPY.notes.field)),
+    page.getByRole(...named("textbox", t("essay.notes.field"))),
     "Ask about 1801",
   );
   return async (): Promise<void> => {
-    await click(page.getByRole(...named("button", ESSAY_COPY.notes.save)));
-    const notes = page.getByRole(...named("list", ESSAY_COPY.notes.heading));
+    await click(page.getByRole(...named("button", t("essay.notes.save"))));
+    const notes = page.getByRole(...named("list", t("essay.notes.heading")));
     await expect(notes.getByText("Ask about 1801")).toBeVisible();
   };
 }
@@ -160,7 +156,9 @@ async function pinPassage(setup: Setup): Promise<Perform> {
   await logIn(page, account, grimoirePath(grimoireId));
   return async (): Promise<void> => {
     await click(
-      page.getByRole(...named("button", GRIMOIRE_OVERVIEW_COPY.pin("Rivers"))),
+      page.getByRole(
+        ...named("button", t("grimoireOverview.pin", { name: "Rivers" })),
+      ),
     );
     await expect(page.getByRole(...named("heading", "Rivers"))).toBeVisible();
   };
@@ -172,11 +170,13 @@ async function removeTask(setup: Setup): Promise<Perform> {
   await logIn(page, account, grimoirePath(grimoireId, passageId));
   const task = "Water the ferns 1";
   const actions = page.getByRole(
-    ...named("button", PASSAGES_COPY.actions(task)),
+    ...named("button", t("passages.actions", { text: task })),
   );
   await click(actions);
   return async (): Promise<void> => {
-    await click(page.getByRole(...named("menuitem", PASSAGES_COPY.removeTask)));
+    await click(
+      page.getByRole(...named("menuitem", t("taskWords.removeTask"))),
+    );
     await expect(actions).toHaveCount(0);
   };
 }
@@ -192,10 +192,14 @@ async function startFight(setup: Setup): Promise<Perform> {
   await logIn(page, account, "/badlands");
   return async (): Promise<void> => {
     await click(
-      page.getByRole(...named("button", FIGHTS_COPY.fightMonster(GNOME.name))),
+      page.getByRole(
+        ...named("button", t("fights.fightMonster", { monster: GNOME.name })),
+      ),
     );
     await expect(
-      page.getByRole(...named("meter", FIGHTS_COPY.meter(GNOME))),
+      page.getByRole(
+        ...named("meter", t("fights.meter", { monster: GNOME.name })),
+      ),
     ).toBeVisible();
   };
 }
@@ -203,12 +207,12 @@ async function startFight(setup: Setup): Promise<Perform> {
 async function setName({ page, account }: Setup): Promise<Perform> {
   await logIn(page, account, "/settings");
   await fill(
-    page.getByRole(...named("textbox", ACCOUNT_COPY.nameLabel)),
+    page.getByRole(...named("textbox", t("account.nameLabel"))),
     "Waddles",
   );
   return async (): Promise<void> => {
-    await click(page.getByRole(...named("button", ACCOUNT_COPY.saveName)));
-    await expect(page.getByText(ACCOUNT_COPY.nameSaved)).toBeVisible();
+    await click(page.getByRole(...named("button", t("account.saveName"))));
+    await expect(page.getByText(t("account.nameSaved"))).toBeVisible();
   };
 }
 
@@ -224,12 +228,14 @@ async function syncZotero({ page, account }: Setup): Promise<Perform> {
 async function requestSignInLink({ page, account }: Setup): Promise<Perform> {
   await open(page, "/login");
   await fill(
-    page.getByRole(...named("textbox", LOGIN_COPY.emailLabel)),
+    page.getByRole(...named("textbox", t("login.emailLabel"))),
     account.email,
   );
   return async (): Promise<void> => {
-    await click(page.getByRole(...named("button", LOGIN_COPY.send)));
-    await expect(formStatus(page)).toHaveText(LOGIN_COPY.checkEmail);
+    await click(page.getByRole(...named("button", t("login.send"))));
+    await expect(formStatus(page)).toHaveText(
+      t("login.checkEmail", { minutes: SIGN_IN_LINK_MINUTES }),
+    );
     await waitForOutboxEntriesTo(account.email, 1);
   };
 }
@@ -237,7 +243,7 @@ async function requestSignInLink({ page, account }: Setup): Promise<Perform> {
 async function continueFromLink({ page, account }: Setup): Promise<Perform> {
   await open(page, await newSignInLink(page, account.email));
   return async (): Promise<void> => {
-    await click(page.getByRole(...named("button", LINK_PAGE_COPY.continue)));
+    await click(page.getByRole(...named("button", t("linkPage.continue"))));
     await expect(page).toHaveURL("/");
   };
 }

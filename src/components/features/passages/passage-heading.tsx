@@ -2,24 +2,9 @@ import { type JSX, type ReactNode, useId } from "react";
 import { FolioDivider } from "@/components/base/folio-divider.tsx";
 import { EmptyText } from "@/components/base/form-message.tsx";
 import { Heading } from "@/components/base/typography.tsx";
-import { formatCount } from "@/copy/shared/count.ts";
+import { formatCount } from "@/util/shared/count.ts";
 
 const COUNT_SEPARATOR = "·";
-
-function PassageHeader({
-  count,
-  actions,
-}: {
-  readonly count: ReactNode;
-  readonly actions?: ReactNode;
-}): JSX.Element {
-  return (
-    <div className="-me-2 flex min-h-target min-w-0 items-center gap-x-1">
-      <p className="min-w-0 flex-1 text-muted">{count}</p>
-      {actions}
-    </div>
-  );
-}
 
 function PassageEmpty({
   children,
@@ -64,4 +49,4 @@ function PassageSection({
   );
 }
 
-export { PassageEmpty, PassageHeader, PassageSection };
+export { PassageEmpty, PassageSection };

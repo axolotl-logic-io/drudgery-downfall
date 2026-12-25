@@ -1,37 +1,49 @@
-import { useEffect } from "react";
+import { useEffect, useEffectEvent } from "react";
 import { reportAsyncEventFailure } from "@/components/base/async-event.ts";
-import { HTTP_STATUS } from "@/constants/shared/http-status.ts";
-import { MS_PER_MINUTE } from "@/constants/shared/time.ts";
+import {
+  SHARED_SCHEDULE,
+  type SharedSchedule,
+} from "@/domain/features/timer/current-timer.ts";
+import type { UserId } from "@/domain/shared/ids.ts";
 
-const SYNC_INTERVAL_MS: number = MS_PER_MINUTE;
-const SHARED_SYNC_INTERVAL_MS = 5000;
+const SHARED_SYNC_INTERVAL_MS = 30_000;
 
+async function fetchTimer(path: string, signal: AbortSignal): Promise<unknown> {
+  const response = await fetch(new URL(path, globalThis.location.href), {
+    signal,
+  });
+  return response.ok ? await response.json() : undefined;
+}
+
+// With an interval, it also asks as the page opens.
 function useTimerSync(
-  path: string | undefined,
-  onData: (data: unknown) => void,
-  intervalMs: number,
+  account: UserId | undefined,
+  onShared: (
+    shared: SharedSchedule,
+    signal: AbortSignal,
+  ) => void | Promise<void>,
+  intervalMs?: number,
 ): void {
+  const receive = useEffectEvent(onShared);
   useEffect((): (() => void) | undefined => {
-    if (path === undefined) {
+    if (account === undefined) {
       return undefined;
     }
-    const url = new URL(path, globalThis.location.href);
+    const path = `/api/timer/${account}`;
     const request = new AbortController();
+    const { signal } = request;
     let isRefreshing = false;
-    let isSignedOut = false;
+    let interval: ReturnType<typeof setInterval> | undefined;
     async function refresh(): Promise<void> {
       if (isRefreshing) {
         return;
       }
       isRefreshing = true;
       try {
-        const response = await fetch(url, { signal: request.signal });
-        isSignedOut = response.status === HTTP_STATUS.unauthorized;
-        if (response.ok) {
-          const data: unknown = await response.json();
-          if (!request.signal.aborted) {
-            onData(data);
-          }
+        const data = await fetchTimer(path, signal);
+        const shared = SHARED_SCHEDULE.safeParse(data).data;
+        if (shared !== undefined && !signal.aborted) {
+          await receive(shared, signal);
         }
       } catch {
         // Keep showing the last schedule.
@@ -43,20 +55,18 @@ function useTimerSync(
         reportAsyncEventFailure(refresh());
       }
     }
-    const interval = setInterval(() => {
-      if (!isSignedOut) {
-        sync();
-      }
-    }, intervalMs);
-    document.addEventListener("visibilitychange", sync);
-    globalThis.addEventListener("focus", sync);
+    if (intervalMs !== undefined) {
+      sync();
+      interval = setInterval(sync, intervalMs);
+    }
+    document.addEventListener("visibilitychange", sync, { signal });
+    globalThis.addEventListener("focus", sync, { signal });
+    globalThis.addEventListener("online", sync, { signal });
     return (): void => {
       request.abort();
       clearInterval(interval);
-      document.removeEventListener("visibilitychange", sync);
-      globalThis.removeEventListener("focus", sync);
     };
-  }, [path, onData, intervalMs]);
+  }, [account, intervalMs]);
 }
 
-export { SHARED_SYNC_INTERVAL_MS, SYNC_INTERVAL_MS, useTimerSync };
+export { fetchTimer, SHARED_SYNC_INTERVAL_MS, useTimerSync };

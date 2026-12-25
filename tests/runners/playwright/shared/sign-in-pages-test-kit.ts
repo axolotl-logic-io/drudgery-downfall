@@ -5,9 +5,10 @@ import {
   open,
 } from "#tests/runners/playwright/shared/stable/playwright.ts";
 import { emailsTo } from "#tests/shared/outbox-files-test-kit.ts";
+import { t } from "#tests/shared/site-text.ts";
 import { named } from "#tests/shared/stable/named.ts";
+import { SIGN_IN_LINK_MINUTES } from "@/constants/features/accounts/accounts.ts";
 import { MS_PER_SECOND, SECONDS_PER_DAY } from "@/constants/shared/time.ts";
-import { LOGIN_COPY } from "@/copy/features/accounts/login.ts";
 import { SESSION_COOKIE_NAME } from "@/server/features/accounts/session-cookie.ts";
 import { signInLinkIn, waitForEmailsTo } from "./outbox-test-kit.ts";
 
@@ -21,11 +22,13 @@ function formStatus(page: Page): ReturnType<Page["getByRole"]> {
 async function askForSignInLink(page: Page, address: string): Promise<void> {
   await open(page, "/login");
   await fill(
-    page.getByRole(...named("textbox", LOGIN_COPY.emailLabel)),
+    page.getByRole(...named("textbox", t("login.emailLabel"))),
     address,
   );
-  await click(page.getByRole(...named("button", LOGIN_COPY.send)));
-  await expect(formStatus(page)).toHaveText(LOGIN_COPY.checkEmail);
+  await click(page.getByRole(...named("button", t("login.send"))));
+  await expect(formStatus(page)).toHaveText(
+    t("login.checkEmail", { minutes: SIGN_IN_LINK_MINUTES }),
+  );
 }
 
 async function newSignInLink(page: Page, address: string): Promise<string> {

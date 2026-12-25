@@ -1,6 +1,6 @@
 "use client";
 
-import { usePathname } from "next/navigation";
+import { useTranslations } from "next-intl";
 import {
   type JSX,
   type ReactNode,
@@ -13,10 +13,10 @@ import {
   startCurrentTimerAction,
   stopCurrentTimerAction,
 } from "@/actions/features/timer/current-timer-actions.ts";
-import { TIMER_COPY } from "@/copy/features/timer/timer.ts";
 import {
   CURRENT_TIMER,
   type CurrentTimer,
+  type SharedSchedule,
 } from "@/domain/features/timer/current-timer.ts";
 import type {
   TimerDurations,
@@ -32,13 +32,11 @@ import {
   useTimerSounds,
 } from "@/hooks/features/timer/use-timer-sounds.ts";
 import {
-  SHARED_SYNC_INTERVAL_MS,
-  SYNC_INTERVAL_MS,
+  fetchTimer,
   useTimerSync,
 } from "@/hooks/features/timer/use-timer-sync.ts";
 import { answer } from "@/hooks/shared/answer.ts";
 import { useNotification } from "@/hooks/shared/use-notification.ts";
-import { sharedTimerPath } from "@/util/features/timer/shared-timer-path.ts";
 import { activeTimer } from "@/util/features/timer/sprints.ts";
 
 const TIMER_RESPONSE = z.object({ account: USER_ID, timer: CURRENT_TIMER });
@@ -64,6 +62,7 @@ function CurrentTimerProvider({
   readonly initial: CurrentTimer;
   readonly children: ReactNode;
 }): JSX.Element {
+  const t = useTranslations();
   const [received, setReceived] = useState(initial);
   const notify = useNotification();
   const accept = useCallback((next: CurrentTimer): void => {
@@ -88,7 +87,7 @@ function CurrentTimerProvider({
     async (durations: TimerDurations): Promise<void> => {
       const result = await answer(
         () => startCurrentTimerAction({ account, durations }),
-        TIMER_COPY.startFailed,
+        t("timer.startFailed"),
       );
       if (result.kind === "problem") {
         notify(result.text, { error: true });
@@ -96,7 +95,7 @@ function CurrentTimerProvider({
       }
       accept(result.timer);
     },
-    [account, accept, notify],
+    [account, accept, notify, t],
   );
 
   const timer = received.revision >= initial.revision ? received : initial;
@@ -104,27 +103,30 @@ function CurrentTimerProvider({
   const stop = useCallback(async (): Promise<void> => {
     const result = await answer(
       () => stopCurrentTimerAction({ account, revision }),
-      TIMER_COPY.stopFailed,
+      t("timer.stopFailed"),
     );
     if (result.kind === "problem") {
       notify(result.text, { error: true });
       return;
     }
     accept(result.timer);
-  }, [account, revision, accept, notify]);
+  }, [account, revision, accept, notify, t]);
 
   const schedule = activeTimer(history);
-  const isSharedPage = usePathname() === sharedTimerPath(account);
-  useTimerSync(
-    "/api/timer",
-    receive,
-    isSharedPage ? SHARED_SYNC_INTERVAL_MS : SYNC_INTERVAL_MS,
+  const follow = useCallback(
+    async (shared: SharedSchedule, signal: AbortSignal): Promise<void> => {
+      if (shared.revision > revision) {
+        receive(await fetchTimer("/api/timer", signal));
+      }
+    },
+    [revision, receive],
   );
+  useTimerSync(account, follow);
   const update = useMemo(() => ({ account, timer }), [account, timer]);
   useTimerBroadcast(update, receive);
   const value = useMemo(
-    () => ({ account, schedule, history, start, stop }),
-    [account, schedule, history, start, stop],
+    () => ({ account, schedule, history, start, stop, follow }),
+    [account, schedule, history, start, stop, follow],
   );
   return (
     <TimerContext value={value}>

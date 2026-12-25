@@ -1,5 +1,5 @@
 import { randomUUID } from "node:crypto";
-import { SIGNUP_COPY } from "#src/copy/features/accounts/signup.ts";
+import messages from "#messages/en.json" with { type: "json" };
 
 type SmokeFetch = (url: string, init: RequestInit) => Promise<Response>;
 
@@ -105,7 +105,11 @@ const CHECKS: readonly SmokeCheck[] = [
     name: "GET /signup",
     path: "/signup",
     check: (response: Response): Promise<string | undefined> =>
-      checkSignUpPage(response, SIGNUP_COPY.intro, SIGNUP_COPY.signInLink),
+      checkSignUpPage(
+        response,
+        messages.signup.intro,
+        messages.signup.signInLink,
+      ),
   },
   { name: "GET /", path: "/", check: checkHome },
 ];

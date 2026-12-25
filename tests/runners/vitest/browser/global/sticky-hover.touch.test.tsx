@@ -1,17 +1,14 @@
 import { Tabs } from "@base-ui/react/tabs";
 import { describe, expect, test } from "vitest";
 import { type Locator, page } from "vitest/browser";
-import { render } from "vitest-browser-react";
+import { render } from "#tests/runners/vitest/browser/shared/render-with-text-test-kit.tsx";
 import { reduceMotion } from "#tests/runners/vitest/browser/shared/stable/browser.ts";
+import { t } from "#tests/shared/site-text.ts";
 import { named } from "#tests/shared/stable/named.ts";
 import { BackLink } from "@/components/base/back-link.tsx";
 import { Button } from "@/components/base/button.tsx";
 import { PanelRows } from "@/components/base/panel-section.tsx";
 import { Tab, TabList } from "@/components/base/tabs.tsx";
-import { SETTINGS_COPY } from "@/copy/features/accounts/settings.ts";
-import { ESSAY_COPY } from "@/copy/features/essays/essay.ts";
-import { GRIMOIRE_OVERVIEW_COPY } from "@/copy/features/grimoires/grimoire-overview.ts";
-import { ZOTERO_COPY } from "@/copy/features/zotero/zotero.ts";
 
 interface HoverSnapshot {
   readonly backgroundColor: string;
@@ -55,17 +52,17 @@ const DRAFT_ITEM = "Draft outline";
 const SEGMENTED_TAB = "Almanac";
 const FOLDER_TAB = "Chronicle";
 const CONTROLS = [
-  ["button", ESSAY_COPY.save],
-  ["button", ESSAY_COPY.removeEssay],
-  ["button", ESSAY_COPY.cancel],
-  ["button", GRIMOIRE_OVERVIEW_COPY.pinned.title],
-  ["button", SETTINGS_COPY.heading],
-  ["button", ESSAY_COPY.remove],
-  ["button", ESSAY_COPY.rename],
+  ["button", t("essay.save")],
+  ["button", t("essay.removeEssay")],
+  ["button", t("essay.cancel")],
+  ["button", t("grimoireOverview.pinned.title")],
+  ["button", t("settings.heading")],
+  ["button", t("essay.remove")],
+  ["button", t("essay.rename")],
   ["button", DRAFT_ITEM],
-  ["button", GRIMOIRE_OVERVIEW_COPY.newPassage.details],
-  ["button", ZOTERO_COPY.settings.remove],
-  ["link", GRIMOIRE_OVERVIEW_COPY.newPassage.back],
+  ["button", t("grimoireOverview.newPassage.details")],
+  ["button", t("zotero.settings.remove")],
+  ["link", t("grimoireOverview.newPassage.back")],
   ["tab", SEGMENTED_TAB],
   ["tab", FOLDER_TAB],
 ] as const;
@@ -75,29 +72,29 @@ describe("controls on touch", () => {
     await reduceMotion();
     await render(
       <div>
-        <Button variant="primary">{ESSAY_COPY.save}</Button>
-        <Button tone="danger">{ESSAY_COPY.removeEssay}</Button>
-        <Button variant="secondary">{ESSAY_COPY.cancel}</Button>
-        <Button variant="chip">{GRIMOIRE_OVERVIEW_COPY.pinned.title}</Button>
-        <Button variant="icon" icon="settings" label={SETTINGS_COPY.heading} />
+        <Button variant="primary">{t("essay.save")}</Button>
+        <Button tone="danger">{t("essay.removeEssay")}</Button>
+        <Button variant="secondary">{t("essay.cancel")}</Button>
+        <Button variant="chip">{t("grimoireOverview.pinned.title")}</Button>
+        <Button variant="icon" icon="settings" label={t("settings.heading")} />
         <Button
           variant="icon"
           icon="trash"
           tone="danger"
-          label={ESSAY_COPY.remove}
+          label={t("essay.remove")}
         />
         <PanelRows>
-          <Button variant="row">{ESSAY_COPY.rename}</Button>
+          <Button variant="row">{t("essay.rename")}</Button>
         </PanelRows>
         <Button variant="item">{DRAFT_ITEM}</Button>
         <Button variant="link">
-          {GRIMOIRE_OVERVIEW_COPY.newPassage.details}
+          {t("grimoireOverview.newPassage.details")}
         </Button>
         <Button variant="link" tone="danger">
-          {ZOTERO_COPY.settings.remove}
+          {t("zotero.settings.remove")}
         </Button>
         <BackLink href="#back">
-          {GRIMOIRE_OVERVIEW_COPY.newPassage.back}
+          {t("grimoireOverview.newPassage.back")}
         </BackLink>
         <Tabs.Root value={null}>
           <TabList variant="segmented">

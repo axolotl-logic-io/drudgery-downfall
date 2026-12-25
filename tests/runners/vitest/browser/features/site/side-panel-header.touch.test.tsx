@@ -1,9 +1,9 @@
 import { describe, expect, test } from "vitest";
 import { commands } from "vitest/browser";
-import { render } from "vitest-browser-react";
 import { panelHeader } from "#tests/runners/vitest/browser/shared/parts/side-panel/browser.ts";
 import { toggleColors } from "#tests/runners/vitest/browser/shared/parts/side-panel/header.ts";
 import { sitePanel } from "#tests/runners/vitest/browser/shared/parts/site-panel/browser.ts";
+import { render } from "#tests/runners/vitest/browser/shared/render-with-text-test-kit.tsx";
 import {
   PHONE_VIEWPORT,
   reduceMotion,

@@ -1,15 +1,13 @@
 "use server";
 
 import { RedirectType, redirect } from "next/navigation";
+import { getTranslations } from "next-intl/server";
 import { z } from "zod";
 import { refuseAppError } from "@/actions/shared/refuse-app-error.ts";
-import { MOTIVATION_MAX } from "@/constants/features/grimoires/grimoires.ts";
-import { GRIMOIRE_STATUS_COPY } from "@/copy/features/grimoires/grimoire-status.ts";
 import {
-  GRIMOIRE_COPY,
-  GRIMOIRES_COPY,
-  NEW_GRIMOIRE_COPY,
-} from "@/copy/features/grimoires/grimoires.ts";
+  GRIMOIRE_NAME_MAX,
+  MOTIVATION_MAX,
+} from "@/constants/features/grimoires/grimoires.ts";
 import { MOTIVATION } from "@/domain/features/grimoires/grimoire-motivation.ts";
 import { GRIMOIRE_NAME } from "@/domain/features/grimoires/grimoire-name.ts";
 import { GRIMOIRE_STATUS } from "@/domain/features/grimoires/grimoire-status.ts";
@@ -36,6 +34,7 @@ const STATUS_REQUEST = z.object({
 async function startGrimoireAction(
   request: unknown,
 ): Promise<StartGrimoireProblem> {
+  const t = await getTranslations();
   return await refuseAppError(
     async (): Promise<StartGrimoireProblem> => {
       const user = await requireUser();
@@ -44,18 +43,21 @@ async function startGrimoireAction(
         if (parsed.error.issues[0]?.path[0] === "motivation") {
           return {
             kind: "problem",
-            text: NEW_GRIMOIRE_COPY.motivationTooLong(MOTIVATION_MAX),
+            text: t("newGrimoire.motivationTooLong", { max: MOTIVATION_MAX }),
             field: "motivation",
           };
         }
-        return { kind: "problem", text: NEW_GRIMOIRE_COPY.invalid };
+        return { kind: "problem", text: t("newGrimoire.invalid") };
       }
       const { submissionId, name, motivation } = parsed.data;
       const checked = GRIMOIRE_NAME.safeParse(name);
       if (!checked.success) {
         return {
           kind: "problem",
-          text: GRIMOIRES_COPY.nameProblem(checked.error.issues[0]?.message),
+          text: t("grimoireName.nameProblem", {
+            problem: checked.error.issues[0]?.message ?? "missing",
+            max: GRIMOIRE_NAME_MAX,
+          }),
           field: "name",
         };
       }
@@ -66,13 +68,14 @@ async function startGrimoireAction(
       return redirect(grimoirePath(id), RedirectType.push);
     },
     (text) => ({ kind: "problem", text }),
-    NEW_GRIMOIRE_COPY.failed,
+    t("newGrimoire.failed"),
   );
 }
 
 async function changeGrimoireStatusAction(
   request: unknown,
 ): Promise<ActionResult> {
+  const t = await getTranslations();
   return await refuseAppError(
     async (): Promise<ActionResult> => {
       const user = await requireUser();
@@ -85,12 +88,12 @@ async function changeGrimoireStatusAction(
           change.status,
         )) !== "saved"
       ) {
-        return { kind: "problem", text: GRIMOIRE_COPY.unavailable };
+        return { kind: "problem", text: t("grimoire.unavailable") };
       }
       return { kind: "saved" };
     },
     (text) => ({ kind: "problem", text }),
-    GRIMOIRE_STATUS_COPY.failed,
+    t("grimoireStatus.failed"),
   );
 }
 

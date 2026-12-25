@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import { type JSX, useState } from "react";
 import { Button } from "@/components/base/button.tsx";
 import { SelectControl } from "@/components/base/field.tsx";
@@ -7,9 +8,11 @@ import type {
   Refuse,
   TaskDraft,
 } from "@/components/features/passages/task-draft.ts";
-import { validateTaskText } from "@/components/features/passages/task-editor.ts";
+import {
+  type ValidateText,
+  validateTaskText,
+} from "@/components/features/passages/task-editor.ts";
 import { TaskFormDialog } from "@/components/features/passages/task-form-dialog.tsx";
-import { HOME_COPY } from "@/copy/features/home/home.ts";
 import type { StreakTaskPassages } from "@/domain/features/streaks/streak-task-passages.ts";
 import type { PassageChangeAction } from "@/hooks/features/passages/use-passage-changes.ts";
 
@@ -20,7 +23,11 @@ function HomeTaskAdd({
   readonly passages: StreakTaskPassages;
   readonly action: Omit<PassageChangeAction, "report">;
 }): JSX.Element | null {
+  const t = useTranslations();
   const [picked, setPicked] = useState<string | undefined>();
+  function validate(text: string): ReturnType<ValidateText> {
+    return validateTaskText(t, text);
+  }
   const passage =
     choices.find(({ id }) => id === (picked ?? defaultId)) ?? choices[0];
   if (passage === undefined) {
@@ -29,30 +36,33 @@ function HomeTaskAdd({
   const { id: passageId, grimoireId, grimoireName, name } = passage;
   return (
     <TaskFormDialog
-      label={HOME_COPY.taskField}
-      validate={validateTaskText}
+      label={t("taskWords.task")}
+      validate={validate}
       blocked={busy}
-      cancelLabel={HOME_COPY.cancel}
-      submitLabel={HOME_COPY.add}
-      title={HOME_COPY.addTask}
-      closeLabel={HOME_COPY.close}
+      cancelLabel={t("home.cancel")}
+      submitLabel={t("home.add")}
+      title={t("home.addTask")}
+      closeLabel={t("home.close")}
       onClosed={(): void => {
         setPicked(undefined);
       }}
       trigger={
         <Button className="self-start" variant="link" icon="plus">
-          {HOME_COPY.addTask}
+          {t("home.addTask")}
         </Button>
       }
       after={
         <SelectControl
-          label={HOME_COPY.passageField}
+          label={t("passages.fields.passage")}
           disabled={busy}
           onValueChange={setPicked}
           value={passageId}
           options={choices.map((choice) => ({
             value: choice.id,
-            label: HOME_COPY.passageName(choice.grimoireName, choice.name),
+            label: t("home.passageName", {
+              grimoire: choice.grimoireName,
+              passage: choice.name,
+            }),
           }))}
         />
       }
@@ -63,7 +73,11 @@ function HomeTaskAdd({
           { grimoireId, passageId, change: { kind: "add", ...draft } },
           {
             formProblem: refuse,
-            savedStatus: HOME_COPY.taskAdded(draft.text, grimoireName, name),
+            savedStatus: t("home.taskAdded", {
+              text: draft.text,
+              grimoire: grimoireName,
+              passage: name,
+            }),
           },
         )
       }

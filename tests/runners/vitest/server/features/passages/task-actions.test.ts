@@ -1,6 +1,7 @@
 import { describe, expect, test } from "vitest";
 import { signIn } from "#tests/runners/vitest/server/shared/session-test-kit.ts";
 import { requireTestCondition } from "#tests/shared/condition-test-kit.ts";
+import { t } from "#tests/shared/site-text.ts";
 import {
   savedPassage,
   testData,
@@ -13,7 +14,6 @@ import {
 import { testUser } from "#tests/shared/test-database/user-test-kit.ts";
 import { changeTaskAction } from "@/actions/features/passages/task-actions.ts";
 import { TASK_LINE_MAX } from "@/constants/features/passages/passages.ts";
-import { PASSAGES_COPY } from "@/copy/features/passages/passages.ts";
 import { changeGrimoireStatus } from "@/server/features/grimoires/grimoire-writes.ts";
 import { taskChanges } from "./task-changes-test-kit.ts";
 
@@ -109,7 +109,7 @@ describe("the changes sent from a passage", () => {
       readTasksNow(owner.id, grimoire.id, passageId),
     ).resolves.toStrictEqual([]);
     await expect(changeTaskAction(added.historyRequest)).resolves.toStrictEqual(
-      { kind: "problem", text: PASSAGES_COPY.changeProblems.unchanged },
+      { kind: "problem", text: t("passages.changeProblems.unchanged") },
     );
   });
 
@@ -176,7 +176,7 @@ describe("the changes sent from a passage", () => {
       }),
     ).resolves.toStrictEqual({
       kind: "problem",
-      text: PASSAGES_COPY.changeProblems.inactive,
+      text: t("passages.changeProblems.inactive"),
     });
   });
 
@@ -196,7 +196,10 @@ describe("the changes sent from a passage", () => {
     const [tally] = passage?.tasks ?? [];
     requireTestCondition(tally !== undefined, "Missing tally");
     const target = { grimoireId: grimoire.id, passageId: counts.id };
-    const refused = { kind: "problem", text: PASSAGES_COPY.invalidChange };
+    const refused = {
+      kind: "problem",
+      text: t("passages.changeProblems.invalid"),
+    };
 
     await expect(
       changeTaskAction({
@@ -237,7 +240,7 @@ describe("the changes sent from a passage", () => {
         "Use 1 to 200 characters on one line.",
         "Use 1 to 200 characters on one line.",
         "Use 1 to 200 characters on one line.",
-        PASSAGES_COPY.invalidChange,
+        t("passages.changeProblems.invalid"),
       ].map((text) => ({ kind: "problem", text })),
     );
 
@@ -263,7 +266,7 @@ describe("the changes sent from a passage", () => {
       }),
     ).resolves.toMatchObject({
       kind: "problem",
-      text: PASSAGES_COPY.invalidChange,
+      text: t("passages.changeProblems.invalid"),
     });
   });
 });

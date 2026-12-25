@@ -1,7 +1,7 @@
 import { expect, type Locator, type Page } from "@playwright/test";
 import { test } from "#tests/runners/playwright/shared/fixtures.ts";
 import { addSession } from "#tests/runners/playwright/shared/log-in-test-kit.ts";
-import { grimoirePanel } from "#tests/runners/playwright/shared/parts/grimoire-panel/playwright.ts";
+import { essayPanel } from "#tests/runners/playwright/shared/parts/essay-panel/playwright.ts";
 import { timerPanel } from "#tests/runners/playwright/shared/parts/timer-panel/playwright.ts";
 import { phoneFaultsOf } from "#tests/runners/playwright/shared/phone-width-test-kit.ts";
 import { newSignInLink } from "#tests/runners/playwright/shared/sign-in-pages-test-kit.ts";
@@ -10,14 +10,10 @@ import {
   open,
 } from "#tests/runners/playwright/shared/stable/playwright.ts";
 import { NARROWEST_VIEWPORT } from "#tests/shared/sideways-scroll-test-kit.ts";
+import { t } from "#tests/shared/site-text.ts";
 import { named } from "#tests/shared/stable/named.ts";
 import { addInvitee } from "#tests/shared/stored-members-test-kit.ts";
 import { testUser } from "#tests/shared/test-database/user-test-kit.ts";
-import {
-  GRIMOIRE_COPY,
-  NEW_GRIMOIRE_COPY,
-} from "@/copy/features/grimoires/grimoires.ts";
-import { TIMER_COPY } from "@/copy/features/timer/timer.ts";
 import { grimoirePath } from "@/util/features/grimoires/grimoire-path.ts";
 import { PAGES, type PageRow } from "./every-page-test-kit.ts";
 import {
@@ -82,35 +78,35 @@ test.describe("on a phone 320 px wide", () => {
 
     await test.step("the New grimoire dialog", async () => {
       await open(page, "/grimoires");
-      await click(page.getByRole(...named("button", NEW_GRIMOIRE_COPY.open)));
+      await click(page.getByRole(...named("button", t("newGrimoire.open"))));
       await expect(
-        page.getByRole(...named("dialog", NEW_GRIMOIRE_COPY.title)),
+        page.getByRole(...named("dialog", t("newGrimoire.title"))),
       ).toBeVisible();
       expect(await phoneFaultsOf(page)).toStrictEqual([]);
     });
 
     await test.step("the grimoire's settings", async () => {
       await open(page, grimoirePath(grimoire));
-      await click(page.getByRole(...named("button", GRIMOIRE_COPY.settings)));
+      await click(page.getByRole(...named("button", t("grimoire.settings"))));
       await expect(
-        page.getByRole(...named("textbox", GRIMOIRE_COPY.nameLabel)),
+        page.getByRole(...named("textbox", t("grimoire.nameLabel"))),
       ).toBeVisible();
       expect(await phoneFaultsOf(page)).toStrictEqual([]);
     });
 
-    await test.step("the panel, with a running timer", async () => {
+    await test.step("the Timer panel, with a running timer", async () => {
       await open(page, grimoirePath(grimoire));
-      await grimoirePanel.open(page);
+      await timerPanel.open(page);
       await expect(
-        page.getByRole(...named("button", TIMER_COPY.startAgain)),
+        page.getByRole(...named("button", t("timer.startAgain"))),
       ).toBeVisible();
       expect(await phoneFaultsOf(page)).toStrictEqual([]);
     });
 
     await test.step("an essay's panel, with its tabs", async () => {
       await open(page, grimoirePath(grimoire, essay));
-      await grimoirePanel.open(page);
-      await grimoirePanel.show(page, "essay");
+      await essayPanel.open(page);
+      await essayPanel.show(page, "essay");
       expect(await phoneFaultsOf(page)).toStrictEqual([]);
     });
   });
@@ -120,10 +116,10 @@ test.describe("on a phone 320 px wide", () => {
     await addSession(page, account);
     await open(page, "/timer");
     const panel = await timerPanel.open(page);
-    await click(panel.getByRole(...named("button", TIMER_COPY.copyObsUrl)));
+    await click(panel.getByRole(...named("button", t("timer.copyObsUrl"))));
 
     await expect(
-      page.getByRole(...named("dialog", TIMER_COPY.copyObsUrl)),
+      page.getByRole(...named("dialog", t("timer.copyObsUrl"))),
     ).toBeVisible();
     expect(await phoneFaultsOf(page)).toStrictEqual([]);
   });

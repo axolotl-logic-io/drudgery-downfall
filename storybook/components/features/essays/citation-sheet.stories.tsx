@@ -2,12 +2,12 @@ import { createRef, type JSX } from "react";
 import { fn } from "storybook/test";
 import preview from "#.storybook/preview.tsx";
 import { CITATION, REFERENCE } from "#storybook/shared/essays.ts";
+import { t } from "#tests/shared/site-text.ts";
 import {
   CitationDetails,
   CitationPicker,
   CitationSheet,
 } from "@/components/features/essays/citation-sheet.tsx";
-import { ESSAY_COPY as COPY } from "@/copy/features/essays/essay.ts";
 import type {
   Citation,
   CitationCollection,
@@ -88,7 +88,7 @@ function detailsSheet(citation: Citation): JSX.Element {
   const fieldRef = createRef<HTMLInputElement>();
   return (
     <CitationSheet
-      title={COPY.citation}
+      title={t("essay.citation")}
       fieldRef={fieldRef}
       onClose={close}
       finalFocus={(): boolean => true}

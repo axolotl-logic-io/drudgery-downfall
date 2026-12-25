@@ -1,13 +1,13 @@
 import React, { type ContextType, type JSX } from "react";
 import { describe, expect, onTestFinished, test, vi } from "vitest";
 import { page } from "vitest/browser";
-import { render } from "vitest-browser-react";
+import { render } from "#tests/runners/vitest/browser/shared/render-with-text-test-kit.tsx";
+import { t } from "#tests/shared/site-text.ts";
 import { named } from "#tests/shared/stable/named.ts";
 import { readSprintWordsAction } from "@/actions/features/timer/sprint-action.ts";
 import { CurrentTimerProvider } from "@/components/features/timer/current-timer-provider.tsx";
 import { TimerDisplay } from "@/components/features/timer/timer-display.tsx";
 import { MS_PER_MINUTE, MS_PER_SECOND } from "@/constants/shared/time.ts";
-import { TIMER_COPY } from "@/copy/features/timer/timer.ts";
 import type { CurrentTimer } from "@/domain/features/timer/current-timer.ts";
 import type { TimerSchedule } from "@/domain/features/timer/schedule.ts";
 import type { SprintWords } from "@/domain/features/timer/sprints.ts";
@@ -29,6 +29,7 @@ const ACCOUNT_TIMER: ContextType<typeof TimerContext> = {
   history: HISTORY,
   start: (): Promise<void> => Promise.resolve(),
   stop: (): Promise<void> => Promise.resolve(),
+  follow: (): Promise<void> => Promise.resolve(),
 };
 
 function sprintWords(isWrittenToday: boolean): SprintWords {
@@ -107,7 +108,7 @@ describe("sprint words", () => {
       .mockResolvedValueOnce(sprintWords(true))
       .mockResolvedValue(sprintWords(false));
     const { rerender } = await render(keptPage("visible"));
-    const today = page.getByRole(...named("region", TIMER_COPY.sprintsToday));
+    const today = page.getByRole(...named("region", t("timer.sprintsToday")));
 
     await expect.element(today).toBeVisible();
 
@@ -132,7 +133,7 @@ describe("sprint words", () => {
       .mockRejectedValueOnce(new TypeError("Failed to fetch"))
       .mockResolvedValue({ ...sprintWords(true), sprints: LATER_SPRINTS });
     await render(keptPage("visible"));
-    const today = page.getByRole(...named("region", TIMER_COPY.sprintsToday));
+    const today = page.getByRole(...named("region", t("timer.sprintsToday")));
 
     await expect.element(today).toBeVisible();
 
@@ -158,7 +159,7 @@ describe("sprint words", () => {
       .mockResolvedValueOnce(sprintWords(true))
       .mockResolvedValue(sprintWords(false));
     await render(keptPage("visible"));
-    const today = page.getByRole(...named("region", TIMER_COPY.sprintsToday));
+    const today = page.getByRole(...named("region", t("timer.sprintsToday")));
 
     await expect.element(today).toBeVisible();
 

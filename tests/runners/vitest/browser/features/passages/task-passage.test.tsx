@@ -16,15 +16,12 @@ import {
 import { savedWithHistory } from "#tests/runners/vitest/shared/saved-passage-change-test-kit.ts";
 import { samplePassage, sampleTask } from "#tests/shared/passage-test-kit.ts";
 import { NARROWEST_VIEWPORT } from "#tests/shared/sideways-scroll-test-kit.ts";
+import { t } from "#tests/shared/site-text.ts";
 import { containing, named } from "#tests/shared/stable/named.ts";
 import { smallTargets } from "#tests/shared/touch-targets-test-kit.ts";
 import { changeTaskAction } from "@/actions/features/passages/task-actions.ts";
 import { EditablePassage } from "@/components/features/passages/editable-passage.tsx";
 import { TASK_LINE_MAX } from "@/constants/features/passages/passages.ts";
-import { PASSAGES_COPY } from "@/copy/features/passages/passages.ts";
-import { TASK_EDIT_COPY } from "@/copy/features/passages/task-edit.ts";
-import { REORDER_COPY } from "@/copy/shared/reorder.ts";
-import { SITE_COPY } from "@/copy/shared/site.ts";
 import type { Task } from "@/domain/features/passages/task.ts";
 
 const GRIMOIRE_ID = sampleGrimoireId();
@@ -84,7 +81,7 @@ function rowId(text: string): Task["id"] {
 }
 
 function addBox(): Locator {
-  return page.getByRole(...named("textbox", PASSAGES_COPY.addTask));
+  return page.getByRole(...named("textbox", t("taskWords.addTask")));
 }
 
 function row(text: string): Locator {
@@ -96,7 +93,7 @@ describe("a passage's page", () => {
     const place = holdAction(vi.mocked(changeTaskAction));
     const view = await renderInSite(shownPassage(TASKS_SHOWN));
     const handle = page.getByRole(
-      ...named("button", REORDER_COPY.reorder(PASSPORT)),
+      ...named("button", t("reorder.reorder", { text: PASSPORT })),
     );
     const tasks = page.getByRole(...named("list", TASKS.name));
     row(PASSPORT).getByRole("checkbox").element().focus();
@@ -110,7 +107,7 @@ describe("a passage's page", () => {
     const ordered = [DENTIST, PASSPORT, INK].flatMap((text) =>
       TASKS_SHOWN.filter((each) => each.text === text),
     );
-    const announcement = page.getByText(REORDER_COPY.reordered);
+    const announcement = page.getByText(t("reorder.reordered"));
 
     await expect(place.called).resolves.toStrictEqual([
       {
@@ -125,7 +122,7 @@ describe("a passage's page", () => {
 
     await expect.element(announcement).toBeInTheDocument();
     await expect
-      .element(page.getByRole(...named("button", SITE_COPY.closeNotification)))
+      .element(page.getByRole(...named("button", t("site.closeNotification"))))
       .not.toBeInTheDocument();
     await expect
       .poll(() =>
@@ -140,7 +137,9 @@ describe("a passage's page", () => {
       ]);
     await expect
       .element(
-        tasks.getByRole(...named("button", REORDER_COPY.reorder(DENTIST))),
+        tasks.getByRole(
+          ...named("button", t("reorder.reorder", { text: DENTIST })),
+        ),
       )
       .toBeVisible();
     await expect.element(handle).toHaveFocus();
@@ -191,16 +190,16 @@ describe("a passage's page", () => {
       .getByRole(
         ...named(
           "button",
-          TASK_EDIT_COPY.edit(PASSAGES_COPY.editTask, DENTIST),
+          t("taskEdit.edit", { label: t("taskWords.editTask"), text: DENTIST }),
         ),
       )
       .click();
-    const dialog = page.getByRole(...named("dialog", PASSAGES_COPY.editTask));
+    const dialog = page.getByRole(...named("dialog", t("taskWords.editTask")));
     await dialog
-      .getByRole(...named("textbox", PASSAGES_COPY.task))
+      .getByRole(...named("textbox", t("taskWords.task")))
       .fill("Call the dentist");
     await dialog
-      .getByRole(...named("button", PASSAGES_COPY.saveEdit))
+      .getByRole(...named("button", t("passages.saveEdit")))
       .dblClick();
     await edit.called;
 
@@ -219,7 +218,7 @@ describe("a passage's page", () => {
     const view = await renderInSite(shownPassage(TASKS_SHOWN));
     await addBox().fill("Call the bank");
     await userEvent.keyboard("{Enter}");
-    const undo = page.getByRole(...named("button", PASSAGES_COPY.undo));
+    const undo = page.getByRole(...named("button", t("passages.undo")));
 
     await expect.element(undo).toBeVisible();
 
@@ -233,7 +232,7 @@ describe("a passage's page", () => {
     undone.answer({ kind: "saved" });
 
     await expect
-      .element(page.getByText(PASSAGES_COPY.undoneChange))
+      .element(page.getByText(t("passages.undoneChange")))
       .toBeVisible();
   });
 
@@ -245,7 +244,9 @@ describe("a passage's page", () => {
 
     await expect
       .element(addBox())
-      .toHaveAccessibleDescription(containing(PASSAGES_COPY.invalidText));
+      .toHaveAccessibleDescription(
+        containing(t("passages.invalidText", { max: TASK_LINE_MAX })),
+      );
     await expect.element(addBox()).toHaveValue(text);
   });
 
@@ -302,14 +303,17 @@ describe("a passage's page", () => {
     );
     const words = await boxOf(
       page.getByRole(
-        ...named("button", TASK_EDIT_COPY.edit(PASSAGES_COPY.editTask, text)),
+        ...named(
+          "button",
+          t("taskEdit.edit", { label: t("taskWords.editTask"), text }),
+        ),
       ),
     );
     const handle = await boxOf(
-      page.getByRole(...named("button", REORDER_COPY.reorder(text))),
+      page.getByRole(...named("button", t("reorder.reorder", { text }))),
     );
     const menu = await boxOf(
-      page.getByRole(...named("button", PASSAGES_COPY.actions(text))),
+      page.getByRole(...named("button", t("passages.actions", { text }))),
     );
 
     expect(handle.left).toBeGreaterThanOrEqual(words.right);

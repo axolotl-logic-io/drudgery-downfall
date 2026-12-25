@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { useTranslations } from "next-intl";
 import { type JSX, type MouseEvent, useRef, useState } from "react";
 import { reportAsyncEventFailure } from "@/components/base/async-event.ts";
 import { Button } from "@/components/base/button.tsx";
@@ -9,7 +10,6 @@ import { FormDialog } from "@/components/base/form-dialog.tsx";
 import { Alert, Notice } from "@/components/base/form-message.tsx";
 import { QuickAddForm } from "@/components/features/quick-add/quick-add-form.tsx";
 import { GRIMOIRES_PATH } from "@/constants/shared/routes.ts";
-import { QUICK_ADD_COPY } from "@/copy/features/quick-add/quick-add.ts";
 import type { SavedPassageChange } from "@/domain/features/passages/task.ts";
 import type {
   QuickAddGrimoire,
@@ -59,10 +59,11 @@ function QuickAdd({
     request: QuickAddRequest,
   ) => Promise<ActionResult<SavedPassageChange>>;
 }): JSX.Element {
+  const t = useTranslations();
   const pathname = usePathname();
   const [state, setState] = useState<QuickAddState>({ kind: "closed" });
   const [open, setOpen] = useState(false);
-  const { run, busy } = useGrimoireAction(saveAction, QUICK_ADD_COPY.failed);
+  const { run, busy } = useGrimoireAction(saveAction, t("quickAdd.failed"));
   const returnFocusRef = useRef<HTMLElement | null>(null);
 
   function openDialog(event: MouseEvent<HTMLButtonElement>): void {
@@ -84,7 +85,7 @@ function QuickAdd({
       setOpen(true);
     }
     async function load(): Promise<void> {
-      const loaded = await answer(loadAction, QUICK_ADD_COPY.loadFailed, () => {
+      const loaded = await answer(loadAction, t("quickAdd.loadFailed"), () => {
         setState({ kind: "closed" });
       });
       if (loaded.kind === "problem") {
@@ -113,9 +114,12 @@ function QuickAdd({
   } else if (state.kind === "ready" && state.grimoires.length === 0) {
     content = (
       <Notice>
-        {QUICK_ADD_COPY.noGrimoires}{" "}
+        {t("quickAdd.noGrimoires", {
+          page: t("grimoiresPage.name"),
+          button: t("newGrimoire.open"),
+        })}{" "}
         <Link href={GRIMOIRES_PATH} onClick={closeDialog}>
-          {QUICK_ADD_COPY.noGrimoiresLink}
+          {t("quickAdd.noGrimoiresLink", { page: t("grimoiresPage.name") })}
         </Link>
       </Notice>
     );
@@ -123,7 +127,15 @@ function QuickAdd({
     state.kind === "ready" &&
     state.grimoires.every(({ passages }) => passages.length === 0)
   ) {
-    content = <Notice>{QUICK_ADD_COPY.noPassages}</Notice>;
+    content = (
+      <Notice>
+        {t("quickAdd.noPassages", {
+          tasks: t("passages.kinds.task"),
+          tallies: t("passages.kinds.tally"),
+          button: t("grimoireOverview.allPassages.newPassage"),
+        })}
+      </Notice>
+    );
   } else if (state.kind === "ready") {
     content = (
       <QuickAddForm
@@ -143,13 +155,13 @@ function QuickAdd({
         onClick={openDialog}
         icon="plus"
       >
-        {QUICK_ADD_COPY.panelItem}
+        {t("quickAdd.panelItem")}
       </Button>
       <FormDialog
-        title={QUICK_ADD_COPY.heading}
-        closeLabel={QUICK_ADD_COPY.close}
+        title={t("quickAdd.heading")}
+        closeLabel={t("quickAdd.close")}
         closeDisabled={busy}
-        description={QUICK_ADD_COPY.intro}
+        description={t("quickAdd.intro")}
         open={open}
         onOpenChange={closeDialog}
         initialFocus={textField}

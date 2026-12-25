@@ -1,4 +1,5 @@
 import type { NextConfig } from "next";
+import createNextIntlPlugin from "next-intl/plugin";
 import {
   isDevelopmentEnvironment,
   isPlaywrightBuild,
@@ -7,6 +8,8 @@ import { securityHeaders } from "#src/server/shared/security-headers.ts";
 
 const NEXT_CACHE_WRAPPER =
   /next\/dist\/(?:esm\/)?server\/use-cache\/use-cache-wrapper\.js$/u;
+
+const withNextIntl = createNextIntlPlugin();
 
 const nextConfig: NextConfig = {
   headers(): ReturnType<NonNullable<NextConfig["headers"]>> {
@@ -62,4 +65,4 @@ if (isPlaywrightBuild()) {
   };
 }
 
-export default nextConfig;
+export default withNextIntl(nextConfig);

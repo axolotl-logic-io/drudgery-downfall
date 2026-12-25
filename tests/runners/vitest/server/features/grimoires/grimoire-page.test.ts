@@ -1,21 +1,20 @@
-import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, test, vi } from "vitest";
 import {
   savedParagraph,
   testEssay,
 } from "#tests/runners/vitest/server/shared/essay-test-kit.ts";
 import { isGrimoirePageNotFound } from "#tests/runners/vitest/server/shared/missing-grimoire-test-kit.tsx";
+import { siteHtml } from "#tests/runners/vitest/server/shared/page-html-test-kit.tsx";
 import { statementsOf } from "#tests/runners/vitest/server/shared/statement-test-kit.ts";
 import { twoUsers } from "#tests/runners/vitest/server/shared/two-users-test-kit.ts";
 import { createGrimoire } from "#tests/shared/create-grimoire-test-kit.ts";
+import { t } from "#tests/shared/site-text.ts";
 import { addRemovedMember } from "#tests/shared/stored-members-test-kit.ts";
 import { startingPassages } from "#tests/shared/test-database/page-reads-test-kit.ts";
 import GrimoirePage, {
   generateMetadata,
 } from "@/app/grimoires/[grimoireId]/page.tsx";
 import { headerBreadcrumbs } from "@/components/features/site/header-breadcrumbs.ts";
-import { PROBLEMS_COPY } from "@/copy/shared/problems.ts";
-import { pageTitle } from "@/copy/shared/site.ts";
 import type { User } from "@/domain/features/accounts/user.ts";
 import { GRIMOIRE_NAME } from "@/domain/features/grimoires/grimoire-name.ts";
 import type { GrimoireId } from "@/domain/shared/ids.ts";
@@ -76,7 +75,7 @@ async function pageHtml(
   grimoireId: string,
   query: Query = {},
 ): Promise<string> {
-  return renderToStaticMarkup(
+  return siteHtml(
     await GrimoirePage({
       params: Promise.resolve({ grimoireId }),
       searchParams: Promise.resolve(query),
@@ -240,7 +239,7 @@ describe("opening a grimoire", () => {
 
     await expect(isGrimoirePageNotFound(id)).resolves.toBe(true);
     await expect(titleOf(id)).resolves.toBe(
-      pageTitle(PROBLEMS_COPY.notFoundHeading),
+      t("site.pageTitle", { page: t("problems.notFoundHeading") }),
     );
   });
 });

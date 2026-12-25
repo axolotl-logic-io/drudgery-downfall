@@ -10,10 +10,10 @@ import {
   sampleZoteroReferenceId,
 } from "#tests/runners/vitest/shared/id-test-kit.ts";
 import { requireTestCondition } from "#tests/shared/condition-test-kit.ts";
+import { t } from "#tests/shared/site-text.ts";
 import { containing, named } from "#tests/shared/stable/named.ts";
 import { saveParagraphAction } from "@/actions/features/essays/essay-actions.ts";
 import { CITATION_TEXT_MAX } from "@/constants/features/essays/essays.ts";
-import { ESSAY_COPY as COPY } from "@/copy/features/essays/essay.ts";
 import type {
   CitationCollection,
   CitationReference,
@@ -70,8 +70,8 @@ function editor(
 }
 
 describe("the citation picker", () => {
-  const picker = page.getByRole(...named("dialog", COPY.citationPicker));
-  const cite = page.getByRole(...named("button", COPY.cite));
+  const picker = page.getByRole(...named("dialog", t("essay.citationPicker")));
+  const cite = page.getByRole(...named("button", t("essay.cite")));
 
   test("offers the buried references when nothing else is left to cite", async () => {
     await renderInSite(
@@ -85,7 +85,7 @@ describe("the citation picker", () => {
       .element(picker.getByText("1 buried reference", { exact: true }))
       .toBeVisible();
 
-    await picker.getByRole(...named("button", COPY.showBuried)).click();
+    await picker.getByRole(...named("button", t("essay.showBuried"))).click();
 
     await expect
       .element(picker.getByRole(...named("button", containing("Levee Camps"))))
@@ -102,10 +102,12 @@ describe("the citation picker", () => {
 
     const region = status.element();
     await picker
-      .getByRole(...named("searchbox", COPY.citationSearch))
+      .getByRole(...named("searchbox", t("essay.citationSearch")))
       .fill("Beloved");
 
-    await expect.element(status).toHaveTextContent(COPY.noMatchingReferences);
+    await expect
+      .element(status)
+      .toHaveTextContent(t("essay.noMatchingReferences"));
     expect(status.element()).toBe(region);
   });
 });
@@ -113,12 +115,21 @@ describe("the citation picker", () => {
 describe("essay citations", () => {
   test("a work chosen from the search is cited at the cursor, and Backspace removes the citation", async () => {
     const rendered = await renderInSite(editor(PARAGRAPH, []));
-    const cite = page.getByRole(...named("button", COPY.cite));
-    const picker = page.getByRole(...named("dialog", COPY.citationPicker));
+    const cite = page.getByRole(...named("button", t("essay.cite")));
+    const picker = page.getByRole(
+      ...named("dialog", t("essay.citationPicker")),
+    );
     await cite.click();
 
     await expect
-      .element(picker.getByText(COPY.noCitationCollections))
+      .element(
+        picker.getByText(
+          t("essay.noCitationCollections", {
+            kind: t("passages.kinds.zotero-collection"),
+            button: t("grimoireOverview.allPassages.newPassage"),
+          }),
+        ),
+      )
       .toBeVisible();
 
     await rendered.unmount();
@@ -129,7 +140,7 @@ describe("essay citations", () => {
 
     await expect.element(fiveWords).toBeVisible();
 
-    const field = page.getByRole(...named("textbox", COPY.paragraphText));
+    const field = page.getByRole(...named("textbox", t("essay.paragraphText")));
     field.element().focus();
     const prose = field.element().firstChild;
     requireTestCondition(
@@ -138,7 +149,9 @@ describe("essay citations", () => {
     );
     document.getSelection()?.collapse(prose, PROSE.length);
     await cite.click();
-    const search = picker.getByRole(...named("searchbox", COPY.citationSearch));
+    const search = picker.getByRole(
+      ...named("searchbox", t("essay.citationSearch")),
+    );
     const work = picker.getByRole(
       ...named("button", containing("Rising Tide")),
     );
@@ -163,14 +176,14 @@ describe("essay citations", () => {
 
     await search.fill("barry");
 
-    await picker.getByRole(...named("button", COPY.showBuried)).click();
+    await picker.getByRole(...named("button", t("essay.showBuried"))).click();
 
     await expect.element(buried).toBeVisible();
 
     await work.click();
 
     const chip = field.getByRole(
-      ...named("button", COPY.citationName("Barry")),
+      ...named("button", t("essay.citationName", { text: "Barry" })),
     );
 
     await expect.element(chip).toBeVisible();
@@ -213,10 +226,14 @@ describe("essay citations", () => {
       citations: [original],
     };
     const rendered = await renderInSite(editor(cited));
-    const sheet = page.getByRole(...named("dialog", COPY.citation));
-    const ownText = sheet.getByRole(...named("textbox", COPY.citationText));
-    const done = sheet.getByRole(...named("button", COPY.citationDone));
-    const chip = page.getByRole(...named("button", COPY.citationName("Barry")));
+    const sheet = page.getByRole(...named("dialog", t("essay.citation")));
+    const ownText = sheet.getByRole(
+      ...named("textbox", t("essay.citationText")),
+    );
+    const done = sheet.getByRole(...named("button", t("essay.citationDone")));
+    const chip = page.getByRole(
+      ...named("button", t("essay.citationName", { text: "Barry" })),
+    );
     chip.element().focus();
     await userEvent.keyboard("{Enter}");
 
@@ -231,10 +248,10 @@ describe("essay citations", () => {
 
     await expect
       .element(sheet.getByRole("alert"))
-      .toHaveTextContent(COPY.citationLength);
+      .toHaveTextContent(t("essay.citationLength", { max: CITATION_TEXT_MAX }));
 
     await ownText.fill("Dropped");
-    await sheet.getByRole(...named("button", COPY.cancel)).click();
+    await sheet.getByRole(...named("button", t("essay.cancel"))).click();
 
     await expect.element(sheet).not.toBeInTheDocument();
     await expect.element(chip).toBeVisible();
@@ -243,13 +260,13 @@ describe("essay citations", () => {
     await ownText.fill("Barry 112");
     await done.click();
     const custom = page.getByRole(
-      ...named("button", COPY.citationName("Barry 112")),
+      ...named("button", t("essay.citationName", { text: "Barry 112" })),
     );
 
     await expect.element(custom).toHaveFocus();
 
     const action = holdAction(vi.mocked(saveParagraphAction));
-    await page.getByRole(...named("button", COPY.save)).click();
+    await page.getByRole(...named("button", t("essay.save"))).click();
 
     await expect(action.called).resolves.toMatchObject([
       { change: { citations: [{ id, ownText: "Barry 112" }] } },
@@ -267,7 +284,9 @@ describe("essay citations", () => {
       next: undefined,
     });
 
-    await expect.element(page.getByText(COPY.paragraphSaved)).toBeVisible();
+    await expect
+      .element(page.getByText(t("essay.paragraphSaved")))
+      .toBeVisible();
 
     await custom.click();
     await ownText.fill("");
@@ -289,7 +308,9 @@ describe("essay citations", () => {
     const missing = page.getByRole(
       ...named(
         "button",
-        COPY.missingCitationName(COPY.citationName("Barry 112")),
+        t("essay.missingCitationName", {
+          name: t("essay.citationName", { text: "Barry 112" }),
+        }),
       ),
     );
 
@@ -299,10 +320,16 @@ describe("essay citations", () => {
 
     await missing.click();
 
-    await expect.element(sheet.getByText(COPY.noLongerInZotero)).toBeVisible();
+    await expect
+      .element(sheet.getByText(t("essay.noLongerInZotero")))
+      .toBeVisible();
 
-    await sheet.getByRole(...named("button", COPY.replaceCitation)).click();
-    const picker = page.getByRole(...named("dialog", COPY.citationPicker));
+    await sheet
+      .getByRole(...named("button", t("essay.replaceCitation")))
+      .click();
+    const picker = page.getByRole(
+      ...named("dialog", t("essay.citationPicker")),
+    );
     await picker
       .getByRole(...named("button", containing("Rising Tide")))
       .click();
@@ -310,7 +337,7 @@ describe("essay citations", () => {
     await expect.element(chip).toBeVisible();
 
     await chip.click();
-    await sheet.getByRole(...named("button", COPY.remove)).click();
+    await sheet.getByRole(...named("button", t("essay.remove"))).click();
 
     await expect.element(chip).not.toBeInTheDocument();
   });

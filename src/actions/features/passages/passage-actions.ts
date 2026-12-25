@@ -1,11 +1,11 @@
 "use server";
 
 import { redirect } from "next/navigation";
+import { getTranslations } from "next-intl/server";
 import { draftOf } from "@/actions/shared/form-draft.ts";
 import { refuseAppError } from "@/actions/shared/refuse-app-error.ts";
-import { ESSAY_COPY } from "@/copy/features/essays/essay.ts";
-import { GRIMOIRE_OVERVIEW_COPY } from "@/copy/features/grimoires/grimoire-overview.ts";
-import { PASSAGES_COPY } from "@/copy/features/passages/passages.ts";
+import { ESSAY_WORD_GOAL_MAX } from "@/constants/features/essays/essays.ts";
+import { PASSAGE_WORD_MAX } from "@/constants/features/passages/passages.ts";
 import {
   NAMED_PASSAGE_SETTINGS,
   PASSAGE_ID,
@@ -23,6 +23,7 @@ const PASSAGE_FORM = NAMED_PASSAGE_SETTINGS.extend({
 });
 
 async function savePassageAction(form: FormData): Promise<PassageFormResult> {
+  const t = await getTranslations();
   const draft = draftOf(form);
   const input = PASSAGE_FORM.safeParse(draft);
   if (!input.success) {
@@ -31,13 +32,24 @@ async function savePassageAction(form: FormData): Promise<PassageFormResult> {
       return {
         kind: "name-problem",
         draft,
-        nameProblem: PASSAGES_COPY.nameProblem(issue.message),
+        nameProblem: t("passages.nameProblem", {
+          problem: issue.message,
+          max: PASSAGE_WORD_MAX,
+        }),
       };
     }
     if (issue?.path[0] === "wordGoal") {
-      return { kind: "problem", draft, error: ESSAY_COPY.invalidWordGoal };
+      return {
+        kind: "problem",
+        draft,
+        error: t("essay.invalidWordGoal", { max: ESSAY_WORD_GOAL_MAX }),
+      };
     }
-    return { kind: "problem", draft, error: PASSAGES_COPY.invalidChange };
+    return {
+      kind: "problem",
+      draft,
+      error: t("passages.changeProblems.invalid"),
+    };
   }
   return await refuseAppError(
     async (): Promise<PassageFormResult> => {
@@ -54,15 +66,18 @@ async function savePassageAction(form: FormData): Promise<PassageFormResult> {
           return {
             kind: "name-problem",
             draft,
-            nameProblem: PASSAGES_COPY.nameTaken(outcome),
+            nameProblem: t("passages.nameTaken", {
+              grimoire: outcome.grimoireName,
+              passage: outcome.passageName.trim(),
+            }),
           };
         case "missing":
-          return { kind: "problem", draft, error: PASSAGES_COPY.unavailable };
+          return { kind: "problem", draft, error: t("passages.unavailable") };
         default:
           return {
             kind: "problem",
             draft,
-            error: PASSAGES_COPY.changeProblems[outcome.kind],
+            error: t(`passages.changeProblems.${outcome.kind}`),
           };
       }
       const { passage } = outcome;
@@ -76,8 +91,8 @@ async function savePassageAction(form: FormData): Promise<PassageFormResult> {
     },
     (error) => ({ kind: "problem", draft, error }),
     input.data.passageId === undefined
-      ? GRIMOIRE_OVERVIEW_COPY.newPassage.failed
-      : PASSAGES_COPY.saveFailed,
+      ? t("grimoireOverview.newPassage.failed")
+      : t("passages.saveFailed"),
   );
 }
 

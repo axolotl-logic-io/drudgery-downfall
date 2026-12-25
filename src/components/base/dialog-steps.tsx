@@ -1,5 +1,6 @@
 "use client";
 
+import { useFormatter } from "next-intl";
 import {
   type ComponentProps,
   createContext,
@@ -17,7 +18,6 @@ import { FormDialog } from "@/components/base/form-dialog.tsx";
 import { Icon } from "@/components/base/icon.tsx";
 import { mergeClasses } from "@/components/base/merge-classes.ts";
 import { Stack } from "@/components/base/stack.tsx";
-import { formatCount } from "@/copy/shared/count.ts";
 
 interface Back {
   readonly label: string;
@@ -71,6 +71,7 @@ function StepDialog({
   readonly current: number;
   readonly back?: Back | undefined;
 }): JSX.Element {
+  const format = useFormatter();
   const stepRef = useRef<HTMLDivElement>(null);
   const previousRef = useRef(current);
   const focusedRef = useRef<Element | undefined>(undefined);
@@ -123,7 +124,7 @@ function StepDialog({
                   )}
                   aria-hidden="true"
                 >
-                  {formatCount(index + 1)}
+                  {format.number(index + 1)}
                 </span>
                 {name}
               </li>

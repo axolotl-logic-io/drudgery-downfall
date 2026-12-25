@@ -1,5 +1,8 @@
 import { createContext, use } from "react";
-import type { CurrentTimer } from "@/domain/features/timer/current-timer.ts";
+import type {
+  CurrentTimer,
+  SharedSchedule,
+} from "@/domain/features/timer/current-timer.ts";
 import type {
   TimerDurations,
   TimerSchedule,
@@ -12,6 +15,10 @@ interface AccountTimer {
   readonly history: CurrentTimer["history"];
   readonly start: (durations: TimerDurations) => Promise<void>;
   readonly stop: () => Promise<void>;
+  readonly follow: (
+    shared: SharedSchedule,
+    signal: AbortSignal,
+  ) => Promise<void>;
 }
 
 const TimerContext = createContext<AccountTimer | undefined>(undefined);

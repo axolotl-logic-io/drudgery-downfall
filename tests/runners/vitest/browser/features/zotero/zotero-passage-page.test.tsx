@@ -11,23 +11,19 @@ import {
   reference,
   zoteroPassage,
 } from "#tests/runners/vitest/shared/zotero/reference-test-kit.ts";
+import { t } from "#tests/shared/site-text.ts";
 import { named } from "#tests/shared/stable/named.ts";
 import {
   changeZoteroReferenceAction,
   syncZoteroPassageAction,
 } from "@/actions/features/zotero/zotero-actions.ts";
-import { saveZoteroPassageSettingsAction } from "@/actions/features/zotero/zotero-setup-actions.ts";
 import { ZoteroPassagePage } from "@/components/features/zotero/zotero-passage-page.tsx";
-import { PASSAGES_COPY } from "@/copy/features/passages/passages.ts";
-import { ZOTERO_COPY } from "@/copy/features/zotero/zotero.ts";
-import { REORDER_COPY } from "@/copy/shared/reorder.ts";
 import type {
   ZoteroPassage,
   ZoteroReference,
 } from "@/domain/features/zotero/zotero-passage.ts";
 import { plainText } from "@/util/features/zotero/entry-text.ts";
 
-const COPY = ZOTERO_COPY.list;
 const GRIMOIRE_ID = sampleGrimoireId();
 const PASSAGE = samplePassageId();
 const AUSTEN_SECOND = /Brontë.*Austen.*Carroll/su;
@@ -85,15 +81,11 @@ async function renderPage(
 }
 
 describe("the page of a Zotero List passage", () => {
-  describe("search, settings and Sync", () => {
-    test("shows Works Cited entries and offers search and settings", async () => {
-      vi.mocked(saveZoteroPassageSettingsAction).mockResolvedValue({
-        kind: "saved",
-      });
+  describe("search and Sync", () => {
+    test("shows Works Cited entries and offers search", async () => {
       await renderPage(reading(), true);
 
       await expect.element(references.getByRole("listitem")).toHaveLength(2);
-      await expect.element(page.getByText("2 references")).toBeVisible();
 
       await userEvent.fill(page.getByRole("searchbox"), "giovanni");
 
@@ -106,26 +98,15 @@ describe("the page of a Zotero List passage", () => {
         .filter({ hasText: "No references match “Beloved”." });
 
       await expect.element(noMatch).toBeVisible();
-
-      const gear = page.getByRole(...named("button", PASSAGES_COPY.settings));
-      await userEvent.click(gear);
-      const dialog = page.getByRole(...named("dialog", PASSAGES_COPY.settings));
-      await userEvent.click(
-        dialog.getByRole(...named("button", PASSAGES_COPY.save)),
-      );
-
-      await expect.element(dialog).not.toBeInTheDocument();
-      await expect.element(gear).toHaveFocus();
-      await expect
-        .element(page.getByText(PASSAGES_COPY.saved))
-        .toBeInTheDocument();
     });
 
     test("the owner syncs from the page", async () => {
       vi.mocked(syncZoteroPassageAction).mockResolvedValue({ kind: "saved" });
       await renderPage(reading(), true);
 
-      await userEvent.click(page.getByRole(...named("button", COPY.sync)));
+      await userEvent.click(
+        page.getByRole(...named("button", t("zotero.list.sync"))),
+      );
 
       expect(syncZoteroPassageAction).toHaveBeenCalledWith(
         GRIMOIRE_ID,
@@ -139,7 +120,10 @@ describe("the page of a Zotero List passage", () => {
       const mark = holdAction(vi.mocked(changeZoteroReferenceAction));
       await renderPage(reading(), false);
       const check = page.getByRole(
-        ...named("checkbox", COPY.check(plainText(AUSTEN.entry))),
+        ...named(
+          "checkbox",
+          t("zotero.list.check", { entry: plainText(AUSTEN.entry) }),
+        ),
       );
 
       await expect.element(check).toBeChecked();
@@ -161,7 +145,7 @@ describe("the page of a Zotero List passage", () => {
   describe("reordering references", () => {
     function handleOf(of: ZoteroReference): Locator {
       return page.getByRole(
-        ...named("button", REORDER_COPY.reorder(plainText(of.entry))),
+        ...named("button", t("reorder.reorder", { text: plainText(of.entry) })),
       );
     }
 
@@ -183,7 +167,7 @@ describe("the page of a Zotero List passage", () => {
       move.answer({ kind: "saved" });
 
       await expect
-        .element(page.getByText(REORDER_COPY.reordered))
+        .element(page.getByText(t("reorder.reordered")))
         .toBeInTheDocument();
       await expect.element(references).toMatchTextContent(AUSTEN_SECOND);
       await expect.element(handleOf(UNCHECKED_AUSTEN)).toHaveFocus();
@@ -191,11 +175,14 @@ describe("the page of a Zotero List passage", () => {
   });
 
   describe("burying references", () => {
-    const buried = page.getByRole(...named("list", COPY.buried));
+    const buried = page.getByRole(...named("list", t("zotero.list.buried")));
 
     function actionsOf(of: ZoteroReference): Locator {
       return page.getByRole(
-        ...named("button", COPY.actions(plainText(of.entry))),
+        ...named(
+          "button",
+          t("zotero.list.actions", { entry: plainText(of.entry) }),
+        ),
       );
     }
 
@@ -207,18 +194,21 @@ describe("the page of a Zotero List passage", () => {
       const view = await renderInSite(listed([...UNCHECKED_THREE, ...later]));
       await userEvent.click(actionsOf(BRONTE));
       const passageBefore = window.scrollY;
-      await userEvent.click(page.getByRole(...named("menuitem", COPY.bury)));
+      await userEvent.click(
+        page.getByRole(...named("menuitem", t("zotero.list.bury"))),
+      );
 
       await expect(bury.called).resolves.toStrictEqual([
         GRIMOIRE_ID,
         PASSAGE,
         { kind: "bury", id: BRONTE.id, buried: true },
       ]);
-      await expect.element(page.getByText("26 references")).toBeVisible();
       await expect.element(references).toMatchTextContent(AUSTEN_THEN_CARROLL);
       await expect.element(references).not.toMatchTextContent(BRONTE_TEXT);
       await expect
-        .element(page.getByRole(...named("heading", `${COPY.buried} 1`)))
+        .element(
+          page.getByRole(...named("heading", `${t("zotero.list.buried")} 1`)),
+        )
         .toBeVisible();
       await expect.element(buried).toMatchTextContent(BRONTE_TEXT);
       await expect.element(actionsOf(CARROLL)).toHaveFocus();
@@ -247,7 +237,9 @@ describe("the page of a Zotero List passage", () => {
         <React.Activity>{listed(UNCHECKED_THREE)}</React.Activity>,
       );
       await userEvent.click(actionsOf(BRONTE));
-      await userEvent.click(page.getByRole(...named("menuitem", COPY.bury)));
+      await userEvent.click(
+        page.getByRole(...named("menuitem", t("zotero.list.bury"))),
+      );
 
       await expect.element(actionsOf(CARROLL)).toHaveFocus();
 
@@ -266,7 +258,9 @@ describe("the page of a Zotero List passage", () => {
       const bury = holdAction(vi.mocked(changeZoteroReferenceAction));
       const view = await renderInSite(listed(UNCHECKED_THREE));
       await userEvent.click(actionsOf(BRONTE));
-      await userEvent.click(page.getByRole(...named("menuitem", COPY.bury)));
+      await userEvent.click(
+        page.getByRole(...named("menuitem", t("zotero.list.bury"))),
+      );
 
       await expect.element(actionsOf(CARROLL)).toHaveFocus();
 
@@ -284,7 +278,6 @@ describe("the page of a Zotero List passage", () => {
   });
 
   describe("filtering references", () => {
-    const Filters = ZOTERO_COPY.filters;
     const filtered: readonly ZoteroReference[] = [
       AUSTEN,
       BALDWIN,
@@ -292,7 +285,9 @@ describe("the page of a Zotero List passage", () => {
       reference("Dickens, Charles", "Bleak House"),
     ];
     const total = filtered.length;
-    const hideChecked = page.getByRole(...named("button", Filters.hideChecked));
+    const hideChecked = page.getByRole(
+      ...named("button", t("zotero.filters.hideChecked")),
+    );
 
     test("the keyboard hides the checked references, and shows them again", async () => {
       await renderPage(reading({ references: filtered }), false);
@@ -327,7 +322,9 @@ describe("the page of a Zotero List passage", () => {
     test("the status line's button shows the checked references again", async () => {
       await renderPage(reading({ references: filtered }), false);
       await hideChecked.click();
-      await page.getByRole(...named("button", Filters.clear)).click();
+      await page
+        .getByRole(...named("button", t("zotero.filters.clear")))
+        .click();
 
       await expect
         .element(hideChecked)

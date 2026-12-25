@@ -1,18 +1,20 @@
 import { describe, expect, test, vi } from "vitest";
 import { type Locator, page } from "vitest/browser";
+import { FOX_GRIMOIRE } from "#tests/runners/vitest/browser/shared/grimoire-samples.ts";
 import { holdAction } from "#tests/runners/vitest/browser/shared/hold-action-test-kit.ts";
 import { renderInSite } from "#tests/runners/vitest/browser/shared/render-in-site-test-kit.tsx";
+import { t } from "#tests/shared/site-text.ts";
 import { named } from "#tests/shared/stable/named.ts";
 import {
   startCurrentTimerAction,
   stopCurrentTimerAction,
 } from "@/actions/features/timer/current-timer-actions.ts";
 import { readSprintWordsAction } from "@/actions/features/timer/sprint-action.ts";
+import { PageHeader } from "@/components/features/site/page-header.tsx";
 import { CurrentTimerProvider } from "@/components/features/timer/current-timer-provider.tsx";
 import { ObsUrlGenerator } from "@/components/features/timer/obs-url-generator.tsx";
 import { PanelTimer } from "@/components/features/timer/panel-timer.tsx";
 import { EMPTY_TIMER } from "@/constants/features/timer/timer.ts";
-import { TIMER_COPY } from "@/copy/features/timer/timer.ts";
 import type { CurrentTimer } from "@/domain/features/timer/current-timer.ts";
 import type { TimerSchedule } from "@/domain/features/timer/schedule.ts";
 import { startBrowserTimer } from "@/hooks/features/timer/use-panel-schedule.ts";
@@ -25,7 +27,7 @@ import {
 } from "./timer-test-kit.tsx";
 
 function workSelect(): Locator {
-  return page.getByRole(...named("combobox", TIMER_COPY.workLabel));
+  return page.getByRole(...named("combobox", t("timer.workLabel")));
 }
 
 const TWENTY_FIVE_FIFTEEN: TimerSchedule = {
@@ -49,14 +51,14 @@ async function renderRunningTimer(): Promise<void> {
 }
 
 function stopButton(): Locator {
-  return page.getByRole(...named("button", TIMER_COPY.stop));
+  return page.getByRole(...named("button", t("timer.stop")));
 }
 
 function panelState(): Record<string, number> {
   return {
     countdowns: countdown().length,
     stops: stopButton().length,
-    starts: page.getByRole(...named("button", TIMER_COPY.start)).length,
+    starts: page.getByRole(...named("button", t("timer.start"))).length,
   };
 }
 
@@ -67,10 +69,27 @@ const STOPPED = {
 };
 
 function breakSelect(): Locator {
-  return page.getByRole(...named("combobox", TIMER_COPY.breakLabel));
+  return page.getByRole(...named("combobox", t("timer.breakLabel")));
 }
 
 describe("the Timer panel", () => {
+  test("in a grimoire's header, counts the words written in that grimoire", async () => {
+    vi.spyOn(Date, "now").mockReturnValue(T);
+    const readWords = vi
+      .mocked(readSprintWordsAction)
+      .mockResolvedValue(undefined);
+    await renderInSite(
+      <CurrentTimerProvider account={PANEL_ACCOUNT} initial={RUNNING}>
+        <PageHeader panel={null} grimoireId={FOX_GRIMOIRE.id} />
+      </CurrentTimerProvider>,
+    );
+    await page.getByRole(...named("button", t("timer.openPanel"))).click();
+
+    await expect
+      .poll(() => readWords.mock.lastCall?.[0])
+      .toMatchObject({ grimoireId: FOX_GRIMOIRE.id });
+  });
+
   describe("starting a timer", () => {
     test("starts a new schedule on Start with the chosen durations and begins with work immediately", async () => {
       const { startTimer } = await renderPanelTimer();
@@ -80,7 +99,7 @@ describe("the Timer panel", () => {
 
       await workSelect().selectOptions("25 minutes");
       await breakSelect().selectOptions("15 minutes");
-      await page.getByRole(...named("button", TIMER_COPY.start)).click();
+      await page.getByRole(...named("button", t("timer.start"))).click();
 
       expect(startTimer).toHaveBeenCalledWith({
         workMinutes: 25,
@@ -91,7 +110,7 @@ describe("the Timer panel", () => {
     test("keeps Start busy while the timer is being saved", async () => {
       const { startTimer } = await renderPanelTimer();
       const saved = holdAction(vi.mocked(startTimer));
-      const start = page.getByRole(...named("button", TIMER_COPY.start));
+      const start = page.getByRole(...named("button", t("timer.start")));
 
       await start.click();
 
@@ -106,7 +125,7 @@ describe("the Timer panel", () => {
     test("says why a timer didn't start", async () => {
       vi.mocked(startCurrentTimerAction).mockResolvedValueOnce({
         kind: "problem",
-        text: TIMER_COPY.startFailed,
+        text: t("timer.startFailed"),
       });
       await renderInSite(
         <CurrentTimerProvider account={PANEL_ACCOUNT} initial={EMPTY_TIMER}>
@@ -114,11 +133,11 @@ describe("the Timer panel", () => {
         </CurrentTimerProvider>,
       );
 
-      await page.getByRole(...named("button", TIMER_COPY.start)).click();
+      await page.getByRole(...named("button", t("timer.start"))).click();
 
       await expect
         .element(page.getByRole("alert"))
-        .toHaveTextContent(TIMER_COPY.startFailed);
+        .toHaveTextContent(t("timer.startFailed"));
     });
   });
 
@@ -134,7 +153,7 @@ describe("the Timer panel", () => {
       ]);
       await expect.element(stopButton()).toHaveAttribute("aria-busy", "true");
       await expect
-        .element(page.getByRole(...named("button", TIMER_COPY.startAgain)))
+        .element(page.getByRole(...named("button", t("timer.startAgain"))))
         .toBeDisabled();
 
       saved.answer({
@@ -162,7 +181,7 @@ describe("the Timer panel", () => {
 
       await expect
         .element(page.getByRole("alert"))
-        .toHaveTextContent(TIMER_COPY.stopFailed);
+        .toHaveTextContent(t("timer.stopFailed"));
       await expect.element(countdown()).toBeVisible();
       await expect.element(stopButton()).toBeEnabled();
     });
@@ -189,12 +208,12 @@ describe("the Timer panel", () => {
       />,
     );
 
-    await page.getByRole(...named("button", TIMER_COPY.copyObsUrl)).click();
+    await page.getByRole(...named("button", t("timer.copyObsUrl"))).click();
 
     await expect
       .element(
         page
-          .getByRole(...named("figure", TIMER_COPY.obsPreview))
+          .getByRole(...named("figure", t("timer.obsPreview")))
           .getByText("Next · Break 10 min"),
       )
       .toBeVisible();
@@ -207,14 +226,14 @@ describe("the Timer panel", () => {
         .mockResolvedValue();
       await renderPanelTimer();
 
-      await page.getByRole(...named("button", TIMER_COPY.copyTimerUrl)).click();
+      await page.getByRole(...named("button", t("timer.copyTimerUrl"))).click();
 
       expect(write).toHaveBeenCalledWith(
         new URL(sharedTimerPath(PANEL_ACCOUNT), location.origin).href,
       );
       await expect
         .element(
-          page.getByRole("status").filter({ hasText: TIMER_COPY.copied }),
+          page.getByRole("status").filter({ hasText: t("timer.copied") }),
         )
         .toBeVisible();
     });

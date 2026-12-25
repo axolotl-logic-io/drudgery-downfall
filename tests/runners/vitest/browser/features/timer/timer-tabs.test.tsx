@@ -2,7 +2,7 @@ import { usePathname } from "next/navigation";
 import type { JSX } from "react";
 import { describe, expect, onTestFinished, test, vi } from "vitest";
 import { type Locator, page } from "vitest/browser";
-import { render } from "vitest-browser-react";
+import { render } from "#tests/runners/vitest/browser/shared/render-with-text-test-kit.tsx";
 import {
   effects,
   listenForSounds,
@@ -15,6 +15,7 @@ import {
   setViewport,
 } from "#tests/runners/vitest/browser/shared/stable/browser.ts";
 import { sampleUserId } from "#tests/runners/vitest/shared/id-test-kit.ts";
+import { t } from "#tests/shared/site-text.ts";
 import { named } from "#tests/shared/stable/named.ts";
 import { stopCurrentTimerAction } from "@/actions/features/timer/current-timer-actions.ts";
 import { readSprintWordsAction } from "@/actions/features/timer/sprint-action.ts";
@@ -23,7 +24,6 @@ import { OwnTimer } from "@/components/features/timer/own-timer.tsx";
 import { PanelTimer } from "@/components/features/timer/panel-timer.tsx";
 import { SharedTimer } from "@/components/features/timer/shared-timer.tsx";
 import { TIMER_PATH } from "@/constants/features/timer/timer.ts";
-import { TIMER_COPY } from "@/copy/features/timer/timer.ts";
 import type { TimerSchedule } from "@/domain/features/timer/schedule.ts";
 import { SOUND_LOCK } from "@/hooks/features/timer/use-sound-tab.ts";
 import {
@@ -74,9 +74,9 @@ async function openPlayingTab(): Promise<() => Promise<void>> {
 }
 
 function announcement(): Locator {
-  return page
-    .getByRole("status")
-    .filter({ hasText: TIMER_COPY.phaseStarted("break") });
+  return page.getByRole("status").filter({
+    hasText: t("timer.phaseStarted", { phase: t("timer.phases.break") }),
+  });
 }
 
 async function locks(): Promise<Record<"held" | "waiting", number>> {
@@ -134,7 +134,12 @@ describe("the account timer's sounds", () => {
     await expect.poll(locks).toStrictEqual(ONE_TAB);
 
     await rerender(
-      accountTimer(<SharedTimer account={OTHER_ACCOUNT} initial={SHARED} />),
+      accountTimer(
+        <SharedTimer
+          account={OTHER_ACCOUNT}
+          initial={{ revision: 1, schedule: SHARED }}
+        />,
+      ),
     );
     await expect.poll(locks).toStrictEqual({ held: 0, waiting: 0 });
 
@@ -220,9 +225,18 @@ test("a timer stopped in one tab stops in the others at once, and plays no more 
   );
   await expect.element(countdown()).toHaveLength(2);
 
-  await page.getByRole(...named("button", TIMER_COPY.stop)).click();
+  await page.getByRole(...named("button", t("timer.stop"))).click();
 
-  await expect.element(page.getByText(TIMER_COPY.idle)).toBeVisible();
+  await expect
+    .element(
+      page.getByText(
+        t("timer.idle", {
+          panel: t("timer.openPanel"),
+          button: t("timer.start"),
+        }),
+      ),
+    )
+    .toBeVisible();
   await expect.element(countdown()).not.toBeInTheDocument();
 
   moveTo(OWN.workMinutes);

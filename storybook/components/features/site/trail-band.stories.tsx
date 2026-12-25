@@ -4,11 +4,11 @@ import { ADDRESS } from "#storybook/shared/essays.ts";
 import { THESIS_ENTRY } from "#storybook/shared/grimoire-entries.ts";
 import { headerFrame } from "#storybook/shared/header-frame.tsx";
 import { THESIS_TRAIL } from "#storybook/shared/trails.ts";
+import { t } from "#tests/shared/site-text.ts";
 import { grimoireOverviewBreadcrumb } from "@/components/features/grimoires/grimoire-overview-breadcrumb.tsx";
 import { PassageSettings } from "@/components/features/passages/passage-settings.tsx";
 import type { Breadcrumb } from "@/components/features/site/breadcrumb.ts";
 import { TrailBand } from "@/components/features/site/trail-band.tsx";
-import { TIMER_COPY } from "@/copy/features/timer/timer.ts";
 
 const ESSAY_TITLE = "Chapter two draft";
 const LONG_TITLE =
@@ -18,11 +18,11 @@ const ESSAY_SETTINGS: JSX.Element = (
     <PassageSettings essay={ADDRESS} title={ESSAY_TITLE} wordGoal={null} />
   </div>
 );
-const SINGLE: readonly Breadcrumb[] = [{ label: TIMER_COPY.heading }];
+const SINGLE: readonly Breadcrumb[] = [{ label: t("timer.heading") }];
 const NESTED: readonly Breadcrumb[] = [...THESIS_TRAIL, { label: ESSAY_TITLE }];
 const WITH_DETAILS: readonly Breadcrumb[] = [
   ...THESIS_TRAIL.slice(0, -1),
-  grimoireOverviewBreadcrumb(THESIS_ENTRY.grimoire),
+  grimoireOverviewBreadcrumb(t, THESIS_ENTRY.grimoire),
 ];
 const WITH_ACTION: readonly Breadcrumb[] = [
   ...THESIS_TRAIL,

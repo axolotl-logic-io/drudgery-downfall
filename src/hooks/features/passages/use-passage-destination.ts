@@ -1,6 +1,6 @@
+import { useTranslations } from "next-intl";
 import { useState } from "react";
 import type { GrimoireChoice } from "@/components/features/grimoires/grimoire-option.ts";
-import { PASSAGES_COPY } from "@/copy/features/passages/passages.ts";
 import type { PassageKind } from "@/domain/features/passages/passage.ts";
 
 interface PassageChoice {
@@ -33,6 +33,7 @@ function usePassageDestination<
   initialGrimoireId: string,
   omitPassage?: string,
 ): Destination<Grimoire, Passage> {
+  const t = useTranslations();
   const [chosenGrimoire, setChosenGrimoire] = useState<string | undefined>(
     undefined,
   );
@@ -60,7 +61,7 @@ function usePassageDestination<
       options: passages.map(({ id, name, type }) => ({
         value: id,
         label: name,
-        description: PASSAGES_COPY.kinds[type],
+        description: t(`passages.kinds.${type}`),
       })),
     },
   };

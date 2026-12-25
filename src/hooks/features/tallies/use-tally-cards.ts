@@ -1,12 +1,12 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import { useOptimistic } from "react";
 import {
   incrementTallyAction,
   setTallyDayAction,
 } from "@/actions/features/tallies/tally-actions.ts";
 import { withTallyChange } from "@/components/features/tallies/tally.ts";
-import { TALLIES_COPY } from "@/copy/features/tallies/tallies.ts";
 import type { Task, TaskId } from "@/domain/features/passages/task.ts";
 import type {
   Tally,
@@ -52,6 +52,7 @@ function useTallyCards(
   tallies: TallyGrimoire | undefined,
   isPassageBusy: boolean,
 ): (task: Task) => TallyOf | undefined {
+  const t = useTranslations();
   const report = useGrimoireActionNotification();
   const { start, busy } = useGrimoireAction(
     ({ id, change }: ShownChange): Promise<ActionResult> => {
@@ -65,7 +66,7 @@ function useTallyCards(
         total: change.total,
       });
     },
-    TALLIES_COPY.saveFailed,
+    t("tallies.saveFailed"),
   );
   const [shown, showChange] = useOptimistic(tallies, withChange);
   return function cardOf(task: Task): TallyOf | undefined {
@@ -78,7 +79,7 @@ function useTallyCards(
       report({});
       const request = { id: task.id, change };
       start(request, {
-        savedStatus: TALLIES_COPY.saved,
+        savedStatus: t("tallies.saved"),
         show: (): void => {
           showChange(request);
         },

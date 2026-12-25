@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import { type JSX, useOptimistic } from "react";
 import { markTaskPeriodAction } from "@/actions/features/streaks/streak-actions.ts";
 import { EmptyText } from "@/components/base/form-message.tsx";
@@ -8,8 +9,6 @@ import { HomeTaskAdd } from "@/components/features/passages/home-task-add.tsx";
 import { CadenceSection } from "@/components/features/streaks/cadence-section.tsx";
 import type { Mark } from "@/components/features/streaks/mark.ts";
 import { CADENCES } from "@/constants/features/streaks/streaks.ts";
-import { HOME_COPY } from "@/copy/features/home/home.ts";
-import { PASSAGES_COPY } from "@/copy/features/passages/passages.ts";
 import type { StreakGrimoire } from "@/domain/features/streaks/streak-grimoire.ts";
 import type { StreakTaskPassages } from "@/domain/features/streaks/streak-task-passages.ts";
 import { useGrimoireAction } from "@/hooks/features/grimoires/use-grimoire-action.ts";
@@ -37,19 +36,20 @@ function RecurringTasks({
   readonly grimoires: readonly StreakGrimoire[];
   readonly taskPassages: StreakTaskPassages;
 }): JSX.Element {
+  const t = useTranslations();
   const [shown, showMark] = useOptimistic(grimoires, marked);
   const today = useBrowserToday();
   const settling = useSettling();
   const { start } = useGrimoireAction(
     markTaskPeriodAction,
-    HOME_COPY.markFailed,
+    t("home.markFailed"),
   );
   const changes = usePassageChangeAction();
   const { report } = changes;
   function onMark(change: Mark): void {
     const savedStatus: string = change.done
-      ? PASSAGES_COPY.checkedOff
-      : PASSAGES_COPY.unchecked;
+      ? t("passages.checkedOff")
+      : t("passages.unchecked");
     start(change, {
       savedStatus,
       show: () => {
@@ -65,7 +65,14 @@ function RecurringTasks({
       {!hasTasks && (
         <div className="py-2 ps-3">
           <EmptyText>
-            {HOME_COPY.noTasks(taskPassages.choices.length > 0)}
+            {taskPassages.choices.length > 0
+              ? t("home.noTasks", { button: t("home.addTask") })
+              : t("home.noTaskPassages", {
+                  tasks: t("passages.kinds.task"),
+                  page: t("grimoiresPage.name"),
+                  newGrimoire: t("newGrimoire.open"),
+                  newPassage: t("grimoireOverview.allPassages.newPassage"),
+                })}
           </EmptyText>
         </div>
       )}

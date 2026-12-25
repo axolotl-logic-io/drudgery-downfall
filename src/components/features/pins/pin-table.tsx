@@ -2,10 +2,10 @@
 
 import type { Route } from "next";
 import Link from "next/link";
+import { useTranslations } from "next-intl";
 import type { JSX, ReactNode } from "react";
 import { mergeClasses } from "@/components/base/merge-classes.ts";
 import { FolioPin } from "@/components/features/pins/pinned-card.tsx";
-import { PIN_TABLE_COPY } from "@/copy/features/pins/pin-table.ts";
 
 const HEADER_CELL =
   "border-line-soft border-b py-1 font-normal text-muted text-xs tracking-wide";
@@ -37,6 +37,7 @@ function PinTable<Id extends string>({
   readonly labelledBy: string;
   readonly onPin: (id: Id, pinned: boolean) => void;
 }): JSX.Element {
+  const t = useTranslations();
   return (
     <table
       className="w-full border-collapse text-base"
@@ -48,13 +49,13 @@ function PinTable<Id extends string>({
             scope="col"
             className={mergeClasses(HEADER_CELL, "w-target text-start")}
           >
-            <span className="sr-only">{PIN_TABLE_COPY.pinned}</span>
+            <span className="sr-only">{t("pinTable.pinned")}</span>
           </th>
           <th
             scope="col"
             className={mergeClasses(HEADER_CELL, "ps-7.5 pe-1.5 text-start")}
           >
-            {PIN_TABLE_COPY.name}
+            {t("pinTable.name")}
           </th>
         </tr>
       </thead>

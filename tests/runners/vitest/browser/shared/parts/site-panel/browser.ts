@@ -6,19 +6,19 @@ import {
   settled,
   shown,
 } from "#tests/runners/vitest/browser/shared/stable/browser.ts";
+import { t } from "#tests/shared/site-text.ts";
 import { named } from "#tests/shared/stable/named.ts";
-import { SITE_PANEL_COPY } from "@/copy/shared/site.ts";
 
 function trigger(scope: Pick<Locator, "getByRole"> = page): Locator {
-  return scope.getByRole(...named("button", SITE_PANEL_COPY.title));
+  return scope.getByRole(...named("button", t("sitePanel.title")));
 }
 
 function closeButton(): Locator {
-  return page.getByRole(...named("button", SITE_PANEL_COPY.close));
+  return page.getByRole(...named("button", t("sitePanel.close")));
 }
 
 function dialog(): Locator {
-  return page.getByRole(...named("dialog", SITE_PANEL_COPY.title));
+  return page.getByRole(...named("dialog", t("sitePanel.title")));
 }
 
 async function open(): Promise<void> {

@@ -2,9 +2,9 @@ import { mocked } from "storybook/test";
 import preview from "#.storybook/preview.tsx";
 import type { PlayContext } from "#storybook/shared/play-open.ts";
 import { TIME_ZONES } from "#storybook/shared/time-zones.ts";
+import { t } from "#tests/shared/site-text.ts";
 import { setTimeZoneAction } from "@/actions/features/accounts/settings-actions.ts";
 import { TimeZoneForm } from "@/components/features/accounts/time-zone-form.tsx";
-import { ACCOUNT_COPY } from "@/copy/features/accounts/account.ts";
 
 const meta = preview.meta({
   component: TimeZoneForm,
@@ -22,7 +22,7 @@ export const Failed = meta.story({
   },
   play: async ({ canvas, userEvent }: PlayContext): Promise<void> => {
     await userEvent.click(
-      canvas.getByRole("button", { name: ACCOUNT_COPY.saveTimeZone }),
+      canvas.getByRole("button", { name: t("account.saveTimeZone") }),
     );
     await canvas.findByRole("alert");
   },

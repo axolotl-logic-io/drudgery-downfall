@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import { type JSX, type SubmitEvent, useState } from "react";
 import { reportAsyncEventFailure } from "@/components/base/async-event.ts";
 import { Button } from "@/components/base/button.tsx";
@@ -16,10 +17,10 @@ import { OriginalText } from "@/components/features/passages/original-text.tsx";
 import { SplitPart } from "@/components/features/passages/split-part.tsx";
 import type { Refuse } from "@/components/features/passages/task-draft.ts";
 import { SPLIT_PARTS } from "@/constants/features/passages/passages.ts";
-import { PASSAGES_COPY } from "@/copy/features/passages/passages.ts";
 import type { PassageKind } from "@/domain/features/passages/passage.ts";
 import { useOneSave } from "@/hooks/features/passages/use-one-save.ts";
 import { useSplitParts } from "@/hooks/features/passages/use-split-parts.ts";
+import { itemWords } from "@/util/features/passages/item-words.ts";
 
 function SplitDialog({
   kind,
@@ -37,7 +38,8 @@ function SplitDialog({
     refuse: Refuse,
   ) => Promise<boolean>;
 }): JSX.Element {
-  const copy = PASSAGES_COPY.wordsOf(kind).split;
+  const t = useTranslations();
+  const words = itemWords(kind);
   const [open, setOpen] = useState(true);
   const { saving, sendOne } = useOneSave();
   const [problem, setProblem] = useState<string | undefined>();
@@ -65,9 +67,9 @@ function SplitDialog({
   }
   return (
     <FormDialog
-      title={copy.title}
-      description={copy.description}
-      closeLabel={PASSAGES_COPY.close}
+      title={t(`${words}.split.title`)}
+      description={t(`${words}.split.description`)}
+      closeLabel={t("passages.close")}
       closeDisabled={saving}
       open={open}
       onOpenChange={setOpen}
@@ -78,7 +80,7 @@ function SplitDialog({
       }}
       finalFocus={finalFocus}
     >
-      <OriginalText label={copy.original} text={text} />
+      <OriginalText label={t(`${words}.split.original`)} text={text} />
       <Stack
         as="form"
         ref={formRef}
@@ -87,13 +89,13 @@ function SplitDialog({
         noValidate={true}
       >
         <Stack as="fieldset" gap={2}>
-          <SectionLabel as="legend">{copy.parts}</SectionLabel>
-          <FieldHint>{copy.pasteHint}</FieldHint>
+          <SectionLabel as="legend">{t(`${words}.split.parts`)}</SectionLabel>
+          <FieldHint>{t(`${words}.split.pasteHint`)}</FieldHint>
           <ol className="relative flex flex-col gap-2 before:pointer-events-none before:absolute before:inset-y-half-target before:start-half-target before:border-s before:border-dashed before:border-line">
             {parts.map((part, index) => (
               <SplitPart
                 key={part.key}
-                copy={copy}
+                words={words}
                 part={part}
                 number={index + 1}
                 removable={parts.length > SPLIT_PARTS.min}
@@ -112,16 +114,23 @@ function SplitDialog({
               onClick={add}
               disabled={saving}
             >
-              {copy.addPart}
+              {t(`${words}.split.addPart`)}
             </Button>
           )}
         </Stack>
-        {notAdded > 0 && <Alert>{copy.notAdded(notAdded)}</Alert>}
+        {notAdded > 0 && (
+          <Alert>
+            {t(`${words}.split.notAdded`, {
+              count: notAdded,
+              max: SPLIT_PARTS.max,
+            })}
+          </Alert>
+        )}
         {problem !== undefined && <Alert>{problem}</Alert>}
         <DialogActions>
-          <DialogCancel disabled={saving}>{PASSAGES_COPY.cancel}</DialogCancel>
+          <DialogCancel disabled={saving}>{t("passages.cancel")}</DialogCancel>
           <Button type="submit" busy={saving} icon="split">
-            {copy.submit(parts.length)}
+            {t(`${words}.split.submit`, { count: parts.length })}
           </Button>
         </DialogActions>
       </Stack>

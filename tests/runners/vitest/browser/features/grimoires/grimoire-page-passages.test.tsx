@@ -14,13 +14,12 @@ import {
 } from "#tests/runners/vitest/browser/shared/refused-field-test-kit.ts";
 import { retype } from "#tests/runners/vitest/browser/shared/stable/browser.ts";
 import { newPassageKindName } from "#tests/shared/parts/new-passage/names.ts";
+import { t } from "#tests/shared/site-text.ts";
 import { named } from "#tests/shared/stable/named.ts";
 import { savePassageAction } from "@/actions/features/passages/passage-actions.ts";
 import { changePassagePinAction } from "@/actions/features/passages/passage-pin-actions.ts";
 import { changeTaskAction } from "@/actions/features/passages/task-actions.ts";
 import { PASSAGE_WORD_MAX } from "@/constants/features/passages/passages.ts";
-import { GRIMOIRE_OVERVIEW_COPY } from "@/copy/features/grimoires/grimoire-overview.ts";
-import { PASSAGES_COPY } from "@/copy/features/passages/passages.ts";
 import {
   PASSAGE_ID,
   type Passage,
@@ -61,7 +60,7 @@ function mockChores(): void {
 
 function pinnedNames(): (string | null)[] {
   return page
-    .getByRole(...named("list", GRIMOIRE_OVERVIEW_COPY.pinned.title))
+    .getByRole(...named("list", t("grimoireOverview.pinned.title")))
     .getByRole("heading", { level: 3 })
     .elements()
     .map((heading) => heading.textContent);
@@ -75,13 +74,13 @@ describe("grimoire Overview", () => {
   describe("pinning passages", () => {
     function pinned(): Locator {
       return page.getByRole(
-        ...named("region", GRIMOIRE_OVERVIEW_COPY.pinned.title),
+        ...named("region", t("grimoireOverview.pinned.title")),
       );
     }
 
     function allPassages(): Locator {
       return page.getByRole(
-        ...named("region", GRIMOIRE_OVERVIEW_COPY.allPassages.title),
+        ...named("region", t("grimoireOverview.allPassages.title")),
       );
     }
 
@@ -99,7 +98,9 @@ describe("grimoire Overview", () => {
         .not.toBeInTheDocument();
 
       await allPassages()
-        .getByRole(...named("button", GRIMOIRE_OVERVIEW_COPY.pin(CHORES.name)))
+        .getByRole(
+          ...named("button", t("grimoireOverview.pin", { name: CHORES.name })),
+        )
         .click();
 
       await expect(pin.called).resolves.toStrictEqual([
@@ -121,7 +122,10 @@ describe("grimoire Overview", () => {
       await expect
         .element(
           allPassages().getByRole(
-            ...named("button", GRIMOIRE_OVERVIEW_COPY.unpin(CHORES.name)),
+            ...named(
+              "button",
+              t("grimoireOverview.unpin", { name: CHORES.name }),
+            ),
           ),
         )
         .toBeVisible();
@@ -134,7 +138,10 @@ describe("grimoire Overview", () => {
       await openGrimoirePage();
       await pinned()
         .getByRole(
-          ...named("button", GRIMOIRE_OVERVIEW_COPY.unpin(PHRASES.name)),
+          ...named(
+            "button",
+            t("grimoireOverview.unpin", { name: PHRASES.name }),
+          ),
         )
         .click();
 
@@ -142,15 +149,18 @@ describe("grimoire Overview", () => {
       await expect
         .element(
           allPassages().getByRole(
-            ...named("button", GRIMOIRE_OVERVIEW_COPY.pin(PHRASES.name)),
+            ...named(
+              "button",
+              t("grimoireOverview.pin", { name: PHRASES.name }),
+            ),
           ),
         )
         .toHaveFocus();
 
-      pin.answer({ kind: "problem", text: PASSAGES_COPY.unavailable });
+      pin.answer({ kind: "problem", text: t("passages.unavailable") });
 
       await expect
-        .element(page.getByText(PASSAGES_COPY.unavailable))
+        .element(page.getByText(t("passages.unavailable")))
         .toBeVisible();
       await expect.poll(pinnedNames).toStrictEqual([TASKS.name, PHRASES.name]);
     });
@@ -159,19 +169,19 @@ describe("grimoire Overview", () => {
       vi.mocked(changePassagePinAction).mockRejectedValueOnce(DROPPED);
       await openGrimoirePage();
       await allPassages()
-        .getByRole(...named("button", GRIMOIRE_OVERVIEW_COPY.pin(CHORES.name)))
+        .getByRole(
+          ...named("button", t("grimoireOverview.pin", { name: CHORES.name })),
+        )
         .click();
 
       await expect
-        .element(page.getByText(PASSAGES_COPY.pinFailed))
+        .element(page.getByText(t("passages.pinFailed")))
         .toBeVisible();
       await expect.poll(pinnedNames).toStrictEqual([TASKS.name, PHRASES.name]);
     });
   });
 
   describe("the New passage dialog", () => {
-    const dialogCopy = GRIMOIRE_OVERVIEW_COPY.newPassage;
-
     function dialog(): Locator {
       return page.getByRole(...named("dialog", NEW_PASSAGE_TITLE));
     }
@@ -180,7 +190,7 @@ describe("grimoire Overview", () => {
       await openGrimoirePage();
       await page
         .getByRole(
-          ...named("button", GRIMOIRE_OVERVIEW_COPY.allPassages.newPassage),
+          ...named("button", t("grimoireOverview.allPassages.newPassage")),
         )
         .click();
       await dialog().findElement();
@@ -193,13 +203,13 @@ describe("grimoire Overview", () => {
     async function chooseKind(type: PassageKind): Promise<void> {
       await typeChoice(type).click();
       await dialog()
-        .getByRole(...named("button", dialogCopy.next))
+        .getByRole(...named("button", t("grimoireOverview.newPassage.next")))
         .click();
     }
 
     function currentStep(): string | undefined {
       const steps = dialog()
-        .getByRole(...named("list", dialogCopy.steps))
+        .getByRole(...named("list", t("grimoireOverview.newPassage.steps")))
         .getByRole("listitem")
         .elements();
       return steps.find((step) => step.getAttribute("aria-current") === "step")
@@ -215,9 +225,13 @@ describe("grimoire Overview", () => {
       await openNewPassage();
 
       await expect
-        .element(page.getByRole(...named("dialog", dialogCopy.title)))
+        .element(
+          page.getByRole(
+            ...named("dialog", t("grimoireOverview.newPassage.title")),
+          ),
+        )
         .toBeVisible();
-      await expect.poll(currentStep).toContain(dialogCopy.kind);
+      await expect.poll(currentStep).toContain(t("passages.fields.kind"));
       await expect.element(typeChoice("task")).toBeChecked();
 
       await chooseKind("tally");
@@ -225,17 +239,19 @@ describe("grimoire Overview", () => {
       await expect
         .element(page.getByRole(...named("dialog", "New passage · Tallies")))
         .toBeVisible();
-      await expect.poll(currentStep).toContain(dialogCopy.details);
+      await expect
+        .poll(currentStep)
+        .toContain(t("grimoireOverview.newPassage.details"));
 
       const name = dialog().getByRole(
-        ...named("textbox", PASSAGES_COPY.fields.name),
+        ...named("textbox", t("passages.fields.name")),
       );
 
       await expect.element(name).toHaveFocus();
 
       await name.fill("Words");
       await dialog()
-        .getByRole(...named("button", dialogCopy.create))
+        .getByRole(...named("button", t("grimoireOverview.newPassage.create")))
         .click();
       const form = vi.mocked(savePassageAction).mock.lastCall?.[0];
 
@@ -258,11 +274,17 @@ describe("grimoire Overview", () => {
       await openNewPassage();
       await chooseKind("tally");
       const name = dialog().getByRole(
-        ...named("textbox", PASSAGES_COPY.fields.name),
+        ...named("textbox", t("passages.fields.name")),
       );
-      const back = dialog().getByRole(...named("button", dialogCopy.back));
-      const cancel = dialog().getByRole(...named("button", dialogCopy.cancel));
-      const close = dialog().getByRole(...named("button", dialogCopy.close));
+      const back = dialog().getByRole(
+        ...named("button", t("grimoireOverview.newPassage.back")),
+      );
+      const cancel = dialog().getByRole(
+        ...named("button", t("grimoireOverview.newPassage.cancel")),
+      );
+      const close = dialog().getByRole(
+        ...named("button", t("grimoireOverview.newPassage.close")),
+      );
       const long = "f".repeat(PASSAGE_WORD_MAX + 1);
       await retype(name, long);
       await userEvent.keyboard("{Enter}");
@@ -280,7 +302,7 @@ describe("grimoire Overview", () => {
         .toStrictEqual(
           refusedField(
             long,
-            `${dialogCopy.hints("tally")} ${PASSAGES_COPY.nameHint} ${problem}`,
+            `${t("grimoireOverview.newPassage.hints.tally")} ${t("forms.characterLimit", { max: PASSAGE_WORD_MAX })} ${problem}`,
           ),
         );
       await expect.element(back).toBeEnabled();

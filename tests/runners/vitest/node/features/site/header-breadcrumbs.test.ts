@@ -1,9 +1,12 @@
 import { describe, expect, test, vi } from "vitest";
 import {
   sampleGrimoireId,
+  sampleNodeId,
   samplePassageId,
   sampleUserId,
 } from "#tests/runners/vitest/shared/id-test-kit.ts";
+import { zoteroPassage } from "#tests/runners/vitest/shared/zotero/reference-test-kit.ts";
+import { t } from "#tests/shared/site-text.ts";
 import {
   headerBreadcrumbs,
   publicBreadcrumbs,
@@ -27,12 +30,22 @@ const CHORES: Passage = {
   type: "task",
 };
 
+const RIVERS: Passage = { ...CHORES, name: "Rivers", type: "essay" };
+
 const OVERVIEW: GrimoireSection = {
   kind: "overview",
   folio: { passages: [], pins: [], tallies: undefined },
   moveGrimoires: [],
 };
 const WORD_GOAL = 2000;
+
+const PARAGRAPH = {
+  id: sampleNodeId(),
+  kind: "paragraph",
+  parentId: null,
+  content: "The roads closed.",
+  version: 0,
+} as const;
 
 function essaySection(passage: Passage): GrimoireSection {
   return {
@@ -41,7 +54,7 @@ function essaySection(passage: Passage): GrimoireSection {
     essay: {
       wordGoal: WORD_GOAL,
       today: "2026-12-18",
-      nodes: [],
+      nodes: [PARAGRAPH],
       citations: [],
       edited: [],
       days: [],
@@ -97,18 +110,18 @@ describe("header breadcrumbs", () => {
   });
 
   test("a signed-out visitor gets the Credits' trail", () => {
-    expect(publicBreadcrumbs(["credits"])).toStrictEqual([
+    expect(publicBreadcrumbs(t, ["credits"])).toStrictEqual([
       { label: "Credits" },
     ]);
   });
 
   test("a signed-out visitor gets the Timer's trails and no other", () => {
-    expect(TIMER_PATHS.map((path) => publicBreadcrumbs(path))).toStrictEqual(
+    expect(TIMER_PATHS.map((path) => publicBreadcrumbs(t, path))).toStrictEqual(
       TIMER_PATHS.map(() => [{ label: "Timer" }]),
     );
     expect(
       [["grimoires"], ["grimoires", "x"], [], ["settings"]].map((path) =>
-        publicBreadcrumbs(path),
+        publicBreadcrumbs(t, path),
       ),
     ).toStrictEqual([[], [], [], []]);
     expect(reads.readGrimoirePage).not.toHaveBeenCalled();
@@ -129,7 +142,7 @@ describe("header breadcrumbs", () => {
     );
   });
 
-  test("a passage's breadcrumb names it under its grimoire", async () => {
+  test("a list passage's breadcrumb names it under its grimoire and carries its settings", async () => {
     openMornings({
       kind: "list",
       passage: CHORES,
@@ -143,7 +156,18 @@ describe("header breadcrumbs", () => {
       HOME,
       GRIMOIRES,
       { label: "Mornings", href: `/grimoires/${MORNINGS_ID}` },
-      { label: "Chores" },
+      {
+        label: "Chores",
+        passage: {
+          id: CHORES.id,
+          settings: {
+            grimoireId: MORNINGS_ID,
+            passage: CHORES,
+            grimoires: [],
+            count: 0,
+          },
+        },
+      },
     ]);
     expect(reads.readGrimoirePage).toHaveBeenCalledWith(
       MEMBER.id,
@@ -166,29 +190,77 @@ describe("header breadcrumbs", () => {
     ]);
   });
 
-  test("an essay's crumb carries its word goal, and its paragraph editor's doesn't", async () => {
-    const essay: Passage = { ...CHORES, name: "Rivers", type: "essay" };
-    openMornings(essaySection(essay));
-    async function lastCrumb(
-      query: Readonly<Record<string, string>>,
-    ): Promise<unknown> {
+  test.each([
+    { shown: "an essay", query: {} },
+    {
+      shown: "a paragraph that is gone",
+      query: { paragraph: sampleNodeId() },
+    },
+    {
+      shown: "a new paragraph whose place is gone",
+      query: { paragraph: "new", after: sampleNodeId() },
+    },
+  ])("the crumb for $shown carries the essay's settings", async ({ query }) => {
+    openMornings(essaySection(RIVERS));
+    const trail = await trailAt(["grimoires", MORNINGS_ID], {
+      section: RIVERS.id,
+      ...query,
+    });
+
+    expect(trail.at(-1)).toStrictEqual({
+      label: "Rivers",
+      passage: {
+        id: RIVERS.id,
+        settings: {
+          essay: { grimoireId: MORNINGS_ID, essayId: RIVERS.id },
+          title: "Rivers",
+          wordGoal: WORD_GOAL,
+        },
+      },
+    });
+  });
+
+  test("a Zotero list's crumb carries its settings, except for a member who joined", async () => {
+    const passage: Passage = {
+      ...CHORES,
+      name: "Reading",
+      type: "zotero-collection",
+    };
+    const zotero = { ...zoteroPassage(), passage };
+    const section: GrimoireSection = { kind: "zotero", passage, zotero };
+    async function lastCrumb(): Promise<unknown> {
       const trail = await trailAt(["grimoires", MORNINGS_ID], {
-        section: essay.id,
-        ...query,
+        section: passage.id,
       });
       return trail.at(-1);
     }
 
-    await expect(lastCrumb({})).resolves.toStrictEqual({
-      label: "Rivers",
-      essay: {
-        address: { grimoireId: MORNINGS_ID, essayId: essay.id },
-        wordGoal: WORD_GOAL,
+    openMornings(section);
+
+    await expect(lastCrumb()).resolves.toStrictEqual({
+      label: "Reading",
+      passage: {
+        id: passage.id,
+        settings: {
+          grimoireId: MORNINGS_ID,
+          zotero: {
+            passage,
+            collectionName: zotero.collectionName,
+            checkable: zotero.checkable,
+          },
+        },
       },
     });
-    await expect(
-      lastCrumb({ paragraph: crypto.randomUUID() }),
-    ).resolves.toStrictEqual({ label: "Rivers" });
+
+    reads.readGrimoirePage.mockResolvedValue({
+      grimoire: {
+        ...MORNINGS,
+        sharing: { kind: "joined", owner: "Owner" },
+      },
+      section,
+    });
+
+    await expect(lastCrumb()).resolves.toStrictEqual({ label: "Reading" });
   });
 
   test("the Members page sits under its grimoire", async () => {
@@ -213,26 +285,29 @@ describe("header breadcrumbs", () => {
     ]);
   });
 
-  test("an essay's Export sits under the essay", async () => {
-    const essay: Passage = { ...CHORES, name: "Rivers", type: "essay" };
-    openMornings(essaySection(essay));
+  test.each([
+    { name: "Export", query: { export: "1" } },
+    { name: "Paragraph", query: { paragraph: PARAGRAPH.id } },
+    { name: "Paragraph", query: { paragraph: "new" } },
+  ])(
+    "an essay's $name page sits under the essay: $query",
+    async ({ name, query }) => {
+      openMornings(essaySection(RIVERS));
 
-    await expect(
-      trailAt(["grimoires", MORNINGS_ID], {
-        section: essay.id,
-        export: "1",
-      }),
-    ).resolves.toStrictEqual([
-      HOME,
-      GRIMOIRES,
-      { label: "Mornings", href: `/grimoires/${MORNINGS_ID}` },
-      {
-        label: "Rivers",
-        href: `/grimoires/${MORNINGS_ID}?section=${essay.id}`,
-      },
-      { label: "Export" },
-    ]);
-  });
+      await expect(
+        trailAt(["grimoires", MORNINGS_ID], { section: RIVERS.id, ...query }),
+      ).resolves.toStrictEqual([
+        HOME,
+        GRIMOIRES,
+        { label: "Mornings", href: `/grimoires/${MORNINGS_ID}` },
+        {
+          label: "Rivers",
+          href: `/grimoires/${MORNINGS_ID}?section=${RIVERS.id}`,
+        },
+        { label: name },
+      ]);
+    },
+  );
 
   test("exposes no private name or parent for foreign or unknown ids", async () => {
     reads.readGrimoirePage.mockResolvedValue(undefined);

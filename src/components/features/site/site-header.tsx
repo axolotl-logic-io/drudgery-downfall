@@ -10,16 +10,19 @@ import {
   SiteLinks,
 } from "@/components/features/site/page-header.tsx";
 import { SitePanel } from "@/components/features/site/site-panel.tsx";
+import type { GrimoireId } from "@/domain/shared/ids.ts";
 import { currentUser } from "@/server/features/accounts/current-user.ts";
 import { readFeedbackTotals } from "@/server/features/experience/experience-reads.ts";
 
 async function SiteHeader({
   trail,
   showTimerPanel = true,
+  grimoireId,
   timerFocus = false,
 }: {
   readonly trail?: ReactNode;
   readonly showTimerPanel?: boolean;
+  readonly grimoireId?: GrimoireId | undefined;
   readonly timerFocus?: boolean;
 } = {}): Promise<JSX.Element> {
   const user = await currentUser();
@@ -48,6 +51,7 @@ async function SiteHeader({
         panel={<SitePanel links={links} />}
         trail={trail}
         showTimerPanel={showTimerPanel}
+        grimoireId={grimoireId}
         timerFocus={timerFocus}
       />
       {feedback}

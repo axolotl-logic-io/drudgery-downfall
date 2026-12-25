@@ -6,11 +6,11 @@ import {
   GNOME,
   TROGLODYTE,
 } from "#tests/shared/fight-view-test-kit.ts";
+import { t } from "#tests/shared/site-text.ts";
 import {
   LockedCard,
   MonsterCard,
 } from "@/components/features/fights/monster-card.tsx";
-import { FIGHTS_COPY } from "@/copy/features/fights/fights.ts";
 import {
   FIGHT_ID,
   type FightInProgress,
@@ -21,6 +21,8 @@ const FIGHT: FightInProgress = {
   monster: GLUTTON,
   hitPointsLeft: 5,
 };
+
+const MANY_SLAYINGS = 1234;
 
 function listFrame(Story: ComponentType): JSX.Element {
   return (
@@ -59,8 +61,22 @@ export const SlainBefore = meta.story({
   },
 });
 
+export const SlainManyTimes = meta.story({
+  args: {
+    row: {
+      monster: TROGLODYTE,
+      locked: false,
+      slayings: MANY_SLAYINGS,
+    },
+  },
+});
+
 export const Blocked = meta.story({
-  args: { reason: FIGHTS_COPY.requiredWork(GLUTTON) },
+  args: {
+    reason: t(`fights.requiredWork.${GLUTTON.weakness}`, {
+      monster: GLUTTON.name,
+    }),
+  },
 });
 
 export const Starting = meta.story({ args: { busy: true, starting: true } });

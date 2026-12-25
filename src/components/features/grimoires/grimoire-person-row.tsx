@@ -1,22 +1,16 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import type { ComponentProps, JSX } from "react";
 import { Button } from "@/components/base/button.tsx";
 import { ConfirmDialog } from "@/components/base/confirm-dialog.tsx";
 import { mergeClasses } from "@/components/base/merge-classes.ts";
 import { Seal } from "@/components/features/grimoires/seal.tsx";
-import { GRIMOIRE_MEMBERS_COPY } from "@/copy/features/grimoires/grimoire-members.ts";
 import type { GrimoirePerson } from "@/domain/features/grimoires/membership.ts";
 import type { UserId } from "@/domain/shared/ids.ts";
 import { nameInitial } from "@/util/features/grimoires/name-initial.ts";
 
 type Role = "owner" | "member" | "invited";
-
-const ROLE_LABELS: Readonly<Record<Role, string>> = {
-  owner: GRIMOIRE_MEMBERS_COPY.owner,
-  member: GRIMOIRE_MEMBERS_COPY.member,
-  invited: GRIMOIRE_MEMBERS_COPY.invited,
-};
 
 const ROLE_STYLES: Readonly<Record<Role, string>> = {
   owner:
@@ -38,6 +32,7 @@ function RemoveControl({
   readonly busy: boolean;
   readonly onRemove: (person: GrimoirePerson) => void;
 }): JSX.Element | null {
+  const t = useTranslations();
   function remove(): void {
     onRemove(person);
   }
@@ -47,51 +42,53 @@ function RemoveControl({
   if (role === "invited") {
     return (
       <Button
-        aria-label={GRIMOIRE_MEMBERS_COPY.withdrawLabel(person.displayName)}
+        aria-label={t("grimoireMembers.withdrawLabel", {
+          name: person.displayName,
+        })}
         busy={busy}
         onClick={remove}
         tone="danger"
         variant="link"
       >
-        {GRIMOIRE_MEMBERS_COPY.withdraw}
+        {t("grimoireMembers.withdraw")}
       </Button>
     );
   }
   const name = person.displayName;
   let trigger = (
     <Button
-      aria-label={GRIMOIRE_MEMBERS_COPY.removeLabel(name)}
+      aria-label={t("grimoireMembers.removeLabel", { name })}
       busy={busy}
       tone="danger"
       variant="link"
     >
-      {GRIMOIRE_MEMBERS_COPY.remove}
+      {t("grimoireMembers.remove")}
     </Button>
   );
   let copy: Pick<
     ComponentProps<typeof ConfirmDialog>,
     "title" | "description" | "confirmLabel"
   > = {
-    title: GRIMOIRE_MEMBERS_COPY.removeTitle(name),
-    description: GRIMOIRE_MEMBERS_COPY.removeConfirm(name),
-    confirmLabel: GRIMOIRE_MEMBERS_COPY.remove,
+    title: t("grimoireMembers.removeTitle", { name }),
+    description: t("grimoireMembers.removeConfirm", { name }),
+    confirmLabel: t("grimoireMembers.remove"),
   };
   if (person.id === viewer) {
     trigger = (
       <Button busy={busy} tone="danger" variant="secondary">
-        {GRIMOIRE_MEMBERS_COPY.leave}
+        {t("grimoireMembers.leave")}
       </Button>
     );
     copy = {
-      title: GRIMOIRE_MEMBERS_COPY.leaveTitle,
-      description: GRIMOIRE_MEMBERS_COPY.leaveConfirm,
-      confirmLabel: GRIMOIRE_MEMBERS_COPY.leave,
+      title: t("grimoireMembers.leaveTitle"),
+      description: t("grimoireMembers.leaveConfirm"),
+      confirmLabel: t("grimoireMembers.leave"),
     };
   }
   return (
     <ConfirmDialog
       {...copy}
-      cancelLabel={GRIMOIRE_MEMBERS_COPY.cancel}
+      cancelLabel={t("grimoireMembers.cancel")}
       trigger={trigger}
       onConfirm={remove}
       focusHandledOnConfirm={true}
@@ -113,10 +110,11 @@ function PersonRow({
   readonly busy: boolean;
   readonly onRemove: (person: GrimoirePerson) => void;
 }): JSX.Element {
+  const t = useTranslations();
   const tone: "filled" | "pending" = role === "invited" ? "pending" : "filled";
   let name = person.displayName;
   if (person.id === viewer) {
-    name = GRIMOIRE_MEMBERS_COPY.you(name);
+    name = t("grimoireMembers.you", { name });
   }
   return (
     <li className="grid grid-cols-control-row items-center gap-3 rounded-control p-2.5 not-first:rounded-t-none not-first:border-t not-first:border-line-row hover:bg-field/60">
@@ -124,7 +122,7 @@ function PersonRow({
       <span className="flex min-w-0 flex-col">
         <span className="font-heading font-semibold wrap-anywhere">{name}</span>
         <span className={mergeClasses("text-sm", ROLE_STYLES[role])}>
-          {ROLE_LABELS[role]}
+          {t(`grimoireMembers.${role}`)}
         </span>
       </span>
       <RemoveControl

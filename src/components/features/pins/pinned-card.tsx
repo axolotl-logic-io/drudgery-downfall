@@ -2,6 +2,7 @@
 
 import type { Route } from "next";
 import Link from "next/link";
+import { useTranslations } from "next-intl";
 import {
   type ComponentProps,
   type JSX,
@@ -16,7 +17,6 @@ import { mergeClasses } from "@/components/base/merge-classes.ts";
 import { ReorderHandle } from "@/components/base/reorder-handle.tsx";
 import { TilePlacement } from "@/components/base/tile-placement.tsx";
 import { Heading } from "@/components/base/typography.tsx";
-import { GRIMOIRE_OVERVIEW_COPY } from "@/copy/features/grimoires/grimoire-overview.ts";
 
 interface FolioPinProps<Id extends string> {
   readonly id: Id;
@@ -33,13 +33,14 @@ function FolioPin<Id extends string>({
   place,
   onPin,
 }: FolioPinProps<Id>): JSX.Element {
+  const t = useTranslations();
   function toggle(): void {
     onPin(id, !pinned);
   }
-  let label = GRIMOIRE_OVERVIEW_COPY.pin(name);
+  let label = t("grimoireOverview.pin", { name });
   let icon: "pin" | "pinned" = "pin";
   if (pinned) {
-    label = GRIMOIRE_OVERVIEW_COPY.unpin(name);
+    label = t("grimoireOverview.unpin", { name });
     icon = "pinned";
   }
   return (

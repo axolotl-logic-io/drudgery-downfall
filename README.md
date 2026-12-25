@@ -53,10 +53,11 @@ src/
   rules/            the game's logic, as plain functions
   data/             the game's data
   domain/           types and schemas
-  copy/             the words people read
+  i18n/             next-intl setup
   constants/        limits and other fixed values
   util/             small plain functions
 
+messages/           the words people read
 scripts/            commands behind the mise tasks
 drizzle/            database migrations
 storybook/          stories, for design review
@@ -76,3 +77,13 @@ tests/
     shell/          the shell scripts
   shared/           helpers for every runner
 ```
+
+## Edit the text
+
+`messages/en.json` holds the words people read, and [next-intl](https://next-intl.dev/docs/usage/translations) puts them on the page. To change a text, search this file for it and edit it there.
+
+- `{name}` marks a value that the code fills in. Keep its name the same.
+- `{count, plural, one {# task} other {# tasks}}` picks the form that fits the number, and `#` shows the number.
+- `<link>words</link>` marks words that the code turns into a link or other element. Keep the tags.
+
+To add a text, add a key to the file. Then read it with `useTranslations` in a component or hook, or with `getTranslations` in an async component or a Server Action. The type check in `mise run lint` reports a key that doesn't exist, but it doesn't check the values passed to a message.

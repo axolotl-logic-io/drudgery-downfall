@@ -1,10 +1,10 @@
 import type { JSX } from "react";
 import { beforeEach, describe, expect, test, vi } from "vitest";
 import { type Locator, page, userEvent } from "vitest/browser";
-import { render } from "vitest-browser-react";
 import { inPageFrame } from "#tests/runners/vitest/browser/shared/page-frame-test-kit.tsx";
 import { quickAdd } from "#tests/runners/vitest/browser/shared/parts/quick-add/browser.ts";
 import { sitePanel } from "#tests/runners/vitest/browser/shared/parts/site-panel/browser.ts";
+import { render } from "#tests/runners/vitest/browser/shared/render-with-text-test-kit.tsx";
 import {
   boxOfNow,
   LAPTOP_VIEWPORT,
@@ -12,6 +12,8 @@ import {
   reduceMotion,
   setViewport,
 } from "#tests/runners/vitest/browser/shared/stable/browser.ts";
+import { NARROWEST_VIEWPORT } from "#tests/shared/sideways-scroll-test-kit.ts";
+import { t } from "#tests/shared/site-text.ts";
 import { named } from "#tests/shared/stable/named.ts";
 import {
   listQuickAddGrimoiresAction,
@@ -25,9 +27,6 @@ import {
 } from "@/components/features/site/page-header.tsx";
 import { SitePanel } from "@/components/features/site/site-panel.tsx";
 import { TrailBand } from "@/components/features/site/trail-band.tsx";
-import { GRIMOIRES_PAGE_COPY } from "@/copy/features/grimoires/grimoires-page.ts";
-import { CREDITS_COPY } from "@/copy/features/site/credits.ts";
-import { SITE_COPY } from "@/copy/shared/site.ts";
 
 function signedInPanel(): JSX.Element {
   return (
@@ -50,8 +49,9 @@ function signedInPanel(): JSX.Element {
 function renderSignedIn(): ReturnType<typeof render> {
   return render(<PageHeader panel={signedInPanel()} />);
 }
+const HOME: Breadcrumb = { label: t("home.heading"), href: "/" };
 const GRIMOIRES: Breadcrumb = {
-  label: GRIMOIRES_PAGE_COPY.name,
+  label: t("grimoiresPage.name"),
   href: "/grimoires",
 };
 
@@ -62,7 +62,7 @@ function bandedHeader(items: readonly Breadcrumb[]): JSX.Element {
 }
 
 function trailNavigation(): Locator {
-  return page.getByRole(...named("navigation", SITE_COPY.breadcrumbs));
+  return page.getByRole(...named("navigation", t("site.breadcrumbs")));
 }
 
 function pageHeading(): Locator {
@@ -116,7 +116,7 @@ describe("site header", () => {
       function focusLastControl(): void {
         sitePanel
           .dialog()
-          .getByRole(...named("link", CREDITS_COPY.heading))
+          .getByRole(...named("link", t("credits.heading")))
           .element()
           .focus();
       }
@@ -244,5 +244,37 @@ describe("site header", () => {
         "the links come before the heading, which isn't one of them",
       ).toBe(Node.DOCUMENT_POSITION_FOLLOWING);
     });
+
+    test.each([
+      { width: "a phone", viewport: PHONE_VIEWPORT },
+      { width: "the narrowest phone", viewport: NARROWEST_VIEWPORT },
+    ])(
+      "on $width, keeps a one-word heading on one line beside its two nearest parents",
+      async ({ viewport }) => {
+        await setViewport(viewport);
+        await render(
+          bandedHeader([
+            HOME,
+            GRIMOIRES,
+            { label: "The history of the delta", href: "/grimoires/grimoire" },
+            {
+              label: "Rivers Remembered",
+              href: "/grimoires/grimoire?section=1",
+            },
+            { label: t("essay.paragraphHeading") },
+          ]),
+        );
+        await document.fonts.ready;
+        const heading = pageHeading().element();
+        const { height } = heading.getBoundingClientRect();
+
+        expect(trailNavigation().getByRole("link").elements()).toHaveLength(2);
+        expect(
+          Math.round(
+            height / Number.parseFloat(getComputedStyle(heading).lineHeight),
+          ),
+        ).toBe(1);
+      },
+    );
   });
 });

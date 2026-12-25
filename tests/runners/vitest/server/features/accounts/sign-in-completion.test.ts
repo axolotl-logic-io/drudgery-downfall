@@ -10,6 +10,7 @@ import {
   emailedLoginToken,
 } from "#tests/runners/vitest/server/shared/sign-in-link-test-kit.ts";
 import { failStatements } from "#tests/runners/vitest/server/shared/statement-test-kit.ts";
+import { t } from "#tests/shared/site-text.ts";
 import {
   accountOf,
   invite,
@@ -21,7 +22,6 @@ import { authenticateEmailedLink } from "@/server/features/accounts/authenticate
 import { checkUserName } from "@/server/features/accounts/user-name.ts";
 import { getGrimoire } from "@/server/features/grimoires/grimoire-reads.ts";
 import { readCurrentTimer } from "@/server/features/timer/current-timer-reads.ts";
-import { userMessage } from "@/util/shared/app-error.ts";
 
 const SAVE_SESSION = /^insert into "sessions"/u;
 const NAME = "Mabel";
@@ -82,7 +82,7 @@ describe("continuing from a sign-in link", () => {
         continueSignInAction(continueForm(token, NAME)),
       ).resolves.toStrictEqual({
         kind: "error",
-        message: userMessage("database-unreachable"),
+        message: t("problems.cases.database-unreachable"),
       });
       expect(log).toHaveBeenCalledTimes(1);
     } finally {

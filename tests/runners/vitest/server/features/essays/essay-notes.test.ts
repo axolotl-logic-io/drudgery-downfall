@@ -3,13 +3,13 @@ import { testEssay } from "#tests/runners/vitest/server/shared/essay-test-kit.ts
 import { doesWriteExpireRead } from "#tests/runners/vitest/server/shared/read-cache-test-kit.ts";
 import { signIn } from "#tests/runners/vitest/server/shared/session-test-kit.ts";
 import { requireTestCondition } from "#tests/shared/condition-test-kit.ts";
+import { t } from "#tests/shared/site-text.ts";
 import { sharedGrimoire } from "#tests/shared/stored-members-test-kit.ts";
 import { testData } from "#tests/shared/test-database/data-test-kit.ts";
 import { readEssayNotes } from "#tests/shared/test-database/page-reads-test-kit.ts";
 import { testUser } from "#tests/shared/test-database/user-test-kit.ts";
 import { saveEssayNoteAction } from "@/actions/features/essays/essay-actions.ts";
 import { NOTE_MAX } from "@/constants/features/notes/notes.ts";
-import { ESSAY_COPY } from "@/copy/features/essays/essay.ts";
 import type { User } from "@/domain/features/accounts/user.ts";
 import type { EssayAddress } from "@/domain/features/essays/essay-address.ts";
 import type {
@@ -107,7 +107,7 @@ describe("essay notes", () => {
       }),
     ).resolves.toStrictEqual({
       kind: "problem",
-      text: ESSAY_COPY.notes.unavailable,
+      text: t("essay.notes.unavailable"),
     });
 
     await expect(
@@ -118,7 +118,7 @@ describe("essay notes", () => {
             saveEssayNoteAction({ ...address, id: newest?.id, text: "" }),
           ).resolves.toStrictEqual({
             kind: "problem",
-            text: ESSAY_COPY.notes.unavailable,
+            text: t("essay.notes.unavailable"),
           });
         },
       ),
@@ -137,13 +137,13 @@ describe("essay notes", () => {
       saveEssayNoteAction({ ...address, text: " \n " }),
     ).resolves.toStrictEqual({
       kind: "problem",
-      text: ESSAY_COPY.notes.problem,
+      text: t("essay.notes.problem", { max: NOTE_MAX }),
     });
     await expect(
       saveEssayNoteAction({ ...address, text: "x".repeat(NOTE_MAX + 1) }),
     ).resolves.toStrictEqual({
       kind: "problem",
-      text: ESSAY_COPY.notes.problem,
+      text: t("essay.notes.problem", { max: NOTE_MAX }),
     });
 
     await signIn(outsider);
@@ -155,7 +155,7 @@ describe("essay notes", () => {
       saveEssayNoteAction({ ...address, text: "Mine now" }),
     ).resolves.toStrictEqual({
       kind: "problem",
-      text: ESSAY_COPY.essayUnavailable,
+      text: t("essay.essayUnavailable"),
     });
     await expect(
       saveEssayNoteAction({
@@ -166,14 +166,14 @@ describe("essay notes", () => {
       }),
     ).resolves.toStrictEqual({
       kind: "problem",
-      text: ESSAY_COPY.notes.unavailable,
+      text: t("essay.notes.unavailable"),
     });
 
     await expect(
       saveEssayNoteAction({ ...address, id: note?.id, text: "" }),
     ).resolves.toStrictEqual({
       kind: "problem",
-      text: ESSAY_COPY.notes.unavailable,
+      text: t("essay.notes.unavailable"),
     });
     await expect(readEssayNotes(owner.id, address)).resolves.toMatchObject([
       { text: "Measure the stool" },
@@ -226,7 +226,7 @@ describe("essay notes", () => {
     const kept = await readEssayNotes(owner.id, address);
     const refused = {
       kind: "problem",
-      text: ESSAY_COPY.notes.restoreFailed,
+      text: t("essay.notes.restoreFailed"),
     };
 
     await expect(
@@ -272,7 +272,7 @@ describe("essay notes", () => {
       saveEssayNoteAction({ ...address, undo }),
     ).resolves.toStrictEqual({
       kind: "problem",
-      text: ESSAY_COPY.notes.restoreFailed,
+      text: t("essay.notes.restoreFailed"),
     });
     await expect(readEssayNotes(owner.id, address)).resolves.toMatchObject([
       { text: "First" },

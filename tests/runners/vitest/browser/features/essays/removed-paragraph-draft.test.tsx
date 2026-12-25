@@ -1,7 +1,6 @@
 import type { JSX } from "react";
 import { beforeEach, describe, expect, test } from "vitest";
 import { page } from "vitest/browser";
-import { render } from "vitest-browser-react";
 import {
   PASSAGE,
   setUpGrimoirePage,
@@ -9,10 +8,11 @@ import {
 import { mockEssayPage } from "#tests/runners/vitest/browser/shared/grimoire-page-test-kit.ts";
 import { FOX_GRIMOIRE } from "#tests/runners/vitest/browser/shared/grimoire-samples.ts";
 import { inPageFrame } from "#tests/runners/vitest/browser/shared/page-frame-test-kit.tsx";
+import { render } from "#tests/runners/vitest/browser/shared/render-with-text-test-kit.tsx";
 import { sampleNodeId } from "#tests/runners/vitest/shared/id-test-kit.ts";
+import { t } from "#tests/shared/site-text.ts";
 import { named } from "#tests/shared/stable/named.ts";
 import GrimoirePage from "@/app/grimoires/[grimoireId]/page.tsx";
-import { ESSAY_COPY } from "@/copy/features/essays/essay.ts";
 
 const PARAGRAPH = {
   id: sampleNodeId(),
@@ -37,19 +37,24 @@ async function paragraphPage(): Promise<JSX.Element> {
 describe("a paragraph's page", () => {
   beforeEach(setUpGrimoirePage);
 
-  test("keeps an unsaved draft when someone else removes the paragraph", async () => {
+  test("keeps an unsaved draft and links back to the essay when someone else removes the paragraph", async () => {
     const draft = "The roads flooded, and the bridge went with them.";
+    const back = page.getByRole(
+      ...named("link", t("essay.backToEssay", { title: PASSAGE.name })),
+    );
     mockEssayPage(PASSAGE, { nodes: [PARAGRAPH] });
     const { rerender } = await render(await paragraphPage());
     await page
-      .getByRole(...named("textbox", ESSAY_COPY.paragraphText))
+      .getByRole(...named("textbox", t("essay.paragraphText")))
       .fill(draft);
 
     await expect.element(page.getByText(draft)).toBeVisible();
+    await expect.element(back).not.toBeInTheDocument();
 
     mockEssayPage(PASSAGE, { nodes: [] });
     await rerender(await paragraphPage());
 
     await expect.element(page.getByText(draft)).toBeVisible();
+    await expect.element(back).toBeVisible();
   });
 });

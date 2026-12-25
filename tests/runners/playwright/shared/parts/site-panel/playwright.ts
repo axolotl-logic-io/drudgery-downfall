@@ -1,18 +1,18 @@
 import type { Locator, Page } from "@playwright/test";
 import { openDialog } from "#tests/runners/playwright/shared/open-dialog-test-kit.ts";
+import { t } from "#tests/shared/site-text.ts";
 import { named } from "#tests/shared/stable/named.ts";
-import { SITE_PANEL_COPY } from "@/copy/shared/site.ts";
 
 function trigger(scope: Page | Locator): Locator {
-  return scope.getByRole(...named("button", SITE_PANEL_COPY.title));
+  return scope.getByRole(...named("button", t("sitePanel.title")));
 }
 
 function dialog(page: Page): Locator {
-  return page.getByRole(...named("dialog", SITE_PANEL_COPY.title));
+  return page.getByRole(...named("dialog", t("sitePanel.title")));
 }
 
 function closeButton(page: Page): Locator {
-  return dialog(page).getByRole(...named("button", SITE_PANEL_COPY.close));
+  return dialog(page).getByRole(...named("button", t("sitePanel.close")));
 }
 
 function open(page: Page): Promise<Locator> {

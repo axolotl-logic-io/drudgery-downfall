@@ -1,31 +1,27 @@
 import { RedirectType, redirect } from "next/navigation";
 import { expect, test, vi } from "vitest";
 import { type Locator, page, userEvent } from "vitest/browser";
-import { render } from "vitest-browser-react";
 import { FOX_GRIMOIRE } from "#tests/runners/vitest/browser/shared/grimoire-samples.ts";
 import {
   fieldState,
   refusedField,
 } from "#tests/runners/vitest/browser/shared/refused-field-test-kit.ts";
+import { render } from "#tests/runners/vitest/browser/shared/render-with-text-test-kit.tsx";
 import { usePathname } from "#tests/runners/vitest/shared/router-test-kit.ts";
+import { t } from "#tests/shared/site-text.ts";
 import { named } from "#tests/shared/stable/named.ts";
 import { startGrimoireAction } from "@/actions/features/grimoires/grimoire-actions.ts";
 import { NewGrimoire } from "@/components/features/grimoires/new-grimoire.tsx";
 import { PassageArrival } from "@/components/features/passages/passage-arrival.tsx";
 import { GRIMOIRE_NAME_MAX } from "@/constants/features/grimoires/grimoires.ts";
 import { GRIMOIRES_PATH, SIGN_IN_PATH } from "@/constants/shared/routes.ts";
-import { GRIMOIRE_OVERVIEW_COPY } from "@/copy/features/grimoires/grimoire-overview.ts";
-import {
-  GRIMOIRES_COPY,
-  NEW_GRIMOIRE_COPY,
-} from "@/copy/features/grimoires/grimoires.ts";
 import { grimoirePath } from "@/util/features/grimoires/grimoire-path.ts";
 
-const NEW_PASSAGE = GRIMOIRE_OVERVIEW_COPY.allPassages.newPassage;
+const NEW_PASSAGE = t("grimoireOverview.allPassages.newPassage");
 const STARTED = grimoirePath(FOX_GRIMOIRE.id);
 
 function name(): Locator {
-  return page.getByRole(...named("textbox", NEW_GRIMOIRE_COPY.nameLabel));
+  return page.getByRole(...named("textbox", t("newGrimoire.nameLabel")));
 }
 
 test("a refused name is explained on its field, before and after sending it", async () => {
@@ -41,11 +37,14 @@ test("a refused name is explained on its field, before and after sending it", as
   await name().fill("   ");
   await userEvent.keyboard("{Enter}");
 
-  await expect
-    .element(name())
-    .toHaveAccessibleDescription(
-      expect.stringContaining(GRIMOIRES_COPY.needsName),
-    );
+  await expect.element(name()).toHaveAccessibleDescription(
+    expect.stringContaining(
+      t("grimoireName.nameProblem", {
+        problem: "missing",
+        max: GRIMOIRE_NAME_MAX,
+      }),
+    ),
+  );
   await expect.element(name()).toHaveFocus();
   expect(startGrimoireAction).not.toHaveBeenCalled();
 
@@ -65,17 +64,19 @@ test("a name over the limit stays in the field, which says how to fix it", async
 
   await expect
     .element(name())
-    .toHaveAccessibleDescription(GRIMOIRES_COPY.nameHint);
+    .toHaveAccessibleDescription(
+      t("forms.characterLimit", { max: GRIMOIRE_NAME_MAX }),
+    );
 
   await name().fill(long);
-  await page.getByRole(...named("button", NEW_GRIMOIRE_COPY.start)).click();
+  await page.getByRole(...named("button", t("newGrimoire.start"))).click();
 
   await expect
     .poll(() => fieldState(name()))
     .toStrictEqual(
       refusedField(
         long,
-        `${GRIMOIRES_COPY.nameHint} Use a shorter name, of at most 80 characters.`,
+        `${t("forms.characterLimit", { max: GRIMOIRE_NAME_MAX })} Use a shorter name, of at most 80 characters.`,
       ),
     );
   expect(startGrimoireAction).not.toHaveBeenCalled();
@@ -92,7 +93,7 @@ async function startThenRedirect(path: string): Promise<void> {
 }
 
 function newGrimoire(): Locator {
-  return page.getByRole(...named("button", NEW_GRIMOIRE_COPY.open));
+  return page.getByRole(...named("button", t("newGrimoire.open")));
 }
 
 async function openGrimoire(): Promise<Locator> {

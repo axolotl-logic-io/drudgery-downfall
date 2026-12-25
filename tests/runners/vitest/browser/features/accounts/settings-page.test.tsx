@@ -13,12 +13,11 @@ import {
   SIGNED_IN_USER,
   signInAs,
 } from "#tests/runners/vitest/shared/current-user-test-kit.ts";
+import { t } from "#tests/shared/site-text.ts";
 import { named } from "#tests/shared/stable/named.ts";
 import { setTimeZoneAction } from "@/actions/features/accounts/settings-actions.ts";
 import SettingsPage from "@/app/settings/page.tsx";
 import { playSound } from "@/components/features/sounds/sound-effects.ts";
-import { ACCOUNT_COPY } from "@/copy/features/accounts/account.ts";
-import { SOUNDS_COPY } from "@/copy/features/sounds/sounds.ts";
 
 describe("the Settings page", () => {
   beforeEach(() => {
@@ -29,9 +28,9 @@ describe("the Settings page", () => {
     const played = listenForSounds();
     const screen = await renderInSite(inPageFrame(await SettingsPage()));
 
-    const timer = page.getByRole(...named("switch", SOUNDS_COPY.kinds.timer));
+    const timer = page.getByRole(...named("switch", t("sounds.kinds.timer")));
     const experience = page.getByRole(
-      ...named("switch", SOUNDS_COPY.kinds.experience),
+      ...named("switch", t("sounds.kinds.experience")),
     );
 
     await expect.element(timer).toBeChecked();
@@ -51,10 +50,10 @@ describe("the Settings page", () => {
     await renderInSite(inPageFrame(await SettingsPage()));
 
     await expect
-      .element(page.getByRole(...named("switch", SOUNDS_COPY.kinds.experience)))
+      .element(page.getByRole(...named("switch", t("sounds.kinds.experience"))))
       .not.toBeChecked();
     await expect
-      .element(page.getByRole(...named("switch", SOUNDS_COPY.kinds.timer)))
+      .element(page.getByRole(...named("switch", t("sounds.kinds.timer"))))
       .toBeChecked();
   });
 
@@ -63,14 +62,14 @@ describe("the Settings page", () => {
     const save = holdAction(vi.mocked(setTimeZoneAction));
     await renderInSite(inPageFrame(await SettingsPage()));
     const field = page.getByRole(
-      ...named("combobox", ACCOUNT_COPY.timeZoneLabel),
+      ...named("combobox", t("account.timeZoneLabel")),
     );
 
     await expect.element(field).toHaveValue("America/Chicago");
 
     await chooseOption(field, "Europe/Lisbon");
     const button = page.getByRole(
-      ...named("button", ACCOUNT_COPY.saveTimeZone),
+      ...named("button", t("account.saveTimeZone")),
     );
     await button.click();
     const [, form] = await save.called;
@@ -78,7 +77,7 @@ describe("the Settings page", () => {
     save.answer({ kind: "saved" });
 
     await expect
-      .element(page.getByText(ACCOUNT_COPY.timeZoneSaved))
+      .element(page.getByText(t("account.timeZoneSaved")))
       .toBeVisible();
 
     expect(form.get("timeZone")).toBe("Europe/Lisbon");
@@ -91,13 +90,13 @@ describe("the Settings page", () => {
     await renderInSite(inPageFrame(await SettingsPage()));
 
     await expect
-      .element(page.getByRole(...named("combobox", ACCOUNT_COPY.timeZoneLabel)))
+      .element(page.getByRole(...named("combobox", t("account.timeZoneLabel"))))
       .toHaveValue("Asia/Kolkata");
 
-    await page.getByRole(...named("button", ACCOUNT_COPY.saveTimeZone)).click();
+    await page.getByRole(...named("button", t("account.saveTimeZone"))).click();
 
     await expect
-      .element(page.getByText(ACCOUNT_COPY.timeZoneSaved))
+      .element(page.getByText(t("account.timeZoneSaved")))
       .toBeVisible();
 
     const [, form] = vi.mocked(setTimeZoneAction).mock.calls[0] ?? [];

@@ -9,6 +9,7 @@ import {
   emailSentTo,
 } from "#tests/runners/vitest/server/shared/sign-in-link-test-kit.ts";
 import { emailsTo } from "#tests/shared/outbox-files-test-kit.ts";
+import { t } from "#tests/shared/site-text.ts";
 import { endRateLimitWindowsFor } from "#tests/shared/test-database/rate-limit-test-kit.ts";
 import {
   findUserByEmail,
@@ -16,7 +17,6 @@ import {
   testUser,
 } from "#tests/shared/test-database/user-test-kit.ts";
 import { continueSignInAction } from "@/actions/features/accounts/continue-sign-in-action.ts";
-import { ACCOUNT_COPY } from "@/copy/features/accounts/account.ts";
 import { authenticateEmailedLink } from "@/server/features/accounts/authenticate-emailed-link.ts";
 import { readSignInLink } from "@/server/features/accounts/sign-in-link-reads.ts";
 import { requestSignInLink } from "@/server/features/accounts/sign-in-links.ts";
@@ -147,7 +147,7 @@ describe("sign-up links", () => {
       continueSignInAction(continueForm(token, name)),
     ).resolves.toStrictEqual({
       kind: "invalid",
-      message: ACCOUNT_COPY.nameProblems["multi-line"],
+      message: t("account.nameProblems.multi-line"),
     });
     await expect(
       confirm(token, { ...MABEL, name: checkUserName(name) }),

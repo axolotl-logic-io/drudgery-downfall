@@ -9,13 +9,12 @@ import {
 } from "#tests/runners/vitest/browser/shared/streak-grimoire-samples.ts";
 import { usePathname } from "#tests/runners/vitest/shared/router-test-kit.ts";
 import { savedWithHistory } from "#tests/runners/vitest/shared/saved-passage-change-test-kit.ts";
+import { t } from "#tests/shared/site-text.ts";
 import { named } from "#tests/shared/stable/named.ts";
 import { changeSnoozesAction } from "@/actions/features/inbox/snooze-actions.ts";
 import { changeTaskAction } from "@/actions/features/passages/task-actions.ts";
 import { markTaskPeriodAction } from "@/actions/features/streaks/streak-actions.ts";
 import { HomeInbox } from "@/components/features/inbox/home-inbox.tsx";
-import { INBOX_COPY } from "@/copy/features/inbox/inbox.ts";
-import { PASSAGES_COPY } from "@/copy/features/passages/passages.ts";
 import { inboxTasks } from "@/rules/features/inbox/inbox.ts";
 
 const ADDRESS = { grimoireId: STREAK_GRIMOIRE.grimoire.id, number: 2 } as const;
@@ -38,7 +37,7 @@ function button(name: string): Locator {
 
 function checkbox(text: string): Locator {
   return page.getByRole(
-    ...named("checkbox", PASSAGES_COPY.toggle(text, false)),
+    ...named("checkbox", t("passages.toggle", { text, checkedOff: "false" })),
   );
 }
 
@@ -50,9 +49,9 @@ describe("the Inbox on Home", () => {
   test("snoozing a task hides it at once, and Undo ends the snooze", async () => {
     const snooze = holdAction(vi.mocked(changeSnoozesAction));
     await renderInSite(<HomeInbox tasks={AWAKE} />);
-    await button(INBOX_COPY.snoozeTask(SKETCH)).click();
+    await button(t("inbox.snoozeTask", { text: SKETCH })).click();
 
-    await expect.element(page.getByText(INBOX_COPY.empty)).toBeVisible();
+    await expect.element(page.getByText(t("inbox.empty"))).toBeVisible();
     await expect(snooze.called).resolves.toStrictEqual([
       { kind: "snooze", ...ADDRESS, snoozed: true },
     ]);
@@ -64,7 +63,7 @@ describe("the Inbox on Home", () => {
       .element(page.getByText(`Snoozed “${SKETCH}” until tomorrow.`))
       .toBeVisible();
 
-    await button(PASSAGES_COPY.undo).click();
+    await button(t("passages.undo")).click();
 
     await expect(undo.called).resolves.toStrictEqual([
       { kind: "snooze", ...ADDRESS, snoozed: false },
@@ -85,10 +84,12 @@ describe("the Inbox on Home", () => {
     async ({ snoozed, next }) => {
       const snooze = holdAction(vi.mocked(changeSnoozesAction));
       await renderInSite(<HomeInbox tasks={TWO_AWAKE} />);
-      await button(INBOX_COPY.snoozeTask(snoozed)).click();
+      await button(t("inbox.snoozeTask", { text: snoozed })).click();
 
       await expect.element(checkbox(snoozed)).not.toBeInTheDocument();
-      await expect.element(button(INBOX_COPY.snoozeTask(next))).toHaveFocus();
+      await expect
+        .element(button(t("inbox.snoozeTask", { text: next })))
+        .toHaveFocus();
 
       snooze.answer({ kind: "saved" });
     },
@@ -98,9 +99,9 @@ describe("the Inbox on Home", () => {
     const unsnooze = holdAction(vi.mocked(changeSnoozesAction));
     await renderInSite(<HomeInbox tasks={TWO_SNOOZED} />);
 
-    await expect.element(page.getByText(INBOX_COPY.empty)).toBeVisible();
+    await expect.element(page.getByText(t("inbox.empty"))).toBeVisible();
 
-    await button(INBOX_COPY.unsnoozeAll).click();
+    await button(t("inbox.unsnoozeAll")).click();
 
     await expect.element(checkbox(FERN.text)).toBeVisible();
     await expect.element(sketch()).toHaveFocus();
@@ -110,15 +111,15 @@ describe("the Inbox on Home", () => {
 
     unsnooze.answer({ kind: "saved" });
 
-    await expect.element(page.getByText(INBOX_COPY.unsnoozedAll)).toBeVisible();
+    await expect.element(page.getByText(t("inbox.unsnoozedAll"))).toBeVisible();
   });
 
   test("an Inbox with nothing snoozed offers no Unsnooze all", async () => {
     await renderInSite(<HomeInbox tasks={[]} />);
 
-    await expect.element(page.getByText(INBOX_COPY.empty)).toBeVisible();
+    await expect.element(page.getByText(t("inbox.empty"))).toBeVisible();
     await expect
-      .element(button(INBOX_COPY.unsnoozeAll))
+      .element(button(t("inbox.unsnoozeAll")))
       .not.toBeInTheDocument();
   });
 
@@ -127,27 +128,27 @@ describe("the Inbox on Home", () => {
       new TypeError("Failed to fetch"),
     );
     await renderInSite(<HomeInbox tasks={AWAKE} />);
-    await button(INBOX_COPY.snoozeTask(SKETCH)).click();
+    await button(t("inbox.snoozeTask", { text: SKETCH })).click();
 
     await expect
       .element(page.getByRole("alert"))
-      .toHaveTextContent(INBOX_COPY.failed);
+      .toHaveTextContent(t("inbox.failed"));
     await expect.element(sketch()).toBeVisible();
   });
 
   test("a snooze that fails after the user leaves says so on the next page", async () => {
     const snooze = holdAction(vi.mocked(changeSnoozesAction));
     const { rerender } = await renderInSite(<HomeInbox tasks={AWAKE} />);
-    await button(INBOX_COPY.snoozeTask(SKETCH)).click();
+    await button(t("inbox.snoozeTask", { text: SKETCH })).click();
     await snooze.called;
     usePathname.mockReturnValue("/timer");
     await rerender(<main />);
 
-    snooze.answer({ kind: "problem", text: INBOX_COPY.failed });
+    snooze.answer({ kind: "problem", text: t("inbox.failed") });
 
     await expect
       .element(page.getByRole("alert"))
-      .toHaveTextContent(INBOX_COPY.failed);
+      .toHaveTextContent(t("inbox.failed"));
   });
 
   test("checking off a recurring task marks it done today and moves the focus to the next checkbox", async () => {
@@ -157,7 +158,7 @@ describe("the Inbox on Home", () => {
 
     await expect.element(checkbox(FERN.text)).toHaveFocus();
     await expect
-      .element(page.getByText(PASSAGES_COPY.checkedOff))
+      .element(page.getByText(t("passages.checkedOff")))
       .toBeVisible();
     expect(markTaskPeriodAction).toHaveBeenCalledExactlyOnceWith({
       ...ADDRESS,
@@ -182,7 +183,7 @@ describe("the Inbox on Home", () => {
 
     const undo = holdAction(vi.mocked(changeTaskAction));
     check.answer(savedWithHistory(grimoire.id, passageId, 1));
-    await button(PASSAGES_COPY.undo).click();
+    await button(t("passages.undo")).click();
 
     await expect(undo.called).resolves.toStrictEqual([
       { ...passage, change: { kind: "undo", version: 1 } },

@@ -1,10 +1,9 @@
 "use server";
 
+import { getTranslations } from "next-intl/server";
 import { savedPassageChange } from "@/actions/features/passages/saved-passage-change.ts";
 import { refuseAppError } from "@/actions/shared/refuse-app-error.ts";
-import { GRIMOIRE_OVERVIEW_COPY } from "@/copy/features/grimoires/grimoire-overview.ts";
-import { PASSAGES_COPY } from "@/copy/features/passages/passages.ts";
-import { QUICK_ADD_COPY } from "@/copy/features/quick-add/quick-add.ts";
+import { TASK_LINE_MAX } from "@/constants/features/passages/passages.ts";
 import type { SavedPassageChange } from "@/domain/features/passages/task.ts";
 import {
   QUICK_ADD_REQUEST,
@@ -18,6 +17,7 @@ import { writePassageContents } from "@/server/features/passages/task-writes.ts"
 async function listQuickAddGrimoiresAction(): Promise<
   ActionResult<QuickAddGrimoires>
 > {
+  const t = await getTranslations();
   return await refuseAppError(
     async (): Promise<ActionResult<QuickAddGrimoires>> => {
       const user = await requireUser();
@@ -33,20 +33,27 @@ async function listQuickAddGrimoiresAction(): Promise<
       };
     },
     (text) => ({ kind: "problem", text }),
-    QUICK_ADD_COPY.loadFailed,
+    t("quickAdd.loadFailed"),
   );
 }
 
 async function saveQuickAddAction(
   request: unknown,
 ): Promise<ActionResult<SavedPassageChange>> {
+  const t = await getTranslations();
   const input = QUICK_ADD_REQUEST.safeParse(request);
   if (!input.success) {
     const [issue] = input.error.issues;
     if (issue?.path[0] === "text") {
-      return { kind: "problem", text: QUICK_ADD_COPY.problem(issue.message) };
+      return {
+        kind: "problem",
+        text: t("quickAdd.problem", {
+          problem: issue.message,
+          max: TASK_LINE_MAX,
+        }),
+      };
     }
-    return { kind: "problem", text: QUICK_ADD_COPY.choosePassage };
+    return { kind: "problem", text: t("quickAdd.choosePassage") };
   }
   const { grimoireId, passageId, ...task } = input.data;
   return await refuseAppError(
@@ -61,22 +68,22 @@ async function saveQuickAddAction(
       if (written.kind === "duplicate") {
         return {
           kind: "problem",
-          text: GRIMOIRE_OVERVIEW_COPY.adder.already(
-            written.text,
-            written.checkedOff,
-          ),
+          text: t("grimoireOverview.adder.already", {
+            text: written.text,
+            checkedOff: String(written.checkedOff),
+          }),
         };
       }
       if (written.kind === "inactive") {
-        return { kind: "problem", text: PASSAGES_COPY.changeProblems.inactive };
+        return { kind: "problem", text: t("passages.changeProblems.inactive") };
       }
       if (written.kind !== "saved") {
-        return { kind: "problem", text: QUICK_ADD_COPY.passageUnavailable };
+        return { kind: "problem", text: t("quickAdd.passageUnavailable") };
       }
       return savedPassageChange({ grimoireId, passageId }, written.version);
     },
     (text) => ({ kind: "problem", text }),
-    QUICK_ADD_COPY.failed,
+    t("quickAdd.failed"),
   );
 }
 

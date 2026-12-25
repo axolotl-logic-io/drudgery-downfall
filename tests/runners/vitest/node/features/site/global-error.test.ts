@@ -1,9 +1,9 @@
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { expect, test, vi } from "vitest";
+import { t } from "#tests/shared/site-text.ts";
 import GlobalError from "@/app/global-error.tsx";
-import { PROBLEMS_COPY } from "@/copy/shared/problems.ts";
-import { AppError, userMessage } from "@/util/shared/app-error.ts";
+import { AppError } from "@/util/shared/app-error.ts";
 
 vi.mock(import("next/font/local"), () => ({
   default: () => ({ className: "", style: { fontFamily: "" }, variable: "" }),
@@ -20,6 +20,6 @@ test("a root layout that failed shows a whole document with the error's message"
   );
 
   expect(html).toMatch(DOCUMENT_START);
-  expect(html).toContain(userMessage("database-unreachable"));
-  expect(html).toContain(PROBLEMS_COPY.retry);
+  expect(html).toContain(t("problems.cases.database-unreachable"));
+  expect(html).toContain(t("problems.retry"));
 });

@@ -1,6 +1,7 @@
 import type { JSX } from "react";
 import { fn } from "storybook/test";
 import preview from "#.storybook/preview.tsx";
+import { t } from "#tests/shared/site-text.ts";
 import { Button } from "@/components/base/button.tsx";
 import { validateTaskText } from "@/components/features/passages/task-editor.ts";
 import { TaskFormDialog } from "@/components/features/passages/task-form-dialog.tsx";
@@ -12,7 +13,7 @@ const meta = preview.meta({
   component: TaskFormDialog,
   args: {
     label: "Task",
-    validate: validateTaskText,
+    validate: (text: string) => validateTaskText(t, text),
     onSave: save,
     title: "Add a task",
     closeLabel: "Close",

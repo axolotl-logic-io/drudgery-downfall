@@ -5,11 +5,10 @@ import {
   logIn,
 } from "#tests/runners/playwright/shared/log-in-test-kit.ts";
 import { click } from "#tests/runners/playwright/shared/stable/playwright.ts";
+import { t } from "#tests/shared/site-text.ts";
 import { named } from "#tests/shared/stable/named.ts";
 import { HTTP_STATUS } from "@/constants/shared/http-status.ts";
 import { MS_PER_DAY } from "@/constants/shared/time.ts";
-import { GRIMOIRES_PAGE_COPY } from "@/copy/features/grimoires/grimoires-page.ts";
-import { SITE_COPY, SITE_PANEL_COPY } from "@/copy/shared/site.ts";
 import { signInPath } from "@/server/features/accounts/local-path.ts";
 
 const DAYS_SINCE_LAST_SIGN_IN = 31;
@@ -37,12 +36,12 @@ test.describe("an expired session", () => {
 
     await test.step("a page opened in the site shows the sign-in page", async () => {
       const grimoires = page
-        .getByRole(...named("navigation", SITE_PANEL_COPY.placesLabel))
-        .getByRole(...named("link", GRIMOIRES_PAGE_COPY.name));
+        .getByRole(...named("navigation", t("sitePanel.placesLabel")))
+        .getByRole(...named("link", t("grimoiresPage.name")));
       await click(grimoires);
       await expect(page).toHaveURL(signInPath("/grimoires"));
       await expect(
-        page.getByRole(...named("region", SITE_COPY.breadcrumbs)),
+        page.getByRole(...named("region", t("site.breadcrumbs"))),
       ).not.toHaveAttribute("aria-busy");
     });
   });

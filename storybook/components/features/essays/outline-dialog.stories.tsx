@@ -5,8 +5,8 @@ import {
   NODES,
   SUBSECTION_NODE,
 } from "#storybook/shared/essays.ts";
+import { t } from "#tests/shared/site-text.ts";
 import { OutlineDialog } from "@/components/features/essays/outline-dialog.tsx";
-import { ESSAY_COPY } from "@/copy/features/essays/essay.ts";
 
 const meta = preview.meta({
   component: OutlineDialog,
@@ -37,6 +37,6 @@ export const Move = meta.story({
 export const WithProblem = meta.story({
   args: {
     mode: { kind: "move", node: SUBSECTION_NODE },
-    problem: ESSAY_COPY.cycle,
+    problem: t("essay.cycle"),
   },
 });

@@ -1,99 +1,90 @@
 import type { Metadata } from "next";
+import { getTranslations } from "next-intl/server";
 import type { JSX } from "react";
 import { Panel } from "@/components/base/panel.tsx";
 import { Stack } from "@/components/base/stack.tsx";
-import { TextLink } from "@/components/base/typography.tsx";
-import { CREDITS_COPY } from "@/copy/features/site/credits.ts";
+import {
+  licenseLink,
+  sourceLink,
+} from "@/components/features/site/credit-links.tsx";
 
-export const metadata: Metadata = {
-  title: CREDITS_COPY.title,
-};
+export async function generateMetadata(): Promise<Metadata> {
+  const t = await getTranslations();
+  return { title: t("site.pageTitle", { page: t("credits.heading") }) };
+}
 
-export default function CreditsPage(): JSX.Element {
+export default async function CreditsPage(): Promise<JSX.Element> {
+  const t = await getTranslations();
   return (
     <Panel variant="feature">
       <Stack gap={4}>
         <p>
-          {CREDITS_COPY.iconCredit(
-            <TextLink as="a" href="https://lucide.dev" key="lucide">
-              {CREDITS_COPY.iconLibrary}
-            </TextLink>,
-            <TextLink
-              href="/licenses/lucide.txt"
-              key="isc"
-              prefetch={false}
-              rel="license"
-            >
-              {CREDITS_COPY.iconLicense}
-            </TextLink>,
-          )}
+          {t.rich("credits.icons", {
+            library: sourceLink("https://lucide.dev"),
+            license: licenseLink("lucide.txt"),
+          })}
         </p>
         <p>
-          {CREDITS_COPY.soundCredit(
-            CREDITS_COPY.soundPacks.map(({ title, author, href }) => (
-              <span key={href}>
-                {CREDITS_COPY.soundPack(
-                  <TextLink as="a" href={href} key="pack">
-                    {title}
-                  </TextLink>,
-                  author,
-                )}
-              </span>
-            )),
-            <TextLink
-              href="/licenses/sound-effects.txt"
-              key="cc-by"
-              prefetch={false}
-              rel="license"
-            >
-              {CREDITS_COPY.soundLicense}
-            </TextLink>,
-          )}
+          {t.rich("credits.sounds", {
+            fantasy: sourceLink("https://ivyism.itch.io/fantasy-pack"),
+            utility: sourceLink(
+              "https://opengameart.org/content/jc-sounds-ui-utility-pack-vol-1",
+            ),
+            packsmithy: sourceLink(
+              "https://opengameart.org/content/packsmithy-sfx-sampler-30-synthesised-sound-effects-ui-retro-horror-sci-fi-glitch",
+            ),
+            license: licenseLink("sound-effects.txt"),
+          })}
         </p>
         <p>
-          {CREDITS_COPY.fontCredit(
-            CREDITS_COPY.fonts.map(({ name, href }) => (
-              <TextLink as="a" href={href} key={href}>
-                {name}
-              </TextLink>
-            )),
-            <TextLink
-              href="/licenses/fonts.txt"
-              key="ofl"
-              prefetch={false}
-              rel="license"
-            >
-              {CREDITS_COPY.fontLicense}
-            </TextLink>,
-          )}
+          {t.rich("credits.fonts", {
+            cormorant: sourceLink(
+              "https://github.com/CatharsisFonts/Cormorant",
+            ),
+            fell: sourceLink(
+              "https://fonts.google.com/specimen/IM+Fell+English",
+            ),
+            jetbrains: sourceLink("https://github.com/JetBrains/JetBrainsMono"),
+            sourceSerif: sourceLink(
+              "https://github.com/adobe-fonts/source-serif",
+            ),
+            license: licenseLink("fonts.txt"),
+          })}
         </p>
         <p>
-          {CREDITS_COPY.artCredit(
-            <TextLink as="a" href={CREDITS_COPY.artSource} key="game-icons">
-              {CREDITS_COPY.artSourceName}
-            </TextLink>,
-            <TextLink
-              href="/licenses/monster-art.txt"
-              key="cc-by-3"
-              prefetch={false}
-              rel="license"
-            >
-              {CREDITS_COPY.artLicense}
-            </TextLink>,
-          )}
+          {t.rich("credits.art", {
+            source: sourceLink("https://game-icons.net"),
+            license: licenseLink("monster-art.txt"),
+          })}
         </p>
-        {CREDITS_COPY.artists.map(({ name, drawings }) => (
-          <p key={name}>
-            {CREDITS_COPY.artistDrawings(
-              name,
-              drawings.map(({ title, href }) => (
-                <TextLink as="a" href={href} key={href}>
-                  {title}
-                </TextLink>
-              )),
-            )}
-          </p>
-        ))}
+        <p>
+          {t.rich("credits.drawings.cathelineau", {
+            badGnome: sourceLink(
+              "https://game-icons.net/1x1/cathelineau/bad-gnome.html",
+            ),
+          })}
+        </p>
+        <p>
+          {t.rich("credits.drawings.lorc", {
+            gluttonousSmile: sourceLink(
+              "https://game-icons.net/1x1/lorc/gluttonous-smile.html",
+            ),
+            ifrit: sourceLink("https://game-icons.net/1x1/lorc/ifrit.html"),
+            daemonSkull: sourceLink(
+              "https://game-icons.net/1x1/lorc/daemon-skull.html",
+            ),
+          })}
+        </p>
+        <p>
+          {t.rich("credits.drawings.delapouite", {
+            troglodyte: sourceLink(
+              "https://game-icons.net/1x1/delapouite/troglodyte.html",
+            ),
+            metroid: sourceLink(
+              "https://game-icons.net/1x1/delapouite/metroid.html",
+            ),
+          })}
+        </p>
       </Stack>
     </Panel>
   );

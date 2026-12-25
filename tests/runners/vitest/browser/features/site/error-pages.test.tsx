@@ -1,14 +1,11 @@
 import { describe, expect, test, vi } from "vitest";
 import { page } from "vitest/browser";
-import { render } from "vitest-browser-react";
 import { sitePanel } from "#tests/runners/vitest/browser/shared/parts/site-panel/browser.ts";
+import { render } from "#tests/runners/vitest/browser/shared/render-with-text-test-kit.tsx";
+import { t } from "#tests/shared/site-text.ts";
 import { named } from "#tests/shared/stable/named.ts";
 import HeaderError from "@/app/@header/error.tsx";
 import { PageError } from "@/components/features/site/page-error.tsx";
-import { HOME_COPY } from "@/copy/features/home/home.ts";
-import { CREDITS_COPY } from "@/copy/features/site/credits.ts";
-import { TIMER_COPY } from "@/copy/features/timer/timer.ts";
-import { PROBLEMS_COPY } from "@/copy/shared/problems.ts";
 import { AppError } from "@/util/shared/app-error.ts";
 
 test("a page whose query failed doesn't say that changes were lost", async () => {
@@ -21,7 +18,7 @@ test("a page whose query failed doesn't say that changes were lost", async () =>
 
   await expect
     .element(page.getByRole("alert"))
-    .toHaveTextContent(PROBLEMS_COPY.queryFailed);
+    .toHaveTextContent(t("problems.queryFailed"));
 });
 
 describe("a header that failed", () => {
@@ -33,16 +30,16 @@ describe("a header that failed", () => {
     await expect
       .poll(() => links.elements().map((link) => link.textContent))
       .toStrictEqual([
-        HOME_COPY.headerLink,
-        TIMER_COPY.heading,
-        CREDITS_COPY.heading,
+        t("home.heading"),
+        t("timer.heading"),
+        t("credits.heading"),
       ]);
   });
 
   test("tries again", async () => {
     const retry = vi.fn();
     await render(<HeaderError retry={retry} />);
-    await page.getByRole(...named("button", PROBLEMS_COPY.retry)).click();
+    await page.getByRole(...named("button", t("problems.retry"))).click();
 
     expect(retry).toHaveBeenCalledTimes(1);
   });

@@ -7,12 +7,14 @@ const meta = preview.meta({
   beforeEach: stopClock,
   args: {
     account: TIMER_ACCOUNT,
-    initial: WORKING,
+    initial: { revision: 1, schedule: WORKING },
   },
 });
 
 export const Running = meta.story({});
 
-export const Waiting = meta.story({ args: { initial: null } });
+export const Waiting = meta.story({
+  args: { initial: { revision: 0, schedule: null } },
+});
 
 export const Focused = meta.story({ args: { focus: true } });

@@ -25,14 +25,14 @@ function panel(
         trigger={TRIGGER}
         wide={layout === "docked"}
       >
-        <p>Notes and the timer for this grimoire.</p>
+        <p>The panel’s content.</p>
       </SidePanel>
     </div>
   );
 }
 
 const LABELS = {
-  panel: "Grimoire panel",
+  panel: "Side panel",
   expand: "Open the panel",
   collapse: "Close the panel",
 };

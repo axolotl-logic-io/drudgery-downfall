@@ -2,19 +2,19 @@ import { expect, mocked } from "storybook/test";
 import preview from "#.storybook/preview.tsx";
 import { THESIS_ID } from "#storybook/shared/passages.ts";
 import type { PlayContext } from "#storybook/shared/play-open.ts";
+import { t } from "#tests/shared/site-text.ts";
 import { inviteToGrimoireAction } from "@/actions/features/grimoires/membership-actions.ts";
 import { InviteForm } from "@/components/features/grimoires/grimoire-invite-form.tsx";
-import { GRIMOIRE_MEMBERS_COPY } from "@/copy/features/grimoires/grimoire-members.ts";
 
 const EMAIL = "mary@example.com";
 
 async function invite({ canvas, userEvent }: PlayContext): Promise<void> {
   await userEvent.type(
-    canvas.getByRole("textbox", { name: GRIMOIRE_MEMBERS_COPY.emailLabel }),
+    canvas.getByRole("textbox", { name: t("grimoireMembers.emailLabel") }),
     EMAIL,
   );
   await userEvent.click(
-    canvas.getByRole("button", { name: GRIMOIRE_MEMBERS_COPY.invite }),
+    canvas.getByRole("button", { name: t("grimoireMembers.invite") }),
   );
 }
 
@@ -29,13 +29,13 @@ export const Invited = meta.story({
   beforeEach: (): void => {
     mocked(inviteToGrimoireAction).mockResolvedValueOnce({
       kind: "saved",
-      message: GRIMOIRE_MEMBERS_COPY.invitationResult.invited(EMAIL),
+      message: t("grimoireMembers.invitationResult.invited", { email: EMAIL }),
     });
   },
   play: async (context: PlayContext): Promise<void> => {
     await invite(context);
     await context.canvas.findByText(
-      GRIMOIRE_MEMBERS_COPY.invitationResult.invited(EMAIL),
+      t("grimoireMembers.invitationResult.invited", { email: EMAIL }),
     );
   },
 });
@@ -44,13 +44,13 @@ export const Refused = meta.story({
   beforeEach: (): void => {
     mocked(inviteToGrimoireAction).mockResolvedValueOnce({
       kind: "problem",
-      text: GRIMOIRE_MEMBERS_COPY.inGrimoire(EMAIL),
+      text: t("grimoireMembers.inGrimoire", { email: EMAIL }),
     });
   },
   play: async (context: PlayContext): Promise<void> => {
     await invite(context);
     await expect(await context.canvas.findByRole("alert")).toHaveTextContent(
-      GRIMOIRE_MEMBERS_COPY.inGrimoire(EMAIL),
+      t("grimoireMembers.inGrimoire", { email: EMAIL }),
     );
   },
 });

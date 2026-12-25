@@ -3,14 +3,15 @@ import { hydrateRoot } from "react-dom/client";
 import { renderToString } from "react-dom/server";
 import { describe, expect, test, vi } from "vitest";
 import { page } from "vitest/browser";
-import { render } from "vitest-browser-react";
 import { holdAction } from "#tests/runners/vitest/browser/shared/hold-action-test-kit.ts";
 import {
   fieldState,
   refusedField,
 } from "#tests/runners/vitest/browser/shared/refused-field-test-kit.ts";
+import { render } from "#tests/runners/vitest/browser/shared/render-with-text-test-kit.tsx";
 import { retype } from "#tests/runners/vitest/browser/shared/stable/browser.ts";
 import { chooseOption } from "#tests/runners/vitest/browser/shared/stable/combobox.browser.ts";
+import { t } from "#tests/shared/site-text.ts";
 import { named } from "#tests/shared/stable/named.ts";
 import { continueSignInAction } from "@/actions/features/accounts/continue-sign-in-action.ts";
 import { ContinueForm } from "@/components/features/accounts/continue-form.tsx";
@@ -22,9 +23,8 @@ import {
   DEFAULT_TIME_ZONE,
   USER_NAME_MAX,
 } from "@/constants/features/accounts/accounts.ts";
-import { ACCOUNT_COPY } from "@/copy/features/accounts/account.ts";
-import { LINK_PAGE_COPY } from "@/copy/features/accounts/login.ts";
 import type { FormState } from "@/domain/shared/form-state.ts";
+import { SiteTextProvider } from "@/i18n/site-text-provider.tsx";
 
 const TIME_ZONES = timeZoneChoices();
 
@@ -38,12 +38,16 @@ function signUpForm(): JSX.Element {
   );
 }
 
+function signUpPage(): JSX.Element {
+  return <SiteTextProvider>{signUpForm()}</SiteTextProvider>;
+}
+
 describe("the form that continues from a link", () => {
   test("sign-up offers the browser's time zone, and sends the one chosen", async () => {
     const sent = holdAction(vi.mocked(continueSignInAction));
     await render(signUpForm());
     const timeZone = page.getByRole(
-      ...named("combobox", ACCOUNT_COPY.timeZoneLabel),
+      ...named("combobox", t("account.timeZoneLabel")),
     );
 
     await expect
@@ -54,9 +58,9 @@ describe("the form that continues from a link", () => {
 
     await chooseOption(timeZone, "Pacific/Auckland");
     await page
-      .getByRole(...named("textbox", ACCOUNT_COPY.nameLabel))
+      .getByRole(...named("textbox", t("account.nameLabel")))
       .fill("Mabel");
-    await page.getByRole(...named("button", LINK_PAGE_COPY.continue)).click();
+    await page.getByRole(...named("button", t("linkPage.continue"))).click();
     const [form] = await sent.called;
 
     expect(form.get("timeZone")).toBe("Pacific/Auckland");
@@ -68,23 +72,25 @@ describe("the form that continues from a link", () => {
     const long = "f".repeat(USER_NAME_MAX + 1);
     vi.mocked(continueSignInAction).mockResolvedValueOnce({
       kind: "invalid",
-      message: ACCOUNT_COPY.nameProblems["too-long"],
+      message: t("account.nameProblems.too-long", { max: USER_NAME_MAX }),
     });
     await render(signUpForm());
-    const name = page.getByRole(...named("textbox", ACCOUNT_COPY.nameLabel));
+    const name = page.getByRole(...named("textbox", t("account.nameLabel")));
 
     await expect
       .element(name)
-      .toHaveAccessibleDescription(ACCOUNT_COPY.nameLimit);
+      .toHaveAccessibleDescription(
+        t("forms.characterLimit", { max: USER_NAME_MAX }),
+      );
     await retype(name, long);
-    await page.getByRole(...named("button", LINK_PAGE_COPY.continue)).click();
+    await page.getByRole(...named("button", t("linkPage.continue"))).click();
 
     await expect
       .poll(() => fieldState(name))
       .toStrictEqual(
         refusedField(
           long,
-          `${ACCOUNT_COPY.nameLimit} ${ACCOUNT_COPY.nameProblems["too-long"]}`,
+          `${t("forms.characterLimit", { max: USER_NAME_MAX })} ${t("account.nameProblems.too-long", { max: USER_NAME_MAX })}`,
         ),
       );
   });
@@ -95,15 +101,15 @@ describe("the form that continues from a link", () => {
       reply: (): Promise<FormState<never, "invalid" | "error">> =>
         Promise.resolve({
           kind: "invalid",
-          message: ACCOUNT_COPY.nameProblems["multi-line"],
+          message: t("account.nameProblems.multi-line"),
         }),
-      message: ACCOUNT_COPY.nameProblems["multi-line"],
+      message: t("account.nameProblems.multi-line"),
     },
     {
       answer: "no answer",
       reply: (): Promise<FormState<never, "invalid" | "error">> =>
         Promise.reject(new TypeError("Failed to fetch")),
-      message: LINK_PAGE_COPY.continueFailed,
+      message: t("linkPage.continueFailed"),
     },
   ])(
     "a form sent before hydration shows $answer after it",
@@ -113,17 +119,17 @@ describe("the form that continues from a link", () => {
       container.append(
         document
           .createRange()
-          .createContextualFragment(renderToString(signUpForm())),
+          .createContextualFragment(renderToString(signUpPage())),
       );
       document.body.append(container);
       await page
-        .getByRole(...named("textbox", ACCOUNT_COPY.nameLabel))
+        .getByRole(...named("textbox", t("account.nameLabel")))
         .fill("Mabel");
-      await page.getByRole(...named("button", LINK_PAGE_COPY.continue)).click();
+      await page.getByRole(...named("button", t("linkPage.continue"))).click();
 
       expect(continueSignInAction).not.toHaveBeenCalled();
 
-      const root = hydrateRoot(container, signUpForm());
+      const root = hydrateRoot(container, signUpPage());
       try {
         await expect.element(page.getByText(message)).toBeVisible();
       } finally {

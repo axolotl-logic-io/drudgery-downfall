@@ -1,15 +1,15 @@
 import { expect, test } from "vitest";
 import { type Locator, page } from "vitest/browser";
-import { render } from "vitest-browser-react";
+import { render } from "#tests/runners/vitest/browser/shared/render-with-text-test-kit.tsx";
 import {
   sampleGrimoireId,
   samplePassageId,
   sampleTaskId,
 } from "#tests/runners/vitest/shared/id-test-kit.ts";
 import { replace } from "#tests/runners/vitest/shared/router-test-kit.ts";
+import { t } from "#tests/shared/site-text.ts";
 import { named } from "#tests/shared/stable/named.ts";
 import { Grimoires } from "@/components/features/grimoires/grimoires.tsx";
-import { GRIMOIRES_PAGE_COPY } from "@/copy/features/grimoires/grimoires-page.ts";
 import type { PassageMatch } from "@/domain/features/grimoires/grimoire-search.ts";
 import type { ListPassageKind } from "@/domain/features/passages/passage.ts";
 
@@ -51,7 +51,7 @@ function matchOf(
 }
 
 function field(): Locator {
-  return page.getByRole(...named("searchbox", GRIMOIRES_PAGE_COPY.search));
+  return page.getByRole(...named("searchbox", t("grimoiresPage.search")));
 }
 
 async function searchFor(text: string): Promise<string> {
@@ -74,7 +74,7 @@ test("a link to Grimoires clears the search", async () => {
     .element(
       page
         .getByRole("status")
-        .filter({ hasText: GRIMOIRES_PAGE_COPY.noMatches }),
+        .filter({ hasText: t("grimoiresPage.noMatches") }),
     )
     .toBeVisible();
 
@@ -82,7 +82,7 @@ test("a link to Grimoires clears the search", async () => {
 
   await expect.element(field()).toHaveValue("");
   await expect
-    .element(page.getByRole(...named("heading", GRIMOIRES_PAGE_COPY.all)))
+    .element(page.getByRole(...named("heading", t("grimoiresPage.all"))))
     .toBeVisible();
 });
 
@@ -139,7 +139,7 @@ test("clearing the search shows the grimoires again before they load", async () 
   await field().fill("");
 
   await expect
-    .element(page.getByRole(...named("heading", GRIMOIRES_PAGE_COPY.all)))
+    .element(page.getByRole(...named("heading", t("grimoiresPage.all"))))
     .toBeVisible();
 });
 
@@ -151,19 +151,25 @@ test("clearing a search opened from a link waits for the grimoires", async () =>
   await field().fill("");
 
   await expect
-    .element(page.getByText(GRIMOIRES_PAGE_COPY.loading))
+    .element(page.getByText(t("grimoiresPage.loading")))
     .toBeVisible();
 
   await rerender(<Grimoires {...BROWSING} query="" />);
 
   await expect
-    .element(page.getByRole(...named("heading", GRIMOIRES_PAGE_COPY.all)))
+    .element(page.getByRole(...named("heading", t("grimoiresPage.all"))))
     .toBeVisible();
 });
 
 test("without grimoires, a notice takes the place of the table", async () => {
   await render(<Grimoires {...BROWSING} query="" />);
 
-  await expect.element(page.getByText(GRIMOIRES_PAGE_COPY.none)).toBeVisible();
+  await expect
+    .element(
+      page.getByText(
+        t("grimoiresPage.none", { button: t("newGrimoire.open") }),
+      ),
+    )
+    .toBeVisible();
   await expect.element(page.getByRole("table")).not.toBeInTheDocument();
 });

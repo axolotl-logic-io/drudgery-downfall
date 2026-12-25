@@ -1,13 +1,9 @@
 import { screen, within } from "storybook/test";
 import preview from "#.storybook/preview.tsx";
 import type { PlayContext } from "#storybook/shared/play-open.ts";
+import { t } from "#tests/shared/site-text.ts";
 import { NewPassageDialog } from "@/components/features/grimoires/new-passage-dialog.tsx";
-import { GRIMOIRE_OVERVIEW_COPY } from "@/copy/features/grimoires/grimoire-overview.ts";
-import { PASSAGES_COPY } from "@/copy/features/passages/passages.ts";
 import { GRIMOIRE_ID } from "@/domain/shared/ids.ts";
-
-const COPY: typeof GRIMOIRE_OVERVIEW_COPY.newPassage =
-  GRIMOIRE_OVERVIEW_COPY.newPassage;
 
 const meta = preview.meta({
   component: NewPassageDialog,
@@ -24,23 +20,31 @@ export const NewTaskPassage = meta.story({
   play: async ({ canvas, userEvent }: PlayContext): Promise<void> => {
     await userEvent.click(
       canvas.getByRole("button", {
-        name: GRIMOIRE_OVERVIEW_COPY.allPassages.newPassage,
+        name: t("grimoireOverview.allPassages.newPassage"),
       }),
     );
     const kind = within(
-      await screen.findByRole("dialog", { name: COPY.title }),
+      await screen.findByRole("dialog", {
+        name: t("grimoireOverview.newPassage.title"),
+      }),
     );
     await userEvent.click(
       kind.getByRole("radio", {
-        name: `${PASSAGES_COPY.kinds.task} ${COPY.tiles("task")}`,
+        name: `${t("passages.kinds.task")} ${t("grimoireOverview.newPassage.tiles.task")}`,
       }),
     );
-    await userEvent.click(kind.getByRole("button", { name: COPY.next }));
+    await userEvent.click(
+      kind.getByRole("button", { name: t("grimoireOverview.newPassage.next") }),
+    );
     const details = within(
-      await screen.findByRole("dialog", { name: COPY.titleOf("task") }),
+      await screen.findByRole("dialog", {
+        name: t("grimoireOverview.newPassage.titleOf", {
+          kind: t("passages.kinds.task"),
+        }),
+      }),
     );
     await userEvent.type(
-      details.getByRole("textbox", { name: PASSAGES_COPY.fields.name }),
+      details.getByRole("textbox", { name: t("passages.fields.name") }),
       "Chores",
     );
   },

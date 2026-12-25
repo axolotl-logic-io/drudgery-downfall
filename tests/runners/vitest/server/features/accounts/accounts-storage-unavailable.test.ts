@@ -15,12 +15,12 @@ import {
   restoreStorage,
   stubStorageDown,
 } from "#tests/runners/vitest/server/shared/storage-down-test-kit.ts";
+import { t } from "#tests/shared/site-text.ts";
 import { requestSignInLinkAction } from "@/actions/features/accounts/request-sign-in-link-action.ts";
 import {
   setNameAction,
   setTimeZoneAction,
 } from "@/actions/features/accounts/settings-actions.ts";
-import { userMessage } from "@/util/shared/app-error.ts";
 
 vi.mock(import("next/headers"), async (importOriginal) => {
   const session = await import(
@@ -54,7 +54,7 @@ describe("account actions while the database is unreachable", () => {
       requestSignInLinkAction({ kind: "idle" }, formOf({ email })),
     ).resolves.toStrictEqual({
       kind: "error",
-      message: userMessage("database-unreachable"),
+      message: t("problems.cases.database-unreachable"),
       email,
     });
   });
@@ -63,7 +63,7 @@ describe("account actions while the database is unreachable", () => {
     (await sessionCookies()).set(await heldSessionCookie());
     const refused = {
       kind: "error",
-      message: userMessage("database-unreachable"),
+      message: t("problems.cases.database-unreachable"),
     };
 
     await expect(

@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import { type ComponentProps, type JSX, useOptimistic, useState } from "react";
 import { syncZoteroPassageAction } from "@/actions/features/zotero/zotero-actions.ts";
 import { reportAsyncEventFailure } from "@/components/base/async-event.ts";
@@ -9,25 +10,17 @@ import { Notice } from "@/components/base/form-message.tsx";
 import { LocalTime } from "@/components/base/local-time.tsx";
 import { PageWorkspace } from "@/components/base/page-workspace.tsx";
 import { SearchField } from "@/components/base/search-field.tsx";
-import {
-  PassageEmpty,
-  PassageHeader,
-} from "@/components/features/passages/passage-heading.tsx";
-import { PassageSettings } from "@/components/features/passages/passage-settings.tsx";
+import { PassageEmpty } from "@/components/features/passages/passage-heading.tsx";
 import { ConnectProblem } from "@/components/features/zotero/connect-problem.tsx";
 import { ReconnectForm } from "@/components/features/zotero/reconnect-form.tsx";
-import {
-  splitReferences,
-  withReferenceChange,
-} from "@/components/features/zotero/reference-view.ts";
+import { withReferenceChange } from "@/components/features/zotero/reference-view.ts";
 import { ZoteroReferences } from "@/components/features/zotero/zotero-references.tsx";
-import { ZOTERO_COPY } from "@/copy/features/zotero/zotero.ts";
+import { MOST_ZOTERO_OBJECTS } from "@/constants/features/zotero/zotero.ts";
 import type { ZoteroPassage } from "@/domain/features/zotero/zotero-passage.ts";
 import type { ZoteroOutcome } from "@/domain/features/zotero/zotero-setup.ts";
 import type { GrimoireId } from "@/domain/shared/ids.ts";
 import { useRequest } from "@/hooks/shared/use-request.ts";
-
-const COPY: typeof ZOTERO_COPY.list = ZOTERO_COPY.list;
+import type { Translate } from "@/i18n/translate.ts";
 
 function SyncBar({
   grimoireId,
@@ -38,14 +31,17 @@ function SyncBar({
   readonly zotero: ZoteroPassage;
   readonly owner: boolean;
 }): JSX.Element {
-  const { busy: syncing, request } = useRequest(COPY.syncFailed);
+  const t = useTranslations();
+  const { busy: syncing, request } = useRequest(t("zotero.list.syncFailed"));
   const { passage } = zotero;
   function sync(): void {
     reportAsyncEventFailure(
       request(() => syncZoteroPassageAction(grimoireId, passage.id)),
     );
   }
-  const label: string = syncing ? COPY.syncing : COPY.sync;
+  const label: string = syncing
+    ? t("zotero.list.syncing")
+    : t("zotero.list.sync");
   return (
     <div className="flex flex-wrap items-center gap-3">
       {owner === true && (
@@ -54,7 +50,7 @@ function SyncBar({
         </Button>
       )}
       <FieldHint className="ms-auto">
-        {COPY.lastSynced}{" "}
+        {t("zotero.list.lastSynced")}{" "}
         <LocalTime dateTime={zotero.syncedAt} detail="minute" />
       </FieldHint>
     </div>
@@ -62,6 +58,7 @@ function SyncBar({
 }
 
 function syncProblem(
+  t: Translate,
   { unavailable, lastSyncProblem }: ZoteroPassage,
   isOwner: boolean,
 ): string | undefined {
@@ -70,15 +67,22 @@ function syncProblem(
   }
   if (!isOwner) {
     const reason =
-      unavailable === null ? COPY.failed : ZOTERO_COPY.unavailable[unavailable];
-    return `${reason} ${COPY.askOwner}`;
+      unavailable === null
+        ? t("zotero.list.failed")
+        : t(`zotero.unavailable.${unavailable}`);
+    return `${reason} ${t("zotero.list.askOwner")}`;
   }
   const texts: string[] = [];
   if (unavailable !== null) {
-    texts.push(ZOTERO_COPY.problems[unavailable]);
+    texts.push(
+      t(`zotero.problems.${unavailable}`, { max: MOST_ZOTERO_OBJECTS }),
+    );
   }
   if (lastSyncProblem !== null && lastSyncProblem !== unavailable) {
-    texts.push(COPY.failed, ZOTERO_COPY.problems[lastSyncProblem]);
+    texts.push(
+      t("zotero.list.failed"),
+      t(`zotero.problems.${lastSyncProblem}`, { max: MOST_ZOTERO_OBJECTS }),
+    );
   }
   return texts.join(" ");
 }
@@ -89,8 +93,9 @@ function PassageNotices({
   owner,
   outcome,
 }: ComponentProps<typeof ZoteroPassagePage>): JSX.Element {
+  const t = useTranslations();
   const { unavailable, passage } = zotero;
-  const problem = syncProblem(zotero, owner);
+  const problem = syncProblem(t, zotero, owner);
   const reconnect =
     owner &&
     (unavailable === "access-ended" || unavailable === "other-account");
@@ -102,7 +107,7 @@ function PassageNotices({
         <ReconnectForm
           grimoireId={grimoireId}
           section={passage.id}
-          label={ZOTERO_COPY.setup.connect}
+          label={t("zotero.setup.connect")}
         />
       )}
     </>
@@ -120,6 +125,7 @@ function ZoteroPassagePage({
   readonly owner: boolean;
   readonly outcome?: ZoteroOutcome | undefined;
 }): JSX.Element {
+  const t = useTranslations();
   const [search, setSearch] = useState("");
   const [filter, setFilter] = useState<boolean>(false);
   function toggleFilter(): void {
@@ -134,19 +140,12 @@ function ZoteroPassagePage({
     zotero.references,
     withReferenceChange,
   );
-  const { open } = splitReferences(references);
-  const { empty: ownerEmpty, emptyShared } = COPY;
-  const empty: string = owner ? ownerEmpty : emptyShared;
+
+  const empty: string = owner
+    ? t("zotero.list.empty", { button: t("zotero.list.sync") })
+    : t("zotero.list.emptyShared");
   return (
     <PageWorkspace inset="padded" gap={4}>
-      <PassageHeader
-        count={COPY.count(open.length)}
-        actions={
-          owner === true && (
-            <PassageSettings grimoireId={grimoireId} zotero={zotero} />
-          )
-        }
-      />
       <SyncBar grimoireId={grimoireId} zotero={zotero} owner={owner} />
       <PassageNotices
         grimoireId={grimoireId}
@@ -156,7 +155,7 @@ function ZoteroPassagePage({
       />
       <div className="flex items-center gap-2">
         <SearchField
-          label={COPY.search}
+          label={t("zotero.list.search")}
           value={search}
           onValueChange={setSearch}
         />
@@ -168,7 +167,7 @@ function ZoteroPassagePage({
             pressed={hideChecked}
             onClick={toggleFilter}
           >
-            {ZOTERO_COPY.filters.hideChecked}
+            {t("zotero.filters.hideChecked")}
           </Button>
         )}
       </div>

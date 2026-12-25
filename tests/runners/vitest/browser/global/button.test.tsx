@@ -1,7 +1,7 @@
 import type { SubmitEvent } from "react";
 import { describe, expect, test, vi } from "vitest";
 import { page, userEvent } from "vitest/browser";
-import { render } from "vitest-browser-react";
+import { render } from "#tests/runners/vitest/browser/shared/render-with-text-test-kit.tsx";
 import {
   nextRenderingUpdate,
   reduceMotion,

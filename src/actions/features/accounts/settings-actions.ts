@@ -1,10 +1,11 @@
 "use server";
 
 import { redirect } from "next/navigation";
+import { getTranslations } from "next-intl/server";
+import { nameProblem } from "@/actions/features/accounts/name-problem.ts";
 import { refuseAppError } from "@/actions/shared/refuse-app-error.ts";
 import { textField } from "@/actions/shared/text-field.ts";
 import { SIGN_IN_PATH } from "@/constants/shared/routes.ts";
-import { ACCOUNT_COPY, nameProblem } from "@/copy/features/accounts/account.ts";
 import { TIME_ZONE } from "@/domain/features/accounts/time-zone.ts";
 import type { FormState } from "@/domain/shared/form-state.ts";
 import { requireUser } from "@/server/features/accounts/current-user.ts";
@@ -22,15 +23,12 @@ import {
 type SettingState = FormState<unknown, "invalid" | "error">;
 
 const SAVED: SettingState = { kind: "saved" };
-const UNKNOWN: SettingState = {
-  kind: "invalid",
-  message: ACCOUNT_COPY.timeZoneUnknown,
-};
 
 async function setNameAction(
   _state: SettingState,
   formData: FormData,
 ): Promise<SettingState> {
+  const t = await getTranslations();
   return await refuseAppError(
     async (): Promise<SettingState> => {
       const user = await requireUser();
@@ -38,14 +36,14 @@ async function setNameAction(
       if (check.kind !== "valid") {
         return {
           kind: "invalid",
-          message: nameProblem(check) ?? ACCOUNT_COPY.nameRequired,
+          message: nameProblem(t, check),
         };
       }
       await saveUserName(user.id, check.name);
       return { kind: "saved" };
     },
     (message) => ({ kind: "error", message }),
-    ACCOUNT_COPY.nameFailed,
+    t("account.nameFailed"),
   );
 }
 
@@ -53,6 +51,7 @@ async function setTimeZoneAction(
   _state: SettingState,
   formData: FormData,
 ): Promise<SettingState> {
+  const t = await getTranslations();
   return await refuseAppError(
     async (): Promise<SettingState> => {
       const user = await requireUser();
@@ -61,12 +60,12 @@ async function setTimeZoneAction(
         !timeZone.success ||
         (await saveTimeZone(user.id, timeZone.data)) === "missing"
       ) {
-        return UNKNOWN;
+        return { kind: "invalid", message: t("account.timeZoneUnknown") };
       }
       return SAVED;
     },
     (message) => ({ kind: "error", message }),
-    ACCOUNT_COPY.timeZoneFailed,
+    t("account.timeZoneFailed"),
   );
 }
 
@@ -76,10 +75,11 @@ async function signOutAction(): Promise<never> {
 }
 
 async function signOutEverywhereAction(): Promise<string> {
+  const t = await getTranslations();
   const user = await refuseAppError(
     requireUser,
     (message) => message,
-    ACCOUNT_COPY.signOutFailed,
+    t("account.signOutFailed"),
   );
   if (typeof user === "string") {
     return user;

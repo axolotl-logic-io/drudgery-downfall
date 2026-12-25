@@ -1,18 +1,20 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import { type JSX, useCallback, useState } from "react";
 import { changeFightAction } from "@/actions/features/fights/fight-actions.ts";
 import { Notice } from "@/components/base/form-message.tsx";
 import { Stack } from "@/components/base/stack.tsx";
-import { TextLink } from "@/components/base/typography.tsx";
 import type { BadlandsView } from "@/components/features/fights/badlands-view.ts";
 import {
   LockedCard,
   MonsterCard,
 } from "@/components/features/fights/monster-card.tsx";
 import { MonsterMedallion } from "@/components/features/fights/monster-details.tsx";
-import { FIGHTS_COPY } from "@/copy/features/fights/fights.ts";
-import { HOME_COPY } from "@/copy/features/home/home.ts";
+import {
+  licenseLink,
+  sourceLink,
+} from "@/components/features/site/credit-links.tsx";
 import type { MonsterId } from "@/domain/features/fights/monsters.ts";
 import {
   useGrimoireAction,
@@ -21,11 +23,12 @@ import {
 import { canHit } from "@/rules/features/fights/monsters.ts";
 
 function Badlands({ view }: { readonly view: BadlandsView }): JSX.Element {
+  const t = useTranslations();
   const { fight, needsHealing, work, withinReach, lockedCircles } = view;
   const report = useGrimoireActionNotification();
   const { start, busy } = useGrimoireAction(
     changeFightAction,
-    FIGHTS_COPY.unavailable,
+    t("fights.unavailable"),
   );
   const [chosen, setChosen] = useState<MonsterId | undefined>(undefined);
   const [startedFight, setStartedFight] = useState(false);
@@ -56,19 +59,21 @@ function Badlands({ view }: { readonly view: BadlandsView }): JSX.Element {
       {fight !== undefined && (
         <Notice leading={<MonsterMedallion monster={fight.monster} />}>
           <span ref={focusFightText} tabIndex={-1}>
-            {FIGHTS_COPY.finishFight(fight.monster.name)}{" "}
-            {HOME_COPY.canPin("fight")}
+            {t("fights.finishFight", { monster: fight.monster.name })}{" "}
+            {t("home.canPin", { widget: t("home.widgets.fight.name") })}
           </span>
         </Notice>
       )}
       <ul
-        aria-label={FIGHTS_COPY.monstersLabel}
+        aria-label={t("fights.monstersLabel")}
         className="grid grid-cols-badlands-monsters gap-4"
       >
         {withinReach.map((row) => {
           const reason: string | undefined =
             fightChoice !== undefined && !canHit(row.monster, work)
-              ? FIGHTS_COPY.requiredWork(row.monster)
+              ? t(`fights.requiredWork.${row.monster.weakness}`, {
+                  monster: row.monster.name,
+                })
               : undefined;
           return (
             <MonsterCard
@@ -88,23 +93,15 @@ function Badlands({ view }: { readonly view: BadlandsView }): JSX.Element {
       </ul>
       {needsHealing === true && (
         <p className="text-sm wrap-anywhere text-muted">
-          {FIGHTS_COPY.noHealth} {HOME_COPY.canPin("recurring")}
+          {t("fights.noHealth")}{" "}
+          {t("home.canPin", { widget: t("home.widgets.recurring.name") })}
         </p>
       )}
       <p className="mt-2 border-t border-line-row pt-2 text-xs text-muted">
-        {FIGHTS_COPY.artCredit(
-          <TextLink as="a" href={FIGHTS_COPY.artSource} key="source">
-            {FIGHTS_COPY.artSourceName}
-          </TextLink>,
-          <TextLink
-            href="/licenses/monster-art.txt"
-            key="license"
-            prefetch={false}
-            rel="license"
-          >
-            {FIGHTS_COPY.artLicense}
-          </TextLink>,
-        )}
+        {t.rich("fights.artCredit", {
+          source: sourceLink("https://game-icons.net"),
+          license: licenseLink("monster-art.txt"),
+        })}
       </p>
     </Stack>
   );

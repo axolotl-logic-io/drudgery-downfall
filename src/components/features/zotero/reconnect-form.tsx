@@ -1,17 +1,18 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import type { JSX } from "react";
 import { connectZoteroAction } from "@/actions/features/zotero/zotero-setup-actions.ts";
 import { Button } from "@/components/base/button.tsx";
 import { Alert } from "@/components/base/form-message.tsx";
 import { Stack } from "@/components/base/stack.tsx";
 import { useReportSetupBusy } from "@/components/features/zotero/zotero-setup-busy.ts";
-import { ZOTERO_COPY } from "@/copy/features/zotero/zotero.ts";
 import type { GrimoireId } from "@/domain/shared/ids.ts";
 import { useFormAction } from "@/hooks/shared/use-form-action.ts";
+import type { Translate } from "@/i18n/translate.ts";
 
-function connectUnsent(): { readonly error: string } {
-  return { error: ZOTERO_COPY.setup.connectUnsent };
+function connectUnsent(t: Translate): { readonly error: string } {
+  return { error: t("zotero.setup.connectUnsent") };
 }
 
 function ReconnectForm({
@@ -23,10 +24,9 @@ function ReconnectForm({
   readonly section: string;
   readonly label: string;
 }): JSX.Element {
-  const { state, form, busy } = useFormAction(
-    connectZoteroAction,
-    {},
-    connectUnsent,
+  const t = useTranslations();
+  const { state, form, busy } = useFormAction(connectZoteroAction, {}, () =>
+    connectUnsent(t),
   );
   useReportSetupBusy(busy);
   const problem = state.error;

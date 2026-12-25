@@ -1,4 +1,5 @@
 import { createGrimoire } from "#tests/shared/create-grimoire-test-kit.ts";
+import { t } from "#tests/shared/site-text.ts";
 import { readZoteroPassage } from "#tests/shared/test-database/page-reads-test-kit.ts";
 import type { User } from "@/domain/features/accounts/user.ts";
 import { GRIMOIRE_NAME } from "@/domain/features/grimoires/grimoire-name.ts";
@@ -25,6 +26,7 @@ function zoteroUsername(): string {
 
 async function returnFromZotero(user: User, username: string): Promise<string> {
   const started = await beginZoteroConnection(user.id, {
+    siteName: t("site.name"),
     origin: SITE,
     grimoireId: GRIMOIRE_ID.parse(crypto.randomUUID()),
     section: "zotero",

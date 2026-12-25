@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import { type JSX, useId } from "react";
 import { Button } from "@/components/base/button.tsx";
 import { Card, CardBody } from "@/components/base/card.tsx";
@@ -15,68 +16,12 @@ import {
   FightHitPoints,
   FightStatSheet,
 } from "@/components/features/fights/fight-stats.tsx";
-import { FIGHTS_COPY } from "@/copy/features/fights/fights.ts";
-import { HEALTH_COPY } from "@/copy/features/health/health.ts";
 import type { BestiaryRow } from "@/domain/features/fights/bestiary.ts";
 import type { FightInProgress } from "@/domain/features/fights/fight.ts";
-import type { Monster, MonsterId } from "@/domain/features/fights/monsters.ts";
+import type { MonsterId } from "@/domain/features/fights/monsters.ts";
 import { useFlee } from "@/hooks/features/fights/use-flee.ts";
 
 const CARD_LAYOUT = "grid h-full grid-cols-row-leading overflow-hidden";
-const NOTE_CLASS = "text-muted text-sm";
-
-function CardAction({
-  monster,
-  fight,
-  reason,
-  busy,
-  starting,
-  onFight,
-}: {
-  readonly monster: Monster;
-  readonly fight: FightInProgress | undefined;
-  readonly reason: string | undefined;
-  readonly busy: boolean;
-  readonly starting: boolean;
-  readonly onFight: (() => void) | undefined;
-}): JSX.Element | null {
-  const reasonId = useId();
-  if (fight?.monster.id === monster.id) {
-    return null;
-  }
-  if (fight !== undefined) {
-    return (
-      <p className={mergeClasses(NOTE_CLASS, "mt-auto pt-3")}>
-        {FIGHTS_COPY.finishFightFirst(fight.monster.name)}
-      </p>
-    );
-  }
-  if (onFight === undefined) {
-    return null;
-  }
-  const description: string | undefined =
-    reason === undefined ? undefined : reasonId;
-  return (
-    <div className="mt-auto flex flex-col items-start gap-2 pt-3">
-      <Button
-        aria-describedby={description}
-        aria-label={FIGHTS_COPY.fightMonster(monster.name)}
-        busy={starting}
-        disabled={(busy && !starting) || reason !== undefined}
-        onClick={onFight}
-        size="sm"
-        variant="primary"
-      >
-        {FIGHTS_COPY.fight}
-      </Button>
-      {reason !== undefined && (
-        <p className={NOTE_CLASS} id={reasonId}>
-          {reason}
-        </p>
-      )}
-    </div>
-  );
-}
 
 function MonsterCard({
   row: { monster, slayings },
@@ -93,25 +38,28 @@ function MonsterCard({
   readonly busy: boolean;
   readonly starting: boolean;
 }): JSX.Element {
+  const t = useTranslations();
   const fighting: FightInProgress | undefined =
     fight?.monster.id === monster.id ? fight : undefined;
   const { busy: fleeing, flee, headingRef } = useFlee(fighting);
-  const fightMonster: (() => void) | undefined =
-    onFight === undefined
-      ? undefined
-      : (): void => {
-          onFight(monster.id);
-        };
-  let label = HEALTH_COPY.circle(monster.circle);
+  const noteId = useId();
+  let note: string | undefined = reason;
+  if (fight !== undefined) {
+    note =
+      fighting === undefined
+        ? t("fights.finishFightFirst", { monster: fight.monster.name })
+        : undefined;
+  }
+  let label = t("health.circle", { circle: monster.circle });
   let tone: "plain" | "health" = "plain";
   if (fighting !== undefined) {
-    label = FIGHTS_COPY.fightingLabel;
+    label = t("fights.fightingLabel");
     tone = "health";
   }
   return (
     <li className="@container min-w-0">
       <Card as="div" className={CARD_LAYOUT} tone={tone}>
-        <FightPortrait monster={monster} variant="badlands">
+        <FightPortrait monster={monster} variant="sheet">
           {fighting !== undefined && (
             <Button
               attached={true}
@@ -119,14 +67,38 @@ function MonsterCard({
               onClick={flee}
               variant="secondary"
             >
-              {FIGHTS_COPY.flee}
+              {t("fights.flee")}
+            </Button>
+          )}
+          {fight === undefined && onFight !== undefined && (
+            <Button
+              aria-describedby={reason === undefined ? undefined : noteId}
+              aria-label={t("fights.fightMonster", { monster: monster.name })}
+              attached={true}
+              busy={starting}
+              disabled={(busy && !starting) || reason !== undefined}
+              onClick={(): void => {
+                onFight(monster.id);
+              }}
+              variant="secondary"
+            >
+              {t("fights.fight")}
             </Button>
           )}
         </FightPortrait>
         <CardBody className="flex flex-col">
-          <h2 className={FIGHT_HEADING_CLASSES} ref={headingRef} tabIndex={-1}>
-            {monster.name}
-          </h2>
+          <div className="flex flex-wrap items-center justify-between gap-x-2">
+            <h2
+              className={FIGHT_HEADING_CLASSES}
+              ref={headingRef}
+              tabIndex={-1}
+            >
+              {monster.name}
+            </h2>
+            <p className="rounded-full border border-line bg-background px-2 text-xs leading-4.5 font-semibold text-foreground">
+              {t("fights.slain", { count: slayings })}
+            </p>
+          </div>
           <p className={FIGHT_LABEL_CLASSES}>{label}</p>
           {fighting !== undefined && (
             <div className="mt-2">
@@ -140,19 +112,11 @@ function MonsterCard({
             hitPoints={fighting === undefined}
             monster={monster}
           />
-          {slayings > 0 && (
-            <p className={mergeClasses(NOTE_CLASS, "mt-1.5")}>
-              {FIGHTS_COPY.slain(slayings)}
+          {note !== undefined && (
+            <p className="mt-auto pt-3 text-sm text-muted" id={noteId}>
+              {note}
             </p>
           )}
-          <CardAction
-            busy={busy}
-            fight={fight}
-            onFight={fightMonster}
-            monster={monster}
-            reason={reason}
-            starting={starting}
-          />
         </CardBody>
       </Card>
     </li>
@@ -160,6 +124,7 @@ function MonsterCard({
 }
 
 function LockedCard({ circle }: { readonly circle: number }): JSX.Element {
+  const t = useTranslations();
   return (
     <li className="@container min-w-0">
       <Card as="div" className={CARD_LAYOUT} tone="muted">
@@ -174,9 +139,11 @@ function LockedCard({ circle }: { readonly circle: number }): JSX.Element {
         </div>
         <CardBody className="flex flex-col">
           <h2 className={mergeClasses(FIGHT_HEADING_CLASSES, "text-muted")}>
-            {FIGHTS_COPY.locked}
+            {t("fights.locked")}
           </h2>
-          <p className={FIGHT_LABEL_CLASSES}>{HEALTH_COPY.circle(circle)}</p>
+          <p className={FIGHT_LABEL_CLASSES}>
+            {t("health.circle", { circle })}
+          </p>
         </CardBody>
       </Card>
     </li>

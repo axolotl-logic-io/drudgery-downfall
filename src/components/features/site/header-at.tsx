@@ -1,3 +1,4 @@
+import { getTranslations } from "next-intl/server";
 import type { JSX } from "react";
 import type { SearchParameters } from "@/components/features/grimoires/grimoire-destination.ts";
 import { grimoireOverviewBreadcrumb } from "@/components/features/grimoires/grimoire-overview-breadcrumb.tsx";
@@ -26,28 +27,22 @@ async function HeaderAt({
   if (user !== undefined && path.length === 0) {
     return SiteHeader({ trail: <HomePlaces /> });
   }
-  let resolved: HeaderTrail = {
-    breadcrumbs: publicBreadcrumbs(path),
-    hasGrimoire: false,
-  };
+  const t = await getTranslations();
+  let resolved: HeaderTrail = { breadcrumbs: publicBreadcrumbs(t, path) };
   if (user !== undefined) {
     resolved = await headerBreadcrumbs(user, path, query);
   }
   const breadcrumbs: readonly Breadcrumb[] = resolved.breadcrumbs.map(
-    ({ essay, overview, ...item }) => {
+    ({ passage, overview, ...item }) => {
       if (overview !== undefined) {
-        return grimoireOverviewBreadcrumb(overview);
+        return grimoireOverviewBreadcrumb(t, overview);
       }
-      if (essay !== undefined) {
+      if (passage !== undefined) {
         return {
           ...item,
           action: (
             <div className="ms-auto shrink-0">
-              <PassageSettings
-                essay={essay.address}
-                title={item.label}
-                wordGoal={essay.wordGoal}
-              />
+              <PassageSettings key={passage.id} {...passage.settings} />
             </div>
           ),
         };
@@ -57,7 +52,8 @@ async function HeaderAt({
   );
   return SiteHeader({
     trail: <TrailBand items={breadcrumbs} />,
-    showTimerPanel: !(resolved.hasGrimoire || timerFocus),
+    showTimerPanel: !(resolved.hasEssayPanel === true || timerFocus),
+    grimoireId: resolved.grimoireId,
     timerFocus,
   });
 }

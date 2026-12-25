@@ -3,6 +3,7 @@ import { testEssay } from "#tests/runners/vitest/server/shared/essay-test-kit.ts
 import { formOf } from "#tests/runners/vitest/server/shared/form-test-kit.ts";
 import { expiredReads } from "#tests/runners/vitest/server/shared/read-cache-test-kit.ts";
 import { signIn } from "#tests/runners/vitest/server/shared/session-test-kit.ts";
+import { t } from "#tests/shared/site-text.ts";
 import { sharedGrimoire } from "#tests/shared/stored-members-test-kit.ts";
 import { testData } from "#tests/shared/test-database/data-test-kit.ts";
 import {
@@ -13,8 +14,6 @@ import {
 import { testUser } from "#tests/shared/test-database/user-test-kit.ts";
 import { savePassageAction } from "@/actions/features/passages/passage-actions.ts";
 import { ESSAY_WORD_GOAL_MAX } from "@/constants/features/essays/essays.ts";
-import { ESSAY_COPY } from "@/copy/features/essays/essay.ts";
-import { PASSAGES_COPY } from "@/copy/features/passages/passages.ts";
 
 describe("an essay's word goal, saved with the passage's settings", () => {
   test("members share the saved goal, and clearing it reaches both views", async () => {
@@ -91,7 +90,9 @@ describe("an essay's word goal, saved with the passage's settings", () => {
         async (wordGoal): Promise<void> => {
           await expect(
             savePassageAction(formOf({ ...fields, wordGoal })),
-          ).resolves.toMatchObject({ error: ESSAY_COPY.invalidWordGoal });
+          ).resolves.toMatchObject({
+            error: t("essay.invalidWordGoal", { max: ESSAY_WORD_GOAL_MAX }),
+          });
         },
       ),
     );
@@ -99,7 +100,7 @@ describe("an essay's word goal, saved with the passage's settings", () => {
 
     await expect(
       savePassageAction(formOf({ ...fields, wordGoal: "1500" })),
-    ).resolves.toMatchObject({ error: PASSAGES_COPY.unavailable });
+    ).resolves.toMatchObject({ error: t("passages.unavailable") });
     await expect(readEssayExport(owner.id, address)).resolves.toMatchObject({
       title: "A chair",
     });

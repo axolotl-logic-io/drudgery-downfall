@@ -3,12 +3,11 @@ import { test } from "#tests/runners/playwright/shared/fixtures.ts";
 import { logIn } from "#tests/runners/playwright/shared/log-in-test-kit.ts";
 import { click } from "#tests/runners/playwright/shared/stable/playwright.ts";
 import { GNOME } from "#tests/shared/fight-view-test-kit.ts";
+import { t } from "#tests/shared/site-text.ts";
 import { containing, named } from "#tests/shared/stable/named.ts";
-import { FIGHTS_COPY } from "@/copy/features/fights/fights.ts";
-import { HOME_COPY } from "@/copy/features/home/home.ts";
 
 function monsterGrid(page: Page): Locator {
-  return page.getByRole(...named("list", FIGHTS_COPY.monstersLabel));
+  return page.getByRole(...named("list", t("fights.monstersLabel")));
 }
 
 function monsterCard(page: Page, monster: string): Locator {
@@ -19,7 +18,7 @@ function monsterCard(page: Page, monster: string): Locator {
 
 function choose(page: Page, monster: string): Locator {
   return monsterGrid(page).getByRole(
-    ...named("button", FIGHTS_COPY.fightMonster(monster)),
+    ...named("button", t("fights.fightMonster", { monster })),
   );
 }
 
@@ -41,17 +40,21 @@ test.describe("the Badlands", () => {
       page.getByText("Finish your fight with the Gnome to choose another."),
     ).toBeFocused();
     await expect(
-      gnome.getByText(FIGHTS_COPY.fightingLabel, { exact: true }),
+      gnome.getByText(t("fights.fightingLabel"), { exact: true }),
     ).toBeVisible();
     await expect(
-      gnome.getByRole(...named("meter", FIGHTS_COPY.meter(GNOME))),
+      gnome.getByRole(
+        ...named("meter", t("fights.meter", { monster: GNOME.name })),
+      ),
     ).toHaveAttribute("value", String(GNOME.hitPoints));
     await expect(fightButtons(page)).toHaveCount(0);
-    await click(page.getByRole(...named("link", HOME_COPY.headerLink)));
+    await click(page.getByRole(...named("link", t("home.heading"))));
     await expect(
       page
         .getByRole(...named("region", GNOME.name))
-        .getByRole(...named("meter", FIGHTS_COPY.meter(GNOME))),
+        .getByRole(
+          ...named("meter", t("fights.meter", { monster: GNOME.name })),
+        ),
     ).toHaveAttribute("value", String(GNOME.hitPoints));
   });
 });

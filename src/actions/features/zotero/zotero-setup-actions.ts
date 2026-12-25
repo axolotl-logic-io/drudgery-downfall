@@ -1,13 +1,12 @@
 "use server";
 
 import { redirect } from "next/navigation";
+import { getTranslations } from "next-intl/server";
 import { z } from "zod";
 import { draftOf } from "@/actions/shared/form-draft.ts";
 import { refuseAppError } from "@/actions/shared/refuse-app-error.ts";
-import { GRIMOIRE_OVERVIEW_COPY } from "@/copy/features/grimoires/grimoire-overview.ts";
-import { GRIMOIRE_COPY } from "@/copy/features/grimoires/grimoires.ts";
-import { PASSAGES_COPY } from "@/copy/features/passages/passages.ts";
-import { ZOTERO_COPY } from "@/copy/features/zotero/zotero.ts";
+import { PASSAGE_WORD_MAX } from "@/constants/features/passages/passages.ts";
+import { MOST_ZOTERO_OBJECTS } from "@/constants/features/zotero/zotero.ts";
 import {
   PASSAGE_ID,
   PASSAGE_WORD,
@@ -24,6 +23,7 @@ import {
   type GrimoireId,
   type UserId,
 } from "@/domain/shared/ids.ts";
+import type { Translate } from "@/i18n/translate.ts";
 import { requireUser } from "@/server/features/accounts/current-user.ts";
 import { linkOrigin } from "@/server/features/accounts/emailed-link.ts";
 import { getGrimoire } from "@/server/features/grimoires/grimoire-reads.ts";
@@ -77,13 +77,17 @@ async function isGrimoireOwner(
 }
 
 function refusal(
+  t: Translate,
   outcome: { readonly error: string } | PassageNameConflict | "missing",
 ): string {
   if (outcome === "missing") {
-    return ZOTERO_COPY.settings.unavailable;
+    return t("zotero.settings.unavailable");
   }
   if ("kind" in outcome) {
-    return PASSAGES_COPY.nameTaken(outcome);
+    return t("passages.nameTaken", {
+      grimoire: outcome.grimoireName,
+      passage: outcome.passageName.trim(),
+    });
   }
   return outcome.error;
 }
@@ -92,25 +96,27 @@ async function connectZoteroAction(
   _previous: ZoteroFormState,
   form: FormData,
 ): Promise<ZoteroFormState> {
+  const t = await getTranslations();
   const input = CONNECT_FORM.safeParse(draftOf(form));
   if (!input.success) {
-    return { error: GRIMOIRE_COPY.unavailable };
+    return { error: t("grimoire.unavailable") };
   }
   const { grimoireId, section } = input.data;
   const started = await refuseAppError(
     async () => {
       const user = await requireUser();
       if (!(await isGrimoireOwner(user.id, grimoireId))) {
-        return { error: GRIMOIRE_COPY.unavailable };
+        return { error: t("grimoire.unavailable") };
       }
       return beginZoteroConnection(user.id, {
+        siteName: t("site.name"),
         origin: linkOrigin(),
         grimoireId,
         section,
       });
     },
     (error) => ({ error }),
-    ZOTERO_COPY.setup.connectUnsent,
+    t("zotero.setup.connectUnsent"),
   );
   if ("error" in started) {
     return started;
@@ -119,8 +125,8 @@ async function connectZoteroAction(
     return {
       error:
         started.kind === "not-configured"
-          ? ZOTERO_COPY.setup.notConfigured
-          : ZOTERO_COPY.setup.connectUnavailable,
+          ? t("zotero.setup.notConfigured")
+          : t("zotero.setup.connectUnavailable"),
     };
   }
   return redirect(started.url);
@@ -130,14 +136,15 @@ async function createZoteroPassageAction(
   _previous: ZoteroFormState,
   form: FormData,
 ): Promise<ZoteroFormState> {
+  const t = await getTranslations();
   const draft = draftOf(form);
   const input = CREATE_FORM.safeParse(draft);
   if (!input.success) {
-    return { draft, error: GRIMOIRE_COPY.unavailable };
+    return { draft, error: t("grimoire.unavailable") };
   }
   const { grimoireId, collectionKey, checkable } = input.data;
   if (collectionKey === undefined) {
-    return { draft, error: ZOTERO_COPY.setup.chooseCollection };
+    return { draft, error: t("zotero.setup.chooseCollection") };
   }
   const outcome = await refuseAppError(
     async () => {
@@ -148,13 +155,13 @@ async function createZoteroPassageAction(
       });
     },
     (error) => ({ error }),
-    GRIMOIRE_OVERVIEW_COPY.newPassage.failed,
+    t("grimoireOverview.newPassage.failed"),
   );
   if ("error" in outcome || outcome.kind === "name-taken") {
-    return { draft, error: refusal(outcome) };
+    return { draft, error: refusal(t, outcome) };
   }
   if (outcome.kind === "missing") {
-    return { draft, error: GRIMOIRE_COPY.unavailable };
+    return { draft, error: t("grimoire.unavailable") };
   }
   if (outcome.kind === "added") {
     return redirect(grimoirePath(grimoireId, outcome.id));
@@ -163,16 +170,22 @@ async function createZoteroPassageAction(
   if (problem === "access-ended") {
     return redirect(withOutcome(grimoirePath(grimoireId, "zotero"), problem));
   }
-  return { draft, error: ZOTERO_COPY.setup.importProblems[problem] };
+  return {
+    draft,
+    error: t(`zotero.setup.importProblems.${problem}`, {
+      max: MOST_ZOTERO_OBJECTS,
+    }),
+  };
 }
 
 async function saveZoteroPassageSettingsAction(
   form: FormData,
 ): Promise<PassageFormResult> {
+  const t = await getTranslations();
   const draft = draftOf(form);
   const input = SETTINGS_FORM.safeParse(draft);
   if (!input.success) {
-    return { kind: "problem", draft, error: refusal("missing") };
+    return { kind: "problem", draft, error: refusal(t, "missing") };
   }
   const { grimoireId, passageId, checkable, ...typed } = input.data;
   const name = PASSAGE_WORD.safeParse(typed.name);
@@ -181,7 +194,10 @@ async function saveZoteroPassageSettingsAction(
     return {
       kind: "name-problem",
       draft,
-      nameProblem: PASSAGES_COPY.nameProblem(issue?.message),
+      nameProblem: t("passages.nameProblem", {
+        problem: issue?.message ?? "missing",
+        max: PASSAGE_WORD_MAX,
+      }),
     };
   }
   const outcome = await refuseAppError(
@@ -194,10 +210,10 @@ async function saveZoteroPassageSettingsAction(
       );
     },
     (error) => ({ error }),
-    PASSAGES_COPY.saveFailed,
+    t("passages.saveFailed"),
   );
   if (outcome !== "saved") {
-    return { kind: "problem", draft, error: refusal(outcome) };
+    return { kind: "problem", draft, error: refusal(t, outcome) };
   }
   return { kind: "saved" };
 }
@@ -205,17 +221,18 @@ async function saveZoteroPassageSettingsAction(
 async function disconnectZoteroAction(): Promise<
   ActionResult<DisconnectedZotero>
 > {
+  const t = await getTranslations();
   return await refuseAppError(
     async (): Promise<ActionResult<DisconnectedZotero>> => {
       const user = await requireUser();
       const outcome = await disconnectZotero(user.id);
       if (outcome === "key-unreadable") {
-        return { kind: "problem", text: ZOTERO_COPY.setup.reconnectFirst };
+        return { kind: "problem", text: t("zotero.setup.reconnectFirst") };
       }
       return { kind: "saved", revoked: outcome === "disconnected" };
     },
     (text) => ({ kind: "problem", text }),
-    ZOTERO_COPY.setup.disconnectFailed,
+    t("zotero.setup.disconnectFailed"),
   );
 }
 

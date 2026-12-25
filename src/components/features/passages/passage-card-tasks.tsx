@@ -1,11 +1,11 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import type { ComponentProps, JSX, ReactNode, RefObject } from "react";
 import { Button } from "@/components/base/button.tsx";
 import { PinnedPassageCard } from "@/components/features/passages/pinned-passage-card.tsx";
-import { GRIMOIRE_OVERVIEW_COPY } from "@/copy/features/grimoires/grimoire-overview.ts";
-import { PASSAGES_COPY } from "@/copy/features/passages/passages.ts";
 import { useHasCrossingInto } from "@/hooks/shared/use-reorder-group.ts";
+import { itemWords } from "@/util/features/passages/item-words.ts";
 
 function PassageCardTasks({
   passage,
@@ -26,12 +26,14 @@ function PassageCardTasks({
   readonly onAdd: () => void;
   readonly children: ReactNode;
 }): JSX.Element {
+  const t = useTranslations();
+  const words = itemWords(passage.type);
   const crossing = useHasCrossingInto(passage.id);
   return (
     <PinnedPassageCard
       passage={passage}
       href={href}
-      size={GRIMOIRE_OVERVIEW_COPY.passageSize(passage.type, count)}
+      size={t(`${words}.passageSize`, { count })}
       onPin={onPin}
       dropTarget={crossing}
       ref={sectionRef}
@@ -43,11 +45,11 @@ function PassageCardTasks({
           variant="link"
           icon="plus"
           size="sm"
-          aria-label={GRIMOIRE_OVERVIEW_COPY.addTo(passage)}
+          aria-label={t(`${words}.addTo`, { passage: passage.name })}
           aria-haspopup="dialog"
           onClick={onAdd}
         >
-          {PASSAGES_COPY.wordsOf(passage.type).addTask}
+          {t(`${words}.addTask`)}
         </Button>
       </div>
     </PinnedPassageCard>

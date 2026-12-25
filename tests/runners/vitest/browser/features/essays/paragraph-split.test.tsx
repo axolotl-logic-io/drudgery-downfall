@@ -1,12 +1,12 @@
 import { describe, expect, test, vi } from "vitest";
 import { page, userEvent } from "vitest/browser";
-import { render } from "vitest-browser-react";
 import { holdAction } from "#tests/runners/vitest/browser/shared/hold-action-test-kit.ts";
+import { render } from "#tests/runners/vitest/browser/shared/render-with-text-test-kit.tsx";
 import { sampleNodeId } from "#tests/runners/vitest/shared/id-test-kit.ts";
 import { requireTestCondition } from "#tests/shared/condition-test-kit.ts";
+import { t } from "#tests/shared/site-text.ts";
 import { named } from "#tests/shared/stable/named.ts";
 import { saveParagraphAction } from "@/actions/features/essays/essay-actions.ts";
-import { ESSAY_COPY as COPY } from "@/copy/features/essays/essay.ts";
 import type { ParagraphView } from "@/domain/features/essays/paragraph.ts";
 import { citationMarker } from "@/util/features/essays/citation-marker.ts";
 import { paragraphEditor } from "./paragraph-editor-test-kit.tsx";
@@ -44,14 +44,14 @@ function caretBefore(field: Element, text: string): void {
 describe("paragraph split", () => {
   test("blank lines typed into a paragraph split it with its parts in order", async () => {
     await render(paragraphEditor(current));
-    const field = page.getByRole(...named("textbox", COPY.paragraphText));
+    const field = page.getByRole(...named("textbox", t("essay.paragraphText")));
     field.element().focus();
     caretBefore(field.element(), " Two");
     await userEvent.keyboard("{Enter}{Enter}");
     caretBefore(field.element(), " Four.");
     await userEvent.keyboard("{Enter}{Enter}");
     const save = holdAction(vi.mocked(saveParagraphAction));
-    await page.getByRole(...named("button", COPY.save)).click();
+    await page.getByRole(...named("button", t("essay.save"))).click();
 
     await expect(save.called).resolves.toMatchObject([
       {

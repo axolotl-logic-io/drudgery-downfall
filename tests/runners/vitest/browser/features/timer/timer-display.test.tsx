@@ -4,9 +4,9 @@ import {
   effects,
   listenForSounds,
 } from "#tests/runners/vitest/browser/shared/sound-test-kit.ts";
+import { t } from "#tests/shared/site-text.ts";
 import { named } from "#tests/shared/stable/named.ts";
 import { MS_PER_SECOND } from "@/constants/shared/time.ts";
-import { TIMER_COPY } from "@/copy/features/timer/timer.ts";
 import type { TimerSchedule } from "@/domain/features/timer/schedule.ts";
 import {
   countdown,
@@ -33,7 +33,7 @@ describe("the running timer", () => {
       const { returnToTabAt } = await renderTimer(FIFTY_TEN);
 
       const status = page
-        .getByRole(...named("region", TIMER_COPY.displayLabel))
+        .getByRole(...named("region", t("timer.displayLabel")))
         .getByRole("status");
 
       await expect.element(page.getByText("Next · Break 10 min")).toBeVisible();

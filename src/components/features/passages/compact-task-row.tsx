@@ -1,14 +1,12 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import type { JSX, MouseEvent } from "react";
 import { reportAsyncEventFailure } from "@/components/base/async-event.ts";
 import { Button } from "@/components/base/button.tsx";
 import { Icon } from "@/components/base/icon.tsx";
 import { TaskCheck } from "@/components/base/task-check.tsx";
 import { CompactTally } from "@/components/features/tallies/tally-card.tsx";
-import { GRIMOIRES_PAGE_COPY } from "@/copy/features/grimoires/grimoires-page.ts";
-import { PASSAGES_COPY } from "@/copy/features/passages/passages.ts";
-import { CADENCE_COPY } from "@/copy/features/streaks/cadence.ts";
 import type { Task } from "@/domain/features/passages/task.ts";
 import type { TaskRuns } from "@/hooks/features/passages/use-task-runs.ts";
 import type { TallyOf } from "@/hooks/features/tallies/use-tally-cards.ts";
@@ -18,11 +16,12 @@ function RepeatBadge({
 }: {
   readonly task: Task;
 }): JSX.Element | undefined {
+  const t = useTranslations();
   if (!task.recurring) {
     return undefined;
   }
   return (
-    <span role="img" aria-label={CADENCE_COPY.repeats(task.cadence)}>
+    <span role="img" aria-label={t(`cadence.${task.cadence}.repeats`)}>
       <Icon name="repeat" />
     </span>
   );
@@ -45,6 +44,7 @@ function CompactTaskRow({
   readonly onSave: TaskRuns["run"];
   readonly onEdit: (opener: HTMLElement) => void;
 }): JSX.Element {
+  const t = useTranslations();
   const { id, text, checkedOff, taskNumber } = task;
   function toggle(): void {
     reportAsyncEventFailure(
@@ -61,13 +61,13 @@ function CompactTaskRow({
           compact={true}
           checked={checkedOff}
           busy={busy}
-          label={PASSAGES_COPY.toggle(text, checkedOff)}
+          label={t("passages.toggle", { text, checkedOff: String(checkedOff) })}
           onChange={toggle}
         />
       )}
       {showNumber === true && taskNumber !== null && (
         <span className="text-xs text-muted">
-          {GRIMOIRES_PAGE_COPY.taskNumber(taskNumber)}
+          {t("grimoiresPage.taskNumber", { number: taskNumber })}
         </span>
       )}
       <Button

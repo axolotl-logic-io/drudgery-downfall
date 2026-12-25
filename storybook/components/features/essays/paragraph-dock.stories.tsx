@@ -6,8 +6,8 @@ import {
   NEXT_PARAGRAPH,
 } from "#storybook/shared/essays.ts";
 import { playOpen } from "#storybook/shared/play-open.ts";
+import { t } from "#tests/shared/site-text.ts";
 import { ParagraphDock } from "@/components/features/essays/paragraph-dock.tsx";
-import { ESSAY_COPY as COPY } from "@/copy/features/essays/essay.ts";
 
 const meta = preview.meta({
   component: ParagraphDock,
@@ -38,5 +38,5 @@ export const OnlyParagraph = meta.story({
 export const Busy = meta.story({ args: { busy: true } });
 
 export const ChoosingContext = meta.story({
-  play: playOpen("dialog", COPY.context),
+  play: playOpen("dialog", t("essay.context")),
 });

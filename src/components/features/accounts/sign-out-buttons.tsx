@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import { type JSX, useRef } from "react";
 import {
   signOutAction,
@@ -10,23 +11,22 @@ import { ConfirmDialog } from "@/components/base/confirm-dialog.tsx";
 import { FolioDivider } from "@/components/base/folio-divider.tsx";
 import { Alert } from "@/components/base/form-message.tsx";
 import { Stack } from "@/components/base/stack.tsx";
-import { ACCOUNT_COPY } from "@/copy/features/accounts/account.ts";
 import { useFormAction } from "@/hooks/shared/use-form-action.ts";
+import type { Translate } from "@/i18n/translate.ts";
 
-function signOutFailed(): string {
-  return ACCOUNT_COPY.signOutFailed;
+function signOutFailed(t: Translate): string {
+  return t("account.signOutFailed");
 }
 
 function SignOutButtons(): JSX.Element {
-  const here = useFormAction<string | undefined>(
-    signOutAction,
-    undefined,
-    signOutFailed,
+  const t = useTranslations();
+  const here = useFormAction<string | undefined>(signOutAction, undefined, () =>
+    signOutFailed(t),
   );
   const everywhere = useFormAction<string | undefined>(
     signOutEverywhereAction,
     undefined,
-    signOutFailed,
+    () => signOutFailed(t),
   );
   const everywhereFormRef = useRef<HTMLFormElement>(null);
   function signOutEverywhere(): void {
@@ -37,25 +37,25 @@ function SignOutButtons(): JSX.Element {
     <Stack gap={4}>
       <form {...here.form}>
         <Button busy={here.busy} type="submit" variant="secondary">
-          {ACCOUNT_COPY.signOut}
+          {t("account.signOut")}
         </Button>
       </form>
       {here.state !== undefined && <Alert>{here.state}</Alert>}
       <FolioDivider />
-      <p className="text-muted">{ACCOUNT_COPY.signOutEverywhereHint}</p>
+      <p className="text-muted">{t("account.signOutEverywhereHint")}</p>
       <form {...everywhere.form} ref={everywhereFormRef}>
         <noscript>
           <Button type="submit" tone="danger">
-            {ACCOUNT_COPY.signOutEverywhere}
+            {t("account.signOutEverywhere")}
           </Button>
         </noscript>
         <ConfirmDialog
-          cancelLabel={ACCOUNT_COPY.cancel}
-          confirmLabel={ACCOUNT_COPY.signOutEverywhere}
-          description={ACCOUNT_COPY.signOutEverywhereDescription}
+          cancelLabel={t("account.cancel")}
+          confirmLabel={t("account.signOutEverywhere")}
+          description={t("account.signOutEverywhereDescription")}
           hasBin={false}
           onConfirm={signOutEverywhere}
-          title={ACCOUNT_COPY.signOutEverywhereTitle}
+          title={t("account.signOutEverywhereTitle")}
           tone="danger"
           trigger={
             <Button
@@ -63,7 +63,7 @@ function SignOutButtons(): JSX.Element {
               className="in-[form:has(>noscript>button)]:hidden"
               tone="danger"
             >
-              {ACCOUNT_COPY.signOutEverywhere}
+              {t("account.signOutEverywhere")}
             </Button>
           }
         />

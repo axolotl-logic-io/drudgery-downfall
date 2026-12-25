@@ -1,9 +1,9 @@
 "use server";
 
+import { getTranslations } from "next-intl/server";
 import { z } from "zod";
 import { pinAction } from "@/actions/shared/pin-action.ts";
 import { PINNED_PASSAGES_MAX } from "@/constants/features/grimoires/grimoires.ts";
-import { GRIMOIRES_PAGE_COPY } from "@/copy/features/grimoires/grimoires-page.ts";
 import { PASSAGE_ID } from "@/domain/features/passages/passage.ts";
 import { pinChange } from "@/domain/features/passages/passage-pin-layout.ts";
 import type { ActionResult } from "@/domain/shared/action-result.ts";
@@ -22,9 +22,10 @@ const SHOW_ARGUMENTS = z.object({
 });
 
 async function changeGrimoirePinAction(change: unknown): Promise<ActionResult> {
+  const t = await getTranslations();
   const { data } = CHANGE.safeParse(change);
   if (data === undefined) {
-    return { kind: "problem", text: GRIMOIRES_PAGE_COPY.failed };
+    return { kind: "problem", text: t("grimoiresPage.failed") };
   }
   return await pinAction(async () => {
     const user = await requireUser();
@@ -33,16 +34,17 @@ async function changeGrimoirePinAction(change: unknown): Promise<ActionResult> {
     }
     const { id: grimoireId, target, edge } = data;
     return await placeGrimoirePin(user.id, { grimoireId, target, edge });
-  }, GRIMOIRES_PAGE_COPY.failed);
+  }, t("grimoiresPage.failed"));
 }
 
 async function setGrimoirePinPassagesAction(
   grimoireId: string,
   passageIds: readonly string[] | null,
 ): Promise<ActionResult> {
+  const t = await getTranslations();
   const input = SHOW_ARGUMENTS.safeParse({ grimoireId, passageIds }).data;
   if (input === undefined) {
-    return { kind: "problem", text: GRIMOIRES_PAGE_COPY.failed };
+    return { kind: "problem", text: t("grimoiresPage.failed") };
   }
   return await pinAction(async () => {
     const user = await requireUser();
@@ -51,7 +53,7 @@ async function setGrimoirePinPassagesAction(
       input.grimoireId,
       input.passageIds,
     );
-  }, GRIMOIRES_PAGE_COPY.failed);
+  }, t("grimoiresPage.failed"));
 }
 
 export { changeGrimoirePinAction, setGrimoirePinPassagesAction };

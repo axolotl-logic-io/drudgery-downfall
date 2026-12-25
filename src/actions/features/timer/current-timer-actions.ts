@@ -1,8 +1,8 @@
 "use server";
 
+import { getTranslations } from "next-intl/server";
 import { z } from "zod";
 import { refuseAppError } from "@/actions/shared/refuse-app-error.ts";
-import { TIMER_COPY } from "@/copy/features/timer/timer.ts";
 import type { CurrentTimer } from "@/domain/features/timer/current-timer.ts";
 import { DURATIONS } from "@/domain/features/timer/schedule.ts";
 import type {
@@ -26,42 +26,44 @@ interface SavedTimer extends SavedAction {
 async function startCurrentTimerAction(
   request: unknown,
 ): Promise<ActionResult<SavedTimer>> {
+  const t = await getTranslations();
   const input = START.safeParse(request).data;
   if (input === undefined) {
-    return { kind: "problem", text: TIMER_COPY.startFailed };
+    return { kind: "problem", text: t("timer.startFailed") };
   }
   return await refuseAppError(
     async (): Promise<ActionResult<SavedTimer>> => {
       const user = await currentUser();
       if (user?.id !== input.account) {
-        return { kind: "problem", text: TIMER_COPY.startFailed };
+        return { kind: "problem", text: t("timer.startFailed") };
       }
       const timer = await startCurrentTimer(user.id, input.durations);
       return { kind: "saved", timer };
     },
     (text) => ({ kind: "problem", text }),
-    TIMER_COPY.startFailed,
+    t("timer.startFailed"),
   );
 }
 
 async function stopCurrentTimerAction(
   request: unknown,
 ): Promise<ActionResult<SavedTimer>> {
+  const t = await getTranslations();
   const input = STOP.safeParse(request).data;
   if (input === undefined) {
-    return { kind: "problem", text: TIMER_COPY.stopFailed };
+    return { kind: "problem", text: t("timer.stopFailed") };
   }
   return await refuseAppError(
     async (): Promise<ActionResult<SavedTimer>> => {
       const user = await currentUser();
       if (user?.id !== input.account) {
-        return { kind: "problem", text: TIMER_COPY.stopFailed };
+        return { kind: "problem", text: t("timer.stopFailed") };
       }
       const timer = await stopCurrentTimer(user.id, input.revision);
       return { kind: "saved", timer };
     },
     (text) => ({ kind: "problem", text }),
-    TIMER_COPY.stopFailed,
+    t("timer.stopFailed"),
   );
 }
 

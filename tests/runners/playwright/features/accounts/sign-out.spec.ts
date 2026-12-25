@@ -9,8 +9,8 @@ import {
   open,
   revisit,
 } from "#tests/runners/playwright/shared/stable/playwright.ts";
+import { t } from "#tests/shared/site-text.ts";
 import { named } from "#tests/shared/stable/named.ts";
-import { ACCOUNT_COPY } from "@/copy/features/accounts/account.ts";
 import type { User } from "@/domain/features/accounts/user.ts";
 import { signInPath } from "@/server/features/accounts/local-path.ts";
 
@@ -36,7 +36,7 @@ test.describe("signing out", () => {
     const other = await anotherBrowser(newDevice, account, "/grimoires");
 
     await test.step("signing out shows the sign-in page", async () => {
-      await click(page.getByRole(...named("button", ACCOUNT_COPY.signOut)));
+      await click(page.getByRole(...named("button", t("account.signOut"))));
 
       const signInUrl = new URL("/login", page.url());
       await expect(page).toHaveURL(
@@ -64,14 +64,14 @@ test.describe("signing out", () => {
 
     await test.step("this browser shows the sign-in page", async () => {
       await click(
-        page.getByRole(...named("button", ACCOUNT_COPY.signOutEverywhere)),
+        page.getByRole(...named("button", t("account.signOutEverywhere"))),
       );
       await click(
         page
           .getByRole(
-            ...named("alertdialog", ACCOUNT_COPY.signOutEverywhereTitle),
+            ...named("alertdialog", t("account.signOutEverywhereTitle")),
           )
-          .getByRole(...named("button", ACCOUNT_COPY.signOutEverywhere)),
+          .getByRole(...named("button", t("account.signOutEverywhere"))),
       );
 
       await expect(page).toHaveURL("/login");
@@ -90,7 +90,7 @@ test.describe("signing out", () => {
       const device = await newDevice({ javaScriptEnabled: false });
       const page = await device.newPage();
       await logIn(page, account, "/settings", { state: "server" });
-      await click(page.getByRole(...named("button", ACCOUNT_COPY.signOut)));
+      await click(page.getByRole(...named("button", t("account.signOut"))));
       await expect(page).toHaveURL("/login");
       await open(page, "/settings", { state: "server" });
       await expect(page).toHaveURL(signInPath("/settings"));

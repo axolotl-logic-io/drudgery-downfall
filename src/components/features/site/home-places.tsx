@@ -1,33 +1,25 @@
-import type { Route } from "next";
 import Link from "next/link";
+import { useTranslations } from "next-intl";
 import type { JSX } from "react";
 import { Icon } from "@/components/base/icon.tsx";
 import { TIMER_PATH } from "@/constants/features/timer/timer.ts";
 import { BADLANDS_PATH, GRIMOIRES_PATH } from "@/constants/shared/routes.ts";
-import { FIGHTS_COPY } from "@/copy/features/fights/fights.ts";
-import { GRIMOIRES_PAGE_COPY } from "@/copy/features/grimoires/grimoires-page.ts";
-import { HOME_COPY } from "@/copy/features/home/home.ts";
-import { TIMER_COPY } from "@/copy/features/timer/timer.ts";
-import { SITE_PANEL_COPY } from "@/copy/shared/site.ts";
 
-const PLACES: readonly {
-  readonly href: Route;
-  readonly icon: "compass" | "hourglass" | "swords";
-  readonly label: string;
-}[] = [
-  { href: GRIMOIRES_PATH, icon: "compass", label: GRIMOIRES_PAGE_COPY.name },
-  { href: TIMER_PATH, icon: "hourglass", label: TIMER_COPY.heading },
-  { href: BADLANDS_PATH, icon: "swords", label: FIGHTS_COPY.badlands },
-];
+const PLACES = [
+  { href: GRIMOIRES_PATH, icon: "compass", label: "grimoiresPage.name" },
+  { href: TIMER_PATH, icon: "hourglass", label: "timer.heading" },
+  { href: BADLANDS_PATH, icon: "swords", label: "fights.badlands" },
+] as const;
 
 function HomePlaces(): JSX.Element {
+  const t = useTranslations();
   return (
     <div className="ms-trail-start me-(--trail-end) flex min-w-0 flex-1 items-center max-trail-compact:ms-trail-compact-inset motion-safe:trail-shell-slide:transition-trail-panels lg:trail-site-docked:ms-trail-docked-start">
       <h1 className="sr-only" data-trail-heading="">
-        {HOME_COPY.heading}
+        {t("home.heading")}
       </h1>
       <nav
-        aria-label={SITE_PANEL_COPY.placesLabel}
+        aria-label={t("sitePanel.placesLabel")}
         className="@container min-w-0 flex-1"
       >
         <ul className="flex flex-wrap items-center justify-center gap-x-1.5">
@@ -41,7 +33,7 @@ function HomePlaces(): JSX.Element {
                 href={href}
               >
                 <Icon className="@max-xs:hidden" name={icon} />
-                {label}
+                {t(label)}
               </Link>
             </li>
           ))}

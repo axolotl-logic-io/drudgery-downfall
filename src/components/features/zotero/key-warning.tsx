@@ -1,9 +1,10 @@
+import { useTranslations } from "next-intl";
 import type { JSX } from "react";
 import { TextLink } from "@/components/base/typography.tsx";
 import { ZOTERO_KEYS_URL } from "@/constants/features/zotero/zotero.ts";
-import { ZOTERO_COPY } from "@/copy/features/zotero/zotero.ts";
 
 function KeyWarning({ children }: { readonly children: string }): JSX.Element {
+  const t = useTranslations();
   return (
     <>
       {children}{" "}
@@ -13,7 +14,7 @@ function KeyWarning({ children }: { readonly children: string }): JSX.Element {
         target="_blank"
         rel="noopener noreferrer"
       >
-        {ZOTERO_COPY.setup.checkKeys}
+        {t("zotero.setup.checkKeys")}
       </TextLink>
     </>
   );

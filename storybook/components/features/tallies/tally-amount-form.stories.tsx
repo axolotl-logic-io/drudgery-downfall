@@ -2,16 +2,25 @@ import { fn } from "storybook/test";
 import preview from "#.storybook/preview.tsx";
 import type { PlayContext } from "#storybook/shared/play-open.ts";
 import { SEVEN_DAY_TALLY } from "#storybook/shared/tallies.ts";
+import { t } from "#tests/shared/site-text.ts";
 import { TallyAmountForm } from "@/components/features/tallies/tally-amount-form.tsx";
-import { TALLIES_COPY } from "@/copy/features/tallies/tallies.ts";
+import {
+  AMOUNT_DECIMAL_PLACES,
+  AMOUNT_WHOLE_DIGITS,
+} from "@/constants/features/tallies/tallies.ts";
 
 const TOO_MANY_DIGITS = 13;
 const TOO_LARGE_AMOUNT = "1".repeat(TOO_MANY_DIGITS);
-const INCREMENT_LABEL = TALLIES_COPY.incrementBy(SEVEN_DAY_TALLY.text);
-const EDIT_LABEL = TALLIES_COPY.todayTotal(SEVEN_DAY_TALLY.text);
-const ADD: string = TALLIES_COPY.add;
-const SAVE: string = TALLIES_COPY.save;
-const INVALID_AMOUNT_MESSAGE: string = TALLIES_COPY.problems["invalid-amount"];
+const INCREMENT_LABEL = t("tallies.incrementBy", {
+  tally: SEVEN_DAY_TALLY.text,
+});
+const EDIT_LABEL = t("tallies.todayTotal", { tally: SEVEN_DAY_TALLY.text });
+const ADD: string = t("tallies.add");
+const SAVE: string = t("tallies.save");
+const INVALID_AMOUNT_MESSAGE: string = t("tallies.problems.invalid-amount", {
+  whole: AMOUNT_WHOLE_DIGITS,
+  decimals: AMOUNT_DECIMAL_PLACES,
+});
 const SEVEN_DAY_INITIAL: string = "600";
 
 const meta = preview.meta({

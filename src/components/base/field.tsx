@@ -1,6 +1,7 @@
 "use client";
 
 import { Combobox } from "@base-ui/react/combobox";
+import { useTranslations } from "next-intl";
 import {
   type ChangeEvent,
   type ComponentProps,
@@ -24,7 +25,6 @@ import { Alert } from "@/components/base/form-message.tsx";
 import { mergeClasses } from "@/components/base/merge-classes.ts";
 import { POPUP_SURFACE } from "@/components/base/popup-classes.ts";
 import { Stack } from "@/components/base/stack.tsx";
-import { COMBOBOX_COPY } from "@/copy/shared/combobox.ts";
 import {
   type ControlWiring,
   type FieldWords,
@@ -151,6 +151,7 @@ function SelectControl({
   className = "",
   ...input
 }: SelectProps): JSX.Element {
+  const t = useTranslations();
   const [popupContainer, setPopupContainer] = useState<HTMLElement | null>(
     null,
   );
@@ -222,10 +223,10 @@ function SelectControl({
             data-combobox="popup"
           >
             <Combobox.Empty
-              aria-label={COMBOBOX_COPY.searchStatus}
+              aria-label={t("combobox.searchStatus")}
               className="text-muted not-empty:px-2 not-empty:py-1 not-empty:text-sm"
             >
-              {COMBOBOX_COPY.noMatches}
+              {t("combobox.noMatches")}
             </Combobox.Empty>
             <Combobox.List aria-label={label}>
               {(option: SelectOption): JSX.Element => (

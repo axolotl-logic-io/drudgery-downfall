@@ -1,9 +1,9 @@
 import type { ComponentType, JSX } from "react";
 import preview from "#.storybook/preview.tsx";
 import { GLUTTON } from "#tests/shared/fight-view-test-kit.ts";
+import { t } from "#tests/shared/site-text.ts";
 import { Button } from "@/components/base/button.tsx";
 import { FightPortrait } from "@/components/features/fights/fight-portrait.tsx";
-import { FIGHTS_COPY } from "@/copy/features/fights/fights.ts";
 
 function cardFrame(Story: ComponentType): JSX.Element {
   return (
@@ -16,7 +16,7 @@ function cardFrame(Story: ComponentType): JSX.Element {
 function fleeButton(isFleeing: boolean): JSX.Element {
   return (
     <Button attached={true} busy={isFleeing} variant="secondary">
-      {FIGHTS_COPY.flee}
+      {t("fights.flee")}
     </Button>
   );
 }
@@ -36,8 +36,7 @@ export const Fleeing = meta.story({
   decorators: [cardFrame],
 });
 
-export const Stretched = meta.story({
-  args: { variant: "badlands" },
+export const WithoutButton = meta.story({
   decorators: [cardFrame],
 });
 

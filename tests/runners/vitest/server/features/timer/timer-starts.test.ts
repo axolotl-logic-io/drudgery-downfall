@@ -3,13 +3,13 @@ import { describe, expect, test } from "vitest";
 import { spyOnErrorLog } from "#tests/runners/vitest/server/shared/error-log-test-kit.ts";
 import { writeWhileHeld } from "#tests/runners/vitest/server/shared/lock-test-kit.ts";
 import { signIn } from "#tests/runners/vitest/server/shared/session-test-kit.ts";
+import { t } from "#tests/shared/site-text.ts";
 import { testUser } from "#tests/shared/test-database/user-test-kit.ts";
 import {
   startCurrentTimerAction,
   stopCurrentTimerAction,
 } from "@/actions/features/timer/current-timer-actions.ts";
 import { EMPTY_TIMER } from "@/constants/features/timer/timer.ts";
-import { TIMER_COPY } from "@/copy/features/timer/timer.ts";
 import type { CurrentTimer } from "@/domain/features/timer/current-timer.ts";
 import {
   readCurrentTimer,
@@ -158,7 +158,7 @@ describe("starting a timer", () => {
       }),
     ).resolves.toStrictEqual({
       kind: "problem",
-      text: TIMER_COPY.startFailed,
+      text: t("timer.startFailed"),
     });
     await expect(readCurrentTimer(other.id)).resolves.toStrictEqual(
       EMPTY_TIMER,
@@ -175,13 +175,19 @@ describe("stopping a timer", () => {
       untilMs: NEXT_MS,
     };
     await startCurrentTimer(id, FIRST, () => START_MS);
-    await expect(readSharedTimer(id)).resolves.toStrictEqual(first.schedule);
+    await expect(readSharedTimer(id)).resolves.toStrictEqual({
+      revision: 1,
+      schedule: first.schedule,
+    });
 
     const stopped = await stopCurrentTimer(id, 1, () => NEXT_MS);
 
     expect(stopped).toStrictEqual({ revision: 2, history: [first] });
     await expect(readCurrentTimer(id)).resolves.toStrictEqual(stopped);
-    await expect(readSharedTimer(id)).resolves.toBeNull();
+    await expect(readSharedTimer(id)).resolves.toStrictEqual({
+      revision: 2,
+      schedule: null,
+    });
 
     await expect(
       startCurrentTimer(id, FIRST, () => LAST_MS),
@@ -264,10 +270,13 @@ describe("stopping a timer", () => {
       kind: "saved",
       timer: await readCurrentTimer(user.id),
     });
-    await expect(readSharedTimer(user.id)).resolves.toBeNull();
+    await expect(readSharedTimer(user.id)).resolves.toStrictEqual({
+      revision: 2,
+      schedule: null,
+    });
     await expect(
       stopCurrentTimerAction({ account: other.id, revision: 1 }),
-    ).resolves.toStrictEqual({ kind: "problem", text: TIMER_COPY.stopFailed });
+    ).resolves.toStrictEqual({ kind: "problem", text: t("timer.stopFailed") });
     await expect(readCurrentTimer(other.id)).resolves.toStrictEqual(running);
   });
 });

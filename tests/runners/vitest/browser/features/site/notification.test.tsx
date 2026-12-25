@@ -9,8 +9,8 @@ import {
 } from "#tests/runners/vitest/browser/shared/stable/browser.ts";
 import { usePathname } from "#tests/runners/vitest/shared/router-test-kit.ts";
 import { NARROWEST_VIEWPORT } from "#tests/shared/sideways-scroll-test-kit.ts";
+import { t } from "#tests/shared/site-text.ts";
 import { named } from "#tests/shared/stable/named.ts";
-import { SITE_COPY } from "@/copy/shared/site.ts";
 import type { useNotification } from "@/hooks/shared/use-notification.ts";
 import { NotificationExample, Requester } from "./notification-test-kit.tsx";
 
@@ -68,7 +68,7 @@ describe("bottom notification", () => {
     await userEvent.tab();
 
     await expect
-      .element(page.getByRole(...named("button", SITE_COPY.closeNotification)))
+      .element(page.getByRole(...named("button", t("site.closeNotification"))))
       .toHaveFocus();
 
     await userEvent.keyboard("{Enter}");

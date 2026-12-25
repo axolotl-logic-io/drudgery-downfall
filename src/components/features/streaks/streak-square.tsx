@@ -1,11 +1,11 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import type { ComponentProps, JSX } from "react";
 import { Button } from "@/components/base/button.tsx";
 import { CheckSquare } from "@/components/base/check-square.tsx";
 import { Icon } from "@/components/base/icon.tsx";
 import { periodName } from "@/components/features/streaks/period-name.ts";
-import { HOME_COPY } from "@/copy/features/home/home.ts";
 import type {
   Cadence,
   DayMark,
@@ -52,22 +52,22 @@ function StreakSquare({
     change: MarkChange & { readonly grimoireId: GrimoireId },
   ) => void;
 }): JSX.Element {
+  const t = useTranslations();
   const isDone = mark === "done";
   function toggle(): void {
     onMark({ grimoireId, number, date, done: !isDone });
   }
-  const period = periodName(cadence, date);
+  const period = periodName(t, cadence, date);
   let square = (
     <CheckSquare mark={STREAK_MARK_STYLE[mark]}>
-      <span className="sr-only">{HOME_COPY.period(period, mark)}</span>
+      <span className="sr-only">{t(`home.period.${mark}`, { period })}</span>
     </CheckSquare>
   );
   if (CHECKABLE.has(mark)) {
-    const name =
-      mark === "unadded" ? HOME_COPY.unaddedSquare : HOME_COPY.square;
+    const name = mark === "unadded" ? "home.unaddedSquare" : "home.square";
     square = (
       <Button
-        aria-label={name(text, period)}
+        aria-label={t(name, { task: text, period })}
         variant="cell"
         pressed={isDone}
         onClick={toggle}

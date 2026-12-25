@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import {
   type JSX,
   type ReactNode,
@@ -17,7 +18,6 @@ import {
   type Mount,
   MountContext,
 } from "@/components/base/notification-mount.ts";
-import { SITE_COPY } from "@/copy/shared/site.ts";
 import {
   NotificationContext,
   type NotificationOptions,
@@ -48,6 +48,7 @@ function NotificationProvider({
 }: {
   readonly children: ReactNode;
 }): JSX.Element {
+  const t = useTranslations();
   const location = usePanelLocation();
   const [visit, setVisit] = useState<Visit>(() => ({
     location,
@@ -177,7 +178,7 @@ function NotificationProvider({
               <Button
                 variant="icon"
                 icon="close"
-                label={SITE_COPY.closeNotification}
+                label={t("site.closeNotification")}
                 onClick={close}
               />
             </>

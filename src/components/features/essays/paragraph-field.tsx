@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import {
   type ClipboardEvent,
   type DragEvent,
@@ -23,8 +24,8 @@ import {
   selectedRange,
   setCaret,
 } from "@/components/features/essays/paragraph-dom.ts";
-import { ESSAY_COPY as COPY } from "@/copy/features/essays/essay.ts";
 import type { Citation } from "@/domain/features/essays/citation.ts";
+import type { Translate } from "@/i18n/translate.ts";
 import {
   CITATION_MARKER,
   citationMarker,
@@ -36,6 +37,7 @@ import {
 import { wordCount } from "@/util/features/essays/prose.ts";
 
 function paintChips(
+  t: Translate,
   field: HTMLElement,
   {
     busy,
@@ -50,11 +52,11 @@ function paintChips(
     const citation = citations.get(marker ?? "");
     const text = citation?.text ?? "…";
     const isMissing = citation === undefined || citation.referenceId === null;
-    let label = COPY.citationName(text);
+    let label = t("essay.citationName", { text });
     let shown = `[${text}]`;
     if (isMissing) {
-      label = COPY.missingCitationName(label);
-      shown = `${shown} · ${COPY.noLongerInZotero}`;
+      label = t("essay.missingCitationName", { name: label });
+      shown = `${shown} · ${t("essay.noLongerInZotero")}`;
     }
     chip.setAttribute("aria-label", label);
     chip.setAttribute("data-missing", String(isMissing));
@@ -110,6 +112,7 @@ function ParagraphField({
   readonly onText: (text: string) => void;
   readonly onCitation: (marker: string, chip: HTMLButtonElement) => void;
 }): JSX.Element {
+  const t = useTranslations();
   const countId = useId();
   const composingRef = useRef<boolean>(false);
   const caretRef = useRef<number | undefined>(undefined);
@@ -132,13 +135,14 @@ function ParagraphField({
       }
     }
     paintChips(
+      t,
       field,
       { busy, selectedMarker },
       new Map(
         citations.map((citation) => [citationMarker(citation.id), citation]),
       ),
     );
-  }, [busy, citations, draft, fieldRef, selectedMarker]);
+  }, [busy, citations, draft, fieldRef, selectedMarker, t]);
   const focusOpened = useEffectEvent((): void => {
     if (!busy && fieldRef.current !== null) {
       focusParagraph(fieldRef.current, caretRef.current ?? draft.length);
@@ -256,7 +260,7 @@ function ParagraphField({
       className="max-h-96 min-h-48 w-full min-w-0 resize-y overflow-y-auto rounded-control border border-primary bg-field p-3 font-heading text-base leading-relaxed wrap-anywhere whitespace-pre-wrap supports-[field-sizing:content]:field-sizing-content supports-[field-sizing:content]:min-h-40"
       tabIndex={0}
       role="textbox"
-      aria-label={COPY.paragraphText}
+      aria-label={t("essay.paragraphText")}
       aria-describedby={countId}
       aria-multiline="true"
       aria-readonly={busy}
@@ -276,7 +280,7 @@ function ParagraphField({
     <div className="grid min-w-0 content-start gap-1">
       {field}
       <p id={countId} className="text-end text-sm text-muted tabular-nums">
-        {COPY.words(wordCount(draft))}
+        {t("essay.words", { count: wordCount(draft) })}
       </p>
     </div>
   );

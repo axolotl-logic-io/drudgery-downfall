@@ -1,9 +1,9 @@
-@custom-variant site-timer-panel-open ([data-site-timer-open] &);
-@custom-variant site-timer-panel-slides ([data-site-timer-slides] &);
-@custom-variant grimoire-panel-open ([data-grimoire-open] &);
+@custom-variant timer-panel-open ([data-timer-open] &);
+@custom-variant timer-panel-slides ([data-timer-slides] &);
+@custom-variant essay-panel-open ([data-essay-open] &);
 @custom-variant trail-shell-slide (
   [data-trail-band]:has([data-side-panel][data-slides]) &,
-  [data-grimoire-slides] [data-trail-band] &
+  [data-essay-slides] [data-trail-band] &
 );
 @custom-variant trail-site-docked (
   [data-trail-band]:has(
@@ -45,10 +45,10 @@
     --trail-heading-leading: 1.15;
     --page-header-height: var(--trail-band-min-height);
     --site-panel-width: 18rem;
-    --grimoire-panel-width: 22rem;
-    --grimoire-dock-inset: max(
+    --essay-panel-width: 22rem;
+    --essay-dock-inset: max(
       0px,
-      var(--grimoire-panel-width) -
+      var(--essay-panel-width) -
       var(--page-column-margin)
     );
     --timer-dock-inset: max(
@@ -92,8 +92,12 @@
     var(--page-column-wide-gutter) +
     var(--timer-dock-inset)
   );
-  --spacing-grimoire-feedback: calc(
-    var(--grimoire-panel-width) +
+  --spacing-timer-feedback: calc(
+    var(--site-panel-width) +
+    var(--header-gutter)
+  );
+  --spacing-essay-feedback: calc(
+    var(--essay-panel-width) +
     var(--header-gutter)
   );
   --spacing-target-reach: calc((var(--target-size) - 1lh) / 2);
@@ -152,7 +156,7 @@
 
 @utility trail-end-dock {
   --trail-end: calc(
-    var(--grimoire-panel-width) +
+    var(--essay-panel-width) +
     var(--panel-tab-width) +
     var(--header-gutter)
   );
@@ -179,12 +183,12 @@
     var(--panel-slide-easing);
 }
 
-@utility side-panel-grimoire {
+@utility side-panel-essay {
   --field-control-border: color-mix(in oklab, var(--line) 40%, transparent);
   --field-control-surface: transparent;
   --field-control-size: 0.875rem;
   --field-control-shadow: 0 0 transparent;
-  --side-panel-width: var(--grimoire-panel-width);
+  --side-panel-width: var(--essay-panel-width);
 }
 
 @utility side-panel-sidebar {

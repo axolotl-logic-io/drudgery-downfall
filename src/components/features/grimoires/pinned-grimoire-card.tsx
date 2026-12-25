@@ -2,6 +2,7 @@
 
 import type { Route } from "next";
 import Link from "next/link";
+import { useTranslations } from "next-intl";
 import type { JSX } from "react";
 import {
   ActionsMenu,
@@ -20,7 +21,6 @@ import {
   passageSize,
 } from "@/components/features/passages/passage-summary.ts";
 import { PinnedCard } from "@/components/features/pins/pinned-card.tsx";
-import { GRIMOIRES_PAGE_COPY } from "@/copy/features/grimoires/grimoires-page.ts";
 import type { GrimoireListEntry } from "@/domain/features/grimoires/grimoire-list.ts";
 import type { PassageId } from "@/domain/features/passages/passage.ts";
 import type { GrimoireId } from "@/domain/shared/ids.ts";
@@ -62,6 +62,7 @@ function ShowsMenu({
   readonly shown: readonly PassageSummary[];
   readonly onSave: (ids: readonly PassageId[] | null) => void;
 }): JSX.Element {
+  const t = useTranslations();
   function follow(shouldFollowPins: boolean): void {
     if (shouldFollowPins) {
       onSave(null);
@@ -72,12 +73,13 @@ function ShowsMenu({
   const ids = shown.map(({ passage }) => passage.id);
   let text = shown.map(({ passage }) => passage.name).join(", ");
   if (text === "") {
-    text = GRIMOIRES_PAGE_COPY.noPassages;
+    text = t("grimoiresPage.noPassages");
   }
-  const trigger = shown.length === 1 ? text : GRIMOIRES_PAGE_COPY.showing(text);
+  const trigger =
+    shown.length === 1 ? text : t("grimoiresPage.showing", { names: text });
   return (
     <ActionsMenu
-      label={GRIMOIRES_PAGE_COPY.shows}
+      label={t("grimoiresPage.shows")}
       variant="picker"
       portal={true}
       trigger={
@@ -85,7 +87,7 @@ function ShowsMenu({
           variant="chip"
           size="sm"
           className="min-w-0"
-          aria-label={GRIMOIRES_PAGE_COPY.showing(text)}
+          aria-label={t("grimoiresPage.showing", { names: text })}
         >
           <span className="truncate">{trigger}</span>
           <Icon name="chevron-down" line="glyph" />
@@ -93,7 +95,7 @@ function ShowsMenu({
       }
     >
       <MenuCheck checked={selected === null} onCheckedChange={follow}>
-        {GRIMOIRES_PAGE_COPY.followsPins}
+        {t("grimoiresPage.followsPins")}
       </MenuCheck>
       <MenuSeparator />
       {folio.passages.map(({ passage }) => (
@@ -127,6 +129,7 @@ function PinnedGrimoireCard({
     passages: readonly PassageId[] | null,
   ) => void;
 }): JSX.Element {
+  const t = useTranslations();
   const { grimoire, openTasks, passageCount } = entry;
   const { id } = grimoire;
   function save(passages: readonly PassageId[] | null): void {
@@ -134,24 +137,29 @@ function PinnedGrimoireCard({
   }
   const [first] = shown;
   const isFirstEditable = first?.content.kind === "list";
-  let summary = GRIMOIRES_PAGE_COPY.passageCount(passageCount);
+  let summary = t("grimoiresPage.passageCount", { count: passageCount });
   if (first?.passage.type === "task") {
-    summary = GRIMOIRES_PAGE_COPY.taskCount(openTasks);
+    summary = t("grimoiresPage.taskCount", { count: openTasks });
   }
   let emptyText: string | undefined;
   if (passageCount === 0) {
-    emptyText = GRIMOIRES_PAGE_COPY.noPassagesHere;
+    emptyText = t("grimoiresPage.noPassagesHere", {
+      open: t("grimoiresPage.open"),
+      button: t("grimoireOverview.allPassages.newPassage"),
+    });
   } else if (folio !== undefined && shown.length === 0) {
-    emptyText = GRIMOIRES_PAGE_COPY.noneShown;
+    emptyText = t("grimoiresPage.noneShown", {
+      menu: t("grimoiresPage.shows"),
+    });
   }
   const overviewHref: Route = grimoirePath(id);
   const open = (
     <Link
       href={overviewHref}
-      aria-label={GRIMOIRES_PAGE_COPY.openNamed(grimoire.name)}
+      aria-label={t("grimoiresPage.openNamed", { name: grimoire.name })}
       className="ms-auto inline-flex min-h-target items-center gap-1 hover:underline"
     >
-      {GRIMOIRES_PAGE_COPY.open}
+      {t("grimoiresPage.open")}
       <Icon name="chevron-right" line="glyph" />
     </Link>
   );
@@ -196,18 +204,18 @@ function PinnedGrimoireCard({
                   >
                     {passage.name}
                   </Link>
-                  {GRIMOIRES_PAGE_COPY.separator}
-                  {passageSize(shownPassage)}
+                  {t("grimoiresPage.separator")}
+                  {passageSize(t, shownPassage)}
                 </div>
               );
             case "list":
               return (
                 <GrimoireCardTasks
                   key={passage.id}
-                  label={GRIMOIRES_PAGE_COPY.passageIn(
-                    passage.name,
-                    grimoire.name,
-                  )}
+                  label={t("grimoiresPage.passageIn", {
+                    passage: passage.name,
+                    grimoire: grimoire.name,
+                  })}
                   grimoireId={grimoire.id}
                   passage={passage}
                   contents={content.contents}

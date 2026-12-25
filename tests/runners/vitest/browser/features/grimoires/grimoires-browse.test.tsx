@@ -1,10 +1,10 @@
 import { expect, test } from "vitest";
 import { page } from "vitest/browser";
-import { render } from "vitest-browser-react";
+import { render } from "#tests/runners/vitest/browser/shared/render-with-text-test-kit.tsx";
 import { sampleGrimoireId } from "#tests/runners/vitest/shared/id-test-kit.ts";
+import { t } from "#tests/shared/site-text.ts";
 import { named } from "#tests/shared/stable/named.ts";
 import { GrimoiresBrowse } from "@/components/features/grimoires/grimoires-browse.tsx";
-import { GRIMOIRES_PAGE_COPY } from "@/copy/features/grimoires/grimoires-page.ts";
 import type { GrimoireListEntry } from "@/domain/features/grimoires/grimoire-list.ts";
 
 const CREATED_AT = new Date("2026-06-01T12:00:00Z");
@@ -30,12 +30,12 @@ test("a deleted grimoire is listed once the user asks for the deleted ones", asy
   const link = page.getByRole(...named("link", DELETED.grimoire.name));
 
   await expect
-    .element(page.getByRole(...named("heading", GRIMOIRES_PAGE_COPY.all)))
+    .element(page.getByRole(...named("heading", t("grimoiresPage.all"))))
     .toBeVisible();
   await expect.element(link).not.toBeInTheDocument();
 
   await page
-    .getByRole(...named("button", GRIMOIRES_PAGE_COPY.showDeleted))
+    .getByRole(...named("button", t("grimoiresPage.showDeleted")))
     .click();
 
   await expect.element(link).toBeVisible();
@@ -55,6 +55,10 @@ test("a grimoire just pinned doesn't say that it shows no passages before they l
     .element(page.getByRole(...named("heading", DELETED.grimoire.name)))
     .toBeVisible();
   await expect
-    .element(page.getByText(GRIMOIRES_PAGE_COPY.noneShown))
+    .element(
+      page.getByText(
+        t("grimoiresPage.noneShown", { menu: t("grimoiresPage.shows") }),
+      ),
+    )
     .not.toBeInTheDocument();
 });

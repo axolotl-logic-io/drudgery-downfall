@@ -1,6 +1,6 @@
 const LAYERS =
-  "^src/(actions|app|components|constants|copy|data|domain|hooks|rules|server|util)/";
-const SPLIT = "actions|constants|copy|data|domain|hooks|rules|server|util";
+  "^src/(actions|app|components|constants|data|domain|hooks|i18n|rules|server|util)/";
+const SPLIT = "actions|constants|data|domain|hooks|rules|server|util";
 const SPLIT_CATEGORY = `^src/(${SPLIT})/`;
 const SPLIT_FOLDER = `^src/(${SPLIT})/(features/[^/]+|shared)/`;
 const ROOT_ENTRY =
@@ -45,7 +45,7 @@ function misplaced(name, comment, paths) {
 }
 
 const LAYER_COMMENT =
-  "Move this module into app/, actions/, components/, constants/, copy/, data/, domain/, hooks/, rules/, server/, or util/.";
+  "Move this module into app/, actions/, components/, constants/, data/, domain/, hooks/, i18n/, rules/, server/, or util/.";
 const SPLIT_COMMENT =
   "Move this module into its category's features/<feature>/ folder, or into shared/ when no feature owns it.";
 const COMPONENT_COMMENT =
@@ -88,7 +88,7 @@ export default {
       to: { path: "^src/app/" },
     },
 
-    onlyFrom("copy", ["constants", "copy", "data", "domain", "rules"]),
+    onlyFrom("i18n", ["i18n"]),
     onlyFrom("data", ["constants", "data", "domain"]),
     onlyFrom("domain", ["constants", "domain", "server"]),
     {
@@ -124,14 +124,14 @@ export default {
       name: "lower-layers-without-server-packages",
       comment: "This module must be safe in the browser and on the server.",
       severity: "error",
-      from: { path: "^src/(constants|copy|data|domain|rules|util)/" },
+      from: { path: "^src/(constants|data|domain|i18n|rules|util)/" },
       to: { path: [STORAGE, SERVER_PACKAGE] },
     },
     {
       name: "lower-layers-without-node",
       comment: "This module must be safe in the browser and on the server.",
       severity: "error",
-      from: { path: "^src/(constants|copy|data|domain|rules|util)/" },
+      from: { path: "^src/(constants|data|domain|i18n|rules|util)/" },
       to: { dependencyTypes: ["core"] },
     },
 

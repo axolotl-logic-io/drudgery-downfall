@@ -4,6 +4,7 @@ import { type BetterAuthOptions, betterAuth } from "better-auth/minimal";
 import { magicLink } from "better-auth/plugins/magic-link";
 import { type SQL, sql } from "drizzle-orm";
 import { drizzle } from "drizzle-orm/node-postgres";
+import { getTranslations } from "next-intl/server";
 import { z } from "zod";
 import { SIGN_IN_LINK_MINUTES } from "@/constants/features/accounts/accounts.ts";
 import {
@@ -108,8 +109,9 @@ async function sendSignInLink({
   if (destination !== undefined) {
     url.searchParams.set(SIGN_IN_DESTINATION_PARAMETER, destination);
   }
+  const t = await getTranslations();
   await sendEmailWithRetries(
-    signInLinkEmail({
+    signInLinkEmail(t, {
       to: email,
       url: url.href,
       idempotencyKey: `login-link/${hexSha256(token)}`,

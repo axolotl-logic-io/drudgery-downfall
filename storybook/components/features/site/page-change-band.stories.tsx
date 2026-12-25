@@ -3,9 +3,9 @@ import preview from "#.storybook/preview.tsx";
 import { TASKS } from "#storybook/shared/passages.ts";
 import type { PlayContext } from "#storybook/shared/play-open.ts";
 import { THESIS_TRAIL } from "#storybook/shared/trails.ts";
+import { t } from "#tests/shared/site-text.ts";
 import { PageChangeBand } from "@/components/features/site/page-change-band.tsx";
 import { TrailBand } from "@/components/features/site/trail-band.tsx";
-import { SITE_COPY } from "@/copy/shared/site.ts";
 
 const TRAIL: JSX.Element = (
   <TrailBand items={[...THESIS_TRAIL, { label: TASKS.name }]} />
@@ -38,7 +38,7 @@ export const BusyElsewhere = meta.story({
   ),
   play: async ({ canvas }: PlayContext): Promise<void> => {
     await canvas.findByText(OTHER_BUSY_LABEL);
-    const band = canvas.getByRole("region", { name: SITE_COPY.breadcrumbs });
+    const band = canvas.getByRole("region", { name: t("site.breadcrumbs") });
     if (!band.hasAttribute("data-loading")) {
       throw new Error("The band should animate while another control is busy.");
     }

@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import {
   type JSX,
   type ReactNode,
@@ -33,9 +34,7 @@ import type {
 } from "@/components/features/passages/passage-settings-contract.ts";
 import { PassageSettingsRemove } from "@/components/features/passages/passage-settings-remove.tsx";
 import { CheckableFields } from "@/components/features/zotero/checkable-fields.tsx";
-import { ESSAY_COPY } from "@/copy/features/essays/essay.ts";
-import { PASSAGES_COPY } from "@/copy/features/passages/passages.ts";
-import { ZOTERO_COPY } from "@/copy/features/zotero/zotero.ts";
+import { PASSAGE_WORD_MAX } from "@/constants/features/passages/passages.ts";
 import {
   LIST_PASSAGE_KIND,
   type PassageFormResult,
@@ -47,16 +46,18 @@ import { useFormAction } from "@/hooks/shared/use-form-action.ts";
 import { useNextFocus } from "@/hooks/shared/use-next-focus.ts";
 import { useNotification } from "@/hooks/shared/use-notification.ts";
 import { useRequest } from "@/hooks/shared/use-request.ts";
+import type { Translate } from "@/i18n/translate.ts";
 import { grimoirePath } from "@/util/features/grimoires/grimoire-path.ts";
-
-const ZOTERO: typeof ZOTERO_COPY.settings = ZOTERO_COPY.settings;
 
 interface FormState {
   readonly error?: string;
   readonly nameProblem?: string;
 }
 
-function savePassageSettings(sent: FormData): Promise<PassageFormResult> {
+function savePassageSettings(
+  t: Translate,
+  sent: FormData,
+): Promise<PassageFormResult> {
   function send(): Promise<PassageFormResult> {
     return savePassageAction(sent);
   }
@@ -65,7 +66,7 @@ function savePassageSettings(sent: FormData): Promise<PassageFormResult> {
     return send();
   }
   const path = grimoirePath(destination, String(sent.get("passageId")));
-  return announceOn(path, PASSAGES_COPY.moved, send);
+  return announceOn(path, t("passages.moved"), send);
 }
 
 function SettingsDialog({
@@ -73,8 +74,8 @@ function SettingsDialog({
   passageId,
   name,
   nameLabel,
-  nameHint = PASSAGES_COPY.nameHint,
-  closeLabel = PASSAGES_COPY.closeSettings,
+  nameHint,
+  closeLabel,
   focusRef,
   action,
   removal,
@@ -96,19 +97,20 @@ function SettingsDialog({
   };
   readonly children: ReactNode;
 }): JSX.Element {
+  const t = useTranslations();
   const [open, setOpen] = useState(false);
   const [dismissed, setDismissed] = useState<FormState | undefined>();
   const nameRef = useRef<HTMLInputElement>(null);
   const focusNext = useNextFocus();
   const notify = useNotification();
-  const { busy: removing, request } = useRequest(PASSAGES_COPY.removeFailed);
+  const { busy: removing, request } = useRequest(t("passages.removeFailed"));
   async function save(
     _previous: FormState,
     sent: FormData,
   ): Promise<FormState> {
     const result = await action(sent);
     if (result.kind === "saved") {
-      notify(PASSAGES_COPY.saved);
+      notify(t("passages.saved"));
       setOpen(false);
       return {};
     }
@@ -122,7 +124,7 @@ function SettingsDialog({
   }
   const { state, form, busy } = useFormAction(save, {}, (previous) => ({
     ...current(previous),
-    error: PASSAGES_COPY.saveFailed,
+    error: t("passages.saveFailed"),
   }));
   const { error, nameProblem } = current(state);
   const isBusy = busy || removing;
@@ -134,8 +136,8 @@ function SettingsDialog({
   }
   return (
     <FormDialog
-      title={PASSAGES_COPY.settings}
-      closeLabel={closeLabel}
+      title={t("passages.settings")}
+      closeLabel={closeLabel ?? t("passages.closeSettings")}
       closeDisabled={isBusy}
       open={open}
       onOpenChange={changeOpen}
@@ -144,21 +146,23 @@ function SettingsDialog({
         return focusRef === undefined;
       }}
       trigger={
-        <Button variant="icon" icon="settings" label={PASSAGES_COPY.settings} />
+        <Button variant="icon" icon="settings" label={t("passages.settings")} />
       }
     >
       <Stack gap={3}>
         <form
           {...form}
           className="grid gap-3"
-          aria-label={PASSAGES_COPY.settings}
+          aria-label={t("passages.settings")}
         >
           <input name="grimoireId" type="hidden" value={grimoireId} />
           <input name="passageId" type="hidden" value={passageId} />
           <TextField
             ref={nameRef}
             label={nameLabel}
-            hint={nameHint}
+            hint={
+              nameHint ?? t("forms.characterLimit", { max: PASSAGE_WORD_MAX })
+            }
             name="name"
             defaultValue={name}
             required={true}
@@ -168,10 +172,10 @@ function SettingsDialog({
           {error !== undefined && <Alert>{error}</Alert>}
           <DialogActions>
             <DialogCancel disabled={isBusy}>
-              {PASSAGES_COPY.cancel}
+              {t("passages.cancel")}
             </DialogCancel>
             <Button type="submit" busy={busy}>
-              {PASSAGES_COPY.save}
+              {t("passages.save")}
             </Button>
           </DialogActions>
         </form>
@@ -195,27 +199,31 @@ function EssaySettingsDialog({
   title,
   wordGoal,
 }: EssaySettings): JSX.Element {
+  const t = useTranslations();
   const { grimoireId, essayId } = essay;
   const goalRef = useRef<HTMLInputElement>(null);
+  function save(sent: FormData): Promise<PassageFormResult> {
+    return savePassageSettings(t, sent);
+  }
   return (
     <SettingsDialog
       grimoireId={grimoireId}
       passageId={essayId}
       name={title}
-      nameLabel={ESSAY_COPY.title}
-      closeLabel={ESSAY_COPY.close}
+      nameLabel={t("essay.title")}
+      closeLabel={t("essay.close")}
       focusRef={goalRef}
-      action={savePassageSettings}
+      action={save}
       removal={{
-        label: ESSAY_COPY.removeEssay,
+        label: t("essay.removeEssay"),
         copy: {
-          title: ESSAY_COPY.removeTitle,
-          description: ESSAY_COPY.removeConfirm,
-          confirm: ESSAY_COPY.removeEssay,
-          cancel: ESSAY_COPY.cancel,
+          title: t("essay.removeTitle"),
+          description: t("essay.removeConfirm"),
+          confirm: t("essay.removeEssay"),
+          cancel: t("essay.cancel"),
         },
         remove: (): Promise<ActionResult> =>
-          announceOn(grimoirePath(grimoireId), PASSAGES_COPY.removed, () =>
+          announceOn(grimoirePath(grimoireId), t("passages.removed"), () =>
             removeEssayAction(essay),
           ),
       }}
@@ -233,46 +241,60 @@ function ZoteroSettingsDialog({
   grimoireId,
   zotero: { passage, collectionName, checkable },
 }: ZoteroSettings): JSX.Element {
+  const t = useTranslations();
   return (
     <SettingsDialog
       grimoireId={grimoireId}
       passageId={passage.id}
       name={passage.name}
-      nameLabel={ZOTERO.name}
-      nameHint={`${ZOTERO.nameHint} ${PASSAGES_COPY.nameHint}`}
+      nameLabel={t("zotero.settings.name")}
+      nameHint={`${t("zotero.settings.nameHint")} ${t("forms.characterLimit", { max: PASSAGE_WORD_MAX })}`}
       action={saveZoteroPassageSettingsAction}
       removal={{
-        label: ZOTERO.remove,
-        copy: ZOTERO.removeConfirm,
+        label: t("zotero.settings.remove"),
+        copy: {
+          title: t("zotero.settings.removeConfirm.title"),
+          description: t("zotero.settings.removeConfirm.description"),
+          confirm: t("zotero.settings.removeConfirm.confirm"),
+          cancel: t("zotero.settings.removeConfirm.cancel"),
+        },
         remove: (): Promise<ActionResult> =>
-          announceOn(grimoirePath(grimoireId), ZOTERO.removed, () =>
-            removeZoteroPassageAction(grimoireId, passage.id),
+          announceOn(
+            grimoirePath(grimoireId),
+            t("zotero.settings.removed"),
+            () => removeZoteroPassageAction(grimoireId, passage.id),
           ),
       }}
     >
-      <FieldHint>{ZOTERO.collection(collectionName)}</FieldHint>
+      <FieldHint>
+        {t("zotero.settings.collection", { name: collectionName })}
+      </FieldHint>
       <CheckableFields defaultChecked={checkable} />
     </SettingsDialog>
   );
 }
 
 function ListSettingsDialog(settings: ListPassageSettings): JSX.Element {
+  const t = useTranslations();
   const { grimoireId, passage } = settings;
+  function save(sent: FormData): Promise<PassageFormResult> {
+    return savePassageSettings(t, sent);
+  }
   return (
     <SettingsDialog
       grimoireId={grimoireId}
       passageId={passage.id}
       name={passage.name}
-      nameLabel={PASSAGES_COPY.fields.name}
-      action={savePassageSettings}
+      nameLabel={t("passages.fields.name")}
+      action={save}
     >
       <NativeSelectField
-        label={PASSAGES_COPY.fields.kind}
+        label={t("passages.fields.kind")}
         name="type"
         defaultValue={passage.type}
         options={LIST_PASSAGE_KIND.options.map((type) => ({
           value: type,
-          label: PASSAGES_COPY.kinds[type],
+          label: t(`passages.kinds.${type}`),
         }))}
       />
       <PassageMoveField {...settings} />

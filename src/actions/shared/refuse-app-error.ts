@@ -1,4 +1,5 @@
-import { namedAppErrorCase, userMessage } from "@/util/shared/app-error.ts";
+import { getTranslations } from "next-intl/server";
+import { namedAppErrorCase } from "@/util/shared/app-error.ts";
 
 // Next replaces an AppError thrown in a cached read with a plain Error that
 // keeps only its digest.
@@ -20,7 +21,8 @@ async function refuseAppError<Result, Refused>(
     if (errorCase === "database-query-failed") {
       return refused(queryFailed);
     }
-    return refused(userMessage(errorCase));
+    const t = await getTranslations();
+    return refused(t(`problems.cases.${errorCase}`));
   }
 }
 

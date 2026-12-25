@@ -14,9 +14,9 @@ import {
   writeWhileHeld,
 } from "#tests/runners/vitest/server/shared/lock-test-kit.ts";
 import { signIn } from "#tests/runners/vitest/server/shared/session-test-kit.ts";
+import { t } from "#tests/shared/site-text.ts";
 import { readEssayOutline } from "#tests/shared/test-database/page-reads-test-kit.ts";
 import { removeEssayAction } from "@/actions/features/essays/essay-actions.ts";
-import { PASSAGES_COPY } from "@/copy/features/passages/passages.ts";
 import type { User } from "@/domain/features/accounts/user.ts";
 import type { EssayAddress } from "@/domain/features/essays/essay-address.ts";
 import type { ParagraphResult } from "@/domain/features/essays/paragraph.ts";
@@ -242,7 +242,7 @@ describe("an essay's removal that fails", () => {
     ).resolves.toStrictEqual([
       {
         status: "fulfilled",
-        value: { kind: "problem", text: PASSAGES_COPY.removeFailed },
+        value: { kind: "problem", text: t("passages.removeFailed") },
       },
     ]);
     await expect(readEssayOutline(owner.id, address)).resolves.toMatchObject({

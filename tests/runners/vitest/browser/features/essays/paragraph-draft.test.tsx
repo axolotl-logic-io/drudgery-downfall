@@ -5,9 +5,10 @@ import { holdAction } from "#tests/runners/vitest/browser/shared/hold-action-tes
 import { renderInSite } from "#tests/runners/vitest/browser/shared/render-in-site-test-kit.tsx";
 import { sampleNodeId } from "#tests/runners/vitest/shared/id-test-kit.ts";
 import { push, replace } from "#tests/runners/vitest/shared/router-test-kit.ts";
+import { t } from "#tests/shared/site-text.ts";
 import { named } from "#tests/shared/stable/named.ts";
 import { saveParagraphAction } from "@/actions/features/essays/essay-actions.ts";
-import { ESSAY_COPY as COPY } from "@/copy/features/essays/essay.ts";
+import { TrailBand } from "@/components/features/site/trail-band.tsx";
 import type { ParagraphView } from "@/domain/features/essays/paragraph.ts";
 import { essayPath } from "@/util/features/essays/essay-path.ts";
 import {
@@ -44,13 +45,21 @@ const CONFLICT = {
 
 function keptEditor(mode: "visible" | "hidden"): JSX.Element {
   return (
-    <React.Activity mode={mode}>{paragraphEditor(PARAGRAPH)}</React.Activity>
+    <>
+      <TrailBand
+        items={[
+          { label: ESSAY_TITLE, href: essayPath(ESSAY_ADDRESS) },
+          { label: t("essay.paragraphHeading") },
+        ]}
+      />
+      <React.Activity mode={mode}>{paragraphEditor(PARAGRAPH)}</React.Activity>
+    </>
   );
 }
 
-const field = page.getByRole(...named("textbox", COPY.paragraphText));
-const save = page.getByRole(...named("button", COPY.save));
-const saveAnyway = page.getByRole(...named("button", COPY.saveAnyway));
+const field = page.getByRole(...named("textbox", t("essay.paragraphText")));
+const save = page.getByRole(...named("button", t("essay.save")));
+const saveAnyway = page.getByRole(...named("button", t("essay.saveAnyway")));
 
 describe("opening a paragraph", () => {
   test("focuses the text, with the caret at its end", async () => {
@@ -93,7 +102,9 @@ describe("paragraph draft", () => {
       savedBy: "Fern",
       savedAt: new Date("2026-08-01T12:00:00Z"),
     });
-    await page.getByRole(...named("button", COPY.acceptNewerText)).click();
+    await page
+      .getByRole(...named("button", t("essay.acceptNewerText")))
+      .click();
 
     await expect.element(field).toHaveTextContent("The roads reopened.");
     await expect.element(field).toHaveFocus();
@@ -123,7 +134,9 @@ describe("paragraph draft", () => {
       next: undefined,
     });
 
-    await expect.element(page.getByText(COPY.paragraphSaved)).toBeVisible();
+    await expect
+      .element(page.getByText(t("essay.paragraphSaved")))
+      .toBeVisible();
 
     const change = holdAction(vi.mocked(saveParagraphAction));
     await field.fill("The towns rebuilt slowly.");
@@ -148,10 +161,8 @@ describe("paragraph draft", () => {
   test("discarded changes stay discarded when the user returns", async () => {
     const { rerender } = await renderInSite(keptEditor("visible"));
     await field.fill("The roads flooded.");
-    await page
-      .getByRole(...named("link", COPY.backToEssay(ESSAY_TITLE)))
-      .click();
-    await page.getByRole(...named("button", COPY.discard)).click();
+    await page.getByRole(...named("link", ESSAY_TITLE)).click();
+    await page.getByRole(...named("button", t("essay.discard"))).click();
 
     expect(push).toHaveBeenCalledWith(essayPath(ESSAY_ADDRESS));
 
@@ -174,10 +185,8 @@ describe("paragraph draft", () => {
 
     await expect.element(saveAnyway).toBeVisible();
 
-    await page
-      .getByRole(...named("link", COPY.backToEssay(ESSAY_TITLE)))
-      .click();
-    await page.getByRole(...named("button", COPY.discard)).click();
+    await page.getByRole(...named("link", ESSAY_TITLE)).click();
+    await page.getByRole(...named("button", t("essay.discard"))).click();
     await rerender(keptEditor("hidden"));
     await rerender(keptEditor("visible"));
 
@@ -192,7 +201,9 @@ describe("paragraph draft", () => {
     await save.click();
     await refused.called;
     refused.answer({ ...CONFLICT, latest: undefined });
-    await page.getByRole(...named("button", COPY.acceptNewerText)).click();
+    await page
+      .getByRole(...named("button", t("essay.acceptNewerText")))
+      .click();
 
     expect(replace).toHaveBeenCalledWith(essayPath(ESSAY_ADDRESS));
     await expect.element(saveAnyway).not.toBeInTheDocument();
@@ -210,7 +221,7 @@ describe("paragraph draft", () => {
         rerender(<React.Fragment key="next">{next.promise}</React.Fragment>),
       );
     });
-    await page.getByRole(...named("button", COPY.next)).click();
+    await page.getByRole(...named("button", t("essay.next"))).click();
 
     await expect.element(field).toHaveAttribute("contenteditable", "false");
     await expect.element(field).toHaveTextContent(PARAGRAPH.text);

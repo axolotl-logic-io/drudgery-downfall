@@ -1,11 +1,12 @@
 import type { ComponentProps } from "react";
 import { describe, expect, test, vi } from "vitest";
 import { page, userEvent } from "vitest/browser";
-import { render } from "vitest-browser-react";
 import { holdAction } from "#tests/runners/vitest/browser/shared/hold-action-test-kit.ts";
+import { render } from "#tests/runners/vitest/browser/shared/render-with-text-test-kit.tsx";
+import { t } from "#tests/shared/site-text.ts";
 import { named } from "#tests/shared/stable/named.ts";
 import { LinkRequestForm } from "@/components/features/accounts/link-request-form.tsx";
-import { LOGIN_COPY } from "@/copy/features/accounts/login.ts";
+import { SIGN_IN_LINK_MINUTES } from "@/constants/features/accounts/accounts.ts";
 import type { LinkRequestState } from "@/domain/features/accounts/link-request-state.ts";
 
 const EMAIL = "mabel@example.com";
@@ -17,20 +18,24 @@ describe("the form that asks for a sign-in link", () => {
   }>([
     {
       outcome: "is sent",
-      answer: { kind: "sent", message: LOGIN_COPY.checkEmail, email: EMAIL },
+      answer: {
+        kind: "sent",
+        message: t("login.checkEmail", { minutes: SIGN_IN_LINK_MINUTES }),
+        email: EMAIL,
+      },
     },
     {
       outcome: "is refused",
       answer: {
         kind: "invalid",
         field: "email",
-        message: LOGIN_COPY.needsEmail,
+        message: t("login.needsEmail"),
         email: EMAIL,
       },
     },
     {
       outcome: "fails",
-      answer: { kind: "error", message: LOGIN_COPY.sendFailed, email: EMAIL },
+      answer: { kind: "error", message: t("login.sendFailed"), email: EMAIL },
     },
   ])(
     "its button keeps focus while the request runs and once it $outcome",
@@ -38,14 +43,14 @@ describe("the form that asks for a sign-in link", () => {
       const action = vi.fn<ComponentProps<typeof LinkRequestForm>["action"]>();
       const request = holdAction(action);
       await render(<LinkRequestForm action={action} />);
-      const send = page.getByRole(...named("button", LOGIN_COPY.send));
+      const send = page.getByRole(...named("button", t("login.send")));
       await page
-        .getByRole(...named("textbox", LOGIN_COPY.emailLabel))
+        .getByRole(...named("textbox", t("login.emailLabel")))
         .fill(EMAIL);
       await send.click();
       await request.called;
 
-      await expect.element(page.getByText(LOGIN_COPY.sending)).toBeVisible();
+      await expect.element(page.getByText(t("login.sending"))).toBeVisible();
       await expect.element(send).toHaveFocus();
 
       await userEvent.keyboard("{Enter}");

@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import {
   type JSX,
   type KeyboardEvent,
@@ -14,7 +15,6 @@ import {
   type Direction,
   ReorderContext,
 } from "@/components/base/reorder-context.ts";
-import { REORDER_COPY } from "@/copy/shared/reorder.ts";
 
 const DRAG_THRESHOLD = 4;
 
@@ -27,6 +27,7 @@ function ReorderHandle({
   readonly text: string;
   readonly disabled?: boolean;
 }): JSX.Element | null {
+  const t = useTranslations();
   const reorder = use(ReorderContext);
   const pointerOriginRef = useRef<Point | undefined>(undefined);
   const draggedRef = useRef(false);
@@ -87,10 +88,10 @@ function ReorderHandle({
   if (reorder === undefined) {
     return null;
   }
-  let hint: string = REORDER_COPY.dragHint;
+  let hint: string = t("reorder.dragHint");
   let isSelected: boolean | undefined;
   if (reorder.select !== undefined) {
-    hint = REORDER_COPY.tileHint;
+    hint = t("reorder.tileHint");
     isSelected = reorder.selected === id;
   }
   return (
@@ -99,7 +100,7 @@ function ReorderHandle({
       size="sm"
       className="cursor-grab touch-none active:cursor-grabbing"
       data-reorder-handle={true}
-      label={REORDER_COPY.reorder(text)}
+      label={t("reorder.reorder", { text })}
       title={hint}
       pressed={isSelected}
       onClick={select}

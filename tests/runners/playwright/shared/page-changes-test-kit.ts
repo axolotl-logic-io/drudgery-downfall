@@ -6,15 +6,11 @@ import {
   click,
   fill,
 } from "#tests/runners/playwright/shared/stable/playwright.ts";
+import { t } from "#tests/shared/site-text.ts";
 import { named } from "#tests/shared/stable/named.ts";
 import type { TestData } from "#tests/shared/test-database/data-test-kit.ts";
 import { daysFromNow } from "#tests/shared/test-database/days-from-now-test-kit.ts";
 import { periodName } from "@/components/features/streaks/period-name.ts";
-import { NEW_GRIMOIRE_COPY } from "@/copy/features/grimoires/grimoires.ts";
-import { HOME_COPY } from "@/copy/features/home/home.ts";
-import { QUICK_ADD_COPY } from "@/copy/features/quick-add/quick-add.ts";
-import { TALLIES_COPY } from "@/copy/features/tallies/tallies.ts";
-import { TIMER_COPY } from "@/copy/features/timer/timer.ts";
 import type { User } from "@/domain/features/accounts/user.ts";
 import { writePassageContents } from "@/server/features/passages/task-writes.ts";
 import { getDb } from "@/server/shared/db/client.ts";
@@ -57,7 +53,10 @@ function button(page: Page | Locator, name: string): Locator {
 
 function taskPeriodName(): string {
   const yesterday = localDate(daysFromNow(-1), noonZone());
-  return HOME_COPY.square(TASK, periodName("daily", yesterday));
+  return t("home.square", {
+    task: TASK,
+    period: periodName(t, "daily", yesterday),
+  });
 }
 
 function markTask(page: Page, name: string, isPressed: boolean): PageChange {
@@ -81,14 +80,16 @@ async function unmark(page: Page): Promise<PageChange> {
 
 async function incrementTally(page: Page): Promise<PageChange> {
   const list = page.getByRole(...named("list", TALLY_PASSAGE));
-  await click(button(list, TALLIES_COPY.incrementOne(TALLY)));
+  await click(button(list, t("tallies.incrementOne", { name: TALLY })));
   await fill(
-    list.getByRole(...named("spinbutton", TALLIES_COPY.incrementBy(TALLY))),
+    list.getByRole(
+      ...named("spinbutton", t("tallies.incrementBy", { tally: TALLY })),
+    ),
     "3",
   );
   return visible(
-    button(list, TALLIES_COPY.add),
-    page.getByText(TALLIES_COPY.saved, { exact: true }),
+    button(list, t("tallies.add")),
+    page.getByText(t("tallies.saved"), { exact: true }),
   );
 }
 
@@ -97,29 +98,32 @@ async function addTask(page: Page): Promise<PageChange> {
   await quickAdd.prepare(dialog, "Buy gloves", "Tasks");
   return visible(
     quickAdd.submitButton(dialog),
-    dialog.getByText(QUICK_ADD_COPY.savedToPassage(GRIMOIRE, "Tasks"), {
-      exact: true,
-    }),
+    dialog.getByText(
+      t("quickAdd.savedToPassage", { grimoire: GRIMOIRE, passage: "Tasks" }),
+      {
+        exact: true,
+      },
+    ),
   );
 }
 
 async function startTimer(page: Page): Promise<PageChange> {
   const panel = await timerPanel.open(page);
   return visible(
-    button(panel, TIMER_COPY.start),
-    button(panel, TIMER_COPY.startAgain),
+    button(panel, t("timer.start")),
+    button(panel, t("timer.startAgain")),
   );
 }
 
 async function startGrimoire(page: Page): Promise<PageChange> {
-  await click(button(page, NEW_GRIMOIRE_COPY.open));
-  const dialog = page.getByRole(...named("dialog", NEW_GRIMOIRE_COPY.title));
+  await click(button(page, t("newGrimoire.open")));
+  const dialog = page.getByRole(...named("dialog", t("newGrimoire.title")));
   await fill(
-    dialog.getByRole(...named("textbox", NEW_GRIMOIRE_COPY.nameLabel)),
+    dialog.getByRole(...named("textbox", t("newGrimoire.nameLabel"))),
     NEW_GRIMOIRE,
   );
   return {
-    target: button(dialog, NEW_GRIMOIRE_COPY.start),
+    target: button(dialog, t("newGrimoire.start")),
     outcome: async (): Promise<void> => {
       await expect(page).toHaveURL(GRIMOIRE_PATH);
       await expect(

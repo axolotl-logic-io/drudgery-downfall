@@ -2,18 +2,18 @@ import { redirect } from "next/navigation";
 import type { JSX } from "react";
 import { describe, expect, test, vi } from "vitest";
 import { page } from "vitest/browser";
-import { render } from "vitest-browser-react";
 import { holdAction } from "#tests/runners/vitest/browser/shared/hold-action-test-kit.ts";
 import { errorPassedOn } from "#tests/runners/vitest/browser/shared/render-in-site-test-kit.tsx";
+import { render } from "#tests/runners/vitest/browser/shared/render-with-text-test-kit.tsx";
 import { nextRenderingUpdate } from "#tests/runners/vitest/browser/shared/stable/browser.ts";
 import { chooseOption } from "#tests/runners/vitest/browser/shared/stable/combobox.browser.ts";
 import { sampleNodeId } from "#tests/runners/vitest/shared/id-test-kit.ts";
+import { t } from "#tests/shared/site-text.ts";
 import { named } from "#tests/shared/stable/named.ts";
 import {
   changeOutlineAction,
   saveParagraphAction,
 } from "@/actions/features/essays/essay-actions.ts";
-import { ESSAY_COPY as COPY } from "@/copy/features/essays/essay.ts";
 import type { OutlineNode } from "@/domain/features/essays/outline.ts";
 import type {
   ParagraphAnswer,
@@ -43,8 +43,8 @@ const NEXT_PARAGRAPH: ParagraphView = {
 const DRAFT = "The roads flooded.";
 const DROPPED = new TypeError("Failed to fetch");
 
-const field = page.getByRole(...named("textbox", COPY.paragraphText));
-const save = page.getByRole(...named("button", COPY.save));
+const field = page.getByRole(...named("textbox", t("essay.paragraphText")));
+const save = page.getByRole(...named("button", t("essay.save")));
 
 function editor(target: ParagraphTarget = { id: PARAGRAPH.id }): JSX.Element {
   return paragraphEditor(
@@ -59,14 +59,14 @@ function editor(target: ParagraphTarget = { id: PARAGRAPH.id }): JSX.Element {
 }
 
 async function moveToSection(): Promise<void> {
-  await page.getByRole(...named("button", COPY.moveTo)).click();
+  await page.getByRole(...named("button", t("essay.moveTo"))).click();
   await chooseOption(
-    page.getByRole(...named("combobox", COPY.destination)),
+    page.getByRole(...named("combobox", t("essay.destination"))),
     SECTION.name,
   );
   await page
-    .getByRole(...named("dialog", COPY.moveTo))
-    .getByRole(...named("button", COPY.save))
+    .getByRole(...named("dialog", t("essay.moveTo")))
+    .getByRole(...named("button", t("essay.save")))
     .click();
 }
 
@@ -80,23 +80,24 @@ describe("a refused paragraph save", () => {
     {
       why: "gets no answer",
       answer: () => Promise.reject(DROPPED),
-      problem: COPY.paragraphFailed,
+      problem: t("essay.paragraphFailed"),
     },
     {
       why: "finds the user signed out",
-      answer: () => Promise.resolve({ kind: "problem", text: COPY.signedOut }),
-      problem: COPY.signedOut,
+      answer: () =>
+        Promise.resolve({ kind: "problem", text: t("essay.signedOut") }),
+      problem: t("essay.signedOut"),
     },
     {
       why: "finds the paragraph gone",
       answer: () => Promise.resolve({ kind: "missing" }),
-      problem: COPY.paragraphUnavailable,
+      problem: t("essay.paragraphUnavailable"),
     },
     {
       why: "finds the place for a new paragraph gone",
       answer: () => Promise.resolve({ kind: "missing" }),
       target: { place: { kind: "after", id: PARAGRAPH.id } },
-      problem: COPY.paragraphPlaceUnavailable,
+      problem: t("essay.paragraphPlaceUnavailable"),
     },
   ])(
     "that $why says so and keeps the text",
@@ -120,10 +121,10 @@ describe("a refused paragraph save", () => {
     const saving = holdAction(vi.mocked(saveParagraphAction));
     await render(editor());
     await field.fill(DRAFT);
-    await page.getByRole(...named("button", COPY.next)).click();
+    await page.getByRole(...named("button", t("essay.next"))).click();
     await saving.called;
     await expect.element(field).not.toHaveFocus();
-    saving.answer({ kind: "problem", text: COPY.signedOut });
+    saving.answer({ kind: "problem", text: t("essay.signedOut") });
 
     await expect.element(field).toHaveFocus();
   });
@@ -141,7 +142,7 @@ describe("a refused paragraph save", () => {
     await save.click();
 
     await expect
-      .element(page.getByRole(...named("heading", COPY.savedText)))
+      .element(page.getByRole(...named("heading", t("essay.savedText"))))
       .toHaveFocus();
   });
 
@@ -165,13 +166,13 @@ describe("a refused paragraph move", () => {
     await render(editor());
     await field.fill(DRAFT);
     await moveToSection();
-    const dialog = page.getByRole(...named("dialog", COPY.moveTo));
+    const dialog = page.getByRole(...named("dialog", t("essay.moveTo")));
 
     await expect
       .element(dialog.getByRole("alert"))
-      .toHaveTextContent(COPY.failed);
+      .toHaveTextContent(t("essay.failed"));
 
-    await dialog.getByRole(...named("button", COPY.cancel)).click();
+    await dialog.getByRole(...named("button", t("essay.cancel"))).click();
 
     await expect.element(field).toHaveTextContent(DRAFT);
   });

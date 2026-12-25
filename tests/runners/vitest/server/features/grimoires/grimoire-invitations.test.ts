@@ -4,6 +4,7 @@ import { listPendingGrimoires } from "#tests/runners/vitest/server/shared/grimoi
 import { writeOnceRemoved } from "#tests/runners/vitest/server/shared/lock-test-kit.ts";
 import { emailSentTo } from "#tests/runners/vitest/server/shared/sign-in-link-test-kit.ts";
 import { emailsTo } from "#tests/shared/outbox-files-test-kit.ts";
+import { t } from "#tests/shared/site-text.ts";
 import {
   addInvitee,
   addMember,
@@ -18,7 +19,6 @@ import {
   testUser,
 } from "#tests/shared/test-database/user-test-kit.ts";
 import { INVITATIONS_PER_HOUR } from "@/constants/features/grimoires/grimoires.ts";
-import { GRIMOIRE_INVITATION_EMAIL_COPY } from "@/copy/features/grimoires/grimoire-members.ts";
 import { saveUserName } from "@/server/features/accounts/user-writes.ts";
 import { answerInvitation } from "@/server/features/grimoires/invitation-answer-writes.ts";
 import { readEmailOutboxDir } from "@/server/shared/env.ts";
@@ -211,9 +211,7 @@ describe("inviting someone to a grimoire", () => {
     expect(fromMember.text).toContain(
       `Mika Member invited you to join Rowan Owner’s grimoire “${grimoire.name}” on Drudgery's Downfall. Everyone in the grimoire shares its passages. Open the link to join:`,
     );
-    expect(fromMember.text).toContain(
-      GRIMOIRE_INVITATION_EMAIL_COPY.notExpected,
-    );
+    expect(fromMember.text).toContain(t("invitationEmail.notExpected"));
 
     const fromOwner = await emailSentTo(existing.email, () =>
       invite(owner, grimoire.id, existing.email),
@@ -222,11 +220,7 @@ describe("inviting someone to a grimoire", () => {
     expect(fromOwner.text).toContain(
       `Rowan Owner invited you to join the grimoire “${grimoire.name}” on Drudgery's Downfall. Everyone in the grimoire shares its passages. Open the link to join:`,
     );
-    expect(fromOwner.text).toContain(
-      GRIMOIRE_INVITATION_EMAIL_COPY.notExpectedMember,
-    );
-    expect(fromOwner.text).not.toContain(
-      GRIMOIRE_INVITATION_EMAIL_COPY.notExpected,
-    );
+    expect(fromOwner.text).toContain(t("invitationEmail.notExpectedMember"));
+    expect(fromOwner.text).not.toContain(t("invitationEmail.notExpected"));
   });
 });

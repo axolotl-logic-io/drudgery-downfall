@@ -1,6 +1,7 @@
 "use client";
 
 import { usePathname } from "next/navigation";
+import { useTranslations } from "next-intl";
 import { type JSX, useCallback, useTransition } from "react";
 import { Button } from "@/components/base/button.tsx";
 import { NativeSelectField } from "@/components/base/field.tsx";
@@ -10,7 +11,6 @@ import { CopyTimerUrl } from "@/components/features/timer/copy-timer-url.tsx";
 import { ObsUrlGenerator } from "@/components/features/timer/obs-url-generator.tsx";
 import { TimerDisplay } from "@/components/features/timer/timer-display.tsx";
 import { TIMER_PATH } from "@/constants/features/timer/timer.ts";
-import { TIMER_COPY } from "@/copy/features/timer/timer.ts";
 import type {
   TimerDurations,
   TimerSchedule,
@@ -35,6 +35,7 @@ function TimerSettings({
   readonly onStop: () => Promise<unknown>;
   readonly schedule?: TimerSchedule | undefined;
 }): JSX.Element {
+  const t = useTranslations();
   const { durations, work, rest } = useTimerDurationFields(schedule);
   const [isStarting, startSaving] = useTransition();
   const [isStopping, startStopping] = useTransition();
@@ -49,7 +50,7 @@ function TimerSettings({
     });
   }, [onStop]);
   const label: string =
-    schedule === undefined ? TIMER_COPY.start : TIMER_COPY.startAgain;
+    schedule === undefined ? t("timer.start") : t("timer.startAgain");
   return (
     <Stack gap={3}>
       <div className="grid gap-4">
@@ -66,7 +67,7 @@ function TimerSettings({
           disabled={isStarting}
           onClick={stop}
         >
-          {TIMER_COPY.stop}
+          {t("timer.stop")}
         </Button>
       )}
     </Stack>
@@ -76,8 +77,9 @@ function TimerSettings({
 function PanelTimer({
   grimoireId,
 }: {
-  readonly grimoireId?: GrimoireId;
+  readonly grimoireId?: GrimoireId | undefined;
 }): JSX.Element {
+  const t = useTranslations();
   const timer = useAccountTimer();
   const schedule = usePanelSchedule();
   const pathname = usePathname();
@@ -117,7 +119,7 @@ function PanelTimer({
       <TimerSettings onStart={start} onStop={stop} schedule={schedule} />
       {timer !== undefined && (
         <div className="flex min-w-0 flex-col">
-          <PanelLabel>{TIMER_COPY.share}</PanelLabel>
+          <PanelLabel>{t("timer.share")}</PanelLabel>
           <PanelRows>
             <ObsUrlGenerator account={timer.account} schedule={schedule} />
             <CopyTimerUrl account={timer.account} />

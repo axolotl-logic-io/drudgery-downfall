@@ -1,9 +1,9 @@
+import { useTranslations } from "next-intl";
 import { type JSX, useId } from "react";
 import { ChoiceInput } from "@/components/base/choice-input.tsx";
 import { mergeClasses } from "@/components/base/merge-classes.ts";
-import { ZOTERO_COPY } from "@/copy/features/zotero/zotero.ts";
-import { formatCount } from "@/copy/shared/count.ts";
 import type { CollectionNode } from "@/domain/features/zotero/zotero-setup.ts";
+import { formatCount } from "@/util/shared/count.ts";
 
 function CollectionTree({
   nodes,
@@ -14,6 +14,7 @@ function CollectionTree({
   readonly nodes: readonly CollectionNode[];
   readonly chosen: string | undefined;
 }): JSX.Element {
+  const t = useTranslations();
   const treeId = useId();
   return (
     <ul
@@ -42,7 +43,7 @@ function CollectionTree({
               <span className="ms-auto shrink-0 text-xs text-muted">
                 <span aria-hidden="true">{formatCount(node.count)}</span>
                 <span className="sr-only">
-                  {ZOTERO_COPY.setup.steps.count(node.count)}
+                  {t("zotero.setup.steps.count", { count: node.count })}
                 </span>
               </span>
             )}

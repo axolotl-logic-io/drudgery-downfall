@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import {
   type ChangeEvent,
   type JSX,
@@ -13,18 +14,19 @@ import { Button } from "@/components/base/button.tsx";
 import { TextField } from "@/components/base/field.tsx";
 import { Alert } from "@/components/base/form-message.tsx";
 import { Stack } from "@/components/base/stack.tsx";
-import { ACCOUNT_COPY } from "@/copy/features/accounts/account.ts";
+import { USER_NAME_MAX } from "@/constants/features/accounts/accounts.ts";
 import type { FormState } from "@/domain/shared/form-state.ts";
 import { useFormAction } from "@/hooks/shared/use-form-action.ts";
 import { useNextFocus } from "@/hooks/shared/use-next-focus.ts";
 import { useNotification } from "@/hooks/shared/use-notification.ts";
+import type { Translate } from "@/i18n/translate.ts";
 
 type NameState = FormState<unknown, "invalid" | "error">;
 
 const IDLE: NameState = { kind: "idle" };
 
-function saveFailed(): NameState {
-  return { kind: "error", message: ACCOUNT_COPY.nameFailed };
+function saveFailed(t: Translate): NameState {
+  return { kind: "error", message: t("account.nameFailed") };
 }
 
 function NameEditor({
@@ -38,6 +40,7 @@ function NameEditor({
   readonly onSaved: () => void;
   readonly onCancel: () => void;
 }): JSX.Element {
+  const t = useTranslations();
   const [draft, setDraft] = useState(name ?? "");
   const fieldRef = useRef<HTMLInputElement>(null);
   const focusNext = useNextFocus();
@@ -50,7 +53,7 @@ function NameEditor({
     }
     return result;
   }
-  const { state, form, busy } = useFormAction(save, IDLE, saveFailed);
+  const { state, form, busy } = useFormAction(save, IDLE, () => saveFailed(t));
   function updateDraft(event: ChangeEvent<HTMLInputElement>): void {
     setDraft(event.target.value);
   }
@@ -75,8 +78,8 @@ function NameEditor({
     <Stack as="form" {...form} gap={3}>
       <TextField
         error={error}
-        hint={ACCOUNT_COPY.nameHint}
-        label={ACCOUNT_COPY.nameLabel}
+        hint={t("account.nameHint", { max: USER_NAME_MAX })}
+        label={t("account.nameLabel")}
         name="name"
         onChange={updateDraft}
         onKeyDown={cancelOnEscape}
@@ -88,11 +91,11 @@ function NameEditor({
       {state.kind === "error" && <Alert>{state.message}</Alert>}
       <div className="flex flex-wrap gap-2">
         <Button busy={busy} type="submit">
-          {ACCOUNT_COPY.saveName}
+          {t("account.saveName")}
         </Button>
         {name !== undefined && (
           <Button disabled={busy} onClick={onCancel} variant="secondary">
-            {ACCOUNT_COPY.cancel}
+            {t("account.cancel")}
           </Button>
         )}
       </div>
@@ -105,6 +108,7 @@ function NameForm({
 }: {
   readonly name: string | undefined;
 }): JSX.Element {
+  const t = useTranslations();
   const [editing, setEditing] = useState<boolean>(false);
   const notify = useNotification();
   const renameRef = useRef<HTMLButtonElement>(null);
@@ -118,7 +122,7 @@ function NameForm({
     setEditing(false);
   }
   function closeSaved(): void {
-    notify(ACCOUNT_COPY.nameSaved);
+    notify(t("account.nameSaved"));
     close();
   }
   if (editing === true || name === undefined) {
@@ -135,7 +139,7 @@ function NameForm({
     <div className="flex flex-wrap items-center gap-x-3">
       <p className="min-w-0 font-semibold wrap-anywhere">{name}</p>
       <Button onClick={open} ref={renameRef} variant="link" icon="pencil">
-        {ACCOUNT_COPY.rename}
+        {t("account.rename")}
       </Button>
     </div>
   );

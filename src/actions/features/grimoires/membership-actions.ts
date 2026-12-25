@@ -1,14 +1,11 @@
 "use server";
 
 import { RedirectType, redirect } from "next/navigation";
+import { getTranslations } from "next-intl/server";
 import { z } from "zod";
 import { refuseAppError } from "@/actions/shared/refuse-app-error.ts";
+import { INVITATIONS_PER_HOUR } from "@/constants/features/grimoires/grimoires.ts";
 import { GRIMOIRES_PATH } from "@/constants/shared/routes.ts";
-import {
-  GRIMOIRE_MEMBERS_COPY,
-  PENDING_COPY,
-} from "@/copy/features/grimoires/grimoire-members.ts";
-import { GRIMOIRE_COPY } from "@/copy/features/grimoires/grimoires.ts";
 import { EMAIL_FIELD } from "@/domain/features/accounts/email.ts";
 import type { RemovedPerson } from "@/domain/features/grimoires/membership.ts";
 import type { ActionResult } from "@/domain/shared/action-result.ts";
@@ -31,6 +28,7 @@ const INVITE_REQUEST = z.object({
 const REMOVE_REQUEST = z.object({ grimoireId: GRIMOIRE_ID, person: USER_ID });
 
 async function answerInvitationAction(request: unknown): Promise<ActionResult> {
+  const t = await getTranslations();
   return await refuseAppError(
     async (): Promise<ActionResult> => {
       const user = await requireUser();
@@ -43,16 +41,17 @@ async function answerInvitationAction(request: unknown): Promise<ActionResult> {
           answer.accept ? "accept" : "decline",
         )) === "missing"
       ) {
-        return { kind: "problem", text: PENDING_COPY.failed };
+        return { kind: "problem", text: t("invitations.failed") };
       }
       return { kind: "saved" };
     },
     (text) => ({ kind: "problem", text }),
-    PENDING_COPY.unanswered,
+    t("invitations.unanswered"),
   );
 }
 
 async function inviteToGrimoireAction(request: unknown): Promise<ActionResult> {
+  const t = await getTranslations();
   return await refuseAppError(
     async (): Promise<ActionResult> => {
       const user = await requireUser();
@@ -62,12 +61,13 @@ async function inviteToGrimoireAction(request: unknown): Promise<ActionResult> {
         return {
           kind: "problem",
           text: isEmail
-            ? GRIMOIRE_MEMBERS_COPY.invalidEmail
-            : GRIMOIRE_COPY.unavailable,
+            ? t("grimoireMembers.invalidEmail")
+            : t("grimoire.unavailable"),
         };
       }
       const invite = input.data;
       const result = await inviteToGrimoire(
+        t,
         user.id,
         { ...invite, origin: linkOrigin() },
         systemNow(),
@@ -77,41 +77,45 @@ async function inviteToGrimoireAction(request: unknown): Promise<ActionResult> {
         case "unsent":
           return {
             kind: "saved",
-            message: GRIMOIRE_MEMBERS_COPY.invitationResult[result.kind](
-              invite.email,
-            ),
+            message: t(`grimoireMembers.invitationResult.${result.kind}`, {
+              email: invite.email,
+            }),
           };
         case "in-grimoire":
           return {
             kind: "problem",
-            text: GRIMOIRE_MEMBERS_COPY.inGrimoire(invite.email),
+            text: t("grimoireMembers.inGrimoire", { email: invite.email }),
           };
         case "limited":
-          return { kind: "problem", text: GRIMOIRE_MEMBERS_COPY.limited };
+          return {
+            kind: "problem",
+            text: t("grimoireMembers.limited", { max: INVITATIONS_PER_HOUR }),
+          };
         case "missing":
-          return { kind: "problem", text: GRIMOIRE_COPY.unavailable };
+          return { kind: "problem", text: t("grimoire.unavailable") };
         default:
           return result.kind satisfies never;
       }
     },
     (text) => ({ kind: "problem", text }),
-    GRIMOIRE_MEMBERS_COPY.inviteFailed,
+    t("grimoireMembers.inviteFailed"),
   );
 }
 
 async function removeFromGrimoireAction(
   request: unknown,
 ): Promise<ActionResult<RemovedPerson>> {
+  const t = await getTranslations();
   return await refuseAppError(
     async (): Promise<ActionResult<RemovedPerson>> => {
       const user = await requireUser();
       const removal = REMOVE_REQUEST.safeParse(request).data;
       if (removal === undefined) {
-        return { kind: "problem", text: GRIMOIRE_MEMBERS_COPY.failed };
+        return { kind: "problem", text: t("grimoireMembers.failed") };
       }
       const removed = await removeFromGrimoire(user.id, removal);
       if (removed === "missing") {
-        return { kind: "problem", text: GRIMOIRE_MEMBERS_COPY.failed };
+        return { kind: "problem", text: t("grimoireMembers.failed") };
       }
       if (removal.person === user.id) {
         return redirect(GRIMOIRES_PATH, RedirectType.replace);
@@ -119,7 +123,7 @@ async function removeFromGrimoireAction(
       return { kind: "saved", removed };
     },
     (text) => ({ kind: "problem", text }),
-    GRIMOIRE_MEMBERS_COPY.removeFailed,
+    t("grimoireMembers.removeFailed"),
   );
 }
 

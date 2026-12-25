@@ -1,10 +1,10 @@
 "use server";
 
 import { redirect } from "next/navigation";
+import { getTranslations } from "next-intl/server";
 import { z } from "zod";
 import { refuseAppError } from "@/actions/shared/refuse-app-error.ts";
-import { PASSAGES_COPY } from "@/copy/features/passages/passages.ts";
-import { ZOTERO_COPY } from "@/copy/features/zotero/zotero.ts";
+import { MOST_ZOTERO_OBJECTS } from "@/constants/features/zotero/zotero.ts";
 import { PASSAGE_ID } from "@/domain/features/passages/passage.ts";
 import {
   REFERENCE_CHANGE,
@@ -38,9 +38,10 @@ async function zoteroResult<Input, Outcome extends string>(
     readonly failed: string;
   },
 ): Promise<ActionResult> {
+  const t = await getTranslations();
   const input = schema.safeParse(raw);
   if (!input.success) {
-    return { kind: "problem", text: ZOTERO_COPY.settings.unavailable };
+    return { kind: "problem", text: t("zotero.settings.unavailable") };
   }
   return await refuseAppError(
     async (): Promise<ActionResult> => {
@@ -60,16 +61,25 @@ async function syncZoteroPassageAction(
   grimoireId: string,
   passageId: string,
 ): Promise<ActionResult> {
+  const t = await getTranslations();
   return await zoteroResult(
     PASSAGE_ARGUMENTS,
     { grimoireId, passageId },
     (user, where) => syncZoteroPassage(user, where.grimoireId, where.passageId),
     {
-      ...ZOTERO_COPY.problems,
-      failed: ZOTERO_COPY.problems["site-fault"],
+      "access-ended": t("zotero.problems.access-ended"),
+      "collection-missing": t("zotero.problems.collection-missing"),
+      "other-account": t("zotero.problems.other-account"),
+      "zotero-unavailable": t("zotero.problems.zotero-unavailable"),
+      "zotero-busy": t("zotero.problems.zotero-busy"),
+      "collection-too-large": t("zotero.problems.collection-too-large", {
+        max: MOST_ZOTERO_OBJECTS,
+      }),
+      "site-fault": t("zotero.problems.site-fault"),
+      failed: t("zotero.problems.site-fault"),
       synced: undefined,
-      "already-syncing": ZOTERO_COPY.list.alreadySyncing,
-      missing: ZOTERO_COPY.settings.unavailable,
+      "already-syncing": t("zotero.list.alreadySyncing"),
+      missing: t("zotero.settings.unavailable"),
     },
   );
 }
@@ -79,6 +89,7 @@ async function changeZoteroReferenceAction(
   passageId: string,
   change: ReferenceChange,
 ): Promise<ActionResult> {
+  const t = await getTranslations();
   return await zoteroResult(
     REFERENCE_CHANGE_ARGUMENTS,
     { grimoireId, passageId, change },
@@ -95,9 +106,9 @@ async function changeZoteroReferenceAction(
     {
       saved: undefined,
       unchanged: undefined,
-      missing: ZOTERO_COPY.list.referenceGone,
-      closed: ZOTERO_COPY.list.marksClosed,
-      failed: ZOTERO_COPY.list.changeFailed,
+      missing: t("zotero.list.referenceGone"),
+      closed: t("zotero.list.marksClosed"),
+      failed: t("zotero.list.changeFailed"),
     },
   );
 }
@@ -106,6 +117,7 @@ async function removeZoteroPassageAction(
   grimoireId: string,
   passageId: string,
 ): Promise<ActionResult> {
+  const t = await getTranslations();
   const result = await zoteroResult(
     PASSAGE_ARGUMENTS,
     { grimoireId, passageId },
@@ -113,8 +125,8 @@ async function removeZoteroPassageAction(
       removeZoteroPassage(user, where.grimoireId, where.passageId),
     {
       removed: undefined,
-      missing: ZOTERO_COPY.settings.unavailable,
-      failed: PASSAGES_COPY.removeFailed,
+      missing: t("zotero.settings.unavailable"),
+      failed: t("passages.removeFailed"),
     },
   );
   if (result.kind === "problem") {

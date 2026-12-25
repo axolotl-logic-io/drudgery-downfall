@@ -1,15 +1,14 @@
 import { describe, expect, test } from "vitest";
 import { page, userEvent } from "vitest/browser";
-import { render } from "vitest-browser-react";
+import { render } from "#tests/runners/vitest/browser/shared/render-with-text-test-kit.tsx";
 import {
   sampleGrimoireId,
   samplePassageId,
 } from "#tests/runners/vitest/shared/id-test-kit.ts";
 import { samplePassage } from "#tests/shared/passage-test-kit.ts";
+import { t } from "#tests/shared/site-text.ts";
 import { named } from "#tests/shared/stable/named.ts";
 import { EditablePassage } from "@/components/features/passages/editable-passage.tsx";
-import { PASSAGES_COPY } from "@/copy/features/passages/passages.ts";
-import { CADENCE_COPY } from "@/copy/features/streaks/cadence.ts";
 import type { Task } from "@/domain/features/passages/task.ts";
 
 const GRIMOIRE_ID = sampleGrimoireId();
@@ -34,27 +33,19 @@ function passage(contents: readonly Task[]): React.JSX.Element {
 describe("the add box's cadence menu", () => {
   test("works with the keyboard", async () => {
     await render(passage([]));
-    const field = page.getByRole(...named("textbox", PASSAGES_COPY.addTask));
+    const field = page.getByRole(...named("textbox", t("taskWords.addTask")));
     const oneOff = page.getByRole(
-      ...named("button", CADENCE_COPY.menu(CADENCE_COPY.choice(undefined))),
+      ...named("button", t("cadence.menu", { choice: t("cadence.oneOff") })),
     );
     await field.fill(STRETCH);
     await userEvent.keyboard("{Tab}");
     await userEvent.keyboard("{ArrowDown}");
 
     await expect
-      .element(
-        page.getByRole(
-          ...named("menuitemradio", CADENCE_COPY.choice(undefined)),
-        ),
-      )
+      .element(page.getByRole(...named("menuitemradio", t("cadence.oneOff"))))
       .toHaveFocus();
     await expect
-      .element(
-        page.getByRole(
-          ...named("menuitemradio", CADENCE_COPY.choice(undefined)),
-        ),
-      )
+      .element(page.getByRole(...named("menuitemradio", t("cadence.oneOff"))))
       .toBeChecked();
 
     await userEvent.keyboard("{Escape}");
@@ -64,25 +55,24 @@ describe("the add box's cadence menu", () => {
     await userEvent.keyboard("{ArrowDown}");
 
     await expect
-      .element(
-        page.getByRole(
-          ...named("menuitemradio", CADENCE_COPY.choice(undefined)),
-        ),
-      )
+      .element(page.getByRole(...named("menuitemradio", t("cadence.oneOff"))))
       .toHaveFocus();
 
     await userEvent.keyboard("{ArrowDown}");
 
     await expect
       .element(
-        page.getByRole(...named("menuitemradio", CADENCE_COPY.repeat("daily"))),
+        page.getByRole(...named("menuitemradio", t("cadence.daily.repeat"))),
       )
       .toHaveFocus();
 
     await userEvent.keyboard("{Enter}");
 
     const daily = page.getByRole(
-      ...named("button", CADENCE_COPY.menu(CADENCE_COPY.choice("daily"))),
+      ...named(
+        "button",
+        t("cadence.menu", { choice: t("cadence.daily.label") }),
+      ),
     );
 
     await expect.element(daily).toHaveTextContent("Daily");
@@ -93,7 +83,7 @@ describe("the add box's cadence menu", () => {
 
     await expect
       .element(
-        page.getByRole(...named("menuitemradio", CADENCE_COPY.repeat("daily"))),
+        page.getByRole(...named("menuitemradio", t("cadence.daily.repeat"))),
       )
       .toBeChecked();
   });

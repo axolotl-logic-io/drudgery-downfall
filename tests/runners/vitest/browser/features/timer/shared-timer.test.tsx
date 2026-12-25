@@ -1,5 +1,5 @@
 import { expect, test, vi } from "vitest";
-import { render } from "vitest-browser-react";
+import { render } from "#tests/runners/vitest/browser/shared/render-with-text-test-kit.tsx";
 import {
   effects,
   listenForSounds,
@@ -32,7 +32,10 @@ test("plays the shared timer's sounds and not the reader's own", async () => {
       account={PANEL_ACCOUNT}
       initial={{ revision: 1, history: [{ schedule: OWN, fromMs: T }] }}
     >
-      <SharedTimer account={OTHER_ACCOUNT} initial={SHARED} />
+      <SharedTimer
+        account={OTHER_ACCOUNT}
+        initial={{ revision: 1, schedule: SHARED }}
+      />
     </CurrentTimerProvider>,
   );
   await expect.element(phaseHeading("Work")).toBeVisible();

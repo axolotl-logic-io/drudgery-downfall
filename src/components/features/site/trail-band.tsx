@@ -1,10 +1,10 @@
 import type { Route } from "next";
 import Link from "next/link";
+import { useTranslations } from "next-intl";
 import type { JSX } from "react";
 import { mergeClasses } from "@/components/base/merge-classes.ts";
 import type { Breadcrumb } from "@/components/features/site/breadcrumb.ts";
 import { INITIAL_LETTER_STYLE } from "@/components/features/site/initial-letter-classes.ts";
-import { SITE_COPY } from "@/copy/shared/site.ts";
 
 function isLink(item: Breadcrumb): item is Breadcrumb & { href: Route } {
   return item.href !== undefined;
@@ -15,6 +15,7 @@ function TrailBand({
 }: {
   readonly items: readonly Breadcrumb[];
 }): JSX.Element | null {
+  const t = useTranslations();
   const current = items.at(-1);
   if (current === undefined) {
     return null;
@@ -37,13 +38,13 @@ function TrailBand({
     >
       {parents.length > 0 && (
         <nav
-          aria-label={SITE_COPY.breadcrumbs}
-          className="shrink-1000 text-sm text-muted"
+          aria-label={t("site.breadcrumbs")}
+          className="shrink-1000000 text-sm text-muted"
         >
           <ol className="grid auto-cols-breadcrumbs grid-flow-col items-baseline gap-1.5">
             {parents.map((parent) => (
               <li
-                className="flex min-w-0 items-baseline gap-1.5 max-trail-compact:first:not-last:hidden"
+                className="flex min-w-0 items-baseline gap-1.5 max-trail-compact:first:not-last:hidden max-trail-compact:nth-last-[n+3]:hidden"
                 key={`${parent.href}/${parent.label}`}
               >
                 <Link
@@ -54,7 +55,7 @@ function TrailBand({
                   {parent.label}
                 </Link>
                 <span aria-hidden="true" className="shrink-0">
-                  {SITE_COPY.breadcrumbSeparator}
+                  {t("site.breadcrumbSeparator")}
                 </span>
               </li>
             ))}

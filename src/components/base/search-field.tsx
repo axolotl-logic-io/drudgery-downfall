@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import {
   type ChangeEvent,
   type JSX,
@@ -10,7 +11,6 @@ import {
 import { Button } from "@/components/base/button.tsx";
 import { Icon } from "@/components/base/icon.tsx";
 import { mergeClasses } from "@/components/base/merge-classes.ts";
-import { SEARCH_COPY } from "@/copy/shared/search.ts";
 
 function SearchField({
   label,
@@ -25,6 +25,7 @@ function SearchField({
   readonly value: string;
   readonly onValueChange: (value: string) => void;
 }): JSX.Element {
+  const t = useTranslations();
   const ownRef = useRef<HTMLInputElement>(null);
   function type(event: ChangeEvent<HTMLInputElement>): void {
     onValueChange(event.currentTarget.value);
@@ -63,7 +64,7 @@ function SearchField({
           variant="icon"
           icon="close"
           size="sm"
-          label={SEARCH_COPY.clear}
+          label={t("search.clear")}
           onClick={clear}
         />
       )}

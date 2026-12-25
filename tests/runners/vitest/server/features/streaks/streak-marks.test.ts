@@ -20,13 +20,13 @@ import {
   TOKYO_MIDNIGHT,
 } from "#tests/runners/vitest/server/shared/streak-test-kit.ts";
 import { requireTestCondition } from "#tests/shared/condition-test-kit.ts";
+import { t } from "#tests/shared/site-text.ts";
 import { readTasksNow } from "#tests/shared/test-database/page-reads-test-kit.ts";
 import { testUser } from "#tests/shared/test-database/user-test-kit.ts";
 import { changeTaskAction } from "@/actions/features/passages/task-actions.ts";
 import { markTaskPeriodAction } from "@/actions/features/streaks/streak-actions.ts";
 import { STREAK_TABLE_PERIODS } from "@/constants/features/streaks/streaks.ts";
 import { MS_PER_DAY } from "@/constants/shared/time.ts";
-import { PASSAGES_COPY } from "@/copy/features/passages/passages.ts";
 import type { MarkChange } from "@/domain/features/streaks/streaks.ts";
 import { addPeriods } from "@/rules/features/streaks/streaks.ts";
 import { saveTimeZone } from "@/server/features/accounts/user-writes.ts";
@@ -156,7 +156,7 @@ describe("marking days in Home's streaks", () => {
       markTaskPeriodAction({ ...square, number: HUGE_NUMBER }),
     ).resolves.toStrictEqual({
       kind: "problem",
-      text: PASSAGES_COPY.invalidChange,
+      text: t("passages.changeProblems.invalid"),
     });
   });
 

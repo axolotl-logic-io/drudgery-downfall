@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import {
   type JSX,
   type RefObject,
@@ -20,8 +21,6 @@ import {
   type ValidateText,
   validateNewText,
 } from "@/components/features/passages/task-editor.ts";
-import { PASSAGE_PAGE_COPY } from "@/copy/features/passages/passage-page.ts";
-import { PASSAGES_COPY } from "@/copy/features/passages/passages.ts";
 import type { Passage } from "@/domain/features/passages/passage.ts";
 import type { Task } from "@/domain/features/passages/task.ts";
 import type { Cadence } from "@/domain/features/streaks/streaks.ts";
@@ -29,6 +28,7 @@ import type { PassageChanges } from "@/hooks/features/passages/use-passage-chang
 import { useTaskText } from "@/hooks/features/passages/use-task-text.ts";
 import { useFieldIds } from "@/hooks/shared/use-field-ids.ts";
 import { useIsWideScreen } from "@/hooks/shared/use-wide-screen.ts";
+import { itemWords } from "@/util/features/passages/item-words.ts";
 
 function PassageAdd({
   passage,
@@ -43,11 +43,12 @@ function PassageAdd({
   readonly onSave: PassageChanges["runOn"];
   readonly busy: boolean;
 }): JSX.Element {
+  const t = useTranslations();
   const isTask = passage.type === "task";
   const [cadence, setCadence] = useState<Cadence | undefined>();
   const wide = useIsWideScreen();
   function validate(value: string): ReturnType<ValidateText> {
-    return validateNewText(contents, value);
+    return validateNewText(t, contents, value);
   }
   const {
     text,
@@ -79,7 +80,10 @@ function PassageAdd({
         ...(isTask && cadence !== undefined && { cadence }),
       },
       {
-        status: PASSAGE_PAGE_COPY.added(checked, passage.name),
+        status: t("passagePage.added", {
+          text: checked,
+          passage: passage.name,
+        }),
         formProblem: setProblem,
       },
     );
@@ -95,7 +99,7 @@ function PassageAdd({
   }
   const error = invalid ?? problem;
   const { errorId, wiring } = useFieldIds({ error });
-  const field = PASSAGES_COPY.wordsOf(passage.type).addTask;
+  const field = t(`${itemWords(passage.type)}.addTask`);
   return (
     <AddBox aria-label={field} onSubmit={submitEntry}>
       <AddBoxRow icon="plus" cadence={isTask}>
@@ -118,7 +122,7 @@ function PassageAdd({
           />
         )}
         <Button type="submit" busy={busy}>
-          {PASSAGE_PAGE_COPY.add}
+          {t("passagePage.add")}
         </Button>
       </AddBoxRow>
       {error !== undefined && <AddBoxError id={errorId}>{error}</AddBoxError>}

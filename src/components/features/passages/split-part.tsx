@@ -1,21 +1,22 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import type { ChangeEvent, ClipboardEvent, JSX } from "react";
 import { Button } from "@/components/base/button.tsx";
 import { FIELD_CONTROL } from "@/components/base/field-control-classes.ts";
 import { Alert } from "@/components/base/form-message.tsx";
 import { mergeClasses } from "@/components/base/merge-classes.ts";
-import type { PASSAGES_COPY } from "@/copy/features/passages/passages.ts";
-import { formatCount } from "@/copy/shared/count.ts";
 import { LINE_BREAK } from "@/domain/shared/one-line-text.ts";
 import type {
   Part,
   SplitParts,
 } from "@/hooks/features/passages/use-split-parts.ts";
 import { useFieldIds } from "@/hooks/shared/use-field-ids.ts";
+import type { itemWords } from "@/util/features/passages/item-words.ts";
+import { formatCount } from "@/util/shared/count.ts";
 
 function SplitPart({
-  copy,
+  words,
   part,
   number,
   removable,
@@ -24,7 +25,7 @@ function SplitPart({
   onPaste,
   onRemove,
 }: {
-  readonly copy: typeof PASSAGES_COPY.split;
+  readonly words: ReturnType<typeof itemWords>;
   readonly part: Part;
   readonly number: number;
   readonly removable: boolean;
@@ -33,6 +34,7 @@ function SplitPart({
   readonly onPaste: SplitParts["paste"];
   readonly onRemove: (key: number) => void;
 }): JSX.Element {
+  const t = useTranslations();
   const { errorId, wiring } = useFieldIds({ error: part.problem });
   const { key } = part;
   function change(event: ChangeEvent<HTMLInputElement>): void {
@@ -70,7 +72,7 @@ function SplitPart({
         </span>
       </span>
       <label className="sr-only" htmlFor={wiring.id}>
-        {copy.part(number)}
+        {t(`${words}.split.part`, { number })}
       </label>
       <input
         {...wiring}
@@ -87,7 +89,7 @@ function SplitPart({
           variant="icon"
           tone="danger"
           className="col-start-3"
-          label={copy.removePart(number)}
+          label={t(`${words}.split.removePart`, { number })}
           icon="close"
           onClick={remove}
           disabled={disabled}

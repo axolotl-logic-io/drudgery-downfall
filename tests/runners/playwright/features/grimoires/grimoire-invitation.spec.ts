@@ -11,9 +11,8 @@ import {
   open,
   revisit,
 } from "#tests/runners/playwright/shared/stable/playwright.ts";
+import { t } from "#tests/shared/site-text.ts";
 import { named } from "#tests/shared/stable/named.ts";
-import { LINK_PAGE_COPY } from "@/copy/features/accounts/login.ts";
-import { GRIMOIRE_MEMBERS_COPY } from "@/copy/features/grimoires/grimoire-members.ts";
 
 test.describe("a grimoire invitation", () => {
   test("a person invited by email opens the grimoire from the link, and still sees it after a reload", async ({
@@ -27,23 +26,23 @@ test.describe("a grimoire invitation", () => {
     await logIn(page, account, `/grimoires/${grimoire.id}`);
     const header = page.getByRole("banner");
     const members = header.getByRole(
-      ...named("link", GRIMOIRE_MEMBERS_COPY.heading),
+      ...named("link", t("grimoireMembers.heading")),
     );
     await click(members);
     await fill(
-      page.getByRole(...named("textbox", GRIMOIRE_MEMBERS_COPY.emailLabel)),
+      page.getByRole(...named("textbox", t("grimoireMembers.emailLabel"))),
       otherAccount.email,
     );
     await expect(members).toHaveCount(0);
     await click(
-      page.getByRole(...named("button", GRIMOIRE_MEMBERS_COPY.invite)),
+      page.getByRole(...named("button", t("grimoireMembers.invite"))),
     );
     const [email] = await waitForEmailsTo(otherAccount.email, 1);
     const invitee = await newDevice();
     const joinedPage = await invitee.newPage();
     await open(joinedPage, signInLinkIn(email));
     const accept = joinedPage.getByRole(
-      ...named("button", LINK_PAGE_COPY.continue),
+      ...named("button", t("linkPage.continue")),
     );
     await click(accept);
     await expect(joinedPage).toHaveURL(`/grimoires/${grimoire.id}`);

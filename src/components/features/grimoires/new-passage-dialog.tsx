@@ -1,6 +1,7 @@
 "use client";
 
 import { useRouter } from "next/navigation";
+import { useTranslations } from "next-intl";
 import {
   type JSX,
   type ReactNode,
@@ -24,18 +25,13 @@ import { Alert, FormStatus } from "@/components/base/form-message.tsx";
 import { Icon } from "@/components/base/icon.tsx";
 import type { NewPassageZotero } from "@/components/features/grimoires/new-passage-zotero.ts";
 import { ZoteroSetupBusy } from "@/components/features/zotero/zotero-setup-busy.ts";
-import { ESSAY_COPY } from "@/copy/features/essays/essay.ts";
-import { GRIMOIRE_OVERVIEW_COPY } from "@/copy/features/grimoires/grimoire-overview.ts";
-import { PASSAGES_COPY } from "@/copy/features/passages/passages.ts";
+import { PASSAGE_WORD_MAX } from "@/constants/features/passages/passages.ts";
 import type { PassageKind } from "@/domain/features/passages/passage.ts";
 import type { ActionResult } from "@/domain/shared/action-result.ts";
 import type { GrimoireId } from "@/domain/shared/ids.ts";
 import { useNotification } from "@/hooks/shared/use-notification.ts";
 import { useRequest } from "@/hooks/shared/use-request.ts";
 import { grimoirePath } from "@/util/features/grimoires/grimoire-path.ts";
-
-const COPY: typeof GRIMOIRE_OVERVIEW_COPY.newPassage =
-  GRIMOIRE_OVERVIEW_COPY.newPassage;
 
 const KINDS: readonly PassageKind[] = [
   "task",
@@ -57,11 +53,15 @@ function NamedPassageForm({
   readonly onSaved: () => void;
   readonly onBusy: (busy: boolean) => void;
 }): JSX.Element {
+  const t = useTranslations();
   const router = useRouter();
   const notify = useNotification();
   const [refused, setRefused] = useState<string | undefined>();
   const [nameProblem, setNameProblem] = useState<string | undefined>();
-  const { busy: making, request } = useRequest(COPY.failed, setRefused);
+  const { busy: making, request } = useRequest(
+    t("grimoireOverview.newPassage.failed"),
+    setRefused,
+  );
   async function save(form: FormData, field: Element | null): Promise<void> {
     form.set("grimoireId", grimoireId);
     form.set("type", kind);
@@ -81,7 +81,7 @@ function NamedPassageForm({
       }
       onSaved();
       if (answer.passageId === undefined) {
-        notify(GRIMOIRE_OVERVIEW_COPY.allPassages.made(name));
+        notify(t("grimoireOverview.allPassages.made", { passage: name }));
       } else {
         router.push(grimoirePath(grimoireId, answer.passageId));
       }
@@ -100,15 +100,16 @@ function NamedPassageForm({
       save(new FormData(currentTarget), currentTarget.querySelector("input")),
     );
   }
+  const kindHint = t(`grimoireOverview.newPassage.hints.${kind}`);
   const label: string =
-    kind === "essay" ? ESSAY_COPY.title : PASSAGES_COPY.fields.name;
+    kind === "essay" ? t("essay.title") : t("passages.fields.name");
   return (
     <DialogStepForm onSubmit={make}>
       <TextField
         autoComplete="off"
         data-step-start={true}
         label={label}
-        hint={`${COPY.hints(kind)} ${PASSAGES_COPY.nameHint}`}
+        hint={`${kindHint} ${t("forms.characterLimit", { max: PASSAGE_WORD_MAX })}`}
         name="name"
         error={nameProblem}
         required={true}
@@ -118,11 +119,15 @@ function NamedPassageForm({
           <span>{refused}</span>
         </Alert>
       )}
-      <FormStatus>{making === true && COPY.creating}</FormStatus>
+      <FormStatus>
+        {making === true && t("grimoireOverview.newPassage.creating")}
+      </FormStatus>
       <DialogStepFoot>
-        <DialogCancel disabled={making}>{COPY.cancel}</DialogCancel>
+        <DialogCancel disabled={making}>
+          {t("grimoireOverview.newPassage.cancel")}
+        </DialogCancel>
         <Button busy={making} type="submit">
-          {COPY.create}
+          {t("grimoireOverview.newPassage.create")}
         </Button>
       </DialogStepFoot>
     </DialogStepForm>
@@ -136,6 +141,7 @@ function NewPassageDialog({
   readonly grimoireId: GrimoireId;
   readonly zotero: NewPassageZotero | undefined;
 }): JSX.Element {
+  const t = useTranslations();
   const router = useRouter();
   const groupId = useId();
   const hasZoteroSetup = zotero?.setup !== undefined;
@@ -198,7 +204,9 @@ function NewPassageDialog({
     body = (
       <DialogStepForm onSubmit={toDetails}>
         <fieldset className="m-0 grid grid-cols-2 gap-2 border-0 p-0">
-          <legend className="sr-only">{COPY.kindLegend}</legend>
+          <legend className="sr-only">
+            {t("grimoireOverview.newPassage.kindLegend")}
+          </legend>
           {kinds.map((option) => (
             <DialogChoice
               key={option}
@@ -206,16 +214,16 @@ function NewPassageDialog({
               value={option}
               checked={option === kind}
               icon={`list-${option}`}
-              name={PASSAGES_COPY.kinds[option]}
-              hint={COPY.tiles(option)}
+              name={t(`passages.kinds.${option}`)}
+              hint={t(`grimoireOverview.newPassage.tiles.${option}`)}
               onChoose={setKind}
             />
           ))}
         </fieldset>
         <DialogStepFoot>
-          <DialogCancel>{COPY.cancel}</DialogCancel>
+          <DialogCancel>{t("grimoireOverview.newPassage.cancel")}</DialogCancel>
           <Button type="submit">
-            {COPY.next}
+            {t("grimoireOverview.newPassage.next")}
             <Icon name="chevron-right" />
           </Button>
         </DialogStepFoot>
@@ -237,26 +245,31 @@ function NewPassageDialog({
     isWaiting = true;
     body = (
       <DialogStepFoot>
-        <DialogCancel>{COPY.cancel}</DialogCancel>
+        <DialogCancel>{t("grimoireOverview.newPassage.cancel")}</DialogCancel>
       </DialogStepFoot>
     );
   }
-  let title: string = COPY.title;
+  let title: string = t("grimoireOverview.newPassage.title");
   let current = 0;
   let back: { label: string; run: () => void } | undefined;
   if (step === "details") {
-    title = COPY.titleOf(kind);
+    title = t("grimoireOverview.newPassage.titleOf", {
+      kind: t(`passages.kinds.${kind}`),
+    });
     current = 1;
-    back = { label: COPY.back, run: toKind };
+    back = { label: t("grimoireOverview.newPassage.back"), run: toKind };
   }
   return (
     <StepDialog
       title={title}
       current={current}
-      label={COPY.steps}
-      steps={[COPY.kind, COPY.details]}
+      label={t("grimoireOverview.newPassage.steps")}
+      steps={[
+        t("passages.fields.kind"),
+        t("grimoireOverview.newPassage.details"),
+      ]}
       back={back}
-      closeLabel={COPY.close}
+      closeLabel={t("grimoireOverview.newPassage.close")}
       closeDisabled={saving}
       open={open}
       onOpenChange={changeOpen}
@@ -268,12 +281,12 @@ function NewPassageDialog({
           data-add={true}
           data-new-passage=""
         >
-          {GRIMOIRE_OVERVIEW_COPY.allPassages.newPassage}
+          {t("grimoireOverview.allPassages.newPassage")}
         </Button>
       }
     >
       <FormStatus icon="more">
-        {isWaiting === true && COPY.loadingZotero}
+        {isWaiting === true && t("grimoireOverview.newPassage.loadingZotero")}
       </FormStatus>
       {body}
     </StepDialog>

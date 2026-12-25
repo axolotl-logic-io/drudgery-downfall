@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import { type JSX, type ReactNode, useId } from "react";
 import { FolioSection } from "@/components/base/folio-section.tsx";
 import { Notice } from "@/components/base/form-message.tsx";
@@ -10,12 +11,7 @@ import type {
   PinChanger,
 } from "@/components/features/passages/passage-summary.ts";
 import { PinTable } from "@/components/features/pins/pin-table.tsx";
-import { GRIMOIRE_OVERVIEW_COPY } from "@/copy/features/grimoires/grimoire-overview.ts";
-import { PASSAGES_COPY } from "@/copy/features/passages/passages.ts";
 import type { PassageId } from "@/domain/features/passages/passage.ts";
-
-const COPY: typeof GRIMOIRE_OVERVIEW_COPY.allPassages =
-  GRIMOIRE_OVERVIEW_COPY.allPassages;
 
 function AllPassagesTable({
   passages,
@@ -28,11 +24,21 @@ function AllPassagesTable({
   readonly onPin: PinChanger;
   readonly newPassage: ReactNode;
 }): JSX.Element {
+  const t = useTranslations();
   const headingId = useId();
   return (
     <FolioSection aria-labelledby={headingId}>
-      <SectionHead id={headingId} title={COPY.title} />
-      {passages.length === 0 && <Notice>{COPY.none}</Notice>}
+      <SectionHead
+        id={headingId}
+        title={t("grimoireOverview.allPassages.title")}
+      />
+      {passages.length === 0 && (
+        <Notice>
+          {t("grimoireOverview.allPassages.none", {
+            button: t("grimoireOverview.allPassages.newPassage"),
+          })}
+        </Notice>
+      )}
       {passages.length > 0 && (
         <PinTable
           labelledBy={headingId}
@@ -43,7 +49,7 @@ function AllPassagesTable({
             id: folio.passage.id,
             name: folio.passage.name,
             glyph: <Icon name={`list-${folio.passage.type}`} />,
-            type: PASSAGES_COPY.kinds[folio.passage.type],
+            type: t(`passages.kinds.${folio.passage.type}`),
             href: folio.href,
           }))}
         />

@@ -1,3 +1,4 @@
+import { t } from "#tests/shared/site-text.ts";
 import { testData } from "#tests/shared/test-database/data-test-kit.ts";
 import {
   findUserByEmail,
@@ -21,6 +22,7 @@ function invite(
   email: string,
 ): Promise<InviteResult> {
   return inviteToGrimoire(
+    t,
     inviter.id,
     { grimoireId, email, origin: SITE },
     new Date(),

@@ -3,8 +3,8 @@ import { expect, fn, screen, waitFor } from "storybook/test";
 import preview from "#.storybook/preview.tsx";
 import type { PlayContext } from "#storybook/shared/play-open.ts";
 import { GRIMOIRES } from "#storybook/shared/quick-add.ts";
+import { t } from "#tests/shared/site-text.ts";
 import { QuickAddForm } from "@/components/features/quick-add/quick-add-form.tsx";
-import { QUICK_ADD_COPY } from "@/copy/features/quick-add/quick-add.ts";
 
 const WORD_COUNTS_OPTION = /^Word Counts/u;
 
@@ -20,17 +20,17 @@ const save = fn((...[, { savedStatus, report }]: RunArgs): Promise<boolean> => {
 });
 
 const refuse = fn((...[, { formProblem }]: RunArgs): Promise<boolean> => {
-  formProblem?.(QUICK_ADD_COPY.passageUnavailable);
+  formProblem?.(t("quickAdd.passageUnavailable"));
   return Promise.resolve(false);
 });
 
 async function add({ canvas, userEvent }: PlayContext): Promise<void> {
   await userEvent.type(
-    canvas.getByRole("textbox", { name: QUICK_ADD_COPY.textLabel }),
+    canvas.getByRole("textbox", { name: t("taskWords.task") }),
     TEXT,
   );
   await userEvent.click(
-    canvas.getByRole("button", { name: QUICK_ADD_COPY.save }),
+    canvas.getByRole("button", { name: t("quickAdd.save") }),
   );
 }
 
@@ -50,7 +50,7 @@ export const TallyPassage = meta.story({
   args: { grimoireId: FIELD_GUIDE_ID },
   play: async ({ canvas, userEvent }: PlayContext): Promise<void> => {
     await userEvent.click(
-      canvas.getByRole("combobox", { name: QUICK_ADD_COPY.passageLabel }),
+      canvas.getByRole("combobox", { name: t("passages.fields.passage") }),
     );
     await userEvent.click(
       await screen.findByRole("option", { name: WORD_COUNTS_OPTION }),
@@ -58,7 +58,7 @@ export const TallyPassage = meta.story({
     await waitFor(() =>
       expect(
         canvas.queryByRole("checkbox", {
-          name: QUICK_ADD_COPY.checkedOffLabel,
+          name: t("quickAdd.checkedOffLabel"),
         }),
       ).not.toBeInTheDocument(),
     );

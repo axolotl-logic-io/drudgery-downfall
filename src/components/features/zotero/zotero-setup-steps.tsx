@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import type { JSX, ReactNode } from "react";
 import { disconnectZoteroAction } from "@/actions/features/zotero/zotero-setup-actions.ts";
 import { reportAsyncEventFailure } from "@/components/base/async-event.ts";
@@ -8,12 +9,8 @@ import { ConfirmDialog } from "@/components/base/confirm-dialog.tsx";
 import { Stack } from "@/components/base/stack.tsx";
 import { Heading } from "@/components/base/typography.tsx";
 import { KeyWarning } from "@/components/features/zotero/key-warning.tsx";
-import { ZOTERO_COPY } from "@/copy/features/zotero/zotero.ts";
 import { useNotification } from "@/hooks/shared/use-notification.ts";
 import { useRequest } from "@/hooks/shared/use-request.ts";
-
-const COPY: typeof ZOTERO_COPY.setup = ZOTERO_COPY.setup;
-const STEPS: typeof ZOTERO_COPY.setup.steps = ZOTERO_COPY.setup.steps;
 
 type StepState = "done" | "now" | "later";
 
@@ -55,14 +52,17 @@ function ConnectedStep({
 }: {
   readonly username: string;
 }): JSX.Element {
-  const { busy, request } = useRequest(COPY.disconnectFailed);
+  const t = useTranslations();
+  const { busy, request } = useRequest(t("zotero.setup.disconnectFailed"));
   const notify = useNotification();
   function disconnect(): void {
     reportAsyncEventFailure(
       request(async () => {
         const result = await disconnectZoteroAction();
         if (result.kind === "saved" && !result.revoked) {
-          notify(<KeyWarning>{COPY.keyKept}</KeyWarning>, { error: true });
+          notify(<KeyWarning>{t("zotero.setup.keyKept")}</KeyWarning>, {
+            error: true,
+          });
         }
         return result;
       }),
@@ -70,9 +70,9 @@ function ConnectedStep({
   }
   const title = (
     <>
-      {STEPS.connected}{" "}
+      {t("zotero.setup.steps.connected")}{" "}
       <small className="ms-1 font-body text-sm font-normal text-muted">
-        {STEPS.connectedAs(username)}
+        {t("zotero.setup.steps.connectedAs", { username })}
       </small>
     </>
   );
@@ -87,13 +87,13 @@ function ConnectedStep({
             tone="danger"
             busy={busy}
           >
-            {STEPS.disconnect}
+            {t("zotero.setup.steps.disconnect")}
           </Button>
         }
-        title={COPY.disconnectConfirm.title}
-        description={COPY.disconnectConfirm.description}
-        confirmLabel={COPY.disconnectConfirm.confirm}
-        cancelLabel={COPY.disconnectConfirm.cancel}
+        title={t("zotero.setup.disconnectConfirm.title")}
+        description={t("zotero.setup.disconnectConfirm.description")}
+        confirmLabel={t("zotero.setup.disconnectConfirm.confirm")}
+        cancelLabel={t("zotero.setup.disconnectConfirm.cancel")}
         onConfirm={disconnect}
         tone="danger"
       />
@@ -102,11 +102,12 @@ function ConnectedStep({
 }
 
 function CheckmarksTitle(): JSX.Element {
+  const t = useTranslations();
   return (
     <>
-      {STEPS.checkmarks}{" "}
+      {t("zotero.setup.steps.checkmarks")}{" "}
       <small className="ms-1 font-body text-sm font-normal text-muted">
-        {STEPS.optional}
+        {t("zotero.setup.steps.optional")}
       </small>
     </>
   );

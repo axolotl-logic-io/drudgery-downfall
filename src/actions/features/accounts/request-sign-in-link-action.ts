@@ -1,9 +1,10 @@
 "use server";
 
 import { headers } from "next/headers";
+import { getTranslations } from "next-intl/server";
 import { refuseAppError } from "@/actions/shared/refuse-app-error.ts";
 import { textField } from "@/actions/shared/text-field.ts";
-import { LOGIN_COPY } from "@/copy/features/accounts/login.ts";
+import { SIGN_IN_LINK_MINUTES } from "@/constants/features/accounts/accounts.ts";
 import { EMAIL_FIELD } from "@/domain/features/accounts/email.ts";
 import type { LinkRequestState } from "@/domain/features/accounts/link-request-state.ts";
 import { requestedDestination } from "@/server/features/accounts/local-path.ts";
@@ -14,13 +15,14 @@ async function requestSignInLinkAction(
   _state: LinkRequestState,
   formData: FormData,
 ): Promise<LinkRequestState> {
+  const t = await getTranslations();
   const typed = textField(formData, "email");
   const email = EMAIL_FIELD.safeParse(typed);
   if (!email.success) {
     return {
       kind: "invalid",
       field: "email",
-      message: LOGIN_COPY.needsEmail,
+      message: t("login.needsEmail"),
       email: typed,
     };
   }
@@ -34,12 +36,12 @@ async function requestSignInLinkAction(
       });
       return {
         kind: "sent",
-        message: LOGIN_COPY.checkEmail,
+        message: t("login.checkEmail", { minutes: SIGN_IN_LINK_MINUTES }),
         email: email.data,
       };
     },
     (message) => ({ kind: "error", message, email: email.data }),
-    LOGIN_COPY.sendFailed,
+    t("login.sendFailed"),
   );
 }
 

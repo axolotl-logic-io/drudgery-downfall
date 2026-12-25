@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import {
   type JSX,
   type SubmitEvent,
@@ -29,10 +30,6 @@ import {
   isHandledByNext,
 } from "@/components/features/passages/arrival-note.ts";
 import { MOTIVATION_MAX } from "@/constants/features/grimoires/grimoires.ts";
-import {
-  GRIMOIRES_COPY,
-  NEW_GRIMOIRE_COPY,
-} from "@/copy/features/grimoires/grimoires.ts";
 import type { StartGrimoireProblem } from "@/domain/features/grimoires/start-grimoire.ts";
 
 interface Entered {
@@ -40,10 +37,6 @@ interface Entered {
   readonly motivation: string;
 }
 
-const FAILED: StartGrimoireProblem = {
-  kind: "problem",
-  text: NEW_GRIMOIRE_COPY.failed,
-};
 const NOTHING_ENTERED: Entered = { name: "", motivation: "" };
 
 function enteredIn(form: HTMLFormElement): Entered {
@@ -55,6 +48,7 @@ function enteredIn(form: HTMLFormElement): Entered {
 }
 
 function NewGrimoire(): JSX.Element {
+  const t = useTranslations();
   const [starting, startGrimoire] = useTransition();
   const [open, setOpen] = useState(false);
   const [refusals, setRefusals] = useState(0);
@@ -67,46 +61,52 @@ function NewGrimoire(): JSX.Element {
     setProblem(undefined);
     setOpen(shouldOpen);
   }
-  const start = useCallback((event: SubmitEvent<HTMLFormElement>): void => {
-    event.preventDefault();
-    const refusedName = refuseGrimoireName(event.currentTarget);
-    if (refusedName !== undefined) {
-      setProblem({ kind: "problem", text: refusedName, field: "name" });
-      return;
-    }
-    const details = enteredIn(event.currentTarget);
-    const submissionId = submissionRef.current ?? crypto.randomUUID();
-    submissionRef.current = submissionId;
-    setOpen(false);
-    setProblem(undefined);
-    startGrimoire(async () => {
-      let refusal: StartGrimoireProblem | undefined = FAILED;
-      try {
-        refusal = await focusStarted(() =>
-          startGrimoireAction({ ...details, submissionId }),
-        );
-      } catch (error) {
-        if (isHandledByNext(error)) {
-          refusal = undefined;
-        }
-      }
-      if (refusal === undefined) {
+  const start = useCallback(
+    (event: SubmitEvent<HTMLFormElement>): void => {
+      event.preventDefault();
+      const refusedName = refuseGrimoireName(t, event.currentTarget);
+      if (refusedName !== undefined) {
+        setProblem({ kind: "problem", text: refusedName, field: "name" });
         return;
       }
-      const why = refusal;
-      startTransition(() => {
-        setEntered(details);
-        setProblem(why);
-        setRefusals((count) => count + 1);
-        setOpen(true);
+      const details = enteredIn(event.currentTarget);
+      const submissionId = submissionRef.current ?? crypto.randomUUID();
+      submissionRef.current = submissionId;
+      setOpen(false);
+      setProblem(undefined);
+      startGrimoire(async () => {
+        let refusal: StartGrimoireProblem | undefined = {
+          kind: "problem",
+          text: t("newGrimoire.failed"),
+        };
+        try {
+          refusal = await focusStarted(() =>
+            startGrimoireAction({ ...details, submissionId }),
+          );
+        } catch (error) {
+          if (isHandledByNext(error)) {
+            refusal = undefined;
+          }
+        }
+        if (refusal === undefined) {
+          return;
+        }
+        const why = refusal;
+        startTransition(() => {
+          setEntered(details);
+          setProblem(why);
+          setRefusals((count) => count + 1);
+          setOpen(true);
+        });
       });
-    });
-  }, []);
+    },
+    [t],
+  );
   return (
     <FormDialog
       key={refusals}
-      title={NEW_GRIMOIRE_COPY.title}
-      closeLabel={NEW_GRIMOIRE_COPY.close}
+      title={t("newGrimoire.title")}
+      closeLabel={t("newGrimoire.close")}
       open={open}
       onOpenChange={changeOpen}
       initialFocus={grimoireNameInput}
@@ -118,7 +118,7 @@ function NewGrimoire(): JSX.Element {
           variant="secondary"
           icon="plus"
         >
-          {NEW_GRIMOIRE_COPY.open}
+          {t("newGrimoire.open")}
         </Button>
       }
     >
@@ -127,14 +127,14 @@ function NewGrimoire(): JSX.Element {
           autoComplete="off"
           defaultValue={entered.name}
           error={problem?.field === "name" ? problem.text : undefined}
-          label={NEW_GRIMOIRE_COPY.nameLabel}
+          label={t("newGrimoire.nameLabel")}
           required={true}
         />
         <TextAreaField
           defaultValue={entered.motivation}
           error={problem?.field === "motivation" ? problem.text : undefined}
-          label={GRIMOIRES_COPY.motivationLabel}
-          hint={GRIMOIRES_COPY.motivationHint}
+          label={t("grimoireName.motivationLabel")}
+          hint={t("grimoireName.motivationHint")}
           maxLength={MOTIVATION_MAX}
           name="motivation"
           rows={3}
@@ -145,8 +145,8 @@ function NewGrimoire(): JSX.Element {
           </Alert>
         )}
         <DialogActions>
-          <DialogCancel>{NEW_GRIMOIRE_COPY.cancel}</DialogCancel>
-          <Button type="submit">{NEW_GRIMOIRE_COPY.start}</Button>
+          <DialogCancel>{t("newGrimoire.cancel")}</DialogCancel>
+          <Button type="submit">{t("newGrimoire.start")}</Button>
         </DialogActions>
       </Stack>
     </FormDialog>

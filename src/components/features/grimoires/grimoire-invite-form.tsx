@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import { type JSX, type SubmitEvent, useId, useRef, useState } from "react";
 import { inviteToGrimoireAction } from "@/actions/features/grimoires/membership-actions.ts";
 import {
@@ -11,7 +12,6 @@ import {
 } from "@/components/base/add-box.tsx";
 import { reportAsyncEventFailure } from "@/components/base/async-event.ts";
 import { Button } from "@/components/base/button.tsx";
-import { GRIMOIRE_MEMBERS_COPY } from "@/copy/features/grimoires/grimoire-members.ts";
 import type { ActionResult } from "@/domain/shared/action-result.ts";
 import type { GrimoireId } from "@/domain/shared/ids.ts";
 import { useNextFocus } from "@/hooks/shared/use-next-focus.ts";
@@ -23,9 +23,10 @@ function InviteForm({
 }: {
   readonly grimoireId: GrimoireId;
 }): JSX.Element {
+  const t = useTranslations();
   const [problem, setProblem] = useState<string | undefined>();
   const { busy, request } = useRequest(
-    GRIMOIRE_MEMBERS_COPY.inviteFailed,
+    t("grimoireMembers.inviteFailed"),
     setProblem,
   );
   const focusNext = useNextFocus(!busy);
@@ -54,22 +55,22 @@ function InviteForm({
   const hintId = useId();
   const errorId = useId();
   const label: string = busy
-    ? GRIMOIRE_MEMBERS_COPY.inviting
-    : GRIMOIRE_MEMBERS_COPY.invite;
+    ? t("grimoireMembers.inviting")
+    : t("grimoireMembers.invite");
   const describedBy = problem === undefined ? hintId : `${hintId} ${errorId}`;
   return (
     <AddBox
-      aria-label={GRIMOIRE_MEMBERS_COPY.inviteLabel}
+      aria-label={t("grimoireMembers.inviteLabel")}
       noValidate={true}
       onSubmit={submit}
     >
       <AddBoxRow icon="people">
         <AddBoxField
           ref={emailRef}
-          aria-label={GRIMOIRE_MEMBERS_COPY.emailLabel}
+          aria-label={t("grimoireMembers.emailLabel")}
           aria-describedby={describedBy}
           aria-invalid={problem !== undefined}
-          placeholder={GRIMOIRE_MEMBERS_COPY.emailLabel}
+          placeholder={t("grimoireMembers.emailLabel")}
           name="email"
           type="email"
           autoComplete="off"
@@ -79,7 +80,7 @@ function InviteForm({
           {label}
         </Button>
       </AddBoxRow>
-      <AddBoxHint id={hintId}>{GRIMOIRE_MEMBERS_COPY.emailHint}</AddBoxHint>
+      <AddBoxHint id={hintId}>{t("grimoireMembers.emailHint")}</AddBoxHint>
       {problem !== undefined && (
         <AddBoxError id={errorId}>{problem}</AddBoxError>
       )}

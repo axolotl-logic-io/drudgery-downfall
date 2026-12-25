@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import { type JSX, useRef, useState } from "react";
 import { Button } from "@/components/base/button.tsx";
 import { mergeClasses } from "@/components/base/merge-classes.ts";
@@ -11,7 +12,6 @@ import {
 import { tallyDays } from "@/components/features/tallies/tally.ts";
 import { TallyAmountForm } from "@/components/features/tallies/tally-amount-form.tsx";
 import { TALLY_DAYS } from "@/constants/features/tallies/tallies.ts";
-import { TALLIES_COPY } from "@/copy/features/tallies/tallies.ts";
 import type { Tally } from "@/domain/features/tallies/tally.ts";
 import type { LocalDate } from "@/domain/shared/local-date.ts";
 import type { TallyChanges } from "@/hooks/features/tallies/use-tally-cards.ts";
@@ -31,15 +31,10 @@ const BAR_HEIGHTS = [
   "h-full",
 ];
 
-const AMOUNT_FORMS: Readonly<
-  Record<
-    keyof TallyChanges,
-    { readonly label: (tally: string) => string; readonly submit: string }
-  >
-> = {
-  increment: { label: TALLIES_COPY.incrementBy, submit: TALLIES_COPY.add },
-  setToday: { label: TALLIES_COPY.todayTotal, submit: TALLIES_COPY.save },
-};
+const AMOUNT_FORMS = {
+  increment: { label: "tallies.incrementBy", submit: "tallies.add" },
+  setToday: { label: "tallies.todayTotal", submit: "tallies.save" },
+} as const;
 
 function barLevel(total: string, largest: number): number {
   const size = Math.abs(Number(total));
@@ -67,6 +62,7 @@ function TallyCard({
   readonly changes: TallyChanges;
   readonly busy: boolean;
 }): JSX.Element {
+  const t = useTranslations();
   const [open, setOpen] = useState<
     { readonly form: keyof TallyChanges; readonly amount?: string } | undefined
   >();
@@ -99,20 +95,20 @@ function TallyCard({
       <Button
         ref={incrementRef}
         variant="secondary"
-        aria-label={TALLIES_COPY.incrementOne(tally.text)}
+        aria-label={t("tallies.incrementOne", { name: tally.text })}
         onClick={increment}
         disabled={busy}
       >
-        {TALLIES_COPY.increment}
+        {t("tallies.increment")}
       </Button>
       <Button
         ref={editRef}
         variant="link"
-        aria-label={TALLIES_COPY.editTodayOf(tally.text)}
+        aria-label={t("tallies.editTodayOf", { tally: tally.text })}
         onClick={edit}
         disabled={busy}
       >
-        {TALLIES_COPY.editToday}
+        {t("tallies.editToday")}
       </Button>
     </span>
   );
@@ -121,8 +117,8 @@ function TallyCard({
     const initial = open.form === "setToday" ? plainAmount(todayTotal) : "";
     controls = (
       <TallyAmountForm
-        label={label(tally.text)}
-        submit={submit}
+        label={t(label, { tally: tally.text })}
+        submit={t(submit)}
         initial={open.amount ?? initial}
         disabled={busy}
         onSave={save}
@@ -136,11 +132,11 @@ function TallyCard({
         <span className="text-3xl leading-none font-semibold wrap-anywhere tabular-nums">
           {formatTally(todayTotal)}
         </span>
-        <span className="text-xs text-muted">{TALLIES_COPY.today}</span>
+        <span className="text-xs text-muted">{t("tallies.today")}</span>
       </span>
       <ol
         className="m-0 flex h-12 list-none items-end gap-1 p-0"
-        aria-label={TALLIES_COPY.recentDays}
+        aria-label={t("tallies.recentDays")}
       >
         {days.map(({ date, total }) => (
           <li
@@ -158,17 +154,17 @@ function TallyCard({
               aria-hidden="true"
             />
             <span className="sr-only">
-              {TALLIES_COPY.day(
-                weekdayOf(date),
-                dayOfMonth(date),
-                formatTally(total),
-              )}
+              {t("tallies.day", {
+                weekday: weekdayOf(date),
+                date: dayOfMonth(date),
+                total: formatTally(total),
+              })}
             </span>
           </li>
         ))}
       </ol>
       <span className="flex items-baseline justify-between gap-2 border-t border-line-row pt-2 tabular-nums">
-        <span className="text-xs text-muted">{TALLIES_COPY.total}</span>
+        <span className="text-xs text-muted">{t("tallies.total")}</span>
         <strong>{formatTally(tally.sum)}</strong>
       </span>
       {controls}
@@ -187,6 +183,7 @@ function CompactTally({
   readonly changes: TallyChanges;
   readonly busy: boolean;
 }): JSX.Element {
+  const t = useTranslations();
   const incrementRef = useRef<HTMLButtonElement>(null);
   const returnFocusTo = useFocusReturn(!busy);
   function increment(): void {
@@ -196,12 +193,12 @@ function CompactTally({
   const total = tallyDays(tally, today, 1).at(-1)?.total ?? "0";
   return (
     <span className="flex shrink-0 items-center gap-2 text-xs text-muted">
-      {TALLIES_COPY.todayAmount(formatTally(total))}
+      {t("tallies.todayAmount", { amount: formatTally(total) })}
       <Button
         ref={incrementRef}
         variant="icon"
         icon="plus"
-        label={TALLIES_COPY.incrementOne(tally.text)}
+        label={t("tallies.incrementOne", { name: tally.text })}
         onClick={increment}
         disabled={busy}
       />

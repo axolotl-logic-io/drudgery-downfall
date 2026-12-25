@@ -1,6 +1,6 @@
 import preview from "#.storybook/preview.tsx";
+import { t } from "#tests/shared/site-text.ts";
 import { Heading, TextLink } from "@/components/base/typography.tsx";
-import { SITE_COPY } from "@/copy/shared/site.ts";
 
 const meta = preview.meta({
   component: TextLink,
@@ -32,7 +32,7 @@ export const HeadingPage = meta.story({
 export const HeadingSite = meta.story({
   render: () => (
     <Heading as="h1" size="site">
-      {SITE_COPY.name}
+      {t("site.name")}
     </Heading>
   ),
 });
