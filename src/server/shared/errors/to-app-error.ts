@@ -20,8 +20,8 @@ function logOnce(
   logFailure("app-error", errorCase, operation, error);
 }
 
-// Next prints an uncaught AppError with its causes, so give it no database
-// error, which holds the query's parameters.
+// Next prints an uncaught AppError with its causes. A database error holds the
+// query's parameters.
 function toAppError(error: unknown, operation: string): AppError {
   if (error instanceof AppError) {
     return error;
@@ -41,7 +41,7 @@ async function withAppErrors<T>(
   try {
     return await call();
   } catch (error) {
-    // Next throws errors for control flow, and they must reach it.
+    // Next throws errors for control flow.
     unstable_rethrow(error);
     throw toAppError(error, operation);
   }

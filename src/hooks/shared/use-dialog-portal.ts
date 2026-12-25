@@ -2,8 +2,7 @@
 
 import { type RefObject, useRef, useState } from "react";
 
-// A modal drawer is in the browser's top layer, so a dialog that it opens must
-// portal inside it.
+// A modal drawer is in the browser's top layer.
 function modalDrawerOf(
   element: Element | null | undefined,
 ): HTMLElement | undefined {
