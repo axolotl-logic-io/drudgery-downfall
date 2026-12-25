@@ -168,21 +168,25 @@ describe("a session that can't be read", () => {
       "a passage",
       { grimoireId: ID, name: "Chores", type: "task" },
       savePassageAction,
+      { kind: "problem" },
     ],
     [
       "a Zotero import",
       { grimoireId: ID, collectionKey: "ABCD2345" },
       (form: FormData): Promise<unknown> => createZoteroPassageAction({}, form),
+      {},
     ],
     [
       "a Zotero passage's settings",
       { ...PASSAGE, name: "Sources" },
       saveZoteroPassageSettingsAction,
+      { kind: "problem" },
     ],
   ] as const)(
     "keeps %s in its form, with the failure's message",
-    async ([, draft, act]) => {
+    async ([, draft, act, answer]) => {
       await expect(act(formOf(draft))).resolves.toStrictEqual({
+        ...answer,
         draft,
         error: UNREACHABLE,
       });
