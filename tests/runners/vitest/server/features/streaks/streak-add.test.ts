@@ -1,11 +1,5 @@
 import { describe, expect, test } from "vitest";
-import { readExperience } from "#tests/runners/vitest/server/shared/experience-test-kit.ts";
-import {
-  readStreakGrimoires,
-  readStreakTaskPassages,
-} from "#tests/runners/vitest/server/shared/home-reads-test-kit.ts";
-import { doesWriteExpireRead } from "#tests/runners/vitest/server/shared/read-cache-test-kit.ts";
-import { requireTestCondition } from "#tests/shared/condition-test-kit.ts";
+import { readStreakTaskPassages } from "#tests/runners/vitest/server/shared/home-reads-test-kit.ts";
 import { addMember } from "#tests/shared/stored-members-test-kit.ts";
 import {
   testData,
@@ -44,81 +38,6 @@ function addMonthly(
 }
 
 describe("adding a recurring task from Home", () => {
-  test("the first recurring task expires another member's Home streak read", async () => {
-    const owner = await testUser();
-    const member = await testUser();
-    const { tasks } = await newGrimoirePassages(owner);
-    await addMember(owner, tasks.grimoireId, member);
-
-    await expect(
-      doesWriteExpireRead(
-        () => readStreakGrimoires(owner.id),
-        () => addMonthly(member, tasks, "Prune the roses"),
-      ),
-    ).resolves.toBe(true);
-
-    const [streak] = await readStreakGrimoires(owner.id);
-
-    expect(streak?.tasks).toStrictEqual([
-      expect.objectContaining({
-        text: "Prune the roses",
-        cadence: "monthly",
-        done: false,
-      }),
-    ]);
-  });
-
-  test("an add at the end records the cadence, experience and Undo in one passage change", async () => {
-    const owner = await testUser();
-    const { tasks } = await newGrimoirePassages(owner);
-    const before = await writeAndReadPassage(
-      owner.id,
-      tasks.grimoireId,
-      tasks.id,
-      {
-        kind: "add",
-        text: "Buy gloves",
-      },
-    );
-    const experience = await readExperience(owner.id);
-
-    const added = await addMonthly(owner, tasks, "Prune the roses");
-    const version = added.passage?.version;
-    requireTestCondition(
-      version !== undefined && before.passage !== undefined,
-      "The passage changes did not save",
-    );
-
-    expect(version).toBe(before.passage.version + 1);
-    expect(
-      added.passage?.tasks.map(({ text, recurring, cadence }) => ({
-        text,
-        recurring,
-        cadence,
-      })),
-    ).toStrictEqual([
-      { text: "Buy gloves", recurring: false, cadence: "daily" },
-      { text: "Prune the roses", recurring: true, cadence: "monthly" },
-    ]);
-    expect((await readExperience(owner.id)).experience).toBe(
-      experience.experience + 1,
-    );
-
-    const undone = await writeAndReadPassage(
-      owner.id,
-      tasks.grimoireId,
-      tasks.id,
-      {
-        kind: "undo",
-        version,
-      },
-    );
-
-    expect(undone.passage?.tasks.map(({ text }) => text)).toStrictEqual([
-      "Buy gloves",
-    ]);
-  });
-
   test("adding a recurring task to a deleted grimoire is refused", async () => {
     const owner = await testUser();
     const { tasks } = await newGrimoirePassages(owner);

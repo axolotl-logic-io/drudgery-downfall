@@ -1,5 +1,3 @@
-// Read variables when called, never at import, so `next build` works without
-// them. Scripts import this file outside Next, so use no @/ imports.
 import { z } from "zod";
 
 const SET_VALUE = z.string().trim().min(1);

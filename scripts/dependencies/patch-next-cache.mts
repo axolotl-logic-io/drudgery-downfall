@@ -1,5 +1,4 @@
-// A pending fill can be joined after a write expired its tags. Remove this when
-// Next.js #100345 is fixed.
+// A pending fill can be joined after a write expired its tags: Next.js #100345.
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 

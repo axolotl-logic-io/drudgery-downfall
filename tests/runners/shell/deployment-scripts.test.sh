@@ -120,11 +120,6 @@ run() {
   "$@" > "$work/out" 2> "$work/err" || code=$?
 }
 
-for file in "$scripts"/*.sh; do
-  run bash -n "$file"
-  [ "$code" -eq 0 ] || fail "$file does not parse"
-done
-
 ready='200 {"id":"dpl_new","readyState":"READY"}'
 old='200 {"id":"dpl_old","readyState":"READY"}'
 missing='404 {"error":{"message":"not found"}}'

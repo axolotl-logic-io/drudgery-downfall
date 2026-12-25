@@ -1,4 +1,4 @@
-// Node built-ins only: setup reads this before npm ci.
+// Setup reads this before npm ci.
 import { createHash } from "node:crypto";
 import { realpathSync, statSync } from "node:fs";
 import { basename, join } from "node:path";
@@ -15,7 +15,6 @@ interface LocalDatabase {
 const SERVER_USER = "postgres";
 const DEVELOPMENT_SERVER = "127.0.0.1:5434";
 const TEST_SERVER = "127.0.0.1:5433";
-// Change it with the Compose images.
 const SERVER_VERSION = "17.11";
 const MAX_NAME_LENGTH = 63;
 const PATH_HASH_LENGTH = 12;

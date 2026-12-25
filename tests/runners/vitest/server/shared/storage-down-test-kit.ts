@@ -1,4 +1,4 @@
-// getDb() keeps its first client, so call stubStorageDown before any query.
+// getDb() keeps its first client.
 
 import { vi } from "vitest";
 import { authSecret } from "@/server/features/accounts/better-auth.ts";

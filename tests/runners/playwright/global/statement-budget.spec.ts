@@ -82,8 +82,7 @@ test.describe("the statement budget", () => {
     const signedOut = visitor.request;
     const small = { site: smallSite, signedIn: page.request, signedOut };
     const large = { site: largeSite, signedIn: phone.request, signedOut };
-    // Next shares a read between requests that ask for it together, so load one
-    // page at a time.
+    // Next shares a read between requests that ask for it together.
     const loads = await Array.fromAsync(Object.values(PAGES).flat(), (row) =>
       loadForBoth(row, small, large),
     );

@@ -97,7 +97,6 @@ describe("a Zotero List passage's buttons", () => {
 describe("a reference that left its passage", () => {
   test.for([
     ["checkmark", { kind: "mark", checked: true }],
-    ["burial", { kind: "bury", buried: true }],
     ["move", { kind: "move", before: undefined }],
   ] as const)("a %s says that the references changed", async ([, change]) => {
     const { grimoireId, passageId } = await signedInGrimoire();

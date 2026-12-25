@@ -38,8 +38,6 @@ const LINK_LIST: JSX.Element = (
   </nav>
 );
 
-export const Single = meta.story({});
-
 export const List = meta.story({
   render: (): JSX.Element => LINK_LIST,
 });

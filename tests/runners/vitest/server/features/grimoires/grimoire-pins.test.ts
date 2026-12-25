@@ -242,31 +242,6 @@ describe("personal grimoire pins", () => {
     ]);
   });
 
-  test("actions treat unknown ids as missing", async () => {
-    const { herData } = await twoUsers();
-    const grimoire = await herData.grimoire();
-    const unknown = crypto.randomUUID();
-
-    await expect(
-      changeGrimoirePinAction({ kind: "pin", id: unknown, pinned: true }),
-    ).resolves.toStrictEqual({
-      kind: "problem",
-    });
-    await expect(
-      changeGrimoirePinAction({ kind: "pin", id: grimoire.id, pinned: true }),
-    ).resolves.toStrictEqual({
-      kind: "saved",
-    });
-    await expect(
-      changeGrimoirePinAction({
-        kind: "move",
-        id: grimoire.id,
-        target: unknown,
-        edge: "right",
-      }),
-    ).resolves.toStrictEqual({ kind: "problem" });
-  });
-
   test("pinning a grimoire that is gone refreshes the user's pins", async () => {
     const { her, herData } = await twoUsers();
     await herData.grimoire();

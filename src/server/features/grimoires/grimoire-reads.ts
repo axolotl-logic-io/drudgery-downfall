@@ -17,8 +17,7 @@ import type { Row } from "@/server/shared/db/read-rows.ts";
 import { grimoires } from "@/server/shared/db/tables/grimoires.ts";
 import { withAppErrors } from "@/server/shared/errors/to-app-error.ts";
 
-// The first column must never be null: Drizzle gives null for all of a left
-// join's fields when the first one is.
+// Drizzle gives null for all of a left join's fields when the first one is.
 const GRIMOIRE_FIELDS = {
   id: grimoires.id,
   motivation: grimoires.motivation,

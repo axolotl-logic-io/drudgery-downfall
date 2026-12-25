@@ -1,5 +1,4 @@
-// JSON drops digits of a numeric or bigint column, so a row inside a row must
-// read one as text.
+// JSON drops digits of a numeric or bigint column.
 import {
   Column,
   type DriverValueDecoder,

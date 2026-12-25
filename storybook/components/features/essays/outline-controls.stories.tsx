@@ -36,8 +36,6 @@ export const Totals = meta.story({});
 
 export const TotalsWithoutGoal = meta.story({ args: { wordGoal: null } });
 
-export const TotalsPastGoal = meta.story({ args: { words: 742 } });
-
 export const Dock = meta.story({
   render: () => dock(NODES, CURRENT_ID),
 });

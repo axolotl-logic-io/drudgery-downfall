@@ -22,8 +22,7 @@ interface EssaySave {
   readonly queries: readonly SQLWrapper[];
 }
 
-// These run as parts of one statement: none sees what another writes, and no
-// two may write the same row.
+// These run as parts of one statement: none sees what another writes.
 async function saveEssay(
   tx: Transaction,
   { updates, queries }: EssaySave,

@@ -1,5 +1,4 @@
-// One release reads the JSON that another wrote, so these keys must never
-// follow a rename.
+// One release reads the JSON that another wrote.
 import { and, asc, eq } from "drizzle-orm";
 import { requireTestCondition } from "#tests/shared/condition-test-kit.ts";
 import { sharedGrimoire } from "#tests/shared/stored-members-test-kit.ts";

@@ -33,6 +33,4 @@ const meta = preview.meta({
   },
 });
 
-export const Pinned = meta.story({});
-
 export const PinnedEmpty = meta.story({ args: { count: 0, children: null } });

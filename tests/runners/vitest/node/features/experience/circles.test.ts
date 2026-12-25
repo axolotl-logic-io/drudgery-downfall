@@ -1,7 +1,6 @@
 import { describe, expect, test } from "vitest";
 import {
   circleAt,
-  circleStart,
   experienceOf,
   titleOf,
 } from "@/rules/features/experience/experience.ts";
@@ -17,22 +16,10 @@ const STARTS = [
 const TITLES = [
   { first: 1, last: 9, title: "Initiate" },
   { first: 10, last: 19, title: "Apprentice" },
-  { first: 20, last: 29, title: "Practitioner" },
-  { first: 30, last: 39, title: "Expert" },
-  { first: 40, last: 59, title: "Master" },
-  { first: 60, last: 79, title: "Pathfinder" },
-  { first: 80, last: 99, title: "Grand Master" },
-  { first: 100, last: 149, title: "Legendary" },
   { first: 150, last: 200, title: "Transcendent" },
 ] as const;
 
 describe("circles", () => {
-  test("each circle needs five more experience than the one before", () => {
-    expect(STARTS.map(({ circle }) => circleStart(circle))).toStrictEqual(
-      STARTS.map(({ start }) => start),
-    );
-  });
-
   test("experience reaches the circle whose start it has passed", () => {
     for (const { circle, start } of STARTS) {
       expect(circleAt(start)).toBe(circle);

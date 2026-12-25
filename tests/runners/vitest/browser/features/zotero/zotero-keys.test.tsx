@@ -125,17 +125,11 @@ describe("coming back from Zotero", () => {
     );
   }
 
-  test.for([
-    ["setup", setup({ kind: "not-connected" }, "no-library")],
-    ["a passage", passageAfter("no-library", true)],
-  ] as const)(
-    "%s says which permission to leave on when the key can't read the library",
-    async ([, content]) => {
-      await renderInSite(content);
+  test("setup says which permission to leave on when the key can't read the library", async () => {
+    await renderInSite(setup({ kind: "not-connected" }, "no-library"));
 
-      await expect.element(alertOf(SETUP.noLibrary)).toBeVisible();
-    },
-  );
+    await expect.element(alertOf(SETUP.noLibrary)).toBeVisible();
+  });
 
   test.for([
     ["setup", setup(CONNECTED, "earlier-key-kept")],

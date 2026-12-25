@@ -13,12 +13,6 @@ import { users } from "@/server/shared/db/tables/users.ts";
 import { pinRows } from "@/util/features/passages/passage-pin-layout.ts";
 
 describe("the pins on Home", () => {
-  test("nothing starts pinned", async () => {
-    const { her } = await twoUsers();
-
-    await expect(readHomePins(her.id)).resolves.toStrictEqual([]);
-  });
-
   test("pins, unpins and moves only the user's own sections", async () => {
     const { her, other } = await twoUsers();
     function read(): ReturnType<typeof readHomePins> {

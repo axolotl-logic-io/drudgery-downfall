@@ -17,10 +17,6 @@ const meta = preview.meta({
 
 export const BrowserZone = meta.story({});
 
-export const Saved = meta.story({
-  args: { saved: "Europe/London" },
-});
-
 export const WithError = meta.story({
   args: { error: ACCOUNT_COPY.timeZoneUnknown },
 });

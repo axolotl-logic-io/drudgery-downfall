@@ -1,7 +1,3 @@
-// Lock the account, then the grimoires in id order, then the passage or task.
-// Only the locked rows are sure to be current after a wait, so read everything
-// else, membership included, in a later statement.
-
 import { and, asc, eq, inArray, type SQL, sql } from "drizzle-orm";
 import type { WithSubqueryWithSelection } from "drizzle-orm/pg-core";
 import type { PassageId } from "@/domain/features/passages/passage.ts";

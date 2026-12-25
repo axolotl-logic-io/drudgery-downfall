@@ -10,8 +10,6 @@ const SAVED_INSTANT = z.union([
   z.iso.datetime().transform((value) => new Date(value)),
 ]);
 
-// Make a new column optional here, because rows saved before it lack it. A new
-// timestamp also needs savedInstant in SAVED_ROW.
 const TASK_RECORD = z.object({
   id: TASK_ID,
   grimoireId: GRIMOIRE_ID,

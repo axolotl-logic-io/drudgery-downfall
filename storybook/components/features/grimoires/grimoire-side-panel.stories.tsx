@@ -43,9 +43,3 @@ export const TabbedPanel = meta.story({
     ),
   },
 });
-
-export const TimerOnly = meta.story({
-  args: {
-    panel: <GrimoirePanel grimoireId={ADDRESS.grimoireId} />,
-  },
-});

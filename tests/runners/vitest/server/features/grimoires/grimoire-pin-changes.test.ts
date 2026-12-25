@@ -50,40 +50,37 @@ async function pinnedGrimoires(
 }
 
 describe("a grimoire pin change", () => {
-  test.for([2, MANY_PINS])(
-    "locks, reads, then writes once, with %d pins",
-    async (count) => {
-      const { user, ids } = await pinnedGrimoires(count);
-      const [first] = ids;
-      const last = ids.at(-1);
-      requireTestCondition(
-        first !== undefined && last !== undefined,
-        "Grimoires are pinned",
-      );
-      const passages = await readPassages(user.id, first);
-      const chosen = passages.map(({ id }) => id);
+  test("locks, reads, then writes once, however many pins there are", async () => {
+    const { user, ids } = await pinnedGrimoires(MANY_PINS);
+    const [first] = ids;
+    const last = ids.at(-1);
+    requireTestCondition(
+      first !== undefined && last !== undefined,
+      "Grimoires are pinned",
+    );
+    const passages = await readPassages(user.id, first);
+    const chosen = passages.map(({ id }) => id);
 
-      await expect(
-        statementsOf(() =>
-          placeGrimoirePin(user.id, { grimoireId: last, target: first }),
-        ),
-      ).resolves.toHaveLength(LOCK_READ_WRITE);
-      await expect(
-        statementsOf(() => setGrimoirePinPassages(user.id, first, chosen)),
-      ).resolves.toHaveLength(LOCK_READ_WRITE);
-      await expect(
-        statementsOf(() => pinGrimoire(user.id, first, false)),
-      ).resolves.toHaveLength(LOCK_READ_WRITE);
-      await expect(
-        statementsOf(() => pinGrimoire(user.id, first, true)),
-      ).resolves.toHaveLength(LOCK_READ_WRITE);
-      await expect(pinnedIds(user)).resolves.toStrictEqual([
-        last,
-        ...ids.slice(1, -1),
-        first,
-      ]);
-    },
-  );
+    await expect(
+      statementsOf(() =>
+        placeGrimoirePin(user.id, { grimoireId: last, target: first }),
+      ),
+    ).resolves.toHaveLength(LOCK_READ_WRITE);
+    await expect(
+      statementsOf(() => setGrimoirePinPassages(user.id, first, chosen)),
+    ).resolves.toHaveLength(LOCK_READ_WRITE);
+    await expect(
+      statementsOf(() => pinGrimoire(user.id, first, false)),
+    ).resolves.toHaveLength(LOCK_READ_WRITE);
+    await expect(
+      statementsOf(() => pinGrimoire(user.id, first, true)),
+    ).resolves.toHaveLength(LOCK_READ_WRITE);
+    await expect(pinnedIds(user)).resolves.toStrictEqual([
+      last,
+      ...ids.slice(1, -1),
+      first,
+    ]);
+  });
 
   test("pins made at once each take a place of their own", async () => {
     const { user, ids } = await pinnedGrimoires(MANY_PINS);

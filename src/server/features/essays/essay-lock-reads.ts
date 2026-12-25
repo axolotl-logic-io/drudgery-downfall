@@ -184,8 +184,6 @@ const OUTLINE_ONLY: ParagraphReads = {
   join: false,
 };
 
-// Lock the grimoire before its essay, or a concurrent grimoire deletion can
-// deadlock.
 async function lockRows({
   tx,
   user,

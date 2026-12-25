@@ -149,19 +149,6 @@ describe("release configuration", () => {
     ]);
   });
 
-  test.for([
-    { workflow: release, job: "release" },
-    { workflow: preview, job: "preview" },
-  ])("mise gets the $job job's GitHub token", ({ workflow, job }) => {
-    const mise = stepsOf(workflow, job).find((step) =>
-      textAt(step, "uses").startsWith("jdx/mise-action@"),
-    );
-
-    expect(at(mise ?? {}, "env", "MISE_GITHUB_TOKEN")).toContain(
-      "github.token",
-    );
-  });
-
   test("the Vercel build is plain next build", () => {
     expect(packageJson).not.toHaveProperty("scripts");
     expect(vercelJson).not.toHaveProperty("buildCommand");

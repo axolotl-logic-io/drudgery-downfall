@@ -19,5 +19,3 @@ const meta = preview.meta({
 export const Working = meta.story({ decorators: [withTimer(WORKING)] });
 
 export const OnBreak = meta.story({ decorators: [withTimer(ON_BREAK)] });
-
-export const NoTimer = meta.story({ decorators: [withTimer()] });

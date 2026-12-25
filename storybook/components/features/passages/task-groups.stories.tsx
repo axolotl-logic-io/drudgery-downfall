@@ -6,10 +6,7 @@ import {
   TASK_PASSAGE_TASKS,
   TASKS,
 } from "#storybook/shared/passages.ts";
-import {
-  PassageTaskGroups,
-  TaskGroup,
-} from "@/components/features/passages/task-groups.tsx";
+import { PassageTaskGroups } from "@/components/features/passages/task-groups.tsx";
 import type { Task } from "@/domain/features/passages/task.ts";
 
 function row(task: Task): JSX.Element {
@@ -31,15 +28,4 @@ export const Results = meta.story({});
 
 export const NoResults = meta.story({
   args: { passage: TALLIES, contents: [] },
-});
-
-export const Group = meta.story({
-  render: () => (
-    <TaskGroup
-      tasks={TASK_PASSAGE_TASKS}
-      row={row}
-      label={TASKS.name}
-      layout="rows"
-    />
-  ),
 });

@@ -1,5 +1,5 @@
 // Every cached read takes the acting user first, because Next keys the result
-// by its arguments. A write must expire the tags of everything it changed.
+// by its arguments.
 
 import { cacheLife, cacheTag, revalidateTag } from "next/cache";
 import type { GrimoireId, UserId } from "@/domain/shared/ids.ts";

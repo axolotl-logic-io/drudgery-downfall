@@ -1,23 +1,6 @@
-import type { JSX } from "react";
 import { fn } from "storybook/test";
 import preview from "#.storybook/preview.tsx";
-import { StoryState } from "#storybook/shared/story-state.tsx";
 import { TaskCheck } from "@/components/base/task-check.tsx";
-
-function taskCheck(
-  isChecked: boolean,
-  change: (next: boolean) => void,
-): JSX.Element {
-  return (
-    <TaskCheck
-      checked={isChecked}
-      label="Water the seedlings"
-      onChange={(): void => {
-        change(!isChecked);
-      }}
-    />
-  );
-}
 
 const meta = preview.meta({
   component: TaskCheck,
@@ -36,8 +19,4 @@ export const Checked = meta.story({
 
 export const Compact = meta.story({
   args: { compact: true },
-});
-
-export const Toggles = meta.story({
-  render: () => <StoryState initial={false} view={taskCheck} />,
 });

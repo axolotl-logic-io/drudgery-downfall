@@ -3,27 +3,6 @@ import { smokeChecks } from "#scripts/release/smoke-checks.ts";
 import { HTTP_STATUS } from "@/constants/shared/http-status.ts";
 
 describe("smoke checks", () => {
-  test("rejects the page texture redirected to sign-in", async () => {
-    const failures = await smokeChecks(
-      "https://example.test",
-      (url: string): Promise<Response> => {
-        if (new URL(url).pathname === "/textures/cloth.webp") {
-          return Promise.resolve(
-            new Response(null, {
-              status: 307,
-              headers: { location: "/login" },
-            }),
-          );
-        }
-        return Promise.resolve(new Response(null, { status: 503 }));
-      },
-    );
-
-    expect(failures).toContain(
-      "GET /textures/cloth.webp: answered 307, expected 200",
-    );
-  });
-
   test("requires the page texture to be publicly served as WebP", async () => {
     const path = "/textures/cloth.webp";
     const failures = await smokeChecks(

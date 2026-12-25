@@ -12,7 +12,3 @@ const meta = preview.meta({
 });
 
 export const Ready = meta.story({});
-
-export const Busy = meta.story({
-  args: { action: { run: fn(() => Promise.resolve(true)), busy: true } },
-});

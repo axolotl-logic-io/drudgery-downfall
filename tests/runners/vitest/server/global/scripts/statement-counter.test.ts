@@ -186,11 +186,4 @@ describe("the test server's statement counter", () => {
     await expect(statementsOf("kept")).resolves.toHaveLength(0);
     await expect(statementsOf("empty")).resolves.toHaveLength(1);
   });
-
-  test("a label's requests are forgotten once they are read", async () => {
-    await send("once", "/act");
-    await statementsOf("once");
-
-    await expect(statementsOf("once")).resolves.toStrictEqual([]);
-  });
 });

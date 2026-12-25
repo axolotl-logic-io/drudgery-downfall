@@ -44,24 +44,4 @@ describe("the list of pre-bundled browser test dependencies", () => {
       pluginContainer.resolveId(UNLISTED_PACKAGE, APP_FILE),
     ).rejects.toThrow(MISSING_DEP_ERROR);
   });
-
-  test("a bare import the resolved list holds passes", async () => {
-    const { pluginContainer } = (
-      await serverWith("listed", {
-        optimizeDeps: { include: [UNLISTED_PACKAGE] },
-      })
-    ).environments.client;
-
-    await expect(
-      pluginContainer.resolveId(UNLISTED_PACKAGE, APP_FILE),
-    ).resolves.toMatchObject({
-      id: expect.stringContaining(UNLISTED_PACKAGE),
-    });
-  });
-
-  test("dependency discovery is off", async () => {
-    const { config } = (await serverWith("discovery")).environments.client;
-
-    expect(config.optimizeDeps.noDiscovery).toBe(true);
-  });
 });

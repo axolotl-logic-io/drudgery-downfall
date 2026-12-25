@@ -18,8 +18,6 @@ interface ZoteroKey {
   readonly zoteroUserId: string;
 }
 
-// problem must never quote Zotero's answer, which can hold a token or someone's
-// library.
 function loggedFailure(
   kind: "busy" | "too-large" | "unavailable",
   operation: string,

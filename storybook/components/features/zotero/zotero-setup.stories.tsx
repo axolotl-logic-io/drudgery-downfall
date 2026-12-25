@@ -42,24 +42,6 @@ export const Disconnected = meta.story({
   },
 });
 
-export const NoLibraryAccess = meta.story({
-  args: {
-    outcome: "no-library",
-    setup: { kind: "not-connected" },
-  },
-});
-
-export const EarlierKeyKept = meta.story({
-  args: {
-    outcome: "earlier-key-kept",
-    setup: {
-      kind: "connected",
-      connection: { username: "maren.ashford" },
-      collections: LIBRARY_COLLECTIONS,
-    },
-  },
-});
-
 export const ConnectedWithCollections = meta.story({
   args: {
     outcome: "connected",

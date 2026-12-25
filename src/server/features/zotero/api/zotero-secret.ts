@@ -1,6 +1,3 @@
-// scripts/ops/seal-zotero-keys.ts imports this outside Next, so import no
-// values through @/.
-
 import { hmac } from "#src/server/shared/crypto.ts";
 import {
   readSessionSecret,

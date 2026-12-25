@@ -396,11 +396,7 @@
     },
 
     {
-      "includes": [
-        "playwright.config.ts",
-        "vitest.config.mts",
-        "tests/runners/playwright/global/test-kits/stable-playwright.spec.ts"
-      ],
+      "includes": ["playwright.config.ts", "vitest.config.mts"],
       "linter": {
         "rules": {
           "style": {

@@ -1,11 +1,6 @@
 import { fn } from "storybook/test";
 import preview from "#.storybook/preview.tsx";
-import {
-  FRACTIONAL_TALLY,
-  FRESH_TALLY,
-  SEVEN_DAY_TALLY,
-  TALLY_TODAY,
-} from "#storybook/shared/tallies.ts";
+import { SEVEN_DAY_TALLY, TALLY_TODAY } from "#storybook/shared/tallies.ts";
 import { CompactTally } from "@/components/features/tallies/tally-card.tsx";
 
 const meta = preview.meta({
@@ -19,14 +14,6 @@ const meta = preview.meta({
 
 export const SevenDays = meta.story({
   args: { tally: SEVEN_DAY_TALLY },
-});
-
-export const FractionalAndNegative = meta.story({
-  args: { tally: FRACTIONAL_TALLY },
-});
-
-export const FreshTally = meta.story({
-  args: { tally: FRESH_TALLY },
 });
 
 export const Busy = meta.story({

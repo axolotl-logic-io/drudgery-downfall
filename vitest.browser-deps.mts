@@ -1,8 +1,5 @@
 import type { Plugin, ViteUserConfig } from "vitest/config";
 
-// List every package that the browser tests import. Vite would otherwise find a
-// missing one mid-run and reload the tests.
-// @vitejs/plugin-react add theirs.
 const PREBUNDLED_DEPS: string[] = [
   "@base-ui/react/alert-dialog",
   "@base-ui/react/combobox",

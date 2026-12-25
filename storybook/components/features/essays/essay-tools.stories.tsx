@@ -4,7 +4,6 @@ import { EssayTools } from "@/components/features/essays/essay-tools.tsx";
 
 const WORD_GOAL = 1000;
 const GOAL_PARAGRAPHS = 10;
-const OVER_GOAL_WORDS = 1215;
 
 const meta = preview.meta({
   component: EssayTools,
@@ -32,17 +31,6 @@ export const GoalReached = meta.story({
       ...DRAFT_VIEW,
       wordGoal: WORD_GOAL,
       count: WORD_GOAL,
-      paragraphCount: GOAL_PARAGRAPHS,
-    },
-  },
-});
-
-export const GoalPassed = meta.story({
-  args: {
-    view: {
-      ...DRAFT_VIEW,
-      wordGoal: WORD_GOAL,
-      count: OVER_GOAL_WORDS,
       paragraphCount: GOAL_PARAGRAPHS,
     },
   },

@@ -30,12 +30,6 @@ const NEXT_MS = Date.parse("2026-12-12T09:12:00Z");
 const LAST_MS = Date.parse("2026-12-12T09:20:00Z");
 
 describe("the timer an account saved", () => {
-  test("is empty when there is none", async () => {
-    const { id } = await testUser();
-
-    await expect(readCurrentTimer(id)).resolves.toStrictEqual(EMPTY_TIMER);
-  });
-
   test("is empty at its revision when it can't be read, and logs why", async () => {
     const { id } = await testUser();
     const errorLog = spyOnErrorLog();

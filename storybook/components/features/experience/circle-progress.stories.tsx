@@ -7,7 +7,6 @@ import { experienceOf } from "@/rules/features/experience/experience.ts";
 const ADDING_PARTIAL = 4;
 const CHECKING_OFF_PARTIAL = 6;
 const WRITING_PARTIAL = 3;
-const CHECKING_OFF_AT_CIRCLE_TEN = 75;
 
 function barFrame(Story: ComponentType): JSX.Element {
   return (
@@ -37,16 +36,4 @@ export const Partial = meta.story({});
 
 export const NewUser = meta.story({
   args: { experience: experienceOf(NO_EVENTS, 0) },
-});
-
-export const AtCircleStart = meta.story({
-  args: {
-    experience: experienceOf(
-      {
-        ...NO_EVENTS,
-        "checking-off": CHECKING_OFF_AT_CIRCLE_TEN,
-      },
-      0,
-    ),
-  },
 });

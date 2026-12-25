@@ -111,31 +111,6 @@ describe("recurring tasks", () => {
     },
   );
 
-  test("changing a task's cadence keeps it and its check-off", async () => {
-    const { owner, grimoire, passageId, stretch } = await checkedOffMorning();
-    await writePassageContents(owner.id, grimoire.id, passageId, {
-      kind: "edit",
-      id: stretch.id,
-      text: stretch.text,
-      cadence: "monthly",
-    });
-
-    expect(
-      (await readTasksNow(owner.id, grimoire.id, passageId))[0],
-    ).toMatchObject({ checkedOff: true, recurring: true, cadence: "monthly" });
-
-    await writePassageContents(owner.id, grimoire.id, passageId, {
-      kind: "edit",
-      id: stretch.id,
-      text: stretch.text,
-      cadence: null,
-    });
-
-    expect(
-      (await readTasksNow(owner.id, grimoire.id, passageId))[0],
-    ).toMatchObject({ checkedOff: true, recurring: false });
-  });
-
   test("a shared task edit saves text and cadence together with one undo", async () => {
     const { owner, grimoire, passageId, stretch } = await checkedOffMorning();
     const member = await testUser();

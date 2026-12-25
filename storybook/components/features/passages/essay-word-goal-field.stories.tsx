@@ -8,5 +8,3 @@ const meta = preview.meta({
 });
 
 export const NoGoal = meta.story({});
-
-export const WithGoal = meta.story({ args: { initialValue: "2500" } });

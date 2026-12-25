@@ -35,14 +35,6 @@ export const EditToday = meta.story({
   },
 });
 
-export const FractionalAmount = meta.story({
-  args: {
-    label: EDIT_LABEL,
-    submit: SAVE,
-    initial: "-0.5",
-  },
-});
-
 export const Busy = meta.story({
   args: {
     initial: SEVEN_DAY_INITIAL,

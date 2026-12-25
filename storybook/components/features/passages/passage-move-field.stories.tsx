@@ -21,8 +21,6 @@ const meta = preview.meta({
   },
 });
 
-export const SameGrimoire = meta.story({});
-
 export const AnotherGrimoire = meta.story({
   play: async ({ canvas, userEvent }: PlayContext): Promise<void> => {
     await userEvent.click(

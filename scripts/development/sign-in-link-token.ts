@@ -1,4 +1,3 @@
-// Must match the link format in emailed-link.ts and better-auth.ts.
 import { createHash, randomBytes } from "node:crypto";
 import { DEVELOPER_EMAIL } from "./environment.ts";
 

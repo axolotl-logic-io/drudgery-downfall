@@ -27,8 +27,6 @@ async function endedFights(
   return [...ended, ...(await endedFights(tx, others))];
 }
 
-// Lock accounts before fights, as a fight's own change does, or the two can
-// deadlock.
 async function saveEndedFights(
   tx: Transaction,
   people: readonly UserId[],

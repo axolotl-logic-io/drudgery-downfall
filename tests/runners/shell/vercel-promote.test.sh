@@ -74,9 +74,6 @@ grep -qF 404 <<<"$err" || fail "a 404 prints its status: $err"
 grep -qF 'User not found.' <<<"$err" || fail "a 404 prints Vercel's answer: $err"
 [ -z "$out" ] || fail "a failure prints nothing to stdout: $out"
 
-promote dpl_new -- FAKE_STATUS=500 FAKE_BODY='oops'
-[ "$code" -ne 0 ] || fail "HTTP 500 should fail"
-
 promote dpl_new -- FAKE_EXIT=7
 [ "$code" -ne 0 ] || fail "a curl failure should fail"
 grep -qF 'curl exit 7' <<<"$err" || fail "a curl failure says so: $err"

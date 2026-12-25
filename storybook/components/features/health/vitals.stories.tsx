@@ -5,8 +5,6 @@ import { MAX_HEALTH } from "@/data/features/health/health.ts";
 import { experienceOf } from "@/rules/features/experience/experience.ts";
 
 const CHECKING_OFF_STEPS = 40;
-const LOW_HEALTH = 15;
-const HALF_HEALTH: number = MAX_HEALTH / 2;
 const NO_HEALTH = 0;
 
 const EXPERIENCED = experienceOf(
@@ -23,10 +21,6 @@ const meta = preview.meta({
 });
 
 export const Full = meta.story({});
-
-export const Half = meta.story({ args: { health: HALF_HEALTH } });
-
-export const Low = meta.story({ args: { health: LOW_HEALTH } });
 
 export const Empty = meta.story({ args: { health: NO_HEALTH } });
 

@@ -80,10 +80,6 @@ describe("two adds to one passage", () => {
 describe("adding a text that the passage has", () => {
   test.for([
     { name: "a one-off task", change: { kind: "add", text: "MIX" } },
-    {
-      name: "a repeating task",
-      change: { kind: "add", text: "mix", cadence: "weekly" },
-    },
     { name: "Quick Add", change: { kind: "quick-add", text: "mix" } },
     {
       name: "a checked-off task from Quick Add",

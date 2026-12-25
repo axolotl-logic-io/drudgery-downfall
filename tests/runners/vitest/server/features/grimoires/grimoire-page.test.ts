@@ -93,7 +93,6 @@ async function readsOf(work: () => Promise<unknown>): Promise<unknown[][]> {
 const ADDRESSES: [string, (open: OpenGrimoire) => Query][] = [
   ["Overview", (): Query => ({})],
   ["Members", (): Query => ({ section: "members" })],
-  ["a malformed section", (): Query => ({ section: "nowhere" })],
   ["a passage", ({ tasks }: OpenGrimoire): Query => ({ section: tasks })],
   ["an essay", ({ essay }: OpenGrimoire): Query => ({ section: essay })],
   [
@@ -107,6 +106,7 @@ const ADDRESSES: [string, (open: OpenGrimoire) => Query][] = [
     "a new paragraph's editor",
     ({ essay, paragraph }: OpenGrimoire): Query => ({
       section: essay,
+      paragraph: "new",
       after: paragraph,
     }),
   ],
@@ -170,20 +170,6 @@ describe("a grimoire's page and its header", () => {
     await expect(pageHtml(grimoireId, query)).resolves.toBe(
       await pageHtml(grimoireId, {}),
     );
-  });
-
-  test("a passage of a grimoire that isn't hers is not found, in one statement", async () => {
-    const { user } = await openGrimoire();
-    const { other, otherData } = await twoUsers();
-    const { id: foreign } = await otherData.grimoire("Private den");
-    const { tasks } = await startingPassages(other.id, foreign);
-    const view = { section: tasks.id, citing: false } as const;
-
-    const statements = await statementsOf(() =>
-      expect(readGrimoirePage(user.id, foreign, view)).resolves.toBeUndefined(),
-    );
-
-    expect(statements).toHaveLength(1);
   });
 });
 

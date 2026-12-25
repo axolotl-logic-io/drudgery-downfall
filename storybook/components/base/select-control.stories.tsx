@@ -1,9 +1,6 @@
 import { fn } from "storybook/test";
 import preview from "#.storybook/preview.tsx";
-import {
-  CADENCE_OPTIONS,
-  openCadenceList,
-} from "#storybook/shared/cadence-select.ts";
+import { CADENCE_OPTIONS } from "#storybook/shared/cadence-select.ts";
 import { SelectControl } from "@/components/base/field.tsx";
 
 const meta = preview.meta({
@@ -18,5 +15,3 @@ const meta = preview.meta({
 });
 
 export const Default = meta.story({});
-
-export const Open = meta.story({ play: openCadenceList });

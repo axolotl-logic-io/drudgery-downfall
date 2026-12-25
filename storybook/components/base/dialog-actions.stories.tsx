@@ -27,15 +27,6 @@ export const Default = meta.story({
   ),
 });
 
-export const Sticky = meta.story({
-  render: () => (
-    <DialogActions sticky={true}>
-      <DialogCancel>Cancel</DialogCancel>
-      <Button type="submit">Save</Button>
-    </DialogActions>
-  ),
-});
-
 export const CancelDisabled = meta.story({
   render: () => (
     <DialogActions>

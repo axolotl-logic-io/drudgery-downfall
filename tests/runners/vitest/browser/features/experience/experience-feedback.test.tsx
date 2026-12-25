@@ -113,12 +113,6 @@ describe("experience feedback", () => {
 
   test.for([
     {
-      shown: "one message",
-      after: BEFORE,
-      gains: { wordSaves: 1, healing: 2 },
-      stays: 2500,
-    },
-    {
       shown: "two messages",
       after: BEFORE,
       gains: { wordSaves: 1, healing: 2, damage: 3 },

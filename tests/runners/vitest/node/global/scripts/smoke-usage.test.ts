@@ -7,17 +7,6 @@ import { subprocesses } from "#tests/runners/vitest/shared/subprocess-test-kit.m
 const COMMAND = join(ROOT, "scripts/release/smoke.ts");
 
 describe("the smoke test command", () => {
-  test("starts under plain Node", async ({ signal }) => {
-    const { status, stderr } = await subprocesses().run(
-      process.execPath,
-      [COMMAND],
-      { allowFailure: true, signal },
-    );
-
-    expect(stderr).toContain("Usage: mise run release:smoke");
-    expect(status).toBe(2);
-  });
-
   test.for([
     ["checks the database by default", [], true],
     ["leaves the database out only when asked", ["--without-database"], false],

@@ -1,6 +1,3 @@
-// Every query on a grimoire, on what it holds, or on a user's Zotero
-// connection, events and invitations must filter through these predicates. A
-// table without one here must compare its user_id with the acting user.
 import { and, eq, exists, inArray, type SQL, sql } from "drizzle-orm";
 import { QueryBuilder } from "drizzle-orm/pg-core";
 import type { UserId } from "@/domain/shared/ids.ts";

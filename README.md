@@ -35,7 +35,7 @@ To list the databases of worktrees that no longer exist, run `mise run db:cleanu
 
 ## Where code goes
 
-A `features/` folder holds one folder per feature. A feature has the same name everywhere.
+A `features/` folder holds one folder per feature.
 
 ```text
 src/
@@ -76,13 +76,3 @@ tests/
     shell/          the shell scripts
   shared/           helpers for every runner
 ```
-
-## Import a module
-
-Never start an import with `../`. Use one of these paths instead:
-
-- `./` for a file in the same folder or below it.
-- `@/` for a file in `src/`, such as `@/rules/features/health/battle.ts`.
-- `#` for a path from the repository root, such as `#tests/shared/scratch-directory.mts`.
-
-Node, Next's config, Playwright's config and drizzle-kit can't read `@/`. A module that one of them loads, such as a script, imports from `src/` with `#src/`.

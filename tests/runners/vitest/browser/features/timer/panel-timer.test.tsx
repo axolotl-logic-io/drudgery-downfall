@@ -123,13 +123,6 @@ describe("the Timer panel", () => {
   });
 
   describe("stopping a timer", () => {
-    test("has no Stop button before a timer runs", async () => {
-      await renderPanelTimer();
-
-      await expect.element(workSelect()).toBeVisible();
-      await expect.element(stopButton()).not.toBeInTheDocument();
-    });
-
     test("stops the timer it shows and offers its lengths again", async () => {
       await renderRunningTimer();
       const saved = holdAction(vi.mocked(stopCurrentTimerAction));

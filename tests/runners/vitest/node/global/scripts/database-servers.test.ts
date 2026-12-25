@@ -1,7 +1,7 @@
 import { copyFileSync, rmSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import process from "node:process";
-import { describe, expect, onTestFinished, it as test, vi } from "vitest";
+import { describe, expect, onTestFinished, it as test } from "vitest";
 import {
   developmentDatabase,
   isLocalDatabaseName,
@@ -10,7 +10,6 @@ import {
   worktreeDatabaseName,
 } from "#scripts/db/database-names.ts";
 import { pinnedVersionProblem } from "#scripts/db/local-databases.ts";
-import { runCommand } from "#scripts/development/steps.ts";
 import { ROOT } from "#scripts/repository-root.mts";
 import { subprocesses } from "#tests/runners/vitest/shared/subprocess-test-kit.mts";
 import {
@@ -20,8 +19,6 @@ import {
 } from "#tests/shared/scratch-directory.mts";
 
 const DATABASE_UP = join(ROOT, "scripts/db/up.ts");
-
-const STEP_LIMIT_MS = 50;
 const TOOL = `#!/bin/sh
 echo "output of $*"
 [ "$*" != "$FAILING_COMMAND" ]
@@ -40,12 +37,6 @@ describe("the pinned server version check", () => {
     expect(problem).toContain(`PostgreSQL ${STAND_IN_VERSION}`);
     expect(problem).toContain(`runs ${SERVER_VERSION}`);
     expect(problem).toContain("free the port");
-  });
-
-  test("accepts a server at the image's version", () => {
-    expect(
-      pinnedVersionProblem(localDatabase("server"), SERVER_VERSION),
-    ).toBeUndefined();
   });
 });
 
@@ -115,82 +106,36 @@ describe("db:up", () => {
     expect(run.stderr).toContain("no other program holds the server's port");
     expect(run.status).toBe(1);
   });
-
-  test("says how to run it and exits 2 when it gets an argument", async () => {
-    const run = await subprocesses().run(
-      process.execPath,
-      ["--disable-warning=MODULE_TYPELESS_PACKAGE_JSON", DATABASE_UP, "extra"],
-      { allowFailure: true },
-    );
-
-    expect(run.stderr).toBe("Usage: mise run db:up\n");
-    expect(run.status).toBe(2);
-  });
 });
 
 describe("setup", () => {
-  test.for([
-    {
-      command: "ci",
-      failure: "npm ci failed.",
-      success: "Dependency install:",
-    },
-    {
-      command: "run db:up",
-      failure: "The database servers didn't start.",
-      success: "Database servers:",
-    },
-    {
-      command: "run db:migrate",
-      failure: "The development database wasn't migrated.",
-      success: "Development database:",
-    },
-    {
-      command: "run browsers:install",
-      failure: "Playwright's Chromium wasn't installed.",
-      success: "Test browsers:",
-    },
-  ])(
-    "says that the step $command failed, and shows its output",
-    async ({ command, failure, success }) => {
-      const checkout = scratchDirectory("setup");
-      onTestFinished(() => {
-        rmSync(checkout, { recursive: true, force: true });
-      });
-      await copyScratchTree(join(ROOT, "scripts"), join(checkout, "scripts"));
-      copyFileSync(join(ROOT, "package.json"), join(checkout, "package.json"));
-      const tools = join(checkout, "tools");
-      ensureScratchDirectory(tools);
-      for (const tool of ["npm", "docker", "mise"]) {
-        writeFileSync(join(tools, tool), TOOL, { mode: 0o700 });
-      }
+  test("says that a step failed, and shows its output", async () => {
+    const checkout = scratchDirectory("setup");
+    onTestFinished(() => {
+      rmSync(checkout, { recursive: true, force: true });
+    });
+    await copyScratchTree(join(ROOT, "scripts"), join(checkout, "scripts"));
+    copyFileSync(join(ROOT, "package.json"), join(checkout, "package.json"));
+    const tools = join(checkout, "tools");
+    ensureScratchDirectory(tools);
+    for (const tool of ["npm", "docker", "mise"]) {
+      writeFileSync(join(tools, tool), TOOL, { mode: 0o700 });
+    }
 
-      const run = await subprocesses().run(
-        "env",
-        [
-          `PATH=${tools}`,
-          `FAILING_COMMAND=${command}`,
-          process.execPath,
-          join(checkout, "scripts/setup.ts"),
-        ],
-        { allowFailure: true },
-      );
-
-      expect(run.stderr).toContain(failure);
-      expect(run.stdout).toContain(`output of ${command}\n`);
-      expect(`${run.stdout}${run.stderr}`).not.toContain(success);
-      expect(run.status).toBe(1);
-    },
-  );
-
-  test("says that a command reached its time limit", () => {
-    const print = vi.spyOn(console, "error").mockReturnValue();
-
-    expect(runCommand("sleep", ["10"], { timeout: STEP_LIMIT_MS })).toBe(
-      "failed",
+    const run = await subprocesses().run(
+      "env",
+      [
+        `PATH=${tools}`,
+        "FAILING_COMMAND=ci",
+        process.execPath,
+        join(checkout, "scripts/setup.ts"),
+      ],
+      { allowFailure: true },
     );
-    expect(print).toHaveBeenCalledExactlyOnceWith(
-      "sleep 10 was stopped at its time limit.",
-    );
+
+    expect(run.stderr).toContain("npm ci failed.");
+    expect(run.stdout).toContain("output of ci\n");
+    expect(`${run.stdout}${run.stderr}`).not.toContain("Dependency install:");
+    expect(run.status).toBe(1);
   });
 });

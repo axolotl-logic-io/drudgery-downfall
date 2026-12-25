@@ -22,7 +22,3 @@ const meta = preview.meta({
 });
 
 export const Default = meta.story({});
-
-export const Sheet = meta.story({
-  args: { sheet: true },
-});

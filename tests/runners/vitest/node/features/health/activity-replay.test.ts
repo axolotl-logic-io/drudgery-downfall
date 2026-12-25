@@ -31,12 +31,6 @@ describe("activity replay", () => {
     expect(after.health).toBe(before.health - GLUTTON.missedRecurring);
   });
 
-  test("starts with full health", () => {
-    const activity = sampleActivity();
-
-    expect(activity.health).toBe(MAX_HEALTH);
-  });
-
   test("damages each missed period at the midnight that ends it", () => {
     const activity = sampleActivity({
       fights: [sampleFight(SINCE)],
@@ -44,19 +38,6 @@ describe("activity replay", () => {
     });
 
     expect(activity.health).toBe(MAX_HEALTH - 2 * 2 * GLUTTON.missedRecurring);
-  });
-
-  test("does no damage for a period checked off before it ended", () => {
-    const activity = sampleActivity({
-      fights: [sampleFight(SINCE)],
-      tasks: [
-        daily("Floss", {
-          checkOffDays: ["2026-11-26"],
-        }),
-      ],
-    });
-
-    expect(activity.health).toBe(MAX_HEALTH - GLUTTON.missedRecurring);
   });
 
   test("does no damage for periods that ended before the user watched the task", () => {

@@ -39,8 +39,6 @@ jobs:
         env:
           MISE_GITHUB_TOKEN: ${{ github.token }}
 
-      # This job holds secrets, so run no install scripts and restore no shared
-      # cache.
       - run: npm ci --ignore-scripts --no-audit --no-fund
         timeout-minutes: 5
 

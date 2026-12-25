@@ -1,6 +1,3 @@
-// Keep every test that advances time here. Files share the table, and another
-// file's clock could delete live rows.
-
 import { eq, like } from "drizzle-orm";
 import { describe, expect, test } from "vitest";
 import { withOtherSessionSecret } from "#tests/runners/vitest/server/shared/session-secret-test-kit.ts";

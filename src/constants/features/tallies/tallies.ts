@@ -1,4 +1,3 @@
-// src/copy/features/tallies/tallies.ts says "seven".
 const TALLY_DAYS = 7;
 
 // The tally_days.total column uses these, so a change needs a migration.

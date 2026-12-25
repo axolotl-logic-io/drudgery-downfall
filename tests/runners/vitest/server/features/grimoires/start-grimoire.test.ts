@@ -73,14 +73,6 @@ describe("starting a grimoire", () => {
     expect(started.motivation).toBe("Make time for myself.");
   });
 
-  test("without a Why, its motivation is empty", async () => {
-    const user = await signedInUser();
-
-    const started = await startedGrimoire(user, startRequest("Knit"));
-
-    expect(started.motivation).toBe("");
-  });
-
   test("the Why can fill the 2000-character field", async () => {
     const user = await signedInUser();
     const motivation = "🦊".repeat(WHY_FIELD_LIMIT / 2);

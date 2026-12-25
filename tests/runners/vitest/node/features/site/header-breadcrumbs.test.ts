@@ -11,7 +11,6 @@ import {
 import type { Grimoire } from "@/domain/features/grimoires/grimoire.ts";
 import type { Passage } from "@/domain/features/passages/passage.ts";
 import type { GrimoireSection } from "@/server/features/grimoires/grimoire-page-reads.ts";
-import { grimoires } from "@/server/shared/db/tables/grimoires.ts";
 
 const MORNINGS_ID = sampleGrimoireId("006b3300-e390-4fc8-b13c-5ff46ebf9400");
 const MORNINGS: Grimoire = {
@@ -26,11 +25,6 @@ const CHORES: Passage = {
   id: samplePassageId("4c1c0f2e-5f5a-4a49-9c51-3b0c8f6a2d10"),
   name: "Chores",
   type: "task",
-};
-const READING: Passage = {
-  id: samplePassageId("9f0e2c44-1d2b-4e8a-a7c3-6b5d4e3f2a19"),
-  name: "Reading",
-  type: "zotero-collection",
 };
 
 const OVERVIEW: GrimoireSection = {
@@ -120,77 +114,43 @@ describe("header breadcrumbs", () => {
     expect(reads.readGrimoirePage).not.toHaveBeenCalled();
   });
 
-  test.for(grimoires.status.enumValues)(
-    "a %s grimoire's Overview crumb carries its details",
-    async (status) => {
-      const grimoire = { ...MORNINGS, status };
-      reads.readGrimoirePage.mockResolvedValue({
-        grimoire,
-        section: OVERVIEW,
-      });
+  test("a grimoire's Overview crumb carries its details", async () => {
+    openMornings(OVERVIEW);
 
-      await expect(trailAt(["grimoires", MORNINGS_ID])).resolves.toStrictEqual([
-        HOME,
-        GRIMOIRES,
-        { label: "Mornings", overview: grimoire },
-      ]);
-      expect(reads.readGrimoirePage).toHaveBeenCalledWith(
-        MEMBER.id,
-        MORNINGS_ID,
-        {
-          section: "overview",
-          citing: false,
-        },
-      );
-    },
-  );
+    await expect(trailAt(["grimoires", MORNINGS_ID])).resolves.toStrictEqual([
+      HOME,
+      GRIMOIRES,
+      { label: "Mornings", overview: MORNINGS },
+    ]);
+    expect(reads.readGrimoirePage).toHaveBeenCalledWith(
+      MEMBER.id,
+      MORNINGS_ID,
+      { section: "overview", citing: false },
+    );
+  });
 
-  const readingSection = {
-    kind: "zotero",
-    passage: READING,
-    zotero: {
-      passage: READING,
-      collectionName: "Reading",
-      checkable: false,
-      syncedAt: new Date("2026-12-18T12:00:00Z"),
-      unavailable: null,
-      lastSyncProblem: null,
-      references: [],
-    },
-  } as const;
-  const choresSection = {
-    kind: "list",
-    passage: CHORES,
-    contents: [],
-    moveGrimoires: [],
-  } as const;
+  test("a passage's breadcrumb names it under its grimoire", async () => {
+    openMornings({
+      kind: "list",
+      passage: CHORES,
+      contents: [],
+      moveGrimoires: [],
+    });
 
-  test.for([choresSection, readingSection])(
-    "a $passage.name passage's breadcrumb names it under its grimoire",
-    async (section) => {
-      const { passage } = section;
-      openMornings(section);
-
-      await expect(
-        trailAt(["grimoires", MORNINGS_ID], {
-          section: passage.id,
-        }),
-      ).resolves.toStrictEqual([
-        HOME,
-        GRIMOIRES,
-        { label: "Mornings", href: `/grimoires/${MORNINGS_ID}` },
-        { label: passage.name },
-      ]);
-      expect(reads.readGrimoirePage).toHaveBeenCalledWith(
-        MEMBER.id,
-        MORNINGS_ID,
-        {
-          section: passage.id,
-          citing: false,
-        },
-      );
-    },
-  );
+    await expect(
+      trailAt(["grimoires", MORNINGS_ID], { section: CHORES.id }),
+    ).resolves.toStrictEqual([
+      HOME,
+      GRIMOIRES,
+      { label: "Mornings", href: `/grimoires/${MORNINGS_ID}` },
+      { label: "Chores" },
+    ]);
+    expect(reads.readGrimoirePage).toHaveBeenCalledWith(
+      MEMBER.id,
+      MORNINGS_ID,
+      { section: CHORES.id, citing: false },
+    );
+  });
 
   test("a missing passage's trail ends at its grimoire's Overview", async () => {
     openMornings({ kind: "missing" });

@@ -53,7 +53,7 @@ async function createSignInLink(
     );
     await client.query("COMMIT");
   } catch (error) {
-    // A database error may name the database URL; report only the step.
+    // A database error may name the database URL.
     throw new Error(
       "Could not save a sign-in link in the development database. Check that Docker is running, then run mise run setup.",
       { cause: error },

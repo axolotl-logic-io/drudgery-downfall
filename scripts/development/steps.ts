@@ -1,4 +1,4 @@
-// Runs before npm ci, so it imports only Node built-ins.
+// Runs before npm ci.
 
 import { spawnSync } from "node:child_process";
 import process from "node:process";

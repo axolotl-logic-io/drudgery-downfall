@@ -1,5 +1,3 @@
-// Never log PostgreSQL's detail, which can hold a row's values.
-
 import { DrizzleQueryError } from "drizzle-orm";
 import { z } from "zod";
 import type { AppErrorCase } from "@/domain/shared/app-error.ts";

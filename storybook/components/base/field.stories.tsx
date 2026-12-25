@@ -27,10 +27,3 @@ export const WithError = meta.story({
 export const Disabled = meta.story({
   args: { disabled: true },
 });
-
-export const LongContent = meta.story({
-  args: {
-    defaultValue:
-      "A very long grimoire name that remains readable within a narrow phone viewport",
-  },
-});

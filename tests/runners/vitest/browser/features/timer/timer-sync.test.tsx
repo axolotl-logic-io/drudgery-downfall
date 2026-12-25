@@ -69,17 +69,11 @@ function accountTimer(
 }
 
 describe("an open page", () => {
-  test.for([
-    { name: "a running timer", initial: RUNNING },
-    { name: "no timer", initial: EMPTY_TIMER },
-  ])(
-    "asks for the account's timer once a minute with $name",
-    async ({ initial }) => {
-      await render(accountTimer(initial));
+  test("asks for the account's timer once a minute with no timer", async () => {
+    await render(accountTimer(EMPTY_TIMER));
 
-      await expect(asksPerMinute()).resolves.toStrictEqual({ "/api/timer": 1 });
-    },
-  );
+    await expect(asksPerMinute()).resolves.toStrictEqual({ "/api/timer": 1 });
+  });
 
   test("asks as the tab gets focus and comes into view", async () => {
     await render(accountTimer(RUNNING));

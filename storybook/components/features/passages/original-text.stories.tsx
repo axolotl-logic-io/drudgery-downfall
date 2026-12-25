@@ -9,8 +9,6 @@ const meta = preview.meta({
   },
 });
 
-export const OneLine = meta.story({});
-
 export const SeveralLines = meta.story({
   args: {
     label: "Note",

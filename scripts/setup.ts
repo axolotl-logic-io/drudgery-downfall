@@ -1,5 +1,4 @@
-// Runs before npm ci, so it imports only Node built-ins and this folder's
-// files.
+// Runs before npm ci.
 
 import process from "node:process";
 import { devOrigin } from "#scripts/development/dev-address.ts";

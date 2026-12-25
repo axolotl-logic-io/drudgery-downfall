@@ -16,23 +16,6 @@ const meta = preview.meta({
 
 export const Default = meta.story({});
 
-export const Copied = meta.story({
-  beforeEach: (): (() => void) => {
-    const write = spyOn(navigator.clipboard, "writeText").mockResolvedValue(
-      undefined,
-    );
-    return (): void => {
-      write.mockRestore();
-    };
-  },
-  play: async ({ canvas, userEvent }: PlayContext): Promise<void> => {
-    await userEvent.click(
-      canvas.getByRole("button", { name: TIMER_COPY.copyTimerUrl }),
-    );
-    await within(document.body).findByText(TIMER_COPY.copied);
-  },
-});
-
 export const ClipboardRefused = meta.story({
   beforeEach: (): (() => void) => {
     const write = spyOn(navigator.clipboard, "writeText").mockRejectedValue(

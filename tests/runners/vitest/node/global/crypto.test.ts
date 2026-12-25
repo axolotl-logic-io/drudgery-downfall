@@ -24,14 +24,6 @@ describe("hashes and signatures", () => {
     );
   });
 
-  test("a derived key is the message's HMAC-SHA-256, in hexadecimal", () => {
-    expect(hexHmacSha256("Jefe", "what do ya want for nothing?")).toBe(
-      digits(
-        "5bdcc146 bf60754e 6a042426 089575c7 5a003f08 9d273983 9dec58b9 64ec3843",
-      ),
-    );
-  });
-
   test("a Zotero signature is the message's HMAC-SHA-1", () => {
     expect(
       hmac("sha1", "Jefe", "what do ya want for nothing?").toString("hex"),

@@ -1,4 +1,3 @@
-// A new font needs its OFL.txt here and an entry in /licenses/fonts.txt.
 import localFont from "next/font/local";
 
 const sourceSerif = localFont({

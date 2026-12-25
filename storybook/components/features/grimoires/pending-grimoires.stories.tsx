@@ -39,9 +39,3 @@ export const MultipleInvitations = meta.story({
     grimoires: INVITATIONS,
   },
 });
-
-export const SingleInvitation = meta.story({
-  args: {
-    grimoires: INVITATIONS.slice(0, 1),
-  },
-});

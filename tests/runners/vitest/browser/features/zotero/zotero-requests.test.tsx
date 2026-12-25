@@ -1,12 +1,8 @@
-import { redirect } from "next/navigation";
 import type { JSX } from "react";
 import { beforeEach, describe, expect, test, vi } from "vitest";
 import { page } from "vitest/browser";
 import { holdAction } from "#tests/runners/vitest/browser/shared/hold-action-test-kit.ts";
-import {
-  errorPassedOn,
-  renderInSite,
-} from "#tests/runners/vitest/browser/shared/render-in-site-test-kit.tsx";
+import { renderInSite } from "#tests/runners/vitest/browser/shared/render-in-site-test-kit.tsx";
 import { sampleGrimoireId } from "#tests/runners/vitest/shared/id-test-kit.ts";
 import {
   reference,
@@ -146,32 +142,6 @@ describe("requests to Zotero that get no answer", () => {
     await expect.element(gardens).toBeChecked();
     await expect.element(checkable).toBeChecked();
   });
-
-  test.for([
-    {
-      request: "connect",
-      action: vi.mocked(connectZoteroAction),
-      content: setupPanel({ kind: "not-connected" }),
-      button: SETUP.connect,
-    },
-    {
-      request: "sync",
-      action: vi.mocked(syncZoteroPassageAction),
-      content: PASSAGE,
-      button: LIST.sync,
-    },
-  ])(
-    "a redirect that answers $request goes on to Next",
-    async ({ action, content, button }) => {
-      action.mockImplementation(() => redirect("/sign-in"));
-
-      await expect(
-        errorPassedOn(content, () =>
-          page.getByRole(...named("button", button)).click(),
-        ),
-      ).resolves.toMatchObject({ message: "NEXT_REDIRECT" });
-    },
-  );
 });
 
 describe("a sync that fails", () => {

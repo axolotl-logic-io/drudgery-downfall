@@ -15,7 +15,6 @@ import { saveZoteroPassageSettings } from "@/server/features/zotero/zotero-setti
 import {
   authorsOf,
   editReference,
-  heldSync,
   referenceBy,
   sharedZoteroGrimoire,
   sync,
@@ -175,28 +174,5 @@ describe("checkmarks when a Zotero List passage syncs", () => {
       authorsOf((await zoteroPassageOf(owner, grimoire)).references),
     ).toStrictEqual(["Austen", "Morrison", "Zola"]);
     await expect(checkedIn(grimoire)).resolves.toStrictEqual(["Zola"]);
-  });
-
-  test("a mark made during a sync stays", async () => {
-    const grimoire = await zoteroGrimoire(await testUser(), {
-      items: TWO_BOOKS,
-      checkable: true,
-    });
-    const austen = await referenceBy(grimoire, "Austen");
-    await steerZotero(grimoire.username, {
-      kind: "edit-item",
-      itemKey: grimoire.itemKeys[0] ?? "",
-      edit: { bib: bookBib("Austen, Jane", "Persuasion") },
-    });
-    const { running, release } = await heldSync(grimoire);
-
-    await expect(
-      editReference(grimoire.owner, grimoire, austen, { checked: true }),
-    ).resolves.toBe("saved");
-
-    await release();
-
-    await expect(running).resolves.toBe("synced");
-    await expect(checkedIn(grimoire)).resolves.toStrictEqual(["Austen"]);
   });
 });

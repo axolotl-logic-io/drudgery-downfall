@@ -44,8 +44,6 @@ function parseParagraphTarget(
   return undefined;
 }
 
-// The page and header must pass equal views, so Next answers both from one
-// read.
 function grimoireDestination({
   section,
   paragraph,
