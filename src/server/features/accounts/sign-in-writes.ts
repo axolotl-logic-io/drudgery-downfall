@@ -1,14 +1,16 @@
 import { eq, type SQL, sql } from "drizzle-orm";
 import type { WithSubquery } from "drizzle-orm/subquery";
+import { getTranslations } from "next-intl/server";
 import { DEFAULT_TIME_ZONE } from "@/constants/features/accounts/accounts.ts";
 import type { UserNameCheck } from "@/domain/features/accounts/user-name.ts";
-import type { UserId } from "@/domain/shared/ids.ts";
+import type { Translate } from "@/i18n/translate.ts";
 import {
   LINK_EMAIL,
   signInLinkIdentifier,
 } from "@/server/features/accounts/better-auth.ts";
 import { isUnexpiredLink } from "@/server/features/accounts/sign-in-link-reads.ts";
 import { knownTimeZone } from "@/server/features/accounts/user-writes.ts";
+import { firstGrimoireParts } from "@/server/features/grimoires/first-grimoire.ts";
 import type { Transaction } from "@/server/shared/db/client.ts";
 import { accountGrimoireIds } from "@/server/shared/db/grimoire-read-cache.ts";
 import { expireReads } from "@/server/shared/db/read-cache.ts";
@@ -29,21 +31,24 @@ function signUpTimeZone({ timeZone }: SignUpDetails): SQL {
   return sql`coalesce(${knownTimeZone(timeZone)}, ${DEFAULT_TIME_ZONE})`;
 }
 
-function signUpPart(
+function signUpParts(
   tx: Transaction,
+  t: Translate,
   account: string,
   details: SignUpDetails,
-): WithSubquery {
+): readonly WithSubquery[] {
   const accountPart = sql.identifier(account);
   const name = signUpName(details);
-  return tx.$with("signed_up", {}).as(sql`
+  const signedUp = tx.$with("signed_up", {}).as(sql`
     update ${users} set account_state = 'signed_up',
       name = coalesce(${users.name}, ${name}),
       time_zone = ${signUpTimeZone(details)}
     from ${accountPart}
     where ${users.id} = ${accountPart}.id
       and ${users.accountState} = 'invited' and ${name}::text is not null
+    returning ${users.id}
   `);
+  return [signedUp, ...firstGrimoireParts(tx, t)];
 }
 
 async function signUpWithLink(
@@ -52,8 +57,9 @@ async function signUpWithLink(
   now: Date,
 ): Promise<void> {
   const link = isUnexpiredLink(signInLinkIdentifier(token), now);
+  const t = await getTranslations();
   const saved = await writeTransaction("signUp", async (tx) => {
-    const { rows } = await tx.execute<{ id: UserId }>(sql`
+    const signedUp = tx.$with("signed_up", {}).as(sql`
       insert into ${users} (email, name, time_zone)
       select ${LINK_EMAIL}, ${signUpName(details)}, ${signUpTimeZone(details)}
       from ${verifications} where ${link}
@@ -63,7 +69,10 @@ async function signUpWithLink(
       where ${users.accountState} = 'invited'
       returning id
     `);
-    const [account] = rows;
+    const [account] = await tx
+      .with(signedUp, ...firstGrimoireParts(tx, t))
+      .select({ id: sql`id`.mapWith(users.id) })
+      .from(sql`signed_up`);
     if (account === undefined) {
       return [];
     }
@@ -78,4 +87,4 @@ async function signUpWithLink(
 }
 
 export type { SignUpDetails };
-export { signUpName, signUpPart, signUpWithLink };
+export { signUpName, signUpParts, signUpWithLink };

@@ -307,6 +307,10 @@
     },
     "artCredit": "Monster art by Cathelineau, Lorc and Delapouite, from <source>game-icons.net</source>, <license>CC BY 3.0</license>"
   },
+  "firstGrimoire": {
+    "name": "Primary",
+    "passage": "Tasks"
+  },
   "forms": {
     "characterLimit": "Up to {max, number} characters."
   },

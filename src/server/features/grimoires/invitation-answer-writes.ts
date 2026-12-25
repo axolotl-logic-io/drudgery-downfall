@@ -1,12 +1,14 @@
 import { and, eq, gt, inArray, type SQL, sql } from "drizzle-orm";
+import { getTranslations } from "next-intl/server";
 import type { GrimoireId, UserId } from "@/domain/shared/ids.ts";
+import type { Translate } from "@/i18n/translate.ts";
 import { TOKEN_FORMAT } from "@/server/features/accounts/emailed-link.ts";
 import { findEmailedLink } from "@/server/features/accounts/emailed-link-reads.ts";
 import type { SignInLink } from "@/server/features/accounts/sign-in-link-reads.ts";
 import {
   type SignUpDetails,
   signUpName,
-  signUpPart,
+  signUpParts,
 } from "@/server/features/accounts/sign-in-writes.ts";
 import { saveEndedFights } from "@/server/features/fights/fight-results.ts";
 import { hexSha256 } from "@/server/shared/crypto.ts";
@@ -116,6 +118,7 @@ const ACCEPTED_FIELDS = {
 
 async function acceptIn(
   tx: Transaction,
+  t: Translate,
   invitation: SQL | undefined,
   details: SignUpDetails,
 ): Promise<Row<typeof ACCEPTED_FIELDS> | undefined> {
@@ -138,7 +141,7 @@ async function acceptIn(
         returning ${grimoireInvitations.grimoireId}, ${grimoireInvitations.inviteeId}
       `),
       tx.$with("joined", {}).as(JOINED),
-      signUpPart(tx, "account", details),
+      ...signUpParts(tx, t, "account", details),
     )
     .select(ACCEPTED_FIELDS)
     .from(sql`link left join account on true`);
@@ -157,6 +160,7 @@ async function acceptInvitationLink(
     eq(grimoireInvitations.tokenHash, hexSha256(token)),
     gt(grimoireInvitations.linkExpiresAt, now),
   );
+  const t = await getTranslations();
   const { inviteeId, signInLink, accepted } = await writeTransaction(
     "acceptInvitationLink",
     async (tx) => {
@@ -169,7 +173,7 @@ async function acceptInvitationLink(
       await saveEndedFights(tx, found.fighters);
       return {
         ...found,
-        accepted: await acceptIn(tx, invitation, details),
+        accepted: await acceptIn(tx, t, invitation, details),
       };
     },
   );
