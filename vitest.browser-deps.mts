@@ -6,6 +6,7 @@ const PREBUNDLED_DEPS: string[] = [
   "@base-ui/react/dialog",
   "@base-ui/react/menu",
   "@base-ui/react/tabs",
+  "@sentry/browser",
   "culori",
   "docx",
   "drizzle-orm",

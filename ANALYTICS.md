@@ -98,7 +98,11 @@ Each row has the account ID, the route, the kind of device, and one of these mea
 
 ### Errors
 
-Each row has the account ID when someone is signed in, the time, the error's name, its cleaned message, where in the code it happened, the route where there is one, the browser, and the kind of device. It also has up to 20 steps that came before the error, such as a page change or a request. A database error also has the query, without the values in it.
+Each row has the account ID when someone is signed in, the time, the error's name, its cleaned message, where in the code it happened, the route where there is one, the browser, and the kind of device. Where they apply, it also has the grimoire ID, a random ID for that load of the site, and the code that Next.js gives an error to match it with the server's.
+
+A browser error also has up to 20 steps that came before it: a page change, a request with its status, or a click. A click only says which kind of page it was on, not what was clicked.
+
+A database error also has the query, without the values in it.
 
 ### Release
 
