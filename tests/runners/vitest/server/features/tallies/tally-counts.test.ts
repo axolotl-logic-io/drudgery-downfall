@@ -12,18 +12,9 @@ import {
   addMember,
   addRemovedMember,
 } from "#tests/shared/stored-members-test-kit.ts";
-import {
-  savedPassage,
-  testData,
-} from "#tests/shared/test-database/data-test-kit.ts";
+import { testData } from "#tests/shared/test-database/data-test-kit.ts";
 import { readGrimoireTallies } from "#tests/shared/test-database/page-reads-test-kit.ts";
 import { testUser } from "#tests/shared/test-database/user-test-kit.ts";
-import type { User } from "@/domain/features/accounts/user.ts";
-import type { Grimoire } from "@/domain/features/grimoires/grimoire.ts";
-import type { Passage } from "@/domain/features/passages/passage.ts";
-import type { TaskId } from "@/domain/features/passages/task.ts";
-import type { Tally } from "@/domain/features/tallies/tally.ts";
-import type { GrimoireId, UserId } from "@/domain/shared/ids.ts";
 import { savePassage } from "@/server/features/passages/passage-writes.ts";
 import { writePassageContents } from "@/server/features/passages/task-writes.ts";
 import { writeTallyDay } from "@/server/features/tallies/tally-writes.ts";
@@ -31,48 +22,7 @@ import { getDb } from "@/server/shared/db/client.ts";
 import { tallyDays } from "@/server/shared/db/tables/tallies.ts";
 import { TALLY_DAYS } from "@/shared/constants/tallies.ts";
 import { addDays } from "@/shared/local-date.ts";
-
-interface Writing {
-  readonly owner: User;
-  readonly grimoire: Grimoire;
-  readonly passage: Passage;
-  readonly words: Tally;
-}
-
-async function writing(): Promise<Writing> {
-  const owner = await testUser();
-  const grimoire = await testData(owner).grimoire("Novel");
-  const passage = await savedPassage(owner.id, grimoire.id, {
-    name: "Counts",
-    type: "tally",
-  });
-  await writePassageContents(owner.id, grimoire.id, passage.id, {
-    kind: "add",
-    text: "Words written",
-  });
-  const [words] =
-    (await readGrimoireTallies(owner.id, grimoire.id))?.tallies ?? [];
-  if (words === undefined) {
-    throw new Error("The tally was not saved");
-  }
-  return { owner, grimoire, passage, words };
-}
-
-async function tallyOf(
-  user: User,
-  grimoire: Grimoire,
-): Promise<Tally | undefined> {
-  return (await readGrimoireTallies(user.id, grimoire.id))?.tallies[0];
-}
-
-function increment(
-  user: UserId,
-  grimoire: GrimoireId,
-  id: TaskId,
-  amount: string,
-): ReturnType<typeof writeTallyDay> {
-  return writeTallyDay(user, grimoire, { kind: "increment", id, amount });
-}
+import { increment, tallyOf, writing } from "./tally-test-kit.ts";
 
 describe("tally passages", () => {
   test("adds to today's total on Increment and sums every day for the overall total", async () => {
@@ -87,10 +37,10 @@ describe("tally passages", () => {
 
     await expect(
       increment(owner.id, grimoire.id, words.id, "500"),
-    ).resolves.toBe("saved");
+    ).resolves.toMatchObject({ kind: "saved" });
     await expect(
       increment(owner.id, grimoire.id, words.id, "250.25"),
-    ).resolves.toBe("saved");
+    ).resolves.toMatchObject({ kind: "saved" });
     await expect(
       writeTallyDay(owner.id, grimoire.id, {
         kind: "set",
@@ -98,7 +48,7 @@ describe("tally passages", () => {
         date: addDays(today, -2),
         total: "-0.5",
       }),
-    ).resolves.toBe("saved");
+    ).resolves.toMatchObject({ kind: "saved" });
 
     const tally = await tallyOf(owner, grimoire);
 
@@ -141,11 +91,13 @@ describe("tally passages", () => {
     await expect(set(addDays(today, -TALLY_DAYS), "1")).resolves.toBe(
       "out-of-range",
     );
-    await expect(set(addDays(today, 1 - TALLY_DAYS), "1")).resolves.toBe(
-      "saved",
-    );
+    await expect(
+      set(addDays(today, 1 - TALLY_DAYS), "1"),
+    ).resolves.toMatchObject({ kind: "saved" });
 
-    await expect(set(today, "999999999999")).resolves.toBe("saved");
+    await expect(set(today, "999999999999")).resolves.toMatchObject({
+      kind: "saved",
+    });
     await expect(increment(owner.id, grimoire.id, words.id, "1")).resolves.toBe(
       "too-large",
     );
@@ -154,7 +106,7 @@ describe("tally passages", () => {
     );
     await expect(
       increment(owner.id, grimoire.id, words.id, "-999999999999"),
-    ).resolves.toBe("saved");
+    ).resolves.toMatchObject({ kind: "saved" });
     expect((await tallyOf(owner, grimoire))?.days.at(-1)?.total).toBe(
       "0.000000",
     );
@@ -270,7 +222,7 @@ describe("tally passages", () => {
 
     await expect(
       increment(member.id, grimoire.id, words.id, "2"),
-    ).resolves.toBe("saved");
+    ).resolves.toMatchObject({ kind: "saved" });
     expect((await tallyOf(member, grimoire))?.days).toStrictEqual([
       { date: today, total: "2.000000" },
     ]);
@@ -310,7 +262,7 @@ describe("tally passages", () => {
       ),
     ).resolves.toMatchObject([
       { value: { kind: "saved" } },
-      { value: "saved" },
+      { value: { kind: "saved" } },
     ]);
   });
 

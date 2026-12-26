@@ -23,6 +23,7 @@ import { markTaskPeriodAction } from "@/actions/features/streaks/streak-actions.
 import {
   incrementTallyAction,
   setTallyDayAction,
+  undoIncrementAction,
 } from "@/actions/features/tallies/tally-actions.ts";
 import type { TaskChange } from "@/domain/features/passages/task.ts";
 import { getGrimoire } from "@/server/features/grimoires/grimoire-reads.ts";
@@ -130,6 +131,15 @@ describe("access to a shared grimoire", () => {
           id: first.id,
           date: localDate(daysFromNow(-1), "UTC"),
           total: "1",
+        }),
+      ).resolves.toStrictEqual(tallyMissing);
+
+      await expect(
+        undoIncrementAction({
+          grimoireId: grimoire.id,
+          id: first.id,
+          date: localDate(daysFromNow(0), "UTC"),
+          amount: "1",
         }),
       ).resolves.toStrictEqual(tallyMissing);
 

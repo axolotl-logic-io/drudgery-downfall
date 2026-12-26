@@ -69,7 +69,7 @@ Repeated essay autosaves and tally taps share one row with a count.
 - **Passages:** create, change, move to another grimoire, pin, unpin, move a pin.
 - **Tasks:** add, quick add, edit, split, check off, undo a check-off, move, reorder, remove, undo a change, snooze, end all snoozes, mark a streak period.
 - **Essays:** change the outline, save a paragraph, save a note, remove an essay.
-- **Tallies:** add to a tally, set a day's tally.
+- **Tallies:** add to a tally, undo an addition, set a day's tally.
 - **Fights:** start, flee, undo fleeing.
 - **Timer:** start, stop.
 - **Home page:** pin, unpin, move a pin.

@@ -17,18 +17,17 @@ function changedTally(
   today: LocalDate,
   change: TallyChange,
 ): Tally {
-  let date = today;
-  if (change.kind === "set") {
-    ({ date } = change);
-  }
+  const date = change.kind === "increment" ? today : change.date;
   const before = millionths(
     tally.days.find((each) => each.date === date)?.total ?? "0",
   );
   let after: bigint;
   if (change.kind === "set") {
     after = millionths(change.total);
-  } else {
+  } else if (change.kind === "increment") {
     after = before + millionths(change.amount);
+  } else {
+    after = before - millionths(change.amount);
   }
   const total = fromMillionths(after);
   const moved: bigint = after - before;

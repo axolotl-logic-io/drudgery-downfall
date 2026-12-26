@@ -106,7 +106,7 @@ describe("personal grimoire pins", () => {
     ]);
   });
 
-  test("saves a passage selection, skips passages that move away, and resets it", async () => {
+  test("saves a passage selection and skips passages that move away", async () => {
     const { her, herData } = await twoUsers();
     const source = await herData.grimoire("Garden");
     const destination = await herData.grimoire("Kitchen");
@@ -146,14 +146,6 @@ describe("personal grimoire pins", () => {
     ).resolves.toStrictEqual({ kind: "saved" });
     await expect(read()).resolves.toStrictEqual([
       { id: source.id, row: null, shownPassageIds: [] },
-    ]);
-    await expect(
-      doesWriteExpireRead(read, () =>
-        setGrimoirePinPassagesAction(source.id, null),
-      ),
-    ).resolves.toBe(true);
-    await expect(read()).resolves.toStrictEqual([
-      { id: source.id, row: null, shownPassageIds: null },
     ]);
   });
 
@@ -206,7 +198,7 @@ describe("personal grimoire pins", () => {
       kind: "problem",
     });
     await expect(
-      setGrimoirePinPassagesAction(grimoire.id, null),
+      setGrimoirePinPassagesAction(grimoire.id, []),
     ).resolves.toStrictEqual({ kind: "problem" });
 
     await addMember(other, grimoire.id, her);

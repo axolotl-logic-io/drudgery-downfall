@@ -54,11 +54,11 @@ function usePassageChangeAction(): PassageChangeAction {
       saved,
     }: Feedback<SavedPassageChange>): void {
       const history = saved?.historyRequest;
-      if (history === undefined) {
+      if (history === undefined || status === undefined) {
         show(problem ?? status, { error: problem !== undefined });
         return;
       }
-      show(status ?? t("passages.savedChange"), {
+      show(status, {
         action: {
           label: t("passages.undo"),
           run: (): Promise<boolean> =>

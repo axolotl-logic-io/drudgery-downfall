@@ -36,7 +36,7 @@ import {
 interface ShowsChange {
   readonly kind: "shows";
   readonly id: GrimoireId;
-  readonly passages: readonly PassageId[] | null;
+  readonly passages: readonly PassageId[];
 }
 
 function withGrimoiresChange(
@@ -83,7 +83,7 @@ function GrimoiresBrowse({
   const tableHeadingId = useId();
   function choosePassages(
     id: GrimoireId,
-    passages: readonly PassageId[] | null,
+    passages: readonly PassageId[],
   ): void {
     reportAsyncEventFailure(
       save({ kind: "shows", id, passages }, () =>
@@ -130,7 +130,6 @@ function GrimoiresBrowse({
               return [];
             }
             const folio = folioById.get(id);
-            const selected = pinById.get(id)?.shownPassageIds ?? null;
             const shown = shownById.get(id) ?? [];
             return [
               {
@@ -143,7 +142,6 @@ function GrimoiresBrowse({
                   <PinnedGrimoireCard
                     entry={entry}
                     folio={folio}
-                    selected={selected}
                     shown={shown}
                     onPin={pin}
                     onShow={choosePassages}

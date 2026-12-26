@@ -62,6 +62,10 @@ function editButton(text: string): Locator {
   return button(t("taskEdit.edit", { label: t("taskWords.editTask"), text }));
 }
 
+function closeNotification(): Locator {
+  return button(t("site.closeNotification"));
+}
+
 function sketch(): Locator {
   return checkbox(SKETCH);
 }
@@ -174,20 +178,21 @@ describe("the Inbox on Home", () => {
       .toHaveTextContent(t("inbox.failed"));
   });
 
-  test("checking off a recurring task marks it done today and moves the focus to the next checkbox", async () => {
-    vi.mocked(markTaskPeriodAction).mockResolvedValueOnce({ kind: "saved" });
+  test("checking off a recurring task marks it done today and moves the focus to the next checkbox, without a notification", async () => {
+    const mark = holdAction(vi.mocked(markTaskPeriodAction));
     await renderInSite(<HomeInbox tasks={TWO_AWAKE} moveGrimoires={MOVES} />);
     await sketch().click();
 
     await expect.element(checkbox(FERN.text)).toHaveFocus();
-    await expect
-      .element(page.getByText(t("passages.checkedOff")))
-      .toBeVisible();
-    expect(markTaskPeriodAction).toHaveBeenCalledExactlyOnceWith({
-      ...ADDRESS,
-      date: STREAK_GRIMOIRE.history.today,
-      done: true,
-    });
+    await expect(mark.called).resolves.toStrictEqual([
+      { ...ADDRESS, date: STREAK_GRIMOIRE.history.today, done: true },
+    ]);
+
+    mark.answer(savedWithHistory(ADDRESS.grimoireId, STREAK_PASSAGE.id, 1));
+
+    // The held change ends when its task shows again, as the test's tasks never change.
+    await expect.element(sketch()).toBeVisible();
+    await expect.element(closeNotification()).not.toBeInTheDocument();
   });
 
   test("only a recurring task shows the repeat icon and how often it repeats, and each names its grimoire and passage", async () => {
@@ -308,7 +313,7 @@ describe("the Inbox on Home", () => {
     expect(markTaskPeriodAction).not.toHaveBeenCalled();
   });
 
-  test("checking off a one-off task takes it from the Inbox, moves the focus to the other checkbox and offers Undo", async () => {
+  test("checking off a one-off task takes it from the Inbox and moves the focus to the other checkbox, without a notification", async () => {
     const { id, grimoire, text } = FERN;
     const passageId = FERN.passage.id;
     const passage = { grimoireId: grimoire.id, passageId };
@@ -323,14 +328,22 @@ describe("the Inbox on Home", () => {
       { ...passage, change: { kind: "check", id, checkedOff: true } },
     ]);
 
-    const undo = holdAction(vi.mocked(changeTaskAction));
     check.answer(savedWithHistory(grimoire.id, passageId, 1));
-    await button(t("passages.undo")).click();
 
-    await expect(undo.called).resolves.toStrictEqual([
-      { ...passage, change: { kind: "undo", version: 1 } },
-    ]);
+    await expect.element(fern).toBeVisible();
+    await expect.element(closeNotification()).not.toBeInTheDocument();
+  });
 
-    undo.answer({ kind: "saved" });
+  test("a check-off that can't be saved says so and keeps the task", async () => {
+    vi.mocked(changeTaskAction).mockRejectedValueOnce(
+      new TypeError("Failed to fetch"),
+    );
+    await renderInSite(<HomeInbox tasks={TWO_AWAKE} moveGrimoires={MOVES} />);
+    await checkbox(FERN.text).click();
+
+    await expect
+      .element(page.getByRole("alert"))
+      .toHaveTextContent(t("passages.changeFailed"));
+    await expect.element(checkbox(FERN.text)).toBeVisible();
   });
 });

@@ -5,16 +5,7 @@ function shownTasks(passage: Passage, contents: readonly Task[]): Task[] {
   if (passage.type !== "task") {
     return [...contents];
   }
-  return contents.filter(
-    ({ checkedOff, recurring }) => !checkedOff || recurring,
-  );
+  return contents.filter(({ checkedOff }) => !checkedOff);
 }
 
-function shownCount(passage: Passage, tasks: readonly Task[]): number {
-  if (passage.type === "task") {
-    return tasks.filter(({ checkedOff }) => !checkedOff).length;
-  }
-  return tasks.length;
-}
-
-export { shownCount, shownTasks };
+export { shownTasks };

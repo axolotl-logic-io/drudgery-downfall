@@ -47,11 +47,7 @@ function RecurringTasks({
   const changes = usePassageChangeAction();
   const { report } = changes;
   function onMark(change: Mark): void {
-    const savedStatus: string = change.done
-      ? t("passages.checkedOff")
-      : t("passages.unchecked");
     start(change, {
-      savedStatus,
       show: () => {
         showMark(change);
       },

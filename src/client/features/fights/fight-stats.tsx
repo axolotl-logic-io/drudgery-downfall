@@ -20,15 +20,13 @@ import type { Monster } from "@/domain/features/fights/monsters.ts";
 function FightStatSheet({
   monster,
   hitPoints = false,
-  className,
 }: {
   readonly monster: Monster;
   readonly hitPoints?: boolean;
-  readonly className?: string;
 }): JSX.Element {
   const t = useTranslations();
   return (
-    <dl className={mergeClasses("mt-2", className, FIGHT_STAT_SHEET_CLASSES)}>
+    <dl className={mergeClasses("mt-2", FIGHT_STAT_SHEET_CLASSES)}>
       {hitPoints === true && (
         <div>
           <dt>{t("fights.hitPointsLabel")}</dt>

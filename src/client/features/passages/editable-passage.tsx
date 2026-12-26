@@ -5,10 +5,7 @@ import { HeldRoom } from "@/client/base/held-room.tsx";
 import { PageWorkspace } from "@/client/base/page-workspace.tsx";
 import { PassageAdd } from "@/client/features/passages/passage-add.tsx";
 import { PassageCardTasks } from "@/client/features/passages/passage-card-tasks.tsx";
-import {
-  shownCount,
-  shownTasks,
-} from "@/client/features/passages/passage-filters.ts";
+import { shownTasks } from "@/client/features/passages/passage-filters.ts";
 import type {
   PassageDialog,
   PassageProps,
@@ -68,7 +65,7 @@ function PassageTasks(props: PassageProps): JSX.Element {
         passage={passage}
         href={props.href}
         onPin={props.onPin}
-        count={shownCount(passage, shown)}
+        count={shown.length}
         sectionRef={sectionRef}
         addRef={addRef}
         onAdd={(): void => {

@@ -14,7 +14,6 @@ const meta = preview.meta({
     contents: TASK_PASSAGE_TASKS,
     label: "Tasks in Thesis",
     heading: true,
-    footer: <span>3 days ago</span>,
   },
 });
 

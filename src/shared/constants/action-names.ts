@@ -41,6 +41,7 @@ const ACTION_NAMES = [
   "essay.save-note",
   "essay.remove",
   "tally.add",
+  "tally.undo-add",
   "tally.set-day",
   "fight.start",
   "fight.flee",

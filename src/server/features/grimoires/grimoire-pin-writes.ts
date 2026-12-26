@@ -178,10 +178,9 @@ function placeGrimoirePin(
 function setGrimoirePinPassages(
   user: UserId,
   grimoireId: GrimoireId,
-  passageIds: readonly PassageId[] | null,
+  passageIds: readonly PassageId[],
 ): Promise<PinResult> {
-  const chosen: PassageId[] | null =
-    passageIds === null ? null : [...new Set(passageIds)];
+  const chosen: PassageId[] = [...new Set(passageIds)];
   return changeGrimoirePin(user, [grimoireId], async (tx) => {
     const ownPin = and(
       eq(grimoirePins.userId, user),
@@ -193,14 +192,14 @@ function setGrimoirePinPassages(
           passages,
           and(
             eq(passages.grimoireId, grimoireId),
-            inArray(passages.id, chosen ?? []),
+            inArray(passages.id, chosen),
           ),
         ),
       })
       .from(grimoirePins)
       .innerJoin(grimoires, eq(grimoires.id, grimoirePins.grimoireId))
       .where(and(ownPin, grimoireOpenTo(user)));
-    if (pin?.found !== (chosen?.length ?? 0)) {
+    if (pin?.found !== chosen.length) {
       return "missing";
     }
     const changed = await tx

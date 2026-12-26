@@ -40,4 +40,7 @@ export const WithoutButton = meta.story({
   decorators: [cardFrame],
 });
 
-export const Result = meta.story({ args: { variant: "result" } });
+export const Result = meta.story({
+  args: { variant: "result" },
+  decorators: [cardFrame],
+});

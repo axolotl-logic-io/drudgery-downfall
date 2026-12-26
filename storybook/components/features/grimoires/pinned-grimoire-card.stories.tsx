@@ -31,7 +31,6 @@ export const SinglePassage = meta.story({
   args: {
     entry: THESIS_ENTRY,
     folio: THESIS_FOLIO,
-    selected: null,
     shown: PASSAGES.filter(({ passage }) => passage.id === TASKS.id),
   },
 });
@@ -40,7 +39,6 @@ export const PairedPassages = meta.story({
   args: {
     entry: THESIS_ENTRY,
     folio: THESIS_FOLIO,
-    selected: PASSAGES.map(({ passage }) => passage.id),
     shown: PASSAGES,
   },
 });
@@ -49,7 +47,6 @@ export const JustPinned = meta.story({
   args: {
     entry: LIFE_ENTRY,
     folio: undefined,
-    selected: null,
     shown: [],
   },
 });
@@ -63,7 +60,6 @@ export const WithoutPassages = meta.story({
       defaultPassages: [],
       tallies: undefined,
     },
-    selected: null,
     shown: [],
   },
 });

@@ -25,6 +25,7 @@ import {
 
 const PLACE = "home-table";
 const RECURRING: HomeWidget = "recurring";
+const FIGHT: HomeWidget = "fight";
 
 const ICONS: Readonly<
   Record<HomeWidget, "heart" | "list-task" | "repeat" | "swords">
@@ -85,7 +86,7 @@ function HomePins({
                     <span className="min-w-0 text-sm text-muted">{detail}</span>
                   }
                 >
-                  <CardBody>{body}</CardBody>
+                  {id === FIGHT ? body : <CardBody>{body}</CardBody>}
                 </PinnedCard>
               ),
             };

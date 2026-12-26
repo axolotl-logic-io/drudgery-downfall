@@ -25,6 +25,7 @@ import { markTaskPeriodAction } from "@/actions/features/streaks/streak-actions.
 import {
   incrementTallyAction,
   setTallyDayAction,
+  undoIncrementAction,
 } from "@/actions/features/tallies/tally-actions.ts";
 import {
   startCurrentTimerAction,
@@ -77,7 +78,7 @@ describe("a session that can't be read", () => {
     ],
     [
       "a pin's passages",
-      (): Promise<ActionResult> => setGrimoirePinPassagesAction(ID, null),
+      (): Promise<ActionResult> => setGrimoirePinPassagesAction(ID, []),
     ],
     [
       "a snooze",
@@ -127,6 +128,16 @@ describe("a session that can't be read", () => {
       "a tally's increment",
       (): Promise<ActionResult> =>
         incrementTallyAction({ grimoireId: ID, id: ID, amount: "1" }),
+    ],
+    [
+      "a tally's undo",
+      (): Promise<ActionResult> =>
+        undoIncrementAction({
+          grimoireId: ID,
+          id: ID,
+          date: DATE,
+          amount: "1",
+        }),
     ],
     [
       "a tally's day",

@@ -18,6 +18,11 @@ import {
 
 const DRAG_THRESHOLD = 4;
 
+function isOver(element: Element, { x, y }: Point): boolean {
+  const { left, right, top, bottom } = element.getBoundingClientRect();
+  return x >= left && x <= right && y >= top && y <= bottom;
+}
+
 function ReorderHandle({
   id,
   text,
@@ -70,8 +75,14 @@ function ReorderHandle({
   }
   function pointerUp(event: PointerEvent<HTMLButtonElement>): void {
     if (event.currentTarget.hasPointerCapture(event.pointerId)) {
+      const point = { x: event.clientX, y: event.clientY };
       event.currentTarget.releasePointerCapture(event.pointerId);
-      reorder?.drop({ x: event.clientX, y: event.clientY });
+      if (reorder?.select !== undefined && isOver(event.currentTarget, point)) {
+        draggedRef.current = false;
+        reorder.cancel();
+      } else {
+        reorder?.drop(point);
+      }
       pointerOriginRef.current = undefined;
     }
   }

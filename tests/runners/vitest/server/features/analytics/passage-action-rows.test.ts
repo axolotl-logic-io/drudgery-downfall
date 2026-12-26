@@ -19,6 +19,7 @@ import { savePassageAction } from "@/actions/features/passages/passage-actions.t
 import {
   incrementTallyAction,
   setTallyDayAction,
+  undoIncrementAction,
 } from "@/actions/features/tallies/tally-actions.ts";
 import type { User } from "@/domain/features/accounts/user.ts";
 import type { PassageId } from "@/domain/features/passages/passage.ts";
@@ -208,17 +209,19 @@ describe("tally actions", () => {
     ]);
   });
 
-  test("save a row for each day that is set", async () => {
+  test("save a row for each day that is set and each undo", async () => {
     const { owner, tally } = await countedPages();
     const today = daysFromNow(0).toISOString().slice(0, "2026-12-25".length);
     await setTallyDayAction({ ...tally, date: today, total: "4" });
     await setTallyDayAction({ ...tally, date: today, total: "5" });
     await setTallyDayAction({ ...tally, date: "1999-01-01", total: "5" });
+    await undoIncrementAction({ ...tally, date: today, amount: "1" });
 
     await expect(actionRows(owner.id)).resolves.toMatchObject([
       { ...saved("tally.set-day"), count: 1 },
       { ...saved("tally.set-day"), count: 1 },
       { ...refused("tally.set-day", "out-of-range"), count: 1 },
+      { ...saved("tally.undo-add"), count: 1 },
     ]);
   });
 
