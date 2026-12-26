@@ -5,6 +5,7 @@ import type {
   ActionReason,
 } from "@/domain/features/analytics/usage-event.ts";
 import type { PassageId } from "@/domain/features/passages/passage.ts";
+import type { TaskId } from "@/domain/features/passages/task.ts";
 import type { GrimoireId, UserId } from "@/domain/shared/ids.ts";
 import {
   type FightSnapshot,
@@ -17,10 +18,11 @@ import { databaseInstant } from "@/server/shared/db/database-clock.ts";
 import {
   grimoireOpenTo,
   passageOpenTo,
+  taskOpenTo,
 } from "@/server/shared/db/owner-scope.ts";
 import { fightRecords } from "@/server/shared/db/tables/fights.ts";
 import { grimoires } from "@/server/shared/db/tables/grimoires.ts";
-import { passages } from "@/server/shared/db/tables/passages.ts";
+import { passages, tasks } from "@/server/shared/db/tables/passages.ts";
 import { actionEvents } from "@/server/shared/db/tables/usage-events.ts";
 import { users } from "@/server/shared/db/tables/users.ts";
 import { readReleaseIfSet } from "@/server/shared/env.ts";
@@ -32,6 +34,7 @@ interface FinishedAction {
   readonly place: {
     readonly grimoireId?: GrimoireId | undefined;
     readonly passageId?: PassageId | undefined;
+    readonly taskId?: TaskId | undefined;
   };
   readonly outcome: ActionOutcome;
   readonly reason?: ActionReason | undefined;
@@ -42,13 +45,15 @@ interface FinishedAction {
 const UTC_DAY_LENGTH = 10;
 
 // The place can be gone by now, or the request can name one that this account
-// can't open. Either way the column stays empty.
+// can't open. Either way the column stays empty. The lock keeps the place until
+// the row is saved, because the row can't point to a place that just went.
 function openGrimoire(user: UserId, id: GrimoireId | undefined): SQL {
   if (id === undefined) {
     return sql`null::uuid`;
   }
   return sql`(select ${grimoires.id} from ${grimoires}
-    where ${and(eq(grimoires.id, id), grimoireOpenTo(user))})`;
+    where ${and(eq(grimoires.id, id), grimoireOpenTo(user))}
+    for key share)`;
 }
 
 function openPassage(user: UserId, id: PassageId | undefined): SQL {
@@ -56,12 +61,14 @@ function openPassage(user: UserId, id: PassageId | undefined): SQL {
     return sql`null::uuid`;
   }
   return sql`(select ${passages.id} from ${passages}
-    where ${and(eq(passages.id, id), passageOpenTo(user))})`;
+    where ${and(eq(passages.id, id), passageOpenTo(user))}
+    for key share)`;
 }
 
 function savedFight({ fightId }: FightSnapshot): SQL {
   return sql`(select ${fightRecords.id} from ${fightRecords}
-    where ${fightRecords.id} = ${fightId}::uuid)`;
+    where ${fightRecords.id} = ${fightId}::uuid
+    for key share)`;
 }
 
 function combineKey(
@@ -83,6 +90,22 @@ function combineKey(
     fightId,
     fightState,
   ].join("|");
+}
+
+async function withPassage(
+  tx: Transaction,
+  user: UserId,
+  finished: FinishedAction,
+): Promise<FinishedAction> {
+  const { place } = finished;
+  if (place.passageId !== undefined || place.taskId === undefined) {
+    return finished;
+  }
+  const [task] = await tx
+    .select({ passageId: tasks.passageId })
+    .from(tasks)
+    .where(and(eq(tasks.id, place.taskId), taskOpenTo(user)));
+  return { ...finished, place: { ...place, passageId: task?.passageId } };
 }
 
 async function insertAction(
@@ -128,8 +151,8 @@ async function saveAction(finished: FinishedAction): Promise<void> {
     return;
   }
   const fight = await readFightSnapshot(user);
-  await trackingWrite("saveAction", (tx) =>
-    insertAction(tx, user, finished, fight),
+  await trackingWrite("saveAction", async (tx) =>
+    insertAction(tx, user, await withPassage(tx, user, finished), fight),
   );
 }
 

@@ -76,13 +76,13 @@ const RETURNS: readonly (readonly [
   [
     "failed",
     "deny",
-    refused(FINISH, "access-ended"),
+    refused(FINISH, "declined"),
     (): Promise<void> => Promise.resolve(),
   ],
   [
     "no-library",
     "accept",
-    refused(FINISH, "access-ended"),
+    refused(FINISH, "no-library"),
     (username): Promise<unknown> =>
       steerZotero(username, {
         kind: "set-access",

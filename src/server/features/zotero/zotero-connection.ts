@@ -23,6 +23,17 @@ import { logFailure } from "@/server/shared/errors/error-log.ts";
 import { grimoirePath } from "@/util/features/grimoires/grimoire-path.ts";
 import { AppError } from "@/util/shared/app-error.ts";
 
+interface FinishedConnection {
+  readonly kind:
+    | "connected"
+    | "declined"
+    | "expired-link"
+    | "no-library"
+    | "zotero-unavailable";
+  /** Where the browser goes next, with the outcome that the page shows. */
+  readonly address: string;
+}
+
 const CALLBACK_PATH = "/api/zotero/callback";
 
 async function beginZoteroConnection(
@@ -84,13 +95,17 @@ async function revokeUnsavedKey(owner: UserId, apiKey: string): Promise<void> {
 async function finishZoteroConnection(
   owner: UserId,
   { token, verifier }: { readonly token: string; readonly verifier: string },
-): Promise<string> {
+): Promise<FinishedConnection> {
   const request = await takeZoteroAuthorization(owner, token);
   if (request === undefined) {
-    return withOutcome(GRIMOIRES_PATH, "failed");
+    return {
+      kind: "expired-link",
+      address: withOutcome(GRIMOIRES_PATH, "failed"),
+    };
   }
+  const { returnTo } = request;
   if (verifier === "") {
-    return withOutcome(request.returnTo, "failed");
+    return { kind: "declined", address: withOutcome(returnTo, "failed") };
   }
   let issuedKey: string | undefined;
   try {
@@ -103,19 +118,28 @@ async function finishZoteroConnection(
     const access = await readAccess(apiKey);
     if (access === "no-library") {
       await deleteKey(apiKey);
-      return withOutcome(request.returnTo, "no-library");
+      return {
+        kind: "no-library",
+        address: withOutcome(returnTo, "no-library"),
+      };
     }
     const earlier = await saveZoteroConnection(owner, apiKey, access);
     if (earlier !== undefined && (await deleteKey(earlier)) === "not-revoked") {
-      return withOutcome(request.returnTo, "earlier-key-kept");
+      return {
+        kind: "connected",
+        address: withOutcome(returnTo, "earlier-key-kept"),
+      };
     }
-    return withOutcome(request.returnTo, "connected");
+    return { kind: "connected", address: withOutcome(returnTo, "connected") };
   } catch (error) {
     if (issuedKey !== undefined) {
       await revokeUnsavedKey(owner, issuedKey);
     }
     if (error instanceof ZoteroError) {
-      return withOutcome(request.returnTo, "failed");
+      return {
+        kind: "zotero-unavailable",
+        address: withOutcome(returnTo, "failed"),
+      };
     }
     throw error;
   }

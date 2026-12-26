@@ -3,6 +3,7 @@
 import { getTranslations } from "next-intl/server";
 import { z } from "zod";
 import { pinAction } from "@/actions/shared/pin-action.ts";
+import { refuseInput } from "@/actions/shared/refuse-input.ts";
 import {
   PASSAGE_ID,
   type PassageId,
@@ -25,7 +26,10 @@ async function changePassagePinAction(request: unknown): Promise<ActionResult> {
   const t = await getTranslations();
   const input = REQUEST.safeParse(request);
   if (!input.success) {
-    return { kind: "problem", text: t("passages.changeProblems.invalid") };
+    return await refuseInput(
+      "passage.move-pin",
+      t("passages.changeProblems.invalid"),
+    );
   }
   const { grimoireId, change } = input.data;
   const result = await pinAction(

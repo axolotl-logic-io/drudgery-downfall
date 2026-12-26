@@ -1,11 +1,11 @@
 import { z } from "zod";
+import { recordAsker } from "@/actions/shared/record-asker.ts";
 import type {
   ActionName,
   ActionReason,
 } from "@/domain/features/analytics/usage-event.ts";
 import { PASSAGE_ID } from "@/domain/features/passages/passage.ts";
 import { GRIMOIRE_ID } from "@/domain/shared/ids.ts";
-import { currentUser } from "@/server/features/accounts/current-user.ts";
 import type {
   ActionPlace,
   ActionRecord,
@@ -40,21 +40,13 @@ function requestedAction<Kind extends string>(
   );
 }
 
-// Some actions refuse their input without checking who is signed in. Reading
-// the session here must not change that answer.
+// Some actions refuse their input without checking who is signed in.
 async function recordRefusedInput(
   record: ActionRecord,
   reason: ActionReason,
 ): Promise<void> {
   record.refused(reason);
-  try {
-    const user = await currentUser();
-    if (user !== undefined) {
-      record.by(user.id);
-    }
-  } catch {
-    // The refusal still stands. It counts as one from a signed-out visitor.
-  }
+  await recordAsker(record);
 }
 
 function nameReason(problem: string | undefined): ActionReason {

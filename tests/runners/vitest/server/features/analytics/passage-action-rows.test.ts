@@ -157,6 +157,7 @@ describe(savePassageAction, () => {
 
 async function countedPages(): Promise<{
   readonly owner: User;
+  readonly passageId: string;
   readonly tally: { readonly grimoireId: GrimoireId; readonly id: string };
 }> {
   const { owner, grimoireId } = await shelf();
@@ -171,12 +172,12 @@ async function countedPages(): Promise<{
   const read = await readGrimoireTallies(owner.id, grimoireId);
   const [tally] = read?.tallies ?? [];
   requireTestCondition(tally !== undefined, "The tally was not saved");
-  return { owner, tally: { grimoireId, id: tally.id } };
+  return { owner, passageId: counts.id, tally: { grimoireId, id: tally.id } };
 }
 
 describe("tally actions", () => {
   test("count repeated taps in one row for each result", async () => {
-    const { owner, tally } = await countedPages();
+    const { owner, passageId, tally } = await countedPages();
     const gone = { ...tally, id: crypto.randomUUID() };
     for (const request of [
       { ...tally, amount: "1" },
@@ -195,8 +196,13 @@ describe("tally actions", () => {
     const { grimoireId } = tally;
 
     await expect(actionRows(owner.id)).resolves.toMatchObject([
-      { ...saved("tally.add"), grimoireId, count: 3 },
-      { ...refused("tally.add", "missing"), grimoireId, count: 1 },
+      { ...saved("tally.add"), grimoireId, passageId, count: 3 },
+      {
+        ...refused("tally.add", "missing"),
+        grimoireId,
+        passageId: null,
+        count: 1,
+      },
       { ...refused("tally.add", "invalid-input"), grimoireId, count: 2 },
       { ...failed("tally.add"), grimoireId, count: 1 },
     ]);

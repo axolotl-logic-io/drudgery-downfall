@@ -2,7 +2,6 @@ import { NextResponse } from "next/server";
 import { HTTP_STATUS } from "@/constants/shared/http-status.ts";
 import { GRIMOIRES_PATH, SIGN_IN_PATH } from "@/constants/shared/routes.ts";
 import type { User } from "@/domain/features/accounts/user.ts";
-import type { ActionReason } from "@/domain/features/analytics/usage-event.ts";
 import { currentUser } from "@/server/features/accounts/current-user.ts";
 import { recordAction } from "@/server/features/analytics/record-action.ts";
 import {
@@ -10,25 +9,6 @@ import {
   withOutcome,
 } from "@/server/features/zotero/zotero-connection.ts";
 import { AppError } from "@/util/shared/app-error.ts";
-
-// finishZoteroConnection answers only with the address to go back to.
-function refusalOf(
-  address: string,
-  verifier: string,
-): ActionReason | undefined {
-  const { pathname, searchParams } = new URL(address, "http://return.invalid");
-  const outcome = searchParams.get("zotero");
-  if (outcome === "connected" || outcome === "earlier-key-kept") {
-    return undefined;
-  }
-  if (pathname === GRIMOIRES_PATH) {
-    return "expired-link";
-  }
-  if (outcome === "no-library" || verifier === "") {
-    return "access-ended";
-  }
-  return "zotero-unavailable";
-}
 
 async function finishedAddress(
   user: User | undefined,
@@ -40,16 +20,14 @@ async function finishedAddress(
       return withOutcome(SIGN_IN_PATH, "signed-out");
     }
     record.by(user.id);
-    const verifier = query.get("oauth_verifier") ?? "";
-    const address = await finishZoteroConnection(user.id, {
+    const { kind, address } = await finishZoteroConnection(user.id, {
       token: query.get("oauth_token") ?? "",
-      verifier,
+      verifier: query.get("oauth_verifier") ?? "",
     });
-    const refusal = refusalOf(address, verifier);
-    if (refusal === undefined) {
+    if (kind === "connected") {
       record.saved();
     } else {
-      record.refused(refusal);
+      record.refused(kind);
     }
     return address;
   });

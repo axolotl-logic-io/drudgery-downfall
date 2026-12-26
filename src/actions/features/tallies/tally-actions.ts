@@ -11,7 +11,7 @@ import {
   AMOUNT_DECIMAL_PLACES,
   AMOUNT_WHOLE_DIGITS,
 } from "@/constants/features/tallies/tallies.ts";
-import { TASK_ID } from "@/domain/features/passages/task.ts";
+import { TASK_ID, type TaskId } from "@/domain/features/passages/task.ts";
 import { TALLY_AMOUNT } from "@/domain/features/tallies/tally.ts";
 import type { ActionResult } from "@/domain/shared/action-result.ts";
 import { GRIMOIRE_ID, type UserId } from "@/domain/shared/ids.ts";
@@ -35,7 +35,7 @@ const SET_REQUEST = z.object({
   total: TALLY_AMOUNT,
 });
 
-async function tallyWrite<Input>(
+async function tallyWrite<Input extends { readonly id: TaskId }>(
   action: "tally.add" | "tally.set-day",
   schema: z.ZodType<Input>,
   request: unknown,
@@ -57,6 +57,7 @@ async function tallyWrite<Input>(
             text: t("passages.changeProblems.invalid"),
           };
         }
+        record.at({ taskId: input.data.id });
         const { id: user } = await requireUser();
         record.by(user);
         const result = await write(user, input.data);

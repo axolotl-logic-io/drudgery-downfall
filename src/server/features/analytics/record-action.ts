@@ -5,6 +5,7 @@ import type {
   ActionReason,
 } from "@/domain/features/analytics/usage-event.ts";
 import type { PassageId } from "@/domain/features/passages/passage.ts";
+import type { TaskId } from "@/domain/features/passages/task.ts";
 import type { GrimoireId, UserId } from "@/domain/shared/ids.ts";
 import { saveAction } from "@/server/features/analytics/action-event-writes.ts";
 import { saveLater } from "@/server/shared/analytics/save-later.ts";
@@ -14,6 +15,8 @@ import { systemNow } from "@/util/shared/clock.ts";
 interface ActionPlace {
   readonly grimoireId?: GrimoireId | undefined;
   readonly passageId?: PassageId | undefined;
+  /** Finds the passage, for an action that knows only the task. */
+  readonly taskId?: TaskId | undefined;
 }
 
 interface ActionRecord {

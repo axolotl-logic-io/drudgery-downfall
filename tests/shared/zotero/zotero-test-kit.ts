@@ -35,10 +35,11 @@ async function returnFromZotero(user: User, username: string): Promise<string> {
     throw new Error(`Connecting Zotero answered ${started.kind}`);
   }
   const back = await answerZoteroAuthorization(started.url, username, "accept");
-  return await finishZoteroConnection(user.id, {
+  const { address } = await finishZoteroConnection(user.id, {
     token: back.searchParams.get("oauth_token") ?? "",
     verifier: back.searchParams.get("oauth_verifier") ?? "",
   });
+  return address;
 }
 
 async function connectZotero(user: User, username: string): Promise<string> {
