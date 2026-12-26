@@ -59,3 +59,7 @@ export const Excerpt = meta.story({
     variant: "excerpt",
   },
 });
+
+export const PanelItem = meta.story({
+  args: { children: "Send Feedback", variant: "panel-item" },
+});

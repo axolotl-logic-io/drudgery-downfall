@@ -16,7 +16,7 @@ import type { Translate } from "@/i18n/translate.ts";
 import { systemNow } from "@/shared/clock.ts";
 import { ANALYTICS_EXPORT_PATH } from "@/shared/constants/analytics.ts";
 import { EXPORT_ALL_PATH } from "@/shared/constants/export-file.ts";
-import { exportFileName } from "@/shared/features/analytics/export-file-name.ts";
+import { exportFileName } from "@/shared/export-file-name.ts";
 
 type ExportState =
   | { readonly kind: "idle" | "preparing" | ExportResult }
@@ -78,7 +78,7 @@ function ExportButton({
     setState({ kind: "preparing" });
     const result = await downloadExport(
       isEveryone ? EXPORT_ALL_PATH : ANALYTICS_EXPORT_PATH,
-      exportFileName(isEveryone, systemNow()),
+      exportFileName("analytics", isEveryone, systemNow()),
       (bytes: number): void => {
         setState({ kind: "downloading", bytes });
       },

@@ -22,7 +22,6 @@ import {
   statementsOf,
 } from "#tests/runners/vitest/server/shared/statement-test-kit.ts";
 import { twoUsers } from "#tests/runners/vitest/server/shared/two-users-test-kit.ts";
-import { PAGE_ROWS } from "@/server/features/analytics/export-parts.ts";
 import { getDb } from "@/server/shared/db/client.ts";
 import {
   errorEvents,
@@ -33,6 +32,7 @@ import {
   pageSpeeds,
   pageViews,
 } from "@/server/shared/db/tables/usage-events.ts";
+import { PAGE_ROWS } from "@/server/shared/export/export-parts.ts";
 import { EXPORT_ENDING } from "@/shared/constants/export-file.ts";
 
 const ERROR_ROWS = /^declare .*"error_events"/su;

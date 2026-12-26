@@ -50,6 +50,7 @@ const ACTION_NAMES = [
   "home.pin",
   "home.unpin",
   "home.move-pin",
+  "feedback.send",
   "cli.approve",
   "cli.approve-device",
   "zotero.connect",

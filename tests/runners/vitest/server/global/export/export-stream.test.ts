@@ -1,10 +1,10 @@
 import { afterEach, describe, expect, test, vi } from "vitest";
 import { spyOnErrorLog } from "#tests/runners/vitest/server/shared/error-log-test-kit.ts";
-import type { Parts } from "@/server/features/analytics/export-parts.ts";
+import type { Parts } from "@/server/shared/export/export-parts.ts";
 import {
   exportStream,
   TIME_LIMIT_MS,
-} from "@/server/features/analytics/export-stream.ts";
+} from "@/server/shared/export/export-stream.ts";
 
 async function* partsOf(texts: readonly string[], onEnd: () => void): Parts {
   try {

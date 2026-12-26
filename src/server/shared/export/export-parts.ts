@@ -1,22 +1,32 @@
 import { type SQL, sql } from "drizzle-orm";
 import { drizzle } from "drizzle-orm/node-postgres";
 import type { PoolClient } from "pg";
-import {
-  type ExportOwner,
-  type ExportSection,
-  exportSections,
-} from "@/server/features/analytics/export-sections.ts";
+import type { UserId } from "@/domain/shared/ids.ts";
 import { type Database, getPool } from "@/server/shared/db/client.ts";
-import { readStatement } from "@/server/shared/db/read-rows.ts";
+import { type Fields, readStatement } from "@/server/shared/db/read-rows.ts";
 import { toAppError } from "@/server/shared/errors/to-app-error.ts";
-import {
-  EVERYONE_EXPORT_NOTES,
-  EXPORT_ENDING,
-  OWN_EXPORT_NOTES,
-} from "@/shared/constants/export-file.ts";
+import { EXPORT_ENDING } from "@/shared/constants/export-file.ts";
 
 type Parts = AsyncGenerator<string, void, undefined>;
 type Rows = readonly object[];
+
+type ExportOwner = UserId | "everyone";
+
+interface ExportSection {
+  readonly name: string;
+  readonly fields: Fields;
+  readonly rows: SQL;
+}
+
+interface ExportContent {
+  /** Names the export in the error log. */
+  readonly operation: string;
+  readonly owner: ExportOwner;
+  /** Explains the file to the person who reads it. */
+  readonly notes: object;
+  readonly sections: readonly ExportSection[];
+  readonly now: Date;
+}
 
 const PAGE_ROWS = 500;
 
@@ -52,11 +62,12 @@ async function* sectionParts(db: Database, section: ExportSection): Parts {
   yield "\n],\n";
 }
 
-function headOf(owner: ExportOwner, now: Date): string {
-  const head =
-    owner === "everyone"
-      ? { explanation: EVERYONE_EXPORT_NOTES, exportedAt: now }
-      : { explanation: OWN_EXPORT_NOTES, exportedAt: now, accountId: owner };
+function headOf({ owner, notes, now }: ExportContent): string {
+  const head = {
+    explanation: notes,
+    exportedAt: now,
+    ...(owner === "everyone" ? {} : { accountId: owner }),
+  };
   // The sections and the ending come before the last bracket.
   return `${JSON.stringify(head, undefined, 2).slice(0, -"\n}".length)},\n`;
 }
@@ -78,15 +89,15 @@ async function giveBack(client: PoolClient): Promise<void> {
 }
 
 // One snapshot keeps the file consistent while people use the site.
-async function* readParts(owner: ExportOwner, now: Date): Parts {
+async function* readParts(content: ExportContent): Parts {
   const client = await getPool().connect();
   client.on("error", ignoreLostConnection);
   try {
     const db: Database = drizzle({ client });
     await client.query("begin isolation level repeatable read read only");
     await client.query(`set local statement_timeout = ${STATEMENT_LIMIT_MS}`);
-    yield headOf(owner, now);
-    for (const section of exportSections(owner)) {
+    yield headOf(content);
+    for (const section of content.sections) {
       yield* sectionParts(db, section);
     }
     yield EXPORT_ENDING;
@@ -95,13 +106,13 @@ async function* readParts(owner: ExportOwner, now: Date): Parts {
   }
 }
 
-async function* exportParts(owner: ExportOwner, now: Date): Parts {
+async function* exportParts(content: ExportContent): Parts {
   try {
-    yield* readParts(owner, now);
+    yield* readParts(content);
   } catch (error) {
-    throw toAppError(error, "exportAnalytics");
+    throw toAppError(error, content.operation);
   }
 }
 
-export type { Parts };
+export type { ExportContent, ExportOwner, ExportSection, Parts };
 export { exportParts, PAGE_ROWS };

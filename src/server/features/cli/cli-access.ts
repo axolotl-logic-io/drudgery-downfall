@@ -146,5 +146,5 @@ async function answerCli(
   }
 }
 
-export type { CliUser };
+export type { CliPermission, CliUser };
 export { answerCli, cliAnswer, cliProblem };

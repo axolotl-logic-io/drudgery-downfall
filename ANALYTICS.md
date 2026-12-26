@@ -51,7 +51,7 @@ When analytics is off for an account:
 
 When nobody is signed in:
 
-- The site saves no usage rows. It only adds to the totals, such as how many sign-in links were requested. Requests for a sign-in link always count here, even from a browser that is signed in.
+- The site saves no usage rows. It only adds to the totals, such as how many sign-in links were requested or how often someone sent feedback. Requests for a sign-in link always count here, even from a browser that is signed in.
 - The site still saves errors, so that a broken sign-in page gets noticed. These rows have no account ID and no page load ID, so nothing links them to a person.
 
 The site doesn't save a tracking cookie or a visitor ID in the browser.
@@ -65,6 +65,7 @@ Each row has the action's name, the account ID, the time, how long it took, and 
 Repeated essay autosaves and tally taps share one row with a count.
 
 - **Account:** request a sign-in link, send its email, finish signup, sign in, change name, change time zone, sign out, sign out everywhere.
+- **Feedback:** send feedback. The row never holds the text. See [Feedback](#feedback).
 - **Command line:** allow or cancel a sign-in, allow a sign-in with a code. What the command reads afterward is not recorded.
 - **Grimoires:** create, rename, change status, invite someone, answer an invitation, remove a member, pin, unpin, move a pin, choose pinned passages.
 - **Passages:** create, change, move to another grimoire, pin, unpin, move a pin.
@@ -124,7 +125,7 @@ Each action, page view, page speed row, and error records which release of the s
 
 ## What the site never records
 
-- Task, essay, note, or tally text, or the names of grimoires and passages.
+- Task, essay, note, tally, or feedback text, or the names of grimoires and passages.
 - Names or email addresses.
 - Sign-in links, session tokens, or Zotero keys.
 - IP addresses or locations. The rate limits keep a coded form of the network address for a short time, apart from this data.
@@ -180,10 +181,22 @@ Being an admin gives no access to anyone's grimoires, tasks, or essays.
 Anyone with an account can sign in to the `drudgery` command. The person signs in on the site, which asks them to allow the command and lists what it can read.
 
 - `drudgery analytics export` saves the person's own records. Only an admin can add `--all`.
+- `drudgery feedback export` saves the feedback that the person sent while signed in. Only an admin can add `--all`.
 - The site checks on every request whether the account is an admin, so someone who stops being an admin loses that access at once.
 - The command can't change anything on the site, and its sign-in doesn't work for the site's pages.
 
 The sign-in ends after 30 days without use, or when the person runs `drudgery logout` or selects **Sign out everywhere** in Settings. The database keeps only coded forms of its tokens. The command keeps the tokens in a file that only the person's computer account can read.
+
+## Feedback
+
+Anyone can select **Send Feedback** in the site panel, signed in or not. The site keeps the feedback in its own `feedback` table, apart from the analytics tables:
+
+- Each row has the text, the time, and the account ID of the person who was signed in. The server reads the ID from the session. When nobody was signed in, the row has no account ID, and nothing links it to a person.
+- The site keeps feedback when analytics is off, because the person chose to send it.
+- An account can send feedback 10 times in an hour. Signed-out visitors share that limit with others on the same network.
+- Feedback has no 90-day limit. It stays until the account is deleted. Feedback from signed-out visitors stays indefinitely.
+
+`drudgery feedback export` saves a JSON file that is organized like the analytics export. With `--all`, an admin's file also has everyone's account IDs and the feedback from signed-out visitors, but no names or email addresses. An account can run five feedback exports in an hour.
 
 ## How the data gets deleted
 
@@ -204,13 +217,15 @@ mise run ops:delete-tracking ENVIRONMENT EMAIL
 
 The command shows how many rows it found and asks before it deletes them. It deletes the account's actions, page views, page speed rows, and errors. It also deletes any error description that no other row uses.
 
+The command doesn't delete feedback that the person sent.
+
 Settings has no way to delete this data, so a person has to ask.
 
 If analytics is still on for the account, new rows start from the person's next action. To stop that, the person turns analytics off in Settings first.
 
 ### When an account is deleted
 
-The database deletes all of the account's tracking rows with it.
+The database deletes all of the account's tracking rows with it, and the feedback that the person sent while signed in.
 
 ### What stays after a deletion
 

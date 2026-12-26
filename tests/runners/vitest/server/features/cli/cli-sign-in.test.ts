@@ -113,12 +113,18 @@ describe(signInWithBrowser, () => {
 
     await signInToCli(site.origin(), ben);
     await expect(savedScopes(ben.id)).resolves.toStrictEqual([
-      ["offline_access", "analytics:read"],
+      ["offline_access", "analytics:read", "feedback:read"],
     ]);
 
     await signInToCli(site.origin(), ada);
     await expect(savedScopes(ada.id)).resolves.toStrictEqual([
-      ["offline_access", "analytics:read", "analytics:read-all"],
+      [
+        "offline_access",
+        "analytics:read",
+        "analytics:read-all",
+        "feedback:read",
+        "feedback:read-all",
+      ],
     ]);
     // The second sign-in replaced the first one, so the site canceled that.
     await expect(savedScopes(ben.id)).resolves.toStrictEqual([]);
@@ -168,7 +174,7 @@ describe(signInWithCode, () => {
     const [row] = await getDb().select().from(oauthAccessTokens);
     expect(row).toMatchObject({
       userId: ada.id,
-      scopes: ["offline_access", "analytics:read"],
+      scopes: ["offline_access", "analytics:read", "feedback:read"],
     });
   });
 

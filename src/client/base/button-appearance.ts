@@ -10,6 +10,7 @@ type TextVariant =
   | "item"
   | "excerpt"
   | "cell"
+  | "panel-item"
   | "panel-tab";
 
 type ButtonVariant = TextVariant | "icon";
@@ -65,6 +66,8 @@ const VARIANTS: Record<ButtonVariant, string> = {
   row: `${LEFT_ALIGNED} ${ROW_HIGHLIGHT} flex gap-2.5 border-0 px-3 font-medium text-action-ink`,
   item: ITEM,
   excerpt: `${ITEM} border-s-2 border-line-soft`,
+  "panel-item":
+    "w-full justify-start border-0 px-2 text-start font-body font-normal text-action-ink usable:hover:bg-field usable:hover:underline usable:hover:underline-offset-4 focus-visible:bg-field",
   "panel-tab":
     "m-0 h-panel-tab-height w-panel-tab-width shrink-0 cursor-pointer justify-center rounded-none rounded-ee-box border-0 border-line border-e border-b bg-side-panel-surface p-0 ps-(--line-width) text-foreground focus-visible:-outline-offset-(--focus-offset) usable:hover:text-primary data-[side=right]:rounded-ee-none data-[side=right]:rounded-es-box data-[side=right]:border-e-0 data-[side=right]:border-s data-[side=right]:ps-0 data-[side=right]:pe-(--line-width) usable:hover-capable:panel-heading-hover:text-primary",
   cell: "focus-visible:-outline-offset-(--focus-offset) w-full min-w-0 appearance-none p-0 font-body font-medium text-foreground text-sm tabular-nums",

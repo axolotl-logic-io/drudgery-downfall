@@ -70,7 +70,13 @@ function PanelLink({
 
 const DIALOG_IN_FRONT = "[data-surface=dialog][data-open]";
 
-function SitePanel({ links }: { readonly links: ReactNode }): JSX.Element {
+function SitePanel({
+  links,
+  feedback,
+}: {
+  readonly links: ReactNode;
+  readonly feedback?: ReactNode;
+}): JSX.Element {
   const t = useTranslations();
   const location = usePanelLocation();
   const dialogRef = useRef<HTMLDialogElement>(null);
@@ -145,6 +151,7 @@ function SitePanel({ links }: { readonly links: ReactNode }): JSX.Element {
     >
       {links}
       <PanelRule />
+      {feedback}
       <PanelLink href={CREDITS_PATH}>{t("credits.heading")}</PanelLink>
     </SidePanel>
   );

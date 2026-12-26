@@ -96,12 +96,15 @@ The `drudgery` command signs in to the site as you. Anyone with an account can u
 
 To see every command, run `mise run drudgery`. To see the options of one command, put `help` first, such as `mise run drudgery help analytics export`.
 
-To sign in and save your own analytics records to a file, run:
+To sign in, and save your own analytics records and the feedback that you sent, run:
 
 ```sh
 mise run drudgery login
 mise run drudgery analytics export
+mise run drudgery feedback export
 ```
+
+Each export saves one JSON file. If you are an admin, add `--all` to save the records or feedback of every account. After an update adds a command, you may need to run `mise run drudgery login` again to allow it.
 
 On a computer without a browser, run `mise run drudgery login --device`. It shows a code to enter in a browser on another device.
 

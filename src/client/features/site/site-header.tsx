@@ -1,9 +1,11 @@
 import type { JSX, ReactNode } from "react";
+import { sendFeedbackAction } from "@/actions/features/feedback/feedback-action.ts";
 import {
   listQuickAddGrimoiresAction,
   saveQuickAddAction,
 } from "@/actions/features/quick-add/quick-add-actions.ts";
 import { ReportExperienceTotal } from "@/client/features/experience/experience-feedback.tsx";
+import { FeedbackDialog } from "@/client/features/feedback/feedback-dialog.tsx";
 import { QuickAdd } from "@/client/features/quick-add/quick-add.tsx";
 import { PageHeader, SiteLinks } from "@/client/features/site/page-header.tsx";
 import { SitePanel } from "@/client/features/site/site-panel.tsx";
@@ -45,7 +47,12 @@ async function SiteHeader({
   return (
     <>
       <PageHeader
-        panel={<SitePanel links={links} />}
+        panel={
+          <SitePanel
+            links={links}
+            feedback={<FeedbackDialog sendAction={sendFeedbackAction} />}
+          />
+        }
         trail={trail}
         showTimerPanel={showTimerPanel}
         grimoireId={grimoireId}
