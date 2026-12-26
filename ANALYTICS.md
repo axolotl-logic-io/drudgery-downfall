@@ -49,7 +49,7 @@ When analytics is off for an account:
 
 When nobody is signed in:
 
-- The site saves no usage rows. It only adds to the totals, such as how many sign-in links were requested.
+- The site saves no usage rows. It only adds to the totals, such as how many sign-in links were requested. Requests for a sign-in link always count here, even from a browser that is signed in.
 - The site still saves errors, so that a broken sign-in page gets noticed. These rows have no account ID, and nothing in them shows who the person was.
 
 The site doesn't save a tracking cookie or a visitor ID in the browser.
@@ -62,7 +62,7 @@ Each row has the action's name, the account ID, the time, how long it took, and 
 
 Repeated essay autosaves and tally taps share one row with a count.
 
-- **Account:** finish signup, sign in, change name, change time zone, sign out, sign out everywhere.
+- **Account:** request a sign-in link, send its email, finish signup, sign in, change name, change time zone, sign out, sign out everywhere.
 - **Grimoires:** create, rename, change status, invite someone, answer an invitation, remove a member, pin, unpin, move a pin, choose pinned passages.
 - **Passages:** create, change, move to another grimoire, pin, unpin, move a pin.
 - **Tasks:** add, quick add, edit, split, check off, undo a check-off, move, reorder, remove, undo a change, snooze, end all snoozes, mark a streak period.
@@ -123,7 +123,9 @@ The server cleans each error before it saves it. It removes quoted text, address
 - **Actions, page views, page speed, and errors:** 90 days.
 - **Daily, weekly, and monthly totals:** indefinitely. A total holds a period and its first date, a name such as `task.check-off`, a result, a count, and a number of accounts. It holds no account IDs.
 
-Totals leave out test accounts, which have `is_test_account` set in the `users` table.
+Totals leave out test accounts, which have `is_test_account` set in the `users` table. Totals from more than 90 days ago don't change when an account is marked.
+
+Error totals include errors from signed-out visitors and from accounts with analytics turned off.
 
 ## Export of a person's records
 

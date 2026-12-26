@@ -59,6 +59,21 @@ describe("database client", () => {
     }
   });
 
+  test("a transaction that can't begin gives its connection back", async () => {
+    const pool = getPool();
+    const client = await pool.connect();
+    const failure = new Error("The connection closed");
+    const query = vi.spyOn(client, "query").mockRejectedValueOnce(failure);
+    client.release();
+
+    await expect(inTransaction(() => Promise.resolve())).rejects.toMatchObject({
+      cause: failure,
+    });
+
+    expect(query).toHaveBeenCalledTimes(1);
+    expect(pool.idleCount).toBe(pool.totalCount);
+  });
+
   test("a native PostgreSQL constraint error is a failed query", async () => {
     const failure = await getDb()
       .insert(sessions)

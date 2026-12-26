@@ -1,5 +1,4 @@
-import { sql } from "drizzle-orm";
-import { getDb, type Transaction } from "@/server/shared/db/client.ts";
+import { inTransaction, type Transaction } from "@/server/shared/db/client.ts";
 import { printFailure } from "@/server/shared/errors/print-failure.ts";
 
 const TRACKING_LIMIT_MS = 3000;
@@ -29,12 +28,7 @@ async function trackingWrite(
   const { refused, stop } = refuseAfterLimit();
   try {
     await Promise.race([
-      getDb().transaction(async (tx) => {
-        await tx.execute(
-          sql.raw(`set local statement_timeout = ${TRACKING_LIMIT_MS}`),
-        );
-        await work(tx);
-      }),
+      inTransaction(work, { limitMs: TRACKING_LIMIT_MS }),
       refused,
     ]);
   } catch (error) {
