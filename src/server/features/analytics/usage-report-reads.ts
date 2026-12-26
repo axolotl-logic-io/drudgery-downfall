@@ -84,7 +84,8 @@ function pageUse({ isIncluded }: ReportWindow): SQL {
 
 // A row keeps showing the last fight after it ends, and an undo can start that
 // fight again. So each fight's last row decides, and a fight that ended before
-// the first day is left out.
+// the first day is left out. The time of a row is when its action started, so an
+// action that ended the fight is as late as that end.
 function monsterFights({ from, isIncluded }: ReportWindow): SQL {
   return sql`
     with saved as (
@@ -98,7 +99,7 @@ function monsterFights({ from, isIncluded }: ReportWindow): SQL {
       select distinct on (fight_id) user_id, monster, fight_state, fight_ended_at
       from saved
       where ${isIncluded} and fight_id is not null
-      order by fight_id, last_at desc
+      order by fight_id, greatest(last_at, fight_ended_at) desc
     )
     select monster, count(*)::integer as fights,
       (count(*) filter (where fight_state = 'slaying'))::integer as slain,

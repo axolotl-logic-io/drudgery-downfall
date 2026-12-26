@@ -15,7 +15,7 @@ withOwnDatabase("health_report");
 const NOW = new Date("2026-06-10T12:00:00Z");
 const OPTIONS = { days: 7, shouldIncludeTests: false, now: NOW };
 const DURING = "2026-06-09T12:00:00Z";
-const BEFORE = "2026-06-03T11:59:59.999Z";
+const BEFORE = "2026-06-02T23:59:59.999Z";
 
 describe(readHealthReport, () => {
   test("shows signed-in and signed-out errors apart, with new ones first", async () => {
@@ -37,7 +37,7 @@ describe(readHealthReport, () => {
         count: 6,
         accounts: 2,
         isNew: false,
-        firstSeen: "2026-06-03",
+        firstSeen: "2026-06-02",
       },
     ]);
     expect(signedOutErrors).toMatchObject([

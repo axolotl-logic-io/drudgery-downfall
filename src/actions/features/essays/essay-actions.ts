@@ -133,7 +133,7 @@ async function removeEssayAction(request: unknown): Promise<ActionResult> {
         record.at(requestedPlace(request));
         const address = ADDRESS.safeParse(request).data;
         if (address === undefined) {
-          await recordRefusedInput(record, "invalid-input");
+          recordRefusedInput(record, "invalid-input");
           return { kind: "problem", text: t("essay.essayUnavailable") };
         }
         const user = await requireUser();

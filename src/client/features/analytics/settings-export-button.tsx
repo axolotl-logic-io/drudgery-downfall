@@ -22,6 +22,12 @@ type ExportState =
   | { readonly kind: "idle" | "preparing" | ExportResult }
   | { readonly kind: "downloading"; readonly bytes: number };
 
+const ERRORS: ReadonlySet<ExportState["kind"]> = new Set([
+  "busy",
+  "failed",
+  "limited",
+]);
+
 const BYTES_PER_TENTH_MB = 100_000;
 const TENTHS = 10;
 
@@ -43,6 +49,8 @@ function statusOf(t: Translate, state: ExportState): string | undefined {
       return t("analytics.exported");
     case "limited":
       return t("analytics.exportLimited");
+    case "busy":
+      return t("analytics.exportBusy");
     case "failed":
       return t("analytics.exportFailed");
     default:
@@ -96,7 +104,7 @@ function ExportButton({
       </div>
       <FieldHint id={hintId}>{hint}</FieldHint>
       <FormStatus
-        error={state.kind === "failed" || state.kind === "limited"}
+        error={ERRORS.has(state.kind)}
         icon={isBusy ? "hourglass" : "check"}
       >
         {statusOf(t, state)}

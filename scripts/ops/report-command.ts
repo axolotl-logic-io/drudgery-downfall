@@ -1,10 +1,14 @@
 import process from "node:process";
 import { parseArgs } from "node:util";
 import { reportUsage } from "#scripts/development/steps.ts";
-import type { ReportOptions } from "#src/server/features/analytics/report-window.ts";
+import {
+  firstReportDay,
+  type ReportOptions,
+} from "#src/server/features/analytics/report-window.ts";
 import { DAYS_KEPT } from "#src/shared/constants/analytics.ts";
 import { isOpsEnvironment, withOpsDatabase } from "./environment.ts";
 
+const DATE_LENGTH = 10;
 const DEFAULT_DAYS = "7";
 const WHOLE_NUMBER = /^\d+$/u;
 
@@ -54,8 +58,10 @@ async function runReport(
   const { environment, days, shouldIncludeTests } = request;
   await withOpsDatabase(environment, task, async () => {
     const tests = shouldIncludeTests ? "with" : "without";
-    console.log(`Days: ${days}, ${tests} test accounts`);
-    await print({ days, shouldIncludeTests, now: new Date() });
+    const options = { days, shouldIncludeTests, now: new Date() };
+    const first = firstReportDay(options).toISOString().slice(0, DATE_LENGTH);
+    console.log(`Since ${first} (UTC), ${tests} test accounts`);
+    await print(options);
   });
 }
 

@@ -152,4 +152,23 @@ describe("turning analytics off", () => {
       .poll(() => sentItems(requests, "view"))
       .toStrictEqual([HOME, SETTINGS]);
   });
+
+  test("a tab that was signed out records again once someone signs in", async () => {
+    const requests = serverAnswers(true).mockResolvedValueOnce(
+      new Response(null, { status: 401 }),
+    );
+    hidePage();
+    atPath("/login/link");
+    const screen = await renderInSite(<UsageTracking />);
+    await expect.poll(() => requests.mock.calls.length).toBe(1);
+    await requests.mock.settledResults[0]?.value;
+    atPath("/");
+    await screen.rerender(<UsageTracking />);
+    atPath("/settings");
+    await screen.rerender(<UsageTracking />);
+
+    await expect
+      .poll(() => sentItems(requests, "view").slice(1))
+      .toStrictEqual([HOME, SETTINGS]);
+  });
 });

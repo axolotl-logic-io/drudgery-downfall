@@ -41,7 +41,8 @@ async function countTrackedRows(
 }
 
 // Locking the groups first makes a new error wait, so none can be lost with a
-// group that looked empty. The answer is the database's time of the deletion:
+// group that looked empty. Error saves lock groups in order of fingerprint, so
+// the same order here prevents a deadlock. The answer is the database's time of the deletion:
 // any earlier row should be gone, and a later one is new.
 function deleteTrackedRows(user: UserId): Promise<Date> {
   return inTransaction(async (tx) => {
@@ -50,7 +51,7 @@ function deleteTrackedRows(user: UserId): Promise<Date> {
       where id in (
         select group_id from ${errorEvents} where user_id = ${user}
       )
-      order by id
+      order by fingerprint collate "C"
       for update
     `);
     await tx.execute(sql`delete from ${actionEvents} where user_id = ${user}`);

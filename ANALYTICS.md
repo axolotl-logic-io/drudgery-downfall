@@ -1,6 +1,6 @@
 # Analytics and error tracking
 
-**Status:** planned on 2026-12-25. None of this is live yet. Update this file in the same pull request as any change to what the site records.
+**Status:** built on 2026-12-25. None of this is live yet. Update this file in the same pull request as any change to what the site records.
 
 ## Purpose
 
@@ -50,7 +50,7 @@ When analytics is off for an account:
 When nobody is signed in:
 
 - The site saves no usage rows. It only adds to the totals, such as how many sign-in links were requested. Requests for a sign-in link always count here, even from a browser that is signed in.
-- The site still saves errors, so that a broken sign-in page gets noticed. These rows have no account ID, and nothing in them shows who the person was.
+- The site still saves errors, so that a broken sign-in page gets noticed. These rows have no account ID and no page load ID, so nothing links them to a person.
 
 The site doesn't save a tracking cookie or a visitor ID in the browser.
 
@@ -100,7 +100,7 @@ Each row has the account ID, the route, the kind of device, and one of these mea
 
 ### Errors
 
-Each row has the account ID when someone is signed in, the time, the error's name, its cleaned message, where in the code it happened, the route where there is one, the browser, and the kind of device. Where they apply, it also has the grimoire ID, a random ID for that load of the site, and the code that Next.js gives an error to match it with the server's.
+Each row has the account ID when someone is signed in, the time, the error's name, its cleaned message, where in the code it happened, the route where there is one, the browser, and the kind of device. Where they apply, it also has the grimoire ID, a random ID for that load of the site when someone is signed in, and the code that Next.js gives an error to match it with the server's.
 
 A browser error also has up to 20 steps that came before it: a page change, a request with its status, or a click. A click only says which kind of page it was on, not what was clicked.
 
@@ -111,6 +111,7 @@ Some server errors have no account ID even when someone is signed in, because th
 The site doesn't save every error:
 
 - When the site can't reach the database, the error only goes to the server's log.
+- While one save runs, up to 50 different errors from browsers and 50 from the server wait for the next one. The site drops the rest, and the server's log says how many.
 - After 20 rows in a day for the same error and account, the last row's count goes up instead.
 - After 200 new kinds of error in a day from browsers, or 200 from the server, the site leaves out more new kinds.
 
@@ -126,7 +127,7 @@ Each action, page view, page speed row, and error records which release of the s
 - IP addresses or locations. The rate limits keep a coded form of the network address for a short time, apart from this data.
 - Full page addresses, page titles, or the site that someone came from.
 
-The server cleans each error before it saves it. It removes quoted text, addresses, IDs, and long codes from messages.
+The server cleans each error before it saves it. It removes quoted text, web and email addresses, network addresses, places in time zone names, IDs, and long codes from messages.
 
 ## How long the data stays
 
@@ -135,6 +136,8 @@ The server cleans each error before it saves it. It removes quoted text, address
 
 Totals leave out test accounts, which have `is_test_account` set in the `users` table. Totals from more than 90 days ago don't change when an account is marked.
 
+Unmarking a test account puts its rows back in the totals. Rows that were deleted while it was marked can't be counted again, so those totals stay lower.
+
 Error totals include errors from signed-out visitors and from accounts with analytics turned off.
 
 ## Export of a person's records
@@ -142,6 +145,8 @@ Error totals include errors from signed-out visitors and from accounts with anal
 Anyone who is signed in can select **Export my records** in the **Analytics** section of Settings. The site downloads one JSON file with the actions, page views, page speed rows, and errors that it recorded for that account in the last 90 days.
 
 The export holds everything that the analytics tables have about the person, including the technical details of errors. It leaves out two facts about each shared problem, because they can be about other people: the code that groups the same error, and when the error first and last happened to anyone. It doesn't include tasks, essays, grimoires, or account details.
+
+An account can run one export at a time, and five in an hour. When too many people export at once, the site asks the next person to try again in a minute.
 
 The export still works when analytics is off.
 
@@ -182,7 +187,7 @@ The database deletes all of the account's tracking rows with it.
 
 ### What stays after a deletion
 
-- **Totals** stay, because they don't show which accounts they counted.
+- **Totals** stay, because they don't show which accounts they counted. A week or month that hasn't finished yet is counted later, without the deleted rows, so its total can be lower than the sum of its days.
 - **Errors from when the person was signed out** stay for up to 90 days, because nothing links them to the person.
 - **Database restore history** can hold deleted rows until Neon's restore period ends.
 - **Vercel's server logs** hold server errors until Vercel removes them. The site doesn't write account IDs with these errors.

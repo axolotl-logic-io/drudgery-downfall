@@ -113,9 +113,13 @@ async function sessionUser(): Promise<User | undefined> {
   }
 }
 
-async function signOutHere(): Promise<void> {
+/** Returns the account whose session ended, when there was one. */
+async function signOutHere(): Promise<UserId | undefined> {
   try {
-    await auth().api.endSession({ headers: await requestHeaders() });
+    const { user } = await auth().api.endSession({
+      headers: await requestHeaders(),
+    });
+    return user;
   } finally {
     await forgetSession();
   }

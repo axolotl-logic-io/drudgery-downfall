@@ -1,5 +1,8 @@
 import { type SQL, sql } from "drizzle-orm";
-import { IS_FROM_REAL_ACCOUNT } from "#src/server/features/analytics/counted-rows.ts";
+import {
+  IS_FROM_REAL_ACCOUNT,
+  startOfUtcDay,
+} from "#src/server/features/analytics/counted-rows.ts";
 import {
   inTransaction,
   type Transaction,
@@ -19,12 +22,15 @@ interface ReportWindow {
   readonly isIncluded: SQL;
 }
 
-function reportWindow({
-  days,
-  shouldIncludeTests,
-  now,
-}: ReportOptions): ReportWindow {
-  const from = databaseInstant(new Date(now.getTime() - days * MS_PER_DAY));
+// Repeated taps of one UTC day share a row with the time of the first tap. A
+// window that began during a day would leave out all of them.
+function firstReportDay({ days, now }: ReportOptions): Date {
+  return new Date(startOfUtcDay(now).getTime() - days * MS_PER_DAY);
+}
+
+function reportWindow(options: ReportOptions): ReportWindow {
+  const { shouldIncludeTests, now } = options;
+  const from = databaseInstant(firstReportDay(options));
   const isInTime = sql`saved.at >= ${from} and saved.at <= ${databaseInstant(now)}`;
   return {
     from,
@@ -43,4 +49,4 @@ function readReport<T>(read: (tx: Transaction) => Promise<T>): Promise<T> {
 }
 
 export type { ReportOptions, ReportWindow };
-export { readReport, reportWindow };
+export { firstReportDay, readReport, reportWindow };

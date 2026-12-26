@@ -1,23 +1,20 @@
+import type { UserId } from "@/domain/shared/ids.ts";
 import { currentUser } from "@/server/features/accounts/current-user.ts";
 import type { ActionRecord } from "@/server/features/analytics/record-action.ts";
 
-const LOOKUP_LIMIT_MS = 3000;
-
-// For an action that doesn't need to know who asked. A failed or slow lookup
-// leaves the account out, and never changes the action.
-async function recordAsker(record: ActionRecord): Promise<void> {
-  const { promise: gaveUp, resolve } = Promise.withResolvers<undefined>();
-  const timer = setTimeout(resolve, LOOKUP_LIMIT_MS);
+async function askerId(): Promise<UserId | undefined> {
   try {
-    const user = await Promise.race([currentUser(), gaveUp]);
-    if (user !== undefined) {
-      record.by(user.id);
-    }
+    return (await currentUser())?.id;
   } catch {
     // The lookup logs its own failure.
-  } finally {
-    clearTimeout(timer);
+    return undefined;
   }
+}
+
+// For an action that doesn't need to know who asked. The lookup starts now,
+// and the answer doesn't wait for it.
+function recordAsker(record: ActionRecord): void {
+  record.byLookup(askerId());
 }
 
 export { recordAsker };

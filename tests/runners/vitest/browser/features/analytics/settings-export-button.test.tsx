@@ -152,17 +152,21 @@ describe("exporting analytics records", () => {
       .not.toHaveAttribute("aria-disabled", "true");
   });
 
-  test("says when someone has to wait for another export", async () => {
-    server.mockResolvedValueOnce(new Response(null, { status: 429 }));
-    await renderSettings();
+  test.for([
+    { status: 429, message: t("analytics.exportLimited") },
+    { status: 503, message: t("analytics.exportBusy") },
+  ])(
+    "says why someone has to wait after a $status",
+    async ({ status, message }) => {
+      server.mockResolvedValueOnce(new Response(null, { status }));
+      await renderSettings();
 
-    await exportButton().click();
+      await exportButton().click();
 
-    await expect
-      .element(page.getByRole("alert"))
-      .toHaveTextContent(t("analytics.exportLimited"));
-    expect(saved).toStrictEqual([]);
-  });
+      await expect.element(page.getByRole("alert")).toHaveTextContent(message);
+      expect(saved).toStrictEqual([]);
+    },
+  );
 
   test("offers everyone's records to admins only", async () => {
     server.mockResolvedValueOnce(new Response(WHOLE_FILE));

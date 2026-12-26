@@ -25,6 +25,7 @@ const OPS_DIR_SETTING = "DRUDGERY_DOWNFALL_OPS_DIR";
 const EMAIL = "tracked-reader@example.test";
 const ANSWER_THEN_RUN = `printf 'yes\\n' | "$0" "$@"`;
 
+const SEVEN_DAYS = /^Since \d{4}-\d{2}-\d{2} \(UTC\), with test accounts$/mu;
 const ONE_VIEW_ROW = /^page_views +1$/mu;
 const TIMER_ROW = /^\/timer +1 +1$/mu;
 
@@ -137,7 +138,9 @@ describe("the ops scripts for analytics", () => {
 
     expect(again.stdout).toContain("Nothing changed");
 
-    await run("test-account", "preview", EMAIL, "--off");
+    const unmarked = await run("test-account", "preview", EMAIL, "--off");
+
+    expect(unmarked.stdout).toContain("can't be counted again");
 
     await expect(flags()).resolves.toStrictEqual({
       isAdmin: false,
@@ -214,7 +217,7 @@ describe("the ops scripts for analytics", () => {
     const health = await run("health-report", "preview", "--include-tests");
 
     expect(health).toMatchObject({ status: 0, stderr: "" });
-    expect(health.stdout).toContain("Days: 7, with test accounts\n");
+    expect(health.stdout).toMatch(SEVEN_DAYS);
     expect(health.stdout).toContain("\nFailed actions\nNone.\n");
   });
 

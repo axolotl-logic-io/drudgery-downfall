@@ -30,10 +30,13 @@ async function startFight(userId: UserId): Promise<FightId> {
 }
 
 describe(readUsageReport, () => {
-  test("counts actions, pages and accounts from the first moment of the window", async () => {
+  test("counts actions, pages and accounts from the first UTC day", async () => {
     const [ada, ben] = await twoAccounts();
-    await saveAction(ada, "2026-06-03T12:00:00Z", { count: 4 });
-    await saveAction(ada, "2026-06-03T11:59:59.999Z", { count: 100 });
+    await saveAction(ada, "2026-06-03T00:00:00Z", {
+      count: 4,
+      lastAt: new Date("2026-06-03T20:00:00Z"),
+    });
+    await saveAction(ada, "2026-06-02T23:59:59.999Z", { count: 100 });
     await saveAction(ben, "2026-06-09T12:00:00Z", { outcome: "refused" });
     await saveAction(ben, "2026-06-09T12:00:00Z", { outcome: "failed" });
     await saveAction(ada, "2026-06-09T12:00:00Z", {
@@ -133,5 +136,41 @@ describe(readUsageReport, () => {
         accounts: 2,
       },
     ]);
+  });
+
+  test("counts an ending that an overlapping action didn't see yet", async () => {
+    const [ada] = await twoAccounts();
+    const spider = { fightId: await startFight(ada), monster: "spider" };
+    await saveAction(ada, "2026-06-08T10:00:00Z", {
+      ...spider,
+      fightState: "slaying",
+      fightEndedAt: new Date("2026-06-08T10:00:00.900Z"),
+    });
+    await saveAction(ada, "2026-06-08T10:00:00.300Z", {
+      ...spider,
+      fightState: "fighting",
+    });
+
+    await expect(readUsageReport(OPTIONS)).resolves.toMatchObject({
+      fights: [{ fights: 1, slain: 1 }],
+    });
+  });
+
+  test("counts a fight that someone returned to as still going", async () => {
+    const [ada] = await twoAccounts();
+    const spider = { fightId: await startFight(ada), monster: "spider" };
+    await saveAction(ada, "2026-06-08T10:00:00Z", {
+      ...spider,
+      fightState: "fled",
+      fightEndedAt: new Date("2026-06-08T10:00:00Z"),
+    });
+    await saveAction(ada, "2026-06-08T10:00:05Z", {
+      ...spider,
+      fightState: "fighting",
+    });
+
+    await expect(readUsageReport(OPTIONS)).resolves.toMatchObject({
+      fights: [{ fights: 1, fled: 0 }],
+    });
   });
 });

@@ -33,7 +33,7 @@ interface FlagCommand {
     isOn: boolean,
   ) => Promise<"changed" | "unchanged">;
   readonly describe: (isOn: boolean) => string;
-  readonly note?: () => string;
+  readonly note?: (isOn: boolean) => string;
 }
 
 async function runFlagCommand(
@@ -61,7 +61,7 @@ async function runFlagCommand(
     }
     console.log(`Saved: the account now ${describe(isOn)}.`);
     if (note !== undefined) {
-      console.log(note());
+      console.log(note(isOn));
     }
   });
 }

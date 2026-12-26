@@ -5,10 +5,10 @@ import { recordAction } from "@/server/features/analytics/record-action.ts";
 
 // Answers a request that can't be read, before anything looks up the session.
 function refuseInput(action: ActionName, text: string): Promise<ActionProblem> {
-  return recordAction(action, async (record): Promise<ActionProblem> => {
-    await recordAsker(record);
+  return recordAction(action, (record): Promise<ActionProblem> => {
+    recordAsker(record);
     record.refused("invalid-input");
-    return { kind: "problem", text };
+    return Promise.resolve({ kind: "problem", text });
   });
 }
 

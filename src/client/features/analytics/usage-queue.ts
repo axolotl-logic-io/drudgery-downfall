@@ -11,7 +11,6 @@ import { ANALYTICS_PATH } from "@/shared/constants/analytics.ts";
 const BATCH_DELAY_MS = 5000;
 const BATCH_ENTRIES = 20;
 const REQUEST_LIMIT_MS = 10_000;
-const UNAUTHORIZED = 401;
 
 interface Waiting {
   readonly item: UsageItem;
@@ -42,10 +41,9 @@ function isUsageOn(): boolean {
   return isOn;
 }
 
+// Someone who is signed out can sign in without reloading the tab, so that
+// answer doesn't stop it.
 async function isRefused(response: Response): Promise<boolean> {
-  if (response.status === UNAUTHORIZED) {
-    return true;
-  }
   if (!response.ok) {
     return false;
   }

@@ -69,7 +69,7 @@ async function zoteroResult<Input, Refusal extends ActionReason>(
         record.at(requestedPlace(raw));
         const input = schema.safeParse(raw);
         if (!input.success) {
-          await recordRefusedInput(record, "invalid-input");
+          recordRefusedInput(record, "invalid-input");
           return { kind: "problem", text: t("zotero.settings.unavailable") };
         }
         const { id: user } = await requireUser();

@@ -6,7 +6,6 @@ import {
   nameProblem,
   nameRefusal,
 } from "@/actions/features/accounts/name-problem.ts";
-import { recordAsker } from "@/actions/shared/record-asker.ts";
 import { refuseAppError } from "@/actions/shared/refuse-app-error.ts";
 import { textField } from "@/actions/shared/text-field.ts";
 import { TIME_ZONE } from "@/domain/features/accounts/time-zone.ts";
@@ -90,8 +89,10 @@ async function signOutAction(): Promise<never> {
   return await recordAction(
     "account.sign-out",
     async (record): Promise<never> => {
-      await recordAsker(record);
-      await signOutHere();
+      const user = await signOutHere();
+      if (user !== undefined) {
+        record.by(user);
+      }
       record.saved();
       return redirect(SIGN_IN_PATH);
     },

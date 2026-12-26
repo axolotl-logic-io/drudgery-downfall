@@ -20,26 +20,31 @@ describe(exportStream, () => {
   });
 
   test("sends every part, then ends", async () => {
+    const onPartsEnd = vi.fn<() => void>();
     const onEnd = vi.fn<() => void>();
 
     const text = await new Response(
-      exportStream(partsOf(["one, ", "two ", "é"], onEnd)),
+      exportStream(partsOf(["one, ", "two ", "é"], onPartsEnd), onEnd),
     ).text();
 
     expect(text).toBe("one, two é");
+    expect(onPartsEnd).toHaveBeenCalledTimes(1);
     expect(onEnd).toHaveBeenCalledTimes(1);
   });
 
   test("stops with an error, and ends the parts, when it takes too long", async () => {
     vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
     spyOnErrorLog();
+    const onPartsEnd = vi.fn<() => void>();
     const onEnd = vi.fn<() => void>();
-    const reader = exportStream(partsOf(["one", "two"], onEnd)).getReader();
+    const parts = partsOf(["one", "two"], onPartsEnd);
+    const reader = exportStream(parts, onEnd).getReader();
     await reader.read();
 
     await vi.advanceTimersByTimeAsync(TIME_LIMIT_MS);
 
     await expect(reader.read()).rejects.toThrow("unknown");
+    expect(onPartsEnd).toHaveBeenCalledTimes(1);
     expect(onEnd).toHaveBeenCalledTimes(1);
   });
 });

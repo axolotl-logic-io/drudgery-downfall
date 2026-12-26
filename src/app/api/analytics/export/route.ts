@@ -13,6 +13,12 @@ import { exportFileName } from "@/shared/features/analytics/export-file-name.ts"
 
 const NO_STORE = { "Cache-Control": "private, no-store" } as const;
 
+const REFUSALS = {
+  busy: HTTP_STATUS.serviceUnavailable,
+  limited: HTTP_STATUS.tooManyRequests,
+  refused: HTTP_STATUS.notFound,
+} as const;
+
 function refuse(status: number): Response {
   return new Response(null, { status, headers: NO_STORE });
 }
@@ -37,14 +43,15 @@ export async function GET(request: Request): Promise<Response> {
     headers: request.headers,
     now,
   });
-  if (access !== "allowed") {
-    return refuse(
-      access === "limited" ? HTTP_STATUS.tooManyRequests : HTTP_STATUS.notFound,
-    );
+  if (access.kind !== "allowed") {
+    return refuse(REFUSALS[access.kind]);
   }
   const fileName = exportFileName(isEveryone, now);
   return new Response(
-    exportStream(exportParts(isEveryone ? "everyone" : user.id, now)),
+    exportStream(
+      exportParts(isEveryone ? "everyone" : user.id, now),
+      access.end,
+    ),
     {
       headers: {
         ...NO_STORE,

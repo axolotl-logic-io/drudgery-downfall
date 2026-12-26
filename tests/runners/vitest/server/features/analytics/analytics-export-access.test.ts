@@ -14,10 +14,17 @@ import {
 import { signIn } from "#tests/runners/vitest/server/shared/session-test-kit.ts";
 import { twoUsers } from "#tests/runners/vitest/server/shared/two-users-test-kit.ts";
 import { testUser } from "#tests/shared/test-database/user-test-kit.ts";
+import { EXPORTS_AT_ONCE } from "@/server/features/analytics/export-slots.ts";
 import { getDb } from "@/server/shared/db/client.ts";
 import { usageTotals } from "@/server/shared/db/tables/usage-totals.ts";
 
 const EVERYONE = "?users=all";
+
+async function exportStatus(): Promise<number> {
+  const { status, body } = await askForExport();
+  await body?.cancel();
+  return status;
+}
 
 describe("who can export analytics", () => {
   afterEach(deleteErrorGroups);
@@ -72,20 +79,52 @@ describe("who can export analytics", () => {
 
   test("the sixth export in an hour is refused, and another account's isn't", async () => {
     const { other } = await twoUsers();
-    const responses = await Promise.all(
-      Array.from({ length: 6 }, () => askForExport()),
-    );
-    await Promise.all(responses.map(({ body }) => body?.cancel()));
+    const statuses: number[] = [];
+    for (let asked = 0; asked < 6; asked += 1) {
+      // biome-ignore lint/performance/noAwaitInLoops: An account can run only one export at a time.
+      statuses.push(await exportStatus());
+    }
 
-    expect(
-      responses.map(({ status }) => status).toSorted((a, b) => a - b),
-    ).toStrictEqual([200, 200, 200, 200, 200, 429]);
+    expect(statuses).toStrictEqual([200, 200, 200, 200, 200, 429]);
 
     await signIn(other);
     const response = await askForExport();
     await response.body?.cancel();
 
     expect(response.status).toBe(200);
+  });
+
+  test("a second export has to wait for the first, and isn't counted", async () => {
+    await twoUsers();
+    const first = await askForExport();
+    const during = await Promise.all(
+      Array.from({ length: 6 }, () => exportStatus()),
+    );
+
+    expect(during).toStrictEqual(Array.from({ length: 6 }, () => 503));
+
+    await first.body?.cancel();
+
+    await expect(exportStatus()).resolves.toBe(200);
+  });
+
+  test("only so many accounts can export at once", async () => {
+    const running: Response[] = [];
+    for (let account = 0; account < EXPORTS_AT_ONCE; account += 1) {
+      // biome-ignore lint/performance/noAwaitInLoops: Each request needs its own account's session.
+      await signIn(await testUser());
+      running.push(await askForExport());
+    }
+    await signIn(await testUser());
+
+    expect(running.map(({ status }) => status)).toStrictEqual(
+      running.map(() => 200),
+    );
+    await expect(exportStatus()).resolves.toBe(503);
+
+    await Promise.all(running.map(({ body }) => body?.cancel()));
+
+    await expect(exportStatus()).resolves.toBe(200);
   });
 
   test("someone who isn't an admin is refused everyone's records, with nothing more", async () => {

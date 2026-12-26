@@ -50,14 +50,14 @@ function passageAction({
   return "passage.move";
 }
 
-async function refusedForm(
+function refusedForm(
   t: Translate,
   record: ActionRecord,
   draft: PassageDraft,
   { issues: [issue] }: z.ZodError,
-): Promise<PassageFormResult> {
+): PassageFormResult {
   if (issue?.path[0] === "name") {
-    await recordRefusedInput(record, nameReason(issue.message));
+    recordRefusedInput(record, nameReason(issue.message));
     return {
       kind: "name-problem",
       draft,
@@ -68,14 +68,14 @@ async function refusedForm(
     };
   }
   if (issue?.path[0] === "wordGoal") {
-    await recordRefusedInput(record, "out-of-range");
+    recordRefusedInput(record, "out-of-range");
     return {
       kind: "problem",
       draft,
       error: t("essay.invalidWordGoal", { max: ESSAY_WORD_GOAL_MAX }),
     };
   }
-  await recordRefusedInput(record, "invalid-input");
+  recordRefusedInput(record, "invalid-input");
   return {
     kind: "problem",
     draft,
@@ -91,7 +91,7 @@ async function saveForm(
   record.at(requestedPlace(draft));
   const input = PASSAGE_FORM.safeParse(draft);
   if (!input.success) {
-    return await refusedForm(t, record, draft, input.error);
+    return refusedForm(t, record, draft, input.error);
   }
   const user = await requireUser();
   record.by(user.id);

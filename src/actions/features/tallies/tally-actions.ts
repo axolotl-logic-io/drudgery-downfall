@@ -51,7 +51,7 @@ async function tallyWrite<Input extends { readonly id: TaskId }>(
         }
         const input = schema.safeParse(request);
         if (!input.success) {
-          await recordRefusedInput(record, "invalid-input");
+          recordRefusedInput(record, "invalid-input");
           return {
             kind: "problem",
             text: t("passages.changeProblems.invalid"),

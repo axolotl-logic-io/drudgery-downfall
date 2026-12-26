@@ -106,7 +106,7 @@ async function connectZoteroAction(
           record.at(requestedPlace(draft));
           const input = CONNECT_FORM.safeParse(draft);
           if (!input.success) {
-            await recordRefusedInput(record, "invalid-input");
+            recordRefusedInput(record, "invalid-input");
             return { error: t("grimoire.unavailable") };
           }
           const { grimoireId, section } = input.data;
@@ -154,12 +154,12 @@ async function createZoteroPassageAction(
           record.at(requestedPlace(draft));
           const input = CREATE_FORM.safeParse(draft);
           if (!input.success) {
-            await recordRefusedInput(record, "invalid-input");
+            recordRefusedInput(record, "invalid-input");
             return { draft, error: t("grimoire.unavailable") };
           }
           const { grimoireId, collectionKey, checkable } = input.data;
           if (collectionKey === undefined) {
-            await recordRefusedInput(record, "invalid-input");
+            recordRefusedInput(record, "invalid-input");
             return { draft, error: t("zotero.setup.chooseCollection") };
           }
           const user = await requireUser();
@@ -217,14 +217,14 @@ async function saveZoteroPassageSettingsAction(
           const unavailable = t("zotero.settings.unavailable");
           const input = SETTINGS_FORM.safeParse(draft);
           if (!input.success) {
-            await recordRefusedInput(record, "invalid-input");
+            recordRefusedInput(record, "invalid-input");
             return { kind: "problem", draft, error: unavailable };
           }
           const { grimoireId, passageId, checkable, ...typed } = input.data;
           const name = PASSAGE_WORD.safeParse(typed.name);
           if (!name.success) {
             const problem = name.error.issues[0]?.message ?? "missing";
-            await recordRefusedInput(record, nameReason(problem));
+            recordRefusedInput(record, nameReason(problem));
             return {
               kind: "name-problem",
               draft,

@@ -53,13 +53,13 @@ async function changeTask(
   const input = PASSAGE_CHANGE_REQUEST.safeParse(request);
   if (!input.success) {
     if (isTextProblem(input.error)) {
-      await recordRefusedInput(record, "invalid-text");
+      recordRefusedInput(record, "invalid-text");
       return {
         kind: "problem",
         text: t("passages.invalidText", { max: TASK_LINE_MAX }),
       };
     }
-    await recordRefusedInput(record, "invalid-input");
+    recordRefusedInput(record, "invalid-input");
     return { kind: "problem", text: t("passages.changeProblems.invalid") };
   }
   const { grimoireId, passageId, change } = input.data;

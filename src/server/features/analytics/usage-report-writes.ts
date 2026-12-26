@@ -13,7 +13,7 @@ import {
   readFightSnapshot,
 } from "@/server/features/analytics/fight-snapshot.ts";
 import { saveLater } from "@/server/shared/analytics/save-later.ts";
-import { trackingWrite } from "@/server/shared/analytics/tracking-write.ts";
+import { usageWrite } from "@/server/shared/analytics/tracking-write.ts";
 import type { Transaction } from "@/server/shared/db/client.ts";
 import { databaseInstant } from "@/server/shared/db/database-clock.ts";
 import { grimoireOpenTo } from "@/server/shared/db/owner-scope.ts";
@@ -179,19 +179,19 @@ async function saveUsage(sender: Sender, report: UsageReport): Promise<void> {
   const load = { ...sender, pageLoadId: report.pageLoadId };
   const { views, actions, speeds } = sortUsage(report, now);
   if (speeds.size > 0) {
-    await trackingWrite("savePageSpeeds", (tx) => saveSpeeds(tx, load, speeds));
+    await usageWrite("savePageSpeeds", (tx) => saveSpeeds(tx, load, speeds));
   }
   if (views.length === 0 && actions.length === 0) {
     return;
   }
   const fight = await readFightSnapshot(user);
   if (views.length > 0) {
-    await trackingWrite("savePageViews", (tx) =>
+    await usageWrite("savePageViews", (tx) =>
       insertViews(tx, load, views, fight),
     );
   }
   if (actions.length > 0) {
-    await trackingWrite("saveBrowserActions", (tx) =>
+    await usageWrite("saveBrowserActions", (tx) =>
       insertAbandoned(tx, user, actions, fight),
     );
   }

@@ -41,12 +41,9 @@ function requestedAction<Kind extends string>(
 }
 
 // Some actions refuse their input without checking who is signed in.
-async function recordRefusedInput(
-  record: ActionRecord,
-  reason: ActionReason,
-): Promise<void> {
+function recordRefusedInput(record: ActionRecord, reason: ActionReason): void {
   record.refused(reason);
-  await recordAsker(record);
+  recordAsker(record);
 }
 
 function nameReason(problem: string | undefined): ActionReason {

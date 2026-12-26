@@ -5,6 +5,7 @@ import {
   newErrorName,
   savedErrors,
 } from "#tests/runners/vitest/server/features/analytics/saved-errors-test-kit.ts";
+import { spyOnErrorLog } from "#tests/runners/vitest/server/shared/error-log-test-kit.ts";
 import { twoUsers } from "#tests/runners/vitest/server/shared/two-users-test-kit.ts";
 import { testUser } from "#tests/shared/test-database/user-test-kit.ts";
 import type { UserId } from "@/domain/shared/ids.ts";
@@ -80,6 +81,7 @@ describe(saveError, () => {
 
   test("keeps only so many different errors waiting", async () => {
     const name = newErrorName();
+    const print = spyOnErrorLog();
     const transaction = vi.spyOn(getDb(), "transaction");
     await Promise.all(
       Array.from({ length: 60 }, (_, index) =>
@@ -89,6 +91,25 @@ describe(saveError, () => {
 
     expect(transaction).toHaveBeenCalledTimes(1);
     await expect(savedErrors(name)).resolves.toHaveLength(50);
+    expect(print.mock.calls).toStrictEqual([
+      [
+        "[tracking-error] dropped in saveError",
+        expect.stringContaining("10 were dropped"),
+      ],
+    ]);
+  });
+
+  test("saves a server error during a flood of browser errors", async () => {
+    const [flood, name] = [newErrorName(), newErrorName()];
+    spyOnErrorLog();
+    await Promise.all([
+      ...Array.from({ length: 60 }, (_, index) =>
+        saveError(report(flood, { operation: `operation${index}` })),
+      ),
+      saveError(report(name, { source: "server" })),
+    ]);
+
+    await expect(savedErrors(name)).resolves.toHaveLength(1);
   });
 
   test("only prints when the save fails, and saves the next error", async () => {
@@ -192,6 +213,29 @@ describe(insertErrors, () => {
     expect(saved.get(her.id)).toBe(grimoireId);
     expect(saved.get(other.id)).toBeNull();
     expect(saved.get(null)).toBeNull();
+  });
+
+  test("keeps the ID of the page load only with an account", async () => {
+    const name = newErrorName();
+    const { id } = await testUser();
+    const pageLoadId = crypto.randomUUID();
+    await insert(
+      counted(name, { account: id, pageLoadId }),
+      counted(name, { pageLoadId }),
+    );
+    const saved = new Map(
+      (await savedErrors(name)).map(({ event }) => [
+        event.userId,
+        event.pageLoadId,
+      ]),
+    );
+
+    expect(saved).toStrictEqual(
+      new Map<UserId | null, string | null>([
+        [id, pageLoadId],
+        [null, null],
+      ]),
+    );
   });
 
   test("saves nothing for an account that is gone", async () => {

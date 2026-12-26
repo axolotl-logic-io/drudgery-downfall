@@ -1,12 +1,14 @@
 import { postgresError } from "@/server/shared/errors/database-errors.ts";
 import { ERROR_NAME_MAX } from "@/shared/constants/analytics.ts";
 import { cleanStack } from "@/shared/features/analytics/clean-stack.ts";
-import { cleanText } from "@/shared/features/analytics/clean-text.ts";
+import {
+  cleanText,
+  shortened,
+} from "@/shared/features/analytics/clean-text.ts";
 
 const CAUSES_MAX = 4;
 const QUERY_MAX = 4000;
 const MESSAGE_READ_MAX = 1000;
-const LAST_WORD = /(?<!\S)\S*$/u;
 const CODE = /^[\w-]{1,50}$/u;
 const FAILED_QUERY = "Failed query";
 
@@ -39,29 +41,22 @@ function withoutQuery(message: string): string {
   return start === -1 ? message : message.slice(0, start) + FAILED_QUERY;
 }
 
-// Cleaning a long text can hold up the server for seconds. The cut leaves out a
-// last word that it would split, because half a secret may not look like one.
-function shortened(message: string): string {
-  if (message.length <= MESSAGE_READ_MAX) {
-    return message;
-  }
-  const start = message.slice(0, MESSAGE_READ_MAX);
-  return start.slice(0, start.search(LAST_WORD));
+// An error's fields can be anything, whatever their types say.
+function textOf(value: unknown): string {
+  return typeof value === "string" ? storable(value) : "";
 }
 
-function safeMessage(message: string): string {
-  return storable(cleanText(shortened(withoutQuery(storable(message)))));
+function safeMessage(message: unknown): string {
+  const text = withoutQuery(textOf(message));
+  return storable(cleanText(shortened(text, MESSAGE_READ_MAX)));
 }
 
-function safeName(name: string): string {
-  return storable(cleanText(storable(name), ERROR_NAME_MAX));
+function safeName(name: unknown): string {
+  return storable(cleanText(textOf(name), ERROR_NAME_MAX));
 }
 
-function safeStack(
-  stack: string | undefined,
-  message: string,
-): string | undefined {
-  const frames = storable(cleanStack(storable(stack ?? ""), storable(message)));
+function safeStack(stack: unknown, message: unknown): string | undefined {
+  const frames = storable(cleanStack(textOf(stack), textOf(message)));
   return frames === "" ? undefined : frames;
 }
 

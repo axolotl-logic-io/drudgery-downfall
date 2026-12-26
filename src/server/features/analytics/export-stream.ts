@@ -11,7 +11,7 @@ const TIME_LIMIT_MS = 45_000;
 // Each part is read only when the last one was sent, so a slow connection
 // doesn't fill the memory. The parts hold a database connection until they
 // end, so every way out of here ends them.
-function exportStream(parts: Parts): ReadableStream<Bytes> {
+function exportStream(parts: Parts, onEnd: () => void): ReadableStream<Bytes> {
   const encoder = new TextEncoder();
   const ended = Promise.withResolvers<void>();
   let limit: ReturnType<typeof setTimeout> | undefined;
@@ -21,6 +21,7 @@ function exportStream(parts: Parts): ReadableStream<Bytes> {
     try {
       await parts.return();
     } finally {
+      onEnd();
       ended.resolve();
     }
   }

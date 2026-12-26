@@ -41,6 +41,7 @@
     "exportProgress": "Downloaded {megabytes, number} MB so far…",
     "exported": "Your file is ready.",
     "exportFailed": "The download stopped early, so no file was saved. Try again.",
+    "exportBusy": "Another export is still running. Try again in a minute.",
     "exportLimited": "You can export five times an hour. Try again later."
   },
   "cadence": {

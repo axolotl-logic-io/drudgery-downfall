@@ -108,6 +108,12 @@ function openGrimoire(
     for key share)`;
 }
 
+// A tab keeps its ID when someone signs in or out, so the ID would link an
+// error from a signed-out visitor to an account's page views.
+function pageLoadOf({ account, pageLoadId }: ErrorReport): string | null {
+  return account === undefined ? null : (pageLoadId ?? null);
+}
+
 function jsonOf(value: object | undefined): SQL {
   return sql`${value === undefined ? null : JSON.stringify(value)}::jsonb`;
 }
@@ -137,7 +143,7 @@ async function insertEvent(
     )
     select ${group}, ${databaseInstant(report.at)}, account.id,
       ${openGrimoire(account, report.grimoireId)},
-      ${report.pageLoadId ?? null}::uuid, ${report.route ?? null},
+      ${pageLoadOf(report)}::uuid, ${report.route ?? null},
       ${DIGEST.exec(report.digest ?? "")?.[0] ?? null},
       ${readReleaseIfSet() ?? null}, ${report.browser ?? null},
       ${report.device ?? null}, ${count}::integer, ${facts.stack ?? null},

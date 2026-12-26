@@ -12,7 +12,7 @@ import {
   readFightSnapshot,
 } from "@/server/features/analytics/fight-snapshot.ts";
 import { countSignedOut } from "@/server/features/analytics/signed-out-count.ts";
-import { trackingWrite } from "@/server/shared/analytics/tracking-write.ts";
+import { usageWrite } from "@/server/shared/analytics/tracking-write.ts";
 import type { Transaction } from "@/server/shared/db/client.ts";
 import { databaseInstant } from "@/server/shared/db/database-clock.ts";
 import {
@@ -30,7 +30,7 @@ import { readReleaseIfSet } from "@/server/shared/env.ts";
 interface FinishedAction {
   readonly action: ActionName;
   readonly at: Date;
-  readonly user?: UserId;
+  readonly user?: UserId | undefined;
   readonly place: {
     readonly grimoireId?: GrimoireId | undefined;
     readonly passageId?: PassageId | undefined;
@@ -145,13 +145,13 @@ async function insertAction(
 async function saveAction(finished: FinishedAction): Promise<void> {
   const { user, action, outcome, at } = finished;
   if (user === undefined) {
-    await trackingWrite("countSignedOut", (tx) =>
+    await usageWrite("countSignedOut", (tx) =>
       countSignedOut(tx, action, outcome, at),
     );
     return;
   }
   const fight = await readFightSnapshot(user);
-  await trackingWrite("saveAction", async (tx) =>
+  await usageWrite("saveAction", async (tx) =>
     insertAction(tx, user, await withPassage(tx, user, finished), fight),
   );
 }

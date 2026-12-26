@@ -109,6 +109,18 @@ describe(serverErrorFacts, () => {
     expect(JSON.stringify(facts)).not.toContain(SECRET);
   });
 
+  test("reads an error whose fields aren't text", () => {
+    const facts = serverErrorFacts(
+      Object.assign(new Error("round"), {
+        name: undefined,
+        message: { text: SECRET },
+        stack: { text: SECRET },
+      }),
+    );
+
+    expect(JSON.stringify(facts)).not.toContain(SECRET);
+  });
+
   test("drops characters that Postgres can't store", () => {
     const { message } = serverErrorFacts(new Error("a\0b \uD800 c"));
 

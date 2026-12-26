@@ -2,10 +2,11 @@ import { drizzleAdapter } from "better-auth/adapters/drizzle";
 import { createAuthEndpoint } from "better-auth/api";
 import { type BetterAuthOptions, betterAuth } from "better-auth/minimal";
 import { magicLink } from "better-auth/plugins/magic-link";
-import { type SQL, sql } from "drizzle-orm";
+import { eq, type SQL, sql } from "drizzle-orm";
 import { drizzle } from "drizzle-orm/node-postgres";
 import { getTranslations } from "next-intl/server";
 import { z } from "zod";
+import type { UserId } from "@/domain/shared/ids.ts";
 import {
   linkOrigin,
   newToken,
@@ -13,7 +14,7 @@ import {
 import { SESSION_COOKIE_NAME } from "@/server/features/accounts/session-cookie.ts";
 import { signInLinkEmail } from "@/server/features/accounts/sign-in-link-email.ts";
 import { hexHmacSha256, hexSha256 } from "@/server/shared/crypto.ts";
-import { getPool } from "@/server/shared/db/client.ts";
+import { getDb, getPool } from "@/server/shared/db/client.ts";
 import {
   accounts,
   sessionRelations,
@@ -25,6 +26,7 @@ import { sendEmailWithRetries } from "@/server/shared/email/send-email.ts";
 import { readSessionSecret } from "@/server/shared/env.ts";
 import { databaseErrorCase } from "@/server/shared/errors/database-errors.ts";
 import { logFailure } from "@/server/shared/errors/error-log.ts";
+import { systemNow } from "@/shared/clock.ts";
 import { SIGN_IN_LINK_MINUTES } from "@/shared/constants/accounts.ts";
 import {
   SIGN_IN_DESTINATION_PARAMETER,
@@ -66,21 +68,29 @@ const startSession = createAuthEndpoint(
   },
 );
 
+// Someone whose session had already expired wasn't signed in.
+async function deleteSession(token: string): Promise<UserId | undefined> {
+  const [ended] = await getDb()
+    .delete(sessions)
+    .where(eq(sessions.token, token))
+    .returning({ user: sessions.userId, expiresAt: sessions.expiresAt });
+  return ended !== undefined && ended.expiresAt > systemNow()
+    ? ended.user
+    : undefined;
+}
+
 const endSession = createAuthEndpoint(
   "/end-session",
   { method: "POST", requireHeaders: true, metadata: { SERVER_ONLY: true } },
   async (ctx) => {
-    const { adapter, authCookies, secret } = ctx.context;
+    const { authCookies, secret } = ctx.context;
     const token = await ctx.getSignedCookie(
       authCookies.sessionToken.name,
       secret,
     );
     if (typeof token === "string" && token !== "") {
       try {
-        await adapter.delete({
-          model: "session",
-          where: [{ field: "token", value: token }],
-        });
+        return ctx.json({ user: await deleteSession(token) });
       } catch (error) {
         logFailure(
           "app-error",
@@ -90,7 +100,7 @@ const endSession = createAuthEndpoint(
         );
       }
     }
-    return ctx.json({ ended: true });
+    return ctx.json({ user: undefined });
   },
 );
 

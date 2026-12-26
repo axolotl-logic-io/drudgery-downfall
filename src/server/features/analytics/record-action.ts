@@ -22,6 +22,8 @@ interface ActionPlace {
 interface ActionRecord {
   /** Names the account. Without it, only a signed-out total goes up. */
   readonly by: (user: UserId) => void;
+  /** Names the account once the lookup ends, which the action can't wait for. */
+  readonly byLookup: (lookup: Promise<UserId | undefined>) => void;
   /** Says which grimoire and passage the action was for. */
   readonly at: (place: ActionPlace) => void;
   /** Changes the name, when the request decides which action this is. */
@@ -36,7 +38,8 @@ interface ActionRecord {
 
 interface ActionFacts {
   action: ActionName;
-  user?: UserId;
+  user?: UserId | undefined;
+  lookup?: Promise<UserId | undefined>;
   place: ActionPlace;
   outcome?: ActionOutcome;
   reason?: ActionReason | undefined;
@@ -47,6 +50,9 @@ function recordOf(facts: ActionFacts): ActionRecord {
   return {
     by: (user: UserId): void => {
       facts.user = user;
+    },
+    byLookup: (lookup: Promise<UserId | undefined>): void => {
+      facts.lookup = lookup;
     },
     at: (place: ActionPlace): void => {
       facts.place = { ...facts.place, ...place };
@@ -128,6 +134,24 @@ function settleReturned(facts: ActionFacts, result: unknown): void {
   }
 }
 
+const LOOKUP_LIMIT_MS = 3000;
+
+// A failed or slow lookup leaves the account out.
+async function lookedUp(
+  lookup: Promise<UserId | undefined> | undefined,
+): Promise<UserId | undefined> {
+  const { promise: gaveUp, resolve } = Promise.withResolvers<undefined>();
+  const timer = setTimeout(resolve, LOOKUP_LIMIT_MS);
+  try {
+    return await Promise.race([lookup, gaveUp]);
+  } catch {
+    // The lookup logs its own failure.
+    return undefined;
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
 // Call this inside refuseAppError, which turns some thrown errors into results.
 // The row is saved after the response, and can never change the result.
 async function recordAction<Result>(
@@ -146,8 +170,11 @@ async function recordAction<Result>(
     throw error;
   } finally {
     const durationMs = Math.round(performance.now() - started);
-    const { outcome = "failed", ...rest } = facts;
-    saveLater(() => saveAction({ ...rest, outcome, at, durationMs }));
+    const { outcome = "failed", lookup, ...rest } = facts;
+    saveLater(async () => {
+      const user = facts.user ?? (await lookedUp(lookup));
+      await saveAction({ ...rest, user, outcome, at, durationMs });
+    });
   }
 }
 

@@ -58,7 +58,7 @@ async function saveQuickAdd(
   if (!input.success) {
     const [issue] = input.error.issues;
     if (issue?.path[0] === "text") {
-      await recordRefusedInput(record, "invalid-text");
+      recordRefusedInput(record, "invalid-text");
       return {
         kind: "problem",
         text: t("quickAdd.problem", {
@@ -67,7 +67,7 @@ async function saveQuickAdd(
         }),
       };
     }
-    await recordRefusedInput(record, "invalid-input");
+    recordRefusedInput(record, "invalid-input");
     return { kind: "problem", text: t("quickAdd.choosePassage") };
   }
   const { grimoireId, passageId, ...task } = input.data;

@@ -210,7 +210,6 @@ describe("signing out", () => {
         log.mock.calls.map(([message]: readonly unknown[]) => message),
       ).toStrictEqual([
         "[app-error] database-unreachable in sessionUser",
-        "[app-error] database-unreachable in sessionUser",
         "[app-error] database-unreachable in endSession",
         "[tracking-error] unsaved in countSignedOut",
       ]);
