@@ -4,7 +4,7 @@ import { describe, expect, test, vi } from "vitest";
 import { afterTasksDone } from "#tests/runners/vitest/server/shared/after-test-kit.ts";
 import { twoUsers } from "#tests/runners/vitest/server/shared/two-users-test-kit.ts";
 import { GNOME } from "#tests/shared/fight-view-test-kit.ts";
-import { daysFromNow } from "#tests/shared/test-database/days-from-now-test-kit.ts";
+import { aMinuteAgo } from "#tests/shared/test-database/days-from-now-test-kit.ts";
 import { seedFight } from "#tests/shared/test-database/stored-fight-test-kit.ts";
 import { testUser } from "#tests/shared/test-database/user-test-kit.ts";
 import type { UserId } from "@/domain/shared/ids.ts";
@@ -191,7 +191,7 @@ describe(recordAction, () => {
   test("saves the fight as the action left it", async () => {
     const { her, herData } = await twoUsers();
     await herData.grimoire();
-    const fightId = await seedFight(her, GNOME.id, daysFromNow(0));
+    const fightId = await seedFight(her, GNOME.id, aMinuteAgo());
     await recordAction("task.check-off", async (record) => {
       record.by(her.id);
       return await Promise.resolve(SAVED);

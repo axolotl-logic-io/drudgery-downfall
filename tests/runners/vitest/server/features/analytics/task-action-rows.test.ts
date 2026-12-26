@@ -1,7 +1,7 @@
 import { describe, expect, test } from "vitest";
 import { signIn } from "#tests/runners/vitest/server/shared/session-test-kit.ts";
 import { GNOME } from "#tests/shared/fight-view-test-kit.ts";
-import { daysFromNow } from "#tests/shared/test-database/days-from-now-test-kit.ts";
+import { aMinuteAgo } from "#tests/shared/test-database/days-from-now-test-kit.ts";
 import { seedFight } from "#tests/shared/test-database/stored-fight-test-kit.ts";
 import { testUser } from "#tests/shared/test-database/user-test-kit.ts";
 import { changeTaskAction } from "@/actions/features/passages/task-actions.ts";
@@ -236,7 +236,7 @@ describe(changeTaskAction, () => {
 
   test("records the fight as a check-off left it", async () => {
     const { owner, grimoireId, passageId, first } = await page();
-    const fightId = await seedFight(owner, GNOME.id, daysFromNow(0));
+    const fightId = await seedFight(owner, GNOME.id, aMinuteAgo());
     await signIn(owner);
 
     const row = await rowOf(owner.id, () =>

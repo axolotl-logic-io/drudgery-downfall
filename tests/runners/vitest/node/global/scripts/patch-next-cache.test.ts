@@ -32,6 +32,7 @@ const PROXY = `
 export const config = { matcher: "/unused" };
 export function proxy(): void {}
 `;
+const INSTRUMENTATION = "export function onRequestError(): void {}";
 const PATCH_DIRECTORY = "scripts/dependencies";
 const PATCH_FILES = [
   "next-cache-commonjs.patch",
@@ -95,6 +96,7 @@ describe("patch next cache", () => {
           JSON.stringify({ private: true, imports: packageJson.imports }),
         ),
         writeFile(join(project, "proxy.ts"), PROXY),
+        writeFile(join(project, "instrumentation.ts"), INSTRUMENTATION),
         writeFile(join(project, "tsconfig.json"), TSCONFIG),
         ...PATCH_FILES.map((file) =>
           copyFile(
