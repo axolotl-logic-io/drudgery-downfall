@@ -8,7 +8,7 @@ import {
   localDatabase,
   SERVER_VERSION,
   worktreeDatabaseName,
-} from "#scripts/db/database-names.ts";
+} from "#scripts/db/database-names.mts";
 import { pinnedVersionProblem } from "#scripts/db/local-databases.ts";
 import { ROOT } from "#scripts/repository-root.mts";
 import { subprocesses } from "#tests/runners/vitest/shared/subprocess-test-kit.mts";

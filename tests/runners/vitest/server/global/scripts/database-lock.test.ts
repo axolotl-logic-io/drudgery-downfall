@@ -4,7 +4,7 @@ import process from "node:process";
 import { pathToFileURL } from "node:url";
 import { describe, expect, test } from "vitest";
 import { DatabaseInUseError, holdDatabase } from "#scripts/db/database-lock.ts";
-import { localDatabase, scratchDatabase } from "#scripts/db/database-names.ts";
+import { localDatabase, scratchDatabase } from "#scripts/db/database-names.mts";
 import { ROOT } from "#scripts/repository-root.mts";
 import { subprocesses } from "#tests/runners/vitest/shared/subprocess-test-kit.mts";
 

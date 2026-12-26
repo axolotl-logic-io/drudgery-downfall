@@ -1,4 +1,4 @@
-import { developmentPortSetting } from "#scripts/node-environment.ts";
+import { developmentPortSetting } from "#scripts/node-environment.mts";
 import { ROOT } from "#scripts/repository-root.mts";
 import { runningDevelopmentServer } from "./dev-server.ts";
 

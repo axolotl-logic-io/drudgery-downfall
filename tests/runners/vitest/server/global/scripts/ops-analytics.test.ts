@@ -11,9 +11,9 @@ import {
   test,
 } from "vitest";
 import { z } from "zod";
-import { scratchDatabase } from "#scripts/db/database-names.ts";
+import { scratchDatabase } from "#scripts/db/database-names.mts";
 import { dropDatabase, resetDatabase } from "#scripts/db/local-databases.ts";
-import { inheritedEnvironment } from "#scripts/node-environment.ts";
+import { inheritedEnvironment } from "#scripts/node-environment.mts";
 import { ROOT } from "#scripts/repository-root.mts";
 import { sampleUserId } from "#tests/runners/vitest/shared/id-test-kit.ts";
 import { subprocesses } from "#tests/runners/vitest/shared/subprocess-test-kit.mts";

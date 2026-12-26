@@ -1,11 +1,11 @@
 import process from "node:process";
-import { developmentDatabase } from "#scripts/db/database-names.ts";
+import { developmentDatabase } from "#scripts/db/database-names.mts";
 import { devOrigin } from "#scripts/development/dev-address.ts";
 import { createSignInLink } from "#scripts/development/sign-in-link.ts";
 import { linkEmail } from "#scripts/development/sign-in-link-token.ts";
 import { reportFailure, reportUsage } from "#scripts/development/steps.ts";
 import { ROOT } from "#scripts/repository-root.mts";
-import { processSetting } from "./node-environment.ts";
+import { processSetting } from "./node-environment.mts";
 
 async function signInLink(address?: string): Promise<URL> {
   const email = linkEmail(address);

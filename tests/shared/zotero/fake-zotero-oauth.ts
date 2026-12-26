@@ -1,6 +1,6 @@
 import { createHmac } from "node:crypto";
 import type { ServerResponse } from "node:http";
-import { FAKE_CLIENT } from "./fake-zotero-client.ts";
+import { FAKE_CLIENT } from "./fake-zotero-client.mts";
 import { bodyOf, type Exchange, STATUS, sendText } from "./fake-zotero-http.ts";
 import { newToken, userNamed } from "./fake-zotero-state.ts";
 

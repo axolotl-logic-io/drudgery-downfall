@@ -15,7 +15,7 @@ import {
   runCommand,
   type StepOutcome,
 } from "#scripts/development/steps.ts";
-import { inheritedEnvironment } from "#scripts/node-environment.ts";
+import { inheritedEnvironment } from "#scripts/node-environment.mts";
 import { ROOT } from "#scripts/repository-root.mts";
 
 const BROWSER_INSTALL_TIMEOUT_MS = 600_000;

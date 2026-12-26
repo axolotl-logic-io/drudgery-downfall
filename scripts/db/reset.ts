@@ -8,7 +8,7 @@ import {
   developmentDatabase,
   type LocalDatabase,
   localDatabase,
-} from "./database-names.ts";
+} from "./database-names.mts";
 import { resetDatabase } from "./local-databases.ts";
 
 const ROLE = z.enum(DATABASE_ROLES).default("dev");

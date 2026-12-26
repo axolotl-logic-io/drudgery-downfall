@@ -1,7 +1,7 @@
 import { once } from "node:events";
 import process from "node:process";
 import { DatabaseInUseError, holdDatabase } from "#scripts/db/database-lock.ts";
-import { localDatabase } from "#scripts/db/database-names.ts";
+import { localDatabase } from "#scripts/db/database-names.mts";
 import { resetDatabase } from "#scripts/db/local-databases.ts";
 
 async function holdPlaywrightDatabase(): Promise<void> {

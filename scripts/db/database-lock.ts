@@ -2,7 +2,7 @@ import { basename } from "node:path";
 import process from "node:process";
 import type pg from "pg";
 import { ROOT } from "#scripts/repository-root.mts";
-import type { LocalDatabase } from "./database-names.ts";
+import type { LocalDatabase } from "./database-names.mts";
 import { connectToServer } from "./local-databases.ts";
 
 const CHECKOUT = basename(ROOT);

@@ -1,6 +1,6 @@
 import { createHash, X509Certificate } from "node:crypto";
 import { readFile } from "node:fs/promises";
-import { playwrightCertificatePath } from "./suite-environment.ts";
+import { playwrightCertificatePath } from "./suite-environment.mts";
 
 async function chromiumCertificateArgument(): Promise<string> {
   const certificate = new X509Certificate(

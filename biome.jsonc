@@ -192,7 +192,7 @@
     },
 
     {
-      "includes": ["scripts/node-environment.ts"],
+      "includes": ["scripts/node-environment.mts"],
       "linter": { "rules": { "style": { "noProcessEnv": "off" } } }
     },
 
@@ -422,7 +422,7 @@
     {
       "includes": [
         "src/server/shared/env.ts",
-        "scripts/test-env/suite-environment.ts",
+        "scripts/test-env/suite-environment.mts",
         "scripts/test-env/serve-playwright-site.ts"
       ],
       "linter": {
@@ -606,7 +606,7 @@
     },
 
     {
-      "includes": [".storybook/server-actions-plugin.ts"],
+      "includes": [".storybook/server-actions-plugin.mts"],
       "linter": { "rules": { "correctness": { "noNodejsModules": "off" } } }
     }
   ]

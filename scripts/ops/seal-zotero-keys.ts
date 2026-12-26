@@ -1,6 +1,6 @@
 import process from "node:process";
 import type { Pool } from "pg";
-import { updateProcessEnvironment } from "#scripts/node-environment.ts";
+import { updateProcessEnvironment } from "#scripts/node-environment.mts";
 import { USER_ID, type UserId } from "#src/domain/shared/ids.ts";
 import {
   isSealedWithKeySecret,
