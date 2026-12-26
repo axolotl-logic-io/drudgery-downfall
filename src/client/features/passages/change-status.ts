@@ -12,11 +12,8 @@ function changeStatus(
   switch (change.kind) {
     case "move":
     case "place":
-      return undefined;
     case "check":
-      return change.checkedOff
-        ? t("passages.checkedOff")
-        : t("passages.unchecked");
+      return undefined;
     case "split":
       return t(`${words}.taskSplit`, { count: change.texts.length });
     case "add":

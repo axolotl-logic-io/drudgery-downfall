@@ -31,11 +31,11 @@ describe("passage text", () => {
     { change: { kind: "place", id: TASK }, text: undefined },
     {
       change: { kind: "check", id: TASK, checkedOff: true },
-      text: "Task checked off.",
+      text: undefined,
     },
     {
       change: { kind: "check", id: TASK, checkedOff: false },
-      text: "Task unchecked.",
+      text: undefined,
     },
     {
       change: { kind: "split", id: TASK, texts: ["Call", "Book"] },

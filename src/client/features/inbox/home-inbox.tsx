@@ -45,7 +45,6 @@ function HomeInbox({
   function didCheckOff(task: InboxTask): Promise<boolean> {
     const address = { grimoireId: task.grimoire.id, number: task.taskNumber };
     const outcome = {
-      savedStatus: t("passages.checkedOff"),
       show: (): void => {
         showChange({ kind: "check-off", ...address });
       },

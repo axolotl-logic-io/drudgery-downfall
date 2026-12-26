@@ -1,14 +1,15 @@
 import { describe, expect, test, vi } from "vitest";
 import { type Locator, page } from "vitest/browser";
+import { holdAction } from "#tests/runners/vitest/browser/shared/hold-action-test-kit.ts";
 import { renderInSite } from "#tests/runners/vitest/browser/shared/render-in-site-test-kit.tsx";
 import {
   SKETCH,
   STREAK_GRIMOIRE,
   STREAK_PASSAGE_ID,
 } from "#tests/runners/vitest/browser/shared/streak-grimoire-samples.ts";
+import { savedWithHistory } from "#tests/runners/vitest/shared/saved-passage-change-test-kit.ts";
 import { t } from "#tests/shared/site-text.ts";
 import { named } from "#tests/shared/stable/named.ts";
-import { changeTaskAction } from "@/actions/features/passages/task-actions.ts";
 import { markTaskPeriodAction } from "@/actions/features/streaks/streak-actions.ts";
 import { periodName } from "@/client/features/streaks/period-name.ts";
 import { RecurringTasks } from "@/client/features/streaks/recurring-tasks.tsx";
@@ -95,61 +96,46 @@ describe("checking off a square of a streak", () => {
     );
   }
 
-  function undo(): Locator {
-    return page.getByRole(...named("button", t("passages.undo")));
-  }
+  test.for([
+    { name: "today's", date: STREAK_GRIMOIRE.history.today },
+    { name: "an earlier", date: EARLIER },
+  ])(
+    "checking $name square saves it without a notification",
+    async ({ date }) => {
+      const mark = holdAction(vi.mocked(markTaskPeriodAction));
+      await renderInSite(
+        <RecurringTasks
+          grimoires={[STREAK_GRIMOIRE]}
+          taskPassages={TASK_PASSAGES}
+        />,
+      );
+      await square(date).click();
 
-  test("checking today's square says so and offers Undo", async () => {
-    const { grimoire, history } = STREAK_GRIMOIRE;
-    const historyRequest = {
-      grimoireId: grimoire.id,
-      passageId: STREAK_PASSAGE_ID,
-      change: { kind: "undo", version: 3 },
-    } as const;
-    vi.mocked(markTaskPeriodAction).mockResolvedValueOnce({
-      kind: "saved",
-      historyRequest,
-    });
-    vi.mocked(changeTaskAction).mockResolvedValueOnce({ kind: "saved" });
-    await renderInSite(
-      <RecurringTasks
-        grimoires={[STREAK_GRIMOIRE]}
-        taskPassages={TASK_PASSAGES}
-      />,
-    );
-    await square(history.today).click();
+      await expect(mark.called).resolves.toStrictEqual([
+        {
+          grimoireId: STREAK_GRIMOIRE.grimoire.id,
+          number: 2,
+          date,
+          done: true,
+        },
+      ]);
+      await expect
+        .element(square(date))
+        .toHaveAttribute("aria-pressed", "true");
 
-    await expect
-      .element(page.getByText(t("passages.checkedOff")))
-      .toBeVisible();
+      mark.answer(
+        savedWithHistory(STREAK_GRIMOIRE.grimoire.id, STREAK_PASSAGE_ID, 3),
+      );
 
-    await undo().click();
-
-    await expect
-      .element(page.getByText(t("passages.undoneChange")))
-      .toBeVisible();
-    expect(changeTaskAction).toHaveBeenCalledExactlyOnceWith(historyRequest);
-  });
-
-  test("checking an earlier square says so, without Undo", async () => {
-    vi.mocked(markTaskPeriodAction).mockResolvedValueOnce({ kind: "saved" });
-    await renderInSite(
-      <RecurringTasks
-        grimoires={[STREAK_GRIMOIRE]}
-        taskPassages={TASK_PASSAGES}
-      />,
-    );
-    await square(EARLIER).click();
-
-    await expect
-      .element(page.getByText(t("passages.checkedOff")))
-      .toBeVisible();
-    await expect.element(undo()).not.toBeInTheDocument();
-    expect(markTaskPeriodAction).toHaveBeenCalledExactlyOnceWith({
-      grimoireId: STREAK_GRIMOIRE.grimoire.id,
-      number: 2,
-      date: EARLIER,
-      done: true,
-    });
-  });
+      // The held change ends when the square clears, as the test's history never changes.
+      await expect
+        .element(square(date))
+        .toHaveAttribute("aria-pressed", "false");
+      await expect
+        .element(
+          page.getByRole(...named("button", t("site.closeNotification"))),
+        )
+        .not.toBeInTheDocument();
+    },
+  );
 });
