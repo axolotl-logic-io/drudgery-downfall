@@ -78,10 +78,11 @@ function allowedBy(user: UserId): SQL {
 }
 
 // The browser can name any grimoire. One that this account can't open leaves
-// the column empty.
+// the column empty. The lock keeps the grimoire until the row is saved.
 function sentGrimoire(user: UserId): SQL {
   return sql`(select ${grimoires.id} from ${grimoires}
-    where ${grimoires.id} = sent.grimoire_id and ${grimoireOpenTo(user)})`;
+    where ${grimoires.id} = sent.grimoire_id and ${grimoireOpenTo(user)}
+    for key share)`;
 }
 
 const FIGHT_COLUMNS: SQL = sql`fight_id, monster, monster_health,
@@ -92,7 +93,8 @@ function fightValues(fight: FightSnapshot): SQL {
   const endedAt = fight.fightEndedAt?.toISOString() ?? null;
   return sql`
     (select ${fightRecords.id} from ${fightRecords}
-      where ${fightRecords.id} = ${fight.fightId}::uuid),
+      where ${fightRecords.id} = ${fight.fightId}::uuid
+      for key share),
     ${fight.monster}, ${fight.monsterHealth}::double precision,
     ${fight.playerHealth}::double precision, ${fight.fightState},
     ${endedAt}::timestamptz`;

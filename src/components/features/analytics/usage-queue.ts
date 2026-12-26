@@ -1,7 +1,6 @@
 import { reportAsyncEventFailure } from "@/components/base/async-event.ts";
 import { pageLoadId } from "@/components/features/analytics/page-load.ts";
 import { ANALYTICS_PATH } from "@/constants/features/analytics/analytics.ts";
-import { HTTP_STATUS } from "@/constants/shared/http-status.ts";
 import {
   USAGE_AGE_MAX_MS,
   USAGE_ANSWER,
@@ -12,6 +11,7 @@ import {
 const BATCH_DELAY_MS = 5000;
 const BATCH_ENTRIES = 20;
 const REQUEST_LIMIT_MS = 10_000;
+const UNAUTHORIZED = 401;
 
 interface Waiting {
   readonly item: UsageItem;
@@ -43,7 +43,7 @@ function isUsageOn(): boolean {
 }
 
 async function isRefused(response: Response): Promise<boolean> {
-  if (response.status === HTTP_STATUS.unauthorized) {
+  if (response.status === UNAUTHORIZED) {
     return true;
   }
   if (!response.ok) {

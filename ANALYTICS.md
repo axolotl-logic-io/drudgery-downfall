@@ -72,11 +72,13 @@ Repeated essay autosaves and tally taps share one row with a count.
 - **Timer:** start, stop.
 - **Home page:** pin, unpin, move a pin.
 - **Zotero:** connect, finish connecting, disconnect, add a list, change a list's settings, sync, mark a reference, bury a reference, move a reference, remove a list.
-- **Browser only:** quick add opened but not saved, a form closed with unsaved text. The text itself is not recorded.
+- **Browser only:** quick add or another form closed, or its page left, with typed text that nobody saved. The text itself is not recorded. The grimoire ID is the one in the page's address.
 
 ### Page views
 
 Each row has the account ID, the time, the page's route, the grimoire ID where there is one, the kind of device (phone, tablet, or desktop), and an ID for that page load. A route is a pattern, such as `/grimoires/[grimoireId]`.
+
+The site sends page views, page speed, and closed forms in small groups. Activity is lost when the browser is offline or a group fails to send.
 
 ### Fights
 
@@ -102,7 +104,15 @@ Each row has the account ID when someone is signed in, the time, the error's nam
 
 A browser error also has up to 20 steps that came before it: a page change, a request with its status, or a click. A click only says which kind of page it was on, not what was clicked.
 
-A database error also has the query, without the values in it.
+A server error also has the kind of failure and the errors that caused it. A database error has its code, its table, the database rule that it broke, and the query without the values in it.
+
+Some server errors have no account ID even when someone is signed in, because the code that failed doesn't know the account. A failed request to Zotero is one example.
+
+The site doesn't save every error:
+
+- When the site can't reach the database, the error only goes to the server's log.
+- After 20 rows in a day for the same error and account, the last row's count goes up instead.
+- After 200 new kinds of error in a day from browsers, or 200 from the server, the site leaves out more new kinds.
 
 ### Release
 

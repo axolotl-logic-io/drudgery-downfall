@@ -6,6 +6,10 @@ import { t } from "#tests/shared/site-text.ts";
 import { named } from "#tests/shared/stable/named.ts";
 import { setAnalyticsAction } from "@/actions/features/analytics/analytics-setting-action.ts";
 import { AnalyticsSettings } from "@/components/features/analytics/settings-analytics.tsx";
+import {
+  isUsageOn,
+  stopUsage,
+} from "@/components/features/analytics/usage-queue.ts";
 
 async function renderSwitch(isOn: boolean): Promise<Locator> {
   await renderInSite(<AnalyticsSettings isOn={isOn} isAdmin={false} />);
@@ -32,10 +36,12 @@ describe("the analytics switch", () => {
     await expect.element(choice).not.toBeChecked();
 
     save.answer({ kind: "saved" });
+    stopUsage();
     vi.mocked(setAnalyticsAction).mockResolvedValueOnce({ kind: "saved" });
     await choice.click();
 
     await expect.element(choice).toBeChecked();
+    await expect.poll(isUsageOn).toBe(true);
     expect(vi.mocked(setAnalyticsAction).mock.lastCall).toStrictEqual([true]);
   });
 
