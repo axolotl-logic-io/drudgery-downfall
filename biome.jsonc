@@ -444,8 +444,14 @@
       }
     },
 
+    // TypeScript asks for the brackets in process.env["NEXT_RUNTIME"].
     {
-      "includes": ["src/server/shared/env.ts"],
+      "includes": ["src/instrumentation.ts"],
+      "linter": { "rules": { "complexity": { "useLiteralKeys": "off" } } }
+    },
+
+    {
+      "includes": ["src/instrumentation.ts", "src/server/shared/env.ts"],
       "linter": {
         "rules": {
           "correctness": {
