@@ -4,6 +4,7 @@ import { useTranslations } from "next-intl";
 import { type JSX, useRef, useState } from "react";
 import { Button } from "@/client/base/button.tsx";
 import { EmptyText } from "@/client/base/form-message.tsx";
+import { Icon } from "@/client/base/icon.tsx";
 import { ReorderableList } from "@/client/base/reorderable-list.tsx";
 import { Stack } from "@/client/base/stack.tsx";
 import { TextLink } from "@/client/base/typography.tsx";
@@ -59,26 +60,29 @@ function InboxRow({
       busy={busy}
       onSave={onSave}
       onOpen={onOpen}
-      note={
-        <>
-          <span className="min-w-0 text-xs wrap-anywhere text-muted">
-            <TextLink href={grimoirePath(grimoire.id, passage.id)}>
-              {t("home.passageName", {
-                grimoire: grimoire.name,
-                passage: passage.name,
-              })}
-            </TextLink>
-          </span>
-          <Button
-            variant="secondary"
-            size="sm"
-            data-snooze={true}
-            aria-label={t("inbox.snoozeTask", { text })}
-            onClick={snooze}
-          >
-            {t("inbox.snooze")}
-          </Button>
-        </>
+      detail={
+        <TextLink
+          href={grimoirePath(grimoire.id, passage.id)}
+          quiet={true}
+          className="pointer-events-auto inline-flex min-h-6 min-w-0 items-center wrap-anywhere"
+        >
+          {t("home.passageName", {
+            grimoire: grimoire.name,
+            passage: passage.name,
+          })}
+        </TextLink>
+      }
+      action={
+        <Button
+          variant="icon"
+          size="sm"
+          data-snooze={true}
+          label={t("inbox.snoozeTask", { text })}
+          title={t("inbox.snooze")}
+          onClick={snooze}
+        >
+          <Icon name="snooze" size="heading" />
+        </Button>
       }
     />
   );
@@ -157,7 +161,7 @@ function Inbox({
       ) : (
         <ReorderableList
           label={t("home.widgets.inbox.name")}
-          className="flex min-w-0 flex-col divide-y divide-line-row"
+          className="flex min-w-0 flex-col divide-y divide-line-row [&>*]:rounded-none"
         >
           {awake.map((task) => (
             <InboxRow

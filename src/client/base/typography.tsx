@@ -29,21 +29,31 @@ function Heading({
   );
 }
 
-type TextLinkProps =
+type TextLinkProps = { readonly quiet?: boolean } & (
   | (Omit<ComponentProps<typeof Link>, "as"> & { readonly as?: never })
-  | (ComponentProps<"a"> & { readonly as: "a" });
+  | (ComponentProps<"a"> & { readonly as: "a" })
+);
 
 function TextLink(props: TextLinkProps): JSX.Element;
 function TextLink({
   as: Tag = Link,
+  quiet = false,
   className = "",
   ...props
 }: {
   readonly as?: ElementType;
+  readonly quiet?: boolean;
   readonly className?: string | undefined;
 }): JSX.Element {
   return (
-    <Tag {...props} className={mergeClasses(TEXT_LINK_STYLE, className)} />
+    <Tag
+      {...props}
+      className={mergeClasses(
+        TEXT_LINK_STYLE,
+        quiet && "no-underline hover:underline focus-visible:underline",
+        className,
+      )}
+    />
   );
 }
 

@@ -43,6 +43,7 @@ const ICON_NAMES: { readonly [Name in IconName]: Name } = {
   pencil: "pencil",
   repeat: "repeat",
   settings: "settings",
+  snooze: "snooze",
   split: "split",
 };
 

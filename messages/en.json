@@ -593,7 +593,7 @@
   },
   "inbox": {
     "empty": "Your Inbox is empty.",
-    "snooze": "Snooze",
+    "snooze": "Snooze until tomorrow",
     "snoozeTask": "Snooze “{text}” until tomorrow",
     "snoozed": "Snoozed “{text}” until tomorrow.",
     "unsnoozed": "“{text}” is back in your Inbox.",

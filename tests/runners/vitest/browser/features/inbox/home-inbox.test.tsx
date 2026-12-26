@@ -12,6 +12,7 @@ import { usePathname } from "#tests/runners/vitest/shared/router-test-kit.ts";
 import { savedWithHistory } from "#tests/runners/vitest/shared/saved-passage-change-test-kit.ts";
 import { t } from "#tests/shared/site-text.ts";
 import { named } from "#tests/shared/stable/named.ts";
+import { smallTargets } from "#tests/shared/touch-targets-test-kit.ts";
 import { changeSnoozesAction } from "@/actions/features/inbox/snooze-actions.ts";
 import { changeTaskAction } from "@/actions/features/passages/task-actions.ts";
 import { markTaskPeriodAction } from "@/actions/features/streaks/streak-actions.ts";
@@ -209,6 +210,13 @@ describe("the Inbox on Home", () => {
         "href",
         grimoirePath(STREAK_GRIMOIRE.grimoire.id, STREAK_PASSAGE.id),
       );
+  });
+
+  test("every control in a row is large enough to tap", async () => {
+    await renderInSite(<HomeInbox tasks={TWO_AWAKE} moveGrimoires={MOVES} />);
+
+    await expect.element(checkbox(FERN.text)).toBeVisible();
+    await expect(smallTargets()).resolves.toStrictEqual([]);
   });
 
   test("selecting a task's text edits it in its own passage", async () => {
