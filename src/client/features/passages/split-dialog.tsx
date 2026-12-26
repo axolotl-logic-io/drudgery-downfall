@@ -123,8 +123,10 @@ function SplitDialog({
             })}
           </Alert>
         )}
-        {problem !== undefined && <Alert>{problem}</Alert>}
-        <DialogActions>
+        <DialogActions sticky={true}>
+          {problem !== undefined && (
+            <Alert className="basis-full">{problem}</Alert>
+          )}
           <DialogCancel disabled={saving}>{t("passages.cancel")}</DialogCancel>
           <Button type="submit" busy={saving} icon="split">
             {t(`${words}.split.submit`, { count: parts.length })}

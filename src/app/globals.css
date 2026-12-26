@@ -31,6 +31,7 @@
 @source not "../../storybook/**/*.stories.{ts,tsx}";
 
 @custom-variant hover-capable (@media (hover: hover));
+@custom-variant tall (@media (min-height: 30rem));
 @layer base {
   html {
     --target-size: 2.75rem;
@@ -82,7 +83,7 @@
     var(--keyboard-inset)
   );
   --spacing-dialog-viewport-width: calc(100% - 2rem);
-  --spacing-two-targets: calc(2 * var(--target-size));
+  --spacing-dialog-actions: calc(2 * var(--target-size) + --spacing(8));
   --z-sticky-control: 10;
   --z-dock: 20;
   --z-notification: 30;

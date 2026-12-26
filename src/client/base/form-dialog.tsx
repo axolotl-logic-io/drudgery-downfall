@@ -8,7 +8,12 @@ import { useDialogPortal } from "@/client/shared/use-dialog-portal.ts";
 
 function revealFocusedControl(event: FocusEvent<HTMLDivElement>): void {
   const { target, currentTarget } = event;
-  if (target instanceof HTMLElement && currentTarget.contains(target)) {
+  // A press must not move its own target, so only focus that shows is revealed.
+  if (
+    target instanceof HTMLElement &&
+    currentTarget.contains(target) &&
+    target.matches(":focus-visible")
+  ) {
     target.scrollIntoView({
       block: "nearest",
       inline: "nearest",

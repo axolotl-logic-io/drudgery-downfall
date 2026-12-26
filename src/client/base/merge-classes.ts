@@ -33,6 +33,7 @@ const mergeClasses = extendTailwindMerge({
         "citation",
         "combobox",
         "combobox-options",
+        "dialog-actions",
         "dialog-sheet-bottom",
         "dialog-sheet-height",
         "dialog-viewport-height",
@@ -72,7 +73,6 @@ const mergeClasses = extendTailwindMerge({
         "trail-loading",
         "trail-loading-mark",
         "trail-start",
-        "two-targets",
       ],
       shadow: ["control", "frame", "raised"],
       text: [
