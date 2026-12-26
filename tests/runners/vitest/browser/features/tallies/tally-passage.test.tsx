@@ -8,7 +8,10 @@ import { samplePassage, sampleTask } from "#tests/shared/passage-test-kit.ts";
 import { t } from "#tests/shared/site-text.ts";
 import { named } from "#tests/shared/stable/named.ts";
 import { changeTaskAction } from "@/actions/features/passages/task-actions.ts";
-import { incrementTallyAction } from "@/actions/features/tallies/tally-actions.ts";
+import {
+  incrementTallyAction,
+  undoIncrementAction,
+} from "@/actions/features/tallies/tally-actions.ts";
 import { EditablePassage } from "@/client/features/passages/editable-passage.tsx";
 import { GrimoireCardTasks } from "@/client/features/passages/grimoire-card-tasks.tsx";
 import type { Task } from "@/domain/features/passages/task.ts";
@@ -33,6 +36,7 @@ const PASSAGE = samplePassage({
 });
 const TOO_MANY_DIGITS = 13;
 const TOO_LARGE = "1".repeat(TOO_MANY_DIGITS);
+const SAVED = { kind: "saved", date: TALLY_GRIMOIRE.today } as const;
 const status = page.getByRole("status").filter({ hasText: t("tallies.saved") });
 
 const CONTENTS = TALLY_GRIMOIRE.tallies.map(({ id, text }) =>
@@ -167,13 +171,51 @@ describe("a tally passage", () => {
     await expect.element(card(WORDS).getByText("247.25")).toBeVisible();
     await expect.element(status).not.toBeInTheDocument();
 
-    increment.answer({ kind: "saved" });
+    increment.answer(SAVED);
 
     await expect.element(status).toHaveTextContent(t("tallies.saved"));
   });
 
+  test("the notification's Undo takes the amount off the day it was counted on", async () => {
+    const date = "2026-11-23";
+    vi.mocked(incrementTallyAction).mockResolvedValueOnce({ ...SAVED, date });
+    const undo = holdAction(vi.mocked(undoIncrementAction));
+    await renderPassage();
+    await card(WORDS)
+      .getByRole(...named("button", t("tallies.incrementOne", { name: WORDS })))
+      .click();
+    await page
+      .getByRole(
+        ...named("spinbutton", t("tallies.incrementBy", { tally: WORDS })),
+      )
+      .fill("2.75");
+    await card(WORDS)
+      .getByRole(...named("button", t("tallies.add")))
+      .click();
+
+    await expect.element(status).toHaveTextContent(t("tallies.saved"));
+
+    await page.getByRole(...named("button", t("passages.undo"))).click();
+
+    await expect(undo.called).resolves.toStrictEqual([
+      { grimoireId: GRIMOIRE_ID, id: WORDS_ID, date, amount: "2.75" },
+    ]);
+    await expect
+      .element(card(WORDS).getByText("Mon 23: 1,497.75"))
+      .toBeInTheDocument();
+
+    undo.answer({ ...SAVED, date });
+
+    await expect
+      .element(page.getByText(t("passages.undoneChange")))
+      .toBeVisible();
+    await expect
+      .element(page.getByRole(...named("button", t("passages.undo"))))
+      .not.toBeInTheDocument();
+  });
+
   test("a card of the Grimoires page adds one with Increment", async () => {
-    vi.mocked(incrementTallyAction).mockResolvedValueOnce({ kind: "saved" });
+    vi.mocked(incrementTallyAction).mockResolvedValueOnce(SAVED);
     await renderOnGrimoires();
     await card(WORDS)
       .getByRole(...named("button", t("tallies.incrementOne", { name: WORDS })))
@@ -282,7 +324,7 @@ describe("a tally passage", () => {
     await expect.element(button).toBeDisabled();
     await expect.element(button).not.toHaveFocus();
 
-    increment.answer({ kind: "saved" });
+    increment.answer(SAVED);
 
     await expect.element(button).toHaveFocus();
 

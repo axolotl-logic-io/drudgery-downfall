@@ -1,6 +1,9 @@
 import { and, eq, type SQL, sql } from "drizzle-orm";
 import type { TaskId } from "@/domain/features/passages/task.ts";
-import type { TallyChange } from "@/domain/features/tallies/tally.ts";
+import type {
+  SavedTallyDay,
+  TallyChange,
+} from "@/domain/features/tallies/tally.ts";
 import type { GrimoireId, UserId } from "@/domain/shared/ids.ts";
 import { GRIMOIRE_TODAY } from "@/server/shared/db/grimoire-today.ts";
 import { lockGrimoires } from "@/server/shared/db/grimoire-write-lock.ts";
@@ -11,11 +14,12 @@ import { tallyDays } from "@/server/shared/db/tables/tallies.ts";
 import { writeTransaction } from "@/server/shared/db/write-transaction.ts";
 import { AMOUNT_WHOLE_DIGITS, TALLY_DAYS } from "@/shared/constants/tallies.ts";
 
-type TallyResult = "saved" | "missing" | "out-of-range" | "too-large";
+type TallyRefusal = "missing" | "out-of-range" | "too-large";
+type TallyResult = SavedTallyDay | TallyRefusal;
 
 interface DayWrite {
   readonly date: SQL<string>;
-  readonly amount: string;
+  readonly amount: SQL;
   readonly total: SQL;
 }
 
@@ -23,13 +27,20 @@ function dayWrite(change: TallyChange): DayWrite {
   if (change.kind === "increment") {
     return {
       date: GRIMOIRE_TODAY,
-      amount: change.amount,
+      amount: sql`${change.amount}::numeric`,
+      total: sql`${tallyDays.total} + excluded.total`,
+    };
+  }
+  if (change.kind === "undo-increment") {
+    return {
+      date: sql`${change.date}::date`,
+      amount: sql`-(${change.amount}::numeric)`,
       total: sql`${tallyDays.total} + excluded.total`,
     };
   }
   return {
     date: sql`${change.date}::date`,
-    amount: change.total,
+    amount: sql`${change.total}::numeric`,
     total: sql`excluded.total`,
   };
 }
@@ -76,7 +87,7 @@ async function writeTallyDay(
                 grimoireId: sql`${grimoireId}::uuid`.as("grimoire_id"),
                 taskId: sql`${change.id}::uuid`.as("task_id"),
                 localDate: tally.date,
-                total: sql`${amount}::numeric`.as("total"),
+                total: amount.as("total"),
               })
               .from(tally)
               .where(sql`${tally.isInRange}`),
@@ -86,35 +97,36 @@ async function writeTallyDay(
             set: { total },
             setWhere: sql`abs(${total}) < ${10 ** AMOUNT_WHOLE_DIGITS}::numeric`,
           })
-          .returning({ total: tallyDays.total }),
+          .returning({ date: tallyDays.localDate }),
       );
       const [found] = await tx
         .with(tally, saved)
         .select({
           isInRange: tally.isInRange,
-          isSaved: sql<boolean>`exists (select from ${saved})`,
+          savedOn: saved.date,
         })
-        .from(tally);
+        .from(tally)
+        .leftJoin(saved, sql`true`);
       if (found === undefined) {
         return "missing";
       }
       if (!found.isInRange) {
         return "out-of-range";
       }
-      if (!found.isSaved) {
+      if (found.savedOn === null) {
         return "too-large";
       }
-      return "saved";
+      return { kind: "saved", date: found.savedOn };
     },
     user,
   );
-  if (result === "saved") {
+  if (typeof result === "object") {
     expireReads({ accounts: [user], grimoires: [grimoireId] });
-  } else if (result === "missing" || result === "out-of-range") {
+  } else if (result !== "too-large") {
     expireReads({ accounts: [user] });
   }
   return result;
 }
 
-export type { TallyResult };
+export type { TallyRefusal, TallyResult };
 export { writeTallyDay };

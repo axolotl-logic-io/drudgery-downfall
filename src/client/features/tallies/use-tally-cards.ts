@@ -5,14 +5,17 @@ import { useOptimistic } from "react";
 import {
   incrementTallyAction,
   setTallyDayAction,
+  undoIncrementAction,
 } from "@/actions/features/tallies/tally-actions.ts";
 import {
+  type Feedback,
   useGrimoireAction,
-  useGrimoireActionNotification,
 } from "@/client/features/grimoires/use-grimoire-action.ts";
 import { withTallyChange } from "@/client/features/tallies/tally.ts";
+import { useNotification } from "@/client/shared/use-notification.ts";
 import type { Task, TaskId } from "@/domain/features/passages/task.ts";
 import type {
+  SavedTallyDay,
   Tally,
   TallyChange,
   TallyGrimoire,
@@ -53,11 +56,23 @@ function useTallyCards(
   isPassageBusy: boolean,
 ): (task: Task) => TallyOf | undefined {
   const t = useTranslations();
-  const report = useGrimoireActionNotification();
-  const { start, busy } = useGrimoireAction(
-    ({ id, change }: ShownChange): Promise<ActionResult> => {
+  const notify = useNotification();
+  const {
+    start,
+    run: save,
+    busy,
+  } = useGrimoireAction(
+    ({ id, change }: ShownChange): Promise<ActionResult<SavedTallyDay>> => {
       if (change.kind === "increment") {
         return incrementTallyAction({ grimoireId, id, amount: change.amount });
+      }
+      if (change.kind === "undo-increment") {
+        return undoIncrementAction({
+          grimoireId,
+          id,
+          date: change.date,
+          amount: change.amount,
+        });
       }
       return setTallyDayAction({
         grimoireId,
@@ -69,6 +84,40 @@ function useTallyCards(
     t("tallies.saveFailed"),
   );
   const [shown, showChange] = useOptimistic(tallies, withChange);
+  function report({ status, problem }: Feedback<SavedTallyDay>): void {
+    notify(problem ?? status, { error: problem !== undefined });
+  }
+  function reportWithUndo(
+    { id, change }: ShownChange,
+    feedback: Feedback<SavedTallyDay>,
+  ): void {
+    const { status, saved } = feedback;
+    if (change.kind !== "increment" || saved === undefined) {
+      report(feedback);
+      return;
+    }
+    const { amount } = change;
+    // The notification can stay open past midnight, so Undo names the day that
+    // the server counted on.
+    const undo: ShownChange = {
+      id,
+      change: { kind: "undo-increment", date: saved.date, amount },
+    };
+    notify(status, {
+      action: {
+        label: t("passages.undo"),
+        run: (): Promise<boolean> =>
+          save(undo, {
+            savedStatus: t("passages.undoneChange"),
+            show: (): void => {
+              showChange(undo);
+            },
+            report,
+            reportsLate: true,
+          }),
+      },
+    });
+  }
   return function cardOf(task: Task): TallyOf | undefined {
     const tally = shown?.tallies.find((each) => each.id === task.id);
     if (shown === undefined || tally === undefined) {
@@ -77,14 +126,16 @@ function useTallyCards(
     const { today } = shown;
     function run(change: TallyChange, refused?: () => void): void {
       report({});
-      const request = { id: task.id, change };
+      const request: ShownChange = { id: task.id, change };
       start(request, {
         savedStatus: t("tallies.saved"),
         show: (): void => {
           showChange(request);
         },
         refused,
-        report,
+        report: (feedback: Feedback<SavedTallyDay>): void => {
+          reportWithUndo(request, feedback);
+        },
       });
     }
     return {

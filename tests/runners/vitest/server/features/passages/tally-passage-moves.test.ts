@@ -93,7 +93,7 @@ describe("a tally passage that moves to another grimoire", () => {
           ),
       ),
     ).resolves.toMatchObject([
-      { value: "saved" },
+      { value: { kind: "saved" } },
       { value: { passage: { id: passage.id } } },
     ]);
 

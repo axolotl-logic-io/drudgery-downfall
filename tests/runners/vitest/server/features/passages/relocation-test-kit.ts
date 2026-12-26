@@ -52,7 +52,7 @@ async function counts(
     id: tally.id,
     amount: "5",
   });
-  requireTestCondition(total === "saved", "The total was not saved");
+  requireTestCondition(typeof total === "object", "The total was not saved");
   return { passage, tally: tally.id };
 }
 
