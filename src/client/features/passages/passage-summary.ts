@@ -1,8 +1,5 @@
 import type { Route } from "next";
-import {
-  shownCount,
-  shownTasks,
-} from "@/client/features/passages/passage-filters.ts";
+import { shownTasks } from "@/client/features/passages/passage-filters.ts";
 import { splitReferences } from "@/client/features/zotero/reference-view.ts";
 import { itemWords } from "@/client/shared/features/passages/item-words.ts";
 import type { Passage, PassageId } from "@/domain/features/passages/passage.ts";
@@ -43,7 +40,7 @@ function passageSize(
       });
     case "list":
       return t(`${itemWords(passage.type)}.passageSize`, {
-        count: shownCount(passage, shownTasks(passage, content.contents)),
+        count: shownTasks(passage, content.contents).length,
       });
     default:
       return content satisfies never;

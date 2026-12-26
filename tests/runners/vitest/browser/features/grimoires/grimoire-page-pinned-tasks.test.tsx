@@ -106,15 +106,14 @@ describe("grimoire Overview", () => {
       mockGrimoireOverview();
     });
 
-    test("keeps a checked-off recurring task in place, hides a checked-off one-off task and counts only open tasks", async () => {
+    test("hides every checked-off task, even a recurring one, and counts only open tasks", async () => {
       await openGrimoirePage();
 
-      await expect.element(checkboxOf(STRETCH)).toBeChecked();
+      await expect.element(tasks().getByText("5 open")).toBeVisible();
+      await expect.element(tasks().getByText(STRETCH)).not.toBeInTheDocument();
       await expect
         .element(tasks().getByText(DONE_TASK.text))
         .not.toBeInTheDocument();
-
-      await expect.element(tasks().getByText("5 open")).toBeVisible();
 
       const check = holdAction(vi.mocked(changeTaskAction));
       checkboxOf(SKETCH).element().focus();
@@ -128,10 +127,7 @@ describe("grimoire Overview", () => {
         },
       ]);
 
-      const sketch = checkboxOf(SKETCH);
-
-      await expect.element(sketch).toBeChecked();
-      await expect.element(sketch).toHaveFocus();
+      await expect.element(tasks().getByText(SKETCH)).not.toBeInTheDocument();
 
       check.answer(savedWithHistory(FOX_GRIMOIRE.id, TASKS.id, 1));
     });

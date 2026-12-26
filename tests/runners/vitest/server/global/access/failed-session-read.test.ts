@@ -77,7 +77,7 @@ describe("a session that can't be read", () => {
     ],
     [
       "a pin's passages",
-      (): Promise<ActionResult> => setGrimoirePinPassagesAction(ID, null),
+      (): Promise<ActionResult> => setGrimoirePinPassagesAction(ID, []),
     ],
     [
       "a snooze",

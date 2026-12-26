@@ -89,18 +89,18 @@ function checkboxOf({ text }: Task): Locator {
 }
 
 describe("the tasks on a card of the Grimoires page", () => {
-  test("lists every open task and checked-off recurring task, past the first few", async () => {
+  test("lists every open task, past the first few, and no checked-off task, even a recurring one", async () => {
     await renderCard();
 
     await expect.element(checkboxOf(BAGS)).toBeVisible();
-    await expect.element(checkboxOf(WATER)).toBeChecked();
+    await expect.element(card().getByText(WATER.text)).not.toBeInTheDocument();
     await expect.element(card().getByText(INK.text)).not.toBeInTheDocument();
     expect(card().getByRole("checkbox").elements()).toHaveLength(
-      CONTENTS.length - 1,
+      CONTENTS.length - 2,
     );
   });
 
-  test("keeps focus on a recurring task's checkbox while its check-off saves", async () => {
+  test("moves focus to the next task's checkbox when a recurring task leaves", async () => {
     const check = holdAction(vi.mocked(changeTaskAction));
     await renderCard();
     checkboxOf(STRETCH).element().focus();
@@ -114,19 +114,10 @@ describe("the tasks on a card of the Grimoires page", () => {
         change: { kind: "check", id: STRETCH.id, checkedOff: true },
       },
     ]);
-    await expect.element(checkboxOf(STRETCH)).toBeChecked();
-    await expect.element(checkboxOf(STRETCH)).toHaveFocus();
     await expect
-      .element(checkboxOf(STRETCH))
-      .toHaveAttribute("aria-disabled", "true");
-
-    await userEvent.keyboard(" ");
-
-    expect(changeTaskAction).toHaveBeenCalledExactlyOnceWith({
-      grimoireId: GRIMOIRE_ID,
-      passageId: TASKS.id,
-      change: { kind: "check", id: STRETCH.id, checkedOff: true },
-    });
+      .element(card().getByText(STRETCH.text))
+      .not.toBeInTheDocument();
+    await expect.element(checkboxOf(MAPS)).toHaveFocus();
 
     check.answer(savedWithHistory(GRIMOIRE_ID, TASKS.id, 1));
   });

@@ -1,15 +1,12 @@
 "use client";
 
 import { useTranslations } from "next-intl";
-import { type JSX, type ReactNode, useRef, useState } from "react";
+import { type JSX, useRef, useState } from "react";
 import { Button } from "@/client/base/button.tsx";
 import { mergeClasses } from "@/client/base/merge-classes.ts";
 import { Heading } from "@/client/base/typography.tsx";
 import { CompactTaskRow } from "@/client/features/passages/compact-task-row.tsx";
-import {
-  shownCount,
-  shownTasks,
-} from "@/client/features/passages/passage-filters.ts";
+import { shownTasks } from "@/client/features/passages/passage-filters.ts";
 import type {
   PassageData,
   PassageDialog,
@@ -29,12 +26,10 @@ function GrimoireCardTasks({
   label,
   heading = false,
   className,
-  footer,
 }: Omit<PassageData, "moveGrimoires"> & {
   readonly label: string;
   readonly heading?: boolean;
   readonly className?: string;
-  readonly footer?: ReactNode;
 }): JSX.Element {
   const t = useTranslations();
   const sectionRef = useRef<HTMLElement>(null);
@@ -70,7 +65,7 @@ function GrimoireCardTasks({
               <>
                 {t("grimoiresPage.separator")}
                 {t(`${itemWords(passage.type)}.passageSize`, {
-                  count: shownCount(passage, shown),
+                  count: shown.length,
                 })}
               </>
             )}
@@ -92,9 +87,7 @@ function GrimoireCardTasks({
             />
           ))}
         </ul>
-      </section>
-      {footer !== undefined && (
-        <div className="order-last col-span-full flex flex-wrap items-center justify-between gap-x-2 border-t border-line-row px-3 text-xs text-muted">
+        <div className="border-t border-line-row first:border-t-0">
           <Button
             ref={addRef}
             variant="link"
@@ -107,9 +100,8 @@ function GrimoireCardTasks({
           >
             {t("grimoiresPage.addTo", { name: passage.name })}
           </Button>
-          {footer}
         </div>
-      )}
+      </section>
       {dialog !== undefined && (
         <TaskDialog
           task={dialog.task}

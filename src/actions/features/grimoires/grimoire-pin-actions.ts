@@ -19,7 +19,7 @@ import { PINNED_PASSAGES_MAX } from "@/shared/constants/grimoires.ts";
 const CHANGE = pinChange<GrimoireId>(GRIMOIRE_ID);
 const SHOW_ARGUMENTS = z.object({
   grimoireId: GRIMOIRE_ID,
-  passageIds: PASSAGE_ID.array().max(PINNED_PASSAGES_MAX).nullable(),
+  passageIds: PASSAGE_ID.array().max(PINNED_PASSAGES_MAX),
 });
 
 async function changeGrimoirePinAction(change: unknown): Promise<ActionResult> {
@@ -47,7 +47,7 @@ async function changeGrimoirePinAction(change: unknown): Promise<ActionResult> {
 
 async function setGrimoirePinPassagesAction(
   grimoireId: string,
-  passageIds: readonly string[] | null,
+  passageIds: readonly string[],
 ): Promise<ActionResult> {
   const t = await getTranslations();
   const input = SHOW_ARGUMENTS.safeParse({ grimoireId, passageIds }).data;

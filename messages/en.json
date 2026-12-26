@@ -525,7 +525,6 @@
     "shows": "Shows",
     "showing": "Shows: {names}",
     "passageIn": "{passage} in {grimoire}",
-    "followsPins": "Grimoire’s pinned passages",
     "noPassages": "No passages",
     "noPassagesHere": "To add a passage, select {open}, then select {button}.",
     "noneShown": "To show a passage here, select it in {menu} above.",
