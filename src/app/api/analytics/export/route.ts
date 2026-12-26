@@ -1,0 +1,58 @@
+import {
+  EXPORT_USERS_ALL,
+  EXPORT_USERS_PARAMETER,
+} from "@/constants/features/analytics/export-file.ts";
+import { HTTP_STATUS } from "@/constants/shared/http-status.ts";
+import { currentUser } from "@/server/features/accounts/current-user.ts";
+import { exportAccess } from "@/server/features/analytics/export-access.ts";
+import { exportParts } from "@/server/features/analytics/export-parts.ts";
+import { exportStream } from "@/server/features/analytics/export-stream.ts";
+import { isFromThisSite } from "@/server/features/analytics/small-json.ts";
+import { exportFileName } from "@/util/features/analytics/export-file-name.ts";
+import { systemNow } from "@/util/shared/clock.ts";
+
+const NO_STORE = { "Cache-Control": "private, no-store" } as const;
+
+function refuse(status: number): Response {
+  return new Response(null, { status, headers: NO_STORE });
+}
+
+// A link on another site stops at the first check, so it can't start a
+// download or use up someone's five exports.
+export async function GET(request: Request): Promise<Response> {
+  if (!isFromThisSite(request)) {
+    return refuse(HTTP_STATUS.forbidden);
+  }
+  const user = await currentUser();
+  if (user === undefined) {
+    return refuse(HTTP_STATUS.unauthorized);
+  }
+  const now = systemNow();
+  const { searchParams } = new URL(request.url);
+  const isEveryone =
+    searchParams.get(EXPORT_USERS_PARAMETER) === EXPORT_USERS_ALL;
+  const access = await exportAccess({
+    user: user.id,
+    isEveryone,
+    headers: request.headers,
+    now,
+  });
+  if (access !== "allowed") {
+    return refuse(
+      access === "limited"
+        ? HTTP_STATUS.tooManyRequests
+        : HTTP_STATUS.forbidden,
+    );
+  }
+  const fileName = exportFileName(isEveryone, now);
+  return new Response(
+    exportStream(exportParts(isEveryone ? "everyone" : user.id, now)),
+    {
+      headers: {
+        ...NO_STORE,
+        "Content-Disposition": `attachment; filename="${fileName}"`,
+        "Content-Type": "application/json",
+      },
+    },
+  );
+}
