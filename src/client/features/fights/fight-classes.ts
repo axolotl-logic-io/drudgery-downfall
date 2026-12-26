@@ -1,6 +1,3 @@
-const MONSTER_NAME_CLASSES =
-  "wrap-anywhere font-heading font-semibold text-lg text-primary";
-
 const FIGHT_HEADING_CLASSES =
   "wrap-anywhere font-heading font-semibold text-2xl text-primary";
 
@@ -21,5 +18,4 @@ export {
   FIGHT_PORTRAIT_STRETCH_CLASSES,
   FIGHT_STAT_SHEET_CLASSES,
   FIGHT_STAT_STACK_CLASSES,
-  MONSTER_NAME_CLASSES,
 };

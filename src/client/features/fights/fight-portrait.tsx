@@ -15,9 +15,9 @@ const PORTRAIT_CLASSES: Readonly<
     drawing: `min-h-0 flex-1 ${MONSTER_INK}`,
   },
   result: {
-    figure: "area-fight-portrait w-fight-portrait max-w-18",
+    figure: FIGHT_PORTRAIT_STRETCH_CLASSES,
     drawing:
-      "aspect-square rounded-box border border-line bg-background text-muted",
+      "min-h-0 flex-1 border-e border-line-soft bg-background text-muted",
   },
 };
 

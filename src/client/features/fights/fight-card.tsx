@@ -12,7 +12,6 @@ import { TextLink } from "@/client/base/typography.tsx";
 import {
   FIGHT_HEADING_CLASSES,
   FIGHT_LABEL_CLASSES,
-  MONSTER_NAME_CLASSES,
 } from "@/client/features/fights/fight-classes.ts";
 import { FightPortrait } from "@/client/features/fights/fight-portrait.tsx";
 import {
@@ -27,7 +26,11 @@ import type { FightInProgress } from "@/domain/features/fights/fight.ts";
 import type { FightResult } from "@/domain/features/health/health.ts";
 import { BADLANDS_PATH } from "@/shared/constants/routes.ts";
 
-const FIGHT_LINE = "area-fight-line font-heading text-muted text-sm italic";
+const OUTCOME_TONES: Readonly<Record<FightResult["outcome"], string>> = {
+  slaying: "text-experience",
+  defeated: "text-health",
+  fled: "text-muted",
+};
 
 function ResultEffects({
   result: { experience, health },
@@ -41,7 +44,7 @@ function ResultEffects({
   return (
     <ul
       aria-label={t("fights.effects")}
-      className="flex flex-wrap gap-x-3 text-sm area-fight-progress"
+      className="mt-1 flex flex-wrap gap-x-3 text-sm"
     >
       {experience > 0 && (
         <HealthChange kind="experience">
@@ -57,6 +60,20 @@ function ResultEffects({
   );
 }
 
+function OutcomeBadge({ outcome }: Pick<FightResult, "outcome">): JSX.Element {
+  const t = useTranslations();
+  return (
+    <p
+      className={mergeClasses(
+        "rounded-full border border-current px-2.5 py-0.5 font-heading text-sm font-semibold",
+        OUTCOME_TONES[outcome],
+      )}
+    >
+      {t(`fights.outcome.${outcome}`)}
+    </p>
+  );
+}
+
 function FightOutcome({
   result,
 }: {
@@ -65,10 +82,7 @@ function FightOutcome({
   const t = useTranslations();
   return (
     <>
-      <p className="self-start justify-self-end rounded-full border border-current px-2.5 py-0.5 font-heading text-sm font-semibold text-muted area-fight-action group-data-[outcome=defeated]/fight:text-health group-data-[outcome=slaying]/fight:text-experience">
-        {t(`fights.outcome.${result.outcome}`)}
-      </p>
-      <p className={FIGHT_LINE}>
+      <p className="mt-2 font-heading text-sm text-muted italic">
         {t(`fights.result.${result.outcome}`, { monster: result.monster.name })}
       </p>
       <ResultEffects result={result} />
@@ -83,81 +97,47 @@ function FightProgress({
 }): JSX.Element {
   return (
     <>
-      <div className="mt-2 area-fight-progress">
+      <div className="mt-2">
         <FightHitPoints
           hitPointsLeft={fight.hitPointsLeft}
           monster={fight.monster}
         />
       </div>
-      <FightStatSheet className="area-fight-stats" monster={fight.monster} />
+      <FightStatSheet monster={fight.monster} />
     </>
   );
 }
 
-type CardState = "fight" | "result" | "empty";
-
-const CARD_CLASSES: Readonly<
-  Record<
-    CardState,
-    {
-      readonly surface?: string;
-      readonly layout?: string;
-      readonly details: string;
-      readonly summary?: string;
-    }
-  >
-> = {
-  fight: {
-    surface: "overflow-hidden",
-    layout: "grid grid-cols-row-leading",
-    details: "min-w-0 p-3.5",
-    summary: "grid grid-fight-sheet items-center gap-x-3",
-  },
-  result: {
-    details: "min-w-0 py-2",
-    summary:
-      "group/fight mb-2.5 grid grid-fight-summary items-center gap-x-3 gap-y-1.5 @max-fight-summary:grid-fight-narrow",
-  },
-  empty: { details: "min-w-0" },
-};
-
 function FightCardLayout({
   headingId,
-  state,
-  outcome,
   figure,
-  identity,
   children,
 }: {
   readonly headingId: string;
-  readonly state: CardState;
-  readonly outcome: FightResult["outcome"] | undefined;
   readonly figure: ReactNode;
-  readonly identity: JSX.Element;
   readonly children: ReactNode;
 }): JSX.Element {
-  const { surface, layout, details, summary } = CARD_CLASSES[state];
-  let Surface: "div" | "section" = "section";
-  let labelledBy: string | undefined = headingId;
-  if (state === "empty") {
-    Surface = "div";
-    labelledBy = undefined;
-  }
+  const hasFigure = figure !== undefined;
+  const Surface = hasFigure ? "section" : "div";
   return (
     <Surface
-      aria-labelledby={labelledBy}
-      className={mergeClasses("@container min-w-0", surface)}
+      aria-labelledby={hasFigure ? headingId : undefined}
+      className="@container relative min-w-0 flex-1"
     >
+      {hasFigure && (
+        <div className="absolute inset-y-0 inset-s-0 grid overflow-hidden rounded-es-box">
+          {figure}
+        </div>
+      )}
       <HeldRoom>
-        <div className={layout}>
-          {state === "fight" && figure}
-          <div className={details}>
-            <div className={summary} data-outcome={outcome}>
-              {state === "result" && figure}
-              {identity}
-            </div>
-            {children}
-          </div>
+        <div
+          className={mergeClasses(
+            "flex min-w-0 flex-col p-3",
+            hasFigure &&
+              "ms-fight-illustration min-h-fight-card @max-fight-stats:min-h-fight-card-narrow",
+          )}
+        >
+          {children}
         </div>
       </HeldRoom>
     </Surface>
@@ -174,13 +154,10 @@ function FightCardContents({
   const t = useTranslations();
   const headingId = useId();
   const { busy, flee, headingRef } = useFlee(fight);
-  let state: CardState = "empty";
-  let shown: FightResult | undefined;
-  let label: string = t("home.widgets.fight.name");
-  let headingClass: string = FIGHT_HEADING_CLASSES;
+  const shown = fight === undefined ? result : undefined;
+  const monster = fight?.monster ?? shown?.monster;
   let figure: ReactNode;
   if (fight !== undefined) {
-    state = "fight";
     figure = (
       <FightPortrait monster={fight.monster} variant="sheet">
         <Button attached={true} busy={busy} onClick={flee} variant="secondary">
@@ -188,61 +165,46 @@ function FightCardContents({
         </Button>
       </FightPortrait>
     );
-  } else if (result !== undefined) {
-    state = "result";
-    shown = result;
-    label = t("fights.resultHeading");
-    headingClass = MONSTER_NAME_CLASSES;
-    figure = <FightPortrait monster={result.monster} variant="result" />;
+  } else if (shown !== undefined) {
+    figure = <FightPortrait monster={shown.monster} variant="result" />;
   }
-  const monster = fight?.monster ?? shown?.monster;
   return (
-    <FightCardLayout
-      headingId={headingId}
-      state={state}
-      outcome={shown?.outcome}
-      figure={figure}
-      identity={
+    <FightCardLayout headingId={headingId} figure={figure}>
+      {monster === undefined ? (
         <>
-          <div className="area-fight-identity">
-            {monster === undefined && (
-              <>
-                <h4
-                  className="sr-only"
-                  id={headingId}
-                  ref={headingRef}
-                  tabIndex={-1}
-                >
-                  {t("home.widgets.fight.name")}
-                </h4>
-                {!needsHealing && (
-                  <p className="mt-1 mb-2.5 text-sm text-muted">
-                    {t("fights.noMonster", { button: t("fights.choose") })}
-                  </p>
-                )}
-              </>
-            )}
-            {monster !== undefined && (
-              <>
-                <h4
-                  className={headingClass}
-                  id={headingId}
-                  ref={headingRef}
-                  tabIndex={-1}
-                >
-                  {monster.name}
-                </h4>
-                <p className={FIGHT_LABEL_CLASSES}>{label}</p>
-              </>
-            )}
-          </div>
-          {shown !== undefined && <FightOutcome result={shown} />}
-          {fight !== undefined && <FightProgress fight={fight} />}
+          <h4 className="sr-only" id={headingId} ref={headingRef} tabIndex={-1}>
+            {t("home.widgets.fight.name")}
+          </h4>
+          {!needsHealing && (
+            <p className="mt-1 text-sm text-muted">
+              {t("fights.noMonster", { button: t("fights.choose") })}
+            </p>
+          )}
         </>
-      }
-    >
+      ) : (
+        <>
+          <div className="flex flex-wrap items-center justify-between gap-x-2">
+            <h4
+              className={FIGHT_HEADING_CLASSES}
+              id={headingId}
+              ref={headingRef}
+              tabIndex={-1}
+            >
+              {monster.name}
+            </h4>
+            {shown !== undefined && <OutcomeBadge outcome={shown.outcome} />}
+          </div>
+          <p className={FIGHT_LABEL_CLASSES}>
+            {shown === undefined
+              ? t("home.widgets.fight.name")
+              : t("fights.resultHeading")}
+          </p>
+        </>
+      )}
+      {shown !== undefined && <FightOutcome result={shown} />}
+      {fight !== undefined && <FightProgress fight={fight} />}
       {needsHealing === true && (
-        <p className="mb-2.5 text-sm wrap-anywhere">
+        <p className="mt-auto pt-2.5 text-sm wrap-anywhere">
           {t("fights.noHealth")}{" "}
           <TextLink
             className="pointer-coarse:inline-flex pointer-coarse:min-h-target pointer-coarse:max-w-full pointer-coarse:min-w-target pointer-coarse:items-center pointer-coarse:wrap-anywhere"
@@ -253,15 +215,17 @@ function FightCardContents({
         </p>
       )}
       {fight === undefined && !needsHealing && (
-        <Link
-          href={BADLANDS_PATH}
-          {...buttonAppearance({
-            className: "self-start text-sm",
-            variant: "secondary",
-          })}
-        >
-          {t("fights.choose")} <Icon name="arrow-right" />
-        </Link>
+        <div className="mt-auto pt-2.5">
+          <Link
+            href={BADLANDS_PATH}
+            {...buttonAppearance({
+              className: "text-sm",
+              variant: "secondary",
+            })}
+          >
+            {t("fights.choose")} <Icon name="arrow-right" />
+          </Link>
+        </div>
       )}
     </FightCardLayout>
   );
