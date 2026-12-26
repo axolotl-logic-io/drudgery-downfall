@@ -42,6 +42,8 @@ jobs:
         run: bash .github/scripts/applied-migrations.sh HEAD^1 HEAD
 
       - uses: jdx/mise-action@3277a0f272901982804abc53abd93520db809be4 # v5.4.0
+        with:
+          env: false
         env:
           MISE_GITHUB_TOKEN: ${{ github.token }}
 
@@ -55,7 +57,7 @@ jobs:
           path: ~/.npm
           key: npm-${{ runner.os }}-${{ hashFiles('package-lock.json') }}
 
-      - run: npm ci --no-audit --no-fund
+      - run: mise exec -- npm ci --no-audit --no-fund
       - run: mise run lint
         env:
           MISE_GITHUB_TOKEN: ${{ github.token }}

@@ -2,6 +2,8 @@ import { z } from "zod";
 
 const SET_VALUE = z.string().trim().min(1);
 
+const WEAKER_SSL_MODE = /(?<=[?&]sslmode=)(?:prefer|require|verify-ca)(?=&|$)/u;
+
 function readIfSet(name: string): string | undefined {
   return SET_VALUE.safeParse(process.env[name]).data;
 }
@@ -16,12 +18,18 @@ function readRequired(name: string): string {
   return value;
 }
 
+// Neon's integration writes sslmode=require. pg 8 checks the certificate for it
+// anyway, with a warning, but pg 9 won't.
+function withVerifiedSsl(databaseUrl: string): string {
+  return databaseUrl.replace(WEAKER_SSL_MODE, "verify-full");
+}
+
 function readDatabaseUrl(): string {
-  return readRequired("DATABASE_URL");
+  return withVerifiedSsl(readRequired("DATABASE_URL"));
 }
 
 function readDatabaseUrlForTooling(): string {
-  return readIfSet("DATABASE_URL") ?? "";
+  return withVerifiedSsl(readIfSet("DATABASE_URL") ?? "");
 }
 
 function readSessionSecret(): string {
@@ -177,4 +185,5 @@ export {
   readZoteroKeySecretIfSet,
   readZoteroOrigins,
   shouldTrustForwardedFor,
+  withVerifiedSsl,
 };
