@@ -131,7 +131,7 @@ Error totals include errors from signed-out visitors and from accounts with anal
 
 Anyone who is signed in can select **Export my records** in the **Analytics** section of Settings. The site downloads one JSON file with the actions, page views, page speed rows, and errors that it recorded for that account in the last 90 days.
 
-The export holds everything that the analytics tables have about the person, including the technical details of errors. It doesn't include tasks, essays, grimoires, or account details.
+The export holds everything that the analytics tables have about the person, including the technical details of errors. It leaves out two facts about each shared problem, because they can be about other people: the code that groups the same error, and when the error first and last happened to anyone. It doesn't include tasks, essays, grimoires, or account details.
 
 The export still works when analytics is off.
 

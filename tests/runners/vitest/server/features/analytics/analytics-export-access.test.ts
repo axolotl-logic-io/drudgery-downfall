@@ -93,7 +93,7 @@ describe("who can export analytics", () => {
 
     const response = await askForExport(EVERYONE);
 
-    expect(response.status).toBe(403);
+    expect(response.status).toBe(404);
     await expect(response.text()).resolves.toBe("");
     expect(connectionsInUse()).toBe(0);
   });
@@ -107,7 +107,7 @@ describe("who can export analytics", () => {
 
     const refused = await askForExport(EVERYONE);
 
-    expect([allowed.status, refused.status]).toStrictEqual([200, 403]);
+    expect([allowed.status, refused.status]).toStrictEqual([200, 404]);
   });
 
   test("an admin gets every account's records, signed-out errors, and totals, without names or addresses", async () => {
@@ -157,7 +157,6 @@ describe("who can export analytics", () => {
 
     expect(text).not.toContain(her.email);
     expect(text).not.toContain(other.email);
-    expect(text).not.toContain("combine-");
     expect(text).not.toContain("fingerprint-");
     expect(Object.keys(file.explanation.fields)).toStrictEqual(
       expect.arrayContaining(

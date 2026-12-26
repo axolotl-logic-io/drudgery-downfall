@@ -39,9 +39,7 @@ export async function GET(request: Request): Promise<Response> {
   });
   if (access !== "allowed") {
     return refuse(
-      access === "limited"
-        ? HTTP_STATUS.tooManyRequests
-        : HTTP_STATUS.forbidden,
+      access === "limited" ? HTTP_STATUS.tooManyRequests : HTTP_STATUS.notFound,
     );
   }
   const fileName = exportFileName(isEveryone, now);

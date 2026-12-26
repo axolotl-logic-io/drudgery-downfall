@@ -21,13 +21,9 @@ interface ExportSection {
   readonly rows: SQL;
 }
 
-// A combine key only joins repeated records. The file gives a person's account
-// ID once, and in everyone's file each row starts with it.
-const {
-  userId: _actor,
-  combineKey: _combineKey,
-  ...ACTION_FIELDS
-} = getTableColumns(actionEvents);
+// The file gives a person's account ID once, and in everyone's file each row
+// starts with it.
+const { userId: _actor, ...ACTION_FIELDS } = getTableColumns(actionEvents);
 const { userId: _viewer, ...VIEW_FIELDS } = getTableColumns(pageViews);
 const { userId: _visitor, ...SPEED_FIELDS } = getTableColumns(pageSpeeds);
 const { userId: _reporter, ...EVENT_FIELDS } = getTableColumns(errorEvents);

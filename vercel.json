@@ -11,6 +11,10 @@
         }
       ]
     },
+    "src/app/api/analytics/export/route.ts": {
+      "maxDuration": 60,
+      "supportsCancellation": true
+    },
     "src/app/**/*": {
       "maxDuration": 60
     }

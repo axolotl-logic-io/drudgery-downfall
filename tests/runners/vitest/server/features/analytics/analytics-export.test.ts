@@ -85,14 +85,14 @@ describe("the export of a person's own records", () => {
     });
   });
 
-  test("holds every column but the ones that mean nothing to them or tell about others, and explains each", async () => {
+  test("holds every column but the ones about a shared problem, and explains each", async () => {
     const { her } = await twoUsers();
     await saveAnalyticsRows(her.id, await saveErrorGroup());
 
     const file = await readExport();
 
     expect(fieldsOf(file.actions)).toStrictEqual(
-      columnsOf(actionEvents, "userId", "combineKey"),
+      columnsOf(actionEvents, "userId"),
     );
     expect(fieldsOf(file.pageViews)).toStrictEqual(
       columnsOf(pageViews, "userId"),

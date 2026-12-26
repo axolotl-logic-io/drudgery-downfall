@@ -20,6 +20,7 @@ const FIELD_MEANINGS: Readonly<Record<string, string>> = {
   outcome: "How it ended: saved, refused, failed, or abandoned.",
   reason: "A short code for why it didn’t work.",
   count: "How many times it happened.",
+  combineKey: "A code that joins repeats of the same action into one record.",
   durationMs:
     "How long the server took, in milliseconds. For repeats, the slowest time.",
   release: "The version of the site that was running.",
@@ -77,7 +78,7 @@ const OWN_EXPORT_NOTES = {
     "The records that Drudgery’s Downfall has of how your account used the site. We delete each record after 90 days.",
   ...FILE_NOTES,
   leftOut:
-    "We left out two codes that only help us combine repeated records. We also left out when an error first and last happened to anyone, because that can be about other people.",
+    "We left out the code that groups the same error from many people. We also left out when an error first and last happened to anyone, because that can be about other people.",
   fields: FIELD_MEANINGS,
 } as const;
 
@@ -86,7 +87,7 @@ const EVERYONE_EXPORT_NOTES = {
     "The records that Drudgery’s Downfall has of how every account used the site, and the errors from signed-out visitors. We delete each record after 90 days.",
   ...FILE_NOTES,
   totals: "Daily, weekly, and monthly totals, without test accounts.",
-  leftOut: "We left out two codes that only help us combine repeated records.",
+  leftOut: "We left out the code that groups the same error from many people.",
   fields: EVERYONE_FIELD_MEANINGS,
 } as const;
 
