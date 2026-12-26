@@ -8,10 +8,10 @@ import type { StreakGrimoire } from "@/domain/features/streaks/streak-grimoire.t
 import { CADENCES } from "@/shared/constants/streaks.ts";
 
 function isAt(
-  { grimoire, number }: Pick<InboxTask, "grimoire" | "number">,
+  { grimoire, taskNumber }: Pick<InboxTask, "grimoire" | "taskNumber">,
   address: InboxTaskAddress,
 ): boolean {
-  return grimoire.id === address.grimoireId && number === address.number;
+  return grimoire.id === address.grimoireId && taskNumber === address.number;
 }
 
 function inboxTasks({
@@ -26,11 +26,16 @@ function inboxTasks({
   const recurring = streaks.flatMap(({ grimoire, history, tasks }) =>
     tasks
       .filter(({ done }) => !done)
-      .map(({ number, text, cadence }) => ({
+      .map(({ id, number, text, cadence, createdAt, passage }) => ({
         kind: "recurring" as const,
-        number,
+        id,
+        taskNumber: number,
         text,
+        checkedOff: false,
+        recurring: true,
         cadence,
+        createdAt,
+        passage,
         grimoire,
         today: history.today,
       })),

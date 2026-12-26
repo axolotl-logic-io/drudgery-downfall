@@ -1,3 +1,4 @@
+import { samplePassage, sampleTask } from "#tests/shared/passage-test-kit.ts";
 import type { InboxTask } from "@/domain/features/inbox/inbox-task.ts";
 import { PASSAGE_ID } from "@/domain/features/passages/passage.ts";
 import { TASK_ID } from "@/domain/features/passages/task.ts";
@@ -13,58 +14,91 @@ const LIFE = {
 };
 const TODAY = "2026-12-23";
 
+const DRAFTING = samplePassage({
+  id: PASSAGE_ID.parse("00000000-0000-4000-8000-000000000921"),
+  name: "Drafting",
+});
+const ERRANDS = samplePassage({
+  id: PASSAGE_ID.parse("00000000-0000-4000-8000-000000000922"),
+  name: "Errands",
+});
+
 const INBOX_TASKS: readonly InboxTask[] = [
   {
     kind: "recurring",
-    number: 1,
-    text: "Draft 300 words",
-    cadence: "daily",
+    ...sampleTask({
+      id: TASK_ID.parse("00000000-0000-4000-8000-000000000913"),
+      text: "Draft 300 words",
+      recurring: true,
+      cadence: "daily",
+    }),
+    taskNumber: 1,
+    passage: DRAFTING,
     grimoire: THESIS,
     today: TODAY,
     snoozed: false,
   },
   {
     kind: "recurring",
-    number: 1,
-    text: "Morning walk",
-    cadence: "daily",
+    ...sampleTask({
+      id: TASK_ID.parse("00000000-0000-4000-8000-000000000914"),
+      text: "Morning walk",
+      recurring: true,
+      cadence: "daily",
+    }),
+    taskNumber: 1,
+    passage: ERRANDS,
     grimoire: LIFE,
     today: TODAY,
     snoozed: false,
   },
   {
     kind: "recurring",
-    number: 2,
-    text: "Send weekly progress note to adviser",
-    cadence: "weekly",
+    ...sampleTask({
+      id: TASK_ID.parse("00000000-0000-4000-8000-000000000915"),
+      text: "Send weekly progress note to adviser",
+      recurring: true,
+      cadence: "weekly",
+    }),
+    taskNumber: 2,
+    passage: DRAFTING,
     grimoire: THESIS,
     today: TODAY,
     snoozed: false,
   },
   {
     kind: "recurring",
-    number: 3,
-    text: "Back up Zotero library",
-    cadence: "monthly",
+    ...sampleTask({
+      id: TASK_ID.parse("00000000-0000-4000-8000-000000000916"),
+      text: "Back up Zotero library",
+      recurring: true,
+      cadence: "monthly",
+    }),
+    taskNumber: 3,
+    passage: DRAFTING,
     grimoire: THESIS,
     today: TODAY,
     snoozed: false,
   },
   {
     kind: "one-off",
-    id: TASK_ID.parse("00000000-0000-4000-8000-000000000911"),
-    passageId: PASSAGE_ID.parse("00000000-0000-4000-8000-000000000921"),
-    number: 4,
-    text: "Email the librarian about the missing volume",
+    ...sampleTask({
+      id: TASK_ID.parse("00000000-0000-4000-8000-000000000911"),
+      text: "Email the librarian about the missing volume",
+    }),
+    taskNumber: 4,
+    passage: DRAFTING,
     grimoire: THESIS,
     snoozed: false,
   },
   {
     kind: "one-off",
-    id: TASK_ID.parse("00000000-0000-4000-8000-000000000912"),
-    passageId: PASSAGE_ID.parse("00000000-0000-4000-8000-000000000922"),
-    number: 2,
-    text: "Renew passport",
+    ...sampleTask({
+      id: TASK_ID.parse("00000000-0000-4000-8000-000000000912"),
+      text: "Renew passport",
+    }),
+    taskNumber: 2,
+    passage: ERRANDS,
     grimoire: LIFE,
     snoozed: false,
   },

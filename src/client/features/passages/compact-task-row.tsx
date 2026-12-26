@@ -21,8 +21,13 @@ function RepeatBadge({
     return undefined;
   }
   return (
-    <span role="img" aria-label={t(`cadence.${task.cadence}.repeats`)}>
+    <span
+      role="img"
+      aria-label={t(`cadence.${task.cadence}.repeats`)}
+      className="flex shrink-0 items-center gap-1 text-xs text-muted max-sm:flex-col max-sm:gap-0"
+    >
       <Icon name="repeat" />
+      {t(`cadence.${task.cadence}.label`)}
     </span>
   );
 }

@@ -1,6 +1,6 @@
 import preview from "#.storybook/preview.tsx";
 import { INBOX_TASKS } from "#storybook/shared/inbox.ts";
-import { STREAK_PASSAGES } from "#storybook/shared/passages.ts";
+import { MOVE_GRIMOIRES, STREAK_PASSAGES } from "#storybook/shared/passages.ts";
 import { STREAK_GRIMOIRES } from "#storybook/shared/streaks.ts";
 import { TROGLODYTE } from "#tests/shared/fight-view-test-kit.ts";
 import { t } from "#tests/shared/site-text.ts";
@@ -57,7 +57,7 @@ const WIDGETS: Readonly<Record<HomeWidget, HomeWidgetView>> = {
   },
   inbox: {
     detail: t("taskWords.taskCount", { count: awakeTasks(INBOX_TASKS).length }),
-    body: <HomeInbox tasks={INBOX_TASKS} />,
+    body: <HomeInbox tasks={INBOX_TASKS} moveGrimoires={MOVE_GRIMOIRES} />,
   },
 };
 

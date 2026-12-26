@@ -1,6 +1,7 @@
 import { fn } from "storybook/test";
 import preview from "#.storybook/preview.tsx";
 import { INBOX_TASKS, SNOOZED_TASKS } from "#storybook/shared/inbox.ts";
+import { MOVE_GRIMOIRES } from "#storybook/shared/passages.ts";
 import { Inbox } from "@/client/features/inbox/inbox.tsx";
 
 const meta = preview.meta({
@@ -10,7 +11,9 @@ const meta = preview.meta({
   },
   args: {
     tasks: INBOX_TASKS,
-    onCheckOff: fn(),
+    moveGrimoires: MOVE_GRIMOIRES,
+    changes: { run: fn(() => Promise.resolve(true)), busy: false },
+    onCheckOff: fn(() => Promise.resolve(true)),
     onSnooze: fn(),
     onUnsnoozeAll: fn(),
   },

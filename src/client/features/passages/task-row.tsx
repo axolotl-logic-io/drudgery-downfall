@@ -1,7 +1,7 @@
 "use client";
 
 import { useTranslations } from "next-intl";
-import { type JSX, type MouseEvent, useRef } from "react";
+import { type JSX, type MouseEvent, type ReactNode, useRef } from "react";
 import { ActionsMenu, MenuAction } from "@/client/base/actions-menu.tsx";
 import { reportAsyncEventFailure } from "@/client/base/async-event.ts";
 import { Button } from "@/client/base/button.tsx";
@@ -110,10 +110,12 @@ function TaskRow({
   card,
   match,
   layout,
+  note,
 }: TaskActionsProps & {
   readonly card?: TallyOf | undefined;
   readonly match: string;
   readonly layout: "rows" | "cards";
+  readonly note?: ReactNode;
 }): JSX.Element {
   const t = useTranslations();
   const { id, text, checkedOff } = task;
@@ -174,6 +176,11 @@ function TaskRow({
           onOpen={onOpen}
         />
       </span>
+      {note !== undefined && (
+        <span className="col-start-2 -col-end-1 -mt-1 flex min-w-0 items-center justify-between gap-2 px-2 pb-1.5">
+          {note}
+        </span>
+      )}
       {card !== undefined && (
         <span
           className={mergeClasses(

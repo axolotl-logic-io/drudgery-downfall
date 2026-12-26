@@ -5,12 +5,17 @@ import type {
   InboxTaskAddress,
   OneOffTask,
 } from "@/domain/features/inbox/inbox-task.ts";
+import type { MoveGrimoire } from "@/domain/features/passages/move-choices.ts";
 import type { StreakGrimoire } from "@/domain/features/streaks/streak-grimoire.ts";
 import type { StreakTaskPassages } from "@/domain/features/streaks/streak-task-passages.ts";
 import type { GrimoireId, UserId } from "@/domain/shared/ids.ts";
 import { homePins } from "@/server/features/home/home-pins.ts";
 import { ONE_OFFS_COLUMN } from "@/server/features/inbox/one-off-reads.ts";
 import { snoozesColumn } from "@/server/features/inbox/snooze-reads.ts";
+import {
+  movesColumn,
+  toMoveChoices,
+} from "@/server/features/passages/passage-move-reads.ts";
 import {
   lastAddedColumn,
   TASK_PASSAGES_COLUMN,
@@ -40,6 +45,7 @@ interface Home {
   readonly oneOffs: readonly OneOffTask[];
   readonly snoozes: readonly InboxTaskAddress[];
   readonly taskPassages: StreakTaskPassages;
+  readonly moveGrimoires: readonly MoveGrimoire[];
 }
 
 const OPEN_IDS = new QueryBuilder()
@@ -74,6 +80,7 @@ async function readHome(user: UserId, at?: Date): Promise<Home> {
           snoozes: snoozesColumn(user),
           taskPassages: TASK_PASSAGES_COLUMN,
           lastAdded: lastAddedColumn(user),
+          moves: movesColumn(user),
         })
         .from(CLOCK.table);
       if (row === undefined) {
@@ -89,6 +96,7 @@ async function readHome(user: UserId, at?: Date): Promise<Home> {
         oneOffs: row.oneOffs,
         snoozes: row.snoozes,
         taskPassages: toStreakTaskPassages(row.taskPassages, row.lastAdded),
+        moveGrimoires: toMoveChoices(user, row.moves).choices,
       };
     },
     user,

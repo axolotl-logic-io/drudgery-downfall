@@ -3,7 +3,6 @@ import { type JSX, type RefObject, useRef, useState } from "react";
 import { FolioDivider } from "@/client/base/folio-divider.tsx";
 import { HeldRoom } from "@/client/base/held-room.tsx";
 import { PageWorkspace } from "@/client/base/page-workspace.tsx";
-import { TaskMoveDialog } from "@/client/features/passages/move-task-dialog.tsx";
 import { PassageAdd } from "@/client/features/passages/passage-add.tsx";
 import { PassageCardTasks } from "@/client/features/passages/passage-card-tasks.tsx";
 import {
@@ -14,10 +13,7 @@ import type {
   PassageDialog,
   PassageProps,
 } from "@/client/features/passages/passage-view.ts";
-import { returnFocus } from "@/client/features/passages/return-focus.ts";
-import { SplitDialog } from "@/client/features/passages/split-dialog.tsx";
-import { TaskDialog } from "@/client/features/passages/task-dialog.tsx";
-import type { Refuse } from "@/client/features/passages/task-draft.ts";
+import { TaskDialogs } from "@/client/features/passages/task-dialogs.tsx";
 import {
   PassageTaskGroups,
   TaskGroup,
@@ -48,15 +44,6 @@ function PassageTasks(props: PassageProps): JSX.Element {
     sectionRef,
     fallback,
   });
-  const closing = {
-    finalFocus: (): false => {
-      returnFocus(dialog?.opener, fallback);
-      return false;
-    },
-    onClosed: (): void => {
-      setDialog(undefined);
-    },
-  };
   const layout: "rows" | "cards" = type === "tally" ? "cards" : "rows";
   function row(task: Task): JSX.Element {
     return (
@@ -134,39 +121,19 @@ function PassageTasks(props: PassageProps): JSX.Element {
   return (
     <>
       {body}
-      {(dialog?.kind === "add" || dialog?.kind === "edit") && (
-        <TaskDialog
-          {...closing}
-          task={dialog.task}
+      {dialog !== undefined && (
+        <TaskDialogs
+          dialog={dialog}
           passage={passage}
           contents={contents}
-          onSave={runOn}
-        />
-      )}
-      {dialog?.kind === "split" && (
-        <SplitDialog
-          {...closing}
-          kind={type}
-          text={dialog.task.text}
-          onSplit={(
-            texts: readonly string[],
-            refuse: Refuse,
-          ): Promise<boolean> =>
-            run(
-              { kind: "split", id: dialog.task.id, texts: [...texts] },
-              refuse,
-            )
-          }
-        />
-      )}
-      {dialog?.kind === "move" && (
-        <TaskMoveDialog
-          {...closing}
-          task={dialog.task}
-          passage={passage}
-          grimoires={moveGrimoires}
           grimoireId={grimoireId}
+          moveGrimoires={moveGrimoires}
           changes={changes}
+          onSave={run}
+          fallback={fallback}
+          onClosed={(): void => {
+            setDialog(undefined);
+          }}
         />
       )}
     </>

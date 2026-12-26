@@ -60,9 +60,12 @@ const NEWEST_FIRST = [desc(grimoires.createdAt), asc(grimoires.id)] as const;
 
 function movesColumn(
   user: UserId,
-  current: GrimoireId,
+  current?: GrimoireId,
 ): SQL<readonly MoveRow[]> {
-  const offered = sql`${IS_ACTIVE} or ${grimoires.id} = ${current}`;
+  const offered =
+    current === undefined
+      ? IS_ACTIVE
+      : sql`${IS_ACTIVE} or ${grimoires.id} = ${current}`;
   return readRows(
     { ...MOVE_FIELDS, passages: readWhen(offered, PASSAGES) },
     (select) =>
