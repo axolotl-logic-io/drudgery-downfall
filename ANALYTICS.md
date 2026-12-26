@@ -4,11 +4,9 @@
 
 ## Purpose
 
-Drudgery's Downfall records how people use it for three reasons:
+Drudgery's Downfall mainly uses this data to learn which features people do and don't use, so that we can ask the right questions when we improve the app.
 
-- to find what breaks or runs slowly;
-- to understand what people need;
-- to spot patterns in usage.
+The data also shows what breaks or runs slowly, and patterns such as the time of day when people check off tasks.
 
 The data is never used for advertising, and it is never sold.
 

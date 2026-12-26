@@ -29,7 +29,7 @@
   },
   "analytics": {
     "heading": "Analytics",
-    "explanation": "When enabled, we track high level activity like how fast pages load, which are used, or what time of day tasks get checked off. Primarily, we plan to use this to learn what features are and aren't used by this community so we can ask the right questions when trying to improve the app. You can see exactly what we see for analytics by exporting here.",
+    "explanation": "When enabled, we track high level activity like how fast pages load, which are used, or what time of day tasks get checked off. Primarily, we plan to use this to learn what features are and aren’t used by this community so we can ask the right questions when trying to improve the app. You can see exactly what we see for analytics by exporting here.",
     "switchLabel": "Use my activity to improve the app",
     "switchHint": "If you turn this off, we do not collect analytics. We still record errors your account encounters, so we can fix them.",
     "switchFailed": "Your choice couldn’t be saved, so nothing changed. Try again.",
@@ -79,8 +79,8 @@
     "account": "Account: {email}",
     "permissionsHeading": "It will be able to:",
     "permissions": {
-      "analytics:read": "Download the analytics records of your account",
-      "analytics:read-all": "Read the analytics records and errors of every account",
+      "analytics:read": "Download the actions, page views, page speeds, and errors we have stored for your account",
+      "analytics:read-all": "Read everyone’s analytics records and errors",
       "feedback:read": "Download the feedback that you sent",
       "feedback:read-all": "Download the feedback from everyone"
     },
