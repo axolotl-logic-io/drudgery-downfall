@@ -56,20 +56,27 @@ async function writeOutline<T extends { readonly kind: string }>(
   work: (write: EssayWrite, essay: LockedEssay) => EssayOutcome<T>,
   reads?: ParagraphReads,
 ): Promise<T | { readonly kind: "missing" }> {
-  const { result, isChanged } = await writeTransaction(name, async (tx) => {
-    const write = { tx, user, address, at };
-    const essay = await lockEssay(write, reads);
-    if (essay === undefined) {
-      return { result: { kind: "missing" } as const, isChanged: false };
-    }
-    const outcome = work(write, essay);
-    const { save } = outcome;
-    if (save === undefined || save.updates.length + save.queries.length === 0) {
-      return { result: outcome.result, isChanged: false };
-    }
-    await saveEssay(tx, save);
-    return { result: outcome.result, isChanged: true };
-  });
+  const { result, isChanged } = await writeTransaction(
+    name,
+    async (tx) => {
+      const write = { tx, user, address, at };
+      const essay = await lockEssay(write, reads);
+      if (essay === undefined) {
+        return { result: { kind: "missing" } as const, isChanged: false };
+      }
+      const outcome = work(write, essay);
+      const { save } = outcome;
+      if (
+        save === undefined ||
+        save.updates.length + save.queries.length === 0
+      ) {
+        return { result: outcome.result, isChanged: false };
+      }
+      await saveEssay(tx, save);
+      return { result: outcome.result, isChanged: true };
+    },
+    user,
+  );
   if (result.kind === "saved") {
     expireReads({
       accounts: [user],

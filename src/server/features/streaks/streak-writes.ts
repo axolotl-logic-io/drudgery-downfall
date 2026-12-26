@@ -114,8 +114,10 @@ async function markTaskPeriod(
   change: MarkChange,
   now?: Date,
 ): Promise<MarkResult> {
-  const outcome = await writeTransaction("markTaskPeriod", (tx) =>
-    markWithin(tx, { user, grimoireId, now }, change),
+  const outcome = await writeTransaction(
+    "markTaskPeriod",
+    (tx) => markWithin(tx, { user, grimoireId, now }, change),
+    user,
   );
   expireReads({ accounts: [user], grimoires: [grimoireId] });
   return outcome;

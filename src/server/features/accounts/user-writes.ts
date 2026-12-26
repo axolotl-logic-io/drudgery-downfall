@@ -21,8 +21,10 @@ function knownTimeZone(timeZone: string): SQL {
 }
 
 async function endEverySession(id: UserId): Promise<void> {
-  await withAppErrors("endEverySession", () =>
-    getDb().execute(sql`
+  await withAppErrors(
+    "endEverySession",
+    () =>
+      getDb().execute(sql`
       with ended_sessions as (
         delete from ${sessions} where ${sessions.userId} = ${id}
       ),
@@ -36,16 +38,20 @@ async function endEverySession(id: UserId): Promise<void> {
       set token_hash = null, link_expires_at = null
       where ${grimoireInvitations.inviteeId} = ${id}
     `),
+    id,
   );
 }
 
 async function saveUserName(owner: UserId, name: string): Promise<void> {
-  const [saved] = await withAppErrors("saveUserName", () =>
-    getDb()
-      .update(users)
-      .set({ name })
-      .where(eq(users.id, owner))
-      .returning({ grimoires: accountGrimoireIds(owner) }),
+  const [saved] = await withAppErrors(
+    "saveUserName",
+    () =>
+      getDb()
+        .update(users)
+        .set({ name })
+        .where(eq(users.id, owner))
+        .returning({ grimoires: accountGrimoireIds(owner) }),
+    owner,
   );
   expireReads({ accounts: [owner], grimoires: saved?.grimoires ?? [] });
   expireOwnRead(owner, "user");
@@ -55,26 +61,30 @@ async function saveTimeZone(
   owner: UserId,
   timeZone: string,
 ): Promise<"saved" | "missing"> {
-  const [saved] = await writeTransaction("saveTimeZone", async (tx) => {
-    const [account] = await tx
-      .select({
-        fighters: unsavedFighters(sql`
+  const [saved] = await writeTransaction(
+    "saveTimeZone",
+    async (tx) => {
+      const [account] = await tx
+        .select({
+          fighters: unsavedFighters(sql`
           select ${owner}::uuid
           union all
           select user_id from grimoire_members
           where grimoire_id in ${ownedGrimoireIds(owner)}
         `),
-      })
-      .from(users)
-      .where(eq(users.id, owner))
-      .for("no key update");
-    await saveEndedFights(tx, account?.fighters ?? []);
-    return await tx
-      .update(users)
-      .set({ timeZone })
-      .where(and(eq(users.id, owner), isNotNull(knownTimeZone(timeZone))))
-      .returning({ grimoires: accountGrimoireIds(owner) });
-  });
+        })
+        .from(users)
+        .where(eq(users.id, owner))
+        .for("no key update");
+      await saveEndedFights(tx, account?.fighters ?? []);
+      return await tx
+        .update(users)
+        .set({ timeZone })
+        .where(and(eq(users.id, owner), isNotNull(knownTimeZone(timeZone))))
+        .returning({ grimoires: accountGrimoireIds(owner) });
+    },
+    owner,
+  );
   if (saved === undefined) {
     return "missing";
   }

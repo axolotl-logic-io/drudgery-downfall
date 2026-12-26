@@ -57,11 +57,14 @@ async function readGrimoire(
 ): Promise<Grimoire | undefined> {
   "use cache";
   keepRead(user, [grimoireId]);
-  const [row] = await withAppErrors("readGrimoire", () =>
-    getDb()
-      .select({ ...GRIMOIRE_FIELDS, ...SHARING_COLUMNS })
-      .from(grimoires)
-      .where(and(eq(grimoires.id, grimoireId), grimoireOpenTo(user))),
+  const [row] = await withAppErrors(
+    "readGrimoire",
+    () =>
+      getDb()
+        .select({ ...GRIMOIRE_FIELDS, ...SHARING_COLUMNS })
+        .from(grimoires)
+        .where(and(eq(grimoires.id, grimoireId), grimoireOpenTo(user))),
+    user,
   );
   return row && toGrimoire(user, row);
 }

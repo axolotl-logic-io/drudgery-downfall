@@ -88,7 +88,12 @@ async function revokeUnsavedKey(owner: UserId, apiKey: string): Promise<void> {
       await deleteKey(apiKey);
     }
   } catch (error) {
-    logFailure("zotero-error", "key-not-revoked", "revokeUnsavedKey", error);
+    logFailure(
+      "zotero-error",
+      "key-not-revoked",
+      { operation: "revokeUnsavedKey", account: owner },
+      error,
+    );
   }
 }
 

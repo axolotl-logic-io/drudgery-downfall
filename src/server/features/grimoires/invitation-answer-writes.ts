@@ -103,6 +103,7 @@ async function answerInvitation(
       `);
       return rows.length === 0 ? "missing" : "accepted";
     },
+    user,
   );
   expireAfterWrite(user, outcome !== "missing", {
     accounts: [user],

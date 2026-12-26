@@ -43,11 +43,14 @@ async function startGrimoire(
   }: { readonly submissionId: string; readonly motivation?: string },
 ): Promise<GrimoireId> {
   const id = submittedGrimoireId(owner, submissionId);
-  await withAppErrors("startGrimoire", () =>
-    getDb()
-      .insert(grimoires)
-      .values({ id, motivation, userId: owner, name })
-      .onConflictDoNothing({ target: grimoires.id }),
+  await withAppErrors(
+    "startGrimoire",
+    () =>
+      getDb()
+        .insert(grimoires)
+        .values({ id, motivation, userId: owner, name })
+        .onConflictDoNothing({ target: grimoires.id }),
+    owner,
   );
   expireReads({ accounts: [owner] });
   return id;
@@ -83,6 +86,7 @@ async function renameGrimoire(
       }
       return await updateLockedGrimoire(tx, user, id, { name });
     },
+    user,
   );
   if (outcome === "saved") {
     expireReads({ accounts: [user], grimoires: [id] });
@@ -105,6 +109,7 @@ async function changeGrimoireStatus(
       await saveEndedFights(tx, fighters);
       return await updateLockedGrimoire(tx, user, id, { status });
     },
+    user,
   );
   expireAfterWrite(user, outcome === "saved", {
     accounts: [user],

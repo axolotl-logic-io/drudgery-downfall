@@ -178,20 +178,24 @@ async function removeEssay(
   user: UserId,
   address: EssayAddress,
 ): Promise<"removed" | "missing"> {
-  const removed = await writeTransaction("removeEssay", async (tx) => {
-    const locked = await lockPassage(tx, user, {
-      grimoireId: address.grimoireId,
-      passageId: address.essayId,
-    });
-    if (locked === undefined) {
-      return [];
-    }
-    await saveEndedFights(tx, locked.fighters);
-    return await tx
-      .delete(passages)
-      .where(essayScope(user, address))
-      .returning({ id: passages.id });
-  });
+  const removed = await writeTransaction(
+    "removeEssay",
+    async (tx) => {
+      const locked = await lockPassage(tx, user, {
+        grimoireId: address.grimoireId,
+        passageId: address.essayId,
+      });
+      if (locked === undefined) {
+        return [];
+      }
+      await saveEndedFights(tx, locked.fighters);
+      return await tx
+        .delete(passages)
+        .where(essayScope(user, address))
+        .returning({ id: passages.id });
+    },
+    user,
+  );
   if (removed.length === 0) {
     expireReads({ accounts: [user] });
     return "missing";

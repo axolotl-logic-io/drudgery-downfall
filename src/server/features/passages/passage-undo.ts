@@ -73,7 +73,7 @@ async function lockChange(
   return row;
 }
 
-function readInverse(stored: unknown): Inverse | undefined {
+function readInverse(user: UserId, stored: unknown): Inverse | undefined {
   if (stored === null || RETIRED_INVERSE.safeParse(stored).success) {
     return undefined;
   }
@@ -85,7 +85,7 @@ function readInverse(stored: unknown): Inverse | undefined {
     logFailure(
       "app-error",
       "unreadable-inverse",
-      "undoPassageChange",
+      { operation: "undoPassageChange", account: user },
       new Error(issues.join(", ")),
     );
   }
@@ -102,7 +102,7 @@ async function undoPassageChange(
   if (change === undefined) {
     return "missing";
   }
-  const inverse = readInverse(change.inverse);
+  const inverse = readInverse(user, change.inverse);
   if (inverse === undefined) {
     return "unchanged";
   }

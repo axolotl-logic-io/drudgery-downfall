@@ -31,21 +31,24 @@ async function addEssayNote(
   text: string,
 ): Promise<"saved" | "missing"> {
   const db = getDb();
-  const rows = await withAppErrors("addEssayNote", () =>
-    db
-      .insert(essayNotes)
-      .select(
-        db
-          .select({
-            id: sql`gen_random_uuid()`.as("id"),
-            essayId: passages.id,
-            text: sql`${text}::text`.as("text"),
-            createdAt: sql`now()`.as("created_at"),
-          })
-          .from(passages)
-          .where(essayScope(user, address)),
-      )
-      .returning({ id: essayNotes.id }),
+  const rows = await withAppErrors(
+    "addEssayNote",
+    () =>
+      db
+        .insert(essayNotes)
+        .select(
+          db
+            .select({
+              id: sql`gen_random_uuid()`.as("id"),
+              essayId: passages.id,
+              text: sql`${text}::text`.as("text"),
+              createdAt: sql`now()`.as("created_at"),
+            })
+            .from(passages)
+            .where(essayScope(user, address)),
+        )
+        .returning({ id: essayNotes.id }),
+    user,
   );
   if (rows.length === 0) {
     return "missing";
@@ -63,24 +66,28 @@ async function editEssayNote(
     text,
   }: { readonly id: string; readonly opened: string; readonly text: string },
 ): Promise<"saved" | "missing" | { readonly latest: string }> {
-  return await withAppErrors("editEssayNote", async () => {
-    const db = getDb();
-    const note = noteScope(user, address, id);
-    const rows = await db
-      .update(essayNotes)
-      .set({ text })
-      .where(and(note, inArray(essayNotes.text, [opened, text])))
-      .returning({ id: essayNotes.id });
-    if (rows.length === 0) {
-      const [changed] = await db
-        .select({ latest: essayNotes.text })
-        .from(essayNotes)
-        .where(note);
-      return changed ?? "missing";
-    }
-    expireReads({ grimoires: [address.grimoireId] });
-    return "saved";
-  });
+  return await withAppErrors(
+    "editEssayNote",
+    async () => {
+      const db = getDb();
+      const note = noteScope(user, address, id);
+      const rows = await db
+        .update(essayNotes)
+        .set({ text })
+        .where(and(note, inArray(essayNotes.text, [opened, text])))
+        .returning({ id: essayNotes.id });
+      if (rows.length === 0) {
+        const [changed] = await db
+          .select({ latest: essayNotes.text })
+          .from(essayNotes)
+          .where(note);
+        return changed ?? "missing";
+      }
+      expireReads({ grimoires: [address.grimoireId] });
+      return "saved";
+    },
+    user,
+  );
 }
 
 async function removeEssayNote(
@@ -88,15 +95,18 @@ async function removeEssayNote(
   address: EssayAddress,
   id: string,
 ): Promise<RemovedNote | "missing"> {
-  const [removed] = await withAppErrors("removeEssayNote", () =>
-    getDb()
-      .delete(essayNotes)
-      .where(noteScope(user, address, id))
-      .returning({
-        id: essayNotes.id,
-        text: essayNotes.text,
-        createdAt: sql<string>`${essayNotes.createdAt}::text`,
-      }),
+  const [removed] = await withAppErrors(
+    "removeEssayNote",
+    () =>
+      getDb()
+        .delete(essayNotes)
+        .where(noteScope(user, address, id))
+        .returning({
+          id: essayNotes.id,
+          text: essayNotes.text,
+          createdAt: sql<string>`${essayNotes.createdAt}::text`,
+        }),
+    user,
   );
   if (removed === undefined) {
     expireReads({ accounts: [user] });
@@ -114,26 +124,29 @@ async function restoreEssayNote(
   let rows: readonly unknown[] = [];
   if (isRemovedNote(user, address, note)) {
     const db = getDb();
-    rows = await withAppErrors("restoreEssayNote", () =>
-      db
-        .insert(essayNotes)
-        .select(
-          db
-            .select({
-              id: sql`${note.id}::uuid`.as("id"),
-              essayId: passages.id,
-              text: sql`${note.text}::text`.as("text"),
-              createdAt: sql`${note.createdAt}::timestamptz`.as("created_at"),
-            })
-            .from(passages)
-            .where(essayScope(user, address)),
-        )
-        .onConflictDoUpdate({
-          target: essayNotes.id,
-          set: { id: sql`excluded.id` },
-          setWhere: sql`${essayNotes.essayId} = excluded.essay_id`,
-        })
-        .returning({ id: essayNotes.id }),
+    rows = await withAppErrors(
+      "restoreEssayNote",
+      () =>
+        db
+          .insert(essayNotes)
+          .select(
+            db
+              .select({
+                id: sql`${note.id}::uuid`.as("id"),
+                essayId: passages.id,
+                text: sql`${note.text}::text`.as("text"),
+                createdAt: sql`${note.createdAt}::timestamptz`.as("created_at"),
+              })
+              .from(passages)
+              .where(essayScope(user, address)),
+          )
+          .onConflictDoUpdate({
+            target: essayNotes.id,
+            set: { id: sql`excluded.id` },
+            setWhere: sql`${essayNotes.essayId} = excluded.essay_id`,
+          })
+          .returning({ id: essayNotes.id }),
+      user,
     );
   }
   if (rows.length === 0) {

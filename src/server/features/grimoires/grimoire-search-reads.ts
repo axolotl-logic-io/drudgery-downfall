@@ -196,24 +196,28 @@ async function searchGrimoires(
   search: string,
 ): Promise<GrimoireSearchPage> {
   "use cache";
-  return await withAppErrors("searchGrimoires", async () => {
-    const rows = await readSearchRows(user, search);
-    const grimoires = foundGrimoires(user, rows);
-    const pending = toPendingGrimoires(rows);
-    keepReadToday(
-      user,
-      grimoires.map(({ grimoire, secondsLeft }) => ({
-        id: grimoire.id,
-        secondsLeft,
-      })),
-      pending.map(({ grimoireId }) => grimoireId),
-    );
-    return {
-      grimoires: nameMatches(grimoires, search),
-      passages: passageMatches(grimoires),
-      pending,
-    };
-  });
+  return await withAppErrors(
+    "searchGrimoires",
+    async () => {
+      const rows = await readSearchRows(user, search);
+      const grimoires = foundGrimoires(user, rows);
+      const pending = toPendingGrimoires(rows);
+      keepReadToday(
+        user,
+        grimoires.map(({ grimoire, secondsLeft }) => ({
+          id: grimoire.id,
+          secondsLeft,
+        })),
+        pending.map(({ grimoireId }) => grimoireId),
+      );
+      return {
+        grimoires: nameMatches(grimoires, search),
+        passages: passageMatches(grimoires),
+        pending,
+      };
+    },
+    user,
+  );
 }
 
 export { searchGrimoires };

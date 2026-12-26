@@ -7,15 +7,19 @@ import { withAppErrors } from "@/server/shared/errors/to-app-error.ts";
 
 async function readActivityNow(user: UserId): Promise<Activity> {
   "use cache";
-  return await withAppErrors("readActivityNow", async () => {
-    const { activity, grimoireIds, secondsLeft } = await replayFrom(
-      getDb(),
-      user,
-      {},
-    );
-    keepRead(user, grimoireIds, { secondsLeft });
-    return activity;
-  });
+  return await withAppErrors(
+    "readActivityNow",
+    async () => {
+      const { activity, grimoireIds, secondsLeft } = await replayFrom(
+        getDb(),
+        user,
+        {},
+      );
+      keepRead(user, grimoireIds, { secondsLeft });
+      return activity;
+    },
+    user,
+  );
 }
 
 export { readActivityNow };

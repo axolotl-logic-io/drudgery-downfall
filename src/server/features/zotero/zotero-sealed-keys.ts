@@ -41,23 +41,32 @@ function openConnection(
         return { ...connection, apiKey };
       } catch (error) {
         if (error instanceof ZoteroSecretError) {
-          logFailure("zotero-error", "access-ended", operation, error);
+          logFailure(
+            "zotero-error",
+            "access-ended",
+            { operation, account: owner },
+            error,
+          );
           return undefined;
         }
         throw error;
       }
     },
+    owner,
   );
 }
 
 async function readZoteroKey(
   owner: UserId,
 ): Promise<OpenConnection | undefined> {
-  const [connection] = await withAppErrors("readZoteroKey", () =>
-    getDb()
-      .select(SEALED_CONNECTION_FIELDS)
-      .from(zoteroConnections)
-      .where(zoteroConnectionOwnedBy(owner)),
+  const [connection] = await withAppErrors(
+    "readZoteroKey",
+    () =>
+      getDb()
+        .select(SEALED_CONNECTION_FIELDS)
+        .from(zoteroConnections)
+        .where(zoteroConnectionOwnedBy(owner)),
+    owner,
   );
   if (connection === undefined) {
     return undefined;
@@ -69,12 +78,15 @@ async function readImportConnection(
   owner: UserId,
   grimoireId: GrimoireId,
 ): Promise<SealedConnection | undefined | "missing"> {
-  const [row] = await withAppErrors("readImportConnection", () =>
-    getDb()
-      .select({ connection: SEALED_CONNECTION_FIELDS })
-      .from(grimoires)
-      .leftJoin(zoteroConnections, zoteroConnectionOwnedBy(owner))
-      .where(and(eq(grimoires.id, grimoireId), grimoireOwnedBy(owner))),
+  const [row] = await withAppErrors(
+    "readImportConnection",
+    () =>
+      getDb()
+        .select({ connection: SEALED_CONNECTION_FIELDS })
+        .from(grimoires)
+        .leftJoin(zoteroConnections, zoteroConnectionOwnedBy(owner))
+        .where(and(eq(grimoires.id, grimoireId), grimoireOwnedBy(owner))),
+    owner,
   );
   if (row === undefined) {
     return "missing";
