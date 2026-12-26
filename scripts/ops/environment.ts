@@ -8,6 +8,7 @@ import {
   updateProcessEnvironment,
 } from "#scripts/node-environment.mts";
 import { closeDb } from "#src/server/shared/db/client.ts";
+import { withVerifiedSsl } from "#src/server/shared/env.ts";
 import { printFailure } from "#src/server/shared/errors/print-failure.ts";
 
 const ENVIRONMENTS: ReadonlySet<string> = new Set([
@@ -58,7 +59,11 @@ async function readOpsSettings(
     process.exitCode = 1;
     return undefined;
   }
-  return { file, variables, connectionString };
+  return {
+    file,
+    variables,
+    connectionString: withVerifiedSsl(connectionString),
+  };
 }
 
 // Points the site's own database code at the environment while the work runs.
