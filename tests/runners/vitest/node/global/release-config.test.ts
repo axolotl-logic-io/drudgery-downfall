@@ -142,7 +142,7 @@ describe("release configuration", () => {
   ])("the $job job runs no package's install script", ({ workflow, job }) => {
     const installs = stepsOf(workflow, job)
       .map((step) => textAt(step, "run"))
-      .filter((run) => run.startsWith("npm ci"));
+      .filter((run) => run.includes("npm ci"));
 
     expect(installs).toStrictEqual([
       expect.stringContaining("--ignore-scripts"),
