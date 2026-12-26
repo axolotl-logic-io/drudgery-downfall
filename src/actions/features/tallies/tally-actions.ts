@@ -4,18 +4,19 @@ import { getTranslations } from "next-intl/server";
 import { z } from "zod";
 import { refuseAppError } from "@/actions/shared/refuse-app-error.ts";
 import {
+  recordRefusedInput,
+  requestedPlace,
+} from "@/actions/shared/requested-action.ts";
+import {
   AMOUNT_DECIMAL_PLACES,
   AMOUNT_WHOLE_DIGITS,
 } from "@/constants/features/tallies/tallies.ts";
 import { TASK_ID } from "@/domain/features/passages/task.ts";
 import { TALLY_AMOUNT } from "@/domain/features/tallies/tally.ts";
-import type {
-  ActionProblem,
-  ActionResult,
-} from "@/domain/shared/action-result.ts";
+import type { ActionResult } from "@/domain/shared/action-result.ts";
 import { GRIMOIRE_ID, type UserId } from "@/domain/shared/ids.ts";
-import type { Translate } from "@/i18n/translate.ts";
 import { requireUser } from "@/server/features/accounts/current-user.ts";
+import { recordAction } from "@/server/features/analytics/record-action.ts";
 import {
   type TallyResult,
   writeTallyDay,
@@ -34,53 +35,65 @@ const SET_REQUEST = z.object({
   total: TALLY_AMOUNT,
 });
 
-function invalid(t: Translate): ActionProblem {
-  return { kind: "problem", text: t("passages.changeProblems.invalid") };
-}
-
-function answer(
-  t: Translate,
-  write: (user: UserId) => Promise<TallyResult>,
+async function tallyWrite<Input>(
+  action: "tally.add" | "tally.set-day",
+  schema: z.ZodType<Input>,
+  request: unknown,
+  write: (user: UserId, input: Input) => Promise<TallyResult>,
 ): Promise<ActionResult> {
-  return refuseAppError(
-    async (): Promise<ActionResult> => {
-      const { id: user } = await requireUser();
-      const result = await write(user);
-      if (result === "saved") {
-        return { kind: "saved" };
-      }
-      return {
-        kind: "problem",
-        text: t(`tallies.problems.${result}`, {
-          whole: AMOUNT_WHOLE_DIGITS,
-          decimals: AMOUNT_DECIMAL_PLACES,
-        }),
-      };
-    },
+  const t = await getTranslations();
+  return await refuseAppError(
+    () =>
+      recordAction(action, async (record): Promise<ActionResult> => {
+        record.at(requestedPlace(request));
+        if (action === "tally.add") {
+          record.combine();
+        }
+        const input = schema.safeParse(request);
+        if (!input.success) {
+          await recordRefusedInput(record, "invalid-input");
+          return {
+            kind: "problem",
+            text: t("passages.changeProblems.invalid"),
+          };
+        }
+        const { id: user } = await requireUser();
+        record.by(user);
+        const result = await write(user, input.data);
+        if (result === "saved") {
+          return { kind: "saved" };
+        }
+        record.refused(result);
+        return {
+          kind: "problem",
+          text: t(`tallies.problems.${result}`, {
+            whole: AMOUNT_WHOLE_DIGITS,
+            decimals: AMOUNT_DECIMAL_PLACES,
+          }),
+        };
+      }),
     (text) => ({ kind: "problem", text }),
     t("tallies.saveFailed"),
   );
 }
 
 async function incrementTallyAction(request: unknown): Promise<ActionResult> {
-  const t = await getTranslations();
-  const change = INCREMENT_REQUEST.safeParse(request).data;
-  if (change === undefined) {
-    return invalid(t);
-  }
-  return await answer(t, (user) =>
-    writeTallyDay(user, change.grimoireId, { ...change, kind: "increment" }),
+  return await tallyWrite(
+    "tally.add",
+    INCREMENT_REQUEST,
+    request,
+    (user, change) =>
+      writeTallyDay(user, change.grimoireId, { ...change, kind: "increment" }),
   );
 }
 
 async function setTallyDayAction(request: unknown): Promise<ActionResult> {
-  const t = await getTranslations();
-  const change = SET_REQUEST.safeParse(request).data;
-  if (change === undefined) {
-    return invalid(t);
-  }
-  return await answer(t, (user) =>
-    writeTallyDay(user, change.grimoireId, { ...change, kind: "set" }),
+  return await tallyWrite(
+    "tally.set-day",
+    SET_REQUEST,
+    request,
+    (user, change) =>
+      writeTallyDay(user, change.grimoireId, { ...change, kind: "set" }),
   );
 }
 
