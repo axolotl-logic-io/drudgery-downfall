@@ -139,7 +139,13 @@ function QuickAddForm({
   }
   return (
     <>
-      <Stack as="form" gap={3} noValidate={true} onSubmit={submit}>
+      <Stack
+        as="form"
+        data-form="quick-add"
+        gap={3}
+        noValidate={true}
+        onSubmit={submit}
+      >
         <SelectField
           label={t("passages.fields.grimoire")}
           name="grimoireId"
