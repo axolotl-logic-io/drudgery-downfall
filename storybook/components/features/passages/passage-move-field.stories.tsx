@@ -28,7 +28,14 @@ export const AnotherGrimoire = meta.story({
     );
     await userEvent.click(await screen.findByRole("option", { name: "Life" }));
     await expect(
-      canvas.getByText("Tasks and its 3 tasks will leave Thesis for Life."),
+      canvas.getByText(
+        t("taskWords.passageLeaves", {
+          name: "Tasks",
+          count: TASK_COUNT,
+          from: "Thesis",
+          to: "Life",
+        }),
+      ),
     ).toBeVisible();
   },
 });

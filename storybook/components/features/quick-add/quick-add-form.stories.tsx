@@ -68,7 +68,9 @@ export const TallyPassage = meta.story({
 export const Saved = meta.story({
   play: async (context: PlayContext): Promise<void> => {
     await add(context);
-    await context.canvas.findByText("Added to Tasks in Life.");
+    await context.canvas.findByText(
+      t("quickAdd.savedToPassage", { passage: "Tasks", grimoire: "Life" }),
+    );
   },
 });
 

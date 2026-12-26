@@ -70,7 +70,7 @@ describe("what Quick Add offers and saves", () => {
       }),
     ).resolves.toStrictEqual({
       kind: "problem",
-      text: "Keep the task on one line.",
+      text: t("quickAdd.problem", { problem: "multiLine", max: TASK_LINE_MAX }),
     });
     await expect(
       readTasksNow(owner.id, grimoire.id, ideas.id),
@@ -194,7 +194,7 @@ describe("what Quick Add offers and saves", () => {
       }),
     ).resolves.toStrictEqual({
       kind: "problem",
-      text: "Quick Add takes at most 200 characters. Shorten it.",
+      text: t("quickAdd.problem", { problem: "tooLong", max: TASK_LINE_MAX }),
     });
     await expect(
       readTasksNow(owner.id, grimoire.id, passageId),
@@ -222,7 +222,10 @@ describe("what Quick Add offers and saves", () => {
       }),
     ).resolves.toStrictEqual({
       kind: "problem",
-      text: "“Buy glaze” is already in this passage.",
+      text: t("grimoireOverview.adder.already", {
+        text: "Buy glaze",
+        checkedOff: "false",
+      }),
     });
   });
 

@@ -11,6 +11,7 @@ import { GRIMOIRE_NAME } from "@/domain/features/grimoires/grimoire-name.ts";
 import type { ActionResult } from "@/domain/shared/action-result.ts";
 import { getGrimoire } from "@/server/features/grimoires/grimoire-reads.ts";
 import { renameGrimoire } from "@/server/features/grimoires/grimoire-writes.ts";
+import { GRIMOIRE_NAME_MAX } from "@/shared/constants/grimoires.ts";
 
 const UNAVAILABLE: ActionResult = {
   kind: "problem",
@@ -47,7 +48,10 @@ describe("renaming a grimoire", () => {
       ),
     ).resolves.toStrictEqual({
       kind: "problem",
-      text: "Keep the grimoire name on one line.",
+      text: t("grimoireName.nameProblem", {
+        problem: "multiLine",
+        max: GRIMOIRE_NAME_MAX,
+      }),
     });
     expect((await getGrimoire(her.id, grimoire.id))?.name).toBe(grimoire.name);
   });

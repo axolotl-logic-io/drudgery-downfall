@@ -41,7 +41,10 @@ export const Refused = meta.story({
   play: async (context: PlayContext): Promise<void> => {
     await type(context, `${OPEN_TASK.text}{Enter}`);
     await expect(await context.canvas.findByRole("alert")).toHaveTextContent(
-      `“${OPEN_TASK.text}” is already in this passage.`,
+      t("grimoireOverview.adder.already", {
+        text: OPEN_TASK.text,
+        checkedOff: "false",
+      }),
     );
   },
 });

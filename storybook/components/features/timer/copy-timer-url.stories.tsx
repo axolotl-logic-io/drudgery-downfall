@@ -32,7 +32,7 @@ export const ClipboardRefused = meta.story({
     const url = new URL(sharedTimerPath(ACCOUNT_ID), globalThis.location.origin)
       .href;
     await within(document.body).findByText(
-      `The URL couldn’t be copied. Copy it from here: ${url}`,
+      t("timer.copyTimerUrlFailed", { url }),
     );
   },
 });

@@ -87,7 +87,7 @@ describe("inviting someone to a grimoire", () => {
     });
 
     expect(message.subject).toBe(
-      `You’re invited to join the grimoire “${first.name}” on Drudgery's Downfall`,
+      t("invitationEmail.subject", { grimoireName: first.name }),
     );
   });
 
@@ -206,10 +206,14 @@ describe("inviting someone to a grimoire", () => {
     );
 
     expect(fromMember.subject).toBe(
-      `You’re invited to join the grimoire “${grimoire.name}” on Drudgery's Downfall`,
+      t("invitationEmail.subject", { grimoireName: grimoire.name }),
     );
     expect(fromMember.text).toContain(
-      `Mika Member invited you to join Rowan Owner’s grimoire “${grimoire.name}” on Drudgery's Downfall. Everyone in the grimoire shares its passages. Open the link to join:`,
+      t("invitationEmail.introFromOther", {
+        invitedBy: "Mika Member",
+        owner: "Rowan Owner",
+        grimoireName: grimoire.name,
+      }),
     );
     expect(fromMember.text).toContain(t("invitationEmail.notExpected"));
 
@@ -218,7 +222,10 @@ describe("inviting someone to a grimoire", () => {
     );
 
     expect(fromOwner.text).toContain(
-      `Rowan Owner invited you to join the grimoire “${grimoire.name}” on Drudgery's Downfall. Everyone in the grimoire shares its passages. Open the link to join:`,
+      t("invitationEmail.intro", {
+        invitedBy: "Rowan Owner",
+        grimoireName: grimoire.name,
+      }),
     );
     expect(fromOwner.text).toContain(t("invitationEmail.notExpectedMember"));
   });
