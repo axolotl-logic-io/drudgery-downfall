@@ -5,9 +5,9 @@ import { type JSX, useEffect } from "react";
 import { Button } from "@/client/base/button.tsx";
 import { reportShownError } from "@/client/features/analytics/error-tracking.ts";
 import { PageHeader } from "@/client/features/site/page-header.tsx";
+import { TIMER_PLACE } from "@/client/features/site/places.ts";
 import { PanelLink, SitePanel } from "@/client/features/site/site-panel.tsx";
 import { HOME_PATH } from "@/shared/constants/routes.ts";
-import { TIMER_PATH } from "@/shared/constants/timer.ts";
 
 export default function HeaderError({
   error,
@@ -27,7 +27,9 @@ export default function HeaderError({
           links={
             <nav aria-label={t("sitePanel.title")} className="flex flex-col">
               <PanelLink href={HOME_PATH}>{t("home.heading")}</PanelLink>
-              <PanelLink href={TIMER_PATH}>{t("timer.heading")}</PanelLink>
+              <PanelLink href={TIMER_PLACE.href} icon={TIMER_PLACE.icon}>
+                {t(TIMER_PLACE.label)}
+              </PanelLink>
             </nav>
           }
         />

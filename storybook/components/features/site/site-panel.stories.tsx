@@ -1,15 +1,17 @@
-import type { JSX } from "react";
+import type { ComponentProps, JSX } from "react";
 import preview from "#.storybook/preview.tsx";
+import { GRIMOIRES_PLACE, TIMER_PLACE } from "@/client/features/site/places.ts";
 import { PanelLink, SitePanel } from "@/client/features/site/site-panel.tsx";
 
 interface LinkItem {
   readonly href: string;
+  readonly icon?: ComponentProps<typeof PanelLink>["icon"];
   readonly label: string;
 }
 
 const LINKS: readonly LinkItem[] = [
-  { href: "/grimoires", label: "Grimoires" },
-  { href: "/timer", label: "Timer" },
+  { href: "/grimoires", icon: GRIMOIRES_PLACE.icon, label: "Grimoires" },
+  { href: "/timer", icon: TIMER_PLACE.icon, label: "Timer" },
   { href: "/credits", label: "Credits" },
 ];
 
@@ -27,7 +29,9 @@ const LINK_LIST: JSX.Element = (
       {LINKS.map(
         (link: LinkItem): JSX.Element => (
           <li key={link.href}>
-            <PanelLink href={link.href}>{link.label}</PanelLink>
+            <PanelLink href={link.href} icon={link.icon}>
+              {link.label}
+            </PanelLink>
           </li>
         ),
       )}

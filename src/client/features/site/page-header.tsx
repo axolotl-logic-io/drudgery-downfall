@@ -1,25 +1,28 @@
 "use client";
 
 import { useTranslations } from "next-intl";
-import type { JSX, ReactNode } from "react";
+import type { ComponentProps, JSX, ReactNode } from "react";
 import { PanelLabel, PanelRule } from "@/client/base/panel-section.tsx";
 import { HeaderPanelControl } from "@/client/features/site/header-panel-control.tsx";
 import { PageChangeBand } from "@/client/features/site/page-change-band.tsx";
+import {
+  BADLANDS_PLACE,
+  GRIMOIRES_PLACE,
+  TIMER_PLACE,
+} from "@/client/features/site/places.ts";
 import { PanelLink } from "@/client/features/site/site-panel.tsx";
 import { TimerPanel } from "@/client/features/timer/timer-panel.tsx";
 import type { GrimoireId } from "@/domain/shared/ids.ts";
 import {
-  BADLANDS_PATH,
-  GRIMOIRES_PATH,
   HOME_PATH,
   SETTINGS_PATH,
   SIGN_IN_PATH,
   SIGN_UP_PATH,
 } from "@/shared/constants/routes.ts";
-import { TIMER_PATH } from "@/shared/constants/timer.ts";
 
 interface PanelPage {
   readonly href: string;
+  readonly icon?: ComponentProps<typeof PanelLink>["icon"];
   readonly label:
     | "home.heading"
     | "grimoiresPage.name"
@@ -33,9 +36,9 @@ interface PanelPage {
 
 const PLACES: readonly PanelPage[] = [
   { href: HOME_PATH, label: "home.heading", opens: "signed-in" },
-  { href: GRIMOIRES_PATH, label: "grimoiresPage.name", opens: "signed-in" },
-  { href: TIMER_PATH, label: "timer.heading", opens: "anyone" },
-  { href: BADLANDS_PATH, label: "fights.badlands", opens: "signed-in" },
+  { ...GRIMOIRES_PLACE, opens: "signed-in" },
+  { ...TIMER_PLACE, opens: "anyone" },
+  { ...BADLANDS_PLACE, opens: "signed-in" },
 ];
 const YOU: readonly PanelPage[] = [
   { href: SETTINGS_PATH, label: "settings.heading", opens: "signed-in" },
@@ -78,7 +81,9 @@ function SiteLinks({
           <ul aria-labelledby={id} className="flex flex-col">
             {pages.filter(isShown).map((page) => (
               <li key={page.href}>
-                <PanelLink href={page.href}>{t(page.label)}</PanelLink>
+                <PanelLink href={page.href} icon={page.icon}>
+                  {t(page.label)}
+                </PanelLink>
               </li>
             ))}
           </ul>

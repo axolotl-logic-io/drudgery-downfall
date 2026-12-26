@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useTranslations } from "next-intl";
 import {
+  type ComponentProps,
   type JSX,
   type MouseEvent,
   type ReactNode,
@@ -11,6 +12,7 @@ import {
   useRef,
   useState,
 } from "react";
+import { Icon } from "@/client/base/icon.tsx";
 import { PanelRule } from "@/client/base/panel-section.tsx";
 import { slideFromNow } from "@/client/base/panel-slide.ts";
 import { SidePanel } from "@/client/base/side-panel.tsx";
@@ -47,9 +49,11 @@ function closeOnFollow(event: MouseEvent<HTMLAnchorElement>): void {
 
 function PanelLink({
   href,
+  icon,
   children,
 }: {
   readonly href: string;
+  readonly icon?: ComponentProps<typeof Icon>["name"] | undefined;
   readonly children: string;
 }): JSX.Element {
   return (
@@ -58,6 +62,7 @@ function PanelLink({
       href={href}
       onClick={closeOnFollow}
     >
+      {icon !== undefined && <Icon name={icon} />}
       {children}
     </Link>
   );
