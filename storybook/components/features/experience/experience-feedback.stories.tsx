@@ -2,6 +2,7 @@ import type { JSX } from "react";
 import preview from "#.storybook/preview.tsx";
 import type { PlayContext } from "#storybook/shared/play-open.ts";
 import { StoryState } from "#storybook/shared/story-state.tsx";
+import { t } from "#tests/shared/site-text.ts";
 import { Button } from "@/client/base/button.tsx";
 import {
   ExperienceFeedback,
@@ -91,13 +92,17 @@ export const Quiet = meta.story({});
 export const AfterCheckOff = meta.story({
   play: async ({ canvas, userEvent }: PlayContext): Promise<void> => {
     await userEvent.click(canvas.getByRole("button", { name: CHECK_OFF }));
-    await canvas.findByText("+15 experience");
+    await canvas.findByText(
+      t("experience.worth", { experience: CHECK_OFF_EXPERIENCE }),
+    );
   },
 });
 
 export const AfterSlaying = meta.story({
   play: async ({ canvas, userEvent }: PlayContext): Promise<void> => {
     await userEvent.click(canvas.getByRole("button", { name: SLAY }));
-    await canvas.findByText("+50 experience");
+    await canvas.findByText(
+      t("experience.worth", { experience: SLAYING_EXPERIENCE }),
+    );
   },
 });

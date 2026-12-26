@@ -27,8 +27,6 @@ import { GrimoireMembers } from "@/client/features/grimoires/grimoire-members.ts
 import type { GrimoirePeople } from "@/domain/features/grimoires/membership.ts";
 import { GRIMOIRES_PATH } from "@/shared/constants/routes.ts";
 
-const REMOVE_OWNER = /remove morgan/iu;
-
 const OWNER = { id: sampleUserId(), displayName: "Morgan" };
 const MEMBER = { id: sampleUserId(), displayName: "Rae" };
 const INVITEE = {
@@ -82,7 +80,11 @@ describe("grimoire members", () => {
         ...named("list", t("grimoireMembers.peopleLabel")),
       );
 
-      await expect.element(list.getByText("Morgan (you)")).toBeVisible();
+      await expect
+        .element(
+          list.getByText(t("grimoireMembers.you", { name: OWNER.displayName })),
+        )
+        .toBeVisible();
       await expect
         .element(list.getByText(t("grimoireMembers.owner")))
         .toBeVisible();
@@ -102,7 +104,14 @@ describe("grimoire members", () => {
         )
         .toBeVisible();
       await expect
-        .element(page.getByRole(...named("button", REMOVE_OWNER)))
+        .element(
+          page.getByRole(
+            ...named(
+              "button",
+              t("grimoireMembers.removeLabel", { name: OWNER.displayName }),
+            ),
+          ),
+        )
         .not.toBeInTheDocument();
 
       const email = page.getByRole(
@@ -116,7 +125,9 @@ describe("grimoire members", () => {
 
       expect(owner).toHaveProperty(
         "textContent",
-        expect.stringContaining("Morgan (you)"),
+        expect.stringContaining(
+          t("grimoireMembers.you", { name: OWNER.displayName }),
+        ),
       );
       expect(member).toHaveProperty(
         "textContent",
@@ -144,7 +155,7 @@ describe("grimoire members", () => {
           page
             .getByRole("alertdialog")
             .getByText(
-              `${MEMBER.displayName} loses access to this grimoire’s passages. What they wrote stays. Anyone in the grimoire can invite them again.`,
+              t("grimoireMembers.removeConfirm", { name: MEMBER.displayName }),
             ),
         )
         .toBeVisible();
@@ -154,11 +165,15 @@ describe("grimoire members", () => {
     test.for([
       {
         removed: "invitation" as const,
-        said: `Withdrew ${INVITEE.displayName}’s invitation.`,
+        said: t("grimoireMembers.removed.invitation", {
+          name: INVITEE.displayName,
+        }),
       },
       {
         removed: "member" as const,
-        said: `Removed ${INVITEE.displayName} from this grimoire.`,
+        said: t("grimoireMembers.removed.member", {
+          name: INVITEE.displayName,
+        }),
       },
     ])(
       "withdrawing says that the $removed is gone",
@@ -196,9 +211,9 @@ describe("grimoire members", () => {
 
       await expect
         .element(
-          page
-            .getByRole("status")
-            .filter({ hasText: `You left the grimoire “${GRIMOIRE_NAME}”.` }),
+          page.getByRole("status").filter({
+            hasText: t("grimoireMembers.left", { name: GRIMOIRE_NAME }),
+          }),
         )
         .toBeVisible();
     });

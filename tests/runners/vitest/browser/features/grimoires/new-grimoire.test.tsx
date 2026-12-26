@@ -76,7 +76,7 @@ test("a name over the limit stays in the field, which says how to fix it", async
     .toStrictEqual(
       refusedField(
         long,
-        `${t("forms.characterLimit", { max: GRIMOIRE_NAME_MAX })} Use a shorter name, of at most 80 characters.`,
+        `${t("forms.characterLimit", { max: GRIMOIRE_NAME_MAX })} ${t("grimoireName.nameProblem", { problem: "tooLong", max: GRIMOIRE_NAME_MAX })}`,
       ),
     );
   expect(startGrimoireAction).not.toHaveBeenCalled();

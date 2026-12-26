@@ -34,12 +34,12 @@ describe("a guest's Timer page", () => {
         await HeaderAt({ path: ["timer"], timerFocus }),
       ),
     );
-    await expect.element(phaseHeading("Work")).toBeVisible();
+    await expect.element(phaseHeading("work")).toBeVisible();
     expect(played()).toStrictEqual([]);
 
     clock.mockReturnValue(minutesAfter(FIFTY_TEN, FIFTY_TEN.workMinutes));
     document.dispatchEvent(new Event("visibilitychange"));
-    await expect.element(phaseHeading("Break")).toBeVisible();
+    await expect.element(phaseHeading("break")).toBeVisible();
     await settled();
     expect(played()).toStrictEqual(effects("break-begins"));
   });

@@ -64,7 +64,7 @@ describe("joining a grimoire from an emailed link", () => {
       continueSignInAction(continueForm(token)),
     ).resolves.toStrictEqual({
       kind: "invalid",
-      message: "Enter your name.",
+      message: t("account.nameRequired"),
     });
     expect((await accountOf(email)).accountState).toBe("invited");
     await expect(currentUser()).resolves.toBeUndefined();

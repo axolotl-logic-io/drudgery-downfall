@@ -106,39 +106,55 @@ describe("a tally passage", () => {
     vi.mocked(changeTaskAction).mockResolvedValueOnce({ kind: "saved" });
     await renderPassage();
     await expect
-      .element(page.getByRole(...named("textbox", "Add tally")))
+      .element(page.getByRole(...named("textbox", t("tallyWords.addTask"))))
       .toBeVisible();
 
     const actions = card(WORDS).getByRole(
       ...named("button", t("passages.actions", { text: WORDS })),
     );
     await actions.click();
-    await page.getByRole(...named("menuitem", "Split tally")).click();
-    const split = page.getByRole(...named("dialog", "Split tally"));
+    await page
+      .getByRole(...named("menuitem", t("tallyWords.split.title")))
+      .click();
+    const split = page.getByRole(
+      ...named("dialog", t("tallyWords.split.title")),
+    );
 
-    await expect.element(split.getByText("New tallies")).toBeVisible();
+    await expect
+      .element(split.getByText(t("tallyWords.split.parts")))
+      .toBeVisible();
 
     await split.getByRole(...named("button", t("passages.cancel"))).click();
     await actions.click();
-    await page.getByRole(...named("menuitem", "Move tally…")).click();
-    const move = page.getByRole(...named("dialog", "Move tally"));
+    await page
+      .getByRole(...named("menuitem", t("tallyWords.move.menu")))
+      .click();
+    const move = page.getByRole(...named("dialog", t("tallyWords.move.title")));
 
-    await expect.element(move.getByText("This tally")).toBeVisible();
+    await expect
+      .element(move.getByText(t("tallyWords.move.original")))
+      .toBeVisible();
 
     await move.getByRole(...named("button", t("passages.cancel"))).click();
     await actions.click();
-    await page.getByRole(...named("menuitem", "Edit tally")).click();
-    const edit = page.getByRole(...named("dialog", "Edit tally"));
+    await page
+      .getByRole(...named("menuitem", t("tallyWords.editTask")))
+      .click();
+    const edit = page.getByRole(...named("dialog", t("tallyWords.editTask")));
 
     await expect
-      .element(edit.getByRole(...named("textbox", "Tally")))
+      .element(edit.getByRole(...named("textbox", t("tallyWords.task"))))
       .toHaveValue(WORDS);
 
     await edit.getByRole(...named("button", t("passages.cancel"))).click();
     await actions.click();
-    await page.getByRole(...named("menuitem", "Remove tally")).click();
+    await page
+      .getByRole(...named("menuitem", t("tallyWords.removeTask")))
+      .click();
 
-    await expect.element(page.getByText("Tally removed.")).toBeVisible();
+    await expect
+      .element(page.getByText(t("tallyWords.taskRemoved")))
+      .toBeVisible();
   });
 
   test("opens a number field on Increment and shows the new total for today before the server replies", async () => {

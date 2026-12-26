@@ -54,11 +54,15 @@ const ESSAY_FOLIO: PassageSummary = {
 
 describe("a passage's size in the All passages table", () => {
   test("counts a task passage's open tasks", () => {
-    expect(passageSize(t, QUOTES_FOLIO)).toBe("2 open");
-    expect(passageSize(t, TASKS_FOLIO)).toBe("0 open");
+    expect(passageSize(t, QUOTES_FOLIO)).toBe(
+      t("taskWords.passageSize", { count: 2 }),
+    );
+    expect(passageSize(t, TASKS_FOLIO)).toBe(
+      t("taskWords.passageSize", { count: 0 }),
+    );
   });
 
   test("counts an essay's words", () => {
-    expect(passageSize(t, ESSAY_FOLIO)).toBe("44 words");
+    expect(passageSize(t, ESSAY_FOLIO)).toBe(t("essay.words", { count: 44 }));
   });
 });

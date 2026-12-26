@@ -2,6 +2,7 @@ import { describe, expect, test } from "vitest";
 import { formOf } from "#tests/runners/vitest/server/shared/form-test-kit.ts";
 import { doesWriteExpireRead } from "#tests/runners/vitest/server/shared/read-cache-test-kit.ts";
 import { signIn } from "#tests/runners/vitest/server/shared/session-test-kit.ts";
+import { t } from "#tests/shared/site-text.ts";
 import { readPassages } from "#tests/shared/test-database/page-reads-test-kit.ts";
 import { testUser } from "#tests/shared/test-database/user-test-kit.ts";
 import { steerZotero } from "#tests/shared/zotero/fake-zotero-test-kit.ts";
@@ -119,7 +120,10 @@ describe("a Zotero List passage's name", () => {
       createZoteroPassageAction({}, formOf({ grimoireId, collectionKey })),
     ).resolves.toMatchObject({
       draft: { collectionKey },
-      error: "Thesis already has a passage named Tasks.",
+      error: t("passages.nameTaken", {
+        grimoire: "Thesis",
+        passage: "Tasks",
+      }),
     });
     expect(
       (await readPassages(owner.id, grimoireId)).map(({ name }) => name),
@@ -138,7 +142,10 @@ describe("a Zotero List passage's name", () => {
       ),
     ).resolves.toMatchObject({
       draft: { name: "  tasks  " },
-      error: "Thesis already has a passage named Tasks.",
+      error: t("passages.nameTaken", {
+        grimoire: "Thesis",
+        passage: "Tasks",
+      }),
     });
     expect((await zoteroPassageOf(owner, grimoire)).passage.name).toBe(
       "Reading",

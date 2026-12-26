@@ -27,6 +27,10 @@ const FIFTY_TEN: TimerSchedule = {
   startMs: T,
 };
 
+function phaseStarted(phase: "work" | "break"): string {
+  return t("timer.phaseStarted", { phase: t(`timer.phases.${phase}`) });
+}
+
 describe("the running timer", () => {
   describe("the cycle of work and breaks", () => {
     test("repeats at exact boundaries", async () => {
@@ -36,27 +40,45 @@ describe("the running timer", () => {
         .getByRole(...named("region", t("timer.displayLabel")))
         .getByRole("status");
 
-      await expect.element(page.getByText("Next · Break 10 min")).toBeVisible();
+      await expect
+        .element(
+          page.getByText(
+            t("timer.nextWithMinutes", {
+              label: t("timer.next", { phase: t("timer.phases.break") }),
+              minutes: BREAK,
+            }),
+          ),
+        )
+        .toBeVisible();
       await expect.element(status).toBeEmptyDOMElement();
 
       returnToTabAt(minutesAfter(FIFTY_TEN, WORK));
 
-      await expect.element(phaseHeading("Break")).toBeVisible();
-      await expect.element(page.getByText("Next · Work 50 min")).toBeVisible();
+      await expect.element(phaseHeading("break")).toBeVisible();
+      await expect
+        .element(
+          page.getByText(
+            t("timer.nextWithMinutes", {
+              label: t("timer.next", { phase: t("timer.phases.work") }),
+              minutes: WORK,
+            }),
+          ),
+        )
+        .toBeVisible();
       await expect.element(countdown()).toHaveTextContent("10:00");
-      await expect.element(status).toHaveTextContent("Break time.");
+      await expect.element(status).toHaveTextContent(phaseStarted("break"));
       expect(progressShown()).toBe(0);
 
       returnToTabAt(minutesAfter(FIFTY_TEN, WORK) + MS_PER_SECOND);
 
       await expect.element(countdown()).toHaveTextContent("09:59");
-      await expect.element(status).toHaveTextContent("Break time.");
+      await expect.element(status).toHaveTextContent(phaseStarted("break"));
 
       returnToTabAt(minutesAfter(FIFTY_TEN, CYCLE));
 
-      await expect.element(phaseHeading("Work")).toBeVisible();
+      await expect.element(phaseHeading("work")).toBeVisible();
       await expect.element(countdown()).toHaveTextContent("50:00");
-      await expect.element(status).toHaveTextContent("Work time.");
+      await expect.element(status).toHaveTextContent(phaseStarted("work"));
       expect(progressShown()).toBe(0);
     });
 
@@ -64,12 +86,12 @@ describe("the running timer", () => {
       const played = listenForSounds();
       const { returnToTabAt } = await renderTimer(FIFTY_TEN);
 
-      await expect.element(phaseHeading("Work")).toBeVisible();
+      await expect.element(phaseHeading("work")).toBeVisible();
       expect(played()).toStrictEqual([]);
 
       returnToTabAt(minutesAfter(FIFTY_TEN, WORK));
 
-      await expect.element(phaseHeading("Break")).toBeVisible();
+      await expect.element(phaseHeading("break")).toBeVisible();
       await expect.poll(played).toStrictEqual(effects("break-begins"));
 
       returnToTabAt(minutesAfter(FIFTY_TEN, WORK) + MS_PER_SECOND);
@@ -78,7 +100,7 @@ describe("the running timer", () => {
 
       returnToTabAt(minutesAfter(FIFTY_TEN, CYCLE) + HALF_MINUTE_MS);
 
-      await expect.element(phaseHeading("Work")).toBeVisible();
+      await expect.element(phaseHeading("work")).toBeVisible();
       await expect
         .poll(played)
         .toStrictEqual(effects("break-begins", "work-begins"));
@@ -91,7 +113,7 @@ describe("the running timer", () => {
         T - 2 * MS_PER_SECOND,
       );
 
-      await expect.element(phaseHeading("Work")).toBeVisible();
+      await expect.element(phaseHeading("work")).toBeVisible();
 
       returnToTabAt(T - MS_PER_SECOND);
       returnToTabAt(T + MS_PER_SECOND);

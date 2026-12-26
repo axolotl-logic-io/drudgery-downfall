@@ -66,8 +66,6 @@ function pinnedNames(): (string | null)[] {
     .map((heading) => heading.textContent);
 }
 
-const NEW_PASSAGE_TITLE = /^New /u;
-
 describe("grimoire Overview", () => {
   beforeEach(setUpGrimoirePage);
 
@@ -183,7 +181,7 @@ describe("grimoire Overview", () => {
 
   describe("the New passage dialog", () => {
     function dialog(): Locator {
-      return page.getByRole(...named("dialog", NEW_PASSAGE_TITLE));
+      return page.getByRole("dialog");
     }
 
     async function openNewPassage(): Promise<void> {
@@ -237,7 +235,16 @@ describe("grimoire Overview", () => {
       await chooseKind("tally");
 
       await expect
-        .element(page.getByRole(...named("dialog", "New passage · Tallies")))
+        .element(
+          page.getByRole(
+            ...named(
+              "dialog",
+              t("grimoireOverview.newPassage.titleOf", {
+                kind: t("passages.kinds.tally"),
+              }),
+            ),
+          ),
+        )
         .toBeVisible();
       await expect
         .poll(currentStep)
@@ -263,7 +270,9 @@ describe("grimoire Overview", () => {
       await expect
         .element(
           page.getByRole("status").filter({
-            hasText: "Created Words.",
+            hasText: t("grimoireOverview.allPassages.made", {
+              passage: "Words",
+            }),
           }),
         )
         .toBeVisible();

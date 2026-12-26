@@ -30,7 +30,7 @@ test.describe("essays", () => {
       name: TITLE,
     });
     const address = { grimoireId: grimoire.id, essayId: essay.id };
-    const writtenSummary = "11 words · 2 paragraphs";
+    const writtenSummary = t("essay.summary", { words: 11, paragraphs: 2 });
     await changeOutline(account.id, address, {
       place: { kind: "end" },
       kind: "add",
@@ -119,7 +119,9 @@ test.describe("essays", () => {
     await click(page.getByRole(...named("link", "The levees held overnight.")));
     await fillEditable(field, "");
     await click(save);
-    await expect(page.getByText("7 words · 1 paragraph")).toBeVisible();
+    await expect(
+      page.getByText(t("essay.summary", { words: 7, paragraphs: 1 })),
+    ).toBeVisible();
     await click(page.getByRole(...named("link", t("essay.write"))));
     await expect(field).toHaveText(
       "Flood marks remained. The river turned west.",

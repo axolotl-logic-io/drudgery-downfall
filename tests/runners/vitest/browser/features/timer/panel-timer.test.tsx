@@ -97,8 +97,8 @@ describe("the Timer panel", () => {
       await expect.element(workSelect()).toHaveValue("50");
       await expect.element(breakSelect()).toHaveValue("10");
 
-      await workSelect().selectOptions("25 minutes");
-      await breakSelect().selectOptions("15 minutes");
+      await workSelect().selectOptions(t("timer.minutes", { minutes: 25 }));
+      await breakSelect().selectOptions(t("timer.minutes", { minutes: 15 }));
       await page.getByRole(...named("button", t("timer.start"))).click();
 
       expect(startTimer).toHaveBeenCalledWith({
@@ -212,9 +212,12 @@ describe("the Timer panel", () => {
 
     await expect
       .element(
-        page
-          .getByRole(...named("figure", t("timer.obsPreview")))
-          .getByText("Next · Break 10 min"),
+        page.getByRole(...named("figure", t("timer.obsPreview"))).getByText(
+          t("timer.nextWithMinutes", {
+            label: t("timer.next", { phase: t("timer.phases.break") }),
+            minutes: 10,
+          }),
+        ),
       )
       .toBeVisible();
   });

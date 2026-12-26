@@ -6,6 +6,7 @@ import {
   click,
   fill,
 } from "#tests/runners/playwright/shared/stable/playwright.ts";
+import { STARTING_PASSAGE } from "#tests/shared/create-grimoire-test-kit.ts";
 import { t } from "#tests/shared/site-text.ts";
 import { named } from "#tests/shared/stable/named.ts";
 import type { TestData } from "#tests/shared/test-database/data-test-kit.ts";
@@ -95,11 +96,14 @@ async function incrementTally(page: Page): Promise<PageChange> {
 
 async function addTask(page: Page): Promise<PageChange> {
   const dialog = await quickAdd.open(page);
-  await quickAdd.prepare(dialog, "Buy gloves", "Tasks");
+  await quickAdd.prepare(dialog, "Buy gloves", STARTING_PASSAGE);
   return visible(
     quickAdd.submitButton(dialog),
     dialog.getByText(
-      t("quickAdd.savedToPassage", { grimoire: GRIMOIRE, passage: "Tasks" }),
+      t("quickAdd.savedToPassage", {
+        grimoire: GRIMOIRE,
+        passage: STARTING_PASSAGE,
+      }),
       {
         exact: true,
       },

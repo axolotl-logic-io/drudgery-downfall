@@ -6,6 +6,7 @@ import {
   fill,
   open,
 } from "#tests/runners/playwright/shared/stable/playwright.ts";
+import { STARTING_PASSAGE } from "#tests/shared/create-grimoire-test-kit.ts";
 import { t } from "#tests/shared/site-text.ts";
 import { named } from "#tests/shared/stable/named.ts";
 import { startingPassages } from "#tests/shared/test-database/page-reads-test-kit.ts";
@@ -63,15 +64,14 @@ test.describe("adding a recurring task on Home", () => {
     );
     const added = weekly.getByRole("row").filter({ hasText: CLEAN });
     await expect(added.getByRole(...named("link", HOUSE))).toBeVisible();
+    const taskAdded = t("home.taskAdded", {
+      text: CLEAN,
+      grimoire: HOUSE,
+      passage: STARTING_PASSAGE,
+    });
     await expect(
-      page.getByRole("status").filter({
-        hasText: t("home.taskAdded", {
-          text: CLEAN,
-          grimoire: HOUSE,
-          passage: "Tasks",
-        }),
-      }),
-    ).toHaveText("Added “Clean the bathroom” to House › Tasks.");
+      page.getByRole("status").filter({ hasText: taskAdded }),
+    ).toHaveText(taskAdded);
     await expect(row).toBeHidden();
     await expect(
       card(page).getByRole(...named("button", t("home.addTask"))),

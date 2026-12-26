@@ -20,13 +20,16 @@ import { named } from "#tests/shared/stable/named.ts";
 import { changeTaskAction } from "@/actions/features/passages/task-actions.ts";
 import { EditablePassage } from "@/client/features/passages/editable-passage.tsx";
 import type { Task } from "@/domain/features/passages/task.ts";
+import { SPLIT_PARTS } from "@/shared/constants/passages.ts";
 
 const GRIMOIRE_ID = sampleGrimoireId();
 const PASSAGE = samplePassage({
   id: samplePassageId(),
   name: "Errands",
 });
-const status = page.getByRole("status").filter({ hasText: "split into" });
+const status = page
+  .getByRole("status")
+  .filter({ hasText: t("taskWords.taskSplit", { count: 3 }) });
 const SHOP = "Buy flour, yeast and salt";
 const SHOP_TASK = sampleTask({ id: sampleTaskId(), text: SHOP });
 
@@ -120,7 +123,7 @@ describe("the Split dialog", () => {
     });
     await expect.element(dialog).not.toBeInTheDocument();
     await expect.element(actions()).toHaveFocus();
-    await expect.element(status).toHaveTextContent("Task split into 3 tasks.");
+    await expect.element(status).toBeVisible();
   });
 
   test("a second press while the split saves sends nothing", async () => {
@@ -189,7 +192,7 @@ describe("the Split dialog", () => {
     await expect
       .element(page.getByRole("alert"))
       .toHaveTextContent(
-        "1 pasted line wasn’t added. You can split a task into at most 20 tasks.",
+        t("taskWords.split.notAdded", { count: 1, max: SPLIT_PARTS.max }),
       );
 
     field(2).setSelectionRange(0, 0);
@@ -202,7 +205,7 @@ describe("the Split dialog", () => {
     await expect
       .element(page.getByRole("alert"))
       .toHaveTextContent(
-        "2 pasted lines weren’t added. You can split a task into at most 20 tasks.",
+        t("taskWords.split.notAdded", { count: 2, max: SPLIT_PARTS.max }),
       );
   });
 

@@ -23,7 +23,12 @@ function choose(page: Page, monster: string): Locator {
 }
 
 function fightButtons(page: Page): Locator {
-  return monsterGrid(page).getByRole(...named("button", containing("Fight ")));
+  return monsterGrid(page).getByRole(
+    ...named(
+      "button",
+      containing(t("fights.fightMonster", { monster: "" }).trim()),
+    ),
+  );
 }
 
 test.describe("the Badlands", () => {
@@ -37,7 +42,7 @@ test.describe("the Badlands", () => {
     const gnome = monsterCard(page, GNOME.name);
     await click(choose(page, GNOME.name));
     await expect(
-      page.getByText("Finish your fight with the Gnome to choose another."),
+      page.getByText(t("fights.finishFight", { monster: GNOME.name })),
     ).toBeFocused();
     await expect(
       gnome.getByText(t("fights.fightingLabel"), { exact: true }),

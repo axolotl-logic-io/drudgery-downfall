@@ -189,12 +189,14 @@ describe("grimoire page", () => {
     const { id } = await herData.grimoire("Fox den");
     const { tasks } = await startingPassages(her.id, id);
 
-    await expect(titleOf(id)).resolves.toBe("Fox den · Drudgery's Downfall");
+    await expect(titleOf(id)).resolves.toBe(
+      t("site.pageTitle", { page: "Fox den" }),
+    );
     await expect(titleOf(id, { section: tasks.id })).resolves.toBe(
-      `${tasks.name} · Drudgery's Downfall`,
+      t("site.pageTitle", { page: tasks.name }),
     );
     await expect(titleOf(id, { section: "members" })).resolves.toBe(
-      "Members · Drudgery's Downfall",
+      t("site.pageTitle", { page: t("grimoireMembers.heading") }),
     );
   });
 

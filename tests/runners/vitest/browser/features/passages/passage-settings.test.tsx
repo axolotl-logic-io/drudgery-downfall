@@ -27,6 +27,7 @@ import { saveZoteroPassageSettingsAction } from "@/actions/features/zotero/zoter
 import { PassageArrival } from "@/client/features/passages/passage-arrival.tsx";
 import { PassageSettings } from "@/client/features/passages/passage-settings.tsx";
 import type { MoveGrimoire } from "@/domain/features/passages/move-choices.ts";
+import { WORDS_PER_PARAGRAPH } from "@/shared/constants/essays.ts";
 import { PASSAGE_WORD_MAX } from "@/shared/constants/passages.ts";
 import { grimoirePath } from "@/shared/features/grimoires/grimoire-path.ts";
 
@@ -101,7 +102,10 @@ describe("a passage's settings", () => {
     vi.mocked(savePassageAction).mockResolvedValueOnce({
       kind: "name-problem",
       draft: { name: long, type: "task" },
-      nameProblem: "Use a shorter name, of at most 80 characters.",
+      nameProblem: t("passages.nameProblem", {
+        problem: "tooLong",
+        max: PASSAGE_WORD_MAX,
+      }),
     });
     await openSettings(passage());
     const name = page.getByRole(...named("textbox", t("passages.fields.name")));
@@ -113,7 +117,7 @@ describe("a passage's settings", () => {
       .toStrictEqual(
         refusedField(
           long,
-          `${t("forms.characterLimit", { max: PASSAGE_WORD_MAX })} Use a shorter name, of at most 80 characters.`,
+          `${t("forms.characterLimit", { max: PASSAGE_WORD_MAX })} ${t("passages.nameProblem", { problem: "tooLong", max: PASSAGE_WORD_MAX })}`,
         ),
       );
   });
@@ -134,7 +138,14 @@ describe("a passage's settings", () => {
 
     await expect
       .element(
-        page.getByText("Tasks and its 3 tasks will leave Travel for Life."),
+        page.getByText(
+          t("taskWords.passageLeaves", {
+            name: TASKS.name,
+            count: TASK_COUNT,
+            from: TRAVEL.name,
+            to: LIFE.name,
+          }),
+        ),
       )
       .toBeVisible();
   });
@@ -148,7 +159,10 @@ describe("a passage's settings", () => {
     await expect
       .element(
         page.getByText(
-          "Paragraph goal · 8 paragraphs at 150 words each, rounded up.",
+          t("essay.paragraphGoalPreview", {
+            count: 8,
+            words: WORDS_PER_PARAGRAPH,
+          }),
         ),
       )
       .toBeVisible();

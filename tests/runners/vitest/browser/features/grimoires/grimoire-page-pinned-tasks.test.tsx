@@ -114,7 +114,9 @@ describe("grimoire Overview", () => {
         .element(tasks().getByText(DONE_TASK.text))
         .not.toBeInTheDocument();
 
-      await expect.element(tasks().getByText("5 open")).toBeVisible();
+      await expect
+        .element(tasks().getByText(t("taskWords.passageSize", { count: 5 })))
+        .toBeVisible();
 
       const check = holdAction(vi.mocked(changeTaskAction));
       checkboxOf(SKETCH).element().focus();

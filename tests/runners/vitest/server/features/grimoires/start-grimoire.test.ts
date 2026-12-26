@@ -9,6 +9,7 @@ import { testUser } from "#tests/shared/test-database/user-test-kit.ts";
 import { startGrimoireAction } from "@/actions/features/grimoires/grimoire-actions.ts";
 import type { User } from "@/domain/features/accounts/user.ts";
 import type { Grimoire } from "@/domain/features/grimoires/grimoire.ts";
+import { GRIMOIRE_NAME_MAX } from "@/shared/constants/grimoires.ts";
 
 const WHY_FIELD_LIMIT = 2000;
 
@@ -131,13 +132,19 @@ describe("starting a grimoire", () => {
       }),
       answer: {
         field: "motivation",
-        text: "Use a shorter Why, of at most 2,000 characters.",
+        text: t("newGrimoire.motivationTooLong", { max: WHY_FIELD_LIMIT }),
       },
     },
     {
       name: "a name on two lines",
       request: startRequest("Fox\nden"),
-      answer: { field: "name", text: "Keep the grimoire name on one line." },
+      answer: {
+        field: "name",
+        text: t("grimoireName.nameProblem", {
+          problem: "multiLine",
+          max: GRIMOIRE_NAME_MAX,
+        }),
+      },
     },
     {
       name: "a submission ID that is not well formed",

@@ -151,7 +151,7 @@ describe("essay export", () => {
     );
 
     expect(exportMarkdown(exportBlocks(t, essay, false))).toContain(
-      "## Works Cited\n\nBarry, John M. *Rising Tide*, 1997.\n\n“The Floods.”\n\nLee, Ana. *Delta Voices*, 2004.\n",
+      `## ${t("essay.worksCited")}\n\nBarry, John M. *Rising Tide*, 1997.\n\n“The Floods.”\n\nLee, Ana. *Delta Voices*, 2004.\n`,
     );
   });
 

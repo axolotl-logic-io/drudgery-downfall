@@ -74,20 +74,19 @@ describe("a request that can't be read", () => {
   });
 
   test.for([
-    ["missing", " ", "A section needs a name."],
-    ["multiLine", "Floods\nand droughts", "Keep the section name on one line."],
-    [
-      "tooLong",
-      "x".repeat(PASSAGE_WORD_MAX + 1),
-      "Use a shorter name, of at most 80 characters.",
-    ],
+    ["missing", " "],
+    ["multiLine", "Floods\nand droughts"],
+    ["tooLong", "x".repeat(PASSAGE_WORD_MAX + 1)],
   ] as const)(
     "a section name that is %s says what to change",
-    async ([, name, text]) => {
+    async ([problem, name]) => {
       const { owner, address } = await sharedEssay("The river rose.");
       const id = await addSection(owner.id, address, "Floods");
       await signIn(owner);
-      const refused = { kind: "problem", text };
+      const refused = {
+        kind: "problem",
+        text: t("essay.sectionNameProblem", { problem, max: PASSAGE_WORD_MAX }),
+      };
 
       await expect(
         changeOutlineAction({

@@ -95,7 +95,7 @@ describe("the account timer's sounds", () => {
     await expect.poll(locks).toStrictEqual({ held: 1, waiting: 1 });
 
     moveTo(OWN.workMinutes);
-    await expect.element(phaseHeading("Break")).toBeVisible();
+    await expect.element(phaseHeading("break")).toBeVisible();
     await settled();
     expect(played()).toStrictEqual([]);
 
@@ -105,7 +105,7 @@ describe("the account timer's sounds", () => {
     expect(played()).toStrictEqual([]);
 
     moveTo(CYCLE_MINUTES);
-    await expect.element(phaseHeading("Work")).toBeVisible();
+    await expect.element(phaseHeading("work")).toBeVisible();
     await settled();
     expect(played()).toStrictEqual(effects("work-begins"));
   });
@@ -116,7 +116,7 @@ describe("the account timer's sounds", () => {
       .spyOn(HTMLMediaElement.prototype, "play")
       .mockRejectedValue(new DOMException("Refused", "NotAllowedError"));
     await render(accountTimer(<OwnTimer />));
-    await expect.element(phaseHeading("Work")).toBeVisible();
+    await expect.element(phaseHeading("work")).toBeVisible();
     await expect.poll(() => refuse.mock.calls.length).toBe(1);
     await settled();
     await expect(locks()).resolves.toStrictEqual({ held: 0, waiting: 0 });
@@ -158,11 +158,11 @@ describe("the account timer's sounds", () => {
     const played = listenForSounds();
     const moveTo = siteClock();
     await render(accountTimer(<OwnTimer />));
-    await expect.element(phaseHeading("Work")).toBeVisible();
+    await expect.element(phaseHeading("work")).toBeVisible();
     await settled();
 
     moveTo(OWN.workMinutes);
-    await expect.element(phaseHeading("Break")).toBeVisible();
+    await expect.element(phaseHeading("break")).toBeVisible();
     await settled();
     expect(played()).toStrictEqual(effects("break-begins"));
   });
@@ -190,7 +190,7 @@ describe("a new period with the Timer panel open", () => {
 
       moveTo(OWN.workMinutes);
 
-      await expect.element(phaseHeading("Break")).toHaveLength(2);
+      await expect.element(phaseHeading("break")).toHaveLength(2);
       await expect.element(announcement()).toHaveLength(count);
     },
   );

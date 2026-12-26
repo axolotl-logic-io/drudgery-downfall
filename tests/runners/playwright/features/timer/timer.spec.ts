@@ -14,7 +14,15 @@ import { named } from "#tests/shared/stable/named.ts";
 import { obsTimerPath } from "@/client/shared/features/timer/shared-timer-path.ts";
 
 const DEFAULT_WORK_MINUTES = 50;
+const DEFAULT_BREAK_MINUTES = 10;
 const NEW_BREAK_MINUTES = 5;
+
+function nextBreak(minutes: number): string {
+  return t("timer.nextWithMinutes", {
+    label: t("timer.next", { phase: t("timer.phases.break") }),
+    minutes,
+  });
+}
 
 // The shared page asks again only every 30 seconds.
 async function focusPage(page: Page): Promise<void> {
@@ -61,7 +69,9 @@ test.describe("the timer's OBS URL", () => {
     await expect(shared.getByRole("timer")).toBeVisible();
     await expect(visitor.getByRole("banner")).toBeHidden();
     await expect(visitor.getByRole("button")).toHaveCount(0);
-    await expect(shared.getByText("Next · Break 10 min")).toBeVisible();
+    await expect(
+      shared.getByText(nextBreak(DEFAULT_BREAK_MINUTES)),
+    ).toBeVisible();
 
     await press(page, "Escape");
     await expect(opener).toBeFocused();
@@ -69,9 +79,9 @@ test.describe("the timer's OBS URL", () => {
       label: t("timer.minutes", { minutes: NEW_BREAK_MINUTES }),
     });
     await click(panel.getByRole(...named("button", t("timer.startAgain"))));
-    await expect(panel.getByText("Next · Break 5 min")).toBeVisible();
+    await expect(panel.getByText(nextBreak(NEW_BREAK_MINUTES))).toBeVisible();
     await focusPage(visitor);
-    await expect(shared.getByText("Next · Break 5 min")).toBeVisible();
+    await expect(shared.getByText(nextBreak(NEW_BREAK_MINUTES))).toBeVisible();
     await expect(visitor).toHaveURL(path);
     const response = await visitor.request.get(`/api/timer/${account.id}`);
     await expect(response).toBeOK();
