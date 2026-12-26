@@ -10,12 +10,15 @@ import {
   timeZoneChoices,
 } from "@/components/features/accounts/time-zone.ts";
 import { TimeZoneForm } from "@/components/features/accounts/time-zone-form.tsx";
+import { AnalyticsSettings } from "@/components/features/analytics/settings-analytics.tsx";
 import { SoundChoices } from "@/components/features/sounds/sound-choices.tsx";
 import { requireUser } from "@/server/features/accounts/current-user.ts";
+import { readAnalyticsSettings } from "@/server/features/analytics/analytics-settings-reads.ts";
 
 const NAME_ID = "name";
 const SOUNDS_ID = "sounds";
 const TIME_ZONE_ID = "time-zone";
+const ANALYTICS_ID = "analytics";
 const SECURITY_ID = "security";
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -26,6 +29,7 @@ export async function generateMetadata(): Promise<Metadata> {
 export default async function SettingsPage(): Promise<JSX.Element> {
   const t = await getTranslations();
   const user = await requireUser();
+  const analytics = await readAnalyticsSettings(user.id);
   return (
     <Stack gap={4}>
       <SettingsSection id={NAME_ID} heading={t("account.nameHeading")}>
@@ -38,6 +42,12 @@ export default async function SettingsPage(): Promise<JSX.Element> {
         <TimeZoneForm
           saved={currentTimeZone(user.timeZone)}
           choices={timeZoneChoices()}
+        />
+      </SettingsSection>
+      <SettingsSection id={ANALYTICS_ID} heading={t("analytics.heading")}>
+        <AnalyticsSettings
+          isOn={analytics.isAnalyticsOn}
+          isAdmin={analytics.isAdmin}
         />
       </SettingsSection>
       <SettingsSection id={SECURITY_ID} heading={t("settings.security")}>
