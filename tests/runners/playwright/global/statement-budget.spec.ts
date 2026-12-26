@@ -15,6 +15,7 @@ import {
   seedSite,
 } from "./seeded-site-test-kit.ts";
 import {
+  AFTER_ANSWER_LIMIT,
   CHANGE_LIMIT,
   CHANGE_ROWS,
 } from "./statement-budget-changes-test-kit.ts";
@@ -102,13 +103,19 @@ test.describe("the statement budget", () => {
     }
   });
 
-  for (const { name, prepare, exception } of CHANGE_ROWS) {
+  for (const {
+    name,
+    prepare,
+    exception,
+    afterAnswerException,
+  } of CHANGE_ROWS) {
     test(`stays within its limit: ${name}`, async ({
       account,
       clientAddress,
       page,
     }) => {
       const limit = exception?.limit ?? CHANGE_LIMIT;
+      const afterLimit = afterAnswerException?.limit ?? AFTER_ANSWER_LIMIT;
       const label = crypto.randomUUID();
       const perform = await prepare({
         page,
@@ -125,10 +132,19 @@ test.describe("the statement budget", () => {
       );
       expect(actions, "the action's request was counted").not.toHaveLength(0);
       for (const { statements } of actions) {
-        const own = statements.filter(({ isRender }) => !isRender);
+        const own = statements.filter(
+          ({ isRender, isAfterAnswer }) => !(isRender || isAfterAnswer),
+        );
+        const later = statements.filter(({ isAfterAnswer }) => isAfterAnswer);
         expect
           .soft(own.length, describeStatements(name, limit, own))
           .toBeLessThanOrEqual(limit);
+        const sentLater = describeStatements(
+          `${name}, after its answer,`,
+          afterLimit,
+          later,
+        );
+        expect.soft(later.length, sentLater).toBeLessThanOrEqual(afterLimit);
       }
     });
   }

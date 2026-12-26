@@ -47,6 +47,7 @@ function count(request: CountedRequest | undefined, query: unknown): void {
     request.statements.push({
       text,
       isRender: request.store?.phase === "render",
+      isAfterAnswer: request.store?.phase === "after",
     });
   }
 }
