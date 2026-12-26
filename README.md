@@ -25,6 +25,8 @@ mise run dev
 
 The site runs at <http://localhost:3000>. To sign in, run `mise run sign-in-link` in a second terminal and open the link it prints.
 
+The first link for the developer account makes the account and fills it with sample data. Later links leave the account as it is. To get fresh sample data, run `mise run db:reset`, which erases everything in the checkout's database, then `mise run sign-in-link`. To try signing up instead, run `mise run sign-in-link EMAIL` with an address that has no account: `EMAIL` is that address.
+
 ## Development databases
 
 Each checkout has its own development database. The main checkout uses `pb_dev`. Every other git worktree starts with an empty one.

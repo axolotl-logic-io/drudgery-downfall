@@ -1,5 +1,4 @@
 import pg from "pg";
-import { DEVELOPER_EMAIL, DEVELOPER_NAME } from "./environment.ts";
 import {
   newLinkToken,
   signInLinkIdentifier,
@@ -9,15 +8,9 @@ import {
 const CONNECTION_TIMEOUT_MS = 3000;
 
 async function accountFor(client: pg.Client, email: string): Promise<string> {
-  let name: string | null = null;
-  let accountState = "invited";
-  if (email === DEVELOPER_EMAIL) {
-    name = DEVELOPER_NAME;
-    accountState = "signed_up";
-  }
   await client.query(
-    "INSERT INTO users (email, name, account_state) VALUES ($1, $2, $3) ON CONFLICT (email) DO NOTHING",
-    [email, name, accountState],
+    "INSERT INTO users (email, account_state) VALUES ($1, 'invited') ON CONFLICT (email) DO NOTHING",
+    [email],
   );
   const { rows } = await client.query<{ id: string }>(
     "SELECT id FROM users WHERE email = $1",
