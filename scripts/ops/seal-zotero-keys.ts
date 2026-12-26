@@ -1,13 +1,6 @@
-import { readFile } from "node:fs/promises";
-import { homedir } from "node:os";
-import { join } from "node:path";
 import process from "node:process";
-import { parseEnv } from "node:util";
 import type { Pool } from "pg";
-import {
-  processSetting,
-  updateProcessEnvironment,
-} from "#scripts/node-environment.ts";
+import { updateProcessEnvironment } from "#scripts/node-environment.ts";
 import { USER_ID, type UserId } from "#src/domain/shared/ids.ts";
 import {
   isSealedWithKeySecret,
@@ -16,21 +9,11 @@ import {
   ZoteroSecretError,
 } from "#src/server/features/zotero/api/zotero-secret.ts";
 import { openPool } from "#src/server/shared/db/client.ts";
+import { isOpsEnvironment, nonempty, readOpsSettings } from "./environment.ts";
 
-const ENVIRONMENTS: ReadonlySet<string> = new Set([
-  "production",
-  "preview",
-  "development",
-]);
 const USAGE =
   "Usage: mise run ops:seal-zotero-keys production|preview|development [--count]";
 const SEALED = /^enc:/u;
-
-// A pulled sensitive variable can come back as an empty string.
-function nonempty(value: string | undefined): string | undefined {
-  const trimmed = value?.trim();
-  return trimmed === "" ? undefined : trimmed;
-}
 
 interface StoredKey {
   readonly owner: UserId;
@@ -128,9 +111,7 @@ async function run(args: readonly string[]): Promise<void> {
   const [environment, flag, ...extra] = args;
   const isCounting = flag === "--count";
   if (
-    environment === undefined ||
-    !ENVIRONMENTS.has(environment) ||
-    !(flag === undefined || isCounting) ||
+    !(isOpsEnvironment(environment) && (flag === undefined || isCounting)) ||
     extra.length > 0
   ) {
     console.error(USAGE);
@@ -138,26 +119,11 @@ async function run(args: readonly string[]): Promise<void> {
     return;
   }
 
-  const dir =
-    nonempty(processSetting("opsDir")) ??
-    join(homedir(), ".config/drudgery-downfall");
-  const file = join(dir, `${environment}.env`);
-  let variables: NodeJS.Dict<string>;
-  try {
-    variables = parseEnv(await readFile(file, "utf8"));
-  } catch {
-    console.error(`No ${file}. Run \`mise run ops:env ${environment}\` first.`);
-    process.exitCode = 1;
+  const settings = await readOpsSettings(environment);
+  if (settings === undefined) {
     return;
   }
-  const { DATABASE_URL_UNPOOLED, DATABASE_URL } = variables;
-  const connectionString =
-    nonempty(DATABASE_URL_UNPOOLED) ?? nonempty(DATABASE_URL);
-  if (connectionString === undefined) {
-    console.error(`${file} has no DATABASE_URL.`);
-    process.exitCode = 1;
-    return;
-  }
+  const { file, variables, connectionString } = settings;
   if (!isCounting) {
     for (const name of ["SESSION_SECRET", "ZOTERO_KEY_SECRET"]) {
       const value = nonempty(variables[name]);
