@@ -29,7 +29,7 @@
   },
   "analytics": {
     "heading": "Analytics",
-    "explanation": "When enabled, we track high level activity like how fast pages load, which are used, or what time of day tasks get checked off. Primarily, we plan to use this to learn what features are and aren't used by this community so we can ask the right questions when trying to improve the app. You can see exctly what we see for analytics by exporting here.",
+    "explanation": "When enabled, we track high level activity like how fast pages load, which are used, or what time of day tasks get checked off. Primarily, we plan to use this to learn what features are and aren't used by this community so we can ask the right questions when trying to improve the app. You can see exactly what we see for analytics by exporting here.",
     "switchLabel": "Use my activity to improve the app",
     "switchHint": "If you turn this off, we do not collect analytics. We still record errors your account encounters, so we can fix them.",
     "switchFailed": "Your choice couldn’t be saved, so nothing changed. Try again.",
