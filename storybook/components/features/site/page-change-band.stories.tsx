@@ -4,8 +4,8 @@ import { TASKS } from "#storybook/shared/passages.ts";
 import type { PlayContext } from "#storybook/shared/play-open.ts";
 import { THESIS_TRAIL } from "#storybook/shared/trails.ts";
 import { t } from "#tests/shared/site-text.ts";
-import { PageChangeBand } from "@/components/features/site/page-change-band.tsx";
-import { TrailBand } from "@/components/features/site/trail-band.tsx";
+import { PageChangeBand } from "@/client/features/site/page-change-band.tsx";
+import { TrailBand } from "@/client/features/site/trail-band.tsx";
 
 const TRAIL: JSX.Element = (
   <TrailBand items={[...THESIS_TRAIL, { label: TASKS.name }]} />

@@ -1,0 +1,70 @@
+import { useTranslations } from "next-intl";
+import { useState } from "react";
+import type { GrimoireChoice } from "@/client/features/grimoires/grimoire-option.ts";
+import type { PassageKind } from "@/domain/features/passages/passage.ts";
+
+interface PassageChoice {
+  readonly id: string;
+  readonly name: string;
+  readonly type: PassageKind;
+}
+
+interface Destination<Grimoire, Passage> {
+  readonly grimoireId: string;
+  readonly grimoire: Grimoire | undefined;
+  readonly passage: Passage | undefined;
+  readonly chooseGrimoire: (id?: string) => void;
+  readonly passageField: {
+    readonly value: string;
+    readonly onValueChange: (id: string) => void;
+    readonly options: readonly {
+      value: string;
+      label: string;
+      description?: string;
+    }[];
+  };
+}
+
+function usePassageDestination<
+  Passage extends PassageChoice,
+  Grimoire extends GrimoireChoice & { readonly passages: readonly Passage[] },
+>(
+  grimoires: readonly Grimoire[],
+  initialGrimoireId: string,
+  omitPassage?: string,
+): Destination<Grimoire, Passage> {
+  const t = useTranslations();
+  const [chosenGrimoire, setChosenGrimoire] = useState<string | undefined>(
+    undefined,
+  );
+  const [chosenPassage, setChosenPassage] = useState<string | undefined>(
+    undefined,
+  );
+  const grimoireId = chosenGrimoire ?? initialGrimoireId;
+  function chooseGrimoire(id?: string): void {
+    setChosenGrimoire(id);
+    setChosenPassage(undefined);
+  }
+  const grimoire = grimoires.find(({ id }) => id === grimoireId);
+  const passages =
+    grimoire?.passages.filter(({ id }) => id !== omitPassage) ?? [];
+  const passage =
+    passages.find(({ id }) => id === chosenPassage) ?? passages[0];
+  return {
+    grimoireId,
+    grimoire,
+    passage,
+    chooseGrimoire,
+    passageField: {
+      value: passage?.id ?? "",
+      onValueChange: setChosenPassage,
+      options: passages.map(({ id, name, type }) => ({
+        value: id,
+        label: name,
+        description: t(`passages.kinds.${type}`),
+      })),
+    },
+  };
+}
+
+export { usePassageDestination };

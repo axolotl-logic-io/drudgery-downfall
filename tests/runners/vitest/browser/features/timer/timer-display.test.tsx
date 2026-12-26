@@ -6,8 +6,8 @@ import {
 } from "#tests/runners/vitest/browser/shared/sound-test-kit.ts";
 import { t } from "#tests/shared/site-text.ts";
 import { named } from "#tests/shared/stable/named.ts";
-import { MS_PER_SECOND } from "@/constants/shared/time.ts";
 import type { TimerSchedule } from "@/domain/features/timer/schedule.ts";
+import { MS_PER_SECOND } from "@/shared/constants/time.ts";
 import {
   countdown,
   minutesAfter,

@@ -13,16 +13,16 @@ import HeaderError from "@/app/@header/error.tsx";
 import {
   reportShownError,
   startErrorTracking,
-} from "@/components/features/analytics/error-tracking.ts";
-import { pageLoadId } from "@/components/features/analytics/page-load.ts";
-import { PageError } from "@/components/features/site/page-error.tsx";
-import { ERRORS_PATH } from "@/constants/features/analytics/analytics.ts";
-import { HTTP_STATUS } from "@/constants/shared/http-status.ts";
-import { MS_PER_MINUTE } from "@/constants/shared/time.ts";
+} from "@/client/features/analytics/error-tracking.ts";
+import { pageLoadId } from "@/client/features/analytics/page-load.ts";
+import { PageError } from "@/client/features/site/page-error.tsx";
 import {
   BROWSER_ERRORS,
   type BrowserError,
 } from "@/domain/features/analytics/error-report.ts";
+import { HTTP_STATUS } from "@/server/constants/http-status.ts";
+import { ERRORS_PATH } from "@/shared/constants/analytics.ts";
+import { MS_PER_MINUTE } from "@/shared/constants/time.ts";
 
 const GRIMOIRE_ID = "11111111-1111-4111-8111-111111111111";
 const GRIMOIRE_PATH = `/grimoires/${GRIMOIRE_ID}`;

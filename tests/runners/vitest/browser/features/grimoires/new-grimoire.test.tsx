@@ -11,11 +11,11 @@ import { usePathname } from "#tests/runners/vitest/shared/router-test-kit.ts";
 import { t } from "#tests/shared/site-text.ts";
 import { named } from "#tests/shared/stable/named.ts";
 import { startGrimoireAction } from "@/actions/features/grimoires/grimoire-actions.ts";
-import { NewGrimoire } from "@/components/features/grimoires/new-grimoire.tsx";
-import { PassageArrival } from "@/components/features/passages/passage-arrival.tsx";
-import { GRIMOIRE_NAME_MAX } from "@/constants/features/grimoires/grimoires.ts";
-import { GRIMOIRES_PATH, SIGN_IN_PATH } from "@/constants/shared/routes.ts";
-import { grimoirePath } from "@/util/features/grimoires/grimoire-path.ts";
+import { NewGrimoire } from "@/client/features/grimoires/new-grimoire.tsx";
+import { PassageArrival } from "@/client/features/passages/passage-arrival.tsx";
+import { GRIMOIRE_NAME_MAX } from "@/shared/constants/grimoires.ts";
+import { GRIMOIRES_PATH, SIGN_IN_PATH } from "@/shared/constants/routes.ts";
+import { grimoirePath } from "@/shared/features/grimoires/grimoire-path.ts";
 
 const NEW_PASSAGE = t("grimoireOverview.allPassages.newPassage");
 const STARTED = grimoirePath(FOX_GRIMOIRE.id);

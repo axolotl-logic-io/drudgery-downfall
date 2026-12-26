@@ -6,7 +6,7 @@ import {
   parsed,
   type ZoteroKey,
 } from "@/server/features/zotero/api/zotero-request.ts";
-import { plainText } from "@/util/features/zotero/entry-text.ts";
+import { plainText } from "@/shared/features/zotero/entry-text.ts";
 
 const STYLE = "modern-language-association";
 const NOT_WORKS: ReadonlySet<string> = new Set([

@@ -2,8 +2,8 @@ import { describe, expect, test } from "vitest";
 import {
   OTHER_ROUTE,
   ROUTE_PATTERNS,
-} from "@/constants/features/analytics/route-patterns.ts";
-import { routePattern } from "@/util/features/analytics/route-pattern.ts";
+} from "@/shared/constants/route-patterns.ts";
+import { routePattern } from "@/shared/features/analytics/route-pattern.ts";
 
 const FOLDER_WITHOUT_ADDRESS = /^[(@]/u;
 

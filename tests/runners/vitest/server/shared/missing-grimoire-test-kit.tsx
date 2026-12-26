@@ -1,7 +1,7 @@
 import { siteHtml } from "#tests/runners/vitest/server/shared/page-html-test-kit.tsx";
 import { t } from "#tests/shared/site-text.ts";
 import GrimoirePage from "@/app/grimoires/[grimoireId]/page.tsx";
-import { PageNotFound } from "@/components/features/site/page-not-found.tsx";
+import { PageNotFound } from "@/client/features/site/page-not-found.tsx";
 
 async function isGrimoirePageNotFound(grimoireId: string): Promise<boolean> {
   const page = await GrimoirePage({

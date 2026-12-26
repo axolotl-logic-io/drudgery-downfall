@@ -2,7 +2,7 @@ import type { ComponentType, JSX } from "react";
 import { fn } from "storybook/test";
 import preview from "#.storybook/preview.tsx";
 import { THESIS_ID } from "#storybook/shared/passages.ts";
-import { StreakSquare } from "@/components/features/streaks/streak-square.tsx";
+import { StreakSquare } from "@/client/features/streaks/streak-square.tsx";
 
 const TASK = "Draft 300 words";
 

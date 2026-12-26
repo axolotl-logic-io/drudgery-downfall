@@ -4,12 +4,12 @@ import { headers } from "next/headers";
 import { getTranslations } from "next-intl/server";
 import { refuseAppError } from "@/actions/shared/refuse-app-error.ts";
 import { textField } from "@/actions/shared/text-field.ts";
-import { SIGN_IN_LINK_MINUTES } from "@/constants/features/accounts/accounts.ts";
 import { EMAIL_FIELD } from "@/domain/features/accounts/email.ts";
 import type { LinkRequestState } from "@/domain/features/accounts/link-request-state.ts";
 import { requestedDestination } from "@/server/features/accounts/local-path.ts";
 import { requestSignInLink } from "@/server/features/accounts/sign-in-links.ts";
 import { recordAction } from "@/server/features/analytics/record-action.ts";
+import { SIGN_IN_LINK_MINUTES } from "@/shared/constants/accounts.ts";
 
 // Answers and records the same whether or not the address has an account.
 async function requestSignInLinkAction(

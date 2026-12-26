@@ -10,11 +10,11 @@ import { statementsOf } from "#tests/runners/vitest/server/shared/statement-test
 import { testData } from "#tests/shared/test-database/data-test-kit.ts";
 import { testUser } from "#tests/shared/test-database/user-test-kit.ts";
 import { continueSignInAction } from "@/actions/features/accounts/continue-sign-in-action.ts";
-import { SIGN_IN_LINK_MINUTES } from "@/constants/features/accounts/accounts.ts";
-import { SIGN_IN_LINK_PATH } from "@/constants/shared/routes.ts";
-import { MS_PER_MINUTE } from "@/constants/shared/time.ts";
 import { readSignInLink } from "@/server/features/accounts/sign-in-link-reads.ts";
 import { getGrimoire } from "@/server/features/grimoires/grimoire-reads.ts";
+import { SIGN_IN_LINK_MINUTES } from "@/shared/constants/accounts.ts";
+import { SIGN_IN_LINK_PATH } from "@/shared/constants/routes.ts";
+import { MS_PER_MINUTE } from "@/shared/constants/time.ts";
 
 const LIFETIME_MS: number = SIGN_IN_LINK_MINUTES * MS_PER_MINUTE;
 

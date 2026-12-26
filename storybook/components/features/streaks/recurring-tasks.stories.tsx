@@ -1,7 +1,7 @@
 import preview from "#.storybook/preview.tsx";
 import { STREAK_PASSAGES } from "#storybook/shared/passages.ts";
 import { STREAK_GRIMOIRES } from "#storybook/shared/streaks.ts";
-import { RecurringTasks } from "@/components/features/streaks/recurring-tasks.tsx";
+import { RecurringTasks } from "@/client/features/streaks/recurring-tasks.tsx";
 
 const meta = preview.meta({
   component: RecurringTasks,

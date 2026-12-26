@@ -8,9 +8,9 @@ import {
 } from "#tests/runners/vitest/shared/zotero/reference-test-kit.ts";
 import { t } from "#tests/shared/site-text.ts";
 import { named } from "#tests/shared/stable/named.ts";
-import type { PinChanger } from "@/components/features/passages/passage-summary.ts";
-import { PinnedZoteroReferences } from "@/components/features/zotero/pinned-zotero-references.tsx";
-import { grimoirePath } from "@/util/features/grimoires/grimoire-path.ts";
+import type { PinChanger } from "@/client/features/passages/passage-summary.ts";
+import { PinnedZoteroReferences } from "@/client/features/zotero/pinned-zotero-references.tsx";
+import { grimoirePath } from "@/shared/features/grimoires/grimoire-path.ts";
 
 describe("a Zotero List pinned to its grimoire's overview", () => {
   test("its button shows and hides the buried references", async () => {

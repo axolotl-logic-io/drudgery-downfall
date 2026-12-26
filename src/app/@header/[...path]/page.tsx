@@ -1,7 +1,7 @@
 import type { JSX } from "react";
-import { HeaderAt } from "@/components/features/site/header-at.tsx";
-import { TIMER_MODE_PARAM } from "@/constants/features/timer/timer.ts";
-import { isTimerFocus } from "@/util/features/timer/timer-path.ts";
+import { HeaderAt } from "@/client/features/site/header-at.tsx";
+import { TIMER_MODE_PARAM } from "@/shared/constants/timer.ts";
+import { isTimerFocus } from "@/shared/features/timer/timer-path.ts";
 
 export default async function DestinationHeaderSlot({
   params,

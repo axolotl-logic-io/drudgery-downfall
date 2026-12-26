@@ -1,6 +1,6 @@
 import preview from "#.storybook/preview.tsx";
 import { t } from "#tests/shared/site-text.ts";
-import { TimeZoneField } from "@/components/features/accounts/time-zone-field.tsx";
+import { TimeZoneField } from "@/client/features/accounts/time-zone-field.tsx";
 
 const meta = preview.meta({
   component: TimeZoneField,

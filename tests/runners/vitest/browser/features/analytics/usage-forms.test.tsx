@@ -12,13 +12,10 @@ import {
 import { FOX_GRIMOIRE } from "#tests/runners/vitest/browser/shared/grimoire-samples.ts";
 import { quickAdd } from "#tests/runners/vitest/browser/shared/parts/quick-add/browser.ts";
 import { renderInSite } from "#tests/runners/vitest/browser/shared/render-in-site-test-kit.tsx";
-import { UsageTracking } from "@/components/features/analytics/usage-tracking.tsx";
-import { QuickAdd } from "@/components/features/quick-add/quick-add.tsx";
-import {
-  PageHeader,
-  SiteLinks,
-} from "@/components/features/site/page-header.tsx";
-import { SitePanel } from "@/components/features/site/site-panel.tsx";
+import { UsageTracking } from "@/client/features/analytics/usage-tracking.tsx";
+import { QuickAdd } from "@/client/features/quick-add/quick-add.tsx";
+import { PageHeader, SiteLinks } from "@/client/features/site/page-header.tsx";
+import { SitePanel } from "@/client/features/site/site-panel.tsx";
 import { PASSAGE_ID } from "@/domain/features/passages/passage.ts";
 
 const SECRET = "Feed the fox";

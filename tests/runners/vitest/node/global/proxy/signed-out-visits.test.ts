@@ -1,11 +1,11 @@
 import { NextRequest } from "next/server";
 import { describe, expect, test } from "vitest";
-import { HTTP_STATUS } from "@/constants/shared/http-status.ts";
+import { proxy } from "@/proxy.ts";
+import { HTTP_STATUS } from "@/server/constants/http-status.ts";
 import {
   PAGE_ADDRESS_HEADER,
   SIGN_IN_PATH,
-} from "@/constants/shared/routes.ts";
-import { proxy } from "@/proxy.ts";
+} from "@/shared/constants/routes.ts";
 
 const ORIGIN = "http://localhost";
 const TEMPORARY_REDIRECT = 307;

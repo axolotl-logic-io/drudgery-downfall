@@ -1,5 +1,5 @@
 import { describe, expect, test } from "vitest";
-import { noteExcerpt } from "@/util/features/notes/note-excerpt.ts";
+import { noteExcerpt } from "@/client/shared/features/notes/note-excerpt.ts";
 
 const SHOWN = 60;
 

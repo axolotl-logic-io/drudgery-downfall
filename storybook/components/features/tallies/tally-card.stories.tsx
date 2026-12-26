@@ -6,7 +6,7 @@ import {
   SEVEN_DAY_TALLY,
   TALLY_TODAY,
 } from "#storybook/shared/tallies.ts";
-import { TallyCard } from "@/components/features/tallies/tally-card.tsx";
+import { TallyCard } from "@/client/features/tallies/tally-card.tsx";
 
 const meta = preview.meta({
   component: TallyCard,

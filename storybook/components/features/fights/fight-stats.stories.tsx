@@ -3,7 +3,7 @@ import { TROGLODYTE } from "#tests/shared/fight-view-test-kit.ts";
 import {
   FightHitPoints,
   FightStatSheet,
-} from "@/components/features/fights/fight-stats.tsx";
+} from "@/client/features/fights/fight-stats.tsx";
 
 const HIT_POINTS_LEFT = 9.5;
 

@@ -8,7 +8,7 @@ import {
   type FailureLabel,
   printFailure,
 } from "@/server/shared/errors/print-failure.ts";
-import { systemNowMs } from "@/util/shared/clock.ts";
+import { systemNowMs } from "@/shared/clock.ts";
 
 interface FailedOperation {
   readonly operation: string;

@@ -1,6 +1,6 @@
 import { fn } from "storybook/test";
 import preview from "#.storybook/preview.tsx";
-import { TaskCheck } from "@/components/base/task-check.tsx";
+import { TaskCheck } from "@/client/base/task-check.tsx";
 
 const meta = preview.meta({
   component: TaskCheck,

@@ -14,12 +14,6 @@ import {
   bookBib,
   zoteroGrimoire,
 } from "#tests/shared/zotero/zotero-test-kit.ts";
-import { USER_NAME_MAX } from "@/constants/features/accounts/accounts.ts";
-import { GRIMOIRE_NAME_MAX } from "@/constants/features/grimoires/grimoires.ts";
-import {
-  PASSAGE_WORD_MAX,
-  TASK_LINE_MAX,
-} from "@/constants/features/passages/passages.ts";
 import type { User } from "@/domain/features/accounts/user.ts";
 import type { EssayAddress } from "@/domain/features/essays/essay-address.ts";
 import type { ParagraphView } from "@/domain/features/essays/paragraph.ts";
@@ -33,6 +27,12 @@ import { saveParagraph } from "@/server/features/essays/paragraph-writes.ts";
 import { writeTallyDay } from "@/server/features/tallies/tally-writes.ts";
 import { startCurrentTimer } from "@/server/features/timer/current-timer-writes.ts";
 import type { PassageAddress } from "@/server/shared/db/grimoire-write-lock.ts";
+import { USER_NAME_MAX } from "@/shared/constants/accounts.ts";
+import { GRIMOIRE_NAME_MAX } from "@/shared/constants/grimoires.ts";
+import {
+  PASSAGE_WORD_MAX,
+  TASK_LINE_MAX,
+} from "@/shared/constants/passages.ts";
 
 interface SiteSize {
   readonly grimoires: number;

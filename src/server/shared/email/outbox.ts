@@ -4,7 +4,7 @@ import {
   type EmailMessage,
   emailSender,
 } from "@/server/shared/email/email-message.ts";
-import { systemNow } from "@/util/shared/clock.ts";
+import { systemNow } from "@/shared/clock.ts";
 
 const UNSAFE_FILE_NAME_CHARACTERS = /[^\w.-]/gu;
 

@@ -5,7 +5,6 @@ import { getTranslations } from "next-intl/server";
 import { z } from "zod";
 import { grimoireNameProblem } from "@/actions/features/grimoires/grimoire-name-problem.ts";
 import { refuseAppError } from "@/actions/shared/refuse-app-error.ts";
-import { MOTIVATION_MAX } from "@/constants/features/grimoires/grimoires.ts";
 import { MOTIVATION } from "@/domain/features/grimoires/grimoire-motivation.ts";
 import { GRIMOIRE_NAME } from "@/domain/features/grimoires/grimoire-name.ts";
 import { GRIMOIRE_STATUS } from "@/domain/features/grimoires/grimoire-status.ts";
@@ -18,7 +17,8 @@ import {
   changeGrimoireStatus,
   startGrimoire,
 } from "@/server/features/grimoires/grimoire-writes.ts";
-import { grimoirePath } from "@/util/features/grimoires/grimoire-path.ts";
+import { MOTIVATION_MAX } from "@/shared/constants/grimoires.ts";
+import { grimoirePath } from "@/shared/features/grimoires/grimoire-path.ts";
 
 const START_REQUEST = z.object({
   submissionId: z.uuid(),

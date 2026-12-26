@@ -1,5 +1,5 @@
 import preview from "#.storybook/preview.tsx";
-import { SectionHead } from "@/components/base/section-head.tsx";
+import { SectionHead } from "@/client/base/section-head.tsx";
 
 const meta = preview.meta({
   component: SectionHead,

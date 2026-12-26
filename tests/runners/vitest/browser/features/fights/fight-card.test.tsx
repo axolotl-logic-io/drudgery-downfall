@@ -5,8 +5,8 @@ import { GNOME } from "#tests/shared/fight-view-test-kit.ts";
 import { t } from "#tests/shared/site-text.ts";
 import { named } from "#tests/shared/stable/named.ts";
 import { changeFightAction } from "@/actions/features/fights/fight-actions.ts";
-import { FightCard } from "@/components/features/fights/fight-card.tsx";
-import type { FightView } from "@/components/features/fights/fight-view.ts";
+import { FightCard } from "@/client/features/fights/fight-card.tsx";
+import type { FightView } from "@/client/features/fights/fight-view.ts";
 import {
   FIGHT_ID,
   type FightInProgress,

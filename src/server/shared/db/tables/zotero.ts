@@ -11,10 +11,6 @@ import {
   uniqueIndex,
   uuid,
 } from "drizzle-orm/pg-core";
-import {
-  SYNC_PROBLEMS,
-  UNAVAILABLE_REASONS,
-} from "#src/constants/features/zotero/zotero.ts";
 import type { PassageId } from "#src/domain/features/passages/passage.ts";
 import type {
   WorksCitedEntry,
@@ -22,6 +18,10 @@ import type {
 } from "#src/domain/features/zotero/zotero.ts";
 import type { GrimoireId, UserId } from "#src/domain/shared/ids.ts";
 import { isOneOf } from "#src/server/shared/db/one-of.ts";
+import {
+  SYNC_PROBLEMS,
+  UNAVAILABLE_REASONS,
+} from "#src/shared/constants/zotero.ts";
 import { passages } from "./passages.ts";
 import { users } from "./users.ts";
 

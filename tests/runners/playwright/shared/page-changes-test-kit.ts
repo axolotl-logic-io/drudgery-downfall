@@ -10,12 +10,12 @@ import { t } from "#tests/shared/site-text.ts";
 import { named } from "#tests/shared/stable/named.ts";
 import type { TestData } from "#tests/shared/test-database/data-test-kit.ts";
 import { daysFromNow } from "#tests/shared/test-database/days-from-now-test-kit.ts";
-import { periodName } from "@/components/features/streaks/period-name.ts";
+import { periodName } from "@/client/features/streaks/period-name.ts";
 import type { User } from "@/domain/features/accounts/user.ts";
 import { writePassageContents } from "@/server/features/passages/task-writes.ts";
 import { getDb } from "@/server/shared/db/client.ts";
 import { tasks } from "@/server/shared/db/tables/passages.ts";
-import { localDate } from "@/util/shared/local-date.ts";
+import { localDate } from "@/shared/local-date.ts";
 import { noonZone } from "./noon-zone-test-kit.ts";
 import { pinnedPassage } from "./stored-passages-test-kit.ts";
 

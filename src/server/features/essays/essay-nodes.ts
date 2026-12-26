@@ -12,11 +12,11 @@ import {
 } from "@/server/features/essays/citation-reads.ts";
 import type { Row } from "@/server/shared/db/read-rows.ts";
 import { outlineNodes } from "@/server/shared/db/tables/essays.ts";
-import { citationMarker } from "@/util/features/essays/citation-marker.ts";
+import { citationMarker } from "@/shared/features/essays/citation-marker.ts";
 import {
   outlineBranch,
   outlineChildren,
-} from "@/util/features/essays/outline.ts";
+} from "@/shared/features/essays/outline.ts";
 
 const NODE_FIELDS = {
   id: outlineNodes.id,

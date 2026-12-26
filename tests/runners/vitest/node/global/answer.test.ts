@@ -1,6 +1,6 @@
 import { redirect } from "next/navigation";
 import { describe, expect, test, vi } from "vitest";
-import { answer } from "@/hooks/shared/answer.ts";
+import { answer } from "@/client/shared/answer.ts";
 
 const FAILED = "The change wasn't saved.";
 

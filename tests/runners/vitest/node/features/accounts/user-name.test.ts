@@ -1,6 +1,6 @@
 import { expect, test } from "vitest";
-import { USER_NAME_MAX } from "@/constants/features/accounts/accounts.ts";
 import { checkUserName } from "@/server/features/accounts/user-name.ts";
+import { USER_NAME_MAX } from "@/shared/constants/accounts.ts";
 
 const AT_LIMIT = "m".repeat(USER_NAME_MAX);
 const EMOJI_AT_LIMIT = "🦊".repeat(USER_NAME_MAX / 2);

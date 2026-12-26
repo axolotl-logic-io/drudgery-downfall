@@ -5,7 +5,7 @@ import { renderInSite } from "#tests/runners/vitest/browser/shared/render-in-sit
 import { sampleGrimoireId } from "#tests/runners/vitest/shared/id-test-kit.ts";
 import { t } from "#tests/shared/site-text.ts";
 import { named } from "#tests/shared/stable/named.ts";
-import { PendingGrimoires } from "@/components/features/grimoires/pending-grimoires.tsx";
+import { PendingGrimoires } from "@/client/features/grimoires/pending-grimoires.tsx";
 import type {
   AnswerInvitation,
   PendingGrimoire,

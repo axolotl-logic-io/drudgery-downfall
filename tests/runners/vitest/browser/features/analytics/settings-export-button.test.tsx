@@ -12,9 +12,9 @@ import { renderInSite } from "#tests/runners/vitest/browser/shared/render-in-sit
 import { nextRenderingUpdate } from "#tests/runners/vitest/browser/shared/stable/browser.ts";
 import { t } from "#tests/shared/site-text.ts";
 import { named } from "#tests/shared/stable/named.ts";
-import { AnalyticsSettings } from "@/components/features/analytics/settings-analytics.tsx";
-import { PROGRESS_EVERY_MS } from "@/components/features/analytics/settings-export-download.ts";
-import { EXPORT_ENDING } from "@/constants/features/analytics/export-file.ts";
+import { AnalyticsSettings } from "@/client/features/analytics/settings-analytics.tsx";
+import { PROGRESS_EVERY_MS } from "@/client/features/analytics/settings-export-download.ts";
+import { EXPORT_ENDING } from "@/shared/constants/export-file.ts";
 
 const WHOLE_FILE = `{\n"actions": [],\n${EXPORT_ENDING}`;
 const START = new Date("2026-12-25T10:00:00Z");

@@ -3,7 +3,7 @@ import preview from "#.storybook/preview.tsx";
 import type { PlayContext } from "#storybook/shared/play-open.ts";
 import { t } from "#tests/shared/site-text.ts";
 import { setAnalyticsAction } from "@/actions/features/analytics/analytics-setting-action.ts";
-import { AnalyticsSettings } from "@/components/features/analytics/settings-analytics.tsx";
+import { AnalyticsSettings } from "@/client/features/analytics/settings-analytics.tsx";
 
 const meta = preview.meta({
   component: AnalyticsSettings,

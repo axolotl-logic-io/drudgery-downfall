@@ -1,6 +1,6 @@
 import type { RequestListener } from "node:http";
 import { createServer, type Server } from "node:https";
-import { HTTP_STATUS } from "#src/constants/shared/http-status.ts";
+import { HTTP_STATUS } from "#src/server/constants/http-status.ts";
 import { isTestRequest, listenForTests } from "./test-http.mts";
 
 // Next normalizes loopback IPs to localhost, so the browser must use it too.

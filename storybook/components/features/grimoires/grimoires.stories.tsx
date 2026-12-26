@@ -5,7 +5,7 @@ import {
   FOUND,
   GRIMOIRE_PINS,
 } from "#storybook/shared/grimoire-folios.ts";
-import { Grimoires } from "@/components/features/grimoires/grimoires.tsx";
+import { Grimoires } from "@/client/features/grimoires/grimoires.tsx";
 
 const meta = preview.meta({
   title: "components/features/grimoires/grimoires",

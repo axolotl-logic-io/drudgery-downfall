@@ -4,7 +4,7 @@ import {
   GNOME,
   TROGLODYTE,
 } from "#tests/shared/fight-view-test-kit.ts";
-import { Badlands } from "@/components/features/fights/badlands.tsx";
+import { Badlands } from "@/client/features/fights/badlands.tsx";
 import { MONSTERS } from "@/data/features/fights/monsters.ts";
 import type { BestiaryRow } from "@/domain/features/fights/bestiary.ts";
 import { FIGHT_ID } from "@/domain/features/fights/fight.ts";

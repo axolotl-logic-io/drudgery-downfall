@@ -11,11 +11,11 @@ import { requireTestCondition } from "#tests/shared/condition-test-kit.ts";
 import { endRateLimitWindowsFor } from "#tests/shared/test-database/rate-limit-test-kit.ts";
 import { findUserByEmail } from "#tests/shared/test-database/user-test-kit.ts";
 import { continueSignInAction } from "@/actions/features/accounts/continue-sign-in-action.ts";
-import { HOME_PATH } from "@/constants/shared/routes.ts";
 import { currentUser } from "@/server/features/accounts/current-user.ts";
 import { requestSignInLink } from "@/server/features/accounts/sign-in-links.ts";
 import { getDb } from "@/server/shared/db/client.ts";
 import { sessions } from "@/server/shared/db/tables/sessions.ts";
+import { HOME_PATH } from "@/shared/constants/routes.ts";
 
 const ADMIN_EMAIL = "me@modestprogress.com";
 

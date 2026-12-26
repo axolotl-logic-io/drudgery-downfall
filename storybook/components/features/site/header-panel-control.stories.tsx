@@ -3,14 +3,11 @@ import preview from "#.storybook/preview.tsx";
 import { PANEL_ESSAY } from "#storybook/shared/essays.ts";
 import { THESIS_TRAIL } from "#storybook/shared/trails.ts";
 import { withTimer } from "#storybook/shared/with-timer.tsx";
-import { EssayPanel } from "@/components/features/essays/essay-panel.tsx";
-import { HeaderPanelProvider } from "@/components/features/site/header-panel-control.tsx";
-import {
-  PageHeader,
-  SiteLinks,
-} from "@/components/features/site/page-header.tsx";
-import { SitePanel } from "@/components/features/site/site-panel.tsx";
-import { TrailBand } from "@/components/features/site/trail-band.tsx";
+import { EssayPanel } from "@/client/features/essays/essay-panel.tsx";
+import { HeaderPanelProvider } from "@/client/features/site/header-panel-control.tsx";
+import { PageHeader, SiteLinks } from "@/client/features/site/page-header.tsx";
+import { SitePanel } from "@/client/features/site/site-panel.tsx";
+import { TrailBand } from "@/client/features/site/trail-band.tsx";
 
 const meta = preview.meta({
   component: HeaderPanelProvider,

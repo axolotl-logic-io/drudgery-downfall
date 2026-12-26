@@ -10,11 +10,6 @@ import { addMember } from "#tests/shared/stored-members-test-kit.ts";
 import { testData } from "#tests/shared/test-database/data-test-kit.ts";
 import { testUser } from "#tests/shared/test-database/user-test-kit.ts";
 import { readSprintWordsAction } from "@/actions/features/timer/sprint-action.ts";
-import {
-  MS_PER_DAY,
-  MS_PER_HOUR,
-  MS_PER_MINUTE,
-} from "@/constants/shared/time.ts";
 import type { TimerSchedule } from "@/domain/features/timer/schedule.ts";
 import { saveTimeZone } from "@/server/features/accounts/user-writes.ts";
 import { saveParagraph } from "@/server/features/essays/paragraph-writes.ts";
@@ -22,9 +17,14 @@ import { readSprintWords } from "@/server/features/timer/sprint-word-reads.ts";
 import { getDb } from "@/server/shared/db/client.ts";
 import { accountTimers } from "@/server/shared/db/tables/account-timers.ts";
 import {
+  MS_PER_DAY,
+  MS_PER_HOUR,
+  MS_PER_MINUTE,
+} from "@/shared/constants/time.ts";
+import {
   changeFollowedTimer,
   stopFollowedTimer,
-} from "@/util/features/timer/sprints.ts";
+} from "@/shared/features/timer/sprints.ts";
 
 const MIDNIGHT = Date.parse("2026-11-15T08:00:00Z");
 const GLOBAL = { startMs: 0, workMinutes: 4, breakMinutes: 1 };

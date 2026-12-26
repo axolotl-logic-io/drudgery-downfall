@@ -1,5 +1,4 @@
 import { sql } from "drizzle-orm";
-import { TOTAL_PERIODS } from "@/constants/features/analytics/analytics.ts";
 import type {
   ActionName,
   ActionOutcome,
@@ -8,6 +7,7 @@ import type {
 import type { Transaction } from "@/server/shared/db/client.ts";
 import { databaseInstant } from "@/server/shared/db/database-clock.ts";
 import { usageTotals } from "@/server/shared/db/tables/usage-totals.ts";
+import { TOTAL_PERIODS } from "@/shared/constants/analytics.ts";
 
 const SIGNED_OUT: TotalKind = "signed-out";
 

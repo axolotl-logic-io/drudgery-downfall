@@ -1,5 +1,4 @@
 import { and, eq, ne, type SQL, sql } from "drizzle-orm";
-import { NO_TOTAL_NAME } from "#src/constants/features/analytics/analytics.ts";
 import type { UserId } from "#src/domain/shared/ids.ts";
 import {
   ACTIVE_ACCOUNTS,
@@ -15,6 +14,7 @@ import {
 import { databaseInstant } from "#src/server/shared/db/database-clock.ts";
 import { usageTotals } from "#src/server/shared/db/tables/usage-totals.ts";
 import { users } from "#src/server/shared/db/tables/users.ts";
+import { NO_TOTAL_NAME } from "#src/shared/constants/analytics.ts";
 
 // What one account adds to the totals of each counted period that still has all
 // of its rows.

@@ -1,6 +1,6 @@
 import { type ComponentProps, createElement } from "react";
-import { Icon } from "@/components/base/icon.tsx";
-import type { PinTable } from "@/components/features/pins/pin-table.tsx";
+import { Icon } from "@/client/base/icon.tsx";
+import type { PinTable } from "@/client/features/pins/pin-table.tsx";
 
 const PIN_ROWS: ComponentProps<typeof PinTable<string>>["rows"] = [
   {

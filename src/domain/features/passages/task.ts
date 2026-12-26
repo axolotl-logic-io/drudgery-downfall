@@ -1,11 +1,11 @@
 import { z } from "zod";
-import { SPLIT_PARTS } from "@/constants/features/passages/passages.ts";
-import { CADENCES } from "@/constants/features/streaks/streaks.ts";
 import { PASSAGE_ID, TASK_TEXT } from "@/domain/features/passages/passage.ts";
 import type { SavedAction } from "@/domain/shared/action-result.ts";
 import { GRIMOIRE_ID } from "@/domain/shared/ids.ts";
 import type { TASK_FIELDS } from "@/server/features/passages/task-reads.ts";
 import type { Row } from "@/server/shared/db/read-rows.ts";
+import { SPLIT_PARTS } from "@/shared/constants/passages.ts";
+import { CADENCES } from "@/shared/constants/streaks.ts";
 
 const TASK_ID = z.guid().toLowerCase().brand<"TaskId">();
 type TaskId = z.infer<typeof TASK_ID>;

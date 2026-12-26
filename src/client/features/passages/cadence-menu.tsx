@@ -1,0 +1,103 @@
+"use client";
+
+import { useTranslations } from "next-intl";
+import { type JSX, type RefObject, useRef } from "react";
+import {
+  ActionsMenu,
+  MenuAction,
+  MenuSeparator,
+} from "@/client/base/actions-menu.tsx";
+import { Button } from "@/client/base/button.tsx";
+import { Icon } from "@/client/base/icon.tsx";
+import type { Cadence } from "@/domain/features/streaks/streaks.ts";
+import { CADENCES } from "@/shared/constants/streaks.ts";
+
+const ONE_OFF = "one-off";
+
+function RepeatAction({
+  cadence,
+  onChange,
+}: {
+  readonly cadence: Cadence;
+  readonly onChange: (cadence: Cadence) => void;
+}): JSX.Element {
+  const t = useTranslations();
+  function repeat(): void {
+    onChange(cadence);
+  }
+  return (
+    <MenuAction icon="repeat" onSelect={repeat} value={cadence}>
+      {t(`cadence.${cadence}.repeat`)}
+    </MenuAction>
+  );
+}
+
+function CadenceMenu({
+  cadence,
+  onChange,
+  inputRef,
+  disabled,
+  className,
+  align,
+  portal = false,
+}: {
+  readonly cadence: Cadence | undefined;
+  readonly onChange: (cadence: Cadence | undefined) => void;
+  readonly inputRef: RefObject<HTMLInputElement | null>;
+  readonly disabled: boolean;
+  readonly className?: string;
+  readonly align: "start" | "end";
+  readonly portal?: boolean;
+}): JSX.Element {
+  const t = useTranslations();
+  const selectedRef = useRef<boolean>(false);
+  function choose(next: Cadence | undefined): void {
+    selectedRef.current = true;
+    onChange(next);
+  }
+  function oneOff(): void {
+    choose(undefined);
+  }
+  function focusAfterClose(): HTMLElement | null | true {
+    if (selectedRef.current) {
+      selectedRef.current = false;
+      return inputRef.current;
+    }
+    return true;
+  }
+  const label: string =
+    cadence === undefined ? t("cadence.oneOff") : t(`cadence.${cadence}.label`);
+  return (
+    <ActionsMenu
+      label={t("cadence.menu", { choice: label })}
+      finalFocus={focusAfterClose}
+      variant="picker"
+      align={align}
+      portal={portal}
+      selection={cadence ?? ONE_OFF}
+      trigger={
+        <Button
+          variant="secondary"
+          className={className}
+          data-selected={cadence !== undefined}
+          aria-label={t("cadence.menu", { choice: label })}
+          disabled={disabled}
+        >
+          {cadence !== undefined && <Icon name="repeat" />}
+          {label}
+          <Icon className="ms-auto size-4" line="glyph" name="chevron-down" />
+        </Button>
+      }
+    >
+      <MenuAction onSelect={oneOff} value={ONE_OFF}>
+        {t("cadence.oneOff")}
+      </MenuAction>
+      <MenuSeparator />
+      {CADENCES.map((option) => (
+        <RepeatAction cadence={option} onChange={choose} key={option} />
+      ))}
+    </ActionsMenu>
+  );
+}
+
+export { CadenceMenu };

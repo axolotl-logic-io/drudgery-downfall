@@ -6,8 +6,8 @@ import { requireTestCondition } from "#tests/shared/condition-test-kit.ts";
 import { t } from "#tests/shared/site-text.ts";
 import { readPassages } from "#tests/shared/test-database/page-reads-test-kit.ts";
 import { savePassageAction } from "@/actions/features/passages/passage-actions.ts";
-import { PASSAGE_WORD_MAX } from "@/constants/features/passages/passages.ts";
 import { changeGrimoireStatus } from "@/server/features/grimoires/grimoire-writes.ts";
+import { PASSAGE_WORD_MAX } from "@/shared/constants/passages.ts";
 
 describe("passage settings", () => {
   test("a passage is made and changed with a valid name, and a stranger can't change it", async () => {

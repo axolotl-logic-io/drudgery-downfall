@@ -1,7 +1,7 @@
 import preview from "#.storybook/preview.tsx";
-import { Panel } from "@/components/base/panel.tsx";
-import { Heading } from "@/components/base/typography.tsx";
-import { PageFrame } from "@/components/features/site/page-frame.tsx";
+import { Panel } from "@/client/base/panel.tsx";
+import { Heading } from "@/client/base/typography.tsx";
+import { PageFrame } from "@/client/features/site/page-frame.tsx";
 
 const meta = preview.meta({
   component: PageFrame,

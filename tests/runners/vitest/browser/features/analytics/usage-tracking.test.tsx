@@ -14,8 +14,8 @@ import { renderInSite } from "#tests/runners/vitest/browser/shared/render-in-sit
 import {
   isUsageOn,
   startUsage,
-} from "@/components/features/analytics/usage-queue.ts";
-import { UsageTracking } from "@/components/features/analytics/usage-tracking.tsx";
+} from "@/client/features/analytics/usage-queue.ts";
+import { UsageTracking } from "@/client/features/analytics/usage-tracking.tsx";
 
 vi.mock(import("next/web-vitals"), () => ({ useReportWebVitals: vi.fn() }));
 

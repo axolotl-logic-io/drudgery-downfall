@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { EVENTS } from "@/constants/features/experience/experience.ts";
+import { EVENTS } from "@/shared/constants/experience.ts";
 
 const EVENT_KIND = z.enum(EVENTS);
 

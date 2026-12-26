@@ -27,7 +27,7 @@ import {
 import { listQuickAddGrimoiresAction } from "@/actions/features/quick-add/quick-add-actions.ts";
 import { GET as zoteroCallback } from "@/app/api/zotero/callback/route.ts";
 import SignInPage from "@/app/login/page.tsx";
-import { HTTP_STATUS } from "@/constants/shared/http-status.ts";
+import { HTTP_STATUS } from "@/server/constants/http-status.ts";
 import { writePassageContents } from "@/server/features/passages/task-writes.ts";
 import {
   beginZoteroConnection,

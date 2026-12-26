@@ -7,11 +7,11 @@ import { getDb } from "@/server/shared/db/client.ts";
 import { expireOwnRead } from "@/server/shared/db/read-cache.ts";
 import { accountTimers } from "@/server/shared/db/tables/account-timers.ts";
 import { withAppErrors } from "@/server/shared/errors/to-app-error.ts";
+import { systemNowMs } from "@/shared/clock.ts";
 import {
   changeFollowedTimer,
   stopFollowedTimer,
-} from "@/util/features/timer/sprints.ts";
-import { systemNowMs } from "@/util/shared/clock.ts";
+} from "@/shared/features/timer/sprints.ts";
 
 const START_ATTEMPTS = 8;
 

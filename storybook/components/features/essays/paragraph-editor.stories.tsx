@@ -9,7 +9,7 @@ import {
   SECTION_NODE,
   SECTIONS,
 } from "#storybook/shared/essays.ts";
-import { ParagraphEditor } from "@/components/features/essays/paragraph-editor.tsx";
+import { ParagraphEditor } from "@/client/features/essays/paragraph-editor.tsx";
 import type {
   ParagraphEditorView,
   ParagraphView,

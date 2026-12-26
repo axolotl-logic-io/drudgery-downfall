@@ -2,7 +2,7 @@ import type { JSX } from "react";
 import preview from "#.storybook/preview.tsx";
 import type { PlayContext } from "#storybook/shared/play-open.ts";
 import { NoticeButton } from "#storybook/shared/site-notice.tsx";
-import { NotificationProvider } from "@/components/features/site/notification.tsx";
+import { NotificationProvider } from "@/client/features/site/notification.tsx";
 
 const COPY_LABEL = "Copy link";
 const COPIED_NOTICE = "Link copied to the clipboard.";

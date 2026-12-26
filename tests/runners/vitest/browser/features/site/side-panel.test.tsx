@@ -16,15 +16,12 @@ import {
 import { samplePassageId } from "#tests/runners/vitest/shared/id-test-kit.ts";
 import { t } from "#tests/shared/site-text.ts";
 import { named } from "#tests/shared/stable/named.ts";
-import { EssayPanel } from "@/components/features/essays/essay-panel.tsx";
-import type { Breadcrumb } from "@/components/features/site/breadcrumb.ts";
-import { HeaderPanelProvider } from "@/components/features/site/header-panel-control.tsx";
-import {
-  PageHeader,
-  SiteLinks,
-} from "@/components/features/site/page-header.tsx";
-import { SitePanel } from "@/components/features/site/site-panel.tsx";
-import { TrailBand } from "@/components/features/site/trail-band.tsx";
+import { EssayPanel } from "@/client/features/essays/essay-panel.tsx";
+import type { Breadcrumb } from "@/client/features/site/breadcrumb.ts";
+import { HeaderPanelProvider } from "@/client/features/site/header-panel-control.tsx";
+import { PageHeader, SiteLinks } from "@/client/features/site/page-header.tsx";
+import { SitePanel } from "@/client/features/site/site-panel.tsx";
+import { TrailBand } from "@/client/features/site/trail-band.tsx";
 
 const OVERVIEW_TEXT = "Overview";
 

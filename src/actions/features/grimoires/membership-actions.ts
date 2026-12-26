@@ -4,8 +4,6 @@ import { RedirectType, redirect } from "next/navigation";
 import { getTranslations } from "next-intl/server";
 import { z } from "zod";
 import { refuseAppError } from "@/actions/shared/refuse-app-error.ts";
-import { INVITATIONS_PER_HOUR } from "@/constants/features/grimoires/grimoires.ts";
-import { GRIMOIRES_PATH } from "@/constants/shared/routes.ts";
 import { EMAIL_FIELD } from "@/domain/features/accounts/email.ts";
 import type { RemovedPerson } from "@/domain/features/grimoires/membership.ts";
 import type { ActionResult } from "@/domain/shared/action-result.ts";
@@ -16,7 +14,9 @@ import { recordAction } from "@/server/features/analytics/record-action.ts";
 import { answerInvitation } from "@/server/features/grimoires/invitation-answer-writes.ts";
 import { inviteToGrimoire } from "@/server/features/grimoires/invitation-writes.ts";
 import { removeFromGrimoire } from "@/server/features/grimoires/membership-writes.ts";
-import { systemNow } from "@/util/shared/clock.ts";
+import { systemNow } from "@/shared/clock.ts";
+import { INVITATIONS_PER_HOUR } from "@/shared/constants/grimoires.ts";
+import { GRIMOIRES_PATH } from "@/shared/constants/routes.ts";
 
 const ANSWER_REQUEST = z.object({
   grimoireId: GRIMOIRE_ID,

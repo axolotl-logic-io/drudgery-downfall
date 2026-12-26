@@ -1,9 +1,5 @@
 import { sql } from "drizzle-orm";
 import {
-  NO_TOTAL_NAME,
-  TOTAL_PERIODS,
-} from "#src/constants/features/analytics/analytics.ts";
-import {
   ACTIVE_ACCOUNTS,
   COUNTED_ROWS,
   IS_FROM_REAL_ACCOUNT,
@@ -18,6 +14,10 @@ import {
   pageViews,
 } from "#src/server/shared/db/tables/usage-events.ts";
 import { usageTotals } from "#src/server/shared/db/tables/usage-totals.ts";
+import {
+  NO_TOTAL_NAME,
+  TOTAL_PERIODS,
+} from "#src/shared/constants/analytics.ts";
 
 // Counts every finished UTC day, week and month that has no totals yet, from
 // the first saved row or the first counted day, whichever is earlier. One

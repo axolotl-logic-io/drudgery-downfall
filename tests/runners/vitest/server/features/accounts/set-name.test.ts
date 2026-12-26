@@ -7,7 +7,7 @@ import {
   testUser,
 } from "#tests/shared/test-database/user-test-kit.ts";
 import { setNameAction } from "@/actions/features/accounts/settings-actions.ts";
-import { USER_NAME_MAX } from "@/constants/features/accounts/accounts.ts";
+import { USER_NAME_MAX } from "@/shared/constants/accounts.ts";
 
 describe("setting a name", () => {
   test("a name is saved trimmed for the signed-in user alone, and an invalid one is refused", async () => {

@@ -14,7 +14,6 @@ import {
   bookBib,
   zoteroGrimoire,
 } from "#tests/shared/zotero/zotero-test-kit.ts";
-import { SECONDS_PER_DAY } from "@/constants/shared/time.ts";
 import type { User } from "@/domain/features/accounts/user.ts";
 import type { EssayAddress } from "@/domain/features/essays/essay-address.ts";
 import type { GrimoireView } from "@/domain/features/grimoires/grimoire-view.ts";
@@ -28,6 +27,7 @@ import {
 } from "@/server/features/grimoires/grimoire-page-reads.ts";
 import { getGrimoire } from "@/server/features/grimoires/grimoire-reads.ts";
 import { writePassageContents } from "@/server/features/passages/task-writes.ts";
+import { SECONDS_PER_DAY } from "@/shared/constants/time.ts";
 
 const MANY = 6;
 

@@ -21,7 +21,7 @@ import { writePassageContents } from "@/server/features/passages/task-writes.ts"
 import { getDb } from "@/server/shared/db/client.ts";
 import { events } from "@/server/shared/db/tables/events.ts";
 import { tasks } from "@/server/shared/db/tables/passages.ts";
-import { addDays, localDate } from "@/util/shared/local-date.ts";
+import { addDays, localDate } from "@/shared/local-date.ts";
 
 async function passMidnight(grimoire: Grimoire): Promise<void> {
   const db = getDb();

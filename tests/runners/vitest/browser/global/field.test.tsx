@@ -3,7 +3,7 @@ import { describe, expect, test } from "vitest";
 import { page } from "vitest/browser";
 import { render } from "#tests/runners/vitest/browser/shared/render-with-text-test-kit.tsx";
 import { boxOf } from "#tests/runners/vitest/browser/shared/stable/browser.ts";
-import { SelectField, TextField } from "@/components/base/field.tsx";
+import { SelectField, TextField } from "@/client/base/field.tsx";
 
 const LABEL = "Cadence";
 const OPTIONS = [{ value: "daily", label: "Every day" }];

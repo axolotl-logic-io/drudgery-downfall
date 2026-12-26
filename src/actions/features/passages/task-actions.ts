@@ -10,7 +10,6 @@ import {
   requestedAction,
   requestedPlace,
 } from "@/actions/shared/requested-action.ts";
-import { TASK_LINE_MAX } from "@/constants/features/passages/passages.ts";
 import type { ActionName } from "@/domain/features/analytics/usage-event.ts";
 import {
   PASSAGE_CHANGE_REQUEST,
@@ -25,6 +24,7 @@ import {
   recordAction,
 } from "@/server/features/analytics/record-action.ts";
 import { writePassageContents } from "@/server/features/passages/task-writes.ts";
+import { TASK_LINE_MAX } from "@/shared/constants/passages.ts";
 
 const TASK_ACTIONS: Readonly<Record<TaskChange["kind"], ActionName>> = {
   add: "task.add",

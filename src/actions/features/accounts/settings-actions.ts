@@ -9,7 +9,6 @@ import {
 import { recordAsker } from "@/actions/shared/record-asker.ts";
 import { refuseAppError } from "@/actions/shared/refuse-app-error.ts";
 import { textField } from "@/actions/shared/text-field.ts";
-import { SIGN_IN_PATH } from "@/constants/shared/routes.ts";
 import { TIME_ZONE } from "@/domain/features/accounts/time-zone.ts";
 import type { FormState } from "@/domain/shared/form-state.ts";
 import { requireUser } from "@/server/features/accounts/current-user.ts";
@@ -24,6 +23,7 @@ import {
   saveUserName,
 } from "@/server/features/accounts/user-writes.ts";
 import { recordAction } from "@/server/features/analytics/record-action.ts";
+import { SIGN_IN_PATH } from "@/shared/constants/routes.ts";
 
 type SettingState = FormState<unknown, "invalid" | "error">;
 

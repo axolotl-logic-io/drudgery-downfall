@@ -1,4 +1,6 @@
 import { z } from "zod";
+import { ROUTE_PATTERN } from "@/domain/features/analytics/route-pattern.ts";
+import { GRIMOIRE_ID } from "@/domain/shared/ids.ts";
 import {
   BREADCRUMB_KINDS,
   BREADCRUMBS_MAX,
@@ -6,9 +8,7 @@ import {
   ERROR_NAME_MAX,
   ERROR_STACK_MAX,
   ERRORS_PER_REQUEST,
-} from "@/constants/features/analytics/analytics.ts";
-import { ROUTE_PATTERN } from "@/domain/features/analytics/route-pattern.ts";
-import { GRIMOIRE_ID } from "@/domain/shared/ids.ts";
+} from "@/shared/constants/analytics.ts";
 
 const STATUS_MAX = 599;
 const DIGEST_MAX = 100;

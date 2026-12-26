@@ -6,21 +6,18 @@ import { boxOfNow } from "#tests/runners/vitest/browser/shared/stable/browser.ts
 import { sampleUserId } from "#tests/runners/vitest/shared/id-test-kit.ts";
 import { t } from "#tests/shared/site-text.ts";
 import { named } from "#tests/shared/stable/named.ts";
-import {
-  PageHeader,
-  SiteLinks,
-} from "@/components/features/site/page-header.tsx";
-import { SitePanel } from "@/components/features/site/site-panel.tsx";
-import { TrailBand } from "@/components/features/site/trail-band.tsx";
-import { PanelTimer } from "@/components/features/timer/panel-timer.tsx";
-import { TimerDisplay } from "@/components/features/timer/timer-display.tsx";
-import { MS_PER_MINUTE } from "@/constants/shared/time.ts";
+import { PageHeader, SiteLinks } from "@/client/features/site/page-header.tsx";
+import { SitePanel } from "@/client/features/site/site-panel.tsx";
+import { TrailBand } from "@/client/features/site/trail-band.tsx";
+import { PanelTimer } from "@/client/features/timer/panel-timer.tsx";
+import { TimerDisplay } from "@/client/features/timer/timer-display.tsx";
+import { TimerContext } from "@/client/features/timer/use-account-timer.ts";
 import type {
   TimerDurations,
   TimerSchedule,
 } from "@/domain/features/timer/schedule.ts";
 import type { UserId } from "@/domain/shared/ids.ts";
-import { TimerContext } from "@/hooks/features/timer/use-account-timer.ts";
+import { MS_PER_MINUTE } from "@/shared/constants/time.ts";
 
 const T = Date.parse("2026-11-15T09:00:00Z");
 

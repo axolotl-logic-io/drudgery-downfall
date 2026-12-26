@@ -3,7 +3,7 @@ import { fn } from "storybook/test";
 import preview from "#.storybook/preview.tsx";
 import { OPEN_TASK, RECURRING_TASK } from "#storybook/shared/passages.ts";
 import { SEVEN_DAY_TALLY, TALLY_TODAY } from "#storybook/shared/tallies.ts";
-import { CompactTaskRow } from "@/components/features/passages/compact-task-row.tsx";
+import { CompactTaskRow } from "@/client/features/passages/compact-task-row.tsx";
 
 const meta = preview.meta({
   component: CompactTaskRow,

@@ -7,7 +7,7 @@ import {
   RECURRING_TASK,
   TASKS,
 } from "#storybook/shared/passages.ts";
-import { TaskRow } from "@/components/features/passages/task-row.tsx";
+import { TaskRow } from "@/client/features/passages/task-row.tsx";
 
 const meta = preview.meta({
   component: TaskRow,

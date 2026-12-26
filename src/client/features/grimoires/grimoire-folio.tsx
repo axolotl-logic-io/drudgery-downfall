@@ -1,0 +1,177 @@
+"use client";
+
+import { useTranslations } from "next-intl";
+import type { ComponentProps, JSX } from "react";
+import { changePassagePinAction } from "@/actions/features/passages/passage-pin-actions.ts";
+import { ReorderGroup } from "@/client/base/reorder-group.tsx";
+import { EssayPassageSection } from "@/client/features/essays/essay-passage-section.tsx";
+import { AllPassagesTable } from "@/client/features/grimoires/all-passages-table.tsx";
+import { NewPassageDialog } from "@/client/features/grimoires/new-passage-dialog.tsx";
+import type { NewPassageZotero } from "@/client/features/grimoires/new-passage-zotero.ts";
+import { EditablePassage } from "@/client/features/passages/editable-passage.tsx";
+import type {
+  PassageSummary,
+  PinChanger,
+} from "@/client/features/passages/passage-summary.ts";
+import { PinnedSection } from "@/client/features/pins/pinned-section.tsx";
+import { usePinSaver } from "@/client/features/pins/use-pin-saver.ts";
+import { PinnedZoteroReferences } from "@/client/features/zotero/pinned-zotero-references.tsx";
+import type { MoveGrimoire } from "@/domain/features/passages/move-choices.ts";
+import type { PassageId } from "@/domain/features/passages/passage.ts";
+import type {
+  PassagePin,
+  PinChange,
+} from "@/domain/features/passages/passage-pin-layout.ts";
+import type { TallyGrimoire } from "@/domain/features/tallies/tally.ts";
+import type { ActionResult } from "@/domain/shared/action-result.ts";
+import type { GrimoireId } from "@/domain/shared/ids.ts";
+import { NO_MOVE_GRIMOIRES } from "@/shared/constants/grimoires.ts";
+import {
+  pinRows,
+  withPinChange,
+} from "@/shared/features/passages/passage-pin-layout.ts";
+
+function PinnedPassages({
+  grimoireId,
+  pinned,
+  moveGrimoires,
+  tallies,
+  hasPassages,
+  onPin,
+  onMove,
+}: {
+  readonly grimoireId: GrimoireId;
+  readonly pinned: readonly (readonly PassageSummary[])[];
+  readonly moveGrimoires: readonly MoveGrimoire[];
+  readonly tallies: TallyGrimoire | undefined;
+  readonly hasPassages: boolean;
+  readonly onPin: PinChanger;
+  readonly onMove: ComponentProps<typeof PinnedSection>["onMove"];
+}): JSX.Element {
+  const t = useTranslations();
+  const empty: string | undefined = hasPassages
+    ? t("grimoireOverview.pinned.none", {
+        button: t("grimoireOverview.pinAction"),
+        list: t("grimoireOverview.allPassages.title"),
+      })
+    : undefined;
+  return (
+    <ReorderGroup>
+      <PinnedSection
+        title={t("grimoireOverview.pinned.title")}
+        empty={empty}
+        onMove={onMove}
+        tiles={pinned.flatMap((row) =>
+          row.map(({ passage, href, content }) => {
+            let card: JSX.Element;
+            switch (content.kind) {
+              case "essay":
+                card = (
+                  <EssayPassageSection
+                    passage={passage}
+                    href={href}
+                    essay={content.essay}
+                    onPin={onPin}
+                  />
+                );
+                break;
+              case "list":
+                card = (
+                  <EditablePassage
+                    view="pinned"
+                    grimoireId={grimoireId}
+                    passage={passage}
+                    contents={content.contents}
+                    moveGrimoires={moveGrimoires}
+                    href={href}
+                    tallies={tallies}
+                    onPin={onPin}
+                  />
+                );
+                break;
+              case "zotero":
+                card = (
+                  <PinnedZoteroReferences
+                    passage={passage}
+                    references={content.references}
+                    href={href}
+                    onPin={onPin}
+                  />
+                );
+                break;
+              default:
+                card = content satisfies never;
+            }
+            return {
+              id: passage.id,
+              label: passage.name,
+              paired: row.length === 2,
+              card,
+            };
+          }),
+        )}
+      />
+    </ReorderGroup>
+  );
+}
+
+function GrimoireOverview({
+  grimoireId,
+  passages,
+  pins: savedPins,
+  moveGrimoires = NO_MOVE_GRIMOIRES,
+  tallies,
+  newPassageZotero,
+}: {
+  readonly grimoireId: GrimoireId;
+  readonly passages: readonly PassageSummary[];
+  readonly pins: readonly PassagePin[];
+  readonly moveGrimoires?: readonly MoveGrimoire[];
+  readonly tallies: TallyGrimoire | undefined;
+  readonly newPassageZotero: NewPassageZotero | undefined;
+}): JSX.Element {
+  const t = useTranslations();
+  function write(change: PinChange<PassageId>): Promise<ActionResult> {
+    return changePassagePinAction({ grimoireId, change });
+  }
+  const { pins, pin, move } = usePinSaver({
+    saved: savedPins,
+    reduce: withPinChange<PassageId>,
+    write,
+    place: "all-passages",
+    failed: t("passages.pinFailed"),
+  });
+  const byId = new Map(passages.map((folio) => [folio.passage.id, folio]));
+  const pinnedRows = pinRows(pins).map((row) =>
+    row.flatMap((id) => {
+      const folio = byId.get(id);
+      if (folio === undefined) {
+        return [];
+      }
+      return [folio];
+    }),
+  );
+  return (
+    <>
+      <PinnedPassages
+        grimoireId={grimoireId}
+        pinned={pinnedRows}
+        moveGrimoires={moveGrimoires}
+        tallies={tallies}
+        hasPassages={passages.length > 0}
+        onPin={pin}
+        onMove={move}
+      />
+      <AllPassagesTable
+        passages={passages}
+        pins={pins.map(({ id }) => id)}
+        onPin={pin}
+        newPassage={
+          <NewPassageDialog grimoireId={grimoireId} zotero={newPassageZotero} />
+        }
+      />
+    </>
+  );
+}
+
+export { GrimoireOverview };

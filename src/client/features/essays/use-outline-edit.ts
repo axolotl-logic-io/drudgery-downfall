@@ -1,0 +1,188 @@
+import { useTranslations } from "next-intl";
+import { type RefObject, useOptimistic, useRef, useState } from "react";
+import { changeOutlineAction } from "@/actions/features/essays/essay-actions.ts";
+import {
+  foldsShowing,
+  movePreview,
+  type OutlineDialogMode,
+} from "@/client/features/essays/outline-view.ts";
+import { useOutlineFolds } from "@/client/features/essays/use-outline-folds.ts";
+import { useGrimoireAction } from "@/client/features/grimoires/use-grimoire-action.ts";
+import { useNextFocus } from "@/client/shared/use-next-focus.ts";
+import { useNotification } from "@/client/shared/use-notification.ts";
+import { reorderHandle } from "@/client/shared/use-reorder-focus.ts";
+import type { EssayAddress } from "@/domain/features/essays/essay-address.ts";
+import type {
+  EssayOutline,
+  SavedOutline,
+} from "@/domain/features/essays/essay-outline.ts";
+import type {
+  Destination,
+  NodeId,
+  OutlineChange,
+  OutlineNode,
+} from "@/domain/features/essays/outline.ts";
+
+const CHANGE_NOTICES = {
+  add: "essay.sectionAdded",
+  rename: "essay.sectionRenamed",
+  move: "essay.moved",
+} as const;
+
+function changedParent(change: OutlineChange): NodeId | null | undefined {
+  if (change.kind === "move") {
+    return change.to.parentId;
+  }
+  if (change.kind === "add" && change.place.kind === "inside") {
+    return change.place.id;
+  }
+  return undefined;
+}
+
+interface OutlineEdit {
+  readonly nodes: readonly OutlineNode[];
+  readonly folded: ReadonlySet<string>;
+  readonly toggle: (id: NodeId) => void;
+  readonly busy: boolean;
+  readonly problem: string | undefined;
+  readonly submit: (change: OutlineChange) => void;
+  readonly mode: OutlineDialogMode | undefined;
+  readonly open: (dialog: OutlineDialogMode) => void;
+  readonly closeDialog: () => void;
+  readonly restoreDialogFocus: () => undefined;
+  readonly listRef: RefObject<HTMLUListElement | null>;
+}
+
+function useOutlineEdit(
+  address: EssayAddress,
+  foldsKey: string,
+  outline: EssayOutline,
+  sectionRef: RefObject<HTMLButtonElement | null>,
+): OutlineEdit {
+  const t = useTranslations();
+  const {
+    visit,
+    busy: saving,
+    problem,
+    clearProblem,
+    run,
+    start,
+  } = useGrimoireAction(changeOutlineAction, t("essay.failed"));
+  const show = useNotification();
+  const { folds, toggle, openTo } = useOutlineFolds(foldsKey);
+  const [mode, setMode] = useState<OutlineDialogMode>();
+  const returnFocusRef = useRef<HTMLElement | null>(null);
+  const listRef = useRef<HTMLUListElement>(null);
+  const [movePreviewState, preview] = useOptimistic<
+    { visit: typeof visit; id: NodeId; to: Destination } | undefined
+  >(undefined);
+  let { nodes } = outline;
+  let folded = folds;
+  const isPreviewingMove = movePreviewState?.visit === visit;
+  if (isPreviewingMove) {
+    const { id, to } = movePreviewState;
+    folded = foldsShowing(folded, nodes, to.parentId);
+    nodes = movePreview(nodes, id, to);
+  }
+  const busy = saving || isPreviewingMove;
+  const focusNext = useNextFocus(!busy && mode === undefined);
+
+  function focusHandle(id: NodeId): void {
+    focusNext(() => reorderHandle(listRef.current, id));
+  }
+
+  function open(dialog: OutlineDialogMode): void {
+    const active = document.activeElement;
+    returnFocusRef.current = null;
+    if (active instanceof HTMLElement) {
+      returnFocusRef.current = active;
+    }
+    clearProblem();
+    setMode(dialog);
+  }
+
+  function reportProblem(message: string): void {
+    show(message, { error: true });
+  }
+  function submit(change: OutlineChange): void {
+    if (busy) {
+      return;
+    }
+    show(undefined);
+    start(
+      { ...address, change },
+      {
+        ...(mode === undefined && { formProblem: reportProblem }),
+        show: (): void => {
+          if (change.kind === "move") {
+            preview({ visit, id: change.id, to: change.to });
+          }
+        },
+        refused: (): void => {
+          if (change.kind === "move") {
+            focusHandle(change.id);
+          }
+        },
+        keep: ({ undo }: SavedOutline): void => {
+          const parent = changedParent(change);
+          if (parent !== undefined) {
+            openTo(outline.nodes, parent);
+          }
+          setMode(undefined);
+          if (change.kind === "move") {
+            focusHandle(change.id);
+          }
+          if (undo !== undefined) {
+            show(t("essay.removed"), {
+              action: {
+                label: t("essay.undo"),
+                run: (): Promise<boolean> =>
+                  run(
+                    { ...address, change: { kind: "undo", ...undo } },
+                    {
+                      keep: (): void => {
+                        focusHandle(undo.id);
+                        show(t("essay.restored"));
+                      },
+                      formProblem: reportProblem,
+                    },
+                  ),
+              },
+              focus: true,
+            });
+          } else if (change.kind !== "remove" && change.kind !== "undo") {
+            show(t(CHANGE_NOTICES[change.kind]));
+          }
+        },
+      },
+    );
+  }
+
+  function closeDialog(): void {
+    setMode(undefined);
+  }
+  function restoreDialogFocus(): undefined {
+    const target = returnFocusRef.current;
+    if (target?.isConnected === true) {
+      target.focus();
+    } else {
+      sectionRef.current?.focus();
+    }
+  }
+
+  return {
+    nodes,
+    folded,
+    toggle,
+    busy,
+    problem,
+    submit,
+    mode,
+    open,
+    closeDialog,
+    restoreDialogFocus,
+    listRef,
+  };
+}
+
+export { useOutlineEdit };

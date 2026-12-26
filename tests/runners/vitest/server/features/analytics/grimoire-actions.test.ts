@@ -23,7 +23,7 @@ import {
   inviteToGrimoireAction,
   removeFromGrimoireAction,
 } from "@/actions/features/grimoires/membership-actions.ts";
-import { GRIMOIRES_PATH } from "@/constants/shared/routes.ts";
+import { GRIMOIRES_PATH } from "@/shared/constants/routes.ts";
 import {
   type Case,
   place,

@@ -6,7 +6,7 @@ import type { Cadence } from "@/domain/features/streaks/streaks.ts";
 import { getDb } from "@/server/shared/db/client.ts";
 import { events } from "@/server/shared/db/tables/events.ts";
 import { tasks } from "@/server/shared/db/tables/passages.ts";
-import { localDate } from "@/util/shared/local-date.ts";
+import { localDate } from "@/shared/local-date.ts";
 
 interface CheckOff {
   readonly at: Date;

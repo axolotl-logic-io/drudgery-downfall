@@ -1,6 +1,6 @@
 import preview from "#.storybook/preview.tsx";
 import { ENTRIES } from "#storybook/shared/grimoire-entries.ts";
-import { GrimoireMarks } from "@/components/features/grimoires/grimoire-marks.tsx";
+import { GrimoireMarks } from "@/client/features/grimoires/grimoire-marks.tsx";
 
 const meta = preview.meta({
   component: GrimoireMarks,

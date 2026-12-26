@@ -4,7 +4,7 @@ import {
   sampleTaskId,
 } from "#tests/runners/vitest/shared/id-test-kit.ts";
 import { t } from "#tests/shared/site-text.ts";
-import { changeStatus } from "@/components/features/passages/change-status.ts";
+import { changeStatus } from "@/client/features/passages/change-status.ts";
 import type { TaskChange } from "@/domain/features/passages/task.ts";
 
 const TASK = sampleTaskId();

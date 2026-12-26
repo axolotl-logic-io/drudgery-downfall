@@ -1,7 +1,7 @@
 import type { ComponentProps } from "react";
 import preview from "#.storybook/preview.tsx";
-import { CheckSquare } from "@/components/base/check-square.tsx";
-import { Icon } from "@/components/base/icon.tsx";
+import { CheckSquare } from "@/client/base/check-square.tsx";
+import { Icon } from "@/client/base/icon.tsx";
 
 type Mark = ComponentProps<typeof CheckSquare>["mark"];
 

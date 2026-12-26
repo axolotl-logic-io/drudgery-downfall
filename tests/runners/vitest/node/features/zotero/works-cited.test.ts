@@ -1,10 +1,10 @@
 import { describe, expect, test } from "vitest";
-import { doesEntryMatch } from "@/components/features/zotero/entry-search.ts";
+import { doesEntryMatch } from "@/client/features/zotero/entry-search.ts";
 import {
   entryFromBib,
   inWorksCitedOrder,
 } from "@/server/features/zotero/api/works-cited.ts";
-import { plainText } from "@/util/features/zotero/entry-text.ts";
+import { plainText } from "@/shared/features/zotero/entry-text.ts";
 
 function bib(entry: string): string {
   return `<div class="csl-bib-body" style="line-height: 2; padding-left: 1em; text-indent:-1em;">

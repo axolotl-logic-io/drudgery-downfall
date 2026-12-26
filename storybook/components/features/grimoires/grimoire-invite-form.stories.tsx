@@ -4,7 +4,7 @@ import { THESIS_ID } from "#storybook/shared/passages.ts";
 import type { PlayContext } from "#storybook/shared/play-open.ts";
 import { t } from "#tests/shared/site-text.ts";
 import { inviteToGrimoireAction } from "@/actions/features/grimoires/membership-actions.ts";
-import { InviteForm } from "@/components/features/grimoires/grimoire-invite-form.tsx";
+import { InviteForm } from "@/client/features/grimoires/grimoire-invite-form.tsx";
 
 const EMAIL = "mary@example.com";
 

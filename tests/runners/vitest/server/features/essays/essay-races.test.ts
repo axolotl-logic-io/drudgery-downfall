@@ -31,7 +31,7 @@ import {
   essayCitations,
   outlineNodes,
 } from "@/server/shared/db/tables/essays.ts";
-import { citationMarker } from "@/util/features/essays/citation-marker.ts";
+import { citationMarker } from "@/shared/features/essays/citation-marker.ts";
 import { essayWithReferences } from "./citation-test-kit.ts";
 
 const FIRST_WORDS = 30;

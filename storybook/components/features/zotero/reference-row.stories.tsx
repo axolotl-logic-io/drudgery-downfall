@@ -2,9 +2,9 @@ import type { ComponentType, JSX } from "react";
 import { fn } from "storybook/test";
 import preview from "#.storybook/preview.tsx";
 import { POPULATED_ZOTERO } from "#storybook/shared/zotero.ts";
-import { ReorderableList } from "@/components/base/reorderable-list.tsx";
-import { REFERENCE_LIST } from "@/components/features/zotero/reference-classes.ts";
-import { ReferenceRow } from "@/components/features/zotero/reference-row.tsx";
+import { ReorderableList } from "@/client/base/reorderable-list.tsx";
+import { REFERENCE_LIST } from "@/client/features/zotero/reference-classes.ts";
+import { ReferenceRow } from "@/client/features/zotero/reference-row.tsx";
 import type { ZoteroReference } from "@/domain/features/zotero/zotero-passage.ts";
 
 const onMove = fn(() => Promise.resolve(true));

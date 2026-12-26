@@ -32,7 +32,7 @@ import {
 } from "#tests/shared/test-database/user-test-kit.ts";
 import { continueSignInAction } from "@/actions/features/accounts/continue-sign-in-action.ts";
 import { requestSignInLinkAction } from "@/actions/features/accounts/request-sign-in-link-action.ts";
-import { HOME_PATH, SIGN_IN_LINK_PATH } from "@/constants/shared/routes.ts";
+import { HOME_PATH, SIGN_IN_LINK_PATH } from "@/shared/constants/routes.ts";
 
 const IDLE = { kind: "idle" } as const;
 const LONG = 500;

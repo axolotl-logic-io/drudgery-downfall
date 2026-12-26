@@ -4,8 +4,8 @@ import { z } from "zod";
 import { TEST_CLOCK_START } from "#tests/runners/vitest/server/shared/server-clock-test-kit.ts";
 import { testData } from "#tests/shared/test-database/data-test-kit.ts";
 import { testUser } from "#tests/shared/test-database/user-test-kit.ts";
-import { MS_PER_DAY, MS_PER_MINUTE } from "@/constants/shared/time.ts";
 import { getDb } from "@/server/shared/db/client.ts";
+import { MS_PER_DAY, MS_PER_MINUTE } from "@/shared/constants/time.ts";
 
 const DATABASE_TIMES = z.tuple([
   z.object({ now: z.coerce.date(), statement: z.coerce.date() }),

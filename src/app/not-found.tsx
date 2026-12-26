@@ -1,6 +1,6 @@
 import { useTranslations } from "next-intl";
 import type { JSX } from "react";
-import { PageNotFound } from "@/components/features/site/page-not-found.tsx";
+import { PageNotFound } from "@/client/features/site/page-not-found.tsx";
 
 export default function NotFound(): JSX.Element {
   const t = useTranslations();

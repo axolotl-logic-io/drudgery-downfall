@@ -23,9 +23,9 @@ import { t } from "#tests/shared/site-text.ts";
 import { named } from "#tests/shared/stable/named.ts";
 import { removeFromGrimoireAction } from "@/actions/features/grimoires/membership-actions.ts";
 import GrimoiresPage from "@/app/grimoires/page.tsx";
-import { GrimoireMembers } from "@/components/features/grimoires/grimoire-members.tsx";
-import { GRIMOIRES_PATH } from "@/constants/shared/routes.ts";
+import { GrimoireMembers } from "@/client/features/grimoires/grimoire-members.tsx";
 import type { GrimoirePeople } from "@/domain/features/grimoires/membership.ts";
+import { GRIMOIRES_PATH } from "@/shared/constants/routes.ts";
 
 const REMOVE_OWNER = /remove morgan/iu;
 

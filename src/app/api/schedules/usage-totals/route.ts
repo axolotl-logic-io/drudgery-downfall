@@ -1,4 +1,4 @@
-import { HTTP_STATUS } from "@/constants/shared/http-status.ts";
+import { HTTP_STATUS } from "@/server/constants/http-status.ts";
 import { keepUsageTotals } from "@/server/features/analytics/usage-totals-schedule.ts";
 
 const SCHEDULE_EVENT = "com.vercel.schedule.v1beta";

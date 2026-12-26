@@ -2,7 +2,7 @@ import type { ComponentType, JSX } from "react";
 import preview from "#.storybook/preview.tsx";
 import { stopClock, WORKING } from "#storybook/shared/timer.ts";
 import { withTimer } from "#storybook/shared/with-timer.tsx";
-import { TimerPanel } from "@/components/features/timer/timer-panel.tsx";
+import { TimerPanel } from "@/client/features/timer/timer-panel.tsx";
 
 const meta = preview.meta({
   component: TimerPanel,

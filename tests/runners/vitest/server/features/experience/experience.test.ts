@@ -9,13 +9,13 @@ import {
 } from "#tests/shared/test-database/data-test-kit.ts";
 import { startingPassages } from "#tests/shared/test-database/page-reads-test-kit.ts";
 import { testUser } from "#tests/shared/test-database/user-test-kit.ts";
-import { NO_EVENTS } from "@/constants/features/experience/experience.ts";
 import type { User } from "@/domain/features/accounts/user.ts";
 import type { Grimoire } from "@/domain/features/grimoires/grimoire.ts";
 import type { Passage } from "@/domain/features/passages/passage.ts";
 import { removeEssay } from "@/server/features/essays/essay-writes.ts";
 import { saveParagraph } from "@/server/features/essays/paragraph-writes.ts";
 import { changeGrimoireStatus } from "@/server/features/grimoires/grimoire-writes.ts";
+import { NO_EVENTS } from "@/shared/constants/experience.ts";
 
 const SECOND_CIRCLE_START = 5;
 const FIRST_WRITING_EVENT_WORDS = 100;

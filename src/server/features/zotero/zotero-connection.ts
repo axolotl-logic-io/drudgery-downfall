@@ -1,4 +1,3 @@
-import { GRIMOIRES_PATH } from "@/constants/shared/routes.ts";
 import type { PassageId } from "@/domain/features/passages/passage.ts";
 import type { ZoteroOutcome } from "@/domain/features/zotero/zotero-setup.ts";
 import type { GrimoireId, UserId } from "@/domain/shared/ids.ts";
@@ -20,8 +19,9 @@ import { readZoteroKey } from "@/server/features/zotero/zotero-sealed-keys.ts";
 import { expireReads } from "@/server/shared/db/read-cache.ts";
 import { readZoteroClientIfSet } from "@/server/shared/env.ts";
 import { logFailure } from "@/server/shared/errors/error-log.ts";
-import { grimoirePath } from "@/util/features/grimoires/grimoire-path.ts";
-import { AppError } from "@/util/shared/app-error.ts";
+import { AppError } from "@/shared/app-error.ts";
+import { GRIMOIRES_PATH } from "@/shared/constants/routes.ts";
+import { grimoirePath } from "@/shared/features/grimoires/grimoire-path.ts";
 
 interface FinishedConnection {
   readonly kind:

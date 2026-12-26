@@ -19,13 +19,13 @@ import { named } from "#tests/shared/stable/named.ts";
 import { savePassageAction } from "@/actions/features/passages/passage-actions.ts";
 import { changePassagePinAction } from "@/actions/features/passages/passage-pin-actions.ts";
 import { changeTaskAction } from "@/actions/features/passages/task-actions.ts";
-import { PASSAGE_WORD_MAX } from "@/constants/features/passages/passages.ts";
 import {
   PASSAGE_ID,
   type Passage,
   type PassageKind,
 } from "@/domain/features/passages/passage.ts";
 import { TASK_ID, type Task } from "@/domain/features/passages/task.ts";
+import { PASSAGE_WORD_MAX } from "@/shared/constants/passages.ts";
 import {
   openGrimoirePage,
   setUpGrimoirePage,

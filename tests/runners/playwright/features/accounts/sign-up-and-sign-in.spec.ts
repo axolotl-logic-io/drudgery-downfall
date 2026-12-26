@@ -11,7 +11,7 @@ import {
 } from "#tests/runners/playwright/shared/stable/playwright.ts";
 import { t } from "#tests/shared/site-text.ts";
 import { named } from "#tests/shared/stable/named.ts";
-import { HOME_PATH } from "@/constants/shared/routes.ts";
+import { HOME_PATH } from "@/shared/constants/routes.ts";
 
 test.describe("signing up and signing in", () => {
   test("a visitor signs up from an emailed link, then signs in on another device from a new one", async ({

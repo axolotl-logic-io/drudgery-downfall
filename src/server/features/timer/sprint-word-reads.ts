@@ -1,6 +1,5 @@
 import { and, eq, gte, ne, sql } from "drizzle-orm";
 import { QueryBuilder } from "drizzle-orm/pg-core";
-import { MS_PER_DAY, MS_PER_HOUR } from "@/constants/shared/time.ts";
 import type { User } from "@/domain/features/accounts/user.ts";
 import type {
   FollowedTimer,
@@ -22,10 +21,14 @@ import { grimoires } from "@/server/shared/db/tables/grimoires.ts";
 import { passages } from "@/server/shared/db/tables/passages.ts";
 import { users } from "@/server/shared/db/tables/users.ts";
 import { withAppErrors } from "@/server/shared/errors/to-app-error.ts";
-import { sprintStartMs, timerPhaseAt } from "@/util/features/timer/schedule.ts";
-import { isSameSchedule } from "@/util/features/timer/sprints.ts";
-import { timerPath } from "@/util/features/timer/timer-path.ts";
-import { addDays, localDate, startOfDate } from "@/util/shared/local-date.ts";
+import { MS_PER_DAY, MS_PER_HOUR } from "@/shared/constants/time.ts";
+import {
+  sprintStartMs,
+  timerPhaseAt,
+} from "@/shared/features/timer/schedule.ts";
+import { isSameSchedule } from "@/shared/features/timer/sprints.ts";
+import { timerPath } from "@/shared/features/timer/timer-path.ts";
+import { addDays, localDate, startOfDate } from "@/shared/local-date.ts";
 
 const LONGEST_DAY_MS: number = MS_PER_DAY + MS_PER_HOUR;
 

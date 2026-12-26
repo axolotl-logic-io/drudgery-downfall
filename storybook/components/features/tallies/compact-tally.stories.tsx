@@ -1,7 +1,7 @@
 import { fn } from "storybook/test";
 import preview from "#.storybook/preview.tsx";
 import { SEVEN_DAY_TALLY, TALLY_TODAY } from "#storybook/shared/tallies.ts";
-import { CompactTally } from "@/components/features/tallies/tally-card.tsx";
+import { CompactTally } from "@/client/features/tallies/tally-card.tsx";
 
 const meta = preview.meta({
   component: CompactTally,

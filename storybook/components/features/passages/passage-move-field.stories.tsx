@@ -7,7 +7,7 @@ import {
 } from "#storybook/shared/passages.ts";
 import type { PlayContext } from "#storybook/shared/play-open.ts";
 import { t } from "#tests/shared/site-text.ts";
-import { PassageMoveField } from "@/components/features/passages/passage-move-field.tsx";
+import { PassageMoveField } from "@/client/features/passages/passage-move-field.tsx";
 
 const TASK_COUNT = 3;
 

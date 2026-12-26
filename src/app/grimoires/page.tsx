@@ -2,10 +2,10 @@ import type { Metadata } from "next";
 import { getTranslations } from "next-intl/server";
 import type { JSX } from "react";
 import { answerInvitationAction } from "@/actions/features/grimoires/membership-actions.ts";
-import { Alert } from "@/components/base/form-message.tsx";
-import { PageWorkspace } from "@/components/base/page-workspace.tsx";
-import { Grimoires } from "@/components/features/grimoires/grimoires.tsx";
-import { PendingGrimoires } from "@/components/features/grimoires/pending-grimoires.tsx";
+import { Alert } from "@/client/base/form-message.tsx";
+import { PageWorkspace } from "@/client/base/page-workspace.tsx";
+import { Grimoires } from "@/client/features/grimoires/grimoires.tsx";
+import { PendingGrimoires } from "@/client/features/grimoires/pending-grimoires.tsx";
 import { requireUser } from "@/server/features/accounts/current-user.ts";
 import { readGrimoiresPage } from "@/server/features/grimoires/grimoires-page-reads.ts";
 

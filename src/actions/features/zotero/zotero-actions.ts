@@ -9,7 +9,6 @@ import {
   requestedAction,
   requestedPlace,
 } from "@/actions/shared/requested-action.ts";
-import { MOST_ZOTERO_OBJECTS } from "@/constants/features/zotero/zotero.ts";
 import type {
   ActionName,
   ActionReason,
@@ -30,7 +29,8 @@ import {
   moveZoteroReference,
 } from "@/server/features/zotero/zotero-reference-writes.ts";
 import { syncZoteroPassage } from "@/server/features/zotero/zotero-sync.ts";
-import { grimoirePath } from "@/util/features/grimoires/grimoire-path.ts";
+import { MOST_ZOTERO_OBJECTS } from "@/shared/constants/zotero.ts";
+import { grimoirePath } from "@/shared/features/grimoires/grimoire-path.ts";
 
 const PASSAGE_ARGUMENTS = z.object({
   grimoireId: GRIMOIRE_ID,

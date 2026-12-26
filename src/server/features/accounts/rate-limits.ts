@@ -1,6 +1,4 @@
 import { type SQL, sql } from "drizzle-orm";
-import { INVITATIONS_PER_HOUR } from "@/constants/features/grimoires/grimoires.ts";
-import { MS_PER_MINUTE } from "@/constants/shared/time.ts";
 import type { UserId } from "@/domain/shared/ids.ts";
 import {
   addressAndClientKey,
@@ -13,6 +11,8 @@ import { databaseInstant } from "@/server/shared/db/database-clock.ts";
 import { rateLimits } from "@/server/shared/db/tables/rate-limits.ts";
 import { verifications } from "@/server/shared/db/tables/sessions.ts";
 import { withAppErrors } from "@/server/shared/errors/to-app-error.ts";
+import { INVITATIONS_PER_HOUR } from "@/shared/constants/grimoires.ts";
+import { MS_PER_MINUTE } from "@/shared/constants/time.ts";
 
 interface RateLimit {
   readonly requests: number;

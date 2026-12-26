@@ -9,7 +9,7 @@ import {
 import { replace } from "#tests/runners/vitest/shared/router-test-kit.ts";
 import { t } from "#tests/shared/site-text.ts";
 import { named } from "#tests/shared/stable/named.ts";
-import { Grimoires } from "@/components/features/grimoires/grimoires.tsx";
+import { Grimoires } from "@/client/features/grimoires/grimoires.tsx";
 import type { PassageMatch } from "@/domain/features/grimoires/grimoire-search.ts";
 import type { ListPassageKind } from "@/domain/features/passages/passage.ts";
 

@@ -1,9 +1,6 @@
 import type { ComponentType, JSX } from "react";
 import { fn } from "storybook/test";
-import {
-  type Reorder,
-  ReorderContext,
-} from "@/components/base/reorder-context.ts";
+import { type Reorder, ReorderContext } from "@/client/base/reorder-context.ts";
 
 const IDLE: Reorder = {
   drag: undefined,

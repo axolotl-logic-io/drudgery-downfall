@@ -21,7 +21,7 @@ import {
   zoteroPassages,
   zoteroReferences,
 } from "@/server/shared/db/tables/zotero.ts";
-import { citationText } from "@/util/features/essays/paragraph.ts";
+import { citationText } from "@/shared/features/essays/paragraph.ts";
 
 type StoredCitation = Readonly<typeof essayCitations.$inferSelect>;
 

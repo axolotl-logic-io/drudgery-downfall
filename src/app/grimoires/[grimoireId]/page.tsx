@@ -1,24 +1,24 @@
 import type { Metadata, Viewport } from "next";
 import { getTranslations } from "next-intl/server";
 import type { JSX } from "react";
-import { PageWorkspace } from "@/components/base/page-workspace.tsx";
-import { Stack } from "@/components/base/stack.tsx";
-import { EssayPage } from "@/components/features/essays/essay-page.tsx";
-import { EssayPanel } from "@/components/features/essays/essay-panel.tsx";
-import { ExportPage } from "@/components/features/essays/export-page.tsx";
-import { ParagraphPage } from "@/components/features/essays/paragraph-page.tsx";
+import { PageWorkspace } from "@/client/base/page-workspace.tsx";
+import { Stack } from "@/client/base/stack.tsx";
+import { EssayPage } from "@/client/features/essays/essay-page.tsx";
+import { EssayPanel } from "@/client/features/essays/essay-panel.tsx";
+import { ExportPage } from "@/client/features/essays/export-page.tsx";
+import { ParagraphPage } from "@/client/features/essays/paragraph-page.tsx";
 import {
   type GrimoireDestination,
   grimoireDestination,
-} from "@/components/features/grimoires/grimoire-destination.ts";
-import { GrimoireOverview } from "@/components/features/grimoires/grimoire-folio.tsx";
-import { GrimoireMembers } from "@/components/features/grimoires/grimoire-members.tsx";
-import type { NewPassageZotero } from "@/components/features/grimoires/new-passage-zotero.ts";
-import { EditablePassage } from "@/components/features/passages/editable-passage.tsx";
-import { PassageArrival } from "@/components/features/passages/passage-arrival.tsx";
-import { PageNotFound } from "@/components/features/site/page-not-found.tsx";
-import { ZoteroPassagePage } from "@/components/features/zotero/zotero-passage-page.tsx";
-import { ZoteroSetupPanel } from "@/components/features/zotero/zotero-setup.tsx";
+} from "@/client/features/grimoires/grimoire-destination.ts";
+import { GrimoireOverview } from "@/client/features/grimoires/grimoire-folio.tsx";
+import { GrimoireMembers } from "@/client/features/grimoires/grimoire-members.tsx";
+import type { NewPassageZotero } from "@/client/features/grimoires/new-passage-zotero.ts";
+import { EditablePassage } from "@/client/features/passages/editable-passage.tsx";
+import { PassageArrival } from "@/client/features/passages/passage-arrival.tsx";
+import { PageNotFound } from "@/client/features/site/page-not-found.tsx";
+import { ZoteroPassagePage } from "@/client/features/zotero/zotero-passage-page.tsx";
+import { ZoteroSetupPanel } from "@/client/features/zotero/zotero-setup.tsx";
 import type { ParagraphTarget } from "@/domain/features/essays/paragraph.ts";
 import type { Grimoire } from "@/domain/features/grimoires/grimoire.ts";
 import type { GrimoireView } from "@/domain/features/grimoires/grimoire-view.ts";
@@ -42,7 +42,7 @@ import {
   readGrimoirePage,
 } from "@/server/features/grimoires/grimoire-page-reads.ts";
 import { readZoteroSetup } from "@/server/features/zotero/zotero-connection-reads.ts";
-import { grimoirePath } from "@/util/features/grimoires/grimoire-path.ts";
+import { grimoirePath } from "@/shared/features/grimoires/grimoire-path.ts";
 
 const OVERVIEW: GrimoireView = { section: "overview", citing: false };
 

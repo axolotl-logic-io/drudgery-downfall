@@ -10,8 +10,8 @@ import { t } from "#tests/shared/site-text.ts";
 import { named } from "#tests/shared/stable/named.ts";
 import { changeTaskAction } from "@/actions/features/passages/task-actions.ts";
 import { markTaskPeriodAction } from "@/actions/features/streaks/streak-actions.ts";
-import { periodName } from "@/components/features/streaks/period-name.ts";
-import { RecurringTasks } from "@/components/features/streaks/recurring-tasks.tsx";
+import { periodName } from "@/client/features/streaks/period-name.ts";
+import { RecurringTasks } from "@/client/features/streaks/recurring-tasks.tsx";
 import type { StreakTaskPassages } from "@/domain/features/streaks/streak-task-passages.ts";
 
 const TASK_PASSAGES: StreakTaskPassages = {

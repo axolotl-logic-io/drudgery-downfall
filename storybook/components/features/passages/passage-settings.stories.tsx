@@ -7,7 +7,7 @@ import {
 } from "#storybook/shared/passages.ts";
 import { playOpen } from "#storybook/shared/play-open.ts";
 import { GRIMOIRE, POPULATED_ZOTERO } from "#storybook/shared/zotero.ts";
-import { PassageSettings } from "@/components/features/passages/passage-settings.tsx";
+import { PassageSettings } from "@/client/features/passages/passage-settings.tsx";
 
 const meta = preview.meta({
   component: PassageSettings,

@@ -12,15 +12,15 @@ import { page } from "vitest/browser";
 import { render } from "#tests/runners/vitest/browser/shared/render-with-text-test-kit.tsx";
 import { sampleUserId } from "#tests/runners/vitest/shared/id-test-kit.ts";
 import { t } from "#tests/shared/site-text.ts";
-import { CurrentTimerProvider } from "@/components/features/timer/current-timer-provider.tsx";
-import { SharedTimer } from "@/components/features/timer/shared-timer.tsx";
-import { EMPTY_TIMER } from "@/constants/features/timer/timer.ts";
-import { HTTP_STATUS } from "@/constants/shared/http-status.ts";
-import { MS_PER_MINUTE } from "@/constants/shared/time.ts";
+import { CurrentTimerProvider } from "@/client/features/timer/current-timer-provider.tsx";
+import { SharedTimer } from "@/client/features/timer/shared-timer.tsx";
 import type {
   CurrentTimer,
   SharedSchedule,
 } from "@/domain/features/timer/current-timer.ts";
+import { HTTP_STATUS } from "@/server/constants/http-status.ts";
+import { MS_PER_MINUTE } from "@/shared/constants/time.ts";
+import { EMPTY_TIMER } from "@/shared/constants/timer.ts";
 import { countdown, PANEL_ACCOUNT, T } from "./timer-test-kit.tsx";
 
 const OTHER_ACCOUNT = sampleUserId("00000000-0000-4000-8000-000000000002");

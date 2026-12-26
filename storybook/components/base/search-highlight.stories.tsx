@@ -1,5 +1,5 @@
 import preview from "#.storybook/preview.tsx";
-import { SearchHighlight } from "@/components/base/search-highlight.tsx";
+import { SearchHighlight } from "@/client/base/search-highlight.tsx";
 
 const meta = preview.meta({
   component: SearchHighlight,

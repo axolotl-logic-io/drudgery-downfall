@@ -17,7 +17,6 @@ import { addMember } from "#tests/shared/stored-members-test-kit.ts";
 import { daysFromNow } from "#tests/shared/test-database/days-from-now-test-kit.ts";
 import { seedFight } from "#tests/shared/test-database/stored-fight-test-kit.ts";
 import { testUser } from "#tests/shared/test-database/user-test-kit.ts";
-import { MS_PER_HOUR } from "@/constants/shared/time.ts";
 import { EVENT_KIND_WEIGHTS } from "@/data/features/experience/experience.ts";
 import { HEALING } from "@/data/features/health/health.ts";
 import type { User } from "@/domain/features/accounts/user.ts";
@@ -27,6 +26,7 @@ import { readActivityNow } from "@/server/features/health/health-reads.ts";
 import { writePassageContents } from "@/server/features/passages/task-writes.ts";
 import { getDb } from "@/server/shared/db/client.ts";
 import { grimoireMembers } from "@/server/shared/db/tables/grimoire-members.ts";
+import { MS_PER_HOUR } from "@/shared/constants/time.ts";
 
 const OWNER_FIGHT_DAYS = 5;
 const MEMBER_FIGHT_DAYS = 30;

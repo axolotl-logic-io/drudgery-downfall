@@ -1,8 +1,8 @@
 import { describe, expect, test, vi } from "vitest";
 import { page } from "vitest/browser";
 import { render } from "#tests/runners/vitest/browser/shared/render-with-text-test-kit.tsx";
-import { formatTime } from "@/components/base/time-format.ts";
-import { ParagraphConflictPanel } from "@/components/features/essays/paragraph-conflict.tsx";
+import { formatTime } from "@/client/base/time-format.ts";
+import { ParagraphConflictPanel } from "@/client/features/essays/paragraph-conflict.tsx";
 
 const SAVED_AT = new Date("2026-10-13T00:16:00Z");
 const ENGLISH = /^Oct 1[23], 2026, \d\d:16 [AP]M$/u;

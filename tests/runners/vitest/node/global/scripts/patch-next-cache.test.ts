@@ -17,7 +17,7 @@ import {
   scratchDirectory,
 } from "#tests/shared/scratch-directory.mts";
 import { NEXT_BUILD_TEST_TIMEOUT_MS } from "#tests/shared/test-timeouts.mts";
-import { HTTP_STATUS } from "@/constants/shared/http-status.ts";
+import { HTTP_STATUS } from "@/server/constants/http-status.ts";
 
 const EXPECTED_SOURCE_READS = 2;
 const CONFIG_FILES = [

@@ -1,7 +1,7 @@
 import { describe, expect, test } from "vitest";
 import { GNOME } from "#tests/shared/fight-view-test-kit.ts";
 import { t } from "#tests/shared/site-text.ts";
-import { attackRules } from "@/components/features/fights/attack-rules.ts";
+import { attackRules } from "@/client/features/fights/attack-rules.ts";
 import type { Monster } from "@/domain/features/fights/monsters.ts";
 
 const HARMLESS: Monster = { ...GNOME, bite: 0, missedRecurring: 0 };

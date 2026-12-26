@@ -1,7 +1,7 @@
 import { fn } from "storybook/test";
 import preview from "#.storybook/preview.tsx";
 import { duringReorder } from "#storybook/shared/reorder-frame.tsx";
-import { ReorderHandle } from "@/components/base/reorder-handle.tsx";
+import { ReorderHandle } from "@/client/base/reorder-handle.tsx";
 
 const TEXT = "Draft the abstract";
 

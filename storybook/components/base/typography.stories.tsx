@@ -1,6 +1,6 @@
 import preview from "#.storybook/preview.tsx";
 import { t } from "#tests/shared/site-text.ts";
-import { Heading, TextLink } from "@/components/base/typography.tsx";
+import { Heading, TextLink } from "@/client/base/typography.tsx";
 
 const meta = preview.meta({
   component: TextLink,

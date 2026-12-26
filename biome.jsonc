@@ -354,16 +354,16 @@
       "includes": [
         "src/app/global-error.tsx",
         "src/app/layout.tsx",
-        "src/components/features/site/page-frame.tsx",
-        "src/components/features/site/notification.tsx",
-        "src/components/features/experience/experience-feedback.tsx",
-        "src/components/base/form-message.tsx",
-        "src/components/base/frame-corners.tsx",
-        "src/components/base/icon.tsx",
-        "src/components/base/ornament.tsx",
-        "src/components/base/panel.tsx",
-        "src/components/base/stack.tsx",
-        "src/components/base/typography.tsx"
+        "src/client/features/site/page-frame.tsx",
+        "src/client/features/site/notification.tsx",
+        "src/client/features/experience/experience-feedback.tsx",
+        "src/client/base/form-message.tsx",
+        "src/client/base/frame-corners.tsx",
+        "src/client/base/icon.tsx",
+        "src/client/base/ornament.tsx",
+        "src/client/base/panel.tsx",
+        "src/client/base/stack.tsx",
+        "src/client/base/typography.tsx"
       ],
       "linter": {
         "rules": {

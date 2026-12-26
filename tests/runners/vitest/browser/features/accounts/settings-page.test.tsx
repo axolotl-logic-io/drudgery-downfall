@@ -17,7 +17,7 @@ import { t } from "#tests/shared/site-text.ts";
 import { named } from "#tests/shared/stable/named.ts";
 import { setTimeZoneAction } from "@/actions/features/accounts/settings-actions.ts";
 import SettingsPage from "@/app/settings/page.tsx";
-import { playSound } from "@/components/features/sounds/sound-effects.ts";
+import { playSound } from "@/client/features/sounds/sound-effects.ts";
 
 vi.mock(
   import("@/server/features/analytics/analytics-settings-reads.ts"),

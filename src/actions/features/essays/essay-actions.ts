@@ -10,8 +10,6 @@ import {
   recordRefusedInput,
   requestedPlace,
 } from "@/actions/shared/requested-action.ts";
-import { NOTE_MAX } from "@/constants/features/notes/notes.ts";
-import { PASSAGE_WORD_MAX } from "@/constants/features/passages/passages.ts";
 import type { ActionReason } from "@/domain/features/analytics/usage-event.ts";
 import {
   type NoteAnswer,
@@ -44,8 +42,10 @@ import {
   removeEssay,
 } from "@/server/features/essays/essay-writes.ts";
 import { saveParagraph } from "@/server/features/essays/paragraph-writes.ts";
-import { grimoirePath } from "@/util/features/grimoires/grimoire-path.ts";
-import { systemNow } from "@/util/shared/clock.ts";
+import { systemNow } from "@/shared/clock.ts";
+import { NOTE_MAX } from "@/shared/constants/notes.ts";
+import { PASSAGE_WORD_MAX } from "@/shared/constants/passages.ts";
+import { grimoirePath } from "@/shared/features/grimoires/grimoire-path.ts";
 
 const OUTLINE_PROBLEMS = {
   missing: "essay.nodeUnavailable",

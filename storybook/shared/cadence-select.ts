@@ -1,7 +1,7 @@
 import type { ComponentProps } from "react";
 import { expect, screen } from "storybook/test";
 import type { PlayContext } from "#storybook/shared/play-open.ts";
-import type { SelectField } from "@/components/base/field.tsx";
+import type { SelectField } from "@/client/base/field.tsx";
 
 const CADENCE_OPTIONS: ComponentProps<typeof SelectField>["options"] = [
   { value: "daily", label: "Every day" },

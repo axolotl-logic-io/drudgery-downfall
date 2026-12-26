@@ -5,10 +5,10 @@ import { THESIS_ENTRY } from "#storybook/shared/grimoire-entries.ts";
 import { headerFrame } from "#storybook/shared/header-frame.tsx";
 import { THESIS_TRAIL } from "#storybook/shared/trails.ts";
 import { t } from "#tests/shared/site-text.ts";
-import { grimoireOverviewBreadcrumb } from "@/components/features/grimoires/grimoire-overview-breadcrumb.tsx";
-import { PassageSettings } from "@/components/features/passages/passage-settings.tsx";
-import type { Breadcrumb } from "@/components/features/site/breadcrumb.ts";
-import { TrailBand } from "@/components/features/site/trail-band.tsx";
+import { grimoireOverviewBreadcrumb } from "@/client/features/grimoires/grimoire-overview-breadcrumb.tsx";
+import { PassageSettings } from "@/client/features/passages/passage-settings.tsx";
+import type { Breadcrumb } from "@/client/features/site/breadcrumb.ts";
+import { TrailBand } from "@/client/features/site/trail-band.tsx";
 
 const ESSAY_TITLE = "Chapter two draft";
 const LONG_TITLE =

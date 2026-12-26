@@ -12,9 +12,9 @@ import { t } from "#tests/shared/site-text.ts";
 import { named } from "#tests/shared/stable/named.ts";
 import { savedPassage } from "#tests/shared/test-database/data-test-kit.ts";
 import { readEssayOutline } from "#tests/shared/test-database/page-reads-test-kit.ts";
+import { essayPath } from "@/client/shared/features/essays/essay-path.ts";
 import { changeOutline } from "@/server/features/essays/essay-writes.ts";
 import { saveParagraph } from "@/server/features/essays/paragraph-writes.ts";
-import { essayPath } from "@/util/features/essays/essay-path.ts";
 
 const TITLE = "Rivers Remembered";
 

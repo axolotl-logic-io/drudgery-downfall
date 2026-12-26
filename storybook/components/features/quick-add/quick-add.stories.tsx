@@ -2,7 +2,7 @@ import { fn } from "storybook/test";
 import preview from "#.storybook/preview.tsx";
 import { playOpen } from "#storybook/shared/play-open.ts";
 import { GRIMOIRES } from "#storybook/shared/quick-add.ts";
-import { QuickAdd } from "@/components/features/quick-add/quick-add.tsx";
+import { QuickAdd } from "@/client/features/quick-add/quick-add.tsx";
 import type { QuickAddGrimoires } from "@/domain/features/quick-add/quick-add.ts";
 import type { ActionResult } from "@/domain/shared/action-result.ts";
 

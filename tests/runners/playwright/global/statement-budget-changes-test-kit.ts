@@ -31,12 +31,15 @@ import {
   bookBib,
   zoteroGrimoire,
 } from "#tests/shared/zotero/zotero-test-kit.ts";
-import { SIGN_IN_LINK_MINUTES } from "@/constants/features/accounts/accounts.ts";
+import {
+  essayPath,
+  paragraphPath,
+} from "@/client/shared/features/essays/essay-path.ts";
 import type { User } from "@/domain/features/accounts/user.ts";
 import type { EssayAddress } from "@/domain/features/essays/essay-address.ts";
 import type { PassageAddress } from "@/server/shared/db/grimoire-write-lock.ts";
-import { essayPath, paragraphPath } from "@/util/features/essays/essay-path.ts";
-import { grimoirePath } from "@/util/features/grimoires/grimoire-path.ts";
+import { SIGN_IN_LINK_MINUTES } from "@/shared/constants/accounts.ts";
+import { grimoirePath } from "@/shared/features/grimoires/grimoire-path.ts";
 import { fillEssay, fillTasks, LARGE } from "./seeded-site-test-kit.ts";
 
 const CHANGE_LIMIT = 3;

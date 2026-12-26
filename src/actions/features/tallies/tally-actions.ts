@@ -7,10 +7,6 @@ import {
   recordRefusedInput,
   requestedPlace,
 } from "@/actions/shared/requested-action.ts";
-import {
-  AMOUNT_DECIMAL_PLACES,
-  AMOUNT_WHOLE_DIGITS,
-} from "@/constants/features/tallies/tallies.ts";
 import { TASK_ID, type TaskId } from "@/domain/features/passages/task.ts";
 import { TALLY_AMOUNT } from "@/domain/features/tallies/tally.ts";
 import type { ActionResult } from "@/domain/shared/action-result.ts";
@@ -21,6 +17,10 @@ import {
   type TallyResult,
   writeTallyDay,
 } from "@/server/features/tallies/tally-writes.ts";
+import {
+  AMOUNT_DECIMAL_PLACES,
+  AMOUNT_WHOLE_DIGITS,
+} from "@/shared/constants/tallies.ts";
 
 const INCREMENT_REQUEST = z.object({
   grimoireId: GRIMOIRE_ID,

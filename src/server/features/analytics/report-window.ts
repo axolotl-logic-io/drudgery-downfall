@@ -1,11 +1,11 @@
 import { type SQL, sql } from "drizzle-orm";
-import { MS_PER_DAY } from "#src/constants/shared/time.ts";
 import { IS_FROM_REAL_ACCOUNT } from "#src/server/features/analytics/counted-rows.ts";
 import {
   inTransaction,
   type Transaction,
 } from "#src/server/shared/db/client.ts";
 import { databaseInstant } from "#src/server/shared/db/database-clock.ts";
+import { MS_PER_DAY } from "#src/shared/constants/time.ts";
 
 interface ReportOptions {
   readonly days: number;

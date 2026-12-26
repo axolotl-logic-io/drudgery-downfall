@@ -1,6 +1,6 @@
 import preview from "#.storybook/preview.tsx";
 import { stopClock, TIMER_ACCOUNT, WORKING } from "#storybook/shared/timer.ts";
-import { SharedTimer } from "@/components/features/timer/shared-timer.tsx";
+import { SharedTimer } from "@/client/features/timer/shared-timer.tsx";
 
 const meta = preview.meta({
   component: SharedTimer,

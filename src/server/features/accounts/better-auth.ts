@@ -6,15 +6,6 @@ import { type SQL, sql } from "drizzle-orm";
 import { drizzle } from "drizzle-orm/node-postgres";
 import { getTranslations } from "next-intl/server";
 import { z } from "zod";
-import { SIGN_IN_LINK_MINUTES } from "@/constants/features/accounts/accounts.ts";
-import {
-  SIGN_IN_DESTINATION_PARAMETER,
-  SIGN_IN_LINK_PATH,
-} from "@/constants/shared/routes.ts";
-import {
-  SECONDS_PER_DAY,
-  SECONDS_PER_MINUTE,
-} from "@/constants/shared/time.ts";
 import {
   linkOrigin,
   newToken,
@@ -34,6 +25,15 @@ import { sendEmailWithRetries } from "@/server/shared/email/send-email.ts";
 import { readSessionSecret } from "@/server/shared/env.ts";
 import { databaseErrorCase } from "@/server/shared/errors/database-errors.ts";
 import { logFailure } from "@/server/shared/errors/error-log.ts";
+import { SIGN_IN_LINK_MINUTES } from "@/shared/constants/accounts.ts";
+import {
+  SIGN_IN_DESTINATION_PARAMETER,
+  SIGN_IN_LINK_PATH,
+} from "@/shared/constants/routes.ts";
+import {
+  SECONDS_PER_DAY,
+  SECONDS_PER_MINUTE,
+} from "@/shared/constants/time.ts";
 
 const SESSION_DAYS = 30;
 const SIGN_IN_LINK_PREFIX = "magic-link:";

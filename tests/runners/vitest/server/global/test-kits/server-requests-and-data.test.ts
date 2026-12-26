@@ -3,7 +3,7 @@ import { after } from "next/server";
 import { describe, expect, test } from "vitest";
 import { afterTasksDone } from "#tests/runners/vitest/server/shared/after-test-kit.ts";
 import { expectRedirect } from "#tests/runners/vitest/server/shared/navigation-test-kit.ts";
-import { SIGN_IN_PATH } from "@/constants/shared/routes.ts";
+import { SIGN_IN_PATH } from "@/shared/constants/routes.ts";
 
 describe("the redirect check", () => {
   test("fails when the action resolves", async () => {

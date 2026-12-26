@@ -23,9 +23,9 @@ import {
   signOutAction,
   signOutEverywhereAction,
 } from "@/actions/features/accounts/settings-actions.ts";
-import { SIGN_IN_PATH } from "@/constants/shared/routes.ts";
 import type { ActionReason } from "@/domain/features/analytics/usage-event.ts";
-import { AppError } from "@/util/shared/app-error.ts";
+import { AppError } from "@/shared/app-error.ts";
+import { SIGN_IN_PATH } from "@/shared/constants/routes.ts";
 
 const IDLE = { kind: "idle" } as const;
 const LONG = 500;

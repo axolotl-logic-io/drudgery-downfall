@@ -1,6 +1,6 @@
 import { describe, expect, test } from "vitest";
 import { t } from "#tests/shared/site-text.ts";
-import { grimoireOption } from "@/components/features/grimoires/grimoire-option.ts";
+import { grimoireOption } from "@/client/features/grimoires/grimoire-option.ts";
 
 describe("grimoire text", () => {
   test.for([

@@ -1,12 +1,9 @@
 import preview from "#.storybook/preview.tsx";
 import { t } from "#tests/shared/site-text.ts";
-import {
-  PageHeader,
-  SiteLinks,
-} from "@/components/features/site/page-header.tsx";
-import { SitePanel } from "@/components/features/site/site-panel.tsx";
-import { TrailBand } from "@/components/features/site/trail-band.tsx";
-import { HOME_PATH } from "@/constants/shared/routes.ts";
+import { PageHeader, SiteLinks } from "@/client/features/site/page-header.tsx";
+import { SitePanel } from "@/client/features/site/site-panel.tsx";
+import { TrailBand } from "@/client/features/site/trail-band.tsx";
+import { HOME_PATH } from "@/shared/constants/routes.ts";
 
 const meta = preview.meta({
   component: PageHeader,

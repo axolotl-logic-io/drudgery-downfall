@@ -7,7 +7,7 @@ import {
 } from "#tests/runners/playwright/shared/stable/playwright.ts";
 import { t } from "#tests/shared/site-text.ts";
 import { named } from "#tests/shared/stable/named.ts";
-import { GRIMOIRES_PATH } from "@/constants/shared/routes.ts";
+import { GRIMOIRES_PATH } from "@/shared/constants/routes.ts";
 
 const SCRIPT_CHUNK = /\/_next\/static\/chunks\/[^?]+\.js(?:\?|$)/u;
 

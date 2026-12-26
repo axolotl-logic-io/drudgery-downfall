@@ -2,9 +2,9 @@ import { spyOn, within } from "storybook/test";
 import preview from "#.storybook/preview.tsx";
 import type { PlayContext } from "#storybook/shared/play-open.ts";
 import { t } from "#tests/shared/site-text.ts";
-import { CopyTimerUrl } from "@/components/features/timer/copy-timer-url.tsx";
+import { CopyTimerUrl } from "@/client/features/timer/copy-timer-url.tsx";
+import { sharedTimerPath } from "@/client/shared/features/timer/shared-timer-path.ts";
 import { USER_ID } from "@/domain/shared/ids.ts";
-import { sharedTimerPath } from "@/util/features/timer/shared-timer-path.ts";
 
 const ACCOUNT_ID = USER_ID.parse("00000000-0000-4000-8000-000000000831");
 

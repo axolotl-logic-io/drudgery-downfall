@@ -1,6 +1,6 @@
 import preview from "#.storybook/preview.tsx";
 import { TIMER_ACCOUNT, WORKING } from "#storybook/shared/timer.ts";
-import { ObsUrlGenerator } from "@/components/features/timer/obs-url-generator.tsx";
+import { ObsUrlGenerator } from "@/client/features/timer/obs-url-generator.tsx";
 
 const meta = preview.meta({
   component: ObsUrlGenerator,

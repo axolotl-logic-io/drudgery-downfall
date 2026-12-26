@@ -1,4 +1,4 @@
-import { MS_PER_DAY } from "@/constants/shared/time.ts";
+import { MS_PER_DAY } from "@/shared/constants/time.ts";
 
 const MINUTE_MS = 60_000;
 

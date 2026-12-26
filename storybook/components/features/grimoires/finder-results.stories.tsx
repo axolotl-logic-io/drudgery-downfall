@@ -3,10 +3,10 @@ import { ENTRIES } from "#storybook/shared/grimoire-entries.ts";
 import {
   FinderLink,
   FinderRow,
-} from "@/components/features/grimoires/finder-results.tsx";
-import { GrimoireMarks } from "@/components/features/grimoires/grimoire-marks.tsx";
-import { GrimoireSeal } from "@/components/features/grimoires/grimoire-seal.tsx";
-import { grimoirePath } from "@/util/features/grimoires/grimoire-path.ts";
+} from "@/client/features/grimoires/finder-results.tsx";
+import { GrimoireMarks } from "@/client/features/grimoires/grimoire-marks.tsx";
+import { GrimoireSeal } from "@/client/features/grimoires/grimoire-seal.tsx";
+import { grimoirePath } from "@/shared/features/grimoires/grimoire-path.ts";
 
 const meta = preview.meta({
   component: FinderRow,

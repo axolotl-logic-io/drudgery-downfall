@@ -15,7 +15,7 @@ import { integersById } from "@/server/shared/db/integers-by-id.ts";
 import { passageOpenTo } from "@/server/shared/db/owner-scope.ts";
 import { writePins } from "@/server/shared/db/pin-write.ts";
 import { passages } from "@/server/shared/db/tables/passages.ts";
-import { withPinChange } from "@/util/features/passages/passage-pin-layout.ts";
+import { withPinChange } from "@/shared/features/passages/passage-pin-layout.ts";
 
 function pinPassage(
   user: UserId,

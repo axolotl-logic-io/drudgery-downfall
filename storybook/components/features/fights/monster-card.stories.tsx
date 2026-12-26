@@ -10,7 +10,7 @@ import { t } from "#tests/shared/site-text.ts";
 import {
   LockedCard,
   MonsterCard,
-} from "@/components/features/fights/monster-card.tsx";
+} from "@/client/features/fights/monster-card.tsx";
 import {
   FIGHT_ID,
   type FightInProgress,

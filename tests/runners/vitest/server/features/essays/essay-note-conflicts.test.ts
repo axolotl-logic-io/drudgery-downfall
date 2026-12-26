@@ -8,7 +8,7 @@ import { testData } from "#tests/shared/test-database/data-test-kit.ts";
 import { readEssayNotes } from "#tests/shared/test-database/page-reads-test-kit.ts";
 import { testUser } from "#tests/shared/test-database/user-test-kit.ts";
 import { saveEssayNoteAction } from "@/actions/features/essays/essay-actions.ts";
-import { NOTE_MAX } from "@/constants/features/notes/notes.ts";
+import { NOTE_MAX } from "@/shared/constants/notes.ts";
 
 describe("essay note conflicts", () => {
   test("an edit of a note that changed since it was opened stops with the newer text, until the user has seen it", async () => {

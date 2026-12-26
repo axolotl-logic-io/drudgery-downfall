@@ -7,7 +7,7 @@ import {
 } from "#tests/runners/vitest/server/features/analytics/usage-rows-test-kit.ts";
 import { spyOnErrorLog } from "#tests/runners/vitest/server/shared/error-log-test-kit.ts";
 import { POST } from "@/app/api/schedules/usage-totals/route.ts";
-import { MS_PER_DAY } from "@/constants/shared/time.ts";
+import { MS_PER_DAY } from "@/shared/constants/time.ts";
 
 withOwnDatabase("usage_totals_route");
 

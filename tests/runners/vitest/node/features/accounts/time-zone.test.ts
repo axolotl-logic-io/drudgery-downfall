@@ -3,8 +3,8 @@ import {
   currentTimeZone,
   localTimeZone,
   timeZoneChoices,
-} from "@/components/features/accounts/time-zone.ts";
-import { RENAMED_TIME_ZONES } from "@/constants/features/accounts/time-zones.ts";
+} from "@/client/features/accounts/time-zone.ts";
+import { RENAMED_TIME_ZONES } from "@/client/shared/constants/time-zones.ts";
 import { TIME_ZONE } from "@/domain/features/accounts/time-zone.ts";
 
 const WINTER = new Date("2026-01-15T12:00:00Z");

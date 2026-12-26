@@ -7,9 +7,9 @@ import {
 import { emailsTo } from "#tests/shared/outbox-files-test-kit.ts";
 import { t } from "#tests/shared/site-text.ts";
 import { named } from "#tests/shared/stable/named.ts";
-import { SIGN_IN_LINK_MINUTES } from "@/constants/features/accounts/accounts.ts";
-import { MS_PER_SECOND, SECONDS_PER_DAY } from "@/constants/shared/time.ts";
 import { SESSION_COOKIE_NAME } from "@/server/features/accounts/session-cookie.ts";
+import { SIGN_IN_LINK_MINUTES } from "@/shared/constants/accounts.ts";
+import { MS_PER_SECOND, SECONDS_PER_DAY } from "@/shared/constants/time.ts";
 import { signInLinkIn, waitForEmailsTo } from "./outbox-test-kit.ts";
 
 const SESSION_DAYS = 30;

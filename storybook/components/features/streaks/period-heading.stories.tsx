@@ -1,7 +1,7 @@
 import type { ComponentType, JSX } from "react";
 import preview from "#.storybook/preview.tsx";
 import { TODAY } from "#storybook/shared/passages.ts";
-import { PeriodHeading } from "@/components/features/streaks/period-heading.tsx";
+import { PeriodHeading } from "@/client/features/streaks/period-heading.tsx";
 
 const meta = preview.meta({
   component: PeriodHeading,

@@ -1,9 +1,4 @@
 import { type SQL, sql } from "drizzle-orm";
-import {
-  DAYS_KEPT,
-  NO_TOTAL_NAME,
-} from "#src/constants/features/analytics/analytics.ts";
-import { MS_PER_DAY } from "#src/constants/shared/time.ts";
 import type { TotalKind } from "#src/domain/features/analytics/usage-event.ts";
 import {
   errorEvents,
@@ -14,6 +9,8 @@ import {
   pageViews,
 } from "#src/server/shared/db/tables/usage-events.ts";
 import { users } from "#src/server/shared/db/tables/users.ts";
+import { DAYS_KEPT, NO_TOTAL_NAME } from "#src/shared/constants/analytics.ts";
+import { MS_PER_DAY } from "#src/shared/constants/time.ts";
 
 const ACTION: TotalKind = "action";
 const PAGE: TotalKind = "page";

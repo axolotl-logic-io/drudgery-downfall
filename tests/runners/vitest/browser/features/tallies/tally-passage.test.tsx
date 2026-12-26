@@ -9,14 +9,14 @@ import { t } from "#tests/shared/site-text.ts";
 import { named } from "#tests/shared/stable/named.ts";
 import { changeTaskAction } from "@/actions/features/passages/task-actions.ts";
 import { incrementTallyAction } from "@/actions/features/tallies/tally-actions.ts";
-import { EditablePassage } from "@/components/features/passages/editable-passage.tsx";
-import { GrimoireCardTasks } from "@/components/features/passages/grimoire-card-tasks.tsx";
+import { EditablePassage } from "@/client/features/passages/editable-passage.tsx";
+import { GrimoireCardTasks } from "@/client/features/passages/grimoire-card-tasks.tsx";
+import type { Task } from "@/domain/features/passages/task.ts";
 import {
   AMOUNT_DECIMAL_PLACES,
   AMOUNT_WHOLE_DIGITS,
   TALLY_DAYS,
-} from "@/constants/features/tallies/tallies.ts";
-import type { Task } from "@/domain/features/passages/task.ts";
+} from "@/shared/constants/tallies.ts";
 import {
   BOOKS,
   TALLY_GRIMOIRE,

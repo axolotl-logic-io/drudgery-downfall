@@ -1,5 +1,5 @@
 import { describe, expect, test } from "vitest";
-import { cleanStack } from "@/util/features/analytics/clean-stack.ts";
+import { cleanStack } from "@/shared/features/analytics/clean-stack.ts";
 
 const MESSAGE = "Bad task: call my doctor\n    at home (please:1:1)";
 

@@ -3,7 +3,7 @@ import { ON_BREAK, stopClock, WORKING } from "#storybook/shared/timer.ts";
 import {
   InvalidTimer,
   TimerDisplay,
-} from "@/components/features/timer/timer-display.tsx";
+} from "@/client/features/timer/timer-display.tsx";
 import type { TimerSchedule } from "@/domain/features/timer/schedule.ts";
 
 const LONG_WORK: TimerSchedule = {

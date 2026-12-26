@@ -8,18 +8,18 @@ import {
 } from "@/actions/features/accounts/name-problem.ts";
 import { refuseAppError } from "@/actions/shared/refuse-app-error.ts";
 import { textField } from "@/actions/shared/text-field.ts";
-import {
-  HOME_PATH,
-  SIGN_IN_DESTINATION_PARAMETER,
-  SIGN_IN_LINK_PATH,
-} from "@/constants/shared/routes.ts";
 import type { FormState } from "@/domain/shared/form-state.ts";
 import { authenticateEmailedLink } from "@/server/features/accounts/authenticate-emailed-link.ts";
 import { localPath } from "@/server/features/accounts/local-path.ts";
 import { checkUserName } from "@/server/features/accounts/user-name.ts";
 import { recordAction } from "@/server/features/analytics/record-action.ts";
-import { grimoirePath } from "@/util/features/grimoires/grimoire-path.ts";
-import { systemNow } from "@/util/shared/clock.ts";
+import { systemNow } from "@/shared/clock.ts";
+import {
+  HOME_PATH,
+  SIGN_IN_DESTINATION_PARAMETER,
+  SIGN_IN_LINK_PATH,
+} from "@/shared/constants/routes.ts";
+import { grimoirePath } from "@/shared/features/grimoires/grimoire-path.ts";
 
 type ContinueState = FormState<never, "invalid" | "error">;
 

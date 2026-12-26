@@ -2,7 +2,7 @@ import type { ComponentType, JSX } from "react";
 import preview from "#.storybook/preview.tsx";
 import { stopClock, WORKING } from "#storybook/shared/timer.ts";
 import { withTimer } from "#storybook/shared/with-timer.tsx";
-import { PanelTimer } from "@/components/features/timer/panel-timer.tsx";
+import { PanelTimer } from "@/client/features/timer/panel-timer.tsx";
 import { GRIMOIRE_ID } from "@/domain/shared/ids.ts";
 
 const GRIMOIRE = GRIMOIRE_ID.parse("00000000-0000-4000-8000-000000000812");

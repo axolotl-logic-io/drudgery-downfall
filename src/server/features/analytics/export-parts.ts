@@ -2,11 +2,6 @@ import { type SQL, sql } from "drizzle-orm";
 import { drizzle } from "drizzle-orm/node-postgres";
 import type { PoolClient } from "pg";
 import {
-  EVERYONE_EXPORT_NOTES,
-  EXPORT_ENDING,
-  OWN_EXPORT_NOTES,
-} from "@/constants/features/analytics/export-file.ts";
-import {
   type ExportOwner,
   type ExportSection,
   exportSections,
@@ -14,6 +9,11 @@ import {
 import { type Database, getPool } from "@/server/shared/db/client.ts";
 import { readStatement } from "@/server/shared/db/read-rows.ts";
 import { toAppError } from "@/server/shared/errors/to-app-error.ts";
+import {
+  EVERYONE_EXPORT_NOTES,
+  EXPORT_ENDING,
+  OWN_EXPORT_NOTES,
+} from "@/shared/constants/export-file.ts";
 
 type Parts = AsyncGenerator<string, void, undefined>;
 type Rows = readonly object[];

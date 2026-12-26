@@ -11,7 +11,7 @@ import { usePathname } from "#tests/runners/vitest/shared/router-test-kit.ts";
 import { NARROWEST_VIEWPORT } from "#tests/shared/sideways-scroll-test-kit.ts";
 import { t } from "#tests/shared/site-text.ts";
 import { named } from "#tests/shared/stable/named.ts";
-import type { useNotification } from "@/hooks/shared/use-notification.ts";
+import type { useNotification } from "@/client/shared/use-notification.ts";
 import { NotificationExample, Requester } from "./notification-test-kit.tsx";
 
 const SAVE = "Save task";

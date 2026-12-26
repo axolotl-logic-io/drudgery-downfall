@@ -5,7 +5,7 @@ import { saveError } from "@/server/shared/analytics/save-error.ts";
 import {
   browserName,
   deviceKind,
-} from "@/util/features/analytics/user-agent.ts";
+} from "@/shared/features/analytics/user-agent.ts";
 
 interface Sender {
   readonly account: UserId | undefined;

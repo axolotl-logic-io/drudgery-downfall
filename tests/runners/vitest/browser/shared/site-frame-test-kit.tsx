@@ -1,6 +1,6 @@
 import type { JSX } from "react";
-import { HeaderPanelProvider } from "@/components/features/site/header-panel-control.tsx";
-import { SiteHeader } from "@/components/features/site/site-header.tsx";
+import { HeaderPanelProvider } from "@/client/features/site/header-panel-control.tsx";
+import { SiteHeader } from "@/client/features/site/site-header.tsx";
 
 import { inPageFrame } from "./page-frame-test-kit.tsx";
 

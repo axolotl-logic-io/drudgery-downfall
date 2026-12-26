@@ -17,7 +17,7 @@ import { getGrimoire } from "@/server/features/grimoires/grimoire-reads.ts";
 import { changeGrimoireStatus } from "@/server/features/grimoires/grimoire-writes.ts";
 import { removeFromGrimoire } from "@/server/features/grimoires/membership-writes.ts";
 import { savePassage } from "@/server/features/passages/passage-writes.ts";
-import { pinRows } from "@/util/features/passages/passage-pin-layout.ts";
+import { pinRows } from "@/shared/features/passages/passage-pin-layout.ts";
 
 describe("personal grimoire pins", () => {
   test("appends pins and unpins without changing another member's pins", async () => {

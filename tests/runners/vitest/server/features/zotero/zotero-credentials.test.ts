@@ -17,7 +17,7 @@ import {
   zoteroAuthorizations,
   zoteroConnections,
 } from "@/server/shared/db/tables/zotero.ts";
-import { AppError } from "@/util/shared/app-error.ts";
+import { AppError } from "@/shared/app-error.ts";
 
 async function sealedKeyOf(owner: UserId): Promise<string> {
   const [stored] = await getDb()

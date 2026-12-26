@@ -4,18 +4,18 @@ import { STREAK_PASSAGES } from "#storybook/shared/passages.ts";
 import { STREAK_GRIMOIRES } from "#storybook/shared/streaks.ts";
 import { TROGLODYTE } from "#tests/shared/fight-view-test-kit.ts";
 import { t } from "#tests/shared/site-text.ts";
-import { FightCard } from "@/components/features/fights/fight-card.tsx";
-import { Vitals } from "@/components/features/health/vitals.tsx";
-import { HomePins } from "@/components/features/home/home-pins.tsx";
-import type { HomeWidgetView } from "@/components/features/home/home-widget-view.ts";
-import { HomeInbox } from "@/components/features/inbox/home-inbox.tsx";
-import { RecurringTasks } from "@/components/features/streaks/recurring-tasks.tsx";
-import { NO_EVENTS } from "@/constants/features/experience/experience.ts";
+import { FightCard } from "@/client/features/fights/fight-card.tsx";
+import { Vitals } from "@/client/features/health/vitals.tsx";
+import { HomePins } from "@/client/features/home/home-pins.tsx";
+import type { HomeWidgetView } from "@/client/features/home/home-widget-view.ts";
+import { HomeInbox } from "@/client/features/inbox/home-inbox.tsx";
+import { RecurringTasks } from "@/client/features/streaks/recurring-tasks.tsx";
 import { MAX_HEALTH } from "@/data/features/health/health.ts";
 import { FIGHT_ID } from "@/domain/features/fights/fight.ts";
 import type { HomePin, HomeWidget } from "@/domain/features/home/home-pins.ts";
 import { experienceOf } from "@/rules/features/experience/experience.ts";
 import { awakeTasks } from "@/rules/features/inbox/inbox.ts";
+import { NO_EVENTS } from "@/shared/constants/experience.ts";
 
 const CHECKING_OFF_STEPS = 40;
 const EXPERIENCE = experienceOf(

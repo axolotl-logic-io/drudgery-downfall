@@ -14,11 +14,11 @@ import { testData } from "#tests/shared/test-database/data-test-kit.ts";
 import { readTasksNow } from "#tests/shared/test-database/page-reads-test-kit.ts";
 import { seedFight } from "#tests/shared/test-database/stored-fight-test-kit.ts";
 import { testUser } from "#tests/shared/test-database/user-test-kit.ts";
-import { MS_PER_DAY, MS_PER_MINUTE } from "@/constants/shared/time.ts";
 import { changeGrimoireStatus } from "@/server/features/grimoires/grimoire-writes.ts";
 import { writePassageContents } from "@/server/features/passages/task-writes.ts";
 import { getDb } from "@/server/shared/db/client.ts";
 import { passages } from "@/server/shared/db/tables/passages.ts";
+import { MS_PER_DAY, MS_PER_MINUTE } from "@/shared/constants/time.ts";
 import { checkedNumbers, counts, tasksOf } from "./relocation-test-kit.ts";
 import { twoGrimoires } from "./two-grimoires-test-kit.ts";
 

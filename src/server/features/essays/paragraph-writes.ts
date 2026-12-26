@@ -34,8 +34,8 @@ import {
   paragraphEdit,
 } from "@/server/features/essays/paragraph-edit.ts";
 import { splitParagraphs } from "@/server/features/essays/split-paragraphs.ts";
-import { citationIds } from "@/util/features/essays/citation-marker.ts";
-import { systemNow } from "@/util/shared/clock.ts";
+import { systemNow } from "@/shared/clock.ts";
+import { citationIds } from "@/shared/features/essays/citation-marker.ts";
 
 function paragraphConflict(
   { citations, savedBy }: LockedEssay,

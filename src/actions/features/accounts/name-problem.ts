@@ -1,7 +1,7 @@
-import { USER_NAME_MAX } from "@/constants/features/accounts/accounts.ts";
 import type { UserNameCheck } from "@/domain/features/accounts/user-name.ts";
 import type { ActionReason } from "@/domain/features/analytics/usage-event.ts";
 import type { Translate } from "@/i18n/translate.ts";
+import { USER_NAME_MAX } from "@/shared/constants/accounts.ts";
 
 function nameProblem(t: Translate, check: UserNameCheck): string {
   if (check.kind === "refused") {

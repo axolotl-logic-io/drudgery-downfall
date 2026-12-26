@@ -3,7 +3,7 @@ import {
   PanelLabel,
   PanelRows,
   PanelRule,
-} from "@/components/base/panel-section.tsx";
+} from "@/client/base/panel-section.tsx";
 
 const meta = preview.meta({
   component: PanelRows,

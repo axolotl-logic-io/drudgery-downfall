@@ -25,7 +25,7 @@ import {
   finishZoteroSync,
 } from "@/server/features/zotero/zotero-sync-writes.ts";
 import { expireReads } from "@/server/shared/db/read-cache.ts";
-import { systemNow } from "@/util/shared/clock.ts";
+import { systemNow } from "@/shared/clock.ts";
 
 async function readCollection(
   owner: UserId,

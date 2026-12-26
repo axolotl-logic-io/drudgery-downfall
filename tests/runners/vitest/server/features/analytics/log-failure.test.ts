@@ -16,7 +16,7 @@ import {
   toAppError,
   withAppErrors,
 } from "@/server/shared/errors/to-app-error.ts";
-import { AppError } from "@/util/shared/app-error.ts";
+import { AppError } from "@/shared/app-error.ts";
 
 const SECRET = "marked-secret";
 

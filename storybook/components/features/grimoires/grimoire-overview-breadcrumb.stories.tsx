@@ -3,8 +3,8 @@ import { CREATED_AT } from "#storybook/shared/grimoire-entries.ts";
 import { headerFrame } from "#storybook/shared/header-frame.tsx";
 import { THESIS_ID } from "#storybook/shared/passages.ts";
 import { t } from "#tests/shared/site-text.ts";
-import { grimoireOverviewBreadcrumb } from "@/components/features/grimoires/grimoire-overview-breadcrumb.tsx";
-import { TrailBand } from "@/components/features/site/trail-band.tsx";
+import { grimoireOverviewBreadcrumb } from "@/client/features/grimoires/grimoire-overview-breadcrumb.tsx";
+import { TrailBand } from "@/client/features/site/trail-band.tsx";
 import type { Grimoire } from "@/domain/features/grimoires/grimoire.ts";
 
 const THESIS: Grimoire = {

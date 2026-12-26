@@ -6,16 +6,16 @@ import { serverErrorFacts } from "@/server/shared/analytics/error-facts.ts";
 import { saveError } from "@/server/shared/analytics/save-error.ts";
 import { saveLater } from "@/server/shared/analytics/save-later.ts";
 import { markSaved, wasSaved } from "@/server/shared/analytics/saved-errors.ts";
+import { systemNow } from "@/shared/clock.ts";
 import {
   appErrorCaseOf,
   digestOf,
-} from "@/util/features/analytics/error-digest.ts";
-import { routePattern } from "@/util/features/analytics/route-pattern.ts";
+} from "@/shared/features/analytics/error-digest.ts";
+import { routePattern } from "@/shared/features/analytics/route-pattern.ts";
 import {
   browserName,
   deviceKind,
-} from "@/util/features/analytics/user-agent.ts";
-import { systemNow } from "@/util/shared/clock.ts";
+} from "@/shared/features/analytics/user-agent.ts";
 
 type RequestError = Parameters<Instrumentation.onRequestError>;
 

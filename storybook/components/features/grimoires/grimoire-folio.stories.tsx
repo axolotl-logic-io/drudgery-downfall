@@ -1,7 +1,7 @@
 import preview from "#.storybook/preview.tsx";
 import { PASSAGE_PINS, PASSAGES } from "#storybook/shared/grimoires.ts";
 import { THESIS_ID } from "#storybook/shared/passages.ts";
-import { GrimoireOverview } from "@/components/features/grimoires/grimoire-folio.tsx";
+import { GrimoireOverview } from "@/client/features/grimoires/grimoire-folio.tsx";
 
 const meta = preview.meta({
   component: GrimoireOverview,

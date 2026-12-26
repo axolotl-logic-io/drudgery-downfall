@@ -10,8 +10,6 @@ import {
   recordRefusedInput,
   requestedPlace,
 } from "@/actions/shared/requested-action.ts";
-import { ESSAY_WORD_GOAL_MAX } from "@/constants/features/essays/essays.ts";
-import { PASSAGE_WORD_MAX } from "@/constants/features/passages/passages.ts";
 import type { ActionName } from "@/domain/features/analytics/usage-event.ts";
 import {
   NAMED_PASSAGE_SETTINGS,
@@ -26,7 +24,9 @@ import {
   recordAction,
 } from "@/server/features/analytics/record-action.ts";
 import { savePassage } from "@/server/features/passages/passage-writes.ts";
-import { grimoirePath } from "@/util/features/grimoires/grimoire-path.ts";
+import { ESSAY_WORD_GOAL_MAX } from "@/shared/constants/essays.ts";
+import { PASSAGE_WORD_MAX } from "@/shared/constants/passages.ts";
+import { grimoirePath } from "@/shared/features/grimoires/grimoire-path.ts";
 
 const PASSAGE_FORM = NAMED_PASSAGE_SETTINGS.extend({
   grimoireId: GRIMOIRE_ID,

@@ -1,5 +1,5 @@
 import preview from "#.storybook/preview.tsx";
-import { OriginalText } from "@/components/features/passages/original-text.tsx";
+import { OriginalText } from "@/client/features/passages/original-text.tsx";
 
 const meta = preview.meta({
   component: OriginalText,

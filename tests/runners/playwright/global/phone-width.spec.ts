@@ -14,7 +14,7 @@ import { t } from "#tests/shared/site-text.ts";
 import { named } from "#tests/shared/stable/named.ts";
 import { addInvitee } from "#tests/shared/stored-members-test-kit.ts";
 import { testUser } from "#tests/shared/test-database/user-test-kit.ts";
-import { grimoirePath } from "@/util/features/grimoires/grimoire-path.ts";
+import { grimoirePath } from "@/shared/features/grimoires/grimoire-path.ts";
 import { PAGES, type PageRow } from "./every-page-test-kit.ts";
 import {
   LONGEST_NAMES,

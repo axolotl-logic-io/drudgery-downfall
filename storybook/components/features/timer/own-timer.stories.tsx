@@ -1,7 +1,7 @@
 import preview from "#.storybook/preview.tsx";
 import { stopClock, WORKING } from "#storybook/shared/timer.ts";
 import { withTimer } from "#storybook/shared/with-timer.tsx";
-import { OwnTimer } from "@/components/features/timer/own-timer.tsx";
+import { OwnTimer } from "@/client/features/timer/own-timer.tsx";
 
 const meta = preview.meta({
   component: OwnTimer,

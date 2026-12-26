@@ -1,5 +1,4 @@
 import { eq } from "drizzle-orm";
-import { EMPTY_TIMER } from "@/constants/features/timer/timer.ts";
 import {
   CURRENT_TIMER,
   type CurrentTimer,
@@ -11,7 +10,8 @@ import { keepOwnRead } from "@/server/shared/db/read-cache.ts";
 import { accountTimers } from "@/server/shared/db/tables/account-timers.ts";
 import { logFailure } from "@/server/shared/errors/error-log.ts";
 import { withAppErrors } from "@/server/shared/errors/to-app-error.ts";
-import { activeTimer } from "@/util/features/timer/sprints.ts";
+import { EMPTY_TIMER } from "@/shared/constants/timer.ts";
+import { activeTimer } from "@/shared/features/timer/sprints.ts";
 
 function timerOf(
   account: UserId,

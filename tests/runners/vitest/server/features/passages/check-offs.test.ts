@@ -21,7 +21,7 @@ import { readTasksNow } from "#tests/shared/test-database/page-reads-test-kit.ts
 import { writePassageContents } from "@/server/features/passages/task-writes.ts";
 import type { Transaction } from "@/server/shared/db/client.ts";
 import { tasks } from "@/server/shared/db/tables/passages.ts";
-import { localDate } from "@/util/shared/local-date.ts";
+import { localDate } from "@/shared/local-date.ts";
 
 describe("a check-off by one member", () => {
   test.for([

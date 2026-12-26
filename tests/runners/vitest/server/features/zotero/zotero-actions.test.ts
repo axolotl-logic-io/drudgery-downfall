@@ -22,12 +22,12 @@ import {
   disconnectZoteroAction,
   saveZoteroPassageSettingsAction,
 } from "@/actions/features/zotero/zotero-setup-actions.ts";
-import { PASSAGE_WORD_MAX } from "@/constants/features/passages/passages.ts";
-import { MOST_ZOTERO_OBJECTS } from "@/constants/features/zotero/zotero.ts";
 import { ZOTERO_REFERENCE_ID } from "@/domain/features/zotero/zotero.ts";
 import { readZoteroKey } from "@/server/features/zotero/zotero-sealed-keys.ts";
 import { getDb } from "@/server/shared/db/client.ts";
-import { grimoirePath } from "@/util/features/grimoires/grimoire-path.ts";
+import { PASSAGE_WORD_MAX } from "@/shared/constants/passages.ts";
+import { MOST_ZOTERO_OBJECTS } from "@/shared/constants/zotero.ts";
+import { grimoirePath } from "@/shared/features/grimoires/grimoire-path.ts";
 import { answerWithTooManyItems, TWO_BOOKS } from "./zotero-sync-test-kit.ts";
 
 async function signedInGrimoire(): Promise<ZoteroGrimoire> {

@@ -2,7 +2,7 @@ import { z } from "zod";
 import {
   type SYNC_PROBLEMS,
   UNAVAILABLE_REASONS,
-} from "@/constants/features/zotero/zotero.ts";
+} from "@/shared/constants/zotero.ts";
 
 const ZOTERO_REFERENCE_ID = z.guid().toLowerCase().brand<"ZoteroReferenceId">();
 type ZoteroReferenceId = z.infer<typeof ZOTERO_REFERENCE_ID>;

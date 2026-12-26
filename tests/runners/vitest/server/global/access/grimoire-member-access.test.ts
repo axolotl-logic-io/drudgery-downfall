@@ -26,7 +26,7 @@ import {
 } from "@/actions/features/tallies/tally-actions.ts";
 import type { TaskChange } from "@/domain/features/passages/task.ts";
 import { getGrimoire } from "@/server/features/grimoires/grimoire-reads.ts";
-import { localDate } from "@/util/shared/local-date.ts";
+import { localDate } from "@/shared/local-date.ts";
 import {
   type GrimoireRoles,
   grimoireWithEveryRole,

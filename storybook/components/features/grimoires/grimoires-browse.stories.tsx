@@ -3,7 +3,7 @@ import { ENTRIES } from "#storybook/shared/grimoire-entries.ts";
 import { FOLIOS, GRIMOIRE_PINS } from "#storybook/shared/grimoire-folios.ts";
 import type { PlayContext } from "#storybook/shared/play-open.ts";
 import { t } from "#tests/shared/site-text.ts";
-import { GrimoiresBrowse } from "@/components/features/grimoires/grimoires-browse.tsx";
+import { GrimoiresBrowse } from "@/client/features/grimoires/grimoires-browse.tsx";
 
 const meta = preview.meta({
   component: GrimoiresBrowse,

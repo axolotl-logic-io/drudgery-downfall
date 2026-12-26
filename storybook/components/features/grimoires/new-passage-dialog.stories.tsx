@@ -2,7 +2,7 @@ import { screen, within } from "storybook/test";
 import preview from "#.storybook/preview.tsx";
 import type { PlayContext } from "#storybook/shared/play-open.ts";
 import { t } from "#tests/shared/site-text.ts";
-import { NewPassageDialog } from "@/components/features/grimoires/new-passage-dialog.tsx";
+import { NewPassageDialog } from "@/client/features/grimoires/new-passage-dialog.tsx";
 import { GRIMOIRE_ID } from "@/domain/shared/ids.ts";
 
 const meta = preview.meta({

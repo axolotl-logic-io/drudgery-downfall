@@ -5,10 +5,10 @@ import { render } from "#tests/runners/vitest/browser/shared/render-with-text-te
 import { reduceMotion } from "#tests/runners/vitest/browser/shared/stable/browser.ts";
 import { t } from "#tests/shared/site-text.ts";
 import { named } from "#tests/shared/stable/named.ts";
-import { BackLink } from "@/components/base/back-link.tsx";
-import { Button } from "@/components/base/button.tsx";
-import { PanelRows } from "@/components/base/panel-section.tsx";
-import { Tab, TabList } from "@/components/base/tabs.tsx";
+import { BackLink } from "@/client/base/back-link.tsx";
+import { Button } from "@/client/base/button.tsx";
+import { PanelRows } from "@/client/base/panel-section.tsx";
+import { Tab, TabList } from "@/client/base/tabs.tsx";
 
 interface HoverSnapshot {
   readonly backgroundColor: string;

@@ -10,7 +10,7 @@ import { t } from "#tests/shared/site-text.ts";
 import {
   headerBreadcrumbs,
   publicBreadcrumbs,
-} from "@/components/features/site/header-breadcrumbs.ts";
+} from "@/client/features/site/header-breadcrumbs.ts";
 import type { Grimoire } from "@/domain/features/grimoires/grimoire.ts";
 import type { Passage } from "@/domain/features/passages/passage.ts";
 import type { GrimoireSection } from "@/server/features/grimoires/grimoire-page-reads.ts";

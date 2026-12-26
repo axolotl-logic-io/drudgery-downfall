@@ -24,11 +24,11 @@ import { removeEssayAction } from "@/actions/features/essays/essay-actions.ts";
 import { savePassageAction } from "@/actions/features/passages/passage-actions.ts";
 import { removeZoteroPassageAction } from "@/actions/features/zotero/zotero-actions.ts";
 import { saveZoteroPassageSettingsAction } from "@/actions/features/zotero/zotero-setup-actions.ts";
-import { PassageArrival } from "@/components/features/passages/passage-arrival.tsx";
-import { PassageSettings } from "@/components/features/passages/passage-settings.tsx";
-import { PASSAGE_WORD_MAX } from "@/constants/features/passages/passages.ts";
+import { PassageArrival } from "@/client/features/passages/passage-arrival.tsx";
+import { PassageSettings } from "@/client/features/passages/passage-settings.tsx";
 import type { MoveGrimoire } from "@/domain/features/passages/move-choices.ts";
-import { grimoirePath } from "@/util/features/grimoires/grimoire-path.ts";
+import { PASSAGE_WORD_MAX } from "@/shared/constants/passages.ts";
+import { grimoirePath } from "@/shared/features/grimoires/grimoire-path.ts";
 
 const GRIMOIRE_ID = sampleGrimoireId();
 const TASKS = samplePassage({

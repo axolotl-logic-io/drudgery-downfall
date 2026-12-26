@@ -1,5 +1,5 @@
 import preview from "#.storybook/preview.tsx";
-import { EssayPage } from "@/components/features/essays/essay-page.tsx";
+import { EssayPage } from "@/client/features/essays/essay-page.tsx";
 import { NODE_ID, type OutlineNode } from "@/domain/features/essays/outline.ts";
 import { PASSAGE_ID } from "@/domain/features/passages/passage.ts";
 import { GRIMOIRE_ID, USER_ID } from "@/domain/shared/ids.ts";

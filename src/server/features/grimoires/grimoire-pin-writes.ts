@@ -12,7 +12,7 @@ import type { Row } from "@/server/shared/db/read-rows.ts";
 import { grimoirePins } from "@/server/shared/db/tables/grimoire-pins.ts";
 import { grimoires } from "@/server/shared/db/tables/grimoires.ts";
 import { passages } from "@/server/shared/db/tables/passages.ts";
-import { withPinChange } from "@/util/features/passages/passage-pin-layout.ts";
+import { withPinChange } from "@/shared/features/passages/passage-pin-layout.ts";
 
 interface GrimoirePinPlacement {
   readonly grimoireId: GrimoireId;

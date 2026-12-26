@@ -1,6 +1,6 @@
 import preview from "#.storybook/preview.tsx";
 import { ADDRESS, DRAFT_VIEW } from "#storybook/shared/essays.ts";
-import { EssayTools } from "@/components/features/essays/essay-tools.tsx";
+import { EssayTools } from "@/client/features/essays/essay-tools.tsx";
 
 const WORD_GOAL = 1000;
 const GOAL_PARAGRAPHS = 10;

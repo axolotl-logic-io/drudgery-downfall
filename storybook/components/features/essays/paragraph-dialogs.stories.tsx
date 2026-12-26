@@ -1,6 +1,6 @@
 import { fn } from "storybook/test";
 import preview from "#.storybook/preview.tsx";
-import { ParagraphLeaveDialog } from "@/components/features/essays/paragraph-dialogs.tsx";
+import { ParagraphLeaveDialog } from "@/client/features/essays/paragraph-dialogs.tsx";
 
 const meta = preview.meta({
   component: ParagraphLeaveDialog,

@@ -14,7 +14,7 @@ import { named } from "#tests/shared/stable/named.ts";
 import { changeSnoozesAction } from "@/actions/features/inbox/snooze-actions.ts";
 import { changeTaskAction } from "@/actions/features/passages/task-actions.ts";
 import { markTaskPeriodAction } from "@/actions/features/streaks/streak-actions.ts";
-import { HomeInbox } from "@/components/features/inbox/home-inbox.tsx";
+import { HomeInbox } from "@/client/features/inbox/home-inbox.tsx";
 import { inboxTasks } from "@/rules/features/inbox/inbox.ts";
 
 const ADDRESS = { grimoireId: STREAK_GRIMOIRE.grimoire.id, number: 2 } as const;

@@ -1,5 +1,5 @@
 import preview from "#.storybook/preview.tsx";
-import { CheckableFields } from "@/components/features/zotero/checkable-fields.tsx";
+import { CheckableFields } from "@/client/features/zotero/checkable-fields.tsx";
 
 const meta = preview.meta({
   component: CheckableFields,

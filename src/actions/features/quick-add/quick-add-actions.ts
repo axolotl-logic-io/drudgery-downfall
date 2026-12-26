@@ -8,7 +8,6 @@ import {
   recordRefusedInput,
   requestedPlace,
 } from "@/actions/shared/requested-action.ts";
-import { TASK_LINE_MAX } from "@/constants/features/passages/passages.ts";
 import type { SavedPassageChange } from "@/domain/features/passages/task.ts";
 import {
   QUICK_ADD_REQUEST,
@@ -23,6 +22,7 @@ import {
 } from "@/server/features/analytics/record-action.ts";
 import { readActiveGrimoires } from "@/server/features/passages/passage-move-reads.ts";
 import { writePassageContents } from "@/server/features/passages/task-writes.ts";
+import { TASK_LINE_MAX } from "@/shared/constants/passages.ts";
 
 // This only reads, so it isn't one of the recorded actions.
 async function listQuickAddGrimoiresAction(): Promise<

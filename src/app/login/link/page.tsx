@@ -3,14 +3,11 @@ import Link from "next/link";
 import { connection } from "next/server";
 import { getTranslations } from "next-intl/server";
 import type { JSX } from "react";
-import { buttonAppearance } from "@/components/base/button-appearance.ts";
-import { Notice } from "@/components/base/form-message.tsx";
-import { ContinueForm } from "@/components/features/accounts/continue-form.tsx";
-import { SignInPanel } from "@/components/features/accounts/sign-in-panel.tsx";
-import { timeZoneChoices } from "@/components/features/accounts/time-zone.ts";
-import { SIGN_IN_LINK_MINUTES } from "@/constants/features/accounts/accounts.ts";
-import { INVITATION_LINK_LIFETIME_DAYS } from "@/constants/features/grimoires/grimoires.ts";
-import { GRIMOIRES_PATH } from "@/constants/shared/routes.ts";
+import { buttonAppearance } from "@/client/base/button-appearance.ts";
+import { Notice } from "@/client/base/form-message.tsx";
+import { ContinueForm } from "@/client/features/accounts/continue-form.tsx";
+import { SignInPanel } from "@/client/features/accounts/sign-in-panel.tsx";
+import { timeZoneChoices } from "@/client/features/accounts/time-zone.ts";
 import { currentUser } from "@/server/features/accounts/current-user.ts";
 import {
   localPath,
@@ -18,7 +15,10 @@ import {
 } from "@/server/features/accounts/local-path.ts";
 import { readSignInLink } from "@/server/features/accounts/sign-in-link-reads.ts";
 import { readInvitationLink } from "@/server/features/grimoires/membership-reads.ts";
-import { systemNow } from "@/util/shared/clock.ts";
+import { systemNow } from "@/shared/clock.ts";
+import { SIGN_IN_LINK_MINUTES } from "@/shared/constants/accounts.ts";
+import { INVITATION_LINK_LIFETIME_DAYS } from "@/shared/constants/grimoires.ts";
+import { GRIMOIRES_PATH } from "@/shared/constants/routes.ts";
 
 function singleToken(token: string | string[] | undefined): string {
   if (typeof token === "string") {

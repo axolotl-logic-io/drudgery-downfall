@@ -19,14 +19,11 @@ import {
   listQuickAddGrimoiresAction,
   saveQuickAddAction,
 } from "@/actions/features/quick-add/quick-add-actions.ts";
-import { QuickAdd } from "@/components/features/quick-add/quick-add.tsx";
-import type { Breadcrumb } from "@/components/features/site/breadcrumb.ts";
-import {
-  PageHeader,
-  SiteLinks,
-} from "@/components/features/site/page-header.tsx";
-import { SitePanel } from "@/components/features/site/site-panel.tsx";
-import { TrailBand } from "@/components/features/site/trail-band.tsx";
+import { QuickAdd } from "@/client/features/quick-add/quick-add.tsx";
+import type { Breadcrumb } from "@/client/features/site/breadcrumb.ts";
+import { PageHeader, SiteLinks } from "@/client/features/site/page-header.tsx";
+import { SitePanel } from "@/client/features/site/site-panel.tsx";
+import { TrailBand } from "@/client/features/site/trail-band.tsx";
 
 function signedInPanel(): JSX.Element {
   return (

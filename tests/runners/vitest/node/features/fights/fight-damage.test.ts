@@ -16,7 +16,7 @@ import {
   GNOME,
   sampleMonster,
 } from "#tests/shared/fight-view-test-kit.ts";
-import { fightView } from "@/components/features/fights/fight-view.ts";
+import { fightView } from "@/client/features/fights/fight-view.ts";
 import { HEALING, MAX_HEALTH } from "@/data/features/health/health.ts";
 
 const BANK = "Call the bank";

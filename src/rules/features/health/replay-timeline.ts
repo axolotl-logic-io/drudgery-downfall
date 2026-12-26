@@ -16,7 +16,7 @@ import {
 } from "@/rules/features/health/battle.ts";
 import { midnightDamage } from "@/rules/features/health/midnight-damage.ts";
 import { addPeriods, periodOf } from "@/rules/features/streaks/streaks.ts";
-import { localDate, startOfDate } from "@/util/shared/local-date.ts";
+import { localDate, startOfDate } from "@/shared/local-date.ts";
 
 const MIDNIGHT = 0;
 const ENDING = 1;

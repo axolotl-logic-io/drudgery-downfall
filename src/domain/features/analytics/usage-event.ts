@@ -1,17 +1,17 @@
 import { z } from "zod";
+import type { AppErrorCase } from "@/domain/shared/app-error.ts";
 import {
   ACTION_NAMES,
   ACTION_OUTCOMES,
   type ACTION_REASONS,
   type BROWSER_ACTION_NAMES,
-} from "@/constants/features/analytics/action-names.ts";
+} from "@/shared/constants/action-names.ts";
 import type {
   DEVICE_KINDS,
   SPEED_METRICS,
   TOTAL_KINDS,
   TOTAL_PERIODS,
-} from "@/constants/features/analytics/analytics.ts";
-import type { AppErrorCase } from "@/domain/shared/app-error.ts";
+} from "@/shared/constants/analytics.ts";
 
 const ACTION_NAME = z.enum(ACTION_NAMES);
 type ActionName = z.infer<typeof ACTION_NAME>;

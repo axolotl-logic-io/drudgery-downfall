@@ -2,11 +2,11 @@ import preview from "#.storybook/preview.tsx";
 import { TIME_ZONES } from "#storybook/shared/time-zones.ts";
 import { t } from "#tests/shared/site-text.ts";
 import { requestSignInLinkAction } from "@/actions/features/accounts/request-sign-in-link-action.ts";
-import { TextLink } from "@/components/base/typography.tsx";
-import { ContinueForm } from "@/components/features/accounts/continue-form.tsx";
-import { LinkRequestForm } from "@/components/features/accounts/link-request-form.tsx";
-import { SignInPanel } from "@/components/features/accounts/sign-in-panel.tsx";
-import { SIGN_IN_PATH } from "@/constants/shared/routes.ts";
+import { TextLink } from "@/client/base/typography.tsx";
+import { ContinueForm } from "@/client/features/accounts/continue-form.tsx";
+import { LinkRequestForm } from "@/client/features/accounts/link-request-form.tsx";
+import { SignInPanel } from "@/client/features/accounts/sign-in-panel.tsx";
+import { SIGN_IN_PATH } from "@/shared/constants/routes.ts";
 
 const meta = preview.meta({
   component: SignInPanel,

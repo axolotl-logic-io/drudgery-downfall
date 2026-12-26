@@ -5,8 +5,8 @@ import { render } from "#tests/runners/vitest/browser/shared/render-with-text-te
 import { t } from "#tests/shared/site-text.ts";
 import { named } from "#tests/shared/stable/named.ts";
 import HeaderError from "@/app/@header/error.tsx";
-import { PageError } from "@/components/features/site/page-error.tsx";
-import { AppError } from "@/util/shared/app-error.ts";
+import { PageError } from "@/client/features/site/page-error.tsx";
+import { AppError } from "@/shared/app-error.ts";
 
 test("a page whose query failed doesn't say that changes were lost", async () => {
   await render(

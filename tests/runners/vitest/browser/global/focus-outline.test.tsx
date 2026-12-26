@@ -3,12 +3,12 @@ import { describe, expect, test } from "vitest";
 import { userEvent } from "vitest/browser";
 import { render } from "#tests/runners/vitest/browser/shared/render-with-text-test-kit.tsx";
 import { requireTestCondition } from "#tests/shared/condition-test-kit.ts";
-import { AddBoxField } from "@/components/base/add-box.tsx";
-import { ChoiceField } from "@/components/base/choice-input.tsx";
-import { DialogChoice } from "@/components/base/dialog-steps.tsx";
-import { SearchField } from "@/components/base/search-field.tsx";
-import { Switch } from "@/components/base/switch.tsx";
-import { TaskCheck } from "@/components/base/task-check.tsx";
+import { AddBoxField } from "@/client/base/add-box.tsx";
+import { ChoiceField } from "@/client/base/choice-input.tsx";
+import { DialogChoice } from "@/client/base/dialog-steps.tsx";
+import { SearchField } from "@/client/base/search-field.tsx";
+import { Switch } from "@/client/base/switch.tsx";
+import { TaskCheck } from "@/client/base/task-check.tsx";
 
 const LABEL = "Water the seedlings";
 

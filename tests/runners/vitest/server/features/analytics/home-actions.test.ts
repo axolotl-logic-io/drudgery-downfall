@@ -26,7 +26,7 @@ import type {
   ActionName,
   ActionReason,
 } from "@/domain/features/analytics/usage-event.ts";
-import { localDate } from "@/util/shared/local-date.ts";
+import { localDate } from "@/shared/local-date.ts";
 
 interface Case {
   readonly does: string;

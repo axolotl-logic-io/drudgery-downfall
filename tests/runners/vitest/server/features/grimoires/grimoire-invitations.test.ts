@@ -18,10 +18,10 @@ import {
   testAddress,
   testUser,
 } from "#tests/shared/test-database/user-test-kit.ts";
-import { INVITATIONS_PER_HOUR } from "@/constants/features/grimoires/grimoires.ts";
 import { saveUserName } from "@/server/features/accounts/user-writes.ts";
 import { answerInvitation } from "@/server/features/grimoires/invitation-answer-writes.ts";
 import { readEmailOutboxDir } from "@/server/shared/env.ts";
+import { INVITATIONS_PER_HOUR } from "@/shared/constants/grimoires.ts";
 import { countedFor, setCountedFor } from "./invitation-limit-test-kit.ts";
 
 describe("inviting someone to a grimoire", () => {

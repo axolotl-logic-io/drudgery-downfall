@@ -2,8 +2,8 @@ import type { ComponentType, JSX } from "react";
 import { fn } from "storybook/test";
 import preview from "#.storybook/preview.tsx";
 import { t } from "#tests/shared/site-text.ts";
-import { SplitPart } from "@/components/features/passages/split-part.tsx";
-import { TASK_LINE_MAX } from "@/constants/features/passages/passages.ts";
+import { SplitPart } from "@/client/features/passages/split-part.tsx";
+import { TASK_LINE_MAX } from "@/shared/constants/passages.ts";
 
 const PART_KEY = 0;
 

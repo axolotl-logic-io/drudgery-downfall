@@ -1,7 +1,7 @@
 import { Dialog } from "@base-ui/react/dialog";
 import type { ComponentType, JSX } from "react";
 import preview from "#.storybook/preview.tsx";
-import { DialogSurface } from "@/components/base/dialog-surface.tsx";
+import { DialogSurface } from "@/client/base/dialog-surface.tsx";
 
 const meta = preview.meta({
   component: DialogSurface,

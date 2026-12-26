@@ -1,6 +1,6 @@
 import type { JSX } from "react";
 import preview from "#.storybook/preview.tsx";
-import { ChoiceField } from "@/components/base/choice-input.tsx";
+import { ChoiceField } from "@/client/base/choice-input.tsx";
 
 const COLORS = ["Red", "Green", "Gold"];
 

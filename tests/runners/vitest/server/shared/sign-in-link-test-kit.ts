@@ -4,8 +4,8 @@ import {
 } from "#tests/shared/outbox-files-test-kit.ts";
 import { endRateLimitWindowsFor } from "#tests/shared/test-database/rate-limit-test-kit.ts";
 import { continueSignInAction } from "@/actions/features/accounts/continue-sign-in-action.ts";
-import { HOME_PATH } from "@/constants/shared/routes.ts";
 import { requestSignInLink } from "@/server/features/accounts/sign-in-links.ts";
+import { HOME_PATH } from "@/shared/constants/routes.ts";
 import { afterTasksDone } from "./after-test-kit.ts";
 import { testClientAddress } from "./client-address-test-kit.ts";
 import { formOf } from "./form-test-kit.ts";

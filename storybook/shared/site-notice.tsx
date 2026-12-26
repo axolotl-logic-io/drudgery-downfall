@@ -1,6 +1,6 @@
 import type { JSX } from "react";
-import { Button } from "@/components/base/button.tsx";
-import { useNotification } from "@/hooks/shared/use-notification.ts";
+import { Button } from "@/client/base/button.tsx";
+import { useNotification } from "@/client/shared/use-notification.ts";
 
 function NoticeButton({
   label,

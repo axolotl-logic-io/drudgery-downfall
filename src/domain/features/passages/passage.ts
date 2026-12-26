@@ -1,14 +1,14 @@
 import { z } from "zod";
+import { ESSAY_WORD_GOAL } from "@/domain/features/essays/essay-goal.ts";
+import { isWithinLength, LINE_BREAK } from "@/domain/shared/one-line-text.ts";
+import type { PASSAGE_FIELDS } from "@/server/features/passages/passage-reads.ts";
+import type { Row } from "@/server/shared/db/read-rows.ts";
 import {
   LIST_PASSAGE_KINDS,
   type PASSAGE_KINDS,
   PASSAGE_WORD_MAX,
   TASK_LINE_MAX,
-} from "@/constants/features/passages/passages.ts";
-import { ESSAY_WORD_GOAL } from "@/domain/features/essays/essay-goal.ts";
-import { isWithinLength, LINE_BREAK } from "@/domain/shared/one-line-text.ts";
-import type { PASSAGE_FIELDS } from "@/server/features/passages/passage-reads.ts";
-import type { Row } from "@/server/shared/db/read-rows.ts";
+} from "@/shared/constants/passages.ts";
 
 function oneLine(max: number): z.ZodString {
   return z

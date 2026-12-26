@@ -5,7 +5,7 @@ import { sampleNodeId } from "#tests/runners/vitest/shared/id-test-kit.ts";
 import { requireTestCondition } from "#tests/shared/condition-test-kit.ts";
 import { t } from "#tests/shared/site-text.ts";
 import { named } from "#tests/shared/stable/named.ts";
-import { ExportPage } from "@/components/features/essays/export-page.tsx";
+import { ExportPage } from "@/client/features/essays/export-page.tsx";
 import type { EssayExport } from "@/domain/features/essays/essay-export.ts";
 
 describe("an essay's rich text copy", () => {

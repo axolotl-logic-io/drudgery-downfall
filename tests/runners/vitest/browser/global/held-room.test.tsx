@@ -6,8 +6,8 @@ import {
   boxOf,
   boxOfNow,
 } from "#tests/runners/vitest/browser/shared/stable/browser.ts";
-import { FormStatus } from "@/components/base/form-message.tsx";
-import { HeldRoom } from "@/components/base/held-room.tsx";
+import { FormStatus } from "@/client/base/form-message.tsx";
+import { HeldRoom } from "@/client/base/held-room.tsx";
 
 const SAVED = "Saved.";
 const AFTER_ROOM = "After the held room";

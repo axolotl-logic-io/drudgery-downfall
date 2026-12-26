@@ -1,5 +1,5 @@
 import preview from "#.storybook/preview.tsx";
-import { WorksCitedText } from "@/components/features/zotero/works-cited-text.tsx";
+import { WorksCitedText } from "@/client/features/zotero/works-cited-text.tsx";
 
 const meta = preview.meta({
   component: WorksCitedText,

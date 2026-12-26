@@ -1,7 +1,7 @@
-import type { CADENCES } from "@/constants/features/streaks/streaks.ts";
 import type { LocalDate } from "@/domain/shared/local-date.ts";
 import type { TRACKED_TASK_FIELDS } from "@/server/features/streaks/streak-reads.ts";
 import type { Row } from "@/server/shared/db/read-rows.ts";
+import type { CADENCES } from "@/shared/constants/streaks.ts";
 
 type Cadence = (typeof CADENCES)[number];
 

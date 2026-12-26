@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import { NotificationProvider } from "@/components/features/site/notification.tsx";
+import { NotificationProvider } from "@/client/features/site/notification.tsx";
 import { SiteTextProvider } from "@/i18n/site-text-provider.tsx";
 
 function SiteWrapper({

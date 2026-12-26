@@ -1,6 +1,6 @@
 import { describe, expect, test } from "vitest";
-import { ERROR_MESSAGE_MAX } from "@/constants/features/analytics/analytics.ts";
-import { cleanText } from "@/util/features/analytics/clean-text.ts";
+import { ERROR_MESSAGE_MAX } from "@/shared/constants/analytics.ts";
+import { cleanText } from "@/shared/features/analytics/clean-text.ts";
 
 describe(cleanText, () => {
   test.each([

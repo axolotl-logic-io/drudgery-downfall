@@ -1,7 +1,7 @@
 import type { ZodError } from "zod";
-import { GRIMOIRE_NAME_MAX } from "@/constants/features/grimoires/grimoires.ts";
 import type { ActionReason } from "@/domain/features/analytics/usage-event.ts";
 import type { Translate } from "@/i18n/translate.ts";
+import { GRIMOIRE_NAME_MAX } from "@/shared/constants/grimoires.ts";
 
 interface GrimoireNameProblem {
   readonly text: string;

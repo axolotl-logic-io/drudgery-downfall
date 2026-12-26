@@ -1,8 +1,8 @@
 import { fn } from "storybook/test";
 import preview from "#.storybook/preview.tsx";
 import { playOpen } from "#storybook/shared/play-open.ts";
-import { Button } from "@/components/base/button.tsx";
-import { ConfirmDialog } from "@/components/base/confirm-dialog.tsx";
+import { Button } from "@/client/base/button.tsx";
+import { ConfirmDialog } from "@/client/base/confirm-dialog.tsx";
 
 const meta = preview.meta({
   component: ConfirmDialog,

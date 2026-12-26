@@ -35,27 +35,33 @@ To list the databases of worktrees that no longer exist, run `mise run db:cleanu
 
 ## Where code goes
 
-A `features/` folder holds one folder per feature.
+A `features/` folder holds one folder per feature. A `shared/` folder holds code that no feature owns.
 
 ```text
 src/
   app/              Next.js routes only
-  components/
+  actions/          Server Actions
+  domain/           types and schemas
+  rules/            the game's logic, as plain functions
+  data/             the game's data
+  i18n/             next-intl setup
+
+  client/           components and hooks, for the browser
     base/           components that know nothing about the app
-    features/
-  {folder}/         each folder below can have these:
+    features/       each feature's components and hooks
+    shared/         hooks that no feature owns
+      constants/
+      features/     small plain functions for one feature
+      utils/
+
+  server/           database, email, and Zotero
+    constants/
     features/
     shared/         code that no feature owns
 
-  actions/          Server Actions
-  hooks/            React hooks
-  server/           database, email, and Zotero
-  rules/            the game's logic, as plain functions
-  data/             the game's data
-  domain/           types and schemas
-  i18n/             next-intl setup
-  constants/        limits and other fixed values
-  util/             small plain functions
+  shared/           small plain functions that client and server both use
+    constants/      limits and other fixed values
+    features/
 
 messages/           the words people read
 scripts/            commands behind the mise tasks

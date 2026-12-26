@@ -13,9 +13,9 @@ import {
 import { t } from "#tests/shared/site-text.ts";
 import { named } from "#tests/shared/stable/named.ts";
 import { changeOutlineAction } from "@/actions/features/essays/essay-actions.ts";
-import { EssayPage } from "@/components/features/essays/essay-page.tsx";
-import { PASSAGE_WORD_MAX } from "@/constants/features/passages/passages.ts";
+import { EssayPage } from "@/client/features/essays/essay-page.tsx";
 import type { OutlineNode } from "@/domain/features/essays/outline.ts";
+import { PASSAGE_WORD_MAX } from "@/shared/constants/passages.ts";
 
 const GRIMOIRE = sampleGrimoireId();
 const VIEWER = sampleUserId();

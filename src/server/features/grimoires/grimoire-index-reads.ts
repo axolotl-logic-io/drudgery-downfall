@@ -1,6 +1,5 @@
 import { and, desc, eq, isNotNull, not, type SQL, sql } from "drizzle-orm";
 import { alias, QueryBuilder } from "drizzle-orm/pg-core";
-import { DEFAULT_TIME_ZONE } from "@/constants/features/accounts/accounts.ts";
 import type { GrimoireEntry } from "@/domain/features/grimoires/grimoire-entry.ts";
 import type { GrimoirePin } from "@/domain/features/grimoires/grimoire-pin.ts";
 import type { PendingGrimoire } from "@/domain/features/grimoires/membership.ts";
@@ -46,6 +45,7 @@ import { grimoires } from "@/server/shared/db/tables/grimoires.ts";
 import { passages, tasks } from "@/server/shared/db/tables/passages.ts";
 import { users } from "@/server/shared/db/tables/users.ts";
 import { withAppErrors } from "@/server/shared/errors/to-app-error.ts";
+import { DEFAULT_TIME_ZONE } from "@/shared/constants/accounts.ts";
 
 interface IndexRow {
   readonly grimoire:

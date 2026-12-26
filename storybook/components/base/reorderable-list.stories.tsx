@@ -3,10 +3,10 @@ import preview from "#.storybook/preview.tsx";
 import { reorderBy } from "#storybook/shared/reorder.ts";
 import { StoryState } from "#storybook/shared/story-state.tsx";
 import { TASK_NAMES } from "#storybook/shared/tasks.ts";
-import { ReorderHandle } from "@/components/base/reorder-handle.tsx";
-import { ReorderableItem } from "@/components/base/reorderable-item.tsx";
-import { ReorderableList } from "@/components/base/reorderable-list.tsx";
-import { TilePlacement } from "@/components/base/tile-placement.tsx";
+import { ReorderHandle } from "@/client/base/reorder-handle.tsx";
+import { ReorderableItem } from "@/client/base/reorderable-item.tsx";
+import { ReorderableList } from "@/client/base/reorderable-list.tsx";
+import { TilePlacement } from "@/client/base/tile-placement.tsx";
 
 function rows(
   order: readonly string[],

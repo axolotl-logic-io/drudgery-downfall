@@ -13,7 +13,7 @@ import { getDb } from "@/server/shared/db/client.ts";
 import { actionEvents } from "@/server/shared/db/tables/usage-events.ts";
 import { usageTotals } from "@/server/shared/db/tables/usage-totals.ts";
 import { users } from "@/server/shared/db/tables/users.ts";
-import { AppError } from "@/util/shared/app-error.ts";
+import { AppError } from "@/shared/app-error.ts";
 
 const SAVED = { kind: "saved" } as const;
 const PROBLEM = { kind: "problem" } as const;

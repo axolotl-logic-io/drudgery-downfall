@@ -15,9 +15,9 @@ import { GLUTTON } from "#tests/shared/fight-view-test-kit.ts";
 import { NARROWEST_VIEWPORT } from "#tests/shared/sideways-scroll-test-kit.ts";
 import { t } from "#tests/shared/site-text.ts";
 import { named } from "#tests/shared/stable/named.ts";
-import { ExperienceFeedback } from "@/components/features/experience/experience-feedback.tsx";
-import { SiteHeader } from "@/components/features/site/site-header.tsx";
-import { TrailBand } from "@/components/features/site/trail-band.tsx";
+import { ExperienceFeedback } from "@/client/features/experience/experience-feedback.tsx";
+import { SiteHeader } from "@/client/features/site/site-header.tsx";
+import { TrailBand } from "@/client/features/site/trail-band.tsx";
 import type { Experience } from "@/domain/features/experience/experience.ts";
 import type {
   MonsterDamage,

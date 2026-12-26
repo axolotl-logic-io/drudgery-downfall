@@ -1,7 +1,7 @@
-import { SIGN_IN_LINK_MINUTES } from "@/constants/features/accounts/accounts.ts";
 import type { Translate } from "@/i18n/translate.ts";
 import type { EmailMessage } from "@/server/shared/email/email-message.ts";
 import { linkEmail } from "@/server/shared/email/link-email.ts";
+import { SIGN_IN_LINK_MINUTES } from "@/shared/constants/accounts.ts";
 
 function signInLinkEmail(
   t: Translate,

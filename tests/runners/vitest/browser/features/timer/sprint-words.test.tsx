@@ -5,13 +5,13 @@ import { render } from "#tests/runners/vitest/browser/shared/render-with-text-te
 import { t } from "#tests/shared/site-text.ts";
 import { named } from "#tests/shared/stable/named.ts";
 import { readSprintWordsAction } from "@/actions/features/timer/sprint-action.ts";
-import { CurrentTimerProvider } from "@/components/features/timer/current-timer-provider.tsx";
-import { TimerDisplay } from "@/components/features/timer/timer-display.tsx";
-import { MS_PER_MINUTE, MS_PER_SECOND } from "@/constants/shared/time.ts";
+import { CurrentTimerProvider } from "@/client/features/timer/current-timer-provider.tsx";
+import { TimerDisplay } from "@/client/features/timer/timer-display.tsx";
+import { TimerContext } from "@/client/features/timer/use-account-timer.ts";
 import type { CurrentTimer } from "@/domain/features/timer/current-timer.ts";
 import type { TimerSchedule } from "@/domain/features/timer/schedule.ts";
 import type { SprintWords } from "@/domain/features/timer/sprints.ts";
-import { TimerContext } from "@/hooks/features/timer/use-account-timer.ts";
+import { MS_PER_MINUTE, MS_PER_SECOND } from "@/shared/constants/time.ts";
 import { PANEL_ACCOUNT, T } from "./timer-test-kit.tsx";
 
 const WORDS = 120;

@@ -1,6 +1,6 @@
 import { type JSX, type SyntheticEvent, useState } from "react";
 import { FORM_LABELS } from "#tests/runners/vitest/browser/features/analytics/usage-test-kit.ts";
-import { UsageTracking } from "@/components/features/analytics/usage-tracking.tsx";
+import { UsageTracking } from "@/client/features/analytics/usage-tracking.tsx";
 
 function keepPage(event: SyntheticEvent): void {
   event.preventDefault();

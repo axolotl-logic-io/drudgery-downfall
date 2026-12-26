@@ -2,10 +2,10 @@ import { fn } from "storybook/test";
 import preview from "#.storybook/preview.tsx";
 import type { PlayContext } from "#storybook/shared/play-open.ts";
 import { t } from "#tests/shared/site-text.ts";
-import { LinkRequestForm } from "@/components/features/accounts/link-request-form.tsx";
-import { SIGN_IN_LINK_MINUTES } from "@/constants/features/accounts/accounts.ts";
+import { LinkRequestForm } from "@/client/features/accounts/link-request-form.tsx";
 import { EMAIL_FIELD } from "@/domain/features/accounts/email.ts";
 import type { LinkRequestState } from "@/domain/features/accounts/link-request-state.ts";
+import { SIGN_IN_LINK_MINUTES } from "@/shared/constants/accounts.ts";
 
 function sendLink(
   _previous: LinkRequestState,

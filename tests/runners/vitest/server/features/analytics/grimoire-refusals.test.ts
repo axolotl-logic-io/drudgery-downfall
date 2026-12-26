@@ -19,12 +19,12 @@ import {
   inviteToGrimoireAction,
   removeFromGrimoireAction,
 } from "@/actions/features/grimoires/membership-actions.ts";
+import type { ActionReason } from "@/domain/features/analytics/usage-event.ts";
 import {
   GRIMOIRE_NAME_MAX,
   INVITATIONS_PER_HOUR,
   MOTIVATION_MAX,
-} from "@/constants/features/grimoires/grimoires.ts";
-import type { ActionReason } from "@/domain/features/analytics/usage-event.ts";
+} from "@/shared/constants/grimoires.ts";
 import {
   type Case,
   place,

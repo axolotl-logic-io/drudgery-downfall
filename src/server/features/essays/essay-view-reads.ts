@@ -1,4 +1,3 @@
-import { TALLY_DAYS } from "@/constants/features/tallies/tallies.ts";
 import type { EssayExport } from "@/domain/features/essays/essay-export.ts";
 import type { EssayOutline } from "@/domain/features/essays/essay-outline.ts";
 import type { EssayToolsView } from "@/domain/features/essays/essay-words.ts";
@@ -17,17 +16,18 @@ import {
   type ShownNode,
   sectionName,
 } from "@/server/features/essays/essay-nodes.ts";
+import { TALLY_DAYS } from "@/shared/constants/tallies.ts";
 import {
   outlineBranch,
   outlineChildren,
   outlineSummary,
-} from "@/util/features/essays/outline.ts";
+} from "@/shared/features/essays/outline.ts";
 import {
   citationText,
   paragraphText,
-} from "@/util/features/essays/paragraph.ts";
-import { prosePreview } from "@/util/features/essays/prose.ts";
-import { datesUpTo } from "@/util/shared/local-date.ts";
+} from "@/shared/features/essays/paragraph.ts";
+import { prosePreview } from "@/shared/features/essays/prose.ts";
+import { datesUpTo } from "@/shared/local-date.ts";
 
 function visibleNodes({ nodes }: EssayContent): ShownNode[] {
   return outlineBranch(outlineChildren(nodes), null);

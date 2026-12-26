@@ -1,7 +1,7 @@
 import { fn } from "storybook/test";
 import preview from "#.storybook/preview.tsx";
 import { TASK_PASSAGE_TASKS, TASKS } from "#storybook/shared/passages.ts";
-import { TaskDialog } from "@/components/features/passages/task-dialog.tsx";
+import { TaskDialog } from "@/client/features/passages/task-dialog.tsx";
 
 const meta = preview.meta({
   component: TaskDialog,

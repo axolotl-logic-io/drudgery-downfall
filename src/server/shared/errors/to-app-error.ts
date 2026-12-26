@@ -3,7 +3,7 @@ import type { AppErrorCase } from "@/domain/shared/app-error.ts";
 import type { UserId } from "@/domain/shared/ids.ts";
 import { databaseErrorCase } from "@/server/shared/errors/database-errors.ts";
 import { logFailure } from "@/server/shared/errors/error-log.ts";
-import { AppError } from "@/util/shared/app-error.ts";
+import { AppError } from "@/shared/app-error.ts";
 
 const loggedErrors = new WeakSet<object>();
 

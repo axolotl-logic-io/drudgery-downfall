@@ -1,5 +1,5 @@
 import preview from "#.storybook/preview.tsx";
-import { TimerHourglass } from "@/components/features/timer/timer-hourglass.tsx";
+import { TimerHourglass } from "@/client/features/timer/timer-hourglass.tsx";
 
 const meta = preview.meta({
   component: TimerHourglass,

@@ -1,5 +1,5 @@
 import preview from "#.storybook/preview.tsx";
-import { Seal } from "@/components/features/grimoires/seal.tsx";
+import { Seal } from "@/client/features/grimoires/seal.tsx";
 
 const meta = preview.meta({
   component: Seal,

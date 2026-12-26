@@ -1,5 +1,5 @@
 import preview from "#.storybook/preview.tsx";
-import { TextField } from "@/components/base/field.tsx";
+import { TextField } from "@/client/base/field.tsx";
 
 const meta = preview.meta({
   component: TextField,

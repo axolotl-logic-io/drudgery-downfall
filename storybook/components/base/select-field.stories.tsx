@@ -4,7 +4,7 @@ import {
   CADENCE_OPTIONS,
   openCadenceList,
 } from "#storybook/shared/cadence-select.ts";
-import { SelectField } from "@/components/base/field.tsx";
+import { SelectField } from "@/client/base/field.tsx";
 
 const meta = preview.meta({
   component: SelectField,

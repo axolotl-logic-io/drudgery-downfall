@@ -1,8 +1,12 @@
 const LAYERS =
-  "^src/(actions|app|components|constants|data|domain|hooks|i18n|rules|server|util)/";
-const SPLIT = "actions|constants|data|domain|hooks|rules|server|util";
+  "^src/(actions|app|client|data|domain|i18n|rules|server|shared)/";
+const SPLIT = "actions|client|data|domain|rules|server";
 const SPLIT_CATEGORY = `^src/(${SPLIT})/`;
-const SPLIT_FOLDER = `^src/(${SPLIT})/(features/[^/]+|shared)/`;
+const SPLIT_FOLDER = [
+  `^src/(${SPLIT})/(features/[^/]+|shared)/`,
+  "^src/client/base/",
+  "^src/server/constants/",
+];
 const ROOT_ENTRY =
   "^src/(proxy|middleware|instrumentation|instrumentation-client)[.]ts$";
 const APP_ENTRY =
@@ -10,9 +14,18 @@ const APP_ENTRY =
 const APP_CODE = "^src/app/.*[.][cm]?[jt]sx?$";
 const ERROR_ENTRY = "/(global-)?error[.]tsx$";
 
-const PATH_MODULE = "^src/util/features/.*-path[.]ts$";
-const BROWSER_CODE =
-  "^src/(hooks/|components/base/async-event[.]|components/features/(essays/paragraph-dom|sounds/sound-effects)[.])";
+const PATH_MODULE = "^src/(client/)?shared/features/.*-path[.]ts$";
+// Code that needs a browser: hooks, the files directly in client/shared/, and
+// the helpers named here.
+const BROWSER_CODE = [
+  "^src/client/shared/[^/]+$",
+  "^src/client/.*/use-[^/]+$",
+  "^src/client/base/async-event[.]",
+  "^src/client/features/(essays/paragraph-dom|sounds/sound-effects|timer/duration-name)[.]",
+];
+const PLAIN_CLIENT = "client/shared/(constants|features|utils)";
+const PLAIN_CODE = `^src/(data|domain|i18n|rules|shared|server/constants|${PLAIN_CLIENT})/`;
+const SERVER_CODE = "^src/(server/|proxy[.]|middleware[.]|instrumentation[.])";
 const FEATURE_READS = "^src/server/features/.*-reads[.]ts$";
 const STORAGE = "(^|node_modules/)(@types/)?(pg|drizzle-orm)(/|$)";
 const UI_FRAMEWORK = "(^|node_modules/)(@types/)?(react|react-dom|next)(/|$)";
@@ -24,14 +37,13 @@ function onlyFrom(folder, sources) {
   return {
     name: `${folder.replaceAll("/", "-")}-sources`,
     comment: `Modules in ${folder}/ can import only from ${sourceFolders}.`,
-    severity: "error",
     from: { path: `^src/${folder}/` },
     to: { path: "^src/", pathNot: `^src/(${sources.join("|")})/` },
   };
 }
 
 function misplaced(name, comment, paths) {
-  const rule = { comment, severity: "error" };
+  const rule = { comment };
   return [
     { ...rule, name, from: paths, to: {} },
     { ...rule, name: `${name}-imported`, from: {}, to: paths },
@@ -45,11 +57,13 @@ function misplaced(name, comment, paths) {
 }
 
 const LAYER_COMMENT =
-  "Move this module into app/, actions/, components/, constants/, data/, domain/, hooks/, i18n/, rules/, server/, or util/.";
+  "Move this module into app/, actions/, client/, data/, domain/, i18n/, rules/, server/, or shared/.";
 const SPLIT_COMMENT =
   "Move this module into its category's features/<feature>/ folder, or into shared/ when no feature owns it.";
-const COMPONENT_COMMENT =
-  "Move this module into components/features/<feature>/, or into components/base/ when it knows nothing about the app.";
+const SHARED_COMMENT =
+  "Move this module into shared/features/<feature>/ or shared/constants/, or put it directly in shared/.";
+const PORTABLE_COMMENT =
+  "This module must be safe in the browser and on the server.";
 const APP_COMMENT =
   "Move this implementation out of app/. Keep Next.js entry points and route assets here.";
 
@@ -63,9 +77,9 @@ export default {
       path: SPLIT_CATEGORY,
       pathNot: SPLIT_FOLDER,
     }),
-    ...misplaced("base-or-features", COMPONENT_COMMENT, {
-      path: "^src/components/",
-      pathNot: "^src/components/(base|features/[^/]+)/",
+    ...misplaced("shared-folders", SHARED_COMMENT, {
+      path: "^src/shared/.+/",
+      pathNot: "^src/shared/(constants|features/[^/]+)/",
     }),
     ...misplaced("app-entries-only", APP_COMMENT, {
       path: APP_CODE,
@@ -75,40 +89,51 @@ export default {
       name: "shared-below-features",
       comment:
         "A category's shared/ folder cannot import from its features/ folder.",
-      severity: "error",
       from: { path: `^src/(${SPLIT})/shared/` },
       to: { path: "^src/$1/features/" },
+    },
+    {
+      name: "root-shared-below-features",
+      comment:
+        "Only shared/features/ can import from shared/features/ within shared/.",
+      from: { path: "^src/shared/", pathNot: "^src/shared/features/" },
+      to: { path: "^src/shared/features/" },
     },
     {
       name: "app-is-the-top",
       comment:
         "Application modules cannot import from app/. Move the shared code to its owning layer.",
-      severity: "error",
       from: { path: "^src/", pathNot: "^src/app/" },
       to: { path: "^src/app/" },
     },
 
     onlyFrom("i18n", ["i18n"]),
-    onlyFrom("data", ["constants", "data", "domain"]),
-    onlyFrom("domain", ["constants", "domain", "server"]),
+    onlyFrom("data", ["data", "domain", "shared/constants"]),
+    onlyFrom("domain", ["domain", "server", "shared/constants"]),
     {
       name: "domain-uses-server-types-only",
       comment:
         "A domain type can come from the fields a read selects. Import the type, never server code.",
-      severity: "error",
       from: { path: "^src/domain/" },
       to: { path: "^src/server/", dependencyTypesNot: ["type-only"] },
     },
-    onlyFrom("rules", ["constants", "data", "domain", "rules", "util"]),
-    onlyFrom("util", ["constants", "domain", "util"]),
-    onlyFrom("constants", ["constants", "domain"]),
+    onlyFrom("rules", ["data", "domain", "rules", "shared"]),
+    onlyFrom("shared", ["domain", "shared"]),
+    onlyFrom("shared/constants", ["domain", "shared/constants"]),
+    onlyFrom("server/constants", ["server/constants"]),
+    {
+      name: "plain-client-code-sources",
+      comment:
+        "Modules in client/shared/constants/, features/, and utils/ can import only from each other, domain/, and shared/.",
+      from: { path: `^src/${PLAIN_CLIENT}/` },
+      to: { path: "^src/", pathNot: `^src/(domain|shared|${PLAIN_CLIENT})/` },
+    },
     {
       name: "lower-layers-without-frameworks",
       comment: "Keep React and Next.js out of this module.",
-      severity: "error",
       from: {
-        path: "^src/(constants|data|domain|rules|util)/",
-        pathNot: PATH_MODULE,
+        path: PLAIN_CODE,
+        pathNot: [PATH_MODULE, "^src/i18n/"],
       },
       to: { path: UI_FRAMEWORK },
     },
@@ -116,29 +141,25 @@ export default {
       name: "path-modules-use-types-only",
       comment:
         "A *-path.ts module can import the Route type, not Next.js code.",
-      severity: "error",
       from: { path: PATH_MODULE },
       to: { path: UI_FRAMEWORK, dependencyTypesNot: ["type-only"] },
     },
     {
       name: "lower-layers-without-server-packages",
-      comment: "This module must be safe in the browser and on the server.",
-      severity: "error",
-      from: { path: "^src/(constants|data|domain|i18n|rules|util)/" },
+      comment: PORTABLE_COMMENT,
+      from: { path: PLAIN_CODE },
       to: { path: [STORAGE, SERVER_PACKAGE] },
     },
     {
       name: "lower-layers-without-node",
-      comment: "This module must be safe in the browser and on the server.",
-      severity: "error",
-      from: { path: "^src/(constants|data|domain|i18n|rules|util)/" },
+      comment: PORTABLE_COMMENT,
+      from: { path: PLAIN_CODE },
       to: { dependencyTypes: ["core"] },
     },
 
     {
       name: "actions-shared-is-private",
       comment: "actions/shared/ is private to its layer.",
-      severity: "error",
       from: { pathNot: "^src/actions/" },
       to: { path: "^src/actions/shared/" },
     },
@@ -146,7 +167,6 @@ export default {
       name: "actions-define-their-functions",
       comment:
         "Define the Server Action here. Keep helpers private to the action.",
-      severity: "error",
       from: { path: "^src/actions/", pathNot: "^src/actions/shared/" },
       to: { dependencyTypes: ["export"] },
     },
@@ -154,27 +174,24 @@ export default {
     {
       name: "base-without-features",
       comment:
-        "Reusable components cannot import from components/features/, directly or through a hook.",
-      severity: "error",
-      from: { path: "^src/components/base/" },
-      to: { path: "^src/components/features/", reachable: true },
+        "Reusable components cannot import from client/features/, directly or through a hook.",
+      from: { path: "^src/client/base/" },
+      to: { path: "^src/client/features/", reachable: true },
     },
     {
       name: "base-without-app-rules",
       comment:
-        "Reusable components know nothing about the app's data. Move this component into components/features/.",
-      severity: "error",
-      from: { path: "^src/components/base/" },
-      to: { path: "^src/(constants|domain|rules|util)/" },
+        "Reusable components know nothing about the app's data. Move this component into client/features/.",
+      from: { path: "^src/client/base/" },
+      to: { path: `^src/(domain|rules|shared|${PLAIN_CLIENT})/` },
     },
     {
       name: "hooks-without-components",
       comment:
-        "Hooks can import types and plain helpers from components/, not components.",
-      severity: "error",
-      from: { path: "^src/hooks/" },
+        "Hooks and browser helpers can import types and plain helpers, not components.",
+      from: { path: BROWSER_CODE },
       to: {
-        path: "^src/components/.*[.][jt]sx$",
+        path: "^src/client/.*[.][jt]sx$",
         dependencyTypesNot: ["type-only"],
       },
     },
@@ -182,21 +199,15 @@ export default {
       name: "browser-code-without-server",
       comment:
         "Client code must reach server-only operations through a Server Action.",
-      severity: "error",
       from: { path: BROWSER_CODE },
       to: {
-        path: [
-          "^src/(server/|proxy[.]|middleware[.]|instrumentation[.])",
-          STORAGE,
-          SERVER_PACKAGE,
-        ],
+        path: [SERVER_CODE, STORAGE, SERVER_PACKAGE],
       },
     },
     {
       name: "browser-code-calls-actions",
       comment:
         "Client code can import callable Server Actions only. Put shared types in domain/.",
-      severity: "error",
       from: { path: BROWSER_CODE },
       to: { path: "^src/actions/", dependencyTypes: ["type-only"] },
     },
@@ -205,7 +216,6 @@ export default {
       name: "server-without-actions",
       comment:
         "Server operations cannot import Server Actions. Call the feature operation directly.",
-      severity: "error",
       from: { path: "^src/server/" },
       to: { path: "^src/actions/" },
     },
@@ -213,34 +223,29 @@ export default {
       name: "server-without-browser-code",
       comment:
         "Actions and server operations cannot depend on hooks or browser helpers.",
-      severity: "error",
       from: { path: "^src/(actions|server)/" },
       to: { path: BROWSER_CODE },
     },
     {
-      name: "server-without-components",
+      name: "server-without-client",
       comment:
-        "Actions and server operations cannot depend on components. Only the *-reads.ts modules in server/features/ can import their types.",
-      severity: "error",
+        "Actions and server operations cannot depend on client/. Only the *-reads.ts modules in server/features/ can import its types.",
       from: {
         path: "^src/(actions|server)/",
         pathNot: FEATURE_READS,
       },
-      to: { path: "^src/components/" },
+      to: { path: "^src/client/" },
     },
     {
-      name: "server-reads-without-components",
-      comment:
-        "A *-reads.ts module can import types from components/, not values.",
-      severity: "error",
+      name: "server-reads-without-client",
+      comment: "A *-reads.ts module can import types from client/, not values.",
       from: { path: FEATURE_READS },
-      to: { path: "^src/components/", dependencyTypesNot: ["type-only"] },
+      to: { path: "^src/client/", dependencyTypesNot: ["type-only"] },
     },
     {
       name: "rendering-without-browser-code",
       comment:
         'Render a "use client" component rather than importing a hook or browser helper.',
-      severity: "error",
       from: { path: "^src/app/", pathNot: ERROR_ENTRY },
       to: { path: BROWSER_CODE },
     },
@@ -248,8 +253,7 @@ export default {
       name: "storage-behind-features",
       comment:
         "Routes, components, and actions use feature operations. Keep server/shared/, the Zotero API client, and the *-email.ts modules behind them.",
-      severity: "error",
-      from: { path: "^src/(actions|app|components)/" },
+      from: { path: "^src/(actions|app|client)/" },
       to: {
         path: [
           "^src/server/shared/",
@@ -263,9 +267,8 @@ export default {
       name: "rendering-without-writes",
       comment:
         "Rendering cannot import server writes. Rendering can import current-user.ts, local-path.ts, and the modules named *-reads.ts. Submit writes through an action. Name a route handler that writes in this rule.",
-      severity: "error",
       from: {
-        path: "^src/(app|components)/",
+        path: "^src/(app|client)/",
         pathNot:
           "^src/app/api/(zotero/callback|analytics|analytics/export|errors|schedules/usage-totals)/route[.]ts$",
       },
@@ -277,7 +280,7 @@ export default {
         ],
       },
     },
-  ],
+  ].map((rule) => ({ ...rule, severity: "error" })),
   options: {
     doNotFollow: { path: "node_modules" },
     tsPreCompilationDeps: true,

@@ -1,5 +1,5 @@
 import preview from "#.storybook/preview.tsx";
-import { MonsterArt } from "@/components/features/fights/monster-art.tsx";
+import { MonsterArt } from "@/client/features/fights/monster-art.tsx";
 import { MONSTERS } from "@/data/features/fights/monsters.ts";
 
 const meta = preview.meta({

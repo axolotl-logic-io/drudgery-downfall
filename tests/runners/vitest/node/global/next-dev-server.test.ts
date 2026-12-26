@@ -1,7 +1,7 @@
 import { describe, expect, test } from "vitest";
 import { withDevelopmentServer } from "#tests/runners/vitest/shared/dev-server-test-kit.ts";
 import { DEV_SERVER_TEST_TIMEOUT_MS } from "#tests/shared/test-timeouts.mts";
-import { HTTP_STATUS } from "@/constants/shared/http-status.ts";
+import { HTTP_STATUS } from "@/server/constants/http-status.ts";
 
 const PUBLIC_FILE = "/icons/favicon.svg";
 

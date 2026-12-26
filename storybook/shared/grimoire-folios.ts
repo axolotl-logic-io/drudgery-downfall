@@ -1,6 +1,6 @@
 import { samplePassage, sampleTask } from "#tests/shared/passage-test-kit.ts";
-import type { GrimoireFolio } from "@/components/features/grimoires/grimoire-folios.ts";
-import type { PassageSummary } from "@/components/features/passages/passage-summary.ts";
+import type { GrimoireFolio } from "@/client/features/grimoires/grimoire-folios.ts";
+import type { PassageSummary } from "@/client/features/passages/passage-summary.ts";
 import type { GrimoirePin } from "@/domain/features/grimoires/grimoire-pin.ts";
 import type { GrimoireSearch } from "@/domain/features/grimoires/grimoire-search.ts";
 import {
@@ -8,7 +8,7 @@ import {
   type Passage,
 } from "@/domain/features/passages/passage.ts";
 import { TASK_ID, type Task } from "@/domain/features/passages/task.ts";
-import { grimoirePath } from "@/util/features/grimoires/grimoire-path.ts";
+import { grimoirePath } from "@/shared/features/grimoires/grimoire-path.ts";
 import { LIFE_ID, RECURRING_TASK, TASKS, THESIS_ID } from "./passages.ts";
 
 const LIFE_TASKS: Passage = samplePassage({

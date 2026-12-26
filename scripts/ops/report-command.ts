@@ -1,8 +1,8 @@
 import process from "node:process";
 import { parseArgs } from "node:util";
 import { reportUsage } from "#scripts/development/steps.ts";
-import { DAYS_KEPT } from "#src/constants/features/analytics/analytics.ts";
 import type { ReportOptions } from "#src/server/features/analytics/report-window.ts";
+import { DAYS_KEPT } from "#src/shared/constants/analytics.ts";
 import { isOpsEnvironment, withOpsDatabase } from "./environment.ts";
 
 const DEFAULT_DAYS = "7";

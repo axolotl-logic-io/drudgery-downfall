@@ -1,5 +1,5 @@
 import preview from "#.storybook/preview.tsx";
-import { ConnectProblem } from "@/components/features/zotero/connect-problem.tsx";
+import { ConnectProblem } from "@/client/features/zotero/connect-problem.tsx";
 
 const meta = preview.meta({ component: ConnectProblem });
 

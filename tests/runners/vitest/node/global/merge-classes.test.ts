@@ -1,5 +1,5 @@
 import { describe, expect, test } from "vitest";
-import { mergeClasses } from "@/components/base/merge-classes.ts";
+import { mergeClasses } from "@/client/base/merge-classes.ts";
 
 const STYLES = Object.values(
   import.meta.glob<string>("/src/**/*.css", {

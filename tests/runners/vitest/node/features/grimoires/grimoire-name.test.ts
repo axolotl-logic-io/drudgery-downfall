@@ -1,6 +1,6 @@
 import { expect, test } from "vitest";
-import { GRIMOIRE_NAME_MAX } from "@/constants/features/grimoires/grimoires.ts";
 import { GRIMOIRE_NAME } from "@/domain/features/grimoires/grimoire-name.ts";
+import { GRIMOIRE_NAME_MAX } from "@/shared/constants/grimoires.ts";
 
 const AT_LIMIT = "f".repeat(GRIMOIRE_NAME_MAX);
 const EMOJI_AT_LIMIT = "🦊".repeat(GRIMOIRE_NAME_MAX / 2);

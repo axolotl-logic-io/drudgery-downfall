@@ -3,7 +3,7 @@ import {
   NativeSelect,
   TextArea,
   TextInput,
-} from "@/components/base/field-control.tsx";
+} from "@/client/base/field-control.tsx";
 
 const NOTE =
   "Press the specimens flat before the ink dries.\nLabel each sheet with the date and place.";

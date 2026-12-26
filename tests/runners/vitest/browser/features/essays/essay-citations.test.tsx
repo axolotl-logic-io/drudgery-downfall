@@ -13,13 +13,13 @@ import { requireTestCondition } from "#tests/shared/condition-test-kit.ts";
 import { t } from "#tests/shared/site-text.ts";
 import { containing, named } from "#tests/shared/stable/named.ts";
 import { saveParagraphAction } from "@/actions/features/essays/essay-actions.ts";
-import { CITATION_TEXT_MAX } from "@/constants/features/essays/essays.ts";
 import type {
   CitationCollection,
   CitationReference,
 } from "@/domain/features/essays/citation.ts";
 import type { ParagraphView } from "@/domain/features/essays/paragraph.ts";
-import { citationMarker } from "@/util/features/essays/citation-marker.ts";
+import { CITATION_TEXT_MAX } from "@/shared/constants/essays.ts";
+import { citationMarker } from "@/shared/features/essays/citation-marker.ts";
 import { paragraphEditor } from "./paragraph-editor-test-kit.tsx";
 
 const BARRY: CitationReference = {

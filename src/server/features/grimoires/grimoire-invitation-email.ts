@@ -1,7 +1,7 @@
-import { INVITATION_LINK_LIFETIME_DAYS } from "@/constants/features/grimoires/grimoires.ts";
 import type { Translate } from "@/i18n/translate.ts";
 import type { EmailMessage } from "@/server/shared/email/email-message.ts";
 import { linkEmail } from "@/server/shared/email/link-email.ts";
+import { INVITATION_LINK_LIFETIME_DAYS } from "@/shared/constants/grimoires.ts";
 
 function grimoireInvitationEmail(
   t: Translate,

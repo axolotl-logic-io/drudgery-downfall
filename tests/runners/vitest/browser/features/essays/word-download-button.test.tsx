@@ -4,14 +4,14 @@ import { holdAction } from "#tests/runners/vitest/browser/shared/hold-action-tes
 import { render } from "#tests/runners/vitest/browser/shared/render-with-text-test-kit.tsx";
 import { t } from "#tests/shared/site-text.ts";
 import { named } from "#tests/shared/stable/named.ts";
-import { exportFilename } from "@/components/features/essays/export-formats.ts";
-import { ExportPage } from "@/components/features/essays/export-page.tsx";
-import type { exportWord as makeWord } from "@/components/features/essays/export-word.ts";
+import { exportFilename } from "@/client/features/essays/export-formats.ts";
+import { ExportPage } from "@/client/features/essays/export-page.tsx";
+import type { exportWord as makeWord } from "@/client/features/essays/export-word.ts";
 
 const { exportWord } = vi.hoisted(() => ({
   exportWord: vi.fn<typeof makeWord>(),
 }));
-vi.mock(import("@/components/features/essays/export-word.ts"), () => ({
+vi.mock(import("@/client/features/essays/export-word.ts"), () => ({
   exportWord,
 }));
 

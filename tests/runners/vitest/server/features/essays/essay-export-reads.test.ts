@@ -16,7 +16,7 @@ import { saveParagraph } from "@/server/features/essays/paragraph-writes.ts";
 import { entryFromBib } from "@/server/features/zotero/api/works-cited.ts";
 import { getDb } from "@/server/shared/db/client.ts";
 import { essayCitations } from "@/server/shared/db/tables/essays.ts";
-import { citationMarker } from "@/util/features/essays/citation-marker.ts";
+import { citationMarker } from "@/shared/features/essays/citation-marker.ts";
 import { storedCitation } from "./citation-test-kit.ts";
 
 describe("essay export", () => {

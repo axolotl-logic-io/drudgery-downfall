@@ -1,14 +1,14 @@
 import { NextResponse } from "next/server";
-import { HTTP_STATUS } from "@/constants/shared/http-status.ts";
-import { GRIMOIRES_PATH, SIGN_IN_PATH } from "@/constants/shared/routes.ts";
 import type { User } from "@/domain/features/accounts/user.ts";
+import { HTTP_STATUS } from "@/server/constants/http-status.ts";
 import { currentUser } from "@/server/features/accounts/current-user.ts";
 import { recordAction } from "@/server/features/analytics/record-action.ts";
 import {
   finishZoteroConnection,
   withOutcome,
 } from "@/server/features/zotero/zotero-connection.ts";
-import { AppError } from "@/util/shared/app-error.ts";
+import { AppError } from "@/shared/app-error.ts";
+import { GRIMOIRES_PATH, SIGN_IN_PATH } from "@/shared/constants/routes.ts";
 
 async function finishedAddress(
   user: User | undefined,

@@ -9,7 +9,7 @@ import {
 import { t } from "#tests/shared/site-text.ts";
 import { named } from "#tests/shared/stable/named.ts";
 import { startingPassages } from "#tests/shared/test-database/page-reads-test-kit.ts";
-import { grimoirePath } from "@/util/features/grimoires/grimoire-path.ts";
+import { grimoirePath } from "@/shared/features/grimoires/grimoire-path.ts";
 
 const HOUSE = "House";
 const CALL = "Call Mum";

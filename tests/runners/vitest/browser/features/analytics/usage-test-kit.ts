@@ -1,10 +1,10 @@
 import { type MockInstance, vi } from "vitest";
-import { ANALYTICS_PATH } from "@/constants/features/analytics/analytics.ts";
 import {
   USAGE_REPORT,
   type UsageItem,
   type UsageReport,
 } from "@/domain/features/analytics/usage-report.ts";
+import { ANALYTICS_PATH } from "@/shared/constants/analytics.ts";
 
 const FORM_LABELS = {
   close: "Close",

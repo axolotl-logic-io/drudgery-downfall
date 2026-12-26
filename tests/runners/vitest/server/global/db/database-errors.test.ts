@@ -6,7 +6,7 @@ import { getDb } from "@/server/shared/db/client.ts";
 import { users } from "@/server/shared/db/tables/users.ts";
 import { databaseErrorCase } from "@/server/shared/errors/database-errors.ts";
 import { withAppErrors } from "@/server/shared/errors/to-app-error.ts";
-import { AppError } from "@/util/shared/app-error.ts";
+import { AppError } from "@/shared/app-error.ts";
 
 test("a connection that drops is an unreachable database", () => {
   const dropped = new Error("Connection terminated unexpectedly");

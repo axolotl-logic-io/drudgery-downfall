@@ -1,18 +1,18 @@
 import { type NextRequest, NextResponse } from "next/server";
-import { TIMER_PATH } from "@/constants/features/timer/timer.ts";
-import { HTTP_STATUS } from "@/constants/shared/http-status.ts";
+import { HTTP_STATUS } from "@/server/constants/http-status.ts";
+import {
+  requestedDestination,
+  signInPath,
+} from "@/server/features/accounts/local-path.ts";
+import { SESSION_COOKIE_NAME } from "@/server/features/accounts/session-cookie.ts";
 import {
   CREDITS_PATH,
   PAGE_ADDRESS_HEADER,
   SIGN_IN_LINK_PATH,
   SIGN_IN_PATH,
   SIGN_UP_PATH,
-} from "@/constants/shared/routes.ts";
-import {
-  requestedDestination,
-  signInPath,
-} from "@/server/features/accounts/local-path.ts";
-import { SESSION_COOKIE_NAME } from "@/server/features/accounts/session-cookie.ts";
+} from "@/shared/constants/routes.ts";
+import { TIMER_PATH } from "@/shared/constants/timer.ts";
 
 const PUBLIC_PATHS: ReadonlySet<string> = new Set([
   SIGN_IN_PATH,

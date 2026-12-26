@@ -1,6 +1,5 @@
 import { and, eq, inArray, or, type SQL, sql } from "drizzle-orm";
 import { alias } from "drizzle-orm/pg-core";
-import { TALLY_DAYS } from "@/constants/features/tallies/tallies.ts";
 import {
   LIST_PASSAGE_KIND,
   type Passage,
@@ -38,6 +37,7 @@ import { grimoires } from "@/server/shared/db/tables/grimoires.ts";
 import { passages, tasks } from "@/server/shared/db/tables/passages.ts";
 import { tallyDays } from "@/server/shared/db/tables/tallies.ts";
 import { users } from "@/server/shared/db/tables/users.ts";
+import { TALLY_DAYS } from "@/shared/constants/tallies.ts";
 
 const MAX_MATCHES = 200;
 

@@ -23,8 +23,8 @@ import {
   STATEMENT_REPORT_PATH,
 } from "#scripts/test-env/statement-report.mts";
 import { listenForTests } from "#scripts/test-env/test-http.mts";
-import { SECONDS_PER_DAY } from "@/constants/shared/time.ts";
 import { readDatabaseUrl } from "@/server/shared/env.ts";
+import { SECONDS_PER_DAY } from "@/shared/constants/time.ts";
 
 vi.mock(
   import("next/dist/server/app-render/work-unit-async-storage.external.js"),

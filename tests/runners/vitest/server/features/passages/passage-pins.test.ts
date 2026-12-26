@@ -17,7 +17,7 @@ import {
   pinPassage,
   placePinnedPassage,
 } from "@/server/features/passages/passage-pin-writes.ts";
-import { pinRows } from "@/util/features/passages/passage-pin-layout.ts";
+import { pinRows } from "@/shared/features/passages/passage-pin-layout.ts";
 import { readPins } from "./passage-pins-test-kit.ts";
 
 async function grimoireOfFour(owner: User): Promise<{

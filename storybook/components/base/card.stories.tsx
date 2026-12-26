@@ -1,6 +1,6 @@
 import preview from "#.storybook/preview.tsx";
-import { Card, CardBody, CardHeader } from "@/components/base/card.tsx";
-import { Heading } from "@/components/base/typography.tsx";
+import { Card, CardBody, CardHeader } from "@/client/base/card.tsx";
+import { Heading } from "@/client/base/typography.tsx";
 
 const meta = preview.meta({
   component: Card,

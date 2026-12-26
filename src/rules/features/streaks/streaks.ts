@@ -1,4 +1,3 @@
-import { DAYS_PER_WEEK } from "@/constants/shared/time.ts";
 import type {
   Cadence,
   DayMark,
@@ -8,7 +7,8 @@ import type {
   TrackedTask,
 } from "@/domain/features/streaks/streaks.ts";
 import type { LocalDate } from "@/domain/shared/local-date.ts";
-import { addDays, dateMoment, localDate } from "@/util/shared/local-date.ts";
+import { DAYS_PER_WEEK } from "@/shared/constants/time.ts";
+import { addDays, dateMoment, localDate } from "@/shared/local-date.ts";
 
 const YEAR_AND_MONTH: number = "YYYY-MM".length;
 

@@ -11,14 +11,14 @@ import { testUser } from "#tests/shared/test-database/user-test-kit.ts";
 import { continueSignInAction } from "@/actions/features/accounts/continue-sign-in-action.ts";
 import { setNameAction } from "@/actions/features/accounts/settings-actions.ts";
 import {
-  HOME_PATH,
-  PAGE_ADDRESS_HEADER,
-  SIGN_IN_PATH,
-} from "@/constants/shared/routes.ts";
-import {
   currentUser,
   requireUser,
 } from "@/server/features/accounts/current-user.ts";
+import {
+  HOME_PATH,
+  PAGE_ADDRESS_HEADER,
+  SIGN_IN_PATH,
+} from "@/shared/constants/routes.ts";
 
 const SIGN_IN_TO_SETTINGS = `${SIGN_IN_PATH}?next=%2Fsettings`;
 

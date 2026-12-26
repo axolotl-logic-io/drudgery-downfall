@@ -6,7 +6,7 @@ import {
   AddBoxField,
   AddBoxHint,
   AddBoxRow,
-} from "@/components/base/add-box.tsx";
+} from "@/client/base/add-box.tsx";
 
 const TASK_TEXT = "Water the seedlings";
 

@@ -1,6 +1,6 @@
 import { expect } from "@playwright/test";
 import { test } from "#tests/runners/playwright/shared/fixtures.ts";
-import { SIGN_IN_PATH } from "@/constants/shared/routes.ts";
+import { SIGN_IN_PATH } from "@/shared/constants/routes.ts";
 
 test.describe("the sign-in pages' response headers", () => {
   test("keep the pages out of frames, and links out of referrers", async ({

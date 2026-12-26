@@ -1,8 +1,8 @@
 import { z } from "zod";
-import { BROWSER_ACTION_NAMES } from "@/constants/features/analytics/action-names.ts";
-import { SPEED_METRICS } from "@/constants/features/analytics/analytics.ts";
 import { ROUTE_PATTERN } from "@/domain/features/analytics/route-pattern.ts";
 import { GRIMOIRE_ID } from "@/domain/shared/ids.ts";
+import { BROWSER_ACTION_NAMES } from "@/shared/constants/action-names.ts";
+import { SPEED_METRICS } from "@/shared/constants/analytics.ts";
 
 const USAGE_ENTRIES_MAX = 50;
 const USAGE_AGE_MAX_MS = 60_000;

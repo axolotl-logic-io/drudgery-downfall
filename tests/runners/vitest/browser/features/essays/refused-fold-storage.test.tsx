@@ -8,7 +8,7 @@ import {
   sampleUserId,
 } from "#tests/runners/vitest/shared/id-test-kit.ts";
 import { named } from "#tests/shared/stable/named.ts";
-import { EssayPage } from "@/components/features/essays/essay-page.tsx";
+import { EssayPage } from "@/client/features/essays/essay-page.tsx";
 import type { OutlineNode } from "@/domain/features/essays/outline.ts";
 
 const SECTION: OutlineNode = {

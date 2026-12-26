@@ -17,10 +17,10 @@ import {
   signOutAction,
   signOutEverywhereAction,
 } from "@/actions/features/accounts/settings-actions.ts";
-import { SIGN_IN_PATH } from "@/constants/shared/routes.ts";
 import { currentUser } from "@/server/features/accounts/current-user.ts";
 import { SESSION_COOKIE_NAME } from "@/server/features/accounts/session-cookie.ts";
-import { AppError } from "@/util/shared/app-error.ts";
+import { AppError } from "@/shared/app-error.ts";
+import { SIGN_IN_PATH } from "@/shared/constants/routes.ts";
 
 const ALTERED = "AAAAAAAA";
 const MANY_SESSIONS = 6;

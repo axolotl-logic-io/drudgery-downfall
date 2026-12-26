@@ -1,17 +1,17 @@
 import type { Metadata } from "next";
 import { getTranslations } from "next-intl/server";
 import type { JSX } from "react";
-import { Stack } from "@/components/base/stack.tsx";
-import { NameForm } from "@/components/features/accounts/name-form.tsx";
-import { SettingsSection } from "@/components/features/accounts/settings-section.tsx";
-import { SignOutButtons } from "@/components/features/accounts/sign-out-buttons.tsx";
+import { Stack } from "@/client/base/stack.tsx";
+import { NameForm } from "@/client/features/accounts/name-form.tsx";
+import { SettingsSection } from "@/client/features/accounts/settings-section.tsx";
+import { SignOutButtons } from "@/client/features/accounts/sign-out-buttons.tsx";
 import {
   currentTimeZone,
   timeZoneChoices,
-} from "@/components/features/accounts/time-zone.ts";
-import { TimeZoneForm } from "@/components/features/accounts/time-zone-form.tsx";
-import { AnalyticsSettings } from "@/components/features/analytics/settings-analytics.tsx";
-import { SoundChoices } from "@/components/features/sounds/sound-choices.tsx";
+} from "@/client/features/accounts/time-zone.ts";
+import { TimeZoneForm } from "@/client/features/accounts/time-zone-form.tsx";
+import { AnalyticsSettings } from "@/client/features/analytics/settings-analytics.tsx";
+import { SoundChoices } from "@/client/features/sounds/sound-choices.tsx";
 import { requireUser } from "@/server/features/accounts/current-user.ts";
 import { readAnalyticsSettings } from "@/server/features/analytics/analytics-settings-reads.ts";
 

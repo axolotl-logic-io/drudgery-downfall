@@ -1,5 +1,4 @@
 import { describe, expect, test } from "vitest";
-import { MS_PER_DAY } from "@/constants/shared/time.ts";
 import type {
   Cadence,
   TaskHistory,
@@ -13,6 +12,7 @@ import {
   streakLengths,
   withMark,
 } from "@/rules/features/streaks/streaks.ts";
+import { MS_PER_DAY } from "@/shared/constants/time.ts";
 
 const TODAY = "2026-11-20";
 const STRETCH = 1;

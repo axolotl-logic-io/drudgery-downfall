@@ -10,8 +10,8 @@ import InvalidTimerPage from "@/app/timer/[...invalid]/page.tsx";
 import StreamTimerPage, {
   generateMetadata,
 } from "@/app/timer/user/[account]/page.tsx";
-import { HeaderAt } from "@/components/features/site/header-at.tsx";
-import { isTimerFocus } from "@/util/features/timer/timer-path.ts";
+import { HeaderAt } from "@/client/features/site/header-at.tsx";
+import { isTimerFocus } from "@/shared/features/timer/timer-path.ts";
 import { PANEL_ACCOUNT } from "./timer-test-kit.tsx";
 
 vi.mock(import("@/server/features/timer/current-timer-reads.ts"), () => ({

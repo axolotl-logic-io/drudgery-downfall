@@ -4,7 +4,6 @@ import { getTranslations } from "next-intl/server";
 import { z } from "zod";
 import { pinAction } from "@/actions/shared/pin-action.ts";
 import { refuseInput } from "@/actions/shared/refuse-input.ts";
-import { PINNED_PASSAGES_MAX } from "@/constants/features/grimoires/grimoires.ts";
 import { PASSAGE_ID } from "@/domain/features/passages/passage.ts";
 import { pinChange } from "@/domain/features/passages/passage-pin-layout.ts";
 import type { ActionResult } from "@/domain/shared/action-result.ts";
@@ -15,6 +14,7 @@ import {
   placeGrimoirePin,
   setGrimoirePinPassages,
 } from "@/server/features/grimoires/grimoire-pin-writes.ts";
+import { PINNED_PASSAGES_MAX } from "@/shared/constants/grimoires.ts";
 
 const CHANGE = pinChange<GrimoireId>(GRIMOIRE_ID);
 const SHOW_ARGUMENTS = z.object({

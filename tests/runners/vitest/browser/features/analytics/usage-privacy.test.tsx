@@ -7,7 +7,7 @@ import {
   serverAnswers,
 } from "#tests/runners/vitest/browser/features/analytics/usage-test-kit.ts";
 import { renderInSite } from "#tests/runners/vitest/browser/shared/render-in-site-test-kit.tsx";
-import { UsageTracking } from "@/components/features/analytics/usage-tracking.tsx";
+import { UsageTracking } from "@/client/features/analytics/usage-tracking.tsx";
 
 vi.mock(import("next/web-vitals"), () => ({ useReportWebVitals: vi.fn() }));
 

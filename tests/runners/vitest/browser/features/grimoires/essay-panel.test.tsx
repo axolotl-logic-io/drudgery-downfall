@@ -14,9 +14,9 @@ import { NARROWEST_VIEWPORT } from "#tests/shared/sideways-scroll-test-kit.ts";
 import { t } from "#tests/shared/site-text.ts";
 import { named } from "#tests/shared/stable/named.ts";
 import { saveEssayNoteAction } from "@/actions/features/essays/essay-actions.ts";
-import { HeaderAt } from "@/components/features/site/header-at.tsx";
-import { MS_PER_SECOND } from "@/constants/shared/time.ts";
-import { essayExportPath } from "@/util/features/essays/essay-path.ts";
+import { HeaderAt } from "@/client/features/site/header-at.tsx";
+import { essayExportPath } from "@/client/shared/features/essays/essay-path.ts";
+import { MS_PER_SECOND } from "@/shared/constants/time.ts";
 import {
   openGrimoirePage,
   PASSAGE,

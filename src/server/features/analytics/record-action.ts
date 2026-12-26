@@ -9,8 +9,8 @@ import type { TaskId } from "@/domain/features/passages/task.ts";
 import type { GrimoireId, UserId } from "@/domain/shared/ids.ts";
 import { saveAction } from "@/server/features/analytics/action-event-writes.ts";
 import { saveLater } from "@/server/shared/analytics/save-later.ts";
-import { AppError, namedAppErrorCase } from "@/util/shared/app-error.ts";
-import { systemNow } from "@/util/shared/clock.ts";
+import { AppError, namedAppErrorCase } from "@/shared/app-error.ts";
+import { systemNow } from "@/shared/clock.ts";
 
 interface ActionPlace {
   readonly grimoireId?: GrimoireId | undefined;

@@ -10,8 +10,6 @@ import {
   recordRefusedInput,
   requestedPlace,
 } from "@/actions/shared/requested-action.ts";
-import { PASSAGE_WORD_MAX } from "@/constants/features/passages/passages.ts";
-import { MOST_ZOTERO_OBJECTS } from "@/constants/features/zotero/zotero.ts";
 import {
   PASSAGE_ID,
   PASSAGE_WORD,
@@ -40,7 +38,9 @@ import {
 } from "@/server/features/zotero/zotero-connection.ts";
 import { saveZoteroPassageSettings } from "@/server/features/zotero/zotero-settings-writes.ts";
 import { importZoteroCollection } from "@/server/features/zotero/zotero-sync.ts";
-import { grimoirePath } from "@/util/features/grimoires/grimoire-path.ts";
+import { PASSAGE_WORD_MAX } from "@/shared/constants/passages.ts";
+import { MOST_ZOTERO_OBJECTS } from "@/shared/constants/zotero.ts";
+import { grimoirePath } from "@/shared/features/grimoires/grimoire-path.ts";
 
 interface ZoteroFormState {
   readonly draft?: Partial<Record<string, string>>;
