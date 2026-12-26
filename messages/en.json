@@ -340,7 +340,7 @@
     "monstersLabel": "Monsters",
     "locked": "Locked",
     "weakAgainstLabel": "Weak against",
-    "finishFight": "Finish your fight with the {monster} to choose another.",
+    "currentFight": "You’re fighting the {monster}. To choose another monster, finish this fight or flee.",
     "slain": "Slain {count, number}",
     "noHealth": "Heal by checking off recurring tasks before starting a fight.",
     "noMonster": "To start a fight, select {button} below.",

@@ -41,7 +41,7 @@ function MonsterCard({
   const t = useTranslations();
   const fighting: FightInProgress | undefined =
     fight?.monster.id === monster.id ? fight : undefined;
-  const { busy: fleeing, flee, headingRef } = useFlee(fighting);
+  const { busy: fleeing, flee, headingRef } = useFlee(fight);
   const noteId = useId();
   let note: string | undefined = reason;
   if (fight !== undefined) {
