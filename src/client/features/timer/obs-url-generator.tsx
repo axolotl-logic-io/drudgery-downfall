@@ -71,7 +71,7 @@ function ObsUrlGenerator({
     <FormDialog
       title={t("timer.copyObsUrl")}
       closeLabel={t("timer.closeObsUrl")}
-      wide={true}
+      width="wide"
       trigger={
         <Button variant="row" icon="screen">
           {t("timer.copyObsUrl")}

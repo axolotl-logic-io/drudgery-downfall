@@ -59,7 +59,7 @@ function Badlands({ view }: { readonly view: BadlandsView }): JSX.Element {
       {fight !== undefined && (
         <Notice leading={<MonsterMedallion monster={fight.monster} />}>
           <span ref={focusFightText} tabIndex={-1}>
-            {t("fights.finishFight", { monster: fight.monster.name })}{" "}
+            {t("fights.currentFight", { monster: fight.monster.name })}{" "}
             {t("home.canPin", { widget: t("home.widgets.fight.name") })}
           </span>
         </Notice>
