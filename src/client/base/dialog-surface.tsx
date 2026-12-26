@@ -20,11 +20,17 @@ const CENTERED_DIALOG =
 const BOTTOM_SHEET =
   "bottom-(--keyboard-inset) max-h-dialog-sheet-height w-full rounded-t-box pb-dialog-sheet-bottom sm:top-1/2 sm:bottom-auto sm:w-dialog-viewport-width sm:-translate-y-1/2 sm:rounded-box sm:pb-dialog-sheet-bottom";
 
+const DIALOG_WIDTHS = {
+  narrow: "max-w-md",
+  card: "max-w-2xl",
+  wide: "max-w-5xl",
+};
+
 function DialogSurface({
   title,
   description,
   close,
-  wide,
+  width = "narrow",
   sheet,
   children,
   initialFocus,
@@ -37,7 +43,7 @@ function DialogSurface({
   readonly title: string;
   readonly description?: string | undefined;
   readonly close?: ReactNode;
-  readonly wide?: boolean | undefined;
+  readonly width?: keyof typeof DIALOG_WIDTHS | undefined;
   readonly sheet?: boolean | undefined;
 }): JSX.Element {
   const popupRef = useRef<HTMLDivElement>(null);
@@ -50,7 +56,6 @@ function DialogSurface({
           return true;
         }
       : initialFocus;
-  const width = wide === true ? "max-w-5xl" : "max-w-md";
   let position = CENTERED_DIALOG;
   let shade = "bg-background/85";
   if (sheet === true) {
@@ -76,7 +81,7 @@ function DialogSurface({
           FRAME_CLASSES,
           "frame-corners",
           position,
-          width,
+          DIALOG_WIDTHS[width],
           DIALOG_APPEARANCE,
         )}
         data-surface="dialog"

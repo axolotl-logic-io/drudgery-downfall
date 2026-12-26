@@ -3,7 +3,7 @@
 import { useTranslations } from "next-intl";
 import { type JSX, useId } from "react";
 import { changeHomePinAction } from "@/actions/features/home/home-pin-actions.ts";
-import { CardBody } from "@/client/base/card.tsx";
+import { Card, CardBody } from "@/client/base/card.tsx";
 import { FolioSection } from "@/client/base/folio-section.tsx";
 import { Icon } from "@/client/base/icon.tsx";
 import { SectionHead } from "@/client/base/section-head.tsx";
@@ -116,6 +116,14 @@ function HomePins({
             ),
             type: t(`home.widgets.${id}.type`),
             shows: t(`home.widgets.${id}.shows`),
+            dialog:
+              id === FIGHT ? (
+                <Card as="div" className="flex shrink-0 overflow-hidden">
+                  {widgets[id].body}
+                </Card>
+              ) : (
+                widgets[id].body
+              ),
           }))}
         />
       </FolioSection>

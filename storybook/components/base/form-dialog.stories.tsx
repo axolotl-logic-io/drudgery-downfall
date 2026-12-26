@@ -32,5 +32,5 @@ export const Sheet = meta.story({
 });
 
 export const Wide = meta.story({
-  args: { wide: true },
+  args: { width: "wide" },
 });

@@ -37,7 +37,7 @@ test.describe("the Badlands", () => {
     const gnome = monsterCard(page, GNOME.name);
     await click(choose(page, GNOME.name));
     await expect(
-      page.getByText(t("fights.finishFight", { monster: GNOME.name })),
+      page.getByText(t("fights.currentFight", { monster: GNOME.name })),
     ).toBeFocused();
     await expect(
       gnome.getByText(t("fights.fightingLabel"), { exact: true }),

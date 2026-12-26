@@ -21,6 +21,14 @@ function useFlee(fight: FightInProgress | undefined): Flee {
     },
     [show],
   );
+  const fightId = fight?.id;
+  const lastFightRef = useRef(fightId);
+  useLayoutEffect(() => {
+    if (fightId !== undefined && fightId !== lastFightRef.current) {
+      lastFightRef.current = fightId;
+      show(undefined);
+    }
+  }, [fightId, show]);
   const { start, run, busy } = useGrimoireAction(
     changeFightAction,
     t("fights.unavailable"),
