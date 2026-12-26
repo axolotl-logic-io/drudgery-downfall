@@ -2,6 +2,7 @@
 
 import { getTranslations } from "next-intl/server";
 import { pinAction } from "@/actions/shared/pin-action.ts";
+import { refuseInput } from "@/actions/shared/refuse-input.ts";
 import { HOME_WIDGET } from "@/domain/features/home/home-pins.ts";
 import { pinChange } from "@/domain/features/passages/passage-pin-layout.ts";
 import type { ActionResult } from "@/domain/shared/action-result.ts";
@@ -14,7 +15,7 @@ async function changeHomePinAction(change: unknown): Promise<ActionResult> {
   const t = await getTranslations();
   const input = CHANGE.safeParse(change).data;
   if (input === undefined) {
-    return { kind: "problem", text: t("home.pinFailed") };
+    return await refuseInput("home.move-pin", t("home.pinFailed"));
   }
   return await pinAction(
     "home.move-pin",

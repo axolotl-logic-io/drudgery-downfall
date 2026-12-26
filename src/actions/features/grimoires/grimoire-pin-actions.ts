@@ -3,6 +3,7 @@
 import { getTranslations } from "next-intl/server";
 import { z } from "zod";
 import { pinAction } from "@/actions/shared/pin-action.ts";
+import { refuseInput } from "@/actions/shared/refuse-input.ts";
 import { PINNED_PASSAGES_MAX } from "@/constants/features/grimoires/grimoires.ts";
 import { PASSAGE_ID } from "@/domain/features/passages/passage.ts";
 import { pinChange } from "@/domain/features/passages/passage-pin-layout.ts";
@@ -25,7 +26,7 @@ async function changeGrimoirePinAction(change: unknown): Promise<ActionResult> {
   const t = await getTranslations();
   const { data } = CHANGE.safeParse(change);
   if (data === undefined) {
-    return { kind: "problem", text: t("grimoiresPage.failed") };
+    return await refuseInput("grimoire.move-pin", t("grimoiresPage.failed"));
   }
   return await pinAction(
     "grimoire.move-pin",
@@ -51,7 +52,10 @@ async function setGrimoirePinPassagesAction(
   const t = await getTranslations();
   const input = SHOW_ARGUMENTS.safeParse({ grimoireId, passageIds }).data;
   if (input === undefined) {
-    return { kind: "problem", text: t("grimoiresPage.failed") };
+    return await refuseInput(
+      "grimoire.choose-pinned-passages",
+      t("grimoiresPage.failed"),
+    );
   }
   return await pinAction(
     "grimoire.choose-pinned-passages",
