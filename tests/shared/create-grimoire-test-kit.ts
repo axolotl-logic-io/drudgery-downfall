@@ -7,6 +7,8 @@ import { getDb } from "@/server/shared/db/client.ts";
 import { passages } from "@/server/shared/db/tables/passages.ts";
 import { requireTestCondition } from "./condition-test-kit.ts";
 
+const STARTING_PASSAGE = "Tasks";
+
 async function createGrimoire(
   owner: UserId,
   name: GrimoireName,
@@ -22,7 +24,7 @@ async function createGrimoire(
     .values([
       {
         grimoireId,
-        name: "Tasks",
+        name: STARTING_PASSAGE,
         type: "task",
         position: 0,
         pinnedPosition: 0,
@@ -34,4 +36,4 @@ async function createGrimoire(
   return grimoire;
 }
 
-export { createGrimoire };
+export { createGrimoire, STARTING_PASSAGE };
