@@ -266,7 +266,8 @@ export default {
       severity: "error",
       from: {
         path: "^src/(app|components)/",
-        pathNot: "^src/app/api/zotero/callback/route[.]ts$",
+        pathNot:
+          "^src/app/api/(zotero/callback|analytics|analytics/export|errors|schedules/usage-totals)/route[.]ts$",
       },
       to: {
         path: "^src/server/features/",

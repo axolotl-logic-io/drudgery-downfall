@@ -28,18 +28,25 @@ async function changePassagePinAction(request: unknown): Promise<ActionResult> {
     return { kind: "problem", text: t("passages.changeProblems.invalid") };
   }
   const { grimoireId, change } = input.data;
-  const result = await pinAction(async () => {
-    const user = await requireUser();
-    if (change.kind === "pin") {
-      return await pinPassage(user.id, grimoireId, change.id, change.pinned);
-    }
-    const { id: passageId, target, edge } = change;
-    return await placePinnedPassage(user.id, grimoireId, {
-      passageId,
-      target,
-      edge,
-    });
-  }, t("passages.pinFailed"));
+  const result = await pinAction(
+    "passage.move-pin",
+    async (record) => {
+      const user = await requireUser();
+      record.by(user.id);
+      record.at({ grimoireId, passageId: change.id });
+      if (change.kind === "pin") {
+        record.named(change.pinned ? "passage.pin" : "passage.unpin");
+        return await pinPassage(user.id, grimoireId, change.id, change.pinned);
+      }
+      const { id: passageId, target, edge } = change;
+      return await placePinnedPassage(user.id, grimoireId, {
+        passageId,
+        target,
+        edge,
+      });
+    },
+    t("passages.pinFailed"),
+  );
   if (result.kind === "saved") {
     return result;
   }

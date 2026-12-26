@@ -27,6 +27,22 @@
     "signOutEverywhereDescription": "This signs you out in every browser and on every device, this one included. Sign-in links and grimoire invitation links already sent stop working. Your invitations stay on the Grimoires page, and you can sign in again with a new link.",
     "cancel": "Cancel"
   },
+  "analytics": {
+    "heading": "Analytics",
+    "explanation": "We record what you do here, such as checking off a task or opening a page, to find problems and learn what people need. We never record what you write, use these records for ads, or sell them. We delete each record after 90 days and keep only totals that don’t name you.",
+    "switchLabel": "Record how I use the site",
+    "switchHint": "If you turn this off, we stop recording what you do. We still record errors with your account, so we can fix them. Earlier records stay until they’re 90 days old.",
+    "switchFailed": "Your choice couldn’t be saved, so nothing changed. Try again.",
+    "exportButton": "Export my records",
+    "exportHint": "Download the actions, page views, page speeds, and errors we recorded for your account in the last 90 days.",
+    "exportAllButton": "Export all users",
+    "exportAllHint": "Download everyone’s records, the errors from signed-out visitors, and the totals. Rows show account IDs, not names or emails.",
+    "exporting": "Preparing your file…",
+    "exportProgress": "Downloaded {megabytes, number} MB so far…",
+    "exported": "Your file is ready.",
+    "exportFailed": "The download stopped early, so no file was saved. Try again.",
+    "exportLimited": "You can export five times an hour. Try again later."
+  },
   "cadence": {
     "menu": "Repeat: {choice}",
     "weekOf": "week of {monday}",

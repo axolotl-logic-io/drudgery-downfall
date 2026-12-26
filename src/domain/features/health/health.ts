@@ -106,6 +106,7 @@ interface FightResult {
   readonly fightId: FightId;
   readonly monster: Monster;
   readonly outcome: FightOutcome;
+  readonly endedAt: Date;
   readonly experience: number;
   readonly health: number;
 }

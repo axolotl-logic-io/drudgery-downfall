@@ -116,10 +116,10 @@ function endBattle(
   if (!player.engaged.delete(battle)) {
     return;
   }
-  const { experience, health } = battle.ended;
+  const { endedAt, experience, health } = battle.ended;
   const ending = { fightId, monster, experience };
   place(player, { ...ending, kind: outcome, at, health: 0 });
-  battle.result = { ...ending, outcome, health };
+  battle.result = { ...ending, outcome, endedAt, health };
 }
 
 function takeDamage(

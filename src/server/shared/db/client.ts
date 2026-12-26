@@ -8,7 +8,7 @@ import type {
 } from "drizzle-orm/pg-core";
 import { Pool } from "pg";
 import { readDatabaseUrl } from "#src/server/shared/env.ts";
-import { logFailure } from "#src/server/shared/errors/error-log.ts";
+import { printFailure } from "#src/server/shared/errors/print-failure.ts";
 
 interface QueryRows<Row> {
   rows: Row[];
@@ -45,7 +45,7 @@ function getDb(): Database {
 }
 
 function logIdleConnectionError(error: Error): void {
-  logFailure(
+  printFailure(
     "app-error",
     "database-unreachable",
     "idle database connection",

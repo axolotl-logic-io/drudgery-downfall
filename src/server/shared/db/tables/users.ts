@@ -38,6 +38,9 @@ const users = pgTable(
     homePins: jsonb("home_pins"),
     emailVerified: boolean("email_verified").notNull().default(true),
     image: text("image"),
+    isAdmin: boolean("is_admin").notNull().default(false),
+    isTestAccount: boolean("is_test_account").notNull().default(false),
+    isAnalyticsOn: boolean("is_analytics_on").notNull().default(true),
     updatedAt: timestamp("updated_at", { withTimezone: true })
       .notNull()
       .defaultNow(),

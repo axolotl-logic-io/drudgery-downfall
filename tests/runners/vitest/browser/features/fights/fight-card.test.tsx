@@ -35,6 +35,7 @@ describe("fleeing a fight", () => {
       fightId: FIGHT.id,
       monster: FIGHT.monster,
       outcome: "fled",
+      endedAt: new Date("2026-03-02T09:00:00Z"),
       experience: 0,
       health: 0,
     } as const;

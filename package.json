@@ -9,7 +9,9 @@
   },
   "dependencies": {
     "@base-ui/react": "^1.9.0",
+    "@sentry/browser": "11.29.0",
     "@vercel/functions": "^3.11.3",
+    "analytics": "0.8.19",
     "better-auth": "1.7.31",
     "docx": "9.16.2",
     "drizzle-orm": "^0.45.4",

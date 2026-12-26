@@ -27,14 +27,21 @@ async function changeGrimoirePinAction(change: unknown): Promise<ActionResult> {
   if (data === undefined) {
     return { kind: "problem", text: t("grimoiresPage.failed") };
   }
-  return await pinAction(async () => {
-    const user = await requireUser();
-    if (data.kind === "pin") {
-      return await pinGrimoire(user.id, data.id, data.pinned);
-    }
-    const { id: grimoireId, target, edge } = data;
-    return await placeGrimoirePin(user.id, { grimoireId, target, edge });
-  }, t("grimoiresPage.failed"));
+  return await pinAction(
+    "grimoire.move-pin",
+    async (record) => {
+      const user = await requireUser();
+      record.by(user.id);
+      record.at({ grimoireId: data.id });
+      if (data.kind === "pin") {
+        record.named(data.pinned ? "grimoire.pin" : "grimoire.unpin");
+        return await pinGrimoire(user.id, data.id, data.pinned);
+      }
+      const { id: grimoireId, target, edge } = data;
+      return await placeGrimoirePin(user.id, { grimoireId, target, edge });
+    },
+    t("grimoiresPage.failed"),
+  );
 }
 
 async function setGrimoirePinPassagesAction(
@@ -46,14 +53,20 @@ async function setGrimoirePinPassagesAction(
   if (input === undefined) {
     return { kind: "problem", text: t("grimoiresPage.failed") };
   }
-  return await pinAction(async () => {
-    const user = await requireUser();
-    return await setGrimoirePinPassages(
-      user.id,
-      input.grimoireId,
-      input.passageIds,
-    );
-  }, t("grimoiresPage.failed"));
+  return await pinAction(
+    "grimoire.choose-pinned-passages",
+    async (record) => {
+      const user = await requireUser();
+      record.by(user.id);
+      record.at({ grimoireId: input.grimoireId });
+      return await setGrimoirePinPassages(
+        user.id,
+        input.grimoireId,
+        input.passageIds,
+      );
+    },
+    t("grimoiresPage.failed"),
+  );
 }
 
 export { changeGrimoirePinAction, setGrimoirePinPassagesAction };

@@ -456,7 +456,7 @@
     },
 
     {
-      "includes": ["src/server/shared/errors/error-log.ts"],
+      "includes": ["src/server/shared/errors/print-failure.ts"],
       "linter": {
         "rules": {
           "suspicious": {

@@ -3,8 +3,22 @@
     "deploymentEnabled": false
   },
   "functions": {
+    "src/app/api/schedules/usage-totals/route.ts": {
+      "maxDuration": 60,
+      "experimentalTriggers": [
+        {
+          "type": "schedule/v1beta"
+        }
+      ]
+    },
     "src/app/**/*": {
       "maxDuration": 60
+    }
+  },
+  "schedules": {
+    "usage-totals": {
+      "schedule": "30 0 * * *",
+      "function": "api/schedules/usage-totals"
     }
   }
 }

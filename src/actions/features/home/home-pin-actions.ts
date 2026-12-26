@@ -16,10 +16,18 @@ async function changeHomePinAction(change: unknown): Promise<ActionResult> {
   if (input === undefined) {
     return { kind: "problem", text: t("home.pinFailed") };
   }
-  return await pinAction(async () => {
-    const user = await requireUser();
-    return await changeHomePins(user.id, input);
-  }, t("home.pinFailed"));
+  return await pinAction(
+    "home.move-pin",
+    async (record) => {
+      const user = await requireUser();
+      record.by(user.id);
+      if (input.kind === "pin") {
+        record.named(input.pinned ? "home.pin" : "home.unpin");
+      }
+      return await changeHomePins(user.id, input);
+    },
+    t("home.pinFailed"),
+  );
 }
 
 export { changeHomePinAction };

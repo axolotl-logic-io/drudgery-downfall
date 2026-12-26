@@ -1,8 +1,11 @@
 import { config } from "zod";
+import { startErrorTracking } from "@/components/features/analytics/error-tracking.ts";
 
 // Next runs this file first, so this turns off Zod's generated code, which the
 // Content-Security-Policy blocks, before any schema exists.
 config({ jitless: true });
+
+startErrorTracking();
 
 const listeners = new Set<() => void>();
 

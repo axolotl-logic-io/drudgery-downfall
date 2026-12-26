@@ -1,0 +1,152 @@
+import { unstable_rethrow } from "next/navigation";
+import type {
+  ActionName,
+  ActionOutcome,
+  ActionReason,
+} from "@/domain/features/analytics/usage-event.ts";
+import type { PassageId } from "@/domain/features/passages/passage.ts";
+import type { GrimoireId, UserId } from "@/domain/shared/ids.ts";
+import { saveAction } from "@/server/features/analytics/action-event-writes.ts";
+import { saveLater } from "@/server/shared/analytics/save-later.ts";
+import { AppError, namedAppErrorCase } from "@/util/shared/app-error.ts";
+import { systemNow } from "@/util/shared/clock.ts";
+
+interface ActionPlace {
+  readonly grimoireId?: GrimoireId | undefined;
+  readonly passageId?: PassageId | undefined;
+}
+
+interface ActionRecord {
+  /** Names the account. Without it, only a signed-out total goes up. */
+  readonly by: (user: UserId) => void;
+  /** Says which grimoire and passage the action was for. */
+  readonly at: (place: ActionPlace) => void;
+  /** Changes the name, when the request decides which action this is. */
+  readonly named: (action: ActionName) => void;
+  /** Needed before a redirect, and for a result without `kind: "saved"`. */
+  readonly saved: () => void;
+  /** Says why the site refused. */
+  readonly refused: (reason: ActionReason) => void;
+  /** Counts repeats, such as autosaves, in one row a day. */
+  readonly combine: () => void;
+}
+
+interface ActionFacts {
+  action: ActionName;
+  user?: UserId;
+  place: ActionPlace;
+  outcome?: ActionOutcome;
+  reason?: ActionReason | undefined;
+  isCombined: boolean;
+}
+
+function recordOf(facts: ActionFacts): ActionRecord {
+  return {
+    by: (user: UserId): void => {
+      facts.user = user;
+    },
+    at: (place: ActionPlace): void => {
+      facts.place = { ...facts.place, ...place };
+    },
+    named: (action: ActionName): void => {
+      facts.action = action;
+    },
+    saved: (): void => {
+      facts.outcome = "saved";
+      facts.reason = undefined;
+    },
+    refused: (reason: ActionReason): void => {
+      facts.outcome = "refused";
+      facts.reason = reason;
+    },
+    combine: (): void => {
+      facts.isCombined = true;
+    },
+  };
+}
+
+function isSaved(result: unknown): boolean {
+  return (
+    typeof result === "object" &&
+    result !== null &&
+    "kind" in result &&
+    result.kind === "saved"
+  );
+}
+
+function isNextControlFlow(error: unknown): boolean {
+  try {
+    unstable_rethrow(error);
+    return false;
+  } catch {
+    return true;
+  }
+}
+
+function failureReason(error: unknown): ActionReason {
+  if (error instanceof AppError) {
+    return error.errorCase;
+  }
+  if (error instanceof Error && "digest" in error) {
+    return namedAppErrorCase(error.digest) ?? "unknown";
+  }
+  return "unknown";
+}
+
+function settle(
+  facts: ActionFacts,
+  outcome: ActionOutcome,
+  reason?: ActionReason,
+): void {
+  facts.outcome = outcome;
+  if (reason !== undefined) {
+    facts.reason = reason;
+  }
+}
+
+function settleThrown(facts: ActionFacts, error: unknown): void {
+  if (!isNextControlFlow(error)) {
+    settle(facts, "failed", failureReason(error));
+  } else if (facts.outcome === undefined) {
+    // requireUser redirects someone who isn't signed in.
+    settle(
+      facts,
+      "refused",
+      facts.user === undefined ? "signed-out" : "unspecified",
+    );
+  }
+}
+
+function settleReturned(facts: ActionFacts, result: unknown): void {
+  if (isSaved(result)) {
+    settle(facts, "saved");
+  } else if (facts.outcome === undefined) {
+    settle(facts, "refused", "unspecified");
+  }
+}
+
+// Call this inside refuseAppError, which turns some thrown errors into results.
+// The row is saved after the response, and can never change the result.
+async function recordAction<Result>(
+  action: ActionName,
+  run: (record: ActionRecord) => Promise<Result>,
+): Promise<Result> {
+  const at = systemNow();
+  const started = performance.now();
+  const facts: ActionFacts = { action, place: {}, isCombined: false };
+  try {
+    const result = await run(recordOf(facts));
+    settleReturned(facts, result);
+    return result;
+  } catch (error) {
+    settleThrown(facts, error);
+    throw error;
+  } finally {
+    const durationMs = Math.round(performance.now() - started);
+    const { outcome = "failed", ...rest } = facts;
+    saveLater(() => saveAction({ ...rest, outcome, at, durationMs }));
+  }
+}
+
+export type { ActionPlace, ActionRecord };
+export { recordAction };

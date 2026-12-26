@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import type { JSX, ReactNode } from "react";
 import { mergeClasses } from "@/components/base/merge-classes.ts";
+import { UsageTracking } from "@/components/features/analytics/usage-tracking.tsx";
 import { THEME_FONT_VARIABLES } from "@/components/features/appearance/theme-fonts.ts";
 import { ExperienceFeedback } from "@/components/features/experience/experience-feedback.tsx";
 import { HeaderPanelProvider } from "@/components/features/site/header-panel-control.tsx";
@@ -44,6 +45,7 @@ export default async function RootLayout({
         initial={await readCurrentTimer(user.id)}
       >
         {workspace}
+        <UsageTracking />
       </CurrentTimerProvider>
     );
   }

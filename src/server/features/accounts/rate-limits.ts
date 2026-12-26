@@ -26,6 +26,8 @@ const INVITATION_LIMIT: RateLimit = {
   requests: INVITATIONS_PER_HOUR,
   windowMinutes: 60,
 };
+// No limit anywhere can use a longer window, because expired counts are deleted
+// after this.
 const LONGEST_WINDOW_MINUTES: number = Math.max(
   ADDRESS_AND_CLIENT_LIMIT.windowMinutes,
   ADDRESS_LIMIT.windowMinutes,
@@ -147,6 +149,22 @@ async function countSignInLinkRequest(
   return "limited";
 }
 
+async function countRequest(
+  key: string,
+  limit: RateLimit,
+  now: Date,
+): Promise<LimitAnswer> {
+  const { rows } = await getDb().execute<{ readonly count: number }>(sql`
+    with counted as (${counted({ key, limit, now, from: sql`(select) as request` })}),
+    expired_counts as (${expiredCounts([key], now)})
+    select count from counted
+  `);
+  const [row] = rows;
+  return row !== undefined && row.count <= limit.requests
+    ? "allowed"
+    : "limited";
+}
+
 interface InvitationCounting {
   readonly counted: SQL;
   readonly expired: SQL;
@@ -166,5 +184,5 @@ function invitationCounting(
   };
 }
 
-export type { LimitAnswer };
-export { countSignInLinkRequest, invitationCounting };
+export type { LimitAnswer, RateLimit };
+export { countRequest, countSignInLinkRequest, invitationCounting };
