@@ -4,11 +4,9 @@
 
 ## Purpose
 
-Drudgery's Downfall records how people use it for three reasons:
+Drudgery's Downfall mainly uses this data to learn which features people do and don't use, so that we can ask the right questions when we improve the app.
 
-- to find what breaks or runs slowly;
-- to understand what people need;
-- to spot patterns in usage.
+The data also shows what breaks or runs slowly, and patterns such as the time of day when people check off tasks.
 
 The data is never used for advertising, and it is never sold.
 
@@ -39,7 +37,7 @@ The account ID makes it possible to find and delete one person's data. It also m
 
 ## Choice to turn analytics off
 
-Analytics is on by default. Anyone can turn it off in the **Analytics** section of Settings, which also explains how the data is used and what it's never used for.
+Analytics is on by default. Anyone can turn it off in the **Analytics** section of Settings, which also explains how the data is used.
 
 When analytics is off for an account:
 
@@ -146,7 +144,7 @@ Error totals include errors from signed-out visitors and from accounts with anal
 
 ## Export of a person's records
 
-Anyone who is signed in can select **Export my records** in the **Analytics** section of Settings. The site downloads one JSON file with the actions, page views, page speed rows, and errors that it recorded for that account in the last 90 days.
+Anyone who is signed in can select **Export** in the **Analytics** section of Settings. The site downloads one JSON file with the actions, page views, page speed rows, and errors that it recorded for that account in the last 90 days.
 
 The export holds everything that the analytics tables have about the person, including the technical details of errors. It leaves out two facts about each shared problem, because they can be about other people: the code that groups the same error, and when the error first and last happened to anyone. It doesn't include tasks, essays, grimoires, or account details.
 

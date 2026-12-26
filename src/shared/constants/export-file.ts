@@ -78,7 +78,7 @@ const FILE_NOTES = {
 
 const OWN_EXPORT_NOTES = {
   about:
-    "The records that Drudgery’s Downfall has of how your account used the site. We delete each record after 90 days.",
+    "The actions, page views, page speeds, and errors we have stored for your account. We delete each record after 90 days.",
   ...FILE_NOTES,
   leftOut:
     "We left out the code that groups the same error from many people. We also left out when an error first and last happened to anyone, because that can be about other people.",
@@ -87,7 +87,7 @@ const OWN_EXPORT_NOTES = {
 
 const EVERYONE_EXPORT_NOTES = {
   about:
-    "The records that Drudgery’s Downfall has of how every account used the site, and the errors from signed-out visitors. We delete each record after 90 days.",
+    "Everyone’s analytics records, and the errors from signed-out visitors. We delete each record after 90 days.",
   ...FILE_NOTES,
   totals: "Daily, weekly, and monthly totals, without test accounts.",
   leftOut: "We left out the code that groups the same error from many people.",

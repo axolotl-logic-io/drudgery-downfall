@@ -13,8 +13,8 @@ import { CLI_EXPORT_PATH } from "#src/shared/constants/cli.ts";
 const ANALYTICS_COMMANDS: readonly Command[] = [
   {
     name: "analytics export",
-    help: "Save the records of how your account used the site",
-    options: exportOptions("Save the records of every account. Admins only"),
+    help: "Save the actions, page views, page speeds, and errors stored for your account",
+    options: exportOptions("Save everyone's analytics records. Admins only"),
     run: (input: CommandInput) =>
       saveExport({ subject: "analytics", path: CLI_EXPORT_PATH }, input),
   },
