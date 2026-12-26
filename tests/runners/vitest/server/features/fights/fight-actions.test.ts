@@ -8,7 +8,7 @@ import { t } from "#tests/shared/site-text.ts";
 import { testUser } from "#tests/shared/test-database/user-test-kit.ts";
 import { changeFightAction } from "@/actions/features/fights/fight-actions.ts";
 import { changeFight } from "@/server/features/fights/fight-writes.ts";
-import { AppError } from "@/util/shared/app-error.ts";
+import { AppError } from "@/shared/app-error.ts";
 
 vi.mock(
   import("@/server/features/accounts/current-user.ts"),

@@ -17,13 +17,14 @@ import {
   scratchDirectory,
 } from "#tests/shared/scratch-directory.mts";
 import { NEXT_BUILD_TEST_TIMEOUT_MS } from "#tests/shared/test-timeouts.mts";
-import { HTTP_STATUS } from "@/constants/shared/http-status.ts";
+import { HTTP_STATUS } from "@/server/constants/http-status.ts";
 
 const EXPECTED_SOURCE_READS = 2;
 const CONFIG_FILES = [
   "next.config.ts",
   "src/server/shared/env.ts",
   "src/server/shared/security-headers.ts",
+  "src/shared/constants/cli.ts",
 ];
 const TSCONFIG = JSON.stringify({
   compilerOptions: { allowImportingTsExtensions: true },
@@ -32,6 +33,7 @@ const PROXY = `
 export const config = { matcher: "/unused" };
 export function proxy(): void {}
 `;
+const INSTRUMENTATION = "export function onRequestError(): void {}";
 const PATCH_DIRECTORY = "scripts/dependencies";
 const PATCH_FILES = [
   "next-cache-commonjs.patch",
@@ -95,6 +97,7 @@ describe("patch next cache", () => {
           JSON.stringify({ private: true, imports: packageJson.imports }),
         ),
         writeFile(join(project, "proxy.ts"), PROXY),
+        writeFile(join(project, "instrumentation.ts"), INSTRUMENTATION),
         writeFile(join(project, "tsconfig.json"), TSCONFIG),
         ...PATCH_FILES.map((file) =>
           copyFile(

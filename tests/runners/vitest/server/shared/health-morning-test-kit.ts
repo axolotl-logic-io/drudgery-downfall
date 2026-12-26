@@ -8,7 +8,7 @@ import type { Task } from "@/domain/features/passages/task.ts";
 import { getDb } from "@/server/shared/db/client.ts";
 import { tasks } from "@/server/shared/db/tables/passages.ts";
 import { users } from "@/server/shared/db/tables/users.ts";
-import { localDate, startOfDate } from "@/util/shared/local-date.ts";
+import { localDate, startOfDate } from "@/shared/local-date.ts";
 import {
   addedAt,
   fromHome,

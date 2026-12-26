@@ -3,8 +3,8 @@ import preview from "#.storybook/preview.tsx";
 import type { PlayContext } from "#storybook/shared/play-open.ts";
 import { GRIMOIRE, POPULATED_ZOTERO } from "#storybook/shared/zotero.ts";
 import { t } from "#tests/shared/site-text.ts";
-import { PinnedZoteroReferences } from "@/components/features/zotero/pinned-zotero-references.tsx";
-import { grimoirePath } from "@/util/features/grimoires/grimoire-path.ts";
+import { PinnedZoteroReferences } from "@/client/features/zotero/pinned-zotero-references.tsx";
+import { grimoirePath } from "@/shared/features/grimoires/grimoire-path.ts";
 
 const { passage, references }: typeof POPULATED_ZOTERO = POPULATED_ZOTERO;
 

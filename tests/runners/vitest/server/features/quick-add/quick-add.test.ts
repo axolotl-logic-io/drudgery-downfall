@@ -19,13 +19,13 @@ import {
   listQuickAddGrimoiresAction,
   saveQuickAddAction,
 } from "@/actions/features/quick-add/quick-add-actions.ts";
-import { NO_EVENTS } from "@/constants/features/experience/experience.ts";
-import { TASK_LINE_MAX } from "@/constants/features/passages/passages.ts";
 import type { User } from "@/domain/features/accounts/user.ts";
 import type { Grimoire } from "@/domain/features/grimoires/grimoire.ts";
 import type { PassageId } from "@/domain/features/passages/passage.ts";
 import type { QuickAddGrimoires } from "@/domain/features/quick-add/quick-add.ts";
 import { changeGrimoireStatus } from "@/server/features/grimoires/grimoire-writes.ts";
+import { NO_EVENTS } from "@/shared/constants/experience.ts";
+import { TASK_LINE_MAX } from "@/shared/constants/passages.ts";
 
 const AFTER_TWO_ADDS = 3;
 

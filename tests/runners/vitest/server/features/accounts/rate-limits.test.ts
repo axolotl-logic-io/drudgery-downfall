@@ -2,7 +2,6 @@ import { eq, like } from "drizzle-orm";
 import { describe, expect, test } from "vitest";
 import { withOtherSessionSecret } from "#tests/runners/vitest/server/shared/session-secret-test-kit.ts";
 import { statementsOf } from "#tests/runners/vitest/server/shared/statement-test-kit.ts";
-import { MS_PER_MINUTE } from "@/constants/shared/time.ts";
 import {
   countSignInLinkRequest,
   type LimitAnswer,
@@ -10,6 +9,7 @@ import {
 import { getDb } from "@/server/shared/db/client.ts";
 import { rateLimits } from "@/server/shared/db/tables/rate-limits.ts";
 import { verifications } from "@/server/shared/db/tables/sessions.ts";
+import { MS_PER_MINUTE } from "@/shared/constants/time.ts";
 
 const PER_ADDRESS_AND_CLIENT = 3;
 const PER_ADDRESS = 10;

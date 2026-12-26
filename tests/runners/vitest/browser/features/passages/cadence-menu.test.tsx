@@ -8,7 +8,7 @@ import {
 import { samplePassage } from "#tests/shared/passage-test-kit.ts";
 import { t } from "#tests/shared/site-text.ts";
 import { named } from "#tests/shared/stable/named.ts";
-import { EditablePassage } from "@/components/features/passages/editable-passage.tsx";
+import { EditablePassage } from "@/client/features/passages/editable-passage.tsx";
 import type { Task } from "@/domain/features/passages/task.ts";
 
 const GRIMOIRE_ID = sampleGrimoireId();

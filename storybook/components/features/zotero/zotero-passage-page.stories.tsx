@@ -1,6 +1,6 @@
 import preview from "#.storybook/preview.tsx";
 import { GRIMOIRE, POPULATED_ZOTERO } from "#storybook/shared/zotero.ts";
-import { ZoteroPassagePage } from "@/components/features/zotero/zotero-passage-page.tsx";
+import { ZoteroPassagePage } from "@/client/features/zotero/zotero-passage-page.tsx";
 
 const meta = preview.meta({
   component: ZoteroPassagePage,

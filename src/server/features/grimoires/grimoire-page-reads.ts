@@ -290,6 +290,7 @@ async function readPage(
       keepRead(user, [id, ...open], { secondsLeft });
       return { grimoire, section };
     },
+    user,
   );
 }
 

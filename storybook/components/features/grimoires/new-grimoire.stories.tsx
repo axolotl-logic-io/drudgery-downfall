@@ -1,5 +1,5 @@
 import preview from "#.storybook/preview.tsx";
-import { NewGrimoire } from "@/components/features/grimoires/new-grimoire.tsx";
+import { NewGrimoire } from "@/client/features/grimoires/new-grimoire.tsx";
 
 const meta = preview.meta({
   component: NewGrimoire,

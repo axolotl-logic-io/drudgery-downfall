@@ -10,7 +10,6 @@ import {
 } from "#tests/runners/vitest/server/shared/session-test-kit.ts";
 import { statementsOf } from "#tests/runners/vitest/server/shared/statement-test-kit.ts";
 import { testUser } from "#tests/shared/test-database/user-test-kit.ts";
-import { SIGN_IN_PATH } from "@/constants/shared/routes.ts";
 import { auth } from "@/server/features/accounts/better-auth.ts";
 import {
   currentUser,
@@ -24,6 +23,7 @@ import {
 import { getDb } from "@/server/shared/db/client.ts";
 import { sessions } from "@/server/shared/db/tables/sessions.ts";
 import { users } from "@/server/shared/db/tables/users.ts";
+import { SIGN_IN_PATH } from "@/shared/constants/routes.ts";
 
 describe("the signed-in user", () => {
   test("is the user the session names, until they sign out everywhere", async () => {

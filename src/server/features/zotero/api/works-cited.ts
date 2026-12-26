@@ -2,7 +2,7 @@ import type {
   EntryRun,
   WorksCitedEntry,
 } from "@/domain/features/zotero/zotero.ts";
-import { plainText } from "@/util/features/zotero/entry-text.ts";
+import { plainText } from "@/shared/features/zotero/entry-text.ts";
 
 const TAG = /<(?<closing>\/?)(?<name>[a-z][a-z0-9]*)(?<attributes>[^>]*)>/giu;
 const ENTITY = /&(?<name>#x[\da-f]+|#\d+|[a-z]+);/giu;

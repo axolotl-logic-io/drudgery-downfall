@@ -13,8 +13,8 @@ import {
 } from "#tests/shared/test-database/page-reads-test-kit.ts";
 import { testUser } from "#tests/shared/test-database/user-test-kit.ts";
 import { changeTaskAction } from "@/actions/features/passages/task-actions.ts";
-import { TASK_LINE_MAX } from "@/constants/features/passages/passages.ts";
 import { changeGrimoireStatus } from "@/server/features/grimoires/grimoire-writes.ts";
+import { TASK_LINE_MAX } from "@/shared/constants/passages.ts";
 import { taskChanges } from "./task-changes-test-kit.ts";
 
 describe("the changes sent from a passage", () => {

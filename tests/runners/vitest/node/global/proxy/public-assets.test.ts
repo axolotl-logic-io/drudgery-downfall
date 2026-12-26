@@ -1,6 +1,6 @@
 import { unstable_doesMiddlewareMatch as doesProxyMatch } from "next/experimental/testing/server";
 import { describe, expect, test } from "vitest";
-import { SOUNDS } from "@/components/features/sounds/sound-effects.ts";
+import { SOUNDS } from "@/client/features/sounds/sound-effects.ts";
 import { config } from "@/proxy.ts";
 
 const PUBLIC_FILES: readonly string[] = [

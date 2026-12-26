@@ -6,7 +6,7 @@ import {
   NEXT_PARAGRAPH,
 } from "#storybook/shared/essays.ts";
 import { t } from "#tests/shared/site-text.ts";
-import { ContextParagraph } from "@/components/features/essays/paragraph-context.tsx";
+import { ContextParagraph } from "@/client/features/essays/paragraph-context.tsx";
 
 const meta = preview.meta({
   component: ContextParagraph,

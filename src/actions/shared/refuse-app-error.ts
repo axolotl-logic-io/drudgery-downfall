@@ -1,5 +1,5 @@
 import { getTranslations } from "next-intl/server";
-import { namedAppErrorCase } from "@/util/shared/app-error.ts";
+import { namedAppErrorCase } from "@/shared/app-error.ts";
 
 // Next replaces an AppError thrown in a cached read with a plain Error that
 // keeps only its digest.

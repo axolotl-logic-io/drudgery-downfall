@@ -1,12 +1,12 @@
 import type { Metadata } from "next";
 import { getTranslations } from "next-intl/server";
 import type { JSX } from "react";
-import { Panel } from "@/components/base/panel.tsx";
-import { Stack } from "@/components/base/stack.tsx";
+import { Panel } from "@/client/base/panel.tsx";
+import { Stack } from "@/client/base/stack.tsx";
 import {
   licenseLink,
   sourceLink,
-} from "@/components/features/site/credit-links.tsx";
+} from "@/client/features/site/credit-links.tsx";
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations();

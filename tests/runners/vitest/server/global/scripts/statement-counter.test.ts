@@ -23,8 +23,8 @@ import {
   STATEMENT_REPORT_PATH,
 } from "#scripts/test-env/statement-report.mts";
 import { listenForTests } from "#scripts/test-env/test-http.mts";
-import { SECONDS_PER_DAY } from "@/constants/shared/time.ts";
 import { readDatabaseUrl } from "@/server/shared/env.ts";
+import { SECONDS_PER_DAY } from "@/shared/constants/time.ts";
 
 vi.mock(
   import("next/dist/server/app-render/work-unit-async-storage.external.js"),
@@ -71,6 +71,8 @@ async function actThenRender(request: IncomingMessage): Promise<void> {
   store.phase = "render";
   await workUnitAsyncStorage.run(store, () => pool.query("select 'page'"));
   await workUnitAsyncStorage.exit(() => pool.query("select 'log'"));
+  store.phase = "after";
+  await workUnitAsyncStorage.run(store, () => pool.query("select 'usage'"));
 }
 
 async function keepOrRead(): Promise<void> {
@@ -127,7 +129,9 @@ async function statementsOf(label: string): Promise<string[]> {
   const response = await send(label, STATEMENT_REPORT_PATH);
   const requests: readonly RequestStatements[] = await response.json();
   return requests.flatMap(({ statements }) =>
-    statements.map(({ text, isRender }) => `${text} ${isRender}`),
+    statements.map(({ text, isRender, isAfterAnswer }) =>
+      isAfterAnswer ? `${text} after` : `${text} ${isRender}`,
+    ),
   );
 }
 
@@ -166,7 +170,7 @@ describe("the test server's statement counter", () => {
     );
   });
 
-  test("an action's statements are told apart from its re-render's", async () => {
+  test("an action's statements are told apart from its re-render's and from later work's", async () => {
     await send("act", "/act");
 
     await expect(statementsOf("act")).resolves.toStrictEqual([
@@ -174,6 +178,7 @@ describe("the test server's statement counter", () => {
       "select 'action writes' false",
       "select 'page' true",
       "select 'log' true",
+      "select 'usage' after",
     ]);
   });
 

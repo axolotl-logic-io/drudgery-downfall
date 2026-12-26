@@ -17,7 +17,16 @@ import { t } from "#tests/shared/site-text.ts";
 import { named } from "#tests/shared/stable/named.ts";
 import { setTimeZoneAction } from "@/actions/features/accounts/settings-actions.ts";
 import SettingsPage from "@/app/settings/page.tsx";
-import { playSound } from "@/components/features/sounds/sound-effects.ts";
+import { playSound } from "@/client/features/sounds/sound-effects.ts";
+
+vi.mock(
+  import("@/server/features/analytics/analytics-settings-reads.ts"),
+  () => ({
+    readAnalyticsSettings: vi.fn(() =>
+      Promise.resolve({ isAnalyticsOn: false, isAdmin: true }),
+    ),
+  }),
+);
 
 describe("the Settings page", () => {
   beforeEach(() => {
@@ -102,5 +111,36 @@ describe("the Settings page", () => {
     const [, form] = vi.mocked(setTimeZoneAction).mock.calls[0] ?? [];
 
     expect(form?.get("timeZone")).toBe("Asia/Kolkata");
+  });
+
+  test("the Analytics section comes after the time zone and shows what is saved for the account", async () => {
+    await renderInSite(inPageFrame(await SettingsPage()));
+    const section = page.getByRole(...named("region", t("analytics.heading")));
+
+    await expect
+      .element(section.getByText(t("analytics.explanation")))
+      .toBeVisible();
+    await expect
+      .element(
+        section.getByRole(...named("switch", t("analytics.switchLabel"))),
+      )
+      .not.toBeChecked();
+    await expect
+      .element(
+        section.getByRole(...named("button", t("analytics.exportAllButton"))),
+      )
+      .toBeVisible();
+    expect(
+      page
+        .getByRole("heading", { level: 2 })
+        .elements()
+        .map(({ textContent }) => textContent),
+    ).toStrictEqual([
+      t("account.nameHeading"),
+      t("sounds.heading"),
+      t("account.timeZoneHeading"),
+      t("analytics.heading"),
+      t("settings.security"),
+    ]);
   });
 });

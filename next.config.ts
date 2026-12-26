@@ -4,7 +4,11 @@ import {
   isDevelopmentEnvironment,
   isPlaywrightBuild,
 } from "#src/server/shared/env.ts";
-import { securityHeaders } from "#src/server/shared/security-headers.ts";
+import {
+  cliApprovalPolicy,
+  securityHeaders,
+} from "#src/server/shared/security-headers.ts";
+import { CLI_APPROVE_PATH } from "#src/shared/constants/cli.ts";
 
 const NEXT_CACHE_WRAPPER =
   /next\/dist\/(?:esm\/)?server\/use-cache\/use-cache-wrapper\.js$/u;
@@ -21,6 +25,10 @@ const nextConfig: NextConfig = {
       {
         source: "/login/link",
         headers: [{ key: "Referrer-Policy", value: "no-referrer" }],
+      },
+      {
+        source: CLI_APPROVE_PATH,
+        headers: [cliApprovalPolicy(isDevelopmentEnvironment())],
       },
     ]);
   },

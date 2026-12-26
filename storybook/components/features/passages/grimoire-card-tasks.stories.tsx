@@ -4,7 +4,7 @@ import {
   TASKS,
   THESIS_ID,
 } from "#storybook/shared/passages.ts";
-import { GrimoireCardTasks } from "@/components/features/passages/grimoire-card-tasks.tsx";
+import { GrimoireCardTasks } from "@/client/features/passages/grimoire-card-tasks.tsx";
 
 const meta = preview.meta({
   component: GrimoireCardTasks,

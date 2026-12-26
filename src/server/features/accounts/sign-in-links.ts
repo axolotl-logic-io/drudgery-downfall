@@ -2,8 +2,12 @@ import { after } from "next/server";
 import type { Clock } from "@/domain/shared/clock.ts";
 import { clientKeyFromHeaders } from "@/server/features/accounts/client-key.ts";
 import { normalizeEmail } from "@/server/features/accounts/email.ts";
-import { countSignInLinkRequest } from "@/server/features/accounts/rate-limits.ts";
+import {
+  countSignInLinkRequest,
+  type LimitAnswer,
+} from "@/server/features/accounts/rate-limits.ts";
 import { emailSignInLink } from "@/server/features/accounts/sessions.ts";
+import { recordAction } from "@/server/features/analytics/record-action.ts";
 import {
   EmailError,
   type EmailProblem,
@@ -11,7 +15,7 @@ import {
 import { withholdEmail } from "@/server/shared/email/withheld-email.ts";
 import { databaseErrorCase } from "@/server/shared/errors/database-errors.ts";
 import { logFailure } from "@/server/shared/errors/error-log.ts";
-import { systemNow } from "@/util/shared/clock.ts";
+import { systemNow } from "@/shared/clock.ts";
 
 interface SignInLinkRequest {
   readonly email: string;
@@ -34,18 +38,22 @@ async function emailLink(
   destination: string | undefined,
 ): Promise<void> {
   try {
-    await emailSignInLink(address, destination);
+    await recordAction("account.send-sign-in-email", async (record) => {
+      await emailSignInLink(address, destination);
+      record.saved();
+    });
   } catch (error) {
     logFailure("email-error", unsentProblem(error), "emailSignInLink", error);
   }
 }
 
 // Emails after the response, so the time taken doesn't show whether the address
-// has an account.
+// has an account. The answer is only for the usage record: the person never sees
+// that a request was limited.
 async function requestSignInLink(
   request: SignInLinkRequest,
   clock: Clock = systemNow,
-): Promise<void> {
+): Promise<LimitAnswer> {
   const address = normalizeEmail(request.email);
   const answer = await countSignInLinkRequest(
     address,
@@ -54,9 +62,10 @@ async function requestSignInLink(
   );
   if (answer === "limited") {
     after(() => withholdEmail(address));
-    return;
+  } else {
+    after(() => emailLink(address, request.destination));
   }
-  after(() => emailLink(address, request.destination));
+  return answer;
 }
 
 export { requestSignInLink };

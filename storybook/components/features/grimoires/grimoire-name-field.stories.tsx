@@ -1,7 +1,7 @@
 import preview from "#.storybook/preview.tsx";
 import { t } from "#tests/shared/site-text.ts";
-import { GrimoireNameField } from "@/components/features/grimoires/grimoire-name-field.tsx";
-import { GRIMOIRE_NAME_MAX } from "@/constants/features/grimoires/grimoires.ts";
+import { GrimoireNameField } from "@/client/features/grimoires/grimoire-name-field.tsx";
+import { GRIMOIRE_NAME_MAX } from "@/shared/constants/grimoires.ts";
 
 const meta = preview.meta({
   component: GrimoireNameField,

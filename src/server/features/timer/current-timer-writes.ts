@@ -7,11 +7,11 @@ import { getDb } from "@/server/shared/db/client.ts";
 import { expireOwnRead } from "@/server/shared/db/read-cache.ts";
 import { accountTimers } from "@/server/shared/db/tables/account-timers.ts";
 import { withAppErrors } from "@/server/shared/errors/to-app-error.ts";
+import { systemNowMs } from "@/shared/clock.ts";
 import {
   changeFollowedTimer,
   stopFollowedTimer,
-} from "@/util/features/timer/sprints.ts";
-import { systemNowMs } from "@/util/shared/clock.ts";
+} from "@/shared/features/timer/sprints.ts";
 
 const START_ATTEMPTS = 8;
 
@@ -26,7 +26,7 @@ async function readSavedTimer(account: UserId): Promise<{
     })
     .from(accountTimers)
     .where(eq(accountTimers.userId, account));
-  return { timer: timerOf(row), savedRevision: row?.revision ?? null };
+  return { timer: timerOf(account, row), savedRevision: row?.revision ?? null };
 }
 
 async function wasTimerSaved(
@@ -71,8 +71,10 @@ async function startCurrentTimer(
     }
     return await start(attempts - 1);
   }
-  const saved = await withAppErrors("startCurrentTimer", () =>
-    start(START_ATTEMPTS),
+  const saved = await withAppErrors(
+    "startCurrentTimer",
+    () => start(START_ATTEMPTS),
+    account,
   );
   expireOwnRead(account, "timer");
   return saved;
@@ -83,20 +85,24 @@ async function stopCurrentTimer(
   revision: number,
   clock: () => number = systemNowMs,
 ): Promise<CurrentTimer> {
-  const saved = await withAppErrors("stopCurrentTimer", async () => {
-    const { timer, savedRevision } = await readSavedTimer(account);
-    if (timer.revision !== revision) {
-      return timer;
-    }
-    const next = {
-      revision: revision + 1,
-      history: stopFollowedTimer(timer.history, clock()),
-    };
-    if (await wasTimerSaved(account, next, savedRevision)) {
-      return next;
-    }
-    return (await readSavedTimer(account)).timer;
-  });
+  const saved = await withAppErrors(
+    "stopCurrentTimer",
+    async () => {
+      const { timer, savedRevision } = await readSavedTimer(account);
+      if (timer.revision !== revision) {
+        return timer;
+      }
+      const next = {
+        revision: revision + 1,
+        history: stopFollowedTimer(timer.history, clock()),
+      };
+      if (await wasTimerSaved(account, next, savedRevision)) {
+        return next;
+      }
+      return (await readSavedTimer(account)).timer;
+    },
+    account,
+  );
   expireOwnRead(account, "timer");
   return saved;
 }

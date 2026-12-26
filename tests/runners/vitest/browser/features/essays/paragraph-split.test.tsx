@@ -8,7 +8,7 @@ import { t } from "#tests/shared/site-text.ts";
 import { named } from "#tests/shared/stable/named.ts";
 import { saveParagraphAction } from "@/actions/features/essays/essay-actions.ts";
 import type { ParagraphView } from "@/domain/features/essays/paragraph.ts";
-import { citationMarker } from "@/util/features/essays/citation-marker.ts";
+import { citationMarker } from "@/shared/features/essays/citation-marker.ts";
 import { paragraphEditor } from "./paragraph-editor-test-kit.tsx";
 
 const CITATION = crypto.randomUUID();

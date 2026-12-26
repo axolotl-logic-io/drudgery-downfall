@@ -13,12 +13,6 @@ import {
   unique,
   uuid,
 } from "drizzle-orm/pg-core";
-import {
-  CITATION_TEXT_MAX,
-  PARAGRAPH_MAX,
-} from "#src/constants/features/essays/essays.ts";
-import { NOTE_MAX } from "#src/constants/features/notes/notes.ts";
-import { PASSAGE_WORD_MAX } from "#src/constants/features/passages/passages.ts";
 import type { NodeId } from "#src/domain/features/essays/outline.ts";
 import type { PassageId } from "#src/domain/features/passages/passage.ts";
 import type {
@@ -28,6 +22,12 @@ import type {
 import type { UserId } from "#src/domain/shared/ids.ts";
 import { isOneLine } from "#src/server/shared/db/one-line.ts";
 import { isOneOf } from "#src/server/shared/db/one-of.ts";
+import {
+  CITATION_TEXT_MAX,
+  PARAGRAPH_MAX,
+} from "#src/shared/constants/essays.ts";
+import { NOTE_MAX } from "#src/shared/constants/notes.ts";
+import { PASSAGE_WORD_MAX } from "#src/shared/constants/passages.ts";
 import { passages } from "./passages.ts";
 import { users } from "./users.ts";
 import { zoteroReferences } from "./zotero.ts";

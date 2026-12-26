@@ -117,8 +117,8 @@ describe("sign-up links", () => {
   test("sign-up requests share the public email request limits", async () => {
     const email = testAddress();
     const clientKey = testClientAddress();
-    function request(): Promise<void> {
-      return requestSignInLink({
+    async function request(): Promise<void> {
+      await requestSignInLink({
         email,
         requestHeaders: new Headers({ "x-forwarded-for": clientKey }),
       });

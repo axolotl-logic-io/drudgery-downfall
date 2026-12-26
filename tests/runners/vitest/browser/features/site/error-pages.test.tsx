@@ -5,8 +5,8 @@ import { render } from "#tests/runners/vitest/browser/shared/render-with-text-te
 import { t } from "#tests/shared/site-text.ts";
 import { named } from "#tests/shared/stable/named.ts";
 import HeaderError from "@/app/@header/error.tsx";
-import { PageError } from "@/components/features/site/page-error.tsx";
-import { AppError } from "@/util/shared/app-error.ts";
+import { PageError } from "@/client/features/site/page-error.tsx";
+import { AppError } from "@/shared/app-error.ts";
 
 test("a page whose query failed doesn't say that changes were lost", async () => {
   await render(
@@ -23,7 +23,9 @@ test("a page whose query failed doesn't say that changes were lost", async () =>
 
 describe("a header that failed", () => {
   test("links only to pages that anyone can open", async () => {
-    await render(<HeaderError retry={vi.fn()} />);
+    await render(
+      <HeaderError error={new Error("Unexpected failure")} retry={vi.fn()} />,
+    );
     await sitePanel.open();
     const links = sitePanel.dialog().getByRole("link");
 
@@ -38,7 +40,9 @@ describe("a header that failed", () => {
 
   test("tries again", async () => {
     const retry = vi.fn();
-    await render(<HeaderError retry={retry} />);
+    await render(
+      <HeaderError error={new Error("Unexpected failure")} retry={retry} />,
+    );
     await page.getByRole(...named("button", t("problems.retry"))).click();
 
     expect(retry).toHaveBeenCalledTimes(1);

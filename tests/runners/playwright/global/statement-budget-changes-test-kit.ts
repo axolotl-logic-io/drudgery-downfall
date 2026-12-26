@@ -31,15 +31,20 @@ import {
   bookBib,
   zoteroGrimoire,
 } from "#tests/shared/zotero/zotero-test-kit.ts";
-import { SIGN_IN_LINK_MINUTES } from "@/constants/features/accounts/accounts.ts";
+import {
+  essayPath,
+  paragraphPath,
+} from "@/client/shared/features/essays/essay-path.ts";
 import type { User } from "@/domain/features/accounts/user.ts";
 import type { EssayAddress } from "@/domain/features/essays/essay-address.ts";
 import type { PassageAddress } from "@/server/shared/db/grimoire-write-lock.ts";
-import { essayPath, paragraphPath } from "@/util/features/essays/essay-path.ts";
-import { grimoirePath } from "@/util/features/grimoires/grimoire-path.ts";
+import { SIGN_IN_LINK_MINUTES } from "@/shared/constants/accounts.ts";
+import { grimoirePath } from "@/shared/features/grimoires/grimoire-path.ts";
 import { fillEssay, fillTasks, LARGE } from "./seeded-site-test-kit.ts";
 
 const CHANGE_LIMIT = 3;
+// Saving what someone did, after the answer.
+const AFTER_ANSWER_LIMIT = 2;
 
 interface Setup {
   readonly page: Page;
@@ -49,10 +54,16 @@ interface Setup {
 
 type Perform = () => Promise<void>;
 
+interface LimitException {
+  readonly limit: number;
+  readonly reason: string;
+}
+
 interface ChangeRow {
   readonly name: string;
   readonly prepare: (setup: Setup) => Promise<Perform>;
-  readonly exception?: { readonly limit: number; readonly reason: string };
+  readonly exception?: LimitException;
+  readonly afterAnswerException?: LimitException;
 }
 
 function pageChange(name: keyof typeof PAGE_CHANGES): ChangeRow {
@@ -285,7 +296,14 @@ const CHANGE_ROWS: readonly ChangeRow[] = [
         "it reads before it asks Zotero, then locks and writes the answer",
     },
   },
-  { name: "ask for a sign-in link", prepare: requestSignInLink },
+  {
+    name: "ask for a sign-in link",
+    prepare: requestSignInLink,
+    afterAnswerException: {
+      limit: 3,
+      reason: "it saves the link, and counts the request and the email",
+    },
+  },
   {
     name: "continue from a sign-in link",
     prepare: continueFromLink,
@@ -296,4 +314,4 @@ const CHANGE_ROWS: readonly ChangeRow[] = [
   },
 ];
 
-export { CHANGE_LIMIT, CHANGE_ROWS };
+export { AFTER_ANSWER_LIMIT, CHANGE_LIMIT, CHANGE_ROWS };

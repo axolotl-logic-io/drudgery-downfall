@@ -6,7 +6,7 @@ import { sampleGrimoireId } from "#tests/runners/vitest/shared/id-test-kit.ts";
 import { t } from "#tests/shared/site-text.ts";
 import { named } from "#tests/shared/stable/named.ts";
 import { inviteToGrimoireAction } from "@/actions/features/grimoires/membership-actions.ts";
-import { InviteForm } from "@/components/features/grimoires/grimoire-invite-form.tsx";
+import { InviteForm } from "@/client/features/grimoires/grimoire-invite-form.tsx";
 
 const EMAIL = "ash@example.test";
 

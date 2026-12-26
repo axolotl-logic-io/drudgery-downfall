@@ -1,7 +1,7 @@
 import { describe, expect, test } from "vitest";
-import { LONGEST_MINUTES } from "@/constants/features/timer/timer.ts";
 import { SCHEDULE } from "@/domain/features/timer/schedule.ts";
-import { timerPath } from "@/util/features/timer/timer-path.ts";
+import { LONGEST_MINUTES } from "@/shared/constants/timer.ts";
+import { timerPath } from "@/shared/features/timer/timer-path.ts";
 
 const T = Date.parse("2026-11-15T09:00:00Z");
 

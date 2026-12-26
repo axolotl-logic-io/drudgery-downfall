@@ -5,7 +5,7 @@ import { ADDRESS, CURRENT_ID, NODES } from "#storybook/shared/essays.ts";
 import {
   OutlineDock,
   OutlineTotals,
-} from "@/components/features/essays/outline-controls.tsx";
+} from "@/client/features/essays/outline-controls.tsx";
 import type { NodeId, OutlineNode } from "@/domain/features/essays/outline.ts";
 
 const SECTION_REF = createRef<HTMLButtonElement>();

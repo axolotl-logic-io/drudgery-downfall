@@ -28,9 +28,6 @@ import {
 } from "#tests/shared/test-database/user-test-kit.ts";
 import { continueSignInAction } from "@/actions/features/accounts/continue-sign-in-action.ts";
 import SignInLinkPage from "@/app/login/link/page.tsx";
-import { SIGN_IN_LINK_MINUTES } from "@/constants/features/accounts/accounts.ts";
-import { INVITATION_LINK_LIFETIME_DAYS } from "@/constants/features/grimoires/grimoires.ts";
-import { HOME_PATH } from "@/constants/shared/routes.ts";
 import { currentUser } from "@/server/features/accounts/current-user.ts";
 import { endEverySession } from "@/server/features/accounts/user-writes.ts";
 import { getGrimoire } from "@/server/features/grimoires/grimoire-reads.ts";
@@ -38,6 +35,9 @@ import { acceptInvitationLink } from "@/server/features/grimoires/invitation-ans
 import { readInvitationLink } from "@/server/features/grimoires/membership-reads.ts";
 import { removeFromGrimoire } from "@/server/features/grimoires/membership-writes.ts";
 import { grimoireInvitations } from "@/server/shared/db/tables/grimoire-members.ts";
+import { SIGN_IN_LINK_MINUTES } from "@/shared/constants/accounts.ts";
+import { INVITATION_LINK_LIFETIME_DAYS } from "@/shared/constants/grimoires.ts";
+import { HOME_PATH } from "@/shared/constants/routes.ts";
 
 async function linkPageHtml(token: string): Promise<string> {
   return siteHtml(

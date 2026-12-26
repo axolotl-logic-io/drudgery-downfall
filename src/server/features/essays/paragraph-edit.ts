@@ -8,7 +8,7 @@ import {
 } from "@/server/features/essays/essay-nodes.ts";
 import type { EssayWrite } from "@/server/features/essays/essay-scope.ts";
 import type { WordChange } from "@/server/features/essays/essay-word-writes.ts";
-import { wordCount } from "@/util/features/essays/prose.ts";
+import { wordCount } from "@/shared/features/essays/prose.ts";
 
 interface ParagraphEdit {
   readonly first: StoredParagraph | undefined;

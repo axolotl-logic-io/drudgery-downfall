@@ -8,14 +8,14 @@ import {
   timestamp,
   uuid,
 } from "drizzle-orm/pg-core";
+import type { UserId } from "#src/domain/shared/ids.ts";
+import { isOneLine } from "#src/server/shared/db/one-line.ts";
+import { isOneOf } from "#src/server/shared/db/one-of.ts";
 import {
   ACCOUNT_STATES,
   DEFAULT_TIME_ZONE,
   USER_NAME_MAX,
-} from "#src/constants/features/accounts/accounts.ts";
-import type { UserId } from "#src/domain/shared/ids.ts";
-import { isOneLine } from "#src/server/shared/db/one-line.ts";
-import { isOneOf } from "#src/server/shared/db/one-of.ts";
+} from "#src/shared/constants/accounts.ts";
 
 // home_pins has no type, because its shape can be older than the build that
 // reads it.
@@ -38,6 +38,9 @@ const users = pgTable(
     homePins: jsonb("home_pins"),
     emailVerified: boolean("email_verified").notNull().default(true),
     image: text("image"),
+    isAdmin: boolean("is_admin").notNull().default(false),
+    isTestAccount: boolean("is_test_account").notNull().default(false),
+    isAnalyticsOn: boolean("is_analytics_on").notNull().default(true),
     updatedAt: timestamp("updated_at", { withTimezone: true })
       .notNull()
       .defaultNow(),

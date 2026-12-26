@@ -1,0 +1,93 @@
+"use client";
+
+import type { ComponentProps, JSX, MouseEvent } from "react";
+import {
+  buttonAppearance,
+  type DangerVariant,
+  type TextVariant,
+} from "@/client/base/button-appearance.ts";
+import { Icon } from "@/client/base/icon.tsx";
+import { useIsHydrated } from "@/client/shared/use-hydrated.ts";
+
+type ButtonProps = Omit<
+  ComponentProps<"button">,
+  "aria-busy" | "aria-pressed"
+> & {
+  readonly busy?: boolean;
+  readonly pressed?: boolean | undefined;
+  readonly attached?: boolean;
+  readonly docked?: boolean;
+  readonly size?: "sm" | "md";
+  readonly icon?: ComponentProps<typeof Icon>["name"];
+} & (
+    | { readonly variant: "icon"; readonly label: string }
+    | { readonly variant?: TextVariant; readonly label?: never }
+  ) &
+  (
+    | {
+        readonly variant?: DangerVariant;
+        readonly tone?: "danger" | undefined;
+      }
+    | {
+        readonly variant: Exclude<TextVariant, DangerVariant>;
+        readonly tone?: undefined;
+      }
+  );
+
+function ignorePress(event: MouseEvent): void {
+  event.preventDefault();
+  event.stopPropagation();
+}
+
+function Button({
+  variant = "primary",
+  size,
+  tone,
+  busy,
+  pressed,
+  attached,
+  docked,
+  label,
+  icon,
+  type = "button",
+  children,
+  className,
+  disabled = false,
+  onClick,
+  ...props
+}: ButtonProps): JSX.Element {
+  const hydrated = useIsHydrated();
+  const appearance = {
+    ...buttonAppearance({
+      variant,
+      size,
+      tone,
+      label,
+      busy,
+      pressed,
+      attached,
+      docked,
+      className,
+    }),
+    "aria-label": label ?? props["aria-label"],
+  };
+  const settling: "" | undefined =
+    type === "button" && !hydrated ? "" : undefined;
+  const isBusy = busy === true;
+  return (
+    <button
+      {...props}
+      {...appearance}
+      type={type}
+      data-settling={settling}
+      aria-disabled={isBusy || props["aria-disabled"]}
+      disabled={disabled || settling !== undefined}
+      onClick={isBusy ? ignorePress : onClick}
+    >
+      {icon !== undefined && <Icon name={icon} />}
+      {children}
+    </button>
+  );
+}
+
+export { Button };

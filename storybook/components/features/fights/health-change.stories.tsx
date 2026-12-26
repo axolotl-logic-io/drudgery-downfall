@@ -1,5 +1,5 @@
 import preview from "#.storybook/preview.tsx";
-import { HealthChange } from "@/components/features/fights/health-change.tsx";
+import { HealthChange } from "@/client/features/fights/health-change.tsx";
 
 const meta = preview.meta({
   component: HealthChange,

@@ -12,15 +12,15 @@ import { newPassageKindName } from "#tests/shared/parts/new-passage/names.ts";
 import { t } from "#tests/shared/site-text.ts";
 import { named } from "#tests/shared/stable/named.ts";
 import { disconnectZoteroAction } from "@/actions/features/zotero/zotero-setup-actions.ts";
-import { NewPassageDialog } from "@/components/features/grimoires/new-passage-dialog.tsx";
-import { ZoteroPassagePage } from "@/components/features/zotero/zotero-passage-page.tsx";
-import { ZoteroSetupPanel } from "@/components/features/zotero/zotero-setup.tsx";
-import { MOST_ZOTERO_OBJECTS } from "@/constants/features/zotero/zotero.ts";
+import { NewPassageDialog } from "@/client/features/grimoires/new-passage-dialog.tsx";
+import { ZoteroPassagePage } from "@/client/features/zotero/zotero-passage-page.tsx";
+import { ZoteroSetupPanel } from "@/client/features/zotero/zotero-setup.tsx";
 import type {
   ZoteroOutcome,
   ZoteroSetup,
 } from "@/domain/features/zotero/zotero-setup.ts";
-import { grimoirePath } from "@/util/features/grimoires/grimoire-path.ts";
+import { MOST_ZOTERO_OBJECTS } from "@/shared/constants/zotero.ts";
+import { grimoirePath } from "@/shared/features/grimoires/grimoire-path.ts";
 
 const GRIMOIRE_ID = sampleGrimoireId();
 const ZOTERO_KEYS_PAGE = "https://www.zotero.org/settings/keys";

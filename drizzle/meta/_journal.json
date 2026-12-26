@@ -1086,6 +1086,20 @@
       "when": 1798175673191,
       "tag": "0154_allow_too_large_sync_problem",
       "breakpoints": true
+    },
+    {
+      "idx": 155,
+      "version": "7",
+      "when": 1798248849516,
+      "tag": "0155_analytics",
+      "breakpoints": true
+    },
+    {
+      "idx": 156,
+      "version": "7",
+      "when": 1798253456502,
+      "tag": "0156_cli_sign_in",
+      "breakpoints": true
     }
   ]
 }

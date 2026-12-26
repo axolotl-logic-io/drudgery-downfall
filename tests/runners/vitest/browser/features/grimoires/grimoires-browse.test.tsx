@@ -4,7 +4,7 @@ import { render } from "#tests/runners/vitest/browser/shared/render-with-text-te
 import { sampleGrimoireId } from "#tests/runners/vitest/shared/id-test-kit.ts";
 import { t } from "#tests/shared/site-text.ts";
 import { named } from "#tests/shared/stable/named.ts";
-import { GrimoiresBrowse } from "@/components/features/grimoires/grimoires-browse.tsx";
+import { GrimoiresBrowse } from "@/client/features/grimoires/grimoires-browse.tsx";
 import type { GrimoireListEntry } from "@/domain/features/grimoires/grimoire-list.ts";
 
 const CREATED_AT = new Date("2026-06-01T12:00:00Z");

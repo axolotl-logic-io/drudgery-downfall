@@ -33,7 +33,7 @@ import { readActivityNow } from "@/server/features/health/health-reads.ts";
 import { writePassageContents } from "@/server/features/passages/task-writes.ts";
 import { getDb } from "@/server/shared/db/client.ts";
 import { grimoireMembers } from "@/server/shared/db/tables/grimoire-members.ts";
-import { addDays } from "@/util/shared/local-date.ts";
+import { addDays } from "@/shared/local-date.ts";
 
 const CHECK_OFF_DAMAGE = 2;
 

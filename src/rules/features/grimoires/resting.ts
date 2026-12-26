@@ -1,6 +1,6 @@
-import { RESTING_DAYS } from "@/constants/features/grimoires/grimoires.ts";
-import { MS_PER_DAY, MS_PER_SECOND } from "@/constants/shared/time.ts";
 import type { GrimoireStatus } from "@/domain/features/grimoires/grimoire-status.ts";
+import { RESTING_DAYS } from "@/shared/constants/grimoires.ts";
+import { MS_PER_DAY, MS_PER_SECOND } from "@/shared/constants/time.ts";
 
 interface Activity {
   readonly status: GrimoireStatus;

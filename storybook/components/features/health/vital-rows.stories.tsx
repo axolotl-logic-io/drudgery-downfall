@@ -1,12 +1,12 @@
 import preview from "#.storybook/preview.tsx";
-import { Icon } from "@/components/base/icon.tsx";
-import { ProgressBar } from "@/components/base/progress-bar.tsx";
-import { HealthMeter } from "@/components/features/health/health-meter.tsx";
+import { Icon } from "@/client/base/icon.tsx";
+import { ProgressBar } from "@/client/base/progress-bar.tsx";
+import { HealthMeter } from "@/client/features/health/health-meter.tsx";
 import {
   VitalLabel,
   VitalRows,
   VitalValue,
-} from "@/components/features/health/vital-rows.tsx";
+} from "@/client/features/health/vital-rows.tsx";
 
 const meta = preview.meta({
   component: VitalRows,

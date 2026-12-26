@@ -11,7 +11,7 @@ import { writePassageContents } from "@/server/features/passages/task-writes.ts"
 import { markTaskPeriod } from "@/server/features/streaks/streak-writes.ts";
 import { getDb } from "@/server/shared/db/client.ts";
 import { tasks } from "@/server/shared/db/tables/passages.ts";
-import { localDate } from "@/util/shared/local-date.ts";
+import { localDate } from "@/shared/local-date.ts";
 import { taskIdentity } from "./stored-check-off-test-kit.ts";
 
 const NOW = new Date("2026-03-10T12:00:00Z");

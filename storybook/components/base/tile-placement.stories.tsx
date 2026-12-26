@@ -1,7 +1,7 @@
 import preview from "#.storybook/preview.tsx";
 import { duringReorder } from "#storybook/shared/reorder-frame.tsx";
-import type { ReorderTile } from "@/components/base/reorder-context.ts";
-import { TilePlacement } from "@/components/base/tile-placement.tsx";
+import type { ReorderTile } from "@/client/base/reorder-context.ts";
+import { TilePlacement } from "@/client/base/tile-placement.tsx";
 
 const SELECTED = "tasks";
 const TILES: readonly ReorderTile[] = [

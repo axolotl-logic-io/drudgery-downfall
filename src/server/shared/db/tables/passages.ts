@@ -14,17 +14,17 @@ import {
   uniqueIndex,
   uuid,
 } from "drizzle-orm/pg-core";
-import {
-  PASSAGE_KINDS,
-  PASSAGE_WORD_MAX,
-  TASK_LINE_MAX,
-} from "#src/constants/features/passages/passages.ts";
-import { CADENCES } from "#src/constants/features/streaks/streaks.ts";
 import type { PassageId } from "#src/domain/features/passages/passage.ts";
 import type { TaskId } from "#src/domain/features/passages/task.ts";
 import type { GrimoireId } from "#src/domain/shared/ids.ts";
 import { isOneLine } from "#src/server/shared/db/one-line.ts";
 import { isOneOf } from "#src/server/shared/db/one-of.ts";
+import {
+  PASSAGE_KINDS,
+  PASSAGE_WORD_MAX,
+  TASK_LINE_MAX,
+} from "#src/shared/constants/passages.ts";
+import { CADENCES } from "#src/shared/constants/streaks.ts";
 import { grimoires } from "./grimoires.ts";
 
 function passageNameKey(name: PgColumn | string): SQL<string> {

@@ -11,6 +11,11 @@ import { accountGrimoireIds } from "@/server/shared/db/grimoire-read-cache.ts";
 import { ownedGrimoireIds } from "@/server/shared/db/owner-scope.ts";
 import { expireOwnRead, expireReads } from "@/server/shared/db/read-cache.ts";
 import { grimoireInvitations } from "@/server/shared/db/tables/grimoire-members.ts";
+import {
+  deviceCodes,
+  oauthAccessTokens,
+  oauthRefreshTokens,
+} from "@/server/shared/db/tables/oauth.ts";
 import { sessions, verifications } from "@/server/shared/db/tables/sessions.ts";
 import { users } from "@/server/shared/db/tables/users.ts";
 import { writeTransaction } from "@/server/shared/db/write-transaction.ts";
@@ -21,8 +26,10 @@ function knownTimeZone(timeZone: string): SQL {
 }
 
 async function endEverySession(id: UserId): Promise<void> {
-  await withAppErrors("endEverySession", () =>
-    getDb().execute(sql`
+  await withAppErrors(
+    "endEverySession",
+    () =>
+      getDb().execute(sql`
       with ended_sessions as (
         delete from ${sessions} where ${sessions.userId} = ${id}
       ),
@@ -31,21 +38,36 @@ async function endEverySession(id: UserId): Promise<void> {
         where ${like(verifications.identifier, `${SIGN_IN_LINK_PREFIX}%`)}
           and ${LINK_EMAIL} =
             (select ${users.email} from ${users} where ${users.id} = ${id})
+      ),
+      ended_cli_access as (
+        delete from ${oauthAccessTokens}
+        where ${oauthAccessTokens.userId} = ${id}
+      ),
+      ended_cli_sign_ins as (
+        delete from ${oauthRefreshTokens}
+        where ${oauthRefreshTokens.userId} = ${id}
+      ),
+      ended_cli_codes as (
+        delete from ${deviceCodes} where ${deviceCodes.userId} = ${id}
       )
       update ${grimoireInvitations}
       set token_hash = null, link_expires_at = null
       where ${grimoireInvitations.inviteeId} = ${id}
     `),
+    id,
   );
 }
 
 async function saveUserName(owner: UserId, name: string): Promise<void> {
-  const [saved] = await withAppErrors("saveUserName", () =>
-    getDb()
-      .update(users)
-      .set({ name })
-      .where(eq(users.id, owner))
-      .returning({ grimoires: accountGrimoireIds(owner) }),
+  const [saved] = await withAppErrors(
+    "saveUserName",
+    () =>
+      getDb()
+        .update(users)
+        .set({ name })
+        .where(eq(users.id, owner))
+        .returning({ grimoires: accountGrimoireIds(owner) }),
+    owner,
   );
   expireReads({ accounts: [owner], grimoires: saved?.grimoires ?? [] });
   expireOwnRead(owner, "user");
@@ -55,26 +77,30 @@ async function saveTimeZone(
   owner: UserId,
   timeZone: string,
 ): Promise<"saved" | "missing"> {
-  const [saved] = await writeTransaction("saveTimeZone", async (tx) => {
-    const [account] = await tx
-      .select({
-        fighters: unsavedFighters(sql`
+  const [saved] = await writeTransaction(
+    "saveTimeZone",
+    async (tx) => {
+      const [account] = await tx
+        .select({
+          fighters: unsavedFighters(sql`
           select ${owner}::uuid
           union all
           select user_id from grimoire_members
           where grimoire_id in ${ownedGrimoireIds(owner)}
         `),
-      })
-      .from(users)
-      .where(eq(users.id, owner))
-      .for("no key update");
-    await saveEndedFights(tx, account?.fighters ?? []);
-    return await tx
-      .update(users)
-      .set({ timeZone })
-      .where(and(eq(users.id, owner), isNotNull(knownTimeZone(timeZone))))
-      .returning({ grimoires: accountGrimoireIds(owner) });
-  });
+        })
+        .from(users)
+        .where(eq(users.id, owner))
+        .for("no key update");
+      await saveEndedFights(tx, account?.fighters ?? []);
+      return await tx
+        .update(users)
+        .set({ timeZone })
+        .where(and(eq(users.id, owner), isNotNull(knownTimeZone(timeZone))))
+        .returning({ grimoires: accountGrimoireIds(owner) });
+    },
+    owner,
+  );
   if (saved === undefined) {
     return "missing";
   }

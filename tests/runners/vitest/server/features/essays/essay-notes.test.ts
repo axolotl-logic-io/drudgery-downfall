@@ -9,7 +9,6 @@ import { testData } from "#tests/shared/test-database/data-test-kit.ts";
 import { readEssayNotes } from "#tests/shared/test-database/page-reads-test-kit.ts";
 import { testUser } from "#tests/shared/test-database/user-test-kit.ts";
 import { saveEssayNoteAction } from "@/actions/features/essays/essay-actions.ts";
-import { NOTE_MAX } from "@/constants/features/notes/notes.ts";
 import type { User } from "@/domain/features/accounts/user.ts";
 import type { EssayAddress } from "@/domain/features/essays/essay-address.ts";
 import type {
@@ -17,6 +16,7 @@ import type {
   RemovedNote,
 } from "@/domain/features/essays/essay-note.ts";
 import { removeFromGrimoire } from "@/server/features/grimoires/membership-writes.ts";
+import { NOTE_MAX } from "@/shared/constants/notes.ts";
 
 async function removeNote(
   address: EssayAddress,

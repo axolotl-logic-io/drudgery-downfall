@@ -1,6 +1,6 @@
 import { z } from "zod";
-import { NOTE_MAX } from "@/constants/features/notes/notes.ts";
 import { isWithinLength } from "@/domain/shared/one-line-text.ts";
+import { NOTE_MAX } from "@/shared/constants/notes.ts";
 
 const NEWLINE = /\r\n?|[\u2028\u2029]/gu;
 const BLANK_LINES = /\n{3,}/gu;

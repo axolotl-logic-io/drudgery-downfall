@@ -11,7 +11,7 @@ import {
 } from "#tests/runners/playwright/shared/stable/playwright.ts";
 import { t } from "#tests/shared/site-text.ts";
 import { named } from "#tests/shared/stable/named.ts";
-import { obsTimerPath } from "@/util/features/timer/shared-timer-path.ts";
+import { obsTimerPath } from "@/client/shared/features/timer/shared-timer-path.ts";
 
 const DEFAULT_WORK_MINUTES = 50;
 const NEW_BREAK_MINUTES = 5;

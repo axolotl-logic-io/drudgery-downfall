@@ -1,7 +1,7 @@
 import { Tabs } from "@base-ui/react/tabs";
 import type { ComponentProps } from "react";
 import preview from "#.storybook/preview.tsx";
-import { Tab, TabList } from "@/components/base/tabs.tsx";
+import { Tab, TabList } from "@/client/base/tabs.tsx";
 
 const PANELS = [
   { value: "mla", label: "MLA", body: "Ellis, Mara. Herbariums. 2019." },

@@ -9,7 +9,6 @@ import {
   startCurrentTimerAction,
   stopCurrentTimerAction,
 } from "@/actions/features/timer/current-timer-actions.ts";
-import { EMPTY_TIMER } from "@/constants/features/timer/timer.ts";
 import type { CurrentTimer } from "@/domain/features/timer/current-timer.ts";
 import {
   readCurrentTimer,
@@ -21,6 +20,7 @@ import {
 } from "@/server/features/timer/current-timer-writes.ts";
 import { getDb } from "@/server/shared/db/client.ts";
 import { accountTimers } from "@/server/shared/db/tables/account-timers.ts";
+import { EMPTY_TIMER } from "@/shared/constants/timer.ts";
 
 const FIRST = { workMinutes: 25, breakMinutes: 5 };
 const SECOND = { workMinutes: 50, breakMinutes: 10 };

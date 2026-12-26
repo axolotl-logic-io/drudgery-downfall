@@ -1,5 +1,4 @@
 import { z } from "zod";
-import { CITATION_TEXT_MAX } from "@/constants/features/essays/essays.ts";
 import type { Passage } from "@/domain/features/passages/passage.ts";
 import {
   type WorksCitedEntry,
@@ -11,6 +10,7 @@ import type {
   StoredCitation,
 } from "@/server/features/essays/citation-reads.ts";
 import type { Row } from "@/server/shared/db/read-rows.ts";
+import { CITATION_TEXT_MAX } from "@/shared/constants/essays.ts";
 
 const CITATION_TEXT = z
   .string()

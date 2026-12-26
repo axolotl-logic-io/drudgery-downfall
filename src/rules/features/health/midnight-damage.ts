@@ -14,7 +14,7 @@ import {
   firstPeriod,
   periodOf,
 } from "@/rules/features/streaks/streaks.ts";
-import { addDays, localDate, startOfDate } from "@/util/shared/local-date.ts";
+import { addDays, localDate, startOfDate } from "@/shared/local-date.ts";
 
 function activeTasks(tasks: readonly WatchedTask[]): readonly WatchedTask[] {
   return tasks.filter(({ active }) => active);

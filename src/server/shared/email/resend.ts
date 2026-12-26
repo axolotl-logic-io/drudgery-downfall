@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { HTTP_STATUS } from "@/constants/shared/http-status.ts";
+import { HTTP_STATUS } from "@/server/constants/http-status.ts";
 import {
   EmailError,
   type EmailProblem,

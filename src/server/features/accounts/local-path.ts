@@ -3,7 +3,7 @@ import {
   PAGE_ADDRESS_HEADER,
   SIGN_IN_DESTINATION_PARAMETER,
   SIGN_IN_PATH,
-} from "@/constants/shared/routes.ts";
+} from "@/shared/constants/routes.ts";
 
 // Must never match another site's address, such as "//host" or "/\host".
 const LOCAL_PATH = /^(?!\/(?:api|login|signup)(?:\/|$))(?:\/[\w-]+)+$/u;

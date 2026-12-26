@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
 import { t } from "#tests/shared/site-text.ts";
-import { HTTP_STATUS } from "@/constants/shared/http-status.ts";
+import { HTTP_STATUS } from "@/server/constants/http-status.ts";
 import type { EmailMessage } from "@/server/shared/email/email-message.ts";
 import { sendWithResend } from "@/server/shared/email/resend.ts";
 

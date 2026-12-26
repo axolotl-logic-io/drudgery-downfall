@@ -3,8 +3,8 @@ import { page } from "vitest/browser";
 import { render } from "#tests/runners/vitest/browser/shared/render-with-text-test-kit.tsx";
 import { t } from "#tests/shared/site-text.ts";
 import { named } from "#tests/shared/stable/named.ts";
-import { SoundChoices } from "@/components/features/sounds/sound-choices.tsx";
-import { SOUND_PREFERENCES_KEY } from "@/components/features/sounds/sound-effects.ts";
+import { SoundChoices } from "@/client/features/sounds/sound-choices.tsx";
+import { SOUND_PREFERENCES_KEY } from "@/client/features/sounds/sound-effects.ts";
 
 describe("a sound choice that the browser refuses to store", () => {
   test("shows until another tab changes the stored choices", async () => {

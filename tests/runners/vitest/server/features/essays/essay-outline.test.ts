@@ -22,7 +22,7 @@ import { saveParagraph } from "@/server/features/essays/paragraph-writes.ts";
 import { savePassage } from "@/server/features/passages/passage-writes.ts";
 import { getDb } from "@/server/shared/db/client.ts";
 import { essayWordChanges } from "@/server/shared/db/tables/essays.ts";
-import { outlineSummary } from "@/util/features/essays/outline.ts";
+import { outlineSummary } from "@/shared/features/essays/outline.ts";
 
 function nodeLabel(node: OutlineNode): string {
   return node.kind === "section" ? node.name : node.content;

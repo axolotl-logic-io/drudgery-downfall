@@ -2,11 +2,11 @@ import type { JSX } from "react";
 import preview from "#.storybook/preview.tsx";
 import type { PlayContext } from "#storybook/shared/play-open.ts";
 import { StoryState } from "#storybook/shared/story-state.tsx";
-import { Button } from "@/components/base/button.tsx";
+import { Button } from "@/client/base/button.tsx";
 import {
   ExperienceFeedback,
   ReportExperienceTotal,
-} from "@/components/features/experience/experience-feedback.tsx";
+} from "@/client/features/experience/experience-feedback.tsx";
 import type { MonsterDamage } from "@/domain/features/experience/feedback-totals.ts";
 import { USER_ID } from "@/domain/shared/ids.ts";
 

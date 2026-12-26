@@ -1,12 +1,12 @@
 import { describe, expect, test } from "vitest";
-import { LONGEST_MINUTES } from "@/constants/features/timer/timer.ts";
-import { MS_PER_MINUTE, MS_PER_SECOND } from "@/constants/shared/time.ts";
 import type { TimerSchedule } from "@/domain/features/timer/schedule.ts";
+import { MS_PER_MINUTE, MS_PER_SECOND } from "@/shared/constants/time.ts";
+import { LONGEST_MINUTES } from "@/shared/constants/timer.ts";
 import {
   msUntilNextSecond,
   sprintStartMs,
   timerPhaseAt,
-} from "@/util/features/timer/schedule.ts";
+} from "@/shared/features/timer/schedule.ts";
 
 const T = Date.parse("2026-11-15T09:00:00Z");
 const WORK = 50;

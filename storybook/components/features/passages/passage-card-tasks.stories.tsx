@@ -6,8 +6,8 @@ import {
   TASKS,
   THESIS_ID,
 } from "#storybook/shared/passages.ts";
-import { PassageCardTasks } from "@/components/features/passages/passage-card-tasks.tsx";
-import { grimoirePath } from "@/util/features/grimoires/grimoire-path.ts";
+import { PassageCardTasks } from "@/client/features/passages/passage-card-tasks.tsx";
+import { grimoirePath } from "@/shared/features/grimoires/grimoire-path.ts";
 
 const ROWS: JSX.Element = (
   <ul className="px-1.5">

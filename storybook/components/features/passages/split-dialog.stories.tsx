@@ -2,8 +2,8 @@ import { expect, fn, screen } from "storybook/test";
 import preview from "#.storybook/preview.tsx";
 import type { PlayContext } from "#storybook/shared/play-open.ts";
 import { t } from "#tests/shared/site-text.ts";
-import { SplitDialog } from "@/components/features/passages/split-dialog.tsx";
-import type { Refuse } from "@/components/features/passages/task-draft.ts";
+import { SplitDialog } from "@/client/features/passages/split-dialog.tsx";
+import type { Refuse } from "@/client/features/passages/task-draft.ts";
 
 const PARTS = ["Draft the abstract", "Book the reading room"] as const;
 

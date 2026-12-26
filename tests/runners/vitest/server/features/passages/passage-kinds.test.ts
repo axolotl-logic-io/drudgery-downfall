@@ -7,12 +7,12 @@ import {
 } from "#tests/runners/vitest/server/shared/lock-test-kit.ts";
 import { checkOffAt } from "#tests/runners/vitest/server/shared/stored-check-off-test-kit.ts";
 import { savedPassage } from "#tests/shared/test-database/data-test-kit.ts";
-import { MS_PER_DAY } from "@/constants/shared/time.ts";
 import type { NamedPassageSettings } from "@/domain/features/passages/passage.ts";
 import { savePassage } from "@/server/features/passages/passage-writes.ts";
 import { writePassageContents } from "@/server/features/passages/task-writes.ts";
 import { getDb } from "@/server/shared/db/client.ts";
 import { passages } from "@/server/shared/db/tables/passages.ts";
+import { MS_PER_DAY } from "@/shared/constants/time.ts";
 import { checkedNumbers, tasksOf } from "./relocation-test-kit.ts";
 import { twoGrimoires } from "./two-grimoires-test-kit.ts";
 

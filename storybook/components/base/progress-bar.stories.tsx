@@ -1,5 +1,5 @@
 import preview from "#.storybook/preview.tsx";
-import { ProgressBar } from "@/components/base/progress-bar.tsx";
+import { ProgressBar } from "@/client/base/progress-bar.tsx";
 
 const meta = preview.meta({
   component: ProgressBar,

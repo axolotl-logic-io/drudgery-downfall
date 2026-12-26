@@ -81,8 +81,10 @@ async function changeSnoozes(
   change: SnoozeChange,
   now?: Date,
 ): Promise<SnoozeResult> {
-  const result = await writeTransaction("changeSnoozes", (tx) =>
-    changeWithin(tx, user, change, now),
+  const result = await writeTransaction(
+    "changeSnoozes",
+    (tx) => changeWithin(tx, user, change, now),
+    user,
   );
   expireAfterWrite(user, result === "saved", "snoozes");
   return result;

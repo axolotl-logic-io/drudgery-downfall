@@ -7,7 +7,7 @@ import {
 } from "#storybook/shared/essays.ts";
 import { playOpen } from "#storybook/shared/play-open.ts";
 import { t } from "#tests/shared/site-text.ts";
-import { ParagraphDock } from "@/components/features/essays/paragraph-dock.tsx";
+import { ParagraphDock } from "@/client/features/essays/paragraph-dock.tsx";
 
 const meta = preview.meta({
   component: ParagraphDock,

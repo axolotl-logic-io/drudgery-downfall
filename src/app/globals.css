@@ -3,29 +3,29 @@
 @import "tailwindcss/preflight.css" layer(base);
 @import "tailwindcss/utilities.css" layer(utilities);
 
-@import "#src/components/features/appearance/theme.css" layer(base);
+@import "#src/client/features/appearance/theme.css" layer(base);
 /* biome-ignore lint/nursery/useLayeredStyles: Tailwind registers custom utilities at the top level and emits them in the utilities layer. */
-@import "#src/components/base/buttons.css";
+@import "#src/client/base/buttons.css";
 /* biome-ignore lint/nursery/useLayeredStyles: Tailwind registers custom utilities at the top level and emits them in the utilities layer. */
-@import "#src/components/features/notes/note-layout.css";
+@import "#src/client/features/notes/note-layout.css";
 /* biome-ignore lint/nursery/useLayeredStyles: Tailwind registers custom utilities at the top level and emits them in the utilities layer. */
-@import "#src/components/features/passages/passage-layout.css";
+@import "#src/client/features/passages/passage-layout.css";
 /* biome-ignore lint/nursery/useLayeredStyles: Tailwind registers custom utilities at the top level and emits them in the utilities layer. */
-@import "#src/components/features/pins/pin-layout.css";
+@import "#src/client/features/pins/pin-layout.css";
 /* biome-ignore lint/nursery/useLayeredStyles: Tailwind registers custom utilities at the top level and emits them in the utilities layer. */
-@import "#src/components/features/site/site-layout.css";
+@import "#src/client/features/site/site-layout.css";
 /* biome-ignore lint/nursery/useLayeredStyles: Tailwind registers custom utilities at the top level and emits them in the utilities layer. */
-@import "#src/components/features/timer/timer-layout.css";
+@import "#src/client/features/timer/timer-layout.css";
 /* biome-ignore lint/nursery/useLayeredStyles: Tailwind registers custom utilities at the top level and emits them in the utilities layer. */
-@import "#src/components/features/fights/fight-layout.css";
+@import "#src/client/features/fights/fight-layout.css";
 /* biome-ignore lint/nursery/useLayeredStyles: Essay styles declare their own components layer. */
-@import "#src/components/features/essays/essay-layout.css";
+@import "#src/client/features/essays/essay-layout.css";
 
 /* biome-ignore lint/nursery/useLayeredStyles: Combobox styles declare their own base layer. */
-@import "#src/components/base/field.css";
-@import "#src/components/features/grimoires/grimoire-layout.css" layer(theme);
-@import "#src/components/features/streaks/streak-table.css" layer(theme);
-@import "#src/components/features/zotero/zotero-layout.css" layer(theme);
+@import "#src/client/base/field.css";
+@import "#src/client/features/grimoires/grimoire-layout.css" layer(theme);
+@import "#src/client/features/streaks/streak-table.css" layer(theme);
+@import "#src/client/features/zotero/zotero-layout.css" layer(theme);
 
 @source not "../**/*.test.{ts,tsx}";
 @source not "../../storybook/**/*.stories.{ts,tsx}";

@@ -1,7 +1,7 @@
 import preview from "#.storybook/preview.tsx";
 import { t } from "#tests/shared/site-text.ts";
-import { Button } from "@/components/base/button.tsx";
-import { ProblemPanel } from "@/components/base/problem-panel.tsx";
+import { Button } from "@/client/base/button.tsx";
+import { ProblemPanel } from "@/client/base/problem-panel.tsx";
 
 const meta = preview.meta({
   component: ProblemPanel,

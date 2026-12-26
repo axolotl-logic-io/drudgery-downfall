@@ -4,7 +4,7 @@ import preview from "#.storybook/preview.tsx";
 import { MEMBER_ID, OWNER_ID } from "#storybook/shared/people.ts";
 import type { PlayContext } from "#storybook/shared/play-open.ts";
 import { t } from "#tests/shared/site-text.ts";
-import { PersonRow } from "@/components/features/grimoires/grimoire-person-row.tsx";
+import { PersonRow } from "@/client/features/grimoires/grimoire-person-row.tsx";
 import type { GrimoirePerson } from "@/domain/features/grimoires/membership.ts";
 import { USER_ID } from "@/domain/shared/ids.ts";
 

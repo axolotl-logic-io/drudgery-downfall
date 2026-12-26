@@ -1,5 +1,5 @@
 import preview from "#.storybook/preview.tsx";
-import { FrameCorners } from "@/components/base/frame-corners.tsx";
+import { FrameCorners } from "@/client/base/frame-corners.tsx";
 
 const meta = preview.meta({
   component: FrameCorners,

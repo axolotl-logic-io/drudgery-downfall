@@ -9,8 +9,8 @@ import {
   SECTION_NODE,
   SUBSECTION_NODE,
 } from "#storybook/shared/essays.ts";
-import { ReorderableList } from "@/components/base/reorderable-list.tsx";
-import { EssayNode } from "@/components/features/essays/essay-node.tsx";
+import { ReorderableList } from "@/client/base/reorderable-list.tsx";
+import { EssayNode } from "@/client/features/essays/essay-node.tsx";
 
 const OUTLINE_TREE = {
   place: fn(),

@@ -8,9 +8,9 @@ import {
   type ExportBlock,
   type ExportFormat,
   exportHtml,
-} from "@/components/features/essays/export-formats.ts";
-import { ExportPreview } from "@/components/features/essays/export-preview.tsx";
-import { WORD_PAPER } from "@/components/features/essays/export-word.ts";
+} from "@/client/features/essays/export-formats.ts";
+import { ExportPreview } from "@/client/features/essays/export-preview.tsx";
+import { WORD_PAPER } from "@/client/features/essays/export-word.ts";
 
 const { textSize, lineHeight, margin }: typeof WORD_PAPER = WORD_PAPER;
 const { indent, sectionIndent, sectionIndentLevels }: typeof WORD_PAPER =

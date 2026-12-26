@@ -2,19 +2,11 @@ import { drizzleAdapter } from "better-auth/adapters/drizzle";
 import { createAuthEndpoint } from "better-auth/api";
 import { type BetterAuthOptions, betterAuth } from "better-auth/minimal";
 import { magicLink } from "better-auth/plugins/magic-link";
-import { type SQL, sql } from "drizzle-orm";
+import { eq, type SQL, sql } from "drizzle-orm";
 import { drizzle } from "drizzle-orm/node-postgres";
 import { getTranslations } from "next-intl/server";
 import { z } from "zod";
-import { SIGN_IN_LINK_MINUTES } from "@/constants/features/accounts/accounts.ts";
-import {
-  SIGN_IN_DESTINATION_PARAMETER,
-  SIGN_IN_LINK_PATH,
-} from "@/constants/shared/routes.ts";
-import {
-  SECONDS_PER_DAY,
-  SECONDS_PER_MINUTE,
-} from "@/constants/shared/time.ts";
+import type { UserId } from "@/domain/shared/ids.ts";
 import {
   linkOrigin,
   newToken,
@@ -22,7 +14,7 @@ import {
 import { SESSION_COOKIE_NAME } from "@/server/features/accounts/session-cookie.ts";
 import { signInLinkEmail } from "@/server/features/accounts/sign-in-link-email.ts";
 import { hexHmacSha256, hexSha256 } from "@/server/shared/crypto.ts";
-import { getPool } from "@/server/shared/db/client.ts";
+import { getDb, getPool } from "@/server/shared/db/client.ts";
 import {
   accounts,
   sessionRelations,
@@ -34,6 +26,16 @@ import { sendEmailWithRetries } from "@/server/shared/email/send-email.ts";
 import { readSessionSecret } from "@/server/shared/env.ts";
 import { databaseErrorCase } from "@/server/shared/errors/database-errors.ts";
 import { logFailure } from "@/server/shared/errors/error-log.ts";
+import { systemNow } from "@/shared/clock.ts";
+import { SIGN_IN_LINK_MINUTES } from "@/shared/constants/accounts.ts";
+import {
+  SIGN_IN_DESTINATION_PARAMETER,
+  SIGN_IN_LINK_PATH,
+} from "@/shared/constants/routes.ts";
+import {
+  SECONDS_PER_DAY,
+  SECONDS_PER_MINUTE,
+} from "@/shared/constants/time.ts";
 
 const SESSION_DAYS = 30;
 const SIGN_IN_LINK_PREFIX = "magic-link:";
@@ -66,21 +68,29 @@ const startSession = createAuthEndpoint(
   },
 );
 
+// Someone whose session had already expired wasn't signed in.
+async function deleteSession(token: string): Promise<UserId | undefined> {
+  const [ended] = await getDb()
+    .delete(sessions)
+    .where(eq(sessions.token, token))
+    .returning({ user: sessions.userId, expiresAt: sessions.expiresAt });
+  return ended !== undefined && ended.expiresAt > systemNow()
+    ? ended.user
+    : undefined;
+}
+
 const endSession = createAuthEndpoint(
   "/end-session",
   { method: "POST", requireHeaders: true, metadata: { SERVER_ONLY: true } },
   async (ctx) => {
-    const { adapter, authCookies, secret } = ctx.context;
+    const { authCookies, secret } = ctx.context;
     const token = await ctx.getSignedCookie(
       authCookies.sessionToken.name,
       secret,
     );
     if (typeof token === "string" && token !== "") {
       try {
-        await adapter.delete({
-          model: "session",
-          where: [{ field: "token", value: token }],
-        });
+        return ctx.json({ user: await deleteSession(token) });
       } catch (error) {
         logFailure(
           "app-error",
@@ -90,7 +100,7 @@ const endSession = createAuthEndpoint(
         );
       }
     }
-    return ctx.json({ ended: true });
+    return ctx.json({ user: undefined });
   },
 );
 
@@ -153,18 +163,24 @@ function logBetterAuth(
   logFailure("app-error", level, "Better Auth", new Error(message, { cause }));
 }
 
-const OPTIONS: Omit<AuthOptions, "secret" | "baseURL"> = {
-  get database(): ReturnType<typeof drizzleAdapter> {
-    const schema = {
-      user: users,
-      session: sessions,
-      account: accounts,
-      verification: verifications,
-      sessionRelations,
-    };
-    const db = drizzle({ client: getPool(), schema });
-    return drizzleAdapter(db, { provider: "pg", schema });
-  },
+const SITE_AUTH_TABLES: {
+  readonly user: typeof users;
+  readonly session: typeof sessions;
+  readonly account: typeof accounts;
+  readonly verification: typeof verifications;
+  readonly sessionRelations: typeof sessionRelations;
+} = {
+  user: users,
+  session: sessions,
+  account: accounts,
+  verification: verifications,
+  sessionRelations,
+};
+
+const SITE_AUTH_OPTIONS: Omit<
+  AuthOptions,
+  "secret" | "baseURL" | "database" | "plugins"
+> = {
   logger: { log: logBetterAuth },
   telemetry: { enabled: false },
   rateLimit: { enabled: false },
@@ -191,19 +207,6 @@ const OPTIONS: Omit<AuthOptions, "secret" | "baseURL"> = {
       },
     },
   },
-  plugins: [
-    magicLink({
-      expiresIn: SIGN_IN_LINK_MINUTES * SECONDS_PER_MINUTE,
-      disableSignUp: true,
-      generateToken: newToken,
-      storeToken: {
-        type: "custom-hasher",
-        hash: (token: string) => Promise.resolve(hexSha256(token)),
-      },
-      sendMagicLink: sendSignInLink,
-    }),
-    { id: "site-sessions", endpoints: { startSession, endSession } },
-  ],
 };
 
 type Auth = ReturnType<typeof betterAuth<AuthOptions>>;
@@ -215,10 +218,26 @@ function authSecret(): string {
 }
 
 function makeAuth(): Auth {
+  const schema = SITE_AUTH_TABLES;
+  const db = drizzle({ client: getPool(), schema });
   return betterAuth<AuthOptions>({
-    ...OPTIONS,
+    ...SITE_AUTH_OPTIONS,
+    database: drizzleAdapter(db, { provider: "pg", schema }),
     secret: authSecret(),
     baseURL: linkOrigin(),
+    plugins: [
+      magicLink({
+        expiresIn: SIGN_IN_LINK_MINUTES * SECONDS_PER_MINUTE,
+        disableSignUp: true,
+        generateToken: newToken,
+        storeToken: {
+          type: "custom-hasher",
+          hash: (token: string) => Promise.resolve(hexSha256(token)),
+        },
+        sendMagicLink: sendSignInLink,
+      }),
+      { id: "site-sessions", endpoints: { startSession, endSession } },
+    ],
   });
 }
 
@@ -236,5 +255,7 @@ export {
   authSecret,
   LINK_EMAIL,
   SIGN_IN_LINK_PREFIX,
+  SITE_AUTH_OPTIONS,
+  SITE_AUTH_TABLES,
   signInLinkIdentifier,
 };

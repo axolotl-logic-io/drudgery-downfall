@@ -1,4 +1,5 @@
 import { describe, expect, test } from "vitest";
+import { afterTasksDone } from "#tests/runners/vitest/server/shared/after-test-kit.ts";
 import { spyOnErrorLog } from "#tests/runners/vitest/server/shared/error-log-test-kit.ts";
 import { expectRedirect } from "#tests/runners/vitest/server/shared/navigation-test-kit.ts";
 import {
@@ -16,14 +17,15 @@ import {
   signOutAction,
   signOutEverywhereAction,
 } from "@/actions/features/accounts/settings-actions.ts";
-import { SIGN_IN_PATH } from "@/constants/shared/routes.ts";
 import { currentUser } from "@/server/features/accounts/current-user.ts";
 import { SESSION_COOKIE_NAME } from "@/server/features/accounts/session-cookie.ts";
-import { AppError } from "@/util/shared/app-error.ts";
+import { AppError } from "@/shared/app-error.ts";
+import { SIGN_IN_PATH } from "@/shared/constants/routes.ts";
 
 const ALTERED = "AAAAAAAA";
 const MANY_SESSIONS = 6;
-const ANY = /./u;
+// A transaction that can't begin would keep its connection.
+const ANY = /^(?!begin|commit|rollback)/iu;
 const WRITE = /^\s*(?:with|delete|update|insert)\b/iu;
 
 function signedParts(
@@ -142,15 +144,17 @@ describe("signing out", () => {
   );
 
   test("each sign-out sends the same statements, however many sessions there are", async () => {
+    async function signOutWith(action: () => unknown): Promise<void> {
+      await expectRedirect(action, SIGN_IN_PATH);
+      await afterTasksDone();
+    }
     async function statementsWith(sessions: number): Promise<string[][]> {
       const user = await testUser();
       await Promise.all(Array.from({ length: sessions }, () => signIn(user)));
-      const here = await statementsOf(() =>
-        expectRedirect(signOutAction, SIGN_IN_PATH),
-      );
+      const here = await statementsOf(() => signOutWith(signOutAction));
       await signIn(user);
       const everywhere = await statementsOf(() =>
-        expectRedirect(signOutEverywhereAction, SIGN_IN_PATH),
+        signOutWith(signOutEverywhereAction),
       );
       return [here, everywhere];
     }
@@ -200,8 +204,15 @@ describe("signing out", () => {
       expect(log).toHaveBeenCalledTimes(1);
 
       await expectRedirect(signOutAction, SIGN_IN_PATH);
+      await afterTasksDone();
 
-      expect(log).toHaveBeenCalledTimes(2);
+      expect(
+        log.mock.calls.map(([message]: readonly unknown[]) => message),
+      ).toStrictEqual([
+        "[app-error] database-unreachable in sessionUser",
+        "[app-error] database-unreachable in endSession",
+        "[tracking-error] unsaved in countSignedOut",
+      ]);
       expect(JSON.stringify(log.mock.calls)).not.toContain(token);
     } finally {
       failing.mockRestore();

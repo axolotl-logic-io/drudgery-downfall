@@ -4,11 +4,11 @@ import { t } from "#tests/shared/site-text.ts";
 import {
   type PassageSummary,
   passageSize,
-} from "@/components/features/passages/passage-summary.ts";
+} from "@/client/features/passages/passage-summary.ts";
 import { PASSAGE_ID } from "@/domain/features/passages/passage.ts";
 import { TASK_ID } from "@/domain/features/passages/task.ts";
 import { GRIMOIRE_ID } from "@/domain/shared/ids.ts";
-import { grimoirePath } from "@/util/features/grimoires/grimoire-path.ts";
+import { grimoirePath } from "@/shared/features/grimoires/grimoire-path.ts";
 
 const GRIMOIRE = GRIMOIRE_ID.parse("3f6c2a1e-8b4d-4c5e-9f0a-1b2c3d4e5f60");
 const TASKS = PASSAGE_ID.parse("1a2b3c4d-5e6f-4a7b-8c9d-0e1f2a3b4c5d");

@@ -7,7 +7,7 @@ const PACKAGES = /\/node_modules\//u;
 // render.
 const SERVER_COMPONENTS = [
   /\/src\/app\/(?!.*error\.tsx$)/u,
-  /\/src\/components\/features\/site\/(?:header-at|site-header)\.tsx$/u,
+  /\/src\/client\/features\/site\/(?:header-at|site-header)\.tsx$/u,
 ];
 
 export function compiledReactPlugin(): PluginOption {

@@ -1,5 +1,5 @@
 import preview from "#.storybook/preview.tsx";
-import { BackLink } from "@/components/base/back-link.tsx";
+import { BackLink } from "@/client/base/back-link.tsx";
 
 const meta = preview.meta({
   component: BackLink,

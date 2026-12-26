@@ -17,7 +17,7 @@ import { writePassageContents } from "@/server/features/passages/task-writes.ts"
 import { getDb } from "@/server/shared/db/client.ts";
 import { events } from "@/server/shared/db/tables/events.ts";
 import { tallyDays } from "@/server/shared/db/tables/tallies.ts";
-import { localDate } from "@/util/shared/local-date.ts";
+import { localDate } from "@/shared/local-date.ts";
 
 const ROLES = [
   "owner",

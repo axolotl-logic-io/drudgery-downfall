@@ -3,7 +3,7 @@ import { expect, test, vi } from "vitest";
 import { spyOnErrorLog } from "#tests/runners/vitest/server/shared/error-log-test-kit.ts";
 import type { Transaction } from "@/server/shared/db/client.ts";
 import { writeTransaction } from "@/server/shared/db/write-transaction.ts";
-import { AppError } from "@/util/shared/app-error.ts";
+import { AppError } from "@/shared/app-error.ts";
 
 const DEADLOCK = "40P01";
 

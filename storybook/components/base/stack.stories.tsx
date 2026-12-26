@@ -1,6 +1,6 @@
 import preview from "#.storybook/preview.tsx";
-import { Panel } from "@/components/base/panel.tsx";
-import { Stack } from "@/components/base/stack.tsx";
+import { Panel } from "@/client/base/panel.tsx";
+import { Stack } from "@/client/base/stack.tsx";
 
 const meta = preview.meta({
   component: Stack,

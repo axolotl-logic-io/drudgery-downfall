@@ -5,7 +5,7 @@ import type { PinResult } from "@/domain/shared/pins.ts";
 import { homePins } from "@/server/features/home/home-pins.ts";
 import { writePins } from "@/server/shared/db/pin-write.ts";
 import { users } from "@/server/shared/db/tables/users.ts";
-import { withPinChange } from "@/util/features/passages/passage-pin-layout.ts";
+import { withPinChange } from "@/shared/features/passages/passage-pin-layout.ts";
 
 function changeHomePins(
   user: UserId,

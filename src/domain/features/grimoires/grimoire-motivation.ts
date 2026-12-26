@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { MOTIVATION_MAX } from "@/constants/features/grimoires/grimoires.ts";
+import { MOTIVATION_MAX } from "@/shared/constants/grimoires.ts";
 
 const MOTIVATION = z
   .string()

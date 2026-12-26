@@ -2,7 +2,7 @@ import { createRef, type JSX } from "react";
 import preview from "#.storybook/preview.tsx";
 import { playOpen } from "#storybook/shared/play-open.ts";
 import { StoryState } from "#storybook/shared/story-state.tsx";
-import { CadenceMenu } from "@/components/features/passages/cadence-menu.tsx";
+import { CadenceMenu } from "@/client/features/passages/cadence-menu.tsx";
 import type { Cadence } from "@/domain/features/streaks/streaks.ts";
 
 function cadenceMenu(

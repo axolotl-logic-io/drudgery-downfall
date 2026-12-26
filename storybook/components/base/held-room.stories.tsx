@@ -1,6 +1,6 @@
 import preview from "#.storybook/preview.tsx";
-import { Notice } from "@/components/base/form-message.tsx";
-import { HeldRoom } from "@/components/base/held-room.tsx";
+import { Notice } from "@/client/base/form-message.tsx";
+import { HeldRoom } from "@/client/base/held-room.tsx";
 
 const meta = preview.meta({
   component: HeldRoom,

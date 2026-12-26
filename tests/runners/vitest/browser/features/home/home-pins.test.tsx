@@ -12,9 +12,9 @@ import {
 import { t } from "#tests/shared/site-text.ts";
 import { named } from "#tests/shared/stable/named.ts";
 import { changeHomePinAction } from "@/actions/features/home/home-pin-actions.ts";
-import { HomePins } from "@/components/features/home/home-pins.tsx";
-import type { HomeWidgetView } from "@/components/features/home/home-widget-view.ts";
-import { STREAKS_ID } from "@/components/features/streaks/streaks-id.ts";
+import { HomePins } from "@/client/features/home/home-pins.tsx";
+import type { HomeWidgetView } from "@/client/features/home/home-widget-view.ts";
+import { STREAKS_ID } from "@/client/features/streaks/streaks-id.ts";
 import {
   HOME_WIDGET,
   type HomePin,

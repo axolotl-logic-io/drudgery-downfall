@@ -4,7 +4,7 @@ import { logIn } from "#tests/runners/playwright/shared/log-in-test-kit.ts";
 import { open } from "#tests/runners/playwright/shared/stable/playwright.ts";
 import { t } from "#tests/shared/site-text.ts";
 import { named } from "#tests/shared/stable/named.ts";
-import { HTTP_STATUS } from "@/constants/shared/http-status.ts";
+import { HTTP_STATUS } from "@/server/constants/http-status.ts";
 
 test.describe("the site's addresses", () => {
   test("old addresses lead to the pages that replaced them", async ({

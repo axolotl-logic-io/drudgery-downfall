@@ -23,7 +23,6 @@ import {
   startingPassages,
 } from "#tests/shared/test-database/page-reads-test-kit.ts";
 import { testUser } from "#tests/shared/test-database/user-test-kit.ts";
-import { SECONDS_PER_DAY } from "@/constants/shared/time.ts";
 import type { Grimoire } from "@/domain/features/grimoires/grimoire.ts";
 import { GRIMOIRE_NAME } from "@/domain/features/grimoires/grimoire-name.ts";
 import type { PassageId } from "@/domain/features/passages/passage.ts";
@@ -39,6 +38,7 @@ import { writePassageContents } from "@/server/features/passages/task-writes.ts"
 import { getDb } from "@/server/shared/db/client.ts";
 import { databaseInstant } from "@/server/shared/db/database-clock.ts";
 import { secondsToMidnight } from "@/server/shared/db/grimoire-read-cache.ts";
+import { SECONDS_PER_DAY } from "@/shared/constants/time.ts";
 
 const GRIMOIRES_OVER_TAG_LIMIT = 128;
 

@@ -1,5 +1,5 @@
 import preview from "#.storybook/preview.tsx";
-import { EssayNotes } from "@/components/features/essays/essay-notes.tsx";
+import { EssayNotes } from "@/client/features/essays/essay-notes.tsx";
 import type { EssayNote } from "@/domain/features/essays/essay-note.ts";
 import { PASSAGE_ID } from "@/domain/features/passages/passage.ts";
 import { GRIMOIRE_ID } from "@/domain/shared/ids.ts";

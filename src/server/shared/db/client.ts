@@ -8,7 +8,7 @@ import type {
 } from "drizzle-orm/pg-core";
 import { Pool } from "pg";
 import { readDatabaseUrl } from "#src/server/shared/env.ts";
-import { logFailure } from "#src/server/shared/errors/error-log.ts";
+import { printFailure } from "#src/server/shared/errors/print-failure.ts";
 
 interface QueryRows<Row> {
   rows: Row[];
@@ -19,6 +19,10 @@ interface QueryResult extends PgQueryResultHKT {
 }
 type Database = PgDatabase<QueryResult>;
 type Transaction = Parameters<Parameters<Database["transaction"]>[0]>[0];
+
+interface TransactionOptions extends PgTransactionConfig {
+  readonly limitMs?: number;
+}
 
 // A request can wait this long twice within Vercel's 60 seconds (vercel.json).
 const WAIT_LIMIT_MS = 20_000;
@@ -39,13 +43,32 @@ function getPool(): Pool {
   return appPool;
 }
 
+// Drizzle keeps a pool's connection forever when "begin" fails, so this takes
+// and gives back the connection itself.
+function openDatabase(pool: Pool): Database {
+  const opened: Database = drizzle({ client: pool });
+  opened.transaction = async <T>(
+    work: (tx: Transaction) => Promise<T>,
+    config?: PgTransactionConfig,
+  ): Promise<T> => {
+    const client = await pool.connect();
+    try {
+      const connection: Database = drizzle({ client });
+      return await connection.transaction(work, config);
+    } finally {
+      client.release();
+    }
+  };
+  return opened;
+}
+
 function getDb(): Database {
-  database ??= drizzle({ client: getPool() });
+  database ??= openDatabase(getPool());
   return database;
 }
 
 function logIdleConnectionError(error: Error): void {
-  logFailure(
+  printFailure(
     "app-error",
     "database-unreachable",
     "idle database connection",
@@ -68,10 +91,10 @@ function openPool(databaseUrl: string): Pool {
 // transactions.
 function inTransaction<T>(
   work: (tx: Transaction) => Promise<T>,
-  config?: PgTransactionConfig,
+  { limitMs = WAIT_LIMIT_MS, ...config }: TransactionOptions = {},
 ): Promise<T> {
   return getDb().transaction(async (tx) => {
-    await tx.execute(sql.raw(`set local statement_timeout = ${WAIT_LIMIT_MS}`));
+    await tx.execute(sql.raw(`set local statement_timeout = ${limitMs}`));
     return await work(tx);
   }, config);
 }

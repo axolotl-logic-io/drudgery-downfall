@@ -1,7 +1,7 @@
 import type { ComponentType, ContextType, JSX } from "react";
 import { fn } from "storybook/test";
+import { TimerContext } from "@/client/features/timer/use-account-timer.ts";
 import type { TimerSchedule } from "@/domain/features/timer/schedule.ts";
-import { TimerContext } from "@/hooks/features/timer/use-account-timer.ts";
 import { TIMER_ACCOUNT } from "./timer.ts";
 
 function withTimer(

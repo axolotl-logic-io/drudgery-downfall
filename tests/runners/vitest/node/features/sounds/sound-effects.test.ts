@@ -1,5 +1,5 @@
 import { describe, expect, test } from "vitest";
-import { experienceSound } from "@/components/features/sounds/sound-effects.ts";
+import { experienceSound } from "@/client/features/sounds/sound-effects.ts";
 import { circleStart } from "@/rules/features/experience/experience.ts";
 
 const INSIDE_A_CIRCLE: number = circleStart(10) + 1;

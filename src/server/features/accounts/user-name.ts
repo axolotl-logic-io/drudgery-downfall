@@ -1,6 +1,6 @@
-import { USER_NAME_MAX } from "@/constants/features/accounts/accounts.ts";
 import type { UserNameCheck } from "@/domain/features/accounts/user-name.ts";
 import { isWithinLength, LINE_BREAK } from "@/domain/shared/one-line-text.ts";
+import { USER_NAME_MAX } from "@/shared/constants/accounts.ts";
 
 function checkUserName(value: string): UserNameCheck {
   const name = value.trim();

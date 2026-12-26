@@ -27,8 +27,8 @@ import {
   moveZoteroReference,
 } from "@/server/features/zotero/zotero-reference-writes.ts";
 import { syncZoteroPassage } from "@/server/features/zotero/zotero-sync.ts";
-import { citationMarker } from "@/util/features/essays/citation-marker.ts";
-import { plainText } from "@/util/features/zotero/entry-text.ts";
+import { citationMarker } from "@/shared/features/essays/citation-marker.ts";
+import { plainText } from "@/shared/features/zotero/entry-text.ts";
 
 const TWO_BOOKS = [
   { bib: bookBib("Austen, Jane", "Emma") },

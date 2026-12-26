@@ -1,8 +1,8 @@
 import { z } from "zod";
-import { PARAGRAPH_MAX } from "@/constants/features/essays/essays.ts";
 import { PASSAGE_WORD } from "@/domain/features/passages/passage.ts";
 import type { NODE_FIELDS } from "@/server/features/essays/essay-nodes.ts";
 import type { Row } from "@/server/shared/db/read-rows.ts";
+import { PARAGRAPH_MAX } from "@/shared/constants/essays.ts";
 
 const NODE_ID = z.guid().toLowerCase().brand<"OutlineNodeId">();
 type NodeId = z.infer<typeof NODE_ID>;

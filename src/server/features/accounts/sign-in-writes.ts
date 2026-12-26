@@ -1,7 +1,6 @@
 import { eq, type SQL, sql } from "drizzle-orm";
 import type { WithSubquery } from "drizzle-orm/subquery";
 import { getTranslations } from "next-intl/server";
-import { DEFAULT_TIME_ZONE } from "@/constants/features/accounts/accounts.ts";
 import type { UserNameCheck } from "@/domain/features/accounts/user-name.ts";
 import type { Translate } from "@/i18n/translate.ts";
 import {
@@ -17,6 +16,7 @@ import { expireReads } from "@/server/shared/db/read-cache.ts";
 import { verifications } from "@/server/shared/db/tables/sessions.ts";
 import { users } from "@/server/shared/db/tables/users.ts";
 import { writeTransaction } from "@/server/shared/db/write-transaction.ts";
+import { DEFAULT_TIME_ZONE } from "@/shared/constants/accounts.ts";
 
 interface SignUpDetails {
   readonly name: UserNameCheck;

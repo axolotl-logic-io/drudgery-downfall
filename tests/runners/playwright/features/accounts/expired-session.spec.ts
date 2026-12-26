@@ -7,9 +7,9 @@ import {
 import { click } from "#tests/runners/playwright/shared/stable/playwright.ts";
 import { t } from "#tests/shared/site-text.ts";
 import { named } from "#tests/shared/stable/named.ts";
-import { HTTP_STATUS } from "@/constants/shared/http-status.ts";
-import { MS_PER_DAY } from "@/constants/shared/time.ts";
+import { HTTP_STATUS } from "@/server/constants/http-status.ts";
 import { signInPath } from "@/server/features/accounts/local-path.ts";
+import { MS_PER_DAY } from "@/shared/constants/time.ts";
 
 const DAYS_SINCE_LAST_SIGN_IN = 31;
 

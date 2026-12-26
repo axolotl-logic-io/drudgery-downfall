@@ -1,5 +1,4 @@
 import { and, eq, gte, type SQL, sql } from "drizzle-orm";
-import { HISTORY_DAYS } from "@/constants/features/streaks/streaks.ts";
 import type { StreakGrimoire } from "@/domain/features/streaks/streak-grimoire.ts";
 import type { TaskHistory } from "@/domain/features/streaks/streaks.ts";
 import type { UserId } from "@/domain/shared/ids.ts";
@@ -22,6 +21,7 @@ import {
 } from "@/server/shared/db/read-rows.ts";
 import { events } from "@/server/shared/db/tables/events.ts";
 import { tasks } from "@/server/shared/db/tables/passages.ts";
+import { HISTORY_DAYS } from "@/shared/constants/streaks.ts";
 
 const TRACKED_TASK_FIELDS = {
   number: sql`${tasks.taskNumber}`.mapWith(tasks.taskNumber),

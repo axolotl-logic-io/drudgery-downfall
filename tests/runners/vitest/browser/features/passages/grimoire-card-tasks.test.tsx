@@ -12,7 +12,7 @@ import { samplePassage, sampleTask } from "#tests/shared/passage-test-kit.ts";
 import { t } from "#tests/shared/site-text.ts";
 import { named } from "#tests/shared/stable/named.ts";
 import { changeTaskAction } from "@/actions/features/passages/task-actions.ts";
-import { GrimoireCardTasks } from "@/components/features/passages/grimoire-card-tasks.tsx";
+import { GrimoireCardTasks } from "@/client/features/passages/grimoire-card-tasks.tsx";
 import type { Task } from "@/domain/features/passages/task.ts";
 
 const GRIMOIRE_ID = sampleGrimoireId();

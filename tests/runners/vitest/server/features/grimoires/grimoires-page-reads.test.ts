@@ -16,7 +16,6 @@ import {
   startingPassages,
 } from "#tests/shared/test-database/page-reads-test-kit.ts";
 import { testUser } from "#tests/shared/test-database/user-test-kit.ts";
-import { TASK_LINE_MAX } from "@/constants/features/passages/passages.ts";
 import type { User } from "@/domain/features/accounts/user.ts";
 import { pinGrimoire } from "@/server/features/grimoires/grimoire-pin-writes.ts";
 import { readGrimoiresPage } from "@/server/features/grimoires/grimoires-page-reads.ts";
@@ -25,6 +24,7 @@ import { writePassageContents } from "@/server/features/passages/task-writes.ts"
 import { getDb } from "@/server/shared/db/client.ts";
 import { grimoires } from "@/server/shared/db/tables/grimoires.ts";
 import { users } from "@/server/shared/db/tables/users.ts";
+import { TASK_LINE_MAX } from "@/shared/constants/passages.ts";
 
 const SEARCHES = [
   { query: "", shown: 4 },

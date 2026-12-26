@@ -2,8 +2,8 @@ import { createRef } from "react";
 import preview from "#.storybook/preview.tsx";
 import { POPULATED_ESSAY } from "#storybook/shared/essay-export.ts";
 import { t } from "#tests/shared/site-text.ts";
-import { exportBlocks } from "@/components/features/essays/export-formats.ts";
-import { ExportPreview } from "@/components/features/essays/export-preview.tsx";
+import { exportBlocks } from "@/client/features/essays/export-formats.ts";
+import { ExportPreview } from "@/client/features/essays/export-preview.tsx";
 
 const meta = preview.meta({
   component: ExportPreview,

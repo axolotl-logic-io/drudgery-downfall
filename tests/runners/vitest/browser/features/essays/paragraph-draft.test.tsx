@@ -8,9 +8,9 @@ import { push, replace } from "#tests/runners/vitest/shared/router-test-kit.ts";
 import { t } from "#tests/shared/site-text.ts";
 import { named } from "#tests/shared/stable/named.ts";
 import { saveParagraphAction } from "@/actions/features/essays/essay-actions.ts";
-import { TrailBand } from "@/components/features/site/trail-band.tsx";
+import { TrailBand } from "@/client/features/site/trail-band.tsx";
+import { essayPath } from "@/client/shared/features/essays/essay-path.ts";
 import type { ParagraphView } from "@/domain/features/essays/paragraph.ts";
-import { essayPath } from "@/util/features/essays/essay-path.ts";
 import {
   ESSAY_ADDRESS,
   ESSAY_TITLE,

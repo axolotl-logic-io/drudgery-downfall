@@ -1,10 +1,10 @@
 import { z } from "zod";
-import { MOST_ZOTERO_OBJECTS } from "@/constants/features/zotero/zotero.ts";
-import { HTTP_STATUS } from "@/constants/shared/http-status.ts";
-import { MS_PER_SECOND } from "@/constants/shared/time.ts";
+import { HTTP_STATUS } from "@/server/constants/http-status.ts";
 import { ZoteroError } from "@/server/features/zotero/api/zotero-error.ts";
 import { readZoteroOrigins } from "@/server/shared/env.ts";
 import { logFailure } from "@/server/shared/errors/error-log.ts";
+import { MS_PER_SECOND } from "@/shared/constants/time.ts";
+import { MOST_ZOTERO_OBJECTS } from "@/shared/constants/zotero.ts";
 
 const REQUEST_DEADLINE_MS = 20_000;
 // Leaves time to save the result within Vercel's 60 seconds (vercel.json).

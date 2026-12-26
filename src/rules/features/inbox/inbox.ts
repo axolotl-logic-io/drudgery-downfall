@@ -1,4 +1,3 @@
-import { CADENCES } from "@/constants/features/streaks/streaks.ts";
 import type {
   InboxChange,
   InboxTask,
@@ -6,6 +5,7 @@ import type {
   OneOffTask,
 } from "@/domain/features/inbox/inbox-task.ts";
 import type { StreakGrimoire } from "@/domain/features/streaks/streak-grimoire.ts";
+import { CADENCES } from "@/shared/constants/streaks.ts";
 
 function isAt(
   { grimoire, number }: Pick<InboxTask, "grimoire" | "number">,

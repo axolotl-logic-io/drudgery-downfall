@@ -1,4 +1,3 @@
-import { EVENTS } from "@/constants/features/experience/experience.ts";
 import {
   CIRCLE_STEP,
   CIRCLE_TITLES,
@@ -10,6 +9,7 @@ import type {
   EventCounts,
   Experience,
 } from "@/domain/features/experience/experience.ts";
+import { EVENTS } from "@/shared/constants/experience.ts";
 
 function circleStart(circle: number): number {
   return (CIRCLE_STEP * circle * (circle - 1)) / 2;

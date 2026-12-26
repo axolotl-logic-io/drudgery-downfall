@@ -1,0 +1,26 @@
+import { useTranslations } from "next-intl";
+import type { JSX } from "react";
+import { Alert } from "@/client/base/form-message.tsx";
+import { KeyWarning } from "@/client/features/zotero/key-warning.tsx";
+import type { ZoteroOutcome } from "@/domain/features/zotero/zotero-setup.ts";
+
+function ConnectProblem({
+  outcome,
+}: {
+  readonly outcome: ZoteroOutcome | undefined;
+}): JSX.Element | undefined {
+  const t = useTranslations();
+  if (outcome === "no-library") {
+    return <Alert>{t("zotero.setup.noLibrary")}</Alert>;
+  }
+  if (outcome === "earlier-key-kept") {
+    return (
+      <Alert>
+        <KeyWarning>{t("zotero.setup.earlierKeyKept")}</KeyWarning>
+      </Alert>
+    );
+  }
+  return undefined;
+}
+
+export { ConnectProblem };

@@ -3,7 +3,7 @@ import {
   NoteBody,
   NoteEntry,
   NoteList,
-} from "@/components/features/notes/note-list.tsx";
+} from "@/client/features/notes/note-list.tsx";
 
 const NOTES = [
   {

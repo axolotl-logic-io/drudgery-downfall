@@ -1,6 +1,5 @@
 import { and, eq, gte, lte, type SQL, sql } from "drizzle-orm";
 import { QueryBuilder } from "drizzle-orm/pg-core";
-import { TALLY_DAYS } from "@/constants/features/tallies/tallies.ts";
 import type { Tally, TallyDay } from "@/domain/features/tallies/tally.ts";
 import type { UserId } from "@/domain/shared/ids.ts";
 import {
@@ -12,6 +11,7 @@ import { readObject, readRows } from "@/server/shared/db/read-rows.ts";
 import { grimoires } from "@/server/shared/db/tables/grimoires.ts";
 import { passages, tasks } from "@/server/shared/db/tables/passages.ts";
 import { tallyDays } from "@/server/shared/db/tables/tallies.ts";
+import { TALLY_DAYS } from "@/shared/constants/tallies.ts";
 
 const TALLY_DAY_FIELDS = {
   date: tallyDays.localDate,

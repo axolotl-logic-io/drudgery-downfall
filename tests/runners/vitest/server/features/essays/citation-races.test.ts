@@ -17,7 +17,7 @@ import {
   zoteroPassages,
   zoteroReferences,
 } from "@/server/shared/db/tables/zotero.ts";
-import { citationMarker } from "@/util/features/essays/citation-marker.ts";
+import { citationMarker } from "@/shared/features/essays/citation-marker.ts";
 import { essayWithReferences, storedCitation } from "./citation-test-kit.ts";
 
 async function citedEssay(): Promise<

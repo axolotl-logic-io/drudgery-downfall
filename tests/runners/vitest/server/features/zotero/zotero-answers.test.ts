@@ -1,9 +1,9 @@
 import { describe, expect, test, vi } from "vitest";
 import { spyOnErrorLog } from "#tests/runners/vitest/server/shared/error-log-test-kit.ts";
-import { HTTP_STATUS } from "@/constants/shared/http-status.ts";
-import { MS_PER_SECOND } from "@/constants/shared/time.ts";
+import { HTTP_STATUS } from "@/server/constants/http-status.ts";
 import { ZoteroError } from "@/server/features/zotero/api/zotero-error.ts";
 import { readCollections } from "@/server/features/zotero/api/zotero-library.ts";
+import { MS_PER_SECOND } from "@/shared/constants/time.ts";
 
 const PASSES = 3;
 const PAGES = 2;

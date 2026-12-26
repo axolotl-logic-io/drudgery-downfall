@@ -1,7 +1,7 @@
 import { create, type ThemeVars } from "storybook/theming/create";
 
 // Storybook calculates shades from these, so they can't be CSS variables. They
-// match the colors in src/components/features/appearance/theme.css.
+// match the colors in src/client/features/appearance/theme.css.
 const BACKGROUND = "rgb(33, 23, 26)";
 const SURFACE = "rgb(37, 29, 32)";
 const SIDEBAR_SURFACE = "rgb(42, 33, 36)";

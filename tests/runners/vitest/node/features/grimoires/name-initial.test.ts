@@ -1,5 +1,5 @@
 import { expect, test } from "vitest";
-import { nameInitial } from "@/util/features/grimoires/name-initial.ts";
+import { nameInitial } from "@/client/shared/features/grimoires/name-initial.ts";
 
 const WITH_SEPARATE_ACCENT = "e\u0301tude";
 

@@ -5,7 +5,7 @@ import { t } from "#tests/shared/site-text.ts";
 import {
   PassageEmpty,
   PassageSection,
-} from "@/components/features/passages/passage-heading.tsx";
+} from "@/client/features/passages/passage-heading.tsx";
 
 const meta = preview.meta({
   component: PassageSection,

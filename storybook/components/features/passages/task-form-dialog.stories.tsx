@@ -2,9 +2,9 @@ import type { JSX } from "react";
 import { fn } from "storybook/test";
 import preview from "#.storybook/preview.tsx";
 import { t } from "#tests/shared/site-text.ts";
-import { Button } from "@/components/base/button.tsx";
-import { validateTaskText } from "@/components/features/passages/task-editor.ts";
-import { TaskFormDialog } from "@/components/features/passages/task-form-dialog.tsx";
+import { Button } from "@/client/base/button.tsx";
+import { validateTaskText } from "@/client/features/passages/task-editor.ts";
+import { TaskFormDialog } from "@/client/features/passages/task-form-dialog.tsx";
 
 const save = fn((): Promise<boolean> => Promise.resolve(true));
 const TRIGGER: JSX.Element = <Button>Add a task</Button>;

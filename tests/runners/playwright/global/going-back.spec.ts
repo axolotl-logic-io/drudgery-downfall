@@ -10,9 +10,9 @@ import {
 import { t } from "#tests/shared/site-text.ts";
 import { named } from "#tests/shared/stable/named.ts";
 import { savedPassage } from "#tests/shared/test-database/data-test-kit.ts";
-import { HTTP_STATUS } from "@/constants/shared/http-status.ts";
+import { essayPath } from "@/client/shared/features/essays/essay-path.ts";
+import { HTTP_STATUS } from "@/server/constants/http-status.ts";
 import { saveParagraph } from "@/server/features/essays/paragraph-writes.ts";
-import { essayPath } from "@/util/features/essays/essay-path.ts";
 
 const GARD_SEARCH = /[?&]q=Gard(?:&|$)/u;
 

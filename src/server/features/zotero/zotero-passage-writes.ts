@@ -92,8 +92,10 @@ async function insertZoteroPassage(
   grimoireId: GrimoireId,
   imported: ImportedCollection,
 ): Promise<AddedPassage> {
-  const outcome = await writeTransaction("insertZoteroPassage", (tx) =>
-    addPassage(tx, owner, grimoireId, imported),
+  const outcome = await writeTransaction(
+    "insertZoteroPassage",
+    (tx) => addPassage(tx, owner, grimoireId, imported),
+    owner,
   );
   if (outcome.kind === "added") {
     expireReads({ grimoires: [grimoireId] });
@@ -106,27 +108,31 @@ async function removeZoteroPassage(
   grimoireId: GrimoireId,
   passageId: PassageId,
 ): Promise<"removed" | "missing"> {
-  const outcome = await writeTransaction("removeZoteroPassage", async (tx) => {
-    const locked = await lockOwnedGrimoire(tx, owner, grimoireId, "update");
-    if (locked === "missing") {
-      return "missing";
-    }
-    const removed = await tx
-      .delete(passages)
-      .where(
-        and(
-          eq(passages.id, passageId),
-          eq(passages.grimoireId, grimoireId),
-          eq(passages.type, "zotero-collection"),
-          passageOwnedBy(owner),
-        ),
-      )
-      .returning({ id: passages.id });
-    if (removed.length === 0) {
-      return "missing";
-    }
-    return "removed";
-  });
+  const outcome = await writeTransaction(
+    "removeZoteroPassage",
+    async (tx) => {
+      const locked = await lockOwnedGrimoire(tx, owner, grimoireId, "update");
+      if (locked === "missing") {
+        return "missing";
+      }
+      const removed = await tx
+        .delete(passages)
+        .where(
+          and(
+            eq(passages.id, passageId),
+            eq(passages.grimoireId, grimoireId),
+            eq(passages.type, "zotero-collection"),
+            passageOwnedBy(owner),
+          ),
+        )
+        .returning({ id: passages.id });
+      if (removed.length === 0) {
+        return "missing";
+      }
+      return "removed";
+    },
+    owner,
+  );
   if (outcome === "removed") {
     expireReads({ grimoires: [grimoireId] });
   } else {

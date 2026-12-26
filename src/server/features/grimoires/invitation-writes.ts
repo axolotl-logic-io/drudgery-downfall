@@ -1,10 +1,4 @@
 import { and, eq, type SQL, sql } from "drizzle-orm";
-import {
-  INVITATION_LINK_LIFETIME_DAYS,
-  INVITATIONS_PER_HOUR,
-} from "@/constants/features/grimoires/grimoires.ts";
-import { SIGN_IN_LINK_PATH } from "@/constants/shared/routes.ts";
-import { MS_PER_DAY } from "@/constants/shared/time.ts";
 import type { GrimoireId, UserId } from "@/domain/shared/ids.ts";
 import type { Translate } from "@/i18n/translate.ts";
 import { displayName } from "@/server/features/accounts/display-name.ts";
@@ -31,6 +25,12 @@ import {
 } from "@/server/shared/email/email-failure.ts";
 import { sendEmail } from "@/server/shared/email/send-email.ts";
 import { logFailure } from "@/server/shared/errors/error-log.ts";
+import {
+  INVITATION_LINK_LIFETIME_DAYS,
+  INVITATIONS_PER_HOUR,
+} from "@/shared/constants/grimoires.ts";
+import { SIGN_IN_LINK_PATH } from "@/shared/constants/routes.ts";
+import { MS_PER_DAY } from "@/shared/constants/time.ts";
 
 interface InviteResult {
   readonly kind: "invited" | "unsent" | "in-grimoire" | "limited" | "missing";
@@ -131,24 +131,28 @@ async function saveInvitation(
 function lockAndSaveInvitation(
   invitation: Invitation,
 ): Promise<InvitationRow | "missing"> {
-  return writeTransaction("inviteToGrimoire", async (tx) => {
-    const { inviter, grimoireId } = invitation;
-    if ((await lockGrimoires(tx, inviter, [grimoireId])) === "missing") {
-      return "missing";
-    }
-    const saved = await saveInvitation(tx, invitation, sql`1`);
-    if (saved === undefined) {
-      return "missing";
-    }
-    if (saved.inviteeId !== null || !isAllowed(saved)) {
-      return saved;
-    }
-    const retried = await saveInvitation(tx, invitation, sql`0`);
-    if (retried?.inviteeId === null && isAllowed(retried)) {
-      throw new Error("An invited account was not saved");
-    }
-    return retried ?? "missing";
-  });
+  return writeTransaction(
+    "inviteToGrimoire",
+    async (tx) => {
+      const { inviter, grimoireId } = invitation;
+      if ((await lockGrimoires(tx, inviter, [grimoireId])) === "missing") {
+        return "missing";
+      }
+      const saved = await saveInvitation(tx, invitation, sql`1`);
+      if (saved === undefined) {
+        return "missing";
+      }
+      if (saved.inviteeId !== null || !isAllowed(saved)) {
+        return saved;
+      }
+      const retried = await saveInvitation(tx, invitation, sql`0`);
+      if (retried?.inviteeId === null && isAllowed(retried)) {
+        throw new Error("An invited account was not saved");
+      }
+      return retried ?? "missing";
+    },
+    invitation.inviter,
+  );
 }
 
 function isAllowed({ count }: InvitationRow): boolean {
@@ -215,7 +219,12 @@ async function inviteToGrimoire(
       }),
     );
   } catch (error) {
-    logFailure("email-error", emailProblem(error), "inviteToGrimoire", error);
+    logFailure(
+      "email-error",
+      emailProblem(error),
+      { operation: "inviteToGrimoire", account: inviter },
+      error,
+    );
     return { kind: "unsent" };
   }
   return { kind: "invited" };

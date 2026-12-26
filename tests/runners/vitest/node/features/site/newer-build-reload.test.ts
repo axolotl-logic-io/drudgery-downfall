@@ -1,6 +1,6 @@
 import { describe, expect, test, vi } from "vitest";
-import { reloadForNewerBuild } from "@/components/features/site/newer-build-reload.ts";
-import { MS_PER_MINUTE } from "@/constants/shared/time.ts";
+import { reloadForNewerBuild } from "@/client/features/site/newer-build-reload.ts";
+import { MS_PER_MINUTE } from "@/shared/constants/time.ts";
 
 const START = Date.parse("2026-10-13T12:00:00.000Z");
 

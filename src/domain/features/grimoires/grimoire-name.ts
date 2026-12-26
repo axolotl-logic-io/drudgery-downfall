@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { GRIMOIRE_NAME_MAX } from "@/constants/features/grimoires/grimoires.ts";
+import { GRIMOIRE_NAME_MAX } from "@/shared/constants/grimoires.ts";
 
 const CONTROL_OR_LINE_BREAK = /[\p{Cc}\u2028\u2029]/u;
 

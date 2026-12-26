@@ -1,5 +1,4 @@
 import { and, eq, gte, lt, type SQL, sql } from "drizzle-orm";
-import { STREAK_TABLE_PERIODS } from "@/constants/features/streaks/streaks.ts";
 import type { PassageId } from "@/domain/features/passages/passage.ts";
 import type { MarkChange } from "@/domain/features/streaks/streaks.ts";
 import type { GrimoireId, UserId } from "@/domain/shared/ids.ts";
@@ -17,7 +16,8 @@ import { lockTask } from "@/server/shared/db/grimoire-write-lock.ts";
 import { expireReads } from "@/server/shared/db/read-cache.ts";
 import { events } from "@/server/shared/db/tables/events.ts";
 import { writeTransaction } from "@/server/shared/db/write-transaction.ts";
-import { localDate } from "@/util/shared/local-date.ts";
+import { STREAK_TABLE_PERIODS } from "@/shared/constants/streaks.ts";
+import { localDate } from "@/shared/local-date.ts";
 
 type MarkResult =
   | { readonly kind: "missing" | "out-of-range" }
@@ -114,8 +114,10 @@ async function markTaskPeriod(
   change: MarkChange,
   now?: Date,
 ): Promise<MarkResult> {
-  const outcome = await writeTransaction("markTaskPeriod", (tx) =>
-    markWithin(tx, { user, grimoireId, now }, change),
+  const outcome = await writeTransaction(
+    "markTaskPeriod",
+    (tx) => markWithin(tx, { user, grimoireId, now }, change),
+    user,
   );
   expireReads({ accounts: [user], grimoires: [grimoireId] });
   return outcome;

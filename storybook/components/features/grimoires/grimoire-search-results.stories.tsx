@@ -1,7 +1,7 @@
 import preview from "#.storybook/preview.tsx";
 import { ENTRIES } from "#storybook/shared/grimoire-entries.ts";
 import { FOUND } from "#storybook/shared/grimoire-folios.ts";
-import { GrimoireSearchResults } from "@/components/features/grimoires/grimoire-search-results.tsx";
+import { GrimoireSearchResults } from "@/client/features/grimoires/grimoire-search-results.tsx";
 import type { GrimoireNameMatch } from "@/domain/features/grimoires/grimoire-search.ts";
 
 const NAME_MATCHES: readonly GrimoireNameMatch[] = ENTRIES.map(

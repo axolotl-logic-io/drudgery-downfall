@@ -6,12 +6,12 @@ import {
   uniqueIndex,
   uuid,
 } from "drizzle-orm/pg-core";
+import type { TaskId } from "#src/domain/features/passages/task.ts";
+import type { GrimoireId } from "#src/domain/shared/ids.ts";
 import {
   AMOUNT_DECIMAL_PLACES,
   AMOUNT_WHOLE_DIGITS,
-} from "#src/constants/features/tallies/tallies.ts";
-import type { TaskId } from "#src/domain/features/passages/task.ts";
-import type { GrimoireId } from "#src/domain/shared/ids.ts";
+} from "#src/shared/constants/tallies.ts";
 import { grimoires } from "./grimoires.ts";
 
 // task_id has no foreign key, so undoing a tally's removal brings its days

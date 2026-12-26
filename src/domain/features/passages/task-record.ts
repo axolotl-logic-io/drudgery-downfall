@@ -1,9 +1,9 @@
 import { z } from "zod";
-import { CADENCES } from "@/constants/features/streaks/streaks.ts";
 import { PASSAGE_ID } from "@/domain/features/passages/passage.ts";
 import { TASK_ID } from "@/domain/features/passages/task.ts";
 import { GRIMOIRE_ID } from "@/domain/shared/ids.ts";
 import type { tasks } from "@/server/shared/db/tables/passages.ts";
+import { CADENCES } from "@/shared/constants/streaks.ts";
 
 const SAVED_INSTANT = z.union([
   z.date(),

@@ -8,7 +8,7 @@ import {
   zoteroPassage,
 } from "#tests/runners/vitest/shared/zotero/reference-test-kit.ts";
 import { t } from "#tests/shared/site-text.ts";
-import { ZoteroPassagePage } from "@/components/features/zotero/zotero-passage-page.tsx";
+import { ZoteroPassagePage } from "@/client/features/zotero/zotero-passage-page.tsx";
 import type { ZoteroPassage } from "@/domain/features/zotero/zotero-passage.ts";
 
 const GRIMOIRE_ID = sampleGrimoireId();

@@ -3,6 +3,7 @@
 import { getTranslations } from "next-intl/server";
 import { z } from "zod";
 import { pinAction } from "@/actions/shared/pin-action.ts";
+import { refuseInput } from "@/actions/shared/refuse-input.ts";
 import {
   PASSAGE_ID,
   type PassageId,
@@ -25,21 +26,31 @@ async function changePassagePinAction(request: unknown): Promise<ActionResult> {
   const t = await getTranslations();
   const input = REQUEST.safeParse(request);
   if (!input.success) {
-    return { kind: "problem", text: t("passages.changeProblems.invalid") };
+    return await refuseInput(
+      "passage.move-pin",
+      t("passages.changeProblems.invalid"),
+    );
   }
   const { grimoireId, change } = input.data;
-  const result = await pinAction(async () => {
-    const user = await requireUser();
-    if (change.kind === "pin") {
-      return await pinPassage(user.id, grimoireId, change.id, change.pinned);
-    }
-    const { id: passageId, target, edge } = change;
-    return await placePinnedPassage(user.id, grimoireId, {
-      passageId,
-      target,
-      edge,
-    });
-  }, t("passages.pinFailed"));
+  const result = await pinAction(
+    "passage.move-pin",
+    async (record) => {
+      const user = await requireUser();
+      record.by(user.id);
+      record.at({ grimoireId, passageId: change.id });
+      if (change.kind === "pin") {
+        record.named(change.pinned ? "passage.pin" : "passage.unpin");
+        return await pinPassage(user.id, grimoireId, change.id, change.pinned);
+      }
+      const { id: passageId, target, edge } = change;
+      return await placePinnedPassage(user.id, grimoireId, {
+        passageId,
+        target,
+        edge,
+      });
+    },
+    t("passages.pinFailed"),
+  );
   if (result.kind === "saved") {
     return result;
   }

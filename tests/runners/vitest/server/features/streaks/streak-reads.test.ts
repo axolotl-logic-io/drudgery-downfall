@@ -21,8 +21,8 @@ import {
 import { addMember } from "#tests/shared/stored-members-test-kit.ts";
 import { testData } from "#tests/shared/test-database/data-test-kit.ts";
 import { testUser } from "#tests/shared/test-database/user-test-kit.ts";
-import { MS_PER_DAY } from "@/constants/shared/time.ts";
 import { saveTimeZone } from "@/server/features/accounts/user-writes.ts";
+import { MS_PER_DAY } from "@/shared/constants/time.ts";
 
 const KIRITIMATI = "Pacific/Kiritimati";
 const KIRITIMATI_MIDNIGHT = new Date("2026-03-10T10:00:00Z");

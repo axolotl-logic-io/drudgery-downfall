@@ -1,6 +1,5 @@
 import { type SQL, sql } from "drizzle-orm";
 import { z } from "zod";
-import { CADENCES } from "@/constants/features/streaks/streaks.ts";
 import { TASK_ID } from "@/domain/features/passages/task.ts";
 import {
   SAVED_INSTANT,
@@ -20,6 +19,7 @@ import {
   readStatement,
 } from "@/server/shared/db/read-rows.ts";
 import { passages, tasks } from "@/server/shared/db/tables/passages.ts";
+import { CADENCES } from "@/shared/constants/streaks.ts";
 
 const CHECK_OFF = z.object({
   id: z.guid(),

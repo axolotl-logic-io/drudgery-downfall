@@ -5,6 +5,8 @@ const STATEMENT_REPORT_PATH = "/test-statements";
 interface SentStatement {
   readonly text: string;
   readonly isRender: boolean;
+  // Sent by Next's after(), so nobody waits for it.
+  readonly isAfterAnswer: boolean;
 }
 
 interface RequestStatements {

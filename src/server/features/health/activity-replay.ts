@@ -1,4 +1,3 @@
-import { MS_PER_SECOND } from "@/constants/shared/time.ts";
 import type { Fight } from "@/domain/features/fights/fight.ts";
 import type { ActivityReplay } from "@/domain/features/health/health.ts";
 import type { GrimoireId, UserId } from "@/domain/shared/ids.ts";
@@ -32,7 +31,8 @@ import {
   wordsColumn,
 } from "@/server/features/health/word-fact-reads.ts";
 import type { Database } from "@/server/shared/db/client.ts";
-import { addDays, localDate, startOfDate } from "@/util/shared/local-date.ts";
+import { MS_PER_SECOND } from "@/shared/constants/time.ts";
+import { addDays, localDate, startOfDate } from "@/shared/local-date.ts";
 
 interface ReplayRead extends ActivityReplay {
   readonly now: Date;

@@ -16,7 +16,7 @@ import { testUser } from "#tests/shared/test-database/user-test-kit.ts";
 import { saveParagraph } from "@/server/features/essays/paragraph-writes.ts";
 import { getDb } from "@/server/shared/db/client.ts";
 import { outlineNodes } from "@/server/shared/db/tables/essays.ts";
-import { outlineSummary } from "@/util/features/essays/outline.ts";
+import { outlineSummary } from "@/shared/features/essays/outline.ts";
 import { storedCitation } from "./citation-test-kit.ts";
 
 const SPLIT_WORDS = 6;

@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { TIME_ZONE_MAX } from "@/constants/features/accounts/accounts.ts";
+import { TIME_ZONE_MAX } from "@/shared/constants/accounts.ts";
 
 function isTimeZone(name: string): boolean {
   try {

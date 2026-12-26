@@ -3,7 +3,7 @@ import { fn } from "storybook/test";
 import preview from "#.storybook/preview.tsx";
 import { TODAY } from "#storybook/shared/passages.ts";
 import { STREAK_GRIMOIRES } from "#storybook/shared/streaks.ts";
-import { CadenceSection } from "@/components/features/streaks/cadence-section.tsx";
+import { CadenceSection } from "@/client/features/streaks/cadence-section.tsx";
 
 const meta = preview.meta({
   component: CadenceSection,

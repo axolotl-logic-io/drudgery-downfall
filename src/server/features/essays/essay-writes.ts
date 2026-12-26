@@ -27,13 +27,13 @@ import { expireReads } from "@/server/shared/db/read-cache.ts";
 import { outlineNodes } from "@/server/shared/db/tables/essays.ts";
 import { passages } from "@/server/shared/db/tables/passages.ts";
 import { writeTransaction } from "@/server/shared/db/write-transaction.ts";
+import { systemNow } from "@/shared/clock.ts";
 import {
   moveOutline,
   outlineBranch,
   outlineChildren,
-} from "@/util/features/essays/outline.ts";
-import { wordCount } from "@/util/features/essays/prose.ts";
-import { systemNow } from "@/util/shared/clock.ts";
+} from "@/shared/features/essays/outline.ts";
+import { wordCount } from "@/shared/features/essays/prose.ts";
 
 type Change<Kind extends OutlineChange["kind"]> = Extract<
   OutlineChange,
@@ -178,20 +178,24 @@ async function removeEssay(
   user: UserId,
   address: EssayAddress,
 ): Promise<"removed" | "missing"> {
-  const removed = await writeTransaction("removeEssay", async (tx) => {
-    const locked = await lockPassage(tx, user, {
-      grimoireId: address.grimoireId,
-      passageId: address.essayId,
-    });
-    if (locked === undefined) {
-      return [];
-    }
-    await saveEndedFights(tx, locked.fighters);
-    return await tx
-      .delete(passages)
-      .where(essayScope(user, address))
-      .returning({ id: passages.id });
-  });
+  const removed = await writeTransaction(
+    "removeEssay",
+    async (tx) => {
+      const locked = await lockPassage(tx, user, {
+        grimoireId: address.grimoireId,
+        passageId: address.essayId,
+      });
+      if (locked === undefined) {
+        return [];
+      }
+      await saveEndedFights(tx, locked.fighters);
+      return await tx
+        .delete(passages)
+        .where(essayScope(user, address))
+        .returning({ id: passages.id });
+    },
+    user,
+  );
   if (removed.length === 0) {
     expireReads({ accounts: [user] });
     return "missing";

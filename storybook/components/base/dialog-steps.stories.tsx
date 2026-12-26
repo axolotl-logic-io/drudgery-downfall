@@ -1,15 +1,15 @@
 import type { ComponentProps, JSX } from "react";
 import { fn } from "storybook/test";
 import preview from "#.storybook/preview.tsx";
-import { Button } from "@/components/base/button.tsx";
+import { Button } from "@/client/base/button.tsx";
 import {
   DialogChoice,
   DialogStepFoot,
   DialogStepForm,
   StepDialog,
-} from "@/components/base/dialog-steps.tsx";
-import { TextField } from "@/components/base/field.tsx";
-import type { Icon } from "@/components/base/icon.tsx";
+} from "@/client/base/dialog-steps.tsx";
+import { TextField } from "@/client/base/field.tsx";
+import type { Icon } from "@/client/base/icon.tsx";
 
 type Kind = "task" | "tally";
 

@@ -27,6 +27,23 @@
     "signOutEverywhereDescription": "This signs you out in every browser and on every device, this one included. Sign-in links and grimoire invitation links already sent stop working. Your invitations stay on the Grimoires page, and you can sign in again with a new link.",
     "cancel": "Cancel"
   },
+  "analytics": {
+    "heading": "Analytics",
+    "explanation": "We record what you do here, such as checking off a task or opening a page, to find problems and learn what people need. We never record what you write, use these records for ads, or sell them. We delete each record after 90 days and keep only totals that don’t name you.",
+    "switchLabel": "Record how I use the site",
+    "switchHint": "If you turn this off, we stop recording what you do. We still record errors with your account, so we can fix them. Earlier records stay until they’re 90 days old.",
+    "switchFailed": "Your choice couldn’t be saved, so nothing changed. Try again.",
+    "exportButton": "Export my records",
+    "exportHint": "Download the actions, page views, page speeds, and errors we recorded for your account in the last 90 days.",
+    "exportAllButton": "Export all users",
+    "exportAllHint": "Download everyone’s records, the errors from signed-out visitors, and the totals. Rows show account IDs, not names or emails.",
+    "exporting": "Preparing your file…",
+    "exportProgress": "Downloaded {megabytes, number} MB so far…",
+    "exported": "Your file is ready.",
+    "exportFailed": "The download stopped early, so no file was saved. Try again.",
+    "exportBusy": "Another export is still running. Try again in a minute.",
+    "exportLimited": "You can export five times an hour. Try again later."
+  },
   "cadence": {
     "menu": "Repeat: {choice}",
     "weekOf": "week of {monday}",
@@ -55,6 +72,31 @@
       "streakUnit": "{count, plural, one {month} other {months}}"
     },
     "oneOff": "One-off"
+  },
+  "cli": {
+    "approveTitle": "Allow the command line",
+    "approveIntro": "The drudgery command on your computer asks to use your account.",
+    "account": "Account: {email}",
+    "permissionsHeading": "It will be able to:",
+    "permissions": {
+      "analytics:read": "Download the analytics records of your account",
+      "analytics:read-all": "Read the analytics records and errors of every account"
+    },
+    "duration": "This lasts until you sign out in the command line, or until you don’t use it for {days, number} days. Signing out everywhere also ends it.",
+    "approve": "Allow",
+    "decline": "Cancel",
+    "approveFailed": "Your answer couldn’t be saved. Try again.",
+    "nothingWaiting": "No request is waiting, or it is too old.",
+    "nothingWaitingNext": "To sign in on the command line, run drudgery login again.",
+    "deviceTitle": "Connect a command line",
+    "deviceIntro": "Enter the code that drudgery login shows.",
+    "deviceWarning": "Enter a code only if you ran the command yourself. Someone who sends you a code is trying to use your account.",
+    "deviceCode": "Code",
+    "deviceCodeHint": "The code has 8 letters and digits. It works for {minutes, number} minutes.",
+    "deviceCodeRequired": "Enter the code.",
+    "deviceCodeUnknown": "This code has expired or isn’t right. Check it, or run drudgery login --device again.",
+    "deviceLimited": "You entered too many codes. Try again in {minutes, number} minutes.",
+    "deviceApproved": "The command line is signed in. You can close this page."
   },
   "combobox": {
     "noMatches": "No matches.",

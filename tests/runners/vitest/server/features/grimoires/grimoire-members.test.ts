@@ -28,12 +28,12 @@ import {
   removeFromGrimoireAction,
 } from "@/actions/features/grimoires/membership-actions.ts";
 import { renameGrimoireAction } from "@/actions/features/grimoires/rename-grimoire-action.ts";
-import { GRIMOIRES_PATH } from "@/constants/shared/routes.ts";
 import type { Grimoire } from "@/domain/features/grimoires/grimoire.ts";
 import { saveUserName } from "@/server/features/accounts/user-writes.ts";
 import { getGrimoire } from "@/server/features/grimoires/grimoire-reads.ts";
 import { removeFromGrimoire } from "@/server/features/grimoires/membership-writes.ts";
 import { writePassageContents } from "@/server/features/passages/task-writes.ts";
+import { GRIMOIRES_PATH } from "@/shared/constants/routes.ts";
 
 function sharingOf(grimoires: readonly Grimoire[], id: string): unknown {
   return grimoires.find((grimoire) => grimoire.id === id)?.sharing;

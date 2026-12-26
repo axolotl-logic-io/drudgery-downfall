@@ -6,7 +6,7 @@ import {
   TASK_PASSAGE_TASKS,
   TASKS,
 } from "#storybook/shared/passages.ts";
-import { PassageTaskGroups } from "@/components/features/passages/task-groups.tsx";
+import { PassageTaskGroups } from "@/client/features/passages/task-groups.tsx";
 import type { Task } from "@/domain/features/passages/task.ts";
 
 function row(task: Task): JSX.Element {

@@ -77,6 +77,10 @@ function isVercelDeployment(): boolean {
   return readIfSet("VERCEL") === "1";
 }
 
+function readReleaseIfSet(): string | undefined {
+  return readIfSet("VERCEL_DEPLOYMENT_ID");
+}
+
 function shouldTrustForwardedFor(): boolean {
   return readIfSet("TRUST_FORWARDED_FOR") === "1";
 }
@@ -165,6 +169,7 @@ export {
   readEmailOutboxDir,
   readEmailTransport,
   readLinkOriginSetting,
+  readReleaseIfSet,
   readResendApiKey,
   readSessionSecret,
   readVercelBypassSecretIfSet,

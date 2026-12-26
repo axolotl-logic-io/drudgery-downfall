@@ -1,6 +1,6 @@
 import { describe, expect, test, vi } from "vitest";
 import { smokeChecks } from "#scripts/release/smoke-checks.ts";
-import { HTTP_STATUS } from "@/constants/shared/http-status.ts";
+import { HTTP_STATUS } from "@/server/constants/http-status.ts";
 
 describe("smoke checks", () => {
   test("requires the page texture to be publicly served as WebP", async () => {

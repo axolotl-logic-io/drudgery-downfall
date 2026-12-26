@@ -1,8 +1,4 @@
 import { and, eq, type SQL, sql } from "drizzle-orm";
-import {
-  AMOUNT_WHOLE_DIGITS,
-  TALLY_DAYS,
-} from "@/constants/features/tallies/tallies.ts";
 import type { TaskId } from "@/domain/features/passages/task.ts";
 import type { TallyChange } from "@/domain/features/tallies/tally.ts";
 import type { GrimoireId, UserId } from "@/domain/shared/ids.ts";
@@ -13,6 +9,7 @@ import { expireReads } from "@/server/shared/db/read-cache.ts";
 import { passages, tasks } from "@/server/shared/db/tables/passages.ts";
 import { tallyDays } from "@/server/shared/db/tables/tallies.ts";
 import { writeTransaction } from "@/server/shared/db/write-transaction.ts";
+import { AMOUNT_WHOLE_DIGITS, TALLY_DAYS } from "@/shared/constants/tallies.ts";
 
 type TallyResult = "saved" | "missing" | "out-of-range" | "too-large";
 
@@ -109,6 +106,7 @@ async function writeTallyDay(
       }
       return "saved";
     },
+    user,
   );
   if (result === "saved") {
     expireReads({ accounts: [user], grimoires: [grimoireId] });

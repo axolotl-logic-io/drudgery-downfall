@@ -18,7 +18,6 @@ import {
 } from "#tests/shared/test-database/data-test-kit.ts";
 import { readGrimoireTallies } from "#tests/shared/test-database/page-reads-test-kit.ts";
 import { testUser } from "#tests/shared/test-database/user-test-kit.ts";
-import { TALLY_DAYS } from "@/constants/features/tallies/tallies.ts";
 import type { User } from "@/domain/features/accounts/user.ts";
 import type { Grimoire } from "@/domain/features/grimoires/grimoire.ts";
 import type { Passage } from "@/domain/features/passages/passage.ts";
@@ -30,7 +29,8 @@ import { writePassageContents } from "@/server/features/passages/task-writes.ts"
 import { writeTallyDay } from "@/server/features/tallies/tally-writes.ts";
 import { getDb } from "@/server/shared/db/client.ts";
 import { tallyDays } from "@/server/shared/db/tables/tallies.ts";
-import { addDays } from "@/util/shared/local-date.ts";
+import { TALLY_DAYS } from "@/shared/constants/tallies.ts";
+import { addDays } from "@/shared/local-date.ts";
 
 interface Writing {
   readonly owner: User;

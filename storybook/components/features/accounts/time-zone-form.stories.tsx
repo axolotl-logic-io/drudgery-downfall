@@ -4,7 +4,7 @@ import type { PlayContext } from "#storybook/shared/play-open.ts";
 import { TIME_ZONES } from "#storybook/shared/time-zones.ts";
 import { t } from "#tests/shared/site-text.ts";
 import { setTimeZoneAction } from "@/actions/features/accounts/settings-actions.ts";
-import { TimeZoneForm } from "@/components/features/accounts/time-zone-form.tsx";
+import { TimeZoneForm } from "@/client/features/accounts/time-zone-form.tsx";
 
 const meta = preview.meta({
   component: TimeZoneForm,

@@ -5,7 +5,7 @@ import { pinnedTiles } from "#storybook/shared/pinned-tiles.tsx";
 import { PIN_ROWS } from "#storybook/shared/pins.ts";
 import { reorderBy } from "#storybook/shared/reorder.ts";
 import { StoryState } from "#storybook/shared/story-state.tsx";
-import { PinnedSection } from "@/components/features/pins/pinned-section.tsx";
+import { PinnedSection } from "@/client/features/pins/pinned-section.tsx";
 
 const ORDER: readonly string[] = PIN_ROWS.map(({ id }) => id);
 const EMPTY = "To show a passage here, select its pin below.";

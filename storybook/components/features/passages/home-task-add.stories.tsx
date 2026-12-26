@@ -1,7 +1,7 @@
 import { fn } from "storybook/test";
 import preview from "#.storybook/preview.tsx";
 import { STREAK_PASSAGES } from "#storybook/shared/passages.ts";
-import { HomeTaskAdd } from "@/components/features/passages/home-task-add.tsx";
+import { HomeTaskAdd } from "@/client/features/passages/home-task-add.tsx";
 
 const meta = preview.meta({
   component: HomeTaskAdd,

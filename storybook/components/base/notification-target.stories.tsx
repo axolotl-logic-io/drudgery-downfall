@@ -1,5 +1,5 @@
 import preview from "#.storybook/preview.tsx";
-import { NotificationTarget } from "@/components/base/notification-target.tsx";
+import { NotificationTarget } from "@/client/base/notification-target.tsx";
 
 const meta = preview.meta({
   component: NotificationTarget,

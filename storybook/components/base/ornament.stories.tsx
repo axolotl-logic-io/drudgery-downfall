@@ -1,5 +1,5 @@
 import preview from "#.storybook/preview.tsx";
-import { Ornament } from "@/components/base/ornament.tsx";
+import { Ornament } from "@/client/base/ornament.tsx";
 
 const meta = preview.meta({
   component: Ornament,

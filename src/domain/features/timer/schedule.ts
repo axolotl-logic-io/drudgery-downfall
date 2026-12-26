@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { LONGEST_MINUTES } from "@/constants/features/timer/timer.ts";
+import { LONGEST_MINUTES } from "@/shared/constants/timer.ts";
 
 const INSTANT_MS = z.number().int().min(0).max(Number.MAX_SAFE_INTEGER);
 

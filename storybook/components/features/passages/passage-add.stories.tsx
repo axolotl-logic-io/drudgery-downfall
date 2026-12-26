@@ -8,7 +8,7 @@ import {
 } from "#storybook/shared/passages.ts";
 import type { PlayContext } from "#storybook/shared/play-open.ts";
 import { t } from "#tests/shared/site-text.ts";
-import { PassageAdd } from "@/components/features/passages/passage-add.tsx";
+import { PassageAdd } from "@/client/features/passages/passage-add.tsx";
 
 async function type(
   { canvas, userEvent }: PlayContext,

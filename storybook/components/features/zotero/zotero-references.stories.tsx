@@ -1,7 +1,7 @@
 import { fn } from "storybook/test";
 import preview from "#.storybook/preview.tsx";
 import { GRIMOIRE, POPULATED_ZOTERO } from "#storybook/shared/zotero.ts";
-import { ZoteroReferences } from "@/components/features/zotero/zotero-references.tsx";
+import { ZoteroReferences } from "@/client/features/zotero/zotero-references.tsx";
 
 const { passage, references }: typeof POPULATED_ZOTERO = POPULATED_ZOTERO;
 

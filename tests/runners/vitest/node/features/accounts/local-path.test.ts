@@ -1,14 +1,14 @@
 import { describe, expect, test } from "vitest";
 import {
-  PAGE_ADDRESS_HEADER,
-  SIGN_IN_LINK_PATH,
-  SIGN_IN_PATH,
-} from "@/constants/shared/routes.ts";
-import {
   localPath,
   requestedDestination,
   signInPath,
 } from "@/server/features/accounts/local-path.ts";
+import {
+  PAGE_ADDRESS_HEADER,
+  SIGN_IN_LINK_PATH,
+  SIGN_IN_PATH,
+} from "@/shared/constants/routes.ts";
 
 const GRIMOIRE_PATH = "/grimoires/7b0e1a52-3c5d-4f0e-9a63-1d2f8f6c9b10";
 

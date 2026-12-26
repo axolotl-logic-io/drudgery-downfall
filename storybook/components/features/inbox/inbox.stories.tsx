@@ -1,7 +1,7 @@
 import { fn } from "storybook/test";
 import preview from "#.storybook/preview.tsx";
 import { INBOX_TASKS, SNOOZED_TASKS } from "#storybook/shared/inbox.ts";
-import { Inbox } from "@/components/features/inbox/inbox.tsx";
+import { Inbox } from "@/client/features/inbox/inbox.tsx";
 
 const meta = preview.meta({
   component: Inbox,

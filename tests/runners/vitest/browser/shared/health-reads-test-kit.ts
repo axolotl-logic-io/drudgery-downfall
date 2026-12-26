@@ -6,9 +6,9 @@ import {
   sampleActivity,
   sampleFight,
 } from "#tests/runners/vitest/shared/health-test-kit.ts";
-import { NO_EVENTS } from "@/constants/features/experience/experience.ts";
 import type { Activity } from "@/domain/features/health/health.ts";
 import type * as reads from "@/server/features/health/health-reads.ts";
+import { NO_EVENTS } from "@/shared/constants/experience.ts";
 
 const MABEL_ACTIVITY: Activity = sampleActivity({
   counts: {

@@ -196,3 +196,36 @@ arg "[environment]" help="production, preview or development"
 flag "--count" help="Only count the keys by how they are stored, and change nothing"
 '''
 run = 'node scripts/ops/seal-zotero-keys.ts "$usage_environment" $([ "${usage_count:-}" = "true" ] && echo --count)'
+
+[tasks."ops:test-account"]
+description = "Mark an account as a test account, so reports and totals leave it out, or unmark it"
+usage = '''
+arg "[environment]" help="production, preview or development"
+arg "[email]" help="The account's address"
+flag "--off" help="Count the account again"
+'''
+run = 'node scripts/ops/test-account.ts "$usage_environment" "$usage_email" $([ "${usage_off:-}" = "true" ] && echo --off)'
+
+[tasks."ops:admin"]
+description = "Let an account read and export everyone's analytics records, or stop it"
+usage = '''
+arg "[environment]" help="production, preview or development"
+arg "[email]" help="The account's address"
+flag "--off" help="Stop the account from reading everyone's records"
+'''
+run = 'node scripts/ops/admin.ts "$usage_environment" "$usage_email" $([ "${usage_off:-}" = "true" ] && echo --off)'
+
+[tasks."ops:delete-tracking"]
+description = "Count an account's analytics and error rows, ask, then delete them. The account stays"
+usage = '''
+arg "[environment]" help="production, preview or development"
+arg "[email]" help="The account's address"
+'''
+raw = true
+run = 'node scripts/ops/delete-tracking.ts "$usage_environment" "$usage_email"'
+
+[tasks.drudgery]
+description = "Run the drudgery command, which signs in to the site and reads analytics"
+dir = "{{cwd}}"
+quiet = true
+run = 'node "$MISE_PROJECT_ROOT/src/cli/main.ts"'

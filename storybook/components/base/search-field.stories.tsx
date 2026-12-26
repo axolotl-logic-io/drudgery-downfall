@@ -2,7 +2,7 @@ import type { JSX } from "react";
 import { fn } from "storybook/test";
 import preview from "#.storybook/preview.tsx";
 import { StoryState } from "#storybook/shared/story-state.tsx";
-import { SearchField } from "@/components/base/search-field.tsx";
+import { SearchField } from "@/client/base/search-field.tsx";
 
 function search(value: string, change: (next: string) => void): JSX.Element {
   return (

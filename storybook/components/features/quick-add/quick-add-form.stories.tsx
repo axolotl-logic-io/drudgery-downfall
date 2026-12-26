@@ -4,7 +4,7 @@ import preview from "#.storybook/preview.tsx";
 import type { PlayContext } from "#storybook/shared/play-open.ts";
 import { GRIMOIRES } from "#storybook/shared/quick-add.ts";
 import { t } from "#tests/shared/site-text.ts";
-import { QuickAddForm } from "@/components/features/quick-add/quick-add-form.tsx";
+import { QuickAddForm } from "@/client/features/quick-add/quick-add-form.tsx";
 
 const WORD_COUNTS_OPTION = /^Word Counts/u;
 

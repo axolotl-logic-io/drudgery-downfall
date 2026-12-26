@@ -7,8 +7,8 @@ import {
   reduceMotion,
 } from "#tests/runners/vitest/browser/shared/stable/browser.ts";
 import { named } from "#tests/shared/stable/named.ts";
-import { Button } from "@/components/base/button.tsx";
-import { FormDialog } from "@/components/base/form-dialog.tsx";
+import { Button } from "@/client/base/button.tsx";
+import { FormDialog } from "@/client/base/form-dialog.tsx";
 
 const NAME = "Save changes";
 

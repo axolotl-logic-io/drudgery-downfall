@@ -86,8 +86,10 @@ async function writePassageContents(
   passageId: PassageId,
   change: TaskChange | QuickAdd,
 ): Promise<PassageWriteResult> {
-  const written = await writeTransaction("writePassageContents", (tx) =>
-    changeWithin(tx, user, { grimoireId, passageId }, change),
+  const written = await writeTransaction(
+    "writePassageContents",
+    (tx) => changeWithin(tx, user, { grimoireId, passageId }, change),
+    user,
   );
   if (written === "equal-parts") {
     return { kind: written };

@@ -1,5 +1,5 @@
 import preview from "#.storybook/preview.tsx";
-import { EssayGoalProgress } from "@/components/features/essays/essay-goal-progress.tsx";
+import { EssayGoalProgress } from "@/client/features/essays/essay-goal-progress.tsx";
 
 const meta = preview.meta({
   component: EssayGoalProgress,

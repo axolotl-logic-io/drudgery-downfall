@@ -3,7 +3,7 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { expect, test, vi } from "vitest";
 import { t } from "#tests/shared/site-text.ts";
 import GlobalError from "@/app/global-error.tsx";
-import { AppError } from "@/util/shared/app-error.ts";
+import { AppError } from "@/shared/app-error.ts";
 
 vi.mock(import("next/font/local"), () => ({
   default: () => ({ className: "", style: { fontFamily: "" }, variable: "" }),

@@ -1,7 +1,7 @@
 import { fn } from "storybook/test";
 import preview from "#.storybook/preview.tsx";
 import { CADENCE_OPTIONS } from "#storybook/shared/cadence-select.ts";
-import { NativeSelectField } from "@/components/base/field.tsx";
+import { NativeSelectField } from "@/client/base/field.tsx";
 
 const meta = preview.meta({
   component: NativeSelectField,

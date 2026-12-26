@@ -1,14 +1,14 @@
 import { z } from "zod";
-import {
-  AMOUNT_DECIMAL_PLACES,
-  AMOUNT_WHOLE_DIGITS,
-} from "@/constants/features/tallies/tallies.ts";
 import type { LocalDate } from "@/domain/shared/local-date.ts";
 import type {
   TALLY_DAY_FIELDS,
   TALLY_FIELDS,
 } from "@/server/features/tallies/tally-reads.ts";
 import type { Row } from "@/server/shared/db/read-rows.ts";
+import {
+  AMOUNT_DECIMAL_PLACES,
+  AMOUNT_WHOLE_DIGITS,
+} from "@/shared/constants/tallies.ts";
 
 const DECIMAL = new RegExp(
   `^[-+]?(?:\\d{1,${AMOUNT_WHOLE_DIGITS}}(?:\\.\\d{0,${AMOUNT_DECIMAL_PLACES}})?|\\.\\d{1,${AMOUNT_DECIMAL_PLACES}})$`,

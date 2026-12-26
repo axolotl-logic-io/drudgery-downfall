@@ -8,8 +8,8 @@ import {
   THESIS_ID,
 } from "#storybook/shared/passages.ts";
 import { t } from "#tests/shared/site-text.ts";
-import { TaskMoveDialog } from "@/components/features/passages/move-task-dialog.tsx";
-import type { PassageChanges } from "@/hooks/features/passages/use-passage-changes.ts";
+import { TaskMoveDialog } from "@/client/features/passages/move-task-dialog.tsx";
+import type { PassageChanges } from "@/client/features/passages/use-passage-changes.ts";
 
 const PROBLEM: string = t("passages.changeProblems.missing");
 

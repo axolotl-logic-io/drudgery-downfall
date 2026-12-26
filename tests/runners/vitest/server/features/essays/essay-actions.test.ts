@@ -19,9 +19,9 @@ import {
   saveEssayNoteAction,
   saveParagraphAction,
 } from "@/actions/features/essays/essay-actions.ts";
-import { NOTE_MAX } from "@/constants/features/notes/notes.ts";
-import { PASSAGE_WORD_MAX } from "@/constants/features/passages/passages.ts";
-import { grimoirePath } from "@/util/features/grimoires/grimoire-path.ts";
+import { NOTE_MAX } from "@/shared/constants/notes.ts";
+import { PASSAGE_WORD_MAX } from "@/shared/constants/passages.ts";
+import { grimoirePath } from "@/shared/features/grimoires/grimoire-path.ts";
 
 describe("a write by a user who is signed out", () => {
   test("says so without leaving the page, and saves nothing", async () => {

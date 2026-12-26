@@ -1,0 +1,34 @@
+import type { JSX } from "react";
+import { MONSTER_MASK } from "@/client/features/fights/monster-art-classes.ts";
+import type { Monster } from "@/domain/features/fights/monsters.ts";
+
+function MonsterArt({
+  monster,
+  variant = "portrait",
+  label,
+}: {
+  readonly monster: Pick<Monster, "id">;
+  readonly variant?: "portrait" | "feedback";
+  readonly label?: string;
+}): JSX.Element {
+  let sizing = "size-full";
+  if (variant === "feedback") {
+    sizing = "size-3.5 shrink-0 max-fight-feedback:sr-only";
+  }
+  const className = `block mask-contain mask-center mask-no-repeat supports-[mask:none]:bg-current ${MONSTER_MASK[monster.id]} ${sizing}`;
+  if (label !== undefined) {
+    return (
+      <span
+        aria-label={label}
+        className={className}
+        data-monster={monster.id}
+        role="img"
+      />
+    );
+  }
+  return (
+    <span aria-hidden="true" className={className} data-monster={monster.id} />
+  );
+}
+
+export { MonsterArt };

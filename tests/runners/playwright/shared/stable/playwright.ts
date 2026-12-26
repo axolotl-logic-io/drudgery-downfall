@@ -5,7 +5,7 @@ import {
   type Response,
 } from "@playwright/test";
 import { settle } from "#tests/shared/stable/in-page.ts";
-import { HYDRATED_ATTRIBUTE } from "@/hooks/shared/use-hydrated.ts";
+import { HYDRATED_ATTRIBUTE } from "@/client/shared/use-hydrated.ts";
 
 interface OpenOptions {
   readonly state?: "server";

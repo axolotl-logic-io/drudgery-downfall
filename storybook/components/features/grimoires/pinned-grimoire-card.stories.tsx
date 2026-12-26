@@ -6,8 +6,8 @@ import {
 } from "#storybook/shared/grimoire-entries.ts";
 import { PASSAGES } from "#storybook/shared/grimoires.ts";
 import { LIFE_ID, TASKS, THESIS_ID } from "#storybook/shared/passages.ts";
-import type { GrimoireFolio } from "@/components/features/grimoires/grimoire-folios.ts";
-import { PinnedGrimoireCard } from "@/components/features/grimoires/pinned-grimoire-card.tsx";
+import type { GrimoireFolio } from "@/client/features/grimoires/grimoire-folios.ts";
+import { PinnedGrimoireCard } from "@/client/features/grimoires/pinned-grimoire-card.tsx";
 
 const THESIS_FOLIO: GrimoireFolio = {
   id: THESIS_ID,

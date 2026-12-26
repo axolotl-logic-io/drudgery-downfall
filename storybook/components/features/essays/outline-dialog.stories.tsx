@@ -6,7 +6,7 @@ import {
   SUBSECTION_NODE,
 } from "#storybook/shared/essays.ts";
 import { t } from "#tests/shared/site-text.ts";
-import { OutlineDialog } from "@/components/features/essays/outline-dialog.tsx";
+import { OutlineDialog } from "@/client/features/essays/outline-dialog.tsx";
 
 const meta = preview.meta({
   component: OutlineDialog,

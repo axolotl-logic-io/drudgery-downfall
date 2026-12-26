@@ -1,12 +1,12 @@
 import { samplePassage } from "#tests/shared/passage-test-kit.ts";
-import type { PassageSummary } from "@/components/features/passages/passage-summary.ts";
+import type { PassageSummary } from "@/client/features/passages/passage-summary.ts";
 import {
   PASSAGE_ID,
   type Passage,
 } from "@/domain/features/passages/passage.ts";
 import type { PassagePin } from "@/domain/features/passages/passage-pin-layout.ts";
-import { outlineSummary } from "@/util/features/essays/outline.ts";
-import { grimoirePath } from "@/util/features/grimoires/grimoire-path.ts";
+import { outlineSummary } from "@/shared/features/essays/outline.ts";
+import { grimoirePath } from "@/shared/features/grimoires/grimoire-path.ts";
 import { NODES } from "./essays.ts";
 import { TASK_PASSAGE_TASKS, TASKS, THESIS_ID } from "./passages.ts";
 

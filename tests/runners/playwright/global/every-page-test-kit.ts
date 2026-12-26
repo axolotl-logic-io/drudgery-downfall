@@ -1,9 +1,9 @@
 import {
   essayExportPath,
   paragraphPath,
-} from "@/util/features/essays/essay-path.ts";
-import { grimoirePath } from "@/util/features/grimoires/grimoire-path.ts";
-import { sharedTimerPath } from "@/util/features/timer/shared-timer-path.ts";
+} from "@/client/shared/features/essays/essay-path.ts";
+import { sharedTimerPath } from "@/client/shared/features/timer/shared-timer-path.ts";
+import { grimoirePath } from "@/shared/features/grimoires/grimoire-path.ts";
 import type { SeededSite } from "./seeded-site-test-kit.ts";
 
 const PAGE_LIMIT = 4;
@@ -37,6 +37,12 @@ const PAGES: Readonly<Record<string, readonly PageRow[]>> = {
     { name: "Home, signed out", path: fixedPath("/"), isSignedOut: true },
   ],
   "badlands/page.tsx": [{ name: "Badlands", path: fixedPath("/badlands") }],
+  "cli/approve/page.tsx": [
+    { name: "CLI approval, nothing waiting", path: fixedPath("/cli/approve") },
+  ],
+  "cli/device/page.tsx": [
+    { name: "CLI device code", path: fixedPath("/cli/device") },
+  ],
   "credits/page.tsx": [
     { name: "Credits", path: fixedPath("/credits") },
     {

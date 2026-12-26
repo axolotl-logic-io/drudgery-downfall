@@ -1,6 +1,6 @@
 import { fn } from "storybook/test";
 import preview from "#.storybook/preview.tsx";
-import { Button } from "@/components/base/button.tsx";
+import { Button } from "@/client/base/button.tsx";
 
 const meta = preview.meta({
   component: Button,

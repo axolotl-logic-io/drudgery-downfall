@@ -1,6 +1,6 @@
 import preview from "#.storybook/preview.tsx";
-import { TimerFace } from "@/components/features/timer/timer-display.tsx";
-import { MS_PER_MINUTE } from "@/constants/shared/time.ts";
+import { TimerFace } from "@/client/features/timer/timer-display.tsx";
+import { MS_PER_MINUTE } from "@/shared/constants/time.ts";
 
 const START_MS = Date.parse("2026-04-12T14:00:00Z");
 const WORK_LEFT_MINUTES = 15;

@@ -1,5 +1,4 @@
 import { z } from "zod";
-import { MS_PER_SECOND } from "@/constants/shared/time.ts";
 import { ZoteroError } from "@/server/features/zotero/api/zotero-error.ts";
 import {
   apiHeaders,
@@ -13,7 +12,8 @@ import {
   readZoteroClientIfSet,
   readZoteroOrigins,
 } from "@/server/shared/env.ts";
-import { systemNow } from "@/util/shared/clock.ts";
+import { systemNow } from "@/shared/clock.ts";
+import { MS_PER_SECOND } from "@/shared/constants/time.ts";
 
 const UNRESERVED_EXTRA = /[!'()*]/gu;
 const NONCE_BYTES = 16;

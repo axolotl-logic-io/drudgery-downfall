@@ -7,7 +7,7 @@ import {
   CitationDetails,
   CitationPicker,
   CitationSheet,
-} from "@/components/features/essays/citation-sheet.tsx";
+} from "@/client/features/essays/citation-sheet.tsx";
 import type {
   Citation,
   CitationCollection,

@@ -13,7 +13,7 @@ import {
   citationIds,
   citationMarker,
   markerId,
-} from "@/util/features/essays/citation-marker.ts";
+} from "@/shared/features/essays/citation-marker.ts";
 
 interface ParagraphDraft {
   readonly id: NodeId;

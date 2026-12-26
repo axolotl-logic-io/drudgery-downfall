@@ -1,6 +1,6 @@
 import type { JSX } from "react";
 
-import { PageFrame } from "@/components/features/site/page-frame.tsx";
+import { PageFrame } from "@/client/features/site/page-frame.tsx";
 
 function inPageFrame(content: JSX.Element): JSX.Element {
   return (

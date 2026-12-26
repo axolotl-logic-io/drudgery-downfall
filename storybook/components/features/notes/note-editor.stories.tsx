@@ -2,7 +2,7 @@ import { expect, fn } from "storybook/test";
 import preview from "#.storybook/preview.tsx";
 import type { PlayContext } from "#storybook/shared/play-open.ts";
 import { t } from "#tests/shared/site-text.ts";
-import { NoteEditor } from "@/components/features/notes/note-editor.tsx";
+import { NoteEditor } from "@/client/features/notes/note-editor.tsx";
 
 const NEWER_TEXT = "The archivist has the 1890 accession ledger.";
 const TOO_LONG = "The note is too long.";

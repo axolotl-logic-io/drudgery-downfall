@@ -21,7 +21,6 @@ import {
   testUser,
 } from "#tests/shared/test-database/user-test-kit.ts";
 import { continueSignInAction } from "@/actions/features/accounts/continue-sign-in-action.ts";
-import { HOME_PATH, SIGN_IN_LINK_PATH } from "@/constants/shared/routes.ts";
 import type { User } from "@/domain/features/accounts/user.ts";
 import { authenticateEmailedLink } from "@/server/features/accounts/authenticate-emailed-link.ts";
 import { signInLinkIdentifier } from "@/server/features/accounts/better-auth.ts";
@@ -37,6 +36,7 @@ import {
   grimoireMembers,
 } from "@/server/shared/db/tables/grimoire-members.ts";
 import { sessions, verifications } from "@/server/shared/db/tables/sessions.ts";
+import { HOME_PATH, SIGN_IN_LINK_PATH } from "@/shared/constants/routes.ts";
 
 const ALTERED = "AAAAAAAA";
 const LONG_AGO = new Date(0);

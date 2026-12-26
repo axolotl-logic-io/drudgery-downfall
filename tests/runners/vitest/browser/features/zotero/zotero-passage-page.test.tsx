@@ -17,12 +17,12 @@ import {
   changeZoteroReferenceAction,
   syncZoteroPassageAction,
 } from "@/actions/features/zotero/zotero-actions.ts";
-import { ZoteroPassagePage } from "@/components/features/zotero/zotero-passage-page.tsx";
+import { ZoteroPassagePage } from "@/client/features/zotero/zotero-passage-page.tsx";
 import type {
   ZoteroPassage,
   ZoteroReference,
 } from "@/domain/features/zotero/zotero-passage.ts";
-import { plainText } from "@/util/features/zotero/entry-text.ts";
+import { plainText } from "@/shared/features/zotero/entry-text.ts";
 
 const GRIMOIRE_ID = sampleGrimoireId();
 const PASSAGE = samplePassageId();

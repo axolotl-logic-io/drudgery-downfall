@@ -10,8 +10,8 @@ import {
   settled,
   setViewport,
 } from "#tests/runners/vitest/browser/shared/stable/browser.ts";
-import { PageHeader } from "@/components/features/site/page-header.tsx";
-import { SitePanel } from "@/components/features/site/site-panel.tsx";
+import { PageHeader } from "@/client/features/site/page-header.tsx";
+import { SitePanel } from "@/client/features/site/site-panel.tsx";
 
 const GRIMOIRES_LINK = "Grimoires";
 

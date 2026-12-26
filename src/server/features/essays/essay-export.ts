@@ -9,11 +9,11 @@ import { inWorksCitedOrder } from "@/server/features/zotero/api/works-cited.ts";
 import {
   CITATION_MARKER,
   markerId,
-} from "@/util/features/essays/citation-marker.ts";
+} from "@/shared/features/essays/citation-marker.ts";
 import {
   outlineBranch,
   outlineChildren,
-} from "@/util/features/essays/outline.ts";
+} from "@/shared/features/essays/outline.ts";
 
 const SENTENCE_END = /(?<stop>[.!?]+)(?<closing>["'’”»›)\]}]*)$/u;
 const CLOSING_QUOTES = /^["'’”»›]+$/u;

@@ -1,7 +1,7 @@
 import type { ComponentType, JSX } from "react";
 import preview from "#.storybook/preview.tsx";
 import { headerFrame } from "#storybook/shared/header-frame.tsx";
-import { HomePlaces } from "@/components/features/site/home-places.tsx";
+import { HomePlaces } from "@/client/features/site/home-places.tsx";
 
 function narrowFrame(Story: ComponentType): JSX.Element {
   return (

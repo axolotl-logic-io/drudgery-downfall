@@ -9,7 +9,7 @@ import {
   TODAY,
 } from "#storybook/shared/passages.ts";
 import { samplePassage, sampleTask } from "#tests/shared/passage-test-kit.ts";
-import { EditablePassage } from "@/components/features/passages/editable-passage.tsx";
+import { EditablePassage } from "@/client/features/passages/editable-passage.tsx";
 import {
   PASSAGE_ID,
   type Passage,

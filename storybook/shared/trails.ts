@@ -1,7 +1,7 @@
 import { t } from "#tests/shared/site-text.ts";
-import type { Breadcrumb } from "@/components/features/site/breadcrumb.ts";
-import { GRIMOIRES_PATH, HOME_PATH } from "@/constants/shared/routes.ts";
-import { grimoirePath } from "@/util/features/grimoires/grimoire-path.ts";
+import type { Breadcrumb } from "@/client/features/site/breadcrumb.ts";
+import { GRIMOIRES_PATH, HOME_PATH } from "@/shared/constants/routes.ts";
+import { grimoirePath } from "@/shared/features/grimoires/grimoire-path.ts";
 import { THESIS_ID } from "./passages.ts";
 
 const THESIS_TRAIL: readonly Breadcrumb[] = [

@@ -1,6 +1,6 @@
 import { describe, expect, test } from "vitest";
-import { CITATION_TEXT_MAX } from "@/constants/features/essays/essays.ts";
 import { CITATION_TEXT } from "@/domain/features/essays/citation.ts";
+import { CITATION_TEXT_MAX } from "@/shared/constants/essays.ts";
 
 describe("citation text", () => {
   test("is one line that an input of the same length can hold", () => {

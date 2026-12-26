@@ -1,8 +1,8 @@
 import { describe, expect, test } from "vitest";
 import { t } from "#tests/shared/site-text.ts";
-import { MINUTES_PER_HOUR } from "@/constants/shared/time.ts";
-import { durationName } from "@/hooks/features/timer/duration-name.ts";
-import { signedWords } from "@/util/shared/signed-words.ts";
+import { durationName } from "@/client/features/timer/duration-name.ts";
+import { signedWords } from "@/client/shared/utils/signed-words.ts";
+import { MINUTES_PER_HOUR } from "@/shared/constants/time.ts";
 
 describe("timer text", () => {
   test.for([

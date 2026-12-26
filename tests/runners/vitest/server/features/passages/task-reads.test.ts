@@ -9,10 +9,10 @@ import {
   startingPassages,
 } from "#tests/shared/test-database/page-reads-test-kit.ts";
 import { testUser } from "#tests/shared/test-database/user-test-kit.ts";
-import { MS_PER_SECOND, SECONDS_PER_MINUTE } from "@/constants/shared/time.ts";
 import type { User } from "@/domain/features/accounts/user.ts";
 import { saveTimeZone } from "@/server/features/accounts/user-writes.ts";
-import { addDays, localDate, startOfDate } from "@/util/shared/local-date.ts";
+import { MS_PER_SECOND, SECONDS_PER_MINUTE } from "@/shared/constants/time.ts";
+import { addDays, localDate, startOfDate } from "@/shared/local-date.ts";
 
 const LATEST_READ_SECONDS: number = SECONDS_PER_MINUTE;
 const SIX_HOURS_AHEAD = "Etc/GMT-6";

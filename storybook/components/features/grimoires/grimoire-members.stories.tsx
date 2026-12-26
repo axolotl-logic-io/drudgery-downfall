@@ -4,7 +4,7 @@ import {
   OWNER_ID,
   SHARED_PEOPLE,
 } from "#storybook/shared/people.ts";
-import { GrimoireMembers } from "@/components/features/grimoires/grimoire-members.tsx";
+import { GrimoireMembers } from "@/client/features/grimoires/grimoire-members.tsx";
 import type { GrimoirePeople } from "@/domain/features/grimoires/membership.ts";
 import { GRIMOIRE_ID } from "@/domain/shared/ids.ts";
 

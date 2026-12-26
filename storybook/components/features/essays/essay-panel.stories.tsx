@@ -5,7 +5,7 @@ import { playOpen } from "#storybook/shared/play-open.ts";
 import { stopClock, WORKING } from "#storybook/shared/timer.ts";
 import { withTimer } from "#storybook/shared/with-timer.tsx";
 import { t } from "#tests/shared/site-text.ts";
-import { EssayPanel } from "@/components/features/essays/essay-panel.tsx";
+import { EssayPanel } from "@/client/features/essays/essay-panel.tsx";
 
 const meta = preview.meta({
   component: EssayPanel,

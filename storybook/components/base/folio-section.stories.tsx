@@ -1,7 +1,7 @@
 import preview from "#.storybook/preview.tsx";
-import { FolioDivider } from "@/components/base/folio-divider.tsx";
-import { FolioSection } from "@/components/base/folio-section.tsx";
-import { SectionHead } from "@/components/base/section-head.tsx";
+import { FolioDivider } from "@/client/base/folio-divider.tsx";
+import { FolioSection } from "@/client/base/folio-section.tsx";
+import { SectionHead } from "@/client/base/section-head.tsx";
 
 const TASKS_HEADING = "folio-tasks";
 const NOTES_HEADING = "folio-notes";

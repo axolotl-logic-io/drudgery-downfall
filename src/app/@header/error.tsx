@@ -1,22 +1,25 @@
 "use client";
 
 import { useTranslations } from "next-intl";
-import type { JSX } from "react";
-import { Button } from "@/components/base/button.tsx";
-import { PageHeader } from "@/components/features/site/page-header.tsx";
-import {
-  PanelLink,
-  SitePanel,
-} from "@/components/features/site/site-panel.tsx";
-import { TIMER_PATH } from "@/constants/features/timer/timer.ts";
-import { HOME_PATH } from "@/constants/shared/routes.ts";
+import { type JSX, useEffect } from "react";
+import { Button } from "@/client/base/button.tsx";
+import { reportShownError } from "@/client/features/analytics/error-tracking.ts";
+import { PageHeader } from "@/client/features/site/page-header.tsx";
+import { PanelLink, SitePanel } from "@/client/features/site/site-panel.tsx";
+import { HOME_PATH } from "@/shared/constants/routes.ts";
+import { TIMER_PATH } from "@/shared/constants/timer.ts";
 
 export default function HeaderError({
+  error,
   retry,
 }: {
+  readonly error: Error & { digest?: string };
   readonly retry: () => void;
 }): JSX.Element {
   const t = useTranslations();
+  useEffect(() => {
+    reportShownError(error);
+  }, [error]);
   return (
     <PageHeader
       panel={

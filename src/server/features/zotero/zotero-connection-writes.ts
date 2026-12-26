@@ -39,32 +39,36 @@ function saveZoteroAuthorization(
     readonly returnTo: string;
   },
 ): Promise<void> {
-  return writeTransaction("saveZoteroAuthorization", async (tx) => {
-    const secret = await sealZoteroSecret(request.secret, {
-      kind: "authorization",
-      owner,
-      token: request.token,
-    });
-    await lockAccountForWrite(tx, owner, "no key update");
-    const replaced = tx.$with("replaced", {}).as(
-      tx
-        .delete(zoteroAuthorizations)
-        .where(
-          or(
-            zoteroAuthorizationOwnedBy(owner),
-            lte(
-              zoteroAuthorizations.createdAt,
-              sql`${databaseInstant()} - ${AUTHORIZATION_LIFETIME}`,
+  return writeTransaction(
+    "saveZoteroAuthorization",
+    async (tx) => {
+      const secret = await sealZoteroSecret(request.secret, {
+        kind: "authorization",
+        owner,
+        token: request.token,
+      });
+      await lockAccountForWrite(tx, owner, "no key update");
+      const replaced = tx.$with("replaced", {}).as(
+        tx
+          .delete(zoteroAuthorizations)
+          .where(
+            or(
+              zoteroAuthorizationOwnedBy(owner),
+              lte(
+                zoteroAuthorizations.createdAt,
+                sql`${databaseInstant()} - ${AUTHORIZATION_LIFETIME}`,
+              ),
             ),
-          ),
-        )
-        .getSQL(),
-    );
-    await tx
-      .with(replaced)
-      .insert(zoteroAuthorizations)
-      .values({ ...request, secret, userId: owner });
-  });
+          )
+          .getSQL(),
+      );
+      await tx
+        .with(replaced)
+        .insert(zoteroAuthorizations)
+        .values({ ...request, secret, userId: owner });
+    },
+    owner,
+  );
 }
 
 function takeZoteroAuthorization(
@@ -97,6 +101,7 @@ function takeZoteroAuthorization(
       });
       return { secret, returnTo: row.returnTo };
     },
+    owner,
   );
 }
 
@@ -146,10 +151,16 @@ async function saveZoteroConnection(
       }
       return previousApiKey;
     },
+    owner,
   );
   expireReads({ accounts: [owner] });
   if (earlierKey instanceof ZoteroSecretError) {
-    logFailure("zotero-error", "key-not-revoked", operation, earlierKey);
+    logFailure(
+      "zotero-error",
+      "key-not-revoked",
+      { operation, account: owner },
+      earlierKey,
+    );
     return undefined;
   }
   return earlierKey;
@@ -205,8 +216,10 @@ async function endZoteroConnection(
   owner: UserId,
   sealedKey: string,
 ): Promise<"ended" | "missing"> {
-  const ended = await writeTransaction("endZoteroConnection", (tx) =>
-    endConnection(tx, owner, sealedKey),
+  const ended = await writeTransaction(
+    "endZoteroConnection",
+    (tx) => endConnection(tx, owner, sealedKey),
+    owner,
   );
   if (ended === undefined) {
     return "missing";
@@ -219,16 +232,20 @@ async function takeZoteroConnection(
   owner: UserId,
 ): Promise<string | undefined> {
   let apiKey: string | undefined;
-  const ended = await writeTransaction("takeZoteroConnection", async (tx) => {
-    const connection = await endConnection(tx, owner);
-    if (connection !== undefined) {
-      apiKey = await openZoteroSecret(connection.sealedKey, {
-        kind: "connection",
-        owner,
-      });
-    }
-    return connection;
-  });
+  const ended = await writeTransaction(
+    "takeZoteroConnection",
+    async (tx) => {
+      const connection = await endConnection(tx, owner);
+      if (connection !== undefined) {
+        apiKey = await openZoteroSecret(connection.sealedKey, {
+          kind: "connection",
+          owner,
+        });
+      }
+      return connection;
+    },
+    owner,
+  );
   if (ended !== undefined) {
     expireReads({ accounts: [owner], grimoires: ended.grimoires });
   }

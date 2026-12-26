@@ -3,12 +3,12 @@ import { screen } from "storybook/test";
 import preview from "#.storybook/preview.tsx";
 import type { PlayContext } from "#storybook/shared/play-open.ts";
 import { t } from "#tests/shared/site-text.ts";
-import { FieldHint } from "@/components/base/field-hint.tsx";
+import { FieldHint } from "@/client/base/field-hint.tsx";
 import {
   CheckmarksTitle,
   ConnectedStep,
   SetupStep,
-} from "@/components/features/zotero/zotero-setup-steps.tsx";
+} from "@/client/features/zotero/zotero-setup-steps.tsx";
 
 const HINT: JSX.Element = (
   <FieldHint>{t("zotero.setup.collectionHint")}</FieldHint>

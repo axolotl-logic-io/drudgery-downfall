@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import type { JSX } from "react";
-import { SiteHeader } from "@/components/features/site/site-header.tsx";
-import { siteMetadata } from "@/components/features/site/site-metadata.ts";
+import { SiteHeader } from "@/client/features/site/site-header.tsx";
+import { siteMetadata } from "@/client/features/site/site-metadata.ts";
 import RootLayout from "./layout.tsx";
 import NotFound from "./not-found.tsx";
 

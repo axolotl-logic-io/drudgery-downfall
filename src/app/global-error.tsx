@@ -2,10 +2,10 @@
 
 import { useTranslations } from "next-intl";
 import type { JSX } from "react";
-import { mergeClasses } from "@/components/base/merge-classes.ts";
-import { THEME_FONT_VARIABLES } from "@/components/features/appearance/theme-fonts.ts";
-import { PageError } from "@/components/features/site/page-error.tsx";
-import { PageFrame } from "@/components/features/site/page-frame.tsx";
+import { mergeClasses } from "@/client/base/merge-classes.ts";
+import { THEME_FONT_VARIABLES } from "@/client/features/appearance/theme-fonts.ts";
+import { PageError } from "@/client/features/site/page-error.tsx";
+import { PageFrame } from "@/client/features/site/page-frame.tsx";
 import { SiteTextProvider } from "@/i18n/site-text-provider.tsx";
 import "./globals.css";
 

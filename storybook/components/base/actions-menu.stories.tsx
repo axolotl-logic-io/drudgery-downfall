@@ -7,7 +7,7 @@ import {
   MenuCheck,
   MenuLink,
   MenuSeparator,
-} from "@/components/base/actions-menu.tsx";
+} from "@/client/base/actions-menu.tsx";
 
 const meta = preview.meta({
   component: ActionsMenu,

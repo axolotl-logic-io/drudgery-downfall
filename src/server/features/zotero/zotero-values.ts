@@ -1,5 +1,5 @@
-import { PASSAGE_WORD_MAX } from "@/constants/features/passages/passages.ts";
 import { PASSAGE_WORD } from "@/domain/features/passages/passage.ts";
+import { PASSAGE_WORD_MAX } from "@/shared/constants/passages.ts";
 
 const LINE_BREAKS = /\s+/gu;
 const FALLBACK_NAME = "Zotero List";

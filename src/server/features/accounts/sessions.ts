@@ -81,8 +81,10 @@ async function signInWithLink(token: string): Promise<UserId | undefined> {
 }
 
 async function newSessionCookie(userId: UserId): Promise<SessionCookie> {
-  const { headers } = await withAppErrors("newSessionCookie", () =>
-    auth().api.startSession({ body: { userId }, returnHeaders: true }),
+  const { headers } = await withAppErrors(
+    "newSessionCookie",
+    () => auth().api.startSession({ body: { userId }, returnHeaders: true }),
+    userId,
   );
   const session = cookiesSetBy(headers).find(
     (cookie) => cookie.name === SESSION_COOKIE_NAME,
@@ -111,9 +113,13 @@ async function sessionUser(): Promise<User | undefined> {
   }
 }
 
-async function signOutHere(): Promise<void> {
+/** Returns the account whose session ended, when there was one. */
+async function signOutHere(): Promise<UserId | undefined> {
   try {
-    await auth().api.endSession({ headers: await requestHeaders() });
+    const { user } = await auth().api.endSession({
+      headers: await requestHeaders(),
+    });
+    return user;
   } finally {
     await forgetSession();
   }
@@ -127,6 +133,7 @@ export {
   emailSignInLink,
   forgetSession,
   newSessionCookie,
+  requestHeaders,
   sessionUser,
   signInAs,
   signInWithLink,

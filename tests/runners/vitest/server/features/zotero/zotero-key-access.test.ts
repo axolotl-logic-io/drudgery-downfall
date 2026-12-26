@@ -15,7 +15,7 @@ import {
   zoteroUsername,
 } from "#tests/shared/zotero/zotero-test-kit.ts";
 import GrimoirePage from "@/app/grimoires/[grimoireId]/page.tsx";
-import { HTTP_STATUS } from "@/constants/shared/http-status.ts";
+import { HTTP_STATUS } from "@/server/constants/http-status.ts";
 import { disconnectZotero } from "@/server/features/zotero/zotero-connection.ts";
 import { readZoteroKey } from "@/server/features/zotero/zotero-sealed-keys.ts";
 import { TWO_BOOKS } from "./zotero-sync-test-kit.ts";

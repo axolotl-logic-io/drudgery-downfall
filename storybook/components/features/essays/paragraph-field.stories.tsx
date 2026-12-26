@@ -7,7 +7,7 @@ import {
   INTRO_PARAGRAPH,
 } from "#storybook/shared/essays.ts";
 import { StoryState } from "#storybook/shared/story-state.tsx";
-import { ParagraphField } from "@/components/features/essays/paragraph-field.tsx";
+import { ParagraphField } from "@/client/features/essays/paragraph-field.tsx";
 
 const ACTIONS = { onCaret: fn(), onCitation: fn() };
 

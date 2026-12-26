@@ -67,6 +67,7 @@ async function saveZoteroPassageSettings(
       }
       return "saved";
     },
+    owner,
   );
   if (outcome === "saved") {
     expireReads({ grimoires: [grimoireId] });

@@ -13,7 +13,7 @@ import {
 } from "#tests/shared/test-database/page-reads-test-kit.ts";
 import { testUser } from "#tests/shared/test-database/user-test-kit.ts";
 import { savePassageAction } from "@/actions/features/passages/passage-actions.ts";
-import { ESSAY_WORD_GOAL_MAX } from "@/constants/features/essays/essays.ts";
+import { ESSAY_WORD_GOAL_MAX } from "@/shared/constants/essays.ts";
 
 describe("an essay's word goal, saved with the passage's settings", () => {
   test("members share the saved goal, and clearing it reaches both views", async () => {

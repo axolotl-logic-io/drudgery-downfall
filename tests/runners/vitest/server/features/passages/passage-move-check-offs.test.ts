@@ -8,7 +8,6 @@ import {
   testData,
 } from "#tests/shared/test-database/data-test-kit.ts";
 import { readTasksNow } from "#tests/shared/test-database/page-reads-test-kit.ts";
-import { MS_PER_DAY } from "@/constants/shared/time.ts";
 import type { Grimoire } from "@/domain/features/grimoires/grimoire.ts";
 import type { Task } from "@/domain/features/passages/task.ts";
 import { savePassage } from "@/server/features/passages/passage-writes.ts";
@@ -16,7 +15,8 @@ import { writePassageContents } from "@/server/features/passages/task-writes.ts"
 import { markTaskPeriod } from "@/server/features/streaks/streak-writes.ts";
 import { getDb } from "@/server/shared/db/client.ts";
 import { events } from "@/server/shared/db/tables/events.ts";
-import { addDays } from "@/util/shared/local-date.ts";
+import { MS_PER_DAY } from "@/shared/constants/time.ts";
+import { addDays } from "@/shared/local-date.ts";
 import { checkedNumbers, tasksOf } from "./relocation-test-kit.ts";
 import { twoGrimoires } from "./two-grimoires-test-kit.ts";
 

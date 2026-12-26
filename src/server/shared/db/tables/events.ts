@@ -9,9 +9,9 @@ import {
   uniqueIndex,
   uuid,
 } from "drizzle-orm/pg-core";
-import { CADENCES } from "#src/constants/features/streaks/streaks.ts";
 import type { GrimoireId, UserId } from "#src/domain/shared/ids.ts";
 import { isOneOf } from "#src/server/shared/db/one-of.ts";
+import { CADENCES } from "#src/shared/constants/streaks.ts";
 import { grimoires } from "./grimoires.ts";
 import { users } from "./users.ts";
 

@@ -92,16 +92,20 @@ async function readActiveGrimoires(
   user: UserId,
 ): Promise<readonly MoveChoice[]> {
   "use cache";
-  return await withAppErrors("readActiveGrimoires", async () => {
-    const rows = await getDb()
-      .select({ ...MOVE_FIELDS, passages: readWhen(IS_ACTIVE, PASSAGES) })
-      .from(grimoires)
-      .where(grimoireOpenTo(user))
-      .orderBy(...NEWEST_FIRST);
-    const { choices, open } = toMoveChoices(user, rows);
-    keepRead(user, open);
-    return choices;
-  });
+  return await withAppErrors(
+    "readActiveGrimoires",
+    async () => {
+      const rows = await getDb()
+        .select({ ...MOVE_FIELDS, passages: readWhen(IS_ACTIVE, PASSAGES) })
+        .from(grimoires)
+        .where(grimoireOpenTo(user))
+        .orderBy(...NEWEST_FIRST);
+      const { choices, open } = toMoveChoices(user, rows);
+      keepRead(user, open);
+      return choices;
+    },
+    user,
+  );
 }
 
 export { movesColumn, readActiveGrimoires, toMoveChoices };

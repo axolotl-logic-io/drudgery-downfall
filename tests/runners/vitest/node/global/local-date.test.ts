@@ -1,5 +1,5 @@
 import { describe, expect, test } from "vitest";
-import { localDate, startOfDate } from "@/util/shared/local-date.ts";
+import { localDate, startOfDate } from "@/shared/local-date.ts";
 
 describe(localDate, () => {
   test("gives the date in the time zone, not in UTC", () => {

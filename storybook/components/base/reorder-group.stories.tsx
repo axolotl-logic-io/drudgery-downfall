@@ -7,10 +7,10 @@ import {
 } from "#storybook/shared/reorder.ts";
 import { StoryState } from "#storybook/shared/story-state.tsx";
 import { TASK_NAMES } from "#storybook/shared/tasks.ts";
-import { ReorderGroup } from "@/components/base/reorder-group.tsx";
-import { ReorderHandle } from "@/components/base/reorder-handle.tsx";
-import { ReorderableItem } from "@/components/base/reorderable-item.tsx";
-import { ReorderableList } from "@/components/base/reorderable-list.tsx";
+import { ReorderGroup } from "@/client/base/reorder-group.tsx";
+import { ReorderHandle } from "@/client/base/reorder-handle.tsx";
+import { ReorderableItem } from "@/client/base/reorderable-item.tsx";
+import { ReorderableList } from "@/client/base/reorderable-list.tsx";
 
 const LISTS: Lists = {
   today: TASK_NAMES.slice(0, 2),

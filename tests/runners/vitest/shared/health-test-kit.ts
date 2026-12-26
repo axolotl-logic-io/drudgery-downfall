@@ -1,5 +1,4 @@
 import { GLUTTON } from "#tests/shared/fight-view-test-kit.ts";
-import { NO_EVENTS } from "@/constants/features/experience/experience.ts";
 import type { EventCounts } from "@/domain/features/experience/experience.ts";
 import { FIGHT_ID, type Fight } from "@/domain/features/fights/fight.ts";
 import type {
@@ -11,6 +10,7 @@ import type {
   WatchedTask,
 } from "@/domain/features/health/health.ts";
 import { replayActivity } from "@/rules/features/health/health.ts";
+import { NO_EVENTS } from "@/shared/constants/experience.ts";
 import { samplePassageId } from "./id-test-kit.ts";
 
 const NOW = new Date("2026-11-28T15:00:00Z");

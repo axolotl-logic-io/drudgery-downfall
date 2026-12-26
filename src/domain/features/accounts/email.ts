@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { EMAIL_MAX } from "@/constants/features/accounts/accounts.ts";
+import { EMAIL_MAX } from "@/shared/constants/accounts.ts";
 
 const EMAIL_FIELD = z
   .string()

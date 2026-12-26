@@ -3,7 +3,7 @@ import { reference } from "#tests/runners/vitest/shared/zotero/reference-test-ki
 import {
   referencesInView,
   withReferenceChange,
-} from "@/components/features/zotero/reference-view.ts";
+} from "@/client/features/zotero/reference-view.ts";
 
 describe("the references in view", () => {
   test("hiding checked references hides one once it is marked, among those a search finds", () => {

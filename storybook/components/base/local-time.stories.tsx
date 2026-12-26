@@ -1,5 +1,5 @@
 import preview from "#.storybook/preview.tsx";
-import { LocalTime } from "@/components/base/local-time.tsx";
+import { LocalTime } from "@/client/base/local-time.tsx";
 
 const meta = preview.meta({
   component: LocalTime,

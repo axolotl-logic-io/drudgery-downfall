@@ -1,6 +1,5 @@
 import { and, eq, type SQL, sql } from "drizzle-orm";
 import { QueryBuilder } from "drizzle-orm/pg-core";
-import { NO_EVENTS } from "@/constants/features/experience/experience.ts";
 import {
   EVENT_KIND,
   type Event,
@@ -17,6 +16,7 @@ import { eventOwnedBy } from "@/server/shared/db/owner-scope.ts";
 import { type Row, readRows } from "@/server/shared/db/read-rows.ts";
 import { events } from "@/server/shared/db/tables/events.ts";
 import { passages } from "@/server/shared/db/tables/passages.ts";
+import { NO_EVENTS } from "@/shared/constants/experience.ts";
 
 type OpenGrimoires = ReadonlyMap<GrimoireId, string>;
 

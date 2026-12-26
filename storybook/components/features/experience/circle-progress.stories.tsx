@@ -1,8 +1,8 @@
 import type { ComponentType, JSX } from "react";
 import preview from "#.storybook/preview.tsx";
-import { CircleProgress } from "@/components/features/experience/circle-progress.tsx";
-import { NO_EVENTS } from "@/constants/features/experience/experience.ts";
+import { CircleProgress } from "@/client/features/experience/circle-progress.tsx";
 import { experienceOf } from "@/rules/features/experience/experience.ts";
+import { NO_EVENTS } from "@/shared/constants/experience.ts";
 
 const ADDING_PARTIAL = 4;
 const CHECKING_OFF_PARTIAL = 6;
