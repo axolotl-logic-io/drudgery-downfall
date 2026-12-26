@@ -45,6 +45,16 @@ describe(serverErrorFacts, () => {
     expect(facts.stack).toMatch(FIRST_FRAME);
   });
 
+  test("leaves out a last word that a long message's cut would split", () => {
+    const link = `https://site.test/?token=${SECRET}`;
+    const words = `${link} `.repeat(200);
+    const { message } = serverErrorFacts(new Error(words));
+
+    expect(message.replaceAll("[url]", "").trim()).toBe("");
+    expect(message).toContain("[url]");
+    expect(serverErrorFacts(new Error("?".repeat(4000))).message).toBe("");
+  });
+
   test("recognizes a query error from another bundle's Drizzle", () => {
     const copy = Object.assign(
       new Error(`Failed query: ${QUERY}\nparams: ${SECRET}`, {

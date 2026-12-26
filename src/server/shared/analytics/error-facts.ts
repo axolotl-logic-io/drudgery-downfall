@@ -5,6 +5,8 @@ import { cleanText } from "@/util/features/analytics/clean-text.ts";
 
 const CAUSES_MAX = 4;
 const QUERY_MAX = 4000;
+const MESSAGE_READ_MAX = 1000;
+const LAST_WORD = /(?<!\S)\S*$/u;
 const CODE = /^[\w-]{1,50}$/u;
 const FAILED_QUERY = "Failed query";
 
@@ -37,8 +39,18 @@ function withoutQuery(message: string): string {
   return start === -1 ? message : message.slice(0, start) + FAILED_QUERY;
 }
 
+// Cleaning a long text can hold up the server for seconds. The cut leaves out a
+// last word that it would split, because half a secret may not look like one.
+function shortened(message: string): string {
+  if (message.length <= MESSAGE_READ_MAX) {
+    return message;
+  }
+  const start = message.slice(0, MESSAGE_READ_MAX);
+  return start.slice(0, start.search(LAST_WORD));
+}
+
 function safeMessage(message: string): string {
-  return storable(cleanText(withoutQuery(storable(message))));
+  return storable(cleanText(shortened(withoutQuery(storable(message)))));
 }
 
 function safeName(name: string): string {
