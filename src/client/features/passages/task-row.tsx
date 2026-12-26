@@ -1,7 +1,7 @@
 "use client";
 
 import { useTranslations } from "next-intl";
-import { type JSX, type MouseEvent, useRef } from "react";
+import { type JSX, type MouseEvent, type ReactNode, useRef } from "react";
 import { ActionsMenu, MenuAction } from "@/client/base/actions-menu.tsx";
 import { reportAsyncEventFailure } from "@/client/base/async-event.ts";
 import { Button } from "@/client/base/button.tsx";
@@ -110,10 +110,14 @@ function TaskRow({
   card,
   match,
   layout,
+  detail,
+  action,
 }: TaskActionsProps & {
   readonly card?: TallyOf | undefined;
   readonly match: string;
   readonly layout: "rows" | "cards";
+  readonly detail?: ReactNode;
+  readonly action?: ReactNode;
 }): JSX.Element {
   const t = useTranslations();
   const { id, text, checkedOff } = task;
@@ -127,6 +131,7 @@ function TaskRow({
   }
   const hasCheckbox = passage.type === "task";
   const isCard = layout === "cards";
+  const hasDetail = detail !== undefined;
   return (
     <ReorderableItem
       id={id}
@@ -134,16 +139,22 @@ function TaskRow({
         "relative grid min-w-0 grid-cols-control-row items-start rounded-control hover:bg-field/60 focus-within:bg-field/60",
         isCard &&
           "border border-line-soft bg-surface px-3 pb-3 hover:bg-surface focus-within:bg-surface",
+        hasDetail && "items-center",
       )}
       data-completed={hasCheckbox && checkedOff}
     >
       {hasCheckbox && (
-        <TaskCheck
-          checked={checkedOff}
-          busy={busy}
-          label={t("passages.toggle", { text, checkedOff: String(checkedOff) })}
-          onChange={toggle}
-        />
+        <span className={mergeClasses(hasDetail && "row-span-2")}>
+          <TaskCheck
+            checked={checkedOff}
+            busy={busy}
+            label={t("passages.toggle", {
+              text,
+              checkedOff: String(checkedOff),
+            })}
+            onChange={toggle}
+          />
+        </span>
       )}
       <Button
         variant="item"
@@ -152,6 +163,8 @@ function TaskRow({
           "min-w-0 whitespace-pre-wrap",
           !hasCheckbox && "col-span-2",
           isCard && "font-semibold",
+          hasDetail &&
+            "min-h-0 pt-2 pb-0 after:absolute after:inset-x-0 after:top-full after:h-6 usable:hover:bg-transparent",
         )}
         aria-label={t("taskEdit.edit", {
           label: t(`${itemWords(passage.type)}.editTask`),
@@ -163,9 +176,12 @@ function TaskRow({
       >
         <SearchHighlight text={text} query={match} />
       </Button>
-      <span className="flex items-center">
-        <RepeatBadge task={task} />
+      <span
+        className={mergeClasses("flex items-center", hasDetail && "row-span-2")}
+      >
+        {!hasDetail && <RepeatBadge task={task} />}
         <ReorderHandle id={id} text={text} disabled={busy} />
+        {action}
         <TaskActions
           task={task}
           passage={passage}
@@ -174,6 +190,12 @@ function TaskRow({
           onOpen={onOpen}
         />
       </span>
+      {hasDetail && (
+        <span className="pointer-events-none relative col-start-2 flex min-w-0 flex-wrap items-center gap-x-3 border-transparent border-x-(length:--action-line-width) px-2 pb-1 text-xs text-muted">
+          {detail}
+          <RepeatBadge task={task} inline={true} />
+        </span>
+      )}
       {card !== undefined && (
         <span
           className={mergeClasses(

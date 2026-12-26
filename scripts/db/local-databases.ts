@@ -5,7 +5,7 @@ import {
   type LocalDatabase,
   SERVER_VERSION,
   worktreeDatabaseName,
-} from "./database-names.ts";
+} from "./database-names.mts";
 import { applyMigrations } from "./migrations.ts";
 
 const MAINTENANCE_DATABASE = "postgres";

@@ -9,7 +9,7 @@ import {
   applySuiteEnvironment,
   playwrightRunId,
   playwrightSiteOrigin,
-} from "#scripts/test-env/suite-environment.ts";
+} from "#scripts/test-env/suite-environment.mts";
 import { testRequestHeaders } from "#scripts/test-env/test-http.mts";
 import {
   emailFromAddressEnvironment,

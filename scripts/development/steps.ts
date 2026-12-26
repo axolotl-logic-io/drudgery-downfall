@@ -2,7 +2,7 @@
 
 import { spawnSync } from "node:child_process";
 import process from "node:process";
-import { inheritedEnvironment } from "#scripts/node-environment.ts";
+import { inheritedEnvironment } from "#scripts/node-environment.mts";
 import { ROOT } from "#scripts/repository-root.mts";
 
 const COMMAND_TIMEOUT_MS = 180_000;

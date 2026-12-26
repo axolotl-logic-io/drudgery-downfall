@@ -1,5 +1,5 @@
 import { afterAll, afterEach, beforeAll, vi } from "vitest";
-import { scratchDatabase } from "#scripts/db/database-names.ts";
+import { scratchDatabase } from "#scripts/db/database-names.mts";
 import { dropDatabase, resetDatabase } from "#scripts/db/local-databases.ts";
 import { testUser } from "#tests/shared/test-database/user-test-kit.ts";
 import type { UserId } from "@/domain/shared/ids.ts";

@@ -1,6 +1,7 @@
 import {
   ArchiveRestore,
   ArrowRight,
+  BookOpen,
   LockKeyhole,
   Pencil,
   Repeat,
@@ -81,19 +82,20 @@ const ICON_PATHS = {
     stroke:
       "M6 7a2 2 0 1 0 0-4 2 2 0 0 0 0 4zM2.5 13c0-2 1.5-3.5 3.5-3.5S9.5 11 9.5 13M11 7.5a1.6 1.6 0 1 0 0-3.2M11.5 9.6c1.3.3 2 1.5 2 3.4",
   },
+  snooze: {
+    stroke:
+      "M1.25 11.75h2.5l-2.5 3h2.5M5.5 6.75h3l-3 3.5h3M10.5 1.25h4.25l-4.25 4.5h4.25",
+  },
   trash: { stroke: "M2.5 4h11M6 4V2.5h4V4M4 4l.75 9.5h6.5L12 4" },
   swords: {
     stroke:
       "M3 2.5l8 8M9.5 12 12 9.5M11.25 11.25l2.25 2.25M13 2.5l-8 8M4 9.5 6.5 12M4.75 11.25 2.5 13.5",
   },
-  compass: {
-    stroke:
-      "M8 1.5a6.5 6.5 0 1 1 0 13 6.5 6.5 0 0 1 0-13zM10.75 5.25 9 9l-3.75 1.75L7 7z",
-  },
 } as const;
 
 const LUCIDE_ICONS = {
   "arrow-right": ArrowRight,
+  "book-open": BookOpen,
   lock: LockKeyhole,
   bury: Shovel,
   unbury: ArchiveRestore,

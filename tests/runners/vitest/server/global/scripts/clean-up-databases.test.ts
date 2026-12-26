@@ -6,7 +6,7 @@ import {
   localDatabase,
   scratchDatabase,
   worktreeDatabaseName,
-} from "#scripts/db/database-names.ts";
+} from "#scripts/db/database-names.mts";
 import {
   doesDatabaseExist,
   dropDatabase,

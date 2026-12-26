@@ -29,7 +29,7 @@ export const RowActions = meta.story({
       <MenuAction icon="move-task" onSelect={fn()}>
         Move to another passage
       </MenuAction>
-      <MenuLink href="/grimoires" icon="compass">
+      <MenuLink href="/grimoires" icon="book-open">
         Open Grimoires
       </MenuLink>
       <MenuSeparator />

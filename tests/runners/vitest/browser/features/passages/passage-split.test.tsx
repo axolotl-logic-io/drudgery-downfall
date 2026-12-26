@@ -2,7 +2,12 @@ import { describe, expect, test, vi } from "vitest";
 import { type Locator, page, userEvent } from "vitest/browser";
 import { holdAction } from "#tests/runners/vitest/browser/shared/hold-action-test-kit.ts";
 import { renderInSite } from "#tests/runners/vitest/browser/shared/render-in-site-test-kit.tsx";
-import { pasteText } from "#tests/runners/vitest/browser/shared/stable/browser.ts";
+import {
+  boxOfNow,
+  pasteText,
+  settled,
+  setViewport,
+} from "#tests/runners/vitest/browser/shared/stable/browser.ts";
 import {
   sampleGrimoireId,
   samplePassageId,
@@ -267,5 +272,49 @@ describe("the Split dialog", () => {
     await expect.element(part(3)).not.toBeInTheDocument();
     await expect.element(part(1)).toHaveValue("Buy yeast");
     await expect.element(part(1)).toHaveFocus();
+  });
+
+  test("a long split scrolls between a title and actions that stay still", async () => {
+    await setViewport({ width: 390, height: 664 });
+    await renderInSite(passage([SHOP_TASK]));
+    const dialog = await openSplit();
+    pasteText(part(1), lines(12));
+
+    await expect.element(part(12)).toHaveFocus();
+
+    const frame = dialog.element();
+    const still = [
+      dialog.getByRole("heading"),
+      dialog.getByRole(...named("button", t("passages.close"))),
+      dialog.getByRole(...named("button", t("passages.cancel"))),
+      dialog.getByRole(
+        ...named("button", t("taskWords.split.submit", { count: 12 })),
+      ),
+    ].map((locator) => locator.element());
+    const corners = frame.querySelector(":scope > [aria-hidden=true]");
+    if (corners === null) {
+      throw new Error("The dialog has no corner ornaments");
+    }
+    const ornamentCorners = corners;
+    function expectStill(): void {
+      const { top, bottom } = boxOfNow(frame);
+      const ornaments = boxOfNow(ornamentCorners);
+
+      expect(Math.abs(ornaments.top - top)).toBeLessThan(5);
+      expect(Math.abs(ornaments.bottom - bottom)).toBeLessThan(5);
+
+      for (const element of still) {
+        const box = boxOfNow(element);
+
+        expect(box.top).toBeGreaterThan(top);
+        expect(box.bottom).toBeLessThan(bottom);
+      }
+    }
+    await settled();
+    expectStill();
+
+    part(1).element().scrollIntoView({ block: "center" });
+    await settled();
+    expectStill();
   });
 });

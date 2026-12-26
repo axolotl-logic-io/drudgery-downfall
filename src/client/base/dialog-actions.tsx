@@ -14,9 +14,17 @@ function DialogActions({
   let layout =
     "flex flex-col gap-2 border-line-row border-t pt-3 sm:flex-row sm:flex-wrap sm:justify-end";
   if (sticky === true) {
-    layout += " sticky bottom-0 z-(--z-sticky-control) bg-surface";
+    layout +=
+      " tall:sticky tall:bottom-0 tall:z-(--z-sticky-control) tall:-mb-2 tall:bg-surface tall:pb-2";
   }
-  return <div className={layout}>{children}</div>;
+  return (
+    <div
+      className={layout}
+      data-dialog-actions={sticky === true ? "sticky" : undefined}
+    >
+      {children}
+    </div>
+  );
 }
 
 function DialogCancel({

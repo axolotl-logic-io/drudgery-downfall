@@ -30,12 +30,14 @@ import {
   POST as answerPost,
   GET as startApproval,
 } from "@/app/api/cli/auth/[...path]/route.ts";
+import { GET as readFeedback } from "@/app/api/cli/feedback/export/route.ts";
 import { ACCOUNT_COMMANDS } from "@/cli/features/accounts/commands.ts";
 import {
   keepSignIn,
   signInWithBrowser,
 } from "@/cli/features/accounts/sign-in.ts";
 import { ANALYTICS_COMMANDS } from "@/cli/features/analytics/commands.ts";
+import { FEEDBACK_COMMANDS } from "@/cli/features/feedback/commands.ts";
 import type { SignIn } from "@/cli/shared/saved-sign-in.ts";
 import { settingsFolder } from "@/cli/shared/settings.ts";
 import type { User } from "@/domain/features/accounts/user.ts";
@@ -47,6 +49,7 @@ import {
   CLI_AUTH_PATH,
   CLI_ERRORS_PATH,
   CLI_EXPORT_PATH,
+  CLI_FEEDBACK_EXPORT_PATH,
   CLI_HEALTH_PATH,
   CLI_REQUEST_FIELD,
   CLI_USAGE_PATH,
@@ -58,6 +61,7 @@ const GETS: Readonly<Record<string, (request: Request) => Promise<Response>>> =
   {
     [CLI_ACCOUNT_PATH]: readAccount,
     [CLI_EXPORT_PATH]: readExport,
+    [CLI_FEEDBACK_EXPORT_PATH]: readFeedback,
     [CLI_HEALTH_PATH]: readHealth,
     [CLI_USAGE_PATH]: readUsage,
   };
@@ -209,7 +213,10 @@ async function signInToCli(origin: string, user: User): Promise<SignIn> {
 
 /** Runs what a person types, and returns what the command prints. */
 function drudgery(...args: readonly string[]): Promise<Printed> {
-  return runTyped([...ACCOUNT_COMMANDS, ...ANALYTICS_COMMANDS], args);
+  return runTyped(
+    [...ACCOUNT_COMMANDS, ...ANALYTICS_COMMANDS, ...FEEDBACK_COMMANDS],
+    args,
+  );
 }
 
 export {

@@ -1,5 +1,5 @@
 import { afterAll, afterEach, beforeAll, beforeEach, inject, vi } from "vitest";
-import { checkSuiteEnvironment } from "#scripts/test-env/suite-environment.ts";
+import { checkSuiteEnvironment } from "#scripts/test-env/suite-environment.mts";
 import { closeDb } from "#src/server/shared/db/client.ts";
 import {
   beginAfterTasks,

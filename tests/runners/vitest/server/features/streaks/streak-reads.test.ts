@@ -51,12 +51,14 @@ describe("a grimoire's streak history", () => {
     await expect(recurringTasksOf(owner, grimoire, NOW)).resolves.toStrictEqual(
       [
         {
+          id: stretch.id,
           number: stretch.taskNumber,
           text: "Stretch",
           cadence: "daily",
           done: true,
           createdAt: STREAKS_ADDED,
           recurringSince: yesterday,
+          passage: { id: expect.any(String), name: "Tasks", type: "task" },
         },
       ],
     );

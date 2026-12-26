@@ -6,16 +6,19 @@ import {
   type CommandAnswer,
   CommandError,
   type CommandInput,
+  type CommandOption,
 } from "#src/cli/base/command.ts";
 import { askSite } from "#src/cli/shared/site-requests.ts";
 import { systemNow } from "#src/shared/clock.ts";
-import { CLI_EXPORT_PATH } from "#src/shared/constants/cli.ts";
 import {
   EXPORT_ENDING,
   EXPORT_USERS_ALL,
   EXPORT_USERS_PARAMETER,
 } from "#src/shared/constants/export-file.ts";
-import { exportFileName } from "#src/shared/features/analytics/export-file-name.ts";
+import {
+  type ExportSubject,
+  exportFileName,
+} from "#src/shared/export-file-name.ts";
 
 const ALL = "all";
 const OUTPUT = "output";
@@ -23,6 +26,11 @@ const OUTPUT = "output";
 const FILE_MODE = 0o600;
 const STOPPED =
   "The download stopped before the end, so nothing was saved. Try again.";
+
+interface SiteExport {
+  readonly subject: ExportSubject;
+  readonly path: string;
+}
 
 async function isTaken(file: string): Promise<boolean> {
   try {
@@ -69,13 +77,26 @@ async function download(response: Response, file: string): Promise<void> {
   }
 }
 
-async function exportRecords({
-  flags,
-  values,
-}: CommandInput): Promise<CommandAnswer> {
+/** The options of a command that saves an export. */
+function exportOptions(allHelp: string): readonly CommandOption[] {
+  return [
+    { name: ALL, help: allHelp },
+    {
+      name: OUTPUT,
+      value: "FILE",
+      help: "Save to this file. The default is a dated name in this folder",
+    },
+  ];
+}
+
+/** Saves what the site sends to a file, once all of it has arrived. */
+async function saveExport(
+  { subject, path }: SiteExport,
+  { flags, values }: CommandInput,
+): Promise<CommandAnswer> {
   const isEveryone = flags.has(ALL);
   const file = resolve(
-    values.get(OUTPUT) ?? exportFileName(isEveryone, systemNow()),
+    values.get(OUTPUT) ?? exportFileName(subject, isEveryone, systemNow()),
   );
   if (await isTaken(file)) {
     throw new CommandError(
@@ -83,7 +104,7 @@ async function exportRecords({
     );
   }
   const response = await askSite({
-    path: CLI_EXPORT_PATH,
+    path,
     query: new URLSearchParams(
       isEveryone ? { [EXPORT_USERS_PARAMETER]: EXPORT_USERS_ALL } : {},
     ),
@@ -100,4 +121,4 @@ async function exportRecords({
   return { text: `Saved to ${file}`, data: { file } };
 }
 
-export { ALL, exportRecords, OUTPUT };
+export { exportOptions, saveExport };

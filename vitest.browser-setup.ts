@@ -87,6 +87,7 @@ vi.mock(import("@/server/features/home/home-reads.ts"), async () => {
         oneOffs: [],
         snoozes: [],
         taskPassages: { choices: [], defaultId: undefined },
+        moveGrimoires: [],
       }),
     ),
   };

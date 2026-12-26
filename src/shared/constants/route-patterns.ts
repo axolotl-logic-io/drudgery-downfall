@@ -24,6 +24,7 @@ const ROUTE_PATTERNS = [
   "/api/cli/analytics/health",
   "/api/cli/analytics/usage",
   "/api/cli/auth/[...path]",
+  "/api/cli/feedback/export",
   "/api/errors",
   "/api/schedules/usage-totals",
   "/api/timer",

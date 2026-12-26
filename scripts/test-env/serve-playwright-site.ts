@@ -9,7 +9,7 @@ import next from "next";
 import {
   processSetting,
   updateProcessEnvironment,
-} from "#scripts/node-environment.ts";
+} from "#scripts/node-environment.mts";
 import { HTTP_STATUS } from "#src/server/constants/http-status.ts";
 import {
   createSiteCertificate,

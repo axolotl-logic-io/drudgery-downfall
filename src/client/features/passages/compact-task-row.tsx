@@ -5,6 +5,7 @@ import type { JSX, MouseEvent } from "react";
 import { reportAsyncEventFailure } from "@/client/base/async-event.ts";
 import { Button } from "@/client/base/button.tsx";
 import { Icon } from "@/client/base/icon.tsx";
+import { mergeClasses } from "@/client/base/merge-classes.ts";
 import { TaskCheck } from "@/client/base/task-check.tsx";
 import type { TaskRuns } from "@/client/features/passages/use-task-runs.ts";
 import { CompactTally } from "@/client/features/tallies/tally-card.tsx";
@@ -13,16 +14,26 @@ import type { Task } from "@/domain/features/passages/task.ts";
 
 function RepeatBadge({
   task,
+  inline = false,
 }: {
   readonly task: Task;
+  readonly inline?: boolean;
 }): JSX.Element | undefined {
   const t = useTranslations();
   if (!task.recurring) {
     return undefined;
   }
   return (
-    <span role="img" aria-label={t(`cadence.${task.cadence}.repeats`)}>
+    <span
+      role="img"
+      aria-label={t(`cadence.${task.cadence}.repeats`)}
+      className={mergeClasses(
+        "flex shrink-0 items-center gap-1 text-xs text-muted",
+        !inline && "max-sm:flex-col max-sm:gap-0",
+      )}
+    >
       <Icon name="repeat" />
+      {t(`cadence.${task.cadence}.label`)}
     </span>
   );
 }

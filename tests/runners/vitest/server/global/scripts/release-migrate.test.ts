@@ -3,7 +3,7 @@ import { join } from "node:path";
 import process from "node:process";
 import pg from "pg";
 import { describe, expect, test, vi } from "vitest";
-import { scratchDatabase } from "#scripts/db/database-names.ts";
+import { scratchDatabase } from "#scripts/db/database-names.mts";
 import { dropDatabase, resetDatabase } from "#scripts/db/local-databases.ts";
 import { applyMigrations, migrationState } from "#scripts/db/migrations.ts";
 import { ROOT } from "#scripts/repository-root.mts";

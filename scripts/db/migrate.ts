@@ -3,7 +3,7 @@
 // dropped.
 import process from "node:process";
 import { ROOT } from "#scripts/repository-root.mts";
-import { developmentDatabase, type LocalDatabase } from "./database-names.ts";
+import { developmentDatabase, type LocalDatabase } from "./database-names.mts";
 import {
   doesDatabaseExist,
   migrateDatabase,

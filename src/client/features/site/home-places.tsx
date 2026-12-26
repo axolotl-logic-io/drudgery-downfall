@@ -2,14 +2,13 @@ import Link from "next/link";
 import { useTranslations } from "next-intl";
 import type { JSX } from "react";
 import { Icon } from "@/client/base/icon.tsx";
-import { BADLANDS_PATH, GRIMOIRES_PATH } from "@/shared/constants/routes.ts";
-import { TIMER_PATH } from "@/shared/constants/timer.ts";
+import {
+  BADLANDS_PLACE,
+  GRIMOIRES_PLACE,
+  TIMER_PLACE,
+} from "@/client/features/site/places.ts";
 
-const PLACES = [
-  { href: GRIMOIRES_PATH, icon: "compass", label: "grimoiresPage.name" },
-  { href: TIMER_PATH, icon: "hourglass", label: "timer.heading" },
-  { href: BADLANDS_PATH, icon: "swords", label: "fights.badlands" },
-] as const;
+const PLACES = [GRIMOIRES_PLACE, TIMER_PLACE, BADLANDS_PLACE] as const;
 
 function HomePlaces(): JSX.Element {
   const t = useTranslations();

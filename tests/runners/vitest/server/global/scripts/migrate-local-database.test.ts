@@ -1,5 +1,5 @@
 import { describe, expect, test } from "vitest";
-import { scratchDatabase } from "#scripts/db/database-names.ts";
+import { scratchDatabase } from "#scripts/db/database-names.mts";
 import { dropDatabase, resetDatabase } from "#scripts/db/local-databases.ts";
 import { prepareDatabase } from "#scripts/db/migrate.ts";
 import { migrationState } from "#scripts/db/migrations.ts";

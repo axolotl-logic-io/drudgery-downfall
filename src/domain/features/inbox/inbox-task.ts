@@ -1,7 +1,6 @@
 import { z } from "zod";
 import { TASK_NUMBER } from "@/domain/features/passages/task.ts";
-import type { Cadence } from "@/domain/features/streaks/streaks.ts";
-import { GRIMOIRE_ID, type GrimoireId } from "@/domain/shared/ids.ts";
+import { GRIMOIRE_ID } from "@/domain/shared/ids.ts";
 import type { LocalDate } from "@/domain/shared/local-date.ts";
 import type { ONE_OFF_FIELDS } from "@/server/features/inbox/one-off-reads.ts";
 import type { Row } from "@/server/shared/db/read-rows.ts";
@@ -28,11 +27,7 @@ type InboxChange =
 
 type OneOffTask = Row<typeof ONE_OFF_FIELDS>;
 
-interface RecurringTask {
-  readonly number: number;
-  readonly text: string;
-  readonly cadence: Cadence;
-  readonly grimoire: { readonly id: GrimoireId; readonly name: string };
+interface RecurringTask extends OneOffTask {
   readonly today: LocalDate;
 }
 

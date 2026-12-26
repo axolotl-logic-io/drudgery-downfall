@@ -1,4 +1,6 @@
 import { describe, expect, test } from "vitest";
+import { sampleTrackedTask } from "#tests/runners/vitest/shared/tracked-task-test-kit.ts";
+import { samplePassage, sampleTask } from "#tests/shared/passage-test-kit.ts";
 import type { OneOffTask } from "@/domain/features/inbox/inbox-task.ts";
 import { PASSAGE_ID } from "@/domain/features/passages/passage.ts";
 import { TASK_ID } from "@/domain/features/passages/task.ts";
@@ -17,6 +19,10 @@ import {
 const READ_NUMBER = 3;
 const THESIS = GRIMOIRE_ID.parse("00000000-0000-4000-8000-000000000901");
 const LIFE = GRIMOIRE_ID.parse("00000000-0000-4000-8000-000000000902");
+const TASKS = samplePassage({
+  id: PASSAGE_ID.parse("00000000-0000-4000-8000-000000000921"),
+  name: "Tasks",
+});
 
 function tracked(
   number: number,
@@ -24,15 +30,13 @@ function tracked(
   cadence: Cadence,
   isDone = false,
 ): TrackedTask {
-  const createdAt = new Date("2026-01-01T00:00:00Z");
-  return {
+  return sampleTrackedTask({
     number,
     text,
     cadence,
     done: isDone,
-    createdAt,
-    recurringSince: createdAt,
-  };
+    createdAt: new Date("2026-01-01T00:00:00Z"),
+  });
 }
 
 function grimoire(
@@ -60,10 +64,12 @@ const GRIMOIRES: readonly StreakGrimoire[] = [
 ];
 const ONE_OFFS: readonly OneOffTask[] = [
   {
-    id: TASK_ID.parse("00000000-0000-4000-8000-000000000911"),
-    passageId: PASSAGE_ID.parse("00000000-0000-4000-8000-000000000921"),
-    number: READ_NUMBER,
-    text: "Renew passport",
+    ...sampleTask({
+      id: TASK_ID.parse("00000000-0000-4000-8000-000000000911"),
+      text: "Renew passport",
+    }),
+    taskNumber: READ_NUMBER,
+    passage: TASKS,
     grimoire: { id: LIFE, name: "Life" },
   },
 ];

@@ -4,7 +4,6 @@ import { useTranslations } from "next-intl";
 import { type JSX, useOptimistic } from "react";
 import { changeSnoozesAction } from "@/actions/features/inbox/snooze-actions.ts";
 import { markTaskPeriodAction } from "@/actions/features/streaks/streak-actions.ts";
-import { reportAsyncEventFailure } from "@/client/base/async-event.ts";
 import {
   type Feedback,
   useGrimoireAction,
@@ -17,30 +16,34 @@ import type {
   InboxTask,
   SnoozeChange,
 } from "@/domain/features/inbox/inbox-task.ts";
+import type { MoveGrimoire } from "@/domain/features/passages/move-choices.ts";
 import type { SavedAction } from "@/domain/shared/action-result.ts";
 import { withInboxChange } from "@/rules/features/inbox/inbox.ts";
 
 function HomeInbox({
   tasks,
+  moveGrimoires,
 }: {
   readonly tasks: readonly InboxTask[];
+  readonly moveGrimoires: readonly MoveGrimoire[];
 }): JSX.Element {
   const t = useTranslations();
   const [shown, showChange] = useOptimistic(tasks, withInboxChange);
   const notify = useNotification();
   const reportPlainly = useGrimoireActionNotification();
-  const { start: mark } = useGrimoireAction(
+  const { run: mark } = useGrimoireAction(
     markTaskPeriodAction,
     t("home.markFailed"),
   );
-  const { run: changeTask, report } = usePassageChangeAction();
+  const { run: checkOffOnce, report } = usePassageChangeAction();
+  const changes = usePassageChangeAction();
   const { start, run } = useGrimoireAction(
     changeSnoozesAction,
     t("inbox.failed"),
   );
 
-  function checkOff(task: InboxTask): void {
-    const address = { grimoireId: task.grimoire.id, number: task.number };
+  function didCheckOff(task: InboxTask): Promise<boolean> {
+    const address = { grimoireId: task.grimoire.id, number: task.taskNumber };
     const outcome = {
       savedStatus: t("passages.checkedOff"),
       show: (): void => {
@@ -48,27 +51,23 @@ function HomeInbox({
       },
     };
     if (task.kind === "recurring") {
-      mark(
+      return mark(
         { ...address, date: task.today, done: true },
         { ...outcome, report },
       );
-      return;
     }
-    const { id, passageId } = task;
-    reportAsyncEventFailure(
-      changeTask(
-        {
-          grimoireId: address.grimoireId,
-          passageId,
-          change: { kind: "check", id, checkedOff: true },
-        },
-        outcome,
-      ),
+    return checkOffOnce(
+      {
+        grimoireId: address.grimoireId,
+        passageId: task.passage.id,
+        change: { kind: "check", id: task.id, checkedOff: true },
+      },
+      outcome,
     );
   }
 
-  function snooze({ grimoire, number, text }: InboxTask): void {
-    const address = { grimoireId: grimoire.id, number };
+  function snooze({ grimoire, taskNumber, text }: InboxTask): void {
+    const address = { grimoireId: grimoire.id, number: taskNumber };
     const change: SnoozeChange = { kind: "snooze", ...address, snoozed: true };
     const undo: SnoozeChange = { ...change, snoozed: false };
     start(change, {
@@ -112,7 +111,9 @@ function HomeInbox({
   return (
     <Inbox
       tasks={shown}
-      onCheckOff={checkOff}
+      moveGrimoires={moveGrimoires}
+      changes={changes}
+      onCheckOff={didCheckOff}
       onSnooze={snooze}
       onUnsnoozeAll={unsnoozeAll}
     />

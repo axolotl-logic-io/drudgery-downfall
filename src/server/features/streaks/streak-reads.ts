@@ -3,6 +3,7 @@ import type { StreakGrimoire } from "@/domain/features/streaks/streak-grimoire.t
 import type { TaskHistory } from "@/domain/features/streaks/streaks.ts";
 import type { UserId } from "@/domain/shared/ids.ts";
 import type { LocalDate } from "@/domain/shared/local-date.ts";
+import { PASSAGE_FIELDS } from "@/server/features/passages/passage-reads.ts";
 import {
   checkedOffOnDate,
   checkOffDay,
@@ -24,12 +25,14 @@ import { tasks } from "@/server/shared/db/tables/passages.ts";
 import { HISTORY_DAYS } from "@/shared/constants/streaks.ts";
 
 const TRACKED_TASK_FIELDS = {
+  id: tasks.id,
   number: sql`${tasks.taskNumber}`.mapWith(tasks.taskNumber),
   text: tasks.text,
   cadence: tasks.cadence,
   createdAt: tasks.createdAt,
   recurringSince: tasks.recurringSince,
   done: checkedOffOnDate(OPEN_GRIMOIRES.columns.today),
+  passage: readObject(PASSAGE_FIELDS),
 } as const;
 
 const RECURRING_FIELDS = {

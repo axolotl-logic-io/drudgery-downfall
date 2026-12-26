@@ -1,4 +1,5 @@
 import { describe, expect, test } from "vitest";
+import { sampleTrackedTask } from "#tests/runners/vitest/shared/tracked-task-test-kit.ts";
 import type {
   Cadence,
   TaskHistory,
@@ -39,14 +40,13 @@ function tracked(
   createdAt = new Date("2026-01-01T00:00:00Z"),
   cadence: Cadence = "daily",
 ): TrackedTask {
-  return {
+  return sampleTrackedTask({
     number,
     text: `Task ${number}`,
     cadence,
     done: isDone,
     createdAt,
-    recurringSince: createdAt,
-  };
+  });
 }
 
 const ADDED = new Date("2026-01-01T00:00:00Z");

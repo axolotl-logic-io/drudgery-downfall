@@ -5,7 +5,7 @@ import { createInterface } from "node:readline";
 import { fileURLToPath } from "node:url";
 import packageJson from "#package.json" with { type: "json" };
 import { ROOT } from "#scripts/repository-root.mts";
-import { suiteEnvironment } from "#scripts/test-env/suite-environment.ts";
+import { suiteEnvironment } from "#scripts/test-env/suite-environment.mts";
 import {
   copyScratchTree,
   scratchDirectory,

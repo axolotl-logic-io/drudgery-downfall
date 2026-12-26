@@ -11,7 +11,10 @@ import { Heading } from "@/client/base/typography.tsx";
 const DIALOG_APPEARANCE =
   "data-closed:motion-safe:animate-pop-out data-open:motion-safe:animate-pop-in";
 const DIALOG_LAYOUT =
-  "fixed left-1/2 z-(--z-dialog) flex -translate-x-1/2 flex-col gap-3 overflow-y-auto bg-surface p-5 has-[>[data-dialog-steps]]:scroll-pb-two-targets sm:p-6";
+  "fixed left-1/2 z-(--z-dialog) flex -translate-x-1/2 flex-col gap-3 bg-surface p-5 sm:p-6";
+// The body reaches into the padding, so it clips no focus outline and its scrollbar sits inside the frame.
+const DIALOG_BODY =
+  "-mx-4 -my-2 flex min-h-0 flex-col gap-3 overflow-y-auto overscroll-contain px-4 py-2 tall:has-data-[dialog-actions=sticky]:scroll-pb-dialog-actions sm:-mx-5 sm:px-5";
 const CENTERED_DIALOG =
   "top-1/2 max-h-dialog-viewport-height w-dialog-viewport-width -translate-y-1/2 rounded-box";
 const BOTTOM_SHEET =
@@ -79,17 +82,19 @@ function DialogSurface({
         data-surface="dialog"
       >
         <FrameCorners />
-        <div className="flex items-center justify-between gap-3">
+        <div className="flex shrink-0 items-center justify-between gap-3">
           <Dialog.Title render={<Heading />}>{title}</Dialog.Title>
           {close}
         </div>
-        {description !== undefined && (
-          <Dialog.Description className="text-muted">
-            {description}
-          </Dialog.Description>
-        )}
-        {children}
-        <NotificationTarget className="sticky -bottom-3 z-(--z-sticky-control) -mt-3 h-0 empty:hidden" />
+        <div className={DIALOG_BODY}>
+          {description !== undefined && (
+            <Dialog.Description className="text-muted">
+              {description}
+            </Dialog.Description>
+          )}
+          {children}
+        </div>
+        <NotificationTarget className="relative z-(--z-sticky-control) -mt-3 h-0 shrink-0 empty:hidden" />
       </Dialog.Popup>
     </>
   );

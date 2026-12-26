@@ -1,5 +1,4 @@
 import { eq, getTableColumns, type SQL } from "drizzle-orm";
-import type { UserId } from "@/domain/shared/ids.ts";
 import { type Fields, selectNamed } from "@/server/shared/db/read-rows.ts";
 import {
   errorEvents,
@@ -12,14 +11,10 @@ import {
 } from "@/server/shared/db/tables/usage-events.ts";
 import { usageTotals } from "@/server/shared/db/tables/usage-totals.ts";
 import { users } from "@/server/shared/db/tables/users.ts";
-
-type ExportOwner = UserId | "everyone";
-
-interface ExportSection {
-  readonly name: string;
-  readonly fields: Fields;
-  readonly rows: SQL;
-}
+import type {
+  ExportOwner,
+  ExportSection,
+} from "@/server/shared/export/export-parts.ts";
 
 // The file gives a person's account ID once, and in everyone's file each row
 // starts with it.
@@ -118,5 +113,4 @@ function exportSections(owner: ExportOwner): readonly ExportSection[] {
   return owner === "everyone" ? [...sections, totalSection()] : sections;
 }
 
-export type { ExportOwner, ExportSection };
 export { exportSections };

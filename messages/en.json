@@ -80,7 +80,9 @@
     "permissionsHeading": "It will be able to:",
     "permissions": {
       "analytics:read": "Download the analytics records of your account",
-      "analytics:read-all": "Read the analytics records and errors of every account"
+      "analytics:read-all": "Read the analytics records and errors of every account",
+      "feedback:read": "Download the feedback that you sent",
+      "feedback:read-all": "Download the feedback from everyone"
     },
     "duration": "This lasts until you sign out in the command line, or until you don’t use it for {days, number} days. Signing out everywhere also ends it.",
     "approve": "Allow",
@@ -297,6 +299,19 @@
     "slew": "Slew the {monster}",
     "messageEnd": ". "
   },
+  "feedback": {
+    "panelItem": "Send Feedback",
+    "heading": "Send Feedback",
+    "close": "Close Send Feedback",
+    "intro": "Want to help make the site better? Let me know what you think I should add or improve.",
+    "field": "Your feedback",
+    "missing": "Write your feedback before you send it.",
+    "send": "Send",
+    "sending": "Sending…",
+    "sent": "Feedback sent. Thank you!",
+    "failed": "Your feedback couldn’t be sent. Try again.",
+    "limited": "You’ve sent a lot of feedback. Try again in an hour."
+  },
   "fights": {
     "resultHeading": "Fight result",
     "badlands": "Badlands",
@@ -354,7 +369,8 @@
     "passage": "Tasks"
   },
   "forms": {
-    "characterLimit": "Up to {max, number} characters."
+    "characterLimit": "Up to {max, number} characters.",
+    "characterCount": "{current, number}/{max, number} characters"
   },
   "grimoire": {
     "settings": "Grimoire settings",
@@ -577,7 +593,7 @@
   },
   "inbox": {
     "empty": "Your Inbox is empty.",
-    "snooze": "Snooze",
+    "snooze": "Snooze until tomorrow",
     "snoozeTask": "Snooze “{text}” until tomorrow",
     "snoozed": "Snoozed “{text}” until tomorrow.",
     "unsnoozed": "“{text}” is back in your Inbox.",

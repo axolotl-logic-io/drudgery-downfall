@@ -64,13 +64,16 @@ const EVERYONE_FIELD_MEANINGS: Readonly<Record<string, string>> = {
   accounts: "How many accounts a total counts.",
 };
 
+const TIMES_NOTE = "Every time is in UTC. A field without a value is null.";
+const COMPLETE_NOTE = "The last line says that the file is whole.";
+
 const FILE_NOTES = {
-  times: "Every time is in UTC. A field without a value is null.",
+  times: TIMES_NOTE,
   actions: "One record for each thing done, such as checking off a task.",
   pageViews: "One record for each page shown.",
   pageSpeeds: "One record for each measurement of a page’s speed.",
   errors: "One record for each error. A repeated error can share a record.",
-  complete: "The last line says that the file is whole.",
+  complete: COMPLETE_NOTE,
 } as const;
 
 const OWN_EXPORT_NOTES = {
@@ -92,10 +95,12 @@ const EVERYONE_EXPORT_NOTES = {
 } as const;
 
 export {
+  COMPLETE_NOTE,
   EVERYONE_EXPORT_NOTES,
   EXPORT_ALL_PATH,
   EXPORT_ENDING,
   EXPORT_USERS_ALL,
   EXPORT_USERS_PARAMETER,
   OWN_EXPORT_NOTES,
+  TIMES_NOTE,
 };

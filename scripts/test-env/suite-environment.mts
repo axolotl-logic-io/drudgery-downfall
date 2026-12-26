@@ -1,10 +1,10 @@
 import process from "node:process";
-import { localDatabase } from "#scripts/db/database-names.ts";
+import { localDatabase } from "#scripts/db/database-names.mts";
 import {
   processSetting,
   updateProcessEnvironment,
-} from "#scripts/node-environment.ts";
-import { fakeZoteroClientEnvironment } from "#tests/shared/zotero/fake-zotero-client.ts";
+} from "#scripts/node-environment.mts";
+import { fakeZoteroClientEnvironment } from "#tests/shared/zotero/fake-zotero-client.mts";
 
 type Suite = "server" | "playwright";
 type SuiteEnvironment = Record<

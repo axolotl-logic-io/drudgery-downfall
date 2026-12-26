@@ -1,7 +1,7 @@
 import process from "node:process";
 import { reportUsage } from "#scripts/development/steps.ts";
 import { ROOT } from "#scripts/repository-root.mts";
-import { developmentDatabase, type LocalDatabase } from "./database-names.ts";
+import { developmentDatabase, type LocalDatabase } from "./database-names.mts";
 import {
   abandonedDatabases,
   dropDatabase,

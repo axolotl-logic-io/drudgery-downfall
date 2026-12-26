@@ -14,9 +14,9 @@ import {
 import { signIn } from "#tests/runners/vitest/server/shared/session-test-kit.ts";
 import { twoUsers } from "#tests/runners/vitest/server/shared/two-users-test-kit.ts";
 import { testUser } from "#tests/shared/test-database/user-test-kit.ts";
-import { EXPORTS_AT_ONCE } from "@/server/features/analytics/export-slots.ts";
 import { getDb } from "@/server/shared/db/client.ts";
 import { usageTotals } from "@/server/shared/db/tables/usage-totals.ts";
+import { EXPORTS_AT_ONCE } from "@/server/shared/export/export-slots.ts";
 
 const EVERYONE = "?users=all";
 

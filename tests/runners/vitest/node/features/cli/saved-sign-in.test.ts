@@ -77,13 +77,16 @@ describe(saveSignIn, () => {
 describe(withSignInLock, () => {
   test("runs one command at a time, and frees the lock after a fault", async () => {
     const steps: string[] = [];
+    const started = Promise.withResolvers<undefined>();
     const first = Promise.withResolvers<undefined>();
     const failing = withSignInLock(async () => {
       steps.push("first starts");
+      started.resolve(undefined);
       await first.promise;
       steps.push("first ends");
       throw new Error("A fault");
     });
+    await started.promise;
     const second = withSignInLock(() => {
       steps.push("second");
       return Promise.resolve();

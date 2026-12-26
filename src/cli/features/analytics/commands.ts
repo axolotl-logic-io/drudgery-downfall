@@ -1,10 +1,5 @@
-import type { Command } from "#src/cli/base/command.ts";
+import type { Command, CommandInput } from "#src/cli/base/command.ts";
 import { errorDetails } from "#src/cli/features/analytics/error-details.ts";
-import {
-  ALL,
-  exportRecords,
-  OUTPUT,
-} from "#src/cli/features/analytics/export.ts";
 import { health } from "#src/cli/features/analytics/health.ts";
 import {
   PERIOD_OPTION,
@@ -12,20 +7,16 @@ import {
   TESTS_OPTION,
 } from "#src/cli/features/analytics/report-options.ts";
 import { usage } from "#src/cli/features/analytics/usage.ts";
+import { exportOptions, saveExport } from "#src/cli/shared/save-export.ts";
+import { CLI_EXPORT_PATH } from "#src/shared/constants/cli.ts";
 
 const ANALYTICS_COMMANDS: readonly Command[] = [
   {
     name: "analytics export",
     help: "Save the records of how your account used the site",
-    options: [
-      { name: ALL, help: "Save the records of every account. Admins only" },
-      {
-        name: OUTPUT,
-        value: "FILE",
-        help: "Save to this file. The default is a dated name in this folder",
-      },
-    ],
-    run: exportRecords,
+    options: exportOptions("Save the records of every account. Admins only"),
+    run: (input: CommandInput) =>
+      saveExport({ subject: "analytics", path: CLI_EXPORT_PATH }, input),
   },
   {
     name: "analytics health",

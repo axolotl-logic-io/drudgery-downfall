@@ -1,7 +1,7 @@
 "use client";
 
 import { useTranslations } from "next-intl";
-import { useCallback } from "react";
+import { useCallback, useMemo } from "react";
 import { changeTaskAction } from "@/actions/features/passages/task-actions.ts";
 import {
   type Feedback,
@@ -80,22 +80,26 @@ function usePassageChangeAction(): PassageChangeAction {
   return { run, busy, report };
 }
 
+function runIn(
+  grimoireId: GrimoireId,
+  run: PassageChangeAction["run"],
+): PassageChanges["runOn"] {
+  return (
+    passageId: Passage["id"],
+    change: TaskChange,
+    { show, status, formProblem }: ChangeShown = {},
+  ): Promise<boolean> =>
+    run(
+      { grimoireId, passageId, change },
+      { savedStatus: status, formProblem, show },
+    );
+}
+
 function usePassageChanges(grimoireId: GrimoireId): PassageChanges {
   const { run, busy } = usePassageChangeAction();
-  const runOn = useCallback(
-    (
-      passageId: Passage["id"],
-      change: TaskChange,
-      { show, status, formProblem }: ChangeShown = {},
-    ): Promise<boolean> =>
-      run(
-        { grimoireId, passageId, change },
-        { savedStatus: status, formProblem, show },
-      ),
-    [grimoireId, run],
-  );
+  const runOn = useMemo(() => runIn(grimoireId, run), [grimoireId, run]);
   return { busy, runOn };
 }
 
 export type { PassageChangeAction, PassageChanges };
-export { usePassageChangeAction, usePassageChanges };
+export { runIn, usePassageChangeAction, usePassageChanges };

@@ -6,7 +6,7 @@ import { parseEnv } from "node:util";
 import {
   processSetting,
   updateProcessEnvironment,
-} from "#scripts/node-environment.ts";
+} from "#scripts/node-environment.mts";
 import { closeDb } from "#src/server/shared/db/client.ts";
 import { printFailure } from "#src/server/shared/errors/print-failure.ts";
 

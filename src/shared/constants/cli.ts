@@ -1,4 +1,5 @@
-// Migration 0156 saves this client, with the address and the permissions below.
+// Migration 0156 saves this client, with the address below. Later migrations add
+// the permissions of new features to it.
 const CLI_CLIENT_ID = "drudgery-cli";
 // The CLI adds its own port. Everything else must match exactly.
 const CLI_CALLBACK_PATH = "/callback";
@@ -29,6 +30,7 @@ const CLI_EXPORT_PATH = "/api/cli/analytics/export";
 const CLI_HEALTH_PATH = "/api/cli/analytics/health";
 const CLI_USAGE_PATH = "/api/cli/analytics/usage";
 const CLI_ERRORS_PATH = "/api/cli/analytics/errors";
+const CLI_FEEDBACK_EXPORT_PATH = "/api/cli/feedback/export";
 
 const REPORT_SINCE_PARAMETER = "since";
 const REPORT_PERIOD_PARAMETER = "period";
@@ -36,10 +38,17 @@ const REPORT_TESTS_PARAMETER = "tests";
 
 const READ_OWN_ANALYTICS = "analytics:read";
 const READ_ALL_ANALYTICS = "analytics:read-all";
+const READ_OWN_FEEDBACK = "feedback:read";
+const READ_ALL_FEEDBACK = "feedback:read-all";
 
 // A new feature adds its permissions here and to the saved client.
-const CLI_PERMISSIONS = [READ_OWN_ANALYTICS, READ_ALL_ANALYTICS] as const;
-const ADMIN_PERMISSIONS = [READ_ALL_ANALYTICS] as const;
+const CLI_PERMISSIONS = [
+  READ_OWN_ANALYTICS,
+  READ_ALL_ANALYTICS,
+  READ_OWN_FEEDBACK,
+  READ_ALL_FEEDBACK,
+] as const;
+const ADMIN_PERMISSIONS = [READ_ALL_ANALYTICS, READ_ALL_FEEDBACK] as const;
 // Without this one, a sign-in would end with the browser's session.
 const STAY_SIGNED_IN = "offline_access";
 const CLI_SCOPES = [STAY_SIGNED_IN, ...CLI_PERMISSIONS] as const;
@@ -74,6 +83,7 @@ export {
   CLI_DEVICE_PATH,
   CLI_ERRORS_PATH,
   CLI_EXPORT_PATH,
+  CLI_FEEDBACK_EXPORT_PATH,
   CLI_HEALTH_PATH,
   CLI_PERMISSIONS,
   CLI_PROBLEMS,
@@ -83,7 +93,9 @@ export {
   CLI_TOKEN_PATH,
   CLI_USAGE_PATH,
   READ_ALL_ANALYTICS,
+  READ_ALL_FEEDBACK,
   READ_OWN_ANALYTICS,
+  READ_OWN_FEEDBACK,
   REPORT_PERIOD_PARAMETER,
   REPORT_SINCE_PARAMETER,
   REPORT_TESTS_PARAMETER,

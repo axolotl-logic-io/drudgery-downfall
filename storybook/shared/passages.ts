@@ -96,6 +96,7 @@ const STREAK_PASSAGES: StreakTaskPassages = {
 
 export {
   DONE_TASK,
+  INBOX,
   LIFE_ID,
   MOVE_GRIMOIRES,
   OPEN_TASK,

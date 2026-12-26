@@ -98,7 +98,7 @@ function StepDialog({
   });
   return (
     <FormDialog {...dialog} open={open} closeDisabled={closeDisabled}>
-      <Stack data-dialog-steps="" gap={4} onFocus={noteFocus} ref={stepRef}>
+      <Stack gap={4} onFocus={noteFocus} ref={stepRef}>
         <ol
           className="-mt-1 flex list-none items-center gap-2 p-0 font-label text-sm font-semibold tracking-(--label-tracking) text-muted label-caps"
           aria-label={label}

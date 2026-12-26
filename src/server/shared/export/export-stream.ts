@@ -1,6 +1,6 @@
-import type { Parts } from "@/server/features/analytics/export-parts.ts";
 import { saveLater } from "@/server/shared/analytics/save-later.ts";
 import { toAppError } from "@/server/shared/errors/to-app-error.ts";
+import type { Parts } from "@/server/shared/export/export-parts.ts";
 
 type Bytes = Uint8Array<ArrayBuffer>;
 

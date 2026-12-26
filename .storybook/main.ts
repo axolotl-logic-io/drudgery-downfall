@@ -1,9 +1,9 @@
 import { defineMain } from "@storybook/nextjs-vite/node";
 import tailwindcss from "@tailwindcss/vite";
 import { type InlineConfig, mergeConfig } from "vite";
-import { compiledReactPlugin } from "./compiled-react-plugin.ts";
-import { NEXT_INTL_SERVER } from "./next-intl-server-alias.ts";
-import { mockServerActionsPlugin } from "./server-actions-plugin.ts";
+import { compiledReactPlugin } from "./compiled-react-plugin.mts";
+import { NEXT_INTL_SERVER } from "./next-intl-server-alias.mts";
+import { mockServerActionsPlugin } from "./server-actions-plugin.mts";
 
 // Storybook's Next.js framework redirects "react" to a file, which breaks the
 // compiled components' import of "react/compiler-runtime".

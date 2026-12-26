@@ -35,20 +35,21 @@ const ICON_NAMES: { readonly [Name in IconName]: Name } = {
   people: "people",
   trash: "trash",
   swords: "swords",
-  compass: "compass",
   "arrow-right": "arrow-right",
+  "book-open": "book-open",
   lock: "lock",
   bury: "bury",
   unbury: "unbury",
   pencil: "pencil",
   repeat: "repeat",
   settings: "settings",
+  snooze: "snooze",
   split: "split",
 };
 
 const meta = preview.meta({
   component: Icon,
-  args: { name: "compass" },
+  args: { name: "book-open" },
 });
 
 export const Panel = meta.story({
@@ -75,7 +76,7 @@ export const Tones = meta.story({
       <Icon name="sparkle" tone="experience" />
       <Icon name="pin" tone="primary" />
       <Icon name="hourglass" tone="muted" />
-      <Icon name="compass" tone="line" />
+      <Icon name="book-open" tone="line" />
     </div>
   ),
 });

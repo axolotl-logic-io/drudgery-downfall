@@ -22,6 +22,7 @@ describe("the read of what only Home shows", () => {
       oneOffs: [],
       snoozes: [],
       taskPassages: { choices: [], defaultId: undefined },
+      moveGrimoires: [],
     });
 
     await Promise.all(NAMES.map((name) => dailyGrimoire(user, name)));
@@ -34,5 +35,8 @@ describe("the read of what only Home shows", () => {
     expect(
       home.taskPassages.choices.filter(({ name }) => name === "Tasks"),
     ).toHaveLength(NAMES.length);
+    expect(new Set(home.moveGrimoires.map(({ name }) => name))).toStrictEqual(
+      new Set(NAMES),
+    );
   });
 });
