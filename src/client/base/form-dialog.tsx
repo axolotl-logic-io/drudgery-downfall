@@ -1,7 +1,13 @@
 "use client";
 
 import { Dialog } from "@base-ui/react/dialog";
-import type { FocusEvent, JSX, ReactElement, ReactNode } from "react";
+import type {
+  ComponentProps,
+  FocusEvent,
+  JSX,
+  ReactElement,
+  ReactNode,
+} from "react";
 import { Button } from "@/client/base/button.tsx";
 import { DialogSurface } from "@/client/base/dialog-surface.tsx";
 import { useDialogPortal } from "@/client/shared/use-dialog-portal.ts";
@@ -36,7 +42,7 @@ function willFieldHandleEscape(target: EventTarget | null): boolean {
 function FormDialog({
   title,
   sheet,
-  wide,
+  width,
   description,
   closeLabel,
   closeDisabled,
@@ -50,7 +56,7 @@ function FormDialog({
 }: {
   title: string;
   sheet?: boolean;
-  wide?: boolean;
+  width?: ComponentProps<typeof DialogSurface>["width"];
   description?: string;
   closeLabel: string;
   closeDisabled?: boolean;
@@ -112,7 +118,7 @@ function FormDialog({
             />
           }
           sheet={sheet}
-          wide={wide}
+          width={width}
           onFocusCapture={revealFocusedControl}
           initialFocus={initialFocus}
           finalFocus={finalFocus}

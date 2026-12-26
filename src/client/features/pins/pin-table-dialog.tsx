@@ -21,6 +21,7 @@ function PinTableDialog({
   return (
     <FormDialog
       title={name}
+      width="card"
       closeLabel={t("pinTable.close")}
       open={open}
       onOpenChange={setOpen}
