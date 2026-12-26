@@ -4,15 +4,13 @@ import { page, userEvent } from "vitest/browser";
 import { renderInSite } from "#tests/runners/vitest/browser/shared/render-in-site-test-kit.tsx";
 import { sampleGrimoireId } from "#tests/runners/vitest/shared/id-test-kit.ts";
 import { t } from "#tests/shared/site-text.ts";
-import { named } from "#tests/shared/stable/named.ts";
+import { containing, named } from "#tests/shared/stable/named.ts";
 import { PendingGrimoires } from "@/client/features/grimoires/pending-grimoires.tsx";
 import type {
   AnswerInvitation,
   PendingGrimoire,
 } from "@/domain/features/grimoires/membership.ts";
 import type { ActionResult } from "@/domain/shared/action-result.ts";
-
-const INVITED_BY_MORGAN = /Morgan invited you/u;
 
 const GRIMOIRE_A: PendingGrimoire = {
   grimoireId: sampleGrimoireId(),
@@ -50,7 +48,13 @@ describe("invitations on Grimoires", () => {
         .getByRole("listitem")
         .elements(),
     ).toHaveLength(2);
-    await expect.element(page.getByText(INVITED_BY_MORGAN)).toBeVisible();
+    await expect
+      .element(
+        page.getByText(
+          containing(t("invitations.invitedBy", { name: "Morgan" })),
+        ),
+      )
+      .toBeVisible();
 
     page
       .getByRole(
@@ -63,7 +67,7 @@ describe("invitations on Grimoires", () => {
       .focus();
     await userEvent.keyboard("{Enter}");
 
-    const accepted = `You joined ${GRIMOIRE_A.name}. It’s now one of your grimoires.`;
+    const accepted = t("invitations.accepted", { name: GRIMOIRE_A.name });
 
     await expect
       .element(page.getByRole("status").filter({ hasText: accepted }))

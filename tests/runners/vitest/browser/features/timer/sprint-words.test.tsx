@@ -15,6 +15,7 @@ import { MS_PER_MINUTE, MS_PER_SECOND } from "@/shared/constants/time.ts";
 import { PANEL_ACCOUNT, T } from "./timer-test-kit.tsx";
 
 const WORDS = 120;
+const LATER_WORDS = 150;
 const MINUTES_UNTIL_MIDNIGHT = 20;
 const MS_UNTIL_MIDNIGHT = MINUTES_UNTIL_MIDNIGHT * MS_PER_MINUTE;
 const FIFTY_TEN: TimerSchedule = {
@@ -48,7 +49,7 @@ function sprintWords(isWrittenToday: boolean): SprintWords {
 }
 
 const LATER_SPRINTS: SprintWords["sprints"] = [
-  { startMs: T, schedule: FIFTY_TEN, words: 150, writtenToday: true },
+  { startMs: T, schedule: FIFTY_TEN, words: LATER_WORDS, writtenToday: true },
 ];
 
 function freezeTime(): void {
@@ -93,7 +94,9 @@ describe("sprint words", () => {
       .mockResolvedValueOnce(sprintWords(true))
       .mockReturnValue(reread.promise);
     const { rerender } = await render(siteTimer());
-    const words = page.getByText("+120 words this sprint");
+    const words = page.getByText(
+      t("timer.thisSprint", { signed: `+${WORDS}`, count: WORDS }),
+    );
 
     await expect.element(words).toBeVisible();
 
@@ -118,7 +121,11 @@ describe("sprint words", () => {
     await vi.advanceTimersByTimeAsync(MS_PER_SECOND);
 
     await expect
-      .element(page.getByText("+120 words this sprint"))
+      .element(
+        page.getByText(
+          t("timer.thisSprint", { signed: `+${WORDS}`, count: WORDS }),
+        ),
+      )
       .toBeVisible();
     await expect.element(today).not.toBeInTheDocument();
   });
@@ -141,14 +148,25 @@ describe("sprint words", () => {
 
     await expect.element(today).not.toBeInTheDocument();
     await expect
-      .element(page.getByText("+120 words this sprint"))
+      .element(
+        page.getByText(
+          t("timer.thisSprint", { signed: `+${WORDS}`, count: WORDS }),
+        ),
+      )
       .toBeVisible();
 
     await expect.poll(() => readSprintWordsAction).toHaveBeenCalledTimes(2);
     globalThis.dispatchEvent(new Event("online"));
 
     await expect
-      .element(page.getByText("+150 words this sprint"))
+      .element(
+        page.getByText(
+          t("timer.thisSprint", {
+            signed: `+${LATER_WORDS}`,
+            count: LATER_WORDS,
+          }),
+        ),
+      )
       .toBeVisible();
     await expect.element(today).toBeVisible();
   });

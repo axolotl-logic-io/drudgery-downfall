@@ -37,6 +37,9 @@ const PASSPORT = "Renew the passport";
 const DENTIST = "Book the dentist";
 const INK = "Order printer ink";
 const ANOTHER_PAGE = "Another page";
+const bankAdded = page.getByText(
+  t("passagePage.added", { text: "Call the bank", passage: TASKS.name }),
+);
 
 const TASKS_SHOWN = [PASSPORT, DENTIST, INK].map((text, index) =>
   sampleTask({
@@ -163,9 +166,7 @@ describe("a passage's page", () => {
     add.answer(savedWithHistory(GRIMOIRE_ID, TASKS.id, 1));
 
     await expect.element(addBox()).toHaveValue("");
-    await expect
-      .element(page.getByText("Added “Call the bank” to Tasks."))
-      .toBeVisible();
+    await expect.element(bankAdded).toBeVisible();
   });
 
   test("keeps a task typed while the one before it saves", async () => {
@@ -177,9 +178,7 @@ describe("a passage's page", () => {
     await addBox().fill("Water the plants");
     add.answer(savedWithHistory(GRIMOIRE_ID, TASKS.id, 1));
 
-    await expect
-      .element(page.getByText("Added “Call the bank” to Tasks."))
-      .toBeVisible();
+    await expect.element(bankAdded).toBeVisible();
     await expect.element(addBox()).toHaveValue("Water the plants");
   });
 
@@ -255,9 +254,12 @@ describe("a passage's page", () => {
     await addBox().fill(DENTIST);
     await userEvent.keyboard("{Enter}");
 
-    await expect
-      .element(page.getByRole("alert"))
-      .toHaveTextContent(`“${DENTIST}” is already in this passage.`);
+    await expect.element(page.getByRole("alert")).toHaveTextContent(
+      t("grimoireOverview.adder.already", {
+        checkedOff: "false",
+        text: DENTIST,
+      }),
+    );
     await expect.element(addBox()).toHaveValue(DENTIST);
     expect(changeTaskAction).not.toHaveBeenCalled();
   });

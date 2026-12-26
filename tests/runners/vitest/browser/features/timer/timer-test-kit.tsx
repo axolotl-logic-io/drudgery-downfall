@@ -87,8 +87,10 @@ function minutesAfter(schedule: TimerSchedule, minutes: number): number {
   return schedule.startMs + minutes * MS_PER_MINUTE;
 }
 
-function phaseHeading(name: string): Locator {
-  return page.getByRole(...named("heading", name, { level: 2 }));
+function phaseHeading(phase: "work" | "break"): Locator {
+  return page.getByRole(
+    ...named("heading", t(`timer.phases.${phase}`), { level: 2 }),
+  );
 }
 
 function countdown(): Locator {

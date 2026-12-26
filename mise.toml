@@ -132,6 +132,13 @@ description = "Build the site and test it in Chromium, against the Playwright te
 depends = ["browsers:install"]
 run = "playwright test"
 
+[tasks."test:reword"]
+description = "Reword every text in messages/en.json, so that a test that repeats the wording fails; refuses a file with uncommitted changes. To undo it, run git checkout -- messages/en.json"
+run = [
+  "git diff --exit-code --stat HEAD -- messages/en.json",
+  "node scripts/test-env/reword-messages.ts",
+]
+
 [tasks."browsers:install"]
 description = "Install Playwright's Chromium"
 run = "playwright install chromium"

@@ -133,7 +133,12 @@ describe("the Quick Add dialog", () => {
       await expect.element(quickAdd.submitButton()).toBeEnabled();
       await expect
         .element(dialog.getByRole(...named("status", "")))
-        .toHaveTextContent(`Added to Sketches in ${FOX_GRIMOIRE.name}.`);
+        .toHaveTextContent(
+          t("quickAdd.savedToPassage", {
+            passage: "Sketches",
+            grimoire: FOX_GRIMOIRE.name,
+          }),
+        );
       await expect.element(text).toHaveValue("");
       await expect.element(grimoire).toHaveValue(FOX_GRIMOIRE.name);
       await expect.element(passage).toHaveValue("Sketches");
@@ -159,9 +164,12 @@ describe("the Quick Add dialog", () => {
       await quickAdd.text().fill("Glaze the blue bowl");
       await quickAdd.submitButton().click();
 
-      await expect
-        .element(dialog.getByRole("status"))
-        .toHaveTextContent(`Added to Plans in ${OTHER_GRIMOIRE.name}.`);
+      await expect.element(dialog.getByRole("status")).toHaveTextContent(
+        t("quickAdd.savedToPassage", {
+          passage: "Plans",
+          grimoire: OTHER_GRIMOIRE.name,
+        }),
+      );
 
       await dialog.getByRole(...named("button", t("passages.undo"))).click();
 
@@ -192,9 +200,12 @@ describe("the Quick Add dialog", () => {
       await quickAdd.text().fill("Glaze the blue bowl");
       await quickAdd.submitButton().click();
 
-      await expect
-        .element(dialog.getByRole("status"))
-        .toHaveTextContent(`Added to Plans in ${OTHER_GRIMOIRE.name}.`);
+      await expect.element(dialog.getByRole("status")).toHaveTextContent(
+        t("quickAdd.savedToPassage", {
+          passage: "Plans",
+          grimoire: OTHER_GRIMOIRE.name,
+        }),
+      );
 
       await quickAdd.text().fill("Fire on Friday");
       await quickAdd.submitButton().click();
@@ -307,9 +318,12 @@ describe("the Quick Add dialog", () => {
 
       retry.resolve({ kind: "saved" });
 
-      await expect
-        .element(dialog.getByRole("status"))
-        .toHaveTextContent(`Added to Plans in ${OTHER_GRIMOIRE.name}.`);
+      await expect.element(dialog.getByRole("status")).toHaveTextContent(
+        t("quickAdd.savedToPassage", {
+          passage: "Plans",
+          grimoire: OTHER_GRIMOIRE.name,
+        }),
+      );
       await expect.element(save).toBeEnabled();
       await expect.element(text).toHaveValue("");
       expect(document.documentElement.scrollWidth).toBeLessThanOrEqual(

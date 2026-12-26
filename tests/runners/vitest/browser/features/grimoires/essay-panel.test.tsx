@@ -87,7 +87,9 @@ describe("the Essay panel", () => {
     await essayPanel.open();
 
     await expect.element(essay).toHaveAttribute("aria-selected", "true");
-    await expect.element(panel.getByText("3 words")).toBeVisible();
+    await expect
+      .element(panel.getByText(t("essay.words", { count: 3 })))
+      .toBeVisible();
     await expect
       .element(
         panel
@@ -182,7 +184,7 @@ describe("the Essay panel", () => {
       await essayPanel.tab(t("essayPanel.tabNames.timer")).click();
       await panel
         .getByLabelText(t("timer.workLabel"))
-        .selectOptions("25 minutes");
+        .selectOptions(t("timer.minutes", { minutes: 25 }));
       await panel
         .getByLabelText(t("timer.breakLabel"))
         .selectOptions(t("timer.minutes", { minutes: CHOSEN_BREAK_MINUTES }));
@@ -212,7 +214,14 @@ describe("the Essay panel", () => {
 
       await expect.element(countdown).toHaveTextContent("24:59");
       await expect
-        .element(panel.getByText("Next · Break 15 min"))
+        .element(
+          panel.getByText(
+            t("timer.nextWithMinutes", {
+              label: t("timer.next", { phase: t("timer.phases.break") }),
+              minutes: CHOSEN_BREAK_MINUTES,
+            }),
+          ),
+        )
         .toBeVisible();
     });
   });

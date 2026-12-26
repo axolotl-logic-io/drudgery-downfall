@@ -93,17 +93,17 @@ test.for([
       matchOf("task", ["Draw a fox"]),
       matchOf("tally", ["Foxes seen", "Fox pages"]),
     ],
-    count: "2 passages · 1 task · 2 tallies",
+    count: `${t("grimoiresPage.passageCount", { count: 2 })}${t("grimoiresPage.separator")}${t("grimoiresPage.tasksAndTallies", { tasks: 1, tallies: 2 })}`,
   },
   {
     found: "a tally",
     passages: [matchOf("tally", ["Foxes seen"])],
-    count: "1 passage · 1 tally",
+    count: `${t("grimoiresPage.passageCount", { count: 1 })}${t("grimoiresPage.separator")}${t("tallyWords.taskCount", { count: 1 })}`,
   },
   {
     found: "a task",
     passages: [matchOf("task", ["Draw a fox"])],
-    count: "1 passage · 1 task",
+    count: `${t("grimoiresPage.passageCount", { count: 1 })}${t("grimoiresPage.separator")}${t("taskWords.taskCount", { count: 1 })}`,
   },
 ])(
   "a search that finds $found counts each by its own name",

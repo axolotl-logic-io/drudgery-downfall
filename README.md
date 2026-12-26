@@ -121,3 +121,12 @@ To add a feature, list its commands in `src/cli/features/<feature>/commands.ts`,
 - `<link>words</link>` marks words that the code turns into a link or other element. Keep the tags.
 
 To add a text, add a key to the file. Then read it with `useTranslations` in a component or hook, or with `getTranslations` in an async component or a Server Action. The type check in `mise run lint` reports a key that doesn't exist, but it doesn't check the values passed to a message.
+
+A change to the wording never needs a change to a test. Tests and stories that check the site's text read it by its key, with `t` from `tests/shared/site-text.ts`, and never repeat the words. The _Reworded text tests_ workflow rewords every message and then runs all the suites, so a test that repeats the words fails there.
+
+To find such a test on your computer:
+
+1. Commit your changes to `messages/en.json`.
+2. Run `mise run test:reword`.
+3. Run the tests.
+4. Run `git checkout -- messages/en.json` to get the original text back.

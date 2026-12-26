@@ -92,8 +92,26 @@ describe("paragraph context", () => {
       .click();
 
     await expect.element(distant).not.toBeInTheDocument();
-    await expect.element(page.getByText("Before · Introduction")).toBeVisible();
-    await expect.element(page.getByText("After · Aftermath")).toBeVisible();
+    await expect
+      .element(
+        page.getByText(
+          t("essay.contextSection", {
+            position: t("essay.contextModes.before"),
+            section: "Introduction",
+          }),
+        ),
+      )
+      .toBeVisible();
+    await expect
+      .element(
+        page.getByText(
+          t("essay.contextSection", {
+            position: t("essay.contextModes.after"),
+            section: "Aftermath",
+          }),
+        ),
+      )
+      .toBeVisible();
     await expect.element(field).toHaveTextContent(current.text);
     expect(earlier.element().compareDocumentPosition(field.element())).toBe(
       Node.DOCUMENT_POSITION_FOLLOWING,

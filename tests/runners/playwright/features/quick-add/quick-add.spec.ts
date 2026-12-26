@@ -24,7 +24,10 @@ test.describe("adding a task with Quick Add", () => {
     await quickAdd.add(dialog, note, "Sketches");
     const add = quickAdd.submitButton(dialog);
     await expect(dialog.getByRole("status")).toHaveText(
-      `Added to Sketches in ${grimoire.name}.`,
+      t("quickAdd.savedToPassage", {
+        passage: "Sketches",
+        grimoire: grimoire.name,
+      }),
     );
     await expect(add).toBeEnabled();
     await revisit(page, "reload");

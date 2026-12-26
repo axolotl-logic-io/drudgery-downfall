@@ -83,6 +83,14 @@ async function frame(
   );
 }
 
+function sentences(texts: readonly string[]): string {
+  const end = t("experience.messageEnd");
+  return texts
+    .map((text) => `${text}${end}`)
+    .join("")
+    .trim();
+}
+
 describe("experience feedback", () => {
   test("a gain in experience shows below the header, and a loss shows nothing", async () => {
     signInAs(SIGNED_IN_USER);
@@ -93,7 +101,9 @@ describe("experience feedback", () => {
     expect(status.element()).toBeEmptyDOMElement();
 
     await screen.rerender(await frame(AFTER, "Grimoire overview"));
-    const message = status.getByText("+3 experience.");
+    const message = status.getByText(
+      sentences([t("experience.worth", { experience: 3 })]),
+    );
 
     await expect.element(message).toBeInViewport({ ratio: 1 });
 
@@ -152,7 +162,13 @@ describe("experience feedback", () => {
     await expect
       .element(page.getByRole(...named("status", t("experience.heading"))))
       .toHaveTextContent(
-        "+120 experience. Reached circle 7 · Initiate. +2 health. 3 damage dealt. Slew the Glutton.",
+        sentences([
+          t("experience.worth", { experience: 120 }),
+          t("experience.circleReached", { circle: 7, title: "Initiate" }),
+          t("experience.healthRestored", { health: gains.healing }),
+          t("experience.damageDealt", { damage: gains.damage }),
+          t("experience.slew", { monster: GLUTTON.name }),
+        ]),
       );
   });
 });

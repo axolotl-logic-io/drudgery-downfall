@@ -81,7 +81,7 @@ describe("the Inbox on Home", () => {
     snooze.answer({ kind: "saved" });
 
     await expect
-      .element(page.getByText(`Snoozed “${SKETCH}” until tomorrow.`))
+      .element(page.getByText(t("inbox.snoozed", { text: SKETCH })))
       .toBeVisible();
 
     await button(t("passages.undo")).click();
@@ -93,7 +93,7 @@ describe("the Inbox on Home", () => {
     undo.answer({ kind: "saved" });
 
     await expect
-      .element(page.getByText(`“${SKETCH}” is back in your Inbox.`))
+      .element(page.getByText(t("inbox.unsnoozed", { text: SKETCH })))
       .toBeVisible();
   });
 
