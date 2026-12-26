@@ -1,9 +1,10 @@
-type SmallJson =
-  | { readonly kind: "read"; readonly value: unknown }
+type SmallBody<Value> =
+  | { readonly kind: "read"; readonly value: Value }
   | { readonly kind: "too-large" | "invalid" };
+type SmallJson = SmallBody<unknown>;
 
-const TOO_LARGE: SmallJson = { kind: "too-large" };
-const INVALID: SmallJson = { kind: "invalid" };
+const TOO_LARGE = { kind: "too-large" } as const;
+const INVALID = { kind: "invalid" } as const;
 
 class TooLargeError extends Error {
   constructor() {
@@ -33,10 +34,11 @@ function refuseOver(maxBytes: number): TransformStream<Bytes, Bytes> {
 
 // A request can leave out its length or lie about it, so this counts what
 // arrives.
-async function readSmallJson(
+async function readSmall<Value>(
   request: Request,
   maxBytes: number,
-): Promise<SmallJson> {
+  read: (body: Response) => Promise<Value>,
+): Promise<SmallBody<Value>> {
   if (Number(request.headers.get("content-length")) > maxBytes) {
     return TOO_LARGE;
   }
@@ -45,11 +47,21 @@ async function readSmallJson(
   }
   const body = request.body.pipeThrough(refuseOver(maxBytes));
   try {
-    const value: unknown = await new Response(body).json();
-    return { kind: "read", value };
+    return { kind: "read", value: await read(new Response(body)) };
   } catch (error) {
     return error instanceof TooLargeError ? TOO_LARGE : INVALID;
   }
+}
+
+function readSmallJson(request: Request, maxBytes: number): Promise<SmallJson> {
+  return readSmall(request, maxBytes, (body): Promise<unknown> => body.json());
+}
+
+function readSmallText(
+  request: Request,
+  maxBytes: number,
+): Promise<SmallBody<string>> {
+  return readSmall(request, maxBytes, (body) => body.text());
 }
 
 // Every current browser sends this header, so another site can't post here
@@ -59,4 +71,4 @@ function isFromThisSite(request: Request): boolean {
 }
 
 export type { SmallJson };
-export { isFromThisSite, readSmallJson };
+export { isFromThisSite, readSmallJson, readSmallText };

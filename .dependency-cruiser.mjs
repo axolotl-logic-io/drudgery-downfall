@@ -1,9 +1,10 @@
 const LAYERS =
-  "^src/(actions|app|client|data|domain|i18n|rules|server|shared)/";
-const SPLIT = "actions|client|data|domain|rules|server";
+  "^src/(actions|app|cli|client|data|domain|i18n|rules|server|shared)/";
+const SPLIT = "actions|cli|client|data|domain|rules|server";
 const SPLIT_CATEGORY = `^src/(${SPLIT})/`;
 const SPLIT_FOLDER = [
   `^src/(${SPLIT})/(features/[^/]+|shared)/`,
+  "^src/cli/(base/|main[.]ts$)",
   "^src/client/base/",
   "^src/server/constants/",
 ];
@@ -57,7 +58,7 @@ function misplaced(name, comment, paths) {
 }
 
 const LAYER_COMMENT =
-  "Move this module into app/, actions/, client/, data/, domain/, i18n/, rules/, server/, or shared/.";
+  "Move this module into app/, actions/, cli/, client/, data/, domain/, i18n/, rules/, server/, or shared/.";
 const SPLIT_COMMENT =
   "Move this module into its category's features/<feature>/ folder, or into shared/ when no feature owns it.";
 const SHARED_COMMENT =
@@ -108,6 +109,15 @@ export default {
     },
 
     onlyFrom("i18n", ["i18n"]),
+    onlyFrom("cli", ["cli", "domain", "shared"]),
+    onlyFrom("cli/base", ["cli/base"]),
+    {
+      name: "cli-stands-alone",
+      comment:
+        "The site cannot import from cli/. Move the shared code to domain/ or shared/.",
+      from: { path: "^src/", pathNot: "^src/cli/" },
+      to: { path: "^src/cli/" },
+    },
     onlyFrom("data", ["data", "domain", "shared/constants"]),
     onlyFrom("domain", ["domain", "server", "shared/constants"]),
     {
@@ -270,7 +280,7 @@ export default {
       from: {
         path: "^src/(app|client)/",
         pathNot:
-          "^src/app/api/(zotero/callback|analytics|analytics/export|errors|schedules/usage-totals)/route[.]ts$",
+          "^src/app/api/(zotero/callback|analytics|analytics/export|cli/.+|errors|schedules/usage-totals)/route[.]ts$",
       },
       to: {
         path: "^src/server/features/",

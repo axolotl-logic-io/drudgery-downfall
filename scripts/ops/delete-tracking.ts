@@ -1,5 +1,6 @@
 import process from "node:process";
 import { reportUsage } from "#scripts/development/steps.ts";
+import { tableText } from "#src/cli/base/table.ts";
 import type { UserId } from "#src/domain/shared/ids.ts";
 import {
   countTrackedRows,
@@ -9,17 +10,18 @@ import {
 import { onAccount } from "./account-command.ts";
 import { isConfirmed } from "./confirm.ts";
 import { isOpsEnvironment } from "./environment.ts";
-import { printTable } from "./table.ts";
 
 function printCounts(counts: TrackedRowCounts): void {
-  printTable(
-    ["Table", "Rows"],
-    [
-      ["action_events", counts.actions],
-      ["page_views", counts.pageViews],
-      ["page_speeds", counts.pageSpeeds],
-      ["error_events", counts.errors],
-    ],
+  console.log(
+    tableText(
+      ["Table", "Rows"],
+      [
+        ["action_events", counts.actions],
+        ["page_views", counts.pageViews],
+        ["page_speeds", counts.pageSpeeds],
+        ["error_events", counts.errors],
+      ],
+    ),
   );
 }
 

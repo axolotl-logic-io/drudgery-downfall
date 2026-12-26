@@ -11,6 +11,11 @@ import { accountGrimoireIds } from "@/server/shared/db/grimoire-read-cache.ts";
 import { ownedGrimoireIds } from "@/server/shared/db/owner-scope.ts";
 import { expireOwnRead, expireReads } from "@/server/shared/db/read-cache.ts";
 import { grimoireInvitations } from "@/server/shared/db/tables/grimoire-members.ts";
+import {
+  deviceCodes,
+  oauthAccessTokens,
+  oauthRefreshTokens,
+} from "@/server/shared/db/tables/oauth.ts";
 import { sessions, verifications } from "@/server/shared/db/tables/sessions.ts";
 import { users } from "@/server/shared/db/tables/users.ts";
 import { writeTransaction } from "@/server/shared/db/write-transaction.ts";
@@ -33,6 +38,17 @@ async function endEverySession(id: UserId): Promise<void> {
         where ${like(verifications.identifier, `${SIGN_IN_LINK_PREFIX}%`)}
           and ${LINK_EMAIL} =
             (select ${users.email} from ${users} where ${users.id} = ${id})
+      ),
+      ended_cli_access as (
+        delete from ${oauthAccessTokens}
+        where ${oauthAccessTokens.userId} = ${id}
+      ),
+      ended_cli_sign_ins as (
+        delete from ${oauthRefreshTokens}
+        where ${oauthRefreshTokens.userId} = ${id}
+      ),
+      ended_cli_codes as (
+        delete from ${deviceCodes} where ${deviceCodes.userId} = ${id}
       )
       update ${grimoireInvitations}
       set token_hash = null, link_expires_at = null

@@ -46,6 +46,12 @@ src/
   data/             the game's data
   i18n/             next-intl setup
 
+  cli/              the drudgery command
+    base/           tables, options, and help that know nothing about the app
+    features/       each feature's commands
+    shared/         sign-in and requests to the site
+    main.ts
+
   client/           components and hooks, for the browser
     base/           components that know nothing about the app
     features/       each feature's components and hooks
@@ -83,6 +89,25 @@ tests/
     shell/          the shell scripts
   shared/           helpers for every runner
 ```
+
+## Use the command line
+
+The `drudgery` command signs in to the site as you. Anyone with an account can use it.
+
+To see every command, run `mise run drudgery`. To see the options of one command, put `help` first, such as `mise run drudgery help analytics export`.
+
+To sign in and save your own analytics records to a file, run:
+
+```sh
+mise run drudgery login
+mise run drudgery analytics export
+```
+
+On a computer without a browser, run `mise run drudgery login --device`. It shows a code to enter in a browser on another device.
+
+The command uses the live site. To use a local site, set `DRUDGERY_SITE` to its address, such as `http://localhost:3000`.
+
+To add a feature, list its commands in `src/cli/features/<feature>/commands.ts`, and add that list to `src/cli/main.ts`. Give the feature its own permissions in `src/shared/constants/cli.ts`, and add them to the saved `drudgery-cli` client in a migration.
 
 ## Edit the text
 

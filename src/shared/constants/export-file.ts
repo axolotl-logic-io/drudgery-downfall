@@ -1,4 +1,4 @@
-import { ANALYTICS_EXPORT_PATH } from "@/shared/constants/analytics.ts";
+import { ANALYTICS_EXPORT_PATH } from "#src/shared/constants/analytics.ts";
 
 const EXPORT_USERS_PARAMETER = "users";
 const EXPORT_USERS_ALL = "all";

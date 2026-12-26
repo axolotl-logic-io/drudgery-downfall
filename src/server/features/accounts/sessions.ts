@@ -133,6 +133,7 @@ export {
   emailSignInLink,
   forgetSession,
   newSessionCookie,
+  requestHeaders,
   sessionUser,
   signInAs,
   signInWithLink,

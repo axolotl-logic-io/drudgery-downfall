@@ -7,6 +7,6 @@ await runFlagCommand(process.argv.slice(2), {
   set: setAdmin,
   describe: (isOn: boolean): string =>
     isOn
-      ? "can export everyone's analytics records"
-      : "can export only its own analytics records",
+      ? "can read and export everyone's analytics records"
+      : "can read and export only its own analytics records",
 });

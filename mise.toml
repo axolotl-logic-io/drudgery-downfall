@@ -207,11 +207,11 @@ flag "--off" help="Count the account again"
 run = 'node scripts/ops/test-account.ts "$usage_environment" "$usage_email" $([ "${usage_off:-}" = "true" ] && echo --off)'
 
 [tasks."ops:admin"]
-description = "Let an account export everyone's analytics records, or stop it"
+description = "Let an account read and export everyone's analytics records, or stop it"
 usage = '''
 arg "[environment]" help="production, preview or development"
 arg "[email]" help="The account's address"
-flag "--off" help="Stop the account from exporting everyone's records"
+flag "--off" help="Stop the account from reading everyone's records"
 '''
 run = 'node scripts/ops/admin.ts "$usage_environment" "$usage_email" $([ "${usage_off:-}" = "true" ] && echo --off)'
 
@@ -224,20 +224,8 @@ arg "[email]" help="The account's address"
 raw = true
 run = 'node scripts/ops/delete-tracking.ts "$usage_environment" "$usage_email"'
 
-[tasks.health-report]
-description = "Report an environment's errors, failed actions and slow pages"
-usage = '''
-arg "[environment]" help="production, preview or development"
-flag "--days <days>" help="How many days to read, up to 90" default="7"
-flag "--include-tests" help="Count test accounts too"
-'''
-run = 'node scripts/ops/health-report.ts "$usage_environment" --days "$usage_days" $([ "${usage_include_tests:-}" = "true" ] && echo --include-tests)'
-
-[tasks.usage-report]
-description = "Report an environment's active accounts, actions, pages and fights"
-usage = '''
-arg "[environment]" help="production, preview or development"
-flag "--days <days>" help="How many days to read, up to 90" default="7"
-flag "--include-tests" help="Count test accounts too"
-'''
-run = 'node scripts/ops/usage-report.ts "$usage_environment" --days "$usage_days" $([ "${usage_include_tests:-}" = "true" ] && echo --include-tests)'
+[tasks.drudgery]
+description = "Run the drudgery command, which signs in to the site and reads analytics"
+dir = "{{cwd}}"
+quiet = true
+run = 'node "$MISE_PROJECT_ROOT/src/cli/main.ts"'

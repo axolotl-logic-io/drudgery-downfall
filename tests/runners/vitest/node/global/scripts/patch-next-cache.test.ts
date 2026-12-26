@@ -24,6 +24,7 @@ const CONFIG_FILES = [
   "next.config.ts",
   "src/server/shared/env.ts",
   "src/server/shared/security-headers.ts",
+  "src/shared/constants/cli.ts",
 ];
 const TSCONFIG = JSON.stringify({
   compilerOptions: { allowImportingTsExtensions: true },

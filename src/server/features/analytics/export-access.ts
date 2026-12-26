@@ -11,9 +11,11 @@ interface ExportRequest {
   readonly now: Date;
 }
 
+type ExportRefusal = "busy" | "limited" | "refused";
+
 type ExportAccess =
   | { readonly kind: "allowed"; readonly end: () => void }
-  | { readonly kind: "busy" | "limited" | "refused" };
+  | { readonly kind: ExportRefusal };
 
 // Only the database says who is an admin. It is asked for every export.
 async function checkedExport({
@@ -53,4 +55,5 @@ async function exportAccess(request: ExportRequest): Promise<ExportAccess> {
   return kind === "allowed" ? { kind, end } : { kind };
 }
 
+export type { ExportRefusal, ExportRequest };
 export { exportAccess };

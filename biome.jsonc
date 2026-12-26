@@ -375,7 +375,10 @@
     },
 
     {
-      "includes": ["src/server/features/accounts/better-auth.ts"],
+      "includes": [
+        "src/server/features/accounts/better-auth.ts",
+        "src/server/features/cli/cli-auth.ts"
+      ],
       "linter": {
         "rules": {
           "style": {
@@ -385,7 +388,7 @@
                 "conventions": [
                   {
                     "selector": { "kind": "objectLiteralProperty" },
-                    "match": "baseURL|session_token|SERVER_ONLY|(.+)"
+                    "match": "baseURL|errorURL|onAPIError|session_token|SERVER_ONLY|(.+)"
                   }
                 ]
               }
@@ -455,6 +458,45 @@
       }
     },
 
+    // The CLI runs in Node.
+    {
+      "includes": ["src/cli/**"],
+      "linter": {
+        "rules": { "correctness": { "noNodejsModules": "off" } }
+      }
+    },
+
+    // OAuth names its fields in snake case.
+    {
+      "includes": [
+        "src/cli/features/accounts/sign-in.ts",
+        "src/cli/shared/sign-in-server.ts",
+        "src/server/features/cli/cli-approval-writes.ts"
+      ],
+      "linter": {
+        "rules": {
+          "style": {
+            "useNamingConvention": {
+              "level": "error",
+              "options": {
+                "conventions": [
+                  {
+                    "selector": { "kind": "objectLiteralProperty" },
+                    "match": "[a-z]+(?:_[a-z]+)+|(.+)"
+                  }
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+
+    {
+      "includes": ["src/cli/shared/settings.ts"],
+      "linter": { "rules": { "style": { "noProcessEnv": "off" } } }
+    },
+
     {
       "includes": ["src/server/shared/errors/print-failure.ts"],
       "linter": {
@@ -504,6 +546,9 @@
 
     {
       "includes": [
+        "tests/runners/vitest/shared/program-test-kit.ts",
+        "tests/runners/vitest/node/features/cli/*.test.ts",
+        "tests/runners/vitest/server/features/cli/*.ts",
         "tests/runners/vitest/server/global/scripts/*.test.ts",
         "tests/runners/vitest/node/global/scripts/database-servers.test.ts",
         "tests/runners/vitest/node/global/scripts/dev-address.test.ts",

@@ -20,6 +20,8 @@ The browser sends and downloads this data only through the site's own endpoints:
 - `/api/errors` receives browser errors.
 - `/api/analytics/export` sends a person their own records, or sends an admin everyone's.
 
+The `drudgery` command line reads the same data through `/api/cli/`, after the person signs in and allows it. See [Command line](#command-line).
+
 The server saves everything in the site's own Postgres database. The site already runs on Vercel and keeps its database with Neon, so this adds no new company.
 
 Two open source packages run inside the site:
@@ -63,6 +65,7 @@ Each row has the action's name, the account ID, the time, how long it took, and 
 Repeated essay autosaves and tally taps share one row with a count.
 
 - **Account:** request a sign-in link, send its email, finish signup, sign in, change name, change time zone, sign out, sign out everywhere.
+- **Command line:** allow or cancel a sign-in, allow a sign-in with a code. What the command reads afterward is not recorded.
 - **Grimoires:** create, rename, change status, invite someone, answer an invitation, remove a member, pin, unpin, move a pin, choose pinned passages.
 - **Passages:** create, change, move to another grimoire, pin, unpin, move a pin.
 - **Tasks:** add, quick add, edit, split, check off, undo a check-off, move, reorder, remove, undo a change, snooze, end all snoozes, mark a streak period.
@@ -156,7 +159,31 @@ An admin is an account with `is_admin` set in the `users` table. Only the `mise 
 
 Admins can select **Export all users** to download everyone's analytics records, the errors from signed-out visitors, and the totals. The file shows account IDs, but no names or email addresses.
 
+Admins can also read reports on the command line:
+
+```sh
+mise run drudgery analytics health
+mise run drudgery analytics error GROUP_ID
+mise run drudgery analytics usage --since 30d --period week
+```
+
+- `health` shows errors, failed actions, and slow pages.
+- `error` shows one error, with its latest five occurrences and their account IDs. `GROUP_ID` is the ID that `health` shows.
+- `usage` shows active accounts, actions, pages, and fights.
+
+Reports leave out test accounts unless the admin adds `--include-tests`.
+
 Being an admin gives no access to anyone's grimoires, tasks, or essays.
+
+## Command line
+
+Anyone with an account can sign in to the `drudgery` command. The person signs in on the site, which asks them to allow the command and lists what it can read.
+
+- `drudgery analytics export` saves the person's own records. Only an admin can add `--all`.
+- The site checks on every request whether the account is an admin, so someone who stops being an admin loses that access at once.
+- The command can't change anything on the site, and its sign-in doesn't work for the site's pages.
+
+The sign-in ends after 30 days without use, or when the person runs `drudgery logout` or selects **Sign out everywhere** in Settings. The database keeps only coded forms of its tokens. The command keeps the tokens in a file that only the person's computer account can read.
 
 ## How the data gets deleted
 

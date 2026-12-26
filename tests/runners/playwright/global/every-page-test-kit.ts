@@ -37,6 +37,12 @@ const PAGES: Readonly<Record<string, readonly PageRow[]>> = {
     { name: "Home, signed out", path: fixedPath("/"), isSignedOut: true },
   ],
   "badlands/page.tsx": [{ name: "Badlands", path: fixedPath("/badlands") }],
+  "cli/approve/page.tsx": [
+    { name: "CLI approval, nothing waiting", path: fixedPath("/cli/approve") },
+  ],
+  "cli/device/page.tsx": [
+    { name: "CLI device code", path: fixedPath("/cli/device") },
+  ],
   "credits/page.tsx": [
     { name: "Credits", path: fixedPath("/credits") },
     {

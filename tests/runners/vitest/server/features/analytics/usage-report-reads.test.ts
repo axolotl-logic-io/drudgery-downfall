@@ -15,7 +15,11 @@ import { fightRecords } from "@/server/shared/db/tables/fights.ts";
 withOwnDatabase("usage_report");
 
 const NOW = new Date("2026-06-10T12:00:00Z");
-const OPTIONS = { days: 7, shouldIncludeTests: false, now: NOW };
+const OPTIONS = {
+  from: new Date("2026-06-03T00:00:00Z"),
+  shouldIncludeTests: false,
+  now: NOW,
+};
 
 async function startFight(userId: UserId): Promise<FightId> {
   const startedAt = new Date("2026-06-01T10:00:00Z");
@@ -48,9 +52,11 @@ describe(readUsageReport, () => {
     await saveView(ben, "2026-06-09T12:00:00Z", { route: "/timer" });
 
     await expect(readUsageReport(OPTIONS)).resolves.toStrictEqual({
-      activeAccounts: 2,
+      since: "2026-06-03",
+      activeAccounts: [{ startsOn: null, accounts: 2 }],
       actions: [
         {
+          startsOn: null,
           action: "task.add",
           saved: 4,
           refused: 1,
@@ -59,6 +65,7 @@ describe(readUsageReport, () => {
           accounts: 2,
         },
         {
+          startsOn: null,
           action: "fight.start",
           saved: 0,
           refused: 0,
@@ -68,8 +75,8 @@ describe(readUsageReport, () => {
         },
       ],
       pages: [
-        { route: "/", views: 2, accounts: 1 },
-        { route: "/timer", views: 1, accounts: 1 },
+        { startsOn: null, route: "/", views: 2, accounts: 1 },
+        { startsOn: null, route: "/timer", views: 1, accounts: 1 },
       ],
       fights: [],
     });
@@ -82,12 +89,15 @@ describe(readUsageReport, () => {
     await setTestAccount(ada, true, NOW);
 
     await expect(readUsageReport(OPTIONS)).resolves.toMatchObject({
-      activeAccounts: 1,
+      activeAccounts: [{ accounts: 1 }],
       pages: [{ views: 1 }],
     });
     await expect(
       readUsageReport({ ...OPTIONS, shouldIncludeTests: true }),
-    ).resolves.toMatchObject({ activeAccounts: 2, pages: [{ views: 2 }] });
+    ).resolves.toMatchObject({
+      activeAccounts: [{ accounts: 2 }],
+      pages: [{ views: 2 }],
+    });
   });
 
   test("counts each fight once, by its latest state", async () => {
@@ -128,6 +138,7 @@ describe(readUsageReport, () => {
 
     expect(fights).toStrictEqual([
       {
+        startsOn: null,
         monster: "spider",
         fights: 2,
         slain: 1,

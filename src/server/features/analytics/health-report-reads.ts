@@ -1,10 +1,17 @@
 import { type SQL, sql } from "drizzle-orm";
+import type {
+  ErrorCount,
+  FailedAction,
+  HealthReport,
+  SlowPage,
+} from "#src/domain/features/analytics/reports.ts";
 import type { SpeedMetric } from "#src/domain/features/analytics/usage-event.ts";
 import {
   type ReportOptions,
   type ReportWindow,
   readReport,
   reportWindow,
+  utcDate,
 } from "#src/server/features/analytics/report-window.ts";
 import {
   errorEvents,
@@ -27,40 +34,6 @@ const GOOD_SPEEDS: Readonly<Record<Lowercase<SpeedMetric>, number>> = {
 };
 const USUAL_LOAD = 0.75;
 const ERRORS_SHOWN = 20;
-
-interface ErrorCount extends Record<string, unknown> {
-  readonly id: string;
-  readonly name: string;
-  readonly operation: string | null;
-  readonly source: string;
-  readonly message: string;
-  readonly count: number;
-  readonly accounts: number;
-  readonly firstSeen: string;
-  readonly isNew: boolean;
-}
-
-interface FailedAction extends Record<string, unknown> {
-  readonly action: string;
-  readonly reason: string | null;
-  readonly count: number;
-  readonly accounts: number;
-}
-
-interface SlowPage extends Record<string, unknown> {
-  readonly route: string;
-  readonly metric: SpeedMetric;
-  readonly value: number;
-  readonly limit: number;
-  readonly loads: number;
-}
-
-interface HealthReport {
-  readonly signedInErrors: readonly ErrorCount[];
-  readonly signedOutErrors: readonly ErrorCount[];
-  readonly failedActions: readonly FailedAction[];
-  readonly slowPages: readonly SlowPage[];
-}
 
 // New errors come first, then the most frequent.
 function errorCounts({ from, isIncluded }: ReportWindow, whose: SQL): SQL {
@@ -122,6 +95,7 @@ function readHealthReport(options: ReportOptions): Promise<HealthReport> {
     const failed = await tx.execute<FailedAction>(failedActions(window));
     const slow = await tx.execute<SlowPage>(slowPages(window));
     return {
+      since: utcDate(options.from),
       signedInErrors: signedIn.rows,
       signedOutErrors: signedOut.rows,
       failedActions: failed.rows,
@@ -130,5 +104,4 @@ function readHealthReport(options: ReportOptions): Promise<HealthReport> {
   });
 }
 
-export type { HealthReport };
 export { readHealthReport };

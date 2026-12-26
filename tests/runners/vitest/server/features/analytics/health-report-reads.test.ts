@@ -13,7 +13,11 @@ import { setTestAccount } from "@/server/features/analytics/test-account-writes.
 withOwnDatabase("health_report");
 
 const NOW = new Date("2026-06-10T12:00:00Z");
-const OPTIONS = { days: 7, shouldIncludeTests: false, now: NOW };
+const OPTIONS = {
+  from: new Date("2026-06-03T00:00:00Z"),
+  shouldIncludeTests: false,
+  now: NOW,
+};
 const DURING = "2026-06-09T12:00:00Z";
 const BEFORE = "2026-06-02T23:59:59.999Z";
 
@@ -91,6 +95,7 @@ describe(readHealthReport, () => {
     await setTestAccount(ada, true, NOW);
 
     await expect(readHealthReport(OPTIONS)).resolves.toStrictEqual({
+      since: "2026-06-03",
       signedInErrors: [],
       signedOutErrors: [],
       failedActions: [],

@@ -25,9 +25,7 @@ const OPS_DIR_SETTING = "DRUDGERY_DOWNFALL_OPS_DIR";
 const EMAIL = "tracked-reader@example.test";
 const ANSWER_THEN_RUN = `printf 'yes\\n' | "$0" "$@"`;
 
-const SEVEN_DAYS = /^Since \d{4}-\d{2}-\d{2} \(UTC\), with test accounts$/mu;
 const ONE_VIEW_ROW = /^page_views +1$/mu;
-const TIMER_ROW = /^\/timer +1 +1$/mu;
 
 const database = scratchDatabase("ops_analytics");
 let opsDir = "";
@@ -207,28 +205,11 @@ describe("the ops scripts for analytics", () => {
     expect(empty.stdout).toContain("There is nothing to delete.");
   });
 
-  test("print both reports", async () => {
-    const usage = await run("usage-report", "preview", "--days", "1");
-
-    expect(usage).toMatchObject({ status: 0, stderr: "" });
-    expect(usage.stdout).toContain("Active accounts: 1\n");
-    expect(usage.stdout).toMatch(TIMER_ROW);
-
-    const health = await run("health-report", "preview", "--include-tests");
-
-    expect(health).toMatchObject({ status: 0, stderr: "" });
-    expect(health.stdout).toMatch(SEVEN_DAYS);
-    expect(health.stdout).toContain("\nFailed actions\nNone.\n");
-  });
-
   test("explain wrong input and stop", async () => {
     const results = [
       await run("admin", "staging", EMAIL),
       await run("test-account", "preview", ""),
       await run("delete-tracking", "preview", EMAIL, "--off"),
-      await run("health-report", "preview", "--days", "0"),
-      await run("usage-report", "preview", "--days", "91"),
-      await run("usage-report", "", "--days", "7"),
     ];
 
     for (const { status, stderr } of results) {
@@ -236,7 +217,7 @@ describe("the ops scripts for analytics", () => {
       expect(stderr).toContain("mise run ");
     }
 
-    await expect(run("usage-report", "production")).resolves.toMatchObject({
+    await expect(run("admin", "production", EMAIL)).resolves.toMatchObject({
       status: 1,
     });
   });

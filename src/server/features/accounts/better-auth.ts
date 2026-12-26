@@ -163,18 +163,24 @@ function logBetterAuth(
   logFailure("app-error", level, "Better Auth", new Error(message, { cause }));
 }
 
-const OPTIONS: Omit<AuthOptions, "secret" | "baseURL"> = {
-  get database(): ReturnType<typeof drizzleAdapter> {
-    const schema = {
-      user: users,
-      session: sessions,
-      account: accounts,
-      verification: verifications,
-      sessionRelations,
-    };
-    const db = drizzle({ client: getPool(), schema });
-    return drizzleAdapter(db, { provider: "pg", schema });
-  },
+const SITE_AUTH_TABLES: {
+  readonly user: typeof users;
+  readonly session: typeof sessions;
+  readonly account: typeof accounts;
+  readonly verification: typeof verifications;
+  readonly sessionRelations: typeof sessionRelations;
+} = {
+  user: users,
+  session: sessions,
+  account: accounts,
+  verification: verifications,
+  sessionRelations,
+};
+
+const SITE_AUTH_OPTIONS: Omit<
+  AuthOptions,
+  "secret" | "baseURL" | "database" | "plugins"
+> = {
   logger: { log: logBetterAuth },
   telemetry: { enabled: false },
   rateLimit: { enabled: false },
@@ -201,19 +207,6 @@ const OPTIONS: Omit<AuthOptions, "secret" | "baseURL"> = {
       },
     },
   },
-  plugins: [
-    magicLink({
-      expiresIn: SIGN_IN_LINK_MINUTES * SECONDS_PER_MINUTE,
-      disableSignUp: true,
-      generateToken: newToken,
-      storeToken: {
-        type: "custom-hasher",
-        hash: (token: string) => Promise.resolve(hexSha256(token)),
-      },
-      sendMagicLink: sendSignInLink,
-    }),
-    { id: "site-sessions", endpoints: { startSession, endSession } },
-  ],
 };
 
 type Auth = ReturnType<typeof betterAuth<AuthOptions>>;
@@ -225,10 +218,26 @@ function authSecret(): string {
 }
 
 function makeAuth(): Auth {
+  const schema = SITE_AUTH_TABLES;
+  const db = drizzle({ client: getPool(), schema });
   return betterAuth<AuthOptions>({
-    ...OPTIONS,
+    ...SITE_AUTH_OPTIONS,
+    database: drizzleAdapter(db, { provider: "pg", schema }),
     secret: authSecret(),
     baseURL: linkOrigin(),
+    plugins: [
+      magicLink({
+        expiresIn: SIGN_IN_LINK_MINUTES * SECONDS_PER_MINUTE,
+        disableSignUp: true,
+        generateToken: newToken,
+        storeToken: {
+          type: "custom-hasher",
+          hash: (token: string) => Promise.resolve(hexSha256(token)),
+        },
+        sendMagicLink: sendSignInLink,
+      }),
+      { id: "site-sessions", endpoints: { startSession, endSession } },
+    ],
   });
 }
 
@@ -246,5 +255,7 @@ export {
   authSecret,
   LINK_EMAIL,
   SIGN_IN_LINK_PREFIX,
+  SITE_AUTH_OPTIONS,
+  SITE_AUTH_TABLES,
   signInLinkIdentifier,
 };
