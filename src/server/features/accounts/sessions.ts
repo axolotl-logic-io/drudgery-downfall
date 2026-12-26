@@ -81,8 +81,10 @@ async function signInWithLink(token: string): Promise<UserId | undefined> {
 }
 
 async function newSessionCookie(userId: UserId): Promise<SessionCookie> {
-  const { headers } = await withAppErrors("newSessionCookie", () =>
-    auth().api.startSession({ body: { userId }, returnHeaders: true }),
+  const { headers } = await withAppErrors(
+    "newSessionCookie",
+    () => auth().api.startSession({ body: { userId }, returnHeaders: true }),
+    userId,
   );
   const session = cookiesSetBy(headers).find(
     (cookie) => cookie.name === SESSION_COOKIE_NAME,

@@ -222,12 +222,16 @@ async function savePassage(
     return { kind: "invalid" };
   }
   const save = { user, grimoireId, destination };
-  const saved = await writeTransaction("savePassage", (tx) => {
-    if (passageId === undefined) {
-      return addPassage(tx, save, settings);
-    }
-    return changePassage(tx, save, passageId, settings);
-  });
+  const saved = await writeTransaction(
+    "savePassage",
+    (tx) => {
+      if (passageId === undefined) {
+        return addPassage(tx, save, settings);
+      }
+      return changePassage(tx, save, passageId, settings);
+    },
+    user,
+  );
   if (saved.kind === "saved") {
     expireReads({ accounts: [user], grimoires: [grimoireId, destination] });
   }

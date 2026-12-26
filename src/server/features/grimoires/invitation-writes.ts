@@ -131,24 +131,28 @@ async function saveInvitation(
 function lockAndSaveInvitation(
   invitation: Invitation,
 ): Promise<InvitationRow | "missing"> {
-  return writeTransaction("inviteToGrimoire", async (tx) => {
-    const { inviter, grimoireId } = invitation;
-    if ((await lockGrimoires(tx, inviter, [grimoireId])) === "missing") {
-      return "missing";
-    }
-    const saved = await saveInvitation(tx, invitation, sql`1`);
-    if (saved === undefined) {
-      return "missing";
-    }
-    if (saved.inviteeId !== null || !isAllowed(saved)) {
-      return saved;
-    }
-    const retried = await saveInvitation(tx, invitation, sql`0`);
-    if (retried?.inviteeId === null && isAllowed(retried)) {
-      throw new Error("An invited account was not saved");
-    }
-    return retried ?? "missing";
-  });
+  return writeTransaction(
+    "inviteToGrimoire",
+    async (tx) => {
+      const { inviter, grimoireId } = invitation;
+      if ((await lockGrimoires(tx, inviter, [grimoireId])) === "missing") {
+        return "missing";
+      }
+      const saved = await saveInvitation(tx, invitation, sql`1`);
+      if (saved === undefined) {
+        return "missing";
+      }
+      if (saved.inviteeId !== null || !isAllowed(saved)) {
+        return saved;
+      }
+      const retried = await saveInvitation(tx, invitation, sql`0`);
+      if (retried?.inviteeId === null && isAllowed(retried)) {
+        throw new Error("An invited account was not saved");
+      }
+      return retried ?? "missing";
+    },
+    invitation.inviter,
+  );
 }
 
 function isAllowed({ count }: InvitationRow): boolean {
@@ -215,7 +219,12 @@ async function inviteToGrimoire(
       }),
     );
   } catch (error) {
-    logFailure("email-error", emailProblem(error), "inviteToGrimoire", error);
+    logFailure(
+      "email-error",
+      emailProblem(error),
+      { operation: "inviteToGrimoire", account: inviter },
+      error,
+    );
     return { kind: "unsent" };
   }
   return { kind: "invited" };

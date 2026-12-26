@@ -193,42 +193,46 @@ function toPinned(
 
 async function readGrimoireIndex(user: UserId): Promise<GrimoireIndex> {
   "use cache";
-  return await withAppErrors("readGrimoireIndex", async () => {
-    const rows = await readIndexRows(user);
-    const pending = toPendingGrimoires(rows);
-    const found = rows.flatMap((row) => {
-      if (row.grimoire === null) {
-        return [];
-      }
-      const { lastActive: active, openTasks, passageCount } = row.grimoire;
-      const grimoire = toGrimoire(user, row.grimoire);
-      return [
-        {
-          entry: { grimoire, lastActive: active, openTasks, passageCount },
-          secondsLeft: row.grimoire.secondsLeft,
-          pinned: toPinned(grimoire, row),
-        },
-      ];
-    });
-    keepReadToday(
-      user,
-      found.map(({ entry, secondsLeft }) => ({
-        id: entry.grimoire.id,
-        secondsLeft,
-      })),
-      pending.map(({ grimoireId }) => grimoireId),
-      ["grimoire-pins"],
-    );
-    return {
-      entries: found.map(({ entry }) => entry),
-      pinned: found
-        .flatMap(({ pinned }) => pinned)
-        .toSorted((left, right) => left.position - right.position)
-        .map(({ pinned }) => pinned),
-      pending,
-      timeZone: rows[0]?.timeZone ?? DEFAULT_TIME_ZONE,
-    };
-  });
+  return await withAppErrors(
+    "readGrimoireIndex",
+    async () => {
+      const rows = await readIndexRows(user);
+      const pending = toPendingGrimoires(rows);
+      const found = rows.flatMap((row) => {
+        if (row.grimoire === null) {
+          return [];
+        }
+        const { lastActive: active, openTasks, passageCount } = row.grimoire;
+        const grimoire = toGrimoire(user, row.grimoire);
+        return [
+          {
+            entry: { grimoire, lastActive: active, openTasks, passageCount },
+            secondsLeft: row.grimoire.secondsLeft,
+            pinned: toPinned(grimoire, row),
+          },
+        ];
+      });
+      keepReadToday(
+        user,
+        found.map(({ entry, secondsLeft }) => ({
+          id: entry.grimoire.id,
+          secondsLeft,
+        })),
+        pending.map(({ grimoireId }) => grimoireId),
+        ["grimoire-pins"],
+      );
+      return {
+        entries: found.map(({ entry }) => entry),
+        pinned: found
+          .flatMap(({ pinned }) => pinned)
+          .toSorted((left, right) => left.position - right.position)
+          .map(({ pinned }) => pinned),
+        pending,
+        timeZone: rows[0]?.timeZone ?? DEFAULT_TIME_ZONE,
+      };
+    },
+    user,
+  );
 }
 
 export { readGrimoireIndex };

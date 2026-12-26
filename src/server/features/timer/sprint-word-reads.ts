@@ -248,6 +248,7 @@ function readSprintWords(
         ),
       };
     },
+    user.id,
   );
 }
 

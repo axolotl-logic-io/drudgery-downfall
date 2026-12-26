@@ -58,38 +58,42 @@ function beginZoteroSync(
   owner: UserId,
   { grimoireId, passageId }: PassageAddress,
 ): Promise<HeldPassage | "missing" | "already-syncing"> {
-  return writeTransaction("beginZoteroSync", async (tx) => {
-    const its = and(
-      eq(zoteroPassages.passageId, passageId),
-      eq(zoteroPassages.grimoireId, grimoireId),
-      zoteroPassageOwnedBy(owner),
-    );
-    const [held] = await tx
-      .update(zoteroPassages)
-      .set({ syncStartedAt: databaseInstant() })
-      .where(
-        and(
-          its,
-          sql`(${zoteroPassages.syncStartedAt} is null or ${zoteroPassages.syncStartedAt} < ${databaseInstant()} - ${SYNC_HOLD})`,
-        ),
-      )
-      .returning(HELD_PASSAGE_FIELDS);
-    if (held === undefined) {
-      const [busy] = await tx
-        .select({ passageId: zoteroPassages.passageId })
-        .from(zoteroPassages)
-        .where(its);
-      if (busy === undefined) {
-        return "missing";
+  return writeTransaction(
+    "beginZoteroSync",
+    async (tx) => {
+      const its = and(
+        eq(zoteroPassages.passageId, passageId),
+        eq(zoteroPassages.grimoireId, grimoireId),
+        zoteroPassageOwnedBy(owner),
+      );
+      const [held] = await tx
+        .update(zoteroPassages)
+        .set({ syncStartedAt: databaseInstant() })
+        .where(
+          and(
+            its,
+            sql`(${zoteroPassages.syncStartedAt} is null or ${zoteroPassages.syncStartedAt} < ${databaseInstant()} - ${SYNC_HOLD})`,
+          ),
+        )
+        .returning(HELD_PASSAGE_FIELDS);
+      if (held === undefined) {
+        const [busy] = await tx
+          .select({ passageId: zoteroPassages.passageId })
+          .from(zoteroPassages)
+          .where(its);
+        if (busy === undefined) {
+          return "missing";
+        }
+        return "already-syncing";
       }
-      return "already-syncing";
-    }
-    const [connection] = await tx
-      .select(SEALED_CONNECTION_FIELDS)
-      .from(zoteroConnections)
-      .where(zoteroConnectionOwnedBy(owner));
-    return { grimoireId, passageId, ...held, connection };
-  });
+      const [connection] = await tx
+        .select(SEALED_CONNECTION_FIELDS)
+        .from(zoteroConnections)
+        .where(zoteroConnectionOwnedBy(owner));
+      return { grimoireId, passageId, ...held, connection };
+    },
+    owner,
+  );
 }
 
 async function failZoteroSync(
@@ -97,21 +101,24 @@ async function failZoteroSync(
   { grimoireId, passageId, heldSince }: HeldPassage,
   problem: SyncProblem,
 ): Promise<void> {
-  await writeTransaction("failZoteroSync", (tx) =>
-    tx
-      .update(zoteroPassages)
-      .set({
-        syncStartedAt: null,
-        unavailable: isUnavailable(problem) ? problem : undefined,
-        lastSyncProblem: problem,
-      })
-      .where(
-        and(
-          eq(zoteroPassages.passageId, passageId),
-          sql`${zoteroPassages.syncStartedAt} = ${heldSince}::timestamptz`,
-          zoteroPassageOwnedBy(owner),
+  await writeTransaction(
+    "failZoteroSync",
+    (tx) =>
+      tx
+        .update(zoteroPassages)
+        .set({
+          syncStartedAt: null,
+          unavailable: isUnavailable(problem) ? problem : undefined,
+          lastSyncProblem: problem,
+        })
+        .where(
+          and(
+            eq(zoteroPassages.passageId, passageId),
+            sql`${zoteroPassages.syncStartedAt} = ${heldSince}::timestamptz`,
+            zoteroPassageOwnedBy(owner),
+          ),
         ),
-      ),
+    owner,
   );
   expireReads({ grimoires: [grimoireId] });
 }
@@ -196,40 +203,44 @@ async function finishZoteroSync(
   held: HeldPassage,
   { collectionName, items, itemsVersion, syncedAt }: FoundCollection,
 ): Promise<"synced" | "missing" | "already-syncing"> {
-  const outcome = await writeTransaction("finishZoteroSync", async (tx) => {
-    const locked = await lockOwnedZoteroPassage(tx, owner, held, "update");
-    if (locked === undefined) {
-      return "missing";
-    }
-    if (locked.heldSince !== held.heldSince) {
-      return "already-syncing";
-    }
-    const zotero = tx
-      .update(zoteroPassages)
-      .set({
-        syncStartedAt: null,
-        collectionName,
-        syncedAt,
-        unavailable: null,
-        lastSyncProblem: null,
-        itemsVersion,
-      })
-      .where(
-        and(
-          eq(zoteroPassages.passageId, held.passageId),
-          zoteroPassageOwnedBy(owner),
-        ),
-      );
-    const parts = [sql`zotero as ${zotero}`];
-    if (items !== undefined) {
-      parts.push(...savedReferences(tx, owner, held, items));
-    }
-    if (!locked.customName) {
-      parts.push(renamed(tx, owner, held, collectionName));
-    }
-    await tx.execute(sql`with ${sql.join(parts, sql.raw(", "))} select 1`);
-    return "synced";
-  });
+  const outcome = await writeTransaction(
+    "finishZoteroSync",
+    async (tx) => {
+      const locked = await lockOwnedZoteroPassage(tx, owner, held, "update");
+      if (locked === undefined) {
+        return "missing";
+      }
+      if (locked.heldSince !== held.heldSince) {
+        return "already-syncing";
+      }
+      const zotero = tx
+        .update(zoteroPassages)
+        .set({
+          syncStartedAt: null,
+          collectionName,
+          syncedAt,
+          unavailable: null,
+          lastSyncProblem: null,
+          itemsVersion,
+        })
+        .where(
+          and(
+            eq(zoteroPassages.passageId, held.passageId),
+            zoteroPassageOwnedBy(owner),
+          ),
+        );
+      const parts = [sql`zotero as ${zotero}`];
+      if (items !== undefined) {
+        parts.push(...savedReferences(tx, owner, held, items));
+      }
+      if (!locked.customName) {
+        parts.push(renamed(tx, owner, held, collectionName));
+      }
+      await tx.execute(sql`with ${sql.join(parts, sql.raw(", "))} select 1`);
+      return "synced";
+    },
+    owner,
+  );
   expireReads({ grimoires: [held.grimoireId] });
   return outcome;
 }

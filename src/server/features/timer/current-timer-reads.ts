@@ -14,6 +14,7 @@ import { withAppErrors } from "@/server/shared/errors/to-app-error.ts";
 import { activeTimer } from "@/util/features/timer/sprints.ts";
 
 function timerOf(
+  account: UserId,
   row: { readonly revision: number; readonly history: unknown } | undefined,
 ): CurrentTimer {
   if (row === undefined) {
@@ -21,7 +22,12 @@ function timerOf(
   }
   const { data, error } = CURRENT_TIMER.safeParse(row);
   if (data === undefined) {
-    logFailure("app-error", "unreadable", "timerOf", error);
+    logFailure(
+      "app-error",
+      "unreadable",
+      { operation: "timerOf", account },
+      error,
+    );
     return { ...EMPTY_TIMER, revision: row.revision };
   }
   return data;
@@ -30,16 +36,20 @@ function timerOf(
 async function readCurrentTimer(user: UserId): Promise<CurrentTimer> {
   "use cache";
   keepOwnRead(user, "timer");
-  return await withAppErrors("readCurrentTimer", async () => {
-    const [row] = await getDb()
-      .select({
-        revision: accountTimers.revision,
-        history: accountTimers.history,
-      })
-      .from(accountTimers)
-      .where(eq(accountTimers.userId, user));
-    return timerOf(row);
-  });
+  return await withAppErrors(
+    "readCurrentTimer",
+    async () => {
+      const [row] = await getDb()
+        .select({
+          revision: accountTimers.revision,
+          history: accountTimers.history,
+        })
+        .from(accountTimers)
+        .where(eq(accountTimers.userId, user));
+      return timerOf(user, row);
+    },
+    user,
+  );
 }
 
 async function readSharedTimer(account: UserId): Promise<SharedSchedule> {

@@ -56,6 +56,7 @@ async function removeFromGrimoire(
       `);
       return rows[0]?.removed ?? "missing";
     },
+    user,
   );
   expireAfterWrite(user, outcome !== "missing", {
     accounts: [person],

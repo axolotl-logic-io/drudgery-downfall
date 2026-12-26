@@ -145,8 +145,10 @@ async function changeFight(
   user: UserId,
   change: FightChange,
 ): Promise<"saved" | "unavailable"> {
-  const saved = await withAppErrors("changeFight", () =>
-    saveFightChange(user, change, FIGHT_WRITE_RETRIES),
+  const saved = await withAppErrors(
+    "changeFight",
+    () => saveFightChange(user, change, FIGHT_WRITE_RETRIES),
+    user,
   );
   expireReads({ accounts: [user] });
   return saved;

@@ -24,47 +24,51 @@ async function editZoteroReference(
   { grimoireId, passageId, referenceId }: ReferenceAddress,
   edit: { readonly checked?: boolean; readonly buried?: boolean },
 ): Promise<"saved" | "unchanged" | "missing" | "closed"> {
-  const outcome = await writeTransaction("editZoteroReference", async (tx) => {
-    const isReference = and(
-      eq(zoteroReferences.id, referenceId),
-      zoteroReferenceOpenTo(user),
-    );
-    const [current] = await tx
-      .select({
-        checkable: zoteroPassages.checkable,
-        checked: zoteroReferences.checked,
-        buried: zoteroReferences.buried,
-      })
-      .from(zoteroReferences)
-      .innerJoin(
-        zoteroPassages,
-        eq(zoteroPassages.passageId, zoteroReferences.passageId),
-      )
-      .where(
-        and(
-          isReference,
-          eq(zoteroPassages.passageId, passageId),
-          eq(zoteroPassages.grimoireId, grimoireId),
-          zoteroPassageOpenTo(user),
-        ),
-      )
-      .for("no key update", { of: zoteroReferences });
-    if (current === undefined) {
-      return "missing";
-    }
-    const { checkable, checked, buried } = current;
-    if (edit.checked !== undefined && !checkable) {
-      return "closed";
-    }
-    if (
-      (edit.checked ?? checked) === checked &&
-      (edit.buried ?? buried) === buried
-    ) {
-      return "unchanged";
-    }
-    await tx.update(zoteroReferences).set(edit).where(isReference);
-    return "saved";
-  });
+  const outcome = await writeTransaction(
+    "editZoteroReference",
+    async (tx) => {
+      const isReference = and(
+        eq(zoteroReferences.id, referenceId),
+        zoteroReferenceOpenTo(user),
+      );
+      const [current] = await tx
+        .select({
+          checkable: zoteroPassages.checkable,
+          checked: zoteroReferences.checked,
+          buried: zoteroReferences.buried,
+        })
+        .from(zoteroReferences)
+        .innerJoin(
+          zoteroPassages,
+          eq(zoteroPassages.passageId, zoteroReferences.passageId),
+        )
+        .where(
+          and(
+            isReference,
+            eq(zoteroPassages.passageId, passageId),
+            eq(zoteroPassages.grimoireId, grimoireId),
+            zoteroPassageOpenTo(user),
+          ),
+        )
+        .for("no key update", { of: zoteroReferences });
+      if (current === undefined) {
+        return "missing";
+      }
+      const { checkable, checked, buried } = current;
+      if (edit.checked !== undefined && !checkable) {
+        return "closed";
+      }
+      if (
+        (edit.checked ?? checked) === checked &&
+        (edit.buried ?? buried) === buried
+      ) {
+        return "unchanged";
+      }
+      await tx.update(zoteroReferences).set(edit).where(isReference);
+      return "saved";
+    },
+    user,
+  );
   if (outcome === "saved") {
     expireReads({ grimoires: [grimoireId] });
   } else {
@@ -162,23 +166,27 @@ async function moveZoteroReference(
   { grimoireId, passageId, referenceId }: ReferenceAddress,
   before: ZoteroReferenceId | undefined,
 ): Promise<"saved" | "unchanged" | "missing"> {
-  const outcome = await writeTransaction("moveZoteroReference", async (tx) => {
-    const [zotero] = await tx
-      .select({ passageId: zoteroPassages.passageId })
-      .from(zoteroPassages)
-      .where(
-        and(
-          eq(zoteroPassages.passageId, passageId),
-          eq(zoteroPassages.grimoireId, grimoireId),
-          zoteroPassageOpenTo(user),
-        ),
-      )
-      .for("no key update");
-    if (zotero === undefined) {
-      return "missing";
-    }
-    return await placeReference(tx, user, { passageId, referenceId, before });
-  });
+  const outcome = await writeTransaction(
+    "moveZoteroReference",
+    async (tx) => {
+      const [zotero] = await tx
+        .select({ passageId: zoteroPassages.passageId })
+        .from(zoteroPassages)
+        .where(
+          and(
+            eq(zoteroPassages.passageId, passageId),
+            eq(zoteroPassages.grimoireId, grimoireId),
+            zoteroPassageOpenTo(user),
+          ),
+        )
+        .for("no key update");
+      if (zotero === undefined) {
+        return "missing";
+      }
+      return await placeReference(tx, user, { passageId, referenceId, before });
+    },
+    user,
+  );
   if (outcome === "saved") {
     expireReads({ grimoires: [grimoireId] });
   } else {

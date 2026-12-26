@@ -109,6 +109,7 @@ async function writeTallyDay(
       }
       return "saved";
     },
+    user,
   );
   if (result === "saved") {
     expireReads({ accounts: [user], grimoires: [grimoireId] });

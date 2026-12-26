@@ -56,39 +56,43 @@ const SOONEST_MIDNIGHT = new QueryBuilder()
 
 async function readHome(user: UserId, at?: Date): Promise<Home> {
   "use cache";
-  return await withAppErrors("readHome", async () => {
-    const [row] = await getDb()
-      .with(clock(databaseInstant(at)), openGrimoires(user))
-      .select({
-        secondsLeft: sql<number | null>`${SOONEST_MIDNIGHT}`,
-        grimoireIds: sql<readonly GrimoireId[]>`array(${OPEN_IDS})`,
-        pins: sql`${new QueryBuilder()
-          .select({ pins: users.homePins })
-          .from(users)
-          .where(eq(users.id, user))}`,
-        recurring: RECURRING_COLUMN,
-        checkOffs: checkOffsColumn(user),
-        oneOffs: ONE_OFFS_COLUMN,
-        snoozes: snoozesColumn(user),
-        taskPassages: TASK_PASSAGES_COLUMN,
-        lastAdded: lastAddedColumn(user),
-      })
-      .from(CLOCK.table);
-    if (row === undefined) {
-      throw new Error("Home's read came back empty");
-    }
-    keepRead(user, row.grimoireIds, {
-      secondsLeft: row.secondsLeft ?? undefined,
-      ownReads: ["home-pins", "snoozes"],
-    });
-    return {
-      pins: homePins(row.pins),
-      streaks: toStreakGrimoires(row),
-      oneOffs: row.oneOffs,
-      snoozes: row.snoozes,
-      taskPassages: toStreakTaskPassages(row.taskPassages, row.lastAdded),
-    };
-  });
+  return await withAppErrors(
+    "readHome",
+    async () => {
+      const [row] = await getDb()
+        .with(clock(databaseInstant(at)), openGrimoires(user))
+        .select({
+          secondsLeft: sql<number | null>`${SOONEST_MIDNIGHT}`,
+          grimoireIds: sql<readonly GrimoireId[]>`array(${OPEN_IDS})`,
+          pins: sql`${new QueryBuilder()
+            .select({ pins: users.homePins })
+            .from(users)
+            .where(eq(users.id, user))}`,
+          recurring: RECURRING_COLUMN,
+          checkOffs: checkOffsColumn(user),
+          oneOffs: ONE_OFFS_COLUMN,
+          snoozes: snoozesColumn(user),
+          taskPassages: TASK_PASSAGES_COLUMN,
+          lastAdded: lastAddedColumn(user),
+        })
+        .from(CLOCK.table);
+      if (row === undefined) {
+        throw new Error("Home's read came back empty");
+      }
+      keepRead(user, row.grimoireIds, {
+        secondsLeft: row.secondsLeft ?? undefined,
+        ownReads: ["home-pins", "snoozes"],
+      });
+      return {
+        pins: homePins(row.pins),
+        streaks: toStreakGrimoires(row),
+        oneOffs: row.oneOffs,
+        snoozes: row.snoozes,
+        taskPassages: toStreakTaskPassages(row.taskPassages, row.lastAdded),
+      };
+    },
+    user,
+  );
 }
 
 export { readHome };
