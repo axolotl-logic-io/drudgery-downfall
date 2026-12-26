@@ -14,7 +14,7 @@ async function writePins(
   pins: OwnRead | Changed,
   write: (tx: Transaction) => Promise<PinResult>,
 ): Promise<PinResult> {
-  const result = await writeTransaction(name, write);
+  const result = await writeTransaction(name, write, user);
   expireAfterWrite(user, result === "saved", pins);
   return result;
 }

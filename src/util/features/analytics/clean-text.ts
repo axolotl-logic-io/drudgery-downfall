@@ -10,7 +10,7 @@ const REPLACEMENTS: readonly (readonly [RegExp, string])[] = [
   [/(?<![\p{L}\p{N}])['‘’][\s\S]*['‘’](?![\p{L}\p{N}])/gu, "[text]"],
   [/(?<![\p{L}\p{N}])['‘][\s\S]*$/gu, "[text]"],
   [/\b[a-z][a-z\d+.-]*:\/\/\S*/giu, "[url]"],
-  [/\S*\?\S*=\S*/gu, "[url]"],
+  [/(?<!\S)[^\s?]*\?[^\s=]*=\S*/gu, "[url]"],
   [/[^\s@()<>]+@[^\s@()<>]+/gu, "[email]"],
   [/\b[\da-f]{8}-[\da-f]{4}-[\da-f]{4}-[\da-f]{4}-[\da-f]{12}\b/giu, "[id]"],
   [/\b(?:code|key|password|secret|session|token)\s*[:=]\s*\S+/giu, "[code]"],

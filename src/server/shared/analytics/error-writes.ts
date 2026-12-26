@@ -94,6 +94,8 @@ async function saveGroup(
   return rows[0]?.id;
 }
 
+// The lock keeps the grimoire until the row is saved, because the row can't
+// point to one that just went.
 function openGrimoire(
   account: UserId | undefined,
   id: GrimoireId | undefined,
@@ -102,7 +104,8 @@ function openGrimoire(
     return sql`null::uuid`;
   }
   return sql`(select ${grimoires.id} from ${grimoires}
-    where ${and(eq(grimoires.id, id), grimoireOpenTo(account))})`;
+    where ${and(eq(grimoires.id, id), grimoireOpenTo(account))}
+    for key share)`;
 }
 
 function jsonOf(value: object | undefined): SQL {
