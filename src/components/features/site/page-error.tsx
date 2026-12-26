@@ -4,6 +4,7 @@ import { useTranslations } from "next-intl";
 import { type JSX, useEffect, useSyncExternalStore } from "react";
 import { Button } from "@/components/base/button.tsx";
 import { ProblemPanel } from "@/components/base/problem-panel.tsx";
+import { reportShownError } from "@/components/features/analytics/error-tracking.ts";
 import { reloadForNewerBuild } from "@/components/features/site/newer-build-reload.ts";
 import { useSettling } from "@/hooks/shared/use-hydrated.ts";
 import {
@@ -33,6 +34,10 @@ function PageError({
   flush?: boolean;
 }): JSX.Element {
   const t = useTranslations();
+  // This runs before the reload below, which would lose the error.
+  useEffect(() => {
+    reportShownError(error);
+  }, [error]);
   useEffect(() => {
     if (isUnrecognisedCaseName(error.digest)) {
       reloadForNewerBuild();
