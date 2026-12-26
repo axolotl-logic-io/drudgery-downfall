@@ -1,5 +1,5 @@
 import { describe, expect, test } from "vitest";
-import { page } from "vitest/browser";
+import { page, userEvent } from "vitest/browser";
 import { renderInSite } from "#tests/runners/vitest/browser/shared/render-in-site-test-kit.tsx";
 import {
   sampleGrimoireId,
@@ -119,5 +119,21 @@ describe("a pinned grimoire's card", () => {
         .elements()
         .map((item) => item.textContent),
     ).toStrictEqual(PASSAGES.map(({ passage }) => passage.name));
+  });
+
+  test("opens the placement picker when the pointer moves a little during the click", async () => {
+    await renderPins();
+    const handle = page.getByRole(
+      ...named("button", t("reorder.reorder", { text: LIFE.grimoire.name })),
+    );
+
+    await userEvent.dragAndDrop(handle, handle, {
+      sourcePosition: { x: 8, y: 8 },
+      targetPosition: { x: 16, y: 12 },
+    });
+
+    await expect
+      .element(page.getByRole(...named("combobox", t("reorder.relativeTo"))))
+      .toBeVisible();
   });
 });
