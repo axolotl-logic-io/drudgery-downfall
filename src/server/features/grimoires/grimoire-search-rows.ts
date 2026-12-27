@@ -1,5 +1,5 @@
 import { and, eq, inArray, or, type SQL, sql } from "drizzle-orm";
-import { alias } from "drizzle-orm/pg-core";
+import { type AnyPgColumn, alias } from "drizzle-orm/pg-core";
 import {
   LIST_PASSAGE_KIND,
   type Passage,
@@ -21,6 +21,7 @@ import {
 import { PASSAGE_FIELDS } from "@/server/features/passages/passage-reads.ts";
 import { TASK_FIELDS } from "@/server/features/passages/task-reads.ts";
 import { totalsColumns } from "@/server/features/tallies/tally-reads.ts";
+import { byPriority, byTaskPriority } from "@/server/shared/db/by-priority.ts";
 import { getDb } from "@/server/shared/db/client.ts";
 import { databaseInstant } from "@/server/shared/db/database-clock.ts";
 import { secondsToMidnight } from "@/server/shared/db/grimoire-read-cache.ts";
@@ -94,6 +95,16 @@ async function readSearchRows(
       .innerJoin(users, eq(users.id, grimoires.userId))
       .where(grimoireOpenTo(user)),
   );
+  const order: readonly (SQL | AnyPgColumn)[] = [
+    byPriority(user, open.id),
+    open.createdAt,
+    open.id,
+    byPriority(user, passages.id),
+    passages.position,
+    byTaskPriority(user),
+    tasks.position,
+    tasks.id,
+  ];
   const found = db.$with("found_tasks").as(
     db
       .select({ id: tasks.id, passageId: tasks.passageId })
@@ -106,13 +117,7 @@ async function readSearchRows(
           containsText(tasks.text, search),
         ),
       )
-      .orderBy(
-        open.createdAt,
-        open.id,
-        passages.position,
-        tasks.position,
-        tasks.id,
-      )
+      .orderBy(...order)
       .limit(MAX_MATCHES),
   );
   const today: SQL<string> = sql<string>`${open.today}`;
@@ -196,13 +201,7 @@ async function readSearchRows(
     )
     .leftJoin(totals, eq(totals.tallyId, tasks.id))
     .where(eq(readers.id, user))
-    .orderBy(
-      open.createdAt,
-      open.id,
-      passages.position,
-      tasks.position,
-      tasks.id,
-    );
+    .orderBy(...order);
 }
 
 export type { SearchGrimoire, SearchRow };

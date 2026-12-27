@@ -81,6 +81,8 @@ function sectionBreadcrumbs(
       return [home, timer];
     case "badlands":
       return [home, { label: t("fights.badlands") }];
+    case "priorities":
+      return [home, { label: t("priorities.heading") }];
     case "settings":
       return [{ label: t("settings.heading") }];
     case "credits":

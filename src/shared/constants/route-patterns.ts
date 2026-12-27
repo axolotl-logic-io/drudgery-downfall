@@ -11,6 +11,7 @@ const ROUTE_PATTERNS = [
   "/grimoires/[grimoireId]",
   "/login",
   "/login/link",
+  "/priorities",
   "/settings",
   "/signup",
   "/timer",

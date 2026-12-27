@@ -6,6 +6,7 @@ import type {
   OneOffTask,
 } from "@/domain/features/inbox/inbox-task.ts";
 import type { MoveGrimoire } from "@/domain/features/passages/move-choices.ts";
+import type { TaskId } from "@/domain/features/passages/task.ts";
 import type { StreakGrimoire } from "@/domain/features/streaks/streak-grimoire.ts";
 import type { StreakTaskPassages } from "@/domain/features/streaks/streak-task-passages.ts";
 import type { GrimoireId, UserId } from "@/domain/shared/ids.ts";
@@ -16,9 +17,10 @@ import {
   movesColumn,
   toMoveChoices,
 } from "@/server/features/passages/passage-move-reads.ts";
+import { taskOrderColumn } from "@/server/features/priorities/priority-reads.ts";
 import {
   lastAddedColumn,
-  TASK_PASSAGES_COLUMN,
+  taskPassagesColumn,
   toStreakTaskPassages,
 } from "@/server/features/streaks/streak-add-reads.ts";
 import {
@@ -33,6 +35,7 @@ import {
   CLOCK,
   clock,
   OPEN_GRIMOIRES,
+  OPEN_IDS,
   openGrimoires,
 } from "@/server/shared/db/open-grimoires.ts";
 import { keepRead } from "@/server/shared/db/read-cache.ts";
@@ -44,13 +47,10 @@ interface Home {
   readonly streaks: readonly StreakGrimoire[];
   readonly oneOffs: readonly OneOffTask[];
   readonly snoozes: readonly InboxTaskAddress[];
+  readonly order: readonly TaskId[];
   readonly taskPassages: StreakTaskPassages;
   readonly moveGrimoires: readonly MoveGrimoire[];
 }
-
-const OPEN_IDS = new QueryBuilder()
-  .select({ id: OPEN_GRIMOIRES.columns.id })
-  .from(OPEN_GRIMOIRES.table);
 
 const SOONEST_MIDNIGHT = new QueryBuilder()
   .select({
@@ -78,7 +78,8 @@ async function readHome(user: UserId, at?: Date): Promise<Home> {
           checkOffs: checkOffsColumn(user),
           oneOffs: ONE_OFFS_COLUMN,
           snoozes: snoozesColumn(user),
-          taskPassages: TASK_PASSAGES_COLUMN,
+          order: taskOrderColumn(user),
+          taskPassages: taskPassagesColumn(user),
           lastAdded: lastAddedColumn(user),
           moves: movesColumn(user),
         })
@@ -95,6 +96,7 @@ async function readHome(user: UserId, at?: Date): Promise<Home> {
         streaks: toStreakGrimoires(row),
         oneOffs: row.oneOffs,
         snoozes: row.snoozes,
+        order: row.order,
         taskPassages: toStreakTaskPassages(row.taskPassages, row.lastAdded),
         moveGrimoires: toMoveChoices(user, row.moves).choices,
       };

@@ -44,6 +44,7 @@ describe("adding a recurring task from Home", () => {
     await renderInSite(
       <RecurringTasks
         grimoires={[STREAK_GRIMOIRE]}
+        order={[]}
         taskPassages={TASK_PASSAGES}
       />,
     );
@@ -66,6 +67,7 @@ describe("a square from before a task repeated", () => {
     await renderInSite(
       <RecurringTasks
         grimoires={[STREAK_GRIMOIRE]}
+        order={[]}
         taskPassages={TASK_PASSAGES}
       />,
     );
@@ -106,6 +108,7 @@ describe("checking off a square of a streak", () => {
       await renderInSite(
         <RecurringTasks
           grimoires={[STREAK_GRIMOIRE]}
+          order={[]}
           taskPassages={TASK_PASSAGES}
         />,
       );

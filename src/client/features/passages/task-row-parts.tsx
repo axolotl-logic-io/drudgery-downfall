@@ -72,6 +72,7 @@ function TaskTitle({
   passage: { type },
   busy,
   match = "",
+  variant = "item",
   className,
   onEdit,
 }: {
@@ -79,6 +80,7 @@ function TaskTitle({
   readonly passage: Passage;
   readonly busy: boolean;
   readonly match?: string;
+  readonly variant?: "item" | "title";
   readonly className?: string;
   readonly onEdit: (opener: HTMLElement) => void;
 }): JSX.Element {
@@ -88,7 +90,7 @@ function TaskTitle({
   }
   return (
     <Button
-      variant="item"
+      variant={variant}
       className={mergeClasses("min-w-0 whitespace-pre-wrap", className)}
       data-completed={type === "task" && checkedOff}
       aria-label={t("taskEdit.edit", {

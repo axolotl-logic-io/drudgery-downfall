@@ -15,6 +15,7 @@ import { TimerPanel } from "@/client/features/timer/timer-panel.tsx";
 import type { GrimoireId } from "@/domain/shared/ids.ts";
 import {
   HOME_PATH,
+  PRIORITIES_PATH,
   SETTINGS_PATH,
   SIGN_IN_PATH,
   SIGN_UP_PATH,
@@ -26,6 +27,7 @@ interface PanelPage {
   readonly label:
     | "home.heading"
     | "grimoiresPage.name"
+    | "priorities.heading"
     | "timer.heading"
     | "fights.badlands"
     | "settings.heading"
@@ -39,6 +41,12 @@ const PLACES: readonly PanelPage[] = [
   { ...GRIMOIRES_PLACE, opens: "signed-in" },
   { ...TIMER_PLACE, opens: "anyone" },
   { ...BADLANDS_PLACE, opens: "signed-in" },
+  {
+    href: PRIORITIES_PATH,
+    icon: "scale",
+    label: "priorities.heading",
+    opens: "signed-in",
+  },
 ];
 const YOU: readonly PanelPage[] = [
   { href: SETTINGS_PATH, label: "settings.heading", opens: "signed-in" },

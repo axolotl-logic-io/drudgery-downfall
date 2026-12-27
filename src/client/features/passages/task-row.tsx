@@ -163,7 +163,7 @@ function TaskRow({
         className={mergeClasses("flex items-center", hasDetail && "row-span-2")}
       >
         {!hasDetail && <RepeatBadge task={task} />}
-        <ReorderHandle id={id} text={text} disabled={busy} />
+        {!hasCheckbox && <ReorderHandle id={id} text={text} disabled={busy} />}
         {action}
         <TaskActions
           task={task}

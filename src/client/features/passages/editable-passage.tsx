@@ -20,6 +20,7 @@ import { usePassageChanges } from "@/client/features/passages/use-passage-change
 import { useTaskRuns } from "@/client/features/passages/use-task-runs.ts";
 import { useTallyCards } from "@/client/features/tallies/use-tally-cards.ts";
 import type { Task } from "@/domain/features/passages/task.ts";
+import { grimoirePath } from "@/shared/features/grimoires/grimoire-path.ts";
 
 function PassageTasks(props: PassageProps): JSX.Element {
   const { grimoireId, passage, contents, moveGrimoires, tallies, view } = props;
@@ -122,6 +123,9 @@ function PassageTasks(props: PassageProps): JSX.Element {
         <TaskDialogs
           dialog={dialog}
           passage={passage}
+          passageHref={
+            view === "page" ? undefined : grimoirePath(grimoireId, passage.id)
+          }
           contents={contents}
           grimoireId={grimoireId}
           moveGrimoires={moveGrimoires}

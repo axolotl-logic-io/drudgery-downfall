@@ -1,6 +1,6 @@
 "use client";
 
-import type { JSX, RefObject } from "react";
+import type { ComponentProps, JSX, RefObject } from "react";
 import { TaskMoveDialog } from "@/client/features/passages/move-task-dialog.tsx";
 import type {
   PassageData,
@@ -16,6 +16,7 @@ import type { TaskRuns } from "@/client/features/passages/use-task-runs.ts";
 function TaskDialogs({
   dialog,
   passage,
+  passageHref,
   contents,
   grimoireId,
   moveGrimoires,
@@ -25,6 +26,7 @@ function TaskDialogs({
   onClosed,
 }: Omit<PassageData, "tallies"> & {
   readonly dialog: PassageDialog;
+  readonly passageHref?: ComponentProps<typeof TaskDialog>["passageHref"];
   readonly changes: PassageChanges;
   readonly onSave: TaskRuns["run"];
   readonly fallback: RefObject<HTMLElement | null>;
@@ -67,6 +69,7 @@ function TaskDialogs({
       {...closing}
       task={dialog.task}
       passage={passage}
+      passageHref={passageHref}
       contents={contents}
       onSave={changes.runOn}
     />

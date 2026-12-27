@@ -15,3 +15,7 @@ const meta = preview.meta({
 });
 
 export const AddTask = meta.story({});
+
+export const EditTask = meta.story({
+  args: { task: TASK_PASSAGE_TASKS[0], passageHref: "/" },
+});

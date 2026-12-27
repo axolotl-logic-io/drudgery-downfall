@@ -60,13 +60,12 @@ function openGrimoires(user: UserId): WithSubquery {
   );
 }
 
+const OPEN_IDS = new QueryBuilder()
+  .select({ id: OPEN_GRIMOIRES.columns.id })
+  .from(OPEN_GRIMOIRES.table);
+
 function inOpenGrimoire(grimoireId: SQLWrapper): SQL<boolean> {
-  return isAnyOf(
-    grimoireId,
-    new QueryBuilder()
-      .select({ id: OPEN_GRIMOIRES.columns.id })
-      .from(OPEN_GRIMOIRES.table),
-  );
+  return isAnyOf(grimoireId, OPEN_IDS);
 }
 
 function inActiveGrimoire(grimoireId: SQLWrapper): SQL<boolean> {
@@ -82,6 +81,7 @@ function inActiveGrimoire(grimoireId: SQLWrapper): SQL<boolean> {
 function activeTasks(
   select: NamedSelect,
   matches: SQLWrapper | undefined,
+  first: readonly SQL[] = [],
 ): SQLWrapper {
   return select
     .from(tasks)
@@ -98,6 +98,7 @@ function activeTasks(
       ),
     )
     .orderBy(
+      ...first,
       OPEN_GRIMOIRES.columns.createdAt,
       OPEN_GRIMOIRES.columns.id,
       passages.position,
@@ -113,5 +114,6 @@ export {
   inActiveGrimoire,
   inOpenGrimoire,
   OPEN_GRIMOIRES,
+  OPEN_IDS,
   openGrimoires,
 };

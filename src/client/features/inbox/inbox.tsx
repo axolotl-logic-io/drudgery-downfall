@@ -183,6 +183,10 @@ function Inbox({
         <TaskDialogs
           dialog={dialog.choice}
           passage={dialog.task.passage}
+          passageHref={grimoirePath(
+            dialog.task.grimoire.id,
+            dialog.task.passage.id,
+          )}
           contents={NO_CONTENTS}
           grimoireId={dialog.task.grimoire.id}
           moveGrimoires={moveGrimoires}

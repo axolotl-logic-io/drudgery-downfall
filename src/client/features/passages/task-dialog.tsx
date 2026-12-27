@@ -1,7 +1,7 @@
 "use client";
 
 import { useTranslations } from "next-intl";
-import type { JSX } from "react";
+import type { ComponentProps, JSX } from "react";
 import { changeStatus } from "@/client/features/passages/change-status.ts";
 import type {
   Refuse,
@@ -21,6 +21,7 @@ import type { Cadence } from "@/domain/features/streaks/streaks.ts";
 function TaskDialog({
   task,
   passage,
+  passageHref,
   contents,
   onSave,
   finalFocus,
@@ -28,6 +29,8 @@ function TaskDialog({
 }: {
   readonly task?: Task | undefined;
   readonly passage: Passage;
+  /** Left out on the passage's own page. */
+  readonly passageHref?: ComponentProps<typeof TaskFormDialog>["passageHref"];
   readonly contents: readonly Task[];
   readonly onSave: PassageChanges["runOn"];
   readonly finalFocus: () => boolean;
@@ -82,6 +85,7 @@ function TaskDialog({
       onClosed={onClosed}
       label={t(`${words}.task`)}
       initial={initial}
+      passageHref={task === undefined ? undefined : passageHref}
       validate={validate}
       onSave={(draft: TaskDraft, refuse: Refuse): Promise<boolean> => {
         const change = changeOf(draft);

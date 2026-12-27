@@ -51,6 +51,7 @@ const WIDGETS: Readonly<Record<HomeWidget, HomeWidgetView>> = {
     body: (
       <RecurringTasks
         grimoires={STREAK_GRIMOIRES}
+        order={[]}
         taskPassages={STREAK_PASSAGES}
       />
     ),

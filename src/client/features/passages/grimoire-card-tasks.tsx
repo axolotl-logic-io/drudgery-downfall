@@ -17,6 +17,7 @@ import { usePassageChanges } from "@/client/features/passages/use-passage-change
 import { useTaskRuns } from "@/client/features/passages/use-task-runs.ts";
 import { useTallyCards } from "@/client/features/tallies/use-tally-cards.ts";
 import { itemWords } from "@/client/shared/features/passages/item-words.ts";
+import { grimoirePath } from "@/shared/features/grimoires/grimoire-path.ts";
 
 function GrimoireCardTasks({
   grimoireId,
@@ -106,6 +107,7 @@ function GrimoireCardTasks({
         <TaskDialog
           task={dialog.task}
           passage={passage}
+          passageHref={grimoirePath(grimoireId, passage.id)}
           contents={contents}
           onSave={runOn}
           finalFocus={(): false => {

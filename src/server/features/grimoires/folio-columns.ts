@@ -8,6 +8,7 @@ import { PASSAGE_FIELDS } from "@/server/features/passages/passage-reads.ts";
 import { TASK_FIELDS } from "@/server/features/passages/task-reads.ts";
 import { tallyColumn } from "@/server/features/tallies/tally-reads.ts";
 import { REFERENCE_SUMMARY_FIELDS } from "@/server/features/zotero/zotero-passage-reads.ts";
+import { byPriority, byTaskPriority } from "@/server/shared/db/by-priority.ts";
 import { databaseInstant } from "@/server/shared/db/database-clock.ts";
 import {
   checkedOffOnDate,
@@ -60,7 +61,7 @@ function passagesColumn(user: UserId): SQL<FolioRow["passages"]> {
     select
       .from(passages)
       .where(and(eq(passages.grimoireId, grimoires.id), passageOpenTo(user)))
-      .orderBy(passages.position),
+      .orderBy(byPriority(user, passages.id), passages.position),
   );
 }
 
@@ -75,7 +76,7 @@ function tasksColumn(user: UserId, today: SQL<string>): SQL<FolioRow["tasks"]> {
       select
         .from(tasks)
         .where(and(eq(tasks.grimoireId, grimoires.id), taskOpenTo(user)))
-        .orderBy(tasks.position, tasks.id),
+        .orderBy(byTaskPriority(user), tasks.position, tasks.id),
   );
 }
 

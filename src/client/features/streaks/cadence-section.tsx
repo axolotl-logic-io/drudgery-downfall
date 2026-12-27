@@ -6,9 +6,11 @@ import type { Mark } from "@/client/features/streaks/mark.ts";
 import { PeriodHeading } from "@/client/features/streaks/period-heading.tsx";
 import { StreakSquare } from "@/client/features/streaks/streak-square.tsx";
 import { formatCount } from "@/client/shared/utils/count.ts";
+import type { TaskId } from "@/domain/features/passages/task.ts";
 import type { StreakGrimoire } from "@/domain/features/streaks/streak-grimoire.ts";
 import type { Cadence, MarkRow } from "@/domain/features/streaks/streaks.ts";
 import type { LocalDate } from "@/domain/shared/local-date.ts";
+import { inTaskOrder } from "@/rules/features/priorities/task-order.ts";
 import {
   markRows,
   periodOf,
@@ -22,6 +24,7 @@ const ROW =
   "grid grid-cols-streak items-center @max-streak-table:grid-cols-streak-compact";
 
 interface TaskRow extends MarkRow {
+  readonly id: TaskId;
   readonly grimoire: StreakGrimoire["grimoire"];
   readonly streak: number;
   readonly current: LocalDate;
@@ -31,17 +34,22 @@ function taskRows(
   grimoires: readonly StreakGrimoire[],
   cadence: Cadence,
   dates: readonly LocalDate[],
+  order: readonly TaskId[],
 ): readonly TaskRow[] {
-  return grimoires.flatMap(({ grimoire, history, tasks }) => {
+  const rows = grimoires.flatMap(({ grimoire, history, tasks }) => {
     const repeating = tasks.filter((task) => task.cadence === cadence);
     const lengths = streakLengths(history, repeating);
-    return markRows(history, repeating, dates).map((row) => ({
-      ...row,
-      grimoire,
-      streak: lengths.get(row.number) ?? 0,
-      current: periodOf(history.today, cadence),
-    }));
+    return repeating.flatMap((task) =>
+      markRows(history, [task], dates).map((row) => ({
+        ...row,
+        id: task.id,
+        grimoire,
+        streak: lengths.get(row.number) ?? 0,
+        current: periodOf(history.today, cadence),
+      })),
+    );
   });
+  return inTaskOrder(rows, order);
 }
 
 function RecurringTaskRow({
@@ -103,11 +111,13 @@ function RecurringTaskRow({
 function CadenceSection({
   cadence,
   grimoires,
+  order,
   today,
   onMark,
 }: {
   readonly cadence: Cadence;
   readonly grimoires: readonly StreakGrimoire[];
+  readonly order: readonly TaskId[];
   readonly today: LocalDate | undefined;
   readonly onMark: (change: Mark) => void;
 }): JSX.Element | null {
@@ -117,7 +127,7 @@ function CadenceSection({
     cadence,
     STREAK_TABLE_PERIODS,
   );
-  const rows = taskRows(grimoires, cadence, dates);
+  const rows = taskRows(grimoires, cadence, dates, order);
   if (rows.length === 0) {
     return null;
   }
