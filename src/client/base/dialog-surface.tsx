@@ -20,6 +20,11 @@ const CENTERED_DIALOG =
 const BOTTOM_SHEET =
   "bottom-(--keyboard-inset) max-h-dialog-sheet-height w-full rounded-t-box pb-dialog-sheet-bottom sm:top-1/2 sm:bottom-auto sm:w-dialog-viewport-width sm:-translate-y-1/2 sm:rounded-box sm:pb-dialog-sheet-bottom";
 
+const NOTICE_OVER =
+  "relative z-(--z-sticky-control) -mt-3 h-0 shrink-0 empty:hidden";
+// The empty notice takes no room, so its margin cancels the gap above it.
+const NOTICE_BELOW = "-mt-3 shrink-0 *:static empty:hidden has-[button]:mt-0";
+
 const DIALOG_WIDTHS = {
   narrow: "max-w-md",
   card: "max-w-2xl",
@@ -32,6 +37,7 @@ function DialogSurface({
   close,
   width = "narrow",
   sheet,
+  noticeBelow,
   children,
   initialFocus,
   ...content
@@ -45,6 +51,7 @@ function DialogSurface({
   readonly close?: ReactNode;
   readonly width?: keyof typeof DIALOG_WIDTHS | undefined;
   readonly sheet?: boolean | undefined;
+  readonly noticeBelow?: boolean | undefined;
 }): JSX.Element {
   const popupRef = useRef<HTMLDivElement>(null);
   const focusOnOpen =
@@ -99,7 +106,9 @@ function DialogSurface({
           )}
           {children}
         </div>
-        <NotificationTarget className="relative z-(--z-sticky-control) -mt-3 h-0 shrink-0 empty:hidden" />
+        <NotificationTarget
+          className={noticeBelow === true ? NOTICE_BELOW : NOTICE_OVER}
+        />
       </Dialog.Popup>
     </>
   );

@@ -786,7 +786,19 @@
     "panelItem": "Quick Add",
     "heading": "Quick Add",
     "close": "Close Quick Add",
-    "intro": "Add a task to any of your grimoires from here.",
+    "steps": "Steps",
+    "howOften": "How often",
+    "onlyTaskPassages": "Only task passages can hold a task that repeats or is checked off.",
+    "toGrimoire": "Choose grimoire",
+    "toPassage": "Choose passage",
+    "back": {
+      "grimoire": "Edit task",
+      "passage": "Rechoose grimoire"
+    },
+    "grimoireLegend": "Choose a grimoire for “{text}”",
+    "passageLegend": "Choose a passage in {grimoire}",
+    "newPassage": "New task passage",
+    "firstPassage": "To add the task to {grimoire}, name a new task passage.",
     "choosePassage": "Choose a grimoire and a passage.",
     "passageUnavailable": "This passage is no longer available.",
     "savedToPassage": "Added to {passage} in {grimoire}.",
@@ -799,7 +811,6 @@
     "failed": "The task couldn’t be added. Try again.",
     "loadFailed": "Quick Add couldn’t be opened. Try again.",
     "noGrimoires": "To use Quick Add, first add a grimoire. Go to {page} and select {button}.",
-    "noPassages": "To use Quick Add, first add a {tasks} or {tallies} passage. Open a grimoire and select {button}.",
     "noGrimoiresLink": "Go to {page}"
   },
   "reorder": {

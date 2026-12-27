@@ -8,10 +8,12 @@ import {
   recordRefusedInput,
   requestedPlace,
 } from "@/actions/shared/requested-action.ts";
-import type { SavedPassageChange } from "@/domain/features/passages/task.ts";
 import {
+  NEW_PASSAGE_QUICK_ADD,
+  type NewPassageQuickAdd,
   QUICK_ADD_REQUEST,
   type QuickAddGrimoires,
+  type SavedQuickAdd,
 } from "@/domain/features/quick-add/quick-add.ts";
 import type { ActionResult } from "@/domain/shared/action-result.ts";
 import type { Translate } from "@/i18n/translate.ts";
@@ -20,6 +22,7 @@ import {
   type ActionRecord,
   recordAction,
 } from "@/server/features/analytics/record-action.ts";
+import { addTaskToNewPassage } from "@/server/features/passages/new-passage-task.ts";
 import { readActiveGrimoires } from "@/server/features/passages/passage-move-reads.ts";
 import { writePassageContents } from "@/server/features/passages/task-writes.ts";
 import { TASK_LINE_MAX } from "@/shared/constants/passages.ts";
@@ -48,12 +51,46 @@ async function listQuickAddGrimoiresAction(): Promise<
   );
 }
 
+async function saveInNewPassage(
+  t: Translate,
+  record: ActionRecord,
+  request: NewPassageQuickAdd,
+): Promise<ActionResult<SavedQuickAdd>> {
+  const user = await requireUser();
+  record.by(user.id);
+  const written = await addTaskToNewPassage(user.id, request);
+  if (written.kind === "saved") {
+    const { passage, version } = written;
+    const { grimoireId } = request;
+    record.at({ passageId: passage.id });
+    return {
+      ...savedPassageChange({ grimoireId, passageId: passage.id }, version),
+      newPassage: { ...passage, type: "task" },
+    };
+  }
+  record.refused(written.kind);
+  if (written.kind === "name-taken") {
+    return {
+      kind: "problem",
+      text: t("passages.nameTaken", {
+        grimoire: written.grimoireName,
+        passage: written.passageName.trim(),
+      }),
+    };
+  }
+  return { kind: "problem", text: t("grimoire.unavailable") };
+}
+
 async function saveQuickAdd(
   t: Translate,
   record: ActionRecord,
   request: unknown,
-): Promise<ActionResult<SavedPassageChange>> {
+): Promise<ActionResult<SavedQuickAdd>> {
   record.at(requestedPlace(request));
+  const inNewPassage = NEW_PASSAGE_QUICK_ADD.safeParse(request);
+  if (inNewPassage.success) {
+    return await saveInNewPassage(t, record, inNewPassage.data);
+  }
   const input = QUICK_ADD_REQUEST.safeParse(request);
   if (!input.success) {
     const [issue] = input.error.issues;
@@ -98,7 +135,7 @@ async function saveQuickAdd(
 
 async function saveQuickAddAction(
   request: unknown,
-): Promise<ActionResult<SavedPassageChange>> {
+): Promise<ActionResult<SavedQuickAdd>> {
   const t = await getTranslations();
   return await refuseAppError(
     () =>

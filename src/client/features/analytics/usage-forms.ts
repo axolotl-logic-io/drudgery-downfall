@@ -85,9 +85,13 @@ function noteTyping({ target }: Event): void {
   watchRemovals();
 }
 
-// The server records what happened to a form that someone submitted.
+// The server records what happened to a form that someone submitted. A form with
+// more steps only moves to the next one, so its text is still unsaved.
 function noteSubmit({ target }: Event): void {
-  if (target instanceof HTMLFormElement) {
+  if (
+    target instanceof HTMLFormElement &&
+    !target.hasAttribute("data-more-steps")
+  ) {
     unsaved.delete(target);
     watchRemovals();
   }
