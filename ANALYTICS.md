@@ -67,7 +67,7 @@ Repeated essay autosaves and tally taps share one row with a count.
 - **Command line:** allow or cancel a sign-in, allow a sign-in with a code. What the command reads afterward is not recorded.
 - **Grimoires:** create, rename, change status, invite someone, answer an invitation, remove a member, pin, unpin, move a pin, choose pinned passages.
 - **Passages:** create, change, move to another grimoire, pin, unpin, move a pin.
-- **Tasks:** add, quick add, edit, split, check off, undo a check-off, move, reorder, remove, undo a change, snooze, end all snoozes, mark a streak period.
+- **Tasks:** add, quick add (one row, even when it also creates the passage), edit, split, check off, undo a check-off, move, reorder, remove, undo a change, snooze, end all snoozes, mark a streak period.
 - **Essays:** change the outline, save a paragraph, save a note, remove an essay.
 - **Tallies:** add to a tally, undo an addition, set a day's tally.
 - **Fights:** start, flee, undo fleeing.

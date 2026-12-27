@@ -162,7 +162,7 @@ test("tells quick add from other forms", async () => {
     </>,
   );
   await quickAdd.open();
-  await quickAdd.text().fill(SECRET);
+  await quickAdd.toPassages(SECRET);
   await quickAdd.closeButton().click();
 
   await expect

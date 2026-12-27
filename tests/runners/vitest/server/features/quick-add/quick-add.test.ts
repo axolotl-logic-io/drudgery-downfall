@@ -1,5 +1,4 @@
 import { describe, expect, test } from "vitest";
-import { readExperience } from "#tests/runners/vitest/server/shared/experience-test-kit.ts";
 import { signIn } from "#tests/runners/vitest/server/shared/session-test-kit.ts";
 import { savedWithHistory } from "#tests/runners/vitest/shared/saved-passage-change-test-kit.ts";
 import { requireTestCondition } from "#tests/shared/condition-test-kit.ts";
@@ -8,9 +7,9 @@ import { addMember } from "#tests/shared/stored-members-test-kit.ts";
 import {
   savedPassage,
   testData,
-  writeAndReadPassage,
 } from "#tests/shared/test-database/data-test-kit.ts";
 import {
+  readPassages,
   readTasksNow,
   startingPassages,
 } from "#tests/shared/test-database/page-reads-test-kit.ts";
@@ -19,27 +18,10 @@ import {
   listQuickAddGrimoiresAction,
   saveQuickAddAction,
 } from "@/actions/features/quick-add/quick-add-actions.ts";
-import type { User } from "@/domain/features/accounts/user.ts";
-import type { Grimoire } from "@/domain/features/grimoires/grimoire.ts";
-import type { PassageId } from "@/domain/features/passages/passage.ts";
 import type { QuickAddGrimoires } from "@/domain/features/quick-add/quick-add.ts";
 import { changeGrimoireStatus } from "@/server/features/grimoires/grimoire-writes.ts";
-import { NO_EVENTS } from "@/shared/constants/experience.ts";
 import { TASK_LINE_MAX } from "@/shared/constants/passages.ts";
-
-const AFTER_TWO_ADDS = 3;
-
-async function ownerWithGrimoire(name: string): Promise<{
-  readonly owner: User;
-  readonly grimoire: Grimoire;
-  readonly passageId: PassageId;
-}> {
-  const owner = await testUser();
-  const grimoire = await testData(owner).grimoire(name);
-  const { tasks } = await startingPassages(owner.id, grimoire.id);
-  await signIn(owner);
-  return { owner, grimoire, passageId: tasks.id };
-}
+import { ownerWithGrimoire } from "./quick-add-test-kit.ts";
 
 async function offeredGrimoires(): Promise<QuickAddGrimoires["grimoires"]> {
   const answer = await listQuickAddGrimoiresAction();
@@ -77,72 +59,54 @@ describe("what Quick Add offers and saves", () => {
     ).resolves.toStrictEqual([]);
   });
 
-  test("a task added checked off goes first and counts as checked off, and Undo unchecks it", async () => {
-    const { owner, grimoire, passageId } = await ownerWithGrimoire("Pottery");
-    const counts = await savedPassage(owner.id, grimoire.id, {
-      name: "Counts",
-      type: "tally",
-    });
-    await testData(owner).task(grimoire, "Buy glaze");
-
-    await expect(
-      saveQuickAddAction({
-        grimoireId: grimoire.id,
-        passageId,
-        text: "Wedge the clay",
-        checkedOff: true,
-      }),
-    ).resolves.toStrictEqual(
-      savedWithHistory(grimoire.id, passageId, AFTER_TWO_ADDS),
+  test("a task can go in a new passage, which isn't made when its name is taken or its grimoire is deleted", async () => {
+    const { owner, grimoire } = await ownerWithGrimoire("Pottery");
+    const request = {
+      grimoireId: grimoire.id,
+      newPassage: " Studio ",
+      text: "Mix the slip",
+      checkedOff: true,
+    };
+    const saved = await saveQuickAddAction(request);
+    requireTestCondition(
+      saved.kind === "saved" && saved.newPassage !== undefined,
+      "No passage was made",
     );
+    const { newPassage } = saved;
+
+    expect(newPassage).toMatchObject({ name: "Studio", type: "task" });
+    expect(saved).toStrictEqual({
+      ...savedWithHistory(grimoire.id, newPassage.id, 2),
+      newPassage,
+    });
     await expect(
-      saveQuickAddAction({
-        grimoireId: grimoire.id,
-        passageId: counts.id,
-        text: "Glazed pots",
-        checkedOff: true,
-      }),
-    ).resolves.toStrictEqual(savedWithHistory(grimoire.id, counts.id, 1));
+      readTasksNow(owner.id, grimoire.id, newPassage.id),
+    ).resolves.toMatchObject([
+      { text: "Mix the slip", taskNumber: 1, checkedOff: true },
+    ]);
 
     await expect(
-      readTasksNow(owner.id, grimoire.id, passageId),
-    ).resolves.toMatchObject([
-      { text: "Wedge the clay", taskNumber: 2, checkedOff: true },
-      { text: "Buy glaze", taskNumber: 1, checkedOff: false },
-    ]);
-    await expect(
-      readTasksNow(owner.id, grimoire.id, counts.id),
-    ).resolves.toMatchObject([
-      {
-        text: "Glazed pots",
-        taskNumber: null,
-        checkedOff: false,
-        createdAt: expect.any(Date),
-      },
-    ]);
-    expect((await readExperience(owner.id)).counts).toStrictEqual({
-      ...NO_EVENTS,
-      adding: 3,
-      "checking-off": 1,
+      saveQuickAddAction({ ...request, newPassage: "studio" }),
+    ).resolves.toStrictEqual({
+      kind: "problem",
+      text: t("passages.nameTaken", { grimoire: "Pottery", passage: "Studio" }),
     });
 
+    const passages = await readPassages(owner.id, grimoire.id);
+
+    expect(passages.map(({ name }) => name)).toStrictEqual([
+      "Tasks",
+      "Ideas",
+      "Studio",
+    ]);
+
+    await changeGrimoireStatus(owner.id, grimoire.id, "deleted");
+
     await expect(
-      writeAndReadPassage(owner.id, grimoire.id, passageId, {
-        kind: "undo",
-        version: AFTER_TWO_ADDS,
-      }),
-    ).resolves.toMatchObject({
-      kind: "saved",
-      passage: {
-        tasks: [
-          { text: "Wedge the clay", checkedOff: false },
-          { text: "Buy glaze" },
-        ],
-      },
-    });
-    expect((await readExperience(owner.id)).counts).toStrictEqual({
-      ...NO_EVENTS,
-      adding: 3,
+      saveQuickAddAction({ ...request, newPassage: "Kiln" }),
+    ).resolves.toStrictEqual({
+      kind: "problem",
+      text: t("grimoire.unavailable"),
     });
   });
 

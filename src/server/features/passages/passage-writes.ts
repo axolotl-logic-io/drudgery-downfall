@@ -238,4 +238,4 @@ async function savePassage(
   return saved;
 }
 
-export { savePassage };
+export { addPassage, savePassage };

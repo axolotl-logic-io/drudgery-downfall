@@ -65,6 +65,9 @@ function StepDialog({
   | "trigger"
   | "open"
   | "onOpenChange"
+  | "initialFocus"
+  | "finalFocus"
+  | "noticeBelow"
 > & {
   readonly label: string;
   readonly steps: readonly string[];
@@ -152,8 +155,8 @@ function DialogChoice<Value extends string>({
   readonly value: Value;
   readonly checked: boolean;
   readonly name: string;
-  readonly hint: string;
-  readonly icon: ComponentProps<typeof Icon>["name"];
+  readonly hint?: string | undefined;
+  readonly icon?: ComponentProps<typeof Icon>["name"];
   readonly onChoose: (value: Value) => void;
 }): JSX.Element {
   function choose(): void {
@@ -163,6 +166,7 @@ function DialogChoice<Value extends string>({
     <label
       className={mergeClasses(
         "relative flex min-h-target cursor-pointer flex-col items-center gap-1 rounded-control border border-line-soft bg-field px-2 pt-3 pb-2.5 text-center hover:border-primary has-checked:inset-ring has-checked:inset-ring-line has-checked:border-line has-checked:bg-secondary-surface",
+        icon === undefined && "justify-center",
         LABEL_FOCUS,
       )}
     >
@@ -175,15 +179,21 @@ function DialogChoice<Value extends string>({
         onChange={choose}
         className="absolute inset-0 m-0 size-full cursor-pointer appearance-none rounded-control opacity-0"
       />
-      <Icon line="glyph" name={icon} size="choice" tone="line" />
-      <Stack as="span" gap={1}>
-        <span className="font-heading leading-tight font-semibold">
+      {icon !== undefined && (
+        <Icon line="glyph" name={icon} size="choice" tone="line" />
+      )}
+      <Stack as="span" className="max-w-full" gap={1}>
+        <span className="font-heading leading-tight font-semibold wrap-anywhere">
           {checked === true && (
             <StepMark className="me-1.5 inline-block align-middle" />
           )}
           {name}
         </span>
-        <span className="text-xs leading-snug text-muted">{hint}</span>
+        {hint !== undefined && (
+          <span className="text-xs leading-snug wrap-anywhere text-muted">
+            {hint}
+          </span>
+        )}
       </Stack>
     </label>
   );
