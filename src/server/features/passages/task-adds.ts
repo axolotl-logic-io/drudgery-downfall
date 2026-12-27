@@ -30,6 +30,7 @@ import { passages } from "@/server/shared/db/tables/passages.ts";
 interface QuickAdd {
   readonly kind: "quick-add";
   readonly text: string;
+  readonly cadence?: Cadence | undefined;
   readonly checkedOff?: boolean | undefined;
 }
 
@@ -113,7 +114,7 @@ async function insertCheckedOff(
     ${insertedTask(user, target, task, { isCheckedOff: true })},
     ${newCheckOff(user, {
       source: sql`(select value::text from number)`,
-      cadence: undefined,
+      cadence: task.cadence,
     })},
     passage as (
       update passages
@@ -154,10 +155,7 @@ async function addTask(
   change: ChangeOf<"add"> | QuickAdd,
 ): Promise<RefusedChange | DuplicateTask | SavedChange> {
   const isQuickAdd = change.kind === "quick-add";
-  let cadence: Cadence | undefined;
-  if (!isQuickAdd) {
-    ({ cadence } = change);
-  }
+  const { text, cadence } = change;
   const passage = await lockPassage(tx, user, target);
   const type = LIST_PASSAGE_KIND.safeParse(passage?.type).data;
   const isRecurring = cadence !== undefined;
@@ -170,7 +168,6 @@ async function addTask(
   if ((isRecurring || isQuickAdd) && passage.status !== "active") {
     return "inactive";
   }
-  const { text } = change;
   const hasText = hasTextIn(target.passageId, [text]);
   const task = { text, hasText, cadence, isTask: type === "task", isQuickAdd };
   const isCheckedOff = task.isTask && isQuickAdd && change.checkedOff === true;
