@@ -1,5 +1,6 @@
 "use client";
 
+import type { Route } from "next";
 import {
   type ComponentProps,
   type JSX,
@@ -14,6 +15,7 @@ import { TextField } from "@/client/base/field.tsx";
 import { FormDialog } from "@/client/base/form-dialog.tsx";
 import { Alert, FormStatus } from "@/client/base/form-message.tsx";
 import { CadenceMenu } from "@/client/features/passages/cadence-menu.tsx";
+import { PassageLink } from "@/client/features/passages/passage-link.tsx";
 import type {
   Refuse,
   TaskDraft,
@@ -32,6 +34,7 @@ function TaskFormDialog({
   offerCadence = false,
   blocked = false,
   after,
+  passageHref,
   initiallyOpen = false,
   onClosed,
   cancelLabel,
@@ -50,6 +53,7 @@ function TaskFormDialog({
   readonly offerCadence?: boolean;
   readonly blocked?: boolean;
   readonly after?: ReactNode;
+  readonly passageHref?: Route | undefined;
   readonly initiallyOpen?: boolean;
   readonly cancelLabel: string;
   readonly submitLabel: string;
@@ -110,6 +114,17 @@ function TaskFormDialog({
           ref={inputRef}
         />
         {after}
+        {passageHref !== undefined && (
+          <PassageLink
+            href={passageHref}
+            text={initial}
+            edited={text !== initial || cadence !== defaultCadence}
+            onLeave={(): void => {
+              // Otherwise the dialog is still open when Back returns to it.
+              setOpen(false);
+            }}
+          />
+        )}
         {offerCadence === true && (
           <CadenceMenu
             cadence={cadence}

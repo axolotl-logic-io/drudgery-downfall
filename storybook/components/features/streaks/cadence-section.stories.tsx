@@ -13,6 +13,7 @@ const meta = preview.meta({
   args: {
     cadence: "daily",
     grimoires: STREAK_GRIMOIRES,
+    order: [],
     today: TODAY,
     onMark: fn(),
   },

@@ -77,6 +77,7 @@ const HOME: Parameters<typeof inboxTasks>[0] = {
   streaks: GRIMOIRES,
   oneOffs: ONE_OFFS,
   snoozes: [],
+  order: [],
 };
 const PASSPORT = { grimoireId: LIFE, number: READ_NUMBER } as const;
 const WALK = { grimoireId: LIFE, number: 2 } as const;
@@ -86,12 +87,12 @@ function texts(tasks: ReturnType<typeof inboxTasks>): readonly string[] {
 }
 
 describe("the Inbox", () => {
-  test("lists what isn't checked off: daily, weekly, monthly, then one-off tasks", () => {
+  test("lists what isn't checked off", () => {
     expect(texts(inboxTasks(HOME))).toStrictEqual([
-      "Write",
-      "Walk",
-      "Call Mum",
       "Back up",
+      "Write",
+      "Call Mum",
+      "Walk",
       "Renew passport",
     ]);
   });
@@ -99,17 +100,17 @@ describe("the Inbox", () => {
   test("hides only the snoozed task, not another grimoire's with its number", () => {
     expect(
       texts(awakeTasks(inboxTasks({ ...HOME, snoozes: [WALK] }))),
-    ).toStrictEqual(["Write", "Call Mum", "Back up", "Renew passport"]);
+    ).toStrictEqual(["Back up", "Write", "Call Mum", "Renew passport"]);
   });
 
   test("hides a snoozed one-off task", () => {
     const tasks = inboxTasks({ ...HOME, snoozes: [PASSPORT] });
 
     expect(texts(awakeTasks(tasks))).toStrictEqual([
-      "Write",
-      "Walk",
-      "Call Mum",
       "Back up",
+      "Write",
+      "Call Mum",
+      "Walk",
     ]);
   });
 
@@ -137,9 +138,9 @@ describe("the Inbox", () => {
     });
 
     expect(texts(left)).toStrictEqual([
+      "Back up",
       "Write",
       "Call Mum",
-      "Back up",
       "Renew passport",
     ]);
   });

@@ -6,6 +6,7 @@ import type {
   StreakTaskPassages,
 } from "@/domain/features/streaks/streak-task-passages.ts";
 import type { UserId } from "@/domain/shared/ids.ts";
+import { byPriority } from "@/server/shared/db/by-priority.ts";
 import {
   inActiveGrimoire,
   OPEN_GRIMOIRES,
@@ -22,9 +23,8 @@ const TASK_PASSAGE_FIELDS = {
   name: passages.name,
 } as const;
 
-const TASK_PASSAGES_COLUMN: SQL<readonly StreakTaskPassage[]> = readRows(
-  TASK_PASSAGE_FIELDS,
-  (select) =>
+function taskPassagesColumn(user: UserId): SQL<readonly StreakTaskPassage[]> {
+  return readRows(TASK_PASSAGE_FIELDS, (select) =>
     select
       .from(passages)
       .innerJoin(
@@ -35,11 +35,14 @@ const TASK_PASSAGES_COLUMN: SQL<readonly StreakTaskPassage[]> = readRows(
         and(inActiveGrimoire(passages.grimoireId), eq(passages.type, "task")),
       )
       .orderBy(
+        byPriority(user, OPEN_GRIMOIRES.columns.id),
         OPEN_GRIMOIRES.columns.createdAt,
         OPEN_GRIMOIRES.columns.id,
+        byPriority(user, passages.id),
         passages.position,
       ),
-);
+  );
+}
 
 function lastAddedColumn(user: UserId): SQL<PassageId | null> {
   return sql`${new QueryBuilder()
@@ -70,6 +73,6 @@ function toStreakTaskPassages(
 export {
   lastAddedColumn,
   TASK_PASSAGE_FIELDS,
-  TASK_PASSAGES_COLUMN,
+  taskPassagesColumn,
   toStreakTaskPassages,
 };

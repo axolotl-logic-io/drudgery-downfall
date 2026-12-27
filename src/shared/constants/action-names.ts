@@ -48,6 +48,7 @@ const ACTION_NAMES = [
   "fight.undo-flee",
   "timer.start",
   "timer.stop",
+  "priority.rate-pair",
   "home.pin",
   "home.unpin",
   "home.move-pin",

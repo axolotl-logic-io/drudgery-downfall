@@ -4,8 +4,9 @@ import type {
   InboxTaskAddress,
   OneOffTask,
 } from "@/domain/features/inbox/inbox-task.ts";
+import type { TaskId } from "@/domain/features/passages/task.ts";
 import type { StreakGrimoire } from "@/domain/features/streaks/streak-grimoire.ts";
-import { CADENCES } from "@/shared/constants/streaks.ts";
+import { inTaskOrder } from "@/rules/features/priorities/task-order.ts";
 
 function isAt(
   { grimoire, taskNumber }: Pick<InboxTask, "grimoire" | "taskNumber">,
@@ -18,10 +19,12 @@ function inboxTasks({
   streaks,
   oneOffs,
   snoozes,
+  order,
 }: {
   readonly streaks: readonly StreakGrimoire[];
   readonly oneOffs: readonly OneOffTask[];
   readonly snoozes: readonly InboxTaskAddress[];
+  readonly order: readonly TaskId[];
 }): readonly InboxTask[] {
   const recurring = streaks.flatMap(({ grimoire, history, tasks }) =>
     tasks
@@ -40,12 +43,13 @@ function inboxTasks({
         today: history.today,
       })),
   );
-  return [
-    ...CADENCES.flatMap((cadence) =>
-      recurring.filter((task) => task.cadence === cadence),
-    ),
-    ...oneOffs.map((task) => ({ kind: "one-off" as const, ...task })),
-  ].map((task) => ({
+  return inTaskOrder(
+    [
+      ...recurring,
+      ...oneOffs.map((task) => ({ kind: "one-off" as const, ...task })),
+    ],
+    order,
+  ).map((task) => ({
     ...task,
     snoozed: snoozes.some((address) => isAt(task, address)),
   }));

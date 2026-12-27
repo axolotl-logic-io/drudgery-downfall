@@ -110,6 +110,7 @@
     "sounds": "Sound effects from <fantasy>Fantasy Sound Effects</fantasy> by ivy, <utility>UI Utility Pack Vol 1</utility> by JC Sounds and <packsmithy>Packsmithy SFX sampler</packsmithy> by Packsmithy (packsmithy.com), licensed under the <license>Creative Commons Attribution 4.0 International License</license>.",
     "fonts": "Set in the fonts <cormorant>Cormorant Garamond</cormorant>, <fell>IM Fell English</fell>, <jetbrains>JetBrains Mono</jetbrains> and <sourceSerif>Source Serif 4</sourceSerif>, licensed under the <license>SIL Open Font License 1.1</license>.",
     "art": "Monster art by Cathelineau, Lorc and Delapouite, from <source>game-icons.net</source>, licensed under the <license>Creative Commons Attribution 3.0 Unported License</license>.",
+    "ratings": "Priority ratings follow the Glicko-2 rating system of <lichess>Lichess</lichess>, as in its open source library <scalachess>scalachess</scalachess>.",
     "drawings": {
       "cathelineau": "Cathelineau drew <badGnome>Bad Gnome</badGnome>.",
       "lorc": "Lorc drew <gluttonousSmile>Gluttonous Smile</gluttonousSmile>, <ifrit>Ifrit</ifrit> and <daemonSkull>Daemon Skull</daemonSkull>.",
@@ -580,7 +581,7 @@
       "inbox": {
         "name": "Inbox",
         "type": "Tasks",
-        "shows": "Your tasks that aren’t checked off yet, recurring ones first"
+        "shows": "Your tasks that aren’t checked off yet, in order of priority"
       }
     },
     "noFight": "No fight",
@@ -741,6 +742,33 @@
     "name": "Name",
     "close": "Close"
   },
+  "priorities": {
+    "heading": "Prioritize",
+    "kindsLabel": "What to compare",
+    "kinds": {
+      "task": "Tasks",
+      "passage": "Passages",
+      "grimoire": "Grimoires"
+    },
+    "question": "Would A win over B if you could only do one?",
+    "first": "A",
+    "second": "B",
+    "versus": "vs",
+    "resultLabel": "Result for A",
+    "results": {
+      "win": "Win",
+      "draw": "Draw",
+      "loss": "Loss"
+    },
+    "settled": {
+      "task": "Your tasks are in order",
+      "passage": "Your passages are in order",
+      "grimoire": "Your grimoires are in order"
+    },
+    "settledDetail": "There’s nothing left to compare. When you add more, they’ll show up here.",
+    "failed": "The result couldn’t be saved. Try again.",
+    "unavailable": "Those can’t be compared anymore. One may have been removed."
+  },
   "problems": {
     "errorHeading": "Something went wrong",
     "unknownError": "Try again in a few minutes.",
@@ -887,7 +915,12 @@
   },
   "taskEdit": {
     "edit": "{label} “{text}”",
-    "saving": "Saving…"
+    "saving": "Saving…",
+    "goToPassage": "Go to Passage",
+    "leave": "Leave without saving?",
+    "leaveDetail": "Your changes to “{text}” will be lost.",
+    "discard": "Discard changes",
+    "keepEditing": "Keep editing"
   },
   "taskWords": {
     "task": "Task",
@@ -918,7 +951,7 @@
     "move": {
       "title": "Move task",
       "menu": "Move task…",
-      "description": "Choose a passage in this grimoire or another. The task goes to the end of it.",
+      "description": "Choose a passage in this grimoire or another. The task takes its place there by priority.",
       "original": "This task"
     }
   },

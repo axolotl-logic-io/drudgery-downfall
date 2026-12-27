@@ -42,6 +42,8 @@ const ICON_NAMES: { readonly [Name in IconName]: Name } = {
   unbury: "unbury",
   pencil: "pencil",
   repeat: "repeat",
+  "chess-knight": "chess-knight",
+  scale: "scale",
   settings: "settings",
   snooze: "snooze",
   split: "split",

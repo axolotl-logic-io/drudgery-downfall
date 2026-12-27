@@ -85,6 +85,12 @@ export default async function CreditsPage(): Promise<JSX.Element> {
             ),
           })}
         </p>
+        <p>
+          {t.rich("credits.ratings", {
+            lichess: sourceLink("https://lichess.org"),
+            scalachess: sourceLink("https://github.com/lichess-org/scalachess"),
+          })}
+        </p>
       </Stack>
     </Panel>
   );

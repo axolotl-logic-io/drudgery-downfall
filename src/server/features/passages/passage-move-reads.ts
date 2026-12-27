@@ -11,6 +11,7 @@ import {
   sharingOf,
 } from "@/server/features/grimoires/grimoire-sharing.ts";
 import { PASSAGE_FIELDS } from "@/server/features/passages/passage-reads.ts";
+import { byPriority } from "@/server/shared/db/by-priority.ts";
 import { getDb } from "@/server/shared/db/client.ts";
 import { grimoireOpenTo } from "@/server/shared/db/owner-scope.ts";
 import { keepRead } from "@/server/shared/db/read-cache.ts";
@@ -42,21 +43,29 @@ interface MoveChoices {
   readonly open: readonly GrimoireId[];
 }
 
-const PASSAGES: SQL<readonly ListPassage[]> = readRows(
-  { ...PASSAGE_FIELDS, type: sql<ListPassageKind>`${passages.type}` },
-  (select) =>
-    select
-      .from(passages)
-      .where(
-        and(
-          eq(passages.grimoireId, grimoires.id),
-          inArray(passages.type, LIST_PASSAGE_KIND.options),
-        ),
-      )
-      .orderBy(asc(passages.position)),
-);
+function passagesColumn(user: UserId): SQL<readonly ListPassage[]> {
+  return readRows(
+    { ...PASSAGE_FIELDS, type: sql<ListPassageKind>`${passages.type}` },
+    (select) =>
+      select
+        .from(passages)
+        .where(
+          and(
+            eq(passages.grimoireId, grimoires.id),
+            inArray(passages.type, LIST_PASSAGE_KIND.options),
+          ),
+        )
+        .orderBy(byPriority(user, passages.id), asc(passages.position)),
+  );
+}
 
-const NEWEST_FIRST = [desc(grimoires.createdAt), asc(grimoires.id)] as const;
+function grimoireOrder(user: UserId): readonly SQL[] {
+  return [
+    byPriority(user, grimoires.id),
+    desc(grimoires.createdAt),
+    asc(grimoires.id),
+  ];
+}
 
 function movesColumn(
   user: UserId,
@@ -67,12 +76,12 @@ function movesColumn(
       ? IS_ACTIVE
       : sql`${IS_ACTIVE} or ${grimoires.id} = ${current}`;
   return readRows(
-    { ...MOVE_FIELDS, passages: readWhen(offered, PASSAGES) },
+    { ...MOVE_FIELDS, passages: readWhen(offered, passagesColumn(user)) },
     (select) =>
       select
         .from(grimoires)
         .where(grimoireOpenTo(user))
-        .orderBy(...NEWEST_FIRST),
+        .orderBy(...grimoireOrder(user)),
   );
 }
 
@@ -99,10 +108,13 @@ async function readActiveGrimoires(
     "readActiveGrimoires",
     async () => {
       const rows = await getDb()
-        .select({ ...MOVE_FIELDS, passages: readWhen(IS_ACTIVE, PASSAGES) })
+        .select({
+          ...MOVE_FIELDS,
+          passages: readWhen(IS_ACTIVE, passagesColumn(user)),
+        })
         .from(grimoires)
         .where(grimoireOpenTo(user))
-        .orderBy(...NEWEST_FIRST);
+        .orderBy(...grimoireOrder(user));
       const { choices, open } = toMoveChoices(user, rows);
       keepRead(user, open);
       return choices;

@@ -1,6 +1,7 @@
 import { and, eq, type SQL } from "drizzle-orm";
 import type { Task } from "@/domain/features/passages/task.ts";
 import type { UserId } from "@/domain/shared/ids.ts";
+import { byTaskPriority } from "@/server/shared/db/by-priority.ts";
 import { CHECKED_OFF_NOW } from "@/server/shared/db/grimoire-today.ts";
 import { taskOpenTo } from "@/server/shared/db/owner-scope.ts";
 import { readRows } from "@/server/shared/db/read-rows.ts";
@@ -27,7 +28,7 @@ function tasksColumn(user: UserId): SQL<readonly Task[]> {
           taskOpenTo(user),
         ),
       )
-      .orderBy(tasks.position, tasks.id),
+      .orderBy(byTaskPriority(user), tasks.position, tasks.id),
   );
 }
 
