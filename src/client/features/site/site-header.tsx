@@ -32,6 +32,7 @@ async function SiteHeader({
     links = (
       <SiteLinks
         signedIn={true}
+        isPrioritizeOn={user.isPrioritizeOn}
         quickAdd={
           <QuickAdd
             loadAction={listQuickAddGrimoiresAction}

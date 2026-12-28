@@ -75,6 +75,41 @@ describe("site header", () => {
   });
 
   describe("the site panel", () => {
+    test.for([
+      { isPrioritizeOn: false, links: 0 },
+      { isPrioritizeOn: true, links: 1 },
+    ])(
+      "has $links Prioritize links when the flag is $isPrioritizeOn",
+      async ({ isPrioritizeOn, links }) => {
+        await render(
+          <PageHeader
+            panel={
+              <SitePanel
+                links={
+                  <SiteLinks signedIn={true} isPrioritizeOn={isPrioritizeOn} />
+                }
+              />
+            }
+          />,
+        );
+        await sitePanel.open();
+
+        await expect
+          .element(
+            sitePanel
+              .dialog()
+              .getByRole(...named("link", t("settings.heading"))),
+          )
+          .toBeVisible();
+        expect(
+          sitePanel
+            .dialog()
+            .getByRole(...named("link", t("priorities.heading")))
+            .elements(),
+        ).toHaveLength(links);
+      },
+    );
+
     test("on a phone, opens as a drawer from the keyboard, and Escape closes it and returns focus to its button", async () => {
       await setViewport(PHONE_VIEWPORT);
       await renderSignedIn();

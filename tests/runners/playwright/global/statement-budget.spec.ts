@@ -6,6 +6,7 @@ import {
   testClientHeaders,
 } from "#tests/runners/playwright/shared/fixtures.ts";
 import { addSession } from "#tests/runners/playwright/shared/log-in-test-kit.ts";
+import { setPrioritize } from "@/server/features/priorities/prioritize-flag-writes.ts";
 import { PAGE_LIMIT, PAGES, type PageRow } from "./every-page-test-kit.ts";
 import {
   LARGE,
@@ -78,6 +79,8 @@ test.describe("the statement budget", () => {
       newDevice(),
       newDevice(),
     ]);
+    await setPrioritize(account.id, true);
+    await setPrioritize(otherAccount.id, true);
     await addSession(page, account);
     await addSession(await phone.newPage(), otherAccount);
     const signedOut = visitor.request;
