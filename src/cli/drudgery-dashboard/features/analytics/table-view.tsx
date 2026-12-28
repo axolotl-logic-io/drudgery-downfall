@@ -1,13 +1,13 @@
 import { Box, Text, useInput } from "ink";
 import type { JSX } from "react";
-import { tableText } from "#src/cli/drudgery/base/table.ts";
-import { ChosenRows } from "#src/cli/drudgery-dashboard/base/chosen-rows.tsx";
-import type { ChartSize } from "#src/cli/drudgery-dashboard/base/column-chart.ts";
-import { usePosition } from "#src/cli/drudgery-dashboard/base/use-position.ts";
+import { tableText } from "@/cli/base/table.ts";
+import { ChosenRows } from "@/cli/drudgery-dashboard/base/chosen-rows.tsx";
+import type { ChartSize } from "@/cli/drudgery-dashboard/base/column-chart.ts";
+import { usePosition } from "@/cli/drudgery-dashboard/base/use-position.ts";
 import type {
   Details,
   ReportTable,
-} from "#src/cli/drudgery-dashboard/features/analytics/tables.ts";
+} from "@/cli/drudgery-dashboard/features/analytics/tables.ts";
 
 // The sentence about the table, a blank line, and the column headings.
 const OTHER_ROWS = 3;

@@ -1,6 +1,6 @@
 import type { ComponentProps } from "react";
 import preview from "#.storybook/preview.tsx";
-import { Icon } from "@/client/base/icon.tsx";
+import { Icon } from "@/web/base/icon.tsx";
 
 type IconName = ComponentProps<typeof Icon>["name"];
 

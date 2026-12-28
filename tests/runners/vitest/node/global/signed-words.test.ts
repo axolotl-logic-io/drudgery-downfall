@@ -1,5 +1,5 @@
 import { expect, test } from "vitest";
-import { signedWords } from "@/client/shared/utils/signed-words.ts";
+import { signedWords } from "@/web/shared/utils/signed-words.ts";
 
 const THOUSAND = 1000;
 

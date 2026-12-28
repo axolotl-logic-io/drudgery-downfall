@@ -17,8 +17,8 @@ import {
 } from "#tests/shared/zotero/zotero-test-kit.ts";
 import { GET as zoteroCallback } from "@/app/api/zotero/callback/route.ts";
 import type { User } from "@/domain/features/accounts/user.ts";
-import { HTTP_STATUS } from "@/server/constants/http-status.ts";
 import { beginZoteroConnection } from "@/server/features/zotero/zotero-connection.ts";
+import { HTTP_STATUS } from "@/shared/constants/http-status.ts";
 import {
   failed,
   failNextWrite,

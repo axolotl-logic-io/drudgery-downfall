@@ -3,10 +3,10 @@ import { useTranslations } from "next-intl";
 import { getTranslations } from "next-intl/server";
 import type { JSX } from "react";
 import { requestSignInLinkAction } from "@/actions/features/accounts/request-sign-in-link-action.ts";
-import { TextLink } from "@/client/base/typography.tsx";
-import { LinkRequestForm } from "@/client/features/accounts/link-request-form.tsx";
-import { SignInPanel } from "@/client/features/accounts/sign-in-panel.tsx";
 import { SIGN_IN_PATH } from "@/shared/constants/routes.ts";
+import { TextLink } from "@/web/base/typography.tsx";
+import { LinkRequestForm } from "@/web/features/accounts/link-request-form.tsx";
+import { SignInPanel } from "@/web/features/accounts/sign-in-panel.tsx";
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations();

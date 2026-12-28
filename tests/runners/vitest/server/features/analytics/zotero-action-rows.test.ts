@@ -27,7 +27,7 @@ import {
   ZOTERO_REFERENCE_ID,
   type ZoteroReferenceId,
 } from "@/domain/features/zotero/zotero.ts";
-import { HTTP_STATUS } from "@/server/constants/http-status.ts";
+import { HTTP_STATUS } from "@/shared/constants/http-status.ts";
 import {
   actionRows,
   type Expected,

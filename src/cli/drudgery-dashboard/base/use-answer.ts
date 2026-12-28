@@ -1,6 +1,6 @@
 import { useApp } from "ink";
 import { useEffect, useState } from "react";
-import { CommandError } from "#src/cli/drudgery/base/command.ts";
+import { CommandError } from "@/cli/base/command-error.ts";
 
 const REFRESH_MS = 60_000;
 

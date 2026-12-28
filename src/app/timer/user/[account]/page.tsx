@@ -1,13 +1,13 @@
 import type { Metadata } from "next";
 import { getTranslations } from "next-intl/server";
 import type { JSX } from "react";
-import { SharedTimer } from "@/client/features/timer/shared-timer.tsx";
-import { InvalidTimer } from "@/client/features/timer/timer-display.tsx";
-import { TimerLinkPage } from "@/client/features/timer/timer-link-page.tsx";
 import { USER_ID } from "@/domain/shared/ids.ts";
 import { readSharedTimer } from "@/server/features/timer/current-timer-reads.ts";
 import { TIMER_MODE_PARAM } from "@/shared/constants/timer.ts";
 import { isTimerFocus } from "@/shared/features/timer/timer-path.ts";
+import { SharedTimer } from "@/web/features/timer/shared-timer.tsx";
+import { InvalidTimer } from "@/web/features/timer/timer-display.tsx";
+import { TimerLinkPage } from "@/web/features/timer/timer-link-page.tsx";
 
 export async function generateMetadata({
   params,

@@ -4,14 +4,14 @@ import {
   type ChartSize,
   columnChart,
   columnWidth,
-} from "#src/cli/drudgery-dashboard/base/column-chart.ts";
-import { usePosition } from "#src/cli/drudgery-dashboard/base/use-position.ts";
+} from "@/cli/drudgery-dashboard/base/column-chart.ts";
+import { usePosition } from "@/cli/drudgery-dashboard/base/use-position.ts";
 import {
   type Measure,
   measuresOf,
-} from "#src/cli/drudgery-dashboard/features/analytics/measures.ts";
-import type { Reports } from "#src/cli/drudgery-dashboard/features/analytics/reports.ts";
-import type { HealthReport } from "#src/domain/features/analytics/reports.ts";
+} from "@/cli/drudgery-dashboard/features/analytics/measures.ts";
+import type { Reports } from "@/cli/drudgery-dashboard/features/analytics/reports.ts";
+import type { HealthReport } from "@/domain/features/analytics/reports.ts";
 
 const CHART_COLOR = "cyan";
 const TALLEST_CHART = 12;
@@ -25,14 +25,13 @@ function counted(count: number, one: string, many: string): string {
 }
 
 function Problems({ health }: { readonly health: HealthReport }): JSX.Element {
-  const errors = [...health.signedInErrors, ...health.signedOutErrors];
-  const added = errors.filter(({ isNew }) => isNew).length;
+  const { all, new: added } = health.errorTotals;
   return (
     <Text wrap="truncate">
       <Text bold={added > 0} {...(added > 0 ? { color: "red" } : {})}>
         {counted(added, "new error", "new errors")}
       </Text>
-      {`, ${counted(errors.length, "error", "errors")} in all, ${counted(
+      {`, ${counted(all, "error", "errors")} in all, ${counted(
         health.slowPages.length,
         "slow page measure",
         "slow page measures",

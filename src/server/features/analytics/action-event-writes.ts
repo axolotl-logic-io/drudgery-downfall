@@ -26,6 +26,7 @@ import { passages, tasks } from "@/server/shared/db/tables/passages.ts";
 import { actionEvents } from "@/server/shared/db/tables/usage-events.ts";
 import { users } from "@/server/shared/db/tables/users.ts";
 import { readReleaseIfSet } from "@/server/shared/env.ts";
+import { utcDate } from "@/shared/utc-date.ts";
 
 interface FinishedAction {
   readonly action: ActionName;
@@ -41,8 +42,6 @@ interface FinishedAction {
   readonly durationMs: number;
   readonly isCombined: boolean;
 }
-
-const UTC_DAY_LENGTH = 10;
 
 // The place can be gone by now, or the request can name one that this account
 // can't open. Either way the column stays empty. The lock keeps the place until
@@ -86,7 +85,7 @@ function combineKey(
     reason,
     place.grimoireId,
     place.passageId,
-    at.toISOString().slice(0, UTC_DAY_LENGTH),
+    utcDate(at),
     fightId,
     fightState,
   ].join("|");

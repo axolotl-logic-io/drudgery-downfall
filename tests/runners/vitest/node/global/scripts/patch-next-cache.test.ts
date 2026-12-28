@@ -17,7 +17,7 @@ import {
   scratchDirectory,
 } from "#tests/shared/scratch-directory.mts";
 import { NEXT_BUILD_TEST_TIMEOUT_MS } from "#tests/shared/test-timeouts.mts";
-import { HTTP_STATUS } from "@/server/constants/http-status.ts";
+import { HTTP_STATUS } from "@/shared/constants/http-status.ts";
 
 const EXPECTED_SOURCE_READS = 2;
 const CONFIG_FILES = [
@@ -27,7 +27,10 @@ const CONFIG_FILES = [
   "src/shared/constants/cli.ts",
 ];
 const TSCONFIG = JSON.stringify({
-  compilerOptions: { allowImportingTsExtensions: true },
+  compilerOptions: {
+    allowImportingTsExtensions: true,
+    paths: { "@/*": ["./src/*"] },
+  },
 });
 const PROXY = `
 export const config = { matcher: "/unused" };

@@ -1,5 +1,5 @@
 import process from "node:process";
-import { setPrioritize } from "#src/server/features/priorities/prioritize-flag-writes.ts";
+import { setPrioritize } from "@/server/features/priorities/prioritize-flag-writes.ts";
 import { runFlagCommand } from "./account-command.ts";
 
 await runFlagCommand(process.argv.slice(2), {

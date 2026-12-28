@@ -2,18 +2,18 @@ import { type SQL, sql } from "drizzle-orm";
 import {
   firstKeptDay,
   startOfUtcDay,
-} from "#src/server/features/analytics/counted-rows.ts";
-import type { Transaction } from "#src/server/shared/db/client.ts";
-import { databaseInstant } from "#src/server/shared/db/database-clock.ts";
+} from "@/server/features/analytics/counted-rows.ts";
+import type { Transaction } from "@/server/shared/db/client.ts";
+import { databaseInstant } from "@/server/shared/db/database-clock.ts";
 import {
   errorEvents,
   errorGroups,
-} from "#src/server/shared/db/tables/tracked-errors.ts";
+} from "@/server/shared/db/tables/tracked-errors.ts";
 import {
   actionEvents,
   pageSpeeds,
   pageViews,
-} from "#src/server/shared/db/tables/usage-events.ts";
+} from "@/server/shared/db/tables/usage-events.ts";
 
 const ROWS_PER_BATCH = 5000;
 

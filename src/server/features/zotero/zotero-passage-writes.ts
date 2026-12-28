@@ -15,7 +15,10 @@ import { passageNameOf } from "@/server/features/zotero/zotero-values.ts";
 import { lockOwnedGrimoire } from "@/server/features/zotero/zotero-write-locks.ts";
 import type { Transaction } from "@/server/shared/db/client.ts";
 import { passageOwnedBy } from "@/server/shared/db/owner-scope.ts";
-import { expireReads } from "@/server/shared/db/read-cache.ts";
+import {
+  expireAfterWrite,
+  expireReads,
+} from "@/server/shared/db/read-cache.ts";
 import { passages } from "@/server/shared/db/tables/passages.ts";
 import { writeTransaction } from "@/server/shared/db/write-transaction.ts";
 
@@ -133,11 +136,7 @@ async function removeZoteroPassage(
     },
     owner,
   );
-  if (outcome === "removed") {
-    expireReads({ grimoires: [grimoireId] });
-  } else {
-    expireReads({ accounts: [owner] });
-  }
+  expireAfterWrite(owner, outcome === "removed", { grimoires: [grimoireId] });
   return outcome;
 }
 

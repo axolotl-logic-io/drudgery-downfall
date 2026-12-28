@@ -1,14 +1,14 @@
 import process from "node:process";
 import type { Pool } from "pg";
 import { updateProcessEnvironment } from "#scripts/node-environment.mts";
-import { USER_ID, type UserId } from "#src/domain/shared/ids.ts";
+import { USER_ID, type UserId } from "@/domain/shared/ids.ts";
 import {
   isSealedWithKeySecret,
   openZoteroSecret,
   sealZoteroSecret,
   ZoteroSecretError,
-} from "#src/server/features/zotero/api/zotero-secret.ts";
-import { openPool } from "#src/server/shared/db/client.ts";
+} from "@/server/features/zotero/api/zotero-secret.ts";
+import { openPool } from "@/server/shared/db/client.ts";
 import { isOpsEnvironment, nonempty, readOpsSettings } from "./environment.ts";
 
 const USAGE =

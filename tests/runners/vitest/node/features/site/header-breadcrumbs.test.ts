@@ -7,13 +7,13 @@ import {
 } from "#tests/runners/vitest/shared/id-test-kit.ts";
 import { zoteroPassage } from "#tests/runners/vitest/shared/zotero/reference-test-kit.ts";
 import { t } from "#tests/shared/site-text.ts";
-import {
-  headerBreadcrumbs,
-  publicBreadcrumbs,
-} from "@/client/features/site/header-breadcrumbs.ts";
 import type { Grimoire } from "@/domain/features/grimoires/grimoire.ts";
 import type { Passage } from "@/domain/features/passages/passage.ts";
 import type { GrimoireSection } from "@/server/features/grimoires/grimoire-page-reads.ts";
+import {
+  headerBreadcrumbs,
+  publicBreadcrumbs,
+} from "@/web/features/site/header-breadcrumbs.ts";
 
 const MORNINGS_ID = sampleGrimoireId("006b3300-e390-4fc8-b13c-5ff46ebf9400");
 const MORNINGS: Grimoire = {

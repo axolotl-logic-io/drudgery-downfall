@@ -1,5 +1,4 @@
 import { BROWSER_ERRORS } from "@/domain/features/analytics/error-report.ts";
-import { HTTP_STATUS } from "@/server/constants/http-status.ts";
 import { currentUser } from "@/server/features/accounts/current-user.ts";
 import { saveBrowserErrors } from "@/server/features/analytics/browser-errors.ts";
 import {
@@ -9,8 +8,9 @@ import {
 import { countTrackingRequest } from "@/server/features/analytics/tracking-limits.ts";
 import { saveLater } from "@/server/shared/analytics/save-later.ts";
 import { withAppErrors } from "@/server/shared/errors/to-app-error.ts";
+import { appErrorCaseOf } from "@/shared/app-error.ts";
 import { systemNow } from "@/shared/clock.ts";
-import { appErrorCaseOf } from "@/shared/features/analytics/error-digest.ts";
+import { HTTP_STATUS } from "@/shared/constants/http-status.ts";
 
 const BODY_MAX_BYTES = 131_072;
 

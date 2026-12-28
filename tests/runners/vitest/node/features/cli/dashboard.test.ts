@@ -5,8 +5,8 @@ import { beforeEach, describe, expect, test, vi } from "vitest";
 import { openTerminal } from "#tests/runners/vitest/shared/terminal-test-kit.ts";
 import { scratchDirectory } from "#tests/shared/scratch-directory.mts";
 import { keepSignIn } from "@/cli/drudgery/features/accounts/sign-in.ts";
-import { settingsFolder } from "@/cli/drudgery/shared/settings.ts";
 import { Dashboard } from "@/cli/drudgery-dashboard/features/analytics/dashboard.tsx";
+import { settingsFolder } from "@/cli/shared/settings.ts";
 import type {
   ErrorCount,
   ErrorReport,
@@ -50,6 +50,7 @@ function errorCount(number: number): ErrorCount {
 
 const HEALTH: HealthReport = {
   since: "2026-06-03",
+  errorTotals: { all: 57, new: 3 },
   signedInErrors: Array.from({ length: ERRORS }, (_, index) =>
     errorCount(index + 1),
   ),
@@ -156,7 +157,7 @@ describe(Dashboard, () => {
       expect(screen()).toContain("› Active accounts   2");
     });
     expect(screen()).toContain("Last 7 days. Since 2026-06-03 (UTC)");
-    expect(screen()).toContain("1 new error, 40 errors in all");
+    expect(screen()).toContain("3 new errors, 57 errors in all");
     expect(screen()).toContain("Active accounts by day");
     expect(screen()).toMatch(CHART_DATES);
 

@@ -24,4 +24,4 @@ run "building the site" env DRUDGERY_DOWNFALL_PLAYWRIGHT_BUILD=1 next build
 printf 'TIME: built the site in %ss\n' "$((SECONDS - started))" >&2
 run "resetting the test database" read -r -u 7 _
 trap - EXIT
-NODE_ENV=production exec node scripts/test-env/serve-playwright-site.ts
+NODE_ENV=production exec node --import ./scripts/site-imports.mts scripts/test-env/serve-playwright-site.ts

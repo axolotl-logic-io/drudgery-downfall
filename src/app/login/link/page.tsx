@@ -3,11 +3,6 @@ import Link from "next/link";
 import { connection } from "next/server";
 import { getTranslations } from "next-intl/server";
 import type { JSX } from "react";
-import { buttonAppearance } from "@/client/base/button-appearance.ts";
-import { Notice } from "@/client/base/form-message.tsx";
-import { ContinueForm } from "@/client/features/accounts/continue-form.tsx";
-import { SignInPanel } from "@/client/features/accounts/sign-in-panel.tsx";
-import { timeZoneChoices } from "@/client/features/accounts/time-zone.ts";
 import { currentUser } from "@/server/features/accounts/current-user.ts";
 import {
   localPath,
@@ -19,6 +14,11 @@ import { systemNow } from "@/shared/clock.ts";
 import { SIGN_IN_LINK_MINUTES } from "@/shared/constants/accounts.ts";
 import { INVITATION_LINK_LIFETIME_DAYS } from "@/shared/constants/grimoires.ts";
 import { GRIMOIRES_PATH } from "@/shared/constants/routes.ts";
+import { buttonAppearance } from "@/web/base/button-appearance.ts";
+import { Notice } from "@/web/base/form-message.tsx";
+import { ContinueForm } from "@/web/features/accounts/continue-form.tsx";
+import { SignInPanel } from "@/web/features/accounts/sign-in-panel.tsx";
+import { timeZoneChoices } from "@/web/features/accounts/time-zone.ts";
 
 function singleToken(token: string | string[] | undefined): string {
   if (typeof token === "string") {

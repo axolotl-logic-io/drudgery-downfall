@@ -1,7 +1,3 @@
-import type {
-  PassageContent,
-  PassageSummary,
-} from "@/client/features/passages/passage-summary.ts";
 import {
   CONTENT_OF,
   type Passage,
@@ -18,6 +14,10 @@ import {
   outlineSummary,
 } from "@/shared/features/essays/outline.ts";
 import { grimoirePath } from "@/shared/features/grimoires/grimoire-path.ts";
+import type {
+  PassageContent,
+  PassageSummary,
+} from "@/shared/features/passages/passage-summary.ts";
 
 interface Folio {
   readonly passages: PassageSummary[];

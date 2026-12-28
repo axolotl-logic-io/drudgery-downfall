@@ -16,14 +16,14 @@ import {
   sampleMonster,
 } from "#tests/shared/fight-view-test-kit.ts";
 import { seedFight } from "#tests/shared/test-database/stored-fight-test-kit.ts";
-import { readBadlands } from "@/client/features/fights/badlands-reads.ts";
-import type { BadlandsView } from "@/client/features/fights/badlands-view.ts";
 import { EVENT_KIND_WEIGHTS } from "@/data/features/experience/experience.ts";
 import type { Cadence } from "@/domain/features/streaks/streaks.ts";
 import { saveParagraph } from "@/server/features/essays/paragraph-writes.ts";
+import { readBadlands } from "@/server/features/fights/badlands-reads.ts";
 import { changeFight } from "@/server/features/fights/fight-writes.ts";
 import { readActivityNow } from "@/server/features/health/health-reads.ts";
 import { MS_PER_HOUR } from "@/shared/constants/time.ts";
+import type { BadlandsView } from "@/shared/features/fights/badlands-view.ts";
 import { addDays, startOfDate } from "@/shared/local-date.ts";
 
 const DAILY: Cadence = "daily";

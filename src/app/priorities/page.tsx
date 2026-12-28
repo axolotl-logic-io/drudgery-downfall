@@ -1,10 +1,10 @@
 import type { Metadata } from "next";
 import { getTranslations } from "next-intl/server";
 import type { JSX } from "react";
-import { Priorities } from "@/client/features/priorities/priorities.tsx";
-import { PageNotFound } from "@/client/features/site/page-not-found.tsx";
 import { requireUser } from "@/server/features/accounts/current-user.ts";
 import { readPriorities } from "@/server/features/priorities/priority-reads.ts";
+import { Priorities } from "@/web/features/priorities/priorities.tsx";
+import { PageNotFound } from "@/web/features/site/page-not-found.tsx";
 
 export async function generateMetadata(): Promise<Metadata> {
   const [t, user] = await Promise.all([getTranslations(), requireUser()]);

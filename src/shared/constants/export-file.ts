@@ -1,4 +1,8 @@
-import { ANALYTICS_EXPORT_PATH } from "#src/shared/constants/analytics.ts";
+import {
+  ANALYTICS_EXPORT_PATH,
+  BREADCRUMBS_MAX,
+  DAYS_KEPT,
+} from "@/shared/constants/analytics.ts";
 
 const EXPORT_USERS_PARAMETER = "users";
 const EXPORT_USERS_ALL = "all";
@@ -47,7 +51,7 @@ const FIELD_MEANINGS: Readonly<Record<string, string>> = {
   stack: "Where in the site’s code the error happened.",
   details:
     "For a database error, the query without its values, and what refused it.",
-  breadcrumbs: "Up to 20 steps that came before the error.",
+  breadcrumbs: `Up to ${BREADCRUMBS_MAX} steps that came before the error.`,
 };
 
 const EVERYONE_FIELD_MEANINGS: Readonly<Record<string, string>> = {
@@ -77,8 +81,7 @@ const FILE_NOTES = {
 } as const;
 
 const OWN_EXPORT_NOTES = {
-  about:
-    "The actions, page views, page speeds, and errors we have stored for your account. We delete each record after 90 days.",
+  about: `The actions, page views, page speeds, and errors we have stored for your account. We delete each record after ${DAYS_KEPT} days.`,
   ...FILE_NOTES,
   leftOut:
     "We left out the code that groups the same error from many people. We also left out when an error first and last happened to anyone, because that can be about other people.",
@@ -86,8 +89,7 @@ const OWN_EXPORT_NOTES = {
 } as const;
 
 const EVERYONE_EXPORT_NOTES = {
-  about:
-    "Everyone’s analytics records, and the errors from signed-out visitors. We delete each record after 90 days.",
+  about: `Everyone’s analytics records, and the errors from signed-out visitors. We delete each record after ${DAYS_KEPT} days.`,
   ...FILE_NOTES,
   totals: "Daily, weekly, and monthly totals, without test accounts.",
   leftOut: "We left out the code that groups the same error from many people.",

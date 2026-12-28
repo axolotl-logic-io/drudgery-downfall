@@ -1,5 +1,4 @@
 import { type NextRequest, NextResponse } from "next/server";
-import { HTTP_STATUS } from "@/server/constants/http-status.ts";
 import {
   APPROVAL_COOKIE,
   answerCliAuthPost,
@@ -10,6 +9,7 @@ import {
   CLI_APPROVE_PATH,
   CLI_AUTHORIZE_PATH,
 } from "@/shared/constants/cli.ts";
+import { HTTP_STATUS } from "@/shared/constants/http-status.ts";
 
 export async function GET(request: NextRequest): Promise<Response> {
   if (request.nextUrl.pathname !== CLI_AUTHORIZE_PATH) {

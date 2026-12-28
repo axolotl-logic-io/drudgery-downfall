@@ -2,7 +2,7 @@ import process from "node:process";
 import { DrizzleQueryError } from "drizzle-orm/errors";
 import pg from "pg";
 import { applyMigrations, migrationState } from "#scripts/db/migrations.ts";
-import { readDatabaseUrlForTooling } from "#src/server/shared/env.ts";
+import { readDatabaseUrlForTooling } from "@/server/shared/env.ts";
 
 // The log is public, and the message can quote a value or name the user.
 function printDatabaseError(failure: unknown): void {

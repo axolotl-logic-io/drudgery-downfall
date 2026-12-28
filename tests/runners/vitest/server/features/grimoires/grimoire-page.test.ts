@@ -14,12 +14,12 @@ import { startingPassages } from "#tests/shared/test-database/page-reads-test-ki
 import GrimoirePage, {
   generateMetadata,
 } from "@/app/grimoires/[grimoireId]/page.tsx";
-import { headerBreadcrumbs } from "@/client/features/site/header-breadcrumbs.ts";
 import type { User } from "@/domain/features/accounts/user.ts";
 import { GRIMOIRE_NAME } from "@/domain/features/grimoires/grimoire-name.ts";
 import type { GrimoireId } from "@/domain/shared/ids.ts";
 import { saveParagraph } from "@/server/features/essays/paragraph-writes.ts";
 import { readGrimoirePage } from "@/server/features/grimoires/grimoire-page-reads.ts";
+import { headerBreadcrumbs } from "@/web/features/site/header-breadcrumbs.ts";
 
 vi.mock(import("next/navigation"), async (importOriginal) => {
   const { useRouter } = await import(

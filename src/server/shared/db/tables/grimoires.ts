@@ -8,13 +8,13 @@ import {
   timestamp,
   uuid,
 } from "drizzle-orm/pg-core";
-import type { GrimoireId, UserId } from "#src/domain/shared/ids.ts";
-import { isOneOf } from "#src/server/shared/db/one-of.ts";
+import type { GrimoireId, UserId } from "@/domain/shared/ids.ts";
+import { isOneOf } from "@/server/shared/db/one-of.ts";
 import {
   GRIMOIRE_NAME_MAX,
   GRIMOIRE_STATUSES,
   MOTIVATION_MAX,
-} from "#src/shared/constants/grimoires.ts";
+} from "@/shared/constants/grimoires.ts";
 import { users } from "./users.ts";
 
 const grimoires = pgTable(

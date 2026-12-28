@@ -1,8 +1,8 @@
 import { fn } from "storybook/test";
 import preview from "#.storybook/preview.tsx";
 import { ADDRESS, NODES } from "#storybook/shared/essays.ts";
-import { EssayPassageSection } from "@/client/features/essays/essay-passage-section.tsx";
 import { outlineSummary } from "@/shared/features/essays/outline.ts";
+import { EssayPassageSection } from "@/web/features/essays/essay-passage-section.tsx";
 
 const meta = preview.meta({
   component: EssayPassageSection,

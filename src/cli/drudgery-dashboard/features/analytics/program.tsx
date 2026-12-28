@@ -1,19 +1,19 @@
 import process from "node:process";
 import { render } from "ink";
-import { CommandError } from "#src/cli/drudgery/base/command.ts";
+import { CommandError } from "@/cli/base/command-error.ts";
 import {
   parseTyped,
   programParser,
   withHelp,
-} from "#src/cli/drudgery/base/command-line.ts";
-import { explainFailure } from "#src/cli/drudgery/base/explain-failure.ts";
-import { REPORT_OPTIONS } from "#src/cli/drudgery/features/analytics/report-options.ts";
-import { siteOrigin } from "#src/cli/drudgery/shared/settings.ts";
-import { Dashboard } from "#src/cli/drudgery-dashboard/features/analytics/dashboard.tsx";
+} from "@/cli/base/command-line.ts";
+import { explainFailure } from "@/cli/base/explain-failure.ts";
+import { Dashboard } from "@/cli/drudgery-dashboard/features/analytics/dashboard.tsx";
 import {
   RANGE_NAMES,
   type Range,
-} from "#src/cli/drudgery-dashboard/features/analytics/reports.ts";
+} from "@/cli/drudgery-dashboard/features/analytics/reports.ts";
+import { WHO_OPTIONS } from "@/cli/shared/report-choices.ts";
+import { siteOrigin } from "@/cli/shared/settings.ts";
 
 const PROGRAM = "drudgery-dashboard";
 const FIRST_RANGE: Range = "7d";
@@ -32,8 +32,7 @@ async function runDashboard(args: readonly string[]): Promise<void> {
           default: FIRST_RANGE,
           describe: "Start with this many days",
         },
-        "include-tests": REPORT_OPTIONS["include-tests"],
-        "exclude-admins": REPORT_OPTIONS["exclude-admins"],
+        ...WHO_OPTIONS,
       });
     const typed = await parseTyped(withHelp(parser), args);
     if (typed === undefined) {

@@ -12,14 +12,14 @@ import {
 import { t } from "#tests/shared/site-text.ts";
 import { named } from "#tests/shared/stable/named.ts";
 import { changeHomePinAction } from "@/actions/features/home/home-pin-actions.ts";
-import { HomePins } from "@/client/features/home/home-pins.tsx";
-import type { HomeWidgetView } from "@/client/features/home/home-widget-view.ts";
-import { STREAKS_ID } from "@/client/features/streaks/streaks-id.ts";
 import {
   HOME_WIDGET,
   type HomePin,
   type HomeWidget,
 } from "@/domain/features/home/home-pins.ts";
+import { HomePins } from "@/web/features/home/home-pins.tsx";
+import type { HomeWidgetView } from "@/web/features/home/home-widget-view.ts";
+import { STREAKS_ID } from "@/web/features/streaks/streaks-id.ts";
 
 const VITALS = t("home.widgets.vitals.name");
 const FIGHT = t("home.widgets.fight.name");

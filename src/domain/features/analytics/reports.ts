@@ -1,6 +1,6 @@
 // What the reports hold. The site sends them, and the CLI checks them.
 import { z } from "zod";
-import { SPEED_METRICS } from "#src/shared/constants/analytics.ts";
+import { SPEED_METRICS } from "@/shared/constants/analytics.ts";
 
 // Empty when the report isn't split by day, week, or month.
 const PERIOD_START = z.string().nullable();
@@ -57,6 +57,9 @@ const ERROR_COUNT = z.object({
   isNew: z.boolean(),
 });
 
+// Different errors, from signed-in accounts and signed-out visitors together.
+const ERROR_TOTALS = z.object({ all: z.number(), new: z.number() });
+
 const FAILED_ACTION = z.object({
   action: z.string(),
   reason: z.string().nullable(),
@@ -74,6 +77,7 @@ const SLOW_PAGE = z.object({
 
 const HEALTH_REPORT = z.object({
   since: z.string(),
+  errorTotals: ERROR_TOTALS,
   signedInErrors: ERROR_COUNT.array().readonly(),
   signedOutErrors: ERROR_COUNT.array().readonly(),
   failedActions: FAILED_ACTION.array().readonly(),
@@ -115,6 +119,7 @@ type PageUse = z.infer<typeof PAGE_USE>;
 type MonsterFights = z.infer<typeof MONSTER_FIGHTS>;
 type UseReport = Readonly<z.infer<typeof USE_REPORT>>;
 type ErrorCount = z.infer<typeof ERROR_COUNT>;
+type ErrorTotals = z.infer<typeof ERROR_TOTALS>;
 type FailedAction = z.infer<typeof FAILED_ACTION>;
 type SlowPage = z.infer<typeof SLOW_PAGE>;
 type HealthReport = Readonly<z.infer<typeof HEALTH_REPORT>>;
@@ -127,6 +132,7 @@ export type {
   ErrorCount,
   ErrorOccurrence,
   ErrorReport,
+  ErrorTotals,
   FailedAction,
   HealthReport,
   MonsterFights,

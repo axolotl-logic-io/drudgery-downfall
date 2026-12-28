@@ -3,10 +3,10 @@ import { describe, expect, test, vi } from "vitest";
 import { type Locator, page, userEvent } from "vitest/browser";
 import { render } from "#tests/runners/vitest/browser/shared/render-with-text-test-kit.tsx";
 import { named } from "#tests/shared/stable/named.ts";
-import { Button } from "@/client/base/button.tsx";
-import { SelectField } from "@/client/base/field.tsx";
-import { FormDialog } from "@/client/base/form-dialog.tsx";
-import { SearchField } from "@/client/base/search-field.tsx";
+import { Button } from "@/web/base/button.tsx";
+import { SelectField } from "@/web/base/field.tsx";
+import { FormDialog } from "@/web/base/form-dialog.tsx";
+import { SearchField } from "@/web/base/search-field.tsx";
 
 const OPEN = "Cite";
 const CLOSE = "Close";

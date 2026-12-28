@@ -17,11 +17,8 @@ import {
 } from "#tests/runners/vitest/server/shared/session-test-kit.ts";
 import { testUser } from "#tests/shared/test-database/user-test-kit.ts";
 import { GET as readAccount } from "@/app/api/cli/account/route.ts";
-import {
-  type SignIn,
-  saveSignIn,
-} from "@/cli/drudgery/shared/saved-sign-in.ts";
-import { accessToken } from "@/cli/drudgery/shared/sign-in-server.ts";
+import { type SignIn, saveSignIn } from "@/cli/shared/saved-sign-in.ts";
+import { accessToken } from "@/cli/shared/sign-in-server.ts";
 import type { UserId } from "@/domain/shared/ids.ts";
 import { endEverySession } from "@/server/features/accounts/user-writes.ts";
 import { deleteEndedCliTokens } from "@/server/features/cli/cli-cleanup-writes.ts";

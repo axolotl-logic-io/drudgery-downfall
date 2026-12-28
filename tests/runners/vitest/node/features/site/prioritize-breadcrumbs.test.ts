@@ -1,7 +1,7 @@
 import { describe, expect, test } from "vitest";
 import { sampleUserId } from "#tests/runners/vitest/shared/id-test-kit.ts";
 import { t } from "#tests/shared/site-text.ts";
-import { headerBreadcrumbs } from "@/client/features/site/header-breadcrumbs.ts";
+import { headerBreadcrumbs } from "@/web/features/site/header-breadcrumbs.ts";
 
 describe("the Prioritize page's breadcrumbs", () => {
   test("are only there for an account that has Prioritize on", async () => {

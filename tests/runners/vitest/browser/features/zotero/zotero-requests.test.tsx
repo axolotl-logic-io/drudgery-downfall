@@ -20,12 +20,12 @@ import {
   createZoteroPassageAction,
   disconnectZoteroAction,
 } from "@/actions/features/zotero/zotero-setup-actions.ts";
-import { NewPassageDialog } from "@/client/features/grimoires/new-passage-dialog.tsx";
-import { ZoteroPassagePage } from "@/client/features/zotero/zotero-passage-page.tsx";
-import { ZoteroSetupPanel } from "@/client/features/zotero/zotero-setup.tsx";
 import type { ZoteroSetup } from "@/domain/features/zotero/zotero-setup.ts";
 import { grimoirePath } from "@/shared/features/grimoires/grimoire-path.ts";
 import { plainText } from "@/shared/features/zotero/entry-text.ts";
+import { NewPassageDialog } from "@/web/features/grimoires/new-passage-dialog.tsx";
+import { ZoteroPassagePage } from "@/web/features/zotero/zotero-passage-page.tsx";
+import { ZoteroSetupPanel } from "@/web/features/zotero/zotero-setup.tsx";
 
 const GRIMOIRE_ID = sampleGrimoireId();
 const DROPPED = new TypeError("Failed to fetch");

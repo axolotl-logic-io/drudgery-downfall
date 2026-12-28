@@ -11,9 +11,9 @@ import { savedWithHistory } from "#tests/runners/vitest/shared/saved-passage-cha
 import { t } from "#tests/shared/site-text.ts";
 import { named } from "#tests/shared/stable/named.ts";
 import { markTaskPeriodAction } from "@/actions/features/streaks/streak-actions.ts";
-import { periodName } from "@/client/features/streaks/period-name.ts";
-import { RecurringTasks } from "@/client/features/streaks/recurring-tasks.tsx";
 import type { StreakTaskPassages } from "@/domain/features/streaks/streak-task-passages.ts";
+import { periodName } from "@/web/features/streaks/period-name.ts";
+import { RecurringTasks } from "@/web/features/streaks/recurring-tasks.tsx";
 
 const TASK_PASSAGES: StreakTaskPassages = {
   choices: [

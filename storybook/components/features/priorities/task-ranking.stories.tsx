@@ -1,6 +1,6 @@
 import preview from "#.storybook/preview.tsx";
 import { RANKED_TASKS } from "#storybook/shared/ranking.ts";
-import { TaskRanking } from "@/client/features/priorities/task-ranking.tsx";
+import { TaskRanking } from "@/web/features/priorities/task-ranking.tsx";
 
 const meta = preview.meta({
   component: TaskRanking,

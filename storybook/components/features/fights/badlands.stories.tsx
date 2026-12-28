@@ -4,10 +4,10 @@ import {
   GNOME,
   TROGLODYTE,
 } from "#tests/shared/fight-view-test-kit.ts";
-import { Badlands } from "@/client/features/fights/badlands.tsx";
 import { MONSTERS } from "@/data/features/fights/monsters.ts";
 import type { BestiaryRow } from "@/domain/features/fights/bestiary.ts";
 import { FIGHT_ID } from "@/domain/features/fights/fight.ts";
+import { Badlands } from "@/web/features/fights/badlands.tsx";
 
 const FIGHT = FIGHT_ID.parse("11111111-1111-4111-8111-111111111112");
 

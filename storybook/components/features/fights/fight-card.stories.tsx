@@ -4,8 +4,8 @@ import {
   GNOME,
   TROGLODYTE,
 } from "#tests/shared/fight-view-test-kit.ts";
-import { FightCard } from "@/client/features/fights/fight-card.tsx";
 import { FIGHT_ID } from "@/domain/features/fights/fight.ts";
+import { FightCard } from "@/web/features/fights/fight-card.tsx";
 
 const FIGHT = FIGHT_ID.parse("11111111-1111-4111-8111-111111111111");
 

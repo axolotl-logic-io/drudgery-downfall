@@ -1,6 +1,6 @@
-import { HTTP_STATUS } from "@/server/constants/http-status.ts";
 import { keepUsageTotals } from "@/server/features/analytics/usage-totals-schedule.ts";
 import { deleteEndedCliTokens } from "@/server/features/cli/cli-cleanup-writes.ts";
+import { HTTP_STATUS } from "@/shared/constants/http-status.ts";
 
 const SCHEDULE_EVENT = "com.vercel.schedule.v1beta";
 

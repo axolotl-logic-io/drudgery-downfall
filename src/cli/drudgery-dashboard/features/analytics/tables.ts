@@ -1,8 +1,8 @@
-import type { Cell } from "#src/cli/drudgery/base/table.ts";
-import { measured } from "#src/cli/drudgery/features/analytics/health.ts";
-import type { Reports } from "#src/cli/drudgery-dashboard/features/analytics/reports.ts";
-import type { ErrorCount } from "#src/domain/features/analytics/reports.ts";
-import type { SentFeedback } from "#src/domain/features/feedback/feedback-list.ts";
+import type { Cell } from "@/cli/base/table.ts";
+import type { Reports } from "@/cli/drudgery-dashboard/features/analytics/reports.ts";
+import { measured } from "@/cli/shared/read-health.ts";
+import type { ErrorCount } from "@/domain/features/analytics/reports.ts";
+import type { SentFeedback } from "@/domain/features/feedback/feedback-list.ts";
 
 // A time such as 2026-06-09T12:00.
 const MINUTES_LENGTH = 16;

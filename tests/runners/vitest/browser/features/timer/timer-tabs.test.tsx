@@ -19,13 +19,13 @@ import { t } from "#tests/shared/site-text.ts";
 import { named } from "#tests/shared/stable/named.ts";
 import { stopCurrentTimerAction } from "@/actions/features/timer/current-timer-actions.ts";
 import { readSprintWordsAction } from "@/actions/features/timer/sprint-action.ts";
-import { CurrentTimerProvider } from "@/client/features/timer/current-timer-provider.tsx";
-import { OwnTimer } from "@/client/features/timer/own-timer.tsx";
-import { PanelTimer } from "@/client/features/timer/panel-timer.tsx";
-import { SharedTimer } from "@/client/features/timer/shared-timer.tsx";
-import { SOUND_LOCK } from "@/client/features/timer/use-sound-tab.ts";
 import type { TimerSchedule } from "@/domain/features/timer/schedule.ts";
 import { TIMER_PATH } from "@/shared/constants/timer.ts";
+import { CurrentTimerProvider } from "@/web/features/timer/current-timer-provider.tsx";
+import { OwnTimer } from "@/web/features/timer/own-timer.tsx";
+import { PanelTimer } from "@/web/features/timer/panel-timer.tsx";
+import { SharedTimer } from "@/web/features/timer/shared-timer.tsx";
+import { SOUND_LOCK } from "@/web/features/timer/use-sound-tab.ts";
 import {
   countdown,
   minutesAfter,

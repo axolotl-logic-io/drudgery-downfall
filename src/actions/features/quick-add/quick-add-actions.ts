@@ -3,6 +3,7 @@
 import { getTranslations } from "next-intl/server";
 import { savedPassageChange } from "@/actions/features/passages/saved-passage-change.ts";
 import { TASK_REASONS } from "@/actions/features/passages/task-reasons.ts";
+import { recordedAction } from "@/actions/shared/recorded-action.ts";
 import { refuseAppError } from "@/actions/shared/refuse-app-error.ts";
 import {
   recordRefusedInput,
@@ -18,10 +19,7 @@ import {
 import type { ActionResult } from "@/domain/shared/action-result.ts";
 import type { Translate } from "@/i18n/translate.ts";
 import { requireUser } from "@/server/features/accounts/current-user.ts";
-import {
-  type ActionRecord,
-  recordAction,
-} from "@/server/features/analytics/record-action.ts";
+import type { ActionRecord } from "@/server/features/analytics/record-action.ts";
 import { addTaskToNewPassage } from "@/server/features/passages/new-passage-task.ts";
 import { readActiveGrimoires } from "@/server/features/passages/passage-move-reads.ts";
 import { writePassageContents } from "@/server/features/passages/task-writes.ts";
@@ -137,12 +135,9 @@ async function saveQuickAddAction(
   request: unknown,
 ): Promise<ActionResult<SavedQuickAdd>> {
   const t = await getTranslations();
-  return await refuseAppError(
-    () =>
-      recordAction("task.quick-add", (record) =>
-        saveQuickAdd(t, record, request),
-      ),
-    (text) => ({ kind: "problem", text }),
+  return await recordedAction(
+    "task.quick-add",
+    (record) => saveQuickAdd(t, record, request),
     t("quickAdd.failed"),
   );
 }

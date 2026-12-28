@@ -2,8 +2,8 @@ import { screen, within } from "storybook/test";
 import preview from "#.storybook/preview.tsx";
 import type { PlayContext } from "#storybook/shared/play-open.ts";
 import { t } from "#tests/shared/site-text.ts";
-import { NewPassageDialog } from "@/client/features/grimoires/new-passage-dialog.tsx";
 import { GRIMOIRE_ID } from "@/domain/shared/ids.ts";
+import { NewPassageDialog } from "@/web/features/grimoires/new-passage-dialog.tsx";
 
 const meta = preview.meta({
   component: NewPassageDialog,

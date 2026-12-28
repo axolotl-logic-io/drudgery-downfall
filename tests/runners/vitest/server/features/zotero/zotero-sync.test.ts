@@ -8,9 +8,9 @@ import {
   zoteroGrimoire,
   zoteroPassageOf,
 } from "#tests/shared/zotero/zotero-test-kit.ts";
-import { HTTP_STATUS } from "@/server/constants/http-status.ts";
 import { saveZoteroPassageSettings } from "@/server/features/zotero/zotero-settings-writes.ts";
 import { getDb } from "@/server/shared/db/client.ts";
+import { HTTP_STATUS } from "@/shared/constants/http-status.ts";
 import {
   answerWithTooManyItems,
   authorsOf,

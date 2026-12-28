@@ -1,9 +1,9 @@
-import { hmac } from "#src/server/shared/crypto.ts";
+import type { UserId } from "@/domain/shared/ids.ts";
+import { hmac } from "@/server/shared/crypto.ts";
 import {
   readSessionSecret,
   readZoteroKeySecretIfSet,
-} from "#src/server/shared/env.ts";
-import type { UserId } from "@/domain/shared/ids.ts";
+} from "@/server/shared/env.ts";
 
 const ENCODER = new TextEncoder();
 const DECODER = new TextDecoder("utf-8", { fatal: true });

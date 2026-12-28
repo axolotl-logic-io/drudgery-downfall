@@ -8,7 +8,10 @@ import {
   signRemovedNote,
 } from "@/server/features/essays/removed-note.ts";
 import { getDb } from "@/server/shared/db/client.ts";
-import { expireReads } from "@/server/shared/db/read-cache.ts";
+import {
+  expireAfterWrite,
+  expireReads,
+} from "@/server/shared/db/read-cache.ts";
 import { essayNotes } from "@/server/shared/db/tables/essays.ts";
 import { passages } from "@/server/shared/db/tables/passages.ts";
 import { withAppErrors } from "@/server/shared/errors/to-app-error.ts";
@@ -108,12 +111,12 @@ async function removeEssayNote(
         }),
     user,
   );
-  if (removed === undefined) {
-    expireReads({ accounts: [user] });
-    return "missing";
-  }
-  expireReads({ grimoires: [address.grimoireId] });
-  return signRemovedNote(user, address, removed);
+  expireAfterWrite(user, removed !== undefined, {
+    grimoires: [address.grimoireId],
+  });
+  return removed === undefined
+    ? "missing"
+    : signRemovedNote(user, address, removed);
 }
 
 async function restoreEssayNote(
@@ -149,12 +152,11 @@ async function restoreEssayNote(
       user,
     );
   }
-  if (rows.length === 0) {
-    expireReads({ accounts: [user] });
-    return "missing";
-  }
-  expireReads({ grimoires: [address.grimoireId] });
-  return "saved";
+  const isSaved = rows.length > 0;
+  expireAfterWrite(user, isSaved, {
+    grimoires: [address.grimoireId],
+  });
+  return isSaved ? "saved" : "missing";
 }
 
 export { addEssayNote, editEssayNote, removeEssayNote, restoreEssayNote };

@@ -8,14 +8,14 @@ import {
 } from "#tests/runners/vitest/browser/shared/streak-grimoire-samples.ts";
 import { t } from "#tests/shared/site-text.ts";
 import { named } from "#tests/shared/stable/named.ts";
-import { HomeInbox } from "@/client/features/inbox/home-inbox.tsx";
-import {
-  InboxTasks,
-  UnsnoozeTasks,
-} from "@/client/features/inbox/inbox-tasks.tsx";
 import type { InboxTask } from "@/domain/features/inbox/inbox-task.ts";
 import type { MoveGrimoire } from "@/domain/features/passages/move-choices.ts";
 import { inboxTasks } from "@/rules/features/inbox/inbox.ts";
+import { HomeInbox } from "@/web/features/inbox/home-inbox.tsx";
+import {
+  InboxTasks,
+  UnsnoozeTasks,
+} from "@/web/features/inbox/inbox-tasks.tsx";
 
 const ADDRESS = { grimoireId: STREAK_GRIMOIRE.grimoire.id, number: 2 } as const;
 const HOME: Parameters<typeof inboxTasks>[0] = {

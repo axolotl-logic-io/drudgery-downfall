@@ -10,15 +10,15 @@ import {
   stopCurrentTimerAction,
 } from "@/actions/features/timer/current-timer-actions.ts";
 import { readSprintWordsAction } from "@/actions/features/timer/sprint-action.ts";
-import { PageHeader } from "@/client/features/site/page-header.tsx";
-import { CurrentTimerProvider } from "@/client/features/timer/current-timer-provider.tsx";
-import { ObsUrlGenerator } from "@/client/features/timer/obs-url-generator.tsx";
-import { PanelTimer } from "@/client/features/timer/panel-timer.tsx";
-import { startBrowserTimer } from "@/client/features/timer/use-panel-schedule.ts";
-import { sharedTimerPath } from "@/client/shared/features/timer/shared-timer-path.ts";
 import type { CurrentTimer } from "@/domain/features/timer/current-timer.ts";
 import type { TimerSchedule } from "@/domain/features/timer/schedule.ts";
 import { EMPTY_TIMER } from "@/shared/constants/timer.ts";
+import { PageHeader } from "@/web/features/site/page-header.tsx";
+import { CurrentTimerProvider } from "@/web/features/timer/current-timer-provider.tsx";
+import { ObsUrlGenerator } from "@/web/features/timer/obs-url-generator.tsx";
+import { PanelTimer } from "@/web/features/timer/panel-timer.tsx";
+import { startBrowserTimer } from "@/web/features/timer/use-panel-schedule.ts";
+import { sharedTimerPath } from "@/web/shared/features/timer/shared-timer-path.ts";
 import {
   countdown,
   PANEL_ACCOUNT,

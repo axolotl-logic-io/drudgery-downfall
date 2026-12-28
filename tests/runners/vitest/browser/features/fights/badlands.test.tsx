@@ -5,12 +5,12 @@ import { GLUTTON, GNOME } from "#tests/shared/fight-view-test-kit.ts";
 import { t } from "#tests/shared/site-text.ts";
 import { named } from "#tests/shared/stable/named.ts";
 import { changeFightAction } from "@/actions/features/fights/fight-actions.ts";
-import { Badlands } from "@/client/features/fights/badlands.tsx";
-import type { BadlandsView } from "@/client/features/fights/badlands-view.ts";
 import {
   FIGHT_ID,
   type FightInProgress,
 } from "@/domain/features/fights/fight.ts";
+import type { BadlandsView } from "@/shared/features/fights/badlands-view.ts";
+import { Badlands } from "@/web/features/fights/badlands.tsx";
 
 const FLED_FIGHT: FightInProgress = {
   id: FIGHT_ID.parse("6a12f405-0462-4ef5-b12a-fdec8273ed22"),

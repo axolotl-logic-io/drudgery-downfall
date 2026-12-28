@@ -20,6 +20,11 @@ async function checkSchema(): Promise<void> {
       recursive: true,
     });
     await symlink(path.join(ROOT, "src"), path.join(scratch, "src"), "dir");
+    // Drizzle Kit reads the @/ alias from the folder that it runs in.
+    await symlink(
+      path.join(ROOT, "tsconfig.json"),
+      path.join(scratch, "tsconfig.json"),
+    );
     readMigrationFiles({ migrationsFolder });
 
     const config = path.join(ROOT, "drizzle.config.ts");

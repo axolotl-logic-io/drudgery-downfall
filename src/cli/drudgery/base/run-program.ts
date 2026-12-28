@@ -1,7 +1,11 @@
+import { CommandInputError } from "@/cli/base/command-input-error.ts";
+import {
+  parseTyped,
+  programParser,
+  withHelp,
+} from "@/cli/base/command-line.ts";
+import { explainFailure } from "@/cli/base/explain-failure.ts";
 import { type Command, NO_COMMAND, withCommands } from "./command.ts";
-import { CommandInputError } from "./command-input-error.ts";
-import { parseTyped, programParser, withHelp } from "./command-line.ts";
-import { explainFailure } from "./explain-failure.ts";
 
 /** Runs what was typed. Answers go to stdout, and everything else to stderr. */
 async function runProgram(

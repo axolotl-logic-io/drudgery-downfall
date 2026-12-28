@@ -1,24 +1,16 @@
-import type { CommandAnswer } from "#src/cli/drudgery/base/command.ts";
-import { sectionText } from "#src/cli/drudgery/base/table.ts";
+import { sectionText } from "@/cli/base/table.ts";
+import type { CommandAnswer } from "@/cli/drudgery/base/command.ts";
+import { measured, readHealth } from "@/cli/shared/read-health.ts";
 import {
-  REPORT_PROBLEMS,
   type ReportChoices,
   reportHeading,
-  reportQuery,
-} from "#src/cli/drudgery/features/analytics/report-options.ts";
-import {
-  type ReadOptions,
-  readSite,
-} from "#src/cli/drudgery/shared/site-requests.ts";
-import {
-  type ErrorCount,
-  HEALTH_REPORT,
-  type HealthReport,
-} from "#src/domain/features/analytics/reports.ts";
-import { CLI_HEALTH_PATH } from "#src/shared/constants/cli.ts";
+} from "@/cli/shared/report-choices.ts";
+import type {
+  ErrorCount,
+  HealthReport,
+} from "@/domain/features/analytics/reports.ts";
 
 const MESSAGE_SHOWN = 60;
-const CLS_DIGITS = 2;
 const SPACES = /\s+/gu;
 
 function shortened(message: string): string {
@@ -56,12 +48,6 @@ function errorsText(title: string, errors: readonly ErrorCount[]): string {
   );
 }
 
-function measured(metric: string, value: number): string {
-  return metric === "CLS"
-    ? value.toFixed(CLS_DIGITS)
-    : `${Math.round(value)} ms`;
-}
-
 function healthText(report: HealthReport): string {
   return [
     errorsText("Errors from signed-in accounts", report.signedInErrors),
@@ -93,18 +79,6 @@ function healthText(report: HealthReport): string {
   ].join("\n\n");
 }
 
-async function readHealth(
-  choices: ReportChoices,
-  options?: ReadOptions,
-): Promise<HealthReport> {
-  return await readSite(HEALTH_REPORT, {
-    ...options,
-    path: CLI_HEALTH_PATH,
-    query: reportQuery(choices),
-    words: REPORT_PROBLEMS,
-  });
-}
-
 async function health(typed: ReportChoices): Promise<CommandAnswer> {
   const report = await readHealth(typed);
   return {
@@ -113,4 +87,4 @@ async function health(typed: ReportChoices): Promise<CommandAnswer> {
   };
 }
 
-export { health, measured, readHealth };
+export { health };

@@ -8,13 +8,13 @@ import {
 } from "#tests/shared/fight-view-test-kit.ts";
 import { t } from "#tests/shared/site-text.ts";
 import {
-  LockedCard,
-  MonsterCard,
-} from "@/client/features/fights/monster-card.tsx";
-import {
   FIGHT_ID,
   type FightInProgress,
 } from "@/domain/features/fights/fight.ts";
+import {
+  LockedCard,
+  MonsterCard,
+} from "@/web/features/fights/monster-card.tsx";
 
 const FIGHT: FightInProgress = {
   id: FIGHT_ID.parse("11111111-1111-4111-8111-111111111113"),

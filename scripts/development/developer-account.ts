@@ -6,9 +6,9 @@ import {
   updateProcessEnvironment,
 } from "#scripts/node-environment.mts";
 import { ROOT } from "#scripts/repository-root.mts";
-import { closeDb } from "#src/server/shared/db/client.ts";
 import { startFakeZotero } from "#tests/shared/zotero/fake-zotero.ts";
 import { fakeZoteroClientEnvironment } from "#tests/shared/zotero/fake-zotero-client.mts";
+import { closeDb } from "@/server/shared/db/client.ts";
 import {
   DEVELOPER_EMAIL,
   DEVELOPER_NAME,

@@ -2,11 +2,11 @@
 
 import { useTranslations } from "next-intl";
 import type { JSX } from "react";
-import { mergeClasses } from "@/client/base/merge-classes.ts";
-import { THEME_FONT_VARIABLES } from "@/client/features/appearance/theme-fonts.ts";
-import { PageError } from "@/client/features/site/page-error.tsx";
-import { PageFrame } from "@/client/features/site/page-frame.tsx";
 import { SiteTextProvider } from "@/i18n/site-text-provider.tsx";
+import { mergeClasses } from "@/web/base/merge-classes.ts";
+import { THEME_FONT_VARIABLES } from "@/web/features/appearance/theme-fonts.ts";
+import { PageError } from "@/web/features/site/page-error.tsx";
+import { PageFrame } from "@/web/features/site/page-frame.tsx";
 import "./globals.css";
 
 function SiteTitle(): JSX.Element {

@@ -7,8 +7,8 @@ import type {
   PgTransactionConfig,
 } from "drizzle-orm/pg-core";
 import { Pool } from "pg";
-import { readDatabaseUrl } from "#src/server/shared/env.ts";
-import { printFailure } from "#src/server/shared/errors/print-failure.ts";
+import { readDatabaseUrl } from "@/server/shared/env.ts";
+import { printFailure } from "@/server/shared/errors/print-failure.ts";
 
 interface QueryRows<Row> {
   rows: Row[];

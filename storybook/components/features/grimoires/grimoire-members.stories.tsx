@@ -4,9 +4,9 @@ import {
   OWNER_ID,
   SHARED_PEOPLE,
 } from "#storybook/shared/people.ts";
-import { GrimoireMembers } from "@/client/features/grimoires/grimoire-members.tsx";
 import type { GrimoirePeople } from "@/domain/features/grimoires/membership.ts";
 import { GRIMOIRE_ID } from "@/domain/shared/ids.ts";
+import { GrimoireMembers } from "@/web/features/grimoires/grimoire-members.tsx";
 
 const GRIMOIRE = {
   id: GRIMOIRE_ID.parse("00000000-0000-4000-8000-000000000551"),

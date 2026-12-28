@@ -3,12 +3,12 @@ import preview from "#.storybook/preview.tsx";
 import { type PlayContext, playOpen } from "#storybook/shared/play-open.ts";
 import { GRIMOIRES } from "#storybook/shared/quick-add.ts";
 import { t } from "#tests/shared/site-text.ts";
-import { QuickAdd } from "@/client/features/quick-add/quick-add.tsx";
 import type {
   QuickAddGrimoires,
   SavedQuickAdd,
 } from "@/domain/features/quick-add/quick-add.ts";
 import type { ActionResult } from "@/domain/shared/action-result.ts";
+import { QuickAdd } from "@/web/features/quick-add/quick-add.tsx";
 
 const TEXT = "Renew library card";
 const FIELD_GUIDE = /^Botanical Field Guide/u;

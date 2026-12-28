@@ -3,11 +3,11 @@ import { expect, fn, screen, waitFor, within } from "storybook/test";
 import preview from "#.storybook/preview.tsx";
 import { type PlayContext, playOpen } from "#storybook/shared/play-open.ts";
 import { t } from "#tests/shared/site-text.ts";
-import { FeedbackDialog } from "@/client/features/feedback/feedback-dialog.tsx";
-import { SiteLinks } from "@/client/features/site/page-header.tsx";
-import { SitePanel } from "@/client/features/site/site-panel.tsx";
 import type { ActionResult } from "@/domain/shared/action-result.ts";
 import { FEEDBACK_MAX } from "@/shared/constants/feedback.ts";
+import { FeedbackDialog } from "@/web/features/feedback/feedback-dialog.tsx";
+import { SiteLinks } from "@/web/features/site/page-header.tsx";
+import { SitePanel } from "@/web/features/site/site-panel.tsx";
 
 const TEXT = "Let me sort my grimoires by the date I last opened them.";
 

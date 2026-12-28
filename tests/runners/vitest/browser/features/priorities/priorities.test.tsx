@@ -10,7 +10,7 @@ import {
 import { t } from "#tests/shared/site-text.ts";
 import { named } from "#tests/shared/stable/named.ts";
 import { ratePairAction } from "@/actions/features/priorities/priority-actions.ts";
-import { Priorities } from "@/client/features/priorities/priorities.tsx";
+import { Priorities } from "@/web/features/priorities/priorities.tsx";
 
 const FOX = { ...FERN, id: SKETCH_ID, taskNumber: 2, text: SKETCH };
 

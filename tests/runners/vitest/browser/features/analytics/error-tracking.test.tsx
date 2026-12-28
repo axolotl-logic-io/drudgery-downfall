@@ -11,18 +11,18 @@ import { page } from "vitest/browser";
 import { render } from "#tests/runners/vitest/browser/shared/render-with-text-test-kit.tsx";
 import HeaderError from "@/app/@header/error.tsx";
 import {
-  reportShownError,
-  startErrorTracking,
-} from "@/client/features/analytics/error-tracking.ts";
-import { pageLoadId } from "@/client/features/analytics/page-load.ts";
-import { PageError } from "@/client/features/site/page-error.tsx";
-import {
   BROWSER_ERRORS,
   type BrowserError,
 } from "@/domain/features/analytics/error-report.ts";
-import { HTTP_STATUS } from "@/server/constants/http-status.ts";
 import { ERRORS_PATH } from "@/shared/constants/analytics.ts";
+import { HTTP_STATUS } from "@/shared/constants/http-status.ts";
 import { MS_PER_MINUTE } from "@/shared/constants/time.ts";
+import {
+  reportShownError,
+  startErrorTracking,
+} from "@/web/features/analytics/error-tracking.ts";
+import { pageLoadId } from "@/web/features/analytics/page-load.ts";
+import { PageError } from "@/web/features/site/page-error.tsx";
 
 const GRIMOIRE_ID = "11111111-1111-4111-8111-111111111111";
 const GRIMOIRE_PATH = `/grimoires/${GRIMOIRE_ID}`;

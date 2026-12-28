@@ -2,7 +2,7 @@
 
 import { getTranslations } from "next-intl/server";
 import { z } from "zod";
-import { refuseAppError } from "@/actions/shared/refuse-app-error.ts";
+import { recordedAction } from "@/actions/shared/recorded-action.ts";
 import {
   recordRefusedInput,
   requestedPlace,
@@ -15,7 +15,6 @@ import {
 import type { ActionResult } from "@/domain/shared/action-result.ts";
 import { GRIMOIRE_ID, type UserId } from "@/domain/shared/ids.ts";
 import { requireUser } from "@/server/features/accounts/current-user.ts";
-import { recordAction } from "@/server/features/analytics/record-action.ts";
 import {
   type TallyRefusal,
   type TallyResult,
@@ -48,42 +47,38 @@ async function tallyWrite<Input extends { readonly id: TaskId }>(
   write: (user: UserId, input: Input) => Promise<TallyResult>,
 ): Promise<ActionResult<SavedTallyDay>> {
   const t = await getTranslations();
-  return await refuseAppError(
-    () =>
-      recordAction(
-        action,
-        async (record): Promise<ActionResult<SavedTallyDay>> => {
-          record.at(requestedPlace(request));
-          if (action === "tally.add") {
-            record.combine();
-          }
-          const input = schema.safeParse(request);
-          if (!input.success) {
-            recordRefusedInput(record, "invalid-input");
-            return {
-              kind: "problem",
-              text: t("passages.changeProblems.invalid"),
-            };
-          }
-          record.at({ taskId: input.data.id });
-          const { id: user } = await requireUser();
-          record.by(user);
-          const result = await write(user, input.data);
-          if (typeof result === "string") {
-            const refusal: TallyRefusal = result;
-            record.refused(refusal);
-            return {
-              kind: "problem",
-              text: t(`tallies.problems.${refusal}`, {
-                whole: AMOUNT_WHOLE_DIGITS,
-                decimals: AMOUNT_DECIMAL_PLACES,
-              }),
-            };
-          }
-          return result;
-        },
-      ),
-    (text) => ({ kind: "problem", text }),
+  return await recordedAction(
+    action,
+    async (record): Promise<ActionResult<SavedTallyDay>> => {
+      record.at(requestedPlace(request));
+      if (action === "tally.add") {
+        record.combine();
+      }
+      const input = schema.safeParse(request);
+      if (!input.success) {
+        recordRefusedInput(record, "invalid-input");
+        return {
+          kind: "problem",
+          text: t("passages.changeProblems.invalid"),
+        };
+      }
+      record.at({ taskId: input.data.id });
+      const { id: user } = await requireUser();
+      record.by(user);
+      const result = await write(user, input.data);
+      if (typeof result === "string") {
+        const refusal: TallyRefusal = result;
+        record.refused(refusal);
+        return {
+          kind: "problem",
+          text: t(`tallies.problems.${refusal}`, {
+            whole: AMOUNT_WHOLE_DIGITS,
+            decimals: AMOUNT_DECIMAL_PLACES,
+          }),
+        };
+      }
+      return result;
+    },
     t("tallies.saveFailed"),
   );
 }

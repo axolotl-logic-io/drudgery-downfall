@@ -1,5 +1,5 @@
 import preview from "#.storybook/preview.tsx";
-import { FieldHint } from "@/client/base/field-hint.tsx";
+import { FieldHint } from "@/web/base/field-hint.tsx";
 
 const meta = preview.meta({
   component: FieldHint,

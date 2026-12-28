@@ -1,5 +1,5 @@
 import preview from "#.storybook/preview.tsx";
-import { GrimoireSharingMark } from "@/client/features/grimoires/grimoire-sharing-mark.tsx";
+import { GrimoireSharingMark } from "@/web/features/grimoires/grimoire-sharing-mark.tsx";
 
 const meta = preview.meta({
   component: GrimoireSharingMark,

@@ -11,11 +11,8 @@ import {
 } from "#tests/runners/vitest/browser/features/analytics/usage-test-kit.ts";
 import { FOX_GRIMOIRE } from "#tests/runners/vitest/browser/shared/grimoire-samples.ts";
 import { renderInSite } from "#tests/runners/vitest/browser/shared/render-in-site-test-kit.tsx";
-import {
-  isUsageOn,
-  startUsage,
-} from "@/client/features/analytics/usage-queue.ts";
-import { UsageTracking } from "@/client/features/analytics/usage-tracking.tsx";
+import { isUsageOn, startUsage } from "@/web/features/analytics/usage-queue.ts";
+import { UsageTracking } from "@/web/features/analytics/usage-tracking.tsx";
 
 vi.mock(import("next/web-vitals"), () => ({ useReportWebVitals: vi.fn() }));
 

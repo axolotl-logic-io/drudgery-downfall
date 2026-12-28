@@ -12,8 +12,8 @@ import { t } from "#tests/shared/site-text.ts";
 import { named } from "#tests/shared/stable/named.ts";
 import { smallTargets } from "#tests/shared/touch-targets-test-kit.ts";
 import { changeTaskAction } from "@/actions/features/passages/task-actions.ts";
-import { TaskRanking } from "@/client/features/priorities/task-ranking.tsx";
 import type { RankedTask } from "@/domain/features/priorities/priority-pair.ts";
+import { TaskRanking } from "@/web/features/priorities/task-ranking.tsx";
 
 const TOP: RankedTask = {
   ...FERN,

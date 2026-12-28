@@ -5,11 +5,8 @@ import { renderInSite } from "#tests/runners/vitest/browser/shared/render-in-sit
 import { t } from "#tests/shared/site-text.ts";
 import { named } from "#tests/shared/stable/named.ts";
 import { setAnalyticsAction } from "@/actions/features/analytics/analytics-setting-action.ts";
-import { AnalyticsSettings } from "@/client/features/analytics/settings-analytics.tsx";
-import {
-  isUsageOn,
-  stopUsage,
-} from "@/client/features/analytics/usage-queue.ts";
+import { AnalyticsSettings } from "@/web/features/analytics/settings-analytics.tsx";
+import { isUsageOn, stopUsage } from "@/web/features/analytics/usage-queue.ts";
 
 async function renderSwitch(isOn: boolean): Promise<Locator> {
   await renderInSite(<AnalyticsSettings isOn={isOn} isAdmin={false} />);

@@ -1,16 +1,11 @@
 #!/usr/bin/env -S node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON
-import process from "node:process";
-import type { Command } from "#src/cli/drudgery/base/command.ts";
-import { runProgram } from "#src/cli/drudgery/base/run-program.ts";
-import { ACCOUNT_COMMANDS } from "#src/cli/drudgery/features/accounts/commands.ts";
-import { ANALYTICS_COMMANDS } from "#src/cli/drudgery/features/analytics/commands.ts";
-import { FEEDBACK_COMMANDS } from "#src/cli/drudgery/features/feedback/commands.ts";
+import { argv } from "node:process";
+import "#scripts/site-imports.mts";
+import type * as Program from "@/cli/drudgery/program.ts";
 
-// A new feature adds its commands here.
-const COMMANDS: readonly Command[] = [
-  ...ACCOUNT_COMMANDS,
-  ...ANALYTICS_COMMANDS,
-  ...FEEDBACK_COMMANDS,
-];
-
-await runProgram("drudgery", COMMANDS, process.argv.slice(2));
+// Node resolves static imports before it runs any code, so imports that use @/
+// have to wait until site-imports.mts has run.
+const { runDrudgery }: typeof Program = await import(
+  "@/cli/drudgery/program.ts"
+);
+await runDrudgery(argv.slice(2));

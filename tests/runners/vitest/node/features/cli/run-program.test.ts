@@ -1,8 +1,8 @@
 import { afterEach, describe, expect, test, vi } from "vitest";
 import { runTyped } from "#tests/runners/vitest/shared/program-test-kit.ts";
+import { CommandError } from "@/cli/base/command-error.ts";
 import {
   type Command,
-  CommandError,
   command,
   commandGroup,
   noOptions,

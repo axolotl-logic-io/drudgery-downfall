@@ -14,8 +14,6 @@ import {
   setPrioritizeAction,
 } from "@/actions/features/priorities/priority-actions.ts";
 import PrioritiesPage, { generateMetadata } from "@/app/priorities/page.tsx";
-import { Priorities } from "@/client/features/priorities/priorities.tsx";
-import { PageNotFound } from "@/client/features/site/page-not-found.tsx";
 import type { User } from "@/domain/features/accounts/user.ts";
 import type { TaskId } from "@/domain/features/passages/task.ts";
 import type { GrimoireId, UserId } from "@/domain/shared/ids.ts";
@@ -23,6 +21,8 @@ import { setPrioritize } from "@/server/features/priorities/prioritize-flag-writ
 import { getDb } from "@/server/shared/db/client.ts";
 import { priorityMatches } from "@/server/shared/db/tables/priority-matches.ts";
 import { users } from "@/server/shared/db/tables/users.ts";
+import { Priorities } from "@/web/features/priorities/priorities.tsx";
+import { PageNotFound } from "@/web/features/site/page-not-found.tsx";
 
 vi.mock(
   import("@/server/features/accounts/current-user.ts"),

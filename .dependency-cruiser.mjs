@@ -1,35 +1,36 @@
 const LAYERS =
-  "^src/(actions|app|cli|client|data|domain|i18n|rules|server|shared)/";
-// Each program in cli/ is split by itself.
-const PROGRAMS = "cli/[^/]+";
-const SPLIT = `actions|${PROGRAMS}|client|data|domain|rules|server`;
-const SPLIT_CATEGORY = "^src/(actions|cli|client|data|domain|rules|server)/";
+  "^src/(actions|app|cli|data|domain|i18n|rules|server|shared|web)/";
+// Each program in cli/ is split by itself. cli/base/ and cli/shared/ hold what
+// the programs share.
+const PROGRAMS = "cli/(?:drudgery|drudgery-dashboard)";
+const FOR_PROGRAMS = ["cli/base", "cli/shared", "domain", "shared"];
+const SPLIT = `actions|${PROGRAMS}|data|domain|rules|server|web`;
+const SPLIT_CATEGORY = "^src/(actions|cli|data|domain|rules|server|web)/";
 const SPLIT_FOLDER = [
   `^src/(${SPLIT})/(features/[^/]+|shared)/`,
-  "^src/cli/(drudgery|drudgery-dashboard)/(base/|main[.]ts$)",
-  "^src/client/base/",
-  "^src/server/constants/",
+  "^src/cli/(base|shared)/",
+  "^src/cli/(drudgery|drudgery-dashboard)/(base/|(main|program)[.]ts$)",
+  "^src/web/base/",
 ];
-const ROOT_ENTRY =
-  "^src/(proxy|middleware|instrumentation|instrumentation-client)[.]ts$";
+const ROOT_ENTRY = "^src/(proxy|instrumentation|instrumentation-client)[.]ts$";
 const APP_ENTRY =
   "/(page|layout|template|default|loading|error|global-error|not-found|global-not-found|route|manifest|robots|sitemap|icon|apple-icon|opengraph-image|twitter-image)[.][jt]sx?$";
 const APP_CODE = "^src/app/.*[.][cm]?[jt]sx?$";
 const ERROR_ENTRY = "/(global-)?error[.]tsx$";
 
-const PATH_MODULE = "^src/(client/)?shared/features/.*-path[.]ts$";
-// Code that needs a browser: hooks, the files directly in client/shared/, and
+const PATH_MODULE = "^src/(web/)?shared/features/.*-path[.]ts$";
+// Code that needs a browser: hooks, the files directly in web/shared/, and
 // the helpers named here.
 const BROWSER_CODE = [
-  "^src/client/shared/[^/]+$",
-  "^src/client/.*/use-[^/]+$",
-  "^src/client/base/async-event[.]",
-  "^src/client/features/(essays/paragraph-dom|sounds/sound-effects|timer/duration-name)[.]",
+  "^src/web/shared/[^/]+$",
+  "^src/web/.*/use-[^/]+$",
+  "^src/web/base/async-event[.]",
+  "^src/web/features/analytics/(error-tracking|settings-export-download|usage-forms|usage-queue|usage-recorder)[.]",
+  "^src/web/features/(essays/(export-word|paragraph-dom)|passages/return-focus|site/newer-build-reload|sounds/sound-effects)[.]",
 ];
-const PLAIN_CLIENT = "client/shared/(constants|features|utils)";
-const PLAIN_CODE = `^src/(data|domain|i18n|rules|shared|server/constants|${PLAIN_CLIENT})/`;
-const SERVER_CODE = "^src/(server/|proxy[.]|middleware[.]|instrumentation[.])";
-const FEATURE_READS = "^src/server/features/.*-reads[.]ts$";
+const PLAIN_WEB = "web/shared/(constants|features|utils)";
+const PLAIN_CODE = `^src/(data|domain|i18n|rules|shared|${PLAIN_WEB})/`;
+const SERVER_CODE = "^src/(server/|proxy[.]|instrumentation[.])";
 const STORAGE = "(^|node_modules/)(@types/)?(pg|drizzle-orm)(/|$)";
 const UI_FRAMEWORK = "(^|node_modules/)(@types/)?(react|react-dom|next)(/|$)";
 const SERVER_PACKAGE =
@@ -60,7 +61,7 @@ function misplaced(name, comment, paths) {
 }
 
 const LAYER_COMMENT =
-  "Move this module into app/, actions/, cli/, client/, data/, domain/, i18n/, rules/, server/, or shared/.";
+  "Move this module into app/, actions/, cli/, data/, domain/, i18n/, rules/, server/, shared/, or web/.";
 const SPLIT_COMMENT =
   "Move this module into its category's features/<feature>/ folder, or into shared/ when no feature owns it.";
 const SHARED_COMMENT =
@@ -111,13 +112,25 @@ export default {
     },
 
     onlyFrom("i18n", ["i18n"]),
-    onlyFrom("cli", ["cli", "domain", "shared"]),
-    onlyFrom("cli/drudgery", ["cli/drudgery", "domain", "shared"]),
-    onlyFrom("cli/drudgery/base", ["cli/drudgery/base"]),
-    onlyFrom("cli/drudgery-dashboard/base", [
-      "cli/drudgery-dashboard/base",
-      "cli/drudgery/base",
+    onlyFrom("cli/base", ["cli/base"]),
+    onlyFrom("cli/shared", FOR_PROGRAMS),
+    onlyFrom("cli/drudgery", ["cli/drudgery", ...FOR_PROGRAMS]),
+    onlyFrom("cli/drudgery/base", ["cli/base", "cli/drudgery/base"]),
+    onlyFrom("cli/drudgery-dashboard", [
+      "cli/drudgery-dashboard",
+      ...FOR_PROGRAMS,
     ]),
+    onlyFrom("cli/drudgery-dashboard/base", [
+      "cli/base",
+      "cli/drudgery-dashboard/base",
+    ]),
+    {
+      name: "cli-without-components",
+      comment:
+        "Only drudgery-dashboard compiles components. The rest of cli/ runs in Node as it is.",
+      from: { path: "^src/cli/", pathNot: "^src/cli/drudgery-dashboard/" },
+      to: { path: ["[.][jt]sx$", UI_FRAMEWORK, "(^|node_modules/)ink(/|$)"] },
+    },
     {
       name: "cli-stands-alone",
       comment:
@@ -136,14 +149,14 @@ export default {
     },
     onlyFrom("rules", ["data", "domain", "rules", "shared"]),
     onlyFrom("shared", ["domain", "shared"]),
+    onlyFrom("web/base", ["web/base"]),
     onlyFrom("shared/constants", ["domain", "shared/constants"]),
-    onlyFrom("server/constants", ["server/constants"]),
     {
-      name: "plain-client-code-sources",
+      name: "plain-web-code-sources",
       comment:
-        "Modules in client/shared/constants/, features/, and utils/ can import only from each other, domain/, and shared/.",
-      from: { path: `^src/${PLAIN_CLIENT}/` },
-      to: { path: "^src/", pathNot: `^src/(domain|shared|${PLAIN_CLIENT})/` },
+        "Modules in web/shared/constants/, features/, and utils/ can import only from each other, domain/, and shared/.",
+      from: { path: `^src/${PLAIN_WEB}/` },
+      to: { path: "^src/", pathNot: `^src/(domain|shared|${PLAIN_WEB})/` },
     },
     {
       name: "lower-layers-without-frameworks",
@@ -189,33 +202,19 @@ export default {
     },
 
     {
-      name: "base-without-features",
-      comment:
-        "Reusable components cannot import from client/features/, directly or through a hook.",
-      from: { path: "^src/client/base/" },
-      to: { path: "^src/client/features/", reachable: true },
-    },
-    {
-      name: "base-without-app-rules",
-      comment:
-        "Reusable components know nothing about the app's data. Move this component into client/features/.",
-      from: { path: "^src/client/base/" },
-      to: { path: `^src/(domain|rules|shared|${PLAIN_CLIENT})/` },
-    },
-    {
       name: "hooks-without-components",
       comment:
         "Hooks and browser helpers can import types and plain helpers, not components.",
       from: { path: BROWSER_CODE },
       to: {
-        path: "^src/client/.*[.][jt]sx$",
+        path: "^src/web/.*[.][jt]sx$",
         dependencyTypesNot: ["type-only"],
       },
     },
     {
       name: "browser-code-without-server",
       comment:
-        "Client code must reach server-only operations through a Server Action.",
+        "Browser code must reach server-only operations through a Server Action.",
       from: { path: BROWSER_CODE },
       to: {
         path: [SERVER_CODE, STORAGE, SERVER_PACKAGE],
@@ -224,7 +223,7 @@ export default {
     {
       name: "browser-code-calls-actions",
       comment:
-        "Client code can import callable Server Actions only. Put shared types in domain/.",
+        "Browser code can import callable Server Actions only. Put shared types in domain/.",
       from: { path: BROWSER_CODE },
       to: { path: "^src/actions/", dependencyTypes: ["type-only"] },
     },
@@ -237,27 +236,11 @@ export default {
       to: { path: "^src/actions/" },
     },
     {
-      name: "server-without-browser-code",
+      name: "server-without-web",
       comment:
-        "Actions and server operations cannot depend on hooks or browser helpers.",
+        "Actions and server operations cannot depend on web/. Put shared types in domain/ or shared/.",
       from: { path: "^src/(actions|server)/" },
-      to: { path: BROWSER_CODE },
-    },
-    {
-      name: "server-without-client",
-      comment:
-        "Actions and server operations cannot depend on client/. Only the *-reads.ts modules in server/features/ can import its types.",
-      from: {
-        path: "^src/(actions|server)/",
-        pathNot: FEATURE_READS,
-      },
-      to: { path: "^src/client/" },
-    },
-    {
-      name: "server-reads-without-client",
-      comment: "A *-reads.ts module can import types from client/, not values.",
-      from: { path: FEATURE_READS },
-      to: { path: "^src/client/", dependencyTypesNot: ["type-only"] },
+      to: { path: "^src/web/" },
     },
     {
       name: "rendering-without-browser-code",
@@ -270,7 +253,7 @@ export default {
       name: "storage-behind-features",
       comment:
         "Routes, components, and actions use feature operations. Keep server/shared/, the Zotero API client, and the *-email.ts modules behind them.",
-      from: { path: "^src/(actions|app|client)/" },
+      from: { path: "^src/(actions|app|web)/" },
       to: {
         path: [
           "^src/server/shared/",
@@ -285,7 +268,7 @@ export default {
       comment:
         "Rendering cannot import server writes. Rendering can import current-user.ts, local-path.ts, and the modules named *-reads.ts. Submit writes through an action. Name a route handler that writes in this rule.",
       from: {
-        path: "^src/(app|client)/",
+        path: "^src/(app|web)/",
         pathNot:
           "^src/app/api/(zotero/callback|analytics|analytics/export|cli/.+|errors|schedules/usage-totals)/route[.]ts$",
       },

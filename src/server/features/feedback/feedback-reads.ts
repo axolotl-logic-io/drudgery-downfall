@@ -1,11 +1,11 @@
 import { and, desc, eq, gte, isNull, or, type SQL, sql } from "drizzle-orm";
 import type { FeedbackList } from "@/domain/features/feedback/feedback-list.ts";
 import type { UserId } from "@/domain/shared/ids.ts";
-import { utcDate } from "@/server/features/analytics/report-window.ts";
 import { getDb } from "@/server/shared/db/client.ts";
 import { feedback } from "@/server/shared/db/tables/feedback.ts";
 import { users } from "@/server/shared/db/tables/users.ts";
 import { withAppErrors } from "@/server/shared/errors/to-app-error.ts";
+import { utcDate } from "@/shared/utc-date.ts";
 
 const FEEDBACK_SHOWN = 100;
 

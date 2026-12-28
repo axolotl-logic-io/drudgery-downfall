@@ -39,8 +39,8 @@ import {
 } from "@/cli/drudgery/features/accounts/sign-in.ts";
 import { ANALYTICS_COMMANDS } from "@/cli/drudgery/features/analytics/commands.ts";
 import { FEEDBACK_COMMANDS } from "@/cli/drudgery/features/feedback/commands.ts";
-import type { SignIn } from "@/cli/drudgery/shared/saved-sign-in.ts";
-import { settingsFolder } from "@/cli/drudgery/shared/settings.ts";
+import type { SignIn } from "@/cli/shared/saved-sign-in.ts";
+import { settingsFolder } from "@/cli/shared/settings.ts";
 import type { User } from "@/domain/features/accounts/user.ts";
 import {
   CLI_ACCOUNT_PATH,

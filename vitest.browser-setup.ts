@@ -1,6 +1,6 @@
 import { beforeEach, vi } from "vitest";
 import { server } from "vitest/browser";
-import "#src/app/globals.css";
+import "@/app/globals.css";
 import {
   reduceMotion,
   setViewport,

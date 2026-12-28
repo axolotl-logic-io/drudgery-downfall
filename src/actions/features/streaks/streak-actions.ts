@@ -3,7 +3,7 @@
 import { getTranslations } from "next-intl/server";
 import { z } from "zod";
 import { savedPassageChange } from "@/actions/features/passages/saved-passage-change.ts";
-import { refuseAppError } from "@/actions/shared/refuse-app-error.ts";
+import { recordedAction } from "@/actions/shared/recorded-action.ts";
 import { refuseInput } from "@/actions/shared/refuse-input.ts";
 import {
   type SavedPassageChange,
@@ -12,7 +12,6 @@ import {
 import type { ActionResult } from "@/domain/shared/action-result.ts";
 import { GRIMOIRE_ID } from "@/domain/shared/ids.ts";
 import { requireUser } from "@/server/features/accounts/current-user.ts";
-import { recordAction } from "@/server/features/analytics/record-action.ts";
 import { markTaskPeriod } from "@/server/features/streaks/streak-writes.ts";
 
 const MARK_REQUEST = z.object({
@@ -34,28 +33,24 @@ async function markTaskPeriodAction(
     );
   }
   const { grimoireId } = mark;
-  return await refuseAppError(
-    () =>
-      recordAction(
-        "task.mark-period",
-        async (record): Promise<ActionResult<SavedPassageChange>> => {
-          const user = await requireUser();
-          record.by(user.id);
-          record.at({ grimoireId });
-          const marked = await markTaskPeriod(user.id, grimoireId, mark);
-          if (marked.kind !== "saved") {
-            record.refused(marked.kind);
-            return { kind: "problem", text: t("home.markUnavailable") };
-          }
-          if (marked.change === undefined) {
-            return { kind: "saved" };
-          }
-          const { passageId, version } = marked.change;
-          record.at({ passageId });
-          return savedPassageChange({ grimoireId, passageId }, version);
-        },
-      ),
-    (text) => ({ kind: "problem", text }),
+  return await recordedAction(
+    "task.mark-period",
+    async (record): Promise<ActionResult<SavedPassageChange>> => {
+      const user = await requireUser();
+      record.by(user.id);
+      record.at({ grimoireId });
+      const marked = await markTaskPeriod(user.id, grimoireId, mark);
+      if (marked.kind !== "saved") {
+        record.refused(marked.kind);
+        return { kind: "problem", text: t("home.markUnavailable") };
+      }
+      if (marked.change === undefined) {
+        return { kind: "saved" };
+      }
+      const { passageId, version } = marked.change;
+      record.at({ passageId });
+      return savedPassageChange({ grimoireId, passageId }, version);
+    },
     t("home.markFailed"),
   );
 }

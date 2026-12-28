@@ -5,12 +5,12 @@ import { renderInSite } from "#tests/runners/vitest/browser/shared/render-in-sit
 import { sampleGrimoireId } from "#tests/runners/vitest/shared/id-test-kit.ts";
 import { t } from "#tests/shared/site-text.ts";
 import { named } from "#tests/shared/stable/named.ts";
-import { PendingGrimoires } from "@/client/features/grimoires/pending-grimoires.tsx";
 import type {
   AnswerInvitation,
   PendingGrimoire,
 } from "@/domain/features/grimoires/membership.ts";
 import type { ActionResult } from "@/domain/shared/action-result.ts";
+import { PendingGrimoires } from "@/web/features/grimoires/pending-grimoires.tsx";
 
 const INVITED_BY_MORGAN = /Morgan invited you/u;
 

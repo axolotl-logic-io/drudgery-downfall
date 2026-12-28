@@ -1,8 +1,8 @@
 import { Dialog } from "@base-ui/react/dialog";
 import type { ComponentType, JSX } from "react";
 import preview from "#.storybook/preview.tsx";
-import { Button } from "@/client/base/button.tsx";
-import { DialogActions, DialogCancel } from "@/client/base/dialog-actions.tsx";
+import { Button } from "@/web/base/button.tsx";
+import { DialogActions, DialogCancel } from "@/web/base/dialog-actions.tsx";
 
 const meta = preview.meta({
   component: DialogActions,

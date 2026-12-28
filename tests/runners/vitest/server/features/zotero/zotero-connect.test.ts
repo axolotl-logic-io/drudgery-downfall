@@ -27,7 +27,6 @@ import {
 import { listQuickAddGrimoiresAction } from "@/actions/features/quick-add/quick-add-actions.ts";
 import { GET as zoteroCallback } from "@/app/api/zotero/callback/route.ts";
 import SignInPage from "@/app/login/page.tsx";
-import { HTTP_STATUS } from "@/server/constants/http-status.ts";
 import { writePassageContents } from "@/server/features/passages/task-writes.ts";
 import {
   beginZoteroConnection,
@@ -37,6 +36,7 @@ import { readZoteroSetup } from "@/server/features/zotero/zotero-connection-read
 import { readZoteroKey } from "@/server/features/zotero/zotero-sealed-keys.ts";
 import { importZoteroCollection } from "@/server/features/zotero/zotero-sync.ts";
 import { getDb } from "@/server/shared/db/client.ts";
+import { HTTP_STATUS } from "@/shared/constants/http-status.ts";
 import { entriesOf, THREE_BOOKS } from "./zotero-sync-test-kit.ts";
 
 const SITE = "http://localhost:3494";

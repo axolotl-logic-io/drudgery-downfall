@@ -51,6 +51,24 @@ describe(readHealthReport, () => {
     ]);
   });
 
+  test("counts every error once, with those that the lists leave out", async () => {
+    const [ada] = await twoAccounts();
+    const old = await saveGroup("OldError", BEFORE);
+    await saveError(old, ada, DURING);
+    await Promise.all(
+      Array.from({ length: 22 }, async (_, index) => {
+        const group = await saveGroup(`FreshError${index}`, DURING);
+        await saveError(group, ada, DURING);
+        await saveError(group, null, DURING);
+      }),
+    );
+
+    const report = await readHealthReport(OPTIONS);
+
+    expect(report.signedInErrors).toHaveLength(20);
+    expect(report.errorTotals).toStrictEqual({ all: 23, new: 22 });
+  });
+
   test("counts failed actions by reason", async () => {
     const [ada, ben] = await twoAccounts();
     const failed = { outcome: "failed", reason: "unreachable" };
@@ -98,6 +116,7 @@ describe(readHealthReport, () => {
 
     await expect(readHealthReport(OPTIONS)).resolves.toStrictEqual({
       since: "2026-06-03",
+      errorTotals: { all: 0, new: 0 },
       signedInErrors: [],
       signedOutErrors: [],
       failedActions: [],

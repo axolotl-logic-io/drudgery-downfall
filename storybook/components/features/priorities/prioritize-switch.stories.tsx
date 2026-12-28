@@ -1,5 +1,5 @@
 import preview from "#.storybook/preview.tsx";
-import { PrioritizeSwitch } from "@/client/features/priorities/prioritize-switch.tsx";
+import { PrioritizeSwitch } from "@/web/features/priorities/prioritize-switch.tsx";
 
 const meta = preview.meta({
   component: PrioritizeSwitch,

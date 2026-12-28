@@ -9,6 +9,24 @@ function readAppErrorCase(text: string | undefined): AppErrorCase {
   return namedAppErrorCase(text) ?? "unknown";
 }
 
+function digestOf(error: unknown): string | undefined {
+  if (
+    typeof error === "object" &&
+    error !== null &&
+    "digest" in error &&
+    typeof error.digest === "string"
+  ) {
+    return error.digest;
+  }
+  return undefined;
+}
+
+// An AppError that leaves a cached read becomes a plain error, but it keeps its
+// digest, which is its case.
+function appErrorCaseOf(error: unknown): AppErrorCase | undefined {
+  return namedAppErrorCase(digestOf(error));
+}
+
 const CASE_NAME_FORM = /^[a-z]+(?:-[a-z]+)*$/u;
 
 function isUnrecognisedCaseName(text: string | undefined): boolean {
@@ -36,6 +54,8 @@ class AppError extends Error {
 
 export {
   AppError,
+  appErrorCaseOf,
+  digestOf,
   isUnrecognisedCaseName,
   namedAppErrorCase,
   readAppErrorCase,

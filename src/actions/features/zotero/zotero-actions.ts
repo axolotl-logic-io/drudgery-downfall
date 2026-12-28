@@ -3,7 +3,7 @@
 import { redirect } from "next/navigation";
 import { getTranslations } from "next-intl/server";
 import { z } from "zod";
-import { refuseAppError } from "@/actions/shared/refuse-app-error.ts";
+import { recordedAction } from "@/actions/shared/recorded-action.ts";
 import {
   recordRefusedInput,
   requestedAction,
@@ -22,7 +22,6 @@ import {
 import type { ActionResult } from "@/domain/shared/action-result.ts";
 import { GRIMOIRE_ID, type UserId } from "@/domain/shared/ids.ts";
 import { requireUser } from "@/server/features/accounts/current-user.ts";
-import { recordAction } from "@/server/features/analytics/record-action.ts";
 import { removeZoteroPassage } from "@/server/features/zotero/zotero-passage-writes.ts";
 import {
   editZoteroReference,
@@ -63,25 +62,24 @@ async function zoteroResult<Input, Refusal extends ActionReason>(
   { action, schema, run, messages, failed }: ZoteroWrite<Input, Refusal>,
 ): Promise<ActionResult> {
   const t = await getTranslations();
-  return await refuseAppError(
-    () =>
-      recordAction(action, async (record): Promise<ActionResult> => {
-        record.at(requestedPlace(raw));
-        const input = schema.safeParse(raw);
-        if (!input.success) {
-          recordRefusedInput(record, "invalid-input");
-          return { kind: "problem", text: t("zotero.settings.unavailable") };
-        }
-        const { id: user } = await requireUser();
-        record.by(user);
-        const outcome = await run(user, input.data);
-        if (outcome === "saved") {
-          return { kind: "saved" };
-        }
-        record.refused(outcome);
-        return { kind: "problem", text: messages[outcome] };
-      }),
-    (text) => ({ kind: "problem", text }),
+  return await recordedAction(
+    action,
+    async (record): Promise<ActionResult> => {
+      record.at(requestedPlace(raw));
+      const input = schema.safeParse(raw);
+      if (!input.success) {
+        recordRefusedInput(record, "invalid-input");
+        return { kind: "problem", text: t("zotero.settings.unavailable") };
+      }
+      const { id: user } = await requireUser();
+      record.by(user);
+      const outcome = await run(user, input.data);
+      if (outcome === "saved") {
+        return { kind: "saved" };
+      }
+      record.refused(outcome);
+      return { kind: "problem", text: messages[outcome] };
+    },
     failed,
   );
 }

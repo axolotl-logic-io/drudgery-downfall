@@ -16,8 +16,8 @@ import { z } from "zod";
 import { scratchDatabase } from "#scripts/db/database-names.mts";
 import { dropDatabase, resetDatabase } from "#scripts/db/local-databases.ts";
 import { inheritedEnvironment } from "#scripts/node-environment.mts";
-import { ROOT } from "#scripts/repository-root.mts";
 import { sampleUserId } from "#tests/runners/vitest/shared/id-test-kit.ts";
+import { siteScript } from "#tests/runners/vitest/shared/site-script-test-kit.mts";
 import { subprocesses } from "#tests/runners/vitest/shared/subprocess-test-kit.mts";
 import { scratchDirectory } from "#tests/shared/scratch-directory.mts";
 import type { UserId } from "@/domain/shared/ids.ts";
@@ -27,7 +27,7 @@ import {
 } from "@/server/features/zotero/api/zotero-secret.ts";
 import { openPool } from "@/server/shared/db/client.ts";
 
-const SCRIPT = join(ROOT, "scripts/ops/seal-zotero-keys.ts");
+const SCRIPT = "scripts/ops/seal-zotero-keys.ts";
 const OPS_DIR_SETTING = "DRUDGERY_DOWNFALL_OPS_DIR";
 const SESSION_SECRET = "session-secret-of-the-sealing-test";
 const KEY_SECRET = "zotero-key-secret-of-the-sealing-test";
@@ -47,12 +47,7 @@ interface Run {
 async function run(...args: readonly string[]): Promise<Run> {
   const { status, stdout, stderr } = await subprocesses().run(
     process.execPath,
-    [
-      "--disable-warning=MODULE_TYPELESS_PACKAGE_JSON",
-      SCRIPT,
-      "production",
-      ...args,
-    ],
+    siteScript(SCRIPT, ["production", ...args]),
     {
       allowFailure: true,
       env: { ...inheritedEnvironment(), [OPS_DIR_SETTING]: opsDir },

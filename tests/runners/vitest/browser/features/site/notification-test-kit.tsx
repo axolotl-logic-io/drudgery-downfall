@@ -1,10 +1,10 @@
 import { type JSX, useCallback } from "react";
-import { reportAsyncEventFailure } from "@/client/base/async-event.ts";
-import { Button } from "@/client/base/button.tsx";
-import { useFormAction } from "@/client/shared/use-form-action.ts";
-import { useNotification } from "@/client/shared/use-notification.ts";
-import { useRequest } from "@/client/shared/use-request.ts";
 import type { ActionResult } from "@/domain/shared/action-result.ts";
+import { reportAsyncEventFailure } from "@/web/base/async-event.ts";
+import { Button } from "@/web/base/button.tsx";
+import { useFormAction } from "@/web/shared/use-form-action.ts";
+import { useNotification } from "@/web/shared/use-notification.ts";
+import { useRequest } from "@/web/shared/use-request.ts";
 
 function NotificationExample({
   saveLabel,

@@ -2,7 +2,6 @@ import {
   USAGE_REPORT,
   type UsageAnswer,
 } from "@/domain/features/analytics/usage-report.ts";
-import { HTTP_STATUS } from "@/server/constants/http-status.ts";
 import { currentUser } from "@/server/features/accounts/current-user.ts";
 import {
   isFromThisSite,
@@ -11,6 +10,7 @@ import {
 import { admitUsage } from "@/server/features/analytics/usage-admission.ts";
 import { saveUsageLater } from "@/server/features/analytics/usage-report-writes.ts";
 import { systemNow } from "@/shared/clock.ts";
+import { HTTP_STATUS } from "@/shared/constants/http-status.ts";
 import { deviceKind } from "@/shared/features/analytics/user-agent.ts";
 
 const BODY_MAX_BYTES = 16_384;

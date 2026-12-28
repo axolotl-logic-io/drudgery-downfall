@@ -1,26 +1,27 @@
 import { type SQL, sql } from "drizzle-orm";
 import type {
   ErrorCount,
+  ErrorTotals,
   FailedAction,
   HealthReport,
   SlowPage,
-} from "#src/domain/features/analytics/reports.ts";
-import type { SpeedMetric } from "#src/domain/features/analytics/usage-event.ts";
+} from "@/domain/features/analytics/reports.ts";
+import type { SpeedMetric } from "@/domain/features/analytics/usage-event.ts";
 import {
   type ReportOptions,
   type ReportWindow,
   readReport,
   reportWindow,
-  utcDate,
-} from "#src/server/features/analytics/report-window.ts";
+} from "@/server/features/analytics/report-window.ts";
 import {
   errorEvents,
   errorGroups,
-} from "#src/server/shared/db/tables/tracked-errors.ts";
+} from "@/server/shared/db/tables/tracked-errors.ts";
 import {
   actionEvents,
   pageSpeeds,
-} from "#src/server/shared/db/tables/usage-events.ts";
+} from "@/server/shared/db/tables/usage-events.ts";
+import { utcDate } from "@/shared/utc-date.ts";
 
 // The limits of a "good" result from https://web.dev/articles/vitals. A page is
 // slow when more than a quarter of its loads miss one. All but CLS, which has
@@ -49,6 +50,18 @@ function errorCounts({ from, isIncluded }: ReportWindow, whose: SQL): SQL {
     group by groups.id
     order by "isNew" desc, count desc, groups.id
     limit ${ERRORS_SHOWN}
+  `;
+}
+
+// The lists of errors stop at a limit, so they can't be counted instead.
+function errorTotals({ from, isIncluded }: ReportWindow): SQL {
+  return sql`
+    select count(distinct groups.id)::integer as "all",
+      (count(distinct groups.id)
+        filter (where groups.first_seen_at >= ${from}))::integer as "new"
+    from ${errorEvents} as saved
+    join ${errorGroups} as groups on groups.id = saved.group_id
+    where ${isIncluded}
   `;
 }
 
@@ -92,10 +105,12 @@ function readHealthReport(options: ReportOptions): Promise<HealthReport> {
     const signedOut = await tx.execute<ErrorCount>(
       errorCounts(window, sql`saved.user_id is null`),
     );
+    const totals = await tx.execute<ErrorTotals>(errorTotals(window));
     const failed = await tx.execute<FailedAction>(failedActions(window));
     const slow = await tx.execute<SlowPage>(slowPages(window));
     return {
       since: utcDate(options.from),
+      errorTotals: totals.rows[0] ?? { all: 0, new: 0 },
       signedInErrors: signedIn.rows,
       signedOutErrors: signedOut.rows,
       failedActions: failed.rows,

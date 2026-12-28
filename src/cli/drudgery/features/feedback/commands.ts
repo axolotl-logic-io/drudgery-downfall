@@ -3,18 +3,16 @@ import {
   command,
   commandGroup,
   type Parser,
-} from "#src/cli/drudgery/base/command.ts";
-import { REPORT_OPTIONS } from "#src/cli/drudgery/features/analytics/report-options.ts";
-import {
-  type FeedbackChoices,
-  printFeedback,
-} from "#src/cli/drudgery/features/feedback/read-feedback.ts";
+} from "@/cli/drudgery/base/command.ts";
+import { printFeedback } from "@/cli/drudgery/features/feedback/print-feedback.ts";
 import {
   type ExportChoices,
   OUTPUT_OPTION,
   saveExport,
-} from "#src/cli/drudgery/shared/save-export.ts";
-import { CLI_FEEDBACK_EXPORT_PATH } from "#src/shared/constants/cli.ts";
+} from "@/cli/drudgery/shared/save-export.ts";
+import type { FeedbackChoices } from "@/cli/shared/read-feedback.ts";
+import { WHO_OPTIONS } from "@/cli/shared/report-choices.ts";
+import { CLI_FEEDBACK_EXPORT_PATH } from "@/shared/constants/cli.ts";
 
 const FEEDBACK_COMMANDS: readonly Command[] = [
   commandGroup({
@@ -55,12 +53,12 @@ const FEEDBACK_COMMANDS: readonly Command[] = [
                 "Start at a date such as 2026-06-01, or this many days ago, such as 30d",
             },
             "include-tests": {
-              ...REPORT_OPTIONS["include-tests"],
+              ...WHO_OPTIONS["include-tests"],
               implies: "all",
               describe: "With --all, show feedback from test accounts too",
             },
             "exclude-admins": {
-              ...REPORT_OPTIONS["exclude-admins"],
+              ...WHO_OPTIONS["exclude-admins"],
               implies: "all",
               describe: "With --all, leave out feedback from admins",
             },

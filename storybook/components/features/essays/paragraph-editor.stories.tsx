@@ -9,11 +9,11 @@ import {
   SECTION_NODE,
   SECTIONS,
 } from "#storybook/shared/essays.ts";
-import { ParagraphEditor } from "@/client/features/essays/paragraph-editor.tsx";
 import type {
   ParagraphEditorView,
   ParagraphView,
 } from "@/domain/features/essays/paragraph.ts";
+import { ParagraphEditor } from "@/web/features/essays/paragraph-editor.tsx";
 
 const PARAGRAPHS: readonly ParagraphView[] = [
   INTRO_PARAGRAPH,

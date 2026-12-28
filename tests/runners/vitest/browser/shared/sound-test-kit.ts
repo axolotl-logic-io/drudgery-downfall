@@ -2,7 +2,7 @@ import { vi } from "vitest";
 import {
   SOUNDS,
   type SoundEffect,
-} from "@/client/features/sounds/sound-effects.ts";
+} from "@/web/features/sounds/sound-effects.ts";
 
 function listenForSounds(): () => readonly string[] {
   const played: string[] = [];

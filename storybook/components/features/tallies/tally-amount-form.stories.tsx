@@ -3,11 +3,11 @@ import preview from "#.storybook/preview.tsx";
 import type { PlayContext } from "#storybook/shared/play-open.ts";
 import { SEVEN_DAY_TALLY } from "#storybook/shared/tallies.ts";
 import { t } from "#tests/shared/site-text.ts";
-import { TallyAmountForm } from "@/client/features/tallies/tally-amount-form.tsx";
 import {
   AMOUNT_DECIMAL_PLACES,
   AMOUNT_WHOLE_DIGITS,
 } from "@/shared/constants/tallies.ts";
+import { TallyAmountForm } from "@/web/features/tallies/tally-amount-form.tsx";
 
 const TOO_MANY_DIGITS = 13;
 const TOO_LARGE_AMOUNT = "1".repeat(TOO_MANY_DIGITS);

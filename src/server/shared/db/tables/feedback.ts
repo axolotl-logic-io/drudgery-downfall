@@ -7,8 +7,8 @@ import {
   timestamp,
   uuid,
 } from "drizzle-orm/pg-core";
-import type { UserId } from "#src/domain/shared/ids.ts";
-import { FEEDBACK_MAX } from "#src/shared/constants/feedback.ts";
+import type { UserId } from "@/domain/shared/ids.ts";
+import { FEEDBACK_MAX } from "@/shared/constants/feedback.ts";
 import { users } from "./users.ts";
 
 // user_id is empty only when nobody was signed in.

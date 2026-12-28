@@ -1,5 +1,5 @@
-import type { Reports } from "#src/cli/drudgery-dashboard/features/analytics/reports.ts";
-import type { UseReport } from "#src/domain/features/analytics/reports.ts";
+import type { Reports } from "@/cli/drudgery-dashboard/features/analytics/reports.ts";
+import type { UseReport } from "@/domain/features/analytics/reports.ts";
 
 interface Measure {
   readonly name: string;

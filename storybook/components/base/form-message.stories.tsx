@@ -1,12 +1,12 @@
 import { fn } from "storybook/test";
 import preview from "#.storybook/preview.tsx";
-import { Button } from "@/client/base/button.tsx";
+import { Button } from "@/web/base/button.tsx";
 import {
   Alert,
   EmptyText,
   FormStatus,
   Notice,
-} from "@/client/base/form-message.tsx";
+} from "@/web/base/form-message.tsx";
 
 const onUndo = fn();
 
