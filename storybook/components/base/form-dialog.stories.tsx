@@ -1,9 +1,9 @@
 import preview from "#.storybook/preview.tsx";
 import { playOpen } from "#storybook/shared/play-open.ts";
-import { Button } from "@/client/base/button.tsx";
-import { DialogActions, DialogCancel } from "@/client/base/dialog-actions.tsx";
-import { TextField } from "@/client/base/field.tsx";
-import { FormDialog } from "@/client/base/form-dialog.tsx";
+import { Button } from "@/web/base/button.tsx";
+import { DialogActions, DialogCancel } from "@/web/base/dialog-actions.tsx";
+import { TextField } from "@/web/base/field.tsx";
+import { FormDialog } from "@/web/base/form-dialog.tsx";
 
 const meta = preview.meta({
   component: FormDialog,

@@ -6,9 +6,9 @@ import {
 } from "#tests/runners/vitest/browser/shared/sound-test-kit.ts";
 import { settled } from "#tests/runners/vitest/browser/shared/stable/browser.ts";
 import { sampleUserId } from "#tests/runners/vitest/shared/id-test-kit.ts";
-import { CurrentTimerProvider } from "@/client/features/timer/current-timer-provider.tsx";
-import { SharedTimer } from "@/client/features/timer/shared-timer.tsx";
 import type { TimerSchedule } from "@/domain/features/timer/schedule.ts";
+import { CurrentTimerProvider } from "@/web/features/timer/current-timer-provider.tsx";
+import { SharedTimer } from "@/web/features/timer/shared-timer.tsx";
 import {
   minutesAfter,
   PANEL_ACCOUNT,

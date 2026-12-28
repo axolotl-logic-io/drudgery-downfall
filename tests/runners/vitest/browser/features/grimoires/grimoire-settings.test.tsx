@@ -11,8 +11,8 @@ import { t } from "#tests/shared/site-text.ts";
 import { named } from "#tests/shared/stable/named.ts";
 import { changeGrimoireStatusAction } from "@/actions/features/grimoires/grimoire-actions.ts";
 import { renameGrimoireAction } from "@/actions/features/grimoires/rename-grimoire-action.ts";
-import { GrimoireSettings } from "@/client/features/grimoires/grimoire-settings.tsx";
 import { GRIMOIRE_NAME_MAX } from "@/shared/constants/grimoires.ts";
+import { GrimoireSettings } from "@/web/features/grimoires/grimoire-settings.tsx";
 
 const DROPPED = new TypeError("Failed to fetch");
 

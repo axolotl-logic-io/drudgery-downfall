@@ -9,11 +9,11 @@ import {
 import { samplePassage, sampleTask } from "#tests/shared/passage-test-kit.ts";
 import { t } from "#tests/shared/site-text.ts";
 import { named } from "#tests/shared/stable/named.ts";
-import { GrimoiresBrowse } from "@/client/features/grimoires/grimoires-browse.tsx";
-import type { PassageSummary } from "@/client/features/passages/passage-summary.ts";
 import type { GrimoireListEntry } from "@/domain/features/grimoires/grimoire-list.ts";
 import type { GrimoireId } from "@/domain/shared/ids.ts";
 import { grimoirePath } from "@/shared/features/grimoires/grimoire-path.ts";
+import { GrimoiresBrowse } from "@/web/features/grimoires/grimoires-browse.tsx";
+import type { PassageSummary } from "@/web/features/passages/passage-summary.ts";
 
 const CREATED_AT = new Date("2026-06-01T12:00:00Z");
 

@@ -1,9 +1,9 @@
 import type { Metadata } from "next";
 import { getTranslations } from "next-intl/server";
 import type { JSX } from "react";
-import { Badlands } from "@/client/features/fights/badlands.tsx";
-import { readBadlands } from "@/client/features/fights/badlands-reads.ts";
 import { requireUser } from "@/server/features/accounts/current-user.ts";
+import { Badlands } from "@/web/features/fights/badlands.tsx";
+import { readBadlands } from "@/web/features/fights/badlands-reads.ts";
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations();

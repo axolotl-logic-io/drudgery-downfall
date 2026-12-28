@@ -3,11 +3,11 @@ import {
   sampleGrimoireId,
   samplePassageId,
 } from "#tests/runners/vitest/shared/id-test-kit.ts";
-import { ParagraphEditor } from "@/client/features/essays/paragraph-editor.tsx";
 import type {
   ParagraphEditorView,
   ParagraphView,
 } from "@/domain/features/essays/paragraph.ts";
+import { ParagraphEditor } from "@/web/features/essays/paragraph-editor.tsx";
 
 type EditorProps = ComponentProps<typeof ParagraphEditor>;
 

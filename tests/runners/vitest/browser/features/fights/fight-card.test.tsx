@@ -5,12 +5,12 @@ import { GNOME } from "#tests/shared/fight-view-test-kit.ts";
 import { t } from "#tests/shared/site-text.ts";
 import { named } from "#tests/shared/stable/named.ts";
 import { changeFightAction } from "@/actions/features/fights/fight-actions.ts";
-import { FightCard } from "@/client/features/fights/fight-card.tsx";
-import type { FightView } from "@/client/features/fights/fight-view.ts";
 import {
   FIGHT_ID,
   type FightInProgress,
 } from "@/domain/features/fights/fight.ts";
+import { FightCard } from "@/web/features/fights/fight-card.tsx";
+import type { FightView } from "@/web/features/fights/fight-view.ts";
 
 const FIGHT: FightInProgress = {
   id: FIGHT_ID.parse("6a12f405-0462-4ef5-b12a-fdec8273ed22"),

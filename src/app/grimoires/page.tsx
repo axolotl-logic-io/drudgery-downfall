@@ -2,12 +2,12 @@ import type { Metadata } from "next";
 import { getTranslations } from "next-intl/server";
 import type { JSX } from "react";
 import { answerInvitationAction } from "@/actions/features/grimoires/membership-actions.ts";
-import { Alert } from "@/client/base/form-message.tsx";
-import { PageWorkspace } from "@/client/base/page-workspace.tsx";
-import { Grimoires } from "@/client/features/grimoires/grimoires.tsx";
-import { PendingGrimoires } from "@/client/features/grimoires/pending-grimoires.tsx";
 import { requireUser } from "@/server/features/accounts/current-user.ts";
 import { readGrimoiresPage } from "@/server/features/grimoires/grimoires-page-reads.ts";
+import { Alert } from "@/web/base/form-message.tsx";
+import { PageWorkspace } from "@/web/base/page-workspace.tsx";
+import { Grimoires } from "@/web/features/grimoires/grimoires.tsx";
+import { PendingGrimoires } from "@/web/features/grimoires/pending-grimoires.tsx";
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations();

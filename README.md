@@ -62,7 +62,7 @@ src/
       features/
       main.ts
 
-  client/           components and hooks, for the browser
+  web/              components and hooks, for the browser
     base/           components that know nothing about the app
     features/       each feature's components and hooks
     shared/         hooks that no feature owns
@@ -75,7 +75,7 @@ src/
     features/
     shared/         code that no feature owns
 
-  shared/           small plain functions that client and server both use
+  shared/           small plain functions that every part can use
     constants/      limits and other fixed values
     features/
 

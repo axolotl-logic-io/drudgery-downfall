@@ -1,10 +1,10 @@
 import preview from "#.storybook/preview.tsx";
 import { ON_BREAK, stopClock, WORKING } from "#storybook/shared/timer.ts";
+import type { TimerSchedule } from "@/domain/features/timer/schedule.ts";
 import {
   InvalidTimer,
   TimerDisplay,
-} from "@/client/features/timer/timer-display.tsx";
-import type { TimerSchedule } from "@/domain/features/timer/schedule.ts";
+} from "@/web/features/timer/timer-display.tsx";
 
 const LONG_WORK: TimerSchedule = {
   workMinutes: 90,

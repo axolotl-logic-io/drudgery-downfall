@@ -2,8 +2,8 @@ import type { ComponentType, JSX } from "react";
 import preview from "#.storybook/preview.tsx";
 import { GLUTTON } from "#tests/shared/fight-view-test-kit.ts";
 import { t } from "#tests/shared/site-text.ts";
-import { Button } from "@/client/base/button.tsx";
-import { FightPortrait } from "@/client/features/fights/fight-portrait.tsx";
+import { Button } from "@/web/base/button.tsx";
+import { FightPortrait } from "@/web/features/fights/fight-portrait.tsx";
 
 function cardFrame(Story: ComponentType): JSX.Element {
   return (

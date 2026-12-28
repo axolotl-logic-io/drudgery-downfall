@@ -2,12 +2,12 @@
 
 import { useTranslations } from "next-intl";
 import { type JSX, useEffect } from "react";
-import { Button } from "@/client/base/button.tsx";
-import { reportShownError } from "@/client/features/analytics/error-tracking.ts";
-import { PageHeader } from "@/client/features/site/page-header.tsx";
-import { TIMER_PLACE } from "@/client/features/site/places.ts";
-import { PanelLink, SitePanel } from "@/client/features/site/site-panel.tsx";
 import { HOME_PATH } from "@/shared/constants/routes.ts";
+import { Button } from "@/web/base/button.tsx";
+import { reportShownError } from "@/web/features/analytics/error-tracking.ts";
+import { PageHeader } from "@/web/features/site/page-header.tsx";
+import { TIMER_PLACE } from "@/web/features/site/places.ts";
+import { PanelLink, SitePanel } from "@/web/features/site/site-panel.tsx";
 
 export default function HeaderError({
   error,

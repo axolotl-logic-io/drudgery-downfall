@@ -1,7 +1,7 @@
 import { fn } from "storybook/test";
 import preview from "#.storybook/preview.tsx";
-import { Icon } from "@/client/base/icon.tsx";
-import { FolioPin, PinnedCard } from "@/client/features/pins/pinned-card.tsx";
+import { Icon } from "@/web/base/icon.tsx";
+import { FolioPin, PinnedCard } from "@/web/features/pins/pinned-card.tsx";
 
 const TASKS_ID = "tasks";
 const NOTES_ID = "notes";

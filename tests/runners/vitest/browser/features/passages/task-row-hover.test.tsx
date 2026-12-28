@@ -11,9 +11,9 @@ import {
 import { samplePassage, sampleTask } from "#tests/shared/passage-test-kit.ts";
 import { t } from "#tests/shared/site-text.ts";
 import { containing, named } from "#tests/shared/stable/named.ts";
-import { CompactTaskRow } from "@/client/features/passages/compact-task-row.tsx";
-import { TaskRow } from "@/client/features/passages/task-row.tsx";
-import { StreakSquare } from "@/client/features/streaks/streak-square.tsx";
+import { CompactTaskRow } from "@/web/features/passages/compact-task-row.tsx";
+import { TaskRow } from "@/web/features/passages/task-row.tsx";
+import { StreakSquare } from "@/web/features/streaks/streak-square.tsx";
 
 const PASSAGE = samplePassage({ id: samplePassageId(), name: "Tasks" });
 const TASK = sampleTask({ id: sampleTaskId(), text: "Renew the passport" });

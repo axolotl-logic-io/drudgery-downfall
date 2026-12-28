@@ -1,8 +1,8 @@
 import { fn } from "storybook/test";
 import preview from "#.storybook/preview.tsx";
 import { CURRENT_PARAGRAPH } from "#storybook/shared/essays.ts";
-import { ParagraphConflictPanel } from "@/client/features/essays/paragraph-conflict.tsx";
 import type { ParagraphConflict } from "@/domain/features/essays/paragraph.ts";
+import { ParagraphConflictPanel } from "@/web/features/essays/paragraph-conflict.tsx";
 
 const CONFLICT: ParagraphConflict = {
   kind: "conflict",

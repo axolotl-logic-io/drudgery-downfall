@@ -1,7 +1,7 @@
 import type { ComponentProps } from "react";
 import { fn } from "storybook/test";
-import { PinnedCard } from "@/client/features/pins/pinned-card.tsx";
-import type { PinnedTiles } from "@/client/features/pins/pinned-tiles.tsx";
+import { PinnedCard } from "@/web/features/pins/pinned-card.tsx";
+import type { PinnedTiles } from "@/web/features/pins/pinned-tiles.tsx";
 import { PIN_ROWS } from "./pins.ts";
 
 const onPin = fn();

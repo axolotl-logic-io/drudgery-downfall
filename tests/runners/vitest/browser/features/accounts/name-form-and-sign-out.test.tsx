@@ -18,9 +18,9 @@ import {
   signOutAction,
   signOutEverywhereAction,
 } from "@/actions/features/accounts/settings-actions.ts";
-import { NameForm } from "@/client/features/accounts/name-form.tsx";
-import { SignOutButtons } from "@/client/features/accounts/sign-out-buttons.tsx";
 import { USER_NAME_MAX } from "@/shared/constants/accounts.ts";
+import { NameForm } from "@/web/features/accounts/name-form.tsx";
+import { SignOutButtons } from "@/web/features/accounts/sign-out-buttons.tsx";
 import { button, nameField } from "./account-form-test-kit.ts";
 
 describe("the name form", () => {

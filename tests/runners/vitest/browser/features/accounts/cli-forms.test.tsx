@@ -12,8 +12,6 @@ import {
   answerCliAction,
   approveDeviceAction,
 } from "@/actions/features/accounts/cli-actions.ts";
-import { CliApprovalForm } from "@/client/features/accounts/cli-approval-form.tsx";
-import { CliDeviceForm } from "@/client/features/accounts/cli-device-form.tsx";
 import {
   CLI_ANSWER_FIELD,
   CLI_ANSWERS,
@@ -21,6 +19,8 @@ import {
   CLI_CODE_FIELD,
   CLI_REQUEST_FIELD,
 } from "@/shared/constants/cli.ts";
+import { CliApprovalForm } from "@/web/features/accounts/cli-approval-form.tsx";
+import { CliDeviceForm } from "@/web/features/accounts/cli-device-form.tsx";
 import { button } from "./account-form-test-kit.ts";
 
 const DROPPED = new TypeError("Failed to fetch");

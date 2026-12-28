@@ -1,6 +1,6 @@
 import { type JSX, useCallback } from "react";
-import { Button } from "@/client/base/button.tsx";
-import { useNotification } from "@/client/shared/use-notification.ts";
+import { Button } from "@/web/base/button.tsx";
+import { useNotification } from "@/web/shared/use-notification.ts";
 
 function NotificationExample({
   saveLabel,

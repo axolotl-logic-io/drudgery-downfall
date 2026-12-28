@@ -4,8 +4,8 @@ import {
   sampleTaskId,
 } from "#tests/runners/vitest/shared/id-test-kit.ts";
 import { t } from "#tests/shared/site-text.ts";
-import { changeStatus } from "@/client/features/passages/change-status.ts";
 import type { TaskChange } from "@/domain/features/passages/task.ts";
+import { changeStatus } from "@/web/features/passages/change-status.ts";
 
 const TASK = sampleTaskId();
 const NEXT_NUMBER = 9;

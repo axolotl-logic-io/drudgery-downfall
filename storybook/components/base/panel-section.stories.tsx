@@ -1,9 +1,5 @@
 import preview from "#.storybook/preview.tsx";
-import {
-  PanelLabel,
-  PanelRows,
-  PanelRule,
-} from "@/client/base/panel-section.tsx";
+import { PanelLabel, PanelRows, PanelRule } from "@/web/base/panel-section.tsx";
 
 const meta = preview.meta({
   component: PanelRows,

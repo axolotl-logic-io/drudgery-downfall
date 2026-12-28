@@ -2,12 +2,12 @@ import type { ComponentProps, JSX } from "react";
 import { FOX_GRIMOIRE } from "#tests/runners/vitest/browser/shared/grimoire-samples.ts";
 import { quickAdd } from "#tests/runners/vitest/browser/shared/parts/quick-add/browser.ts";
 import { renderInSite } from "#tests/runners/vitest/browser/shared/render-in-site-test-kit.tsx";
-import { QuickAdd } from "@/client/features/quick-add/quick-add.tsx";
-import { PageHeader, SiteLinks } from "@/client/features/site/page-header.tsx";
-import { SitePanel } from "@/client/features/site/site-panel.tsx";
 import { PASSAGE_ID } from "@/domain/features/passages/passage.ts";
 import type { QuickAddGrimoire } from "@/domain/features/quick-add/quick-add.ts";
 import { GRIMOIRE_ID } from "@/domain/shared/ids.ts";
+import { QuickAdd } from "@/web/features/quick-add/quick-add.tsx";
+import { PageHeader, SiteLinks } from "@/web/features/site/page-header.tsx";
+import { SitePanel } from "@/web/features/site/site-panel.tsx";
 
 const PLANS_ID = PASSAGE_ID.parse("6b778253-0b8a-4c2f-9072-3768bccb3e56");
 const SKETCHES_ID = PASSAGE_ID.parse("ddd24b82-23a2-4b82-80c5-886b70093227");

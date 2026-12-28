@@ -3,8 +3,8 @@ import { hydrateRoot, type Root } from "react-dom/client";
 import { renderToString } from "react-dom/server";
 import { afterEach, describe, expect, test, vi } from "vitest";
 import { page } from "vitest/browser";
-import { LocalTime } from "@/client/base/local-time.tsx";
-import { formatTime } from "@/client/base/time-format.ts";
+import { LocalTime } from "@/web/base/local-time.tsx";
+import { formatTime } from "@/web/base/time-format.ts";
 
 const INSTANT = new Date("2026-10-13T00:16:00Z");
 

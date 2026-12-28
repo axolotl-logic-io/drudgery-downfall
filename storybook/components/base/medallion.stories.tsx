@@ -1,6 +1,6 @@
 import preview from "#.storybook/preview.tsx";
-import { Icon } from "@/client/base/icon.tsx";
-import { Medallion } from "@/client/base/medallion.tsx";
+import { Icon } from "@/web/base/icon.tsx";
+import { Medallion } from "@/web/base/medallion.tsx";
 
 const meta = preview.meta({
   component: Medallion,

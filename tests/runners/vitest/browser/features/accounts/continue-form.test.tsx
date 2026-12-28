@@ -14,17 +14,17 @@ import { chooseOption } from "#tests/runners/vitest/browser/shared/stable/combob
 import { t } from "#tests/shared/site-text.ts";
 import { named } from "#tests/shared/stable/named.ts";
 import { continueSignInAction } from "@/actions/features/accounts/continue-sign-in-action.ts";
-import { ContinueForm } from "@/client/features/accounts/continue-form.tsx";
-import {
-  localTimeZone,
-  timeZoneChoices,
-} from "@/client/features/accounts/time-zone.ts";
 import type { FormState } from "@/domain/shared/form-state.ts";
 import { SiteTextProvider } from "@/i18n/site-text-provider.tsx";
 import {
   DEFAULT_TIME_ZONE,
   USER_NAME_MAX,
 } from "@/shared/constants/accounts.ts";
+import { ContinueForm } from "@/web/features/accounts/continue-form.tsx";
+import {
+  localTimeZone,
+  timeZoneChoices,
+} from "@/web/features/accounts/time-zone.ts";
 
 const TIME_ZONES = timeZoneChoices();
 

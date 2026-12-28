@@ -1,7 +1,7 @@
 import preview from "#.storybook/preview.tsx";
 import { t } from "#tests/shared/site-text.ts";
-import { NameForm } from "@/client/features/accounts/name-form.tsx";
-import { SettingsSection } from "@/client/features/accounts/settings-section.tsx";
+import { NameForm } from "@/web/features/accounts/name-form.tsx";
+import { SettingsSection } from "@/web/features/accounts/settings-section.tsx";
 
 const meta = preview.meta({
   component: SettingsSection,

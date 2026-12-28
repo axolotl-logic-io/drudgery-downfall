@@ -20,10 +20,10 @@ import { t } from "#tests/shared/site-text.ts";
 import { containing, named } from "#tests/shared/stable/named.ts";
 import { smallTargets } from "#tests/shared/touch-targets-test-kit.ts";
 import { changeTaskAction } from "@/actions/features/passages/task-actions.ts";
-import { EditablePassage } from "@/client/features/passages/editable-passage.tsx";
 import type { Passage } from "@/domain/features/passages/passage.ts";
 import type { Task } from "@/domain/features/passages/task.ts";
 import { TASK_LINE_MAX } from "@/shared/constants/passages.ts";
+import { EditablePassage } from "@/web/features/passages/editable-passage.tsx";
 
 const GRIMOIRE_ID = sampleGrimoireId();
 const TASKS = samplePassage({

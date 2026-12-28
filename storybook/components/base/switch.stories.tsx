@@ -1,6 +1,6 @@
 import { fn } from "storybook/test";
 import preview from "#.storybook/preview.tsx";
-import { Switch } from "@/client/base/switch.tsx";
+import { Switch } from "@/web/base/switch.tsx";
 
 const meta = preview.meta({
   component: Switch,

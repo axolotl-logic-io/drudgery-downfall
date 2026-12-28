@@ -16,9 +16,9 @@ function customProperties(css: string): ReadonlyMap<string, string> {
 const STYLES = Object.values(
   import.meta.glob<string>(
     [
-      "/src/client/features/appearance/theme.css",
-      "/src/client/features/fights/fight-layout.css",
-      "/src/client/features/timer/timer-layout.css",
+      "/src/web/features/appearance/theme.css",
+      "/src/web/features/fights/fight-layout.css",
+      "/src/web/features/timer/timer-layout.css",
     ],
     { query: "?raw", import: "default", eager: true },
   ),

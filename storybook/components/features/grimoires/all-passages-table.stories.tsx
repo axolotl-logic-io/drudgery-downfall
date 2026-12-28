@@ -1,8 +1,8 @@
 import { fn } from "storybook/test";
 import preview from "#.storybook/preview.tsx";
 import { PASSAGE_PINS, PASSAGES } from "#storybook/shared/grimoires.ts";
-import { Button } from "@/client/base/button.tsx";
-import { AllPassagesTable } from "@/client/features/grimoires/all-passages-table.tsx";
+import { Button } from "@/web/base/button.tsx";
+import { AllPassagesTable } from "@/web/features/grimoires/all-passages-table.tsx";
 
 const pinPassage = fn();
 

@@ -4,7 +4,7 @@ import type { PlayContext } from "#storybook/shared/play-open.ts";
 import { TIME_ZONES } from "#storybook/shared/time-zones.ts";
 import { t } from "#tests/shared/site-text.ts";
 import { continueSignInAction } from "@/actions/features/accounts/continue-sign-in-action.ts";
-import { ContinueForm } from "@/client/features/accounts/continue-form.tsx";
+import { ContinueForm } from "@/web/features/accounts/continue-form.tsx";
 
 const meta = preview.meta({
   component: ContinueForm,

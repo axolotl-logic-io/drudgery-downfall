@@ -4,9 +4,9 @@ import preview from "#.storybook/preview.tsx";
 import { MEMBER_ID, OWNER_ID } from "#storybook/shared/people.ts";
 import type { PlayContext } from "#storybook/shared/play-open.ts";
 import { t } from "#tests/shared/site-text.ts";
-import { PersonRow } from "@/client/features/grimoires/grimoire-person-row.tsx";
 import type { GrimoirePerson } from "@/domain/features/grimoires/membership.ts";
 import { USER_ID } from "@/domain/shared/ids.ts";
+import { PersonRow } from "@/web/features/grimoires/grimoire-person-row.tsx";
 
 const OWNER: GrimoirePerson = { id: OWNER_ID, displayName: "Ada Lovelace" };
 const MEMBER: GrimoirePerson = { id: MEMBER_ID, displayName: "Grace Hopper" };

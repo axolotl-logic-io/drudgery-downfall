@@ -1,8 +1,8 @@
 import type { Metadata } from "next";
 import { getTranslations } from "next-intl/server";
 import type { JSX } from "react";
-import { InvalidTimer } from "@/client/features/timer/timer-display.tsx";
-import { TimerLinkPage } from "@/client/features/timer/timer-link-page.tsx";
+import { InvalidTimer } from "@/web/features/timer/timer-display.tsx";
+import { TimerLinkPage } from "@/web/features/timer/timer-link-page.tsx";
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations();

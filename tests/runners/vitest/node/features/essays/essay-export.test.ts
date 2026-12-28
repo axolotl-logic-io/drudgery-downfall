@@ -1,18 +1,18 @@
 import { describe, expect, test } from "vitest";
 import { sampleNodeId } from "#tests/runners/vitest/shared/id-test-kit.ts";
 import { t } from "#tests/shared/site-text.ts";
-import {
-  exportBlocks,
-  exportFilename,
-  exportMarkdown,
-  exportPlain,
-} from "@/client/features/essays/export-formats.ts";
 import type { ExportCitation } from "@/domain/features/essays/essay-export.ts";
 import type { OutlineNode } from "@/domain/features/essays/outline.ts";
 import { flattenEssay } from "@/server/features/essays/essay-export.ts";
 import { entryFromBib } from "@/server/features/zotero/api/works-cited.ts";
 import { citationMarker } from "@/shared/features/essays/citation-marker.ts";
 import { paragraphText } from "@/shared/features/essays/paragraph.ts";
+import {
+  exportBlocks,
+  exportFilename,
+  exportMarkdown,
+  exportPlain,
+} from "@/web/features/essays/export-formats.ts";
 
 function section(name: string, parentId: OutlineNode["parentId"]): OutlineNode {
   return {

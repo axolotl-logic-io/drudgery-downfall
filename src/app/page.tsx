@@ -1,17 +1,17 @@
 import type { Metadata } from "next";
 import { getTranslations } from "next-intl/server";
 import type { JSX } from "react";
-import { PageWorkspace } from "@/client/base/page-workspace.tsx";
-import { FightCard } from "@/client/features/fights/fight-card.tsx";
-import { fightView } from "@/client/features/fights/fight-view.ts";
-import { Vitals } from "@/client/features/health/vitals.tsx";
-import { HomePins } from "@/client/features/home/home-pins.tsx";
-import { HomeInbox } from "@/client/features/inbox/home-inbox.tsx";
-import { RecurringTasks } from "@/client/features/streaks/recurring-tasks.tsx";
 import { awakeTasks, inboxTasks } from "@/rules/features/inbox/inbox.ts";
 import { requireUser } from "@/server/features/accounts/current-user.ts";
 import { readActivityNow } from "@/server/features/health/health-reads.ts";
 import { readHome } from "@/server/features/home/home-reads.ts";
+import { PageWorkspace } from "@/web/base/page-workspace.tsx";
+import { FightCard } from "@/web/features/fights/fight-card.tsx";
+import { fightView } from "@/web/features/fights/fight-view.ts";
+import { Vitals } from "@/web/features/health/vitals.tsx";
+import { HomePins } from "@/web/features/home/home-pins.tsx";
+import { HomeInbox } from "@/web/features/inbox/home-inbox.tsx";
+import { RecurringTasks } from "@/web/features/streaks/recurring-tasks.tsx";
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations();

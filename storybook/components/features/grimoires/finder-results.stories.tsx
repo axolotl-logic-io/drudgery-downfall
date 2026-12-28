@@ -1,12 +1,12 @@
 import preview from "#.storybook/preview.tsx";
 import { ENTRIES } from "#storybook/shared/grimoire-entries.ts";
+import { grimoirePath } from "@/shared/features/grimoires/grimoire-path.ts";
 import {
   FinderLink,
   FinderRow,
-} from "@/client/features/grimoires/finder-results.tsx";
-import { GrimoireMarks } from "@/client/features/grimoires/grimoire-marks.tsx";
-import { GrimoireSeal } from "@/client/features/grimoires/grimoire-seal.tsx";
-import { grimoirePath } from "@/shared/features/grimoires/grimoire-path.ts";
+} from "@/web/features/grimoires/finder-results.tsx";
+import { GrimoireMarks } from "@/web/features/grimoires/grimoire-marks.tsx";
+import { GrimoireSeal } from "@/web/features/grimoires/grimoire-seal.tsx";
 
 const meta = preview.meta({
   component: FinderRow,

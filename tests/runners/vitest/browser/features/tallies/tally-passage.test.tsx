@@ -12,14 +12,14 @@ import {
   incrementTallyAction,
   undoIncrementAction,
 } from "@/actions/features/tallies/tally-actions.ts";
-import { EditablePassage } from "@/client/features/passages/editable-passage.tsx";
-import { GrimoireCardTasks } from "@/client/features/passages/grimoire-card-tasks.tsx";
 import type { Task } from "@/domain/features/passages/task.ts";
 import {
   AMOUNT_DECIMAL_PLACES,
   AMOUNT_WHOLE_DIGITS,
   TALLY_DAYS,
 } from "@/shared/constants/tallies.ts";
+import { EditablePassage } from "@/web/features/passages/editable-passage.tsx";
+import { GrimoireCardTasks } from "@/web/features/passages/grimoire-card-tasks.tsx";
 import {
   BOOKS,
   TALLY_GRIMOIRE,

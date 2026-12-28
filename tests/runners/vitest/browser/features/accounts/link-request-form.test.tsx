@@ -5,9 +5,9 @@ import { holdAction } from "#tests/runners/vitest/browser/shared/hold-action-tes
 import { render } from "#tests/runners/vitest/browser/shared/render-with-text-test-kit.tsx";
 import { t } from "#tests/shared/site-text.ts";
 import { named } from "#tests/shared/stable/named.ts";
-import { LinkRequestForm } from "@/client/features/accounts/link-request-form.tsx";
 import type { LinkRequestState } from "@/domain/features/accounts/link-request-state.ts";
 import { SIGN_IN_LINK_MINUTES } from "@/shared/constants/accounts.ts";
+import { LinkRequestForm } from "@/web/features/accounts/link-request-form.tsx";
 
 const EMAIL = "mabel@example.com";
 

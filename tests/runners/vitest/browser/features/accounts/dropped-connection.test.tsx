@@ -10,10 +10,10 @@ import {
   setTimeZoneAction,
   signOutEverywhereAction,
 } from "@/actions/features/accounts/settings-actions.ts";
-import { ContinueForm } from "@/client/features/accounts/continue-form.tsx";
-import { LinkRequestForm } from "@/client/features/accounts/link-request-form.tsx";
-import { SignOutButtons } from "@/client/features/accounts/sign-out-buttons.tsx";
-import { TimeZoneForm } from "@/client/features/accounts/time-zone-form.tsx";
+import { ContinueForm } from "@/web/features/accounts/continue-form.tsx";
+import { LinkRequestForm } from "@/web/features/accounts/link-request-form.tsx";
+import { SignOutButtons } from "@/web/features/accounts/sign-out-buttons.tsx";
+import { TimeZoneForm } from "@/web/features/accounts/time-zone-form.tsx";
 import { button, nameField } from "./account-form-test-kit.ts";
 
 const DROPPED = new TypeError("Failed to fetch");

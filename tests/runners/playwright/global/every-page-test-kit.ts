@@ -1,9 +1,9 @@
+import { grimoirePath } from "@/shared/features/grimoires/grimoire-path.ts";
 import {
   essayExportPath,
   paragraphPath,
-} from "@/client/shared/features/essays/essay-path.ts";
-import { sharedTimerPath } from "@/client/shared/features/timer/shared-timer-path.ts";
-import { grimoirePath } from "@/shared/features/grimoires/grimoire-path.ts";
+} from "@/web/shared/features/essays/essay-path.ts";
+import { sharedTimerPath } from "@/web/shared/features/timer/shared-timer-path.ts";
 import type { SeededSite } from "./seeded-site-test-kit.ts";
 
 const PAGE_LIMIT = 4;

@@ -1,19 +1,19 @@
 import type { Metadata } from "next";
 import { getTranslations } from "next-intl/server";
 import type { JSX } from "react";
-import { Stack } from "@/client/base/stack.tsx";
-import { NameForm } from "@/client/features/accounts/name-form.tsx";
-import { SettingsSection } from "@/client/features/accounts/settings-section.tsx";
-import { SignOutButtons } from "@/client/features/accounts/sign-out-buttons.tsx";
+import { requireUser } from "@/server/features/accounts/current-user.ts";
+import { readAnalyticsSettings } from "@/server/features/analytics/analytics-settings-reads.ts";
+import { Stack } from "@/web/base/stack.tsx";
+import { NameForm } from "@/web/features/accounts/name-form.tsx";
+import { SettingsSection } from "@/web/features/accounts/settings-section.tsx";
+import { SignOutButtons } from "@/web/features/accounts/sign-out-buttons.tsx";
 import {
   currentTimeZone,
   timeZoneChoices,
-} from "@/client/features/accounts/time-zone.ts";
-import { TimeZoneForm } from "@/client/features/accounts/time-zone-form.tsx";
-import { AnalyticsSettings } from "@/client/features/analytics/settings-analytics.tsx";
-import { SoundChoices } from "@/client/features/sounds/sound-choices.tsx";
-import { requireUser } from "@/server/features/accounts/current-user.ts";
-import { readAnalyticsSettings } from "@/server/features/analytics/analytics-settings-reads.ts";
+} from "@/web/features/accounts/time-zone.ts";
+import { TimeZoneForm } from "@/web/features/accounts/time-zone-form.tsx";
+import { AnalyticsSettings } from "@/web/features/analytics/settings-analytics.tsx";
+import { SoundChoices } from "@/web/features/sounds/sound-choices.tsx";
 
 const NAME_ID = "name";
 const SOUNDS_ID = "sounds";

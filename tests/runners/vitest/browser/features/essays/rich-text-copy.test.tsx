@@ -5,8 +5,8 @@ import { sampleNodeId } from "#tests/runners/vitest/shared/id-test-kit.ts";
 import { requireTestCondition } from "#tests/shared/condition-test-kit.ts";
 import { t } from "#tests/shared/site-text.ts";
 import { named } from "#tests/shared/stable/named.ts";
-import { ExportPage } from "@/client/features/essays/export-page.tsx";
 import type { EssayExport } from "@/domain/features/essays/essay-export.ts";
+import { ExportPage } from "@/web/features/essays/export-page.tsx";
 
 describe("an essay's rich text copy", () => {
   test("puts the title, headings, paragraphs and italic works on the clipboard as formatted HTML", async () => {

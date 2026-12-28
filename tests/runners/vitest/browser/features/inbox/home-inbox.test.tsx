@@ -16,10 +16,10 @@ import { smallTargets } from "#tests/shared/touch-targets-test-kit.ts";
 import { changeSnoozesAction } from "@/actions/features/inbox/snooze-actions.ts";
 import { changeTaskAction } from "@/actions/features/passages/task-actions.ts";
 import { markTaskPeriodAction } from "@/actions/features/streaks/streak-actions.ts";
-import { HomeInbox } from "@/client/features/inbox/home-inbox.tsx";
 import type { MoveGrimoire } from "@/domain/features/passages/move-choices.ts";
 import { inboxTasks } from "@/rules/features/inbox/inbox.ts";
 import { grimoirePath } from "@/shared/features/grimoires/grimoire-path.ts";
+import { HomeInbox } from "@/web/features/inbox/home-inbox.tsx";
 
 const ADDRESS = { grimoireId: STREAK_GRIMOIRE.grimoire.id, number: 2 } as const;
 const HOME: Parameters<typeof inboxTasks>[0] = {

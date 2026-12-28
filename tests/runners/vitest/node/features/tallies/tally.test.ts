@@ -3,14 +3,14 @@ import {
   samplePassageId,
   sampleTaskId,
 } from "#tests/runners/vitest/shared/id-test-kit.ts";
+import type { TallyGrimoire } from "@/domain/features/tallies/tally.ts";
+import { TALLY_DAYS } from "@/shared/constants/tallies.ts";
 import {
   formatTally,
   parseAmount,
   plainAmount,
-} from "@/client/features/tallies/amount.ts";
-import { tallyDays, withTallyChange } from "@/client/features/tallies/tally.ts";
-import type { TallyGrimoire } from "@/domain/features/tallies/tally.ts";
-import { TALLY_DAYS } from "@/shared/constants/tallies.ts";
+} from "@/web/features/tallies/amount.ts";
+import { tallyDays, withTallyChange } from "@/web/features/tallies/tally.ts";
 
 const PASSAGE = samplePassageId("2f7d0c1e-5a3b-4c6d-8e9f-0a1b2c3d4e5f");
 const WORDS = sampleTaskId("9c1d2e3f-4a5b-4c6d-9e7f-8a9b0c1d2e3f");
