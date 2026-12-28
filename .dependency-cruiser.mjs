@@ -1,10 +1,12 @@
 const LAYERS =
   "^src/(actions|app|cli|client|data|domain|i18n|rules|server|shared)/";
-const SPLIT = "actions|cli|client|data|domain|rules|server";
-const SPLIT_CATEGORY = `^src/(${SPLIT})/`;
+// Each program in cli/ is split by itself.
+const PROGRAMS = "cli/[^/]+";
+const SPLIT = `actions|${PROGRAMS}|client|data|domain|rules|server`;
+const SPLIT_CATEGORY = "^src/(actions|cli|client|data|domain|rules|server)/";
 const SPLIT_FOLDER = [
   `^src/(${SPLIT})/(features/[^/]+|shared)/`,
-  "^src/cli/(base/|main[.]ts$)",
+  "^src/cli/(drudgery|drudgery-dashboard)/(base/|main[.]ts$)",
   "^src/client/base/",
   "^src/server/constants/",
 ];
@@ -110,7 +112,12 @@ export default {
 
     onlyFrom("i18n", ["i18n"]),
     onlyFrom("cli", ["cli", "domain", "shared"]),
-    onlyFrom("cli/base", ["cli/base"]),
+    onlyFrom("cli/drudgery", ["cli/drudgery", "domain", "shared"]),
+    onlyFrom("cli/drudgery/base", ["cli/drudgery/base"]),
+    onlyFrom("cli/drudgery-dashboard/base", [
+      "cli/drudgery-dashboard/base",
+      "cli/drudgery/base",
+    ]),
     {
       name: "cli-stands-alone",
       comment:

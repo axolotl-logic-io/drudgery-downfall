@@ -30,16 +30,17 @@ import {
   POST as answerPost,
   GET as startApproval,
 } from "@/app/api/cli/auth/[...path]/route.ts";
-import { GET as readFeedback } from "@/app/api/cli/feedback/export/route.ts";
-import { ACCOUNT_COMMANDS } from "@/cli/features/accounts/commands.ts";
+import { GET as readFeedbackExport } from "@/app/api/cli/feedback/export/route.ts";
+import { GET as readFeedback } from "@/app/api/cli/feedback/route.ts";
+import { ACCOUNT_COMMANDS } from "@/cli/drudgery/features/accounts/commands.ts";
 import {
   keepSignIn,
   signInWithBrowser,
-} from "@/cli/features/accounts/sign-in.ts";
-import { ANALYTICS_COMMANDS } from "@/cli/features/analytics/commands.ts";
-import { FEEDBACK_COMMANDS } from "@/cli/features/feedback/commands.ts";
-import type { SignIn } from "@/cli/shared/saved-sign-in.ts";
-import { settingsFolder } from "@/cli/shared/settings.ts";
+} from "@/cli/drudgery/features/accounts/sign-in.ts";
+import { ANALYTICS_COMMANDS } from "@/cli/drudgery/features/analytics/commands.ts";
+import { FEEDBACK_COMMANDS } from "@/cli/drudgery/features/feedback/commands.ts";
+import type { SignIn } from "@/cli/drudgery/shared/saved-sign-in.ts";
+import { settingsFolder } from "@/cli/drudgery/shared/settings.ts";
 import type { User } from "@/domain/features/accounts/user.ts";
 import {
   CLI_ACCOUNT_PATH,
@@ -50,6 +51,7 @@ import {
   CLI_ERRORS_PATH,
   CLI_EXPORT_PATH,
   CLI_FEEDBACK_EXPORT_PATH,
+  CLI_FEEDBACK_PATH,
   CLI_HEALTH_PATH,
   CLI_REQUEST_FIELD,
   CLI_USAGE_PATH,
@@ -61,7 +63,8 @@ const GETS: Readonly<Record<string, (request: Request) => Promise<Response>>> =
   {
     [CLI_ACCOUNT_PATH]: readAccount,
     [CLI_EXPORT_PATH]: readExport,
-    [CLI_FEEDBACK_EXPORT_PATH]: readFeedback,
+    [CLI_FEEDBACK_EXPORT_PATH]: readFeedbackExport,
+    [CLI_FEEDBACK_PATH]: readFeedback,
     [CLI_HEALTH_PATH]: readHealth,
     [CLI_USAGE_PATH]: readUsage,
   };

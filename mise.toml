@@ -228,4 +228,14 @@ run = 'node scripts/ops/delete-tracking.ts "$usage_environment" "$usage_email"'
 description = "Run the drudgery command, which signs in to the site and reads analytics"
 dir = "{{cwd}}"
 quiet = true
-run = 'node "$MISE_PROJECT_ROOT/src/cli/main.ts"'
+# Leaves --help and the other options to the command.
+raw_args = true
+run = 'node "$MISE_PROJECT_ROOT/src/cli/drudgery/main.ts"'
+
+[tasks.drudgery-dashboard]
+description = "Show the site's analytics as they change, for admins"
+dir = "{{cwd}}"
+quiet = true
+raw = true
+raw_args = true
+run = 'node "$MISE_PROJECT_ROOT/src/cli/drudgery-dashboard/main.ts"'

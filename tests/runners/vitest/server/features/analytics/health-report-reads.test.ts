@@ -7,6 +7,7 @@ import {
   twoAccounts,
   withOwnDatabase,
 } from "#tests/runners/vitest/server/features/analytics/usage-rows-test-kit.ts";
+import { makeAdmin } from "#tests/runners/vitest/server/shared/analytics-export-test-kit.ts";
 import { readHealthReport } from "@/server/features/analytics/health-report-reads.ts";
 import { setTestAccount } from "@/server/features/analytics/test-account-writes.ts";
 
@@ -16,6 +17,7 @@ const NOW = new Date("2026-06-10T12:00:00Z");
 const OPTIONS = {
   from: new Date("2026-06-03T00:00:00Z"),
   shouldIncludeTests: false,
+  shouldIncludeAdmins: true,
   now: NOW,
 };
 const DURING = "2026-06-09T12:00:00Z";
@@ -107,6 +109,31 @@ describe(readHealthReport, () => {
       signedInErrors: [{ count: 1 }],
       failedActions: [{ count: 1 }],
       slowPages: [{ value: 9000 }],
+    });
+  });
+
+  test("leaves admins out when asked, and keeps signed-out errors", async () => {
+    const [ada, ben] = await twoAccounts();
+    const group = await saveGroup("TypeError", DURING);
+    await saveError(group, ada, DURING, 5);
+    await saveError(group, ben, DURING);
+    await saveError(group, null, DURING, 2);
+    await saveAction(ada, DURING, { outcome: "failed" });
+    await saveSpeed(ada, DURING, { value: 9000 });
+    await makeAdmin(ada);
+
+    await expect(readHealthReport(OPTIONS)).resolves.toMatchObject({
+      signedInErrors: [{ count: 6 }],
+      failedActions: [{ count: 1 }],
+      slowPages: [{ value: 9000 }],
+    });
+    await expect(
+      readHealthReport({ ...OPTIONS, shouldIncludeAdmins: false }),
+    ).resolves.toMatchObject({
+      signedInErrors: [{ count: 1, accounts: 1 }],
+      signedOutErrors: [{ count: 2 }],
+      failedActions: [],
+      slowPages: [],
     });
   });
 });

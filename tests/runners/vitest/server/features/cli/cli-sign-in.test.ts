@@ -26,7 +26,7 @@ import {
 import {
   signInWithBrowser,
   signInWithCode,
-} from "@/cli/features/accounts/sign-in.ts";
+} from "@/cli/drudgery/features/accounts/sign-in.ts";
 import type { UserId } from "@/domain/shared/ids.ts";
 import { getDb } from "@/server/shared/db/client.ts";
 import {

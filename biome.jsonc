@@ -93,6 +93,13 @@
         }
       }
     },
+    // The rule still checks each import.
+    {
+      "includes": ["package.json"],
+      "linter": {
+        "rules": { "nursery": { "noRestrictedDependencies": "off" } }
+      }
+    },
     {
       "includes": ["tools/react-doctor/package.json"],
       "linter": {
@@ -309,7 +316,10 @@
     },
 
     {
-      "includes": ["storybook/**/*.stories.tsx"],
+      "includes": [
+        "src/cli/drudgery-dashboard/**/*.tsx",
+        "storybook/**/*.stories.tsx"
+      ],
       "linter": {
         "rules": {
           "style": {
@@ -475,8 +485,8 @@
     // OAuth names its fields in snake case.
     {
       "includes": [
-        "src/cli/features/accounts/sign-in.ts",
-        "src/cli/shared/sign-in-server.ts",
+        "src/cli/drudgery/features/accounts/sign-in.ts",
+        "src/cli/drudgery/shared/sign-in-server.ts",
         "src/server/features/cli/cli-approval-writes.ts"
       ],
       "linter": {
@@ -499,7 +509,10 @@
     },
 
     {
-      "includes": ["src/cli/shared/settings.ts"],
+      "includes": [
+        "src/cli/drudgery-dashboard/main.ts",
+        "src/cli/drudgery/shared/settings.ts"
+      ],
       "linter": { "rules": { "style": { "noProcessEnv": "off" } } }
     },
 
@@ -553,6 +566,7 @@
     {
       "includes": [
         "tests/runners/vitest/shared/program-test-kit.ts",
+        "tests/runners/vitest/shared/terminal-test-kit.ts",
         "tests/runners/vitest/node/features/cli/*.test.ts",
         "tests/runners/vitest/server/features/cli/*.ts",
         "tests/runners/vitest/server/global/scripts/*.test.ts",

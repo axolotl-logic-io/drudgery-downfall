@@ -1,5 +1,5 @@
 import { describe, expect, test } from "vitest";
-import { waitForBrowser } from "@/cli/features/accounts/browser-answer.ts";
+import { waitForBrowser } from "@/cli/drudgery/features/accounts/browser-answer.ts";
 
 describe(waitForBrowser, () => {
   test("takes only an answer with its own state", async () => {
