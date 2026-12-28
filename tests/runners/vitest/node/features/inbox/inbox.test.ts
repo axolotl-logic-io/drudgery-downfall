@@ -77,7 +77,7 @@ const HOME: Parameters<typeof inboxTasks>[0] = {
   streaks: GRIMOIRES,
   oneOffs: ONE_OFFS,
   snoozes: [],
-  order: [],
+  usualPlaces: [],
 };
 const PASSPORT = { grimoireId: LIFE, number: READ_NUMBER } as const;
 const WALK = { grimoireId: LIFE, number: 2 } as const;
@@ -87,12 +87,33 @@ function texts(tasks: ReturnType<typeof inboxTasks>): readonly string[] {
 }
 
 describe("the Inbox", () => {
-  test("lists what isn't checked off", () => {
+  test("lists what isn't checked off: daily, weekly, monthly, then one-off tasks", () => {
     expect(texts(inboxTasks(HOME))).toStrictEqual([
-      "Back up",
       "Write",
-      "Call Mum",
       "Walk",
+      "Call Mum",
+      "Back up",
+      "Renew passport",
+    ]);
+  });
+
+  test("puts recurring tasks with a usual place first, whatever their cadence, and one-off tasks last", () => {
+    const backUp = tracked(1, "Back up", "monthly");
+    const write = tracked(2, "Write", "daily");
+    const callMum = tracked(READ_NUMBER, "Call Mum", "weekly");
+    const tasks = inboxTasks({
+      ...HOME,
+      streaks: [grimoire(THESIS, "Thesis", [write, callMum, backUp])],
+      usualPlaces: [
+        { id: callMum.id, earliness: 0 },
+        { id: backUp.id, earliness: 1 },
+      ],
+    });
+
+    expect(texts(tasks)).toStrictEqual([
+      "Back up",
+      "Call Mum",
+      "Write",
       "Renew passport",
     ]);
   });
@@ -100,17 +121,17 @@ describe("the Inbox", () => {
   test("hides only the snoozed task, not another grimoire's with its number", () => {
     expect(
       texts(awakeTasks(inboxTasks({ ...HOME, snoozes: [WALK] }))),
-    ).toStrictEqual(["Back up", "Write", "Call Mum", "Renew passport"]);
+    ).toStrictEqual(["Write", "Call Mum", "Back up", "Renew passport"]);
   });
 
   test("hides a snoozed one-off task", () => {
     const tasks = inboxTasks({ ...HOME, snoozes: [PASSPORT] });
 
     expect(texts(awakeTasks(tasks))).toStrictEqual([
-      "Back up",
       "Write",
-      "Call Mum",
       "Walk",
+      "Call Mum",
+      "Back up",
     ]);
   });
 
@@ -138,9 +159,9 @@ describe("the Inbox", () => {
     });
 
     expect(texts(left)).toStrictEqual([
-      "Back up",
       "Write",
       "Call Mum",
+      "Back up",
       "Renew passport",
     ]);
   });

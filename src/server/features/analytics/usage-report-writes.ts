@@ -73,8 +73,11 @@ function listed(rows: readonly SQL[]): SQL {
   return sql`(values ${sql.join([...rows], COMMA)})`;
 }
 
-function allowedBy(user: UserId): SQL {
-  return sql`${users.id} = ${user} and ${users.isAnalyticsOn}`;
+// The lock keeps the account until the rows are saved. If the account went
+// first, nothing is saved.
+function whereAllowed(user: UserId): SQL {
+  return sql`where ${users.id} = ${user} and ${users.isAnalyticsOn}
+    for key share of ${users}`;
 }
 
 // The browser can name any grimoire. One that this account can't open leaves
@@ -121,7 +124,7 @@ async function insertViews(
       sent.route, ${device}, ${readReleaseIfSet() ?? null},
       ${fightValues(fight)}
     from ${users} cross join ${sent} as sent (at, grimoire_id, route)
-    where ${allowedBy(user)}
+    ${whereAllowed(user)}
   `);
 }
 
@@ -146,7 +149,7 @@ async function insertAbandoned(
       sent.action, 'abandoned', ${readReleaseIfSet() ?? null},
       ${fightValues(fight)}
     from ${users} cross join ${sent} as sent (at, grimoire_id, action)
-    where ${allowedBy(user)}
+    ${whereAllowed(user)}
   `);
 }
 
@@ -168,7 +171,7 @@ async function saveSpeeds(
     select sent.at, ${pageLoadId}::uuid, ${users.id}, sent.route, ${device},
       ${readReleaseIfSet() ?? null}, sent.metric, sent.value
     from ${users} cross join ${sent} as sent (at, route, metric, value)
-    where ${allowedBy(user)}
+    ${whereAllowed(user)}
     on conflict (user_id, page_load_id, metric) do update set
       value = excluded.value
   `);

@@ -108,6 +108,7 @@ async function withPassage(
   return { ...finished, place: { ...place, passageId: task?.passageId } };
 }
 
+// The account can go during the save too. Its lock leaves the row out then.
 async function insertAction(
   tx: Transaction,
   user: UserId,
@@ -132,6 +133,7 @@ async function insertAction(
       ${endedAt}::timestamptz
     from ${users}
     where ${users.id} = ${user} and ${users.isAnalyticsOn}
+    for key share of ${users}
     on conflict (combine_key) do update set
       count = ${actionEvents.count} + 1,
       last_at = greatest(${actionEvents.lastAt}, excluded.last_at),

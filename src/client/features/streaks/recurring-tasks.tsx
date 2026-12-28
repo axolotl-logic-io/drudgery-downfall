@@ -12,7 +12,6 @@ import { usePassageChangeAction } from "@/client/features/passages/use-passage-c
 import { CadenceSection } from "@/client/features/streaks/cadence-section.tsx";
 import type { Mark } from "@/client/features/streaks/mark.ts";
 import { useSettling } from "@/client/shared/use-hydrated.ts";
-import type { TaskId } from "@/domain/features/passages/task.ts";
 import type { StreakGrimoire } from "@/domain/features/streaks/streak-grimoire.ts";
 import type { StreakTaskPassages } from "@/domain/features/streaks/streak-task-passages.ts";
 import { withMark } from "@/rules/features/streaks/streaks.ts";
@@ -32,11 +31,9 @@ function marked(
 
 function RecurringTasks({
   grimoires,
-  order,
   taskPassages,
 }: {
   readonly grimoires: readonly StreakGrimoire[];
-  readonly order: readonly TaskId[];
   readonly taskPassages: StreakTaskPassages;
 }): JSX.Element {
   const t = useTranslations();
@@ -83,7 +80,6 @@ function RecurringTasks({
               grimoires={shown}
               key={cadence}
               onMark={onMark}
-              order={order}
               today={today}
             />
           ))}

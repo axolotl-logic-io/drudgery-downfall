@@ -27,10 +27,18 @@ export default async function HomePage(): Promise<JSX.Element> {
   const user = await requireUser();
   const [
     activity,
-    { pins, streaks, oneOffs, snoozes, order, taskPassages, moveGrimoires },
+    {
+      pins,
+      streaks,
+      oneOffs,
+      snoozes,
+      usualPlaces,
+      taskPassages,
+      moveGrimoires,
+    },
   ] = await Promise.all([readActivityNow(user.id), readHome(user.id)]);
   const fight = fightView(activity);
-  const inbox = inboxTasks({ streaks, oneOffs, snoozes, order });
+  const inbox = inboxTasks({ streaks, oneOffs, snoozes, usualPlaces });
   return (
     <PageWorkspace>
       <InboxTasks tasks={inbox}>
@@ -56,7 +64,6 @@ export default async function HomePage(): Promise<JSX.Element> {
               body: (
                 <RecurringTasks
                   grimoires={streaks}
-                  order={order}
                   taskPassages={taskPassages}
                 />
               ),

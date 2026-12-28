@@ -1,5 +1,5 @@
 import { eq } from "drizzle-orm";
-import { describe, expect, test } from "vitest";
+import { describe, expect, test, vi } from "vitest";
 import { afterTasksDone } from "#tests/runners/vitest/server/shared/after-test-kit.ts";
 import { writeWhileHeld } from "#tests/runners/vitest/server/shared/lock-test-kit.ts";
 import { twoUsers } from "#tests/runners/vitest/server/shared/two-users-test-kit.ts";
@@ -15,6 +15,7 @@ import {
   actionEvents,
   pageViews,
 } from "@/server/shared/db/tables/usage-events.ts";
+import { users } from "@/server/shared/db/tables/users.ts";
 import { namedError, newErrorName } from "./saved-errors-test-kit.ts";
 
 type Save = (user: UserId, grimoireId: GrimoireId) => Promise<void>;
@@ -94,6 +95,29 @@ describe("a row for a grimoire that is removed during the save", () => {
         .where(eq(table.userId, her.id));
 
       expect(rows).toStrictEqual([{ grimoireId: null }]);
+    },
+  );
+});
+
+describe("a row for an account that is removed during the save", () => {
+  test.for(SAVES)(
+    "leaves out $row, and logs no error",
+    async ({ table, save }) => {
+      const log = vi.spyOn(console, "error");
+      const { her, herData } = await twoUsers();
+      const { id } = await herData.grimoire("Workshop");
+      await writeWhileHeld(
+        async (tx, startWrites) => {
+          await tx.delete(users).where(eq(users.id, her.id));
+          await startWrites();
+        },
+        () => save(her.id, id),
+      );
+
+      expect(log).not.toHaveBeenCalled();
+      await expect(
+        getDb().$count(table, eq(table.userId, her.id)),
+      ).resolves.toBe(0);
     },
   );
 });

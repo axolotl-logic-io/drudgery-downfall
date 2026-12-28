@@ -133,7 +133,7 @@ describe("grimoire Overview", () => {
     });
   });
 
-  describe("dragging a tally to another pinned passage", () => {
+  describe("dragging a task to another pinned passage", () => {
     function handleOf(task: Task): Locator {
       return tasks().getByRole(
         ...named("button", t("reorder.reorder", { text: task.text })),
@@ -141,16 +141,10 @@ describe("grimoire Overview", () => {
     }
 
     beforeEach(() => {
-      mockGrimoireOverview({
-        passages: [
-          { passage: { ...TASKS, type: "tally" }, contents: [FIRST_TASK] },
-          { passage: { ...PHRASES, type: "tally" }, contents: [PHRASE] },
-        ],
-        pinned: [TASKS, PHRASES],
-      });
+      mockGrimoireOverview();
     });
 
-    test("drops a tally on a tally in another pinned passage, just before it", async () => {
+    test("drops a task on a task in another pinned passage, just before it", async () => {
       const move = holdAction(vi.mocked(changeTaskAction));
       await openGrimoirePage();
       const phrase = page

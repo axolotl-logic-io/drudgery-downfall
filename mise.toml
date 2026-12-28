@@ -216,7 +216,7 @@ flag "--off" help="Stop the account from reading everyone's records"
 run = 'node scripts/ops/admin.ts "$usage_environment" "$usage_email" $([ "${usage_off:-}" = "true" ] && echo --off)'
 
 [tasks."ops:prioritize"]
-description = "Turn on Prioritize for an account, or turn it off. It is off for every account until then"
+description = "Turn on Prioritize for an account, or turn it off. People can also do this for themselves in Settings"
 usage = '''
 arg "[environment]" help="production, preview or development"
 arg "[email]" help="The account's address"

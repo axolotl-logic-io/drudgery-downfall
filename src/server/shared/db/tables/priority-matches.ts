@@ -8,8 +8,8 @@ import {
 import type { UserId } from "#src/domain/shared/ids.ts";
 import { users } from "./users.ts";
 
-// A comparison adds a row for each item, and an item's newest row has its
-// rating. An item's ID has no foreign key, because it can be a task's, a
+// A comparison adds a row for each task, and a task's newest row has its
+// rating. An item's ID has no foreign key, because older rows can have a
 // passage's or a grimoire's.
 const priorityMatches = pgTable(
   "priority_matches",
