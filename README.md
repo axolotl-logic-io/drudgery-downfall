@@ -49,10 +49,10 @@ src/
   i18n/             next-intl setup
 
   cli/              the programs for a terminal
-    base/           tables, options, and help that know nothing about the app
-    shared/         sign-in, requests, and reports that both programs use
+    base/           tables, commands, and help that know nothing about the app
+    shared/         sign-in, requests, and reports that the programs share
     drudgery/       the drudgery command
-      base/         commands and their groups
+      base/         code that knows nothing about the app
       features/     each feature's commands
       shared/       code that no feature owns
       main.ts
@@ -61,6 +61,10 @@ src/
       base/         charts and lists that know nothing about the app
       features/
       main.ts
+    drudgery-simulation/
+      features/     each feature's simulations
+      main.ts
+      program.ts    the list of every command
 
   web/              components and hooks, for the browser
     base/           components and hooks that know nothing about the app
@@ -183,6 +187,30 @@ These keys work in the dashboard:
 
 The overview charts have one bar for each day, or for each week in the 90-day range. Days and weeks start at midnight UTC.
 
+### Simulate the rules
+
+The `drudgery-simulation` command tries out the game's rules on simulated people. It needs no account, and doesn't use the site or a database.
+
+To install it, run this in the main checkout:
+
+```sh
+ln -s "$PWD/src/cli/drudgery-simulation/main.ts" ~/.local/bin/drudgery-simulation
+```
+
+To run it without installing it, use `mise run drudgery-simulation`.
+
+To simulate Prioritize, run:
+
+```sh
+drudgery-simulation prioritize
+```
+
+For lists of 5 to 80 tasks, it simulates 1,000 people who answer until Prioritize has no more questions. They sometimes give inconsistent answers. The first table shows how many comparisons they needed, and how close the ranking came to their real preferences. The second table compares the rating settings with those of [Lichess](https://lichess.org), a chess site.
+
+To print the numbers as JSON, add `--json`.
+
+To add a simulation, list its command in `src/cli/drudgery-simulation/features/<feature>/commands.ts`, and add that list to `src/cli/drudgery-simulation/program.ts`.
+
 ## Turn on Prioritize for an account
 
 Prioritize adds a page where a person compares two tasks at a time and sees their unfinished tasks ranked by the answers. It changes the order of nothing else. It is behind a feature flag, `is_prioritize_on` in the `users` table, which is off for every new account. While it is off, the account has no **Prioritize** link or page.
@@ -194,6 +222,8 @@ mise run ops:prioritize ENVIRONMENT EMAIL
 ```
 
 `ENVIRONMENT` is `production`, `preview`, or `development`, and `EMAIL` is the account's address. To turn it off again, add `--off`. The ratings stay saved. To see the change on a page that is already open, reload it.
+
+To see how many comparisons it needs, and how good its ranking is, [simulate it](#simulate-the-rules).
 
 ## Edit the text
 
