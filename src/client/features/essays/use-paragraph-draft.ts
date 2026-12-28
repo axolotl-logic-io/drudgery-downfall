@@ -23,7 +23,10 @@ import {
   paragraphPath,
 } from "@/client/shared/features/essays/essay-path.ts";
 import { useFocusReturn } from "@/client/shared/use-focus-return.ts";
-import type { useNotification } from "@/client/shared/use-notification.ts";
+import {
+  useActionStart,
+  type useNotification,
+} from "@/client/shared/use-notification.ts";
 import type { EssayAddress } from "@/domain/features/essays/essay-address.ts";
 import type { NodeId } from "@/domain/features/essays/outline.ts";
 import type {
@@ -100,6 +103,7 @@ function useParagraphDraft(
   show: ReturnType<typeof useNotification>,
 ): ParagraphDraft {
   const t = useTranslations();
+  const startAction = useActionStart();
   const router = useRouter();
   const back = essayPath(address);
   const [saved, setSaved] = useState(view.current);
@@ -169,7 +173,7 @@ function useParagraphDraft(
     intentRef.current = request;
     stay();
     setProblem(undefined);
-    show(undefined);
+    startAction();
     startSave(async () => {
       const change = paragraphWrite(
         target,
