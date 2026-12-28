@@ -9,14 +9,14 @@ import {
   type TokenEndpointResponse,
   type TokenEndpointResponseHelpers,
 } from "openid-client";
-import { CommandError } from "#src/cli/drudgery/base/command.ts";
+import { CommandError } from "@/cli/drudgery/base/command.ts";
 import {
   readSignIn,
   type SignIn,
   saveSignIn,
   withSignInLock,
-} from "#src/cli/drudgery/shared/saved-sign-in.ts";
-import { systemNowMs } from "#src/shared/clock.ts";
+} from "@/cli/drudgery/shared/saved-sign-in.ts";
+import { systemNowMs } from "@/shared/clock.ts";
 import {
   CLI_AUTH_PATH,
   CLI_AUTHORIZE_PATH,
@@ -24,8 +24,8 @@ import {
   CLI_DEVICE_CODE_PATH,
   CLI_REVOKE_PATH,
   CLI_TOKEN_PATH,
-} from "#src/shared/constants/cli.ts";
-import { MS_PER_SECOND } from "#src/shared/constants/time.ts";
+} from "@/shared/constants/cli.ts";
+import { MS_PER_SECOND } from "@/shared/constants/time.ts";
 
 const SIGNED_OUT = "You aren't signed in. Run: drudgery login";
 const NO_ANSWER = "The site didn't answer as expected. Try again.";

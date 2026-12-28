@@ -1,10 +1,9 @@
-import { join } from "node:path";
 import process from "node:process";
 import { describe, expect, test } from "vitest";
-import { ROOT } from "#scripts/repository-root.mts";
+import { siteScript } from "#tests/runners/vitest/shared/site-script-test-kit.mts";
 import { subprocesses } from "#tests/runners/vitest/shared/subprocess-test-kit.mts";
 
-const COMMAND = join(ROOT, "scripts/release/smoke.ts");
+const COMMAND = "scripts/release/smoke.ts";
 
 describe("the smoke test command", () => {
   test.for([
@@ -13,7 +12,7 @@ describe("the smoke test command", () => {
   ] as const)("%s", async ([, options, isChecked], { signal }) => {
     const { status, stderr } = await subprocesses().run(
       process.execPath,
-      [COMMAND, ...options, "http://127.0.0.1:1"],
+      siteScript(COMMAND, [...options, "http://127.0.0.1:1"]),
       { allowFailure: true, signal },
     );
 

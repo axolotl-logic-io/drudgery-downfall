@@ -1,19 +1,19 @@
 import process from "node:process";
 import { render } from "ink";
-import { CommandError } from "#src/cli/drudgery/base/command.ts";
+import { CommandError } from "@/cli/drudgery/base/command.ts";
 import {
   parseTyped,
   programParser,
   withHelp,
-} from "#src/cli/drudgery/base/command-line.ts";
-import { explainFailure } from "#src/cli/drudgery/base/explain-failure.ts";
-import { REPORT_OPTIONS } from "#src/cli/drudgery/features/analytics/report-options.ts";
-import { siteOrigin } from "#src/cli/drudgery/shared/settings.ts";
-import { Dashboard } from "#src/cli/drudgery-dashboard/features/analytics/dashboard.tsx";
+} from "@/cli/drudgery/base/command-line.ts";
+import { explainFailure } from "@/cli/drudgery/base/explain-failure.ts";
+import { REPORT_OPTIONS } from "@/cli/drudgery/features/analytics/report-options.ts";
+import { siteOrigin } from "@/cli/drudgery/shared/settings.ts";
+import { Dashboard } from "@/cli/drudgery-dashboard/features/analytics/dashboard.tsx";
 import {
   RANGE_NAMES,
   type Range,
-} from "#src/cli/drudgery-dashboard/features/analytics/reports.ts";
+} from "@/cli/drudgery-dashboard/features/analytics/reports.ts";
 
 const PROGRAM = "drudgery-dashboard";
 const FIRST_RANGE: Range = "7d";

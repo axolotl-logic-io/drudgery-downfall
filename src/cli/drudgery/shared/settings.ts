@@ -1,7 +1,7 @@
 import { homedir } from "node:os";
 import { join } from "node:path";
 import { env } from "node:process";
-import { CommandError } from "#src/cli/drudgery/base/command.ts";
+import { CommandError } from "@/cli/drudgery/base/command.ts";
 
 const SITE = "https://drudgery.fun";
 const LOCAL_HOSTS: ReadonlySet<string> = new Set(["127.0.0.1", "localhost"]);

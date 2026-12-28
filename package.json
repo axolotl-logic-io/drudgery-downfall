@@ -5,7 +5,8 @@
     "tools/react-doctor"
   ],
   "imports": {
-    "#*": "./*"
+    "#*": "./*",
+    "#src/*": null
   },
   "dependencies": {
     "@base-ui/react": "^1.9.0",

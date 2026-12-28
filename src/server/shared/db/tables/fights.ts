@@ -8,8 +8,8 @@ import {
   uniqueIndex,
   uuid,
 } from "drizzle-orm/pg-core";
-import type { FightId } from "#src/domain/features/fights/fight.ts";
-import type { UserId } from "#src/domain/shared/ids.ts";
+import type { FightId } from "@/domain/features/fights/fight.ts";
+import type { UserId } from "@/domain/shared/ids.ts";
 import { users } from "./users.ts";
 
 // The database doesn't check monster. Reads skip one they don't know.

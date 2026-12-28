@@ -1,12 +1,12 @@
-import type { CliProblem } from "#src/domain/features/accounts/cli-account.ts";
-import type { TotalPeriod } from "#src/domain/features/analytics/usage-event.ts";
-import { DAYS_KEPT, TOTAL_PERIODS } from "#src/shared/constants/analytics.ts";
+import type { CliProblem } from "@/domain/features/accounts/cli-account.ts";
+import type { TotalPeriod } from "@/domain/features/analytics/usage-event.ts";
+import { DAYS_KEPT, TOTAL_PERIODS } from "@/shared/constants/analytics.ts";
 import {
   REPORT_NO_ADMINS_PARAMETER,
   REPORT_PERIOD_PARAMETER,
   REPORT_SINCE_PARAMETER,
   REPORT_TESTS_PARAMETER,
-} from "#src/shared/constants/cli.ts";
+} from "@/shared/constants/cli.ts";
 
 const REPORT_OPTIONS = {
   since: {

@@ -1,11 +1,11 @@
 import { createServer, type ServerResponse } from "node:http";
-import { CommandError } from "#src/cli/drudgery/base/command.ts";
+import { CommandError } from "@/cli/drudgery/base/command.ts";
 import {
   CLI_APPROVAL_MINUTES,
   CLI_CALLBACK_HOST,
   CLI_CALLBACK_PATH,
-} from "#src/shared/constants/cli.ts";
-import { MS_PER_MINUTE } from "#src/shared/constants/time.ts";
+} from "@/shared/constants/cli.ts";
+import { MS_PER_MINUTE } from "@/shared/constants/time.ts";
 
 const OK = 200;
 const NOT_FOUND = 404;

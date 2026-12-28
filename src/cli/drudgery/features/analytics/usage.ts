@@ -1,20 +1,20 @@
-import type { CommandAnswer } from "#src/cli/drudgery/base/command.ts";
-import { type Cell, sectionText } from "#src/cli/drudgery/base/table.ts";
+import type { CommandAnswer } from "@/cli/drudgery/base/command.ts";
+import { type Cell, sectionText } from "@/cli/drudgery/base/table.ts";
 import {
   REPORT_PROBLEMS,
   type ReportChoices,
   reportHeading,
   reportQuery,
-} from "#src/cli/drudgery/features/analytics/report-options.ts";
+} from "@/cli/drudgery/features/analytics/report-options.ts";
 import {
   type ReadOptions,
   readSite,
-} from "#src/cli/drudgery/shared/site-requests.ts";
+} from "@/cli/drudgery/shared/site-requests.ts";
 import {
   USE_REPORT,
   type UseReport,
-} from "#src/domain/features/analytics/reports.ts";
-import { CLI_USAGE_PATH } from "#src/shared/constants/cli.ts";
+} from "@/domain/features/analytics/reports.ts";
+import { CLI_USAGE_PATH } from "@/shared/constants/cli.ts";
 
 interface PeriodRow {
   readonly startsOn: string | null;

@@ -10,20 +10,20 @@ import {
   randomState,
   tokenRevocation,
 } from "openid-client";
-import { CommandError } from "#src/cli/drudgery/base/command.ts";
-import { waitForBrowser } from "#src/cli/drudgery/features/accounts/browser-answer.ts";
+import { CommandError } from "@/cli/drudgery/base/command.ts";
+import { waitForBrowser } from "@/cli/drudgery/features/accounts/browser-answer.ts";
 import {
   readSignIn,
   type SignIn,
   saveSignIn,
   withSignInLock,
-} from "#src/cli/drudgery/shared/saved-sign-in.ts";
+} from "@/cli/drudgery/shared/saved-sign-in.ts";
 import {
   signInFailure,
   signInFrom,
   signInServer,
-} from "#src/cli/drudgery/shared/sign-in-server.ts";
-import { CLI_SCOPES } from "#src/shared/constants/cli.ts";
+} from "@/cli/drudgery/shared/sign-in-server.ts";
+import { CLI_SCOPES } from "@/shared/constants/cli.ts";
 
 const SCOPE = CLI_SCOPES.join(" ");
 const CANCELED = "You canceled the sign-in.";

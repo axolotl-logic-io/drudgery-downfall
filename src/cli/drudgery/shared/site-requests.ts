@@ -1,14 +1,14 @@
 import type { z } from "zod";
-import { CommandError } from "#src/cli/drudgery/base/command.ts";
-import { siteOrigin } from "#src/cli/drudgery/shared/settings.ts";
+import { CommandError } from "@/cli/drudgery/base/command.ts";
+import { siteOrigin } from "@/cli/drudgery/shared/settings.ts";
 import {
   accessToken,
   SIGNED_OUT,
-} from "#src/cli/drudgery/shared/sign-in-server.ts";
+} from "@/cli/drudgery/shared/sign-in-server.ts";
 import {
   CLI_PROBLEM_ANSWER,
   type CliProblem,
-} from "#src/domain/features/accounts/cli-account.ts";
+} from "@/domain/features/accounts/cli-account.ts";
 
 const REQUEST_MS = 90_000;
 const NO_CONNECTION = "The site can't be reached. Try again.";

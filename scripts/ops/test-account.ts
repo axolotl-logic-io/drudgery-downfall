@@ -1,7 +1,7 @@
 import process from "node:process";
-import type { UserId } from "#src/domain/shared/ids.ts";
-import { firstKeptDay } from "#src/server/features/analytics/counted-rows.ts";
-import { setTestAccount } from "#src/server/features/analytics/test-account-writes.ts";
+import type { UserId } from "@/domain/shared/ids.ts";
+import { firstKeptDay } from "@/server/features/analytics/counted-rows.ts";
+import { setTestAccount } from "@/server/features/analytics/test-account-writes.ts";
 import { runFlagCommand } from "./account-command.ts";
 
 const DATE_LENGTH = 10;

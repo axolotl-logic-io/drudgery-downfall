@@ -1,7 +1,7 @@
 import { and, eq, ne } from "drizzle-orm";
-import type { UserId } from "#src/domain/shared/ids.ts";
-import { getDb } from "#src/server/shared/db/client.ts";
-import { users } from "#src/server/shared/db/tables/users.ts";
+import type { UserId } from "@/domain/shared/ids.ts";
+import { getDb } from "@/server/shared/db/client.ts";
+import { users } from "@/server/shared/db/tables/users.ts";
 
 async function setAdmin(
   user: UserId,

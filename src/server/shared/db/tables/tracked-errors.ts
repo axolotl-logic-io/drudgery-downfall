@@ -7,7 +7,7 @@ import {
   timestamp,
   uuid,
 } from "drizzle-orm/pg-core";
-import type { GrimoireId, UserId } from "#src/domain/shared/ids.ts";
+import type { GrimoireId, UserId } from "@/domain/shared/ids.ts";
 import { grimoires } from "./grimoires.ts";
 import { users } from "./users.ts";
 

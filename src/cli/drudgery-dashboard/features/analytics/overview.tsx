@@ -4,14 +4,14 @@ import {
   type ChartSize,
   columnChart,
   columnWidth,
-} from "#src/cli/drudgery-dashboard/base/column-chart.ts";
-import { usePosition } from "#src/cli/drudgery-dashboard/base/use-position.ts";
+} from "@/cli/drudgery-dashboard/base/column-chart.ts";
+import { usePosition } from "@/cli/drudgery-dashboard/base/use-position.ts";
 import {
   type Measure,
   measuresOf,
-} from "#src/cli/drudgery-dashboard/features/analytics/measures.ts";
-import type { Reports } from "#src/cli/drudgery-dashboard/features/analytics/reports.ts";
-import type { HealthReport } from "#src/domain/features/analytics/reports.ts";
+} from "@/cli/drudgery-dashboard/features/analytics/measures.ts";
+import type { Reports } from "@/cli/drudgery-dashboard/features/analytics/reports.ts";
+import type { HealthReport } from "@/domain/features/analytics/reports.ts";
 
 const CHART_COLOR = "cyan";
 const TALLEST_CHART = 12;

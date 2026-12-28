@@ -3,18 +3,18 @@ import {
   command,
   commandGroup,
   type Parser,
-} from "#src/cli/drudgery/base/command.ts";
-import { REPORT_OPTIONS } from "#src/cli/drudgery/features/analytics/report-options.ts";
+} from "@/cli/drudgery/base/command.ts";
+import { REPORT_OPTIONS } from "@/cli/drudgery/features/analytics/report-options.ts";
 import {
   type FeedbackChoices,
   printFeedback,
-} from "#src/cli/drudgery/features/feedback/read-feedback.ts";
+} from "@/cli/drudgery/features/feedback/read-feedback.ts";
 import {
   type ExportChoices,
   OUTPUT_OPTION,
   saveExport,
-} from "#src/cli/drudgery/shared/save-export.ts";
-import { CLI_FEEDBACK_EXPORT_PATH } from "#src/shared/constants/cli.ts";
+} from "@/cli/drudgery/shared/save-export.ts";
+import { CLI_FEEDBACK_EXPORT_PATH } from "@/shared/constants/cli.ts";
 
 const FEEDBACK_COMMANDS: readonly Command[] = [
   commandGroup({

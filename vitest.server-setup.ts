@@ -1,6 +1,5 @@
 import { afterAll, afterEach, beforeAll, beforeEach, inject, vi } from "vitest";
 import { checkSuiteEnvironment } from "#scripts/test-env/suite-environment.mts";
-import { closeDb } from "#src/server/shared/db/client.ts";
 import {
   beginAfterTasks,
   endAfterTasks,
@@ -15,6 +14,7 @@ import {
   endTestSession,
 } from "#tests/runners/vitest/server/shared/session-test-kit.ts";
 import { deleteTestUsers } from "#tests/shared/test-database/user-test-kit.ts";
+import { closeDb } from "@/server/shared/db/client.ts";
 
 setTestClock(inject("testClockOffset"));
 

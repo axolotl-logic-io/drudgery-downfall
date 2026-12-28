@@ -1,7 +1,7 @@
 import process from "node:process";
 import { reportUsage } from "#scripts/development/steps.ts";
-import type { UserId } from "#src/domain/shared/ids.ts";
-import { accountIdOf } from "#src/server/features/analytics/tracked-account-reads.ts";
+import type { UserId } from "@/domain/shared/ids.ts";
+import { accountIdOf } from "@/server/features/analytics/tracked-account-reads.ts";
 import { isOpsEnvironment, withOpsDatabase } from "./environment.ts";
 
 type AccountWork = (account: UserId, environment: string) => Promise<void>;

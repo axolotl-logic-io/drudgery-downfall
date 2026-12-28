@@ -10,8 +10,8 @@ import {
 import { join } from "node:path";
 import { setTimeout as wait } from "node:timers/promises";
 import { z } from "zod";
-import { settingsFolder } from "#src/cli/drudgery/shared/settings.ts";
-import { systemNowMs } from "#src/shared/clock.ts";
+import { settingsFolder } from "@/cli/drudgery/shared/settings.ts";
+import { systemNowMs } from "@/shared/clock.ts";
 
 const SIGN_IN = z.object({
   accessToken: z.string(),

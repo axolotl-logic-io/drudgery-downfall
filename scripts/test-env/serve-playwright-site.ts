@@ -10,7 +10,7 @@ import {
   processSetting,
   updateProcessEnvironment,
 } from "#scripts/node-environment.mts";
-import { HTTP_STATUS } from "#src/server/constants/http-status.ts";
+import { HTTP_STATUS } from "@/server/constants/http-status.ts";
 import {
   createSiteCertificate,
   type SiteCertificate,

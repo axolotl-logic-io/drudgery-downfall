@@ -27,7 +27,10 @@ const CONFIG_FILES = [
   "src/shared/constants/cli.ts",
 ];
 const TSCONFIG = JSON.stringify({
-  compilerOptions: { allowImportingTsExtensions: true },
+  compilerOptions: {
+    allowImportingTsExtensions: true,
+    paths: { "@/*": ["./src/*"] },
+  },
 });
 const PROXY = `
 export const config = { matcher: "/unused" };

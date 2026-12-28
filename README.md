@@ -53,6 +53,7 @@ src/
     features/       each feature's commands
     shared/         sign-in and requests to the site
     main.ts
+    program.ts      the list of every command
 
   client/           components and hooks, for the browser
     base/           components that know nothing about the app
@@ -137,7 +138,7 @@ The script needs zsh's own completion, so `compinit` must run before it in `~/.z
 
 The command uses the live site. To use a local site, set `DRUDGERY_SITE` to its address, such as `http://localhost:3000`.
 
-To add a feature, list its commands in `src/cli/drudgery/features/<feature>/commands.ts`, and add that list to `src/cli/drudgery/main.ts`. Give the feature its own permissions in `src/shared/constants/cli.ts`, and add them to the saved `drudgery-cli` client in a migration.
+To add a feature, list its commands in `src/cli/drudgery/features/<feature>/commands.ts`, and add that list to `src/cli/drudgery/program.ts`. Give the feature its own permissions in `src/shared/constants/cli.ts`, and add them to the saved `drudgery-cli` client in a migration.
 
 ### Watch the analytics
 

@@ -4,23 +4,23 @@ import {
   command,
   noOptions,
   type Parser,
-} from "#src/cli/drudgery/base/command.ts";
-import { openBrowser } from "#src/cli/drudgery/base/open-browser.ts";
-import { printNote } from "#src/cli/drudgery/base/output.ts";
+} from "@/cli/drudgery/base/command.ts";
+import { openBrowser } from "@/cli/drudgery/base/open-browser.ts";
+import { printNote } from "@/cli/drudgery/base/output.ts";
 import {
   keepSignIn,
   type SignedOut,
   signInWithBrowser,
   signInWithCode,
   signOut,
-} from "#src/cli/drudgery/features/accounts/sign-in.ts";
-import { siteOrigin } from "#src/cli/drudgery/shared/settings.ts";
-import { readSite } from "#src/cli/drudgery/shared/site-requests.ts";
+} from "@/cli/drudgery/features/accounts/sign-in.ts";
+import { siteOrigin } from "@/cli/drudgery/shared/settings.ts";
+import { readSite } from "@/cli/drudgery/shared/site-requests.ts";
 import {
   CLI_ACCOUNT,
   type CliAccount,
-} from "#src/domain/features/accounts/cli-account.ts";
-import { CLI_ACCOUNT_PATH, CLI_DAYS } from "#src/shared/constants/cli.ts";
+} from "@/domain/features/accounts/cli-account.ts";
+import { CLI_ACCOUNT_PATH, CLI_DAYS } from "@/shared/constants/cli.ts";
 
 interface LoginChoice {
   readonly device: boolean | undefined;

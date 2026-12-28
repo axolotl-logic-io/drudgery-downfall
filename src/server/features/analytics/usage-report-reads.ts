@@ -5,11 +5,11 @@ import type {
   MonsterFights,
   PageUse,
   UseReport,
-} from "#src/domain/features/analytics/reports.ts";
+} from "@/domain/features/analytics/reports.ts";
 import {
   COUNTED_ROWS,
   IS_USE,
-} from "#src/server/features/analytics/counted-rows.ts";
+} from "@/server/features/analytics/counted-rows.ts";
 import {
   type ReportOptions,
   type ReportWindow,
@@ -17,11 +17,11 @@ import {
   reportWindow,
   startsOn,
   utcDate,
-} from "#src/server/features/analytics/report-window.ts";
+} from "@/server/features/analytics/report-window.ts";
 import {
   actionEvents,
   pageViews,
-} from "#src/server/shared/db/tables/usage-events.ts";
+} from "@/server/shared/db/tables/usage-events.ts";
 
 interface UseWindow extends ReportWindow {
   readonly options: ReportOptions;

@@ -1,6 +1,6 @@
 import { exit } from "node:process";
 import { parseArgs } from "node:util";
-import { readVercelBypassSecretIfSet } from "#src/server/shared/env.ts";
+import { readVercelBypassSecretIfSet } from "@/server/shared/env.ts";
 import { smokeChecks, withProtectionBypass } from "./smoke-checks.ts";
 
 const {

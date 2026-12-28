@@ -1,14 +1,14 @@
-import { readHealth } from "#src/cli/drudgery/features/analytics/health.ts";
-import { readUsage } from "#src/cli/drudgery/features/analytics/usage.ts";
-import { readFeedback } from "#src/cli/drudgery/features/feedback/read-feedback.ts";
-import type { Reading } from "#src/cli/drudgery-dashboard/base/use-answer.ts";
+import { readHealth } from "@/cli/drudgery/features/analytics/health.ts";
+import { readUsage } from "@/cli/drudgery/features/analytics/usage.ts";
+import { readFeedback } from "@/cli/drudgery/features/feedback/read-feedback.ts";
+import type { Reading } from "@/cli/drudgery-dashboard/base/use-answer.ts";
 import type {
   HealthReport,
   UseReport,
-} from "#src/domain/features/analytics/reports.ts";
-import type { FeedbackList } from "#src/domain/features/feedback/feedback-list.ts";
-import { systemNowMs } from "#src/shared/clock.ts";
-import { DAYS_PER_WEEK, MS_PER_DAY } from "#src/shared/constants/time.ts";
+} from "@/domain/features/analytics/reports.ts";
+import type { FeedbackList } from "@/domain/features/feedback/feedback-list.ts";
+import { systemNowMs } from "@/shared/clock.ts";
+import { DAYS_PER_WEEK, MS_PER_DAY } from "@/shared/constants/time.ts";
 
 const RANGE_NAMES = ["1d", "7d", "30d", "90d"] as const;
 type Range = (typeof RANGE_NAMES)[number];

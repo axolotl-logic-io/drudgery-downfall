@@ -5,7 +5,7 @@ import {
   pgTable,
   uuid,
 } from "drizzle-orm/pg-core";
-import type { UserId } from "#src/domain/shared/ids.ts";
+import type { UserId } from "@/domain/shared/ids.ts";
 import { users } from "./users.ts";
 
 // A comparison adds a row for each item, and an item's newest row has its

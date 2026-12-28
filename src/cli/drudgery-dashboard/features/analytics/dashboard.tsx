@@ -1,11 +1,11 @@
 import { Box, Text, useApp, useInput, useWindowSize } from "ink";
 import { type JSX, useState } from "react";
-import { reportHeading } from "#src/cli/drudgery/features/analytics/report-options.ts";
-import type { ChartSize } from "#src/cli/drudgery-dashboard/base/column-chart.ts";
-import { useAnswer } from "#src/cli/drudgery-dashboard/base/use-answer.ts";
-import { ErrorView } from "#src/cli/drudgery-dashboard/features/analytics/error-view.tsx";
-import { FeedbackView } from "#src/cli/drudgery-dashboard/features/analytics/feedback-view.tsx";
-import { Overview } from "#src/cli/drudgery-dashboard/features/analytics/overview.tsx";
+import { reportHeading } from "@/cli/drudgery/features/analytics/report-options.ts";
+import type { ChartSize } from "@/cli/drudgery-dashboard/base/column-chart.ts";
+import { useAnswer } from "@/cli/drudgery-dashboard/base/use-answer.ts";
+import { ErrorView } from "@/cli/drudgery-dashboard/features/analytics/error-view.tsx";
+import { FeedbackView } from "@/cli/drudgery-dashboard/features/analytics/feedback-view.tsx";
+import { Overview } from "@/cli/drudgery-dashboard/features/analytics/overview.tsx";
 import {
   type DashboardChoices,
   RANGE_NAMES,
@@ -13,12 +13,12 @@ import {
   type Range,
   type Reports,
   readReports,
-} from "#src/cli/drudgery-dashboard/features/analytics/reports.ts";
-import { TableView } from "#src/cli/drudgery-dashboard/features/analytics/table-view.tsx";
+} from "@/cli/drudgery-dashboard/features/analytics/reports.ts";
+import { TableView } from "@/cli/drudgery-dashboard/features/analytics/table-view.tsx";
 import {
   type Details,
   TABLES,
-} from "#src/cli/drudgery-dashboard/features/analytics/tables.ts";
+} from "@/cli/drudgery-dashboard/features/analytics/tables.ts";
 
 // The overview comes first, so a table's tab is one after its own place.
 const TABS: readonly string[] = ["Overview", ...TABLES.map(({ name }) => name)];

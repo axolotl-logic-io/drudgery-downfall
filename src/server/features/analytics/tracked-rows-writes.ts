@@ -1,16 +1,16 @@
 import { sql } from "drizzle-orm";
-import type { UserId } from "#src/domain/shared/ids.ts";
-import { getDb, inTransaction } from "#src/server/shared/db/client.ts";
-import { databaseInstant } from "#src/server/shared/db/database-clock.ts";
+import type { UserId } from "@/domain/shared/ids.ts";
+import { getDb, inTransaction } from "@/server/shared/db/client.ts";
+import { databaseInstant } from "@/server/shared/db/database-clock.ts";
 import {
   errorEvents,
   errorGroups,
-} from "#src/server/shared/db/tables/tracked-errors.ts";
+} from "@/server/shared/db/tables/tracked-errors.ts";
 import {
   actionEvents,
   pageSpeeds,
   pageViews,
-} from "#src/server/shared/db/tables/usage-events.ts";
+} from "@/server/shared/db/tables/usage-events.ts";
 
 interface TrackedRowCounts extends Record<string, unknown> {
   readonly actions: number;

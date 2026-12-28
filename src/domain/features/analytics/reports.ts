@@ -1,6 +1,6 @@
 // What the reports hold. The site sends them, and the CLI checks them.
 import { z } from "zod";
-import { SPEED_METRICS } from "#src/shared/constants/analytics.ts";
+import { SPEED_METRICS } from "@/shared/constants/analytics.ts";
 
 // Empty when the report isn't split by day, week, or month.
 const PERIOD_START = z.string().nullable();

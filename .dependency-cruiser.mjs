@@ -6,7 +6,7 @@ const SPLIT = `actions|${PROGRAMS}|client|data|domain|rules|server`;
 const SPLIT_CATEGORY = "^src/(actions|cli|client|data|domain|rules|server)/";
 const SPLIT_FOLDER = [
   `^src/(${SPLIT})/(features/[^/]+|shared)/`,
-  "^src/cli/(drudgery|drudgery-dashboard)/(base/|main[.]ts$)",
+  "^src/cli/(drudgery|drudgery-dashboard)/(base/|(main|program)[.]ts$)",
   "^src/client/base/",
   "^src/server/constants/",
 ];

@@ -1,16 +1,16 @@
-import type { CommandAnswer } from "#src/cli/drudgery/base/command.ts";
-import { fieldLines, textBlock } from "#src/cli/drudgery/base/field-text.ts";
-import { accountText } from "#src/cli/drudgery/features/analytics/report-options.ts";
+import type { CommandAnswer } from "@/cli/drudgery/base/command.ts";
+import { fieldLines, textBlock } from "@/cli/drudgery/base/field-text.ts";
+import { accountText } from "@/cli/drudgery/features/analytics/report-options.ts";
 import {
   type ReadOptions,
   readSite,
-} from "#src/cli/drudgery/shared/site-requests.ts";
+} from "@/cli/drudgery/shared/site-requests.ts";
 import {
   ERROR_REPORT,
   type ErrorOccurrence,
   type ErrorReport,
-} from "#src/domain/features/analytics/reports.ts";
-import { CLI_ERRORS_PATH } from "#src/shared/constants/cli.ts";
+} from "@/domain/features/analytics/reports.ts";
+import { CLI_ERRORS_PATH } from "@/shared/constants/cli.ts";
 
 function block(name: string, value: unknown): readonly string[] {
   if (value === null || value === undefined) {

@@ -1,18 +1,15 @@
 import { type SQL, sql } from "drizzle-orm";
 import { z } from "zod";
-import type { TotalPeriod } from "#src/domain/features/analytics/usage-event.ts";
+import type { TotalPeriod } from "@/domain/features/analytics/usage-event.ts";
 import {
   firstKeptDay,
   IS_FROM_REAL_ACCOUNT,
   startOfUtcDay,
-} from "#src/server/features/analytics/counted-rows.ts";
-import {
-  inTransaction,
-  type Transaction,
-} from "#src/server/shared/db/client.ts";
-import { databaseInstant } from "#src/server/shared/db/database-clock.ts";
-import { users } from "#src/server/shared/db/tables/users.ts";
-import { DAYS_PER_WEEK, MS_PER_DAY } from "#src/shared/constants/time.ts";
+} from "@/server/features/analytics/counted-rows.ts";
+import { inTransaction, type Transaction } from "@/server/shared/db/client.ts";
+import { databaseInstant } from "@/server/shared/db/database-clock.ts";
+import { users } from "@/server/shared/db/tables/users.ts";
+import { DAYS_PER_WEEK, MS_PER_DAY } from "@/shared/constants/time.ts";
 
 interface ReportOptions {
   /** The start of a UTC day. */

@@ -3,9 +3,9 @@ import type { JSX } from "react";
 import {
   errorText,
   readError,
-} from "#src/cli/drudgery/features/analytics/error-details.ts";
-import { ScrolledText } from "#src/cli/drudgery-dashboard/base/scrolled-text.tsx";
-import { useAnswer } from "#src/cli/drudgery-dashboard/base/use-answer.ts";
+} from "@/cli/drudgery/features/analytics/error-details.ts";
+import { ScrolledText } from "@/cli/drudgery-dashboard/base/scrolled-text.tsx";
+import { useAnswer } from "@/cli/drudgery-dashboard/base/use-answer.ts";
 
 interface ErrorViewProps {
   readonly errorId: string;

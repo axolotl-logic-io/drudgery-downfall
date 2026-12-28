@@ -7,9 +7,9 @@ import {
   processSetting,
   updateProcessEnvironment,
 } from "#scripts/node-environment.mts";
-import { closeDb } from "#src/server/shared/db/client.ts";
-import { withVerifiedSsl } from "#src/server/shared/env.ts";
-import { printFailure } from "#src/server/shared/errors/print-failure.ts";
+import { closeDb } from "@/server/shared/db/client.ts";
+import { withVerifiedSsl } from "@/server/shared/env.ts";
+import { printFailure } from "@/server/shared/errors/print-failure.ts";
 
 const ENVIRONMENTS: ReadonlySet<string> = new Set([
   "production",

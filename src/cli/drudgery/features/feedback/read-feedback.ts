@@ -1,25 +1,25 @@
-import type { CommandAnswer } from "#src/cli/drudgery/base/command.ts";
-import { fieldLines, textBlock } from "#src/cli/drudgery/base/field-text.ts";
+import type { CommandAnswer } from "@/cli/drudgery/base/command.ts";
+import { fieldLines, textBlock } from "@/cli/drudgery/base/field-text.ts";
 import {
   accountText,
   type ReportChoices,
   reportQuery,
   whoCounts,
-} from "#src/cli/drudgery/features/analytics/report-options.ts";
+} from "@/cli/drudgery/features/analytics/report-options.ts";
 import {
   type ReadOptions,
   readSite,
-} from "#src/cli/drudgery/shared/site-requests.ts";
+} from "@/cli/drudgery/shared/site-requests.ts";
 import {
   FEEDBACK_LIST,
   type FeedbackList,
   type SentFeedback,
-} from "#src/domain/features/feedback/feedback-list.ts";
-import { CLI_FEEDBACK_PATH } from "#src/shared/constants/cli.ts";
+} from "@/domain/features/feedback/feedback-list.ts";
+import { CLI_FEEDBACK_PATH } from "@/shared/constants/cli.ts";
 import {
   EXPORT_USERS_ALL,
   EXPORT_USERS_PARAMETER,
-} from "#src/shared/constants/export-file.ts";
+} from "@/shared/constants/export-file.ts";
 
 interface FeedbackChoices extends ReportChoices {
   readonly all: boolean | undefined;

@@ -12,14 +12,14 @@ import {
 } from "#scripts/test-env/suite-environment.mts";
 import { testRequestHeaders } from "#scripts/test-env/test-http.mts";
 import {
-  emailFromAddressEnvironment,
-  isContinuousIntegration,
-  readEmailFromAddress,
-} from "#src/server/shared/env.ts";
-import {
   PLAYWRIGHT_ASSERTION_TIMEOUT_MS,
   PLAYWRIGHT_TIMEOUT_MS,
 } from "#tests/shared/test-timeouts.mts";
+import {
+  emailFromAddressEnvironment,
+  isContinuousIntegration,
+  readEmailFromAddress,
+} from "@/server/shared/env.ts";
 
 const CPUS_PER_WORKER = 2;
 const SERVER_START_TIMEOUT_MS = 180_000;

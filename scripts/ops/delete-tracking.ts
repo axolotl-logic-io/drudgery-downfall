@@ -1,12 +1,12 @@
 import process from "node:process";
 import { reportUsage } from "#scripts/development/steps.ts";
-import { tableText } from "#src/cli/drudgery/base/table.ts";
-import type { UserId } from "#src/domain/shared/ids.ts";
+import { tableText } from "@/cli/drudgery/base/table.ts";
+import type { UserId } from "@/domain/shared/ids.ts";
 import {
   countTrackedRows,
   deleteTrackedRows,
   type TrackedRowCounts,
-} from "#src/server/features/analytics/tracked-rows-writes.ts";
+} from "@/server/features/analytics/tracked-rows-writes.ts";
 import { onAccount } from "./account-command.ts";
 import { isConfirmed } from "./confirm.ts";
 import { isOpsEnvironment } from "./environment.ts";

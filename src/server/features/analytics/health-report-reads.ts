@@ -4,23 +4,23 @@ import type {
   FailedAction,
   HealthReport,
   SlowPage,
-} from "#src/domain/features/analytics/reports.ts";
-import type { SpeedMetric } from "#src/domain/features/analytics/usage-event.ts";
+} from "@/domain/features/analytics/reports.ts";
+import type { SpeedMetric } from "@/domain/features/analytics/usage-event.ts";
 import {
   type ReportOptions,
   type ReportWindow,
   readReport,
   reportWindow,
   utcDate,
-} from "#src/server/features/analytics/report-window.ts";
+} from "@/server/features/analytics/report-window.ts";
 import {
   errorEvents,
   errorGroups,
-} from "#src/server/shared/db/tables/tracked-errors.ts";
+} from "@/server/shared/db/tables/tracked-errors.ts";
 import {
   actionEvents,
   pageSpeeds,
-} from "#src/server/shared/db/tables/usage-events.ts";
+} from "@/server/shared/db/tables/usage-events.ts";
 
 // The limits of a "good" result from https://web.dev/articles/vitals. A page is
 // slow when more than a quarter of its loads miss one. All but CLS, which has

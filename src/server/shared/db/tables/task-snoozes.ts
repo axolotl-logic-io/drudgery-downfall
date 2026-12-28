@@ -1,6 +1,6 @@
 import { date, index, pgTable, uniqueIndex, uuid } from "drizzle-orm/pg-core";
-import type { TaskId } from "#src/domain/features/passages/task.ts";
-import type { UserId } from "#src/domain/shared/ids.ts";
+import type { TaskId } from "@/domain/features/passages/task.ts";
+import type { UserId } from "@/domain/shared/ids.ts";
 import { tasks } from "./passages.ts";
 import { users } from "./users.ts";
 

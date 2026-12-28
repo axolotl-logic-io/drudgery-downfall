@@ -14,8 +14,8 @@ import { z } from "zod";
 import { scratchDatabase } from "#scripts/db/database-names.mts";
 import { dropDatabase, resetDatabase } from "#scripts/db/local-databases.ts";
 import { inheritedEnvironment } from "#scripts/node-environment.mts";
-import { ROOT } from "#scripts/repository-root.mts";
 import { sampleUserId } from "#tests/runners/vitest/shared/id-test-kit.ts";
+import { siteScript } from "#tests/runners/vitest/shared/site-script-test-kit.mts";
 import { subprocesses } from "#tests/runners/vitest/shared/subprocess-test-kit.mts";
 import { scratchDirectory } from "#tests/shared/scratch-directory.mts";
 import type { UserId } from "@/domain/shared/ids.ts";
@@ -39,11 +39,7 @@ interface Run {
 }
 
 function command(script: string, args: readonly string[]): readonly string[] {
-  return [
-    "--disable-warning=MODULE_TYPELESS_PACKAGE_JSON",
-    join(ROOT, "scripts/ops", `${script}.ts`),
-    ...args,
-  ];
+  return siteScript(`scripts/ops/${script}.ts`, args);
 }
 
 async function start(file: string, args: readonly string[]): Promise<Run> {
