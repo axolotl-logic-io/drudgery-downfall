@@ -7,6 +7,7 @@ import type { EssayNote } from "@/domain/features/essays/essay-note.ts";
 import type { EssayToolsView } from "@/domain/features/essays/essay-words.ts";
 import { SidePanel } from "@/web/base/side-panel.tsx";
 import { Stack } from "@/web/base/stack.tsx";
+import { useSettling } from "@/web/base/use-hydrated.ts";
 import { EssayNotes } from "@/web/features/essays/essay-notes.tsx";
 import { EssayPanelTabs } from "@/web/features/essays/essay-panel-tabs.tsx";
 import { EssayPanelTimeLeft } from "@/web/features/essays/essay-panel-time-left.tsx";
@@ -14,7 +15,6 @@ import { EssayTools } from "@/web/features/essays/essay-tools.tsx";
 import { HeaderPanelContext } from "@/web/features/site/header-panel-context.ts";
 import { usePanelLayout } from "@/web/features/site/use-panel-layout.ts";
 import { PanelTimer } from "@/web/features/timer/panel-timer.tsx";
-import { useSettling } from "@/web/shared/use-hydrated.ts";
 import { usePanelLocation } from "@/web/shared/use-panel-location.ts";
 import { useIsWideScreen } from "@/web/shared/use-wide-screen.ts";
 

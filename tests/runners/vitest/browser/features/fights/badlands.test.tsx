@@ -9,8 +9,8 @@ import {
   FIGHT_ID,
   type FightInProgress,
 } from "@/domain/features/fights/fight.ts";
+import type { BadlandsView } from "@/shared/features/fights/badlands-view.ts";
 import { Badlands } from "@/web/features/fights/badlands.tsx";
-import type { BadlandsView } from "@/web/features/fights/badlands-view.ts";
 
 const FLED_FIGHT: FightInProgress = {
   id: FIGHT_ID.parse("6a12f405-0462-4ef5-b12a-fdec8273ed22"),

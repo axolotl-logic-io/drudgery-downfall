@@ -1,7 +1,6 @@
 import { isAPIError } from "better-auth/api";
 import { and, eq } from "drizzle-orm";
 import type { UserId } from "@/domain/shared/ids.ts";
-import { HTTP_STATUS } from "@/server/constants/http-status.ts";
 import { countRequest } from "@/server/features/accounts/rate-limits.ts";
 import { requestHeaders } from "@/server/features/accounts/sessions.ts";
 import { readAnalyticsSettingsNow } from "@/server/features/analytics/analytics-settings-reads.ts";
@@ -13,6 +12,7 @@ import {
   ADMIN_PERMISSIONS,
   CLI_CALLBACK_HOST,
 } from "@/shared/constants/cli.ts";
+import { HTTP_STATUS } from "@/shared/constants/http-status.ts";
 
 const DEVICE_LIMIT = { requests: 10, windowMinutes: 15 } as const;
 

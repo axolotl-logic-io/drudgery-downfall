@@ -12,7 +12,7 @@ import { Button } from "@/web/base/button.tsx";
 import { DialogActions } from "@/web/base/dialog-actions.tsx";
 import { DialogSurface } from "@/web/base/dialog-surface.tsx";
 import { Icon } from "@/web/base/icon.tsx";
-import { useDialogPortal } from "@/web/shared/use-dialog-portal.ts";
+import { useDialogPortal } from "@/web/base/use-dialog-portal.ts";
 
 function ConfirmDialog({
   trigger,

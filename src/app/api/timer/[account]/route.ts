@@ -1,6 +1,6 @@
 import { USER_ID } from "@/domain/shared/ids.ts";
-import { HTTP_STATUS } from "@/server/constants/http-status.ts";
 import { readSharedTimer } from "@/server/features/timer/current-timer-reads.ts";
+import { HTTP_STATUS } from "@/shared/constants/http-status.ts";
 
 export async function GET(
   _request: Request,

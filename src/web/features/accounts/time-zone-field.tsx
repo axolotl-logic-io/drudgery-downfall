@@ -4,8 +4,8 @@ import { useTranslations } from "next-intl";
 import { type JSX, useState } from "react";
 import { DEFAULT_TIME_ZONE } from "@/shared/constants/accounts.ts";
 import { SelectField } from "@/web/base/field.tsx";
+import { useIsHydrated, useSettling } from "@/web/base/use-hydrated.ts";
 import { localTimeZone } from "@/web/features/accounts/time-zone.ts";
-import { useIsHydrated, useSettling } from "@/web/shared/use-hydrated.ts";
 
 function TimeZoneField({
   choices,

@@ -7,8 +7,8 @@ import {
 } from "@/domain/features/passages/passage.ts";
 import { TASK_ID, type Task } from "@/domain/features/passages/task.ts";
 import { grimoirePath } from "@/shared/features/grimoires/grimoire-path.ts";
-import type { GrimoireFolio } from "@/web/features/grimoires/grimoire-folios.ts";
-import type { PassageSummary } from "@/web/features/passages/passage-summary.ts";
+import type { GrimoireFolio } from "@/shared/features/grimoires/grimoires-view.ts";
+import type { PassageSummary } from "@/shared/features/passages/passage-summary.ts";
 import { LIFE_ID, RECURRING_TASK, TASKS, THESIS_ID } from "./passages.ts";
 
 const LIFE_TASKS: Passage = samplePassage({

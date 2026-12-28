@@ -12,11 +12,11 @@ import { Button } from "@/web/base/button.tsx";
 import { FieldHint } from "@/web/base/field-hint.tsx";
 import { FormStatus } from "@/web/base/form-message.tsx";
 import { Stack } from "@/web/base/stack.tsx";
+import { useFieldIds } from "@/web/base/use-field-ids.ts";
 import {
   downloadExport,
   type ExportResult,
 } from "@/web/features/analytics/settings-export-download.ts";
-import { useFieldIds } from "@/web/shared/use-field-ids.ts";
 
 type ExportState =
   | { readonly kind: "idle" | "preparing" | ExportResult }

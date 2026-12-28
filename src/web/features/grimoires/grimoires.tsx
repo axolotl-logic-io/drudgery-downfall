@@ -10,13 +10,13 @@ import {
   useTransition,
 } from "react";
 import { GRIMOIRES_PATH } from "@/shared/constants/routes.ts";
-import { FormStatus } from "@/web/base/form-message.tsx";
-import { SearchField } from "@/web/base/search-field.tsx";
-import { Stack } from "@/web/base/stack.tsx";
 import type {
   GrimoiresBrowsing,
   GrimoiresProps,
-} from "@/web/features/grimoires/grimoire-folios.ts";
+} from "@/shared/features/grimoires/grimoires-view.ts";
+import { FormStatus } from "@/web/base/form-message.tsx";
+import { SearchField } from "@/web/base/search-field.tsx";
+import { Stack } from "@/web/base/stack.tsx";
 import { GrimoireSearchResults } from "@/web/features/grimoires/grimoire-search-results.tsx";
 import { GrimoiresBrowse } from "@/web/features/grimoires/grimoires-browse.tsx";
 import { PassageArrival } from "@/web/features/passages/passage-arrival.tsx";

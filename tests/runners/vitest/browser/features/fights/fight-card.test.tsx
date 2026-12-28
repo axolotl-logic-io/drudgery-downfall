@@ -9,8 +9,8 @@ import {
   FIGHT_ID,
   type FightInProgress,
 } from "@/domain/features/fights/fight.ts";
+import type { FightView } from "@/shared/features/fights/fight-view.ts";
 import { FightCard } from "@/web/features/fights/fight-card.tsx";
-import type { FightView } from "@/web/features/fights/fight-view.ts";
 
 const FIGHT: FightInProgress = {
   id: FIGHT_ID.parse("6a12f405-0462-4ef5-b12a-fdec8273ed22"),

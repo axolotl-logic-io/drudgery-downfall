@@ -1,10 +1,10 @@
 import { type NextRequest, NextResponse } from "next/server";
-import { HTTP_STATUS } from "@/server/constants/http-status.ts";
 import {
   requestedDestination,
   signInPath,
 } from "@/server/features/accounts/local-path.ts";
 import { SESSION_COOKIE_NAME } from "@/server/features/accounts/session-cookie.ts";
+import { HTTP_STATUS } from "@/shared/constants/http-status.ts";
 import {
   CREDITS_PATH,
   PAGE_ADDRESS_HEADER,

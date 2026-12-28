@@ -10,13 +10,13 @@ import { withMark } from "@/rules/features/streaks/streaks.ts";
 import { CADENCES } from "@/shared/constants/streaks.ts";
 import { EmptyText } from "@/web/base/form-message.tsx";
 import { Stack } from "@/web/base/stack.tsx";
+import { useSettling } from "@/web/base/use-hydrated.ts";
 import { useGrimoireAction } from "@/web/features/grimoires/use-grimoire-action.ts";
 import { useBrowserToday } from "@/web/features/home/use-browser-today.ts";
 import { HomeTaskAdd } from "@/web/features/passages/home-task-add.tsx";
 import { usePassageChangeAction } from "@/web/features/passages/use-passage-changes.ts";
 import { CadenceSection } from "@/web/features/streaks/cadence-section.tsx";
 import type { Mark } from "@/web/features/streaks/mark.ts";
-import { useSettling } from "@/web/shared/use-hydrated.ts";
 
 function marked(
   grimoires: readonly StreakGrimoire[],

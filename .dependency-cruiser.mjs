@@ -11,10 +11,8 @@ const SPLIT_FOLDER = [
   "^src/cli/(base|shared)/",
   "^src/cli/(drudgery|drudgery-dashboard)/(base/|(main|program)[.]ts$)",
   "^src/web/base/",
-  "^src/server/constants/",
 ];
-const ROOT_ENTRY =
-  "^src/(proxy|middleware|instrumentation|instrumentation-client)[.]ts$";
+const ROOT_ENTRY = "^src/(proxy|instrumentation|instrumentation-client)[.]ts$";
 const APP_ENTRY =
   "/(page|layout|template|default|loading|error|global-error|not-found|global-not-found|route|manifest|robots|sitemap|icon|apple-icon|opengraph-image|twitter-image)[.][jt]sx?$";
 const APP_CODE = "^src/app/.*[.][cm]?[jt]sx?$";
@@ -27,12 +25,12 @@ const BROWSER_CODE = [
   "^src/web/shared/[^/]+$",
   "^src/web/.*/use-[^/]+$",
   "^src/web/base/async-event[.]",
-  "^src/web/features/(essays/paragraph-dom|sounds/sound-effects|timer/duration-name)[.]",
+  "^src/web/features/analytics/(error-tracking|settings-export-download|usage-forms|usage-queue|usage-recorder)[.]",
+  "^src/web/features/(essays/(export-word|paragraph-dom)|passages/return-focus|site/newer-build-reload|sounds/sound-effects)[.]",
 ];
 const PLAIN_WEB = "web/shared/(constants|features|utils)";
-const PLAIN_CODE = `^src/(data|domain|i18n|rules|shared|server/constants|${PLAIN_WEB})/`;
-const SERVER_CODE = "^src/(server/|proxy[.]|middleware[.]|instrumentation[.])";
-const FEATURE_READS = "^src/server/features/.*-reads[.]ts$";
+const PLAIN_CODE = `^src/(data|domain|i18n|rules|shared|${PLAIN_WEB})/`;
+const SERVER_CODE = "^src/(server/|proxy[.]|instrumentation[.])";
 const STORAGE = "(^|node_modules/)(@types/)?(pg|drizzle-orm)(/|$)";
 const UI_FRAMEWORK = "(^|node_modules/)(@types/)?(react|react-dom|next)(/|$)";
 const SERVER_PACKAGE =
@@ -151,8 +149,8 @@ export default {
     },
     onlyFrom("rules", ["data", "domain", "rules", "shared"]),
     onlyFrom("shared", ["domain", "shared"]),
+    onlyFrom("web/base", ["web/base"]),
     onlyFrom("shared/constants", ["domain", "shared/constants"]),
-    onlyFrom("server/constants", ["server/constants"]),
     {
       name: "plain-web-code-sources",
       comment:
@@ -204,20 +202,6 @@ export default {
     },
 
     {
-      name: "base-without-features",
-      comment:
-        "Reusable components cannot import from web/features/, directly or through a hook.",
-      from: { path: "^src/web/base/" },
-      to: { path: "^src/web/features/", reachable: true },
-    },
-    {
-      name: "base-without-app-rules",
-      comment:
-        "Reusable components know nothing about the app's data. Move this component into web/features/.",
-      from: { path: "^src/web/base/" },
-      to: { path: `^src/(domain|rules|shared|${PLAIN_WEB})/` },
-    },
-    {
       name: "hooks-without-components",
       comment:
         "Hooks and browser helpers can import types and plain helpers, not components.",
@@ -252,27 +236,11 @@ export default {
       to: { path: "^src/actions/" },
     },
     {
-      name: "server-without-browser-code",
-      comment:
-        "Actions and server operations cannot depend on hooks or browser helpers.",
-      from: { path: "^src/(actions|server)/" },
-      to: { path: BROWSER_CODE },
-    },
-    {
       name: "server-without-web",
       comment:
-        "Actions and server operations cannot depend on web/. Only the *-reads.ts modules in server/features/ can import its types.",
-      from: {
-        path: "^src/(actions|server)/",
-        pathNot: FEATURE_READS,
-      },
+        "Actions and server operations cannot depend on web/. Put shared types in domain/ or shared/.",
+      from: { path: "^src/(actions|server)/" },
       to: { path: "^src/web/" },
-    },
-    {
-      name: "server-reads-without-web",
-      comment: "A *-reads.ts module can import types from web/, not values.",
-      from: { path: FEATURE_READS },
-      to: { path: "^src/web/", dependencyTypesNot: ["type-only"] },
     },
     {
       name: "rendering-without-browser-code",

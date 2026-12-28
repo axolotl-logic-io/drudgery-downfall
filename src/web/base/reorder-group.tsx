@@ -4,7 +4,7 @@ import type { JSX, ReactNode } from "react";
 import {
   ReorderGroupContext,
   useReorderGroupState,
-} from "@/web/shared/use-reorder-group.ts";
+} from "@/web/base/use-reorder-group.ts";
 
 function ReorderGroup({
   children,

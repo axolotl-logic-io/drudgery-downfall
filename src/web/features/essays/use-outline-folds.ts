@@ -4,12 +4,12 @@ import {
   type NodeId,
   type OutlineNode,
 } from "@/domain/features/essays/outline.ts";
+import { useIsHydrated } from "@/web/base/use-hydrated.ts";
 import { foldsShowing } from "@/web/features/essays/outline-view.ts";
 import {
   createBrowserPreferences,
   parsePreferenceJson,
 } from "@/web/shared/browser-preferences.ts";
-import { useIsHydrated } from "@/web/shared/use-hydrated.ts";
 
 const NO_FOLDS: ReadonlySet<string> = new Set<string>();
 

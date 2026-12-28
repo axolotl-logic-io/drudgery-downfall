@@ -14,8 +14,8 @@ import {
   BROWSER_ERRORS,
   type BrowserError,
 } from "@/domain/features/analytics/error-report.ts";
-import { HTTP_STATUS } from "@/server/constants/http-status.ts";
 import { ERRORS_PATH } from "@/shared/constants/analytics.ts";
+import { HTTP_STATUS } from "@/shared/constants/http-status.ts";
 import { MS_PER_MINUTE } from "@/shared/constants/time.ts";
 import {
   reportShownError,

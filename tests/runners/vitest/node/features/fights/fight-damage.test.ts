@@ -17,7 +17,7 @@ import {
   sampleMonster,
 } from "#tests/shared/fight-view-test-kit.ts";
 import { HEALING, MAX_HEALTH } from "@/data/features/health/health.ts";
-import { fightView } from "@/web/features/fights/fight-view.ts";
+import { fightView } from "@/shared/features/fights/fight-view.ts";
 
 const BANK = "Call the bank";
 const SAMPLE_WORDS = 120;

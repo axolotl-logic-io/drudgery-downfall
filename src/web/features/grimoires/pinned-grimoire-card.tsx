@@ -8,18 +8,16 @@ import type { GrimoireListEntry } from "@/domain/features/grimoires/grimoire-lis
 import type { PassageId } from "@/domain/features/passages/passage.ts";
 import type { GrimoireId } from "@/domain/shared/ids.ts";
 import { grimoirePath } from "@/shared/features/grimoires/grimoire-path.ts";
+import type { GrimoireFolio } from "@/shared/features/grimoires/grimoires-view.ts";
+import type { PassageSummary } from "@/shared/features/passages/passage-summary.ts";
 import { ActionsMenu, MenuCheck } from "@/web/base/actions-menu.tsx";
 import { Button } from "@/web/base/button.tsx";
 import { EmptyText } from "@/web/base/form-message.tsx";
 import { Icon } from "@/web/base/icon.tsx";
 import { mergeClasses } from "@/web/base/merge-classes.ts";
-import type { GrimoireFolio } from "@/web/features/grimoires/grimoire-folios.ts";
 import { GrimoireSeal } from "@/web/features/grimoires/grimoire-seal.tsx";
 import { GrimoireCardTasks } from "@/web/features/passages/grimoire-card-tasks.tsx";
-import {
-  type PassageSummary,
-  passageSize,
-} from "@/web/features/passages/passage-summary.ts";
+import { passageSize } from "@/web/features/passages/passage-summary.ts";
 import { PinnedCard } from "@/web/features/pins/pinned-card.tsx";
 
 function PassageChoice({

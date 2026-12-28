@@ -12,6 +12,7 @@ import type {
   OutlineChange,
   OutlineNode,
 } from "@/domain/features/essays/outline.ts";
+import { reorderHandle } from "@/web/base/use-reorder-focus.ts";
 import {
   foldsShowing,
   movePreview,
@@ -21,7 +22,6 @@ import { useOutlineFolds } from "@/web/features/essays/use-outline-folds.ts";
 import { useGrimoireAction } from "@/web/features/grimoires/use-grimoire-action.ts";
 import { useNextFocus } from "@/web/shared/use-next-focus.ts";
 import { useNotification } from "@/web/shared/use-notification.ts";
-import { reorderHandle } from "@/web/shared/use-reorder-focus.ts";
 
 const CHANGE_NOTICES = {
   add: "essay.sectionAdded",

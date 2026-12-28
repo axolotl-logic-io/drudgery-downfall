@@ -1,29 +1,9 @@
-import type { Route } from "next";
-import type { Passage, PassageId } from "@/domain/features/passages/passage.ts";
-import type { Task } from "@/domain/features/passages/task.ts";
-import type { ZoteroReferenceSummary } from "@/domain/features/zotero/zotero-passage.ts";
+import type { PassageId } from "@/domain/features/passages/passage.ts";
 import type { Translate } from "@/i18n/translate.ts";
-import type { outlineSummary } from "@/shared/features/essays/outline.ts";
+import type { PassageSummary } from "@/shared/features/passages/passage-summary.ts";
 import { shownTasks } from "@/web/features/passages/passage-filters.ts";
 import { splitReferences } from "@/web/features/zotero/reference-view.ts";
 import { itemWords } from "@/web/shared/features/passages/item-words.ts";
-
-type PassageContent =
-  | { readonly kind: "list"; readonly contents: readonly Task[] }
-  | {
-      readonly kind: "essay";
-      readonly essay: ReturnType<typeof outlineSummary>;
-    }
-  | {
-      readonly kind: "zotero";
-      readonly references: readonly ZoteroReferenceSummary[];
-    };
-
-interface PassageSummary {
-  readonly passage: Passage;
-  readonly href: Route;
-  readonly content: PassageContent;
-}
 
 type PinChanger = (passage: PassageId, pinned: boolean) => void;
 
@@ -47,5 +27,5 @@ function passageSize(
   }
 }
 
-export type { PassageContent, PassageSummary, PinChanger };
+export type { PinChanger };
 export { passageSize };

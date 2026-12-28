@@ -17,7 +17,7 @@ import { grimoirePath } from "@/shared/features/grimoires/grimoire-path.ts";
 import type {
   PassageContent,
   PassageSummary,
-} from "@/web/features/passages/passage-summary.ts";
+} from "@/shared/features/passages/passage-summary.ts";
 
 interface Folio {
   readonly passages: PassageSummary[];

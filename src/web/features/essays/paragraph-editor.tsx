@@ -13,6 +13,7 @@ import { Button } from "@/web/base/button.tsx";
 import { Alert } from "@/web/base/form-message.tsx";
 import { PageWorkspace } from "@/web/base/page-workspace.tsx";
 import { Heading } from "@/web/base/typography.tsx";
+import { useIsHydrated } from "@/web/base/use-hydrated.ts";
 import {
   CitationDetails,
   CitationPicker,
@@ -33,7 +34,6 @@ import {
   essayPath,
   paragraphPath,
 } from "@/web/shared/features/essays/essay-path.ts";
-import { useIsHydrated } from "@/web/shared/use-hydrated.ts";
 import { useNotification } from "@/web/shared/use-notification.ts";
 
 function SectionHeading({

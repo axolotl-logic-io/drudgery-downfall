@@ -17,16 +17,14 @@ import {
   pinRows,
   withPinChange,
 } from "@/shared/features/passages/passage-pin-layout.ts";
+import type { PassageSummary } from "@/shared/features/passages/passage-summary.ts";
 import { ReorderGroup } from "@/web/base/reorder-group.tsx";
 import { EssayPassageSection } from "@/web/features/essays/essay-passage-section.tsx";
 import { AllPassagesTable } from "@/web/features/grimoires/all-passages-table.tsx";
 import { NewPassageDialog } from "@/web/features/grimoires/new-passage-dialog.tsx";
 import type { NewPassageZotero } from "@/web/features/grimoires/new-passage-zotero.ts";
 import { EditablePassage } from "@/web/features/passages/editable-passage.tsx";
-import type {
-  PassageSummary,
-  PinChanger,
-} from "@/web/features/passages/passage-summary.ts";
+import type { PinChanger } from "@/web/features/passages/passage-summary.ts";
 import { PinnedSection } from "@/web/features/pins/pinned-section.tsx";
 import { usePinSaver } from "@/web/features/pins/use-pin-saver.ts";
 import { PinnedZoteroReferences } from "@/web/features/zotero/pinned-zotero-references.tsx";

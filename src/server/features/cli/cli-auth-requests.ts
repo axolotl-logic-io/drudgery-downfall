@@ -1,4 +1,3 @@
-import { HTTP_STATUS } from "@/server/constants/http-status.ts";
 import { clientKeyFromHeaders } from "@/server/features/accounts/client-key.ts";
 import { linkOrigin } from "@/server/features/accounts/emailed-link.ts";
 import {
@@ -20,6 +19,7 @@ import {
   CLI_REVOKE_PATH,
   CLI_TOKEN_PATH,
 } from "@/shared/constants/cli.ts";
+import { HTTP_STATUS } from "@/shared/constants/http-status.ts";
 import { SECONDS_PER_MINUTE } from "@/shared/constants/time.ts";
 
 const BODY_MAX_BYTES = 8192;

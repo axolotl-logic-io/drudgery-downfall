@@ -10,7 +10,7 @@ import type {
 } from "react";
 import { Button } from "@/web/base/button.tsx";
 import { DialogSurface } from "@/web/base/dialog-surface.tsx";
-import { useDialogPortal } from "@/web/shared/use-dialog-portal.ts";
+import { useDialogPortal } from "@/web/base/use-dialog-portal.ts";
 
 function revealFocusedControl(event: FocusEvent<HTMLDivElement>): void {
   const { target, currentTarget } = event;

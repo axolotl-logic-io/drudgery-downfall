@@ -16,7 +16,7 @@ import { Icon } from "@/web/base/icon.tsx";
 import { mergeClasses } from "@/web/base/merge-classes.ts";
 import { NotificationTarget } from "@/web/base/notification-target.tsx";
 import { slideFromNow } from "@/web/base/panel-slide.ts";
-import { useSettling } from "@/web/shared/use-hydrated.ts";
+import { useSettling } from "@/web/base/use-hydrated.ts";
 
 type IconName = Parameters<typeof Icon>[0]["name"];
 

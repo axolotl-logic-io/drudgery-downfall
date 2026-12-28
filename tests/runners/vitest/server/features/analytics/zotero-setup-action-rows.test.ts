@@ -23,8 +23,8 @@ import {
   saveZoteroPassageSettingsAction,
 } from "@/actions/features/zotero/zotero-setup-actions.ts";
 import type { ActionName } from "@/domain/features/analytics/usage-event.ts";
-import { HTTP_STATUS } from "@/server/constants/http-status.ts";
 import { readZoteroClientIfSet } from "@/server/shared/env.ts";
+import { HTTP_STATUS } from "@/shared/constants/http-status.ts";
 import {
   actionRows,
   type Expected,

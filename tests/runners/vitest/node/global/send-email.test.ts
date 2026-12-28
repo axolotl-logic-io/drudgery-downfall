@@ -1,8 +1,8 @@
 import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
 import { t } from "#tests/shared/site-text.ts";
-import { HTTP_STATUS } from "@/server/constants/http-status.ts";
 import type { EmailMessage } from "@/server/shared/email/email-message.ts";
 import { sendEmailWithRetries } from "@/server/shared/email/send-email.ts";
+import { HTTP_STATUS } from "@/shared/constants/http-status.ts";
 
 const MESSAGE: EmailMessage = {
   to: "reader@example.com",

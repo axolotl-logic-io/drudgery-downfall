@@ -1,13 +1,12 @@
 import { systemNowMs } from "@/shared/clock.ts";
 import { EXPORT_ENDING } from "@/shared/constants/export-file.ts";
+import { HTTP_STATUS } from "@/shared/constants/http-status.ts";
 
 type ExportResult = "exported" | "limited" | "busy" | "failed";
 type Bytes = Uint8Array<ArrayBuffer>;
 
 // A screen reader says each new amount, so they can't come often.
 const PROGRESS_EVERY_MS = 5000;
-const TOO_MANY_REQUESTS = 429;
-const SERVICE_UNAVAILABLE = 503;
 const DOWNLOAD_URL_LIFETIME_MS = 1000;
 
 function saveDownload(file: Blob, fileName: string): void {
@@ -53,10 +52,10 @@ async function downloadExport(
 ): Promise<ExportResult> {
   try {
     const response = await fetch(path, { cache: "no-store" });
-    if (response.status === TOO_MANY_REQUESTS) {
+    if (response.status === HTTP_STATUS.tooManyRequests) {
       return "limited";
     }
-    if (response.status === SERVICE_UNAVAILABLE) {
+    if (response.status === HTTP_STATUS.serviceUnavailable) {
       return "busy";
     }
     if (!response.ok || response.body === null) {

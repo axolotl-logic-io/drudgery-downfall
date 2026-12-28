@@ -5,10 +5,9 @@ import {
   CLI_CALLBACK_HOST,
   CLI_CALLBACK_PATH,
 } from "@/shared/constants/cli.ts";
+import { HTTP_STATUS } from "@/shared/constants/http-status.ts";
 import { MS_PER_MINUTE } from "@/shared/constants/time.ts";
 
-const OK = 200;
-const NOT_FOUND = 404;
 const APPROVED = "Go back to the command line. You can close this page.";
 const DECLINED = "The command line wasn't signed in. You can close this page.";
 
@@ -42,10 +41,14 @@ async function waitForBrowser(state: string): Promise<BrowserAnswer> {
       url?.pathname !== CLI_CALLBACK_PATH ||
       url.searchParams.get("state") !== state
     ) {
-      show(response, NOT_FOUND, "Not found");
+      show(response, HTTP_STATUS.notFound, "Not found");
       return;
     }
-    show(response, OK, url.searchParams.has("code") ? APPROVED : DECLINED);
+    show(
+      response,
+      HTTP_STATUS.ok,
+      url.searchParams.has("code") ? APPROVED : DECLINED,
+    );
     resolve(url);
   });
   server.once("error", listening.reject);

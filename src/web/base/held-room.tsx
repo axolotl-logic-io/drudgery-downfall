@@ -1,7 +1,7 @@
 "use client";
 
 import type { JSX, ReactNode } from "react";
-import { useHeldRoom } from "@/web/shared/use-held-room.ts";
+import { useHeldRoom } from "@/web/base/use-held-room.ts";
 
 function HeldRoom({ children }: { readonly children: ReactNode }): JSX.Element {
   const { roomRef, contentRef } = useHeldRoom();

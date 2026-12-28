@@ -23,12 +23,12 @@ import {
   ReorderContext,
   type ReorderTile,
 } from "@/web/base/reorder-context.ts";
-import { useReorderFocus } from "@/web/shared/use-reorder-focus.ts";
+import { useReorderFocus } from "@/web/base/use-reorder-focus.ts";
 import {
   type Crossing,
   type ReorderZone,
   useReorderGroup,
-} from "@/web/shared/use-reorder-group.ts";
+} from "@/web/base/use-reorder-group.ts";
 
 const NO_TILES: readonly ReorderTile[] = [];
 

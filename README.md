@@ -63,7 +63,7 @@ src/
       main.ts
 
   web/              components and hooks, for the browser
-    base/           components that know nothing about the app
+    base/           components and hooks that know nothing about the app
     features/       each feature's components and hooks
     shared/         hooks that no feature owns
       constants/
@@ -71,7 +71,6 @@ src/
       utils/
 
   server/           database, email, and Zotero
-    constants/
     features/
     shared/         code that no feature owns
 

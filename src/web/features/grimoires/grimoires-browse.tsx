@@ -12,6 +12,7 @@ import type { PassageId } from "@/domain/features/passages/passage.ts";
 import type { PinChange } from "@/domain/features/passages/passage-pin-layout.ts";
 import type { GrimoireId } from "@/domain/shared/ids.ts";
 import { grimoirePath } from "@/shared/features/grimoires/grimoire-path.ts";
+import type { GrimoireFolio } from "@/shared/features/grimoires/grimoires-view.ts";
 import {
   pinRows,
   withPinChange,
@@ -21,10 +22,7 @@ import { Button } from "@/web/base/button.tsx";
 import { FolioSection } from "@/web/base/folio-section.tsx";
 import { Notice } from "@/web/base/form-message.tsx";
 import { SectionHead } from "@/web/base/section-head.tsx";
-import {
-  type GrimoireFolio,
-  shownFolios,
-} from "@/web/features/grimoires/grimoire-folios.ts";
+import { shownFolios } from "@/web/features/grimoires/grimoire-folios.ts";
 import { GrimoireMarks } from "@/web/features/grimoires/grimoire-marks.tsx";
 import { GrimoireSeal } from "@/web/features/grimoires/grimoire-seal.tsx";
 import { NewGrimoire } from "@/web/features/grimoires/new-grimoire.tsx";

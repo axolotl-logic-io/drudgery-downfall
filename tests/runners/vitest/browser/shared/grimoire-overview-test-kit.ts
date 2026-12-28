@@ -5,7 +5,7 @@ import {
 } from "@/domain/features/passages/passage.ts";
 import { TASK_ID, type Task } from "@/domain/features/passages/task.ts";
 import { grimoirePath } from "@/shared/features/grimoires/grimoire-path.ts";
-import type { PassageSummary } from "@/web/features/passages/passage-summary.ts";
+import type { PassageSummary } from "@/shared/features/passages/passage-summary.ts";
 import { mockGrimoirePage } from "./grimoire-page-test-kit.ts";
 import { FOX_GRIMOIRE } from "./grimoire-samples.ts";
 import {

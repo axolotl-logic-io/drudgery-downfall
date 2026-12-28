@@ -10,11 +10,11 @@ import { searchGrimoires } from "@/server/features/grimoires/grimoire-search-rea
 import { systemNow } from "@/shared/clock.ts";
 import { TASK_LINE_MAX } from "@/shared/constants/passages.ts";
 import { DAYS_PER_WEEK, MS_PER_DAY } from "@/shared/constants/time.ts";
-import { localDate } from "@/shared/local-date.ts";
 import type {
   GrimoiresBrowsing,
   GrimoiresProps,
-} from "@/web/features/grimoires/grimoire-folios.ts";
+} from "@/shared/features/grimoires/grimoires-view.ts";
+import { localDate } from "@/shared/local-date.ts";
 
 const RELATIVE = new Intl.RelativeTimeFormat("en", { numeric: "auto" });
 

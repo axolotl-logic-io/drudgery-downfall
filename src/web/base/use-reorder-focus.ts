@@ -4,7 +4,7 @@ import { type RefObject, useEffect, useLayoutEffect, useRef } from "react";
 import {
   type ReorderZone,
   useReorderGroup,
-} from "@/web/shared/use-reorder-group.ts";
+} from "@/web/base/use-reorder-group.ts";
 
 function reorderHandle(
   list: HTMLUListElement | null,

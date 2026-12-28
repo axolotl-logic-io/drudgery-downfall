@@ -1,6 +1,6 @@
 import type { BestiaryRow } from "@/domain/features/fights/bestiary.ts";
 import type { FightInProgress } from "@/domain/features/fights/fight.ts";
-import type { FightView } from "@/web/features/fights/fight-view.ts";
+import type { FightView } from "@/shared/features/fights/fight-view.ts";
 
 interface BadlandsView extends Pick<FightView, "work" | "needsHealing"> {
   readonly fight: FightInProgress | undefined;

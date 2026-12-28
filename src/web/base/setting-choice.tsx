@@ -1,7 +1,7 @@
 import type { ChangeEventHandler, JSX } from "react";
 import { FieldHint } from "@/web/base/field-hint.tsx";
 import { Switch } from "@/web/base/switch.tsx";
-import { useFieldIds } from "@/web/shared/use-field-ids.ts";
+import { useFieldIds } from "@/web/base/use-field-ids.ts";
 
 function SettingChoice({
   name,

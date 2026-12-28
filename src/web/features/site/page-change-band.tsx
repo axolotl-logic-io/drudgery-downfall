@@ -11,7 +11,7 @@ import {
   useSyncExternalStore,
 } from "react";
 import { subscribeToPageChanges } from "@/instrumentation-client.ts";
-import { useSettling } from "@/web/shared/use-hydrated.ts";
+import { useSettling } from "@/web/base/use-hydrated.ts";
 
 const BUSY_ELSEWHERE = '[aria-busy="true"]:not([data-trail-band])';
 

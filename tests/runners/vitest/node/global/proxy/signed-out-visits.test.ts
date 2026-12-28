@@ -1,7 +1,7 @@
 import { NextRequest } from "next/server";
 import { describe, expect, test } from "vitest";
 import { proxy } from "@/proxy.ts";
-import { HTTP_STATUS } from "@/server/constants/http-status.ts";
+import { HTTP_STATUS } from "@/shared/constants/http-status.ts";
 import {
   PAGE_ADDRESS_HEADER,
   SIGN_IN_PATH,

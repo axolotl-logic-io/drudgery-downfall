@@ -8,9 +8,9 @@ import {
 } from "@/shared/app-error.ts";
 import { Button } from "@/web/base/button.tsx";
 import { ProblemPanel } from "@/web/base/problem-panel.tsx";
+import { useSettling } from "@/web/base/use-hydrated.ts";
 import { reportShownError } from "@/web/features/analytics/error-tracking.ts";
 import { reloadForNewerBuild } from "@/web/features/site/newer-build-reload.ts";
-import { useSettling } from "@/web/shared/use-hydrated.ts";
 
 function subscribeToNothing(): () => void {
   return (): void => undefined;

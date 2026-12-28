@@ -19,7 +19,7 @@ import { CheckSquare } from "@/web/base/check-square.tsx";
 import { Icon } from "@/web/base/icon.tsx";
 import { POPUP_SURFACE } from "@/web/base/popup-classes.ts";
 import { SectionLabel } from "@/web/base/section-label.tsx";
-import { modalDrawerOf } from "@/web/shared/use-dialog-portal.ts";
+import { modalDrawerOf } from "@/web/base/use-dialog-portal.ts";
 
 function menuRow(tone?: "danger"): string {
   return buttonAppearance({

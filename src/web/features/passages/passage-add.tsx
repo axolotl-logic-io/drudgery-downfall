@@ -19,6 +19,7 @@ import {
 } from "@/web/base/add-box.tsx";
 import { reportAsyncEventFailure } from "@/web/base/async-event.ts";
 import { Button } from "@/web/base/button.tsx";
+import { useFieldIds } from "@/web/base/use-field-ids.ts";
 import { CadenceMenu } from "@/web/features/passages/cadence-menu.tsx";
 import {
   type ValidateText,
@@ -27,7 +28,6 @@ import {
 import type { PassageChanges } from "@/web/features/passages/use-passage-changes.ts";
 import { useTaskText } from "@/web/features/passages/use-task-text.ts";
 import { itemWords } from "@/web/shared/features/passages/item-words.ts";
-import { useFieldIds } from "@/web/shared/use-field-ids.ts";
 import { useIsWideScreen } from "@/web/shared/use-wide-screen.ts";
 
 function PassageAdd({

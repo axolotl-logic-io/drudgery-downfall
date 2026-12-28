@@ -14,11 +14,11 @@ import { FieldHint } from "@/web/base/field-hint.tsx";
 import { FormDialog } from "@/web/base/form-dialog.tsx";
 import { Icon } from "@/web/base/icon.tsx";
 import { Stack } from "@/web/base/stack.tsx";
+import { useIsHydrated } from "@/web/base/use-hydrated.ts";
 import { TIMER_STAGE_CLASSES } from "@/web/features/timer/timer-classes.ts";
 import { TimerFace } from "@/web/features/timer/timer-display.tsx";
 import { useCopyUrl } from "@/web/features/timer/use-copy-url.ts";
 import { obsTimerPath } from "@/web/shared/features/timer/shared-timer-path.ts";
-import { useIsHydrated } from "@/web/shared/use-hydrated.ts";
 
 function ObsPreview({
   schedule,

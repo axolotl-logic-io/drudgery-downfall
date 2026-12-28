@@ -3,7 +3,7 @@
 import type { JSX } from "react";
 import { mergeClasses } from "@/web/base/merge-classes.ts";
 import { formatTime, type TimeDetail } from "@/web/base/time-format.ts";
-import { useIsHydrated } from "@/web/shared/use-hydrated.ts";
+import { useIsHydrated } from "@/web/base/use-hydrated.ts";
 
 const SERVER_TIME_ZONE = "UTC";
 

@@ -4,7 +4,7 @@ import type { ComponentProps, JSX, ReactNode } from "react";
 import { FieldHint } from "@/web/base/field-hint.tsx";
 import { mergeClasses } from "@/web/base/merge-classes.ts";
 import { Stack } from "@/web/base/stack.tsx";
-import { useFieldIds } from "@/web/shared/use-field-ids.ts";
+import { useFieldIds } from "@/web/base/use-field-ids.ts";
 
 function ChoiceInput({
   className = "",

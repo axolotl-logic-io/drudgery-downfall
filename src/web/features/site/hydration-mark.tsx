@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect } from "react";
-import { HYDRATED_ATTRIBUTE } from "@/web/shared/use-hydrated.ts";
+import { HYDRATED_ATTRIBUTE } from "@/web/base/use-hydrated.ts";
 
 function HydrationMark(): null {
   useEffect(() => {

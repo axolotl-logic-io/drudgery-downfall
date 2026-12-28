@@ -5,9 +5,9 @@ import { type JSX, useCallback, useState } from "react";
 import { changeFightAction } from "@/actions/features/fights/fight-actions.ts";
 import type { MonsterId } from "@/domain/features/fights/monsters.ts";
 import { canHit } from "@/rules/features/fights/monsters.ts";
+import type { BadlandsView } from "@/shared/features/fights/badlands-view.ts";
 import { Notice } from "@/web/base/form-message.tsx";
 import { Stack } from "@/web/base/stack.tsx";
-import type { BadlandsView } from "@/web/features/fights/badlands-view.ts";
 import {
   LockedCard,
   MonsterCard,

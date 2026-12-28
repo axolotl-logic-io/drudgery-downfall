@@ -4,7 +4,6 @@ import type {
   CliProblem,
 } from "@/domain/features/accounts/cli-account.ts";
 import type { UserId } from "@/domain/shared/ids.ts";
-import { HTTP_STATUS } from "@/server/constants/http-status.ts";
 import { countRequest } from "@/server/features/accounts/rate-limits.ts";
 import { hashCliToken } from "@/server/features/cli/cli-auth.ts";
 import { getDb } from "@/server/shared/db/client.ts";
@@ -21,6 +20,7 @@ import {
   CLI_CLIENT_ID,
   type CLI_PERMISSIONS,
 } from "@/shared/constants/cli.ts";
+import { HTTP_STATUS } from "@/shared/constants/http-status.ts";
 
 type CliPermission = (typeof CLI_PERMISSIONS)[number];
 

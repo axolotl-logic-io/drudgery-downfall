@@ -17,7 +17,7 @@ import { TextArea } from "@/web/base/field-control.tsx";
 import { FieldHint } from "@/web/base/field-hint.tsx";
 import { FormDialog } from "@/web/base/form-dialog.tsx";
 import { Alert } from "@/web/base/form-message.tsx";
-import { useFieldIds } from "@/web/shared/use-field-ids.ts";
+import { useFieldIds } from "@/web/base/use-field-ids.ts";
 import { useNotification } from "@/web/shared/use-notification.ts";
 import { useRequest } from "@/web/shared/use-request.ts";
 

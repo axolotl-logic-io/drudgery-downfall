@@ -6,6 +6,7 @@ import { type JSX, type ReactNode, use, useId } from "react";
 import type { FightInProgress } from "@/domain/features/fights/fight.ts";
 import type { FightResult } from "@/domain/features/health/health.ts";
 import { BADLANDS_PATH } from "@/shared/constants/routes.ts";
+import type { FightView } from "@/shared/features/fights/fight-view.ts";
 import { Button } from "@/web/base/button.tsx";
 import { buttonAppearance } from "@/web/base/button-appearance.ts";
 import { CloseDialogContext } from "@/web/base/dialog-close.ts";
@@ -22,7 +23,6 @@ import {
   FightHitPoints,
   FightStatSheet,
 } from "@/web/features/fights/fight-stats.tsx";
-import type { FightView } from "@/web/features/fights/fight-view.ts";
 import { HealthChange } from "@/web/features/fights/health-change.tsx";
 import { useFlee } from "@/web/features/fights/use-flee.ts";
 import { STREAKS_ID } from "@/web/features/streaks/streaks-id.ts";

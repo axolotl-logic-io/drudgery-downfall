@@ -29,7 +29,7 @@ import {
   type ControlWiring,
   type FieldWords,
   useFieldIds,
-} from "@/web/shared/use-field-ids.ts";
+} from "@/web/base/use-field-ids.ts";
 
 type ControlProps<Tag extends "input" | "textarea" | "select"> = Omit<
   ComponentProps<Tag>,

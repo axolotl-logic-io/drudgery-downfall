@@ -16,7 +16,7 @@ import type {
   CurrentTimer,
   SharedSchedule,
 } from "@/domain/features/timer/current-timer.ts";
-import { HTTP_STATUS } from "@/server/constants/http-status.ts";
+import { HTTP_STATUS } from "@/shared/constants/http-status.ts";
 import { MS_PER_MINUTE } from "@/shared/constants/time.ts";
 import { EMPTY_TIMER } from "@/shared/constants/timer.ts";
 import { CurrentTimerProvider } from "@/web/features/timer/current-timer-provider.tsx";
