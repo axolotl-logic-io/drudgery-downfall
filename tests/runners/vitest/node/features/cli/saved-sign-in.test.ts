@@ -13,8 +13,8 @@ import {
   readSignIn,
   saveSignIn,
   withSignInLock,
-} from "@/cli/shared/saved-sign-in.ts";
-import { settingsFolder, siteOrigin } from "@/cli/shared/settings.ts";
+} from "@/cli/drudgery/shared/saved-sign-in.ts";
+import { settingsFolder, siteOrigin } from "@/cli/drudgery/shared/settings.ts";
 
 const SITE = "https://example.test";
 const OTHER = "https://other.test";

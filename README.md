@@ -96,23 +96,85 @@ tests/
 
 The `drudgery` command signs in to the site as you. Anyone with an account can use it.
 
-To see every command, run `mise run drudgery`. To see the options of one command, put `help` first, such as `mise run drudgery help analytics export`.
+To install it, run this in the main checkout:
+
+```sh
+mkdir -p ~/.local/bin
+ln -s "$PWD/src/cli/drudgery/main.ts" ~/.local/bin/drudgery
+```
+
+The command then works in any folder, and runs the code in that checkout. It needs Node.js 24 or later, and `~/.local/bin` in your `PATH`. To run it without installing it, use `mise run drudgery` in place of `drudgery`.
+
+To see the commands, run `drudgery help`. To see the commands in a group, or the options of one command, put `help` last, such as `drudgery analytics help` or `drudgery analytics export help`.
 
 To sign in, and save your own analytics records and the feedback that you sent, run:
 
 ```sh
-mise run drudgery login
-mise run drudgery analytics export
-mise run drudgery feedback export
+drudgery login
+drudgery analytics export
+drudgery feedback export
 ```
 
-Each export saves one JSON file. If you are an admin, add `--all` to save the records or feedback of every account. After an update adds a command, you may need to run `mise run drudgery login` again to allow it.
+Each export saves one JSON file. If you are an admin, add `--all` to save the records or feedback of every account. To read feedback in the terminal, newest first, run:
 
-On a computer without a browser, run `mise run drudgery login --device`. It shows a code to enter in a browser on another device.
+```sh
+drudgery feedback read
+```
+
+It shows the latest 100 that you sent while signed in. If you are an admin, add `--all` to read everyone's. To start on a later day, add `--since` with a date or a number of days, such as `30d`.
+
+After an update adds a command, you may need to run `drudgery login` again to allow it.
+
+On a computer without a browser, run `drudgery login --device`. It shows a code to enter in a browser on another device.
+
+To complete commands and options with the Tab key in zsh, add the completion script to your settings, and open a new terminal:
+
+```sh
+drudgery completion >> ~/.zshrc
+```
+
+The script needs zsh's own completion, so `compinit` must run before it in `~/.zshrc`. In bash, use `~/.bashrc` instead.
 
 The command uses the live site. To use a local site, set `DRUDGERY_SITE` to its address, such as `http://localhost:3000`.
 
-To add a feature, list its commands in `src/cli/features/<feature>/commands.ts`, and add that list to `src/cli/main.ts`. Give the feature its own permissions in `src/shared/constants/cli.ts`, and add them to the saved `drudgery-cli` client in a migration.
+To add a feature, list its commands in `src/cli/drudgery/features/<feature>/commands.ts`, and add that list to `src/cli/drudgery/main.ts`. Give the feature its own permissions in `src/shared/constants/cli.ts`, and add them to the saved `drudgery-cli` client in a migration.
+
+### Watch the analytics
+
+If you are an admin, the `drudgery-dashboard` command shows the site's analytics and feedback in your terminal. It reads them again every minute.
+
+To install it, run this in the main checkout:
+
+```sh
+ln -s "$PWD/src/cli/drudgery-dashboard/main.ts" ~/.local/bin/drudgery-dashboard
+```
+
+It needs the checkout's packages, so run `npm ci` there first. To run it without installing it, use `mise run drudgery-dashboard`.
+
+To sign in, use `drudgery login`. Both commands share that sign-in, and both read `DRUDGERY_SITE`. Then run:
+
+```sh
+drudgery-dashboard
+```
+
+The dashboard opens on the last 7 days. To start with another time range, add `--since` with `1d`, `30d`, or `90d`. To count test accounts too, add `--include-tests`. To leave admins out, add `--exclude-admins`.
+
+These keys work in the dashboard:
+
+| Key                               | What it does                                   |
+| --------------------------------- | ---------------------------------------------- |
+| Left and Right, or 1 to 8         | Change the tab                                 |
+| Up and Down                       | Choose a chart or a row, or scroll the details |
+| Page Up, Page Down, Home, and End | Move further in a long list                    |
+| Enter                             | Show the chosen error or feedback in full      |
+| Esc                               | Go back to the list                            |
+| S                                 | Change the time range                          |
+| A                                 | Leave admins out, or count them                |
+| T                                 | Count test accounts, or leave them out         |
+| R                                 | Read the numbers again now                     |
+| Q                                 | Quit                                           |
+
+The overview charts have one bar for each day, or for each week in the 90-day range. Days and weeks start at midnight UTC.
 
 ## Edit the text
 

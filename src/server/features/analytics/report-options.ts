@@ -5,6 +5,7 @@ import {
 } from "@/server/features/analytics/report-window.ts";
 import { TOTAL_PERIODS } from "@/shared/constants/analytics.ts";
 import {
+  REPORT_NO_ADMINS_PARAMETER,
   REPORT_PERIOD_PARAMETER,
   REPORT_SINCE_PARAMETER,
   REPORT_TESTS_PARAMETER,
@@ -35,6 +36,7 @@ function readReportOptions(
         from,
         period: period.data,
         shouldIncludeTests: searchParams.has(REPORT_TESTS_PARAMETER),
+        shouldIncludeAdmins: !searchParams.has(REPORT_NO_ADMINS_PARAMETER),
         now,
       };
 }

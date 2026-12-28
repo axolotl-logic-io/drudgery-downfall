@@ -11,6 +11,7 @@ import {
   type Transaction,
 } from "#src/server/shared/db/client.ts";
 import { databaseInstant } from "#src/server/shared/db/database-clock.ts";
+import { users } from "#src/server/shared/db/tables/users.ts";
 import { DAYS_PER_WEEK, MS_PER_DAY } from "#src/shared/constants/time.ts";
 
 interface ReportOptions {
@@ -18,6 +19,7 @@ interface ReportOptions {
   readonly from: Date;
   readonly period?: TotalPeriod | undefined;
   readonly shouldIncludeTests: boolean;
+  readonly shouldIncludeAdmins: boolean;
   readonly now: Date;
 }
 
@@ -35,6 +37,12 @@ const DATE = z.iso.date();
 const FIRST_MONDAY: number = Date.parse("1970-01-05");
 const MS_PER_WEEK: number = DAYS_PER_WEEK * MS_PER_DAY;
 
+// Signed-out errors have no account, so they stay in.
+const IS_NOT_FROM_ADMIN: SQL = sql`not exists (
+  select from ${users} as admins
+  where admins.id = saved.user_id and admins.is_admin
+)`;
+
 function utcDate(at: Date): string {
   return at.toISOString().slice(0, DATE_LENGTH);
 }
@@ -43,6 +51,7 @@ function daysBefore(now: Date, days: number): Date {
   return new Date(startOfUtcDay(now).getTime() - days * MS_PER_DAY);
 }
 
+/** The start of the UTC day that a date, or a number of days, names. */
 // Repeated taps of one UTC day share a row with the time of the first tap. A
 // window that began during a day would leave out all of them.
 function requestedStart(since: string, now: Date): Date | undefined {
@@ -90,15 +99,15 @@ function startsOn(at: SQL, { period }: ReportOptions): SQL {
 }
 
 function reportWindow(options: ReportOptions): ReportWindow {
-  const { shouldIncludeTests, now } = options;
+  const { shouldIncludeTests, shouldIncludeAdmins, now } = options;
   const from = databaseInstant(options.from);
   const isInTime = sql`saved.at >= ${from} and saved.at <= ${databaseInstant(now)}`;
-  return {
-    from,
-    isIncluded: shouldIncludeTests
-      ? isInTime
-      : sql`${isInTime} and ${IS_FROM_REAL_ACCOUNT}`,
-  };
+  const conditions = [
+    isInTime,
+    ...(shouldIncludeTests ? [] : [IS_FROM_REAL_ACCOUNT]),
+    ...(shouldIncludeAdmins ? [] : [IS_NOT_FROM_ADMIN]),
+  ];
+  return { from, isIncluded: sql.join(conditions, sql` and `) };
 }
 
 // Every table of a report shows the same moment, and a report changes nothing.
@@ -110,4 +119,11 @@ function readReport<T>(read: (tx: Transaction) => Promise<T>): Promise<T> {
 }
 
 export type { ReportOptions, ReportWindow };
-export { readReport, reportStart, reportWindow, startsOn, utcDate };
+export {
+  readReport,
+  reportStart,
+  reportWindow,
+  requestedStart,
+  startsOn,
+  utcDate,
+};

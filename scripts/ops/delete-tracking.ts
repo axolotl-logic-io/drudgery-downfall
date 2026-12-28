@@ -1,6 +1,6 @@
 import process from "node:process";
 import { reportUsage } from "#scripts/development/steps.ts";
-import { tableText } from "#src/cli/base/table.ts";
+import { tableText } from "#src/cli/drudgery/base/table.ts";
 import type { UserId } from "#src/domain/shared/ids.ts";
 import {
   countTrackedRows,

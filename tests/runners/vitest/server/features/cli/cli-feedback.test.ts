@@ -23,6 +23,7 @@ const site = withCliSite();
 
 const ANY_ACCESS = 0o077;
 const EXPORTS_PER_HOUR = 5;
+const FEEDBACK_SHOWN = 100;
 const FILE = z.object({
   explanation: z.object({ fields: z.record(z.string(), z.string()) }),
   exportedAt: z.string(),
@@ -49,11 +50,11 @@ function exportTo(file: string, ...more: readonly string[]): Promise<Printed> {
   return drudgery("feedback", "export", "--output", file, ...more);
 }
 
-describe("drudgery feedback export", () => {
-  afterEach(async () => {
-    await getDb().delete(feedback);
-  });
+afterEach(async () => {
+  await getDb().delete(feedback);
+});
 
+describe("drudgery feedback export", () => {
   test("saves only the person's own feedback", async () => {
     const [ada, ben] = [await testUser(), await testUser()];
     await saveFeedback(ada.id, "Second “idea”\nMore maps", "2026-06-09");
@@ -152,5 +153,111 @@ describe("drudgery feedback export", () => {
     }
 
     expect(statuses).toStrictEqual([0, 0, 0, 0, 0, 1]);
+  });
+});
+
+describe("drudgery feedback read", () => {
+  test("shows only the person's own feedback, newest first", async () => {
+    const [ada, ben] = [await testUser(), await testUser()];
+    await saveFeedback(ada.id, "First idea", "2025-01-02");
+    await saveFeedback(ada.id, "Second idea\nSent: never", "2026-06-09");
+    await saveFeedback(ben.id, "From Ben", "2026-06-08");
+    await saveFeedback(null, "From a visitor", "2026-06-08");
+    await signInToCli(site.origin(), ada);
+
+    await expect(drudgery("feedback", "read")).resolves.toStrictEqual({
+      status: 0,
+      stdout: `From any time
+
+Sent: 2026-06-09T12:00:00.000Z
+Account: ${ada.id}
+Feedback:
+  Second idea
+  Sent: never
+
+Sent: 2025-01-02T12:00:00.000Z
+Account: ${ada.id}
+Feedback:
+  First idea
+`,
+      stderr: "",
+    });
+  });
+
+  test("shows everyone's feedback only to an admin", async () => {
+    const [ada, ben] = [await testUser(), await testUser()];
+    await saveFeedback(ada.id, "From Ada", "2026-06-08");
+    await saveFeedback(ben.id, "From Ben", "2026-06-08");
+    await saveFeedback(null, "From a visitor", "2026-06-08");
+    await getDb()
+      .update(users)
+      .set({ isTestAccount: true })
+      .where(eq(users.id, ben.id));
+    await signInToCli(site.origin(), ada);
+    await expect(drudgery("feedback", "read", "--all")).resolves.toStrictEqual({
+      status: 1,
+      stdout: "",
+      stderr: "Only admins can do this.\n",
+    });
+
+    await makeAdmin(ada.id);
+    await signInToCli(site.origin(), ada);
+    const usual = await drudgery("feedback", "read", "--all");
+    expect(usual.stdout).toContain(
+      "From any time, with admins, without test accounts",
+    );
+    expect(usual.stdout).toContain("From Ada");
+    expect(usual.stdout).toContain("Account: signed out");
+    expect(usual.stdout).not.toContain("From Ben");
+
+    const { stdout } = await drudgery(
+      "feedback",
+      "read",
+      "--all",
+      "--include-tests",
+      "--exclude-admins",
+    );
+    expect(stdout).toContain(`Account: ${ben.id} (test account)`);
+    expect(stdout).toContain("From a visitor");
+    expect(stdout).not.toContain("From Ada");
+  });
+
+  test("starts on the day that the person chose", async () => {
+    const ada = await testUser();
+    await saveFeedback(ada.id, "Before", "2026-06-07");
+    await saveFeedback(ada.id, "After", "2026-06-08");
+    await signInToCli(site.origin(), ada);
+
+    const { stdout } = await drudgery("feedback", "read", "--since", "2d");
+    expect(stdout).toContain("Since 2026-06-08 (UTC)\n");
+    expect(stdout).toContain("After");
+    expect(stdout).not.toContain("Before");
+    await expect(
+      drudgery("feedback", "read", "--since", "2026-06-11"),
+    ).resolves.toMatchObject({
+      status: 1,
+      stderr:
+        "--since takes a date such as 2026-06-01, or a number of days such as 30d. It can't be in the future.\n",
+    });
+  });
+
+  test("says when there is more than it shows, or nothing", async () => {
+    const ada = await testUser();
+    await signInToCli(site.origin(), ada);
+    const none = await drudgery("feedback", "read");
+    expect(none.stdout).toBe("From any time\n\nNone.\n");
+
+    await getDb()
+      .insert(feedback)
+      .values(
+        Array.from({ length: FEEDBACK_SHOWN + 1 }, () => ({
+          userId: ada.id,
+          text: "Idea",
+        })),
+      );
+    const { stdout } = await drudgery("feedback", "read");
+    expect(stdout).toContain(
+      "These are the latest 100 of 101. To save every one, run: drudgery feedback export\n",
+    );
   });
 });

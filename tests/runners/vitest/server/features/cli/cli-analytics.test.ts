@@ -148,7 +148,9 @@ describe("drudgery analytics usage", () => {
       "--period",
       "week",
     );
-    expect(stdout).toBe(`Since 2026-06-01 (UTC), without test accounts
+    expect(
+      stdout,
+    ).toBe(`Since 2026-06-01 (UTC), with admins, without test accounts
 
 Active accounts
 Starts on   Accounts
@@ -167,6 +169,18 @@ Starts on   Page    Views  Accounts
 Fights
 None.
 `);
+  });
+
+  test("leaves admins out when asked", async () => {
+    const admin = await adminSignedIn();
+    await saveView(admin.id, "2026-06-09T12:00:00Z", { route: "/timer" });
+    const ben = await testUser();
+    await saveView(ben.id, "2026-06-09T12:00:00Z", { route: "/essays" });
+
+    const { stdout } = await drudgery("analytics", "usage", "--exclude-admins");
+    expect(stdout).toContain("without admins, without test accounts");
+    expect(stdout).toContain("/essays");
+    expect(stdout).not.toContain("/timer");
   });
 
   test("refuses a start that it can't use", async () => {
