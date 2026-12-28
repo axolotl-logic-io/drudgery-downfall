@@ -1,9 +1,9 @@
 import { describe, expect, test, vi } from "vitest";
+import { SIGNED_IN_USER as MEMBER } from "#tests/runners/vitest/shared/current-user-test-kit.ts";
 import {
   sampleGrimoireId,
   sampleNodeId,
   samplePassageId,
-  sampleUserId,
 } from "#tests/runners/vitest/shared/id-test-kit.ts";
 import { zoteroPassage } from "#tests/runners/vitest/shared/zotero/reference-test-kit.ts";
 import { t } from "#tests/shared/site-text.ts";
@@ -79,7 +79,6 @@ function openMornings(section: GrimoireSection): void {
   reads.readGrimoirePage.mockResolvedValue({ grimoire: MORNINGS, section });
 }
 
-const MEMBER = { id: sampleUserId("00000000-0000-4000-8000-000000000001") };
 async function trailAt(
   path: readonly string[],
   query?: Readonly<Record<string, string>>,

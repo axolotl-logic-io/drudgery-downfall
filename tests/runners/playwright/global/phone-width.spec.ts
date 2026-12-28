@@ -14,6 +14,7 @@ import { t } from "#tests/shared/site-text.ts";
 import { named } from "#tests/shared/stable/named.ts";
 import { addInvitee } from "#tests/shared/stored-members-test-kit.ts";
 import { testUser } from "#tests/shared/test-database/user-test-kit.ts";
+import { setPrioritize } from "@/server/features/priorities/prioritize-flag-writes.ts";
 import { grimoirePath } from "@/shared/features/grimoires/grimoire-path.ts";
 import { PAGES, type PageRow } from "./every-page-test-kit.ts";
 import {
@@ -53,6 +54,7 @@ test.describe("on a phone 320 px wide", () => {
     page,
   }) => {
     const site = await seedSite(account, LONGEST_NAMES);
+    await setPrioritize(account.id, true);
     await addInvitee(account, site.grimoire, await testUser());
     await addSession(page, account);
 

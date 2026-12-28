@@ -22,6 +22,10 @@ async function ratePairAction(request: unknown): Promise<ActionResult> {
         async (record): Promise<ActionResult> => {
           const user = await requireUser();
           record.by(user.id);
+          if (!user.isPrioritizeOn) {
+            record.refused("unavailable");
+            return { kind: "problem", text: t("priorities.failed") };
+          }
           if ((await ratePair(user.id, pair)) === "missing") {
             record.refused("missing");
             return { kind: "problem", text: t("priorities.unavailable") };

@@ -176,6 +176,18 @@ These keys work in the dashboard:
 
 The overview charts have one bar for each day, or for each week in the 90-day range. Days and weeks start at midnight UTC.
 
+## Turn on Prioritize for an account
+
+Prioritize is behind a feature flag: `is_prioritize_on` in the `users` table. It is off for every account until you turn it on. While it is off, the account has no **Prioritize** link or page, and its saved ratings don't change the order of anything.
+
+To turn it on for one account, run:
+
+```sh
+mise run ops:prioritize ENVIRONMENT EMAIL
+```
+
+`ENVIRONMENT` is `production`, `preview`, or `development`, and `EMAIL` is the account's address. To turn it off again, add `--off`. The ratings stay saved. Lists that the site has cached can keep their old order for about an hour, or until the account changes something.
+
 ## Edit the text
 
 `messages/en.json` holds the words people read, and [next-intl](https://next-intl.dev/docs/usage/translations) puts them on the page. To change a text, search this file for it and edit it there.

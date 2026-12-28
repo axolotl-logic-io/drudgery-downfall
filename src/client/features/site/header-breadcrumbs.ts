@@ -7,6 +7,7 @@ import {
 } from "@/client/features/grimoires/grimoire-destination.ts";
 import type { Settings } from "@/client/features/passages/passage-settings-contract.ts";
 import type { Breadcrumb } from "@/client/features/site/breadcrumb.ts";
+import type { User } from "@/domain/features/accounts/user.ts";
 import type { ParagraphTarget } from "@/domain/features/essays/paragraph.ts";
 import type { Grimoire } from "@/domain/features/grimoires/grimoire.ts";
 import type { Passage, PassageId } from "@/domain/features/passages/passage.ts";
@@ -72,6 +73,7 @@ function publicBreadcrumbs(
 function sectionBreadcrumbs(
   t: Translate,
   section: string,
+  isPrioritizeOn: boolean,
 ): readonly HeaderBreadcrumb[] {
   const { home, grimoires, timer, credits } = siteBreadcrumbs(t);
   switch (section) {
@@ -82,7 +84,7 @@ function sectionBreadcrumbs(
     case "badlands":
       return [home, { label: t("fights.badlands") }];
     case "priorities":
-      return [home, { label: t("priorities.heading") }];
+      return isPrioritizeOn ? [home, { label: t("priorities.heading") }] : [];
     case "settings":
       return [{ label: t("settings.heading") }];
     case "credits":
@@ -93,7 +95,7 @@ function sectionBreadcrumbs(
 }
 
 async function headerBreadcrumbs(
-  user: { readonly id: UserId },
+  user: Pick<User, "id" | "isPrioritizeOn">,
   path: readonly string[],
   query: SearchParameters = {},
 ): Promise<HeaderTrail> {
@@ -105,7 +107,13 @@ async function headerBreadcrumbs(
   if (id !== undefined && section !== "timer") {
     return { breadcrumbs: [] };
   }
-  return { breadcrumbs: sectionBreadcrumbs(await getTranslations(), section) };
+  return {
+    breadcrumbs: sectionBreadcrumbs(
+      await getTranslations(),
+      section,
+      user.isPrioritizeOn,
+    ),
+  };
 }
 
 function passageSettings(

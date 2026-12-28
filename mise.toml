@@ -215,6 +215,15 @@ flag "--off" help="Stop the account from reading everyone's records"
 '''
 run = 'node scripts/ops/admin.ts "$usage_environment" "$usage_email" $([ "${usage_off:-}" = "true" ] && echo --off)'
 
+[tasks."ops:prioritize"]
+description = "Turn on Prioritize for an account, or turn it off. It is off for every account until then"
+usage = '''
+arg "[environment]" help="production, preview or development"
+arg "[email]" help="The account's address"
+flag "--off" help="Turn Prioritize off again"
+'''
+run = 'node scripts/ops/prioritize.ts "$usage_environment" "$usage_email" $([ "${usage_off:-}" = "true" ] && echo --off)'
+
 [tasks."ops:delete-tracking"]
 description = "Count an account's analytics and error rows, ask, then delete them. The account stays"
 usage = '''

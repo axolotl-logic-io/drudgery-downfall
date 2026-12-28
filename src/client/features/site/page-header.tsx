@@ -33,7 +33,7 @@ interface PanelPage {
     | "settings.heading"
     | "login.signUpLink"
     | "signup.signInLink";
-  readonly opens: "anyone" | "signed-in" | "signed-out";
+  readonly opens: "anyone" | "signed-in" | "signed-out" | "prioritize-on";
 }
 
 const PLACES: readonly PanelPage[] = [
@@ -45,7 +45,7 @@ const PLACES: readonly PanelPage[] = [
     href: PRIORITIES_PATH,
     icon: "scale",
     label: "priorities.heading",
-    opens: "signed-in",
+    opens: "prioritize-on",
   },
 ];
 const YOU: readonly PanelPage[] = [
@@ -69,14 +69,19 @@ const GROUPS: readonly {
 
 function SiteLinks({
   signedIn,
+  isPrioritizeOn = false,
   quickAdd,
 }: {
   readonly signedIn: boolean;
+  readonly isPrioritizeOn?: boolean;
   readonly quickAdd?: ReactNode;
 }): JSX.Element {
   const t = useTranslations();
   const reader: PanelPage["opens"] = signedIn ? "signed-in" : "signed-out";
   function isShown({ opens }: PanelPage): boolean {
+    if (opens === "prioritize-on") {
+      return isPrioritizeOn;
+    }
     return opens === "anyone" || opens === reader;
   }
   return (

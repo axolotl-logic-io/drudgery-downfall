@@ -3,12 +3,18 @@ import { QueryBuilder } from "drizzle-orm/pg-core";
 import type { UserId } from "@/domain/shared/ids.ts";
 import { tasks } from "@/server/shared/db/tables/passages.ts";
 import { priorityMatches } from "@/server/shared/db/tables/priority-matches.ts";
+import { users } from "@/server/shared/db/tables/users.ts";
 import { NEW_PRIORITY } from "@/shared/constants/priorities.ts";
 
+/** Ignores the ratings of an account that has Prioritize off. */
 function byPriority(user: UserId, itemId: SQLWrapper): SQL {
   const latest = new QueryBuilder()
     .select({ rating: priorityMatches.rating })
     .from(priorityMatches)
+    .innerJoin(
+      users,
+      and(eq(users.id, priorityMatches.userId), users.isPrioritizeOn),
+    )
     .where(
       and(eq(priorityMatches.userId, user), eq(priorityMatches.itemId, itemId)),
     )
