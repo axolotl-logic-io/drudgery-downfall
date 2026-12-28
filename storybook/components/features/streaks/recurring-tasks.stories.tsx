@@ -10,7 +10,6 @@ const meta = preview.meta({
   },
   args: {
     grimoires: STREAK_GRIMOIRES,
-    order: [],
     taskPassages: STREAK_PASSAGES,
   },
 });

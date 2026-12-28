@@ -7,6 +7,4 @@ await runFlagCommand(process.argv.slice(2), {
   set: setPrioritize,
   describe: (isOn: boolean): string =>
     isOn ? "has Prioritize on" : "has Prioritize off",
-  note: (): string =>
-    "Lists that the site has cached can keep their old order for about an hour, or until the account changes something.",
 });

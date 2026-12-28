@@ -11,6 +11,7 @@ import {
 } from "@/client/features/accounts/time-zone.ts";
 import { TimeZoneForm } from "@/client/features/accounts/time-zone-form.tsx";
 import { AnalyticsSettings } from "@/client/features/analytics/settings-analytics.tsx";
+import { PrioritizeSwitch } from "@/client/features/priorities/prioritize-switch.tsx";
 import { SoundChoices } from "@/client/features/sounds/sound-choices.tsx";
 import { requireUser } from "@/server/features/accounts/current-user.ts";
 import { readAnalyticsSettings } from "@/server/features/analytics/analytics-settings-reads.ts";
@@ -18,6 +19,7 @@ import { readAnalyticsSettings } from "@/server/features/analytics/analytics-set
 const NAME_ID = "name";
 const SOUNDS_ID = "sounds";
 const TIME_ZONE_ID = "time-zone";
+const PRIORITIZE_ID = "prioritize";
 const ANALYTICS_ID = "analytics";
 const SECURITY_ID = "security";
 
@@ -43,6 +45,9 @@ export default async function SettingsPage(): Promise<JSX.Element> {
           saved={currentTimeZone(user.timeZone)}
           choices={timeZoneChoices()}
         />
+      </SettingsSection>
+      <SettingsSection id={PRIORITIZE_ID} heading={t("priorities.heading")}>
+        <PrioritizeSwitch isOn={user.isPrioritizeOn} />
       </SettingsSection>
       <SettingsSection id={ANALYTICS_ID} heading={t("analytics.heading")}>
         <AnalyticsSettings

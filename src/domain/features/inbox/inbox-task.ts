@@ -3,6 +3,7 @@ import { TASK_NUMBER } from "@/domain/features/passages/task.ts";
 import { GRIMOIRE_ID } from "@/domain/shared/ids.ts";
 import type { LocalDate } from "@/domain/shared/local-date.ts";
 import type { ONE_OFF_FIELDS } from "@/server/features/inbox/one-off-reads.ts";
+import type { USUAL_PLACE_FIELDS } from "@/server/features/inbox/usual-order-reads.ts";
 import type { Row } from "@/server/shared/db/read-rows.ts";
 
 const INBOX_TASK_ADDRESS = z.object({
@@ -27,6 +28,8 @@ type InboxChange =
 
 type OneOffTask = Row<typeof ONE_OFF_FIELDS>;
 
+type UsualPlace = Row<typeof USUAL_PLACE_FIELDS>;
+
 interface RecurringTask extends OneOffTask {
   readonly today: LocalDate;
 }
@@ -42,5 +45,6 @@ export type {
   InboxTaskAddress,
   OneOffTask,
   SnoozeChange,
+  UsualPlace,
 };
 export { SNOOZE_CHANGE };

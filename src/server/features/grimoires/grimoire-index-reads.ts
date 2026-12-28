@@ -24,7 +24,6 @@ import {
   pendingColumn,
   toPendingGrimoires,
 } from "@/server/features/grimoires/pending-invitation-reads.ts";
-import { byPriority } from "@/server/shared/db/by-priority.ts";
 import { getDb } from "@/server/shared/db/client.ts";
 import { databaseInstant } from "@/server/shared/db/database-clock.ts";
 import {
@@ -167,11 +166,7 @@ async function readIndexRows(user: UserId): Promise<IndexRow[]> {
     .leftJoin(users, eq(users.id, grimoires.userId))
     .leftJoin(pinned, eq(pinned.grimoireId, grimoires.id))
     .where(eq(readers.id, user))
-    .orderBy(
-      byPriority(user, grimoires.id),
-      sql`last_active desc`,
-      desc(grimoires.id),
-    );
+    .orderBy(sql`last_active desc`, desc(grimoires.id));
 }
 
 function toPinned(

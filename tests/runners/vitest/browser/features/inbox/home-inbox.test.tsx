@@ -26,7 +26,7 @@ const HOME: Parameters<typeof inboxTasks>[0] = {
   streaks: [STREAK_GRIMOIRE],
   oneOffs: [],
   snoozes: [],
-  order: [],
+  usualPlaces: [],
 };
 const MOVES: readonly MoveGrimoire[] = [
   {

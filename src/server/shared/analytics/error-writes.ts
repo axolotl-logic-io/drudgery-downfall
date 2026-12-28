@@ -51,12 +51,14 @@ function isOnDayOf(at: Date, column: SQL): SQL {
 
 // This is empty when the account is gone. An empty user_id means that nobody
 // was signed in, so an error from a deleted account isn't saved.
+// The lock keeps the account until the row is saved.
 function accountRow(account: UserId | undefined): SQL {
   if (account === undefined) {
     return sql`(select null::uuid as id, true as is_on) as account`;
   }
   return sql`(select ${users.id} as id, ${users.isAnalyticsOn} as is_on
-    from ${users} where ${users.id} = ${account}) as account`;
+    from ${users} where ${users.id} = ${account}
+    for key share) as account`;
 }
 
 function isFrom(account: UserId | undefined): SQL {
