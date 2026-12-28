@@ -7,7 +7,10 @@ import {
 } from "react";
 import { reportAsyncEventFailure } from "@/client/base/async-event.ts";
 import { answer } from "@/client/shared/answer.ts";
-import { useNotification } from "@/client/shared/use-notification.ts";
+import {
+  useActionStart,
+  useNotification,
+} from "@/client/shared/use-notification.ts";
 import { usePanelLocation } from "@/client/shared/use-panel-location.ts";
 import type {
   ActionProblem,
@@ -56,8 +59,12 @@ interface EditState {
 function answered<Saved extends SavedAction>(
   result: Saved | Required<ActionProblem>,
   { savedStatus, formProblem }: Outcome<Saved>,
+  isNewest: boolean,
 ): Feedback<Saved> {
   if (result.kind === "saved") {
+    if (!isNewest) {
+      return { saved: result };
+    }
     return { status: result.message ?? savedStatus, saved: result };
   }
   if (formProblem === undefined) {
@@ -72,6 +79,7 @@ function useGrimoireAction<Request, Saved extends SavedAction = SavedAction>(
 ): GrimoireAction<Request, Saved> {
   const location = usePanelLocation();
   const notify = useNotification();
+  const startAction = useActionStart();
   const [state, setState] = useState<EditState>(() => ({
     visit: { location },
     pending: 0,
@@ -109,6 +117,7 @@ function useGrimoireAction<Request, Saved extends SavedAction = SavedAction>(
     (request: Request, outcome: Outcome<Saved> = {}): Promise<boolean> =>
       new Promise((resolve) => {
         const activeVisit = activeRef.current;
+        const isNewest = startAction();
         setState((current) => ({
           ...current,
           pending: current.pending + 1,
@@ -134,7 +143,7 @@ function useGrimoireAction<Request, Saved extends SavedAction = SavedAction>(
               return { ...current, pending: current.pending - 1 };
             });
             startTransition(() => {
-              const next = answered(result, outcome);
+              const next = answered(result, outcome, isNewest());
               if (result.kind === "saved") {
                 outcome.keep?.(result);
               } else {
@@ -152,12 +161,12 @@ function useGrimoireAction<Request, Saved extends SavedAction = SavedAction>(
           } else if (result.kind === "problem") {
             notify(result.text, { error: true });
           } else if (outcome.reportsLate === true) {
-            outcome.report?.(answered(result, outcome));
+            outcome.report?.(answered(result, outcome, isNewest()));
           }
           resolve(result.kind === "saved");
         });
       }),
-    [action, failed, notify, visit],
+    [action, failed, notify, startAction, visit],
   );
   const start = useCallback(
     (request: Request, outcome?: Outcome<Saved>): void => {

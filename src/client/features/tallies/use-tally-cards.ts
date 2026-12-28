@@ -125,7 +125,6 @@ function useTallyCards(
     }
     const { today } = shown;
     function run(change: TallyChange, refused?: () => void): void {
-      report({});
       const request: ShownChange = { id: task.id, change };
       start(request, {
         savedStatus: t("tallies.saved"),

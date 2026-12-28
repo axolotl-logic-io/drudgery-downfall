@@ -129,7 +129,6 @@ function EssayNotes({
       opened = newer ?? editor.text;
       message = t("essay.notes.saved");
     }
-    show(undefined);
     const result = await saveEssayNoteAction({ ...address, id, opened, text });
     if (result.kind === "saved") {
       show(message);

@@ -7,8 +7,12 @@ import { fightView } from "@/client/features/fights/fight-view.ts";
 import { Vitals } from "@/client/features/health/vitals.tsx";
 import { HomePins } from "@/client/features/home/home-pins.tsx";
 import { HomeInbox } from "@/client/features/inbox/home-inbox.tsx";
+import {
+  InboxTasks,
+  UnsnoozeTasks,
+} from "@/client/features/inbox/inbox-tasks.tsx";
 import { RecurringTasks } from "@/client/features/streaks/recurring-tasks.tsx";
-import { awakeTasks, inboxTasks } from "@/rules/features/inbox/inbox.ts";
+import { inboxTasks } from "@/rules/features/inbox/inbox.ts";
 import { requireUser } from "@/server/features/accounts/current-user.ts";
 import { readActivityNow } from "@/server/features/health/health-reads.ts";
 import { readHome } from "@/server/features/home/home-reads.ts";
@@ -37,38 +41,43 @@ export default async function HomePage(): Promise<JSX.Element> {
   const inbox = inboxTasks({ streaks, oneOffs, snoozes, usualPlaces });
   return (
     <PageWorkspace>
-      <HomePins
-        savedPins={pins}
-        widgets={{
-          vitals: {
-            body: (
-              <Vitals
-                experience={activity.experience}
-                health={activity.health}
-              />
-            ),
-            detail: t("health.circle", { circle: activity.experience.circle }),
-          },
-          fight: {
-            body: <FightCard view={fight} />,
-            detail: fight.fight?.monster.name ?? t("home.noFight"),
-          },
-          recurring: {
-            body: (
-              <RecurringTasks grimoires={streaks} taskPassages={taskPassages} />
-            ),
-            detail: t("taskWords.taskCount", {
-              count: streaks.flatMap(({ tasks }) => tasks).length,
-            }),
-          },
-          inbox: {
-            body: <HomeInbox tasks={inbox} moveGrimoires={moveGrimoires} />,
-            detail: t("taskWords.taskCount", {
-              count: awakeTasks(inbox).length,
-            }),
-          },
-        }}
-      />
+      <InboxTasks tasks={inbox}>
+        <HomePins
+          savedPins={pins}
+          widgets={{
+            vitals: {
+              body: (
+                <Vitals
+                  experience={activity.experience}
+                  health={activity.health}
+                />
+              ),
+              detail: t("health.circle", {
+                circle: activity.experience.circle,
+              }),
+            },
+            fight: {
+              body: <FightCard view={fight} />,
+              detail: fight.fight?.monster.name ?? t("home.noFight"),
+            },
+            recurring: {
+              body: (
+                <RecurringTasks
+                  grimoires={streaks}
+                  taskPassages={taskPassages}
+                />
+              ),
+              detail: t("taskWords.taskCount", {
+                count: streaks.flatMap(({ tasks }) => tasks).length,
+              }),
+            },
+            inbox: {
+              body: <HomeInbox moveGrimoires={moveGrimoires} />,
+              detail: <UnsnoozeTasks />,
+            },
+          }}
+        />
+      </InboxTasks>
     </PageWorkspace>
   );
 }
