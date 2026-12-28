@@ -1,4 +1,4 @@
-import { and, eq, gt, inArray, type SQL, sql } from "drizzle-orm";
+import { and, eq, inArray, type SQL, sql } from "drizzle-orm";
 import { getTranslations } from "next-intl/server";
 import type { GrimoireId, UserId } from "@/domain/shared/ids.ts";
 import type { Translate } from "@/i18n/translate.ts";
@@ -11,7 +11,7 @@ import {
   signUpParts,
 } from "@/server/features/accounts/sign-in-writes.ts";
 import { saveEndedFights } from "@/server/features/fights/fight-results.ts";
-import { hexSha256 } from "@/server/shared/crypto.ts";
+import { invitationWithLink } from "@/server/features/grimoires/invitation-link.ts";
 import { lockAccountForWrite } from "@/server/shared/db/account-write-lock.ts";
 import type { Transaction } from "@/server/shared/db/client.ts";
 import { grimoireInvitationTo } from "@/server/shared/db/owner-scope.ts";
@@ -157,10 +157,7 @@ async function acceptInvitationLink(
   if (!TOKEN_FORMAT.test(token)) {
     return { kind: "missing" };
   }
-  const link = and(
-    eq(grimoireInvitations.tokenHash, hexSha256(token)),
-    gt(grimoireInvitations.linkExpiresAt, now),
-  );
+  const link = invitationWithLink(token, now);
   const t = await getTranslations();
   const { inviteeId, signInLink, accepted } = await writeTransaction(
     "acceptInvitationLink",

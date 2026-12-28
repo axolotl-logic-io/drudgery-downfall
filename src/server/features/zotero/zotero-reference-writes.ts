@@ -8,7 +8,7 @@ import {
   zoteroPassageOpenTo,
   zoteroReferenceOpenTo,
 } from "@/server/shared/db/owner-scope.ts";
-import { expireReads } from "@/server/shared/db/read-cache.ts";
+import { expireAfterWrite } from "@/server/shared/db/read-cache.ts";
 import {
   zoteroPassages,
   zoteroReferences,
@@ -69,11 +69,7 @@ async function editZoteroReference(
     },
     user,
   );
-  if (outcome === "saved") {
-    expireReads({ grimoires: [grimoireId] });
-  } else {
-    expireReads({ accounts: [user] });
-  }
+  expireAfterWrite(user, outcome === "saved", { grimoires: [grimoireId] });
   return outcome;
 }
 
@@ -187,11 +183,7 @@ async function moveZoteroReference(
     },
     user,
   );
-  if (outcome === "saved") {
-    expireReads({ grimoires: [grimoireId] });
-  } else {
-    expireReads({ accounts: [user] });
-  }
+  expireAfterWrite(user, outcome === "saved", { grimoires: [grimoireId] });
   return outcome;
 }
 

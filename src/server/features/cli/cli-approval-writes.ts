@@ -5,18 +5,14 @@ import { countRequest } from "@/server/features/accounts/rate-limits.ts";
 import { requestHeaders } from "@/server/features/accounts/sessions.ts";
 import { readAnalyticsSettingsNow } from "@/server/features/analytics/analytics-settings-reads.ts";
 import { cliAuth } from "@/server/features/cli/cli-auth.ts";
+import { canHavePermission } from "@/server/features/cli/cli-permissions.ts";
 import { getDb } from "@/server/shared/db/client.ts";
 import { deviceCodes } from "@/server/shared/db/tables/oauth.ts";
 import { withAppErrors } from "@/server/shared/errors/to-app-error.ts";
-import {
-  ADMIN_PERMISSIONS,
-  CLI_CALLBACK_HOST,
-} from "@/shared/constants/cli.ts";
+import { CLI_CALLBACK_HOST } from "@/shared/constants/cli.ts";
 import { HTTP_STATUS } from "@/shared/constants/http-status.ts";
 
 const DEVICE_LIMIT = { requests: 10, windowMinutes: 15 } as const;
-
-const ADMINS_ONLY: ReadonlySet<string> = new Set(ADMIN_PERMISSIONS);
 
 // People copy a code with spaces or a hyphen in it.
 const BETWEEN_CHARACTERS = /[^a-z\d]/giu;
@@ -44,7 +40,7 @@ async function permittedScope(user: UserId, asked: string): Promise<string> {
   const { isAdmin } = await readAnalyticsSettingsNow(user);
   return asked
     .split(" ")
-    .filter((scope) => scope !== "" && (isAdmin || !ADMINS_ONLY.has(scope)))
+    .filter((scope) => scope !== "" && canHavePermission(isAdmin, scope))
     .join(" ");
 }
 

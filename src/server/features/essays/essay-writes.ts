@@ -23,7 +23,10 @@ import { wordWrites } from "@/server/features/essays/essay-word-writes.ts";
 import { saveEndedFights } from "@/server/features/fights/fight-results.ts";
 import { lockPassage } from "@/server/shared/db/grimoire-write-lock.ts";
 import { integersById } from "@/server/shared/db/integers-by-id.ts";
-import { expireReads } from "@/server/shared/db/read-cache.ts";
+import {
+  expireAfterWrite,
+  expireReads,
+} from "@/server/shared/db/read-cache.ts";
 import { outlineNodes } from "@/server/shared/db/tables/essays.ts";
 import { passages } from "@/server/shared/db/tables/passages.ts";
 import { writeTransaction } from "@/server/shared/db/write-transaction.ts";
@@ -196,12 +199,11 @@ async function removeEssay(
     },
     user,
   );
-  if (removed.length === 0) {
-    expireReads({ accounts: [user] });
-    return "missing";
-  }
-  expireReads({ grimoires: [address.grimoireId] });
-  return "removed";
+  const isRemoved = removed.length > 0;
+  expireAfterWrite(user, isRemoved, {
+    grimoires: [address.grimoireId],
+  });
+  return isRemoved ? "removed" : "missing";
 }
 
 export { changeOutline, removeEssay };

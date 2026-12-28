@@ -1,8 +1,5 @@
-import {
-  answerCli,
-  type CliPermission,
-  cliProblem,
-} from "@/server/features/cli/cli-access.ts";
+import { answerCli, cliProblem } from "@/server/features/cli/cli-access.ts";
+import type { CliPermission } from "@/server/features/cli/cli-permissions.ts";
 import type {
   ExportRefusal,
   ExportRequest,

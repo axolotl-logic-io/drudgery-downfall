@@ -2,27 +2,26 @@ import { cookies } from "next/headers";
 import type { UserId } from "@/domain/shared/ids.ts";
 import { readAnalyticsSettings } from "@/server/features/analytics/analytics-settings-reads.ts";
 import {
-  ADMIN_PERMISSIONS,
+  type CliPermission,
+  canHavePermission,
+} from "@/server/features/cli/cli-permissions.ts";
+import {
   CLI_APPROVAL_COOKIE,
   CLI_PERMISSIONS,
 } from "@/shared/constants/cli.ts";
-
-type CliPermission = (typeof CLI_PERMISSIONS)[number];
 
 interface CliApproval {
   readonly signedQuery: string;
   readonly permissions: readonly CliPermission[];
 }
 
-const ADMINS_ONLY: ReadonlySet<string> = new Set(ADMIN_PERMISSIONS);
-
 /** The permissions that this account can give the CLI. */
 async function readCliPermissions(
   user: UserId,
 ): Promise<readonly CliPermission[]> {
   const { isAdmin } = await readAnalyticsSettings(user);
-  return CLI_PERMISSIONS.filter(
-    (permission) => isAdmin || !ADMINS_ONLY.has(permission),
+  return CLI_PERMISSIONS.filter((permission) =>
+    canHavePermission(isAdmin, permission),
   );
 }
 
@@ -41,5 +40,4 @@ async function readCliApproval(user: UserId): Promise<CliApproval | undefined> {
   };
 }
 
-export type { CliPermission };
 export { readCliApproval, readCliPermissions };

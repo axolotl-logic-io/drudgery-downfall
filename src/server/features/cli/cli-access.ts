@@ -6,6 +6,10 @@ import type {
 import type { UserId } from "@/domain/shared/ids.ts";
 import { countRequest } from "@/server/features/accounts/rate-limits.ts";
 import { hashCliToken } from "@/server/features/cli/cli-auth.ts";
+import {
+  type CliPermission,
+  canHavePermission,
+} from "@/server/features/cli/cli-permissions.ts";
 import { getDb } from "@/server/shared/db/client.ts";
 import {
   oauthAccessTokens,
@@ -15,14 +19,8 @@ import { users } from "@/server/shared/db/tables/users.ts";
 import { withAppErrors } from "@/server/shared/errors/to-app-error.ts";
 import { AppError } from "@/shared/app-error.ts";
 import { systemNow } from "@/shared/clock.ts";
-import {
-  ADMIN_PERMISSIONS,
-  CLI_CLIENT_ID,
-  type CLI_PERMISSIONS,
-} from "@/shared/constants/cli.ts";
+import { CLI_CLIENT_ID } from "@/shared/constants/cli.ts";
 import { HTTP_STATUS } from "@/shared/constants/http-status.ts";
-
-type CliPermission = (typeof CLI_PERMISSIONS)[number];
 
 interface CliUser extends CliAccount {
   readonly id: UserId;
@@ -41,8 +39,6 @@ const PROBLEM_STATUS: Readonly<Record<CliProblem, number>> = {
   "signed-out": HTTP_STATUS.unauthorized,
   "site-fault": HTTP_STATUS.internalServerError,
 };
-
-const ADMINS_ONLY: ReadonlySet<string> = new Set(ADMIN_PERMISSIONS);
 
 const NO_STORE = { "Cache-Control": "private, no-store" } as const;
 
@@ -104,7 +100,7 @@ function missingAccess(
   if (permission === undefined) {
     return undefined;
   }
-  if (ADMINS_ONLY.has(permission) && !isAdmin) {
+  if (!canHavePermission(isAdmin, permission)) {
     return "admins-only";
   }
   return permissions.includes(permission) ? undefined : "permission-missing";
@@ -146,5 +142,5 @@ async function answerCli(
   }
 }
 
-export type { CliPermission, CliUser };
+export type { CliUser };
 export { answerCli, cliAnswer, cliProblem };

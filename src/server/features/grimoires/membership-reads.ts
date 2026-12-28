@@ -1,4 +1,4 @@
-import { and, asc, eq, gt, type SQL } from "drizzle-orm";
+import { and, asc, eq, type SQL } from "drizzle-orm";
 import { alias } from "drizzle-orm/pg-core";
 import type {
   GrimoirePeople,
@@ -7,8 +7,8 @@ import type {
 import type { UserId } from "@/domain/shared/ids.ts";
 import { displayName } from "@/server/features/accounts/display-name.ts";
 import { TOKEN_FORMAT } from "@/server/features/accounts/emailed-link.ts";
+import { invitationWithLink } from "@/server/features/grimoires/invitation-link.ts";
 import { inviters } from "@/server/features/grimoires/pending-invitation-reads.ts";
-import { hexSha256 } from "@/server/shared/crypto.ts";
 import { getDb } from "@/server/shared/db/client.ts";
 import {
   grimoireInvitationOpenTo,
@@ -117,7 +117,6 @@ async function readInvitationLink(
   if (!TOKEN_FORMAT.test(token)) {
     return undefined;
   }
-  const tokenHash = hexSha256(token);
   const [row] = await withAppErrors("readInvitationLink", () =>
     getDb()
       .select({
@@ -130,12 +129,7 @@ async function readInvitationLink(
       .innerJoin(grimoires, eq(grimoires.id, grimoireInvitations.grimoireId))
       .innerJoin(users, eq(users.id, grimoireInvitations.inviteeId))
       .innerJoin(inviters, eq(inviters.id, grimoireInvitations.inviterId))
-      .where(
-        and(
-          eq(grimoireInvitations.tokenHash, tokenHash),
-          gt(grimoireInvitations.linkExpiresAt, now),
-        ),
-      ),
+      .where(invitationWithLink(token, now)),
   );
   if (row === undefined) {
     return undefined;
