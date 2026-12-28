@@ -1,4 +1,4 @@
-const DATE_LENGTH = 10;
+import { utcDate } from "@/shared/utc-date.ts";
 
 type ExportSubject = "analytics" | "feedback";
 
@@ -7,7 +7,7 @@ function exportFileName(
   isEveryone: boolean,
   now: Date,
 ): string {
-  const date = now.toISOString().slice(0, DATE_LENGTH);
+  const date = utcDate(now);
   const whose = isEveryone ? "all-users-" : "";
   return `drudgery-downfall-${subject}-${whose}${date}.json`;
 }

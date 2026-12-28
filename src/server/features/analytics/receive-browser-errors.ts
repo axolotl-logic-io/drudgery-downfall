@@ -8,9 +8,9 @@ import {
 import { countTrackingRequest } from "@/server/features/analytics/tracking-limits.ts";
 import { saveLater } from "@/server/shared/analytics/save-later.ts";
 import { withAppErrors } from "@/server/shared/errors/to-app-error.ts";
+import { appErrorCaseOf } from "@/shared/app-error.ts";
 import { systemNow } from "@/shared/clock.ts";
 import { HTTP_STATUS } from "@/shared/constants/http-status.ts";
-import { appErrorCaseOf } from "@/shared/features/analytics/error-digest.ts";
 
 const BODY_MAX_BYTES = 131_072;
 

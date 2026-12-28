@@ -9,6 +9,7 @@ import type {
 import type { LocalDate } from "@/domain/shared/local-date.ts";
 import { DAYS_PER_WEEK } from "@/shared/constants/time.ts";
 import { addDays, dateMoment, localDate } from "@/shared/local-date.ts";
+import { utcDate } from "@/shared/utc-date.ts";
 
 const YEAR_AND_MONTH: number = "YYYY-MM".length;
 
@@ -34,7 +35,7 @@ function addPeriods(
   if (cadence === "monthly") {
     const first = dateMoment(periodOf(date, cadence));
     first.setUTCMonth(first.getUTCMonth() + count);
-    return first.toISOString().slice(0, 10);
+    return utcDate(first);
   }
   return addDays(date, count);
 }

@@ -6,11 +6,8 @@ import { serverErrorFacts } from "@/server/shared/analytics/error-facts.ts";
 import { saveError } from "@/server/shared/analytics/save-error.ts";
 import { saveLater } from "@/server/shared/analytics/save-later.ts";
 import { markSaved, wasSaved } from "@/server/shared/analytics/saved-errors.ts";
+import { appErrorCaseOf, digestOf } from "@/shared/app-error.ts";
 import { systemNow } from "@/shared/clock.ts";
-import {
-  appErrorCaseOf,
-  digestOf,
-} from "@/shared/features/analytics/error-digest.ts";
 import { routePattern } from "@/shared/features/analytics/route-pattern.ts";
 import {
   browserName,

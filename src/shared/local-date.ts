@@ -1,5 +1,6 @@
 import type { LocalDate } from "@/domain/shared/local-date.ts";
 import { MS_PER_DAY, MS_PER_SECOND } from "@/shared/constants/time.ts";
+import { utcDate } from "@/shared/utc-date.ts";
 
 type FormatsByZone = Map<string, Intl.DateTimeFormat>;
 
@@ -25,9 +26,7 @@ function dateMoment(date: LocalDate): Date {
 }
 
 function addDays(date: LocalDate, days: number): LocalDate {
-  return new Date(dateMoment(date).getTime() + days * MS_PER_DAY)
-    .toISOString()
-    .slice(0, 10);
+  return utcDate(new Date(dateMoment(date).getTime() + days * MS_PER_DAY));
 }
 
 function localDate(moment: Date, timeZone: string): LocalDate {
