@@ -1,24 +1,13 @@
 import { systemNowMs } from "@/shared/clock.ts";
 import { EXPORT_ENDING } from "@/shared/constants/export-file.ts";
 import { HTTP_STATUS } from "@/shared/constants/http-status.ts";
+import { saveDownload } from "@/web/shared/save-download.ts";
 
 type ExportResult = "exported" | "limited" | "busy" | "failed";
 type Bytes = Uint8Array<ArrayBuffer>;
 
 // A screen reader says each new amount, so they can't come often.
 const PROGRESS_EVERY_MS = 5000;
-const DOWNLOAD_URL_LIFETIME_MS = 1000;
-
-function saveDownload(file: Blob, fileName: string): void {
-  const url = URL.createObjectURL(file);
-  const link = document.createElement("a");
-  link.href = url;
-  link.download = fileName;
-  link.click();
-  globalThis.setTimeout(() => {
-    URL.revokeObjectURL(url);
-  }, DOWNLOAD_URL_LIFETIME_MS);
-}
 
 function countBytes(
   onProgress: (bytes: number) => void,

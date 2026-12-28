@@ -19,21 +19,10 @@ import {
   exportPlain,
 } from "@/web/features/essays/export-formats.ts";
 import { ExportPreview } from "@/web/features/essays/export-preview.tsx";
+import { saveDownload } from "@/web/shared/save-download.ts";
 import { useNotification } from "@/web/shared/use-notification.ts";
 
 const FORMATS: readonly ExportFormat[] = ["rich", "plain", "markdown", "word"];
-const DOWNLOAD_URL_LIFETIME_MS = 1000;
-
-function saveDownload(blob: Blob, filename: string): void {
-  const url = URL.createObjectURL(blob);
-  const link = document.createElement("a");
-  link.href = url;
-  link.download = filename;
-  link.click();
-  globalThis.setTimeout(() => {
-    URL.revokeObjectURL(url);
-  }, DOWNLOAD_URL_LIFETIME_MS);
-}
 
 function selectPreview(preview: HTMLElement): void {
   const selection = globalThis.getSelection();
