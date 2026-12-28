@@ -26,7 +26,10 @@ import {
   useTimerSync,
 } from "@/client/features/timer/use-timer-sync.ts";
 import { answer } from "@/client/shared/answer.ts";
-import { useNotification } from "@/client/shared/use-notification.ts";
+import {
+  useActionStart,
+  useNotification,
+} from "@/client/shared/use-notification.ts";
 import {
   CURRENT_TIMER,
   type CurrentTimer,
@@ -65,6 +68,7 @@ function CurrentTimerProvider({
   const t = useTranslations();
   const [received, setReceived] = useState(initial);
   const notify = useNotification();
+  const startAction = useActionStart();
   const accept = useCallback((next: CurrentTimer): void => {
     setReceived((previous) => {
       if (previous.revision >= next.revision) {
@@ -85,6 +89,7 @@ function CurrentTimerProvider({
 
   const start = useCallback(
     async (durations: TimerDurations): Promise<void> => {
+      startAction();
       const result = await answer(
         () => startCurrentTimerAction({ account, durations }),
         t("timer.startFailed"),
@@ -95,12 +100,13 @@ function CurrentTimerProvider({
       }
       accept(result.timer);
     },
-    [account, accept, notify, t],
+    [account, accept, notify, startAction, t],
   );
 
   const timer = received.revision >= initial.revision ? received : initial;
   const { revision, history } = timer;
   const stop = useCallback(async (): Promise<void> => {
+    startAction();
     const result = await answer(
       () => stopCurrentTimerAction({ account, revision }),
       t("timer.stopFailed"),
@@ -110,7 +116,7 @@ function CurrentTimerProvider({
       return;
     }
     accept(result.timer);
-  }, [account, revision, accept, notify, t]);
+  }, [account, revision, accept, notify, startAction, t]);
 
   const schedule = activeTimer(history);
   const follow = useCallback(

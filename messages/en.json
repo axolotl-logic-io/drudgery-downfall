@@ -598,7 +598,7 @@
     "snoozed": "Snoozed “{text}” until tomorrow.",
     "unsnoozed": "“{text}” is back in your Inbox.",
     "unsnoozeAll": "Unsnooze all",
-    "unsnoozedAll": "Your snoozed tasks are back in your Inbox.",
+    "unsnoozeTasks": "Unsnooze {count, plural, one {# task} other {# tasks}}",
     "failed": "The change to your Inbox couldn’t be saved. Try again.",
     "unavailable": "That task can’t be snoozed. It may have been removed, or its grimoire may have been deleted."
   },

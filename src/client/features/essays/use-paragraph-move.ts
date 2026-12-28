@@ -4,7 +4,10 @@ import { changeOutlineAction } from "@/actions/features/essays/essay-actions.ts"
 import type { ParagraphDraft } from "@/client/features/essays/use-paragraph-draft.ts";
 import { attempt } from "@/client/shared/attempt.ts";
 import { useNextFocus } from "@/client/shared/use-next-focus.ts";
-import type { useNotification } from "@/client/shared/use-notification.ts";
+import {
+  useActionStart,
+  type useNotification,
+} from "@/client/shared/use-notification.ts";
 import type { EssayAddress } from "@/domain/features/essays/essay-address.ts";
 import type { OutlineChange } from "@/domain/features/essays/outline.ts";
 
@@ -24,6 +27,7 @@ function useParagraphMove(
   { busy, startSave }: Pick<ParagraphDraft, "busy" | "startSave">,
 ): ParagraphMove {
   const t = useTranslations();
+  const startAction = useActionStart();
   const [moving, setMoving] = useState(false);
   const [moveProblem, setMoveProblem] = useState<string>();
   const moveRef = useRef<HTMLButtonElement>(null);
@@ -43,7 +47,7 @@ function useParagraphMove(
       return;
     }
     setMoveProblem(undefined);
-    show(undefined);
+    startAction();
     startSave(async () => {
       const result = await attempt(() =>
         changeOutlineAction({ ...address, change }),

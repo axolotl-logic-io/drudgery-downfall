@@ -109,4 +109,10 @@ const SNOOZED_TASKS: readonly InboxTask[] = INBOX_TASKS.map((task) => ({
   snoozed: true,
 }));
 
-export { INBOX_TASKS, SNOOZED_TASKS };
+const AWAKE_COUNT = 4;
+
+const PARTLY_SNOOZED_TASKS: readonly InboxTask[] = INBOX_TASKS.map(
+  (task, index) => ({ ...task, snoozed: index >= AWAKE_COUNT }),
+);
+
+export { INBOX_TASKS, PARTLY_SNOOZED_TASKS, SNOOZED_TASKS };

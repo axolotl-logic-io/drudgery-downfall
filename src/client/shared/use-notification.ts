@@ -13,12 +13,19 @@ interface NotificationOptions {
 
 type Show = (message: ReactNode, options?: NotificationOptions) => void;
 type Publish = (owner: string, ...request: Parameters<Show>) => void;
+/** Closes the open notification, and returns whether this is still the newest action. */
+type StartAction = () => () => boolean;
 
-const NotificationContext = createContext<Publish | undefined>(undefined);
+interface Notifications {
+  readonly publish: Publish;
+  readonly startAction: StartAction;
+}
+
+const NotificationContext = createContext<Notifications | undefined>(undefined);
 NotificationContext.displayName = "Notification";
 
 function useNotification(): Show {
-  const publish = use(NotificationContext);
+  const publish = use(NotificationContext)?.publish;
   const ownerId = useId();
   return useCallback(
     (message: ReactNode, options?: NotificationOptions): void => {
@@ -28,5 +35,13 @@ function useNotification(): Show {
   );
 }
 
-export type { NotificationOptions, Publish };
-export { NotificationContext, useNotification };
+function startUnseen(): () => boolean {
+  return () => true;
+}
+
+function useActionStart(): StartAction {
+  return use(NotificationContext)?.startAction ?? startUnseen;
+}
+
+export type { NotificationOptions, Notifications, Publish, StartAction };
+export { NotificationContext, useActionStart, useNotification };
