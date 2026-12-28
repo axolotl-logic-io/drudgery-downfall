@@ -1,6 +1,6 @@
 import { Box, Text, useInput } from "ink";
 import type { JSX } from "react";
-import { tableText } from "@/cli/drudgery/base/table.ts";
+import { tableText } from "@/cli/base/table.ts";
 import { ChosenRows } from "@/cli/drudgery-dashboard/base/chosen-rows.tsx";
 import type { ChartSize } from "@/cli/drudgery-dashboard/base/column-chart.ts";
 import { usePosition } from "@/cli/drudgery-dashboard/base/use-position.ts";

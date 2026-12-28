@@ -2,11 +2,9 @@ import { createWriteStream } from "node:fs";
 import { access, open, rename, rm } from "node:fs/promises";
 import { resolve } from "node:path";
 import { Writable } from "node:stream";
-import {
-  type CommandAnswer,
-  CommandError,
-} from "@/cli/drudgery/base/command.ts";
-import { askSite } from "@/cli/drudgery/shared/site-requests.ts";
+import { CommandError } from "@/cli/base/command-error.ts";
+import type { CommandAnswer } from "@/cli/drudgery/base/command.ts";
+import { askSite } from "@/cli/shared/site-requests.ts";
 import { systemNow } from "@/shared/clock.ts";
 import {
   EXPORT_ENDING,

@@ -1,6 +1,5 @@
 import { Box, Text, useApp, useInput, useWindowSize } from "ink";
 import { type JSX, useState } from "react";
-import { reportHeading } from "@/cli/drudgery/features/analytics/report-options.ts";
 import type { ChartSize } from "@/cli/drudgery-dashboard/base/column-chart.ts";
 import { useAnswer } from "@/cli/drudgery-dashboard/base/use-answer.ts";
 import { ErrorView } from "@/cli/drudgery-dashboard/features/analytics/error-view.tsx";
@@ -19,6 +18,7 @@ import {
   type Details,
   TABLES,
 } from "@/cli/drudgery-dashboard/features/analytics/tables.ts";
+import { reportHeading } from "@/cli/shared/report-choices.ts";
 
 // The overview comes first, so a table's tab is one after its own place.
 const TABS: readonly string[] = ["Overview", ...TABLES.map(({ name }) => name)];

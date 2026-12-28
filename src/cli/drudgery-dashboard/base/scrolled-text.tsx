@@ -1,6 +1,6 @@
 import { Box, type DOMElement, Text, useBoxMetrics } from "ink";
 import { type JSX, useRef } from "react";
-import { cleanLines } from "@/cli/drudgery/base/clean-text.ts";
+import { cleanLines } from "@/cli/base/clean-text.ts";
 import { usePosition } from "./use-position.ts";
 
 interface ScrolledTextProps {

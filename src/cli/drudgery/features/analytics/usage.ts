@@ -1,20 +1,11 @@
+import { type Cell, sectionText } from "@/cli/base/table.ts";
 import type { CommandAnswer } from "@/cli/drudgery/base/command.ts";
-import { type Cell, sectionText } from "@/cli/drudgery/base/table.ts";
+import { readUsage } from "@/cli/shared/read-usage.ts";
 import {
-  REPORT_PROBLEMS,
   type ReportChoices,
   reportHeading,
-  reportQuery,
-} from "@/cli/drudgery/features/analytics/report-options.ts";
-import {
-  type ReadOptions,
-  readSite,
-} from "@/cli/drudgery/shared/site-requests.ts";
-import {
-  USE_REPORT,
-  type UseReport,
-} from "@/domain/features/analytics/reports.ts";
-import { CLI_USAGE_PATH } from "@/shared/constants/cli.ts";
+} from "@/cli/shared/report-choices.ts";
+import type { UseReport } from "@/domain/features/analytics/reports.ts";
 
 interface PeriodRow {
   readonly startsOn: string | null;
@@ -79,18 +70,6 @@ function usageText(report: UseReport): string {
   ].join("\n\n");
 }
 
-async function readUsage(
-  choices: ReportChoices,
-  options?: ReadOptions,
-): Promise<UseReport> {
-  return await readSite(USE_REPORT, {
-    ...options,
-    path: CLI_USAGE_PATH,
-    query: reportQuery(choices),
-    words: REPORT_PROBLEMS,
-  });
-}
-
 async function usage(typed: ReportChoices): Promise<CommandAnswer> {
   const report = await readUsage(typed);
   return {
@@ -99,4 +78,4 @@ async function usage(typed: ReportChoices): Promise<CommandAnswer> {
   };
 }
 
-export { readUsage, usage };
+export { usage };

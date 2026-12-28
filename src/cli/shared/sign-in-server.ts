@@ -9,13 +9,13 @@ import {
   type TokenEndpointResponse,
   type TokenEndpointResponseHelpers,
 } from "openid-client";
-import { CommandError } from "@/cli/drudgery/base/command.ts";
+import { CommandError } from "@/cli/base/command-error.ts";
 import {
   readSignIn,
   type SignIn,
   saveSignIn,
   withSignInLock,
-} from "@/cli/drudgery/shared/saved-sign-in.ts";
+} from "@/cli/shared/saved-sign-in.ts";
 import { systemNowMs } from "@/shared/clock.ts";
 import {
   CLI_AUTH_PATH,

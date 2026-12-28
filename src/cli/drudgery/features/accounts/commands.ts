@@ -1,3 +1,4 @@
+import { printNote } from "@/cli/base/output.ts";
 import {
   type Command,
   type CommandAnswer,
@@ -6,7 +7,6 @@ import {
   type Parser,
 } from "@/cli/drudgery/base/command.ts";
 import { openBrowser } from "@/cli/drudgery/base/open-browser.ts";
-import { printNote } from "@/cli/drudgery/base/output.ts";
 import {
   keepSignIn,
   type SignedOut,
@@ -14,8 +14,8 @@ import {
   signInWithCode,
   signOut,
 } from "@/cli/drudgery/features/accounts/sign-in.ts";
-import { siteOrigin } from "@/cli/drudgery/shared/settings.ts";
-import { readSite } from "@/cli/drudgery/shared/site-requests.ts";
+import { siteOrigin } from "@/cli/shared/settings.ts";
+import { readSite } from "@/cli/shared/site-requests.ts";
 import {
   CLI_ACCOUNT,
   type CliAccount,

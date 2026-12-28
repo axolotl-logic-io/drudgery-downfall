@@ -1,6 +1,6 @@
-import type { Cell } from "@/cli/drudgery/base/table.ts";
-import { measured } from "@/cli/drudgery/features/analytics/health.ts";
+import type { Cell } from "@/cli/base/table.ts";
 import type { Reports } from "@/cli/drudgery-dashboard/features/analytics/reports.ts";
+import { measured } from "@/cli/shared/read-health.ts";
 import type { ErrorCount } from "@/domain/features/analytics/reports.ts";
 import type { SentFeedback } from "@/domain/features/feedback/feedback-list.ts";
 

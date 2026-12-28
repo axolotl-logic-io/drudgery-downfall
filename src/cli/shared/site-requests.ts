@@ -1,10 +1,7 @@
 import type { z } from "zod";
-import { CommandError } from "@/cli/drudgery/base/command.ts";
-import { siteOrigin } from "@/cli/drudgery/shared/settings.ts";
-import {
-  accessToken,
-  SIGNED_OUT,
-} from "@/cli/drudgery/shared/sign-in-server.ts";
+import { CommandError } from "@/cli/base/command-error.ts";
+import { siteOrigin } from "@/cli/shared/settings.ts";
+import { accessToken, SIGNED_OUT } from "@/cli/shared/sign-in-server.ts";
 import {
   CLI_PROBLEM_ANSWER,
   type CliProblem,
@@ -94,4 +91,4 @@ async function readSite<Schema extends z.ZodType>(
 }
 
 export type { ReadOptions };
-export { askSite, NO_CONNECTION, readSite };
+export { askSite, readSite };

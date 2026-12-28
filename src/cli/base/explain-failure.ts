@@ -1,5 +1,5 @@
 import process from "node:process";
-import { CommandError } from "./command.ts";
+import { CommandError } from "./command-error.ts";
 import { CommandInputError } from "./command-input-error.ts";
 import { printNote } from "./output.ts";
 

@@ -1,5 +1,5 @@
 import { createServer, type ServerResponse } from "node:http";
-import { CommandError } from "@/cli/drudgery/base/command.ts";
+import { CommandError } from "@/cli/base/command-error.ts";
 import {
   CLI_APPROVAL_MINUTES,
   CLI_CALLBACK_HOST,

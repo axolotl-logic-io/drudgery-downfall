@@ -1,7 +1,7 @@
-import { readHealth } from "@/cli/drudgery/features/analytics/health.ts";
-import { readUsage } from "@/cli/drudgery/features/analytics/usage.ts";
-import { readFeedback } from "@/cli/drudgery/features/feedback/read-feedback.ts";
 import type { Reading } from "@/cli/drudgery-dashboard/base/use-answer.ts";
+import { readFeedback } from "@/cli/shared/read-feedback.ts";
+import { readHealth } from "@/cli/shared/read-health.ts";
+import { readUsage } from "@/cli/shared/read-usage.ts";
 import type {
   HealthReport,
   UseReport,

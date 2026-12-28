@@ -5,8 +5,8 @@ import { beforeEach, describe, expect, test, vi } from "vitest";
 import { openTerminal } from "#tests/runners/vitest/shared/terminal-test-kit.ts";
 import { scratchDirectory } from "#tests/shared/scratch-directory.mts";
 import { keepSignIn } from "@/cli/drudgery/features/accounts/sign-in.ts";
-import { settingsFolder } from "@/cli/drudgery/shared/settings.ts";
 import { Dashboard } from "@/cli/drudgery-dashboard/features/analytics/dashboard.tsx";
+import { settingsFolder } from "@/cli/shared/settings.ts";
 import type {
   ErrorCount,
   ErrorReport,

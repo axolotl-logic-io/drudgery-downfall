@@ -1,11 +1,14 @@
 const LAYERS =
   "^src/(actions|app|cli|client|data|domain|i18n|rules|server|shared)/";
-// Each program in cli/ is split by itself.
-const PROGRAMS = "cli/[^/]+";
+// Each program in cli/ is split by itself. cli/base/ and cli/shared/ hold what
+// the programs share.
+const PROGRAMS = "cli/(?:drudgery|drudgery-dashboard)";
+const FOR_PROGRAMS = ["cli/base", "cli/shared", "domain", "shared"];
 const SPLIT = `actions|${PROGRAMS}|client|data|domain|rules|server`;
 const SPLIT_CATEGORY = "^src/(actions|cli|client|data|domain|rules|server)/";
 const SPLIT_FOLDER = [
   `^src/(${SPLIT})/(features/[^/]+|shared)/`,
+  "^src/cli/(base|shared)/",
   "^src/cli/(drudgery|drudgery-dashboard)/(base/|(main|program)[.]ts$)",
   "^src/client/base/",
   "^src/server/constants/",
@@ -111,13 +114,25 @@ export default {
     },
 
     onlyFrom("i18n", ["i18n"]),
-    onlyFrom("cli", ["cli", "domain", "shared"]),
-    onlyFrom("cli/drudgery", ["cli/drudgery", "domain", "shared"]),
-    onlyFrom("cli/drudgery/base", ["cli/drudgery/base"]),
-    onlyFrom("cli/drudgery-dashboard/base", [
-      "cli/drudgery-dashboard/base",
-      "cli/drudgery/base",
+    onlyFrom("cli/base", ["cli/base"]),
+    onlyFrom("cli/shared", FOR_PROGRAMS),
+    onlyFrom("cli/drudgery", ["cli/drudgery", ...FOR_PROGRAMS]),
+    onlyFrom("cli/drudgery/base", ["cli/base", "cli/drudgery/base"]),
+    onlyFrom("cli/drudgery-dashboard", [
+      "cli/drudgery-dashboard",
+      ...FOR_PROGRAMS,
     ]),
+    onlyFrom("cli/drudgery-dashboard/base", [
+      "cli/base",
+      "cli/drudgery-dashboard/base",
+    ]),
+    {
+      name: "cli-without-components",
+      comment:
+        "Only drudgery-dashboard compiles components. The rest of cli/ runs in Node as it is.",
+      from: { path: "^src/cli/", pathNot: "^src/cli/drudgery-dashboard/" },
+      to: { path: ["[.][jt]sx$", UI_FRAMEWORK, "(^|node_modules/)ink(/|$)"] },
+    },
     {
       name: "cli-stands-alone",
       comment:

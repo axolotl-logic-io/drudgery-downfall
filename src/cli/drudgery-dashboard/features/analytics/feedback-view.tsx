@@ -1,7 +1,7 @@
 import { useInput } from "ink";
 import type { JSX } from "react";
-import { feedbackText } from "@/cli/drudgery/features/feedback/read-feedback.ts";
 import { ScrolledText } from "@/cli/drudgery-dashboard/base/scrolled-text.tsx";
+import { feedbackText } from "@/cli/shared/read-feedback.ts";
 import type { SentFeedback } from "@/domain/features/feedback/feedback-list.ts";
 
 interface FeedbackViewProps {

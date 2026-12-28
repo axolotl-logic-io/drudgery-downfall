@@ -486,7 +486,7 @@
     {
       "includes": [
         "src/cli/drudgery/features/accounts/sign-in.ts",
-        "src/cli/drudgery/shared/sign-in-server.ts",
+        "src/cli/shared/sign-in-server.ts",
         "src/server/features/cli/cli-approval-writes.ts"
       ],
       "linter": {
@@ -511,7 +511,7 @@
     {
       "includes": [
         "src/cli/drudgery-dashboard/main.ts",
-        "src/cli/drudgery/shared/settings.ts"
+        "src/cli/shared/settings.ts"
       ],
       "linter": { "rules": { "style": { "noProcessEnv": "off" } } }
     },

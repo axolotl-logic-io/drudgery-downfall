@@ -48,12 +48,19 @@ src/
   data/             the game's data
   i18n/             next-intl setup
 
-  cli/              the drudgery command
+  cli/              the programs for a terminal
     base/           tables, options, and help that know nothing about the app
-    features/       each feature's commands
-    shared/         sign-in and requests to the site
-    main.ts
-    program.ts      the list of every command
+    shared/         sign-in, requests, and reports that both programs use
+    drudgery/       the drudgery command
+      base/         commands and their groups
+      features/     each feature's commands
+      shared/       code that no feature owns
+      main.ts
+      program.ts    the list of every command
+    drudgery-dashboard/
+      base/         charts and lists that know nothing about the app
+      features/
+      main.ts
 
   client/           components and hooks, for the browser
     base/           components that know nothing about the app
