@@ -3,7 +3,7 @@ import {
   command,
   commandGroup,
   type Parser,
-} from "@/cli/drudgery/base/command.ts";
+} from "@/cli/base/command.ts";
 import { printFeedback } from "@/cli/drudgery/features/feedback/print-feedback.ts";
 import {
   type ExportChoices,

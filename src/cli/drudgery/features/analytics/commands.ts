@@ -3,7 +3,7 @@ import {
   command,
   commandGroup,
   type Parser,
-} from "@/cli/drudgery/base/command.ts";
+} from "@/cli/base/command.ts";
 import { errorDetails } from "@/cli/drudgery/features/analytics/error-details.ts";
 import { health } from "@/cli/drudgery/features/analytics/health.ts";
 import {

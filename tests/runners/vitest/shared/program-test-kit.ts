@@ -1,7 +1,7 @@
 import process from "node:process";
 import { vi } from "vitest";
-import type { Command } from "@/cli/drudgery/base/command.ts";
-import { runProgram } from "@/cli/drudgery/base/run-program.ts";
+import type { Command } from "@/cli/base/command.ts";
+import { runProgram } from "@/cli/base/run-program.ts";
 
 interface Printed {
   readonly status: number;

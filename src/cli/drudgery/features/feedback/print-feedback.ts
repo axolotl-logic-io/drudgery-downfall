@@ -1,4 +1,4 @@
-import type { CommandAnswer } from "@/cli/drudgery/base/command.ts";
+import type { CommandAnswer } from "@/cli/base/command.ts";
 import {
   type FeedbackChoices,
   feedbackText,

@@ -1,5 +1,5 @@
-import type { Command } from "@/cli/drudgery/base/command.ts";
-import { runProgram } from "@/cli/drudgery/base/run-program.ts";
+import type { Command } from "@/cli/base/command.ts";
+import { runProgram } from "@/cli/base/run-program.ts";
 import { ACCOUNT_COMMANDS } from "@/cli/drudgery/features/accounts/commands.ts";
 import { ANALYTICS_COMMANDS } from "@/cli/drudgery/features/analytics/commands.ts";
 import { FEEDBACK_COMMANDS } from "@/cli/drudgery/features/feedback/commands.ts";
