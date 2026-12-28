@@ -34,7 +34,10 @@ import {
   paragraphPath,
 } from "@/web/shared/features/essays/essay-path.ts";
 import { useFocusReturn } from "@/web/shared/use-focus-return.ts";
-import type { useNotification } from "@/web/shared/use-notification.ts";
+import {
+  useActionStart,
+  type useNotification,
+} from "@/web/shared/use-notification.ts";
 
 type Destination =
   LeaveTarget | { readonly kind: "previous" | "next"; readonly id: NodeId };
@@ -100,6 +103,7 @@ function useParagraphDraft(
   show: ReturnType<typeof useNotification>,
 ): ParagraphDraft {
   const t = useTranslations();
+  const startAction = useActionStart();
   const router = useRouter();
   const back = essayPath(address);
   const [saved, setSaved] = useState(view.current);
@@ -169,7 +173,7 @@ function useParagraphDraft(
     intentRef.current = request;
     stay();
     setProblem(undefined);
-    show(undefined);
+    startAction();
     startSave(async () => {
       const change = paragraphWrite(
         target,

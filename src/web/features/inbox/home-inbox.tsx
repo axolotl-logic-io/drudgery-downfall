@@ -1,7 +1,7 @@
 "use client";
 
 import { useTranslations } from "next-intl";
-import { type JSX, useOptimistic } from "react";
+import type { JSX } from "react";
 import { changeSnoozesAction } from "@/actions/features/inbox/snooze-actions.ts";
 import { markTaskPeriodAction } from "@/actions/features/streaks/streak-actions.ts";
 import type {
@@ -10,25 +10,23 @@ import type {
 } from "@/domain/features/inbox/inbox-task.ts";
 import type { MoveGrimoire } from "@/domain/features/passages/move-choices.ts";
 import type { SavedAction } from "@/domain/shared/action-result.ts";
-import { withInboxChange } from "@/rules/features/inbox/inbox.ts";
 import {
   type Feedback,
   useGrimoireAction,
   useGrimoireActionNotification,
 } from "@/web/features/grimoires/use-grimoire-action.ts";
 import { Inbox } from "@/web/features/inbox/inbox.tsx";
+import { useInboxTasks } from "@/web/features/inbox/inbox-context.ts";
 import { usePassageChangeAction } from "@/web/features/passages/use-passage-changes.ts";
 import { useNotification } from "@/web/shared/use-notification.ts";
 
 function HomeInbox({
-  tasks,
   moveGrimoires,
 }: {
-  readonly tasks: readonly InboxTask[];
   readonly moveGrimoires: readonly MoveGrimoire[];
 }): JSX.Element {
   const t = useTranslations();
-  const [shown, showChange] = useOptimistic(tasks, withInboxChange);
+  const { tasks, showChange, unsnoozeAll } = useInboxTasks();
   const notify = useNotification();
   const reportPlainly = useGrimoireActionNotification();
   const { run: mark } = useGrimoireAction(
@@ -70,15 +68,16 @@ function HomeInbox({
     const change: SnoozeChange = { kind: "snooze", ...address, snoozed: true };
     const undo: SnoozeChange = { ...change, snoozed: false };
     start(change, {
+      savedStatus: t("inbox.snoozed", { text }),
       show: () => {
         showChange(change);
       },
-      report: ({ problem }: Feedback<SavedAction>): void => {
+      report: ({ problem, status }: Feedback<SavedAction>): void => {
         if (problem !== undefined) {
           notify(problem, { error: true });
           return;
         }
-        notify(t("inbox.snoozed", { text }), {
+        notify(status, {
           action: {
             label: t("passages.undo"),
             run: (): Promise<boolean> =>
@@ -96,20 +95,9 @@ function HomeInbox({
     });
   }
 
-  function unsnoozeAll(): void {
-    const change: SnoozeChange = { kind: "unsnooze-all" };
-    start(change, {
-      savedStatus: t("inbox.unsnoozedAll"),
-      show: () => {
-        showChange(change);
-      },
-      report: reportPlainly,
-    });
-  }
-
   return (
     <Inbox
-      tasks={shown}
+      tasks={tasks}
       moveGrimoires={moveGrimoires}
       changes={changes}
       onCheckOff={didCheckOff}

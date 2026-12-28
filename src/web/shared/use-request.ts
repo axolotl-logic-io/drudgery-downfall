@@ -1,7 +1,10 @@
 import { useCallback, useTransition } from "react";
 import type { ActionResult } from "@/domain/shared/action-result.ts";
 import { answer } from "@/web/shared/answer.ts";
-import { useNotification } from "@/web/shared/use-notification.ts";
+import {
+  useActionStart,
+  useNotification,
+} from "@/web/shared/use-notification.ts";
 
 type SendRequest = (
   send: () => Promise<ActionResult>,
@@ -17,6 +20,7 @@ function useRequest(
 } {
   const [busy, start] = useTransition();
   const notify = useNotification();
+  const startAction = useActionStart();
   const request = useCallback<SendRequest>(
     (send, show) =>
       new Promise<boolean>((resolve) => {
@@ -25,7 +29,8 @@ function useRequest(
           ((problem: string | undefined): void => {
             notify(problem, { error: true });
           });
-        tell(undefined);
+        startAction();
+        onProblem?.(undefined);
         start(async () => {
           show?.();
           const result = await answer(send, failed, () => {
@@ -37,7 +42,7 @@ function useRequest(
           resolve(result.kind === "saved");
         });
       }),
-    [failed, notify, onProblem],
+    [failed, notify, onProblem, startAction],
   );
   return { busy, request };
 }

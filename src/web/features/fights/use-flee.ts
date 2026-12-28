@@ -39,7 +39,6 @@ function useFlee(fight: FightInProgress | undefined): Flee {
     }
     const { id, monster } = fight;
     headingRef.current?.focus({ preventScroll: true });
-    show(undefined);
     function formProblem(message: string): void {
       show(message, { error: true });
     }

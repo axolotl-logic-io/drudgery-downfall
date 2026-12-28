@@ -62,7 +62,7 @@ Each row has the action's name, the account ID, the time, how long it took, and 
 
 Repeated essay autosaves and tally taps share one row with a count.
 
-- **Account:** request a sign-in link, send its email, finish signup, sign in, change name, change time zone, sign out, sign out everywhere.
+- **Account:** request a sign-in link, send its email, finish signup, sign in, change name, change time zone, turn Prioritize on or off, sign out, sign out everywhere.
 - **Feedback:** send feedback. The row never holds the text. See [Feedback](#feedback).
 - **Command line:** allow or cancel a sign-in, allow a sign-in with a code. What the command reads afterward is not recorded.
 - **Grimoires:** create, rename, change status, invite someone, answer an invitation, remove a member, pin, unpin, move a pin, choose pinned passages.

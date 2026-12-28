@@ -17,6 +17,7 @@ import { mergeClasses } from "@/web/base/merge-classes.ts";
 interface IconPaths {
   readonly stroke: string;
   readonly filled?: boolean;
+  readonly viewBox?: string;
 }
 
 const ICON_PATHS = {
@@ -87,6 +88,11 @@ const ICON_PATHS = {
   snooze: {
     stroke:
       "M1.25 11.75h2.5l-2.5 3h2.5M5.5 6.75h3l-3 3.5h3M10.5 1.25h4.25l-4.25 4.5h4.25",
+  },
+  unsnooze: {
+    stroke:
+      "M12 1.5a10.5 10.5 0 1 1 0 21 10.5 10.5 0 0 1 0-21zM4.6 4.6l14.8 14.8M6 13.25h3.75l-3.75 4.25h3.75M13.75 5.75h4l-4 4.5h4",
+    viewBox: "0 0 24 24",
   },
   trash: { stroke: "M2.5 4h11M6 4V2.5h4V4M4 4l.75 9.5h6.5L12 4" },
   swords: {
@@ -166,7 +172,7 @@ function Icon({
         strokeLinecap="round"
         strokeLinejoin="round"
         strokeWidth="1.5"
-        viewBox="0 0 16 16"
+        viewBox={paths.viewBox ?? "0 0 16 16"}
       >
         <path d={paths.stroke} />
       </svg>

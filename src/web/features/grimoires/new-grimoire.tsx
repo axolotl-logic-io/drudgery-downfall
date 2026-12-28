@@ -28,6 +28,7 @@ import {
   focusStarted,
   isHandledByNext,
 } from "@/web/features/passages/arrival-note.ts";
+import { useActionStart } from "@/web/shared/use-notification.ts";
 
 interface Entered {
   readonly name: string;
@@ -58,6 +59,7 @@ function NewGrimoire(): JSX.Element {
     setProblem(undefined);
     setOpen(shouldOpen);
   }
+  const startAction = useActionStart();
   const start = useCallback(
     (event: SubmitEvent<HTMLFormElement>): void => {
       event.preventDefault();
@@ -71,6 +73,7 @@ function NewGrimoire(): JSX.Element {
       submissionRef.current = submissionId;
       setOpen(false);
       setProblem(undefined);
+      startAction();
       startGrimoire(async () => {
         let refusal: StartGrimoireProblem | undefined = {
           kind: "problem",
@@ -97,7 +100,7 @@ function NewGrimoire(): JSX.Element {
         });
       });
     },
-    [t],
+    [startAction, t],
   );
   return (
     <FormDialog

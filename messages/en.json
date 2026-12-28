@@ -581,7 +581,7 @@
       "inbox": {
         "name": "Inbox",
         "type": "Tasks",
-        "shows": "Your tasks that aren’t checked off yet, in order of priority"
+        "shows": "Your tasks that aren’t checked off yet"
       }
     },
     "noFight": "No fight",
@@ -598,7 +598,7 @@
     "snoozed": "Snoozed “{text}” until tomorrow.",
     "unsnoozed": "“{text}” is back in your Inbox.",
     "unsnoozeAll": "Unsnooze all",
-    "unsnoozedAll": "Your snoozed tasks are back in your Inbox.",
+    "unsnoozeTasks": "Unsnooze {count, plural, one {# task} other {# tasks}}",
     "failed": "The change to your Inbox couldn’t be saved. Try again.",
     "unavailable": "That task can’t be snoozed. It may have been removed, or its grimoire may have been deleted."
   },
@@ -744,12 +744,6 @@
   },
   "priorities": {
     "heading": "Prioritize",
-    "kindsLabel": "What to compare",
-    "kinds": {
-      "task": "Tasks",
-      "passage": "Passages",
-      "grimoire": "Grimoires"
-    },
     "question": "Would A win over B if you could only do one?",
     "first": "A",
     "second": "B",
@@ -760,12 +754,16 @@
       "draw": "Draw",
       "loss": "Loss"
     },
-    "settled": {
-      "task": "Your tasks are in order",
-      "passage": "Your passages are in order",
-      "grimoire": "Your grimoires are in order"
-    },
-    "settledDetail": "There’s nothing left to compare. When you add more, they’ll show up here.",
+    "settled": "You’ve compared your tasks",
+    "settledDetail": "When you add more, they’ll show up here.",
+    "rankingHeading": "Your tasks by rating",
+    "rankingDetail": "A task’s rating goes up when you choose it over another, and down when you choose the other. Volatility goes up when your answers about a task are surprising.",
+    "rankingEmpty": "You have no unfinished tasks to rank.",
+    "rating": "Rating",
+    "volatility": "Volatility",
+    "switchLabel": "Enable prioritization (experimental)",
+    "switchHint": "This adds a Prioritize page, where you compare two tasks at a time and see them all ranked by your answers. If you turn this off, your answers stay saved.",
+    "switchFailed": "Your choice couldn’t be saved, so nothing changed. Try again.",
     "failed": "The result couldn’t be saved. Try again.",
     "unavailable": "Those can’t be compared anymore. One may have been removed."
   },
@@ -962,7 +960,7 @@
     "move": {
       "title": "Move task",
       "menu": "Move task…",
-      "description": "Choose a passage in this grimoire or another. The task takes its place there by priority.",
+      "description": "Choose a passage in this grimoire or another. The task goes to the end of it.",
       "original": "This task"
     }
   },

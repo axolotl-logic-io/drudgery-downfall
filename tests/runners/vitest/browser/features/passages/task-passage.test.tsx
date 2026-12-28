@@ -20,7 +20,6 @@ import { t } from "#tests/shared/site-text.ts";
 import { containing, named } from "#tests/shared/stable/named.ts";
 import { smallTargets } from "#tests/shared/touch-targets-test-kit.ts";
 import { changeTaskAction } from "@/actions/features/passages/task-actions.ts";
-import type { Passage } from "@/domain/features/passages/passage.ts";
 import type { Task } from "@/domain/features/passages/task.ts";
 import { TASK_LINE_MAX } from "@/shared/constants/passages.ts";
 import { EditablePassage } from "@/web/features/passages/editable-passage.tsx";
@@ -48,15 +47,12 @@ const TASKS_SHOWN = [PASSPORT, DENTIST, INK].map((text, index) =>
   }),
 );
 
-function shownPassage(
-  contents: readonly Task[],
-  passage: Passage = TASKS,
-): JSX.Element {
+function shownPassage(contents: readonly Task[]): JSX.Element {
   return (
     <EditablePassage
       view="page"
       grimoireId={GRIMOIRE_ID}
-      passage={passage}
+      passage={TASKS}
       contents={contents}
       moveGrimoires={[
         {
@@ -88,16 +84,23 @@ function addBox(): Locator {
   return page.getByRole(...named("textbox", t("taskWords.addTask")));
 }
 
+function row(text: string): Locator {
+  return page.getByRole("listitem").filter({ hasText: text });
+}
+
 describe("a passage's page", () => {
-  test("arrow keys reorder a tally and leave focus on its handle", async () => {
+  test("arrow keys reorder a task and leave focus on its handle", async () => {
     const place = holdAction(vi.mocked(changeTaskAction));
-    const tallies = samplePassage({ ...TASKS, type: "tally" });
-    const view = await renderInSite(shownPassage(TASKS_SHOWN, tallies));
+    const view = await renderInSite(shownPassage(TASKS_SHOWN));
     const handle = page.getByRole(
       ...named("button", t("reorder.reorder", { text: PASSPORT })),
     );
     const tasks = page.getByRole(...named("list", TASKS.name));
-    handle.element().focus();
+    row(PASSPORT).getByRole("checkbox").element().focus();
+    await userEvent.tab();
+    await userEvent.tab();
+
+    await expect.element(handle).toHaveFocus();
 
     await userEvent.keyboard("{ArrowDown}");
 
@@ -114,7 +117,7 @@ describe("a passage's page", () => {
       },
     ]);
 
-    await view.rerender(shownPassage(ordered, tallies));
+    await view.rerender(shownPassage(ordered));
     place.answer({ kind: "saved" });
 
     await expect.element(announcement).toBeInTheDocument();
@@ -283,7 +286,7 @@ describe("a passage's page", () => {
     await expect.element(addBox()).toBeValid();
   });
 
-  test("a task's menu stays beside its text on the narrowest phone", async () => {
+  test("a task's handle and menu stay beside its text on the narrowest phone", async () => {
     await setViewport(NARROWEST_VIEWPORT);
     const text = "Pneumonoultramicroscopicsilicovolcanoconiosis";
     await renderInSite(
@@ -306,11 +309,15 @@ describe("a passage's page", () => {
         ),
       ),
     );
+    const handle = await boxOf(
+      page.getByRole(...named("button", t("reorder.reorder", { text }))),
+    );
     const menu = await boxOf(
       page.getByRole(...named("button", t("passages.actions", { text }))),
     );
 
-    expect(menu.left).toBeGreaterThanOrEqual(words.right);
+    expect(handle.left).toBeGreaterThanOrEqual(words.right);
+    expect(menu.left).toBeGreaterThanOrEqual(handle.right);
     expect(menu.top).toBe(words.top);
     await expect(smallTargets()).resolves.toStrictEqual([]);
   });

@@ -185,15 +185,15 @@ The overview charts have one bar for each day, or for each week in the 90-day ra
 
 ## Turn on Prioritize for an account
 
-Prioritize is behind a feature flag: `is_prioritize_on` in the `users` table. It is off for every account until you turn it on. While it is off, the account has no **Prioritize** link or page, and its saved ratings don't change the order of anything.
+Prioritize adds a page where a person compares two tasks at a time and sees their unfinished tasks ranked by the answers. It changes the order of nothing else. It is behind a feature flag, `is_prioritize_on` in the `users` table, which is off for every new account. While it is off, the account has no **Prioritize** link or page.
 
-To turn it on for one account, run:
+Each person can turn it on or off for themselves in **Settings**, under **Prioritize**. To turn it on for someone else's account, run:
 
 ```sh
 mise run ops:prioritize ENVIRONMENT EMAIL
 ```
 
-`ENVIRONMENT` is `production`, `preview`, or `development`, and `EMAIL` is the account's address. To turn it off again, add `--off`. The ratings stay saved. Lists that the site has cached can keep their old order for about an hour, or until the account changes something.
+`ENVIRONMENT` is `production`, `preview`, or `development`, and `EMAIL` is the account's address. To turn it off again, add `--off`. The ratings stay saved. To see the change on a page that is already open, reload it.
 
 ## Edit the text
 

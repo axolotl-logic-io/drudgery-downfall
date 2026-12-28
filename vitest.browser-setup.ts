@@ -86,7 +86,7 @@ vi.mock(import("@/server/features/home/home-reads.ts"), async () => {
         streaks: [],
         oneOffs: [],
         snoozes: [],
-        order: [],
+        usualPlaces: [],
         taskPassages: { choices: [], defaultId: undefined },
         moveGrimoires: [],
       }),

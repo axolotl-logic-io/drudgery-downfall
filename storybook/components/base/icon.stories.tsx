@@ -46,6 +46,7 @@ const ICON_NAMES: { readonly [Name in IconName]: Name } = {
   scale: "scale",
   settings: "settings",
   snooze: "snooze",
+  unsnooze: "unsnooze",
   split: "split",
 };
 

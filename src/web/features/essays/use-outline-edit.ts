@@ -108,7 +108,6 @@ function useOutlineEdit(
     if (busy) {
       return;
     }
-    show(undefined);
     start(
       { ...address, change },
       {

@@ -6,6 +6,7 @@ import {
   type ReactNode,
   useCallback,
   useLayoutEffect,
+  useMemo,
   useRef,
   useState,
   useTransition,
@@ -18,7 +19,9 @@ import { type Mount, MountContext } from "@/web/base/notification-mount.ts";
 import {
   NotificationContext,
   type NotificationOptions,
+  type Notifications,
   type Publish,
+  type StartAction,
 } from "@/web/shared/use-notification.ts";
 import { usePanelLocation } from "@/web/shared/use-panel-location.ts";
 
@@ -94,8 +97,7 @@ function NotificationProvider({
           return current;
         }
         const anchor =
-          current.entry?.owner === owner &&
-          opener?.closest("[data-notification]")
+          current.entry !== undefined && opener?.closest("[data-notification]")
             ? current.entry.opener
             : opener;
         return {
@@ -106,6 +108,25 @@ function NotificationProvider({
       });
     },
     [id],
+  );
+  const newestActionRef = useRef<symbol>(undefined);
+  const startAction = useCallback<StartAction>(() => {
+    const action = Symbol("action");
+    newestActionRef.current = action;
+    // The notification's own action, such as Undo, replaces it with the answer.
+    if (!document.activeElement?.closest("[data-notification]")) {
+      setVisit((current) => {
+        if (current.entry === undefined) {
+          return current;
+        }
+        return { id: current.id, location: current.location };
+      });
+    }
+    return (): boolean => newestActionRef.current === action;
+  }, []);
+  const notifications = useMemo<Notifications>(
+    () => ({ publish, startAction }),
+    [publish, startAction],
   );
   let { entry } = visit;
   if (target !== undefined && target !== visit.target) {
@@ -188,7 +209,7 @@ function NotificationProvider({
   );
   const surface = target === undefined ? bar : createPortal(bar, target);
   return (
-    <NotificationContext value={publish}>
+    <NotificationContext value={notifications}>
       <MountContext value={mount}>
         {children}
         {surface}

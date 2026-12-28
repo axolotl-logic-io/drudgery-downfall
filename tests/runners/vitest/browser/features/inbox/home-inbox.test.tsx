@@ -1,6 +1,15 @@
 import { describe, expect, test, vi } from "vitest";
 import { type Locator, page, userEvent } from "vitest/browser";
 import { holdAction } from "#tests/runners/vitest/browser/shared/hold-action-test-kit.ts";
+import {
+  ADDRESS,
+  AWAKE,
+  button,
+  checkbox,
+  homeInbox,
+  sketch,
+  TWO_AWAKE,
+} from "#tests/runners/vitest/browser/shared/inbox-test-kit.tsx";
 import { renderInSite } from "#tests/runners/vitest/browser/shared/render-in-site-test-kit.tsx";
 import {
   FERN,
@@ -16,44 +25,7 @@ import { smallTargets } from "#tests/shared/touch-targets-test-kit.ts";
 import { changeSnoozesAction } from "@/actions/features/inbox/snooze-actions.ts";
 import { changeTaskAction } from "@/actions/features/passages/task-actions.ts";
 import { markTaskPeriodAction } from "@/actions/features/streaks/streak-actions.ts";
-import type { MoveGrimoire } from "@/domain/features/passages/move-choices.ts";
-import { inboxTasks } from "@/rules/features/inbox/inbox.ts";
 import { grimoirePath } from "@/shared/features/grimoires/grimoire-path.ts";
-import { HomeInbox } from "@/web/features/inbox/home-inbox.tsx";
-
-const ADDRESS = { grimoireId: STREAK_GRIMOIRE.grimoire.id, number: 2 } as const;
-const HOME: Parameters<typeof inboxTasks>[0] = {
-  streaks: [STREAK_GRIMOIRE],
-  oneOffs: [],
-  snoozes: [],
-  order: [],
-};
-const MOVES: readonly MoveGrimoire[] = [
-  {
-    ...STREAK_GRIMOIRE.grimoire,
-    active: true,
-    sharing: { kind: "private" },
-    nextTaskNumber: 4,
-    passages: [STREAK_PASSAGE],
-  },
-];
-const AWAKE = inboxTasks(HOME);
-const TWO_AWAKE = inboxTasks({ ...HOME, oneOffs: [FERN] });
-const TWO_SNOOZED = inboxTasks({
-  ...HOME,
-  oneOffs: [FERN],
-  snoozes: [ADDRESS, { grimoireId: FERN.grimoire.id, number: FERN.taskNumber }],
-});
-
-function button(name: string): Locator {
-  return page.getByRole(...named("button", name));
-}
-
-function checkbox(text: string): Locator {
-  return page.getByRole(
-    ...named("checkbox", t("passages.toggle", { text, checkedOff: "false" })),
-  );
-}
 
 function row(text: string): Locator {
   return page.getByRole("listitem").filter({ hasText: text });
@@ -67,14 +39,10 @@ function closeNotification(): Locator {
   return button(t("site.closeNotification"));
 }
 
-function sketch(): Locator {
-  return checkbox(SKETCH);
-}
-
 describe("the Inbox on Home", () => {
   test("snoozing a task hides it at once, and Undo ends the snooze", async () => {
     const snooze = holdAction(vi.mocked(changeSnoozesAction));
-    await renderInSite(<HomeInbox tasks={AWAKE} moveGrimoires={MOVES} />);
+    await renderInSite(homeInbox(AWAKE));
     await button(t("inbox.snoozeTask", { text: SKETCH })).click();
 
     await expect.element(page.getByText(t("inbox.empty"))).toBeVisible();
@@ -109,7 +77,7 @@ describe("the Inbox on Home", () => {
     "snoozing the $row task moves the focus to the Snooze button of the other",
     async ({ snoozed, next }) => {
       const snooze = holdAction(vi.mocked(changeSnoozesAction));
-      await renderInSite(<HomeInbox tasks={TWO_AWAKE} moveGrimoires={MOVES} />);
+      await renderInSite(homeInbox(TWO_AWAKE));
       await button(t("inbox.snoozeTask", { text: snoozed })).click();
 
       await expect.element(checkbox(snoozed)).not.toBeInTheDocument();
@@ -121,39 +89,11 @@ describe("the Inbox on Home", () => {
     },
   );
 
-  test("selecting Unsnooze all in the empty Inbox brings the tasks back, and moves the focus to the first", async () => {
-    const unsnooze = holdAction(vi.mocked(changeSnoozesAction));
-    await renderInSite(<HomeInbox tasks={TWO_SNOOZED} moveGrimoires={MOVES} />);
-
-    await expect.element(page.getByText(t("inbox.empty"))).toBeVisible();
-
-    await button(t("inbox.unsnoozeAll")).click();
-
-    await expect.element(checkbox(FERN.text)).toBeVisible();
-    await expect.element(sketch()).toHaveFocus();
-    await expect(unsnooze.called).resolves.toStrictEqual([
-      { kind: "unsnooze-all" },
-    ]);
-
-    unsnooze.answer({ kind: "saved" });
-
-    await expect.element(page.getByText(t("inbox.unsnoozedAll"))).toBeVisible();
-  });
-
-  test("an Inbox with nothing snoozed offers no Unsnooze all", async () => {
-    await renderInSite(<HomeInbox tasks={[]} moveGrimoires={MOVES} />);
-
-    await expect.element(page.getByText(t("inbox.empty"))).toBeVisible();
-    await expect
-      .element(button(t("inbox.unsnoozeAll")))
-      .not.toBeInTheDocument();
-  });
-
   test("a snooze that can't be saved says so and keeps the task", async () => {
     vi.mocked(changeSnoozesAction).mockRejectedValueOnce(
       new TypeError("Failed to fetch"),
     );
-    await renderInSite(<HomeInbox tasks={AWAKE} moveGrimoires={MOVES} />);
+    await renderInSite(homeInbox(AWAKE));
     await button(t("inbox.snoozeTask", { text: SKETCH })).click();
 
     await expect
@@ -164,9 +104,7 @@ describe("the Inbox on Home", () => {
 
   test("a snooze that fails after the user leaves says so on the next page", async () => {
     const snooze = holdAction(vi.mocked(changeSnoozesAction));
-    const { rerender } = await renderInSite(
-      <HomeInbox tasks={AWAKE} moveGrimoires={MOVES} />,
-    );
+    const { rerender } = await renderInSite(homeInbox(AWAKE));
     await button(t("inbox.snoozeTask", { text: SKETCH })).click();
     await snooze.called;
     usePathname.mockReturnValue("/timer");
@@ -181,7 +119,7 @@ describe("the Inbox on Home", () => {
 
   test("checking off a recurring task marks it done today and moves the focus to the next checkbox, without a notification", async () => {
     const mark = holdAction(vi.mocked(markTaskPeriodAction));
-    await renderInSite(<HomeInbox tasks={TWO_AWAKE} moveGrimoires={MOVES} />);
+    await renderInSite(homeInbox(TWO_AWAKE));
     await sketch().click();
 
     await expect.element(checkbox(FERN.text)).toHaveFocus();
@@ -197,7 +135,7 @@ describe("the Inbox on Home", () => {
   });
 
   test("only a recurring task shows the repeat icon and how often it repeats, and each names its grimoire and passage", async () => {
-    await renderInSite(<HomeInbox tasks={TWO_AWAKE} moveGrimoires={MOVES} />);
+    await renderInSite(homeInbox(TWO_AWAKE));
     const repeats = named("img", t("cadence.daily.repeats"));
     const place = t("home.passageName", {
       grimoire: STREAK_GRIMOIRE.grimoire.name,
@@ -219,7 +157,7 @@ describe("the Inbox on Home", () => {
   });
 
   test("every control in a row is large enough to tap", async () => {
-    await renderInSite(<HomeInbox tasks={TWO_AWAKE} moveGrimoires={MOVES} />);
+    await renderInSite(homeInbox(TWO_AWAKE));
 
     await expect.element(checkbox(FERN.text)).toBeVisible();
     await expect(smallTargets()).resolves.toStrictEqual([]);
@@ -227,7 +165,7 @@ describe("the Inbox on Home", () => {
 
   test("selecting a task's text edits it in its own passage", async () => {
     const edit = holdAction(vi.mocked(changeTaskAction));
-    await renderInSite(<HomeInbox tasks={TWO_AWAKE} moveGrimoires={MOVES} />);
+    await renderInSite(homeInbox(TWO_AWAKE));
     await editButton(FERN.text).click();
     const dialog = page.getByRole(...named("dialog", t("taskWords.editTask")));
     await dialog
@@ -266,7 +204,7 @@ describe("the Inbox on Home", () => {
   ])(
     "a task's menu opens the dialog to $action it",
     async ({ item, title }) => {
-      await renderInSite(<HomeInbox tasks={TWO_AWAKE} moveGrimoires={MOVES} />);
+      await renderInSite(homeInbox(TWO_AWAKE));
       const menu = button(t("passages.actions", { text: FERN.text }));
       await menu.click();
       await page.getByRole(...named("menuitem", item)).click();
@@ -283,7 +221,7 @@ describe("the Inbox on Home", () => {
 
   test("a task's menu can remove it", async () => {
     const remove = holdAction(vi.mocked(changeTaskAction));
-    await renderInSite(<HomeInbox tasks={TWO_AWAKE} moveGrimoires={MOVES} />);
+    await renderInSite(homeInbox(TWO_AWAKE));
     await button(t("passages.actions", { text: FERN.text })).click();
     await page
       .getByRole(...named("menuitem", t("taskWords.removeTask")))
@@ -301,7 +239,7 @@ describe("the Inbox on Home", () => {
   });
 
   test("clicking a task's text doesn't check it off", async () => {
-    await renderInSite(<HomeInbox tasks={AWAKE} moveGrimoires={MOVES} />);
+    await renderInSite(homeInbox(AWAKE));
     await page.getByText(SKETCH, { exact: true }).click();
 
     await expect
@@ -319,7 +257,7 @@ describe("the Inbox on Home", () => {
     const passageId = FERN.passage.id;
     const passage = { grimoireId: grimoire.id, passageId };
     const check = holdAction(vi.mocked(changeTaskAction));
-    await renderInSite(<HomeInbox tasks={TWO_AWAKE} moveGrimoires={MOVES} />);
+    await renderInSite(homeInbox(TWO_AWAKE));
     const fern = checkbox(text);
     await fern.click();
 
@@ -339,7 +277,7 @@ describe("the Inbox on Home", () => {
     vi.mocked(changeTaskAction).mockRejectedValueOnce(
       new TypeError("Failed to fetch"),
     );
-    await renderInSite(<HomeInbox tasks={TWO_AWAKE} moveGrimoires={MOVES} />);
+    await renderInSite(homeInbox(TWO_AWAKE));
     await checkbox(FERN.text).click();
 
     await expect

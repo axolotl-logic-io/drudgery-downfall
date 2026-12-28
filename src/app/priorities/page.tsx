@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { getTranslations } from "next-intl/server";
 import type { JSX } from "react";
 import { requireUser } from "@/server/features/accounts/current-user.ts";
-import { readPriorityPairs } from "@/server/features/priorities/priority-reads.ts";
+import { readPriorities } from "@/server/features/priorities/priority-reads.ts";
 import { Priorities } from "@/web/features/priorities/priorities.tsx";
 import { PageNotFound } from "@/web/features/site/page-not-found.tsx";
 
@@ -20,5 +20,5 @@ export default async function PrioritiesPage(): Promise<JSX.Element> {
     const t = await getTranslations();
     return <PageNotFound message={t("problems.pageNotFound")} />;
   }
-  return <Priorities pairs={await readPriorityPairs(user.id)} />;
+  return <Priorities {...(await readPriorities(user.id))} />;
 }

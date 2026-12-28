@@ -5,6 +5,7 @@ const ACTION_NAMES = [
   "account.finish-signup",
   "account.change-name",
   "account.change-time-zone",
+  "account.change-prioritize",
   "account.sign-out",
   "account.sign-out-everywhere",
   "grimoire.create",

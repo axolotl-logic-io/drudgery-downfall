@@ -3,10 +3,13 @@ import type {
   InboxTask,
   InboxTaskAddress,
   OneOffTask,
+  UsualPlace,
 } from "@/domain/features/inbox/inbox-task.ts";
-import type { TaskId } from "@/domain/features/passages/task.ts";
 import type { StreakGrimoire } from "@/domain/features/streaks/streak-grimoire.ts";
-import { inTaskOrder } from "@/rules/features/priorities/task-order.ts";
+import { CADENCES } from "@/shared/constants/streaks.ts";
+
+// Below the lowest place, so these tasks come last, in the order they had.
+const NO_USUAL_PLACE = -1;
 
 function isAt(
   { grimoire, taskNumber }: Pick<InboxTask, "grimoire" | "taskNumber">,
@@ -19,12 +22,12 @@ function inboxTasks({
   streaks,
   oneOffs,
   snoozes,
-  order,
+  usualPlaces,
 }: {
   readonly streaks: readonly StreakGrimoire[];
   readonly oneOffs: readonly OneOffTask[];
   readonly snoozes: readonly InboxTaskAddress[];
-  readonly order: readonly TaskId[];
+  readonly usualPlaces: readonly UsualPlace[];
 }): readonly InboxTask[] {
   const recurring = streaks.flatMap(({ grimoire, history, tasks }) =>
     tasks
@@ -43,13 +46,20 @@ function inboxTasks({
         today: history.today,
       })),
   );
-  return inTaskOrder(
-    [
-      ...recurring,
-      ...oneOffs.map((task) => ({ kind: "one-off" as const, ...task })),
-    ],
-    order,
-  ).map((task) => ({
+  const earliness = new Map(
+    usualPlaces.map((place) => [place.id, place.earliness]),
+  );
+  const byCadence = CADENCES.flatMap((cadence) =>
+    recurring.filter((task) => task.cadence === cadence),
+  );
+  return [
+    ...byCadence.toSorted(
+      (one, other) =>
+        (earliness.get(other.id) ?? NO_USUAL_PLACE) -
+        (earliness.get(one.id) ?? NO_USUAL_PLACE),
+    ),
+    ...oneOffs.map((task) => ({ kind: "one-off" as const, ...task })),
+  ].map((task) => ({
     ...task,
     snoozed: snoozes.some((address) => isAt(task, address)),
   }));

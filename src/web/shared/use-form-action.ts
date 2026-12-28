@@ -6,6 +6,7 @@ import {
 } from "react";
 import { useIsHydrated } from "@/web/base/use-hydrated.ts";
 import { attempt } from "@/web/shared/attempt.ts";
+import { useActionStart } from "@/web/shared/use-notification.ts";
 
 function useFormAction<State>(
   action: (previous: Awaited<State>, form: FormData) => Promise<State>,
@@ -16,6 +17,7 @@ function useFormAction<State>(
   readonly form: Pick<ComponentProps<"form">, "action" | "onSubmit">;
   readonly busy: boolean;
 } {
+  const startAction = useActionStart();
   async function submit(
     previous: Awaited<State>,
     form: FormData,
@@ -32,6 +34,7 @@ function useFormAction<State>(
       return;
     }
     const data = new FormData(event.currentTarget, event.nativeEvent.submitter);
+    startAction();
     startTransition(() => {
       dispatch(data);
     });
