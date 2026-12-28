@@ -16,12 +16,12 @@ import {
   readReport,
   reportWindow,
   startsOn,
-  utcDate,
 } from "@/server/features/analytics/report-window.ts";
 import {
   actionEvents,
   pageViews,
 } from "@/server/shared/db/tables/usage-events.ts";
+import { utcDate } from "@/shared/utc-date.ts";
 
 interface UseWindow extends ReportWindow {
   readonly options: ReportOptions;

@@ -25,14 +25,13 @@ function counted(count: number, one: string, many: string): string {
 }
 
 function Problems({ health }: { readonly health: HealthReport }): JSX.Element {
-  const errors = [...health.signedInErrors, ...health.signedOutErrors];
-  const added = errors.filter(({ isNew }) => isNew).length;
+  const { all, new: added } = health.errorTotals;
   return (
     <Text wrap="truncate">
       <Text bold={added > 0} {...(added > 0 ? { color: "red" } : {})}>
         {counted(added, "new error", "new errors")}
       </Text>
-      {`, ${counted(errors.length, "error", "errors")} in all, ${counted(
+      {`, ${counted(all, "error", "errors")} in all, ${counted(
         health.slowPages.length,
         "slow page measure",
         "slow page measures",
