@@ -4,6 +4,7 @@ import { redirect } from "next/navigation";
 import { getTranslations } from "next-intl/server";
 import { z } from "zod";
 import { draftOf } from "@/actions/shared/form-draft.ts";
+import { recordedAction } from "@/actions/shared/recorded-action.ts";
 import { refuseAppError } from "@/actions/shared/refuse-app-error.ts";
 import {
   nameReason,
@@ -261,22 +262,18 @@ async function disconnectZoteroAction(): Promise<
   ActionResult<DisconnectedZotero>
 > {
   const t = await getTranslations();
-  return await refuseAppError(
-    () =>
-      recordAction(
-        "zotero.disconnect",
-        async (record): Promise<ActionResult<DisconnectedZotero>> => {
-          const user = await requireUser();
-          record.by(user.id);
-          const outcome = await disconnectZotero(user.id);
-          if (outcome === "key-unreadable") {
-            record.refused("key-unreadable");
-            return { kind: "problem", text: t("zotero.setup.reconnectFirst") };
-          }
-          return { kind: "saved", revoked: outcome === "disconnected" };
-        },
-      ),
-    (text) => ({ kind: "problem", text }),
+  return await recordedAction(
+    "zotero.disconnect",
+    async (record): Promise<ActionResult<DisconnectedZotero>> => {
+      const user = await requireUser();
+      record.by(user.id);
+      const outcome = await disconnectZotero(user.id);
+      if (outcome === "key-unreadable") {
+        record.refused("key-unreadable");
+        return { kind: "problem", text: t("zotero.setup.reconnectFirst") };
+      }
+      return { kind: "saved", revoked: outcome === "disconnected" };
+    },
     t("zotero.setup.disconnectFailed"),
   );
 }

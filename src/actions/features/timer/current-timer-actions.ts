@@ -2,7 +2,7 @@
 
 import { getTranslations } from "next-intl/server";
 import { z } from "zod";
-import { refuseAppError } from "@/actions/shared/refuse-app-error.ts";
+import { recordedAction } from "@/actions/shared/recorded-action.ts";
 import { refuseInput } from "@/actions/shared/refuse-input.ts";
 import type { CurrentTimer } from "@/domain/features/timer/current-timer.ts";
 import { DURATIONS } from "@/domain/features/timer/schedule.ts";
@@ -12,10 +12,7 @@ import type {
 } from "@/domain/shared/action-result.ts";
 import { USER_ID, type UserId } from "@/domain/shared/ids.ts";
 import { currentUser } from "@/server/features/accounts/current-user.ts";
-import {
-  type ActionRecord,
-  recordAction,
-} from "@/server/features/analytics/record-action.ts";
+import type { ActionRecord } from "@/server/features/analytics/record-action.ts";
 import {
   startCurrentTimer,
   stopCurrentTimer,
@@ -54,19 +51,15 @@ async function startCurrentTimerAction(
   if (input === undefined) {
     return await refuseInput("timer.start", t("timer.startFailed"));
   }
-  return await refuseAppError(
-    () =>
-      recordAction(
-        "timer.start",
-        async (record): Promise<ActionResult<SavedTimer>> => {
-          if (!(await isSignedInAs(input.account, record))) {
-            return { kind: "problem", text: t("timer.startFailed") };
-          }
-          const timer = await startCurrentTimer(input.account, input.durations);
-          return { kind: "saved", timer };
-        },
-      ),
-    (text) => ({ kind: "problem", text }),
+  return await recordedAction(
+    "timer.start",
+    async (record): Promise<ActionResult<SavedTimer>> => {
+      if (!(await isSignedInAs(input.account, record))) {
+        return { kind: "problem", text: t("timer.startFailed") };
+      }
+      const timer = await startCurrentTimer(input.account, input.durations);
+      return { kind: "saved", timer };
+    },
     t("timer.startFailed"),
   );
 }
@@ -79,19 +72,15 @@ async function stopCurrentTimerAction(
   if (input === undefined) {
     return await refuseInput("timer.stop", t("timer.stopFailed"));
   }
-  return await refuseAppError(
-    () =>
-      recordAction(
-        "timer.stop",
-        async (record): Promise<ActionResult<SavedTimer>> => {
-          if (!(await isSignedInAs(input.account, record))) {
-            return { kind: "problem", text: t("timer.stopFailed") };
-          }
-          const timer = await stopCurrentTimer(input.account, input.revision);
-          return { kind: "saved", timer };
-        },
-      ),
-    (text) => ({ kind: "problem", text }),
+  return await recordedAction(
+    "timer.stop",
+    async (record): Promise<ActionResult<SavedTimer>> => {
+      if (!(await isSignedInAs(input.account, record))) {
+        return { kind: "problem", text: t("timer.stopFailed") };
+      }
+      const timer = await stopCurrentTimer(input.account, input.revision);
+      return { kind: "saved", timer };
+    },
     t("timer.stopFailed"),
   );
 }

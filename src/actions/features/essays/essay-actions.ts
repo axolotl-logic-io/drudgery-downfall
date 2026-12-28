@@ -4,7 +4,7 @@ import { redirect } from "next/navigation";
 import { getTranslations } from "next-intl/server";
 import { z } from "zod";
 import { essayWrite } from "@/actions/features/essays/essay-write.ts";
-import { refuseAppError } from "@/actions/shared/refuse-app-error.ts";
+import { recordedAction } from "@/actions/shared/recorded-action.ts";
 import {
   nameReason,
   recordRefusedInput,
@@ -27,10 +27,7 @@ import type { ActionResult } from "@/domain/shared/action-result.ts";
 import { GRIMOIRE_ID, type UserId } from "@/domain/shared/ids.ts";
 import type { Translate } from "@/i18n/translate.ts";
 import { requireUser } from "@/server/features/accounts/current-user.ts";
-import {
-  type ActionRecord,
-  recordAction,
-} from "@/server/features/analytics/record-action.ts";
+import type { ActionRecord } from "@/server/features/analytics/record-action.ts";
 import {
   addEssayNote,
   editEssayNote,
@@ -127,25 +124,24 @@ async function changeOutlineAction(
 
 async function removeEssayAction(request: unknown): Promise<ActionResult> {
   const t = await getTranslations();
-  return await refuseAppError(
-    () =>
-      recordAction("essay.remove", async (record): Promise<ActionResult> => {
-        record.at(requestedPlace(request));
-        const address = ADDRESS.safeParse(request).data;
-        if (address === undefined) {
-          recordRefusedInput(record, "invalid-input");
-          return { kind: "problem", text: t("essay.essayUnavailable") };
-        }
-        const user = await requireUser();
-        record.by(user.id);
-        if ((await removeEssay(user.id, address)) === "missing") {
-          record.refused("missing");
-          return { kind: "problem", text: t("essay.essayUnavailable") };
-        }
-        record.saved();
-        return redirect(grimoirePath(address.grimoireId));
-      }),
-    (text) => ({ kind: "problem", text }),
+  return await recordedAction(
+    "essay.remove",
+    async (record): Promise<ActionResult> => {
+      record.at(requestedPlace(request));
+      const address = ADDRESS.safeParse(request).data;
+      if (address === undefined) {
+        recordRefusedInput(record, "invalid-input");
+        return { kind: "problem", text: t("essay.essayUnavailable") };
+      }
+      const user = await requireUser();
+      record.by(user.id);
+      if ((await removeEssay(user.id, address)) === "missing") {
+        record.refused("missing");
+        return { kind: "problem", text: t("essay.essayUnavailable") };
+      }
+      record.saved();
+      return redirect(grimoirePath(address.grimoireId));
+    },
     t("passages.removeFailed"),
   );
 }

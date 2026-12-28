@@ -152,8 +152,9 @@ async function lookedUp(
   }
 }
 
-// Call this inside refuseAppError, which turns some thrown errors into results.
-// The row is saved after the response, and can never change the result.
+// Actions call this through recordedAction or inside refuseAppError, which turn
+// some thrown errors into results. The row is saved after the response, and can
+// never change the result.
 async function recordAction<Result>(
   action: ActionName,
   run: (record: ActionRecord) => Promise<Result>,
