@@ -95,4 +95,14 @@ function ratingAfter(
   };
 }
 
-export { ratingAfter };
+export {
+  GLICKO_SCALE,
+  MAX_DEVIATION,
+  MAX_RATING_CHANGE,
+  MAX_VOLATILITY,
+  MIN_DEVIATION,
+  MIN_RATING,
+  ratingAfter,
+  TOLERANCE,
+  VOLATILITY_CHANGE,
+};

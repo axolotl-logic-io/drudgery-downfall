@@ -2,14 +2,14 @@ const LAYERS =
   "^src/(actions|app|cli|data|domain|i18n|rules|server|shared|web)/";
 // Each program in cli/ is split by itself. cli/base/ and cli/shared/ hold what
 // the programs share.
-const PROGRAMS = "cli/(?:drudgery|drudgery-dashboard)";
+const PROGRAMS = "cli/(?:drudgery|drudgery-dashboard|drudgery-simulation)";
 const FOR_PROGRAMS = ["cli/base", "cli/shared", "domain", "shared"];
 const SPLIT = `actions|${PROGRAMS}|data|domain|rules|server|web`;
 const SPLIT_CATEGORY = "^src/(actions|cli|data|domain|rules|server|web)/";
 const SPLIT_FOLDER = [
   `^src/(${SPLIT})/(features/[^/]+|shared)/`,
   "^src/cli/(base|shared)/",
-  "^src/cli/(drudgery|drudgery-dashboard)/(base/|(main|program)[.]ts$)",
+  "^src/cli/(drudgery|drudgery-dashboard|drudgery-simulation)/(base/|(main|program)[.]ts$)",
   "^src/web/base/",
 ];
 const ROOT_ENTRY = "^src/(proxy|instrumentation|instrumentation-client)[.]ts$";
@@ -123,6 +123,11 @@ export default {
     onlyFrom("cli/drudgery-dashboard/base", [
       "cli/base",
       "cli/drudgery-dashboard/base",
+    ]),
+    onlyFrom("cli/drudgery-simulation", [
+      "cli/drudgery-simulation",
+      "rules",
+      ...FOR_PROGRAMS,
     ]),
     {
       name: "cli-without-components",

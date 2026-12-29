@@ -248,3 +248,10 @@ quiet = true
 raw = true
 raw_args = true
 run = 'node "$MISE_PROJECT_ROOT/src/cli/drudgery-dashboard/main.ts"'
+
+[tasks.drudgery-simulation]
+description = "Try out the game's rules on simulated people"
+dir = "{{cwd}}"
+quiet = true
+raw_args = true
+run = 'node "$MISE_PROJECT_ROOT/src/cli/drudgery-simulation/main.ts"'

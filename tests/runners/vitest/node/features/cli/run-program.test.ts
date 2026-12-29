@@ -1,14 +1,14 @@
 import { afterEach, describe, expect, test, vi } from "vitest";
 import { runTyped } from "#tests/runners/vitest/shared/program-test-kit.ts";
-import { CommandError } from "@/cli/base/command-error.ts";
 import {
   type Command,
   command,
   commandGroup,
   noOptions,
   type Parser,
-} from "@/cli/drudgery/base/command.ts";
-import { runProgram } from "@/cli/drudgery/base/run-program.ts";
+} from "@/cli/base/command.ts";
+import { CommandError } from "@/cli/base/command-error.ts";
+import { runProgram } from "@/cli/base/run-program.ts";
 
 const COMMANDS: readonly Command[] = [
   commandGroup({

@@ -1,11 +1,11 @@
-import { printNote } from "@/cli/base/output.ts";
 import {
   type Command,
   type CommandAnswer,
   command,
   noOptions,
   type Parser,
-} from "@/cli/drudgery/base/command.ts";
+} from "@/cli/base/command.ts";
+import { printNote } from "@/cli/base/output.ts";
 import { openBrowser } from "@/cli/drudgery/base/open-browser.ts";
 import {
   keepSignIn,

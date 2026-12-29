@@ -1,5 +1,5 @@
+import type { CommandAnswer } from "@/cli/base/command.ts";
 import { type Cell, sectionText } from "@/cli/base/table.ts";
-import type { CommandAnswer } from "@/cli/drudgery/base/command.ts";
 import { readUsage } from "@/cli/shared/read-usage.ts";
 import {
   type ReportChoices,
